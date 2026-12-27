@@ -1,0 +1,6 @@
+Summary of changes for create-train-perspective 1.21.1-1.1.1 -> 26.4-1.1.1:
+- Metadata: NF 26.4.0-beta, MC [26.4,26.5), loader [13,), pack.mcmeta [104,0]..[129,0], mixins JAVA_25
+- CameraMixin.java: sendOverlayMessage(Component), require=0
+- GameRendererMixin.java: mainCamera.entity(), poseStack.rotate, sendOverlayMessage(Component), require=0
+- LivingEntityRendererMixin.java: poseStack.rotate, require=0
+- ModConfigScreenFactory.java: BuiltInRegistries.ENTITY_TYPE.get(id).map(Holder::value).filter(nonNull)

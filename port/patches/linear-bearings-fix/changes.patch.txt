@@ -1,0 +1,5 @@
+Built in multi-module Gradle project work/aero-cc-linear-pair/ with compileOnly project(":linearbearing") (MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 --release 25)
+LinearBearingsFixMixinPlugin: FMLEnvironment.dist -> FMLEnvironment.getDist()
+Verified LinearBearing.<init>(IEventBus) retains exact 2 ClientModHandler addListener calls and 1 LinearBearingClient.registerClient call
+Updated linearbearingsfix.mixins.json: compatibilityLevel=JAVA_25
+Normalized pack.mcmeta and META-INF/neoforge.mods.toml

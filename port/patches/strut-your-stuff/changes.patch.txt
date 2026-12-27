@@ -1,0 +1,16 @@
+Summary of changes for strut-your-stuff 1.21.1-1.3.1 -> 26.4-1.3.1:
+- META-INF/neoforge.mods.toml: NF 26.4.0-beta, MC [26.4,26.5), loader [13,), optional create [6.0.11,)
+- pack.mcmeta: min_format [104,0], max_format [129,0]
+- struts.mixins.json: JAVA_25, removed StrutRenderSystemAccessor
+- DiffuseHelper.java: removed RenderSystem.shaderLightDirections accessor
+- StrutBlockEntityRenderer.java: MC 26.4 BlockEntityRenderer<BE, BlockEntityRenderState> (Flywheel primary)
+- FlywheelMeshBuilder.java, StrutFlywheelVisual.java: BakedQuadHelper + ChunkSectionLayer.SOLID
+- StrutGeometry.java, StrutMeshQuad.java, CapAccumulator.java: MC 26.4 BakedQuad/MaterialInfo/UVPair, AtlasManager, poseStack.rotate, getApproximateNearest, Math.clamp
+- StrutModelBuilder.java, StrutModelManipulator.java, StrutModelType.java: removed BakedModelWrapper, PartialModel + BakedQuadHelper, RenderTypes::solidMovingBlock
+- MicrolinerAABBOutline.java, MicrolinerLineOutline.java, MicrolinerOutline.java, StrutPlacementEffects.java: RenderTypes.linesTranslucent() + setLineWidth(1.0F)
+- StrutInteractionHandler.java: removed legacy RenderHighlightEvent/RenderLevelStageEvent.Stage, ClientPacketDistributor, SwingAnimation.DEFAULT, BlockSoundSet, getRandom(), setLineWidth(1.0F)
+- StrutBlockEntity.java: ValueInput/ValueOutput, plain loop in tick() replacing stream
+- StrutBlock.java, StrutBlockItem.java, GirderStrutStructureBlock.java, StrutBlocks.java: EnumProperty<Direction>, BlockSoundSet/BlockSoundSets, Fluids.WATER.getSource(), affectNeighborsAfterRemoval, InteractionResult.SUCCESS, sendOverlayMessage
+- GirderStrutStructureShapes.java, GirderStrutStructureRestoreHandler.java, BlockyStrutLineGeometry.java, SurfaceClippingHelper.java, StrutBreakerHelper.java: BreakBlockEvent, ChunkPos.containing, immutable(), Math.clamp, Vec3.atCenterOf
+- IAntiClippedShadowLighter.java: direct LightLayer loop replacing streams
+- StrutYourStuff.java, StrutYourStuffClient.java, StrutsCompatMixinPlugin.java: FMLLoader.getCurrent(), AddClientReloadListenersEvent

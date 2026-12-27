@@ -1,0 +1,79 @@
+Create: Pantographs & Wires (pantographsandwires 0.2.3-C6-mc26.4) Port Change Summary
+====================================================================================
+
+Build config:
+- build.gradle: compileOnly files('libs/sodium-neoforge-0.9.4+mc26.4-mod.jar') (extracted read-only from Sodium-Suite-26.4.jar/META-INF/jarjar/)
+- Java toolchain & release strictly 25 (bytecode major 69)
+
+Removed stale nested JiJ JARs:
+- src/main/resources/META-INF/jars/geckolib-neoforge-1.21.1-4.8.4.jar (had GlStateManager + 1.21.1 ResourceLocation refs)
+- src/main/resources/META-INF/jars/mclib-20.jar
+
+Removed incompatible/obsolete mixin classes (10):
+- de/mrjulsen/paw/mixin/AxeItemMixin.java -> replaced by ModCommonEvents PlayerInteractEvent.RightClickBlock
+- de/mrjulsen/paw/mixin/HoneycombItemMixin.java -> replaced by ModCommonEvents PlayerInteractEvent.RightClickBlock
+- de/mrjulsen/paw/mixin/DimensionDataStorageAccessor.java -> legacy 1.20 save migration removed
+- de/mrjulsen/paw/mixin/datafixer/ChunkSerializerMixin.java -> legacy 1.20 ChunkSerializer removed in MC 26.4
+- de/mrjulsen/paw/mixin/BlockGetterMixin.java -> interface @Overwrite forbidden
+- de/mrjulsen/paw/mixin/client/GameRendererMixin.java -> GameRenderer#pick removed in MC 26.4
+- de/mrjulsen/paw/mixin/client/GuiGraphicsMixin.java -> GuiGraphicsExtractor no longer uses PoseStack/bufferSource
+- de/mrjulsen/paw/mixin/client/LevelRendererMixin.java -> LevelRenderer#renderHitOutline removed in MC 26.4
+- de/mrjulsen/paw/mixin/client/ParticleEngineMixin.java -> ParticleEngine#destroy removed in MC 26.4
+- de/mrjulsen/paw/mixin/client/RenderSectionMixin.java -> SectionRenderDispatcher.RenderSection#createCompileTask refactored
+
+Updated mixin classes & config:
+- src/main/resources/pantographsandwires.mixins.json: JAVA_25, no refmap, moved sodium.* to "client"
+- AbstractBlockStateMixin.java: 5-arg entityInside(..., InsideBlockEffectApplier, boolean)
+- BlockStateBaseMixin.java: 8-arg BlockState#updateShape
+- ChunkMapMixin.java: player.serverLevel() -> player.level()
+- LevelMixin.java: 3-arg updateNeighborsAt/neighborChanged with Orientation
+- ServerLevelMixin.java: @At("TAIL") on sendBlockUpdated
+- MixinPlugin.java: removed unused Architectury Platform import
+- client/CompiledSectionMixin.java: retargeted to CompiledSectionMesh#hasRenderableLayers
+- client/MinecraftMixin.java: 3-arg LivingEntity#swing(hand, SwingAnimation.DEFAULT, false)
+
+Architectury removal (0 remaining imports):
+- CrossPlatform.java, neoforge/CrossPlatformImpl.java
+- PantographsAndWires.java, neoforge/PantographsAndWiresNeoForge.java
+- datagen/DataGen.java
+- event/ModClientEvents.java, event/ModCommonEvents.java
+- item/FuelBlockItem.java, item/FuelItem.java, item/PantographItem.java
+- registry/ModBlocks.java, registry/ModBlockTags.java, registry/ModCreativeModeTab.java, registry/ModDataComponents.java, registry/ModItems.java, registry/ModItemTags.java, registry/ModRecipes.java
+- wires/SegmentControl.java, wires/WiresApi.java
+- wires/network/packets/stc/{DeleteWireConnectionPacketData,WireConnectionChunkUnloadingPacketData,WireConnectorDataPacketData}.java
+
+GeckoLib 5.6 migration (com.geckolib.*, 0 legacy software.bernie.geckolib imports):
+- blockentity/PantographBlockEntity.java (added HEIGHT_PERCENTAGE_TICKET DataTicket<Double>, ControllerState ToDoubleFunction, updated AnimationController ctor)
+- blockentity/client/PantographBlockModel.java (GeoRenderState overrides + addAdditionalStateData)
+- blockentity/client/PantographBlockRenderer.java (GeoBlockRenderer<BE, State> extract->submit + SubmitNodeCollector)
+- item/PantographItem.java, item/neoforge/PantographItemImpl.java (removed IClientItemExtensions.getCustomRenderer)
+
+GLFW / OpenGL / RenderSystem removal (0 remaining imports):
+- event/ClientWrapper.java (InputConstants.KEY_ESCAPE, 4-arg KeyEvent, removed dead renderWaxedItem overload)
+- client/gui/screens/CantileverSettingsScreen.java (InputConstants.KEY_ESCAPE, removed RenderSystem/Lighting)
+- client/gui/CreateDynamicWidgets.java (replaced Tesselator/RenderSystem with GuiUtils.drawTexture TILE)
+- client/gui/ModGuiIcons.java (BindableTexture#bind returns TextureSetup.noTexture())
+- blockentity/client/CantileverBlockRenderer.java (submitCustomGeometry, removed RenderSystem.lineWidth)
+- wires/debug/WireDebugRenderer.java (added setLineWidth(1.5f), disabled debug overlay/Font.drawInBatch)
+
+Bulk MC 26.4 / Create 6.0.11 / Catnip / DragonLib API migrations:
+- Catnip packages -> net.createmod.catnip.api.*
+- Removed net.fabricmc.api.{EnvType,Environment} and com.eliotlash.mclib.* (MathUtils.clamp -> Math.clamp)
+- LightTexture -> LightCoordsUtil, CriteriaTriggers -> advancements.triggers.CriteriaTriggers, StatePropertiesPredicate -> advancements.predicates.StatePropertiesPredicate, ConstantValue -> number.floats.ConstantValue, InventoryMenu.BLOCK_ATLAS -> AtlasIds.BLOCKS, ModelManager#getAtlas -> getAtlasManager().getAtlasOrThrow
+- DirectionProperty -> EnumProperty<Direction>, InteractionResultHolder<ItemStack> -> InteractionResult, displayClientMessage -> sendOverlayMessage/sendSystemMessage
+- CompoundTag Optional getters -> *Or / getCompoundOrEmpty / getListOrEmpty / keySet / CreateNbtHelper UUID helpers
+- ReadOnlyCompoundTag.java -> delegates directly to MC 26.4 Optional-returning CompoundTag methods
+- BlockEntity saveAdditional/loadAdditional -> ValueOutput/ValueInput (WireConnectorBlockEntity, MultiblockWireConnectorBlockEntity, CantileverBlockEntity)
+- CustomRecipe -> 0-arg ctor + MAP_CODEC/STREAM_CODEC (CombineWireRecipe)
+- BlockStateModel/BlockStateModelPart/BakedQuad record (BakedModelExtension, RotatedBlockModel, BasicRotatableBlockModel, OxidizedBlockModel)
+- Common BlockAndTintGetter -> BlockGetter (11 common classes)
+- ChunkPos record (ChunkPos.containing, x(), z()), SavedDataType (WireGraphManager), TypedEntityData (CantileverBlockItem), ItemStack.CODEC + NbtOps (InsulatorWireDecoration, RegistrationArmWireDecoration), 8-arg updateShape, 4-arg getCloneItemStack, 5-arg appendHoverText, noCollision(), RenderShape.INVISIBLE, Dimension.identifier()
+- ModBlocks.java / ModItems.java: removed obsolete Registrate datagen/addLayer calls, switched to ModCreativeModeTab.MAIN_TAB_KEY
+- neoforge/client/ClientSetup.java: dropped incompatible VertexConsumer->SectionBufferBuilder hook (MC 26.4 SectionBufferBuilder takes BakedQuad)
+- neoforge/client/NeoForgeClientEvents.java: RenderLevelStageEvent.AfterTranslucentBlocks, dropped deprecated EventBusSubscriber.bus
+- wires/util/ClientUtils.java: getMultiplierByGraphicsMode() returns 1.0F (graphicsMode removed)
+
+Caveat (non-blocking runtime notes):
+- ClientSetup.onSectionRender no longer submits raw VertexConsumer wire geometry because MC 26.4 SectionBufferBuilder accepts BakedQuad only; wire block/graph/collision logic compiles and loads cleanly.
+- Pantograph item JSON uses minecraft:model (no legacy BEWLR).
+- Waxed item overlay mixin (GuiGraphicsMixin) removed because GuiGraphicsExtractor dropped PoseStack/bufferSource.

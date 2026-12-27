@@ -1,0 +1,19 @@
+cr-aero-structures MC 26.4 port summary
+=======================================
+- src/main/java/com/example/cr_aero_structures/cr_aero_structures.java
+  ClickEvent(Action.OPEN_URL, str) -> ClickEvent.OpenUrl(URI.create(str))
+- src/main/java/com/example/cr_aero_structures/entity/ModEntities.java
+  EntityType.Builder.build(String) -> build(ResourceKey<EntityType<?>>); Supplier -> DeferredHolder
+- src/main/java/com/example/cr_aero_structures/ClientSetup.java
+  EntityRenderersEvent.RegisterRenderers -> @Mod(dist = Dist.CLIENT) + DependentDeferredRegister.createEntityRenderers
+- src/main/java/com/example/cr_aero_structures/client/renderer/VillagerCreateEngineerRenderer.java
+  software.bernie.geckolib.* -> com.geckolib.*; GeoEntityRenderer<E, LivingEntityRenderState>; GeoModel(GeoRenderState)
+- src/main/java/com/example/cr_aero_structures/entity/VillagerCreateEngineerEntity.java
+  GeckoLib 5.6 AnimationController/AnimationTest/LoopType/PlayState; BuiltInRegistries.ITEM.getValue;
+  level().isClientSide(); level().isDarkOutside(); added Merchant#stillValid(Player)
+- src/main/java/com/example/cr_aero_structures/event/ZombieAttackHandler.java
+  net.minecraft.world.entity.monster.Zombie -> net.minecraft.world.entity.monster.zombie.Zombie; isClientSide()
+- src/main/resources/META-INF/neoforge.mods.toml
+  geckolib versionRange [4.8.0,) -> [5.0.0,)
+- src/main/resources/data/cr_aero_structures/worldgen/structure/airballoon.json
+  cr_aero_structures:aiballoon -> cr_aero_structures:airballoon

@@ -1,0 +1,2104 @@
+--- a/com/kruf/createcopycatcasing/CreateCopycatCasing.java
++++ b/com/kruf/createcopycatcasing/CreateCopycatCasing.java
+@@ -1,6 +1,5 @@
+ package com.kruf.createcopycatcasing;
+ 
+-import com.kruf.createcopycatcasing.ponder.CCCPonderPlugin;
+ import com.kruf.createcopycatcasing.registry.BlockEntityTypes;
+ import com.kruf.createcopycatcasing.registry.BlockRegistry;
+ import com.kruf.createcopycatcasing.registry.CreativeTabs;
+@@ -8,70 +7,35 @@
+ import com.simibubi.create.foundation.item.ItemDescription;
+ import com.simibubi.create.foundation.item.KineticStats;
+ import com.simibubi.create.foundation.item.TooltipModifier;
+-import com.tterrag.registrate.providers.ProviderType;
+-import net.createmod.catnip.lang.FontHelper;
+-import net.createmod.ponder.foundation.PonderIndex;
++import net.createmod.catnip.api.client.lang.FontHelper;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.item.CreativeModeTab;
+-import net.neoforged.fml.ModLoadingContext;
++import net.neoforged.bus.api.IEventBus;
++import net.neoforged.fml.ModContainer;
++import net.neoforged.fml.common.Mod;
+ import org.slf4j.Logger;
+-
+ import com.mojang.logging.LogUtils;
+ 
+-import net.neoforged.bus.api.IEventBus;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.Mod;
+-import net.neoforged.fml.config.ModConfig;
+-import net.neoforged.fml.ModContainer;
+-import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+-import net.neoforged.neoforge.common.NeoForge;
+-import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
+-import net.neoforged.neoforge.event.server.ServerStartingEvent;
+-
+-// The value here should match an entry in the META-INF/neoforge.mods.toml file
+ @Mod(CreateCopycatCasing.MOD_ID)
+ public class CreateCopycatCasing {
+     public static final String MOD_ID = "createcopycatcasing";
+     public static final Logger LOGGER = LogUtils.getLogger();
+     public static final CreateRegistrate REGISTRATE = CreateRegistrate.create(MOD_ID)
+-            .defaultCreativeTab((ResourceKey< CreativeModeTab >) null)
++            .defaultCreativeTab((ResourceKey<CreativeModeTab>) null)
+             .setTooltipModifierFactory(item ->
+                     new ItemDescription.Modifier(item, FontHelper.Palette.STANDARD_CREATE)
+                             .andThen(TooltipModifier.mapNull(KineticStats.create(item)))
+             );
+ 
+     public CreateCopycatCasing(IEventBus modEventBus, ModContainer modContainer) {
+-        modEventBus.addListener(this::commonSetup);
+-
+-        NeoForge.EVENT_BUS.register(this);
+         REGISTRATE.registerEventListeners(modEventBus);
+-
+-        modEventBus.addListener(this::addCreative);
+-
+-        REGISTRATE.addDataGenerator(ProviderType.LANG, provider -> {
+-            PonderIndex.addPlugin(new CCCPonderPlugin());
+-            PonderIndex.getLangAccess().provideLang(MOD_ID, provider::add);
+-        });
+-
+         CreativeTabs.register(modEventBus);
+         BlockEntityTypes.register();
+         BlockRegistry.register();
+     }
+ 
+-    public static ResourceLocation asResource(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
+-    }
+-
+-    private void commonSetup(FMLCommonSetupEvent event) {
+-
+-    }
+-    private void addCreative(BuildCreativeModeTabContentsEvent event) {
+-
+-    }
+-    @SubscribeEvent
+-    public void onServerStarting(ServerStartingEvent event) {
+-        // Do something when the server starts
+-        LOGGER.info("HELLO from server starting");
++    public static Identifier asResource(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ }
+
+--- a/com/kruf/createcopycatcasing/CreateCopycatCasingClient.java
++++ b/com/kruf/createcopycatcasing/CreateCopycatCasingClient.java
+@@ -1,7 +1,7 @@
+ package com.kruf.createcopycatcasing;
+ 
+ import com.kruf.createcopycatcasing.ponder.CCCPonderPlugin;
+-import net.createmod.ponder.foundation.PonderIndex;
++import net.createmod.ponder.api.client.PonderIndex;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.ModContainer;
+@@ -11,15 +11,10 @@
+ import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+ 
+-// This class will not load on dedicated servers. Accessing client side code from here is safe.
+ @Mod(value = CreateCopycatCasing.MOD_ID, dist = Dist.CLIENT)
+-// You can use EventBusSubscriber to automatically register all static methods in the class annotated with @SubscribeEvent
+ @EventBusSubscriber(modid = CreateCopycatCasing.MOD_ID, value = Dist.CLIENT)
+ public class CreateCopycatCasingClient {
+     public CreateCopycatCasingClient(ModContainer container) {
+-        // Allows NeoForge to create a config screen for this mod's configs.
+-        // The config screen is accessed by going to the Mods screen > clicking on your mod > clicking on config.
+-        // Do not forget to add translations for your config options to the en_us.json file.
+         container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+     }
+ 
+
+--- a/com/kruf/createcopycatcasing/CreateCopycatCasingSpriteShifts.java
++++ b/com/kruf/createcopycatcasing/CreateCopycatCasingSpriteShifts.java
+@@ -1,56 +1,18 @@
+ package com.kruf.createcopycatcasing;
+ 
+-import com.simibubi.create.Create;
+ import com.simibubi.create.foundation.block.connected.AllCTTypes;
+ import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
+ import com.simibubi.create.foundation.block.connected.CTSpriteShifter;
+-import com.simibubi.create.foundation.block.connected.CTType;
+-import net.createmod.catnip.render.SpriteShiftEntry;
+-import net.createmod.catnip.render.SpriteShifter;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public class CreateCopycatCasingSpriteShifts {
+     public static final CTSpriteShiftEntry COPYCAT_CASING = CTSpriteShifter.getCT(AllCTTypes.OMNIDIRECTIONAL,
+-            ResourceLocation.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_casing"),
+-            ResourceLocation.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_casing_connected")),
+-//            omnidirectional("copycat_casing"),
++            Identifier.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_casing"),
++            Identifier.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_casing_connected")),
+         COPYCAT_ENCASED_COGWHEEL_SIDE = CTSpriteShifter.getCT(AllCTTypes.VERTICAL,
+-        ResourceLocation.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_encased_cogwheel_side"),
+-        ResourceLocation.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_encased_cogwheel_side_connected")),
+-//        vertical("copycat_encased_cogwheel_side"),
++            Identifier.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_encased_cogwheel_side"),
++            Identifier.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_encased_cogwheel_side_connected")),
+         COPYCAT_ENCASED_COGWHEEL_OTHERSIDE = CTSpriteShifter.getCT(AllCTTypes.HORIZONTAL,
+-        ResourceLocation.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_encased_cogwheel_side"),
+-        ResourceLocation.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_encased_cogwheel_side_connected"));
+-//    horizontal("copycat_encased_cogwheel_side");
+-
+-
+-
+-    private static SpriteShiftEntry get(String location, String targetLocation){
+-        return SpriteShifter.get(CreateCopycatCasing.asResource(location), CreateCopycatCasing.asResource(targetLocation));
+-    }
+-    private static SpriteShiftEntry getCreate(String location, String targetLocation){
+-        return SpriteShifter.get(Create.asResource(location), Create.asResource(targetLocation));
+-    }
+-    private static SpriteShiftEntry getCreate(String location){
+-        return SpriteShifter.get(Create.asResource(location), CreateCopycatCasing.asResource(location));
+-    }
+-
+-    private static CTSpriteShiftEntry getCT(CTType type, String blockTexture) {
+-        return getCT(type, blockTexture, blockTexture);
+-    }
+-
+-    private static CTSpriteShiftEntry getCT(CTType type, String blockTexture, String connectedBlockTexture){
+-        return CTSpriteShifter.getCT(type,
+-                CreateCopycatCasing.asResource("block/" + blockTexture),
+-                CreateCopycatCasing.asResource("block/" + connectedBlockTexture + "_connected"));
+-    }
+-    private static CTSpriteShiftEntry horizontal(String name){
+-        return getCT(AllCTTypes.HORIZONTAL, name);
+-    }
+-    private static CTSpriteShiftEntry vertical(String name){
+-        return getCT(AllCTTypes.VERTICAL, name);
+-    }
+-    private static CTSpriteShiftEntry omnidirectional(String name){
+-        return getCT(AllCTTypes.OMNIDIRECTIONAL, name);
+-    }
++            Identifier.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_encased_cogwheel_side"),
++            Identifier.fromNamespaceAndPath(CreateCopycatCasing.MOD_ID, "block/copycat_encased_cogwheel_side_connected"));
+ }
+
+--- a/com/kruf/createcopycatcasing/block/CopycatCasingBlock.java
++++ b/com/kruf/createcopycatcasing/block/CopycatCasingBlock.java
+@@ -3,25 +3,18 @@
+ import com.simibubi.create.content.decoration.encasing.CasingBlock;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+-import net.minecraft.world.level.BlockAndTintGetter;
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.minecraft.world.level.material.FluidState;
+-import net.neoforged.api.distmarker.Dist;
+-import net.neoforged.api.distmarker.OnlyIn;
+-import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
+ 
+-public class CopycatCasingBlock extends CasingBlock  {
++public class CopycatCasingBlock extends CasingBlock {
+     public CopycatCasingBlock(Properties pProperties) {
+         super(pProperties);
+     }
+ 
+     @Override
+-    @OnlyIn(Dist.CLIENT)
+     protected boolean skipRendering(BlockState state, BlockState adjacentState, Direction direction) {
+-        return
+-              adjacentState.getBlock() instanceof CopycatCasingBlock ||
+-                super.skipRendering(state, adjacentState, direction);
++        return adjacentState.getBlock() instanceof CopycatCasingBlock
++                || super.skipRendering(state, adjacentState, direction);
+     }
+ 
+     @Override
+@@ -30,13 +23,7 @@
+     }
+ 
+     @Override
+-    public boolean shouldDisplayFluidOverlay(BlockState state, BlockAndTintGetter level, BlockPos pos, FluidState fluidState) {
++    protected boolean propagatesSkylightDown(BlockState state) {
+         return true;
+     }
+-
+-    @Override
+-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+-        return true;
+-    }
+-
+ }
+
+--- a/com/kruf/createcopycatcasing/block/CopycatEncasedCogwheelBlock.java
++++ b/com/kruf/createcopycatcasing/block/CopycatEncasedCogwheelBlock.java
+@@ -8,14 +8,13 @@
+ import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+-import net.minecraft.nbt.CompoundTag;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.InteractionResult;
+-import net.minecraft.world.ItemInteractionResult;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.context.UseOnContext;
+-import net.minecraft.world.level.BlockAndTintGetter;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelReader;
+@@ -40,10 +39,11 @@
+         return this.isSmallCog() ? BlockEntityTypes.COPYCAT_ENCASED_COGWHEEL.get()
+                 : BlockEntityTypes.COPYCAT_ENCASED_LARGE_COGWHEEL.get();
+     }
++
+     @Override
+-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+-                                              Player player, InteractionHand hand, BlockHitResult hit) {
+-        ItemInteractionResult r = copycatUseItemOn(stack, level, pos, player);
++    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
++                                          Player player, InteractionHand hand, BlockHitResult hit) {
++        InteractionResult r = copycatUseItemOn(stack, level, pos, player);
+         return r != null ? r : super.useItemOn(stack, state, level, pos, player, hand, hit);
+     }
+ 
+@@ -54,10 +54,9 @@
+     }
+ 
+     @Override
+-    @SuppressWarnings("deprecation")
+-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+-        copycatOnRemove(state, level, pos, newState, moved);
+-        super.onRemove(state, level, pos, newState, moved);
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
++        copycatOnRemove(state, level, pos, moved);
++        super.affectNeighborsAfterRemoval(state, level, pos, moved);
+     }
+ 
+     @Override
+@@ -67,8 +66,8 @@
+     }
+ 
+     @Override
+-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+-        return copycatCloneItemStack(state, target, level, pos, player);
++    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
++        return copycatCloneItemStack(state, level, pos, null);
+     }
+ 
+     @Override
+@@ -78,7 +77,6 @@
+         return ItemStack.EMPTY;
+     }
+ 
+-    @Override
+     public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+                                     @Nullable BlockState queryState, @Nullable BlockPos queryPos) {
+         return copycatAppearance(state, level, pos);
+@@ -94,20 +92,17 @@
+                                      BlockState neighborState, Direction dir) {
+         return copycatHidesNeighborFace(level, pos, neighborState, dir);
+     }
+-    @Override
+-    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+-        return copycatLightBlock(level, pos);
+-    }
+ 
+     @Override
+-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+-        return copycatPropagatesSkylightDown(level, pos);
++    protected boolean propagatesSkylightDown(BlockState state) {
++        return true;
+     }
+ 
+     @Override
+     protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+         return copycatShadeBrightness(level, pos);
+     }
++
+     @Override
+     public boolean hasDynamicLightEmission(BlockState state) {
+         return copycatHasDynamicLightEmission(state);
+@@ -117,6 +112,7 @@
+     public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+         return copycatGetLightEmission(state, level, pos);
+     }
++
+     @Override
+     public ItemRequirement getRequiredItems(BlockState state, BlockEntity be) {
+         return copycatRequiredItems((isLarge ? AllBlocks.LARGE_COGWHEEL : AllBlocks.COGWHEEL).getDefaultState());
+
+--- a/com/kruf/createcopycatcasing/block/CopycatEncasedPipeBlock.java
++++ b/com/kruf/createcopycatcasing/block/CopycatEncasedPipeBlock.java
+@@ -3,19 +3,18 @@
+ import com.kruf.createcopycatcasing.copycat.ICopycatEncasedBlock;
+ import com.kruf.createcopycatcasing.registry.BlockEntityTypes;
+ import com.simibubi.create.AllBlocks;
+-import com.simibubi.create.AllItems;
+ import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
+ import com.simibubi.create.content.fluids.pipes.FluidPipeBlockEntity;
+ import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.InteractionResult;
+-import net.minecraft.world.ItemInteractionResult;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.context.UseOnContext;
+-import net.minecraft.world.level.BlockAndTintGetter;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.LevelReader;
+@@ -29,7 +28,6 @@
+ import javax.annotation.Nullable;
+ import java.util.function.Supplier;
+ 
+-
+ public class CopycatEncasedPipeBlock extends EncasedPipeBlock implements ICopycatEncasedBlock {
+     public CopycatEncasedPipeBlock(Properties properties, Supplier<Block> casing) {
+         super(properties, casing);
+@@ -39,10 +37,11 @@
+     public BlockEntityType<? extends FluidPipeBlockEntity> getBlockEntityType() {
+         return BlockEntityTypes.COPYCAT_ENCASED_FLUID_PIPE.get();
+     }
++
+     @Override
+-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+-                                              Player player, InteractionHand hand, BlockHitResult hit) {
+-        ItemInteractionResult r = copycatUseItemOn(stack, level, pos, player);
++    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
++                                          Player player, InteractionHand hand, BlockHitResult hit) {
++        InteractionResult r = copycatUseItemOn(stack, level, pos, player);
+         return r != null ? r : super.useItemOn(stack, state, level, pos, player, hand, hit);
+     }
+ 
+@@ -53,10 +52,9 @@
+     }
+ 
+     @Override
+-    @SuppressWarnings("deprecation")
+-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+-        copycatOnRemove(state, level, pos, newState, moved);
+-        super.onRemove(state, level, pos, newState, moved);
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
++        copycatOnRemove(state, level, pos, moved);
++        super.affectNeighborsAfterRemoval(state, level, pos, moved);
+     }
+ 
+     @Override
+@@ -66,22 +64,20 @@
+     }
+ 
+     @Override
+-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+-        return copycatCloneItemStack(state, target, level, pos, player);
++    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
++        return copycatCloneItemStack(state, level, pos, null);
+     }
+ 
+     @Override
+     public ItemStack getInnerCloneItem(BlockState state, HitResult target) {
+-//        if (target instanceof BlockHitResult hit && hit.getDirection().getAxis() == getRotationAxis(state))
+-//            return AllBlocks.SHAFT.asStack();
+         return AllBlocks.FLUID_PIPE.asStack();
+     }
++
+     @Override
+     public BlockState getInnerRenderState(BlockState state) {
+         return EncasedPipeBlock.transferSixWayProperties(state, AllBlocks.FLUID_PIPE.getDefaultState());
+     }
+ 
+-    @Override
+     public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+                                     @Nullable BlockState queryState, @Nullable BlockPos queryPos) {
+         return copycatAppearance(state, level, pos);
+@@ -97,20 +93,17 @@
+                                      BlockState neighborState, Direction dir) {
+         return copycatHidesNeighborFace(level, pos, neighborState, dir);
+     }
+-    @Override
+-    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+-        return copycatLightBlock(level, pos);
+-    }
+ 
+     @Override
+-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+-        return copycatPropagatesSkylightDown(level, pos);
++    protected boolean propagatesSkylightDown(BlockState state) {
++        return true;
+     }
+ 
+     @Override
+     protected float getShadeBrightness(BlockState state, BlockGetter level, BlockPos pos) {
+         return copycatShadeBrightness(level, pos);
+     }
++
+     @Override
+     public boolean hasDynamicLightEmission(BlockState state) {
+         return copycatHasDynamicLightEmission(state);
+@@ -120,9 +113,9 @@
+     public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+         return copycatGetLightEmission(state, level, pos);
+     }
++
+     @Override
+     public ItemRequirement getRequiredItems(BlockState state, BlockEntity be) {
+         return copycatRequiredItems(AllBlocks.FLUID_PIPE.getDefaultState());
+     }
+ }
+-
+
+--- a/com/kruf/createcopycatcasing/block/CopycatEncasedShaftBlock.java
++++ b/com/kruf/createcopycatcasing/block/CopycatEncasedShaftBlock.java
+@@ -8,13 +8,16 @@
+ import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.InteractionResult;
+-import net.minecraft.world.ItemInteractionResult;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.context.UseOnContext;
+-import net.minecraft.world.level.*;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
++import net.minecraft.world.level.BlockGetter;
++import net.minecraft.world.level.Level;
++import net.minecraft.world.level.LevelReader;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+@@ -35,22 +38,24 @@
+     public BlockEntityType<? extends KineticBlockEntity> getBlockEntityType() {
+         return BlockEntityTypes.COPYCAT_ENCASED_SHAFT.get();
+     }
++
+     @Override
+-    protected ItemInteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
+-                                              Player player, InteractionHand hand, BlockHitResult hit) {
+-        ItemInteractionResult r = copycatUseItemOn(stack, level, pos, player);
++    protected InteractionResult useItemOn(ItemStack stack, BlockState state, Level level, BlockPos pos,
++                                          Player player, InteractionHand hand, BlockHitResult hit) {
++        InteractionResult r = copycatUseItemOn(stack, level, pos, player);
+         return r != null ? r : super.useItemOn(stack, state, level, pos, player, hand, hit);
+     }
++
+     @Override
+     public InteractionResult onWrenched(BlockState state, UseOnContext ctx) {
+         InteractionResult r = copycatOnWrenched(ctx);
+         return r != null ? r : super.onWrenched(state, ctx);
+     }
++
+     @Override
+-    @SuppressWarnings("deprecation")
+-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+-        copycatOnRemove(state, level, pos, newState, moved);
+-        super.onRemove(state, level, pos, newState, moved);
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean moved) {
++        copycatOnRemove(state, level, pos, moved);
++        super.affectNeighborsAfterRemoval(state, level, pos, moved);
+     }
+ 
+     @Override
+@@ -67,11 +72,10 @@
+     }
+ 
+     @Override
+-    public ItemStack getCloneItemStack(BlockState state, HitResult target, LevelReader level, BlockPos pos, Player player) {
+-        return copycatCloneItemStack(state, target, level, pos, player);
++    public ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
++        return copycatCloneItemStack(state, level, pos, null);
+     }
+ 
+-    @Override
+     public BlockState getAppearance(BlockState state, BlockAndTintGetter level, BlockPos pos, Direction side,
+                                     @Nullable BlockState queryState, @Nullable BlockPos queryPos) {
+         return copycatAppearance(state, level, pos);
+@@ -87,14 +91,10 @@
+                                      BlockState neighborState, Direction dir) {
+         return copycatHidesNeighborFace(level, pos, neighborState, dir);
+     }
+-    @Override
+-    protected int getLightBlock(BlockState state, BlockGetter level, BlockPos pos) {
+-        return copycatLightBlock(level, pos);
+-    }
+ 
+     @Override
+-    protected boolean propagatesSkylightDown(BlockState state, BlockGetter level, BlockPos pos) {
+-        return copycatPropagatesSkylightDown(level, pos);
++    protected boolean propagatesSkylightDown(BlockState state) {
++        return true;
+     }
+ 
+     @Override
+@@ -111,6 +111,7 @@
+     public int getLightEmission(BlockState state, BlockGetter level, BlockPos pos) {
+         return copycatGetLightEmission(state, level, pos);
+     }
++
+     @Override
+     public ItemRequirement getRequiredItems(BlockState state, BlockEntity be) {
+         return copycatRequiredItems(AllBlocks.SHAFT.getDefaultState());
+
+--- a/com/kruf/createcopycatcasing/blockentity/CopycatEncasedKineticBlockEntity.java
++++ b/com/kruf/createcopycatcasing/blockentity/CopycatEncasedKineticBlockEntity.java
+@@ -1,43 +1,30 @@
+ package com.kruf.createcopycatcasing.blockentity;
+ 
+-import com.kruf.createcopycatcasing.block.CopycatEncasedCogwheelBlock;
+-import com.kruf.createcopycatcasing.client.CopycatModelProperties;
+-import com.kruf.createcopycatcasing.compat.bnb.BnbCompat;
+ import com.kruf.createcopycatcasing.copycat.CopycatMaterial;
+ import com.kruf.createcopycatcasing.copycat.ICopycatMaterialBlockEntity;
+ import com.simibubi.create.api.contraption.transformable.TransformableBlockEntity;
+ import com.simibubi.create.api.schematic.nbt.PartialSafeNBT;
+ import com.simibubi.create.api.schematic.requirement.SpecialBlockEntityItemRequirement;
+ import com.simibubi.create.content.contraptions.StructureTransform;
+-import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+ import com.simibubi.create.content.kinetics.simpleRelays.SimpleKineticBlockEntity;
+ import com.simibubi.create.content.schematics.requirement.ItemRequirement;
+-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.HolderLookup;
+-import net.minecraft.core.component.DataComponentPatch;
+-import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.nbt.NbtUtils;
+ import net.minecraft.world.Clearable;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.neoforged.neoforge.client.model.data.ModelData;
+-import net.minecraft.world.level.block.TrapDoorBlock;
+-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+-import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
+-import org.jetbrains.annotations.Nullable;
+-
+-import java.util.List;
++import net.neoforged.neoforge.model.data.ModelData;
+ 
+ public class CopycatEncasedKineticBlockEntity extends SimpleKineticBlockEntity implements ICopycatMaterialBlockEntity, SpecialBlockEntityItemRequirement, PartialSafeNBT, TransformableBlockEntity, Clearable {
+     private final CopycatMaterial copycat = new CopycatMaterial(this);
++
+     public CopycatEncasedKineticBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
+         super(typeIn, pos, state);
+     }
++
+     public BlockState getMaterial()                           { return copycat.get(); }
+     public ItemStack getConsumedItem()                        { return copycat.getConsumedItem(); }
+     public boolean hasMaterial()                              { return copycat.has(); }
+@@ -47,21 +34,23 @@
+     public void setConsumedItem(ItemStack item)               { copycat.setConsumedItem(item); }
+     public boolean canCycle()                                 { return copycat.canCycle(); }
+     public boolean cycleMaterial()                            { return copycat.cycle(); }
++
+     @Override
+     public ModelData getModelData() {
+         return copycat.modelData();
+     }
+ 
+-
+     @Override
+     public CopycatMaterial getCopycatMaterial() {
+         return copycat;
+     }
++
+     @Override
+     protected void write(CompoundTag tag, HolderLookup.Provider regs, boolean clientPacket) {
+         super.write(tag, regs, clientPacket);
+         copycat.write(tag, regs);
+     }
++
+     @Override
+     public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
+         super.writeSafe(tag, registries);
+@@ -74,7 +63,7 @@
+         boolean changed = copycat.read(tag, regs);
+         if (!changed || level == null)
+             return;
+-        if (level.isClientSide)
++        if (level.isClientSide())
+             redraw();
+         else if (!isVirtual())
+             copycat.applyLight();
+@@ -83,8 +72,7 @@
+     @Override
+     public void onLoad() {
+         super.onLoad();
+-//        updateLighting();
+-        if(!isVirtual())
++        if (!isVirtual())
+             copycat.applyLight();
+     }
+ 
+@@ -95,23 +83,10 @@
+             copycat.applyLight();
+         }
+     }
+-    private void updateLighting(){
+-        BlockPos pos = getBlockPos();
+-        AuxiliaryLightManager lightManager = level.getAuxLightManager(pos);
+-        if(lightManager != null)
+-            lightManager.setLightAt(pos, getMaterial().getLightEmission(level, pos));
+-    }
+-
+-    @Override
+-    public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+-        super.addBehaviours(behaviours);
+-        if (getBlockState().getBlock() instanceof CopycatEncasedCogwheelBlock && BnbCompat.isLoaded())
+-            BnbCompat.addCogwheelMaterial(this, behaviours);
+-    }
+ 
+     @Override
+     public void transform(BlockEntity blockEntity, StructureTransform transform) {
+-        if(copycat.has())
++        if (copycat.has())
+             copycat.set(transform.apply(copycat.get()));
+     }
+ 
+
+--- a/com/kruf/createcopycatcasing/blockentity/CopycatEncasedPipeBlockEntity.java
++++ b/com/kruf/createcopycatcasing/blockentity/CopycatEncasedPipeBlockEntity.java
+@@ -16,14 +16,16 @@
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.neoforged.neoforge.client.model.data.ModelData;
+ import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
++import net.neoforged.neoforge.model.data.ModelData;
+ 
+ public class CopycatEncasedPipeBlockEntity extends FluidPipeBlockEntity implements ICopycatMaterialBlockEntity, SpecialBlockEntityItemRequirement, PartialSafeNBT, TransformableBlockEntity, Clearable {
+     private final CopycatMaterial copycat = new CopycatMaterial(this);
++
+     public CopycatEncasedPipeBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+         super(type, pos, state);
+     }
++
+     public BlockState getMaterial()                           { return copycat.get(); }
+     public ItemStack getConsumedItem()                        { return copycat.getConsumedItem(); }
+     public boolean hasMaterial()                              { return copycat.has(); }
+@@ -38,11 +40,13 @@
+     public CopycatMaterial getCopycatMaterial() {
+         return copycat;
+     }
++
+     @Override
+     protected void write(CompoundTag tag, HolderLookup.Provider regs, boolean clientPacket) {
+         super.write(tag, regs, clientPacket);
+         copycat.write(tag, regs);
+     }
++
+     @Override
+     public void writeSafe(CompoundTag tag, HolderLookup.Provider registries) {
+         super.writeSafe(tag, registries);
+@@ -55,37 +59,42 @@
+         boolean changed = copycat.read(tag, regs);
+         if (!changed || level == null)
+             return;
+-        if (level.isClientSide)
++        if (level.isClientSide())
+             redraw();
+         else if (!isVirtual())
+             copycat.applyLight();
+     }
++
+     @Override
+     public void onLoad() {
+         super.onLoad();
+         updateLighting();
+     }
++
+     private void redraw() {
+         requestModelDataUpdate();
+         if (!isVirtual()) {
+             level.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 8);
+-//            level.getLightEngine().checkBlock(worldPosition);
+             updateLighting();
+         }
+     }
+-    private void updateLighting(){
++
++    private void updateLighting() {
++        if (level == null) return;
+         BlockPos pos = getBlockPos();
+         AuxiliaryLightManager lightManager = level.getAuxLightManager(pos);
+-        if(lightManager != null)
++        if (lightManager != null)
+             lightManager.setLightAt(pos, getMaterial().getLightEmission(level, pos));
+     }
++
+     @Override
+     public ModelData getModelData() {
+         return copycat.modelData();
+     }
++
+     @Override
+     public void transform(BlockEntity blockEntity, StructureTransform transform) {
+-        if(copycat.has())
++        if (copycat.has())
+             copycat.set(transform.apply(copycat.get()));
+     }
+ 
+
+--- a/com/kruf/createcopycatcasing/client/CopycatAppearanceGetter.java
++++ b/com/kruf/createcopycatcasing/client/CopycatAppearanceGetter.java
+@@ -1,12 +1,10 @@
+ package com.kruf.createcopycatcasing.client;
+ 
+-import com.kruf.createcopycatcasing.block.CopycatEncasedShaftBlock;
+-import com.kruf.createcopycatcasing.blockentity.CopycatEncasedKineticBlockEntity;
+ import com.kruf.createcopycatcasing.copycat.ICopycatEncasedBlock;
+ import com.kruf.createcopycatcasing.copycat.ICopycatMaterialBlockEntity;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+-import net.minecraft.world.level.BlockAndTintGetter;
+ import net.minecraft.world.level.ColorResolver;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+@@ -17,13 +15,14 @@
+ 
+ public class CopycatAppearanceGetter implements BlockAndTintGetter {
+     private final BlockAndTintGetter level;
+-    public CopycatAppearanceGetter(BlockAndTintGetter level){
+-        this.level= level;
++
++    public CopycatAppearanceGetter(BlockAndTintGetter level) {
++        this.level = level;
+     }
+ 
+     @Override
+-    public float getShade(Direction direction, boolean b) {
+-        return level.getShade(direction, b);
++    public net.minecraft.world.level.CardinalLighting cardinalLighting() {
++        return level.cardinalLighting();
+     }
+ 
+     @Override
+@@ -65,7 +64,7 @@
+     }
+ 
+     @Override
+-    public int getMinBuildHeight() {
+-        return level.getMinBuildHeight();
++    public int getMinY() {
++        return level.getMinY();
+     }
+ }
+
+--- a/com/kruf/createcopycatcasing/client/CopycatColors.java
++++ b/com/kruf/createcopycatcasing/client/CopycatColors.java
+@@ -1,32 +1,5 @@
+ package com.kruf.createcopycatcasing.client;
+ 
+-import com.kruf.createcopycatcasing.block.CopycatEncasedShaftBlock;
+-import com.kruf.createcopycatcasing.copycat.ICopycatEncasedBlock;
+-import com.kruf.createcopycatcasing.registry.BlockRegistry;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.world.level.block.state.BlockState;
+-import net.neoforged.api.distmarker.Dist;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
+-
+-@EventBusSubscriber(modid = "createcopycatcasing", value = Dist.CLIENT)
+ public class CopycatColors {
+-
+-    @SubscribeEvent
+-    public static void onBlockColors(RegisterColorHandlersEvent.Block event) {
+-        event.register((state, level, pos, tintIndex) -> {
+-            if (level == null || pos == null)
+-                return -1;
+-            BlockState mat = ICopycatEncasedBlock.getMaterial(level, pos);
+-            if (mat.isAir())
+-                return -1;
+-            return Minecraft.getInstance().getBlockColors().getColor(mat, level, pos, tintIndex);
+-        },
+-                BlockRegistry.COPYCAT_ENCASED_SHAFT.get(),
+-                BlockRegistry.COPYCAT_ENCASED_COGWHEEL.get(),
+-                BlockRegistry.COPYCAT_ENCASED_LARGE_COGWHEEL.get(),
+-                BlockRegistry.COPYCAT_ENCASED_FLUID_PIPE.get());
+-
+-    }
+-}+    private CopycatColors() {}
++}
+
+--- a/com/kruf/createcopycatcasing/client/CopycatEncasedModel.java
++++ b/com/kruf/createcopycatcasing/client/CopycatEncasedModel.java
+@@ -1,45 +1,37 @@
+ package com.kruf.createcopycatcasing.client;
+ 
+-import com.kruf.createcopycatcasing.blockentity.CopycatEncasedKineticBlockEntity;
+ import com.kruf.createcopycatcasing.copycat.ICopycatEncasedBlock;
+ import com.kruf.createcopycatcasing.copycat.ICopycatMaterialBlockEntity;
+-import com.simibubi.create.AllPartialModels;
+-import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
++import com.simibubi.create.content.decoration.copycat.CopycatModel;
+ import com.simibubi.create.foundation.model.BakedModelWrapperWithData;
+-import dev.engine_room.flywheel.lib.model.baked.PartialModel;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.client.renderer.block.model.BakedQuad;
++import net.minecraft.client.model.geom.builders.UVPair;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
++import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
++import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
++import net.minecraft.client.renderer.rendertype.RenderType;
+ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+-import net.minecraft.client.resources.model.BakedModel;
++import net.minecraft.client.resources.model.geometry.BakedQuad;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.util.RandomSource;
+-import net.minecraft.world.level.BlockAndTintGetter;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+-import net.neoforged.neoforge.client.ChunkRenderTypeSet;
+-import net.neoforged.neoforge.client.model.BakedModelWrapper;
+-import net.neoforged.neoforge.client.model.data.ModelData;
++import net.neoforged.neoforge.model.data.ModelData;
+ import org.jetbrains.annotations.Nullable;
++import org.joml.Vector3fc;
+ 
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Set;
+ 
+ public class CopycatEncasedModel extends BakedModelWrapperWithData {
+-    private static final ChunkRenderTypeSet OWN_LAYERS = ChunkRenderTypeSet.of(RenderType.cutoutMipped());
+-    private static final ChunkRenderTypeSet ALL_LAYERS = ChunkRenderTypeSet.of(
+-            RenderType.solid(), RenderType.cutoutMipped(), RenderType.cutout(), RenderType.translucent());
+-
+-    private static final Set<ResourceLocation> CASING_TEXTURES = Set.of(
+-            ResourceLocation.fromNamespaceAndPath("createcopycatcasing", "block/copycat_casing"));
+-
+-    public CopycatEncasedModel(BakedModel originalModel) {
++    private static final Set<Identifier> CASING_TEXTURES = Set.of(
++            Identifier.fromNamespaceAndPath("createcopycatcasing", "block/copycat_casing"));
++
++    public CopycatEncasedModel(BlockStateModel originalModel) {
+         super(originalModel);
+     }
+ 
+@@ -58,44 +50,35 @@
+         BlockState material = extraData.get(CopycatModelProperties.MATERIAL);
+ 
+         if (material == null || material.isAir()) {
+-            if (renderType != null && !OWN_LAYERS.contains(renderType))
+-                return List.of();
+             List<BakedQuad> out = new ArrayList<>();
+-            for (BakedQuad q : super.getQuads(state, side, rand, extraData, null))
++            for (BakedQuad q : super.getQuads(state, side, rand, extraData, renderType)) {
+                 if (shaftAxis == null || occluded == 0 || !isOnOccludedEnd(q, shaftAxis, occluded))
+                     out.add(q);
++            }
+             addInnerQuads(out, state, side, rand, extraData);
+             return out;
+         }
+ 
+-        BakedModel materialModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(material);
++        BlockStateModel materialModel = CopycatModel.getModelOf(material);
+         ModelData wrapped = extraData.get(CopycatModelProperties.WRAPPED_DATA);
+         if (wrapped == null) wrapped = ModelData.EMPTY;
+ 
+-        ChunkRenderTypeSet materialTypes = materialModel.getRenderTypes(material, rand, wrapped);
+-        ChunkRenderTypeSet ownTypes = OWN_LAYERS;
+-        boolean drawMaterial = renderType == null || materialTypes.contains(renderType);
+-        boolean drawOwn = renderType == null || ownTypes.contains(renderType);
+-        if (!drawMaterial && !drawOwn)
+-            return List.of();
+-
+-        List<BakedQuad> quads = super.getQuads(state, side, rand, extraData, null);
++        List<BakedQuad> quads = super.getQuads(state, side, rand, extraData, renderType);
+         List<BakedQuad> result = new ArrayList<>(quads.size());
+         boolean seeThrough = !material.canOcclude();
+-        boolean materialTranslucent = materialTypes.contains(RenderType.translucent());
+ 
+         for (BakedQuad quad : quads) {
+             boolean boundary = isOnBoundary(quad);
+-            boolean isCasing = CASING_TEXTURES.contains(quad.getSprite().contents().name());
+-
+-            if (boundary && (occluded & (1 << quad.getDirection().ordinal())) != 0) {
++            boolean isCasing = CASING_TEXTURES.contains(quad.materialInfo().sprite().contents().name());
++
++            if (boundary && (occluded & (1 << quad.direction().ordinal())) != 0) {
+                 boolean keepOverlay = seeThrough && !isCasing
+-                        && (continued & (1 << quad.getDirection().ordinal())) == 0;
++                        && (continued & (1 << quad.direction().ordinal())) == 0;
+                 if (!keepOverlay)
+                     continue;
+             }
+ 
+-            boolean isEndFace = shaftAxis != null && quad.getDirection().getAxis() == shaftAxis;
++            boolean isEndFace = shaftAxis != null && quad.direction().getAxis() == shaftAxis;
+             if (seeThrough && !isEndFace && !boundary)
+                 continue;
+ 
+@@ -103,60 +86,73 @@
+                 continue;
+ 
+             if (isCasing) {
+-                if (!drawMaterial) continue;
+-                List<BakedQuad> srcs = findMaterialQuads(materialModel, material, quad.getDirection(), rand, wrapped);
++                List<BakedQuad> srcs = findMaterialQuads(materialModel, material, quad.direction(), rand, wrapped);
+                 if (srcs.isEmpty())
+                     result.add(quad);
+                 else
+                     for (BakedQuad src : srcs)
+                         result.add(retextureFrom(quad, src));
+             } else {
+-                boolean inMaterialLayer = seeThrough && boundary && !materialTranslucent;
+-                if (inMaterialLayer ? drawMaterial : drawOwn)
+-                    result.add(quad);
++                result.add(quad);
+             }
+         }
+-        if (seeThrough && drawOwn)
++        if (seeThrough)
+             addInnerQuads(result, state, side, rand, extraData);
+         return result;
+     }
+ 
+-    private static List<BakedQuad> findMaterialQuads(BakedModel model, BlockState material, Direction dir,
++    private static List<BakedQuad> collectModelQuads(BlockStateModel model, @Nullable Direction side, RandomSource rand) {
++        List<BlockStateModelPart> parts = new ArrayList<>();
++        model.collectParts(rand, parts);
++        List<BakedQuad> out = new ArrayList<>();
++        for (BlockStateModelPart part : parts) {
++            out.addAll(part.getQuads(side));
++        }
++        return out;
++    }
++
++    private static List<BakedQuad> findMaterialQuads(BlockStateModel model, BlockState material, Direction dir,
+                                                      RandomSource rand, ModelData wrapped) {
+-        List<BakedQuad> q = model.getQuads(material, dir, rand, wrapped, null);
++        List<BakedQuad> q = collectModelQuads(model, dir, rand);
+         if (!q.isEmpty())
+             return q;
+         List<BakedQuad> out = new ArrayList<>();
+-        for (BakedQuad unculled : model.getQuads(material, null, rand, wrapped, null))
+-            if (unculled.getDirection() == dir)
++        for (BakedQuad unculled : collectModelQuads(model, null, rand)) {
++            if (unculled.direction() == dir)
+                 out.add(unculled);
++        }
+         return out;
+     }
+ 
++    private static float coord(Vector3fc v, int axis) {
++        return switch (axis) {
++            case 0 -> v.x();
++            case 1 -> v.y();
++            default -> v.z();
++        };
++    }
++
+     private static boolean isOnBoundary(BakedQuad quad) {
+-        Direction d = quad.getDirection();
+-        int[] v = quad.getVertices();
+-        int stride = v.length / 4;
+-        int axis = d.getAxis().ordinal(); // X=0, Y=1, Z=2
++        Direction d = quad.direction();
++        int axis = d.getAxis().ordinal();
+         float target = d.getAxisDirection() == Direction.AxisDirection.POSITIVE ? 1f : 0f;
+-        for (int i = 0; i < 4; i++)
+-            if (Math.abs(f(v, i, stride, axis) - target) > 1e-4f)
++        for (int i = 0; i < 4; i++) {
++            if (Math.abs(coord(quad.position(i), axis) - target) > 1e-4f)
+                 return false;
++        }
+         return true;
+     }
+ 
+     private static float centerAlong(BakedQuad quad, Direction.Axis axis) {
+-        int[] v = quad.getVertices();
+-        int stride = v.length / 4;
+         int idx = axis.ordinal();
+         float sum = 0;
+         for (int i = 0; i < 4; i++)
+-            sum += f(v, i, stride, idx);
+-        return sum / 4;
++            sum += coord(quad.position(i), idx);
++        return sum / 4f;
+     }
+ 
+     private static boolean isOnOccludedEnd(BakedQuad quad, Direction.Axis axis, int occluded) {
+-        if (quad.getDirection().getAxis() != axis)
++        if (quad.direction().getAxis() != axis)
+             return false;
+         float c = centerAlong(quad, axis);
+         Direction end = Direction.fromAxisAndDirection(axis,
+@@ -165,74 +161,66 @@
+     }
+ 
+     private static BakedQuad retextureFrom(BakedQuad quad, BakedQuad src) {
+-        int[] dst = quad.getVertices().clone();
+-        int[] s = src.getVertices();
+-        int stride = dst.length / 4;   // 8 ints per vertex (BLOCK format)
+-        int uvOff = 4;                 // pos(3) + color(1)
+-
+-        Direction.Axis axis = quad.getDirection().getAxis();
+-        int ia = axis == Direction.Axis.X ? 1 : 0;           // X: (y,z)  Y: (x,z)  Z: (x,y)
++        Direction.Axis axis = quad.direction().getAxis();
++        int ia = axis == Direction.Axis.X ? 1 : 0;
+         int ib = axis == Direction.Axis.Z ? 1 : 2;
+ 
+-        float a0 = f(s, 0, stride, ia), b0 = f(s, 0, stride, ib);
+-        float a1 = f(s, 1, stride, ia), b1 = f(s, 1, stride, ib);
+-        float a2 = f(s, 2, stride, ia), b2 = f(s, 2, stride, ib);
+-        float u0 = f(s, 0, stride, uvOff), v0 = f(s, 0, stride, uvOff + 1);
+-        float u1 = f(s, 1, stride, uvOff), v1 = f(s, 1, stride, uvOff + 1);
+-        float u2 = f(s, 2, stride, uvOff), v2 = f(s, 2, stride, uvOff + 1);
++        float a0 = coord(src.position(0), ia), b0 = coord(src.position(0), ib);
++        float a1 = coord(src.position(1), ia), b1 = coord(src.position(1), ib);
++        float a2 = coord(src.position(2), ia), b2 = coord(src.position(2), ib);
++
++        long p0 = src.packedUV0(), p1 = src.packedUV1(), p2 = src.packedUV2();
++        float u0 = UVPair.unpackU(p0), v0 = UVPair.unpackV(p0);
++        float u1 = UVPair.unpackU(p1), v1 = UVPair.unpackV(p1);
++        float u2 = UVPair.unpackU(p2), v2 = UVPair.unpackV(p2);
+ 
+         float da1 = a1 - a0, db1 = b1 - b0, da2 = a2 - a0, db2 = b2 - b0;
+         float det = da1 * db2 - da2 * db1;
+         if (Math.abs(det) < 1e-6f)
+             return quad;
+ 
++        long[] newUVs = new long[4];
+         for (int i = 0; i < 4; i++) {
+-            float da = f(dst, i, stride, ia) - a0;
+-            float db = f(dst, i, stride, ib) - b0;
++            float da = coord(quad.position(i), ia) - a0;
++            float db = coord(quad.position(i), ib) - b0;
+             float sP = (da * db2 - da2 * db) / det;
+             float tP = (da1 * db - da * db1) / det;
+             float u = u0 + sP * (u1 - u0) + tP * (u2 - u0);
+             float v = v0 + sP * (v1 - v0) + tP * (v2 - v0);
+-            dst[i * stride + uvOff] = Float.floatToRawIntBits(u);
+-            dst[i * stride + uvOff + 1] = Float.floatToRawIntBits(v);
+-        }
+-        return new BakedQuad(dst, src.getTintIndex(), quad.getDirection(), src.getSprite(), quad.isShade());
+-    }
+-
+-    private static float f(int[] data, int vertex, int stride, int offset) {
+-        return Float.intBitsToFloat(data[vertex * stride + offset]);
++            newUVs[i] = UVPair.pack(u, v);
++        }
++
++        BakedQuad.MaterialInfo sm = src.materialInfo();
++        BakedQuad.MaterialInfo qm = quad.materialInfo();
++        BakedQuad.MaterialInfo info = new BakedQuad.MaterialInfo(
++                sm.sprite(),
++                sm.layer(),
++                sm.itemRenderType(),
++                sm.itemGlintRenderType(),
++                sm.itemGlintSpecialRenderType(),
++                sm.tintIndex(),
++                qm.shadeDirectionOverride(),
++                sm.lightEmission(),
++                qm.ambientOcclusion()
++        );
++        return new BakedQuad(
++                quad.position0(), quad.position1(), quad.position2(), quad.position3(),
++                newUVs[0], newUVs[1], newUVs[2], newUVs[3],
++                quad.direction(), info, quad.bakedNormals(), quad.bakedColors()
++        );
+     }
+ 
+     @Override
+     public TextureAtlasSprite getParticleIcon(ModelData data) {
+         BlockState material = data.get(CopycatModelProperties.MATERIAL);
+         if (material != null && !material.isAir())
+-            return Minecraft.getInstance().getBlockRenderer().getBlockModel(material).getParticleIcon(ModelData.EMPTY);
++            return CopycatModel.getModelOf(material).particleMaterial().sprite();
+         return super.getParticleIcon(data);
+-    }
+-
+-    @Override
+-    public ChunkRenderTypeSet getRenderTypes(BlockState state, RandomSource rand, ModelData data) {
+-        BlockState mat = data.get(CopycatModelProperties.MATERIAL);
+-        if (mat == null)
+-            return ALL_LAYERS;
+-        if (mat.isAir())
+-            return OWN_LAYERS;
+-        ModelData wrapped = data.get(CopycatModelProperties.WRAPPED_DATA);
+-        if (wrapped == null) wrapped = ModelData.EMPTY;
+-        ChunkRenderTypeSet material = Minecraft.getInstance().getBlockRenderer()
+-                .getBlockModel(mat).getRenderTypes(mat, rand, wrapped);
+-        return ChunkRenderTypeSet.union(OWN_LAYERS, material);
+     }
+ 
+     @Override
+     protected ModelData.Builder gatherModelData(ModelData.Builder builder, BlockAndTintGetter level, BlockPos pos,
+                                                 BlockState state, ModelData blockEntityData) {
+-        BlockState inner = state.getBlock() instanceof ICopycatEncasedBlock b ? b.getInnerRenderState(state) : null;
+-        if (inner != null) {
+-            BakedModel innerModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(inner);
+-            builder.with(CopycatModelProperties.INNER_DATA, innerModel.getModelData(level, pos, inner, ModelData.EMPTY));
+-        }
+         BlockState material = blockEntityData.get(CopycatModelProperties.MATERIAL);
+         if (material == null && level.getBlockEntity(pos) instanceof ICopycatMaterialBlockEntity be)
+             material = be.getCopycatMaterial().get();
+@@ -252,7 +240,7 @@
+             BlockPos n = pos.relative(d);
+             int bit = 1 << d.ordinal();
+ 
+-            if (!Block.shouldRenderFace(material, getter, pos, d, n))
++            if (!Block.shouldRenderFace(material, getter.getBlockState(n), d))
+                 occluded |= bit;
+ 
+             boolean mergesWithMaterial = material.skipRendering(getter.getBlockState(n), d);
+@@ -263,11 +251,9 @@
+             if (mergesWithMaterial && raw != null && raw.getBlock() instanceof ICopycatEncasedBlock)
+                 continued |= bit;
+         }
+-        BakedModel materialModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(material);
+-        ModelData wrapped = materialModel.getModelData(getter, pos, material, ModelData.EMPTY);
+ 
+         return builder
+-                .with(CopycatModelProperties.WRAPPED_DATA, wrapped)
++                .with(CopycatModelProperties.WRAPPED_DATA, ModelData.EMPTY)
+                 .with(CopycatModelProperties.OCCLUDED_FACES, occluded)
+                 .with(CopycatModelProperties.MERGED_FACES, merged)
+                 .with(CopycatModelProperties.CONTINUED_FACES, continued);
+@@ -291,6 +277,7 @@
+         }
+         return mask;
+     }
++
+     private static void addInnerQuads(List<BakedQuad> out, @Nullable BlockState state, @Nullable Direction side,
+                                       RandomSource rand, ModelData extraData) {
+         if (side != null)
+@@ -301,14 +288,10 @@
+         if (inner == null)
+             return;
+ 
+-        ModelData innerData = extraData.get(CopycatModelProperties.INNER_DATA);
+-        if (innerData == null)
+-            innerData = ModelData.EMPTY;
+-
+-        BakedModel innerModel = Minecraft.getInstance().getBlockRenderer().getBlockModel(inner);
+-        addInner(out, innerModel.getQuads(inner, null, rand, innerData, null));
++        BlockStateModel innerModel = CopycatModel.getModelOf(inner);
++        addInner(out, collectModelQuads(innerModel, null, rand));
+         for (Direction d : Direction.values())
+-            addInner(out, innerModel.getQuads(inner, d, rand, innerData, null));
++            addInner(out, collectModelQuads(innerModel, d, rand));
+     }
+ 
+     private static void addInner(List<BakedQuad> out, List<BakedQuad> quads) {
+@@ -316,4 +299,4 @@
+             if (!isOnBoundary(q))
+                 out.add(q);
+     }
+-}+}
+
+--- a/com/kruf/createcopycatcasing/client/CopycatModelProperties.java
++++ b/com/kruf/createcopycatcasing/client/CopycatModelProperties.java
+@@ -1,9 +1,8 @@
+ package com.kruf.createcopycatcasing.client;
+ 
+-import com.simibubi.create.content.fluids.FluidTransportBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+-import net.neoforged.neoforge.client.model.data.ModelData;
+-import net.neoforged.neoforge.client.model.data.ModelProperty;
++import net.neoforged.neoforge.model.data.ModelData;
++import net.neoforged.neoforge.model.data.ModelProperty;
+ 
+ public class CopycatModelProperties {
+     public static final ModelProperty<BlockState> MATERIAL = new ModelProperty<>();
+
+--- a/com/kruf/createcopycatcasing/compat/bnb/BnbCompat.java
++++ b/com/kruf/createcopycatcasing/compat/bnb/BnbCompat.java
+@@ -1,26 +0,0 @@
+-package com.kruf.createcopycatcasing.compat.bnb;
+-
+-import com.kipti.bnb.content.decoration.dyeable.pipes.DyeablePipeBehaviour;
+-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+-import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
+-import net.neoforged.fml.ModList;
+-
+-import java.util.List;
+-
+-public class BnbCompat {
+-    public static final String MOD_ID = "bits_n_bobs";
+-
+-    private BnbCompat() {}
+-
+-    public static boolean isLoaded() {
+-        return ModList.get().isLoaded(MOD_ID);
+-    }
+-
+-    public static void addCogwheelMaterial(SmartBlockEntity be, List<BlockEntityBehaviour> behaviours) {
+-        behaviours.add(new CopycatCogwheelMaterialBehaviour(be));
+-    }
+-    public static void addPipeDye(SmartBlockEntity be, List<BlockEntityBehaviour> behaviours) {
+-        behaviours.add(new DyeablePipeBehaviour(be));
+-    }
+-
+-}
+
+--- a/com/kruf/createcopycatcasing/compat/bnb/CopycatCogwheelMaterialBehaviour.java
++++ b/com/kruf/createcopycatcasing/compat/bnb/CopycatCogwheelMaterialBehaviour.java
+@@ -1,21 +0,0 @@
+-package com.kruf.createcopycatcasing.compat.bnb;
+-
+-import com.kipti.bnb.content.decoration.cogwheel_material.CogwheelMaterialBehaviour;
+-import com.kruf.createcopycatcasing.copycat.CopycatMaterial;
+-import com.kruf.createcopycatcasing.copycat.ICopycatEncasedBlock;
+-import com.simibubi.create.foundation.blockEntity.SmartBlockEntity;
+-import net.neoforged.neoforge.event.entity.player.UseItemOnBlockEvent;
+-
+-class CopycatCogwheelMaterialBehaviour extends CogwheelMaterialBehaviour {
+-    CopycatCogwheelMaterialBehaviour(SmartBlockEntity be) {
+-        super(be);
+-    }
+-
+-    @Override
+-    public void onItemUse(UseItemOnBlockEvent event) {
+-        CopycatMaterial cm = ICopycatEncasedBlock.copycatAt(getLevel(), getPos());
+-        if (cm != null && !cm.has())
+-            return; // empty casing: let the planks become the casing's material
+-        super.onItemUse(event);
+-    }
+-}
+--- a/com/kruf/createcopycatcasing/config/CCCStress.java
++++ b/com/kruf/createcopycatcasing/config/CCCStress.java
+@@ -1,15 +1,13 @@
+ package com.kruf.createcopycatcasing.config;
+ 
+ import com.kruf.createcopycatcasing.CreateCopycatCasing;
+-import com.simibubi.create.Create;
+-import com.simibubi.create.infrastructure.config.CStress;
++import com.simibubi.create.infrastructure.config.ConfigBase;
+ import com.tterrag.registrate.builders.BlockBuilder;
+ import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
+ import it.unimi.dsi.fastutil.objects.Object2DoubleMap;
+ import it.unimi.dsi.fastutil.objects.Object2DoubleOpenHashMap;
+-import net.createmod.catnip.config.ConfigBase;
+-import net.createmod.catnip.registry.RegisteredObjectsHelper;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.catnip.api.registry.RegisteredObjectsHelper;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.block.Block;
+ import net.neoforged.neoforge.common.ModConfigSpec.Builder;
+ import net.neoforged.neoforge.common.ModConfigSpec.ConfigValue;
+@@ -20,38 +18,35 @@
+ import java.util.function.DoubleSupplier;
+ 
+ public class CCCStress extends ConfigBase {
+-
+     private static final int VERSION = 2;
+ 
+-    private static final Object2DoubleMap<ResourceLocation> DEFAULT_IMPACTS = new Object2DoubleOpenHashMap<>();
+-    private static final Object2DoubleMap<ResourceLocation> DEFAULT_CAPACITIES = new Object2DoubleOpenHashMap<>();
++    private static final Object2DoubleMap<Identifier> DEFAULT_IMPACTS = new Object2DoubleOpenHashMap<>();
++    private static final Object2DoubleMap<Identifier> DEFAULT_CAPACITIES = new Object2DoubleOpenHashMap<>();
+ 
+-    protected final Map<ResourceLocation, ConfigValue<Double>> capacities = new HashMap<>();
+-    protected final Map<ResourceLocation, ConfigValue<Double>> impacts = new HashMap<>();
++    protected final Map<Identifier, ConfigValue<Double>> capacities = new HashMap<>();
++    protected final Map<Identifier, ConfigValue<Double>> impacts = new HashMap<>();
+ 
+     @Override
+     public void registerAll(Builder builder) {
+-        builder.comment(".", Comments.su, Comments.impact)
+-                .push("impact");
++        builder.comment(".", Comments.su, Comments.impact).push("impact");
+         DEFAULT_IMPACTS.forEach((id, value) -> this.impacts.put(id, builder.define(id.getPath(), value)));
+         builder.pop();
+ 
+-        builder.comment(".", Comments.su, Comments.capacity)
+-                .push("capacity");
++        builder.comment(".", Comments.su, Comments.capacity).push("capacity");
+         DEFAULT_CAPACITIES.forEach((id, value) -> this.capacities.put(id, builder.define(id.getPath(), value)));
+         builder.pop();
+     }
+ 
+     @Nullable
+     public DoubleSupplier getImpact(Block block) {
+-        ResourceLocation id = RegisteredObjectsHelper.getKeyOrThrow(block);
++        Identifier id = RegisteredObjectsHelper.getKeyOrThrow(block);
+         ConfigValue<Double> value = this.impacts.get(id);
+         return value == null ? null : value::get;
+     }
+ 
+     @Nullable
+     public DoubleSupplier getCapacity(Block block) {
+-        ResourceLocation id = RegisteredObjectsHelper.getKeyOrThrow(block);
++        Identifier id = RegisteredObjectsHelper.getKeyOrThrow(block);
+         ConfigValue<Double> value = this.capacities.get(id);
+         return value == null ? null : value::get;
+     }
+@@ -63,7 +58,7 @@
+     public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> setImpact(double value) {
+         return builder -> {
+             assertFromCreate(builder);
+-            ResourceLocation id = CreateCopycatCasing.asResource(builder.getName());
++            Identifier id = CreateCopycatCasing.asResource(builder.getName());
+             DEFAULT_IMPACTS.put(id, value);
+             return builder;
+         };
+@@ -72,7 +67,7 @@
+     public static <B extends Block, P> NonNullUnaryOperator<BlockBuilder<B, P>> setCapacity(double value) {
+         return builder -> {
+             assertFromCreate(builder);
+-            ResourceLocation id = CreateCopycatCasing.asResource(builder.getName());
++            Identifier id = CreateCopycatCasing.asResource(builder.getName());
+             DEFAULT_CAPACITIES.put(id, value);
+             return builder;
+         };
+@@ -88,10 +83,10 @@
+     public String getName() {
+         return "stressValues.v" + VERSION;
+     }
++
+     private static class Comments {
+         static String su = "[in Stress Units]";
+-        static String impact =
+-                "Configure the individual stress impact of mechanical blocks. Note that this cost is doubled for every speed increase it receives.";
++        static String impact = "Configure the individual stress impact of mechanical blocks. Note that this cost is doubled for every speed increase it receives.";
+         static String capacity = "Configure how much stress a source can accommodate for.";
+     }
+ }
+
+--- a/com/kruf/createcopycatcasing/copycat/CopycatMaterial.java
++++ b/com/kruf/createcopycatcasing/copycat/CopycatMaterial.java
+@@ -10,13 +10,12 @@
+ import net.minecraft.nbt.NbtUtils;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.Level;
+-import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.TrapDoorBlock;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+-import net.neoforged.neoforge.client.model.data.ModelData;
+ import net.neoforged.neoforge.common.world.AuxiliaryLightManager;
++import net.neoforged.neoforge.model.data.ModelData;
+ 
+ import javax.annotation.Nullable;
+ 
+@@ -26,9 +25,11 @@
+     private static final String ITEM_KEY = "CopycatItem";
+     private BlockState material = Blocks.AIR.defaultBlockState();
+     private ItemStack consumedItem = ItemStack.EMPTY;
+-    public CopycatMaterial(SmartBlockEntity owner){
++
++    public CopycatMaterial(SmartBlockEntity owner) {
+         this.owner = owner;
+     }
++
+     public BlockState get() {
+         return material;
+     }
+@@ -40,26 +41,26 @@
+     public boolean has() {
+         return !material.isAir();
+     }
++
+     public void set(BlockState state, ItemStack item) {
+         material = matchNeighbours(state);
+         consumedItem = item.isEmpty() ? ItemStack.EMPTY : item.copyWithCount(1);
+         owner.notifyUpdate();
+         applyLight();
+     }
++
+     public void set(BlockState state) {
+         material = matchNeighbours(state);
+         owner.notifyUpdate();
+         applyLight();
+     }
+-    private BlockState matchNeighbours(BlockState state){
++
++    private BlockState matchNeighbours(BlockState state) {
+         Level level = owner.getLevel();
+         if (level == null || material.is(state.getBlock()))
+             return state;
+-        BlockState wrapper = owner.getBlockState();
+         for (Direction side : Direction.values()) {
+             BlockPos neighbour = owner.getBlockPos().relative(side);
+-//            if (level.getBlockState(neighbour) != wrapper)
+-//                continue; // Uncomment if I want it to compare the axis of neighbour
+             if (!(level.getBlockEntity(neighbour) instanceof ICopycatMaterialBlockEntity be))
+                 continue;
+             BlockState other = be.getCopycatMaterial().get();
+@@ -68,13 +69,16 @@
+         }
+         return state;
+     }
++
+     public void clear() {
+         set(Blocks.AIR.defaultBlockState(), ItemStack.EMPTY);
+     }
++
+     public void setConsumedItem(ItemStack item) {
+         consumedItem = item.isEmpty() ? ItemStack.EMPTY : item.copyWithCount(1);
+         owner.setChanged();
+     }
++
+     public boolean canCycle() {
+         return getCycled() != null;
+     }
+@@ -107,26 +111,34 @@
+             return m.cycle(BlockStateProperties.ATTACH_FACE);
+         return null;
+     }
++
+     public void write(CompoundTag tag, HolderLookup.Provider regs) {
+         tag.put(MATERIAL_KEY, NbtUtils.writeBlockState(material));
+-        if (!consumedItem.isEmpty())
+-            tag.put(ITEM_KEY, consumedItem.save(regs));
++        if (!consumedItem.isEmpty()) {
++            ItemStack.CODEC.encodeStart(regs.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE), consumedItem)
++                    .result().ifPresent(t -> tag.put(ITEM_KEY, t));
++        }
+     }
++
+     public void writeSafe(CompoundTag tag, HolderLookup.Provider regs) {
+         tag.put(MATERIAL_KEY, NbtUtils.writeBlockState(material));
+-        if (!consumedItem.isEmpty())
+-            tag.put(ITEM_KEY, new ItemStack(consumedItem.getItemHolder(), 1).save(regs));
++        if (!consumedItem.isEmpty()) {
++            ItemStack.CODEC.encodeStart(regs.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
++                            new ItemStack(consumedItem.typeHolder(), 1))
++                    .result().ifPresent(t -> tag.put(ITEM_KEY, t));
++        }
+     }
+ 
+     public boolean read(CompoundTag tag, HolderLookup.Provider regs) {
+         BlockState prev = material;
+-        material = NbtUtils.readBlockState(BuiltInRegistries.BLOCK.asLookup(), tag.getCompound(MATERIAL_KEY));
++        material = NbtUtils.readBlockState(BuiltInRegistries.BLOCK, tag.getCompoundOrEmpty(MATERIAL_KEY));
+         consumedItem = tag.contains(ITEM_KEY)
+-                ? ItemStack.parseOptional(regs, tag.getCompound(ITEM_KEY))
++                ? ItemStack.CODEC.parse(regs.createSerializationContext(net.minecraft.nbt.NbtOps.INSTANCE),
++                        tag.getCompoundOrEmpty(ITEM_KEY)).result().orElse(ItemStack.EMPTY)
+                 : ItemStack.EMPTY;
+         return prev != material;
+     }
+-    
++
+     public void applyLight() {
+         Level level = owner.getLevel();
+         if (level == null)
+@@ -141,5 +153,4 @@
+     public ModelData modelData() {
+         return ModelData.builder().with(CopycatModelProperties.MATERIAL, material).build();
+     }
+-
+ }
+
+--- a/com/kruf/createcopycatcasing/copycat/ICopycatEncasedBlock.java
++++ b/com/kruf/createcopycatcasing/copycat/ICopycatEncasedBlock.java
+@@ -7,7 +7,6 @@
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.sounds.SoundSource;
+ import net.minecraft.world.InteractionResult;
+-import net.minecraft.world.ItemInteractionResult;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.ItemStack;
+@@ -47,7 +46,7 @@
+     }
+ 
+     @Nullable
+-    default ItemInteractionResult copycatUseItemOn(ItemStack stack, Level level, BlockPos pos, Player player) {
++    default InteractionResult copycatUseItemOn(ItemStack stack, Level level, BlockPos pos, Player player) {
+         if (!(stack.getItem() instanceof BlockItem blockItem))
+             return null;
+ 
+@@ -56,33 +55,34 @@
+             return null;
+ 
+         if (player == null || !player.mayBuild())
+-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
+ 
+         CopycatMaterial cm = copycatAt(level, pos);
+         if (cm == null)
+-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
+ 
+         if (cm.get().is(material.getBlock())) {
+             if (!cm.canCycle())
+-                return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
+-            if (level.isClientSide)
+-                return ItemInteractionResult.SUCCESS;
++                return InteractionResult.TRY_WITH_EMPTY_HAND;
++            if (level.isClientSide())
++                return InteractionResult.SUCCESS;
+             cm.cycle();
+             level.playSound(null, pos, SoundEvents.ITEM_FRAME_ADD_ITEM, SoundSource.BLOCKS, .75f, .95f);
+-            return ItemInteractionResult.SUCCESS;
++            return InteractionResult.SUCCESS;
+         }
+ 
+         if (cm.has())
+-            return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++            return InteractionResult.TRY_WITH_EMPTY_HAND;
+ 
+-        if (level.isClientSide)
+-            return ItemInteractionResult.SUCCESS;
++        if (level.isClientSide())
++            return InteractionResult.SUCCESS;
+ 
+         cm.set(material, stack);
+         if (!player.isCreative())
+             stack.shrink(1);
+-        level.playSound(null, pos, material.getSoundType().getPlaceSound(), SoundSource.BLOCKS, 1, .75f);
+-        return ItemInteractionResult.SUCCESS;
++        material.getSounds(level).placeSound()
++                .ifPresent(s -> level.playSound(null, pos, s.value(), SoundSource.BLOCKS, 1, .75f));
++        return InteractionResult.SUCCESS;
+     }
+ 
+     @Nullable
+@@ -93,19 +93,20 @@
+         if (cm == null || !cm.has())
+             return null;
+ 
+-        if (!level.isClientSide) {
++        if (!level.isClientSide()) {
+             Player player = ctx.getPlayer();
+-            if (player != null && !player.isCreative())
+-                player.getInventory().placeItemBackInInventory(cm.getConsumedItem().copy());
+-            level.levelEvent(2001, pos, Block.getId(cm.get())); // break particles
++            if (player != null && !player.isCreative()) {
++                ItemStack back = cm.getConsumedItem().copy();
++                if (!back.isEmpty() && !player.getInventory().add(back))
++                    Block.popResource(level, pos, back);
++            }
++            level.levelEvent(2001, pos, Block.getId(cm.get()));
+             cm.clear();
+         }
+         return InteractionResult.SUCCESS;
+     }
+ 
+-    default void copycatOnRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+-        if (state.is(newState.getBlock()))
+-            return;
++    default void copycatOnRemove(BlockState state, Level level, BlockPos pos, boolean moved) {
+         if (!moved) {
+             CopycatMaterial cm = copycatAt(level, pos);
+             if (cm != null && !cm.getConsumedItem().isEmpty())
+@@ -113,7 +114,7 @@
+         }
+ 
+         AuxiliaryLightManager lightManager = level.getAuxLightManager(pos);
+-        if(lightManager != null)
++        if (lightManager != null)
+             lightManager.setLightAt(pos, 0);
+     }
+ 
+@@ -127,14 +128,9 @@
+         return ItemStack.EMPTY;
+     }
+ 
+-    default ItemStack copycatCloneItemStack(BlockState state, HitResult target, BlockGetter level,
+-                                            BlockPos pos, @Nullable Player player) {
++    default ItemStack copycatCloneItemStack(BlockState state, BlockGetter level, BlockPos pos, @Nullable Player player) {
+         if (player != null && player.isShiftKeyDown())
+             return new ItemStack(getCasing());
+-
+-        ItemStack inner = getInnerCloneItem(state, target);
+-        if (!inner.isEmpty())
+-            return inner;
+ 
+         CopycatMaterial cm = copycatAt(level, pos);
+         if (cm != null && cm.has()) {
+@@ -144,6 +140,7 @@
+ 
+         return new ItemStack(getCasing());
+     }
++
+     default BlockState copycatAppearance(BlockState state, BlockGetter level, BlockPos pos) {
+         CopycatMaterial cm = copycatAt(level, pos);
+         return cm != null && cm.has() ? cm.get() : state;
+@@ -153,26 +150,22 @@
+         BlockState mat = getMaterial(level, pos);
+         return !mat.isAir() && mat.skipRendering(neighborState, dir);
+     }
++
+     @Nullable
+     default BlockState getInnerRenderState(BlockState state) {
+         return null;
+     }
+-    default int copycatLightBlock(BlockGetter level, BlockPos pos) {
+-        CopycatMaterial cm = copycatAt(level, pos);
+-        if (cm == null || !cm.has())
+-            return 0;
+-        return Math.min(cm.get().getLightBlock(level, pos), 1);
+-    }
+ 
+     default boolean copycatPropagatesSkylightDown(BlockGetter level, BlockPos pos) {
+         CopycatMaterial cm = copycatAt(level, pos);
+-        return cm == null || !cm.has() || cm.get().propagatesSkylightDown(level, pos);
++        return cm == null || !cm.has() || cm.get().propagatesSkylightDown();
+     }
+ 
+     default float copycatShadeBrightness(BlockGetter level, BlockPos pos) {
+         CopycatMaterial cm = copycatAt(level, pos);
+         return cm != null && cm.has() ? cm.get().getShadeBrightness(level, pos) : 1.0F;
+     }
++
+     default boolean copycatHasDynamicLightEmission(BlockState state) {
+         return true;
+     }
+@@ -181,7 +174,8 @@
+         AuxiliaryLightManager lightManager = level.getAuxLightManager(pos);
+         return lightManager != null ? lightManager.getLightAt(pos) : 0;
+     }
++
+     default ItemRequirement copycatRequiredItems(BlockState inner) {
+         return ItemRequirement.of(inner, null);
+     }
+-}+}
+
+--- a/com/kruf/createcopycatcasing/datagen/CCCDataGen.java
++++ b/com/kruf/createcopycatcasing/datagen/CCCDataGen.java
+@@ -1,18 +0,0 @@
+-package com.kruf.createcopycatcasing.datagen;
+-
+-import com.kruf.createcopycatcasing.CreateCopycatCasing;
+-import net.minecraft.data.DataGenerator;
+-import net.minecraft.data.PackOutput;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.data.event.GatherDataEvent;
+-
+-@EventBusSubscriber(modid = CreateCopycatCasing.MOD_ID)
+-public class CCCDataGen {
+-    @SubscribeEvent
+-    public static void gatherData(GatherDataEvent event){
+-        DataGenerator gen = event.getGenerator();
+-        PackOutput output = gen.getPackOutput();
+-        gen.addProvider(event.includeServer(), new CCCItemApplicationRecipeGen(output,event.getLookupProvider()));
+-    }
+-}
+
+--- a/com/kruf/createcopycatcasing/datagen/CCCItemApplicationRecipeGen.java
++++ b/com/kruf/createcopycatcasing/datagen/CCCItemApplicationRecipeGen.java
+@@ -1,17 +0,0 @@
+-package com.kruf.createcopycatcasing.datagen;
+-
+-import com.kruf.createcopycatcasing.CreateCopycatCasing;
+-import com.kruf.createcopycatcasing.registry.BlockRegistry;
+-import com.simibubi.create.api.data.recipe.ItemApplicationRecipeGen;
+-import com.simibubi.create.foundation.data.recipe.CommonMetal;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.data.PackOutput;
+-
+-import java.util.concurrent.CompletableFuture;
+-
+-public class CCCItemApplicationRecipeGen extends ItemApplicationRecipeGen {
+-    GeneratedRecipe COPYCAT = woodCasingTag("copycat", ()-> CommonMetal.ZINC.ingots, BlockRegistry.COPYCAT_CASING::get);
+-    public CCCItemApplicationRecipeGen(PackOutput output, CompletableFuture<HolderLookup.Provider> registries) {
+-        super(output, registries, CreateCopycatCasing.MOD_ID);
+-    }
+-}
+
+--- a/com/kruf/createcopycatcasing/mixin/compat/bnb/CogwheelMaterialRendererMixin.java
++++ b/com/kruf/createcopycatcasing/mixin/compat/bnb/CogwheelMaterialRendererMixin.java
+@@ -1,29 +0,0 @@
+-package com.kruf.createcopycatcasing.mixin.compat.bnb;
+-
+-import com.kipti.bnb.content.decoration.cogwheel_material.CogwheelMaterialRenderer;
+-import com.kruf.createcopycatcasing.block.CopycatEncasedCogwheelBlock;
+-import com.simibubi.create.AllBlocks;
+-import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
+-import net.minecraft.world.level.block.state.BlockState;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.Pseudo;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+-
+-@Pseudo
+-@Mixin(targets = "com.kipti.bnb.content.decoration.cogwheel_material.CogwheelMaterialRenderer", remap = false)
+-public abstract class CogwheelMaterialRendererMixin {
+-
+-    @Inject(method = "getVariant", at = @At("HEAD"), cancellable = true)
+-    private static void createcopycatcasing$copycatCogVariant(BlockState state, CallbackInfoReturnable<Object> cir) {
+-        if (!(state.getBlock() instanceof CopycatEncasedCogwheelBlock cog))
+-            return;
+-        BlockState create = (cog.isLargeCog() ? AllBlocks.ANDESITE_ENCASED_LARGE_COGWHEEL : AllBlocks.ANDESITE_ENCASED_COGWHEEL)
+-                .getDefaultState()
+-                .setValue(EncasedCogwheelBlock.AXIS, state.getValue(EncasedCogwheelBlock.AXIS))
+-                .setValue(EncasedCogwheelBlock.TOP_SHAFT, state.getValue(EncasedCogwheelBlock.TOP_SHAFT))
+-                .setValue(EncasedCogwheelBlock.BOTTOM_SHAFT, state.getValue(EncasedCogwheelBlock.BOTTOM_SHAFT));
+-        cir.setReturnValue(CogwheelMaterialRenderer.getVariant(create));
+-    }
+-}
+--- a/com/kruf/createcopycatcasing/ponder/CCCKineticsScenes.java
++++ b/com/kruf/createcopycatcasing/ponder/CCCKineticsScenes.java
+@@ -9,13 +9,13 @@
+ import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
+ import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+ import com.tterrag.registrate.util.entry.BlockEntry;
+-import net.createmod.catnip.math.Pointing;
+-import net.createmod.ponder.api.PonderPalette;
+-import net.createmod.ponder.api.element.ElementLink;
+-import net.createmod.ponder.api.element.WorldSectionElement;
+-import net.createmod.ponder.api.scene.SceneBuilder;
+-import net.createmod.ponder.api.scene.SceneBuildingUtil;
+-import net.createmod.ponder.api.scene.Selection;
++import net.createmod.catnip.api.math.Pointing;
++import net.createmod.ponder.api.client.PonderPalette;
++import net.createmod.ponder.api.client.element.ElementLink;
++import net.createmod.ponder.api.client.element.WorldSectionElement;
++import net.createmod.ponder.api.client.scene.SceneBuilder;
++import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
++import net.createmod.ponder.api.client.scene.Selection;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.Vec3i;
+
+--- a/com/kruf/createcopycatcasing/ponder/CCCPipeScenes.java
++++ b/com/kruf/createcopycatcasing/ponder/CCCPipeScenes.java
+@@ -4,10 +4,10 @@
+ import com.kruf.createcopycatcasing.registry.BlockRegistry;
+ import com.simibubi.create.content.fluids.pipes.EncasedPipeBlock;
+ import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+-import net.createmod.catnip.math.Pointing;
+-import net.createmod.ponder.api.scene.SceneBuilder;
+-import net.createmod.ponder.api.scene.SceneBuildingUtil;
+-import net.createmod.ponder.api.scene.Selection;
++import net.createmod.catnip.api.math.Pointing;
++import net.createmod.ponder.api.client.scene.SceneBuilder;
++import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
++import net.createmod.ponder.api.client.scene.Selection;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.nbt.NbtUtils;
+
+--- a/com/kruf/createcopycatcasing/ponder/CCCPonderPlugin.java
++++ b/com/kruf/createcopycatcasing/ponder/CCCPonderPlugin.java
+@@ -1,11 +1,10 @@
+ package com.kruf.createcopycatcasing.ponder;
+ 
+ import com.kruf.createcopycatcasing.CreateCopycatCasing;
+-import com.simibubi.create.foundation.ponder.CreatePonderPlugin;
+-import net.createmod.ponder.api.registration.PonderPlugin;
+-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
+-import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.ponder.api.client.registration.PonderPlugin;
++import net.createmod.ponder.api.client.registration.PonderSceneRegistrationHelper;
++import net.createmod.ponder.api.client.registration.PonderTagRegistrationHelper;
++import net.minecraft.resources.Identifier;
+ 
+ public class CCCPonderPlugin implements PonderPlugin {
+     @Override
+@@ -14,12 +13,12 @@
+     }
+ 
+     @Override
+-    public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
++    public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
+         CCCPonderScenes.register(helper);
+     }
+ 
+     @Override
+-    public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
++    public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
+         PonderPlugin.super.registerTags(helper);
+     }
+ }
+
+--- a/com/kruf/createcopycatcasing/ponder/CCCPonderScenes.java
++++ b/com/kruf/createcopycatcasing/ponder/CCCPonderScenes.java
+@@ -3,21 +3,19 @@
+ import com.kruf.createcopycatcasing.registry.BlockRegistry;
+ import com.simibubi.create.AllBlocks;
+ import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
+-import com.simibubi.create.infrastructure.ponder.scenes.KineticsScenes;
+ import com.tterrag.registrate.util.entry.ItemProviderEntry;
+ import com.tterrag.registrate.util.entry.RegistryEntry;
+-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.ponder.api.client.registration.PonderSceneRegistrationHelper;
++import net.minecraft.resources.Identifier;
+ 
+ public class CCCPonderScenes {
+-    public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {
++    public static void register(PonderSceneRegistrationHelper<Identifier> helper) {
+         PonderSceneRegistrationHelper<ItemProviderEntry<?, ?>> HELPER = helper.withKeyFunction(RegistryEntry::getId);
+ 
+         HELPER.forComponents(BlockRegistry.COPYCAT_CASING, AllBlocks.SHAFT)
+                 .addStoryBoard("shaft/shaft_encasing", CCCKineticsScenes::shaftsCanBeCopycatEncased, AllCreatePonderTags.KINETIC_RELAYS);
+         HELPER.forComponents(BlockRegistry.COPYCAT_CASING, AllBlocks.COGWHEEL, AllBlocks.LARGE_COGWHEEL)
+                 .addStoryBoard("cog/cog_encasing", CCCKineticsScenes::cogwheelsCanBeCopycatEncased, AllCreatePonderTags.KINETIC_RELAYS);
+-
+         HELPER.forComponents(BlockRegistry.COPYCAT_CASING, AllBlocks.FLUID_PIPE)
+                 .addStoryBoard("pipe/pipe_encasing", CCCPipeScenes::pipesCanBeCopycatEncased, AllCreatePonderTags.FLUIDS);
+     }
+
+--- a/com/kruf/createcopycatcasing/registry/BlockRegistry.java
++++ b/com/kruf/createcopycatcasing/registry/BlockRegistry.java
+@@ -2,53 +2,44 @@
+ 
+ import com.kruf.createcopycatcasing.CreateCopycatCasingSpriteShifts;
+ import com.kruf.createcopycatcasing.block.CopycatCasingBlock;
+-/*import com.kruf.createcopycatcasing.block.CopycatEncasedCogwheelBlock;
+-import com.kruf.createcopycatcasing.block.CopycatEncasedPipeBlock;*/
+-//import com.kruf.createcopycatcasing.block.CopycatEncasedCogwheelBlock;
+ import com.kruf.createcopycatcasing.block.CopycatEncasedCogwheelBlock;
+ import com.kruf.createcopycatcasing.block.CopycatEncasedPipeBlock;
+ import com.kruf.createcopycatcasing.block.CopycatEncasedShaftBlock;
+ import com.kruf.createcopycatcasing.client.CopycatEncasedModel;
+ import com.kruf.createcopycatcasing.util.CCCBuilderTransformers;
+ import com.simibubi.create.AllBlocks;
+-import com.simibubi.create.AllSpriteShifts;
+ import com.simibubi.create.AllTags;
+-import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
+ import com.simibubi.create.content.decoration.encasing.EncasingRegistry;
+-import com.simibubi.create.content.fluids.PipeAttachmentModel;
+-import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour;
+-import com.simibubi.create.foundation.data.*;
++import com.simibubi.create.foundation.data.CreateRegistrate;
++import com.simibubi.create.foundation.data.SharedProperties;
+ import com.tterrag.registrate.util.entry.BlockEntry;
+-import net.createmod.catnip.data.Couple;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.material.MapColor;
+ 
+ import static com.kruf.createcopycatcasing.CreateCopycatCasing.REGISTRATE;
+-import static com.simibubi.create.foundation.data.ModelGen.customItemModel;
+ import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
+ 
+-@SuppressWarnings("removal")
+ public class BlockRegistry {
+     static {
+         REGISTRATE.setCreativeTab(CreativeTabs.MAIN_TAB);
+     }
++
+     public static final BlockEntry<CopycatCasingBlock> COPYCAT_CASING = REGISTRATE
+             .block("copycat_casing", CopycatCasingBlock::new)
+             .transform(CCCBuilderTransformers.casing(() -> CreateCopycatCasingSpriteShifts.COPYCAT_CASING))
+             .properties(p -> p
+                     .mapColor(MapColor.COLOR_GRAY)
+-                    .sound(SoundType.METAL)
++                    .sound(BlockSoundSets.METAL)
+                     .noOcclusion()
+-                    .isViewBlocking((s, l, pos) -> false)
++                    .isViewBlocking((s, l, pos, aabb) -> false)
+                     .isSuffocating((s, l, pos) -> false)
+                     .isRedstoneConductor((s, l, pos) -> false)
+                     .isValidSpawn((s, l, pos, type) -> false))
+-            .addLayer(() -> RenderType::cutoutMipped)
+             .transform(axeOrPickaxe())
+             .tag(AllTags.AllBlockTags.COPYCAT_DENY.tag)
+             .register();
++
+     public static final BlockEntry<CopycatEncasedShaftBlock> COPYCAT_ENCASED_SHAFT = REGISTRATE
+             .block("copycat_encased_shaft",
+                     p -> new CopycatEncasedShaftBlock(p, BlockRegistry.COPYCAT_CASING::get))
+@@ -56,32 +47,22 @@
+             .properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+                     .noOcclusion()
+                     .forceSolidOn()
+-                    .sound(SoundType.METAL))
++                    .sound(BlockSoundSets.METAL))
+             .properties(BlockBehaviour.Properties::dynamicShape)
+-            .addLayer(() -> RenderType::solid)
+-            .addLayer(() -> RenderType::cutoutMipped)
+-            .addLayer(() -> RenderType::cutout)
+-            .addLayer(() -> RenderType::translucent)
+             .transform(EncasingRegistry.addVariantTo(AllBlocks.SHAFT))
+             .transform(axeOrPickaxe())
+-            .blockstate((c,p) -> BlockStateGen.axisBlock(c,p,
+-                    s -> p.models().getExistingFile(p.modLoc("block/copycat_encased_shaft/block_copycat")), true))
+-            .loot((lt,b) -> lt.dropOther(b, AllBlocks.SHAFT.get()))
+             .onRegister(CreateRegistrate.blockModel(() -> CopycatEncasedModel::new))
+             .tag(AllTags.AllBlockTags.COPYCAT_DENY.tag)
+             .register();
++
+     public static final BlockEntry<CopycatEncasedCogwheelBlock> COPYCAT_ENCASED_COGWHEEL = REGISTRATE
+             .block("copycat_encased_cogwheel",
+                     p -> new CopycatEncasedCogwheelBlock(p, false, BlockRegistry.COPYCAT_CASING::get))
+             .transform(CCCBuilderTransformers.encasedCogwheel("copycat", () -> CreateCopycatCasingSpriteShifts.COPYCAT_CASING))
+             .properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+-                    .sound(SoundType.METAL)
++                    .sound(BlockSoundSets.METAL)
+                     .forceSolidOn()
+                     .dynamicShape())
+-            .addLayer(() -> RenderType::solid)
+-            .addLayer(() -> RenderType::cutoutMipped)
+-            .addLayer(() -> RenderType::cutout)
+-            .addLayer(() -> RenderType::translucent)
+             .transform(EncasingRegistry.addVariantTo(AllBlocks.COGWHEEL))
+             .onRegister(CreateRegistrate.blockModel(() -> CopycatEncasedModel::new))
+             .transform(axeOrPickaxe())
+@@ -92,17 +73,14 @@
+                     p -> new CopycatEncasedCogwheelBlock(p, true, BlockRegistry.COPYCAT_CASING::get))
+             .transform(CCCBuilderTransformers.encasedLargeCogwheel("copycat", () -> CreateCopycatCasingSpriteShifts.COPYCAT_CASING))
+             .properties(p -> p.mapColor(MapColor.COLOR_GRAY)
+-                    .sound(SoundType.METAL)
++                    .sound(BlockSoundSets.METAL)
+                     .forceSolidOn()
+                     .dynamicShape())
+-            .addLayer(() -> RenderType::solid)
+-            .addLayer(() -> RenderType::cutoutMipped)
+-            .addLayer(() -> RenderType::cutout)
+-            .addLayer(() -> RenderType::translucent)
+             .transform(EncasingRegistry.addVariantTo(AllBlocks.LARGE_COGWHEEL))
+             .onRegister(CreateRegistrate.blockModel(() -> CopycatEncasedModel::new))
+             .transform(axeOrPickaxe())
+             .register();
++
+     public static final BlockEntry<CopycatEncasedPipeBlock> COPYCAT_ENCASED_FLUID_PIPE = REGISTRATE
+             .block("copycat_encased_fluid_pipe",
+                     p -> new CopycatEncasedPipeBlock(p, BlockRegistry.COPYCAT_CASING::get))
+@@ -111,23 +89,12 @@
+                     .mapColor(MapColor.COLOR_GRAY)
+                     .forceSolidOn())
+             .properties(BlockBehaviour.Properties::dynamicShape)
+-            .addLayer(() -> RenderType::solid)
+-            .addLayer(() -> RenderType::cutoutMipped)
+-            .addLayer(() -> RenderType::cutout)
+-            .addLayer(() -> RenderType::translucent)
+             .transform(axeOrPickaxe())
+-            .blockstate(BlockStateGen.encasedPipe())
+-//            .onRegister(CreateRegistrate.casingConnectivity(
+-//                    (block, casingConnectivity) -> casingConnectivity.make(block, CreateCopycatCasingSpriteShifts.COPYCAT_CASING,
+-//                            (state, direction) -> !state.getValue(CopycatEncasedPipeBlock.FACING_TO_PROPERTY_MAP.get(direction)))))
+-//            .onRegister(CreateRegistrate.blockModel(() -> PipeAttachmentModel::withAO))
+             .onRegister(CreateRegistrate.blockModel(() -> CopycatEncasedModel::new))
+-            .loot((lootTables, pipeBlock) -> lootTables.dropOther(pipeBlock, AllBlocks.FLUID_PIPE.get()))
+-            .properties(p -> p.sound(SoundType.METAL))
++            .properties(p -> p.sound(BlockSoundSets.METAL))
+             .transform(EncasingRegistry.addVariantTo(AllBlocks.FLUID_PIPE))
+             .register();
+ 
+-    public static void register(){
+-
++    public static void register() {
+     }
+ }
+
+--- a/com/kruf/createcopycatcasing/util/CCCBuilderTransformers.java
++++ b/com/kruf/createcopycatcasing/util/CCCBuilderTransformers.java
+@@ -1,45 +1,34 @@
+ package com.kruf.createcopycatcasing.util;
+ 
+-import com.kruf.createcopycatcasing.CreateCopycatCasing;
+ import com.kruf.createcopycatcasing.config.CCCStress;
+ import com.simibubi.create.AllBlocks;
+ import com.simibubi.create.AllTags;
+-import com.simibubi.create.Create;
+ import com.simibubi.create.content.decoration.encasing.CasingBlock;
+ import com.simibubi.create.content.decoration.encasing.EncasedCTBehaviour;
+ import com.simibubi.create.content.kinetics.base.RotatedPillarKineticBlock;
+-import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogCTBehaviour;
+ import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedCogwheelBlock;
+ import com.simibubi.create.content.kinetics.simpleRelays.encased.EncasedShaftBlock;
+ import com.simibubi.create.foundation.block.connected.CTSpriteShiftEntry;
+-import com.simibubi.create.foundation.data.AssetLookup;
+ import com.simibubi.create.foundation.data.CreateRegistrate;
+ import com.simibubi.create.foundation.data.SharedProperties;
+ import com.tterrag.registrate.builders.BlockBuilder;
+ import com.tterrag.registrate.util.nullness.NonNullUnaryOperator;
+-import net.minecraft.client.renderer.RenderType;
+ import net.minecraft.core.Direction;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.level.ItemLike;
+-import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ 
+ import java.util.function.Supplier;
+ 
+-import static com.simibubi.create.foundation.data.BlockStateGen.axisBlock;
+ import static com.simibubi.create.foundation.data.CreateRegistrate.casingConnectivity;
+ import static com.simibubi.create.foundation.data.CreateRegistrate.connectedTextures;
+-import static com.simibubi.create.foundation.data.TagGen.axeOrPickaxe;
+ 
+-@SuppressWarnings("removal")
+ public class CCCBuilderTransformers {
+ 
+     public static <B extends CasingBlock> NonNullUnaryOperator<BlockBuilder<B, CreateRegistrate>> casing(
+             Supplier<CTSpriteShiftEntry> ct) {
+         return b -> b.initialProperties(SharedProperties::stone)
+-                .properties(p -> p.sound(SoundType.WOOD))
+-                .blockstate((c, p) -> p.simpleBlock(c.get()))
++                .properties(p -> p.sound(BlockSoundSets.WOOD))
+                 .onRegister(connectedTextures(() -> new EncasedCTBehaviour(ct.get())))
+                 .onRegister(casingConnectivity((block, cc) -> cc.makeCasing(block, ct.get())))
+                 .tag(AllTags.AllBlockTags.CASING.tag)
+@@ -54,10 +43,7 @@
+                 .onRegister(CreateRegistrate.connectedTextures(() -> new EncasedCTBehaviour(casingShift.get())))
+                 .onRegister(CreateRegistrate.casingConnectivity((block, cc) -> cc.make(block, casingShift.get(),
+                         (s, f) -> f.getAxis() != s.getValue(EncasedShaftBlock.AXIS))))
+-                .blockstate((c, p) -> axisBlock(c, p, blockState ->
+-                        p.models().getExistingFile(p.modLoc("block/copycat_encased_shaft/block_" + casing)), true))
+                 .item()
+-                .model(AssetLookup.customBlockItemModel("encased_shaft", "item_" + casing))
+                 .build();
+     }
+ 
+@@ -69,38 +55,16 @@
+     public static <B extends EncasedCogwheelBlock, P> NonNullUnaryOperator<BlockBuilder<B, P>> encasedLargeCogwheel(
+             String casing, Supplier<CTSpriteShiftEntry> casingShift) {
+         return b -> encasedCogwheelBase(b, casing, casingShift, AllBlocks.LARGE_COGWHEEL::get, true);
+-//                .onRegister(CreateRegistrate.connectedTextures(() -> new EncasedCogCTBehaviour(casingShift.get())));
+     }
+ 
+     private static <B extends EncasedCogwheelBlock, P> BlockBuilder<B, P> encasedCogwheelBase(BlockBuilder<B, P> b,
+                                                                                               String casing, Supplier<CTSpriteShiftEntry> casingShift, Supplier<ItemLike> drop, boolean large) {
+-        String encasedSuffix = "_encased_cogwheel_side" + (large ? "_connected" : "");
+-        String blockFolder = large ? "copycat_encased_large_cogwheel" : "copycat_encased_cogwheel";
+-        String wood = casing.equals("brass") ? "dark_oak" : "spruce";
+-        String gearbox = casing.equals("brass") ? "brass_gearbox" : "gearbox";
+-        return encasedBase(b, drop).addLayer(() -> RenderType::cutoutMipped)
++        return encasedBase(b, drop)
+                 .onRegister(CreateRegistrate.casingConnectivity((block, cc) -> cc.make(block, casingShift.get(),
+                         (s, f) -> f.getAxis() == s.getValue(EncasedCogwheelBlock.AXIS)
+                                 && !s.getValue(f.getAxisDirection() == Direction.AxisDirection.POSITIVE ? EncasedCogwheelBlock.TOP_SHAFT
+                                 : EncasedCogwheelBlock.BOTTOM_SHAFT))))
+-                .blockstate((c, p) -> axisBlock(c, p, blockState -> {
+-                    String suffix = (blockState.getValue(EncasedCogwheelBlock.TOP_SHAFT) ? "_top" : "")
+-                            + (blockState.getValue(EncasedCogwheelBlock.BOTTOM_SHAFT) ? "_bottom" : "");
+-                    String modelName = c.getName() + suffix;
+-                    return p.models()
+-                            .withExistingParent(modelName, p.modLoc("block/" + blockFolder + "/block" + suffix))
+-                            .texture("casing", CreateCopycatCasing.asResource("block/" + casing + "_casing"))
+-                            .texture("particle", CreateCopycatCasing.asResource("block/" + casing + "_casing"))
+-                            .texture("4", CreateCopycatCasing.asResource("block/" + casing + "_" + gearbox))
+-                            .texture("1", ResourceLocation.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
+-                            .texture("side", CreateCopycatCasing.asResource("block/" + casing + encasedSuffix));
+-                }, false))
+                 .item()
+-                .model((c, p) -> p.withExistingParent(c.getName(), p.modLoc("block/" + blockFolder + "/item"))
+-                        .texture("casing", CreateCopycatCasing.asResource("block/" + casing + "_casing"))
+-                        .texture("particle", CreateCopycatCasing.asResource("block/" + casing + "_casing"))
+-                        .texture("1", ResourceLocation.withDefaultNamespace("block/stripped_" + wood + "_log_top"))
+-                        .texture("side", CreateCopycatCasing.asResource("block/" + casing + encasedSuffix)))
+                 .build();
+     }
+ 
+@@ -108,7 +72,6 @@
+                                                                                            Supplier<ItemLike> drop) {
+         return b.initialProperties(SharedProperties::stone)
+                 .properties(BlockBehaviour.Properties::noOcclusion)
+-                .transform(CCCStress.setNoImpact())
+-                .loot((p, lb) -> p.dropOther(lb, drop.get()));
++                .transform(CCCStress.setNoImpact());
+     }
+-}+}

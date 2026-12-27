@@ -1,0 +1,19 @@
+Create: Integrated Farming 1.4.5 -> 1.4.5-mc26.4 port summary
+- Removed: src/main/java/plus/dragons/createintegratedfarming/data/* (obsolete datagen)
+- Removed: src/main/java/plus/dragons/createintegratedfarming/**/package-info.java
+- Merged: src/generated/resources/* -> src/main/resources/*
+- Normalized: 6 recipe_unlocked advancements, 6 crafting recipes, 21 items/*.json
+- Modified: gradle.properties, build.gradle, META-INF/neoforge.mods.toml, META-INF/accesstransformer.cfg (stripped BOM + RecipeProvider), pack.mcmeta, create_integrated_farming.mixins.json (JAVA_25)
+- Modified: SeatBlockMixin (updateEntityAfterFallOn -> bounceOn)
+- Modified: CIFBlocks (BlockSoundSets, MapColor, stripped datagen calls), CIFBlockEntities (Capabilities.Item.BLOCK, removed client renderer ref), CIFClient (ClientRegistries.BLOCK_ENTITY_RENDERER), CIFConfig (Type.SYNCED), CIFServerConfig (ConfigBase/ConfigAnnotations)
+- Modified: VacuumHarvesterBlockEntity, AnimalRoostBlockEntity (CreateItemStackHandler + ResourceHandler<ItemResource> + ItemHandlerWrapper insert override + Tag/CODEC persistence)
+- Modified: VacuumHarvesterRenderer (SuperByteBuffer.getTransforms, RenderTypes.cutoutMovingBlock, LightCoordsUtil.FULL_BRIGHT)
+- Modified: RoostingCategory (JEI 32.4 getWidth/getHeight, GuiGraphicsExtractor, 0xFF alpha text, graphics.item)
+- Modified: FishingNetBlock, LavaFishingNetBlock, BirdRoostBlock, RoostBlock, ChickenRoostBlock, VacuumHarvesterBlock (MC 26.4 Block overrides + PlacementHelpers)
+- Modified: CustomHarvestBehaviour, HarvestOperations (BreakBlockEvent, GameRules.BLOCK_DROPS, spawnAfterBreak 5-arg)
+- Modified: AbstractFishingNetContext, FishingNetContext, LavaFishingNetContext (GameRules.MOB_DROPS, EntityTypes.FISHING_BOBBER, optional loot table/damage source)
+- Modified: RoostBlockItem (Weighted::value, TagValueInput, EntityType.by(ValueInput))
+- Modified: ChickenFoodItem, ChickenFoodFluid (IntProviders, ItemStack.CODEC)
+- Modified: TaggedAnimalRoostBlockEntity, ChickenRoostBlockEntity (ItemStackTemplate, getCraftingRemainder, typeHolder)
+- Modified: RoostingDisplaySnapshotBuilder, RoostingLootTableParser (lookup/lookupOrThrow, identifier, minInclusive/maxInclusive, getSource().getType())
+- Modified: MiscScene, RoostScene, VacuumHarvesterScene (EntityTypes, EntitySpawnReason.LOAD, Vec3.atBottomCenterOf, CreateItemStackHandler)

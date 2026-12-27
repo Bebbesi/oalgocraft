@@ -1,0 +1,31 @@
+Create: Vintage (vintage 1.6.5-mc26.4) Port Summary
+====================================================
+Upstream: sources/create-vintage-unofficial-port (1.21.1-1.6.5, BluePHS)
+Staged: work/create-L1-create-vintage-unofficial-port (176 java files -> 172 after removing dead compat/kubejs)
+Output: out/jars/vintage-1.6.5-mc26.4.jar (207 classes, major 69, 1,265,949 bytes)
+SHA-256: AC8114FA5686ECE7B507C8D20EACDAA48AE317D06DA895D5939E80D28D3B56EF
+Verify: verify_jar.py PASS (errors=0, warnings=0, check_jar_links.py rc=0, 0 new problems)
+
+Metadata fixes:
+- gradle.properties: mod_id=vintage, mod_name=Create: Vintage, mod_version=1.6.5-mc26.4, mod_group=dev.bluephs.vintage
+- META-INF/neoforge.mods.toml: [[mods]] modId="vintage", [[dependencies.vintage]], authors="BluePHS", credits="Negodya1", logoFile="logo.png", deps neoforge/minecraft/create
+- pack.mcmeta: min_format [104,0], max_format [129,0], description "Create: Vintage resources"
+
+Removed files (4 Java + 1 resource):
+- src/main/java/dev/bluephs/vintage/compat/kubejs/HammeringKubeRecipe.java
+- src/main/java/dev/bluephs/vintage/compat/kubejs/HammeringKubeRecipeSchema.java
+- src/main/java/dev/bluephs/vintage/compat/kubejs/SpringItemBuilder.java
+- src/main/java/dev/bluephs/vintage/compat/kubejs/VINTAGEKubeJSPlugin.java
+- src/main/resources/kubejs.plugins.txt
+
+Added file (1 Java):
+- src/main/java/dev/bluephs/vintage/foundation/recipe/VintageRecipeCompat.java
+  (helpers: getItems, getFirstItem, getFluids, getFirstFluid, getIngredients, getResultItem, getCraftingRemainder, saveStack, parseStack, getRecipeManager, isTemplateIngredient, isBaseIngredient, isAdditionIngredient, canCraftInDimensions, getAllRecipesFor, getRecipesFor)
+
+Major modified areas:
+- registry/: VintageBlocks (removed raw casts, addLayer, dead blockstate datagen, Tags.* -> c:storage_blocks), VintageBlockEntity (varargs validBlocks), VintageFluids (removed client fog/tint/FluidType, switched to Registrate standardFluid + fluid model + Fluids.LAVA interaction + registry-key lava lookup), VintageRecipes (VintageProcessingRecipeSerializer.create, holder.id().identifier().getPath()), VintageRecipesList (VintageRecipeCompat helpers), VintageLang (CreateLangBuilder)
+- content/energy/base/: VintageInternalEnergyStorage (extends SimpleEnergyHandler), ElectricKineticBlockEntity (EnergyHandler + Capabilities.Energy)
+- foundation/: ProcessingFluidPair, ProcessingInventoryPair, ProcessingInputPlanner, BeltProcessingBlockEntity, VintageProcessingRecipeParams, VintageProcessingRecipeSerializer, VintageGuiTextures (GuiPipeline.TEXTURED, removed RenderSystem), VintageInteractionResult, VintageAdvancementBehaviour (UUID as string)
+- compat/jei/: All 9 Animated*.java + 10 Assembly*.java migrated to Matrix3x2fStack + .submit(graphics); all categories updated to graphics.text / graphics.centeredText / setTooltipForNextFrame with 0xFF alpha, RecipeIngredientRole.RENDER_ONLY, VintageRecipeCompat
+- content/kinetics/: All 5 BE renderers updated to CreateItemRenderHelper + CreateSuperByteBuffer + RenderTypes + LightCoordsUtil + PoseStack.rotate; Centrifuge/Helve/Lathe/Vacuum/Vibration BEs & recipes migrated to TransferHelper/ResourceHandler + Transaction + ResourceHandler overrides on CentrifugeInventoryHandler/CentrifugeTanksHandler; removed Minecraft.getInstance().getTimer() from VibratingTableBlockEntity; added IMenuProviderExtension#writeClientSideData on RecipeCardItem and LatheMovingBlockEntity; LatheScreen & RecipeCardScreen updated with 0xFF592424 alpha, getRawHoveredSlot, Screen.getTooltipFromItem, graphics.item, SimpleSoundInstance.forUI(holder, 1.0F, 1.0F); StructuralBlock CODECs switched to MapCodec.unit; CurvingBehaviour wool check switched to getSounds()
+- infrastructure/: VintageConfig (@EventBusSubscriber(modid="vintage"), Type.LOCAL/SYNCED), OpenVintageMenuButton (ConfigurationScreen, extractContents, Minecraft.getInstance().gui.screen(), @EventBusSubscriber(modid="vintage", value=Dist.CLIENT)), CentrifugeScenes/LatheScenes/VacuumChamberScenes (Vec3.atCenterOf, VintageRecipeCompat.saveStack)

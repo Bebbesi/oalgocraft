@@ -1,0 +1,11 @@
+--- rutile 1.21.1-2.1.3 -> 2.1.3-mc26.4
+- Expanded Lombok in 9 classes to pure Java 25 getters/setters/ctors
+- Catnip package moves (net.createmod.catnip.api.*); StringFormatUtil uses NumberFormat
+- ResourceLocation -> Identifier, ModConfig.Type.LOCAL/SYNCED, Math.clamp, FMLEnvironment.getDist()
+- AbstractReloadManager: SimpleJsonResourceReloadListener<JsonElement>(ExtraCodecs.JSON, FileToIdConverter)
+- ElementHolder: DeferredHolder(ResourceKey<Registry<Element>>, ResourceKey<Element>)
+- RutileElements.get: registry.getValue(id)
+- ElementIngredientRenderer: pure Vulkan GuiGraphicsExtractor (zero GL/RenderSystem) + JEI 32.4 TooltipContext
+- GuiTexture: GuiPipeline.TEXTURED + getId()
+- CompositionHandler: Capabilities.Fluid.ITEM + ItemAccess empty guard
+- Dropped stale SRG AT, datagen, KubeJS 1.21 compat, FluidHelperMixin, AbstractRegistrateAccessor

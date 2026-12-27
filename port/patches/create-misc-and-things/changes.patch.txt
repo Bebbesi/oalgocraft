@@ -1,0 +1,71 @@
+Summary of changes for create-misc-and-things (modId=create_things_and_misc, 4.1.1-mc26.4)
+Work dir: work/create-L1-create-misc-and-things/
+Output JAR: out/jars/create_things_and_misc-4.1.1-mc26.4.jar (1032164 B, SHA-256: 902C34BFCA1DB93BAB4ED15FA8AF85A91D5042F1F5C3303A3B8D69DC73C6C222)
+
+[Metadata & Files Removed]
+- gradle.properties: mod_id=create_things_and_misc, mod_name=create: things and misc, mod_version=4.1.1-mc26.4, mod_group=net.mcreator.createatam
+- src/main/resources/META-INF/neoforge.mods.toml: modId="create_things_and_misc", version="${mod_version}", displayName="${mod_name}", authors/credits="To0pa", required deps neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.11,)
+- REMOVED src/main/resources/mixins.create_things_and_misc.json (unused JAVA_17 empty mixin config)
+- REMOVED src/main/java/dev/ (empty dir)
+- REMOVED src/main/java/net/mcreator/createatam/init/CreateThingsAndMiscModFluidTypes.java
+- REMOVED src/main/java/net/mcreator/createatam/fluid/types/DilutedBonemealFluidType.java
+- REMOVED src/main/java/net/mcreator/createatam/fluid/types/SlimeFluidType.java
+- REMOVED src/main/java/net/mcreator/createatam/init/CreateThingsAndMiscModFuels.java
+
+[Files Added]
+- src/main/java/net/mcreator/createatam/client/CreateThingsAndMiscClient.java (@Mod dist=CLIENT entrypoint)
+- src/main/java/net/mcreator/createatam/client/CreateThingsAndMiscModFluidModels.java (RegisterFluidModelsEvent)
+
+[Core & Init Files Updated]
+- CreateThingsAndMiscMod.java: removed FluidTypes reg, replaced Tuple with WorkEntry, typed NetworkMessage with RegistryFriendlyByteBuf
+- CreateThingsAndMiscModBlocks.java: REGISTRY.register -> REGISTRY.registerBlock (65 blocks)
+- CreateThingsAndMiscModItems.java: REGISTRY.register -> REGISTRY.registerItem (all items + BlockItems)
+- CreateThingsAndMiscModBlockEntities.java: BlockEntityType ctor + Capabilities.Item.BLOCK (WorldlyContainerWrapper) + Capabilities.Fluid.BLOCK (FluidStacksResourceHandler)
+- CreateThingsAndMiscModEntities.java: EntityType.Builder.build(ResourceKey), clientTrackingRange, updateInterval, explicit generic args on projectile Builders
+- CreateThingsAndMiscModFluids.java: removed FluidTypes/ItemBlockRenderTypes/RenderType client handler
+- CreateThingsAndMiscModMenus.java: decoupled from Screens via static Consumer<GuiSyncMessage> clientTextBoxHandler
+- CreateThingsAndMiscModScreens.java: DependentDeferredRegister.createMenuScreens, Minecraft.getInstance().gui.screen()
+- CreateThingsAndMiscModEntityRenderers.java: DependentDeferredRegister.createEntityRenderers
+- CreateThingsAndMiscModParticles.java: DependentDeferredRegister.createParticleProviders
+- Removed Bus.MOD / EventBusSubscriber.Bus import across 13 files
+
+[Blocks (65), BlockEntities (6), Fluids (2)]
+- All 65 block/*.java: DirectionProperty -> EnumProperty<Direction>; BlockSoundSet.* -> BlockSoundSets.* (noSound() on liquids); noCollission -> noCollision; () -> (Properties props) forwarding props; updateShape -> 26.4 signature with LevelReader/ScheduledTickAccess/RandomSource; neighborChanged -> Orientation; onRemove -> affectNeighborsAfterRemoval (ServerLevel); openMenu -> IMenuProviderExtension.writeClientSideData; PowderedObsidianBlockBlock CODEC removed & getDustColor added
+- 29 block/*.java: removed Block.appendHoverText overrides (API removed in MC 1.21.5+)
+- GreenSing5Block, GreenSing6Block, Speed25Block, Speed50Block, Speed75Block, Speed100Block: removed shouldDisplayFluidOverlay(BlockState, BlockAndTintGetter, ...) + BlockAndTintGetter import (prevents client class ref in common Block classes)
+- All 6 block/entity/*.java: ValueInput/ValueOutput + HolderGetter.Provider; removed SidedInvWrapper; Sprinkler/Sprinkleron use FluidStacksResourceHandler
+- SlimeFluid.java & DilutedBonemealFluid.java: migrated to BaseFlowingFluid(Fluid.Properties, Supplier<LiquidBlock>) + ExtendedFluidProperties
+
+[Items (31)]
+- All 26 plain/shooter items: () -> (Properties props); UseAnim -> ItemUseAnimation; InteractionResultHolder -> InteractionResult; hurtAndBreak 3-arg hand; Inventory.getContainerSize()/getItem(i); appendHoverText -> TooltipDisplay + Consumer<Component>; inventoryTick -> (ItemStack, ServerLevel, Entity, EquipmentSlot)
+- CrushedMagmaItem.java: added DataComponents.COOKING_FUEL (minecraft:cooking/time_blaze_rod + minecraft:cooking/speed_default)
+- MendingRuneItem.java: slot == MAINHAND || OFFHAND check
+- NeonTubeItem.java: releaseUsing returns boolean
+- BrassKnifeItem, CopperKnifeItem, ZincKnifeItem: ToolMaterial.applySwordProperties
+- StickyBootsItem: Item + props.humanoidArmor(ARMOR_MATERIAL, ArmorType.BOOTS), EquipmentAssets.ROOT_ID, SoundEvents.ARMOR_EQUIP_LEATHER
+
+[Entities (10), Models (6), Renderers (3), Particles (1)]
+- 7 projectiles: net.minecraft.world.entity.projectile.arrow.AbstractArrow; this.inGround -> this.isInGround()
+- BallonBlazeEntity, SprinklerHeadEntity, SprinklerRadiusEntity: hurt -> hurtServer(ServerLevel, ...), doHurtTarget(ServerLevel, ...), awardKillScore(Entity, DamageSource), AbstractThrownPotion, EntitySpawnReason
+- 6 client/model/Model*.java: EntityModel<LivingEntityRenderState>, removed renderToBuffer, setupAnim(LivingEntityRenderState)
+- 3 client/renderer/*Renderer.java: MobRenderer<E, LivingEntityRenderState, M>
+- client/particle/ChocolateParticle.java: SingleQuadParticle + getLayer() -> Layer.OPAQUE
+
+[Menus (2), Screens (2), Procedures (42)]
+- BrassSpeakerGUIMenu, InscriberGUIMenu: SimpleContainer/BaseContainerBlockEntity + Slot.Section + Prediction.SERVER_ONLY
+- BrassSpeakerGUIScreen, InscriberGUIScreen: AbstractContainerScreen(..., 176, 166), GuiGraphicsExtractor, GuiPipeline.TEXTURED, 0xFF ARGB text colors, KeyEvent, ClientPacketDistributor.sendToServer, Minecraft.getInstance().gui.screen()
+- StoupGunWaterRangedItemUsedProcedure: removed Minecraft.getInstance() client call (uses ServerPlayer gameMode / Player.getAbilities().instabuild)
+- SprinklerUpdateTickProcedure: Capabilities.Fluid.BLOCK + ResourceHandler<FluidResource> + Transaction.openRoot()
+- SlimeGrowProcedure: net.minecraft.world.entity.monster.cubemob.Slime.setSize(...) instead of CommandSourceStack command
+- Other procedures: BuiltInRegistries.*.get -> getValue; CompoundTag.getString/Boolean/Double -> *Or; displayClientMessage -> sendSystemMessage; swing(..., SwingAnimation.DEFAULT, true); addCooldown(ItemStack, int); MobEffects.JUMP_BOOST/SLOWNESS/MINING_FATIGUE; loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING, ...))
+
+[Resources]
+- Moved data/minecraft/tags/fluids/* -> data/minecraft/tags/fluid/*
+- Moved data/forge/tags/item/tools/knives.json -> data/c/tags/item/tools/knives.json
+- Normalized 8 Create 6.0.11 recipes (fluid_stack -> {"ingredient": ..., "amount": ...}; repeated bone_meal 5x in diluted_bonemeal_craft.json):
+  chocolate_gun_craft.json, diluted_bonemeal_craft.json, glue_fluid_craft.json, honey_gun_craft.json, lava_gun_craft.json, porridgecraft.json, slime_gun_craft.json, water_gun_c_raft.json
+
+[Verification]
+- verify_jar.py: [PASS] 260 classes, max_major=69, errors=0, warnings=0
+- check_jar_links.py: rc=0, 260 changed classes, 0 new problems
+- Bytecode audit: 0 forbidden refs, 0 client refs in common classes

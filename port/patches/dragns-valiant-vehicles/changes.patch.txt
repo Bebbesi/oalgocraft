@@ -1,0 +1,11 @@
+Full standalone port: DragNs_Vehicles-1.20.1-1.5.jar (1.20.1 Forge / GeckoLib 4) -> dragnvehicles-26.4.0-1.5.jar (26.4 NF / GeckoLib 5.6 / Vulkan / Java 25):
+
+- build.gradle / gradle.properties: MDG 2.0.150, NF 26.4.0.32-beta, --release 25, compileOnly GeckoLib-Suite-26.4.
+- META-INF/neoforge.mods.toml / pack.mcmeta: NF 26.4.0.32-beta, geckolib [5.6,), min_format=104, max_format=129.
+- ValiantVehiclesMain.java / VVClientEvent.java: NF mod constructor, RegisterPayloadHandlersEvent, ModConfig.Type.SYNCED, DependentDeferredRegister.MenuScreen + EntityRenderers.
+- VehicleRegistry.java / VVItems.java / CreativeTabModifier.java / MenuRegistry.java: ResourceKey EntityType, DeferredRegister.Items, IMenuTypeExtension, custom CreativeModeTab.
+- VVPackets.java / VehicleControlPacket.java / ClientProxy.java: CustomPacketPayload + StreamCodec + ClientPacketDistributor.
+- vehicle/**.java: GeckoLib 5.6 GeoEntity, ValueInput/ValueOutput, SynchedEntityData.Builder, 3-arg interact, DataComponents.DYE, hurtServer, IMenuProviderExtension#writeClientSideData, indexed loops, Math.clamp.
+- client/model/**.java: GeckoLib 5.6 DefaultedEntityGeoModel + EnumMap<DyeColor, Identifier> DataTicket cache + GeoEntityRenderer Matrix4f adjustRenderPose.
+- client/screens/**.java / menus/**.java: GuiGraphicsExtractor.blit, Slot.Section.
+- resources: 19 items/*.json, 8 builtin/entity -> generated models, 19 recipe/ converted, 19 advancement/ converted (recipes array), tags/entity_type/.

@@ -1,0 +1,452 @@
+--- a/java\com\ae2draconicfusion\autocrafter\Ae2DraconicFusionAutocrafterMod.java
++++ b/java\com\ae2draconicfusion\autocrafter\Ae2DraconicFusionAutocrafterMod.java
+@@ -18,7 +18,7 @@
+ import appeng.api.parts.RegisterPartCapabilitiesEvent;
+ import appeng.api.upgrades.Upgrades;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+ 
+ /**
+@@ -32,7 +32,6 @@
+     private static final Logger LOGGER = LoggerFactory.getLogger(Ae2DraconicFusionAutocrafterMod.class);
+ 
+     public Ae2DraconicFusionAutocrafterMod(IEventBus modEventBus) {
+-        DraconicPatternProviderPart.registerPartModels();
+         ModBlocks.register(modEventBus);
+         ModItems.register(modEventBus);
+         ModCreativeTabs.register(modEventBus);
+@@ -51,7 +50,7 @@
+             AEBaseBlockEntity.registerBlockEntityItem(ModBlocks.ME_DRACONIC_PATTERN_PROVIDER_BE.get(),
+                     ModItems.ME_DRACONIC_PATTERN_PROVIDER.get());
+ 
+-            BuiltInRegistries.ITEM.getOptional(ResourceLocation.parse("ae2:capacity_card")).ifPresent(card -> {
++            BuiltInRegistries.ITEM.getOptional(Identifier.parse("ae2:capacity_card")).ifPresent(card -> {
+                 Upgrades.add(card, ModBlocks.ME_DRACONIC_PATTERN_PROVIDER.get(), 3);
+                 Upgrades.add(card, ModItems.ME_DRACONIC_PATTERN_PROVIDER_PANEL.get(), 3);
+             });
+--- a/java\com\ae2draconicfusion\autocrafter\ae2\DraconicPatternProviderBlock.java
++++ b/java\com\ae2draconicfusion\autocrafter\ae2\DraconicPatternProviderBlock.java
+@@ -2,21 +2,21 @@
+ 
+ import appeng.block.crafting.PatternProviderBlock;
+ import appeng.blockentity.crafting.PatternProviderBlockEntity;
++import com.ae2draconicfusion.autocrafter.registry.ModItems;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.LevelReader;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
++import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+-import com.ae2draconicfusion.autocrafter.registry.ModItems;
+-import javax.annotation.Nonnull;
++
+ import java.util.Objects;
+ 
+-/**
+- * Custom AE2 Pattern Provider block for Draconic Evolution Fusion Crafting.
+- * Extends the standard AE2 PatternProviderBlock with pick-block support
+- * that returns the correct mod item instead of the vanilla AE2 provider.
+- */
+ public final class DraconicPatternProviderBlock extends PatternProviderBlock {
++    public DraconicPatternProviderBlock(BlockBehaviour.Properties properties) {
++        super(properties);
++    }
++
+     public void bindBlockEntityType(BlockEntityType<PatternProviderBlockEntity> blockEntityType) {
+         setBlockEntity(
+                 PatternProviderBlockEntity.class,
+@@ -26,7 +26,7 @@
+     }
+ 
+     @Override
+-    public ItemStack getCloneItemStack(@Nonnull LevelReader level, @Nonnull BlockPos pos, @Nonnull BlockState state) {
++    protected ItemStack getCloneItemStack(LevelReader level, BlockPos pos, BlockState state, boolean includeData) {
+         return new ItemStack(Objects.requireNonNull(ModItems.ME_DRACONIC_PATTERN_PROVIDER.get()));
+     }
+-}+}
+--- a/java\com\ae2draconicfusion\autocrafter\ae2\DraconicPatternProviderPart.java
++++ b/java\com\ae2draconicfusion\autocrafter\ae2\DraconicPatternProviderPart.java
+@@ -1,62 +1,15 @@
+ package com.ae2draconicfusion.autocrafter.ae2;
+ 
+ import appeng.api.parts.IPartItem;
+-import appeng.api.parts.IPartModel;
+-import appeng.api.parts.PartModels;
+ import appeng.api.stacks.AEItemKey;
+ import appeng.helpers.patternprovider.PatternProviderLogic;
+-import appeng.parts.PartModel;
+ import appeng.parts.crafting.PatternProviderPart;
+-import com.ae2draconicfusion.autocrafter.Ae2DraconicFusionAutocrafterMod;
+ import com.ae2draconicfusion.autocrafter.registry.ModItems;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.item.ItemStack;
+ 
+-/**
+- * Cable-attached (panel) variant of the ME Draconic Pattern Provider.
+- * Extends AE2's PatternProviderPart with custom logic, icons,
+- * and display names for the Draconic Fusion integration.
+- */
+ public final class DraconicPatternProviderPart extends PatternProviderPart {
+-    private static final ResourceLocation MODEL_BASE = ResourceLocation.fromNamespaceAndPath(
+-            Ae2DraconicFusionAutocrafterMod.MOD_ID, "part/pattern_provider_base");
+-    private static final PartModel MODELS_OFF = new PartModel(
+-            MODEL_BASE,
+-            ResourceLocation.fromNamespaceAndPath(Ae2DraconicFusionAutocrafterMod.MOD_ID, "part/interface_off"));
+-    private static final PartModel MODELS_ON = new PartModel(
+-            MODEL_BASE,
+-            ResourceLocation.fromNamespaceAndPath(Ae2DraconicFusionAutocrafterMod.MOD_ID, "part/interface_on"));
+-    private static final PartModel MODELS_HAS_CHANNEL = new PartModel(
+-            MODEL_BASE,
+-            ResourceLocation.fromNamespaceAndPath(Ae2DraconicFusionAutocrafterMod.MOD_ID, "part/interface_has_channel"));
+-    private static boolean modelsRegistered;
+-
+     public DraconicPatternProviderPart(IPartItem<?> partItem) {
+         super(partItem);
+-    }
+-
+-    public static synchronized void registerPartModels() {
+-        if (modelsRegistered) {
+-            return;
+-        }
+-
+-        PartModels.registerModels(
+-                MODEL_BASE,
+-                ResourceLocation.fromNamespaceAndPath(Ae2DraconicFusionAutocrafterMod.MOD_ID, "part/interface_off"),
+-                ResourceLocation.fromNamespaceAndPath(Ae2DraconicFusionAutocrafterMod.MOD_ID, "part/interface_on"),
+-                ResourceLocation.fromNamespaceAndPath(Ae2DraconicFusionAutocrafterMod.MOD_ID, "part/interface_has_channel"));
+-        modelsRegistered = true;
+-    }
+-
+-    @Override
+-    public IPartModel getStaticModels() {
+-        if (isActive() && isPowered()) {
+-            return MODELS_HAS_CHANNEL;
+-        }
+-        if (isPowered()) {
+-            return MODELS_ON;
+-        }
+-        return MODELS_OFF;
+     }
+ 
+     @Override
+@@ -73,4 +26,4 @@
+     public ItemStack getMainMenuIcon() {
+         return new ItemStack(ModItems.ME_DRACONIC_PATTERN_PROVIDER_PANEL.get());
+     }
+-}+}
+--- a/java\com\ae2draconicfusion\autocrafter\fusion\FusionRoutingService.java
++++ b/java\com\ae2draconicfusion\autocrafter\fusion\FusionRoutingService.java
+@@ -304,8 +304,7 @@
+         if (level == null || primaryOutput == null || primaryOutput.isEmpty() || patternInputs.isEmpty()) return null;
+ 
+         try {
+-            var recipeManager = level.getRecipeManager();
+-            List<RecipeHolder<IFusionRecipe>> allRecipes = recipeManager.getAllRecipesFor(DraconicAPI.FUSION_RECIPE_TYPE.get());
++            var allRecipes = level.recipeAccess().recipeMap().byType(DraconicAPI.FUSION_RECIPE_TYPE.get());
+             
+             List<IFusionRecipe> candidates = new ArrayList<>();
+             for (RecipeHolder<IFusionRecipe> holder : allRecipes) {
+@@ -345,13 +344,6 @@
+             if (catalyst.getCustomIngredient() instanceof StackIngredient stackIngredient) {
+                 count = stackIngredient.getCount();
+             }
+-            if (count == 1) {
+-                for (ItemStack stack : catalyst.getItems()) {
+-                    if (stack.getCount() > count) {
+-                        count = stack.getCount();
+-                    }
+-                }
+-            }
+             return new CatalystInfo(catalyst, count);
+             
+         } catch (Exception e) {
+@@ -371,13 +363,6 @@
+         int catCount = 1;
+         if (catalyst.getCustomIngredient() instanceof StackIngredient si) {
+             catCount = si.getCount();
+-        }
+-        if (catCount == 1) {
+-            for (ItemStack stack : catalyst.getItems()) {
+-                if (stack.getCount() > catCount) {
+-                    catCount = stack.getCount();
+-                }
+-            }
+         }
+         
+         int matchedCatalyst = 0;
+--- a/java\com\ae2draconicfusion\autocrafter\registry\ModBlocks.java
++++ b/java\com\ae2draconicfusion\autocrafter\registry\ModBlocks.java
+@@ -1,31 +1,29 @@
+ package com.ae2draconicfusion.autocrafter.registry;
+ 
++import appeng.blockentity.crafting.PatternProviderBlockEntity;
+ import com.ae2draconicfusion.autocrafter.Ae2DraconicFusionAutocrafterMod;
+ import com.ae2draconicfusion.autocrafter.ae2.DraconicPatternProviderBlock;
+ import com.ae2draconicfusion.autocrafter.ae2.DraconicPatternProviderBlockEntity;
+-import appeng.blockentity.crafting.PatternProviderBlockEntity;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
++import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.registries.DeferredBlock;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ 
++import java.util.Set;
+ import java.util.concurrent.atomic.AtomicReference;
+ 
+-/**
+- * Registry for the ME Draconic Pattern Provider block and its BlockEntity.
+- * Uses AtomicReference to resolve the circular dependency between
+- * the BlockEntityType and its factory constructor.
+- */
+ public final class ModBlocks {
+     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(Ae2DraconicFusionAutocrafterMod.MOD_ID);
+     public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITY_TYPES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE,
+             Ae2DraconicFusionAutocrafterMod.MOD_ID);
+ 
+-    public static final DeferredBlock<DraconicPatternProviderBlock> ME_DRACONIC_PATTERN_PROVIDER = BLOCKS.register(
++    public static final DeferredBlock<DraconicPatternProviderBlock> ME_DRACONIC_PATTERN_PROVIDER = BLOCKS.registerBlock(
+             "me_draconic_pattern_provider",
+-            DraconicPatternProviderBlock::new);
++            DraconicPatternProviderBlock::new,
++            () -> BlockBehaviour.Properties.of().strength(2.2f, 11.0f));
+ 
+     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternProviderBlockEntity>> ME_DRACONIC_PATTERN_PROVIDER_BE = BLOCK_ENTITY_TYPES
+             .register("me_draconic_pattern_provider", ModBlocks::createPatternProviderBlockEntityType);
+@@ -45,10 +43,10 @@
+     private static BlockEntityType<PatternProviderBlockEntity> createPatternProviderBlockEntityType() {
+         AtomicReference<BlockEntityType<PatternProviderBlockEntity>> typeRef = new AtomicReference<>();
+         @SuppressWarnings("unchecked")
+-        BlockEntityType<PatternProviderBlockEntity> type = (BlockEntityType<PatternProviderBlockEntity>) (BlockEntityType<?>) BlockEntityType.Builder
+-                .of((pos, state) -> new DraconicPatternProviderBlockEntity(typeRef.get(), pos, state), ME_DRACONIC_PATTERN_PROVIDER.get())
+-                .build(null);
++        BlockEntityType<PatternProviderBlockEntity> type = (BlockEntityType<PatternProviderBlockEntity>) (BlockEntityType<?>) new BlockEntityType<>(
++                (pos, state) -> new DraconicPatternProviderBlockEntity(typeRef.get(), pos, state),
++                Set.of(ME_DRACONIC_PATTERN_PROVIDER.get()));
+         typeRef.set(type);
+         return type;
+     }
+-}+}
+--- a/java\com\ae2draconicfusion\autocrafter\registry\ModItems.java
++++ b/java\com\ae2draconicfusion\autocrafter\registry\ModItems.java
+@@ -1,23 +1,24 @@
+ package com.ae2draconicfusion.autocrafter.registry;
+ 
++import appeng.items.parts.PartItem;
+ import com.ae2draconicfusion.autocrafter.Ae2DraconicFusionAutocrafterMod;
+ import com.ae2draconicfusion.autocrafter.ae2.DraconicPatternProviderPart;
+-import appeng.items.parts.PartItem;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.neoforge.registries.DeferredItem;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ 
+-/** Registry for all mod items: block items, parts, and upgrade cards. */
+ public final class ModItems {
+     public static final DeferredRegister.Items ITEMS = DeferredRegister.createItems(Ae2DraconicFusionAutocrafterMod.MOD_ID);
+ 
+-    public static final DeferredItem<Item> ME_DRACONIC_PATTERN_PROVIDER = ITEMS.register("me_draconic_pattern_provider",
+-            () -> new BlockItem(ModBlocks.ME_DRACONIC_PATTERN_PROVIDER.get(), new Item.Properties()));
++    public static final DeferredItem<BlockItem> ME_DRACONIC_PATTERN_PROVIDER = ITEMS.registerSimpleBlockItem(
++            "me_draconic_pattern_provider",
++            ModBlocks.ME_DRACONIC_PATTERN_PROVIDER);
+ 
+-    public static final DeferredItem<Item> ME_DRACONIC_PATTERN_PROVIDER_PANEL = ITEMS.register("me_draconic_pattern_provider_panel",
+-            () -> new PartItem<>(new Item.Properties(), DraconicPatternProviderPart.class, DraconicPatternProviderPart::new));
++    public static final DeferredItem<Item> ME_DRACONIC_PATTERN_PROVIDER_PANEL = ITEMS.registerItem(
++            "me_draconic_pattern_provider_panel",
++            props -> new PartItem<>(props, DraconicPatternProviderPart.class, DraconicPatternProviderPart::new));
+ 
+     private ModItems() {
+     }
+--- a/resources\pack.mcmeta
++++ b/resources\pack.mcmeta
+@@ -1,7 +1,8 @@
+ {
+   "pack": {
+     "description": "AE2 Draconic Fusion Autocrafter resources",
+-    "pack_format": 48,
+-    "supported_formats": [34, 48]
++    "pack_format": 104,
++    "min_format": 84,
++    "max_format": 129
+   }
+ }
+--- a/resources\assets\ae2_draconic_fusion_autocrafter\items\me_draconic_pattern_provider.json
++++ b/resources\assets\ae2_draconic_fusion_autocrafter\items\me_draconic_pattern_provider.json
+@@ -0,0 +1,6 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "ae2_draconic_fusion_autocrafter:item/me_draconic_pattern_provider"
++  }
++}
+--- a/resources\assets\ae2_draconic_fusion_autocrafter\items\me_draconic_pattern_provider_panel.json
++++ b/resources\assets\ae2_draconic_fusion_autocrafter\items\me_draconic_pattern_provider_panel.json
+@@ -0,0 +1,6 @@
++{
++  "model": {
++    "type": "minecraft:model",
++    "model": "ae2_draconic_fusion_autocrafter:item/me_draconic_pattern_provider_panel"
++  }
++}
+--- a/resources\data\ae2_draconic_fusion_autocrafter\recipe\me_draconic_pattern_provider.json
++++ b/resources\data\ae2_draconic_fusion_autocrafter\recipe\me_draconic_pattern_provider.json
+@@ -1,44 +1,30 @@
+ {
+   "type": "draconicevolution:fusion_crafting",
+-  "catalyst": {
+-    "item": "ae2:pattern_provider"
+-  },
++  "catalyst": "ae2:pattern_provider",
+   "ingredients": [
+     {
+       "consume": true,
+-      "ingredient": {
+-        "item": "ae2:annihilation_core"
+-      }
++      "ingredient": "ae2:annihilation_core"
+     },
+     {
+       "consume": true,
+-      "ingredient": {
+-        "item": "ae2:annihilation_core"
+-      }
++      "ingredient": "ae2:annihilation_core"
+     },
+     {
+       "consume": true,
+-      "ingredient": {
+-        "item": "ae2:formation_core"
+-      }
++      "ingredient": "ae2:formation_core"
+     },
+     {
+       "consume": true,
+-      "ingredient": {
+-        "item": "ae2:formation_core"
+-      }
++      "ingredient": "ae2:formation_core"
+     },
+     {
+       "consume": true,
+-      "ingredient": {
+-        "item": "draconicevolution:draconium_ingot"
+-      }
++      "ingredient": "draconicevolution:draconium_ingot"
+     },
+     {
+       "consume": true,
+-      "ingredient": {
+-        "item": "draconicevolution:draconium_ingot"
+-      }
++      "ingredient": "draconicevolution:draconium_ingot"
+     }
+   ],
+   "result": {
+--- a/resources\data\ae2_draconic_fusion_autocrafter\recipe\me_draconic_pattern_provider_panel.json
++++ b/resources\data\ae2_draconic_fusion_autocrafter\recipe\me_draconic_pattern_provider_panel.json
+@@ -2,9 +2,7 @@
+   "type": "minecraft:crafting_shapeless",
+   "category": "misc",
+   "ingredients": [
+-    {
+-      "item": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider"
+-    }
++    "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider"
+   ],
+   "result": {
+     "count": 1,
+--- a/resources\data\ae2_draconic_fusion_autocrafter\recipe\me_draconic_pattern_provider_panel_to_block.json
++++ b/resources\data\ae2_draconic_fusion_autocrafter\recipe\me_draconic_pattern_provider_panel_to_block.json
+@@ -2,9 +2,7 @@
+   "type": "minecraft:crafting_shapeless",
+   "category": "misc",
+   "ingredients": [
+-    {
+-      "item": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel"
+-    }
++    "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel"
+   ],
+   "result": {
+     "count": 1,
+--- a/resources\META-INF\neoforge.mods.toml
++++ b/resources\META-INF\neoforge.mods.toml
+@@ -1,44 +1,39 @@
+-modLoader="javafml"
+-loaderVersion="[4,)"
+-license="MIT"
+-issueTrackerURL="https://github.com/Franchino961-Mod/AE2-Draconic-Fusion-Autocrafter/issues"
++modLoader = "javafml"
++loaderVersion = "[13,)"
++license = "MIT"
+ 
+ [[mods]]
+-modId="ae2_draconic_fusion_autocrafter"
+-version="${mod_version}"
+-displayName="AE2 Draconic Fusion Autocrafter"
+-logoFile="assets/ae2_draconic_fusion_autocrafter/icon.png"
+-displayURL="https://www.curseforge.com/minecraft/mc-mods/ae2-draconic-fusion-autocrafter"
+-displayTest="MATCH_VERSION"
+-authors="Franchino961"
+-description='''
+-AE2 addon for automating Draconic Evolution Fusion Crafting through core-only connection.
+-'''
++modId = "ae2_draconic_fusion_autocrafter"
++version = "${mod_version}"
++displayName = "AE2 Draconic Fusion Autocrafter"
++logoFile = "assets/ae2_draconic_fusion_autocrafter/icon.png"
++authors = "Franchino961"
++description = '''AE2 addon for automating Draconic Evolution Fusion Crafting through core-only connection.'''
+ 
+ [[dependencies.ae2_draconic_fusion_autocrafter]]
+-modId="neoforge"
+-type="required"
+-versionRange="[21.1.223,)"
+-ordering="NONE"
+-side="BOTH"
++modId = "neoforge"
++type = "required"
++versionRange = "[26.4.0-beta,)"
++ordering = "NONE"
++side = "BOTH"
+ 
+ [[dependencies.ae2_draconic_fusion_autocrafter]]
+-modId="minecraft"
+-type="required"
+-versionRange="[1.21.1,1.22)"
+-ordering="NONE"
+-side="BOTH"
++modId = "minecraft"
++type = "required"
++versionRange = "[26.4,26.5)"
++ordering = "NONE"
++side = "BOTH"
+ 
+ [[dependencies.ae2_draconic_fusion_autocrafter]]
+-modId="ae2"
+-type="required"
+-versionRange="[19.2.0,)"
+-ordering="AFTER"
+-side="BOTH"
++modId = "ae2"
++type = "required"
++versionRange = "[26.4,)"
++ordering = "AFTER"
++side = "BOTH"
+ 
+ [[dependencies.ae2_draconic_fusion_autocrafter]]
+-modId="draconicevolution"
+-type="required"
+-versionRange="[3.1.4.630,)"
+-ordering="AFTER"
+-side="BOTH"
++modId = "draconicevolution"
++type = "required"
++versionRange = "[3.1.4,)"
++ordering = "AFTER"
++side = "BOTH"

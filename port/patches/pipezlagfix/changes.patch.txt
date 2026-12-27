@@ -1,0 +1,9 @@
+--- pipezlagfix 1.21.1-1.1.0 -> 1.1.0-mc26.4
+- TrackingItemHandler.java: ResourceHandler<ItemResource> + SnapshotJournal<Boolean>
+- MixinItemPipeType.java: ResourceHandler<ItemResource> targets in insertEqually/insertOrdered, null guards, Config.enabled check
+- MixinPipeLogicTileEntity.java: null guards on side
+- Commands.java: s.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)
+- Config.java: volatile baked fields, removed Bus.MOD
+- Pipezlagfix.java: ModConfig.Type.LOCAL
+- pipezlagfix.mixins.json: compatibilityLevel JAVA_25
+- pack.mcmeta & neoforge.mods.toml: MC 26.4 / NF 26.4.0.32-beta / Java 25

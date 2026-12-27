@@ -1,0 +1,28 @@
+Summary of changes in work/create-b5-create-steam-powered:
+- gradle.properties: mod_id=steampowered, mod_name=Create: Steam Powered, mod_version=3.2.1-mc26.4, mod_group=com.teammoeg.steampowered
+- src/main/resources/META-INF/neoforge.mods.toml: modId=steampowered, license=GPLv3, authors, neoforge/minecraft/create/flywheel deps
+- src/main/java/com/teammoeg/steampowered/SteamPowered.java: ModConfig.Type.LOCAL/SYNCED, Capabilities.Item/Fluid/Energy.BLOCK
+- src/main/java/com/teammoeg/steampowered/registrate/SPTabs.java: setCreativeTab(SP_BASE_TAB)
+- src/main/java/com/teammoeg/steampowered/registrate/SPFluids.java: standardFluid("steam") + ExtendedFluidProperties void lambdas
+- src/main/java/com/teammoeg/steampowered/registrate/SPBlocks.java: BlockSoundSets.METAL, BlockStateGen suppliers, non-array tag varargs, dropped OldFlywheelGenerator
+- src/main/java/com/teammoeg/steampowered/registrate/SPBlockEntities.java: explicit NonNullFunction renderer casts
+- src/main/java/com/teammoeg/steampowered/oldcreatestuff/OldFlywheelGenerator.java: deleted (obsolete datagen)
+- src/main/java/com/teammoeg/steampowered/oldcreatestuff/OldEngineRenderer.java: Create CachedBuffers/CreateSuperByteBuffer/RenderTypes
+- src/main/java/com/teammoeg/steampowered/oldcreatestuff/OldFlywheelBlockEntity.java: getFloatOr/getIntOr
+- src/main/java/com/teammoeg/steampowered/client/ParticleBase.java: SingleQuadParticle + getLayer() + extract()
+- src/main/java/com/teammoeg/steampowered/client/SteamParticle.java: SpriteSet + RandomSource createParticle()
+- src/main/java/com/teammoeg/steampowered/client/SteamPoweredClient.java: ClientRegistries.PARTICLE_PROVIDER + ItemTooltipEvent listener
+- src/main/java/com/teammoeg/steampowered/client/render/AbstractSPFlywheelRenderer.java: Create CachedBuffers/CreateSuperByteBuffer/RenderTypes, LightCoordsUtil, rotate(angle, Axis.X)
+- src/main/java/com/teammoeg/steampowered/content/alternator/InternalEnergyStorage.java: SimpleEnergyHandler + Transaction + getIntOr
+- src/main/java/com/teammoeg/steampowered/content/alternator/DynamoBlock.java: removed obsolete Block.appendHoverText
+- src/main/java/com/teammoeg/steampowered/content/alternator/DynamoBlockEntity.java: EnergyHandler + Transaction + getBooleanOr
+- src/main/java/com/teammoeg/steampowered/content/boiler/BoilerBlock.java: Transfer FluidUtil + Transaction, getAnalogOutputSignal(..., Direction), removed Block.appendHoverText
+- src/main/java/com/teammoeg/steampowered/content/boiler/BoilerTileEntity.java: FluidStacksResourceHandler + FluidStack.OPTIONAL_CODEC + level.getRandom() + getIntOr
+- src/main/java/com/teammoeg/steampowered/content/burner/BurnerBlock.java: EnumProperty<Direction>, Transfer Item.BLOCK + Transaction, removed Block.appendHoverText
+- src/main/java/com/teammoeg/steampowered/content/burner/BurnerBlockEntity.java: ItemStacksResourceHandler + DataComponents.COOKING_FUEL + ResolvableInt + getCraftingRemainder()
+- src/main/java/com/teammoeg/steampowered/content/engine/SteamEngineBlock.java: MapCodec.unit, Transfer Fluid.BLOCK + Transaction, TRY_WITH_EMPTY_HAND
+- src/main/java/com/teammoeg/steampowered/content/engine/SteamEngineTileEntity.java: FluidStacksResourceHandler + defaultFluidState().is(SPTags.STEAM) + level.getRandom() + getIntOr
+- src/main/java/com/teammoeg/steampowered/content/engine/FurnaceEngineBlock.java: MapCodec.unit
+- src/main/java/com/teammoeg/steampowered/content/engine/{Bronze,CastIron,Steel}SteamEngineBlock.java: removed obsolete Block.appendHoverText
+- src/main/java/com/teammoeg/steampowered/network/ponder/SPScenes.java: RedStoneWireBlock -> RedstoneWireBlock
+- Bulk import migration across Catnip & Ponder packages to net.createmod.{catnip,ponder}.api.* / impl.*

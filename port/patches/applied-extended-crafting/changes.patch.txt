@@ -1,0 +1,215 @@
+--- a/com\gali\applied_extended_crafting\client\gui\CrafterCorePatternProviderScreen.java
++++ b/com\gali\applied_extended_crafting\client\gui\CrafterCorePatternProviderScreen.java
+@@ -8,7 +8,7 @@
+ import com.gali.applied_extended_crafting.menu.CrafterCorePatternProviderMenu;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Inventory;
+@@ -90,7 +90,7 @@
+         int progress = this.getProgressWidth();
+         if (progress > 0) {
+             guiGraphics.blit(
+-                    RenderPipelines.GUI_TEXTURED,
++                    GuiPipeline.TEXTURED,
+                     BACKGROUND,
+                     offsetX + PROGRESS_X,
+                     offsetY + PROGRESS_Y,
+@@ -145,7 +145,7 @@
+ 
+             var slot = previewSlots.get(i);
+             guiGraphics.blit(
+-                    RenderPipelines.GUI_TEXTURED,
++                    GuiPipeline.TEXTURED,
+                     BACKGROUND,
+                     offsetX + slot.x,
+                     offsetY + slot.y,
+@@ -166,7 +166,7 @@
+             }
+ 
+             guiGraphics.blit(
+-                    RenderPipelines.GUI_TEXTURED,
++                    GuiPipeline.TEXTURED,
+                     BACKGROUND,
+                     offsetX + slot.x,
+                     offsetY + slot.y,
+@@ -187,7 +187,7 @@
+             }
+ 
+             guiGraphics.blit(
+-                    RenderPipelines.GUI_TEXTURED,
++                    GuiPipeline.TEXTURED,
+                     BACKGROUND,
+                     offsetX + slot.x,
+                     offsetY + slot.y,
+@@ -205,7 +205,7 @@
+     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+         Slot clickedSlot = null;
+         for (Slot slot : this.menu.slots) {
+-            if (this.isHovering(slot, event.x(), event.y())) {
++            if (this.isHovering(slot.x, slot.y, 16, 16, event.x(), event.y())) {
+                 clickedSlot = slot;
+                 break;
+             }
+--- a/com\gali\applied_extended_crafting\client\gui\EnderCrafterPatternProviderScreen.java
++++ b/com\gali\applied_extended_crafting\client\gui\EnderCrafterPatternProviderScreen.java
+@@ -8,7 +8,7 @@
+ import com.gali.applied_extended_crafting.menu.EnderCrafterPatternProviderMenu;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Inventory;
+@@ -59,7 +59,7 @@
+         int progress = this.getProgressWidth();
+         if (progress > 0) {
+             guiGraphics.blit(
+-                    RenderPipelines.GUI_TEXTURED,
++                    GuiPipeline.TEXTURED,
+                     BACKGROUND,
+                     offsetX + PROGRESS_X,
+                     offsetY + PROGRESS_Y,
+@@ -82,7 +82,7 @@
+             }
+ 
+             guiGraphics.blit(
+-                    RenderPipelines.GUI_TEXTURED,
++                    GuiPipeline.TEXTURED,
+                     BACKGROUND,
+                     offsetX + slot.x,
+                     offsetY + slot.y,
+@@ -100,7 +100,7 @@
+     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+         Slot clickedSlot = null;
+         for (Slot slot : this.menu.slots) {
+-            if (this.isHovering(slot, event.x(), event.y())) {
++            if (this.isHovering(slot.x, slot.y, 16, 16, event.x(), event.y())) {
+                 clickedSlot = slot;
+                 break;
+             }
+--- a/com\gali\applied_extended_crafting\client\gui\FluxCrafterPatternProviderScreen.java
++++ b/com\gali\applied_extended_crafting\client\gui\FluxCrafterPatternProviderScreen.java
+@@ -8,7 +8,7 @@
+ import com.gali.applied_extended_crafting.menu.FluxCrafterPatternProviderMenu;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Inventory;
+@@ -68,7 +68,7 @@
+         int progress = this.getProgressWidth();
+         if (progress > 0) {
+             guiGraphics.blit(
+-                    RenderPipelines.GUI_TEXTURED,
++                    GuiPipeline.TEXTURED,
+                     BACKGROUND,
+                     offsetX + PROGRESS_X,
+                     offsetY + PROGRESS_Y,
+@@ -94,7 +94,7 @@
+         int height = Math.max(1, Math.min(ENERGY_HEIGHT, stored * ENERGY_HEIGHT / capacity));
+         int offset = ENERGY_HEIGHT - height;
+         guiGraphics.blit(
+-                RenderPipelines.GUI_TEXTURED,
++                GuiPipeline.TEXTURED,
+                 BACKGROUND,
+                 offsetX + ENERGY_FILL_X,
+                 offsetY + ENERGY_FILL_Y + offset,
+@@ -114,7 +114,7 @@
+             }
+ 
+             guiGraphics.blit(
+-                    RenderPipelines.GUI_TEXTURED,
++                    GuiPipeline.TEXTURED,
+                     BACKGROUND,
+                     offsetX + slot.x,
+                     offsetY + slot.y,
+@@ -132,7 +132,7 @@
+     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+         Slot clickedSlot = null;
+         for (Slot slot : this.menu.slots) {
+-            if (this.isHovering(slot, event.x(), event.y())) {
++            if (this.isHovering(slot.x, slot.y, 16, 16, event.x(), event.y())) {
+                 clickedSlot = slot;
+                 break;
+             }
+--- a/com\gali\applied_extended_crafting\ClientModEvents.java
++++ b/com\gali\applied_extended_crafting\ClientModEvents.java
+@@ -16,36 +16,42 @@
+ import net.minecraft.world.entity.player.Inventory;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+ import net.neoforged.neoforge.client.event.ModelEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+ import net.neoforged.neoforge.client.model.standalone.SimpleUnbakedStandaloneModel;
++import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+ 
+ final class ClientModEvents {
++    private static final DependentDeferredRegister.BlockEntityRenderers BLOCK_ENTITY_RENDERERS =
++            DependentDeferredRegister.createBlockEntityRenderers("applied_extended_crafting");
++    private static final DependentDeferredRegister.MenuScreen MENU_SCREENS =
++            DependentDeferredRegister.createMenuScreens("applied_extended_crafting");
++
+     ClientModEvents(IEventBus modEventBus) {
+         modEventBus.addListener(this::onClientSetup);
+-        modEventBus.addListener(this::registerEntityRenderers);
+-        modEventBus.addListener(this::registerMenuScreens);
+         modEventBus.addListener(this::registerStandaloneModels);
++        registerBlockEntityRenderers();
++        registerMenuScreens();
++        BLOCK_ENTITY_RENDERERS.register(modEventBus);
++        MENU_SCREENS.register(modEventBus);
+     }
+ 
+     private void onClientSetup(final FMLClientSetupEvent event) {
+     }
+ 
+-    private void registerEntityRenderers(EntityRenderersEvent.RegisterRenderers event) {
+-        event.registerBlockEntityRenderer(ModBlockEntities.TABLE_BASIC_PATTERN_PROVIDER.get(),
++    private void registerBlockEntityRenderers() {
++        BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.TABLE_BASIC_PATTERN_PROVIDER,
+                 PatternProviderPowerLightRenderer::new);
+-        event.registerBlockEntityRenderer(ModBlockEntities.TABLE_ADVANCED_PATTERN_PROVIDER.get(),
++        BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.TABLE_ADVANCED_PATTERN_PROVIDER,
+                 PatternProviderPowerLightRenderer::new);
+-        event.registerBlockEntityRenderer(ModBlockEntities.TABLE_ELITE_PATTERN_PROVIDER.get(),
++        BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.TABLE_ELITE_PATTERN_PROVIDER,
+                 PatternProviderPowerLightRenderer::new);
+-        event.registerBlockEntityRenderer(ModBlockEntities.TABLE_ULTIMATE_PATTERN_PROVIDER.get(),
++        BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.TABLE_ULTIMATE_PATTERN_PROVIDER,
+                 PatternProviderPowerLightRenderer::new);
+-        event.registerBlockEntityRenderer(ModBlockEntities.ENDER_CRAFTER_PATTERN_PROVIDER.get(),
++        BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.ENDER_CRAFTER_PATTERN_PROVIDER,
+                 PatternProviderPowerLightRenderer::new);
+-        event.registerBlockEntityRenderer(ModBlockEntities.CRAFTER_CORE_PATTERN_PROVIDER.get(),
++        BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.CRAFTER_CORE_PATTERN_PROVIDER,
+                 PatternProviderPowerLightRenderer::new);
+-        event.registerBlockEntityRenderer(ModBlockEntities.FLUX_CRAFTER_PATTERN_PROVIDER.get(),
++        BLOCK_ENTITY_RENDERERS.registerRenderer(ModBlockEntities.FLUX_CRAFTER_PATTERN_PROVIDER,
+                 PatternProviderPowerLightRenderer::new);
+     }
+ 
+@@ -56,11 +62,11 @@
+         );
+     }
+ 
+-    private void registerMenuScreens(RegisterMenuScreensEvent event) {
+-        event.register(ModMenuTypes.TABLE_PATTERN_PROVIDER.get(), this::createTablePatternProviderScreen);
+-        event.register(ModMenuTypes.CRAFTER_CORE_PATTERN_PROVIDER.get(), this::createCrafterCorePatternProviderScreen);
+-        event.register(ModMenuTypes.ENDER_CRAFTER_PATTERN_PROVIDER.get(), this::createEnderCrafterPatternProviderScreen);
+-        event.register(ModMenuTypes.FLUX_CRAFTER_PATTERN_PROVIDER.get(), this::createFluxCrafterPatternProviderScreen);
++    private void registerMenuScreens() {
++        MENU_SCREENS.registerScreen(ModMenuTypes.TABLE_PATTERN_PROVIDER, this::createTablePatternProviderScreen);
++        MENU_SCREENS.registerScreen(ModMenuTypes.CRAFTER_CORE_PATTERN_PROVIDER, this::createCrafterCorePatternProviderScreen);
++        MENU_SCREENS.registerScreen(ModMenuTypes.ENDER_CRAFTER_PATTERN_PROVIDER, this::createEnderCrafterPatternProviderScreen);
++        MENU_SCREENS.registerScreen(ModMenuTypes.FLUX_CRAFTER_PATTERN_PROVIDER, this::createFluxCrafterPatternProviderScreen);
+     }
+ 
+     private TablePatternProviderScreen createTablePatternProviderScreen(TablePatternProviderMenu menu,

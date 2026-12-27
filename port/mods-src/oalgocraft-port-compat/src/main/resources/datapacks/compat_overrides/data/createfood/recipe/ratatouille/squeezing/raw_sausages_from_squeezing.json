@@ -1,0 +1,21 @@
+{
+  "type": "ratatouille:squeezing",
+  "ingredients": [
+    "#c:foods/raw_meats/ground"
+  ],
+  "results": [
+    {
+      "id": "createfood:raw_sausages"
+    }
+  ],
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ratatouille"
+    },
+    {
+      "type": "createfood:enabled",
+      "id": "raw_sausages"
+    }
+  ]
+}

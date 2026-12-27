@@ -1,0 +1,2015 @@
+--- a/example\aipatternforge\AIPatternForgeClient.java
++++ b/example\aipatternforge\AIPatternForgeClient.java
+@@ -1,12 +1,14 @@
+ package com.example.aipatternforge;
+ 
+-import net.minecraft.world.inventory.MenuType;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.client.gui.screens.MenuScreens;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.RecipesUpdatedEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
++import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ @EventBusSubscriber(modid = "aipatternforge", value = Dist.CLIENT)
+ public final class AIPatternForgeClient {
+@@ -14,8 +16,11 @@
+    }
+ 
+    @SubscribeEvent
+-   public static void registerScreens(RegisterMenuScreensEvent event) {
+-      event.register((MenuType)AIPatternForgeMod.AI_PATTERN_FORGE_MENU.get(), AiPatternForgeScreen::new);
++   public static void registerScreens(RegisterEvent event) {
++      event.register(ClientRegistries.MENU_SCREEN, helper -> {
++         MenuScreens.ScreenConstructor<AiPatternForgeMenu, AiPatternForgeScreen> ctor = AiPatternForgeScreen::new;
++         helper.register(BuiltInRegistries.MENU.getKey(AIPatternForgeMod.AI_PATTERN_FORGE_MENU.get()), ctor);
++      });
+    }
+ 
+    @SubscribeEvent
+@@ -24,7 +29,7 @@
+    }
+ 
+    @SubscribeEvent
+-   public static void onRecipesUpdated(RecipesUpdatedEvent event) {
++   public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
+       RecipeCatalog.invalidate();
+    }
+ }
+--- a/example\aipatternforge\AIPatternForgeMod.java
++++ b/example\aipatternforge\AIPatternForgeMod.java
+@@ -1,20 +1,22 @@
+ package com.example.aipatternforge;
+ 
+ import appeng.api.AECapabilities;
++import java.util.Set;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.CreativeModeTabs;
+-import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+-import net.minecraft.world.level.block.entity.BlockEntityType.Builder;
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+ import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+ import net.neoforged.neoforge.event.BuildCreativeModeTabContentsEvent;
++import net.neoforged.neoforge.event.server.ServerStoppedEvent;
++import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
++import net.neoforged.neoforge.common.NeoForge;
+ import net.neoforged.neoforge.registries.DeferredBlock;
+ import net.neoforged.neoforge.registries.DeferredHolder;
+ import net.neoforged.neoforge.registries.DeferredItem;
+@@ -23,22 +25,21 @@
+ import net.neoforged.neoforge.registries.DeferredRegister.Items;
+ 
+ @Mod("aipatternforge")
+-public class AIPatternForgeMod {
++public final class AIPatternForgeMod {
+    public static final String MOD_ID = "aipatternforge";
+-   public static final Blocks BLOCKS = DeferredRegister.createBlocks("aipatternforge");
+-   public static final Items ITEMS = DeferredRegister.createItems("aipatternforge");
+-   public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, "aipatternforge");
+-   public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, "aipatternforge");
++   public static final Blocks BLOCKS = DeferredRegister.createBlocks(MOD_ID);
++   public static final Items ITEMS = DeferredRegister.createItems(MOD_ID);
++   public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES = DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, MOD_ID);
++   public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(Registries.MENU, MOD_ID);
++
+    public static final DeferredBlock<Block> AI_PATTERN_FORGE = BLOCKS.registerBlock(
+       "ai_pattern_forge",
+       AiPatternForgeBlock::new,
+-      Properties.of().strength(3.5F, 6.0F).requiresCorrectToolForDrops().lightLevel(state -> state.getValue(AiPatternForgeBlock.ONLINE) ? 8 : 0)
++      () -> Properties.of().strength(3.5F, 6.0F).requiresCorrectToolForDrops().lightLevel(state -> state.getValue(AiPatternForgeBlock.ONLINE) ? 8 : 0)
+    );
+-   public static final DeferredItem<BlockItem> AI_PATTERN_FORGE_ITEM = ITEMS.registerSimpleBlockItem(
+-      AI_PATTERN_FORGE, new net.minecraft.world.item.Item.Properties()
+-   );
++   public static final DeferredItem<BlockItem> AI_PATTERN_FORGE_ITEM = ITEMS.registerSimpleBlockItem(AI_PATTERN_FORGE);
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<AiPatternForgeBlockEntity>> AI_PATTERN_FORGE_BE = BLOCK_ENTITIES.register(
+-      "ai_pattern_forge", () -> Builder.of(AiPatternForgeBlockEntity::new, new Block[]{(Block)AI_PATTERN_FORGE.get()}).build(null)
++      "ai_pattern_forge", () -> new BlockEntityType<>(AiPatternForgeBlockEntity::new, Set.of(AI_PATTERN_FORGE.get()))
+    );
+    public static final DeferredHolder<MenuType<?>, MenuType<AiPatternForgeMenu>> AI_PATTERN_FORGE_MENU = MENUS.register(
+       "ai_pattern_forge", () -> IMenuTypeExtension.create(AiPatternForgeMenu::new)
+@@ -50,16 +51,26 @@
+       BLOCK_ENTITIES.register(modBus);
+       MENUS.register(modBus);
+       modBus.addListener(this::registerCapabilities);
++      modBus.addListener(this::registerPayloads);
+       modBus.addListener(this::addCreativeTabItems);
++      NeoForge.EVENT_BUS.addListener(this::onServerStopped);
++   }
++
++   private void registerPayloads(RegisterPayloadHandlersEvent event) {
++      event.registrar("1").playToClient(SyncRecipesPayload.TYPE, SyncRecipesPayload.STREAM_CODEC, SyncRecipesPayload::handleClient);
+    }
+ 
+    private void registerCapabilities(RegisterCapabilitiesEvent event) {
+-      event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST, (BlockEntityType)AI_PATTERN_FORGE_BE.get(), (blockEntity, context) -> blockEntity);
++      event.registerBlockEntity(AECapabilities.IN_WORLD_GRID_NODE_HOST, AI_PATTERN_FORGE_BE.get(), (blockEntity, context) -> blockEntity);
+    }
+ 
+    private void addCreativeTabItems(BuildCreativeModeTabContentsEvent event) {
+       if (event.getTabKey() == CreativeModeTabs.FUNCTIONAL_BLOCKS) {
+-         event.accept((ItemLike)AI_PATTERN_FORGE_ITEM.get());
++         event.accept(AI_PATTERN_FORGE_ITEM.get());
+       }
+    }
++
++   private void onServerStopped(ServerStoppedEvent event) {
++      AiPatternForgeBlockEntity.clearCache();
++   }
+ }
+--- a/example\aipatternforge\AiPatternForgeBlock.java
++++ b/example\aipatternforge\AiPatternForgeBlock.java
+@@ -1,11 +1,10 @@
+ package com.example.aipatternforge;
+ 
+-import com.mojang.serialization.MapCodec;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.world.InteractionHand;
+-import net.minecraft.world.ItemInteractionResult;
++import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.context.BlockPlaceContext;
+@@ -21,70 +20,69 @@
+ import net.minecraft.world.level.block.state.StateDefinition.Builder;
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+ import net.minecraft.world.level.block.state.properties.BooleanProperty;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
+-import net.minecraft.world.level.block.state.properties.Property;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.phys.BlockHitResult;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class AiPatternForgeBlock extends BaseEntityBlock {
+-   public static final MapCodec<AiPatternForgeBlock> CODEC = simpleCodec(AiPatternForgeBlock::new);
+-   public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
++   public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty ONLINE = BooleanProperty.create("online");
+ 
+    public AiPatternForgeBlock(Properties properties) {
+       super(properties);
+-      this.registerDefaultState((BlockState)((BlockState)this.defaultBlockState().setValue(FACING, Direction.NORTH)).setValue(ONLINE, false));
++      this.registerDefaultState(this.defaultBlockState().setValue(FACING, Direction.NORTH).setValue(ONLINE, false));
+    }
+ 
+-   protected MapCodec<? extends BaseEntityBlock> codec() {
+-      return CODEC;
++   @Override
++   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
++      builder.add(FACING, ONLINE);
+    }
+ 
+-   protected void createBlockStateDefinition(Builder<Block, BlockState> builder) {
+-      builder.add(new Property[]{FACING, ONLINE});
++   @Override
++   @Nullable
++   public BlockState getStateForPlacement(BlockPlaceContext context) {
++      return this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite()).setValue(ONLINE, false);
+    }
+ 
+-   @Nullable
+-   public BlockState getStateForPlacement(BlockPlaceContext context) {
+-      return (BlockState)((BlockState)this.defaultBlockState().setValue(FACING, context.getHorizontalDirection().getOpposite())).setValue(ONLINE, false);
++   @Override
++   protected BlockState rotate(BlockState state, Rotation rotation) {
++      return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+ 
+-   protected BlockState rotate(BlockState state, Rotation rotation) {
+-      return (BlockState)state.setValue(FACING, rotation.rotate((Direction)state.getValue(FACING)));
++   @Override
++   protected BlockState mirror(BlockState state, Mirror mirror) {
++      return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+ 
+-   protected BlockState mirror(BlockState state, Mirror mirror) {
+-      return state.rotate(mirror.getRotation((Direction)state.getValue(FACING)));
+-   }
+-
++   @Override
+    protected RenderShape getRenderShape(BlockState state) {
+       return RenderShape.MODEL;
+    }
+ 
++   @Override
+    @Nullable
+    public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
+       return new AiPatternForgeBlockEntity(pos, state);
+    }
+ 
+-   protected ItemInteractionResult useItemOn(
++   @Override
++   protected InteractionResult useItemOn(
+       ItemStack stack, BlockState state, Level level, BlockPos pos, Player player, InteractionHand hand, BlockHitResult hitResult
+    ) {
+       if (level.getBlockEntity(pos) instanceof AiPatternForgeBlockEntity forge) {
+-         if (level.isClientSide) {
+-            return ItemInteractionResult.SUCCESS;
++         if (level.isClientSide()) {
++            return InteractionResult.SUCCESS;
+          }
+-
+          forge.setOnline(true);
+          if (player instanceof ServerPlayer serverPlayer) {
+-            serverPlayer.openMenu(forge, buf -> buf.writeBlockPos(pos));
++            serverPlayer.openMenu(forge);
+          }
+-
+-         return ItemInteractionResult.SUCCESS;
+-      } else {
+-         return ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION;
++         return InteractionResult.SUCCESS_SERVER;
+       }
++      return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+ 
++   @Override
+    protected boolean triggerEvent(BlockState state, Level level, BlockPos pos, int id, int param) {
+       super.triggerEvent(state, level, pos, id, param);
+       BlockEntity blockEntity = level.getBlockEntity(pos);
+--- a/example\aipatternforge\AiPatternForgeBlockEntity.java
++++ b/example\aipatternforge\AiPatternForgeBlockEntity.java
+@@ -5,76 +5,95 @@
+ import appeng.api.networking.GridHelper;
+ import appeng.api.networking.IGridNode;
+ import appeng.api.networking.IGridNodeListener;
++import appeng.api.networking.IGridNodeListener.State;
+ import appeng.api.networking.IInWorldGridNodeHost;
+ import appeng.api.networking.IManagedGridNode;
+-import appeng.api.networking.IGridNodeListener.State;
+ import appeng.api.stacks.AEItemKey;
+ import appeng.api.stacks.GenericStack;
+ import appeng.api.util.AECableType;
++import java.lang.ref.WeakReference;
+ import java.util.ArrayList;
+ import java.util.List;
+ import java.util.Optional;
+ import java.util.Set;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+-import net.minecraft.core.NonNullList;
++import net.minecraft.core.Holder;
+ import net.minecraft.core.HolderLookup.Provider;
+ import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.nbt.CompoundTag;
++import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.util.Prediction;
+ import net.minecraft.world.MenuProvider;
+ import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.inventory.AbstractContainerMenu;
++import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
++import net.minecraft.world.item.crafting.CraftingInput;
+ import net.minecraft.world.item.crafting.CraftingRecipe;
+ import net.minecraft.world.item.crafting.Ingredient;
+ import net.minecraft.world.item.crafting.RecipeHolder;
+ import net.minecraft.world.item.crafting.RecipeType;
+ import net.minecraft.world.item.crafting.ShapedRecipe;
++import net.minecraft.world.item.crafting.ShapelessRecipe;
++import net.minecraft.world.item.crafting.SingleItemRecipe;
++import net.minecraft.world.item.crafting.SingleRecipeInput;
+ import net.minecraft.world.item.crafting.StonecutterRecipe;
+-import net.minecraft.world.level.ItemLike;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+-import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.storage.ValueInput;
++import net.minecraft.world.level.storage.ValueOutput;
++import net.neoforged.neoforge.common.extensions.IMenuProviderExtension;
++import net.neoforged.neoforge.network.PacketDistributor;
+ import org.jetbrains.annotations.Nullable;
+ 
+-public class AiPatternForgeBlockEntity extends BlockEntity implements IInWorldGridNodeHost, MenuProvider {
+-   private static final ResourceLocation BLANK_PATTERN_ID = ResourceLocation.fromNamespaceAndPath("ae2", "blank_pattern");
+-   private final IManagedGridNode mainNode = GridHelper.createManagedNode(this, new AiPatternForgeBlockEntity.NodeListener())
++public class AiPatternForgeBlockEntity extends BlockEntity implements IInWorldGridNodeHost, MenuProvider, IMenuProviderExtension {
++   private static final Identifier BLANK_PATTERN_ID = Identifier.fromNamespaceAndPath("ae2", "blank_pattern");
++   private final IManagedGridNode mainNode = GridHelper.createManagedNode(this, new NodeListener())
+       .setTagName("main")
+-      .setFlags(new GridFlags[]{GridFlags.REQUIRE_CHANNEL})
++      .setFlags(GridFlags.REQUIRE_CHANNEL)
+       .setIdlePowerUsage(0.0)
+       .setInWorldNode(true)
+       .setExposedOnSides(Set.of(Direction.values()));
+    private ItemStack selectedBlock = ItemStack.EMPTY;
+-   private static ServerLevel cachedServerLevel = null;
++
++   private static WeakReference<ServerLevel> cachedServerLevel = new WeakReference<>(null);
+    private static int cachedServerRecipeCount = -1;
+-   private static final List<AiPatternForgeBlockEntity.EncodedRecipeChoice> cachedServerChoices = new ArrayList<>();
++   private static final List<EncodedRecipeChoice> cachedServerChoices = new ArrayList<>();
++
++   public static void clearCache() {
++      cachedServerLevel = new WeakReference<>(null);
++      cachedServerRecipeCount = -1;
++      cachedServerChoices.clear();
++   }
+ 
+    public AiPatternForgeBlockEntity(BlockPos pos, BlockState state) {
+-      super((BlockEntityType)AIPatternForgeMod.AI_PATTERN_FORGE_BE.get(), pos, state);
+-      this.mainNode.setVisualRepresentation((ItemLike)AIPatternForgeMod.AI_PATTERN_FORGE_ITEM.get());
+-   }
+-
++      super(AIPatternForgeMod.AI_PATTERN_FORGE_BE.get(), pos, state);
++      this.mainNode.setVisualRepresentation(AIPatternForgeMod.AI_PATTERN_FORGE_ITEM.get());
++   }
++
++   @Override
+    public void clearRemoved() {
+       super.clearRemoved();
+       GridHelper.onFirstTick(this, AiPatternForgeBlockEntity::onFirstTick);
+    }
+ 
+    private void onFirstTick() {
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          this.mainNode.create(this.level, this.worldPosition);
+          this.updateOnlineState();
+       }
+    }
+ 
++   @Override
+    public void setRemoved() {
+       this.mainNode.destroy();
+       super.setRemoved();
+@@ -105,42 +124,41 @@
+    public void tryEncodeGlobalRecipeIndex(ServerPlayer player, int recipeIndex) {
+       if (this.level instanceof ServerLevel serverLevel) {
+          if (!this.mainNode.isActive()) {
+-            player.displayClientMessage(Component.literal("AI Pattern Forge needs one available AE2 channel and a connected ME network."), true);
++            player.sendOverlayMessage(Component.literal("AI Pattern Forge needs one available AE2 channel and a connected ME network."));
+             this.updateOnlineState();
+          } else if (this.mainNode.getGrid() == null) {
+-            player.displayClientMessage(Component.literal("AI Pattern Forge is not connected to an AE2 grid."), true);
++            player.sendOverlayMessage(Component.literal("AI Pattern Forge is not connected to an AE2 grid."));
+          } else if (!player.getAbilities().instabuild && findBlankPatternSlot(player) < 0) {
+-            player.displayClientMessage(Component.literal("Put an AE2 blank pattern in your inventory first."), true);
++            player.sendOverlayMessage(Component.literal("Put an AE2 blank pattern in your inventory first."));
+          } else {
+-            List<AiPatternForgeBlockEntity.EncodedRecipeChoice> recipes = findAllEncodableRecipes(serverLevel);
++            List<EncodedRecipeChoice> recipes = findAllEncodableRecipes(serverLevel);
+             if (recipeIndex >= 0 && recipeIndex < recipes.size()) {
+-               AiPatternForgeBlockEntity.EncodedRecipeChoice choice = recipes.get(recipeIndex);
++               EncodedRecipeChoice choice = recipes.get(recipeIndex);
+                Optional<ItemStack> encodedPattern = choice.encode();
+                if (encodedPattern.isEmpty()) {
+-                  player.displayClientMessage(Component.literal("AE2 rejected that pattern. Try a different recipe."), true);
++                  player.sendOverlayMessage(Component.literal("AE2 rejected that pattern. Try a different recipe."));
+                } else {
+                   if (!player.getAbilities().instabuild) {
+                      int slot = findBlankPatternSlot(player);
+                      if (slot < 0) {
+-                        player.displayClientMessage(Component.literal("Put an AE2 blank pattern in your inventory first."), true);
++                        player.sendOverlayMessage(Component.literal("Put an AE2 blank pattern in your inventory first."));
+                         return;
+                      }
+-
+                      player.getInventory().getItem(slot).shrink(1);
+                   }
+ 
+                   ItemStack encoded = encodedPattern.get();
+                   encoded.set(DataComponents.CUSTOM_NAME, Component.literal("AI Pattern: ").append(choice.result().getHoverName()));
+                   if (!player.getInventory().add(encoded)) {
+-                     player.drop(encoded, false);
++                     player.drop(encoded, false, Prediction.SERVER_ONLY);
+                   }
+ 
+-                  player.displayClientMessage(
+-                     Component.literal("Encoded ").append(choice.type()).append(" pattern for ").append(choice.result().getHoverName()), true
++                  player.sendOverlayMessage(
++                     Component.literal("Encoded ").append(choice.type()).append(" pattern for ").append(choice.result().getHoverName())
+                   );
+                }
+             } else {
+-               player.displayClientMessage(Component.literal("That recipe is no longer available. Try reopening the forge."), true);
++               player.sendOverlayMessage(Component.literal("That recipe is no longer available. Try reopening the forge."));
+             }
+          }
+       }
+@@ -149,71 +167,74 @@
+    public void tryEncodePattern(ServerPlayer player, ItemStack heldBlankPattern) {
+       if (this.level instanceof ServerLevel serverLevel) {
+          if (this.selectedBlock.isEmpty()) {
+-            player.displayClientMessage(
+-               Component.literal("Select a block first by right-clicking the forge with a block item, or open the GUI to pick any block."), true
++            player.sendOverlayMessage(
++               Component.literal("Select a block first by right-clicking the forge with a block item, or open the GUI to pick any block.")
+             );
+          } else {
+-            List<AiPatternForgeBlockEntity.EncodedRecipeChoice> recipes = findAllEncodableRecipes(serverLevel);
+-
++            List<EncodedRecipeChoice> recipes = findAllEncodableRecipes(serverLevel);
+             for (int i = 0; i < recipes.size(); i++) {
+                if (ItemStack.isSameItemSameComponents(recipes.get(i).result(), this.selectedBlock)) {
+                   this.tryEncodeGlobalRecipeIndex(player, i);
+                   return;
+                }
+             }
+-
+-            player.displayClientMessage(Component.literal("No encodable recipe found for ").append(this.selectedBlock.getHoverName()), true);
+-         }
+-      }
+-   }
+-
+-   public static List<AiPatternForgeBlockEntity.EncodedRecipeChoice> findEncodableRecipes(ServerLevel serverLevel, ItemStack target) {
+-      List<AiPatternForgeBlockEntity.EncodedRecipeChoice> matches = new ArrayList<>();
+-
+-      for (AiPatternForgeBlockEntity.EncodedRecipeChoice choice : findAllEncodableRecipes(serverLevel)) {
+-         if (ItemStack.isSameItemSameComponents(choice.result(), target)) {
+-            matches.add(choice);
+-         }
+-      }
+-
+-      return matches;
+-   }
+-
+-   public static List<AiPatternForgeBlockEntity.EncodedRecipeChoice> findAllEncodableRecipes(ServerLevel serverLevel) {
++            player.sendOverlayMessage(Component.literal("No encodable recipe found for ").append(this.selectedBlock.getHoverName()));
++         }
++      }
++   }
++
++   public static List<EncodedRecipeChoice> findAllEncodableRecipes(ServerLevel serverLevel) {
+       int recipeCount = countRecipeEntries(serverLevel);
+-      if (cachedServerLevel == serverLevel && cachedServerRecipeCount == recipeCount && !cachedServerChoices.isEmpty()) {
++      if (cachedServerLevel.get() == serverLevel && cachedServerRecipeCount == recipeCount && !cachedServerChoices.isEmpty()) {
+          return cachedServerChoices;
+       }
+ 
+-      List<AiPatternForgeBlockEntity.EncodedRecipeChoice> choices = new ArrayList<>();
++      List<EncodedRecipeChoice> choices = new ArrayList<>();
+       Provider registries = serverLevel.registryAccess();
+-
+-      for (RecipeHolder<CraftingRecipe> holder : serverLevel.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING)) {
+-         CraftingRecipe recipe = (CraftingRecipe)holder.value();
+-         ItemStack result = recipe.getResultItem(registries);
++      var recipeMap = serverLevel.recipeAccess().recipeMap();
++
++      for (RecipeHolder<CraftingRecipe> holder : recipeMap.byType(RecipeType.CRAFTING)) {
++         CraftingRecipe recipe = holder.value();
++         ItemStack[] inputGrid = buildCraftingInputGrid(recipe);
++         if (isEmptyGrid(inputGrid)) {
++            continue;
++         }
++         ItemStack result = ItemStack.EMPTY;
++         if (recipe instanceof ShapedRecipe shaped) {
++            int w = Math.min(3, shaped.getWidth());
++            int h = Math.min(3, shaped.getHeight());
++            List<ItemStack> shapedItems = new ArrayList<>(w * h);
++            for (int y = 0; y < h; y++) {
++               for (int x = 0; x < w; x++) {
++                  shapedItems.add(inputGrid[y * 3 + x]);
++               }
++            }
++            result = shaped.assemble(CraftingInput.of(w, h, shapedItems));
++         } else if (recipe instanceof ShapelessRecipe shapeless) {
++            result = shapeless.result().create();
++         }
+          if (!result.isEmpty()) {
+-            ItemStack[] inputGrid = buildCraftingInputGrid(recipe);
+-            if (!isEmptyGrid(inputGrid)) {
+-               choices.add(AiPatternForgeBlockEntity.EncodedRecipeChoice.crafting(holder, inputGrid, result.copy()));
+-            }
+-         }
+-      }
+-
+-      for (RecipeHolder<StonecutterRecipe> holder : serverLevel.getRecipeManager().getAllRecipesFor(RecipeType.STONECUTTING)) {
+-         StonecutterRecipe recipe = (StonecutterRecipe)holder.value();
+-         ItemStack result = recipe.getResultItem(registries);
+-         Ingredient input = recipe.getIngredients().isEmpty() ? Ingredient.EMPTY : (Ingredient)recipe.getIngredients().getFirst();
+-         ItemStack firstInput = firstMatchingStack(input);
+-         if (!result.isEmpty() && !firstInput.isEmpty()) {
+-            choices.add(AiPatternForgeBlockEntity.EncodedRecipeChoice.stonecutting(holder, firstInput, result.copy()));
+-         }
+-      }
+-
+-      addCookingRecipes(choices, "Smelting", serverLevel, RecipeType.SMELTING, registries);
+-      addCookingRecipes(choices, "Blasting", serverLevel, RecipeType.BLASTING, registries);
+-      addCookingRecipes(choices, "Smoking", serverLevel, RecipeType.SMOKING, registries);
+-      addCookingRecipes(choices, "Campfire", serverLevel, RecipeType.CAMPFIRE_COOKING, registries);
+-      cachedServerLevel = serverLevel;
++            choices.add(EncodedRecipeChoice.crafting(holder, inputGrid, result.copy()));
++         }
++      }
++
++      for (RecipeHolder<StonecutterRecipe> holder : recipeMap.byType(RecipeType.STONECUTTING)) {
++         StonecutterRecipe recipe = holder.value();
++         ItemStack firstInput = firstMatchingStack(recipe.input());
++         if (!firstInput.isEmpty()) {
++            ItemStack result = recipe.assemble(new SingleRecipeInput(firstInput));
++            if (!result.isEmpty()) {
++               choices.add(EncodedRecipeChoice.stonecutting(holder, firstInput, result.copy()));
++            }
++         }
++      }
++
++      addCookingRecipes(choices, "Smelting", serverLevel, RecipeType.SMELTING);
++      addCookingRecipes(choices, "Blasting", serverLevel, RecipeType.BLASTING);
++      addCookingRecipes(choices, "Smoking", serverLevel, RecipeType.SMOKING);
++      addCookingRecipes(choices, "Campfire", serverLevel, RecipeType.CAMPFIRE_COOKING);
++
++      cachedServerLevel = new WeakReference<>(serverLevel);
+       cachedServerRecipeCount = recipeCount;
+       cachedServerChoices.clear();
+       cachedServerChoices.addAll(choices);
+@@ -221,73 +242,73 @@
+    }
+ 
+    private static int countRecipeEntries(ServerLevel serverLevel) {
+-      return serverLevel.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).size()
+-         + serverLevel.getRecipeManager().getAllRecipesFor(RecipeType.STONECUTTING).size()
+-         + serverLevel.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING).size()
+-         + serverLevel.getRecipeManager().getAllRecipesFor(RecipeType.BLASTING).size()
+-         + serverLevel.getRecipeManager().getAllRecipesFor(RecipeType.SMOKING).size()
+-         + serverLevel.getRecipeManager().getAllRecipesFor(RecipeType.CAMPFIRE_COOKING).size();
++      var recipeMap = serverLevel.recipeAccess().recipeMap();
++      return recipeMap.byType(RecipeType.CRAFTING).size()
++         + recipeMap.byType(RecipeType.STONECUTTING).size()
++         + recipeMap.byType(RecipeType.SMELTING).size()
++         + recipeMap.byType(RecipeType.BLASTING).size()
++         + recipeMap.byType(RecipeType.SMOKING).size()
++         + recipeMap.byType(RecipeType.CAMPFIRE_COOKING).size();
+    }
+ 
+    private static <T extends AbstractCookingRecipe> void addCookingRecipes(
+-      List<AiPatternForgeBlockEntity.EncodedRecipeChoice> choices, String type, ServerLevel serverLevel, RecipeType<T> recipeType, Provider registries
++      List<EncodedRecipeChoice> choices, String type, ServerLevel serverLevel, RecipeType<T> recipeType
+    ) {
+-      for (RecipeHolder<T> holder : serverLevel.getRecipeManager().getAllRecipesFor(recipeType)) {
+-         T recipe = (T)holder.value();
+-         ItemStack result = recipe.getResultItem(registries);
+-         Ingredient input = recipe.getIngredients().isEmpty() ? Ingredient.EMPTY : (Ingredient)recipe.getIngredients().getFirst();
+-         ItemStack firstInput = firstMatchingStack(input);
+-         if (!result.isEmpty() && !firstInput.isEmpty()) {
+-            choices.add(AiPatternForgeBlockEntity.EncodedRecipeChoice.processing(type, holder.id(), firstInput, result.copy()));
++      for (RecipeHolder<T> holder : serverLevel.recipeAccess().recipeMap().byType(recipeType)) {
++         T recipe = holder.value();
++         ItemStack firstInput = firstMatchingStack(recipe.input());
++         if (!firstInput.isEmpty()) {
++            ItemStack result = recipe.assemble(new SingleRecipeInput(firstInput));
++            if (!result.isEmpty()) {
++               choices.add(EncodedRecipeChoice.processing(type, holder.id().identifier(), firstInput, result.copy()));
++            }
+          }
+       }
+    }
+ 
+    private static ItemStack[] buildCraftingInputGrid(CraftingRecipe recipe) {
+       ItemStack[] grid = new ItemStack[9];
+-
+       for (int i = 0; i < grid.length; i++) {
+          grid[i] = ItemStack.EMPTY;
+       }
+ 
+-      NonNullList<Ingredient> ingredients = recipe.getIngredients();
++      var placement = recipe.placementInfo();
++      var ingredients = placement.ingredients();
+       if (recipe instanceof ShapedRecipe shaped) {
+          int width = shaped.getWidth();
+          int height = shaped.getHeight();
+-
++         var slots = placement.slotsToIngredientIndex();
+          for (int y = 0; y < height && y < 3; y++) {
+             for (int x = 0; x < width && x < 3; x++) {
+-               int ingredientIndex = y * width + x;
++               int idx = y * width + x;
+                int gridIndex = y * 3 + x;
+-               if (ingredientIndex < ingredients.size()) {
+-                  grid[gridIndex] = firstMatchingStack((Ingredient)ingredients.get(ingredientIndex));
++               if (idx < slots.size()) {
++                  int ingIdx = slots.getInt(idx);
++                  if (ingIdx >= 0 && ingIdx < ingredients.size()) {
++                     grid[gridIndex] = firstMatchingStack(ingredients.get(ingIdx));
++                  }
+                }
+             }
+          }
+-
+          return grid;
+       } else {
+          int gridSlot = 0;
+-
+          for (Ingredient ingredient : ingredients) {
+             if (gridSlot >= grid.length) {
+                break;
+             }
+-
+             grid[gridSlot++] = firstMatchingStack(ingredient);
+          }
+-
+          return grid;
+       }
+    }
+ 
+-   private static ItemStack firstMatchingStack(Ingredient ingredient) {
+-      if (ingredient != null && !ingredient.isEmpty()) {
+-         ItemStack[] matches = ingredient.getItems();
+-         return matches.length == 0 ? ItemStack.EMPTY : matches[0].copyWithCount(1);
+-      } else {
++   static ItemStack firstMatchingStack(Ingredient ingredient) {
++      if (ingredient == null || ingredient.isEmpty()) {
+          return ItemStack.EMPTY;
+       }
++      Optional<Holder<Item>> first = ingredient.items().findFirst();
++      return first.map(h -> new ItemStack(h.value(), 1)).orElse(ItemStack.EMPTY);
+    }
+ 
+    private static boolean isEmptyGrid(ItemStack[] grid) {
+@@ -296,12 +317,11 @@
+             return false;
+          }
+       }
+-
+       return true;
+    }
+ 
+    public static boolean isBlankPattern(ItemStack stack) {
+-      return stack.isEmpty() ? false : BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(BLANK_PATTERN_ID);
++      return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).equals(BLANK_PATTERN_ID);
+    }
+ 
+    private static int findBlankPatternSlot(Player player) {
+@@ -310,7 +330,6 @@
+             return i;
+          }
+       }
+-
+       return -1;
+    }
+ 
+@@ -318,17 +337,17 @@
+       if (this.level instanceof ServerLevel serverLevel) {
+          boolean online = this.mainNode.isOnline();
+          BlockState state = this.getBlockState();
+-         if (state.hasProperty(AiPatternForgeBlock.ONLINE) && (Boolean)state.getValue(AiPatternForgeBlock.ONLINE) != online) {
+-            serverLevel.setBlock(this.worldPosition, (BlockState)state.setValue(AiPatternForgeBlock.ONLINE, online), 3);
++         if (state.hasProperty(AiPatternForgeBlock.ONLINE) && state.getValue(AiPatternForgeBlock.ONLINE) != online) {
++            serverLevel.setBlock(this.worldPosition, state.setValue(AiPatternForgeBlock.ONLINE, online), 3);
+          }
+       }
+    }
+ 
+    public void setOnline(boolean online) {
+-      if (this.level != null && !this.level.isClientSide) {
++      if (this.level != null && !this.level.isClientSide()) {
+          BlockState state = this.getBlockState();
+-         if (state.hasProperty(AiPatternForgeBlock.ONLINE) && (Boolean)state.getValue(AiPatternForgeBlock.ONLINE) != online) {
+-            this.level.setBlock(this.worldPosition, (BlockState)state.setValue(AiPatternForgeBlock.ONLINE, online), 3);
++         if (state.hasProperty(AiPatternForgeBlock.ONLINE) && state.getValue(AiPatternForgeBlock.ONLINE) != online) {
++            this.level.setBlock(this.worldPosition, state.setValue(AiPatternForgeBlock.ONLINE, online), 3);
+          }
+       }
+    }
+@@ -340,82 +359,97 @@
+       }
+    }
+ 
++   @Override
+    @Nullable
+    public IGridNode getGridNode(Direction dir) {
+       return this.mainNode.getNode();
+    }
+ 
++   @Override
+    public AECableType getCableConnectionType(Direction dir) {
+       return AECableType.SMART;
+    }
+ 
++   @Override
+    public Component getDisplayName() {
+       return Component.translatable("container.aipatternforge.ai_pattern_forge");
+    }
+ 
++   @Override
++   public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buf) {
++      buf.writeBlockPos(this.worldPosition);
++   }
++
++   @Override
+    @Nullable
+    public AbstractContainerMenu createMenu(int containerId, Inventory playerInventory, Player player) {
++      if (player instanceof ServerPlayer serverPlayer && this.level instanceof ServerLevel serverLevel) {
++         List<EncodedRecipeChoice> choices = findAllEncodableRecipes(serverLevel);
++         List<SyncRecipesPayload.SyncedEntry> synced = new ArrayList<>(choices.size());
++         for (int i = 0; i < choices.size(); i++) {
++            EncodedRecipeChoice c = choices.get(i);
++            List<ItemStack> ins;
++            if (c.craftingGrid().length > 0) {
++               ins = new ArrayList<>(c.craftingGrid().length);
++               for (ItemStack st : c.craftingGrid()) {
++                  ins.add(st == null ? ItemStack.EMPTY : st.copy());
++               }
++            } else {
++               ins = c.input().isEmpty() ? List.of() : List.of(c.input().copy());
++            }
++            synced.add(new SyncRecipesPayload.SyncedEntry(i, c.type(), c.id(), c.result().copy(), ins));
++         }
++         PacketDistributor.sendToPlayer(serverPlayer, new SyncRecipesPayload(synced));
++      }
+       return new AiPatternForgeMenu(containerId, playerInventory, this);
+    }
+ 
++   @Override
+    @Nullable
+    public ClientboundBlockEntityDataPacket getUpdatePacket() {
+       return ClientboundBlockEntityDataPacket.create(this);
+    }
+ 
+-   public CompoundTag getUpdateTag(Provider registries) {
+-      CompoundTag tag = super.getUpdateTag(registries);
+-      this.saveSelectedBlock(tag, registries);
+-      return tag;
+-   }
+-
+-   protected void saveAdditional(CompoundTag tag, Provider registries) {
+-      super.saveAdditional(tag, registries);
+-      this.saveSelectedBlock(tag, registries);
+-   }
+-
+-   private void saveSelectedBlock(CompoundTag tag, Provider registries) {
++   @Override
++   protected void saveAdditional(ValueOutput output) {
++      super.saveAdditional(output);
+       if (!this.selectedBlock.isEmpty()) {
+-         tag.put("SelectedBlock", this.selectedBlock.save(registries));
+-      }
+-   }
+-
+-   protected void loadAdditional(CompoundTag tag, Provider registries) {
+-      super.loadAdditional(tag, registries);
+-      if (tag.contains("SelectedBlock")) {
+-         this.selectedBlock = ItemStack.parseOptional(registries, tag.getCompound("SelectedBlock"));
+-      } else {
+-         this.selectedBlock = ItemStack.EMPTY;
+-      }
+-   }
+-
+-   public record EncodedRecipeChoice(String type, ResourceLocation id, RecipeHolder<?> holder, ItemStack[] craftingGrid, ItemStack input, ItemStack result) {
+-      static AiPatternForgeBlockEntity.EncodedRecipeChoice crafting(RecipeHolder<CraftingRecipe> holder, ItemStack[] craftingGrid, ItemStack result) {
+-         return new AiPatternForgeBlockEntity.EncodedRecipeChoice("Crafting", holder.id(), holder, craftingGrid, ItemStack.EMPTY, result);
+-      }
+-
+-      static AiPatternForgeBlockEntity.EncodedRecipeChoice stonecutting(RecipeHolder<StonecutterRecipe> holder, ItemStack input, ItemStack result) {
+-         return new AiPatternForgeBlockEntity.EncodedRecipeChoice("Stonecutting", holder.id(), holder, new ItemStack[0], input.copyWithCount(1), result);
+-      }
+-
+-      static AiPatternForgeBlockEntity.EncodedRecipeChoice processing(String type, ResourceLocation id, ItemStack input, ItemStack result) {
+-         return new AiPatternForgeBlockEntity.EncodedRecipeChoice(type, id, null, new ItemStack[0], input.copyWithCount(1), result);
+-      }
+-
++         output.store("SelectedBlock", ItemStack.CODEC, this.selectedBlock);
++      }
++   }
++
++   @Override
++   protected void loadAdditional(ValueInput input) {
++      super.loadAdditional(input);
++      this.selectedBlock = input.read("SelectedBlock", ItemStack.CODEC).orElse(ItemStack.EMPTY);
++   }
++
++   public record EncodedRecipeChoice(String type, Identifier id, @Nullable RecipeHolder<?> holder, ItemStack[] craftingGrid, ItemStack input, ItemStack result) {
++      static EncodedRecipeChoice crafting(RecipeHolder<CraftingRecipe> holder, ItemStack[] craftingGrid, ItemStack result) {
++         return new EncodedRecipeChoice("Crafting", holder.id().identifier(), holder, craftingGrid, ItemStack.EMPTY, result);
++      }
++
++      static EncodedRecipeChoice stonecutting(RecipeHolder<StonecutterRecipe> holder, ItemStack input, ItemStack result) {
++         return new EncodedRecipeChoice("Stonecutting", holder.id().identifier(), holder, new ItemStack[0], input.copyWithCount(1), result);
++      }
++
++      static EncodedRecipeChoice processing(String type, Identifier id, ItemStack input, ItemStack result) {
++         return new EncodedRecipeChoice(type, id, null, new ItemStack[0], input.copyWithCount(1), result);
++      }
++
++      @SuppressWarnings("unchecked")
+       Optional<ItemStack> encode() {
+          try {
+             if ("Crafting".equals(this.type) && this.holder != null && this.holder.value() instanceof CraftingRecipe) {
+-               RecipeHolder<CraftingRecipe> craftingHolder = (RecipeHolder<CraftingRecipe>)this.holder;
++               RecipeHolder<CraftingRecipe> craftingHolder = (RecipeHolder<CraftingRecipe>) this.holder;
+                return Optional.of(PatternDetailsHelper.encodeCraftingPattern(craftingHolder, this.craftingGrid, this.result.copy(), true, true));
+             }
+-
+             if ("Stonecutting".equals(this.type) && this.holder != null && this.holder.value() instanceof StonecutterRecipe) {
+-               RecipeHolder<StonecutterRecipe> stoneHolder = (RecipeHolder<StonecutterRecipe>)this.holder;
++               RecipeHolder<StonecutterRecipe> stoneHolder = (RecipeHolder<StonecutterRecipe>) this.holder;
+                return Optional.of(
+                   PatternDetailsHelper.encodeStonecuttingPattern(stoneHolder, AEItemKey.of(this.input.copyWithCount(1)), AEItemKey.of(this.result.copy()), true)
+                );
+             }
+-
+             GenericStack in = GenericStack.fromItemStack(this.input.copyWithCount(Math.max(1, this.input.getCount())));
+             GenericStack out = GenericStack.fromItemStack(this.result.copyWithCount(Math.max(1, this.result.getCount())));
+             if (in != null && out != null) {
+@@ -424,16 +458,17 @@
+          } catch (IllegalArgumentException ignored) {
+             return Optional.empty();
+          }
+-
+          return Optional.empty();
+       }
+    }
+ 
+-   private class NodeListener implements IGridNodeListener<AiPatternForgeBlockEntity> {
++   private static class NodeListener implements IGridNodeListener<AiPatternForgeBlockEntity> {
++      @Override
+       public void onSaveChanges(AiPatternForgeBlockEntity nodeOwner, IGridNode node) {
+          nodeOwner.setChanged();
+       }
+ 
++      @Override
+       public void onStateChanged(AiPatternForgeBlockEntity nodeOwner, IGridNode node, State state) {
+          nodeOwner.updateOnlineState();
+       }
+--- a/example\aipatternforge\AiPatternForgeMenu.java
++++ b/example\aipatternforge\AiPatternForgeMenu.java
+@@ -39,12 +39,12 @@
+ 
+       for (int row = 0; row < 3; row++) {
+          for (int col = 0; col < 9; col++) {
+-            this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 167 + row * 18));
++            this.addSlot(new Slot(playerInventory, col + row * 9 + 9, 8 + col * 18, 167 + row * 18, Slot.Section.INVENTORY));
+          }
+       }
+ 
+       for (int col = 0; col < 9; col++) {
+-         this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 225));
++         this.addSlot(new Slot(playerInventory, col, 8 + col * 18, 225, Slot.Section.HOTBAR));
+       }
+    }
+ 
+--- a/example\aipatternforge\AiPatternForgeScreen.java
++++ b/example\aipatternforge\AiPatternForgeScreen.java
+@@ -10,18 +10,21 @@
+ import java.util.Locale;
+ import java.util.Optional;
+ import java.util.Set;
+-import net.minecraft.Util;
++import net.minecraft.util.Util;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.client.input.KeyEvent;
++import net.minecraft.client.input.MouseButtonEvent;
+ import net.minecraft.client.gui.components.EditBox;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
+ import net.minecraft.core.NonNullList;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.entity.player.Inventory;
+-import net.minecraft.world.inventory.ClickType;
++import net.minecraft.world.inventory.ContainerInput;
+ import net.minecraft.world.inventory.Slot;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+@@ -103,9 +106,9 @@
+    private static final int TOGGLE_OFF_TRACK = -7301722;
+    private static final int TOGGLE_KNOB = -1;
+    private static final int TOGGLE_KNOB_DARK = -3617576;
+-   private static final ResourceLocation AE2_PATTERN_GUI = ResourceLocation.fromNamespaceAndPath("aipatternforge", "textures/guis/pattern.png");
+-   private static final ResourceLocation AE2_PATTERN_MODES = ResourceLocation.fromNamespaceAndPath("aipatternforge", "textures/guis/pattern_modes.png");
+-   private static final ResourceLocation AE2_STATES = ResourceLocation.fromNamespaceAndPath("aipatternforge", "textures/guis/states.png");
++   private static final Identifier AE2_PATTERN_GUI = Identifier.fromNamespaceAndPath("aipatternforge", "textures/guis/pattern.png");
++   private static final Identifier AE2_PATTERN_MODES = Identifier.fromNamespaceAndPath("aipatternforge", "textures/guis/pattern_modes.png");
++   private static final Identifier AE2_STATES = Identifier.fromNamespaceAndPath("aipatternforge", "textures/guis/states.png");
+    private static final int ICON_HELP_U = 176;
+    private static final int ICON_HELP_V = 0;
+    private static final int ICON_VIEW_STORED_U = 0;
+@@ -186,16 +189,15 @@
+    private static final String[] EMPTY_TOKENS = new String[0];
+ 
+    public AiPatternForgeScreen(AiPatternForgeMenu menu, Inventory playerInventory, Component title) {
+-      super(menu, playerInventory, title);
+-      this.applyStyleSize(this.currentStyle);
++      super(menu, playerInventory, title, 195, 17 + TerminalStyle.MEDIUM.rows() * 18 + 180);
++      this.currentStyle = TerminalStyle.MEDIUM;
+       this.inventoryLabelY = this.imageHeight + 1000;
+       this.titleLabelY = this.imageHeight + 1000;
+    }
+ 
+    private void applyStyleSize(AiPatternForgeScreen.TerminalStyle style) {
+       this.currentStyle = style;
+-      this.imageWidth = 195;
+-      this.imageHeight = 17 + style.rows() * 18 + 180;
++      // imageWidth/imageHeight are final in MC 26.4
+    }
+ 
+    private void repositionInventorySlots() {
+@@ -270,21 +272,21 @@
+       }
+    }
+ 
+-   public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+-      this.renderBackground(g, mouseX, mouseY, partialTick);
+-      super.render(g, mouseX, mouseY, partialTick);
++   public void extractRenderState(GuiGraphicsExtractor g) {
++      int mouseX = g.mouseX();
++      int mouseY = g.mouseY();
++      super.extractRenderState(g);
+       if (!this.renderRecipeOverlayIfHeld(g, mouseX, mouseY)) {
+          this.renderHoveredTooltip(g, mouseX, mouseY);
+-         this.renderTooltip(g, mouseX, mouseY);
++         // tooltip extracted by super
+       }
+    }
+ 
+    private static boolean isTabHeld() {
+-      long window = Minecraft.getInstance().getWindow().getWindow();
+-      return InputConstants.isKeyDown(window, 258);
+-   }
+-
+-   private boolean renderRecipeOverlayIfHeld(GuiGraphics g, int mouseX, int mouseY) {
++      return InputConstants.isKeyDown(InputConstants.KEY_TAB);
++   }
++
++   private boolean renderRecipeOverlayIfHeld(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+       if (!isTabHeld()) {
+          return false;
+       }
+@@ -296,23 +298,15 @@
+             if (entry.globalIndex() < 0) {
+                return false;
+             } else {
+-               Optional<RecipeHolder<?>> holder = this.minecraft.level.getRecipeManager().byKey(entry.id());
+-               if (holder.isEmpty()) {
++               List<ItemStack> inputs = entry.inputs();
++               if (inputs.isEmpty()) {
+                   return false;
++               } else if ("Crafting".equals(entry.type())) {
++                  this.drawSyncedCraftingOverlay(g, mouseX, mouseY, inputs, entry.result(), entry.type());
++                  return true;
+                } else {
+-                  Recipe<?> recipe = holder.get().value();
+-                  if (recipe instanceof CraftingRecipe cr) {
+-                     this.drawCraftingRecipeOverlay(g, mouseX, mouseY, cr, entry.result(), entry.type());
+-                     return true;
+-                  } else if (recipe instanceof StonecutterRecipe sr) {
+-                     this.drawSingleInputOverlay(g, mouseX, mouseY, firstStack(sr.getIngredients()), entry.result(), entry.type());
+-                     return true;
+-                  } else if (recipe instanceof AbstractCookingRecipe acr) {
+-                     this.drawSingleInputOverlay(g, mouseX, mouseY, firstStack(acr.getIngredients()), entry.result(), entry.type());
+-                     return true;
+-                  } else {
+-                     return false;
+-                  }
++                  this.drawSingleInputOverlay(g, mouseX, mouseY, inputs.get(0), entry.result(), entry.type());
++                  return true;
+                }
+             }
+          } else {
+@@ -328,11 +322,10 @@
+          return ItemStack.EMPTY;
+       }
+ 
+-      ItemStack[] items = ingredients.get(0).getItems();
+-      return items.length == 0 ? ItemStack.EMPTY : items[0];
+-   }
+-
+-   private void drawCraftingRecipeOverlay(GuiGraphics g, int mouseX, int mouseY, CraftingRecipe recipe, ItemStack result, String type) {
++      return AiPatternForgeBlockEntity.firstMatchingStack(ingredients.get(0));
++   }
++
++   private void drawSyncedCraftingOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY, List<ItemStack> inputs, ItemStack result, String type) {
+       int w = 116;
+       int h = 76;
+       int x = this.clampOverlayX(mouseX + 12, w);
+@@ -340,54 +333,28 @@
+       this.drawOverlayFrame(g, x, y, w, h, type + " recipe");
+       int gridLeft = x + 6;
+       int gridTop = y + 16;
+-      NonNullList<Ingredient> ingredients = recipe.getIngredients();
+-      if (recipe instanceof ShapedRecipe shaped) {
+-         int rw = shaped.getWidth();
+-         int rh = shaped.getHeight();
+-
+-         for (int r = 0; r < 3; r++) {
+-            for (int c = 0; c < 3; c++) {
+-               int slotX = gridLeft + c * 18;
+-               int slotY = gridTop + r * 18;
+-               drawIngredientSlot(g, slotX, slotY);
+-               if (r < rh && c < rw) {
+-                  int i = r * rw + c;
+-                  if (i < ingredients.size()) {
+-                     ItemStack stack = firstStack(List.of((Ingredient)ingredients.get(i)));
+-                     if (!stack.isEmpty()) {
+-                        g.renderFakeItem(stack, slotX + 1, slotY + 1);
+-                     }
+-                  }
+-               }
+-            }
+-         }
+-      } else {
+-         for (int r = 0; r < 3; r++) {
+-            for (int c = 0; c < 3; c++) {
+-               int slotX = gridLeft + c * 18;
+-               int slotY = gridTop + r * 18;
+-               drawIngredientSlot(g, slotX, slotY);
+-               int i = r * 3 + c;
+-               if (i < ingredients.size()) {
+-                  ItemStack stack = firstStack(List.of((Ingredient)ingredients.get(i)));
+-                  if (!stack.isEmpty()) {
+-                     g.renderFakeItem(stack, slotX + 1, slotY + 1);
+-                  }
+-               }
+-            }
+-         }
+-      }
+-
+-      int arrowX = gridLeft + 54 + 6;
+-      int arrowY = gridTop + 18 + 4;
+-      g.drawString(this.font, Component.literal("→"), arrowX, arrowY, -14013126, false);
+-      int resultX = arrowX + 16;
+-      int resultY = gridTop + 18;
+-      drawIngredientSlot(g, resultX, resultY);
+-      g.renderFakeItem(result, resultX + 1, resultY + 1);
+-   }
+-
+-   private void drawSingleInputOverlay(GuiGraphics g, int mouseX, int mouseY, ItemStack input, ItemStack result, String type) {
++      for (int r = 0; r < 3; r++) {
++         for (int c = 0; c < 3; c++) {
++            int sx = gridLeft + c * 18;
++            int sy = gridTop + r * 18;
++            drawIngredientSlot(g, sx, sy);
++            int idx = r * 3 + c;
++            if (idx < inputs.size() && !inputs.get(idx).isEmpty()) {
++               g.item(inputs.get(idx), sx + 1, sy + 1);
++            }
++         }
++      }
++      int arrowX = gridLeft + 58;
++      int arrowY = gridTop + 21;
++      g.text(this.font, Component.literal("→"), arrowX, arrowY, 0xFF2A2D3A, false);
++      int resX = gridLeft + 74;
++      int resY = gridTop + 18;
++      drawIngredientSlot(g, resX, resY);
++      g.item(result, resX + 1, resY + 1);
++      g.itemDecorations(this.font, result, resX + 1, resY + 1);
++   }
++
++   private void drawSingleInputOverlay(GuiGraphicsExtractor g, int mouseX, int mouseY, ItemStack input, ItemStack result, String type) {
+       int w = 80;
+       int h = 40;
+       int x = this.clampOverlayX(mouseX + 12, w);
+@@ -397,16 +364,16 @@
+       int inY = y + 16;
+       drawIngredientSlot(g, inX, inY);
+       if (!input.isEmpty()) {
+-         g.renderFakeItem(input, inX + 1, inY + 1);
++         g.fakeItem(input, inX + 1, inY + 1);
+       }
+ 
+       int arrowX = inX + 18 + 6;
+       int arrowY = inY + 4;
+-      g.drawString(this.font, Component.literal("→"), arrowX, arrowY, -14013126, false);
++      g.text(this.font, Component.literal("→"), arrowX, arrowY, -14013126, false);
+       int outX = arrowX + 16;
+       int outY = inY;
+       drawIngredientSlot(g, outX, outY);
+-      g.renderFakeItem(result, outX + 1, outY + 1);
++      g.fakeItem(result, outX + 1, outY + 1);
+    }
+ 
+    private int clampOverlayX(int x, int overlayW) {
+@@ -425,21 +392,24 @@
+       return Math.max(4, y);
+    }
+ 
+-   private void drawOverlayFrame(GuiGraphics g, int x, int y, int w, int h, String title) {
++   private void drawOverlayFrame(GuiGraphicsExtractor g, int x, int y, int w, int h, String title) {
+       g.fill(x, y, x + w, y + h, -11183246);
+       g.fill(x + 1, y + 1, x + w - 1, y + h - 1, -1841165);
+       g.fill(x + 1, y + 1, x + w - 2, y + h - 2, -4735278);
+       g.fill(x + 1, y + 1, x + w - 1, y + 14, -9208942);
+       g.fill(x + 1, y + 1, x + w - 1, y + 13, -4735278);
+-      g.drawString(this.font, Component.literal(title), x + 4, y + 3, -14013126, false);
+-   }
+-
+-   private static void drawIngredientSlot(GuiGraphics g, int x, int y) {
++      g.text(this.font, Component.literal(title), x + 4, y + 3, -14013126, false);
++   }
++
++   private static void drawIngredientSlot(GuiGraphicsExtractor g, int x, int y) {
+       g.fill(x, y, x + 18, y + 18, -11183246);
+       g.fill(x + 1, y + 1, x + 17, y + 17, -7630168);
+    }
+ 
+-   protected void renderBg(GuiGraphics g, float partialTick, int mouseX, int mouseY) {
++   @Override
++   public void extractBackground(GuiGraphicsExtractor g) {
++      int mouseX = g.mouseX();
++      int mouseY = g.mouseY();
+       this.drawTiledBackground(g);
+       this.drawScrollbarThumb(g);
+       this.drawToolbarBackdrop(g);
+@@ -451,35 +421,35 @@
+       this.renderPopouts(g, mouseX, mouseY);
+    }
+ 
+-   protected void renderLabels(GuiGraphics g, int mouseX, int mouseY) {
+-      g.drawString(this.font, Component.literal("Terminal"), 8, 6, -14013126, false);
+-      g.drawString(this.font, Component.literal("Pattern Encoding"), 8, this.imageHeight - 177, -14013126, false);
+-      g.drawString(this.font, Component.literal("Inventory"), 8, this.imageHeight - 95, -14013126, false);
++   protected void extractLabels(GuiGraphicsExtractor g) {
++      g.text(this.font, Component.literal("Terminal"), 8, 6, -14013126, false);
++      g.text(this.font, Component.literal("Pattern Encoding"), 8, this.imageHeight - 177, -14013126, false);
++      g.text(this.font, Component.literal("Inventory"), 8, this.imageHeight - 95, -14013126, false);
+       if (RecipeCatalog.isIndexing()) {
+          String label = "Indexing...";
+          int labelW = this.font.width(label);
+-         g.drawString(this.font, Component.literal(label), 195 - labelW - 26, 7, -10919821, false);
+-      }
+-   }
+-
+-   private void drawTiledBackground(GuiGraphics g) {
++         g.text(this.font, Component.literal(label), 195 - labelW - 26, 7, -10919821, false);
++      }
++   }
++
++   private void drawTiledBackground(GuiGraphicsExtractor g) {
+       int rows = this.currentStyle.rows();
+-      g.blit(AE2_PATTERN_GUI, this.leftPos, this.topPos, 0.0F, 0.0F, 195, 17, 256, 256);
++      g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_GUI, this.leftPos, this.topPos, 0.0F, 0.0F, 195, 17, 256, 256);
+       int y = this.topPos + 17;
+-      g.blit(AE2_PATTERN_GUI, this.leftPos, y, 0.0F, 17.0F, 195, 18, 256, 256);
++      g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_GUI, this.leftPos, y, 0.0F, 17.0F, 195, 18, 256, 256);
+ 
+       for (int i = 0; i < rows - 2; i++) {
+          y += 18;
+-         g.blit(AE2_PATTERN_GUI, this.leftPos, y, 0.0F, 35.0F, 195, 18, 256, 256);
++         g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_GUI, this.leftPos, y, 0.0F, 35.0F, 195, 18, 256, 256);
+       }
+ 
+       y += 18;
+-      g.blit(AE2_PATTERN_GUI, this.leftPos, y, 0.0F, 53.0F, 195, 18, 256, 256);
++      g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_GUI, this.leftPos, y, 0.0F, 53.0F, 195, 18, 256, 256);
+       y += 18;
+-      g.blit(AE2_PATTERN_GUI, this.leftPos, y, 0.0F, 71.0F, 195, 180, 256, 256);
+-   }
+-
+-   private void drawScrollbarThumb(GuiGraphics g) {
++      g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_GUI, this.leftPos, y, 0.0F, 71.0F, 195, 180, 256, 256);
++   }
++
++   private void drawScrollbarThumb(GuiGraphicsExtractor g) {
+       int max = this.maxScrollRow();
+       int gridH = this.gridRows() * 18;
+       if (max > 0) {
+@@ -490,7 +460,7 @@
+       }
+    }
+ 
+-   private void drawToolbarBackdrop(GuiGraphics g) {
++   private void drawToolbarBackdrop(GuiGraphicsExtractor g) {
+       int x = this.leftPos + -22 - 3;
+       int y = this.topPos + 4 - 3;
+       int w = 24;
+@@ -501,13 +471,13 @@
+       g.fill(x + w - 1, y + 1, x + w, y + h - 1, -9208942);
+    }
+ 
+-   private void renderBlockGrid(GuiGraphics g) {
++   private void renderBlockGrid(GuiGraphicsExtractor g) {
+       List<RecipeCatalog.Entry> matches = this.visibleMatches;
+       int start = this.scrollRow * 9;
+       int rows = this.gridRows();
+       if (matches.isEmpty()) {
+          String msg = RecipeCatalog.isIndexing() ? "Loading recipes..." : "No items match.";
+-         g.drawString(this.font, Component.literal(msg), this.leftPos + 8 + 6, this.topPos + 18 + 8, -10919821, false);
++         g.text(this.font, Component.literal(msg), this.leftPos + 8 + 6, this.topPos + 18 + 8, -10919821, false);
+       } else {
+          for (int row = 0; row < rows; row++) {
+             for (int col = 0; col < 9; col++) {
+@@ -523,7 +493,7 @@
+                      g.fill(x, y + 18 - 1, x + 18, y + 18, -10579016);
+                   }
+ 
+-                  g.renderFakeItem(e.result(), x + 1, y + 1);
++                  g.fakeItem(e.result(), x + 1, y + 1);
+                   if (e.globalIndex() < 0) {
+                      g.fill(x + 12, y + 12, x + 17, y + 17, -1432660651);
+                   }
+@@ -533,21 +503,21 @@
+       }
+    }
+ 
+-   private void renderPatternArea(GuiGraphics g) {
++   private void renderPatternArea(GuiGraphicsExtractor g) {
+       int panelX = this.leftPos + 9;
+       int panelY = this.topPos + this.imageHeight - 166;
+       switch (this.encodingMode) {
+          case CRAFTING:
+-            g.blit(AE2_PATTERN_MODES, panelX, panelY, 0, 0, 124, 66);
++            g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_MODES, panelX, panelY, (float)(0), (float)(0), 124, 66, 256, 256);
+             break;
+          case PROCESSING:
+-            g.blit(AE2_PATTERN_MODES, panelX, panelY, 0, 70, 124, 66);
++            g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_MODES, panelX, panelY, (float)(0), (float)(70), 124, 66, 256, 256);
+             break;
+          case STONECUTTING:
+-            g.blit(AE2_PATTERN_MODES, panelX, panelY, 0, 140, 124, 66);
++            g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_MODES, panelX, panelY, (float)(0), (float)(140), 124, 66, 256, 256);
+             break;
+          case SMITHING:
+-            g.blit(AE2_PATTERN_MODES, panelX, panelY, 128, 70, 124, 66);
++            g.blit(GuiPipeline.TEXTURED, AE2_PATTERN_MODES, panelX, panelY, (float)(128), (float)(70), 124, 66, 256, 256);
+       }
+ 
+       if (this.selectedVisibleIndex >= 0 && this.selectedVisibleIndex < this.visibleMatches.size()) {
+@@ -556,35 +526,35 @@
+             ItemStack result = selected.result();
+             switch (this.encodingMode) {
+                case CRAFTING:
+-                  g.renderFakeItem(result, this.leftPos + 106, this.topPos + this.imageHeight - 140);
++                  g.fakeItem(result, this.leftPos + 106, this.topPos + this.imageHeight - 140);
+                   break;
+                case PROCESSING:
+-                  g.renderFakeItem(result, this.leftPos + 109, this.topPos + this.imageHeight - 158);
++                  g.fakeItem(result, this.leftPos + 109, this.topPos + this.imageHeight - 158);
+                   break;
+                case STONECUTTING:
+-                  g.renderFakeItem(result, this.leftPos + 109, this.topPos + this.imageHeight - 140);
++                  g.fakeItem(result, this.leftPos + 109, this.topPos + this.imageHeight - 140);
+                   break;
+                case SMITHING:
+-                  g.renderFakeItem(result, this.leftPos + 109, this.topPos + this.imageHeight - 140);
++                  g.fakeItem(result, this.leftPos + 109, this.topPos + this.imageHeight - 140);
+             }
+ 
+             int blankX = this.leftPos + 147;
+             int blankY = this.topPos + this.imageHeight - 165;
+-            g.blit(AE2_STATES, blankX + 1, blankY + 1, 240, 128, 16, 16);
++            g.blit(GuiPipeline.TEXTURED, AE2_STATES, blankX + 1, blankY + 1, (float)(240), (float)(128), 16, 16, 256, 256);
+             int encX = this.leftPos + 147;
+             int encY = this.topPos + this.imageHeight - 118;
+             if (!this.selectedGlobalIndices.isEmpty()) {
+                String count = String.valueOf(this.selectedGlobalIndices.size());
+                int w = this.font.width(count);
+-               g.drawString(this.font, Component.literal(count), encX + 9 - w / 2, encY + 5, -14013126, false);
++               g.text(this.font, Component.literal(count), encX + 9 - w / 2, encY + 5, -14013126, false);
+             } else {
+-               g.renderFakeItem(result, encX + 1, encY + 1);
+-            }
+-         }
+-      }
+-   }
+-
+-   private void renderToolbar(GuiGraphics g) {
++               g.fakeItem(result, encX + 1, encY + 1);
++            }
++         }
++      }
++   }
++
++   private void renderToolbar(GuiGraphicsExtractor g) {
+       for (int i = 0; i < 7; i++) {
+          int x = this.leftPos + -22;
+          int y = this.topPos + 4 + i * 22;
+@@ -593,11 +563,11 @@
+       }
+    }
+ 
+-   private void drawToolbarButton(GuiGraphics g, int x, int y) {
+-      g.blit(AE2_STATES, x, y, 176, 128, 18, 20);
+-   }
+-
+-   private void drawToolbarIcon(GuiGraphics g, int btnX, int btnY, int slot) {
++   private void drawToolbarButton(GuiGraphicsExtractor g, int x, int y) {
++      g.blit(GuiPipeline.TEXTURED, AE2_STATES, x, y, (float)(176), (float)(128), 18, 20, 256, 256);
++   }
++
++   private void drawToolbarIcon(GuiGraphicsExtractor g, int btnX, int btnY, int slot) {
+       int u;
+       int v;
+       label37:
+@@ -672,10 +642,10 @@
+             v = 0;
+       }
+ 
+-      g.blit(AE2_STATES, btnX + 1, btnY + 2, u, v, 16, 16);
+-   }
+-
+-   private void renderModeTabs(GuiGraphics g) {
++      g.blit(GuiPipeline.TEXTURED, AE2_STATES, btnX + 1, btnY + 2, (float)(u), (float)(v), 16, 16, 256, 256);
++   }
++
++   private void renderModeTabs(GuiGraphicsExtractor g) {
+       int[][] iconUV = new int[][]{{0, 32}, {16, 32}, {48, 32}, {32, 32}};
+ 
+       for (int i = 0; i < MODE_TAB_BOTTOM.length; i++) {
+@@ -684,23 +654,23 @@
+          boolean selected = this.encodingMode.ordinal() == i;
+          int bgU = 128;
+          int bgV = selected ? 150 : 128;
+-         g.blit(AE2_STATES, x, y, bgU, bgV, 22, 22);
+-         g.blit(AE2_STATES, x + 3, y + 3, iconUV[i][0], iconUV[i][1], 16, 16);
+-      }
+-   }
+-
+-   private void renderEncodeButton(GuiGraphics g) {
++         g.blit(GuiPipeline.TEXTURED, AE2_STATES, x, y, (float)(bgU), (float)(bgV), 22, 22, 256, 256);
++         g.blit(GuiPipeline.TEXTURED, AE2_STATES, x + 3, y + 3, (float)(iconUV[i][0]), (float)(iconUV[i][1]), 16, 16, 256, 256);
++      }
++   }
++
++   private void renderEncodeButton(GuiGraphicsExtractor g) {
+       int x = this.leftPos + 147;
+       int y = this.topPos + this.imageHeight - 145;
+       boolean canEncode = this.encodableSelectionCount() > 0;
+-      g.blit(AE2_STATES, x, y, 176, 128, 18, 20);
++      g.blit(GuiPipeline.TEXTURED, AE2_STATES, x, y, (float)(176), (float)(128), 18, 20, 256, 256);
+       this.drawDownArrow(g, x + 1, y + 2);
+       if (!canEncode) {
+          g.fill(x, y, x + 18, y + 20, -2139062144);
+       }
+    }
+ 
+-   private void drawDownArrow(GuiGraphics g, int x, int y) {
++   private void drawDownArrow(GuiGraphicsExtractor g, int x, int y) {
+       g.fill(x + 7, y + 3, x + 9, y + 11, -14013126);
+       g.fill(x + 4, y + 9, x + 12, y + 11, -14013126);
+       g.fill(x + 5, y + 11, x + 11, y + 12, -14013126);
+@@ -724,7 +694,7 @@
+       return Math.max(4, this.topPos + (this.imageHeight - popoutHeight) / 2);
+    }
+ 
+-   private void renderPopouts(GuiGraphics g, int mouseX, int mouseY) {
++   private void renderPopouts(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+       if (this.visibleTypesOpen) {
+          this.drawVisibleTypesPopout(g, mouseX, mouseY);
+       }
+@@ -734,7 +704,7 @@
+       }
+    }
+ 
+-   private void drawVisibleTypesPopout(GuiGraphics g, int mouseX, int mouseY) {
++   private void drawVisibleTypesPopout(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+       int h = this.popoutVisibleTypesH();
+       int x = this.popoutX();
+       int y = this.popoutY(h);
+@@ -747,7 +717,7 @@
+       this.drawToggleRow(g, x + 10, rowY + 56, "Chemicals", persistedShowChemicals);
+    }
+ 
+-   private void drawSettingsPopout(GuiGraphics g, int mouseX, int mouseY) {
++   private void drawSettingsPopout(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+       int h = this.popoutSettingsH();
+       int x = this.popoutX();
+       int y = this.popoutY(h);
+@@ -757,7 +727,7 @@
+       this.drawToggleRow(g, x + 10, rowY + 14, "Notify when crafting jobs finish", persistedNotifyFinished);
+       this.drawToggleRow(g, x + 10, rowY + 28, "Clear terminal grid on close", persistedClearOnClose);
+       int sectionY = rowY + 42 + 2;
+-      g.drawString(this.font, Component.literal("Search Settings"), x + 10, sectionY, -10919821, false);
++      g.text(this.font, Component.literal("Search Settings"), x + 10, sectionY, -10919821, false);
+       rowY = sectionY + 10;
+       this.drawToggleRow(g, x + 10, rowY, "Use AE search", persistedUseAESearch);
+       this.drawToggleRow(g, x + 10, rowY + 14, "Use JEI search", persistedUseJEISearch);
+@@ -766,7 +736,7 @@
+       this.drawToggleRow(g, x + 10, rowY + 56, "Sync with JEI search", persistedSyncWithJEI);
+    }
+ 
+-   private void drawPopoutFrame(GuiGraphics g, int x, int y, int w, int h, String title) {
++   private void drawPopoutFrame(GuiGraphicsExtractor g, int x, int y, int w, int h, String title) {
+       g.fill(x, y, x + w, y + h, -11183246);
+       g.fill(x + 1, y + 1, x + w - 1, y + h - 1, -1841165);
+       g.fill(x + 1, y + 1, x + w - 2, y + h - 2, -4735278);
+@@ -774,22 +744,22 @@
+       g.fill(x + 1, y + 1, x + w - 1, y + 18 - 1, -4735278);
+       this.drawHeaderIcon(g, x + 4, y + 3, "?");
+       this.drawHeaderIcon(g, x + w - 18, y + 3, "x");
+-      g.drawString(this.font, Component.literal(title), x + 22, y + 5, -14013126, false);
+-   }
+-
+-   private void drawHeaderIcon(GuiGraphics g, int x, int y, String glyph) {
++      g.text(this.font, Component.literal(title), x + 22, y + 5, -14013126, false);
++   }
++
++   private void drawHeaderIcon(GuiGraphicsExtractor g, int x, int y, String glyph) {
+       g.fill(x, y, x + 13, y + 13, -11183246);
+       g.fill(x + 1, y + 1, x + 12, y + 12, -1841165);
+       int gw = this.font.width(glyph);
+-      g.drawString(this.font, glyph, x + (13 - gw) / 2 + 1, y + 3, -14013126, false);
+-   }
+-
+-   private void drawToggleRow(GuiGraphics g, int x, int y, String label, boolean on) {
++      g.text(this.font, glyph, x + (13 - gw) / 2 + 1, y + 3, -14013126, false);
++   }
++
++   private void drawToggleRow(GuiGraphicsExtractor g, int x, int y, String label, boolean on) {
+       this.drawToggle(g, x, y + 2, on);
+-      g.drawString(this.font, label, x + 22, y + 3, -14013126, false);
+-   }
+-
+-   private void drawToggle(GuiGraphics g, int x, int y, boolean on) {
++      g.text(this.font, label, x + 22, y + 3, -14013126, false);
++   }
++
++   private void drawToggle(GuiGraphicsExtractor g, int x, int y, boolean on) {
+       int trackColor = on ? -4924417 : -7301722;
+       int knobColor = on ? -1 : -3617576;
+       g.fill(x, y, x + 17, y + 9, -11183246);
+@@ -798,7 +768,7 @@
+       g.fill(knobX, y + 1, knobX + 7, y + 8, knobColor);
+    }
+ 
+-   private void renderHoveredTooltip(GuiGraphics g, int mouseX, int mouseY) {
++   private void renderHoveredTooltip(GuiGraphicsExtractor g, int mouseX, int mouseY) {
+       int idx = this.indexAt(mouseX, mouseY);
+       if (idx >= 0 && idx < this.visibleMatches.size()) {
+          RecipeCatalog.Entry display = this.visibleMatches.get(idx);
+@@ -810,12 +780,14 @@
+          }
+ 
+          lines.add(Component.literal("Mod: " + display.mod()));
+-         g.renderComponentTooltip(this.font, lines, mouseX, mouseY);
+-      }
+-   }
+-
+-   public boolean mouseClicked(double mouseX, double mouseY, int button) {
+-      if (button == 0) {
++         g.setTooltipForNextFrame(this.font, lines, Optional.empty(), mouseX, mouseY);
++      }
++   }
++
++   public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
++      double mouseX = event.x();
++      double mouseY = event.y();
++      if (event.isLeftMouse()) {
+          if (this.visibleTypesOpen && this.handleVisibleTypesClick(mouseX, mouseY)) {
+             return true;
+          }
+@@ -856,7 +828,7 @@
+          }
+       }
+ 
+-      return super.mouseClicked(mouseX, mouseY, button);
++      return super.mouseClicked(event, isDoubleClick);
+    }
+ 
+    private void onToolbarClick(int slot) {
+@@ -894,7 +866,7 @@
+       this.applyStyleSize(next);
+       if (this.minecraft != null) {
+          String preserved = this.searchBox != null ? this.searchBox.getValue() : "";
+-         this.init(this.minecraft, this.width, this.height);
++         this.init(this.width, this.height);
+          if (this.searchBox != null) {
+             this.searchBox.setValue(preserved);
+          }
+@@ -1013,7 +985,7 @@
+       this.selectedVisibleIndex = idx;
+       RecipeCatalog.Entry display = this.visibleMatches.get(idx);
+       if (display.globalIndex() >= 0) {
+-         if (Screen.hasShiftDown()) {
++         if ((this.minecraft != null && this.minecraft.hasShiftDown())) {
+             this.toggleSelected(display.globalIndex());
+          } else {
+             this.selectedGlobalIndices.clear();
+@@ -1028,9 +1000,10 @@
+       }
+    }
+ 
+-   public boolean keyPressed(int keyCode, int scanCode, int modifiers) {
++   public boolean keyPressed(KeyEvent event) {
++      int keyCode = event.key();
+       boolean searchFocused = this.searchBox != null && this.searchBox.isFocused();
+-      if (Screen.hasControlDown() && keyCode == 65) {
++      if ((this.minecraft != null && this.minecraft.hasControlDown()) && keyCode == InputConstants.KEY_A) {
+          this.selectedGlobalIndices.clear();
+ 
+          for (RecipeCatalog.Entry e : this.visibleMatches) {
+@@ -1041,7 +1014,7 @@
+ 
+          return true;
+       } else {
+-         if (keyCode == 256) {
++         if (keyCode == InputConstants.KEY_ESCAPE) {
+             if (this.visibleTypesOpen) {
+                this.visibleTypesOpen = false;
+                return true;
+@@ -1064,31 +1037,17 @@
+             }
+          }
+ 
+-         return searchFocused ? this.searchBox.keyPressed(keyCode, scanCode, modifiers) : super.keyPressed(keyCode, scanCode, modifiers);
++         return searchFocused ? this.searchBox.keyPressed(event) : super.keyPressed(event);
+       }
+    }
+ 
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+       if (inRect(mouseX, mouseY, this.leftPos + 8, this.topPos + 18, 162, this.gridRows() * 18)) {
+-         this.scrollRow = Mth.clamp(this.scrollRow - (int)Math.signum(scrollY), 0, this.maxScrollRow());
++         this.scrollRow = Math.clamp(this.scrollRow - (int)Math.signum(scrollY), 0, this.maxScrollRow());
+          return true;
+       } else {
+          return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+       }
+-   }
+-
+-   protected void slotClicked(@Nullable Slot slot, int slotId, int mouseButton, ClickType type) {
+-      if (slot != null && slot.hasItem()) {
+-         if (type == ClickType.PICKUP && mouseButton == 0 && this.selectMatchingPattern(slot.getItem(), false)) {
+-            return;
+-         }
+-
+-         if (type == ClickType.QUICK_MOVE && this.selectMatchingPattern(slot.getItem(), true)) {
+-            return;
+-         }
+-      }
+-
+-      super.slotClicked(slot, slotId, mouseButton, type);
+    }
+ 
+    private boolean selectMatchingPattern(ItemStack stack, boolean toggleMultiSelect) {
+@@ -1107,7 +1066,7 @@
+ 
+       if (globalIndex < 0) {
+          if (this.minecraft != null && this.minecraft.player != null) {
+-            this.minecraft.player.displayClientMessage(Component.literal("No encodable recipe found for ").append(stack.getHoverName()), true);
++            this.minecraft.player.sendOverlayMessage(Component.literal("No encodable recipe found for ").append(stack.getHoverName()));
+          }
+ 
+          return true;
+@@ -1129,7 +1088,7 @@
+          for (int i = 0; i < this.visibleMatches.size(); i++) {
+             if (this.visibleMatches.get(i).globalIndex() == globalIndex) {
+                this.selectedVisibleIndex = i;
+-               this.scrollRow = Mth.clamp(i / 9, 0, this.maxScrollRow());
++               this.scrollRow = Math.clamp(i / 9, 0, this.maxScrollRow());
+                break;
+             }
+          }
+@@ -1140,7 +1099,7 @@
+ 
+    private void openGuide() {
+       try {
+-         Util.getPlatform().openUri(new URI("https://guide.appliedenergistics.org/1.21.1/"));
++         net.minecraft.client.gui.screens.ConfirmLinkScreen.confirmLinkNow(this, new URI("https://guide.appliedenergistics.org/"));
+       } catch (Exception var2) {
+       }
+    }
+@@ -1212,7 +1171,7 @@
+             this.selectedVisibleIndex = 0;
+          }
+ 
+-         this.scrollRow = Mth.clamp(this.scrollRow, 0, this.maxScrollRow());
++         this.scrollRow = Math.clamp(this.scrollRow, 0, this.maxScrollRow());
+       }
+    }
+ 
+--- a/example\aipatternforge\RecipeCatalog.java
++++ b/example\aipatternforge\RecipeCatalog.java
+@@ -5,285 +5,92 @@
+ import java.util.List;
+ import java.util.Locale;
+ import java.util.Set;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.core.HolderLookup.Provider;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+-import net.minecraft.world.item.crafting.BlastingRecipe;
+-import net.minecraft.world.item.crafting.CampfireCookingRecipe;
+-import net.minecraft.world.item.crafting.CraftingRecipe;
+-import net.minecraft.world.item.crafting.Ingredient;
+-import net.minecraft.world.item.crafting.RecipeHolder;
+-import net.minecraft.world.item.crafting.RecipeType;
+-import net.minecraft.world.item.crafting.SmeltingRecipe;
+-import net.minecraft.world.item.crafting.SmokingRecipe;
+-import net.minecraft.world.item.crafting.StonecutterRecipe;
+-import net.minecraft.world.level.Level;
+ 
++/**
++ * Client-side recipe catalog populated from {@link SyncRecipesPayload}.
++ * Holds zero Level or RegistryAccess references (leak-free on disconnect/world switch).
++ */
+ public final class RecipeCatalog {
+-   private static final int TICK_BUDGET = 1024;
+-   private static Level boundLevel;
+-   private static int boundRecipeCount = -1;
+-   private static int boundItemCount = -1;
+-   private static final List<RecipeCatalog.Entry> entries = new ArrayList<>();
+-   private static boolean indexing = false;
+-   private static int stage = 0;
+-   private static int pos = 0;
+-   private static int globalIndex = 0;
+-   private static Provider registries;
+-   private static List<RecipeHolder<CraftingRecipe>> pendingCrafting = List.of();
+-   private static List<RecipeHolder<StonecutterRecipe>> pendingStonecutting = List.of();
+-   private static List<RecipeHolder<SmeltingRecipe>> pendingSmelting = List.of();
+-   private static List<RecipeHolder<BlastingRecipe>> pendingBlasting = List.of();
+-   private static List<RecipeHolder<SmokingRecipe>> pendingSmoking = List.of();
+-   private static List<RecipeHolder<CampfireCookingRecipe>> pendingCampfire = List.of();
+-   private static List<Item> pendingBlockItems = List.of();
+-   private static final Set<ResourceLocation> recipeResultItems = new HashSet<>();
++   private static final List<Entry> entries = new ArrayList<>();
++   private static final Set<Identifier> recipeResultItems = new HashSet<>();
++   private static boolean ready = false;
+ 
+    private RecipeCatalog() {
+    }
+ 
+    public static void invalidate() {
+-      boundLevel = null;
+-      boundRecipeCount = -1;
+-      boundItemCount = -1;
+       entries.clear();
+       recipeResultItems.clear();
+-      indexing = false;
+-      pendingCrafting = List.of();
+-      pendingStonecutting = List.of();
+-      pendingSmelting = List.of();
+-      pendingBlasting = List.of();
+-      pendingSmoking = List.of();
+-      pendingCampfire = List.of();
+-      pendingBlockItems = List.of();
++      ready = false;
++   }
++
++   public static void applySynced(List<SyncRecipesPayload.SyncedEntry> synced) {
++      entries.clear();
++      recipeResultItems.clear();
++      for (SyncRecipesPayload.SyncedEntry s : synced) {
++         ItemStack result = s.result();
++         if (result.isEmpty()) {
++            continue;
++         }
++         Identifier itemId = BuiltInRegistries.ITEM.getKey(result.getItem());
++         if (itemId != null) {
++            recipeResultItems.add(itemId);
++         }
++         entries.add(new Entry(s.globalIndex(), s.type(), s.id(), result.copy(), s.inputs(), makeHaystack(s.id(), s.type(), result), modOf(result)));
++      }
++      for (Item item : BuiltInRegistries.ITEM) {
++         if (item instanceof BlockItem) {
++            Identifier id = BuiltInRegistries.ITEM.getKey(item);
++            if (id != null && !recipeResultItems.contains(id)) {
++               ItemStack stack = new ItemStack(item);
++               entries.add(new Entry(-1, "No Pattern", id, stack, List.of(), makeHaystack(id, "No Pattern", stack), modOf(stack)));
++            }
++         }
++      }
++      ready = true;
+    }
+ 
+    public static boolean isReady() {
+-      Level level = Minecraft.getInstance().level;
+-      return level != null && level == boundLevel && !indexing && countRecipes(level) == boundRecipeCount && BuiltInRegistries.ITEM.size() == boundItemCount;
++      return ready;
+    }
+ 
+    public static boolean isIndexing() {
+-      return indexing;
++      return false;
+    }
+ 
+-   public static List<RecipeCatalog.Entry> entries() {
++   public static List<Entry> entries() {
+       return entries;
+    }
+ 
+    public static void tick() {
+-      Level level = Minecraft.getInstance().level;
+-      if (level != null) {
+-         if (!indexing && (boundLevel != level || boundRecipeCount != countRecipes(level) || boundItemCount != BuiltInRegistries.ITEM.size())) {
+-            startBuild(level);
+-         }
+-
+-         if (indexing) {
+-            advance(1024);
+-         }
+-      }
+    }
+ 
+-   private static void startBuild(Level level) {
+-      entries.clear();
+-      recipeResultItems.clear();
+-      boundLevel = level;
+-      boundRecipeCount = countRecipes(level);
+-      boundItemCount = BuiltInRegistries.ITEM.size();
+-      registries = level.registryAccess();
+-      pendingCrafting = List.copyOf(level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING));
+-      pendingStonecutting = List.copyOf(level.getRecipeManager().getAllRecipesFor(RecipeType.STONECUTTING));
+-      pendingSmelting = List.copyOf(level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING));
+-      pendingBlasting = List.copyOf(level.getRecipeManager().getAllRecipesFor(RecipeType.BLASTING));
+-      pendingSmoking = List.copyOf(level.getRecipeManager().getAllRecipesFor(RecipeType.SMOKING));
+-      pendingCampfire = List.copyOf(level.getRecipeManager().getAllRecipesFor(RecipeType.CAMPFIRE_COOKING));
+-      List<Item> blocks = new ArrayList<>();
+-
+-      for (Item item : BuiltInRegistries.ITEM) {
+-         if (item instanceof BlockItem) {
+-            blocks.add(item);
+-         }
+-      }
+-
+-      pendingBlockItems = blocks;
+-      stage = 0;
+-      pos = 0;
+-      globalIndex = 0;
+-      indexing = true;
+-   }
+-
+-   private static void advance(int budget) {
+-      while (budget-- > 0 && indexing) {
+-         switch (stage) {
+-            case 0:
+-               if (pos < pendingCrafting.size()) {
+-                  addCrafting(pendingCrafting.get(pos++));
+-                  break;
+-               }
+-
+-               nextStage();
+-               break;
+-            case 1:
+-               if (pos < pendingStonecutting.size()) {
+-                  addStonecutting(pendingStonecutting.get(pos++));
+-                  break;
+-               }
+-
+-               nextStage();
+-               break;
+-            case 2:
+-               if (pos < pendingSmelting.size()) {
+-                  addCooking(pendingSmelting.get(pos++), "Smelting");
+-                  break;
+-               }
+-
+-               nextStage();
+-               break;
+-            case 3:
+-               if (pos < pendingBlasting.size()) {
+-                  addCooking(pendingBlasting.get(pos++), "Blasting");
+-                  break;
+-               }
+-
+-               nextStage();
+-               break;
+-            case 4:
+-               if (pos < pendingSmoking.size()) {
+-                  addCooking(pendingSmoking.get(pos++), "Smoking");
+-                  break;
+-               }
+-
+-               nextStage();
+-               break;
+-            case 5:
+-               if (pos < pendingCampfire.size()) {
+-                  addCooking(pendingCampfire.get(pos++), "Campfire");
+-                  break;
+-               }
+-
+-               nextStage();
+-               break;
+-            case 6:
+-               if (pos < pendingBlockItems.size()) {
+-                  addUncraftableBlock(pendingBlockItems.get(pos++));
+-                  break;
+-               }
+-
+-               finish();
+-               break;
+-            default:
+-               finish();
+-         }
+-      }
+-   }
+-
+-   private static void nextStage() {
+-      stage++;
+-      pos = 0;
+-   }
+-
+-   private static void finish() {
+-      indexing = false;
+-      pendingCrafting = List.of();
+-      pendingStonecutting = List.of();
+-      pendingSmelting = List.of();
+-      pendingBlasting = List.of();
+-      pendingSmoking = List.of();
+-      pendingCampfire = List.of();
+-      pendingBlockItems = List.of();
+-      registries = null;
+-   }
+-
+-   private static void addCrafting(RecipeHolder<CraftingRecipe> holder) {
+-      ItemStack result = ((CraftingRecipe)holder.value()).getResultItem(registries);
+-      if (!result.isEmpty() && hasAnyIngredient(((CraftingRecipe)holder.value()).getIngredients())) {
+-         rememberResult(result);
+-         entries.add(
+-            new RecipeCatalog.Entry(globalIndex++, "Crafting", holder.id(), result.copy(), makeHaystack(holder.id(), "Crafting", result), modOf(result))
+-         );
+-      }
+-   }
+-
+-   private static void addStonecutting(RecipeHolder<StonecutterRecipe> holder) {
+-      ItemStack result = ((StonecutterRecipe)holder.value()).getResultItem(registries);
+-      if (!result.isEmpty() && hasAnyIngredient(((StonecutterRecipe)holder.value()).getIngredients())) {
+-         rememberResult(result);
+-         entries.add(
+-            new RecipeCatalog.Entry(globalIndex++, "Stonecutting", holder.id(), result.copy(), makeHaystack(holder.id(), "Stonecutting", result), modOf(result))
+-         );
+-      }
+-   }
+-
+-   private static <T extends AbstractCookingRecipe> void addCooking(RecipeHolder<T> holder, String type) {
+-      ItemStack result = ((AbstractCookingRecipe)holder.value()).getResultItem(registries);
+-      if (!result.isEmpty() && hasAnyIngredient(((AbstractCookingRecipe)holder.value()).getIngredients())) {
+-         rememberResult(result);
+-         entries.add(new RecipeCatalog.Entry(globalIndex++, type, holder.id(), result.copy(), makeHaystack(holder.id(), type, result), modOf(result)));
+-      }
+-   }
+-
+-   private static void addUncraftableBlock(Item item) {
+-      ItemStack stack = new ItemStack(item);
+-      ResourceLocation id = BuiltInRegistries.ITEM.getKey(item);
+-      if (id != null && !recipeResultItems.contains(id)) {
+-         entries.add(new RecipeCatalog.Entry(-1, "No Pattern", id, stack, makeHaystack(id, "No Pattern", stack), modOf(stack)));
+-      }
+-   }
+-
+-   private static void rememberResult(ItemStack result) {
+-      ResourceLocation id = BuiltInRegistries.ITEM.getKey(result.getItem());
+-      if (id != null) {
+-         recipeResultItems.add(id);
+-      }
+-   }
+-
+-   private static int countRecipes(Level level) {
+-      return level.getRecipeManager().getAllRecipesFor(RecipeType.CRAFTING).size()
+-         + level.getRecipeManager().getAllRecipesFor(RecipeType.STONECUTTING).size()
+-         + level.getRecipeManager().getAllRecipesFor(RecipeType.SMELTING).size()
+-         + level.getRecipeManager().getAllRecipesFor(RecipeType.BLASTING).size()
+-         + level.getRecipeManager().getAllRecipesFor(RecipeType.SMOKING).size()
+-         + level.getRecipeManager().getAllRecipesFor(RecipeType.CAMPFIRE_COOKING).size();
+-   }
+-
+-   private static boolean hasAnyIngredient(List<Ingredient> ingredients) {
+-      for (Ingredient ingredient : ingredients) {
+-         if (ingredient != null && !ingredient.isEmpty() && ingredient.getItems().length > 0) {
+-            return true;
+-         }
+-      }
+-
+-      return false;
+-   }
+-
+-   private static String makeHaystack(ResourceLocation id, String type, ItemStack result) {
++   private static String makeHaystack(Identifier id, String type, ItemStack result) {
+       StringBuilder sb = new StringBuilder(64);
+       sb.append(result.getHoverName().getString().toLowerCase(Locale.ROOT)).append(' ');
+       sb.append(id).append(' ');
+       sb.append(type.toLowerCase(Locale.ROOT)).append(' ');
+       sb.append('@').append(modOf(result).toLowerCase(Locale.ROOT));
+-
+       try {
+          result.getItem().builtInRegistryHolder().tags().forEach(tag -> {
+-            ResourceLocation loc = tag.location();
++            Identifier loc = tag.location();
+             sb.append(" #").append(loc).append(" #").append(loc.getPath());
+          });
+-      } catch (Throwable var5) {
++      } catch (Throwable ignored) {
+       }
+-
+       return sb.toString().toLowerCase(Locale.ROOT);
+    }
+ 
+    private static String modOf(ItemStack stack) {
+-      ResourceLocation id = BuiltInRegistries.ITEM.getKey(stack.getItem());
++      Identifier id = BuiltInRegistries.ITEM.getKey(stack.getItem());
+       return id == null ? "minecraft" : id.getNamespace();
+    }
+ 
+-   public record Entry(int globalIndex, String type, ResourceLocation id, ItemStack result, String haystack, String mod) {
++   public record Entry(int globalIndex, String type, Identifier id, ItemStack result, List<ItemStack> inputs, String haystack, String mod) {
+    }
+ }
+--- a/example\aipatternforge\SyncRecipesPayload.java
++++ b/example\aipatternforge\SyncRecipesPayload.java
+@@ -0,0 +1,65 @@
++package com.example.aipatternforge;
++
++import java.util.ArrayList;
++import java.util.List;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.network.codec.StreamCodec;
++import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
++import net.minecraft.resources.Identifier;
++import net.minecraft.world.item.ItemStack;
++import net.neoforged.neoforge.network.handling.IPayloadContext;
++
++/**
++ * Syncs the server's encodable recipe snapshot to the client when opening AI Pattern Forge
++ * (MC 26.4 clients no longer hold a full RecipeManager).
++ */
++public record SyncRecipesPayload(List<SyncedEntry> entries) implements CustomPacketPayload {
++   public static final CustomPacketPayload.Type<SyncRecipesPayload> TYPE =
++      new CustomPacketPayload.Type<>(Identifier.fromNamespaceAndPath(AIPatternForgeMod.MOD_ID, "sync_recipes"));
++
++   public static final StreamCodec<RegistryFriendlyByteBuf, SyncRecipesPayload> STREAM_CODEC =
++      StreamCodec.of(SyncRecipesPayload::write, SyncRecipesPayload::read);
++
++   public record SyncedEntry(int globalIndex, String type, Identifier id, ItemStack result, List<ItemStack> inputs) {}
++
++   private static void write(RegistryFriendlyByteBuf buf, SyncRecipesPayload payload) {
++      buf.writeVarInt(payload.entries.size());
++      for (SyncedEntry e : payload.entries) {
++         buf.writeVarInt(e.globalIndex);
++         buf.writeUtf(e.type);
++         buf.writeIdentifier(e.id);
++         ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, e.result);
++         buf.writeVarInt(e.inputs.size());
++         for (ItemStack in : e.inputs) {
++            ItemStack.OPTIONAL_STREAM_CODEC.encode(buf, in);
++         }
++      }
++   }
++
++   private static SyncRecipesPayload read(RegistryFriendlyByteBuf buf) {
++      int size = buf.readVarInt();
++      List<SyncedEntry> list = new ArrayList<>(Math.max(0, size));
++      for (int i = 0; i < size; i++) {
++         int idx = buf.readVarInt();
++         String type = buf.readUtf();
++         Identifier id = buf.readIdentifier();
++         ItemStack result = ItemStack.OPTIONAL_STREAM_CODEC.decode(buf);
++         int inCount = buf.readVarInt();
++         List<ItemStack> inputs = new ArrayList<>(Math.max(0, inCount));
++         for (int j = 0; j < inCount; j++) {
++            inputs.add(ItemStack.OPTIONAL_STREAM_CODEC.decode(buf));
++         }
++         list.add(new SyncedEntry(idx, type, id, result, inputs));
++      }
++      return new SyncRecipesPayload(list);
++   }
++
++   @Override
++   public CustomPacketPayload.Type<? extends CustomPacketPayload> type() {
++      return TYPE;
++   }
++
++   public static void handleClient(SyncRecipesPayload payload, IPayloadContext context) {
++      context.enqueueWork(() -> RecipeCatalog.applySynced(payload.entries()));
++   }
++}
+--- a/example\aipatternforge\compat\jei\AIPatternForgeJEIPlugin.java
++++ b/example\aipatternforge\compat\jei\AIPatternForgeJEIPlugin.java
+@@ -3,7 +3,7 @@
+ import mezz.jei.api.IModPlugin;
+ import mezz.jei.api.JeiPlugin;
+ import mezz.jei.api.runtime.IJeiRuntime;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import org.jetbrains.annotations.Nullable;
+ 
+ @JeiPlugin
+@@ -11,14 +11,17 @@
+    @Nullable
+    private static IJeiRuntime runtime;
+ 
+-   public ResourceLocation getPluginUid() {
+-      return ResourceLocation.fromNamespaceAndPath("aipatternforge", "jei_plugin");
++   @Override
++   public Identifier getPluginUid() {
++      return Identifier.fromNamespaceAndPath("aipatternforge", "jei_plugin");
+    }
+ 
++   @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+       runtime = jeiRuntime;
+    }
+ 
++   @Override
+    public void onRuntimeUnavailable() {
+       runtime = null;
+    }

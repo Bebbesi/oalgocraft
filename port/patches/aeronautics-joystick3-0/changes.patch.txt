@@ -1,0 +1,13 @@
+aeronautics_joystick 1.0.0 -> MC 26.4 patch summary
+- Bulk: ResourceLocation -> Identifier, net.minecraft.util.Util, net.createmod.catnip.api.*
+- AeronauticsJoystickMod: setId(Block), new BlockEntityType<>(factory, false, block)
+- AeronauticsJoystickClient: DependentDeferredRegister MenuScreen/BlockEntityRenderers, dropped ItemBlockRenderTypes
+- JoystickBlock: EnumProperty<Direction>, dropped codec(), openMenu(joystick)
+- JoystickBlockEntity: CreateItemStackHandler, ValueInput/ValueOutput, UUIDUtil.CODEC, ItemStack.OPTIONAL_CODEC.listOf(), writeClientSideData, HolderGetter.Provider
+- JoystickMenu: ResourceHandlerSlot + Slot.Section
+- JoystickMovementBehaviour: CreateItemStackHandler, getCompoundOrEmpty, isClientSide()
+- JoystickClientInputHandler: SDL3 isRightMouse(), minecraft.gui.screen(), Math.clamp, ClientPacketDistributor
+- JoystickRenderer: Create MultiBufferSource/CreateSuperByteBuffer, RenderTypes.cutoutMovingBlock(), Math.clamp
+- JoystickScreen: 5-arg super, extractRenderState/extractLabels, 0xFF alpha text colors, UV blit
+- JoystickNetworking: player.level(), getServer(), openMenu(joystick)
+- Resources: neoforge.mods.toml, pack.mcmeta [104,0]..[129,0], items/joystick.json

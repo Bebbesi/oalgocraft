@@ -1,0 +1,490 @@
+--- a/net/adeptstack/ctl/behaviours/movement/HeadTailLightMovementBehaviour.java
++++ b/net/adeptstack/ctl/behaviours/movement/HeadTailLightMovementBehaviour.java
+@@ -38,7 +38,7 @@
+             return;
+         }
+ 
+-        int ticksOpen = context.data.getInt("OpenTicks") + 1;
++        int ticksOpen = context.data.getIntOr("OpenTicks", 0) + 1;
+         if (ticksOpen <= 20) {
+             context.data.putInt("OpenTicks", ticksOpen);
+             return;
+@@ -197,7 +197,7 @@
+             context.data.putBoolean("Open", shouldLIT);
+             return true;
+         }
+-        if (context.data.getBoolean("Open") == shouldLIT)
++        if (context.data.getBooleanOr("Open", false) == shouldLIT)
+             return false;
+         context.data.putBoolean("Open", shouldLIT);
+         return true;
+--- a/net/adeptstack/ctl/behaviours/movement/InteriorLightMovementBehaviour.java
++++ b/net/adeptstack/ctl/behaviours/movement/InteriorLightMovementBehaviour.java
+@@ -57,7 +57,7 @@
+         }
+         // Only write when the value actually changes - this used to touch the
+         // actor's NBT on every tick for every lamp on every carriage.
+-        if (context.data.getBoolean("Open") == shouldLIT)
++        if (context.data.getBooleanOr("Open", false) == shouldLIT)
+             return false;
+         context.data.putBoolean("Open", shouldLIT);
+         return true;
+--- a/net/adeptstack/ctl/blocks/lights/HeadTailLightBlockBase.java
++++ b/net/adeptstack/ctl/blocks/lights/HeadTailLightBlockBase.java
+@@ -39,7 +39,7 @@
+     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+         // Only the server changes the block. Doing it on the client too triggered a
+         // light engine relight that the server update overwrites moments later.
+-        boolean serverSide = !level.isClientSide;
++        boolean serverSide = !level.isClientSide();
+ 
+         if (player.isHolding(AllItems.WRENCH.asItem())) {
+             BlockState newState = state.cycle(IS_LOCKED);
+@@ -49,7 +49,7 @@
+ 
+             if (serverSide) {
+                 String key = newState.getValue(IS_LOCKED) ? "text.ctl.htlb.locked" : "text.ctl.htlb.unlocked";
+-                player.displayClientMessage(Component.translatable(key), true);
++                player.sendOverlayMessage(Component.translatable(key));
+             }
+         }
+         else if (!player.isShiftKeyDown()) {
+@@ -60,7 +60,7 @@
+         else {
+             if (state.getValue(IS_LOCKED)) {
+                 if (serverSide)
+-                    player.displayClientMessage(Component.translatable("text.ctl.htlb.islocked"), true);
++                    player.sendOverlayMessage(Component.translatable("text.ctl.htlb.islocked"));
+                 level.playSound(player, pos, SoundEvents.ITEM_BREAK, SoundSource.BLOCKS, 1F, 1.5f);
+                 return InteractionResult.PASS;
+             }
+--- a/net/adeptstack/ctl/blocks/lights/headTailLights/HorizontalHeadTailLightBlock.java
++++ b/net/adeptstack/ctl/blocks/lights/headTailLights/HorizontalHeadTailLightBlock.java
+@@ -9,10 +9,10 @@
+ import net.minecraft.world.level.block.Rotation;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ 
+ public class HorizontalHeadTailLightBlock extends HeadTailLightBlockBase {
+-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
++    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+ 
+     public HorizontalHeadTailLightBlock(Properties properties) {
+         super(properties);
+--- a/net/adeptstack/ctl/blocks/lights/interiorLights/fulldirectional/HalfPanelInteriorLightBlock.java
++++ b/net/adeptstack/ctl/blocks/lights/interiorLights/fulldirectional/HalfPanelInteriorLightBlock.java
+@@ -10,14 +10,14 @@
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ 
+ public class HalfPanelInteriorLightBlock extends FullDirectionalInteriorLightBlock {
+     public static final EnumProperty<EBlockZPosition> Z_ALIGN = EnumProperty.create("z_align", EBlockZPosition.class);
+-    public static final DirectionProperty H_FACING = DirectionProperty.create("h_facing", Direction.Plane.HORIZONTAL);
++    public static final EnumProperty<Direction> H_FACING = EnumProperty.create("h_facing", Direction.class, Direction.Plane.HORIZONTAL);
+ 
+     //Down
+     private static final VoxelShape SHAPE_D_C_SN = Block.box(0,0,4,16,3,12);
+--- a/net/adeptstack/ctl/blocks/lights/interiorLights/FullDirectionalInteriorLightBlock.java
++++ b/net/adeptstack/ctl/blocks/lights/interiorLights/FullDirectionalInteriorLightBlock.java
+@@ -7,10 +7,10 @@
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ 
+ public class FullDirectionalInteriorLightBlock extends LightBlockBase {
+-    public static final DirectionProperty FACING = DirectionalBlock.FACING;
++    public static final EnumProperty<Direction> FACING = DirectionalBlock.FACING;
+ 
+     public FullDirectionalInteriorLightBlock(BlockBehaviour.Properties properties) {
+         super(properties);
+--- a/net/adeptstack/ctl/blocks/lights/interiorLights/HorizontalInteriorLightBlock.java
++++ b/net/adeptstack/ctl/blocks/lights/interiorLights/HorizontalInteriorLightBlock.java
+@@ -7,10 +7,10 @@
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ 
+ public class HorizontalInteriorLightBlock extends LightBlockBase {
+-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
++    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+ 
+     public HorizontalInteriorLightBlock(BlockBehaviour.Properties properties) {
+         super(properties);
+--- a/net/adeptstack/ctl/blocks/lights/LightBlockBase.java
++++ b/net/adeptstack/ctl/blocks/lights/LightBlockBase.java
+@@ -13,7 +13,7 @@
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+ import net.minecraft.world.level.block.state.properties.BooleanProperty;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.phys.BlockHitResult;
+ 
+ public class LightBlockBase extends Block {
+@@ -43,7 +43,7 @@
+     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hitResult) {
+         // Only the server changes the block. Doing it on the client too triggered a
+         // light engine relight that the server update overwrites moments later.
+-        if (!level.isClientSide)
++        if (!level.isClientSide())
+             level.setBlockAndUpdate(pos, state.setValue(LIT, !state.getValue(LIT)));
+         level.playSound(player, pos, SoundEvents.COMPARATOR_CLICK, SoundSource.BLOCKS, 1F, 0.5f);
+         return InteractionResult.SUCCESS;
+--- a/net/adeptstack/ctl/Main.java
++++ b/net/adeptstack/ctl/Main.java
+@@ -7,8 +7,8 @@
+ import com.simibubi.create.foundation.item.TooltipModifier;
+ import net.adeptstack.ctl.blocks.lights.LightBlockBase;
+ import net.adeptstack.ctl.registry.*;
+-import net.createmod.catnip.lang.FontHelper;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.catnip.api.client.lang.FontHelper;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.BlockItem;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+@@ -26,8 +26,8 @@
+         ModSounds.SOUND_EVENTS.register();
+     }
+ 
+-    public static ResourceLocation asResource(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier asResource(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ 
+     @Nullable
+--- a/net/adeptstack/ctl/mixin/ContraptionControlsMovingInteractionMixin.java
++++ b/net/adeptstack/ctl/mixin/ContraptionControlsMovingInteractionMixin.java
+@@ -4,15 +4,17 @@
+ import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+ import com.simibubi.create.content.contraptions.Contraption;
+ import com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsBlockEntity;
++import com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsMovement;
+ import com.simibubi.create.content.contraptions.actors.contraptionControls.ContraptionControlsMovingInteraction;
+ import com.simibubi.create.content.contraptions.behaviour.MovementContext;
+ import com.simibubi.create.content.trains.entity.Carriage;
+ import com.simibubi.create.content.trains.entity.CarriageContraptionEntity;
+ import com.simibubi.create.content.trains.entity.Train;
+-import net.adeptstack.ctl.blocks.lights.HeadTailLightBlockBase;
+-import net.adeptstack.ctl.blocks.lights.LightBlockBase;
+ import net.minecraft.core.BlockPos;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.ItemTags;
++import net.minecraft.tags.TagKey;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+@@ -24,7 +26,6 @@
+ import org.spongepowered.asm.mixin.injection.At;
+ import org.spongepowered.asm.mixin.injection.Inject;
+ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+-import org.spongepowered.asm.mixin.injection.callback.LocalCapture;
+ 
+ @Mixin(ContraptionControlsMovingInteraction.class)
+ public class ContraptionControlsMovingInteractionMixin {
+@@ -32,24 +33,33 @@
+     @Shadow(remap = false)
+     private void send(AbstractContraptionEntity contraptionEntity, ItemStack filter, boolean disable) { throw new AssertionError(); }
+ 
+-    @Inject(method = "handlePlayerInteraction", remap = false, at = @At(value = "TAIL"), locals = LocalCapture.CAPTURE_FAILHARD)
+-    private void customHandlePlayerInteraction(Player player, InteractionHand activeHand, BlockPos localPos, AbstractContraptionEntity contraptionEntity, CallbackInfoReturnable<Boolean> cir, Contraption contraption, MutablePair<StructureBlockInfo, MovementContext> actor, MovementContext ctx, ItemStack filter, boolean disable) {
+-        if (contraptionEntity instanceof CarriageContraptionEntity cce) {
+-            if (filter.is(ItemTags.DOORS)) {
+-                Carriage carriage = cce.getCarriage();
+-                Train train = carriage.train;
+-                for (Carriage c : train.carriages) {
+-                    Contraption cpt = c.anyAvailableEntity().getContraption();
+-
+-                    cpt.setActorsActive(filter, !disable);
+-                    send(cpt.entity, filter, disable);
+-                }
+-
+-                // Status message and sound belong to the interaction, not to each carriage -
+-                // a 10 car train used to send 10 identical packets and stack 10 identical sounds.
+-                ContraptionControlsBlockEntity.sendStatus(player, filter, !disable);
+-                AllSoundEvents.CONTROLLER_CLICK.play(player.level(), null, BlockPos.containing(contraptionEntity.toGlobalVector(Vec3.atCenterOf(localPos), 1)), 1, disable ? 0.8f : 1.5f);
+-            }
++    @Inject(method = "handlePlayerInteraction", remap = false, at = @At("RETURN"))
++    private void customHandlePlayerInteraction(Player player, InteractionHand activeHand, BlockPos localPos, AbstractContraptionEntity contraptionEntity, CallbackInfoReturnable<Boolean> cir) {
++        if (!cir.getReturnValueZ() || contraptionEntity.level().isClientSide())
++            return;
++        if (!(contraptionEntity instanceof CarriageContraptionEntity cce))
++            return;
++        Contraption contraption = contraptionEntity.getContraption();
++        MutablePair<StructureBlockInfo, MovementContext> actor = contraption.getActorAt(localPos);
++        if (actor == null || actor.right == null)
++            return;
++        ItemStack filter = ContraptionControlsMovement.getFilter(actor.right);
++        if (!filter.is(TagKey.create(Registries.ITEM, Identifier.withDefaultNamespace("doors"))) || filter.is(ItemTags.WOODEN_DOORS))
++            return;
++        boolean disable = contraption.isActorTypeDisabled(filter);
++        Carriage carriage = cce.getCarriage();
++        if (carriage == null || carriage.train == null)
++            return;
++        Train train = carriage.train;
++        for (Carriage c : train.carriages) {
++            CarriageContraptionEntity entity = c.anyAvailableEntity();
++            if (entity == null)
++                continue;
++            Contraption cpt = entity.getContraption();
++            cpt.setActorsActive(filter, !disable);
++            send(cpt.entity, filter, disable);
+         }
++        ContraptionControlsBlockEntity.sendStatus(player, filter, !disable);
++        AllSoundEvents.CONTROLLER_CLICK.play(player.level(), null, BlockPos.containing(contraptionEntity.toGlobalVector(Vec3.atCenterOf(localPos), 1)), 1, disable ? 0.8f : 1.5f);
+     }
+-}+}
+--- a/net/adeptstack/ctl/neoforge/client/MainNeoForgeClient.java
++++ b/net/adeptstack/ctl/neoforge/client/MainNeoForgeClient.java
+@@ -6,7 +6,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ 
+-@EventBusSubscriber(modid = "ctl", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
++@EventBusSubscriber(modid = "ctl", value = Dist.CLIENT)
+ public class MainNeoForgeClient {
+ 
+     @SubscribeEvent
+--- a/net/adeptstack/ctl/registry/CTLBuilderTransformers.java
++++ b/net/adeptstack/ctl/registry/CTLBuilderTransformers.java
+@@ -12,8 +12,8 @@
+ import net.adeptstack.ctl.blocks.lights.headTailLights.horizontal.*;
+ import net.adeptstack.ctl.blocks.lights.interiorLights.fulldirectional.*;
+ import net.adeptstack.ctl.blocks.lights.interiorLights.horizontal.*;
+-import net.minecraft.client.renderer.RenderType;
+ import net.minecraft.world.level.block.*;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.material.MapColor;
+ 
+ import static com.simibubi.create.api.behaviour.interaction.MovingInteractionBehaviour.interactionBehaviour;
+@@ -29,7 +29,7 @@
+                 .block(id, LightBlockBase::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.AMETHYST_CLUSTER)
++                        .sound(BlockSoundSets.AMETHYST_CLUSTER)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -40,7 +40,7 @@
+                 .block(id, SlopedInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -51,7 +51,7 @@
+                 .block(id, GridInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -62,7 +62,7 @@
+                 .block(id, PanelInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -73,7 +73,7 @@
+                 .block(id, HalfPanelInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -84,7 +84,7 @@
+                 .block(id, VerticalHalfPanelInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -95,7 +95,7 @@
+                 .block(id, QuarterInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -106,7 +106,7 @@
+                 .block(id, VerticalStepInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -117,7 +117,7 @@
+                 .block(id, StepInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -128,7 +128,7 @@
+                 .block(id, SlabInteriorLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? 15 : 0))
+                 .transform(interiorLightBlock())
+                 .register();
+@@ -139,7 +139,7 @@
+                 .block(id, HeadTailLightBlockBase::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? state.getValue(HeadTailLightBlockBase.LIGHT_MODE) == 0 ? 15 : 10 : 0))
+                 .transform(htLightBlock())
+                 .register();
+@@ -150,7 +150,7 @@
+                 .block(id, PanelHeadTailLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? state.getValue(PanelHeadTailLightBlock.LIGHT_MODE) == 0 ? 15 : 10 : 0))
+                 .transform(htLightBlock())
+                 .register();
+@@ -161,7 +161,7 @@
+                 .block(id, HalfPanelHeadTailLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? state.getValue(HalfPanelHeadTailLightBlock.LIGHT_MODE) == 0 ? 15 : 10 : 0))
+                 .transform(htLightBlock())
+                 .register();
+@@ -172,7 +172,7 @@
+                 .block(id, VerticalHalfPanelHeadTailLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? state.getValue(VerticalHalfPanelHeadTailLightBlock.LIGHT_MODE) == 0 ? 15 : 10 : 0))
+                 .transform(htLightBlock())
+                 .register();
+@@ -183,7 +183,7 @@
+                 .block(id, QuarterHeadTailLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? state.getValue(QuarterHeadTailLightBlock.LIGHT_MODE) == 0 ? 15 : 10 : 0))
+                 .transform(htLightBlock())
+                 .register();
+@@ -194,7 +194,7 @@
+                 .block(id, VerticalSlabHeadTailLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? state.getValue(QuarterHeadTailLightBlock.LIGHT_MODE) == 0 ? 15 : 10 : 0))
+                 .transform(htLightBlock())
+                 .register();
+@@ -205,7 +205,7 @@
+                 .block(id, VerticalStepHeadTailLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? state.getValue(QuarterHeadTailLightBlock.LIGHT_MODE) == 0 ? 15 : 10 : 0))
+                 .transform(htLightBlock())
+                 .register();
+@@ -216,7 +216,7 @@
+                 .block(id, StepHeadTailLightBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BLOCK)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.GLASS)
++                        .sound(BlockSoundSets.GLASS)
+                         .lightLevel(state -> state.getValue(LightBlockBase.LIT) ? state.getValue(QuarterHeadTailLightBlock.LIGHT_MODE) == 0 ? 15 : 10 : 0))
+                 .transform(htLightBlock())
+                 .register();
+@@ -225,7 +225,6 @@
+     public static <B extends LightBlockBase, P> NonNullUnaryOperator<BlockBuilder<B, P>> interiorLightBlock() {
+         return b -> b.initialProperties(() -> Blocks.REDSTONE_LAMP) // for villager AI..
+                 .properties(p -> p.strength(3.0F, 6.0F))
+-                .addLayer(() -> RenderType::cutout)
+                 .transform(pickaxeOnly())
+                 .onRegister(interactionBehaviour(new InteriorLightMovingInteraction()))
+                 .onRegister(movementBehaviour(new InteriorLightMovementBehaviour()))
+@@ -237,7 +236,6 @@
+     public static <B extends HeadTailLightBlockBase, P> NonNullUnaryOperator<BlockBuilder<B, P>> htLightBlock() {
+         return b -> b.initialProperties(() -> Blocks.REDSTONE_LAMP) // for villager AI..
+                 .properties(p -> p.strength(3.0F, 6.0F))
+-                .addLayer(() -> RenderType::cutout)
+                 .transform(pickaxeOnly())
+                 .onRegister(interactionBehaviour(new HeadTailLightMovingInteraction()))
+                 .onRegister(movementBehaviour(new HeadTailLightMovementBehaviour()))
+--- a/net/adeptstack/ctl/registry/ModSounds.java
++++ b/net/adeptstack/ctl/registry/ModSounds.java
+@@ -3,7 +3,7 @@
+ import dev.architectury.registry.registries.DeferredRegister;
+ import dev.architectury.registry.registries.RegistrySupplier;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvent;
+ 
+ import static net.adeptstack.ctl.Main.MOD_ID;
+@@ -13,6 +13,6 @@
+     public static final DeferredRegister<SoundEvent> SOUND_EVENTS = DeferredRegister.create(MOD_ID, Registries.SOUND_EVENT);
+ 
+     private static RegistrySupplier<SoundEvent> registerSoundEvents(String name) {
+-        return SOUND_EVENTS.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, name), () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(MOD_ID, name)));
++        return SOUND_EVENTS.register(Identifier.fromNamespaceAndPath(MOD_ID, name), () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(MOD_ID, name)));
+     }
+ }
+--- a/net/adeptstack/ctl/registry/ModTabs.java
++++ b/net/adeptstack/ctl/registry/ModTabs.java
+@@ -5,7 +5,7 @@
+ import dev.architectury.registry.registries.RegistrySupplier;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.ItemStack;
+ 
+@@ -15,7 +15,7 @@
+ 
+     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(MOD_ID, Registries.CREATIVE_MODE_TAB);
+ 
+-    public static final RegistrySupplier<CreativeModeTab> CTL_TAB = CREATIVE_MODE_TABS.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "ctl_tab"),
++    public static final RegistrySupplier<CreativeModeTab> CTL_TAB = CREATIVE_MODE_TABS.register(Identifier.fromNamespaceAndPath(MOD_ID, "ctl_tab"),
+             () -> CreativeTabRegistry.create(
+                     Component.translatable("itemGroup." + MOD_ID + ".ctl_tab"), // Tab Name
+                     () -> new ItemStack(ModBlocks.ILB_BLOCK.asItem()) // Icon

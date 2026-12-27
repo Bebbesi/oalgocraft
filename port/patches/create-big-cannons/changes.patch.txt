@@ -1,0 +1,16 @@
+Create Big Cannons 5.11.7 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 / Vulkan
+Source: sources/create-big-cannons/repo/ (668 Java files)
+Output: out/jars/createbigcannons-5.11.7-mc26.4.jar (819 classes, max_major=69)
+SHA-256: 3C336092DE1072A804740972FAAD4D0046BBE4ABC3AC58D5BB149F86E54F66E8
+verify_jar.py: PASS (errors=0, warnings=0, check_jar_links.py rc=0: 819 changed classes, 0 new problems)
+
+Key modified/added groups:
+- Build/meta: build.gradle, gradle.properties, META-INF/neoforge.mods.toml, pack.mcmeta, createbigcannons.mixins.json
+- Assets/data: 213 new assets/createbigcannons/items/*.json, 72 advancements recipe_unlocked.recipes[], 71 vanilla crafting recipes flattened
+- Core/events/platform: CreateBigCannons.java, CreateBigCannonsNeoForge.java, CBCClientCommon.java, CBCClientNeoForge.java, CBCCommonEvents.java, CBCCommonNeoForgeEvents.java, CBCModsNeoForge.java, CBCTags.java, ModGroup.java, multiloader/*, utils/*, base/*, index/*, remix/*, network/*, ponder/*
+- Mixins: mixin/ServerLevelMixin.java, mixin/ServerEntityMixin.java, mixin/client/CameraMixin.java, mixin/client/HumanoidPoseMixin.java (sable/simulated mixins excluded)
+- Compat: compat/jei/*, compat/common_jei/MunitionAssemblyRecipes.java, compat/curios/*, compat/framedblocks/* (compat/sable + compat/simulated excluded)
+- Effects & hit effects (55 files via @cbc-effects): effects/**, block_hit_effects/**, block_armor_properties/**
+- Munitions & equipment (99 files via @cbc-munitions): munitions/**, equipment/**
+- Crafting, cannons, control, loading (101 files via @cbc-blocks): crafting/**, cannons/**, cannon_control/**, cannon_loading/**
+- Runtime builder helpers: datagen/CBCCommonMetal.java, datagen/assets/CBCBuilderTransformers.java

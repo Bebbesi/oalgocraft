@@ -1,0 +1,40 @@
+# Change Summary: create-aeronautics-automated-logistics 0.7.0 (1.21.1 -> 26.4)
+Source repo: sources/create-aeronautics-automated-logistics/repo/ (253 main java files; src/test excluded)
+Output JAR: out/jars/create_aeronautics_automated_logistics-26.4-0.7.0.jar (1,745,393 B, 453 classes, major 69)
+SHA-256: 6F33D207DC79C8B8373ADD091485E626A3D72F841C207A0A7D294256F2796EE4
+
+Added:
+- src/main/resources/pack.mcmeta (min_format [104,0], max_format [129,0])
+- src/main/resources/assets/create_aeronautics_automated_logistics/items/{advanced_transponder,airship_station,drive_module,logistics_terminal,ship_transponder,train_station}.json
+- src/main/java/.../util/NbtCompat.java (UUID string & BlockPos NBT helpers)
+- src/main/java/.../util/MenuOpenCompat.java (IMenuProviderExtension#writeClientSideData wrapper)
+
+Removed (absent optional deps):
+- src/main/resources/create_aeronautics_automated_logistics.simurail.mixins.json
+- src/main/java/.../mixin/client/simurail/PhysicsBogeyBlockEntityMixin.java
+- src/main/java/.../client/map/XaeroMinimapShipMapCompat.java
+- src/main/java/.../client/map/FtbChunksShipMapBridge.java
+- src/main/java/.../client/map/FtbChunksLargeMapOverlayRenderer.java
+
+Modified:
+- build.gradle / gradle.properties (ModDevGradle 2.0.150, JDK 25, --release 25, daemon=false, -Xmx3G, Create-Suite + aero-deps + FTB-Suite + Jade + JourneyMap API)
+- META-INF/neoforge.mods.toml (loaderVersion [13,), neoforge [26.4.0-beta,), minecraft [26.4,26.5), removed simurail mixin config)
+- create_aeronautics_automated_logistics.mixins.json (compatibilityLevel JAVA_25; 6 client aeronautics mixins verified via javap)
+- data/create_aeronautics_automated_logistics/recipe/*.json (4 recipes flattened to MC 26.4 string ingredients)
+- cargo/CargoCapabilityAccess.java, cargo/LinkedCargoSnapshot.java (NeoForge 26.4 ResourceHandler<ItemResource/FluidResource> + Transaction)
+- cargo/{StationCargo,TransponderCargo}SavedData.java, identity/IdentityDirectorySavedData.java, materialization/{QuarantinedStoredBody,ShipBodyDirectory}SavedData.java, route/RouteSegmentDirectorySavedData.java, service/{AutomationRuntime,StationChunkLoading}SavedData.java (SavedDataType + CompoundTag.CODEC)
+- block/entity/{AirshipStation,ShipTransponder,AdvancedTransponder,DriveModule,LogisticsTerminal}BlockEntity.java (ValueOutput/ValueInput + preRemoveSideEffects)
+- block/{AirshipStation,ShipTransponder,AdvancedTransponder,DriveModule,LogisticsTerminal,TrainStation}Block.java (removed CODEC/codec/onRemove, 8-arg updateShape, MenuOpenCompat)
+- registry/{ModBlocks,ModBlockEntities}.java (registerBlock + BlockSoundSets.METAL + BlockEntityType constructor)
+- item/LogisticsBlockItem.java (TooltipDisplay + Consumer<Component> + catnip.api.client.lang.FontHelper)
+- command/AutomatedLogisticsCommands.java (PermissionSet, inline suggestStrings, HoverEvent.ShowText, ClickEvent.*)
+- service/{DockLinkLifecycle,StationPermission,TransponderPermission,LogisticsTerminalPermission,ShipRecovery,StationChunkLoading,VehicleRoutePlayback,AirshipScheduleExecution}Service.java (BlockDropsEvent, Permissions.COMMANDS_GAMEMASTER, teleportTo Set.of(), ChunkPos.containing/x()/z(), WorldClocks.OVERWORLD)
+- dock/{DockTransferSnapshot,TrainDockingSupport}.java (CFluidType.fluid(), Vec3.atCenterOf)
+- menu/{AirshipSchedule,ShipTransponder,DriveModule,LogisticsTerminal}Menu.java (Slot.Section, MenuOpenCompat, serverPlayer.level().getServer(), distance check)
+- CreateAeronauticsAutomatedLogistics{,Client}.java (ModConfig.Type.LOCAL, DependentDeferredRegister.createMenuScreens, RenderHudEvent.Post, RenderLevelStageEvent.AfterTranslucentParticles, PonderIndex)
+- client/map/{FtbChunksShipMapCompat,JourneyMapShipMapCompat,JourneyMapShipPlugin,JourneyMapFullscreenOverlayRenderer,XaeroWorldMapShipMapCompat,MapMarkerRenderUtil}.java
+- client/visual/{LogisticsTerminalTopPreviewRenderer,LinkPromptOverlayRenderer,MenuActionBarClientState,DockingIssueToastClientState}.java (zero GL/RenderSystem/Tesselator/BufferUploader; TopPreviewRenderer deferred no-op; ARGB; ToastManager)
+- client/screen/{AirshipScheduleScreen,AirshipStationScreen,ShipTransponderScreen,DriveModuleScreen,LogisticsTerminalScreen,ClippedEditBox,TransponderReopenHoldingScreen,MiniIconButton,AtlasIcon,ListDropdown}.java (GuiGraphicsExtractor, GuiPipeline.TEXTURED, Matrix3x2fStack, SDL3 1-based MouseButtonEvent, KeyEvent, CharacterEvent, InputConstants, ClientPacketDistributor, 0xFF alpha)
+- client/ponder/scenes/AirshipStationPonderScenes.java (catnip.api.math.Pointing, BuiltInRegistries.BLOCK.getValue)
+- network/*Payload.java (MenuOpenCompat, Minecraft.getInstance().gui.screen())
+- vehicle/EntityVehicleController.java (needsSync = true)

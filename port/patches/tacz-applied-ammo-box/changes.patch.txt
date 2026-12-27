@@ -1,0 +1,8 @@
+--- applied_ammo_box 1.21.1-1.2.5 -> 1.2.5-mc26.4
+- AppliedAmmoBox.java: ModConfig.Type.LOCAL, Capabilities.Energy.ITEM + PoweredItemCapabilities Transfer API, Identifier, empty-stack guard
+- AppliedAmmoBoxItems.java: DeferredRegister.Items.registerItem
+- WirelessAmmoBoxItem.java / CreativeWirelessAmmoBoxItem.java / TabIconItem.java: MC 26.4 Item APIs (InteractionResult, ServerLevel inventoryTick, TooltipDisplay Consumer, sendOverlayMessage, Math.clamp)
+- AE2LinkHelper.java: inlined aeinfinitybooster check (dropped self-mixin), null-guarded getCurrentServer()
+- assets/applied_ammo_box/items/{ammo_box,creative_ammo_box,tab_icon}.json: MC 26.4 item definitions
+- data/applied_ammo_box/recipe/wireless_ammo_box.json: flat string ingredients
+- pack.mcmeta & neoforge.mods.toml: MC 26.4 / NF 26.4.0.32-beta / Java 25

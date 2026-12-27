@@ -1,0 +1,5 @@
+Summary of changes (create-prismatic-shine -> createprism-1.2.2-mc26.4.jar):
+- Deleted: dev/oalgocraft/port/, mixin/AllArmInteractionPointTypesMixin.java, block/package-info.java, createprism.mixins.json, META-INF/accesstransformer.cfg
+- Modified: CreatePrism.java, CPPonderPlugin.java, CPClient.java, CPBlockEntities.java, CPBlocks.java, GlassBlockBuilders.java, GlassEncased{Cog,}CTBehaviour.java, IlluminationEncased{Cog,}CTBehaviour.java, pack.mcmeta, META-INF/neoforge.mods.toml
+- Added: 45 assets/createprism/items/*.json
+- Normalized: 20 data/createprism/recipe/**/*.json (flat string ingredients)

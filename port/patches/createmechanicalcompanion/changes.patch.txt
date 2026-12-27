@@ -1,0 +1,43 @@
+createmechanicalcompanion 1.9-mc26.4 port summary (Java 25 / --release 25 / bytecode major 69)
+
+Added files:
+- client/CustomWolfRenderState.java (LivingEntityRenderState subclass for extract->submit entity rendering)
+
+Removed resources:
+- data/createmechanicalcompanion/structures/ (duplicate plural dir; canonical structure/ kept)
+
+Patched resources:
+- data/createmechanicalcompanion/structure/illager_workshop.nbt: patched 50 legacy minecraft:generic.* attribute IDs -> unprefixed minecraft:* (0 remaining)
+- gradle.properties: mod_version=1.9-mc26.4
+- META-INF/neoforge.mods.toml: resolved version/displayName, neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.0,), optional curios [0,)
+
+Modified Java files:
+- CreateMechanicalCompanion.java: guarded client init with FMLEnvironment.getDist().isClient(); migrated to DependentDeferredRegister (EntityRenderers, MenuScreen, ParticleProviders); ICurioRenderer.register guarded by ModList.isLoaded("curios"); PonderIndex.addPlugin
+- EventHandler.java: migrated Capabilities.Item.BLOCK / Capabilities.Fluid.BLOCK; moved client renderer/particle registrations to DependentDeferredRegister; fixed PotatoCannonIllager.createAttributes()
+- ForgeEventHandler.java & entity/IllagerWorkshopMapTrade.java: removed deleted NeoForge VillagerTradesEvent/WandererTradesEvent hooks (data-driven trades in 26.4)
+- blocks/ModBlocks.java: removed obsolete Registrate .blockstate(...) datagen call (resources already bundled)
+- blocks/CompanionFoundryBlock.java: onRemove -> affectNeighborsAfterRemoval; serverPlayer.openMenu(foundry)
+- blocks/CompanionFoundryEntity.java: CreateFluidTank + CreateItemStackHandler + IMenuProviderExtension#writeClientSideData + getIntOr/getStringOr/getCompoundOrEmpty NBT serialization
+- blocks/CompanionFoundryRenderer.java: net.createmod.catnip.api.client.render.{CachedBuffers,SuperByteBuffer} + RenderTypes.solidMovingBlock()
+- client/CogParticle.java: TextureSheetParticle -> SingleQuadParticle (Layer.TRANSLUCENT + RandomSource provider)
+- client/ModParticles.java: Registries.PARTICLE_TYPE; removed dead registerParticleProviders
+- client/CustomWolfModel.java: HierarchicalModel -> EntityModel<CustomWolfRenderState>
+- client/WolfRenderer.java: MobRenderer<CustomWolf, CustomWolfRenderState, CustomWolfModel> with extractRenderState
+- client/IllagerEngineerRenderer.java: VindicatorRenderer getTextureLocation(IllagerRenderState)
+- client/PotatoCannonIllagerRenderer.java: IllagerModel<IllagerRenderState> + ItemInHandLayer
+- client/MechanicalWolfLinkRenderer.java: updated to Curios 26.4 ICurioRenderer interface
+- entity/ModEntities.java: Registries.ENTITY_TYPE + ResourceKey EntityType.Builder.build(key)
+- entity/BlueprintPaintingEntity.java: decoration.painting.Painting, dropItem(ServerLevel, Entity), reflection setBlueprintVariant
+- entity/TargetedArrowEntity.java: projectile.arrow.Arrow + ValueInput/ValueOutput
+- entity/IllagerEngineer.java & PotatoCannonIllager.java: monster.illager.*, EntitySpawnReason, ValueInput, AbstractIllager.RaiderOpenDoorGoal, spawnAtLocation(ServerLevel, ItemStack)
+- entity/PotatoCannonAttackGoal.java: POTATO_PROJECTILE.create(level, EntitySpawnReason.MOB_SUMMONED)
+- entity/CustomWolf.java: animal.wolf.Wolf, CreateItemStackHandler, EntityDataSerializers.STRING sync, ValueInput/ValueOutput, setOwner, canTeleport, doHurtTarget/hurtServer, setInvulnerableTime(0), writeClientSideData
+- entity/StrollUnlessMenuOpenGoal.java: org.jspecify.annotations.Nullable
+- item/ModItems.java: ITEMS.registerItem (sets Item IDs) + SpawnEggItem(props.spawns(...)) + TooltipDisplay appendHoverText
+- item/BlueprintPaintingItem.java & BlueprintPaintingVariants.java: decoration.painting.PaintingVariant, lookupOrThrow, TooltipDisplay appendHoverText
+- item/MechanicalWolfLink.java: CreateItemStackHandler + TransferHelper + CuriosApi.getCuriosInventoryOrNull + TooltipDisplay appendHoverText + getIntOr/getStringOr/getCompoundOrEmpty/getListOrEmpty
+- ponder/ModPonderScenes.java: net.createmod.catnip.api.math.Pointing + Vec3.atCenterOf
+- screen/ModMenuTypes.java: Registries.MENU + net.neoforged.neoforge.network.ExtendedMenuSupplier
+- screen/CompanionFoundryMenu.java & WolfMenu.java: ResourceHandlerSlot + Slot.Section.{CONTAINER,INVENTORY,HOTBAR}
+- screen/CompanionFoundryScreen.java & WolfScreen.java: GuiGraphicsExtractor + GuiPipeline.TEXTURED + 0xFF404040 text alpha + extractLabels/extractBackground/extractRenderState + getRawHoveredSlot
+- sounds/ModSounds.java: Registries.SOUND_EVENT

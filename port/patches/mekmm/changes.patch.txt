@@ -1,0 +1,109 @@
+=== mekmm 1.4.3 -> MC 26.4 / NeoForge 26.4.0.32-beta / Mekanism 10.8.0 ===
+No git repository present in work/mek-mekmm; structured summary of all port changes:
+
+[BUILD & METADATA]
+- build.gradle: Java 25 (--release 25, major 69), NeoForge MDG 2.0.150, compileOnly Mekanism-Suite-26.4 / JEI-Suite-26.4 / AE2 / IE / Mystical / Cucumber / KubeJS / FTB / Jade.
+- build.gradle exclusions: dev/oalgocraft/**, com/jerry/datagen/**, com/jerry/mekmm/api/datagen/**, MixinUpgrade.java, MixinUpgradeUtils.java, client/recipe_viewer/emi/**, MixinMekanismEmi.java, integration/{ultimine,crafttweaker,recipe,ae2,immersiveengineering,mysticalagriculture}/**.
+- META-INF/neoforge.mods.toml: loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)", mekanism="[10.8,)", mekmm.mixins.json, META-INF/accesstransformer.cfg.
+- META-INF/accesstransformer.cfg: removed legacy GuiGraphics entry; kept Biome.getTemperature(BlockPos)F.
+- mekmm.mixins.json: JAVA_25, 13 common + 3 client mixins, removed refmap and MixinMekanismEmi.
+- pack.mcmeta: min_format [104,0], max_format [129,0].
+- META-INF/services/: restored IMoreMachineDataMapTypes & IComputerMethodRegistry.
+- Deleted dev/oalgocraft/port/.
+
+[CRITICAL RUNTIME / MIXIN FIXES]
+- MixinMekanismBlocks.java: shifted all 9 BlockDeferredRegister.register @ModifyArg ordinals by +1 to match Mekanism 10.8.0 MekanismBlocks.<clinit>:
+  * modifyOxidizer: 13 -> 14 (CHEMICAL_OXIDIZER)
+  * modifyDissolution: 18 -> 19 (CHEMICAL_DISSOLUTION_CHAMBER)
+  * modifyWasher: 19 -> 20 (CHEMICAL_WASHER)
+  * modifyCrystallizer: 20 -> 21 (CHEMICAL_CRYSTALLIZER)
+  * modifyReaction: 21 -> 22 (PRESSURIZED_REACTION_CHAMBER)
+  * modifyCentrifuge: 22 -> 23 (ISOTOPIC_CENTRIFUGE)
+  * modifyLiquifier: 23 -> 24 (NUTRITIONAL_LIQUIFIER)
+  * modifyExtractor: 31 -> 32 (PIGMENT_EXTRACTOR)
+  * modifyPainting: 33 -> 34 (PAINTING_MACHINE)
+- BlockMoreMachineResource.java + MoreMachineBlocks.java:
+  * Pass BlockBehaviour.Properties props from MM_BLOCKS.register(...) into BlockMoreMachineResource(resource, props) instead of calling BlockBehaviour.Properties.of() (fixes RegisterEvent NPE: "Block id not set").
+- MixinTileEntity*.java (9 files): energyContainer(), 0, trailing problemPath(), Mekanism 10.8 book category generics.
+- Verified all 16 mixin targets exist as concrete classes in Mekanism-Suite-26.4.jar.
+
+[COMMON / API / TILE / FACTORY MIGRATIONS]
+- Error progression: 2000+ -> 962 -> 616 -> 189 -> 18 -> 0 errors (BUILD SUCCESSFUL).
+- com.jerry.meklg (0 errors), com.jerry.meklm (0 errors), com.jerry.mekaf (0 errors; popExperience(ServerPlayer) added to TileEntityAdvancedFactoryBase).
+- TileEntityWirelessTransmissionStation.java:
+  * Slot.Section.EXTRA -> INPUT / RESULT
+  * fillTank -> fillTankFromSlot; amountAsLong/capacityAsLong -> getAmountAsLong/getCapacityAsLong
+  * simulate(serverLevel) -> simulate(tx) inside root Transaction; exchangeHeat(tx); sink.getTotalTemperature() -> sink.getTemperature(); handleHeat(v, tx); simulateAdjacent(tx); !isRemote() -> level != null && !level.isClientSide()
+- TileEntityWirelessChargingStation.java:
+  * setupIOConfig -> setupItemIOConfig(chargeSlot, dischargeSlot, null)
+  * drainContainer(tx) -> drainContainerIntoSlot(tx); amountAsLong -> getAmountAsLong
+- TileEntityAmbientGasCollector.java:
+  * Slot.Section.EXTRA -> RESULT; amountAsLong -> getAmountAsLong; removed @Override getInfo (returns List.of())
+- TileEntityMoreMachineFactory.java:
+  * amountAsLong -> getAmountAsLong; updateAndProcess(serverLevel, tx) -> updateAndProcess(serverLevel)
+  * updateCachedRecipe(foundRecipe) -> onChange(); dropped @Override on getSavedOperatingTicks/getInfo/parseUpgradeData; removed UpgradeUtils.getMultScaledInfo call
+- TileEntityChemicalReplicator.java / TileEntityFluidReplicator.java / TileEntityReplicator.java:
+  * InputHelper.getConstantInputHandler -> InputHelper.getInputHandler(..., NOT_ENOUGH_SECONDARY_INPUT)
+  * ChemicalInventorySlot.fillOrConvert dropped trailing Slot.Section arg (5-arg)
+  * FluidInventorySlot.fillTank -> fillTankFromSlot; Slot.Section.EXTRA -> RESULT
+  * updateAndProcess moved outside root tx with 1-arg serverLevel
+  * setOperatingTicksChanged(this::setOperatingTicks) -> t -> {}
+  * Added @Override hasItemOutput() (false for chemical/fluid replicators, true for item replicator)
+  * RecipeContainers.empty()/of(...) -> new RecipeContainers(...)
+  * IngredientCreatorAccess.chemicalStack().fromHolder(..., (int) amt), item().fromHolder(stack.typeHolder(), 1), stack.getItemHolder() -> stack.typeHolder()
+  * TileEntityReplicator: dropped @Override on parseUpgradeData
+- TileEntityPlantingStation.java / TileEntityPresser.java / TileEntityRecycler.java / TileEntityStamper.java:
+  * Slot.Section.EXTRA -> SECOND_INPUT; ChemicalInventorySlot.fillOrConvert 5-arg
+  * InputInventorySlot.at lambda 1-arg -> 2-arg BiPredicate (item, auto)
+  * gas.asStack(1) -> new ChemicalStack(gas.typeHolder(), 1); chemicalTank.asStack() -> new ChemicalStack(resource.typeHolder(), amountAsInt())
+  * updateAndProcess(serverLevel) outside root tx; setOperatingTicksChanged(t -> {}); added hasItemOutput() -> true; new RecipeContainers(...)
+- TileEntityMoreMachineItemStackToItemStackFactory.java:
+  * OneInputCachedRecipe.itemToItem(...) -> new OneInputCachedRecipe<>(...)
+  * RecipeContainers.of -> new RecipeContainers
+- TileEntityPlantingFactory.java / TileEntityPressingFactory.java / TileEntityRecyclingFactory.java / TileEntityReplicatingFactory.java / TileEntityStampingFactory.java:
+  * InputHelper.getInputHandler, ChemicalInventorySlot.fillOrConvert 5-arg, Slot.Section.EXTRA -> SECOND_INPUT
+  * new RecipeContainers(...), new ChemicalStack(...), stack.typeHolder(), fromHolder(..., (int) amt)
+  * chemicalTank.setEmpty(tx) -> if (!chemicalTank.isEmpty()) chemicalTank.extract(chemicalTank.resource(), chemicalTank.amountAsInt(), tx, AutomationType.INTERNAL)
+- MoreMachineBlockTypes.java:
+  * .withSupportedUpgrades(SPEED, ENERGY) -> .with(AttributeUpgradeSupport.DEFAULT_MACHINE_UPGRADES)
+- API/blocks/items/recipes/utils (earlier batches):
+  * RecipeSerializer -> new RecipeSerializer<>(codec, streamCodec)
+  * MoreMachineBlockShapes -> Map<Direction, VoxelShape>
+  * MoreMachineBounding -> LevelReader + getUnitVec3i()
+  * MoreMachineDataMapTypes -> MekanismRegistries.Keys.CHEMICAL
+  * MoreMachineChemicals -> .key().identifier().getPath()
+  * MoreMachineChemicalConstants -> IChemicalConstant 26.4 record style
+  * WorldUtil -> getBaseTemperature(), getDefaultClockTime(), getRandom(), getLightDampening()
+  * ComputerEnergyContainerWrapper -> getAmountAsLong()/getCapacityAsLong()/getNeededAsLong()
+  * FactoryVariableCapacityChemicalTank -> 2 null RateLimitTracker args
+  * MoreMachineFactoryInputInventorySlot -> 9-arg InputInventorySlot super with Slot.Section.INPUT
+  * MoreMachinePacketTileButtonPress -> 1-arg player.openMenu(provider)
+  * FluidReplicatorIRecipeSingle -> placementInfo() -> PlacementInfo.NOT_PLACEABLE
+
+[CLIENT / GUI / VULKAN / JEI MIGRATIONS]
+- ClientRegistration.java: registerSimple(...) for RenderLargeAntiprotonicNucleosynthesizer and RenderLargePigmentMixer (resolved register overload ambiguity).
+- GuiFlexibleHorizontalRateBar.java: renderBarOverlay(gui, mx, my, float) -> renderBarContents(gui, double).
+- ConnectListButton.java: extractWidgetRenderState(guiGraphics); SlotDisplay.Composite; isHoveredOrFocused() -> isFocused(); GuiPipeline.TEXTURED.
+- GuiViewConnection.java: gui.getGuiWidth() -> gui.getImageWidth(); SlotDisplay.Composite.
+- GuiWirelessChargingStationSwitch.java: 0xFF101010 alpha; onToggle.onClick(this, event, doubleClick).
+- GuiWirelessTransmissionStationConfig.java: configureDigitalBorderInput(Consumer).
+- GuiAmbientGasCollector / GuiWirelessChargingStation / GuiWirelessTransmissionStation / GuiMoreMachineFactory / machine GUIs: energyContainer().getAmountAsLong()/getCapacityAsLong(), GuiEnergyTab(this, tile.energyContainer(), ...), EnergyDisplay.of(...), ChemicalStack constructor.
+- MoreMachineRecipeViewerRecipeType.java: FakeRVRecipeType IHasTranslationKey lambdas (() -> block.value().getDescriptionId()).
+- ChemicalReplicatorRecipeCategory / FluidReplicatorRecipeCategory / ReplicatorRecipeCategory: added getIdentifier(...), getCodec(...) -> null, RecipeIngredientRole.CATALYST -> RecipeIngredientRole.INPUT.
+- PlantingRecipeCategory: RecipeIngredientRole.CATALYST -> RecipeIngredientRole.INPUT.
+- MoreMachineJEI / MMCatalystRegistryHelper / MMRecipeViewerUtils: raw casts for LATHE/ROLLING_MILL, List.of() stubs for synthetic replicator lists.
+
+[RESOURCES]
+- 0 legacy plural dirs under data/.
+- 307/307 recipes flattened to "ingredient" string schema.
+- 203 assets/{mekmm,mekanism}/items/*.json.
+- 180/180 loot tables migrated.
+- 6 chemical datapack JSONs in data/mekmm/mekanism/chemical/.
+
+[VERIFICATION]
+- JAR: out/jars/mekmm-1.4.3-mc26.4.jar (3,568,764 bytes)
+- SHA-256: 27999225E90005BD02D19CC2334627CF56016CA281D7F4F5C5FF189ADDA410EB
+- verify_jar.py: [PASS] mekmm-1.4.3-mc26.4.jar: 508 classes, max_major=69, errors=0, warnings=0
+- check_jar_links.py: rc=0: 508 changed classes, 0 new problems
+- Bytecode scan: 0 hits for org/lwjgl/opengl, org/lwjgl/glfw, GlStateManager, dev/oalgocraft/port, HelloWorldMod
+- Non-client class scan: 0 server-reachable net/minecraft/client refs (10 unreferenced holiday_info classes have 0 callers)

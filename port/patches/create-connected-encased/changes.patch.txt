@@ -1,0 +1,22 @@
+Summary of changes for create-connected-encased 1.2.2-mc26.4
+- gradle.properties: set mod_id=create_connected_encased, mod_name=Create Connected: Encased, mod_version=1.2.2-mc26.4, mod_group=net.Rarin.create_connected_encased
+- META-INF/neoforge.mods.toml: license=MIT, authors=Rarin, deps neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.9,), create_connected *, createcasing *
+- CCEncased.java: net.createmod.catnip.api.client.lang.FontHelper; removed CCEncasedDatagen listeners; Capabilities.Fluid.BLOCK
+- blockEntities/CustomShearPinBlockEntity.java: level.random -> level.getRandom()
+- blocks/CustomFluidVesselModel.java: net.createmod.catnip.api.data.Iterate
+- blocks/CustomParallelGearboxBlock.java, CustomSixWayGearboxBlock.java: updated getCloneItemStack signature
+- client/ClientItemPredicates.java: removed ItemRenderer/isGui3d usage, returns item -> false
+- compat/kubejs/wrappers/KJSSpriteShiftWrapper.java: net.createmod.catnip.api.client.render.SpriteShifter
+- config/CCEStress.java: net.createmod.catnip.api.registry.RegisteredObjectsHelper
+- items/CustomVerticalParallelGearboxItem.java, CustomVerticalSixWayGearboxItem.java: Iterate API import; replaced final getDescriptionId() with getName(ItemStack); replaced updateCustomBlockEntityTag override with placeBlock(BlockPlaceContext, BlockState)
+- mixin/ChainCogWheelBlockMixin.java: updated updateShape signature for MC 26.4
+- mixin/CreateCasingCommandMixin.java: BuiltInRegistries.BLOCK.getOptional(k).orElse(null)
+- mixin/FluidVesselRendererMixin.java: target com/simibubi/create/foundation/render/CachedBuffers;partial returning net/createmod/catnip/api/client/render/SuperByteBuffer
+- mixin/RotationPropagatorMixin.java: Direction.fromDelta -> Direction.getNearest(..., null)
+- registries/CCEncasedBlocks.java, CCEncasedItems.java: removed obsolete addLayer/blockstate/model datagen calls
+- registries/CCEncasedCreativeModeTabs.java: EncasedCreativeModeTabs.MAIN_TAB.getId(); FMLEnvironment.getDist() == Dist.CLIENT
+- registries/CCEncasedSprites.java: FMLEnvironment.getDist() == Dist.CLIENT
+- sets/SetBase.java: Ingredient.of(HolderSet) lookup
+- sets/transmissions/CTransmissionSets.java: BuiltInRegistries.ITEM.getOptional(...).orElse(Items.OAK_PLANKS)
+- utils/RecaserChangeManager.java: SwingAnimation.DEFAULT; CreateFluidTank.fill(fluid, true)
+- Deleted: registries/CCEncasedDatagen.java, registries/CCEncasedBlockStateGens.java, blocks/CustomFluidVesselGenerator.java, registries/data/

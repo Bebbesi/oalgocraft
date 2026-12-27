@@ -1,0 +1,16 @@
+Summary of changes for create-filters-anywhere 2.8.0-mc26.4
+- gradle.properties: mod_id=createfiltersanywhere, mod_name=Create: Filters Anywhere, mod_version=2.8.0-mc26.4, mod_group=xyz.iwolfking.createfiltersanywhere
+- META-INF/neoforge.mods.toml: license=GNU AGPL 3.0, authors=iwolfking, deps neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.7,) optional; dropped laserio & railcraft mixin configs
+- CreateFiltersAnywhere.java: removed apotheosis & enderio registration/init and unused isFTBFilterSystemLoaded flag
+- api/lib/FilterType.java: removed FTB and ENDERIO entries
+- api/util/EnergyAttributeHelper.java: migrated to Capabilities.Energy.ITEM / EnergyHandler / ItemAccess.forStack(stack) with empty guard
+- api/core/CFATests.java: WeakReference<Level> cleared on LevelEvent.Unload and ServerStoppedEvent
+- attributes/impl/general/HasDataComponentAttribute.java: getOptional(id).orElse(null)
+- attributes/impl/general/IsItemAttribute.java: getOptional(id).orElse(null), item.getName(item.getDefaultInstance())
+- mixin/compat/oritech/MixinItemFilterBlockEntity.java: target DelegatingFilterInventory, canInsert(ItemResource, int)
+- mixin/compat/sophisticatedcore/MixinSophItemMatcher.java: target stackMatchesFilter(ItemStack, Item, int, boolean, DataComponentMap)Z
+- mixin/create/MixinAttributeFilterItem.java: Minecraft.getInstance().hasControlDown()
+- mixin/create/MixinClientFilterItem.java: updated appendHoverText signature with TooltipDisplay & Consumer<Component>; Minecraft.getInstance().hasControlDown()
+- mixin/create/MixinListFilterItem.java: Minecraft.getInstance().hasControlDown(); target CreateItemStackHandler.getStackInSlot(I)
+- mixin/create/MixinAttributeFilterScreen.java: InputConstants.isKeyDown(KEY_DELETE), ClientPacketDistributor.sendToServer, getRawHoveredSlot()
+- Deleted: createfiltersanywhere.laserio.mixins.json, createfiltersanywhere.railcraft.mixins.json, mixin/compat/laserio/, mixin/compat/railcraft/, api/util/apotheosis/, attributes/impl/apotheosis/, api/integration/handlers/FFSFilterHandler.java, api/integration/handlers/EnderIOFilterHandler.java, compat/enderio/, datagen/

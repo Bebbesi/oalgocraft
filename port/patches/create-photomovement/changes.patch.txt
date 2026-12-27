@@ -1,0 +1,11 @@
+Summary of key edits in work/w1-b7-create-photomovement/:
+- Merged common + neoforge/1211 sources; excluded gametest/.
+- Bulk remapped Catnip/Ponder/Create 6.0.11 packages, ResourceLocation -> Identifier, ItemInteractionResult -> InteractionResult, RenderType -> RenderTypes.*MovingBlock(), MultiBufferSource -> com.simibubi.create.foundation.render.MultiBufferSource.
+- AllBlocks.java: BlockSoundSets, .setId(ResourceKey.create(Registries.BLOCK, id)).
+- AllBlockEntityTypes.java: new BlockEntityType<>(...).
+- CreatePhotomovementClient.java: DependentDeferredRegister.BlockEntityRenderers.registerRenderer on Dist.CLIENT.
+- PMConfigs.java: ModConfig.Type.SYNCED, dropped Bus.MOD.
+- HorizontalSolarGeneratorBlockEntity / SolarGeneratorBlockEntity / SolarWindmillBearingBlockEntity / SolarBearingContraption: isClientSide(), getOverworldClockTime(), getLightDampening(), getFloatOr/getIntOr/getBooleanOr defaults.
+- SolarSailBlock.java: PlacementHelpers.register returning IPlacementHelper, placeInLevel, DyeColor.getColor(stack), getRandom(), 4-arg getCloneItemStack, 5-arg fallOn/bounceOn.
+- SolarSailScenes.java: Items.BLUE_DYE -> Items.DYE.blue().
+- resources: pack.mcmeta [104,0]..[129,0], neoforge.mods.toml, 171 flat recipes, 101 items/*.json.

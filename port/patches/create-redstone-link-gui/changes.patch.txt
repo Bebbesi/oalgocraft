@@ -1,0 +1,19 @@
+create-redstone-link-gui 1.21.1-1.9.3 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25
+- Metadata: gradle.properties & META-INF/neoforge.mods.toml set to createredstonelinkgui 1.9.3-mc26.4
+- Removed absent optional compat: compat/emi/*, compat/frequency/{FrequencySymbolsBridge,LinkSymbolSwapMenu}; stubbed FrequencyCompat
+- CreateRedstoneLinkGUI.java: DependentDeferredRegister.createMenuScreens(MODID) in ClientOnlyInit
+- FrequencyPresetData.java: IAttachmentSerializer<FrequencyPresetData> with ValueInput/ValueOutput & ItemStack.OPTIONAL_CODEC; NeoForgeRegistries.Keys.ATTACHMENT_TYPES
+- FrequencyPresetHelper.java: CompoundTag.keySet() & getCompoundOrEmpty()
+- GhostRecipeSlot.java / AbstractLinkMenu.java / TinyRedstoneLinkMenu.java / VectorThrusterLinkMenu.java: ClickType->ContainerInput, Slot.Section, ClientPacketDistributor
+- OpenLinkMenuPayload.java / TinyLinkScreenSwapPayload.java: MenuProvider#writeClientSideData
+- CopyToPresetPayload.java / PasteFromPresetPayload.java: FrequencyPresetData.encode/decodeStackOptional
+- RedstoneLinkMovePayload.java: EnumProperty<Direction>, TagValueInput.create(...)
+- PayloadGuards.java: net.neoforged.neoforge.event.level.block.BreakBlockEvent
+- PresetSlotUpdatePayload.java / VoidLinkClaimPayload.java / VoidLinkConfigScreen.java: GameProfile.name()/.id(), ResolvableProfile.createResolved
+- PresetSyncPayload.java: kept PacketDistributor.sendToPlayer
+- PacketThrottle.java: net.minecraft.util.Util
+- RedstoneLinkMoveHandler.java: catnip.api.client.outliner.Outliner, LocalPlayer.sendOverlayMessage, ClientPacketDistributor
+- FrequencyHelper.java: catnip.api.data.Couple
+- BlockPreviewRenderer.java: removed GlStateManager/RenderSystem/Lighting/GuiGameElement; 2D Matrix3x2fStack + GuiGraphicsExtractor.item
+- AbstractLinkConfigScreen.java / VoidLinkConfigScreen.java / TinyRedstoneLinkConfigScreen.java / VectorThrusterLinkConfigScreen.java / RedstoneLinkConfigScreen.java / RedstoneLinkToggleWidget.java / FrequencyPresetPanel.java: GuiGraphicsExtractor, GuiPipeline.TEXTURED, 0xFF text alpha, extractBackground/extractRenderState/extractContents/extractLabels, SDL3 MouseButtonEvent, minecraft.gui.setScreen/screen()
+- AddonJEIPlugin.java: ClientPacketDistributor.sendToServer

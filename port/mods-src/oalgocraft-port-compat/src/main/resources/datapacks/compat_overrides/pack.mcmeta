@@ -1,0 +1,13 @@
+{
+  "pack": {
+    "description": "OalgoCraft MC 26.4 ported-mod base-suite compatibility overrides",
+    "min_format": [
+      104,
+      0
+    ],
+    "max_format": [
+      129,
+      0
+    ]
+  }
+}

@@ -1,0 +1,46 @@
+Summary of changes for create-aeronautics-mekanism-compatibility 0.1.21 -> MC 26.4 / NeoForge 26.4.0.32-beta / Mekanism 10.8.0 / Sable 2.0.7 / Java 25
+
+Non-mixin classes:
+- assembly/TeleporterFrequencyMoveSync.java: FrequencyType.TELEPORTER -> FrequencyTypes.TELEPORTER; FrequencyManager -> FrequencyLookup (deactivate/validateAndUpdate pass Level).
+- assembly/MekanismAssemblyMoveTracker.java: Ported to AcceptorCache, BufferedResourceTransmitter, DynamicBufferedResourceNetwork, FluidResource, ChemicalResource, LargeResourceStack, Transaction.openRoot(), getAmountAsLong()/getCapacityAsLong(), getLastType()/setLastType(), and TransactionContext.
+- network/CmcNetwork.java: FMLEnvironment.dist -> FMLEnvironment.getDist().
+- client/CmcClientSubLevelHelper.java: net.minecraft.client.renderer.rendertype.RenderType; Sheets.translucentCullBlockSheet() -> Sheets.translucentBlockItemSheet().
+- mounted/ChunkTicketPolicy.java: new ChunkPos(BlockPos) -> ChunkPos.containing(BlockPos); chunk.x/z -> chunk.x()/z().
+- mounted/miner/MountedScanBounds.java: getMinBuildHeight()/getMaxBuildHeight()-1 -> getMinY()/getMaxY().
+- mounted/miner/MountedDigitalMinerControllers.java: ChunkPos.containing/pack; refreshChunkTickets(null, level, pos).
+- mounted/miner/scan/SweepingTrailScanPlanner.java: chunk.x/z -> chunk.x()/z().
+- mounted/miner/scan/MountedMiningExecutor.java: Mekanism.worldTickHandler.fallbackItemCollector; wrapped in Transaction.openRoot() using cmc$canMine(level,...), cmc$getDrops(...,tx).items(), cmc$tryInsert(drops,tx), cmc$setReplace(...,tx) checking Enum.name()=="SUCCESS", cmc$tryAddOverflow(tx).
+- mounted/miner/scan/MountedTargetRules.java: miner.isReplaceTarget(ItemResource.of(state.getBlock().asItem())).
+- mounted/MountedDimensionalStabilizerTickets.java: refreshChunkTickets(null, level, pos).
+- mounted/MountedTeleporterTargeting.java: calculateProjectedEnergyCost takes boolean isPortable; GameProfile.getName() -> name().
+
+Common mixins (21 active):
+- AbstractAcceptorCacheAccessor.java: Target AcceptorCache.
+- DynamicBufferedNetworkAccessor.java: Removed 1-arg updateCapacity invoker (now public 0-arg); added TransactionContext to updateSaveShares.
+- BlockBoundingAssemblyMixin.java: getMainPos()/setMainLocationOffset(Vec3i); dimension().location() -> identifier().
+- BlockMekanismAssemblyMixin.java: onAdded(resultingLevel).
+- BlockTileAssemblyMixin.java: onAdded(resultingLevel).
+- ChemicalNetworkAssemblyMoveMixin.java: disperse(PressurizedTube, ChemicalResource, long); isRadioactive(RegistryAccess).
+- RadiationManagerAssemblyMoveMixin.java: dumpRadiation(Level, BlockPos, ChemicalResource, long); isRadioactive(RegistryAccess).
+- TransmitterContentsUpdateTagMixin.java: ValueInput signature; reads "stored"/"scale"/"energy" with FluidResource/ChemicalResource OPTIONAL_CODEC inside Transaction.
+- TileEntityBasicLaserMixin.java: Redirected ServerLevel.clip inside fireLaser(ServerLevel,int,TransactionContext).
+- TileEntityDigitalMinerAccessor.java: Updated invokers for ServerLevel + TransactionContext; setReplace returns Enum<?>; replaced add with tryInsert.
+- TileEntityDigitalMinerMixin.java: Added start(ServerLevel) hook; updated fillContainerOrConvert(TransactionContext) and tryMineBlock(ServerLevel, TransactionContext) descriptors.
+- TileEntityTeleporterMixin.java: ServerLevel.getEntitiesOfClass; TeleportTransition.PostTeleportTransition; calculateEnergyCost(...,Z)I; ChunkPos.containing; refreshChunkTickets(null,level,pos).
+- PacketPortableTeleporterTeleportMixin.java: ItemAccessUtils.playerHandAccess, FrequencyTypes.TELEPORTER, Capabilities.ENERGY + AutomatedEnergyHandler.manual, Transaction.openRoot(), TeleportTransition.DO_NOTHING, player.connection.resetFlyingTicks().
+- TileEntityTransmitterMixin.java: result.hit() != null, result.subHit().
+- TileEntityUpdateableMixin.java: TagValueOutput.createWithContext + writeReducedUpdatedTag + buildResult; ChunkPos.containing.
+- TileEntityWindGeneratorMixin.java: getMinY()/getMaxY().
+- CmcMixinPlugin.java: @SuppressWarnings("removal") on onLoad.
+- Unchanged/verified: BlockBoundingCollisionMixin, SubLevelAssemblyHelperMoveMixin, SubLevelPhysicsSystemMixin, TileEntityDimensionalStabilizerMixin, TileEntityTeleporterAccessor.
+
+Client mixins (9 active, 6 removed):
+- BlockBoundingMixin.java: Retargeted to TileEntityBoundingBlock.proxyShape; RenderChunkRegion -> RenderSectionRegion.
+- BlockTransmitterMixin.java: result.hit() != null, result.bounds().
+- PacketUpdateTileMixin.java: TagValueInput.create(ProblemReporter.DISCARDING, level.registryAccess(), tag).
+- SoundHandlerMixin.java: sound.resolve -> resolveAndSelectSound.
+- LaserParticleMixin.java: Extends Particle (TextureSheetParticle removed); retains ParticleSubLevelKickable; dropped legacy render/getRenderBoundingBox hooks.
+- RenderFluidTankMixin.java: Redirects TileEntityFluidTank.prevScale:F in extractRenderState.
+- RenderPressurizedTubeMixin.java: Uses ChemicalNetwork.getLastType() != null && !isEmpty() in shouldRenderTransmitter.
+- Unchanged/verified: GuiDigitalMinerMixin, RenderTransmitterBaseMixin.
+- Removed (obsolete 1.21.1 render API): MekanismRendererMixin, RenderEnergyCubeMixin, RenderLogisticalTransporterMixin, RenderMechanicalPipeMixin, RenderThermodynamicConductorMixin, RenderUniversalCableMixin.

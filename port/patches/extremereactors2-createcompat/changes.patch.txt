@@ -1,0 +1,7 @@
+Summary of key edits in work/w1-b7-extremereactors2-createcompat/:
+- Source: decompiled from ExtremeReactors2-CreateCompat-1.21.1-1.0.4.jar via toolchain/vineflower.jar; excluded datagen/.
+- client/ClientInitializer.java: @EventBusSubscriber(modid="er2create", value=Dist.CLIENT), ModelEvent.RegisterAdditional -> ModelEvent.RegisterStandalone.
+- gamecontent/CreateContent.java: ResourceLocation -> Identifier, new BlockEntityType<>(...), ResourceKey in withTabsBefore(...), partType.createBlock(variant, variant.getBlockProperties().setId(...)), BlockItem .setId(...).
+- gamecontent/displayLink/TurbineDisplaySourceEntity.java: Mth.clamp -> Math.clamp.
+- **/package-info.java: removed removed @MethodsReturnNonnullByDefault / @ParametersAreNonnullByDefault.
+- resources: extracted 61 JAR resources, pack.mcmeta [104,0]..[129,0], neoforge.mods.toml, 7 flat recipes, 7 recipe_unlocked arrays, 5 items/*.json.

@@ -1,0 +1,11 @@
+MC 26.4 Dynamic Lights (v1.9.3+mod) port summary:
+- Added NeoForge 26.4 entrypoint net.tschipcraft.dynamiclights.neoforge.Init
+- Dropped MidnightLib optional dependency and 3 empty midnightconfig en_us.json keys
+- Copied 257 singular data files, dropped legacy plural dirs and pre-26.4 overlays
+- Added META-INF/neoforge.mods.toml (side="BOTH", showAsDataPack=true, [26.4.0-beta,))
+- Added pack.mcmeta (min_format=[104,0], max_format=[129,0])
+- Migrated 102 predicate/advancement JSON files to MC 26.4 LootItemCondition schema:
+  * "condition" -> "type"
+  * "minecraft:reference" -> direct predicate ID string
+  * "minecraft:value_check" -> "minecraft:int_value_check", "range" -> "test"
+  * single-element advancement conditions.player arrays -> single condition object

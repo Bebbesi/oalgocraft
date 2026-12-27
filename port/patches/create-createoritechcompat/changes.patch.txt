@@ -1,0 +1,19 @@
+--- a/CreateOritechCompat.java
++++ b/CreateOritechCompat.java
+@@ -6,7 +6,6 @@
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.common.Mod;
+-import net.neoforged.fml.common.EventBusSubscriber.Bus;
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
+ import net.neoforged.neoforge.common.NeoForge;
+@@ -28,7 +27,7 @@
+    public void onServerStarting(ServerStartingEvent event) {
+    }
+ 
+-   @EventBusSubscriber(modid = "createoritechcompat", bus = Bus.MOD, value = Dist.CLIENT)
++   @EventBusSubscriber(modid = "createoritechcompat", value = Dist.CLIENT)
+    public static class ClientModEvents {
+       @SubscribeEvent
+       public static void onClientSetup(FMLClientSetupEvent event) {

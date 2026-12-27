@@ -1,0 +1,22 @@
+--- a/src/main/java/fr/shoqapik/beautifulcampfires/BeautifulCampfires.java
++++ b/src/main/java/fr/shoqapik/beautifulcampfires/BeautifulCampfires.java
+-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+-import net.minecraft.client.renderer.RenderType;
++import net.minecraft.world.level.block.entity.BlockEntityTypes;
++import net.neoforged.neoforge.event.BlockEntityTypeAddBlocksEvent;
+@@ -46,8 +46,2 @@
+-      for (Block block : CampfireBlocks.blockList) ItemBlockRenderTypes.setRenderLayer(block, RenderType.cutout());
++      modEventBus.addListener(this::addCampfireBlocks);
+-   private void remapEvent(@NotNull RegisterEvent event) { ... BlockEntityTypeMixin ... }
++   private void addCampfireBlocks(BlockEntityTypeAddBlocksEvent event) {
++      for (DeferredHolder<Block, ? extends Block> holder : CampfireBlocks.BLOCKS.getEntries()) {
++         event.modify(BlockEntityTypes.CAMPFIRE, holder.get());
++      }
++   }
+--- a/src/main/java/fr/shoqapik/beautifulcampfires/CampfireBlocks.java
++++ b/src/main/java/fr/shoqapik/beautifulcampfires/CampfireBlocks.java
++  Added .setId(...) / .useBlockDescriptionPrefix() and migrated SoundType -> BlockSoundSets.
+--- /dev/null
++++ b/src/main/resources/assets/beautifulcampfires/items/*.json (20 files)
+--- a/src/main/resources/data/beautifulcampfires/recipe/*.json (20 files)
++  Flattened {"item": "..."} / {"tag": "..."} to flat strings.

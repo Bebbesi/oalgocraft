@@ -1,0 +1,20 @@
+quantum-quarry-plus 1.1.0 (NeoForge 1.21.1) -> 1.1.0-mc26.4 (NeoForge 26.4.0.32-beta / Java 25 / Vulkan)
+====================================================================================================
+- Removed legacy 1.21 BiomeGlobeModel / BiomeGlobeModelGeometry / BiomeGlobeModelLoader / Models.java and dead WorldGen/RightClicked/Tick helpers.
+- QuantumQuarry.java: ModConfig.Type.COMMON -> LOCAL; removed unused ClientModEvents/bus=Bus.MOD.
+- Config.java: Identifier.parse, BuiltInRegistries.ITEM.getValue, defineListAllowEmpty(..., () -> "", ...), @EventBusSubscriber(modid="quantum_quarry").
+- ModBlocks.java / ModItems.java: DeferredRegister.Blocks.registerBlock (BlockSoundSets.STONE), DeferredRegister.Items.registerItem / registerSimpleBlockItem.
+- BlockEntities.java: new BlockEntityType<>(...).
+- DataComponents.java: DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, "quantum_quarry"), explicit <Set<ResourceKey<Biome>>>xmap.
+- Screens.java: @Mod(value="quantum_quarry", dist=Dist.CLIENT) + DependentDeferredRegister.createMenuScreens("quantum_quarry").
+- BlockCapabilities.java: Capabilities.Energy.BLOCK (quarry + miner proxy), Capabilities.Item.BLOCK.
+- Network.java + packets/*: Identifier, getInventory().getItem(i), context.enqueueWork on ChangeModeResponse.
+- MinerBlock.java: EnumProperty<Direction>, Orientation neighborChanged, affectNeighborsAfterRemoval.
+- QuarryBlock.java: 1-arg openMenu, affectNeighborsAfterRemoval, sendOverlayMessage.
+- QuarryBlockEntity.java: IMenuProviderExtension#writeClientSideData, SimpleEnergyHandler, WorldlyContainerWrapper, ValueInput/ValueOutput, getUpdateTag(HolderGetter.Provider), owner UUID persistence.
+- FindCore.java: Capabilities.Item/Fluid.BLOCK, ResourceHandler, ResourceHandlerUtil.insertStacking, Transaction.openRoot().
+- helpers/AlternateDimension/ChunkMiner.java: Identifier, addTicketWithRadius/removeTicketWithRadius, ChunkPos.x()/z(), getMinY()/getMaxY(), level.getBiome(samplePos), lookupOrThrow(Registries.BIOME).
+- Items: Item.Properties ctor, 5-arg appendHoverText, 4-arg inventoryTick, immutable HashSet copy on SnowGlobeItem, sendOverlayMessage, .identifier().
+- ScreenMenu.java: RegistryFriendlyByteBuf ctor, Slot.Section.{INPUT, INVENTORY, HOTBAR}, fixed pos.getZ() & setBiome(EMPTY) bugs.
+- Screen.java: GuiGraphicsExtractor, GuiPipeline.TEXTURED, 1-arg extractBackground/extractRenderState/extractLabels, KeyEvent, ClientPacketDistributor.sendToServer, int tooltip coords, 0xFF alpha text color.
+- Resources: 4 flat-string recipes; cleaned 3 dimension mock JSONs (removed seed:null); 5 items/*.json; blockstates expanded for powered=true/false; item display key thirdperson -> thirdperson_righthand; pack.mcmeta (104, [84..129]); neoforge.mods.toml ([13,), [26.4.0-beta,), [26.4,26.5)).

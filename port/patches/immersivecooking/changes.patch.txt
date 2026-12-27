@@ -1,0 +1,10 @@
+immersive_cooking 2.1.0 -> MC 26.4 / NeoForge 26.4.0.32-beta (Java 25, --release 25)
+- META-INF/neoforge.mods.toml: expanded placeholders, modId="immersive_cooking", version="2.1.0", loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)"
+- pack.mcmeta: min_format=104, max_format=129
+- Dropped datagen classes: crimson_twilight/immersive_cooking/data/*
+- Migrated 233 recipe_unlocked advancements (recipe -> recipes array), flattened recipes, generated items/*.json
+- ImmersiveCooking.java: FMLEnvironment.getDist()
+- ModRenderHandler.java: removed obsolete BlockColor/ItemColor/ItemBlockRenderTypes/RenderType
+- ItemFood.java: advancements.triggers.CriteriaTriggers, DataComponents.FOOD, getCraftingRemainder(), Prediction.SERVER_ONLY
+- FoodStuff.java: MobEffects.NAUSEA, Consumables + ApplyStatusEffectsConsumeEffect, .setId(ResourceKey)
+- BlockRegistry.java: .setId(ResourceKey) with Supplier<BlockBehaviour.Properties> for manualBlockRegistration

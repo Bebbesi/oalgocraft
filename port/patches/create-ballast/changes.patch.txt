@@ -1,0 +1,11 @@
+create-ballast (ballastmod 0.1.1) -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25
+- META-INF/neoforge.mods.toml: loaderVersion=[13,), neoforge=[26.4.0-beta,), minecraft=[26.4,26.5)
+- pack.mcmeta: min_format=[104,0], max_format=[129,0]
+- assets/ballastmod/items/ballast_stones.json: generated MC 26.4 item definition
+- data/ballastmod/recipe/ballast_stones.json: flattened 7 ingredient objects to strings
+- BallastBlocks.java: SoundType.GRAVEL -> BlockSoundSets.GRAVEL; PushReaction.DESTROY -> POPPED; 4-arg isViewBlocking; registerBlock(name, factory, Supplier)
+- BallastItems.java: added Item.Properties.setId(...)
+- BallastLayerBlock.java: removed CODEC; 8-arg updateShape; InteractionResult; isClientSide()/getRandom(); SoundEvents.GRAVEL.{break,place}Sound()
+- BallastBlockItem.java: moved appendHoverText with TooltipDisplay + Consumer<Component>; InteractionResult.SUCCESS; BallastItems.BALLAST_STONES_ITEM.get()
+- BallastMod.java: dropped EventBusSubscriber.Bus; removed DISPENSER_REGISTRY loop (data-driven in MC 26.4)
+- BallastDispenseBehavior.java: converted to static tryDispense helper

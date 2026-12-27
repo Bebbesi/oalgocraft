@@ -1,0 +1,8 @@
+aeroencasedpipe 1.0.8 -> MC 26.4 patch summary
+- Removed duplicate Envelope.java stub from src/main/java
+- Bulk: ResourceLocation -> Identifier, ponder/catnip package moves
+- AddonBlocks: BlockSoundSets.WOOL, mapColorFor(DyeColor), DeferredRegister.createBlocks/createItems + setId
+- AddonBlockEntityTypes: new BlockEntityType<>(factory, false, blocks)
+- EnvelopeEncasedPipeBlock: InteractionResult, DataComponents.DYE, getRandom(), add/drop Prediction.SERVER_ONLY, fallOn(double), bounceOn
+- EnvelopeEncasedPipeScenes: CreateFluidTank.fill(stack, false), Items.DYE.blue()
+- Resources: stripped UTF-8 BOM from 32 JSON files, normalized neoforge.mods.toml, pack.mcmeta [104,0]..[129,0], added items/*.json

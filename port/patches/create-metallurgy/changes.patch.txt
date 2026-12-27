@@ -1,0 +1,70 @@
+Create: Metallurgy (createmetallurgy 1.0.3-mc26.4) — Key Changes Summary
+=========================================================================
+
+Build / Metadata:
+- gradle.properties: mod_id=createmetallurgy, mod_version=1.0.3-mc26.4,
+  minecraft_version=26.4, neo_version=26.4.0.32-beta, org.gradle.daemon=false,
+  org.gradle.jvmargs=-Xmx3G.
+- build.gradle: net.neoforged.moddev 2.0.150, --release 25 (major 69),
+  compileOnly Create-Suite-26.4, JEI-Suite-26.4, Jade-mc26.4-NeoForge-26.4.1,
+  Registrate-MC26.4-1.6.0+nknown, sable-companion, mezz_config, conditional-mixin.
+- src/main/resources/META-INF/neoforge.mods.toml: loaderVersion="[13,)",
+  neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)", create="[6.0.7,)",
+  optional jei="[32.0.0,)", jade="[26.4.0,)".
+- src/main/resources/pack.mcmeta: min_format=[104,0], max_format=[129,0].
+- src/main/resources/META-INF/accesstransformer.cfg: cleared obsolete
+  RecipeProvider.getName() entry.
+- src/main/resources/createmetallurgy.mixins.json: JAVA_25, removed refmap,
+  moved LadleRendererChainConveyorMixin and LadleVisualChainConveyorMixin to "client".
+
+Removed / Excluded Files:
+- Deleted template placeholder dev/oalgocraft/port/.
+- Excluded data/** datagen Java (kept CMMetals.java, CMMods.java).
+- Excluded 7 *Generator.java blockstate datagen classes and worldgen/*.java.
+- Excluded compat/kubejs/** and kubejs.plugins.txt (no kubejs_create in 26.4).
+- Removed create_heat_js branches from AlloyingCategory, FoundryBasinCategory, MeltingCategory.
+
+Resources Normalized:
+- Merged src/generated/resources + src/main/resources (singular advancement/, loot_table/, recipe/, tags/).
+- Fixed 71 minecraft:recipe_unlocked advancements: "recipe" -> "recipes": [...].
+- Flattened 562 recipe ingredient JSON objects to string / "#tag".
+- Normalized 153 fluid recipe ingredients: neoforge:single "fluid" -> "ingredient".
+- Normalized 37 loot_table JSONs: "conditions":[...] -> "condition":{"type":...}.
+- Moved data/createmetallurgy/worldgen/configured_feature/wolframite_ore.json ->
+  data/createmetallurgy/worldgen/feature/wolframite_ore.json (flattened config & state).
+- Generated 102 assets/createmetallurgy/items/*.json item definitions.
+
+Java Source Migrations (189 Java files -> 259 compiled classes):
+- CreateMetallurgy.java: removed CMDatagen/CatnipServices/HeatJS/CreateJS;
+  isolated ClientTooltipInit and CMPartialModels.init()/CreateMetallurgyClient.loadClient()
+  behind FMLEnvironment.getDist() == Dist.CLIENT.
+- Registries (CMBlocks, CMItems, CMFluids, CMEntityTypes, CMRecipeTypes, CMParticleTypes, CMDamageTypes):
+  stripped datagen-only builders & Tags.Blocks/Items references; BlockSoundSets;
+  ExtendedFluidProperties + Fluid.Properties.randomTicking() + DispenseBehaviorIds.FILLED_BUCKET;
+  ClientRegistries.PARTICLE_PROVIDER; .toVanilla() on recipe serializers;
+  EntityType.Builder.clientTrackingRange/updateInterval; lookupOrThrow.
+- Transfer API & NBT: migrated IItemHandler/IFluidHandler/FluidTank/ItemStackHandler/FluidUtil
+  to ResourceHandler<ItemResource/FluidResource>, Capabilities.{Item,Fluid}.{BLOCK,ITEM,ENTITY},
+  CreateFluidTank, CreateItemStackHandler, CombinedResourceHandler, ItemAccessFluidHandler,
+  BucketResourceHandler, ResourceHandlerSlot, SnapshotJournal; Optional CompoundTag getters &
+  ItemStack/FluidStack codecs.
+- Blocks: onRemove -> affectNeighborsAfterRemoval, 8-arg updateShape,
+  neighborChanged(Orientation), 4-arg getAnalogOutputSignal, fallOn(double),
+  removed obsolete CODEC/codec(), fixed InteractionResult returns, removed client
+  AnimationTickHolder from BeltGrinderBlock, removed FluidType from TundishBlockEntity.
+- Fluids & Crucible & Casting (46 files via @cm-crucible): MoltenFluidType static helpers,
+  MoltenFluid BaseFlowingFluid, CrucibleBlock/BE/Item/Model/Renderer, FoundryTank/ItemHandler/
+  Data/ItemSlot/Recipes, CastingBlock/BE/FluidTank/Renderer/WithSpout/Recipes; fixed swapped
+  CASTING_BASIN/CASTING_TABLE BE types; FoundryData.bars joptsimple Strings.repeat -> String.repeat.
+- Compat / UI / Ponders / ChainConveyor Mixins (35 files via @cm-compat-ui):
+  JEI 32.4.0.8 categories/animations/elements/entity renderer, Jade 26.4.1 plugin/provider/loader,
+  Ponder scenes, FluidKeeperRequestScreen & LadleFilterScreen (zero GLFW/RenderSystem, SDL3,
+  GuiGraphicsExtractor, GuiPipeline.TEXTURED, 0xFF alpha text), LadleRendererChainConveyorMixin
+  (CreateSuperByteBuffer target + LocalVariableTable slots), LadleVisualChainConveyorMixin.
+- Renderers & Utils: CMDyeHelper (Blocks.STAINED_GLASS.pick), CMLang (CreateLangBuilder,
+  server-safe number formatting), CMFluidRenderHelper (Create FluidRenderer + GuiPipeline.TEXTURED),
+  TintedVertexBuilder (setLineWidth + setUv3 + setColor(int)), LadleRenderer (EntityRenderState +
+  SubmitNodeCollector), BeltGrinderRenderer/FoundryMixerRenderer/LabelingStationRenderer/
+  LightBulbRenderer/FaucetRenderer/TundishRenderer (Create RenderTypes + PoseStack.rotate).
+- Mixins: PackagerBlockEntityMixin (Transfer API), LadleChainConveyorBEMixin
+  (LadleItem.getFluidContained), LadleRendererChainConveyorMixin, LadleVisualChainConveyorMixin.

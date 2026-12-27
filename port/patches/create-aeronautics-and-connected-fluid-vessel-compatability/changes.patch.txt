@@ -1,0 +1,5 @@
+aeroconnectedfluidvessel 1.0.0 -> MC 26.4 patch summary
+- Bulk: ResourceLocation -> Identifier
+- SteamVentBlockMixin: onRemove -> affectNeighborsAfterRemoval(BlockState, ServerLevel, BlockPos, boolean); isClientSide -> isClientSide()
+- FluidVesselBoilerDataMixin: tag.getInt("SimVents") -> tag.getIntOr("SimVents", 0)
+- Resources: normalized neoforge.mods.toml, pack.mcmeta [104,0]..[129,0], mixin configs JAVA_25

@@ -1,0 +1,52 @@
+ModularBees 26.4-3.4-neoforge — Summary of Changes
+===================================================
+
+build.gradle
+- Configured Gradle 9.9.4 + ModDevGradle 2.0.150 + Java 25 (--release 25, major 69)
+- Dependencies: productivelib-26.4-0.2.0, productivebees-26.4-13.13.0, AE2-Suite-26.4 (includes glodium), JEI-Suite-26.4, KubeJS-Suite-26.4, CC-Suite-26.4, Mekanism-Suite-26.4
+- Excluded: datagen/**, mixins/NeoForgeClientXplatImplMixin.java, client/model/**, client/util/StandardItemTransform.java
+
+Core / Registry / Fluids / Dynamic Packs
+- ModularBees.java: ModConfig.Type.COMMON -> LOCAL; RegisterEvent split per registry; client-guarded TooltipHook + MENU_SCREENS; blockKey/itemKey helpers; FMLEnvironment.getDist()
+- MBRegistryHandler.java: standalone NeoForge 26.4 registry handler (Capabilities.{Item,Fluid,Energy}.BLOCK, single-fluid dragon_breath, explicit BlockEntityType registration)
+- MBSingletons.java: Item.Properties.setId(...) + repairable(TagKey) + single FluidDragonBreath
+- FluidDragonBreath.java: single-fluid BaseFlowingFluid (FluidType merged into Fluid.Properties)
+- BlockFluidDragonBreath.java: setId, noCollision, lightLevel(s -> 8), InsideBlockEffectApplier, MobEffects.INSTANT_DAMAGE
+- DyResourcePack.java / DyDataPack.java / MBPackSource.java: MetadataSectionType, PackMetadataSection.CLIENT_TYPE/SERVER_TYPE, InclusiveRange<PackFormat>, Pack.ResourcesSupplier.{openMetadata,openResources}
+
+Capabilities / Inventory / TileEntities
+- common/caps/{Item,Fluid,Energy}HandlerHost.java: ResourceHandler<ItemResource/FluidResource>, EnergyHandler
+- common/inventory/{SlotListener,TankListener,RandomAccessTank,ProxyItemInventory,ProxyFluidInventory}.java: Transfer API ResourceHandler
+- common/inventory/{MBItemInventory,MBBigItemInventory,MBFluidInventory,MBEnergyInventory}.java: ItemStacksResourceHandler, FluidStacksResourceHandler, SimpleEnergyHandler + ValueIO + Transaction helpers
+- TileMBBase.java: ValueInput/ValueOutput saveAdditional/loadAdditional (Base64 #upd sync), getUpdateTag(HolderGetter.Provider), level.isClientSide()
+- TileMBMachine.java, TileMBOverclocker.java, TileModularBeehive.java, TileModularCentrifuge.java, TileBeehive*.java, TileCentrifuge*.java, TileAENetworkHost.java, TileME*.java: Transfer API, ResourceHandlerUtil.move, ValueInput/ValueOutput, ServerLevel recipe access, ChunkPos.containing, Vec3.atCenterOf, TypedEntityData, IManagedGridNode.serialize/deserialize
+
+Blocks / Items / Containers / Utils
+- BlockMBBase.java: BlockSoundSets.WOOD, InteractionResult.TRY_WITH_EMPTY_HAND, createItem(name) with setId + useBlockDescriptionPrefix
+- BlockMBTileBase.java: affectNeighborsAfterRemoval
+- BlockMBGuiBase.java: public useWithoutItem/useItemOn, InteractionResult.SUCCESS
+- All 21 block subclasses: pass explicit registry id to hive/centrifuge/machine props; sendOverlayMessage (1-arg)
+- ItemMB.java / ItemMBBlock.java / ItemElectrode.java: MC 26.4 Item.Properties / remove final getDescriptionId override
+- ContainerMBBase.java / MBInventorySlot.java / DisplaySlot.java / MBGuiHandler.java / ContainerME*.java: ResourceHandlerSlot, Slot.Section, StackCopySlot.setStackCopy, Inventory.INVENTORY_SIZE, MenuProvider.writeClientSideData, Paras.getInt/getBoolean/get(Class)
+- GameUtil.java: UNLIMITED_ITEM_CODEC (BuiltInRegistries.ITEM.holderByNameCodec()), ItemAccess.forStack empty guard, ValueIO item/fluid list helpers
+- BeeTable.java: instance-scoped entityCache (fixes static Entity/Level leak), ServerLevel recipe lookup, TypedEntityData
+- RotorBlocks.java: EnumProperty<Direction>
+- CombCentrifugeLookup.java / ElectrodeRecipe.java / TreaterRecipe.java: RecipeSerializer record, MC 26.4 Recipe methods, ServerStoppedEvent cache clears
+- TooltipHook.java: RecipesReceivedEvent + ClientPlayerNetworkEvent.LoggingOut clear + getClientRecipes()
+
+Client / GUI / Models / JEI / Mixins
+- MBClientRegistryHandler.java / AEXClientLoader.java: DependentDeferredRegister.createMenuScreens, RegisterFluidModelsEvent, IClientFluidExtensions
+- PicData.java: zero GL11/Tesselator/BufferUploader/GameRenderer; uses GuiGraphicsExtractor.blit(GuiPipeline.TEXTURED, ...)
+- MBBaseGui.java + 12 MB*/ME* GUI classes: GuiGraphicsExtractor, 0xFF404040 text color, 5-arg super dimensions, renderOnly element list, extractRenderState/extractBackground/extractLabels
+- Elements ({Bee,FluidTank,Energy,Process}Display, IconButton): extractRenderState / extractContents, graphics.mouseX()/mouseY(), FluidModel sprite rendering, BeeRenderer 26.4
+- JEIPlugin.java / GhostSlotHandler.java / MBElectrodeCategory.java / MBTreaterCategory.java: RecipeMap from TooltipHook, getLeftPos/getTopPos, graphics.text
+- ModelManagerMixin.java: PreparableReloadListener$SharedState reload signature (require = 0)
+- AbstractContainerScreenMixin.java: extractSlotContents (require = 0), graphics.item/itemDecorations
+- META-INF/accesstransformer.cfg: removed obsolete TextureAtlas.width/height
+
+Assets & Data
+- assets/modularbees/models/block/*.json: converted 19 modularbees:connect_model models to vanilla minecraft:block/cube
+- assets/modularbees/items/*.json: added 30 MC 26.4 item definitions
+- data/modularbees/advancement/**/*.json: converted all 30 minecraft:recipe_unlocked triggers from "recipe" string to "recipes": [...] array
+- data/modularbees/recipe/**/*.json: converted crafting, treater_food, smithing_transform, bottler, and centrifuge recipes to MC 26.4 / ProductiveBees 26.4 flat-string schema
+- data/c/tags/fluid/dragon_breath.json: removed obsolete modularbees:dragon_breath_flow

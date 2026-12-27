@@ -1,0 +1,855 @@
+--- a/ae2extras\AE2Extras.java
++++ b/ae2extras\AE2Extras.java
+@@ -1,6 +1,11 @@
+ package tfar.ae2extras;
+ 
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.world.item.Item;
++import net.minecraft.world.level.block.Block;
++import net.minecraft.world.level.block.state.BlockBehaviour;
+ import org.slf4j.Logger;
+ import org.slf4j.LoggerFactory;
+ 
+@@ -12,7 +17,19 @@
+    public static void init() {
+    }
+ 
+-   public static ResourceLocation id(String id) {
+-      return ResourceLocation.fromNamespaceAndPath("ae2extras", id);
++   public static Identifier id(String id) {
++      return Identifier.fromNamespaceAndPath(MOD_ID, id);
++   }
++
++   public static BlockBehaviour.Properties blockProps(String id) {
++      return BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, id(id)));
++   }
++
++   public static Item.Properties itemProps(String id) {
++      return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id(id)));
++   }
++
++   public static Item.Properties noStackProps(String id) {
++      return itemProps(id).stacksTo(1);
+    }
+ }
+--- a/ae2extras\AE2ExtrasNeoforge.java
++++ b/ae2extras\AE2ExtrasNeoforge.java
+@@ -15,7 +15,6 @@
+ import java.util.function.Supplier;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.world.item.Item;
+-import net.minecraft.world.item.Item.Properties;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.neoforged.bus.api.IEventBus;
+@@ -25,7 +24,6 @@
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+ import net.neoforged.neoforge.registries.RegisterEvent;
+ import tfar.ae2extras.client.AE2ExtrasStorageCellModels;
+-import tfar.ae2extras.datagen.ModDatagen;
+ import tfar.ae2extras.init.AE2ExtrasItems;
+ import tfar.ae2extras.init.ModBlocks;
+ import tfar.ae2extras.init.ModMenuTypes;
+@@ -39,169 +37,159 @@
+    public static final int KILO = 1024;
+    public static final int MEGA = 1048576;
+ 
+-   public static Item createItemCell(Item cellComponent, float idleDrain, int megaBytes) {
+-      return new BasicStorageCell(noStack(), idleDrain, 1024 * megaBytes, 8192 * megaBytes, 63, AEKeyType.items());
++   public static Item createItemCell(String id, Item cellComponent, float idleDrain, int megaBytes) {
++      return new BasicStorageCell(AE2Extras.noStackProps(id), idleDrain, 1024 * megaBytes, 8192 * megaBytes, 63, AEKeyType.items());
+    }
+ 
+-   public static Item createMonoItemCell(StorageTier tier, Supplier<Item> cell) {
+-      return new MonoStorageCellItem(noStack(), tier.idleDrain(), tier.bytes() / 1024, 1, 1, AEKeyType.items());
++   public static Item createMonoItemCell(String id, StorageTier tier, Supplier<Item> cell) {
++      return new MonoStorageCellItem(AE2Extras.noStackProps(id), tier.idleDrain(), tier.bytes() / 1024, 1, 1, AEKeyType.items());
+    }
+ 
+-   public static Item createFluidCell(Item cellComponent, float idleDrain, int megaBytes) {
+-      return new BasicStorageCell(noStack(), idleDrain, 1024 * megaBytes, 8192 * megaBytes, 63, AEKeyType.fluids());
++   public static Item createFluidCell(String id, Item cellComponent, float idleDrain, int megaBytes) {
++      return new BasicStorageCell(AE2Extras.noStackProps(id), idleDrain, 1024 * megaBytes, 8192 * megaBytes, 63, AEKeyType.fluids());
+    }
+ 
+-   public static Item createMonoFluidCell(StorageTier tier, Supplier<Item> cell) {
+-      return new MonoStorageCellItem(noStack(), tier.idleDrain(), tier.bytes() / 1024, 1, 1, AEKeyType.fluids());
++   public static Item createMonoFluidCell(String id, StorageTier tier, Supplier<Item> cell) {
++      return new MonoStorageCellItem(AE2Extras.noStackProps(id), tier.idleDrain(), tier.bytes() / 1024, 1, 1, AEKeyType.fluids());
+    }
+ 
+-   public static PortableCellItem makePortableItemCell(StorageTier tier) {
+-      return new PortableCellExItem(AEKeyType.items(), 63 - tier.index() * 9, MEStorageMenu.PORTABLE_ITEM_CELL_TYPE, tier, noStack(), 14540253);
++   public static PortableCellItem makePortableItemCell(String id, StorageTier tier) {
++      return new PortableCellExItem(AEKeyType.items(), 63 - tier.index() * 9, MEStorageMenu.PORTABLE_ITEM_CELL_TYPE, tier, AE2Extras.noStackProps(id), 14540253);
+    }
+ 
+-   public static PortableCellItem makePortableFluidCell(StorageTier tier) {
+-      return new PortableCellExItem(AEKeyType.fluids(), 18, MEStorageMenu.PORTABLE_FLUID_CELL_TYPE, tier, noStack(), 16739638);
+-   }
+-
+-   public static Properties noStack() {
+-      return new Properties().stacksTo(1);
++   public static PortableCellItem makePortableFluidCell(String id, StorageTier tier) {
++      return new PortableCellExItem(AEKeyType.fluids(), 18, MEStorageMenu.PORTABLE_FLUID_CELL_TYPE, tier, AE2Extras.noStackProps(id), 16739638);
+    }
+ 
+    public AE2ExtrasNeoforge(IEventBus bus) {
+-      bus.addListener(this::blocks);
+-      bus.addListener(ModDatagen::gather);
++      bus.addListener(this::register);
+       bus.addListener(this::common);
+       bus.addListener(this::network);
+       bus.addListener(this::addBlocks);
+    }
+ 
+    private void common(FMLCommonSetupEvent e) {
+-      Class<CraftingBlockEntity> entityClass = CraftingBlockEntity.class;
+-      Class<EnergyCellBlockEntity> energyCellClass = EnergyCellBlockEntity.class;
+-      BlockEntityType<CraftingBlockEntity> craftingStorage = AEBlockEntities.CRAFTING_STORAGE.get();
+-      ModBlocks.CRAFTING_STORAGE_1M.setBlockEntity(entityClass, craftingStorage, null, null);
+-      ModBlocks.CRAFTING_STORAGE_4M.setBlockEntity(entityClass, craftingStorage, null, null);
+-      ModBlocks.CRAFTING_STORAGE_16M.setBlockEntity(entityClass, craftingStorage, null, null);
+-      ModBlocks.CRAFTING_STORAGE_64M.setBlockEntity(entityClass, craftingStorage, null, null);
+-      BlockEntityType<EnergyCellBlockEntity> energyCell = AEBlockEntities.ENERGY_CELL.get();
+-      ModBlocks.DENSER_ENERGY_CELL.setBlockEntity(energyCellClass, energyCell, null, null);
+-      ModBlocks.DENSEST_ENERGY_CELL.setBlockEntity(energyCellClass, energyCell, null, null);
+-      AE2ExtrasStorageCellModels.init();
+-      this.handleUpgrades();
++      e.enqueueWork(() -> {
++         Class<CraftingBlockEntity> entityClass = CraftingBlockEntity.class;
++         Class<EnergyCellBlockEntity> energyCellClass = EnergyCellBlockEntity.class;
++         BlockEntityType<CraftingBlockEntity> craftingStorage = AEBlockEntities.CRAFTING_STORAGE.get();
++         ModBlocks.CRAFTING_STORAGE_1M.setBlockEntity(entityClass, craftingStorage, null, null);
++         ModBlocks.CRAFTING_STORAGE_4M.setBlockEntity(entityClass, craftingStorage, null, null);
++         ModBlocks.CRAFTING_STORAGE_16M.setBlockEntity(entityClass, craftingStorage, null, null);
++         ModBlocks.CRAFTING_STORAGE_64M.setBlockEntity(entityClass, craftingStorage, null, null);
++         BlockEntityType<EnergyCellBlockEntity> energyCell = AEBlockEntities.ENERGY_CELL.get();
++         ModBlocks.DENSER_ENERGY_CELL.setBlockEntity(energyCellClass, energyCell, null, null);
++         ModBlocks.DENSEST_ENERGY_CELL.setBlockEntity(energyCellClass, energyCell, null, null);
++         AE2ExtrasStorageCellModels.init();
++         this.handleUpgrades();
++      });
++   }
++
++   private void handleUpgrades() {
++      String storageCellGroup = GuiText.StorageCells.getTranslationKey();
++      String portableCellGroup = GuiText.PortableCells.getTranslationKey();
++      var itemCells = List.of(AE2ExtrasItems.ITEM_CELL_1M, AE2ExtrasItems.ITEM_CELL_4M, AE2ExtrasItems.ITEM_CELL_16M, AE2ExtrasItems.ITEM_CELL_64M);
++      for (Item cell : itemCells) {
++         Upgrades.add(AEItems.FUZZY_CARD, cell, 1, storageCellGroup);
++         Upgrades.add(AEItems.INVERTER_CARD, cell, 1, storageCellGroup);
++         Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, cell, 1, storageCellGroup);
++         Upgrades.add(AEItems.VOID_CARD, cell, 1, storageCellGroup);
++      }
++      var fluidCells = List.of(AE2ExtrasItems.FLUID_CELL_1M, AE2ExtrasItems.FLUID_CELL_4M, AE2ExtrasItems.FLUID_CELL_16M, AE2ExtrasItems.FLUID_CELL_64M);
++      for (Item cell : fluidCells) {
++         Upgrades.add(AEItems.INVERTER_CARD, cell, 1, storageCellGroup);
++         Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, cell, 1, storageCellGroup);
++         Upgrades.add(AEItems.VOID_CARD, cell, 1, storageCellGroup);
++      }
++      var portableItem = List.of(AE2ExtrasItems.PORTABLE_ITEM_CELL_1M, AE2ExtrasItems.PORTABLE_ITEM_CELL_4M, AE2ExtrasItems.PORTABLE_ITEM_CELL_16M, AE2ExtrasItems.PORTABLE_ITEM_CELL_64M);
++      for (PortableCellItem cell : portableItem) {
++         Upgrades.add(AEItems.FUZZY_CARD, cell, 1, portableCellGroup);
++         Upgrades.add(AEItems.INVERTER_CARD, cell, 1, portableCellGroup);
++         Upgrades.add(AEItems.ENERGY_CARD, cell, 2, portableCellGroup);
++         Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, cell, 1, portableCellGroup);
++         Upgrades.add(AEItems.VOID_CARD, cell, 1, portableCellGroup);
++      }
++      var portableFluid = List.of(AE2ExtrasItems.PORTABLE_FLUID_CELL_1M, AE2ExtrasItems.PORTABLE_FLUID_CELL_4M, AE2ExtrasItems.PORTABLE_FLUID_CELL_16M, AE2ExtrasItems.PORTABLE_FLUID_CELL_64M);
++      for (PortableCellItem cell : portableFluid) {
++         Upgrades.add(AEItems.INVERTER_CARD, cell, 1, portableCellGroup);
++         Upgrades.add(AEItems.ENERGY_CARD, cell, 2, portableCellGroup);
++         Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, cell, 1, portableCellGroup);
++         Upgrades.add(AEItems.VOID_CARD, cell, 1, portableCellGroup);
++      }
++      for (Item cell : AE2ExtrasItems.monoCells()) {
++         Upgrades.add(AEItems.VOID_CARD, cell, 1, storageCellGroup);
++      }
+    }
+ 
+    void addBlocks(BlockEntityTypeAddBlocksEvent event) {
+       event.modify(
+          AEBlockEntities.CRAFTING_STORAGE.get(),
+-         new Block[]{ModBlocks.CRAFTING_STORAGE_1M, ModBlocks.CRAFTING_STORAGE_4M, ModBlocks.CRAFTING_STORAGE_16M, ModBlocks.CRAFTING_STORAGE_64M}
++         ModBlocks.CRAFTING_STORAGE_1M, ModBlocks.CRAFTING_STORAGE_4M, ModBlocks.CRAFTING_STORAGE_16M, ModBlocks.CRAFTING_STORAGE_64M
+       );
+-      event.modify(AEBlockEntities.ENERGY_CELL.get(), new Block[]{ModBlocks.DENSER_ENERGY_CELL, ModBlocks.DENSEST_ENERGY_CELL});
++      event.modify(AEBlockEntities.ENERGY_CELL.get(), ModBlocks.DENSER_ENERGY_CELL, ModBlocks.DENSEST_ENERGY_CELL);
+    }
+ 
+    void network(RegisterPayloadHandlersEvent event) {
+       PacketHandler.registerPackets(event);
+    }
+ 
+-   void handleUpgrades() {
+-      String storageCellGroup = GuiText.StorageCells.getTranslationKey();
+-      String portableCellGroup = GuiText.PortableCells.getTranslationKey();
+-
+-      for (Item itemCell : List.of(AE2ExtrasItems.ITEM_CELL_1M, AE2ExtrasItems.ITEM_CELL_4M, AE2ExtrasItems.ITEM_CELL_16M, AE2ExtrasItems.ITEM_CELL_64M)) {
+-         Upgrades.add(AEItems.FUZZY_CARD, itemCell, 1, storageCellGroup);
+-         Upgrades.add(AEItems.INVERTER_CARD, itemCell, 1, storageCellGroup);
+-         Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, itemCell, 1, storageCellGroup);
+-         Upgrades.add(AEItems.VOID_CARD, itemCell, 1, storageCellGroup);
+-      }
+-
+-      for (Item fluidCell : List.of(AE2ExtrasItems.FLUID_CELL_1M, AE2ExtrasItems.FLUID_CELL_4M, AE2ExtrasItems.FLUID_CELL_16M, AE2ExtrasItems.FLUID_CELL_64M)) {
+-         Upgrades.add(AEItems.INVERTER_CARD, fluidCell, 1, storageCellGroup);
+-         Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, fluidCell, 1, storageCellGroup);
+-         Upgrades.add(AEItems.VOID_CARD, fluidCell, 1, storageCellGroup);
+-      }
+-
+-      for (PortableCellItem portableCell : List.of(
+-         AE2ExtrasItems.PORTABLE_ITEM_CELL_1M,
+-         AE2ExtrasItems.PORTABLE_ITEM_CELL_4M,
+-         AE2ExtrasItems.PORTABLE_ITEM_CELL_16M,
+-         AE2ExtrasItems.PORTABLE_ITEM_CELL_64M
+-      )) {
+-         Upgrades.add(AEItems.FUZZY_CARD, portableCell, 1, portableCellGroup);
+-         Upgrades.add(AEItems.INVERTER_CARD, portableCell, 1, portableCellGroup);
+-         Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, portableCell, 1, portableCellGroup);
+-         Upgrades.add(AEItems.VOID_CARD, portableCell, 1, portableCellGroup);
+-         Upgrades.add(AEItems.ENERGY_CARD, portableCell, 2, portableCellGroup);
+-      }
+-
+-      for (PortableCellItem portableFluidCell : List.of(
+-         AE2ExtrasItems.PORTABLE_FLUID_CELL_1M,
+-         AE2ExtrasItems.PORTABLE_FLUID_CELL_4M,
+-         AE2ExtrasItems.PORTABLE_FLUID_CELL_16M,
+-         AE2ExtrasItems.PORTABLE_FLUID_CELL_64M
+-      )) {
+-         Upgrades.add(AEItems.INVERTER_CARD, portableFluidCell, 1, portableCellGroup);
+-         Upgrades.add(AEItems.EQUAL_DISTRIBUTION_CARD, portableFluidCell, 1, portableCellGroup);
+-         Upgrades.add(AEItems.VOID_CARD, portableFluidCell, 1, portableCellGroup);
+-         Upgrades.add(AEItems.ENERGY_CARD, portableFluidCell, 2, portableCellGroup);
+-      }
+-
+-      for (Item monocell : AE2ExtrasItems.monoCells()) {
+-         Upgrades.add(AEItems.VOID_CARD, monocell, 1, storageCellGroup);
+-      }
+-   }
+-
+-   private void blocks(RegisterEvent event) {
+-      event.register(Registries.BLOCK, AE2Extras.id("1m_crafting_storage"), () -> ModBlocks.CRAFTING_STORAGE_1M);
+-      event.register(Registries.BLOCK, AE2Extras.id("4m_crafting_storage"), () -> ModBlocks.CRAFTING_STORAGE_4M);
+-      event.register(Registries.BLOCK, AE2Extras.id("16m_crafting_storage"), () -> ModBlocks.CRAFTING_STORAGE_16M);
+-      event.register(Registries.BLOCK, AE2Extras.id("64m_crafting_storage"), () -> ModBlocks.CRAFTING_STORAGE_64M);
+-      event.register(Registries.BLOCK, AE2Extras.id("denser_energy_cell"), () -> ModBlocks.DENSER_ENERGY_CELL);
+-      event.register(Registries.BLOCK, AE2Extras.id("densest_energy_cell"), () -> ModBlocks.DENSEST_ENERGY_CELL);
+-      event.register(Registries.ITEM, ModBlocks.CRAFTING_STORAGE_1M.getRegistryName(), () -> AE2ExtrasItems.CRAFTING_STORAGE_1M);
+-      event.register(Registries.ITEM, ModBlocks.CRAFTING_STORAGE_4M.getRegistryName(), () -> AE2ExtrasItems.CRAFTING_STORAGE_4M);
+-      event.register(Registries.ITEM, ModBlocks.CRAFTING_STORAGE_16M.getRegistryName(), () -> AE2ExtrasItems.CRAFTING_STORAGE_16M);
+-      event.register(Registries.ITEM, ModBlocks.CRAFTING_STORAGE_64M.getRegistryName(), () -> AE2ExtrasItems.CRAFTING_STORAGE_64M);
+-      event.register(Registries.ITEM, ModBlocks.DENSER_ENERGY_CELL.getRegistryName(), () -> AE2ExtrasItems.DENSER_ENERGY_CELL);
+-      event.register(Registries.ITEM, ModBlocks.DENSEST_ENERGY_CELL.getRegistryName(), () -> AE2ExtrasItems.DENSEST_ENERGY_CELL);
+-      event.register(Registries.ITEM, AE2Extras.id("cell_component_1m"), () -> AE2ExtrasItems.CELL_COMPONENT_1M);
+-      event.register(Registries.ITEM, AE2Extras.id("cell_component_4m"), () -> AE2ExtrasItems.CELL_COMPONENT_4M);
+-      event.register(Registries.ITEM, AE2Extras.id("cell_component_16m"), () -> AE2ExtrasItems.CELL_COMPONENT_16M);
+-      event.register(Registries.ITEM, AE2Extras.id("cell_component_64m"), () -> AE2ExtrasItems.CELL_COMPONENT_64M);
+-      event.register(Registries.ITEM, AE2Extras.id("item_storage_cell_1m"), () -> AE2ExtrasItems.ITEM_CELL_1M);
+-      event.register(Registries.ITEM, AE2Extras.id("item_storage_cell_4m"), () -> AE2ExtrasItems.ITEM_CELL_4M);
+-      event.register(Registries.ITEM, AE2Extras.id("item_storage_cell_16m"), () -> AE2ExtrasItems.ITEM_CELL_16M);
+-      event.register(Registries.ITEM, AE2Extras.id("item_storage_cell_64m"), () -> AE2ExtrasItems.ITEM_CELL_64M);
+-      event.register(Registries.ITEM, AE2Extras.id("fluid_storage_cell_1m"), () -> AE2ExtrasItems.FLUID_CELL_1M);
+-      event.register(Registries.ITEM, AE2Extras.id("fluid_storage_cell_4m"), () -> AE2ExtrasItems.FLUID_CELL_4M);
+-      event.register(Registries.ITEM, AE2Extras.id("fluid_storage_cell_16m"), () -> AE2ExtrasItems.FLUID_CELL_16M);
+-      event.register(Registries.ITEM, AE2Extras.id("fluid_storage_cell_64m"), () -> AE2ExtrasItems.FLUID_CELL_64M);
+-      event.register(Registries.ITEM, AE2Extras.id("portable_item_cell_1m"), () -> AE2ExtrasItems.PORTABLE_ITEM_CELL_1M);
+-      event.register(Registries.ITEM, AE2Extras.id("portable_item_cell_4m"), () -> AE2ExtrasItems.PORTABLE_ITEM_CELL_4M);
+-      event.register(Registries.ITEM, AE2Extras.id("portable_item_cell_16m"), () -> AE2ExtrasItems.PORTABLE_ITEM_CELL_16M);
+-      event.register(Registries.ITEM, AE2Extras.id("portable_item_cell_64m"), () -> AE2ExtrasItems.PORTABLE_ITEM_CELL_64M);
+-      event.register(Registries.ITEM, AE2Extras.id("portable_fluid_cell_1m"), () -> AE2ExtrasItems.PORTABLE_FLUID_CELL_1M);
+-      event.register(Registries.ITEM, AE2Extras.id("portable_fluid_cell_4m"), () -> AE2ExtrasItems.PORTABLE_FLUID_CELL_4M);
+-      event.register(Registries.ITEM, AE2Extras.id("portable_fluid_cell_16m"), () -> AE2ExtrasItems.PORTABLE_FLUID_CELL_16M);
+-      event.register(Registries.ITEM, AE2Extras.id("portable_fluid_cell_64m"), () -> AE2ExtrasItems.PORTABLE_FLUID_CELL_64M);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_1k"), () -> AE2ExtrasItems.MONO_ITEM_CELL_1K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_4k"), () -> AE2ExtrasItems.MONO_ITEM_CELL_4K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_16k"), () -> AE2ExtrasItems.MONO_ITEM_CELL_16K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_64k"), () -> AE2ExtrasItems.MONO_ITEM_CELL_64K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_256k"), () -> AE2ExtrasItems.MONO_ITEM_CELL_256K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_1m"), () -> AE2ExtrasItems.MONO_ITEM_CELL_1M);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_4m"), () -> AE2ExtrasItems.MONO_ITEM_CELL_4M);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_16m"), () -> AE2ExtrasItems.MONO_ITEM_CELL_16M);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_item_cell_64m"), () -> AE2ExtrasItems.MONO_ITEM_CELL_64M);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_1k"), () -> AE2ExtrasItems.MONO_FLUID_CELL_1K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_4k"), () -> AE2ExtrasItems.MONO_FLUID_CELL_4K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_16k"), () -> AE2ExtrasItems.MONO_FLUID_CELL_16K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_64k"), () -> AE2ExtrasItems.MONO_FLUID_CELL_64K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_256k"), () -> AE2ExtrasItems.MONO_FLUID_CELL_256K);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_1m"), () -> AE2ExtrasItems.MONO_FLUID_CELL_1M);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_4m"), () -> AE2ExtrasItems.MONO_FLUID_CELL_4M);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_16m"), () -> AE2ExtrasItems.MONO_FLUID_CELL_16M);
+-      event.register(Registries.ITEM, AE2Extras.id("mono_fluid_cell_64m"), () -> AE2ExtrasItems.MONO_FLUID_CELL_64M);
+-      event.register(Registries.CREATIVE_MODE_TAB, AE2Extras.id("tab"), () -> AE2ExtrasItems.TAB);
+-      event.register(Registries.MENU, AE2Extras.id("mono_cell"), () -> ModMenuTypes.MONO_CELL);
++   private void register(RegisterEvent event) {
++      event.register(Registries.BLOCK, helper -> {
++         helper.register(AE2Extras.id("1m_cpu_crafting_storage"), ModBlocks.CRAFTING_STORAGE_1M);
++         helper.register(AE2Extras.id("4m_cpu_crafting_storage"), ModBlocks.CRAFTING_STORAGE_4M);
++         helper.register(AE2Extras.id("16m_cpu_crafting_storage"), ModBlocks.CRAFTING_STORAGE_16M);
++         helper.register(AE2Extras.id("64m_cpu_crafting_storage"), ModBlocks.CRAFTING_STORAGE_64M);
++         helper.register(AE2Extras.id("denser_energy_cell"), ModBlocks.DENSER_ENERGY_CELL);
++         helper.register(AE2Extras.id("densest_energy_cell"), ModBlocks.DENSEST_ENERGY_CELL);
++      });
++      event.register(Registries.ITEM, helper -> {
++         helper.register(AE2Extras.id("1m_cpu_crafting_storage"), AE2ExtrasItems.CRAFTING_STORAGE_1M);
++         helper.register(AE2Extras.id("4m_cpu_crafting_storage"), AE2ExtrasItems.CRAFTING_STORAGE_4M);
++         helper.register(AE2Extras.id("16m_cpu_crafting_storage"), AE2ExtrasItems.CRAFTING_STORAGE_16M);
++         helper.register(AE2Extras.id("64m_cpu_crafting_storage"), AE2ExtrasItems.CRAFTING_STORAGE_64M);
++         helper.register(AE2Extras.id("denser_energy_cell"), AE2ExtrasItems.DENSER_ENERGY_CELL);
++         helper.register(AE2Extras.id("densest_energy_cell"), AE2ExtrasItems.DENSEST_ENERGY_CELL);
++         helper.register(AE2Extras.id("cell_component_1m"), AE2ExtrasItems.CELL_COMPONENT_1M);
++         helper.register(AE2Extras.id("cell_component_4m"), AE2ExtrasItems.CELL_COMPONENT_4M);
++         helper.register(AE2Extras.id("cell_component_16m"), AE2ExtrasItems.CELL_COMPONENT_16M);
++         helper.register(AE2Extras.id("cell_component_64m"), AE2ExtrasItems.CELL_COMPONENT_64M);
++         helper.register(AE2Extras.id("item_storage_cell_1m"), AE2ExtrasItems.ITEM_CELL_1M);
++         helper.register(AE2Extras.id("item_storage_cell_4m"), AE2ExtrasItems.ITEM_CELL_4M);
++         helper.register(AE2Extras.id("item_storage_cell_16m"), AE2ExtrasItems.ITEM_CELL_16M);
++         helper.register(AE2Extras.id("item_storage_cell_64m"), AE2ExtrasItems.ITEM_CELL_64M);
++         helper.register(AE2Extras.id("fluid_storage_cell_1m"), AE2ExtrasItems.FLUID_CELL_1M);
++         helper.register(AE2Extras.id("fluid_storage_cell_4m"), AE2ExtrasItems.FLUID_CELL_4M);
++         helper.register(AE2Extras.id("fluid_storage_cell_16m"), AE2ExtrasItems.FLUID_CELL_16M);
++         helper.register(AE2Extras.id("fluid_storage_cell_64m"), AE2ExtrasItems.FLUID_CELL_64M);
++         helper.register(AE2Extras.id("portable_item_cell_1m"), AE2ExtrasItems.PORTABLE_ITEM_CELL_1M);
++         helper.register(AE2Extras.id("portable_item_cell_4m"), AE2ExtrasItems.PORTABLE_ITEM_CELL_4M);
++         helper.register(AE2Extras.id("portable_item_cell_16m"), AE2ExtrasItems.PORTABLE_ITEM_CELL_16M);
++         helper.register(AE2Extras.id("portable_item_cell_64m"), AE2ExtrasItems.PORTABLE_ITEM_CELL_64M);
++         helper.register(AE2Extras.id("portable_fluid_cell_1m"), AE2ExtrasItems.PORTABLE_FLUID_CELL_1M);
++         helper.register(AE2Extras.id("portable_fluid_cell_4m"), AE2ExtrasItems.PORTABLE_FLUID_CELL_4M);
++         helper.register(AE2Extras.id("portable_fluid_cell_16m"), AE2ExtrasItems.PORTABLE_FLUID_CELL_16M);
++         helper.register(AE2Extras.id("portable_fluid_cell_64m"), AE2ExtrasItems.PORTABLE_FLUID_CELL_64M);
++         helper.register(AE2Extras.id("mono_item_cell_1k"), AE2ExtrasItems.MONO_ITEM_CELL_1K);
++         helper.register(AE2Extras.id("mono_item_cell_4k"), AE2ExtrasItems.MONO_ITEM_CELL_4K);
++         helper.register(AE2Extras.id("mono_item_cell_16k"), AE2ExtrasItems.MONO_ITEM_CELL_16K);
++         helper.register(AE2Extras.id("mono_item_cell_64k"), AE2ExtrasItems.MONO_ITEM_CELL_64K);
++         helper.register(AE2Extras.id("mono_item_cell_256k"), AE2ExtrasItems.MONO_ITEM_CELL_256K);
++         helper.register(AE2Extras.id("mono_item_cell_1m"), AE2ExtrasItems.MONO_ITEM_CELL_1M);
++         helper.register(AE2Extras.id("mono_item_cell_4m"), AE2ExtrasItems.MONO_ITEM_CELL_4M);
++         helper.register(AE2Extras.id("mono_item_cell_16m"), AE2ExtrasItems.MONO_ITEM_CELL_16M);
++         helper.register(AE2Extras.id("mono_item_cell_64m"), AE2ExtrasItems.MONO_ITEM_CELL_64M);
++         helper.register(AE2Extras.id("mono_fluid_cell_1k"), AE2ExtrasItems.MONO_FLUID_CELL_1K);
++         helper.register(AE2Extras.id("mono_fluid_cell_4k"), AE2ExtrasItems.MONO_FLUID_CELL_4K);
++         helper.register(AE2Extras.id("mono_fluid_cell_16k"), AE2ExtrasItems.MONO_FLUID_CELL_16K);
++         helper.register(AE2Extras.id("mono_fluid_cell_64k"), AE2ExtrasItems.MONO_FLUID_CELL_64K);
++         helper.register(AE2Extras.id("mono_fluid_cell_256k"), AE2ExtrasItems.MONO_FLUID_CELL_256K);
++         helper.register(AE2Extras.id("mono_fluid_cell_1m"), AE2ExtrasItems.MONO_FLUID_CELL_1M);
++         helper.register(AE2Extras.id("mono_fluid_cell_4m"), AE2ExtrasItems.MONO_FLUID_CELL_4M);
++         helper.register(AE2Extras.id("mono_fluid_cell_16m"), AE2ExtrasItems.MONO_FLUID_CELL_16M);
++         helper.register(AE2Extras.id("mono_fluid_cell_64m"), AE2ExtrasItems.MONO_FLUID_CELL_64M);
++      });
++      event.register(Registries.CREATIVE_MODE_TAB, helper -> helper.register(AE2Extras.id("tab"), AE2ExtrasItems.TAB));
++      event.register(Registries.MENU, helper -> helper.register(AE2Extras.id("mono_cell"), ModMenuTypes.MONO_CELL));
+       if (Integration.appmek.loaded) {
+          AE2ExtrasMekCompat.register(event);
+       }
+--- a/ae2extras\MonoCellScreen.java
++++ b/ae2extras\MonoCellScreen.java
+@@ -2,9 +2,10 @@
+ 
+ import appeng.client.gui.implementations.UpgradeableScreen;
+ import appeng.client.gui.style.ScreenStyle;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import com.mojang.blaze3d.platform.InputConstants;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.EditBox;
++import net.minecraft.client.input.KeyEvent;
+ import net.minecraft.core.component.DataComponents;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.entity.player.Inventory;
+@@ -17,11 +18,9 @@
+ 
+    public MonoCellScreen(MonoCellMenu menu, Inventory playerInventory, Component title, ScreenStyle style) {
+       super(menu, playerInventory, title, style);
+-      int i = (this.width - this.imageWidth) / 2;
+-      int j = (this.height - this.imageHeight) / 2;
+       this.editBox = new EditBox(this.font, 0, 0, 0, 0, Component.translatable("container.repair"));
+       this.editBox.setCanLoseFocus(false);
+-      this.editBox.setTextColor(4210752);
++      this.editBox.setTextColor(0xFF404040);
+       this.editBox.setBordered(false);
+       this.editBox.setMaxLength(50);
+       this.editBox.setResponder(this::onNameChanged);
+@@ -30,39 +29,34 @@
+       this.widgets.add("editbox", this.editBox);
+    }
+ 
++   @Override
+    protected void init() {
+       super.init();
+-      ItemStack stack = ((MonoCellMenuHost)((MonoCellMenu)this.menu).getHost()).getItemStack();
++      ItemStack stack = this.menu.getHost().getItemStack();
+       if (stack.has(DataComponents.CUSTOM_NAME)) {
+-         String s = stack.getHoverName().getString();
+-         this.editBox.setValue(s);
++         this.editBox.setValue(stack.getHoverName().getString());
+       } else {
+          this.editBox.setValue("");
+       }
+    }
+ 
+-   public void resize(Minecraft pMinecraft, int pWidth, int pHeight) {
+-      this.init(pMinecraft, pWidth, pHeight);
++   @Override
++   public boolean keyPressed(KeyEvent event) {
++      if (event.key() == InputConstants.KEY_ESCAPE && this.minecraft != null && this.minecraft.player != null) {
++         this.minecraft.player.closeContainer();
++      }
++      return this.editBox.keyPressed(event) || this.editBox.canConsumeInput() || super.keyPressed(event);
+    }
+ 
+-   public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+-      if (pKeyCode == 256) {
+-         this.minecraft.player.closeContainer();
+-      }
+-
+-      return this.editBox.keyPressed(pKeyCode, pScanCode, pModifiers) || this.editBox.canConsumeInput() || super.keyPressed(pKeyCode, pScanCode, pModifiers);
+-   }
+-
+-   public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTicks) {
+-      super.render(guiGraphics, mouseX, mouseY, partialTicks);
+-      this.editBox.render(guiGraphics, mouseX, mouseY, partialTicks);
++   @Override
++   public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++      super.extractRenderState(guiGraphics);
++      this.editBox.extractRenderState(guiGraphics);
+    }
+ 
+    private void onNameChanged(String str) {
+-      ItemStack stack = ((MonoCellMenuHost)((MonoCellMenu)this.menu).getHost()).getItemStack();
+-      String s = str;
+-      if (((MonoCellMenu)this.menu).setItemName(s)) {
+-         PacketHandler.sendToServer(new C2SInputPacket(s));
++      if (this.menu.setItemName(str)) {
++         PacketHandler.sendToServer(new C2SInputPacket(str));
+       }
+    }
+ }
+--- a/ae2extras\MonoStorageCellItem.java
++++ b/ae2extras\MonoStorageCellItem.java
+@@ -11,7 +11,6 @@
+ import appeng.menu.locator.MenuLocators;
+ import net.minecraft.world.InteractionHand;
+ import net.minecraft.world.InteractionResult;
+-import net.minecraft.world.InteractionResultHolder;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Item.Properties;
+@@ -25,22 +24,24 @@
+       super(properties, idleDrain, kilobytes, bytesPerType, totalTypes, keyType);
+    }
+ 
++   @Override
+    public IUpgradeInventory getUpgrades(ItemStack is) {
+       return UpgradeInventories.forItem(is, 1);
+    }
+ 
+-   public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
++   @Override
++   public InteractionResult use(Level level, Player player, InteractionHand hand) {
+       if (!player.isCrouching()) {
+          if (!level.isClientSide()) {
+             MenuOpener.open(ModMenuTypes.MONO_CELL, player, MenuLocators.forHand(player, hand));
+          }
+-
+-         return new InteractionResultHolder(InteractionResult.sidedSuccess(level.isClientSide()), player.getItemInHand(hand));
++         return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
+       } else {
+          return super.use(level, player, hand);
+       }
+    }
+ 
++   @Override
+    @Nullable
+    public ItemMenuHost<?> getMenuHost(Player player, ItemMenuHostLocator itemMenuHostLocator, @Nullable BlockHitResult blockHitResult) {
+       return new MonoCellMenuHost(this, player, itemMenuHostLocator);
+--- a/ae2extras\client\AE2ExtrasClient.java
++++ b/ae2extras\client\AE2ExtrasClient.java
+@@ -1,44 +1,26 @@
+ package tfar.ae2extras.client;
+ 
+-import appeng.init.client.InitScreens;
+-import net.minecraft.client.color.item.ItemColor;
+-import net.minecraft.client.renderer.ItemBlockRenderTypes;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.util.FastColor.ARGB32;
++import appeng.client.InitScreens;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.core.registries.BuiltInRegistries;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.common.Mod;
+-import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ import tfar.ae2extras.MonoCellScreen;
+-import tfar.ae2extras.init.ModBlocks;
+ import tfar.ae2extras.init.ModMenuTypes;
+ 
+ @Mod(value = "ae2extras", dist = Dist.CLIENT)
+ public class AE2ExtrasClient {
+    public AE2ExtrasClient(IEventBus bus) {
+-      bus.addListener(AE2ExtrasClient::client);
+-      bus.addListener(AE2ExtrasClient::colors);
+       bus.addListener(this::registerScreens);
+    }
+ 
+-   static void client(FMLClientSetupEvent t) {
+-      BuiltInModelsEx.init();
+-      ItemBlockRenderTypes.setRenderLayer(ModBlocks.CRAFTING_STORAGE_1M, RenderType.cutout());
+-      ItemBlockRenderTypes.setRenderLayer(ModBlocks.CRAFTING_STORAGE_4M, RenderType.cutout());
+-      ItemBlockRenderTypes.setRenderLayer(ModBlocks.CRAFTING_STORAGE_16M, RenderType.cutout());
+-      ItemBlockRenderTypes.setRenderLayer(ModBlocks.CRAFTING_STORAGE_64M, RenderType.cutout());
+-   }
+-
+-   void registerScreens(RegisterMenuScreensEvent event) {
+-      InitScreens.register(event, ModMenuTypes.MONO_CELL, MonoCellScreen::new, "/screens/mono_cell.json");
+-   }
+-
+-   static void colors(Item event) {
+-   }
+-
+-   public static ItemColor makeOpaque(ItemColor itemColor) {
+-      return (stack, tintIndex) -> ARGB32.opaque(itemColor.getColor(stack, tintIndex));
++   void registerScreens(RegisterEvent event) {
++      event.register(ClientRegistries.MENU_SCREEN, helper -> {
++         InitScreens.ScreenRegistrar registrar = (menuType, constructor) ->
++               helper.register(BuiltInRegistries.MENU.getKey(menuType), constructor);
++         InitScreens.register(registrar, ModMenuTypes.MONO_CELL, MonoCellScreen::new, "/screens/mono_cell.json");
++      });
+    }
+ }
+--- a/ae2extras\client\AE2ExtrasStorageCellModels.java
++++ b/ae2extras\client\AE2ExtrasStorageCellModels.java
+@@ -1,20 +1,18 @@
+ package tfar.ae2extras.client;
+ 
+ import appeng.api.client.StorageCellModels;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import tfar.ae2extras.init.AE2ExtrasItems;
+ 
+ public class AE2ExtrasStorageCellModels {
+-   private static final ResourceLocation MODEL_CELL_ITEMS_1K = ResourceLocation.parse("ae2:block/drive/cells/1k_item_cell");
+-   private static final ResourceLocation MODEL_CELL_ITEMS_4K = ResourceLocation.parse("ae2:block/drive/cells/4k_item_cell");
+-   private static final ResourceLocation MODEL_CELL_ITEMS_16K = ResourceLocation.parse("ae2:block/drive/cells/16k_item_cell");
+-   private static final ResourceLocation MODEL_CELL_ITEMS_64K = ResourceLocation.parse("ae2:block/drive/cells/64k_item_cell");
+-   private static final ResourceLocation MODEL_CELL_ITEMS_256K = ResourceLocation.parse("ae2:block/drive/cells/256k_item_cell");
+-   private static final ResourceLocation MODEL_CELL_FLUIDS_1K = ResourceLocation.parse("ae2:block/drive/cells/1k_fluid_cell");
+-   private static final ResourceLocation MODEL_CELL_FLUIDS_4K = ResourceLocation.parse("ae2:block/drive/cells/4k_fluid_cell");
+-   private static final ResourceLocation MODEL_CELL_FLUIDS_16K = ResourceLocation.parse("ae2:block/drive/cells/16k_fluid_cell");
+-   private static final ResourceLocation MODEL_CELL_FLUIDS_64K = ResourceLocation.parse("ae2:block/drive/cells/64k_fluid_cell");
+-   private static final ResourceLocation MODEL_CELL_FLUIDS_256K = ResourceLocation.parse("ae2:block/drive/cells/256k_fluid_cell");
++   private static final Identifier MODEL_CELL_ITEMS_1K = Identifier.parse("ae2:block/drive/cells/1k_item_cell");
++   private static final Identifier MODEL_CELL_ITEMS_4K = Identifier.parse("ae2:block/drive/cells/4k_item_cell");
++   private static final Identifier MODEL_CELL_ITEMS_16K = Identifier.parse("ae2:block/drive/cells/16k_item_cell");
++   private static final Identifier MODEL_CELL_ITEMS_64K = Identifier.parse("ae2:block/drive/cells/64k_item_cell");
++   private static final Identifier MODEL_CELL_FLUIDS_1K = Identifier.parse("ae2:block/drive/cells/1k_fluid_cell");
++   private static final Identifier MODEL_CELL_FLUIDS_4K = Identifier.parse("ae2:block/drive/cells/4k_fluid_cell");
++   private static final Identifier MODEL_CELL_FLUIDS_16K = Identifier.parse("ae2:block/drive/cells/16k_fluid_cell");
++   private static final Identifier MODEL_CELL_FLUIDS_64K = Identifier.parse("ae2:block/drive/cells/64k_fluid_cell");
+ 
+    public static void init() {
+       StorageCellModels.registerModel(AE2ExtrasItems.ITEM_CELL_1M, MODEL_CELL_ITEMS_1K);
+--- a/ae2extras\init\AE2ExtrasItems.java
++++ b/ae2extras\init\AE2ExtrasItems.java
+@@ -13,62 +13,71 @@
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.Items;
+-import net.minecraft.world.item.Item.Properties;
++import tfar.ae2extras.AE2Extras;
+ import tfar.ae2extras.AE2ExtrasNeoforge;
+ import tfar.ae2extras.MonoStorageCellItem;
+ import tfar.ae2extras.StorageTierEX;
+ 
+ public class AE2ExtrasItems {
+-   public static Properties props = new Properties();
+-   public static StorageComponentItem CELL_COMPONENT_1M = new StorageComponentItem(props, 1024);
+-   public static StorageComponentItem CELL_COMPONENT_4M = new StorageComponentItem(props, 4096);
+-   public static StorageComponentItem CELL_COMPONENT_16M = new StorageComponentItem(props, 16384);
+-   public static StorageComponentItem CELL_COMPONENT_64M = new StorageComponentItem(props, 65536);
+-   public static Item FLUID_CELL_1M = AE2ExtrasNeoforge.createFluidCell(CELL_COMPONENT_1M, 3.0F, 1);
+-   public static Item FLUID_CELL_4M = AE2ExtrasNeoforge.createFluidCell(CELL_COMPONENT_4M, 3.5F, 4);
+-   public static Item FLUID_CELL_16M = AE2ExtrasNeoforge.createFluidCell(CELL_COMPONENT_16M, 4.0F, 16);
+-   public static Item FLUID_CELL_64M = AE2ExtrasNeoforge.createFluidCell(CELL_COMPONENT_64M, 4.5F, 64);
+-   public static Item ITEM_CELL_1M = AE2ExtrasNeoforge.createItemCell(CELL_COMPONENT_1M, 3.0F, 1);
+-   public static Item ITEM_CELL_4M = AE2ExtrasNeoforge.createItemCell(CELL_COMPONENT_1M, 3.5F, 4);
+-   public static Item ITEM_CELL_16M = AE2ExtrasNeoforge.createItemCell(CELL_COMPONENT_1M, 4.0F, 16);
+-   public static Item ITEM_CELL_64M = AE2ExtrasNeoforge.createItemCell(CELL_COMPONENT_64M, 4.5F, 64);
+-   public static PortableCellItem PORTABLE_FLUID_CELL_1M = AE2ExtrasNeoforge.makePortableFluidCell(StorageTierEX.SIZE_1M);
+-   public static PortableCellItem PORTABLE_FLUID_CELL_4M = AE2ExtrasNeoforge.makePortableFluidCell(StorageTierEX.SIZE_4M);
+-   public static PortableCellItem PORTABLE_FLUID_CELL_16M = AE2ExtrasNeoforge.makePortableFluidCell(StorageTierEX.SIZE_16M);
+-   public static PortableCellItem PORTABLE_FLUID_CELL_64M = AE2ExtrasNeoforge.makePortableFluidCell(StorageTierEX.SIZE_64M);
+-   public static PortableCellItem PORTABLE_ITEM_CELL_1M = AE2ExtrasNeoforge.makePortableItemCell(StorageTierEX.SIZE_1M);
+-   public static PortableCellItem PORTABLE_ITEM_CELL_4M = AE2ExtrasNeoforge.makePortableItemCell(StorageTierEX.SIZE_4M);
+-   public static PortableCellItem PORTABLE_ITEM_CELL_16M = AE2ExtrasNeoforge.makePortableItemCell(StorageTierEX.SIZE_16M);
+-   public static PortableCellItem PORTABLE_ITEM_CELL_64M = AE2ExtrasNeoforge.makePortableItemCell(StorageTierEX.SIZE_64M);
+-   public static Item CRAFTING_STORAGE_1M = new CraftingBlockItem(ModBlocks.CRAFTING_STORAGE_1M, props);
+-   public static Item CRAFTING_STORAGE_4M = new CraftingBlockItem(ModBlocks.CRAFTING_STORAGE_4M, props);
+-   public static Item CRAFTING_STORAGE_16M = new CraftingBlockItem(ModBlocks.CRAFTING_STORAGE_16M, props);
+-   public static Item CRAFTING_STORAGE_64M = new CraftingBlockItem(ModBlocks.CRAFTING_STORAGE_64M, props);
+-   public static Item MONO_ITEM_CELL_1K = AE2ExtrasNeoforge.createMonoItemCell(StorageTier.SIZE_1K, AEItems.ITEM_CELL_1K::asItem);
+-   public static Item MONO_ITEM_CELL_4K = AE2ExtrasNeoforge.createMonoItemCell(StorageTier.SIZE_4K, AEItems.ITEM_CELL_4K::asItem);
+-   public static Item MONO_ITEM_CELL_16K = AE2ExtrasNeoforge.createMonoItemCell(StorageTier.SIZE_16K, AEItems.ITEM_CELL_16K::asItem);
+-   public static Item MONO_ITEM_CELL_64K = AE2ExtrasNeoforge.createMonoItemCell(StorageTier.SIZE_64K, AEItems.ITEM_CELL_64K::asItem);
+-   public static Item MONO_ITEM_CELL_256K = AE2ExtrasNeoforge.createMonoItemCell(StorageTier.SIZE_256K, AEItems.ITEM_CELL_256K::asItem);
+-   public static Item MONO_ITEM_CELL_1M = AE2ExtrasNeoforge.createMonoItemCell(StorageTierEX.SIZE_1M, () -> ITEM_CELL_1M);
+-   public static Item MONO_ITEM_CELL_4M = AE2ExtrasNeoforge.createMonoItemCell(StorageTierEX.SIZE_4M, () -> ITEM_CELL_4M);
+-   public static Item MONO_ITEM_CELL_16M = AE2ExtrasNeoforge.createMonoItemCell(StorageTierEX.SIZE_16M, () -> ITEM_CELL_16M);
+-   public static Item MONO_ITEM_CELL_64M = AE2ExtrasNeoforge.createMonoItemCell(StorageTierEX.SIZE_64M, () -> ITEM_CELL_64M);
+-   public static Item MONO_FLUID_CELL_1K = AE2ExtrasNeoforge.createMonoFluidCell(StorageTier.SIZE_1K, AEItems.FLUID_CELL_1K::asItem);
+-   public static Item MONO_FLUID_CELL_4K = AE2ExtrasNeoforge.createMonoFluidCell(StorageTier.SIZE_4K, AEItems.FLUID_CELL_4K::asItem);
+-   public static Item MONO_FLUID_CELL_16K = AE2ExtrasNeoforge.createMonoFluidCell(StorageTier.SIZE_16K, AEItems.FLUID_CELL_16K::asItem);
+-   public static Item MONO_FLUID_CELL_64K = AE2ExtrasNeoforge.createMonoFluidCell(StorageTier.SIZE_64K, AEItems.FLUID_CELL_64K::asItem);
+-   public static Item MONO_FLUID_CELL_256K = AE2ExtrasNeoforge.createMonoFluidCell(StorageTier.SIZE_256K, AEItems.FLUID_CELL_256K::asItem);
+-   public static Item MONO_FLUID_CELL_1M = AE2ExtrasNeoforge.createMonoFluidCell(StorageTierEX.SIZE_1M, () -> FLUID_CELL_1M);
+-   public static Item MONO_FLUID_CELL_4M = AE2ExtrasNeoforge.createMonoFluidCell(StorageTierEX.SIZE_4M, () -> FLUID_CELL_4M);
+-   public static Item MONO_FLUID_CELL_16M = AE2ExtrasNeoforge.createMonoFluidCell(StorageTierEX.SIZE_16M, () -> FLUID_CELL_16M);
+-   public static Item MONO_FLUID_CELL_64M = AE2ExtrasNeoforge.createMonoFluidCell(StorageTierEX.SIZE_64M, () -> FLUID_CELL_64M);
+-   public static Item DENSER_ENERGY_CELL = new EnergyCellBlockItem(ModBlocks.DENSER_ENERGY_CELL, props);
+-   public static Item DENSEST_ENERGY_CELL = new EnergyCellBlockItem(ModBlocks.DENSEST_ENERGY_CELL, props);
++   public static StorageComponentItem CELL_COMPONENT_1M = new StorageComponentItem(AE2Extras.itemProps("cell_component_1m"), 1024);
++   public static StorageComponentItem CELL_COMPONENT_4M = new StorageComponentItem(AE2Extras.itemProps("cell_component_4m"), 4096);
++   public static StorageComponentItem CELL_COMPONENT_16M = new StorageComponentItem(AE2Extras.itemProps("cell_component_16m"), 16384);
++   public static StorageComponentItem CELL_COMPONENT_64M = new StorageComponentItem(AE2Extras.itemProps("cell_component_64m"), 65536);
++
++   public static Item FLUID_CELL_1M = AE2ExtrasNeoforge.createFluidCell("fluid_storage_cell_1m", CELL_COMPONENT_1M, 3.0F, 1);
++   public static Item FLUID_CELL_4M = AE2ExtrasNeoforge.createFluidCell("fluid_storage_cell_4m", CELL_COMPONENT_4M, 3.5F, 4);
++   public static Item FLUID_CELL_16M = AE2ExtrasNeoforge.createFluidCell("fluid_storage_cell_16m", CELL_COMPONENT_16M, 4.0F, 16);
++   public static Item FLUID_CELL_64M = AE2ExtrasNeoforge.createFluidCell("fluid_storage_cell_64m", CELL_COMPONENT_64M, 4.5F, 64);
++
++   public static Item ITEM_CELL_1M = AE2ExtrasNeoforge.createItemCell("item_storage_cell_1m", CELL_COMPONENT_1M, 3.0F, 1);
++   public static Item ITEM_CELL_4M = AE2ExtrasNeoforge.createItemCell("item_storage_cell_4m", CELL_COMPONENT_4M, 3.5F, 4);
++   public static Item ITEM_CELL_16M = AE2ExtrasNeoforge.createItemCell("item_storage_cell_16m", CELL_COMPONENT_16M, 4.0F, 16);
++   public static Item ITEM_CELL_64M = AE2ExtrasNeoforge.createItemCell("item_storage_cell_64m", CELL_COMPONENT_64M, 4.5F, 64);
++
++   public static PortableCellItem PORTABLE_FLUID_CELL_1M = AE2ExtrasNeoforge.makePortableFluidCell("portable_fluid_cell_1m", StorageTierEX.SIZE_1M);
++   public static PortableCellItem PORTABLE_FLUID_CELL_4M = AE2ExtrasNeoforge.makePortableFluidCell("portable_fluid_cell_4m", StorageTierEX.SIZE_4M);
++   public static PortableCellItem PORTABLE_FLUID_CELL_16M = AE2ExtrasNeoforge.makePortableFluidCell("portable_fluid_cell_16m", StorageTierEX.SIZE_16M);
++   public static PortableCellItem PORTABLE_FLUID_CELL_64M = AE2ExtrasNeoforge.makePortableFluidCell("portable_fluid_cell_64m", StorageTierEX.SIZE_64M);
++
++   public static PortableCellItem PORTABLE_ITEM_CELL_1M = AE2ExtrasNeoforge.makePortableItemCell("portable_item_cell_1m", StorageTierEX.SIZE_1M);
++   public static PortableCellItem PORTABLE_ITEM_CELL_4M = AE2ExtrasNeoforge.makePortableItemCell("portable_item_cell_4m", StorageTierEX.SIZE_4M);
++   public static PortableCellItem PORTABLE_ITEM_CELL_16M = AE2ExtrasNeoforge.makePortableItemCell("portable_item_cell_16m", StorageTierEX.SIZE_16M);
++   public static PortableCellItem PORTABLE_ITEM_CELL_64M = AE2ExtrasNeoforge.makePortableItemCell("portable_item_cell_64m", StorageTierEX.SIZE_64M);
++
++   public static Item CRAFTING_STORAGE_1M = new CraftingBlockItem(ModBlocks.CRAFTING_STORAGE_1M, AE2Extras.itemProps("1m_cpu_crafting_storage").useBlockDescriptionPrefix());
++   public static Item CRAFTING_STORAGE_4M = new CraftingBlockItem(ModBlocks.CRAFTING_STORAGE_4M, AE2Extras.itemProps("4m_cpu_crafting_storage").useBlockDescriptionPrefix());
++   public static Item CRAFTING_STORAGE_16M = new CraftingBlockItem(ModBlocks.CRAFTING_STORAGE_16M, AE2Extras.itemProps("16m_cpu_crafting_storage").useBlockDescriptionPrefix());
++   public static Item CRAFTING_STORAGE_64M = new CraftingBlockItem(ModBlocks.CRAFTING_STORAGE_64M, AE2Extras.itemProps("64m_cpu_crafting_storage").useBlockDescriptionPrefix());
++
++   public static Item MONO_ITEM_CELL_1K = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_1k", StorageTier.SIZE_1K, AEItems.ITEM_CELL_1K::asItem);
++   public static Item MONO_ITEM_CELL_4K = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_4k", StorageTier.SIZE_4K, AEItems.ITEM_CELL_4K::asItem);
++   public static Item MONO_ITEM_CELL_16K = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_16k", StorageTier.SIZE_16K, AEItems.ITEM_CELL_16K::asItem);
++   public static Item MONO_ITEM_CELL_64K = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_64k", StorageTier.SIZE_64K, AEItems.ITEM_CELL_64K::asItem);
++   public static Item MONO_ITEM_CELL_256K = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_256k", StorageTier.SIZE_256K, AEItems.ITEM_CELL_256K::asItem);
++   public static Item MONO_ITEM_CELL_1M = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_1m", StorageTierEX.SIZE_1M, () -> ITEM_CELL_1M);
++   public static Item MONO_ITEM_CELL_4M = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_4m", StorageTierEX.SIZE_4M, () -> ITEM_CELL_4M);
++   public static Item MONO_ITEM_CELL_16M = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_16m", StorageTierEX.SIZE_16M, () -> ITEM_CELL_16M);
++   public static Item MONO_ITEM_CELL_64M = AE2ExtrasNeoforge.createMonoItemCell("mono_item_cell_64m", StorageTierEX.SIZE_64M, () -> ITEM_CELL_64M);
++
++   public static Item MONO_FLUID_CELL_1K = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_1k", StorageTier.SIZE_1K, AEItems.FLUID_CELL_1K::asItem);
++   public static Item MONO_FLUID_CELL_4K = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_4k", StorageTier.SIZE_4K, AEItems.FLUID_CELL_4K::asItem);
++   public static Item MONO_FLUID_CELL_16K = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_16k", StorageTier.SIZE_16K, AEItems.FLUID_CELL_16K::asItem);
++   public static Item MONO_FLUID_CELL_64K = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_64k", StorageTier.SIZE_64K, AEItems.FLUID_CELL_64K::asItem);
++   public static Item MONO_FLUID_CELL_256K = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_256k", StorageTier.SIZE_256K, AEItems.FLUID_CELL_256K::asItem);
++   public static Item MONO_FLUID_CELL_1M = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_1m", StorageTierEX.SIZE_1M, () -> FLUID_CELL_1M);
++   public static Item MONO_FLUID_CELL_4M = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_4m", StorageTierEX.SIZE_4M, () -> FLUID_CELL_4M);
++   public static Item MONO_FLUID_CELL_16M = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_16m", StorageTierEX.SIZE_16M, () -> FLUID_CELL_16M);
++   public static Item MONO_FLUID_CELL_64M = AE2ExtrasNeoforge.createMonoFluidCell("mono_fluid_cell_64m", StorageTierEX.SIZE_64M, () -> FLUID_CELL_64M);
++
++   public static Item DENSER_ENERGY_CELL = new EnergyCellBlockItem(ModBlocks.DENSER_ENERGY_CELL, AE2Extras.itemProps("denser_energy_cell").useBlockDescriptionPrefix());
++   public static Item DENSEST_ENERGY_CELL = new EnergyCellBlockItem(ModBlocks.DENSEST_ENERGY_CELL, AE2Extras.itemProps("densest_energy_cell").useBlockDescriptionPrefix());
++
+    public static final CreativeModeTab TAB = CreativeModeTab.builder()
+       .icon(() -> Items.DIAMOND.getDefaultInstance())
+       .title(Component.translatable("itemGroup.ae2extras"))
+       .displayItems((pParameters, pOutput) -> allItems().forEach(pOutput::accept))
+       .build();
++
+    static final List<Item> ITEMS = new ArrayList<>();
+    static final List<Item> MONO_CELLS = new ArrayList<>();
+ 
+@@ -76,7 +85,6 @@
+       if (ITEMS.isEmpty()) {
+          BuiltInRegistries.ITEM.stream().filter(item -> BuiltInRegistries.ITEM.getKey(item).getNamespace().equals("ae2extras")).forEach(ITEMS::add);
+       }
+-
+       return ITEMS;
+    }
+ 
+@@ -84,7 +92,6 @@
+       if (MONO_CELLS.isEmpty()) {
+          BuiltInRegistries.ITEM.stream().filter(MonoStorageCellItem.class::isInstance).forEach(MONO_CELLS::add);
+       }
+-
+       return MONO_CELLS;
+    }
+ }
+--- a/ae2extras\init\ModBlocks.java
++++ b/ae2extras\init\ModBlocks.java
+@@ -2,14 +2,14 @@
+ 
+ import appeng.block.crafting.CraftingUnitBlock;
+ import appeng.block.networking.EnergyCellBlock;
++import tfar.ae2extras.AE2Extras;
+ import tfar.ae2extras.AE2ExtrasCraftingUnitType;
+ 
+ public class ModBlocks {
+-   public static CraftingUnitBlock CRAFTING_STORAGE_1M = new CraftingUnitBlock(AE2ExtrasCraftingUnitType.STORAGE_1M);
+-   public static CraftingUnitBlock CRAFTING_STORAGE_4M = new CraftingUnitBlock(AE2ExtrasCraftingUnitType.STORAGE_4M);
+-   public static CraftingUnitBlock CRAFTING_STORAGE_16M = new CraftingUnitBlock(AE2ExtrasCraftingUnitType.STORAGE_16M);
+-   public static CraftingUnitBlock CRAFTING_STORAGE_64M = new CraftingUnitBlock(AE2ExtrasCraftingUnitType.STORAGE_64M);
+-   static final int i = 1600;
+-   public static EnergyCellBlock DENSER_ENERGY_CELL = new EnergyCellBlock(1.28E7, 12800.0, 12800);
+-   public static EnergyCellBlock DENSEST_ENERGY_CELL = new EnergyCellBlock(1.024E8, 102400.0, 102400);
++   public static CraftingUnitBlock CRAFTING_STORAGE_1M = new CraftingUnitBlock(AE2Extras.blockProps("1m_cpu_crafting_storage").strength(2.2f, 11.0f), AE2ExtrasCraftingUnitType.STORAGE_1M);
++   public static CraftingUnitBlock CRAFTING_STORAGE_4M = new CraftingUnitBlock(AE2Extras.blockProps("4m_cpu_crafting_storage").strength(2.2f, 11.0f), AE2ExtrasCraftingUnitType.STORAGE_4M);
++   public static CraftingUnitBlock CRAFTING_STORAGE_16M = new CraftingUnitBlock(AE2Extras.blockProps("16m_cpu_crafting_storage").strength(2.2f, 11.0f), AE2ExtrasCraftingUnitType.STORAGE_16M);
++   public static CraftingUnitBlock CRAFTING_STORAGE_64M = new CraftingUnitBlock(AE2Extras.blockProps("64m_cpu_crafting_storage").strength(2.2f, 11.0f), AE2ExtrasCraftingUnitType.STORAGE_64M);
++   public static EnergyCellBlock DENSER_ENERGY_CELL = new EnergyCellBlock(AE2Extras.blockProps("denser_energy_cell").strength(2.2f, 11.0f), 1.28E7, 12800.0, 12800);
++   public static EnergyCellBlock DENSEST_ENERGY_CELL = new EnergyCellBlock(AE2Extras.blockProps("densest_energy_cell").strength(2.2f, 11.0f), 1.024E8, 102400.0, 102400);
+ }
+--- a/ae2extras\integration\mekanism\AE2ExtrasMekCompat.java
++++ b/ae2extras\integration\mekanism\AE2ExtrasMekCompat.java
+@@ -9,15 +9,14 @@
+ import net.minecraft.world.item.Item;
+ import net.neoforged.neoforge.registries.RegisterEvent;
+ import tfar.ae2extras.AE2Extras;
+-import tfar.ae2extras.AE2ExtrasNeoforge;
+ 
+ public class AE2ExtrasMekCompat {
+-   public static Item createChemicalCell(StorageTier storageTier) {
+-      return new ChemicalStorageCell(AE2ExtrasNeoforge.noStack(), storageTier);
++   public static Item createChemicalCell(String id, StorageTier storageTier) {
++      return new ChemicalStorageCell(AE2Extras.noStackProps(id), storageTier);
+    }
+ 
+-   public static PortableCellItem createPortableChemicalCell(StorageTier storageTier) {
+-      return new ChemicalPortableCellItem(18, AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, storageTier, AE2ExtrasNeoforge.noStack(), 0);
++   public static PortableCellItem createPortableChemicalCell(String id, StorageTier storageTier) {
++      return new ChemicalPortableCellItem(18, AMMenus.PORTABLE_CHEMICAL_CELL_TYPE, storageTier, AE2Extras.noStackProps(id), 0);
+    }
+ 
+    public static void init() {
+--- a/ae2extras\integration\mekanism\AE2ExtrasMekCompatClient.java
++++ b/ae2extras\integration\mekanism\AE2ExtrasMekCompatClient.java
+@@ -1,25 +1,4 @@
+ package tfar.ae2extras.integration.mekanism;
+ 
+-import appeng.items.storage.BasicStorageCell;
+-import appeng.items.tools.powered.AbstractPortableCell;
+-import net.minecraft.world.level.ItemLike;
+-import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent.Item;
+-import tfar.ae2extras.client.AE2ExtrasClient;
+-
+ public class AE2ExtrasMekCompatClient {
+-   public static void colors(Item event) {
+-      event.register(
+-         AE2ExtrasClient.makeOpaque(AbstractPortableCell::getColor),
+-         new ItemLike[]{
+-            MItems.PORTABLE_CHEMICAL_STORAGE_CELL_1M,
+-            MItems.PORTABLE_CHEMICAL_STORAGE_CELL_4M,
+-            MItems.PORTABLE_CHEMICAL_STORAGE_CELL_16M,
+-            MItems.PORTABLE_CHEMICAL_STORAGE_CELL_64M
+-         }
+-      );
+-      event.register(
+-         AE2ExtrasClient.makeOpaque(BasicStorageCell::getColor),
+-         new ItemLike[]{MItems.CHEMICAL_CELL_1M, MItems.CHEMICAL_CELL_4M, MItems.CHEMICAL_CELL_16M, MItems.CHEMICAL_CELL_64M}
+-      );
+-   }
+ }
+--- a/ae2extras\integration\mekanism\MItems.java
++++ b/ae2extras\integration\mekanism\MItems.java
+@@ -5,12 +5,12 @@
+ import tfar.ae2extras.StorageTierEX;
+ 
+ public class MItems {
+-   public static Item CHEMICAL_CELL_1M = AE2ExtrasMekCompat.createChemicalCell(StorageTierEX.SIZE_1M);
+-   public static Item CHEMICAL_CELL_4M = AE2ExtrasMekCompat.createChemicalCell(StorageTierEX.SIZE_4M);
+-   public static Item CHEMICAL_CELL_16M = AE2ExtrasMekCompat.createChemicalCell(StorageTierEX.SIZE_16M);
+-   public static Item CHEMICAL_CELL_64M = AE2ExtrasMekCompat.createChemicalCell(StorageTierEX.SIZE_64M);
+-   public static PortableCellItem PORTABLE_CHEMICAL_STORAGE_CELL_1M = AE2ExtrasMekCompat.createPortableChemicalCell(StorageTierEX.SIZE_1M);
+-   public static PortableCellItem PORTABLE_CHEMICAL_STORAGE_CELL_4M = AE2ExtrasMekCompat.createPortableChemicalCell(StorageTierEX.SIZE_4M);
+-   public static PortableCellItem PORTABLE_CHEMICAL_STORAGE_CELL_16M = AE2ExtrasMekCompat.createPortableChemicalCell(StorageTierEX.SIZE_16M);
+-   public static PortableCellItem PORTABLE_CHEMICAL_STORAGE_CELL_64M = AE2ExtrasMekCompat.createPortableChemicalCell(StorageTierEX.SIZE_64M);
++   public static Item CHEMICAL_CELL_1M = AE2ExtrasMekCompat.createChemicalCell("chemical_cell_1m", StorageTierEX.SIZE_1M);
++   public static Item CHEMICAL_CELL_4M = AE2ExtrasMekCompat.createChemicalCell("chemical_cell_4m", StorageTierEX.SIZE_4M);
++   public static Item CHEMICAL_CELL_16M = AE2ExtrasMekCompat.createChemicalCell("chemical_cell_16m", StorageTierEX.SIZE_16M);
++   public static Item CHEMICAL_CELL_64M = AE2ExtrasMekCompat.createChemicalCell("chemical_cell_64m", StorageTierEX.SIZE_64M);
++   public static PortableCellItem PORTABLE_CHEMICAL_STORAGE_CELL_1M = AE2ExtrasMekCompat.createPortableChemicalCell("portable_chemical_storage_cell_1m", StorageTierEX.SIZE_1M);
++   public static PortableCellItem PORTABLE_CHEMICAL_STORAGE_CELL_4M = AE2ExtrasMekCompat.createPortableChemicalCell("portable_chemical_storage_cell_4m", StorageTierEX.SIZE_4M);
++   public static PortableCellItem PORTABLE_CHEMICAL_STORAGE_CELL_16M = AE2ExtrasMekCompat.createPortableChemicalCell("portable_chemical_storage_cell_16m", StorageTierEX.SIZE_16M);
++   public static PortableCellItem PORTABLE_CHEMICAL_STORAGE_CELL_64M = AE2ExtrasMekCompat.createPortableChemicalCell("portable_chemical_storage_cell_64m", StorageTierEX.SIZE_64M);
+ }
+--- a/ae2extras\item\PortableCellExItem.java
++++ b/ae2extras\item\PortableCellExItem.java
+@@ -4,7 +4,8 @@
+ import appeng.items.storage.StorageTier;
+ import appeng.items.tools.powered.PortableCellItem;
+ import java.util.Objects;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.item.Item.Properties;
+ import tfar.ae2extras.AE2Extras;
+@@ -14,7 +15,8 @@
+       super(keyType, totalTypes, menuType, tier, props, defaultColor);
+    }
+ 
+-   public ResourceLocation getRecipeId() {
+-      return AE2Extras.id("tools/" + Objects.requireNonNull(this.getRegistryName()).getPath());
++   @Override
++   public Identifier getRecipeId() {
++      return AE2Extras.id("tools/" + Objects.requireNonNull(BuiltInRegistries.ITEM.getKey(this)).getPath());
+    }
+ }
+--- a/ae2extras\network\PacketHandler.java
++++ b/ae2extras\network\PacketHandler.java
+@@ -2,19 +2,17 @@
+ 
+ import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.codec.StreamCodec;
+-import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+ import net.minecraft.server.level.ServerPlayer;
+-import net.neoforged.neoforge.network.PacketDistributor;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
+ import net.neoforged.neoforge.network.registration.PayloadRegistrar;
+ 
+ public class PacketHandler {
+    public static PayloadRegistrar registrar;
+-   static int i;
+ 
+    public static <MSG extends C2SModPacket> void sendToServer(MSG packet) {
+-      PacketDistributor.sendToServer(packet, new CustomPacketPayload[0]);
++      ClientPacketDistributor.sendToServer(packet);
+    }
+ 
+    public static void registerPackets(RegisterPayloadHandlersEvent event) {
+@@ -23,6 +21,6 @@
+    }
+ 
+    static <MSG extends C2SModPacket> void registerServerPacket(Type<MSG> packetLocation, StreamCodec<RegistryFriendlyByteBuf, MSG> reader) {
+-      registrar.playToServer(packetLocation, reader, (payload, context) -> payload.handleServer((ServerPlayer)context.player()));
++      registrar.playToServer(packetLocation, reader, (payload, context) -> payload.handleServer((ServerPlayer) context.player()));
+    }
+ }
+--- a/ae2extras\platform\NeoForgePlatformHelper.java
++++ b/ae2extras\platform\NeoForgePlatformHelper.java
+@@ -17,6 +17,6 @@
+ 
+    @Override
+    public boolean isDevelopmentEnvironment() {
+-      return !FMLLoader.isProduction();
++      return !FMLLoader.getCurrent().isProduction();
+    }
+ }

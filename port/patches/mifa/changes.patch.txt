@@ -1,0 +1,8 @@
+--- mifa 2.1.0 (1.21.x) -> 2.1.0-mc26.4
+- META-INF/neoforge.mods.toml: loaderVersion [13,), neoforge [26.4.0-beta,), minecraft [26.4,26.5), industrialforegoing [26.4-3.7,), titanium [4.0.19,)
+- pack.mcmeta: pack_format 104, min_format 84, max_format 129
+- MoreIndustrialForegoingAddons.java: removed GatherDataEvent datagen provider registration
+- ItemRegistry.java, TagRegistry.java: ResourceLocation -> Identifier; emptied registerRecipe overrides (runtime JSON recipes shipped)
+- assets/mifa/items/*.json: generated 19 MC 26.4 item model definitions
+- data/**/recipe/**/*.json (22 files): converted neoforge:item_exists -> neoforge:registered, inputFluid.fluid -> inputFluid.ingredient, flat string ingredients
+- Recompiled with Java 25 (--release 25, major 69)

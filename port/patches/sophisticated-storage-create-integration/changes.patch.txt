@@ -1,0 +1,131 @@
+--- a/net\p3pp3rf1y\sophisticatedstoragecreateintegration\common\MountedStorageContainerMenu.java
++++ b/net\p3pp3rf1y\sophisticatedstoragecreateintegration\common\MountedStorageContainerMenu.java
+@@ -36,8 +36,7 @@
+ 		return Optional.ofNullable(openedEndpoint).map(LinkedStorageEndpointData::groupId);
+ 	}
+ 
+-	@Nullable
+-	private final MountedLinkedStorageMenuData.Target openedTarget;
++	private final MountedLinkedStorageMenuData.@Nullable Target openedTarget;
+ 	@Nullable
+ 	private final LinkedStorageEndpointData openedEndpoint;
+ 	private ContainerContents.SettingsData lastLinkedSettingsData;
+@@ -63,7 +62,7 @@
+ 	}
+ 
+ 	private MountedStorageContainerMenu(MenuType<?> menuType, int containerId, Player player, int contraptionEntityId, BlockPos localPos,
+-			@Nullable MountedLinkedStorageMenuData.Target target) {
++			MountedLinkedStorageMenuData.@Nullable Target target) {
+ 		super(menuType, containerId, player, target == null ? NoopStorageWrapper.INSTANCE : target.wrapper(), NoopStorageWrapper.INSTANCE, -1, false,
+ 				contraptionEntityId, localPos);
+ 		openedTarget = target;
+--- a/net\p3pp3rf1y\sophisticatedstoragecreateintegration\common\MountedStorageSettingsContainerMenu.java
++++ b/net\p3pp3rf1y\sophisticatedstoragecreateintegration\common\MountedStorageSettingsContainerMenu.java
+@@ -25,8 +25,7 @@
+ 
+ public class MountedStorageSettingsContainerMenu extends MountedStorageSettingsContainerMenuBase {
+ 	private final boolean doubleChest;
+-	@Nullable
+-	private final MountedLinkedStorageMenuData.Target openedTarget;
++	private final MountedLinkedStorageMenuData.@Nullable Target openedTarget;
+ 	@Nullable
+ 	private final LinkedStorageEndpointData openedEndpoint;
+ 	private ContainerContents.SettingsData lastLinkedSettingsData;
+@@ -48,7 +47,7 @@
+ 	}
+ 
+ 	private MountedStorageSettingsContainerMenu(MenuType<?> menuType, int windowId, Player player, int contraptionEntityId, BlockPos localPos,
+-			@Nullable MountedLinkedStorageMenuData.Target target) {
++			MountedLinkedStorageMenuData.@Nullable Target target) {
+ 		super(menuType, windowId, player, target == null ? NoopStorageWrapper.INSTANCE : target.wrapper(), contraptionEntityId, localPos);
+ 		openedTarget = target;
+ 		doubleChest = target != null && target.storage().getStorageHolder().isDoubleChest();
+--- a/net\p3pp3rf1y\sophisticatedstoragecreateintegration\schematic\SophisticatedStorageSafeNbtWriter.java
++++ b/net\p3pp3rf1y\sophisticatedstoragecreateintegration\schematic\SophisticatedStorageSafeNbtWriter.java
+@@ -4,6 +4,7 @@
+ import net.minecraft.core.HolderLookup;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.world.level.block.entity.BlockEntity;
++import net.minecraft.world.level.block.state.properties.WoodType;
+ import net.p3pp3rf1y.sophisticatedstorage.block.StorageBlockEntity;
+ import net.p3pp3rf1y.sophisticatedstorage.block.StorageWrapper;
+ import net.p3pp3rf1y.sophisticatedstorage.block.WoodStorageBlockEntity;
+@@ -26,7 +27,7 @@
+ 		public void writeSafe(BlockEntity be, CompoundTag tag, HolderLookup.Provider registries) {
+ 			super.writeSafe(be, tag, registries);
+ 			if (be instanceof WoodStorageBlockEntity woodStorageBlockEntity) {
+-				woodStorageBlockEntity.getWoodTypeName().ifPresent(woodTypeName -> tag.putString("woodType", woodTypeName));
++				woodStorageBlockEntity.getWoodType().map(WoodType::name).ifPresent(woodTypeName -> tag.putString("woodType", woodTypeName));
+ 			}
+ 		}
+ 	}
+--- a/net\p3pp3rf1y\sophisticatedstoragecreateintegration\storage\MountedSophisticatedStorage.java
++++ b/net\p3pp3rf1y\sophisticatedstoragecreateintegration\storage\MountedSophisticatedStorage.java
+@@ -20,7 +20,11 @@
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
+-import net.minecraft.sounds.SoundEvent;
++import net.minecraft.core.Holder;
++import net.minecraft.network.RegistryFriendlyByteBuf;
++import net.minecraft.sounds.SoundEvents;
++import net.minecraft.world.inventory.AbstractContainerMenu;
++import net.minecraft.world.level.block.state.properties.WoodType;
+ import net.minecraft.sounds.SoundEvents;
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.entity.Entity;
+@@ -78,6 +82,20 @@
+ 	public static final MapCodec<MountedSophisticatedStorage> CODEC = ItemStack.OPTIONAL_CODEC
+ 			.xmap(MountedSophisticatedStorage::fromStorageStack, MountedSophisticatedStorage::getStorageStack).fieldOf("value");
+ 	protected static final Multimap<Class<? extends Item>, NbtToComponentMapper<?>> NBT_TO_COMPONENT_MAPPERS = LinkedListMultimap.create();
++	private static final java.util.Map<String, WoodType> WOOD_TYPES = java.util.Map.ofEntries(
++			java.util.Map.entry("oak", WoodType.OAK),
++			java.util.Map.entry("spruce", WoodType.SPRUCE),
++			java.util.Map.entry("birch", WoodType.BIRCH),
++			java.util.Map.entry("acacia", WoodType.ACACIA),
++			java.util.Map.entry("cherry", WoodType.CHERRY),
++			java.util.Map.entry("jungle", WoodType.JUNGLE),
++			java.util.Map.entry("dark_oak", WoodType.DARK_OAK),
++			java.util.Map.entry("pale_oak", WoodType.PALE_OAK),
++			java.util.Map.entry("poplar", WoodType.POPLAR),
++			java.util.Map.entry("crimson", WoodType.CRIMSON),
++			java.util.Map.entry("warped", WoodType.WARPED),
++			java.util.Map.entry("mangrove", WoodType.MANGROVE),
++			java.util.Map.entry("bamboo", WoodType.BAMBOO));
+ 
+ 	public static void registerNbtToComponentMapper(Class<? extends Item> itemClass, NbtToComponentMapper<?> mapper) {
+ 		NBT_TO_COMPONENT_MAPPERS.put(itemClass, mapper);
+@@ -106,7 +124,9 @@
+ 						(tag, key) -> NBTHelper.getMap(tag, "slotColors", Integer::valueOf, (tagName, t) -> t.asInt().map(DyeColor::byId)),
+ 						(tag, key, value) -> NBTHelper.putMap(tag, key, value, String::valueOf, color -> IntTag.valueOf(color.getId()))));
+ 		registerNbtToComponentMapper(WoodStorageBlockItem.class,
+-				new NbtToComponentMapper<>("woodType", ModDataComponents.WOOD_TYPE, CompoundTag::getString, CompoundTag::putString));
++				new NbtToComponentMapper<>("woodType", ModDataComponents.WOOD_TYPE,
++						(tag, key) -> tag.getString(key).map(WOOD_TYPES::get),
++						(tag, key, value) -> tag.putString(key, value.name())));
+ 		registerNbtToComponentMapper(WoodStorageBlockItem.class,
+ 				new NbtToComponentMapper<>(WoodStorageBlockEntity.PACKED, ModDataComponents.PACKED, CompoundTag::getBoolean, CompoundTag::putBoolean));
+ 		registerNbtToComponentMapper(BarrelBlockItem.class,
+@@ -405,7 +425,7 @@
+ 			return false;
+ 		}
+ 		BlockState state = blockItem.getBlock().defaultBlockState();
+-		SoundEvent placeSound = state.getSoundType().getPlaceSound();
++		net.minecraft.sounds.SoundEvent placeSound = state.getSounds(player.level()).placeSound().map(Holder::value).orElse(SoundEvents.ITEM_FRAME_PLACE);
+ 		boolean painted = PaintbrushItem.paint(player, paintbrush, getStorageHolder(), getStorageWrapper(), getStorageHolder().getPosition(), Direction.UP,
+ 				placeSound);
+ 		if (painted) {
+@@ -511,7 +531,12 @@
+ 				return null;
+ 			}
+ 			return menu;
+-		}, getStorageHolder().getMenuDisplayName(getStorageStack().getHoverName()), false, buffer -> target.write(buffer, player)));
++		}, getStorageHolder().getMenuDisplayName(getStorageStack().getHoverName()), false) {
++			@Override
++			public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf buffer) {
++				target.write(buffer, player);
++			}
++		});
+ 		if (opened.isEmpty() && replacingMenu && player.containerMenu == player.inventoryMenu) {
+ 			// The old menu was closed silently, but there is no replacement screen.
+ 			player.connection.send(new ClientboundContainerClosePacket(previousContainerId));

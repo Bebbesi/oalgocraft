@@ -1,0 +1,866 @@
+--- a/net\flaulox\create_chocolate_fountain\blocks\ChocolateFountainBlock.java
++++ b/net\flaulox\create_chocolate_fountain\blocks\ChocolateFountainBlock.java
+@@ -6,13 +6,15 @@
+ import net.flaulox.create_chocolate_fountain.registry.CreateChocolateFountainBlockEntityTypes;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.util.RandomSource;
+ import net.minecraft.world.InteractionResult;
+ import net.minecraft.world.item.context.BlockPlaceContext;
+ import net.minecraft.world.item.context.UseOnContext;
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.Level;
+-import net.minecraft.world.level.LevelAccessor;
+ import net.minecraft.world.level.LevelReader;
++import net.minecraft.world.level.ScheduledTickAccess;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.Blocks;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+@@ -23,9 +25,11 @@
+ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.IntegerProperty;
++import net.minecraft.world.level.redstone.Orientation;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.Shapes;
+ import net.minecraft.world.phys.shapes.VoxelShape;
++import org.jetbrains.annotations.Nullable;
+ 
+ public class ChocolateFountainBlock extends HorizontalKineticBlock implements IBE<ChocolateFountainBlockEntity>, IWrenchable {
+ 
+@@ -37,22 +41,18 @@
+         super(properties);
+     }
+ 
+-    // Block State Definition
+-
+     @Override
+     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+         super.createBlockStateDefinition(builder);
+         builder.add(HALF, POWERED, FLUID_TYPE);
+     }
+ 
+-    // Placement
+-
+     @Override
+     public BlockState getStateForPlacement(BlockPlaceContext context) {
+         BlockPos pos = context.getClickedPos();
+         Level level = context.getLevel();
+ 
+-        if (pos.getY() >= level.getMaxBuildHeight() - 1)
++        if (pos.getY() >= level.getMaxY() - 1)
+             return null;
+         if (!level.getBlockState(pos.above()).canBeReplaced(context))
+             return null;
+@@ -71,8 +71,6 @@
+         level.setBlock(pos.above(), state.setValue(HALF, DoubleBlockHalf.UPPER), 3);
+     }
+ 
+-    // Double Block Logic
+-
+     @Override
+     public boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+         if (state.getValue(HALF) == DoubleBlockHalf.LOWER)
+@@ -81,24 +79,16 @@
+     }
+ 
+     @Override
+-    public BlockState updateShape(BlockState state, Direction facing, BlockState facingState, LevelAccessor level,
+-                                   BlockPos currentPos, BlockPos facingPos) {
+-        DoubleBlockHalf half = state.getValue(HALF);
+-        boolean isVerticalNeighbor = (half == DoubleBlockHalf.LOWER && facing == Direction.UP) ||
+-                                     (half == DoubleBlockHalf.UPPER && facing == Direction.DOWN);
+-
+-        if (!isVerticalNeighbor)
+-            return state;
+-
++    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess,
++                                     BlockPos currentPos, Direction facing, BlockPos facingPos,
++                                     BlockState facingState, RandomSource random) {
+         return state;
+     }
+ 
+     @Override
+-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean isMoving) {
+-        if (state.hasBlockEntity() && (!state.is(newState.getBlock()) || !newState.hasBlockEntity()))
+-            level.removeBlockEntity(pos);
+-
+-        if (isMoving || state.is(newState.getBlock()))
++    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean isMoving) {
++        super.affectNeighborsAfterRemoval(state, level, pos, isMoving);
++        if (isMoving)
+             return;
+ 
+         BlockPos otherPos = isLower(state) ? pos.above() : pos.below();
+@@ -110,24 +100,19 @@
+         }
+     }
+ 
+-    // Redstone
+-
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, BlockPos fromPos, boolean isMoving) {
+-        if (level.isClientSide || !isLower(state))
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block block, @Nullable Orientation orientation, boolean isMoving) {
++        if (level.isClientSide() || !isLower(state))
+             return;
+ 
+         boolean isPowered = level.hasNeighborSignal(pos);
+-
+         if (isPowered != state.getValue(POWERED))
+             level.setBlock(pos, state.setValue(POWERED, isPowered), 2);
+     }
+ 
+-    // Wrench Interaction
+-
+     @Override
+     public InteractionResult onWrenched(BlockState state, UseOnContext context) {
+-        if (context.getLevel().isClientSide)
++        if (context.getLevel().isClientSide())
+             return InteractionResult.SUCCESS;
+ 
+         InteractionResult result = super.onWrenched(state, context);
+@@ -135,14 +120,10 @@
+         return result;
+     }
+ 
+-    // Kinetics
+-
+     @Override
+     public Direction.Axis getRotationAxis(BlockState state) {
+         return state.getValue(HORIZONTAL_FACING).getAxis();
+     }
+-
+-    // Shape
+ 
+     @Override
+     public VoxelShape getShape(BlockState state, BlockGetter world, BlockPos pos, CollisionContext context) {
+@@ -158,8 +139,6 @@
+         return isLower(state) ? Shapes.block() : Shapes.empty();
+     }
+ 
+-    // Block Entity
+-
+     @Override
+     public Class<ChocolateFountainBlockEntity> getBlockEntityClass() {
+         return ChocolateFountainBlockEntity.class;
+@@ -169,8 +148,6 @@
+     public BlockEntityType<? extends ChocolateFountainBlockEntity> getBlockEntityType() {
+         return CreateChocolateFountainBlockEntityTypes.CHOCOLATE_FOUNTAIN.get();
+     }
+-
+-    // Helpers
+ 
+     private static boolean isLower(BlockState state) {
+         return state.getValue(HALF) == DoubleBlockHalf.LOWER;
+--- a/net\flaulox\create_chocolate_fountain\blocks\ChocolateFountainBlockEntity.java
++++ b/net\flaulox\create_chocolate_fountain\blocks\ChocolateFountainBlockEntity.java
+@@ -6,10 +6,9 @@
+ import com.simibubi.create.api.equipment.goggles.IProxyHoveringInformation;
+ import com.simibubi.create.content.kinetics.base.KineticBlockEntity;
+ import com.simibubi.create.foundation.blockEntity.behaviour.BlockEntityBehaviour;
++import com.simibubi.create.foundation.fluid.FluidHelper;
+ import com.simibubi.create.foundation.blockEntity.behaviour.fluid.SmartFluidTankBehaviour;
+ import net.flaulox.create_chocolate_fountain.Config;
+-import net.flaulox.create_chocolate_fountain.compat.ConfectioneryCompat;
+-import net.flaulox.create_chocolate_fountain.compat.ThirstCompat;
+ import net.flaulox.create_chocolate_fountain.registry.CreateChocolateFountainBlockEntityTypes;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+@@ -27,11 +26,8 @@
+ import net.minecraft.world.phys.AABB;
+ import net.neoforged.neoforge.capabilities.Capabilities;
+ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+ 
+-import java.util.HashMap;
+ import java.util.List;
+-import java.util.Map;
+ 
+ import static net.flaulox.create_chocolate_fountain.blocks.ChocolateFountainBlock.HALF;
+ 
+@@ -40,64 +36,38 @@
+     private SmartFluidTankBehaviour tank;
+     private int cooldown;
+ 
+-    private static final Map<Fluid, FluidFoodProperties> FLUID_PROPERTIES = new HashMap<>();
+-
+-    static {
+-        FLUID_PROPERTIES.put(AllFluids.CHOCOLATE.getSource(), new FluidFoodProperties(
+-            () -> Config.chocolateFountainFoodAmount,
+-            () -> Config.chocolateFountainSaturationAmount
+-        ));
+-        FLUID_PROPERTIES.put(AllFluids.HONEY.getSource(), new FluidFoodProperties(
+-            () -> Config.honeyFountainFoodAmount,
+-            () -> Config.honeyFountainSaturationAmount
+-        ));
+-    }
+-
+-    private record FluidFoodProperties(java.util.function.IntSupplier food, java.util.function.Supplier<Float> saturation) {}
+-
+     public ChocolateFountainBlockEntity(BlockEntityType<?> typeIn, BlockPos pos, BlockState state) {
+         super(typeIn, pos, state);
+     }
+-
+-    // Behaviours
+ 
+     @Override
+     public void addBehaviours(List<BlockEntityBehaviour> behaviours) {
+         tank = SmartFluidTankBehaviour.single(this, Config.chocolateFountainTankCapacity);
+         tank.getPrimaryHandler().setValidator(fluidStack -> {
+-            if (fluidStack.getFluid().defaultFluidState().is(AllTags.AllFluidTags.CHOCOLATE.tag))
++            Fluid fluid = fluidStack.getFluid();
++            if (fluid.defaultFluidState().is(AllTags.AllFluidTags.CHOCOLATE.tag))
+                 return true;
+-            if (Config.autofeedHoney && fluidStack.getFluid().isSame(AllFluids.HONEY.get()))
++            if (Config.autofeedHoney && FluidHelper.isSame(fluid, AllFluids.HONEY.get()))
+                 return true;
+-            if (Config.autofeedWater && fluidStack.getFluid().isSame(Fluids.WATER))
+-                return true;
+-            if (Config.autofeedConfectionery && ConfectioneryCompat.isConfectioneryFluid(fluidStack.getFluid()))
++            if (Config.autofeedWater && FluidHelper.isSame(fluid, Fluids.WATER))
+                 return true;
+             return false;
+         });
+         behaviours.add(tank);
+     }
+ 
+-    // Capabilities
+-
+     public static void registerCapabilities(RegisterCapabilitiesEvent event) {
+         event.registerBlockEntity(
+-                Capabilities.FluidHandler.BLOCK,
++                Capabilities.Fluid.BLOCK,
+                 CreateChocolateFountainBlockEntityTypes.CHOCOLATE_FOUNTAIN.get(),
+                 (be, context) -> context == Direction.DOWN ? be.tank.getCapability() : null
+         );
+     }
+ 
+-    // Tick Logic
+-
+     @Override
+     public void tick() {
+         super.tick();
+-
+-        if (level == null || level.isClientSide || !isLowerHalf())
+-            return;
+-
+-        if (isPowered())
++        if (level == null || level.isClientSide() || !isLowerHalf() || isPowered())
+             return;
+ 
+         updateRunningState();
+@@ -105,17 +75,16 @@
+     }
+ 
+     private void updateRunningState() {
+-        Fluid fluid = tank.getCapability().getFluidInTank(0).getFluid();
+-        int fluidType = fluid.isSame(AllFluids.HONEY.getSource()) ? 1 : fluid.isSame(Fluids.WATER) ? 2 : 0;
++        Fluid fluid = tank.getPrimaryHandler().getFluid().getFluid();
++        int fluidType = FluidHelper.isSame(fluid, AllFluids.HONEY.get()) ? 1 : FluidHelper.isSame(fluid, Fluids.WATER) ? 2 : 0;
+         BlockPos pos = getBlockPos();
+-        
+         updateBlockFluidType(pos, fluidType);
+         updateBlockFluidType(pos.above(), fluidType);
+     }
+ 
+     private void updateBlockFluidType(BlockPos pos, int fluidType) {
+         BlockState state = level.getBlockState(pos);
+-        if (state.hasProperty(ChocolateFountainBlock.FLUID_TYPE))
++        if (state.hasProperty(ChocolateFountainBlock.FLUID_TYPE) && state.getValue(ChocolateFountainBlock.FLUID_TYPE) != fluidType)
+             level.setBlock(pos, state.setValue(ChocolateFountainBlock.FLUID_TYPE, fluidType), 3);
+     }
+ 
+@@ -124,7 +93,11 @@
+         if (cooldown < Config.chocolateFountainCooldown)
+             return;
+ 
+-        List<Player> players = getNearbyPlayers();
++        BlockPos pos = getBlockPos();
++        int range = Config.chocolateFountainRange;
++        List<Player> players = level.getEntitiesOfClass(Player.class,
++                new AABB(pos.getX() - range, pos.getY() - range, pos.getZ() - range,
++                        pos.getX() + range + 1, pos.getY() + range + 1, pos.getZ() + range + 1));
+         for (Player player : players) {
+             if (tryFeedPlayer(player)) {
+                 cooldown = 0;
+@@ -133,87 +106,42 @@
+         }
+     }
+ 
+-    private List<Player> getNearbyPlayers() {
+-        BlockPos pos = getBlockPos();
+-        int range = Config.chocolateFountainRange;
+-        return level.getEntitiesOfClass(Player.class,
+-                new AABB(pos.getX() - range, pos.getY() - range, pos.getZ() - range,
+-                        pos.getX() + range + 1, pos.getY() + range + 1, pos.getZ() + range + 1));
+-    }
+-
+     private boolean tryFeedPlayer(Player player) {
+-        Fluid fluid = tank.getCapability().getFluidInTank(0).getFluid();
+-        
+-        // Feed Water
+-        if (fluid.isSame(Fluids.WATER) && ThirstCompat.isLoaded()) {
+-            if (player.isCreative() || !ThirstCompat.needsThirst(player))
+-                return false;
+-            int consumed = Config.chocolateFountainConsumedPerUsage;
+-            if (tank.getCapability().getFluidInTank(0).getAmount() < consumed)
+-                return false;
+-            ThirstCompat.addThirst(player, Config.waterThirstAmount, Config.waterQuenchedAmount, tank.getCapability().getFluidInTank(0).copy());
+-            playDrinkingSounds(player);
+-            tank.getCapability().drain(consumed, IFluidHandler.FluidAction.EXECUTE);
+-            return true;
+-        }
+-
+-        // Feed Food
+         if (player.isCreative() || !player.getFoodData().needsFood())
+             return false;
+ 
++        var handler = tank.getPrimaryHandler();
++        var fluidStack = handler.getFluid();
+         int consumed = Config.chocolateFountainConsumedPerUsage;
+-        if (tank.getCapability().getFluidInTank(0).getAmount() < consumed)
++        if (fluidStack.getAmount() < consumed)
+             return false;
+ 
+-        FluidFoodProperties props = FLUID_PROPERTIES.get(fluid);
+-        if (props != null) {
+-            player.getFoodData().eat(props.food.getAsInt(), props.saturation.get());
+-            if (fluid.isSame(AllFluids.HONEY.getSource())) {
+-                player.removeEffect(MobEffects.POISON);
+-            }
+-            playFeedingSounds(player);
+-            tank.getCapability().drain(consumed, IFluidHandler.FluidAction.EXECUTE);
+-            return true;
++        Fluid fluid = fluidStack.getFluid();
++        boolean isChocolate = FluidHelper.isSame(fluid, AllFluids.CHOCOLATE.get());
++        boolean isHoney = FluidHelper.isSame(fluid, AllFluids.HONEY.get());
++        if (!isChocolate && !isHoney)
++            return false;
++
++        int food = isHoney ? Config.honeyFountainFoodAmount : Config.chocolateFountainFoodAmount;
++        float sat = isHoney ? Config.honeyFountainSaturationAmount : Config.chocolateFountainSaturationAmount;
++        player.getFoodData().eat(food, sat);
++        if (isHoney) {
++            player.removeEffect(MobEffects.POISON);
+         }
+-
+-        // Confectionery Fluids
+-        if (ConfectioneryCompat.isConfectioneryFluid(fluid)) {
+-            player.getFoodData().eat(Config.chocolateFountainFoodAmount, Config.chocolateFountainSaturationAmount);
+-            ConfectioneryCompat.applyEffect(player, fluid);
+-            playFeedingSounds(player);
+-            tank.getCapability().drain(consumed, IFluidHandler.FluidAction.EXECUTE);
+-            return true;
+-        }
+-
+-        return false;
+-    }
+-
+-    private void playFeedingSounds(Player player) {
+-        Fluid fluid = tank.getCapability().getFluidInTank(0).getFluid();
+         level.playSound(null, player.getX(), player.getY(), player.getZ(),
+-                fluid.isSame(AllFluids.HONEY.getSource()) ? SoundEvents.HONEY_DRINK : SoundEvents.GENERIC_EAT,
++                isHoney ? SoundEvents.HONEY_DRINK.value() : SoundEvents.GENERIC_EAT.value(),
+                 SoundSource.PLAYERS, 1.0f, 1.0f);
+         level.playSound(null, getBlockPos(), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,
+                 SoundSource.BLOCKS, 0.7f, 1.0f);
++        handler.drain(consumed, false);
++        return true;
+     }
+-
+-    private void playDrinkingSounds(Player player) {
+-        level.playSound(null, player.getX(), player.getY(), player.getZ(),
+-                SoundEvents.GENERIC_DRINK, SoundSource.PLAYERS, 1.0f, 1.0f);
+-        level.playSound(null, getBlockPos(), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,
+-                SoundSource.BLOCKS, 0.7f, 1.0f);
+-    }
+-
+-    // Goggle Information
+ 
+     @Override
+     public boolean addToGoggleTooltip(List<Component> tooltip, boolean isPlayerSneaking) {
+         BlockPos infoSourcePos = getInformationSource(level, worldPosition, getBlockState());
+-        ChocolateFountainBlockEntity infoSourceBE = (ChocolateFountainBlockEntity) level.getBlockEntity(infoSourcePos);
+-
+-        if (infoSourceBE != null)
++        if (level.getBlockEntity(infoSourcePos) instanceof ChocolateFountainBlockEntity infoSourceBE)
+             return infoSourceBE.containedFluidTooltip(tooltip, isPlayerSneaking, infoSourceBE.tank.getCapability());
+-
+         return false;
+     }
+ 
+@@ -221,8 +149,6 @@
+     public BlockPos getInformationSource(Level level, BlockPos pos, BlockState state) {
+         return state.getValue(HALF) == DoubleBlockHalf.UPPER ? pos.below() : pos;
+     }
+-
+-    // Helpers
+ 
+     private boolean isLowerHalf() {
+         return getBlockState().getValue(HALF) == DoubleBlockHalf.LOWER;
+@@ -235,14 +161,16 @@
+     public SmartFluidTankBehaviour getTank() {
+         return tank;
+     }
+-    
++
+     public boolean tryConsumeHoneyForBee() {
+         if (isPowered())
+             return false;
+-        if (tank.getCapability().getFluidInTank(0).getFluid().isSame(AllFluids.HONEY.getSource())) {
++        var handler = tank.getPrimaryHandler();
++        var fluidStack = handler.getFluid();
++        if (FluidHelper.isSame(fluidStack.getFluid(), AllFluids.HONEY.get())) {
+             int consumed = Config.beeCalmingConsumed;
+-            if (tank.getCapability().getFluidInTank(0).getAmount() >= consumed) {
+-                tank.getCapability().drain(consumed, IFluidHandler.FluidAction.EXECUTE);
++            if (fluidStack.getAmount() >= consumed) {
++                handler.drain(consumed, false);
+                 level.playSound(null, getBlockPos(), SoundEvents.BUBBLE_COLUMN_UPWARDS_AMBIENT,
+                         SoundSource.BLOCKS, 0.7f, 1.0f);
+                 return true;
+--- a/net\flaulox\create_chocolate_fountain\blocks\ChocolateFountainMovementBehaviour.java
++++ b/net\flaulox\create_chocolate_fountain\blocks\ChocolateFountainMovementBehaviour.java
+@@ -11,7 +11,7 @@
+ 
+     @Override
+     public void tick(MovementContext context) {
+-        if (context.world.isClientSide)
++        if (context.world.isClientSide())
+             return;
+ 
+         StructureBlockInfo info = context.contraption.getBlocks().get(context.localPos);
+--- a/net\flaulox\create_chocolate_fountain\client\ChocolateFountainRenderer.java
++++ b/net\flaulox\create_chocolate_fountain\client\ChocolateFountainRenderer.java
+@@ -2,22 +2,21 @@
+ 
+ import com.mojang.blaze3d.vertex.PoseStack;
+ import com.simibubi.create.foundation.blockEntity.renderer.SafeBlockEntityRenderer;
+-import net.createmod.catnip.render.FluidRenderHelper;
++import com.simibubi.create.foundation.render.MultiBufferSource;
++import net.createmod.catnip.api.client.render.FluidRenderHelper;
+ import net.flaulox.create_chocolate_fountain.blocks.ChocolateFountainBlock;
+ import net.flaulox.create_chocolate_fountain.blocks.ChocolateFountainBlockEntity;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.MultiBufferSource;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
++import net.minecraft.client.renderer.texture.TextureAtlas;
+ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+ import net.minecraft.core.Direction;
+-import net.minecraft.world.inventory.InventoryMenu;
+ import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
+-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
++import net.minecraft.world.level.material.FluidState;
+ import net.neoforged.neoforge.fluids.FluidStack;
+ 
+ public class ChocolateFountainRenderer extends SafeBlockEntityRenderer<ChocolateFountainBlockEntity> {
+-
+-    private final FluidRenderHelper<FluidStack> fluidRenderer = new FluidRenderHelper<>();
+ 
+     public ChocolateFountainRenderer(BlockEntityRendererProvider.Context context) {}
+ 
+@@ -26,68 +25,53 @@
+         if (be.getBlockState().getValue(ChocolateFountainBlock.HALF) != DoubleBlockHalf.UPPER)
+             return;
+ 
+-        ChocolateFountainBlockEntity lowerBE = (ChocolateFountainBlockEntity) be.getLevel().getBlockEntity(be.getBlockPos().below());
+-        if (lowerBE == null)
++        if (!(be.getLevel().getBlockEntity(be.getBlockPos().below()) instanceof ChocolateFountainBlockEntity lowerBE))
+             return;
+-        FluidStack fluid = lowerBE.getTank().getPrimaryHandler().getFluidInTank(0);
++
++        FluidStack fluid = lowerBE.getTank().getPrimaryHandler().getFluid();
+         if (fluid.isEmpty())
+             return;
+ 
+-        float level = (float) fluid.getAmount() / lowerBE.getTank().getPrimaryHandler().getTankCapacity(0);
+-        if (level != 0) {
+-            float yMin = 5f / 16f - 1;
++        int capacity = lowerBE.getTank().getPrimaryHandler().getCapacity();
++        if (capacity <= 0)
++            return;
++
++        FluidState fluidState = fluid.getFluid().defaultFluidState();
++        var vb = buffer.getBuffer(RenderTypes.translucentMovingBlock());
++        float level = (float) fluid.getAmount() / capacity;
++        Direction facing = lowerBE.getBlockState().getValue(ChocolateFountainBlock.HORIZONTAL_FACING).getOpposite();
++
++        if (level > 0) {
++            float yMin = 5f / 16f - 1f;
+             float min = 2f / 16f;
+-            float max = min + (12 / 16f);
+-            float yOffset = (7 / 16f) * level;
++            float max = min + (12f / 16f);
++            float yOffset = (7f / 16f) * level;
+             ms.pushPose();
+-            Direction facing = lowerBE.getBlockState().getValue(ChocolateFountainBlock.HORIZONTAL_FACING).getOpposite();
+-            ms.translate(0.5f, 0, 0.5f);
+-            ms.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-facing.toYRot()));
++            ms.translate(0.5f, 0f, 0.5f);
++            ms.rotateDegrees(com.mojang.math.Axis.YP, -facing.toYRot());
+             ms.translate(-0.5f, yOffset, -0.5f);
+-            fluidRenderer.renderFluidBox(fluid, min, yMin - yOffset, min, max, yMin, max, buffer, ms, light, false, false);
++            FluidRenderHelper.renderFluidBox(fluidState, min, yMin - yOffset, min, max, yMin, max, vb, ms, light, false, false);
+             ms.popPose();
+         }
+-
+ 
+         if (lowerBE.getBlockState().getValue(ChocolateFountainBlock.POWERED))
+             return;
+ 
++        ms.pushPose();
++        ms.translate(0.5f, 0f, 0.5f);
++        ms.rotateDegrees(com.mojang.math.Axis.YP, -facing.toYRot());
++        ms.translate(-0.5f, 0f, -0.5f);
+ 
+-        var vb = FluidRenderHelper.getFluidBuilder(buffer);
+-        var clientFluid = IClientFluidTypeExtensions.of(fluid.getFluid());
+-        var spriteAtlas = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS);
+-        var flowTexture = spriteAtlas.apply(clientFluid.getFlowingTexture(fluid));
+-        var stillTexture = spriteAtlas.apply(clientFluid.getStillTexture(fluid));
+-        int color = clientFluid.getTintColor(fluid);
+-        int blockLightIn = (light >> 4) & 0xF;
+-        int luminosity = Math.max(blockLightIn, fluid.getFluid().getFluidType().getLightLevel(fluid));
+-        light = (light & 0xF00000) | luminosity << 4;
++        FluidRenderHelper.renderFluidBox(fluidState, 6 / 16f, -11 / 16f, 2.9f / 16f, 10 / 16f, 0f, 3.9f / 16f, vb, ms, light, false, false);
++        FluidRenderHelper.renderFluidBox(fluidState, 6 / 16f, 0f, 4.9f / 16f, 10 / 16f, 5 / 16f, 5.9f / 16f, vb, ms, light, false, false);
++        FluidRenderHelper.renderFluidBox(fluidState, 6 / 16f, 5 / 16f, 6.9f / 16f, 10 / 16f, 10 / 16f, 7.9f / 16f, vb, ms, light, false, false);
++        FluidRenderHelper.renderFluidBox(fluidState, 6 / 16f, 10 / 16f, 8.9f / 16f, 10 / 16f, 15 / 16f, 9.9f / 16f, vb, ms, light, false, false);
+ 
+-        ms.pushPose();
+-        
+-        Direction facing = be.getBlockState().getValue(ChocolateFountainBlock.HORIZONTAL_FACING).getOpposite();
+-        ms.translate(0.5f, 0, 0.5f);
+-        ms.mulPose(com.mojang.math.Axis.YP.rotationDegrees(-facing.toYRot()));
+-        ms.translate(-0.5f, 0, -0.5f);
+-        
+-        renderFlowingStream(ms, vb, 6/16f, -11/16f, 2.9f/16f, 10/16f, 0, 3.9f/16f, light, color, flowTexture, stillTexture);
+-        renderFlowingStream(ms, vb, 6/16f, 0, 4.9f/16f, 10/16f, 5/16f, 5.9f/16f, light, color, flowTexture, stillTexture);
+-        renderFlowingStream(ms, vb, 6/16f, 5/16f, 6.9f/16f, 10/16f, 10/16f, 7.9f/16f, light, color, flowTexture, stillTexture);
+-        renderFlowingStream(ms, vb, 6/16f, 10/16f, 8.9f/16f, 10/16f, 15/16f, 9.9f/16f, light, color, flowTexture, stillTexture);
+-        
+-        fluidRenderer.renderFluidBox(fluid, 2/16f, 0/16f + 0.001f, 3.9f/16f, 14/16f, 0/16f + 0.001f, 15.9f/16f, buffer, ms, light, true, false);
+-        fluidRenderer.renderFluidBox(fluid, 3/16f, 5/16f + 0.001f, 5.9f/16f, 13/16f, 5/16f + 0.001f, 15.9f/16f, buffer, ms, light, true, false);
+-        fluidRenderer.renderFluidBox(fluid, 4/16f, 10/16f + 0.001f, 7.9f/16f, 12/16f, 10/16f + 0.001f, 15.9f/16f, buffer, ms, light, true, false);
+-        fluidRenderer.renderFluidBox(fluid, 5/16f, 15/16f + 0.001f, 9.9f/16f, 11/16f, 15/16f + 0.001f, 15.9f/16f, buffer, ms, light, true, false);
++        FluidRenderHelper.renderFluidBox(fluidState, 2 / 16f, 0.001f, 3.9f / 16f, 14 / 16f, 0.002f, 15.9f / 16f, vb, ms, light, true, false);
++        FluidRenderHelper.renderFluidBox(fluidState, 3 / 16f, 5 / 16f + 0.001f, 5.9f / 16f, 13 / 16f, 5 / 16f + 0.002f, 15.9f / 16f, vb, ms, light, true, false);
++        FluidRenderHelper.renderFluidBox(fluidState, 4 / 16f, 10 / 16f + 0.001f, 7.9f / 16f, 12 / 16f, 10 / 16f + 0.002f, 15.9f / 16f, vb, ms, light, true, false);
++        FluidRenderHelper.renderFluidBox(fluidState, 5 / 16f, 15 / 16f + 0.001f, 9.9f / 16f, 11 / 16f, 15 / 16f + 0.002f, 15.9f / 16f, vb, ms, light, true, false);
+ 
+         ms.popPose();
+     }
+-
+-    private void renderFlowingStream(PoseStack ms, com.mojang.blaze3d.vertex.VertexConsumer vb, float x1, float y1, float z1, float x2, float y2, float z2, int light, int color, TextureAtlasSprite flowTexture, TextureAtlasSprite stillTexture) {
+-        FluidRenderHelper.renderTiledFace(Direction.NORTH, x1, y1, x2, y2 + 0.001f, z1, vb, ms, light, color, flowTexture, 0.5f);
+-        FluidRenderHelper.renderTiledFace(Direction.SOUTH, x1, y1, x2, y2 + 0.001f, z2, vb, ms, light, color, flowTexture, 0.5f);
+-        FluidRenderHelper.renderTiledFace(Direction.WEST, z1, y1, z2, y2 + 0.001f, x1, vb, ms, light, color, flowTexture, 0.5f);
+-        FluidRenderHelper.renderTiledFace(Direction.EAST, z1, y1, z2, y2 + 0.001f, x2, vb, ms, light, color, flowTexture, 0.5f);
+-        FluidRenderHelper.renderStillTiledFace(Direction.UP, x1, z1, x2, z2, y2 + 0.001f, vb, ms, light, color, stillTexture);
+-    }
+ }
+--- a/net\flaulox\create_chocolate_fountain\client\ClientEvents.java
++++ b/net\flaulox\create_chocolate_fountain\client\ClientEvents.java
+@@ -1,17 +1,4 @@
+ package net.flaulox.create_chocolate_fountain.client;
+ 
+-import net.flaulox.create_chocolate_fountain.Create_chocolate_fountain;
+-import net.flaulox.create_chocolate_fountain.registry.CreateChocolateFountainBlockEntityTypes;
+-import net.neoforged.api.distmarker.Dist;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+-
+-@EventBusSubscriber(modid = Create_chocolate_fountain.MODID, value = Dist.CLIENT)
+ public class ClientEvents {
+-    
+-    @SubscribeEvent
+-    public static void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+-        event.registerBlockEntityRenderer(CreateChocolateFountainBlockEntityTypes.CHOCOLATE_FOUNTAIN.get(), ChocolateFountainRenderer::new);
+-    }
+ }
+--- a/net\flaulox\create_chocolate_fountain\Create_chocolate_fountain.java
++++ b/net\flaulox\create_chocolate_fountain\Create_chocolate_fountain.java
+@@ -3,8 +3,8 @@
+ import com.simibubi.create.api.contraption.BlockMovementChecks;
+ import com.simibubi.create.foundation.item.ItemDescription;
+ import com.simibubi.create.foundation.item.TooltipModifier;
+-import net.createmod.catnip.lang.FontHelper;
+-import net.createmod.ponder.foundation.PonderIndex;
++import net.createmod.catnip.api.client.lang.FontHelper;
++import net.createmod.ponder.api.client.PonderIndex;
+ import net.flaulox.create_chocolate_fountain.blocks.ChocolateFountainBlock;
+ import net.flaulox.create_chocolate_fountain.blocks.ChocolateFountainBlockEntity;
+ import net.flaulox.create_chocolate_fountain.ponder.CreateChocolateFountainPonderPlugin;
+@@ -51,7 +51,18 @@
+         CreateChocolateFountainBlockEntityTypes.register();
+         CreateChocolateFountainCreativeModeTab.register(modEventBus);
+ 
+-        modContainer.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
++        modContainer.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
++        if (net.neoforged.fml.loading.FMLEnvironment.getDist().isClient()) {
++            var ber = net.neoforged.neoforge.client.registries.DependentDeferredRegister.createBlockEntityRenderers(MODID);
++            ber.registerRenderer(
++                net.neoforged.neoforge.registries.DeferredHolder.create(
++                    net.minecraft.core.registries.Registries.BLOCK_ENTITY_TYPE,
++                    net.minecraft.resources.Identifier.fromNamespaceAndPath(MODID, "chocolate_fountain")
++                ),
++                net.flaulox.create_chocolate_fountain.client.ChocolateFountainRenderer::new
++            );
++            ber.register(modEventBus);
++        }
+     }
+ 
+     public static CreateChocolateFountainRegistrate registrate() {
+--- a/net\flaulox\create_chocolate_fountain\mixin\BeeCalmingMixin.java
++++ b/net\flaulox\create_chocolate_fountain\mixin\BeeCalmingMixin.java
+@@ -1,10 +1,10 @@
+ package net.flaulox.create_chocolate_fountain.mixin;
+ 
+-import com.simibubi.create.AllFluids;
+ import net.flaulox.create_chocolate_fountain.Config;
+ import net.flaulox.create_chocolate_fountain.blocks.ChocolateFountainBlockEntity;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.world.entity.animal.Bee;
++import net.minecraft.server.level.ServerLevel;
++import net.minecraft.world.entity.animal.bee.Bee;
+ import net.minecraft.world.level.Level;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -13,52 +13,40 @@
+ 
+ @Mixin(Bee.class)
+ public class BeeCalmingMixin {
+-    @Inject(method = "setRemainingPersistentAngerTime", at = @At("HEAD"), cancellable = true)
+-    private void calmBeeNearHoneyFountain(int time, CallbackInfo ci) {
+-        if (time <= 0)
+-            return;
+-        
++    @Inject(method = "setPersistentAngerEndTime", at = @At("HEAD"), cancellable = true)
++    private void calmBeeNearHoneyFountain(long time, CallbackInfo ci) {
+         Bee bee = (Bee) (Object) this;
+         Level level = bee.level();
+-        
+-        if (level.isClientSide || !Config.autofeedHoney)
++        if (level.isClientSide() || !Config.autofeedHoney || time <= level.getGameTime())
+             return;
+-        
+-        BlockPos beePos = bee.blockPosition();
++
++        if (tryConsumeNearbyHoney(level, bee.blockPosition())) {
++            ci.cancel();
++        }
++    }
++
++    @Inject(method = "customServerAiStep", at = @At("HEAD"))
++    private void calmAngryBeeNearHoneyFountain(ServerLevel serverLevel, CallbackInfo ci) {
++        Bee bee = (Bee) (Object) this;
++        if (!Config.autofeedHoney || !bee.isAngry() || (bee.tickCount & 15) != 0)
++            return;
++
++        if (tryConsumeNearbyHoney(serverLevel, bee.blockPosition())) {
++            bee.stopBeingAngry();
++        }
++    }
++
++    private static boolean tryConsumeNearbyHoney(Level level, BlockPos beePos) {
+         int range = Config.chocolateFountainRange;
+-        
+         for (BlockPos pos : BlockPos.betweenClosed(
+                 beePos.offset(-range, -range, -range),
+                 beePos.offset(range, range, range))) {
+-            if (level.getBlockEntity(pos) instanceof ChocolateFountainBlockEntity fountain) {
++            if (level.isLoaded(pos) && level.getBlockEntity(pos) instanceof ChocolateFountainBlockEntity fountain) {
+                 if (fountain.tryConsumeHoneyForBee()) {
+-                    ci.cancel();
+-                    return;
++                    return true;
+                 }
+             }
+         }
+-    }
+-    
+-    @Inject(method = "customServerAiStep", at = @At("HEAD"))
+-    private void calmAngryBeeNearHoneyFountain(CallbackInfo ci) {
+-        Bee bee = (Bee) (Object) this;
+-        Level level = bee.level();
+-        
+-        if (level.isClientSide || !Config.autofeedHoney || !bee.isAngry())
+-            return;
+-        
+-        BlockPos beePos = bee.blockPosition();
+-        int range = Config.chocolateFountainRange;
+-        
+-        for (BlockPos pos : BlockPos.betweenClosed(
+-                beePos.offset(-range, -range, -range),
+-                beePos.offset(range, range, range))) {
+-            if (level.getBlockEntity(pos) instanceof ChocolateFountainBlockEntity fountain) {
+-                if (fountain.tryConsumeHoneyForBee()) {
+-                    bee.stopBeingAngry();
+-                    return;
+-                }
+-            }
+-        }
++        return false;
+     }
+ }
+--- a/net\flaulox\create_chocolate_fountain\ponder\CreateChocolateFountainPonderPlugin.java
++++ b/net\flaulox\create_chocolate_fountain\ponder\CreateChocolateFountainPonderPlugin.java
+@@ -1,12 +1,12 @@
+ package net.flaulox.create_chocolate_fountain.ponder;
+ 
+ import com.simibubi.create.infrastructure.ponder.AllCreatePonderTags;
+-import net.createmod.ponder.api.registration.PonderPlugin;
+-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
+-import net.createmod.ponder.api.registration.PonderTagRegistrationHelper;
++import net.createmod.ponder.api.client.registration.PonderPlugin;
++import net.createmod.ponder.api.client.registration.PonderSceneRegistrationHelper;
++import net.createmod.ponder.api.client.registration.PonderTagRegistrationHelper;
+ import net.flaulox.create_chocolate_fountain.Create_chocolate_fountain;
+ import net.flaulox.create_chocolate_fountain.registry.CreateChocolateFountainBlocks;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import com.tterrag.registrate.util.entry.RegistryEntry;
+ 
+ public class CreateChocolateFountainPonderPlugin implements PonderPlugin {
+@@ -17,12 +17,12 @@
+     }
+ 
+     @Override
+-    public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> helper) {
++    public void registerScenes(PonderSceneRegistrationHelper<Identifier> helper) {
+         CreateChocolateFountainPonderScenes.register(helper);
+     }
+ 
+     @Override
+-    public void registerTags(PonderTagRegistrationHelper<ResourceLocation> helper) {
++    public void registerTags(PonderTagRegistrationHelper<Identifier> helper) {
+         PonderTagRegistrationHelper<RegistryEntry<?, ?>> HELPER = helper.withKeyFunction(RegistryEntry::getId);
+         HELPER.addToTag(AllCreatePonderTags.FLUIDS).add(CreateChocolateFountainBlocks.CHOCOLATE_FOUNTAIN);
+     }
+--- a/net\flaulox\create_chocolate_fountain\ponder\CreateChocolateFountainPonderScenes.java
++++ b/net\flaulox\create_chocolate_fountain\ponder\CreateChocolateFountainPonderScenes.java
+@@ -2,13 +2,13 @@
+ 
+ import com.tterrag.registrate.util.entry.ItemProviderEntry;
+ import com.tterrag.registrate.util.entry.RegistryEntry;
+-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
++import net.createmod.ponder.api.client.registration.PonderSceneRegistrationHelper;
+ import net.flaulox.create_chocolate_fountain.ponder.scenes.ChocolateFountainScenes;
+ import net.flaulox.create_chocolate_fountain.registry.CreateChocolateFountainBlocks;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public class CreateChocolateFountainPonderScenes {
+-    public static void register(PonderSceneRegistrationHelper<ResourceLocation> helper) {
++    public static void register(PonderSceneRegistrationHelper<Identifier> helper) {
+         PonderSceneRegistrationHelper<ItemProviderEntry<?, ?>> HELPER = helper.withKeyFunction(RegistryEntry::getId);
+ 
+         HELPER.forComponents(CreateChocolateFountainBlocks.CHOCOLATE_FOUNTAIN)
+--- a/net\flaulox\create_chocolate_fountain\ponder\scenes\ChocolateFountainScenes.java
++++ b/net\flaulox\create_chocolate_fountain\ponder\scenes\ChocolateFountainScenes.java
+@@ -3,19 +3,19 @@
+ import com.simibubi.create.AllFluids;
+ import com.simibubi.create.content.fluids.tank.FluidTankBlockEntity;
+ import com.simibubi.create.foundation.ponder.CreateSceneBuilder;
+-import net.createmod.ponder.api.PonderPalette;
+-import net.createmod.ponder.api.element.ElementLink;
+-import net.createmod.ponder.api.element.WorldSectionElement;
+-import net.createmod.ponder.api.scene.SceneBuilder;
+-import net.createmod.ponder.api.scene.SceneBuildingUtil;
+-import net.createmod.ponder.api.scene.Selection;
++import net.createmod.ponder.api.client.PonderPalette;
++import net.createmod.ponder.api.client.element.ElementLink;
++import net.createmod.ponder.api.client.element.WorldSectionElement;
++import net.createmod.ponder.api.client.scene.SceneBuilder;
++import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
++import net.createmod.ponder.api.client.scene.Selection;
+ import net.flaulox.create_chocolate_fountain.blocks.ChocolateFountainBlock;
+ import net.flaulox.create_chocolate_fountain.blocks.ChocolateFountainBlockEntity;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.world.phys.Vec3;
+ import net.neoforged.neoforge.fluids.FluidStack;
+-import net.neoforged.neoforge.fluids.capability.IFluidHandler;
++
+ 
+ public class ChocolateFountainScenes {
+     public static void intro(SceneBuilder builder, SceneBuildingUtil util) {
+@@ -62,10 +62,9 @@
+ 
+         ElementLink<WorldSectionElement> tankLink = scene.world().showIndependentSection(tank, Direction.UP);
+         scene.world().moveSection(tankLink, util.vector().of(0, 0, 0), 0);
+-        FluidStack content = new FluidStack(AllFluids.CHOCOLATE.get()
+-                .getSource(), 16000);
++        FluidStack content = new FluidStack(AllFluids.CHOCOLATE.get(), 16000);
+         scene.world().modifyBlockEntity(tankPos, FluidTankBlockEntity.class, be -> be.getTankInventory()
+-                .fill(content, IFluidHandler.FluidAction.EXECUTE));
++                .fill(content, false));
+ 
+         scene.idle(10);
+ 
+@@ -85,7 +84,7 @@
+         scene.idle(10);
+ 
+         scene.world().modifyBlockEntity(fountainPos, ChocolateFountainBlockEntity.class, be -> be.getTank()
+-                .getPrimaryHandler().fill(content, IFluidHandler.FluidAction.EXECUTE));
++                .getPrimaryHandler().fill(content, false));
+         scene.idle(10);
+ 
+         scene.overlay().showText(70)
+@@ -159,10 +158,9 @@
+ 
+         ElementLink<WorldSectionElement> tankLink = scene.world().showIndependentSection(tank, Direction.UP);
+         scene.world().moveSection(tankLink, util.vector().of(0, 0, 0), 0);
+-        FluidStack content = new FluidStack(AllFluids.CHOCOLATE.get()
+-                .getSource(), 16000);
++        FluidStack content = new FluidStack(AllFluids.CHOCOLATE.get(), 16000);
+         scene.world().modifyBlockEntity(tankPos, FluidTankBlockEntity.class, be -> be.getTankInventory()
+-                .fill(content, IFluidHandler.FluidAction.EXECUTE));
++                .fill(content, false));
+ 
+ 
+ 
+@@ -182,7 +180,7 @@
+         scene.idle(20);
+ 
+         scene.world().modifyBlockEntity(fountainPos, ChocolateFountainBlockEntity.class, be -> be.getTank()
+-                .getPrimaryHandler().fill(content, IFluidHandler.FluidAction.EXECUTE));
++                .getPrimaryHandler().fill(content, false));
+         scene.idle(10);
+ 
+         scene.overlay().showText(70)
+@@ -264,9 +262,9 @@
+         scene.world().showIndependentSection(pipe_seethrough, Direction.UP);
+         scene.world().showIndependentSection(tank, Direction.UP);
+         
+-        FluidStack honey = new FluidStack(AllFluids.HONEY.get().getSource(), 16000);
++        FluidStack honey = new FluidStack(AllFluids.HONEY.get(), 16000);
+         scene.world().modifyBlockEntity(tankPos, FluidTankBlockEntity.class, be -> be.getTankInventory()
+-                .fill(honey, IFluidHandler.FluidAction.EXECUTE));
++                .fill(honey, false));
+         scene.idle(10);
+ 
+         scene.world().showIndependentSection(small_cog, Direction.UP);
+@@ -280,7 +278,7 @@
+ 
+ 
+         scene.world().modifyBlockEntity(fountainPos, ChocolateFountainBlockEntity.class, be -> be.getTank()
+-                .getPrimaryHandler().fill(honey, IFluidHandler.FluidAction.EXECUTE));
++                .getPrimaryHandler().fill(honey, false));
+         scene.idle(10);
+ 
+         scene.overlay().showText(80)
+--- a/net\flaulox\create_chocolate_fountain\registry\CreateChocolateFountainBlocks.java
++++ b/net\flaulox\create_chocolate_fountain\registry\CreateChocolateFountainBlocks.java
+@@ -20,7 +20,6 @@
+             .properties(p -> p.noOcclusion().mapColor(MapColor.TERRACOTTA_CYAN))
+             .transform(pickaxeOnly())
+             .onRegister(MovementBehaviour.movementBehaviour(new ChocolateFountainMovementBehaviour()))
+-            .blockstate(BlockStateGen.axisBlockProvider(true))
+             .item()
+             .transform(customItemModel())
+             .register();

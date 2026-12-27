@@ -1,0 +1,20 @@
+create-aeronautics-dyeable-ropes MC 26.4 port summary
+=====================================================
+- src/main/java/dev/matejhozlar/dyeableropes/DyedStrandSavedData.java
+  SavedData.Factory/load/save -> SavedDataType + Codec (UUIDUtil.STRING_CODEC, DyeColor.CODEC)
+- src/main/java/dev/matejhozlar/dyeableropes/client/ClientDyedStrandColors.java
+  DyeColor#getTextureDiffuseColor() -> textureDiffuseColor(DyeColor) switch table
+- src/main/java/dev/matejhozlar/dyeableropes/client/DyeableRopesClientEvents.java
+  DyeColor.getColor(stack); ClientPacketDistributor.sendToServer; player.swing(hand, SwingAnimation.DEFAULT, true)
+- src/main/java/dev/matejhozlar/dyeableropes/network/DyeableRopesNetwork.java
+  DyeColor.getColor(stack)
+- src/main/java/dev/matejhozlar/dyeableropes/client/DyeableRopesSpriteShifts.java
+  net.createmod.catnip.render -> net.createmod.catnip.api.client.render
+- src/main/java/dev/matejhozlar/dyeableropes/client/DyeableRopesPonderPlugin.java
+  net.createmod.ponder.foundation.registration -> net.createmod.ponder.impl.client.registration
+- src/main/java/dev/matejhozlar/dyeableropes/mixin/RopeStrandRendererMixin.java
+  SuperByteBuffer -> com.simibubi.create.foundation.render.CreateSuperByteBuffer
+- src/main/java/dev/matejhozlar/dyeableropes/mixin/RopeWinchRendererMixin.java
+  renderComponents -> renderSafe(...); CreateSuperByteBuffer; catnip.api.client.render.SpriteShiftEntry
+- src/main/java/dev/matejhozlar/dyeableropes/mixin/RopeConnectorRendererMixin.java
+  renderSafe(...); CreateSuperByteBuffer

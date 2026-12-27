@@ -1,0 +1,14 @@
+# ae2things (MC 26.4 / NeoForge 26.4.0.32-beta / Java 25)
+- Source: `sources/ae2things/decompiled_cf` (`AE2-Things-1.4.2-beta.jar`)
+- Output: `out/jars/ae2things-1.4.2-mc26.4.jar` (11 classes, max_major=69, 0 errors, 0 warnings, 0 link problems)
+- Aligned with live `AE2-Suite-26.4.jar` (`ae2 26.4.0-homebaked`). Unblocks `ae2megathings`!
+- Changes:
+  - `AE2Things`: `DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, "ae2things")`, `Identifier`.
+  - `AETItems`: `DeferredRegister.Items#registerItem` (MC 26.4 `setId`), `StorageCellModels.registerModel`.
+  - `DISKDrive`: `Item.Properties` arg, `InteractionResult`, `getSelectedItem`/`setSelectedSlot`/`placeItemBackInInventory(..., Prediction.SERVER_ONLY)`, `TooltipDisplay` `Consumer<Component>` `appendHoverText`.
+  - `DISKCellInventory`: `ValueInput`/`ValueOutput` (`TagValueInput`/`TagValueOutput` + `ProblemReporter.DISCARDING`) for `AEKey.fromTagGeneric`/`toTagGeneric`.
+  - `StorageManager` & `DataStorage`: Migrated `SavedData` to `SavedDataType` + `CompoundTag.CODEC` with `WeakReference<HolderLookup.Provider>` (zero server leak on stop).
+  - `Command`: `Permissions.COMMANDS_GAMEMASTER`, `ClickEvent.CopyToClipboard`, `HoverEvent.ShowText`.
+  - `CursedInternalSlotMixin`: `ClickType` -> `ContainerInput`, bounds guard, `compatibilityLevel: "JAVA_25"`.
+  - Item definitions `assets/ae2things/items/*.json` reuse AE2 26.4's built-in `ae2:storage_cell_state` tint source (works natively via `StorageCells.getCellInventory` with zero custom `ItemTintSource` class!).
+  - Converted 11 recipes to flat strings and 11 `recipe_unlocked` advancements to `"recipes": [...]`.

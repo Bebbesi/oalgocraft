@@ -1,0 +1,1 @@
+Full MC 26.4 port of industrial_motor_meter (7 classes) using Transfer API EnergyHandler, ValueInput/ValueOutput, MenuProvider#writeClientSideData, GuiGraphicsExtractor, and SDL3 mouse events.

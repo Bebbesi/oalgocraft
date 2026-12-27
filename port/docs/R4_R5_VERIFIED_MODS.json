@@ -1,0 +1,1951 @@
+{
+  "schema_version": "oalgo-verified-r4-r5-3",
+  "generated_at_utc": "2026-12-27T22:10:04.105663+00:00",
+  "overall_status": "pass",
+  "target_stack": {
+    "minecraft": "26.4",
+    "neoforge": "26.4.0.32-beta",
+    "java_max_major": 69,
+    "renderer": "Native Vulkan 1.4.357 (SDL3 / RenderPearl)"
+  },
+  "counts": {
+    "r4_jars": 20,
+    "r5_jars_on_disk": 62,
+    "r5_active_excluding_dropped": 61,
+    "r5_deferred_in_progress": 2,
+    "r5_dropped_superseded": 1,
+    "total_suites_on_disk": 33,
+    "unique_fused_mod_ids": 531,
+    "duplicate_mod_ids": 0,
+    "rem_ebs": 0,
+    "bughunt_manifests_applied": 24,
+    "global_unique_mod_ids_manifest": 808,
+    "client_jar_count": 147,
+    "server_jar_count": 136
+  },
+  "key_updated_artifacts": {
+    "sable-neoforge-26.4-2.0.7.jar": "E369D222 (Veil 4.4.1 / DH 3.4.1)",
+    "create-aeronautics-bundled-26.4-1.3.2.jar": "9BB9CE6D",
+    "Biomes-R5-Suite-26.4.jar": "3F36C8542F8516D999F59BC3C8F808B557C64D38C1C091290E9DBE5008C737D9",
+    "Darkhax-Suite-26.4.jar": "E7AAA416E5C502827E1CBB0FB6BEA43036748426C92A182B3FEE93B5F8204733",
+    "Aero-Sable-Addons-Suite-26.4.jar": "BA1F25E08F413504E7DF894601968755621031C55C4CF7B8CA8E9FB23E2CFC95",
+    "Create-C1-Addons-Suite-26.4.jar": "4944F14817D4AFD29C339C01947D3964524CDB8A97B7E13C0C516F125A276F0A",
+    "FarmersDelight-Suite-26.4.jar": "67B2039A57C639664D6B5D252504605651E44FCDD50B6267526C2194CEB722B4"
+  },
+  "gates": {
+    "post_bughunt_final_vulkan_rtx3070": {
+      "status": "pass",
+      "host": "qa-host-a (RTX 3070, Vulkan 1.4.357)",
+      "server": {
+        "done": "Done (35.393s)!",
+        "jar_count": 136,
+        "errors": 0,
+        "registry_data_loader_errors": 0
+      },
+      "client": {
+        "jar_count": 147,
+        "reloads": 1,
+        "caught": 0,
+        "bnc_err": 0,
+        "invalid_path": 0,
+        "corrupt_img": 0,
+        "fungi_err": 0,
+        "verify_err": 0,
+        "fatal": 0,
+        "no_renderer": 0,
+        "spartanshields_err": 0,
+        "railways_byg_miss": 0,
+        "lmft_warn": 1
+      },
+      "dh_sable_seedgen": {
+        "distant_horizons": "3.4.1",
+        "seedgen": "0.9.1",
+        "veil": "4.4.1",
+        "glsl_node_list_errors": 0,
+        "blaze_dh_fog_renderer_errors": 0,
+        "unexpected_renderer_errors": 0,
+        "dh_lines": 170,
+        "seedgen_lines": 67
+      },
+      "live_checks": {
+        "overworld_dh": {
+          "status": "pass",
+          "fps": 29,
+          "loaded_client_chunks": 473,
+          "screenshot": "qa/r4_r5/nerv_world_v2.png"
+        },
+        "creative_inventory": {
+          "status": "pass",
+          "pages": "1 / 22",
+          "ratatouille_dup": 0,
+          "crashes": 0,
+          "screenshot": "qa/r4_r5/nerv_creative_v2.png"
+        },
+        "the_end": {
+          "status": "pass",
+          "fps": 28,
+          "end_sea_shadow": 0,
+          "screenshot": "qa/r4_r5/nerv_end_v2.png"
+        }
+      },
+      "log_summary": {
+        "status": "pass",
+        "file": "qa/r4_r5/client_nerv_rtx3070_bughunt_final.log",
+        "size_bytes": 1154312,
+        "line_count": 7550,
+        "server_done": null,
+        "gpu_detected": "NVIDIA GeForce RTX 3070 (Vulkan 1.4.357)",
+        "dh_mentions": 87,
+        "seedgen_mentions": 8,
+        "glsl_node_list_errors": 0
+      }
+    },
+    "gate4_item_audit_bughunt_final": {
+      "status": "pass",
+      "file": "qa/r4_r5/oalgocraft_item_audit_nerv_bughunt_final.json",
+      "in_world": true,
+      "elapsed_ms": 25302,
+      "total_registry_items": 73967,
+      "total_creative_stacks_scanned": 277780,
+      "unique_creative_variants_audited": 38801,
+      "total_audited": 112768,
+      "missing_model_count": 0,
+      "empty_model_count": 15,
+      "model_error_count": 90,
+      "tooltip_error_count": 0,
+      "attribute_error_count": 0,
+      "hover_name_error_count": 0,
+      "raw_name_count": 1164,
+      "total_issues": 1269,
+      "by_namespace": [
+        {
+          "namespace": "spartan_weaponry_unofficial",
+          "total": 828,
+          "rawNames": 828
+        },
+        {
+          "namespace": "fluidlogistics",
+          "total": 336,
+          "rawNames": 336
+        },
+        {
+          "namespace": "tconstruct",
+          "total": 90,
+          "modelErrors": 90
+        },
+        {
+          "namespace": "enderio",
+          "total": 12,
+          "emptyModels": 12
+        },
+        {
+          "namespace": "ae2",
+          "total": 3,
+          "emptyModels": 3
+        }
+      ]
+    },
+    "gate3_rog_b2full_probe": {
+      "status": "pass",
+      "file": "qa/r4_r5/qa_probe_r3_server_rog_b2full.json",
+      "probe_version": "2.0.0",
+      "filter_mode": "PORTED_LIST",
+      "filter_count": 270,
+      "sections": {
+        "blocks": {
+          "fail": 0,
+          "pass": 19354,
+          "errors_count": 0
+        },
+        "block_entities": {
+          "fail": 975,
+          "pass": 4316,
+          "errors_count": 975
+        },
+        "loot_tables": {
+          "empty": 6994,
+          "fail": 0,
+          "missing_key": 280,
+          "present": 12080,
+          "errors_count": 0
+        },
+        "items": {
+          "fail": 0,
+          "pass": 23938,
+          "errors_count": 0
+        },
+        "recipes_stream_codec": {
+          "total": 25826,
+          "pass": 25826,
+          "fail": 0,
+          "no_codec": 0,
+          "empty_ingredient_count": 0,
+          "placement_info_fail": 0,
+          "errors_count": 0
+        },
+        "advancements": {
+          "total": 559,
+          "missing_parent": 0,
+          "bad_icon": 0,
+          "empty_criteria": 0,
+          "errors_count": 0
+        },
+        "live_block_lifecycle": {
+          "errors_count": 0
+        },
+        "live_entity_lifecycle": {
+          "pass": 603,
+          "errors_count": 0
+        }
+      },
+      "mspt_200tick": {
+        "ticks": 200,
+        "min_ms": 16.128068923950195,
+        "avg_ms": 151.3308908367157,
+        "p95_ms": 346.20281982421875,
+        "max_ms": 474.0335998535156,
+        "exceptions": []
+      }
+    },
+    "gate3_server_rog_b2full": {
+      "status": "pass",
+      "file": "qa/r4_r5/server_rog_b2full.log",
+      "size_bytes": 1176799,
+      "line_count": 5914,
+      "server_done": "[20:22:49] [Server thread/INFO] [minecraft/DedicatedServer]: Done (19.291s)! For help, type \"help\"",
+      "gpu_detected": null,
+      "dh_mentions": 21,
+      "seedgen_mentions": 5,
+      "glsl_node_list_errors": 0
+    },
+    "gate4_client_rog_rtx5080_b2full": {
+      "status": "pass",
+      "file": "qa/r4_r5/client_rog_rtx5080_b2full.log",
+      "size_bytes": 3226998,
+      "line_count": 20261,
+      "server_done": null,
+      "gpu_detected": "NVIDIA GeForce RTX 5080 (Vulkan 1.4.357)",
+      "dh_mentions": 45,
+      "seedgen_mentions": 8,
+      "glsl_node_list_errors": 0
+    }
+  },
+  "screenshots": {
+    "post_bughunt_rtx3070": [
+      {
+        "filename": "nerv_world_v2.png",
+        "path": "qa/r4_r5/nerv_world_v2.png",
+        "size_bytes": 968283,
+        "sha256": "E123337AEBA263B5FE3EFF6F73FCF35231F0AD50C8F69B78C5894473491A02D0"
+      },
+      {
+        "filename": "nerv_creative_v2.png",
+        "path": "qa/r4_r5/nerv_creative_v2.png",
+        "size_bytes": 722918,
+        "sha256": "F962F4F4E53CC2D49842CEC860816CF4876FC4AF0FD10681026B0A3860ABCCF8"
+      },
+      {
+        "filename": "nerv_end_v2.png",
+        "path": "qa/r4_r5/nerv_end_v2.png",
+        "size_bytes": 113499,
+        "sha256": "B714913D17DCD3717649CC7C20634E0438C4A88038FB172D56C57C3C1BCF4565"
+      }
+    ],
+    "gate4_rtx3070_prev": [
+      {
+        "filename": "nerv_world.png",
+        "path": "qa/r4_r5/nerv_world.png",
+        "size_bytes": 1151844,
+        "sha256": "B413E4D77593A3698552E517EEE26837548FE5FFB965CFD88FE867C7394424BD"
+      },
+      {
+        "filename": "nerv_dh_biomes.png",
+        "path": "qa/r4_r5/nerv_dh_biomes.png",
+        "size_bytes": 921342,
+        "sha256": "66E5B53EF6B3AF29CCC31B45724AA34E893BCB32C918D1678C59332EE81D3A4B"
+      },
+      {
+        "filename": "nerv_inventory.png",
+        "path": "qa/r4_r5/nerv_inventory.png",
+        "size_bytes": 441973,
+        "sha256": "447E01C3550A3A6DFE107D1D8D168D7186D051D8336C9E01A1A84952BD9535A5"
+      }
+    ],
+    "gate4_rtx5080_b2full": [
+      {
+        "filename": "rog_world.png",
+        "path": "qa/r4_r5/rog_world.png",
+        "size_bytes": 463268,
+        "sha256": "2A2E2DEA027CEF5D46CD9F068B74FF1C005AB93265EEB835E45F2CB04979C166"
+      },
+      {
+        "filename": "rog_inventory.png",
+        "path": "qa/r4_r5/rog_inventory.png",
+        "size_bytes": 210245,
+        "sha256": "C3E0E274B03EBB093943654D356DB68938367942973FAA4575442B631A126BCB"
+      },
+      {
+        "filename": "rog_b2full_jei.png",
+        "path": "qa/r4_r5/rog_b2full_jei.png",
+        "size_bytes": 201366,
+        "sha256": "7144DD129D87887041E0C83C6B917A0AE4C8314B6C0FFBED0A368D5B50DB80DC"
+      }
+    ]
+  },
+  "upstream_v1_0_37": {
+    "status": "aligned",
+    "version": "v1.0.37",
+    "commit": "521396f6",
+    "alignment_checks": {
+      "missing_ages": 0,
+      "missing_frames": 0,
+      "dup_frame_selectors": 0,
+      "immersivegeology_refs": 0,
+      "galosphere_silver_and_salt_unified": true
+    },
+    "file_count": 18,
+    "files": [
+      {
+        "path": "config/almostunified/.gitignore",
+        "size_bytes": 11,
+        "sha256": "ABFE79685D4D74888072BEFEDC60B4D19C641C8CF32B48F1B332F11D0ABA9A6E"
+      },
+      {
+        "path": "config/almostunified/duplicates.json",
+        "size_bytes": 724,
+        "sha256": "B70F57EADF6EEC0CE43ACD4C441F08FEAC1432826E04CB8E2736A73997C20C08"
+      },
+      {
+        "path": "config/almostunified/placeholders.json",
+        "size_bytes": 816,
+        "sha256": "7C82E83835EB639BBD0D0C3473498C4D9928C92F1E23714D120A2FFAECB0A380"
+      },
+      {
+        "path": "config/almostunified/startup.json",
+        "size_bytes": 60,
+        "sha256": "37F013C49586DB025C17F9FA6657C6F239E0169EBC97EF682FF114A2EDE43C5E"
+      },
+      {
+        "path": "config/almostunified/tags.json",
+        "size_bytes": 192,
+        "sha256": "3F0D92C8ABAF95A68FF79BB2EF9169FD598500070DE7E5A616B755F9C5123E6F"
+      },
+      {
+        "path": "config/almostunified/unification/materials.json",
+        "size_bytes": 8068,
+        "sha256": "C9CBF08BB76081F90A3123E99570BE06D35EC7CF1FFED06372905CABCF1C02BB"
+      },
+      {
+        "path": "config/almostunified/unification/minerals.json",
+        "size_bytes": 2320,
+        "sha256": "9AD32F3F0D21978461B1F83DF30FC45FC6164E3AA5197F9BC8FE5D98DD987E4D"
+      },
+      {
+        "path": "config/create_dragons_plus-common.toml",
+        "size_bytes": 1794,
+        "sha256": "695D5FFFA942B9408C853D4E1DF377E12B3AFD51A574840BE54A0A2D0613D90B"
+      },
+      {
+        "path": "config/DistantHorizons.toml",
+        "size_bytes": 38293,
+        "sha256": "9CF13B3525016E19CDC639832ECFAA11621E794057BB3B72D7C503A75504B60A"
+      },
+      {
+        "path": "config/immersive_optimization.json",
+        "size_bytes": 1216,
+        "sha256": "DBDCED9DEDFF50B40B8A462C5022DCF0A826D53DC88AAFA21E6A87A2CD12C7FA"
+      },
+      {
+        "path": "config/oalgocraft/ages.json",
+        "size_bytes": 113957,
+        "sha256": "1AD80BD377264A55C940B68AEC082BA522CD849F81BCA7FBFA7B7B7FA0DB335C"
+      },
+      {
+        "path": "kubejs/assets/distanthorizons/shaders/ssao/blaze/frag.fsh",
+        "size_bytes": 4808,
+        "sha256": "AA3563669521EC80B31A309E1F566A3611E65032C52C01B83599041350298669"
+      },
+      {
+        "path": "kubejs/assets/legendarytooltips/frame_definitions.json",
+        "size_bytes": 164869,
+        "sha256": "8FCEF120147CB93953DA6A2C648BCFE18455480D05D5115CC615CCEFD3FD6E65"
+      },
+      {
+        "path": "kubejs/assets/minecraft/atlases/blocks.json",
+        "size_bytes": 2573,
+        "sha256": "7570F408096EA1A9B736C7A6ADA03B0A39E1D817EDFE29BB48CE3F51A7CFD323"
+      },
+      {
+        "path": "kubejs/assets/minecraft/atlases/items.json",
+        "size_bytes": 210,
+        "sha256": "70A667B8CDE9DAE890A21AA8161C89B049347FAC6EDE446CDFDF722478650C1F"
+      },
+      {
+        "path": "kubejs/client_scripts/jei_cleanup.js",
+        "size_bytes": 4311,
+        "sha256": "6D9AFBB712E45683B579CEFA8C206819ED8F6F45FF083B37C9712CF1F8A36F7B"
+      },
+      {
+        "path": "kubejs/server_scripts/unify_loot.js",
+        "size_bytes": 26905,
+        "sha256": "A353CBEEFF657D19E26F4C0B3D985E026D605EE8B6EECC21DB74CA3FB6DDDC6E"
+      },
+      {
+        "path": "kubejs/server_scripts/unify_recipes.js",
+        "size_bytes": 32329,
+        "sha256": "30AF72ED11F25ED343DF333831C2644B1A313AB517D39A8A4B6E0E62477EF89F"
+      }
+    ]
+  },
+  "suites": [
+    {
+      "output": "AE2-Suite-26.4.jar",
+      "path": "out/suites/AE2-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 46,
+      "mod_ids": [
+        "ae2",
+        "ae2wtlib",
+        "aeinfinitybooster",
+        "appflux",
+        "extendedae",
+        "glodium",
+        "megacells",
+        "merequester",
+        "ae2netanalyser",
+        "advanced_ae",
+        "appmek",
+        "arseng",
+        "ae2_auto_pattern_upload",
+        "ae2cs",
+        "ae2helpers",
+        "ae2lt",
+        "ae2omnicells",
+        "ae2_toggleable_view_cell",
+        "wcwt",
+        "appex",
+        "appliedtacz",
+        "createstockbridge",
+        "experiencelib",
+        "extendedae_plus",
+        "fulleng",
+        "schematicenergistics",
+        "thunderbolt",
+        "ae2importexportcard",
+        "ae2tb",
+        "guideme",
+        "ae2_draconic_fusion_autocrafter",
+        "ae2ct",
+        "ae2extras",
+        "ae2growthtiers",
+        "ae2qolrecipes",
+        "ae2things",
+        "aipatternforge",
+        "appgen",
+        "applied_ammo_box",
+        "applied_extended_crafting",
+        "appliedsoul",
+        "appliedsticks",
+        "polyeng",
+        "rechiseledae",
+        "recursiveae2patternprovider",
+        "soulplied_energistics"
+      ],
+      "class_count": 11300,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 53097773,
+      "sha256": "50AFB9A27DE6477D25D4967A99F447F7B925E00BA25413CEEBE81146B982F22A"
+    },
+    {
+      "output": "Aero-Sable-Addons-Suite-26.4.jar",
+      "path": "out/suites/Aero-Sable-Addons-Suite-26.4.jar",
+      "owner": "track5b",
+      "side": null,
+      "mod_loader": "javafml",
+      "mod_count": 36,
+      "mod_ids": [
+        "aeroconnectedfluidvessel",
+        "aerocopycats",
+        "aeroencasedpipe",
+        "aeronautics_curios_compat",
+        "aeronautics_dyeable_components",
+        "aeronautics_joystick",
+        "aeronautics_utility_objects",
+        "aeroworks",
+        "ballastmod",
+        "camw",
+        "climbable_ropes",
+        "cr_aero_structures",
+        "create_aeronautics_automated_logistics",
+        "create_aeronautics_throwable_rope_connector",
+        "create_aeronautics_toolgun",
+        "create_flight_control",
+        "create_mekanism_compat",
+        "create_radar",
+        "create_simulated_additions",
+        "create_simulated_thrusters",
+        "createaerophysicsgantry",
+        "createpropulsion",
+        "dyeable_ropes",
+        "gravestone_sable_compat",
+        "ironsable",
+        "kubejsable",
+        "linearbearing",
+        "linearbearingsfix",
+        "morepropulsion",
+        "sableiefix",
+        "sablejade",
+        "sablepowerloadercompat",
+        "shield_generators",
+        "sim_copycats",
+        "turbines",
+        "waystonessable"
+      ],
+      "class_count": 6568,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 24990617,
+      "sha256": "BA1F25E08F413504E7DF894601968755621031C55C4CF7B8CA8E9FB23E2CFC95"
+    },
+    {
+      "output": "Biomes-R5-Suite-26.4.jar",
+      "path": "out/suites/Biomes-R5-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 7,
+      "mod_ids": [
+        "corgilib",
+        "ohthetreesyoullgrow",
+        "biomeswevegone",
+        "enderscape",
+        "darkerdepths",
+        "galosphere",
+        "medieval_buildings"
+      ],
+      "class_count": 1583,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 161462970,
+      "sha256": "3F36C8542F8516D999F59BC3C8F808B557C64D38C1C091290E9DBE5008C737D9"
+    },
+    {
+      "output": "C1-LowCode-Compat-Suite-26.4.jar",
+      "path": "out/suites/C1-LowCode-Compat-Suite-26.4.jar",
+      "owner": "track5b",
+      "side": null,
+      "mod_loader": "lowcodefml",
+      "mod_count": 5,
+      "mod_ids": [
+        "aeronautics_rechiseled",
+        "create_sophback_compat",
+        "dyeable_components_compat",
+        "sable_weighted",
+        "sablephysicscompat"
+      ],
+      "class_count": 0,
+      "max_class_major": 0,
+      "rem_ebs": 0,
+      "size_bytes": 921843,
+      "sha256": "4159F69C0275B5B834D0B6E21E2943164C28C7FA626846379C01949538F8F2FB"
+    },
+    {
+      "output": "ClientQoL-Suite-26.4.jar",
+      "path": "out/suites/ClientQoL-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "client",
+      "mod_loader": "javafml",
+      "mod_count": 17,
+      "mod_ids": [
+        "fastipping",
+        "toastcontrol",
+        "aeqc",
+        "travelerstitles",
+        "particle_core",
+        "searchables",
+        "controlling",
+        "immediatelyfast",
+        "badoptimizations",
+        "dynamic_fps",
+        "fallingleaves",
+        "modelfix",
+        "betterf3",
+        "betteradvancements",
+        "mousetweaks",
+        "chat_heads",
+        "polytone"
+      ],
+      "class_count": 1122,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 3233612,
+      "sha256": "0E6591012F0C8F6DD662935D9CC716152E8BADE6A442A5F2F3C0FAAE3CA8E2FA"
+    },
+    {
+      "output": "Combat-Weapons-R5-Suite-26.4.jar",
+      "path": "out/suites/Combat-Weapons-R5-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 8,
+      "mod_ids": [
+        "simplytooltips",
+        "simplyswords",
+        "spartan_weaponry_unofficial",
+        "spartanshields",
+        "spartantoolkit",
+        "fantasy_weapons",
+        "more_bows_and_arrows",
+        "new_shield_variants"
+      ],
+      "class_count": 1858,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 27399468,
+      "sha256": "033F7AA3B5FE8F6E4CD6D6E85F1FC59DF6D4BC59D0B715D781E88F794899B0BB"
+    },
+    {
+      "output": "Create-C1-Addons-Suite-26.4.jar",
+      "path": "out/suites/Create-C1-Addons-Suite-26.4.jar",
+      "owner": "track5b",
+      "side": null,
+      "mod_loader": "javafml",
+      "mod_count": 86,
+      "mod_ids": [
+        "adlods",
+        "analogleverdrag",
+        "azimuth",
+        "bits_n_bobs",
+        "cgs",
+        "chemica",
+        "cmpackagecouriers",
+        "cms",
+        "createmoregirder",
+        "create_ae2recipes",
+        "create_better_motors",
+        "create_chocolate",
+        "create_chocolate_fountain",
+        "create_compatible_storage",
+        "create_configured",
+        "create_connected_encased",
+        "create_easy_structures",
+        "industrial_motor_meter",
+        "create_integrated_farming",
+        "create_jetpack",
+        "create_mechanical_chicken",
+        "create_mechanical_spawner",
+        "create_mixed_casing",
+        "create_mobile_packages",
+        "create_new_age_accumulators",
+        "create_pillagers_arise",
+        "create_quarry",
+        "create_real_water_wheel",
+        "create_rustic_structures",
+        "create_sa",
+        "create_security",
+        "create_structures_arise",
+        "create_structures_overhaul",
+        "create_things_and_misc",
+        "create_train_perspective",
+        "create_tweaked_controllers",
+        "create_ultimate_factory",
+        "createadditionallogistics",
+        "createatomic",
+        "createbigcannons",
+        "createcobblestone",
+        "createcontraptionterminals",
+        "createcopycatcasing",
+        "createendergateway",
+        "createendertransmission",
+        "createfactorycontroller",
+        "createfiltersanywhere",
+        "createframed",
+        "createmechanicalcompanion",
+        "createmetallurgy",
+        "createnewbeg",
+        "createoplenty",
+        "createoritechcompat",
+        "createpackage",
+        "createphotomovement",
+        "createpolymer",
+        "createprism",
+        "createredstonelinkgui",
+        "createsolar",
+        "createterminal",
+        "creatingspace",
+        "crowns",
+        "ctl",
+        "dndecor",
+        "dragnvehicles",
+        "electroenergetics",
+        "er2create",
+        "fluidlogistics",
+        "formicapi",
+        "garnished_additions",
+        "hostilenetworks",
+        "kubejs_create",
+        "mechanical_botany",
+        "oritechthings",
+        "pantographsandwires",
+        "powergrid",
+        "realism",
+        "rechiseledcreate",
+        "rutile",
+        "s_a_b",
+        "solarpunk",
+        "sophisticatedstoragecreateintegration",
+        "steampowered",
+        "struts",
+        "tracksta",
+        "trainutilities"
+      ],
+      "class_count": 10306,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 90449521,
+      "sha256": "4944F14817D4AFD29C339C01947D3964524CDB8A97B7E13C0C516F125A276F0A"
+    },
+    {
+      "output": "Create-C1-Overrides-Suite-26.4.jar",
+      "path": "out/suites/Create-C1-Overrides-Suite-26.4.jar",
+      "owner": "track5b",
+      "side": null,
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "mod_ids": [
+        "cbc_going_ballistic",
+        "tfmg",
+        "vintage"
+      ],
+      "class_count": 980,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 6799843,
+      "sha256": "D08D9F33538BF36BE882D78C4F5B068227139097E0CB391ABCF8A6E78BCF6ED3"
+    },
+    {
+      "output": "Create-Kotlin-C1-Suite-26.4.jar",
+      "path": "out/suites/Create-Kotlin-C1-Suite-26.4.jar",
+      "owner": "track5b",
+      "side": null,
+      "mod_loader": "kotlinforforge",
+      "mod_count": 4,
+      "mod_ids": [
+        "appliedcreate",
+        "createtrackmap",
+        "createenchantablemachinery",
+        "createmetalogistics"
+      ],
+      "class_count": 668,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 5320965,
+      "sha256": "E2C23B73721A2CBEB823B2CA934D80F20A0143BD5E2D45169E19F057FA4948D5"
+    },
+    {
+      "output": "Create-Suite-26.4.jar",
+      "path": "out/suites/Create-Suite-26.4.jar",
+      "owner": null,
+      "side": null,
+      "mod_loader": null,
+      "mod_count": 46,
+      "mod_ids": [
+        "create",
+        "bellsandwhistles",
+        "copycats",
+        "createcasing",
+        "create_bb",
+        "create_connected",
+        "create_power_loader",
+        "create_access_denied",
+        "createaddition",
+        "createdeco",
+        "createdieselgenerators",
+        "create_dragons_plus",
+        "create_enchantment_industry",
+        "create_new_age",
+        "createoreexcavation",
+        "createthreadedtrains",
+        "direct_chute",
+        "garnished",
+        "railways",
+        "smart_bounds",
+        "catnip",
+        "ponder",
+        "cccbridge",
+        "extra_gauges",
+        "interiors",
+        "pretty_in_pink",
+        "createshufflefilter",
+        "createlazytick",
+        "numismatics",
+        "extendedwrenches",
+        "create_hypertube",
+        "mechanicals",
+        "createrailwaysnavigator",
+        "createnuclear",
+        "createbionics",
+        "createsifter",
+        "create_mechanical_extruder",
+        "create_train_parts",
+        "dndesires",
+        "trading_floor",
+        "create_central_kitchen",
+        "createfood",
+        "createutilities",
+        "dragonlib",
+        "flywheel",
+        "ritchiesprojectilelib"
+      ],
+      "class_count": null,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 110057451,
+      "sha256": "41F304CF6CA34ACB93D9481A5FA9123D70009C17F566EF5CA2937240120CAADF"
+    },
+    {
+      "output": "Curios-Suite-26.4.jar",
+      "path": "out/suites/Curios-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "mod_ids": [
+        "curios",
+        "curiousarmorstands",
+        "artifacts"
+      ],
+      "class_count": 541,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 1560772,
+      "sha256": "258E3CD5035BCAFC854FBAC273FE7D7ACD97FDC5ED7C897520B1C6194834AD8C"
+    },
+    {
+      "output": "Darkhax-Suite-26.4.jar",
+      "path": "out/suites/Darkhax-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 9,
+      "mod_ids": [
+        "bookshelf",
+        "enchdesc",
+        "attributefix",
+        "prickle",
+        "tipsmod",
+        "botanypots",
+        "botanytrees",
+        "botanypotstiers",
+        "botanypotsmystical"
+      ],
+      "class_count": 357,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 3852936,
+      "sha256": "E7AAA416E5C502827E1CBB0FB6BEA43036748426C92A182B3FEE93B5F8204733"
+    },
+    {
+      "output": "Decor-Furniture-R5-Suite-26.4.jar",
+      "path": "out/suites/Decor-Furniture-R5-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 9,
+      "mod_ids": [
+        "blockui",
+        "domum_ornamentum",
+        "structurize",
+        "twigs",
+        "handcrafted",
+        "another_furniture",
+        "simplylight",
+        "beb",
+        "more_beautiful_torches"
+      ],
+      "class_count": 1024,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 21235386,
+      "sha256": "AC98CAB1157753FD8955FFEC9B2DEBEA42985950D0EABE65E322918FAAF08383"
+    },
+    {
+      "output": "EnderIO-Suite-26.4.jar",
+      "path": "out/suites/EnderIO-Suite-26.4.jar",
+      "owner": null,
+      "side": null,
+      "mod_loader": null,
+      "mod_count": 2,
+      "mod_ids": [
+        "enderio",
+        "endercore"
+      ],
+      "class_count": null,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 6484628,
+      "sha256": "5C8644D3D1B64C230951C956C248943698FAA851314EF0CCD9788E16F8E2C89C"
+    },
+    {
+      "output": "FarmersDelight-Suite-26.4.jar",
+      "path": "out/suites/FarmersDelight-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 50,
+      "mod_ids": [
+        "farmersdelight",
+        "delightlib",
+        "aquaculturedelight",
+        "barbequesdelight",
+        "chefsdelight",
+        "corn_delight",
+        "cratedelight",
+        "cuisinedelight",
+        "culturaldelights",
+        "delightful",
+        "dungeonsdelight",
+        "endersdelight",
+        "ends_delight",
+        "expandeddelight",
+        "fruitsdelight",
+        "minersdelight",
+        "moredelight",
+        "mynethersdelight",
+        "oceansdelight",
+        "rusticdelight",
+        "storagedelight",
+        "ubesdelight",
+        "veggiesdelight",
+        "mysterious_mountain_lib",
+        "ratatouille",
+        "twilightdelight",
+        "berries_and_cherries",
+        "coffee_delight",
+        "festive_delight",
+        "immersive_cooking",
+        "mexicansdelight",
+        "farmerspizzeria",
+        "eggdelight",
+        "rice_delight",
+        "farmers_sandwiches",
+        "brewinandchewin",
+        "extradelight",
+        "hearthandharvest",
+        "alexsdelight",
+        "displaydelight",
+        "smarterfarmers",
+        "autochefsdelight",
+        "pizzadelight",
+        "dumplings_delight",
+        "trailandtales_delight",
+        "casualnessdelight",
+        "pineapple_delight",
+        "vanilladelight",
+        "fungidelight",
+        "beginnersdelight"
+      ],
+      "class_count": 4511,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 48214133,
+      "sha256": "67B2039A57C639664D6B5D252504605651E44FCDD50B6267526C2194CEB722B4"
+    },
+    {
+      "output": "FTB-Suite-26.4.jar",
+      "path": "out/suites/FTB-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 5,
+      "mod_ids": [
+        "ftblibrary",
+        "ftbteams",
+        "ftbquests",
+        "ftbxmodcompat",
+        "ftbjeiextras"
+      ],
+      "class_count": 1302,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 3727627,
+      "sha256": "A9C717DE25B260AAE1D63948398B499911EFB2C05EC3ED8B1A7F26AB3C3606EE"
+    },
+    {
+      "output": "Fuzs-Suite-26.4.jar",
+      "path": "out/suites/Fuzs-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 7,
+      "mod_ids": [
+        "puzzleslib",
+        "cutthrough",
+        "leavesbegone",
+        "overflowingbars",
+        "pickupnotifier",
+        "mutantmonsters",
+        "visualworkbench"
+      ],
+      "class_count": 1003,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 2532128,
+      "sha256": "3D48CD2C79F499CB9F9138084C0A3F7A2F34690939535B87BD443C2B66C20AA3"
+    },
+    {
+      "output": "ImmersiveEngineering-Suite-26.4.jar",
+      "path": "out/suites/ImmersiveEngineering-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 16,
+      "mod_ids": [
+        "immersiveengineering",
+        "almostunified_ie",
+        "engineered_schematics",
+        "tmted",
+        "ie_pb_processing",
+        "iaie",
+        "immeng",
+        "immersiveconvergence",
+        "immersivepetroleum",
+        "immersiveposts",
+        "jeimultiblocks",
+        "immersivetechnology",
+        "more_immersive_wires",
+        "mystical_garden_cloches",
+        "immersive_mechanical",
+        "mysticalengineering"
+      ],
+      "class_count": 4550,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 30414934,
+      "sha256": "5372851A3A47AE663E2CE2CB145E10CC44CE36482A6FF39147B7755231EFB4A5"
+    },
+    {
+      "output": "ImmersiveVehicles-Suite-26.4.jar",
+      "path": "out/suites/ImmersiveVehicles-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 12,
+      "mod_ids": [
+        "mts",
+        "iav",
+        "iavm",
+        "iavn",
+        "mtsofficialpack",
+        "oamp",
+        "repair",
+        "saltyfishairline",
+        "auweschveb",
+        "auweschvebh",
+        "auweschvebm",
+        "auweschvebx"
+      ],
+      "class_count": 765,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 355421776,
+      "sha256": "A60A54653CCDAA27652B52F6E9221AECD2CE6FDB5891718F943F354DC29AAD27"
+    },
+    {
+      "output": "JEI-Suite-26.4.jar",
+      "path": "out/suites/JEI-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 7,
+      "mod_ids": [
+        "jei",
+        "justenoughbreeding",
+        "justenoughprofessions",
+        "jeresources",
+        "jeed",
+        "createjeicompat",
+        "just_enough_tacz"
+      ],
+      "class_count": 4188,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 8536789,
+      "sha256": "52A0B2F8F021573B7DC17F93859B6598E82625F6D7A0FBC0D2672E0DFE1953B1"
+    },
+    {
+      "output": "KotlinAddons-Suite-26.4.jar",
+      "path": "out/suites/KotlinAddons-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "kotlinforforge",
+      "mod_count": 6,
+      "mod_ids": [
+        "sliceanddice",
+        "primity",
+        "hapi",
+        "ae2_mega_things",
+        "hybrid_aquatic",
+        "tacztweaks"
+      ],
+      "class_count": 2812,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 13704805,
+      "sha256": "7D2471C1B86E791B0BC898B856FCD5B4DB2725AA27A2C29F93B1E13C9CF2D528"
+    },
+    {
+      "output": "Macaws-Suite-26.4.jar",
+      "path": "out/suites/Macaws-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 14,
+      "mod_ids": [
+        "mcwbridges",
+        "mcwdoors",
+        "mcwfences",
+        "mcwfurnitures",
+        "mcwlights",
+        "mcwpaintings",
+        "mcwpaths",
+        "mcwroofs",
+        "mcwstairs",
+        "mcwtrpdoors",
+        "mcwwindows",
+        "addonslib",
+        "mcwbiomesoplenty",
+        "mcwbyg"
+      ],
+      "class_count": 351,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 33374962,
+      "sha256": "536EEF0D760A4D00142EFC870D446E137212454F313C09F76DF423E0FBF4B56D"
+    },
+    {
+      "output": "Mekanism-Suite-26.4.jar",
+      "path": "out/suites/Mekanism-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 23,
+      "mod_ids": [
+        "mekanism",
+        "mekanismadditions",
+        "mekanismgenerators",
+        "mekanismtools",
+        "mekanismcurios",
+        "morenucleosynthesizerrecipes",
+        "mekanism_unleashed",
+        "mekagenjei",
+        "compactmekanismmachinesplus",
+        "mekajadeupgrade",
+        "mekanism_lasers",
+        "mekanism_turrets",
+        "mekanismaaa",
+        "mekanisticrouters",
+        "mekaweapons",
+        "moremekanismprocessing",
+        "jei_mekanism_multiblocks",
+        "mekanism_extras",
+        "shatterlib",
+        "mekmm",
+        "mekapumps",
+        "mekanism_ponders",
+        "kubejs_mekanism"
+      ],
+      "class_count": 5037,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 25108737,
+      "sha256": "324427DD4B279BA30E04F2A72D86301F04D4C2E1A7C92EF4487073B033FB72A0"
+    },
+    {
+      "output": "MobOverhaul-R5-Suite-26.4.jar",
+      "path": "out/suites/MobOverhaul-R5-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 3,
+      "mod_ids": [
+        "legendary_monsters",
+        "endermanoverhaul",
+        "creeperoverhaul"
+      ],
+      "class_count": 1382,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 46954004,
+      "sha256": "057F48E6DA2D5BEA107473064754F414698775C1D9A714FB46ACA64A62214D52"
+    },
+    {
+      "output": "ProductiveBees-Suite-26.4.jar",
+      "path": "out/suites/ProductiveBees-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "mod_ids": [
+        "productivebees",
+        "modularbees"
+      ],
+      "class_count": 643,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 5574803,
+      "sha256": "16EA810DFA9FB9A1D9BC2A8AC5DE35CB7D10545DF7B5A308C16BC480C55D1864"
+    },
+    {
+      "output": "QoL-Bundle-26.4.jar",
+      "path": "out/suites/QoL-Bundle-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 42,
+      "mod_ids": [
+        "appleskin",
+        "charmofundying",
+        "clumps",
+        "constructionstick",
+        "doubledoors",
+        "fallingtree",
+        "getittogetherdrops",
+        "kleeslabs",
+        "netherportalfix",
+        "rightclickharvest",
+        "torchmaster",
+        "trashslot",
+        "collective",
+        "jamlib",
+        "carryon",
+        "comforts",
+        "gravestone",
+        "guardvillagers",
+        "notreepunchingremastered",
+        "nyfsspiders",
+        "polymorph",
+        "simple_flint_tools",
+        "spearsmod",
+        "advancednetherite",
+        "easy_villagers",
+        "easy_mob_farm",
+        "ironfurnaces",
+        "wands",
+        "buildinggadgets2",
+        "effortlessbuilding",
+        "elevatorid",
+        "simplequarries",
+        "bquarry",
+        "quantum_quarry",
+        "atmosphericwatergenerator",
+        "fluidic_tanks",
+        "lava_generator",
+        "beautifulcampfires",
+        "mandragora",
+        "configurable",
+        "neruina",
+        "dynamiclights"
+      ],
+      "class_count": 4306,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 20782096,
+      "sha256": "5BA31DE5658E9ACFAF508EACDC5034BCFA4A6B0EC41EDF4C8F57FD11B61DEFA5"
+    },
+    {
+      "output": "Quark-Suite-26.4.jar",
+      "path": "out/suites/Quark-Suite-26.4.jar",
+      "owner": null,
+      "side": null,
+      "mod_loader": null,
+      "mod_count": 3,
+      "mod_ids": [
+        "zeta",
+        "quark",
+        "biolith"
+      ],
+      "class_count": null,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 14869176,
+      "sha256": "2E6C5C2DF91CA3A5237FCF18F542F8BF323F15264C23D0A944D499C080507265"
+    },
+    {
+      "output": "R5-LowCode-Compat-Suite-26.4.jar",
+      "path": "out/suites/R5-LowCode-Compat-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "lowcodefml",
+      "mod_count": 2,
+      "mod_ids": [
+        "farmers_cutting_bop",
+        "farmers_cutting_bwg"
+      ],
+      "class_count": 0,
+      "max_class_major": 0,
+      "rem_ebs": 0,
+      "size_bytes": 108181,
+      "sha256": "A5F97203B60F88AE5CFDC27C3C2DDC940B796A3218D8D4F82B0A0F8E80D6FE81"
+    },
+    {
+      "output": "RefurbishedFurniture-Suite-26.4.jar",
+      "path": "out/suites/RefurbishedFurniture-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "mod_ids": [
+        "framework",
+        "refurbished_furniture"
+      ],
+      "class_count": 871,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 6710197,
+      "sha256": "52864C72D7E617B806C9D5F59A93CC9E82A399B1728527BE6E6641305F299BFB"
+    },
+    {
+      "output": "Security-Suite-26.4.jar",
+      "path": "out/suites/Security-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 2,
+      "mod_ids": [
+        "securitycraft",
+        "simply_traps"
+      ],
+      "class_count": 829,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 5782485,
+      "sha256": "FDDD57D46E4D2BBA6FFC36D770DF4CDD5B466E8EF9B10A3E3F618672DA90C170"
+    },
+    {
+      "output": "TaCZ-Suite-26.4.jar",
+      "path": "out/suites/TaCZ-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 9,
+      "mod_ids": [
+        "tacz",
+        "elitex",
+        "tacz_turrets",
+        "curios_for_ammo_box",
+        "tacz_tactical_breaching",
+        "taczaddon",
+        "tacz_eo",
+        "lradd",
+        "lrtactical"
+      ],
+      "class_count": 1818,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 203421345,
+      "sha256": "4C0A0D39265755F5203A5C6F30EF997CC21CC3972F8A8F7A50EEAFD41328F08C"
+    },
+    {
+      "output": "Titanium-Suite-26.4.jar",
+      "path": "out/suites/Titanium-Suite-26.4.jar",
+      "owner": "track5a",
+      "side": "shared",
+      "mod_loader": "javafml",
+      "mod_count": 5,
+      "mod_ids": [
+        "titanium",
+        "industrialforegoing",
+        "functionalstorage",
+        "industrialforegoingsouls",
+        "mifa"
+      ],
+      "class_count": 1202,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 6219034,
+      "sha256": "752F1F538F86CA8C77D418507464E4602FFB6A142905756DE5B49BCF03BED5E0"
+    },
+    {
+      "output": "Worldgen-Suite-26.4.jar",
+      "path": "out/suites/Worldgen-Suite-26.4.jar",
+      "owner": null,
+      "side": null,
+      "mod_loader": null,
+      "mod_count": 40,
+      "mod_ids": [
+        "lithostitched",
+        "repurposed_structures",
+        "tectonic",
+        "sparsestructures",
+        "ctov",
+        "lios_seafaring_dungeons",
+        "structory",
+        "incendium",
+        "nullscape",
+        "explorify",
+        "mr_trek",
+        "t_and_t",
+        "improved_village_placement",
+        "tlc",
+        "terralith",
+        "integrated_dungeons_arise",
+        "dungeons_arise",
+        "dungeons_arise_seven_seas",
+        "philipsruins",
+        "additionalstructures",
+        "adorabuild_structures",
+        "bloxysstructures",
+        "mr_lukis_grandcapitals",
+        "mr_lukis_crazychambers",
+        "mr_lukis_woodlandmansions",
+        "mr_lukis_strongholds",
+        "medieval_end",
+        "medieval_nether",
+        "awesomedungeonocean",
+        "cristellib",
+        "integrated_api",
+        "libraryferret",
+        "apollib",
+        "hoporp",
+        "hopour",
+        "formations",
+        "formationsnether",
+        "formationsoverworld",
+        "mr_crimson_curse",
+        "structure_layout_optimizer"
+      ],
+      "class_count": null,
+      "max_class_major": 69,
+      "rem_ebs": 0,
+      "size_bytes": 86083494,
+      "sha256": "DB7D8A511FB26A7312B1944EFC07E8A80E90505512CA8E58FDD3C44E90D929FD"
+    }
+  ],
+  "r4_jars": [
+    {
+      "filename": "beautifulcampfires-26.4-1.0.2.jar",
+      "path": "out/jars_r4/beautifulcampfires-26.4-1.0.2.jar",
+      "size_bytes": 101569,
+      "sha256": "A46C6AF85D32ADE408BDE87995AFFAC78C80F56A49F6561B2325DE615AB20817"
+    },
+    {
+      "filename": "berries_and_cherries-1.1-mc26.4.jar",
+      "path": "out/jars_r4/berries_and_cherries-1.1-mc26.4.jar",
+      "size_bytes": 1110102,
+      "sha256": "A9AA36B46893B0827A2938440C9426AA49A6C922A7A73230FB6B9540561428C1"
+    },
+    {
+      "filename": "coffee_delight-1.4.1-mc26.4.jar",
+      "path": "out/jars_r4/coffee_delight-1.4.1-mc26.4.jar",
+      "size_bytes": 166330,
+      "sha256": "D28B014539A438B7DD7A1F4713373E860C11478669E27BD7A5A834131295743C"
+    },
+    {
+      "filename": "eggdelight-1.2-mc26.4.jar",
+      "path": "out/jars_r4/eggdelight-1.2-mc26.4.jar",
+      "size_bytes": 622167,
+      "sha256": "E2B7A0EEF2418BCAB27D9B09135AD25693465BBD06DCB6E2CC7F256C1AA0981D"
+    },
+    {
+      "filename": "elite_x_quality_guns-6.1-mc26.4.jar",
+      "path": "out/jars_r4/elite_x_quality_guns-6.1-mc26.4.jar",
+      "size_bytes": 80358996,
+      "sha256": "33B7E074496ADFD5028CED6FA6232793D753AFEE3E258202FE0081164A19DE23"
+    },
+    {
+      "filename": "farmers_sandwiches-0.1.2-mc26.4.jar",
+      "path": "out/jars_r4/farmers_sandwiches-0.1.2-mc26.4.jar",
+      "size_bytes": 255963,
+      "sha256": "79D49A3AC094CCF26552DCD6DAE5CF03E4E5C070DF2E620C838AF6EF75B7184C"
+    },
+    {
+      "filename": "farmerspizzeria-1.3.0-mc26.4.jar",
+      "path": "out/jars_r4/farmerspizzeria-1.3.0-mc26.4.jar",
+      "size_bytes": 418171,
+      "sha256": "AB35C0526534486A32E16A525F6ED06B66886ED4834011D047F9C86CEBC90EFE"
+    },
+    {
+      "filename": "festive_delight-2.0.0-mc26.4.jar",
+      "path": "out/jars_r4/festive_delight-2.0.0-mc26.4.jar",
+      "size_bytes": 267660,
+      "sha256": "4AB1C7CEF264352125CD802BC23E189D20DCB0F832BB5AF70435AE4250391174"
+    },
+    {
+      "filename": "framework-neoforge-0.14.6+26.4.jar",
+      "path": "out/jars_r4/framework-neoforge-0.14.6+26.4.jar",
+      "size_bytes": 473285,
+      "sha256": "7983E6E5E98CA6187B8B08381E5C3B3A3C43DF8C4729670710ADF6BB7FA95CEA"
+    },
+    {
+      "filename": "ftbjeiextras-26.4-26.4.0.jar",
+      "path": "out/jars_r4/ftbjeiextras-26.4-26.4.0.jar",
+      "size_bytes": 3784,
+      "sha256": "F465A08BA69E9899F88D4FCDDB1C5B5511F4A7F06317C3B331C415704AF866C2"
+    },
+    {
+      "filename": "immersive_cooking-2.1.0-mc26.4.jar",
+      "path": "out/jars_r4/immersive_cooking-2.1.0-mc26.4.jar",
+      "size_bytes": 1532971,
+      "sha256": "CA8F4999F1B43F22DDEAEAB24DA08D40D3AE85E19014BB7FF8DDC1DAB2F5CD8E"
+    },
+    {
+      "filename": "just_enough_tacz-1.2.0-mc26.4.jar",
+      "path": "out/jars_r4/just_enough_tacz-1.2.0-mc26.4.jar",
+      "size_bytes": 10216,
+      "sha256": "C5299E6A510F9659A60260EE9E7B61A7518200DEAB72B04B81AC5BC650889348"
+    },
+    {
+      "filename": "mandragora-26.4-1.0.0.jar",
+      "path": "out/jars_r4/mandragora-26.4-1.0.0.jar",
+      "size_bytes": 48872,
+      "sha256": "0F065A98D2904B8A52D01041D0B6F86D387C43CE37A4FAB1F84D65E7423E5EEE"
+    },
+    {
+      "filename": "mexicansdelight-2.0.0-mc26.4.jar",
+      "path": "out/jars_r4/mexicansdelight-2.0.0-mc26.4.jar",
+      "size_bytes": 86967,
+      "sha256": "35B8027F66364F1CCC7BE2F4F45DF4D8FE4D47D2E0072A1BC3E49205255673BF"
+    },
+    {
+      "filename": "refurbished_furniture-neoforge-1.0.27+26.4.jar",
+      "path": "out/jars_r4/refurbished_furniture-neoforge-1.0.27+26.4.jar",
+      "size_bytes": 6267806,
+      "sha256": "358C3C4B342CB7BFA7CBE20A60FE982AD565AD4F2AFBF96D81C61B0C0D29C6A6"
+    },
+    {
+      "filename": "rice_delight-2.0.0-mc26.4.jar",
+      "path": "out/jars_r4/rice_delight-2.0.0-mc26.4.jar",
+      "size_bytes": 124015,
+      "sha256": "BF30BB1A3A38C7BFA4BF3F19ED0F97519AAE7ABBB2CB6EDCB925A356A446BC6F"
+    },
+    {
+      "filename": "securitycraft-26.4-1.10.2.1-beta1.jar",
+      "path": "out/jars_r4/securitycraft-26.4-1.10.2.1-beta1.jar",
+      "size_bytes": 5637009,
+      "sha256": "FD81C5336B6D02CAD1AC4E3D1DF09C18582C891595101782925DB97120202C26"
+    },
+    {
+      "filename": "simply_traps-26.4-1.9.jar",
+      "path": "out/jars_r4/simply_traps-26.4-1.9.jar",
+      "size_bytes": 170083,
+      "sha256": "AC38A0B656C03814EA48E4BC4B8BCB326D1FF01D4DB383597AA7BA5A0BC2A389"
+    },
+    {
+      "filename": "twilightdelight-3.2.10-mc26.4.jar",
+      "path": "out/jars_r4/twilightdelight-3.2.10-mc26.4.jar",
+      "size_bytes": 1760570,
+      "sha256": "BE5CDA283F74D1B6F906C6DA79A2F6EDDD0553F5432880682A08CDFB2DD4A4CF"
+    },
+    {
+      "filename": "visualworkbench-26.4-26.4.0.jar",
+      "path": "out/jars_r4/visualworkbench-26.4-26.4.0.jar",
+      "size_bytes": 65825,
+      "sha256": "9138445E99363847EE31D8D17CEBCB381D802430CD9B8E5E7453444526FF2C22"
+    }
+  ],
+  "r5_jars": [
+    {
+      "filename": "addonslib-neoforge-26.4-1.0.jar",
+      "path": "out/jars_r5/addonslib-neoforge-26.4-1.0.jar",
+      "size_bytes": 132011,
+      "sha256": "FAA8638DDA27570095CD7BBA3008AB7A4D48698754867AA56E1DEA9154436225"
+    },
+    {
+      "filename": "alexsdelight-neoforge-26.4-26.4-1.4.2.jar",
+      "path": "out/jars_r5/alexsdelight-neoforge-26.4-26.4-1.4.2.jar",
+      "size_bytes": 56338,
+      "sha256": "E16D58FE868FF497110989B48B985F5A06AC8BBBCCDCF9039EE4FACF0EA31641"
+    },
+    {
+      "filename": "another_furniture-neoforge-26.4-5.0.1.jar",
+      "path": "out/jars_r5/another_furniture-neoforge-26.4-5.0.1.jar",
+      "size_bytes": 2451215,
+      "sha256": "48F673EE7D0E08C29A64C067590CFCEFE4839A5513688340B64724EAC08A9634"
+    },
+    {
+      "filename": "AutochefsDelight-neoforge-26.4-26.4.1.jar",
+      "path": "out/jars_r5/AutochefsDelight-neoforge-26.4-26.4.1.jar",
+      "size_bytes": 24576,
+      "sha256": "D8DDD45D9B6C8ABAC49E0A67F6629BAB7EA5A87603BCC7FB671C1A2627D1D5EF"
+    },
+    {
+      "filename": "BEB-neoforge-26.4-7.0.0.jar",
+      "path": "out/jars_r5/BEB-neoforge-26.4-7.0.0.jar",
+      "size_bytes": 1961880,
+      "sha256": "9825D8D6CDFF08EBCF8C87E0C4E0B287E01796BB432988C26449B18EED8A6D1C"
+    },
+    {
+      "filename": "beginnersdelight-neoforge-26.4-0.8.1.jar",
+      "path": "out/jars_r5/beginnersdelight-neoforge-26.4-0.8.1.jar",
+      "size_bytes": 147219,
+      "sha256": "1B340534C5FA112FD8B187771F1922F8493653AAEF9C90A56F605220A43018AD"
+    },
+    {
+      "filename": "blockui-neoforge-26.4-0.0.1.jar",
+      "path": "out/jars_r5/blockui-neoforge-26.4-0.0.1.jar",
+      "size_bytes": 513101,
+      "sha256": "889E8CDA7E5F220215DD3C680CB41DC83805BD65A1F88DE199157D5B1F670B21"
+    },
+    {
+      "filename": "botanypotsmystical-neoforge-26.4-26.4.0.0.jar",
+      "path": "out/jars_r5/botanypotsmystical-neoforge-26.4-26.4.0.0.jar",
+      "size_bytes": 86475,
+      "sha256": "A8B317E47A57FC93EAC3A335FF07AF79A1CB3A332F1DD3FC78BD3F2B7380FC9F"
+    },
+    {
+      "filename": "brewinandchewin-neoforge-26.4-26.4-4.5.0.jar",
+      "path": "out/jars_r5/brewinandchewin-neoforge-26.4-26.4-4.5.0.jar",
+      "size_bytes": 1438337,
+      "sha256": "1A18BBBA86A65A09584F9BA6DDE3B9B1C2619BAF98B0CDB94A1466F73F57078F"
+    },
+    {
+      "filename": "casualnessdelight-neoforge-26.4-0.6.1.jar",
+      "path": "out/jars_r5/casualnessdelight-neoforge-26.4-0.6.1.jar",
+      "size_bytes": 293446,
+      "sha256": "9D4F03B56E8CCBFB006A4C3686DC2A02F0B7409E02E4ED206DB25A0A3088EAE1"
+    },
+    {
+      "filename": "configurable-3.5.3+26.4-neoforge.jar",
+      "path": "out/jars_r5/configurable-3.5.3+26.4-neoforge.jar",
+      "size_bytes": 159648,
+      "sha256": "2B03814C54EF6526101981841B1262E8D668C6035D0C7CB5277B16C3A6E88BEA"
+    },
+    {
+      "filename": "Corgilib-NeoForge-26.4-9.0.0.1.jar",
+      "path": "out/jars_r5/Corgilib-NeoForge-26.4-9.0.0.1.jar",
+      "size_bytes": 290342,
+      "sha256": "F5D26E02CE43F548B472691824DF0A944E83A36842F1A5CD25836E482EED9B44"
+    },
+    {
+      "filename": "creeperoverhaul-neoforge-26.4-4.0.6.jar",
+      "path": "out/jars_r5/creeperoverhaul-neoforge-26.4-4.0.6.jar",
+      "size_bytes": 1119960,
+      "sha256": "C127C050D86C08AB56C28B5AE08F7E6E5235F5B6274E2051F96A1C97F038B106"
+    },
+    {
+      "filename": "curios_for_ammo_box-26.4-1.2.3.jar",
+      "path": "out/jars_r5/curios_for_ammo_box-26.4-1.2.3.jar",
+      "size_bytes": 33990,
+      "sha256": "C9DEDBD30174823322CA1DE67E2A566470AC4A4470710B2AD123E1A6A69C132E"
+    },
+    {
+      "filename": "darkerdepths-neoforge-26.4-2.1.6.jar",
+      "path": "out/jars_r5/darkerdepths-neoforge-26.4-2.1.6.jar",
+      "size_bytes": 1826950,
+      "sha256": "094BDDF1329D1D716FA3BCA04DF13A0B1C266771AD62962B58C5E9267C7E35AD"
+    },
+    {
+      "filename": "displaydelight-neoforge-26.4-1.7.0.jar",
+      "path": "out/jars_r5/displaydelight-neoforge-26.4-1.7.0.jar",
+      "size_bytes": 1259333,
+      "sha256": "6A83C556ED273E3E2304B3AC319FAFD1682647C9734D6B01A92F2E9149FF74B5"
+    },
+    {
+      "filename": "domum_ornamentum-neoforge-26.4-1.0.0-mc26.4.jar",
+      "path": "out/jars_r5/domum_ornamentum-neoforge-26.4-1.0.0-mc26.4.jar",
+      "size_bytes": 1116643,
+      "sha256": "BD24E7957869ECD8B9628E4D5EED9127E38655A50508D53FD5E8E3916CA75C1F"
+    },
+    {
+      "filename": "DumplingsDelightRewrapped-neoforge-26.4-1.4.1.jar",
+      "path": "out/jars_r5/DumplingsDelightRewrapped-neoforge-26.4-1.4.1.jar",
+      "size_bytes": 342592,
+      "sha256": "32929C82714B87813066842E60F9D0BDDD2ECD300E708DD346EBCC0119E6724B"
+    },
+    {
+      "filename": "dynamiclights-neoforge-26.4-1.9.3+mod.jar",
+      "path": "out/jars_r5/dynamiclights-neoforge-26.4-1.9.3+mod.jar",
+      "size_bytes": 136970,
+      "sha256": "3C4020BBCD5BE0F7C0900C9862DBC86F7AF4F9E176A153910DF97CE7C4BE39F1"
+    },
+    {
+      "filename": "endermanoverhaul-neoforge-26.4-2.0.3.jar",
+      "path": "out/jars_r5/endermanoverhaul-neoforge-26.4-2.0.3.jar",
+      "size_bytes": 1325748,
+      "sha256": "E44662536090F86F56BC6B9616A6562C6B76623BA2C393B14EAA140B3B62F0F9"
+    },
+    {
+      "filename": "enderscape-neoforge-26.4-3.0.7.jar",
+      "path": "out/jars_r5/enderscape-neoforge-26.4-3.0.7.jar",
+      "size_bytes": 103979393,
+      "sha256": "D2B22BB824BF41C7E2AC3EF0A9CEBF1D074C12DAD5EF1B63F0CD4465BBFAAE0E"
+    },
+    {
+      "filename": "extradelight-neoforge-26.4-26.4-2.7.2.jar",
+      "path": "out/jars_r5/extradelight-neoforge-26.4-26.4-2.7.2.jar",
+      "size_bytes": 11154986,
+      "sha256": "5B5DBA0E14954EC238E55CBA30FB7DFA7B0D8F4A9704A35A2EE244140F6580C4"
+    },
+    {
+      "filename": "fantasy_weapons-neoforge-26.4-1.0.jar",
+      "path": "out/jars_r5/fantasy_weapons-neoforge-26.4-1.0.jar",
+      "size_bytes": 265743,
+      "sha256": "6746B7B7BCA183D9B5C9A0F2C0265CD2237F6F7059C12009D6F89E0789AB51AD"
+    },
+    {
+      "filename": "farmers-cutting-biomes-o-plenty-26.4-2.0.0.jar",
+      "path": "out/jars_r5/farmers-cutting-biomes-o-plenty-26.4-2.0.0.jar",
+      "size_bytes": 39632,
+      "sha256": "5FBEC8A4C9FA0A03B5A4B86D78ED6E24EFEEAC35BB83F22E8DEA176240CDC97B"
+    },
+    {
+      "filename": "farmers-cutting-oh-the-biomes-weve-gone-26.4-2.1.jar",
+      "path": "out/jars_r5/farmers-cutting-oh-the-biomes-weve-gone-26.4-2.1.jar",
+      "size_bytes": 69491,
+      "sha256": "3236179B8A712F0367CEE87324F5FD00EF104D6D00A984EFE4D02B902651645C"
+    },
+    {
+      "filename": "FungiDelight-neoforge-26.4-1.3.jar",
+      "path": "out/jars_r5/FungiDelight-neoforge-26.4-1.3.jar",
+      "size_bytes": 231912,
+      "sha256": "DF967F62B9A4CDBDB42D809091F43E2E1E1B4CE7AF0B8FA1C9166C01DA99C92E"
+    },
+    {
+      "filename": "galosphere-neoforge-26.4-26.4-1.4.2.jar",
+      "path": "out/jars_r5/galosphere-neoforge-26.4-26.4-1.4.2.jar",
+      "size_bytes": 34785691,
+      "sha256": "0847DB1A585E0C885CC067ACC34DA8923AFA55187D8C816C6EA9495C17165398"
+    },
+    {
+      "filename": "gravestonecurioscompat-26.4-NeoForge-4.2.1.jar",
+      "path": "out/jars_r5/gravestonecurioscompat-26.4-NeoForge-4.2.1.jar",
+      "size_bytes": 19303,
+      "sha256": "319B7C98469673922A3A58ECAA3432779D90CF1D9D608FD2F6BCE5C48B50A41F"
+    },
+    {
+      "filename": "handcrafted-neoforge-26.4-4.0.3.jar",
+      "path": "out/jars_r5/handcrafted-neoforge-26.4-4.0.3.jar",
+      "size_bytes": 7009081,
+      "sha256": "1D2C93472B2CEE17376782B7C5F5A9E64CE17A23239297B4C2F6B6DBC061A4D6"
+    },
+    {
+      "filename": "hearthandharvest-neoforge-26.4-26.4-1.5.0.jar",
+      "path": "out/jars_r5/hearthandharvest-neoforge-26.4-26.4-1.5.0.jar",
+      "size_bytes": 3592158,
+      "sha256": "32AF8FA85A23A512FCD9C0A7D1D92862B4D2321375CE91462E566A9BC6739020"
+    },
+    {
+      "filename": "hybrid_aquatic-neoforge-26.4-1.8.0.jar",
+      "path": "out/jars_r5/hybrid_aquatic-neoforge-26.4-1.8.0.jar",
+      "size_bytes": 7817712,
+      "sha256": "5EF5C185DDCD69B6AF148CC2640D85EC702A66F986FC4386CD23E3FEEF768467"
+    },
+    {
+      "filename": "legendary_monsters-neoforge-26.4-26.4-2.1.15.jar",
+      "path": "out/jars_r5/legendary_monsters-neoforge-26.4-26.4-2.1.15.jar",
+      "size_bytes": 44581921,
+      "sha256": "B5D6BE8C568E1DDC03431FBFEC682F248E519395C862CF124F0A323588B2138C"
+    },
+    {
+      "filename": "lradd-neoforge-26.4-0.3.0.jar",
+      "path": "out/jars_r5/lradd-neoforge-26.4-0.3.0.jar",
+      "size_bytes": 42417809,
+      "sha256": "FDA6419479B2FA81A8170A4DAC84A1E2CC30CD35E3CC4F99E371DBE49FFF9D41"
+    },
+    {
+      "filename": "lrtactical-neoforge-26.4-0.4.4.jar",
+      "path": "out/jars_r5/lrtactical-neoforge-26.4-0.4.4.jar",
+      "size_bytes": 6625982,
+      "sha256": "0FD2034B1830B4BE7C441CCEB48DCFE0DFBE5B4832BB8C8B17C90EF445D6B016"
+    },
+    {
+      "filename": "mcwbiomesoplenty-neoforge-26.4-1.6.jar",
+      "path": "out/jars_r5/mcwbiomesoplenty-neoforge-26.4-1.6.jar",
+      "size_bytes": 7549609,
+      "sha256": "EABBD8631BBCF1C9107519ED0D84644F9E7ED1BEFB751D26A0C3F00F0AD9B8CC"
+    },
+    {
+      "filename": "mcwbyg-neoforge-26.4-1.6.jar",
+      "path": "out/jars_r5/mcwbyg-neoforge-26.4-1.6.jar",
+      "size_bytes": 13724071,
+      "sha256": "F1C59F605FCD8F92744C3972FE4518069DC09F209EA09291C91175872BA17C28"
+    },
+    {
+      "filename": "medieval_buildings-neoforge-26.4-26.4-1.1.0.jar",
+      "path": "out/jars_r5/medieval_buildings-neoforge-26.4-26.4-1.1.0.jar",
+      "size_bytes": 204108,
+      "sha256": "B103765DEFA186E8E0DF0DA042D6EBC7AF2284B0BE9E783871869BC48FBFF8FE"
+    },
+    {
+      "filename": "more_beautiful_torches-neoforge-26.4-3.1.1.jar",
+      "path": "out/jars_r5/more_beautiful_torches-neoforge-26.4-3.1.1.jar",
+      "size_bytes": 3531408,
+      "sha256": "D7873664BEBAFF413EDB5A9462148016BD5B42826C6753190C8C8E7138AC7AC4"
+    },
+    {
+      "filename": "more_bows_and_arrows-neoforge-26.4-4.0.0.jar",
+      "path": "out/jars_r5/more_bows_and_arrows-neoforge-26.4-4.0.0.jar",
+      "size_bytes": 547352,
+      "sha256": "2D64D6C3FD06E9E853E98A0688DD8451D2CF83B74ED8E5F668CB7DF87F666EFF"
+    },
+    {
+      "filename": "neruina-3.3.5+26.4-neoforge.jar",
+      "path": "out/jars_r5/neruina-3.3.5+26.4-neoforge.jar",
+      "size_bytes": 1801984,
+      "sha256": "D6709797653D4489844F27CCCF5E1C58E87AA31C1C9381AB4165BF00E29EE31D"
+    },
+    {
+      "filename": "new_shield_variants-neoforge-26.4-2.2.0.jar",
+      "path": "out/jars_r5/new_shield_variants-neoforge-26.4-2.2.0.jar",
+      "size_bytes": 208239,
+      "sha256": "A8647191D3765F21E302F779FD1A2119C396CCED26196D66AEB8D6DF13B3F257"
+    },
+    {
+      "filename": "Oh-The-Biomes-Weve-Gone-NeoForge-5.0.0+mc26.4.jar",
+      "path": "out/jars_r5/Oh-The-Biomes-Weve-Gone-NeoForge-5.0.0+mc26.4.jar",
+      "size_bytes": 20494447,
+      "sha256": "2EF0517D7F7E0D5F06D0E7C089C52DBA4D3AD99130E1D4765394AAFB287A285C"
+    },
+    {
+      "filename": "ohthetreesyoullgrow-neoforge-26.4-12.0.4.jar",
+      "path": "out/jars_r5/ohthetreesyoullgrow-neoforge-26.4-12.0.4.jar",
+      "size_bytes": 151749,
+      "sha256": "EFA90084BCF6A8DB04668281AC692F4359E94E0A803E4B0DEB244F767FB10FF0"
+    },
+    {
+      "filename": "pineapple_delight-neoforge-26.4-26.4-1.2.0.jar",
+      "path": "out/jars_r5/pineapple_delight-neoforge-26.4-26.4-1.2.0.jar",
+      "size_bytes": 97128,
+      "sha256": "72D6B555408B2C76F714E07DB1D2FA9140953EABEC92E3D1C21C097FDEA957AA"
+    },
+    {
+      "filename": "pizzadelight-neoforge-26.4-2.0.1.jar",
+      "path": "out/jars_r5/pizzadelight-neoforge-26.4-2.0.1.jar",
+      "size_bytes": 249353,
+      "sha256": "1D36DB3EDCE55DBB32BAE405D494DA2F8CFE782C5456176444CD0DEEC54BBB19"
+    },
+    {
+      "filename": "polytone-26.4-6.9.1-neoforge.jar",
+      "path": "out/jars_r5/polytone-26.4-6.9.1-neoforge.jar",
+      "size_bytes": 1386702,
+      "sha256": "5A83D0A59C908D1E4F4F7934D5E664D5EB89516FCF9275FD9F5151E82DB07869"
+    },
+    {
+      "filename": "simplylight-neoforge-26.4-1.5.3.jar",
+      "path": "out/jars_r5/simplylight-neoforge-26.4-1.5.3.jar",
+      "size_bytes": 1126247,
+      "sha256": "D9D87BA081FA3BE8AFD80EB40EA219796DD8E13A68E5DEC3E7FAB66CACEBC30E"
+    },
+    {
+      "filename": "simplyswords-neoforge-1.71.0-26.4.jar",
+      "path": "out/jars_r5/simplyswords-neoforge-1.71.0-26.4.jar",
+      "size_bytes": 16864125,
+      "sha256": "45B4752494813AAC9167C8DB1A3D863889236B954D2676CBD02A33B8F22E6906"
+    },
+    {
+      "filename": "SimplyTooltips-neoforge-26.4-0.1.5.jar",
+      "path": "out/jars_r5/SimplyTooltips-neoforge-26.4-0.1.5.jar",
+      "size_bytes": 5499375,
+      "sha256": "E6086674DF8FC31FE94779B9207CEB2EDBA5520C4334FD2C6E16F8A46A9BE0CA"
+    },
+    {
+      "filename": "smarterfarmers-neoforge-26.4-26.4-2.2.4.jar",
+      "path": "out/jars_r5/smarterfarmers-neoforge-26.4-26.4-2.2.4.jar",
+      "size_bytes": 62822,
+      "sha256": "69FA0BB23D308FA1048D02915BC0D88A3137C317F355049E72591609ADA3E8C1"
+    },
+    {
+      "filename": "spartan_weaponry_unofficial-1.0.9-26.4.jar",
+      "path": "out/jars_r5/spartan_weaponry_unofficial-1.0.9-26.4.jar",
+      "size_bytes": 3504701,
+      "sha256": "4A0BD5A4B9E57A002CBC0045686825C0E0E7AF29B48132124225FB744F882700"
+    },
+    {
+      "filename": "spartanshields-neoforge-3.2.3+26.4.jar",
+      "path": "out/jars_r5/spartanshields-neoforge-3.2.3+26.4.jar",
+      "size_bytes": 570688,
+      "sha256": "9EB671978ADB007E6ED7B8D0BFAD5E011FD27C5BEE870BC550AAC3A049B399E0"
+    },
+    {
+      "filename": "spartantoolkit-26.4-1.6.1-unofficial.jar",
+      "path": "out/jars_r5/spartantoolkit-26.4-1.6.1-unofficial.jar",
+      "size_bytes": 82249,
+      "sha256": "66940C445AD1B41E74A31B1D2F0E8C383A0B1AA26D7FB6C463BC75E7058F5093"
+    },
+    {
+      "filename": "structurize-neoforge-26.4-1.0.840-port26.4.jar",
+      "path": "out/jars_r5/structurize-neoforge-26.4-1.0.840-port26.4.jar",
+      "size_bytes": 1057419,
+      "sha256": "A6669B92583C0D2B5C020E9DDCB831355549F800F4B55E756740426AD48438CB"
+    },
+    {
+      "filename": "tacz-tweaks-3.0.0-alpha.13+26.4-neoforge.jar",
+      "path": "out/jars_r5/tacz-tweaks-3.0.0-alpha.13+26.4-neoforge.jar",
+      "size_bytes": 4354883,
+      "sha256": "89CB4B5F9CD6A197579552983A3A9EBE71A1D4049A571177088AAA2BEAFECC4D"
+    },
+    {
+      "filename": "tacz_eo-1.5.1+26.4-neoforge-26.4.jar",
+      "path": "out/jars_r5/tacz_eo-1.5.1+26.4-neoforge-26.4.jar",
+      "size_bytes": 141743,
+      "sha256": "53151DB1E6B127841EB04E6FC176E10961733558D90EDFF023D845F6832F8146"
+    },
+    {
+      "filename": "tacz_tactical_breaching-neoforge-26.4-1.0.7.jar",
+      "path": "out/jars_r5/tacz_tactical_breaching-neoforge-26.4-1.0.7.jar",
+      "size_bytes": 3466361,
+      "sha256": "C8B581EA7A812C0C22C1CD491C0730C3D2CF3D1A605AC7B1B529DE9CE761EAAA"
+    },
+    {
+      "filename": "tacz_turrets-neoforge-4.7.0-26.4.jar",
+      "path": "out/jars_r5/tacz_turrets-neoforge-4.7.0-26.4.jar",
+      "size_bytes": 766118,
+      "sha256": "F2DECE11F6663D78FC14DC7AB7862C5A67E91FCCC3A49FDC7BBA6B0886D308C9"
+    },
+    {
+      "filename": "taczaddon-1.2.0-neoforge-26.4.jar",
+      "path": "out/jars_r5/taczaddon-1.2.0-neoforge-26.4.jar",
+      "size_bytes": 400188,
+      "sha256": "04ED86ABED0A9FA5D8E78DDA94E079CB2F02D23E617904477B8591D8E6EEB811"
+    },
+    {
+      "filename": "trailandtales_delight-neoforge-26.4-0.1.jar",
+      "path": "out/jars_r5/trailandtales_delight-neoforge-26.4-0.1.jar",
+      "size_bytes": 166052,
+      "sha256": "130B23B0F524F9820FAA8140AF0BDE84C54381607EC4C7F2F970251E2FD59FA8"
+    },
+    {
+      "filename": "twigs-neoforge-26.4-3.1.0.jar",
+      "path": "out/jars_r5/twigs-neoforge-26.4-3.1.0.jar",
+      "size_bytes": 2727349,
+      "sha256": "86394340DB7C0F3EC5E378532C97CDA52490F14AE6E26C274138455860CD3EB7"
+    },
+    {
+      "filename": "vanilladelight-neoforge-26.4-1.21.1-1.0.7.jar",
+      "path": "out/jars_r5/vanilladelight-neoforge-26.4-1.21.1-1.0.7.jar",
+      "size_bytes": 1978173,
+      "sha256": "61F16D3B6314526D0D8770E681122F427B4636C5C8E38CF10449FB13C00428E4"
+    }
+  ],
+  "r5_deferred": [
+    {
+      "slug": "species",
+      "status": "deferred_in_progress",
+      "reason": "MC 1.20.1 Forge -> MC 26.4 port incomplete (no upstream 1.21.4+/26.4 branch; 0 GL)"
+    },
+    {
+      "slug": "relics-mod",
+      "status": "deferred_in_progress",
+      "reason": "MC 1.21.1 -> MC 26.4 + Vulkan/GLSL rewrite incomplete (no upstream 1.21.4+/26.4 branch)"
+    }
+  ],
+  "r5_dropped": [
+    {
+      "slug": "gravestonecurioscompat",
+      "status": "dropped_superseded",
+      "reason": "Removed from both QoL-Bundle-26.4.jar and Curios-Suite-26.4.jar; superseded upstream by v1.0.31 oalgocraft-core (#1127)"
+    }
+  ],
+  "resolved_bughunt_items": [
+    "simulated:native/end_sea_shadow.vsh missing shader asset fixed (The End 28 FPS, end_sea_shadow=0)",
+    "ratatouille:oven duplicate Creative Tab entry fixed (ratatouille_dup=0, 1/22 pages open cleanly)",
+    "createmechanicalcompanion:targeted_arrow missing renderer fixed (no_renderer=0)",
+    "darkerdepths: HugeGlowshroomFeature.CODEC singleton + crystal_husk_ore block ref fixed (RegistryDataLoader=0)",
+    "botanypotsmystical: MysticalCrop.resolveTagIngredient unbound tag fix (142 recipes fixed)",
+    "displaydelight: DisplayConfig.CONFIG CHECKCAST ModConfigSpec.isLoaded() fix"
+  ]
+}

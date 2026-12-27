@@ -1,0 +1,412 @@
+--- a/java\dev\evietheowl\create_configured\CreateConfigured.java
++++ b/java\dev\evietheowl\create_configured\CreateConfigured.java
+@@ -2,7 +2,7 @@
+ 
+ import com.mojang.logging.LogUtils;
+ import dev.evietheowl.create_configured.config.CCConfigs;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.Level;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+@@ -21,8 +21,8 @@
+         CCConfigs.register(container);
+     }
+ 
+-    public static ResourceLocation rl(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier rl(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ 
+     public static boolean isDedicatedServer(Level level) {
+@@ -30,6 +30,6 @@
+     }
+ 
+     public static boolean isDedicatedServer() {
+-        return FMLEnvironment.dist.isDedicatedServer();
++        return FMLEnvironment.getDist().isDedicatedServer();
+     }
+ }
+--- a/java\dev\evietheowl\create_configured\CreateConfiguredClient.java
++++ b/java\dev\evietheowl\create_configured\CreateConfiguredClient.java
+@@ -1,6 +1,5 @@
+ package dev.evietheowl.create_configured;
+ 
+-import net.createmod.catnip.config.ui.BaseConfigScreen;
+ import net.minecraft.client.Minecraft;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+@@ -8,6 +7,7 @@
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
++import net.neoforged.neoforge.client.gui.ConfigurationScreen;
+ import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
+ 
+ @Mod(value = CreateConfigured.MOD_ID, dist = Dist.CLIENT)
+@@ -18,8 +18,7 @@
+     private static boolean inSinglePlayer = true;
+ 
+     public CreateConfiguredClient(ModContainer container) {
+-        container.registerExtensionPoint(IConfigScreenFactory.class, (_container, screen)
+-                -> new BaseConfigScreen(screen, _container.getModId()));
++        container.registerExtensionPoint(IConfigScreenFactory.class, ConfigurationScreen::new);
+     }
+ 
+     @SubscribeEvent
+--- a/java\dev\evietheowl\create_configured\compat\Mods.java
++++ b/java\dev\evietheowl\create_configured\compat\Mods.java
+@@ -16,7 +16,7 @@
+  * copies or substantial portions of the Software.
+ */
+ 
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.fml.loading.LoadingModList;
+ import net.neoforged.fml.loading.moddiscovery.ModFileInfo;
+ 
+@@ -46,8 +46,8 @@
+         return getModFile().map(ModFileInfo::versionString);
+     }
+ 
+-    public ResourceLocation rl(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(id, path);
++    public Identifier rl(String path) {
++        return Identifier.fromNamespaceAndPath(id, path);
+     }
+ 
+     public Boolean isLoaded() {
+--- a/java\dev\evietheowl\create_configured\config\CCConfigs.java
++++ b/java\dev\evietheowl\create_configured\config\CCConfigs.java
+@@ -1,6 +1,6 @@
+ package dev.evietheowl.create_configured.config;
+ 
+-import net.createmod.catnip.config.ConfigBase;
++import com.simibubi.create.infrastructure.config.ConfigBase;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.EventBusSubscriber;
+@@ -25,7 +25,7 @@
+     }
+ 
+     public static void register(ModContainer container) {
+-        serverConfig = register(CCServerConfig::new, ModConfig.Type.SERVER);
++        serverConfig = register(CCServerConfig::new, ModConfig.Type.SYNCED);
+ 
+         for (Map.Entry<ModConfig.Type, ConfigBase> pair : CONFIGS.entrySet())
+             container.registerConfig(pair.getKey(), pair.getValue().specification);
+--- a/java\dev\evietheowl\create_configured\config\CCServerConfig.java
++++ b/java\dev\evietheowl\create_configured\config\CCServerConfig.java
+@@ -1,7 +1,7 @@
+ package dev.evietheowl.create_configured.config;
+ 
+ import dev.evietheowl.create_configured.config.nested.TrainTweaksConfig;
+-import net.createmod.catnip.config.ConfigBase;
++import com.simibubi.create.infrastructure.config.ConfigBase;
+ import org.jetbrains.annotations.NotNull;
+ 
+ public class CCServerConfig extends ConfigBase {
+--- a/java\dev\evietheowl\create_configured\config\nested\TrainTweaksConfig.java
++++ b/java\dev\evietheowl\create_configured\config\nested\TrainTweaksConfig.java
+@@ -1,6 +1,6 @@
+ package dev.evietheowl.create_configured.config.nested;
+ 
+-import net.createmod.catnip.config.ConfigBase;
++import com.simibubi.create.infrastructure.config.ConfigBase;
+ import org.jetbrains.annotations.NotNull;
+ 
+ public class TrainTweaksConfig extends ConfigBase {
+--- a/java\dev\evietheowl\create_configured\gui\CCGuiTextures.java
++++ b/java\dev\evietheowl\create_configured\gui\CCGuiTextures.java
+@@ -1,32 +1,16 @@
+ package dev.evietheowl.create_configured.gui;
+ 
+-import net.createmod.catnip.gui.TextureSheetSegment;
+-import net.createmod.catnip.gui.UIRenderHelper;
+-import net.createmod.catnip.gui.element.ScreenElement;
+-import net.createmod.catnip.theme.Color;
+-import net.minecraft.client.gui.GuiGraphics;
+-import net.minecraft.resources.ResourceLocation;
++import net.createmod.catnip.api.client.gui.TextureSheetSegment;
++import net.createmod.catnip.api.client.gui.element.ScreenElement;
++import net.createmod.catnip.api.theme.Color;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.api.distmarker.OnlyIn;
+ import org.jetbrains.annotations.NotNull;
+ 
+ import static dev.evietheowl.create_configured.CreateConfigured.rl;
+-
+-/*
+- * MIT License
+- *
+- * Copyright (c) 2019 simibubi
+- *
+- * Permission is hereby granted, free of charge, to any person obtaining a copy
+- * of this software and associated documentation files (the "Software"), to deal
+- * in the Software without restriction, including without limitation the rights
+- *         to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+- * copies of the Software, and to permit persons to whom the Software is
+- * furnished to do so, subject to the following conditions:
+- *
+- * The above copyright notice and this permission notice shall be included in all
+- * copies or substantial portions of the Software.
+- */
+ 
+ public enum CCGuiTextures implements ScreenElement, TextureSheetSegment {
+ 
+@@ -38,7 +22,7 @@
+     TRAIN_SPEED_MODIFIER_DEFAULT("train_speed_modifier", 16, 0, 16, 16, 32),
+     TRAIN_SPEED_MODIFIER_FAST("train_speed_modifier", 0, 16, 16, 16, 32);
+ 
+-    public final ResourceLocation location;
++    public final Identifier location;
+     private final int width, height, startX, startY, textureWidth, textureHeight;
+ 
+     CCGuiTextures(String location, int startX, int startY, int width, int height) {
+@@ -56,21 +40,19 @@
+     }
+ 
+     @Override
+-    public @NotNull ResourceLocation getLocation() {
++    public @NotNull Identifier getId() {
+         return location;
+     }
+ 
+     @Override
+     @OnlyIn(Dist.CLIENT)
+-    public void render(GuiGraphics graphics, int x, int y) {
+-        graphics.blit(location, x, y, startX, startY, width, height, textureWidth, textureHeight);
++    public void render(GuiGraphicsExtractor graphics, int x, int y) {
++        graphics.blit(GuiPipeline.TEXTURED, location, x, y, startX, startY, width, height, textureWidth, textureHeight);
+     }
+ 
+     @OnlyIn(Dist.CLIENT)
+-    public void render(GuiGraphics graphics, int x, int y, Color c) {
+-        bind();
+-        UIRenderHelper.drawColoredTexture(graphics, c, x, y, 0, startX, startY, width, height,
+-                textureWidth, textureHeight);
++    public void render(GuiGraphicsExtractor graphics, int x, int y, Color c) {
++        graphics.blit(GuiPipeline.TEXTURED, location, x, y, startX, startY, width, height, textureWidth, textureHeight, c.getRGB());
+     }
+ 
+     @Override
+@@ -93,4 +75,3 @@
+         return height;
+     }
+ }
+-
+--- a/java\dev\evietheowl\create_configured\mixin\TrainMixin.java
++++ b/java\dev\evietheowl\create_configured\mixin\TrainMixin.java
+@@ -107,11 +107,11 @@
+     private static void read(CompoundTag tag, HolderLookup.Provider registries, Map<UUID, TrackGraph> trackNetworks, DimensionPalette dimensions, CallbackInfoReturnable<Train> cir, @Local(name = "train") Train train) {
+         TrainTweaks disassemblyLockable = (TrainTweaks) train;
+ 
+-        if (tag.contains("DisassemblyLock") && FMLEnvironment.dist.isDedicatedServer())
+-            disassemblyLockable.cc$setLock(TrainDisassemblyLock.BY_ID.apply(tag.getInt("DisassemblyLock")));
++        if (tag.contains("DisassemblyLock") && FMLEnvironment.getDist().isDedicatedServer())
++            disassemblyLockable.cc$setLock(TrainDisassemblyLock.BY_ID.apply(tag.getInt("DisassemblyLock").orElse(0)));
+ 
+         if (tag.contains("MotionProfile")) {
+-            int[] motionProfile = tag.getIntArray("MotionProfile");
++            int[] motionProfile = tag.getIntArray("MotionProfile").orElse(new int[0]);
+ 
+             if (motionProfile.length == 2) {
+                 var topSpeedProfile = TrainMotionProfile.BY_ID.apply(motionProfile[0]);
+@@ -130,10 +130,10 @@
+     private void write(DimensionPalette dimensions, HolderLookup.Provider registries, CallbackInfoReturnable<CompoundTag> cir) {
+         var tag = cir.getReturnValue();
+ 
+-        if (FMLEnvironment.dist.isDedicatedServer()) tag.putInt("DisassemblyLock", cc$disassemblyLock.getId());
++        if (FMLEnvironment.getDist().isDedicatedServer()) tag.putInt("DisassemblyLock", cc$disassemblyLock.getId());
+ 
+         cc$checkNarrowGaugeSpeed();
+-        tag.putIntArray("MotionProfile", List.of(cc$topSpeed.getId(), cc$acceleration.getId()));
++        tag.putIntArray("MotionProfile", new int[]{cc$topSpeed.getId(), cc$acceleration.getId()});
+     }
+ 
+     @Unique
+--- a/java\dev\evietheowl\create_configured\mixin\client\StationScreenMixin.java
++++ b/java\dev\evietheowl\create_configured\mixin\client\StationScreenMixin.java
+@@ -20,11 +20,11 @@
+ import dev.evietheowl.create_configured.trains.TrainTweakPermissions;
+ import dev.evietheowl.create_configured.utils.SoundUtils;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Checkbox;
+ import net.minecraft.client.gui.components.Renderable;
+ import net.minecraft.network.chat.Component;
+-import net.neoforged.neoforge.network.PacketDistributor;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ import org.objectweb.asm.Opcodes;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.Shadow;
+@@ -70,11 +70,11 @@
+ 
+         for (var renderable : renderablesCopy) {
+             if (renderable instanceof Checkbox checkBox) {
+-                if (checkBox.getMessage().contains(Component.translatable("railways.station.train_limit")))
++                if (checkBox.getMessage().getString().contains(Component.translatable("railways.station.train_limit").getString()))
+                     removeWidget(checkBox);
+             } else if (renderable instanceof TooltipArea tooltipArea) {
+-                if (tooltipArea.getToolTip().getFirst()
+-                        .contains(Component.translatable("railways.station.train_limit.tooltip.1")))
++                if (tooltipArea.getToolTip().getFirst().getString()
++                        .contains(Component.translatable("railways.station.train_limit.tooltip.1").getString()))
+                     removeWidget(tooltipArea);
+             }
+         }
+@@ -85,7 +85,7 @@
+         boolean trainPresent = trainPresent();
+ 
+         if (trainPresent && !cc$wasTrainPresent) // If a new Train has arrived, request new data.
+-            PacketDistributor.sendToServer(new NotifyTrainAtStation(blockEntity.getBlockPos()));
++            ClientPacketDistributor.sendToServer(new NotifyTrainAtStation(blockEntity.getBlockPos()));
+         else if (!trainPresent && cc$wasTrainPresent)
+             cc$triStateButtons.clear();
+ 
+@@ -93,13 +93,13 @@
+     }
+ 
+     @Inject(
+-            method = "renderWindow(Lnet/minecraft/client/gui/GuiGraphics;IIF)V",
++            method = "renderWindow(Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF)V",
+             at = @At(
+                     value = "INVOKE",
+-                    target = "Lnet/minecraft/client/gui/GuiGraphics;renderItem(Lnet/minecraft/world/item/ItemStack;II)V"
++                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;II)V"
+             )
+     )
+-    private void renderWindow(GuiGraphics graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
++    private void renderWindow(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTicks, CallbackInfo ci) {
+         if (cc$triStateButtons.isEmpty()) return;
+         cc$sidebarTopX = guiLeft + 98;
+         cc$sidebarTopY = guiTop + 104;
+@@ -113,7 +113,7 @@
+             column = 0;
+             for (var triStateButton : cc$triStateButtons) {
+                 if (mouseX > cc$sidebarTopX + (19 * column) && mouseX <= cc$sidebarTopX + (19 * column) + 15) {
+-                    graphics.renderComponentTooltip(font, triStateButton.getTooltip(), mouseX, mouseY);
++                    graphics.setComponentTooltipForNextFrame(font, triStateButton.getTooltip(), mouseX, mouseY);
+                     break;
+                 }
+                 column++;
+@@ -137,14 +137,14 @@
+                             cc$triStateButtons.set(column, nextMotionProfile);
+                             trainTweaks.cc$setMotionProfile(nextMotionProfile);
+ 
+-                            PacketDistributor.sendToServer(
++                            ClientPacketDistributor.sendToServer(
+                                     new ChangeMotionProfilePayload(blockEntity.getBlockPos(), nextMotionProfile));
+                         }
+                     } else if (triStateButton instanceof TrainDisassemblyLock lock) {
+                         TrainDisassemblyLock nextLock = lock.nextState();
+ 
+                         cc$triStateButtons.set(column, nextLock);
+-                        PacketDistributor.sendToServer(
++                        ClientPacketDistributor.sendToServer(
+                                 new ChangeDisassemblyLockPayload(blockEntity.getBlockPos(), nextLock));
+                     }
+                     buttonPressed = true;
+--- a/java\dev\evietheowl\create_configured\mixin\server\TrainMixin.java
++++ b/java\dev\evietheowl\create_configured\mixin\server\TrainMixin.java
+@@ -4,7 +4,7 @@
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+ import com.simibubi.create.content.trains.entity.Train;
+ import dev.evietheowl.create_configured.config.CCConfigs;
+-import net.createmod.catnip.data.Pair;
++import net.createmod.catnip.api.data.Pair;
+ import net.minecraft.resources.ResourceKey;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.phys.Vec3;
+@@ -18,7 +18,7 @@
+             method = "collideWithOtherTrains",
+             at = @At(
+                     value = "INVOKE",
+-                    target = "Lcom/simibubi/create/content/trains/entity/Train;findCollidingTrain(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/resources/ResourceKey;)Lnet/createmod/catnip/data/Pair;"
++                    target = "Lcom/simibubi/create/content/trains/entity/Train;findCollidingTrain(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/world/phys/Vec3;Lnet/minecraft/resources/ResourceKey;)Lnet/createmod/catnip/api/data/Pair;"
+             )
+     )
+     private Pair<Train, Vec3> removeTrainCollisions(Train instance, Level otherLeading, Vec3 otherTrailing, Vec3 otherDimension, ResourceKey<Level> start2, Operation<Pair<Train, Vec3>> original) {
+--- a/java\dev\evietheowl\create_configured\trains\TrainPermissionChecks.java
++++ b/java\dev\evietheowl\create_configured\trains\TrainPermissionChecks.java
+@@ -9,6 +9,7 @@
+ import dev.evietheowl.create_configured.mixin_interfaces.server.TrainTweaks;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerPlayer;
++import net.minecraft.server.permissions.Permissions;
+ import net.neoforged.neoforge.server.permission.PermissionAPI;
+ import org.jetbrains.annotations.NotNull;
+ import org.jetbrains.annotations.Nullable;
+@@ -21,7 +22,7 @@
+ public class TrainPermissionChecks {
+ 
+     public static boolean canBypassTrainTweaks(@NotNull ServerPlayer player) {
+-        return !isDedicatedServer() || player.hasPermissions(4) ||
++        return !isDedicatedServer() || player.permissions().hasPermission(Permissions.COMMANDS_OWNER) ||
+                 PermissionAPI.getPermission(player, CCPermissionNodes.BYPASS_TRAIN_TWEAKS);
+     }
+ 
+@@ -36,7 +37,7 @@
+     }
+ 
+     public static boolean canBypassDisassembly(@NotNull ServerPlayer player) {
+-        return player.hasPermissions(4) || PermissionAPI.getPermission(player,
++        return player.permissions().hasPermission(Permissions.COMMANDS_OWNER) || PermissionAPI.getPermission(player,
+                 CCPermissionNodes.BYPASS_TRAIN_DISASSEMBLY);
+     }
+ 
+@@ -44,7 +45,7 @@
+         if (!isDedicatedServer()) return true;
+         if (disassembler == null) return isUnlocked(train) || isLockingDisabled();
+         if (canBypassDisassembly(disassembler)) return true;
+-        return canDisassemble(disassembler.server, disassembler.getUUID(), train);
++        return canDisassemble(disassembler.level().getServer(), disassembler.getUUID(), train);
+     }
+ 
+     public static boolean canDisassemble(MinecraftServer server, @Nullable UUID disassembler, @NotNull Train train) {
+--- a/java\dev\evietheowl\create_configured\utils\ScreenUtils.java
++++ b/java\dev\evietheowl\create_configured\utils\ScreenUtils.java
+@@ -12,7 +12,7 @@
+ 
+ public class ScreenUtils {
+     public static Screen getCurrentScreen() {
+-        return Minecraft.getInstance().screen; // null when no GUI is open
++        return Minecraft.getInstance().gui.screen(); // null when no GUI is open
+     }
+ 
+     public static <T extends Screen> Optional<T> getIfInstance(Class<T> clazz) {
+--- a/java\dev\evietheowl\create_configured\utils\SoundUtils.java
++++ b/java\dev\evietheowl\create_configured\utils\SoundUtils.java
+@@ -8,6 +8,6 @@
+ 
+     public static void playButtonPress() {
+         Minecraft.getInstance().getSoundManager()
+-                .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK.value(), 1, 0.25f));
++                .play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1, 0.25f));
+     }
+ }
++++ ADDED: resources\META-INF\jarjar\metadata.json
++++ ADDED: resources\META-INF\neoforge.mods.toml
+--- a/resources\create_configured.mixins.json
++++ b/resources\create_configured.mixins.json
+@@ -1,7 +1,7 @@
+ {
+   "required": true,
+   "package": "dev.evietheowl.create_configured.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "CarriageContraptionEntityMixin",
+     "StationSummaryDisplaySourceMixin",
+@@ -22,4 +22,4 @@
+   "overwrites": {
+     "requireAnnotations": true
+   }
+-}+}
++++ ADDED: resources\pack.mcmeta
+--- REMOVED: templates\META-INF\neoforge.mods.toml

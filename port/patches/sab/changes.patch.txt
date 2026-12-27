@@ -1,0 +1,57 @@
+Steel armor blocks (s_a_b) 1.4.3 -> 1.4.3-mc26.4 Patch Summary
+================================================================
+
+Source:  sources/sab/decompiled/ (394 .java files, 531 .class in 1.21.1 JAR)
+Project: work/mek-aero-sab/ (Gradle 9.9.4, ModDevGradle 2.0.150, Java 25 --release 25)
+Output:  out/jars/s_a_b-1.4.3-mc26.4.jar (1,714,689 B, 531 classes, major=69)
+SHA-256: F94C24C28D3DD410F1FF211A853B54FDAFF0E70FFB20821CCBAB5F7A44E5AC6E
+
+Java Changes (394 files)
+------------------------
+1. SABMod.java (1 file)
+   - FriendlyByteBuf -> RegistryFriendlyByteBuf in addNetworkMessage StreamCodec bound.
+   - Added typed registerMessages(PayloadRegistrar) helper for playBidirectional.
+   - Diamond operators on IntObjectImmutablePair<> and NetworkMessage<>.
+
+2. init/SABModBlocks.java (1 file)
+   - All 387 REGISTRY.register("id", XxxBlock::new) -> REGISTRY.registerBlock("id", XxxBlock::new)
+     so BlockBehaviour.Properties.setId(...) is always populated automatically.
+
+3. init/SABModItems.java (1 file)
+   - REGISTRY.register("rustedsteel", RustedsteelItem::new) -> REGISTRY.registerItem("rustedsteel", RustedsteelItem::new).
+   - block(block, properties) -> REGISTRY.registerItem(block.getId().getPath(), props -> new BlockItem(block.get(), props.useBlockDescriptionPrefix())).
+
+4. init/SABModTabs.java (1 file)
+   - ResourceLocation -> Identifier in imports and withTabsBefore(new Identifier[]{...}).
+
+5. item/RustedsteelItem.java (1 file)
+   - Constructor updated to RustedsteelItem(Item.Properties properties) { super(properties); }.
+
+6. procedures/PursealduoProcedure.java, PursealtrioProcedure.java (2 files)
+   - ResourceLocation.parse(...) -> Identifier.parse(...).
+   - BuiltInRegistries.SOUND_EVENT.get(...) -> BuiltInRegistries.SOUND_EVENT.getValue(...).
+
+7. block/*.java (387 files)
+   - Constructors: public XxxBlock() { super(Properties.of()...) -> public XxxBlock(Properties properties) { super(properties...). (387 files)
+   - SoundType -> net.minecraft.world.level.block.sounds.BlockSoundSets (CANDLE, GRASS, GRAVEL, METAL, SAND). (387 files)
+   - DirectionProperty -> EnumProperty<Direction>. (200 files)
+   - Removed obsolete getLightBlock(BlockState, BlockGetter, BlockPos) override. (197 files)
+   - propagatesSkylightDown(BlockState, BlockGetter, BlockPos) -> protected boolean propagatesSkylightDown(BlockState). (196 files)
+   - ImmutableMap<BlockState, VoxelShape> shapes / makeShapes() -> Function<BlockState, VoxelShape> + shapes.apply(state). (136 files)
+   - Properties.noCollission() -> Properties.noCollision(). (133 files)
+   - updateShape updated to MC 26.4 signature (BlockState, LevelReader, ScheduledTickAccess, BlockPos, Direction, BlockPos, BlockState, RandomSource) using scheduledTickAccess.scheduleTick(...). (133 files)
+   - Fluids.WATER.getSource(false) -> Fluids.WATER.getSource(). (133 files)
+   - getCloneItemStack(LevelReader, BlockPos, BlockState) -> protected ItemStack getCloneItemStack(LevelReader, BlockPos, BlockState, boolean includeData). (2 files: PuritysealduoBlock, PuritysealtrioBlock)
+   - FallingBlock subclasses (2 files: RustedsteelblockBlock, SandbagBlock):
+     - Removed removed MC 26.4 MapCodec / simpleCodec / codec().
+     - Implemented abstract getDustColor(BlockState, BlockGetter, BlockPos) (0x8B4513 / 0xD2B48C).
+
+Resource Changes
+----------------
+- META-INF/neoforge.mods.toml: loaderVersion="[13,)", version="${mod_version}" (-> 1.4.3-mc26.4), neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)".
+- pack.mcmeta: min_format [104, 0], max_format [129, 0].
+- Generated 388 assets/s_a_b/items/<id>.json item definitions (387 blocks + rustedsteel).
+- Flattened 66 recipes in data/s_a_b/recipe/*.json to flat string ingredients ("ns:id" / "#tag").
+- Dropped data/s_a_b/recipe/glassarmor.json (result was s_a_b:deleted_mod_element).
+- Dropped unused legacy plural dirs: data/minecraft/tags/{blocks,items}/, data/s_a_b/tags/{blocks,items}/, data/s_a_b/recipes/.
+- Preserved assets/s_a_b/{blockstates,lang,models,textures}/, data/minecraft/tags/{block,item}/, data/s_a_b/tags/block/, data/s_a_b/loot_table/blocks/ (387), data/s_a_b/block_armor/, data/valkyrienskies/vs_mass/s_a_b.json.

@@ -1,0 +1,80 @@
+create-solar-punk (solarpunk 2.2.1-mc26.4) — MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 Port Summary
+====================================================================================================
+
+1. Build & Metadata
+   - Staged from port_template (deleted dev/oalgocraft/port/), merged repo src/main/java (198 non-datagen
+     files) + 50 decompiled net.succ.offbyonelib classes (excluding datagen) - NewAgeHeatBatteryBlockEntity.
+   - Merged repo src/generated/resources + src/main/resources + repo/data + assets/offbyonelib/.
+   - gradle.properties: mod_id=solarpunk, mod_version=2.2.1-mc26.4, mod_group=net.succ,
+     org.gradle.daemon=false, org.gradle.jvmargs=-Xmx3G.
+   - build.gradle: --release 25 (major 69), compileOnly Create-Suite-26.4, JEI-Suite-26.4,
+     GeckoLib-Suite-26.4, Registrate-MC26.4-1.6.0+nknown, sable-companion-common-1.21.1-1.6.0.
+   - META-INF/neoforge.mods.toml: loaderVersion="[13,)", neoforge="[26.4.0-beta,)",
+     minecraft="[26.4,26.5)", create="[6.0.7,)", geckolib="[5.0,)".
+   - pack.mcmeta: min_format=[104,0], max_format=[129,0].
+
+2. Bundled offbyonelib (50 files under net.succ.offbyonelib.*)
+   - Removed @Mod("offbyonelib"); exposed OffByOneLib.registerPayloads(IEventBus) called from SolarPunk.
+   - Migrated BlockRegistrar with ID-safe Function<BlockBehaviour.Properties, T> overloads using
+     blocks.registerBlock(...) + items.registerItem(...).
+   - Migrated FluidTankNBTHelper, GoggleLines, MultiBlockFluidBE to CreateFluidTank; AutomationItemHandler
+     and MachineInteractions to ResourceHandler<ItemResource/FluidResource> & NeoForge 26.4 FluidUtil.
+   - Migrated SharedSolarBlockEntity & WireConnectorBlockEntity to SimpleEnergyHandler/EnergyHandler +
+     Transaction + ValueInput/ValueOutput; WireNodeBlockEntity uses preRemoveSideEffects.
+   - Converted BaseFluidType to metadata holder (FluidType removed in NeoForge 26.4).
+   - Migrated client UI/rendering: RadialShapeMenu (CreateAbstractSimiScreen, Matrix3x2fStack,
+     GuiGameElement.submit, 0xFF alpha text, SDL3 MouseButtonEvent.isLeftMouse()), CasingModel/TankModel
+     (BlockStateModel), HalfShaftRenderer/TankGaugeRenderer (Create MultiBufferSource/CachedBuffers),
+     WireRenderer (BlockEntityRenderer extract->submit), AddonRecipeCategory (0xFF404040).
+
+3. Core Registries & Worldgen / Recipes / Pollution
+   - SolarPunk: Capabilities.{Item,Fluid,Energy}.BLOCK, ModConfig.Type.LOCAL, removed DataGenerators &
+     ModFluidTypes.register & HeadwearDispenseBehavior.
+   - ModBlocks: converted all 79 REG.* and 14 BLOCKS.register calls to ID-safe registerBlock /
+     registerItem overloads; SoundType -> BlockSoundSets; PushReaction DESTROY->POPPED, BLOCK->IMMOVEABLE;
+     noCollission -> noCollision; 4-arg isViewBlocking.
+   - ModItems: converted all 33 ITEMS.register calls to ITEMS.registerItem; ItemNameBlockItem -> BlockItem.
+   - ModBlockEntities: BlockEntityType.Builder.of(...).build(null) -> new BlockEntityType<>(...).
+   - ModFluids: unified source/flowing into single BaseFlowingFluid with Fluid.Properties.bucketItem(...)
+     + extendedProperties.lightEmission(...); registerBlock for all 10 LiquidBlocks.
+   - ModRecipeTypes & 3 recipes: RecipeSerializer record, MC 26.4 Recipe interface (assemble(input),
+     showNotification, group, placementInfo, recipeBookCategory), SizedIngredient.NESTED_CODEC.
+   - Worldgen: GeyserFeature implements Feature interface (MapCodec); ModFeatures uses
+     Registries.FEATURE_TYPE; ConfigurableGeyserBiomeModifier uses RegistryAccess + key.identifier().
+   - PollutionSavedData: SavedDataType + Codec. GlobalWarmingHandler: ChunkPos.containing/.x()/.z(),
+     lookup(Registries.BIOME), NoiseBiomeResolver, chunk.fillBiomes, chunk.markUnsaved, BlockTags.FLOWERS.
+
+4. Blocks (block/custom/*) & BlockEntities (block/entity/custom/*)
+   - All 11 onRemove overrides -> affectNeighborsAfterRemoval(BlockState, ServerLevel, BlockPos, boolean).
+   - Removed obsolete Block simpleCodec()/codec() & legacy getSoundType() overrides.
+   - Updated getAnalogOutputSignal (4-arg), propagatesSkylightDown (1-arg), updateShape (8-arg with
+     ticks.scheduleTick), getCloneItemStack (4-arg), Fluids.WATER.getSource(), getMaxY(), sendOverlayMessage,
+     DustParticleOptions ARGB int, Direction.getApproximateNearest, BonemealSource.INTERACTION,
+     FarmlandBlock, PlacementHelpers.register returning IPlacementHelper + placeInLevel, hand.asEquipmentSlot().
+   - All 32 BlockEntities migrated to CreateFluidTank / CreateItemStackHandler / SimpleEnergyHandler /
+     EnergyHandler / ResourceHandler / Fluid.isSame -> == / ValueInput & ValueOutput (plain BEs) /
+     SmartBlockEntity Optional-safe CompoundTag / RecipeMap / DataComponents.COOKING_FUEL /
+     PlatformHelper.INSTANCE.executeOnClientOnly.
+
+5. Client & GeckoLib 5.6 Migration
+   - Migrated all 10 GeckoLib files from software.bernie.geckolib.* to com.geckolib.* (GeoBlockEntity,
+     GeoBlockRenderer<T,R>, GeoItemRenderer, DefaultedBlockGeoModel/ItemGeoModel, KineticSprinklerItem
+     isolated client provider, GeyserCapRenderer state extraction + submitCustomGeometry).
+   - ModClientEvents: RegisterEvent on ClientRegistries.BLOCK_ENTITY_RENDERER & PARTICLE_PROVIDER,
+     BlockTintSources, RegisterStandalone/ModifyBakingResult (BlockStateModel).
+   - Renderers: PoseStack.mulPose -> rotate, Create MultiBufferSource/CachedBuffers/FluidRenderer,
+     FusionReactorCoreRenderer extract->submit, SeasonalWireRenderer SubmitNodeCollector,
+     SeasonalModels BlockStateModel/BakedQuad record/UVPair, FlowerTint ARGB/NativeImage,
+     AlgaeParticle/TintedSteamParticle SingleQuadParticle.
+   - Zero OpenGL/GLFW/GlStateManager/RenderSystem references.
+
+6. Resources & MC 26.4 Data Schema Normalization
+   - 554 advancements: minecraft:recipe_unlocked "recipe" -> "recipes": [...].
+   - 633 recipes: flattened object ingredients {"item":...}/{"tag":...} -> flat strings.
+   - 8 particle_accelerator recipes: {"item":...,"count":...} -> {"ingredient":...,"count":...}
+     (matching SizedIngredient.NESTED_CODEC).
+   - 348 loot tables: migrated conditions/functions/block_state_property/silk_touch/bonus_rolls/rolls
+     to MC 26.4 condition/modifier/type/match_block/tool/can_silk_touch schema.
+   - Worldgen: moved 3 files from worldgen/configured_feature/ -> worldgen/feature/, flattened BlockState
+     "Name" -> string, flattened minecraft:ore "config" to top-level keys, simplified geyser_blob.json.
+   - Generated 387 assets/solarpunk/items/*.json (kinetic_sprinkler.json uses geckolib:geckolib special model).

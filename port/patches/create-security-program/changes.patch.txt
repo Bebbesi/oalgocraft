@@ -1,0 +1,17 @@
+create-security-program (create_security 2.01-mc26.4) migration summary:
+- gradle.properties: mod_id=create_security, mod_name=Create: Security, mod_version=2.01-mc26.4, mod_group=org.portality.create_security
+- META-INF/neoforge.mods.toml: modId="create_security", version="2.01-mc26.4", displayName="Create: Security", deps neoforge [26.4.0-beta,), minecraft [26.4,26.5), create [6.0.0,)
+- Deleted obsolete datagen classes: CSDatagen.java, ReaderBlockStateGenerator.java
+- Config.java, CreateSecurity.java: removed EventBusSubscriber.Bus.MOD; Catnip api.client packages; setCreativeTab(MAIN_TAB)
+- CreateSecurityClient.java: removed removed BaseConfigScreen hook
+- Index.java: removed datagen blockstate/recipe builders and ApiStatus annotation
+- GuiTextures.java: GuiPipeline.TEXTURED blit (256x256), FONT_COLOR=0xFF575F7A, Catnip api.client packages
+- CSStress.java, CSServer.java: RegisteredObjectsHelper api package, removed jetbrains annotations
+- network/InscriberClientUpdate.java, InscriberStartUpdate.java, PacketInit.java: com.simibubi.create.foundation.networking.*, CreateSecurity namespace
+- ponder/CSPonderScenes.java: net.createmod.catnip.api.math.Pointing
+- blocks/SmartEncryptedInventory.java: ItemStack.CODEC + NbtOps, Optional NBT getters, final slot capture
+- blocks/gate/GateBE.java, GateBlock.java, GateRenderer.java: TRY_WITH_EMPTY_HAND, Optional NBT getters, Orientation neighborChanged, RenderTypes.cutoutMovingBlock(), CreateSuperByteBuffer
+- blocks/inscriber/CardInscriberInventoryWrapper.java, ConfigurableButton.java, InscriberBE.java, InscriberBlock.java, InscriberMenu.java, InscriberRenderer.java, InscriberScreen.java: Transfer API ResourceHandler<ItemResource>, Capabilities.Item.BLOCK, MenuBase.openMenu, Slot.Section, ClientPacketDistributor.sendToServer, extractLabels with 0xFF alpha, removed RenderSystem.setShaderColor
+- blocks/reader/CardReaderInventoryWrapper.java, ReaderBE.java, ReaderBlock.java: Transfer API ResourceHandler<ItemResource>, TRY_WITH_EMPTY_HAND, Optional NBT getters
+- items/CardItem.java: TooltipDisplay appendHoverText, ClientTooltipComponent getHeight(Font)/extractImage, getNonEquipmentItems(), getListOrEmpty/getCompoundOrEmpty
+- mixins/CreativeTabMixin.java: verified CreativeModeTab.buildContents(ItemDisplayParameters) + displayItems/displayItemsSearchTab present in MC 26.4

@@ -1,0 +1,153 @@
+diff --git a/buildSrc/src/main/groovy/multiloader-common.gradle b/buildSrc/src/main/groovy/multiloader-common.gradle
+index 334c62c..176b04d 100644
+--- a/buildSrc/src/main/groovy/multiloader-common.gradle
++++ b/buildSrc/src/main/groovy/multiloader-common.gradle
+@@ -17,6 +17,7 @@ java {
+ }
+ 
+ repositories {
++    mavenLocal()
+     mavenCentral()
+     // https://docs.gradle.org/current/userguide/declaring_repositories.html#declaring_content_exclusively_found_in_one_repository
+     exclusiveContent {
+@@ -30,6 +31,7 @@ repositories {
+             includeGroupAndSubgroups("org.spongepowered")
+         }
+     }
++    /* MrCrayfish GitHub Packages disabled: using mavenLocal() framework
+     maven {
+         name = "MrCrayfish (GitHub)"
+         url = "https://maven.pkg.github.com/MrCrayfish/Maven"
+@@ -38,6 +40,7 @@ repositories {
+             password = findProperty("gpr.key") ?: System.getenv("GPR_KEY")
+         }
+     }
++    */
+     maven {
+         name = 'BlameJared'
+         url = 'https://maven.blamejared.com'
+@@ -165,6 +168,7 @@ publishing {
+ }
+ 
+ signing {
++    required { System.getenv("SIGNING_KEY") != null }
+     if (System.getenv("SIGNING_KEY")) {
+         def signingKey = System.getenv("SIGNING_KEY")
+         def signingPassword = System.getenv("SIGNING_PASSPHRASE")
+diff --git a/common/src/main/resources/pack.mcmeta b/common/src/main/resources/pack.mcmeta
+index 575fec3..a87d93b 100644
+--- a/common/src/main/resources/pack.mcmeta
++++ b/common/src/main/resources/pack.mcmeta
+@@ -1,8 +1,8 @@
+ {
+     "pack": {
+         "description": "${mod_name}",
+-        "pack_format": 22,
+-        "forge:resource_pack_format": 22,
+-        "forge:data_pack_format": 26
++        "pack_format": 104,
++        "min_format": [104, 0],
++        "max_format": [104, 0]
+     }
+ }
+\ No newline at end of file
+diff --git a/common/src/main/resources/refurbished_furniture.common.mixins.json b/common/src/main/resources/refurbished_furniture.common.mixins.json
+index 45258a7..a4a7198 100644
+--- a/common/src/main/resources/refurbished_furniture.common.mixins.json
++++ b/common/src/main/resources/refurbished_furniture.common.mixins.json
+@@ -5,8 +5,7 @@
+         "minVersion": "0.5.0"
+     },
+     "package": "com.mrcrayfish.furniture.refurbished.mixin",
+-    "refmap": "${mod_id}.refmap.json",
+-    "compatibilityLevel": "JAVA_21",
++    "compatibilityLevel": "JAVA_25",
+     "mixins": [
+         "BlockEntityMixin",
+         "EntityAccessor",
+diff --git a/gradle.properties b/gradle.properties
+index 98c0ff3..c84aa59 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -5,8 +5,8 @@ group=com.mrcrayfish
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.4.1
+-neo_form_version=26.4.1-1
++minecraft_version=26.4
++neo_form_version=26.4-1
+ 
+ # Fabric
+ fabric_version=0.170.0+26.4.1
+@@ -14,9 +14,9 @@ fabric_loader_version=0.20.1
+ fabric_minecraft_version_range=~26.4.1-
+ 
+ # NeoForge
+-neoforge_version=26.4.1.3-beta
+-neoforge_version_range=[26.4.1,)
+-neoforge_loader_version_range=[2,)
++neoforge_version=26.4.0.32-beta
++neoforge_version_range=[26.4,)
++neoforge_loader_version_range=[13,)
+ 
+ # Mod options
+ mod_version=1.0.27
+@@ -31,8 +31,8 @@ mod_license=MIT
+ 
+ # Dependency options
+ framework_version=0.14.6
+-jei_version=32.5.0.18
+-jei_minecraft_version=26.4.1
++jei_version=32.4.0.8
++jei_minecraft_version=26.4
+ crafttweaker_version=21.0.2
+ crafttweaker_minecraft_version=1.21.1
+ 
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index a013a6b..ea79246 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -33,7 +33,7 @@ side = "BOTH"
+ [[dependencies.${mod_id}]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[${minecraft_version},)"
++versionRange = "[${minecraft_version},26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+@@ -47,7 +47,7 @@ side = "BOTH"
+ [[dependencies.${mod_id}]]
+ modId = "jei"
+ type = "optional"
+-versionRange = "[${jei_version},)"
++versionRange = "[32.4.0,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+diff --git a/neoforge/src/main/resources/refurbished_furniture.neoforge.mixins.json b/neoforge/src/main/resources/refurbished_furniture.neoforge.mixins.json
+index e12337d..77a026a 100644
+--- a/neoforge/src/main/resources/refurbished_furniture.neoforge.mixins.json
++++ b/neoforge/src/main/resources/refurbished_furniture.neoforge.mixins.json
+@@ -2,8 +2,7 @@
+     "required": true,
+     "minVersion": "0.8",
+     "package": "com.mrcrayfish.furniture.refurbished.mixin",
+-    "refmap": "${mod_id}.refmap.json",
+-    "compatibilityLevel": "JAVA_21",
++    "compatibilityLevel": "JAVA_25",
+     "mixins": [
+         "NeoForgeEntityMixin"
+     ],
+diff --git a/settings.gradle b/settings.gradle
+index 90d27e7..da193ea 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -67,5 +67,5 @@ def includeModloader(String name) {
+ rootProject.name = 'MrCrayfishFurnitureMod-Refurbished'
+ include("common")
+ //includeModloader("forge")
+-includeModloader("fabric")
++//includeModloader("fabric")
+ includeModloader("neoforge")

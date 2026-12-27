@@ -1,0 +1,35 @@
+twilightdelight 3.2.10 -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 (--release 25)
+Output: out/jars_r4/twilightdelight-3.2.10-mc26.4.jar (1,757,118 B, 122 classes, max_major=69)
+SHA-256: 751ED0F3F2506A1968DC1691551F4BC248BB16D2B1B85889EE95543865EF939A
+
+[META]
+- META-INF/neoforge.mods.toml: loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)", farmersdelight="[1.3,)", twilightforest="[4.7.3032,)"
+- pack.mcmeta: pack_format=104, min_format=[104,0], max_format=[129,0]
+- META-INF/accesstransformer.cfg: emptied & omitted (replaced by BlockEntityTypeAddBlocksEvent)
+- twilightdelight.mixins.json: compatibilityLevel="JAVA_25", 8 verified mixins
+
+[L2 SHIM & REMOVALS]
++ dev/xkmc/twilightdelight/l2/{L2Registrate,SimpleEntry,Reg,SR,Val,CdcReg,CdcVal,ConfigInit,Wrappers,Proxy,ClientRenderEffect,FirstPlayerRenderEffect,DelayedEntityRender,BaseRecipe,AbstractShapedRecipe}.java
+* l2/SimpleEntry.java: holder.getKey()/entry.getKey() -> holder.key()/entry.key()
+- Removed: FoodTwilight, PatchouliLang, ThirstCompat, TGCompat, SimpleFrozenRecipeBuilder, ModFilePackResources, TrophyRenderUtil, LootTableProviderMixin, TDLootTableAccessor, AddItemModifierAccessor, CuttingBoardRendererMixin, KeepRichSoilTreeMixin, ItemAccessor, KeepRichSoilGiantTreeMixin, AbstractCookingRecipeMixin, package-info.java
+
+[JAVA FIXES]
+* TDBlocks.java: pass Registrate Properties p or explicit .setId(blockKey(name)) on every Properties.ofFullCopy(...)/Properties.of(); 4-arg TreeGrower(..., TreeConfig.CF_IRONWOOD)
+* ChaosStewBlock, DeliciousInMazeBlock, FierySnakesBlock, GhastlingMousseCakeBlock, LilyChickenBlock, MeefWellingtonBlock, SaucyGrilledNagaBlock, YetiBorschtBlock: accept Properties parameter instead of discarding it with Properties.of()
+* TDEntities.java: explicit <FragileSnowflakeEntity>entity("fragile_snowflake", FragileSnowflakeEntity::new, MobCategory.MISC).renderer(() -> ThrownItemRenderer::new)
+* FragileSnowflakeEntity.java: target.setInvulnerable(false) -> target.setPermanentlyInvulnerable(false)
+* NagaMeatModifier.java: context.getOptionalParameter(...) -> context.getOptional(...)
+* TDMetalIceCreamItem.java, MetalFoodItem.java: SoundEvents.ANVIL_PLACE -> SoundEvents.ANVIL_LAND
+* CookingPotMenuMixin.java: player.canInteractWithBlock(pos, 4.0) -> player.isWithinBlockInteractionRange(pos, 4.0)
+* CookingPotBlockEntityMixin.java: ItemStack;is(Item)Z -> ItemStack;is(Ljava/lang/Object;)Z; recipe.value().assemble(null) -> recipe.value().getResultItem(this.level.registryAccess())
+* CuttingBoardBlockEntityMixin.java: @At(value="RETURN", ordinal=1) -> @At("RETURN") guarded by original.isPresent()
+* RangeRenderEffect.java, l2/FirstPlayerRenderEffect.java: onClientLevelRender(AbstractClientPlayer, MobEffectInstance) -> onClientLevelRender(Player, MobEffectInstance) (dedicated-server NoClassDefFoundError fix; pure CP bytecode patch on major=69 classfiles, no local Gradle/javac)
+* TDItems.java: replaced new UseRemainder(ItemStackTemplate.fromNonEmptyStack(cont.getDefaultInstance())) with props.usingConvertsTo(cont) (avoids Holder.components() NPE during minecraft:item RegisterEvent; compiled remotely on qa-host-a with C:\jdk-25\bin\javac.exe --release 25)
+* TwilightDelight.java: guarded Configuration.ENABLE_STACKABLE_SOUP_ITEMS.get() with Configuration.COMMON_CONFIG != null && Configuration.COMMON_CONFIG.isLoaded() in modifyDefaultComponent and replaced ItemStackTemplate.fromNonEmptyStack(Items.BOWL.getDefaultInstance()) with new ItemStackTemplate(Items.BOWL) (compiled remotely on qa-host-a with C:\jdk-25\bin\javac.exe --release 25)
+
+[DATA MIGRATIONS]
+* data/twilightdelight/worldgen/configured_feature/ -> worldgen/feature/ (+ 1 BlockState schema fix)
+* 183 advancements: recipe_unlocked "recipe" -> "recipes" array
+* 31 loot_modifiers/*.json: "conditions" -> "condition" / minecraft:all_of, recursive "condition" -> "type"
+* 103 loot_table/**/*.json: "conditions" -> "condition", "functions" -> "modifier" (single/array), recursive "condition"/"function" -> "type", "minecraft:block_state_property" -> "minecraft:match_block" ("blocks"/"state")
+* 34 recipe/**/*.json: legacy {"tag":...}/{"item":...} ingredient/tool objects -> MC 26.4 strings

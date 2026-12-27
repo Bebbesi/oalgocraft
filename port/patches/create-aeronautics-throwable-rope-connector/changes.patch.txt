@@ -1,0 +1,15 @@
+create-aeronautics-throwable-rope-connector (0.5.1) -> MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Sable 2.0.7 / Simulated 1.3.2 / Java 25
+- META-INF/neoforge.mods.toml, pack.mcmeta, items/*.json (3), recipe/*.json (10 flattened)
+- Bulk remaps: ResourceLocation->Identifier, ItemInteractionResult->InteractionResult, catnip.api.*, MultiBufferSource, ModConfig.Type.LOCAL/SYNCED, PoseStack.mulPose->rotate, isClientSide()
+- MountedRopeLauncherClientInput.java: removed GLFW; InputConstants.Type.KEYBOARD/isKeyDown(int), sprint.isDown(), gui.screen()/overlay(), sendOverlayMessage, ClientPacketDistributor
+- ModBlocks/ModItems/ModEntityTypes/ModBlockEntityTypes: registerBlock, setId(), EntityType.Builder#build(key), BlockEntityType ctor
+- MountedRopeLauncherBlock.java: EnumProperty<Direction>, Orientation neighborChanged, affectNeighborsAfterRemoval
+- MountedRopeLauncherBlockEntity.java: CreateItemStackHandler/ResourceHandler<ItemResource>/Capabilities.Item.BLOCK, CompoundTag Optionals + UUIDUtil/ItemStack CODEC, startRiding(seat,true,true), Math.clamp, Vec3.atCenterOf
+- MountedRopeLauncherSeatEntity.java: ValueInput/ValueOutput, hurtServer
+- ThrowableRopeConnectorProjectile.java: throwableitemprojectile package, ValueInput/ValueOutput, spawnAtLocation(sl,stack), SoundEvents.CHAIN.placeSound(), POOF
+- ThrowableRopeConnectorItem.java / RopeConnectorLauncherItem.java: InteractionResult, ItemUseAnimation, 5-arg appendHoverText, getSelectedSlot(), addCooldown(ItemStack,int)
+- ThrowableRopeConnectorProjectileRenderer.java / MountedRopeLauncherSeatRenderer.java: EntityRenderState + SubmitNodeCollector
+- CreateAeronauticsThrowableRopeConnectorClient.java: DependentDeferredRegister
+- AnchorProtection.java: removed absent FTBChunksAPI check
+- MountedLauncherJadePlugin.java: Jade 26.4.1 compatible tooltip + ItemStack.CODEC
+- CreateSimulatedIntegration.java: BuiltInRegistries.*.getValue()

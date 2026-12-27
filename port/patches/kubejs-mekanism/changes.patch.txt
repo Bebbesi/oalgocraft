@@ -1,0 +1,9 @@
+Summary of port changes from kubejs-mekanism-neoforge-2101.1.7-build.18 (1.21.1 NF) -> kubejs_mekanism-26.4.0-1.7.18 (26.4 NF / Java 25):
+
+- build.gradle / gradle.properties: ModDevGradle 2.0.150, NF 26.4.0.32-beta, options.release = 25, compileOnly Mekanism-Suite-26.4 + KubeJS-Suite-26.4.
+- META-INF/neoforge.mods.toml: loaderVersion [13,), neoforge [26.4.0-beta,), minecraft [26.4,26.5), kubejs [26.4,), mekanism [10.8,).
+- pack.mcmeta: min_format=104, max_format=129.
+- KubeChemicalBuilder.java: Identifier, BasicChemical.Builder, ChemicalFuel(int,int), MekanismAPITags.Chemicals.GASEOUS, removed ChemicalSolidTag setter usage for removed dataMap.
+- MekanismChemicalWrapper.java: dynamic MekanismRegistries.Keys.CHEMICAL lookup via RegistryAccessContainer, int amounts, SimpleChemicalIngredient/IntersectionChemicalIngredient, no Stream.builder/Collectors.joining/String.formatted.
+- MekanismKubeJSPlugin.java: MekanismRegistries.Keys.CHEMICAL, RecipeComponentTypeRegistry.unit(...), DataComponentTypeInfoRegistry.scanClass(MekanismDataComponents.class), removed chemicalSolidTag() dataMap.
+- recipe/component/*.java: ResourceKey<RecipeComponentType<?>>, ChemicalSerializationHelper.REFERENCE_CODEC, ChemicalIds.EMPTY, ChemicalIngredient.chemicals() with indexed loops, SimpleChemicalIngredient tag unwrap.

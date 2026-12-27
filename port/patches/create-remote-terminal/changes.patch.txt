@@ -1,0 +1,1963 @@
+--- a/java\net\chaolux\createterminal\Config.java
++++ b/java\net\chaolux\createterminal\Config.java
+@@ -5,7 +5,7 @@
+ import java.util.stream.Collectors;
+ 
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.Item;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+--- a/java\net\chaolux\createterminal\CreateTerminal.java
++++ b/java\net\chaolux\createterminal\CreateTerminal.java
+@@ -36,7 +36,7 @@
+ 
+         NeoForge.EVENT_BUS.register(this);
+         modEventBus.addListener(this::addCreative);
+-        modContainer.registerConfig(ModConfig.Type.SERVER, Config.SPEC);
++        modContainer.registerConfig(ModConfig.Type.SYNCED, Config.SPEC);
+     }
+ 
+     private void commonSetup(FMLCommonSetupEvent event) {
+--- a/java\net\chaolux\createterminal\CreateTerminalClient.java
++++ b/java\net\chaolux\createterminal\CreateTerminalClient.java
+@@ -1,18 +1,7 @@
+ package net.chaolux.createterminal;
+ 
+-import net.chaolux.createterminal.client.ClientAdvancementCache;
+ import net.chaolux.createterminal.client.ponder.CreateTerminalPonderPlugin;
+-import net.chaolux.createterminal.common.item.data.RemoteBinding;
+-import net.chaolux.createterminal.common.utility.StyleUtils;
+-import net.chaolux.createterminal.registry.item.ModItems;
+-import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+-import net.createmod.ponder.foundation.PonderIndex;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.item.ItemProperties;
+-import net.minecraft.core.component.DataComponents;
+-import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.world.item.ItemStack;
++import net.createmod.ponder.api.client.PonderIndex;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.ModContainer;
+@@ -32,49 +21,5 @@
+     @SubscribeEvent
+     static void onClientSetup(FMLClientSetupEvent event) {
+         PonderIndex.addPlugin(new CreateTerminalPonderPlugin());
+-        event.enqueueWork(()-> {
+-            ItemProperties.register(ModItems.CREATIVE_REMOTE_TERMINAL.get(),ResourceLocation.fromNamespaceAndPath("createterminal","bound"),(stack, world, entity, seed)-> {
+-                RemoteBinding binding=stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(),RemoteBinding.EMPTY);
+-                return binding.size() > 0 ? 1.0f : 0.0f;
+-            });
+-
+-            ItemProperties.register(ModItems.ADVANCED_REMOTE_TERMINAL.get(),ResourceLocation.fromNamespaceAndPath("createterminal","styles"),(stack,world,entity,seed)-> {
+-                RemoteBinding binding=stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(), RemoteBinding.EMPTY);
+-                if(binding.size() == 0) return 0f;
+-                String style=stack.getOrDefault(ModDataComponents.STYLE.get(),"");
+-                if(style.equals("cardboard") && !StyleUtils.isMod("createcardboardthings")) return 1f;
+-                if(style.equals("end") && !ClientAdvancementCache.hasDragonKill()) return 1f;
+-                return switch (style) {
+-                    case "blaze"->1f;
+-                    case "parrot"->2f;
+-                    case "cat"->3f;
+-                    case "cardboard"->4f;
+-                    case "end"->5f;
+-                    default -> 0f;
+-                };
+-            });
+-
+-            ItemProperties.register(ModItems.REMOTE_TERMINAL.get(),ResourceLocation.fromNamespaceAndPath("createterminal","styles"),(stack,world,entity,seed)-> {
+-                CompoundTag tag=getCustomTag(stack);
+-                if(tag == null || !tag.contains("boundPos") || !tag.contains("boundDim")) return 0f;
+-                String style=stack.getOrDefault(ModDataComponents.STYLE.get(),"");
+-                if(style.equals("cardboard") && !StyleUtils.isMod("createcardboardthings")) return 1f;
+-                if(style.equals("end") && !ClientAdvancementCache.hasDragonKill()) return 1f;
+-                return switch (style) {
+-                    case "blaze"->1f;
+-                    case "parrot"->2f;
+-                    case "cat"->3f;
+-                    case "cardboard"->4f;
+-                    case "end"->5f;
+-                    default -> 0f;
+-                };
+-            });
+-        });
+-    }
+-
+-    private static CompoundTag getCustomTag(ItemStack stack) {
+-        if(stack == null) return null;
+-        if(!stack.has(DataComponents.CUSTOM_DATA)) return null;
+-        return stack.get(DataComponents.CUSTOM_DATA).copyTag();
+     }
+ }
+--- a/java\net\chaolux\createterminal\client\ClientKeyBind.java
++++ b/java\net\chaolux\createterminal\client\ClientKeyBind.java
+@@ -1,8 +1,8 @@
+ package net.chaolux.createterminal.client;
+ 
++import com.mojang.blaze3d.platform.InputConstants;
+ import net.minecraft.client.KeyMapping;
+-import org.lwjgl.glfw.GLFW;
+ 
+ public class ClientKeyBind {
+-    public static final KeyMapping OPEN_TERMINAL=new KeyMapping("key.createterminal.open_terminal", GLFW.GLFW_KEY_G,"key.createterminal.createterminal");
++    public static final KeyMapping OPEN_TERMINAL = new KeyMapping("key.createterminal.open_terminal", InputConstants.KEY_G, KeyMapping.Category.MISC);
+ }
+--- a/java\net\chaolux\createterminal\client\KeyInputHandler.java
++++ b/java\net\chaolux\createterminal\client\KeyInputHandler.java
+@@ -4,7 +4,6 @@
+ import net.chaolux.createterminal.common.item.RemoteTerminalItem;
+ import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.multiplayer.ClientLevel;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.chat.Component;
+@@ -30,7 +29,7 @@
+         if(!(event.getLevel() instanceof ClientLevel)) return;
+         Player player=Minecraft.getInstance().player;
+         if(player == null) return;
+-        if(Screen.hasControlDown() && Screen.hasShiftDown()) {
++        if(Minecraft.getInstance().hasControlDown() && Minecraft.getInstance().hasShiftDown()) {
+             if(!wasPress) {
+                 wasPress=true;
+                 ItemStack stack=player.getMainHandItem();
+@@ -55,7 +54,7 @@
+                         RemoteTerminalItem.setStyle(stack,condition);
+                     }
+                     player.setItemInHand(InteractionHand.MAIN_HAND,stack.copy());
+-                    player.displayClientMessage(Component.translatable("style.createterminal.header",Component.translatable("style.createterminal." + condition)),true);
++                    player.sendOverlayMessage(Component.translatable("style.createterminal.header",Component.translatable("style.createterminal." + condition)));
+                     break;
+                 }
+             }
+@@ -64,13 +63,13 @@
+         }
+         if(ClientKeyBind.OPEN_TERMINAL.consumeClick()) {
+             if(player == null) return;
+-            int selectSlot=player.getInventory().selected;
++            int selectSlot=player.getInventory().getSelectedSlot();
+             ItemStack stack=player.getInventory().getItem(8);
+             if(!(stack.getItem() instanceof RemoteTerminalItem || stack.getItem() instanceof AdvancedRemoteTerminalItem)) return;
+-            player.getInventory().selected=8;
++            player.getInventory().setSelectedSlot(8);
+             if(player !=null)
+                 Minecraft.getInstance().gameMode.useItem(Minecraft.getInstance().player,InteractionHand.MAIN_HAND);
+-            player.getInventory().selected=selectSlot;
++            player.getInventory().setSelectedSlot(selectSlot);
+ 
+         }
+     }
+--- a/java\net\chaolux\createterminal\client\ponder\CreateTerminalPonderPlugin.java
++++ b/java\net\chaolux\createterminal\client\ponder\CreateTerminalPonderPlugin.java
+@@ -3,14 +3,14 @@
+ import net.chaolux.createterminal.CreateTerminal;
+ import net.chaolux.createterminal.client.ponder.scene.TerminalPonderScenes;
+ import net.chaolux.createterminal.registry.item.ModItems;
+-import net.createmod.ponder.api.registration.PonderPlugin;
+-import net.createmod.ponder.api.registration.PonderSceneRegistrationHelper;
++import net.createmod.ponder.api.client.registration.PonderPlugin;
++import net.createmod.ponder.api.client.registration.PonderSceneRegistrationHelper;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.Item;
+ 
+ public class CreateTerminalPonderPlugin implements PonderPlugin {
+-    private static final ResourceLocation STOCK_TICKER=ResourceLocation.fromNamespaceAndPath("create","high_logistics/stock_ticker");
++    private static final Identifier STOCK_TICKER=Identifier.fromNamespaceAndPath("create","high_logistics/stock_ticker");
+ 
+     @Override
+     public String getModId() {
+@@ -18,7 +18,7 @@
+     }
+ 
+     @Override
+-    public void registerScenes(PonderSceneRegistrationHelper<ResourceLocation> ponderSceneRegistrationHelper) {
++    public void registerScenes(PonderSceneRegistrationHelper<Identifier> ponderSceneRegistrationHelper) {
+         PonderSceneRegistrationHelper<Item> itemPonderSceneRegistrationHelper=ponderSceneRegistrationHelper.withKeyFunction(BuiltInRegistries.ITEM::getKey);
+         itemPonderSceneRegistrationHelper.addStoryBoard(ModItems.REMOTE_TERMINAL.get(),STOCK_TICKER, TerminalPonderScenes::remoteTerminal);
+         itemPonderSceneRegistrationHelper.addStoryBoard(ModItems.ADVANCED_REMOTE_TERMINAL.get(),STOCK_TICKER,TerminalPonderScenes::advancedRemoteTerminal);
+--- a/java\net\chaolux\createterminal\client\ponder\scene\TerminalPonderScenes.java
++++ b/java\net\chaolux\createterminal\client\ponder\scene\TerminalPonderScenes.java
+@@ -6,13 +6,13 @@
+ import net.chaolux.createterminal.common.item.data.RemoteBinding;
+ import net.chaolux.createterminal.registry.item.ModItems;
+ import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+-import net.createmod.catnip.math.Pointing;
+-import net.createmod.ponder.api.PonderPalette;
+-import net.createmod.ponder.api.element.ElementLink;
+-import net.createmod.ponder.api.element.EntityElement;
+-import net.createmod.ponder.api.scene.SceneBuilder;
+-import net.createmod.ponder.api.scene.SceneBuildingUtil;
+-import net.createmod.ponder.api.scene.Selection;
++import net.createmod.catnip.api.math.Pointing;
++import net.createmod.ponder.api.client.PonderPalette;
++import net.createmod.ponder.api.client.element.ElementLink;
++import net.createmod.ponder.api.client.element.EntityElement;
++import net.createmod.ponder.api.client.scene.SceneBuilder;
++import net.createmod.ponder.api.client.scene.SceneBuildingUtil;
++import net.createmod.ponder.api.client.scene.Selection;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.component.DataComponentType;
+@@ -22,7 +22,7 @@
+ import net.minecraft.nbt.ListTag;
+ import net.minecraft.nbt.LongTag;
+ import net.minecraft.nbt.StringTag;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.decoration.ArmorStand;
+@@ -42,22 +42,22 @@
+ 
+     }
+ 
+-    private static final ResourceLocation FIRST_BIND=text("remote_terminal.first_bind");
+-    private static final ResourceLocation BIND=text("remote_terminal.bind");
+-    private static final ResourceLocation USE=text("remote_terminal.use");
+-    private static final ResourceLocation IN_RANGE=text("remote_terminal.in_range");
+-    private static final ResourceLocation OUT_RANGE=text("remote_terminal.out_range");
+-    private static final ResourceLocation DIMENSION=text("remote_terminal.dimension");
+-    private static final ResourceLocation LOAD=text("remote_terminal.load");
+-    private static final ResourceLocation NO_CHUNK_LOADING=text("remote_terminal.no_chunk_loading");
+-    private static final ResourceLocation MULTIPLE=text("advanced_remote_terminal.multiple");
+-    private static final ResourceLocation ADVANCED_BIND=text("advanced_remote_terminal.bind");
+-    private static final ResourceLocation NEAREST=text("advanced_remote_terminal.nearest");
+-    private static final ResourceLocation RANGE=text("advanced_remote_terminal.range");
+-    private static final ResourceLocation ADVANCED_OUT_RANGE=text("advanced_remote_terminal.out_range");
+-    private static final ResourceLocation ADVANCED_DIMENSION=text("advanced_remote_terminal.dimension");
+-    private static final ResourceLocation ADVANCED_LOAD=text("advanced_remote_terminal.load");
+-    private static final ResourceLocation ADVANCED_NO_CHUNK_LOADING=text("advanced_remote_terminal.no_chunk_loading");
++    private static final Identifier FIRST_BIND=text("remote_terminal.first_bind");
++    private static final Identifier BIND=text("remote_terminal.bind");
++    private static final Identifier USE=text("remote_terminal.use");
++    private static final Identifier IN_RANGE=text("remote_terminal.in_range");
++    private static final Identifier OUT_RANGE=text("remote_terminal.out_range");
++    private static final Identifier DIMENSION=text("remote_terminal.dimension");
++    private static final Identifier LOAD=text("remote_terminal.load");
++    private static final Identifier NO_CHUNK_LOADING=text("remote_terminal.no_chunk_loading");
++    private static final Identifier MULTIPLE=text("advanced_remote_terminal.multiple");
++    private static final Identifier ADVANCED_BIND=text("advanced_remote_terminal.bind");
++    private static final Identifier NEAREST=text("advanced_remote_terminal.nearest");
++    private static final Identifier RANGE=text("advanced_remote_terminal.range");
++    private static final Identifier ADVANCED_OUT_RANGE=text("advanced_remote_terminal.out_range");
++    private static final Identifier ADVANCED_DIMENSION=text("advanced_remote_terminal.dimension");
++    private static final Identifier ADVANCED_LOAD=text("advanced_remote_terminal.load");
++    private static final Identifier ADVANCED_NO_CHUNK_LOADING=text("advanced_remote_terminal.no_chunk_loading");
+     private static final Set<String> UNUSED_BLOCKS=Set.of("creative_motor","large_cogwheel");
+ 
+     public static void remoteTerminal(SceneBuilder sceneBuilder, SceneBuildingUtil sceneBuildingUtil) {
+@@ -71,7 +71,7 @@
+         BlockPos blockPos=sceneBuildingUtil.grid().at(3,1,1);
+         Selection selection=sceneBuildingUtil.select().position(blockPos);
+         Selection network=sceneBuildingUtil.select().fromTo(3,1,5,5,3,6);
+-        Block stockTicker= BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create","stock_ticker"));
++        Block stockTicker= BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("create","stock_ticker"));
+         if(stockTicker != null) createSceneBuilder.world().setBlock(blockPos,stockTicker.defaultBlockState(),false);
+         ItemStack unbound=new ItemStack(ModItems.REMOTE_TERMINAL.get());
+         ItemStack bound=createBound(blockPos);
+@@ -133,7 +133,7 @@
+         Selection secondTicker = sceneBuildingUtil.select().position(second);
+         Selection ticker = sceneBuildingUtil.select().position(first).add(secondTicker);
+         Selection network = sceneBuildingUtil.select().fromTo(3, 1, 5, 5, 3, 6);
+-        Block stockTicker = BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create", "stock_ticker"));
++        Block stockTicker = BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("create", "stock_ticker"));
+         if (stockTicker != null) {
+             createSceneBuilder.world().setBlock(first, stockTicker.defaultBlockState(), false);
+             createSceneBuilder.world().setBlock(second, stockTicker.defaultBlockState(), false);
+@@ -198,8 +198,8 @@
+         createSceneBuilder.idle(85);
+     }
+ 
+-    private static ResourceLocation text(String string) {
+-        return ResourceLocation.fromNamespaceAndPath(CreateTerminal.MOD_ID,string);
++    private static Identifier text(String string) {
++        return Identifier.fromNamespaceAndPath(CreateTerminal.MOD_ID,string);
+     }
+ 
+     private static ElementLink<EntityElement> createPlayer(CreateSceneBuilder createSceneBuilder,Vec3 vec3,ItemStack itemStack) {
+@@ -233,7 +233,7 @@
+         ItemStack itemStack=new ItemStack(ModItems.REMOTE_TERMINAL.get());
+         CompoundTag compoundTag=new CompoundTag();
+         compoundTag.putLong("boundPos",blockPos.asLong());
+-        compoundTag.putString("boundDim", Level.OVERWORLD.location().toString());
++        compoundTag.putString("boundDim", Level.OVERWORLD.identifier().toString());
+         itemStack.set(DataComponents.CUSTOM_DATA, CustomData.of(compoundTag));
+         RemoteTerminalItem.setStyle(itemStack,"blaze");
+         return itemStack;
+@@ -243,7 +243,7 @@
+         ItemStack itemStack=new ItemStack(ModItems.ADVANCED_REMOTE_TERMINAL.get());
+         RemoteBinding remoteBinding=RemoteBinding.EMPTY;
+         for(BlockPos pos : blockPos) {
+-            remoteBinding=remoteBinding.add(pos,Level.OVERWORLD.location().toString());
++            remoteBinding=remoteBinding.add(pos,Level.OVERWORLD.identifier().toString());
+         }
+         itemStack.set(ModDataComponents.REMOTE_BINDING.get(),remoteBinding);
+         itemStack.set(ModDataComponents.STYLE.get(),"blaze");
+@@ -252,7 +252,7 @@
+ 
+     private static void removeUnused(CreateSceneBuilder createSceneBuilder,SceneBuildingUtil sceneBuildingUtil) {
+         createSceneBuilder.world().modifyBlocks(sceneBuildingUtil.select().everywhere(),blockState -> {
+-            ResourceLocation resourceLocation=BuiltInRegistries.BLOCK.getKey(blockState.getBlock());
++            Identifier resourceLocation=BuiltInRegistries.BLOCK.getKey(blockState.getBlock());
+             if(resourceLocation == null) return blockState;
+             if(!resourceLocation.getNamespace().equals("create")) return blockState;
+             if(!UNUSED_BLOCKS.contains(resourceLocation.getPath())) return blockState;
+--- a/java\net\chaolux\createterminal\common\event\TerminalProtocolDisc.java
++++ b/java\net\chaolux\createterminal\common\event\TerminalProtocolDisc.java
+@@ -7,8 +7,8 @@
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.entity.Mob;
+-import net.minecraft.world.entity.animal.Cat;
+-import net.minecraft.world.entity.animal.Parrot;
++import net.minecraft.world.entity.animal.feline.Cat;
++import net.minecraft.world.entity.animal.parrot.Parrot;
+ import net.minecraft.world.entity.boss.enderdragon.EnderDragon;
+ import net.minecraft.world.entity.item.ItemEntity;
+ import net.minecraft.world.entity.monster.Blaze;
+@@ -84,7 +84,7 @@
+     }
+ 
+     private static int getProgress(ServerPlayer serverPlayer) {
+-        return serverPlayer.getPersistentData().getInt(PROGRESS);
++        return serverPlayer.getPersistentData().getIntOr(PROGRESS, 0);
+     }
+ 
+     private static void setProgress(ServerPlayer serverPlayer,int progress) {
+--- a/java\net\chaolux\createterminal\common\item\AdvancedRemoteTerminalItem.java
++++ b/java\net\chaolux\createterminal\common\item\AdvancedRemoteTerminalItem.java
+@@ -1,7 +1,6 @@
+ package net.chaolux.createterminal.common.item;
+ 
+ import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
+-import io.netty.buffer.Unpooled;
+ import net.chaolux.createterminal.Config;
+ import net.chaolux.createterminal.common.item.data.RemoteBinding;
+ import net.chaolux.createterminal.common.menu.RemoteStockKeeperMenu;
+@@ -10,25 +9,25 @@
+ import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+ import net.chaolux.createterminal.registry.sound.ModSounds;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.client.gui.screens.Screen;
++import net.minecraft.client.Minecraft;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.core.registries.Registries;
+-import net.minecraft.nbt.*;
+-import net.minecraft.network.FriendlyByteBuf;
++import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.sounds.SoundSource;
+-import net.minecraft.world.*;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.MenuProvider;
++import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.inventory.AbstractContainerMenu;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.item.component.CustomData;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.context.UseOnContext;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+@@ -36,6 +35,7 @@
+ import java.util.ArrayList;
+ import java.util.Comparator;
+ import java.util.List;
++import java.util.function.Consumer;
+ 
+ import static net.chaolux.createterminal.common.utility.StyleUtils.hasAdvancement;
+ import static net.chaolux.createterminal.common.utility.StyleUtils.styleBracket;
+@@ -45,135 +45,148 @@
+         super(p_41383_.stacksTo(1));
+     }
+ 
+-    private static final int MAX_TERMINALS=25;
++    private static final int MAX_TERMINALS = 25;
++
+     private static int getMaxTerminals(ItemStack stack) {
+-        int expand=stack.getOrDefault(ModDataComponents.EXPAND.get(),0);
++        int expand = stack.getOrDefault(ModDataComponents.EXPAND.get(), 0);
+         return MAX_TERMINALS + expand * 10;
+     }
+ 
+     @Override
+     public InteractionResult useOn(UseOnContext ctx) {
+-        Level level=ctx.getLevel();
+-        BlockPos pos=ctx.getClickedPos();
+-        BlockEntity be=level.getBlockEntity(pos);
+-        Player player=ctx.getPlayer();
+-        if(!(be instanceof StockTickerBlockEntity stockTickerBlockEntity)) return InteractionResult.PASS;
+-        if(player == null) return InteractionResult.PASS;
+-        if(level.isClientSide) return InteractionResult.SUCCESS;
+-        if(!stockTickerBlockEntity.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
+-        ItemStack stack=ctx.getItemInHand();
+-        String style=stack.getOrDefault(ModDataComponents.STYLE.get(),"");
+-        if(style.isEmpty()) {
+-            stack.set(ModDataComponents.STYLE.get(),"blaze");
++        Level level = ctx.getLevel();
++        BlockPos pos = ctx.getClickedPos();
++        BlockEntity be = level.getBlockEntity(pos);
++        Player player = ctx.getPlayer();
++        if (!(be instanceof StockTickerBlockEntity stockTickerBlockEntity)) return InteractionResult.PASS;
++        if (player == null) return InteractionResult.PASS;
++        if (level.isClientSide()) return InteractionResult.SUCCESS;
++        if (!stockTickerBlockEntity.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
++        ItemStack stack = ctx.getItemInHand();
++        String style = stack.getOrDefault(ModDataComponents.STYLE.get(), "");
++        if (style.isEmpty()) {
++            stack.set(ModDataComponents.STYLE.get(), "blaze");
+         }
+ 
+-        RemoteBinding binding=stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(),RemoteBinding.EMPTY);
+-        String dim=level.dimension().location().toString();
+-        if(binding.contain(pos,dim)) {
+-            ctx.getLevel().playSound(null,pos,ModSounds.TERMINAL_LOST.get(),SoundSource.PLAYERS,1.0f,1.0f);
+-            ctx.getPlayer().displayClientMessage(Component.translatable("tooltip.createterminal.bound_existing"),true);
++        RemoteBinding binding = stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(), RemoteBinding.EMPTY);
++        String dim = level.dimension().identifier().toString();
++        if (binding.contain(pos, dim)) {
++            ctx.getLevel().playSound(null, pos, ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++            ctx.getPlayer().sendOverlayMessage(Component.translatable("tooltip.createterminal.bound_existing"));
+             return InteractionResult.FAIL;
+         }
+-        if(binding.size() >= getMaxTerminals(stack)) {
+-            level.playSound(null,pos,ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-            player.displayClientMessage(Component.translatable("tooltip.createterminal.limit"),true);
++        if (binding.size() >= getMaxTerminals(stack)) {
++            level.playSound(null, pos, ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++            player.sendOverlayMessage(Component.translatable("tooltip.createterminal.limit"));
+             return InteractionResult.FAIL;
+         }
+-        stack.set(ModDataComponents.REMOTE_BINDING.get(),binding.add(pos,dim));
+-        level.playSound(null,pos,ModSounds.TERMINAL_ON.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-        player.displayClientMessage(Component.translatable("tooltip.createterminal.bound_success",pos.toShortString()),true);
++        stack.set(ModDataComponents.REMOTE_BINDING.get(), binding.add(pos, dim));
++        level.playSound(null, pos, ModSounds.TERMINAL_ON.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++        player.sendOverlayMessage(Component.translatable("tooltip.createterminal.bound_success", pos.toShortString()));
+         return InteractionResult.SUCCESS;
+     }
+ 
+     @Override
+-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+-        if(level.isClientSide) return InteractionResultHolder.pass(player.getItemInHand(hand));
+-        ItemStack stack=player.getItemInHand(hand);
+-        RemoteBinding binding=stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(),RemoteBinding.EMPTY);
+-        if(binding.size() == 0) {
+-            player.level().playSound(null,player.blockPosition(),ModSounds.TERMINAL_LOST.get(),SoundSource.PLAYERS,1.0f,1.0f);
+-            player.displayClientMessage(Component.translatable("tooltip.createterminal.not_bound"),true);
+-            return InteractionResultHolder.pass(stack);
++    public InteractionResult use(Level level, Player player, InteractionHand hand) {
++        if (level.isClientSide()) return InteractionResult.PASS;
++        ItemStack stack = player.getItemInHand(hand);
++        RemoteBinding binding = stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(), RemoteBinding.EMPTY);
++        if (binding.size() == 0) {
++            player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++            player.sendOverlayMessage(Component.translatable("tooltip.createterminal.not_bound"));
++            return InteractionResult.PASS;
+         }
+-        int maxRange= Config.getAdvancedRemoteTerminalRange();
+-        List<BlockPos> validPos=new ArrayList<>();
+-        String currentDim=level.dimension().location().toString();
+-        for(int i=0;i < binding.size(); i++) {
+-            if(!currentDim.equals(binding.dims().get(i))) continue;
+-            BlockPos blockPos=BlockPos.of(binding.terminals().get(i));
+-            if(!isRange(player,blockPos,maxRange)) continue;
++        int maxRange = Config.getAdvancedRemoteTerminalRange();
++        List<BlockPos> validPos = new ArrayList<>();
++        String currentDim = level.dimension().identifier().toString();
++        for (int i = 0; i < binding.size(); i++) {
++            if (!currentDim.equals(binding.dims().get(i))) continue;
++            BlockPos blockPos = BlockPos.of(binding.terminals().get(i));
++            if (!isRange(player, blockPos, maxRange)) continue;
+             validPos.add(blockPos);
+         }
+         validPos.sort(Comparator.comparingDouble(pos -> player.blockPosition().distSqr(pos)));
+-        StockTickerBlockEntity stockTickerBlockEntity=null;
+-        BlockPos bestPos=null;
+-        for(BlockPos pos:validPos) {
+-            if(!level.hasChunkAt(pos)) continue;
+-            BlockEntity be=level.getBlockEntity(pos);
+-            if(!(be instanceof StockTickerBlockEntity stockTickerBlock)) continue;
+-            if(!level.getBlockState(pos).is(BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create","stock_ticker")))) {
++        StockTickerBlockEntity stockTickerBlockEntity = null;
++        BlockPos bestPos = null;
++        for (BlockPos pos : validPos) {
++            if (!level.hasChunkAt(pos)) continue;
++            BlockEntity be = level.getBlockEntity(pos);
++            if (!(be instanceof StockTickerBlockEntity stockTickerBlock)) continue;
++            if (!level.getBlockState(pos).is(BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("create", "stock_ticker")))) {
+                 continue;
+             }
+-            if(!stockTickerBlock.behaviour.mayInteractMessage(player)) return InteractionResultHolder.fail(stack);
+-            stockTickerBlockEntity=stockTickerBlock;
+-            bestPos=pos;
++            if (!stockTickerBlock.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
++            stockTickerBlockEntity = stockTickerBlock;
++            bestPos = pos;
+             break;
+         }
+-        if(bestPos == null || stockTickerBlockEntity == null) {
+-            player.level().playSound(null,player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-            player.displayClientMessage(Component.translatable("tooltip.createterminal.lost"),true);
+-            return InteractionResultHolder.fail(stack);
++        if (bestPos == null || stockTickerBlockEntity == null) {
++            player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++            player.sendOverlayMessage(Component.translatable("tooltip.createterminal.lost"));
++            return InteractionResult.FAIL;
+         }
+-        boolean unlock=hasAdvancement((ServerPlayer) player,ResourceLocation.fromNamespaceAndPath("minecraft","end/kill_dragon"));
+-        ModNetwork.sendToClient((ServerPlayer) player,new SyncAdvancementPacket(unlock));
+-        MenuType<?> menuType= BuiltInRegistries.MENU.get(ResourceLocation.fromNamespaceAndPath("create","stock_keeper_request"));
+-        if(menuType==null) return InteractionResultHolder.fail(stack);
+-        StockTickerBlockEntity stockTickerBlock=stockTickerBlockEntity;
+-        BlockPos finalBestPos=bestPos;
+-        MenuProvider provider=new SimpleMenuProvider((id,inv,ply)->new RemoteStockKeeperMenu(menuType,id,inv,stockTickerBlock,maxRange),Component.literal("Stock Keeper"));
+-        ((ServerPlayer) player).openMenu(provider,data-> {
+-            data.writeBoolean(false);
+-            data.writeBoolean(false);
+-            data.writeBlockPos(finalBestPos);
+-        });
+-        player.displayClientMessage(Component.translatable("tooltip.createterminal.connected",bestPos.toShortString()),true);
+-        return InteractionResultHolder.success(stack);
++        boolean unlock = hasAdvancement((ServerPlayer) player, Identifier.fromNamespaceAndPath("minecraft", "end/kill_dragon"));
++        ModNetwork.sendToClient((ServerPlayer) player, new SyncAdvancementPacket(unlock));
++        MenuType<?> menuType = BuiltInRegistries.MENU.getValue(Identifier.fromNamespaceAndPath("create", "stock_keeper_request"));
++        if (menuType == null) return InteractionResult.FAIL;
++        StockTickerBlockEntity stockTickerBlock = stockTickerBlockEntity;
++        BlockPos finalBestPos = bestPos;
++        MenuProvider provider = new MenuProvider() {
++            @Override
++            public Component getDisplayName() {
++                return Component.literal("Stock Keeper");
++            }
++
++            @Override
++            public AbstractContainerMenu createMenu(int id, Inventory inv, Player ply) {
++                return new RemoteStockKeeperMenu(menuType, id, inv, stockTickerBlock, maxRange);
++            }
++
++            @Override
++            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf data) {
++                data.writeBoolean(false);
++                data.writeBoolean(false);
++                data.writeBlockPos(finalBestPos);
++            }
++        };
++        ((ServerPlayer) player).openMenu(provider);
++        player.sendOverlayMessage(Component.translatable("tooltip.createterminal.connected", bestPos.toShortString()));
++        return InteractionResult.SUCCESS;
+     }
+ 
+     @Override
+-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
+-        RemoteBinding binding=stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(),RemoteBinding.EMPTY);
+-        if(binding.size() > 0) {
+-            tooltip.add(Component.translatable("tooltip.createterminal.header").withStyle(ChatFormatting.DARK_GRAY));
+-            boolean showAll= Screen.hasShiftDown();
+-            int show=0;
+-            for(int i=0; i < binding.size(); i++) {
+-                if(show>=5 && !showAll) {
+-                    tooltip.add(styleBracket(Component.translatable("tooltip.createterminal.more",binding.size()-show).withStyle(ChatFormatting.DARK_GRAY)));
++    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
++        RemoteBinding binding = stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(), RemoteBinding.EMPTY);
++        if (binding.size() > 0) {
++            tooltip.accept(Component.translatable("tooltip.createterminal.header").withStyle(ChatFormatting.DARK_GRAY));
++            boolean showAll = Minecraft.getInstance().hasShiftDown();
++            int show = 0;
++            for (int i = 0; i < binding.size(); i++) {
++                if (show >= 5 && !showAll) {
++                    tooltip.accept(styleBracket(Component.translatable("tooltip.createterminal.more", binding.size() - show).withStyle(ChatFormatting.DARK_GRAY)));
+                     break;
+                 }
+-                BlockPos pos=BlockPos.of(binding.terminals().get(i));
+-                tooltip.add(Component.translatable("tooltip.createterminal.bound",pos.getX(),pos.getY(),pos.getZ()).withStyle(ChatFormatting.GRAY));
++                BlockPos pos = BlockPos.of(binding.terminals().get(i));
++                tooltip.accept(Component.translatable("tooltip.createterminal.bound", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GRAY));
+                 show++;
+             }
+         } else {
+-            tooltip.add(Component.translatable("tooltip.createterminal.not_bound").withStyle(ChatFormatting.DARK_GRAY));
++            tooltip.accept(Component.translatable("tooltip.createterminal.not_bound").withStyle(ChatFormatting.DARK_GRAY));
+         }
+-        boolean showExpand=Screen.hasAltDown();
+-        if(showExpand) {
+-            tooltip.add(Component.translatable("tooltip.createterminal.expand", getMaxTerminals(stack)).withStyle(ChatFormatting.GRAY));
++        boolean showExpand = Minecraft.getInstance().hasAltDown();
++        if (showExpand) {
++            tooltip.accept(Component.translatable("tooltip.createterminal.expand", getMaxTerminals(stack)).withStyle(ChatFormatting.GRAY));
+         } else {
+-            tooltip.add(styleBracket(Component.translatable("tooltip.createterminal.ctrl_more").withStyle(ChatFormatting.DARK_GRAY)));
+-
++            tooltip.accept(styleBracket(Component.translatable("tooltip.createterminal.ctrl_more").withStyle(ChatFormatting.DARK_GRAY)));
+         }
+-        tooltip.add(styleBracket(Component.translatable("tooltip.createterminal.style").withStyle(ChatFormatting.GRAY)));
++        tooltip.accept(styleBracket(Component.translatable("tooltip.createterminal.style").withStyle(ChatFormatting.GRAY)));
+     }
+ 
+     public static void setStyle(ItemStack stack, String style) {
+-        stack.set(ModDataComponents.STYLE.get(),style);
++        stack.set(ModDataComponents.STYLE.get(), style);
+     }
+ 
+-    private static boolean isRange(Player player,BlockPos blockPos,int maxRange) {
+-        return maxRange == Integer.MAX_VALUE || blockPos.closerThan(player.blockPosition(),maxRange);
++    private static boolean isRange(Player player, BlockPos blockPos, int maxRange) {
++        return maxRange == Integer.MAX_VALUE || blockPos.closerThan(player.blockPosition(), maxRange);
+     }
+-}+}
+--- a/java\net\chaolux\createterminal\common\item\CreativeRemoteTerminalItem.java
++++ b/java\net\chaolux\createterminal\common\item\CreativeRemoteTerminalItem.java
+@@ -1,32 +1,31 @@
+ package net.chaolux.createterminal.common.item;
+ 
+ import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
+-import io.netty.buffer.Unpooled;
+ import net.chaolux.createterminal.Config;
+ import net.chaolux.createterminal.common.item.data.RemoteBinding;
+ import net.chaolux.createterminal.common.menu.RemoteStockKeeperMenu;
+ import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+ import net.chaolux.createterminal.registry.sound.ModSounds;
+ import net.minecraft.ChatFormatting;
+-import net.minecraft.client.gui.screens.Screen;
++import net.minecraft.client.Minecraft;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.component.DataComponents;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.core.registries.Registries;
+-import net.minecraft.nbt.*;
+-import net.minecraft.network.FriendlyByteBuf;
++import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.sounds.SoundSource;
+-import net.minecraft.world.*;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.MenuProvider;
++import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.inventory.AbstractContainerMenu;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.item.component.CustomData;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.context.UseOnContext;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+@@ -34,6 +33,7 @@
+ import java.util.ArrayList;
+ import java.util.Comparator;
+ import java.util.List;
++import java.util.function.Consumer;
+ 
+ import static net.chaolux.createterminal.common.utility.StyleUtils.styleBracket;
+ 
+@@ -44,100 +44,113 @@
+ 
+     @Override
+     public InteractionResult useOn(UseOnContext ctx) {
+-        Level level=ctx.getLevel();
+-        BlockPos pos=ctx.getClickedPos();
+-        BlockEntity be=level.getBlockEntity(pos);
+-        Player player=ctx.getPlayer();
+-        if(!(be instanceof StockTickerBlockEntity stockTickerBlockEntity)) return InteractionResult.PASS;
+-        if(player == null) return InteractionResult.PASS;
+-        if(level.isClientSide) return InteractionResult.SUCCESS;
+-        if(!stockTickerBlockEntity.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
+-        ItemStack stack=ctx.getItemInHand();
+-        String style=stack.getOrDefault(ModDataComponents.STYLE.get(),"");
+-        if(style.isEmpty()) {
+-            stack.set(ModDataComponents.STYLE.get(),"blaze");
++        Level level = ctx.getLevel();
++        BlockPos pos = ctx.getClickedPos();
++        BlockEntity be = level.getBlockEntity(pos);
++        Player player = ctx.getPlayer();
++        if (!(be instanceof StockTickerBlockEntity stockTickerBlockEntity)) return InteractionResult.PASS;
++        if (player == null) return InteractionResult.PASS;
++        if (level.isClientSide()) return InteractionResult.SUCCESS;
++        if (!stockTickerBlockEntity.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
++        ItemStack stack = ctx.getItemInHand();
++        String style = stack.getOrDefault(ModDataComponents.STYLE.get(), "");
++        if (style.isEmpty()) {
++            stack.set(ModDataComponents.STYLE.get(), "blaze");
+         }
+-        RemoteBinding binding=stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(),RemoteBinding.EMPTY);
+-        String dim=level.dimension().location().toString();
+-        if(binding.contain(pos,dim)) {
+-            level.playSound(null,pos,ModSounds.TERMINAL_LOST.get(),SoundSource.PLAYERS,1.0f,1.0f);
+-            player.displayClientMessage(Component.translatable("tooltip.createterminal.bound_existing"),true);
++        RemoteBinding binding = stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(), RemoteBinding.EMPTY);
++        String dim = level.dimension().identifier().toString();
++        if (binding.contain(pos, dim)) {
++            level.playSound(null, pos, ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++            player.sendOverlayMessage(Component.translatable("tooltip.createterminal.bound_existing"));
+             return InteractionResult.FAIL;
+         }
+-        stack.set(ModDataComponents.REMOTE_BINDING.get(),binding.add(pos,dim));
+-            level.playSound(null,pos, ModSounds.TERMINAL_ON.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-            player.displayClientMessage(Component.translatable("tooltip.createterminal.bound_success",pos.toShortString()),true);
++        stack.set(ModDataComponents.REMOTE_BINDING.get(), binding.add(pos, dim));
++        level.playSound(null, pos, ModSounds.TERMINAL_ON.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++        player.sendOverlayMessage(Component.translatable("tooltip.createterminal.bound_success", pos.toShortString()));
+         return InteractionResult.SUCCESS;
+     }
+ 
+     @Override
+-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+-        if(level.isClientSide) return InteractionResultHolder.pass(player.getItemInHand(hand));
+-        ItemStack stack=player.getItemInHand(hand);
+-        RemoteBinding binding=stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(),RemoteBinding.EMPTY);
+-        if(binding.size() == 0) {
+-            player.level().playSound(null,player.blockPosition(),ModSounds.TERMINAL_LOST.get(),SoundSource.PLAYERS,1.0f,1.0f);
+-            player.displayClientMessage(Component.translatable("tooltip.createterminal.not_bound"),true);
+-            return InteractionResultHolder.pass(stack);
++    public InteractionResult use(Level level, Player player, InteractionHand hand) {
++        if (level.isClientSide()) return InteractionResult.PASS;
++        ItemStack stack = player.getItemInHand(hand);
++        RemoteBinding binding = stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(), RemoteBinding.EMPTY);
++        if (binding.size() == 0) {
++            player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++            player.sendOverlayMessage(Component.translatable("tooltip.createterminal.not_bound"));
++            return InteractionResult.PASS;
+         }
+-        String currentDim=level.dimension().location().toString();
+-        List<BlockPos> candidates=new ArrayList<>();
+-        for(int i=0; i < binding.size(); i++) {
+-            if(currentDim.equals(binding.dims().get(i))) {
++        String currentDim = level.dimension().identifier().toString();
++        List<BlockPos> candidates = new ArrayList<>();
++        for (int i = 0; i < binding.size(); i++) {
++            if (currentDim.equals(binding.dims().get(i))) {
+                 candidates.add(BlockPos.of(binding.terminals().get(i)));
+             }
+         }
+         candidates.sort(Comparator.comparingDouble(p -> player.blockPosition().distSqr(p)));
+-        StockTickerBlockEntity stockTickerBlock=null;
+-        BlockPos bestPos=null;
+-        for(BlockPos pos : candidates) {
+-            if(!level.hasChunkAt(pos)) continue;
+-            BlockEntity be=level.getBlockEntity(pos);
+-            if(!(be instanceof StockTickerBlockEntity stockTickerBlockEntity)) continue;
+-            if(!level.getBlockState(pos).is(BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create","stock_ticker")))) continue;
+-            if(!stockTickerBlockEntity.behaviour.mayInteractMessage(player)) return InteractionResultHolder.fail(stack);
+-            stockTickerBlock=stockTickerBlockEntity;
+-            bestPos=pos;
++        StockTickerBlockEntity stockTickerBlock = null;
++        BlockPos bestPos = null;
++        for (BlockPos pos : candidates) {
++            if (!level.hasChunkAt(pos)) continue;
++            BlockEntity be = level.getBlockEntity(pos);
++            if (!(be instanceof StockTickerBlockEntity stockTickerBlockEntity)) continue;
++            if (!level.getBlockState(pos).is(BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("create", "stock_ticker")))) continue;
++            if (!stockTickerBlockEntity.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
++            stockTickerBlock = stockTickerBlockEntity;
++            bestPos = pos;
+             break;
+         }
+-        if(bestPos==null || stockTickerBlock == null) {
+-            player.level().playSound(null,player.blockPosition(),ModSounds.TERMINAL_LOST.get(),SoundSource.PLAYERS,1.0f,1.0f);
+-            player.displayClientMessage(Component.translatable("tooltip.createterminal.lost"),true);
+-            return InteractionResultHolder.fail(stack);
++        if (bestPos == null || stockTickerBlock == null) {
++            player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++            player.sendOverlayMessage(Component.translatable("tooltip.createterminal.lost"));
++            return InteractionResult.FAIL;
+         }
+-        MenuType<?> menuType= BuiltInRegistries.MENU.get(ResourceLocation.fromNamespaceAndPath("create","stock_keeper_request"));
+-        if(menuType==null) return InteractionResultHolder.fail(stack);
+-        StockTickerBlockEntity stockTickerBlockEntity=stockTickerBlock;
+-        MenuProvider provider=new SimpleMenuProvider((id, inv, ply)->new RemoteStockKeeperMenu(menuType,id,inv,stockTickerBlockEntity, Config.CREATIVE_TERMINAL_RANGE),Component.literal("Stock Keeper"));
+-        BlockPos finalBestPos=bestPos;
+-        ((ServerPlayer) player).openMenu(provider, data-> {
+-            data.writeBoolean(false);
+-            data.writeBoolean(false);
+-            data.writeBlockPos(finalBestPos);
+-        });
+-        player.displayClientMessage(Component.translatable("tooltip.createterminal.connected",bestPos.toShortString()),true);
+-        return InteractionResultHolder.success(stack);
++        MenuType<?> menuType = BuiltInRegistries.MENU.getValue(Identifier.fromNamespaceAndPath("create", "stock_keeper_request"));
++        if (menuType == null) return InteractionResult.FAIL;
++        StockTickerBlockEntity stockTickerBlockEntity = stockTickerBlock;
++        BlockPos finalBestPos = bestPos;
++        MenuProvider provider = new MenuProvider() {
++            @Override
++            public Component getDisplayName() {
++                return Component.literal("Stock Keeper");
++            }
++
++            @Override
++            public AbstractContainerMenu createMenu(int id, Inventory inv, Player ply) {
++                return new RemoteStockKeeperMenu(menuType, id, inv, stockTickerBlockEntity, Config.CREATIVE_TERMINAL_RANGE);
++            }
++
++            @Override
++            public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf data) {
++                data.writeBoolean(false);
++                data.writeBoolean(false);
++                data.writeBlockPos(finalBestPos);
++            }
++        };
++        ((ServerPlayer) player).openMenu(provider);
++        player.sendOverlayMessage(Component.translatable("tooltip.createterminal.connected", bestPos.toShortString()));
++        return InteractionResult.SUCCESS;
+     }
+ 
+     @Override
+-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
+-        tooltip.add(Component.translatable("tooltip.createterminal.creative").withStyle(ChatFormatting.DARK_PURPLE));
+-        RemoteBinding binding=stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(),RemoteBinding.EMPTY);
+-        if(binding.size() > 0) {
+-            tooltip.add(Component.translatable("tooltip.createterminal.header").withStyle(ChatFormatting.GRAY));
+-            int show=0;
+-            boolean showAll= Screen.hasShiftDown();
+-            for(int i=0; i<binding.size(); i++) {
+-                if(show>=5 && !showAll) {
+-                    tooltip.add(styleBracket(Component.translatable("tooltip.createterminal.more",binding.size()-show).withStyle(ChatFormatting.DARK_GRAY)));
++    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
++        tooltip.accept(Component.translatable("tooltip.createterminal.creative").withStyle(ChatFormatting.DARK_PURPLE));
++        RemoteBinding binding = stack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(), RemoteBinding.EMPTY);
++        if (binding.size() > 0) {
++            tooltip.accept(Component.translatable("tooltip.createterminal.header").withStyle(ChatFormatting.GRAY));
++            int show = 0;
++            boolean showAll = Minecraft.getInstance().hasShiftDown();
++            for (int i = 0; i < binding.size(); i++) {
++                if (show >= 5 && !showAll) {
++                    tooltip.accept(styleBracket(Component.translatable("tooltip.createterminal.more", binding.size() - show).withStyle(ChatFormatting.DARK_GRAY)));
+                     break;
+                 }
+-                BlockPos pos=BlockPos.of(binding.terminals().get(i));
+-                tooltip.add(Component.translatable("tooltip.createterminal.bound",pos.getX(),pos.getY(),pos.getZ()).withStyle(ChatFormatting.GRAY));
++                BlockPos pos = BlockPos.of(binding.terminals().get(i));
++                tooltip.accept(Component.translatable("tooltip.createterminal.bound", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GRAY));
+                 show++;
+             }
+         } else {
+-            tooltip.add(Component.translatable("tooltip.createterminal.not_bound").withStyle(ChatFormatting.GRAY));
++            tooltip.accept(Component.translatable("tooltip.createterminal.not_bound").withStyle(ChatFormatting.GRAY));
+         }
+     }
+ }
+--- a/java\net\chaolux\createterminal\common\item\MemoryCoreItem.java
++++ b/java\net\chaolux\createterminal\common\item\MemoryCoreItem.java
+@@ -5,9 +5,9 @@
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+-import net.minecraft.world.level.Level;
++import net.minecraft.world.item.component.TooltipDisplay;
+ 
+-import java.util.List;
++import java.util.function.Consumer;
+ 
+ public class MemoryCoreItem extends Item {
+     public MemoryCoreItem(Properties p_41383_) {
+@@ -15,7 +15,7 @@
+     }
+ 
+     @Override
+-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
+-        tooltip.add(Component.translatable("tooltip.createterminal.memory_core").withStyle(ChatFormatting.GRAY));
++    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
++        tooltip.accept(Component.translatable("tooltip.createterminal.memory_core").withStyle(ChatFormatting.GRAY));
+     }
+ }
+--- a/java\net\chaolux\createterminal\common\item\RemoteTerminalItem.java
++++ b/java\net\chaolux\createterminal\common\item\RemoteTerminalItem.java
+@@ -1,7 +1,6 @@
+ package net.chaolux.createterminal.common.item;
+ 
+ import com.simibubi.create.content.logistics.stockTicker.StockTickerBlockEntity;
+-import io.netty.buffer.Unpooled;
+ import net.chaolux.createterminal.Config;
+ import net.chaolux.createterminal.common.menu.RemoteStockKeeperMenu;
+ import net.chaolux.createterminal.common.network.SyncAdvancementPacket;
+@@ -14,28 +13,32 @@
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.network.FriendlyByteBuf;
++import net.minecraft.network.RegistryFriendlyByteBuf;
+ import net.minecraft.network.chat.Component;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.sounds.SoundSource;
+-import net.minecraft.world.*;
++import net.minecraft.world.InteractionHand;
++import net.minecraft.world.InteractionResult;
++import net.minecraft.world.MenuProvider;
++import net.minecraft.world.entity.player.Inventory;
+ import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.inventory.AbstractContainerMenu;
+ import net.minecraft.world.inventory.MenuType;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.TooltipFlag;
+ import net.minecraft.world.item.component.CustomData;
++import net.minecraft.world.item.component.TooltipDisplay;
+ import net.minecraft.world.item.context.UseOnContext;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ 
+-import java.util.List;
++import java.util.function.Consumer;
+ 
+ import static net.chaolux.createterminal.common.utility.StyleUtils.hasAdvancement;
+ import static net.chaolux.createterminal.common.utility.StyleUtils.styleBracket;
+-
+ 
+ public class RemoteTerminalItem extends Item {
+     public RemoteTerminalItem(Properties p_41383_) {
+@@ -44,110 +47,118 @@
+ 
+     @Override
+     public InteractionResult useOn(UseOnContext ctx) {
+-        Level level=ctx.getLevel();
+-        BlockPos pos=ctx.getClickedPos();
+-        BlockEntity be=level.getBlockEntity(pos);
+-        Player player=ctx.getPlayer();
+-        if(!(be instanceof StockTickerBlockEntity stockTickerBlockEntity)) return InteractionResult.PASS;
+-        if(player == null) return InteractionResult.PASS;
+-        if(level.isClientSide) return InteractionResult.SUCCESS;
+-        if(!stockTickerBlockEntity.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
+-        ItemStack stack=ctx.getItemInHand();
+-        CompoundTag tag=getOrCreateCustomTag(stack);
+-        tag.putLong("boundPos",pos.asLong());
+-        tag.putString("boundDim",level.dimension().location().toString());
+-        setCustomTag(stack,tag);
+-        String style=stack.getOrDefault(ModDataComponents.STYLE.get(),"");
+-        if(style.isEmpty()) {
+-            setStyle(stack,"blaze");
++        Level level = ctx.getLevel();
++        BlockPos pos = ctx.getClickedPos();
++        BlockEntity be = level.getBlockEntity(pos);
++        Player player = ctx.getPlayer();
++        if (!(be instanceof StockTickerBlockEntity stockTickerBlockEntity)) return InteractionResult.PASS;
++        if (player == null) return InteractionResult.PASS;
++        if (level.isClientSide()) return InteractionResult.SUCCESS;
++        if (!stockTickerBlockEntity.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
++        ItemStack stack = ctx.getItemInHand();
++        CompoundTag tag = getOrCreateCustomTag(stack);
++        tag.putLong("boundPos", pos.asLong());
++        tag.putString("boundDim", level.dimension().identifier().toString());
++        setCustomTag(stack, tag);
++        String style = stack.getOrDefault(ModDataComponents.STYLE.get(), "");
++        if (style.isEmpty()) {
++            setStyle(stack, "blaze");
+         }
+-            ctx.getPlayer().displayClientMessage(Component.translatable("tooltip.createterminal.bound",pos.getX(),pos.getY(),pos.getZ()),true);
+-            ctx.getLevel().playSound(null,pos,ModSounds.TERMINAL_ON.get(),SoundSource.PLAYERS,1.0f,1.0f);
++        ctx.getPlayer().sendOverlayMessage(Component.translatable("tooltip.createterminal.bound", pos.getX(), pos.getY(), pos.getZ()));
++        ctx.getLevel().playSound(null, pos, ModSounds.TERMINAL_ON.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
+         return InteractionResult.SUCCESS;
+     }
+ 
+     @Override
+-    public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
+-        if(!level.isClientSide) {
+-            ItemStack stack=player.getItemInHand(hand);
+-            CompoundTag tag=getCustomTag(stack);
+-            if(tag==null || !tag.contains("boundPos") || !tag.contains("boundDim")) {
+-                player.level().playSound(null,player.blockPosition(),ModSounds.TERMINAL_LOST.get(),SoundSource.PLAYERS,1.0f,1.0f);
+-                player.displayClientMessage(Component.translatable("tooltip.createterminal.not_bound"),true);
+-                return InteractionResultHolder.pass(stack);
++    public InteractionResult use(Level level, Player player, InteractionHand hand) {
++        if (!level.isClientSide()) {
++            ItemStack stack = player.getItemInHand(hand);
++            CompoundTag tag = getCustomTag(stack);
++            if (tag == null || !tag.contains("boundPos") || !tag.contains("boundDim")) {
++                player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++                player.sendOverlayMessage(Component.translatable("tooltip.createterminal.not_bound"));
++                return InteractionResult.PASS;
+             }
+-            BlockPos pos=BlockPos.of(tag.getLong("boundPos"));
+-            ResourceLocation dimId=ResourceLocation.tryParse(tag.getString("boundDim"));
+-            if(dimId == null) {
+-                player.displayClientMessage(Component.translatable("tooltip.createterminal.lost"),true);
+-                player.level().playSound(null,player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-                return InteractionResultHolder.fail(stack);
++            BlockPos pos = BlockPos.of(tag.getLongOr("boundPos", 0L));
++            Identifier dimId = Identifier.tryParse(tag.getStringOr("boundDim", ""));
++            if (dimId == null) {
++                player.sendOverlayMessage(Component.translatable("tooltip.createterminal.lost"));
++                player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++                return InteractionResult.FAIL;
+             }
+-            ResourceKey<Level> dimKey=ResourceKey.create(Registries.DIMENSION, dimId);
+-            if(!level.dimension().equals(dimKey)) {
+-                player.displayClientMessage(Component.translatable("tooltip.createterminal.lost"),true);
+-                player.level().playSound(null,player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-                return InteractionResultHolder.fail(stack);
++            ResourceKey<Level> dimKey = ResourceKey.create(Registries.DIMENSION, dimId);
++            if (!level.dimension().equals(dimKey)) {
++                player.sendOverlayMessage(Component.translatable("tooltip.createterminal.lost"));
++                player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++                return InteractionResult.FAIL;
+             }
+-            int maxRange= Config.getRemoteTerminalRange();
+-            if(!isRange(player,pos,maxRange)) {
+-                player.displayClientMessage(Component.translatable("tooltip.createterminal.lost"),true);
+-                player.level().playSound(null,player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-                return InteractionResultHolder.fail(stack);
++            int maxRange = Config.getRemoteTerminalRange();
++            if (!isRange(player, pos, maxRange) || !level.hasChunkAt(pos)) {
++                player.sendOverlayMessage(Component.translatable("tooltip.createterminal.lost"));
++                player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++                return InteractionResult.FAIL;
+             }
+-            if(!level.hasChunkAt(pos)) {
+-                player.displayClientMessage(Component.translatable("tooltip.createterminal.lost"),true);
+-                player.level().playSound(null,player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-                return InteractionResultHolder.fail(stack);
++            BlockEntity blockEntity = level.getBlockEntity(pos);
++            if (!(blockEntity instanceof StockTickerBlockEntity stock)) {
++                player.sendOverlayMessage(Component.translatable("tooltip.createterminal.lost"));
++                player.level().playSound(null, player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS, 1.0f, 1.0f);
++                return InteractionResult.FAIL;
+             }
+-            BlockEntity blockEntity=level.getBlockEntity(pos);
+-            if(!(blockEntity instanceof StockTickerBlockEntity stock)) {
+-                player.displayClientMessage(Component.translatable("tooltip.createterminal.lost"),true);
+-                player.level().playSound(null,player.blockPosition(), ModSounds.TERMINAL_LOST.get(), SoundSource.PLAYERS,1.0f,1.0f);
+-                return InteractionResultHolder.fail(stack);
++            if (!stock.behaviour.mayInteractMessage(player)) return InteractionResult.FAIL;
++            boolean unlock = hasAdvancement((ServerPlayer) player, Identifier.fromNamespaceAndPath("minecraft", "end/kill_dragon"));
++            ModNetwork.sendToClient((ServerPlayer) player, new SyncAdvancementPacket(unlock));
++            MenuType<?> menuType = BuiltInRegistries.MENU.getValue(Identifier.fromNamespaceAndPath("create", "stock_keeper_request"));
++            if (menuType == null) {
++                return InteractionResult.FAIL;
+             }
+-            if(!stock.behaviour.mayInteractMessage(player)) return InteractionResultHolder.fail(stack);
+-            boolean unlock=hasAdvancement((ServerPlayer) player,ResourceLocation.fromNamespaceAndPath("minecraft", "end/kill_dragon"));
+-            ModNetwork.sendToClient((ServerPlayer) player,new SyncAdvancementPacket(unlock));
+-            MenuType<?> menuType= BuiltInRegistries.MENU.get(ResourceLocation.fromNamespaceAndPath("create", "stock_keeper_request"));
+-            if(menuType==null) {
+-                return InteractionResultHolder.fail(stack);
+-            }
+-            MenuProvider provider=new SimpleMenuProvider((id,inv,ply)->new RemoteStockKeeperMenu(menuType, id,inv,stock,maxRange),Component.literal("Stock Keeper"));
+-            ((ServerPlayer) player).openMenu(provider,data-> {
+-                data.writeBoolean(false);
+-                data.writeBoolean(false);
+-                data.writeBlockPos(pos);
+-            });
+-            return InteractionResultHolder.success(stack);
++            MenuProvider provider = new MenuProvider() {
++                @Override
++                public Component getDisplayName() {
++                    return Component.literal("Stock Keeper");
++                }
++
++                @Override
++                public AbstractContainerMenu createMenu(int id, Inventory inv, Player ply) {
++                    return new RemoteStockKeeperMenu(menuType, id, inv, stock, maxRange);
++                }
++
++                @Override
++                public void writeClientSideData(AbstractContainerMenu menu, RegistryFriendlyByteBuf data) {
++                    data.writeBoolean(false);
++                    data.writeBoolean(false);
++                    data.writeBlockPos(pos);
++                }
++            };
++            ((ServerPlayer) player).openMenu(provider);
++            return InteractionResult.SUCCESS;
+         }
+-        return InteractionResultHolder.pass(player.getItemInHand(hand));
++        return InteractionResult.PASS;
+     }
+ 
+     @Override
+-    public void appendHoverText(ItemStack stack, Item.TooltipContext context, List<Component> tooltip, TooltipFlag tooltipFlag) {
+-        CompoundTag tag=getCustomTag(stack);
+-        if(tag !=null && tag.contains("boundPos") && tag.contains("boundDim")) {
+-            BlockPos pos=BlockPos.of(tag.getLong("boundPos"));
+-            tooltip.add(Component.translatable("tooltip.createterminal.bound",pos.getX(),pos.getY(),pos.getZ()).withStyle(ChatFormatting.GRAY));
++    public void appendHoverText(ItemStack stack, Item.TooltipContext context, TooltipDisplay display, Consumer<Component> tooltip, TooltipFlag tooltipFlag) {
++        CompoundTag tag = getCustomTag(stack);
++        if (tag != null && tag.contains("boundPos") && tag.contains("boundDim")) {
++            BlockPos pos = BlockPos.of(tag.getLongOr("boundPos", 0L));
++            tooltip.accept(Component.translatable("tooltip.createterminal.bound", pos.getX(), pos.getY(), pos.getZ()).withStyle(ChatFormatting.GRAY));
+         } else {
+-            tooltip.add(Component.translatable("tooltip.createterminal.not_bound").withStyle(ChatFormatting.GRAY));
++            tooltip.accept(Component.translatable("tooltip.createterminal.not_bound").withStyle(ChatFormatting.GRAY));
+         }
+-        tooltip.add(styleBracket(Component.translatable("tooltip.createterminal.style").withStyle(ChatFormatting.GRAY)));
++        tooltip.accept(styleBracket(Component.translatable("tooltip.createterminal.style").withStyle(ChatFormatting.GRAY)));
+     }
+ 
+     public static void setStyle(ItemStack stack, String style) {
+-        stack.set(ModDataComponents.STYLE.get(),style);
++        stack.set(ModDataComponents.STYLE.get(), style);
+     }
+ 
+     public static CompoundTag getCustomTag(ItemStack stack) {
+-        if(!stack.has(DataComponents.CUSTOM_DATA)) return null;
++        if (!stack.has(DataComponents.CUSTOM_DATA)) return null;
+         return stack.get(DataComponents.CUSTOM_DATA).copyTag();
+     }
+ 
+     private static CompoundTag getOrCreateCustomTag(ItemStack stack) {
+-        CompoundTag tag=getCustomTag(stack);
+-        if(tag == null) tag=new CompoundTag();
++        CompoundTag tag = getCustomTag(stack);
++        if (tag == null) tag = new CompoundTag();
+         return tag;
+     }
+ 
+@@ -155,7 +166,7 @@
+         stack.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+     }
+ 
+-    private static boolean isRange(Player player,BlockPos blockPos,int maxRange) {
+-        return maxRange == Integer.MAX_VALUE || blockPos.closerThan(player.blockPosition(),maxRange);
++    private static boolean isRange(Player player, BlockPos blockPos, int maxRange) {
++        return maxRange == Integer.MAX_VALUE || blockPos.closerThan(player.blockPosition(), maxRange);
+     }
+ }
+--- a/java\net\chaolux\createterminal\common\mixin\LogisticallyLinkedClientHandlerMixin.java
++++ b/java\net\chaolux\createterminal\common\mixin\LogisticallyLinkedClientHandlerMixin.java
+@@ -10,8 +10,8 @@
+ import net.chaolux.createterminal.common.item.RemoteTerminalItem;
+ import net.chaolux.createterminal.common.item.data.RemoteBinding;
+ import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+-import net.createmod.catnip.animation.AnimationTickHolder;
+-import net.createmod.catnip.outliner.Outliner;
++import net.createmod.catnip.api.client.animation.AnimationTickHolder;
++import net.createmod.catnip.api.client.outliner.Outliner;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.core.BlockPos;
+@@ -19,7 +19,7 @@
+ import net.minecraft.nbt.ListTag;
+ import net.minecraft.nbt.LongTag;
+ import net.minecraft.nbt.Tag;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.level.block.entity.BlockEntity;
+@@ -64,9 +64,9 @@
+     private static UUID createterminal$getRemoteTerminalFrequency(LocalPlayer localPlayer,ItemStack itemStack) {
+         CompoundTag compoundTag=RemoteTerminalItem.getCustomTag(itemStack);
+         if(compoundTag == null || !compoundTag.contains("boundPos") || !compoundTag.contains("boundDim")) return null;
+-        ResourceLocation resourceLocation=ResourceLocation.tryParse(compoundTag.getString("boundDim"));
+-        if(resourceLocation == null || !localPlayer.level().dimension().location().equals(resourceLocation)) return null;
+-        BlockPos blockPos=BlockPos.of(compoundTag.getLong("boundPos"));
++        Identifier resourceLocation=Identifier.tryParse(compoundTag.getStringOr("boundDim", ""));
++        if(resourceLocation == null || !localPlayer.level().dimension().identifier().equals(resourceLocation)) return null;
++        BlockPos blockPos=BlockPos.of(compoundTag.getLongOr("boundPos", 0L));
+         if(!createterminal$isWithRange(localPlayer,blockPos,Config.getRemoteTerminalRange())) return null;
+         return createterminal$getStockTickerFrequency(localPlayer,blockPos);
+     }
+@@ -75,7 +75,7 @@
+         RemoteBinding remoteBinding=itemStack.getOrDefault(ModDataComponents.REMOTE_BINDING.get(),RemoteBinding.EMPTY);
+         UUID uuid=null;
+         double distance=Double.MAX_VALUE;
+-        String string=localPlayer.level().dimension().location().toString();
++        String string=localPlayer.level().dimension().identifier().toString();
+         for(int index=0;index < remoteBinding.size();index++) {
+             if(!string.equals(remoteBinding.dims().get(index))) continue;
+             BlockPos blockPos=BlockPos.of(remoteBinding.terminals().get(index));
+--- a/java\net\chaolux\createterminal\common\network\SyncAdvancementPacket.java
++++ b/java\net\chaolux\createterminal\common\network\SyncAdvancementPacket.java
+@@ -6,12 +6,12 @@
+ import net.minecraft.network.codec.ByteBufCodecs;
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.function.Supplier;
+ 
+ public record SyncAdvancementPacket(boolean hasDragonKill) implements CustomPacketPayload {
+-    public static final Type<SyncAdvancementPacket> TYPE=new Type<>(ResourceLocation.fromNamespaceAndPath("createterminal", "sync_advancement"));
++    public static final Type<SyncAdvancementPacket> TYPE=new Type<>(Identifier.fromNamespaceAndPath("createterminal", "sync_advancement"));
+ 
+     public static final StreamCodec<ByteBuf,SyncAdvancementPacket> STREAM_CODEC=StreamCodec.composite(ByteBufCodecs.BOOL,SyncAdvancementPacket::hasDragonKill,SyncAdvancementPacket::new);
+ 
+--- a/java\net\chaolux\createterminal\common\utility\StyleUtils.java
++++ b/java\net\chaolux\createterminal\common\utility\StyleUtils.java
+@@ -2,7 +2,7 @@
+ 
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.neoforged.fml.ModList;
+ 
+@@ -11,8 +11,8 @@
+         return ModList.get().isLoaded(modid);
+     }
+ 
+-    public static boolean hasAdvancement(ServerPlayer player, ResourceLocation id) {
+-        var advancement=player.server.getAdvancements().get(id);
++    public static boolean hasAdvancement(ServerPlayer player, Identifier id) {
++        var advancement=player.level().getServer().getAdvancements().get(id);
+         return advancement !=null && player.getAdvancements().getOrStartProgress(advancement).isDone();
+     }
+ 
+--- a/java\net\chaolux\createterminal\data\recipe\AdvancedRemoteTerminalRecipe.java
++++ b/java\net\chaolux\createterminal\data\recipe\AdvancedRemoteTerminalRecipe.java
+@@ -1,40 +1,28 @@
+ package net.chaolux.createterminal.data.recipe;
+ 
+-import com.simibubi.create.foundation.recipe.DummyCraftingContainer;
+ import net.chaolux.createterminal.registry.item.ModItems;
+ import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+ import net.chaolux.createterminal.registry.recipe.ModRecipes;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.core.NonNullList;
+-import net.minecraft.core.RegistryAccess;
+-import net.minecraft.nbt.CompoundTag;
+-import net.minecraft.resources.ResourceLocation;
+-import net.minecraft.world.inventory.CraftingContainer;
+ import net.minecraft.world.item.ItemStack;
+-import net.minecraft.world.item.crafting.*;
++import net.minecraft.world.item.crafting.CraftingInput;
++import net.minecraft.world.item.crafting.CustomRecipe;
++import net.minecraft.world.item.crafting.RecipeSerializer;
+ import net.minecraft.world.level.Level;
+ 
+-
+-public class AdvancedRemoteTerminalRecipe implements CraftingRecipe {
+-    private final CraftingBookCategory category;
+-    private final Ingredient terminal;
+-    private final Ingredient core;
+-    public AdvancedRemoteTerminalRecipe(CraftingBookCategory category) {
+-        this.category=category;
+-        this.terminal=Ingredient.of(ModItems.ADVANCED_REMOTE_TERMINAL.get());
+-        this.core=Ingredient.of(ModItems.MEMORY_CORE.get());
++public class AdvancedRemoteTerminalRecipe extends CustomRecipe {
++    public AdvancedRemoteTerminalRecipe() {
+     }
+ 
+     @Override
+     public boolean matches(CraftingInput inv, Level level) {
+-        int hasTerminal=0;
+-        int hasCore=0;
+-        for(int i=0; i < inv.size(); i++) {
+-            ItemStack stack=inv.getItem(i);
+-            if(stack.isEmpty()) continue;
+-            if(terminal.test(stack)) {
++        int hasTerminal = 0;
++        int hasCore = 0;
++        for (int i = 0; i < inv.size(); i++) {
++            ItemStack stack = inv.getItem(i);
++            if (stack.isEmpty()) continue;
++            if (stack.is(ModItems.ADVANCED_REMOTE_TERMINAL.get())) {
+                 hasTerminal++;
+-            } else if(core.test(stack)) {
++            } else if (stack.is(ModItems.MEMORY_CORE.get())) {
+                 hasCore++;
+             } else {
+                 return false;
+@@ -44,64 +32,30 @@
+     }
+ 
+     @Override
+-    public ItemStack assemble(CraftingInput inv, HolderLookup.Provider provider) {
+-        ItemStack terminalItem=findTerminal(inv);
+-        if(terminalItem.isEmpty()) return ItemStack.EMPTY;
++    public ItemStack assemble(CraftingInput inv) {
++        ItemStack terminalItem = findTerminal(inv);
++        if (terminalItem.isEmpty()) return ItemStack.EMPTY;
+         return expandTerminal(terminalItem);
+     }
+ 
+     @Override
+-    public boolean canCraftInDimensions(int w,int h) {
+-        return w * h >=2;
+-    }
+-
+-    @Override
+-    public ItemStack getResultItem(HolderLookup.Provider provider) {
+-        return ItemStack.EMPTY;
+-    }
+-
+-    @Override
+-    public RecipeSerializer<?> getSerializer() {
++    public RecipeSerializer<? extends CustomRecipe> getSerializer() {
+         return ModRecipes.TERMINAL_EXPAND_SERIALIZER.get();
+     }
+ 
+-    @Override
+-    public NonNullList<Ingredient> getIngredients() {
+-        NonNullList<Ingredient> ingredients=NonNullList.create();
+-        ingredients.add(terminal);
+-        ingredients.add(core);
+-        return ingredients;
+-    }
+-
+-    @Override
+-    public boolean isSpecial() {
+-        return true;
+-    }
+-
+-
+-    @Override
+-    public CraftingBookCategory category() {
+-        return this.category;
+-    }
+-
+-    @Override
+-    public NonNullList<ItemStack> getRemainingItems(CraftingInput craftingInput) {
+-        return NonNullList.withSize(craftingInput.size(),ItemStack.EMPTY);
+-    }
+-
+     private ItemStack findTerminal(CraftingInput craftingInput) {
+-        for(int index=0;index < craftingInput.size();index++) {
+-            ItemStack itemStack=craftingInput.getItem(index);
+-            if(terminal.test(itemStack)) return itemStack;
++        for (int index = 0; index < craftingInput.size(); index++) {
++            ItemStack itemStack = craftingInput.getItem(index);
++            if (itemStack.is(ModItems.ADVANCED_REMOTE_TERMINAL.get())) return itemStack;
+         }
+         return ItemStack.EMPTY;
+     }
+ 
+     public static ItemStack expandTerminal(ItemStack itemStack) {
+-        ItemStack stack=itemStack.copy();
++        ItemStack stack = itemStack.copy();
+         stack.setCount(1);
+-        int current=stack.getOrDefault(ModDataComponents.EXPAND.get(),0);
+-        stack.set(ModDataComponents.EXPAND.get(),current + 1);
++        int current = stack.getOrDefault(ModDataComponents.EXPAND.get(), 0);
++        stack.set(ModDataComponents.EXPAND.get(), current + 1);
+         return stack;
+     }
+ }
+--- a/java\net\chaolux\createterminal\data\recipe\TerminalExpandMixingRecipe.java
++++ b/java\net\chaolux\createterminal\data\recipe\TerminalExpandMixingRecipe.java
+@@ -5,36 +5,41 @@
+ import com.simibubi.create.content.processing.recipe.ProcessingRecipeParams;
+ import net.chaolux.createterminal.registry.item.ModItems;
+ import net.chaolux.createterminal.registry.recipe.ModRecipes;
+-import net.minecraft.core.NonNullList;
++import net.minecraft.util.RandomSource;
+ import net.minecraft.world.item.ItemStack;
++import net.minecraft.world.item.crafting.Recipe;
+ import net.minecraft.world.item.crafting.RecipeInput;
+ import net.minecraft.world.item.crafting.RecipeSerializer;
+ import net.neoforged.neoforge.capabilities.Capabilities;
+-import net.neoforged.neoforge.items.IItemHandler;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
+ 
+ import java.util.List;
+ 
+ public class TerminalExpandMixingRecipe extends MixingRecipe {
+-    private static final ThreadLocal<BasinBlockEntity> BASIN=new ThreadLocal<>();
++    private static final ThreadLocal<BasinBlockEntity> BASIN = new ThreadLocal<>();
++
+     public TerminalExpandMixingRecipe(ProcessingRecipeParams processingRecipeParams) {
+         super(processingRecipeParams);
+     }
+ 
+     @Override
+-    public RecipeSerializer<?> getSerializer() {
++    public RecipeSerializer<? extends Recipe<RecipeInput>> getSerializer() {
+         return ModRecipes.TERMINAL_EXPAND_MIXING_SERIALIZER.get();
+     }
+ 
+     @Override
+-    public List<ItemStack> rollResults() {
+-        BasinBlockEntity basinBlockEntity=BASIN.get();
+-        if(basinBlockEntity == null) return List.of();
+-        IItemHandler iItemHandler=basinBlockEntity.getLevel().getCapability(Capabilities.ItemHandler.BLOCK,basinBlockEntity.getBlockPos(),null);
+-        if(iItemHandler == null) return List.of();
+-        for (int index=0;index < iItemHandler.getSlots();index++) {
+-            ItemStack itemStack=iItemHandler.getStackInSlot(index);
+-            if(!itemStack.is(ModItems.ADVANCED_REMOTE_TERMINAL.get())) continue;
+-            ItemStack stack=AdvancedRemoteTerminalRecipe.expandTerminal(itemStack);
++    public List<ItemStack> rollResults(RandomSource random) {
++        BasinBlockEntity basinBlockEntity = BASIN.get();
++        if (basinBlockEntity == null || basinBlockEntity.getLevel() == null) return List.of();
++        ResourceHandler<ItemResource> itemHandler = basinBlockEntity.getLevel().getCapability(Capabilities.Item.BLOCK, basinBlockEntity.getBlockPos(), null);
++        if (itemHandler == null) return List.of();
++        for (int index = 0; index < itemHandler.size(); index++) {
++            ItemResource res = itemHandler.getResource(index);
++            if (res.isEmpty()) continue;
++            ItemStack itemStack = res.toStack(itemHandler.getAmountAsInt(index));
++            if (!itemStack.is(ModItems.ADVANCED_REMOTE_TERMINAL.get())) continue;
++            ItemStack stack = AdvancedRemoteTerminalRecipe.expandTerminal(itemStack);
+             return List.of(stack);
+         }
+         return List.of();
+--- a/java\net\chaolux\createterminal\integration\jei\JEIPlugin.java
++++ b/java\net\chaolux\createterminal\integration\jei\JEIPlugin.java
+@@ -4,7 +4,7 @@
+ import mezz.jei.api.JeiPlugin;
+ import mezz.jei.api.constants.RecipeTypes;
+ import mezz.jei.api.recipe.IRecipeManager;
+-import mezz.jei.api.recipe.RecipeType;
++import mezz.jei.api.recipe.types.IRecipeType;
+ import mezz.jei.api.recipe.category.IRecipeCategory;
+ import mezz.jei.api.registration.IRecipeCatalystRegistration;
+ import mezz.jei.api.registration.IRecipeCategoryRegistration;
+@@ -16,7 +16,7 @@
+ import net.chaolux.createterminal.registry.item.ModItems;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.crafting.CraftingRecipe;
+ import net.minecraft.world.item.crafting.Recipe;
+@@ -28,14 +28,14 @@
+ 
+ @JeiPlugin
+ public class JEIPlugin implements IModPlugin {
+-    private static final ResourceLocation ID=ResourceLocation.fromNamespaceAndPath(CreateTerminal.MOD_ID,"jei_plugin");
+-    private static final ResourceLocation TERMINAL_EXPAND=ResourceLocation.fromNamespaceAndPath(CreateTerminal.MOD_ID,"terminal_expand_manual_only");
+-    private static final ResourceLocation TERMINAL_CLEAR=ResourceLocation.fromNamespaceAndPath(CreateTerminal.MOD_ID,"mixing/advanced_remote_terminal");
+-    private static final ResourceLocation CREATE_MIXING=ResourceLocation.fromNamespaceAndPath("create","mixing");
+-    private static final ResourceLocation CREATE_SHAPELESS=ResourceLocation.fromNamespaceAndPath("create","automatic_shapeless");
++    private static final Identifier ID=Identifier.fromNamespaceAndPath(CreateTerminal.MOD_ID,"jei_plugin");
++    private static final Identifier TERMINAL_EXPAND=Identifier.fromNamespaceAndPath(CreateTerminal.MOD_ID,"terminal_expand_manual_only");
++    private static final Identifier TERMINAL_CLEAR=Identifier.fromNamespaceAndPath(CreateTerminal.MOD_ID,"mixing/advanced_remote_terminal");
++    private static final Identifier CREATE_MIXING=Identifier.fromNamespaceAndPath("create","mixing");
++    private static final Identifier CREATE_SHAPELESS=Identifier.fromNamespaceAndPath("create","automatic_shapeless");
+ 
+     @Override
+-    public @NotNull ResourceLocation getPluginUid() {
++    public @NotNull Identifier getPluginUid() {
+         return ID;
+     }
+ 
+@@ -60,7 +60,7 @@
+     }
+ 
+     @SuppressWarnings({"rawtypes","unchecked"})
+-    private static void hideRecipeById(IRecipeManager iRecipeManager, RecipeType recipeType, ResourceLocation resourceLocation) {
++    private static void hideRecipeById(IRecipeManager iRecipeManager, IRecipeType recipeType, Identifier resourceLocation) {
+         IRecipeCategory iRecipeCategory= iRecipeManager.getRecipeCategory(recipeType);
+         List list=iRecipeManager.createRecipeLookup(recipeType).get().filter(object -> resourceLocation.equals(iRecipeCategory.getRegistryName(object))).toList();
+         iRecipeManager.hideRecipes(recipeType,list);
+@@ -68,8 +68,8 @@
+ 
+     @Override
+     public void registerRecipeCatalysts(IRecipeCatalystRegistration iRecipeCatalystRegistration) {
+-        Block mixer= BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create","mechanical_mixer"));
+-        Block basin=BuiltInRegistries.BLOCK.get(ResourceLocation.fromNamespaceAndPath("create","basin"));
++        Block mixer= BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("create","mechanical_mixer"));
++        Block basin=BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("create","basin"));
+         iRecipeCatalystRegistration.addRecipeCatalyst(new ItemStack(mixer), TerminalRecipeCategory.RECIPE_TYPE);
+         iRecipeCatalystRegistration.addRecipeCatalyst(new ItemStack(basin), TerminalRecipeCategory.RECIPE_TYPE);
+     }
+--- a/java\net\chaolux\createterminal\integration\jei\category\TerminalJEIRecipe.java
++++ b/java\net\chaolux\createterminal\integration\jei\category\TerminalJEIRecipe.java
+@@ -6,14 +6,14 @@
+ import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.nbt.ListTag;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+ 
+ import java.util.List;
+ 
+-public record TerminalJEIRecipe(ResourceLocation resourceLocation, Operation operation) {
+-    public static final TerminalJEIRecipe EXPAND=new TerminalJEIRecipe(ResourceLocation.fromNamespaceAndPath(CreateTerminal.MOD_ID,"terminal_expand"),Operation.EXPAND);
+-    public static final TerminalJEIRecipe CLEAR=new TerminalJEIRecipe(ResourceLocation.fromNamespaceAndPath(CreateTerminal.MOD_ID,"terminal_clear"),Operation.CLEAR);
++public record TerminalJEIRecipe(Identifier resourceLocation, Operation operation) {
++    public static final TerminalJEIRecipe EXPAND=new TerminalJEIRecipe(Identifier.fromNamespaceAndPath(CreateTerminal.MOD_ID,"terminal_expand"),Operation.EXPAND);
++    public static final TerminalJEIRecipe CLEAR=new TerminalJEIRecipe(Identifier.fromNamespaceAndPath(CreateTerminal.MOD_ID,"terminal_clear"),Operation.CLEAR);
+ 
+     public static List<TerminalJEIRecipe> list() {
+         return List.of(EXPAND,CLEAR);
+--- a/java\net\chaolux\createterminal\integration\jei\category\TerminalRecipeCategory.java
++++ b/java\net\chaolux\createterminal\integration\jei\category\TerminalRecipeCategory.java
+@@ -17,13 +17,12 @@
+ import net.chaolux.createterminal.registry.recipe.ModDataComponents;
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.Items;
+ import net.minecraft.world.level.material.Fluids;
+-import net.neoforged.neoforge.fluids.FluidType;
+ 
+ public class TerminalRecipeCategory implements IRecipeCategory<TerminalJEIRecipe> {
+     public static final RecipeType<TerminalJEIRecipe> RECIPE_TYPE=RecipeType.create(CreateTerminal.MOD_ID,"terminal_mixing", TerminalJEIRecipe.class);
+@@ -76,7 +75,7 @@
+         if(terminalJEIRecipe.operation() == TerminalJEIRecipe.Operation.EXPAND) {
+             iRecipeLayoutBuilder.addInputSlot(36,51).setStandardSlotBackground().addItemStack(new ItemStack(ModItems.MEMORY_CORE.get())).addRichTooltipCallback(((iRecipeSlotView, iTooltipBuilder) -> iTooltipBuilder.add(Component.translatable("jei.createterminal.expand.core").withStyle(ChatFormatting.GOLD))));
+         } else {
+-            iRecipeLayoutBuilder.addInputSlot(36,51).setStandardSlotBackground().setFluidRenderer(FluidType.BUCKET_VOLUME,true,16,16).addFluidStack(Fluids.WATER,FluidType.BUCKET_VOLUME).addRichTooltipCallback(((iRecipeSlotView, iTooltipBuilder) -> iTooltipBuilder.add(Component.translatable("jei.createterminal.clear.water").withStyle(ChatFormatting.AQUA))));
++            iRecipeLayoutBuilder.addInputSlot(36,51).setStandardSlotBackground().setFluidRenderer(1000,true,16,16).addFluidStack(Fluids.WATER,1000).addRichTooltipCallback(((iRecipeSlotView, iTooltipBuilder) -> iTooltipBuilder.add(Component.translatable("jei.createterminal.clear.water").withStyle(ChatFormatting.AQUA))));
+             iRecipeLayoutBuilder.addInvisibleIngredients(RecipeIngredientRole.INPUT).addItemStack(new ItemStack(Items.WATER_BUCKET));
+         }
+         iRecipeLayoutBuilder.addOutputSlot(142,51).setOutputSlotBackground().addItemStack(output).addRichTooltipCallback(((iRecipeSlotView, iTooltipBuilder) -> {
+@@ -91,17 +90,17 @@
+     }
+ 
+     @Override
+-    public void draw(TerminalJEIRecipe terminalJEIRecipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphics guiGraphics,double x,double y) {
++    public void draw(TerminalJEIRecipe terminalJEIRecipe, IRecipeSlotsView iRecipeSlotsView, GuiGraphicsExtractor guiGraphics,double x,double y) {
+         AllGuiTextures.JEI_DOWN_ARROW.render(guiGraphics, 136, 32);
+         AllGuiTextures.JEI_SHADOW.render(guiGraphics, 81, 68);
+         mixer.draw(guiGraphics, WIDTH / 2 + 3, 34);
+         AllGuiTextures.JEI_NO_HEAT_BAR.render(guiGraphics, 4, 80);
+         HeatCondition heatCondition = HeatCondition.NONE;
+-        guiGraphics.drawString(Minecraft.getInstance().font, CreateLang.translateDirect(heatCondition.getTranslationKey()), 9, 86, heatCondition.getColor(), false);
++        guiGraphics.text(Minecraft.getInstance().font, CreateLang.translateDirect(heatCondition.getTranslationKey()), 9, 86, heatCondition.getColor() | 0xFF000000, false);
+     }
+ 
+     @Override
+-    public ResourceLocation getRegistryName(TerminalJEIRecipe terminalJEIRecipe) {
++    public Identifier getRegistryName(TerminalJEIRecipe terminalJEIRecipe) {
+         return terminalJEIRecipe.resourceLocation();
+     }
+ 
+--- a/java\net\chaolux\createterminal\registry\item\ModItems.java
++++ b/java\net\chaolux\createterminal\registry\item\ModItems.java
+@@ -4,10 +4,9 @@
+ import net.chaolux.createterminal.common.item.CreativeRemoteTerminalItem;
+ import net.chaolux.createterminal.common.item.MemoryCoreItem;
+ import net.chaolux.createterminal.common.item.RemoteTerminalItem;
+-import net.chaolux.createterminal.registry.sound.ModSounds;
+ import net.minecraft.core.registries.Registries;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.JukeboxSong;
+ import net.minecraft.world.item.Rarity;
+@@ -23,23 +22,22 @@
+     public static final Supplier<Item> MEMORY_CORE;
+     public static final Supplier<Item> MUSIC_DISC_TERMINAL_PROTOCOL;
+ 
+-
+     public static Supplier<Item> registerWithTab(String name, Supplier<Item> supplier) {
+         return ITEMS.register(name, supplier);
+     }
+ 
+-    public static Item.Properties basicItem() {
+-        return new Item.Properties();
++    public static Item.Properties basicItem(String name) {
++        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("createterminal", name)));
+     }
+ 
+     static {
+         ITEMS = DeferredRegister.create(Registries.ITEM, "createterminal");
+ 
+-        REMOTE_TERMINAL = registerWithTab("remote_terminal", () -> new RemoteTerminalItem(basicItem().stacksTo(1)));
+-        ADVANCED_REMOTE_TERMINAL = registerWithTab("advanced_remote_terminal", () -> new AdvancedRemoteTerminalItem(basicItem()));
+-        CREATIVE_REMOTE_TERMINAL = registerWithTab("creative_remote_terminal", () -> new CreativeRemoteTerminalItem(basicItem().rarity(Rarity.EPIC).stacksTo(1)));
+-        MEMORY_CORE = registerWithTab("memory_core", () -> new MemoryCoreItem(basicItem()));
+-        ResourceKey<JukeboxSong> terminalMusic=ResourceKey.create(Registries.JUKEBOX_SONG, ResourceLocation.fromNamespaceAndPath("createterminal","terminal_protocol"));
+-        MUSIC_DISC_TERMINAL_PROTOCOL = registerWithTab("music_disc_terminal_protocol",() -> new Item(basicItem().stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(terminalMusic)));
++        REMOTE_TERMINAL = registerWithTab("remote_terminal", () -> new RemoteTerminalItem(basicItem("remote_terminal").stacksTo(1)));
++        ADVANCED_REMOTE_TERMINAL = registerWithTab("advanced_remote_terminal", () -> new AdvancedRemoteTerminalItem(basicItem("advanced_remote_terminal")));
++        CREATIVE_REMOTE_TERMINAL = registerWithTab("creative_remote_terminal", () -> new CreativeRemoteTerminalItem(basicItem("creative_remote_terminal").rarity(Rarity.EPIC).stacksTo(1)));
++        MEMORY_CORE = registerWithTab("memory_core", () -> new MemoryCoreItem(basicItem("memory_core")));
++        ResourceKey<JukeboxSong> terminalMusic = ResourceKey.create(Registries.JUKEBOX_SONG, Identifier.fromNamespaceAndPath("createterminal", "terminal_protocol"));
++        MUSIC_DISC_TERMINAL_PROTOCOL = registerWithTab("music_disc_terminal_protocol", () -> new Item(basicItem("music_disc_terminal_protocol").stacksTo(1).rarity(Rarity.RARE).jukeboxPlayable(terminalMusic)));
+     }
+ }
+--- a/java\net\chaolux\createterminal\registry\network\ModNetwork.java
++++ b/java\net\chaolux\createterminal\registry\network\ModNetwork.java
+@@ -2,7 +2,7 @@
+ 
+ import net.chaolux.createterminal.client.ClientAdvancementCache;
+ import net.chaolux.createterminal.common.network.SyncAdvancementPacket;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+@@ -21,7 +21,7 @@
+     public static void register(final RegisterPayloadHandlersEvent event) {
+         PayloadRegistrar registrar=event.registrar(PROTOCOL_V);
+         registrar.playToClient(SyncAdvancementPacket.TYPE,SyncAdvancementPacket.STREAM_CODEC,(packet, context) -> {
+-            if(FMLEnvironment.dist == Dist.CLIENT) {
++            if(FMLEnvironment.getDist() == Dist.CLIENT) {
+             context.enqueueWork(() -> ClientAdvancementCache.setDragonKill(packet.hasDragonKill()));
+             }
+         });
+--- a/java\net\chaolux\createterminal\registry\recipe\ModRecipes.java
++++ b/java\net\chaolux\createterminal\registry\recipe\ModRecipes.java
+@@ -1,12 +1,12 @@
+ package net.chaolux.createterminal.registry.recipe;
+ 
++import com.mojang.serialization.MapCodec;
+ import com.simibubi.create.content.processing.recipe.StandardProcessingRecipe;
+ import net.chaolux.createterminal.data.recipe.AdvancedRemoteTerminalRecipe;
+ import net.chaolux.createterminal.data.recipe.TerminalExpandMixingRecipe;
+ import net.minecraft.core.registries.Registries;
++import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.world.item.crafting.RecipeSerializer;
+-import net.minecraft.world.item.crafting.RecipeType;
+-import net.minecraft.world.item.crafting.SimpleCraftingRecipeSerializer;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ 
+ import java.util.function.Supplier;
+@@ -18,9 +18,11 @@
+     public static final Supplier<RecipeSerializer<TerminalExpandMixingRecipe>> TERMINAL_EXPAND_MIXING_SERIALIZER;
+ 
+     static {
+-        SERIALIZERS=DeferredRegister.create(Registries.RECIPE_SERIALIZER,"createterminal");
++        SERIALIZERS = DeferredRegister.create(Registries.RECIPE_SERIALIZER, "createterminal");
+ 
+-        TERMINAL_EXPAND_SERIALIZER=SERIALIZERS.register("terminal_expand", () -> new SimpleCraftingRecipeSerializer<>(AdvancedRemoteTerminalRecipe::new));
+-        TERMINAL_EXPAND_MIXING_SERIALIZER=SERIALIZERS.register("terminal_expand_mixing", () -> new StandardProcessingRecipe.Serializer<>(TerminalExpandMixingRecipe::new));
++        TERMINAL_EXPAND_SERIALIZER = SERIALIZERS.register("terminal_expand", () ->
++                new RecipeSerializer<>(MapCodec.unit(AdvancedRemoteTerminalRecipe::new), StreamCodec.unit(new AdvancedRemoteTerminalRecipe())));
++        TERMINAL_EXPAND_MIXING_SERIALIZER = SERIALIZERS.register("terminal_expand_mixing", () ->
++                new StandardProcessingRecipe.Serializer<>(TerminalExpandMixingRecipe::new).toVanilla());
+     }
+ }
+--- a/java\net\chaolux\createterminal\registry\sound\ModSounds.java
++++ b/java\net\chaolux\createterminal\registry\sound\ModSounds.java
+@@ -2,7 +2,7 @@
+ 
+ import net.chaolux.createterminal.CreateTerminal;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.sounds.SoundEvent;
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ 
+@@ -15,14 +15,14 @@
+     public static final Supplier<SoundEvent> MUSIC_DISC_TERMINAL_PROTOCOL;
+ 
+     public static Supplier<SoundEvent> register(String name) {
+-        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath("createterminal",name)));
++        return SOUND_EVENTS.register(name, () -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath("createterminal",name)));
+     }
+ 
+     static {
+         SOUND_EVENTS=DeferredRegister.create(Registries.SOUND_EVENT,"createterminal");
+         TERMINAL_LOST=register("lost");
+         TERMINAL_ON=register("on");
+-        MUSIC_DISC_TERMINAL_PROTOCOL=SOUND_EVENTS.register("music_disc_terminal_protocol",() -> SoundEvent.createVariableRangeEvent(ResourceLocation.fromNamespaceAndPath(CreateTerminal.MOD_ID,"music_disc_terminal_protocol")));
++        MUSIC_DISC_TERMINAL_PROTOCOL=SOUND_EVENTS.register("music_disc_terminal_protocol",() -> SoundEvent.createVariableRangeEvent(Identifier.fromNamespaceAndPath(CreateTerminal.MOD_ID,"music_disc_terminal_protocol")));
+ 
+     }
+ 
+--- a/resources\META-INF\neoforge.mods.toml
++++ b/resources\META-INF\neoforge.mods.toml
+@@ -1,99 +1,34 @@
+-# This is an example neoforge.mods.toml file. It contains the data relating to the loading mods.
+-# There are several mandatory fields (#mandatory), and many more that are optional (#optional).
+-# The overall format is standard TOML format, v0.5.0.
+-# Note that there are a couple of TOML lists in this file.
+-# Find more information on toml format here:  https://github.com/toml-lang/toml
++modLoader="javafml"
++loaderVersion="[13,)"
++license="MIT"
+ 
+-# The name of the mod loader type to load - for regular FML @Mod mods it should be javafml
+-modLoader="javafml" #mandatory
++[[mods]]
++modId="createterminal"
++version="${mod_version}"
++displayName="${mod_name}"
++authors="Chaolux"
++description='''Adds a remote terminal to access the Stock Keeper system.'''
+ 
+-# A version range to match for said mod loader - for regular FML @Mod it will be the FML version. This is currently 2.
+-loaderVersion="${loader_version_range}" #mandatory
++[[mixins]]
++config="createterminal.mixins.json"
+ 
+-# The license for you mod. This is mandatory metadata and allows for easier comprehension of your redistributive properties.
+-# Review your options at https://choosealicense.com/. All rights reserved is the default copyright stance, and is thus the default here.
+-license="${mod_license}"
++[[dependencies.createterminal]]
++modId="neoforge"
++type="required"
++versionRange="[26.4.0-beta,)"
++ordering="NONE"
++side="BOTH"
+ 
+-# A URL to refer people to when problems occur with this mod
+-#issueTrackerURL="https://change.me.to.your.issue.tracker.example.invalid/" #optional
++[[dependencies.createterminal]]
++modId="minecraft"
++type="required"
++versionRange="[26.4,26.5)"
++ordering="NONE"
++side="BOTH"
+ 
+-# A list of mods - how many allowed here is determined by the individual mod loader
+-[[mods]] #mandatory
+-
+-# The modid of the mod
+-modId="${mod_id}" #mandatory
+-
+-# The version number of the mod
+-version="${mod_version}" #mandatory
+-
+-# A display name for the mod
+-displayName="${mod_name}" #mandatory
+-
+-# A URL to query for updates for this mod. See the JSON update specification https://docs.neoforged.net/docs/misc/updatechecker/
+-#updateJSONURL="https://change.me.example.invalid/updates.json" #optional
+-
+-# A URL for the "homepage" for this mod, displayed in the mod UI
+-#displayURL="https://change.me.to.your.mods.homepage.example.invalid/" #optional
+-
+-# A file name (in the root of the mod JAR) containing a logo for display
+-#logoFile="examplemod.png" #optional
+-
+-# A text field displayed in the mod UI
+-#credits="" #optional
+-
+-# A text field displayed in the mod UI
+-authors="${mod_authors}" #optional
+-
+-# The description text for the mod (multi line!) (#mandatory)
+-description='''${mod_description}'''
+-
+-# The [[mixins]] block allows you to declare your mixin config to FML so that it gets loaded.
+-[[mixins]]
+-config="${mod_id}.mixins.json"
+-
+-# The [[accessTransformers]] block allows you to declare where your AT file is.
+-# If this block is omitted, a fallback attempt will be made to load an AT from META-INF/accesstransformer.cfg
+-#[[accessTransformers]]
+-#file="META-INF/accesstransformer.cfg"
+-
+-# The coremods config file path is not configurable and is always loaded from META-INF/coremods.json
+-
+-# A dependency - use the . to indicate dependency for a specific modid. Dependencies are optional.
+-[[dependencies.${mod_id}]] #optional
+-    # the modid of the dependency
+-    modId="neoforge" #mandatory
+-    # The type of the dependency. Can be one of "required", "optional", "incompatible" or "discouraged" (case insensitive).
+-    # 'required' requires the mod to exist, 'optional' does not
+-    # 'incompatible' will prevent the game from loading when the mod exists, and 'discouraged' will show a warning
+-    type="required" #mandatory
+-    # Optional field describing why the dependency is required or why it is incompatible
+-    # reason="..."
+-    # The version range of the dependency
+-    versionRange="[${neo_version},)" #mandatory
+-    # An ordering relationship for the dependency.
+-    # BEFORE - This mod is loaded BEFORE the dependency
+-    # AFTER - This mod is loaded AFTER the dependency
+-    ordering="NONE"
+-    # Side this dependency is applied on - BOTH, CLIENT, or SERVER
+-    side="BOTH"
+-
+-# Here's another dependency
+-[[dependencies.${mod_id}]]
+-    modId="minecraft"
+-    type="required"
+-    # This version range declares a minimum of the current minecraft version up to but not including the next major version
+-    versionRange="${minecraft_version_range}"
+-    ordering="NONE"
+-    side="BOTH"
+-[[dependencies.${mod_id}]]
++[[dependencies.createterminal]]
+ modId="create"
+ type="required"
+-versionRange="[6.0.6,)"
++versionRange="[6.0.11,)"
+ ordering="AFTER"
+ side="BOTH"
+-
+-# Features are specific properties of the game environment, that you may want to declare you require. This example declares
+-# that your mod requires GL version 3.2 or higher. Other features will be added. They are side aware so declaring this won't
+-# stop your mod loading on the server for example.
+-#[features.${mod_id}]
+-#openGLVersion="[3.2,)"
++++ ADDED: resources\assets\createterminal\items\advanced_remote_terminal.json
++++ ADDED: resources\assets\createterminal\items\advanced_remote_terminal_on_blaze.json
++++ ADDED: resources\assets\createterminal\items\advanced_remote_terminal_on_cardboard.json
++++ ADDED: resources\assets\createterminal\items\advanced_remote_terminal_on_cat.json
++++ ADDED: resources\assets\createterminal\items\advanced_remote_terminal_on_end.json
++++ ADDED: resources\assets\createterminal\items\advanced_remote_terminal_on_parrot.json
++++ ADDED: resources\assets\createterminal\items\creative_remote_terminal.json
++++ ADDED: resources\assets\createterminal\items\creative_remote_terminal_on.json
++++ ADDED: resources\assets\createterminal\items\memory_core.json
++++ ADDED: resources\assets\createterminal\items\music_disc_terminal_protocol.json
++++ ADDED: resources\assets\createterminal\items\remote_terminal.json
++++ ADDED: resources\assets\createterminal\items\remote_terminal_on_blaze.json
++++ ADDED: resources\assets\createterminal\items\remote_terminal_on_cardboard.json
++++ ADDED: resources\assets\createterminal\items\remote_terminal_on_cat.json
++++ ADDED: resources\assets\createterminal\items\remote_terminal_on_end.json
++++ ADDED: resources\assets\createterminal\items\remote_terminal_on_parrot.json
+--- a/resources\createterminal.mixins.json
++++ b/resources\createterminal.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8.5",
+   "package": "net.chaolux.createterminal.common.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "BlockEntityConfigurationPacketMixin",
+     "PackageEntityMixin",
+@@ -15,4 +15,4 @@
+   "injectors": {
+     "defaultRequire": 1
+   }
+-}+}
+--- a/resources\data\createterminal\recipe\compacting\memory_core.json
++++ b/resources\data\createterminal\recipe\compacting\memory_core.json
+@@ -1,22 +1,14 @@
+ {
+   "type": "create:compacting",
+   "ingredients": [
+-    {
+-      "item": "create:sturdy_sheet"
+-    },
+-    {
+-      "item": "create:electron_tube"
+-    },
+-    {
+-      "item": "create:brass_nugget"
+-    },
+-    {
+-      "item": "create:brass_nugget"
+-    }
++    "create:sturdy_sheet",
++    "create:electron_tube",
++    "create:brass_nugget",
++    "create:brass_nugget"
+   ],
+   "results": [
+     {
+       "id": "createterminal:memory_core"
+     }
+   ]
+-}+}
+--- a/resources\data\createterminal\recipe\mechanical_crafting\advanced_remote_terminal.json
++++ b/resources\data\createterminal\recipe\mechanical_crafting\advanced_remote_terminal.json
+@@ -3,12 +3,8 @@
+   "accept_mirrored": false,
+   "category": "misc",
+   "key": {
+-    "A": {
+-      "item": "create:sturdy_sheet"
+-    },
+-    "B": {
+-      "item": "createterminal:remote_terminal"
+-    }
++    "A": "create:sturdy_sheet",
++    "B": "createterminal:remote_terminal"
+   },
+   "pattern": [
+     " A ",
+@@ -20,4 +16,4 @@
+     "id": "createterminal:advanced_remote_terminal"
+   },
+   "show_notification": false
+-}+}
+--- a/resources\data\createterminal\recipe\mixing\advanced_remote_terminal.json
++++ b/resources\data\createterminal\recipe\mixing\advanced_remote_terminal.json
+@@ -1,9 +1,7 @@
+ {
+   "type": "create:mixing",
+   "ingredients": [
+-    {
+-      "item": "createterminal:advanced_remote_terminal"
+-    },
++    "createterminal:advanced_remote_terminal",
+     {
+       "type": "fluid_stack",
+       "amount": 1000,
+@@ -15,4 +13,4 @@
+       "id": "createterminal:advanced_remote_terminal"
+     }
+   ]
+-}+}
+--- a/resources\data\createterminal\recipe\mixing\terminal_expand.json
++++ b/resources\data\createterminal\recipe\mixing\terminal_expand.json
+@@ -1,16 +1,12 @@
+ {
+   "type": "createterminal:terminal_expand_mixing",
+   "ingredients": [
+-    {
+-      "item": "createterminal:advanced_remote_terminal"
+-    },
+-    {
+-      "item": "createterminal:memory_core"
+-    }
++    "createterminal:advanced_remote_terminal",
++    "createterminal:memory_core"
+   ],
+   "results": [
+     {
+       "id": "createterminal:advanced_remote_terminal"
+     }
+   ]
+-}+}
+--- a/resources\data\createterminal\recipe\remote_terminal.json
++++ b/resources\data\createterminal\recipe\remote_terminal.json
+@@ -2,18 +2,10 @@
+   "type": "minecraft:crafting_shaped",
+   "category": "misc",
+   "key": {
+-    "#": {
+-      "item": "create:empty_blaze_burner"
+-    },
+-    "X": {
+-      "item": "create:brass_sheet"
+-    },
+-    "G": {
+-      "item": "create:goggles"
+-    },
+-    "H": {
+-      "item": "create:brass_nugget"
+-    }
++    "#": "create:empty_blaze_burner",
++    "X": "create:brass_sheet",
++    "G": "create:goggles",
++    "H": "create:brass_nugget"
+   },
+   "pattern": [
+     " XH",
+@@ -25,4 +17,4 @@
+     "id": "createterminal:remote_terminal"
+   },
+   "show_notification": true
+-}+}
+--- a/resources\data\createterminal\recipe\terminal_expand_manual_only.json
++++ b/resources\data\createterminal\recipe\terminal_expand_manual_only.json
+@@ -1,15 +1,11 @@
+ {
+   "type": "createterminal:terminal_expand",
+   "ingredients": [
+-    {
+-      "item": "createterminal:advanced_remote_terminal"
+-    },
+-    {
+-      "item": "createterminal:memory_core"
+-    }
++    "createterminal:advanced_remote_terminal",
++    "createterminal:memory_core"
+   ],
+   "result": {
+     "id": "createterminal:advanced_remote_terminal",
+     "count": 1
+   }
+-}+}
++++ ADDED: resources\pack.mcmeta

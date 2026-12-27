@@ -1,0 +1,89 @@
+=== Applied Create 1.1.8 -> MC 26.4 / NeoForge 26.4.0.32-beta / Kotlin 2.4.21 ===
+
+Project: work/create-kotlin-appliedcreate/project/
+Template: port_template_kotlin/ (deleted src/main/kotlin/dev/oalgocraft/ktport/)
+Gradle: org.gradle.daemon=false, -Xmx3G, JvmTarget.JVM_25, -Xjdk-release=25, options.release=25
+Dependencies (compileOnly): KFF 6.6.0, Kotlin 2.4.21, Create-Suite-26.4, AE2-Suite-26.4,
+  JEI-Suite-26.4, Registrate-MC26.4-1.6.0+nknown, ae2addonlib-26.4.0,
+  sable-companion-common-1.21.1-1.6.0, mezz_config-26.4-neoforge-0.7.4
+
+Code Changes (42 Kotlin files + 1 Java Mixin rewritten cleanly from Vineflower output):
+1. AppliedCreate.kt:
+   - Restored full constructor init dropped by Vineflower (verified via javap).
+   - Modernized to @Mod constructor (modBus: IEventBus, modContainer: ModContainer).
+   - ModConfig.Type.SERVER -> ModConfig.Type.SYNCED.
+   - FMLEnvironment.dist -> FMLEnvironment.getDist().
+   - Removed legacy PartModels.registerModels(...) (moved to assets/appliedcreate/ae2/parts/*.json).
+   - Removed CreateRegistrate.defaultCreativeTab(null).
+   - Replaced 2-arg ServerPlayer.openMenu(provider, buf) with MenuProvider.writeClientSideData.
+   - Passed Properties (with ID set) through to every Block/Item constructor.
+2. ClientSetup.kt:
+   - Migrated to RegisterEvent on ClientRegistries.MENU_SCREEN and ClientRegistries.BLOCK_ENTITY_RENDERER.
+   - appeng.init.client.InitScreens -> appeng.client.InitScreens (with ScreenRegistrar).
+   - Removed RegisterColorHandlersEvent.Item (replaced by ae2:storage_cell_state item def tint).
+   - ResourceLocation -> Identifier.
+3. storage/:
+   - StressKey.kt: toTag(HolderLookup.Provider)->CompoundTag replaced by toTag(ValueOutput).
+   - StressKeyRenderHandler.kt: migrated from AEKeyRenderHandler to AEKeyRenderer<StressKey, RenderState>;
+     GuiGraphics -> GuiGraphicsExtractor, GuiPipeline.TEXTURED, SubmitNodeCollector.submitCustomGeometry,
+     RenderTypes.entitySolid, PoseStack-aware setNormal(pose, ...), AtlasIds.BLOCKS.
+   - StressStorageCell.kt & CreativeStressCell.kt: new appendHoverText(..., TooltipDisplay, Consumer<Component>, ...),
+     Item.use -> InteractionResult, Inventory.selectedItem/selectedSlot, Player.sendOverlayMessage,
+     Inventory.placeItemBackInInventory(..., Prediction.PREDICTED).
+4. patternprovider/:
+   - AndesitePatternProviderBlock.kt / BrassPatternProviderBlock.kt: SoundType -> BlockSoundSets,
+     onRemove -> affectNeighborsAfterRemoval, neighborChanged(Orientation), ItemInteractionResult -> InteractionResult.TRY_WITH_EMPTY_HAND.
+   - AndesitePatternProviderBlockEntity.kt / BrassPatternProviderBlockEntity.kt: ValueInput/ValueOutput.
+   - AndesitePatternProviderPart.kt / BrassPatternProviderPart.kt: removed legacy PartModel/getStaticModels.
+   - BrassPatternProviderUpgradeItem.kt: TagValueOutput/TagValueInput round-trip instead of raw CompoundTag.
+   - MechanicalCraftingPatternLogic.kt: restored separate dx/dy (collapsed by Vineflower in computeCrafterGridPositions),
+     level.recipeAccess().recipeMap().byType(...), PlacementInfo.ingredients(), reflection helper for ShapedRecipe.result
+     (handling ItemStackTemplate or ItemStack), verified PatternProviderLogic private fields/method against AE2 26.4.
+5. p2p/:
+   - StressP2PTunnelPart.kt: removed legacy PartModels/P2PModels/getStaticModels; server.execute(TickTask(...)).
+   - KineticBridgeRegistry.kt: clean Kotlin 2.4.21 rewrite with @Volatile serverStopping.
+6. energy/:
+   - NetworkedKineticBlockEntity.kt / NetworkedGeneratingKineticBlockEntity.kt: ValueInput/ValueOutput,
+     mainNode.serialize/deserialize.
+   - KineticEnergyAcceptorBlock.kt / MEGearboxBlock.kt: pass Properties through, InteractionResult.TRY_WITH_EMPTY_HAND.
+   - KineticEnergyAcceptorBlockEntity.kt: net.createmod.catnip.api.math.VecHelper.
+   - MEGearboxBlockEntity.kt: ValueInput/ValueOutput, IActionSource.ofMachine { mainNode.node }.
+   - MEGearboxMenu.kt: ClientActionKey<Void/Int> + ByteBufCodecs.VAR_INT.
+   - MEGearboxScreen.kt: GuiGraphicsExtractor, text() with 0xFF404040 alpha, Runnable addButton overload.
+   - KineticEnergyAcceptorRenderer.kt / MEGearboxRenderer.kt: com.simibubi.create.foundation.render.{CachedBuffers,MultiBufferSource},
+     RenderTypes.solidMovingBlock().
+7. spatial/:
+   - SpatialAssemblerBlock.kt: MenuBase.openMenu, affectNeighborsAfterRemoval, NeighborChanged Orientation.
+   - SpatialAssemblerBlockEntity.kt: SmartInventory (ResourceHandler<ItemResource>), ValueInput/ValueOutput,
+     writeClientSideData, sendToMenu using buffer.registries().
+   - SpatialAssemblerMenu.kt: com.simibubi.create.foundation.transfer.SlotItemHandler, level.registryAccess().
+   - SpatialAssemblerScreen.kt: GuiGraphicsExtractor, 0xFF alpha on all text/fill colors.
+8. cannon/:
+   - ConfigureMECannonPayload.kt: Identifier, clean Kotlin data class.
+   - MEBlueprintCannonBlock.kt: MenuBase.openMenu, affectNeighborsAfterRemoval, drop upgradeInventory items.
+   - MEBlueprintCannonBlockEntity.kt: SmartInventory, ValueInput/ValueOutput, writeClientSideData,
+     BuiltInRegistries.*.getValue, BlockHelper.prepareBlockEntityData(lvl, state, be), buffer.registries().
+   - MEBlueprintCannonMenu.kt: Create SlotItemHandler, Slot(..., Slot.Section.CONTAINER), level.registryAccess().
+   - MEBlueprintCannonRenderer.kt: CreateSubmitNodeBufferSource.collector + BlockModelRenderState / ItemStackRenderState,
+     PoseStack.rotateDegrees, RenderTypes.solidMovingBlock().
+   - MEBlueprintCannonScreen.kt: GuiGraphicsExtractor, GuiPipeline.TEXTURED, 0xFF alpha on all text/fill colors,
+     SDL3 event.isLeftMouse, ClientPacketDistributor.sendToServer, hoveredSlot?.slot(), minecraft.hasShiftDown(),
+     net.createmod.catnip.api.client.lang.FontHelper.Palette, graphics.item(...).
+9. compat/jei/:
+   - AppliedCreateJeiPlugin.kt: appeng.client.api.integrations.jei.IngredientConverters, MapCodec.unit(...).codec().
+   - StressIngredientTypes.kt: GuiGraphicsExtractor, getUid, getIdentifier, new getTooltip signature.
+   - StressIngredientConverter.kt: appeng.client.api.integrations.jei.IngredientConverter.
+10. misc/BlockFumo.kt: BlockSoundSets.WOOL, Fluids.WATER.getSource(), updated updateShape/getLightDampening/propagatesSkylightDown.
+11. mixin/RotationPropagatorMixin.java: verified all 3 targets against live Create-Suite-26.4.jar.
+
+Resource Changes:
+- pack.mcmeta: min_format [104, 0], max_format [129, 0]
+- resourcepacks/appliedcreate/pack.mcmeta: min_format [104, 0], max_format [104, 0]
+- META-INF/neoforge.mods.toml: modLoader="kotlinforforge", loaderVersion="[6,)", neoforge="[26.4.0-beta,)",
+  minecraft="[26.4,26.5)", kotlinforforge="[6,)", ae2="[26.4.0-homebaked,)", [[mixins]]
+- appliedcreate.mixins.json: compatibilityLevel "JAVA_25", no refmap
+- Moved data/minecraft/tags/blocks/mineable/pickaxe.json -> data/minecraft/tags/block/mineable/pickaxe.json
+- Flattened all 43 recipe JSONs (vanilla, create:mechanical_crafting, ae2:inscriber, extendedae:circuit_cutter,
+  extendedae:crystal_assembler) from {"item":...}/{"tag":...} to flat string ingredients
+- Generated 38 item definitions in assets/appliedcreate/items/*.json (10 stress_storage_cell_* include ae2:storage_cell_state tint)
+- Added 3 AE2 26.4 part model definitions in assets/appliedcreate/ae2/parts/*.json

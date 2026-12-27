@@ -1,0 +1,6 @@
+Ported MTS Official Pack-1.21.1-V30.jar -> mts-official-pack-30-mc26.4.jar:
+- ForgePackLoader (mtsofficialpack): net.minecraftforge.fml.common.Mod -> net.neoforged.fml.common.Mod (--release 25, major 69)
+- META-INF/neoforge.mods.toml: NF 26.4.0.32-beta
+- Removed META-INF/mods.toml
+- pack.mcmeta: min_format=104, max_format=129
+- recipes_converted=23, old_recipes_dropped=19, langs_converted=0

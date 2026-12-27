@@ -1,0 +1,5 @@
+Summary of changes (create-mechanical-chicken -> create_mechanical_chicken-1.4.2-6.0.10-mc26.4.jar):
+- Deleted: dev/oalgocraft/port/, infrastructure/data/*, create_mechanical_chicken.mixins.json, META-INF/accesstransformer.cfg, assets/atlases/
+- Modified: CreateMechanicalChicken.java, ModConstants.java, ModLang.java, ModRegistration.java, ModFluids.java, MechanicalChickenBlockEntity.java, MechanicalChickenConfigs.java, MechanicalChickenRenderer.java, MechanicalChickenVisual.java, MConfigs.java, ModConfigServer.java, ModStress.java, MechanicalChickenPlugin.java, AnimatedChicken.java, JEIPlugin.java, MechanicalChickenCategory.java, ModPonderPlugin.java, ModPonderScenes.java, ModPonderTags.java, MechanicalChickenScenes.java, pack.mcmeta, META-INF/neoforge.mods.toml
+- Added: 2 assets/create_mechanical_chicken/items/*.json
+- Normalized: 2 recipes, 1 advancement (recipe_unlocked recipes array)

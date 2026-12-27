@@ -1,0 +1,33 @@
+create-aeronautics-climbable-rope MC 26.4 port summary
+======================================================
+- src/main/java/dev/matejhozlar/climbableropes/client/ClimbableRopesKeybinds.java
+  Removed GLFW; InputConstants.Type.KEYBOARD + InputConstants.KEY_LALT + KeyMapping.Category.register
+- src/main/java/dev/matejhozlar/climbableropes/client/ClimbPoseAligner.java
+  RenderPlayerEvent getEntity() -> getRenderState() resolved via mc.level.getEntity(state.id)
+- src/main/java/dev/matejhozlar/climbableropes/client/ride/RopeRide.java
+  mc.gui.setOverlayMessage -> mc.gui.hud.setOverlayMessage; SoundEvents.WOOL_HIT -> SoundEvents.WOOL.hitSound().orElseThrow()
+- src/main/java/dev/matejhozlar/climbableropes/client/ride/RopeRideDispatcher.java
+  ClientInput + world.entity.player.Input record update
+- src/main/java/dev/matejhozlar/climbableropes/client/ride/PlungerRope.java
+  Direction.getNormal() -> Direction.getUnitVec3i()
+- src/main/java/dev/matejhozlar/climbableropes/client/ride/ClimbPhysics.java, PlungerZiplineController.java,
+  src/main/java/dev/matejhozlar/climbableropes/client/rig/ClimbRig.java, ClimbRigs.java, LimbIk.java
+  Mth.clamp -> Math.clamp
+- src/main/java/dev/matejhozlar/climbableropes/network/ClimbAnimSyncPacket.java, ClimbAnimUpdatePacket.java
+  writeResourceLocation/readResourceLocation -> writeIdentifier/readIdentifier
+- src/main/java/dev/matejhozlar/climbableropes/client/rig/LimbBend.java
+  PoseStack.mulPose(Quaternionf) -> rotate(Quaternionf); Polygon/Vertex record accessors; Vector3fc normal
+- src/main/java/dev/matejhozlar/climbableropes/client/rig/ClimbRigs.java
+  client.model.player.PlayerModel (non-generic); PartPose record accessors; PoseStack.rotate; removed hat.copyFrom
+- src/main/java/dev/matejhozlar/climbableropes/mixin/HumanoidModelMixin.java
+  setupAnim(HumanoidRenderState)V + AvatarRenderState lookup
+- src/main/java/dev/matejhozlar/climbableropes/mixin/PlayerModelMixin.java
+  PlayerModel package + translateToHand(AvatarRenderState, HumanoidArm, PoseStack)V
+- src/main/java/dev/matejhozlar/climbableropes/mixin/PlayerRendererMixin.java
+  AvatarRenderer + submitLeftHand/submitRightHand
+- src/main/java/dev/matejhozlar/climbableropes/mixin/InventoryScreenMixin.java
+  EntityPortraitWidget#extractEntityInInventoryFollowsMouse
+- src/main/java/dev/matejhozlar/climbableropes/mixin/ModelPartMixin.java
+  Removed copyFrom inject; propagate parent LimbBend to child overlay parts
+- src/main/resources/assets/climbable_ropes/lang/en_us.json
+  Added key.category.climbable_ropes.main

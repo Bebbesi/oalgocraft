@@ -1,0 +1,8 @@
+coffee_delight 1.4.1 -> MC 26.4 / NeoForge 26.4.0.32-beta (Java 25, --release 25)
+- META-INF/neoforge.mods.toml: loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)"
+- pack.mcmeta: min_format=104, max_format=129
+- Dropped datagen classes: lcyzsdh/coffee_delight/data/*, lcyzsdh/coffee_delight/worldgen/*
+- Migrated recipes/, worldgen/configured_feature/ -> worldgen/feature/, advancement recipe_unlocked recipe->recipes
+- Migrated BlockEntityRegistry (new BlockEntityType<>(...)), CoffeePotEntity (ValueInput/ValueOutput, isFail fix)
+- Migrated BlockRegistry/ItemRegistry/BlockCap/BlockCoffee/BlockCoffeeBush/ItemClever/ItemCoffeeBase (.setId, Consumables, ItemStackTemplate, ItemUseAnimation, 5-arg appendHoverText)
+- Removed BaseEntityBlock.CODEC/simpleCodec overrides from Block{Cuccumela,Moka,Turkey}Pot

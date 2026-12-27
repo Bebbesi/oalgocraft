@@ -1,0 +1,9 @@
+--- simplequarries 1.0.4-neoforge-1.21.1 -> 1.0.4-mc26.4
+- GUIQuarryScreen: GuiGraphicsExtractor + GuiPipeline.TEXTURED + 0xFF3C3C3C alpha
+- GUIQuarryMenu: Container slots + Slot.Section + ClientPacketDistributor
+- SimplequarriesModScreens: DependentDeferredRegister.createMenuScreens
+- SimplequarriesModBlockEntities: Capabilities.Item.BLOCK + WorldlyContainerWrapper
+- *QuarryBlock/*BlockEntity: BlockSoundSets, EnumProperty<Direction>, PushReaction.IMMOVEABLE, ValueInput/ValueOutput
+- SimplequarriesModVariables: SavedDataType + Codec
+- Added QuarryInvHelper.java, removed Tuple<Runnable,Integer>, fixed SmeltingRecipe.assemble(input)
+- pack.mcmeta, neoforge.mods.toml, assets/simplequarries/items/*.json

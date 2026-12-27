@@ -1,0 +1,128 @@
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/.decompiled_ok" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/.decompiled_ok"
+deleted file mode 100644
+index 219916f..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/.decompiled_ok"	
++++ /dev/null
+@@ -1,2 +0,0 @@
+-source=appliedsticks-26.4.1-3.0.0.jar
+-java_files=10
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/META-INF/MANIFEST.MF" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/META-INF/MANIFEST.MF"
+deleted file mode 100644
+index 59499bc..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/META-INF/MANIFEST.MF"	
++++ /dev/null
+@@ -1,2 +0,0 @@
+-Manifest-Version: 1.0
+-
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/META-INF/neoforge.mods.toml" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/META-INF/neoforge.mods.toml"
+deleted file mode 100644
+index 6fa8ea2..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/META-INF/neoforge.mods.toml"	
++++ /dev/null
+@@ -1,26 +0,0 @@
+-modLoader="javafml" #mandatory
+-loaderVersion="[4,)" #mandatory This is typically bumped every Minecraft version by Forge. See our download page for lists of versions.
+-license="MIT"
+-[[mods]] #mandatory
+-modId="appliedsticks" #mandatory
+-version="3.0.0"
+-displayName="Applied Construction Sticks" #mandatory
+-authors="benbenlaw" #optional
+-iconFile="logo.png" #optional
+-bannerFile="logo.png" #optional
+-description='''Connecting Construction Sticks to AE2.'''
+-
+-[[dependencies."appliedsticks"]] #optional
+-# the modid of the dependency
+-modId="neoforge" #mandatory
+-type="required" #mandatory
+-versionRange="[26.4.1.3-beta,)" #mandatory
+-ordering="NONE"
+-side="BOTH"
+-
+-[[dependencies."appliedsticks"]]
+-modId="minecraft"
+-type="required"
+-versionRange="[26.4.1]"
+-ordering="NONE"
+-side="BOTH"
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/assets/appliedsticks/lang/en_us.json" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/assets/appliedsticks/lang/en_us.json"
+deleted file mode 100644
+index fd6722d..0000000
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/assets/appliedsticks/lang/en_us.json"	
++++ /dev/null
+@@ -1,4 +0,0 @@
+-{
+-  "tooltip.appliedsticks.unlinked": "Can be connected to an AE2 network by placing inside a Wireless Access Point",
+-  "tooltip.appliedsticks.linked": "Linked - AE2:"
+-}
+\ No newline at end of file
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/com/benbenlaw/appliedsticks/event/ClientEvents.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-appliedsticks\\src\\main\\java/com/benbenlaw/appliedsticks/event/ClientEvents.java"
+index a62a490..c012494 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/com/benbenlaw/appliedsticks/event/ClientEvents.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-appliedsticks\\src\\main\\java/com/benbenlaw/appliedsticks/event/ClientEvents.java"	
+@@ -24,6 +24,7 @@ import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.util.ARGB;
+ import net.minecraft.world.entity.player.Player;
++import net.minecraft.world.item.Item;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.BlockHitResult;
+@@ -33,15 +34,27 @@ import net.neoforged.bus.api.EventPriority;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+ import net.neoforged.neoforge.client.CustomBlockOutlineRenderer;
++import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+ import net.neoforged.neoforge.client.event.ExtractBlockOutlineRenderStateEvent;
+ import net.neoforged.neoforge.event.entity.player.ItemTooltipEvent;
+ 
+ @EventBusSubscriber(modid = "appliedsticks", value = Dist.CLIENT)
+ class ClientEvents {
++   private static final TagKey<Item> CONSTRUCTION_STICKS_TAG = TagKey.create(
++      Registries.ITEM, Identifier.fromNamespaceAndPath("constructionstick", "construction_sticks")
++   );
+    private static StickJob stickJob;
+    private static BlockHitResult lastLinkedTarget;
+    public static Set<BlockPos> undoBlocks;
+ 
++   @SubscribeEvent
++   public static void onClientLogout(ClientPlayerNetworkEvent.LoggingOut event) {
++      stickJob = null;
++      lastLinkedTarget = null;
++      undoBlocks = null;
++      ClientStickJobHandler.clear();
++   }
++
+    @SubscribeEvent
+    public static void tooltipEvent(ItemTooltipEvent event) {
+       ItemStack stack = event.getItemStack();
+@@ -61,8 +74,7 @@ class ClientEvents {
+             upgradesIndex--;
+          }
+ 
+-         if (!stack.has(AEComponents.WIRELESS_LINK_TARGET)
+-            && stack.is(TagKey.create(Registries.ITEM, Identifier.parse("constructionstick:construction_sticks")))) {
++         if (!stack.has(AEComponents.WIRELESS_LINK_TARGET) && stack.is(CONSTRUCTION_STICKS_TAG)) {
+             lines.add(upgradesIndex++, Component.translatable("tooltip.appliedsticks.unlinked").withStyle(ChatFormatting.AQUA));
+          } else {
+             GlobalPos globalPos = (GlobalPos)stack.get(AEComponents.WIRELESS_LINK_TARGET);
+@@ -143,11 +155,13 @@ class ClientEvents {
+                double d0 = this.camera.position().x();
+                double d1 = this.camera.position().y();
+                double d2 = this.camera.position().z();
++               int color = ARGB.colorFromFloat(0.4F, colorR, colorG, colorB);
++               boolean translucent = renderState.isTranslucent();
+ 
+                for (BlockPos block : blocks) {
+                   AABB aabb = new AABB(block).move(-d0, -d1, -d2);
+                   collector.submitShapeOutline(
+-                     poseStack, Shapes.create(aabb), RenderTypes.lines(), ARGB.colorFromFloat(0.4F, colorR, colorG, colorB), 2.0F, renderState.isTranslucent()
++                     poseStack, Shapes.create(aabb), RenderTypes.lines(), color, 2.0F, translucent
+                   );
+                }
+ 
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/logo.png" "b/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/logo.png"
+deleted file mode 100644
+index 5a86dfd..0000000
+Binary files "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\appliedsticks\\decompiled/logo.png" and /dev/null differ

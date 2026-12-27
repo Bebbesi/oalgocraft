@@ -1,0 +1,44 @@
+Create: Power Grid (powergrid 0.6.2-mc26.4) — Key Port & Fix Summary
+=====================================================================
+
+1. Metadata & Packaging
+   - gradle.properties: mod_id=powergrid, mod_name=Create: Power Grid, mod_version=0.6.2-mc26.4, mod_group=org.patryk3211.powergrid
+   - build.gradle: compileOnly wired against Create-Suite-26.4, JEI-Suite-26.4, SharedLibs-Suite-26.4, Registrate-MC26.4-1.6.0+nknown.jar, sable-companion-common-1.21.1-1.6.0.jar, ejml-{core,ddense,dsparse}-0.44.0.jar; --release 25
+   - META-INF/neoforge.mods.toml: modId="powergrid", authors, license="Apache-2.0", logoFile, accessTransformers, deps neoforge/minecraft/architectury/create (+optional sable), 3 mixin configs
+   - META-INF/accesstransformer.cfg: GuiGraphics -> GuiGraphicsExtractor
+   - Removed stale META-INF/jars/mixinextras-neoforge-0.3.5.jar and unused META-INF/jars/ejml-simple-0.44.0.jar (updated META-INF/jarjar/metadata.json)
+
+2. Platform Entrypoints Restored & @ExpectPlatform Wired
+   - Copied 46 core NeoForge platform files from sources/power-grid/repo/forge/src/main/java/ (skipping absent-mod compat: cc, cold_sweat, tfmg, tis3d, CookingPot/Skillet mixins)
+   - Stripped Fabric @Environment/@EnvType annotations (52 files) and wired all 18 @ExpectPlatform files directly to *Impl classes (stubbed DataProviderUtility to Registrate 1.6.0 generators)
+   - PowerGridImpl: scoped client init to FMLEnvironment.getDist() == Dist.CLIENT, removed absent-mod compat calls/gatherData/COMMAND_ARGUMENT_TYPES/DataPackRegistryEvent, updated capabilities to Capabilities.Item.BLOCK / Capabilities.Energy.BLOCK
+   - ItemDisplay: removed client ItemRenderer/BlockStateModel static initializer from common code
+   - PowerGridClientImpl & PowerGridClient: migrated ModelEvent removal, RegisterParticleGroupsEvent, ClientRawInputEvent (KeyEvent/MouseButtonInfo)
+   - AbstractPowerGridRegistrate & ComponentRegistry: .location()->.identifier(), .registryOrThrow()->.lookupOrThrow()
+
+3. Bulk MC 26.4 / Create 6.0.11 / Catnip / Ponder Remaps
+   - Remapped 36 Catnip/Ponder/Create imports across 184 files (net.createmod.catnip.api.*, net.createmod.ponder.api.client.*/impl.client.*, ConfigBase, CachedBuffers, TriState, Identifier)
+   - Remapped 59 files for MC 26.4 packages: advancements.{triggers,predicates}, BlockAndTintGetter, rendertype.RenderType, ContainerInput, util.Util, Material, BlockModelRotation, ModelState, FaceBakery, ItemTransforms, LightCoordsUtil, DirectionProperty->EnumProperty<Direction>, stripped @MethodsReturnNonnullByDefault/@NonnullType
+   - ModdedBlocks & ModdedItems: wrapped/stripped redundant Registrate datagen calls (.blockstate/.model/.loot/.addLayer), BlockSoundSets.NETHERITE_BLOCK, Blocks.LIGHTNING_ROD.weathering().unaffected()
+   - Advancements: CriterionTriggerBase extends SimpleCriterionTrigger, SimplePowerGridTrigger uses Holder<LootItemCondition> + MapCodec.unit, PGAdvancementBehaviour UUID via string, PowerGridAdvancement uses sp.level().getServer()
+   - InteractionResultHolder<ItemStack> -> InteractionResult; added utility/ResultHolder<T> for WireItem/ISocketElectric/IAcceptCord/ICordPlacementHandler
+   - Commands & Permissions: cs.permissions().hasPermission(Permissions.COMMANDS_*), ClickEvent.RunCommand
+   - ModdedConfigsImpl: COMMON->LOCAL, SERVER->SYNCED; ModdedFluidsImpl: Registrate 1.6.0 fluid API (no FluidType); ModdedKeys/ModdedKeysImpl: InputConstants + KeyMapping.Category; ModdedPackets: String protocol version; ModIcons: BindableTexture.getId(), GuiPipeline.TEXTURED, RenderTypes.text; ModdedRenderLayers: RenderTypes.*
+   - Lang & Unit & CustomDisplayBehaviour: return CreateLang.CreateLangBuilder (restores .forGoggles support across electricity/circuits/kinetics)
+   - IMultiScreenHandlerFactory: replaced ExtendedMenuProvider with MenuProvider.writeClientSideData
+   - Zero GL/GLFW/GlStateManager/RenderSystem: removed from PlacementOverlay, TransformerWindingScreen, ClientWireInteractions, TextFieldPropertyWidget, ModdedKeys, ModIcons, circuits/gui/*, kinetics/punchcard/*
+
+4. Parallel Package Migrations
+   - electricity/ (~120 files, pg-elec): Transfer API (EnergyHandler/SnapshotJournal/Capabilities.Energy/Fluid), DyeColorCompat, particles/sounds, UI (GuiGraphicsExtractor/0xFF alpha/Matrix3x2fStack/GuiPipeline.TEXTURED), EntityRenderState + CreateSubmitNodeBufferSource renderers, BaseWireEntity/HangingWireEntity/BlockWireEntity/CordEntity ValueInput/ValueOutput/hurtServer/kill(ServerLevel)/interact(3-arg), SavedDataType, Block/NBT/Math.clamp/Vec3.atCenterOf/getRandom fixes
+   - circuits/ (49 files, pg-circuits): Component properties, CircuitBoardBlock (disambiguated Orientation, openMenu+writeClientSideData), IncompleteCircuitItem, CircuitSchematic, 17 components (LabelComponent Font.prepareText), editor/GUI screens (GuiGraphicsExtractor, 0xFF alpha, SDL3 1-based mouse)
+   - equipment/ (30 files, pg-equip): PGToolMaterials/SawItem/DrillItem/ElectroBatonItem (ToolMaterial + Item.Properties.sword/axe/pickaxe), ZincArmorMaterial/PortableBatteryItem (equipment.ArmorMaterial), BoostRecipe/ItemBoostUtilsImpl (RecipeWrapper/ItemStacksResourceHandler), ZapProjectileEntity/Renderer (EntityRenderState), Drill/SawItemRenderer (SubmitNodeCollector), Multimeter/Thermometer/LightningRodMovementBehaviour
+   - kinetics/ + general/ + compat/ + ponder/ (62 files, pg-kinetics): JEI 32.4 compat, CeilingTileBlock/SolarBE, PunchCardReaderBlockEntityImpl (ResourceHandler<ItemResource>/CombinedResourceHandler), PunchCard UI (SDL3/GuiPipeline.TEXTURED), Winding/Rotor/Generator/Plotter/Rheostat/Variac, Ponder scene.getLevel() + WireElement/InvisibleWireElement 8-arg renderLast + MagnetScenes
+
+5. Mixin Audit (3 configs, JAVA_25, no refmap, 0 interface targets)
+   - Removed: HeatableBlockEntityMixin (FD interface), sable.SubLevelAssemblerMixin (absent), simulated.GimbalSensorScrollMixin (absent), client.RenderBuffersMixin (Vulkan removed MultiBufferSource.immediateWithBuffers)
+   - Updated: ArmInteractionPointMixin (ResourceHandler/TransferHelper.insertItem), BasinRecipeMixin (ResourceHandler<ItemResource>), PlayerDrillMixin (getDestroySpeed(BlockState,BlockPos)F, isClientSide()), SheepMixin (animal.sheep.Sheep, ServerLevel hurtServer/spawnAtLocation), FanProcessingMixin (getIntOr), RecipeApplierMixin (Optional CompoundTag), EntityMixin (getRandom), BlockStateBaseMixin (TRY_WITH_EMPTY_HAND), ComplexEntityRaycastMixin (Math.clamp)
+   - Verified via javap against live Create-Suite-26.4.jar & minecraft-patched-26.4.0.32-beta.jar: AirCurrent, ArmBlockEntity, BeltDeployerCallbacks, ChuteBlockEntity (calculatePush(int)), FanProcessing, FluidPropagator, KineticBlockEntity, RecipeApplier, SoundEntryBuilder, BlueprintOverlayRenderer, ValueSettingsScreen, ChunkMap.entityMap, ChunkMap$TrackedEntity.seenBy, ServerLevel.findLightningTargetAround, ProjectileUtil.getEntityHitResult, Entity.thunderHit
+
+6. Data Schema (MC 26.4 Gate 3 readiness)
+   - Migrated all 74 data/powergrid/loot_table/blocks/*.json from legacy conditions/functions to MC 26.4 condition/modifier/type/match_block schema.
+   - Verified 0 legacy plural dirs, 0 worldgen errors, 0 bad JSON, 0 recipe_unlocked "recipe" errors, 0 neoforge:item_exists / neoforge:false conditions.

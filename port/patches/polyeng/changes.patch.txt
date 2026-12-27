@@ -1,0 +1,10 @@
+--- polyeng 0.4.1 -> 0.4.1-mc26.4
+- PolymorphicEnergistics.java: ClientActionKey<Void> ACTION_KEY; FMLEnvironment.getDist() == Dist.CLIENT; isolated ClientInit
+- AEBaseMenuAccessor.java: callSendClientAction(ClientActionKey<Void>)
+- CraftingTermMenuMixin.java: updateCurrentRecipeAndOutput(ServerLevel, boolean); ServerLevel instanceof guards
+- PatternEncodingTermMenuMixin.java: Redirect RecipeAccess.getRecipeFor(Level, RecipeType, RecipeInput); ClientActionKey
+- BaseTerminalWidget.java: ResourceLocation -> Identifier; send ACTION_KEY directly after super.selectRecipe
+- CraftingTerminalWidget.java: cached HAS_AE2WTLIB static final boolean
+- PatternTerminalWidget.java: GuiGraphics -> GuiGraphicsExtractor; mouseClicked(MouseButtonEvent, boolean)
+- polyeng.mixins.json: compatibilityLevel JAVA_25
+- pack.mcmeta & neoforge.mods.toml: MC 26.4 / NF 26.4.0.32-beta / Java 25

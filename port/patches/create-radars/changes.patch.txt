@@ -1,0 +1,41 @@
+Create: Radars 5.1.3-1.21.1 -> 5.1.3-mc26.4 Summary of Changes
+================================================================
+
+1. Build & Metadata
+- Ported from decompiled create_radar-5.1.3-1.21.1.jar (Vineflower) into port_template (removed dev.oalgocraft.port).
+- Compiled strictly with --release 25 (bytecode major 69) using Gradle 9.9.4 + ModDevGradle 2.0.150.
+- Bundled unchanged pure-Java com.happysg.radar.math3 (1,260 classes, major 65, zero MC/NeoForge/LWJGL refs).
+- META-INF/neoforge.mods.toml: loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)", version="5.1.3-mc26.4", required create+createbigcannons, optional sable/simulated/aeronautics/computercraft/etc.
+- pack.mcmeta: min_format=[104,0], max_format=[129,0].
+- Removed obsolete META-INF/mods.toml, META-INF/jarjar/sable-companion-common-1.21.1-1.5.0.jar, and duplicate top-level block/*.png.
+- Stripped UTF-8 BOM from 17 recipes; flattened all 22 crafting/cutting recipes to MC 26.4 string ingredients.
+- Moved data/forge/tags/blocks/relocation_not_supported.json -> data/c/tags/block/relocation_not_supported.json.
+- Generated 26 assets/create_radar/items/*.json item definitions.
+
+2. Excluded Absent Optional Compat & Obsolete Code
+- Removed datagen/, gametest/, compat/cbc_at/, compat/cbcmoreshells/, compat/cbcmw/, compat/vs2/VS2Utils.java, mixin/CBCAT*, mixin/CBCMW*.
+- Retained Sable utilities originally placed under compat/vs2/: PhysicsHandler, SableUtils, VS2ShipVelocityTracker, VSAssemblySuppression.
+- Guarded absent Clockwork PhysBearing*, VanishUtil, EnergyCannonMount, CBCAT/CBCMW/CBCMS hooks cleanly as disabled stubs.
+
+3. Core MC 26.4 / NeoForge 26.4 / Create 6.0.11 Migrations
+- Mechanical: ResourceLocation -> Identifier, Util -> net.minecraft.util.Util, Level.isClientSide -> isClientSide(), .dimension().location() -> .identifier(), ModConfig.Type.SERVER -> SYNCED, Mth.clamp -> Math.clamp, getMin/MaxBuildHeight -> getMin/MaxY, getGameProfile().getName() -> .name(), player.serverLevel() -> player.level(), player.displayClientMessage -> sendOverlayMessage/sendSystemMessage, PacketDistributor.sendToServer -> ClientPacketDistributor.sendToServer, minecraft.screen/setScreen -> minecraft.gui.screen()/setScreen(), Permissions.COMMANDS_GAMEMASTER, ClickEvent.CopyToClipboard / HoverEvent.ShowText, StructureTemplate.load, ResourceManager.listResources.
+- Create 6.0.11 / Catnip / Ponder: Remapped 36 moved imports (ConfigBase -> infrastructure.config.ConfigBase, net.createmod.catnip.api.*, net.createmod.ponder.api.client.*, BaseConfigScreen -> RootConfigScreen / ConfigurationScreen, CreateAbstractSimiScreen, PlacementHelpers/PlacementOffset.placeInLevel, AnimationTickHolder.getRenderTime(), SuperByteBuffer transforms on PoseStack).
+- Registrate 1.6.0: Removed raw casts/arrays in ModBlocks, ModBlockEntityTypes, ModEntityTypes; removed datagen-only blockstate/model/addLayer calls; fixed Properties::noCollision, .visual(...) ordering before .renderer(...), clientTrackingRange/updateInterval.
+- NBT & SavedData: Migrated all CompoundTag Optional/get*Or/getListOrEmpty/keySet()/1-arg contains()/UUIDUtil.CODEC/BlockPos.CODEC across all BEs, items, packets, tracks, configs. Migrated 7 SavedData classes to SavedDataType + Codec.
+- Transfer API: NetworkFiltererBlockEntity uses CreateItemStackHandler (implements ResourceHandler<ItemResource> + legacy .getSlots()); CreateRadar.registerCapabilities uses Capabilities.Item.BLOCK; CannonUtil uses ResourceHandler<ItemResource>.
+- Block/Item/Entity lifecycle: onRemove -> affectNeighborsAfterRemoval / preRemoveSideEffects, ItemInteractionResult -> InteractionResult, InteractionResultHolder -> InteractionResult, neighborChanged with Orientation, appendHoverText 5-arg TooltipDisplay signature, EntityTypes.PARROT.
+
+4. Vulkan / SDL3 / Client Rendering & UI (Zero GL/GLFW/GlStateManager/RenderSystem)
+- ModRenderTypes: RenderType.create + RenderSetup.builder + RenderPipelines.entity + ViewOffsetZ / RenderTypes.debugQuads() (zero RenderSystem.texParameter).
+- ModGuiTextures: TextureSetup + GuiPipeline.TEXTURED + UIRenderHelper.drawColoredTexture.
+- ModKeybinds: KeyMapping.Category, Type.KEYBOARD, SDL3 mouse button 1 (not 0).
+- MonitorContactAtlas / Reload: getPixel/setPixel, TextureProvider2d + ExternalTextureProvider, AddClientReloadListenersEvent.
+- Renderers: NetworkFiltererRenderer (extract-submit BlockEntityRenderer + ItemStackRenderState + SubmitNodeCollector), MonitorRenderer (MultiBufferSource, SubmitNodeCollector, setLineWidth(1.0F) on lines), SkyRadarRenderer, JammerRenderer, ControllerShaftRenderer, JammerWaveParticle (SingleQuadParticle).
+- Screens & Widgets: MonitorScreen, ControllerLimitsScreen, PlayerListScreen, ShipListScreen, RadarFilterScreen, IdentificationFilterScreen, AutoTargetScreen, AbstractDataLinkScreen, IDBlockScreen, BinocularOverlay, MonitorButton, DynamicIconButton, ScrollInputPage, SimpleEditBox -> GuiGraphicsExtractor, Matrix3x2fStack, GuiPipeline.TEXTURED, 0xFF alpha on all text colors, SDL3 1-based MouseButtonEvent / KeyEvent / CharacterEvent.
+- Dedicated server safety: ModPartials.init() and clientTick moved to clientInit; ModClient handles particle providers & config screen.
+
+5. Mixin Audit (create_radar.mixins.json: JAVA_25, no refmap, 16 common, 0 client, 0 interface targets)
+- Updated CompassItemMixin (5-arg inventoryTick with ServerLevel & EquipmentSlot).
+- Updated FireworkRocketEntityMixin ((Object)this casts, explode(ServerLevel)).
+- Updated CreateRadarMixinDiagnosticsPlugin (FMLLoader.getCurrent().getLoadingModList(), gated Simulated* mixins on "simulated").
+- All 16 mixins javap-verified against live MC 26.4, Create 6.0.11, CBC 5.11.7, Sable 2.0.7, and Simulated 1.3.2.

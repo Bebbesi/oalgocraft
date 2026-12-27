@@ -1,0 +1,3 @@
+--- lava_generator 1.0.1-neoforge-1.21.1 -> 1.0.1-mc26.4
+- Replaced MCreator boilerplate with clean Transfer API infinite lava generator (Capabilities.Fluid.BLOCK + ResourceHandler<FluidResource>)
+- Converted recipe to flat strings, added items/*.json, updated pack.mcmeta & neoforge.mods.toml

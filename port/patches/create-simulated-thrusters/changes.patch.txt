@@ -1,0 +1,10 @@
+create-simulated-thrusters (create_simulated_thrusters 1.0.1) -> MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Sable 2.0.7 / Java 25
+- META-INF/neoforge.mods.toml, pack.mcmeta, create_simulated_thrusters.mixins.json (JAVA_25), items/*.json (2), recipe/*.json (7 flattened)
+- CreateSimulatedThrusters.java: Identifier, BlockSoundSets.METAL, Type.LOCAL, Registrate builder cleanup, displayItems
+- Config.java: removed EventBusSubscriber.Bus
+- BlazeThrusterBlock.java, BlazeThrusterBlockEntity.java: InteractionResult, isClientSide(), typeHolder(), get*Or(), Math.clamp, removed CODEC
+- ThrusterParticleEmitter.java: 12-arg ServerLevel.sendParticles + ThrusterPlumeParticleData import
+- ThrusterPlumeParticleData.java: Vector3fc -> Vector3f StreamCodec map
+- ThrusterPlumeParticle.java: Math.clamp, getLayer() SingleQuadParticle.Layer.TRANSLUCENT_TERRAIN, 9-arg createParticle
+- ClientModEvents.java: @Mod(dist=CLIENT) DependentDeferredRegister for ParticleProviders & BlockEntityRenderers
+- BlazeThrusterRenderer.java, RedstoneThrusterRenderer.java: SafeBlockEntityRenderer/renderSafe, MultiBufferSource, CachedBuffers, AtlasManager, RenderTypes.cutoutMovingBlock()

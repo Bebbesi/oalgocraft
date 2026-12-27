@@ -1,0 +1,136 @@
+hostileneuralnetworks (hostilenetworks 7.1.0) -> MC 26.4 / NeoForge 26.4.0.32-beta / Java 25 (major 69)
+====================================================================================================
+
+build.gradle
+  + compileOnly name: 'Jade-mc26.4-NeoForge-26.4.1'
+  + options.compilerArgs.addAll(['-Xmaxerrs', '500'])
+
+src/main/java/dev/shadowsoffire/hostilenetworks/HostileClient.java
+  - RegisterGuiLayersEvent / RegisterMenuScreensEvent / EntityRenderersEvent.RegisterRenderers /
+    RegisterColorHandlersEvent.ItemTintSources / RegisterItemModelsEvent
+  + RegisterHudLayersEvent (HudLayer)
+  + RegisterEvent -> ClientRegistries.MENU_SCREEN, ClientRegistries.BLOCK_ENTITY_RENDERER,
+    ClientRegistries.ITEM_TINT_SOURCE_TYPE, ClientRegistries.ITEM_MODEL_TYPE
+  ~ RegisterPictureInPictureRenderersEvent: 0-arg supplier for GhostEntityPipRenderer
+  ~ Minecraft.getInstance().screen -> Minecraft.getInstance().gui.screen()
+
+src/main/java/dev/shadowsoffire/hostilenetworks/HostileEvents.java
+  ~ PlayerInteractEvent.EntityInteractSpecific -> PlayerInteractEvent.EntityInteract
+
+src/main/java/dev/shadowsoffire/hostilenetworks/HostileNetworks.java
+  ~ Tabs.HNN_TAB.getKey() -> Tabs.HNN_TAB.unwrapKey().orElseThrow()
+  ~ GatherDataEvent.Client: e.addProvider(out -> new BlockTagProvider(out, e.registries()));
+    note LootProvider/HNNRecipeProvider updated to MC 26.4 SingleRegistryBootstrap (runtime JSON already packaged)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/block/{DataCenter,DataCenterIOPort,LootFab,SimChamber}Block.java
+  - Removed obsolete @Override protected MapCodec codec() and unused MapCodec import
+
+src/main/java/dev/shadowsoffire/hostilenetworks/client/DataCenterRenderer.java
+  - ShapeRenderer.renderShape(...)
+  + collector.submitShapeOutline(pose, Shapes.create(state.outline), RenderTypes.lines(), OUTLINE_COLOR, 1.0F, false)
+  ~ pose.mulPose(Axis.YP.rotationDegrees(slot.spin())) -> pose.rotateDegrees(Axis.YP, slot.spin())
+
+src/main/java/dev/shadowsoffire/hostilenetworks/client/DeepLearnerHudRenderer.java
+  ~ implements GuiLayer -> implements HudLayer
+  ~ render(GuiGraphicsExtractor, DeltaTracker) -> render(GuiGraphicsExtractor)
+  ~ mc.screen -> mc.gui.screen()
+
+src/main/java/dev/shadowsoffire/hostilenetworks/client/item/DataModelGhostRenderer.java
+  ~ pose.mulPose(Axis.*.rotationDegrees(...)) -> pose.rotateDegrees(Axis.*, ...)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/client/ghost/GhostCollector.java
+  ~ Updated OrderedSubmitNodeCollector overrides to MC 26.4 signatures (UvMapping, ItemQuads,
+    submitShapeOutline, submitTextBackground, submitCrumblingOverlay, submitQuadParticleGroup,
+    submitGizmoPrimitives, submitMovingBlock, submitBreakingBlockModel, submitNameTag)
+  ~ RenderTypes.entityTranslucentCullItemTarget(texture) -> RenderTypes.entityTranslucentCull(texture)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/client/ghost/GhostEntityPipRenderer.java
+  ~ super(bufferSource) -> super()
+  ~ renderToTexture(GhostEntityRenderState, PoseStack, SubmitNodeCollector)
+  ~ gameRenderer.lighting().setupFor(Lighting.Entry.ENTITY_IN_UI)
+  ~ poseStack.rotate(state.rotation())
+
+src/main/java/dev/shadowsoffire/hostilenetworks/client/ghost/GhostVertexConsumer.java
+  + setUv3(float u, float v)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/command/GenerateModelCommand.java
+  + static suggestStrings(Stream<String>, SuggestionsBuilder) replacing SharedSuggestionProvider.suggest
+  ~ Commands.LEVEL_GAMEMASTERS -> CommandPermissionLevels.LEVEL_GAMEMASTERS
+  ~ c.getArgument("max_stack_size", Integer.class).floatValue()
+
+src/main/java/dev/shadowsoffire/hostilenetworks/command/GiveModelCommand.java
+  ~ GenerateModelCommand.suggestStrings replacing SharedSuggestionProvider.suggest
+  ~ Commands.LEVEL_GAMEMASTERS -> CommandPermissionLevels.LEVEL_GAMEMASTERS
+  ~ serverplayer.drop(stack, false, Prediction.SERVER_ONLY)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/data/BlockAttunement.java
+  ~ net.minecraft.advancements.criterion.BlockPredicate -> net.minecraft.advancements.predicates.BlockPredicate
+
+src/main/java/dev/shadowsoffire/hostilenetworks/data/EntityAttunement.java
+  ~ net.minecraft.advancements.criterion.EntityPredicate -> net.minecraft.advancements.predicates.entity.EntityPredicate
+
+src/main/java/dev/shadowsoffire/hostilenetworks/data/BlockDataModel.java
+  ~ SoundType -> BlockSoundSet; defaultBlockState().getSounds(level); breakSound().map(...)
+  ~ EntityType.ITEM -> EntityTypes.ITEM
+
+src/main/java/dev/shadowsoffire/hostilenetworks/datagen/BlockTagProvider.java
+  ~ super(output, lookup)
+  ~ Tags.Blocks.OBSIDIANS -> Tags.BlockItems.OBSIDIANS.block()
+  ~ Blocks.BLACK_STAINED_GLASS -> BuiltInRegistries.BLOCK.getResourceKey(Blocks.STAINED_GLASS.black()).orElseThrow()
+  ~ Hostile.Blocks.DATA_CENTER_IO_PORT.value() -> Hostile.Blocks.DATA_CENTER_IO_PORT.unwrapKey().orElseThrow()
+
+src/main/java/dev/shadowsoffire/hostilenetworks/datagen/HNNRecipeProvider.java
+  ~ Constructor -> (BootstrapContext<Recipe<?>>, BootstrapContext<Advancement>)
+  ~ genRecipes(RecipeOutput) (1-arg)
+  ~ Tags.Items.{OBSIDIANS,GLASS_PANES} -> Tags.BlockItems.{OBSIDIANS,GLASS_PANES}.item()
+  ~ Items.BLACK_STAINED_GLASS -> Items.STAINED_GLASS.black()
+
+src/main/java/dev/shadowsoffire/hostilenetworks/datagen/LootProvider.java
+  ~ LootTableProvider(Set<ResourceKey<LootTable>>, List<SubProviderEntry>)
+  ~ BlockLoot(LootTableSubProvider.Context)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/gui/DataCenterFabConfigScreen.java
+  ~ popGuiLayer() -> gui.popScreenLayer()
+  ~ 1-arg extractBackground/extractRenderState; btnLeft/btnRight.setVisible(...)
+  ~ SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/gui/DataCenterScreen.java
+  ~ 1-arg extractBackground/extractLabels/extractRenderState + renderCustomTooltips
+  ~ Mth.clamp(int,int,int) -> Math.clamp(int,int,int)
+  ~ Replaced String.format(Locale.ROOT, "%.1f", ...) with formatTenths(int)
+  ~ pushGuiLayer -> gui.pushScreenLayer
+  ~ SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/gui/DeepLearnerMenu.java
+  ~ Added Slot.Section args to Slot / ResourceHandlerSlot / LockedSlot constructors
+
+src/main/java/dev/shadowsoffire/hostilenetworks/gui/DeepLearnerScreen.java
+  ~ 1-arg extractBackground/extractLabels; btnLeft/btnRight.setVisible(...)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/gui/FabDirectiveScreen.java
+  ~ 1-arg extractBackground
+
+src/main/java/dev/shadowsoffire/hostilenetworks/gui/LootFabScreen.java
+  ~ 1-arg extractRenderState/extractLabels/extractBackground + renderCustomTooltips
+  ~ btnLeft/btnRight.setVisible(...)
+  ~ SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK)
+
+src/main/java/dev/shadowsoffire/hostilenetworks/gui/SimChamberScreen.java
+  ~ 1-arg extractRenderState/extractLabels/extractBackground/extractWidgetRenderState + renderCustomTooltips
+
+src/main/java/dev/shadowsoffire/hostilenetworks/item/BlankDataModelItem.java
+  ~ ChatFormatting.{WHITE,GOLD}.getColor() -> TextColor.{WHITE,GOLD}.getValue()
+
+src/main/java/dev/shadowsoffire/hostilenetworks/item/DeepLearnerItem.java
+  ~ Provider overrides writeClientSideData(AbstractContainerMenu, RegistryFriendlyByteBuf)
+  ~ Removed 2-arg openMenu calls
+
+src/main/java/dev/shadowsoffire/hostilenetworks/net/OpenDeepLearnerPayload.java
+  ~ Removed 2-arg openMenu call
+
+src/main/java/dev/shadowsoffire/hostilenetworks/tile/{DataCenterIOPort,DataCenter,LootFab}TileEntity.java
+  ~ getUpdateTag(HolderLookup.Provider) -> getUpdateTag(HolderGetter.Provider)
+  ~ Mth.clamp(int,int,int) -> Math.clamp(int,int,int) (DataCenterTileEntity, LootFabTileEntity)
+
+src/main/resources/assets/hostilenetworks/lang/pt_br.json
+  ~ Line 130: added missing trailing comma after "hostilenetworks.fail.cannot_train"

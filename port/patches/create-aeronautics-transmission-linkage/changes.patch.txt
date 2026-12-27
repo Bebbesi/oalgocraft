@@ -1,0 +1,113 @@
+Create Aeronautics: Transmission & Linkage (aeronautics_utility_objects 0.2.9) -> MC 26.4 Port Summary
+====================================================================================================
+
+Pre-existing setup (before bb-linkage):
+- Project scaffolded from port_template/ (no dev.oalgocraft.port leftover)
+- org.gradle.daemon=false, -Xmx3G, compileOnly files(...) wired to aero-deps + Create-Suite + JEI-Suite + Registrate + sable-companion
+- pack.mcmeta updated to min_format [104,0], max_format [129,0]
+- META-INF/neoforge.mods.toml updated for javafml [13,), neoforge [26.4.0-beta,), minecraft [26.4,26.5)
+- 13 assets/aeronautics_utility_objects/items/*.json created
+- 41 recipe ingredients flattened to MC 26.4 string format
+- aeronautics_utility_objects.mixins.json set to compatibilityLevel JAVA_25, obsolete BlockRenderDispatcherMixin removed
+- Initial bulk remap applied across 43 files
+
+Changes applied by bb-linkage:
+
+1. Dead Mixin Removal:
+   - Deleted src/main/java/com/enxv/aerouniversaljoint/mixin/BlockRenderDispatcherMixin.java
+
+2. Ponder & Catnip 26.4 Package Remap (16 files):
+   - net.createmod.catnip.gui.UIRenderHelper -> net.createmod.catnip.api.client.gui.UIRenderHelper
+   - net.createmod.catnip.math.Pointing -> net.createmod.catnip.api.math.Pointing
+   - net.createmod.ponder.api.PonderPalette -> net.createmod.ponder.api.client.PonderPalette
+   - net.createmod.ponder.api.element.* -> net.createmod.ponder.api.client.element.*
+   - net.createmod.ponder.api.level.PonderLevel -> net.createmod.ponder.api.client.level.PonderLevel
+   - net.createmod.ponder.api.registration.* -> net.createmod.ponder.api.client.registration.*
+   - net.createmod.ponder.api.scene.* -> net.createmod.ponder.api.client.scene.*
+   - net.createmod.ponder.foundation.PonderIndex -> net.createmod.ponder.api.client.PonderIndex
+   - net.createmod.ponder.foundation.PonderScene -> net.createmod.ponder.api.client.scene.PonderScene
+   - net.createmod.ponder.foundation.element.* -> net.createmod.ponder.impl.client.element.*
+   - net.createmod.ponder.foundation.instruction.Fade*Instruction -> net.createmod.ponder.impl.client.instruction.Fade*Instruction
+   - net.createmod.ponder.foundation.instruction.PonderInstruction -> net.createmod.ponder.api.client.instruction.PonderInstruction
+   - net.createmod.ponder.foundation.ui.PonderUI -> net.createmod.ponder.impl.client.gui.PonderUI
+
+3. Registration, Entrypoint & Startup Safety:
+   - AeroUniversalJointMod.java: FMLEnvironment.dist -> FMLEnvironment.getDist()
+   - ModBlocks.java: SoundType -> BlockSoundSets import; explicit Properties.setId(ResourceKey.create(Registries.BLOCK, id)) via register(name, id -> ...)
+   - ModItems.java: explicit Properties.setId(ResourceKey.create(Registries.ITEM, id)) and useBlockDescriptionPrefix() for BlockItems via register(name, id -> ...)
+   - ModBlockEntities.java: BlockEntityType.Builder.of(...).build(null) -> new BlockEntityType<>(...)
+   - AeroUniversalJointClient.java: replaced removed EntityRenderersEvent.RegisterRenderers & RegisterMenuScreensEvent with DependentDeferredRegister.createBlockEntityRenderers / createMenuScreens
+
+4. GUI / Screens / Ponder Overlays (Vulkan & SDL3):
+   - DampingStressBearingScreen.java, UniversalJointScreen.java, HydraulicConnectionHeadScreen.java:
+     - Pass width/height to super(menu, inv, title, width, height) (imageWidth/imageHeight are final in MC 26.4)
+     - Track dynamic panelHeight/panelTop in HydraulicConnectionHeadScreen for brass hinge head
+     - Override extractRenderState(GuiGraphicsExtractor) and extractLabels(GuiGraphicsExtractor)
+     - Use graphics.mouseX()/mouseY() and graphics.setTooltipForNextFrame(...)
+     - Use MouseButtonEvent with SDL3 1-based event.isLeftMouse() / event.x() / event.y()
+     - Use graphics.text(...) with explicit 0xFF alpha on all text colors
+     - Updated UIRenderHelper.drawStretched / drawCropped to 6-arg overloads (no z parameter)
+   - HydraulicConnectionHeadSettingsRenderer.java:
+     - graphics.text(...) with explicit 0xFF alpha on all text colors (including warning lerpRgb)
+     - FontDescription.Resource(MODE_FONT) for Style.withFont(...)
+     - Updated UIRenderHelper.drawStretched / drawCropped calls
+   - HydraulicSettingsOverlayElement.java:
+     - Matrix3x2fStack API: pushMatrix(), translate(float, float), scale(float, float), popMatrix()
+
+5. World Rendering, BlockEntity Renderers & Ponder Elements:
+   - ConnectionPreviewRenderer.java:
+     - RenderLevelStageEvent.AfterTranslucentBlocks
+     - DefaultSuperRenderTypeBuffer.getInstance() + RenderTypes.translucentMovingBlock()
+     - LightCoordsUtil.FULL_BRIGHT, event.getLevelRenderState().cameraRenderState.pos, minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true)
+     - hit.getDirection().getUnitVec3i(), level.dimension().identifier()
+   - HydraulicRodTargeting.java:
+     - RenderLevelStageEvent.AfterOpaqueFeatures
+     - DefaultSuperRenderTypeBuffer.getInstance() + RenderTypes.lines()
+     - Added VertexConsumer.setLineWidth(1.0F) on every line vertex for Vulkan POSITION_COLOR_NORMAL_LINE_WIDTH
+   - HydraulicRodElement.java & UniversalJointLinkElement.java:
+     - Updated AnimatedSceneElementBase.renderLast signature to (PonderLevel, SuperRenderTypeBuffer, SubmitNodeCollector, Camera, CameraRenderState, PoseStack, float, float)
+     - RenderTypes.cutoutMovingBlock(), LightCoordsUtil.FULL_BRIGHT
+   - DampingStressBearingRenderer.java & HydraulicRegulatorRenderer.java:
+     - RenderType.cutoutMipped() -> RenderTypes.cutoutMovingBlock()
+   - HydraulicConnectionHeadRenderer.java & UniversalJointRenderer.java:
+     - RenderType.cutoutMipped() -> RenderTypes.cutoutMovingBlock()
+     - shouldRenderOffScreen(BE) -> shouldRenderOffScreen()
+     - Replaced removed SuperByteBuffer fluent transforms with PoseStack pushPose/translate/rotate(Quaternionf)/rotate(Axis.YP.rotation)/scale/popPose helper
+   - DirectionalValueBoxTransform.java:
+     - poseStack.mulPose(...) -> poseStack.rotate(...)
+
+6. Blocks, Items, Menus, NBT, Networking & Misc MC 26.4 APIs:
+   - HydraulicConnectionHeadBlock.java, HydraulicHingeHeadBlock.java, HydraulicHingeLinkBlock.java:
+     - Removed obsolete CODEC / codec() overrides
+     - Fixed getOcclusionShape(BlockState) signature
+     - Replaced InteractionResult.SKIP_DEFAULT_BLOCK_INTERACTION with PASS
+     - Removed duplicate InteractionResult import
+   - UniversalJointBlock.java & DampingStressBearingBlock.java:
+     - Removed duplicate InteractionResult imports, fixed getOcclusionShape(BlockState)
+     - Replaced 2-arg player.openMenu(be, pos) with player.openMenu(be)
+   - DampingStressBearingBlockEntity.java, UniversalJointBlockEntity.java, HydraulicConnectionHeadMenu.java:
+     - Implemented IMenuProviderExtension#writeClientSideData(AbstractContainerMenu, RegistryFriendlyByteBuf)
+   - DampingStressBearingBlockEntity.java:
+     - CompoundTag Optional getters -> getIntOr / getBooleanOr / getString(...).orElse(null)
+     - chunk.getMinSection() -> chunk.getMinSectionY()
+     - BuiltInRegistries.BLOCK.get(id) -> getValue(id)
+   - DampingOutputKinetics.java:
+     - tag.getFloat(...) -> tag.getFloatOr(..., 0.0F)
+   - HydraulicConnectionHeadBlockEntity.java & UniversalJointBlockEntity.java:
+     - CompoundTag.contains(k, type) -> contains(k)
+     - CompoundTag.getInt/Boolean/Float/Double -> get*Or
+     - NbtUtils.writeBlockPos / readBlockPos -> tag.store/read with BlockPos.CODEC
+     - putUUID / getUUID / hasUUID -> tag.store/read with UUIDUtil.CODEC
+   - All 6 Item classes (DampingStressBearingBlockItem, HydraulicConnectionHeadBlockItem, HydraulicRegulatorBlockItem, HydraulicRodItem, UniversalJointBlockItem, UniversalJointRodItem):
+     - Updated appendHoverText to (ItemStack, TooltipContext, TooltipDisplay, Consumer<Component>, TooltipFlag)
+   - WrenchRemovalHelper.java:
+     - Removed BlockEvent.BreakEvent (removed in NeoForge 26.4)
+     - placeItemBackInInventory(stack, Prediction.SERVER_ONLY)
+     - state.spawnAfterBreak(serverLevel, pos, ItemStack.EMPTY, true, player)
+   - SyncHydraulicSelectionPayload.java:
+     - buffer.writeResourceLocation / readResourceLocation -> writeIdentifier / readIdentifier
+   - Bulk replacements (13 files):
+     - Mth.clamp(...) -> Math.clamp(...)
+     - PacketDistributor.sendToServer(...) -> ClientPacketDistributor.sendToServer(...)
+     - player.displayClientMessage(msg, true) -> player.sendOverlayMessage(msg)
+     - level.dimension().location() -> level.dimension().identifier()

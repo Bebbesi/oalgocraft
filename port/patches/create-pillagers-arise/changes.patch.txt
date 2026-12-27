@@ -1,0 +1,1 @@
+Migrated ResourceLocation -> Identifier, ModConfig.Type.COMMON -> LOCAL, dynamic pack_format -> 129, 491 NBT generic.* attrs renamed.

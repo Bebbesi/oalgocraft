@@ -1,0 +1,3128 @@
+diff --git a/common/src/main/java/dev/hybridlabs/aquatic/mixin/client/MouseHandlerMixin.java b/common/src/main/java/dev/hybridlabs/aquatic/mixin/client/MouseHandlerMixin.java
+index cab9038..5a18321 100644
+--- a/common/src/main/java/dev/hybridlabs/aquatic/mixin/client/MouseHandlerMixin.java
++++ b/common/src/main/java/dev/hybridlabs/aquatic/mixin/client/MouseHandlerMixin.java
+@@ -63,7 +63,7 @@ public class MouseHandlerMixin {
+         Vec2 rotationDelta = new Vec2(desiredXRot - currentXRot, desiredYRot - currentYRot);
+ 
+         Vec2 scaledRotation =
+-                rotationDelta.normalized().scale(Mth.clamp(rotationDelta.length(), 0, 10) / 10f);
++                rotationDelta.normalized().scale(Math.clamp(rotationDelta.length(), 0f, 10f) / 10f);
+ 
+         localPlayer.setXRot(currentXRot + scaledRotation.x);
+         localPlayer.setYRot(currentYRot + scaledRotation.y);
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BaseAnemoneBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BaseAnemoneBlock.kt
+index c2cc768..2928cb8 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BaseAnemoneBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BaseAnemoneBlock.kt
+@@ -50,7 +50,7 @@ open class BaseAnemoneBlock(settings: Properties) : DirectionalBlock(settings),
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if(state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if(state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun getRenderShape(state: BlockState): RenderShape {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BaseCattailBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BaseCattailBlock.kt
+index d284bc7..2bb406c 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BaseCattailBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BaseCattailBlock.kt
+@@ -95,7 +95,7 @@ open class BaseCattailBlock(settings: Properties) : DoublePlantBlock(settings),
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+@@ -108,7 +108,7 @@ open class BaseCattailBlock(settings: Properties) : DoublePlantBlock(settings),
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BasePapyrusBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BasePapyrusBlock.kt
+index 88a739f..f2eb354 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BasePapyrusBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BasePapyrusBlock.kt
+@@ -95,7 +95,7 @@ open class BasePapyrusBlock(settings: Properties) : DoublePlantBlock(settings),
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+@@ -108,7 +108,7 @@ open class BasePapyrusBlock(settings: Properties) : DoublePlantBlock(settings),
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BellBuoyBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BellBuoyBlock.kt
+index f968d33..e3d4571 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BellBuoyBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BellBuoyBlock.kt
+@@ -50,14 +50,14 @@ open class BellBuoyBlock(settings: Properties) : Block(settings), EntityBlock, S
+     }
+ 
+     override fun getStateForPlacement(ctx: BlockPlaceContext): BlockState {
+-        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource(false)
++        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource()
+         return defaultBlockState()
+             .setValue(WATERLOGGED, waterlogged)
+             .setValue(FACING, ctx.horizontalDirection.clockWise)
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun useWithoutItem(
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BoneWormsBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BoneWormsBlock.kt
+index 56f6e20..44fb57f 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BoneWormsBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BoneWormsBlock.kt
+@@ -70,7 +70,7 @@ class BoneWormsBlock(settings: Properties) : BushBlock(settings), LiquidBlockCon
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun canPlaceLiquid(
+@@ -78,7 +78,7 @@ class BoneWormsBlock(settings: Properties) : BushBlock(settings), LiquidBlockCon
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BubbleNetBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BubbleNetBlock.kt
+index 00c1060..bba7346 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BubbleNetBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BubbleNetBlock.kt
+@@ -5,6 +5,7 @@ import net.minecraft.world.entity.LivingEntity
+ import dev.hybridlabs.hapi.tag.HAPIEntityTags
+ import net.minecraft.core.BlockPos
+ import net.minecraft.core.Direction
++import net.minecraft.core.particles.BubbleColumnUpParticleOptions
+ import net.minecraft.core.particles.ParticleTypes
+ import net.minecraft.server.level.ServerLevel
+ import net.minecraft.sounds.SoundEvent
+@@ -44,7 +45,7 @@ class BubbleNetBlock(settings: Properties): Block(settings), BucketPickup {
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun animateTick(state: BlockState, level: Level, pos: BlockPos, random: RandomSource) {
+@@ -52,8 +53,8 @@ class BubbleNetBlock(settings: Properties): Block(settings), BucketPickup {
+         val y = pos.y.toDouble()
+         val z = pos.z.toDouble()
+ 
+-        level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, x + 0.5, y, z + 0.5, 0.0, 0.04, 0.0)
+-        level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, x + random.nextDouble(), y + random.nextDouble(), z + random.nextDouble(), 0.0, 0.04, 0.0)
++        level.addAlwaysVisibleParticle(BubbleColumnUpParticleOptions.HALF_POP, x + 0.5, y, z + 0.5, 0.0, 0.04, 0.0)
++        level.addAlwaysVisibleParticle(BubbleColumnUpParticleOptions.HALF_POP, x + random.nextDouble(), y + random.nextDouble(), z + random.nextDouble(), 0.0, 0.04, 0.0)
+ 
+         if (random.nextInt(200) == 0) {
+             level.playLocalSound(
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BullKelpBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BullKelpBlock.kt
+index b6cb6e4..6e7fac5 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BullKelpBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BullKelpBlock.kt
+@@ -39,7 +39,7 @@ class BullKelpBlock(settings: Properties) :
+         p1: BlockGetter,
+         p2: BlockPos,
+         p3: BlockState,
+-        p4: Fluid
++        p4: FluidState
+     ): Boolean {
+         return false
+     }
+@@ -63,7 +63,7 @@ class BullKelpBlock(settings: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BullKelpPlantBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BullKelpPlantBlock.kt
+index a2bc9d5..37cbbd8 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BullKelpPlantBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BullKelpPlantBlock.kt
+@@ -26,7 +26,7 @@ class BullKelpPlantBlock(settings: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun canAttachTo(state: BlockState): Boolean {
+@@ -38,7 +38,7 @@ class BullKelpPlantBlock(settings: Properties) :
+         p1: BlockGetter,
+         p2: BlockPos,
+         p3: BlockState,
+-        p4: Fluid
++        p4: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BuoyBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BuoyBlock.kt
+index 7497c5b..9328d07 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BuoyBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/BuoyBlock.kt
+@@ -50,14 +50,14 @@ open class BuoyBlock(settings: Properties): Block(settings), EntityBlock, Simple
+     }
+ 
+     override fun getStateForPlacement(ctx: BlockPlaceContext): BlockState {
+-        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource(false)
++        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource()
+         return defaultBlockState()
+             .setValue(WATERLOGGED, waterlogged)
+             .setValue(FACING, ctx.horizontalDirection.clockWise)
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun updateShape(
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ClamBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ClamBlock.kt
+index 2ffa0be..0cf2f91 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ClamBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ClamBlock.kt
+@@ -44,7 +44,7 @@ class ClamBlock(properties: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+@@ -89,7 +89,7 @@ class ClamBlock(properties: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     companion object {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DecorativeBubbleColumnBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DecorativeBubbleColumnBlock.kt
+index 08bd7f3..d81d7f3 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DecorativeBubbleColumnBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DecorativeBubbleColumnBlock.kt
+@@ -4,6 +4,7 @@ import net.minecraft.world.entity.LivingEntity
+ 
+ import net.minecraft.core.BlockPos
+ import net.minecraft.core.Direction
++import net.minecraft.core.particles.BubbleColumnUpParticleOptions
+ import net.minecraft.core.particles.ParticleTypes
+ import net.minecraft.server.level.ServerLevel
+ import net.minecraft.sounds.SoundEvent
+@@ -41,7 +42,7 @@ class DecorativeBubbleColumnBlock(settings: Properties): Block(settings), Bucket
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun animateTick(state: BlockState, level: Level, pos: BlockPos, random: RandomSource) {
+@@ -49,8 +50,8 @@ class DecorativeBubbleColumnBlock(settings: Properties): Block(settings), Bucket
+         val y = pos.y.toDouble()
+         val z = pos.z.toDouble()
+ 
+-        level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, x + 0.5, y, z + 0.5, 0.0, 0.04, 0.0)
+-        level.addAlwaysVisibleParticle(ParticleTypes.BUBBLE_COLUMN_UP, x + random.nextDouble(), y + random.nextDouble(), z + random.nextDouble(), 0.0, 0.04, 0.0)
++        level.addAlwaysVisibleParticle(BubbleColumnUpParticleOptions.HALF_POP, x + 0.5, y, z + 0.5, 0.0, 0.04, 0.0)
++        level.addAlwaysVisibleParticle(BubbleColumnUpParticleOptions.HALF_POP, x + random.nextDouble(), y + random.nextDouble(), z + random.nextDouble(), 0.0, 0.04, 0.0)
+ 
+         if (random.nextInt(200) == 0) {
+             level.playLocalSound(
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DelesseriaBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DelesseriaBlock.kt
+index 531c4fb..7498298 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DelesseriaBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DelesseriaBlock.kt
+@@ -42,7 +42,7 @@ class DelesseriaBlock(settings: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+@@ -66,7 +66,7 @@ class DelesseriaBlock(settings: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DelesseriaPlantBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DelesseriaPlantBlock.kt
+index 6f64059..7ab21d2 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DelesseriaPlantBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DelesseriaPlantBlock.kt
+@@ -26,7 +26,7 @@ class DelesseriaPlantBlock(settings: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun canAttachTo(state: BlockState): Boolean {
+@@ -38,7 +38,7 @@ class DelesseriaPlantBlock(settings: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DepthChargeBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DepthChargeBlock.kt
+index 45229f9..8cbaec0 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DepthChargeBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/DepthChargeBlock.kt
+@@ -50,13 +50,13 @@ class DepthChargeBlock(properties: Properties) : Block(properties), SimpleWaterl
+     }
+ 
+     override fun getStateForPlacement(ctx: BlockPlaceContext): BlockState {
+-        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource(false)
++        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource()
+         return defaultBlockState()
+             .setValue(WATERLOGGED, waterlogged)
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+@@ -158,7 +158,7 @@ class DepthChargeBlock(properties: Properties) : Block(properties), SimpleWaterl
+     }
+ 
+     init {
+-        this.registerDefaultState(this.defaultBlockState().setValue<Boolean, Boolean>(UNSTABLE, false) as BlockState)
++        this.registerDefaultState(this.defaultBlockState().setValue(UNSTABLE, false))
+     }
+ 
+     companion object {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingLitterBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingLitterBlock.kt
+index 3811b5c..503348d 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingLitterBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingLitterBlock.kt
+@@ -112,7 +112,7 @@ class FloatingLitterBlock(settings: Properties) : IncrementableBlock(settings),
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingPetalsBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingPetalsBlock.kt
+index 3bb55c9..b35fadd 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingPetalsBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingPetalsBlock.kt
+@@ -113,7 +113,7 @@ class FloatingPetalsBlock(settings: Properties) : IncrementableBlock(settings),
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingSargassumBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingSargassumBlock.kt
+index 10cee88..00d665b 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingSargassumBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/FloatingSargassumBlock.kt
+@@ -111,7 +111,7 @@ import net.minecraft.world.phys.shapes.VoxelShape
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GiantClamBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GiantClamBlock.kt
+index 3cde372..4b37901 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GiantClamBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GiantClamBlock.kt
+@@ -5,6 +5,7 @@ import dev.hybridlabs.aquatic.block.entity.HABlockEntityTypes
+ import dev.hybridlabs.aquatic.item.HAItems
+ import net.minecraft.core.BlockPos
+ import net.minecraft.core.Direction
++import net.minecraft.core.particles.BubbleColumnUpParticleOptions
+ import net.minecraft.core.particles.ParticleTypes
+ import net.minecraft.util.RandomSource
+ import net.minecraft.util.StringRepresentable
+@@ -88,7 +89,7 @@ class GiantClamBlock(private val emitsParticles: Boolean, settings: Properties)
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+@@ -154,7 +155,7 @@ class GiantClamBlock(private val emitsParticles: Boolean, settings: Properties)
+         if (state.getValue(STATE) == GiantClamState.OPEN && emitsParticles && random.nextInt(5) == 0) {
+             for (i in 0..random.nextInt(1)) {
+                 world.addParticle(
+-                    ParticleTypes.BUBBLE_COLUMN_UP,
++                    BubbleColumnUpParticleOptions.HALF_POP,
+                     pos.x + 0.5, pos.y + 0.5, pos.z + 0.5,
+                     random.nextFloat() / 2.0, 0.0, random.nextFloat() / 2.0
+                 )
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GlowingPlanktonBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GlowingPlanktonBlock.kt
+index 27097da..4dd1131 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GlowingPlanktonBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GlowingPlanktonBlock.kt
+@@ -51,7 +51,7 @@ class GlowingPlanktonBlock(settings: Properties) : Block(
+             return false
+         }
+         val fluidState = world.getFluidState(pos)
+-        return fluidState == Fluids.WATER.getSource(false)
++        return fluidState == Fluids.WATER.getSource()
+     }
+ 
+     override fun getShape(
+@@ -67,7 +67,7 @@ class GlowingPlanktonBlock(settings: Properties) : Block(
+         val world = context.level
+         val pos = context.clickedPos
+         val fluidState = world.getFluidState(pos)
+-        return if (fluidState == Fluids.WATER.getSource(false)) {
++        return if (fluidState == Fluids.WATER.getSource()) {
+             super.getStateForPlacement(context)?.setValue(WATERLOGGED, true)
+         } else {
+             null
+@@ -75,7 +75,7 @@ class GlowingPlanktonBlock(settings: Properties) : Block(
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun propagatesSkylightDown(state: BlockState): Boolean {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GlowstickBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GlowstickBlock.kt
+index 63ebe1d..0705210 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GlowstickBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/GlowstickBlock.kt
+@@ -47,11 +47,11 @@ class GlowstickBlock(settings: Properties) : TorchBlock(GLOW, settings), SimpleW
+ 
+     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
+         val fluidState = context.level.getFluidState(context.clickedPos)
+-        return super.getStateForPlacement(context)?.setValue(WATERLOGGED, fluidState == Fluids.WATER.getSource(false))
++        return super.getStateForPlacement(context)?.setValue(WATERLOGGED, fluidState == Fluids.WATER.getSource())
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/HABlocks.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/HABlocks.kt
+index 16d8d63..be750c4 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/HABlocks.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/HABlocks.kt
+@@ -10,6 +10,7 @@ import net.minecraft.sounds.SoundEvents
+ import net.minecraft.util.ColorRGBA
+ import net.minecraft.world.item.DyeColor
+ import net.minecraft.world.level.block.*
++import net.minecraft.world.level.block.sounds.BlockSoundSets
+ import net.minecraft.world.level.block.entity.BlockEntity
+ import net.minecraft.world.level.block.entity.BlockEntityType
+ import net.minecraft.world.level.block.state.BlockBehaviour
+@@ -30,7 +31,7 @@ object HABlocks {
+             .strength(0.4f)
+             .noOcclusion()
+             .pushReaction(PushReaction.POPPED)
+-            .sound(SoundType.SLIME_BLOCK)
++            .sound(BlockSoundSets.SLIME_BLOCK)
+             .noTerrainParticles()
+         )
+     }
+@@ -42,7 +43,7 @@ object HABlocks {
+             .strength(0.4f)
+             .noOcclusion()
+             .pushReaction(PushReaction.POPPED)
+-            .sound(SoundType.SLIME_BLOCK)
++            .sound(BlockSoundSets.SLIME_BLOCK)
+             .noTerrainParticles()
+         )
+     }
+@@ -54,7 +55,7 @@ object HABlocks {
+             .strength(0.4f)
+             .noOcclusion()
+             .pushReaction(PushReaction.POPPED)
+-            .sound(SoundType.SLIME_BLOCK)
++            .sound(BlockSoundSets.SLIME_BLOCK)
+             .noTerrainParticles()
+         )
+     }
+@@ -79,10 +80,10 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.SANDSTONE)) }
+     val WHITE_SANDSTONE_STAIRS = register("white_sandstone_stairs") {
+         StairBlock(WHITE_SANDSTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(WHITE_SANDSTONE.get())
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+     val WHITE_SANDSTONE_SLAB = register("white_sandstone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(WHITE_SANDSTONE.get())
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+     val WHITE_SANDSTONE_WALL = register("white_sandstone_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(WHITE_SANDSTONE.get())) }
+ 
+@@ -90,28 +91,28 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.SANDSTONE)) }
+     val SMOOTH_WHITE_SANDSTONE_SLAB = register("smooth_white_sandstone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(WHITE_SANDSTONE.get())
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+     val SMOOTH_WHITE_SANDSTONE_STAIRS = register("smooth_white_sandstone_stairs") {
+         StairBlock(WHITE_SANDSTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(WHITE_SANDSTONE.get())
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+ 
+     val CUT_WHITE_SANDSTONE = register("cut_white_sandstone") {
+         Block(HAPIBlockProperties.ofFullCopy(WHITE_SANDSTONE.get())
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+     val CUT_WHITE_SANDSTONE_SLAB = register("cut_white_sandstone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(WHITE_SANDSTONE.get())
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+ 
+     val CHISELED_WHITE_SANDSTONE = register("chiseled_white_sandstone") {
+         Block(HAPIBlockProperties.ofFullCopy(WHITE_SANDSTONE.get())
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+ 
+     val BONE_STAIRS = register("bone_stairs") {
+         StairBlock(Blocks.BONE_BLOCK.defaultBlockState(), HAPIBlockProperties.ofFullCopy(Blocks.BONE_BLOCK)
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+     val BONE_SLAB = register("bone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(Blocks.BONE_BLOCK)
+-            .mapColor(DyeColor.WHITE)) }
++            .mapColor(MapColor.SNOW)) }
+     val BONE_WALL = register("bone_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(Blocks.BONE_BLOCK)) }
+     val BONE_FENCE = register("bone_fence") {
+@@ -136,10 +137,10 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.DEEPSLATE)) }
+     val RED_BRINESTONE_STAIRS = register("red_brinestone_stairs") {
+         StairBlock(RED_BRINESTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(RED_BRINESTONE.get())
+-            .mapColor(DyeColor.RED)) }
++            .mapColor(MapColor.COLOR_RED)) }
+     val RED_BRINESTONE_SLAB = register("red_brinestone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(RED_BRINESTONE.get())
+-        .mapColor(DyeColor.RED)) }
++        .mapColor(MapColor.COLOR_RED)) }
+     val RED_BRINESTONE_WALL = register("red_brinestone_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(RED_BRINESTONE.get())) }
+ 
+@@ -147,10 +148,10 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.POLISHED_DEEPSLATE)) }
+     val RED_BRINESTONE_BRICK_STAIRS = register("red_brinestone_brick_stairs") {
+         StairBlock(RED_BRINESTONE_BRICKS.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(RED_BRINESTONE.get())
+-            .mapColor(DyeColor.RED)) }
++            .mapColor(MapColor.COLOR_RED)) }
+     val RED_BRINESTONE_BRICK_SLAB = register("red_brinestone_brick_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(RED_BRINESTONE.get())
+-            .mapColor(DyeColor.RED)) }
++            .mapColor(MapColor.COLOR_RED)) }
+     val RED_BRINESTONE_BRICK_WALL = register("red_brinestone_brick_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(RED_BRINESTONE.get())) }
+ 
+@@ -160,19 +161,19 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.POLISHED_DEEPSLATE)) }
+     val POLISHED_RED_BRINESTONE_STAIRS = register("polished_red_brinestone_stairs") {
+         StairBlock(POLISHED_RED_BRINESTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(POLISHED_RED_BRINESTONE.get())
+-            .mapColor(DyeColor.RED)) }
++            .mapColor(MapColor.COLOR_RED)) }
+     val POLISHED_RED_BRINESTONE_SLAB = register("polished_red_brinestone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(POLISHED_RED_BRINESTONE.get())
+-            .mapColor(DyeColor.RED)) }
++            .mapColor(MapColor.COLOR_RED)) }
+ 
+     val ORANGE_BRINESTONE = register("orange_brinestone") {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.DEEPSLATE)) }
+     val ORANGE_BRINESTONE_STAIRS = register("orange_brinestone_stairs") {
+         StairBlock(ORANGE_BRINESTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(ORANGE_BRINESTONE.get())
+-            .mapColor(DyeColor.ORANGE)) }
++            .mapColor(MapColor.COLOR_ORANGE)) }
+     val ORANGE_BRINESTONE_SLAB = register("orange_brinestone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(ORANGE_BRINESTONE.get())
+-            .mapColor(DyeColor.ORANGE)) }
++            .mapColor(MapColor.COLOR_ORANGE)) }
+     val ORANGE_BRINESTONE_WALL = register("orange_brinestone_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(ORANGE_BRINESTONE.get())) }
+ 
+@@ -180,10 +181,10 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.POLISHED_DEEPSLATE)) }
+     val ORANGE_BRINESTONE_BRICK_STAIRS = register("orange_brinestone_brick_stairs") {
+         StairBlock(ORANGE_BRINESTONE_BRICKS.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(ORANGE_BRINESTONE.get())
+-            .mapColor(DyeColor.ORANGE)) }
++            .mapColor(MapColor.COLOR_ORANGE)) }
+     val ORANGE_BRINESTONE_BRICK_SLAB = register("orange_brinestone_brick_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(ORANGE_BRINESTONE.get())
+-            .mapColor(DyeColor.ORANGE)) }
++            .mapColor(MapColor.COLOR_ORANGE)) }
+     val ORANGE_BRINESTONE_BRICK_WALL = register("orange_brinestone_brick_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(ORANGE_BRINESTONE.get())) }
+ 
+@@ -193,19 +194,19 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.POLISHED_DEEPSLATE)) }
+     val POLISHED_ORANGE_BRINESTONE_STAIRS = register("polished_orange_brinestone_stairs") {
+         StairBlock(POLISHED_ORANGE_BRINESTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(POLISHED_ORANGE_BRINESTONE.get())
+-            .mapColor(DyeColor.ORANGE)) }
++            .mapColor(MapColor.COLOR_ORANGE)) }
+     val POLISHED_ORANGE_BRINESTONE_SLAB = register("polished_orange_brinestone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(POLISHED_ORANGE_BRINESTONE.get())
+-            .mapColor(DyeColor.ORANGE)) }
++            .mapColor(MapColor.COLOR_ORANGE)) }
+ 
+     val YELLOW_BRINESTONE = register("yellow_brinestone") {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.DEEPSLATE)) }
+     val YELLOW_BRINESTONE_STAIRS = register("yellow_brinestone_stairs") {
+         StairBlock(YELLOW_BRINESTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(YELLOW_BRINESTONE.get())
+-            .mapColor(DyeColor.YELLOW)) }
++            .mapColor(MapColor.COLOR_YELLOW)) }
+     val YELLOW_BRINESTONE_SLAB = register("yellow_brinestone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(YELLOW_BRINESTONE.get())
+-            .mapColor(DyeColor.YELLOW)) }
++            .mapColor(MapColor.COLOR_YELLOW)) }
+     val YELLOW_BRINESTONE_WALL = register("yellow_brinestone_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(YELLOW_BRINESTONE.get())) }
+ 
+@@ -213,10 +214,10 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.POLISHED_DEEPSLATE)) }
+     val YELLOW_BRINESTONE_BRICK_STAIRS = register("yellow_brinestone_brick_stairs") {
+         StairBlock(YELLOW_BRINESTONE_BRICKS.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(YELLOW_BRINESTONE.get())
+-            .mapColor(DyeColor.YELLOW)) }
++            .mapColor(MapColor.COLOR_YELLOW)) }
+     val YELLOW_BRINESTONE_BRICK_SLAB = register("yellow_brinestone_brick_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(YELLOW_BRINESTONE.get())
+-            .mapColor(DyeColor.YELLOW)) }
++            .mapColor(MapColor.COLOR_YELLOW)) }
+     val YELLOW_BRINESTONE_BRICK_WALL = register("yellow_brinestone_brick_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(YELLOW_BRINESTONE.get())) }
+ 
+@@ -226,29 +227,29 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.POLISHED_DEEPSLATE)) }
+     val POLISHED_YELLOW_BRINESTONE_STAIRS = register("polished_yellow_brinestone_stairs") {
+         StairBlock(POLISHED_YELLOW_BRINESTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(POLISHED_YELLOW_BRINESTONE.get())
+-            .mapColor(DyeColor.YELLOW)) }
++            .mapColor(MapColor.COLOR_YELLOW)) }
+     val POLISHED_YELLOW_BRINESTONE_SLAB = register("polished_yellow_brinestone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(POLISHED_YELLOW_BRINESTONE.get())
+-            .mapColor(DyeColor.YELLOW)) }
++            .mapColor(MapColor.COLOR_YELLOW)) }
+ 
+     val SCHIST = register("schist") {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.DEEPSLATE)) }
+     val SCHIST_STAIRS = register("schist_stairs") {
+         StairBlock(SCHIST.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(SCHIST.get())
+-        .mapColor(DyeColor.BLACK)) }
++        .mapColor(MapColor.COLOR_BLACK)) }
+     val SCHIST_SLAB = register("schist_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(SCHIST.get())
+-        .mapColor(DyeColor.BLACK)) }
++        .mapColor(MapColor.COLOR_BLACK)) }
+     val SCHIST_WALL = register("schist_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(SCHIST.get())) }
+ 
+     val SCHIST_BRICKS = register("schist_bricks") {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.POLISHED_DEEPSLATE)) }
+     val SCHIST_BRICK_STAIRS = register("schist_brick_stairs") {
+-        StairBlock(SCHIST_BRICKS.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(SCHIST.get()).mapColor(DyeColor.BLACK)) }
++        StairBlock(SCHIST_BRICKS.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(SCHIST.get()).mapColor(MapColor.COLOR_BLACK)) }
+     val SCHIST_BRICK_SLAB = register("schist_brick_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(SCHIST.get())
+-            .mapColor(DyeColor.BLACK)) }
++            .mapColor(MapColor.COLOR_BLACK)) }
+     val SCHIST_BRICK_WALL = register("schist_brick_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(SCHIST.get())) }
+ 
+@@ -258,19 +259,19 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.POLISHED_DEEPSLATE)) }
+     val POLISHED_SCHIST_STAIRS = register("polished_schist_stairs") {
+         StairBlock(POLISHED_SCHIST.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(POLISHED_SCHIST.get())
+-            .mapColor(DyeColor.BLACK)) }
++            .mapColor(MapColor.COLOR_BLACK)) }
+     val POLISHED_SCHIST_SLAB = register("polished_schist_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(POLISHED_SCHIST.get())
+-            .mapColor(DyeColor.BLACK)) }
++            .mapColor(MapColor.COLOR_BLACK)) }
+ 
+     val CHIMNEYSTONE = register("chimneystone") {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.TUFF)) }
+     val CHIMNEYSTONE_STAIRS = register("chimneystone_stairs") {
+         StairBlock(CHIMNEYSTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(CHIMNEYSTONE.get())
+-            .mapColor(DyeColor.BROWN)) }
++            .mapColor(MapColor.COLOR_BROWN)) }
+     val CHIMNEYSTONE_SLAB = register("chimneystone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(CHIMNEYSTONE.get())
+-            .mapColor(DyeColor.BROWN)) }
++            .mapColor(MapColor.COLOR_BROWN)) }
+     val CHIMNEYSTONE_WALL = register("chimneystone_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(CHIMNEYSTONE.get())) }
+ 
+@@ -278,10 +279,10 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.TUFF)) }
+     val CHIMNEYSTONE_BRICK_STAIRS = register("chimneystone_brick_stairs") {
+         StairBlock(CHIMNEYSTONE_BRICKS.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(CHIMNEYSTONE.get())
+-            .mapColor(DyeColor.BROWN)) }
++            .mapColor(MapColor.COLOR_BROWN)) }
+     val CHIMNEYSTONE_BRICK_SLAB = register("chimneystone_brick_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(CHIMNEYSTONE.get())
+-            .mapColor(DyeColor.BROWN)) }
++            .mapColor(MapColor.COLOR_BROWN)) }
+     val CHIMNEYSTONE_BRICK_WALL = register("chimneystone_brick_wall") {
+         WallBlock(HAPIBlockProperties.ofFullCopy(CHIMNEYSTONE.get())) }
+ 
+@@ -291,10 +292,10 @@ object HABlocks {
+         Block(HAPIBlockProperties.ofFullCopy(Blocks.TUFF)) }
+     val POLISHED_CHIMNEYSTONE_STAIRS = register("polished_chimneystone_stairs") {
+         StairBlock(POLISHED_CHIMNEYSTONE.get().defaultBlockState(), HAPIBlockProperties.ofFullCopy(POLISHED_CHIMNEYSTONE.get())
+-            .mapColor(DyeColor.BROWN)) }
++            .mapColor(MapColor.COLOR_BROWN)) }
+     val POLISHED_CHIMNEYSTONE_SLAB = register("polished_chimneystone_slab") {
+         SlabBlock(HAPIBlockProperties.ofFullCopy(POLISHED_CHIMNEYSTONE.get())
+-            .mapColor(DyeColor.BROWN)) }
++            .mapColor(MapColor.COLOR_BROWN)) }
+ 
+     val BASKING_SHARK_PLUSHIE = register("basking_shark_plushie") {
+         createPlushieBlock(PlushieBlock.Variant.BASKING_SHARK) }
+@@ -387,7 +388,7 @@ object HABlocks {
+             .noCollision()
+             .instabreak()
+             .mapColor(MapColor.TERRACOTTA_BROWN)
+-            .sound(SoundType.ROOTS)
++            .sound(BlockSoundSets.ROOTS)
+         )
+     }
+ 
+@@ -490,7 +491,7 @@ object HABlocks {
+         CoralBlock(DEAD_LOPHELIA_CORAL_BLOCK.get(),
+             HAPIBlockProperties.ofFullCopy(Blocks.FIRE_CORAL_BLOCK)
+                 .mapColor(MapColor.TERRACOTTA_WHITE)
+-                .sound(SoundType.CORAL_BLOCK))
++                .sound(BlockSoundSets.CORAL_BLOCK))
+     }
+ 
+     val DEAD_LOPHELIA_CORAL_FAN = register("dead_lophelia_coral_fan") { BaseCoralFanBlock(HAPIBlockProperties.ofFullCopy(Blocks.DEAD_FIRE_CORAL_FAN)) }
+@@ -517,7 +518,7 @@ object HABlocks {
+         CoralBlock(DEAD_BAMBOO_CORAL_BLOCK.get(),
+             HAPIBlockProperties.ofFullCopy(Blocks.FIRE_CORAL_BLOCK)
+                 .mapColor(MapColor.TERRACOTTA_WHITE)
+-                .sound(SoundType.CORAL_BLOCK))
++                .sound(BlockSoundSets.CORAL_BLOCK))
+     }
+ 
+     val DEAD_BAMBOO_CORAL_FAN = register("dead_bamboo_coral_fan") { BaseCoralFanBlock(HAPIBlockProperties.ofFullCopy(Blocks.DEAD_FIRE_CORAL_FAN)) }
+@@ -545,7 +546,7 @@ object HABlocks {
+             DEAD_ROSE_CORAL_BLOCK.get(),
+             HAPIBlockProperties.ofFullCopy(Blocks.FIRE_CORAL_BLOCK)
+                 .mapColor(MapColor.TERRACOTTA_PINK)
+-                .sound(SoundType.CORAL_BLOCK))
++                .sound(BlockSoundSets.CORAL_BLOCK))
+     }
+ 
+     val DEAD_ROSE_CORAL_FAN = register("dead_rose_coral_fan") { BaseCoralFanBlock(HAPIBlockProperties.ofFullCopy(Blocks.DEAD_FIRE_CORAL_FAN)) }
+@@ -572,7 +573,7 @@ object HABlocks {
+         CoralBlock(DEAD_LEAF_CORAL_BLOCK.get(),
+             HAPIBlockProperties.ofFullCopy(Blocks.FIRE_CORAL_BLOCK)
+                 .mapColor(MapColor.TERRACOTTA_GREEN)
+-                .sound(SoundType.CORAL_BLOCK))
++                .sound(BlockSoundSets.CORAL_BLOCK))
+     }
+ 
+     val DEAD_LEAF_CORAL_FAN = register("dead_leaf_coral_fan") { BaseCoralFanBlock(HAPIBlockProperties.ofFullCopy(Blocks.DEAD_FIRE_CORAL_FAN)) }
+@@ -599,7 +600,7 @@ object HABlocks {
+         CoralBlock(DEAD_SUN_CORAL_BLOCK.get(),
+             HAPIBlockProperties.ofFullCopy(Blocks.FIRE_CORAL_BLOCK)
+                 .mapColor(MapColor.TERRACOTTA_ORANGE)
+-                .sound(SoundType.CORAL_BLOCK))
++                .sound(BlockSoundSets.CORAL_BLOCK))
+     }
+ 
+     val DEAD_SUN_CORAL_FAN = register("dead_sun_coral_fan") { BaseCoralFanBlock(HAPIBlockProperties.ofFullCopy(Blocks.DEAD_FIRE_CORAL_FAN)) }
+@@ -626,7 +627,7 @@ object HABlocks {
+         CoralBlock(DEAD_BUTTON_CORAL_BLOCK.get(),
+             HAPIBlockProperties.ofFullCopy(Blocks.FIRE_CORAL_BLOCK)
+                 .mapColor(MapColor.TERRACOTTA_WHITE)
+-                .sound(SoundType.CORAL_BLOCK))
++                .sound(BlockSoundSets.CORAL_BLOCK))
+     }
+ 
+     val DEAD_BUTTON_CORAL_FAN = register("dead_button_coral_fan") { BaseCoralFanBlock(HAPIBlockProperties.ofFullCopy(Blocks.DEAD_FIRE_CORAL_FAN)) }
+@@ -653,7 +654,7 @@ object HABlocks {
+         CoralBlock(DEAD_ZIGZAG_CORAL_BLOCK.get(),
+             HAPIBlockProperties.ofFullCopy(Blocks.FIRE_CORAL_BLOCK)
+                 .mapColor(MapColor.TERRACOTTA_WHITE)
+-                .sound(SoundType.CORAL_BLOCK))
++                .sound(BlockSoundSets.CORAL_BLOCK))
+     }
+ 
+     val DEAD_ZIGZAG_CORAL_FAN = register("dead_zigzag_coral_fan") { BaseCoralFanBlock(HAPIBlockProperties.ofFullCopy(Blocks.DEAD_FIRE_CORAL_FAN)) }
+@@ -680,7 +681,7 @@ object HABlocks {
+         CoralBlock(DEAD_THORN_CORAL_BLOCK.get(),
+             HAPIBlockProperties.ofFullCopy(Blocks.FIRE_CORAL_BLOCK)
+                 .mapColor(MapColor.COLOR_BLACK)
+-                .sound(SoundType.CORAL_BLOCK))
++                .sound(BlockSoundSets.CORAL_BLOCK))
+     }
+ 
+     val DEAD_THORN_CORAL_FAN = register("dead_thorn_coral_fan") { BaseCoralFanBlock(HAPIBlockProperties.ofFullCopy(Blocks.DEAD_FIRE_CORAL_FAN)) }
+@@ -771,7 +772,7 @@ object HABlocks {
+     val TUBE_WORM = register("tube_worm") {
+         TubeWormBlock(HAPIBlockProperties.of()
+             .mapColor(MapColor.COLOR_GREEN)
+-            .sound(SoundType.SLIME_BLOCK)
++            .sound(BlockSoundSets.SLIME_BLOCK)
+             .noOcclusion()
+             .pushReaction(PushReaction.POPPED))
+     }
+@@ -779,7 +780,7 @@ object HABlocks {
+     val TUBE_SPONGE = register("tube_sponge") {
+         LivingSpongeBlock(HAPIBlockProperties.of()
+             .mapColor(MapColor.COLOR_YELLOW)
+-            .sound(SoundType.SLIME_BLOCK)
++            .sound(BlockSoundSets.SLIME_BLOCK)
+             .noOcclusion()
+             .pushReaction(PushReaction.POPPED))
+     }
+@@ -787,7 +788,7 @@ object HABlocks {
+     val GLASS_SPONGE = register("glass_sponge") {
+         LivingSpongeBlock(HAPIBlockProperties.of()
+             .mapColor(MapColor.COLOR_LIGHT_GRAY)
+-            .sound(SoundType.SLIME_BLOCK)
++            .sound(BlockSoundSets.SLIME_BLOCK)
+             .noOcclusion()
+             .pushReaction(PushReaction.POPPED)
+         )
+@@ -796,7 +797,7 @@ object HABlocks {
+     val HARP_SPONGE = register("harp_sponge") {
+         LivingSpongeBlock(HAPIBlockProperties.of()
+             .mapColor(MapColor.COLOR_LIGHT_GRAY)
+-            .sound(SoundType.SLIME_BLOCK)
++            .sound(BlockSoundSets.SLIME_BLOCK)
+             .noCollision()
+             .noOcclusion()
+             .pushReaction(PushReaction.POPPED)
+@@ -806,7 +807,7 @@ object HABlocks {
+     val PING_PONG_SPONGE = register("ping_pong_sponge") {
+         LivingSpongeBlock(HAPIBlockProperties.of()
+             .mapColor(MapColor.COLOR_LIGHT_GRAY)
+-            .sound(SoundType.SLIME_BLOCK)
++            .sound(BlockSoundSets.SLIME_BLOCK)
+             .noCollision()
+             .noOcclusion()
+             .pushReaction(PushReaction.POPPED)
+@@ -851,7 +852,7 @@ object HABlocks {
+     private fun createPlushieBlock(variant: PlushieBlock.Variant): PlushieBlock {
+         return PlushieBlock(
+             variant,
+-            HAPIBlockProperties.of().instabreak().pushReaction(PushReaction.POPPED).sound(SoundType.WOOL)
++            HAPIBlockProperties.of().instabreak().pushReaction(PushReaction.POPPED).sound(BlockSoundSets.WOOL)
+                 .instrument(NoteBlockInstrument.CUSTOM_HEAD)
+                 .noTerrainParticles()
+         )
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/HagslimeBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/HagslimeBlock.kt
+index 1e3c34d..8c7feb0 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/HagslimeBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/HagslimeBlock.kt
+@@ -83,11 +83,14 @@ open class HagslimeBlock(settings: Properties) : HalfTransparentBlock(settings),
+             }
+ 
+             if (entity.causeFallDamage(fallDistance, 0.2f, level.damageSources().fall())) {
+-                entity.playSound(
+-                    this.soundType.fallSound,
+-                    this.soundType.getVolume() * 0.5f,
+-                    this.soundType.getPitch() * 0.75f
+-                )
++                val blockSoundSet = state.getSounds(level, pos, entity)
++                blockSoundSet.fallSound().ifPresent { fallSound ->
++                    entity.playSound(
++                        fallSound,
++                        blockSoundSet.volume() * 0.5f,
++                        blockSoundSet.pitch() * 0.75f
++                    )
++                }
+             }
+         }
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/JungleLilyPadBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/JungleLilyPadBlock.kt
+index 5f84694..f1321d4 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/JungleLilyPadBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/JungleLilyPadBlock.kt
+@@ -92,7 +92,7 @@ class JungleLilyPadBlock(settings: Properties) : BushBlock(settings) {
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/LivingSpongeBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/LivingSpongeBlock.kt
+index dae8541..2ecc0a0 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/LivingSpongeBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/LivingSpongeBlock.kt
+@@ -3,6 +3,7 @@ package dev.hybridlabs.aquatic.block
+ import com.mojang.serialization.MapCodec
+ import net.minecraft.core.BlockPos
+ import net.minecraft.core.Direction
++import net.minecraft.core.particles.BubbleColumnUpParticleOptions
+ import net.minecraft.core.particles.ParticleTypes
+ import net.minecraft.tags.FluidTags
+ import net.minecraft.util.RandomSource
+@@ -79,7 +80,7 @@ class LivingSpongeBlock(
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+@@ -92,7 +93,7 @@ class LivingSpongeBlock(
+             val upwardVelocity = 0.1f
+ 
+             world.addParticle(
+-                ParticleTypes.BUBBLE_COLUMN_UP,
++                BubbleColumnUpParticleOptions.HALF_POP,
+                 pos.x + 0.5, pos.y + 0.75, pos.z + 0.5,
+                 random.nextFloat() / 2.0, upwardVelocity.toDouble(), random.nextFloat() / 2.0
+             )
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/MessageInABottleBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/MessageInABottleBlock.kt
+index 7101cef..6648143 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/MessageInABottleBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/MessageInABottleBlock.kt
+@@ -83,7 +83,7 @@ class MessageInABottleBlock(settings: Properties) : BaseEntityBlock(settings), S
+     }
+ 
+     override fun getStateForPlacement(ctx: BlockPlaceContext): BlockState {
+-        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource(false)
++        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource()
+         return defaultBlockState()
+             .setValue(WATERLOGGED, waterlogged)
+     }
+@@ -116,7 +116,7 @@ class MessageInABottleBlock(settings: Properties) : BaseEntityBlock(settings), S
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun getShape(
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/MusselBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/MusselBlock.kt
+index 765b792..50a2208 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/MusselBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/MusselBlock.kt
+@@ -45,7 +45,7 @@ class MusselBlock(properties: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+@@ -90,7 +90,7 @@ class MusselBlock(properties: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     companion object {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/OysterBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/OysterBlock.kt
+index f426008..e9e44db 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/OysterBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/OysterBlock.kt
+@@ -5,6 +5,7 @@ import dev.hybridlabs.aquatic.block.entity.OysterBlockEntity
+ import dev.hybridlabs.aquatic.item.HAItems
+ import net.minecraft.core.BlockPos
+ import net.minecraft.core.Direction
++import net.minecraft.core.particles.BubbleColumnUpParticleOptions
+ import net.minecraft.core.particles.ParticleTypes
+ import net.minecraft.util.RandomSource
+ import net.minecraft.util.StringRepresentable
+@@ -89,7 +90,7 @@ class OysterBlock(private val emitsParticles: Boolean, settings: Properties) : B
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+@@ -155,7 +156,7 @@ class OysterBlock(private val emitsParticles: Boolean, settings: Properties) : B
+         if (state.getValue(STATE) == OysterState.OPEN && emitsParticles && random.nextInt(5) == 0) {
+             for (i in 0..random.nextInt(1)) {
+                 world.addParticle(
+-                    ParticleTypes.BUBBLE_COLUMN_UP,
++                    BubbleColumnUpParticleOptions.HALF_POP,
+                     pos.x + 0.5, pos.y + 0.5, pos.z + 0.5,
+                     random.nextFloat() / 2.0, 0.0, random.nextFloat() / 2.0
+                 )
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/RaftBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/RaftBlock.kt
+index 5544625..8a2b122 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/RaftBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/RaftBlock.kt
+@@ -31,7 +31,7 @@ class RaftBlock(settings: Properties) : Block(settings), SimpleWaterloggedBlock
+     }
+ 
+     override fun getStateForPlacement(ctx: BlockPlaceContext): BlockState {
+-        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource(false)
++        val waterlogged = ctx.level.getFluidState(ctx.clickedPos) == Fluids.WATER.getSource()
+         return defaultBlockState()
+             .setValue(WATERLOGGED, waterlogged)
+             .setValue(FACING, ctx.horizontalDirection.clockWise)
+@@ -42,7 +42,7 @@ class RaftBlock(settings: Properties) : Block(settings), SimpleWaterloggedBlock
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun updateShape(
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/RedAlgaeBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/RedAlgaeBlock.kt
+index 2f4bd13..9032bf3 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/RedAlgaeBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/RedAlgaeBlock.kt
+@@ -73,7 +73,7 @@ class RedAlgaeBlock(settings: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun performBonemeal(world: ServerLevel, random: RandomSource, pos: BlockPos, state: BlockState, source: BonemealSource) {
+@@ -91,7 +91,7 @@ class RedAlgaeBlock(settings: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SargassumBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SargassumBlock.kt
+index 8c7adf9..e4924d2 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SargassumBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SargassumBlock.kt
+@@ -39,7 +39,7 @@ class SargassumBlock(settings: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+@@ -63,7 +63,7 @@ class SargassumBlock(settings: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SargassumPlantBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SargassumPlantBlock.kt
+index 28a1961..5995cfa 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SargassumPlantBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SargassumPlantBlock.kt
+@@ -27,7 +27,7 @@ class SargassumPlantBlock(settings: Properties) :
+ 
+     @Deprecated("Deprecated in Java")
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun canAttachTo(state: BlockState): Boolean {
+@@ -39,7 +39,7 @@ class SargassumPlantBlock(settings: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SeaLettuceBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SeaLettuceBlock.kt
+index ccb243e..38f7f0b 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SeaLettuceBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/SeaLettuceBlock.kt
+@@ -75,7 +75,7 @@ class SeaLettuceBlock(settings: Properties) : BushBlock(settings), BonemealableB
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun performBonemeal(world: ServerLevel, random: RandomSource, pos: BlockPos, state: BlockState, source: BonemealSource) {
+@@ -93,7 +93,7 @@ class SeaLettuceBlock(settings: Properties) : BushBlock(settings), BonemealableB
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ShortRedAlgaeBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ShortRedAlgaeBlock.kt
+index 07364b3..fbcbbbd 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ShortRedAlgaeBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ShortRedAlgaeBlock.kt
+@@ -75,7 +75,7 @@ class ShortRedAlgaeBlock(settings: Properties) :
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun performBonemeal(world: ServerLevel, random: RandomSource, pos: BlockPos, state: BlockState, source: BonemealSource) {
+@@ -88,7 +88,7 @@ class ShortRedAlgaeBlock(settings: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TallRedAlgaeBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TallRedAlgaeBlock.kt
+index 66c1710..a2a7646 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TallRedAlgaeBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TallRedAlgaeBlock.kt
+@@ -65,7 +65,7 @@ class TallRedAlgaeBlock(settings: Properties) : DoublePlantBlock(settings), Liqu
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun canPlaceLiquid(
+@@ -73,7 +73,7 @@ class TallRedAlgaeBlock(settings: Properties) : DoublePlantBlock(settings), Liqu
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TallSeaLettuceBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TallSeaLettuceBlock.kt
+index 3af1bb9..767d3fe 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TallSeaLettuceBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TallSeaLettuceBlock.kt
+@@ -65,7 +65,7 @@ class TallSeaLettuceBlock(settings: Properties) : DoublePlantBlock(settings), Li
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return Fluids.WATER.getSource(false)
++        return Fluids.WATER.getSource()
+     }
+ 
+     override fun canPlaceLiquid(
+@@ -73,7 +73,7 @@ class TallSeaLettuceBlock(settings: Properties) : DoublePlantBlock(settings), Li
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ThermalVentBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ThermalVentBlock.kt
+index 42b6505..c8f3c8a 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ThermalVentBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/ThermalVentBlock.kt
+@@ -190,7 +190,7 @@ class ThermalVentBlock(
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+         return if (state.getValue(WATERLOGGED)) {
+-            Fluids.WATER.getSource(false)
++            Fluids.WATER.getSource()
+         } else {
+             super.getFluidState(state)
+         }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TubeWormBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TubeWormBlock.kt
+index 27cb7a8..5612e04 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TubeWormBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/TubeWormBlock.kt
+@@ -114,7 +114,7 @@ class TubeWormBlock(settings: Properties) : BushBlock(settings), BonemealableBlo
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WallGlowstickBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WallGlowstickBlock.kt
+index 9c07bb1..a3a7e52 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WallGlowstickBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WallGlowstickBlock.kt
+@@ -46,12 +46,12 @@ class WallGlowstickBlock(settings: Properties) : WallTorchBlock(GLOW, settings),
+     override fun getStateForPlacement(context: BlockPlaceContext): BlockState? {
+         val fluidState = context.level.getFluidState(context.clickedPos)
+         return super.getStateForPlacement(context)
+-            ?.setValue(WATERLOGGED, fluidState == Fluids.WATER.getSource(false))
++            ?.setValue(WATERLOGGED, fluidState == Fluids.WATER.getSource())
+     }
+ 
+     @Deprecated("Deprecated in Java")
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WaterHyacinthBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WaterHyacinthBlock.kt
+index 62d18f4..8184a78 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WaterHyacinthBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WaterHyacinthBlock.kt
+@@ -105,7 +105,7 @@ class WaterHyacinthBlock(settings: Properties) : BushBlock(settings), SimpleWate
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WaterLettuceBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WaterLettuceBlock.kt
+index be6e088..a48e93e 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WaterLettuceBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WaterLettuceBlock.kt
+@@ -105,7 +105,7 @@ class WaterLettuceBlock(settings: Properties) : BushBlock(settings), SimpleWater
+     }
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+-        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource(false) else super.getFluidState(state)
++        return if (state.getValue(WATERLOGGED)) Fluids.WATER.getSource() else super.getFluidState(state)
+     }
+ 
+     override fun createBlockStateDefinition(builder: StateDefinition.Builder<Block, BlockState>) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WildMusselBlock.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WildMusselBlock.kt
+index 0463eee..f6fb45e 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WildMusselBlock.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/WildMusselBlock.kt
+@@ -54,7 +54,7 @@ class WildMusselBlock(properties: Properties) :
+ 
+     override fun getFluidState(state: BlockState): FluidState {
+         return if (state.getValue(WATERLOGGED)) {
+-            Fluids.WATER.getSource(false)
++            Fluids.WATER.getSource()
+         } else {
+             super.getFluidState(state)
+         }
+@@ -91,7 +91,7 @@ class WildMusselBlock(properties: Properties) :
+         world: BlockGetter,
+         pos: BlockPos,
+         state: BlockState,
+-        fluid: Fluid
++        fluid: FluidState
+     ): Boolean {
+         return false
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/AnemoneBlockEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/AnemoneBlockEntity.kt
+index 8eaa2ca..dc52f2f 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/AnemoneBlockEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/AnemoneBlockEntity.kt
+@@ -3,6 +3,7 @@ package dev.hybridlabs.aquatic.block.entity
+ import com.geckolib.animation.`object`.LoopType
+ 
+ import net.minecraft.core.BlockPos
++import net.minecraft.core.HolderGetter
+ import net.minecraft.core.HolderLookup
+ import net.minecraft.nbt.CompoundTag
+ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+@@ -43,7 +44,7 @@ class AnemoneBlockEntity(pos: BlockPos, state: BlockState) :
+     }
+ 
+ 
+-    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
++    override fun getUpdateTag(registries: HolderGetter.Provider): CompoundTag {
+         return saveWithoutMetadata(registries)
+     }
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/GiantGreenAnemoneBlockEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/GiantGreenAnemoneBlockEntity.kt
+index 645c152..13bb390 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/GiantGreenAnemoneBlockEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/GiantGreenAnemoneBlockEntity.kt
+@@ -3,6 +3,7 @@ package dev.hybridlabs.aquatic.block.entity
+ import com.geckolib.animation.`object`.LoopType
+ 
+ import net.minecraft.core.BlockPos
++import net.minecraft.core.HolderGetter
+ import net.minecraft.core.HolderLookup
+ import net.minecraft.nbt.CompoundTag
+ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+@@ -41,7 +42,7 @@ class GiantGreenAnemoneBlockEntity(pos: BlockPos, state: BlockState) :
+     }
+ 
+ 
+-    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
++    override fun getUpdateTag(registries: HolderGetter.Provider): CompoundTag {
+         return saveWithoutMetadata(registries)
+     }
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/MessageInABottleBlockEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/MessageInABottleBlockEntity.kt
+index 45eb6c6..aac0202 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/MessageInABottleBlockEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/MessageInABottleBlockEntity.kt
+@@ -7,6 +7,7 @@ import com.geckolib.animation.`object`.LoopType
+ 
+ import dev.hybridlabs.aquatic.block.MessageInABottleBlock
+ import net.minecraft.core.BlockPos
++import net.minecraft.core.HolderGetter
+ import net.minecraft.core.HolderLookup
+ import net.minecraft.nbt.CompoundTag
+ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+@@ -69,7 +70,7 @@ class MessageInABottleBlockEntity(pos: BlockPos, state: BlockState) :
+     }
+ 
+ 
+-    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
++    override fun getUpdateTag(registries: HolderGetter.Provider): CompoundTag {
+         return saveWithoutMetadata(registries)
+     }
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/StrawberryAnemoneBlockEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/StrawberryAnemoneBlockEntity.kt
+index bc7620a..7978b8a 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/StrawberryAnemoneBlockEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/entity/StrawberryAnemoneBlockEntity.kt
+@@ -3,6 +3,7 @@ package dev.hybridlabs.aquatic.block.entity
+ import com.geckolib.animation.`object`.LoopType
+ 
+ import net.minecraft.core.BlockPos
++import net.minecraft.core.HolderGetter
+ import net.minecraft.core.HolderLookup
+ import net.minecraft.nbt.CompoundTag
+ import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket
+@@ -42,7 +43,7 @@ class StrawberryAnemoneBlockEntity(pos: BlockPos, state: BlockState) :
+     }
+ 
+ 
+-    override fun getUpdateTag(registries: HolderLookup.Provider): CompoundTag {
++    override fun getUpdateTag(registries: HolderGetter.Provider): CompoundTag {
+         return saveWithoutMetadata(registries)
+     }
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/HABlockSetTypes.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/HABlockSetTypes.kt
+index 95010c6..eeb347e 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/HABlockSetTypes.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/HABlockSetTypes.kt
+@@ -3,5 +3,5 @@ package dev.hybridlabs.aquatic.block.wood
+ import net.minecraft.world.level.block.state.properties.BlockSetType
+ 
+ object HABlockSetTypes {
+-    val DRIFTWOOD = BlockSetType("driftwood")
++    val DRIFTWOOD: BlockSetType = BlockSetType.DEFAULT_WOOD
+ }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/HAWoodTypes.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/HAWoodTypes.kt
+index 1916fbe..b5eee8f 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/HAWoodTypes.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/HAWoodTypes.kt
+@@ -4,9 +4,8 @@ import dev.hybridlabs.aquatic.CommonClass
+ import net.minecraft.world.level.block.state.properties.WoodType
+ 
+ object HAWoodTypes {
+-    val DRIFTWOOD: WoodType = WoodType.register(
+-        WoodType(
+-            CommonClass.locate("driftwood").toString(),
+-            HABlockSetTypes.DRIFTWOOD)
++    val DRIFTWOOD: WoodType = WoodType(
++        CommonClass.locate("driftwood").toString(),
++        HABlockSetTypes.DRIFTWOOD
+     )
+-}
+\ No newline at end of file
++}
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/gui/screen/ArgonautScreen.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/gui/screen/ArgonautScreen.kt
+index 2991ddd..02fcebe 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/gui/screen/ArgonautScreen.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/gui/screen/ArgonautScreen.kt
+@@ -3,8 +3,8 @@ package dev.hybridlabs.aquatic.client.gui.screen
+ import dev.hybridlabs.aquatic.CommonClass
+ import dev.hybridlabs.aquatic.world.inventory.ArgonautMenu
+ import net.minecraft.client.gui.GuiGraphicsExtractor
++import net.minecraft.client.gui.GuiPipeline
+ import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen
+-import net.minecraft.client.renderer.RenderPipelines
+ import net.minecraft.network.chat.Component
+ import net.minecraft.resources.Identifier
+ import net.minecraft.world.entity.player.Inventory
+@@ -26,18 +26,13 @@ class ArgonautScreen(menu: ArgonautMenu, playerInventory: Inventory, title: Comp
+         inventoryLabelY = imageHeight - 94
+     }
+ 
+-    override fun extractBackground(
+-        extractor: GuiGraphicsExtractor,
+-        mouseX: Int,
+-        mouseY: Int,
+-        partialTick: Float
+-    ) {
+-        super.extractBackground(extractor, mouseX, mouseY, partialTick)
++    override fun extractBackground(extractor: GuiGraphicsExtractor) {
++        super.extractBackground(extractor)
+ 
+         val leftDrawPos = (this.width - this.imageWidth) / 2
+         val topDrawPos = (this.height - this.imageHeight) / 2
+         extractor.blit(
+-            RenderPipelines.GUI_TEXTURED,
++            GuiPipeline.TEXTURED,
+             ARGONAUT_BACKGROUND,
+             leftDrawPos,
+             topDrawPos,
+@@ -49,7 +44,7 @@ class ArgonautScreen(menu: ArgonautMenu, playerInventory: Inventory, title: Comp
+             256
+         )
+         extractor.blit(
+-            RenderPipelines.GUI_TEXTURED,
++            GuiPipeline.TEXTURED,
+             ARGONAUT_BACKGROUND,
+             leftDrawPos,
+             topDrawPos + HEADER_HEIGHT + this.argonautRows * 18,
+@@ -64,7 +59,7 @@ class ArgonautScreen(menu: ArgonautMenu, playerInventory: Inventory, title: Comp
+         if (this.menu.isLit()) {
+             val litProgress = this.menu.getLitProgress()
+             extractor.blit(
+-                RenderPipelines.GUI_TEXTURED,
++                GuiPipeline.TEXTURED,
+                 ARGONAUT_BACKGROUND,
+                 leftDrawPos + 84,
+                 topDrawPos + 38 + 12 - litProgress,
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/gui/screen/HAMenuScreens.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/gui/screen/HAMenuScreens.kt
+index 818f435..f878756 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/gui/screen/HAMenuScreens.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/gui/screen/HAMenuScreens.kt
+@@ -2,10 +2,20 @@ package dev.hybridlabs.aquatic.client.gui.screen
+ 
+ import dev.hybridlabs.aquatic.world.inventory.HAMenuTypes
+ import net.minecraft.client.gui.screens.MenuScreens
++import net.minecraft.core.registries.BuiltInRegistries
++import net.neoforged.neoforge.registries.RegisterEvent
+ 
+ object HAMenuScreens {
+-    init {
+-        MenuScreens.register(HAMenuTypes.ARGONAUT_MENU_3ROW.get(), ::ArgonautScreen)
+-        MenuScreens.register(HAMenuTypes.ARGONAUT_MENU_2ROW.get(), ::ArgonautScreen)
++    fun register(event: RegisterEvent) {
++        event.register(net.minecraft.client.core.registries.ClientRegistries.MENU_SCREEN) { helper ->
++            helper.register(
++                BuiltInRegistries.MENU.getKey(HAMenuTypes.ARGONAUT_MENU_3ROW.get())!!,
++                MenuScreens.ScreenConstructor(::ArgonautScreen)
++            )
++            helper.register(
++                BuiltInRegistries.MENU.getKey(HAMenuTypes.ARGONAUT_MENU_2ROW.get())!!,
++                MenuScreens.ScreenConstructor(::ArgonautScreen)
++            )
++        }
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/mammal/BeaverEntityModel.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/mammal/BeaverEntityModel.kt
+index 88560bc..d188520 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/mammal/BeaverEntityModel.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/mammal/BeaverEntityModel.kt
+@@ -78,7 +78,7 @@ class BeaverEntityModel : BaseMammalEntityModel<BeaverEntity>("hybrid_aquatic",
+                 bone.setRotX(Mth.lerp(0.1f, bone.getRotX(), 0f))
+             }
+         } else {
+-            val pitch = Mth.clamp(
++            val pitch = Math.clamp(
+                 renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f,
+                 -45f,
+                 45f
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/mammal/OtterEntityModel.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/mammal/OtterEntityModel.kt
+index edf088e..2694e56 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/mammal/OtterEntityModel.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/mammal/OtterEntityModel.kt
+@@ -102,7 +102,7 @@ class OtterEntityModel : BaseMammalEntityModel<OtterEntity>("hybrid_aquatic", "o
+                 bone.setRotX(Mth.lerp(0.1f, bone.getRotX(), 0f))
+             }
+         } else {
+-            val pitch = Mth.clamp(
++            val pitch = Math.clamp(
+                 renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f,
+                 -45f,
+                 45f
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/BeaklingEntityModel.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/BeaklingEntityModel.kt
+index 54eb436..06742c0 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/BeaklingEntityModel.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/BeaklingEntityModel.kt
+@@ -16,7 +16,7 @@ import com.geckolib.animation.state.AnimationTest
+ class BeaklingEntityModel : HAMinionEntityModel<BeaklingEntity>("beakling"), HABoneAdjustingModel {
+ 
+     override fun adjustModelBones(renderState: GeoRenderState, snapshots: BoneSnapshots) {
+-        val pitch = Mth.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
++        val pitch = Math.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
+ 
+         snapshots.get(PartNames.BODY).ifPresent { bone ->
+             bone.setRotX(pitch * -Mth.DEG_TO_RAD)
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/HypnautilusEntityModel.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/HypnautilusEntityModel.kt
+index d93a13c..a2319cd 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/HypnautilusEntityModel.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/HypnautilusEntityModel.kt
+@@ -16,7 +16,7 @@ import com.geckolib.animation.state.AnimationTest
+ class HypnautilusEntityModel : HAMinionEntityModel<HypnautilusEntity>("hypnautilus"), HABoneAdjustingModel {
+ 
+     override fun adjustModelBones(renderState: GeoRenderState, snapshots: BoneSnapshots) {
+-        val pitch = Mth.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
++        val pitch = Math.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
+ 
+         snapshots.get(PartNames.BODY).ifPresent { bone ->
+             bone.setRotX(pitch * -Mth.DEG_TO_RAD)
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/KarcinomaEntityModel.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/KarcinomaEntityModel.kt
+index a499ab4..d6594fd 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/KarcinomaEntityModel.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/KarcinomaEntityModel.kt
+@@ -16,7 +16,7 @@ import com.geckolib.animation.state.AnimationTest
+ class KarcinomaEntityModel : HAMinionEntityModel<KarcinomaEntity>("karcinoma"), HABoneAdjustingModel {
+ 
+     override fun adjustModelBones(renderState: GeoRenderState, snapshots: BoneSnapshots) {
+-        val pitch = Mth.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
++        val pitch = Math.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
+ 
+         snapshots.get(PartNames.BODY).ifPresent { bone ->
+             bone.setRotX(pitch * -Mth.DEG_TO_RAD)
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/ShellBeastEntityModel.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/ShellBeastEntityModel.kt
+index 6795c6e..aa817f9 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/ShellBeastEntityModel.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/miniboss/ShellBeastEntityModel.kt
+@@ -15,7 +15,7 @@ import com.geckolib.animation.state.AnimationTest
+ class ShellBeastEntityModel : HAMinibossEntityModel<ShellBeastEntity>("shell_beast"), HABoneAdjustingModel {
+ 
+     override fun adjustModelBones(renderState: GeoRenderState, snapshots: BoneSnapshots) {
+-        val pitch = Mth.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
++        val pitch = Math.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
+ 
+         snapshots.get("shell_beast").ifPresent { bone ->
+             bone.setRotX(pitch * -Mth.DEG_TO_RAD)
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/misc/CavitationBubbleEntityModel.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/misc/CavitationBubbleEntityModel.kt
+index 040db8f..960dddb 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/misc/CavitationBubbleEntityModel.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/model/entity/misc/CavitationBubbleEntityModel.kt
+@@ -33,7 +33,7 @@ class CavitationBubbleEntityModel() :
+     }
+ 
+     override fun adjustModelBones(renderState: GeoRenderState, snapshots: BoneSnapshots) {
+-        val pitch = Mth.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
++        val pitch = Math.clamp(renderState.getOrDefaultGeckolibData(DataTickets.ENTITY_PITCH, 0f) ?: 0f, -45f, 45f)
+ 
+         snapshots.get(PartNames.BODY).ifPresent { bone ->
+             bone.setRotX(pitch * -Mth.DEG_TO_RAD)
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/block/entity/HABlockEntityRenderers.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/block/entity/HABlockEntityRenderers.kt
+index a88f806..75ec895 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/block/entity/HABlockEntityRenderers.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/block/entity/HABlockEntityRenderers.kt
+@@ -1,38 +1,38 @@
+ package dev.hybridlabs.aquatic.client.render.block.entity
+ 
+-
+-import dev.hybridlabs.aquatic.block.HABlocks
+ import dev.hybridlabs.aquatic.block.entity.HABlockEntityTypes
+-import net.minecraft.client.renderer.rendertype.RenderType
+-import net.minecraft.client.renderer.blockentity.BlockEntityRenderers
++import net.minecraft.client.core.registries.ClientRegistries
++import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider
++import net.minecraft.core.registries.BuiltInRegistries
++import net.neoforged.neoforge.registries.RegisterEvent
+ 
+ object HABlockEntityRenderers {
+-
+-    fun registerBlockEntityRenderers() {
+-        BlockEntityRenderers.register(
+-            HABlockEntityTypes.ANEMONE.get(),
+-            ::AnemoneBlockEntityRenderer
+-        )
+-        BlockEntityRenderers.register(
+-            HABlockEntityTypes.GIANT_GREEN_ANEMONE.get(),
+-            ::GiantGreenAnemoneBlockEntityRenderer
+-        )
+-        BlockEntityRenderers.register(
+-            HABlockEntityTypes.STRAWBERRY_ANEMONE.get(),
+-            ::StrawberryAnemoneBlockEntityRenderer
+-        )
+-        BlockEntityRenderers.register(
+-            HABlockEntityTypes.MESSAGE_IN_A_BOTTLE.get(),
+-            ::MessageInABottleBlockEntityRenderer
+-        )
+-        BlockEntityRenderers.register(
+-            HABlockEntityTypes.BUOY.get(),
+-            ::BuoyBlockEntityRenderer
+-        )
+-        BlockEntityRenderers.register(
+-            HABlockEntityTypes.BELL_BUOY.get(),
+-            ::BellBuoyBlockEntityRenderer
+-        )
+-
++    fun register(event: RegisterEvent) {
++        event.register(ClientRegistries.BLOCK_ENTITY_RENDERER) { helper ->
++            helper.register(
++                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(HABlockEntityTypes.ANEMONE.get())!!,
++                BlockEntityRendererProvider(::AnemoneBlockEntityRenderer)
++            )
++            helper.register(
++                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(HABlockEntityTypes.GIANT_GREEN_ANEMONE.get())!!,
++                BlockEntityRendererProvider(::GiantGreenAnemoneBlockEntityRenderer)
++            )
++            helper.register(
++                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(HABlockEntityTypes.STRAWBERRY_ANEMONE.get())!!,
++                BlockEntityRendererProvider(::StrawberryAnemoneBlockEntityRenderer)
++            )
++            helper.register(
++                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(HABlockEntityTypes.MESSAGE_IN_A_BOTTLE.get())!!,
++                BlockEntityRendererProvider(::MessageInABottleBlockEntityRenderer)
++            )
++            helper.register(
++                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(HABlockEntityTypes.BUOY.get())!!,
++                BlockEntityRendererProvider(::BuoyBlockEntityRenderer)
++            )
++            helper.register(
++                BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(HABlockEntityTypes.BELL_BUOY.get())!!,
++                BlockEntityRendererProvider(::BellBuoyBlockEntityRenderer)
++            )
++        }
+     }
+ }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/entity/misc/DepthChargeEntityRenderer.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/entity/misc/DepthChargeEntityRenderer.kt
+index 43861c9..6f5c0bd 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/entity/misc/DepthChargeEntityRenderer.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/entity/misc/DepthChargeEntityRenderer.kt
+@@ -41,7 +41,7 @@ class DepthChargeEntityRenderer(context: EntityRendererProvider.Context) :
+ 
+         if (state.fuseRemainingInTicks < 10.0f) {
+             var f = 1.0f - state.fuseRemainingInTicks / 10.0f
+-            f = Mth.clamp(f, 0.0f, 1.0f)
++            f = Math.clamp(f, 0.0f, 1.0f)
+             f *= f
+             f *= f
+             val f1 = 1.0f + f * 0.3f
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/entity/misc/SmallTNTEntityRenderer.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/entity/misc/SmallTNTEntityRenderer.kt
+index 29395d9..dc95990 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/entity/misc/SmallTNTEntityRenderer.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/client/render/entity/misc/SmallTNTEntityRenderer.kt
+@@ -41,7 +41,7 @@ class SmallTNTEntityRenderer(context: EntityRendererProvider.Context) :
+ 
+         if (state.fuseRemainingInTicks < 10.0f) {
+             var f = 1.0f - state.fuseRemainingInTicks / 10.0f
+-            f = Mth.clamp(f, 0.0f, 1.0f)
++            f = Math.clamp(f, 0.0f, 1.0f)
+             f *= f
+             f *= f
+             val f1 = 1.0f + f * 0.3f
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/ai/control/SmoothStrafeSwimmingMoveControl.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/ai/control/SmoothStrafeSwimmingMoveControl.kt
+index e0c0982..b736fb1 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/ai/control/SmoothStrafeSwimmingMoveControl.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/ai/control/SmoothStrafeSwimmingMoveControl.kt
+@@ -86,7 +86,7 @@ open class SmoothStrafeSwimmingMoveControl(
+                     var pitch =
+                         -((Mth.atan2(dy, horizontalDist) * (180f / Math.PI.toFloat())).toFloat())
+ 
+-                    pitch = Mth.clamp(
++                    pitch = Math.clamp(
+                         Mth.wrapDegrees(pitch),
+                         -maxTurnX.toFloat(),
+                         maxTurnX.toFloat()
+@@ -144,7 +144,7 @@ open class SmoothStrafeSwimmingMoveControl(
+     companion object {
+ 
+         private fun getTurningSpeedFactor(angle: Float): Float {
+-            return 1.0f - Mth.clamp((angle - 10.0f) / 50.0f, 0.0f, 1.0f)
++            return 1.0f - Math.clamp((angle - 10.0f) / 50.0f, 0.0f, 1.0f)
+         }
+     }
+ }
+\ No newline at end of file
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/AfricanButterflyfishEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/AfricanButterflyfishEntity.kt
+index 5f07935..193d399 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/AfricanButterflyfishEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/AfricanButterflyfishEntity.kt
+@@ -54,7 +54,7 @@ class AfricanButterflyfishEntity(type: EntityType<out AfricanButterflyfishEntity
+             this.airSupply = this.maxAirSupply
+         }
+ 
+-        if (!this.wasTouchingWater && !onGround()) {
++        if (!this.isInWater && !onGround()) {
+             if (!isGliding) {
+                 startGliding()
+             }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/FlyingFishEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/FlyingFishEntity.kt
+index 60a8acc..70f7eb9 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/FlyingFishEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/FlyingFishEntity.kt
+@@ -46,7 +46,7 @@ class FlyingFishEntity(type: EntityType<out FlyingFishEntity>, world: Level) :
+     override fun tick() {
+         super.tick()
+ 
+-        if (!this.wasTouchingWater && !onGround()) {
++        if (!this.isInWater && !onGround()) {
+             if (!isGliding) {
+                 startGliding()
+             }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/GardenEelEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/GardenEelEntity.kt
+index 12036b6..a3d328b 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/GardenEelEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/fish/GardenEelEntity.kt
+@@ -14,7 +14,7 @@ import net.minecraft.world.entity.EntitySpawnReason
+ import net.minecraft.world.entity.MoverType
+ import net.minecraft.world.entity.ai.attributes.AttributeSupplier
+ import net.minecraft.world.entity.ai.attributes.Attributes
+-import net.minecraft.world.entity.ai.control.LookControl
++import net.minecraft.world.entity.ai.control.StandardLookControl
+ import net.minecraft.world.entity.ai.control.MoveControl
+ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal
+ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal
+@@ -44,7 +44,7 @@ class GardenEelEntity(type: EntityType<out GardenEelEntity>, world: Level) :
+         setPathfindingMalus(PathType.FIRE_IN_NEIGHBOR, 16.0f)
+         setPathfindingMalus(PathType.FIRE, -1.0f)
+         moveControl = MoveControl(this)
+-        lookControl = LookControl(this)
++        lookControl = StandardLookControl(this)
+         navigation = GroundPathNavigation(this, world)
+     }
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/BeaverEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/BeaverEntity.kt
+index abf1925..12a624e 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/BeaverEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/BeaverEntity.kt
+@@ -38,7 +38,7 @@ import net.minecraft.world.damagesource.DamageSource
+ import net.minecraft.world.entity.*
+ import net.minecraft.world.entity.ai.attributes.AttributeSupplier
+ import net.minecraft.world.entity.ai.attributes.Attributes
+-import net.minecraft.world.entity.ai.control.LookControl
++import net.minecraft.world.entity.ai.control.StandardLookControl
+ import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl
+ import net.minecraft.world.entity.ai.goal.*
+ import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation
+@@ -623,7 +623,7 @@ class BeaverEntity(entityType: EntityType<out BeaverEntity>, world: Level) : Bas
+     }
+ 
+     /* Extend LookControl to prevent the otter's xRot from being reset to zero every tick when underwater */
+-    internal class OtterLookControl(val otter: BeaverEntity) : LookControl(otter) {
++    internal class OtterLookControl(val otter: BeaverEntity) : StandardLookControl(otter) {
+         override fun resetXRotOnTick(): Boolean {
+             // TODO: Might crash on servers? needs checking
+             val seaLevel = (otter.level() as ServerLevel).chunkSource.generator.seaLevel
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/HippoEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/HippoEntity.kt
+index 1c4ca5d..b785211 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/HippoEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/HippoEntity.kt
+@@ -27,7 +27,7 @@ import net.minecraft.world.damagesource.DamageSource
+ import net.minecraft.world.entity.*
+ import net.minecraft.world.entity.ai.attributes.AttributeSupplier
+ import net.minecraft.world.entity.ai.attributes.Attributes
+-import net.minecraft.world.entity.ai.control.LookControl
++import net.minecraft.world.entity.ai.control.StandardLookControl
+ import net.minecraft.world.entity.ai.control.MoveControl
+ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal
+ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal
+@@ -64,7 +64,7 @@ class HippoEntity(entityType: EntityType<out HippoEntity>, world: Level) :
+         setPathfindingMalus(PathType.FIRE, -1.0f)
+ 
+         moveControl = MoveControl(this)
+-        lookControl = LookControl(this)
++        lookControl = StandardLookControl(this)
+     }
+ 
+     override fun createNavigation(level: Level): PathNavigation {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/OtterEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/OtterEntity.kt
+index ad90334..a63f591 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/OtterEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/mammal/OtterEntity.kt
+@@ -37,7 +37,7 @@ import net.minecraft.world.damagesource.DamageSource
+ import net.minecraft.world.entity.*
+ import net.minecraft.world.entity.ai.attributes.AttributeSupplier
+ import net.minecraft.world.entity.ai.attributes.Attributes
+-import net.minecraft.world.entity.ai.control.LookControl
++import net.minecraft.world.entity.ai.control.StandardLookControl
+ import net.minecraft.world.entity.ai.control.SmoothSwimmingMoveControl
+ import net.minecraft.world.entity.ai.goal.*
+ import net.minecraft.world.entity.ai.navigation.AmphibiousPathNavigation
+@@ -625,7 +625,7 @@ class OtterEntity(entityType: EntityType<out OtterEntity>, world: Level) : BaseM
+     }
+ 
+     /* Extend LookControl to prevent the otter's xRot from being reset to zero every tick when underwater */
+-    internal class OtterLookControl(val otter: OtterEntity) : LookControl(otter) {
++    internal class OtterLookControl(val otter: OtterEntity) : StandardLookControl(otter) {
+         override fun resetXRotOnTick(): Boolean {
+             // TODO: Might crash on servers? needs checking
+             val seaLevel = (otter.level() as ServerLevel).chunkSource.generator.seaLevel
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/miniboss/KarcinogenEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/miniboss/KarcinogenEntity.kt
+index e512cf9..cd20ad7 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/miniboss/KarcinogenEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/miniboss/KarcinogenEntity.kt
+@@ -8,7 +8,7 @@ import net.minecraft.world.damagesource.DamageSource
+ import net.minecraft.world.entity.EntityType
+ import net.minecraft.world.entity.ai.attributes.AttributeSupplier
+ import net.minecraft.world.entity.ai.attributes.Attributes
+-import net.minecraft.world.entity.ai.control.LookControl
++import net.minecraft.world.entity.ai.control.StandardLookControl
+ import net.minecraft.world.entity.ai.control.MoveControl
+ import net.minecraft.world.entity.ai.goal.LeapAtTargetGoal
+ import net.minecraft.world.entity.ai.goal.MoveTowardsTargetGoal
+@@ -21,7 +21,7 @@ class KarcinogenEntity(type: EntityType<out HAMinionEntity>, world: Level) :
+     init {
+         setPathfindingMalus(PathType.WATER, 0.0f)
+         moveControl = MoveControl(this)
+-        lookControl = LookControl(this)
++        lookControl = StandardLookControl(this)
+         navigation = GroundPathNavigation(this, world)
+     }
+ 
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/miniboss/KarkinosEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/miniboss/KarkinosEntity.kt
+index 59cbd3a..863034d 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/miniboss/KarkinosEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/miniboss/KarkinosEntity.kt
+@@ -31,7 +31,7 @@ import net.minecraft.world.damagesource.DamageSource
+ import net.minecraft.world.entity.EntityType
+ import net.minecraft.world.entity.ai.attributes.AttributeSupplier
+ import net.minecraft.world.entity.ai.attributes.Attributes
+-import net.minecraft.world.entity.ai.control.LookControl
++import net.minecraft.world.entity.ai.control.StandardLookControl
+ import net.minecraft.world.entity.ai.control.MoveControl
+ import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal
+ import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal
+@@ -62,7 +62,7 @@ class KarkinosEntity(type: EntityType<out HAMinibossEntity>, world: Level) :
+         setPathfindingMalus(PathType.WATER, 0.0f)
+         moveControl = KarkinosMoveControl(this)
+         navigation = GroundPathNavigation(this, world)
+-        lookControl = LookControl(this)
++        lookControl = StandardLookControl(this)
+     }
+ 
+     override fun maxUpStep(): Float {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/misc/ArgonautEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/misc/ArgonautEntity.kt
+index 687a25d..3796743 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/misc/ArgonautEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/misc/ArgonautEntity.kt
+@@ -257,15 +257,7 @@ open class ArgonautEntity(
+     private fun add(map: MutableMap<Item, Int>, p_item: ItemLike, burnTime: Int) {
+         val item = p_item.asItem()
+         if (isNeverAFurnaceFuel(item)) {
+-            if (SharedConstants.IS_RUNNING_IN_IDE) {
+-                throw Util.pauseInIde(
+-                    IllegalStateException(
+-                        "A developer tried to explicitly make fire resistant item " + item.getName(
+-                            null as ItemStack
+-                        ).string + " a furnace fuel. That will not work!"
+-                    )
+-                ) as IllegalStateException
+-            }
++            return
+         } else {
+             map[item] = burnTime
+         }
+@@ -590,7 +582,7 @@ open class ArgonautEntity(
+     protected fun clampRotation(entityToUpdate: Entity) {
+         entityToUpdate.setYBodyRot(this.yRot)
+         val f = Mth.wrapDegrees(entityToUpdate.yRot - this.yRot)
+-        val f1 = Mth.clamp(f, -105.0f, 105.0f)
++        val f1 = Math.clamp(f, -105.0f, 105.0f)
+         entityToUpdate.yRotO += f1 - f
+         entityToUpdate.yRot = entityToUpdate.yRot + f1 - f
+         entityToUpdate.yHeadRot = entityToUpdate.yRot
+@@ -686,7 +678,7 @@ open class ArgonautEntity(
+     protected open fun destroy(damageSource: DamageSource) {
+         val stack = getArgonautItem(this)
+         (this.level() as? ServerLevel)?.let { this.spawnAtLocation(it, stack) }
+-        this.chestVehicleDestroyed(damageSource, this.level() as ServerLevel, this)
++        this.chestVehicleDestroyed(damageSource, this.level() as ServerLevel)
+     }
+ 
+     override fun remove(reason: RemovalReason) {
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/misc/PrimedDepthChargeEntity.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/misc/PrimedDepthChargeEntity.kt
+index 75ad07a..1e69400 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/misc/PrimedDepthChargeEntity.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/entity/misc/PrimedDepthChargeEntity.kt
+@@ -9,6 +9,7 @@ import net.minecraft.world.level.storage.ValueOutput
+ 
+ import dev.hybridlabs.aquatic.entity.HAEntityTypes
+ import dev.hybridlabs.aquatic.world.UnderwaterExplosionDamageCalculator
++import net.minecraft.core.particles.BubbleColumnUpParticleOptions
+ import net.minecraft.core.particles.ParticleTypes
+ import net.minecraft.network.syncher.EntityDataAccessor
+ import net.minecraft.network.syncher.EntityDataSerializers
+@@ -67,7 +68,7 @@ open class PrimedDepthChargeEntity(
+             this.updateFluidInteraction()
+             if (this.level().isClientSide) {
+                 this.level()
+-                    .addParticle(ParticleTypes.BUBBLE_COLUMN_UP, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0)
++                    .addParticle(BubbleColumnUpParticleOptions.HALF_POP, this.x, this.y + 0.5, this.z, 0.0, 0.0, 0.0)
+             }
+         }
+     }
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/fluid/CommonBrineFluid.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/fluid/CommonBrineFluid.kt
+index 2645bb3..68865b9 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/fluid/CommonBrineFluid.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/fluid/CommonBrineFluid.kt
+@@ -1,19 +1,18 @@
+ package dev.hybridlabs.aquatic.fluid
+ 
+-import net.minecraft.server.level.ServerLevel
+-
++import dev.hybridlabs.aquatic.CommonClass
+ import dev.hybridlabs.aquatic.particle.HAParticleTypes
+ import dev.hybridlabs.aquatic.tag.HAFluidTags
+ import net.minecraft.core.BlockPos
+ import net.minecraft.core.Direction
+-import net.minecraft.core.particles.ParticleOptions
+ import net.minecraft.core.particles.ParticleTypes
+-import net.minecraft.sounds.SoundEvent
++import net.minecraft.core.registries.Registries
++import net.minecraft.resources.ResourceKey
++import net.minecraft.server.level.ServerLevel
+ import net.minecraft.sounds.SoundEvents
+ import net.minecraft.sounds.SoundSource
+ import net.minecraft.tags.FluidTags
+ import net.minecraft.util.RandomSource
+-import net.minecraft.world.item.Item
+ import net.minecraft.world.level.BlockGetter
+ import net.minecraft.world.level.Level
+ import net.minecraft.world.level.LevelAccessor
+@@ -23,21 +22,8 @@ import net.minecraft.world.level.block.state.BlockState
+ import net.minecraft.world.level.material.FlowingFluid
+ import net.minecraft.world.level.material.Fluid
+ import net.minecraft.world.level.material.FluidState
+-import java.util.*
+-
+-abstract class CommonBrineFluid : FlowingFluid() {
+ 
+-    override fun getFlowing(): Fluid {
+-        throw AssertionError("Override getFlowing() in forge/fabric")
+-    }
+-
+-    override fun getSource(): Fluid {
+-        throw AssertionError("Override getSource() in forge/fabric")
+-    }
+-
+-    override fun getBucket(): Item {
+-        throw AssertionError("Override getBucket() in forge/fabric")
+-    }
++abstract class CommonBrineFluid(properties: Fluid.Properties) : FlowingFluid(properties) {
+ 
+     public override fun animateTick(level: Level, pos: BlockPos, state: FluidState, random: RandomSource) {
+         val blockpos = pos.above()
+@@ -60,7 +46,7 @@ abstract class CommonBrineFluid : FlowingFluid() {
+             }
+         }
+ 
+-        if (!state.isSource && !state.getValue(FALLING)) {
++        if (!state.isSource && !state.isFalling) {
+             if (random.nextInt(64) == 0) {
+                 level.playLocalSound(
+                     pos.x.toDouble() + 0.5,
+@@ -86,10 +72,6 @@ abstract class CommonBrineFluid : FlowingFluid() {
+         }
+     }
+ 
+-    public override fun getDripParticle(): ParticleOptions? {
+-        return ParticleTypes.DRIPPING_WATER
+-    }
+-
+     override fun canConvertToSource(level: ServerLevel): Boolean {
+         return true
+     }
+@@ -107,11 +89,7 @@ abstract class CommonBrineFluid : FlowingFluid() {
+         throw AssertionError("Override createLegacyBlock() in forge/fabric")
+     }
+ 
+-    override fun isSame(fluid: Fluid): Boolean {
+-        return fluid === source || fluid === flowing
+-    }
+-
+-    public override fun getDropOff(level: LevelReader): Int {
++    override fun getDropOff(level: LevelReader): Int {
+         return 1
+     }
+ 
+@@ -123,17 +101,18 @@ abstract class CommonBrineFluid : FlowingFluid() {
+         fluidState: FluidState,
+         blockReader: BlockGetter,
+         pos: BlockPos,
+-        fluid: Fluid,
++        other: FluidState,
+         direction: Direction,
+     ): Boolean {
+-        return fluid.`is`(HAFluidTags.BRINE)
+-    }
+-
+-    override fun getExplosionResistance(): Float {
+-        return 100.0f
++        return other.`is`(HAFluidTags.BRINE)
+     }
+ 
+-    override fun getPickupSound(): Optional<SoundEvent> {
+-        return Optional.of(SoundEvents.BUCKET_FILL)
++    companion object {
++        fun defaultBrineProperties(): Fluid.Properties =
++            Fluid.Properties.of()
++                .bucketItem(ResourceKey.create(Registries.ITEM, CommonClass.locate("brine_bucket")))
++                .soundEvent(SoundEvents.BUCKET_FILL)
++                .dripParticle(ParticleTypes.DRIPPING_WATER)
++                .explosionResistance(100.0f)
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/world/gen/densityfunction/TrenchCarver.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/world/gen/densityfunction/TrenchCarver.kt
+index 8d879cd..05d5fb8 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/world/gen/densityfunction/TrenchCarver.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/world/gen/densityfunction/TrenchCarver.kt
+@@ -78,7 +78,6 @@ object TrenchCarver {
+         val current = settings.value()
+         val carved = NoiseGeneratorSettings(
+             current.noiseSettings(),
+-            current.defaultBlock(),
+             current.defaultFluid(),
+             carvedRouter,
+             current.materialRule(),
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/world/inventory/ArgonautFuelSlot.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/world/inventory/ArgonautFuelSlot.kt
+index 0e2f3e5..e23e393 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/world/inventory/ArgonautFuelSlot.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/world/inventory/ArgonautFuelSlot.kt
+@@ -11,7 +11,7 @@ data class ArgonautFuelSlot(
+     val slot: Int,
+     val xPos: Int,
+     val yPos: Int
+-): Slot(argonautContainer, slot, xPos, yPos) {
++): Slot(argonautContainer, slot, xPos, yPos, Section.FUEL) {
+ 
+     override fun mayPlace(stack: ItemStack): Boolean {
+         return this.argonautMenu.isFuel(stack) || isBucket(stack)
+diff --git a/common/src/main/kotlin/dev/hybridlabs/aquatic/world/inventory/ArgonautMenu.kt b/common/src/main/kotlin/dev/hybridlabs/aquatic/world/inventory/ArgonautMenu.kt
+index 6fd34aa..2c8807b 100644
+--- a/common/src/main/kotlin/dev/hybridlabs/aquatic/world/inventory/ArgonautMenu.kt
++++ b/common/src/main/kotlin/dev/hybridlabs/aquatic/world/inventory/ArgonautMenu.kt
+@@ -34,7 +34,8 @@ class ArgonautMenu(type: MenuType<*>, containerId: Int, playerInventory: Invento
+                 this.addSlot(Slot(container,
+                     (argonautColumn + argonautRow * SLOTS_PER_ROW) + 1, // fuel slot is index 0 now
+                     LEFT_PIXEL_TO_SLOT + argonautColumn * 18,
+-                    TOP_OFFSET + (18 + argonautRow * 18)
++                    TOP_OFFSET + (18 + argonautRow * 18),
++                    Slot.Section.CONTAINER
+                 ))
+             }
+         }
+@@ -44,7 +45,8 @@ class ArgonautMenu(type: MenuType<*>, containerId: Int, playerInventory: Invento
+                 this.addSlot(Slot(playerInventory,
+                     playerColumn + playerRow * 9 + 9,
+                     LEFT_PIXEL_TO_SLOT + playerColumn * 18,
+-                    TOP_OFFSET + (103 + playerRow * 18 + playerInventoryOffset)
++                    TOP_OFFSET + (103 + playerRow * 18 + playerInventoryOffset),
++                    Slot.Section.INVENTORY
+                 ))
+             }
+         }
+@@ -54,7 +56,8 @@ class ArgonautMenu(type: MenuType<*>, containerId: Int, playerInventory: Invento
+                 playerInventory,
+                 playerHotbar,
+                 LEFT_PIXEL_TO_SLOT + playerHotbar * 18,
+-                TOP_OFFSET + (161 + playerInventoryOffset)))
++                TOP_OFFSET + (161 + playerInventoryOffset),
++                Slot.Section.HOTBAR))
+         }
+ 
+         addDataSlots(containerData)
+diff --git a/common/src/main/resources/data/hybrid_aquatic/worldgen/density_function/trench/carver.json b/common/src/main/resources/data/hybrid_aquatic/worldgen/density_function/trench/carver.json
+index 1855bc7..fc1aeed 100644
+--- a/common/src/main/resources/data/hybrid_aquatic/worldgen/density_function/trench/carver.json
++++ b/common/src/main/resources/data/hybrid_aquatic/worldgen/density_function/trench/carver.json
+@@ -1,5 +1,17 @@
+ {
+-  "type": "minecraft:interpolated",
++  "type": "minecraft:upscale",
++  "x": {
++    "mode": "interpolate_linear",
++    "cell_size": 4
++  },
++  "y": {
++    "mode": "interpolate_linear",
++    "cell_size": 8
++  },
++  "z": {
++    "mode": "interpolate_linear",
++    "cell_size": 4
++  },
+   "input": {
+     "type": "minecraft:add",
+     "left": {
+@@ -51,7 +63,5 @@
+         ]
+       }
+     }
+-  },
+-  "cell_size_xz": 4,
+-  "cell_size_y": 8
++  }
+ }
+diff --git a/common/src/main/resources/data/hybrid_aquatic/worldgen/density_function/trench/cleanup_carver.json b/common/src/main/resources/data/hybrid_aquatic/worldgen/density_function/trench/cleanup_carver.json
+index 7a4b56d..55e053c 100644
+--- a/common/src/main/resources/data/hybrid_aquatic/worldgen/density_function/trench/cleanup_carver.json
++++ b/common/src/main/resources/data/hybrid_aquatic/worldgen/density_function/trench/cleanup_carver.json
+@@ -1,5 +1,17 @@
+ {
+-  "type": "minecraft:interpolated",
++  "type": "minecraft:upscale",
++  "x": {
++    "mode": "interpolate_linear",
++    "cell_size": 4
++  },
++  "y": {
++    "mode": "interpolate_linear",
++    "cell_size": 8
++  },
++  "z": {
++    "mode": "interpolate_linear",
++    "cell_size": 4
++  },
+   "input": {
+     "type": "minecraft:add",
+     "left": {
+@@ -51,7 +63,5 @@
+         ]
+       }
+     }
+-  },
+-  "cell_size_xz": 4,
+-  "cell_size_y": 8
++  }
+ }
+diff --git a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/carp.json b/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/carp.json
+deleted file mode 100644
+index 5509b6f..0000000
+--- a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/carp.json
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "type": "lilis_lucky_lures:fish_trap",
+-  "bait_item": {
+-    "item": "minecraft:wheat"
+-  },
+-  "catch": {
+-    "result": {
+-      "item": "hybrid_aquatic:carp",
+-      "count": 1
+-    }
+-  },
+-  "catch_duration": {
+-    "min": 900,
+-    "max": 1400
+-  }
+-}
+diff --git a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/lionfish.json b/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/lionfish.json
+deleted file mode 100644
+index 4804fef..0000000
+--- a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/lionfish.json
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "type": "lilis_lucky_lures:fish_trap",
+-  "bait_item": {
+-    "item": "hybrid_aquatic:squirrelfish"
+-  },
+-  "catch": {
+-    "result": {
+-      "item": "hybrid_aquatic:lionfish",
+-      "count": 1
+-    }
+-  },
+-  "catch_duration": {
+-    "min": 900,
+-    "max": 1400
+-  }
+-}
+diff --git a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/moray_eel.json b/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/moray_eel.json
+deleted file mode 100644
+index a65fdcf..0000000
+--- a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/moray_eel.json
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "type": "lilis_lucky_lures:fish_trap",
+-  "bait_item": {
+-    "item": "hybrid_aquatic:lionfish"
+-  },
+-  "catch": {
+-    "result": {
+-      "item": "hybrid_aquatic:moray_eel",
+-      "count": 1
+-    }
+-  },
+-  "catch_duration": {
+-    "min": 900,
+-    "max": 1400
+-  }
+-}
+diff --git a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/needlefish.json b/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/needlefish.json
+deleted file mode 100644
+index 5fbe8b6..0000000
+--- a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/needlefish.json
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "type": "lilis_lucky_lures:fish_trap",
+-  "bait_item": {
+-    "item": "hybrid_aquatic:raw_tentacle"
+-  },
+-  "catch": {
+-    "result": {
+-      "item": "hybrid_aquatic:needlefish",
+-      "count": 1
+-    }
+-  },
+-  "catch_duration": {
+-    "min": 900,
+-    "max": 1400
+-  }
+-}
+diff --git a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/parrotfish.json b/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/parrotfish.json
+deleted file mode 100644
+index 1d2bf86..0000000
+--- a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/parrotfish.json
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "type": "lilis_lucky_lures:fish_trap",
+-  "bait_item": {
+-    "item": "hybrid_aquatic:coral_chunk"
+-  },
+-  "catch": {
+-    "result": {
+-      "item": "hybrid_aquatic:parrotfish",
+-      "count": 1
+-    }
+-  },
+-  "catch_duration": {
+-    "min": 800,
+-    "max": 1200
+-  }
+-}
+diff --git a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/triggerfish.json b/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/triggerfish.json
+deleted file mode 100644
+index 532a19e..0000000
+--- a/common/src/main/resources/data/lilis_lucky_lures/recipes/fish_trap/triggerfish.json
++++ /dev/null
+@@ -1,16 +0,0 @@
+-{
+-  "type": "lilis_lucky_lures:fish_trap",
+-  "bait_item": {
+-    "item": "hybrid_aquatic:uni"
+-  },
+-  "catch": {
+-    "result": {
+-      "item": "hybrid_aquatic:triggerfish",
+-      "count": 1
+-    }
+-  },
+-  "catch_duration": {
+-    "min": 800,
+-    "max": 1200
+-  }
+-}
+diff --git a/common/src/main/resources/pack.mcmeta b/common/src/main/resources/pack.mcmeta
+index 52854ec..3f43988 100644
+--- a/common/src/main/resources/pack.mcmeta
++++ b/common/src/main/resources/pack.mcmeta
+@@ -1,6 +1,7 @@
+ {
+     "pack": {
+         "description": "${mod_name}",
+-        "pack_format": 8
++        "min_format": 104,
++        "max_format": 129
+     }
+-}
+\ No newline at end of file
++}
+diff --git a/gradle.properties b/gradle.properties
+index 2dd00ae..b0e395e 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -2,12 +2,13 @@
+ # fabric.mod.json's modid field cannot be expanded, you must change it manually.
+ 
+ # Project
++mod_version=1.8.0
+ version=1.8.0
+ group=dev.hybridlabs
+ java_version=25
+ 
+ # Common
+-minecraft_version=26.3
++minecraft_version=26.4
+ mod_name=Hybrid Aquatic
+ mod_author=Hybrid Labs
+ mod_id=hybrid_aquatic
+@@ -17,7 +18,7 @@ credits=MysticKoko, Aqua, Andante, Eggo, Ragno, murphy slaw, AyaanDB
+ 
+ description=A mod that enhances Minecraft's aquatic environments
+ 
+-minecraft_version_range=[26.3,)
++minecraft_version_range=[26.4,26.5)
+ 
+ kotlin_version=2.4.21
+ 
+@@ -53,9 +54,9 @@ fabric_loader_version=0.20.1
+ fabric_kotlin_version=1.14.2
+ 
+ # NeoForge
+-neoforge_version=26.3.0.115
++neoforge_version=26.4.0.32-beta
+ neoforge_loader_version_range=[4,)
+-kotlin_for_forge_version=6.5.0
++kotlin_for_forge_version=6.6.0
+ 
+ # Publishing
+ modrinth_id=HH4FjUqN
+@@ -65,10 +66,9 @@ curseforge_id=834427
+ # Daemon reuse, parallel execution and the local build cache are the three settings that dominate
+ # incremental build time on a multi-subproject mod. jvmargs is sized for the Minecraft
+ # decompile/remap steps, which are the memory-hungry part of the build.
+-org.gradle.jvmargs=-Xmx6G -XX:MaxMetaspaceSize=1G
+-org.gradle.daemon=true
++org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G
++org.gradle.daemon=false
+ org.gradle.parallel=true
+ org.gradle.caching=true
+-# Toolchains are provisioned by the foojay resolver declared in settings.gradle, so the build no
+-# longer depends on the developer's JAVA_HOME matching java_version.
+-org.gradle.java.installations.auto-download=true
++org.gradle.java.installations.auto-download=false
++kotlin.stdlib.default.dependency=false
+diff --git a/gradle/wrapper/gradle-wrapper.properties b/gradle/wrapper/gradle-wrapper.properties
+index c1d138b..fa8eaad 100644
+--- a/gradle/wrapper/gradle-wrapper.properties
++++ b/gradle/wrapper/gradle-wrapper.properties
+@@ -1,7 +1,6 @@
+ distributionBase=GRADLE_USER_HOME
+ distributionPath=wrapper/dists
+-distributionUrl=https\://services.gradle.org/distributions/gradle-9.8.0-bin.zip
+-distributionSha256Sum=bafd5ce9cfaea0fbccfdc8439a1ac42fbd4cd9c89dc9a988228d8a2639a58e6c
++distributionUrl=https\://services.gradle.org/distributions/gradle-9.9.4-bin.zip
+ networkTimeout=10000
+ validateDistributionUrl=true
+ zipStoreBase=GRADLE_USER_HOME
+diff --git a/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgeClientPlatformHelper.java b/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgeClientPlatformHelper.java
+index 8176701..5a5d95b 100644
+--- a/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgeClientPlatformHelper.java
++++ b/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgeClientPlatformHelper.java
+@@ -1,26 +1,26 @@
+ package dev.hybridlabs.aquatic.platform.services;
+ 
+ import dev.hybridlabs.aquatic.platform.registration.RegistryObject;
++import net.minecraft.client.core.registries.ClientRegistries;
+ import net.minecraft.client.renderer.entity.EntityRendererProvider;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.EntityType;
+-import net.minecraft.world.level.block.Block;
+-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
++import net.neoforged.neoforge.registries.RegisterEvent;
+ 
+ public class ForgeClientPlatformHelper implements ClientPlatformHelper {
+ 
+     @Override
+     public <E extends Entity> void registerEntityRenderer(RegistryObject<EntityType<E>> entityType,
+                                                           EntityRendererProvider<E> entityRendererFactory) {
+-
+-        var handler = new ForgeClientPlatformHelper.RendererRegistrationHandler<E>(entityType, entityRendererFactory);
++        var handler = new RendererRegistrationHandler<>(entityType, entityRendererFactory);
+         ForgePlatformHelper.getEventBus().addListener(handler::handleEvent);
+     }
+ 
+     private record RendererRegistrationHandler<T extends Entity>(RegistryObject<EntityType<T>> type,
+                                                                  EntityRendererProvider<T> rendererProvider) {
+-        private void handleEvent(EntityRenderersEvent.RegisterRenderers event) {
+-            event.registerEntityRenderer(type.get(), rendererProvider);
++        private void handleEvent(RegisterEvent event) {
++            event.register(ClientRegistries.ENTITY_RENDERER,
++                    helper -> helper.register(type.getId(), rendererProvider));
+         }
+     }
+ }
+diff --git a/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgePlatformHelper.java b/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgePlatformHelper.java
+index 69529af..5a4f4e5 100644
+--- a/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgePlatformHelper.java
++++ b/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgePlatformHelper.java
+@@ -83,7 +83,7 @@ public class ForgePlatformHelper implements PlatformHelper {
+                 name,
+                 () -> new SpawnEggItem(new Item.Properties()
+                         .setId(ResourceKey.create(Registries.ITEM, CommonClass.locate(name)))
+-                        .spawnEgg(entityType.get())));
++                        .spawns(entityType.get())));
+     }
+ 
+     @Override
+diff --git a/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgeRegistrationFactory.java b/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgeRegistrationFactory.java
+index 11c59d5..6fae334 100644
+--- a/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgeRegistrationFactory.java
++++ b/neoforge/src/main/java/dev/hybridlabs/aquatic/platform/services/ForgeRegistrationFactory.java
+@@ -52,7 +52,7 @@ public class ForgeRegistrationFactory implements RegistrationProvider.Factory {
+ 
+                         @Override
+                         public ResourceKey<I> getResourceKey() {
+-                            return (ResourceKey<I>) obj.getKey();
++                            return (ResourceKey<I>) obj.key();
+                         }
+ 
+                         @Override
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/BrineFluidBlock.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/BrineFluidBlock.kt
+index 540008d..3696b67 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/BrineFluidBlock.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/BrineFluidBlock.kt
+@@ -3,7 +3,6 @@ package dev.hybridlabs.aquatic.block
+ import dev.hybridlabs.aquatic.particle.HAParticleTypes
+ import net.minecraft.core.BlockPos
+ import net.minecraft.core.particles.ParticleTypes
+-import net.minecraft.sounds.SoundEvent
+ import net.minecraft.sounds.SoundEvents
+ import net.minecraft.sounds.SoundSource
+ import net.minecraft.tags.FluidTags
+@@ -12,7 +11,6 @@ import net.minecraft.world.level.Level
+ import net.minecraft.world.level.block.LiquidBlock
+ import net.minecraft.world.level.block.state.BlockState
+ import net.minecraft.world.level.material.FlowingFluid
+-import java.util.*
+ 
+ class BrineFluidBlock(fluid: FlowingFluid, properties: Properties) : LiquidBlock(fluid, properties) {
+ 
+@@ -37,7 +35,7 @@ class BrineFluidBlock(fluid: FlowingFluid, properties: Properties) : LiquidBlock
+             }
+         }
+ 
+-        if (!state.fluidState.isSource && !state.getValue(FlowingFluid.FALLING)) {
++        if (!state.fluidState.isSource && !state.fluidState.isFalling) {
+             if (random.nextInt(64) == 0) {
+                 level.playLocalSound(
+                     pos.x.toDouble() + 0.5,
+@@ -62,12 +60,4 @@ class BrineFluidBlock(fluid: FlowingFluid, properties: Properties) : LiquidBlock
+             )
+         }
+     }
+-
+-    override fun getExplosionResistance(): Float {
+-        return 100.0f
+-    }
+-
+-    override fun getPickupSound(): Optional<SoundEvent> {
+-        return Optional.of(SoundEvents.BUCKET_FILL)
+-    }
+-}
+\ No newline at end of file
++}
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/CattailBlock.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/CattailBlock.kt
+index 407952f..799674e 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/CattailBlock.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/CattailBlock.kt
+@@ -22,11 +22,11 @@ class CattailBlock(settings: Properties) : BaseCattailBlock(settings) {
+         return true
+     }
+ 
+-    override fun getFlammability(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
++    override fun getBurnOdds(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
+         return 60
+     }
+ 
+-    override fun getFireSpreadSpeed(
++    override fun getIgniteOdds(
+         state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+     ): Int {
+         return 100
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/DunegrassBlock.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/DunegrassBlock.kt
+index 4d0ecb7..1063f4a 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/DunegrassBlock.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/DunegrassBlock.kt
+@@ -32,11 +32,11 @@ class DunegrassBlock(settings: Properties): BaseDunegrassBlock(settings){
+         return true
+     }
+ 
+-    override fun getFlammability(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
++    override fun getBurnOdds(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
+         return 60
+     }
+ 
+-    override fun getFireSpreadSpeed(
++    override fun getIgniteOdds(
+         state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+     ): Int {
+         return 100
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/HAPlatformBlocks.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/HAPlatformBlocks.kt
+index fc58d1d..d67cb76 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/HAPlatformBlocks.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/HAPlatformBlocks.kt
+@@ -7,6 +7,7 @@ import net.minecraft.core.BlockPos
+ import net.minecraft.core.Direction
+ import net.minecraft.world.level.BlockGetter
+ import net.minecraft.world.level.block.*
++import net.minecraft.world.level.block.sounds.BlockSoundSets
+ import net.minecraft.world.level.block.state.BlockBehaviour
+ import net.minecraft.world.level.block.state.BlockBehaviour.Properties
+ import net.minecraft.world.level.block.state.BlockState
+@@ -51,13 +52,13 @@ object HAPlatformBlocks {
+                 return true
+             }
+ 
+-            override fun getFlammability(
++            override fun getBurnOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 5
+             }
+ 
+-            override fun getFireSpreadSpeed(
++            override fun getIgniteOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 20
+@@ -73,13 +74,13 @@ object HAPlatformBlocks {
+                 return true
+             }
+ 
+-            override fun getFlammability(
++            override fun getBurnOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 5
+             }
+ 
+-            override fun getFireSpreadSpeed(
++            override fun getIgniteOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 20
+@@ -95,13 +96,13 @@ object HAPlatformBlocks {
+                 return true
+             }
+ 
+-            override fun getFlammability(
++            override fun getBurnOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 5
+             }
+ 
+-            override fun getFireSpreadSpeed(
++            override fun getIgniteOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 20
+@@ -117,13 +118,13 @@ object HAPlatformBlocks {
+                 return true
+             }
+ 
+-            override fun getFlammability(
++            override fun getBurnOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 5
+             }
+ 
+-            override fun getFireSpreadSpeed(
++            override fun getIgniteOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 20
+@@ -145,13 +146,13 @@ object HAPlatformBlocks {
+                 return true
+             }
+ 
+-            override fun getFlammability(
++            override fun getBurnOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 5
+             }
+ 
+-            override fun getFireSpreadSpeed(
++            override fun getIgniteOdds(
+                 state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+             ): Int {
+                 return 20
+@@ -159,11 +160,11 @@ object HAPlatformBlocks {
+         }
+     }
+     val DRIFTWOOD_DOOR =
+-        HABlocks.register("driftwood_door") { DoorBlock(BlockSetType.OAK, HAPIBlockProperties.ofFullCopy(Blocks.OAK_DOOR)) }
++        HABlocks.register("driftwood_door") { DoorBlock(BlockSetType.DEFAULT_WOOD, HAPIBlockProperties.ofFullCopy(Blocks.OAK_DOOR)) }
+     val DRIFTWOOD_TRAPDOOR =
+         HABlocks.register("driftwood_trapdoor") {
+             TrapDoorBlock(
+-                BlockSetType.OAK,
++                BlockSetType.DEFAULT_WOOD,
+                 HAPIBlockProperties.ofFullCopy(Blocks.OAK_TRAPDOOR)
+             )
+         }
+@@ -173,7 +174,7 @@ object HAPlatformBlocks {
+     )
+     {
+         ButtonBlock(
+-            BlockSetType.OAK, 25, HAPIBlockProperties.ofFullCopy(Blocks.OAK_BUTTON)
++            BlockSetType.DEFAULT_WOOD, 25, HAPIBlockProperties.ofFullCopy(Blocks.OAK_BUTTON)
+         )
+ 
+     }
+@@ -182,7 +183,7 @@ object HAPlatformBlocks {
+         "driftwood_pressure_plate"
+     ) {
+         PressurePlateBlock(
+-            BlockSetType.OAK, HAPIBlockProperties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE)
++            BlockSetType.DEFAULT_WOOD, HAPIBlockProperties.ofFullCopy(Blocks.OAK_PRESSURE_PLATE)
+         )
+     }
+ 
+@@ -200,7 +201,7 @@ object HAPlatformBlocks {
+             HAPIBlockProperties.of()
+                 .instabreak()
+                 .noOcclusion()
+-                .sound(SoundType.HONEY_BLOCK)
++                .sound(BlockSoundSets.HONEY_BLOCK)
+                 .mapColor { MapColor.TERRACOTTA_WHITE }
+                 .isSuffocating { _, _, _ -> false }
+                 .speedFactor(0.4F)
+@@ -215,7 +216,7 @@ object HAPlatformBlocks {
+                 .bounceRestitution(1.0F)
+                 .instabreak()
+                 .noOcclusion()
+-                .sound(SoundType.SLIME_BLOCK)
++                .sound(BlockSoundSets.SLIME_BLOCK)
+                 .mapColor { MapColor.COLOR_CYAN }
+                 .lightLevel { 14 }
+         )
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/PapyrusBlock.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/PapyrusBlock.kt
+index 05265c1..e4c5328 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/PapyrusBlock.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/PapyrusBlock.kt
+@@ -22,11 +22,11 @@ class PapyrusBlock(settings: Properties) : BasePapyrusBlock(settings) {
+         return true
+     }
+ 
+-    override fun getFlammability(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
++    override fun getBurnOdds(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
+         return 60
+     }
+ 
+-    override fun getFireSpreadSpeed(
++    override fun getIgniteOdds(
+         state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+     ): Int {
+         return 100
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/TallDunegrassBlock.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/TallDunegrassBlock.kt
+index 8288a1c..2a80bbe 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/TallDunegrassBlock.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/TallDunegrassBlock.kt
+@@ -22,11 +22,11 @@ class TallDunegrassBlock(settings: Properties) : BaseTallDunegrassBlock(settings
+         return true
+     }
+ 
+-    override fun getFlammability(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
++    override fun getBurnOdds(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
+         return 60
+     }
+ 
+-    override fun getFireSpreadSpeed(
++    override fun getIgniteOdds(
+         state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+     ): Int {
+         return 100
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/BaseWoodBlock.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/BaseWoodBlock.kt
+index b3dc8f5..89fa57b 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/BaseWoodBlock.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/block/wood/BaseWoodBlock.kt
+@@ -12,11 +12,11 @@ open class BaseWoodBlock(settings: Properties) : RotatedPillarBlock(settings) {
+         return true
+     }
+ 
+-    override fun getFlammability(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
++    override fun getBurnOdds(state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction): Int {
+         return 5
+     }
+ 
+-    override fun getFireSpreadSpeed(
++    override fun getIgniteOdds(
+         state: BlockState, level: BlockGetter, pos: BlockPos, direction: Direction
+     ): Int {
+         return 5
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/BrineFluid.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/BrineFluid.kt
+index 170f742..99b6593 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/BrineFluid.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/BrineFluid.kt
+@@ -1,59 +1,18 @@
+ package dev.hybridlabs.aquatic.fluid
+ 
+-import dev.hybridlabs.aquatic.item.HAPlatformItems
+-import net.minecraft.world.item.Item
+ import net.minecraft.world.level.block.LiquidBlock
+ import net.minecraft.world.level.block.state.BlockState
+-import net.minecraft.world.level.block.state.StateDefinition
+ import net.minecraft.world.level.material.Fluid
+ import net.minecraft.world.level.material.FluidState
+-import net.neoforged.neoforge.fluids.FluidType
+ 
+-abstract class BrineFluid : CommonBrineFluid() {
+-
+-    override fun getFlowing(): Fluid {
+-        return HAPlatformFluids.BRINE_FLOWING.get()
+-    }
+-
+-    override fun getSource(): Fluid {
+-        return HAPlatformFluids.BRINE_STILL.get()
+-    }
+-
+-    override fun getBucket(): Item {
+-        return HAPlatformItems.BRINE_BUCKET.get()
+-    }
++abstract class BrineFluid(properties: Fluid.Properties = defaultBrineProperties()) : CommonBrineFluid(properties) {
+ 
+     override fun createLegacyBlock(state: FluidState): BlockState {
+         return HAPlatformFluids.BRINE.get().defaultBlockState()
+             .setValue(LiquidBlock.LEVEL, getLegacyLevel(state))
+     }
+ 
+-    override fun getFluidType(): FluidType {
+-        return HAPlatformFluids.BRINE_FLUIDTYPE.get() as FluidType
+-    }
++    class Flowing : BrineFluid()
+ 
+-    class Flowing : BrineFluid() {
+-        override fun createFluidStateDefinition(builder: StateDefinition.Builder<Fluid, FluidState>) {
+-            super.createFluidStateDefinition(builder)
+-            builder.add(LEVEL)
+-        }
+-
+-        override fun getAmount(state: FluidState): Int {
+-            return state.getValue(LEVEL)
+-        }
+-
+-        override fun isSource(state: FluidState): Boolean {
+-            return false
+-        }
+-    }
+-
+-    class Source : BrineFluid() {
+-        override fun getAmount(state: FluidState): Int {
+-            return 8
+-        }
+-
+-        override fun isSource(state: FluidState): Boolean {
+-            return true
+-        }
+-    }
+-}
+\ No newline at end of file
++    class Source : BrineFluid()
++}
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/BrineFluidType.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/BrineFluidType.kt
+index 591a527..fef84a9 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/BrineFluidType.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/BrineFluidType.kt
+@@ -1,5 +1,4 @@
+ package dev.hybridlabs.aquatic.fluid
+ 
+-import net.neoforged.neoforge.fluids.FluidType
+-
+-class BrineFluidType(properties: Properties) : FluidType(properties)
++// FluidType was removed in NeoForge 26.4; fluid properties are configured via Fluid.Properties in CommonBrineFluid.
++class BrineFluidType
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/HAPlatformFluids.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/HAPlatformFluids.kt
+index 819e93a..9214807 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/HAPlatformFluids.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/fluid/HAPlatformFluids.kt
+@@ -1,7 +1,6 @@
+ package dev.hybridlabs.aquatic.fluid
+ 
+ import dev.hybridlabs.aquatic.CommonClass
+-import dev.hybridlabs.aquatic.Constants
+ import dev.hybridlabs.aquatic.platform.registration.RegistryObject
+ import dev.hybridlabs.hapi.block.HAPIBlockProperties
+ import net.minecraft.core.registries.Registries
+@@ -10,24 +9,12 @@ import net.minecraft.world.level.block.Block
+ import net.minecraft.world.level.block.Blocks
+ import net.minecraft.world.level.block.LiquidBlock
+ import net.minecraft.world.level.material.FlowingFluid
+-import net.neoforged.neoforge.fluids.FluidType
+-import net.neoforged.neoforge.registries.DeferredHolder
+-import net.neoforged.neoforge.registries.DeferredRegister
+-import net.neoforged.neoforge.registries.NeoForgeRegistries
+ import java.util.function.Supplier
+ 
+ object HAPlatformFluids {
+-    val FLUID_TYPES: DeferredRegister<FluidType> =
+-        DeferredRegister.create(NeoForgeRegistries.Keys.FLUID_TYPES, Constants.MOD_ID)
+-
+     val BRINE_FLOWING = registerFluid("flowing_brine") { BrineFluid.Flowing() }
+     val BRINE_STILL = registerFluid("brine") { BrineFluid.Source() }
+ 
+-    //TODO: Kind of a boilerplate code, HybridAquaticModBusEvents::132-134
+-    val BRINE_FLUIDTYPE = registerFluidType("brine") {
+-        BrineFluidType(FluidType.Properties.create())
+-    }
+-
+     val BRINE = registerFluidBlock("brine") {
+         LiquidBlock(
+             BRINE_STILL.get(),
+@@ -35,14 +22,10 @@ object HAPlatformFluids {
+         )
+     }
+ 
+-    private fun <T: FlowingFluid> registerFluid(id: String, fluid: Supplier<T>): RegistryObject<T> {
++    private fun <T : FlowingFluid> registerFluid(id: String, fluid: Supplier<T>): RegistryObject<T> {
+         return CommonClass.FLUIDS.register(id, fluid)
+     }
+ 
+-    private fun <T: FluidType> registerFluidType(id: String, fluid: Supplier<T>): DeferredHolder<FluidType, T> {
+-        return FLUID_TYPES.register(id, fluid)
+-    }
+-
+     fun <T : Block> registerFluidBlock(id: String, block: Supplier<T>): RegistryObject<Block> {
+         return CommonClass.BLOCKS.register(id) {
+             HAPIBlockProperties.withId(ResourceKey.create(Registries.BLOCK, CommonClass.locate(id))) { block.get() }
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/forge/HybridAquaticModBusEvents.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/forge/HybridAquaticModBusEvents.kt
+index 51be06f..c912b1d 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/forge/HybridAquaticModBusEvents.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/forge/HybridAquaticModBusEvents.kt
+@@ -4,8 +4,6 @@ import dev.hybridlabs.aquatic.CommonClass
+ import dev.hybridlabs.aquatic.Constants
+ import dev.hybridlabs.aquatic.block.HABlocks
+ import dev.hybridlabs.aquatic.block.PlushieBlock
+-import dev.hybridlabs.aquatic.block.entity.HABlockEntityTypes
+-import dev.hybridlabs.aquatic.config.HAConfigHolder
+ import dev.hybridlabs.aquatic.client.gui.screen.HAMenuScreens
+ import dev.hybridlabs.aquatic.client.model.HAEntityModelLayers.BASKING_SHARK_PLUSHIE
+ import dev.hybridlabs.aquatic.client.model.HAEntityModelLayers.BULL_SHARK_PLUSHIE
+@@ -16,10 +14,10 @@ import dev.hybridlabs.aquatic.client.model.HAEntityModelLayers.THRESHER_SHARK_PL
+ import dev.hybridlabs.aquatic.client.model.HAEntityModelLayers.TIGER_SHARK_PLUSHIE
+ import dev.hybridlabs.aquatic.client.model.HAEntityModelLayers.WHALE_SHARK_PLUSHIE
+ import dev.hybridlabs.aquatic.client.model.block.entity.plushie.*
+-import dev.hybridlabs.aquatic.client.render.block.entity.*
++import dev.hybridlabs.aquatic.client.render.block.entity.HABlockEntityRenderers
+ import dev.hybridlabs.aquatic.client.render.entity.HybridAquaticEntityRenderers
++import dev.hybridlabs.aquatic.config.HAConfigHolder
+ import dev.hybridlabs.aquatic.entity.SpawnRestrictionRegistry
+-import dev.hybridlabs.aquatic.fluid.BrineFluidType
+ import dev.hybridlabs.aquatic.fluid.HAPlatformFluids
+ import dev.hybridlabs.aquatic.forge.compat.HACuriosCompat
+ import dev.hybridlabs.aquatic.network.FishingBobberPayload
+@@ -28,11 +26,14 @@ import dev.hybridlabs.aquatic.network.HybridAquaticNetworkingForge.ServerPayload
+ import dev.hybridlabs.aquatic.particle.*
+ import dev.hybridlabs.aquatic.platform.Services
+ import net.minecraft.client.color.block.BlockTintSource
+-import net.minecraft.core.BlockPos
++import net.minecraft.client.core.registries.ClientRegistries
++import net.minecraft.client.particle.ParticleResources
++import net.minecraft.client.renderer.BiomeColors
+ import net.minecraft.client.renderer.block.BlockAndTintGetter
+ import net.minecraft.client.renderer.block.FluidModel
+ import net.minecraft.client.resources.model.sprite.Material
+-import net.minecraft.client.renderer.BiomeColors
++import net.minecraft.core.BlockPos
++import net.minecraft.core.registries.BuiltInRegistries
+ import net.minecraft.world.level.FoliageColor
+ import net.minecraft.world.level.block.state.BlockState
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent
+@@ -41,11 +42,10 @@ import net.neoforged.fml.event.lifecycle.FMLDedicatedServerSetupEvent
+ import net.neoforged.neoforge.client.event.EntityRenderersEvent
+ import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent
+ import net.neoforged.neoforge.client.event.RegisterFluidModelsEvent
+-import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent
+ import net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent
+ import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent
+-import net.neoforged.neoforge.fluids.FluidType
+ import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent
++import net.neoforged.neoforge.registries.RegisterEvent
+ import thedarkcolour.kotlinforforge.neoforge.forge.MOD_BUS
+ import thedarkcolour.kotlinforforge.neoforge.forge.runForDist
+ 
+@@ -58,10 +58,9 @@ object HybridAquaticModBusEvents {
+         runForDist(
+             clientTarget = {
+                 MOD_BUS.addListener(::onClientSetup)
+-                MOD_BUS.addListener(::registerParticleProviders)
++                MOD_BUS.addListener(::registerClientRegistries)
+                 MOD_BUS.addListener(::registerModelLayers)
+                 MOD_BUS.addListener(::registerSkullModels)
+-                MOD_BUS.addListener(::registerBlockEntityRenderers)
+                 MOD_BUS.addListener(::registerFluidModels)
+                 MOD_BUS.addListener(::registerBlockColors)
+                 MOD_BUS.addListener(::registerClientPayloadHandlers)
+@@ -70,8 +69,6 @@ object HybridAquaticModBusEvents {
+             serverTarget = {
+                 MOD_BUS.addListener(::onServerSetup)
+             })
+-
+-        HAPlatformFluids.FLUID_TYPES.register(MOD_BUS)
+     }
+ 
+     private fun registerSpawnPlacements(event: RegisterSpawnPlacementsEvent) {
+@@ -89,31 +86,39 @@ object HybridAquaticModBusEvents {
+         event.registerLayerDefinition(WHALE_SHARK_PLUSHIE, WhaleSharkPlushieModel.Companion::createModelData)
+     }
+ 
+-    private fun registerBlockEntityRenderers(event: EntityRenderersEvent.RegisterRenderers) {
+-        event.registerBlockEntityRenderer(HABlockEntityTypes.ANEMONE.get(),
+-            ::AnemoneBlockEntityRenderer)
+-
+-        event.registerBlockEntityRenderer(
+-            HABlockEntityTypes.STRAWBERRY_ANEMONE.get(),
+-            ::StrawberryAnemoneBlockEntityRenderer
+-        )
+-
+-        event.registerBlockEntityRenderer(
+-            HABlockEntityTypes.GIANT_GREEN_ANEMONE.get(),
+-            ::GiantGreenAnemoneBlockEntityRenderer
+-        )
+-
+-        event.registerBlockEntityRenderer(
+-            HABlockEntityTypes.MESSAGE_IN_A_BOTTLE.get(),
+-            ::MessageInABottleBlockEntityRenderer
+-        )
+-
+-        event.registerBlockEntityRenderer(HABlockEntityTypes.BUOY.get(),
+-            ::BuoyBlockEntityRenderer)
+-
+-        event.registerBlockEntityRenderer(HABlockEntityTypes.BELL_BUOY.get(),
+-            ::BellBuoyBlockEntityRenderer)
+-
++    private fun registerClientRegistries(event: RegisterEvent) {
++        HABlockEntityRenderers.register(event)
++        HAMenuScreens.register(event)
++        event.register(ClientRegistries.PARTICLE_PROVIDER) { helper ->
++            val sargassum = HAParticleTypes.SARGASSUM.get()
++            helper.register(
++                BuiltInRegistries.PARTICLE_TYPE.getKey(sargassum)!!,
++                ParticleResources.instantiateSpriteParticleRegistration(sargassum) { sprites ->
++                    SargassumParticle.Companion.Provider(sprites)
++                }
++            )
++            val brineBubble = HAParticleTypes.BRINE_BUBBLE.get()
++            helper.register(
++                BuiltInRegistries.PARTICLE_TYPE.getKey(brineBubble)!!,
++                ParticleResources.instantiateSpriteParticleRegistration(brineBubble) { sprites ->
++                    BrineBubbleParticle.Companion.Provider(sprites)
++                }
++            )
++            val brineBubblePop = HAParticleTypes.BRINE_BUBBLE_POP.get()
++            helper.register(
++                BuiltInRegistries.PARTICLE_TYPE.getKey(brineBubblePop)!!,
++                ParticleResources.instantiateSpriteParticleRegistration(brineBubblePop) { sprites ->
++                    BrineBubblePopParticle.Companion.Provider(sprites)
++                }
++            )
++            val ventSmoke = HAParticleTypes.VENT_SMOKE.get()
++            helper.register(
++                BuiltInRegistries.PARTICLE_TYPE.getKey(ventSmoke)!!,
++                ParticleResources.instantiateSpriteParticleRegistration(ventSmoke) { sprites ->
++                    VentSmokeParticle.Companion.Provider(sprites)
++                }
++            )
++        }
+     }
+ 
+     private fun registerFluidModels(event: RegisterFluidModelsEvent) {
+@@ -123,7 +128,8 @@ object HybridAquaticModBusEvents {
+             Material(CommonClass.locate("block/brine_overlay")),
+             null
+         )
+-        event.register(model, HAPlatformFluids.BRINE_STILL, HAPlatformFluids.BRINE_FLOWING)
++        event.register(HAPlatformFluids.BRINE_STILL, model)
++        event.register(HAPlatformFluids.BRINE_FLOWING, model)
+     }
+ 
+     private fun registerSkullModels(event: EntityRenderersEvent.CreateSkullModels) {
+@@ -169,21 +175,6 @@ object HybridAquaticModBusEvents {
+         )
+     }
+ 
+-    private fun registerParticleProviders(event: RegisterParticleProvidersEvent) {
+-        event.registerSpriteSet(HAParticleTypes.SARGASSUM.get()) { sprites ->
+-            SargassumParticle.Companion.Provider(sprites)
+-        }
+-        event.registerSpriteSet(HAParticleTypes.BRINE_BUBBLE.get()) { sprites ->
+-            BrineBubbleParticle.Companion.Provider(sprites)
+-        }
+-        event.registerSpriteSet(HAParticleTypes.BRINE_BUBBLE_POP.get()) { sprites ->
+-            BrineBubblePopParticle.Companion.Provider(sprites)
+-        }
+-        event.registerSpriteSet(HAParticleTypes.VENT_SMOKE.get()) { sprites ->
+-            VentSmokeParticle.Companion.Provider(sprites)
+-        }
+-    }
+-
+     private fun onCommonSetup(event: FMLCommonSetupEvent) {
+         // Deferred registries are bound by this point, so generating the default spawn config is safe.
+         event.enqueueWork { HAConfigHolder.handler }
+@@ -192,8 +183,6 @@ object HybridAquaticModBusEvents {
+     private fun onClientSetup(event: FMLClientSetupEvent) {
+         Constants.LOGGER.info("Initializing client...")
+         if (Services.PLATFORM.isModLoaded("curios")) HACuriosCompat.registerRenderers()
+-
+-        HAMenuScreens
+     }
+ 
+     private fun onServerSetup(event: FMLDedicatedServerSetupEvent) {
+diff --git a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/item/HAItemGroups.kt b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/item/HAItemGroups.kt
+index c5ef912..c9d416b 100644
+--- a/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/item/HAItemGroups.kt
++++ b/neoforge/src/main/kotlin/dev/hybridlabs/aquatic/item/HAItemGroups.kt
+@@ -304,13 +304,15 @@ object HAItemGroups {
+                 }
+ 
+                 itemDisplayParameters.holders().lookup(Registries.PAINTING_VARIANT).ifPresent { registryLookup ->
+-                    CreativeModeTabs.generatePresetPaintings(
+-                        entries,
+-                        itemDisplayParameters.holders(),
+-                        registryLookup,
+-                        { holder: Holder<PaintingVariant> -> holder.unwrapKey().getOrNull()?.identifier()?.namespace == Constants.MOD_ID },
+-                        CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS
+-                    )
++                    registryLookup.listElements()
++                        .filter { holder: Holder<PaintingVariant> ->
++                            holder.unwrapKey().getOrNull()?.identifier()?.namespace == Constants.MOD_ID
++                        }
++                        .forEach { painting ->
++                            val stack = ItemStack(Items.PAINTING)
++                            stack.set(net.minecraft.core.component.DataComponents.PAINTING_VARIANT, painting)
++                            entries.accept(stack, CreativeModeTab.TabVisibility.PARENT_AND_SEARCH_TABS)
++                        }
+                 }
+             }
+             .build()
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 3db8429..06d0c80 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -18,7 +18,7 @@ enumExtensions="META-INF/enumextensions.json"
+ [[dependencies.${mod_id}]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[${neoforge_version},)"
++versionRange = "[26.4.0-beta,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+@@ -32,19 +32,19 @@ side = "BOTH"
+ [[dependencies.${mod_id}]]
+ modId = "geckolib"
+ type = "required"
+-versionRange = "[5.5.7,)"
++versionRange = "[5.6-alpha-1,)"
+ side = "BOTH"
+ 
+ [[dependencies.${mod_id}]]
+ modId = "curios"
+ type = "optional"
+-versionRange = "[17.0.0,)"
++versionRange = "[18.0.0-beta.2,)"
+ side = "BOTH"
+ 
+ [[dependencies.${mod_id}]]
+ modId = "lithostitched"
+ type = "required"
+-versionRange = "[2.0.6,)"
++versionRange = "[2.0.8+beta1,)"
+ side = "BOTH"
+ 
+ [[dependencies.${mod_id}]]
+diff --git a/neoforge/src/main/resources/hybrid_aquatic.forge.mixins.json b/neoforge/src/main/resources/hybrid_aquatic.forge.mixins.json
+index a1af191..0563dd3 100644
+--- a/neoforge/src/main/resources/hybrid_aquatic.forge.mixins.json
++++ b/neoforge/src/main/resources/hybrid_aquatic.forge.mixins.json
+@@ -1,7 +1,7 @@
+ {
+     "required": true,
+     "package": "dev.hybridlabs.aquatic.mixin",
+-    "compatibilityLevel": "JAVA_17",
++    "compatibilityLevel": "JAVA_25",
+     "plugin": "dev.hybridlabs.aquatic.mixin.ForgeMixinPlugin",
+     "minVersion": "0.8.5",
+     "mixins": [
+@@ -29,7 +29,7 @@
+         "client.SkullBlockEntityMixin",
+         "client.LivingEntityRendererMixin",
+         "client.LocalPlayerMixin",
+-        "client.MouseHandlerMixin",
++        "client.MouseHandlerMixin"
+     ],
+     "injectors": {
+         "defaultRequire": 1
+diff --git a/settings.gradle b/settings.gradle
+index bbbcd60..cb98bd9 100644
+--- a/settings.gradle
++++ b/settings.gradle
+@@ -3,24 +3,14 @@ pluginManagement {
+         mavenCentral()
+         gradlePluginPortal()
+         maven {
+-            name = 'Fabric'
+-            url = 'https://maven.fabricmc.net/'
+-        }
+-        maven {
+-            name = 'Hybrid Labs'
+-            url = 'https://maven.dvitski.cc/releases'
++            name = 'NeoForged'
++            url = 'https://maven.neoforged.net/releases'
+         }
+     }
+ }
+ 
+ plugins {
+-    // The shared build setup: https://github.com/hybridlabs/hybrid-gradle
+-    id 'dev.hybridlabs.multiloader' version '1.0.4+loom1.19.4+mdg2.0.148'
++    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
+ }
+ 
+-// This should match the folder name of the project, or else IDEA may complain
+-// (see https://youtrack.jetbrains.com/issue/IDEA-317606)
+ rootProject.name = 'hybrid-aquatic'
+-include 'common'
+-include 'fabric'
+-include 'neoforge'

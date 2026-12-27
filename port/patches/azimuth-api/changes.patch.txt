@@ -1,0 +1,18 @@
+Summary of changes for azimuth-api 1.21.1-1.4.10 -> 26.4-1.4.10:
+- META-INF/neoforge.mods.toml: NF 26.4.0-beta, MC [26.4,26.5), loader [13,), optional create [6.0.11,)
+- pack.mcmeta: min_format [104,0], max_format [129,0]
+- azimuth.mixins.json: compatibilityLevel JAVA_25
+- Added assets/azimuth/items/ponder_coordinate.json
+- Bulk remaps: ResourceLocation->Identifier, GuiGraphics->GuiGraphicsExtractor, Catnip/Ponder 26.4 packages, BakedQuad/BlockStateModel/ModelData/RenderType, MultiBufferSource->Create bridge, isClientSide()->method, ModConfig.Type.LOCAL/SYNCED
+- FontSheet.java, Microfont.java: zero RenderSystem blend/shaderColor state mutation; GuiPipeline.TEXTURED + Matrix3x2fStack + ARGB alpha
+- AzimuthClient.java: NeoForge ConfigurationScreen (removed AzimuthConfigScreen extending removed Catnip BaseConfigScreen)
+- QuadTransformer.java: MC 26.4 BakedQuad + BakedQuadHelper + PartialModel.modelId()
+- PonderCoordinateBlockEntity.java: getIntOr("AxisPoint", 0)
+- PonderCoordinateRenderer.java, SafeBlockEntityRendererMixin.java: Create 6.0.11 MultiBufferSource & 26.4 submit hook
+- AzimuthAdvancement.java, AzimuthAdvancementBehaviour.java: Criterion pkg, UUID string NBT, sp.level().getServer()
+- AzimuthEvents.java, SuperBlockEntityBehaviour.java: BreakBlockEvent, modid="azimuth"
+- SmartBlockEntityMixin.java, StructureTransformMixin.java, BlockBuilderItemOverrideMixin.java: (Object)this casts, loop replacing streams
+- RegistrateOTERFix.java: @Shadow private static addListener
+- AzContent.java: simplified Registrate registration (.simpleItem())
+- AzimuthData.java: removed obsolete GatherDataEvent provider call
+- PreConstructEventHelper.java: explicit generic cast on Pair.of

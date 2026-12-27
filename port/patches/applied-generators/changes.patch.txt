@@ -1,0 +1,259 @@
+--- a/io\github\sapporo1101\appgen\AppliedGenerators.java
++++ b/io\github\sapporo1101\appgen\AppliedGenerators.java
+@@ -37,7 +37,7 @@
+             }
+         });
+         if (FMLEnvironment.getDist().isClient()) {
+-            bus.register(ClientRegistryHandler.INSTANCE);
++            ClientRegistryHandler.INSTANCE.register(bus);
+         }
+ 
+         bus.addListener(this::commonSetup);
+--- a/io\github\sapporo1101\appgen\client\button\AGIconButton.java
++++ b/io\github\sapporo1101\appgen\client\button\AGIconButton.java
+@@ -48,7 +48,7 @@
+     }
+ 
+     @Override
+-    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
++    public void extractContents(@NotNull GuiGraphicsExtractor guiGraphics) {
+ 
+         if (this.visible) {
+             var icon = this.getIcon();
+--- a/io\github\sapporo1101\appgen\client\button\AGSettingToggleButton.java
++++ b/io\github\sapporo1101\appgen\client\button\AGSettingToggleButton.java
+@@ -65,7 +65,7 @@
+ 
+     private void triggerPress() {
+         boolean backwards = false;
+-        Screen currentScreen = Minecraft.getInstance().screen;
++        Screen currentScreen = Minecraft.getInstance().gui.screen();
+         if (currentScreen instanceof AEBaseScreen) {
+             backwards = ((AEBaseScreen<?>) currentScreen).isHandlingRightClick();
+         }
+--- a/io\github\sapporo1101\appgen\client\button\EPPButton.java
++++ b/io\github\sapporo1101\appgen\client\button\EPPButton.java
+@@ -20,7 +20,7 @@
+     }
+ 
+     @Override
+-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
++    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+         if (this.visible) {
+             Item item = this.getItemOverlay();
+             Blitter blitter = this.getBlitterIcon();
+--- a/io\github\sapporo1101\appgen\client\button\OutputButton.java
++++ b/io\github\sapporo1101\appgen\client\button\OutputButton.java
+@@ -43,7 +43,7 @@
+     }
+ 
+     @Override
+-    public void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partial) {
++    public void extractContents(GuiGraphicsExtractor guiGraphics) {
+         if (this.visible) {
+             int yOffset = this.isHovered() ? 1 : 0;
+             Icon bgIcon = this.isHovered() ? Icon.TOOLBAR_BUTTON_BACKGROUND_HOVER : (this.isOn() ? Icon.TOOLBAR_BUTTON_BACKGROUND_FOCUS : Icon.TOOLBAR_BUTTON_BACKGROUND);
+--- a/io\github\sapporo1101\appgen\client\ClientRegistryHandler.java
++++ b/io\github\sapporo1101\appgen\client\ClientRegistryHandler.java
+@@ -1,30 +1,50 @@
+ package io.github.sapporo1101.appgen.client;
+ 
+-
+ import appeng.client.InitScreens;
++import appeng.client.gui.AEBaseScreen;
++import appeng.client.gui.style.StyleManager;
++import appeng.menu.AEBaseMenu;
++import io.github.sapporo1101.appgen.AppliedGenerators;
+ import io.github.sapporo1101.appgen.client.gui.*;
+ import io.github.sapporo1101.appgen.client.render.PatternBufferRenderer;
+-import io.github.sapporo1101.appgen.common.AGSingletons;
++import io.github.sapporo1101.appgen.common.blockentities.PatternBufferBlockEntity;
+ import io.github.sapporo1101.appgen.menu.*;
+-import net.neoforged.bus.api.SubscribeEvent;
+-import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+-import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.world.inventory.MenuType;
++import net.minecraft.world.level.block.entity.BlockEntityType;
++import net.neoforged.bus.api.IEventBus;
++import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
++import net.neoforged.neoforge.registries.DeferredHolder;
+ 
+ public class ClientRegistryHandler {
+     public static final ClientRegistryHandler INSTANCE = new ClientRegistryHandler();
+ 
+-    @SubscribeEvent
+-    public void registerGui(RegisterMenuScreensEvent event) {
+-        InitScreens.register(event, FluxCellMenu.TYPE, FluxCellScreen::new, "/screens/flux_cell.json");
+-        InitScreens.register(event, GenesisSynthesizerMenu.TYPE, GenesisSynthesizerScreen::new, "/screens/genesis_synthesizer.json");
+-        InitScreens.register(event, SingularityGeneratorMenu.TYPE, SingularityGeneratorScreen::new, "/screens/singularity_generator.json");
+-        InitScreens.register(event, FluxGeneratorMenu.TYPE, FluxGeneratorScreen::new, "/screens/flux_generator.json");
+-        InitScreens.register(event, PatternBufferMenu.TYPE, PatternBufferScreen::new, "/screens/pattern_buffer.json");
+-        InitScreens.register(event, SmelterMenu.TYPE, SmelterScreen::new, "/screens/smelter.json");
++    private <M extends AEBaseMenu, U extends AEBaseScreen<M>> void registerStyled(
++            DependentDeferredRegister.MenuScreen menuScreens,
++            String name,
++            MenuType<M> menuType,
++            InitScreens.StyledScreenFactory<M, U> factory,
++            String stylePath) {
++        DeferredHolder<MenuType<?>, MenuType<M>> holder = DeferredHolder.create(Registries.MENU, AppliedGenerators.id(name));
++        net.minecraft.client.gui.screens.MenuScreens.ScreenConstructor<M, U> ctor =
++                (menu, inv, title) -> factory.create(menu, inv, title, StyleManager.loadStyleDoc(stylePath));
++        menuScreens.registerScreen(holder, ctor);
+     }
+ 
+-    @SubscribeEvent
+-    public void registerRenderers(EntityRenderersEvent.RegisterRenderers event) {
+-        event.registerBlockEntityRenderer(AGSingletons.PATTERN_BUFFER.get().getBlockEntityType(), PatternBufferRenderer::new);
++    public void register(IEventBus bus) {
++        DependentDeferredRegister.MenuScreen menuScreens = DependentDeferredRegister.createMenuScreens(AppliedGenerators.MODID);
++        registerStyled(menuScreens, "flux_cell", FluxCellMenu.TYPE, FluxCellScreen::new, "/screens/flux_cell.json");
++        registerStyled(menuScreens, "genesis_synthesizer", GenesisSynthesizerMenu.TYPE, GenesisSynthesizerScreen::new, "/screens/genesis_synthesizer.json");
++        registerStyled(menuScreens, "singularity_generator", SingularityGeneratorMenu.TYPE, SingularityGeneratorScreen::new, "/screens/singularity_generator.json");
++        registerStyled(menuScreens, "flux_generator", FluxGeneratorMenu.TYPE, FluxGeneratorScreen::new, "/screens/flux_generator.json");
++        registerStyled(menuScreens, "pattern_buffer", PatternBufferMenu.TYPE, PatternBufferScreen::new, "/screens/pattern_buffer.json");
++        registerStyled(menuScreens, "smelter", SmelterMenu.TYPE, SmelterScreen::new, "/screens/smelter.json");
++        menuScreens.register(bus);
++
++        DependentDeferredRegister.BlockEntityRenderers blockEntityRenderers = DependentDeferredRegister.createBlockEntityRenderers(AppliedGenerators.MODID);
++        DeferredHolder<BlockEntityType<?>, BlockEntityType<PatternBufferBlockEntity>> pbType =
++                DeferredHolder.create(Registries.BLOCK_ENTITY_TYPE, AppliedGenerators.id("pattern_buffer"));
++        blockEntityRenderers.registerRenderer(pbType, PatternBufferRenderer::new);
++        blockEntityRenderers.register(bus);
+     }
+ }
+--- a/io\github\sapporo1101\appgen\client\gui\FluxGeneratorScreen.java
++++ b/io\github\sapporo1101\appgen\client\gui\FluxGeneratorScreen.java
+@@ -62,7 +62,7 @@
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
+-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTicks);
++    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++        super.extractRenderState(guiGraphics);
+     }
+ }--- a/io\github\sapporo1101\appgen\client\gui\GenesisSynthesizerScreen.java
++++ b/io\github\sapporo1101\appgen\client\gui\GenesisSynthesizerScreen.java
+@@ -66,6 +66,6 @@
+         this.crystalBar.setFullMsg(Component.translatable("gui.appgen.genesis_synthesizer.crystal_info", this.menu.getCurrentSubProgress(), this.menu.getMaxSubProgress()));
+         this.autoExportBtn.set(getMenu().getAutoExport());
+         this.outputSideBtn.setVisibility(this.autoExportBtn.getCurrentValue() == YesNo.YES);
+-        this.powerAlert.visible = this.getMenu().showWarning;
++        this.powerAlert.setVisible(this.getMenu().showWarning);
+     }
+ }
+--- a/io\github\sapporo1101\appgen\client\gui\PatternBufferScreen.java
++++ b/io\github\sapporo1101\appgen\client\gui\PatternBufferScreen.java
+@@ -14,8 +14,6 @@
+ import net.minecraft.world.entity.player.Inventory;
+ 
+ public class PatternBufferScreen extends UpgradeableScreen<PatternBufferMenu> {
+-    private static final int MIDDLE_BUTTON = 2;
+-
+     private final AGServerSettingToggleButton<KeepSignalMode> keepSignalButton;
+ 
+     public PatternBufferScreen(PatternBufferMenu menu, Inventory playerInventory, Component title, ScreenStyle style) {
+@@ -26,7 +24,7 @@
+ 
+     @Override
+     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+-        if (event.button() == MIDDLE_BUTTON) {
++        if (event.buttonInfo().isMiddleMouse()) {
+             var slot = this.getSlotUnderMouse();
+             if (slot instanceof PatternBufferInvSlot && slot.hasItem()) {
+                 var clearAll = this.getMinecraft().hasShiftDown();
+--- a/io\github\sapporo1101\appgen\client\gui\SmelterScreen.java
++++ b/io\github\sapporo1101\appgen\client\gui\SmelterScreen.java
+@@ -65,6 +65,6 @@
+         ));
+         this.autoExportBtn.set(getMenu().getAutoExport());
+         this.outputSideBtn.setVisibility(this.autoExportBtn.getCurrentValue() == YesNo.YES);
+-        this.powerAlert.visible = this.getMenu().showWarning;
++        this.powerAlert.setVisible(this.getMenu().showWarning);
+     }
+ }
+--- a/io\github\sapporo1101\appgen\client\gui\widget\AlertWidget.java
++++ b/io\github\sapporo1101\appgen\client\gui\widget\AlertWidget.java
+@@ -15,7 +15,8 @@
+         this.powerAlert = powerAlert;
+     }
+ 
+-    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int i, int i1, float v) {
++    @Override
++    protected void extractWidgetRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
+         this.powerAlert.dest(this.getX(), this.getY()).blit(guiGraphics);
+     }
+ 
+--- a/io\github\sapporo1101\appgen\client\gui\widget\SubProgressBar.java
++++ b/io\github\sapporo1101\appgen\client\gui\widget\SubProgressBar.java
+@@ -43,7 +43,7 @@
+     }
+ 
+     @Override
+-    public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTicks) {
++    public void extractWidgetRenderState(@NotNull GuiGraphicsExtractor guiGraphics) {
+         if (this.visible) {
+             int max = this.source.getMaxSubProgress();
+             int current = this.source.getCurrentSubProgress();
+--- a/io\github\sapporo1101\appgen\common\blockentities\PatternBufferBlockEntity.java
++++ b/io\github\sapporo1101\appgen\common\blockentities\PatternBufferBlockEntity.java
+@@ -500,7 +500,7 @@
+     }
+ 
+     @Override
+-    public @NotNull CompoundTag getUpdateTag(HolderLookup.Provider registries) {
++    public @NotNull CompoundTag getUpdateTag(net.minecraft.core.HolderGetter.Provider registries) {
+         return this.saveWithoutMetadata(registries);
+     }
+ }--- a/io\github\sapporo1101\appgen\common\blocks\BuddingEmberBlock.java
++++ b/io\github\sapporo1101\appgen\common\blocks\BuddingEmberBlock.java
+@@ -31,7 +31,7 @@
+ 
+     @Override
+     public PushReaction getPistonPushReaction(@NotNull BlockState state) {
+-        return PushReaction.DESTROY;
++        return PushReaction.POPPED;
+     }
+ 
+     @Override
+--- a/io\github\sapporo1101\appgen\common\blocks\EmberClusterBlock.java
++++ b/io\github\sapporo1101\appgen\common\blocks\EmberClusterBlock.java
+@@ -16,6 +16,9 @@
+ import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+ import net.minecraft.world.level.block.state.properties.BooleanProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.material.FluidState;
+ import net.minecraft.world.level.material.Fluids;
+ import net.minecraft.world.level.material.MapColor;
+@@ -30,7 +33,8 @@
+ 
+ public class EmberClusterBlock extends AEBaseBlock implements SimpleWaterloggedBlock, ISpecialDrop {
+ 
+-    private static final SoundType[] SOUND_MAP = new SoundType[]{SoundType.SMALL_AMETHYST_BUD, SoundType.MEDIUM_AMETHYST_BUD, SoundType.LARGE_AMETHYST_BUD, SoundType.AMETHYST_CLUSTER};
++    @SuppressWarnings("unchecked")
++    private static final ResourceKey<BlockSoundSet>[] SOUND_MAP = new ResourceKey[]{BlockSoundSets.SMALL_AMETHYST_BUD, BlockSoundSets.MEDIUM_AMETHYST_BUD, BlockSoundSets.LARGE_AMETHYST_BUD, BlockSoundSets.AMETHYST_CLUSTER};
+ 
+     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+     public static final EnumProperty<@NotNull Direction> FACING = BlockStateProperties.FACING;
+@@ -117,7 +121,7 @@
+ 
+     @Override
+     public @NotNull FluidState getFluidState(BlockState state) {
+-        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource(false) : super.getFluidState(state);
++        return state.getValue(WATERLOGGED) ? Fluids.WATER.getSource() : super.getFluidState(state);
+     }
+ 
+     @Override
+@@ -127,7 +131,7 @@
+ 
+     @Override
+     public PushReaction getPistonPushReaction(@NotNull BlockState state) {
+-        return PushReaction.DESTROY;
++        return PushReaction.POPPED;
+     }
+ 
+ }

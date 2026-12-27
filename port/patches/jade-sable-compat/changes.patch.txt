@@ -1,0 +1,117 @@
+--- a/dev/mgcode/sablejade/compat/AeronauticsTooltipCompat.java
++++ b/dev/mgcode/sablejade/compat/AeronauticsTooltipCompat.java
+@@ -3,7 +3,7 @@
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -30,7 +30,7 @@
+     }
+ 
+     private static TagKey<Block> blockTag(final String path) {
+-        final ResourceLocation id = Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath("aeronautics", path));
++        final Identifier id = Objects.requireNonNull(Identifier.fromNamespaceAndPath("aeronautics", path));
+         return Objects.requireNonNull(TagKey.create(Registries.BLOCK, id));
+     }
+ 
+--- a/dev/mgcode/sablejade/compat/CreateGogglesCompat.java
++++ b/dev/mgcode/sablejade/compat/CreateGogglesCompat.java
+@@ -1,7 +1,7 @@
+ package dev.mgcode.sablejade.compat;
+ 
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.EquipmentSlot;
+ import net.minecraft.world.entity.player.Player;
+ import net.neoforged.fml.ModList;
+@@ -10,8 +10,8 @@
+ import java.util.Objects;
+ 
+ public final class CreateGogglesCompat {
+-    private static final ResourceLocation CREATE_GOGGLES_ID = Objects
+-            .requireNonNull(ResourceLocation.fromNamespaceAndPath("create", "goggles"));
++    private static final Identifier CREATE_GOGGLES_ID = Objects
++            .requireNonNull(Identifier.fromNamespaceAndPath("create", "goggles"));
+ 
+     private static Method isWearingGogglesMethod;
+     private static boolean resolved;
+--- a/dev/mgcode/sablejade/jade/SubLevelAccessorRemapper.java
++++ b/dev/mgcode/sablejade/jade/SubLevelAccessorRemapper.java
+@@ -123,11 +123,11 @@
+ 
+     private static BlockHitResult retraceSubLevelBlock(final Accessor<?> accessor) {
+         final Minecraft minecraft = Minecraft.getInstance();
+-        final Camera camera = minecraft.gameRenderer.getMainCamera();
+-        final float partialTick = minecraft.getTimer().getGameTimeDeltaPartialTick(true);
++        final Camera camera = minecraft.gameRenderer.mainCamera();
++        final float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(true);
+ 
+         final Vec3 eyePosition = Objects.requireNonNull(accessor.getPlayer().getEyePosition(partialTick));
+-        Vec3 traceStart = Objects.requireNonNull(camera.getPosition());
++        Vec3 traceStart = Objects.requireNonNull(camera.position());
+         double reach = accessor.getPlayer().blockInteractionRange();
+         final double cameraOffset = eyePosition.distanceTo(traceStart);
+         if (cameraOffset > 1.0E-5D) {
+@@ -136,7 +136,7 @@
+             traceStart = eyePosition;
+         }
+ 
+-        Vec3 lookVector = new Vec3(Objects.requireNonNull(camera.getLookVector()));
++        Vec3 lookVector = new Vec3(Objects.requireNonNull(camera.forwardVector()));
+         if (lookVector.lengthSqr() < 1.0E-7D) {
+             lookVector = accessor.getPlayer().getViewVector(partialTick);
+         }
+--- a/dev/mgcode/sablejade/jade/tooltip/SablePhysicsTooltipProvider.java
++++ b/dev/mgcode/sablejade/jade/tooltip/SablePhysicsTooltipProvider.java
+@@ -9,7 +9,7 @@
+ import dev.ryanhcode.sable.Sable;
+ import dev.ryanhcode.sable.sublevel.SubLevel;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.entity.player.Player;
+ import net.minecraft.world.level.block.state.BlockState;
+ import snownee.jade.api.BlockAccessor;
+@@ -21,13 +21,13 @@
+ public final class SablePhysicsTooltipProvider implements IBlockComponentProvider {
+     public static final SablePhysicsTooltipProvider INSTANCE = new SablePhysicsTooltipProvider();
+ 
+-    private static final ResourceLocation UID = SableJadeMod.id("physics_tooltip");
++    private static final Identifier UID = SableJadeMod.id("physics_tooltip");
+ 
+     private SablePhysicsTooltipProvider() {
+     }
+ 
+     @Override
+-    public ResourceLocation getUid() {
++    public Identifier getUid() {
+         return UID;
+     }
+ 
+--- a/dev/mgcode/sablejade/SableJadeMod.java
++++ b/dev/mgcode/sablejade/SableJadeMod.java
+@@ -1,7 +1,7 @@
+ package dev.mgcode.sablejade;
+ 
+ import com.mojang.logging.LogUtils;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+ import net.neoforged.fml.config.ModConfig;
+@@ -14,8 +14,8 @@
+     public static final String MOD_ID = "sablejade";
+     public static final Logger LOGGER = LogUtils.getLogger();
+ 
+-    public static ResourceLocation id(final String path) {
+-        return Objects.requireNonNull(ResourceLocation.fromNamespaceAndPath(MOD_ID, path));
++    public static Identifier id(final String path) {
++        return Objects.requireNonNull(Identifier.fromNamespaceAndPath(MOD_ID, path));
+     }
+ 
+     public SableJadeMod(final ModContainer modContainer) {

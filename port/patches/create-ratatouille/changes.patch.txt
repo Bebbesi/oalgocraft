@@ -1,0 +1,54 @@
+Ratatouille 1.4.1 -> MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Java 25 / Vulkan
+Source JAR: sources/create-ratatouille/jars/create_ratatouille-1.21.1-1.4.1.jar
+Output JAR: out/jars/ratatouille-1.4.1-mc26.4.jar (863,739 B, 125 classes, SHA-256: 43C82A2C9519593C7EF08D7F4C7415524012DB42AE24C4CFA6D848865E289946)
+
+Build & Metadata:
+- gradle.properties: mod_id=ratatouille, mod_name=Ratatouille, mod_version=1.4.1-mc26.4, mod_group=org.forsteri.ratatouille, org.gradle.daemon=false, -Xmx3G
+- build.gradle: added compileOnly FarmersDelight-Suite-26.4 and sable-companion-common-1.21.1-1.6.0
+- META-INF/neoforge.mods.toml: loaderVersion=[13,), neoforge=[26.4.0-beta,), minecraft=[26.4,26.5), create=[6.0.11,), farmersdelight=[0,), ratatouille.mixins.json
+- ratatouille.mixins.json: compatibilityLevel=JAVA_25, removed refmap
+
+Deleted obsolete/datagen files:
+- src/main/java/org/forsteri/ratatouille/data/**
+- content/squeeze_basin/SqueezeBasinGenerator.java
+- content/chef_hat/ChefHatModel.java
+- content/chef_hat/ChefHatWithGogglesModel.java
+- entry/CRFuels.java (replaced by data/neoforge/data_maps/item/furnace_fuels.json)
+
+Mixins audited against live MC 26.4 / Create-Suite-26.4 / FarmersDelight-Suite-26.4:
+- AirCurrentMixin.java: removed remap=false
+- AirFlowParticleMixin.java: removed remap flags
+- FarmBlockMixin.java: targets FarmlandBlock.isNearWater, restored class name
+- NozzleBlockEntityMixin.java: @ModifyArg on tick -> Level.addParticle
+- RichSoilFarmlandBlockMixin.java: 2-arg FarmlandBlock ctor, targets isNearWater
+
+Core Java changes:
+- Ratatouille.java: setTooltipModifierFactory before defaultCreativeTab((ResourceKey<?>) null)
+- RatatouilleClient.java: Dist.CLIENT mod entrypoint for CRPartialModels, CRPonderPlugin, ClientRegistries.PARTICLE_PROVIDER
+- CRBlocks / CRItems / CRFluids / CRRecipeTypes / CRParticleTypes / CRCreativeModeTabs / CRDataComponents / CRConfigs / CRServer / CRKinetics / CRStress
+- CRFluids: removed FluidType-era .properties(p -> p.density(...))
+- CompostFluidTank: implemented ResourceHandler<FluidResource>; added isSameFluid/isGas/getFluidDensity helpers; FlowingFluid.getSource().getType(); FluidStack.OPTIONAL_CODEC
+- CompostTowerBlockEntity: qualified net.minecraft.world.level.material.Fluid (avoiding IMultiBlockEntityContainer.Fluid shadowing); CreateLang; BlockPos.CODEC; getIntOr/getCompoundOrEmpty; isClientSide()
+- CompostTowerBlockItem / OvenBlockItem: sanitize TypedEntityData<BlockEntityType<?>> in place(...)
+- BakeData: removed joptsimple, String.repeat, server-safe BakingRecipe/SmokingRecipe result resolution, getIntOr
+- OvenBlockEntity: CreateItemStackHandler + CombinedResourceHandler<ItemResource>, Capabilities.Item.BLOCK, ServerLevel.recipeAccess(), SmokingRecipe.cookingTime(), transaction-safe recipe selection in onContentsChanged(int, ItemStack)
+- OvenBlock / CompostTowerBlock: affectNeighborsAfterRemoval, 8-arg updateShape, removed @Override on onNeighborChange
+- SqueezeBasinBlock / SqueezeBasinBlockEntity / SqueezeBasinInventory / SqueezingRecipe: NF 26.4 Transfer API + match(be) overload
+- ThresherBlock / ThresherBlockEntity / ThresherRenderer: Transfer API, SingleRecipeInput, CreateItemRenderHelper
+- MechanicalDemolderBlock / MechanicalDemolderBlockEntity / MechanicalDemolderRenderer / DemolderVisual: player.addItem, CreateSuperByteBuffer, CreateItemRenderHelper, DynamicVisual.Context
+- IrrigationTowerBlock / IrrigationTowerBlockEntity / IrrigationTowerRenderer: BuiltInRegistryHolder FluidStack disambiguation, isSameFluid, isGas, Math.clamp
+- OvenFanBlock / OvenFanBlockEntity / OvenFanRenderer: isClientSide(), Create CachedBuffers/RenderTypes, LightCoordsUtil
+- SpreaderBlock / SpreaderBlockEntity / SpreaderRenderer / SpreaderParticle / SpreaderParticleData: optional Sable simplified, BonemealSource, AABB coords, ParticleProvider RandomSource param
+- FrozenBlock / FrozenBlockEntity: MapCodec.unit CODEC, isClientSide()
+- CompostTeaBottleItem: addCooldown(ItemStack,int), drop(..., Prediction.SERVER_ONLY), InteractionResult.SUCCESS, BonemealSource.INTERACTION
+- Ponder scenes (OvenScene, IrrigationTowerScene, SpreaderBreedScene, SqueezeBasinScene): Transfer API, EntityTypes.PIG + EntitySpawnReason.EVENT, IntAttached api.data, OPTIONAL_CODEC encodeStart
+- JEI compat (14 files): GuiGraphicsExtractor, Matrix3x2fStack, 0xFF alpha text, CreateRecipeCategory.getResultItem, FluidIngredient.fluids(), Ingredient.items(), GuiGameElement.submit, addTypedRecipes(IRecipeTypeInfo)
+
+Resource normalization:
+- pack.mcmeta: min_format [104, 0], max_format [129, 0]
+- Renamed plural data dirs to singular (recipe/, advancement/, loot_table/, tags/block/, tags/item/)
+- Flattened 97+ recipes + fixed 18 fluid ingredients (fluid/fluid_tag/neoforge:single -> ingredient) + flattened 2 sequenced_assembly sequence item objects
+- Converted 9 loot_table/blocks/*.json conditions array to MC 26.4 condition: {type: minecraft:survives_explosion}
+- Fixed 23 recipe_unlocked advancements to recipes: [...] arrays
+- Added 51 assets/ratatouille/items/*.json
+- Added data/neoforge/data_maps/item/furnace_fuels.json (compost_residue=80, bio_gas_bucket=4000)

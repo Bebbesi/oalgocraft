@@ -1,0 +1,39 @@
+diff --git "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\elevatorid\\repo\\common\\src\\main\\java\\com\\vsngarcia\\client\\gui\\ElevatorScreen.java" "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-elevatorid\\src\\main\\java\\com\\vsngarcia\\client\\gui\\ElevatorScreen.java"
+index 7081067..a6c993a 100644
+--- "a/i:\\Desktop\\oalgo 25.12.2026\\sources\\elevatorid\\repo\\common\\src\\main\\java\\com\\vsngarcia\\client\\gui\\ElevatorScreen.java"	
++++ "b/i:\\Desktop\\oalgo 25.12.2026\\work\\wave1-elevatorid\\src\\main\\java\\com\\vsngarcia\\client\\gui\\ElevatorScreen.java"	
+@@ -21,7 +21,7 @@ import net.minecraft.world.entity.player.Inventory;
+ 
+ public class ElevatorScreen extends AbstractContainerScreen<ElevatorContainer> {
+ 
+-    private final Identifier GUI_TEXTURE = Identifier.fromNamespaceAndPath(
++    private static final Identifier GUI_TEXTURE = Identifier.fromNamespaceAndPath(
+         ElevatorMod.ID,
+         "textures/gui/elevator_gui.png"
+     );
+@@ -100,15 +100,18 @@ public class ElevatorScreen extends AbstractContainerScreen<ElevatorContainer> {
+     public void containerTick() {
+         super.containerTick();
+ 
+-        dirButton.selected = tile.getBlockState().getValue(ElevatorBlockBase.DIRECTIONAL);
++        var blockState = tile.getBlockState();
++        boolean directional = blockState.getValue(ElevatorBlockBase.DIRECTIONAL);
++        Direction facing = blockState.getValue(ElevatorBlockBase.FACING);
++        dirButton.selected = directional;
+ 
+-        facingController.getButtons().forEach(button -> {
+-            button.setVisible(tile.getBlockState().getValue(ElevatorBlockBase.DIRECTIONAL));
+-            button.active = tile.getBlockState().getValue(ElevatorBlockBase.FACING) != button.direction;
+-        });
++        for (FacingButton button : facingController.getButtons()) {
++            button.setVisible(directional);
++            button.active = facing != button.direction;
++        }
+ 
+-        hideArrowButton.setVisible(tile.getBlockState().getValue(ElevatorBlockBase.DIRECTIONAL));
+-        hideArrowButton.selected = !tile.getBlockState().getValue(ElevatorBlockBase.SHOW_ARROW);
++        hideArrowButton.setVisible(directional);
++        hideArrowButton.selected = !blockState.getValue(ElevatorBlockBase.SHOW_ARROW);
+ 
+         resetCamoButton.active = tile.getHeldState() != null;
+     }

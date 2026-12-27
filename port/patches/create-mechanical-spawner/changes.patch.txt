@@ -1,0 +1,6 @@
+Summary of changes (create-mechanical-spawner -> create_mechanical_spawner-1.3.2-6.0.10-mc26.4.jar):
+- Decompiled: sources/create-mechanical-spawner/jars/create_mechanical_spawner-1.21.1-1.3.2-6.0.10.jar (43 classes)
+- Deleted: dev/oalgocraft/port/, compat/kubejs/*, kubejs.plugins.txt, infrastructure/data/*, create_mechanical_spawner.mixins.json, META-INF/accesstransformer.cfg
+- Modified: CreateMechanicalSpawner.java, ModConstants.java, ModLang.java, ModBlocks.java, ModBlockEntities.java, ModFluids.java, ModCreativeTabs.java, ModRecipes.java, SpawnerBlock.java, SpawnerBlockEntity.java, SpawnerConfigs.java, SpawnerPointDisplay.java, SpawnerRenderer.java, ConnectedDarkGlassBlock.java, LootCollectorBlock.java, LootCollectorBlockEntity.java, LootCollectorItem.java, LivingEntityHelper.java, SpawnerRecipe.java, SpawnerRecipeBuilder.java, SpawnerRecipeOutput.java, SpawnerRecipeSerializer.java, MConfigs.java, ModConfigClient.java, ModConfigServer.java, ModStress.java, MechanicalSpawnerPlugin.java, CreateMechanicalSpawnerJEI.java, SpawnerCategory.java, AnimatedSpawner.java, RenderHelper.java, ModPonderPlugin.java, SpawnerScene.java, pack.mcmeta, META-INF/neoforge.mods.toml
+- Added: 34 assets/create_mechanical_spawner/items/*.json
+- Normalized: 38 recipes, 31 advancements (recipe_unlocked recipes array)

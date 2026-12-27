@@ -1,0 +1,28 @@
+# Create: Radars (`create_radar`) — MC 26.4 Port
+
+- **Source base**: `sources/create-radars/jars/create_radar-5.1.3-1.21.1.jar` (5.1.3 NeoForge 1.21.1 — includes full Sable/Simulated/Create-Aeronautics compat, radar/sonar/skyradar/rwr/jammer blocks, API, and 16 active mixins; `sources/create-radars/repo/` was an older 5.0 MC 1.20.1 Forge tree).
+- **Target stack**: MC `26.4` / NeoForge `26.4.0.32-beta` / Create `6.0.11` / Sable `2.0.7` / Simulated `1.3.2` / Aeronautics `1.3.2` / CBC `5.11.7` / Java `25` (`--release 25`, bytecode major `69`; bundled pure-Java `math3` stays major `65` with zero MC/NeoForge/LWJGL refs) / Vulkan / SDL3.
+- **Output JAR**: `out/jars/create_radar-5.1.3-mc26.4.jar`
+  - Size: `5,514,360` bytes
+  - Classes: `2,074` (`814` ported major `69`, `1,260` pure-Java `math3` major `65`)
+  - SHA-256: `4B52A27BEBE5A5FAFA568D5EC87F52DAE5EBC8D3BD32DB43C788A165FB6E969D`
+  - Manifest size: `279` bytes
+- **Verification (`toolchain/verify_jar.py`)**:
+  - Bytecode/JSON/Metadata: **`[PASS] create_radar-5.1.3-mc26.4.jar: 2074 classes, max_major=69, errors=0, warnings=0`**
+  - Zero `org.lwjgl.opengl.*`, `org.lwjgl.glfw.*`, `GlStateManager`, `RenderSystem.*`, or `blaze3d/opengl/` calls.
+  - Zero `ClientLevel` leaks (caches cleared in `clientDisconnect` / `LoggingOut`).
+  - `check_jar_links.py`: `362` lines reported solely because `check_jar_links.py` lacks `sable`/`simulated`/`createbigcannons`/`asm-tree` on its base classpath; cross-checked directly against `work/aero-deps/*.jar`, `out/jars/createbigcannons-5.11.7-mc26.4.jar`, and `toolchain/asm/asm-tree-9.11.jar` -> **`0` unresolved classes/methods/fields**.
+- **Excluded obsolete / absent optional compat**:
+  - `datagen/**`, `gametest/**`
+  - `compat/cbc_at/**`, `compat/cbcmoreshells/**`, `compat/cbcmw/**`, `compat/vs2/VS2Utils.java` (kept Sable helpers `PhysicsHandler`, `SableUtils`, `VS2ShipVelocityTracker`, `VSAssemblySuppression`!)
+  - `mixin/CBCAT*.java`, `mixin/CBCMW*.java`
+  - Optional Clockwork (`PhysBearing*`) and Vanish (`VanishUtil`) and EnergyCannon (`EnergyCannonMount`) branches guarded as safe disabled no-ops.
+- **Kept intact**:
+  - Create Big Cannons `5.11.7`, Sable `2.0.7`, Simulated `1.3.2`, ComputerCraft (`CC-Suite-26.4.jar`), Kaboom compat.
+  - All 16 active mixins in `create_radar.mixins.json` (`compatibilityLevel: "JAVA_25"`, no `refmap`, 0 client, 0 interface targets), `javap`-verified against live MC 26.4 / Create 6.0.11 / CBC 5.11.7 / Sable 2.0.7 / Simulated 1.3.2 (`Simulated*` mixins gated on `simulated` mod presence in `CreateRadarMixinDiagnosticsPlugin`).
+- **Caveats / follow-up notes for in-game testing**:
+  - Verify `MonitorContactAtlas` dynamic texture upload via `TextureProvider2d.INSTANCE.createTexture` + `ExternalTextureProvider` in live Vulkan client.
+  - `DataLinkBlock.affectNeighborsAfterRemoval` may run after `serverLevel.getBlockEntity(pos)` is cleared for pitch/yaw weapon link unlink (`peekEndpointForDataLink` covers radar links).
+  - Pre-26.4 world `SavedData` NBT is not auto-migrated by the new Codec-backed `SavedDataType`s (`NetworkData`, `WeaponNetworkData`, `WeaponControllerRelinkData`, `ARADData`, `RadarContactRegistryData`, `IDManager`, `SableAssemblyRegistry`).
+  - Unused `assets/create_radar/items/radio.json` generated from upstream `models/item/radio.json` (harmless).
+  - `NetworkFiltererBlockEntity#getItemHandler()` uses `CreateItemStackHandler` (implements both NeoForge 26.4 `ResourceHandler<ItemResource>` and legacy `.getSlots()`).

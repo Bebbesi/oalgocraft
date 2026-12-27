@@ -1,0 +1,1750 @@
+--- a/com\ironsable\Ironsable.java
++++ b/com\ironsable\Ironsable.java
+@@ -31,7 +31,8 @@
+ import io.redspace.ironsspellbooks.api.registry.SpellRegistry;
+ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+ import net.minecraft.world.entity.LivingEntity;
+-import net.minecraft.world.level.Level;
++import net.minecraft.resources.Identifier;
++import net.neoforged.neoforge.event.AddServerReloadListenersEvent;
+ import net.neoforged.bus.api.IEventBus;
+ import net.neoforged.fml.ModContainer;
+ import net.neoforged.fml.common.Mod;
+@@ -54,7 +55,7 @@
+    public static final DeferredHolder<AbstractSpell, PuppetChainsSpell> PUPPET_CHAINS = SPELLS.register("puppet_chains", PuppetChainsSpell::new);
+ 
+    public Ironsable(IEventBus modBus, ModContainer container) {
+-      container.registerConfig(Type.SERVER, IronsableConfig.SPEC);
++      container.registerConfig(Type.SYNCED, IronsableConfig.SPEC);
+       SPELLS.register(modBus);
+       SpellScrollTab.register(modBus);
+       modBus.addListener(IronsableNetwork::register);
+@@ -62,12 +63,13 @@
+       NeoForge.EVENT_BUS.register(new GlueBonds());
+       NeoForge.EVENT_BUS.register(new ShipTelekinesis());
+       NeoForge.EVENT_BUS.register(new PuppetChains());
+-      NeoForge.EVENT_BUS.addListener(event -> event.addListener(new ChainResistance.Loader()));
++      NeoForge.EVENT_BUS.addListener((AddServerReloadListenersEvent event) ->
++         event.addListener(Identifier.fromNamespaceAndPath("ironsable", "chain_resistance"), new ChainResistance.Loader()));
+       CompatGuard.checkMixinTarget(
+          "Telekinesis → prise télékinétique sur les vaisseaux",
+          "io.redspace.ironsspellbooks.spells.eldritch.TelekinesisSpell",
+          "checkPreCastConditions",
+-         Level.class,
++         net.minecraft.world.level.Level.class,
+          int.class,
+          LivingEntity.class,
+          MagicData.class
+--- a/com\ironsable\SpellScrollTab.java
++++ b/com\ironsable\SpellScrollTab.java
+@@ -6,7 +6,7 @@
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.CreativeModeTab.ItemDisplayParameters;
+@@ -17,7 +17,7 @@
+ import net.neoforged.neoforge.registries.DeferredRegister;
+ 
+ public final class SpellScrollTab {
+-   private static final ResourceLocation SCROLL_ITEM = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "scroll");
++   private static final Identifier SCROLL_ITEM = Identifier.fromNamespaceAndPath("irons_spellbooks", "scroll");
+    private static final DeferredRegister<CreativeModeTab> TABS = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, "ironsable");
+    public static final DeferredHolder<CreativeModeTab, CreativeModeTab> SPELLS = TABS.register(
+       "spells",
+@@ -46,7 +46,7 @@
+    }
+ 
+    private static ItemStack scrollOf(AbstractSpell spell, int level) {
+-      ItemStack scroll = new ItemStack((ItemLike)BuiltInRegistries.ITEM.get(SCROLL_ITEM));
++      ItemStack scroll = new ItemStack((ItemLike)BuiltInRegistries.ITEM.getValue(SCROLL_ITEM));
+       ISpellContainer.createScrollContainer(spell, level, scroll);
+       return scroll;
+    }
+--- a/com\ironsable\client\BarrierRenderer.java
++++ b/com\ironsable\client\BarrierRenderer.java
+@@ -10,16 +10,15 @@
+ import java.util.List;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.world.phys.Vec3;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
++import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
+ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
+ 
+ @EventBusSubscriber(value = Dist.CLIENT, modid = "ironsable")
+ public final class BarrierRenderer {
+@@ -51,98 +50,88 @@
+    }
+ 
+    @SubscribeEvent
+-   public static void onRenderLevel(RenderLevelStageEvent event) {
+-      if (event.getStage() == Stage.AFTER_TRANSLUCENT_BLOCKS) {
+-         if (!BarrierState.active().isEmpty()) {
+-            ClientLevel level = Minecraft.getInstance().level;
+-            if (level != null) {
+-               PoseStack poseStack = event.getPoseStack();
+-               Vec3 camera = event.getCamera().getPosition();
+-               BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+-               float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+-               SubLevelContainer container = SubLevelContainer.getContainer(level);
+-               List<Vec3> centres = new ArrayList<>();
+-               List<Double> radii = new ArrayList<>();
++   public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
++      if (BarrierState.active().isEmpty()) {
++         return;
++      }
+ 
+-               for (BarrierState.Barrier barrier : BarrierState.active()) {
+-                  if ((container == null ? null : container.getSubLevel(barrier.subLevelId)) instanceof ClientSubLevel client) {
+-                     centres.add(client.renderPose(partialTick).transformPosition(barrier.localCentre).subtract(camera));
+-                     radii.add(barrier.radius);
+-                  }
+-               }
++      Minecraft minecraft = Minecraft.getInstance();
++      ClientLevel level = minecraft.level;
++      if (level == null) {
++         return;
++      }
+ 
+-               if (!centres.isEmpty()) {
+-                  VertexConsumer film = buffers.getBuffer(RenderType.debugQuads());
++      Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
++      float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
++      SubLevelContainer container = SubLevelContainer.getContainer(level);
++      List<Vec3> centres = new ArrayList<>();
++      List<Double> radii = new ArrayList<>();
+ 
+-                  for (int i = 0; i < centres.size(); i++) {
+-                     drawFilm(poseStack, film, centres.get(i), radii.get(i));
+-                  }
++      for (BarrierState.Barrier barrier : BarrierState.active()) {
++         if ((container == null ? null : container.getSubLevel(barrier.subLevelId)) instanceof ClientSubLevel client) {
++            centres.add(client.renderPose(partialTick).transformPosition(barrier.localCentre).subtract(camera));
++            radii.add(barrier.radius);
++         }
++      }
+ 
+-                  buffers.endBatch(RenderType.debugQuads());
+-                  VertexConsumer grid = buffers.getBuffer(RenderType.lines());
++      if (centres.isEmpty()) {
++         return;
++      }
+ 
+-                  for (int i = 0; i < centres.size(); i++) {
+-                     drawGrid(poseStack, grid, centres.get(i), radii.get(i));
+-                  }
+-
+-                  buffers.endBatch(RenderType.lines());
+-               }
+-            }
+-         }
++      PoseStack poseStack = event.getPoseStack();
++      SubmitNodeCollector collector = event.getSubmitNodeCollector();
++      for (int i = 0; i < centres.size(); i++) {
++         Vec3 at = centres.get(i);
++         double radius = radii.get(i);
++         poseStack.pushPose();
++         poseStack.translate(at.x, at.y, at.z);
++         collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, film) -> drawFilm(pose, film, radius));
++         collector.submitCustomGeometry(poseStack, RenderTypes.lines(), (pose, grid) -> drawGrid(pose, grid, radius));
++         poseStack.popPose();
+       }
+    }
+ 
+-   private static void drawFilm(PoseStack poseStack, VertexConsumer consumer, Vec3 at, double radius) {
+-      poseStack.pushPose();
+-      poseStack.translate(at.x, at.y, at.z);
+-      Pose pose = poseStack.last();
+-
++   private static void drawFilm(Pose pose, VertexConsumer consumer, double radius) {
+       for (int stack = 0; stack < 16; stack++) {
+-         double lat0 = 3.141592653589793 * (-0.5 + stack / 16.0);
+-         double lat1 = 3.141592653589793 * (-0.5 + (stack + 1) / 16.0);
++         double lat0 = Math.PI * (-0.5 + stack / 16.0);
++         double lat1 = Math.PI * (-0.5 + (stack + 1) / 16.0);
+          double y0 = Math.sin(lat0) * radius;
+          double y1 = Math.sin(lat1) * radius;
+          double ring0 = Math.cos(lat0) * radius;
+          double ring1 = Math.cos(lat1) * radius;
+ 
+          for (int slice = 0; slice < 28; slice++) {
+-            double lon0 = 6.283185307179586 * slice / 28.0;
+-            double lon1 = 6.283185307179586 * (slice + 1) / 28.0;
++            double lon0 = (Math.PI * 2.0) * slice / 28.0;
++            double lon1 = (Math.PI * 2.0) * (slice + 1) / 28.0;
+             filmVertex(consumer, pose, Math.cos(lon0) * ring0, y0, Math.sin(lon0) * ring0);
+             filmVertex(consumer, pose, Math.cos(lon1) * ring0, y0, Math.sin(lon1) * ring0);
+             filmVertex(consumer, pose, Math.cos(lon1) * ring1, y1, Math.sin(lon1) * ring1);
+             filmVertex(consumer, pose, Math.cos(lon0) * ring1, y1, Math.sin(lon0) * ring1);
+          }
+       }
+-
+-      poseStack.popPose();
+    }
+ 
+-   private static void drawGrid(PoseStack poseStack, VertexConsumer consumer, Vec3 at, double radius) {
+-      poseStack.pushPose();
+-      poseStack.translate(at.x, at.y, at.z);
+-      Pose pose = poseStack.last();
+-
++   private static void drawGrid(Pose pose, VertexConsumer consumer, double radius) {
+       for (int p = 0; p < 7; p++) {
+-         double latitude = 3.141592653589793 * (-0.5 + (p + 1.0) / 8.0);
++         double latitude = Math.PI * (-0.5 + (p + 1.0) / 8.0);
+          double y = Math.sin(latitude) * radius;
+          double ring = Math.cos(latitude) * radius;
+ 
+          for (int s = 0; s < 44; s++) {
+-            double a0 = 6.283185307179586 * s / 44.0;
+-            double a1 = 6.283185307179586 * (s + 1) / 44.0;
++            double a0 = (Math.PI * 2.0) * s / 44.0;
++            double a1 = (Math.PI * 2.0) * (s + 1) / 44.0;
+             segment(consumer, pose, Math.cos(a0) * ring, y, Math.sin(a0) * ring, Math.cos(a1) * ring, y, Math.sin(a1) * ring);
+          }
+       }
+ 
+       for (int m = 0; m < 12; m++) {
+-         double longitude = 6.283185307179586 * m / 12.0;
++         double longitude = (Math.PI * 2.0) * m / 12.0;
+          double cos = Math.cos(longitude);
+          double sin = Math.sin(longitude);
+ 
+          for (int s = 0; s < 44; s++) {
+-            double lat0 = -1.5707963267948966 + 3.141592653589793 * s / 44.0;
+-            double lat1 = -1.5707963267948966 + 3.141592653589793 * (s + 1) / 44.0;
++            double lat0 = -Math.PI * 0.5 + Math.PI * s / 44.0;
++            double lat1 = -Math.PI * 0.5 + Math.PI * (s + 1) / 44.0;
+             segment(
+                consumer,
+                pose,
+@@ -155,8 +144,6 @@
+             );
+          }
+       }
+-
+-      poseStack.popPose();
+    }
+ 
+    private static void filmVertex(VertexConsumer consumer, Pose pose, double x, double y, double z) {
+@@ -172,8 +159,8 @@
+          nx /= length;
+          ny /= length;
+          nz /= length;
+-         consumer.addVertex(pose, (float)x0, (float)y0, (float)z0).setColor(170, 230, 255, 150).setNormal(pose, nx, ny, nz);
+-         consumer.addVertex(pose, (float)x1, (float)y1, (float)z1).setColor(170, 230, 255, 150).setNormal(pose, nx, ny, nz);
++         consumer.addVertex(pose, (float)x0, (float)y0, (float)z0).setColor(170, 230, 255, 150).setNormal(pose, nx, ny, nz).setLineWidth(1.0F);
++         consumer.addVertex(pose, (float)x1, (float)y1, (float)z1).setColor(170, 230, 255, 150).setNormal(pose, nx, ny, nz).setLineWidth(1.0F);
+       }
+    }
+ }
+--- a/com\ironsable\client\ChainInput.java
++++ b/com\ironsable\client\ChainInput.java
+@@ -4,9 +4,10 @@
+ import com.ironsable.net.HoldDistancePayload;
+ import com.ironsable.net.StrugglePayload;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.player.Input;
++import net.minecraft.client.player.ClientInput;
+ import net.minecraft.client.player.LocalPlayer;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
++import net.minecraft.world.entity.player.Input;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+@@ -14,7 +15,7 @@
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
+ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
+ import net.neoforged.neoforge.client.event.InputEvent.MouseScrollingEvent;
+-import net.neoforged.neoforge.network.PacketDistributor;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ 
+ @EventBusSubscriber(value = Dist.CLIENT, modid = "ironsable")
+ public final class ChainInput {
+@@ -30,17 +31,12 @@
+    public static void onMovementInput(MovementInputUpdateEvent event) {
+       LocalPlayer player = Minecraft.getInstance().player;
+       if (player != null && !ChainState.chainOn(player.getId()).isEmpty()) {
+-         Input input = event.getInput();
+-         int pressed = (input.up ? 1 : 0) | (input.down ? 2 : 0) | (input.left ? 4 : 0) | (input.right ? 8 : 0) | (input.jumping ? 16 : 0);
++         ClientInput input = event.getInput();
++         Input kp = input.keyPresses;
++         int pressed = (kp.forward() ? 1 : 0) | (kp.backward() ? 2 : 0) | (kp.left() ? 4 : 0) | (kp.right() ? 8 : 0) | (kp.jump() ? 16 : 0);
+          pending = pending + Integer.bitCount(pressed & ~wasPressed);
+          wasPressed = pressed;
+-         input.forwardImpulse = 0.0F;
+-         input.leftImpulse = 0.0F;
+-         input.up = false;
+-         input.down = false;
+-         input.left = false;
+-         input.right = false;
+-         input.jumping = false;
++         input.keyPresses = Input.EMPTY;
+       } else {
+          wasPressed = 0;
+       }
+@@ -51,7 +47,7 @@
+       if (++sinceSend >= 4) {
+          sinceSend = 0;
+          if (pending > 0) {
+-            PacketDistributor.sendToServer(new StrugglePayload(pending), new CustomPacketPayload[0]);
++            ClientPacketDistributor.sendToServer(new StrugglePayload(pending), new CustomPacketPayload[0]);
+             pending = 0;
+          }
+       }
+@@ -64,7 +60,7 @@
+          int notches = (int)Math.signum(event.getScrollDeltaY());
+          if (notches != 0) {
+             event.setCanceled(true);
+-            PacketDistributor.sendToServer(new HoldDistancePayload(notches), new CustomPacketPayload[0]);
++            ClientPacketDistributor.sendToServer(new HoldDistancePayload(notches), new CustomPacketPayload[0]);
+          }
+       }
+    }
+--- a/com\ironsable\client\ChainRenderer.java
++++ b/com\ironsable\client\ChainRenderer.java
+@@ -13,31 +13,32 @@
+ import java.util.Set;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.LevelRenderer;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
++import net.minecraft.client.renderer.texture.TextureAtlas;
+ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.data.AtlasIds;
++import net.minecraft.resources.Identifier;
++import net.minecraft.util.LightCoordsUtil;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.entity.Entity;
+ import net.minecraft.world.entity.LivingEntity;
+-import net.minecraft.world.inventory.InventoryMenu;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.phys.AABB;
+ import net.minecraft.world.phys.Vec3;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
++import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
+ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
+ 
+ @EventBusSubscriber(value = Dist.CLIENT, modid = "ironsable")
+ public final class ChainRenderer {
+-   private static final ResourceLocation CHAIN_SPRITE = ResourceLocation.withDefaultNamespace("block/chain");
++   private static final Identifier CHAIN_SPRITE = Identifier.withDefaultNamespace("block/chain");
+    private static final int MIN_SEGMENTS = 4;
+    private static final int MAX_SEGMENTS = 64;
+    private static final double FLIGHT_TAUTNESS = 1.02;
+@@ -89,7 +90,7 @@
+       double radius = 0.05;
+       AABB reach = new AABB(node.x - radius, node.y - radius, node.z - radius, node.x + radius, node.y + radius, node.z + radius);
+       Vec3 best = Vec3.ZERO;
+-      double shortest = 1.7976931348623157E308;
++      double shortest = Double.MAX_VALUE;
+ 
+       for (BlockPos pos : BlockPos.betweenClosed(
+          BlockPos.containing(reach.minX, reach.minY, reach.minZ), BlockPos.containing(reach.maxX, reach.maxY, reach.maxZ)
+@@ -137,36 +138,39 @@
+    }
+ 
+    @SubscribeEvent
+-   public static void onRenderLevel(RenderLevelStageEvent event) {
+-      if (event.getStage() == Stage.AFTER_TRANSLUCENT_BLOCKS && !ChainState.active().isEmpty()) {
+-         Minecraft minecraft = Minecraft.getInstance();
+-         ClientLevel level = minecraft.level;
+-         if (level != null) {
+-            float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+-            TextureAtlasSprite sprite = minecraft.getModelManager().getAtlas(InventoryMenu.BLOCK_ATLAS).getSprite(CHAIN_SPRITE);
+-            RenderType type = RenderType.entityCutoutNoCull(InventoryMenu.BLOCK_ATLAS);
+-            BufferSource buffers = minecraft.renderBuffers().bufferSource();
+-            VertexConsumer consumer = buffers.getBuffer(type);
+-            PoseStack poseStack = event.getPoseStack();
+-            Vec3 camera = event.getCamera().getPosition();
+-            SubLevelContainer container = SubLevelContainer.getContainer(level);
+-            float time = (float)(level.getGameTime() % 1024L) + partialTick;
+-
+-            for (ChainState.Chain chain : ChainState.active()) {
+-               if (level.getEntity(chain.casterId) instanceof LivingEntity caster) {
+-                  Vec3 hand = caster.getRopeHoldPosition(partialTick);
+-                  ChainRenderer.Anchor anchor = anchorOf(chain, level, container, partialTick);
+-                  if (anchor != null) {
+-                     int light = LevelRenderer.getLightColor(level, BlockPos.containing(hand));
+-                     poseStack.pushPose();
+-                     poseStack.translate(-camera.x, -camera.y, -camera.z);
+-                     drawChain(poseStack, consumer, sprite, light, chainPath(chain, anchor, hand, partialTick, time), girthOf(anchor));
+-                     poseStack.popPose();
+-                  }
+-               }
++   public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
++      if (ChainState.active().isEmpty()) {
++         return;
++      }
++
++      Minecraft minecraft = Minecraft.getInstance();
++      ClientLevel level = minecraft.level;
++      if (level == null) {
++         return;
++      }
++
++      float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
++      TextureAtlasSprite sprite = minecraft.getAtlasManager().getAtlasOrThrow(AtlasIds.BLOCKS).getSprite(CHAIN_SPRITE);
++      RenderType type = RenderTypes.entityCutout(TextureAtlas.LOCATION_BLOCKS);
++      PoseStack poseStack = event.getPoseStack();
++      SubmitNodeCollector collector = event.getSubmitNodeCollector();
++      Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
++      SubLevelContainer container = SubLevelContainer.getContainer(level);
++      float time = (float)(level.getGameTime() % 1024L) + partialTick;
++
++      for (ChainState.Chain chain : ChainState.active()) {
++         if (level.getEntity(chain.casterId) instanceof LivingEntity caster) {
++            Vec3 hand = caster.getRopeHoldPosition(partialTick);
++            ChainRenderer.Anchor anchor = anchorOf(chain, level, container, partialTick);
++            if (anchor != null) {
++               int light = LightCoordsUtil.getLightCoords(level, BlockPos.containing(hand));
++               Vec3[] path = chainPath(chain, anchor, hand, partialTick, time);
++               double girth = girthOf(anchor);
++               poseStack.pushPose();
++               poseStack.translate(-camera.x, -camera.y, -camera.z);
++               collector.submitCustomGeometry(poseStack, type, (pose, consumer) -> drawChain(pose, consumer, sprite, light, path, girth));
++               poseStack.popPose();
+             }
+-
+-            buffers.endBatch(type);
+          }
+       }
+    }
+@@ -198,7 +202,7 @@
+       }
+    }
+ 
+-   private static void drawChain(PoseStack poseStack, VertexConsumer consumer, TextureAtlasSprite sprite, int light, Vec3[] path, double scale) {
++   private static void drawChain(Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite, int light, Vec3[] path, double scale) {
+       double[] cumulative = new double[path.length];
+ 
+       for (int i = 1; i < path.length; i++) {
+@@ -208,7 +212,7 @@
+       double total = cumulative[path.length - 1];
+       if (!(total < 0.001)) {
+          double run = Math.max(0.001, 1.0 * scale);
+-         int steps = Mth.clamp((int)Math.round(total / run), 4, 64);
++         int steps = Math.clamp((int)Math.round(total / run), 4, 64);
+          double step = total / steps;
+          double half = 0.1875 * scale * 0.5;
+          Vec3 previous = path[0];
+@@ -223,32 +227,31 @@
+ 
+             double from = cumulative[node - 1];
+             double span = cumulative[node] - from;
+-            double t = span < 1.0E-9 ? 1.0 : Mth.clamp((target - from) / span, 0.0, 1.0);
++            double t = span < 1.0E-9 ? 1.0 : Math.clamp((target - from) / span, 0.0, 1.0);
+             Vec3 point = path[node - 1].add(path[node].subtract(path[node - 1]).scale(t));
+-            crossedPlanes(poseStack, consumer, sprite, light, previous, point, half);
++            crossedPlanes(pose, consumer, sprite, light, previous, point, half);
+             previous = point;
+          }
+       }
+    }
+ 
+-   private static void crossedPlanes(PoseStack poseStack, VertexConsumer consumer, TextureAtlasSprite sprite, int light, Vec3 from, Vec3 to, double half) {
++   private static void crossedPlanes(Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite, int light, Vec3 from, Vec3 to, double half) {
+       Vec3 along = to.subtract(from);
+       if (!(along.lengthSqr() < 1.0E-12)) {
+          Vec3 direction = along.normalize();
+          Vec3 seed = Math.abs(direction.y) > 0.99 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+          Vec3 side = direction.cross(seed).normalize();
+          Vec3 up = direction.cross(side);
+-         plane(poseStack, consumer, sprite, light, from, to, side.scale(half), up, 0);
+-         plane(poseStack, consumer, sprite, light, from, to, up.scale(half), side, 1);
++         plane(pose, consumer, sprite, light, from, to, side.scale(half), up, 0);
++         plane(pose, consumer, sprite, light, from, to, up.scale(half), side, 1);
+       }
+    }
+ 
+    private static void plane(
+-      PoseStack poseStack, VertexConsumer consumer, TextureAtlasSprite sprite, int light, Vec3 from, Vec3 to, Vec3 width, Vec3 normal, int strip
++      Pose pose, VertexConsumer consumer, TextureAtlasSprite sprite, int light, Vec3 from, Vec3 to, Vec3 width, Vec3 normal, int strip
+    ) {
+       float u0 = Mth.lerp(strip * 0.1875F, sprite.getU0(), sprite.getU1());
+       float u1 = Mth.lerp((strip + 1) * 0.1875F, sprite.getU0(), sprite.getU1());
+-      Pose pose = poseStack.last();
+       vertex(consumer, pose, from.subtract(width), u0, sprite.getV0(), light, normal);
+       vertex(consumer, pose, to.subtract(width), u0, sprite.getV1(), light, normal);
+       vertex(consumer, pose, to.add(width), u1, sprite.getV1(), light, normal);
+@@ -276,7 +279,7 @@
+ 
+    private static double girthOf(ChainRenderer.Anchor anchor) {
+       Vec3 span = spanOf(anchor);
+-      return Mth.clamp(Math.min(span.x, span.z), 1.0, 4.0);
++      return Math.clamp(Math.min(span.x, span.z), 1.0, 4.0);
+    }
+ 
+    private static Vec3 spanOf(ChainRenderer.Anchor anchor) {
+@@ -299,7 +302,7 @@
+ 
+    private static double wrapped(ChainState.Chain chain) {
+       double feed = 0.5;
+-      double advance = feed <= 0.0 ? 1.0 : Mth.clamp(chain.tightness / feed, 0.0, 1.0);
++      double advance = feed <= 0.0 ? 1.0 : Math.clamp(chain.tightness / feed, 0.0, 1.0);
+       return Math.max(2.0, advance * totalLinks());
+    }
+ 
+@@ -307,7 +310,7 @@
+       int coil = 0;
+ 
+       int local;
+-      for (local = Mth.clamp(index, 0, totalLinks() - 1); coil < 0 && local >= WrapChoreography.linkCount(coil); coil++) {
++      for (local = Math.clamp(index, 0, totalLinks() - 1); coil < 0 && local >= WrapChoreography.linkCount(coil); coil++) {
+          local -= WrapChoreography.linkCount(coil);
+       }
+ 
+--- a/com\ironsable\client\GlueInput.java
++++ b/com\ironsable\client\GlueInput.java
+@@ -8,7 +8,7 @@
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingIn;
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
+ import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent.LeftClickEmpty;
+-import net.neoforged.neoforge.network.PacketDistributor;
++import net.neoforged.neoforge.client.network.ClientPacketDistributor;
+ 
+ @EventBusSubscriber(value = Dist.CLIENT, modid = "ironsable")
+ public final class GlueInput {
+@@ -20,7 +20,7 @@
+    @SubscribeEvent
+    public static void onLeftClickEmpty(LeftClickEmpty event) {
+       if (loggedIn) {
+-         PacketDistributor.sendToServer(GlueCancelPayload.INSTANCE, new CustomPacketPayload[0]);
++         ClientPacketDistributor.sendToServer(GlueCancelPayload.INSTANCE, new CustomPacketPayload[0]);
+       }
+    }
+ 
+--- a/com\ironsable\client\GlueRenderer.java
++++ b/com\ironsable\client\GlueRenderer.java
+@@ -9,16 +9,15 @@
+ import java.util.UUID;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.world.phys.Vec3;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
++import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
+ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
+ 
+ @EventBusSubscriber(value = Dist.CLIENT, modid = "ironsable")
+ public final class GlueRenderer {
+@@ -48,37 +47,34 @@
+    }
+ 
+    @SubscribeEvent
+-   public static void onRenderLevel(RenderLevelStageEvent event) {
+-      if (event.getStage() == Stage.AFTER_TRANSLUCENT_BLOCKS) {
+-         if (!GlueState.active().isEmpty()) {
+-            ClientLevel level = Minecraft.getInstance().level;
+-            if (level != null) {
+-               PoseStack poseStack = event.getPoseStack();
+-               Vec3 camera = event.getCamera().getPosition();
+-               BufferSource buffers = Minecraft.getInstance().renderBuffers().bufferSource();
+-               VertexConsumer consumer = buffers.getBuffer(RenderType.debugQuads());
+-               float time = (float)(level.getGameTime() % 1000L);
+-               float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+-               SubLevelContainer container = SubLevelContainer.getContainer(level);
++   public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
++      if (GlueState.active().isEmpty()) {
++         return;
++      }
+ 
+-               for (GlueState.Bond bond : GlueState.active()) {
+-                  Vec3 from = resolve(container, bond.fromBody, bond.fromPoint, partialTick);
+-                  Vec3 to = bond.linked ? resolve(container, bond.toBody, bond.toPoint, partialTick) : null;
+-                  if (from != null && (!bond.linked || to != null)) {
+-                     poseStack.pushPose();
+-                     poseStack.translate(from.x - camera.x, from.y - camera.y, from.z - camera.z);
+-                     if (bond.linked) {
+-                        drawTube(poseStack, consumer, to.subtract(from), time, false);
+-                     } else {
+-                        drawTube(poseStack, consumer, new Vec3(0.0, -1.35, 0.0), time, true);
+-                     }
++      Minecraft minecraft = Minecraft.getInstance();
++      ClientLevel level = minecraft.level;
++      if (level == null) {
++         return;
++      }
+ 
+-                     poseStack.popPose();
+-                  }
+-               }
++      PoseStack poseStack = event.getPoseStack();
++      SubmitNodeCollector collector = event.getSubmitNodeCollector();
++      Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
++      float time = (float)(level.getGameTime() % 1000L);
++      float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
++      SubLevelContainer container = SubLevelContainer.getContainer(level);
+ 
+-               buffers.endBatch(RenderType.debugQuads());
+-            }
++      for (GlueState.Bond bond : GlueState.active()) {
++         Vec3 from = resolve(container, bond.fromBody, bond.fromPoint, partialTick);
++         Vec3 to = bond.linked ? resolve(container, bond.toBody, bond.toPoint, partialTick) : null;
++         if (from != null && (!bond.linked || to != null)) {
++            Vec3 span = bond.linked ? to.subtract(from) : new Vec3(0.0, -1.35, 0.0);
++            boolean drip = !bond.linked;
++            poseStack.pushPose();
++            poseStack.translate(from.x - camera.x, from.y - camera.y, from.z - camera.z);
++            collector.submitCustomGeometry(poseStack, RenderTypes.debugQuads(), (pose, consumer) -> drawTube(pose, consumer, span, time, drip));
++            poseStack.popPose();
+          }
+       }
+    }
+@@ -93,10 +89,9 @@
+       }
+    }
+ 
+-   private static void drawTube(PoseStack poseStack, VertexConsumer consumer, Vec3 span, float time, boolean drip) {
++   private static void drawTube(Pose pose, VertexConsumer consumer, Vec3 span, float time, boolean drip) {
+       double length = span.length();
+       if (!(length < 0.001)) {
+-         Pose pose = poseStack.last();
+          Vec3 axis = span.scale(1.0 / length);
+          Vec3 reference = Math.abs(axis.y) > 0.95 ? new Vec3(1.0, 0.0, 0.0) : new Vec3(0.0, 1.0, 0.0);
+          Vec3 u = axis.cross(reference).normalize();
+@@ -111,8 +106,8 @@
+             double r1 = radiusAt(t1, drip);
+ 
+             for (int side = 0; side < 7; side++) {
+-               double a0 = 6.283185307179586 * side / 7.0;
+-               double a1 = 6.283185307179586 * (side + 1) / 7.0;
++               double a0 = (Math.PI * 2.0) * side / 7.0;
++               double a1 = (Math.PI * 2.0) * (side + 1) / 7.0;
+                vertex(consumer, pose, c0.add(ring(u, v, a0, r0)));
+                vertex(consumer, pose, c0.add(ring(u, v, a1, r0)));
+                vertex(consumer, pose, c1.add(ring(u, v, a1, r1)));
+@@ -123,7 +118,7 @@
+    }
+ 
+    private static Vec3 centreAt(Vec3 span, Vec3 u, Vec3 v, double t, float time, boolean drip) {
+-      double envelope = drip ? 0.16 * t * t : Math.sin(3.141592653589793 * t) * 0.22;
++      double envelope = drip ? 0.16 * t * t : Math.sin(Math.PI * t) * 0.22;
+       double phase = time * 0.08 + t * 6.0;
+       return span.scale(t).add(u.scale(Math.sin(phase) * envelope)).add(v.scale(Math.cos(phase * 0.7) * envelope));
+    }
+--- a/com\ironsable\client\GraspRenderer.java
++++ b/com\ironsable\client\GraspRenderer.java
+@@ -8,22 +8,22 @@
+ import dev.ryanhcode.sable.sublevel.ClientSubLevel;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.RenderType;
+-import net.minecraft.client.renderer.MultiBufferSource.BufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
++import net.minecraft.client.renderer.rendertype.RenderType;
++import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.texture.OverlayTexture;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.phys.Vec3;
+ import net.neoforged.api.distmarker.Dist;
+ import net.neoforged.bus.api.SubscribeEvent;
+ import net.neoforged.fml.common.EventBusSubscriber;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent;
++import net.neoforged.neoforge.client.event.SubmitCustomGeometryEvent;
+ import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent.LoggingOut;
+ import net.neoforged.neoforge.client.event.ClientTickEvent.Post;
+-import net.neoforged.neoforge.client.event.RenderLevelStageEvent.Stage;
+ 
+ @EventBusSubscriber(value = Dist.CLIENT, modid = "ironsable")
+ public final class GraspRenderer {
+-   private static final ResourceLocation SWIRL = ResourceLocation.fromNamespaceAndPath("irons_spellbooks", "textures/entity/target/heal.png");
++   private static final Identifier SWIRL = Identifier.fromNamespaceAndPath("irons_spellbooks", "textures/entity/target/heal.png");
+    private static final float TINT_R = 1.0F;
+    private static final float TINT_G = 0.24F;
+    private static final float TINT_B = 0.95F;
+@@ -44,38 +44,37 @@
+    }
+ 
+    @SubscribeEvent
+-   public static void onRenderLevel(RenderLevelStageEvent event) {
+-      if (event.getStage() == Stage.AFTER_TRANSLUCENT_BLOCKS) {
+-         if (!GraspState.active().isEmpty()) {
+-            Minecraft minecraft = Minecraft.getInstance();
+-            ClientLevel level = minecraft.level;
+-            if (level != null) {
+-               float partialTick = event.getPartialTick().getGameTimeDeltaPartialTick(false);
+-               RenderType swirl = RenderType.energySwirl(SWIRL, 0.0F, 0.0F);
+-               SubLevelContainer container = SubLevelContainer.getContainer(level);
+-               PoseStack poseStack = event.getPoseStack();
+-               Vec3 camera = event.getCamera().getPosition();
+-               BufferSource buffers = minecraft.renderBuffers().bufferSource();
+-               VertexConsumer consumer = buffers.getBuffer(swirl);
++   public static void onSubmitGeometry(SubmitCustomGeometryEvent event) {
++      if (GraspState.active().isEmpty()) {
++         return;
++      }
+ 
+-               for (GraspState.Grasp grasp : GraspState.active()) {
+-                  if ((container == null ? null : container.getSubLevel(grasp.subLevelId)) instanceof ClientSubLevel client) {
+-                     Vec3 centre = client.renderPose(partialTick).transformPosition(grasp.localCentre);
+-                     poseStack.pushPose();
+-                     poseStack.translate(centre.x - camera.x, centre.y - camera.y, centre.z - camera.z);
+-                     drawColumn(poseStack, consumer, grasp.halfExtent);
+-                     poseStack.popPose();
+-                  }
+-               }
++      Minecraft minecraft = Minecraft.getInstance();
++      ClientLevel level = minecraft.level;
++      if (level == null) {
++         return;
++      }
+ 
+-               buffers.endBatch(swirl);
+-            }
++      float partialTick = minecraft.getDeltaTracker().getGameTimeDeltaPartialTick(false);
++      RenderType swirl = RenderTypes.energySwirl(SWIRL, 0.0F, 0.0F);
++      SubLevelContainer container = SubLevelContainer.getContainer(level);
++      PoseStack poseStack = event.getPoseStack();
++      SubmitNodeCollector collector = event.getSubmitNodeCollector();
++      Vec3 camera = event.getLevelRenderState().cameraRenderState.pos;
++
++      for (GraspState.Grasp grasp : GraspState.active()) {
++         if ((container == null ? null : container.getSubLevel(grasp.subLevelId)) instanceof ClientSubLevel client) {
++            Vec3 centre = client.renderPose(partialTick).transformPosition(grasp.localCentre);
++            Vec3 halfExtent = grasp.halfExtent;
++            poseStack.pushPose();
++            poseStack.translate(centre.x - camera.x, centre.y - camera.y, centre.z - camera.z);
++            collector.submitCustomGeometry(poseStack, swirl, (pose, consumer) -> drawColumn(pose, consumer, halfExtent));
++            poseStack.popPose();
+          }
+       }
+    }
+ 
+-   private static void drawColumn(PoseStack poseStack, VertexConsumer consumer, Vec3 halfExtent) {
+-      Pose pose = poseStack.last();
++   private static void drawColumn(Pose pose, VertexConsumer consumer, Vec3 halfExtent) {
+       float hx = (float)(halfExtent.x * 1.1 + 0.15);
+       float hy = (float)(halfExtent.y * 1.1 + 0.15);
+       float hz = (float)(halfExtent.z * 1.1 + 0.15);
+--- a/com\ironsable\compat\AeronauticsBalloons.java
++++ b/com\ironsable\compat\AeronauticsBalloons.java
+@@ -25,7 +25,7 @@
+ import net.minecraft.core.Direction;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.MinecraftServer;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.tags.TagKey;
+@@ -46,7 +46,7 @@
+ final class AeronauticsBalloons {
+    private static final Logger LOGGER = LoggerFactory.getLogger("ironsable");
+    static final String BALLOON_MAP_CLASS = "dev.eriksonn.aeronautics.content.blocks.hot_air.balloon.map.BalloonMap";
+-   private static final TagKey<Block> AIRTIGHT = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("aeronautics", "airtight"));
++   private static final TagKey<Block> AIRTIGHT = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("aeronautics", "airtight"));
+    private static final long SYNC_EVERY = 5L;
+    private static final Map<UUID, MagicBurner> SERVER = new HashMap<>();
+    private static final Map<UUID, MagicBurner> CLIENT = new HashMap<>();
+@@ -137,7 +137,7 @@
+ 
+       for (BlockPos wall : walls) {
+          Vec3 away = Vec3.atCenterOf(wall).subtract(local);
+-         BlockPos inside = wall.relative(Direction.getNearest(away.x, away.y, away.z));
++         BlockPos inside = wall.relative(Direction.getApproximateNearest(away.x, away.y, away.z));
+          BlockState state = stateAt(level, inside);
+          if (state != null && state.isAir()) {
+             if (feed(level, UUID.randomUUID(), inside, heatTicks)) {
+--- a/com\ironsable\compat\GustPhysicsHandler.java
++++ b/com\ironsable\compat\GustPhysicsHandler.java
+@@ -9,7 +9,7 @@
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.particles.ParticleTypes;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.entity.LivingEntity;
+@@ -19,7 +19,7 @@
+ 
+ public class GustPhysicsHandler {
+    private static final String GUST_SPELL_ID = "irons_spellbooks:gust";
+-   private static final TagKey<Block> SAILS = TagKey.create(Registries.BLOCK, ResourceLocation.fromNamespaceAndPath("ironsable", "sails"));
++   private static final TagKey<Block> SAILS = TagKey.create(Registries.BLOCK, Identifier.fromNamespaceAndPath("ironsable", "sails"));
+    private static final double BASE_REACH = 12.0;
+    private static final double REACH_PER_LEVEL = 22.0;
+    private static final double PARTICLE_VIEW_DISTANCE = 160.0;
+--- a/com\ironsable\compat\PortalShipHandler.java
++++ b/com\ironsable\compat\PortalShipHandler.java
+@@ -51,10 +51,10 @@
+       if (event.getEntity() instanceof PortalEntity portal) {
+          if (portal.level() instanceof ServerLevel level) {
+             long var17 = level.getGameTime();
+-            HashSet touching = new HashSet();
++            HashSet<UUID> touching = new HashSet<>();
+             AABB box = portal.getBoundingBox();
+             BoundingBox3d probe = new BoundingBox3d(box.minX, box.minY, box.minZ, box.maxX, box.maxY, box.maxZ);
+-            ArrayList bodies = new ArrayList();
++            ArrayList<ServerSubLevel> bodies = new ArrayList<>();
+ 
+             for (SubLevel sub : Sable.HELPER.getAllIntersecting(level, probe)) {
+                if (sub instanceof ServerSubLevel body) {
+--- a/com\ironsable\compat\WindSchool.java
++++ b/com\ironsable\compat\WindSchool.java
+@@ -1,17 +1,17 @@
+ package com.ironsable.compat;
+ 
+ import io.redspace.ironsspellbooks.api.registry.SchoolRegistry;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.neoforged.fml.ModList;
+ 
+ public final class WindSchool {
+    private static final String WIND_MODID = "wind_spellbooks";
+-   private static final ResourceLocation WIND = ResourceLocation.fromNamespaceAndPath("wind_spellbooks", "wind");
++   private static final Identifier WIND = Identifier.fromNamespaceAndPath("wind_spellbooks", "wind");
+ 
+    private WindSchool() {
+    }
+ 
+-   public static ResourceLocation orEvocation() {
++   public static Identifier orEvocation() {
+       return ModList.get().isLoaded("wind_spellbooks") ? WIND : SchoolRegistry.EVOCATION_RESOURCE;
+    }
+ }
+--- a/com\ironsable\core\ChainResistance.java
++++ b/com\ironsable\core\ChainResistance.java
+@@ -1,6 +1,7 @@
+ package com.ironsable.core;
+ 
+-import com.google.gson.Gson;
++import net.minecraft.resources.FileToIdConverter;
++import net.minecraft.util.ExtraCodecs;
+ import com.google.gson.JsonElement;
+ import com.google.gson.JsonObject;
+ import java.util.HashMap;
+@@ -11,7 +12,7 @@
+ import java.util.concurrent.CopyOnWriteArrayList;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.resources.ResourceManager;
+ import net.minecraft.server.packs.resources.SimpleJsonResourceReloadListener;
+ import net.minecraft.tags.TagKey;
+@@ -26,10 +27,10 @@
+    private static final String DIRECTORY = "ironsable/chain_resistance";
+    private static final String KEY = "resistance";
+    public static final TagKey<EntityType<?>> UNCHAINABLE = TagKey.create(
+-      Registries.ENTITY_TYPE, ResourceLocation.fromNamespaceAndPath("ironsable", "unchainable")
++      Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath("ironsable", "unchainable")
+    );
+    private static final Logger LOGGER = LoggerFactory.getLogger("ironsable");
+-   private static volatile Map<ResourceLocation, Double> declared = Map.of();
++   private static volatile Map<Identifier, Double> declared = Map.of();
+    private static final List<ChainResistance.Provider> PROVIDERS = new CopyOnWriteArrayList<>();
+ 
+    private ChainResistance() {
+@@ -40,7 +41,7 @@
+    }
+ 
+    public static boolean isChainable(Entity target) {
+-      return target instanceof LivingEntity living && living.isAlive() && !living.isSpectator() && !living.getType().is(UNCHAINABLE);
++      return target instanceof LivingEntity living && living.isAlive() && !living.isSpectator() && !living.getType().builtInRegistryHolder().is(UNCHAINABLE);
+    }
+ 
+    public static double resistanceOf(LivingEntity target) {
+@@ -67,20 +68,21 @@
+       return Double.isFinite(health) && health > 0.0 ? health : 1.0;
+    }
+ 
+-   static void replaceDeclared(Map<ResourceLocation, Double> values) {
++   static void replaceDeclared(Map<Identifier, Double> values) {
+       declared = Map.copyOf(values);
+    }
+ 
+-   public static final class Loader extends SimpleJsonResourceReloadListener {
++   public static final class Loader extends SimpleJsonResourceReloadListener<JsonElement> {
+       public Loader() {
+-         super(new Gson(), "ironsable/chain_resistance");
++         super(ExtraCodecs.JSON, FileToIdConverter.json("ironsable/chain_resistance"));
+       }
+ 
+-      protected void apply(Map<ResourceLocation, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
+-         Map<ResourceLocation, Double> values = new HashMap<>();
++      @Override
++      protected void apply(Map<Identifier, JsonElement> files, ResourceManager manager, ProfilerFiller profiler) {
++         Map<Identifier, Double> values = new HashMap<>();
+ 
+-         for (Entry<ResourceLocation, JsonElement> file : files.entrySet()) {
+-            ResourceLocation id = file.getKey();
++         for (Entry<Identifier, JsonElement> file : files.entrySet()) {
++            Identifier id = file.getKey();
+ 
+             try {
+                values.put(id, read(id, file.getValue()));
+@@ -95,7 +97,7 @@
+          }
+       }
+ 
+-      private static double read(ResourceLocation id, JsonElement element) {
++      private static double read(Identifier id, JsonElement element) {
+          if (element instanceof JsonObject object && object.has("resistance")) {
+             if (!BuiltInRegistries.ENTITY_TYPE.containsKey(id)) {
+                ChainResistance.LOGGER.warn("Ironsable : {} ne correspond a aucun type d'entite connu — valeur conservee mais jamais consultee.", id);
+--- a/com\ironsable\core\FarParticles.java
++++ b/com\ironsable\core\FarParticles.java
+@@ -15,7 +15,7 @@
+ 
+       for (ServerPlayer viewer : level.players()) {
+          if (viewer.distanceToSqr(x, y, z) <= reachSquared) {
+-            level.sendParticles(viewer, particle, true, x, y, z, count, dx, dy, dz, speed);
++            level.sendParticles(viewer, particle, true, false, x, y, z, count, dx, dy, dz, speed);
+          }
+       }
+    }
+--- a/com\ironsable\core\HullBlocks.java
++++ b/com\ironsable\core\HullBlocks.java
+@@ -51,7 +51,7 @@
+          double y = plotOrigin.y + plotDir.y * travelled;
+          double z = plotOrigin.z + plotDir.z * travelled;
+          cursor.set(Math.floor(x), Math.floor(y), Math.floor(z));
+-         LevelChunk chunk = loaded.get(ChunkPos.asLong(cursor.getX() >> 4, cursor.getZ() >> 4));
++         LevelChunk chunk = loaded.get(ChunkPos.pack(cursor.getX() >> 4, cursor.getZ() >> 4));
+          if (chunk != null && !chunk.getBlockState(cursor).isAir()) {
+             double surface = Math.max(0.0, travelled - 0.1);
+             return pose.transformPosition(new Vec3(plotOrigin.x + plotDir.x * surface, plotOrigin.y + plotDir.y * surface, plotOrigin.z + plotDir.z * surface));
+@@ -86,7 +86,7 @@
+             Math.floor(plotOrigin.y + plotDir.y * travelled),
+             Math.floor(plotOrigin.z + plotDir.z * travelled)
+          );
+-         LevelChunk chunk = loaded.get(ChunkPos.asLong(cursor.getX() >> 4, cursor.getZ() >> 4));
++         LevelChunk chunk = loaded.get(ChunkPos.pack(cursor.getX() >> 4, cursor.getZ() >> 4));
+          if (chunk != null && !chunk.getBlockState(cursor).isAir()) {
+             return cursor.immutable();
+          }
+@@ -101,7 +101,7 @@
+          return null;
+       }
+ 
+-      LevelChunk chunk = loadedChunks(plot).get(ChunkPos.asLong(plotPos.getX() >> 4, plotPos.getZ() >> 4));
++      LevelChunk chunk = loadedChunks(plot).get(ChunkPos.pack(plotPos.getX() >> 4, plotPos.getZ() >> 4));
+       return chunk == null ? null : chunk.getBlockState(plotPos);
+    }
+ 
+@@ -111,7 +111,7 @@
+          return false;
+       }
+ 
+-      LevelChunk chunk = loadedChunks(plot).get(ChunkPos.asLong(plotPos.getX() >> 4, plotPos.getZ() >> 4));
++      LevelChunk chunk = loadedChunks(plot).get(ChunkPos.pack(plotPos.getX() >> 4, plotPos.getZ() >> 4));
+       if (chunk == null) {
+          return false;
+       }
+@@ -119,7 +119,7 @@
+       List<ItemStack> drops = List.of();
+       if (dropItems) {
+          BlockState state = chunk.getBlockState(plotPos);
+-         drops = Block.getDrops(state, level, plotPos, chunk.getBlockEntity(plotPos));
++         drops = Block.getDrops(state, level, plotPos, chunk.getBlockEntity(plotPos), null, ItemStack.EMPTY);
+       }
+ 
+       if (!level.destroyBlock(plotPos, false)) {
+@@ -154,7 +154,7 @@
+             for (int dy = -radius; dy <= radius; dy++) {
+                for (int dz = -radius; dz <= radius; dz++) {
+                   cursor.set(plotCenter.getX() + dx, plotCenter.getY() + dy, plotCenter.getZ() + dz);
+-                  LevelChunk chunk = loaded.get(ChunkPos.asLong(cursor.getX() >> 4, cursor.getZ() >> 4));
++                  LevelChunk chunk = loaded.get(ChunkPos.pack(cursor.getX() >> 4, cursor.getZ() >> 4));
+                   if (chunk != null && chunk.getBlockState(cursor).is(tag)) {
+                      count++;
+                   }
+@@ -174,7 +174,7 @@
+       for (PlotChunkHolder holder : plot.getLoadedChunks()) {
+          LevelChunk chunk = holder.getChunk();
+          if (chunk != null) {
+-            byPosition.put(chunk.getPos().toLong(), chunk);
++            byPosition.put(chunk.getPos().pack(), chunk);
+          }
+       }
+ 
+--- a/com\ironsable\core\ShipBlockProtection.java
++++ b/com\ironsable\core\ShipBlockProtection.java
+@@ -5,7 +5,7 @@
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.core.registries.Registries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.tags.TagKey;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -19,11 +19,11 @@
+    }
+ 
+    static boolean matches(BlockState state, List<? extends String> entries) {
+-      ResourceLocation id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
++      Identifier id = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+ 
+       for (String entry : entries) {
+          if (entry.startsWith("#")) {
+-            ResourceLocation tag = ResourceLocation.tryParse(entry.substring(1));
++            Identifier tag = Identifier.tryParse(entry.substring(1));
+             if (tag != null && state.is(TagKey.create(Registries.BLOCK, tag))) {
+                return true;
+             }
+--- a/com\ironsable\core\ShipHitMath.java
++++ b/com\ironsable\core\ShipHitMath.java
+@@ -15,7 +15,7 @@
+    public static Direction rotateFace(Direction plotFace, Quaterniondc orientation) {
+       Vector3d normal = new Vector3d(plotFace.getStepX(), plotFace.getStepY(), plotFace.getStepZ());
+       orientation.transform(normal);
+-      return Direction.getNearest(normal.x, normal.y, normal.z);
++      return Direction.getApproximateNearest(normal.x, normal.y, normal.z);
+    }
+ 
+    public static BlockHitResult rebuild(BlockHitResult plotHit, Vec3 worldLocation, Direction worldFace) {
+--- a/com\ironsable\mixin\MagicProjectileShootMixin.java
++++ b/com\ironsable\mixin\MagicProjectileShootMixin.java
+@@ -13,6 +13,6 @@
+ abstract class MagicProjectileShootMixin {
+    @Inject(method = "shoot(Lnet/minecraft/world/phys/Vec3;)V", at = @At("TAIL"), require = 1)
+    private void ironsable$inheritShipVelocity(Vec3 direction, CallbackInfo ci) {
+-      ShipLaunch.boost((Projectile)this);
++      ShipLaunch.boost((Projectile)(Object)this);
+    }
+ }
+--- a/com\ironsable\mixin\ProjectileShootFromRotationMixin.java
++++ b/com\ironsable\mixin\ProjectileShootFromRotationMixin.java
+@@ -13,7 +13,7 @@
+ abstract class ProjectileShootFromRotationMixin {
+    @Inject(method = "shootFromRotation", at = @At("TAIL"), require = 1)
+    private void ironsable$noteSableInherited(Entity shooter, float xRot, float yRot, float zRot, float velocity, float inaccuracy, CallbackInfo ci) {
+-      Projectile self = (Projectile)this;
++      Projectile self = (Projectile)(Object)this;
+       if ("irons_spellbooks".equals(BuiltInRegistries.ENTITY_TYPE.getKey(self.getType()).getNamespace())) {
+          ShipLaunch.markSableInherited(self);
+       }
+--- a/com\ironsable\mixin\RaycastBuilderMixin.java
++++ b/com\ironsable\mixin\RaycastBuilderMixin.java
+@@ -32,6 +32,6 @@
+       }
+ 
+       Vec3 direction = to.subtract(from);
+-      return BlockHitResult.miss(to, Direction.getNearest(direction.x, direction.y, direction.z), BlockPos.containing(to));
++      return BlockHitResult.miss(to, Direction.getApproximateNearest(direction.x, direction.y, direction.z), BlockPos.containing(to));
+    }
+ }
+--- a/com\ironsable\mixin\TargetAreaCenterMixin.java
++++ b/com\ironsable\mixin\TargetAreaCenterMixin.java
+@@ -12,7 +12,7 @@
+ public abstract class TargetAreaCenterMixin {
+    @Inject(method = "getCenter", at = @At("HEAD"), cancellable = true, require = 1)
+    private void ironsable$centerFollowsShip(CallbackInfoReturnable<Vec3> cir) {
+-      Vec3 carried = ShipStickHandler.carriedPosition(((TargetAreaCastData)this).getCastingEntity());
++      Vec3 carried = ShipStickHandler.carriedPosition(((TargetAreaCastData)(Object)this).getCastingEntity());
+       if (carried != null) {
+          cir.setReturnValue(carried);
+       }
+--- a/com\ironsable\mixin\TargetAreaRendererMixin.java
++++ b/com\ironsable\mixin\TargetAreaRendererMixin.java
+@@ -15,7 +15,7 @@
+ @Mixin(value = TargetAreaRenderer.class, remap = false)
+ public abstract class TargetAreaRendererMixin {
+    @WrapOperation(
+-      method = "render(Lio/redspace/ironsspellbooks/entity/spells/target_area/TargetedAreaEntity;FFLcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/client/renderer/MultiBufferSource;I)V",
++      method = "extractRenderState(Lio/redspace/ironsspellbooks/entity/spells/target_area/TargetedAreaEntity;Lio/redspace/ironsspellbooks/entity/spells/target_area/TargetAreaRenderer$TargetAreaRenderState;F)V",
+       at = @At(
+          value = "INVOKE",
+          target = "Lio/redspace/ironsspellbooks/api/util/Utils;findRelativeGroundLevel(Lnet/minecraft/world/level/Level;Lnet/minecraft/world/phys/Vec3;I)F"
+@@ -28,7 +28,7 @@
+       int steps,
+       Operation<Float> original,
+       @Local(argsOnly = true) TargetedAreaEntity area,
+-      @Local(argsOnly = true, ordinal = 1) float partialTick
++      @Local(argsOnly = true) float partialTick
+    ) {
+       float ground = (Float)original.call(new Object[]{level, point, steps});
+       if (StuckEffectState.plot(area.getId()) == null) {
+--- a/com\ironsable\net\BarrierPayload.java
++++ b/com\ironsable\net\BarrierPayload.java
+@@ -5,11 +5,11 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public record BarrierPayload(int casterId, UUID subLevelId, Vec3 localCentre, double radius) implements CustomPacketPayload {
+-   public static final Type<BarrierPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "kinetic_barrier"));
++   public static final Type<BarrierPayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "kinetic_barrier"));
+    public static final StreamCodec<FriendlyByteBuf, BarrierPayload> STREAM_CODEC = StreamCodec.of(
+       (buffer, payload) -> {
+          buffer.writeVarInt(payload.casterId());
+--- a/com\ironsable\net\BurnerPayload.java
++++ b/com\ironsable\net\BurnerPayload.java
+@@ -6,10 +6,10 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public record BurnerPayload(UUID burnerId, BlockPos castPos, double volume, boolean active) implements CustomPacketPayload {
+-   public static final Type<BurnerPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "magic_burner"));
++   public static final Type<BurnerPayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "magic_burner"));
+    public static final StreamCodec<FriendlyByteBuf, BurnerPayload> STREAM_CODEC = StreamCodec.of((buffer, payload) -> {
+       buffer.writeUUID(payload.burnerId());
+       buffer.writeBlockPos(payload.castPos());
+--- a/com\ironsable\net\ChainPayload.java
++++ b/com\ironsable\net\ChainPayload.java
+@@ -6,7 +6,7 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public record ChainPayload(
+@@ -25,7 +25,7 @@
+    public static final byte PHASE_FLIGHT = 0;
+    public static final byte PHASE_HOLD = 2;
+    public static final int NO_ENTITY = -1;
+-   public static final Type<ChainPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "puppet_chains"));
++   public static final Type<ChainPayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "puppet_chains"));
+    public static final StreamCodec<FriendlyByteBuf, ChainPayload> STREAM_CODEC = StreamCodec.of((buffer, payload) -> {
+       buffer.writeVarInt(payload.casterId());
+       buffer.writeByte(payload.phase());
+--- a/com\ironsable\net\GlueCancelPayload.java
++++ b/com\ironsable\net\GlueCancelPayload.java
+@@ -4,11 +4,11 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public record GlueCancelPayload() implements CustomPacketPayload {
+    public static final GlueCancelPayload INSTANCE = new GlueCancelPayload();
+-   public static final Type<GlueCancelPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "glue_cancel"));
++   public static final Type<GlueCancelPayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "glue_cancel"));
+    public static final StreamCodec<FriendlyByteBuf, GlueCancelPayload> STREAM_CODEC = StreamCodec.of((buffer, payload) -> {}, buffer -> INSTANCE);
+ 
+    public Type<? extends CustomPacketPayload> type() {
+--- a/com\ironsable\net\GluePayload.java
++++ b/com\ironsable\net\GluePayload.java
+@@ -5,11 +5,11 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public record GluePayload(int bondId, UUID fromBody, Vec3 fromPoint, UUID toBody, Vec3 toPoint, boolean linked) implements CustomPacketPayload {
+-   public static final Type<GluePayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "glue_bond"));
++   public static final Type<GluePayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "glue_bond"));
+    public static final StreamCodec<FriendlyByteBuf, GluePayload> STREAM_CODEC = StreamCodec.of((buffer, payload) -> {
+       buffer.writeVarInt(payload.bondId());
+       writeEnd(buffer, payload.fromBody(), payload.fromPoint());
+--- a/com\ironsable\net\GraspPayload.java
++++ b/com\ironsable\net\GraspPayload.java
+@@ -5,11 +5,11 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public record GraspPayload(int casterId, UUID subLevelId, Vec3 localCentre, Vec3 halfExtent) implements CustomPacketPayload {
+-   public static final Type<GraspPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "telekinesis_grasp"));
++   public static final Type<GraspPayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "telekinesis_grasp"));
+    public static final StreamCodec<FriendlyByteBuf, GraspPayload> STREAM_CODEC = StreamCodec.of(
+       (buffer, payload) -> {
+          buffer.writeVarInt(payload.casterId());
+--- a/com\ironsable\net\HoldDistancePayload.java
++++ b/com\ironsable\net\HoldDistancePayload.java
+@@ -4,10 +4,10 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public record HoldDistancePayload(int notches) implements CustomPacketPayload {
+-   public static final Type<HoldDistancePayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "chain_hold_distance"));
++   public static final Type<HoldDistancePayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "chain_hold_distance"));
+    public static final StreamCodec<FriendlyByteBuf, HoldDistancePayload> STREAM_CODEC = StreamCodec.of(
+       (buffer, payload) -> buffer.writeVarInt(payload.notches()), buffer -> new HoldDistancePayload(buffer.readVarInt())
+    );
+--- a/com\ironsable\net\StrugglePayload.java
++++ b/com\ironsable\net\StrugglePayload.java
+@@ -4,10 +4,10 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public record StrugglePayload(int presses) implements CustomPacketPayload {
+-   public static final Type<StrugglePayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "chain_struggle"));
++   public static final Type<StrugglePayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "chain_struggle"));
+    public static final StreamCodec<FriendlyByteBuf, StrugglePayload> STREAM_CODEC = StreamCodec.of(
+       (buffer, payload) -> buffer.writeVarInt(payload.presses()), buffer -> new StrugglePayload(buffer.readVarInt())
+    );
+--- a/com\ironsable\net\StuckEffectPayload.java
++++ b/com\ironsable\net\StuckEffectPayload.java
+@@ -4,11 +4,11 @@
+ import net.minecraft.network.codec.StreamCodec;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload.Type;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public record StuckEffectPayload(int entityId, Vec3 plot) implements CustomPacketPayload {
+-   public static final Type<StuckEffectPayload> TYPE = new Type(ResourceLocation.fromNamespaceAndPath("ironsable", "stuck_effect"));
++   public static final Type<StuckEffectPayload> TYPE = new Type(Identifier.fromNamespaceAndPath("ironsable", "stuck_effect"));
+    public static final StreamCodec<FriendlyByteBuf, StuckEffectPayload> STREAM_CODEC = StreamCodec.of((buffer, payload) -> {
+       buffer.writeVarInt(payload.entityId());
+       buffer.writeBoolean(payload.plot() != null);
+--- a/com\ironsable\spells\DownburstSpell.java
++++ b/com\ironsable\spells\DownburstSpell.java
+@@ -14,14 +14,14 @@
+ import java.util.List;
+ import net.minecraft.core.particles.ParticleOptions;
+ import net.minecraft.core.particles.ParticleTypes;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public class DownburstSpell extends AbstractSpell {
+-   private static final ResourceLocation SPELL_ID = ResourceLocation.fromNamespaceAndPath("ironsable", "downburst");
++   private static final Identifier SPELL_ID = Identifier.fromNamespaceAndPath("ironsable", "downburst");
+    private static final double BASE_AIM_RANGE = 35.0;
+    private static final double AIM_RANGE_PER_LEVEL = 25.0;
+    private static final double BASE_RADIUS = 15.0;
+@@ -52,7 +52,7 @@
+       this.baseManaCost = 50;
+    }
+ 
+-   public ResourceLocation getSpellResource() {
++   public Identifier getSpellResource() {
+       return SPELL_ID;
+    }
+ 
+--- a/com\ironsable\spells\ElasticTetherSpell.java
++++ b/com\ironsable\spells\ElasticTetherSpell.java
+@@ -7,13 +7,13 @@
+ import io.redspace.ironsspellbooks.api.spells.CastSource;
+ import io.redspace.ironsspellbooks.api.spells.CastType;
+ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.level.Level;
+ 
+ public class ElasticTetherSpell extends AbstractSpell {
+-   private static final ResourceLocation SPELL_ID = ResourceLocation.fromNamespaceAndPath("ironsable", "elastic_tether");
++   private static final Identifier SPELL_ID = Identifier.fromNamespaceAndPath("ironsable", "elastic_tether");
+    private static final int DURATION_TICKS = 160;
+    private static final int SELECTION_TICKS = 400;
+    private static final double BASE_REACH = 60.0;
+@@ -34,7 +34,7 @@
+       this.baseManaCost = 22;
+    }
+ 
+-   public ResourceLocation getSpellResource() {
++   public Identifier getSpellResource() {
+       return SPELL_ID;
+    }
+ 
+--- a/com\ironsable\spells\GyroscopicSpinSpell.java
++++ b/com\ironsable\spells\GyroscopicSpinSpell.java
+@@ -10,14 +10,14 @@
+ import io.redspace.ironsspellbooks.api.spells.CastType;
+ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+ import net.minecraft.core.particles.ParticleTypes;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public class GyroscopicSpinSpell extends AbstractSpell {
+-   private static final ResourceLocation SPELL_ID = ResourceLocation.fromNamespaceAndPath("ironsable", "gyroscopic_spin");
++   private static final Identifier SPELL_ID = Identifier.fromNamespaceAndPath("ironsable", "gyroscopic_spin");
+    private static final double BASE_REACH = 20.0;
+    private static final double REACH_PER_LEVEL = 8.0;
+    private static final double PARTICLE_VIEW_DISTANCE = 100.0;
+@@ -43,7 +43,7 @@
+       this.baseManaCost = 30;
+    }
+ 
+-   public ResourceLocation getSpellResource() {
++   public Identifier getSpellResource() {
+       return SPELL_ID;
+    }
+ 
+--- a/com\ironsable\spells\KineticBarrierSpell.java
++++ b/com\ironsable\spells\KineticBarrierSpell.java
+@@ -14,7 +14,7 @@
+ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+ import java.util.List;
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.level.Level;
+@@ -22,7 +22,7 @@
+ import net.neoforged.neoforge.network.PacketDistributor;
+ 
+ public class KineticBarrierSpell extends AbstractSpell {
+-   private static final ResourceLocation SPELL_ID = ResourceLocation.fromNamespaceAndPath("ironsable", "kinetic_barrier");
++   private static final Identifier SPELL_ID = Identifier.fromNamespaceAndPath("ironsable", "kinetic_barrier");
+    private static final double BASE_RADIUS = 10.0;
+    private static final double RADIUS_PER_LEVEL = 2.0;
+    private static final double HULL_MARGIN = 3.0;
+@@ -44,7 +44,7 @@
+       this.baseManaCost = 50;
+    }
+ 
+-   public ResourceLocation getSpellResource() {
++   public Identifier getSpellResource() {
+       return SPELL_ID;
+    }
+ 
+--- a/com\ironsable\spells\MaelstromSpell.java
++++ b/com\ironsable\spells\MaelstromSpell.java
+@@ -12,14 +12,14 @@
+ import io.redspace.ironsspellbooks.api.spells.CastType;
+ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+ import net.minecraft.core.particles.ParticleTypes;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public class MaelstromSpell extends AbstractSpell {
+-   private static final ResourceLocation SPELL_ID = ResourceLocation.fromNamespaceAndPath("ironsable", "maelstrom");
++   private static final Identifier SPELL_ID = Identifier.fromNamespaceAndPath("ironsable", "maelstrom");
+    private static final double BASE_RANGE = 14.0;
+    private static final double RANGE_PER_LEVEL = 4.0;
+    private static final double PARTICLE_VIEW_DISTANCE = 80.0;
+@@ -44,7 +44,7 @@
+       this.baseManaCost = 35;
+    }
+ 
+-   public ResourceLocation getSpellResource() {
++   public Identifier getSpellResource() {
+       return SPELL_ID;
+    }
+ 
+--- a/com\ironsable\spells\PuppetChains.java
++++ b/com\ironsable\spells\PuppetChains.java
+@@ -22,7 +22,7 @@
+ import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
+ import net.minecraft.network.protocol.game.ClientboundSetEntityMotionPacket;
+ import net.minecraft.resources.ResourceKey;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.server.level.ServerPlayer;
+ import net.minecraft.sounds.SoundEvents;
+@@ -65,7 +65,7 @@
+    private static final double DEVIATION_LIMIT = 4.0;
+    private static final double VIEW_DISTANCE = 96.0;
+    private static final ResourceKey<DamageType> SLAMMED = ResourceKey.create(
+-      Registries.DAMAGE_TYPE, ResourceLocation.fromNamespaceAndPath("ironsable", "slammed")
++      Registries.DAMAGE_TYPE, Identifier.fromNamespaceAndPath("ironsable", "slammed")
+    );
+    private static final Logger LOGGER = LoggerFactory.getLogger("ironsable");
+    private static final AtomicBoolean DEVIATION_REPORTED = new AtomicBoolean();
+@@ -83,7 +83,7 @@
+          }
+ 
+          magic.setAdditionalCastData(grip);
+-         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.0F, 0.7F);
++         level.playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.CHAIN.placeSound().orElseThrow().value(), SoundSource.PLAYERS, 1.0F, 0.7F);
+       }
+    }
+ 
+@@ -194,19 +194,19 @@
+       LOGGER.debug("Puppet Chains : tir sans prise — {}. [chaine]", cause);
+       if (caster instanceof ServerPlayer player) {
+          if (reason != null) {
+-            player.displayClientMessage(reason, true);
++            player.sendOverlayMessage(reason);
+          }
+ 
+          Utils.serverSideCancelCast(player);
+       }
+ 
+-      caster.level().playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 0.7F, 1.4F);
++      caster.level().playSound(null, caster.getX(), caster.getY(), caster.getZ(), SoundEvents.CHAIN.breakSound().orElseThrow().value(), SoundSource.PLAYERS, 0.7F, 1.4F);
+       return false;
+    }
+ 
+    private static boolean seizeCreature(PuppetChains.Grip grip, LivingEntity caster, LivingEntity prey) {
+       grip.prey = prey;
+-      grip.holdDistance = Mth.clamp(prey.position().distanceTo(caster.getEyePosition()), 3.0, 24.0);
++      grip.holdDistance = Math.clamp(prey.position().distanceTo(caster.getEyePosition()), 3.0, 24.0);
+       grip.lastPreyPos = prey.position();
+       grip.head = prey.position();
+       HELD.put(prey.getId(), grip);
+@@ -229,7 +229,7 @@
+       grip.body = body;
+       grip.bodyLocalPoint = PhysicsMagic.toLocalPoint(body, point);
+       grip.head = point;
+-      grip.holdDistance = Mth.clamp(point.distanceTo(caster.getEyePosition()), 3.0, 24.0);
++      grip.holdDistance = Math.clamp(point.distanceTo(caster.getEyePosition()), 3.0, 24.0);
+       seize(grip, point);
+       report(grip, "contraption", mass);
+       return true;
+@@ -249,7 +249,7 @@
+          grip.prey.fallDistance = 0.0F;
+       }
+ 
+-      grip.level.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_PLACE, SoundSource.PLAYERS, 1.2F, 1.1F);
++      grip.level.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN.placeSound().orElseThrow().value(), SoundSource.PLAYERS, 1.2F, 1.1F);
+       return true;
+    }
+ 
+@@ -301,7 +301,7 @@
+          }
+ 
+          prey.setDeltaMovement(step.kept());
+-         prey.hurtMarked = true;
++         prey.syncVelocity = true;
+       }
+ 
+       signalSnap(grip, prey.position());
+@@ -331,7 +331,7 @@
+          grip.snapCooldown = 4;
+          pulse = ChainRules.encodeSnap(grip.snapEaten);
+          float violence = (float)Math.min(1.0, grip.snapEaten / 2.0);
+-         grip.level.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 0.6F + 0.6F * violence, 1.4F + 0.4F * violence);
++         grip.level.playSound(null, at.x, at.y, at.z, SoundEvents.CHAIN.hitSound().orElseThrow().value(), SoundSource.PLAYERS, 0.6F + 0.6F * violence, 1.4F + 0.4F * violence);
+       }
+ 
+       grip.snapPulse = pulse;
+@@ -354,7 +354,7 @@
+          if (DEVIATION_REPORTED.compareAndSet(false, true)) {
+             LOGGER.warn(
+                "Ironsable : joueur {} ramene dans sa chaine apres une derive de plus de {} blocs. Signale une seule fois par session.",
+-               captive.getGameProfile().getName(),
++               captive.getGameProfile().name(),
+                4.0
+             );
+          }
+@@ -416,9 +416,9 @@
+       float damage = ChainRules.slamDamage(lostSpeed);
+       if (!(damage <= 0.0F) && grip.slamCooldown <= 0) {
+          grip.slamCooldown = 10;
+-         Holder<DamageType> type = grip.level.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE).getHolderOrThrow(SLAMMED);
+-         prey.hurt(new DamageSource(type, caster, caster), damage);
+-         grip.level.playSound(null, prey.getX(), prey.getY(), prey.getZ(), SoundEvents.CHAIN_HIT, SoundSource.PLAYERS, 1.0F, 0.8F);
++         Holder<DamageType> type = grip.level.registryAccess().lookupOrThrow(Registries.DAMAGE_TYPE).getOrThrow(SLAMMED);
++         prey.hurtServer(grip.level, new DamageSource(type, caster, caster), damage);
++         grip.level.playSound(null, prey.getX(), prey.getY(), prey.getZ(), SoundEvents.CHAIN.hitSound().orElseThrow().value(), SoundSource.PLAYERS, 1.0F, 0.8F);
+       }
+    }
+ 
+@@ -429,14 +429,14 @@
+       }
+ 
+       IMMUNE_UNTIL.put(prey.getUUID(), grip.level.getGameTime() + 60L);
+-      grip.level.playSound(null, prey.getX(), prey.getY(), prey.getZ(), SoundEvents.CHAIN_BREAK, SoundSource.PLAYERS, 1.4F, 0.6F);
++      grip.level.playSound(null, prey.getX(), prey.getY(), prey.getZ(), SoundEvents.CHAIN.breakSound().orElseThrow().value(), SoundSource.PLAYERS, 1.4F, 0.6F);
+       return false;
+    }
+ 
+    public static void addStruggle(ServerPlayer captive, int presses) {
+       PuppetChains.Grip grip = HELD.get(captive.getId());
+       if (grip != null && grip.phase == PuppetChains.Phase.HOLD) {
+-         int counted = Mth.clamp(presses, 0, 5);
++         int counted = Math.clamp(presses, 0, 5);
+          if (counted != 0) {
+             grip.gauge += counted * 0.05555555555555555;
+             float strain = (float)Math.min(1.0, grip.gauge);
+@@ -446,7 +446,7 @@
+                   captive.getX(),
+                   captive.getY(),
+                   captive.getZ(),
+-                  SoundEvents.CHAIN_BREAK,
++                  SoundEvents.CHAIN.breakSound().orElseThrow().value(),
+                   SoundSource.PLAYERS,
+                   0.5F + 0.4F * strain,
+                   0.8F + 0.6F * strain
+@@ -458,7 +458,7 @@
+    public static void adjustHold(ServerPlayer caster, int notches) {
+       PuppetChains.Grip grip = GRIPS.get(caster.getUUID());
+       if (grip != null) {
+-         grip.holdDistance = Mth.clamp(grip.holdDistance + notches * 1.5, 3.0, 24.0);
++         grip.holdDistance = Math.clamp(grip.holdDistance + notches * 1.5, 3.0, 24.0);
+       }
+    }
+ 
+--- a/com\ironsable\spells\PuppetChainsSpell.java
++++ b/com\ironsable\spells\PuppetChainsSpell.java
+@@ -7,13 +7,13 @@
+ import io.redspace.ironsspellbooks.api.spells.AbstractSpell;
+ import io.redspace.ironsspellbooks.api.spells.CastType;
+ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.level.Level;
+ 
+ public class PuppetChainsSpell extends AbstractSpell {
+-   private static final ResourceLocation SPELL_ID = ResourceLocation.fromNamespaceAndPath("ironsable", "puppet_chains");
++   private static final Identifier SPELL_ID = Identifier.fromNamespaceAndPath("ironsable", "puppet_chains");
+    private final DefaultConfig defaultConfig = new DefaultConfig()
+       .setMinRarity(SpellRarity.EPIC)
+       .setSchoolResource(SchoolRegistry.EVOCATION_RESOURCE)
+@@ -29,7 +29,7 @@
+       this.castTime = ChainRules.castTicks(1);
+    }
+ 
+-   public ResourceLocation getSpellResource() {
++   public Identifier getSpellResource() {
+       return SPELL_ID;
+    }
+ 
+--- a/com\ironsable\spells\ShipTelekinesis.java
++++ b/com\ironsable\spells\ShipTelekinesis.java
+@@ -65,7 +65,7 @@
+          return false;
+       }
+ 
+-      double hold = Mth.clamp(target.point().distanceTo(caster.getEyePosition()), 6.0, reach);
++      double hold = Math.clamp(target.point().distanceTo(caster.getEyePosition()), 6.0, reach);
+       ShipTelekinesis.Grip grip = new ShipTelekinesis.Grip(level, caster.getUUID(), target.body(), target.point(), spellLevel, hold);
+       GRIPS.put(caster.getUUID(), grip);
+       playerMagicData.setAdditionalCastData(grip);
+@@ -149,7 +149,7 @@
+    private static double drift(ShipTelekinesis.Grip grip, Vec3 anchor, Vec3 eye) {
+       double actual = anchor.distanceTo(eye);
+       double rate = actual > grip.holdDistance ? 0.05 : 0.02;
+-      grip.holdDistance = Mth.clamp(Mth.lerp(rate, grip.holdDistance, actual), 6.0, reachOf(grip.spellLevel));
++      grip.holdDistance = Math.clamp(Mth.lerp(rate, grip.holdDistance, actual), 6.0, reachOf(grip.spellLevel));
+       return grip.holdDistance;
+    }
+ 
+--- a/com\ironsable\spells\SpellWinds.java
++++ b/com\ironsable\spells\SpellWinds.java
+@@ -60,7 +60,7 @@
+          }
+ 
+          target.setDeltaMovement(velocity);
+-         target.hurtMarked = true;
++         target.syncVelocity = true;
+          target.resetFallDistance();
+       }
+    }
+--- a/com\ironsable\spells\StasisLockSpell.java
++++ b/com\ironsable\spells\StasisLockSpell.java
+@@ -11,14 +11,14 @@
+ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+ import net.minecraft.core.particles.ParticleOptions;
+ import net.minecraft.core.particles.ParticleTypes;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public class StasisLockSpell extends AbstractSpell {
+-   private static final ResourceLocation SPELL_ID = ResourceLocation.fromNamespaceAndPath("ironsable", "stasis_lock");
++   private static final Identifier SPELL_ID = Identifier.fromNamespaceAndPath("ironsable", "stasis_lock");
+    private static final double BASE_REACH = 40.0;
+    private static final double REACH_PER_LEVEL = 15.0;
+    private static final double LINEAR_DRAG = 0.5;
+@@ -48,7 +48,7 @@
+       this.baseManaCost = 45;
+    }
+ 
+-   public ResourceLocation getSpellResource() {
++   public Identifier getSpellResource() {
+       return SPELL_ID;
+    }
+ 
+--- a/com\ironsable\spells\TempestsGraspSpell.java
++++ b/com\ironsable\spells\TempestsGraspSpell.java
+@@ -13,14 +13,14 @@
+ import io.redspace.ironsspellbooks.api.spells.SpellRarity;
+ import net.minecraft.core.particles.ParticleOptions;
+ import net.minecraft.core.particles.ParticleTypes;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public class TempestsGraspSpell extends AbstractSpell {
+-   private static final ResourceLocation SPELL_ID = ResourceLocation.fromNamespaceAndPath("ironsable", "tempests_grasp");
++   private static final Identifier SPELL_ID = Identifier.fromNamespaceAndPath("ironsable", "tempests_grasp");
+    private static final double BASE_REACH = 96.0;
+    private static final double REACH_PER_LEVEL = 42.0;
+    private static final double BASE_PULL = 0.09;
+@@ -44,7 +44,7 @@
+       this.baseManaCost = 60;
+    }
+ 
+-   public ResourceLocation getSpellResource() {
++   public Identifier getSpellResource() {
+       return SPELL_ID;
+    }
+ 
+--- a/ironsable.mixins.json
++++ b/ironsable.mixins.json
+@@ -2,7 +2,7 @@
+   "required": true,
+   "minVersion": "0.8.5",
+   "package": "com.ironsable.mixin",
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "mixins": [
+     "TelekinesisSpellMixin",
+     "RaycastBuilderMixin",
+--- a/META-INF/neoforge.mods.toml
++++ b/META-INF/neoforge.mods.toml
+@@ -1,57 +1,32 @@
+ modLoader = "javafml"
+-loaderVersion = "[4,)"
++loaderVersion = "[13,)"
+ license = "All Rights Reserved"
+ 
+ [[mods]]
+ modId = "ironsable"
+-version = "${file.jarVersion}"
++version = "1.3.2"
+ displayName = "Ironsable"
+-authors="duble"
+-# Chemin resolu depuis la RACINE DU JAR, d'ou le png dans src/main/resources.
++authors = "duble"
+ logoFile = "ironsable.png"
+-# Anglais, comme le changelog et la fiche de store. La description en francais
+-# d'avant la 1.1.0 detonnait dans l'ecran de liste des mods, seul endroit ou ce
+-# texte apparait.
+-description = '''Magic that actually moves things. Ironsable makes Iron's Spells 'n Spellbooks act on Sable's physics: spells shove, lift, spin, freeze and glue assembled ships instead of only knocking mobs back.
++description = '''Magic that actually moves things. Ironsable makes Iron's Spells 'n Spellbooks act on Sable's physics: spells shove, lift, spin, freeze and glue assembled ships instead of only knocking mobs back.'''
+ 
+-Eight new spells: Tempest's Grasp and Maelstrom haul or sweep creatures and ships; Gyroscopic Spin turns a hull on the spot; Downburst slams everything in a column to the ground; Stasis Lock freezes a ship in mid-air; Kinetic Barrier raises a force sphere around your own; Elastic Tether glues two spots together; Puppet Chains grabs a ship, a mob or a player and drags it wherever you look.
+-
+-Fourteen spells you already own gain a grip on hulls: Telekinesis carries a whole ship in front of you like a physics staff; Gust, Sonic Boom, Shockwave, Stomp, Blizzard, Raise Hell, Black Hole, Gravity Fissure, Earthquake and Fireball shove, lift, shake or swallow them; Portal lets ships travel through. With Create Aeronautics, Fire Breath, Dragon's Breath, Fireball and Raise Hell also heat hot air balloons.
+-
+-Every other Iron's Spells spell works on, from and between ships: area spells land on the deck and follow it as it moves.'''
+-
+-# Mixins sur Iron's Spells : Telekinesis ouverte aux coques Sable, que sa condition de
+-# pre-cast rejette (elle exige une LivingEntity, or un vaisseau n'est pas une entite),
+-# et la visee de RaycastBuilder. Voir TelekinesisSpellMixin et RaycastBuilderMixin.
+ [[mixins]]
+ config = "ironsable.mixins.json"
+ 
+ [[dependencies.ironsable]]
+ modId = "neoforge"
+ type = "required"
+-versionRange = "[21.1.0,)"
++versionRange = "[26.4.0-beta,)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+ [[dependencies.ironsable]]
+ modId = "minecraft"
+ type = "required"
+-versionRange = "[1.21.1,1.21.2)"
++versionRange = "[26.4,26.5)"
+ ordering = "NONE"
+ side = "BOTH"
+ 
+-# BORNE HAUTE OUVERTE depuis 1.3.1 (choix d'Evan, 2026-12-21 : Sable 2.0.7 refusee au lancement par
+-# la plage fermee de 1.3.0, qui s'arretait a 2.0.6 ; il ne veut plus jamais ce blocage). Le prix : IronSable s'appuie sur
+-# du code INTERNE de Sable, et une version qui le change ne sera plus refusee, elle cassera sans bruit :
+-#  - EntityStickExtension (paquet mixinterface) colle les effets de sort au vaisseau ;
+-#  - la convention de BlockGetterMixin.clip : un impact sur une coque est rendu en coordonnees
+-#    de PLOT, que ShipHits reconvertit en monde.
+-# Verifies au bytecode 2.0.3 a 2.0.6 (2026-12-03), puis 2.0.7 (2026-12-21 : classes nommees par
+-# IronSable identiques a 2.0.6). A CHAQUE MISE A JOUR DE SABLE, relire :
+-#   python3 scripts/check-mixin-targets.py <jar> sable     (doit afficher OK), et :
+-#   javap -c -p -classpath <jar> dev.ryanhcode.sable.mixin.clip_overwrite.BlockGetterMixin
+-#   javap -p -classpath <jar> dev.ryanhcode.sable.mixinterface.entity.entities_stick_sublevels.EntityStickExtension
+-# puis faire tourner le banc GameTest avec ce jar.
+ [[dependencies.ironsable]]
+ modId = "sable"
+ type = "required"
+@@ -59,34 +34,13 @@
+ ordering = "AFTER"
+ side = "BOTH"
+ 
+-# IS'nS declare sa version prefixee par Minecraft (1.21.1-3.16.x) : la plage doit
+-# donc commencer par 1.21.1-, sinon Maven compare 1 a 3 et rejette TOUTES les versions.
+-#
+-# BORNE HAUTE FERMEE, ET C'EST DELIBERE. RaycastBuilderMixin est un @Redirect sur l'appel a
+-# Level.clip(ClipContext) a l'interieur de performRaycast : il vise du bytecode interne d'IS'nS,
+-# pas une API. Le jour ou IS'nS reecrit cette methode, l'injection ne trouve plus sa cible — et
+-# comme ironsable.mixins.json fixe defaultRequire = 0, elle echoue SANS RIEN LEVER. Le mod se
+-# chargerait normalement en ayant perdu la seule couture pour laquelle il existe, et personne
+-# n'en saurait rien. Un refus de chargement explicite vaut mieux que cette panne muette.
+-# Depuis 1.2.3, d'autres mixins visent aussi du bytecode interne : l'appel a Level.clip dans
+-# Utils.raycastForBlock / getTargetBlock / getTargetOld / moveToRelativeGroundLevel /
+-# findRelativeGroundLevel / hasLineOfSight et AbstractMagicProjectile.handleHitDetection,
+-# AbstractMagicProjectile.shoot(Vec3), l'appel a Utils.getTargetBlock dans TouchDigSpell.onCast et
+-# SpectralHammerSpell.onCast, et setBlockAndUpdate dans SmallMagicFireball et FireBreathProjectile.
+-# Tous ces points de greffe verifies dans 3.16.2 a 3.16.4 (2026-12-04). Borne basse 3.16.2 : en 3.16.0 et
+-# 3.16.1, EvasionEffect.doEffect n'appelle pas Level.noCollision (ShipFreeSpaceStaticMixin, require = 1).
+-# Relever la borne apres
+-#   python3 scripts/check-mixin-targets.py <jar> isns      (doit afficher OK), et :
+-#   javap -c -p -classpath <jar> io.redspace.ironsspellbooks.api.util.RaycastBuilder
+-#   javap -c -p -classpath <jar> io.redspace.ironsspellbooks.api.util.Utils
+ [[dependencies.ironsable]]
+ modId = "irons_spellbooks"
+ type = "required"
+-versionRange = "[1.21.1-3.16.2,1.21.1-3.17)"
++versionRange = "[26.4-3.16.2,26.4-3.17)"
+ ordering = "AFTER"
+ side = "BOTH"
+ 
+-# Optionnelle : sans Aeronautics, les feux ne chauffent aucune montgolfiere (greffon non enregistre, voir CompatGuard).
+ [[dependencies.ironsable]]
+ modId = "aeronautics"
+ type = "optional"

@@ -1,0 +1,24 @@
+createpackage 1.0.0 -> 1.0.0-mc26.4 (MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / AE2 26.4)
+- gradle.properties, src/main/resources/META-INF/neoforge.mods.toml: real mod metadata & deps (create, ae2)
+- build.gradle: added compileOnly AE2-Suite-26.4, FTB-Suite-26.4, Jade-mc26.4-NeoForge-26.4.1
+- registry/ModBlocks.java: registerBlock + BlockSoundSets.METAL
+- registry/ModItems.java: registerItem + 1-arg registerSimpleItem + 2-arg registerSimpleBlockItem
+- registry/ModBlockEntities.java: BlockEntityType constructor
+- CreatePackageClient.java: ClientRegistries.MENU_SCREEN via RegisterEvent
+- client/AutoRouteKeys.java: InputConstants.Type.KEYBOARD, KeyMapping.Category, gui.screen(), ClientPacketDistributor.sendToServer
+- client/render/CreatePackageRenderTypes.java: RenderTypes.linesTranslucentNoDepthWrite()
+- client/render/MechanicalPackagePatternHighlighter.java: Create Outliner.showAABB (zero GL/Tesselator/BufferUploader)
+- client/screen/MechanicalPatternConverterScreen.java: GuiGraphicsExtractor + 0xFF alpha + 5-arg ctor
+- client/screen/CreatePackagePatternProviderScreen.java: ClientPacketDistributor, ARGB.color, guiGraphics.text (0xFF alpha), getDisplayName
+- client/screen/ExtendedKineticPatternProviderScreen.java: guiGraphics.text (0xFF alpha)
+- client/ponder/PondererJsonScenes.java: catnip.api.* / ponder.api.client.*, Blocks.STONE, BuiltInRegistries.*.getValue
+- content/crafting/NbtValueHelper.java: new ValueInput/ValueOutput <-> AEKey/GenericStack/ItemStack/CompoundTag bridge
+- content/crafting/InventoryAccess.java & SupplyActions.java: full NeoForge 26.4 Transfer API port
+- content/distributor/{PackageDistributorBlock,PackageDistributorBlockEntity,BasicPackageDistributorBlockEntity,AdvancedPackageDistributorBlockEntity,DistributionPreview}.java: ValueIO, Transfer API, HoverEvent.ShowText, ClickEvent.RunCommand, Vec3.atCenterOf, EnumProperty<Direction>, TRY_WITH_EMPTY_HAND
+- content/kinetic/{KineticPatternProviderBlock,KineticPatternProviderBlockEntity,KineticPatternProviderMenu,ExtendedKineticPatternProviderMenu}.java: ValueIO, Transfer API, ClientActionKey<Void>, removed CODEC/spawnDestroyParticles
+- content/converter/{MechanicalPatternConverterItem,MechanicalPatternConverterMenu}.java: InteractionResult, writeClientSideData, Slot.Section, sendOverlayMessage
+- content/pattern/{MechanicalPackagePatternItem,MechanicalPackagePatternData,MachineRouteTooltip}.java: 5-arg appendHoverText, profile.name(), item.getName(stack), sendOverlayMessage
+- content/crafting/{MechanicalCrafterPlans,MachinePlanFactory,PatternStacks,FailureDiagnostics}.java & content/recipe/AssemblyRecipeMatcher.java & content/route/RouteMaterialHints.java: AddServerReloadListenersEvent, ServerLevel#recipeAccess(), Ingredient.items(), fluids().stream(), *Or NBT getters
+- content/linker/MachineLinkerItem.java & network/*Payload.java: sendOverlayMessage
+- compat/Ae2UtilityCompat.java & integration/ftbultimine/FtbUltimineCompat.java: safe no-ops
+- integration/jade/PackageDistributorComponentProvider.java: Jade 26.4 text-only tooltip

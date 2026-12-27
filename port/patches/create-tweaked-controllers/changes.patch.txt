@@ -1,0 +1,35 @@
+Summary of changes in work/create-b5-create-tweaked-controllers:
+- gradle.properties: mod_id=create_tweaked_controllers, mod_name=Create Tweaked Controllers, mod_version=1.2.7-mc26.4, mod_group=com.getitemfromblock.create_tweaked_controllers
+- src/main/resources/META-INF/neoforge.mods.toml: modId=create_tweaked_controllers, license=MIT, authors=getItemFromBlock, neoforge/minecraft/create deps
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/input/GamepadInputs.java: migrated from GLFW/GLFWGamepadState to org.lwjgl.sdl.SDLGamepad (with graceful catch/one-time warn if SDL gamepad subsystem unavailable)
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/input/JoystickInputs.java: migrated from GLFW joystick API to org.lwjgl.sdl.SDLJoystick (with graceful catch/one-time warn)
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/input/KeyboardInput.java: InputConstants.UNKNOWN + KeyEvent(key, 0, 0, false)
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/input/MouseCursorHandler.java: replaced GLFW.glfwGetCursorPos with org.lwjgl.sdl.SDLMouse.SDL_GetMouseState + MouseHandler.getScaledXPos/getScaledYPos fallback
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/controller/ControlProfile.java: InputConstants.KEY_* constants (KEY_RETURN), InputConstants.Type.KEYBOARD, MouseButtonInput(1) for SDL3 1-based left mouse
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/controller/TweakedLinkedControllerClientHandler.java: HudLayer (single GuiGraphicsExtractor arg), InputConstants.isKeyDown(KEY_ESCAPE), mc.gui.screen(), pose().pushMatrix/popMatrix, setComponentTooltipForNextFrame
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/controller/TweakedLinkedControllerServerHandler.java: replaced removed WorldAttached with synchronized WeakHashMap wrapper (prevents Level leaks)
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/controller/TweakedLinkedControllerMenu.java: CreateItemStackHandler, ContainerInput, playerInventory.getSelectedItem()
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/controller/TweakedLecternControllerRenderer.java: DataComponents.ITEM_MODEL + ModelManager.getItemModel
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/ModClientEvents.java: RegisterHudLayersEvent + VanillaHudLayers.HOTBAR
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/config/ModKeyMappings.java: KeyMapping.Category.register(...)
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/compat/ComputerCraft/ModSyncedPeripheral.java: PacketDistributor.sendToAllPlayers
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/packet/ModPackets.java: ClientPacketDistributor.sendToServer
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/packet/TweakedLinkedController{Axis,Button}Packet.java: player.level()
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/packet/TweakedLinkedControllerBindPacket.java: CreateItemStackHandler
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/block/ModBlocks.java: removed obsolete datagen blockstate call
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/block/TweakedLecternControllerBlock.java: affectNeighborsAfterRemoval, getAnalogOutputSignal(..., Direction), getCloneItemStack(LevelReader, BlockPos, BlockState, boolean) -> new ItemStack(Blocks.LECTERN)
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/block/TweakedLecternControllerBlockEntity.java: getBooleanOr, UUID as String NBT
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/item/ModItems.java: removed obsolete datagen model call
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/item/TweakedLinkedControllerItem.java: IMenuProviderExtension.writeClientSideData, InteractionResult, CreateItemStackHandler, addCooldown(ItemStack, 2), removed initializeClient
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/item/TweakedLinkedControllerItemRenderer.java: ms.mulPose(new Matrix4f().rotate(...))
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/ControllerItemSlot.java: ResourceHandlerSlot + CreateItemStackHandler + Slot.Section.CONTAINER
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/{ModGuiTextures,ModIcons,ControllerButtonRenderer,DigitIconRenderer}.java: GuiPipeline.TEXTURED, RenderTypes.textSeeThrough, LightCoordsUtil.FULL_BRIGHT
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/PlainRectRenderer.java: removed RenderSystem/Tesselator/BufferUploader; uses GuiGraphicsExtractor.blit(GuiPipeline.TEXTURED, ...) and fill(...)
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/{ControllerButton,DigitIcon,JoystickIcon,PlainRect}.java: extractWidgetRenderState(GuiGraphicsExtractor), MouseButtonEvent, removed RenderSystem.setShaderColor/graphics.setColor
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/ModMainConfigButton.java: extractContents, graphics.item, mc.gui.screen()
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/ModConfigScreen.java: AbstractSimiScreen(Component), NeoForge ConfigurationScreen, ConfirmLinkScreen.confirmLinkNow, extractRenderState
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/ModControllerConfigScreen.java: AbstractSimiScreen(Component), MouseButtonEvent, KeyEvent, extractRenderState, addRenderableWidget
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/TweakedLinkedControllerScreen.java: setVisible(), graphics.text(..., 0xFFFFFFFF, false), matrix3x2fStack item render, getRawHoveredSlot(), setComponentTooltipForNextFrame, addRenderableWidget
+- src/main/java/com/getitemfromblock/create_tweaked_controllers/gui/InputConfig/{ColoredButton,InputList,GenericInputScreen,JoystickAxisScreen,MouseAxisScreen,MouseWheelScreen,JoystickButtonScreen,KeyboardInputScreen,MouseButtonScreen}.java: MC 26.4 GuiGraphicsExtractor / extractContents / extractContent / extractRenderState / NarrationTrigger / 0xFF alpha text colors
+- Bulk import migration across Catnip packages to net.createmod.catnip.api.* / impl.*
+- Audited create_tweaked_controllers.mixins.json: KineticBlockEntity.getFlickerScore() exists with matching public int signature in Create-Suite-26.4.jar

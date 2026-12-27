@@ -1,0 +1,20 @@
+createatomic 1.3.2 -> 1.3.2-mc26.4 (MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11)
+- gradle.properties, src/main/resources/META-INF/neoforge.mods.toml: real mod metadata & deps (create, optional jei)
+- build.gradle: excluded non-runtime datagen/** (kept CATagRegister & AtomicBlockStateGen stub)
+- CreateAtomic.java: removed client-only setup, replaced DirectionalPayloadHandler with playBidirectional(server, client)
+- client/AtomicClientSetup.java: @Mod(dist = Dist.CLIENT) with DependentDeferredRegister (entity/BE renderers + particle provider), PonderIndex, AtomicPartials
+- blocks/reactor_casing/{ReactorCasingBlock,ReactorCasingBlockEntity,ReactorCasingRenderer,ReactorLoopingSound}.java: CreateFluidTank, ResourceHandler<FluidResource>, affectNeighborsAfterRemoval, BlockSoundSets.METAL, CachedBuffers, RenderTypes.cutoutMovingBlock, *Or NBT getters, block.CODEC
+- blocks/reactor_redstone_interface/ReactorRedstoneInterfaceBlock.java: affectNeighborsAfterRemoval, Orientation neighborChanged
+- blocks/reactor_sensor/{ReactorSensorBlock,ReactorSensorMode}.java: Direction getAnalogOutputSignal, Math.clamp
+- blocks/rod_assembly/{RodAssemblyBlock,RodAssemblyBlockEntity,RodAssemblyRenderer}.java: 8-arg updateShape, InteractionResult, Containers.dropItemStack, ItemStack.CODEC, CachedBuffers, RenderTypes.cutoutMovingBlock
+- blocks/rtg/{RTGBlockEntity,RTGBlockItem}.java: EnergyHandler, SnapshotJournal, Transaction.openRoot, ItemAccess, CreateLang.builder
+- blocks/turbine/{TurbineBlock,TurbineBlockEntity,TurbineRenderer}.java: IPlacementHelper.placeInLevel, Orientation neighborChanged, getFloatOr, CachedBuffers, RenderTypes.cutoutMovingBlock
+- blocks/nuclear_bomb/NuclearBombBlock.java & entity/{NuclearBombEntity,NuclearBombRenderer}.java: InteractionResult, ServerLevel wasExploded, ValueIO, hurtServer, EntityRenderState + SubmitNodeCollector
+- blocks/radioisotope_heat_generator/RadioisotopeHeatGeneratorBlock.java: removed obsolete appendHoverText @Override
+- index/{AtomicArmorMaterials,AtomicBlocks,AtomicEntities,AtomicIcons,AtomicItems,AtomicArmInteractionPointTypes}.java: ArmorMaterial record, MapColor.COLOR_*, ResourceKey<EntityType<?>>, GuiPipeline.TEXTURED, LightCoordsUtil, RenderTypes.text, InteractionResult
+- items/{HazmatArmorItem,FuelRodItem,RadioactiveItem,RadPillItem,RodItem}.java: Item + humanoidArmor, ServerLevel/EquipmentSlot inventoryTick, 5-arg appendHoverText, ItemUseAnimation
+- effects/RadioactivityEffect.java: ServerLevel applyEffectTick, typeHolder().is, MobEffects.STRENGTH/SPEED/NAUSEA
+- particles/MushroomCloudParticle.java: SingleQuadParticle + Layer.TRANSLUCENT + 9-arg ParticleProvider
+- network/ObservePacketPayload.java: ClientPacketDistributor.sendToServer
+- Utility.java: EnergyHandler
+- data/createatomic/worldgen/feature/uranium_ore.json: moved from configured_feature/ and flattened BlockState "Name" objects to plain strings

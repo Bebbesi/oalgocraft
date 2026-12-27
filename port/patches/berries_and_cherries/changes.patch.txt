@@ -1,0 +1,13 @@
+berries_and_cherries 1.1 -> MC 26.4 / NeoForge 26.4.0.32-beta (Java 25, --release 25)
+- META-INF/neoforge.mods.toml: loaderVersion="[13,)", neoforge="[26.4.0-beta,)", minecraft="[26.4,26.5)"
+- pack.mcmeta: min_format=104, max_format=129; mixins.berries_and_cherries.json: JAVA_25
+- Renamed plural data dirs + fixed 7 worldgen BlockState schemas + generated items/*.json
+- BerryPressGUIScreen: GuiGraphicsExtractor + GuiPipeline.TEXTURED + KeyEvent (zero RenderSystem)
+- BerriesAndCherriesModScreens: RegisterEvent -> ClientRegistries.MENU_SCREEN
+- BerryPressBlockEntity: ValueInput/ValueOutput + typed craftingProgress/craftingTime + writeClientSideData
+- BerriesAndCherriesModBlockEntities: Capabilities.Item.BLOCK -> VanillaContainerWrapper.of(be)
+- BerryPressGUIMenu: Container + Slot(..., Slot.Section.*) + Prediction.SERVER_ONLY
+- BerryPressUpdateTickProcedure: rewritten 876 -> 84 lines, zero per-tick allocations / getPersistentData()
+- BerryPressBlock: affectNeighborsAfterRemoval, 4-arg getAnalogOutputSignal, openMenu(provider)
+- IronknifeItem & jam items: ToolMaterial.sword, getCraftingRemainder(ItemInstance), InteractionResult use()
+- Bulk: @EventBusSubscriber(modid="berries_and_cherries"), .setId(ResourceKey), noCollision, entityInside, onDestroyedByPlayer, Orientation, getStructureTemplateManager().get().orElse(null), getRandom(), Villager, EnumProperty<Direction> casts

@@ -1,0 +1,31 @@
+Create: More Girder (createmoregirder 2.3.0) -> MC 26.4 / NeoForge 26.4.0.32-beta / Create 6.0.11 / Java 25 / Vulkan
+====================================================================================================
+Deleted:
+- src/main/java/com/agent772/createmoregirder/content/andesite_girder/AndesiteGirderGenerator.java
+- src/main/java/com/agent772/createmoregirder/content/bracket/CMGBracketGenerator.java
+- src/main/java/com/agent772/createmoregirder/content/girder/GenericGirderGenerator.java
+
+Major modified areas:
+- CMGBlocks.java: stripped obsolete Registrate .blockstate()/.model()/.loot() calls; BlockSoundSets.NETHERITE_BLOCK.
+- CMGGirderBlock.java, CMGCopperGirderBlock.java, CMGCopperGirderEncasedShaftBlock.java, + 25 girder variant classes:
+  PlacementHelpers int ID -> IPlacementHelper; placeInWorld -> placeInLevel; AxeItem -> ItemTags.AXES;
+  updateShape 8-arg; SoundEvents Holder/.hitSound(); InteractionResult.TRY_WITH_EMPTY_HAND / SUCCESS.
+- GirderStrutBlock.java: EnumProperty<Direction>.create(name, Direction.class, ...); PushReaction.PUSH_PULL;
+  updateShape 8-arg; affectNeighborsAfterRemoval.
+- ConnectedGirderModel.java, AndesiteMetalGirderConnectedModel.java, CopycatBracketBakedModel.java,
+  CopycatGirderBakedModel.java, CopycatMetalGirderBakedModel.java, CopycatGirderStrutBakedModel.java,
+  GirderStrutModelBuilder.java: BakedModelWrapperWithData (gatherModelData) + BakedQuadHelper + BlockStateModelSet.
+- GirderGeometry.java, GirderMeshQuad.java, GirderCapAccumulator.java, GirderStrutModelManipulator.java,
+  CopycatStrutTextureRemapper.java, GirderStrutBlockEntityRenderer.java, IBlockEntityRelighter.java:
+  MC 26.4 BakedQuad record + MaterialInfo + UVPair + LightCoordsUtil + RenderTypes.*MovingBlock() +
+  PrimitiveTopology.QUADS + AtlasManager/AtlasIds.BLOCKS + Matrix4f.rotationX/Y.
+- GirderStrutCostOverlay.java, CMGClientSetup.java, CMGClientEvents.java:
+  GuiGraphicsExtractor + HudLayer + RegisterHudLayersEvent + VanillaHudLayers.HOTBAR; scoped @EventBusSubscriber(modid=...).
+- CopycatBracketBlockItem.java, CopycatGirderStrutBlockItem.java, GirderStrutBlockItem.java:
+  BlockState.getSounds(level); Inventory.getSelectedSlot(); Player.sendOverlayMessage; 5-arg appendHoverText;
+  Minecraft.getInstance().hasShiftDown(); add() + Block.popResource().
+- GirderStrutMovementBehaviour.java, MimickedStateStorage.java, GirderStrutPlacementEffects.java:
+  MC 26.4 CompoundTag *Or/*OrEmpty, BuiltInRegistries.BLOCK, int RGB DustParticleOptions, 7-arg addParticle.
+- Mixins (BakedModelWrapperWithDataMixin, BracketedKineticBlockModelMixin, TrackRendererMixin, SchematicExportMixin,
+  BracketBlockItemMixin, IWrenchableMixin, IWrenchableWithBracketMixin):
+  Verified against live Create-Suite-26.4.jar & MC 26.4; updated descriptors & gatherModelData/CachedBuffers targets.

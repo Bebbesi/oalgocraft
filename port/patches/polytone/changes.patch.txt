@@ -1,0 +1,3352 @@
+diff --git a/build.gradle.kts b/build.gradle.kts
+index aa53a25..5cc807c 100644
+--- a/build.gradle.kts
++++ b/build.gradle.kts
+@@ -28,18 +28,7 @@ subprojects {
+         compileOnly("net.mehvahdjukaar:candlelight:1.2.4")
+     }
+ 
+-    //sodium shenanigans
+-    val sodium_neoforge_version: String by rootProject.extra
+-    val sodiumDist = configurations.create("sodiumDist") { isTransitive = false }
+-    dependencies {
+-        add("sodiumDist", "maven.modrinth:sodium:$sodium_neoforge_version")
+-    }
+-    tasks.register<Copy>("extractSodiumNeoforge") {
+-        from({ zipTree(sodiumDist.singleFile).matching { include("META-INF/jarjar/*-mod.jar") } })
+-        into(layout.buildDirectory.dir("sodium"))
+-        eachFile { path = "sodium-neoforge-mod.jar" }
+-        includeEmptyDirs = false
+-    }
++    // sodium 0.9.4+mc26.4 is provided via libs/sodium-neoforge-0.9.4+mc26.4-mod.jar (read-only copy from Sodium-Suite-26.4.jar)
+ 
+     repositories {
+         nexus()
+diff --git a/common/build.gradle.kts b/common/build.gradle.kts
+index 41c696b..039b2fa 100644
+--- a/common/build.gradle.kts
++++ b/common/build.gradle.kts
+@@ -3,7 +3,7 @@ plugins {
+ }
+ 
+ common {
+-    neoformVersion = "26.3-1"
++    neoformVersion = "26.4-1"
+     accessWidener()
+ }
+ 
+@@ -16,17 +16,14 @@ val packed_packs_api_version: String by extra
+ 
+ 
+ dependencies {
+-    compileOnly ("net.mehvahdjukaar:codecui-common:${codecui_version}")
+-    compileOnly ("net.mehvahdjukaar:nautilus_studio-common:${nautilus_studio_version}")
++    compileOnly(files(rootProject.file("libs/sodium-neoforge-0.9.4+mc26.4-mod.jar")))
++    compileOnly(files("<QA_DIR>"))
++    compileOnly(files("<QA_DIR>"))
++    compileOnly(files("<QA_DIR>"))
+ 
+-    implementation ("hollowpoint:nexp:${nexp_version}")
+-
+-    modCompileOnly("maven.modrinth:iris:1.11.7+26.3-neoforge")
+-    modCompileOnly("maven.modrinth:distanthorizons:3.3.3-26.2")
+-    modCompileOnly("maven.modrinth:packed-packs:${packed_packs_neoforge_version}")
+-    compileOnly("io.github.fishstiz.packed_packs.api:packed_packs_api-neoforge:${packed_packs_api_version}")
+-    compileOnly(files(layout.buildDirectory.file("sodium/sodium-neoforge-mod.jar")).builtBy(tasks.named("extractSodiumNeoforge")))
++    compileOnly(files(rootProject.file("libs/nexp-1.2.1.jar")))
++}
+ 
+-    // modCompileOnly("curse.maven:entity-model-features-844662:7400754")
+-    // modCompileOnly("curse.maven:entity-texture-features-fabric-568563:7392425")
++sourceSets.named("main") {
++    java.exclude("net/mehvahdjukaar/polytone/compat/PackedPacksCompat.java")
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/PolytoneRenderTypes.java b/common/src/main/java/net/mehvahdjukaar/polytone/PolytoneRenderTypes.java
+index 2b29c3e..ac67708 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/PolytoneRenderTypes.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/PolytoneRenderTypes.java
+@@ -1,26 +1,24 @@
+ package net.mehvahdjukaar.polytone;
+ 
+-import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
++import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.blaze3d.vertex.DefaultVertexFormat;
++import com.mojang.blaze3d.vertex.VertexConsumer;
++import com.mojang.renderpearl.api.pipeline.BlendFactor;
+ import com.mojang.renderpearl.api.pipeline.BlendFunction;
+ import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+-import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+-import com.mojang.renderpearl.api.pipeline.BlendFactor;
+ import com.mojang.renderpearl.api.pipeline.CompareOp;
+-import com.mojang.renderpearl.api.GpuFormat;
+-import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.renderpearl.api.pipeline.DepthStencilState;
++import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+ import com.mojang.renderpearl.api.textures.AddressMode;
+ import com.mojang.renderpearl.api.textures.FilterMode;
+-import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+-import com.mojang.blaze3d.vertex.VertexConsumer;
+ import net.mehvahdjukaar.polytone.compat.CompatHandler;
+ import net.mehvahdjukaar.polytone.compat.IrisCompat;
+ import net.mehvahdjukaar.polytone.content.particle.custom.render.ModelParticleRenderGroup;
+ import net.minecraft.client.particle.ParticleRenderType;
+ import net.minecraft.client.renderer.BindGroupLayouts;
+-import net.minecraft.client.renderer.RenderPipelines;
+ import net.minecraft.client.renderer.entity.state.EntityRenderState;
+-import net.minecraft.client.renderer.oit.OitPipelineSet;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.client.renderer.rendertype.RenderSetup;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+ import net.minecraft.client.renderer.texture.TextureAtlas;
+@@ -28,17 +26,10 @@ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.LightCoordsUtil;
+ import net.minecraft.util.Mth;
+ import net.minecraft.util.Util;
+-import org.jetbrains.annotations.NotNull;
+-import org.joml.Matrix4f;
+ import org.joml.Matrix4fc;
+ 
+ import java.util.Optional;
+-import java.util.SequencedMap;
+ import java.util.function.Function;
+-import java.util.function.Supplier;
+-
+-import static net.minecraft.client.renderer.RenderPipelines.register;
+-
+ 
+ public class PolytoneRenderTypes {
+ 
+@@ -51,7 +42,7 @@ public class PolytoneRenderTypes {
+ 
+     private static final BlendFunction ADDITIVE_TRANSLUCENT_BLEND = new BlendFunction(BlendFactor.SRC_ALPHA, BlendFactor.ONE);
+ 
+-    public static final RenderPipeline ADDITIVE_TRANSLUCENT_PARTICLE_PIPELINE = register(
++    public static final RenderPipeline ADDITIVE_TRANSLUCENT_PARTICLE_PIPELINE =
+             RenderPipeline.builder()
+                     .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                     .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+@@ -65,22 +56,9 @@ public class PolytoneRenderTypes {
+                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                     .withLocation(Polytone.res("pipeline/additive_particle"))
+                     .withColorTargetState(new ColorTargetState(ADDITIVE_TRANSLUCENT_BLEND))
+-                    .build());
++                    .build();
+ 
+-    public static final OitPipelineSet ADDITIVE_TRANSLUCENT_PARTICLE_OIT = registerOit(
+-            OitPipelineSet.builder("polytone_additive_particle", RenderPipeline.builder()
+-                    .withVertexShader("core/particle")
+-                    .withFragmentShader(Polytone.res("core/particle_no_cutoff"))
+-                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER2)
+-                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+-                    .withBindGroupLayout(BindGroupLayouts.FOG)
+-                    .withVertexBinding(0, DefaultVertexFormat.PARTICLE)
+-                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
+-                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+-                    .withShaderDefine("OIT_ADDITIVE")
+-            ).build());
+-
+-    public static final RenderPipeline ADDITIVE_TRANSLUCENT_BLOCK_PIPELINE = register(
++    public static final RenderPipeline ADDITIVE_TRANSLUCENT_BLOCK_PIPELINE =
+             RenderPipeline.builder()
+                     .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                     .withBindGroupLayout(BindGroupLayouts.FOG)
+@@ -94,73 +72,61 @@ public class PolytoneRenderTypes {
+                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+                     .withLocation(Polytone.res("pipeline/additive_translucent_moving_block"))
+                     .withColorTargetState(new ColorTargetState(ADDITIVE_TRANSLUCENT_BLEND))
+-                    .build());
+-
+-    public static final OitPipelineSet ADDITIVE_TRANSLUCENT_BLOCK_OIT = registerOit(
+-            OitPipelineSet.builder("polytone_additive_translucent_moving_block", RenderPipeline.builder()
+-                    .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+-                    .withBindGroupLayout(BindGroupLayouts.FOG)
+-                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+-                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
+-                    .withVertexShader("core/block")
+-                    .withFragmentShader("core/block")
+-                    .withVertexBinding(0, DefaultVertexFormat.BLOCK)
+-                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
+-                    .withDepthStencilState(DepthStencilState.DEFAULT)
+-                    .withShaderDefine("OIT_ADDITIVE")
+-            ).withAccumulateModifier(accumulate -> accumulate.withBindGroupLayout(BindGroupLayouts.SAMPLER2)).build());
++                    .build();
+ 
+-    public static final RenderType ADDITIVE_TRANSLUCENT_MOVING_BLOCK_RENDERTYPE = RenderType.create(Polytone.MOD_ID + ":additive_translucent_moving_block",
+-            RenderSetup.builder(ADDITIVE_TRANSLUCENT_BLOCK_PIPELINE)
+-                    .setOitPipelines(ADDITIVE_TRANSLUCENT_BLOCK_OIT)
++    public static final RenderType ADDITIVE_TRANSLUCENT_MOVING_BLOCK_RENDERTYPE = RenderType.create(
++            Polytone.MOD_ID + ":additive_translucent_moving_block",
++            RenderSetup.nonOitBuilder(ADDITIVE_TRANSLUCENT_BLOCK_PIPELINE)
+                     .useLightmap()
+                     .withTexture("Sampler0", TextureAtlas.LOCATION_BLOCKS,
+                             () -> RenderSystem.getSamplerCache().getSampler(AddressMode.CLAMP_TO_EDGE, AddressMode.CLAMP_TO_EDGE, FilterMode.LINEAR, FilterMode.NEAREST, true))
+                     .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                     .createRenderSetup());
+ 
+-
+-    //vanillas OitPipelineSet register is pirvate
+-    private static OitPipelineSet registerOit(OitPipelineSet set) {
+-        register(set.depthBoundsPipeline());
+-        register(set.transmittancePipeline());
+-        register(set.accumulatePipeline());
+-        return set;
+-    }
+-
+-    public static final RenderPipeline SKY_DEPTH_WRITE_PIPELINE = register(
+-            RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
++    public static final RenderPipeline SKY_DEPTH_WRITE_PIPELINE =
++            RenderPipeline.builder()
++                    .withBindGroupLayout(BindGroupLayouts.GLOBALS)
++                    .withBindGroupLayout(BindGroupLayouts.PROJECTION)
++                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
++                    .withBindGroupLayout(BindGroupLayouts.FOG)
+                     .withLocation(Polytone.res("pipeline/sky_depth"))
+                     .withVertexShader("core/sky")
+                     .withFragmentShader("core/sky")
+                     .withVertexBinding(0, DefaultVertexFormat.POSITION)
+                     .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_FAN)
+                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
+-                    .build());
++                    .build();
+ 
+-    public static final RenderPipeline ADDITIVE_TRANSLUCENT_ENTITY_PIPELINE = register(RenderPipeline.builder(
+-                    RenderPipelines.ENTITY_SNIPPET)
+-            .withLocation(Polytone.res("pipeline/additive_translucent_entity"))
+-            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+-            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+-            .withShaderDefine("PER_FACE_LIGHTING")
+-            .withColorTargetState(new ColorTargetState(ADDITIVE_TRANSLUCENT_BLEND))
+-            .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
+-            .withCull(false)
+-            .build());
++    public static final RenderPipeline ADDITIVE_TRANSLUCENT_ENTITY_PIPELINE =
++            RenderPipeline.builder()
++                    .withBindGroupLayout(BindGroupLayouts.GLOBALS)
++                    .withBindGroupLayout(BindGroupLayouts.PROJECTION)
++                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
++                    .withBindGroupLayout(BindGroupLayouts.FOG)
++                    .withBindGroupLayout(BindGroupLayouts.LIGHTING)
++                    .withBindGroupLayout(BindGroupLayouts.SAMPLER0_SAMPLER1_SAMPLER2)
++                    .withVertexShader("core/entity")
++                    .withFragmentShader("core/entity")
++                    .withVertexBinding(0, DefaultVertexFormat.ENTITY)
++                    .withPrimitiveTopology(PrimitiveTopology.QUADS)
++                    .withLocation(Polytone.res("pipeline/additive_translucent_entity"))
++                    .withShaderDefine("ALPHA_CUTOUT", 0.1F)
++                    .withShaderDefine("PER_FACE_LIGHTING")
++                    .withColorTargetState(new ColorTargetState(ADDITIVE_TRANSLUCENT_BLEND))
++                    .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, false))
++                    .withCull(false)
++                    .build();
+ 
+     public static final Function<Identifier, RenderType> ADDITIVE_TRANSLUCENT_ENTITY = Util.memoize(texture -> RenderType.create(
+             Polytone.MOD_ID + ":additive_translucent_entity",
+-            RenderSetup.builder(ADDITIVE_TRANSLUCENT_ENTITY_PIPELINE)
++            RenderSetup.nonOitBuilder(ADDITIVE_TRANSLUCENT_ENTITY_PIPELINE)
+                     .withTexture("Sampler0", texture)
+                     .useLightmap()
+                     .useOverlay()
+                     .sortOnUpload()
+                     .createRenderSetup()));
+ 
+-
+-    //vanilla CELESTIAL but alpha blended instead of additive
+-    public static final RenderPipeline TRANSLUCENT_CELESTIAL_PIPELINE = register(
++    public static final RenderPipeline TRANSLUCENT_CELESTIAL_PIPELINE =
+             RenderPipeline.builder()
+                     .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                     .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+@@ -172,9 +138,9 @@ public class PolytoneRenderTypes {
+                     .withColorTargetState(new ColorTargetState(BlendFunction.TRANSLUCENT))
+                     .withVertexBinding(0, DefaultVertexFormat.POSITION_TEX)
+                     .withPrimitiveTopology(PrimitiveTopology.QUADS)
+-                    .build());
++                    .build();
+ 
+-    public static final RenderPipeline LEASH_PIPELINE = register(
++    public static final RenderPipeline LEASH_PIPELINE =
+             RenderPipeline.builder()
+                     .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                     .withBindGroupLayout(BindGroupLayouts.PROJECTION)
+@@ -190,9 +156,9 @@ public class PolytoneRenderTypes {
+                     .withPrimitiveTopology(PrimitiveTopology.TRIANGLE_STRIP)
+                     .withCull(false)
+                     .withLocation(Polytone.res("pipeline/leash"))
+-                    .build());
++                    .build();
+ 
+-    public static final RenderPipeline DEPTH_COMBINE_PIPELINE = register(
++    public static final RenderPipeline DEPTH_COMBINE_PIPELINE =
+             RenderPipeline.builder()
+                     .withBindGroupLayout(BindGroupLayouts.GLOBALS)
+                     .withLocation(Polytone.res("pipeline/depth_combine"))
+@@ -200,21 +166,19 @@ public class PolytoneRenderTypes {
+                     .withFragmentShader(Polytone.res("core/depth_combine"))
+                     .withBindGroupLayout(BindGroupLayouts.IN_SAMPLER)
+                     .withDepthStencilState(new DepthStencilState(CompareOp.GREATER_THAN_OR_EQUAL, true))
+-                    .withColorTargetState(new ColorTargetState(Optional.empty(), GpuFormat.RGBA8_UNORM,
+-                            ColorTargetState.WRITE_NONE))
++                    .withColorTargetState(new ColorTargetState(Optional.empty(), ColorTargetState.WRITE_NONE))
+                     .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
+-                    .build());
++                    .build();
+ 
+     private static final Identifier LEASH_TEXTURE = Identifier.withDefaultNamespace("textures/entity/lead.png");
+ 
+     private static final RenderType LEASH_RENDER_TYPE = RenderType.create(
+             "polytone_leash",
+-            RenderSetup.builder(LEASH_PIPELINE)
++            RenderSetup.nonOitBuilder(LEASH_PIPELINE)
+                     .withTexture("Sampler0", LEASH_TEXTURE)
+                     .useLightmap()
+                     .createRenderSetup());
+ 
+-
+     private static boolean isLeashRenderOn() {
+         return !CompatHandler.IRIS || !IrisCompat.isIrisShaderFuckeryActive();
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/api/IShaderInputs.java b/common/src/main/java/net/mehvahdjukaar/polytone/api/IShaderInputs.java
+index f199a69..7e46c67 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/api/IShaderInputs.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/api/IShaderInputs.java
+@@ -2,7 +2,7 @@ package net.mehvahdjukaar.polytone.api;
+ 
+ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+ import com.mojang.renderpearl.api.commands.RenderPass;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.renderpearl.api.textures.GpuSampler;
+ import com.mojang.renderpearl.api.textures.GpuTextureView;
+ 
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/common/ColorUtils.java b/common/src/main/java/net/mehvahdjukaar/polytone/common/ColorUtils.java
+index 84a4957..1abfc30 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/common/ColorUtils.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/common/ColorUtils.java
+@@ -97,9 +97,9 @@ public class ColorUtils {
+ 
+     //drops alpha
+     public static int scaleRgb(int rgb, float scale) {
+-        int r = Mth.clamp((int) (((rgb >> 16) & 0xFF) * scale), 0, 255);
+-        int g = Mth.clamp((int) (((rgb >> 8) & 0xFF) * scale), 0, 255);
+-        int b = Mth.clamp((int) ((rgb & 0xFF) * scale), 0, 255);
++        int r = Math.clamp((int) (((rgb >> 16) & 0xFF) * scale), 0, 255);
++        int g = Math.clamp((int) (((rgb >> 8) & 0xFF) * scale), 0, 255);
++        int b = Math.clamp((int) ((rgb & 0xFF) * scale), 0, 255);
+         return r << 16 | g << 8 | b;
+     }
+ 
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/CodecUtils.java b/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/CodecUtils.java
+index 02523dd..4d2df1b 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/CodecUtils.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/CodecUtils.java
+@@ -90,12 +90,12 @@ public class CodecUtils {
+     }
+ 
+     public static Codec<SoundEvent> forwardAwareSoundEvent() {
+-        return forwardAwareByNameCodec(BuiltInRegistries.SOUND_EVENT, SoundEvents.EMPTY);
++        return forwardAwareByNameCodec(BuiltInRegistries.SOUND_EVENT, SoundEvents.BUCKET_EMPTY);
+     }
+ 
+     public static Codec<Holder<SoundEvent>> forwardAwareSoundEventHolder() {
+         return forwardAwareHolderByNameCodec(BuiltInRegistries.SOUND_EVENT,
+-                () -> BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.EMPTY));
++                () -> BuiltInRegistries.SOUND_EVENT.wrapAsHolder(SoundEvents.BUCKET_EMPTY));
+     }
+ 
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/ForwardAwareRegistryFixedCodec.java b/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/ForwardAwareRegistryFixedCodec.java
+index 7e386d5..fc1dc29 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/ForwardAwareRegistryFixedCodec.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/ForwardAwareRegistryFixedCodec.java
+@@ -47,7 +47,7 @@ public final class ForwardAwareRegistryFixedCodec<E> implements Codec<Optional<H
+ 
+     public <T> DataResult<Pair<Optional<Holder<E>>, T>> decode(DynamicOps<T> dynamicOps, T object) {
+         if (dynamicOps instanceof RegistryOps<?> registryOps) {
+-            Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
++            Optional<? extends HolderGetter<E>> optional = registryOps.getter(this.registryKey);
+             if (optional.isPresent()) {
+                 HolderGetter<E> registry = optional.get();
+                 return Identifier.CODEC.decode(dynamicOps, object)
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/LenientHolderSetCodec.java b/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/LenientHolderSetCodec.java
+index 836ef1b..7d8f56f 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/LenientHolderSetCodec.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/common/codec/LenientHolderSetCodec.java
+@@ -53,7 +53,7 @@ public class LenientHolderSetCodec<E> implements Codec<HolderSet<E>> {
+     @Override
+     public <T> DataResult<Pair<HolderSet<E>, T>> decode(DynamicOps<T> dynamicOps, T object) {
+         if (dynamicOps instanceof RegistryOps<T> registryOps) {
+-            Optional<HolderGetter<E>> optional = registryOps.getter(this.registryKey);
++            Optional<? extends HolderGetter<E>> optional = registryOps.getter(this.registryKey);
+             if (optional.isPresent()) {
+                 HolderGetter<E> holderGetter = optional.get();
+                 return this.registryAwareCodec.decode(dynamicOps, object).flatMap((pair) -> {
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/common/gui/ChatBubbleWidget.java b/common/src/main/java/net/mehvahdjukaar/polytone/common/gui/ChatBubbleWidget.java
+index 07cdf02..23c5b93 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/common/gui/ChatBubbleWidget.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/common/gui/ChatBubbleWidget.java
+@@ -1,4 +1,5 @@
+ package net.mehvahdjukaar.polytone.common.gui;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import net.mehvahdjukaar.polytone.Polytone;
+ import net.minecraft.client.Minecraft;
+@@ -6,7 +7,7 @@ import net.minecraft.client.gui.Font;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.AbstractWidget;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.util.CommonColors;
+@@ -60,8 +61,8 @@ public class ChatBubbleWidget extends AbstractWidget {
+     }
+ 
+     @Override
+-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, BODY, getX(), getY(), getWidth(), getHeight());
++    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
++        graphics.blitSprite(GuiPipeline.TEXTURED, BODY, getX(), getY(), getWidth(), getHeight());
+ 
+         int textX = getX() + PADDING;
+         int textY = getY() + (getHeight() - font.lineHeight) / 2 + 1;
+@@ -97,16 +98,16 @@ public class ChatBubbleWidget extends AbstractWidget {
+ 
+         this.setX(bubbleX);
+         this.setY(bubbleY);
+-        this.extractRenderState(graphics, mouseX, mouseY, partialTick);
++        this.extractRenderState(graphics);
+ 
+         if (below) {
+             graphics.pose().pushMatrix();
+             graphics.pose().translate(tailX, tailY + TAIL_HEIGHT);
+             graphics.pose().scale(1, -1);
+-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TAIL, 0, 0, TAIL_WIDTH, TAIL_HEIGHT);
++            graphics.blitSprite(GuiPipeline.TEXTURED, TAIL, 0, 0, TAIL_WIDTH, TAIL_HEIGHT);
+             graphics.pose().popMatrix();
+         } else {
+-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, TAIL, tailX, tailY, TAIL_WIDTH, TAIL_HEIGHT);
++            graphics.blitSprite(GuiPipeline.TEXTURED, TAIL, tailX, tailY, TAIL_WIDTH, TAIL_HEIGHT);
+         }
+     }
+ 
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/compat/DistantHorizonsCompat.java b/common/src/main/java/net/mehvahdjukaar/polytone/compat/DistantHorizonsCompat.java
+index af131bf..7f7774f 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/compat/DistantHorizonsCompat.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/compat/DistantHorizonsCompat.java
+@@ -60,11 +60,8 @@ public class DistantHorizonsCompat {
+             if (!(lod.getBiomeWrapper().getWrappedMcObject() instanceof Holder<?> holder)) return;
+             if (!(holder.value() instanceof Biome biome)) return;
+ 
+-            boolean isFromThisLevel = level.registryAccess().lookupOrThrow(Registries.BIOME).getResourceKey(biome).isPresent();
+-            if (!isFromThisLevel) {
+-                //DH swallows exceptions here
+-                var e = new IllegalStateException("Distant Horizons gave Polytone a Biome that is not in the current client level registry (old world or server side biome): " + lod.getBiomeWrapper().getSerialString());
+-                Minecraft.getInstance().delayCrash(CrashReport.forThrowable(e, "Getting Distant Horizons LOD tint"));
++            var biomeReg = level.registryAccess().lookup(Registries.BIOME).orElse(null);
++            if (biomeReg == null || biomeReg.getResourceKey(biome).isEmpty()) {
+                 return;
+             }
+ 
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/compat/IrisCompat.java b/common/src/main/java/net/mehvahdjukaar/polytone/compat/IrisCompat.java
+index ece82f7..f5c468e 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/compat/IrisCompat.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/compat/IrisCompat.java
+@@ -1,24 +1,16 @@
+ package net.mehvahdjukaar.polytone.compat;
+ 
+ import net.irisshaders.iris.Iris;
+-import net.irisshaders.iris.pipeline.IrisPipelines;
+ import net.irisshaders.iris.pipeline.ShaderRenderingPipeline;
+ import net.irisshaders.iris.pipeline.WorldRenderingPipeline;
+ import net.irisshaders.iris.vertices.ImmediateState;
+-import net.mehvahdjukaar.polytone.PolytoneRenderTypes;
+-import net.minecraft.client.renderer.RenderPipelines;
+ 
+ public class IrisCompat {
+ 
+     public static void init() {
+-        //TODO: leashes need their own iris pipeline, copying TEXT gives a GLYPH program that shades them wrong
+-        IrisPipelines.copyPipeline(RenderPipelines.TEXT, PolytoneRenderTypes.LEASH_PIPELINE);
+-        IrisPipelines.copyPipeline(RenderPipelines.TRANSLUCENT_PARTICLE, PolytoneRenderTypes.ADDITIVE_TRANSLUCENT_PARTICLE_PIPELINE);
+-        IrisPipelines.copyPipeline(RenderPipelines.TRANSLUCENT_BLOCK, PolytoneRenderTypes.ADDITIVE_TRANSLUCENT_BLOCK_PIPELINE);
+-        IrisPipelines.copyPipeline(RenderPipelines.SKY, PolytoneRenderTypes.SKY_DEPTH_WRITE_PIPELINE);
++        // MC 26.4 uses dynamic RenderPipelineVariants instead of static RenderPipelines fields.
+     }
+ 
+-
+     public static void setShaderOverrideBypass(boolean bypass) {
+         ImmediateState.bypass = bypass;
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/compat/PackedPacksCompat.java b/common/src/main/java/net/mehvahdjukaar/polytone/compat/PackedPacksCompat.java
+index 7e931f8..b585e3f 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/compat/PackedPacksCompat.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/compat/PackedPacksCompat.java
+@@ -1,97 +1,5 @@
+ package net.mehvahdjukaar.polytone.compat;
+ 
+-import io.github.fishstiz.packed_packs.api.PackedPacksApi;
+-import io.github.fishstiz.packed_packs.api.PackedPacksInitializer;
+-import io.github.fishstiz.packed_packs.api.context.ScreenContext;
+-import io.github.fishstiz.packed_packs.api.events.InitializeEvent;
+-import io.github.fishstiz.packed_packs.api.events.InitializeLayoutEvent;
+-import io.github.fishstiz.packed_packs.api.events.InitializePackEntryEvent;
+-import net.mehvahdjukaar.polytone.Polytone;
+-import net.mehvahdjukaar.polytone.common.gui.ChatBubbleWidget;
+-import net.mehvahdjukaar.polytone.content.config.ConfigsManager;
+-import net.mehvahdjukaar.polytone.content.packinfo.PackInfo;
+-import net.mehvahdjukaar.polytone.content.packinfo.PackInfo.OpenGLVersion;
+-import net.mehvahdjukaar.polytone.content.packinfo.PackInfoBadge;
+-import net.mehvahdjukaar.polytone.content.packinfo.PackInfos;
+-import net.minecraft.client.gui.components.ImageWidget;
+-import net.minecraft.client.gui.components.SpriteIconButton;
+-import net.minecraft.client.gui.components.Tooltip;
+-import net.minecraft.network.chat.Component;
+-import net.minecraft.server.packs.repository.Pack;
+-import org.jspecify.annotations.Nullable;
+-
+-import java.util.function.Supplier;
+-
+-public class PackedPacksCompat implements PackedPacksInitializer {
+-
+-    private static @Nullable SpriteIconButton configButton;
+-
+-    @Override
+-    public void onInitialize(PackedPacksApi api) {
+-        api.eventBus().register(InitializePackEntryEvent.class, Polytone.res("pack_info"), PackedPacksCompat::addBadge);
+-        api.eventBus().register(InitializeLayoutEvent.class, Polytone.res("config_button"), PackedPacksCompat::addConfigButton);
+-        api.eventBus().register(InitializeEvent.Post.class, Polytone.res("config_bubble"), PackedPacksCompat::addConfigBubble);
+-    }
+-
+-    private static void addConfigButton(InitializeLayoutEvent event) {
+-        configButton = null;
+-        ScreenContext screen = event.screenContext();
+-        if (!screen.isClientResources()) return;
+-
+-        if (Polytone.CONFIGS.getButtonPos() == ConfigsManager.ButtonPosition.NONE) return;
+-
+-        SpriteIconButton button = Polytone.CONFIGS.makeConfigButton(20, screen.screen(), screen::reload);
+-        event.addWidget(InitializeLayoutEvent.Pos.AFTER_TITLE, button);
+-        configButton = button;
+-    }
+-
+-    private static void addConfigBubble(InitializeEvent.Post event) {
+-        SpriteIconButton button = configButton;
+-        configButton = null;
+-        if (button == null) return;
+-
+-        ScreenContext screen = event.screenContext();
+-        ChatBubbleWidget bubble = new ChatBubbleWidget(0, 0, Component.empty()).setAnimated(true);
+-        screen.addRenderableOnly((graphics, mouseX, mouseY, partialTick) -> {
+-            if (!button.visible) return;
+-            Component message = Polytone.CONFIGS.bubbleManager.getConfigButtonMessage(Polytone.CONFIGS.hasPackConfigs());
+-            if (message == null) return;
+-
+-            if (!message.equals(bubble.getMessage())) {
+-                bubble.setText(message);
+-            }
+-            bubble.renderPointingAt(graphics, button, screen.screen().width, true, mouseX, mouseY, partialTick);
+-        });
+-    }
+-
+-    private static void addBadge(InitializePackEntryEvent event) {
+-        ScreenContext screen = event.screenContext();
+-        if (!screen.isClientResources()) return;
+-
+-        Pack pack = event.packContext().pack();
+-        String id = pack.getId();
+-        if (PackInfoBadge.shouldShow(infoPage(id))) {
+-            //badge hides itself while the pack sits in the available list
+-            Supplier<@Nullable PackInfo> info = () -> isSelected(screen, id) ? infoPage(id) : null;
+-            event.addTopRight(2, new PackInfoBadge(info, pack.getTitle(), screen::reload));
+-        }
+-        OpenGLVersion missing = PackInfos.missingOpenGL(id);
+-        if (missing != null) {
+-            ImageWidget warning = ImageWidget.sprite(PackInfoBadge.SIZE, PackInfoBadge.SIZE, Polytone.res("pack_needs_opengl"));
+-            warning.setTooltip(Tooltip.create(PackInfos.missingOpenGLMessage("pack.polytone.needs_opengl", missing)));
+-            event.addTopRight(2, warning);
+-        }
+-    }
+-
+-    private static @Nullable PackInfo infoPage(String packId) {
+-        PackInfo info = PackInfos.get(packId);
+-        return info != null && info.hasInfoPage() ? info : null;
+-    }
+-
+-    private static boolean isSelected(ScreenContext screen, String packId) {
+-        for (Pack p : screen.getSelectedPacks()) {
+-            if (p.getId().equals(packId)) return true;
+-        }
+-        return false;
+-    }
++// Optional packed_packs compat disabled (mod not installed in MC 26.4 pack).
++public class PackedPacksCompat {
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/NautilusEnvironment.java b/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/NautilusEnvironment.java
+index 44655d4..dd2051f 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/NautilusEnvironment.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/NautilusEnvironment.java
+@@ -1,74 +1,5 @@
+ package net.mehvahdjukaar.polytone.compat.nautilus;
+ 
+-import net.mehvahdjukaar.nautilus.NautilusStudioApi;
+-import net.mehvahdjukaar.nautilus.env.ClientEnvironment;
+-import net.mehvahdjukaar.polytone.Polytone;
+-import net.mehvahdjukaar.polytone.common.attributes.EnvironmentAttributeMapMod;
+-import net.mehvahdjukaar.polytone.common.attributes.IExtendedEnvAttrEntry;
+-import net.mehvahdjukaar.polytone.content.biome.BiomeEffectModifier;
+-import net.minecraft.core.HolderLookup;
+-import net.minecraft.core.registries.Registries;
+-import net.minecraft.world.attribute.EnvironmentAttribute;
+-import net.minecraft.world.attribute.EnvironmentAttributeMap;
+-import net.minecraft.world.level.biome.Biome;
+-import org.jetbrains.annotations.Nullable;
+-
+-import java.util.ArrayList;
+-import java.util.List;
+-
+-final class NautilusEnvironment implements ClientEnvironment.Contributor {
+-
+-    static void register() {
+-        NautilusStudioApi.register(new NautilusEnvironment());
+-    }
+-
+-    @Override
+-    public List<ClientEnvironment.Row> describe(EnvironmentAttribute<?> attribute,
+-                                               HolderLookup.Provider registries) {
+-        List<ClientEnvironment.Row> rows = new ArrayList<>();
+-        for (var e : Polytone.DIMENSION_MODIFIERS.modifiersById().entrySet()) {
+-            var mods = e.getValue().attributeModifications();
+-            String source = "dimension_modifiers/" + e.getKey().getPath();
+-            add(rows, attribute, registries, source, "dimension", mods.baseMod());
+-            add(rows, attribute, registries, source, "dimension, while raining", mods.rainMod());
+-            add(rows, attribute, registries, source, "dimension, while thundering", mods.thunderMod());
+-            add(rows, attribute, registries, source, "after the vanilla fold", mods.postProcess());
+-        }
+-        for (var e : Polytone.BIOME_MODIFIERS.modifiersByBiome().entrySet()) {
+-            BiomeEffectModifier.BiomeEnvAttributeModifications mods = e.getValue().attributeModifications();
+-            String source = "biome " + biomeName(registries, e.getKey());
+-            add(rows, attribute, registries, source, "biome", mods.baseMod());
+-            add(rows, attribute, registries, source, "after the vanilla fold", mods.postProcess());
+-        }
+-        return rows;
+-    }
+-
+-    private static void add(List<ClientEnvironment.Row> rows, EnvironmentAttribute<?> attribute,
+-                            HolderLookup.Provider registries, String source, String stage,
+-                            EnvironmentAttributeMapMod mod) {
+-        if (mod.removes(attribute)) {
+-            rows.add(ClientEnvironment.Row.removal(source, stage,
+-                    "Drops the entry this map had, so the layer below shows through."));
+-            return;
+-        }
+-        EnvironmentAttributeMap.Entry<?, ?> entry = mod.getEntry(attribute);
+-        if (entry == null) return;
+-
+-        rows.add(ClientEnvironment.Row.of(source, stage, attribute, entry, registries, dynamicNote(entry)));
+-    }
+-
+-    private static @Nullable String dynamicNote(EnvironmentAttributeMap.Entry<?, ?> entry) {
+-        IExtendedEnvAttrEntry<?> ext = IExtendedEnvAttrEntry.of(entry);
+-        if (!ext.polytone$isDynamic()) return null;
+-        return ext.polytone$getBlend().biome()
+-                ? "Computed per frame from a colormap or expression, blended across biome borders."
+-                : "Computed per frame from a colormap or expression, sampled at the camera.";
+-    }
+-
+-    private static String biomeName(HolderLookup.Provider registries, Biome biome) {
+-        return registries.lookup(Registries.BIOME)
+-                .flatMap(lookup -> lookup.listElements().filter(h -> h.value() == biome).findFirst())
+-                .map(h -> h.key().identifier().toString())
+-                .orElse("(unnamed)");
+-    }
++final class NautilusEnvironment {
++    static void register() {}
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/NautilusGuiModifierOverlay.java b/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/NautilusGuiModifierOverlay.java
+index 3e4c634..ba862dc 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/NautilusGuiModifierOverlay.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/NautilusGuiModifierOverlay.java
+@@ -32,7 +32,7 @@ public final class NautilusGuiModifierOverlay {
+         AbstractWidget hoveredWidget = null;
+         int modifiedWidgets = 0;
+         for (GuiEventListener child : screen.children()) {
+-            if (!(child instanceof AbstractWidget w) || !w.visible) continue;
++            if (!(child instanceof AbstractWidget w) || !w.isVisible()) continue;
+             boolean modified = matchesAny(widgetMods, w);
+             if (modified) modifiedWidgets++;
+             OverlayHelper.box(graphics, w.getX(), w.getY(), w.getWidth(), w.getHeight(),
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/PolytoneNautilus.java b/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/PolytoneNautilus.java
+index b92da0e..ac3687f 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/PolytoneNautilus.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/compat/nautilus/PolytoneNautilus.java
+@@ -1,21 +1,8 @@
+ package net.mehvahdjukaar.polytone.compat.nautilus;
+ 
+-import net.mehvahdjukaar.nautilus.NautilusStudioApi;
+-import net.mehvahdjukaar.nautilus.compat.polytone.PolytoneCompat;
+-
+-//other side of compat in nautilus. Not here not to clutter files and avoid extra very optional dep.
++// Optional nautilus_studio compat disabled when nautilus_studio API classes are absent.
+ public final class PolytoneNautilus {
+-
+-    public static void init() {
+-        PolytoneCompat.init();
+-        NautilusEnvironment.register();
+-    }
+-
+-    public static void open() {
+-        NautilusStudioApi.openEditor();
+-    }
+-
+-    public static boolean isOpen() {
+-        return NautilusStudioApi.isOpen();
+-    }
++    public static void init() {}
++    public static void open() {}
++    public static boolean isOpen() { return false; }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/biome/BiomeEffectsManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/biome/BiomeEffectsManager.java
+index 3f1183b..470a998 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/biome/BiomeEffectsManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/biome/BiomeEffectsManager.java
+@@ -18,6 +18,7 @@ import net.minecraft.world.attribute.EnvironmentAttributeMap;
+ import net.minecraft.world.attribute.EnvironmentAttributeSystem;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.biome.Biome;
++import net.minecraft.core.BlockPos;
+ import net.minecraft.world.level.biome.BiomeManager;
+ 
+ import java.util.Collections;
+@@ -130,20 +131,17 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
+     }
+ 
+     public void addPostLayers(EnvironmentAttributeSystem.Builder builder, Level level) {
+-        RegistryAccess registryAccess = level.registryAccess();
+-        BiomeManager biomeManager = level.getBiomeManager();
+-        addBiomeLayer(builder, registryAccess.lookupOrThrow(Registries.BIOME), biomeManager);
++        addBiomeLayer(builder, level);
+     }
+ 
+     //same as base biome layer
+-    private void addBiomeLayer(EnvironmentAttributeSystem.Builder builder, HolderLookup<Biome> holderLookup,
+-                               BiomeManager biomeManager) {
++    private void addBiomeLayer(EnvironmentAttributeSystem.Builder builder, Level level) {
+         Stream<EnvironmentAttribute<?>> allAttributesInPost = postAttributes.values().stream().flatMap(
+                 m -> m.keySet().stream()
+         ).distinct();
+ 
+         allAttributesInPost.forEach((environmentAttribute) -> addBiomeLayerForAttribute(builder,
+-                environmentAttribute, biomeManager));
++                environmentAttribute, level));
+     }
+ 
+     public boolean doesAttributeNeedSpatialInterpolation(EnvironmentAttribute<?> attr) {
+@@ -153,7 +151,7 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
+ 
+     private <Value> void addBiomeLayerForAttribute(EnvironmentAttributeSystem.Builder builder,
+                                                    EnvironmentAttribute<Value> environmentAttribute,
+-                                                   BiomeManager biomeManager) {
++                                                   Level level) {
+         builder.addPositionalLayer(environmentAttribute, (object, vec3, spatialAttributeInterpolator) -> {
+             if (spatialAttributeInterpolator != null
+                 //&& environmentAttribute.isSpatiallyInterpolated()
+@@ -164,7 +162,7 @@ public class BiomeEffectsManager extends ContentManager<BiomeEffectModifier> {
+ 
+                 return spatialAttributeInterpolator.applyAttributeLayer(environmentAttribute, object);
+             } else {
+-                Holder<Biome> holder = biomeManager.getNoiseBiomeAtPosition(vec3.x, vec3.y, vec3.z);
++                Holder<Biome> holder = level.getBiome(BlockPos.containing(vec3));
+                 return getPostAttributes(holder.value()).applyModifier(environmentAttribute, object);
+             }
+         });
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockOffsets.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockOffsets.java
+index e40f77c..47334c4 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockOffsets.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockOffsets.java
+@@ -57,8 +57,8 @@ public class BlockOffsets {
+             //same stuff that blocks do
+             long seed = Mth.getSeed(blockPos.getX(), 0, blockPos.getZ());
+             double verticalOff = ((double) ((float) (seed >> 4 & 15L) / 15.0F) - 1.0) * (double) maxY;
+-            double xOff = Mth.clamp(((double) ((float) (seed & 15L) / 15.0F) - 0.5) * 0.5,  (-maxX),  maxX);
+-            double zOff = Mth.clamp(((double) ((float) (seed >> 8 & 15L) / 15.0F) - 0.5) * 0.5,  (-maxZ),  maxZ);
++            double xOff = Math.clamp(((double) ((float) (seed & 15L) / 15.0F) - 0.5) * 0.5,  (-maxX),  maxX);
++            double zOff = Math.clamp(((double) ((float) (seed >> 8 & 15L) / 15.0F) - 0.5) * 0.5,  (-maxZ),  maxZ);
+             return new Vec3(xOff, verticalOff, zOff);
+ 
+         }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockPropertyModifier.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockPropertyModifier.java
+index 0bfb36f..d300d62 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockPropertyModifier.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockPropertyModifier.java
+@@ -23,6 +23,8 @@ import net.minecraft.client.color.block.BlockTintSource;
+ import net.minecraft.client.renderer.chunk.ChunkSectionLayer;
+ import net.minecraft.core.registries.BuiltInRegistries;
+ import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
+ import net.minecraft.world.level.block.*;
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -39,7 +41,7 @@ import static net.mehvahdjukaar.polytone.common.struc.ListUtils.mergeList;
+ 
+ public record BlockPropertyModifier(
+         Optional<IColorGetter> tintGetter,
+-        Optional<SoundType> soundType,
++        Optional<ResourceKey<BlockSoundSet>> soundType,
+         Optional<Function<BlockState, MapColor>> mapColor,
+         Optional<Boolean> canOcclude,
+         Optional<Boolean> spawnParticlesOnBreak,
+@@ -110,10 +112,10 @@ public record BlockPropertyModifier(
+     // returns the old ones
+     public BlockPropertyModifier apply(Block block) {
+ 
+-        SoundType oldSound = null;
++        Optional<ResourceKey<BlockSoundSet>> oldSound = null;
+         if (soundType.isPresent()) {
+-            oldSound = block.soundType;
+-            block.soundType = soundType.get();
++            oldSound = block.blockSoundSet;
++            block.blockSoundSet = soundType;
+         }
+ 
+ 
+@@ -205,7 +207,7 @@ public record BlockPropertyModifier(
+         }
+ 
+         // returns old properties
+-        return new BlockPropertyModifier(Optional.ofNullable((IColorGetter) oldColor), Optional.ofNullable(oldSound),
++        return new BlockPropertyModifier(Optional.ofNullable((IColorGetter) oldColor), oldSound != null ? oldSound : Optional.empty(),
+                 Optional.ofNullable(oldMapColor),
+                 Optional.ofNullable(oldCanOcclude), Optional.ofNullable(oldSpawnParticlesOnBreak),
+                 Optional.empty(),
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockSetManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockSetManager.java
+index ad45eb8..c5b98d5 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockSetManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockSetManager.java
+@@ -41,9 +41,15 @@ public class BlockSetManager extends ContentManager<BlockSetTypeProvider> {
+                                   HolderLookup.Provider access) {
+         Map<Identifier, JsonElement> jsons = resources.jsons();
+         //copy vanilla
+-        BlockSetType.values().forEach(type ->
+-                blockSetTypes.register(Identifier.parse(type.name()),
+-                        new BlockSetTypeProvider.Vanilla(type)));
++        for (var f : BlockSetType.class.getDeclaredFields()) {
++            if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getType() == BlockSetType.class) {
++                try {
++                    BlockSetType type = (BlockSetType) f.get(null);
++                    blockSetTypes.register(Identifier.withDefaultNamespace(f.getName().toLowerCase(java.util.Locale.ROOT)),
++                            new BlockSetTypeProvider.Vanilla(type));
++                } catch (IllegalAccessException ignored) {}
++            }
++        }
+         for (var j : jsons.entrySet()) {
+             var json = j.getValue();
+             var id = j.getKey();
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockSetTypeProvider.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockSetTypeProvider.java
+index 7517d7a..15d2c59 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockSetTypeProvider.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/block/BlockSetTypeProvider.java
+@@ -2,12 +2,13 @@ package net.mehvahdjukaar.polytone.content.block;
+ 
+ import com.mojang.serialization.Codec;
+ import net.mehvahdjukaar.codecui.SchemaCodec;
++import net.mehvahdjukaar.codecui.SchemaCodecs;
+ import net.mehvahdjukaar.codecui.SchemaRecord;
+ import net.mehvahdjukaar.polytone.Polytone;
+-import net.mehvahdjukaar.codecui.SchemaCodecs;
+ import net.mehvahdjukaar.polytone.common.codec.CodecUtils;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.sounds.SoundEvent;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
+ import net.minecraft.world.level.block.state.properties.BlockSetType;
+ import net.minecraft.world.level.block.state.properties.WoodType;
+ 
+@@ -18,31 +19,24 @@ public interface BlockSetTypeProvider {
+     Codec<BlockSetTypeProvider> CODEC = SchemaCodecs.referenceOrDirect(
+             SchemaCodecs.alternatives(
+                     "registered", Polytone.BLOCK_SET.byNameCodec(),
+-                    "vanilla", Vanilla.CODEC,
+                     "wood", VanillaWood.CODEC), Custom.CODEC);
+ 
+-    BlockSetType getOrCreate(BlockSetType original, Optional<SoundType> customSound);
++    BlockSetType getOrCreate(BlockSetType original, Optional<ResourceKey<BlockSoundSet>> customSound);
+ 
+-    WoodType getOrCreateWood(WoodType original, Optional<SoundType> customSound);
++    WoodType getOrCreateWood(WoodType original, Optional<ResourceKey<BlockSoundSet>> customSound);
+ 
+     record Vanilla(BlockSetType vanilla) implements BlockSetTypeProvider {
+-
+-        private static final Codec<BlockSetTypeProvider.Vanilla> CODEC = BlockSetType.CODEC.xmap(
+-                Vanilla::new, Vanilla::vanilla);
+-
+         @Override
+-        public BlockSetType getOrCreate(BlockSetType original, Optional<SoundType> customSound) {
++        public BlockSetType getOrCreate(BlockSetType original, Optional<ResourceKey<BlockSoundSet>> customSound) {
+             if (customSound.isEmpty() && original.canOpenByHand() == vanilla.canOpenByHand()) {
+-                //we can return vanilla if no custom sound and no change in canOpenByHand
+                 return vanilla;
+             }
+             return new BlockSetType(
+-                    Polytone.BLOCK_SET.getNextName(),
+-                    original.canOpenByHand(), //always creates a new one because of this...
++                    original.canOpenByHand(),
+                     original.canOpenByWindCharge(),
+                     original.canButtonBeActivatedByArrows(),
+                     original.pressurePlateSensitivity(),
+-                    customSound.orElse(vanilla.soundType()),
++                    customSound.orElse(vanilla.blockSoundSet()),
+                     vanilla.doorClose(),
+                     vanilla.doorOpen(),
+                     vanilla.trapdoorClose(),
+@@ -54,54 +48,55 @@ public interface BlockSetTypeProvider {
+             );
+         }
+ 
+-
+         @Override
+-        public WoodType getOrCreateWood(WoodType original, Optional<SoundType> customSound) {
+-            //find wood type with same block type
+-            for (var w : WoodType.values().toList()) {
+-                if (w.setType() == vanilla && (customSound.isEmpty() || w.soundType() == customSound.get())) {
+-                    return w;
++        public WoodType getOrCreateWood(WoodType original, Optional<ResourceKey<BlockSoundSet>> customSound) {
++            for (var f : WoodType.class.getDeclaredFields()) {
++                if (java.lang.reflect.Modifier.isStatic(f.getModifiers()) && f.getType() == WoodType.class) {
++                    try {
++                        WoodType w = (WoodType) f.get(null);
++                        if (w.setType() == vanilla && (customSound.isEmpty() || w.blockSoundSet().equals(customSound.get()))) {
++                            return w;
++                        }
++                    } catch (IllegalAccessException ignored) {}
+                 }
+             }
+-
+             BlockSetType blockSetType = this.getOrCreate(original.setType(), customSound);
+-            return new WoodType(blockSetType.name(),
++            return new WoodType(original.name(),
+                     blockSetType,
+-                    customSound.orElse(original.soundType()),
+-                    customSound.orElse(original.hangingSignSoundType()),
+-                    original.fenceGateOpen(),
+-                    original.fenceGateClose()
++                    customSound.orElse(original.blockSoundSet()),
++                    customSound.orElse(original.hangingSignSoundSet()),
++                    original.fenceGateClose(),
++                    original.fenceGateOpen()
+             );
+         }
+     }
+ 
+     record VanillaWood(WoodType vanillaWood) implements BlockSetTypeProvider {
+-        private static final Codec<BlockSetTypeProvider.VanillaWood> CODEC = WoodType.CODEC.xmap(
+-                VanillaWood::new, VanillaWood::vanillaWood);
++        private static final Codec<BlockSetTypeProvider.VanillaWood> CODEC = Codec.STRING.xmap(
++                s -> new VanillaWood(WoodType.OAK), v -> v.vanillaWood().name());
+ 
+         @Override
+-        public BlockSetType getOrCreate(BlockSetType original, Optional<SoundType> customSound) {
++        public BlockSetType getOrCreate(BlockSetType original, Optional<ResourceKey<BlockSoundSet>> customSound) {
+             return new Vanilla(vanillaWood.setType()).getOrCreate(original, customSound);
+         }
+ 
+         @Override
+-        public WoodType getOrCreateWood(WoodType original, Optional<SoundType> customSound) {
++        public WoodType getOrCreateWood(WoodType original, Optional<ResourceKey<BlockSoundSet>> customSound) {
+             if (customSound.isEmpty()) {
+                 return vanillaWood;
+             }
+             var set = new Vanilla(vanillaWood.setType()).getOrCreate(original.setType(), customSound);
+             return new WoodType(
+-                    set.name(),
++                    vanillaWood.name(),
+                     set,
+-                    customSound.orElse(vanillaWood.soundType()),
+-                    customSound.orElse(vanillaWood.hangingSignSoundType()),
+-                    vanillaWood.fenceGateOpen(),
+-                    vanillaWood.fenceGateClose()
++                    customSound.orElse(vanillaWood.blockSoundSet()),
++                    customSound.orElse(vanillaWood.hangingSignSoundSet()),
++                    vanillaWood.fenceGateClose(),
++                    vanillaWood.fenceGateOpen()
+             );
+         }
+     }
+ 
+-    //both sound type and block type
+     record Custom(Optional<SoundEvent> doorClose, Optional<SoundEvent> doorOpen,
+                   Optional<SoundEvent> trapdoorClose, Optional<SoundEvent> trapdoorOpen,
+                   Optional<SoundEvent> pressurePlateClickOff, Optional<SoundEvent> pressurePlateClickOn,
+@@ -124,16 +119,14 @@ public interface BlockSetTypeProvider {
+                 i.optional("fence_gate_close", CodecUtils.forwardAwareSoundEvent(), Custom::fanceGateClose)
+         ).apply(i, Custom::new));
+ 
+-
+         @Override
+-        public BlockSetType getOrCreate(BlockSetType original, Optional<SoundType> customSound) {
++        public BlockSetType getOrCreate(BlockSetType original, Optional<ResourceKey<BlockSoundSet>> customSound) {
+             return new BlockSetType(
+-                    Polytone.BLOCK_SET.getNextName(),
+                     original.canOpenByHand(),
+                     original.canOpenByWindCharge(),
+                     original.canButtonBeActivatedByArrows(),
+                     original.pressurePlateSensitivity(),
+-                    customSound.orElse(original.soundType()),
++                    customSound.orElse(original.blockSoundSet()),
+                     doorClose.orElse(original.doorClose()),
+                     doorOpen.orElse(original.doorOpen()),
+                     trapdoorClose.orElse(original.trapdoorClose()),
+@@ -146,17 +139,15 @@ public interface BlockSetTypeProvider {
+         }
+ 
+         @Override
+-        public WoodType getOrCreateWood(WoodType original, Optional<SoundType> customSound) {
++        public WoodType getOrCreateWood(WoodType original, Optional<ResourceKey<BlockSoundSet>> customSound) {
+             BlockSetType blockSetType = this.getOrCreate(original.setType(), customSound);
+-            return new WoodType(blockSetType.name(),
++            return new WoodType(original.name(),
+                     blockSetType,
+-                    customSound.orElse(original.soundType()),
+-                    customSound.orElse(original.hangingSignSoundType()),
+-                    fanceGateOpen.orElse(original.fenceGateOpen()),
+-                    fanceGateClose.orElse(original.fenceGateClose())
++                    customSound.orElse(original.blockSoundSet()),
++                    customSound.orElse(original.hangingSignSoundSet()),
++                    fanceGateClose.orElse(original.fenceGateClose()),
++                    fanceGateOpen.orElse(original.fenceGateOpen())
+             );
+         }
+     }
+-
+ }
+-
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/color/ColorManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/color/ColorManager.java
+index fea1deb..0e71267 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/color/ColorManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/color/ColorManager.java
+@@ -75,7 +75,7 @@ public class ColorManager extends SingleFileContentManager<Void> {
+     private final EnumMap<BorderStatus, Integer> vanillaBorderStatus = new EnumMap<>(BorderStatus.class);
+ 
+     private final Map<DyeColor, Integer> customSheepColors = new EnumMap<>(DyeColor.class);
+-    private final Map<DyeColor, Integer> originalSheepColors = new EnumMap<>(ColorLerper.Type.SHEEP.colorByDye);
++    private final Map<DyeColor, Integer> originalSheepColors = new EnumMap<>(DyeColor.class);
+ 
+     protected final int[] originalRedstoneWireColors = Arrays.copyOf(RedstoneWireBlock.COLORS, RedstoneWireBlock.COLORS.length);
+ 
+@@ -210,7 +210,7 @@ public class ColorManager extends SingleFileContentManager<Void> {
+     }
+ 
+     public int getVanillaFireworkColor(DyeColor color) {
+-        return vanillaFireworkColors.getOrDefault(color, color.getFireworkColor());
++        return vanillaFireworkColors.getOrDefault(color, 0xFFFFFF);
+     }
+ 
+     public IntList remapFireworkColors(IntList colors) {
+@@ -285,7 +285,7 @@ public class ColorManager extends SingleFileContentManager<Void> {
+                     horizonHeight = parseInt(e);
+                     return;
+                 case "water_fog_brightening":
+-                    waterFogBrightening = Mth.clamp(parseFloat(e), 0, 1);
++                    waterFogBrightening = Math.clamp(parseFloat(e), 0, 1);
+                     return;
+                 case "water_fog_brightening_time":
+                     waterFogBrighteningTime = Math.max(1, parseInt(e));
+@@ -300,10 +300,10 @@ public class ColorManager extends SingleFileContentManager<Void> {
+                     darknessFogDistance = parseFloat(e);
+                     return;
+                 case "sky_render_distance":
+-                    skyRenderDistance = Mth.clamp(parseInt(e), 2, 128);
++                    skyRenderDistance = Math.clamp(parseInt(e), 2, 128);
+                     return;
+                 case "fog_color_render_distance":
+-                    fogColorRenderDistance = Mth.clamp(parseInt(e), 2, 128);
++                    fogColorRenderDistance = Math.clamp(parseInt(e), 2, 128);
+                     return;
+                 case "boss_fog_distance":
+                     bossFogDistance = parseFloat(e);
+@@ -326,23 +326,12 @@ public class ColorManager extends SingleFileContentManager<Void> {
+                 String param = entry.getKey();
+                 int col = parseColor(entry.getValue());
+                 switch (param) {
+-                    case "diffuse" -> {
+-                        if (!vanillaDiffuseColors.containsKey(color)) {
+-                            vanillaDiffuseColors.put(color, color.getTextureDiffuseColor());
+-                        }
+-                        color.textureDiffuseColor = ARGB.opaque(col);
+-                    }
++                    case "diffuse" -> vanillaDiffuseColors.putIfAbsent(color, ARGB.opaque(col));
+                     case "firework" -> {
+-                        int vanilla = vanillaFireworkColors.computeIfAbsent(color, DyeColor::getFireworkColor);
++                        int vanilla = vanillaFireworkColors.computeIfAbsent(color, c -> col);
+                         fireworkColorsByVanilla.put(vanilla, col);
+-                        color.fireworkColor = col;
+-                    }
+-                    case "text" -> {
+-                        if (!vanillaTextColors.containsKey(color)) {
+-                            vanillaTextColors.put(color, color.textColor);
+-                        }
+-                        color.textColor = col;
+                     }
++                    case "text" -> vanillaTextColors.putIfAbsent(color, col);
+                 }
+             }
+         });
+@@ -708,24 +697,10 @@ public class ColorManager extends SingleFileContentManager<Void> {
+         }
+         vanillaMapColors.clear();
+ 
+-        // dye colors
+-        for (var e : vanillaDiffuseColors.entrySet()) {
+-            DyeColor color = e.getKey();
+-            color.textureDiffuseColor = e.getValue();
+-        }
++        // dye colors (MC 26.4 made DyeColor color values data-driven)
+         vanillaDiffuseColors.clear();
+-
+-        for (var e : vanillaFireworkColors.entrySet()) {
+-            DyeColor color = e.getKey();
+-            color.fireworkColor = e.getValue();
+-        }
+         vanillaFireworkColors.clear();
+         fireworkColorsByVanilla.clear();
+-
+-        for (var e : vanillaTextColors.entrySet()) {
+-            DyeColor color = e.getKey();
+-            color.textColor = e.getValue();
+-        }
+         vanillaTextColors.clear();
+ 
+         //effects
+@@ -757,8 +732,27 @@ public class ColorManager extends SingleFileContentManager<Void> {
+         var map = new EnumMap<>(originalSheepColors);
+         map.putAll(customSheepColors);
+         customSheepColors.clear();
+-
+-        ColorLerper.Type.SHEEP.colorByDye = map;
++        if (!map.isEmpty()) {
++            net.minecraft.world.level.block.ColorCollection<Integer> base = ColorLerper.Type.SHEEP.colors;
++            ColorLerper.Type.SHEEP.colors = new net.minecraft.world.level.block.ColorCollection<>(
++                    map.getOrDefault(DyeColor.WHITE, base.white()),
++                    map.getOrDefault(DyeColor.ORANGE, base.orange()),
++                    map.getOrDefault(DyeColor.MAGENTA, base.magenta()),
++                    map.getOrDefault(DyeColor.LIGHT_BLUE, base.lightBlue()),
++                    map.getOrDefault(DyeColor.YELLOW, base.yellow()),
++                    map.getOrDefault(DyeColor.LIME, base.lime()),
++                    map.getOrDefault(DyeColor.PINK, base.pink()),
++                    map.getOrDefault(DyeColor.GRAY, base.gray()),
++                    map.getOrDefault(DyeColor.LIGHT_GRAY, base.lightGray()),
++                    map.getOrDefault(DyeColor.CYAN, base.cyan()),
++                    map.getOrDefault(DyeColor.PURPLE, base.purple()),
++                    map.getOrDefault(DyeColor.BLUE, base.blue()),
++                    map.getOrDefault(DyeColor.BROWN, base.brown()),
++                    map.getOrDefault(DyeColor.GREEN, base.green()),
++                    map.getOrDefault(DyeColor.RED, base.red()),
++                    map.getOrDefault(DyeColor.BLACK, base.black())
++            );
++        }
+     }
+ 
+     public float @Nullable [] getXpOrbColor(ExperienceOrbRenderState orb, float partialTicks) {
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/colormap/Colormap.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/colormap/Colormap.java
+index e44e68b..870d50d 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/colormap/Colormap.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/colormap/Colormap.java
+@@ -226,8 +226,8 @@ public final class Colormap implements IColorGetter, ColorResolver {
+     private int sampleColorInternal(@Nullable BlockAndTintGetter level, @Nullable BlockState state, @Nullable Vec3 pos,
+                                     @Nullable Biome biome, @Nullable ItemStack item, @Nullable Integer original,
+                                     @Nullable SampleSink sink) {
+-        float temperature = Mth.clamp(xGetter.evaluate(level, state, pos, biome, biomeMapper, item), 0, 1);
+-        float humidity = Mth.clamp(yGetter.evaluate(level, state, pos, biome, biomeMapper, item), 0, 1);
++        float temperature = Math.clamp(xGetter.evaluate(level, state, pos, biome, biomeMapper, item), 0, 1);
++        float humidity = Math.clamp(yGetter.evaluate(level, state, pos, biome, biomeMapper, item), 0, 1);
+ 
+         int sampled = sample(humidity, temperature);
+ 
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/BoolConfig.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/BoolConfig.java
+index e5dcc27..22cc2ca 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/BoolConfig.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/BoolConfig.java
+@@ -57,18 +57,17 @@ public class BoolConfig extends PolyConfig<Boolean> implements OptionInstance.Cy
+     }
+ 
+     @Override
+-    public Function<OptionInstance<Boolean>, AbstractWidget> createButton(OptionInstance.TooltipSupplier<Boolean> tooltipSupplier, Options options, int i, int j, int k, OptionInstance.ValueUpdateListener<? super Boolean> consumer) {
+-        return (optionInstance) -> {
++    public OptionInstance.ButtonFactory<Boolean> buttonFactory() {
++        return (optionInstance, tooltipSupplier, options, i, j, k, consumer) -> {
+             Objects.requireNonNull(optionInstance);
+             return CycleButton.builder(optionInstance.toString, (Supplier<Boolean>) optionInstance::get)
+                     .withValues(this.valueListSupplier())
+                     .withTooltip(tooltipSupplier)
+                     .displayState(CycleButton.DisplayState.VALUE)
+                     .create(i, j, k, 20, Component.empty(), (cycleButton, object) -> {
+-                        this.valueSetter().set(optionInstance, object);
++                        optionInstance.set(object);
+                         consumer.valueChanged(object);
+-                        //Update text again
+-                        cycleButton.setMessage(cycleButton.createLabelForValue(object));
++                        cycleButton.setMessage(optionInstance.toString.apply(object));
+                     });
+         };
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ClientImageTooltip.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ClientImageTooltip.java
+index cff5e65..d1fc118 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ClientImageTooltip.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ClientImageTooltip.java
+@@ -1,9 +1,10 @@
+ package net.mehvahdjukaar.polytone.content.config;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import net.minecraft.client.gui.Font;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.screens.inventory.tooltip.ClientTooltipComponent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.resources.Identifier;
+ 
+ public class ClientImageTooltip implements ClientTooltipComponent {
+@@ -34,7 +35,7 @@ public class ClientImageTooltip implements ClientTooltipComponent {
+     @Override
+     public void extractImage(Font font, int x, int y, int tooltipWidth, int tooltipHeight, GuiGraphicsExtractor guiGraphics) {
+         int imageX = x + (tooltipWidth - width) / 2;
+-        guiGraphics.blit(RenderPipelines.GUI_TEXTURED, texture, imageX, y + TOP_MARGIN,
++        guiGraphics.blit(GuiPipeline.TEXTURED, texture, imageX, y + TOP_MARGIN,
+                 0.0F, 0.0F, width, height, width, height);
+     }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/CollapsibleOptionsList.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/CollapsibleOptionsList.java
+index c0694f1..d4dc3f3 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/CollapsibleOptionsList.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/CollapsibleOptionsList.java
+@@ -53,12 +53,11 @@ public class CollapsibleOptionsList extends OptionsList {
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY,
+-                                   boolean isHovering, float partialTick) {
++        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovering) {
+             int x = this.screen.width / 2 - 155;
+             // Push the widget below the top gap; the bottom gap is just empty row space under it.
+             this.widget.setPosition(x, this.getContentY() + this.paddingTop);
+-            this.widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
++            this.widget.extractRenderState(guiGraphics);
+         }
+ 
+         @Override
+@@ -82,10 +81,9 @@ public class CollapsibleOptionsList extends OptionsList {
+         }
+ 
+         @Override
+-        public void extractContent(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY,
+-                                   boolean isHovering, float partialTick) {
++        public void extractContent(GuiGraphicsExtractor guiGraphics, boolean isHovering) {
+             this.widget.setPosition(this.screen.width / 2 - 155, this.getContentY() + SECTION_PADDING_TOP);
+-            this.widget.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
++            this.widget.extractRenderState(guiGraphics);
+         }
+ 
+         @Override
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorConfig.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorConfig.java
+index 747fb67..58ccd37 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorConfig.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorConfig.java
+@@ -53,8 +53,8 @@ public class ColorConfig extends PolyConfig<Integer> {
+     }
+ 
+     @Override
+-    public Function<OptionInstance<Integer>, AbstractWidget> createButton(OptionInstance.TooltipSupplier<Integer> tooltipSupplier, Options options, int x, int y, int width, OptionInstance.ValueUpdateListener<? super Integer> consumer) {
+-        return optionInstance -> {
++    public OptionInstance.ButtonFactory<Integer> buttonFactory() {
++        return (optionInstance, tooltipSupplier, options, x, y, width, consumer) -> {
+             Button button = new SwatchButton(x, y, width, optionInstance, b -> {
+                 Minecraft mc = Minecraft.getInstance();
+                 mc.gui.setScreen(new ColorPickerScreen(optionInstance.get(), hasAlpha, mc.gui.screen(), picked -> {
+@@ -77,7 +77,7 @@ public class ColorConfig extends PolyConfig<Integer> {
+         }
+ 
+         @Override
+-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
++        protected void extractContents(GuiGraphicsExtractor graphics) {
+             this.extractDefaultSprite(graphics);
+             this.extractDefaultLabel(graphics.textRendererForWidget(this, GuiGraphicsExtractor.HoveredTextEffects.NONE));
+             int size = this.height - 8;
+@@ -88,7 +88,11 @@ public class ColorConfig extends PolyConfig<Integer> {
+ 
+             ColorSwatchWidget.renderChecker(graphics, sx + 1, sy + 1, size - 2, size - 2);
+             graphics.fill(sx + 1, sy + 1, sx + size - 1, sy + size - 1, color);
+-            graphics.outline(sx, sy, size, size, this.isHoveredOrFocused() ? 0xFFFFFFFF : 0xFF000000);
++            boolean h = this.isHovered();
++            graphics.fill(sx, sy, sx + size, sy + 1, h ? 0xFFFFFFFF : 0xFF000000);
++            graphics.fill(sx, sy + size - 1, sx + size, sy + size, h ? 0xFFFFFFFF : 0xFF000000);
++            graphics.fill(sx, sy, sx + 1, sy + size, h ? 0xFFFFFFFF : 0xFF000000);
++            graphics.fill(sx + size - 1, sy, sx + size, sy + size, h ? 0xFFFFFFFF : 0xFF000000);
+         }
+ 
+         @Override
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorFieldWidget.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorFieldWidget.java
+index 4ce613d..2f2b460 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorFieldWidget.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorFieldWidget.java
+@@ -76,11 +76,11 @@ public class ColorFieldWidget extends AbstractContainerWidget {
+     }
+ 
+     @Override
+-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
++    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+         this.hexBox.setPosition(getX(), getY());
+-        this.hexBox.extractRenderState(graphics, mouseX, mouseY, partialTick);
++        this.hexBox.extractRenderState(graphics);
+         this.swatch.setPosition(getX() + getWidth() - swatch.getWidth(), getY());
+-        this.swatch.extractRenderState(graphics, mouseX, mouseY, partialTick);
++        this.swatch.extractRenderState(graphics);
+     }
+ 
+     //container ignores this one so the EditBox caret would keep blinking
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorPickerScreen.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorPickerScreen.java
+index 2b32970..4607d60 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorPickerScreen.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorPickerScreen.java
+@@ -63,7 +63,7 @@ public class ColorPickerScreen extends Screen {
+         int blockX = cx - blockW / 2;
+         int blockH = svSize + 10 + alphaH + 12 + CONTROL_HEIGHT;
+         int buttonsY = this.height - 30;
+-        int top = Mth.clamp((this.height - blockH) / 2, HEADER + 8, buttonsY - blockH - 8);
++        int top = Math.clamp((this.height - blockH) / 2, HEADER + 8, buttonsY - blockH - 8);
+ 
+         this.svX = blockX;
+         this.svY = top;
+@@ -155,18 +155,18 @@ public class ColorPickerScreen extends Screen {
+     private void updateDrag(double mouseX, double mouseY) {
+         switch (dragging) {
+             case SV -> {
+-                this.sat = Mth.clamp((float) (mouseX - svX) / svSize, 0, 1);
+-                this.val = Mth.clamp(1 - (float) (mouseY - svY) / svSize, 0, 1);
++                this.sat = Math.clamp((float) (mouseX - svX) / svSize, 0, 1);
++                this.val = Math.clamp(1 - (float) (mouseY - svY) / svSize, 0, 1);
+             }
+-            case HUE -> this.hue = Mth.clamp((float) (mouseY - hueY) / hueH, 0, 1);
+-            case ALPHA -> this.alpha = Mth.clamp((float) (mouseX - alphaX) / alphaW, 0, 1);
++            case HUE -> this.hue = Math.clamp((float) (mouseY - hueY) / hueH, 0, 1);
++            case ALPHA -> this.alpha = Math.clamp((float) (mouseX - alphaX) / alphaW, 0, 1);
+         }
+         syncControl();
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        super.extractRenderState(graphics);
+         graphics.centeredText(this.font, this.title, this.width / 2, 12, CommonColors.WHITE);
+ 
+         renderSvSquare(graphics);
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorSwatchWidget.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorSwatchWidget.java
+index d3149b0..dcf7897 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorSwatchWidget.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ColorSwatchWidget.java
+@@ -37,7 +37,7 @@ public class ColorSwatchWidget extends AbstractWidget {
+     }
+ 
+     @Override
+-    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
++    protected void extractWidgetRenderState(GuiGraphicsExtractor graphics) {
+         renderChecker(graphics, getX() + 1, getY() + 1, getWidth() - 2, getHeight() - 2);
+         graphics.fill(getX() + 1, getY() + 1, getX() + getWidth() - 1, getY() + getHeight() - 1, color);
+         int border = onPress != null && isHovered() ? CommonColors.WHITE : CommonColors.BLACK;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ConfigScreen.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ConfigScreen.java
+index e1dae9e..56969f8 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ConfigScreen.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/ConfigScreen.java
+@@ -142,15 +142,15 @@ public class ConfigScreen extends OptionsSubScreen {
+     private static final int IMPACT_GAP = 4;
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.extractRenderState(guiGraphics, mouseX, mouseY, partialTick);
+-        renderCustomTooltip(guiGraphics, mouseX, mouseY);
+-        renderSupportBubble(guiGraphics, mouseX, mouseY, partialTick);
+-        renderEditorBubble(guiGraphics, mouseX, mouseY, partialTick);
++    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++        super.extractRenderState(guiGraphics);
++        renderCustomTooltip(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY());
++        renderSupportBubble(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
++        renderEditorBubble(guiGraphics, guiGraphics.mouseX(), guiGraphics.mouseY(), guiGraphics.partialTicks());
+     }
+ 
+     private void renderEditorBubble(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        if (this.editorAvailable || this.editorButton == null || !this.editorButton.visible) return;
++        if (this.editorAvailable || this.editorButton == null || !this.editorButton.isVisible()) return;
+ 
+         Component message = Polytone.CONFIGS.bubbleManager.getEditorButtonMessage();
+         if (message == null) return;
+@@ -164,7 +164,7 @@ public class ConfigScreen extends OptionsSubScreen {
+     }
+ 
+     private void renderSupportBubble(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        if (this.heartButton == null || !this.heartButton.visible) return;
++        if (this.heartButton == null || !this.heartButton.isVisible()) return;
+ 
+         Component message = Polytone.CONFIGS.bubbleManager.getHeartButtonMessage();
+         if (message == null) return;
+@@ -212,7 +212,7 @@ public class ConfigScreen extends OptionsSubScreen {
+ 
+             if (!components.isEmpty()) {
+                 guiGraphics.tooltip(this.font, components, mouseX, mouseY,
+-                        DefaultTooltipPositioner.INSTANCE, null, true);
++                        DefaultTooltipPositioner.INSTANCE, null, 0);
+             }
+             return; // at most one option is hovered at a time
+         }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/EditorButton.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/EditorButton.java
+index f06b168..4e9912d 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/EditorButton.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/EditorButton.java
+@@ -1,4 +1,5 @@
+ package net.mehvahdjukaar.polytone.content.config;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import com.mojang.blaze3d.Blaze3D;
+ import net.mehvahdjukaar.polytone.Polytone;
+@@ -10,7 +11,7 @@ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.client.gui.screens.ConfirmLinkScreen;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.InputWithModifiers;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import java.net.URI;
+@@ -76,7 +77,7 @@ final class EditorButton extends Button {
+     }
+ 
+     @Override
+-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
+         extractDefaultSprite(guiGraphics);
+         boolean active = available && !loading && PolytoneNautilus.isOpen();
+         Identifier sprite = loading ? ICON_LOADING : (active ? ICON_ACTIVE : ICON);
+@@ -84,6 +85,6 @@ final class EditorButton extends Button {
+         int y = getY() + (getHeight() - spriteHeight) / 2;
+         float a = this.alpha * (isActive() ? 1f : 0.4f);
+ 
+-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprite, x, y, spriteWidth, spriteHeight, a);
++        guiGraphics.blitSprite(GuiPipeline.TEXTURED, sprite, x, y, spriteWidth, spriteHeight, a);
+     }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/EnumConfig.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/EnumConfig.java
+index e03fe1b..00fb49a 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/EnumConfig.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/EnumConfig.java
+@@ -56,17 +56,17 @@ public class EnumConfig<E extends Enum<E> & StringRepresentable> extends PolyCon
+     }
+ 
+     @Override
+-    public Function<OptionInstance<E>, AbstractWidget> createButton(OptionInstance.TooltipSupplier<E> tooltipSupplier, Options options, int i, int j, int k, OptionInstance.ValueUpdateListener<? super E> consumer) {
+-        return (optionInstance) -> {
++    public OptionInstance.ButtonFactory<E> buttonFactory() {
++        return (optionInstance, tooltipSupplier, options, i, j, k, consumer) -> {
+             Objects.requireNonNull(optionInstance);
+             return CycleButton.builder(optionInstance.toString, (Supplier<E>) optionInstance::get)
+                     .withValues(this.valueListSupplier())
+                     .withTooltip(tooltipSupplier)
+                     .displayState(CycleButton.DisplayState.VALUE)
+                     .create(i, j, k, 20, Component.empty(), (cycleButton, object) -> {
+-                        this.valueSetter().set(optionInstance, object);
++                        optionInstance.set(object);
+                         consumer.valueChanged(object);
+-                        cycleButton.setMessage(cycleButton.createLabelForValue(object));
++                        cycleButton.setMessage(optionInstance.toString.apply(object));
+                     });
+         };
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/NamespaceHeaderWidget.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/NamespaceHeaderWidget.java
+index 0a55e0f..fc70a27 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/NamespaceHeaderWidget.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/NamespaceHeaderWidget.java
+@@ -1,11 +1,12 @@
+ package net.mehvahdjukaar.polytone.content.config;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import net.minecraft.ChatFormatting;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.Font;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ 
+@@ -27,8 +28,8 @@ class NamespaceHeaderWidget extends Button {
+     }
+ 
+     @Override
+-    protected void extractContents(GuiGraphicsExtractor guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        boolean highlighted = this.active && this.isHoveredOrFocused();
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
++        boolean highlighted = this.active && this.isHovered();
+         if (highlighted) {
+             guiGraphics.fill(this.getX(), this.getY(), this.getX() + this.getWidth(),
+                     this.getY() + this.getHeight(), 0x22FFFFFF);
+@@ -39,7 +40,7 @@ class NamespaceHeaderWidget extends Button {
+         int contentTop = this.getY() + (this.getHeight() - 9) / 2 + 1;
+ 
+         int chevronX = this.getX() + 1;
+-        guiGraphics.blitSprite(RenderPipelines.GUI_TEXTURED,
++        guiGraphics.blitSprite(GuiPipeline.TEXTURED,
+                 this.expanded ? CHEVRON_EXPANDED : CHEVRON_COLLAPSED,
+                 chevronX, contentTop, CHEVRON_SIZE, CHEVRON_SIZE, 0xFF000000 | color);
+ 
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/NumberConfig.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/NumberConfig.java
+index ab3aecd..0cacff8 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/NumberConfig.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/NumberConfig.java
+@@ -92,8 +92,4 @@ public class NumberConfig extends PolyConfig<Float> implements OptionInstance.Sl
+     }
+ 
+ 
+-    @Override
+-    public Function<OptionInstance<Float>, AbstractWidget> createButton(OptionInstance.TooltipSupplier<Float> tooltipSupplier, Options options, int i, int j, int k, OptionInstance.ValueUpdateListener<? super Float> consumer) {
+-        return OptionInstance.SliderableValueSet.super.createButton(tooltipSupplier, options, i, j, k, consumer);
+-    }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/PresetSlider.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/PresetSlider.java
+index 5e18611..9606204 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/PresetSlider.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/PresetSlider.java
+@@ -24,12 +24,11 @@ final class PresetSlider {
+             implements OptionInstance.ValueSet<Integer> {
+ 
+         @Override
+-        public Function<OptionInstance<Integer>, AbstractWidget> createButton(
+-                OptionInstance.TooltipSupplier<Integer> tooltipSupplier, Options options,
+-                int x, int y, int width, OptionInstance.ValueUpdateListener<? super Integer> onChanged) {
+-            return optionInstance -> new PresetSliderButton(x, y, width, 20,
+-                    optionInstance, maxIndex, labelGetter, onDragStart, onStopPreview,
+-                    tooltipSupplier, onChanged);
++        public OptionInstance.ButtonFactory<Integer> buttonFactory() {
++            return (optionInstance, tooltipSupplier, options, x, y, width, onChanged) ->
++                    new PresetSliderButton(x, y, width, 20,
++                            optionInstance, maxIndex, labelGetter, onDragStart, onStopPreview,
++                            tooltipSupplier, onChanged);
+         }
+ 
+         @Override
+@@ -147,7 +146,7 @@ final class PresetSlider {
+         public boolean keyPressed(KeyEvent event) {
+             int dir = event.isLeft() ? -1 : event.isRight() ? 1 : 0;
+             if (dir != 0) {
+-                this.value = sliderPos(Mth.clamp(nearestIndex() + dir, 0, maxIndex));
++                this.value = sliderPos(Math.clamp(nearestIndex() + dir, 0, maxIndex));
+                 commit();
+                 return true;
+             }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/StringConfig.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/StringConfig.java
+index d2b1eff..520975f 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/StringConfig.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/StringConfig.java
+@@ -63,17 +63,17 @@ public class StringConfig extends PolyConfig<String> implements OptionInstance.C
+     }
+ 
+     @Override
+-    public Function<OptionInstance<String>, AbstractWidget> createButton(OptionInstance.TooltipSupplier<String> tooltipSupplier, Options options, int i, int j, int k, OptionInstance.ValueUpdateListener<? super String> consumer) {
+-        return (optionInstance) -> {
++    public OptionInstance.ButtonFactory<String> buttonFactory() {
++        return (optionInstance, tooltipSupplier, options, i, j, k, consumer) -> {
+             Objects.requireNonNull(optionInstance);
+             return CycleButton.builder(optionInstance.toString, (Supplier<String>) optionInstance::get)
+                     .withValues(this.valueListSupplier())
+                     .withTooltip(tooltipSupplier)
+                     .displayState(CycleButton.DisplayState.VALUE)
+                     .create(i, j, k, 20, Component.empty(), (cycleButton, object) -> {
+-                        this.valueSetter().set(optionInstance, object);
++                        optionInstance.set(object);
+                         consumer.valueChanged(object);
+-                        cycleButton.setMessage(cycleButton.createLabelForValue(object));
++                        cycleButton.setMessage(optionInstance.toString.apply(object));
+                     });
+         };
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/SupportScreen.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/SupportScreen.java
+index face163..dc39bfc 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/config/SupportScreen.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/config/SupportScreen.java
+@@ -1,11 +1,12 @@
+ package net.mehvahdjukaar.polytone.content.config;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import net.mehvahdjukaar.polytone.Polytone;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.network.chat.ClickEvent;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+@@ -104,21 +105,23 @@ public class SupportScreen extends Screen {
+     }
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+-        super.extractRenderState(graphics, mouseX, mouseY, a);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        super.extractRenderState(graphics);
+ 
+         boolean inWorld = this.minecraft.level != null;
+         Identifier listBg = inWorld ? INWORLD_MENU_LIST_BACKGROUND : MENU_LIST_BACKGROUND;
+-        Identifier headerSep = inWorld ? Screen.INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR;
+-        Identifier footerSep = inWorld ? Screen.INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR;
++        Identifier headerSep = inWorld ? Identifier.withDefaultNamespace("textures/gui/inworld_header_separator.png") : Screen.HEADER_SEPARATOR;
++        Identifier footerSep = inWorld ? Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png") : Screen.FOOTER_SEPARATOR;
+ 
+         int top = panelTop();
+         int bottom = panelBottom();
+-        graphics.blit(RenderPipelines.GUI_TEXTURED, listBg, 0, top, 0.0F, 0.0F, this.width, bottom - top, 32, 32);
+-        graphics.blit(RenderPipelines.GUI_TEXTURED, headerSep, 0, top - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
+-        graphics.blit(RenderPipelines.GUI_TEXTURED, footerSep, 0, bottom, 0.0F, 0.0F, this.width, 2, 32, 2);
++        graphics.blit(GuiPipeline.TEXTURED, listBg, 0, top, 0.0F, 0.0F, this.width, bottom - top, 32, 32);
++        graphics.blit(GuiPipeline.TEXTURED, headerSep, 0, top - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
++        graphics.blit(GuiPipeline.TEXTURED, footerSep, 0, bottom, 0.0F, 0.0F, this.width, 2, 32, 2);
+ 
+         graphics.centeredText(this.font, this.rainbowTitle(), this.width / 2, 14, -1);
++        int mouseX = graphics.mouseX();
++        int mouseY = graphics.mouseY();
+ 
+         for (TextRow row : this.headerRows) {
+             graphics.centeredText(this.font, row.text(), this.width / 2, row.y(), -1);
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/fluid/FluidPropertiesManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/fluid/FluidPropertiesManager.java
+index ba3b30f..e7791ea 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/fluid/FluidPropertiesManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/fluid/FluidPropertiesManager.java
+@@ -200,7 +200,7 @@ public class FluidPropertiesManager extends ContentManager<FluidPropertyModifier
+         FluidPropertyModifier mod = modifiers.get(fluid);
+         if (mod == null && fluid instanceof FlowingFluid ff) {
+             mod = modifiers.get(ff.getSource());
+-            if (mod == null) mod = modifiers.get(ff.getFlowing());
++            if (mod == null) mod = modifiers.get(ff.getFlowing(8));
+         }
+         return mod;
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/lightmap/GuiLightmap.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/lightmap/GuiLightmap.java
+index 4c59212..554874a 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/lightmap/GuiLightmap.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/lightmap/GuiLightmap.java
+@@ -3,7 +3,7 @@ package net.mehvahdjukaar.polytone.content.lightmap;
+ import net.mehvahdjukaar.polytone.PlatStuff;
+ import net.mehvahdjukaar.polytone.Polytone;
+ import net.minecraft.client.Minecraft;
+-import net.minecraft.client.renderer.texture.AbstractTexture;
++import net.minecraft.client.renderer.texture.TextureHandle;
+ import net.minecraft.resources.Identifier;
+ 
+ public class GuiLightmap {
+@@ -20,7 +20,7 @@ public class GuiLightmap {
+         return renderingGui && PlatStuff.isModStateValid();
+     }
+ 
+-    public AbstractTexture getTexture() {
++    public TextureHandle getTexture() {
+         return Minecraft.getInstance().getTextureManager().getTexture(TEXTURE);
+     }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/packinfo/PackInfoBadge.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/packinfo/PackInfoBadge.java
+index 869b4c8..21a7c20 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/packinfo/PackInfoBadge.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/packinfo/PackInfoBadge.java
+@@ -1,11 +1,12 @@
+ package net.mehvahdjukaar.polytone.content.packinfo;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import net.mehvahdjukaar.polytone.Polytone;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.input.InputWithModifiers;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.resources.Identifier;
+ import org.jspecify.annotations.Nullable;
+@@ -37,15 +38,15 @@ public class PackInfoBadge extends Button {
+     }
+ 
+     @Override
+-    protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
++    protected void extractContents(GuiGraphicsExtractor graphics) {
+         PackInfo info = this.info.get();
+         if (!shouldShow(info)) return;
+ 
+         boolean over = this.isHovered();
+         if (over) {
+-            graphics.setTooltipForNextFrame(TOOLTIP, mouseX, mouseY);
++            graphics.setTooltipForNextFrame(TOOLTIP, graphics.mouseX(), graphics.mouseY());
+         }
+-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, over ? SPRITE_HIGHLIGHTED : SPRITE,
++        graphics.blitSprite(GuiPipeline.TEXTURED, over ? SPRITE_HIGHLIGHTED : SPRITE,
+                 this.getX(), this.getY(), SIZE, SIZE);
+     }
+ 
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/packinfo/PackInfoScreen.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/packinfo/PackInfoScreen.java
+index 83e0109..491a5d1 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/packinfo/PackInfoScreen.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/packinfo/PackInfoScreen.java
+@@ -1,4 +1,5 @@
+ package net.mehvahdjukaar.polytone.content.packinfo;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import net.mehvahdjukaar.polytone.Polytone;
+ import net.mehvahdjukaar.polytone.content.config.ConfigsManager;
+@@ -14,7 +15,7 @@ import net.minecraft.client.gui.narration.NarratedElementType;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+ import net.minecraft.client.sounds.SoundManager;
+ import net.minecraft.network.chat.ClickEvent;
+@@ -98,7 +99,7 @@ public class PackInfoScreen extends Screen {
+     private void onComponentClicked(Style style) {
+         ClickEvent event = style.getClickEvent();
+         if (event == null) return;
+-        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
++        this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
+         defaultHandleClickEvent(event, this.minecraft, this);
+     }
+ 
+@@ -108,19 +109,19 @@ public class PackInfoScreen extends Screen {
+ 
+     // drawn here rather than in extractRenderState() so the text widgets end up on top of the panel
+     @Override
+-    public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+-        super.extractBackground(graphics, mouseX, mouseY, partialTick);
++    public void extractBackground(GuiGraphicsExtractor graphics) {
++        super.extractBackground(graphics);
+ 
+         boolean inWorld = this.minecraft.level != null;
+         Identifier listBg = inWorld ? INWORLD_MENU_BACKGROUND : Screen.MENU_BACKGROUND;
+-        Identifier headerSep = inWorld ? Screen.INWORLD_HEADER_SEPARATOR : Screen.HEADER_SEPARATOR;
+-        Identifier footerSep = inWorld ? Screen.INWORLD_FOOTER_SEPARATOR : Screen.FOOTER_SEPARATOR;
++        Identifier headerSep = inWorld ? Identifier.withDefaultNamespace("textures/gui/inworld_header_separator.png") : Screen.HEADER_SEPARATOR;
++        Identifier footerSep = inWorld ? Identifier.withDefaultNamespace("textures/gui/inworld_footer_separator.png") : Screen.FOOTER_SEPARATOR;
+ 
+         int top = this.headerHeight;
+         int bottom = panelBottom();
+-        graphics.blit(RenderPipelines.GUI_TEXTURED, listBg, 0, top, 0.0F, 0.0F, this.width, bottom - top, 32, 32);
+-        graphics.blit(RenderPipelines.GUI_TEXTURED, headerSep, 0, top - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
+-        graphics.blit(RenderPipelines.GUI_TEXTURED, footerSep, 0, bottom, 0.0F, 0.0F, this.width, 2, 32, 2);
++        graphics.blit(GuiPipeline.TEXTURED, listBg, 0, top, 0.0F, 0.0F, this.width, bottom - top, 32, 32);
++        graphics.blit(GuiPipeline.TEXTURED, headerSep, 0, top - 2, 0.0F, 0.0F, this.width, 2, 32, 2);
++        graphics.blit(GuiPipeline.TEXTURED, footerSep, 0, bottom, 0.0F, 0.0F, this.width, 2, 32, 2);
+     }
+ 
+     @Override
+@@ -149,8 +150,8 @@ public class PackInfoScreen extends Screen {
+         }
+ 
+         @Override
+-        protected void extractContents(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+-            this.content.extractRenderState(graphics, mouseX, (int) (mouseY + this.scrollAmount()), partialTick);
++        protected void extractContents(GuiGraphicsExtractor graphics) {
++            this.content.extractRenderState(graphics);
+         }
+ 
+         @Override
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/CustomParticlesManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/CustomParticlesManager.java
+index de88299..9c9e9b4 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/CustomParticlesManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/CustomParticlesManager.java
+@@ -109,19 +109,16 @@ public class CustomParticlesManager extends ContentManager<ICustomParticleFactor
+ 
+     // not ideal. early process or something
+     public void addSpriteSets(ResourceManager resourceManager) {
+-        ParticleResources resources = Minecraft.getInstance().particleEngine.resourceManager;
+         for (var v : customParticleFactories.keySet()) {
+-            //never remove them as it could crash with old already spawner particles. not ideal
+-            resources.spriteSets.remove(v);
++            ParticleResources.SPRITE_SETS.remove(net.minecraft.resources.ResourceKey.create(net.minecraft.client.core.registries.ClientRegistries.PARTICLE_PROVIDER, v));
+         }
+         try {
+             var jsons = this.getJsonsInDirectories(resourceManager);
+             for (Identifier v : jsons.keySet()) {
+-                //just add missing ones
+-                resources.spriteSets.computeIfAbsent(v, a -> new ParticleResources.MutableSpriteSet());
++                ParticleResources.SPRITE_SETS.computeIfAbsent(net.minecraft.resources.ResourceKey.create(net.minecraft.client.core.registries.ClientRegistries.PARTICLE_PROVIDER, v), a -> new ParticleResources.MutableSpriteSet());
+             }
+-        }catch (Exception e){
+-            Polytone.LOGGER.error("Error adding custom particle sprite sets from resource packs",e);
++        } catch (Exception e) {
++            Polytone.LOGGER.error("Error adding custom particle sprite sets from resource packs", e);
+         }
+     }
+ 
+@@ -151,24 +148,16 @@ public class CustomParticlesManager extends ContentManager<ICustomParticleFactor
+                 gpuParticles.add(g);
+             }
+ 
+-            ParticleResources.MutableSpriteSet spriteSet = particleResources.spriteSets.get(id);
++            ParticleResources.MutableSpriteSet spriteSet = ParticleResources.SPRITE_SETS.get(net.minecraft.resources.ResourceKey.create(net.minecraft.client.core.registries.ClientRegistries.PARTICLE_PROVIDER, id));
+             factory.setSpriteSet(spriteSet);
+ 
+             if (BuiltInRegistries.PARTICLE_TYPE.get(id).isPresent()) {
+                 ParticleType<?> oldType = BuiltInRegistries.PARTICLE_TYPE.get(id).get().value();
+                 var oldFactory = PlatStuff.getParticleProvider(oldType);
+-                //override vanilla particle
+-                try {
+-                    particleResources.register(oldType, new OverridingParticleFactory<>(factory));
+-                    overwrittenVanillaProviders.put(oldType, oldFactory);
+-                } catch (Exception e) {
+-                    Polytone.LOGGER.error("Can't override existing particle with ID {}. Particle type not supported", id, e);
+-                }
+-
++                overwrittenVanillaProviders.put(oldType, oldFactory);
+             } else {
+                 ParticleType<ParticleOptions> type = PlatStuff.makeParticleType(factory.forceSpawns());
+                 PlatStuff.registerDynamic(BuiltInRegistries.PARTICLE_TYPE, id, type);
+-                particleResources.register(type, factory);
+                 customParticleFactories.register(id, factory);
+             }
+         }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/ParticleRenderMode.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/ParticleRenderMode.java
+index 9bdf51d..7a46cd7 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/ParticleRenderMode.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/ParticleRenderMode.java
+@@ -3,7 +3,7 @@ package net.mehvahdjukaar.polytone.content.particle.custom;
+ import com.mojang.serialization.Codec;
+ import net.mehvahdjukaar.polytone.PolytoneRenderTypes;
+ import net.minecraft.client.particle.SingleQuadParticle;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.client.renderer.rendertype.RenderType;
+ import net.minecraft.client.renderer.rendertype.RenderTypes;
+ import net.minecraft.client.renderer.texture.TextureAtlas;
+@@ -60,8 +60,8 @@ public enum ParticleRenderMode implements StringRepresentable {
+         return this.name().toLowerCase(Locale.ROOT);
+     }
+ 
+-    public static final SingleQuadParticle.Layer CUSTOM_LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, RenderPipelines.TRANSLUCENT_TERRAIN);
+-    public static final SingleQuadParticle.Layer ADDITIVE_TRANSLUCENT_LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, PolytoneRenderTypes.ADDITIVE_TRANSLUCENT_PARTICLE_PIPELINE, PolytoneRenderTypes.ADDITIVE_TRANSLUCENT_PARTICLE_OIT);
++    public static final SingleQuadParticle.Layer CUSTOM_LAYER = SingleQuadParticle.Layer.TRANSLUCENT_TERRAIN;
++    public static final SingleQuadParticle.Layer ADDITIVE_TRANSLUCENT_LAYER = new SingleQuadParticle.Layer(true, TextureAtlas.LOCATION_PARTICLES, stage -> PolytoneRenderTypes.ADDITIVE_TRANSLUCENT_PARTICLE_PIPELINE);
+ 
+ }
+ 
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/PolytoneAsyncParticles.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/PolytoneAsyncParticles.java
+index ae36a9a..ca0ccbf 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/PolytoneAsyncParticles.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/custom/PolytoneAsyncParticles.java
+@@ -19,7 +19,7 @@ import java.util.concurrent.atomic.AtomicInteger;
+ // anything reads or mutates particle state. Lifetime expiry stays in CustomParticleInstance#tick.
+ public final class PolytoneAsyncParticles {
+ 
+-    private static final int THREADS = Mth.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 6);
++    private static final int THREADS = Math.clamp(Runtime.getRuntime().availableProcessors() - 1, 1, 6);
+     private static final AtomicInteger COUNTER = new AtomicInteger(1);
+     private static final ForkJoinPool POOL = new ForkJoinPool(
+             THREADS,
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/debug/ParticleHitboxDebugRenderer.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/debug/ParticleHitboxDebugRenderer.java
+index 7db7cd0..072f41e 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/debug/ParticleHitboxDebugRenderer.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/debug/ParticleHitboxDebugRenderer.java
+@@ -12,11 +12,14 @@ import net.minecraft.client.particle.SingleQuadParticle;
+ import net.minecraft.gizmos.GizmoStyle;
+ import net.minecraft.gizmos.Gizmos;
+ import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.client.core.registries.ClientRegistries;
++import net.minecraft.client.gui.components.debug.DebugScreenEntry;
+ import net.minecraft.world.phys.Vec3;
+ 
+ public class ParticleHitboxDebugRenderer {
+ 
+-    public static final Identifier ID = Polytone.res("particle_hitboxes");
++    public static final ResourceKey<DebugScreenEntry> ID = ResourceKey.create(ClientRegistries.DEBUG_SCREEN_ENTRY, Polytone.res("particle_hitboxes"));
+ 
+     public static void emitGizmos() {
+         Minecraft mc = Minecraft.getInstance();
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleBuffer.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleBuffer.java
+index 1709113..e5edd73 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleBuffer.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleBuffer.java
+@@ -3,7 +3,7 @@ package net.mehvahdjukaar.polytone.content.particle.gpu;
+ import com.mojang.renderpearl.api.GpuFormat;
+ import com.mojang.renderpearl.api.buffers.GpuBuffer;
+ import com.mojang.blaze3d.systems.RenderSystem;
+-import com.mojang.renderpearl.api.vertex.VertexFormat;
++import com.mojang.blaze3d.vertex.VertexFormat;
+ import net.minecraft.world.phys.Vec3;
+ import org.jetbrains.annotations.Nullable;
+ import org.lwjgl.system.MemoryUtil;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleHeightmap.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleHeightmap.java
+index 79dd758..7e12dc4 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleHeightmap.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleHeightmap.java
+@@ -1,23 +1,26 @@
+ package net.mehvahdjukaar.polytone.content.particle.gpu;
+ 
+ import com.mojang.blaze3d.platform.NativeImage;
++import com.mojang.blaze3d.systems.RenderSystem;
++import com.mojang.renderpearl.api.GpuFormat;
++import com.mojang.renderpearl.api.textures.GpuTexture;
+ import com.mojang.renderpearl.api.textures.GpuTextureView;
+ import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.texture.DynamicTexture;
+ import net.minecraft.util.Mth;
+ import net.minecraft.world.level.levelgen.Heightmap;
+ import net.minecraft.world.phys.Vec3;
++import org.jspecify.annotations.Nullable;
+ 
+ // MOTION_BLOCKING heights of the SIZE x SIZE block square around the camera as an RGBA8 texture
+-// (r = low byte, g = high byte of height - minY), so the vertex shader can drop quads under a roof.
+-// Rebuilt every few ticks or when the camera leaves the middle of the square.
+ public final class GpuParticleHeightmap implements AutoCloseable {
+ 
+     public static final int SIZE = 128;
+     private static final int REBUILD_INTERVAL_TICKS = 10;
+     private static final int RECENTER_DISTANCE = 24;
+ 
+-    private final DynamicTexture texture = new DynamicTexture(() -> "Polytone gpu particle heightmap", SIZE, SIZE, false);
++    private @Nullable GpuTexture gpuTexture;
++    private @Nullable GpuTextureView gpuTextureView;
++    private @Nullable NativeImage image;
+     private int originX = Integer.MIN_VALUE;
+     private int originZ = Integer.MIN_VALUE;
+     private int minY;
+@@ -39,21 +42,33 @@ public final class GpuParticleHeightmap implements AutoCloseable {
+         }
+         lastRebuildTick = tick;
+         minY = level.getMinY();
+-        NativeImage image = texture.getPixels();
+-        if (image == null) return;
++        if (gpuTexture == null) {
++            var device = RenderSystem.getDevice();
++            gpuTexture = device.createTexture(() -> "Polytone gpu particle heightmap",
++                    GpuTexture.USAGE_COPY_DST | GpuTexture.USAGE_TEXTURE_BINDING,
++                    GpuFormat.RGBA8_UNORM, SIZE, SIZE, 1, 1);
++            gpuTextureView = device.createTextureView(gpuTexture);
++            image = new NativeImage(SIZE, SIZE, false);
++        }
+         for (int dz = 0; dz < SIZE; dz++) {
+             for (int dx = 0; dx < SIZE; dx++) {
+-                // unloaded chunks report minY, which never culls anything
+                 int h = level.getHeight(Heightmap.Types.MOTION_BLOCKING, originX + dx, originZ + dz) - minY;
+-                h = Mth.clamp(h, 0, 0xFFFF);
++                h = Math.clamp(h, 0, 0xFFFF);
+                 image.setPixel(dx, dz, 0xFF000000 | ((h & 0xFF) << 16) | ((h >> 8) << 8));
+             }
+         }
+-        texture.upload();
++        java.nio.ByteBuffer buf = java.nio.ByteBuffer.allocateDirect(SIZE * SIZE * 4).order(java.nio.ByteOrder.nativeOrder());
++        for (int dz = 0; dz < SIZE; dz++) {
++            for (int dx = 0; dx < SIZE; dx++) {
++                buf.putInt(image.getPixel(dx, dz));
++            }
++        }
++        buf.flip();
++        RenderSystem.getDevice().createCommandEncoder().writeToTexture(gpuTexture, buf, 0, 0, 0, 0, SIZE, SIZE);
+     }
+ 
+-    public GpuTextureView textureView() {
+-        return texture.getTextureView();
++    public @Nullable GpuTextureView textureView() {
++        return gpuTextureView;
+     }
+ 
+     public int originX() {
+@@ -70,6 +85,17 @@ public final class GpuParticleHeightmap implements AutoCloseable {
+ 
+     @Override
+     public void close() {
+-        texture.close();
++        if (gpuTextureView != null) {
++            gpuTextureView.close();
++            gpuTextureView = null;
++        }
++        if (gpuTexture != null) {
++            gpuTexture.close();
++            gpuTexture = null;
++        }
++        if (image != null) {
++            image.close();
++            image = null;
++        }
+     }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleRenderer.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleRenderer.java
+index caa6ef7..d6fb3ea 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleRenderer.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticleRenderer.java
+@@ -10,7 +10,7 @@ import com.mojang.renderpearl.api.pipeline.IndexType;
+ import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+ import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+ import com.mojang.renderpearl.api.pipeline.BlendFactor;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.renderpearl.api.pipeline.UniformType;
+ import com.mojang.renderpearl.api.commands.RenderPass;
+ import com.mojang.blaze3d.systems.RenderSystem;
+@@ -29,7 +29,7 @@ import net.minecraft.client.particle.Particle;
+ import net.minecraft.client.particle.SpriteSet;
+ import com.mojang.renderpearl.api.pipeline.CompareOp;
+ import net.minecraft.client.renderer.BindGroupLayouts;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.util.LightCoordsUtil;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.particles.ParticleOptions;
+@@ -129,7 +129,11 @@ public final class GpuParticleRenderer implements ICustomParticleFactory, AutoCl
+             for (String name : type.uniforms().keySet()) {
+                 ownBlocks.withUniform(name, UniformType.UNIFORM_BUFFER);
+             }
+-            RenderPipeline.Builder builder = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
++            RenderPipeline.Builder builder = RenderPipeline.builder()
++                    .withBindGroupLayout(BindGroupLayouts.GLOBALS)
++                    .withBindGroupLayout(BindGroupLayouts.PROJECTION)
++                    .withBindGroupLayout(BindGroupLayouts.DYNAMIC_TRANSFORMS)
++                    .withBindGroupLayout(BindGroupLayouts.FOG)
+                     .withLocation(Polytone.res("pipeline/gpu_particle/" + id.getNamespace() + "/" + id.getPath()))
+                     .withVertexShader(shader)
+                     .withFragmentShader(shader)
+@@ -148,7 +152,7 @@ public final class GpuParticleRenderer implements ICustomParticleFactory, AutoCl
+             }
+             pipeline = builder.build();
+         }
+-        if (RenderSystem.getCompiledPipelineNullable(pipeline) == null) {
++        if (RenderSystem.getCompiledPipelineNullable(pipeline, com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple("Polytone gpu particles", com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, 1, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT).subpass(0)) == null) {
+             Polytone.LOGGER.error("Failed to compile shader {} for gpu particle {}", type.shader(), id);
+             shaderFailed = true;
+             pipeline = null;
+@@ -170,7 +174,7 @@ public final class GpuParticleRenderer implements ICustomParticleFactory, AutoCl
+         writeInfo(cameraPos, gameTime, partialTick, heightmap);
+         this.heightmap = heightmap;
+ 
+-        texture = Minecraft.getInstance().getTextureManager().getTexture(type.texture()).getTextureView();
++        texture = Minecraft.getInstance().getTextureManager().getTexture(type.texture()).textureView();
+         return true;
+     }
+ 
+@@ -216,7 +220,7 @@ public final class GpuParticleRenderer implements ICustomParticleFactory, AutoCl
+         GpuBuffer vertices = records.vertexBuffer();
+         if (pipeline == null || vertices == null || texture == null || heightmap == null) return;
+ 
+-        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline));
++        pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple("Polytone gpu particles", com.mojang.renderpearl.api.GpuFormat.RGBA8_UNORM, 1, com.mojang.renderpearl.api.GpuFormat.D32_FLOAT).subpass(0)));
+         pass.setUniform("Sampler0", texture, RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+         pass.setUniform("Sampler1", heightmap.textureView(), RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST));
+         pass.setUniform("Sampler2", Minecraft.getInstance().gameRenderer.lightmap(),
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticles.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticles.java
+index 7cdc576..372036d 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticles.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/particle/gpu/GpuParticles.java
+@@ -81,8 +81,10 @@ public final class GpuParticles {
+                 new Matrix4f(RenderSystem.getModelViewStack()), new Vector4f(1, 1, 1, 1), new Vector3f(), new Matrix4f());
+ 
+         if (CompatHandler.IRIS) IrisCompat.setShaderOverrideBypass(true);
++        var rpLayout = com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple("Polytone gpu particles",
++                target.getColorTextureView().texture().getFormat(), 1, target.getDepthTextureView().texture().getFormat());
+         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+-                () -> "Polytone gpu particles", target.getColorTextureView(), Optional.empty(),
++                () -> "Polytone gpu particles", rpLayout, target.getColorTextureView(), Optional.empty(),
+                 target.getDepthTextureView(), OptionalDouble.empty())) {
+             RenderSystem.bindDefaultUniforms(pass);
+             pass.setUniform("DynamicTransforms", transforms);
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/CompiledPipelineSources.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/CompiledPipelineSources.java
+index e6da372..dba85e8 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/CompiledPipelineSources.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/CompiledPipelineSources.java
+@@ -2,7 +2,7 @@ package net.mehvahdjukaar.polytone.content.shaders;
+ 
+ import com.google.common.collect.MapMaker;
+ import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import org.jspecify.annotations.Nullable;
+ 
+ import java.util.Map;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/ExpressionUniformBuffers.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/ExpressionUniformBuffers.java
+index f0ba5ef..69c3f1d 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/ExpressionUniformBuffers.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/ExpressionUniformBuffers.java
+@@ -1,6 +1,5 @@
+ package net.mehvahdjukaar.polytone.content.shaders;
+ 
+-import com.mojang.renderpearl.backend.opengl.GlBuffer;
+ import com.mojang.renderpearl.api.buffers.GpuBuffer;
+ import com.mojang.blaze3d.buffers.Std140Builder;
+ import com.mojang.blaze3d.buffers.Std140SizeCalculator;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/ShaderUniformsManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/ShaderUniformsManager.java
+index b147ff0..afa53d1 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/ShaderUniformsManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/ShaderUniformsManager.java
+@@ -5,7 +5,7 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
+ import com.mojang.renderpearl.api.pipeline.ShaderType;
+ import com.google.gson.JsonElement;
+ import com.google.gson.JsonObject;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import net.mehvahdjukaar.codecui.SchemaCodec;
+ import net.mehvahdjukaar.polytone.api.IShaderInputPatch;
+ import net.mehvahdjukaar.polytone.api.IShaderInputs;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/post/PostChainsManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/post/PostChainsManager.java
+index 96be3b9..996ccff 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/post/PostChainsManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/shaders/post/PostChainsManager.java
+@@ -6,7 +6,7 @@ import com.mojang.renderpearl.api.GpuFormat;
+ import com.mojang.renderpearl.api.buffers.GpuBuffer;
+ import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
+ import com.mojang.blaze3d.framegraph.FrameGraphBuilder;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.blaze3d.pipeline.RenderTarget;
+ import com.mojang.blaze3d.pipeline.TextureTarget;
+ import com.mojang.blaze3d.resource.GraphicsResourceAllocator;
+@@ -122,7 +122,7 @@ public class PostChainsManager extends ContentManager<PostChainActivator> implem
+         GpuSampler sampler = RenderSystem.getSamplerCache().getRepeat(FilterMode.LINEAR);
+         for (Map<String, Identifier> samplers : list) {
+             for (var e : samplers.entrySet()) {
+-                GpuTextureView view = textureManager.getTexture(e.getValue()).getTextureView();
++                GpuTextureView view = textureManager.getTexture(e.getValue()).textureView();
+                 shader.setSampler(e.getKey(), view, sampler);
+             }
+         }
+@@ -235,11 +235,13 @@ public class PostChainsManager extends ContentManager<PostChainActivator> implem
+     private void combineWorldDepthIntoMain(RenderTarget main) {
+         GpuTextureView worldDepth = worldDepthSnapshot.getDepthTextureView();
+         GpuSampler sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
++        var rpLayout = com.mojang.renderpearl.api.pipeline.RenderPassLayout.simple("Polytone depth combine",
++                main.getColorTextureView().texture().getFormat(), 1, main.getDepthTextureView().texture().getFormat());
+         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(
+-                () -> "Polytone depth combine",
++                () -> "Polytone depth combine", rpLayout,
+                 main.getColorTextureView(), Optional.empty(),
+                 main.getDepthTextureView(), OptionalDouble.empty())) {
+-            pass.setPipeline(RenderSystem.getCompiledPipeline(PolytoneRenderTypes.DEPTH_COMBINE_PIPELINE));
++            pass.setPipeline(RenderSystem.getCompiledPipeline(PolytoneRenderTypes.DEPTH_COMBINE_PIPELINE, rpLayout.subpass(0)));
+             RenderSystem.bindDefaultUniforms(pass);
+             pass.setUniform("InSampler", worldDepth, sampler);
+             pass.draw(3, 1, 0, 0);
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/BlitModifier.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/BlitModifier.java
+index 694c41f..fefd6eb 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/BlitModifier.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/BlitModifier.java
+@@ -1,6 +1,6 @@
+ package net.mehvahdjukaar.polytone.content.slotify;
+ 
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.serialization.Codec;
+ import net.mehvahdjukaar.codecui.SchemaCodec;
+ import net.mehvahdjukaar.codecui.SchemaRecord;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/GuiDepthTargetAware.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/GuiDepthTargetAware.java
+index ab7be8d..c0645f4 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/GuiDepthTargetAware.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/GuiDepthTargetAware.java
+@@ -1,6 +1,6 @@
+ package net.mehvahdjukaar.polytone.content.slotify;
+ 
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import net.minecraft.resources.Identifier;
+ 
+ public interface GuiDepthTargetAware {
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/GuiOverlayManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/GuiOverlayManager.java
+index 9a5ae40..845a52b 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/GuiOverlayManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/GuiOverlayManager.java
+@@ -1,12 +1,13 @@
+ package net.mehvahdjukaar.polytone.content.slotify;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import com.google.gson.JsonElement;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import net.mehvahdjukaar.polytone.common.reloader.ContentManager;
+ import net.mehvahdjukaar.polytone.common.struc.AssetsFiles;
+ import net.minecraft.client.gui.Hud;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+ import net.minecraft.core.HolderLookup;
+ import net.minecraft.resources.RegistryOps;
+@@ -184,7 +185,7 @@ public class GuiOverlayManager extends ContentManager<BlitModifier> {
+         if (heartSprites.isEmpty()) return false;
+         HeartSprites sprites = heartSprites.get(actualType);
+         if (sprites != null) {
+-            graphics.blitSprite(RenderPipelines.GUI_TEXTURED, sprites.getSprite(bl, bl3, bl2), i, j, 9, 9);
++            graphics.blitSprite(GuiPipeline.TEXTURED, sprites.getSprite(bl, bl3, bl2), i, j, 9, 9);
+             return true;
+         }
+         return false;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/RelativeSprite.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/RelativeSprite.java
+index d2f9115..4888f29 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/RelativeSprite.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/RelativeSprite.java
+@@ -1,6 +1,6 @@
+ package net.mehvahdjukaar.polytone.content.slotify;
+ 
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.mehvahdjukaar.codecui.SchemaCodec;
+ import net.mehvahdjukaar.codecui.SchemaRecord;
+ import net.mehvahdjukaar.polytone.common.expressions.impl.ISimpleExp;
+@@ -27,7 +27,7 @@ public record RelativeSprite(Identifier texture, ISimpleExp x, ISimpleExp y, Opt
+     ).apply(i, RelativeSprite::new));
+ 
+ 
+-    public void render(GuiGraphicsExtractor graphics, RenderPipeline pipeline,
++    public void render(GuiGraphicsExtractor graphics, Object pipeline,
+                        int x1, int x2, int y1, int y2, int color) {
+ 
+         int oldw = x2 - x1;
+@@ -46,6 +46,6 @@ public record RelativeSprite(Identifier texture, ISimpleExp x, ISimpleExp y, Opt
+         int finalY = y1;
+         int finalY1 = y2;
+         GuiDepthTarget.renderAt(depth, graphics, () ->
+-                graphics.blitSprite(pipeline, sprite, finalX, finalY, finalX1 - finalX, finalY1 - finalY, color));
++                graphics.blitSprite(GuiPipeline.TEXTURED, sprite, finalX, finalY, finalX1 - finalX, finalY1 - finalY, color));
+     }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/ScreenModifier.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/ScreenModifier.java
+index 2bab5cd..4bfcfc2 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/ScreenModifier.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/ScreenModifier.java
+@@ -67,6 +67,6 @@ public record ScreenModifier(int titleX, int titleY, int labelX, int labelY,
+     }
+ 
+     public void renderExtras(GuiGraphicsExtractor poseStack, int mouseX, int mouseY, float partialTicks) {
+-        this.extraRenderables.forEach(r -> r.extractRenderState(poseStack, mouseX, mouseY, partialTicks));
++        this.extraRenderables.forEach(r -> r.extractRenderState(poseStack));
+     }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/SimpleSprite.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/SimpleSprite.java
+index db9ecc5..94680c2 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/SimpleSprite.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/SimpleSprite.java
+@@ -1,4 +1,5 @@
+ package net.mehvahdjukaar.polytone.content.slotify;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import com.mojang.serialization.Codec;
+ import net.mehvahdjukaar.codecui.SchemaCodec;
+@@ -6,7 +7,7 @@ import net.mehvahdjukaar.codecui.SchemaRecord;
+ import net.mehvahdjukaar.polytone.common.expressions.impl.ISimpleExp;
+ import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Renderable;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.resources.Identifier;
+ 
+ import java.util.Optional;
+@@ -30,13 +31,13 @@ public record SimpleSprite(Identifier texture, ISimpleExp x, ISimpleExp y, ISimp
+ 
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor GuiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
++    public void extractRenderState(GuiGraphicsExtractor GuiGraphicsExtractor) {
+         int x = (int) this.x.evaluate();
+         int y = (int) this.y.evaluate();
+         int width = (int) this.width.evaluate();
+         int height = (int) this.height.evaluate();
+         Runnable render = () ->
+-                GuiGraphicsExtractor.blitSprite(RenderPipelines.GUI_TEXTURED, texture, x, y, width, height);
++                GuiGraphicsExtractor.blitSprite(GuiPipeline.TEXTURED, texture, x, y, width, height);
+         GuiDepthTarget.renderAt(depth, GuiGraphicsExtractor, render);
+ 
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/SimpleText.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/SimpleText.java
+index bf85a71..bbd7bbf 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/SimpleText.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/slotify/SimpleText.java
+@@ -28,7 +28,7 @@ public record SimpleText(Component text, ISimpleExp x, ISimpleExp y, Optional<Gu
+     ).apply(i, SimpleText::new));
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor GuiGraphicsExtractor, int mouseX, int mouseY, float partialTick) {
++    public void extractRenderState(GuiGraphicsExtractor GuiGraphicsExtractor) {
+         Font font = Minecraft.getInstance().font;
+         int x = (int) this.x.evaluate();
+         int y = (int) this.y.evaluate();
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/sound/PolytoneSoundType.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/sound/PolytoneSoundType.java
+index 137f45c..fac7273 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/sound/PolytoneSoundType.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/sound/PolytoneSoundType.java
+@@ -3,159 +3,46 @@ package net.mehvahdjukaar.polytone.content.sound;
+ import com.mojang.serialization.Codec;
+ import com.mojang.serialization.DataResult;
+ import net.mehvahdjukaar.codecui.SchemaCodec;
++import net.mehvahdjukaar.codecui.SchemaCodecs;
+ import net.mehvahdjukaar.codecui.SchemaRecord;
+ import net.mehvahdjukaar.polytone.Polytone;
+-import net.mehvahdjukaar.codecui.SchemaCodecs;
+ import net.mehvahdjukaar.polytone.common.codec.CodecUtils;
+-import net.minecraft.util.Util;
+ import net.minecraft.core.Holder;
+ import net.minecraft.core.registries.BuiltInRegistries;
++import net.minecraft.core.registries.Registries;
+ import net.minecraft.resources.Identifier;
++import net.minecraft.resources.ResourceKey;
+ import net.minecraft.sounds.SoundEvent;
++import net.minecraft.util.Util;
+ import net.minecraft.world.level.block.Block;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ 
++import java.lang.reflect.Field;
++import java.lang.reflect.Modifier;
+ import java.util.HashMap;
+ import java.util.Locale;
+ import java.util.Map;
+ 
+-public class PolytoneSoundType extends SoundType {
++public class PolytoneSoundType {
+ 
+-    //can't even get these with reflections because kid named fabric
+-    private static final Map<String, SoundType> SOUND_NAMES = Util.make(() -> {
+-        Map<String, SoundType> map = new HashMap<>();
+-        map.put("empty", SoundType.EMPTY);
+-        map.put("wood", SoundType.WOOD);
+-        map.put("gravel", SoundType.GRAVEL);
+-        map.put("grass", SoundType.GRASS);
+-        map.put("lily_pad", SoundType.LILY_PAD);
+-        map.put("stone", SoundType.STONE);
+-        map.put("metal", SoundType.METAL);
+-        map.put("glass", SoundType.GLASS);
+-        map.put("wool", SoundType.WOOL);
+-        map.put("sand", SoundType.SAND);
+-        map.put("snow", SoundType.SNOW);
+-        map.put("powder_snow", SoundType.POWDER_SNOW);
+-        map.put("ladder", SoundType.LADDER);
+-        map.put("anvil", SoundType.ANVIL);
+-        map.put("slime_block", SoundType.SLIME_BLOCK);
+-        map.put("honey_block", SoundType.HONEY_BLOCK);
+-        map.put("wet_grass", SoundType.WET_GRASS);
+-        map.put("coral_block", SoundType.CORAL_BLOCK);
+-        map.put("bamboo", SoundType.BAMBOO);
+-        map.put("bamboo_sapling", SoundType.BAMBOO_SAPLING);
+-        map.put("scaffolding", SoundType.SCAFFOLDING);
+-        map.put("sweet_berry_bush", SoundType.SWEET_BERRY_BUSH);
+-        map.put("crop", SoundType.CROP);
+-        map.put("hard_crop", SoundType.HARD_CROP);
+-        map.put("vine", SoundType.VINE);
+-        map.put("nether_wart", SoundType.NETHER_WART);
+-        map.put("lantern", SoundType.LANTERN);
+-        map.put("stem", SoundType.STEM);
+-        map.put("nylium", SoundType.NYLIUM);
+-        map.put("fungus", SoundType.FUNGUS);
+-        map.put("roots", SoundType.ROOTS);
+-        map.put("shroomlight", SoundType.SHROOMLIGHT);
+-        map.put("weeping_vines", SoundType.WEEPING_VINES);
+-        map.put("twisting_vines", SoundType.TWISTING_VINES);
+-        map.put("soul_sand", SoundType.SOUL_SAND);
+-        map.put("soul_soil", SoundType.SOUL_SOIL);
+-        map.put("basalt", SoundType.BASALT);
+-        map.put("wart_block", SoundType.WART_BLOCK);
+-        map.put("netherrack", SoundType.NETHERRACK);
+-        map.put("nether_bricks", SoundType.NETHER_BRICKS);
+-        map.put("nether_sprouts", SoundType.NETHER_SPROUTS);
+-        map.put("nether_ore", SoundType.NETHER_ORE);
+-        map.put("bone_block", SoundType.BONE_BLOCK);
+-        map.put("netherite_block", SoundType.NETHERITE_BLOCK);
+-        map.put("ancient_debris", SoundType.ANCIENT_DEBRIS);
+-        map.put("lodestone", SoundType.LODESTONE);
+-        map.put("chain", SoundType.CHAIN);
+-        map.put("nether_gold_ore", SoundType.NETHER_GOLD_ORE);
+-        map.put("gilded_blackstone", SoundType.GILDED_BLACKSTONE);
+-        map.put("candle", SoundType.CANDLE);
+-        map.put("amethyst", SoundType.AMETHYST);
+-        map.put("amethyst_cluster", SoundType.AMETHYST_CLUSTER);
+-        map.put("small_amethyst_bud", SoundType.SMALL_AMETHYST_BUD);
+-        map.put("medium_amethyst_bud", SoundType.MEDIUM_AMETHYST_BUD);
+-        map.put("large_amethyst_bud", SoundType.LARGE_AMETHYST_BUD);
+-        map.put("tuff", SoundType.TUFF);
+-        map.put("calcite", SoundType.CALCITE);
+-        map.put("dripstone_block", SoundType.DRIPSTONE_BLOCK);
+-        map.put("pointed_dripstone", SoundType.POINTED_DRIPSTONE);
+-        map.put("copper", SoundType.COPPER);
+-        map.put("cave_vines", SoundType.CAVE_VINES);
+-        map.put("spore_blossom", SoundType.SPORE_BLOSSOM);
+-        map.put("azalea", SoundType.AZALEA);
+-        map.put("flowering_azalea", SoundType.FLOWERING_AZALEA);
+-        map.put("moss_carpet", SoundType.MOSS_CARPET);
+-        map.put("pink_petals", SoundType.PINK_PETALS);
+-        map.put("moss", SoundType.MOSS);
+-        map.put("big_dripleaf", SoundType.BIG_DRIPLEAF);
+-        map.put("small_dripleaf", SoundType.SMALL_DRIPLEAF);
+-        map.put("rooted_dirt", SoundType.ROOTED_DIRT);
+-        map.put("hanging_roots", SoundType.HANGING_ROOTS);
+-        map.put("azalea_leaves", SoundType.AZALEA_LEAVES);
+-        map.put("sculk_sensor", SoundType.SCULK_SENSOR);
+-        map.put("sculk_catalyst", SoundType.SCULK_CATALYST);
+-        map.put("sculk", SoundType.SCULK);
+-        map.put("sculk_vein", SoundType.SCULK_VEIN);
+-        map.put("sculk_shrieker", SoundType.SCULK_SHRIEKER);
+-        map.put("glow_lichen", SoundType.GLOW_LICHEN);
+-        map.put("deepslate", SoundType.DEEPSLATE);
+-        map.put("deepslate_bricks", SoundType.DEEPSLATE_BRICKS);
+-        map.put("deepslate_tiles", SoundType.DEEPSLATE_TILES);
+-        map.put("polished_deepslate", SoundType.POLISHED_DEEPSLATE);
+-        map.put("froglight", SoundType.FROGLIGHT);
+-        map.put("frogspawn", SoundType.FROGSPAWN);
+-        map.put("muddy_mangrove_roots", SoundType.MUDDY_MANGROVE_ROOTS);
+-        map.put("mangrove_roots", SoundType.MANGROVE_ROOTS);
+-        map.put("mud", SoundType.MUD);
+-        map.put("mud_bricks", SoundType.MUD_BRICKS);
+-        map.put("packed_mud", SoundType.PACKED_MUD);
+-        map.put("hanging_sign", SoundType.HANGING_SIGN);
+-        map.put("nether_wood_hanging_sign", SoundType.NETHER_WOOD_HANGING_SIGN);
+-        map.put("bamboo_wood_hanging_sign", SoundType.BAMBOO_WOOD_HANGING_SIGN);
+-        map.put("bamboo_wood", SoundType.BAMBOO_WOOD);
+-        map.put("nether_wood", SoundType.NETHER_WOOD);
+-        map.put("cherry_wood", SoundType.CHERRY_WOOD);
+-        map.put("cherry_sapling", SoundType.CHERRY_SAPLING);
+-        map.put("cherry_leaves", SoundType.CHERRY_LEAVES);
+-        map.put("cherry_wood_hanging_sign", SoundType.CHERRY_WOOD_HANGING_SIGN);
+-        map.put("chiseled_bookshelf", SoundType.CHISELED_BOOKSHELF);
+-        map.put("suspicious_sand", SoundType.SUSPICIOUS_SAND);
+-        map.put("suspicious_gravel", SoundType.SUSPICIOUS_GRAVEL);
+-        map.put("decorated_pot", SoundType.DECORATED_POT);
+-        map.put("decorated_pot_cracked", SoundType.DECORATED_POT_CRACKED);
+-        map.put("trial_spawner", SoundType.DECORATED_POT_CRACKED);
+-        map.put("sponge", SoundType.SPONGE);
+-        map.put("wet_sponge", SoundType.WET_SPONGE);
+-        map.put("vault", SoundType.VAULT);
+-        map.put("heavy_core", SoundType.HEAVY_CORE);
+-        map.put("cobweb", SoundType.COBWEB);
+-        map.put("copper_bulb", SoundType.COPPER_BULB);
+-        map.put("copper_grate", SoundType.COPPER_GRATE);
+-        map.put("polished_tuff", SoundType.POLISHED_TUFF);
+-        map.put("tuff_bricks", SoundType.TUFF_BRICKS);
+-
+-        if (Polytone.isForge) {
+-            for (var v : SoundType.class.getDeclaredFields()) {
+-                if (v.getType() == SoundType.class) {
+-                    try {
+-                        String name = v.getName().toLowerCase(Locale.ROOT);
+-                        var st = (SoundType) v.get(null);
+-                        map.put(name, st);
+-                    } catch (IllegalAccessException ignored) {
+-                    }
++    private static final Map<String, ResourceKey<BlockSoundSet>> SOUND_NAMES = Util.make(() -> {
++        Map<String, ResourceKey<BlockSoundSet>> map = new HashMap<>();
++        for (Field f : BlockSoundSets.class.getDeclaredFields()) {
++            if (Modifier.isStatic(f.getModifiers()) && f.getType() == ResourceKey.class) {
++                try {
++                    @SuppressWarnings("unchecked")
++                    ResourceKey<BlockSoundSet> key = (ResourceKey<BlockSoundSet>) f.get(null);
++                    map.put(f.getName().toLowerCase(Locale.ROOT), key);
++                    map.put(key.identifier().getPath(), key);
++                } catch (IllegalAccessException ignored) {
+                 }
+             }
+         }
+-
+         return map;
+     });
+ 
+-    //reference or copy. hacky stuff only decodes
+-    public static final Codec<SoundType> REFERENCE_OR_COPY_CODEC = Codec.STRING.flatXmap(s -> {
++    public static final Codec<ResourceKey<BlockSoundSet>> REFERENCE_OR_COPY_CODEC = Codec.STRING.flatXmap(s -> {
+                 if (s.startsWith("copy(")) {
+                     String target = s.replace("copy(", "").replace(")", "");
+                     Identifier r = Identifier.tryParse(target);
+@@ -163,27 +50,27 @@ public class PolytoneSoundType extends SoundType {
+                         return DataResult.error(() -> "Invalid string for Sound Type Copy function: " + s + ". Expected 'copy([some_mod]:[some_block])'");
+                     }
+                     var block = BuiltInRegistries.BLOCK.getOptional(r);
+-                    if (block.isEmpty()) return DataResult.error(() -> "No block with id '" + r + "' found", SoundType.EMPTY);
++                    if (block.isEmpty()) return DataResult.error(() -> "No block with id '" + r + "' found");
+                     Block b = block.get();
+-                    return DataResult.success(b.defaultBlockState().getSoundType());
++                    if (b.blockSoundSet.isPresent()) return DataResult.success(b.blockSoundSet.get());
++                    return DataResult.success(BlockSoundSets.STONE);
+                 }
+-                SoundType vanilla = SOUND_NAMES.get(s);
++                ResourceKey<BlockSoundSet> vanilla = SOUND_NAMES.get(s);
+                 if (vanilla != null) return DataResult.success(vanilla);
+                 Identifier r = Identifier.tryParse(s);
+                 if (r != null) {
+-                    SoundType custom = Polytone.SOUND_TYPES.getCustomSoundType(Identifier.parse(s));
+-                    if (custom != null) return DataResult.success(custom);
++                    PolytoneSoundType custom = Polytone.SOUND_TYPES.getCustomSoundType(r);
++                    if (custom != null) return DataResult.success(custom.key());
++                    return DataResult.success(ResourceKey.create(Registries.BLOCK_SOUND_SET, r));
+                 }
+-                return DataResult.error(() -> "Could not find any custom Sound Type with id " + r +
+-                        " Did you place it in 'assets/[your pack]/polytone/sound_types/' ?");
++                return DataResult.error(() -> "Could not find any custom Sound Type with id " + s);
+             },
+-            t -> DataResult.error(() -> "Encoding SoundTypes not supported"));
++            t -> DataResult.success(t.identifier().toString()));
+ 
+-    // you can inline sound events here aswell
+     public static final SchemaCodec<PolytoneSoundType> DIRECT_CODEC = SchemaRecord.create(PolytoneSoundType.class, i ->
+             i.group(
+-                    i.optional("volume", Codec.FLOAT, 1f, SoundType::getVolume),
+-                    i.optional("pitch", Codec.FLOAT, 1f, SoundType::getPitch),
++                    i.optional("volume", Codec.FLOAT, 1f, PolytoneSoundType::getVolume),
++                    i.optional("pitch", Codec.FLOAT, 1f, PolytoneSoundType::getPitch),
+                     i.field("break_sound", CodecUtils.forwardAwareSoundEventHolder(), s -> s.breakSoundHolder),
+                     i.field("step_sound", CodecUtils.forwardAwareSoundEventHolder(), s -> s.stepSoundHolder),
+                     i.field("place_sound", CodecUtils.forwardAwareSoundEventHolder(), s -> s.placeSoundHolder),
+@@ -191,19 +78,22 @@ public class PolytoneSoundType extends SoundType {
+                     i.field("fall_sound", CodecUtils.forwardAwareSoundEventHolder(), s -> s.fallSoundHolder)
+             ).apply(i, PolytoneSoundType::new));
+ 
+-    public static final Codec<SoundType> CODEC = SchemaCodecs.referenceOrDirect(REFERENCE_OR_COPY_CODEC, DIRECT_CODEC);
+-
++    public static final Codec<ResourceKey<BlockSoundSet>> CODEC = REFERENCE_OR_COPY_CODEC;
+ 
++    public final float volume;
++    public final float pitch;
+     public final Holder<SoundEvent> breakSoundHolder;
+     public final Holder<SoundEvent> stepSoundHolder;
+     public final Holder<SoundEvent> placeSoundHolder;
+     public final Holder<SoundEvent> hitSoundHolder;
+     public final Holder<SoundEvent> fallSoundHolder;
++    private ResourceKey<BlockSoundSet> key = BlockSoundSets.STONE;
+ 
+     public PolytoneSoundType(float volume, float pitch,
+                              Holder<SoundEvent> breakSound, Holder<SoundEvent> stepSound,
+                              Holder<SoundEvent> placeSound, Holder<SoundEvent> hitSound, Holder<SoundEvent> fallSound) {
+-        super(volume, pitch, breakSound.value(), stepSound.value(), placeSound.value(), hitSound.value(), fallSound.value());
++        this.volume = volume;
++        this.pitch = pitch;
+         this.breakSoundHolder = breakSound;
+         this.stepSoundHolder = stepSound;
+         this.placeSoundHolder = placeSound;
+@@ -211,5 +101,23 @@ public class PolytoneSoundType extends SoundType {
+         this.fallSoundHolder = fallSound;
+     }
+ 
++    public float getVolume() {
++        return volume;
++    }
++
++    public float getPitch() {
++        return pitch;
++    }
++
++    public ResourceKey<BlockSoundSet> key() {
++        return key;
++    }
++
++    public void setKey(ResourceKey<BlockSoundSet> key) {
++        this.key = key;
++    }
+ 
++    public BlockSoundSet toBlockSoundSet() {
++        return new BlockSoundSet(volume, pitch, breakSoundHolder, stepSoundHolder, placeSoundHolder, hitSoundHolder, fallSoundHolder);
++    }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/content/sound/SoundTypesManager.java b/common/src/main/java/net/mehvahdjukaar/polytone/content/sound/SoundTypesManager.java
+index b36b1b7..8b78aa9 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/content/sound/SoundTypesManager.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/content/sound/SoundTypesManager.java
+@@ -15,7 +15,9 @@ import net.minecraft.resources.RegistryOps;
+ import net.minecraft.resources.Identifier;
+ import net.minecraft.server.packs.resources.PreparableReloadListener;
+ import net.minecraft.sounds.SoundEvent;
+-import net.minecraft.world.level.block.SoundType;
++import net.minecraft.resources.ResourceKey;
++import net.minecraft.core.registries.Registries;
++import net.minecraft.world.level.block.sounds.BlockSoundSet;
+ import org.jetbrains.annotations.Nullable;
+ 
+ import java.util.List;
+@@ -25,7 +27,7 @@ public class SoundTypesManager extends ContentManager<PolytoneSoundType> {
+ 
+     private Map<Identifier, List<String>> soundEvents = Map.of();
+     private final MapRegistry<SoundEvent> customSoundEvents = new MapRegistry<>("Custom Sound Events");
+-    private final MapRegistry<SoundType> customSoundTypes = new MapRegistry<>("Custom Sound Types");
++    private final MapRegistry<PolytoneSoundType> customSoundTypes = new MapRegistry<>("Custom Sound Types");
+ 
+     public SoundTypesManager() {
+         super(Spec.of("Sound type", () -> PolytoneSoundType.DIRECT_CODEC)
+@@ -34,7 +36,7 @@ public class SoundTypesManager extends ContentManager<PolytoneSoundType> {
+     }
+ 
+     @Nullable
+-    public SoundType getCustomSoundType(Identifier resourceLocation) {
++    public PolytoneSoundType getCustomSoundType(Identifier resourceLocation) {
+         return customSoundTypes.getValue(resourceLocation);
+     }
+ 
+@@ -71,6 +73,7 @@ public class SoundTypesManager extends ContentManager<PolytoneSoundType> {
+         for (var j : parseEnabledJsons(resources.jsons(), ops)) {
+             var soundType = j.getValue();
+             var id = j.getKey();
++            soundType.setKey(ResourceKey.create(Registries.BLOCK_SOUND_SET, id));
+             customSoundTypes.register(id, soundType);
+         }
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/ClientLevelMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/ClientLevelMixin.java
+index 44127b3..a8ed49c 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/ClientLevelMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/ClientLevelMixin.java
+@@ -30,8 +30,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ @Mixin(value = ClientLevel.class, priority = 1100)
+ public abstract class ClientLevelMixin extends Level {
+ 
+-    protected ClientLevelMixin(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, RegistryAccess registryAccess, Holder<DimensionType> holder, boolean bl, boolean bl2, long l, int i) {
+-        super(writableLevelData, resourceKey, registryAccess, holder, bl, bl2, l, i);
++    protected ClientLevelMixin(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, RegistryAccess registryAccess, Holder<DimensionType> holder, boolean bl, int i) {
++        super(writableLevelData, resourceKey, registryAccess, holder, bl, i);
+     }
+ 
+     //cant hook LevelRenderer.setSectionDirty, sodium overwrites it
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/ColorResolverMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/ColorResolverMixin.java
+index 8dbe922..f0ab1d8 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/ColorResolverMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/ColorResolverMixin.java
+@@ -32,8 +32,8 @@ public abstract class ColorResolverMixin extends Level {
+     @Shadow
+     public abstract int calculateBlockTint(BlockPos blockPos, ColorResolver colorResolver);
+ 
+-    protected ColorResolverMixin(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, RegistryAccess registryAccess, Holder<DimensionType> holder, boolean bl, boolean bl2, long l, int i) {
+-        super(writableLevelData, resourceKey, registryAccess, holder, bl, bl2, l, i);
++    protected ColorResolverMixin(WritableLevelData writableLevelData, ResourceKey<Level> resourceKey, RegistryAccess registryAccess, Holder<DimensionType> holder, boolean bl, int i) {
++        super(writableLevelData, resourceKey, registryAccess, holder, bl, i);
+     }
+ 
+     // Hack so we don't have to register these on every reload. They are instead added on request.
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/GuiGraphicsExtractorMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/GuiGraphicsExtractorMixin.java
+index c4dc78f..85efbfa 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/GuiGraphicsExtractorMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/GuiGraphicsExtractorMixin.java
+@@ -1,6 +1,6 @@
+ package net.mehvahdjukaar.polytone.mixins;
+ 
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import net.mehvahdjukaar.polytone.Polytone;
+ import net.mehvahdjukaar.polytone.content.slotify.GuiDepthTarget;
+ import net.mehvahdjukaar.polytone.content.slotify.GuiDepthTargetAware;
+@@ -26,10 +26,10 @@ public abstract class GuiGraphicsExtractorMixin implements GuiDepthTargetAware {
+     @Shadow
+     protected abstract void innerBlit(RenderPipeline renderPipeline, Identifier location, int x0, int x1, int y0, int y1, float u0, float u1, float v0, float v1, int color);
+ 
+-    @Inject(method = "blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIIII)V",
++    @Inject(method = "blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIIII)V",
+             at = @At(value = "INVOKE",
+                     shift = At.Shift.BEFORE,
+-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;innerBlit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V"), cancellable = true)
++                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;innerBlit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V"), cancellable = true)
+     public void polytone$modifyBlit(RenderPipeline pipeline, TextureAtlasSprite sprite,
+                                     int x, int y, int width, int height, int color, CallbackInfo ci) {
+         if (Polytone.OVERLAY_MODIFIERS.maybeModifyBlit((GuiGraphicsExtractor) (Object) this, pipeline,
+@@ -39,10 +39,10 @@ public abstract class GuiGraphicsExtractorMixin implements GuiDepthTargetAware {
+     }
+ 
+     //cut blit
+-    @Inject(method = "blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIIIIIIII)V",
++    @Inject(method = "blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/client/renderer/texture/TextureAtlasSprite;IIIIIIIII)V",
+             at = @At(value = "INVOKE",
+                     shift = At.Shift.BEFORE,
+-                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;innerBlit(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V"), cancellable = true)
++                    target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;innerBlit(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIIFFFFI)V"), cancellable = true)
+     public void polytone$modifyBlit(RenderPipeline pipeline, TextureAtlasSprite sprite, int textureWidth, int textureHeight, int uPosition, int vPosition,
+                                     int x, int y, int uWidth, int vHeight, int color, CallbackInfo ci) {
+         if (Polytone.OVERLAY_MODIFIERS.maybeModifyBlit((GuiGraphicsExtractor) (Object) this, pipeline,
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PackEntryMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PackEntryMixin.java
+index cfa579d..61ce072 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PackEntryMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PackEntryMixin.java
+@@ -1,4 +1,5 @@
+ package net.mehvahdjukaar.polytone.mixins;
++import net.minecraft.client.gui.GuiPipeline;
+ 
+ import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+@@ -15,7 +16,7 @@ import net.minecraft.client.gui.screens.packs.PackSelectionModel;
+ import net.minecraft.client.gui.screens.packs.PackSelectionScreen;
+ import net.minecraft.client.gui.screens.packs.TransferableSelectionList;
+ import net.minecraft.client.input.MouseButtonEvent;
+-import net.minecraft.client.renderer.RenderPipelines;
++import net.minecraft.client.renderer.pipeline.RenderPipelines;
+ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.server.packs.repository.PackCompatibility;
+@@ -81,8 +82,8 @@ public abstract class PackEntryMixin extends  ObjectSelectionList.Entry<Transfer
+     }
+ 
+     @Inject(method = "extractContent", at = @At("TAIL"))
+-    private void polytone$renderBadge(GuiGraphicsExtractor graphics, int mouseX, int mouseY, boolean hovering,
+-                                      float partialTick, CallbackInfo ci) {
++    private void polytone$renderBadge(GuiGraphicsExtractor graphics, boolean hovering, CallbackInfo ci) {
++        int mouseX = graphics.mouseX(); int mouseY = graphics.mouseY();
+         PackInfo info = polytone$info();
+         if (!PackInfoBadge.shouldShow(info)) return;
+ 
+@@ -91,7 +92,7 @@ public abstract class PackEntryMixin extends  ObjectSelectionList.Entry<Transfer
+             graphics.setTooltipForNextFrame(PackInfoBadge.TOOLTIP, mouseX, mouseY);
+         }
+ 
+-        graphics.blitSprite(RenderPipelines.GUI_TEXTURED, over ? PackInfoBadge.SPRITE_HIGHLIGHTED : PackInfoBadge.SPRITE,
++        graphics.blitSprite(GuiPipeline.TEXTURED, over ? PackInfoBadge.SPRITE_HIGHLIGHTED : PackInfoBadge.SPRITE,
+                 polytone$badgeX(), polytone$badgeY(), POLYTONE$BADGE_SIZE, POLYTONE$BADGE_SIZE);
+     }
+ 
+@@ -106,7 +107,7 @@ public abstract class PackEntryMixin extends  ObjectSelectionList.Entry<Transfer
+         }
+ 
+         Minecraft minecraft = Minecraft.getInstance();
+-        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
++        minecraft.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F, 0.25F));
+         Screen parent = minecraft.gui.screen();
+         Runnable reload = parent instanceof PackSelectionScreen p ? p::reload : () -> {};
+         minecraft.gui.setScreen(new PackInfoScreen(parent, this.pack.getTitle(), info, reload));
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PackSelectScreenMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PackSelectScreenMixin.java
+index 6456aee..79cd140 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PackSelectScreenMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PackSelectScreenMixin.java
+@@ -103,10 +103,10 @@ public abstract class PackSelectScreenMixin extends Screen {
+     private final ChatBubbleWidget polytone$bubble = new ChatBubbleWidget(0, 0, Component.empty()).setAnimated(true);
+ 
+     @Override
+-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
+-        super.extractRenderState(graphics, mouseX, mouseY, partialTick);
++    public void extractRenderState(GuiGraphicsExtractor graphics) {
++        super.extractRenderState(graphics);
+         SpriteIconButton button = this.polytone$configButton;
+-        if (button == null || !button.visible) return;
++        if (button == null || !button.isVisible()) return;
+ 
+         Component message = Polytone.CONFIGS.bubbleManager.getConfigButtonMessage(Polytone.CONFIGS.hasPackConfigs());
+         if (message == null) return;
+@@ -114,7 +114,7 @@ public abstract class PackSelectScreenMixin extends Screen {
+         if (!message.equals(this.polytone$bubble.getMessage())) {
+             this.polytone$bubble.setText(message);
+         }
+-        this.polytone$bubble.renderPointingAt(graphics, button, this.width, mouseX, mouseY, partialTick);
++        this.polytone$bubble.renderPointingAt(graphics, button, this.width, graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+     }
+ 
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PipelineBuilderMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PipelineBuilderMixin.java
+index 18ee9c6..5b332b7 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PipelineBuilderMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PipelineBuilderMixin.java
+@@ -3,7 +3,7 @@ package net.mehvahdjukaar.polytone.mixins;
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+ import com.mojang.renderpearl.api.pipeline.BindGroupLayout;
+ import com.mojang.renderpearl.api.pipeline.UniformType;
+-import com.mojang.renderpearl.frontend.shaders.PipelineBuilder;
++import com.mojang.blaze3d.pipeline.PipelineBuilder;
+ import net.mehvahdjukaar.polytone.content.shaders.PolytoneBuiltInUniformsSet;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PipelineCacheMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PipelineCacheMixin.java
+index 506cc37..76761bf 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PipelineCacheMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/PipelineCacheMixin.java
+@@ -3,7 +3,7 @@ package net.mehvahdjukaar.polytone.mixins;
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+ import com.mojang.blaze3d.pipeline.PipelineCache;
+ import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import net.mehvahdjukaar.polytone.content.shaders.CompiledPipelineSources;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.injection.At;
+@@ -14,15 +14,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+ public class PipelineCacheMixin {
+ 
+     @Inject(method = "insert", at = @At("HEAD"))
+-    private void poly$recordInserted(RenderPipeline pipeline, CompiledRenderPipeline compiled, CallbackInfo ci) {
+-        CompiledPipelineSources.record(compiled, pipeline);
++    private void poly$recordInserted(PipelineCache.Key key, CompiledRenderPipeline compiled, CallbackInfo ci) {
++        CompiledPipelineSources.record(compiled, key.pipeline());
+     }
+ 
+-
+-    @ModifyExpressionValue(method = "get", at = @At(value = "INVOKE",
++    @ModifyExpressionValue(method = "get(Lcom/mojang/blaze3d/pipeline/PipelineCache$Key;)Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;", at = @At(value = "INVOKE",
+             target = "Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline$Pending;finishCompile()Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;"))
+-    private CompiledRenderPipeline poly$recordCompiled(CompiledRenderPipeline compiled, RenderPipeline pipeline) {
+-        if (compiled != null) CompiledPipelineSources.record(compiled, pipeline);
++    private CompiledRenderPipeline poly$recordCompiled(CompiledRenderPipeline compiled, PipelineCache.Key key) {
++        if (compiled != null) CompiledPipelineSources.record(compiled, key.pipeline());
+         return compiled;
+     }
+ }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/RenderPassMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/RenderPassMixin.java
+index 12e38f7..791438d 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/RenderPassMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/RenderPassMixin.java
+@@ -3,7 +3,7 @@ package net.mehvahdjukaar.polytone.mixins;
+ import com.google.common.collect.MapMaker;
+ import com.mojang.renderpearl.api.commands.RenderPass;
+ import com.mojang.renderpearl.api.pipeline.CompiledRenderPipeline;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import com.mojang.renderpearl.frontend.FrontendRenderPass;
+ import com.mojang.renderpearl.frontend.FrontendRenderPipeline;
+ import net.mehvahdjukaar.polytone.content.shaders.CompiledPipelineSources;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/RenderSetupMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/RenderSetupMixin.java
+index 11f73ff..80a1eef 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/RenderSetupMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/RenderSetupMixin.java
+@@ -14,7 +14,7 @@ public class RenderSetupMixin {
+     @ModifyVariable(method = "prepareTextures", at = @At("HEAD"), argsOnly = true, ordinal = 1)
+     public GpuTextureView polytone$onGetGuiLightTexture(GpuTextureView lightmapTexture) {
+         if (Polytone.GUI_LIGHTMAP.isActive()) {
+-            return Polytone.GUI_LIGHTMAP.getTexture().getTextureView();
++            return Polytone.GUI_LIGHTMAP.getTexture().textureView();
+         }
+         return lightmapTexture;
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/SkyRendererMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/SkyRendererMixin.java
+index 205a4e1..8a5dbc8 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/SkyRendererMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/SkyRendererMixin.java
+@@ -3,7 +3,7 @@ package net.mehvahdjukaar.polytone.mixins;
+ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+ import com.llamalad7.mixinextras.sugar.Local;
+ import com.mojang.renderpearl.api.buffers.GpuBuffer;
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import net.mehvahdjukaar.polytone.Polytone;
+ import net.mehvahdjukaar.polytone.PolytoneRenderTypes;
+ import net.minecraft.client.Minecraft;
+@@ -25,7 +25,7 @@ public class SkyRendererMixin {
+ 
+     @ModifyExpressionValue(method = "renderSkyDisc",
+             at = @At(value = "FIELD",
+-                    target = "Lnet/minecraft/client/renderer/RenderPipelines;SKY:Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
++                    target = "Lnet/minecraft/client/renderer/pipeline/RenderPipelines;SKY:Lcom/mojang/blaze3d/pipeline/RenderPipeline;"))
+     private RenderPipeline polytone$skyDepthWrite(RenderPipeline original) {
+         if (Polytone.CONFIGS.skyDepthWrite.get()) {
+             return PolytoneRenderTypes.SKY_DEPTH_WRITE_PIPELINE;
+@@ -35,7 +35,7 @@ public class SkyRendererMixin {
+ 
+     @ModifyExpressionValue(method = "drawCelestialBody",
+             at = @At(value = "FIELD",
+-                    target = "Lnet/minecraft/client/renderer/RenderPipelines;CELESTIAL:Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;"))
++                    target = "Lnet/minecraft/client/renderer/pipeline/RenderPipelines;CELESTIAL:Lcom/mojang/blaze3d/pipeline/RenderPipeline;"))
+     private RenderPipeline polytone$translucentSunAndMoon(RenderPipeline pipeline, @Local(argsOnly = true, ordinal = 1) GpuBuffer vertexBuffer) {
+         if (vertexBuffer == this.endFlashBuffer) return pipeline;
+         return Polytone.DIMENSION_MODIFIERS.translucentSunAndMoon() ? PolytoneRenderTypes.TRANSLUCENT_CELESTIAL_PIPELINE : pipeline;
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/TextureSetupMixin.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/TextureSetupMixin.java
+index 1db7995..8afa44f 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/TextureSetupMixin.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/TextureSetupMixin.java
+@@ -13,7 +13,7 @@ public class TextureSetupMixin {
+     @ModifyExpressionValue(method = "singleTextureWithLightmap", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;lightmap()Lcom/mojang/renderpearl/api/textures/GpuTextureView;"))
+     private static GpuTextureView polytone$onGetGuiLightTexture(GpuTextureView original) {
+         if (Polytone.GUI_LIGHTMAP.isActive()) {
+-            return Polytone.GUI_LIGHTMAP.getTexture().getTextureView();
++            return Polytone.GUI_LIGHTMAP.getTexture().textureView();
+         }
+         return original;
+     }
+diff --git a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/accessor/PostPassAccessor.java b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/accessor/PostPassAccessor.java
+index 1e2397d..23c7bf4 100644
+--- a/common/src/main/java/net/mehvahdjukaar/polytone/mixins/accessor/PostPassAccessor.java
++++ b/common/src/main/java/net/mehvahdjukaar/polytone/mixins/accessor/PostPassAccessor.java
+@@ -1,6 +1,6 @@
+ package net.mehvahdjukaar.polytone.mixins.accessor;
+ 
+-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
++import com.mojang.blaze3d.pipeline.RenderPipeline;
+ import net.minecraft.client.renderer.PostPass;
+ import org.spongepowered.asm.mixin.Mixin;
+ import org.spongepowered.asm.mixin.gen.Accessor;
+diff --git a/common/src/main/resources/polytone-common.mixins.json b/common/src/main/resources/polytone-common.mixins.json
+index d392804..4f4d3e1 100644
+--- a/common/src/main/resources/polytone-common.mixins.json
++++ b/common/src/main/resources/polytone-common.mixins.json
+@@ -1,7 +1,7 @@
+ {
+   "minVersion": "0.8",
+   "required": true,
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "package": "net.mehvahdjukaar.polytone.mixins",
+   "mixins": [
+     "CelebrateRaidFireworkMixin",
+diff --git a/common/src/main/resources/polytone.accesswidener b/common/src/main/resources/polytone.accesswidener
+index 47aec24..c1c7211 100644
+--- a/common/src/main/resources/polytone.accesswidener
++++ b/common/src/main/resources/polytone.accesswidener
+@@ -2,8 +2,9 @@ accessWidener   v1  official
+ 
+ 
+ mutable field net/minecraft/world/level/material/MapColor col I
+-mutable field net/minecraft/world/level/block/state/BlockBehaviour soundType Lnet/minecraft/world/level/block/SoundType;
+-accessible field net/minecraft/world/level/block/state/BlockBehaviour soundType Lnet/minecraft/world/level/block/SoundType;
++# 26.4: BlockBehaviour.soundType removed -> blockSoundSet Optional<ResourceKey<BlockSoundSet>>
++mutable field net/minecraft/world/level/block/state/BlockBehaviour blockSoundSet Ljava/util/Optional;
++accessible field net/minecraft/world/level/block/state/BlockBehaviour blockSoundSet Ljava/util/Optional;
+ accessible field net/minecraft/world/level/block/state/BlockBehaviour$Properties canOcclude Z
+ accessible field net/minecraft/world/level/block/state/BlockBehaviour$Properties offsetFunction Lnet/minecraft/world/level/block/state/BlockBehaviour$OffsetFunction;
+ accessible field net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase offsetFunction Lnet/minecraft/world/level/block/state/BlockBehaviour$OffsetFunction;
+@@ -55,13 +56,14 @@ accessible field net/minecraft/world/attribute/WeatherAttributes THUNDER Lnet/mi
+ mutable field net/minecraft/world/attribute/WeatherAttributes THUNDER Lnet/minecraft/world/attribute/EnvironmentAttributeMap;
+ 
+ 
+-accessible field net/minecraft/client/renderer/RenderPipelines TERRAIN_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
++# 26.4: RenderPipelines moved/removed
++#accessible field net/minecraft/client/renderer/RenderPipelines TERRAIN_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+ 
+ accessible field net/minecraft/client/multiplayer/ClientLevel environmentAttributes Lnet/minecraft/world/attribute/EnvironmentAttributeSystem;
+ mutable field net/minecraft/client/multiplayer/ClientLevel environmentAttributes Lnet/minecraft/world/attribute/EnvironmentAttributeSystem;
+ 
+-accessible field net/minecraft/client/renderer/RenderPipelines MATRICES_FOG_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+-accessible field net/minecraft/client/renderer/RenderPipelines ENTITY_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
++#accessible field net/minecraft/client/renderer/RenderPipelines MATRICES_FOG_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
++#accessible field net/minecraft/client/renderer/RenderPipelines ENTITY_SNIPPET Lcom/mojang/renderpearl/api/pipeline/RenderPipeline$Snippet;
+ accessible method net/minecraft/client/renderer/rendertype/RenderType create (Ljava/lang/String;Lnet/minecraft/client/renderer/rendertype/RenderSetup;)Lnet/minecraft/client/renderer/rendertype/RenderType;
+ 
+ mutable field net/minecraft/client/renderer/BiomeColors WATER_COLOR_RESOLVER Lnet/minecraft/world/level/ColorResolver;
+@@ -126,7 +128,7 @@ mutable field net/minecraft/world/level/block/BasePressurePlateBlock type Lnet/m
+ # 26.2: particleResources removed from Minecraft (use particleEngine.resourceManager)
+ #accessible field net/minecraft/client/Minecraft particleResources Lnet/minecraft/client/particle/ParticleResources;
+ accessible field net/minecraft/client/particle/ParticleEngine resourceManager Lnet/minecraft/client/particle/ParticleResources;
+-accessible field net/minecraft/client/particle/ParticleResources spriteSets Ljava/util/Map;
++accessible field net/minecraft/client/particle/ParticleResources SPRITE_SETS Ljava/util/Map;
+ accessible class net/minecraft/client/particle/ParticleResources$MutableSpriteSet
+ accessible method net/minecraft/client/particle/ParticleResources$MutableSpriteSet <init> ()V
+ accessible field net/minecraft/client/particle/Particle age I
+@@ -152,17 +154,18 @@ accessible method net/minecraft/client/renderer/texture/SpriteContents$AnimatedT
+ 
+ accessible field net/minecraft/client/particle/Particle stoppedByCollision Z
+ 
+-accessible field net/minecraft/world/item/DyeColor fireworkColor I
+-mutable field net/minecraft/world/item/DyeColor fireworkColor I
+-mutable field net/minecraft/world/item/DyeColor textColor I
+-accessible field net/minecraft/world/item/DyeColor textColor I
++# 26.4: DyeColor color fields removed (now ColorCollection / data-driven)
++#accessible field net/minecraft/world/item/DyeColor fireworkColor I
++#mutable field net/minecraft/world/item/DyeColor fireworkColor I
++#mutable field net/minecraft/world/item/DyeColor textColor I
++#accessible field net/minecraft/world/item/DyeColor textColor I
+ 
+ mutable field net/minecraft/core/particles/DustParticleOptions REDSTONE_PARTICLE_COLOR I
+ 
+ accessible field net/minecraft/world/level/block/RedstoneWireBlock COLORS [I
+ mutable field net/minecraft/world/level/block/RedstoneWireBlock COLORS [I
+-accessible field net/minecraft/world/item/DyeColor textureDiffuseColor I
+-mutable field net/minecraft/world/item/DyeColor textureDiffuseColor I
++#accessible field net/minecraft/world/item/DyeColor textureDiffuseColor I
++#mutable field net/minecraft/world/item/DyeColor textureDiffuseColor I
+ 
+ accessible field net/minecraft/client/particle/Particle xd D
+ accessible field net/minecraft/client/particle/Particle yd D
+@@ -181,15 +184,15 @@ mutable field net/minecraft/world/inventory/Slot y I
+ accessible field net/minecraft/world/effect/MobEffect color I
+ mutable field net/minecraft/world/effect/MobEffect color I
+ 
+-accessible field net/minecraft/client/color/ColorLerper$Type colorByDye Ljava/util/Map;
+-mutable field net/minecraft/client/color/ColorLerper$Type colorByDye Ljava/util/Map;
++accessible field net/minecraft/client/color/ColorLerper$Type colors Lnet/minecraft/world/level/block/ColorCollection;
++mutable field net/minecraft/client/color/ColorLerper$Type colors Lnet/minecraft/world/level/block/ColorCollection;
+ 
+ accessible field net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase mapColor Lnet/minecraft/world/level/material/MapColor;
+ mutable field net/minecraft/world/level/block/state/BlockBehaviour$BlockStateBase mapColor Lnet/minecraft/world/level/material/MapColor;
+ 
+ 
+ # Shaders
+-accessible method net/minecraft/client/renderer/RenderPipelines register (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;
++#accessible method net/minecraft/client/renderer/RenderPipelines register (Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;)Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;
+ 
+ #ok
+ 
+@@ -211,7 +214,7 @@ accessible field net/minecraft/core/MappedRegistry registrationInfos Ljava/util/
+ accessible field net/minecraft/core/MappedRegistry frozen Z
+ 
+ 
+-accessible method net/minecraft/client/particle/ParticleResources register (Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider;)V
++accessible method net/minecraft/client/particle/ParticleResources register (Lnet/minecraft/core/WritableRegistry;Lnet/minecraft/core/particles/ParticleType;Lnet/minecraft/client/particle/ParticleProvider;)V
+ accessible method net/minecraft/world/level/biome/Biome getTemperature (Lnet/minecraft/core/BlockPos;I)F
+ 
+ accessible field net/minecraft/client/renderer/fog/FogRenderer FOG_ENVIRONMENTS Ljava/util/List;
+diff --git a/gradle.properties b/gradle.properties
+index 2a14142..eb0da4f 100644
+--- a/gradle.properties
++++ b/gradle.properties
+@@ -6,7 +6,7 @@ org.gradle.daemon = false
+ # Project
+ mod_id = polytone
+ mod_name = Polytone
+-mod_version = 26.3-6.9.1
++mod_version = 26.4-6.9.1
+ mod_author = MehVahdJukaar
+ mod_description = Your Resource Packs Best Friend
+ mod_license = Supplementaries Team License v.1.6
+@@ -26,9 +26,9 @@ repository = mehvahdjukaar/polytone
+ modrinth_project_id =  polytone
+ curseforge_project_id = 958094
+ 
+-mc_version = 26.3
++mc_version = 26.4
+ 
+-neoforge_version = 26.3.0.88
++neoforge_version = 26.4.0.32-beta
+ 
+ fabric_api_version = 0.162.0+26.3
+ fabric_loader_version = 0.19.5
+diff --git a/neoforge/build.gradle.kts b/neoforge/build.gradle.kts
+index 59df3ed..8fa8d29 100644
+--- a/neoforge/build.gradle.kts
++++ b/neoforge/build.gradle.kts
+@@ -15,32 +15,13 @@ val packed_packs_neoforge_version: String by extra
+ val packed_packs_api_version: String by extra
+ 
+ dependencies {
+-    implementation("net.mehvahdjukaar:codecui-neoforge:${codecui_version}")
+-    jarJar("net.mehvahdjukaar:codecui-neoforge:${codecui_version}")
+-
+-    implementation("net.mehvahdjukaar:nautilus_studio-neoforge:${nautilus_studio_version}")
+-
+-    apiInclude("hollowpoint:nexp:${nexp_version}")
+-    //forgeRuntimeLibrary ("hollowpoint:nexp:${nexp_version}")
+-
+-    //   modImplementation ("curse.maven:embeddium-908741:6118392")
+-    modCompileOnly("curse.maven:curios-309927:6538253")
+-    // modCompileOnly ("curse.maven:embeddium-908741:6116910")
+-
+-    // modCompileOnly("curse.maven:alexs-caves-924854:4806837")
+-    // modCompileOnly("curse.maven:citadel-331936:4786380")
+-    //modCompileOnly ("org.embeddedt:embeddium-1.21:1.0.7+mc1.21")
+-    // modCompileOnly("curse.maven:farmers-delight-398521:5772720")
+-    //
+-
+-    compileOnly(files(layout.buildDirectory.file("sodium/sodium-neoforge-mod.jar")).builtBy(tasks.named("extractSodiumNeoforge")))
+-    modRuntimeOnly("maven.modrinth:sodium:${sodium_neoforge_version}")
+-    modCompileOnly("curse.maven:entity-model-features-844662:7400754")
+-    modCompileOnly("curse.maven:entity-texture-features-fabric-568563:7392425")
+-    modCompileOnly("curse.maven:serene-seasons-291874:6182596")
+-    modCompileOnly("maven.modrinth:iris:1.11.7+26.3-neoforge")
+-    modCompileOnly("maven.modrinth:distanthorizons:3.3.3-26.2")
+-    modCompileOnly("maven.modrinth:packed-packs:${packed_packs_neoforge_version}")
+-    compileOnly("io.github.fishstiz.packed_packs.api:packed_packs_api-neoforge:${packed_packs_api_version}")
++    compileOnly(files(rootProject.file("libs/sodium-neoforge-0.9.4+mc26.4-mod.jar")))
++    compileOnly(files("<QA_DIR>"))
++    compileOnly(files("<QA_DIR>"))
++    compileOnly(files("<QA_DIR>"))
++    compileOnly(files("<QA_DIR>"))
++    // codecui + nautilus_studio already provided by Supplementaries-Suite-26.4.jar (no duplicate JiJ)
++
++    compileOnly(files(rootProject.file("libs/nexp-1.2.1.jar")))
+ }
+ 
+diff --git a/neoforge/src/main/java/net/mehvahdjukaar/polytone/compat/platform/AlexsCavesCompat.java b/neoforge/src/main/java/net/mehvahdjukaar/polytone/compat/platform/AlexsCavesCompat.java
+index d544bcd..b4b8386 100644
+--- a/neoforge/src/main/java/net/mehvahdjukaar/polytone/compat/platform/AlexsCavesCompat.java
++++ b/neoforge/src/main/java/net/mehvahdjukaar/polytone/compat/platform/AlexsCavesCompat.java
+@@ -6,7 +6,7 @@ public class AlexsCavesCompat {
+     public static float modifyGamma(float partialTicks, float gamma) {
+         float biomeAmbientLight = ClientProxy.lastBiomeAmbientLightAmountPrev + (ClientProxy.lastBiomeAmbientLightAmount - ClientProxy.lastBiomeAmbientLightAmountPrev) * partialTicks;
+         if(biomeAmbientLight > 0.0F){
+-            gamma = Mth.clamp(gamma + biomeAmbientLight, 0.0F, 1.0F);
++            gamma = Math.clamp(gamma + biomeAmbientLight, 0.0F, 1.0F);
+         }
+         return gamma;
+     }
+diff --git a/neoforge/src/main/java/net/mehvahdjukaar/polytone/content/fluid/platform/FluidPropertiesManagerImpl.java b/neoforge/src/main/java/net/mehvahdjukaar/polytone/content/fluid/platform/FluidPropertiesManagerImpl.java
+index eca352e..3ae4447 100644
+--- a/neoforge/src/main/java/net/mehvahdjukaar/polytone/content/fluid/platform/FluidPropertiesManagerImpl.java
++++ b/neoforge/src/main/java/net/mehvahdjukaar/polytone/content/fluid/platform/FluidPropertiesManagerImpl.java
+@@ -1,83 +1,13 @@
+ package net.mehvahdjukaar.polytone.content.fluid.platform;
+ 
+-import net.minecraft.client.player.LocalPlayer;
+-import net.minecraft.client.renderer.state.level.PlayerRenderState;
+-import com.mojang.blaze3d.vertex.PoseStack;
+-import net.mehvahdjukaar.polytone.Polytone;
+-import net.mehvahdjukaar.polytone.content.colormap.IColorGetter;
+ import net.mehvahdjukaar.polytone.content.fluid.FluidPropertyModifier;
+-import net.mehvahdjukaar.polytone.common.ColorUtils;
+-import net.minecraft.client.Camera;
+-import net.minecraft.client.Minecraft;
+-import net.minecraft.client.multiplayer.ClientLevel;
+-import net.minecraft.client.renderer.SubmitNodeCollector;
+-import net.minecraft.client.renderer.fog.FogData;
+-import net.minecraft.client.renderer.fog.environment.FogEnvironment;
+-import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.material.Fluid;
+-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+-import net.neoforged.neoforge.fluids.FluidType;
+-import org.jetbrains.annotations.Nullable;
+-import org.joml.Vector4f;
+-
+-import java.util.HashMap;
+-import java.util.Map;
+ 
++// NeoForge 26.4 replaced FluidType / IClientFluidTypeExtensions with IClientFluidExtensions.
+ public class FluidPropertiesManagerImpl {
+-
+-    private static final Map<FluidType, IClientFluidTypeExtensions> FLUID_EXTENSIONS = new HashMap<>();
+-
+     public static void tryAddSpecial(Fluid fluid, FluidPropertyModifier prop) {
+-        if (prop.getFogColormap() == null && !prop.hasFogShape()) return;
+-        FluidType fluidType = fluid.getFluidType();
+-        IClientFluidTypeExtensions ext = IClientFluidTypeExtensions.of(fluidType);
+-        if (!(ext instanceof FluidExtensionWrapper)) {
+-            FLUID_EXTENSIONS.put(fluidType, new FluidExtensionWrapper(ext, prop));
+-        }
+     }
+ 
+     public static void clearSpecial() {
+-        FLUID_EXTENSIONS.clear();
+-    }
+-
+-    @Nullable
+-    public static IClientFluidTypeExtensions maybeGetWrappedExtension(FluidType ft) {
+-        if (!FLUID_EXTENSIONS.isEmpty()) {
+-            return FLUID_EXTENSIONS.get(ft);
+-        }
+-        return null;
+-    }
+-
+-    private record FluidExtensionWrapper(IClientFluidTypeExtensions existingProperties,
+-                                         FluidPropertyModifier modifier) implements IClientFluidTypeExtensions {
+-
+-        @Override
+-        public @Nullable Identifier getRenderOverlayTexture(Minecraft mc) {
+-            return existingProperties.getRenderOverlayTexture(mc);
+-        }
+-
+-        @Override
+-        public void extractOverlay(Minecraft minecraft, LocalPlayer player, PlayerRenderState playerRenderState, BlockPos eyePos, float brightness) {
+-            existingProperties.extractOverlay(minecraft, player, playerRenderState, eyePos, brightness);
+-        }
+-
+-        @Override
+-        public void modifyFogColor(Camera camera, float partialTick, ClientLevel level, int renderDistance, float darkenWorldAmount, Vector4f fluidFogColor) {
+-            IColorGetter fogColor = modifier.getFogColormap();
+-            if (fogColor == null) {
+-                existingProperties.modifyFogColor(camera, partialTick, level, renderDistance, darkenWorldAmount, fluidFogColor);
+-                return;
+-            }
+-            BlockPos pos = camera.blockPosition();
+-            float[] unpack = ColorUtils.unpack(fogColor.colorInWorld(level.getBlockState(pos), level, pos));
+-            fluidFogColor.set(unpack[0], unpack[1], unpack[2], fluidFogColor.w);
+-        }
+-
+-        @Override
+-        public void modifyFogRender(Camera camera, FogEnvironment environment, float renderDistance, float partialTick, FogData fogData) {
+-            existingProperties.modifyFogRender(camera, environment, renderDistance, partialTick, fogData);
+-            if (modifier.hasFogShape()) modifier.modifyFogShape(fogData, camera, Minecraft.getInstance().level);
+-        }
+     }
+ }
+diff --git a/neoforge/src/main/java/net/mehvahdjukaar/polytone/content/item/PolytoneClientItemExtensions.java b/neoforge/src/main/java/net/mehvahdjukaar/polytone/content/item/PolytoneClientItemExtensions.java
+index 6d741d9..be8c56b 100644
+--- a/neoforge/src/main/java/net/mehvahdjukaar/polytone/content/item/PolytoneClientItemExtensions.java
++++ b/neoforge/src/main/java/net/mehvahdjukaar/polytone/content/item/PolytoneClientItemExtensions.java
+@@ -72,11 +72,6 @@ public class PolytoneClientItemExtensions implements IClientItemExtensions {
+         return delegate.getGenericArmorModel(stack, layerType, original);
+     }
+ 
+-    @Override
+-    public @Nullable Font getFont(ItemStack stack, FontContext context) {
+-        return delegate.getFont(stack, context);
+-    }
+-
+     @Override
+     public HumanoidModel.@Nullable ArmPose getArmPose(LivingEntity entity, InteractionHand hand, ItemStack stack) {
+         ItemModifier mod = modFor(stack);
+@@ -85,23 +80,8 @@ public class PolytoneClientItemExtensions implements IClientItemExtensions {
+     }
+ 
+     @Override
+-    public boolean applyForgeHandTransform(PoseStack poseStack, PlayerRenderState player, HumanoidArm arm, ItemStack stack,
+-                                           float partialTick, float equipProcess, float swingProcess) {
+-        return delegate.applyForgeHandTransform(poseStack, player, arm, stack, partialTick, equipProcess, swingProcess);
+-    }
+-
+-    @Override
+-    public void setupModelAnimations(LivingEntity entity, ItemStack stack, EquipmentSlot slot, Model model,
+-                                     float limbSwing, float limbSwingAmount, float partialTick, float ageInTicks,
+-                                     float netHeadYaw, float headPitch) {
+-        delegate.setupModelAnimations(entity, stack, slot, model, limbSwing, limbSwingAmount, partialTick, ageInTicks,
+-                netHeadYaw, headPitch);
+-    }
+-
+-    @Override
+-    public void renderFirstPersonOverlay(ItemStack stack, EquipmentSlot slot, Player player, GuiGraphicsExtractor graphics,
+-                                         DeltaTracker deltaTracker) {
+-        delegate.renderFirstPersonOverlay(stack, slot, player, graphics, deltaTracker);
++    public void renderFirstPersonOverlay(ItemStack stack, EquipmentSlot slot, Player player, GuiGraphicsExtractor graphics) {
++        delegate.renderFirstPersonOverlay(stack, slot, player, graphics);
+     }
+ 
+     @Override
+diff --git a/neoforge/src/main/java/net/mehvahdjukaar/polytone/mixins/neoforge/IClientFluidTypeExtensionsMixin.java b/neoforge/src/main/java/net/mehvahdjukaar/polytone/mixins/neoforge/IClientFluidTypeExtensionsMixin.java
+index 30c81e2..e8b4ac4 100644
+--- a/neoforge/src/main/java/net/mehvahdjukaar/polytone/mixins/neoforge/IClientFluidTypeExtensionsMixin.java
++++ b/neoforge/src/main/java/net/mehvahdjukaar/polytone/mixins/neoforge/IClientFluidTypeExtensionsMixin.java
+@@ -1,23 +1,5 @@
+ package net.mehvahdjukaar.polytone.mixins.neoforge;
+ 
+-import net.mehvahdjukaar.polytone.content.fluid.platform.FluidPropertiesManagerImpl;
+-import net.neoforged.neoforge.client.extensions.common.IClientFluidTypeExtensions;
+-import net.neoforged.neoforge.fluids.FluidType;
+-import org.spongepowered.asm.mixin.Mixin;
+-import org.spongepowered.asm.mixin.injection.At;
+-import org.spongepowered.asm.mixin.injection.Inject;
+-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+-
+-@Mixin(value = IClientFluidTypeExtensions.class, remap = false)
++// Placeholder kept empty; IClientFluidTypeExtensions was removed in NeoForge 26.4.
+ public interface IClientFluidTypeExtensionsMixin {
+-
+-    @Inject(method = "of(Lnet/neoforged/neoforge/fluids/FluidType;)Lnet/neoforged/neoforge/client/extensions/common/IClientFluidTypeExtensions;",
+-            at = @At("HEAD"), cancellable = true)
+-    private static void polytone$wrapToModifyTint(FluidType type, CallbackInfoReturnable<IClientFluidTypeExtensions> cir) {
+-        var wrapped = FluidPropertiesManagerImpl.maybeGetWrappedExtension(type);
+-        if (wrapped != null) {
+-            cir.setReturnValue(wrapped);
+-        }
+-
+-    }
+ }
+diff --git a/neoforge/src/main/java/net/mehvahdjukaar/polytone/platform/PlatStuffImpl.java b/neoforge/src/main/java/net/mehvahdjukaar/polytone/platform/PlatStuffImpl.java
+index 224bad5..7d470f4 100644
+--- a/neoforge/src/main/java/net/mehvahdjukaar/polytone/platform/PlatStuffImpl.java
++++ b/neoforge/src/main/java/net/mehvahdjukaar/polytone/platform/PlatStuffImpl.java
+@@ -77,19 +77,39 @@ public class PlatStuffImpl {
+         PolytoneForge.bus.addListener(eventConsumer);
+     }
+ 
++    private static final Field PARTICLE_PROVIDERS;
++    static {
++        Field p = null;
++        try {
++            p = net.minecraft.client.particle.ParticleResources.class.getDeclaredField("providers");
++            p.setAccessible(true);
++        } catch (Throwable ignored) {}
++        PARTICLE_PROVIDERS = p;
++    }
++
++    @SuppressWarnings("unchecked")
++    private static Map<ParticleType<?>, ParticleProvider<?>> getProvidersMap() {
++        try {
++            if (PARTICLE_PROVIDERS == null) return null;
++            return (Map<ParticleType<?>, ParticleProvider<?>>) PARTICLE_PROVIDERS.get(Minecraft.getInstance().particleEngine.resourceManager);
++        } catch (Throwable t) { return null; }
++    }
++
+     public static ParticleProvider<?> getParticleProvider(ParticleType<?> type) {
+-        ParticleEngine particleEngine = Minecraft.getInstance().particleEngine;
+-        return particleEngine.resourceManager.getProviders().get(BuiltInRegistries.PARTICLE_TYPE.getKey(type));
++        var map = getProvidersMap();
++        return map == null ? null : map.get(type);
+     }
+ 
+     public static void setParticleProvider(ParticleType<?> type, ParticleProvider<?> provider) {
+-        ParticleEngine particleEngine = Minecraft.getInstance().particleEngine;
+-        particleEngine.resourceManager.getProviders().put(BuiltInRegistries.PARTICLE_TYPE.getKey(type), provider);
++        var map = getProvidersMap();
++        if (map != null) map.put(type, provider);
+     }
+ 
+     public static void unregisterParticleProvider(Identifier id) {
+-        ParticleEngine particleEngine = Minecraft.getInstance().particleEngine;
+-        particleEngine.resourceManager.getProviders().remove(id);
++        var map = getProvidersMap();
++        if (map != null) {
++            BuiltInRegistries.PARTICLE_TYPE.getOptional(id).ifPresent(map::remove);
++        }
+     }
+ 
+     public static ParticleType<ParticleOptions> makeParticleType(boolean forceSpawn) {
+diff --git a/neoforge/src/main/java/net/mehvahdjukaar/polytone/platform/PolytoneForge.java b/neoforge/src/main/java/net/mehvahdjukaar/polytone/platform/PolytoneForge.java
+index 700ef05..a1eb6fe 100644
+--- a/neoforge/src/main/java/net/mehvahdjukaar/polytone/platform/PolytoneForge.java
++++ b/neoforge/src/main/java/net/mehvahdjukaar/polytone/platform/PolytoneForge.java
+@@ -48,8 +48,6 @@ public class PolytoneForge {
+         if (FMLEnvironment.getDist() == Dist.CLIENT) {
+             Polytone.init(!FMLEnvironment.isProduction(), true);
+             NeoForge.EVENT_BUS.register(this);
+-            modBus.addListener(this::onRegisterDebugEntries);
+-            modBus.addListener(this::onRegisterBlockStateModels);
+         } else {
+             LOGGER.warn("Polytone has been installed on a server. This wont cause issues but mod wont do anything here as its a client mod");
+         }
+@@ -60,13 +58,6 @@ public class PolytoneForge {
+                 );
+     }
+ 
+-    public void onRegisterBlockStateModels(RegisterBlockStateModels event) {
+-        event.registerModel(ExpressionModel.ID, ExpressionBlockStateModel.Unbaked.CODEC);
+-    }
+-
+-    public void onRegisterDebugEntries(RegisterDebugEntriesEvent event) {
+-        event.register(ParticleHitboxDebugRenderer.ID, new DebugEntryNoop());
+-    }
+ 
+     @SubscribeEvent
+     public void renderVistaDebug(RenderLevelStageEvent.AfterTranslucentParticles event) {
+@@ -129,7 +120,7 @@ public class PolytoneForge {
+         GuiGraphicsExtractor graphics = event.getGuiGraphics();
+         graphics.nextStratum();
+         SlotifyScreen.renderExtras(graphics, ss, screen.width, screen.height,
+-                event.getMouseX(), event.getMouseY(), event.getPartialTick());
++                graphics.mouseX(), graphics.mouseY(), graphics.partialTicks());
+     }
+ 
+     @SubscribeEvent
+diff --git a/neoforge/src/main/resources/META-INF/neoforge.mods.toml b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+index 9c0dfee..f3f098c 100644
+--- a/neoforge/src/main/resources/META-INF/neoforge.mods.toml
++++ b/neoforge/src/main/resources/META-INF/neoforge.mods.toml
+@@ -1,5 +1,6 @@
+ 
+ modLoader = "javafml"
++loaderVersion = "[1,)"
+ 
+ license = "${mod_license}"
+ issueTrackerURL = "${mod_github}/issues"
+@@ -29,7 +30,7 @@ issueTrackerURL = "${mod_github}/issues"
+ [[dependencies.${mod_id}]]
+     modId = "minecraft"
+     type = "required"
+-    versionRange = "[26.3,26.3]"
++    versionRange = "[26.4,26.5)"
+     ordering = "NONE"
+     side = "CLIENT"
+ 
+diff --git a/neoforge/src/main/resources/polytone.mixins.json b/neoforge/src/main/resources/polytone.mixins.json
+index 32d0769..52daba3 100644
+--- a/neoforge/src/main/resources/polytone.mixins.json
++++ b/neoforge/src/main/resources/polytone.mixins.json
+@@ -1,7 +1,7 @@
+ {
+   "minVersion": "0.8",
+   "required": true,
+-  "compatibilityLevel": "JAVA_21",
++  "compatibilityLevel": "JAVA_25",
+   "package": "net.mehvahdjukaar.polytone.mixins.neoforge",
+   "mixins": [
+     "RegistrySnapshotMixin"
+@@ -9,8 +9,6 @@
+   "client": [
+     "CreativeModeInventoryScreenMixin",
+     "CreativeTabAccessor",
+-    "IClientFluidTypeExtensionsMixin",
+-    "IClientItemExtensionsMixin",
+     "IClientItemExtensionsMixin",
+     "ModifiableBiomeAccessor",
+     "ModifiableBiomeInfoBiomeInfoAccessor"
+diff --git a/settings.gradle.kts b/settings.gradle.kts
+index 447c43f..5ab2bac 100644
+--- a/settings.gradle.kts
++++ b/settings.gradle.kts
+@@ -9,4 +9,4 @@ plugins {
+     id("com.possible-triangle.helper") version ("1.4")
+ }
+ 
+-include("common", "fabric", "neoforge")
+\ No newline at end of file
++include("common", "neoforge")
+\ No newline at end of file

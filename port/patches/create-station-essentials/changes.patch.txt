@@ -1,0 +1,2235 @@
+--- a/net/adeptstack/cts/blockentities/MastStationSignBlockEntity.java
++++ b/net/adeptstack/cts/blockentities/MastStationSignBlockEntity.java
+@@ -2,7 +2,7 @@
+ 
+ import net.adeptstack.cts.registry.ModBlockEntities;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.protocol.Packet;
+ import net.minecraft.network.protocol.game.ClientGamePacketListener;
+@@ -11,6 +11,8 @@
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.storage.ValueInput;
++import net.minecraft.world.level.storage.ValueOutput;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class MastStationSignBlockEntity extends BlockEntity {
+@@ -29,54 +31,45 @@
+         this(ModBlockEntities.MAST_STATION_SIGN_BLOCK_ENTITY.get(), pos, state);
+     }
+ 
+-    public String getText() {
+-        return text;
+-    }
+-
+-    public DyeColor getTextColor() {
+-        return textColor;
+-    }
+-
+-    public DyeColor getBgColor() {
+-        return bgColor;
+-    }
++    public String getText() { return text; }
++    public DyeColor getTextColor() { return textColor; }
++    public DyeColor getBgColor() { return bgColor; }
+ 
+     public void setContent(String text, DyeColor textColor, DyeColor bgColor) {
+         this.text = text == null ? "" : text;
+         this.textColor = textColor == null ? DyeColor.WHITE : textColor;
+         this.bgColor = bgColor == null ? DyeColor.BLUE : bgColor;
+         this.setChanged();
+-        if (this.level != null && !this.level.isClientSide) {
++        if (this.level != null && !this.level.isClientSide()) {
+             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+         }
+     }
+ 
+     @Override
+-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+-        super.saveAdditional(tag, registries);
+-        tag.putString("Text", text);
+-        tag.putInt("TextColor", textColor.getId());
+-        tag.putInt("BgColor", bgColor.getId());
++    protected void saveAdditional(ValueOutput output) {
++        super.saveAdditional(output);
++        output.putString("Text", text);
++        output.putInt("TextColor", textColor.getId());
++        output.putInt("BgColor", bgColor.getId());
+     }
+ 
+     @Override
+-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+-        super.loadAdditional(tag, registries);
+-        this.text = tag.contains("Text") ? tag.getString("Text") : DEFAULT_TEXT;
+-        this.textColor = DyeColor.byId(tag.contains("TextColor") ? tag.getInt("TextColor") : DyeColor.WHITE.getId());
+-        this.bgColor = DyeColor.byId(tag.contains("BgColor") ? tag.getInt("BgColor") : DyeColor.BLUE.getId());
+-
+-        // The plate tint is baked into the chunk mesh, so new data arriving on the client has to
+-        // trigger a re-render or the old background color stays visible.
+-        if (this.level != null && this.level.isClientSide) {
++    protected void loadAdditional(ValueInput input) {
++        super.loadAdditional(input);
++        this.text = input.getStringOr("Text", DEFAULT_TEXT);
++        this.textColor = DyeColor.byId(input.getIntOr("TextColor", DyeColor.WHITE.getId()));
++        this.bgColor = DyeColor.byId(input.getIntOr("BgColor", DyeColor.BLUE.getId()));
++        if (this.level != null && this.level.isClientSide()) {
+             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+         }
+     }
+ 
+     @Override
+-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
++    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+         CompoundTag tag = super.getUpdateTag(registries);
+-        saveAdditional(tag, registries);
++        tag.putString("Text", text);
++        tag.putInt("TextColor", textColor.getId());
++        tag.putInt("BgColor", bgColor.getId());
+         return tag;
+     }
+ 
+--- a/net/adeptstack/cts/blockentities/StationSignDoubleBlockEntity.java
++++ b/net/adeptstack/cts/blockentities/StationSignDoubleBlockEntity.java
+@@ -2,7 +2,7 @@
+ 
+ import net.adeptstack.cts.registry.ModBlockEntities;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.protocol.Packet;
+ import net.minecraft.network.protocol.game.ClientGamePacketListener;
+@@ -11,6 +11,8 @@
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.storage.ValueInput;
++import net.minecraft.world.level.storage.ValueOutput;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class StationSignDoubleBlockEntity extends BlockEntity {
+@@ -33,29 +35,12 @@
+         this(ModBlockEntities.STATION_SIGN_DOUBLE_BLOCK_ENTITY.get(), pos, state);
+     }
+ 
+-    public String getTextA() {
+-        return textA;
+-    }
+-
+-    public DyeColor getTextColorA() {
+-        return textColorA;
+-    }
+-
+-    public DyeColor getBgColorA() {
+-        return bgColorA;
+-    }
+-
+-    public String getTextB() {
+-        return textB;
+-    }
+-
+-    public DyeColor getTextColorB() {
+-        return textColorB;
+-    }
+-
+-    public DyeColor getBgColorB() {
+-        return bgColorB;
+-    }
++    public String getTextA() { return textA; }
++    public DyeColor getTextColorA() { return textColorA; }
++    public DyeColor getBgColorA() { return bgColorA; }
++    public String getTextB() { return textB; }
++    public DyeColor getTextColorB() { return textColorB; }
++    public DyeColor getBgColorB() { return bgColorB; }
+ 
+     public void setContentA(String text, DyeColor textColor, DyeColor bgColor) {
+         this.textA = text == null ? "" : text;
+@@ -73,43 +58,45 @@
+ 
+     private void sync() {
+         this.setChanged();
+-        if (this.level != null && !this.level.isClientSide) {
++        if (this.level != null && !this.level.isClientSide()) {
+             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+         }
+     }
+ 
+     @Override
+-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+-        super.saveAdditional(tag, registries);
++    protected void saveAdditional(ValueOutput output) {
++        super.saveAdditional(output);
++        output.putString("TextA", textA);
++        output.putInt("TextColorA", textColorA.getId());
++        output.putInt("BgColorA", bgColorA.getId());
++        output.putString("TextB", textB);
++        output.putInt("TextColorB", textColorB.getId());
++        output.putInt("BgColorB", bgColorB.getId());
++    }
++
++    @Override
++    protected void loadAdditional(ValueInput input) {
++        super.loadAdditional(input);
++        this.textA = input.getStringOr("TextA", DEFAULT_TEXT);
++        this.textColorA = DyeColor.byId(input.getIntOr("TextColorA", DyeColor.WHITE.getId()));
++        this.bgColorA = DyeColor.byId(input.getIntOr("BgColorA", DyeColor.BLUE.getId()));
++        this.textB = input.getStringOr("TextB", DEFAULT_TEXT);
++        this.textColorB = DyeColor.byId(input.getIntOr("TextColorB", DyeColor.WHITE.getId()));
++        this.bgColorB = DyeColor.byId(input.getIntOr("BgColorB", DyeColor.BLUE.getId()));
++        if (this.level != null && this.level.isClientSide()) {
++            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
++        }
++    }
++
++    @Override
++    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
++        CompoundTag tag = super.getUpdateTag(registries);
+         tag.putString("TextA", textA);
+         tag.putInt("TextColorA", textColorA.getId());
+         tag.putInt("BgColorA", bgColorA.getId());
+         tag.putString("TextB", textB);
+         tag.putInt("TextColorB", textColorB.getId());
+         tag.putInt("BgColorB", bgColorB.getId());
+-    }
+-
+-    @Override
+-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+-        super.loadAdditional(tag, registries);
+-        this.textA = tag.contains("TextA") ? tag.getString("TextA") : DEFAULT_TEXT;
+-        this.textColorA = DyeColor.byId(tag.contains("TextColorA") ? tag.getInt("TextColorA") : DyeColor.WHITE.getId());
+-        this.bgColorA = DyeColor.byId(tag.contains("BgColorA") ? tag.getInt("BgColorA") : DyeColor.BLUE.getId());
+-        this.textB = tag.contains("TextB") ? tag.getString("TextB") : DEFAULT_TEXT;
+-        this.textColorB = DyeColor.byId(tag.contains("TextColorB") ? tag.getInt("TextColorB") : DyeColor.WHITE.getId());
+-        this.bgColorB = DyeColor.byId(tag.contains("BgColorB") ? tag.getInt("BgColorB") : DyeColor.BLUE.getId());
+-
+-        // The plate tint is baked into the chunk mesh, so new data arriving on the client has to
+-        // trigger a re-render or the old background color stays visible.
+-        if (this.level != null && this.level.isClientSide) {
+-            this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+-        }
+-    }
+-
+-    @Override
+-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+-        CompoundTag tag = super.getUpdateTag(registries);
+-        saveAdditional(tag, registries);
+         return tag;
+     }
+ 
+--- a/net/adeptstack/cts/blockentities/WallStationSignBlockEntity.java
++++ b/net/adeptstack/cts/blockentities/WallStationSignBlockEntity.java
+@@ -2,7 +2,7 @@
+ 
+ import net.adeptstack.cts.registry.ModBlockEntities;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.core.HolderLookup;
++import net.minecraft.core.HolderGetter;
+ import net.minecraft.nbt.CompoundTag;
+ import net.minecraft.network.protocol.Packet;
+ import net.minecraft.network.protocol.game.ClientGamePacketListener;
+@@ -11,6 +11,8 @@
+ import net.minecraft.world.level.block.entity.BlockEntity;
+ import net.minecraft.world.level.block.entity.BlockEntityType;
+ import net.minecraft.world.level.block.state.BlockState;
++import net.minecraft.world.level.storage.ValueInput;
++import net.minecraft.world.level.storage.ValueOutput;
+ import org.jetbrains.annotations.Nullable;
+ 
+ public class WallStationSignBlockEntity extends BlockEntity {
+@@ -28,41 +30,37 @@
+         this(ModBlockEntities.WALL_STATION_SIGN_BLOCK_ENTITY.get(), pos, state);
+     }
+ 
+-    public String getText() {
+-        return text;
+-    }
+-
+-    public DyeColor getTextColor() {
+-        return textColor;
+-    }
++    public String getText() { return text; }
++    public DyeColor getTextColor() { return textColor; }
+ 
+     public void setContent(String text, DyeColor textColor) {
+         this.text = text == null ? "" : text;
+         this.textColor = textColor == null ? DyeColor.WHITE : textColor;
+         this.setChanged();
+-        if (this.level != null && !this.level.isClientSide) {
++        if (this.level != null && !this.level.isClientSide()) {
+             this.level.sendBlockUpdated(this.worldPosition, this.getBlockState(), this.getBlockState(), 3);
+         }
+     }
+ 
+     @Override
+-    protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+-        super.saveAdditional(tag, registries);
+-        tag.putString("Text", text);
+-        tag.putInt("TextColor", textColor.getId());
++    protected void saveAdditional(ValueOutput output) {
++        super.saveAdditional(output);
++        output.putString("Text", text);
++        output.putInt("TextColor", textColor.getId());
+     }
+ 
+     @Override
+-    protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
+-        super.loadAdditional(tag, registries);
+-        this.text = tag.contains("Text") ? tag.getString("Text") : DEFAULT_TEXT;
+-        this.textColor = DyeColor.byId(tag.contains("TextColor") ? tag.getInt("TextColor") : DyeColor.WHITE.getId());
++    protected void loadAdditional(ValueInput input) {
++        super.loadAdditional(input);
++        this.text = input.getStringOr("Text", DEFAULT_TEXT);
++        this.textColor = DyeColor.byId(input.getIntOr("TextColor", DyeColor.WHITE.getId()));
+     }
+ 
+     @Override
+-    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
++    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+         CompoundTag tag = super.getUpdateTag(registries);
+-        saveAdditional(tag, registries);
++        tag.putString("Text", text);
++        tag.putInt("TextColor", textColor.getId());
+         return tag;
+     }
+ 
+--- a/net/adeptstack/cts/blocks/panelBlocks/IsoWallBlock.java
++++ b/net/adeptstack/cts/blocks/panelBlocks/IsoWallBlock.java
+@@ -6,6 +6,7 @@
+ import net.minecraft.world.entity.LivingEntity;
+ import net.minecraft.world.item.ItemStack;
+ import net.minecraft.world.item.context.BlockPlaceContext;
++import net.minecraft.server.level.ServerLevel;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -39,7 +40,7 @@
+         BlockPos posMR = posBR.above();
+         BlockPos posTR = posMR.above();
+         Level level = context.getLevel();
+-        if (level.getBlockState(posML).canBeReplaced() && level.getBlockState(posMR).canBeReplaced() && level.getBlockState(posBR).canBeReplaced() && level.getBlockState(posTR).canBeReplaced() && level.getBlockState(posTL).canBeReplaced() && posTL.getY() < level.getMaxBuildHeight() - 1) {
++        if (level.getBlockState(posML).canBeReplaced() && level.getBlockState(posMR).canBeReplaced() && level.getBlockState(posBR).canBeReplaced() && level.getBlockState(posTR).canBeReplaced() && level.getBlockState(posTL).canBeReplaced() && posTL.getY() < level.getMaxY() - 1) {
+             return super.getStateForPlacement(context);
+         } else {
+             return null;
+@@ -62,7 +63,7 @@
+     }
+ 
+     @Override
+-    public void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean movedByPiston) {
++    public void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+         if (state.getValue(PART) == EMultiBlockPart.TOP_LEFT) {
+             BlockPos posTR = PlacementUtils.getPlaceDirectionRight(pos, state.getValue(FACING));
+             BlockPos posMR = posTR.below();
+--- a/net/adeptstack/cts/blocks/panelBlocks/PanelBlockBase.java
++++ b/net/adeptstack/cts/blocks/panelBlocks/PanelBlockBase.java
+@@ -12,13 +12,13 @@
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.VoxelShape;
+ 
+ public class PanelBlockBase extends Block {
+-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
++    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+     public static final EnumProperty<EBlockPlacePosition> Z_ALIGN = EnumProperty.create("z_align", EBlockPlacePosition.class);
+ 
+     private static final VoxelShape SHAPE_CT_SN = Block.box(0, 0, 7, 16, 16, 9);
+--- a/net/adeptstack/cts/blocks/panelBlocks/platformBlocks/PlatformBlockBlueTfl.java
++++ b/net/adeptstack/cts/blocks/panelBlocks/platformBlocks/PlatformBlockBlueTfl.java
+@@ -35,7 +35,7 @@
+         if (!player.mayBuild()) {
+             return InteractionResult.PASS;
+         }
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             ClientWrapper.openPlatformBlockBlueTflScreen(pos, state);
+         }
+         return InteractionResult.SUCCESS;
+--- a/net/adeptstack/cts/blocks/panelBlocks/platformBlocks/PlatformBlockCH.java
++++ b/net/adeptstack/cts/blocks/panelBlocks/platformBlocks/PlatformBlockCH.java
+@@ -35,7 +35,7 @@
+         if (!player.mayBuild()) {
+             return InteractionResult.PASS;
+         }
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             ClientWrapper.openPlatformBlockCHScreen(pos, state);
+         }
+         return InteractionResult.SUCCESS;
+--- a/net/adeptstack/cts/blocks/panelBlocks/platformBlocks/PlatformBlockDE.java
++++ b/net/adeptstack/cts/blocks/panelBlocks/platformBlocks/PlatformBlockDE.java
+@@ -35,7 +35,7 @@
+         if (!player.mayBuild()) {
+             return InteractionResult.PASS;
+         }
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             ClientWrapper.openPlatformBlockDEScreen(pos, state);
+         }
+         return InteractionResult.SUCCESS;
+--- a/net/adeptstack/cts/blocks/panelBlocks/platformBlocks/PlatformBlockNL.java
++++ b/net/adeptstack/cts/blocks/panelBlocks/platformBlocks/PlatformBlockNL.java
+@@ -35,7 +35,7 @@
+         if (!player.mayBuild()) {
+             return InteractionResult.PASS;
+         }
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             ClientWrapper.openPlatformBlockNLScreen(pos, state);
+         }
+         return InteractionResult.SUCCESS;
+--- a/net/adeptstack/cts/blocks/signBlocks/MastStationSignBlock.java
++++ b/net/adeptstack/cts/blocks/signBlocks/MastStationSignBlock.java
+@@ -11,7 +11,10 @@
+ import net.minecraft.world.item.context.BlockPlaceContext;
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.Level;
+-import net.minecraft.world.level.LevelAccessor;
++import net.minecraft.world.level.LevelReader;
++import net.minecraft.world.level.ScheduledTickAccess;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.level.redstone.Orientation;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.EntityBlock;
+ import net.minecraft.world.level.block.HorizontalDirectionalBlock;
+@@ -23,7 +26,7 @@
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+ import net.minecraft.world.level.block.state.properties.BooleanProperty;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.phys.BlockHitResult;
+ import net.minecraft.world.phys.shapes.CollisionContext;
+ import net.minecraft.world.phys.shapes.Shapes;
+@@ -33,7 +36,7 @@
+ /** One-sided station sign that mounts on a mast: a plate on the facing side plus an optional pole segment. */
+ public class MastStationSignBlock extends Block implements EntityBlock {
+ 
+-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
++    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+     public static final BooleanProperty POLE = BooleanProperty.create("pole");
+ 
+     private static final VoxelShape POLE_SHAPE = Block.box(4, 0, 4, 12, 16, 12);
+@@ -65,20 +68,20 @@
+     }
+ 
+     @Override
+-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
++    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+         if (direction == Direction.UP || direction == Direction.DOWN) {
+             return state.setValue(POLE, StationSignMastBlock.needsPole(level, pos));
+         }
+-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
++        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+     }
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+-        if (level.isClientSide) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, Orientation orientation, boolean movedByPiston) {
++        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
++        if (level.isClientSide()) {
+             return;
+         }
+-        if (neighborPos.equals(pos.above()) || neighborPos.equals(pos.below())) {
++        {
+             boolean needsPole = StationSignMastBlock.needsPole(level, pos);
+             if (state.getValue(POLE) != needsPole) {
+                 level.setBlockAndUpdate(pos, state.setValue(POLE, needsPole));
+@@ -94,7 +97,7 @@
+     @Override
+     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+         super.setPlacedBy(level, pos, state, placer, stack);
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             return;
+         }
+ 
+@@ -135,7 +138,7 @@
+ 
+     @Override
+     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+-        if (level.isClientSide && level.getBlockEntity(pos) instanceof MastStationSignBlockEntity be) {
++        if (level.isClientSide() && level.getBlockEntity(pos) instanceof MastStationSignBlockEntity be) {
+             ClientWrapper.openMastStationSignScreen(pos, be);
+         }
+         return InteractionResult.SUCCESS;
+--- a/net/adeptstack/cts/blocks/signBlocks/StationSignDoubleBlock.java
++++ b/net/adeptstack/cts/blocks/signBlocks/StationSignDoubleBlock.java
+@@ -11,7 +11,10 @@
+ import net.minecraft.world.item.context.BlockPlaceContext;
+ import net.minecraft.world.level.BlockGetter;
+ import net.minecraft.world.level.Level;
+-import net.minecraft.world.level.LevelAccessor;
++import net.minecraft.world.level.LevelReader;
++import net.minecraft.world.level.ScheduledTickAccess;
++import net.minecraft.util.RandomSource;
++import net.minecraft.world.level.redstone.Orientation;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.EntityBlock;
+ import net.minecraft.world.level.block.state.BlockState;
+@@ -69,20 +72,20 @@
+     }
+ 
+     @Override
+-    public BlockState updateShape(BlockState state, Direction direction, BlockState neighborState, LevelAccessor level, BlockPos pos, BlockPos neighborPos) {
++    protected BlockState updateShape(BlockState state, LevelReader level, ScheduledTickAccess scheduledTickAccess, BlockPos pos, Direction direction, BlockPos neighborPos, BlockState neighborState, RandomSource random) {
+         if (direction == Direction.UP || direction == Direction.DOWN) {
+             return state.setValue(POLE, StationSignMastBlock.needsPole(level, pos));
+         }
+-        return super.updateShape(state, direction, neighborState, level, pos, neighborPos);
++        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+     }
+ 
+     @Override
+-    public void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, BlockPos neighborPos, boolean movedByPiston) {
+-        super.neighborChanged(state, level, pos, neighborBlock, neighborPos, movedByPiston);
+-        if (level.isClientSide) {
++    protected void neighborChanged(BlockState state, Level level, BlockPos pos, Block neighborBlock, Orientation orientation, boolean movedByPiston) {
++        super.neighborChanged(state, level, pos, neighborBlock, orientation, movedByPiston);
++        if (level.isClientSide()) {
+             return;
+         }
+-        if (neighborPos.equals(pos.above()) || neighborPos.equals(pos.below())) {
++        {
+             boolean needsPole = StationSignMastBlock.needsPole(level, pos);
+             if (state.getValue(POLE) != needsPole) {
+                 level.setBlockAndUpdate(pos, state.setValue(POLE, needsPole));
+@@ -108,7 +111,7 @@
+     @Override
+     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+         super.setPlacedBy(level, pos, state, placer, stack);
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             return;
+         }
+ 
+@@ -128,7 +131,7 @@
+ 
+     @Override
+     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+-        if (level.isClientSide && level.getBlockEntity(pos) instanceof StationSignDoubleBlockEntity be) {
++        if (level.isClientSide() && level.getBlockEntity(pos) instanceof StationSignDoubleBlockEntity be) {
+             ClientWrapper.openStationSignDoubleScreen(pos, state, be);
+         }
+         return InteractionResult.SUCCESS;
+--- a/net/adeptstack/cts/blocks/signBlocks/WallStationSignBlock.java
++++ b/net/adeptstack/cts/blocks/signBlocks/WallStationSignBlock.java
+@@ -21,7 +21,7 @@
+ import net.minecraft.world.level.block.state.BlockBehaviour;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.level.block.state.StateDefinition;
+-import net.minecraft.world.level.block.state.properties.DirectionProperty;
++import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.block.state.properties.EnumProperty;
+ import net.minecraft.world.level.pathfinder.PathComputationType;
+ import net.minecraft.world.phys.BlockHitResult;
+@@ -31,7 +31,7 @@
+ 
+ public class WallStationSignBlock extends Block implements EntityBlock {
+ 
+-    public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
++    public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
+     public static final EnumProperty<DyeColor> BG_COLOR = EnumProperty.create("bg_color", DyeColor.class);
+ 
+     private static final VoxelShape SHAPE_NORTH = Block.box(0, 2, 14, 16, 14, 16);
+@@ -73,7 +73,7 @@
+     @Override
+     public void setPlacedBy(Level level, BlockPos pos, BlockState state, @Nullable LivingEntity placer, ItemStack stack) {
+         super.setPlacedBy(level, pos, state, placer, stack);
+-        if (level.isClientSide) {
++        if (level.isClientSide()) {
+             return;
+         }
+ 
+@@ -117,7 +117,7 @@
+ 
+     @Override
+     public InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, net.minecraft.world.entity.player.Player player, BlockHitResult hit) {
+-        if (level.isClientSide && level.getBlockEntity(pos) instanceof WallStationSignBlockEntity be) {
++        if (level.isClientSide() && level.getBlockEntity(pos) instanceof WallStationSignBlockEntity be) {
+             ClientWrapper.openStationSignScreen(pos, state, be);
+         }
+         return InteractionResult.SUCCESS;
+--- a/net/adeptstack/cts/client/ClientWrapper.java
++++ b/net/adeptstack/cts/client/ClientWrapper.java
+@@ -22,7 +22,7 @@
+ import net.adeptstack.cts.utils.screenUtils.TextureNames;
+ import net.minecraft.client.Minecraft;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.block.state.BlockState;
+ 
+ import static net.adeptstack.cts.Main.MOD_ID;
+@@ -31,13 +31,13 @@
+ 
+     //Platform Screens
+     public static void openPlatformBlockDEScreen(BlockPos pos, BlockState blockState) {
+-        Minecraft.getInstance().setScreen(
++        Minecraft.getInstance().gui.setScreen(
+                 new PlatformBlockDEPlacementScreen(
+                         blockState.getValue(PlatformBlockDE.SIGN_BLOCKS),
+                         PlatformBlockDE.SIGN_BLOCKS,
+                         (variant) -> {
+                             String name = TextureNames.GetDEPlatformBlockTextureName(variant);
+-                            return new PlatformBlockDEPlacementScreen.TextureResult(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/block/platformblocks/" + name), 256, 256);
++                            return new PlatformBlockDEPlacementScreen.TextureResult(Identifier.fromNamespaceAndPath(MOD_ID, "textures/block/platformblocks/" + name), 256, 256);
+                         }, (variant) -> {
+                                 ModNetwork.PLATFORM_PACKET.send(NetworkDirection.toServer(), new PlatformBlockPacket(pos, variant));
+                         },
+@@ -47,13 +47,13 @@
+     }
+ 
+     public static void openPlatformBlockNLScreen(BlockPos pos, BlockState blockState) {
+-        Minecraft.getInstance().setScreen(
++        Minecraft.getInstance().gui.setScreen(
+                 new PlatformBlockNLPlacementScreen(
+                         blockState.getValue(PlatformBlockNL.SIGN_BLOCKS),
+                         PlatformBlockNL.SIGN_BLOCKS,
+                         (variant) -> {
+                             String name = TextureNames.GetNLPlatformBlockTextureName(variant);
+-                            return new PlatformBlockNLPlacementScreen.TextureResult(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/block/nl_platformblocks/" + name), 256, 256);
++                            return new PlatformBlockNLPlacementScreen.TextureResult(Identifier.fromNamespaceAndPath(MOD_ID, "textures/block/nl_platformblocks/" + name), 256, 256);
+                         }, (variant) -> {
+                             if (pos != null) {
+                                 ModNetwork.PLATFORM_PACKET.send(NetworkDirection.toServer(), new PlatformBlockPacket(pos, variant));
+@@ -65,13 +65,13 @@
+     }
+ 
+     public static void openPlatformBlockCHScreen(BlockPos pos, BlockState blockState) {
+-        Minecraft.getInstance().setScreen(
++        Minecraft.getInstance().gui.setScreen(
+                 new PlatformBlockCHPlacementScreen(
+                         blockState.getValue(PlatformBlockCH.SIGN_BLOCKS),
+                         PlatformBlockCH.SIGN_BLOCKS,
+                         (variant) -> {
+                             String name = TextureNames.GetCHPlatformBlockTextureName(variant);
+-                            return new PlatformBlockCHPlacementScreen.TextureResult(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/block/ch_platformblocks/" + name), 256, 256);
++                            return new PlatformBlockCHPlacementScreen.TextureResult(Identifier.fromNamespaceAndPath(MOD_ID, "textures/block/ch_platformblocks/" + name), 256, 256);
+                         }, (variant) -> {
+                             if (pos != null) {
+                                 ModNetwork.PLATFORM_PACKET.send(NetworkDirection.toServer(), new PlatformBlockPacket(pos, variant));
+@@ -83,13 +83,13 @@
+     }
+ 
+     public static void openPlatformBlockBlueTflScreen(BlockPos pos, BlockState blockState) {
+-        Minecraft.getInstance().setScreen(
++        Minecraft.getInstance().gui.setScreen(
+                 new PlatformBlockBlueTflPlacementScreen(
+                         blockState.getValue(PlatformBlockBlueTfl.SIGN_BLOCKS),
+                         PlatformBlockBlueTfl.SIGN_BLOCKS,
+                         (variant) -> {
+                             String name = TextureNames.GetBlueTflPlatformBlockTextureName(variant);
+-                            return new PlatformBlockBlueTflPlacementScreen.TextureResult(ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/block/blue_tfl_platformblocks/" + name), 256, 256);
++                            return new PlatformBlockBlueTflPlacementScreen.TextureResult(Identifier.fromNamespaceAndPath(MOD_ID, "textures/block/blue_tfl_platformblocks/" + name), 256, 256);
+                         }, (variant) -> {
+                             if (pos != null) {
+                                 ModNetwork.PLATFORM_PACKET.send(NetworkDirection.toServer(), new PlatformBlockPacket(pos, variant));
+@@ -102,7 +102,7 @@
+ 
+     //Station Sign Screen
+     public static void openStationSignScreen(BlockPos pos, BlockState blockState, WallStationSignBlockEntity blockEntity) {
+-        Minecraft.getInstance().setScreen(
++        Minecraft.getInstance().gui.setScreen(
+                 new StationSignScreen(
+                         blockEntity.getText(),
+                         blockEntity.getTextColor(),
+@@ -114,7 +114,7 @@
+ 
+     //Mast Station Sign Screen
+     public static void openMastStationSignScreen(BlockPos pos, MastStationSignBlockEntity blockEntity) {
+-        Minecraft.getInstance().setScreen(
++        Minecraft.getInstance().gui.setScreen(
+                 new StationSignScreen(
+                         blockEntity.getText(),
+                         blockEntity.getTextColor(),
+@@ -126,7 +126,7 @@
+ 
+     //Station Sign Double Screen
+     public static void openStationSignDoubleScreen(BlockPos pos, BlockState blockState, StationSignDoubleBlockEntity blockEntity) {
+-        Minecraft.getInstance().setScreen(
++        Minecraft.getInstance().gui.setScreen(
+                 new StationSignDoubleScreen(
+                         blockEntity.getTextA(), blockEntity.getTextColorA(), blockEntity.getBgColorA(),
+                         (text, textColor, bgColor) ->
+--- a/net/adeptstack/cts/client/renderer/MastStationSignBlockColor.java
++++ b/net/adeptstack/cts/client/renderer/MastStationSignBlockColor.java
+@@ -1,18 +1,24 @@
+ package net.adeptstack.cts.client.renderer;
+ 
+ import net.adeptstack.cts.blockentities.MastStationSignBlockEntity;
+-import net.minecraft.client.color.block.BlockColor;
++import net.adeptstack.cts.utils.DyeColors;
++import net.minecraft.client.color.block.BlockTintSource;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.core.BlockPos;
+-import net.minecraft.world.level.BlockAndTintGetter;
+ import net.minecraft.world.level.block.state.BlockState;
+ 
+-public class MastStationSignBlockColor implements BlockColor {
++public class MastStationSignBlockColor implements BlockTintSource {
+ 
+     @Override
+-    public int getColor(BlockState state, BlockAndTintGetter level, BlockPos pos, int tintIndex) {
++    public int color(BlockState state) {
++        return 0xFF000000 | DyeColors.fireworkColor(net.minecraft.world.item.DyeColor.BLUE);
++    }
++
++    @Override
++    public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+         if (level == null || pos == null || !(level.getBlockEntity(pos) instanceof MastStationSignBlockEntity be)) {
+-            return 0xFFFFFF;
++            return 0xFFFFFFFF;
+         }
+-        return be.getBgColor().getFireworkColor();
++        return 0xFF000000 | DyeColors.fireworkColor(be.getBgColor());
+     }
+ }
+--- a/net/adeptstack/cts/client/renderer/MastStationSignBlockEntityRenderer.java
++++ b/net/adeptstack/cts/client/renderer/MastStationSignBlockEntityRenderer.java
+@@ -4,95 +4,91 @@
+ import com.mojang.math.Axis;
+ import net.adeptstack.cts.blockentities.MastStationSignBlockEntity;
+ import net.adeptstack.cts.blocks.signBlocks.MastStationSignBlock;
++import net.adeptstack.cts.utils.DyeColors;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
++import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
++import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
++import net.minecraft.client.renderer.state.level.CameraRenderState;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.network.chat.Component;
++import net.minecraft.util.FormattedCharSequence;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.phys.AABB;
+-import org.joml.Matrix4f;
++import net.minecraft.world.phys.Vec3;
++import org.jetbrains.annotations.Nullable;
+ import org.joml.Quaternionf;
+ import org.joml.Vector3f;
+ 
+ import java.util.Map;
+ import java.util.WeakHashMap;
+ 
+-public class MastStationSignBlockEntityRenderer implements BlockEntityRenderer<MastStationSignBlockEntity> {
++public class MastStationSignBlockEntityRenderer implements BlockEntityRenderer<MastStationSignBlockEntity, MastStationSignBlockEntityRenderer.State> {
+ 
+     private static final int MAX_RUN_SCAN = 64;
+     private static final float RUN_PADDING_BLOCKS = 0.12f;
+-    // The plate sits at 12-14 (or the mirrored equivalent), so the text anchor has to clear its
+-    // outer face at 0.875 from center to not render behind the plate as seen from outside.
+     private static final float FACE_OFFSET = 0.4f;
+     private static final float NATURAL_SCALE = 0.05f;
+-
+-    // Text-forward world direction per facing, precomputed once - only 4 facings are possible, so
+-    // there's no reason to redo the quaternion rotation (and its allocations) on every render call.
+     private static final Direction[] TEXT_FORWARD_BY_FACING = buildTextForwardTable();
+ 
+     private final Font font;
+-
+-    // Per-block-entity run cache, valid for a single game tick. render() and getRenderBoundingBox()
+-    // are both called independently, once or more per frame, for the leader block of a run - without
+-    // this they'd redundantly re-scan the whole (up to 64-block) chain on every one of those calls.
+     private final Map<MastStationSignBlockEntity, CachedRun> runCache = new WeakHashMap<>();
+ 
+     public MastStationSignBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+-        this.font = context.getFont();
++        this.font = context.font();
+     }
+ 
+     @Override
+-    public void render(MastStationSignBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
++    public State createRenderState() {
++        return new State();
++    }
++
++    @Override
++    public void extractRenderState(MastStationSignBlockEntity be, State renderState, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
++        BlockEntityRenderState.extractBase(be, renderState, breakProgress);
++        renderState.text = null;
++
+         Level level = be.getLevel();
+-        if (level == null) {
+-            return;
+-        }
++        if (level == null) return;
+         BlockState state = be.getBlockState();
+-        if (!(state.getBlock() instanceof MastStationSignBlock)) {
+-            return;
+-        }
+-
++        if (!(state.getBlock() instanceof MastStationSignBlock)) return;
+         String text = be.getText();
+-        if (text == null || text.isBlank()) {
+-            return;
+-        }
++        if (text == null || text.isBlank()) return;
+ 
+         Direction facing = state.getValue(MastStationSignBlock.FACING);
+         RunInfo run = computeRun(level, be, be.getBlockPos(), facing);
++        if (run.leftCount() != 0) return;
+ 
+-        // Only the leading block of a connected run draws, in one call across the whole run.
+-        if (run.leftCount() != 0) {
+-            return;
+-        }
+         int totalLength = run.totalLength();
+-
+         int textPixelWidth = font.width(text);
+-        if (textPixelWidth <= 0) {
+-            return;
+-        }
++        if (textPixelWidth <= 0) return;
+ 
+         float availableWidth = Math.max(0.1f, totalLength - RUN_PADDING_BLOCKS * 2f);
+         float scale = Math.min(NATURAL_SCALE, availableWidth / textPixelWidth);
+         float startOffsetBlocks = (totalLength - textPixelWidth * scale) / 2f;
+ 
+-        double anchorX = 0.5 + FACE_OFFSET * facing.getStepX();
+-        double anchorZ = 0.5 + FACE_OFFSET * facing.getStepZ();
++        renderState.text = Component.literal(text).getVisualOrderText();
++        renderState.anchorX = 0.5 + FACE_OFFSET * facing.getStepX();
++        renderState.anchorZ = 0.5 + FACE_OFFSET * facing.getStepZ();
++        renderState.yRot = yRotFor(facing);
++        renderState.scale = scale;
++        renderState.color = 0xFF000000 | DyeColors.textColor(be.getTextColor());
++        renderState.centerLineY = -font.lineHeight / 2f;
++        renderState.pixelOffset = (startOffsetBlocks - 0.5f) / scale;
++    }
+ 
++    @Override
++    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
++        if (state.text == null) return;
+         poseStack.pushPose();
+-        poseStack.translate(anchorX, 0.5, anchorZ);
+-        poseStack.mulPose(Axis.YP.rotationDegrees(yRotFor(facing)));
+-        poseStack.scale(scale, -scale, scale);
+-
+-        Matrix4f pose = poseStack.last().pose();
+-        int color = 0xFF000000 | be.getTextColor().getTextColor();
+-        float centerLineY = -font.lineHeight / 2f;
+-        float pixelOffset = (startOffsetBlocks - 0.5f) / scale;
+-
+-        font.drawInBatch(text, pixelOffset, centerLineY, color, false, pose, bufferSource, Font.DisplayMode.NORMAL, 0, packedLight);
+-
++        poseStack.translate(state.anchorX, 0.5, state.anchorZ);
++        poseStack.rotateDegrees(Axis.YP, state.yRot);
++        poseStack.scale(state.scale, -state.scale, state.scale);
++        collector.submitText(poseStack, state.pixelOffset, state.centerLineY, state.text, false, Font.DisplayMode.NORMAL, state.lightCoords, state.color, 0, 0);
+         poseStack.popPose();
+     }
+ 
+@@ -105,15 +101,10 @@
+         }
+         Direction facing = be.getBlockState().getValue(MastStationSignBlock.FACING);
+         Direction forward = TEXT_FORWARD_BY_FACING[facing.ordinal()];
+-
+-        // Non-leader blocks never draw anything beyond their own block (see render() above), so
+-        // there's no need to scan the whole run just to build their culling box - a single scan in
+-        // the "backward" direction is enough to tell leaders and non-leaders apart.
+         int leftCount = countRun(level, pos, forward.getOpposite(), facing);
+         if (leftCount != 0) {
+             return new AABB(pos);
+         }
+-
+         RunInfo run = computeRun(level, be, pos, facing);
+         BlockPos start = pos.relative(forward.getOpposite(), run.leftCount());
+         BlockPos end = pos.relative(forward, run.rightCount());
+@@ -126,7 +117,6 @@
+         if (cached != null && cached.tick() == tick) {
+             return cached.run();
+         }
+-
+         Direction textForwardDir = TEXT_FORWARD_BY_FACING[facing.ordinal()];
+         int leftCount = countRun(level, pos, textForwardDir.getOpposite(), facing);
+         int rightCount = countRun(level, pos, textForwardDir, facing);
+@@ -149,21 +139,31 @@
+         return count;
+     }
+ 
++    public static final class State extends BlockEntityRenderState {
++        @Nullable
++        public FormattedCharSequence text;
++        public double anchorX;
++        public double anchorZ;
++        public float yRot;
++        public float scale;
++        public int color;
++        public float centerLineY;
++        public float pixelOffset;
++    }
++
+     private record RunInfo(int leftCount, int rightCount) {
+         int totalLength() {
+             return leftCount + rightCount + 1;
+         }
+     }
+ 
+-    private record CachedRun(long tick, RunInfo run) {
+-    }
++    private record CachedRun(long tick, RunInfo run) {}
+ 
+     private static Direction[] buildTextForwardTable() {
+-        // Which world direction the rotated text advances in - same handedness quirk as the other signs.
+         Direction[] table = new Direction[Direction.values().length];
+         for (Direction facing : Direction.values()) {
+             Vector3f localXInWorld = new Quaternionf().rotateY((float) Math.toRadians(yRotFor(facing))).transform(new Vector3f(1, 0, 0));
+-            table[facing.ordinal()] = Direction.getNearest(localXInWorld.x(), localXInWorld.y(), localXInWorld.z());
++            table[facing.ordinal()] = Direction.getApproximateNearest(localXInWorld.x(), localXInWorld.y(), localXInWorld.z());
+         }
+         return table;
+     }
+@@ -173,7 +173,7 @@
+             case NORTH -> 180f;
+             case WEST -> 270f;
+             case EAST -> 90f;
+-            default -> 0f; // SOUTH
++            default -> 0f;
+         };
+     }
+ }
+--- a/net/adeptstack/cts/client/renderer/StationSignDoubleBlockColor.java
++++ b/net/adeptstack/cts/client/renderer/StationSignDoubleBlockColor.java
+@@ -1,20 +1,35 @@
+ package net.adeptstack.cts.client.renderer;
+ 
+ import net.adeptstack.cts.blockentities.StationSignDoubleBlockEntity;
+-import net.minecraft.client.color.block.BlockColor;
++import net.adeptstack.cts.utils.DyeColors;
++import net.minecraft.client.color.block.BlockTintSource;
++import net.minecraft.client.renderer.block.BlockAndTintGetter;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.world.item.DyeColor;
+-import net.minecraft.world.level.BlockAndTintGetter;
+ import net.minecraft.world.level.block.state.BlockState;
+ 
+-public class StationSignDoubleBlockColor implements BlockColor {
++public class StationSignDoubleBlockColor implements BlockTintSource {
++    private final int side;
++
++    public StationSignDoubleBlockColor() {
++        this(0);
++    }
++
++    public StationSignDoubleBlockColor(int side) {
++        this.side = side;
++    }
+ 
+     @Override
+-    public int getColor(BlockState state, BlockAndTintGetter level, BlockPos pos, int tintIndex) {
++    public int color(BlockState state) {
++        return 0xFF000000 | DyeColors.fireworkColor(DyeColor.BLUE);
++    }
++
++    @Override
++    public int colorInWorld(BlockState state, BlockAndTintGetter level, BlockPos pos) {
+         if (level == null || pos == null || !(level.getBlockEntity(pos) instanceof StationSignDoubleBlockEntity be)) {
+-            return 0xFFFFFF;
++            return 0xFFFFFFFF;
+         }
+-        DyeColor color = tintIndex == 1 ? be.getBgColorB() : be.getBgColorA();
+-        return color.getFireworkColor();
++        DyeColor color = side == 1 ? be.getBgColorB() : be.getBgColorA();
++        return 0xFF000000 | DyeColors.fireworkColor(color);
+     }
+ }
+--- a/net/adeptstack/cts/client/renderer/StationSignDoubleBlockEntityRenderer.java
++++ b/net/adeptstack/cts/client/renderer/StationSignDoubleBlockEntityRenderer.java
+@@ -4,107 +4,109 @@
+ import com.mojang.math.Axis;
+ import net.adeptstack.cts.blockentities.StationSignDoubleBlockEntity;
+ import net.adeptstack.cts.blocks.signBlocks.StationSignDoubleBlock;
++import net.adeptstack.cts.utils.DyeColors;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
++import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
++import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
++import net.minecraft.client.renderer.state.level.CameraRenderState;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.network.chat.Component;
++import net.minecraft.util.FormattedCharSequence;
+ import net.minecraft.world.item.DyeColor;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.phys.AABB;
+-import org.joml.Matrix4f;
++import net.minecraft.world.phys.Vec3;
++import org.jetbrains.annotations.Nullable;
+ import org.joml.Quaternionf;
+ import org.joml.Vector3f;
+ 
+ import java.util.Map;
+ import java.util.WeakHashMap;
+ 
+-public class StationSignDoubleBlockEntityRenderer implements BlockEntityRenderer<StationSignDoubleBlockEntity> {
++public class StationSignDoubleBlockEntityRenderer implements BlockEntityRenderer<StationSignDoubleBlockEntity, StationSignDoubleBlockEntityRenderer.State> {
+ 
+     private static final int MAX_RUN_SCAN = 64;
+     private static final float RUN_PADDING_BLOCKS = 0.12f;
+-    // Plates sit at x/z 2-4 and 12-14 (touching the pole), so the text anchor has to clear their
+-    // own outer face (at 0.875 from center) to not render behind the plate as seen from outside.
+     private static final float FACE_OFFSET = 0.4f;
+     private static final float NATURAL_SCALE = 0.05f;
+-
+-    // Text-forward world direction per facing, precomputed once - only 4 facings are possible, so
+-    // there's no reason to redo the quaternion rotation (and its allocations) on every render call.
+     private static final Direction[] TEXT_FORWARD_BY_FACING = buildTextForwardTable();
+ 
+     private final Font font;
+-
+-    // Per-block-entity run cache (one slot per side), valid for a single game tick. render() and
+-    // getRenderBoundingBox() are both called independently, once or more per frame, for the leader
+-    // block of a run - without this they'd redundantly re-scan the whole (up to 64-block) chain,
+-    // for both sides, on every one of those calls.
+     private final Map<StationSignDoubleBlockEntity, CachedRun> runCache = new WeakHashMap<>();
+ 
+     public StationSignDoubleBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+-        this.font = context.getFont();
+-    }
+-
+-    @Override
+-    public void render(StationSignDoubleBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
++        this.font = context.font();
++    }
++
++    @Override
++    public State createRenderState() {
++        return new State();
++    }
++
++    @Override
++    public void extractRenderState(StationSignDoubleBlockEntity be, State renderState, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
++        BlockEntityRenderState.extractBase(be, renderState, breakProgress);
++        renderState.sideA = null;
++        renderState.sideB = null;
++
+         Level level = be.getLevel();
+-        if (level == null) {
+-            return;
+-        }
++        if (level == null) return;
+         BlockState state = be.getBlockState();
+-        if (!(state.getBlock() instanceof StationSignDoubleBlock)) {
+-            return;
+-        }
++        if (!(state.getBlock() instanceof StationSignDoubleBlock)) return;
+ 
+         Direction.Axis axis = state.getValue(StationSignDoubleBlock.AXIS);
+         boolean axisX = axis == Direction.Axis.X;
+         Direction sideADir = axisX ? Direction.EAST : Direction.SOUTH;
+         Direction sideBDir = axisX ? Direction.WEST : Direction.NORTH;
+ 
+-        drawSide(level, be, axis, be.getBlockPos(), poseStack, bufferSource, packedLight, sideADir, be.getTextA(), be.getTextColorA(), 0);
+-        drawSide(level, be, axis, be.getBlockPos(), poseStack, bufferSource, packedLight, sideBDir, be.getTextB(), be.getTextColorB(), 1);
+-    }
+-
+-    private void drawSide(Level level, StationSignDoubleBlockEntity be, Direction.Axis axis, BlockPos pos, PoseStack poseStack,
+-                           MultiBufferSource bufferSource, int packedLight, Direction facing, String text, DyeColor textColor, int sideIndex) {
+-        if (text == null || text.isBlank()) {
+-            return;
+-        }
+-
++        renderState.sideA = extractSide(level, be, axis, be.getBlockPos(), sideADir, be.getTextA(), be.getTextColorA(), 0);
++        renderState.sideB = extractSide(level, be, axis, be.getBlockPos(), sideBDir, be.getTextB(), be.getTextColorB(), 1);
++    }
++
++    @Nullable
++    private SideData extractSide(Level level, StationSignDoubleBlockEntity be, Direction.Axis axis, BlockPos pos, Direction facing, String text, DyeColor textColor, int sideIndex) {
++        if (text == null || text.isBlank()) return null;
+         RunInfo run = computeSideRun(level, be, pos, axis, facing, sideIndex);
+-        if (run.leftCount() != 0) {
+-            return; // not the leader for this side's run
+-        }
++        if (run.leftCount() != 0) return null;
++
+         int totalLength = run.totalLength();
+-
+         int textPixelWidth = font.width(text);
+-        if (textPixelWidth <= 0) {
+-            return;
+-        }
++        if (textPixelWidth <= 0) return null;
+ 
+         float availableWidth = Math.max(0.1f, totalLength - RUN_PADDING_BLOCKS * 2f);
+-        float fitScale = availableWidth / textPixelWidth;
+-        float scale = Math.min(NATURAL_SCALE, fitScale);
+-
+-        float renderedTextWidth = textPixelWidth * scale;
+-        float startOffsetBlocks = (totalLength - renderedTextWidth) / 2f;
+-
+-        double anchorX = 0.5 + FACE_OFFSET * facing.getStepX();
+-        double anchorZ = 0.5 + FACE_OFFSET * facing.getStepZ();
+-
++        float scale = Math.min(NATURAL_SCALE, availableWidth / textPixelWidth);
++        float startOffsetBlocks = (totalLength - textPixelWidth * scale) / 2f;
++
++        return new SideData(
++                Component.literal(text).getVisualOrderText(),
++                0.5 + FACE_OFFSET * facing.getStepX(),
++                0.5 + FACE_OFFSET * facing.getStepZ(),
++                yRotFor(facing),
++                scale,
++                0xFF000000 | DyeColors.textColor(textColor),
++                -font.lineHeight / 2f,
++                (startOffsetBlocks - 0.5f) / scale
++        );
++    }
++
++    @Override
++    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
++        submitSide(state.sideA, state.lightCoords, poseStack, collector);
++        submitSide(state.sideB, state.lightCoords, poseStack, collector);
++    }
++
++    private static void submitSide(@Nullable SideData side, int lightCoords, PoseStack poseStack, SubmitNodeCollector collector) {
++        if (side == null) return;
+         poseStack.pushPose();
+-        poseStack.translate(anchorX, 0.5, anchorZ);
+-        poseStack.mulPose(Axis.YP.rotationDegrees(yRotFor(facing)));
+-        poseStack.scale(scale, -scale, scale);
+-
+-        Matrix4f pose = poseStack.last().pose();
+-        int color = 0xFF000000 | textColor.getTextColor();
+-        float centerLineY = -font.lineHeight / 2f;
+-        float pixelOffset = (startOffsetBlocks - 0.5f) / scale;
+-
+-        font.drawInBatch(text, pixelOffset, centerLineY, color, false, pose, bufferSource, Font.DisplayMode.NORMAL, 0, packedLight);
+-
++        poseStack.translate(side.anchorX, 0.5, side.anchorZ);
++        poseStack.rotateDegrees(Axis.YP, side.yRot);
++        poseStack.scale(side.scale, -side.scale, side.scale);
++        collector.submitText(poseStack, side.pixelOffset, side.centerLineY, side.text, false, Font.DisplayMode.NORMAL, lightCoords, side.color, 0, 0);
+         poseStack.popPose();
+     }
+ 
+@@ -112,33 +114,20 @@
+     public AABB getRenderBoundingBox(StationSignDoubleBlockEntity be) {
+         Level level = be.getLevel();
+         BlockPos pos = be.getBlockPos();
+-        if (level == null) {
+-            return new AABB(pos);
+-        }
++        if (level == null) return new AABB(pos);
+         BlockState state = be.getBlockState();
+-        if (!(state.getBlock() instanceof StationSignDoubleBlock)) {
+-            return new AABB(pos);
+-        }
++        if (!(state.getBlock() instanceof StationSignDoubleBlock)) return new AABB(pos);
+ 
+         Direction.Axis axis = state.getValue(StationSignDoubleBlock.AXIS);
+         boolean axisX = axis == Direction.Axis.X;
+-        Direction sideADir = axisX ? Direction.EAST : Direction.SOUTH;
+-        Direction sideBDir = axisX ? Direction.WEST : Direction.NORTH;
++        Direction[] sides = {axisX ? Direction.EAST : Direction.SOUTH, axisX ? Direction.WEST : Direction.NORTH};
+ 
+         AABB box = new AABB(pos);
+-        Direction[] sides = {sideADir, sideBDir};
+         for (int sideIndex = 0; sideIndex < sides.length; sideIndex++) {
+             Direction facing = sides[sideIndex];
+             Direction textForwardDir = TEXT_FORWARD_BY_FACING[facing.ordinal()];
+-
+-            // Non-leader blocks never draw anything beyond their own block, so there's no need to
+-            // scan the whole run for this side just to build the culling box - a single scan in the
+-            // "backward" direction is enough to tell leaders and non-leaders apart.
+             int leftCount = countRun(level, pos, textForwardDir.getOpposite(), axis);
+-            if (leftCount != 0) {
+-                continue;
+-            }
+-
++            if (leftCount != 0) continue;
+             RunInfo run = computeSideRun(level, be, pos, axis, facing, sideIndex);
+             BlockPos start = pos.relative(textForwardDir.getOpposite(), run.leftCount());
+             BlockPos end = pos.relative(textForwardDir, run.rightCount());
+@@ -155,9 +144,7 @@
+             runCache.put(be, cached);
+         }
+         RunInfo run = cached.runs[sideIndex];
+-        if (run != null) {
+-            return run;
+-        }
++        if (run != null) return run;
+ 
+         Direction textForwardDir = TEXT_FORWARD_BY_FACING[facing.ordinal()];
+         int leftCount = countRun(level, pos, textForwardDir.getOpposite(), axis);
+@@ -181,6 +168,15 @@
+         return count;
+     }
+ 
++    public static final class State extends BlockEntityRenderState {
++        @Nullable
++        public SideData sideA;
++        @Nullable
++        public SideData sideB;
++    }
++
++    private record SideData(FormattedCharSequence text, double anchorX, double anchorZ, float yRot, float scale, int color, float centerLineY, float pixelOffset) {}
++
+     private record RunInfo(int leftCount, int rightCount) {
+         int totalLength() {
+             return leftCount + rightCount + 1;
+@@ -190,18 +186,14 @@
+     private static final class CachedRun {
+         final long tick;
+         final RunInfo[] runs = new RunInfo[2];
+-
+-        CachedRun(long tick) {
+-            this.tick = tick;
+-        }
++        CachedRun(long tick) { this.tick = tick; }
+     }
+ 
+     private static Direction[] buildTextForwardTable() {
+-        // Which world direction the rotated text advances in - same handedness quirk as the other signs.
+         Direction[] table = new Direction[Direction.values().length];
+         for (Direction facing : Direction.values()) {
+             Vector3f localXInWorld = new Quaternionf().rotateY((float) Math.toRadians(yRotFor(facing))).transform(new Vector3f(1, 0, 0));
+-            table[facing.ordinal()] = Direction.getNearest(localXInWorld.x(), localXInWorld.y(), localXInWorld.z());
++            table[facing.ordinal()] = Direction.getApproximateNearest(localXInWorld.x(), localXInWorld.y(), localXInWorld.z());
+         }
+         return table;
+     }
+@@ -211,7 +203,7 @@
+             case NORTH -> 180f;
+             case WEST -> 270f;
+             case EAST -> 90f;
+-            default -> 0f; // SOUTH
++            default -> 0f;
+         };
+     }
+ }
+--- a/net/adeptstack/cts/client/renderer/WallStationSignBlockEntityRenderer.java
++++ b/net/adeptstack/cts/client/renderer/WallStationSignBlockEntityRenderer.java
+@@ -4,136 +4,106 @@
+ import com.mojang.math.Axis;
+ import net.adeptstack.cts.blockentities.WallStationSignBlockEntity;
+ import net.adeptstack.cts.blocks.signBlocks.WallStationSignBlock;
++import net.adeptstack.cts.utils.DyeColors;
+ import net.minecraft.client.gui.Font;
+-import net.minecraft.client.renderer.MultiBufferSource;
++import net.minecraft.client.renderer.SubmitNodeCollector;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
+ import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
++import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
++import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
++import net.minecraft.client.renderer.state.level.CameraRenderState;
+ import net.minecraft.core.BlockPos;
+ import net.minecraft.core.Direction;
++import net.minecraft.network.chat.Component;
++import net.minecraft.util.FormattedCharSequence;
+ import net.minecraft.world.level.Level;
+ import net.minecraft.world.level.block.state.BlockState;
+ import net.minecraft.world.phys.AABB;
+-import org.joml.Matrix4f;
++import net.minecraft.world.phys.Vec3;
++import org.jetbrains.annotations.Nullable;
+ import org.joml.Quaternionf;
+ import org.joml.Vector3f;
+ 
+ import java.util.Map;
+ import java.util.WeakHashMap;
+ 
+-public class WallStationSignBlockEntityRenderer implements BlockEntityRenderer<WallStationSignBlockEntity> {
++public class WallStationSignBlockEntityRenderer implements BlockEntityRenderer<WallStationSignBlockEntity, WallStationSignBlockEntityRenderer.State> {
+ 
+     private static final int MAX_RUN_SCAN = 64;
+     private static final float RUN_PADDING_BLOCKS = 0.12f;
+     private static final float FACE_OFFSET = 0.35f;
+-    // Natural (un-stretched) scale: how big text is when it comfortably fits the run.
+-    // Text only ever shrinks below this to fit a longer string into fewer blocks - it never
+-    // grows past it just because a run has spare width, so short text doesn't balloon in height.
+     private static final float NATURAL_SCALE = 0.05f;
+-
+-    // Text-forward world direction per facing, precomputed once - only 4 facings are possible, so
+-    // there's no reason to redo the quaternion rotation (and its allocations) on every render call.
+     private static final Direction[] TEXT_FORWARD_BY_FACING = buildTextForwardTable();
+ 
+     private final Font font;
+-
+-    // Per-block-entity run cache, valid for a single game tick. render() and getRenderBoundingBox()
+-    // are both called independently, once or more per frame, for the leader block of a run - without
+-    // this they'd redundantly re-scan the whole (up to 64-block) chain on every one of those calls.
+     private final Map<WallStationSignBlockEntity, CachedRun> runCache = new WeakHashMap<>();
+ 
+     public WallStationSignBlockEntityRenderer(BlockEntityRendererProvider.Context context) {
+-        this.font = context.getFont();
++        this.font = context.font();
+     }
+ 
+     @Override
+-    public void render(WallStationSignBlockEntity be, float partialTick, PoseStack poseStack, MultiBufferSource bufferSource, int packedLight, int packedOverlay) {
++    public State createRenderState() {
++        return new State();
++    }
++
++    @Override
++    public void extractRenderState(WallStationSignBlockEntity be, State renderState, float partialTick, Vec3 cameraPosition, @Nullable ModelFeatureRenderer.CrumblingOverlay breakProgress) {
++        BlockEntityRenderState.extractBase(be, renderState, breakProgress);
++        renderState.text = null;
++
+         Level level = be.getLevel();
+-        if (level == null) {
+-            return;
+-        }
++        if (level == null) return;
+         BlockState state = be.getBlockState();
+-        if (!(state.getBlock() instanceof WallStationSignBlock)) {
+-            return;
+-        }
+-
++        if (!(state.getBlock() instanceof WallStationSignBlock)) return;
+         String text = be.getText();
+-        if (text == null || text.isBlank()) {
+-            return;
+-        }
++        if (text == null || text.isBlank()) return;
+ 
+         Direction facing = state.getValue(WallStationSignBlock.FACING);
+         RunInfo run = computeRun(level, be, be.getBlockPos(), facing);
++        if (run.leftCount() != 0) return;
+ 
+-        // Only the leftmost (in text-forward terms) block of a connected run draws - it draws the
+-        // *whole* string in one go, extending across the neighboring blocks in world space. Drawing
+-        // every glyph from its own block as a separate call caused Minecraft's translucent-geometry
+-        // depth sort to reshuffle the (near-coplanar) character quads, scrambling the reading order.
+-        if (run.leftCount() != 0) {
+-            return;
+-        }
+         int totalLength = run.totalLength();
+-
+         int textPixelWidth = font.width(text);
+-        if (textPixelWidth <= 0) {
+-            return;
+-        }
++        if (textPixelWidth <= 0) return;
+ 
+         float availableWidth = Math.max(0.1f, totalLength - RUN_PADDING_BLOCKS * 2f);
+-        float fitScale = availableWidth / textPixelWidth;
+-        float scale = Math.min(NATURAL_SCALE, fitScale);
++        float scale = Math.min(NATURAL_SCALE, availableWidth / textPixelWidth);
++        float startOffsetBlocks = (totalLength - textPixelWidth * scale) / 2f;
+ 
+-        // Center the (possibly shrunk) text across the whole run, rather than always hugging
+-        // the padded edges - a short text on a long run just sits centered with empty space around it.
+-        float renderedTextWidth = textPixelWidth * scale;
+-        float startOffsetBlocks = (totalLength - renderedTextWidth) / 2f;
++        renderState.text = Component.literal(text).getVisualOrderText();
++        renderState.anchorX = 0.5 - FACE_OFFSET * facing.getStepX();
++        renderState.anchorZ = 0.5 - FACE_OFFSET * facing.getStepZ();
++        renderState.yRot = yRotFor(facing);
++        renderState.scale = scale;
++        renderState.color = 0xFF000000 | DyeColors.textColor(be.getTextColor());
++        renderState.centerLineY = -font.lineHeight / 2f;
++        renderState.pixelOffset = (startOffsetBlocks - 0.5f) / scale;
++    }
+ 
+-        // Anchor point sits just in front of this block's thin plate, in world-axis space
+-        // (independent of the rotation below, which only orients the text plane).
+-        double anchorX = 0.5 - FACE_OFFSET * facing.getStepX();
+-        double anchorZ = 0.5 - FACE_OFFSET * facing.getStepZ();
+-
++    @Override
++    public void submit(State state, PoseStack poseStack, SubmitNodeCollector collector, CameraRenderState camera) {
++        if (state.text == null) return;
+         poseStack.pushPose();
+-        poseStack.translate(anchorX, 0.5, anchorZ);
+-        poseStack.mulPose(Axis.YP.rotationDegrees(yRotFor(facing)));
+-        poseStack.scale(scale, -scale, scale);
+-
+-        Matrix4f pose = poseStack.last().pose();
+-        int color = 0xFF000000 | be.getTextColor().getTextColor();
+-
+-        float centerLineY = -font.lineHeight / 2f;
+-        float pixelOffset = (startOffsetBlocks - 0.5f) / scale;
+-
+-        font.drawInBatch(text, pixelOffset, centerLineY, color, false, pose, bufferSource,
+-                Font.DisplayMode.NORMAL, 0, packedLight);
+-
++        poseStack.translate(state.anchorX, 0.5, state.anchorZ);
++        poseStack.rotateDegrees(Axis.YP, state.yRot);
++        poseStack.scale(state.scale, -state.scale, state.scale);
++        collector.submitText(poseStack, state.pixelOffset, state.centerLineY, state.text, false, Font.DisplayMode.NORMAL, state.lightCoords, state.color, 0, 0);
+         poseStack.popPose();
+     }
+ 
+     @Override
+     public AABB getRenderBoundingBox(WallStationSignBlockEntity be) {
+-        // The leader block draws text that visually extends across the whole connected run, so its
+-        // culling box needs to cover that whole run - otherwise the text vanishes as soon as the
+-        // leader block itself (not the rest of the sign) leaves the screen/frustum.
+         Level level = be.getLevel();
+         BlockPos pos = be.getBlockPos();
+-        if (level == null) {
+-            return new AABB(pos);
+-        }
++        if (level == null) return new AABB(pos);
+         BlockState state = be.getBlockState();
+-        if (!(state.getBlock() instanceof WallStationSignBlock)) {
+-            return new AABB(pos);
+-        }
++        if (!(state.getBlock() instanceof WallStationSignBlock)) return new AABB(pos);
+ 
+         Direction facing = state.getValue(WallStationSignBlock.FACING);
+         Direction textForwardDir = TEXT_FORWARD_BY_FACING[facing.ordinal()];
+-
+-        // Non-leader blocks never draw anything beyond their own block (see render() above), so
+-        // there's no need to scan the whole run just to build their culling box - a single scan in
+-        // the "backward" direction is enough to tell leaders and non-leaders apart.
+         int leftCount = countRun(level, pos, textForwardDir.getOpposite(), facing);
+-        if (leftCount != 0) {
+-            return new AABB(pos);
+-        }
++        if (leftCount != 0) return new AABB(pos);
+ 
+         RunInfo run = computeRun(level, be, pos, facing);
+         BlockPos start = pos.relative(run.textForwardDir().getOpposite(), run.leftCount());
+@@ -144,9 +114,7 @@
+     private RunInfo computeRun(Level level, WallStationSignBlockEntity be, BlockPos pos, Direction facing) {
+         long tick = level.getGameTime();
+         CachedRun cached = runCache.get(be);
+-        if (cached != null && cached.tick() == tick) {
+-            return cached.run();
+-        }
++        if (cached != null && cached.tick() == tick) return cached.run();
+ 
+         Direction textForwardDir = TEXT_FORWARD_BY_FACING[facing.ordinal()];
+         int leftCount = countRun(level, pos, textForwardDir.getOpposite(), facing);
+@@ -170,35 +138,41 @@
+         return count;
+     }
+ 
++    public static final class State extends BlockEntityRenderState {
++        @Nullable
++        public FormattedCharSequence text;
++        public double anchorX;
++        public double anchorZ;
++        public float yRot;
++        public float scale;
++        public int color;
++        public float centerLineY;
++        public float pixelOffset;
++    }
++
+     private record RunInfo(Direction textForwardDir, int leftCount, int rightCount) {
+         int totalLength() {
+             return leftCount + rightCount + 1;
+         }
+     }
+ 
+-    private record CachedRun(long tick, RunInfo run) {
+-    }
++    private record CachedRun(long tick, RunInfo run) {}
+ 
+     private static Direction[] buildTextForwardTable() {
+-        // Determine which world direction the text's rotated local +X axis actually points to by
+-        // transforming it through the exact same rotation used to orient the text plane - hand
+-        // -derived lookup tables for this kept coming out wrong in one way or another.
+         Direction[] table = new Direction[Direction.values().length];
+         for (Direction facing : Direction.values()) {
+             Vector3f localXInWorld = new Quaternionf().rotateY((float) Math.toRadians(yRotFor(facing))).transform(new Vector3f(1, 0, 0));
+-            table[facing.ordinal()] = Direction.getNearest(localXInWorld.x(), localXInWorld.y(), localXInWorld.z());
++            table[facing.ordinal()] = Direction.getApproximateNearest(localXInWorld.x(), localXInWorld.y(), localXInWorld.z());
+         }
+         return table;
+     }
+ 
+     private static float yRotFor(Direction facing) {
+-        // Empirically determined per-facing text-plane rotation (confirmed in-game): NORTH/SOUTH
+-        // need a 180-degree offset from the blockstate model's own "y" rotation, EAST doesn't.
+         return switch (facing) {
+             case NORTH -> 180f;
+             case WEST -> 270f;
+             case EAST -> 90f;
+-            default -> 0f; // SOUTH
++            default -> 0f;
+         };
+     }
+ }
+--- a/net/adeptstack/cts/Main.java
++++ b/net/adeptstack/cts/Main.java
+@@ -3,7 +3,7 @@
+ import com.simibubi.create.foundation.data.CreateRegistrate;
+ import net.adeptstack.cts.network.ModNetwork;
+ import net.adeptstack.cts.registry.*;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ public final class Main {
+     public static final String MOD_ID = "tracksta";
+@@ -19,7 +19,7 @@
+         ModBlockEntities.register();
+     }
+ 
+-    public static ResourceLocation asResource(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(MOD_ID, path);
++    public static Identifier asResource(String path) {
++        return Identifier.fromNamespaceAndPath(MOD_ID, path);
+     }
+ }--- a/net/adeptstack/cts/migration/CtuMigration.java
++++ b/net/adeptstack/cts/migration/CtuMigration.java
+@@ -2,7 +2,7 @@
+ 
+ import net.adeptstack.cts.Main;
+ import net.minecraft.core.registries.BuiltInRegistries;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.Item;
+ import net.minecraft.world.level.block.Block;
+ import net.minecraft.world.level.block.EntityBlock;
+@@ -35,11 +35,11 @@
+     private CtuMigration() {
+     }
+ 
+-    public static ResourceLocation oldId(String path) {
+-        return ResourceLocation.fromNamespaceAndPath(OLD_NAMESPACE, path);
++    public static Identifier oldId(String path) {
++        return Identifier.fromNamespaceAndPath(OLD_NAMESPACE, path);
+     }
+ 
+-    public static ResourceLocation newId(String path) {
++    public static Identifier newId(String path) {
+         return Main.asResource(path);
+     }
+ 
+@@ -52,15 +52,15 @@
+         Map<Item, Item> items = new IdentityHashMap<>();
+ 
+         for (String path : MOVED_PATHS) {
+-            ResourceLocation oldId = oldId(path);
+-            ResourceLocation newId = newId(path);
++            Identifier oldId = oldId(path);
++            Identifier newId = newId(path);
+ 
+             if (BuiltInRegistries.BLOCK.containsKey(oldId)) {
+                 if (!BuiltInRegistries.BLOCK.containsKey(newId)) {
+                     LOGGER.warn("Cannot migrate block {}: target {} is not registered", oldId, newId);
+                 } else {
+-                    Block oldBlock = BuiltInRegistries.BLOCK.get(oldId);
+-                    Block newBlock = BuiltInRegistries.BLOCK.get(newId);
++                    Block oldBlock = BuiltInRegistries.BLOCK.getValue(oldId);
++                    Block newBlock = BuiltInRegistries.BLOCK.getValue(newId);
+                     // The converter writes block states straight into the chunk and does not move
+                     // block entity data. Refuse instead of silently dropping data.
+                     if (oldBlock instanceof EntityBlock || newBlock instanceof EntityBlock) {
+@@ -75,7 +75,7 @@
+                 if (!BuiltInRegistries.ITEM.containsKey(newId)) {
+                     LOGGER.warn("Cannot migrate item {}: target {} is not registered", oldId, newId);
+                 } else {
+-                    items.put(BuiltInRegistries.ITEM.get(oldId), BuiltInRegistries.ITEM.get(newId));
++                    items.put(BuiltInRegistries.ITEM.getValue(oldId), BuiltInRegistries.ITEM.getValue(newId));
+                 }
+             }
+         }
+--- a/net/adeptstack/cts/migration/MigrationTable.java
++++ b/net/adeptstack/cts/migration/MigrationTable.java
+@@ -124,7 +124,7 @@
+ 
+             ItemContainerContents contents = current.get(DataComponents.CONTAINER);
+             if (contents != null) {
+-                List<ItemStack> inner = new ArrayList<>(contents.stream().toList());
++                List<ItemStack> inner = new ArrayList<>(contents.itemCopies().toList());
+                 if (convertAll(inner, depth)) {
+                     result = result != null ? result : stack.copy();
+                     result.set(DataComponents.CONTAINER, ItemContainerContents.fromItems(inner));
+@@ -133,11 +133,10 @@
+ 
+             BundleContents bundle = current.get(DataComponents.BUNDLE_CONTENTS);
+             if (bundle != null) {
+-                List<ItemStack> inner = new ArrayList<>();
+-                bundle.itemsCopy().forEach(inner::add);
++                List<ItemStack> inner = new ArrayList<>(bundle.itemCopies().toList());
+                 if (convertAll(inner, depth)) {
+                     result = result != null ? result : stack.copy();
+-                    result.set(DataComponents.BUNDLE_CONTENTS, new BundleContents(inner));
++                    result.set(DataComponents.BUNDLE_CONTENTS, bundle.copyWithContents(inner.stream()));
+                 }
+             }
+         }
+--- a/net/adeptstack/cts/neoforge/client/MainNeoForgeClient.java
++++ b/net/adeptstack/cts/neoforge/client/MainNeoForgeClient.java
+@@ -7,7 +7,7 @@
+ import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
+ 
+ @SuppressWarnings("removal")
+-@EventBusSubscriber(modid = "tracksta", value = Dist.CLIENT, bus = EventBusSubscriber.Bus.MOD)
++@EventBusSubscriber(modid = "tracksta", value = Dist.CLIENT)
+ public class MainNeoForgeClient {
+ 
+     @SubscribeEvent
+--- a/net/adeptstack/cts/neoforge/MainNeoForge.java
++++ b/net/adeptstack/cts/neoforge/MainNeoForge.java
+@@ -23,7 +23,7 @@
+         Main.REGISTRATE.registerEventListeners(modBus);
+         Main.init();
+ 
+-        container.registerConfig(ModConfig.Type.COMMON, MigrationConfig.SPEC);
++        container.registerConfig(ModConfig.Type.LOCAL, MigrationConfig.SPEC);
+         modBus.addListener(MainNeoForge::registerCtuAliases);
+         NeoForge.EVENT_BUS.register(new CtuMigrationHandler());
+     }
+--- a/net/adeptstack/cts/neoforge/migration/CtuMigrationHandler.java
++++ b/net/adeptstack/cts/neoforge/migration/CtuMigrationHandler.java
+@@ -30,8 +30,9 @@
+ import net.neoforged.neoforge.event.server.ServerAboutToStartEvent;
+ import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+ import net.neoforged.neoforge.event.tick.ServerTickEvent;
+-import net.neoforged.neoforge.items.IItemHandler;
+-import net.neoforged.neoforge.items.IItemHandlerModifiable;
++import net.neoforged.neoforge.transfer.ResourceHandler;
++import net.neoforged.neoforge.transfer.item.ItemResource;
++import net.neoforged.neoforge.transfer.transaction.Transaction;
+ import org.slf4j.Logger;
+ 
+ import java.util.ArrayDeque;
+@@ -121,7 +122,7 @@
+         // getBlockEntitiesPos also covers block entities that are not created yet.
+         boolean containers = t.hasItems() && !chunk.getBlockEntitiesPos().isEmpty();
+         if (blocks || containers) {
+-            incoming.add(new Request(level.dimension(), chunk.getPos().toLong(), blocks, containers));
++            incoming.add(new Request(level.dimension(), chunk.getPos().pack(), blocks, containers));
+         }
+     }
+ 
+@@ -135,9 +136,9 @@
+         // A noise isolation wall is two blocks wide and may reach into the neighbouring chunk.
+         BlockPos pos = event.getPos();
+         List<Long> chunks = new ArrayList<>(3);
+-        chunks.add(ChunkPos.asLong(pos));
++        chunks.add(ChunkPos.pack(pos));
+         for (Direction direction : Direction.Plane.HORIZONTAL) {
+-            long neighbour = ChunkPos.asLong(pos.relative(direction));
++            long neighbour = ChunkPos.pack(pos.relative(direction));
+             if (!chunks.contains(neighbour)) {
+                 chunks.add(neighbour);
+             }
+@@ -179,7 +180,7 @@
+         if (changed > 0) {
+             sinceSummary.playerStacks += changed;
+             total.playerStacks += changed;
+-            LOGGER.debug("Converted {} item stacks of player {}", changed, player.getGameProfile().getName());
++            LOGGER.debug("Converted {} item stacks of player {}", changed, player.getGameProfile().name());
+         }
+     }
+ 
+@@ -245,8 +246,8 @@
+     /** Works on one chunk and returns the budget that is left. */
+     private int process(MinecraftServer server, MigrationTable t, ChunkTask task, int budget) {
+         ServerLevel level = server.getLevel(task.key.dimension);
+-        ChunkPos chunkPos = new ChunkPos(task.key.chunkPos);
+-        LevelChunk chunk = level == null ? null : level.getChunkSource().getChunkNow(chunkPos.x, chunkPos.z);
++        ChunkPos chunkPos = ChunkPos.unpack(task.key.chunkPos);
++        LevelChunk chunk = level == null ? null : level.getChunkSource().getChunkNow(chunkPos.x(), chunkPos.z());
+         if (chunk == null) {
+             // Unloaded in the meantime. It is queued again on its next load.
+             task.convertBlocks = false;
+@@ -318,13 +319,13 @@
+         if (LightEngine.hasDifferentLightProperties(chunk, pos, oldState, newState)) {
+             level.getChunkSource().getLightEngine().checkBlock(pos);
+         }
+-        chunk.setUnsaved(true);
++        chunk.markUnsaved();
+         // Sends the change to every player watching this chunk.
+         level.getChunkSource().blockChanged(pos);
+ 
+         sinceSummary.blocks++;
+         total.blocks++;
+-        LOGGER.debug("Converted {} -> {} at {} in {}", oldState, newState, pos.toShortString(), level.dimension().location());
++        LOGGER.debug("Converted {} -> {} at {} in {}", oldState, newState, pos.toShortString(), level.dimension().identifier());
+     }
+ 
+     // ---------------------------------------------------------------- containers
+@@ -342,7 +343,7 @@
+                     sinceSummary.containerStacks += changed;
+                     total.containerStacks += changed;
+                     LOGGER.debug("Converted {} item stacks in {} at {} in {}", changed,
+-                            BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()), pos.toShortString(), level.dimension().location());
++                            BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(blockEntity.getType()), pos.toShortString(), level.dimension().identifier());
+                 }
+             }
+             if (--budget <= 0) {
+@@ -374,9 +375,9 @@
+ 
+     /** Covers modded storage that only exposes an item handler, e.g. Create vaults. */
+     private int convertItemHandler(ServerLevel level, BlockEntity blockEntity, MigrationTable t) {
+-        IItemHandler handler;
++        ResourceHandler<ItemResource> handler;
+         try {
+-            handler = level.getCapability(Capabilities.ItemHandler.BLOCK, blockEntity.getBlockPos(),
++            handler = level.getCapability(Capabilities.Item.BLOCK, blockEntity.getBlockPos(),
+                     blockEntity.getBlockState(), blockEntity, null);
+         } catch (RuntimeException e) {
+             // Another mod's capability provider failed. Skip this block entity instead of crashing the tick.
+@@ -387,15 +388,27 @@
+             }
+             return 0;
+         }
+-        if (!(handler instanceof IItemHandlerModifiable modifiable)) {
++        if (handler == null) {
+             return 0;
+         }
+         int changed = 0;
+-        for (int slot = 0; slot < modifiable.getSlots(); slot++) {
+-            ItemStack converted = t.convert(modifiable.getStackInSlot(slot));
+-            if (converted != null) {
+-                modifiable.setStackInSlot(slot, converted);
+-                changed++;
++        for (int slot = 0; slot < handler.size(); slot++) {
++            ItemResource res = handler.getResource(slot);
++            if (res.isEmpty()) continue;
++            int amount = handler.getAmountAsInt(slot);
++            if (amount <= 0) continue;
++            ItemStack converted = t.convert(res.toStack(amount));
++            if (converted == null) continue;
++            try (Transaction tx = Transaction.openRoot()) {
++                int extracted = handler.extract(slot, res, amount, tx);
++                if (extracted > 0) {
++                    ItemResource newRes = ItemResource.of(converted);
++                    int inserted = handler.insert(slot, newRes, extracted, tx);
++                    if (inserted == extracted) {
++                        tx.commit();
++                        changed++;
++                    }
++                }
+             }
+         }
+         return changed;
+--- a/net/adeptstack/cts/network/packets/MastStationSignPacket.java
++++ b/net/adeptstack/cts/network/packets/MastStationSignPacket.java
+@@ -45,9 +45,9 @@
+     @Override
+     protected void read(CompoundTag nbt) {
+         this.pos = NbtUtils.getNbtBlockPos(nbt, "pos");
+-        this.text = nbt.getString("text");
+-        this.textColorId = nbt.getInt("textColor");
+-        this.bgColorId = nbt.getInt("bgColor");
++        this.text = nbt.getStringOr("text", "");
++        this.textColorId = nbt.getIntOr("textColor", 0);
++        this.bgColorId = nbt.getIntOr("bgColor", 0);
+     }
+ 
+     public static void handle(MastStationSignPacket packet, NetworkPacketContext context) {
+--- a/net/adeptstack/cts/network/packets/PlatformBlockPacket.java
++++ b/net/adeptstack/cts/network/packets/PlatformBlockPacket.java
+@@ -38,7 +38,7 @@
+     @Override
+     protected void read(CompoundTag nbt) {
+         this.pos = NbtUtils.getNbtBlockPos(nbt, "pos");
+-        this.signblock = nbt.getInt("signblock");
++        this.signblock = nbt.getIntOr("signblock", 0);
+     }
+ 
+     public static void handle(PlatformBlockPacket packet, NetworkPacketContext context) {
+@@ -52,7 +52,7 @@
+             Level level = player.level();
+             // The server decides: no changes from players who may not build (adventure, spectator),
+             // from too far away, or in unloaded chunks.
+-            if (!player.mayBuild() || !level.isLoaded(packet.pos) || !player.canInteractWithBlock(packet.pos, 1.0)) {
++            if (!player.mayBuild() || !level.isLoaded(packet.pos) || !player.isWithinBlockInteractionRange(packet.pos, 1.0)) {
+                 return;
+             }
+             BlockState state = level.getBlockState(packet.pos);
+--- a/net/adeptstack/cts/network/packets/StationSignDoublePacket.java
++++ b/net/adeptstack/cts/network/packets/StationSignDoublePacket.java
+@@ -53,12 +53,12 @@
+     @Override
+     protected void read(CompoundTag nbt) {
+         this.pos = NbtUtils.getNbtBlockPos(nbt, "pos");
+-        this.textA = nbt.getString("textA");
+-        this.textColorA = nbt.getInt("textColorA");
+-        this.bgColorA = nbt.getInt("bgColorA");
+-        this.textB = nbt.getString("textB");
+-        this.textColorB = nbt.getInt("textColorB");
+-        this.bgColorB = nbt.getInt("bgColorB");
++        this.textA = nbt.getStringOr("textA", "");
++        this.textColorA = nbt.getIntOr("textColorA", 0);
++        this.bgColorA = nbt.getIntOr("bgColorA", 0);
++        this.textB = nbt.getStringOr("textB", "");
++        this.textColorB = nbt.getIntOr("textColorB", 0);
++        this.bgColorB = nbt.getIntOr("bgColorB", 0);
+     }
+ 
+     public static void handle(StationSignDoublePacket packet, NetworkPacketContext context) {
+--- a/net/adeptstack/cts/network/packets/WallStationSignPacket.java
++++ b/net/adeptstack/cts/network/packets/WallStationSignPacket.java
+@@ -45,9 +45,9 @@
+     @Override
+     protected void read(CompoundTag nbt) {
+         this.pos = NbtUtils.getNbtBlockPos(nbt, "pos");
+-        this.text = nbt.getString("text");
+-        this.textColorId = nbt.getInt("textColor");
+-        this.bgColorId = nbt.getInt("bgColor");
++        this.text = nbt.getStringOr("text", "");
++        this.textColorId = nbt.getIntOr("textColor", 0);
++        this.bgColorId = nbt.getIntOr("bgColor", 0);
+     }
+ 
+     public static void handle(WallStationSignPacket packet, NetworkPacketContext context) {
+--- a/net/adeptstack/cts/registry/ModTabs.java
++++ b/net/adeptstack/cts/registry/ModTabs.java
+@@ -5,7 +5,7 @@
+ import dev.architectury.registry.registries.RegistrySupplier;
+ import net.minecraft.core.registries.Registries;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.item.CreativeModeTab;
+ import net.minecraft.world.item.ItemStack;
+ 
+@@ -15,7 +15,7 @@
+ 
+     public static final DeferredRegister<CreativeModeTab> CREATIVE_MODE_TABS = DeferredRegister.create(MOD_ID, Registries.CREATIVE_MODE_TAB);
+ 
+-    public static final RegistrySupplier<CreativeModeTab> TRACKSTA_TAB = CREATIVE_MODE_TABS.register(ResourceLocation.fromNamespaceAndPath(MOD_ID, "tracksta_tab"),
++    public static final RegistrySupplier<CreativeModeTab> TRACKSTA_TAB = CREATIVE_MODE_TABS.register(Identifier.fromNamespaceAndPath(MOD_ID, "tracksta_tab"),
+             () -> CreativeTabRegistry.create(
+                     Component.translatable("itemGroup." + MOD_ID + ".tracksta_tab"), // Tab Name
+                     () -> new ItemStack(ModBlocks.DE_PLATFORM_BLOCK.asItem()) // Icon
+--- a/net/adeptstack/cts/registry/TrackstaBuilderTransformers.java
++++ b/net/adeptstack/cts/registry/TrackstaBuilderTransformers.java
+@@ -13,7 +13,9 @@
+ import net.adeptstack.cts.client.renderer.MastStationSignBlockColor;
+ import net.adeptstack.cts.client.renderer.StationSignDoubleBlockColor;
+ import net.minecraft.world.level.block.*;
++import net.minecraft.world.level.block.sounds.BlockSoundSets;
+ import net.minecraft.world.level.material.MapColor;
++import java.util.List;
+ 
+ import static com.simibubi.create.foundation.data.TagGen.pickaxeOnly;
+ import static net.adeptstack.cts.Main.REGISTRATE;
+@@ -26,7 +28,7 @@
+                 .block(id, PlatformBlockDE::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.METAL))
++                        .sound(BlockSoundSets.METAL))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+                 .item()
+@@ -39,7 +41,7 @@
+                 .block(id, PlatformBlockNL::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.METAL))
++                        .sound(BlockSoundSets.METAL))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+                 .item()
+@@ -52,7 +54,7 @@
+                 .block(id, PlatformBlockCH::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.METAL))
++                        .sound(BlockSoundSets.METAL))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+                 .item()
+@@ -65,7 +67,7 @@
+                 .block(id, PlatformBlockBlueTfl::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.METAL))
++                        .sound(BlockSoundSets.METAL))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+                 .item()
+@@ -78,7 +80,7 @@
+                 .block(id, WallStationSignBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.METAL)
++                        .sound(BlockSoundSets.METAL)
+                         .noOcclusion()
+                         .strength(1.0F))
+                 .transform(pickaxeOnly())
+@@ -93,7 +95,7 @@
+                 .block(id, StationSignMastBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.METAL)
++                        .sound(BlockSoundSets.METAL)
+                         .strength(2.0F))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+@@ -107,10 +109,10 @@
+                 .block(id, StationSignDoubleBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.METAL)
++                        .sound(BlockSoundSets.METAL)
+                         .noOcclusion()
+                         .strength(2.0F))
+-                .color(() -> StationSignDoubleBlockColor::new)
++                .color(() -> () -> List.of(new StationSignDoubleBlockColor(0), new StationSignDoubleBlockColor(1)))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+                 .item()
+@@ -123,10 +125,10 @@
+                 .block(id, MastStationSignBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(color)
+-                        .sound(SoundType.METAL)
++                        .sound(BlockSoundSets.METAL)
+                         .noOcclusion()
+                         .strength(2.0F))
+-                .color(() -> MastStationSignBlockColor::new)
++                .color(() -> () -> List.of(new MastStationSignBlockColor()))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+                 .item()
+@@ -138,7 +140,7 @@
+         return REGISTRATE
+                 .block(id, Block::new)
+                 .initialProperties(() -> Blocks.GLASS)
+-                .properties(p -> p.sound(SoundType.STONE).mapColor(color))
++                .properties(p -> p.sound(BlockSoundSets.STONE).mapColor(color))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+                 .item()
+@@ -151,7 +153,7 @@
+                 .block(id, IsoWallBlock::new)
+                 .initialProperties(() -> Blocks.IRON_BARS)
+                 .properties(p -> p.mapColor(MapColor.WOOL)
+-                        .sound(SoundType.METAL))
++                        .sound(BlockSoundSets.METAL))
+                 .transform(pickaxeOnly())
+                 .loot((lr, block) -> lr.add(block, lr.createSingleItemTable(block)))
+                 .item()
+--- a/net/adeptstack/cts/ui/controls/BlockButton.java
++++ b/net/adeptstack/cts/ui/controls/BlockButton.java
+@@ -1,22 +1,22 @@
+ package net.adeptstack.cts.ui.controls;
+ 
+-import com.mojang.blaze3d.systems.RenderSystem;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.Tooltip;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ 
+ import java.util.function.Consumer;
+ 
+ public class BlockButton extends Button {
+ 
+-    private final ResourceLocation location;
++    private final Identifier location;
+     private final int textureWidth;
+     private final int textureHeight;
+ 
+-    public BlockButton(int x, int y, Consumer<BlockButton> onPress, ResourceLocation textureLocation, int textureWidth, int textureHeight, String tooltipMessage) {
+-        super(x, y, 20, 20, Component.empty(), (b) -> onPress.accept((BlockButton)b), DEFAULT_NARRATION);
++    public BlockButton(int x, int y, Consumer<BlockButton> onPress, Identifier textureLocation, int textureWidth, int textureHeight, String tooltipMessage) {
++        super(x, y, 20, 20, Component.empty(), (b) -> onPress.accept((BlockButton) b), DEFAULT_NARRATION);
+         this.location = textureLocation;
+         this.textureWidth = textureWidth;
+         this.textureHeight = textureHeight;
+@@ -24,13 +24,8 @@
+     }
+ 
+     @Override
+-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, this.alpha);
+-        RenderSystem.enableBlend();
+-        RenderSystem.enableDepthTest();
+-        guiGraphics.blitSprite(SPRITES.get(this.active, this.isHoveredOrFocused()), this.getX(), this.getY(), this.getWidth(), this.getHeight());
+-        guiGraphics.setColor(1.0F, 1.0F, 1.0F, 1.0F);
+-
+-        guiGraphics.blit(location, getX() + 2, getY() + 2, 16, 16, 0, 0, textureWidth, textureHeight, textureWidth, textureHeight);
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
++        this.extractDefaultSprite(guiGraphics);
++        guiGraphics.blit(GuiPipeline.TEXTURED, location, getX() + 2, getY() + 2, 0, 0, 16, 16, textureWidth, textureHeight, textureWidth, textureHeight);
+     }
+-}+}
+--- a/net/adeptstack/cts/ui/controls/ColorSwatchButton.java
++++ b/net/adeptstack/cts/ui/controls/ColorSwatchButton.java
+@@ -1,9 +1,10 @@
+ package net.adeptstack.cts.ui.controls;
+ 
+-import net.minecraft.client.gui.GuiGraphics;
++import net.adeptstack.cts.utils.DyeColors;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.AbstractButton;
+-import net.minecraft.client.gui.narration.NarratedElementType;
+ import net.minecraft.client.gui.narration.NarrationElementOutput;
++import net.minecraft.client.input.InputWithModifiers;
+ import net.minecraft.network.chat.Component;
+ import net.minecraft.world.item.DyeColor;
+ 
+@@ -26,13 +27,13 @@
+     }
+ 
+     @Override
+-    public void onPress() {
++    public void onPress(InputWithModifiers input) {
+         onSelect.accept(color);
+     }
+ 
+     @Override
+-    protected void renderWidget(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        int rgb = color.getFireworkColor();
++    protected void extractContents(GuiGraphicsExtractor guiGraphics) {
++        int rgb = DyeColors.fireworkColor(color);
+         int fill = 0xFF000000 | rgb;
+         guiGraphics.fill(getX(), getY(), getX() + getWidth(), getY() + getHeight(), fill);
+ 
+--- a/net/adeptstack/cts/ui/screens/PlatformBlockScreenBase.java
++++ b/net/adeptstack/cts/ui/screens/PlatformBlockScreenBase.java
+@@ -2,12 +2,13 @@
+ 
+ import net.adeptstack.cts.ui.controls.BlockButton;
+ import net.adeptstack.cts.utils.screenUtils.ToolTipUtils;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
++import net.minecraft.client.gui.GuiPipeline;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.screens.Screen;
+ import net.minecraft.network.chat.CommonComponents;
+ import net.minecraft.network.chat.Component;
+-import net.minecraft.resources.ResourceLocation;
++import net.minecraft.resources.Identifier;
+ import net.minecraft.world.level.block.state.properties.IntegerProperty;
+ 
+ import java.util.function.Consumer;
+@@ -19,7 +20,7 @@
+ 
+     public static final int NO_VARIANT_SELECTED = -1;
+ 
+-    private static final ResourceLocation texture = ResourceLocation.fromNamespaceAndPath(MOD_ID, "textures/gui/selection_screen.png");
++    private static final Identifier texture = Identifier.fromNamespaceAndPath(MOD_ID, "textures/gui/selection_screen.png");
+     private static final int TEXTURE_WIDTH = 256;
+     private static final int TEXTURE_HEIGHT = 256;
+     private static final int WINDOW_WIDTH = 218;
+@@ -32,7 +33,6 @@
+     private static final int MARGIN_RIGHT = 8;
+     private static final int PREVIEW_ICON_SIZE = 32;
+     private static final int DEFAULT_BUTTON_WIDTH = 70;
+-
+     private static final int MAX_BUTTONS_PER_ROW = 10;
+ 
+     private final int maxValues;
+@@ -44,8 +44,6 @@
+     private int guiLeft;
+     private int guiTop;
+     private PlatformBlockScreenBase.TextureResult preview;
+-
+-    // Values
+     private int selectedVariant = NO_VARIANT_SELECTED;
+     private int typeID = 0;
+ 
+@@ -53,7 +51,7 @@
+         super(Component.translatable(id));
+         this.maxValues = property.getPossibleValues().size();
+         this.startValue = property.getAllValues().mapToInt(x -> x.value()).min().orElse(0);
+-        this.maxRows = (int)Math.ceil((double)maxValues / (double)MAX_BUTTONS_PER_ROW);
++        this.maxRows = (int) Math.ceil((double) maxValues / (double) MAX_BUTTONS_PER_ROW);
+         this.textureGetter = textureGetter;
+         this.onDone = onDone;
+         this.selectedVariant = variant;
+@@ -103,42 +101,40 @@
+             }
+         }
+ 
+-
+-        addRenderableWidget(new Button.Builder(CommonComponents.GUI_CANCEL, (btn) -> onClose())
++        addRenderableWidget(Button.builder(CommonComponents.GUI_CANCEL, (btn) -> onClose())
+                 .pos(guiLeft + WINDOW_WIDTH - MARGIN_RIGHT - DEFAULT_BUTTON_WIDTH, guiTop + WINDOW_TOP_PART_HEIGHT + maxRows * BlockButton.DEFAULT_HEIGHT + WINDOW_BOTTOM_PART_HEIGHT - 28)
+                 .size(DEFAULT_BUTTON_WIDTH, 20)
+                 .build()
+         );
+ 
+-        addRenderableWidget(new Button.Builder(CommonComponents.GUI_DONE, (btn) -> {
++        addRenderableWidget(Button.builder(CommonComponents.GUI_DONE, (btn) -> {
+                     onDone();
+                     onClose();
+                 })
+-                        .pos(guiLeft + WINDOW_WIDTH - MARGIN_RIGHT - DEFAULT_BUTTON_WIDTH * 2 - 4, guiTop + WINDOW_TOP_PART_HEIGHT + maxRows * BlockButton.DEFAULT_HEIGHT + WINDOW_BOTTOM_PART_HEIGHT - 28)
+-                        .size(DEFAULT_BUTTON_WIDTH, 20)
+-                        .build()
++                .pos(guiLeft + WINDOW_WIDTH - MARGIN_RIGHT - DEFAULT_BUTTON_WIDTH * 2 - 4, guiTop + WINDOW_TOP_PART_HEIGHT + maxRows * BlockButton.DEFAULT_HEIGHT + WINDOW_BOTTOM_PART_HEIGHT - 28)
++                .size(DEFAULT_BUTTON_WIDTH, 20)
++                .build()
+         );
+     }
+ 
+     @Override
+-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.render(guiGraphics, mouseX, mouseY, partialTick); // Buttons, etc.
++    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++        super.extractRenderState(guiGraphics);
+         if (preview != null) {
+-            guiGraphics.blit(preview.location(), guiLeft + MARGIN_LEFT, guiTop + WINDOW_TOP_PART_HEIGHT + maxRows * BlockButton.DEFAULT_HEIGHT + 4, PREVIEW_ICON_SIZE, PREVIEW_ICON_SIZE, 0, 0, preview.textureWidth(), preview.textureHeight(), preview.textureWidth(), preview.textureHeight()); // Preview Icon
++            guiGraphics.blit(GuiPipeline.TEXTURED, preview.location(), guiLeft + MARGIN_LEFT, guiTop + WINDOW_TOP_PART_HEIGHT + maxRows * BlockButton.DEFAULT_HEIGHT + 4, 0, 0, PREVIEW_ICON_SIZE, PREVIEW_ICON_SIZE, preview.textureWidth(), preview.textureHeight(), preview.textureWidth(), preview.textureHeight());
+         }
+-        guiGraphics.drawString(font, title, width / 2 - font.width(title) / 2, guiTop + 6, 0xFF404040, false);
++        guiGraphics.text(font, title, width / 2 - font.width(title) / 2, guiTop + 6, 0xFF404040, false);
+     }
+ 
+     @Override
+-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
+-        guiGraphics.blit(texture, guiLeft, guiTop, WINDOW_WIDTH, WINDOW_TOP_PART_HEIGHT, 0, 0, WINDOW_WIDTH, WINDOW_TOP_PART_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT); // Window Top
++    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
++        super.extractBackground(guiGraphics);
++        guiGraphics.blit(GuiPipeline.TEXTURED, texture, guiLeft, guiTop, 0, 0, WINDOW_WIDTH, WINDOW_TOP_PART_HEIGHT, WINDOW_WIDTH, WINDOW_TOP_PART_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+         for (int i = 0; i < maxRows; i++) {
+-            guiGraphics.blit(texture, guiLeft, guiTop + WINDOW_TOP_PART_HEIGHT + i * BlockButton.DEFAULT_HEIGHT, WINDOW_WIDTH, BlockButton.DEFAULT_HEIGHT, 0, WINDOW_BUTTON_AREA_Y, WINDOW_WIDTH, BlockButton.DEFAULT_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT); // Window Body
++            guiGraphics.blit(GuiPipeline.TEXTURED, texture, guiLeft, guiTop + WINDOW_TOP_PART_HEIGHT + i * BlockButton.DEFAULT_HEIGHT, 0, WINDOW_BUTTON_AREA_Y, WINDOW_WIDTH, BlockButton.DEFAULT_HEIGHT, WINDOW_WIDTH, BlockButton.DEFAULT_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+         }
+-        guiGraphics.blit(texture, guiLeft, guiTop + WINDOW_TOP_PART_HEIGHT + maxRows * BlockButton.DEFAULT_HEIGHT, WINDOW_WIDTH, WINDOW_BOTTOM_PART_HEIGHT, 0, WINDOW_BOTTOM_PART_Y, WINDOW_WIDTH, WINDOW_BOTTOM_PART_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT); // Window Bottom
+-
++        guiGraphics.blit(GuiPipeline.TEXTURED, texture, guiLeft, guiTop + WINDOW_TOP_PART_HEIGHT + maxRows * BlockButton.DEFAULT_HEIGHT, 0, WINDOW_BOTTOM_PART_Y, WINDOW_WIDTH, WINDOW_BOTTOM_PART_HEIGHT, WINDOW_WIDTH, WINDOW_BOTTOM_PART_HEIGHT, TEXTURE_WIDTH, TEXTURE_HEIGHT);
+     }
+ 
+-    public static final record TextureResult(ResourceLocation location, int textureWidth, int textureHeight) {}
++    public static final record TextureResult(Identifier location, int textureWidth, int textureHeight) {}
+ }
+--- a/net/adeptstack/cts/ui/screens/signBlocks/StationSignDoubleScreen.java
++++ b/net/adeptstack/cts/ui/screens/signBlocks/StationSignDoubleScreen.java
+@@ -1,7 +1,7 @@
+ package net.adeptstack.cts.ui.screens.signBlocks;
+ 
+ import net.adeptstack.cts.ui.controls.ColorSwatchButton;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.EditBox;
+ import net.minecraft.client.gui.screens.Screen;
+@@ -107,18 +107,18 @@
+     }
+ 
+     @Override
+-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+-        guiGraphics.drawCenteredString(font, title, width / 2, guiTop, 0xFFFFFF);
+-        guiGraphics.drawString(font, Component.translatable("gui." + MOD_ID + ".station_sign_screen.text_color"), guiLeft + PADDING, textColorLabelY, 0xFFFFFF, false);
+-        guiGraphics.drawString(font, Component.translatable("gui." + MOD_ID + ".station_sign_screen.bg_color"), guiLeft + PADDING, bgColorLabelY, 0xFFFFFF, false);
++    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++        super.extractRenderState(guiGraphics);
++        guiGraphics.centeredText(font, title, width / 2, guiTop, 0xFFFFFFFF);
++        guiGraphics.text(font, Component.translatable("gui." + MOD_ID + ".station_sign_screen.text_color"), guiLeft + PADDING, textColorLabelY, 0xFFFFFFFF, false);
++        guiGraphics.text(font, Component.translatable("gui." + MOD_ID + ".station_sign_screen.bg_color"), guiLeft + PADDING, bgColorLabelY, 0xFFFFFFFF, false);
+     }
+ 
+     @Override
+-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
++    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
++        super.extractBackground(guiGraphics);
+         guiGraphics.fill(guiLeft - PADDING, guiTop - PADDING, guiLeft + WINDOW_WIDTH + PADDING, panelBottom + PADDING, 0xC0101010);
+-        guiGraphics.renderOutline(guiLeft - PADDING, guiTop - PADDING, WINDOW_WIDTH + PADDING * 2, panelBottom - guiTop + PADDING * 2, 0xFF808080);
++        guiGraphics.outline(guiLeft - PADDING, guiTop - PADDING, WINDOW_WIDTH + PADDING * 2, panelBottom - guiTop + PADDING * 2, 0xFF808080);
+     }
+ 
+     @Override
+--- a/net/adeptstack/cts/ui/screens/signBlocks/StationSignScreen.java
++++ b/net/adeptstack/cts/ui/screens/signBlocks/StationSignScreen.java
+@@ -1,7 +1,7 @@
+ package net.adeptstack.cts.ui.screens.signBlocks;
+ 
+ import net.adeptstack.cts.ui.controls.ColorSwatchButton;
+-import net.minecraft.client.gui.GuiGraphics;
++import net.minecraft.client.gui.GuiGraphicsExtractor;
+ import net.minecraft.client.gui.components.Button;
+ import net.minecraft.client.gui.components.EditBox;
+ import net.minecraft.client.gui.screens.Screen;
+@@ -107,18 +107,18 @@
+     }
+ 
+     @Override
+-    public void render(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.render(guiGraphics, mouseX, mouseY, partialTick);
+-        guiGraphics.drawCenteredString(font, title, width / 2, guiTop, 0xFFFFFF);
+-        guiGraphics.drawString(font, Component.translatable("gui." + MOD_ID + ".station_sign_screen.text_color"), guiLeft + PADDING, textColorLabelY, 0xFFFFFF, false);
+-        guiGraphics.drawString(font, Component.translatable("gui." + MOD_ID + ".station_sign_screen.bg_color"), guiLeft + PADDING, bgColorLabelY, 0xFFFFFF, false);
++    public void extractRenderState(GuiGraphicsExtractor guiGraphics) {
++        super.extractRenderState(guiGraphics);
++        guiGraphics.centeredText(font, title, width / 2, guiTop, 0xFFFFFFFF);
++        guiGraphics.text(font, Component.translatable("gui." + MOD_ID + ".station_sign_screen.text_color"), guiLeft + PADDING, textColorLabelY, 0xFFFFFFFF, false);
++        guiGraphics.text(font, Component.translatable("gui." + MOD_ID + ".station_sign_screen.bg_color"), guiLeft + PADDING, bgColorLabelY, 0xFFFFFFFF, false);
+     }
+ 
+     @Override
+-    public void renderBackground(GuiGraphics guiGraphics, int mouseX, int mouseY, float partialTick) {
+-        super.renderBackground(guiGraphics, mouseX, mouseY, partialTick);
++    public void extractBackground(GuiGraphicsExtractor guiGraphics) {
++        super.extractBackground(guiGraphics);
+         guiGraphics.fill(guiLeft - PADDING, guiTop - PADDING, guiLeft + WINDOW_WIDTH + PADDING, panelBottom + PADDING, 0xC0101010);
+-        guiGraphics.renderOutline(guiLeft - PADDING, guiTop - PADDING, WINDOW_WIDTH + PADDING * 2, panelBottom - guiTop + PADDING * 2, 0xFF808080);
++        guiGraphics.outline(guiLeft - PADDING, guiTop - PADDING, WINDOW_WIDTH + PADDING * 2, panelBottom - guiTop + PADDING * 2, 0xFF808080);
+     }
+ 
+     @Override
+--- /dev/null
++++ b/net/adeptstack/cts/utils/DyeColors.java
+@@ -0,0 +1,51 @@
++package net.adeptstack.cts.utils;
++
++import net.minecraft.world.item.DyeColor;
++
++public final class DyeColors {
++    private DyeColors() {}
++
++    public static int fireworkColor(DyeColor color) {
++        if (color == null) return 0xFFFFFF;
++        return switch (color) {
++            case WHITE -> 15790320;
++            case ORANGE -> 15435844;
++            case MAGENTA -> 12801229;
++            case LIGHT_BLUE -> 6719955;
++            case YELLOW -> 14602026;
++            case LIME -> 4312372;
++            case PINK -> 14188952;
++            case GRAY -> 4408131;
++            case LIGHT_GRAY -> 11250603;
++            case CYAN -> 2651799;
++            case PURPLE -> 8073150;
++            case BLUE -> 2437522;
++            case BROWN -> 5320730;
++            case GREEN -> 3887386;
++            case RED -> 11743532;
++            case BLACK -> 1973019;
++        };
++    }
++
++    public static int textColor(DyeColor color) {
++        if (color == null) return 0xFFFFFF;
++        return switch (color) {
++            case WHITE -> 16383998;
++            case ORANGE -> 16351261;
++            case MAGENTA -> 13061821;
++            case LIGHT_BLUE -> 3847130;
++            case YELLOW -> 16701501;
++            case LIME -> 8439583;
++            case PINK -> 15961002;
++            case GRAY -> 4673362;
++            case LIGHT_GRAY -> 10329495;
++            case CYAN -> 1481884;
++            case PURPLE -> 8991416;
++            case BLUE -> 3949738;
++            case BROWN -> 8606770;
++            case GREEN -> 6192150;
++            case RED -> 11546150;
++            case BLACK -> 1908001;
++        };
++    }
++}
