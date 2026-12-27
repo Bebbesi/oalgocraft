@@ -1059,11 +1059,11 @@
       "subtitle": "Nature's Aura 1/3 · Renaissance",
       "subtitle_it": "Nature's Aura 1/3 · Rinascimento",
       "description": [
-        "Weave gold nuggets, string, and saplings into Brilliant Fiber to kick off Nature's Aura right in the Renaissance Age.",
+        "Weave tree leaves, short grass, and gold nuggets into Brilliant Fiber to kick off Nature's Aura in the Renaissance Age.",
         "Right-click tree leaves with Brilliant Fiber and wait as a golden shimmer spreads—harvest the leaves for Gold Leaf."
       ],
       "description_it": [
-        "Intreccia pepite d'oro, fili e alberelli in Fibra Brillante per iniziare Nature's Aura già nel Rinascimento.",
+        "Intreccia foglie, erba bassa e pepite d'oro in Fibra Brillante per iniziare Nature's Aura già nel Rinascimento.",
         "Applicala sulle foglie di un albero e attendi che il bagliore dorato si propaghi per raccogliere Foglie d'Oro."
       ],
       "category": "Magic",
@@ -1180,7 +1180,7 @@
       "title": "Raise an Arcane Anvil",
       "title_it": "Forgia un'Incudine Arcana",
       "subtitle": "Spellcraft 1/2 · Renaissance",
-      "subtitle_it": "Stregoneria 1/2 · Rinascimento",
+      "subtitle_it": "Grimori 1/2 · Rinascimento",
       "description": [
         "Build an Arcane Anvil from amethyst blocks and polished deepslate to upgrade scrolls, gear, and spell rings.",
         "Combine matching scrolls with ink or slot Arcane Essence straight onto weapons for magical scaling."
@@ -1221,7 +1221,7 @@
       "title": "Craft a Scroll Forge",
       "title_it": "Costruisci una Forgia di Pergamene",
       "subtitle": "Spellcraft 2/2 · Renaissance",
-      "subtitle_it": "Stregoneria 2/2 · Rinascimento",
+      "subtitle_it": "Grimori 2/2 · Rinascimento",
       "description": [
         "Assemble a Scroll Forge from crying obsidian and polished deepslate to scribe fresh spells on demand.",
         "Pair school focuses with paper and ink to author healing, mobility, or devastating elemental incantations."
@@ -1330,7 +1330,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "hexerei:book_of_shadows",
+          "item": "hexerei:broom_whistle",
           "count": 1
         },
         {
@@ -1412,8 +1412,8 @@
       "rewards": [
         {
           "type": "item",
-          "item": "malum:crude_scythe",
-          "count": 1
+          "item": "malum:hallowed_gold_ingot",
+          "count": 4
         },
         {
           "type": "xp",
@@ -1428,11 +1428,11 @@
       "subtitle": "Arcana 1/2 · Renaissance",
       "subtitle_it": "Arcana 1/2 · Rinascimento",
       "description": [
-        "Alloy gold with Arcane Crystal Dust and Mundabitur Dust inside a Clibano or crafting grid to forge Deorum.",
+        "Alloy gold with Arcane Crystal Dust and Mundabitur Dust inside a Clibano furnace to forge Deorum ingots.",
         "Deorum anchors the Hephaestus Forge, granting eternal relics and deep Forbidden and Arcanus rituals."
       ],
       "description_it": [
-        "Unisci oro, Polvere di Cristallo Arcano e Polvere Mundabitur nel Clibano o sul tavolo per forgiare il Deorum.",
+        "Unisci oro, Polvere di Cristallo Arcano e Polvere Mundabitur dentro una fornace Clibano per forgiare il Deorum.",
         "Il Deorum alimenta la Forgia di Efesto, aprendo reliquie eterne e rituali di Forbidden and Arcanus."
       ],
       "category": "Magic",

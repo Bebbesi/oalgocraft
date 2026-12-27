@@ -1140,11 +1140,11 @@
       "subtitle": "Tinkers' 2/3 · Iron Age",
       "subtitle_it": "Tinkers' 2/3 · Età del Ferro",
       "description": [
-        "Pour molten copper over a Seared Heater inside a Casting Basin to forge the Smeltery Controller.",
+        "Pour molten copper over Seared Bricks or Seared Stone inside a Casting Basin to forge the Smeltery Controller.",
         "Ring a seared brick floor with walls, a Seared Fuel Tank, and a drain to melt ores in bulk and mix alloys."
       ],
       "description_it": [
-        "Versa rame fuso su un riscaldatore nel bacino di colata per forgiare il Controller della Fonderia.",
+        "Versa rame fuso su mattoni o pietra scottati nel bacino di colata per forgiare il Controller della Fonderia.",
         "Circonda un pavimento di mattoni scottati con pareti, serbatoio di carburante e scarico per fondere leghe in quantità."
       ],
       "category": "Technology",

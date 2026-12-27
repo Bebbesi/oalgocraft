@@ -1263,11 +1263,11 @@
       "subtitle": "Armory 3/3 · Medieval Age",
       "subtitle_it": "Armeria 3/3 · Età Medievale",
       "description": [
-        "Upgrade a Netherite Sword at a Smithing Table with a Netherite-Iron Ingot for extra damage and durability.",
+        "Upgrade a Netherite Sword at a Smithing Table using a Netherite Upgrade Smithing Template and a Netherite-Iron Ingot.",
         "It shrugs off lava drops and shreds undead mobs, dragons, and Undergarden hunters effortlessly."
       ],
       "description_it": [
-        "Potenzia una spada di netherite al tavolo da forgiatura con un lingotto di Netherite-Ferro per danni e durata extra.",
+        "Potenzia una spada di netherite al tavolo da forgiatura usando un modello di potenziamento in netherite e un lingotto di Netherite-Ferro.",
         "Resiste alla lava e abbatte facilmente non morti, draghi e predatori dell'Undergarden."
       ],
       "category": "Weapons and Armor",
@@ -1386,11 +1386,11 @@
       "subtitle": "Mythology 2/2 · Medieval Age",
       "subtitle_it": "Mitologia 2/2 · Età Medievale",
       "description": [
-        "Scavenge dragon bones from desert skeletons or defeated dragons, shape them into bone handles, and forge a blade.",
+        "Scavenge dragon bones from desert skeletons or defeated dragons and combine them with witherbones to forge a blade.",
         "Dragonbone gear hits fiercely and can later be infused with dragon blood to gain fiery or glacial strikes."
       ],
       "description_it": [
-        "Recupera ossa di drago dagli scheletri nel deserto o da draghi sconfitti per forgiare una lama possente.",
+        "Recupera ossa di drago dagli scheletri nel deserto o da draghi sconfitti e abbinale a ossa wither per forgiare una lama possente.",
         "L'equipaggiamento d'osso di drago colpisce duramente e può essere infuso con sangue di drago per attacchi elementali."
       ],
       "category": "Weapons and Armor",

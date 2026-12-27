@@ -1059,11 +1059,11 @@
       "subtitle": "Engineering 2/3 · Industrial",
       "subtitle_it": "Ingegneria 2/3 · Industriale",
       "description": [
-        "Press clay, sand, and bricks into 27 Coke Bricks, arrange a 3x3x3 cube, and tap a center face with your hammer.",
+        "Press clay, bricks, and sandstone into 27 Coke Bricks, arrange a 3x3x3 cube, and tap a center face with your hammer.",
         "It bakes coal into high-output Coal Coke and harvests Creosote Oil for treated timber framing."
       ],
       "description_it": [
-        "Prepara 27 Mattoni da Coke con argilla, sabbia e mattoni, forma un cubo 3x3x3 e attivalo col martello al centro.",
+        "Prepara 27 Mattoni da Coke con argilla, mattoni e arenaria, forma un cubo 3x3x3 e attivalo col martello al centro.",
         "Produce Coke ad alta resa dal carbone e raccoglie Olio di Creosoto per le travi di legno trattato."
       ],
       "category": "Technology",
@@ -1100,11 +1100,11 @@
       "subtitle": "Engineering 3/3 · Industrial",
       "subtitle_it": "Ingegneria 3/3 · Industriale",
       "description": [
-        "Spool copper wires onto treated sticks to link generators, windmills, and heavy factory presses overhead.",
+        "Spool copper wires onto wooden sticks to link generators, windmills, and heavy factory presses overhead.",
         "Watch your step around bare LV wires—switch to insulated coils or mount relays high on steel posts."
       ],
       "description_it": [
-        "Avvolgi cavi in rame su bastoni trattati per collegare generatori, mulini e presse industriali in alto.",
+        "Avvolgi cavi in rame su bastoni di legno per collegare generatori, mulini e presse industriali in alto.",
         "Fai attenzione ai fili LV scoperti: usa cavi isolati oppure solleva i relè sopra pali d'acciaio."
       ],
       "category": "Technology",
@@ -1371,7 +1371,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "createoreexcavation:sample_drill",
+          "item": "createoreexcavation:drill",
           "count": 1
         },
         {
@@ -1469,11 +1469,11 @@
       "subtitle": "Factory Magic · Industrial",
       "subtitle_it": "Magia Industriale · Industriale",
       "description": [
-        "Upgrade a Blaze Burner with liquid experience tooling to build a Blaze Enchanter that applies books on demand.",
+        "Combine a Blaze Upgrade Smithing Template, a Blaze Burner, and an Enchanting Table at a Smithing Table to forge it.",
         "Link it with drains and a Mechanical Printer to duplicate your strongest enchanted books across every tool."
       ],
       "description_it": [
-        "Potenzia un Bruciatore Blaze per creare un Incantatore Blaze che applica incantamenti usando esperienza liquida.",
+        "Unisci un modello di potenziamento Blaze, un Bruciatore Blaze e un Tavolo da Incantamento al tavolo da forgiatura.",
         "Collegalo a drenaggi e a una Stampante Meccanica per duplicare i tuoi migliori libri incantati su ogni attrezzo."
       ],
       "category": "Automation",
