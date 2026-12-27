@@ -1045,7 +1045,7 @@
       "y": 5.0,
       "shape": "circle",
       "icon": {
-        "id": "immersiveengineering:raw_uranium",
+        "id": "mekanism:raw_uranium",
         "count": 1
       },
       "optional": true,
@@ -1058,7 +1058,7 @@
           "id": "4E9922091D4B1427",
           "type": "item",
           "item": {
-            "id": "immersiveengineering:raw_uranium",
+            "id": "mekanism:raw_uranium",
             "count": 1
           },
           "count": 8,

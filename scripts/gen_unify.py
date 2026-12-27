@@ -66,11 +66,114 @@ IGNORED_ITEMS = [
 IGNORED_RECIPE_TYPES = ["cucumber:shaped_tag", "createmetallurgy:casting_in_table", "createmetallurgy:casting_in_basin"]
 
 # Tie-break among the lowest-Age members (earlier = preferred). Items used by the Age quests/gear win before this.
-MOD_ORDER = ["minecraft", "create", "bronze", "mekanism", "immersiveengineering", "immersivegeology",
+REMOVED_MODS = {"immersivegeology"}
+
+MOD_ORDER = ["minecraft", "create", "bronze", "mekanism", "immersiveengineering",
              "immersivetechnology", "immersiveposts", "createaddition", "tconstruct", "iceandfire", "twilightforest",
              "oritech", "createnuclear", "bigreactors", "ad_astra", "enderio", "industrialforegoing",
              "draconicevolution", "moremekanismprocessing", "eidolon_repraised", "occultism", "magistuarmory",
              "primity", "spelunkery", "expandeddelight"]
+
+CANONICAL_MOD_OVERRIDES = {
+    "c:dusts/aluminum": "immersiveengineering",
+    "c:dusts/amethyst": "moremekanismprocessing",
+    "c:dusts/coal": "oritech",
+    "c:dusts/copper": "immersiveengineering",
+    "c:dusts/diamond": "createaddition",
+    "c:dusts/draconium": "draconicevolution",
+    "c:dusts/electrum": "immersiveengineering",
+    "c:dusts/emerald": "mekanism",
+    "c:dusts/gold": "immersiveengineering",
+    "c:dusts/iron": "immersiveengineering",
+    "c:dusts/lapis": "enderio",
+    "c:dusts/lead": "mekanism",
+    "c:dusts/magnesium": "immersivetechnology",
+    "c:dusts/netherite": "mekanism",
+    "c:dusts/nickel": "immersiveengineering",
+    "c:dusts/obsidian": "create",
+    "c:dusts/platinum": "oritech",
+    "c:dusts/quartz": "oritech",
+    "c:dusts/salt": "expandeddelight",
+    "c:dusts/saltpeter": "spelunkery",
+    "c:dusts/silver": "immersiveengineering",
+    "c:dusts/steel": "mekanism",
+    "c:dusts/sulfur": "spelunkery",
+    "c:dusts/thorium": "createnuclear",
+    "c:dusts/tin": "mekanism",
+    "c:dusts/uranium": "mekanism",
+    "c:gears/iron": "industrialforegoing",
+    "c:ingots/aluminum": "immersiveengineering",
+    "c:ingots/bronze": "bronze",
+    "c:ingots/calorite": "ad_astra",
+    "c:ingots/cobalt": "tconstruct",
+    "c:ingots/desh": "ad_astra",
+    "c:ingots/draconium": "draconicevolution",
+    "c:ingots/electrum": "immersiveengineering",
+    "c:ingots/knightmetal": "twilightforest",
+    "c:ingots/lead": "mekanism",
+    "c:ingots/magnesium": "immersivetechnology",
+    "c:ingots/nickel": "immersiveengineering",
+    "c:ingots/ostrum": "ad_astra",
+    "c:ingots/platinum": "oritech",
+    "c:ingots/plutonium": "immersivetechnology",
+    "c:ingots/silver": "iceandfire",
+    "c:ingots/steel": "mekanism",
+    "c:ingots/thorium": "createnuclear",
+    "c:ingots/tin": "bronze",
+    "c:ingots/uranium": "mekanism",
+    "c:ingots/zinc": "create",
+    "c:nuggets/aluminum": "immersiveengineering",
+    "c:nuggets/bismuth": "spelunkery",
+    "c:nuggets/bronze": "bronze",
+    "c:nuggets/calorite": "ad_astra",
+    "c:nuggets/cobalt": "tconstruct",
+    "c:nuggets/copper": "minecraft",
+    "c:nuggets/desh": "ad_astra",
+    "c:nuggets/draconium": "draconicevolution",
+    "c:nuggets/electrum": "immersiveengineering",
+    "c:nuggets/lead": "mekanism",
+    "c:nuggets/netherite": "tconstruct",
+    "c:nuggets/nickel": "immersiveengineering",
+    "c:nuggets/ostrum": "ad_astra",
+    "c:nuggets/platinum": "oritech",
+    "c:nuggets/silver": "iceandfire",
+    "c:nuggets/steel": "mekanism",
+    "c:nuggets/thorium": "createnuclear",
+    "c:nuggets/tin": "bronze",
+    "c:nuggets/uranium": "mekanism",
+    "c:nuggets/zinc": "create",
+    "c:plates/copper": "create",
+    "c:plates/electrum": "immersiveengineering",
+    "c:plates/gold": "create",
+    "c:plates/iron": "create",
+    "c:plates/steel": "immersiveengineering",
+    "c:plates/zinc": "createaddition",
+    "c:raw_materials/lead": "mekanism",
+    "c:raw_materials/nickel": "immersiveengineering",
+    "c:raw_materials/silver": "iceandfire",
+    "c:raw_materials/tin": "bronze",
+    "c:raw_materials/uranium": "mekanism",
+    "c:rods/copper": "immersiveposts",
+    "c:rods/electrum": "immersiveposts",
+    "c:rods/gold": "immersiveposts",
+    "c:rods/iron": "immersiveengineering",
+    "c:rods/steel": "immersiveengineering",
+    "c:storage_blocks/bronze": "bronze",
+    "c:storage_blocks/electrum": "immersiveengineering",
+    "c:storage_blocks/knightmetal": "twilightforest",
+    "c:storage_blocks/lead": "mekanism",
+    "c:storage_blocks/nickel": "immersiveengineering",
+    "c:storage_blocks/raw_lead": "mekanism",
+    "c:storage_blocks/raw_nickel": "immersiveengineering",
+    "c:storage_blocks/raw_silver": "iceandfire",
+    "c:storage_blocks/raw_tin": "bronze",
+    "c:storage_blocks/raw_uranium": "mekanism",
+    "c:storage_blocks/silicon": "oritech",
+    "c:storage_blocks/silver": "iceandfire",
+    "c:storage_blocks/steel": "mekanism",
+    "c:storage_blocks/tin": "bronze",
+    "c:storage_blocks/uranium": "mekanism",
+}
 
 
 def read_tsv(name: str, root: Path = REG):
@@ -94,6 +197,20 @@ def load(root: Path = REG):
             for t in r[1].split(","):
                 if t:
                     tags[t].append(r[0])
+    ages_json = ROOT / "config" / "oalgocraft" / "ages.json"
+    if ages_json.is_file():
+        ages_cfg = json.loads(ages_json.read_text(encoding="utf-8"))
+        tag_ages = ages_cfg.get("tags", {})
+        exact_items = set(ages_cfg.get("items", {})) | set(ages_cfg.get("exempt_items", []))
+        item_tag_min = {}
+        for t, age in tag_ages.items():
+            for item in tags.get(t, []):
+                if item not in exact_items and item in ages:
+                    prev = item_tag_min.get(item)
+                    if prev is None or age < prev:
+                        item_tag_min[item] = age
+        for item, age in item_tag_min.items():
+            ages[item] = age
     return ages, tags
 
 
@@ -103,6 +220,8 @@ def preferred_items() -> set[str]:
     files = glob.glob(str(ROOT / "quests" / "content" / "*.json")) + glob.glob(str(ROOT / "kubejs" / "**" / "*.js"),
                                                                                 recursive=True)
     for f in files:
+        if Path(f).name in ("unify_recipes.js", "unify_loot.js"):
+            continue
         ids.update(re.findall(r"['\"]([a-z0-9_.-]+:[a-z0-9_/.-]+)['\"]", Path(f).read_text(encoding="utf-8",
                                                                                           errors="replace")))
     return ids
@@ -115,7 +234,7 @@ def unify_tags(tags) -> dict[str, list[str]]:
         for form in forms:
             for mat in materials:
                 t = form.replace("{material}", mat)
-                members = [i for i in tags.get(t, []) if i not in IGNORED_ITEMS]
+                members = [i for i in tags.get(t, []) if i not in IGNORED_ITEMS and i.split(":", 1)[0] not in REMOVED_MODS]
                 if len(members) > 1:
                     wanted[t] = members
     return wanted
@@ -132,7 +251,8 @@ def pick_targets(ages, tags):
     for t, members in sorted(unify_tags(tags).items()):
         low = min(ages.get(i, 16) for i in members)
         cands = [i for i in members if ages.get(i, 16) == low]
-        cands.sort(key=lambda i: (i not in pref, mod_rank(i), i))
+        canon = CANONICAL_MOD_OVERRIDES.get(t)
+        cands.sort(key=lambda i: (i.split(":", 1)[0] != canon, i not in pref, mod_rank(i), i))
         out[t] = (cands[0], members, low)
     return out
 
@@ -174,7 +294,7 @@ def write_json(path: Path, data):
 
 def unification_file(forms, placeholder, overrides, namespaces):
     return {
-        "mod_priorities": [m for m in MOD_ORDER if m in namespaces],
+        "mod_priorities": [m for m in MOD_ORDER if m in namespaces and m not in REMOVED_MODS],
         "priority_overrides": dict(sorted(overrides.items())),
         "stone_variants": ["stone", "andesite", "deepslate", "diorite", "granite", "netherrack", "end_stone"],
         "tags": [f.replace("{material}", "{" + placeholder + "}") for f in forms],
