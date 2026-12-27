@@ -1,0 +1,11 @@
+{
+  "id": "pack-config-dh-fog-tuning",
+  "block": "pack-config",
+  "priority": 1,
+  "status": "done",
+  "title": "Push back Distant Horizons fog start and reduce fog density",
+  "description": "Tune Distant Horizons shaders-off fog defaults in config/DistantHorizons.toml so fog starts farther out and stays lighter across distant terrain: farFogStart = \"0.4\" -> \"0.75\", farFogDensity = \"2.5\" -> \"1.2\", and heightFogDensity = \"20.0\" -> \"5.0\". Keeps enableSsao = false in the repo default.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified no launcher/repo tests assert farFogStart, farFogDensity, or heightFogDensity (FourCoreFreshInstallProfileTests only asserts lod/quality/threading/generator keys and enableSsao = false)."
+}

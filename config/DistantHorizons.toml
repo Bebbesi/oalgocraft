@@ -190,7 +190,7 @@ _version = 6
 				# 0.0: Fog starts at the player's position. 
 				# 1.0: Fog starts at the closest edge of the vanilla render distance. 
 				# 1.414: Fog starts at the corner of the vanilla render distance.
-				farFogStart = "0.4"
+				farFogStart = "0.75"
 				#
 				# Where should the far fog end? 
 				# 
@@ -219,7 +219,7 @@ _version = 6
 				farFogFalloff = "EXPONENTIAL_SQUARED"
 				#
 				# Used in conjunction with the Fog Falloff.
-				farFogDensity = "2.5"
+				farFogDensity = "1.2"
 
 				[client.advanced.graphics.fog.heightFog]
 					#
@@ -284,7 +284,7 @@ _version = 6
 					heightFogFalloff = "EXPONENTIAL_SQUARED"
 					#
 					# What is the height fog's density?
-					heightFogDensity = "20.0"
+					heightFogDensity = "5.0"
 
 			[client.advanced.graphics.texture]
 				#
