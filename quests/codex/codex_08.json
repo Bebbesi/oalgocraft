@@ -1227,7 +1227,7 @@
      ],
      "depth": 3,
      "ingredients": [
-      "eidolon_repraised:raw_silver"
+      "iceandfire:raw_silver"
      ],
      "tasks": [
       {
@@ -1243,7 +1243,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_raw_silver"
+      "cx_a08_w_create_0_entry"
      ],
      "icon": "create:crushed_raw_silver"
     },
@@ -5883,7 +5883,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "eidolon_repraised:silver_ingot"
+      "iceandfire:silver_ingot"
      ],
      "tasks": [
       {
@@ -5899,7 +5899,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_eidolon_repraised_silver_ingot"
+      "cx_a08_w_immersiveengineering_0_entry"
      ],
      "icon": "immersiveengineering:plate_silver"
     },
@@ -6155,7 +6155,7 @@
      "depth": 5,
      "ingredients": [
       "immersiveengineering:stick_treated",
-      "spelunkery:copper_nugget"
+      "minecraft:copper_nugget"
      ],
      "tasks": [
       {
@@ -6193,7 +6193,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "immersiveengineering:stick_treated"
      ],
      "tasks": [
@@ -6210,8 +6210,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_immersiveengineering_stick_treated",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_immersiveengineering_stick_treated"
      ],
      "icon": "immersiveengineering:axe_steel"
     },
@@ -6233,7 +6232,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "immersiveengineering:stick_treated"
      ],
      "tasks": [
@@ -6250,8 +6249,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_immersiveengineering_stick_treated",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_immersiveengineering_stick_treated"
      ],
      "icon": "immersiveengineering:hoe_steel"
     },
@@ -6273,7 +6271,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "immersiveengineering:stick_treated"
      ],
      "tasks": [
@@ -6290,8 +6288,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_immersiveengineering_stick_treated",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_immersiveengineering_stick_treated"
      ],
      "icon": "immersiveengineering:pickaxe_steel"
     },
@@ -6313,7 +6310,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "immersiveengineering:stick_treated"
      ],
      "tasks": [
@@ -6330,8 +6327,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_immersiveengineering_stick_treated",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_immersiveengineering_stick_treated"
      ],
      "icon": "immersiveengineering:shovel_steel"
     },
@@ -6353,7 +6349,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -6369,7 +6365,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_a08_w_immersiveengineering_0_entry"
      ],
      "icon": "immersiveengineering:stick_steel"
     },
@@ -6391,7 +6387,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "immersiveengineering:stick_treated"
      ],
      "tasks": [
@@ -6408,8 +6404,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_immersiveengineering_stick_treated",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_immersiveengineering_stick_treated"
      ],
      "icon": "immersiveengineering:sword_steel"
     },
@@ -14085,7 +14080,7 @@
      ],
      "depth": 23,
      "ingredients": [
-      "spelunkery:copper_nugget",
+      "minecraft:copper_nugget",
       "create:copper_sheet"
      ],
      "tasks": [
@@ -19028,7 +19023,7 @@
      ],
      "depth": 21,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:copper_ingot",
       "minecraft:redstone"
      ],
@@ -19046,7 +19041,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_minecraft_copper_ingot",
       "cx_g_minecraft_redstone"
      ],
@@ -21469,42 +21463,6 @@
     },
     {
      "kind": "resources",
-     "key": "cx_g_immersiveengineering_dust_lead",
-     "age": 8,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:dust_lead",
-     "title": "Gather: Lead Grit",
-     "title_it": "Raccogli: Polvere di piombo",
-     "description": [
-      "Collect 8 Lead Grit.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Polvere di piombo.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:dust_lead",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 21
-      }
-     ],
-     "depends_on": [
-      "cx_a08_resources_0_entry"
-     ],
-     "icon": "immersiveengineering:dust_lead"
-    },
-    {
-     "kind": "resources",
      "key": "cx_g_immersiveengineering_dust_nickel",
      "age": 8,
      "ns": "immersiveengineering",
@@ -21574,78 +21532,6 @@
       "cx_a08_resources_0_entry"
      ],
      "icon": "immersiveengineering:dust_silver"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_immersiveengineering_dust_steel",
-     "age": 8,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:dust_steel",
-     "title": "Gather: Steel Grit",
-     "title_it": "Raccogli: Polvere di acciaio",
-     "description": [
-      "Collect 8 Steel Grit.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Polvere di acciaio.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:dust_steel",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 21
-      }
-     ],
-     "depends_on": [
-      "cx_a08_resources_0_entry"
-     ],
-     "icon": "immersiveengineering:dust_steel"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_immersiveengineering_dust_uranium",
-     "age": 8,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:dust_uranium",
-     "title": "Gather: Uranium Grit",
-     "title_it": "Raccogli: Polvere di uranio",
-     "description": [
-      "Collect 8 Uranium Grit.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Polvere di uranio.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:dust_uranium",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 21
-      }
-     ],
-     "depends_on": [
-      "cx_a08_resources_0_entry"
-     ],
-     "icon": "immersiveengineering:dust_uranium"
     },
     {
      "kind": "resources",

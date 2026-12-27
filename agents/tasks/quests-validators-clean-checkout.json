@@ -2,10 +2,10 @@
   "id": "quests-validators-clean-checkout",
   "block": "quests",
   "priority": 3,
-  "status": "todo",
+  "status": "done",
   "title": "check_quest_content.py fails on a clean checkout",
   "description": "It needs a registry dump under _build/ and without it reports hundreds of unknown items. Report the missing dump instead. Done: clear message without the dump, same checks with it.",
   "depends_on": [],
   "touches": [],
-  "notes": ""
+  "notes": "check_quest_content.py now (1) reports a clear actionable error and exits 1 when both _build/registry and ci/registry lack required dump files instead of printing hundreds of unknown items, and (2) on a clean checkout without _build/registry/item_ages.tsv resolves ages.json directly against ci/registry/item_tags.tsv.xz instead of stale ci/registry/item_ages.tsv.xz."
 }

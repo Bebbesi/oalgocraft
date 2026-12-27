@@ -113,8 +113,12 @@ class Data:
         self.structures = [l.strip() for l in (_read_reg_text("structures.txt") or "").splitlines() if l.strip()]
         self.structure_dims = structure_ages.load_registry() or {}
         self.structure_rules = structure_ages.StructureRules()
-        self.en = json.loads((REG / "names_en_us.json").read_text(encoding="utf-8"))
-        self.it = json.loads((REG / "names_it_it.json").read_text(encoding="utf-8"))
+        en_text = _read_reg_text("names_en_us.json")
+        it_text = _read_reg_text("names_it_it.json")
+        if en_text is None or it_text is None:
+            raise SystemExit(f"missing {REG / 'names_en_us.json'} / names_it_it.json - run python scripts/lang_names.py")
+        self.en = json.loads(en_text)
+        self.it = json.loads(it_text)
         cfg = json.loads(AGES_JSON.read_text(encoding="utf-8"))
         self.ns_age = cfg.get("namespaces", {})
         self.dim_age = {d: int(a) for d, a in cfg.get("dimensions", {}).items()}
@@ -320,14 +324,26 @@ def landmark_age(s: str, rules, dims, dim_age) -> int:
     return min(rules.effective_age(s, dims), 16)
 
 
+def _hidden_duplicate_gear() -> set[str]:
+    """Return duplicate tool/armor/weapon IDs disabled and hidden in kubejs/client_scripts/jei_cleanup.js."""
+    p = ROOT / "kubejs" / "client_scripts" / "jei_cleanup.js"
+    if not p.is_file():
+        return set()
+    m = re.search(r"var\s+hiddenDuplicateGear\s*=\s*\[(.*?)\];", p.read_text(encoding="utf-8"), re.S)
+    if not m:
+        return set()
+    return set(re.findall(r"['\"]([a-z0-9_]+:[a-z0-9_/.]+)['\"]", m.group(1)))
+
+
 # ----------------------------------------------------------------------------------------------------------------
 def build(d: Data):
+    hidden_gear = _hidden_duplicate_gear()
     items_ok = {}
     for item, age in d.age.items():
         if age < 1 or ":" not in item:
             continue
         ns, path = item.split(":", 1)
-        if TECHNICAL.search(path) or d.tags.get(item, set()) & HIDDEN_TAGS:
+        if item in hidden_gear or TECHNICAL.search(path) or d.tags.get(item, set()) & HIDDEN_TAGS:
             continue
         en, it = d.name(("item", "block"), item)
         if not en:
@@ -339,7 +355,7 @@ def build(d: Data):
     for item in items_ok:
         best = None
         for rtype, ing in d.recipes.get(item, []):
-            if not ing or item in ing:
+            if not ing or item in ing or "minecraft:barrier" in ing:
                 continue
             m_age = recipe_machine_age(rtype, d.ns_age)
             a = max([d.age.get(item, 16), m_age] + [d.age.get(i, 16) for i in ing])
@@ -1357,6 +1373,7 @@ def emit(main_ids: dict[str, int], chapter_dir: Path, item_ages_override: Path |
     if not codex:
         return [], {}, {}, 0
     valid_items, ages_map, valid_entities, valid_biomes, valid_structs = _registry_sets(item_ages_override)
+    hidden_gear = _hidden_duplicate_gear()
 
     # Flatten valid non-entry quests from codex_01..16.json.
     all_by_kind: dict[str, list[dict[str, Any]]] = defaultdict(list)
@@ -1368,6 +1385,9 @@ def emit(main_ids: dict[str, int], chapter_dir: Path, item_ages_override: Path |
                     continue
                 t0 = q["tasks"][0]
                 tt = t0["type"]
+                if tt == "item" and t0["item"] in hidden_gear:
+                    skipped_reasons["hidden_duplicate_gear"] += 1
+                    continue
                 if tt == "item" and t0["item"] not in valid_items:
                     skipped_reasons["unknown_item"] += 1
                     continue

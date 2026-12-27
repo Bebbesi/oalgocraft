@@ -4634,223 +4634,29 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_bronze_bronze_axe",
+     "key": "cx_w_delightful_bronze_knife",
      "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_axe",
-     "title": "Craft: Bronze Axe (Bronze)",
-     "title_it": "Crea: Bronzo Ascia (Bronze)",
-     "description": [
-      "Make Bronze Axe (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Bronze Axe (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_axe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "bronze:bronze_axe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_boots",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_boots",
-     "title": "Craft: Bronze Boots (Bronze)",
-     "title_it": "Crea: Bronzo Stivali (Bronze)",
-     "description": [
-      "Make Bronze Boots (crafting).",
-      "From: Bronze Ingot"
-     ],
-     "description_it": [
-      "Crea Bronze Boots (fabbricazione).",
-      "Ingredienti: Bronze Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_boots",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze"
-     ],
-     "icon": "bronze:bronze_boots"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_chestplate",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_chestplate",
-     "title": "Craft: Bronze Chestplate",
-     "title_it": "Crea: Bronzo Corazza",
-     "description": [
-      "Make Bronze Chestplate (crafting).",
-      "From: Bronze Ingot"
-     ],
-     "description_it": [
-      "Crea Bronze Chestplate (fabbricazione).",
-      "Ingredienti: Bronze Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_chestplate",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze"
-     ],
-     "icon": "bronze:bronze_chestplate"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_helmet",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_helmet",
-     "title": "Craft: Bronze Helmet (Bronze)",
-     "title_it": "Crea: Bronzo Elmo (Bronze)",
-     "description": [
-      "Make Bronze Helmet (crafting).",
-      "From: Bronze Ingot"
-     ],
-     "description_it": [
-      "Crea Bronze Helmet (fabbricazione).",
-      "Ingredienti: Bronze Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_helmet",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze"
-     ],
-     "icon": "bronze:bronze_helmet"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_hoe",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_hoe",
-     "title": "Craft: Bronze Hoe (Bronze)",
-     "title_it": "Crea: Bronzo Zappa (Bronze)",
-     "description": [
-      "Make Bronze Hoe (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Bronze Hoe (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_hoe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "bronze:bronze_hoe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_knife",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_knife",
+     "ns": "delightful",
+     "item": "delightful:bronze_knife",
      "title": "Craft: Bronze Knife",
-     "title_it": "Crea: Bronzo Knife",
+     "title_it": "Crea: Coltello di Bronzo",
      "description": [
       "Make Bronze Knife (crafting).",
       "From: Bronze Ingot, Stick"
      ],
      "description_it": [
-      "Crea Bronze Knife (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
+      "Crea Coltello di Bronzo (fabbricazione).",
+      "Ingredienti: Lingotto di Bronzo, Bastone"
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
       {
        "type": "item",
-       "item": "bronze:bronze_knife",
+       "item": "delightful:bronze_knife",
        "count": 1
       }
      ],
@@ -4861,168 +4667,9 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
-     "icon": "bronze:bronze_knife"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_leggings",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_leggings",
-     "title": "Craft: Bronze Leggings",
-     "title_it": "Crea: Bronzo Gambali",
-     "description": [
-      "Make Bronze Leggings (crafting).",
-      "From: Bronze Ingot"
-     ],
-     "description_it": [
-      "Crea Bronze Leggings (fabbricazione).",
-      "Ingredienti: Bronze Ingot"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_leggings",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze"
-     ],
-     "icon": "bronze:bronze_leggings"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_pickaxe",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_pickaxe",
-     "title": "Craft: Bronze Pickaxe (Bronze)",
-     "title_it": "Crea: Bronzo Piccone (Bronze)",
-     "description": [
-      "Make Bronze Pickaxe (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Bronze Pickaxe (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_pickaxe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "bronze:bronze_pickaxe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_shovel",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_shovel",
-     "title": "Craft: Bronze Shovel (Bronze)",
-     "title_it": "Crea: Bronzo Pala (Bronze)",
-     "description": [
-      "Make Bronze Shovel (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Bronze Shovel (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_shovel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "bronze:bronze_shovel"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_bronze_bronze_sword",
-     "age": 4,
-     "ns": "bronze",
-     "item": "bronze:bronze_sword",
-     "title": "Craft: Bronze Sword (Bronze)",
-     "title_it": "Crea: Bronzo Spada (Bronze)",
-     "description": [
-      "Make Bronze Sword (crafting).",
-      "From: Bronze Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Bronze Sword (fabbricazione).",
-      "Ingredienti: Bronze Ingot, Bastone"
-     ],
-     "depth": 4,
-     "ingredients": [
-      "mekanism:ingot_bronze",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "bronze:bronze_sword",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 12
-      }
-     ],
-     "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "bronze:bronze_sword"
+     "icon": "delightful:bronze_knife"
     },
     {
      "kind": "workshop",
@@ -5310,7 +4957,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
@@ -5327,7 +4974,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:bronze_axe"
@@ -5350,7 +4996,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze"
+      "bronze:bronze_ingot"
      ],
      "tasks": [
       {
@@ -5366,7 +5012,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze"
+      "cx_a04_w_misc_1_entry"
      ],
      "icon": "oalgocraft:bronze_boots"
     },
@@ -5388,7 +5034,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
@@ -5405,7 +5051,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:bronze_dagger"
@@ -5428,7 +5073,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
@@ -5445,7 +5090,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:bronze_halberd"
@@ -5468,7 +5112,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze"
+      "bronze:bronze_ingot"
      ],
      "tasks": [
       {
@@ -5484,7 +5128,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze"
+      "cx_a04_w_misc_1_entry"
      ],
      "icon": "oalgocraft:bronze_helmet"
     },
@@ -5506,7 +5150,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
@@ -5523,7 +5167,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:bronze_hoe"
@@ -5546,7 +5189,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
@@ -5563,7 +5206,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:bronze_pickaxe"
@@ -5586,7 +5228,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
@@ -5603,7 +5245,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:bronze_shovel"
@@ -5626,7 +5267,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
@@ -5643,7 +5284,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:bronze_spear"
@@ -5666,7 +5306,7 @@
      ],
      "depth": 4,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick"
      ],
      "tasks": [
@@ -5683,7 +5323,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:bronze_sword"
@@ -6244,7 +5883,7 @@
    "slug": "resources_0",
    "title": "Resources",
    "title_it": "Risorse",
-   "icon": "mekanism:ingot_bronze",
+   "icon": "bronze:bronze_ingot",
    "quests": [
     {
      "kind": "entry",
@@ -6269,7 +5908,7 @@
      "depends_on": [
       "a04_start"
      ],
-     "icon": "mekanism:ingot_bronze",
+     "icon": "bronze:bronze_ingot",
      "depth": -1
     },
     {
@@ -6306,43 +5945,7 @@
      "depends_on": [
       "cx_a04_resources_0_entry"
      ],
-     "icon": "mekanism:ingot_bronze"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_mekanism_ingot_bronze",
-     "age": 4,
-     "ns": "mekanism",
-     "item": "mekanism:ingot_bronze",
-     "title": "Gather: Bronze Ingot (Mekanism)",
-     "title_it": "Raccogli: Lingotto di Bronzo (Mekanism)",
-     "description": [
-      "Collect 8 Bronze Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Lingotto di Bronzo.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "mekanism:ingot_bronze",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 13
-      }
-     ],
-     "depends_on": [
-      "cx_a04_resources_0_entry"
-     ],
-     "icon": "mekanism:ingot_bronze"
+     "icon": "bronze:bronze_ingot"
     }
    ]
   },

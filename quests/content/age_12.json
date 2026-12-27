@@ -123,7 +123,7 @@
       "rewards": [
         {
           "type": "item",
-          "item": "ad_astra:steel_plate",
+          "item": "immersiveengineering:plate_steel",
           "count": 4
         },
         {

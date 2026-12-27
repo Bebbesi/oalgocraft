@@ -328,7 +328,7 @@
      "depth": 11,
      "ingredients": [
       "immersiveengineering:ingot_electrum",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "oritech:energite_ingot"
      ],
      "tasks": [
@@ -345,7 +345,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_immersiveengineering_ingot_electrum",
       "cx_g_oritech_energite_ingot"
      ],
@@ -369,7 +368,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "immersiveengineering:plate_duroplast",
       "immersiveengineering:ingot_electrum"
      ],
@@ -387,7 +386,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_immersiveengineering_ingot_electrum"
      ],
      "icon": "oritech:basic_battery"
@@ -411,7 +409,7 @@
      "depth": 11,
      "ingredients": [
       "immersiveengineering:ingot_nickel",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -427,7 +425,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_immersiveengineering_ingot_nickel"
      ],
      "icon": "oritech:magnetic_coil"
@@ -450,7 +447,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:glass",
       "minecraft:ice"
      ],
@@ -468,7 +465,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_glass",
       "cx_w_minecraft_ice"
      ],
@@ -492,7 +488,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "immersiveengineering:ingot_nickel"
      ],
      "tasks": [
@@ -509,7 +505,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_immersiveengineering_ingot_nickel"
      ],
      "icon": "oritech:wrench"
@@ -533,7 +528,7 @@
      "depth": 12,
      "ingredients": [
       "immersiveengineering:ingot_nickel",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "oritech:magnetic_coil"
      ],
      "tasks": [
@@ -551,7 +546,6 @@
      ],
      "depends_on": [
       "cx_w_oritech_magnetic_coil",
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_immersiveengineering_ingot_nickel"
      ],
      "icon": "oritech:motor"
@@ -577,7 +571,7 @@
       "oritech:enderic_compound",
       "oritech:adamant_ingot",
       "oritech:motor",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -594,7 +588,6 @@
      ],
      "depends_on": [
       "cx_w_oritech_motor",
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_oritech_adamant_ingot"
      ],
      "icon": "oritech:chainsaw"
@@ -620,7 +613,7 @@
       "oritech:enderic_compound",
       "oritech:adamant_ingot",
       "oritech:motor",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -637,7 +630,6 @@
      ],
      "depends_on": [
       "cx_w_oritech_motor",
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_oritech_adamant_ingot"
      ],
      "icon": "oritech:hand_drill"
@@ -822,7 +814,7 @@
      "depth": 18,
      "ingredients": [
       "minecraft:leather",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:blaze_powder",
       "minecraft:redstone_block"
      ],
@@ -840,7 +832,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_blaze_powder",
       "cx_w_minecraft_redstone_block"
      ],
@@ -990,7 +981,7 @@
      "depth": 21,
      "ingredients": [
       "minecraft:stone",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:copper_ingot"
      ],
      "tasks": [
@@ -1007,7 +998,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_minecraft_copper_ingot"
      ],
      "icon": "oritech:copper_reinforced_plating"
@@ -1205,7 +1195,7 @@
      "ingredients": [
       "minecraft:glass_bottle",
       "oritech:motor",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "oritech:processing_unit",
       "oritech:copper_reinforced_plating"
      ],
@@ -1224,8 +1214,7 @@
      ],
      "depends_on": [
       "cx_w_oritech_machine_plating_block",
-      "cx_w_oritech_motor",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_oritech_motor"
      ],
      "icon": "oritech:centrifuge"
     },
@@ -1448,7 +1437,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "oritech:enderic_lens",
       "oritech:basic_generator",
       "oritech:copper_reinforced_plating"
@@ -1468,8 +1457,7 @@
      ],
      "depends_on": [
       "cx_w_oritech_basic_generator_block",
-      "cx_w_oritech_machine_plating_block",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_oritech_machine_plating_block"
      ],
      "icon": "oritech:fuel_generator"
     },
@@ -1535,7 +1523,7 @@
      "depth": 22,
      "ingredients": [
       "minecraft:redstone",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "immersiveengineering:ingot_electrum",
       "oritech:copper_reinforced_plating"
      ],
@@ -1554,7 +1542,6 @@
      ],
      "depends_on": [
       "cx_w_oritech_machine_plating_block",
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_immersiveengineering_ingot_electrum"
      ],
      "icon": "oritech:machine_burst_addon"
@@ -1787,7 +1774,7 @@
      "depth": 22,
      "ingredients": [
       "immersiveengineering:plate_duroplast",
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "oritech:magnetic_coil",
       "oritech:copper_reinforced_plating"
      ],
@@ -1806,8 +1793,7 @@
      ],
      "depends_on": [
       "cx_w_oritech_machine_plating_block",
-      "cx_w_oritech_magnetic_coil",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_oritech_magnetic_coil"
      ],
      "icon": "oritech:machine_speed_addon"
     },
@@ -2274,7 +2260,7 @@
      ],
      "depth": 24,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:redstone_torch",
       "oritech:superconductor"
      ],
@@ -2293,7 +2279,6 @@
      ],
      "depends_on": [
       "cx_w_oritech_superconductor",
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_redstone_torch"
      ],
      "icon": "oritech:accelerator_ring"
@@ -3661,48 +3646,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_enderio_iron_gear",
-     "age": 9,
-     "ns": "enderio",
-     "item": "enderio:iron_gear",
-     "title": "Craft: Infinity Bimetal Gear",
-     "title_it": "Crea: Ingranaggio bimetallico dell'infinito",
-     "description": [
-      "Make Infinity Bimetal Gear (crafting).",
-      "From: Iron Nugget, Iron Ingot, Grains of Infinity"
-     ],
-     "description_it": [
-      "Crea Ingranaggio bimetallico dell'infinito (fabbricazione).",
-      "Ingredienti: Pepita di ferro, Lingotto di ferro, Granello dell'infinito"
-     ],
-     "depth": 17,
-     "ingredients": [
-      "minecraft:iron_nugget",
-      "minecraft:iron_ingot",
-      "enderio:grains_of_infinity"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "enderio:iron_gear",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_enderio_grains_of_infinity",
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_minecraft_iron_nugget"
-     ],
-     "icon": "enderio:iron_gear"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_enderio_redstone_filter_base",
      "age": 9,
      "ns": "enderio",
@@ -3841,7 +3784,7 @@
      ],
      "depth": 18,
      "ingredients": [
-      "enderio:iron_gear",
+      "industrialforegoing:iron_gear",
       "minecraft:furnace",
       "enderio:void_chassis",
       "minecraft:iron_ingot",
@@ -3861,7 +3804,6 @@
       }
      ],
      "depends_on": [
-      "cx_w_enderio_iron_gear",
       "cx_w_enderio_void_chassis",
       "cx_g_minecraft_iron_ingot"
      ],
@@ -3888,7 +3830,7 @@
       "refinedstorage:silicon",
       "minecraft:iron_ingot",
       "enderio:void_chassis",
-      "enderio:iron_gear",
+      "industrialforegoing:iron_gear",
       "minecraft:crafting_table"
      ],
      "tasks": [
@@ -3905,7 +3847,6 @@
       }
      ],
      "depends_on": [
-      "cx_w_enderio_iron_gear",
       "cx_w_enderio_void_chassis",
       "cx_g_minecraft_iron_ingot"
      ],
@@ -3973,7 +3914,7 @@
      "ingredients": [
       "enderio:energetic_alloy_nugget",
       "enderio:energetic_alloy_ingot",
-      "enderio:iron_gear"
+      "industrialforegoing:iron_gear"
      ],
      "tasks": [
       {
@@ -3990,7 +3931,6 @@
      ],
      "depends_on": [
       "cx_w_enderio_energetic_alloy_nugget",
-      "cx_w_enderio_iron_gear",
       "cx_g_enderio_energetic_alloy_ingot"
      ],
      "icon": "enderio:energized_gear"
@@ -4060,7 +4000,7 @@
       "minecraft:blue_dye",
       "enderio:conductive_alloy_ingot",
       "enderio:void_chassis",
-      "enderio:iron_gear",
+      "industrialforegoing:iron_gear",
       "enderio:redstone_alloy_ingot"
      ],
      "tasks": [
@@ -4077,7 +4017,6 @@
       }
      ],
      "depends_on": [
-      "cx_w_enderio_iron_gear",
       "cx_w_enderio_void_chassis",
       "cx_g_enderio_conductive_alloy_ingot"
      ],
@@ -4336,7 +4275,7 @@
      ],
      "depth": 18,
      "ingredients": [
-      "enderio:iron_gear",
+      "industrialforegoing:iron_gear",
       "minecraft:furnace",
       "minecraft:iron_ingot",
       "enderio:void_chassis",
@@ -4357,7 +4296,6 @@
       }
      ],
      "depends_on": [
-      "cx_w_enderio_iron_gear",
       "cx_w_enderio_void_chassis",
       "cx_g_minecraft_iron_ingot"
      ],
@@ -8526,44 +8464,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_createaddition_gold_rod",
-     "age": 9,
-     "ns": "createaddition",
-     "item": "createaddition:gold_rod",
-     "title": "Craft: Gold Rod",
-     "title_it": "Crea: Asta d'oro",
-     "description": [
-      "Make Gold Rod (rolling).",
-      "From: Gold Ingot"
-     ],
-     "description_it": [
-      "Crea Asta d'oro (laminazione).",
-      "Ingredienti: Lingotto d'oro"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:gold_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "createaddition:gold_rod",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_gold_ingot"
-     ],
-     "icon": "createaddition:gold_rod"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_createaddition_cake_base_baked",
      "age": 9,
      "ns": "createaddition",
@@ -8794,44 +8694,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_createaddition_copper_rod",
-     "age": 9,
-     "ns": "createaddition",
-     "item": "createaddition:copper_rod",
-     "title": "Craft: Copper Rod",
-     "title_it": "Crea: Asta di rame",
-     "description": [
-      "Make Copper Rod (wire cutting).",
-      "From: Copper Ingot"
-     ],
-     "description_it": [
-      "Crea Asta di rame (taglio cavi).",
-      "Ingredienti: Lingotto di rame"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:copper_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "createaddition:copper_rod",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 22
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_copper_ingot"
-     ],
-     "icon": "createaddition:copper_rod"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_createaddition_connector",
      "age": 9,
      "ns": "createaddition",
@@ -8848,7 +8710,7 @@
      ],
      "depth": 22,
      "ingredients": [
-      "createaddition:copper_rod",
+      "immersiveposts:stick_copper",
       "create:andesite_alloy",
       "minecraft:slime_ball"
      ],
@@ -8866,7 +8728,6 @@
       }
      ],
      "depends_on": [
-      "cx_w_createaddition_copper_rod",
       "cx_g_create_andesite_alloy"
      ],
      "icon": "createaddition:connector"
@@ -11003,42 +10864,6 @@
       "cx_a09_resources_0_entry"
      ],
      "icon": "enderio:powdered_lapis_lazuli"
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_enderio_powdered_tin",
-     "age": 9,
-     "ns": "enderio",
-     "item": "enderio:powdered_tin",
-     "title": "Gather: Powdered Tin",
-     "title_it": "Raccogli: Stagno in polvere",
-     "description": [
-      "Collect 8 Powdered Tin.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Stagno in polvere.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "enderio:powdered_tin",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 23
-      }
-     ],
-     "depends_on": [
-      "cx_a09_resources_0_entry"
-     ],
-     "icon": "enderio:powdered_tin"
     },
     {
      "kind": "resources",

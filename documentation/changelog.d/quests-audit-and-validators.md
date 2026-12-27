@@ -1,0 +1,7 @@
+# Quests & Codex audit fixes
+
+- Replaced Almost Unified-hidden `ad_astra:steel_plate` rewards in Ages 11 and 12 (`a11_frontier_extra_compactmachines_compact_world`, `a12_pickaxe`) with canonical `immersiveengineering:plate_steel` in both `quests/content/` and `config/ftbquests/quests/chapters/`.
+- Replaced barrier-disabled `bronze:bronze_knife` in Codex Age 4 with `delightful:bronze_knife`, removed 35 barrier-disabled/JEI-hidden duplicate gear quests and 18 Almost Unified-replaced quests across `quests/codex/`, and guarded `scripts/gen_codex.py` against emitting hidden duplicate gear or `minecraft:barrier` recipes.
+- Fixed mis-aged and unobtainable Codex quests (`justhammers` core hammers/reinforced core -> Age 6, `ironfurnaces:million_furnace` and `productivebees:heated_centrifuge` -> Age 10, `supplementaries:fire_pit` -> Age 5; removed 0-recipe `ironfurnaces:upgrade_{unobtainium,vibranium}`) and regenerated affected FTB Codex chapters and EN/IT lang files.
+- Updated `scripts/check_quest_content.py` to resolve `ages.json` + `ci/registry/item_tags.tsv.xz` cleanly on a clean checkout, report missing registry dumps cleanly (`quests-validators-clean-checkout`), gate fallback design-table warnings behind unpopulated `ages.json`, and validate parsed JSON/JSON5/SNBT structural parity against `quests/content` (`quests-generated-snbt-check`).
+- Ensured `scripts/catalog.py` creates `_build/` before writing `_build/catalog.tsv`.

@@ -243,7 +243,7 @@
      ],
      "depth": 8,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "magistuarmory:hilt"
      ],
      "tasks": [
@@ -260,8 +260,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_hilt",
-      "cx_g_mekanism_ingot_bronze"
+      "cx_w_magistuarmory_hilt"
      ],
      "icon": "magistuarmory:bronze_shortsword"
     },
@@ -401,7 +400,7 @@
      ],
      "depth": 8,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:hilt"
      ],
      "tasks": [
@@ -418,8 +417,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_hilt",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_hilt"
      ],
      "icon": "magistuarmory:steel_stylet"
     },
@@ -560,7 +558,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "magistuarmory:bronze_shortsword"
      ],
      "tasks": [
@@ -577,8 +575,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_bronze_shortsword",
-      "cx_g_mekanism_ingot_bronze"
+      "cx_w_magistuarmory_bronze_shortsword"
      ],
      "icon": "magistuarmory:bronze_estoc"
     },
@@ -600,7 +597,7 @@
      ],
      "depth": 9,
      "ingredients": [
-      "mekanism:ingot_bronze",
+      "bronze:bronze_ingot",
       "minecraft:stick",
       "magistuarmory:pole"
      ],
@@ -619,7 +616,6 @@
      ],
      "depends_on": [
       "cx_w_magistuarmory_pole",
-      "cx_g_mekanism_ingot_bronze",
       "cx_w_minecraft_stick"
      ],
      "icon": "magistuarmory:bronze_pike"
@@ -745,44 +741,6 @@
       "cx_w_magistuarmory_pole"
      ],
      "icon": "magistuarmory:gold_ranseur"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_magistuarmory_steel_nugget",
-     "age": 6,
-     "ns": "magistuarmory",
-     "item": "magistuarmory:steel_nugget",
-     "title": "Craft: Steel Nugget",
-     "title_it": "Crea: Acciaio Pepita",
-     "description": [
-      "Make Steel Nugget (blasting).",
-      "From: Steel Stiletto"
-     ],
-     "description_it": [
-      "Crea Steel Nugget (fusione in altoforno).",
-      "Ingredienti: Steel Stiletto"
-     ],
-     "depth": 9,
-     "ingredients": [
-      "magistuarmory:steel_stylet"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "magistuarmory:steel_nugget",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 16
-      }
-     ],
-     "depends_on": [
-      "cx_w_magistuarmory_steel_stylet"
-     ],
-     "icon": "magistuarmory:steel_nugget"
     },
     {
      "kind": "workshop",
@@ -964,7 +922,7 @@
      ],
      "depth": 10,
      "ingredients": [
-      "magistuarmory:steel_nugget"
+      "mekanism:nugget_steel"
      ],
      "tasks": [
       {
@@ -980,7 +938,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_nugget"
+      "cx_a06_w_magistuarmory_0_entry"
      ],
      "icon": "magistuarmory:small_steel_plate"
     },
@@ -1002,7 +960,7 @@
      ],
      "depth": 10,
      "ingredients": [
-      "magistuarmory:steel_nugget"
+      "mekanism:nugget_steel"
      ],
      "tasks": [
       {
@@ -1018,7 +976,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_nugget"
+      "cx_a06_w_magistuarmory_0_entry"
      ],
      "icon": "magistuarmory:steel_ring"
     },
@@ -1040,8 +998,8 @@
      ],
      "depth": 11,
      "ingredients": [
-      "magistuarmory:steel_nugget",
-      "immersiveengineering:ingot_steel",
+      "mekanism:nugget_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -1058,8 +1016,6 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_nugget",
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "magistuarmory:barbedclub"
@@ -1082,7 +1038,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -1099,7 +1055,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "magistuarmory:pitchfork"
@@ -1198,7 +1153,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick",
       "magistuarmory:pole"
      ],
@@ -1217,7 +1172,6 @@
      ],
      "depends_on": [
       "cx_w_magistuarmory_pole",
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "magistuarmory:steel_pike"
@@ -1240,7 +1194,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -1256,7 +1210,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_a06_w_magistuarmory_0_entry"
      ],
      "icon": "magistuarmory:steel_plate"
     },
@@ -1278,7 +1232,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:hilt"
      ],
      "tasks": [
@@ -1295,8 +1249,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_hilt",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_hilt"
      ],
      "icon": "magistuarmory:steel_shortsword"
     },
@@ -1319,7 +1272,7 @@
      "depth": 11,
      "ingredients": [
       "minecraft:oak_planks",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -1335,7 +1288,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_oak_planks"
      ],
      "icon": "magistuarmory:wood_ellipticalshield"
@@ -1359,7 +1311,7 @@
      "depth": 11,
      "ingredients": [
       "minecraft:oak_planks",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -1375,7 +1327,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_oak_planks"
      ],
      "icon": "magistuarmory:wood_heatershield"
@@ -1399,7 +1350,7 @@
      "depth": 11,
      "ingredients": [
       "minecraft:oak_planks",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -1415,7 +1366,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_oak_planks"
      ],
      "icon": "magistuarmory:wood_kiteshield"
@@ -1439,7 +1389,7 @@
      "depth": 11,
      "ingredients": [
       "minecraft:oak_planks",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -1455,7 +1405,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_oak_planks"
      ],
      "icon": "magistuarmory:wood_pavese"
@@ -1479,7 +1428,7 @@
      "depth": 11,
      "ingredients": [
       "minecraft:oak_planks",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -1495,7 +1444,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_oak_planks"
      ],
      "icon": "magistuarmory:wood_roundshield"
@@ -1519,7 +1467,7 @@
      "depth": 11,
      "ingredients": [
       "minecraft:oak_planks",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -1535,7 +1483,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_oak_planks"
      ],
      "icon": "magistuarmory:wood_tartsche"
@@ -1558,7 +1505,7 @@
      ],
      "depth": 12,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:steel_plate"
      ],
      "tasks": [
@@ -1575,8 +1522,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_plate",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_steel_plate"
      ],
      "icon": "magistuarmory:barbute"
     },
@@ -1599,7 +1545,7 @@
      "depth": 12,
      "ingredients": [
       "magistuarmory:steel_plate",
-      "magistuarmory:steel_nugget"
+      "mekanism:nugget_steel"
      ],
      "tasks": [
       {
@@ -1615,7 +1561,6 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_nugget",
       "cx_w_magistuarmory_steel_plate"
      ],
      "icon": "magistuarmory:gothic_boots"
@@ -1638,7 +1583,7 @@
      ],
      "depth": 12,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:steel_chainmail"
      ],
      "tasks": [
@@ -1655,8 +1600,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_chainmail",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_steel_chainmail"
      ],
      "icon": "magistuarmory:greathelm"
     },
@@ -1678,7 +1622,7 @@
      ],
      "depth": 12,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:steel_plate"
      ],
      "tasks": [
@@ -1695,8 +1639,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_plate",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_steel_plate"
      ],
      "icon": "magistuarmory:halfarmor_chestplate"
     },
@@ -1718,7 +1661,7 @@
      ],
      "depth": 12,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:steel_plate",
       "magistuarmory:steel_chainmail"
      ],
@@ -1737,8 +1680,7 @@
      ],
      "depends_on": [
       "cx_w_magistuarmory_steel_chainmail",
-      "cx_w_magistuarmory_steel_plate",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_steel_plate"
      ],
      "icon": "magistuarmory:kettlehat"
     },
@@ -1836,7 +1778,7 @@
      ],
      "depth": 12,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:steel_chainmail"
      ],
      "tasks": [
@@ -1853,8 +1795,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_chainmail",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_steel_chainmail"
      ],
      "icon": "magistuarmory:norman_helmet"
     },
@@ -1876,7 +1817,7 @@
      ],
      "depth": 12,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:steel_chainmail"
      ],
      "tasks": [
@@ -1893,8 +1834,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_chainmail",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_steel_chainmail"
      ],
      "icon": "magistuarmory:platemail_chestplate"
     },
@@ -1916,8 +1856,8 @@
      ],
      "depth": 12,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
-      "magistuarmory:steel_nugget",
+      "mekanism:ingot_steel",
+      "mekanism:nugget_steel",
       "magistuarmory:steel_chainmail"
      ],
      "tasks": [
@@ -1934,9 +1874,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_chainmail",
-      "cx_w_magistuarmory_steel_nugget",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_steel_chainmail"
      ],
      "icon": "magistuarmory:shishak"
     },
@@ -1958,7 +1896,7 @@
      ],
      "depth": 12,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "magistuarmory:steel_shortsword"
      ],
      "tasks": [
@@ -1975,8 +1913,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_magistuarmory_steel_shortsword",
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_w_magistuarmory_steel_shortsword"
      ],
      "icon": "magistuarmory:steel_estoc"
     },
@@ -8359,7 +8296,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -8376,7 +8313,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:medieval_steel_axe"
@@ -8399,7 +8335,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -8415,7 +8351,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_a06_w_misc_1_entry"
      ],
      "icon": "oalgocraft:medieval_steel_boots"
     },
@@ -8437,7 +8373,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -8454,7 +8390,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:medieval_steel_dagger"
@@ -8477,7 +8412,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -8494,7 +8429,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:medieval_steel_halberd"
@@ -8517,7 +8451,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -8533,7 +8467,7 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel"
+      "cx_a06_w_misc_1_entry"
      ],
      "icon": "oalgocraft:medieval_steel_helmet"
     },
@@ -8555,7 +8489,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -8572,7 +8506,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:medieval_steel_hoe"
@@ -8595,7 +8528,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -8612,7 +8545,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:medieval_steel_pickaxe"
@@ -8635,7 +8567,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -8652,7 +8584,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:medieval_steel_shovel"
@@ -8675,7 +8606,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -8692,7 +8623,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:medieval_steel_spear"
@@ -8715,7 +8645,7 @@
      ],
      "depth": 11,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:stick"
      ],
      "tasks": [
@@ -8732,7 +8662,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:medieval_steel_sword"
@@ -10488,6 +10417,325 @@
       "cx_a06_w_misc_1_entry"
      ],
      "icon": "supplementaries:blackstone_tile"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_justhammers_stone_impact_hammer",
+     "age": 6,
+     "ns": "justhammers",
+     "item": "justhammers:stone_impact_hammer",
+     "title": "Craft: Stone Impact Hammer",
+     "title_it": "Crea: Pietra Impact Martello",
+     "description": [
+      "Make Stone Impact Hammer (crafting).",
+      "From: Stone, Impact Core, Stick"
+     ],
+     "description_it": [
+      "Crea Stone Impact Hammer (fabbricazione).",
+      "Ingredienti: Pietra, Impact Core, Bastone"
+     ],
+     "depth": 20,
+     "ingredients": [
+      "minecraft:stone",
+      "justhammers:impact_core",
+      "minecraft:stick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "justhammers:stone_impact_hammer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "justhammers:stone_impact_hammer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_justhammers_stone_reinforced_hammer",
+     "age": 6,
+     "ns": "justhammers",
+     "item": "justhammers:stone_reinforced_hammer",
+     "title": "Craft: Stone Reinforced Hammer",
+     "title_it": "Crea: Pietra Reinforced Martello",
+     "description": [
+      "Make Stone Reinforced Hammer (crafting).",
+      "From: Stone, Reinforced Core, Stick"
+     ],
+     "description_it": [
+      "Crea Stone Reinforced Hammer (fabbricazione).",
+      "Ingredienti: Pietra, Reinforced Core, Bastone"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:stone",
+      "minecraft:stick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "justhammers:stone_reinforced_hammer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "justhammers:stone_reinforced_hammer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_justhammers_stone_destructor_hammer",
+     "age": 6,
+     "ns": "justhammers",
+     "item": "justhammers:stone_destructor_hammer",
+     "title": "Craft: Stone Destructor Hammer",
+     "title_it": "Crea: Pietra Destructor Martello",
+     "description": [
+      "Make Stone Destructor Hammer (crafting).",
+      "From: Stone, Destruction Core, Stick"
+     ],
+     "description_it": [
+      "Crea Stone Destructor Hammer (fabbricazione).",
+      "Ingredienti: Pietra, Destruction Core, Bastone"
+     ],
+     "depth": 23,
+     "ingredients": [
+      "minecraft:stone",
+      "justhammers:destructor_core",
+      "minecraft:stick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "justhammers:stone_destructor_hammer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "justhammers:stone_destructor_hammer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_justhammers_gold_impact_hammer",
+     "age": 6,
+     "ns": "justhammers",
+     "item": "justhammers:gold_impact_hammer",
+     "title": "Craft: Gold Impact Hammer",
+     "title_it": "Crea: Oro Impact Martello",
+     "description": [
+      "Make Gold Impact Hammer (crafting).",
+      "From: Block of Gold, Impact Core, Stick"
+     ],
+     "description_it": [
+      "Crea Gold Impact Hammer (fabbricazione).",
+      "Ingredienti: Blocco d'oro, Impact Core, Bastone"
+     ],
+     "depth": 20,
+     "ingredients": [
+      "minecraft:gold_block",
+      "justhammers:impact_core",
+      "minecraft:stick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "justhammers:gold_impact_hammer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "justhammers:gold_impact_hammer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_justhammers_reinforced_core",
+     "age": 6,
+     "ns": "justhammers",
+     "item": "justhammers:reinforced_core",
+     "title": "Craft: Reinforced Core",
+     "title_it": "Crea: Reinforced Nucleo",
+     "description": [
+      "Make Reinforced Core (crafting).",
+      "From: Block of Redstone, Block of Gold, Impact Core"
+     ],
+     "description_it": [
+      "Crea Reinforced Core (fabbricazione).",
+      "Ingredienti: Blocco di redstone, Blocco d'oro, Impact Core"
+     ],
+     "depth": 20,
+     "ingredients": [
+      "minecraft:redstone_block",
+      "minecraft:gold_block",
+      "justhammers:impact_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "justhammers:reinforced_core",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "justhammers:reinforced_core"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_justhammers_gold_reinforced_hammer",
+     "age": 6,
+     "ns": "justhammers",
+     "item": "justhammers:gold_reinforced_hammer",
+     "title": "Craft: Gold Reinforced Hammer",
+     "title_it": "Crea: Oro Reinforced Martello",
+     "description": [
+      "Make Gold Reinforced Hammer (crafting).",
+      "From: Block of Gold, Reinforced Core, Stick"
+     ],
+     "description_it": [
+      "Crea Gold Reinforced Hammer (fabbricazione).",
+      "Ingredienti: Blocco d'oro, Reinforced Core, Bastone"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:gold_block",
+      "justhammers:reinforced_core",
+      "minecraft:stick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "justhammers:gold_reinforced_hammer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "justhammers:gold_reinforced_hammer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_justhammers_gold_reinforced_impact_hammer",
+     "age": 6,
+     "ns": "justhammers",
+     "item": "justhammers:gold_reinforced_impact_hammer",
+     "title": "Craft: Gold Reinforced Impact Hammer",
+     "title_it": "Crea: Oro Reinforced Impact Martello",
+     "description": [
+      "Make Gold Reinforced Impact Hammer (crafting).",
+      "From: Block of Gold, Reinforced Impact Core, Stick"
+     ],
+     "description_it": [
+      "Crea Gold Reinforced Impact Hammer (fabbricazione).",
+      "Ingredienti: Blocco d'oro, Reinforced Impact Core, Bastone"
+     ],
+     "depth": 22,
+     "ingredients": [
+      "minecraft:gold_block",
+      "justhammers:reinforced_impact_core",
+      "minecraft:stick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "justhammers:gold_reinforced_impact_hammer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "justhammers:gold_reinforced_impact_hammer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_justhammers_gold_destructor_hammer",
+     "age": 6,
+     "ns": "justhammers",
+     "item": "justhammers:gold_destructor_hammer",
+     "title": "Craft: Gold Destructor Hammer",
+     "title_it": "Crea: Oro Destructor Martello",
+     "description": [
+      "Make Gold Destructor Hammer (crafting).",
+      "From: Block of Gold, Destruction Core, Stick"
+     ],
+     "description_it": [
+      "Crea Gold Destructor Hammer (fabbricazione).",
+      "Ingredienti: Blocco d'oro, Destruction Core, Bastone"
+     ],
+     "depth": 23,
+     "ingredients": [
+      "minecraft:gold_block",
+      "justhammers:destructor_core",
+      "minecraft:stick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "justhammers:gold_destructor_hammer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "justhammers:gold_destructor_hammer"
     }
    ]
   },
@@ -10522,42 +10770,6 @@
      ],
      "icon": "minecraft:raw_iron",
      "depth": -1
-    },
-    {
-     "kind": "resources",
-     "key": "cx_g_immersiveengineering_ingot_steel",
-     "age": 6,
-     "ns": "immersiveengineering",
-     "item": "immersiveengineering:ingot_steel",
-     "title": "Gather: Steel Ingot (Immersive Engineering)",
-     "title_it": "Raccogli: Lingotto di acciaio (Immersive Engineering)",
-     "description": [
-      "Collect 8 Steel Ingot.",
-      "Raw materials feed every recipe of this Age."
-     ],
-     "description_it": [
-      "Raccogli 8 Lingotto di acciaio.",
-      "Le materie prime alimentano le ricette di questa Età."
-     ],
-     "depth": 0,
-     "ingredients": [],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "immersiveengineering:ingot_steel",
-       "count": 8
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 17
-      }
-     ],
-     "depends_on": [
-      "cx_a06_resources_0_entry"
-     ],
-     "icon": "immersiveengineering:ingot_steel"
     },
     {
      "kind": "resources",

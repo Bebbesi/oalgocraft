@@ -494,12 +494,12 @@
       ]
     },
     {
-      "id": "3836A19434760FFA",
+      "id": "5B45C7531D3870E2",
       "x": 4.0,
       "y": 2.0,
       "shape": "rsquare",
       "icon": {
-        "id": "ironfurnaces:million_furnace",
+        "id": "ironfurnaces:copper_furnace",
         "count": 1
       },
       "optional": true,
@@ -509,10 +509,10 @@
       ],
       "tasks": [
         {
-          "id": "435A047C4A9281BF",
+          "id": "270711FD5BF87954",
           "type": "item",
           "item": {
-            "id": "ironfurnaces:million_furnace",
+            "id": "ironfurnaces:copper_furnace",
             "count": 1
           },
           "consume_items": false
@@ -520,18 +520,18 @@
       ],
       "rewards": [
         {
-          "id": "62A2931ED617DE20",
+          "id": "0F5B0B4377E9E3E6",
           "type": "xp",
           "xp": 10
         },
         {
-          "id": "2A32D146310D8EBE",
+          "id": "7C1A4E2FFF2E1006",
           "type": "item",
           "item": {
-            "id": "minecraft:copper_ingot",
+            "id": "minecraft:emerald",
             "count": 1
           },
-          "count": 6
+          "count": 2
         }
       ]
     },
@@ -956,12 +956,12 @@
       ]
     },
     {
-      "id": "4AD57D1E85716CCE",
+      "id": "3207B068E402822C",
       "x": 6.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
-        "id": "supplementaries:fire_pit",
+        "id": "supplementaries:wrench",
         "count": 1
       },
       "optional": true,
@@ -971,10 +971,10 @@
       ],
       "tasks": [
         {
-          "id": "114C665480CBE9EB",
+          "id": "42D795287A7EB131",
           "type": "item",
           "item": {
-            "id": "supplementaries:fire_pit",
+            "id": "supplementaries:wrench",
             "count": 1
           },
           "consume_items": false
@@ -982,18 +982,18 @@
       ],
       "rewards": [
         {
-          "id": "422CB39CBE4C7769",
+          "id": "7B6C78BBA12F51B3",
           "type": "xp",
           "xp": 10
         },
         {
-          "id": "55BAE4BDDB3B9885",
+          "id": "316724AFD7C07188",
           "type": "item",
           "item": {
-            "id": "minecraft:golden_carrot",
+            "id": "minecraft:prismarine_crystals",
             "count": 1
           },
-          "count": 6
+          "count": 4
         }
       ]
     },
@@ -1228,8 +1228,49 @@
       ]
     },
     {
-      "id": "1C7545B8605A067D",
+      "id": "7CEAA65369F89F69",
       "x": 8.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "atmospheric:polished_dolerite",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "3CF2DDA80B1A3725"
+      ],
+      "tasks": [
+        {
+          "id": "2F50A9368A896D7C",
+          "type": "item",
+          "item": {
+            "id": "atmospheric:polished_dolerite",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1CDE9D686A2ACB2C",
+          "type": "xp",
+          "xp": 12
+        },
+        {
+          "id": "66AF43EAA63D957F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:golden_apple",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "1C7545B8605A067D",
+      "x": 10.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1271,7 +1312,7 @@
     },
     {
       "id": "4CD207AD129EB4A1",
-      "x": 10.0,
+      "x": 12.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1313,7 +1354,7 @@
     },
     {
       "id": "1CA5B84957256E28",
-      "x": 12.0,
+      "x": 14.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1355,7 +1396,7 @@
     },
     {
       "id": "2267F586A984E186",
-      "x": 14.0,
+      "x": 16.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1396,54 +1437,12 @@
       ]
     },
     {
-      "id": "0A5559A0FBBA8EE2",
-      "x": 16.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "bronze:bronze_axe",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "3CF2DDA80B1A3725"
-      ],
-      "tasks": [
-        {
-          "id": "469535618DEBD928",
-          "type": "item",
-          "item": {
-            "id": "bronze:bronze_axe",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "3747615DECFDA12E",
-          "type": "xp",
-          "xp": 12
-        },
-        {
-          "id": "712675B7509AC6B0",
-          "type": "item",
-          "item": {
-            "id": "minecraft:emerald",
-            "count": 1
-          },
-          "count": 3
-        }
-      ]
-    },
-    {
-      "id": "4C2CFA2D8BF2CB51",
+      "id": "169DC97C777BBC26",
       "x": 18.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
-        "id": "bronze:bronze_hoe",
+        "id": "biomesoplenty:jacaranda_boat",
         "count": 1
       },
       "optional": true,
@@ -1453,10 +1452,10 @@
       ],
       "tasks": [
         {
-          "id": "6685976284F87056",
+          "id": "7357DB8747AE0E94",
           "type": "item",
           "item": {
-            "id": "bronze:bronze_hoe",
+            "id": "biomesoplenty:jacaranda_boat",
             "count": 1
           },
           "consume_items": false
@@ -1464,65 +1463,25 @@
       ],
       "rewards": [
         {
-          "id": "22DF7FA7002C3695",
+          "id": "008B3E18F50B353B",
           "type": "xp",
           "xp": 12
         },
         {
-          "id": "6467F9D79ACFB283",
+          "id": "5BEDFA766724DD90",
           "type": "item",
           "item": {
-            "id": "minecraft:golden_apple",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
-      "id": "07F8FFF817D2D669",
-      "x": 20.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "bronze:bronze_knife",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "3CF2DDA80B1A3725"
-      ],
-      "tasks": [
-        {
-          "id": "790DEB9DDE43D94D",
-          "type": "item",
-          "item": {
-            "id": "bronze:bronze_knife",
+            "id": "bronze:bronze_ingot",
             "count": 1
           },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0AF36FB6836AC66D",
-          "type": "xp",
-          "xp": 12
-        },
-        {
-          "id": "7A5F425199A8D025",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 1
-          }
+          "count": 4
         }
       ]
     },
     {
       "id": "3F550F02DE85652E",
-      "x": 2.0,
-      "y": 9.0,
+      "x": 20.0,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "constructionstick:template_replacement",
@@ -1558,6 +1517,48 @@
             "count": 1
           },
           "count": 3
+        }
+      ]
+    },
+    {
+      "id": "30655019D9DF9207",
+      "x": 2.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "delightful:bronze_knife",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "3CF2DDA80B1A3725"
+      ],
+      "tasks": [
+        {
+          "id": "4A042578DF7ECCA9",
+          "type": "item",
+          "item": {
+            "id": "delightful:bronze_knife",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6498805E471FBC62",
+          "type": "xp",
+          "xp": 12
+        },
+        {
+          "id": "7F69BA2F61412AA5",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_pearl",
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },

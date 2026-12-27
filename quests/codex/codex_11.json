@@ -667,7 +667,7 @@
      "depth": 12,
      "ingredients": [
       "magistuarmory:steel_plate",
-      "immersiveengineering:ingot_steel"
+      "mekanism:ingot_steel"
      ],
      "tasks": [
       {
@@ -683,7 +683,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_w_magistuarmory_steel_plate"
      ],
      "icon": "ad_astra:steel_factory_block"
@@ -1077,7 +1076,7 @@
       "magistuarmory:steel_plate",
       "minecraft:redstone_torch",
       "minecraft:crafting_table",
-      "immersiveengineering:storage_steel"
+      "mekanism:block_steel"
      ],
      "tasks": [
       {
@@ -6533,7 +6532,7 @@
      ],
      "depth": 19,
      "ingredients": [
-      "eidolon_repraised:silver_ingot",
+      "iceandfire:silver_ingot",
       "ironjetpacks:cell"
      ],
      "tasks": [
@@ -6550,8 +6549,7 @@
       }
      ],
      "depends_on": [
-      "cx_w_ironjetpacks_cell",
-      "cx_g_eidolon_repraised_silver_ingot"
+      "cx_w_ironjetpacks_cell"
      ],
      "icon": "ironjetpacks:capacitor"
     },
@@ -6788,7 +6786,7 @@
      ],
      "depth": 17,
      "ingredients": [
-      "immersiveengineering:ingot_steel",
+      "mekanism:ingot_steel",
       "minecraft:diamond",
       "minecraft:redstone"
      ],
@@ -6806,7 +6804,6 @@
       }
      ],
      "depends_on": [
-      "cx_g_immersiveengineering_ingot_steel",
       "cx_g_minecraft_diamond",
       "cx_g_minecraft_redstone"
      ],

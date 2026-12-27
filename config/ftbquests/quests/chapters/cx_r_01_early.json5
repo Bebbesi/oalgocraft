@@ -866,49 +866,6 @@
       ]
     },
     {
-      "id": "604393339638C4A9",
-      "x": 4.0,
-      "y": 9.0,
-      "shape": "circle",
-      "icon": {
-        "id": "mekanism:ingot_bronze",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "40F8693E23141FC2"
-      ],
-      "tasks": [
-        {
-          "id": "4094E7FD5DD6675D",
-          "type": "item",
-          "item": {
-            "id": "mekanism:ingot_bronze",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "31186FC1045FBF02",
-          "type": "xp",
-          "xp": 13
-        },
-        {
-          "id": "4C5A0FD403FC6849",
-          "type": "item",
-          "item": {
-            "id": "minecraft:ender_pearl",
-            "count": 1
-          },
-          "count": 2
-        }
-      ]
-    },
-    {
       "id": "65772ED9C3DF32D6",
       "x": 0.0,
       "y": 12.0,
@@ -1279,7 +1236,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "immersiveengineering:ingot_steel",
+        "id": "minecraft:glowstone_dust",
         "count": 1
       },
       "dependencies": [
@@ -1293,50 +1250,8 @@
       ]
     },
     {
-      "id": "4E264374B681B303",
-      "x": 2.0,
-      "y": 15.0,
-      "shape": "circle",
-      "icon": {
-        "id": "immersiveengineering:ingot_steel",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "631372574FF56317"
-      ],
-      "tasks": [
-        {
-          "id": "4335C3538C588A64",
-          "type": "item",
-          "item": {
-            "id": "immersiveengineering:ingot_steel",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "39F698A3D17C835D",
-          "type": "xp",
-          "xp": 17
-        },
-        {
-          "id": "198E696740B8D14F",
-          "type": "item",
-          "item": {
-            "id": "minecraft:netherite_scrap",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
       "id": "28C252789FF182B9",
-      "x": 4.0,
+      "x": 2.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1379,7 +1294,7 @@
     },
     {
       "id": "7265AB96DC2F34A1",
-      "x": 6.0,
+      "x": 4.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1421,7 +1336,7 @@
     },
     {
       "id": "4C9D2389E7D598D4",
-      "x": 8.0,
+      "x": 6.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1464,7 +1379,7 @@
     },
     {
       "id": "29178ACC37DC30DA",
-      "x": 10.0,
+      "x": 8.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1507,7 +1422,7 @@
     },
     {
       "id": "5BD56D9CB2B4C84E",
-      "x": 12.0,
+      "x": 10.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1550,7 +1465,7 @@
     },
     {
       "id": "695610CEA6BCDB21",
-      "x": 14.0,
+      "x": 12.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1593,7 +1508,7 @@
     },
     {
       "id": "1B29B9A615AD979B",
-      "x": 16.0,
+      "x": 14.0,
       "y": 15.0,
       "shape": "circle",
       "icon": {
@@ -1631,6 +1546,48 @@
             "count": 1
           },
           "count": 8
+        }
+      ]
+    },
+    {
+      "id": "396241FED1C7A133",
+      "x": 16.0,
+      "y": 15.0,
+      "shape": "circle",
+      "icon": {
+        "id": "undergarden:raw_froststeel",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "631372574FF56317"
+      ],
+      "tasks": [
+        {
+          "id": "2F53F14E0CAC784D",
+          "type": "item",
+          "item": {
+            "id": "undergarden:raw_froststeel",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "77C40D8F319748A4",
+          "type": "xp",
+          "xp": 17
+        },
+        {
+          "id": "1B59ADC5D3D36799",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          }
         }
       ]
     },
@@ -1784,94 +1741,8 @@
       ]
     },
     {
-      "id": "2E6B740D9A1414AA",
-      "x": 8.0,
-      "y": 18.0,
-      "shape": "circle",
-      "icon": {
-        "id": "eidolon_repraised:raw_lead",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1C6BA32728F13EA0"
-      ],
-      "tasks": [
-        {
-          "id": "0D1709C01BB4F954",
-          "type": "item",
-          "item": {
-            "id": "eidolon_repraised:raw_lead",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "57BF8D2E39094AC9",
-          "type": "xp",
-          "xp": 19
-        },
-        {
-          "id": "0343AD250D280DB8",
-          "type": "item",
-          "item": {
-            "id": "minecraft:amethyst_shard",
-            "count": 1
-          },
-          "count": 6
-        }
-      ]
-    },
-    {
-      "id": "21B600E62F6668A5",
-      "x": 10.0,
-      "y": 18.0,
-      "shape": "circle",
-      "icon": {
-        "id": "eidolon_repraised:raw_silver",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1C6BA32728F13EA0"
-      ],
-      "tasks": [
-        {
-          "id": "5D98C3228A98D411",
-          "type": "item",
-          "item": {
-            "id": "eidolon_repraised:raw_silver",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4B80F26DB0128BD8",
-          "type": "xp",
-          "xp": 19
-        },
-        {
-          "id": "089C8C5732279E01",
-          "type": "item",
-          "item": {
-            "id": "minecraft:experience_bottle",
-            "count": 1
-          },
-          "count": 6
-        }
-      ]
-    },
-    {
       "id": "5411BEA34F41FBD0",
-      "x": 12.0,
+      "x": 8.0,
       "y": 18.0,
       "shape": "circle",
       "icon": {
@@ -1913,51 +1784,8 @@
       ]
     },
     {
-      "id": "6D575084E6581254",
-      "x": 14.0,
-      "y": 18.0,
-      "shape": "circle",
-      "icon": {
-        "id": "eidolon_repraised:silver_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1C6BA32728F13EA0"
-      ],
-      "tasks": [
-        {
-          "id": "5B9E2CF8AB25B621",
-          "type": "item",
-          "item": {
-            "id": "eidolon_repraised:silver_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "2DF9E7552B6A0CA2",
-          "type": "xp",
-          "xp": 19
-        },
-        {
-          "id": "4BB8D99CC87735D9",
-          "type": "item",
-          "item": {
-            "id": "minecraft:experience_bottle",
-            "count": 1
-          },
-          "count": 6
-        }
-      ]
-    },
-    {
       "id": "663C7E804A668DCA",
-      "x": 16.0,
+      "x": 10.0,
       "y": 18.0,
       "shape": "circle",
       "icon": {
@@ -2000,7 +1828,7 @@
     },
     {
       "id": "3065BA9DA790A4C8",
-      "x": 18.0,
+      "x": 12.0,
       "y": 18.0,
       "shape": "circle",
       "icon": {
@@ -2043,7 +1871,7 @@
     },
     {
       "id": "63FED2ABA1613106",
-      "x": 20.0,
+      "x": 14.0,
       "y": 18.0,
       "shape": "circle",
       "icon": {
@@ -2086,8 +1914,8 @@
     },
     {
       "id": "76E044E51D6FF7DA",
-      "x": 2.0,
-      "y": 20.0,
+      "x": 16.0,
+      "y": 18.0,
       "shape": "circle",
       "icon": {
         "id": "forbidden_arcanus:deorum_ingot",
@@ -2129,8 +1957,8 @@
     },
     {
       "id": "07C7247D3615CD7F",
-      "x": 4.0,
-      "y": 20.0,
+      "x": 18.0,
+      "y": 18.0,
       "shape": "circle",
       "icon": {
         "id": "irons_spellbooks:arcane_ingot",
@@ -2172,8 +2000,8 @@
     },
     {
       "id": "58730606FF4172B0",
-      "x": 6.0,
-      "y": 20.0,
+      "x": 20.0,
+      "y": 18.0,
       "shape": "circle",
       "icon": {
         "id": "irons_spellbooks:mithril_ingot",
@@ -2215,7 +2043,7 @@
     },
     {
       "id": "2E40A24C29EE8AC7",
-      "x": 8.0,
+      "x": 2.0,
       "y": 20.0,
       "shape": "circle",
       "icon": {
@@ -2257,8 +2085,51 @@
       ]
     },
     {
+      "id": "0CADEB8C393E75AA",
+      "x": 4.0,
+      "y": 20.0,
+      "shape": "circle",
+      "icon": {
+        "id": "irons_spellbooks:raw_mithril",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1C6BA32728F13EA0"
+      ],
+      "tasks": [
+        {
+          "id": "3D84F00679E414E1",
+          "type": "item",
+          "item": {
+            "id": "irons_spellbooks:raw_mithril",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "05920C4A23459B8A",
+          "type": "xp",
+          "xp": 19
+        },
+        {
+          "id": "5B455F95E772FC7F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
       "id": "4B1435EECA22A25C",
-      "x": 10.0,
+      "x": 6.0,
       "y": 20.0,
       "shape": "circle",
       "icon": {
@@ -2300,8 +2171,137 @@
       ]
     },
     {
-      "id": "2D8AE56A666C8B34",
+      "id": "1DD6C8E6E616A40D",
+      "x": 8.0,
+      "y": 20.0,
+      "shape": "circle",
+      "icon": {
+        "id": "malum:malignant_pewter_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1C6BA32728F13EA0"
+      ],
+      "tasks": [
+        {
+          "id": "2ED98A465632C501",
+          "type": "item",
+          "item": {
+            "id": "malum:malignant_pewter_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7FCA0A695604C5AF",
+          "type": "xp",
+          "xp": 19
+        },
+        {
+          "id": "14EA6EC12ACF7E09",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "77F7E20E8AE1D63B",
+      "x": 10.0,
+      "y": 20.0,
+      "shape": "circle",
+      "icon": {
+        "id": "malum:raw_brilliance",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1C6BA32728F13EA0"
+      ],
+      "tasks": [
+        {
+          "id": "25480E646CF3AC51",
+          "type": "item",
+          "item": {
+            "id": "malum:raw_brilliance",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "010214E1EC5D1C3A",
+          "type": "xp",
+          "xp": 19
+        },
+        {
+          "id": "71C09A8CF6DD9680",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "1ECD6D57BC8DE85B",
       "x": 12.0,
+      "y": 20.0,
+      "shape": "circle",
+      "icon": {
+        "id": "malum:raw_soulstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1C6BA32728F13EA0"
+      ],
+      "tasks": [
+        {
+          "id": "3D4D5FA3DBE6D056",
+          "type": "item",
+          "item": {
+            "id": "malum:raw_soulstone",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "061FF123D1DF991F",
+          "type": "xp",
+          "xp": 19
+        },
+        {
+          "id": "4562A746C208FD6F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "2D8AE56A666C8B34",
+      "x": 14.0,
       "y": 20.0,
       "shape": "circle",
       "icon": {

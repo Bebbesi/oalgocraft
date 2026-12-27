@@ -2,10 +2,10 @@
   "id": "quests-generated-snbt-check",
   "block": "quests",
   "priority": 2,
-  "status": "todo",
+  "status": "done",
   "title": "CI check that the FTB Quests SNBT matches quests/content",
   "description": "FTB Quests rewrites the SNBT in its own format, so gen_quests.py output cannot be compared as text. Compare parsed structure (quest ids, dependencies, tasks, rewards) between gen_quests.py output and config/ftbquests, and add it to the content CI job.",
   "depends_on": [],
   "touches": [],
-  "notes": ""
+  "notes": "Implemented parse_ftb_text/parse_ftb_file (JSON/JSON5/SNBT) and check_content_parity() in scripts/check_quest_content.py (already run in the content CI job). Compares chapter/quest/task/reward IDs, dependencies, optional flags, icons, tasks, rewards, EN/IT lang text, age_unlock_quests.json, and Codex chapter_groups/lang while ignoring formatting and x/y coordinates."
 }

@@ -10483,49 +10483,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_productivebees_heated_centrifuge",
-     "age": 5,
-     "ns": "productivebees",
-     "item": "productivebees:heated_centrifuge",
-     "title": "Craft: Heated Centrifuge",
-     "title_it": "Crea: Centrifuga Riscaldata",
-     "description": [
-      "Make Heated Centrifuge (crafting).",
-      "From: Iron Ingot, Inactive Dragon Egg, Block of Copper, Powered Centrifuge"
-     ],
-     "description_it": [
-      "Crea Centrifuga Riscaldata (fabbricazione).",
-      "Ingredienti: Lingotto di ferro, Uovo di Drago Inattivo, Blocco di rame, Centrifuga Alimentata"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:iron_ingot",
-      "productivelib:upgrade_time",
-      "productivebees:inactive_dragon_egg",
-      "minecraft:copper_block"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "productivebees:heated_centrifuge",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 14
-      }
-     ],
-     "depends_on": [
-      "cx_g_minecraft_iron_ingot",
-      "cx_w_minecraft_copper_block",
-      "cx_w_productivebees_inactive_dragon_egg"
-     ],
-     "icon": "productivebees:heated_centrifuge"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_sophisticatedbackpacks_blasting_upgrade",
      "age": 5,
      "ns": "sophisticatedbackpacks",
@@ -11268,45 +11225,6 @@
       "cx_a05_w_misc_1_entry"
      ],
      "icon": "beachparty:radio"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_notreepunchingremastered_golden_knife",
-     "age": 5,
-     "ns": "notreepunchingremastered",
-     "item": "notreepunchingremastered:golden_knife",
-     "title": "Craft: Golden Knife",
-     "title_it": "Crea: Dorato Knife",
-     "description": [
-      "Make Golden Knife (crafting).",
-      "From: Gold Ingot, Stick"
-     ],
-     "description_it": [
-      "Crea Golden Knife (fabbricazione).",
-      "Ingredienti: Lingotto d'oro, Bastone"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:gold_ingot",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "notreepunchingremastered:golden_knife",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 6
-      }
-     ],
-     "depends_on": [
-      "cx_a05_w_misc_1_entry"
-     ],
-     "icon": "notreepunchingremastered:golden_knife"
     },
     {
      "kind": "workshop",
@@ -12077,6 +11995,45 @@
       "cx_a05_w_misc_1_entry"
      ],
      "icon": "aquaculture:neptunium_hoe"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_supplementaries_fire_pit",
+     "age": 5,
+     "ns": "supplementaries",
+     "item": "supplementaries:fire_pit",
+     "title": "Craft: Fire Pit",
+     "title_it": "Crea: Fire Pit",
+     "description": [
+      "Make Fire Pit (crafting).",
+      "From: Copper Ingot, Lumisene Bottle"
+     ],
+     "description_it": [
+      "Crea Fire Pit (fabbricazione).",
+      "Ingredienti: Lingotto di rame, Lumisene Bottle"
+     ],
+     "depth": 21,
+     "ingredients": [
+      "minecraft:copper_ingot",
+      "supplementaries:lumisene_bottle"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "supplementaries:fire_pit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_a05_w_misc_1_entry"
+     ],
+     "icon": "supplementaries:fire_pit"
     }
    ]
   },
@@ -12629,206 +12586,6 @@
       "cx_a05_w_misc_2_entry"
      ],
      "icon": "justhammers:gold_hammer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_gold_impact_hammer",
-     "age": 5,
-     "ns": "justhammers",
-     "item": "justhammers:gold_impact_hammer",
-     "title": "Craft: Gold Impact Hammer",
-     "title_it": "Crea: Oro Impact Martello",
-     "description": [
-      "Make Gold Impact Hammer (crafting).",
-      "From: Block of Gold, Impact Core, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Impact Hammer (fabbricazione).",
-      "Ingredienti: Blocco d'oro, Impact Core, Bastone"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:gold_block",
-      "justhammers:impact_core",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_impact_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a05_w_misc_2_entry"
-     ],
-     "icon": "justhammers:gold_impact_hammer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_reinforced_core",
-     "age": 5,
-     "ns": "justhammers",
-     "item": "justhammers:reinforced_core",
-     "title": "Craft: Reinforced Core",
-     "title_it": "Crea: Reinforced Nucleo",
-     "description": [
-      "Make Reinforced Core (crafting).",
-      "From: Block of Redstone, Block of Gold, Impact Core"
-     ],
-     "description_it": [
-      "Crea Reinforced Core (fabbricazione).",
-      "Ingredienti: Blocco di redstone, Blocco d'oro, Impact Core"
-     ],
-     "depth": 20,
-     "ingredients": [
-      "minecraft:redstone_block",
-      "minecraft:gold_block",
-      "justhammers:impact_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:reinforced_core",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a05_w_misc_2_entry"
-     ],
-     "icon": "justhammers:reinforced_core"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_gold_reinforced_hammer",
-     "age": 5,
-     "ns": "justhammers",
-     "item": "justhammers:gold_reinforced_hammer",
-     "title": "Craft: Gold Reinforced Hammer",
-     "title_it": "Crea: Oro Reinforced Martello",
-     "description": [
-      "Make Gold Reinforced Hammer (crafting).",
-      "From: Block of Gold, Reinforced Core, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Reinforced Hammer (fabbricazione).",
-      "Ingredienti: Blocco d'oro, Reinforced Core, Bastone"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "minecraft:gold_block",
-      "justhammers:reinforced_core",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_reinforced_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a05_w_misc_2_entry"
-     ],
-     "icon": "justhammers:gold_reinforced_hammer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_gold_reinforced_impact_hammer",
-     "age": 5,
-     "ns": "justhammers",
-     "item": "justhammers:gold_reinforced_impact_hammer",
-     "title": "Craft: Gold Reinforced Impact Hammer",
-     "title_it": "Crea: Oro Reinforced Impact Martello",
-     "description": [
-      "Make Gold Reinforced Impact Hammer (crafting).",
-      "From: Block of Gold, Reinforced Impact Core, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Reinforced Impact Hammer (fabbricazione).",
-      "Ingredienti: Blocco d'oro, Reinforced Impact Core, Bastone"
-     ],
-     "depth": 22,
-     "ingredients": [
-      "minecraft:gold_block",
-      "justhammers:reinforced_impact_core",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_reinforced_impact_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a05_w_misc_2_entry"
-     ],
-     "icon": "justhammers:gold_reinforced_impact_hammer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_justhammers_gold_destructor_hammer",
-     "age": 5,
-     "ns": "justhammers",
-     "item": "justhammers:gold_destructor_hammer",
-     "title": "Craft: Gold Destructor Hammer",
-     "title_it": "Crea: Oro Destructor Martello",
-     "description": [
-      "Make Gold Destructor Hammer (crafting).",
-      "From: Block of Gold, Destruction Core, Stick"
-     ],
-     "description_it": [
-      "Crea Gold Destructor Hammer (fabbricazione).",
-      "Ingredienti: Blocco d'oro, Destruction Core, Bastone"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "minecraft:gold_block",
-      "justhammers:destructor_core",
-      "minecraft:stick"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "justhammers:gold_destructor_hammer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 8
-      }
-     ],
-     "depends_on": [
-      "cx_a05_w_misc_2_entry"
-     ],
-     "icon": "justhammers:gold_destructor_hammer"
     },
     {
      "kind": "workshop",

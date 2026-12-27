@@ -1040,50 +1040,8 @@
       ]
     },
     {
-      "id": "1904DD03D5793151",
-      "x": 8.0,
-      "y": 5.0,
-      "shape": "circle",
-      "icon": {
-        "id": "immersiveengineering:raw_uranium",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "2A4D285D1BB2C8D2"
-      ],
-      "tasks": [
-        {
-          "id": "4E9922091D4B1427",
-          "type": "item",
-          "item": {
-            "id": "immersiveengineering:raw_uranium",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "323342D4C55D4552",
-          "type": "xp",
-          "xp": 25
-        },
-        {
-          "id": "71E0D7967F3C3F0F",
-          "type": "item",
-          "item": {
-            "id": "minecraft:shulker_shell",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
       "id": "307179F581AC52EE",
-      "x": 10.0,
+      "x": 8.0,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1126,7 +1084,7 @@
     },
     {
       "id": "5345BA7DC95A50B0",
-      "x": 12.0,
+      "x": 10.0,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1169,7 +1127,7 @@
     },
     {
       "id": "09DD3E3E432FAAC3",
-      "x": 14.0,
+      "x": 12.0,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1212,7 +1170,7 @@
     },
     {
       "id": "1CD1A3AFC04A298A",
-      "x": 16.0,
+      "x": 14.0,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1250,6 +1208,49 @@
             "count": 1
           },
           "count": 8
+        }
+      ]
+    },
+    {
+      "id": "3EB8CC6EC20566C8",
+      "x": 16.0,
+      "y": 5.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mekanism:ingot_refined_glowstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "2A4D285D1BB2C8D2"
+      ],
+      "tasks": [
+        {
+          "id": "78FBBE7D317572A5",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_refined_glowstone",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "680DBCB5ED6132D1",
+          "type": "xp",
+          "xp": 25
+        },
+        {
+          "id": "62F27D4545195429",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 1
+          },
+          "count": 4
         }
       ]
     },
