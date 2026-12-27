@@ -4937,6 +4937,12 @@
       "jars": ["Worldgen-Suite-26.4.jar"],
       "check": ["--check", "--jar", "{mods}/Worldgen-Suite-26.4.jar"],
       "apply": ["--apply", "--jar", "{mods}/Worldgen-Suite-26.4.jar"]
+    },
+    {
+      "script": "patch_jm_map_persistence_26_4.py",
+      "jars": ["journeymap-neoforge-26.4-6.0.12.jar"],
+      "check": ["--check", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"],
+      "apply": ["--apply", "{mods}/journeymap-neoforge-26.4-6.0.12.jar"]
     }
   ],
   "old": [
