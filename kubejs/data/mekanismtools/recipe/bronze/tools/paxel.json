@@ -1,0 +1,24 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanismtools"
+    }
+  ],
+  "type": "mekanismtools:paxel",
+  "category": "equipment",
+  "key": {
+    "A": "oalgocraft:bronze_axe",
+    "P": "oalgocraft:bronze_pickaxe",
+    "R": "#c:rods/wooden",
+    "S": "oalgocraft:bronze_shovel"
+  },
+  "pattern": [
+    "APS",
+    " R ",
+    " R "
+  ],
+  "result": {
+    "id": "mekanismtools:bronze_paxel"
+  }
+}

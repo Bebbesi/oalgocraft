@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "tmted"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#c:ingots/steel",
+    "S": "#c:rods/wooden"
+  },
+  "pattern": [
+    " M",
+    "S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "tmted:steel_knife"
+  }
+}
