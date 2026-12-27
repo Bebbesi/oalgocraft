@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "armoroftheages"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "B": "minecraft:bamboo",
+    "S": "#c:strings"
+  },
+  "pattern": [
+    " B ",
+    "BSB"
+  ],
+  "result": {
+    "count": 1,
+    "id": "armoroftheages:bamboo_hat"
+  }
+}

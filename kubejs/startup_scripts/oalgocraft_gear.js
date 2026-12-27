@@ -25,11 +25,11 @@ const GEAR_TYPES = [
   'halberd', 'battle_axe', 'helmet', 'chestplate', 'leggings', 'boots'
 ];
 const WEAPON_TYPES = ['sword', 'spear', 'dagger', 'greatsword', 'halberd', 'battle_axe'];
-const TOOL_DURABILITY = [72,120,190,280,400,540,700,880,1080,1310,1570,1870,2210,2590,3020,3500];
-const ARMOR_DURABILITY = [80,128,192,272,376,496,632,792,976,1184,1416,1672,1960,2280,2640,3040];
-const MINING_SPEED = [2.4,3.2,4.2,5.2,6.2,7.2,8.0,8.8,9.5,10.2,10.8,11.3,11.8,12.2,12.6,13.0];
-const DAMAGE_BONUS = [0,0.35,0.70,1.05,1.40,1.75,2.10,2.45,2.80,3.15,3.50,3.85,4.20,4.55,4.90,5.25];
-const ENCHANTABILITY = [5,7,9,11,13,15,17,19,21,23,25,27,29,31,33,35];
+const TOOL_DURABILITY = [80,160,240,360,520,750,1100,1561,1900,2200,2600,3100,3600,4200,4900,5800];
+const ARMOR_DURABILITY = [90,150,195,270,360,450,525,600,720,840,975,1125,1320,1530,1800,2100];
+const MINING_SPEED = [2.6,4.2,5.2,6.2,7.0,7.8,8.5,9.2,10.0,10.8,11.5,12.2,13.0,13.8,14.6,15.5];
+const DAMAGE_BONUS = [0.5,1.0,1.4,1.8,2.3,2.8,3.2,3.6,4.0,4.4,4.8,5.3,5.8,6.4,7.0,7.8];
+const ENCHANTABILITY = [8,10,14,15,16,17,20,21,22,23,25,27,29,31,33,35];
 const HARVEST_LEVEL = [0,1,1,2,2,2,3,3,3,3,3,4,4,4,4,4];
 const INCORRECT_TAGS = [
   'minecraft:incorrect_for_wooden_tool', 'minecraft:incorrect_for_stone_tool',
@@ -46,17 +46,17 @@ const REPAIR = [
   'oalgocraft:singularity_core'
 ];
 const ARMOR = [
-  {helmet:1,chestplate:3,leggings:2,boots:1},{helmet:1,chestplate:3,leggings:2,boots:1},
-  {helmet:1,chestplate:3,leggings:3,boots:1},{helmet:2,chestplate:3,leggings:3,boots:2},
-  {helmet:2,chestplate:4,leggings:4,boots:2},{helmet:2,chestplate:5,leggings:4,boots:2},
-  {helmet:2,chestplate:5,leggings:5,boots:2},{helmet:3,chestplate:5,leggings:6,boots:3},
-  {helmet:3,chestplate:6,leggings:6,boots:3},{helmet:3,chestplate:6,leggings:7,boots:3},
-  {helmet:4,chestplate:6,leggings:7,boots:4},{helmet:4,chestplate:7,leggings:8,boots:4},
-  {helmet:4,chestplate:8,leggings:8,boots:4},{helmet:5,chestplate:8,leggings:9,boots:5},
-  {helmet:5,chestplate:9,leggings:10,boots:5},{helmet:6,chestplate:9,leggings:10,boots:6}
+  {helmet:1,chestplate:3,leggings:2,boots:1},{helmet:1,chestplate:3,leggings:3,boots:1},
+  {helmet:2,chestplate:5,leggings:3,boots:2},{helmet:2,chestplate:6,leggings:5,boots:2},
+  {helmet:3,chestplate:7,leggings:5,boots:2},{helmet:3,chestplate:7,leggings:6,boots:3},
+  {helmet:3,chestplate:8,leggings:6,boots:3},{helmet:4,chestplate:8,leggings:7,boots:3},
+  {helmet:4,chestplate:9,leggings:7,boots:4},{helmet:4,chestplate:9,leggings:8,boots:4},
+  {helmet:5,chestplate:10,leggings:8,boots:4},{helmet:5,chestplate:10,leggings:9,boots:5},
+  {helmet:5,chestplate:11,leggings:9,boots:5},{helmet:6,chestplate:11,leggings:10,boots:6},
+  {helmet:6,chestplate:12,leggings:10,boots:6},{helmet:7,chestplate:12,leggings:11,boots:7}
 ];
-const TOUGHNESS = [0,0.1,0.2,0.35,0.5,0.7,0.9,1.15,1.4,1.7,2.0,2.4,2.8,3.2,3.6,4.0];
-const KNOCKBACK = [0,0,0,0.02,0.03,0.05,0.08,0.10,0.12,0.15,0.18,0.22,0.25,0.28,0.32,0.35];
+const TOUGHNESS = [0,0.1,0.25,0.5,1.0,1.5,2.0,2.5,3.0,3.5,4.0,4.5,5.0,5.5,6.0,6.5];
+const KNOCKBACK = [0,0,0,0.02,0.04,0.06,0.08,0.10,0.12,0.15,0.18,0.22,0.25,0.28,0.32,0.35];
 const TOOL_RECIPE_MATERIAL = [
   'minecraft:flint','minecraft:stone','#c:ingots/copper','#c:ingots/bronze',
   'oalgocraft:wrought_iron_ingot','#c:ingots/steel','oalgocraft:arcane_steel_ingot',

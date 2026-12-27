@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "delightful"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "key": {
+    "M": "#c:ingots/bronze",
+    "S": "#c:rods/wooden"
+  },
+  "pattern": [
+    " M",
+    "S "
+  ],
+  "result": {
+    "count": 1,
+    "id": "delightful:bronze_knife"
+  }
+}
