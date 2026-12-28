@@ -35,6 +35,7 @@ import subprocess
 import sys
 import threading
 import time
+import urllib.parse
 import urllib.request
 from pathlib import Path
 from typing import NoReturn
@@ -63,6 +64,44 @@ JVM_HEADER = "# Managed by the OalgoCraft server loader (scripts/server_loader.p
 UA = {"User-Agent": "oalgocraft-server-loader/1.0"}
 EULA_URL = "https://aka.ms/MinecraftEULA"
 IS_WINDOWS = os.name == "nt"
+
+# Known client-only JAR filename prefixes (matched case-insensitively).
+# Kept in sync with the 12 R2 client-only JARs excluded from dedicated servers plus CrashAssistant
+# (marked server_side="unsupported" in both scripts/modlist.lock.json and port/modlist.26.4.lock.json)
+# and individual unmerged Modrinth JAR prefixes.
+CLIENT_ONLY_PREFIXES = (
+    "oalgocraft-client",
+    "_oalgomind",
+    "iris-neoforge",
+    "sodium-suite",
+    "sodium-neoforge",
+    "sodium-extra",
+    "reeses-sodium-options",
+    "reeses_sodium_options",
+    "moreculling",
+    "tr7zw-suite",
+    "entityculling",
+    "notenoughanimations",
+    "skinlayers3d",
+    "etf-emf-suite",
+    "entity_texture_features",
+    "entity_model_features",
+    "fancymenu-suite",
+    "fancymenu",
+    "ambientsounds-suite",
+    "ambientsounds_",
+    "clientqol-suite",
+    "inventoryprofilesnext",
+    "libipn",
+    "crashassistant",
+)
+
+# Dual-declared suites whose mixins/features are client-facing with zero reverse mod dependencies.
+# Not hard-excluded to avoid breaking custom configs, but surfaced as hygiene advisories if present.
+CLIENT_ADVISORY_PREFIXES = (
+    "iceberg-suite",
+    "skyaesthetics-suite",
+)
 
 
 def log(msg: str) -> None:
@@ -131,20 +170,80 @@ def load_state(target: Path) -> dict:
     return {"mods": {}, "files": {}}
 
 
+def _write_text_atomic(dst: Path, text: str) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(f"{dst.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        _clear_readonly(dst)
+        os.replace(tmp, dst)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _is_within(child: Path, parent: Path) -> bool:
+    try:
+        c = child.resolve()
+        p = parent.resolve()
+        return c != p and p in c.parents
+    except OSError:
+        return False
+
+
+def validate_safe_filename(filename: str) -> str:
+    """Rejects path traversal, separators, empty names, or non-.jar entries in lock/state files."""
+    if not filename or "/" in filename or "\\" in filename or ".." in Path(filename).parts:
+        raise ValueError(f"unsafe jar filename: {filename!r}")
+    if Path(filename).name != filename or not filename.lower().endswith(".jar"):
+        raise ValueError(f"invalid jar filename: {filename!r}")
+    return filename
+
+
+def _validate_url(url: str) -> str:
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme not in ("https", "http") or not parsed.netloc:
+        raise RuntimeError(f"refusing unsupported download URL: {url!r}")
+    return url
+
+
+def is_client_only_jar(filename: str) -> bool:
+    name = Path(filename).name.lower()
+    return name.startswith(CLIENT_ONLY_PREFIXES)
+
+
+def is_client_advisory_jar(filename: str) -> bool:
+    name = Path(filename).name.lower()
+    return name.startswith(CLIENT_ADVISORY_PREFIXES)
+
+
+def is_server_mod(entry: dict) -> bool:
+    """Returns True if a lock entry should be installed on a dedicated server."""
+    if entry.get("server_side") == "unsupported":
+        return False
+    if str(entry.get("side", "")).lower() == "client":
+        return False
+    if str(entry.get("environment", "")).lower() == "client":
+        return False
+    filename = entry.get("filename", "")
+    if not filename or is_client_only_jar(filename):
+        return False
+    return True
+
+
 def save_state(target: Path, state: dict) -> None:
-    tmp = target / (STATE_FILE + ".tmp")
-    tmp.write_text(json.dumps(state, indent=1, sort_keys=True), encoding="utf-8")
-    os.replace(tmp, target / STATE_FILE)
+    _write_text_atomic(target / STATE_FILE, json.dumps(state, indent=1, sort_keys=True))
 
 
 def link_or_copy(src: Path, dst: Path) -> None:
-    """Hard link when possible (no second copy on disk; jars are never written to), copy otherwise."""
+    """Hard link when possible (no second copy on disk; jars are never written to), atomic copy otherwise."""
+    dst.parent.mkdir(parents=True, exist_ok=True)
     if dst.exists() or dst.is_symlink():
+        _clear_readonly(dst)
         dst.unlink()
     try:
         os.link(src, dst)
     except OSError:
-        shutil.copy2(src, dst)
+        _copy_atomic(src, dst)
 
 
 # ---------------------------------------------------------------- downloads
@@ -198,24 +297,26 @@ def _prune_empty_dirs(start_dir: Path, stop_root: Path) -> None:
 
 def fetch_jar(entry: dict) -> Path:
     """Returns a sha-verified copy of a locked jar in _build/cache, from mods/ or the network if needed."""
+    filename = validate_safe_filename(entry["filename"])
     CACHE.mkdir(parents=True, exist_ok=True)
-    cached = CACHE / entry["filename"]
+    cached = CACHE / filename
     if jar_ok(cached, entry):
         return cached
-    local = PACK_MODS / entry["filename"]
+    local = PACK_MODS / filename
     if jar_ok(local, entry):
         link_or_copy(local, cached)
         return cached
     if entry.get("manual"):  # not on a CDN we can download from (e.g. a CurseForge-only jar): it must be placed by hand
         algo, digest = entry_hash(entry)
-        raise RuntimeError(f"{entry['filename']} is a manual jar: download it from {entry['url']} and put it in "
+        raise RuntimeError(f"{filename} is a manual jar: download it from {entry['url']} and put it in "
                            f"{PACK_MODS} ({algo} {digest[:16]}...)")
+    url = _validate_url(entry["url"])
     part = cached.with_name(f"{cached.name}.{os.getpid()}.{threading.get_ident()}.part")
     err = "unknown error"
     try:
         for attempt in range(3):
             try:
-                req = urllib.request.Request(entry["url"], headers=UA)
+                req = urllib.request.Request(url, headers=UA)
                 with urllib.request.urlopen(req, timeout=300) as r, open(part, "wb") as w:
                     shutil.copyfileobj(r, w)
                 if jar_ok(part, entry):
@@ -227,15 +328,20 @@ def fetch_jar(entry: dict) -> Path:
             time.sleep(2 * (attempt + 1))
     finally:
         part.unlink(missing_ok=True)
-    raise RuntimeError(f"{entry['filename']}: download failed ({err}) from {entry['url']}")
+    raise RuntimeError(f"{filename}: download failed ({err}) from {url}")
 
 
 def download(url: str, dst: Path) -> None:
+    url = _validate_url(url)
     dst.parent.mkdir(parents=True, exist_ok=True)
-    part = dst.with_name(dst.name + ".part")
-    with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r, open(part, "wb") as w:
-        shutil.copyfileobj(r, w)
-    os.replace(part, dst)
+    part = dst.with_name(f"{dst.name}.{os.getpid()}.{threading.get_ident()}.part")
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=300) as r, open(part, "wb") as w:
+            shutil.copyfileobj(r, w)
+        _clear_readonly(dst)
+        os.replace(part, dst)
+    finally:
+        part.unlink(missing_ok=True)
 
 
 # ---------------------------------------------------------------- install steps
@@ -298,20 +404,45 @@ def build_core(lock: dict, java_home: str, force: bool, java_required: int = 25)
 
 
 def sync_mods(target: Path, lock: dict, core_jar: Path, state: dict, workers: int) -> None:
+    core_name = validate_safe_filename(core_jar.name)
+    if is_client_only_jar(core_name):
+        fail(f"refusing to install client-only core jar on dedicated server: {core_name}")
     mods_dir = target / "mods"
-    mods_dir.mkdir(exist_ok=True)
-    wanted = {m["filename"]: m for m in lock["mods"] if m.get("server_side") != "unsupported"}
+    mods_dir.mkdir(parents=True, exist_ok=True)
+    wanted: dict[str, dict] = {}
+    excluded_client = 0
+    for m in lock["mods"]:
+        fname = validate_safe_filename(m["filename"])
+        if not is_server_mod(m):
+            excluded_client += 1
+            continue
+        prev = wanted.get(fname)
+        if prev is not None and entry_hash(prev) != entry_hash(m):
+            fail(f"conflicting duplicate lock entry for {fname}")
+        wanted[fname] = m
+    if excluded_client:
+        log(f"mods: excluded {excluded_client} client-only jar(s) from dedicated server")
     installed: dict = state.setdefault("mods", {})
 
-    # Jars this loader installed that are no longer in the lock (updated or removed mods).
+    # Jars this loader installed that are no longer in the lock or are now excluded as client-only.
     for name in list(installed):
-        if name not in wanted and name != core_jar.name:
-            jar_path = mods_dir / name
+        if name not in wanted and name != core_name:
+            try:
+                safe_name = validate_safe_filename(name)
+            except ValueError:
+                log(f"mods: WARNING ignoring unsafe state entry {name!r}")
+                del installed[name]
+                continue
+            jar_path = mods_dir / safe_name
+            if not _is_within(jar_path, mods_dir):
+                log(f"mods: WARNING refusing to remove path outside mods/: {name!r}")
+                del installed[name]
+                continue
             if _safe_unlink(jar_path):
                 del installed[name]
-                log(f"mods: removed {name} (no longer in the pack)")
+                log(f"mods: removed {safe_name} (no longer in server pack)")
             else:
-                log(f"mods: WARNING could not remove stale {name} (in use?); will retry next sync")
+                log(f"mods: WARNING could not remove stale {safe_name} (in use?); will retry next sync")
 
     def current(name: str) -> bool:
         p = mods_dir / name
@@ -344,18 +475,21 @@ def sync_mods(target: Path, lock: dict, core_jar: Path, state: dict, workers: in
                     errors.append(str(e))
         if errors:
             fail("some mods could not be downloaded:\n  " + "\n  ".join(errors))
-    core_dst = mods_dir / core_jar.name
+    core_dst = mods_dir / core_name
     if not core_dst.is_file() or file_hash(core_dst, "sha1") != file_hash(core_jar, "sha1"):
-        shutil.copy2(core_jar, core_dst)
+        _copy_atomic(core_jar, core_dst)
         log("mods: installed oalgocraft-core")
     st = core_dst.stat()
-    installed[core_jar.name] = {"size": st.st_size, "mtime": int(st.st_mtime)}
+    installed[core_name] = {"size": st.st_size, "mtime": int(st.st_mtime)}
     extra = sorted(f.name for f in mods_dir.glob("*.jar") if f.name not in installed)
     if extra:
         log(f"mods: leaving {len(extra)} jar(s) you added yourself: {', '.join(extra[:8])}{' ...' if len(extra) > 8 else ''}")
-    client_only = [n for n in extra if n.startswith("oalgocraft-client")]
+    client_only = [n for n in extra if is_client_only_jar(n)]
     if client_only:
-        log("mods: WARNING oalgocraft-client is a client-only mod and must not be on the server")
+        log(f"mods: WARNING client-only jar(s) present on dedicated server and should be removed: {', '.join(client_only)}")
+    advisory = [n for n in extra if is_client_advisory_jar(n)]
+    if advisory:
+        log(f"mods: NOTE client-facing suite(s) with no server dependents present (safe to omit on server): {', '.join(advisory)}")
     log(f"mods: {len(wanted) + 1} pack jars in place")
 
 
@@ -398,7 +532,15 @@ def sync_pack_files(target: Path, state: dict) -> None:
 
     # Remove pack files this loader previously installed that are no longer in the pack (backing up modified copies).
     for old_rel in sorted(set(files) - current_pack_rels):
+        if Path(old_rel).is_absolute() or ".." in Path(old_rel).parts:
+            log(f"pack files: WARNING ignoring unsafe state entry {old_rel!r}")
+            del files[old_rel]
+            continue
         dst = target / old_rel
+        if not _is_within(dst, target):
+            log(f"pack files: WARNING refusing to remove path outside server dir: {old_rel!r}")
+            del files[old_rel]
+            continue
         if dst.is_file():
             if file_hash(dst, "sha1") != files.get(old_rel):
                 saved = backup_root / old_rel
@@ -443,7 +585,7 @@ def write_server_files(
     never changed."""
     props = target / "server.properties"
     if not props.is_file():
-        props.write_text(SERVER_PROPERTIES, encoding="utf-8")
+        _write_text_atomic(props, SERVER_PROPERTIES)
         log("server.properties: written with the pack defaults (edit it freely, the loader won't overwrite it)")
     jvm = target / "user_jvm_args.txt"
     text = jvm.read_text(encoding="utf-8", errors="replace") if jvm.is_file() else ""
@@ -461,14 +603,14 @@ def write_server_files(
         return
     if new_xmx < 8:
         log(f"user_jvm_args.txt: WARNING -Xmx{new_xmx}G is below the tested minimum of 8G (documentation/SERVER.md)")
-    jvm.write_text(expected, encoding="utf-8")
+    _write_text_atomic(jvm, expected)
     log(f"user_jvm_args.txt: -Xms{new_xms}G -Xmx{new_xmx}G, {profile.upper()} and readTimeout settings from scripts/jvm_flags.py"
         + (f", AOTMode=off (Java {major})" if version_args(major) else ""))
 
 
 def ensure_eula(target: Path, accept: bool) -> None:
     eula = target / "eula.txt"
-    if eula.is_file() and re.search(r"(?m)^eula\s*=\s*true", eula.read_text(errors="replace")):
+    if eula.is_file() and re.search(r"(?im)^eula\s*=\s*true", eula.read_text(errors="replace")):
         return
     if not accept:
         if not sys.stdin.isatty():
@@ -476,7 +618,7 @@ def ensure_eula(target: Path, accept: bool) -> None:
         answer = input(f"[loader] Do you accept the Minecraft EULA ({EULA_URL})? [y/N] ").strip().lower()
         if answer not in ("y", "yes", "s", "si", "sì"):
             fail("the server cannot start without accepting the EULA")
-    eula.write_text(f"# Accepted through the OalgoCraft server loader. See {EULA_URL}\neula=true\n", encoding="utf-8")
+    _write_text_atomic(eula, f"# Accepted through the OalgoCraft server loader. See {EULA_URL}\neula=true\n")
 
 
 # ---------------------------------------------------------------- run
@@ -529,6 +671,10 @@ def main() -> int:
     ap.add_argument("server_args", nargs="*", help="extra arguments passed to the server after 'nogui'")
     a = ap.parse_args()
 
+    if a.xms is not None and a.xms < 1:
+        ap.error(f"--xms must be at least 1 GB: {a.xms}")
+    if a.xmx is not None and a.xmx < 1:
+        ap.error(f"--xmx must be at least 1 GB: {a.xmx}")
     target = (a.dir if a.dir.is_absolute() else Path.cwd() / a.dir).resolve()
     if target == ROOT or ROOT in target.parents and target.relative_to(ROOT).parts[0] in ("mods", *PACK_DIRS, "_server"):
         ap.error(f"--dir must not be the repository itself, its pack folders or the _server test instance: {target}")
