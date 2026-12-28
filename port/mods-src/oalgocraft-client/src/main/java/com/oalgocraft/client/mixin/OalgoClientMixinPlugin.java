@@ -45,6 +45,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String AD_ASTRA_BLOCKS_MIXIN = "com.oalgocraft.client.mixin.AdAstraBlockRenderersMixin";
     private static final String VOICECHAT_RENDER_MIXIN = "com.oalgocraft.client.mixin.VoiceChatRenderEventsMixin";
     private static final String CATNIP_GUI_FLUID_MIXIN = "com.oalgocraft.client.mixin.CatnipGuiFluidMixin";
+    private static final String SABLE_CLIENT_CLIP_MIXIN = "com.oalgocraft.client.mixin.SableClientLevelClipMixin";
     private static final Set<String> SABLE_LIGHTING_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.SableClientSubLevelLightingMixin",
             "com.oalgocraft.client.mixin.SablePlotSectionSnapshotLightingMixin");
@@ -62,6 +63,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        if (SABLE_CLIENT_CLIP_MIXIN.equals(mixinClassName)) {
+            return classExists("dev.ryanhcode.sable.Sable");
+        }
         if (DH_NEAR_RING_MIXIN.equals(mixinClassName)
                 || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)
                 || DH_NETWORK_PRIORITY_MIXIN.equals(mixinClassName)

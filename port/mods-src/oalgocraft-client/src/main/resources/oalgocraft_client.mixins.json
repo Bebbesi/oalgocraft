@@ -72,6 +72,8 @@
     "JeiAnvilRecipeAbortMixin",
     "JeiCraftingStationsMixin",
     "CatnipGuiFluidMixin",
+    "OalgoClipContextAccessor",
+    "SableClientLevelClipMixin",
     "SableClientSubLevelLightingMixin",
     "SablePlotSectionSnapshotLightingMixin",
     "EssenceVesselRendererMixin",
