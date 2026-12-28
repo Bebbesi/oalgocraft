@@ -430,9 +430,9 @@
 	#Change this in combination with the retrogen booleans to regen only some of the ores.
 	retrogen_key = "DEFAULT"
 	#Set this to false to disable the logging of the chunks that were flagged for retrogen.
-	retrogen_log_flagChunk = true
+	retrogen_log_flagChunk = false
 	#Set this to false to disable the logging of the chunks that are still left to retrogen.
-	retrogen_log_remaining = true
+	retrogen_log_remaining = false
 
 	#Ore generation config - bauxite
 	[ores.bauxite]

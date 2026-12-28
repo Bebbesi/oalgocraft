@@ -6,12 +6,12 @@
 	#Number of ticks between chunk loading checks. Does not affect contraptions
 	# Default: 10
 	# Range: 0 ~ 200
-	chunkUpdateInterval = 10
+	chunkUpdateInterval = 20
 	#.
 	#Minimum number of ticks between loss of power and chunk unloading. Rounds up to multiples of update interval
 	# Default: 20
 	# Range: 0 ~ 1200
-	unloadGracePeriod = 20
+	unloadGracePeriod = 40
 	#.
 	#A multiplier for the minimum speed requirement of a chunk loader
 	# Default: 1.0
@@ -58,12 +58,12 @@
 	#Number of ticks between chunk loading checks. Does not affect contraptions
 	# Default: 10
 	# Range: 0 ~ 200
-	chunkUpdateInterval = 10
+	chunkUpdateInterval = 20
 	#.
 	#Minimum number of ticks between loss of power and chunk unloading. Rounds up to multiples of update interval
 	# Default: 20
 	# Range: 0 ~ 1200
-	unloadGracePeriod = 20
+	unloadGracePeriod = 40
 	#.
 	#A multiplier for the minimum speed requirement of a chunk loader
 	# Default: 1.0

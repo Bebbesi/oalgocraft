@@ -7,7 +7,7 @@ onlyTrimsConnect = false
 #Inventory Cable Connector Maximum number of cables
 # Default: 2048
 # Range: > 16
-invCableConnectorMaxScanSize = 2048
+invCableConnectorMaxScanSize = 1024
 #Wireless terminal reach
 # Default: 16
 # Range: 4 ~ 64

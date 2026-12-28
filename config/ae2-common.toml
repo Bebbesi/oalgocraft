@@ -8,7 +8,7 @@
 	#Allowed Values: INFINITE, DEFAULT, X2, X3, X4
 	channels = "DEFAULT"
 	#Whether Spatial Anchors should force random chunk ticks and entity spawning.
-	spatialAnchorEnableRandomTicks = true
+	spatialAnchorEnableRandomTicks = false
 
 [automation]
 	# Default: 128
@@ -134,25 +134,25 @@
 	InterfaceMin = 5
 	# Default: 120
 	# Range: > -2147483648
-	InterfaceMax = 120
+	InterfaceMax = 160
 	# Default: 5
 	# Range: > -2147483648
 	ImportBusMin = 5
 	# Default: 40
 	# Range: > -2147483648
-	ImportBusMax = 40
+	ImportBusMax = 80
 	# Default: 5
 	# Range: > -2147483648
 	ExportBusMin = 5
 	# Default: 60
 	# Range: > -2147483648
-	ExportBusMax = 60
+	ExportBusMax = 120
 	# Default: 2
 	# Range: > -2147483648
 	AnnihilationPlaneMin = 2
 	# Default: 120
 	# Range: > -2147483648
-	AnnihilationPlaneMax = 120
+	AnnihilationPlaneMax = 160
 	# Default: 5
 	# Range: > -2147483648
 	METunnelMin = 5
@@ -182,25 +182,25 @@
 	VibrationChamberMin = 10
 	# Default: 40
 	# Range: > -2147483648
-	VibrationChamberMax = 40
+	VibrationChamberMax = 80
 	# Default: 5
 	# Range: > -2147483648
 	StorageBusMin = 5
 	# Default: 60
 	# Range: > -2147483648
-	StorageBusMax = 60
+	StorageBusMax = 120
 	# Default: 5
 	# Range: > -2147483648
 	ItemTunnelMin = 5
 	# Default: 60
 	# Range: > -2147483648
-	ItemTunnelMax = 60
+	ItemTunnelMax = 120
 	# Default: 5
 	# Range: > -2147483648
 	LightTunnelMin = 5
 	# Default: 60
 	# Range: > -2147483648
-	LightTunnelMax = 60
+	LightTunnelMax = 120
 
 #Settings for the Vibration Chamber
 [vibrationChamber]

@@ -8,7 +8,7 @@
 	#Every how many ticks the drawer upgrades will work
 	# Default: 4
 	# Range: > 1
-	UPGRADE_TICK = 4
+	UPGRADE_TICK = 8
 	#How many items the pulling upgrade will try to pull
 	UPGRADE_PULL_ITEMS = 4
 	#How much fluid (in mb) the pulling upgrade will try to pull

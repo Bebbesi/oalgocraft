@@ -89,11 +89,11 @@
          * The tick rate (20 ticks = 1 second) at which the oxygen distributor and gravity normalizer will recalculate the distribution area.
          * Type: Integer
          */
-        "distributionRefreshRate": 100,
+        "distributionRefreshRate": 160,
         /*
          * The tick rate (20 ticks = 1 second) at which cables and fluid pipes will recalculate their connections.
          * Type: Integer
          */
-        "pipeRefreshRate": 50
+        "pipeRefreshRate": 100
     }
 }
