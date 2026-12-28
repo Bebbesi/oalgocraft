@@ -9,6 +9,12 @@ displayName = "OalgoCraft Branding"
 authors = "OalgoCraft"
 description = '''Original sixteen-age title screen and the supplied OalgoCraft startup audio.'''
 
+# Disable Lithium's BlockGetter.clip @Overwrite on clients automatically (the launcher only syncs
+# updated mod JARs from R2, not config/lithium.properties), because it overwrites Sable's
+# clip_overwrite.BlockGetterMixin and breaks raycasting/breaking/interacting on contraptions.
+["lithium:options"]
+"mixin.world.raycast" = false
+
 [[mixins]]
 config = "oalgocraft_client.mixins.json"
 
