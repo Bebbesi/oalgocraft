@@ -812,10 +812,11 @@ public final class PatchSrvhh01 implements Opcodes {
             throw new IllegalStateException("Could not locate ArrayList + isClientSide guard in EntityVoidPortal.tick");
         }
         LabelNode skipTarget = ((JumpInsnNode) clientCheck).label;
-        // Wait: local 9 (ArrayList) is initialized at listNew; if we jump past listNew to skipTarget,
-        // local 9 is never read at/after skipTarget (it's only read inside the server branch before skipTarget!).
-        // Verify by BasicVerifier during writeClass!
+        // Local 9 (java/util/List) is present in the StackMapTable frame at skipTarget.
+        // Initialize local 9 to null before any early jump so the branch frame is valid under JVM verification.
         InsnList pre = new InsnList();
+        pre.add(new InsnNode(ACONST_NULL));
+        pre.add(new VarInsnNode(ASTORE, 9));
         pre.add(new VarInsnNode(ALOAD, 0));
         pre.add(new MethodInsnNode(INVOKEVIRTUAL, cn.name, "level", "()Lnet/minecraft/world/level/Level;", false));
         pre.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/world/level/Level", "isClientSide", "()Z", false));
