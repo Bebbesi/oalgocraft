@@ -1,5 +1,6 @@
 package com.oalgocraft.neuraltex.nn;
 
+import com.oalgocraft.neuraltex.math.EdgeDirectedUpsampler;
 import com.oalgocraft.neuraltex.math.MaterialClassifier;
 import com.oalgocraft.neuraltex.math.MathematicalSeamlessEngine;
 import com.oalgocraft.neuraltex.math.ToroidalNoise4D;
@@ -95,32 +96,38 @@ public final class NeuralTextureReconstructor {
         float[] rgb16 = extractChwRgb(srcArgb, srcW, srcH, encW, encH);
         float[] latent = encodeLatent(rgb16, encW, encH);
 
-        // High-precision base color + crisp alpha cutout directly from original resolution
+        int seed = spriteKey != null ? (spriteKey.hashCode() * 0x45d9f3b) : 0x51a7;
+
+        // V3 Edge-Directed Sharp Subpixel Base (eliminates Catmull-Rom blur on book spines,
+        // crafting table tools, furnace grates, doors, chests, and modded machines!)
         int n = outW * outH;
         float[] baseR = new float[n];
         float[] baseG = new float[n];
         float[] baseB = new float[n];
         int[] baseA = new int[n];
-        MathematicalSeamlessEngine.samplePeriodicCatmullRom(srcArgb, srcW, srcH, outW, outH, baseR, baseG, baseB, baseA);
+        float[] edgeMask = new float[n];
+        EdgeDirectedUpsampler.sampleEdgePreserving(
+                srcArgb, srcW, srcH, outW, outH, 0.0f, 0.105f, seed + 17,
+                baseR, baseG, baseB, baseA, edgeMask);
 
         float[] baseChw = new float[3 * n];
         System.arraycopy(baseR, 0, baseChw, 0, n);
         System.arraycopy(baseG, 0, baseChw, n, n);
         System.arraycopy(baseB, 0, baseChw, 2 * n, n);
 
+        // Run exact RTX 5090 trained NeuralTexReconNet implicit decoder over the sharp edge-directed field
         float[] out9 = new float[9 * n];
         decodeMlpToFloat(latent, encW * 4, encH * 4, baseChw, outW, outH, out9);
 
         int metalCode = MaterialClassifier.hardcodedMetalF0(spriteKey);
-        int seed = spriteKey != null ? (spriteKey.hashCode() * 0x45d9f3b) : 0x51a7;
+        String lowerKey = spriteKey != null ? spriteKey.toLowerCase() : "";
+        boolean isLitBlock = lowerKey.contains("_on") || lowerKey.contains("_lit") || lowerKey.contains("active");
+
         int[] albedoArgb = new int[n];
         int[] normalArgb = new int[n];
         int[] specArgb = new int[n];
 
-        // V2 DLSS5-style Constructed Surface Detail Synthesis + Balanced Height Calibration
-        // Builds crisp multi-scale micro-grain, directional fibers, carved bevel highlights, and
-        // analytical micro-normals on top of the RTX 5090 neural field while keeping height
-        // calibrated in [0.64..0.98] so POM & Tessellation stay crisp and architectural.
+        // V3 Precision Constructed Surface Detail + Clean Carved Edge Bevels (ZERO dark unsharp halos!)
         float[] detailH = new float[n];
         float[] macroH = new float[n];
         float[] colR = new float[n];
@@ -129,48 +136,45 @@ public final class NeuralTextureReconstructor {
 
         for (int y = 0; y < outH; y++) {
             float v = (y + 0.5f) / outH;
-            int ym = (y - 1 + outH) % outH;
-            int yp = (y + 1) % outH;
-            int ym2 = (y - 2 + outH) % outH;
-            int yp2 = (y + 2) % outH;
             int row = y * outW;
             for (int x = 0; x < outW; x++) {
                 float u = (x + 0.5f) / outW;
-                int xm = (x - 1 + outW) % outW;
-                int xp = (x + 1) % outW;
-                int xm2 = (x - 2 + outW) % outW;
-                int xp2 = (x + 2) % outW;
                 int i = row + x;
 
-                float r = out9[i];
-                float g = out9[n + i];
-                float b = out9[2 * n + i];
-                float h = out9[6 * n + i];
+                float br = baseR[i];
+                float bg = baseG[i];
+                float bb = baseB[i];
+                float edge = edgeMask[i];
 
-                // Multi-radius circular unsharp crispening (restores razor-sharp edges on tool icons, book spines, trims)
-                float rBlur = 0.125f * (out9[row + xm] + out9[row + xp] + out9[ym * outW + x] + out9[yp * outW + x]
-                        + out9[row + xm2] + out9[row + xp2] + out9[ym2 * outW + x] + out9[yp2 * outW + x]);
-                float gBlur = 0.125f * (out9[n + row + xm] + out9[n + row + xp] + out9[n + ym * outW + x] + out9[n + yp * outW + x]
-                        + out9[n + row + xm2] + out9[n + row + xp2] + out9[n + ym2 * outW + x] + out9[n + yp2 * outW + x]);
-                float bBlur = 0.125f * (out9[2 * n + row + xm] + out9[2 * n + row + xp] + out9[2 * n + ym * outW + x] + out9[2 * n + yp * outW + x]
-                        + out9[2 * n + row + xm2] + out9[2 * n + row + xp2] + out9[2 * n + ym2 * outW + x] + out9[2 * n + yp2 * outW + x]);
+                // Clamped neural color residual so neural field enhances richness without muddying or darkening edges
+                float drNN = clampSigned(out9[i] - br, 0.055f);
+                float dgNN = clampSigned(out9[n + i] - bg, 0.055f);
+                float dbNN = clampSigned(out9[2 * n + i] - bb, 0.055f);
+                float hNN = out9[6 * n + i];
+                float lum = 0.2126f * br + 0.7152f * bg + 0.0722f * bb;
 
-                // Constructed fine tactile surface micro-structure (wood/leather/stone/brushed grain + micro-cracks)
-                float micro = ToroidalNoise4D.fbmTorus(u, v, 30.0f, 30.0f, 3, 2.05f, 0.54f, seed + 17) - 0.5f;
-                float fiber = ToroidalNoise4D.fbmTorus(u, v, 8.0f, 44.0f, 2, 2.0f, 0.5f, seed + 59) - 0.5f;
-                float ridge = ToroidalNoise4D.ridgedTorus(u, v, 20.0f, 20.0f, 2, 2.0f, 0.5f, seed + 97) - 0.5f;
+                // Tactile constructed micro-grain (wood fiber / leather grain / fine brushed metal / carved stone)
+                // Attenuated cleanly right on sharp boundaries so tool icons, book spines & bezels stay razor-sharp!
+                float flatWeight = 1.0f - 0.60f * edge;
+                float micro = ToroidalNoise4D.fbmTorus(u, v, 32.0f, 32.0f, 3, 2.05f, 0.52f, seed + 17) - 0.5f;
+                float fiber = ToroidalNoise4D.fbmTorus(u, v, 8.0f, 44.0f, 2, 2.0f, 0.50f, seed + 59) - 0.5f;
                 float pore = ToroidalNoise4D.torusSample(u, v, 68.0f, 68.0f, seed + 149);
-                float pit = pore < 0.14f ? -(0.14f - pore) * 1.6f : 0.0f;
+                float pit = pore < 0.12f ? -(0.12f - pore) * 1.2f : 0.0f;
 
-                float grain = micro * 0.22f + fiber * 0.14f + ridge * 0.12f + pit * 0.18f;
-                colR[i] = clamp01(r + (r - rBlur) * 2.2f + grain * (0.35f + 0.65f * r));
-                colG[i] = clamp01(g + (g - gBlur) * 2.2f + grain * (0.35f + 0.65f * g));
-                colB[i] = clamp01(b + (b - bBlur) * 2.2f + grain * (0.35f + 0.65f * b));
+                float grain = (micro * 0.19f + fiber * 0.13f + pit * 0.14f) * flatWeight;
+                // Gentle architectural crease shading right along real material seams (never dark burnt halos!)
+                float cleanEdge = ToroidalNoise4D.smoothstep(0.14f, 0.45f, edge);
+                float crease = -cleanEdge * 0.075f;
+                float colorMod = grain + crease;
 
-                // Calibrated POM height in [0.64 .. 0.98] -> crisp architectural depth without ballooning!
-                float calH = clamp01(0.64f + 0.34f * h);
+                colR[i] = clamp01(br + drNN * 0.42f + colorMod * (0.45f + 0.55f * br));
+                colG[i] = clamp01(bg + dgNN * 0.42f + colorMod * (0.45f + 0.55f * bg));
+                colB[i] = clamp01(bb + dbNN * 0.42f + colorMod * (0.45f + 0.55f * bb));
+
+                // Architectural calibrated POM height [0.72 .. 0.98] with crisp recessed material joints!
+                float calH = clamp01(0.76f + 0.20f * (0.55f * hNN + 0.45f * lum) - cleanEdge * 0.11f);
                 macroH[i] = calH;
-                detailH[i] = clamp01(calH + (micro * 0.14f + fiber * 0.10f + ridge * 0.09f + pit * 0.14f));
+                detailH[i] = clamp01(calH + (micro * 0.13f + fiber * 0.10f + pit * 0.11f) * flatWeight - cleanEdge * 0.12f);
             }
         }
 
@@ -185,26 +189,34 @@ public final class NeuralTextureReconstructor {
                 int xp = (x + 1) % outW;
                 int i = row + x;
 
-                // Blend neural normal with analytical Sobel micro-normal from constructed detailH!
                 float dhx = ((detailH[rowM + xp] + 2.0f * detailH[row + xp] + detailH[rowP + xp])
                            - (detailH[rowM + xm] + 2.0f * detailH[row + xm] + detailH[rowP + xm])) * 0.25f;
                 float dhy = ((detailH[rowP + xm] + 2.0f * detailH[rowP + x] + detailH[rowP + xp])
                            - (detailH[rowM + xm] + 2.0f * detailH[rowM + x] + detailH[rowM + xp])) * 0.25f;
 
-                float nx = out9[3 * n + i] * 0.55f + (-dhx * 6.5f) * 0.85f;
-                float ny = out9[4 * n + i] * 0.55f + (-dhy * 6.5f) * 0.85f;
+                float nx = out9[3 * n + i] * 0.35f + (-dhx * 5.6f) * 0.85f;
+                float ny = out9[4 * n + i] * 0.35f + (-dhy * 5.6f) * 0.85f;
                 float nz = 1.0f;
                 float invL = 1.0f / (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
                 nx *= invL;
                 ny *= invL;
 
-                float ao = clamp01(out9[5 * n + i] * 0.85f + 0.15f);
-                float sm = out9[7 * n + i];
-                float f0 = out9[8 * n + i];
+                float ao = clamp01(out9[5 * n + i] * 0.65f + 0.35f - edgeMask[i] * 0.14f);
 
-                int r8 = toByte(colR[i] * (0.90f + 0.10f * ao));
-                int g8 = toByte(colG[i] * (0.90f + 0.10f * ao));
-                int b8 = toByte(colB[i] * (0.90f + 0.10f * ao));
+                // Pixel-level metallic/satin detection (e.g. iron saw on crafting table, brass rivets, steel bezels)
+                float cmax = Math.max(colR[i], Math.max(colG[i], colB[i]));
+                float cmin = Math.min(colR[i], Math.min(colG[i], colB[i]));
+                float sat = cmax > 1e-4f ? (cmax - cmin) / cmax : 0.0f;
+                float lum = 0.2126f * colR[i] + 0.7152f * colG[i] + 0.0722f * colB[i];
+                float sm = clamp01(out9[7 * n + i] * 0.70f + 0.14f);
+                float f0 = out9[8 * n + i];
+                if (sat < 0.12f && lum > 0.25f && lum < 0.82f && metalCode >= 230) {
+                    sm = Math.max(sm, 0.64f);
+                }
+
+                int r8 = toByte(colR[i] * (0.93f + 0.07f * ao));
+                int g8 = toByte(colG[i] * (0.93f + 0.07f * ao));
+                int b8 = toByte(colB[i] * (0.93f + 0.07f * ao));
                 albedoArgb[i] = (baseA[i] << 24) | (r8 << 16) | (g8 << 8) | b8;
 
                 int nx8 = toByte(nx * 0.5f + 0.5f);
@@ -213,16 +225,21 @@ public final class NeuralTextureReconstructor {
                 int h8 = Math.max(2, toByte(macroH[i]));
                 normalArgb[i] = (h8 << 24) | (nx8 << 16) | (ny8 << 8) | ao8;
 
-                int sm8 = toByte(clamp01(sm));
-                int f08 = (metalCode >= 230 && sm > 0.35f) ? metalCode : Math.min(229, toByte(f0));
-                int ps8 = 26;
-                specArgb[i] = (255 << 24) | (sm8 << 16) | (f08 << 8) | ps8;
+                int sm8 = toByte(sm);
+                int f08 = (metalCode >= 230 && sm > 0.42f) ? metalCode : Math.min(229, toByte(f0));
+                int ps8 = 24;
+                int em8 = (isLitBlock && lum > 0.68f && sat > 0.30f) ? Math.min(254, Math.max(40, toByte(lum))) : 255;
+                specArgb[i] = (em8 << 24) | (sm8 << 16) | (f08 << 8) | ps8;
             }
         }
 
         return new TextureMaterialTriple(
                 outW, outH, albedoArgb, normalArgb, specArgb,
                 MaterialClassifier.PipelineRoute.NEURAL_RECONSTRUCT, kind);
+    }
+
+    private static float clampSigned(float x, float maxAbs) {
+        return x < -maxAbs ? -maxAbs : Math.min(x, maxAbs);
     }
 
     private float[] encodeLatent(float[] rgbChw, int w, int h) {

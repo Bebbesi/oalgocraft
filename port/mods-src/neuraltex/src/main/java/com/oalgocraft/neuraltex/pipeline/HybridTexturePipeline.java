@@ -37,7 +37,7 @@ import java.util.zip.InflaterInputStream;
 public final class HybridTexturePipeline {
     private static final Logger LOGGER = LoggerFactory.getLogger("oalgoneuraltex");
     private static final int CACHE_MAGIC = 0x4E544331; // "NTC1"
-    private static final int CACHE_SCHEMA = 2;
+    private static final int CACHE_SCHEMA = 3;
 
     private final NeuralTextureReconstructor neural;
     private final Path cacheDir;
@@ -88,7 +88,10 @@ public final class HybridTexturePipeline {
 
     public void registerPbr(String spriteKey, TextureMaterialTriple triple) {
         if (spriteKey != null && triple != null) {
-            pbrRegistry.put(spriteKey, triple);
+            // Strip albedoArgb from PBR registry to cut heap overhead by 33% across universal modded atlases
+            TextureMaterialTriple pbrOnly = new TextureMaterialTriple(
+                    triple.width, triple.height, null, triple.normalArgb, triple.specularArgb, triple.route, triple.kind);
+            pbrRegistry.put(spriteKey, pbrOnly);
         }
     }
 

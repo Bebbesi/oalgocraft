@@ -69,7 +69,7 @@ vec3 neuralApplyMicroDetailNormal(vec3 tangentNormal, vec3 worldPos, float dist,
 		float hy = neuralFbm3D(wp + vec3(0.0, eps, 0.0)) - h0;
 		float hz = neuralFbm3D(wp + vec3(0.0, 0.0, eps)) - h0;
 		vec2 microGrad = vec2(hx + hz * 0.65, hy + hz * 0.65);
-		float strength = 0.24 * fade * clamp(roughnessMask, 0.15, 1.0);
+		float strength = 0.16 * fade * clamp(roughnessMask, 0.02, 1.0);
 		vec3 perturbed = normalize(vec3(tangentNormal.xy + microGrad * strength, max(tangentNormal.z, 0.15)));
 		return perturbed;
 	#else

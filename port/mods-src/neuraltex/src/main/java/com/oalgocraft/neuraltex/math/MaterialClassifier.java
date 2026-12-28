@@ -6,19 +6,23 @@ import java.util.Locale;
  * Classifies any Minecraft or modded block sprite identifier into either a
  * mathematical 4D-toroidal seamless procedural PBR family or the local DLSS5-style
  * Neural Texture Reconstruction network.
+ *
+ * <p>Precedence is strictly ordered so specific compound names (e.g. {@code oak_leaves},
+ * {@code crafting_table_front}, {@code diamond_block}, {@code red_stained_glass},
+ * {@code create:brass_casing}) never collide with broader wood/stone/metal keywords.
  */
 public final class MaterialClassifier {
     public enum MaterialKind {
-        ROCK_STRATIFIED,    // stone, deepslate, andesite, granite, diorite, basalt, tuff, netherrack, end_stone
+        ROCK_STRATIFIED,    // stone, deepslate, andesite, granite, diorite, basalt, tuff, netherrack, terracotta, concrete
         COBBLE_MASONRY,     // cobblestone, stone_bricks, bricks, mud_bricks, polished_*, cut_*, tiles
-        WOOD_GRAIN,         // planks, logs, bark, stripped_*, bamboo, crimson/warped stems
-        SOIL_ORGANIC,       // dirt, grass, podzol, mycelium, mud, clay, moss, farmland, soul_soil
-        SAND_GRAVEL,        // sand, red_sand, gravel, sandstone, soul_sand
-        ICE_SNOW_CRYSTAL,   // ice, packed_ice, blue_ice, snow, amethyst, quartz, prismarine, glass
+        WOOD_GRAIN,         // planks, logs, bark, stripped_*, bamboo_block, crimson/warped stems
+        SOIL_ORGANIC,       // dirt, grass_block, podzol, mycelium, mud, clay, moss, farmland, soul_soil
+        SAND_GRAVEL,        // sand, red_sand, gravel, sandstone, soul_sand, concrete_powder
+        ICE_SNOW_CRYSTAL,   // ice, packed_ice, blue_ice, snow, amethyst, quartz, prismarine, glass, gem blocks
         METAL_ORE,          // iron/gold/copper/diamond/emerald/lapis/redstone/netherite/modded ores & metal blocks
-        FOLIAGE_FABRIC,     // leaves, wool, carpet, hay, vines, kelp, coral
+        FOLIAGE_FABRIC,     // leaves, flowers, plants, vines, wool, carpet, hay, coral, sponge
         EMISSIVE_CRYSTAL,   // glowstone, sea_lantern, shroomlight, magma, crying_obsidian, redstone_lamp, froglight
-        NEURAL_RECONSTRUCT  // all other crafted/machine/decorative/modded blocks -> local AI NTR model!
+        NEURAL_RECONSTRUCT  // all crafted/machine/functional/decorative/modded blocks -> Edge-Directed + Local AI NTR!
     }
 
     public enum PipelineRoute {
@@ -36,79 +40,98 @@ public final class MaterialClassifier {
         int slash = p.lastIndexOf('/');
         String name = slash >= 0 ? p.substring(slash + 1) : p;
 
-        // Emissive blocks first so glowstone/lantern/magma get full emissive + crystalline LabPBR
+        // 1. Leaves, flowers, saplings, crops, vines & botanical foliage FIRST
+        //    (MUST run before wood keywords so "oak_leaves", "cherry_sapling", "birch_leaves" never match WOOD_GRAIN!)
+        if (containsAny(name, "leaves", "_leaf", "leaf_", "sapling", "foliage", "hedge",
+                "flower", "tulip", "poppy", "dandelion", "orchid", "allium", "bluet", "oxeye",
+                "cornflower", "lily", "rose", "peony", "lilac", "sunflower", "fern", "vine",
+                "lichen", "azalea", "shrub", "bush", "clover", "petal", "blossom", "seagrass",
+                "kelp", "mushroom", "fungus", "roots", "sprouts", "wheat", "carrots", "potatoes",
+                "beetroots", "sugar_cane", "cactus", "coral", "moss_carpet", "tall_grass", "short_grass",
+                "dead_bush", "sweet_berry", "bamboo_stalk", "bamboo_large", "bamboo_small", "dripleaf",
+                "hanging_roots", "spore_blossom", "pitcher", "torchflower", "wither_rose")) {
+            return MaterialKind.FOLIAGE_FABRIC;
+        }
+
+        // 2. Crafted, functional, redstone, interactive, ornate carved, and tech/magic machine blocks
+        //    (MUST run before wood/stone/metal so crafting_table, bookshelf, furnace, chest, doors, Create casings use Neural AI!)
+        if (containsAny(name, "crafting_table", "bookshelf", "lectern", "jukebox", "note_block",
+                "cartography", "fletching", "smithing", "loom", "furnace", "smoker", "dispenser",
+                "dropper", "observer", "piston", "tnt", "chest", "barrel", "composter", "beehive",
+                "bee_nest", "door", "trapdoor", "sign", "rail", "ladder", "scaffolding", "enchanting",
+                "brewing", "grindstone", "stonecutter", "bell", "campfire", "crafter", "spawner",
+                "vault", "command_block", "structure_block", "jigsaw", "target", "cake", "pumpkin",
+                "melon", "glazed_terracotta", "bed_", "banner", "candle", "lever", "comparator",
+                "repeater", "daylight", "tripwire", "machine", "casing", "gearbox", "cogwheel",
+                "shaft", "belt", "funnel", "chute", "deployer", "crusher", "controller", "drive",
+                "terminal", "monitor", "cable", "pipe", "conduit", "generator", "reactor", "turbine",
+                "battery", "capacitor", "coil", "motor", "pump", "tank", "boiler", "console",
+                "keypad", "screen", "anvil", "cauldron", "hopper", "chain", "bars", "torch",
+                "redstone_dust", "web", "cobweb", "gilded", "basketweave", "engraved", "runed",
+                "inscribed", "ornate", "mosaic")) {
+            return MaterialKind.NEURAL_RECONSTRUCT;
+        }
+
+        // 3. Emissive crystalline & luminous blocks
         if (containsAny(name, "glowstone", "sea_lantern", "shroomlight", "froglight",
-                "magma", "crying_obsidian", "redstone_lamp", "lantern", "beacon", "ochre_froglight",
-                "verdant_froglight", "pearlescent_froglight", "respawn_anchor", "sculk_catalyst",
-                "sculk_shrieker", "jack_o_lantern", "soul_lantern", "lava")) {
+                "magma", "crying_obsidian", "redstone_lamp", "lantern", "beacon",
+                "respawn_anchor", "sculk_catalyst", "sculk_shrieker", "jack_o_lantern", "lava")) {
             return MaterialKind.EMISSIVE_CRYSTAL;
         }
 
-        // Ores and metallic blocks (preserve pixel ore/metal masks + metallic LabPBR F0!)
+        // 4. Glass, ice, snow, and faceted gemstone blocks (BEFORE METAL_ORE so diamond/emerald/lapis blocks look crystalline!)
+        if (containsAny(name, "glass", "ice", "snow", "amethyst", "quartz", "prismarine",
+                "calcite", "crystal", "diamond_block", "emerald_block", "lapis_block",
+                "redstone_block", "glow_lichen")) {
+            return MaterialKind.ICE_SNOW_CRYSTAL;
+        }
+
+        // 5. Ores and forged/brushed metallic blocks
         if (containsAny(name, "_ore", "raw_iron", "raw_gold", "raw_copper", "ancient_debris",
-                "iron_block", "gold_block", "copper_block", "diamond_block", "emerald_block",
-                "lapis_block", "redstone_block", "netherite_block", "coal_block", "steel_block",
-                "tin_block", "silver_block", "lead_block", "bronze_block", "brass_block",
-                "zinc_block", "osmium_block", "uranium_block", "platinum_block", "titanium_block",
-                "exposed_copper", "weathered_copper", "oxidized_copper", "cut_copper", "copper_grate",
-                "copper_bulb", "chiseled_copper", "anvil", "chain", "cauldron", "hopper")) {
+                "iron_block", "gold_block", "copper_block", "netherite_block", "coal_block",
+                "steel_block", "tin_block", "silver_block", "lead_block", "bronze_block",
+                "brass_block", "zinc_block", "osmium_block", "uranium_block", "platinum_block",
+                "titanium_block", "exposed_copper", "weathered_copper", "oxidized_copper",
+                "cut_copper", "copper_grate", "copper_bulb", "chiseled_copper")) {
             return MaterialKind.METAL_ORE;
         }
 
-        // Cobblestone, bricks, tiles, cut/chiseled/polished masonry
+        // 6. Cobblestone, bricks, tiles, cut/chiseled/polished masonry
         if (containsAny(name, "cobblestone", "cobbled_", "brick", "bricks", "tile", "tiles",
                 "polished_", "chiseled_", "cut_", "smooth_stone", "pillar", "mazestone", "masonry",
                 "paving", "flagstone")) {
             return MaterialKind.COBBLE_MASONRY;
         }
 
-        // Ice, snow, crystal, amethyst, glass, prismarine, quartz
-        if (containsAny(name, "ice", "snow", "amethyst", "quartz", "prismarine", "calcite",
-                "crystal", "glass", "diamond", "emerald")) {
-            return MaterialKind.ICE_SNOW_CRYSTAL;
-        }
-
-        // Wood, planks, logs, bark, stems
+        // 7. Wood: planks, logs, bark, stems, stripped wood (no bare species prefix catch-alls!)
         if (containsAny(name, "planks", "_log", "_wood", "_stem", "_hyphae", "bamboo_block",
-                "bamboo_mosaic", "stripped_", "bark", "timber", "lumber", "barrel_", "composter_",
-                "beehive_", "oak_", "spruce_", "birch_", "jungle_", "acacia_", "dark_oak_",
-                "mangrove_", "cherry_", "crimson_", "warped_")) {
-            // Keep crafted functional wood blocks like crafting_table/bookshelf/jukebox/chest on Neural AI!
-            if (containsAny(name, "crafting_table", "bookshelf", "jukebox", "note_block",
-                    "cartography", "fletching", "smithing", "loom", "lectern", "chest", "door", "trapdoor")) {
-                return MaterialKind.NEURAL_RECONSTRUCT;
-            }
+                "bamboo_mosaic", "stripped_", "bark", "timber", "lumber", "log_")) {
             return MaterialKind.WOOD_GRAIN;
         }
 
-        // Sand, gravel, sandstone
-        if (containsAny(name, "sand", "gravel", "sandstone")) {
+        // 8. Sand, gravel, sandstone, concrete_powder
+        if (containsAny(name, "concrete_powder", "sand", "gravel", "sandstone")) {
             return MaterialKind.SAND_GRAVEL;
         }
 
-        // Soil, dirt, grass, mud, clay, moss, podzol, mycelium
+        // 9. Soil, dirt, grass_block, mud, clay, moss, podzol, mycelium
         if (containsAny(name, "dirt", "grass_block", "podzol", "mycelium", "mud", "clay",
-                "moss_block", "moss_carpet", "farmland", "soul_soil", "path", "humus", "peat", "loam")) {
+                "moss_block", "farmland", "soul_soil", "dirt_path", "grass_path", "humus", "peat", "loam")) {
             return MaterialKind.SOIL_ORGANIC;
         }
 
-        // Leaves, wool, hay, foliage
-        if (containsAny(name, "leaves", "wool", "carpet", "hay_block", "vine", "lichen",
-                "azalea", "foliage", "hedge", "thatch", "sponge")) {
+        // 10. Wool, carpet, hay, thatch, sponge
+        if (containsAny(name, "wool", "carpet", "hay_block", "thatch", "sponge")) {
             return MaterialKind.FOLIAGE_FABRIC;
         }
 
-        // Natural rock & geology (vanilla + modded stones!)
+        // 11. Natural rock, geology, terracotta, concrete
         if (containsAny(name, "stone", "deepslate", "andesite", "granite", "diorite", "tuff",
                 "basalt", "blackstone", "obsidian", "netherrack", "bedrock", "dripstone",
                 "terracotta", "concrete", "limestone", "marble", "slate", "shale", "jasper",
                 "gabbro", "rhyolite", "scoria", "veridium", "crimsite", "asurine", "ochrum",
                 "travertine", "siltstone", "dolomite", "gneiss", "schist", "pumice", "sculk",
-                "purpur", "nylium", "sponge", "bone_block")) {
-            // Exclude glazed terracotta & ornate machines -> let Neural AI reconstruct their intricate motifs!
-            if (name.contains("glazed_terracotta")) {
-                return MaterialKind.NEURAL_RECONSTRUCT;
-            }
+                "purpur", "nylium", "bone_block")) {
             return MaterialKind.ROCK_STRATIFIED;
         }
 

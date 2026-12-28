@@ -256,7 +256,7 @@ public final class DynamicLodStreamingManager {
             if (ms.animated || ms.taskInFlight) continue;
             float dist = minDists.getOrDefault(ms, 256.0f);
             ms.lastMinDist = dist;
-            int wanted = evaluateTargetLod(dist, ms.currentLodRes, cfg);
+            int wanted = Math.min(ms.slotSize, evaluateTargetLod(dist, ms.currentLodRes, cfg));
             ms.targetLodRes = wanted;
 
             if (wanted != ms.currentLodRes) {

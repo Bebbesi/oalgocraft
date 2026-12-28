@@ -3,13 +3,12 @@ package com.oalgocraft.neuraltex.math;
 import com.oalgocraft.neuraltex.pipeline.TextureMaterialTriple;
 
 /**
- * Pure mathematical 4D-toroidal seamless PBR texture synthesizer (V2 Hyper-Detail Construction).
+ * Pure mathematical 4D-toroidal seamless PBR texture synthesizer (V3 Precision Detail Construction).
  *
- * <p>Synthesizes richly constructed, 100% tileable 256x256 Albedo + LabPBR 1.3 Normal/AO/Height ({@code _n})
- * + LabPBR 1.3 Specular/Smoothness/F0/Porosity/SSS/Emissive ({@code _s}) with physically calibrated
- * per-material height ranges so POM &amp; Vulkan Tessellation look razor-sharp and architectural
- * (never over-extruded or pillowy) while revealing fine mineral grains, hairline cracks, mortar sand,
- * chipped brick edges, wood fibers, saw-cut grooves, forged metal plate seams, rivets, and crystal facets.
+ * <p>Combines 100% periodic Structure-Aware Edge-Directed Subpixel Reconstruction with 4D Clifford-torus
+ * seamless procedural geometry to produce crisp, artifact-free, photorealistic 256x256 (or 128/64/32)
+ * Albedo + LabPBR 1.3 Normal/AO/Height ({@code _n}) + Specular/Smoothness/F0/Porosity/SSS/Emissive ({@code _s})
+ * across every vanilla and modded material family.
  */
 public final class MathematicalSeamlessEngine {
 
@@ -29,12 +28,57 @@ public final class MathematicalSeamlessEngine {
         float[] baseG = new float[n];
         float[] baseB = new float[n];
         int[] baseA = new int[n];
+        float[] edgeMask = new float[n];
 
-        // 1. Edge-aware periodic Catmull-Rom upsample of source texture (100% seamless!)
-        samplePeriodicCatmullRom(srcArgb, srcW, srcH, outW, outH, baseR, baseG, baseB, baseA);
+        String lowerKey = spriteKey != null ? spriteKey.toLowerCase() : "";
+        int seed = spriteKey != null ? (spriteKey.hashCode() * 0x45d9f3b) : 0x1337;
+        int metalCode = MaterialClassifier.hardcodedMetalF0(spriteKey);
+
+        boolean isOre = lowerKey.contains("_ore") || lowerKey.contains("ancient_debris")
+                || lowerKey.contains("raw_iron") || lowerKey.contains("raw_gold") || lowerKey.contains("raw_copper");
+        boolean isGrassTop = lowerKey.contains("grass_block_top");
+        boolean isGrassSide = lowerKey.contains("grass_block_side") || lowerKey.contains("podzol_side")
+                || lowerKey.contains("mycelium_side") || lowerKey.contains("nylium_side");
+        boolean isGravel = lowerKey.contains("gravel");
+        boolean isLogTop = (lowerKey.contains("_log") || lowerKey.contains("_stem") || lowerKey.contains("bamboo_block"))
+                && (lowerKey.contains("_top") || lowerKey.contains("_end"));
+        boolean isLogs = !isLogTop && (lowerKey.contains("_log") || lowerKey.contains("bark") || lowerKey.contains("_stem"));
+        boolean isActualBricks = lowerKey.contains("brick") || lowerKey.contains("tile");
+        boolean isPolishedCut = !isActualBricks && (lowerKey.contains("polished_") || lowerKey.contains("chiseled_")
+                || lowerKey.contains("cut_") || lowerKey.contains("smooth_stone") || lowerKey.contains("pillar")
+                || lowerKey.contains("cap"));
+        boolean isStoneBricks = lowerKey.contains("stone_brick") && !lowerKey.contains("mazestone")
+                || lowerKey.contains("deepslate_brick") || lowerKey.contains("deepslate_tile")
+                || lowerKey.contains("mud_brick") || lowerKey.contains("end_stone_brick");
+        boolean isSmoothCeramic = (lowerKey.contains("terracotta") || lowerKey.contains("concrete"))
+                && !lowerKey.contains("concrete_powder");
+        boolean isGlass = lowerKey.contains("glass");
+        boolean isGemBlock = lowerKey.contains("diamond_block") || lowerKey.contains("emerald_block")
+                || lowerKey.contains("lapis_block") || lowerKey.contains("amethyst") || lowerKey.contains("redstone_block");
+        boolean isSnow = lowerKey.contains("snow");
+        boolean isIce = lowerKey.contains("ice");
+        boolean isTextile = lowerKey.contains("wool") || lowerKey.contains("carpet") || lowerKey.contains("hay_block")
+                || lowerKey.contains("thatch") || lowerKey.contains("sponge");
+        boolean isLeavesOrPlant = kind == MaterialClassifier.MaterialKind.FOLIAGE_FABRIC && !isTextile;
+
+        // 1. Structure-Aware Edge-Directed Periodic Upsampling
+        //    - Organic warp (0.12-0.16 src-px) turns blocky ore/crystal/leaf silhouettes into crisp natural forms
+        //    - Zero warp preserves architectural alignments (bricks, planks, glass frames, grass_block_side)
+        boolean useEdgeDirected = isOre || isLeavesOrPlant || isGrassSide || isGlass || isGemBlock || isPolishedCut
+                || kind == MaterialClassifier.MaterialKind.EMISSIVE_CRYSTAL;
+        if (useEdgeDirected) {
+            float warp = (isOre || kind == MaterialClassifier.MaterialKind.EMISSIVE_CRYSTAL) ? 0.13f
+                    : (isLeavesOrPlant ? 0.15f : (isGrassSide ? 0.08f : 0.0f));
+            float sharpness = (isGlass || isGemBlock || isPolishedCut) ? 0.085f : 0.095f;
+            EdgeDirectedUpsampler.sampleEdgePreserving(
+                    srcArgb, srcW, srcH, outW, outH, warp, sharpness, seed + 11,
+                    baseR, baseG, baseB, baseA, edgeMask);
+        } else {
+            samplePeriodicCatmullRom(srcArgb, srcW, srcH, outW, outH, baseR, baseG, baseB, baseA);
+        }
 
         float[] height = new float[n];
-        float[] detailHeight = new float[n]; // High-frequency normal-only micro-detail (keeps POM clean & crisp!)
+        float[] detailHeight = new float[n];
         float[] albR = new float[n];
         float[] albG = new float[n];
         float[] albB = new float[n];
@@ -43,35 +87,25 @@ public final class MathematicalSeamlessEngine {
         float[] porosityOrSss = new float[n];
         float[] emissive = new float[n];
 
-        String lowerKey = spriteKey != null ? spriteKey.toLowerCase() : "";
-        int seed = spriteKey != null ? (spriteKey.hashCode() * 0x45d9f3b) : 0x1337;
-        int metalCode = MaterialClassifier.hardcodedMetalF0(spriteKey);
-        boolean isOre = lowerKey.contains("_ore") || lowerKey.contains("ancient_debris");
-        boolean isGrassTop = lowerKey.contains("grass_block_top");
-        boolean isGravel = lowerKey.contains("gravel");
-        boolean isLogs = lowerKey.contains("_log") || lowerKey.contains("bark") || lowerKey.contains("_stem");
-        boolean isBricks = lowerKey.contains("brick") || lowerKey.contains("tile") || lowerKey.contains("polished_");
-        boolean isStoneBricks = lowerKey.contains("stone_brick") || lowerKey.contains("deepslate_brick") || lowerKey.contains("deepslate_tile");
-        boolean isSnow = lowerKey.contains("snow");
-        boolean isIce = lowerKey.contains("ice");
-        boolean isLeaves = lowerKey.contains("leaves");
-
-        // Compute mean source chroma for ore vein mask separation
-        float meanR = 0, meanG = 0, meanB = 0;
-        for (int i = 0; i < n; i++) {
-            meanR += baseR[i];
-            meanG += baseG[i];
-            meanB += baseB[i];
+        // Compute mean color/luminance for ore vein separation & adaptive emissive crystal thresholding
+        float meanR = 0, meanG = 0, meanB = 0, meanLum = 0.5f;
+        if (isOre || kind == MaterialClassifier.MaterialKind.EMISSIVE_CRYSTAL) {
+            for (int i = 0; i < n; i++) {
+                meanR += baseR[i];
+                meanG += baseG[i];
+                meanB += baseB[i];
+            }
+            float invN = 1.0f / Math.max(1, n);
+            meanR *= invN;
+            meanG *= invN;
+            meanB *= invN;
+            meanLum = 0.2126f * meanR + 0.7152f * meanG + 0.0722f * meanB;
         }
-        float invN = 1.0f / Math.max(1, n);
-        meanR *= invN;
-        meanG *= invN;
-        meanB *= invN;
 
         float[] w4 = new float[4];
         float[] w4Fine = new float[4];
         float[] b3 = new float[3];
-        float bumpScale = bumpScaleFor(kind);
+        float bumpScale = bumpScaleFor(kind, isGlass, isSmoothCeramic, isOre, isLeavesOrPlant);
 
         for (int y = 0; y < outH; y++) {
             float v = (y + 0.5f) / outH;
@@ -84,9 +118,10 @@ public final class MathematicalSeamlessEngine {
                 float g = baseG[idx];
                 float b = baseB[idx];
                 float lum = 0.2126f * r + 0.7152f * g + 0.0722f * b;
+                float edge = edgeMask[idx];
 
-                float hVal;      // Macro/POM height (calibrated per material so POM is never too strong!)
-                float dhMicro;   // Fine constructed micro-relief for sharp normal map detail
+                float hVal;
+                float dhMicro;
                 float detailR = 0.0f, detailG = 0.0f, detailB = 0.0f;
                 float smVal;
                 float f0Val;
@@ -95,52 +130,91 @@ public final class MathematicalSeamlessEngine {
 
                 switch (kind) {
                     case ROCK_STRATIFIED -> {
-                        // Constructed geological stone: sedimentary strata + angular cleavage + hairline fissures + mineral crystal speckles + micro-pores!
-                        float strata = ToroidalNoise4D.warpedRockTorus(u, v, 3.5f, seed);
-                        ToroidalNoise4D.worleyTorus(u, v, 5, 5, 0.88f, seed + 311, w4);
-                        ToroidalNoise4D.worleyTorus(u, v, 14, 14, 0.92f, seed + 523, w4Fine);
+                        if (isSmoothCeramic) {
+                            // Terracotta & Concrete: smooth matte architectural plaster/ceramic with fine trowel micro-grain
+                            float plaster = ToroidalNoise4D.fbmTorus(u, v, 10.0f, 10.0f, 3, 2.0f, 0.50f, seed + 47);
+                            float fineGrit = ToroidalNoise4D.fbmTorus(u, v, 36.0f, 36.0f, 2, 2.0f, 0.52f, seed + 193);
+                            float pore = ToroidalNoise4D.torusSample(u, v, 72.0f, 72.0f, seed + 419);
+                            float pit = pore < 0.10f ? -(0.10f - pore) * 1.4f : 0.0f;
 
-                        // Sharp hairline fracture cracks
-                        float macroCrack = ToroidalNoise4D.smoothstep(0.0f, 0.065f, w4[2]);
-                        float microCrack = ToroidalNoise4D.smoothstep(0.0f, 0.09f, w4Fine[2]);
-                        float crackMask = macroCrack * (0.65f + 0.35f * microCrack);
+                            hVal = clamp01(0.86f + 0.12f * (0.55f * plaster + 0.45f * lum));
+                            dhMicro = (fineGrit - 0.5f) * 0.24f + (plaster - 0.5f) * 0.14f + pit * 0.30f;
 
-                        // Multi-scale mineral grain: medium feldspar + fine quartz/mica grit + micro-pitting
-                        float grit = ToroidalNoise4D.fbmTorus(u, v, 24.0f, 24.0f, 3, 2.05f, 0.52f, seed + 617);
-                        float pores = ToroidalNoise4D.torusSample(u, v, 64.0f, 64.0f, seed + 787);
-                        float mica = ToroidalNoise4D.torusSample(u, v, 54.0f, 54.0f, seed + 911);
-                        float pit = pores < 0.14f ? -(0.14f - pores) * 2.2f : 0.0f;
-                        float glint = mica > 0.87f ? (mica - 0.87f) * 4.5f : 0.0f;
+                            float shift = (plaster - 0.5f) * 0.09f + (fineGrit - 0.5f) * 0.08f + pit * 0.10f;
+                            detailR = shift;
+                            detailG = shift;
+                            detailB = shift;
 
-                        // Balanced stone POM range [0.58 .. 0.96] -> natural rocky relief, zero over-extrusion!
-                        float rawH = 0.30f * lum + 0.36f * strata + 0.22f * crackMask + 0.12f * grit;
-                        hVal = clamp01(0.58f + 0.38f * rawH - (1.0f - macroCrack) * 0.14f);
-                        dhMicro = (grit - 0.5f) * 0.42f + (w4Fine[2] - 0.3f) * 0.28f + pit * 0.55f + (strata - 0.5f) * 0.25f;
+                            smVal = clamp01(0.14f + 0.10f * plaster);
+                            f0Val = 0.038f;
+                            pSssVal = 0.14f;
+                        } else {
+                            // Natural geological rock: domain-warped sedimentary strata + subtle organic cleavage
+                            // (NO geometric spiderweb Voronoi polygons!) + fine quartz/feldspar mineral grain
+                            float strata = ToroidalNoise4D.warpedRockTorus(u, v, 3.2f, seed);
+                            float bedding = ToroidalNoise4D.fbmTorus(u, v, 3.0f, 11.0f, 4, 2.05f, 0.54f, seed + 173);
+                            float cleftWarpU = (ToroidalNoise4D.fbmTorus(u, v, 6.0f, 6.0f, 3, 2.0f, 0.52f, seed + 229) - 0.5f) * 0.12f;
+                            float cleftWarpV = (ToroidalNoise4D.fbmTorus(u, v, 6.0f, 6.0f, 3, 2.0f, 0.52f, seed + 271) - 0.5f) * 0.12f;
+                            float ridgeCleavage = ToroidalNoise4D.ridgedTorus(
+                                    ToroidalNoise4D.wrap01(u + cleftWarpU),
+                                    ToroidalNoise4D.wrap01(v + cleftWarpV),
+                                    4.0f, 7.0f, 3, 2.05f, 0.52f, seed + 311);
+                            float hairline = ToroidalNoise4D.smoothstep(0.06f, 0.24f, 1.0f - ridgeCleavage);
 
-                        float shift = (strata - 0.5f) * 0.24f + (grit - 0.5f) * 0.22f
-                                - (1.0f - macroCrack) * 0.26f - (1.0f - microCrack) * 0.11f
-                                + pit * 0.24f + glint * 0.16f + (w4[3] - 0.5f) * 0.09f;
-                        detailR = shift;
-                        detailG = shift * 0.98f;
-                        detailB = shift * 0.96f;
+                            float grit = ToroidalNoise4D.fbmTorus(u, v, 24.0f, 24.0f, 3, 2.05f, 0.52f, seed + 617);
+                            float pores = ToroidalNoise4D.torusSample(u, v, 64.0f, 64.0f, seed + 787);
+                            float mica = ToroidalNoise4D.torusSample(u, v, 54.0f, 54.0f, seed + 911);
+                            float pit = pores < 0.14f ? -(0.14f - pores) * 1.8f : 0.0f;
+                            float glint = mica > 0.88f ? (mica - 0.88f) * 4.0f : 0.0f;
 
-                        smVal = clamp01(0.14f + 0.18f * strata * crackMask + glint * 0.55f);
-                        f0Val = 0.042f + glint * 0.09f;
-                        pSssVal = 0.15f * (1.0f - 0.35f * strata);
+                            float rawH = 0.28f * lum + 0.34f * strata + 0.24f * bedding + 0.14f * grit;
+                            hVal = clamp01(0.64f + 0.32f * rawH - (1.0f - hairline) * 0.09f);
+                            dhMicro = (grit - 0.5f) * 0.40f + (bedding - 0.5f) * 0.28f + (strata - 0.5f) * 0.24f
+                                    + pit * 0.45f - (1.0f - hairline) * 0.28f;
+
+                            float shift = (strata - 0.5f) * 0.20f + (bedding - 0.5f) * 0.16f + (grit - 0.5f) * 0.18f
+                                    - (1.0f - hairline) * 0.12f + pit * 0.18f + glint * 0.14f;
+                            detailR = shift;
+                            detailG = shift * 0.98f;
+                            detailB = shift * 0.96f;
+
+                            smVal = clamp01(0.14f + 0.16f * strata * hairline + glint * 0.50f);
+                            f0Val = 0.042f + glint * 0.08f;
+                            pSssVal = 0.15f * (1.0f - 0.35f * strata);
+                        }
                     }
                     case COBBLE_MASONRY -> {
-                        if (isBricks) {
-                            // Constructed architectural masonry: sharp crisp mortar seams with sandy grit,
-                            // chipped/spalled brick edges, kiln color variation, surface cracks & stone pitting!
+                        if (isPolishedCut) {
+                            // Honed/cut/polished/chiseled stone: preserves the sprite's OWN carved borders & patterns
+                            // via EdgeDirectedUpsampler + fine honed limestone/marble grain (NO fake brick grid!)
+                            float honed = ToroidalNoise4D.warpedRockTorus(u, v, 4.5f, seed + 137);
+                            float fine = ToroidalNoise4D.fbmTorus(u, v, 30.0f, 30.0f, 3, 2.0f, 0.52f, seed + 439);
+                            float pore = ToroidalNoise4D.torusSample(u, v, 68.0f, 68.0f, seed + 853);
+                            float pit = pore < 0.10f ? -(0.10f - pore) * 1.4f : 0.0f;
+
+                            hVal = clamp01(0.80f + 0.16f * (0.55f * lum + 0.45f * honed) - edge * 0.12f);
+                            dhMicro = (fine - 0.5f) * 0.26f + (honed - 0.5f) * 0.18f + pit * 0.32f - edge * 0.40f;
+
+                            float shift = (honed - 0.5f) * 0.14f + (fine - 0.5f) * 0.12f + pit * 0.12f - edge * 0.12f;
+                            detailR = shift;
+                            detailG = shift * 0.99f;
+                            detailB = shift * 0.97f;
+
+                            smVal = clamp01(0.30f + 0.18f * honed - edge * 0.15f);
+                            f0Val = 0.045f;
+                            pSssVal = 0.12f;
+                        } else if (isActualBricks) {
+                            // Pixel-grid-aligned running-bond masonry matching vanilla Minecraft brick/stone_brick courses!
                             int cols = isStoneBricks ? 2 : 4;
                             int rows = isStoneBricks ? 2 : 4;
-                            float mortarW = isStoneBricks ? 0.032f : 0.042f;
+                            float mortarW = isStoneBricks ? 0.030f : 0.042f;
+                            // Exact alignment to MC's 16x16 mortar rows (y=3,7,11,15 -> +0.5/16 = +0.03125f)
+                            float vAlign = 0.03125f;
 
-                            // Slight organic edge chipping on brick joints
-                            float chipWarp = (ToroidalNoise4D.fbmTorus(u, v, 20.0f, 20.0f, 2, 2.0f, 0.5f, seed + 29) - 0.5f) * 0.014f;
+                            float chipWarp = (ToroidalNoise4D.fbmTorus(u, v, 22.0f, 22.0f, 2, 2.0f, 0.5f, seed + 29) - 0.5f) * 0.011f;
                             ToroidalNoise4D.brickBondTorus(
                                     ToroidalNoise4D.wrap01(u + chipWarp),
-                                    ToroidalNoise4D.wrap01(v + chipWarp),
+                                    ToroidalNoise4D.wrap01(v + vAlign + chipWarp),
                                     cols, rows, mortarW, seed + 41, b3);
 
                             float mortar = b3[1];
@@ -151,33 +225,32 @@ public final class MathematicalSeamlessEngine {
                             float grit = ToroidalNoise4D.fbmTorus(u, v, 28.0f, 28.0f, 3, 2.05f, 0.52f, seed + 439);
                             float mortarSand = ToroidalNoise4D.torusSample(u, v, 72.0f, 72.0f, seed + 619);
                             ToroidalNoise4D.worleyTorus(u, v, 10, 10, 0.9f, seed + 751, w4Fine);
-                            float brickCrack = ToroidalNoise4D.smoothstep(0.0f, 0.055f, w4Fine[2]);
+                            float brickCrack = ToroidalNoise4D.smoothstep(0.0f, 0.052f, w4Fine[2]);
                             float pores = ToroidalNoise4D.torusSample(u, v, 60.0f, 60.0f, seed + 853);
-                            float pit = pores < 0.13f ? -(0.13f - pores) * 2.0f : 0.0f;
+                            float pit = pores < 0.13f ? -(0.13f - pores) * 1.8f : 0.0f;
 
-                            // Flat-topped architectural bricks [0.76..0.96], cleanly recessed mortar [0.46..0.54] -> ZERO pillowing!
-                            float brickH = 0.78f + 0.12f * bevel + 0.05f * wear + 0.03f * lum - (1.0f - brickCrack) * 0.08f;
-                            float mortarH = 0.48f + 0.06f * mortarSand;
+                            float brickH = 0.80f + 0.10f * bevel + 0.05f * wear + 0.03f * lum - (1.0f - brickCrack) * 0.06f;
+                            float mortarH = 0.52f + 0.05f * mortarSand;
                             hVal = clamp01(lerp(brickH, mortarH, mortar));
                             dhMicro = lerp(
-                                    (grit - 0.5f) * 0.40f + (wear - 0.5f) * 0.25f + pit * 0.50f - (1.0f - brickCrack) * 0.35f,
-                                    (mortarSand - 0.5f) * 0.55f,
+                                    (grit - 0.5f) * 0.38f + (wear - 0.5f) * 0.22f + pit * 0.45f - (1.0f - brickCrack) * 0.30f,
+                                    (mortarSand - 0.5f) * 0.50f,
                                     mortar);
 
-                            float brickShift = (wear - 0.5f) * 0.22f + (grit - 0.5f) * 0.20f
-                                    + (brickId - 0.5f) * 0.13f - (1.0f - brickCrack) * 0.20f + pit * 0.22f;
-                            float mortarShift = -0.22f + (mortarSand - 0.5f) * 0.18f;
+                            float brickShift = (wear - 0.5f) * 0.20f + (grit - 0.5f) * 0.18f
+                                    + (brickId - 0.5f) * 0.11f - (1.0f - brickCrack) * 0.18f + pit * 0.18f;
+                            float mortarShift = -0.20f + (mortarSand - 0.5f) * 0.16f;
                             float shift = lerp(brickShift, mortarShift, mortar);
                             detailR = shift;
                             detailG = shift * 0.99f;
                             detailB = shift * 0.97f;
 
-                            smVal = clamp01(lerp(0.22f + 0.18f * wear + (grit > 0.78f ? 0.12f : 0.0f), 0.07f, mortar));
+                            smVal = clamp01(lerp(0.20f + 0.16f * wear + (grit > 0.78f ? 0.10f : 0.0f), 0.07f, mortar));
                             f0Val = lerp(0.045f, 0.025f, mortar);
                             pSssVal = lerp(0.13f, 0.24f, mortar);
                         } else {
-                            // Cobblestone: angular natural quarry stones with crisp mortar crevices + lichen/mineral grain
-                            float edgeWarp = (ToroidalNoise4D.fbmTorus(u, v, 14.0f, 14.0f, 2, 2.0f, 0.5f, seed + 17) - 0.5f) * 0.025f;
+                            // Cobblestone: angular natural quarry stones with crisp mortar crevices & mineral grain
+                            float edgeWarp = (ToroidalNoise4D.fbmTorus(u, v, 14.0f, 14.0f, 2, 2.0f, 0.5f, seed + 17) - 0.5f) * 0.022f;
                             ToroidalNoise4D.worleyTorus(
                                     ToroidalNoise4D.wrap01(u + edgeWarp),
                                     ToroidalNoise4D.wrap01(v + edgeWarp),
@@ -188,111 +261,159 @@ public final class MathematicalSeamlessEngine {
                             float grit = ToroidalNoise4D.fbmTorus(u, v, 28.0f, 28.0f, 3, 2.1f, 0.52f, seed + 509);
                             float sand = ToroidalNoise4D.torusSample(u, v, 68.0f, 68.0f, seed + 887);
 
-                            // Balanced cobblestone relief [0.44 .. 0.96] — flat faceted stone tops, crisp crevices!
-                            hVal = clamp01(0.44f + 0.36f * joint * (0.72f + 0.28f * flatTop) + 0.10f * rock + 0.06f * lum);
-                            dhMicro = lerp((sand - 0.5f) * 0.45f, (grit - 0.5f) * 0.45f + (rock - 0.5f) * 0.32f, joint);
+                            hVal = clamp01(0.50f + 0.34f * joint * (0.74f + 0.26f * flatTop) + 0.09f * rock + 0.05f * lum);
+                            dhMicro = lerp((sand - 0.5f) * 0.42f, (grit - 0.5f) * 0.42f + (rock - 0.5f) * 0.28f, joint);
 
-                            float shift = lerp(-0.26f + (sand - 0.5f) * 0.16f,
-                                    (rock - 0.5f) * 0.24f + (grit - 0.5f) * 0.22f + (w4[3] - 0.5f) * 0.16f, joint);
+                            float shift = lerp(-0.24f + (sand - 0.5f) * 0.15f,
+                                    (rock - 0.5f) * 0.22f + (grit - 0.5f) * 0.20f + (w4[3] - 0.5f) * 0.15f, joint);
                             detailR = shift;
                             detailG = shift;
                             detailB = shift * 0.98f;
 
-                            smVal = clamp01(0.14f + 0.24f * joint * rock);
+                            smVal = clamp01(0.14f + 0.22f * joint * rock);
                             f0Val = 0.045f;
                             pSssVal = lerp(0.24f, 0.12f, joint);
                         }
                     }
                     case WOOD_GRAIN -> {
-                        // Constructed carpentry wood: sharp longitudinal fibers, wood pores, knots,
-                        // crisp plank tongue-and-groove bevel seams, and recessed wooden dowel pegs!
-                        float warp = ToroidalNoise4D.fbmTorus(u, v, 3.0f, 3.0f, 3, 2.0f, 0.5f, seed + 13) - 0.5f;
-                        float knot = ToroidalNoise4D.torusSample(u, v, 3.0f, 3.0f, seed + 199);
-                        float knotPull = knot > 0.78f ? (knot - 0.78f) * 0.45f : 0.0f;
+                        if (isLogTop) {
+                            // Cross-section tree stump top: organic concentric annual growth rings + 3 irregular heartwood checks + outer bark collar!
+                            float cx = u - 0.5f;
+                            float cy = v - 0.5f;
+                            float radial = (float) Math.sqrt(cx * cx + cy * cy);
+                            float angle = (float) Math.atan2(cy, cx);
+                            float ringWarp = (ToroidalNoise4D.fbmTorus(u, v, 5.0f, 5.0f, 3, 2.0f, 0.5f, seed + 41) - 0.5f) * 0.065f;
+                            float rings = (float) (0.5 + 0.5 * Math.sin((radial + ringWarp) * ToroidalNoise4D.TAU * 13.0));
+                            // Only 3 natural irregular drying checks (no symmetrical wagon-wheel spokes!)
+                            float aNorm = ToroidalNoise4D.wrap01(angle / (float) ToroidalNoise4D.TAU + ringWarp * 0.4f);
+                            float dCheck = Math.min(Math.abs(aNorm - 0.17f), Math.min(Math.abs(aNorm - 0.53f), Math.abs(aNorm - 0.84f)));
+                            float check = (radial > 0.04f && radial < 0.36f && dCheck < 0.012f)
+                                    ? (1.0f - dCheck / 0.012f) * (1.0f - radial / 0.38f) : 0.0f;
+                            float barkRing = ToroidalNoise4D.smoothstep(0.41f, 0.45f, Math.max(Math.abs(cx), Math.abs(cy)));
+                            float woodPore = ToroidalNoise4D.fbmTorus(u, v, 32.0f, 32.0f, 3, 2.0f, 0.52f, seed + 331);
+                            float barkFissure = ToroidalNoise4D.ridgedTorus(u, v, 14.0f, 14.0f, 3, 2.0f, 0.52f, seed + 577);
 
-                        float fu = isLogs ? 34.0f : 5.0f;
-                        float fv = isLogs ? 5.0f : 38.0f;
-                        float wu = ToroidalNoise4D.wrap01(u + warp * 0.04f + knotPull);
-                        float wv = ToroidalNoise4D.wrap01(v + warp * 0.04f + knotPull);
-                        float fiber = ToroidalNoise4D.fbmTorus(wu, wv, fu, fv, 4, 2.05f, 0.54f, seed + 89);
-                        float finePore = ToroidalNoise4D.torusSample(wu, wv, isLogs ? 70.0f : 14.0f, isLogs ? 14.0f : 74.0f, seed + 443);
-                        float ringWave = (float) (0.5 + 0.5 * Math.sin(
-                                (isLogs ? u : v) * ToroidalNoise4D.TAU * 16.0 + warp * 11.0 + knotPull * 24.0));
+                            hVal = clamp01(lerp(0.76f + 0.12f * rings + 0.06f * woodPore - check * 0.14f,
+                                    0.64f + 0.28f * barkFissure, barkRing));
+                            dhMicro = lerp((rings - 0.5f) * 0.34f + (woodPore - 0.5f) * 0.28f - check * 0.50f,
+                                    (barkFissure - 0.5f) * 0.52f, barkRing);
 
-                        float groove = 1.0f;
-                        float nailDip = 0.0f;
-                        if (!isLogs) {
-                            // 4 crisp horizontal plank seams + staggered vertical butt joints
-                            float pv = ToroidalNoise4D.wrap01(v * 4.0f);
-                            int plankRow = Math.floorMod((int) Math.floor(v * 4.0f), 4);
-                            float pu = ToroidalNoise4D.wrap01(u * 2.0f + ((plankRow & 1) == 1 ? 0.5f : 0.0f));
-                            float edgeV = Math.min(pv, 1.0f - pv);
-                            float edgeU = Math.min(pu, 1.0f - pu);
-                            float hGroove = ToroidalNoise4D.smoothstep(0.010f, 0.045f, edgeV);
-                            float vGroove = ToroidalNoise4D.smoothstep(0.008f, 0.028f, edgeU);
-                            groove = Math.min(hGroove, vGroove);
+                            float shift = lerp((rings - 0.5f) * 0.20f + (woodPore - 0.5f) * 0.14f - check * 0.22f,
+                                    (barkFissure - 0.5f) * 0.24f - 0.08f, barkRing);
+                            detailR = shift;
+                            detailG = shift * 0.95f;
+                            detailB = shift * 0.88f;
 
-                            // Tiny wooden pegs/nails near plank ends
-                            float dx1 = pu - 0.08f, dy1 = pv - 0.5f;
-                            float dx2 = pu - 0.92f, dy2 = pv - 0.5f;
-                            float dNail = Math.min(dx1 * dx1 * 4.0f + dy1 * dy1, dx2 * dx2 * 4.0f + dy2 * dy2);
-                            if (dNail < 0.0035f) {
-                                nailDip = (1.0f - dNail / 0.0035f) * 0.35f;
-                            }
+                            smVal = clamp01(lerp(0.24f + 0.14f * rings, 0.11f, barkRing));
+                            f0Val = 0.038f;
+                            pSssVal = lerp(0.14f, 0.22f, barkRing);
                         } else {
-                            // Deep vertical bark fissures on logs
-                            float barkRidge = ToroidalNoise4D.ridgedTorus(wu, wv, 14.0f, 3.0f, 4, 2.05f, 0.54f, seed + 307);
-                            groove = 0.35f + 0.65f * barkRidge;
+                            // Planks & Log Sides: sharp longitudinal fibers, knots, bark ridges or aligned plank grooves
+                            float warp = ToroidalNoise4D.fbmTorus(u, v, 3.0f, 3.0f, 3, 2.0f, 0.5f, seed + 13) - 0.5f;
+                            float knot = ToroidalNoise4D.torusSample(u, v, 3.0f, 3.0f, seed + 199);
+                            float knotPull = knot > 0.80f ? (knot - 0.80f) * 0.40f : 0.0f;
+
+                            float fu = isLogs ? 32.0f : 5.0f;
+                            float fv = isLogs ? 5.0f : 36.0f;
+                            float wu = ToroidalNoise4D.wrap01(u + warp * 0.035f + knotPull);
+                            float wv = ToroidalNoise4D.wrap01(v + warp * 0.035f + knotPull);
+                            float fiber = ToroidalNoise4D.fbmTorus(wu, wv, fu, fv, 4, 2.05f, 0.54f, seed + 89);
+                            float finePore = ToroidalNoise4D.torusSample(wu, wv, isLogs ? 68.0f : 14.0f, isLogs ? 14.0f : 72.0f, seed + 443);
+                            float ringWave = (float) (0.5 + 0.5 * Math.sin(
+                                    (isLogs ? u : v) * ToroidalNoise4D.TAU * 16.0 + warp * 10.0 + knotPull * 22.0));
+
+                            float groove = 1.0f;
+                            float nailDip = 0.0f;
+                            if (!isLogs) {
+                                float pv = ToroidalNoise4D.wrap01(v * 4.0f);
+                                int plankRow = Math.floorMod((int) Math.floor(v * 4.0f), 4);
+                                float pu = ToroidalNoise4D.wrap01(u * 2.0f + ((plankRow & 1) == 1 ? 0.5f : 0.0f));
+                                float edgeV = Math.min(pv, 1.0f - pv);
+                                float edgeU = Math.min(pu, 1.0f - pu);
+                                float hGroove = ToroidalNoise4D.smoothstep(0.010f, 0.042f, edgeV);
+                                float vGroove = ToroidalNoise4D.smoothstep(0.008f, 0.026f, edgeU);
+                                groove = Math.min(hGroove, vGroove);
+
+                                float dx1 = pu - 0.08f, dy1 = pv - 0.5f;
+                                float dx2 = pu - 0.92f, dy2 = pv - 0.5f;
+                                float dNail = Math.min(dx1 * dx1 * 4.0f + dy1 * dy1, dx2 * dx2 * 4.0f + dy2 * dy2);
+                                if (dNail < 0.0032f) {
+                                    nailDip = (1.0f - dNail / 0.0032f) * 0.30f;
+                                }
+                            } else {
+                                float barkRidge = ToroidalNoise4D.ridgedTorus(wu, wv, 13.0f, 3.0f, 4, 2.05f, 0.54f, seed + 307);
+                                groove = 0.42f + 0.58f * barkRidge;
+                            }
+
+                            hVal = clamp01(isLogs
+                                    ? (0.58f + 0.38f * groove * (0.76f + 0.24f * fiber))
+                                    : (0.62f + 0.34f * groove + 0.03f * fiber - nailDip * 0.12f));
+                            dhMicro = (fiber - 0.5f) * 0.44f + (ringWave - 0.5f) * 0.20f
+                                    + (finePore < 0.18f ? -0.28f : 0.0f) - nailDip * 0.55f;
+
+                            float shift = (fiber - 0.5f) * 0.22f + (ringWave - 0.5f) * 0.12f
+                                    + (finePore < 0.18f ? -0.12f : 0.0f)
+                                    - (1.0f - groove) * 0.26f - nailDip * 0.22f;
+                            detailR = shift;
+                            detailG = shift * 0.95f;
+                            detailB = shift * 0.88f;
+
+                            smVal = clamp01((isLogs ? 0.12f : 0.32f) + 0.16f * fiber * groove - nailDip * 0.18f);
+                            f0Val = 0.04f;
+                            pSssVal = isLogs ? 0.20f : 0.12f;
                         }
-
-                        // Flat-topped planks [0.74..0.96], shallow crisp grooves [0.52..0.74] -> ZERO ballooning!
-                        hVal = clamp01(isLogs
-                                ? (0.54f + 0.42f * groove * (0.75f + 0.25f * fiber))
-                                : (0.56f + 0.38f * groove + 0.04f * fiber - nailDip * 0.14f));
-                        dhMicro = (fiber - 0.5f) * 0.48f + (ringWave - 0.5f) * 0.24f
-                                + (finePore < 0.18f ? -0.32f : 0.0f) - nailDip * 0.6f;
-
-                        float shift = (fiber - 0.5f) * 0.24f + (ringWave - 0.5f) * 0.13f
-                                + (finePore < 0.18f ? -0.14f : 0.0f)
-                                - (1.0f - groove) * 0.28f - nailDip * 0.24f;
-                        detailR = shift;
-                        detailG = shift * 0.95f;
-                        detailB = shift * 0.88f;
-
-                        smVal = clamp01((isLogs ? 0.14f : 0.36f) + 0.18f * fiber * groove - nailDip * 0.2f);
-                        f0Val = 0.04f;
-                        pSssVal = isLogs ? 0.20f : 0.12f;
                     }
                     case SOIL_ORGANIC -> {
-                        // Constructed earth: distinct soil crumbs, micro-pebbles, organic root fibers & lush grass blades
                         ToroidalNoise4D.worleyTorus(u, v, 9, 9, 0.92f, seed + 101, w4);
                         ToroidalNoise4D.worleyTorus(u, v, 18, 18, 0.95f, seed + 223, w4Fine);
                         float clods = ToroidalNoise4D.smoothstep(0.0f, 0.22f, w4[2]);
                         float humus = ToroidalNoise4D.fbmTorus(u, v, 14.0f, 14.0f, 4, 2.05f, 0.54f, seed + 257);
                         float fine = ToroidalNoise4D.fbmTorus(u, v, 36.0f, 36.0f, 3, 2.05f, 0.52f, seed + 401);
-                        if (isGrassTop) {
+
+                        if (isGrassSide) {
+                            // Split overhanging top grass/podzol/mycelium lip from earthy dirt below using source chroma!
+                            float greenBias = g - Math.max(r, b) * 0.85f;
+                            float topMask = ToroidalNoise4D.smoothstep(0.01f, 0.10f, greenBias);
+                            float hangingBlades = ToroidalNoise4D.ridgedTorus(u, v, 24.0f, 6.0f, 3, 2.05f, 0.55f, seed + 733);
+                            float pebble = w4Fine[3] > 0.84f ? ToroidalNoise4D.smoothstep(0.0f, 0.22f, w4Fine[2]) : 0.0f;
+
+                            float dirtH = 0.62f + 0.30f * (0.35f * clods + 0.35f * humus + 0.15f * pebble + 0.15f * lum);
+                            float grassH = 0.78f + 0.18f * (0.55f * hangingBlades + 0.45f * lum);
+                            hVal = clamp01(lerp(dirtH, grassH, topMask) - edge * 0.06f);
+                            dhMicro = lerp((fine - 0.5f) * 0.42f + pebble * 0.38f, (hangingBlades - 0.5f) * 0.52f, topMask);
+
+                            float dirtShift = (humus - 0.5f) * 0.20f + (fine - 0.5f) * 0.16f - (1.0f - clods) * 0.14f + pebble * 0.16f;
+                            float grassShift = (hangingBlades - 0.5f) * 0.22f + (fine - 0.5f) * 0.12f;
+                            float shift = lerp(dirtShift, grassShift, topMask) - edge * 0.08f;
+                            detailR = shift;
+                            detailG = shift * lerp(0.98f, 1.05f, topMask);
+                            detailB = shift * 0.92f;
+                            smVal = clamp01(lerp(0.10f + 0.14f * clods + pebble * 0.20f, 0.20f + 0.16f * hangingBlades, topMask));
+                            f0Val = 0.035f;
+                            pSssVal = lerp(0.24f, 0.42f, topMask);
+                        } else if (isGrassTop) {
                             float blades1 = ToroidalNoise4D.ridgedTorus(u, v, 20.0f, 12.0f, 3, 2.05f, 0.56f, seed + 733);
                             float blades2 = ToroidalNoise4D.ridgedTorus(u, v, 12.0f, 22.0f, 3, 2.05f, 0.56f, seed + 881);
                             float blades = Math.max(blades1, blades2);
-                            hVal = clamp01(0.66f + 0.30f * (0.45f * blades + 0.35f * humus + 0.20f * lum));
-                            dhMicro = (blades - 0.5f) * 0.55f + (fine - 0.5f) * 0.32f;
-                            float shift = (blades - 0.5f) * 0.26f + (fine - 0.5f) * 0.16f;
+                            hVal = clamp01(0.68f + 0.28f * (0.45f * blades + 0.35f * humus + 0.20f * lum));
+                            dhMicro = (blades - 0.5f) * 0.52f + (fine - 0.5f) * 0.30f;
+                            float shift = (blades - 0.5f) * 0.24f + (fine - 0.5f) * 0.14f;
                             detailR = shift * 0.92f;
                             detailG = shift * 1.06f;
                             detailB = shift * 0.85f;
                             smVal = clamp01(0.18f + 0.18f * blades);
                             f0Val = 0.035f;
-                            pSssVal = 0.38f;
+                            pSssVal = 0.40f;
                         } else {
                             float pebble = w4Fine[3] > 0.84f ? ToroidalNoise4D.smoothstep(0.0f, 0.22f, w4Fine[2]) : 0.0f;
-                            hVal = clamp01(0.60f + 0.34f * (0.35f * clods + 0.35f * humus + 0.15f * pebble + 0.15f * lum));
-                            dhMicro = (fine - 0.5f) * 0.45f + pebble * 0.42f + (clods - 0.5f) * 0.28f;
-                            float shift = (humus - 0.5f) * 0.22f + (fine - 0.5f) * 0.18f
-                                    - (1.0f - clods) * 0.15f + pebble * 0.18f;
+                            hVal = clamp01(0.62f + 0.32f * (0.35f * clods + 0.35f * humus + 0.15f * pebble + 0.15f * lum));
+                            dhMicro = (fine - 0.5f) * 0.42f + pebble * 0.40f + (clods - 0.5f) * 0.26f;
+                            float shift = (humus - 0.5f) * 0.20f + (fine - 0.5f) * 0.16f
+                                    - (1.0f - clods) * 0.14f + pebble * 0.16f;
                             detailR = shift;
                             detailG = shift * 0.98f;
                             detailB = shift * 0.95f;
-                            smVal = clamp01(0.10f + 0.16f * clods + pebble * 0.22f);
+                            smVal = clamp01(0.10f + 0.15f * clods + pebble * 0.20f);
                             f0Val = 0.032f + pebble * 0.02f;
                             pSssVal = 0.24f;
                         }
@@ -305,187 +426,263 @@ public final class MathematicalSeamlessEngine {
                             float p2 = ToroidalNoise4D.smoothstep(0.0f, 0.18f, w4Fine[2]) * clamp01(1.05f - w4Fine[0] * 0.75f);
                             float pebble = Math.max(p1, p2 * 0.75f);
                             float grit = ToroidalNoise4D.fbmTorus(u, v, 32.0f, 32.0f, 3, 2.0f, 0.52f, seed + 307);
-                            hVal = clamp01(0.50f + 0.46f * pebble);
-                            dhMicro = (grit - 0.5f) * 0.42f + (pebble - 0.5f) * 0.40f;
-                            float shift = (w4[3] - 0.5f) * 0.22f + (grit - 0.5f) * 0.18f - (1.0f - pebble) * 0.24f;
+                            hVal = clamp01(0.54f + 0.42f * pebble);
+                            dhMicro = (grit - 0.5f) * 0.40f + (pebble - 0.5f) * 0.36f;
+                            float shift = (w4[3] - 0.5f) * 0.20f + (grit - 0.5f) * 0.16f - (1.0f - pebble) * 0.22f;
                             detailR = shift;
                             detailG = shift;
                             detailB = shift;
-                            smVal = clamp01(0.14f + 0.28f * pebble);
+                            smVal = clamp01(0.14f + 0.26f * pebble);
                             f0Val = 0.045f;
                             pSssVal = 0.22f;
                         } else {
-                            // Crisp wind-blown sand micro-ripples + distinct glittering quartz/silica grains
                             float warp = ToroidalNoise4D.fbmTorus(u, v, 3.0f, 3.0f, 3, 2.0f, 0.5f, seed + 7) - 0.5f;
                             float ripple = (float) (0.5 + 0.5 * Math.sin((u * 5.0 + v * 1.0 + warp * 0.65) * ToroidalNoise4D.TAU));
                             float grain = ToroidalNoise4D.fbmTorus(u, v, 42.0f, 42.0f, 3, 2.0f, 0.54f, seed + 613);
                             float glint = ToroidalNoise4D.torusSample(u, v, 76.0f, 76.0f, seed + 823);
-                            hVal = clamp01(0.72f + 0.24f * (0.55f * ripple + 0.25f * lum + 0.20f * grain));
-                            dhMicro = (grain - 0.5f) * 0.45f + (ripple - 0.5f) * 0.25f;
-                            float shift = (ripple - 0.5f) * 0.14f + (grain - 0.5f) * 0.18f + (glint > 0.89f ? 0.14f : 0.0f);
+                            hVal = clamp01(0.74f + 0.22f * (0.55f * ripple + 0.25f * lum + 0.20f * grain));
+                            dhMicro = (grain - 0.5f) * 0.42f + (ripple - 0.5f) * 0.22f;
+                            float shift = (ripple - 0.5f) * 0.13f + (grain - 0.5f) * 0.16f + (glint > 0.89f ? 0.13f : 0.0f);
                             detailR = shift;
                             detailG = shift * 0.98f;
                             detailB = shift * 0.94f;
-                            smVal = clamp01(0.16f + 0.14f * ripple + (glint > 0.89f ? 0.65f : 0.0f));
-                            f0Val = glint > 0.89f ? 0.18f : 0.04f;
+                            smVal = clamp01(0.16f + 0.14f * ripple + (glint > 0.89f ? 0.60f : 0.0f));
+                            f0Val = glint > 0.89f ? 0.16f : 0.04f;
                             pSssVal = 0.21f;
                         }
                     }
                     case ICE_SNOW_CRYSTAL -> {
-                        ToroidalNoise4D.worleyTorus(u, v, 7, 7, 0.9f, seed + 131, w4);
-                        float facet = ToroidalNoise4D.ridgedTorus(u, v, 6.0f, 6.0f, 4, 2.05f, 0.52f, seed + 347);
-                        float frost = ToroidalNoise4D.fbmTorus(u, v, 26.0f, 26.0f, 3, 2.05f, 0.52f, seed + 577);
-                        float glint = ToroidalNoise4D.torusSample(u, v, 64.0f, 64.0f, seed + 997);
-                        // Shallow crisp crystalline relief [0.76..0.98] -> glass/ice stays sleek and reflective!
-                        hVal = clamp01(0.76f + 0.22f * (0.35f * facet + 0.35f * w4[2] + 0.30f * lum));
-                        dhMicro = (facet - 0.5f) * 0.34f + (frost - 0.5f) * 0.26f;
-                        float shift = (facet - 0.5f) * 0.18f + (frost - 0.5f) * 0.13f + (glint > 0.88f ? 0.12f : 0.0f);
-                        detailR = shift * 0.95f;
-                        detailG = shift;
-                        detailB = shift * 1.06f;
-                        if (isIce) {
-                            smVal = clamp01(0.84f + 0.14f * facet);
-                            f0Val = 0.06f;
-                            pSssVal = 0.55f;
-                        } else if (isSnow) {
-                            smVal = clamp01(0.28f + (glint > 0.85f ? 0.62f : 0.16f * frost));
-                            f0Val = 0.04f;
-                            pSssVal = 0.65f;
-                        } else {
-                            smVal = clamp01(0.68f + 0.26f * facet);
-                            f0Val = 0.14f;
-                            pSssVal = 0.42f;
-                        }
-                    }
-                    case METAL_ORE -> {
-                        float dr = r - meanR, dg = g - meanG, db = b - meanB;
-                        float cdist = (float) Math.sqrt(dr * dr + dg * dg + db * db);
-                        float cmax = Math.max(r, Math.max(g, b));
-                        float cmin = Math.min(r, Math.min(g, b));
-                        float sat = cmax > 1e-4f ? (cmax - cmin) / cmax : 0.0f;
-                        float oreMask = isOre ? ToroidalNoise4D.smoothstep(0.10f, 0.22f, cdist + sat * 0.24f) : 1.0f;
-
-                        // Host rock (same hyper-detailed stratified granite!)
-                        float strata = ToroidalNoise4D.warpedRockTorus(u, v, 3.8f, seed + 19);
-                        ToroidalNoise4D.worleyTorus(u, v, 6, 6, 0.88f, seed + 251, w4);
-                        float rockCrack = ToroidalNoise4D.smoothstep(0.0f, 0.07f, w4[2]);
-                        float rockGrit = ToroidalNoise4D.fbmTorus(u, v, 26.0f, 26.0f, 3, 2.05f, 0.52f, seed + 617);
-
-                        if (isOre) {
-                            // Crisp faceted crystalline ore nuggets embedded in fractured stone sockets!
-                            ToroidalNoise4D.worleyTorus(u, v, 14, 14, 0.86f, seed + 701, w4Fine);
-                            float crystalFacet = ToroidalNoise4D.ridgedTorus(u, v, 12.0f, 12.0f, 3, 2.0f, 0.5f, seed + 937);
-                            float rockH = 0.60f + 0.24f * strata + 0.08f * rockCrack;
-                            float oreH = 0.82f + 0.16f * (0.55f * crystalFacet + 0.45f * w4Fine[2]);
-                            hVal = clamp01(lerp(rockH, oreH, oreMask));
-                            dhMicro = lerp(
-                                    (rockGrit - 0.5f) * 0.42f - (1.0f - rockCrack) * 0.35f,
-                                    (crystalFacet - 0.5f) * 0.55f + (w4Fine[2] - 0.3f) * 0.35f,
-                                    oreMask);
-                            float shift = lerp(
-                                    (strata - 0.5f) * 0.22f + (rockGrit - 0.5f) * 0.20f - (1.0f - rockCrack) * 0.22f,
-                                    (crystalFacet - 0.5f) * 0.26f + 0.08f * w4Fine[2],
-                                    oreMask);
+                        if (isGlass) {
+                            // Sleek ultra-flat architectural glass with crisp beveled frame perimeter & silky specular reflection
+                            float edgeU = Math.min(u, 1.0f - u);
+                            float edgeV = Math.min(v, 1.0f - v);
+                            float frame = 1.0f - ToroidalNoise4D.smoothstep(0.025f, 0.075f, Math.min(edgeU, edgeV));
+                            float polish = ToroidalNoise4D.fbmTorus(u, v, 8.0f, 8.0f, 2, 2.0f, 0.5f, seed + 61);
+                            hVal = clamp01(0.90f + 0.07f * frame + 0.02f * lum - edge * 0.04f);
+                            dhMicro = (polish - 0.5f) * 0.04f + frame * 0.18f - edge * 0.16f;
+                            float shift = (polish - 0.5f) * 0.04f + frame * 0.04f;
                             detailR = shift;
                             detailG = shift;
                             detailB = shift;
-                            smVal = clamp01(lerp(0.15f + 0.14f * strata, 0.84f + 0.14f * crystalFacet, oreMask));
-                            f0Val = (metalCode >= 230 && oreMask > 0.45f) ? (metalCode / 255.0f) : lerp(0.045f, 0.24f, oreMask);
+                            smVal = clamp01(lerp(0.92f + 0.05f * polish, 0.65f, frame));
+                            f0Val = 0.06f;
+                            pSssVal = 0.0f;
+                        } else if (isGemBlock) {
+                            // Faceted cut gemstone block (diamond/emerald/lapis/amethyst/redstone): sharp crystalline planes!
+                            float edgeU = Math.min(u, 1.0f - u);
+                            float edgeV = Math.min(v, 1.0f - v);
+                            float border = ToroidalNoise4D.smoothstep(0.02f, 0.09f, Math.min(edgeU, edgeV));
+                            ToroidalNoise4D.worleyTorus(u, v, 8, 8, 0.88f, seed + 173, w4);
+                            float facetPlane = ToroidalNoise4D.ridgedTorus(u, v, 7.0f, 7.0f, 3, 2.0f, 0.5f, seed + 347);
+                            float sparkle = ToroidalNoise4D.torusSample(u, v, 48.0f, 48.0f, seed + 709);
+                            float glint = sparkle > 0.88f ? (sparkle - 0.88f) * 4.5f : 0.0f;
+
+                            hVal = clamp01(0.80f + 0.12f * border + 0.06f * facetPlane - edge * 0.04f);
+                            dhMicro = (facetPlane - 0.5f) * 0.28f + (w4[2] - 0.3f) * 0.22f;
+                            float shift = (facetPlane - 0.5f) * 0.16f + (w4[3] - 0.5f) * 0.10f + glint * 0.18f - (1.0f - border) * 0.10f;
+                            detailR = shift;
+                            detailG = shift;
+                            detailB = shift;
+                            smVal = clamp01(0.78f + 0.16f * border + glint * 0.12f);
+                            f0Val = 0.18f;
+                            pSssVal = 0.25f;
+                            if (lowerKey.contains("redstone")) {
+                                emVal = 0.35f + 0.25f * lum;
+                            }
+                        } else if (isSnow) {
+                            // Crisp powdery fresh snow: bright white drift ripples + glittering ice crystals (NEVER blotchy grey!)
+                            float drift = ToroidalNoise4D.fbmTorus(u, v, 5.0f, 8.0f, 3, 2.0f, 0.5f, seed + 131);
+                            float powder = ToroidalNoise4D.fbmTorus(u, v, 34.0f, 34.0f, 3, 2.0f, 0.52f, seed + 577);
+                            float sparkle = ToroidalNoise4D.torusSample(u, v, 72.0f, 72.0f, seed + 997);
+                            hVal = clamp01(0.78f + 0.20f * (0.60f * drift + 0.40f * powder));
+                            dhMicro = (powder - 0.5f) * 0.28f + (drift - 0.5f) * 0.24f;
+                            float shift = (drift - 0.5f) * 0.04f + (powder - 0.5f) * 0.03f + (sparkle > 0.86f ? 0.06f : 0.0f);
+                            detailR = shift * 0.94f;
+                            detailG = shift * 0.98f;
+                            detailB = shift * 1.04f;
+                            smVal = clamp01(0.22f + (sparkle > 0.85f ? 0.64f : 0.12f * powder));
+                            f0Val = 0.04f;
+                            pSssVal = 0.68f;
+                        } else {
+                            ToroidalNoise4D.worleyTorus(u, v, 7, 7, 0.9f, seed + 131, w4);
+                            float facet = ToroidalNoise4D.ridgedTorus(u, v, 6.0f, 6.0f, 4, 2.05f, 0.52f, seed + 347);
+                            float frost = ToroidalNoise4D.fbmTorus(u, v, 26.0f, 26.0f, 3, 2.05f, 0.52f, seed + 577);
+                            float glint = ToroidalNoise4D.torusSample(u, v, 64.0f, 64.0f, seed + 997);
+                            hVal = clamp01(0.78f + 0.20f * (0.35f * facet + 0.35f * w4[2] + 0.30f * lum));
+                            dhMicro = (facet - 0.5f) * 0.28f + (frost - 0.5f) * 0.22f;
+                            float shift = (facet - 0.5f) * 0.15f + (frost - 0.5f) * 0.11f + (glint > 0.88f ? 0.12f : 0.0f);
+                            detailR = shift * 0.95f;
+                            detailG = shift;
+                            detailB = shift * 1.05f;
+                            if (isIce) {
+                                smVal = clamp01(0.84f + 0.12f * facet);
+                                f0Val = 0.06f;
+                                pSssVal = 0.55f;
+                            } else {
+                                smVal = clamp01(0.66f + 0.24f * facet);
+                                f0Val = 0.12f;
+                                pSssVal = 0.40f;
+                            }
+                        }
+                    }
+                    case METAL_ORE -> {
+                        if (isOre) {
+                            // Sharp edge-directed crystalline/metallic ore veins embedded inside chiseled stone sockets!
+                            float dr = r - meanR, dg = g - meanG, db = b - meanB;
+                            float cdist = (float) Math.sqrt(dr * dr + dg * dg + db * db);
+                            float cmax = Math.max(r, Math.max(g, b));
+                            float cmin = Math.min(r, Math.min(g, b));
+                            float sat = cmax > 1e-4f ? (cmax - cmin) / cmax : 0.0f;
+                            // Tight crisp threshold thanks to EdgeDirectedUpsampler (zero blurry cyan halo!)
+                            float oreScore = cdist * 1.35f + sat * 0.32f;
+                            float oreMask = ToroidalNoise4D.smoothstep(0.16f, 0.23f, oreScore);
+                            float socketRing = oreMask * (1.0f - oreMask) * 4.0f; // peaks cleanly right along crystal rim!
+
+                            // Host granite/deepslate rock
+                            float strata = ToroidalNoise4D.warpedRockTorus(u, v, 3.8f, seed + 19);
+                            ToroidalNoise4D.worleyTorus(u, v, 6, 6, 0.88f, seed + 251, w4);
+                            float rockCrack = ToroidalNoise4D.smoothstep(0.0f, 0.065f, w4[2]);
+                            float rockGrit = ToroidalNoise4D.fbmTorus(u, v, 26.0f, 26.0f, 3, 2.05f, 0.52f, seed + 617);
+
+                            // Sharp faceted crystal planes inside ore veins
+                            ToroidalNoise4D.worleyTorus(u, v, 16, 16, 0.85f, seed + 701, w4Fine);
+                            float facetSharp = ToroidalNoise4D.ridgedTorus(u, v, 14.0f, 14.0f, 3, 2.0f, 0.5f, seed + 937);
+                            float crystalShade = (w4Fine[3] - 0.5f) * 0.28f + (facetSharp - 0.5f) * 0.24f;
+
+                            float rockH = 0.62f + 0.22f * strata + 0.08f * rockCrack;
+                            float oreH = 0.84f + 0.14f * (0.55f * facetSharp + 0.45f * w4Fine[2]);
+                            hVal = clamp01(lerp(rockH, oreH, oreMask) - socketRing * 0.14f);
+                            dhMicro = lerp(
+                                    (rockGrit - 0.5f) * 0.40f - (1.0f - rockCrack) * 0.32f,
+                                    (facetSharp - 0.5f) * 0.48f + (w4Fine[2] - 0.3f) * 0.34f,
+                                    oreMask) - socketRing * 0.45f;
+
+                            float shift = lerp(
+                                    (strata - 0.5f) * 0.22f + (rockGrit - 0.5f) * 0.18f - (1.0f - rockCrack) * 0.22f,
+                                    crystalShade + 0.06f,
+                                    oreMask) - socketRing * 0.22f;
+                            detailR = shift;
+                            detailG = shift;
+                            detailB = shift;
+                            smVal = clamp01(lerp(0.15f + 0.14f * strata, 0.82f + 0.14f * facetSharp, oreMask));
+                            f0Val = (metalCode >= 230 && oreMask > 0.45f) ? (metalCode / 255.0f) : lerp(0.045f, 0.22f, oreMask);
                             pSssVal = lerp(0.14f, 0.0f, oreMask);
                             if (lowerKey.contains("redstone") && oreMask > 0.45f) {
                                 emVal = 0.45f * oreMask;
                             }
                         } else {
-                            // Solid forged metal block (iron/gold/copper/netherite):
-                            // Sleek beveled metal panel with directional brushed-steel micro-scratches & corner rivets!
+                            // Sleek Satin-Brushed Forged Metal Plate (iron/gold/copper/netherite):
+                            // Clean beveled border, subtle recessed inner frame, machined corner rivets,
+                            // and ultra-fine satin brush sheen (gentle normals -> silky reflections, ZERO watery ripples!)
                             float edgeU = Math.min(u, 1.0f - u);
                             float edgeV = Math.min(v, 1.0f - v);
                             float border = Math.min(edgeU, edgeV);
-                            float panelBevel = ToroidalNoise4D.smoothstep(0.015f, 0.065f, border);
-                            float innerGroove = 1.0f - ToroidalNoise4D.smoothstep(0.06f, 0.08f, border)
-                                    * (1.0f - ToroidalNoise4D.smoothstep(0.08f, 0.10f, border)) * 0.5f;
+                            float panelBevel = ToroidalNoise4D.smoothstep(0.014f, 0.058f, border);
+                            float seamGroove = ToroidalNoise4D.smoothstep(0.056f, 0.068f, border)
+                                    * (1.0f - ToroidalNoise4D.smoothstep(0.068f, 0.082f, border));
 
-                            // Fine directional brushed metal streaks + micro-scratches
-                            float brushed = ToroidalNoise4D.fbmTorus(u, v, 42.0f, 6.0f, 3, 2.0f, 0.52f, seed + 419);
-                            float scratch = ToroidalNoise4D.ridgedTorus(u, v, 10.0f, 28.0f, 2, 2.0f, 0.5f, seed + 773);
-                            float forged = ToroidalNoise4D.fbmTorus(u, v, 12.0f, 12.0f, 3, 2.0f, 0.5f, seed + 547);
+                            // Fine horizontal brushed grain (low X freq, high Y freq)
+                            float brushed = ToroidalNoise4D.fbmTorus(u, v, 5.0f, 52.0f, 3, 2.0f, 0.50f, seed + 419);
+                            float forged = ToroidalNoise4D.fbmTorus(u, v, 10.0f, 10.0f, 2, 2.0f, 0.50f, seed + 547);
 
-                            // 4 corner rivets at (0.14, 0.14), (0.86, 0.14), (0.14, 0.86), (0.86, 0.86)
-                            float rx = Math.min(Math.abs(u - 0.13f), Math.abs(u - 0.87f));
-                            float ry = Math.min(Math.abs(v - 0.13f), Math.abs(v - 0.87f));
+                            // 4 machined corner rivets
+                            float rx = Math.min(Math.abs(u - 0.125f), Math.abs(u - 0.875f));
+                            float ry = Math.min(Math.abs(v - 0.125f), Math.abs(v - 0.875f));
                             float rDist = rx * rx + ry * ry;
-                            float rivet = rDist < 0.0014f ? (1.0f - rDist / 0.0014f) : 0.0f;
+                            float rivet = rDist < 0.0012f ? (1.0f - rDist / 0.0012f) : 0.0f;
 
-                            // Sleek shallow architectural metal height [0.84..0.98] -> mirror-clean Bliss sky reflections!
-                            hVal = clamp01(0.84f + 0.10f * panelBevel * innerGroove + 0.04f * rivet);
-                            dhMicro = (brushed - 0.5f) * 0.22f + (scratch - 0.5f) * 0.14f + (forged - 0.5f) * 0.12f + rivet * 0.45f;
+                            // Flat architectural metal plate [0.88..0.98] -> clean undistorted Bliss reflections!
+                            hVal = clamp01(0.88f + 0.07f * panelBevel - 0.04f * seamGroove + 0.03f * rivet);
+                            dhMicro = (brushed - 0.5f) * 0.055f + (forged - 0.5f) * 0.045f - seamGroove * 0.28f + rivet * 0.35f;
 
-                            float shift = (brushed - 0.5f) * 0.13f + (forged - 0.5f) * 0.09f
-                                    - (1.0f - panelBevel) * 0.18f + rivet * 0.14f;
+                            float shift = (brushed - 0.5f) * 0.11f + (forged - 0.5f) * 0.07f
+                                    - (1.0f - panelBevel) * 0.16f - seamGroove * 0.12f + rivet * 0.14f;
                             detailR = shift;
                             detailG = shift;
                             detailB = shift;
 
-                            smVal = clamp01(0.76f + 0.18f * panelBevel + (brushed - 0.5f) * 0.12f);
+                            // Satin forged smoothness (0.66..0.82) -> rich brushed metallic luster without mirror waves!
+                            smVal = clamp01(0.68f + 0.12f * panelBevel + (brushed - 0.5f) * 0.09f - seamGroove * 0.25f);
                             f0Val = (metalCode >= 230) ? (metalCode / 255.0f) : 0.22f;
                             pSssVal = 0.0f;
                         }
                     }
                     case FOLIAGE_FABRIC -> {
-                        if (isLeaves) {
-                            ToroidalNoise4D.worleyTorus(u, v, 9, 9, 0.90f, seed + 211, w4);
+                        if (isLeavesOrPlant) {
+                            // Organic botanical foliage: curved diagonal-resolved cutout silhouettes + leaf midribs & veins + soft SSS!
+                            ToroidalNoise4D.worleyTorus(u, v, 8, 8, 0.88f, seed + 211, w4);
                             float vein = ToroidalNoise4D.ridgedTorus(u, v, 14.0f, 14.0f, 3, 2.05f, 0.52f, seed + 467);
-                            hVal = clamp01(0.68f + 0.28f * (0.45f * w4[2] + 0.35f * vein + 0.20f * lum));
-                            dhMicro = (vein - 0.5f) * 0.42f + (w4[2] - 0.3f) * 0.30f;
-                            float shift = (vein - 0.5f) * 0.22f + (w4[3] - 0.5f) * 0.13f;
-                            detailR = shift * 0.95f;
-                            detailG = shift * 1.05f;
-                            detailB = shift * 0.90f;
-                            smVal = clamp01(0.24f + 0.22f * vein);
+                            float microLeaf = ToroidalNoise4D.fbmTorus(u, v, 28.0f, 28.0f, 2, 2.0f, 0.50f, seed + 691);
+                            hVal = clamp01(0.76f + 0.20f * (0.42f * w4[2] + 0.33f * vein + 0.25f * lum) - edge * 0.06f);
+                            dhMicro = (vein - 0.5f) * 0.34f + (w4[2] - 0.3f) * 0.22f + (microLeaf - 0.5f) * 0.18f;
+                            float shift = (vein - 0.5f) * 0.18f + (w4[3] - 0.5f) * 0.12f + (microLeaf - 0.5f) * 0.10f - edge * 0.06f;
+                            detailR = shift * 0.96f;
+                            detailG = shift * 1.04f;
+                            detailB = shift * 0.92f;
+                            smVal = clamp01(0.22f + 0.18f * vein);
                             f0Val = 0.04f;
-                            pSssVal = 0.74f;
+                            pSssVal = 0.72f;
                         } else {
-                            // Crisp woven textile threads (warp & weft) + soft wool fibers
+                            // Crisp woven textile threads (wool/carpet) or straw fibers (hay)
                             float warpT = (float) (0.5 + 0.5 * Math.sin(u * ToroidalNoise4D.TAU * 32.0));
                             float weftT = (float) (0.5 + 0.5 * Math.sin(v * ToroidalNoise4D.TAU * 32.0));
                             float checker = (float) Math.sin(u * ToroidalNoise4D.TAU * 16.0) * (float) Math.sin(v * ToroidalNoise4D.TAU * 16.0);
                             float weave = checker >= 0 ? warpT : weftT;
                             float fuzz = ToroidalNoise4D.fbmTorus(u, v, 30.0f, 30.0f, 3, 2.0f, 0.52f, seed + 601);
-                            hVal = clamp01(0.76f + 0.20f * (0.55f * weave + 0.25f * lum + 0.20f * fuzz));
-                            dhMicro = (weave - 0.5f) * 0.45f + (fuzz - 0.5f) * 0.28f;
-                            float shift = (weave - 0.5f) * 0.19f + (fuzz - 0.5f) * 0.14f;
+                            hVal = clamp01(0.78f + 0.18f * (0.55f * weave + 0.25f * lum + 0.20f * fuzz));
+                            dhMicro = (weave - 0.5f) * 0.42f + (fuzz - 0.5f) * 0.26f;
+                            float shift = (weave - 0.5f) * 0.18f + (fuzz - 0.5f) * 0.13f;
                             detailR = shift;
                             detailG = shift;
                             detailB = shift;
-                            smVal = clamp01(0.08f + 0.10f * weave);
+                            smVal = clamp01(0.08f + 0.09f * weave);
                             f0Val = 0.025f;
                             pSssVal = 0.40f;
                         }
                     }
                     case EMISSIVE_CRYSTAL -> {
-                        ToroidalNoise4D.worleyTorus(u, v, 8, 8, 0.88f, seed + 881, w4);
-                        float crystal = ToroidalNoise4D.ridgedTorus(u, v, 9.0f, 9.0f, 4, 2.05f, 0.52f, seed + 941);
-                        float fine = ToroidalNoise4D.fbmTorus(u, v, 28.0f, 28.0f, 3, 2.0f, 0.5f, seed + 331);
-                        hVal = clamp01(0.68f + 0.28f * (0.35f * lum + 0.35f * crystal + 0.30f * w4[2]));
-                        dhMicro = (crystal - 0.5f) * 0.45f + (fine - 0.5f) * 0.28f;
-                        float shift = (crystal - 0.5f) * 0.22f + (fine - 0.5f) * 0.14f + (w4[2] - 0.2f) * 0.12f;
+                        // Razor-sharp faceted glowing crystal plates separated by crisp recessed dark mineral seams!
+                        float lumLo = Math.max(0.18f, meanLum * 0.85f);
+                        float lumHi = Math.min(0.90f, Math.max(lumLo + 0.14f, meanLum * 1.15f));
+                        float crystalMask = ToroidalNoise4D.smoothstep(lumLo, lumHi, lum);
+                        float seamBorder = crystalMask * (1.0f - crystalMask) * 4.0f;
+
+                        ToroidalNoise4D.worleyTorus(u, v, 9, 9, 0.88f, seed + 881, w4);
+                        float facet = ToroidalNoise4D.ridgedTorus(u, v, 11.0f, 11.0f, 3, 2.05f, 0.52f, seed + 941);
+                        float veinRock = ToroidalNoise4D.fbmTorus(u, v, 28.0f, 28.0f, 3, 2.0f, 0.52f, seed + 331);
+                        float crystalEdge = ToroidalNoise4D.smoothstep(0.02f, 0.14f, w4[2]);
+
+                        float veinH = 0.58f + 0.14f * veinRock;
+                        float gemH = 0.82f + 0.16f * (0.50f * facet + 0.50f * crystalEdge);
+                        hVal = clamp01(lerp(veinH, gemH, crystalMask) - seamBorder * 0.10f - edge * 0.06f);
+                        dhMicro = lerp(
+                                (veinRock - 0.5f) * 0.45f,
+                                (facet - 0.5f) * 0.48f + (crystalEdge - 0.5f) * 0.35f,
+                                crystalMask) - seamBorder * 0.42f;
+
+                        float shift = lerp(
+                                (veinRock - 0.5f) * 0.20f - 0.14f,
+                                (facet - 0.5f) * 0.22f + (w4[3] - 0.5f) * 0.12f,
+                                crystalMask) - seamBorder * 0.18f;
                         detailR = shift;
-                        detailG = shift;
-                        detailB = shift;
-                        smVal = clamp01(0.62f + 0.28f * crystal);
-                        f0Val = 0.14f;
-                        pSssVal = 0.35f;
-                        emVal = clamp01(0.28f + 0.70f * lum);
+                        detailG = shift * 0.98f;
+                        detailB = shift * 0.94f;
+
+                        smVal = clamp01(lerp(0.16f + 0.10f * veinRock, 0.78f + 0.18f * facet, crystalMask));
+                        f0Val = lerp(0.045f, 0.16f, crystalMask);
+                        pSssVal = lerp(0.12f, 0.45f, crystalMask);
+                        // Crisp localized emission on crystal plates + subtle warm glow in mineral crevices
+                        emVal = clamp01(0.08f + crystalMask * (0.45f + 0.47f * lum));
                     }
                     default -> {
                         float f = ToroidalNoise4D.fbmTorus(u, v, 14.0f, 14.0f, 4, 2.05f, 0.52f, seed + 3);
-                        hVal = clamp01(0.70f + 0.26f * (0.55f * lum + 0.45f * f));
-                        dhMicro = (f - 0.5f) * 0.35f;
-                        float shift = (f - 0.5f) * 0.18f;
+                        hVal = clamp01(0.74f + 0.22f * (0.55f * lum + 0.45f * f));
+                        dhMicro = (f - 0.5f) * 0.30f;
+                        float shift = (f - 0.5f) * 0.16f;
                         detailR = shift;
                         detailG = shift;
                         detailB = shift;
-                        smVal = clamp01(0.22f + 0.25f * hVal);
+                        smVal = clamp01(0.22f + 0.22f * hVal);
                         f0Val = 0.04f;
                         pSssVal = 0.10f;
                     }
@@ -503,8 +700,7 @@ public final class MathematicalSeamlessEngine {
             }
         }
 
-        // 2. Compute exact circular analytical LabPBR 1.3 normals from detailHeight (razor-sharp micro-normals!)
-        //    while writing calibrated macro height[] into _n.A (balanced POM + Tessellation!)
+        // 2. Compute exact circular analytical LabPBR 1.3 normals from detailHeight
         int[] albedoArgb = new int[n];
         int[] normalArgb = new int[n];
         int[] specArgb = new int[n];
@@ -541,10 +737,10 @@ public final class MathematicalSeamlessEngine {
                 ny *= invLen;
 
                 float avgNeighbors = (tl + tc + tr + ml + mr + bl + bc + br) * 0.125f;
-                float cavity = clamp01(0.84f + (mc - avgNeighbors) * 4.5f);
-                float ao = clamp01(0.32f + 0.68f * cavity * (0.40f + 0.60f * height[idx]));
+                float cavity = clamp01(0.86f + (mc - avgNeighbors) * 4.0f);
+                float ao = clamp01(0.36f + 0.64f * cavity * (0.42f + 0.58f * height[idx]));
 
-                float microAo = 0.86f + 0.14f * ao;
+                float microAo = 0.88f + 0.12f * ao;
                 int r8 = toByte(albR[idx] * microAo);
                 int g8 = toByte(albG[idx] * microAo);
                 int b8 = toByte(albB[idx] * microAo);
@@ -647,18 +843,22 @@ public final class MathematicalSeamlessEngine {
         }
     }
 
-    private static float bumpScaleFor(MaterialClassifier.MaterialKind kind) {
+    private static float bumpScaleFor(MaterialClassifier.MaterialKind kind,
+                                      boolean isGlass, boolean isSmoothCeramic, boolean isOre, boolean isLeaves) {
+        if (isGlass) return 2.2f;
+        if (isSmoothCeramic) return 3.2f;
+        if (isLeaves) return 4.6f;
         return switch (kind) {
-            case COBBLE_MASONRY -> 8.5f;
-            case ROCK_STRATIFIED -> 7.8f;
-            case METAL_ORE -> 6.8f;
-            case WOOD_GRAIN -> 6.5f;
-            case SOIL_ORGANIC -> 6.8f;
-            case SAND_GRAVEL -> 6.6f;
-            case ICE_SNOW_CRYSTAL -> 5.0f;
-            case FOLIAGE_FABRIC -> 6.0f;
-            case EMISSIVE_CRYSTAL -> 6.2f;
-            case NEURAL_RECONSTRUCT -> 6.0f;
+            case COBBLE_MASONRY -> 8.0f;
+            case ROCK_STRATIFIED -> 7.4f;
+            case METAL_ORE -> isOre ? 6.8f : 4.2f;
+            case WOOD_GRAIN -> 6.2f;
+            case SOIL_ORGANIC -> 6.4f;
+            case SAND_GRAVEL -> 6.2f;
+            case ICE_SNOW_CRYSTAL -> 4.6f;
+            case FOLIAGE_FABRIC -> 5.4f;
+            case EMISSIVE_CRYSTAL -> 6.4f;
+            case NEURAL_RECONSTRUCT -> 5.0f;
         };
     }
 
