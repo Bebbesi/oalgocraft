@@ -14377,6 +14377,71 @@
         "{mods}/Create-C1-Overrides-Suite-26.4.jar",
         "{mods}/Create-Kotlin-C1-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_j25_w2_ae2_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w2_mek_eio_26_4.py",
+      "jars": [
+        "Mekanism-Suite-26.4.jar",
+        "EnderIO-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mekanism-Suite-26.4.jar",
+        "{mods}/EnderIO-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mekanism-Suite-26.4.jar",
+        "{mods}/EnderIO-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w2_ie_titanium_26_4.py",
+      "jars": [
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "Titanium-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ImmersiveEngineering-Suite-26.4.jar",
+        "{mods}/Titanium-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ImmersiveEngineering-Suite-26.4.jar",
+        "{mods}/Titanium-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w2_bees_kotlin_26_4.py",
+      "jars": [
+        "ProductiveBees-Suite-26.4.jar",
+        "KotlinAddons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ProductiveBees-Suite-26.4.jar",
+        "{mods}/KotlinAddons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ProductiveBees-Suite-26.4.jar",
+        "{mods}/KotlinAddons-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
