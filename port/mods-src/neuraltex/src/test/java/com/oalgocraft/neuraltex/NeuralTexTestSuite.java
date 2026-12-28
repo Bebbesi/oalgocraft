@@ -1,0 +1,308 @@
+package com.oalgocraft.neuraltex;
+
+import com.oalgocraft.neuraltex.config.NeuralTexConfig;
+import com.oalgocraft.neuraltex.math.MaterialClassifier;
+import com.oalgocraft.neuraltex.math.MathematicalSeamlessEngine;
+import com.oalgocraft.neuraltex.math.ToroidalNoise4D;
+import com.oalgocraft.neuraltex.nn.NeuralTextureReconstructor;
+import com.oalgocraft.neuraltex.nn.NtrWeights;
+import com.oalgocraft.neuraltex.pipeline.DynamicLodStreamingManager;
+import com.oalgocraft.neuraltex.pipeline.HybridTexturePipeline;
+import com.oalgocraft.neuraltex.pipeline.TextureMaterialTriple;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
+
+import java.io.DataInputStream;
+import java.io.InputStream;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/**
+ * Deep verification suite for OalgoCraft NeuralTex 256x PBR:
+ * <ul>
+ *   <li>Exact 4D Clifford-torus mathematical periodicity ({@code f(0,v)==f(1,v)} and {@code f(u,0)==f(u,1)})</li>
+ *   <li>Seamless border wrap-around continuity for ALL 9 mathematical PBR material families</li>
+ *   <li>PyTorch RTX 5090 vs Java 25 numerical parity test against {@code ntr_golden.bin}</li>
+ *   <li>256x256 Neural Texture Reconstruction seamlessness, LabPBR validity, and alpha cutout preservation</li>
+ *   <li>Dynamic distance-based LOD state machine, hysteresis, and LabPBR-safe downscaling</li>
+ *   <li>Animated multi-frame strip handling and disk cache round-trip / corruption resilience</li>
+ * </ul>
+ */
+class NeuralTexTestSuite {
+    private static NtrWeights weights;
+    private static NeuralTextureReconstructor neural;
+
+    @BeforeAll
+    static void loadWeights() throws Exception {
+        weights = NtrWeights.loadFromClasspath();
+        assertTrue(weights.totalParameters() > 30_000, "Expected real trained neural weights");
+        assertEquals(18, weights.tensorCount(), "Expected all 18 NeuralTexReconNet parameter tensors");
+        neural = new NeuralTextureReconstructor(weights);
+    }
+
+    @Test
+    void toroidalNoise4DIsMathematicallyPeriodic() {
+        float[] wA = new float[4], wB = new float[4];
+        float[] bA = new float[3], bB = new float[3];
+        for (int i = 0; i < 64; i++) {
+            float t = i / 64.0f;
+            assertEquals(
+                    ToroidalNoise4D.fbmTorus(0.0f, t, 5.0f, 5.0f, 4, 2.0f, 0.5f, 42),
+                    ToroidalNoise4D.fbmTorus(1.0f, t, 5.0f, 5.0f, 4, 2.0f, 0.5f, 42),
+                    1e-5f, "fBm U-seam mismatch at t=" + t);
+            assertEquals(
+                    ToroidalNoise4D.fbmTorus(t, 0.0f, 5.0f, 5.0f, 4, 2.0f, 0.5f, 42),
+                    ToroidalNoise4D.fbmTorus(t, 1.0f, 5.0f, 5.0f, 4, 2.0f, 0.5f, 42),
+                    1e-5f, "fBm V-seam mismatch at t=" + t);
+            assertEquals(
+                    ToroidalNoise4D.warpedRockTorus(0.0f, t, 4.0f, 99),
+                    ToroidalNoise4D.warpedRockTorus(1.0f, t, 4.0f, 99),
+                    1e-5f, "Warped rock U-seam mismatch");
+            assertEquals(
+                    ToroidalNoise4D.warpedRockTorus(t, 0.0f, 4.0f, 99),
+                    ToroidalNoise4D.warpedRockTorus(t, 1.0f, 4.0f, 99),
+                    1e-5f, "Warped rock V-seam mismatch");
+
+            ToroidalNoise4D.worleyTorus(0.0f, t, 6, 6, 0.85f, 77, wA);
+            ToroidalNoise4D.worleyTorus(1.0f, t, 6, 6, 0.85f, 77, wB);
+            assertEquals(wA[2], wB[2], 1e-5f, "Worley U-seam mismatch");
+
+            ToroidalNoise4D.brickBondTorus(0.0f, t, 2, 4, 0.05f, 11, bA);
+            ToroidalNoise4D.brickBondTorus(1.0f, t, 2, 4, 0.05f, 11, bB);
+            assertEquals(bA[0], bB[0], 1e-5f, "Brick U-seam mismatch");
+        }
+    }
+
+    @Test
+    void mathematicalSeamlessEngineProducesSeamlessLabPbrForAllMaterials() {
+        int[] src = makeSyntheticSeamless16x16(0xFF7A7D80, 0xFF55585C);
+        String[] sampleSprites = {
+                "minecraft:block/stone",
+                "minecraft:block/cobblestone",
+                "minecraft:block/bricks",
+                "minecraft:block/oak_planks",
+                "minecraft:block/oak_log",
+                "minecraft:block/dirt",
+                "minecraft:block/grass_block_top",
+                "minecraft:block/sand",
+                "minecraft:block/gravel",
+                "minecraft:block/blue_ice",
+                "minecraft:block/snow",
+                "minecraft:block/iron_ore",
+                "minecraft:block/gold_block",
+                "minecraft:block/oak_leaves",
+                "minecraft:block/glowstone"
+        };
+
+        for (String key : sampleSprites) {
+            MaterialClassifier.MaterialKind kind = MaterialClassifier.classify(key);
+            assertNotEquals(MaterialClassifier.MaterialKind.NEURAL_RECONSTRUCT, kind,
+                    "Expected mathematical route for " + key);
+            TextureMaterialTriple t = MathematicalSeamlessEngine.generate(key, src, 16, 16, 256, 256, kind);
+            assertEquals(256, t.width);
+            assertEquals(256, t.height);
+            assertEquals(256 * 256, t.albedoArgb.length);
+
+            // Check border wrap-around continuity vs interior neighbor step!
+            double seamDiff = meanBorderDiff(t.albedoArgb, 256, 256);
+            double interiorDiff = meanInteriorDiff(t.albedoArgb, 256, 256);
+            assertTrue(seamDiff <= interiorDiff * 2.2 + 2.5,
+                    key + " seam discontinuity too high: seam=" + seamDiff + " interior=" + interiorDiff);
+
+            // Verify LabPBR height >= 2 everywhere (Bliss POM requirement) and non-flat heightmap
+            int minH = 255, maxH = 0;
+            for (int p : t.normalArgb) {
+                int h = (p >>> 24) & 0xFF;
+                minH = Math.min(minH, h);
+                maxH = Math.max(maxH, h);
+            }
+            assertTrue(minH >= 2, key + " LabPBR height must be >= 2 for Bliss POM, got " + minH);
+            assertTrue(maxH - minH >= 25, key + " heightmap too flat: range=" + (maxH - minH));
+
+            // Check metal F0 and emissive encoding
+            if (key.contains("gold_block")) {
+                int f0 = (t.specularArgb[128 * 256 + 128] >>> 8) & 0xFF;
+                assertEquals(231, f0, "Gold block must encode LabPBR hardcoded metal F0=231");
+            }
+            if (key.contains("glowstone")) {
+                int em = (t.specularArgb[128 * 256 + 128] >>> 24) & 0xFF;
+                assertTrue(em >= 1 && em <= 254, "Glowstone must encode LabPBR emissive in 1..254, got " + em);
+            }
+        }
+    }
+
+    @Test
+    void neuralReconstructorMatchesPyTorchRtx5090GoldenParity() throws Exception {
+        try (InputStream is = NeuralTexTestSuite.class.getResourceAsStream("/ntr_golden.bin")) {
+            assertNotNull(is, "Missing /ntr_golden.bin parity test fixture");
+            DataInputStream dis = new DataInputStream(is);
+            assertEquals(0x4E545247, dis.readInt(), "Invalid golden magic");
+            int inRes = dis.readInt();
+            int outRes = dis.readInt();
+            assertEquals(16, inRes);
+            assertEquals(64, outRes);
+
+            float[] inp = new float[3 * inRes * inRes];
+            for (int i = 0; i < inp.length; i++) inp[i] = dis.readFloat();
+
+            float[] expected = new float[9 * outRes * outRes];
+            for (int i = 0; i < expected.length; i++) expected[i] = dis.readFloat();
+
+            float[] actual = neural.forwardRaw(inp, inRes, inRes, outRes);
+            assertEquals(expected.length, actual.length);
+
+            float maxDiff = 0.0f;
+            double sumDiff = 0.0;
+            for (int i = 0; i < expected.length; i++) {
+                float d = Math.abs(actual[i] - expected[i]);
+                if (d > maxDiff) maxDiff = d;
+                sumDiff += d;
+            }
+            double meanDiff = sumDiff / expected.length;
+            assertTrue(maxDiff < 1e-4f,
+                    String.format("Java vs PyTorch RTX 5090 maxDiff=%.6f meanDiff=%.8f exceeded 1e-4", maxDiff, meanDiff));
+        }
+    }
+
+    @Test
+    void neuralReconstructorProducesSeamless256xPbrAndPreservesAlphaCutout() {
+        // Synthetic crafting/grate texture with transparent cutout holes
+        int[] src = makeSyntheticSeamless16x16(0xFFB87842, 0xFF422814);
+        src[0] = 0x00000000; // corner transparent hole
+        src[8 * 16 + 8] = 0x00000000; // center transparent hole
+
+        TextureMaterialTriple t = neural.reconstruct(
+                "minecraft:block/crafting_table_top", src, 16, 16, 256, 256,
+                MaterialClassifier.MaterialKind.NEURAL_RECONSTRUCT);
+        assertEquals(256, t.width);
+        assertEquals(256, t.height);
+        assertEquals(0, (t.albedoArgb[0] >>> 24) & 0xFF, "Transparent pixel must remain crisp cutout alpha=0");
+        assertEquals(255, (t.albedoArgb[40 * 256 + 40] >>> 24) & 0xFF, "Opaque pixel must stay alpha=255");
+
+        double seamDiff = meanBorderDiff(t.albedoArgb, 256, 256);
+        double interiorDiff = meanInteriorDiff(t.albedoArgb, 256, 256);
+        assertTrue(seamDiff <= interiorDiff * 2.5 + 3.0,
+                "Neural 256x seam discontinuity too high: seam=" + seamDiff + " interior=" + interiorDiff);
+    }
+
+    @Test
+    void dynamicDistanceLodStateMachineAndHysteresis() {
+        NeuralTexConfig cfg = new NeuralTexConfig();
+        cfg.targetResolution = 256;
+        cfg.dynamicDistanceLod = true;
+        cfg.lodDist256 = 18.0f;
+        cfg.lodDist128 = 36.0f;
+        cfg.lodDist64 = 68.0f;
+        cfg.lodDist32 = 112.0f;
+        cfg.lodHysteresis = 4.0f;
+
+        assertEquals(256, DynamicLodStreamingManager.evaluateTargetLod(5.0f, 16, cfg));
+        assertEquals(128, DynamicLodStreamingManager.evaluateTargetLod(26.0f, 16, cfg));
+        assertEquals(64, DynamicLodStreamingManager.evaluateTargetLod(50.0f, 16, cfg));
+        assertEquals(32, DynamicLodStreamingManager.evaluateTargetLod(90.0f, 16, cfg));
+        assertEquals(16, DynamicLodStreamingManager.evaluateTargetLod(140.0f, 16, cfg));
+
+        // Hysteresis check: standing at 20m while already at 256 stays 256 (within 18 + 4 = 22m)
+        assertEquals(256, DynamicLodStreamingManager.evaluateTargetLod(20.0f, 256, cfg));
+        // Walking beyond 22.5m demotes to 128
+        assertEquals(128, DynamicLodStreamingManager.evaluateTargetLod(23.0f, 256, cfg));
+        // Standing at 20m while at 128 stays 128 (must walk inside 18 - 2 = 16m to promote!)
+        assertEquals(128, DynamicLodStreamingManager.evaluateTargetLod(20.0f, 128, cfg));
+        assertEquals(256, DynamicLodStreamingManager.evaluateTargetLod(15.0f, 128, cfg));
+
+        // Target resolution cap respected
+        cfg.targetResolution = 128;
+        assertEquals(128, DynamicLodStreamingManager.evaluateTargetLod(1.0f, 16, cfg));
+    }
+
+    @Test
+    void hybridPipelineHandlesAnimatedStripsAndDiskCacheResilience(@TempDir Path tempDir) throws Exception {
+        HybridTexturePipeline pipe = new HybridTexturePipeline(neural, tempDir);
+        // 3-frame 16x48 vertical animated strip
+        int[] strip = new int[16 * 48];
+        for (int f = 0; f < 3; f++) {
+            int[] frame = makeSyntheticSeamless16x16(0xFF4080C0 + f * 0x00101000, 0xFF204080);
+            System.arraycopy(frame, 0, strip, f * 256, 256);
+        }
+        TextureMaterialTriple first = pipe.processSprite(
+                "minecraft:block/prismarine", strip, 16, 48, 16, 16, 64, NeuralTexConfig.Mode.HYBRID, true);
+        assertEquals(64, first.width);
+        assertEquals(192, first.height);
+        assertEquals(0, pipe.cacheHitCount());
+
+        // Second call must hit disk cache cleanly with identical pixels
+        TextureMaterialTriple second = pipe.processSprite(
+                "minecraft:block/prismarine", strip, 16, 48, 16, 16, 64, NeuralTexConfig.Mode.HYBRID, true);
+        assertEquals(1, pipe.cacheHitCount());
+        assertArrayEquals(first.albedoArgb, second.albedoArgb);
+        assertArrayEquals(first.normalArgb, second.normalArgb);
+        assertArrayEquals(first.specularArgb, second.specularArgb);
+
+        // Corrupt all cache files and verify graceful fallback recomputation without crashing
+        Files.walk(tempDir).filter(Files::isRegularFile).forEach(p -> {
+            try { Files.write(p, new byte[]{1, 2, 3, 4, 5}); } catch (Exception ignored) {}
+        });
+        TextureMaterialTriple recovered = pipe.processSprite(
+                "minecraft:block/prismarine", strip, 16, 48, 16, 16, 64, NeuralTexConfig.Mode.HYBRID, true);
+        assertArrayEquals(first.albedoArgb, recovered.albedoArgb);
+    }
+
+    @Test
+    void materialClassifierCoversVanillaAndModdedBlocks() {
+        assertEquals(MaterialClassifier.MaterialKind.ROCK_STRATIFIED, MaterialClassifier.classify("create:block/limestone"));
+        assertEquals(MaterialClassifier.MaterialKind.METAL_ORE, MaterialClassifier.classify("mekanism:block/osmium_ore"));
+        assertEquals(MaterialClassifier.MaterialKind.COBBLE_MASONRY, MaterialClassifier.classify("minecraft:block/stone_bricks"));
+        assertEquals(MaterialClassifier.MaterialKind.WOOD_GRAIN, MaterialClassifier.classify("minecraft:block/spruce_planks"));
+        assertEquals(MaterialClassifier.MaterialKind.NEURAL_RECONSTRUCT, MaterialClassifier.classify("minecraft:block/crafting_table_front"));
+        assertEquals(MaterialClassifier.MaterialKind.NEURAL_RECONSTRUCT, MaterialClassifier.classify("minecraft:block/bookshelf"));
+        assertEquals(MaterialClassifier.MaterialKind.NEURAL_RECONSTRUCT, MaterialClassifier.classify("minecraft:block/blue_glazed_terracotta"));
+    }
+
+    private static int[] makeSyntheticSeamless16x16(int c1, int c2) {
+        int[] out = new int[256];
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                double wave = Math.sin(x * Math.PI / 8.0) * Math.cos(y * Math.PI / 8.0);
+                out[y * 16 + x] = wave >= 0 ? c1 : c2;
+            }
+        }
+        return out;
+    }
+
+    private static double meanBorderDiff(int[] argb, int w, int h) {
+        double sum = 0.0;
+        int cnt = 0;
+        for (int y = 0; y < h; y++) {
+            sum += rgbDist(argb[y * w], argb[y * w + (w - 1)]);
+            cnt++;
+        }
+        for (int x = 0; x < w; x++) {
+            sum += rgbDist(argb[x], argb[(h - 1) * w + x]);
+            cnt++;
+        }
+        return sum / cnt;
+    }
+
+    private static double meanInteriorDiff(int[] argb, int w, int h) {
+        double sum = 0.0;
+        int cnt = 0;
+        for (int y = 0; y < h - 1; y += 2) {
+            for (int x = 0; x < w - 1; x += 2) {
+                sum += rgbDist(argb[y * w + x], argb[y * w + x + 1]);
+                sum += rgbDist(argb[y * w + x], argb[(y + 1) * w + x]);
+                cnt += 2;
+            }
+        }
+        return sum / cnt;
+    }
+
+    private static double rgbDist(int p1, int p2) {
+        int dr = ((p1 >>> 16) & 0xFF) - ((p2 >>> 16) & 0xFF);
+        int dg = ((p1 >>> 8) & 0xFF) - ((p2 >>> 8) & 0xFF);
+        int db = (p1 & 0xFF) - (p2 & 0xFF);
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+    }
+}

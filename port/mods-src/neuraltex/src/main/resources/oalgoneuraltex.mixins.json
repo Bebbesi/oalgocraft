@@ -1,0 +1,15 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.oalgocraft.neuraltex.mixin",
+  "plugin": "com.oalgocraft.neuraltex.mixin.NeuralTexMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "SpriteLoaderNeuralMixin",
+    "TextureAtlasNeuralMixin",
+    "IrisAtlasPbrLoaderMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
