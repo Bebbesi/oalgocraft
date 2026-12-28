@@ -14314,6 +14314,71 @@
       ]
     },
     {
+      "script": "patch_j25_w1_aero_sable_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar",
+        "create-aeronautics-bundled-26.4-1.3.2.jar",
+        "Aero-Sable-Addons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar",
+        "{mods}/create-aeronautics-bundled-26.4-1.3.2.jar",
+        "{mods}/Aero-Sable-Addons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar",
+        "{mods}/create-aeronautics-bundled-26.4-1.3.2.jar",
+        "{mods}/Aero-Sable-Addons-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w1_create_core_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w1_create_addons_26_4.py",
+      "jars": [
+        "Create-C1-Addons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-C1-Addons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-C1-Addons-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w1_create_overrides_kt_26_4.py",
+      "jars": [
+        "Create-C1-Overrides-Suite-26.4.jar",
+        "Create-Kotlin-C1-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-C1-Overrides-Suite-26.4.jar",
+        "{mods}/Create-Kotlin-C1-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-C1-Overrides-Suite-26.4.jar",
+        "{mods}/Create-Kotlin-C1-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_srv_bottlenecks_26_4.py",
       "jars": [
         "sable-neoforge-26.4-2.0.7.jar",
