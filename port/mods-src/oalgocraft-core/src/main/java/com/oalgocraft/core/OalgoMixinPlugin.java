@@ -32,6 +32,7 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.core.mixin.PropulsionRcsThrusterUnloadMixin",
             "com.oalgocraft.core.mixin.ReservoirScanMixin",
             "com.oalgocraft.core.mixin.SfmTestBarrelTankBlockMixin",
+            "com.oalgocraft.core.mixin.SimulatedBurnTimeMixin",
             "com.oalgocraft.core.mixin.SupplementariesSearchLimitMixin",
             "com.oalgocraft.core.mixin.TfmgEngineBlockStatesMixin",
             "com.oalgocraft.core.mixin.SpringlingEggBlockMixin",
