@@ -644,6 +644,9 @@ void main() {
 				float colorFactor = 0.2;
 				if(isWater) colorFactor = 1.0;
 				if(isGlass || isSlime) colorFactor = 0.5;
+				#ifdef ENTITIES
+					colorFactor = 1.0;
+				#endif
 				gl_FragData[0].rgb = clamp(specularReflections / max(gl_FragData[0].a, 1e-4) * 0.1,0.0,65000.0) * colorFactor;
 			}else{
 				gl_FragData[0].rgb = clamp(FinalColor * 0.1,0.0,65000.0);
