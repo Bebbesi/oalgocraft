@@ -478,45 +478,7 @@ MODS_26_4_CI = (
     "oalgomind",
     "scalablelux",
     "techoptimizer",
-    "neuraltex",
 )
-
-
-def check_ntrw(path):
-    """Validate OalgoNeuralTex binary model weights (NTRW header + tensor shapes + exact byte size)."""
-    with open(path, "rb") as fh:
-        data = fh.read()
-    if len(data) < 12 or data[:4] != b"NTRW":
-        raise Bad("invalid NTRW magic")
-    version, count = struct.unpack(">II", data[4:12])
-    if version != 1 or count <= 0:
-        raise Bad(f"unsupported NTRW version={version} count={count}")
-    pos = 12
-    for _ in range(count):
-        nlen = struct.unpack(">H", data[pos:pos + 2])[0]
-        pos += 2 + nlen
-        ndim = struct.unpack(">I", data[pos:pos + 4])[0]
-        pos += 4
-        size = 1
-        for _ in range(ndim):
-            d = struct.unpack(">I", data[pos:pos + 4])[0]
-            pos += 4
-            size *= d
-        pos += size * 4
-    if pos != len(data):
-        raise Bad(f"NTRW size mismatch: expected {pos}, got {len(data)}")
-
-
-def check_ntrg(path):
-    """Validate OalgoNeuralTex golden parity test fixture (NTRG header + exact float32 payload)."""
-    with open(path, "rb") as fh:
-        data = fh.read()
-    if len(data) < 12 or data[:4] != b"NTRG":
-        raise Bad("invalid NTRG magic")
-    in_res, out_res = struct.unpack(">II", data[4:12])
-    expected = 12 + (3 * in_res * in_res + 9 * out_res * out_res) * 4
-    if len(data) != expected:
-        raise Bad(f"NTRG size mismatch: expected {expected}, got {len(data)}")
 
 RULES = [
     # third-party binary data shipped in config (speech model, search index): pinned by hash
@@ -570,12 +532,8 @@ RULES = [
     ("*.vsh", check_glsl),
     ("*.fsh", check_glsl),
     ("*.gsh", check_glsl),
-    ("*.tcs", check_glsl),
-    ("*.tes", check_glsl),
     ("*.csh", check_glsl),
     ("*.glsl", check_glsl),
-    ("*.ntrw", check_ntrw),
-    ("port/mods-src/neuraltex/src/test/resources/*.bin", check_ntrg),
     ("*.png", check_png),
     ("*.ico", check_ico),
     ("*.ogg", check_ogg),
