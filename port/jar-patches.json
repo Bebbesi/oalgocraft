@@ -15096,6 +15096,34 @@
         "--apply",
         "{mods}/sable-neoforge-26.4-2.0.7.jar"
       ]
+    },
+    {
+      "script": "patch_mega_magic_26_4.py",
+      "jars": [
+        "ArsNouveau-Suite-26.4.jar",
+        "Curios-Suite-26.4.jar",
+        "Darkhax-Suite-26.4.jar",
+        "ForbiddenArcanus-Suite-26.4.jar",
+        "IronsSpellbooks-Suite-26.4.jar",
+        "Malum-Suite-26.4.jar",
+        "NaturesAura-Suite-26.4.jar",
+        "Occultism-Suite-26.4.jar",
+        "Placebo-Suite-26.4.jar",
+        "Puffish-Suite-26.4.jar",
+        "Tinkers-Suite-26.4.jar",
+        "eidolon_repraised-26.4.jar",
+        "goety-3.2.3.jar",
+        "hexerei-26.4.jar",
+        "macabre-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
