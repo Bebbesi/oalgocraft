@@ -32,3 +32,15 @@ Comprehensive bytecode optimization and MC 26.4 / NeoForge 26.4 safety audit acr
 | `patch_j25_w2_ie_titanium_26_4.py` | `ImmersiveEngineering-Suite-26.4.jar`, `Titanium-Suite-26.4.jar` | 5,001 | 128 | 180 | 1 | 25 | 1 | 0 new problems |
 | `patch_j25_w2_bees_kotlin_26_4.py` | `ProductiveBees-Suite-26.4.jar`, `KotlinAddons-Suite-26.4.jar` | 3,455 | 6 | 2 | 0 | 7 | 0 | 0 new problems |
 | **Wave 2 Total** | **7 JARs** | **26,266** | **296** | **418** | **2** | **39** | **1** | **0 regressions** |
+
+---
+
+## Wave 3 — Biomes, Worldgen, Mob Overhaul & Quark (18/35 JARs cumulative)
+
+| Slice Script | Target JAR(s) | Classes Scanned | Classes Patched | `Enum.values()` Cached | `Pattern` Hoisted | `ThreadLocalRandom` | `StringBuilder` | `check_jar_links` |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| `patch_j25_w3_biomes_26_4.py` | `Biomes-R5-Suite-26.4.jar` | 1,583 | 35 | 30 | 0 | 16 | 0 | 0 new problems |
+| `patch_j25_w3_worldgen_26_4.py` | `Worldgen-Suite-26.4.jar` | 1,710 | 18 | 23 | 0 | 4 | 0 | 0 new problems |
+| `patch_j25_w3_moboverhaul_26_4.py` | `MobOverhaul-R5-Suite-26.4.jar` | 1,382 | 32 | 6 | 0 | 36 | 0 | 0 new problems |
+| `patch_j25_w3_quark_26_4.py` | `Quark-Suite-26.4.jar` | 1,746 | 49 | 30 | 0 | 71 | 0 | 0 new problems |
+| **Wave 3 Total** | **4 JARs** | **6,421** | **134** | **89** | **0** | **127** | **0** | **0 regressions** |

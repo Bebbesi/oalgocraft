@@ -14442,6 +14442,62 @@
         "{mods}/ProductiveBees-Suite-26.4.jar",
         "{mods}/KotlinAddons-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_j25_w3_biomes_26_4.py",
+      "jars": [
+        "Biomes-R5-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Biomes-R5-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Biomes-R5-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w3_worldgen_26_4.py",
+      "jars": [
+        "Worldgen-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Worldgen-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Worldgen-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w3_moboverhaul_26_4.py",
+      "jars": [
+        "MobOverhaul-R5-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/MobOverhaul-R5-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/MobOverhaul-R5-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w3_quark_26_4.py",
+      "jars": [
+        "Quark-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Quark-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Quark-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
