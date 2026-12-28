@@ -99,23 +99,10 @@ public final class LanguageDiskCache {
                     return null;
                 }
                 Map<String, String> map = HashMap.newHashMap(count);
-                byte[] scratch = new byte[256];
+                byte[][] scratchRef = { new byte[256] };
                 for (int i = 0; i < count; i++) {
-                    String k;
-                    int kLen = readStringLength(in);
-                    if (kLen > scratch.length) {
-                        scratch = growScratch(scratch, kLen);
-                    }
-                    in.readFully(scratch, 0, kLen);
-                    k = new String(scratch, 0, kLen, StandardCharsets.UTF_8);
-
-                    String v;
-                    int vLen = readStringLength(in);
-                    if (vLen > scratch.length) {
-                        scratch = growScratch(scratch, vLen);
-                    }
-                    in.readFully(scratch, 0, vLen);
-                    v = new String(scratch, 0, vLen, StandardCharsets.UTF_8);
+                    String k = readString(in, scratchRef);
+                    String v = readString(in, scratchRef);
                     map.put(k, v);
                 }
                 int expectedCrc = (int) crc.getValue();
@@ -195,14 +182,6 @@ public final class LanguageDiskCache {
             throw new EOFException("Invalid string length: " + len);
         }
         return len;
-    }
-
-    static byte[] growScratch(byte[] current, int required) {
-        if (required <= 65_536) {
-            int next = Math.max(current.length << 1, required);
-            return new byte[Math.min(next, 65_536)];
-        }
-        return new byte[required];
     }
 
     static String readString(DataInputStream in, byte[][] scratchRef) throws IOException {

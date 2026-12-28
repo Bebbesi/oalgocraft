@@ -135,52 +135,56 @@ public final class DhSeasonTintSync {
         if (reflectionInitAttempted) {
             return reflectionAvailable;
         }
-        reflectionInitAttempted = true;
-        try {
-            MethodHandles.Lookup publicLookup = MethodHandles.publicLookup();
-            Class<?> levelClass = Class.forName("net.minecraft.world.level.Level");
-            Class<?> seasonHelperClass = Class.forName("sereneseasons.api.season.SeasonHelper");
-            seasonHelperGetSeasonStateHandle = publicLookup
-                    .unreflect(seasonHelperClass.getMethod("getSeasonState", levelClass))
-                    .asType(MethodType.methodType(Object.class, Object.class));
-
-            Class<?> seasonStateClass = Class.forName("sereneseasons.api.season.ISeasonState");
-            seasonStateGetSubSeasonHandle = publicLookup
-                    .unreflect(seasonStateClass.getMethod("getSubSeason"))
-                    .asType(MethodType.methodType(Object.class, Object.class));
-
-            Class<?> colorCacheClass = Class.forName(
-                    "com.seibel.distanthorizons.common.wrappers.block.ClientBlockStateColorCache");
-            dhClearCachedTintsHandle = publicLookup
-                    .unreflect(colorCacheClass.getMethod("clearCachedTints"))
-                    .asType(MethodType.methodType(void.class));
-
-            Class<?> dhDelayedClass = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed");
-            dhDelayedRenderProxyHandle = publicLookup.unreflectVarHandle(dhDelayedClass.getField("renderProxy"));
-
-            Class<?> renderProxyClass = Class.forName(
-                    "com.seibel.distanthorizons.api.interfaces.render.IDhApiRenderProxy");
-            Method reloadMethod = findOptionalMethod(renderProxyClass, "reloadRenderDataCache");
-            Method clearMethod = findOptionalMethod(renderProxyClass, "clearRenderDataCache");
-            dhReloadRenderDataCacheHandle = reloadMethod != null
-                    ? publicLookup.unreflect(reloadMethod).asType(MethodType.methodType(Object.class, Object.class))
-                    : null;
-            dhClearRenderDataCacheHandle = clearMethod != null
-                    ? publicLookup.unreflect(clearMethod).asType(MethodType.methodType(Object.class, Object.class))
-                    : null;
-            if (dhReloadRenderDataCacheHandle == null && dhClearRenderDataCacheHandle == null) {
-                reflectionAvailable = false;
-                return false;
+        synchronized (DhSeasonTintSync.class) {
+            if (reflectionInitAttempted) {
+                return reflectionAvailable;
             }
+            boolean available = false;
+            try {
+                MethodHandles.Lookup publicLookup = MethodHandles.publicLookup();
+                Class<?> levelClass = Class.forName("net.minecraft.world.level.Level");
+                Class<?> seasonHelperClass = Class.forName("sereneseasons.api.season.SeasonHelper");
+                seasonHelperGetSeasonStateHandle = publicLookup
+                        .unreflect(seasonHelperClass.getMethod("getSeasonState", levelClass))
+                        .asType(MethodType.methodType(Object.class, Object.class));
 
-            Class<?> apiResultClass = Class.forName("com.seibel.distanthorizons.api.objects.DhApiResult");
-            dhApiResultSuccessHandle = publicLookup.unreflectVarHandle(apiResultClass.getField("success"));
+                Class<?> seasonStateClass = Class.forName("sereneseasons.api.season.ISeasonState");
+                seasonStateGetSubSeasonHandle = publicLookup
+                        .unreflect(seasonStateClass.getMethod("getSubSeason"))
+                        .asType(MethodType.methodType(Object.class, Object.class));
 
-            reflectionAvailable = true;
-        } catch (Throwable ignored) {
-            reflectionAvailable = false;
+                Class<?> colorCacheClass = Class.forName(
+                        "com.seibel.distanthorizons.common.wrappers.block.ClientBlockStateColorCache");
+                dhClearCachedTintsHandle = publicLookup
+                        .unreflect(colorCacheClass.getMethod("clearCachedTints"))
+                        .asType(MethodType.methodType(void.class));
+
+                Class<?> dhDelayedClass = Class.forName("com.seibel.distanthorizons.api.DhApi$Delayed");
+                dhDelayedRenderProxyHandle = publicLookup.unreflectVarHandle(dhDelayedClass.getField("renderProxy"));
+
+                Class<?> renderProxyClass = Class.forName(
+                        "com.seibel.distanthorizons.api.interfaces.render.IDhApiRenderProxy");
+                Method reloadMethod = findOptionalMethod(renderProxyClass, "reloadRenderDataCache");
+                Method clearMethod = findOptionalMethod(renderProxyClass, "clearRenderDataCache");
+                dhReloadRenderDataCacheHandle = reloadMethod != null
+                        ? publicLookup.unreflect(reloadMethod).asType(MethodType.methodType(Object.class, Object.class))
+                        : null;
+                dhClearRenderDataCacheHandle = clearMethod != null
+                        ? publicLookup.unreflect(clearMethod).asType(MethodType.methodType(Object.class, Object.class))
+                        : null;
+                if (dhReloadRenderDataCacheHandle != null || dhClearRenderDataCacheHandle != null) {
+                    Class<?> apiResultClass = Class.forName("com.seibel.distanthorizons.api.objects.DhApiResult");
+                    dhApiResultSuccessHandle = publicLookup.unreflectVarHandle(apiResultClass.getField("success"));
+                    available = true;
+                }
+            } catch (Throwable ignored) {
+                available = false;
+            } finally {
+                reflectionAvailable = available;
+                reflectionInitAttempted = true;
+            }
+            return available;
         }
-        return reflectionAvailable;
     }
 
     private static Method findOptionalMethod(Class<?> owner, String name) {
