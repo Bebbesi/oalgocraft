@@ -71,6 +71,7 @@ IS_WINDOWS = os.name == "nt"
 # and individual unmerged Modrinth JAR prefixes.
 CLIENT_ONLY_PREFIXES = (
     "oalgocraft-client",
+    "oalgoneuraltex",
     "_oalgomind",
     "iris-neoforge",
     "sodium-suite",
