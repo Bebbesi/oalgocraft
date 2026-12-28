@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""One place for the pack's JVM flag profiles, used by setup_test_server.py, package.py and the benchmarks.
+"""One place for the pack's JVM flag profiles, used by setup_test_server.py, package.py, server_loader.py and benchmarks.
 
 Profiles (pick with --profile or OALGO_JVM_PROFILE):
   plain   -Xms/-Xmx only (what the pack used before; JVM-default G1).
-  g1      G1 tuned for a 349-mod MC 26.4 server (Temurin 25, -Xms6G default clamped to -Xmx, 16M regions,
-          IHOP 65 + Adaptive IHOP, MinHeapFreeRatio 30 / MaxHeapFreeRatio 80 so Remark shrinking does not trap
-          committed heap near IHOP, 100ms pause target, 768m CodeCache & MetaspaceSize, StringDeduplication,
-          SoftRefLRU=10, Netty pooled-arena caps + noNative, 60s idle heap return, AOT OFF).
-  g1fixed The same G1 flags with Xms = Xmx and pre-touched memory: steadier under load, highest idle RAM.
-  zgc     Generational ZGC (JDK 21 needs -XX:+ZGenerational): sub-millisecond pauses, 30s ZUncommit, compact headers
-          on Java 25+, string deduplication.
-Every profile adds -Dneoforge.readTimeout=300 (slow first chunk on a 400-mod server). Measured results are in
+  zgc     JDK 25+ Generational ZGC (default dedicated-server profile; JDK 21-23 adds -XX:+ZGenerational):
+          sub-millisecond STW pauses (<0.5 ms vs 372.84 ms G1 Remark pauses on 600-mod NeoForge 26.4),
+          -Xms8G -Xmx12G -XX:SoftMaxHeapSize=10G, -XX:+AlwaysPreTouch, 30s ZUncommit, compact object headers
+          on Java 25+, string deduplication, 768m CodeCache & MetaspaceSize, Netty arena caps + noNative, AOT OFF.
+  g1      Tuned server G1GC for JDK 25 (no G1PeriodicGCInterval or Remark heap-shrinking trap, IHOP 25 + Adaptive IHOP,
+          MaxTenuringThreshold=1, 30-40% young gen, 16M regions, 15% reserve, SurvivorRatio=32, AlwaysPreTouch,
+          768m CodeCache & MetaspaceSize, StringDeduplication, SoftRefLRU=10, Netty arena caps + noNative, AOT OFF).
+  g1fixed The same tuned server G1GC flags with fixed heap Xms = Xmx and pre-touched memory (recommended G1 fallback).
+Every profile adds -Dneoforge.readTimeout=300 (slow first chunk on a 600-mod server). Measured results are in
 documentation/PERFORMANCE.md.
 
 Java 25+ -XX:+UseCompactObjectHeaders (JEP 519) is disabled on G1 to avoid a Temurin 25.0.5.1+2-LTS G1GC
@@ -30,12 +31,27 @@ try:
 except (OSError, ValueError, TypeError):
     DEFAULT_JAVA_MAJOR = 25
 
+DEFAULT_SERVER_PROFILE = "zgc"
+DEFAULT_SERVER_XMS = 8
+DEFAULT_SERVER_XMX = 12
+
+# Client G1GC base (kept in step with launcher/Services/MinecraftLaunchService.cs).
 G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100", "-XX:+UnlockExperimentalVMOptions",
       "-XX:+DisableExplicitGC", "-XX:G1NewSizePercent=20", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M",
       "-XX:G1ReservePercent=12", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
       "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP", "-XX:G1MixedGCLiveThresholdPercent=90",
       "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16", "-XX:+PerfDisableSharedMem",
       "-XX:MaxTenuringThreshold=4"]
+# Dedicated-server tuned G1GC fallback for JDK 25: removes G1PeriodicGCInterval=60000 and Min/MaxHeapFreeRatio
+# shrinking (which trapped live 600-mod committed heap at 5.3 GB / 12 GB, causing 145+ CMCs and 372.84 ms Remark
+# pauses), pre-touches memory, lowers MaxTenuringThreshold to 1, and starts Adaptive IHOP at 25%.
+SERVER_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMillis=100",
+             "-XX:+UnlockExperimentalVMOptions", "-XX:+DisableExplicitGC", "-XX:+AlwaysPreTouch",
+             "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M",
+             "-XX:G1ReservePercent=15", "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
+             "-XX:InitiatingHeapOccupancyPercent=25", "-XX:+G1UseAdaptiveIHOP",
+             "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5",
+             "-XX:SurvivorRatio=32", "-XX:+PerfDisableSharedMem", "-XX:MaxTenuringThreshold=1"]
 # Avoid CodeCache GC Threshold pauses (default 240M overflows; 512M still hit thresholds twice in 5 min) and
 # early boot Metadata GC churn (steady-state server Metaspace is ~690 MB; MetaspaceSize only raises the first-GC
 # threshold, not reserved RAM).
@@ -90,33 +106,53 @@ def version_args(major):
     return [AOT_OFF] if major and major >= 25 else []
 
 
-def server_args(profile="g1", xms_gb=6, xmx_gb=8, major=DEFAULT_JAVA_MAJOR):
-    return _server_args(profile, xms_gb, xmx_gb, major) + version_args(major)
+def zgc_soft_max_heap_gb(xms_gb, xmx_gb):
+    """Recommended -XX:SoftMaxHeapSize in GB for Generational ZGC when xms < xmx (e.g. 8G/12G -> 10G)."""
+    if xms_gb >= xmx_gb:
+        return None
+    if xmx_gb - xms_gb >= 3:
+        return max(xms_gb, xmx_gb - 2)
+    return (xms_gb + xmx_gb) // 2
 
 
-def _server_args(profile, xms_gb, xmx_gb, major=DEFAULT_JAVA_MAJOR):
+def server_args(
+    profile=DEFAULT_SERVER_PROFILE,
+    xms_gb=DEFAULT_SERVER_XMS,
+    xmx_gb=DEFAULT_SERVER_XMX,
+    major=DEFAULT_JAVA_MAJOR,
+    soft_max_gb=None,
+):
+    return _server_args(profile, xms_gb, xmx_gb, major, soft_max_gb) + version_args(major)
+
+
+def _server_args(profile, xms_gb, xmx_gb, major=DEFAULT_JAVA_MAJOR, soft_max_gb=None):
     xms_gb = min(xms_gb, xmx_gb)
     if profile == "plain":
         return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + COMMON
     if profile == "g1":
-        # Tuned from gc.log.1/gc.log.0 on MC 26.4 / Temurin 25: MinHeapFreeRatio=30 / MaxHeapFreeRatio=80 with
-        # -Xms6G (clamped to -Xmx) keeps committed heap from stalling right at IHOP=65 (+ Adaptive IHOP),
-        # while 60s periodic GC + SoftRefLRU=10 + Netty arena caps/noNative bound idle and off-heap RAM.
-        return ([f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + NETTY_SERVER
-                + ["-XX:+UseStringDeduplication", "-XX:G1PeriodicGCInterval=60000",
-                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + [GC_LOG] + COMMON)
+        # Tuned JDK 25 dedicated-server G1GC: removes G1PeriodicGCInterval=60000 and Min/MaxHeapFreeRatio
+        # shrinking so committed heap never stalls at 5.3 GB / 12 GB, with AlwaysPreTouch, IHOP=25 + Adaptive IHOP,
+        # MaxTenuringThreshold=1, and 30-40% young gen.
+        return ([f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + SERVER_G1 + SERVER_RUNTIME + NETTY_SERVER
+                + ["-XX:+UseStringDeduplication", "-XX:SoftRefLRUPolicyMSPerMB=10", GC_LOG] + COMMON)
     if profile == "g1fixed":
-        return ([f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + G1 + SERVER_RUNTIME + NETTY_SERVER
-                + ["-XX:+UseStringDeduplication", "-XX:+AlwaysPreTouch"] + COMMON)
+        return ([f"-Xms{xmx_gb}G", f"-Xmx{xmx_gb}G"] + SERVER_G1 + SERVER_RUNTIME + NETTY_SERVER
+                + ["-XX:+UseStringDeduplication", "-XX:SoftRefLRUPolicyMSPerMB=10", GC_LOG] + COMMON)
     if profile == "zgc":
-        zgc = ["-XX:+UseZGC", "-XX:ZUncommitDelay=30", "-XX:+UseStringDeduplication",
-               "-XX:SoftRefLRUPolicyMSPerMB=10"]
+        # Generational ZGC (default and only ZGC mode in JDK 24+; JDK 21-23 needs -XX:+ZGenerational):
+        # eliminates 372.84 ms G1 Remark pauses, JNI pinned-region evacuation failures, and humongous CMC thrash.
+        zgc = ["-XX:+UseZGC"]
         if major and major < 24:
-            zgc.insert(1, "-XX:+ZGenerational")
+            zgc.append("-XX:+ZGenerational")
+        soft = soft_max_gb if soft_max_gb is not None else zgc_soft_max_heap_gb(xms_gb, xmx_gb)
+        if soft is not None and xms_gb <= soft < xmx_gb:
+            zgc.append(f"-XX:SoftMaxHeapSize={soft}G")
+        zgc += ["-XX:+AlwaysPreTouch", "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
+                "-XX:+UseStringDeduplication"]
         if major and major >= 25:
             zgc.append(COMPACT_HEADERS)
-        return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + zgc + [
-                "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem"] + SERVER_RUNTIME + NETTY_SERVER + COMMON
+        zgc += ["-XX:ZUncommitDelay=30", "-XX:SoftRefLRUPolicyMSPerMB=10"]
+        return [f"-Xms{xms_gb}G", f"-Xmx{xmx_gb}G"] + zgc + SERVER_RUNTIME + NETTY_SERVER + [GC_LOG] + COMMON
     raise ValueError("unknown JVM profile " + profile)
 
 
@@ -142,15 +178,22 @@ def client_args(major=DEFAULT_JAVA_MAJOR):
                   "-XX:SoftRefLRUPolicyMSPerMB=10"] + SHRINK + version_args(major)
 
 
-def user_jvm_args_text(profile="g1", xms_gb=6, xmx_gb=8, major=DEFAULT_JAVA_MAJOR):
-    return "\n".join(server_args(profile, xms_gb, xmx_gb, major)) + "\n"
+def user_jvm_args_text(
+    profile=DEFAULT_SERVER_PROFILE,
+    xms_gb=DEFAULT_SERVER_XMS,
+    xmx_gb=DEFAULT_SERVER_XMX,
+    major=DEFAULT_JAVA_MAJOR,
+    soft_max_gb=None,
+):
+    return "\n".join(server_args(profile, xms_gb, xmx_gb, major, soft_max_gb)) + "\n"
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--profile", default="g1")
-    ap.add_argument("--xms", type=int, default=6)
-    ap.add_argument("--xmx", type=int, default=8)
+    ap.add_argument("--profile", default=DEFAULT_SERVER_PROFILE)
+    ap.add_argument("--xms", type=int, default=DEFAULT_SERVER_XMS)
+    ap.add_argument("--xmx", type=int, default=DEFAULT_SERVER_XMX)
+    ap.add_argument("--soft-max", type=int, default=None, help="Optional ZGC -XX:SoftMaxHeapSize in GB")
     ap.add_argument("--java-major", type=int, default=DEFAULT_JAVA_MAJOR, help="Java major version the server will run on")
     a = ap.parse_args()
-    print(user_jvm_args_text(a.profile, a.xms, a.xmx, a.java_major), end="")
+    print(user_jvm_args_text(a.profile, a.xms, a.xmx, a.java_major, a.soft_max), end="")

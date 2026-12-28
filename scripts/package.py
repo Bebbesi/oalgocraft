@@ -17,7 +17,8 @@ JAVA_VERSION = int(PLATFORM["java"])
 SERVER_PROPERTIES = (
     "# OalgoCraft defaults. allow-flight must stay true: jetpacks, spells and dimension teleports\n"
     "# otherwise get players kicked with 'Flying is not enabled on this server'.\n"
-    f"allow-flight=true\nmotd=OalgoCraft {MC_VERSION}\nview-distance=10\nsimulation-distance=8\nspawn-protection=0\n"
+    f"allow-flight=true\nmotd=OalgoCraft {MC_VERSION}\nview-distance=12\nsimulation-distance=8\n"
+    "region-file-compression=lz4\nsync-chunk-writes=false\nspawn-protection=0\n"
     "# The first chunk generation after a start or /reload blocks the server thread for 30-50 s while Biolith resolves\n"
     "# the biome feature-order cycles between the worldgen mods; the vanilla 60 s watchdog crashed the test server once.\n"
     "max-tick-time=180000\n"
@@ -27,15 +28,20 @@ SERVER_PROPERTIES = (
     "difficulty=normal\n"
 )
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from jvm_flags import server_args  # noqa: E402
+from jvm_flags import (  # noqa: E402
+    DEFAULT_SERVER_PROFILE,
+    DEFAULT_SERVER_XMS,
+    DEFAULT_SERVER_XMX,
+    server_args,
+)
 
 SERVER_JVM_ARGS = (
-    "# OalgoCraft: 349 mods. -Xmx 8G is the minimum (10-12G recommended with multiple players). Starting at -Xms6G with\n"
-    "# IHOP=65 + Adaptive IHOP, MinHeapFreeRatio=30, MaxHeapFreeRatio=80, 768m CodeCache & MetaspaceSize,\n"
-    "# StringDeduplication, Netty arena caps + noNative, 60s periodic GC, and AOTMode=off\n"
-    "# avoids Remark/IHOP concurrent-mark thrashing and Windows Netty native-probe errors. See documentation/PERFORMANCE.md.\n"
+    "# OalgoCraft: 600-mod NeoForge 26.4 dedicated server. -Xmx 8G is the minimum (12G recommended with multiple players).\n"
+    "# JDK 25 Generational ZGC (-XX:+UseZGC, -Xms8G -Xmx12G, -XX:SoftMaxHeapSize=10G, -XX:+AlwaysPreTouch,\n"
+    "# CompactObjectHeaders, StringDeduplication, 768m CodeCache & MetaspaceSize, Netty arena caps + noNative, AOTMode=off)\n"
+    "# eliminates 370+ ms G1 Remark pauses and JNI pinned-region evacuation failures. See documentation/PERFORMANCE.md.\n"
     "# -Dneoforge.readTimeout=300: joining clients can spend minutes building JEI; it avoids spurious kicks.\n"
-    + "\n".join(server_args("g1", 6, 8, major=JAVA_VERSION)) + "\n"
+    + "\n".join(server_args(DEFAULT_SERVER_PROFILE, DEFAULT_SERVER_XMS, DEFAULT_SERVER_XMX, major=JAVA_VERSION)) + "\n"
 )
 RUNTIME_DIRS = ("config", "defaultconfigs", "kubejs", "quests", "scripts", "documentation")
 CUSTOM_JARS = (
