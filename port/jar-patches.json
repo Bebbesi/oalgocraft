@@ -14996,6 +14996,20 @@
         "{mods}/C1-LowCode-Compat-Suite-26.4.jar",
         "{mods}/R5-LowCode-Compat-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_leaves_fallingleaves_26_4.py",
+      "jars": [
+        "ClientQoL-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ClientQoL-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ClientQoL-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
