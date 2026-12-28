@@ -66,6 +66,73 @@ public sealed class MinecraftLaunchService
         "-XX:+UseStringDeduplication"
     };
 
+    // Lean G1 profile for Potato Mode (4 GB RAM / Intel UHD laptops): minimizes Metaspace, CodeCache, DirectMemory,
+    // Netty buffers, and background threads, while aggressively returning unused heap and evicting soft caches.
+    private static readonly string[] PotatoGcFlags =
+    {
+        "-XX:+UseG1GC",
+        "-XX:+ParallelRefProcEnabled",
+        "-XX:MaxGCPauseMillis=50",
+        "-XX:+UseStringDeduplication",
+        "-XX:MinHeapFreeRatio=15",
+        "-XX:MaxHeapFreeRatio=35",
+        "-XX:G1PeriodicGCInterval=15000",
+        "-XX:+DisableExplicitGC",
+        "-XX:+PerfDisableSharedMem",
+        "-XX:ReservedCodeCacheSize=320m",
+        "-XX:MetaspaceSize=256m",
+        "-XX:MaxDirectMemorySize=512m",
+        "-XX:SoftRefLRUPolicyMSPerMB=1",
+        "-XX:ConcGCThreads=1",
+        "-XX:CICompilerCount=2",
+        "-Dmax.bg.threads=1",
+        "-Dio.netty.transport.noNative=true",
+        "-Dio.netty.allocator.maxOrder=8",
+        "-Dio.netty.allocator.numHeapArenas=1",
+        "-Dio.netty.allocator.numDirectArenas=1",
+        "-Dio.netty.recycler.maxCapacityPerThread=512",
+        "-Dio.netty.allocator.useCacheForAllThreads=false",
+        "-Doalgocraft.potato=true"
+    };
+
+    /// <summary>
+    /// Computes the <c>-Xms</c> and <c>-Xmx</c> arguments for the game process.
+    /// In Potato Mode, automatically caps heap in megabytes so 4 GB (3.75 GB usable) PCs leave headroom for
+    /// Windows, JVM native memory, and shared Intel UHD graphics without swap-thrashing.
+    /// </summary>
+    internal static (string XmsArg, string XmxArg) ComputeMemoryArgs(
+        int configuredMemoryGb, bool potatoMode, long totalAvailableMemoryBytes)
+    {
+        if (!potatoMode)
+        {
+            const int xmsCap = 2;
+            var xmsGb = Math.Min(xmsCap, Math.Max(1, configuredMemoryGb));
+            return ($"-Xms{xmsGb}G", $"-Xmx{configuredMemoryGb}G");
+        }
+
+        var totalMb = (int)(totalAvailableMemoryBytes / (1024L * 1024));
+        var configuredMb = Math.Max(1536, configuredMemoryGb * 1024);
+        int xmxMb;
+        if (totalMb <= 5120)
+        {
+            // 4 GB class machine (e.g. 3840 MB usable): leave ~1280 MB for OS + native/GPU, floor 1536 MB.
+            xmxMb = Math.Clamp(totalMb - 1280, 1536, Math.Min(configuredMb, 2560));
+        }
+        else if (totalMb <= 9216)
+        {
+            // 6-8 GB class machine in Potato Mode: cap at 4096 MB to keep memory lean.
+            xmxMb = Math.Min(configuredMb, 4096);
+        }
+        else
+        {
+            // Larger host with Potato Mode enabled: cap at 6144 MB.
+            xmxMb = Math.Min(configuredMb, 6144);
+        }
+
+        var xmsMb = Math.Min(512, xmxMb);
+        return ($"-Xms{xmsMb}M", $"-Xmx{xmxMb}M");
+    }
+
     /// <summary>The JVM flags for a collector using the current host's RAM and logical processor count.</summary>
     internal static IReadOnlyList<string> GcFlags(GarbageCollector collector) =>
         GcFlags(collector, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes, Environment.ProcessorCount);
@@ -139,6 +206,7 @@ public sealed class MinecraftLaunchService
         if (!IsTrackedGameRunning())
         {
             DiskMaintenanceService.CleanPreLaunch(Paths.ClientRoot, Paths.GameDirectory, Paths.Platform.NeoForge);
+            PotatoModeService.ApplyAll(Paths.GameDirectory, LauncherSettings.PotatoMode);
             ShaderConflictGuard.MoveConflictingIrisToBackup(Path.Combine(Paths.GameDirectory, "mods"));
         }
 
@@ -327,18 +395,19 @@ public sealed class MinecraftLaunchService
         };
 
         var javaMajor = JavaMajorVersion(javaPath);
-        var collector = LauncherSettings.GarbageCollector;
-        var collectorFlags = BuildCollectorFlags(collector, javaMajor);
-        if (collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, collectorFlags))
+        var potatoMode = LauncherSettings.PotatoMode;
+        var collector = potatoMode ? GarbageCollector.G1 : LauncherSettings.GarbageCollector;
+        var totalMemoryBytes = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
+        var collectorFlags = BuildCollectorFlags(collector, javaMajor, totalMemoryBytes, Environment.ProcessorCount, potatoMode);
+        if (!potatoMode && collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, collectorFlags))
         {
             collector = GarbageCollector.G1; // e.g. Shenandoah on a Java build without it
-            collectorFlags = BuildCollectorFlags(collector, javaMajor);
+            collectorFlags = BuildCollectorFlags(collector, javaMajor, totalMemoryBytes, Environment.ProcessorCount, potatoMode: false);
         }
-        // G1/ZGC/Shenandoah never uncommit below -Xms, so capping -Xms at 2G lets idle heap return to Windows.
-        const int xmsCap = 2;
-        var xmsGb = Math.Min(xmsCap, Math.Max(1, LauncherSettings.MemoryGb));
-        startInfo.ArgumentList.Add($"-Xms{xmsGb}G");
-        startInfo.ArgumentList.Add($"-Xmx{LauncherSettings.MemoryGb}G"); // chosen in the launcher (host-RAM-aware default)
+        // G1/ZGC/Shenandoah never uncommit below -Xms; Potato Mode further caps -Xmx in MB for 4 GB PCs.
+        var (xmsArg, xmxArg) = ComputeMemoryArgs(LauncherSettings.MemoryGb, potatoMode, totalMemoryBytes);
+        startInfo.ArgumentList.Add(xmsArg);
+        startInfo.ArgumentList.Add(xmxArg);
         foreach (var flag in collectorFlags)
             startInfo.ArgumentList.Add(flag);
         // NeoForge's early loading window reads this before Default Options has copied options.txt, so without it the
@@ -380,8 +449,11 @@ public sealed class MinecraftLaunchService
         BuildCollectorFlags(collector, javaMajor, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes, Environment.ProcessorCount);
 
     internal static IReadOnlyList<string> BuildCollectorFlags(
-        GarbageCollector collector, int javaMajor, long totalAvailableMemoryBytes, int processorCount)
+        GarbageCollector collector, int javaMajor, long totalAvailableMemoryBytes, int processorCount, bool potatoMode = false)
     {
+        if (potatoMode)
+            return PotatoGcFlags;
+
         var flags = new List<string>(GcFlags(collector, totalAvailableMemoryBytes, processorCount));
         // JEP 519 (-XX:+UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+ (intentionally omitted on
         // G1 to avoid a Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfault under modded heap load).

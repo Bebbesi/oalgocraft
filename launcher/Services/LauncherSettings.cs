@@ -71,6 +71,16 @@ public static class LauncherSettings
     }
 
     /// <summary>
+    /// Ultra-low-end mode ("Potato Mode"): strips non-essential visual/LOD/shader mods, disables Realistic Leaves
+    /// and animations, lowers render distance, and uses a 4 GB-safe JVM memory & GC profile.
+    /// </summary>
+    public static bool PotatoMode
+    {
+        get => Read()["potatoMode"] is JsonValue value && value.TryGetValue(out bool enabled) && enabled;
+        set => Write("potatoMode", JsonValue.Create(value));
+    }
+
+    /// <summary>
     /// The folder the player chose for the game (Minecraft, NeoForge, the pack, worlds), or null for the default
     /// %LOCALAPPDATA%\OalgoCraft. Only a full local path counts; anything else falls back to the default.
     /// </summary>

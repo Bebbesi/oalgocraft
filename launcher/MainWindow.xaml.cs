@@ -78,6 +78,8 @@ public partial class MainWindow : Window
         MemorySlider.Minimum = LauncherSettings.MinMemoryGb;
         MemorySlider.Maximum = LauncherSettings.MaxMemoryGb;
         MemorySlider.Value = LauncherSettings.MemoryGb;
+        PotatoModeCheckBox.IsChecked = LauncherSettings.PotatoMode;
+        _potatoReady = true;
         ShowMemory();
         _memoryReady = true;
         ShowGarbageCollector();
@@ -998,20 +1000,61 @@ public partial class MainWindow : Window
         ShowMemory();
     }
 
-    private void ShowMemory() => MemorySlider.Tag = $"Memory: {(int)MemorySlider.Value} GB";
+    private void ShowMemory()
+    {
+        if (LauncherSettings.PotatoMode)
+        {
+            var (_, xmxArg) = MinecraftLaunchService.ComputeMemoryArgs(
+                LauncherSettings.MemoryGb, potatoMode: true, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);
+            var maxLabel = xmxArg.StartsWith("-Xmx", StringComparison.Ordinal) ? xmxArg[4..] : xmxArg;
+            MemorySlider.Tag = $"Memory: {maxLabel} (Potato Mode)";
+            MemoryHintText.Text = "Potato Mode active: RAM, GC, mods & video auto-tuned for low-end PCs";
+        }
+        else
+        {
+            MemorySlider.Tag = $"Memory: {(int)MemorySlider.Value} GB";
+            MemoryHintText.Text = "Recommended: 8–10 GB (10–12 GB SP)";
+        }
+    }
+
+    // ------------------------------------------------------------------ potato mode
+
+    private bool _potatoReady;
+
+    private void PotatoModeCheckBox_Changed(object sender, RoutedEventArgs e)
+    {
+        if (!_potatoReady)
+            return;
+        var enabled = PotatoModeCheckBox.IsChecked == true;
+        LauncherSettings.PotatoMode = enabled;
+        if (_gameProcess is null && Directory.Exists(_launchService.Paths.GameDirectory))
+        {
+            PotatoModeService.ApplyAll(_launchService.Paths.GameDirectory, enabled);
+            CheckPack();
+            if (_modUpdates.RefreshLocalDiff() is { } refreshedDiff)
+                UpdateModStatusIndicator(refreshedDiff);
+        }
+        ShowMemory();
+        ShowGarbageCollector();
+        UpdateButtons();
+    }
 
     // ------------------------------------------------------------------ garbage collector
     // Each click moves to the next collector, like a Minecraft options button; it applies from the next start.
 
     private void GcButton_Click(object sender, RoutedEventArgs e)
     {
+        if (LauncherSettings.PotatoMode)
+            return;
         var all = Enum.GetValues<GarbageCollector>();
         LauncherSettings.GarbageCollector = all[(Array.IndexOf(all, LauncherSettings.GarbageCollector) + 1) % all.Length];
         ShowGarbageCollector();
     }
 
     private void ShowGarbageCollector() =>
-        GcButton.Content = $"Garbage collector: {MinecraftLaunchService.GcName(LauncherSettings.GarbageCollector)}";
+        GcButton.Content = LauncherSettings.PotatoMode
+            ? "Garbage collector: G1 (Potato Mode)"
+            : $"Garbage collector: {MinecraftLaunchService.GcName(LauncherSettings.GarbageCollector)}";
 
     // ------------------------------------------------------------------ game folder
     // An installed launcher keeps the game in %LOCALAPPDATA%\OalgoCraft unless the player picks another folder here.
@@ -1106,7 +1149,7 @@ public partial class MainWindow : Window
         {
             _launchService.VerifyPack();
             var mods = Directory.EnumerateFiles(Path.Combine(_launchService.Paths.GameDirectory, "mods"), "*.jar").Count();
-            PackText.Text = $"{mods} mods · local pack";
+            PackText.Text = LauncherSettings.PotatoMode ? $"{mods} mods · potato mode" : $"{mods} mods · local pack";
             _readyText = "";
             SetStatus(_readyText);
         }
@@ -1144,8 +1187,9 @@ public partial class MainWindow : Window
         CustomModsButton.IsEnabled = open;
         ModUpdateLinkButton.IsEnabled = open;
         FilesButton.IsEnabled = _accessGranted;
-        MemorySlider.IsEnabled = usable;
-        GcButton.IsEnabled = usable;
+        MemorySlider.IsEnabled = usable && !LauncherSettings.PotatoMode;
+        GcButton.IsEnabled = usable && !LauncherSettings.PotatoMode;
+        PotatoModeCheckBox.IsEnabled = open;
         ChangeFolderButton.IsEnabled = open;
         AccountActionButton.IsEnabled = usable;
         LauncherLogoutButton.IsEnabled = idle;

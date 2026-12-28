@@ -465,13 +465,14 @@ public sealed class ModUpdateService : IDisposable
     {
         var manifestMods = PackSyncService.LoadInstalledMods(gameDirectory);
         var modsDir = Path.Combine(gameDirectory, "mods");
-        return ComputeDiff(modsDir, manifestMods, remoteMods);
+        return ComputeDiff(modsDir, manifestMods, remoteMods, LauncherSettings.PotatoMode);
     }
 
     internal static ModUpdateDiff ComputeDiff(
         string modsDirectory,
         IReadOnlyDictionary<string, string> manifestMods,
-        IReadOnlyList<RemoteMod> remoteMods)
+        IReadOnlyList<RemoteMod> remoteMods,
+        bool potatoMode = false)
     {
         var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(modsDirectory);
         var allPlainByName = new Dictionary<string, RemoteMod>(StringComparer.OrdinalIgnoreCase);
@@ -481,7 +482,8 @@ public sealed class ModUpdateService : IDisposable
             if (!PackSyncService.IsPlainJarName(mod.Name))
                 continue;
             allPlainByName[mod.Name] = mod;
-            if (!ShaderConflictGuard.ShouldExcludeRemoteMod(mod.Name, radianteInstalled))
+            if (!ShaderConflictGuard.ShouldExcludeRemoteMod(mod.Name, radianteInstalled) &&
+                !PotatoModeService.ShouldExcludeRemoteMod(mod.Name, potatoMode))
                 wantedByName[mod.Name] = mod;
         }
 
@@ -524,7 +526,8 @@ public sealed class ModUpdateService : IDisposable
         {
             if (!PackSyncService.IsPlainJarName(trackedName) ||
                 wantedByName.ContainsKey(trackedName) ||
-                ShaderConflictGuard.ShouldExcludeRemoteMod(trackedName, radianteInstalled))
+                ShaderConflictGuard.ShouldExcludeRemoteMod(trackedName, radianteInstalled) ||
+                PotatoModeService.ShouldExcludeRemoteMod(trackedName, potatoMode))
                 continue;
             if (File.Exists(Path.Combine(modsDirectory, trackedName)))
                 removed.Add(trackedName);

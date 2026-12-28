@@ -41,6 +41,11 @@ public sealed class PackSyncService : IDisposable
     /// <summary>Optional sink for shader conflict guard logs; defaults to <see cref="LauncherUpdater.Log"/>.</summary>
     internal Action<string>? ShaderGuardLog { get; init; }
 
+    /// <summary>Overrides <see cref="LauncherSettings.PotatoMode"/> in tests; null uses the saved launcher setting.</summary>
+    internal bool? PotatoModeOverride { get; init; }
+
+    private bool IsPotatoMode => PotatoModeOverride ?? LauncherSettings.PotatoMode;
+
     private readonly LauncherPaths _paths;
     private readonly HttpClient _http;
     private readonly GitHubReleaseClient _releaseClient;
@@ -131,15 +136,19 @@ public sealed class PackSyncService : IDisposable
             RetryPendingReleaseDeletes(manifest);
         }
 
+        var potatoMode = IsPotatoMode;
+
         // Targeted, idempotent migration for existing DistantHorizons.toml files preserved by UserSettingsGuard.
         const string dhRelativePath = "config/DistantHorizons.toml";
-        if (!InLinkedFolder(GameDirectory, dhRelativePath))
+        if (!potatoMode && !InLinkedFolder(GameDirectory, dhRelativePath))
             DistantHorizonsConfigMigration.MigrateFile(SafePath(GameDirectory, dhRelativePath) ?? "");
 
         // One-time, non-destructive migration for existing options.txt files preserved by UserSettingsGuard:
         // enables bundled Better-Leaves / OalgoCraft-UI resource packs and MC 26.4's cutoutLeaves:true.
+        // Skipped in Potato Mode (which intentionally removes Better-Leaves and sets cutoutLeaves:false).
         const string optionsRelativePath = "options.txt";
-        if (manifest.OptionsMigrationVersion < OptionsTxtMigration.CurrentVersion &&
+        if (!potatoMode &&
+            manifest.OptionsMigrationVersion < OptionsTxtMigration.CurrentVersion &&
             !InLinkedFolder(GameDirectory, optionsRelativePath))
         {
             var optionsPath = SafePath(GameDirectory, optionsRelativePath);
@@ -208,6 +217,8 @@ public sealed class PackSyncService : IDisposable
                     done.Add($"{removed} old mod{(removed == 1 ? "" : "s")} removed");
             }
         }
+
+        PotatoModeService.ApplyAll(GameDirectory, potatoMode, ShaderGuardLog);
 
         TryDeleteDirectory(DownloadDirectory);
         var summary = done.Count == 0
@@ -366,6 +377,7 @@ public sealed class PackSyncService : IDisposable
         var installedSet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         var gameRoot = Path.GetFullPath(GameDirectory);
         var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
+        var potatoMode = IsPotatoMode;
         foreach (var entry in zip.Entries)
         {
             ct.ThrowIfCancellationRequested();
@@ -384,9 +396,13 @@ public sealed class PackSyncService : IDisposable
             var relative = Path.GetRelativePath(gameRoot, destination).Replace('\\', '/');
             if (string.Equals(relative, ManifestName, StringComparison.OrdinalIgnoreCase))
                 continue;
-            if (radianteInstalled && relative.StartsWith("mods/", StringComparison.OrdinalIgnoreCase) &&
-                ShaderConflictGuard.IsIrisJar(Path.GetFileName(relative)))
-                continue;
+            if (relative.StartsWith("mods/", StringComparison.OrdinalIgnoreCase))
+            {
+                var jarName = Path.GetFileName(relative);
+                if ((radianteInstalled && ShaderConflictGuard.IsIrisJar(jarName)) ||
+                    PotatoModeService.ShouldExcludeRemoteMod(jarName, potatoMode))
+                    continue;
+            }
             if (InLinkedFolder(gameRoot, relative) ||
                 (File.Exists(destination) && File.GetAttributes(destination).HasFlag(FileAttributes.ReparsePoint)))
                 continue; // a developer's copy links kubejs/ etc. to the repository: never write through that link
@@ -426,6 +442,16 @@ public sealed class PackSyncService : IDisposable
     {
         Directory.CreateDirectory(ModsDirectory);
         CleanOrphanedPartFiles(ModsDirectory);
+        var potatoMode = IsPotatoMode;
+        var movedPotato = PotatoModeService.ApplyModsState(ModsDirectory, potatoMode, ShaderGuardLog);
+        if (potatoMode)
+        {
+            foreach (var movedName in movedPotato)
+            {
+                manifest.Mods.Remove(movedName);
+                sessionDownloaded.Remove(movedName);
+            }
+        }
         var movedIris = ShaderConflictGuard.MoveConflictingIrisToBackup(ModsDirectory, ShaderGuardLog);
         foreach (var movedName in movedIris)
         {
@@ -434,7 +460,9 @@ public sealed class PackSyncService : IDisposable
         }
         var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
         var wanted = mods.Where(m =>
-            IsPlainJarName(m.Name) && !ShaderConflictGuard.ShouldExcludeRemoteMod(m.Name, radianteInstalled))
+            IsPlainJarName(m.Name) &&
+            !ShaderConflictGuard.ShouldExcludeRemoteMod(m.Name, radianteInstalled) &&
+            !PotatoModeService.ShouldExcludeRemoteMod(m.Name, potatoMode))
             .DistinctBy(m => m.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
         var toFetch = wanted.Where(m =>
@@ -492,7 +520,8 @@ public sealed class PackSyncService : IDisposable
         var removed = 0;
         foreach (var gone in manifest.Mods.Keys.Where(n => !names.Contains(n)).ToList())
         {
-            if (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled))
+            if (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled) ||
+                PotatoModeService.ShouldExcludeRemoteMod(gone, potatoMode))
             {
                 manifest.Mods.Remove(gone);
                 sessionDownloaded.Remove(gone);
