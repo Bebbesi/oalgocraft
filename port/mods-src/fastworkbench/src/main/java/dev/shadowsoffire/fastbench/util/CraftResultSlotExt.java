@@ -89,8 +89,21 @@ public class CraftResultSlotExt extends ResultSlot {
                                 this.craftSlots.setItem(realIdx, remainder);
                             }
                             else if (ItemStack.isSameItemSameComponents(current, remainder)) {
-                                remainder.grow(current.getCount());
-                                this.craftSlots.setItem(realIdx, remainder);
+                                int maxStack = Math.min(current.getMaxStackSize(), this.craftSlots.getMaxStackSize(current));
+                                int mergeCount = computeRemainderGridMergeCount(current.getCount(), remainder.getCount(), maxStack);
+                                if (mergeCount == remainder.getCount()) {
+                                    remainder.grow(current.getCount());
+                                    this.craftSlots.setItem(realIdx, remainder);
+                                } else {
+                                    if (mergeCount > 0) {
+                                        current.grow(mergeCount);
+                                        this.craftSlots.setItem(realIdx, current);
+                                        remainder.shrink(mergeCount);
+                                    }
+                                    if (!remainder.isEmpty() && !this.player.getInventory().add(remainder)) {
+                                        this.player.drop(remainder, false, net.minecraft.util.Prediction.PREDICTED);
+                                    }
+                                }
                             }
                             else if (!this.player.getInventory().add(remainder)) {
                                 this.player.drop(remainder, false, net.minecraft.util.Prediction.PREDICTED);
@@ -102,6 +115,18 @@ public class CraftResultSlotExt extends ResultSlot {
         } finally {
             CommonHooks.setCraftingPlayer(prevCraftingPlayer);
         }
+    }
+
+    /**
+     * Computes how many items from a crafting remainder stack can legally merge into an existing
+     * crafting grid stack without exceeding {@code maxStackSize}.
+     */
+    static int computeRemainderGridMergeCount(int currentCount, int remainderCount, int maxStackSize) {
+        int safeCurrent = Math.max(0, currentCount);
+        int safeRemainder = Math.max(0, remainderCount);
+        int safeMax = Math.max(1, maxStackSize);
+        int space = Math.max(0, safeMax - safeCurrent);
+        return Math.min(safeRemainder, space);
     }
 
     @Override

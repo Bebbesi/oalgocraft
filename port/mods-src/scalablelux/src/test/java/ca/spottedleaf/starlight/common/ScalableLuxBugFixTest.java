@@ -1,9 +1,11 @@
 package ca.spottedleaf.starlight.common;
 
+import ca.spottedleaf.starlight.common.config.Config;
 import ca.spottedleaf.starlight.common.light.SWMRNibbleArray;
 import ca.spottedleaf.starlight.common.light.StarLightInterface;
 import ca.spottedleaf.starlight.common.light.vanillainterface.BaseLevelLightEngineVanillaInterface;
 import ca.spottedleaf.starlight.common.util.CoordinateUtils;
+import ca.spottedleaf.starlight.interndep.flowsched.structs.SimpleObjectPool;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.SectionPos;
 import net.minecraft.world.level.BlockGetter;
@@ -14,11 +16,17 @@ import net.minecraft.world.level.chunk.DataLayer;
 import net.minecraft.world.level.chunk.LightChunk;
 import net.minecraft.world.level.chunk.LightChunkGetter;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.lang.reflect.Method;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Properties;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -182,11 +190,7 @@ class ScalableLuxBugFixTest {
                 start.await();
                 for (int i = 0; i < 500; i++) {
                     if (!queue.isEmpty()) {
-                        try {
-                            queue.takeTask(key);
-                        } catch (NullPointerException ignored) {
-                            // Another iteration may have already drained the single chunk key.
-                        }
+                        queue.takeTask(key);
                     }
                 }
             } catch (Throwable t) {
@@ -200,7 +204,82 @@ class ScalableLuxBugFixTest {
         consumer.join(TimeUnit.SECONDS.toMillis(5));
         assertFalse(producer.isAlive(), "Producer thread must finish within timeout");
         assertFalse(consumer.isAlive(), "Consumer thread must finish within timeout");
-        assertFalse(failed.get(), "Concurrent enqueue/isEmpty/take must not throw unexpected errors");
+        assertFalse(failed.get(), "Concurrent enqueue/isEmpty/take must not throw NPE or other errors");
+        assertNull(queue.takeTask(CoordinateUtils.getChunkKey(99, 99)),
+                "takeTask on missing key must return null instead of throwing NPE");
+    }
+
+    @Test
+    void configLoadsExistingPropertiesFileWithoutUnsupportedCreateOption(@TempDir Path tempDir) throws Exception {
+        Path propFile = tempDir.resolve("scalablelux.properties");
+        Files.writeString(propFile, "parallelism=4\n", StandardCharsets.UTF_8);
+
+        Properties loaded = assertDoesNotThrow(() -> Config.loadPropertiesFile(propFile));
+        assertEquals("4", loaded.getProperty("parallelism"));
+    }
+
+    @Test
+    void simpleObjectPoolInitializesBothPooledAndOversizedFallbackObjects() {
+        AtomicInteger initialized = new AtomicInteger();
+        SimpleObjectPool<AtomicBoolean> pool = new SimpleObjectPool<>(
+                p -> new AtomicBoolean(false),
+                obj -> {
+                    obj.set(true);
+                    initialized.incrementAndGet();
+                },
+                obj -> obj.set(false),
+                2
+        );
+
+        AtomicBoolean first = pool.alloc();
+        AtomicBoolean second = pool.alloc();
+        AtomicBoolean thirdOversized = pool.alloc();
+
+        assertTrue(first.get(), "First pooled object must be initialized");
+        assertTrue(second.get(), "Second pooled object must be initialized");
+        assertTrue(thirdOversized.get(), "Oversized fallback allocation must also run initializer");
+        assertEquals(3, initialized.get());
+
+        pool.release(first);
+        assertFalse(first.get(), "postRelease must reset returned object");
+    }
+
+    @Test
+    void threadedLightEngineAddsLightTicketInsideSynchronizedBlock() throws Exception {
+        try (var in = getClass().getClassLoader().getResourceAsStream(
+                "ca/spottedleaf/starlight/common/light/vanillainterface/ThreadedLevelLightEngineVanillaInterface.class")) {
+            assertNotNull(in, "ThreadedLevelLightEngineVanillaInterface.class must be readable");
+            AtomicInteger addTicketMonitorDepth = new AtomicInteger(-1);
+            new org.objectweb.asm.ClassReader(in.readAllBytes()).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if ("scalablelux$queueTaskForSection".equals(name)) {
+                        return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                            int depth = 0;
+
+                            @Override
+                            public void visitInsn(int opcode) {
+                                if (opcode == org.objectweb.asm.Opcodes.MONITORENTER) {
+                                    depth++;
+                                } else if (opcode == org.objectweb.asm.Opcodes.MONITOREXIT) {
+                                    depth = Math.max(0, depth - 1);
+                                }
+                            }
+
+                            @Override
+                            public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                                if ("addLightTicket".equals(mName)) {
+                                    addTicketMonitorDepth.set(depth);
+                                }
+                            }
+                        };
+                    }
+                    return null;
+                }
+            }, 0);
+            assertTrue(addTicketMonitorDepth.get() >= 1,
+                    "ChunkSystemHooks.addLightTicket must run inside synchronized(chunksBeingWorkedOn), observed depth=" + addTicketMonitorDepth.get());
+        }
     }
 
     @Test

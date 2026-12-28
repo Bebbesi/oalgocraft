@@ -11,6 +11,7 @@ import net.minecraft.util.Prediction;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.player.StackedItemContents;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
@@ -68,15 +69,15 @@ public class FastBenchUtil {
         }
 
         // Need to check if the output is empty, because if the recipe book is being used, the recipe will already be set.
-        if (oldRecipe != recipe || result.getItem(0).isEmpty() || (recipe == null && !result.getItem(0).isEmpty())) {
+        if (oldRecipe != recipe || (recipe != null && result.getItem(0).isEmpty()) || (recipe == null && !result.getItem(0).isEmpty())) {
             PacketDistributor.sendToPlayer(serverPlayer, new RecipePayload(itemstack));
             result.setItem(0, itemstack);
             result.setRecipeUsed(recipe);
         }
         else if (recipe != null) {
-            // https://github.com/Shadows-of-Fire/FastWorkbench/issues/72 - Some modded recipes may update the output and not mark themselves as special, moderately
-            // annoying but... bleh
-            if (recipe.value().isSpecial() || !recipe.value().getClass().getName().startsWith("net.minecraft") && !ItemStack.matches(itemstack, result.getItem(0))) {
+            // https://github.com/Shadows-of-Fire/FastWorkbench/issues/72 - Some modded or component-sensitive recipes
+            // may update the output stack without marking themselves special or changing the RecipeHolder instance.
+            if (recipe.value().isSpecial() || !ItemStack.matches(itemstack, result.getItem(0))) {
                 PacketDistributor.sendToPlayer(serverPlayer, new RecipePayload(itemstack));
                 result.setItem(0, itemstack);
                 result.setRecipeUsed(recipe);
@@ -108,6 +109,29 @@ public class FastBenchUtil {
         return handleShiftCraft(player, container, resultSlot, craftMatrix, craftResult, (menu, stack) -> !((AbstractContainerMenuInvoker) menu)._moveItemStackTo(stack, outStart, outEnd, true));
     }
 
+    static final int MAX_SHIFT_CRAFT_ITERATIONS = 4096;
+
+    static boolean shouldContinueShiftCraft(int beforeFingerprint, int afterFingerprint, int completedIterations) {
+        return beforeFingerprint != afterFingerprint && completedIterations < MAX_SHIFT_CRAFT_ITERATIONS;
+    }
+
+    static int gridStateFingerprint(CraftingContainer craftMatrix) {
+        int hash = 1;
+        int size = craftMatrix.getContainerSize();
+        for (int i = 0; i < size; i++) {
+            ItemStack stack = craftMatrix.getItem(i);
+            hash = 31 * hash + i;
+            if (stack.isEmpty()) {
+                hash = 31 * hash;
+            } else {
+                hash = 31 * hash + System.identityHashCode(stack.getItem());
+                hash = 31 * hash + stack.getCount();
+                hash = 31 * hash + stack.getComponentsPatch().hashCode();
+            }
+        }
+        return hash;
+    }
+
     public static ItemStack handleShiftCraft(Player player, AbstractContainerMenu container, Slot resultSlot, CraftingInventoryExt craftMatrix, ResultContainer craftResult, OutputMover mover) {
         ItemStack outputCopy = ItemStack.EMPTY;
 
@@ -115,6 +139,7 @@ public class FastBenchUtil {
             craftMatrix.checkChanges = false;
             try {
                 RecipeHolder<CraftingRecipe> recipe = (RecipeHolder<CraftingRecipe>) craftResult.getRecipeUsed();
+                int iterations = 0;
                 while (recipe != null) {
                     CraftingInput input = craftMatrix.asCraftInput();
                     if (!recipe.value().matches(input, player.level())) {
@@ -131,9 +156,11 @@ public class FastBenchUtil {
                     outputCopy = recipeOutput.copy();
 
                     if (!player.level().isClientSide() && mover.merge(container, recipeOutput)) {
-                        return ItemStack.EMPTY;
+                        outputCopy = ItemStack.EMPTY;
+                        break;
                     }
 
+                    int beforeGrid = gridStateFingerprint(craftMatrix);
                     if (resultSlot instanceof ResultSlot rs) {
                         rs.removeCount += outputCopy.getCount();
                     }
@@ -141,6 +168,10 @@ public class FastBenchUtil {
                     resultSlot.onTake(player, outputCopy);
                     if (!player.level().isClientSide() && !recipeOutput.isEmpty()) {
                         player.drop(recipeOutput, false, Prediction.PREDICTED);
+                        break;
+                    }
+                    int afterGrid = gridStateFingerprint(craftMatrix);
+                    if (!shouldContinueShiftCraft(beforeGrid, afterGrid, ++iterations)) {
                         break;
                     }
                 }

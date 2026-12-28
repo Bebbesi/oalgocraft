@@ -117,7 +117,15 @@ public final class ContainerAgeLock {
             return true;
         }
         ItemStack item = slot.getItem();
-        return !item.isEmpty() && !slot.mayPlace(ItemStack.EMPTY) && !slot.mayPlace(item);
+        return isOutputSlotByPlacement(item.isEmpty(), slot.mayPlace(item));
+    }
+
+    /**
+     * Pure placement-based fallback for modded output slots whose {@code mayPlace(ItemStack.EMPTY)}
+     * may return {@code true} while rejecting non-empty items.
+     */
+    static boolean isOutputSlotByPlacement(boolean itemEmpty, boolean mayPlaceItem) {
+        return !itemEmpty && !mayPlaceItem;
     }
 
     public static boolean shouldCancelClick(

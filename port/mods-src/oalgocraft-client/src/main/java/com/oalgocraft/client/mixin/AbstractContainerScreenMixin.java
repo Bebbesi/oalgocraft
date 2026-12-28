@@ -169,6 +169,8 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
             Slot slot = slots.get(i);
             hash = 31 * hash + slot.x;
             hash = 31 * hash + slot.y;
+            hash = 31 * hash + (slot.isActive() ? 1 : 0);
+            hash = 31 * hash + System.identityHashCode(slot);
         }
         return hash;
     }

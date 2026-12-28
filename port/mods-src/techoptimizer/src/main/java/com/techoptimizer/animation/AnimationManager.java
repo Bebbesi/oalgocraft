@@ -241,13 +241,20 @@ public final class AnimationManager {
      * periodic cycles (e.g. gears, shafts, belts) at the given speed (cycles per tick).
      */
     public float getInterpolatedPhase(BlockPos pos, LodLevel lod, long tick, float rawPartialTick, float cyclesPerTick) {
+        if (!Float.isFinite(cyclesPerTick)) {
+            return 0.0f;
+        }
         float effectivePartial = getInterpolatedPartialTick(pos, lod, tick, rawPartialTick);
         double totalTicks = (double) tick + (double) effectivePartial;
         double phase = (totalTicks * cyclesPerTick) % 1.0;
         if (phase < 0.0) {
             phase += 1.0;
         }
-        return (float) phase;
+        float result = (float) phase;
+        if (!Float.isFinite(result) || result < 0.0f || result >= 1.0f) {
+            return 0.0f;
+        }
+        return result;
     }
 
     private float applyResync(AnimationState state, long tick, float targetPartialTick) {

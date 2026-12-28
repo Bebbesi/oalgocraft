@@ -43,7 +43,7 @@ public sealed class GitHubReleaseClient : IDisposable
             CreateDefaultHttpClient(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(10) }),
             ownsHttp: true,
             cachePath: DefaultCachePath,
-            memoryTtl: TimeSpan.FromSeconds(60))
+            memoryTtl: TimeSpan.FromSeconds(10))
     {
     }
 
@@ -58,7 +58,7 @@ public sealed class GitHubReleaseClient : IDisposable
         _http = http;
         _ownsHttp = ownsHttp;
         _cachePath = cachePath;
-        _memoryTtl = memoryTtl ?? TimeSpan.FromSeconds(60);
+        _memoryTtl = memoryTtl ?? TimeSpan.FromSeconds(10);
     }
 
     public static string DefaultCachePath =>
@@ -94,7 +94,7 @@ public sealed class GitHubReleaseClient : IDisposable
             using var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseUri);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
-            if (!string.IsNullOrWhiteSpace(_etag) && _cached is not null)
+            if (!forceRefresh && !string.IsNullOrWhiteSpace(_etag) && _cached is not null)
                 request.Headers.TryAddWithoutValidation("If-None-Match", _etag);
 
             try
@@ -175,10 +175,15 @@ public sealed class GitHubReleaseClient : IDisposable
         try
         {
             var entry = JsonSerializer.Deserialize<DiskCacheEntry>(File.ReadAllText(_cachePath));
-            if (entry?.Release is not null)
+            if (entry?.Release is { Assets: not null } release && !string.IsNullOrWhiteSpace(release.TagName))
             {
-                _cached = entry.Release;
-                _etag = string.IsNullOrWhiteSpace(entry.ETag) ? null : entry.ETag;
+                _cached = release;
+                // Only keep the ETag when cached assets include digests; an older cache written without digests
+                // would otherwise receive 304 Not Modified and hide launcher/modpack updates until the next release.
+                var hasMissingDigest = release.Assets.Any(a =>
+                    a is null || string.IsNullOrWhiteSpace(a.Digest) ||
+                    !a.Digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase));
+                _etag = hasMissingDigest || string.IsNullOrWhiteSpace(entry.ETag) ? null : entry.ETag.Trim();
             }
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
@@ -190,7 +195,7 @@ public sealed class GitHubReleaseClient : IDisposable
     {
         if (string.IsNullOrWhiteSpace(_cachePath) || _cached is null)
             return;
-        var temporary = $"{_cachePath}.{Environment.ProcessId}.tmp";
+        var temporary = $"{_cachePath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
         try
         {
             var dir = Path.GetDirectoryName(_cachePath);

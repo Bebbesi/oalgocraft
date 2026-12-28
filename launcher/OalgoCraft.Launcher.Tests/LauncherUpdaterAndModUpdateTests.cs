@@ -1,0 +1,288 @@
+using System.IO;
+using System.Net;
+using System.Net.Http;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json;
+using OalgoCraft.Launcher.Services;
+using Xunit;
+
+namespace OalgoCraft.Launcher.Tests;
+
+public sealed class LauncherUpdaterAndModUpdateTests : IDisposable
+{
+    private readonly string _tempRoot;
+
+    public LauncherUpdaterAndModUpdateTests()
+    {
+        _tempRoot = Path.Combine(Path.GetTempPath(), "oalgo-updater-tests-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(_tempRoot);
+    }
+
+    public void Dispose()
+    {
+        try
+        {
+            if (Directory.Exists(_tempRoot))
+                Directory.Delete(_tempRoot, recursive: true);
+        }
+        catch (IOException)
+        {
+        }
+    }
+
+    [Fact]
+    public async Task GitHubReleaseClient_ForceRefreshOmitsIfNoneMatch_AndDropsStaleCacheMissingDigest()
+    {
+        var cachePath = Path.Combine(_tempRoot, "github-release-cache.json");
+        // Simulate an older disk cache written without asset digests; keeping its ETag would cause 304 responses
+        // to hide launcher updates indefinitely.
+        File.WriteAllText(cachePath, """
+            {
+              "ETag": "\"old-etag\"",
+              "Release": {
+                "TagName": "v1.0.40",
+                "Assets": [
+                  {
+                    "Id": 10,
+                    "Name": "OalgoCraft-Setup.exe",
+                    "Size": 100,
+                    "Digest": "",
+                    "BrowserDownloadUrl": "https://github.com/Bebbesi/oalgocraft/releases/download/v1.0.40/OalgoCraft-Setup.exe"
+                  }
+                ]
+              }
+            }
+            """);
+
+        var sha = new string('a', 64);
+        var freshJson = $$"""
+            {
+              "tag_name": "v1.0.40",
+              "assets": [
+                {
+                  "id": 10,
+                  "name": "OalgoCraft-Setup.exe",
+                  "size": 100,
+                  "digest": "sha256:{{sha}}",
+                  "browser_download_url": "https://github.com/Bebbesi/oalgocraft/releases/download/v1.0.40/OalgoCraft-Setup.exe"
+                }
+              ]
+            }
+            """;
+
+        var seenIfNoneMatch = new List<string?>();
+        using var handler = new StubHandler(req =>
+        {
+            var inm = req.Headers.TryGetValues("If-None-Match", out var vals) ? vals.FirstOrDefault() : null;
+            seenIfNoneMatch.Add(inm);
+            var resp = new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(freshJson, Encoding.UTF8, "application/json")
+            };
+            resp.Headers.TryAddWithoutValidation("ETag", "\"fresh-etag\"");
+            return resp;
+        });
+
+        using var client = new GitHubReleaseClient(handler, cachePath, memoryTtl: TimeSpan.FromMinutes(5));
+        // 1. First fetch must NOT send stale old-etag because cached asset lacked digest.
+        var first = await client.GetLatestReleaseAsync(forceRefresh: false, CancellationToken.None);
+        Assert.NotNull(first.Release);
+        Assert.Equal($"sha256:{sha}", first.Release!.Assets[0].Digest);
+        Assert.Null(seenIfNoneMatch[0]);
+
+        // 2. Force refresh must ALSO omit If-None-Match to bypass conditional 304 caches.
+        var forced = await client.GetLatestReleaseAsync(forceRefresh: true, CancellationToken.None);
+        Assert.NotNull(forced.Release);
+        Assert.Equal(2, seenIfNoneMatch.Count);
+        Assert.Null(seenIfNoneMatch[1]);
+    }
+
+    [Fact]
+    public async Task GitHubReleaseClient_IgnoresCorruptDiskCacheWithNullAssets()
+    {
+        var cachePath = Path.Combine(_tempRoot, "corrupt-cache.json");
+        File.WriteAllText(cachePath, """{"ETag":"\"bad\"","Release":{"TagName":"v1.0.40","Assets":null}}""");
+
+        using var handler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent("""{"tag_name":"v1.0.41","assets":[]}""", Encoding.UTF8, "application/json")
+        });
+        using var client = new GitHubReleaseClient(handler, cachePath);
+        var result = await client.GetLatestReleaseAsync(forceRefresh: false, CancellationToken.None);
+        Assert.NotNull(result.Release);
+        Assert.Equal("v1.0.41", result.Release!.TagName);
+        Assert.Empty(result.Release.Assets);
+    }
+
+    [Fact]
+    public async Task LauncherUpdater_TrimsDigestWhitespace_AndReportsFailureStatusOnNetworkError()
+    {
+        var fakeExe = Path.Combine(_tempRoot, "OalgoCraft Launcher.exe");
+        File.WriteAllBytes(fakeExe, Encoding.UTF8.GetBytes("old-binary"));
+        var remoteSha = Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes("new-binary"))).ToLowerInvariant();
+        var releaseJson = $$"""
+            {
+              "tag_name": "v1.0.41",
+              "assets": [
+                {
+                  "id": 99,
+                  "name": "OalgoCraft-Setup.exe",
+                  "size": 10,
+                  "digest": "sha256: {{remoteSha}}  ",
+                  "browser_download_url": "https://github.com/Bebbesi/oalgocraft/releases/download/v1.0.41/OalgoCraft-Setup.exe"
+                }
+              ]
+            }
+            """;
+
+        using (var okHandler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
+        {
+            Content = new StringContent(releaseJson, Encoding.UTF8, "application/json")
+        }))
+        using (var updater = new LauncherUpdater(okHandler))
+        {
+            var (update, succeeded) = await updater.CheckForExeWithStatusAsync(
+                fakeExe, new Version(1, 0, 26, 0), forceRefresh: false, CancellationToken.None);
+            Assert.True(succeeded);
+            Assert.NotNull(update);
+            Assert.Equal(remoteSha, update!.Sha256);
+        }
+
+        using (var failHandler = new StubHandler(_ => new HttpResponseMessage(HttpStatusCode.Forbidden)))
+        using (var updater = new LauncherUpdater(failHandler))
+        {
+            var (update, succeeded) = await updater.CheckForExeWithStatusAsync(
+                fakeExe, new Version(1, 0, 26, 0), forceRefresh: false, CancellationToken.None);
+            Assert.False(succeeded);
+            Assert.Null(update);
+        }
+    }
+
+    [Fact]
+    public void LauncherUpdatePromptCoordinator_DefersWhileBusy_RetriesOnFailure_AndRespectsDecline()
+    {
+        var now = new DateTimeOffset(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
+        var coord = new LauncherUpdatePromptCoordinator(() => now);
+        Assert.False(coord.ShouldRecheckOnFocus());
+
+        // Failed startup attempt triggers retry on focus after FailedRetryInterval (1 min).
+        coord.RecordAttempt(succeeded: false);
+        Assert.False(coord.ShouldRecheckOnFocus());
+        now = now.AddSeconds(61);
+        Assert.True(coord.ShouldRecheckOnFocus());
+
+        // Successful attempt waits full RecheckInterval (10 min).
+        coord.RecordAttempt(succeeded: true);
+        Assert.False(coord.ShouldRecheckOnFocus());
+        now = now.AddMinutes(10);
+        Assert.True(coord.ShouldRecheckOnFocus());
+
+        // Update discovered while busy is deferred (not dropped), then delivered once idle.
+        var update1 = new LauncherUpdater.LauncherUpdate("v1.0.41",
+            new Uri("https://github.com/Bebbesi/oalgocraft/releases/download/v1.0.41/OalgoCraft-Setup.exe"),
+            100, new string('b', 64));
+        Assert.False(coord.ShouldPromptNowOrDefer(update1, isBusy: true, isGameRunning: false, isDialogOpen: false));
+        Assert.True(coord.HasDeferredPrompt);
+        Assert.Null(coord.TryTakeDeferredPrompt(isBusy: true, isGameRunning: false, isDialogOpen: false));
+        var taken = coord.TryTakeDeferredPrompt(isBusy: false, isGameRunning: false, isDialogOpen: false);
+        Assert.Equal(update1, taken);
+
+        // Declining update1 suppresses re-prompting update1, but a newer SHA prompts immediately.
+        coord.RecordDeclined(update1.Sha256);
+        Assert.False(coord.ShouldPromptNowOrDefer(update1, isBusy: false, isGameRunning: false, isDialogOpen: false));
+        var update2 = update1 with { Tag = "v1.0.42", Sha256 = new string('c', 64) };
+        Assert.True(coord.ShouldPromptNowOrDefer(update2, isBusy: false, isGameRunning: false, isDialogOpen: false));
+    }
+
+    [Fact]
+    public async Task ModUpdateService_RetriesOnFocusAfterStartupFailure_AndNormalizesETags()
+    {
+        var paths = new LauncherPaths(_tempRoot, developerCopy: false);
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Directory.CreateDirectory(modsDir);
+        File.WriteAllBytes(Path.Combine(modsDir, "Alpha.jar"), [1, 2, 3, 4]);
+        File.WriteAllText(Path.Combine(paths.GameDirectory, ".oalgocraft-install.json"),
+            """{"Mods":{"Alpha.jar":"\"ABC123\""}}""");
+
+        var now = new DateTimeOffset(2026, 12, 28, 12, 0, 0, TimeSpan.Zero);
+        var failFirst = true;
+        var client = new CallbackListingClient(() =>
+        {
+            if (failFirst)
+            {
+                failFirst = false;
+                throw new AccessUnavailableException("temporary outage");
+            }
+            return new ModListingFetchResult(
+                [new RemoteMod("Alpha.jar", 4, "abc123", new Uri("https://example.r2.cloudflarestorage.com/mod/Alpha.jar"))],
+                "\"list-etag-1\"", NotModified: false);
+        });
+
+        using var service = new ModUpdateService(paths, client, new ModUpdateStateStore(null), () => now);
+        Assert.False(service.ShouldRecheckOnFocus());
+
+        // Startup check fails -> ShouldRecheckOnFocus must become true after FailedRecheckInterval (not stuck false forever).
+        Assert.Null(await service.CheckForUpdatesAsync(forceFetch: false, CancellationToken.None));
+        Assert.False(service.ShouldRecheckOnFocus());
+        now = now.AddMinutes(1);
+        Assert.True(service.ShouldRecheckOnFocus());
+
+        // Retry succeeds -> quoted uppercase vs unquoted lowercase ETag matches cleanly (no phantom update).
+        var diff = await service.CheckForUpdatesAsync(forceFetch: true, CancellationToken.None);
+        Assert.NotNull(diff);
+        Assert.False(diff!.HasChanges);
+        Assert.False(service.ShouldRecheckOnFocus());
+        now = now.AddMinutes(10);
+        Assert.True(service.ShouldRecheckOnFocus());
+    }
+
+    [Fact]
+    public async Task ModUpdateService_RefreshLocalDiff_ReflectsRadianteAddedOrRemovedWithoutNetwork()
+    {
+        var paths = new LauncherPaths(_tempRoot, developerCopy: false);
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Directory.CreateDirectory(modsDir);
+        File.WriteAllBytes(Path.Combine(modsDir, "Core.jar"), [1, 2]);
+        File.WriteAllText(Path.Combine(paths.GameDirectory, ".oalgocraft-install.json"),
+            """{"Mods":{"Core.jar":"etag-core"}}""");
+
+        var remote = new[]
+        {
+            new RemoteMod("Core.jar", 2, "etag-core", new Uri("https://example.r2.cloudflarestorage.com/mod/Core.jar")),
+            new RemoteMod("iris-neoforge-1.12.5.jar", 4, "etag-iris", new Uri("https://example.r2.cloudflarestorage.com/mod/iris.jar"))
+        };
+        var client = new CallbackListingClient(() => new ModListingFetchResult(remote, "\"e1\"", NotModified: false));
+        using var service = new ModUpdateService(paths, client, new ModUpdateStateStore(null));
+
+        var initial = await service.CheckForUpdatesAsync(forceFetch: true, CancellationToken.None);
+        Assert.NotNull(initial);
+        Assert.Single(initial!.Added);
+
+        // User adds Radiante via Custom Mods -> RefreshLocalDiff hides Iris without calling the server,
+        // while AllRemoteListing still lists Iris so CustomModsService knows it belongs to the pack.
+        File.WriteAllBytes(Path.Combine(modsDir, "Radiante-26.4.jar"), [9, 9]);
+        var refreshed = service.RefreshLocalDiff();
+        Assert.NotNull(refreshed);
+        Assert.False(refreshed!.HasChanges);
+        Assert.Equal(1, client.Calls);
+        Assert.Contains(refreshed.AllRemoteListing!, m => m.Name == "iris-neoforge-1.12.5.jar");
+    }
+
+    private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
+    {
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>
+            Task.FromResult(respond(request));
+    }
+
+    private sealed class CallbackListingClient(Func<ModListingFetchResult> callback) : IModListingClient
+    {
+        public int Calls { get; private set; }
+
+        public Task<ModListingFetchResult> GetModListingAsync(string? ifNoneMatch = null, CancellationToken ct = default)
+        {
+            Calls++;
+            return Task.FromResult(callback());
+        }
+    }
+}

@@ -1,15 +1,28 @@
 package com.oalgocraft.core.events;
 
+import com.oalgocraft.core.progression.AgeState;
 import com.oalgocraft.core.rules.AgeLock;
+import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.TimeUnit;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.contents.TranslatableContents;
+import net.minecraft.world.inventory.AnvilMenu;
+import net.minecraft.world.inventory.BeaconMenu;
+import net.minecraft.world.inventory.BrewingStandMenu;
+import net.minecraft.world.inventory.ChestMenu;
+import net.minecraft.world.inventory.EnchantmentMenu;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
 import net.neoforged.neoforge.event.entity.player.AttackEntityEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
@@ -21,10 +34,12 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import sun.misc.Unsafe;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class CoreEventsLockNoticeTest {
@@ -128,6 +143,88 @@ final class CoreEventsLockNoticeTest {
     void interactiveStationHelperMatchesExpectedSignature() throws Exception {
         Method helper = CoreEvents.class.getDeclaredMethod("isInteractiveStation", BlockState.class, Level.class, BlockPos.class);
         assertEquals(boolean.class, helper.getReturnType());
+    }
+
+    @Test
+    void enforcementListenersRunAtHighestPriorityToBeatFtbUltimineAndIncludeEntityAndArmorGuards() throws Exception {
+        assertHighestPriority("onRightClickItem", PlayerInteractEvent.RightClickItem.class);
+        assertHighestPriority("onEntityInteract", PlayerInteractEvent.EntityInteract.class);
+        assertHighestPriority("onRightClickBlock", PlayerInteractEvent.RightClickBlock.class);
+        assertHighestPriority("onBlockPlace", BlockEvent.EntityPlaceEvent.class);
+        assertHighestPriority("onContainerOpen", PlayerContainerEvent.Open.class);
+        assertHighestPriority("onEquipmentChange", LivingEquipmentChangeEvent.class);
+        assertHighestPriority("onLeftClickBlock", PlayerInteractEvent.LeftClickBlock.class);
+        assertHighestPriority("onAttack", AttackEntityEvent.class);
+        assertHighestPriority("onBreak", BreakBlockEvent.class);
+        assertHighestPriority("onDimensionTravel", EntityTravelToDimensionEvent.class);
+    }
+
+    @Test
+    void anvilVariantsInheritCanonicalAnvilLockAndWorkstationMenusMapAccurately() throws Exception {
+        // Chipped/damaged/modded anvil with unlocked own ID still locks when canonical minecraft:anvil is locked.
+        assertTrue(CoreEvents.isLockedBlockOrAnvilVariant(true, () -> false, () -> true));
+        assertFalse(CoreEvents.isLockedBlockOrAnvilVariant(false, () -> false, () -> true));
+        assertTrue(CoreEvents.isLockedBlockOrAnvilVariant(false, () -> true, () -> false));
+        assertFalse(CoreEvents.isLockedBlockOrAnvilVariant(true, () -> false, () -> false));
+
+        Unsafe u = unsafe();
+        assertEquals(Items.ANVIL, CoreEvents.workstationItemForMenu((AnvilMenu) u.allocateInstance(AnvilMenu.class)));
+        assertEquals(Items.BEACON, CoreEvents.workstationItemForMenu((BeaconMenu) u.allocateInstance(BeaconMenu.class)));
+        assertEquals(Items.ENCHANTING_TABLE, CoreEvents.workstationItemForMenu((EnchantmentMenu) u.allocateInstance(EnchantmentMenu.class)));
+        assertEquals(Items.SMITHING_TABLE, CoreEvents.workstationItemForMenu((SmithingMenu) u.allocateInstance(SmithingMenu.class)));
+        assertEquals(Items.BREWING_STAND, CoreEvents.workstationItemForMenu((BrewingStandMenu) u.allocateInstance(BrewingStandMenu.class)));
+        assertNull(CoreEvents.workstationItemForMenu((ChestMenu) u.allocateInstance(ChestMenu.class)));
+        assertNull(CoreEvents.workstationItemForMenu(null));
+    }
+
+    @Test
+    void vehicleDimensionTravelDetectsLockedPassengersSoRocketsCannotAbandonRiders() {
+        // Rocket entity itself is not locked, but its indirect passenger is an Age-locked player.
+        assertTrue(CoreEvents.hasLockedDimensionTraveler(
+                "rocket",
+                List.of("seat", "locked_player"),
+                "locked_player"::equals));
+        // Direct player travel locked.
+        assertTrue(CoreEvents.hasLockedDimensionTraveler(
+                "locked_player",
+                List.of(),
+                "locked_player"::equals));
+        // Unlocked rocket with unlocked passengers proceeds.
+        assertFalse(CoreEvents.hasLockedDimensionTraveler(
+                "rocket",
+                List.of("unlocked_player"),
+                "locked_player"::equals));
+        assertFalse(CoreEvents.hasLockedDimensionTraveler(null, null, s -> true));
+    }
+
+    @Test
+    void fakePlayersReturnMinAgeWithoutTouchingScoreboardOrLeakingNoticeCache() throws Exception {
+        FakePlayer fake = (FakePlayer) unsafe().allocateInstance(FakePlayer.class);
+        assertEquals(AgeState.MIN_AGE, AgeState.getAge(fake));
+        assertEquals(AgeState.MIN_AGE, AgeState.setAge(fake, 10, true));
+        assertEquals(AgeState.MIN_AGE, AgeState.unlock(fake, 10));
+        AgeState.restoreLostScore(fake);
+        AgeState.sync(fake);
+        CoreEvents.notifyLocked(fake);
+
+        Field noticesField = CoreEvents.class.getDeclaredField("LAST_LOCK_NOTICE_NS");
+        noticesField.setAccessible(true);
+        assertTrue(((java.util.Map<?, ?>) noticesField.get(null)).isEmpty(),
+                "FakePlayer must not pollute LAST_LOCK_NOTICE_NS");
+    }
+
+    private static Unsafe unsafe() throws Exception {
+        Field f = Unsafe.class.getDeclaredField("theUnsafe");
+        f.setAccessible(true);
+        return (Unsafe) f.get(null);
+    }
+
+    private static void assertHighestPriority(String methodName, Class<?> eventType) throws Exception {
+        Method m = CoreEvents.class.getMethod(methodName, eventType);
+        SubscribeEvent ann = m.getAnnotation(SubscribeEvent.class);
+        assertTrue(ann != null, methodName + " must have @SubscribeEvent");
+        assertEquals(EventPriority.HIGHEST, ann.priority(),
+                methodName + " must run at HIGHEST priority so HIGH-priority mods cannot bypass Age locks");
     }
 
     private static void assertSubscribed(String methodName, Class<?> eventType) {

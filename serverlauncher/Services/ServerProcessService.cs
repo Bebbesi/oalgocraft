@@ -21,8 +21,7 @@ public sealed class ServerProcessService : IDisposable
             throw new InvalidOperationException("This folder does not contain a NeoForge run.bat. Install the server first.");
         if (!ServerFilesService.IsTargetNeoForge(serverDirectory))
             throw new InvalidOperationException($"This manager only starts {PackPlatform.Label} servers.");
-        var eula = Path.Combine(serverDirectory, "eula.txt");
-        if (!File.Exists(eula) || !File.ReadLines(eula).Any(line => line.Trim().Equals("eula=true", StringComparison.OrdinalIgnoreCase)))
+        if (!ServerFilesService.IsEulaAccepted(serverDirectory))
             throw new InvalidOperationException("The Minecraft EULA has not been accepted for this server. Review it in the EULA section before starting.");
 
         lock (_gate)
@@ -60,10 +59,51 @@ public sealed class ServerProcessService : IDisposable
             var pathEntries = new[] { Path.GetDirectoryName(resolvedJava), additionalPath, Environment.GetEnvironmentVariable("PATH") }
                 .Where(entry => !string.IsNullOrWhiteSpace(entry));
             start.Environment["PATH"] = string.Join(Path.PathSeparator, pathEntries);
+            var logWriter = new ServerRotatingLogWriter(Path.Combine(serverDirectory, "logs", "oalgocraft-server-manager.log"));
+            var logStateLock = new object();
+            var processExited = false;
+            var stdoutClosed = false;
+            var stderrClosed = false;
+            var logDisposed = false;
+            void TryDisposeLogWriter()
+            {
+                var shouldDispose = false;
+                lock (logStateLock)
+                {
+                    if (!logDisposed && processExited && stdoutClosed && stderrClosed)
+                    {
+                        logDisposed = true;
+                        shouldDispose = true;
+                    }
+                }
+                if (shouldDispose)
+                    logWriter.Dispose();
+            }
+
             var launchedProcess = new Process { StartInfo = start, EnableRaisingEvents = true };
             var seq = Interlocked.Increment(ref _sessionSeq);
-            launchedProcess.OutputDataReceived += (_, e) => { if (e.Data is not null) OutputReceived?.Invoke(e.Data); };
-            launchedProcess.ErrorDataReceived += (_, e) => { if (e.Data is not null) OutputReceived?.Invoke(e.Data); };
+            launchedProcess.OutputDataReceived += (_, e) =>
+            {
+                if (e.Data is null)
+                {
+                    lock (logStateLock) stdoutClosed = true;
+                    TryDisposeLogWriter();
+                    return;
+                }
+                logWriter.WriteLine(e.Data);
+                OutputReceived?.Invoke(e.Data);
+            };
+            launchedProcess.ErrorDataReceived += (_, e) =>
+            {
+                if (e.Data is null)
+                {
+                    lock (logStateLock) stderrClosed = true;
+                    TryDisposeLogWriter();
+                    return;
+                }
+                logWriter.WriteLine(e.Data);
+                OutputReceived?.Invoke(e.Data);
+            };
             launchedProcess.Exited += (_, _) =>
             {
                 int exitCode;
@@ -85,8 +125,16 @@ public sealed class ServerProcessService : IDisposable
                 launchedProcess.Dispose();
                 var promotedBytes = AotCacheService.FinalizeAfterExit(aotPlan, exitCode);
                 if (promotedBytes > 0)
-                    OutputReceived?.Invoke($"Project Leyden AOT cache trained ({promotedBytes / (1024.0 * 1024.0):F1} MiB) — subsequent restarts will boot faster.");
-                OutputReceived?.Invoke($"Server process exited with code {exitCode}.");
+                {
+                    var aotMsg = $"Project Leyden AOT cache trained ({promotedBytes / (1024.0 * 1024.0):F1} MiB) — subsequent restarts will boot faster.";
+                    logWriter.WriteLine(aotMsg);
+                    OutputReceived?.Invoke(aotMsg);
+                }
+                var exitMsg = $"Server process exited with code {exitCode}.";
+                logWriter.WriteLine(exitMsg);
+                lock (logStateLock) processExited = true;
+                TryDisposeLogWriter();
+                OutputReceived?.Invoke(exitMsg);
                 lock (_eventGate)
                 {
                     if (_startedEventSeq < seq)
@@ -101,12 +149,14 @@ public sealed class ServerProcessService : IDisposable
             {
                 if (!launchedProcess.Start())
                 {
+                    logWriter.Dispose();
                     launchedProcess.Dispose();
                     throw new InvalidOperationException("The server process could not be started.");
                 }
             }
             catch
             {
+                logWriter.Dispose();
                 launchedProcess.Dispose();
                 throw;
             }
@@ -167,7 +217,14 @@ public sealed class ServerProcessService : IDisposable
         lock (_gate)
         {
             if (_process is not { HasExited: false }) return;
-            _process.Kill(entireProcessTree: true);
+            try
+            {
+                _process.Kill(entireProcessTree: true);
+            }
+            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or ObjectDisposedException)
+            {
+                return;
+            }
         }
         OutputReceived?.Invoke("Server process was force-stopped.");
     }

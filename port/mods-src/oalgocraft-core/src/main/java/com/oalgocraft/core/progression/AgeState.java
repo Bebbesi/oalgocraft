@@ -9,6 +9,7 @@ import net.minecraft.world.scores.ScoreAccess;
 import net.minecraft.world.scores.Scoreboard;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria;
 import net.minecraft.world.scores.criteria.ObjectiveCriteria.RenderType;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.network.PacketDistributor;
 
 import java.util.UUID;
@@ -69,6 +70,7 @@ public final class AgeState {
     }
 
     public static int getAge(ServerPlayer player) {
+        if (player == null || player instanceof FakePlayer) return MIN_AGE;
         MinecraftServer server = player.level().getServer();
         ensureServer(server);
         UUID playerId = player.getUUID();
@@ -90,6 +92,7 @@ public final class AgeState {
      * only in the cache, and would be lost when the player leaves. A score that an admin has set stays as it is.
      */
     public static void restoreLostScore(ServerPlayer player) {
+        if (player == null || player instanceof FakePlayer) return;
         MinecraftServer server = player.level().getServer();
         Integer cached = CACHE.get(player.getUUID());
         if (cached == null || server != activeServer) return;
@@ -98,6 +101,7 @@ public final class AgeState {
     }
 
     public static int setAge(ServerPlayer player, int requestedAge, boolean announce) {
+        if (player == null || player instanceof FakePlayer) return MIN_AGE;
         MinecraftServer server = player.level().getServer();
         ensureServer(server);
         int age = Math.max(MIN_AGE, Math.min(MAX_AGE, requestedAge));
@@ -114,6 +118,7 @@ public final class AgeState {
 
     /** Quest rewards use this method so replaying an older reward cannot lower Age. */
     public static int unlock(ServerPlayer player, int requestedAge) {
+        if (player == null || player instanceof FakePlayer) return MIN_AGE;
         int current = getAge(player);
         int target = Math.max(current, Math.max(MIN_AGE, Math.min(MAX_AGE, requestedAge)));
         if (target <= current) return current;
@@ -121,6 +126,7 @@ public final class AgeState {
     }
 
     public static void sync(ServerPlayer player) {
+        if (player == null || player instanceof FakePlayer) return;
         PacketDistributor.sendToPlayer(player, new AgeStatePayload(getAge(player)));
     }
 }

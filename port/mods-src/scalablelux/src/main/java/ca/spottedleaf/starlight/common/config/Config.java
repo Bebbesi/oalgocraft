@@ -29,8 +29,8 @@ public class Config {
         }
         final Path path = configDir.resolve("scalablelux.properties");
         if (Files.isRegularFile(path)) {
-            try (InputStream in = Files.newInputStream(path, StandardOpenOption.CREATE)) {
-                properties.load(in);
+            try {
+                properties.putAll(loadPropertiesFile(path));
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
@@ -61,6 +61,14 @@ public class Config {
     }
 
     public static void init() {
+    }
+
+    public static Properties loadPropertiesFile(Path path) throws IOException {
+        final Properties loaded = new Properties();
+        try (InputStream in = Files.newInputStream(path)) {
+            loaded.load(in);
+        }
+        return loaded;
     }
 
     private static int getInt(Properties properties, Properties newProperties, String key, int def) {

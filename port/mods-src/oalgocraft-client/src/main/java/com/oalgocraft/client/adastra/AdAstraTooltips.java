@@ -9,6 +9,7 @@ import net.minecraft.network.chat.Component;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 /** Shows the tooltips of the energy, fluid and progress bars of Ad Astra, which its 26.4 port throws away. */
@@ -37,6 +38,11 @@ public final class AdAstraTooltips {
 
     @SubscribeEvent
     static void clearOnClose(ScreenEvent.Closing event) {
+        next = List.of();
+    }
+
+    @SubscribeEvent
+    static void clearOnLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         next = List.of();
     }
 

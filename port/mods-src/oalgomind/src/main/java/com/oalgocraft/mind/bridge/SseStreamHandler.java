@@ -427,6 +427,9 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
         }
 
         void start() {
+            if (closed.get()) {
+                return;
+            }
             this.worker = Thread.ofVirtual()
                     .name("oalgomind-sse-client-" + id)
                     .start(this::streamLoop);
@@ -464,7 +467,14 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
                 long startWatermark = eventBus.latestSeq();
                 AutoCloseable sub = eventBus.subscribe(topics, this::enqueue);
                 this.subscription = sub;
-                if (closed.get()) {
+                if (closed.get() || SseStreamHandler.this.closed.get()) {
+                    // Close the subscription directly in case close() already ran and flipped closed=true
+                    // before this.subscription was published.
+                    this.subscription = null;
+                    try {
+                        sub.close();
+                    } catch (Exception ignored) {
+                    }
                     return;
                 }
 
@@ -540,11 +550,7 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
 
         @Override
         public void close() {
-            if (!closed.compareAndSet(false, true)) {
-                return;
-            }
-            activeClients.remove(this);
-
+            boolean firstClose = closed.compareAndSet(false, true);
             AutoCloseable sub = this.subscription;
             this.subscription = null;
             if (sub != null) {
@@ -553,6 +559,10 @@ public final class SseStreamHandler implements HttpHandler, AutoCloseable {
                 } catch (Exception ignored) {
                 }
             }
+            if (!firstClose) {
+                return;
+            }
+            activeClients.remove(this);
 
             lock.lock();
             try {

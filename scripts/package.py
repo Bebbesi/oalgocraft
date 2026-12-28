@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 from pathlib import Path
 import sys
@@ -73,15 +74,48 @@ def add_tree(archive: zipfile.ZipFile, source_dir: Path, archive_dir: str) -> in
     return count
 
 
+def build_modpack_zip(outdir: Path, root: Path = ROOT) -> tuple[Path, int, str]:
+    """Build a fresh, zero-jar modpack.zip + SHA256.txt from the current repository tree (no stale overlay files)."""
+    outdir.mkdir(parents=True, exist_ok=True)
+    output = outdir / "modpack.zip"
+    tmp = outdir / "modpack.zip.tmp"
+    count = 0
+    try:
+        with zipfile.ZipFile(tmp, "w", allowZip64=True) as archive:
+            for dirname in RUNTIME_DIRS:
+                count += add_tree(archive, root / dirname, dirname)
+            count += add_tree(archive, root / "resourcepacks", "resourcepacks")
+            if (root / "shaders").is_dir():
+                archive.writestr("shaderpacks/", "")
+                archive.writestr("shaderpacks/OalgoCraft-Bliss-Vulkan/", "")
+                count += add_tree(archive, root / "shaders", "shaderpacks/OalgoCraft-Bliss-Vulkan/shaders")
+            readme = root / "README.md"
+            if readme.is_file():
+                add_file(archive, readme, "README.md")
+                count += 1
+        tmp.replace(output)
+    finally:
+        tmp.unlink(missing_ok=True)
+    digest = hashlib.sha256(output.read_bytes()).hexdigest()
+    (outdir / "SHA256.txt").write_text(f"{digest}  modpack.zip\n", encoding="utf-8", newline="\n")
+    return output, count, digest
+
+
 def main() -> int:
-    """Builds the client instance archive and the dedicated-server archive (server-side jars only)."""
+    """Builds the client instance archive and the dedicated-server archive (or --modpack for GitHub Releases)."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--outdir", type=Path, default=ROOT / "_build" / "release")
+    parser.add_argument("--modpack", action="store_true",
+                        help="Build a clean modpack.zip (no mod JARs) and SHA256.txt for GitHub Releases")
     args = parser.parse_args()
     outdir = (args.outdir if args.outdir.is_absolute() else ROOT / args.outdir).resolve()
     mods_dir = (ROOT / "mods").resolve()
     if outdir == mods_dir or mods_dir in outdir.parents:
         parser.error("archive output must not be inside mods/")
+    if args.modpack:
+        output, count, digest = build_modpack_zip(outdir, ROOT)
+        print(f"Created {output} ({output.stat().st_size:,} bytes): {count} files, sha256={digest}")
+        return 0
     # The custom jars must be current: copy the fresh build output into mods/ first.
     for jar in CUSTOM_JARS:
         if not jar.is_file():

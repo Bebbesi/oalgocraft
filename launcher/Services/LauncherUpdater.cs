@@ -784,46 +784,83 @@ public sealed class LauncherUpdater : IDisposable
     /// launcher, this is not an installed launcher, or GitHub cannot be asked right now. Never throws for network
     /// problems: an update can wait.
     /// </summary>
-    public async Task<LauncherUpdate?> CheckAsync(CancellationToken ct)
+    public Task<LauncherUpdate?> CheckAsync(CancellationToken ct) =>
+        CheckAsync(forceRefresh: false, ct);
+
+    public async Task<LauncherUpdate?> CheckAsync(bool forceRefresh, CancellationToken ct) =>
+        (await CheckWithStatusAsync(forceRefresh, ct)).Update;
+
+    internal async Task<(LauncherUpdate? Update, bool Succeeded)> CheckWithStatusAsync(bool forceRefresh, CancellationToken ct)
     {
         if (!SelfInstaller.IsRunningInstalled)
-            return null;
+            return (null, true);
+        return await CheckForExeWithStatusAsync(CurrentExe, InstalledVersion, forceRefresh, ct);
+    }
+
+    internal async Task<LauncherUpdate?> CheckForExeAsync(
+        string currentExePath,
+        Version? localVersion,
+        bool forceRefresh,
+        CancellationToken ct) =>
+        (await CheckForExeWithStatusAsync(currentExePath, localVersion, forceRefresh, ct)).Update;
+
+    internal async Task<(LauncherUpdate? Update, bool Succeeded)> CheckForExeWithStatusAsync(
+        string currentExePath,
+        Version? localVersion,
+        bool forceRefresh,
+        CancellationToken ct)
+    {
         try
         {
-            var result = await _releaseClient.GetLatestReleaseAsync(forceRefresh: false, ct);
-            if (result.Release is not { } release)
-                return null;
+            var result = await _releaseClient.GetLatestReleaseAsync(forceRefresh, ct);
+            if (result.Release is not { Assets: not null } release)
+                return (null, false);
 
             foreach (var asset in release.Assets)
             {
-                if (!string.Equals(asset.Name, AssetName, StringComparison.OrdinalIgnoreCase))
+                if (asset is null || !string.Equals(asset.Name, AssetName, StringComparison.OrdinalIgnoreCase))
                     continue;
-                if (!asset.Digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
-                    return null; // no published hash: nothing to compare with or to check the download against
-                var sha256 = asset.Digest["sha256:".Length..];
+                if (string.IsNullOrWhiteSpace(asset.Digest) ||
+                    !asset.Digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+                    return (null, true); // no published hash: nothing to compare with or to check the download against
+                var sha256 = asset.Digest["sha256:".Length..].Trim();
+                if (!IsSha256Hex(sha256))
+                    return (null, true);
                 if (!Uri.TryCreate(asset.BrowserDownloadUrl, UriKind.Absolute, out var url))
-                    return null;
+                    return (null, true);
                 if (!GitHubReleaseClient.IsTrustedGitHubDownloadUri(url))
-                    return null;
+                    return (null, true);
 
-                var mine = await Task.Run(() => HashFile(CurrentExe), ct);
-                if (!IsUpdateCandidate(InstalledVersion, release.TagName, mine, sha256))
+                var mine = await Task.Run(() => HashFile(currentExePath), ct);
+                if (!IsUpdateCandidate(localVersion, release.TagName, mine, sha256))
                 {
                     if (!mine.Equals(sha256, StringComparison.OrdinalIgnoreCase))
-                        Log($"Skipping release {release.TagName}: older than installed version {InstalledVersion}.");
-                    return null;
+                        Log($"Skipping release {release.TagName}: older than installed version {localVersion}.");
+                    return (null, true);
                 }
 
                 Log($"Update available: tag={release.TagName}, size={asset.Size}, fromCache={result.FromCache}, notModified={result.NotModified}.");
-                return new LauncherUpdate(release.TagName, url, asset.Size, sha256);
+                return (new LauncherUpdate(release.TagName, url, asset.Size, sha256), true);
             }
-            return null;
+            return (null, true);
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException
                                               or KeyNotFoundException or InvalidOperationException or IOException)
         {
-            return null;
+            return (null, false);
         }
+    }
+
+    internal static bool IsSha256Hex(string? value)
+    {
+        if (string.IsNullOrEmpty(value) || value.Length != 64)
+            return false;
+        foreach (var c in value)
+        {
+            if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F')))
+                return false;
+        }
+        return true;
     }
 
     /// <summary>Downloads and checks the update and starts it to replace this launcher. The caller then closes.</summary>
@@ -856,6 +893,9 @@ public sealed class LauncherUpdater : IDisposable
                         progress.Report($"Updating the launcher… {total * 100 / Math.Max(1, update.Size)}%");
                     }
                 }
+                if (total == 0 || (update.Size > 0 && total != update.Size))
+                    throw new InvalidDataException(
+                        $"The launcher update arrived incomplete ({total} of {update.Size} bytes). Try again later.");
             }
 
             if (!HashFile(partPath).Equals(update.Sha256, StringComparison.OrdinalIgnoreCase))
@@ -886,8 +926,9 @@ public sealed class LauncherUpdater : IDisposable
             WorkingDirectory = Folder
         };
         startInfo.Environment["DOTNET_BUNDLE_EXTRACT_BASE_DIR"] = UpdaterExtractDirectory;
-        var helper = Process.Start(startInfo);
-        Log($"ApplyAsync started helper PID={helper?.Id} with extractDir='{UpdaterExtractDirectory}'.");
+        var helper = Process.Start(startInfo)
+            ?? throw new InvalidOperationException("The launcher update helper could not be started. Try again later.");
+        Log($"ApplyAsync started helper PID={helper.Id} with extractDir='{UpdaterExtractDirectory}'.");
     }
 
     internal static void TryDeleteFile(string path)
@@ -914,4 +955,111 @@ public sealed class LauncherUpdater : IDisposable
             _releaseClient.Dispose();
         _http.Dispose();
     }
+}
+
+/// <summary>
+/// Tracks launcher self-update checks across the lifetime of the window so updates found while the user is busy,
+/// playing, or in a modal dialog are deferred rather than dropped, and periodic/focus rechecks catch releases
+/// published after startup or after a transient network failure.
+/// </summary>
+internal sealed class LauncherUpdatePromptCoordinator
+{
+    public static readonly TimeSpan RecheckInterval = TimeSpan.FromMinutes(10);
+    public static readonly TimeSpan FailedRetryInterval = TimeSpan.FromMinutes(1);
+
+    private readonly Func<DateTimeOffset> _utcNow;
+    private readonly object _lock = new();
+    private DateTimeOffset _lastCheckUtc = DateTimeOffset.MinValue;
+    private DateTimeOffset _lastAttemptUtc = DateTimeOffset.MinValue;
+    private bool _hasAttempted;
+    private string? _declinedSha256;
+    private LauncherUpdater.LauncherUpdate? _deferred;
+
+    public LauncherUpdatePromptCoordinator(Func<DateTimeOffset>? utcNow = null)
+    {
+        _utcNow = utcNow ?? (() => DateTimeOffset.UtcNow);
+    }
+
+    public bool HasDeferredPrompt
+    {
+        get { lock (_lock) return _deferred is not null; }
+    }
+
+    public bool ShouldRecheckOnFocus()
+    {
+        lock (_lock)
+        {
+            if (!_hasAttempted)
+                return false;
+            var now = _utcNow();
+            if (_lastCheckUtc == DateTimeOffset.MinValue)
+                return (now - _lastAttemptUtc) >= FailedRetryInterval;
+            return (now - _lastCheckUtc) >= RecheckInterval;
+        }
+    }
+
+    public void RecordAttempt(bool succeeded)
+    {
+        var now = _utcNow();
+        lock (_lock)
+        {
+            _hasAttempted = true;
+            _lastAttemptUtc = now;
+            if (succeeded)
+                _lastCheckUtc = now;
+        }
+    }
+
+    public bool ShouldPromptNowOrDefer(
+        LauncherUpdater.LauncherUpdate? update,
+        bool isBusy,
+        bool isGameRunning,
+        bool isDialogOpen)
+    {
+        lock (_lock)
+        {
+            if (update is null)
+            {
+                _deferred = null;
+                return false;
+            }
+            if (IsDeclinedLocked(update.Sha256))
+            {
+                _deferred = null;
+                return false;
+            }
+            if (isBusy || isGameRunning || isDialogOpen)
+            {
+                _deferred = update;
+                return false;
+            }
+            _deferred = null;
+            return true;
+        }
+    }
+
+    public LauncherUpdater.LauncherUpdate? TryTakeDeferredPrompt(bool isBusy, bool isGameRunning, bool isDialogOpen)
+    {
+        lock (_lock)
+        {
+            if (isBusy || isGameRunning || isDialogOpen || _deferred is null)
+                return null;
+            var update = _deferred;
+            _deferred = null;
+            return IsDeclinedLocked(update.Sha256) ? null : update;
+        }
+    }
+
+    public void RecordDeclined(string sha256)
+    {
+        lock (_lock)
+        {
+            _declinedSha256 = sha256;
+            _deferred = null;
+        }
+    }
+
+    private bool IsDeclinedLocked(string sha256) =>
+        !string.IsNullOrWhiteSpace(_declinedSha256) &&
+        string.Equals(_declinedSha256, sha256, StringComparison.OrdinalIgnoreCase);
 }

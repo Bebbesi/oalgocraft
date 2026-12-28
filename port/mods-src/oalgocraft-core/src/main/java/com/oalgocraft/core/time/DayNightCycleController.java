@@ -108,7 +108,13 @@ public final class DayNightCycleController {
         }
         boolean advanceTime = server.getGlobalGameRules().get(GameRules.ADVANCE_TIME);
         ServerClockManager clockManager = server.clockManager();
+        if (clockManager == null) {
+            return;
+        }
         ServerClockManager.ServerClockInstance instance = clockManager.getInstance(clock);
+        if (instance == null) {
+            return;
+        }
         boolean wasManaged = appliedCustomRate;
         boolean startupCheck = startupResetCheckPending;
         float desiredRate = resolveDesiredRate(

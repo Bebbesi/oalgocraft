@@ -191,4 +191,26 @@ class OcclusionCullingManagerTest {
             0.5, 64.5, 0.5
         ));
     }
+
+    @Test
+    void negativeTickDeltaInvalidatesStaleCacheEntry() {
+        OcclusionCullingManager manager = new OcclusionCullingManager(4.0, 10);
+        AtomicInteger lookups = new AtomicInteger();
+        boolean[] wallPresent = { true };
+        OcclusionCullingManager.OccluderLookup dynamicWall = (x, y, z) -> {
+            lookups.incrementAndGet();
+            return wallPresent[0] && x == 10 && y >= 62 && y <= 68 && z >= -3 && z <= 3;
+        };
+
+        manager.onClientTick(100L);
+        assertFalse(manager.isBlockVisible(dynamicWall, 15, 64, 0, 0.5, 65.5, 0.5));
+        int afterFirst = lookups.get();
+
+        // Simulate tick counter reset backwards (e.g. world change / tick skew) while wall is gone.
+        wallPresent[0] = false;
+        manager.onClientTick(5L);
+        assertTrue(manager.isBlockVisible(dynamicWall, 15, 64, 0, 0.5, 65.5, 0.5),
+                "Negative tick delta must invalidate cached occlusion instead of serving stale occluded state");
+        assertTrue(lookups.get() > afterFirst);
+    }
 }

@@ -141,7 +141,9 @@ public final class LootBalanceConfig {
         List<String> banned = new ArrayList<>();
         if (root.has("banned_items") && root.get("banned_items").isJsonArray()) {
             for (JsonElement el : root.getAsJsonArray("banned_items")) {
-                banned.add(el.getAsString());
+                if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isString()) {
+                    banned.add(el.getAsString());
+                }
             }
         } else {
             banned.addAll(DEFAULT_BANNED);
@@ -150,7 +152,9 @@ public final class LootBalanceConfig {
         List<String> exempt = new ArrayList<>();
         if (root.has("exempt_tables") && root.get("exempt_tables").isJsonArray()) {
             for (JsonElement el : root.getAsJsonArray("exempt_tables")) {
-                exempt.add(el.getAsString());
+                if (el != null && el.isJsonPrimitive() && el.getAsJsonPrimitive().isString()) {
+                    exempt.add(el.getAsString());
+                }
             }
         } else {
             exempt.addAll(def.exemptTables);
@@ -171,11 +175,14 @@ public final class LootBalanceConfig {
                 List<FallbackEntry> list = new ArrayList<>();
                 JsonArray arr = entry.getValue().getAsJsonArray();
                 for (JsonElement itemEl : arr) {
-                    if (!itemEl.isJsonObject()) continue;
+                    if (itemEl == null || !itemEl.isJsonObject()) continue;
                     JsonObject obj = itemEl.getAsJsonObject();
-                    String id = obj.get("item").getAsString();
-                    int mn = obj.has("min") ? obj.get("min").getAsInt() : 1;
-                    int mx = obj.has("max") ? obj.get("max").getAsInt() : mn;
+                    JsonElement idEl = obj.get("item");
+                    if (idEl == null || !idEl.isJsonPrimitive() || !idEl.getAsJsonPrimitive().isString()) continue;
+                    String id = idEl.getAsString();
+                    if (id.isBlank()) continue;
+                    int mn = readIntOrDefault(obj.get("min"), 1);
+                    int mx = readIntOrDefault(obj.get("max"), mn);
                     list.add(new FallbackEntry(id, mn, mx));
                 }
                 if (!list.isEmpty()) {
@@ -188,6 +195,17 @@ public final class LootBalanceConfig {
                 enabled, strictAgeGate, max27, minNonEmpty, maxPerMod,
                 maxModRatio, countScale, maxCount, banned, exempt, pools
         );
+    }
+
+    private static int readIntOrDefault(JsonElement el, int fallback) {
+        if (el == null || !el.isJsonPrimitive() || !el.getAsJsonPrimitive().isNumber()) {
+            return fallback;
+        }
+        try {
+            return el.getAsInt();
+        } catch (RuntimeException ignored) {
+            return fallback;
+        }
     }
 
     public boolean enabled() {

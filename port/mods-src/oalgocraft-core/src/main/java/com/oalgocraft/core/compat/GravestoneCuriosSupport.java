@@ -5,11 +5,13 @@ import com.oalgocraft.core.compat.CuriosCompat.CurioSlotSnapshot;
 import com.oalgocraft.core.compat.CuriosCompat.PlaceResult;
 import com.oalgocraft.core.compat.CuriosCompat.SlotPlaceOutcome;
 import com.oalgocraft.core.compat.GravestoneCuriosData.SlotHint;
+import com.oalgocraft.core.rules.AgeLock;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Function;
+import java.util.function.Predicate;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerPlayer;
@@ -19,6 +21,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * Bridges Max Henkel's Gravestone mod with Curios 26.4 so breaking/picking up a gravestone restores Curios items
@@ -34,6 +37,7 @@ public final class GravestoneCuriosSupport {
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, GravestoneCuriosSupport::onLivingDeath);
         NeoForge.EVENT_BUS.addListener(GravestoneCuriosSupport::onPlayerLogout);
         NeoForge.EVENT_BUS.addListener(GravestoneCuriosSupport::onPlayerRespawn);
+        NeoForge.EVENT_BUS.addListener(GravestoneCuriosSupport::onServerStopped);
     }
 
     private static void onLivingDeath(LivingDeathEvent event) {
@@ -64,6 +68,22 @@ public final class GravestoneCuriosSupport {
 
     private static void onPlayerRespawn(PlayerEvent.PlayerRespawnEvent event) {
         PENDING_DEATH_CURIOS.remove(event.getEntity().getUUID());
+    }
+
+    private static void onServerStopped(ServerStoppedEvent event) {
+        clearPendingSnapshots();
+    }
+
+    static void clearPendingSnapshots() {
+        PENDING_DEATH_CURIOS.clear();
+    }
+
+    static void putPendingSnapshotForTest(UUID playerId, List<SlotHint> hints) {
+        PENDING_DEATH_CURIOS.put(playerId, List.copyOf(hints));
+    }
+
+    static int pendingSnapshotCount() {
+        return PENDING_DEATH_CURIOS.size();
     }
 
     /**
@@ -124,7 +144,8 @@ public final class GravestoneCuriosSupport {
                     ItemStack::getCount,
                     (hint, stack) -> CuriosCompat.tryPlaceInSlot(
                             serverPlayer, hint.slotId(), hint.slotIndex(), hint.cosmetic(), stack),
-                    stack -> CuriosCompat.tryEquipFirstEmptySlot(serverPlayer, stack));
+                    stack -> CuriosCompat.tryEquipFirstEmptySlot(serverPlayer, stack),
+                    stack -> AgeLock.isLocked(serverPlayer, stack));
 
             graveAdditional.clear();
             graveAdditional.addAll(remaining);
@@ -183,7 +204,8 @@ public final class GravestoneCuriosSupport {
             Function<ItemStack, String> idFn,
             Function<ItemStack, Integer> countFn,
             java.util.function.BiFunction<SlotHint, ItemStack, SlotPlaceOutcome> exactPlacer,
-            FallbackPlacer<ItemStack> fallbackPlacer
+            FallbackPlacer<ItemStack> fallbackPlacer,
+            Predicate<ItemStack> isAgeLocked
     ) {
         return restoreGeneric(
                 working,
@@ -194,7 +216,8 @@ public final class GravestoneCuriosSupport {
                     SlotPlaceOutcome o = exactPlacer.apply(hint, stack);
                     return new PlaceOutcome<>(o.result(), o.displaced().isEmpty() ? null : o.displaced());
                 },
-                fallbackPlacer);
+                fallbackPlacer,
+                isAgeLocked);
     }
 
     static <T> List<T> restoreGeneric(
@@ -205,7 +228,27 @@ public final class GravestoneCuriosSupport {
             SlotPlacer<T> exactPlacer,
             FallbackPlacer<T> fallbackPlacer
     ) {
-        List<T> pool = new ArrayList<>(working);
+        return restoreGeneric(working, savedHints, idFn, countFn, exactPlacer, fallbackPlacer, item -> false);
+    }
+
+    static <T> List<T> restoreGeneric(
+            List<T> working,
+            List<SlotHint> savedHints,
+            Function<T, String> idFn,
+            Function<T, Integer> countFn,
+            SlotPlacer<T> exactPlacer,
+            FallbackPlacer<T> fallbackPlacer,
+            Predicate<T> isAgeLocked
+    ) {
+        List<T> pool = new ArrayList<>(working.size());
+        List<T> lockedKeptLoose = new ArrayList<>();
+        for (T item : working) {
+            if (isAgeLocked != null && isAgeLocked.test(item)) {
+                lockedKeptLoose.add(item);
+            } else {
+                pool.add(item);
+            }
+        }
         List<T> displaced = new ArrayList<>();
 
         // Pass 1: exact saved (slotId, slotIndex, cosmetic) placement
@@ -227,13 +270,14 @@ public final class GravestoneCuriosSupport {
         }
 
         // Pass 2: auto-equip any remaining valid Curios (legacy gravestones or slot-count fallback)
-        List<T> leftover = new ArrayList<>(pool.size() + displaced.size());
+        List<T> leftover = new ArrayList<>(pool.size() + displaced.size() + lockedKeptLoose.size());
         for (T item : pool) {
             if (!fallbackPlacer.equipFirstEmpty(item)) {
                 leftover.add(item);
             }
         }
         leftover.addAll(displaced);
+        leftover.addAll(lockedKeptLoose);
         return leftover;
     }
 

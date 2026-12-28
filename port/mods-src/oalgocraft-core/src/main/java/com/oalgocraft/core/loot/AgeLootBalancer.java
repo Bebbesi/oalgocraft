@@ -56,7 +56,11 @@ public final class AgeLootBalancer {
     }
 
     public static void exitDirectBypass(boolean prev) {
-        BYPASS_DIRECT_GUARD.set(prev);
+        if (prev) {
+            BYPASS_DIRECT_GUARD.set(Boolean.TRUE);
+        } else {
+            BYPASS_DIRECT_GUARD.remove();
+        }
     }
 
     public static boolean isDirectBypassed() {
@@ -189,7 +193,7 @@ public final class AgeLootBalancer {
                     int count = fb.minCount() == fb.maxCount()
                             ? fb.minCount()
                             : fb.minCount() + (context != null ? context.getRandom().nextInt(fb.maxCount() - fb.minCount() + 1) : 0);
-                    ItemStack stack = new ItemStack(item, Math.max(1, count));
+                    ItemStack stack = new ItemStack(item, clampFallbackCount(count, item.getDefaultMaxStackSize()));
                     if (stack.isEmpty() || (config.strictAgeGate() && ages.age(stack) > targetAge)) return null;
                     return stack;
                 });
@@ -327,17 +331,23 @@ public final class AgeLootBalancer {
                 out.add(orig);
             }
         }
+        int clampedAge = Math.max(AgeState.MIN_AGE, Math.min(AgeState.MAX_AGE, targetAge));
         for (LootEntry fb : res.fallbacks()) {
             Identifier id = Identifier.tryParse(fb.itemId());
             if (id == null) continue;
             Item item = BuiltInRegistries.ITEM.getOptional(id).orElse(null);
             if (item == null) continue;
-            ItemStack stack = new ItemStack(item, Math.max(1, fb.count()));
-            if (!stack.isEmpty() && (!config.strictAgeGate() || ages.age(stack) <= targetAge)) {
+            ItemStack stack = new ItemStack(item, clampFallbackCount(fb.count(), item.getDefaultMaxStackSize()));
+            if (!stack.isEmpty() && (!config.strictAgeGate() || ages.age(stack) <= clampedAge)) {
                 out.add(stack);
             }
         }
         return out;
+    }
+
+    static int clampFallbackCount(int requestedCount, int maxStackSize) {
+        int safeMax = Math.max(1, maxStackSize);
+        return Math.max(1, Math.min(requestedCount, safeMax));
     }
 
     /**
@@ -386,7 +396,9 @@ public final class AgeLootBalancer {
 
         int maxModded = allowedVanilla.isEmpty()
                 ? targetCap
-                : Math.max(1, (int) Math.floor(targetCap * config.maxModdedStackRatio()));
+                : (config.maxModdedStackRatio() <= 0.0
+                        ? 0
+                        : Math.max(1, (int) Math.floor(targetCap * config.maxModdedStackRatio())));
 
         List<LootEntry> kept = new ArrayList<>(targetCap);
         Map<String, Integer> perModCount = new HashMap<>();
@@ -409,8 +421,8 @@ public final class AgeLootBalancer {
             kept.add(scaleEntry(e, config));
         }
 
-        // If still under minTarget and more modded entries remain (respecting per-mod cap), top up
-        if (kept.size() < minTarget) {
+        // If still under minTarget and more modded entries remain (respecting per-mod cap & non-zero modded ratio), top up
+        if (kept.size() < minTarget && maxModded > 0) {
             for (LootEntry e : allowedModded) {
                 if (kept.size() >= minTarget) break;
                 if (containsSourceIndex(kept, e.sourceIndex())) continue;

@@ -215,6 +215,42 @@ public sealed class CustomModsServiceTests : IDisposable
         Assert.Equal(["Mine.jar"], Service().List().Select(mod => mod.Name));
     }
 
+    [Fact]
+    public void AddAndRemove_HandleReadOnlyExistingDestination_Duplicates_MissingPaths_AndRadianteConflict()
+    {
+        InstallPack();
+        var existingRo = Jar(_modsDir, "ReadOnlyMod.jar", "v1");
+        File.SetAttributes(existingRo, FileAttributes.ReadOnly);
+        Jar(_modsDir, "Radiante-NeoForge-26.4.jar", "rtx");
+
+        var replacement = Jar(_outside, "ReadOnlyMod.jar", "v2");
+        var irisConflict = Jar(_outside, "iris-neoforge-1.12.5.jar", "iris");
+        var folderAsJar = Path.Combine(_outside, "Folder.jar");
+        Directory.CreateDirectory(folderAsJar);
+        var missingJar = Path.Combine(_outside, "Missing.jar");
+
+        var result = Service().Add([
+            "",
+            replacement,
+            replacement,
+            irisConflict,
+            folderAsJar,
+            missingJar
+        ]);
+
+        Assert.Equal(["ReadOnlyMod.jar"], result.Added);
+        Assert.Equal(5, result.Problems.Count);
+        Assert.Contains(result.Problems, p => p.Contains("Radiante", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(result.Problems, p => p.Contains("more than once", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(result.Problems, p => p.Contains("folder", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(result.Problems, p => p.Contains("could not be found", StringComparison.OrdinalIgnoreCase));
+
+        // Re-mark read-only and verify Remove clears read-only cleanly.
+        File.SetAttributes(existingRo, FileAttributes.ReadOnly);
+        Service().Remove("ReadOnlyMod.jar");
+        Assert.False(File.Exists(existingRo));
+    }
+
     private sealed class Listing(IReadOnlyList<RemoteMod> mods) : IModListingClient
     {
         public Task<ModListingFetchResult> GetModListingAsync(string? ifNoneMatch = null, CancellationToken ct = default) =>

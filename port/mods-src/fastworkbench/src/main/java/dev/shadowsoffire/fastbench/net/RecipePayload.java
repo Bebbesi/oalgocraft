@@ -8,6 +8,7 @@ import dev.shadowsoffire.fastbench.api.ICraftingContainer;
 import dev.shadowsoffire.fastbench.api.ICraftingScreen;
 import dev.shadowsoffire.placebo.network.PayloadProvider;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -54,6 +55,9 @@ public record RecipePayload(ItemStack output) implements CustomPacketPayload {
             else if (currentScreen instanceof InventoryScreen inv) {
                 InventoryMenu c = inv.getMenu();
                 updateLastRecipe(c.resultSlots, msg.output);
+            }
+            else if (currentScreen instanceof AbstractContainerScreen<?> acs && acs.getMenu() instanceof ICraftingContainer c) {
+                updateLastRecipe(c.getResult(), msg.output);
             }
         }
 

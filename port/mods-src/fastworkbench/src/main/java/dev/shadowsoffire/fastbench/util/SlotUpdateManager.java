@@ -13,6 +13,7 @@ import dev.shadowsoffire.fastbench.api.ICraftingContainer;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.level.Level;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -40,13 +41,21 @@ public class SlotUpdateManager {
                 if (player instanceof ServerPlayer sp && (sp.hasDisconnected() || sp.isRemoved() || sp.level() != sl)) {
                     return;
                 }
-                if (player.containerMenu instanceof ICraftingContainer cc && cc.getResult() != result) {
+                if (!isSameCraftingContainer(player.containerMenu, result)) {
                     return;
                 }
                 FastBenchUtil.slotChangedCraftingGrid(sl, player, inv, result);
             };
             UPDATES.putIfAbsent(inv, task);
         }
+    }
+
+    /**
+     * Ensures the player's currently active menu is still the exact crafting container that queued
+     * this update (skipping stale updates after closing a table or switching to a non-crafting menu).
+     */
+    static boolean isSameCraftingContainer(AbstractContainerMenu activeMenu, ResultContainer expectedResult) {
+        return activeMenu instanceof ICraftingContainer cc && cc.getResult() == expectedResult;
     }
 
     static void enqueueRaw(CraftingInventoryExt inv, Runnable task) {

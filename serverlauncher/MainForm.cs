@@ -34,6 +34,8 @@ public sealed class MainForm : Form
     // with its own BeginInvoke + RichTextBox.AppendText; with ~400 mods the server prints thousands of lines at start
     // and the console (and the Online/Offline state) fell minutes behind the server.
     private readonly ConcurrentQueue<string> _pendingLog = new();
+    private int _pendingLogCount;
+    private const int MaxPendingLogLines = 5000;
     private readonly System.Windows.Forms.Timer _logTimer = new() { Interval = 250 };
     private const int ConsoleLines = 700;
     private readonly NavButton[] _navigationButtons = new NavButton[5];
@@ -46,6 +48,11 @@ public sealed class MainForm : Form
     private ComboBox _versionBox = null!;
     private CheckBox? _gitPullCheck;
     private bool _packOperationInProgress;
+    private bool _startInProgress;
+    private bool _backupOrRestoreInProgress;
+    private long _lastConsoleOutputUtcTicks;
+    private Button? _backupCreateButton;
+    private Button? _backupRestoreButton;
     private Button _installButton = null!;
     private CheckBox _eulaCheck = null!;
     private Button _acceptEulaButton = null!;
@@ -308,6 +315,7 @@ public sealed class MainForm : Form
         _wdRconMsg5MinBox = null; _wdRconMsg1MinBox = null; _wdRconMsg30SecBox = null;
         _wdRconMsg10SecBox = null; _wdRconMsgRestartBox = null;
         _playersList = null; _playersSummaryLabel = null;
+        _backupCreateButton = null; _backupRestoreButton = null;
         _consoleBox = null;
         _commandBox = null;
         var page = new TableLayoutPanel
@@ -1050,11 +1058,14 @@ public sealed class MainForm : Form
         var create = MakeButton("Create backup", Accent);
         create.Margin = new Padding(0, 2, 10, 2);
         create.Click += async (_, _) => await CreateBackupAsync();
+        _backupCreateButton = create;
         var restore = MakeButton("Restore backup…", SurfaceRaised);
         restore.Margin = new Padding(0, 2, 0, 2);
         restore.Click += async (_, _) => await RestoreBackupAsync();
+        _backupRestoreButton = restore;
         backupActions.Controls.Add(create); backupActions.Controls.Add(restore);
         backups.Controls.Add(backupActions);
+        UpdateServerState();
     }
 
     private void BuildSettingsPage()
@@ -1266,6 +1277,10 @@ public sealed class MainForm : Form
             }
 
             // Evaluate Watchdog health, freeze guard, and scheduled restart countdown
+            var lastConsoleTicks = Interlocked.Read(ref _lastConsoleOutputUtcTicks);
+            DateTimeOffset? lastConsoleActivityUtc = lastConsoleTicks > 0
+                ? new DateTimeOffset(lastConsoleTicks, TimeSpan.Zero)
+                : null;
             var wdStatus = _watchdog.Evaluate(
                 _settings,
                 _server.IsRunning,
@@ -1294,7 +1309,9 @@ public sealed class MainForm : Form
                         ? "[Watchdog] Freeze timeout exceeded — force-stopping and auto-restarting server…"
                         : "[Watchdog] Freeze timeout exceeded — force-stopping server (auto-restart disabled or crash-loop limit reached).");
                     try { _server.ForceStop(); } catch { }
-                });
+                },
+                isStoppingGracefully: _userRequestedStop || _stopRequestedAt is not null,
+                lastConsoleActivityUtc: lastConsoleActivityUtc);
             UpdateWatchdogUi(wdStatus);
         }
         catch { }
@@ -1415,16 +1432,18 @@ public sealed class MainForm : Form
 
     private async Task InstallOalgoCraftAsync()
     {
-        if (_packOperationInProgress) return;
+        if (HasExclusiveFileOperation) return;
         var directory = _serverPathBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(directory)) { ShowError("Choose a server folder first."); return; }
         if (!EnsureServerStoppedFor(directory, "install or update OalgoCraft")) return;
+        _restartAfterExit = false;
+        _watchdogAutoRestart = false;
         _settings.ServerDirectory = directory;
         _settings.JavaPath = _javaPathBox?.Text.Trim() is { Length: > 0 } java ? java : _settings.JavaPath;
         SettingsStore.Save(_settings);
         var gitPull = _gitPullCheck?.Checked == true;
         _packOperationInProgress = true;
-        if (_installButton is not null) _installButton.Enabled = false;
+        UpdateServerState();
         var progress = new Progress<string>(message =>
         {
             AppendLog(message);
@@ -1565,22 +1584,29 @@ public sealed class MainForm : Form
 
     private async Task StartServerAsync(bool resetCrashLoop = true)
     {
+        if (_server.IsRunning || _startInProgress) return;
+        if (HasExclusiveFileOperation)
+        {
+            ShowError("Wait for the current backup, restore, or pack update operation to finish.");
+            return;
+        }
+        _startInProgress = true;
+        UpdateServerState();
         try
         {
-            if (_server.IsRunning) return;
             var directory = GetCurrentServerDirectory();
             if (ServerFilesService.IsServerSessionActive(directory))
                 throw new InvalidOperationException("The selected world is already open by a server outside this manager. Shut that server down there before starting another instance.");
             if (!ServerFilesService.IsInstalled(directory)) throw new InvalidOperationException("Install NeoForge server files first.");
             if (!ServerFilesService.IsTargetNeoForge(directory)) throw new InvalidOperationException($"The selected server folder is not a {PackPlatform.Label} installation.");
             if (!ServerFilesService.IsEulaAccepted(directory)) throw new InvalidOperationException("Review and accept the Minecraft EULA in the Server page before starting.");
-            if (_packOperationInProgress) throw new InvalidOperationException("Wait for the OalgoCraft install/update to finish.");
             if (OalgoPackService.LastUpdate(directory) is null)
                 AppendLog("This folder was not installed with Install / update OalgoCraft; starting it as it is.");
             var javaPath = _javaPathBox?.Text.Trim();
             if (!string.IsNullOrWhiteSpace(javaPath)) _settings.JavaPath = javaPath;
             var java = await JavaDiscovery.InspectAsync(_settings.JavaPath);
             if (!java.IsCompatible) throw new InvalidOperationException($"Java {PackPlatform.JavaMajor} or newer is required. Found {java.VersionText}.");
+            if (HasExclusiveFileOperation || _server.IsRunning) return;
             var runtime = NvidiaToolkitDetector.Detect(refresh: true);
             string? cudaBin = runtime.SupportedForGpuCraft ? runtime.BinDirectory : null;
             _heapGigabytes = Math.Clamp(_heapBox is not null ? (int)_heapBox.Value : _settings.HeapGigabytes, 2, 128);
@@ -1592,13 +1618,18 @@ public sealed class MainForm : Form
             Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
             Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
             Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
+            Interlocked.Exchange(ref _lastConsoleOutputUtcTicks, DateTime.UtcNow.Ticks);
             _hangForceKillTriggered = false;
             if (resetCrashLoop) _watchdog.ResetCrashLoop();
             _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
             _server.Start(directory, _settings.JavaPath, cudaBin, java.MajorVersion);
-            UpdateServerState();
         }
         catch (Exception ex) { ShowError(ex.Message); }
+        finally
+        {
+            _startInProgress = false;
+            UpdateServerState();
+        }
     }
 
     private void StopServer() => TryStopServer();
@@ -1609,6 +1640,7 @@ public sealed class MainForm : Form
         try
         {
             _userRequestedStop = true;
+            _watchdog.OnGracefulStopRequested();
             _server.RequestStop();
             _stopRequestedAt = DateTime.UtcNow;
             AppendLog("Graceful stop requested (/stop). Waiting for the server to save chunks and shut down cleanly…");
@@ -1646,6 +1678,7 @@ public sealed class MainForm : Form
             if (sanitized.Equals("stop", StringComparison.OrdinalIgnoreCase))
             {
                 _userRequestedStop = true;
+                _watchdog.OnGracefulStopRequested();
                 _stopRequestedAt = DateTime.UtcNow;
             }
             _server.SendCommand(sanitized);
@@ -1696,13 +1729,14 @@ public sealed class MainForm : Form
                 if (running)
                 {
                     _serverStartedAt = DateTime.Now;
-                    _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
+                    if (!_watchdog.HasActiveSession)
+                        _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
                 }
                 else
                 {
                     var wasExpected = _userRequestedStop || _restartAfterExit || _closeAfterStop;
                     _watchdog.OnServerStopped(wasExpected);
-                    if (!wasExpected && _watchdog.ShouldAutoRestartAfterUnexpectedExit(_settings))
+                    if (!wasExpected && !HasExclusiveFileOperation && _watchdog.ShouldAutoRestartAfterUnexpectedExit(_settings))
                     {
                         AppendLog("[Watchdog] Unexpected server exit detected — auto-restarting in 2 seconds…");
                         _restartAfterExit = true;
@@ -1723,7 +1757,7 @@ public sealed class MainForm : Form
                     _restartAfterExit = false;
                     _watchdogAutoRestart = false;
                     await Task.Delay(1800);
-                    if (IsDisposed || Disposing || _closeAfterStop)
+                    if (IsDisposed || Disposing || _closeAfterStop || HasExclusiveFileOperation || _server.IsRunning || _startInProgress)
                         return;
                     await StartServerAsync(resetCrashLoop: !keepCrashHistory);
                 }
@@ -1760,13 +1794,16 @@ public sealed class MainForm : Form
             _eulaStatus.Text = accepted ? "EULA accepted by server owner." : File.Exists(Path.Combine(directory, "eula.txt")) ? "EULA not accepted." : "Prepare eula.txt, then review and accept.";
             _eulaStatus.ForeColor = accepted ? Good : Warning;
         }
-        if (_acceptEulaButton is not null) _acceptEulaButton.Enabled = !serverBusy && !accepted && File.Exists(Path.Combine(directory, "eula.txt"));
-        if (_prepareEulaButton is not null) _prepareEulaButton.Enabled = !serverBusy && supportedServer && !accepted && !File.Exists(Path.Combine(directory, "eula.txt"));
-        if (_installButton is not null) _installButton.Enabled = !serverBusy && !_packOperationInProgress;
-        if (_dashStartButton is not null) _dashStartButton.Enabled = !serverBusy && supportedServer && accepted && !_packOperationInProgress;
+        var opBusy = HasExclusiveFileOperation || _startInProgress;
+        if (_acceptEulaButton is not null) _acceptEulaButton.Enabled = !serverBusy && !opBusy && !accepted && File.Exists(Path.Combine(directory, "eula.txt"));
+        if (_prepareEulaButton is not null) _prepareEulaButton.Enabled = !serverBusy && !opBusy && supportedServer && !accepted && !File.Exists(Path.Combine(directory, "eula.txt"));
+        if (_installButton is not null) _installButton.Enabled = !serverBusy && !opBusy;
+        if (_dashStartButton is not null) _dashStartButton.Enabled = !serverBusy && supportedServer && accepted && !opBusy;
         if (_dashStopButton is not null) _dashStopButton.Enabled = _server.IsRunning;
-        if (_dashRestartButton is not null) _dashRestartButton.Enabled = (_server.IsRunning || (!externalActive && supportedServer && accepted)) && !_packOperationInProgress;
+        if (_dashRestartButton is not null) _dashRestartButton.Enabled = (_server.IsRunning || (!externalActive && supportedServer && accepted)) && !opBusy;
         if (_dashKillButton is not null) _dashKillButton.Enabled = _server.IsRunning;
+        if (_backupCreateButton is not null) _backupCreateButton.Enabled = !serverBusy && !opBusy;
+        if (_backupRestoreButton is not null) _backupRestoreButton.Enabled = !serverBusy && !opBusy;
         if (_headerState is not null)
         {
             _headerState.SetStatus(
@@ -1948,32 +1985,63 @@ public sealed class MainForm : Form
         catch (Exception ex) { ShowError(ex.Message); }
     }
 
+    private bool HasExclusiveFileOperation => _packOperationInProgress || _backupOrRestoreInProgress;
+
     private async Task CreateBackupAsync()
     {
+        if (HasExclusiveFileOperation || _startInProgress)
+        {
+            ShowError("Wait for the current operation to finish before creating a backup.");
+            return;
+        }
         if (!EnsureSelectedServerStopped("create a consistent backup")) return;
+        _restartAfterExit = false;
+        _watchdogAutoRestart = false;
+        _backupOrRestoreInProgress = true;
+        UpdateServerState();
         try
         {
             var path = await ServerFilesService.CreateBackupAsync(GetCurrentServerDirectory());
             MessageBox.Show(this, $"Backup created:\n{path}", "Backup complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { ShowError(ex.Message); }
+        finally
+        {
+            _backupOrRestoreInProgress = false;
+            UpdateServerState();
+        }
     }
 
     private async Task RestoreBackupAsync()
     {
+        if (HasExclusiveFileOperation || _startInProgress)
+        {
+            ShowError("Wait for the current operation to finish before restoring a backup.");
+            return;
+        }
         if (!EnsureSelectedServerStopped("restore a backup")) return;
         using var dialog = new OpenFileDialog { Filter = "Server backup (*.zip)|*.zip", Title = "Choose a server backup" };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         var answer = MessageBox.Show(this, "Restoring will overwrite files in the selected server folder. The current server folder will first be backed up. Continue?", "Restore backup", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
         if (answer != DialogResult.Yes) return;
+        if (!EnsureSelectedServerStopped("restore a backup")) return;
+        _restartAfterExit = false;
+        _watchdogAutoRestart = false;
+        _backupOrRestoreInProgress = true;
+        UpdateServerState();
         try
         {
             var safetyCopy = await ServerFilesService.CreateBackupAsync(GetCurrentServerDirectory());
             await ServerFilesService.RestoreBackupAsync(dialog.FileName, GetCurrentServerDirectory());
             MessageBox.Show(this, $"Backup restored. Previous files were saved to:\n{safetyCopy}", "Restore complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            RefreshMods(); RefreshWorlds(); UpdateServerState();
+            RefreshMods(); RefreshWorlds();
         }
         catch (Exception ex) { ShowError(ex.Message); }
+        finally
+        {
+            _backupOrRestoreInProgress = false;
+            UpdateServerState();
+        }
     }
 
     private void AppendLog(string message)
@@ -1981,6 +2049,7 @@ public sealed class MainForm : Form
         if (IsDisposed) return;
         if (!string.IsNullOrEmpty(message))
         {
+            Interlocked.Exchange(ref _lastConsoleOutputUtcTicks, DateTime.UtcNow.Ticks);
             if (CrashReportLogRegex.IsMatch(message))
                 Interlocked.CompareExchange(ref _crashReportSeenUtcTicks, DateTime.UtcNow.Ticks, 0);
             else if (ClearingModLoaderLogRegex.IsMatch(message))
@@ -1989,13 +2058,22 @@ public sealed class MainForm : Form
                 Interlocked.CompareExchange(ref _aotAssemblySeenUtcTicks, DateTime.UtcNow.Ticks, 0);
         }
         _pendingLog.Enqueue($"[{DateTime.Now:HH:mm:ss}] {message}");
+        if (Interlocked.Increment(ref _pendingLogCount) > MaxPendingLogLines)
+        {
+            if (_pendingLog.TryDequeue(out _))
+                Interlocked.Decrement(ref _pendingLogCount);
+        }
     }
 
     private void FlushLog()
     {
         if (_pendingLog.IsEmpty) return;
         var batch = new List<string>();
-        while (_pendingLog.TryDequeue(out var line)) batch.Add(line);
+        while (_pendingLog.TryDequeue(out var line))
+        {
+            Interlocked.Decrement(ref _pendingLogCount);
+            batch.Add(line);
+        }
         foreach (var line in batch) _logLines.Enqueue(line);
         while (_logLines.Count > ConsoleLines) _logLines.Dequeue();
         if (_consoleBox is null || _consoleBox.IsDisposed) return;

@@ -1,5 +1,10 @@
 package dev.shadowsoffire.fastbench.util;
 
+import dev.shadowsoffire.fastbench.api.ICraftingContainer;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.item.ItemStack;
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.ClassVisitor;
@@ -176,5 +181,149 @@ class FastBenchBugFixTest {
                 "slotChangedCraftingGrid must enforce GameRules.LIMITED_CRAFTING via setRecipeUsed(ServerPlayer, RecipeHolder)");
         assertTrue(slotChangedCalls.stream().anyMatch(c -> c.endsWith("ItemStack.isItemEnabled")),
                 "slotChangedCraftingGrid must check ItemStack.isItemEnabled");
+    }
+
+    @Test
+    void craftResultSlotExtClampsRemainderMergeToMaxStackSize() throws Exception {
+        assertEquals(0, CraftResultSlotExt.computeRemainderGridMergeCount(16, 1, 16),
+                "Full 16-stack bucket must not over-stack to 17");
+        assertEquals(1, CraftResultSlotExt.computeRemainderGridMergeCount(15, 2, 16),
+                "Partial space must merge only the fitting portion");
+        assertEquals(2, CraftResultSlotExt.computeRemainderGridMergeCount(14, 2, 16));
+        assertEquals(0, CraftResultSlotExt.computeRemainderGridMergeCount(1, 1, 1),
+                "Unstackable remainder must never stack in grid");
+        assertEquals(4, CraftResultSlotExt.computeRemainderGridMergeCount(10, 4, 64));
+
+        byte[] bytes = loadClassBytes("dev/shadowsoffire/fastbench/util/CraftResultSlotExt");
+        List<String> calls = new ArrayList<>();
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("onTake".equals(name)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            calls.add(owner + "." + mName);
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        assertTrue(calls.stream().anyMatch(c -> c.endsWith(".computeRemainderGridMergeCount")),
+                "CraftResultSlotExt.onTake must clamp remainder merging via computeRemainderGridMergeCount");
+    }
+
+    @Test
+    void shiftCraftGuardsZeroProgressAndAlwaysRunsSlotChangedOnFullInventory() throws Exception {
+        assertFalse(FastBenchUtil.shouldContinueShiftCraft(12345, 12345, 1),
+                "Identical grid fingerprint after onTake must terminate loop to avoid infinite loops");
+        assertTrue(FastBenchUtil.shouldContinueShiftCraft(12345, 54321, 1));
+        assertFalse(FastBenchUtil.shouldContinueShiftCraft(1, 2, FastBenchUtil.MAX_SHIFT_CRAFT_ITERATIONS),
+                "Hard iteration cap must prevent runaway loops");
+
+        byte[] bytes = loadClassBytes("dev/shadowsoffire/fastbench/util/FastBenchUtil");
+        AtomicInteger areturnCount = new AtomicInteger();
+        List<String> shiftCalls = new ArrayList<>();
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("handleShiftCraft".equals(name) && descriptor.contains("OutputMover")) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitInsn(int opcode) {
+                            if (opcode == Opcodes.ARETURN) {
+                                areturnCount.incrementAndGet();
+                            }
+                        }
+
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            shiftCalls.add(mName);
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        assertEquals(1, areturnCount.get(),
+                "handleShiftCraft must have a single exit path after slotChangedCraftingGrid so full-inventory breaks resync");
+        assertTrue(shiftCalls.contains("gridStateFingerprint"));
+        assertTrue(shiftCalls.contains("shouldContinueShiftCraft"));
+        assertTrue(shiftCalls.contains("slotChangedCraftingGrid"));
+    }
+
+    @Test
+    void slotUpdateManagerRejectsNonCraftingMenusAndMismatchedResultContainers() {
+        ResultContainer expected = new ResultContainer();
+        ResultContainer other = new ResultContainer();
+
+        AbstractContainerMenu chestLikeMenu = new AbstractContainerMenu(null, 1) {
+            @Override
+            public ItemStack quickMoveStack(Player player, int index) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(Player player) {
+                return true;
+            }
+        };
+
+        class TestCraftingMenu extends AbstractContainerMenu implements ICraftingContainer {
+            private final ResultContainer result;
+
+            TestCraftingMenu(ResultContainer result) {
+                super(null, 2);
+                this.result = result;
+            }
+
+            @Override
+            public ItemStack quickMoveStack(Player player, int index) {
+                return ItemStack.EMPTY;
+            }
+
+            @Override
+            public boolean stillValid(Player player) {
+                return true;
+            }
+
+            @Override
+            public ResultContainer getResult() {
+                return result;
+            }
+        }
+
+        assertFalse(SlotUpdateManager.isSameCraftingContainer(null, expected));
+        assertFalse(SlotUpdateManager.isSameCraftingContainer(chestLikeMenu, expected),
+                "Switching to a non-crafting container (e.g. Chest) must skip stale queued crafting update");
+        assertFalse(SlotUpdateManager.isSameCraftingContainer(new TestCraftingMenu(other), expected));
+        assertTrue(SlotUpdateManager.isSameCraftingContainer(new TestCraftingMenu(expected), expected));
+    }
+
+    @Test
+    void recipePayloadSupportsModdedAbstractContainerScreensImplementingICraftingContainer() throws Exception {
+        byte[] bytes = loadClassBytes("dev/shadowsoffire/fastbench/net/RecipePayload$Provider");
+        List<String> instanceOfTypes = new ArrayList<>();
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("handleClient".equals(name)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitTypeInsn(int opcode, String type) {
+                            if (opcode == Opcodes.INSTANCEOF) {
+                                instanceOfTypes.add(type);
+                            }
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        assertTrue(instanceOfTypes.contains("net/minecraft/client/gui/screens/inventory/AbstractContainerScreen"),
+                "RecipePayload.Provider.handleClient must handle modded AbstractContainerScreens");
+        assertTrue(instanceOfTypes.contains("dev/shadowsoffire/fastbench/api/ICraftingContainer"),
+                "RecipePayload.Provider.handleClient must check menu instanceof ICraftingContainer");
     }
 }

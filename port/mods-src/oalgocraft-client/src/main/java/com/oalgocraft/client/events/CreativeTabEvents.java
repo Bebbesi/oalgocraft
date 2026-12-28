@@ -1,6 +1,7 @@
 package com.oalgocraft.client.events;
 
 import com.oalgocraft.client.OalgoCraftClient;
+import com.oalgocraft.client.creative.CreateUnifiedTabRegistry;
 import com.oalgocraft.client.mixin.CreativeModeTabsAccessor;
 import java.util.stream.Stream;
 import net.minecraft.core.HolderLookup;
@@ -22,6 +23,7 @@ public final class CreativeTabEvents {
      */
     @SubscribeEvent
     public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        CreateUnifiedTabRegistry.clear();
         CreativeModeTab.ItemDisplayParameters cached = CreativeModeTabsAccessor.oalgocraft$getCachedParameters();
         if (cached == null) return;
         CreativeModeTabsAccessor.oalgocraft$setCachedParameters(new CreativeModeTab.ItemDisplayParameters(

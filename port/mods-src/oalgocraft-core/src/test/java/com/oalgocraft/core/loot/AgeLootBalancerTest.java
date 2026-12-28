@@ -212,4 +212,61 @@ class AgeLootBalancerTest {
         assertNull(AgeLootBalancer.selectFallbackEntry(pool, 0, fb -> null));
         assertNull(AgeLootBalancer.selectFallbackEntry(List.of(), 0, LootBalanceConfig.FallbackEntry::itemId));
     }
+
+    @Test
+    void zeroModdedRatioClampedFallbacksDirectBypassAndMalformedConfigAreHandledSafely() {
+        // 1. maxModdedStackRatio == 0.0 must strictly select 0 modded stacks when vanilla items exist.
+        LootBalanceConfig zeroModded = new LootBalanceConfig(
+                true, true, 7, 2, 2, 0.0, 1.0, 16,
+                List.of(), List.of(), Map.of());
+        List<LootEntry> mixed = List.of(
+                new LootEntry("minecraft:bread", 2, 1, false, 0),
+                new LootEntry("create:andesite_alloy", 4, 1, false, 1),
+                new LootEntry("mekanism:ingot_osmium", 4, 1, false, 2)
+        );
+        BalanceResult zeroModRes = AgeLootBalancer.balanceEntries(
+                mixed, 1, 27, "minecraft:chests/simple_dungeon", zeroModded, 11L);
+        assertEquals(1, zeroModRes.kept().size());
+        assertEquals("minecraft:bread", zeroModRes.kept().getFirst().itemId());
+
+        // 2. Fallback stack count clamping prevents illegal over-stacked stacks.
+        assertEquals(16, AgeLootBalancer.clampFallbackCount(32, 16));
+        assertEquals(1, AgeLootBalancer.clampFallbackCount(5, 1));
+        assertEquals(1, AgeLootBalancer.clampFallbackCount(0, 64));
+        assertEquals(4, AgeLootBalancer.clampFallbackCount(4, 64));
+
+        // 3. Direct bypass ThreadLocal resets cleanly across nested and outer calls.
+        assertFalse(AgeLootBalancer.isDirectBypassed());
+        boolean outer = AgeLootBalancer.enterDirectBypass();
+        assertFalse(outer);
+        assertTrue(AgeLootBalancer.isDirectBypassed());
+        boolean inner = AgeLootBalancer.enterDirectBypass();
+        assertTrue(inner);
+        AgeLootBalancer.exitDirectBypass(inner);
+        assertTrue(AgeLootBalancer.isDirectBypassed());
+        AgeLootBalancer.exitDirectBypass(outer);
+        assertFalse(AgeLootBalancer.isDirectBypassed());
+
+        // 4. Malformed fallback/banned entries are skipped without discarding valid config entries.
+        LootBalanceConfig parsed = LootBalanceConfig.parse("""
+                {
+                  "enabled": true,
+                  "banned_items": ["minecraft:bedrock", 123, {"bad": true}],
+                  "exempt_tables": ["oalgocraft:", null],
+                  "fallback_pools": {
+                    "age_1": [
+                      {"min": 1, "max": 2},
+                      {"item": "", "min": 1},
+                      {"item": "minecraft:bread", "min": "bad", "max": 3}
+                    ]
+                  }
+                }
+                """);
+        assertTrue(parsed.isBanned("minecraft:bedrock"));
+        assertTrue(parsed.isExemptTable("oalgocraft:reward"));
+        assertEquals(1, parsed.fallbackPoolForAge(1).size());
+        assertEquals("minecraft:bread", parsed.fallbackPoolForAge(1).getFirst().itemId());
+        assertEquals(1, parsed.fallbackPoolForAge(1).getFirst().minCount());
+        assertEquals(3, parsed.fallbackPoolForAge(1).getFirst().maxCount());
+    }
 }

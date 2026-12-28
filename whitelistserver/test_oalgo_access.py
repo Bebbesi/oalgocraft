@@ -114,6 +114,52 @@ class SigV4AndR2Tests(unittest.TestCase):
             with self.assertRaisesRegex(oa.R2Error, "could not read"):
                 client.list()
 
+        xml_neg_size = (
+            b'<ListBucketResult><IsTruncated>false</IsTruncated>'
+            b'<Contents><Key>a.jar</Key><Size>-5</Size></Contents></ListBucketResult>'
+        )
+        with mock.patch.object(client, "request", return_value=(200, xml_neg_size)):
+            with self.assertRaisesRegex(oa.R2Error, "could not read"):
+                client.list()
+
+    def test_r2config_survives_corrupt_json_and_store_rejects_non_dict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            r2_path = os.path.join(tmp, "r2.json")
+            with open(r2_path, "w", encoding="utf-8") as f:
+                f.write("{corrupt json")
+            cfg = oa.R2Config(r2_path)
+            loaded = cfg.load()
+            self.assertEqual(loaded["bucket"], oa.R2_DEFAULT_BUCKET)
+
+            store_path = os.path.join(tmp, "access.json")
+            with open(store_path, "w", encoding="utf-8") as f:
+                f.write('["not-an-object"]')
+            with self.assertRaises(ValueError):
+                oa.Store(store_path)
+
+    def test_write_private_concurrent_atomic_saves_leave_no_temp_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = os.path.join(tmp, "state.json")
+            errors = []
+
+            def worker(idx):
+                try:
+                    for j in range(10):
+                        oa._write_private(target, lambda f, i=idx, k=j: json.dump({"w": i, "k": k}, f))
+                except Exception as exc:
+                    errors.append(exc)
+
+            threads = [threading.Thread(target=worker, args=(i,)) for i in range(4)]
+            for t in threads:
+                t.start()
+            for t in threads:
+                t.join(timeout=10)
+            self.assertEqual(errors, [])
+            with open(target, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            self.assertIn("w", data)
+            self.assertEqual(os.listdir(tmp), ["state.json"])
+
     def test_r2_403_distinguishes_access_denied_from_bad_keys(self):
         client = oa.R2(TEST_ENDPOINT, TEST_BUCKET, TEST_ACCESS_KEY, TEST_SECRET_KEY)
         with tempfile.NamedTemporaryFile(delete=False) as tf:
@@ -419,6 +465,90 @@ class HttpServerTests(unittest.TestCase):
         self.assertEqual(status, 200)
         names = [f["name"] for f in json.loads(body)["files"]]
         self.assertEqual(names, ["good.jar"])
+
+    def test_api_mods_etag_304_windows_invalid_names_and_empty_login(self):
+        # Empty username/password rejected immediately without PBKDF2 hashing.
+        with mock.patch.object(oa, "check_password", side_effect=AssertionError("should not hash empty creds")):
+            for payload in ({"username": "", "password": "Password123"}, {"username": "   ", "password": "x"},
+                            {"username": "Alice", "password": ""}):
+                status, _, _ = self.request(
+                    "POST", "/api/login",
+                    body=json.dumps(payload),
+                    headers={"Content-Type": "application/json"},
+                )
+                self.assertEqual(status, 400)
+
+        status, _, body = self.request(
+            "POST", "/api/register",
+            body=json.dumps({"username": "Bob_2", "password": "Password123"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        token = json.loads(body)["token"]
+        self.store.data["whitelist"]["bob_2"] = {"name": "Bob_2", "added": oa.now()}
+        self.store.save()
+
+        self.fake_r2.items.append(("bad:win?.jar", 10, "2026-12-27T01:02:03Z", "etag-win"))
+        self.fake_r2.items.append((" leadspace.jar", 10, "2026-12-27T01:02:03Z", "etag-sp"))
+
+        status, hdrs, body = self.request("GET", "/api/mods", headers={"Authorization": f"Bearer {token}"})
+        self.assertEqual(status, 200)
+        etag = hdrs.get("ETag")
+        self.assertTrue(etag and etag.startswith('"'))
+        self.assertEqual([f["name"] for f in json.loads(body)["files"]], ["good.jar"])
+
+        # Conditional GET with matching ETag returns 304 without body.
+        status, hdrs304, body304 = self.request(
+            "GET", "/api/mods",
+            headers={"Authorization": f"Bearer {token}", "If-None-Match": f'W/{etag}'},
+        )
+        self.assertEqual(status, 304)
+        self.assertEqual(hdrs304.get("ETag"), etag)
+        self.assertEqual(body304, "")
+
+        # Adding a mod changes the ETag and returns 200 with updated listing.
+        self.fake_r2.items.append(("second.jar", 456, "2026-12-27T01:03:00Z", "etag-second"))
+        status, hdrs2, body2 = self.request(
+            "GET", "/api/mods",
+            headers={"Authorization": f"Bearer {token}", "If-None-Match": etag},
+        )
+        self.assertEqual(status, 200)
+        self.assertNotEqual(hdrs2.get("ETag"), etag)
+        self.assertEqual(sorted(f["name"] for f in json.loads(body2)["files"]), ["good.jar", "second.jar"])
+
+    def test_upload_rejects_duplicate_sanitized_names_and_spool_disk_error(self):
+        cookie, csrf, _ = self.admin_login_and_csrf()
+        boundary = "DupBoundary"
+        payload = make_multipart(
+            boundary,
+            [("csrf", csrf)],
+            [("file", "my mod.jar", make_jar_bytes()), ("file", "my_mod.jar", make_jar_bytes())],
+        )
+        status, _, _ = self.request(
+            "POST", "/admin/files/upload", body=payload,
+            headers={"Cookie": cookie, "Content-Type": f"multipart/form-data; boundary={boundary}"},
+        )
+        self.assertEqual(status, 303)
+        status, _, files_html = self.request("GET", "/admin/files", headers={"Cookie": cookie})
+        self.assertEqual(status, 200)
+        self.assertIn("Uploaded 1 of 2.", files_html)
+        self.assertIn("duplicate file name", files_html)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            sp = oa.SpoolFile(tmp, "diskfull.jar")
+            real_f = sp.f
+
+            class FailingWriter:
+                def write(self, _data):
+                    raise OSError("No space left on device")
+
+                def close(self):
+                    real_f.close()
+
+            sp.f = FailingWriter()
+            with self.assertRaisesRegex(oa.UploadRejected, "disk space"):
+                sp.write(b"abc")
+            self.assertFalse(os.path.exists(sp.path))
 
     def test_main_rejects_only_key_without_cert(self):
         import contextlib

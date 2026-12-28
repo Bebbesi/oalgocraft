@@ -42,10 +42,10 @@ public final class LODManager {
         double distance = Math.sqrt(Math.max(0.0, distanceSq));
         double margin = Math.max(0.0, settings.getHysteresisMargin());
 
-        double d0 = settings.getMaxDistance(LodLevel.LOD0);
-        double d1 = settings.getMaxDistance(LodLevel.LOD1);
-        double d2 = settings.getMaxDistance(LodLevel.LOD2);
-        double d3 = settings.getMaxDistance(LodLevel.LOD3);
+        double d0 = Math.max(0.0, settings.getMaxDistance(LodLevel.LOD0));
+        double d1 = Math.max(d0, settings.getMaxDistance(LodLevel.LOD1));
+        double d2 = Math.max(d1, settings.getMaxDistance(LodLevel.LOD2));
+        double d3 = Math.max(d2, settings.getMaxDistance(LodLevel.LOD3));
 
         if (blacklisted && distance > d1) {
             return LodLevel.SUSPENDED;

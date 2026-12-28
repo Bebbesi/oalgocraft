@@ -13,15 +13,16 @@ public static class ServerStatusService
     {
         var port = 25565;
         var properties = ServerFilesService.ReadProperties(serverDirectory);
+        var hostIp = ServerFilesService.ResolveLocalHost(properties);
         if (properties.TryGetValue("server-port", out var rawPort) && int.TryParse(rawPort, out var parsed) && parsed is > 0 and <= 65535) port = parsed;
 
         using var client = new TcpClient();
-        await client.ConnectAsync("127.0.0.1", port, cancellationToken);
+        await client.ConnectAsync(hostIp, port, cancellationToken);
         await using var stream = client.GetStream();
         var handshake = new List<byte>();
         WriteVarInt(handshake, 0);
         WriteVarInt(handshake, 778); // Minecraft 26.4 protocol version
-        var host = Encoding.UTF8.GetBytes("127.0.0.1");
+        var host = Encoding.UTF8.GetBytes(hostIp);
         WriteVarInt(handshake, host.Length);
         handshake.AddRange(host);
         var portBytes = new byte[2];

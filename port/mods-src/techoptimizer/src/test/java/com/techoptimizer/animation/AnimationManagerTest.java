@@ -113,4 +113,17 @@ class AnimationManagerTest {
         assertFalse(Float.isNaN(stored));
         assertEquals(0.0f, stored, 1e-6f);
     }
+
+    @Test
+    void interpolatedPhaseStaysStrictlyInHalfOpenUnitIntervalAndHandlesNonFiniteSpeed() {
+        AnimationManager manager = new AnimationManager(10);
+        BlockPos pos = new BlockPos(0, 64, 0);
+
+        // Negative speed near integer boundary produces phase ~ 1.0 - 1e-17 -> float rounds to 1.0f if unclamped.
+        float negBoundary = manager.getInterpolatedPhase(pos, LodLevel.LOD0, 1L, 0.0f, -1e-17f);
+        assertTrue(negBoundary >= 0.0f && negBoundary < 1.0f,
+                "Phase must strictly satisfy [0, 1), got " + negBoundary);
+        assertEquals(0.0f, manager.getInterpolatedPhase(pos, LodLevel.LOD0, 1L, 0.5f, Float.NaN));
+        assertEquals(0.0f, manager.getInterpolatedPhase(pos, LodLevel.LOD0, 1L, 0.5f, Float.POSITIVE_INFINITY));
+    }
 }

@@ -92,6 +92,8 @@ public partial class CustomModsWindow : Window
 
     private void RemoveButton_Click(object sender, RoutedEventArgs e)
     {
+        if (_adding)
+            return;
         if ((sender as FrameworkElement)?.DataContext is not CustomMod mod)
             return;
         if (MessageBox.Show(this, $"Remove {mod.Name}?\n\nThe file is deleted from the game's mods folder.",
@@ -118,7 +120,10 @@ public partial class CustomModsWindow : Window
 
     private void Window_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (e.ButtonState == MouseButtonState.Pressed)
-            DragMove();
+        if (e.ChangedButton == MouseButton.Left && e.ButtonState == MouseButtonState.Pressed)
+        {
+            try { DragMove(); }
+            catch (InvalidOperationException) { }
+        }
     }
 }

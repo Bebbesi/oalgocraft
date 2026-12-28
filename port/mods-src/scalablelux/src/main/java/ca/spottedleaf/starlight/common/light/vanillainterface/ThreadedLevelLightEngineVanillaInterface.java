@@ -96,19 +96,21 @@ public class ThreadedLevelLightEngineVanillaInterface extends ThreadedLevelLight
             return;
         }
 
-        if (updateFuture.isTicketAdded) {
-            // ticket already added
-            return;
+        synchronized (updateFuture) {
+            if (updateFuture.isTicketAdded) {
+                // ticket already added
+                return;
+            }
+            updateFuture.isTicketAdded = true;
         }
-        updateFuture.isTicketAdded = true;
 
-        final int references;
         synchronized (this.scalablelux$chunksBeingWorkedOn) {
-            references = this.scalablelux$chunksBeingWorkedOn.addTo(key, 1);
-        }
-        if (references == 0) {
-            final ChunkPos pos = new ChunkPos(chunkX, chunkZ);
-            ChunkSystemHooks.addLightTicket(world, pos);
+            final int references = this.scalablelux$chunksBeingWorkedOn.addTo(key, 1);
+            if (references == 0) {
+                // ticket add inside synchronized to prevent removeLightTicket racing ahead of addLightTicket
+                final ChunkPos pos = new ChunkPos(chunkX, chunkZ);
+                ChunkSystemHooks.addLightTicket(world, pos);
+            }
         }
 
         Consumer<Void> cleanup = (final Void ignore) -> {

@@ -30,8 +30,10 @@ import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
+import threading
 import time
 import urllib.request
 from pathlib import Path
@@ -140,6 +142,53 @@ def link_or_copy(src: Path, dst: Path) -> None:
 
 # ---------------------------------------------------------------- downloads
 
+def _clear_readonly(path: Path) -> None:
+    try:
+        if path.exists() and not path.is_symlink():
+            mode = path.stat().st_mode
+            if not (mode & stat.S_IWRITE):
+                os.chmod(path, mode | stat.S_IWRITE)
+    except OSError:
+        pass
+
+
+def _safe_unlink(path: Path) -> bool:
+    try:
+        if not path.exists() and not path.is_symlink():
+            return True
+        _clear_readonly(path)
+        path.unlink()
+        return True
+    except OSError:
+        return not path.exists()
+
+
+def _copy_atomic(src: Path, dst: Path) -> None:
+    dst.parent.mkdir(parents=True, exist_ok=True)
+    tmp = dst.with_name(f"{dst.name}.{os.getpid()}.{threading.get_ident()}.tmp")
+    try:
+        shutil.copy2(src, tmp)
+        _clear_readonly(dst)
+        os.replace(tmp, dst)
+    finally:
+        tmp.unlink(missing_ok=True)
+
+
+def _prune_empty_dirs(start_dir: Path, stop_root: Path) -> None:
+    cur = start_dir
+    stop = stop_root.resolve()
+    while cur.resolve() != stop and stop in cur.resolve().parents:
+        if cur.name in PACK_DIRS:
+            break
+        try:
+            if any(cur.iterdir()):
+                break
+            cur.rmdir()
+            cur = cur.parent
+        except OSError:
+            break
+
+
 def fetch_jar(entry: dict) -> Path:
     """Returns a sha-verified copy of a locked jar in _build/cache, from mods/ or the network if needed."""
     CACHE.mkdir(parents=True, exist_ok=True)
@@ -154,20 +203,23 @@ def fetch_jar(entry: dict) -> Path:
         algo, digest = entry_hash(entry)
         raise RuntimeError(f"{entry['filename']} is a manual jar: download it from {entry['url']} and put it in "
                            f"{PACK_MODS} ({algo} {digest[:16]}...)")
-    part = cached.with_name(cached.name + ".part")
-    for attempt in range(3):
-        try:
-            req = urllib.request.Request(entry["url"], headers=UA)
-            with urllib.request.urlopen(req, timeout=300) as r, open(part, "wb") as w:
-                shutil.copyfileobj(r, w)
-            if jar_ok(part, entry):
-                os.replace(part, cached)
-                return cached
-            err = "hash mismatch"
-        except Exception as e:  # network errors: retry
-            err = str(e)
-        time.sleep(2 * (attempt + 1))
-    part.unlink(missing_ok=True)
+    part = cached.with_name(f"{cached.name}.{os.getpid()}.{threading.get_ident()}.part")
+    err = "unknown error"
+    try:
+        for attempt in range(3):
+            try:
+                req = urllib.request.Request(entry["url"], headers=UA)
+                with urllib.request.urlopen(req, timeout=300) as r, open(part, "wb") as w:
+                    shutil.copyfileobj(r, w)
+                if jar_ok(part, entry):
+                    os.replace(part, cached)
+                    return cached
+                err = "hash mismatch"
+            except Exception as e:  # network errors: retry
+                err = str(e)
+            time.sleep(2 * (attempt + 1))
+    finally:
+        part.unlink(missing_ok=True)
     raise RuntimeError(f"{entry['filename']}: download failed ({err}) from {entry['url']}")
 
 
@@ -247,9 +299,12 @@ def sync_mods(target: Path, lock: dict, core_jar: Path, state: dict, workers: in
     # Jars this loader installed that are no longer in the lock (updated or removed mods).
     for name in list(installed):
         if name not in wanted and name != core_jar.name:
-            (mods_dir / name).unlink(missing_ok=True)
-            del installed[name]
-            log(f"mods: removed {name} (no longer in the pack)")
+            jar_path = mods_dir / name
+            if _safe_unlink(jar_path):
+                del installed[name]
+                log(f"mods: removed {name} (no longer in the pack)")
+            else:
+                log(f"mods: WARNING could not remove stale {name} (in use?); will retry next sync")
 
     def current(name: str) -> bool:
         p = mods_dir / name
@@ -305,7 +360,8 @@ def sync_pack_files(target: Path, state: dict) -> None:
     .oalgocraft-loader-backup/<date>/. state["files"] records the pack's hash of each file at the last install."""
     files: dict = state.setdefault("files", {})
     backup_root = target / ".oalgocraft-loader-backup" / time.strftime("%Y%m%d-%H%M%S")
-    copied = backed_up = 0
+    copied = backed_up = removed = 0
+    current_pack_rels: set[str] = set()
     for dirname in PACK_DIRS:
         src_dir = ROOT / dirname
         if not src_dir.is_dir():
@@ -316,6 +372,7 @@ def sync_pack_files(target: Path, state: dict) -> None:
             rel = src.relative_to(ROOT).as_posix()
             if rel.startswith(RUNTIME_STATE):
                 continue
+            current_pack_rels.add(rel)
             dst = target / rel
             pack_digest = file_hash(src, "sha1")
             if dst.is_file():
@@ -328,13 +385,31 @@ def sync_pack_files(target: Path, state: dict) -> None:
                 saved.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copy2(dst, saved)
                 backed_up += 1
-            dst.parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy2(src, dst)
+            _copy_atomic(src, dst)
             files[rel] = pack_digest
             copied += 1
-    log(f"pack files: {copied} copied/updated")
+
+    # Remove pack files this loader previously installed that are no longer in the pack (backing up modified copies).
+    for old_rel in sorted(set(files) - current_pack_rels):
+        dst = target / old_rel
+        if dst.is_file():
+            if file_hash(dst, "sha1") != files.get(old_rel):
+                saved = backup_root / old_rel
+                saved.parent.mkdir(parents=True, exist_ok=True)
+                shutil.copy2(dst, saved)
+                backed_up += 1
+            if _safe_unlink(dst):
+                _prune_empty_dirs(dst.parent, target)
+                del files[old_rel]
+                removed += 1
+            else:
+                log(f"pack files: WARNING could not remove obsolete {old_rel}; will retry next sync")
+        else:
+            del files[old_rel]
+
+    log(f"pack files: {copied} copied/updated, {removed} obsolete removed")
     if backed_up:
-        log(f"pack files: the server's previous copy of {backed_up} updated file(s) is in {backup_root}")
+        log(f"pack files: the server's previous copy of {backed_up} changed/removed file(s) is in {backup_root}")
 
 
 def is_managed(target: Path) -> bool:

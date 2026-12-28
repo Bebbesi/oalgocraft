@@ -24,6 +24,7 @@ import org.slf4j.LoggerFactory;
 public final class OitRenderTypeGuard {
     private static final Logger LOGGER = LoggerFactory.getLogger("oalgocraft_client.oit");
     private static final OitStage[] OIT_STAGES = OitStage.values();
+    static final int MAX_LOGGED_NAMES = 1024;
     private static final Set<String> ROUTED_LOGGED = ConcurrentHashMap.newKeySet();
     private static final Set<String> SKIPPED_LOGGED = ConcurrentHashMap.newKeySet();
 
@@ -97,14 +98,14 @@ public final class OitRenderTypeGuard {
             }
             cache.oalgocraft$setOitSupport(OIT_UNSUPPORTED_LOGGED);
             String name = cache.oalgocraft$getName();
-            if (name != null && ROUTED_LOGGED.add(name)) {
+            if (name != null && recordLoggedOnce(ROUTED_LOGGED, name, MAX_LOGGED_NAMES)) {
                 LOGGER.debug("Routing non-OIT render type '{}' to solid phase while Vulkan OIT is active", name);
             }
             return true;
         }
         if (!supportsOit(renderType)) {
             String name = renderType.toString();
-            if (name != null && ROUTED_LOGGED.add(name)) {
+            if (name != null && recordLoggedOnce(ROUTED_LOGGED, name, MAX_LOGGED_NAMES)) {
                 LOGGER.debug("Routing non-OIT render type '{}' to solid phase while Vulkan OIT is active", name);
             }
             return true;
@@ -137,12 +138,22 @@ public final class OitRenderTypeGuard {
      */
     public static void warnMissingOitPipeline(String name, OitStage stage) {
         String key = name != null ? name : "<unknown>";
-        if (SKIPPED_LOGGED.add(key)) {
+        if (recordLoggedOnce(SKIPPED_LOGGED, key, MAX_LOGGED_NAMES)) {
             LOGGER.warn(
                     "Skipped OIT draw for render type '{}' (stage={}): no OIT pipeline configured; prevented Vulkan render pass crash",
                     key,
                     stage);
         }
+    }
+
+    static boolean recordLoggedOnce(Set<String> loggedNames, String key, int maxSize) {
+        if (key == null || loggedNames.contains(key)) {
+            return false;
+        }
+        if (loggedNames.size() >= maxSize) {
+            return false;
+        }
+        return loggedNames.add(key);
     }
 
     private static Function<OitStage, RenderPipeline> extractProvider(RenderSetup setup) {

@@ -59,6 +59,8 @@ jobs:
           node-version: "24"
       - run: python scripts/ci_checks.py
       - run: python -m unittest discover -s scripts -p test_jvm_flags.py -v
+      - run: python -m unittest discover -s scripts -p test_testing_scripts.py -v
+      - run: python -m unittest discover -s whitelistserver -p test_*.py -v
       - name: Every tracked file has a check (scripts/ci_coverage.py)
         run: python scripts/ci_coverage.py --list
       - name: JavaScript parses (KubeJS and website)
@@ -253,4 +255,6 @@ jobs:
           path: installer/OalgoCraft-Setup.exe
       - if: hashFiles('serverlauncher/NeoForgeServerManager.csproj') != ''
         run: dotnet build serverlauncher/NeoForgeServerManager.csproj -c Release
+      - if: hashFiles('serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj') != ''
+        run: dotnet test serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj -c Release
 

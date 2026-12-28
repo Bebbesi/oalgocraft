@@ -33,6 +33,8 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
+import net.minecraft.world.inventory.ResultSlot;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -264,6 +266,52 @@ public final class CraftingConflictManager {
 
     // ------------------------------------------------------------------ server hooks
 
+    /**
+     * Records an explicit recipe hint (e.g. from Recipe Book / JEI placement clicks) before
+     * FastWorkbench's priority-1000 mixin cancels {@code CraftingMenu.slotChangedCraftingGrid},
+     * so the subsequent queued FastWorkbench evaluation honors the exact recipe the player clicked.
+     */
+    public static void recordRecipeHint(
+            @Nullable AbstractContainerMenu menu,
+            @Nullable Player player,
+            @Nullable RecipeHolder<CraftingRecipe> recipeHint) {
+        if (menu == null || !(player instanceof ServerPlayer serverPlayer) || recipeHint == null) {
+            return;
+        }
+        if (serverPlayer.containerMenu != menu) {
+            return;
+        }
+        setSelectedRecipe(serverPlayer.getUUID(), menu.containerId, recipeIdString(recipeHint));
+    }
+
+    /**
+     * Resolves the real menu slot index backing {@code resultSlots} instead of assuming index 0,
+     * preventing non-standard modded crafting menus from overwriting slot 0 with a phantom result.
+     */
+    static int findResultSlotIndex(@Nullable AbstractContainerMenu menu, @Nullable ResultContainer resultSlots) {
+        if (menu == null || menu.slots == null || menu.slots.isEmpty()) {
+            return 0;
+        }
+        int fallbackResultSlot = -1;
+        for (int i = 0, size = menu.slots.size(); i < size; i++) {
+            Slot slot = menu.slots.get(i);
+            if (slot == null) {
+                continue;
+            }
+            if (resultSlots != null && slot.container == resultSlots) {
+                if (slot.getContainerSlot() == 0) {
+                    return i;
+                }
+                if (fallbackResultSlot < 0) {
+                    fallbackResultSlot = i;
+                }
+            } else if (fallbackResultSlot < 0 && slot instanceof ResultSlot) {
+                fallbackResultSlot = i;
+            }
+        }
+        return fallbackResultSlot >= 0 ? fallbackResultSlot : 0;
+    }
+
     /** Handles vanilla {@code CraftingMenu.slotChangedCraftingGrid} calls (3x3, 2x2, and modded callers). */
     public static void onVanillaSlotChanged(
             AbstractContainerMenu menu,
@@ -299,9 +347,11 @@ public final class CraftingConflictManager {
             SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
         }
 
+        int resultSlotIndex = findResultSlotIndex(menu, resultSlots);
         resultSlots.setItem(0, result);
-        menu.setRemoteSlot(0, result);
-        serverPlayer.connection.send(new ClientboundContainerSetSlotPacket(containerId, menu.incrementStateId(), 0, result));
+        menu.setRemoteSlot(resultSlotIndex, result);
+        serverPlayer.connection.send(
+                new ClientboundContainerSetSlotPacket(containerId, menu.incrementStateId(), resultSlotIndex, result));
         sendSnapshotIfChanged(serverPlayer, buildPayload(containerId, selection));
     }
 
@@ -338,20 +388,19 @@ public final class CraftingConflictManager {
             SELECTED_RECIPES.remove(new MenuKey(playerId, containerId));
         }
 
-        boolean dynamicMismatch = recipe != null
-                && (recipe.value().isSpecial() || !recipe.value().getClass().getName().startsWith("net.minecraft"))
-                && !ItemStack.matches(itemstack, result.getItem(0));
-        if (shouldSyncFastBenchResult(oldRecipe == recipe, result.getItem(0).isEmpty(), recipe != null, dynamicMismatch)) {
+        boolean outputMismatch = recipe != null && !ItemStack.matches(itemstack, result.getItem(0));
+        if (shouldSyncFastBenchResult(oldRecipe == recipe, result.getItem(0).isEmpty(), recipe != null, outputMismatch)) {
             if (recipe != null) {
                 result.setRecipeUsed(serverPlayer, recipe);
             } else {
                 result.setRecipeUsed(null);
             }
+            int resultSlotIndex = findResultSlotIndex(menu, result);
             result.setItem(0, itemstack);
             FastBenchBridge.sendRecipePayload(serverPlayer, itemstack);
-            menu.setRemoteSlot(0, itemstack);
+            menu.setRemoteSlot(resultSlotIndex, itemstack);
             serverPlayer.connection.send(
-                    new ClientboundContainerSetSlotPacket(containerId, menu.incrementStateId(), 0, itemstack));
+                    new ClientboundContainerSetSlotPacket(containerId, menu.incrementStateId(), resultSlotIndex, itemstack));
         }
 
         sendSnapshotIfChanged(serverPlayer, buildPayload(containerId, selection));
@@ -451,14 +500,15 @@ public final class CraftingConflictManager {
             return;
         }
 
+        int resultSlotIndex = findResultSlotIndex(craftMenu, resultSlots);
         ItemStack output = chosen.output().copy();
         setSelectedRecipe(playerId, containerId, chosen.recipeId());
         resultSlots.setRecipeUsed(player, chosen.holder());
         resultSlots.setItem(0, output);
 
         FastBenchBridge.sendRecipePayload(player, output);
-        craftMenu.setRemoteSlot(0, output);
-        player.connection.send(new ClientboundContainerSetSlotPacket(containerId, craftMenu.incrementStateId(), 0, output));
+        craftMenu.setRemoteSlot(resultSlotIndex, output);
+        player.connection.send(new ClientboundContainerSetSlotPacket(containerId, craftMenu.incrementStateId(), resultSlotIndex, output));
         craftMenu.broadcastChanges();
 
         CraftingConflictPayload payload = buildPayload(containerId, updated);

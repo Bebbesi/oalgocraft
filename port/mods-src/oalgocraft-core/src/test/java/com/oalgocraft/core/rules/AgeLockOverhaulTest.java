@@ -12,7 +12,9 @@ import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.inventory.ContainerInput;
+import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -277,6 +279,28 @@ final class AgeLockOverhaulTest {
                 "net.minecraft.world.inventory.Slot", "Slot"));
         assertFalse(ContainerAgeLock.isMatchingEquipmentTypeName(
                 "net.p3pp3rf1y.sophisticatedcore.common.gui.StorageInventorySlot", "StorageInventorySlot"));
+    }
+
+    @Test
+    void moddedOutputSlotAcceptingEmptyStackIsStillDetectedAsOutputSlot() {
+        assertTrue(ContainerAgeLock.isOutputSlotByPlacement(false, false));
+        assertFalse(ContainerAgeLock.isOutputSlotByPlacement(true, false));
+        assertFalse(ContainerAgeLock.isOutputSlotByPlacement(false, true));
+
+        SimpleContainer container = new SimpleContainer(1);
+        container.setItem(0, new ItemStack(Items.NETHER_STAR, 1));
+        Slot moddedOutput = new Slot(container, 0, 0, 0, Slot.Section.CONTAINER) {
+            @Override
+            public boolean mayPlace(ItemStack stack) {
+                return stack.isEmpty();
+            }
+        };
+        assertTrue(ContainerAgeLock.isOutputSlot(moddedOutput),
+                "Modded output slot returning mayPlace(EMPTY)==true and mayPlace(item)==false must be caught");
+
+        Slot normalStorage = new Slot(container, 0, 0, 0, Slot.Section.CONTAINER);
+        assertFalse(ContainerAgeLock.isOutputSlot(normalStorage),
+                "Normal storage slot must not be treated as an output slot");
     }
 
     @Test

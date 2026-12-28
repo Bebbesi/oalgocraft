@@ -52,17 +52,19 @@ def reason_of(line):
     return m.group(1).strip() if m else line[-160:]
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("log", nargs="?", default=os.path.join(ROOT, "_server", "logs", "latest.log"))
-    ap.add_argument("--show", help="print every line of this group")
-    a = ap.parse_args()
-    mods = loaded_mod_ids()
-    reg = os.path.join(ROOT, "_build", "registry", "items.txt")   # written from /oalgocraft dump
-    items = set(open(reg, encoding="utf-8").read().split()) if os.path.exists(reg) else set()
-    lines = open(a.log, encoding="utf-8", errors="replace").read().splitlines()
+def analyze_lines(lines, mods, items):
+    """Group errors and high-severity regression warnings from NeoForge / Almost Unified logs."""
     groups = collections.defaultdict(list)
     for i, l in enumerate(lines):
+        if "fall back to fallback_age=" in l and "[oalgocraft]" in l:
+            groups[("age_fallback", "REVIEW")].append(l.strip())
+            continue
+        if "is bound to multiple stone variant tags" in l:
+            groups[("ore_tags", "REVIEW")].append(l.strip())
+            continue
+        if "Unbound values in registry" in l or "FatalStartupException" in l:
+            groups[("registry", "REVIEW")].append(l.strip())
+            continue
         if "/ERROR]" not in l and "/FATAL]" not in l:
             continue
         m = re.search(r"Couldn't parse element ResourceKey\[[^\]]*loot_table\]:([a-z0-9_.-]+:[^ ]+)", l)
@@ -93,12 +95,31 @@ def main():
         else:
             verdict = "REVIEW"
         groups[(kind, verdict)].append(f"{obj}  <-  {reason}")
+    return groups
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("log", nargs="?", default=os.path.join(ROOT, "_server", "logs", "latest.log"))
+    ap.add_argument("--show", help="print every line of this group")
+    ap.add_argument("--strict", action="store_true", help="exit 1 if any REVIEW group is non-empty")
+    a = ap.parse_args()
+    mods = loaded_mod_ids() if os.path.isdir(os.path.join(ROOT, "mods")) else {"minecraft", "neoforge", "c", "forge", "common"}
+    reg = os.path.join(ROOT, "_build", "registry", "items.txt")   # written from /oalgocraft dump
+    items = set(open(reg, encoding="utf-8").read().split()) if os.path.exists(reg) else set()
+    lines = open(a.log, encoding="utf-8", errors="replace").read().splitlines()
+    groups = analyze_lines(lines, mods, items)
+    has_review = False
     for key in sorted(groups, key=lambda k: (k[0], k[1] != "REVIEW", k[1])):
-        items = groups[key]
-        print(f"[{key[0]}] {key[1]}: {len(items)}")
+        entries = groups[key]
+        if key[1] == "REVIEW" and entries:
+            has_review = True
+        print(f"[{key[0]}] {key[1]}: {len(entries)}")
         show = a.show and (a.show == key[1] or a.show == key[0] or a.show in key[1])
-        for it in (items if show or key[1] == "REVIEW" else items[:3]):
+        for it in (entries if show or key[1] == "REVIEW" else entries[:3]):
             print("    " + it[:260])
+    if a.strict and has_review:
+        raise SystemExit(1)
 
 
 if __name__ == "__main__":
