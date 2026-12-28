@@ -743,11 +743,10 @@ public final class PatchSrvhh01 implements Opcodes {
         guard.add(new MethodInsnNode(INVOKEINTERFACE, "java/util/List", "isEmpty", "()Z", true));
         guard.add(new JumpInsnNode(IFNE, lSkipSpawner));
         onLevelTick.instructions.insertBefore(spawnerMapGet, guard);
-        // Add matching F_SAME frame at lSkipSpawner (Wait: local 3 might be assigned inside spawner block! Check.)
-        // Use F_FULL with locals [this, Level, ServerLevel] — wait check if local 3 is referenced after lSkipSpawner:
-        // In javap output, line 60 starts `GETSTATIC AMTeleportQueue.PLAYERS` and overwrites nothing from local 3!
-        onLevelTick.instructions.insert(lSkipSpawner, new FrameNode(F_FULL, 3,
-                new Object[] { cn.name, "net/minecraft/world/level/Level", "net/minecraft/server/level/ServerLevel" },
+        // Keep 4 local slots [this, Level, ServerLevel, TOP] so downstream compressed delta frames
+        // (append_frame Iterator at slot 4, chop_frame(1), chop_frame(2)) keep exact slot alignment.
+        onLevelTick.instructions.insert(lSkipSpawner, new FrameNode(F_FULL, 4,
+                new Object[] { cn.name, "net/minecraft/world/level/Level", "net/minecraft/server/level/ServerLevel", Opcodes.TOP },
                 0, new Object[] {}));
 
         // 3) Add @SubscribeEvent public void onLevelUnload(LevelEvent$Unload)
