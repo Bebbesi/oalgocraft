@@ -320,6 +320,22 @@ class NeuralTexTestSuite {
         for (int x = 0; x < 256; x++) {
             assertEquals(r[x], r[255 * 256 + x], 1e-4f, "V-periodicity mismatch at x=" + x);
         }
+
+        // Verify 3x3 xBR/EPX anti-staircasing smooths a 45-degree diagonal boundary cleanly
+        // (eliminating the jagged L-shaped corner at the diagonal staircase!)
+        int[] diagSrc = new int[16 * 16];
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                diagSrc[y * 16 + x] = (x + y < 15) ? 0xFFF0F0F0 : 0xFF101010;
+            }
+        }
+        EdgeDirectedUpsampler.sampleEdgePreserving(diagSrc, 16, 16, 256, 256, 0.0f, 0.10f, 7, r, g, b, a, edge);
+        // At source pixel (7,7) which sits on the staircase (x+y=14, bright), its bottom-right quadrant (x=124,y=124)
+        // must be beveled/anti-aliased toward the dark diagonal instead of staying a rigid square 0.94 corner!
+        float cornerVal = r[124 * 256 + 124];
+        assertTrue(cornerVal < 0.72f, "Expected 45-degree staircase corner to be anti-aliased/beveled, got " + cornerVal);
+        // While its interior top-left quadrant (x=114,y=114) remains bright!
+        assertTrue(r[114 * 256 + 114] > 0.85f, "Expected diagonal interior to stay sharp bright, got " + r[114 * 256 + 114]);
     }
 
     private static int[] makeSyntheticSeamless16x16(int c1, int c2) {

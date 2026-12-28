@@ -61,21 +61,16 @@ public final class MathematicalSeamlessEngine {
                 || lowerKey.contains("thatch") || lowerKey.contains("sponge");
         boolean isLeavesOrPlant = kind == MaterialClassifier.MaterialKind.FOLIAGE_FABRIC && !isTextile;
 
-        // 1. Structure-Aware Edge-Directed Periodic Upsampling
-        //    - Organic warp (0.12-0.16 src-px) turns blocky ore/crystal/leaf silhouettes into crisp natural forms
-        //    - Zero warp preserves architectural alignments (bricks, planks, glass frames, grass_block_side)
-        boolean useEdgeDirected = isOre || isLeavesOrPlant || isGrassSide || isGlass || isGemBlock || isPolishedCut
-                || kind == MaterialClassifier.MaterialKind.EMISSIVE_CRYSTAL;
-        if (useEdgeDirected) {
-            float warp = (isOre || kind == MaterialClassifier.MaterialKind.EMISSIVE_CRYSTAL) ? 0.13f
-                    : (isLeavesOrPlant ? 0.15f : (isGrassSide ? 0.08f : 0.0f));
-            float sharpness = (isGlass || isGemBlock || isPolishedCut) ? 0.085f : 0.095f;
-            EdgeDirectedUpsampler.sampleEdgePreserving(
-                    srcArgb, srcW, srcH, outW, outH, warp, sharpness, seed + 11,
-                    baseR, baseG, baseB, baseA, edgeMask);
-        } else {
-            samplePeriodicCatmullRom(srcArgb, srcW, srcH, outW, outH, baseR, baseG, baseB, baseA);
-        }
+        // 1. Universal Anti-Staircasing (2-pass xBR/EPX) + Edge-Directed Periodic Upsampling for ALL materials!
+        //    Eliminates 90-degree pixel jaggies ("scalettatura") on both internal edges and alpha cutout borders
+        //    before procedural PBR micro-detail construction.
+        float aaWarp = (isOre || kind == MaterialClassifier.MaterialKind.EMISSIVE_CRYSTAL) ? 0.12f
+                : (isLeavesOrPlant ? 0.14f : (isGrassSide ? 0.06f : 0.0f));
+        float aaSharpness = (isGemBlock || isPolishedCut) ? 0.085f
+                : ((isOre || isLeavesOrPlant || isGrassSide || kind == MaterialClassifier.MaterialKind.EMISSIVE_CRYSTAL) ? 0.095f : 0.15f);
+        EdgeDirectedUpsampler.sampleEdgePreserving(
+                srcArgb, srcW, srcH, outW, outH, aaWarp, aaSharpness, seed + 11,
+                baseR, baseG, baseB, baseA, edgeMask);
 
         float[] height = new float[n];
         float[] detailHeight = new float[n];
@@ -623,11 +618,11 @@ public final class MathematicalSeamlessEngine {
                             f0Val = 0.04f;
                             pSssVal = 0.72f;
                         } else {
-                            // Crisp woven textile threads (wool/carpet) or straw fibers (hay)
-                            float warpT = (float) (0.5 + 0.5 * Math.sin(u * ToroidalNoise4D.TAU * 32.0));
-                            float weftT = (float) (0.5 + 0.5 * Math.sin(v * ToroidalNoise4D.TAU * 32.0));
-                            float checker = (float) Math.sin(u * ToroidalNoise4D.TAU * 16.0) * (float) Math.sin(v * ToroidalNoise4D.TAU * 16.0);
-                            float weave = checker >= 0 ? warpT : weftT;
+                            // Smooth C-infinity periodic interlacing yarn threads (wool/carpet) + soft fibers
+                            float warpT = (float) (0.5 + 0.5 * Math.cos(u * ToroidalNoise4D.TAU * 28.0));
+                            float weftT = (float) (0.5 + 0.5 * Math.cos(v * ToroidalNoise4D.TAU * 28.0));
+                            float overUnder = (float) (0.5 + 0.5 * Math.cos(u * ToroidalNoise4D.TAU * 14.0) * Math.cos(v * ToroidalNoise4D.TAU * 14.0));
+                            float weave = lerp(weftT, warpT, overUnder);
                             float fuzz = ToroidalNoise4D.fbmTorus(u, v, 30.0f, 30.0f, 3, 2.0f, 0.52f, seed + 601);
                             hVal = clamp01(0.78f + 0.18f * (0.55f * weave + 0.25f * lum + 0.20f * fuzz));
                             dhMicro = (weave - 0.5f) * 0.42f + (fuzz - 0.5f) * 0.26f;
