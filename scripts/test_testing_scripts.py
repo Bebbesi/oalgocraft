@@ -230,6 +230,7 @@ class BenchmarkHelperTests(unittest.TestCase):
             "libIPN-neoforge-26.4-6.10.0.jar",
             "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
             "oalgocraft-client-1.0.0-mc26.4.jar",
+            "oalgoneuraltex-1.0.0-mc26.4.jar",
             "CrashAssistant-neoforge-26.4-1.11.15.jar",
         ]
         for name in excluded:
