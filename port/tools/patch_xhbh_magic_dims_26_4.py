@@ -60,7 +60,9 @@ Deterministic, idempotent --check / --apply patcher covering 13 jars / 42 classe
      .{useOn,getWandableBlock,interactLivingEntity}:
      Guard null `server.getLevel(storedDim)` via fallback to the current `Level`.
    - com/hollingsworth/arsnouveau/common/block/tile/WixieCauldronTile.rotateCraft:
-     Guard `Level.getBlockEntity(BlockPos)` inside `betweenClosed` with `isLoaded(pos)`.
+     Guard `Level.getBlockEntity(BlockPos)` inside `betweenClosed` with a pre-call
+     `if (this.level == null || !this.level.isLoaded(pos)) continue;` branch
+     (preserving `INVOKEVIRTUAL Level.getBlockEntity` for AE2/arseng `WixieCauldronTileMixin`).
    - com/hollingsworth/arsnouveau/common/ritual/RitualMobCapture.tick:
      Guard `Level.getBlockState(BlockPos)` and `Level.getBlockEntity(BlockPos)` inside
      `betweenClosed` with `isLoaded(pos)`.
@@ -462,7 +464,7 @@ public final class XhbhMagicDimsAsmPatcher {
                 patchArsDominionWand(cn, changes);
                 break;
             case "com/hollingsworth/arsnouveau/common/block/tile/WixieCauldronTile":
-                patchLoadedBlockEntity(cn, "rotateCraft", "()V", 1, changes);
+                patchWixieCauldronRotateCraft(cn, changes);
                 break;
             case "com/hollingsworth/arsnouveau/common/ritual/RitualMobCapture":
                 patchLoadedBlockState(cn, "tick", "()V", 1, changes);
@@ -1478,6 +1480,82 @@ public final class XhbhMagicDimsAsmPatcher {
             new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, helperName, helperDesc, false)
         );
         return true;
+    }
+
+    private static void patchWixieCauldronRotateCraft(ClassNode cn, List<String> changes) {
+        MethodNode mn = requireMethod(cn, "rotateCraft", "()V");
+        List<MethodInsnNode> targets = new ArrayList<>();
+        for (AbstractInsnNode insn : mn.instructions.toArray()) {
+            if (insn instanceof MethodInsnNode mi
+                    && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
+                    && LEVEL.equals(mi.owner)
+                    && "getBlockEntity".equals(mi.name)
+                    && GET_BE_DESC.equals(mi.desc)) {
+                targets.add(mi);
+            }
+        }
+        if (targets.size() != 1) {
+            throw new IllegalStateException(
+                "Unexpected Level.getBlockEntity count in " + cn.name + ".rotateCraft: " + targets.size()
+            );
+        }
+        MethodInsnNode getBe = targets.get(0);
+        AbstractInsnNode p1 = prevReal(getBe);
+        AbstractInsnNode p2 = prevReal(p1);
+        AbstractInsnNode p3 = prevReal(p2);
+        if (!(p1 instanceof VarInsnNode posLoad) || posLoad.getOpcode() != Opcodes.ALOAD
+                || !(p2 instanceof FieldInsnNode levelGet) || levelGet.getOpcode() != Opcodes.GETFIELD
+                || !"level".equals(levelGet.name) || !LEVEL_DESC.equals(levelGet.desc)
+                || !(p3 instanceof VarInsnNode thisLoad) || thisLoad.getOpcode() != Opcodes.ALOAD
+                || thisLoad.var != 0) {
+            throw new IllegalStateException(
+                "Unexpected bytecode sequence before Level.getBlockEntity in " + cn.name + ".rotateCraft"
+            );
+        }
+
+        // Locate the loop-continue label targeted by `if (be instanceof ArcanePedestalTile)` failure.
+        LabelNode continueLabel = null;
+        AbstractInsnNode cur = nextReal(getBe);
+        for (int steps = 0; cur != null && steps < 12; steps++, cur = nextReal(cur)) {
+            if (cur instanceof TypeInsnNode ti
+                    && ti.getOpcode() == Opcodes.INSTANCEOF
+                    && "com/hollingsworth/arsnouveau/common/block/tile/ArcanePedestalTile".equals(ti.desc)) {
+                AbstractInsnNode branch = nextReal(ti);
+                if (branch instanceof JumpInsnNode ji && ji.getOpcode() == Opcodes.IFEQ) {
+                    continueLabel = ji.label;
+                }
+                break;
+            }
+        }
+        if (continueLabel == null) {
+            throw new IllegalStateException(
+                "Could not locate loop-continue label in " + cn.name + ".rotateCraft"
+            );
+        }
+
+        // Idempotency check: pre-call `if (this.level == null || !this.level.isLoaded(pos)) continue;`
+        AbstractInsnNode g1 = prevReal(thisLoad);
+        AbstractInsnNode g2 = prevReal(g1);
+        if (g1 instanceof JumpInsnNode jEq && jEq.getOpcode() == Opcodes.IFEQ && jEq.label == continueLabel
+                && g2 instanceof MethodInsnNode mLoaded && mLoaded.getOpcode() == Opcodes.INVOKEVIRTUAL
+                && LEVEL.equals(mLoaded.owner) && "isLoaded".equals(mLoaded.name)
+                && ("(" + BLOCK_POS_DESC + ")Z").equals(mLoaded.desc)) {
+            return;
+        }
+
+        InsnList guard = new InsnList();
+        guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        guard.add(new FieldInsnNode(Opcodes.GETFIELD, levelGet.owner, levelGet.name, levelGet.desc));
+        guard.add(new JumpInsnNode(Opcodes.IFNULL, continueLabel));
+        guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        guard.add(new FieldInsnNode(Opcodes.GETFIELD, levelGet.owner, levelGet.name, levelGet.desc));
+        guard.add(new VarInsnNode(Opcodes.ALOAD, posLoad.var));
+        guard.add(new MethodInsnNode(
+            Opcodes.INVOKEVIRTUAL, LEVEL, "isLoaded", "(" + BLOCK_POS_DESC + ")Z", false
+        ));
+        guard.add(new JumpInsnNode(Opcodes.IFEQ, continueLabel));
+        mn.instructions.insertBefore(thisLoad, guard);
+        changes.add("rotateCraft: guard Level.getBlockEntity with pre-call isLoaded continue");
     }
 
     private static void patchArsAbstractCasterAttr(ClassNode cn, List<String> changes) {
