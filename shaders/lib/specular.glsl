@@ -307,9 +307,7 @@ vec3 specularReflections(
 	// F0 >= 230 hardcoded metal f0
 	// F0 == 255 use albedo for f0
 	albedo = f0 == 1.0 ? sqrt(max(albedo, vec3(0.0))) : albedo;
-	// For LabPBR hardcoded metals (F0=230..237), HCM_F0 already encodes physical metal reflectance;
-	// avoid squaring brightness against linear albedo while preserving subtle brushed albedo texture!
-	vec3 metalAlbedoTint = isMetal ? (f0 == 1.0 ? albedo : mix(vec3(1.0), sqrt(max(albedo, vec3(0.05))), 0.35)) : vec3(1.0);
+	vec3 metalAlbedoTint = isMetal ? albedo : vec3(1.0);
 	// get F0 values for hardcoded metals.
 	vec3 hardCodedMetalsF0 = f0 == 1.0 ? albedo : HCM_F0[int(clamp(f0*255.0 - 229.5,0.0,7.0))];
 	vec3 reflectance = isMetal ? hardCodedMetalsF0 : vec3(f0);
@@ -347,12 +345,11 @@ vec3 specularReflections(
 
 			#if defined DEFERRED_ENVIORNMENT_REFLECTION || defined FORWARD_ENVIORNMENT_REFLECTION
 				vec4 enviornmentReflection = screenSpaceReflections(mat3(gbufferModelView) * reflectedVector_L, viewPos, noise.y, isHand, roughness, shlickFresnel);
-				// Preserve multi-bounce ambient floor on satin/brushed metals so iron/gold/copper gleam instead of turning black in shade.
-				float metalDiffuseFloor = mix(0.18, 0.34, clamp(roughness, 0.0, 1.0));
-				vec3 DarkenedDiffuseLighting = isMetal ? diffuseLighting * max(metalDiffuseFloor, (1.0-enviornmentReflection.a) * (1.0-lightmap)) : diffuseLighting;
+				// darkening for metals.
+				vec3 DarkenedDiffuseLighting = isMetal ? diffuseLighting * (1.0-enviornmentReflection.a) * (1.0-lightmap) : diffuseLighting;
 			#else
-				float metalDiffuseFloor = mix(0.18, 0.34, clamp(roughness, 0.0, 1.0));
-				vec3 DarkenedDiffuseLighting = isMetal ? diffuseLighting * max(metalDiffuseFloor, (1.0-lightmap)) : diffuseLighting;
+				// darkening for metals.
+				vec3 DarkenedDiffuseLighting = isMetal ? diffuseLighting * (1.0-lightmap) : diffuseLighting;
 			#endif
 
 			// composite all the different reflections together

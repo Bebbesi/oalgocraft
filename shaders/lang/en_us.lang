@@ -1105,12 +1105,3 @@ option.DH_KNOWN_ISSUES.comment=Click to cycle the known issues.
 
 option.DISTANT_HORIZONS_SHADOWMAP.comment=§c DO NOT USE IF YOU DO NOT KNOW WHAT THIS IS
 option.TOGGLE_VL_FOG.comment=Toggle the volumetric fog in DH chunks.
-
-option.POM_SELF_SHADOWS=POM Self-Shadowing
-option.POM_SHADOW_STRENGTH=POM Self-Shadow Strength
-option.DYNAMIC_TESSELLATION=Vulkan Dynamic Tessellation
-option.TESS_MAX_LEVEL=Max Tessellation Subdivision
-option.TESS_MAX_DIST=Tessellation Fade Distance
-option.TESS_DISPLACEMENT=Tessellation Height Displacement
-option.NEURAL_MICRO_DETAIL=Seamless Micro-Detail & DH PBR
-option.DYNAMIC_LOD_BIAS=Dynamic Distance Mip LOD Bias

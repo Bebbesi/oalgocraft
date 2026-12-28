@@ -253,23 +253,15 @@ const float shadowDistance = 128; // [16 32 48 64 80 96 128 160 192 256 512 1024
 // ----- LABPBR MATERIALS RELATED SETTINGS ----- //
 ///////////////////////////////////////////////////
 
-#define EMISSIVE_TYPE 2 // [0 1 2 3]
+#define EMISSIVE_TYPE 1 // [0 1 2 3]
 #define Emissive_Brightness 1.0 // [0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.5 2.0 3.0 4.0 5.0 6.0 7.0 8.0 9.0 10.0 15.0 20.0 25.0 30.0 35.0 40.0 45.0 50.0]
 #define Emissive_Curve 2.0 // [0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.1 2.2 2.3 2.4 2.5 2.6 2.7 2.8 2.9 3.0]
 
-#define POM
-#define POM_SELF_SHADOWS
-#define POM_SHADOW_STRENGTH 0.55 // [0.0 0.1 0.2 0.3 0.4 0.5 0.55 0.6 0.65 0.7 0.8 0.9 1.0]
-#define DYNAMIC_TESSELLATION
-#define TESS_MAX_LEVEL 8 // [1 2 4 6 8 12 16]
-#define TESS_MAX_DIST 24.0 // [8.0 12.0 16.0 20.0 24.0 32.0 48.0]
-#define TESS_DISPLACEMENT 0.018 // [0.0 0.008 0.012 0.018 0.025 0.035 0.05 0.08]
-#define NEURAL_MICRO_DETAIL
-#define DYNAMIC_LOD_BIAS
+// #define POM
 #define Adaptive_Step_length
-#define POM_DEPTH 0.10 // [0 0.025 0.05 0.075 0.10 0.125 0.15 0.175 0.2 0.22 0.25 0.3 0.35 0.4 0.45 0.5 0.6 0.7 0.8 0.9 1.0]
+#define POM_DEPTH 0.25 // [0 0.025 0.05 0.075 0.1 0.125 0.15 0.175 0.2 0.25 0.3 0.35 0.4 0.45 0.5 0.6 0.7 0.8 0.9 1.0]
 #define MAX_ITERATIONS 35 // [5 10 15 20 25 30 35 40 45 50 60 70 80 90 100]
-#define MAX_DIST 28.0 // [5.0 10.0 15.0 20.0 25.0 28.0 30.0 35.0 40.0 45.0 50.0 60.0 70.0 80.0 90.0 100.0]
+#define MAX_DIST 25.0 // [5.0 10.0 15.0 20.0 25.0 30.0 35.0 40.0 45.0 50.0 60.0 70.0 80.0 90.0 100.0]
 
 #define Sun_specular_Strength 1 // [0 1 2 3 4 5 6 7 8 9 10]
 #define reflection_quality 30.0 // [5.0 10.0 15.0 20.0 25.0 30.0 35.0 40.0 45.0 50.0 55.0 60.0 65.0 70.0 75.0 80.0 85.0 90.0 95.0 100.0]
@@ -277,7 +269,7 @@ const float shadowDistance = 128; // [16 32 48 64 80 96 128 160 192 256 512 1024
 
 #define MATERIAL_WETNESS_TYPE 0 // [0 1]
 
-#define SSS_TYPE 2 // [0 1 2 3]
+#define SSS_TYPE 1 // [0 1 2 3]
 #define LabSSS_Curve 1.0 // [0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0 1.1 1.2 1.3 1.4 1.5 1.6 1.7 1.8 1.9 2.0 2.1 2.2 2.3 2.4 2.5 2.6 2.7 2.8 2.9 3.0]
 // #define MOB_SSS
 // #define MISC_BLOCK_SSS
@@ -902,12 +894,4 @@ const vec3 aerochrome_color = mix(vec3(1.0, 0.0, 0.0), vec3(0.715, 0.303, 0.631)
 #ifdef CLOUDS_INTERSECT_TERRAIN
 #endif
 #ifdef FANCY_END_PORTAL
-#endif
-#ifdef POM_SELF_SHADOWS
-#endif
-#ifdef DYNAMIC_TESSELLATION
-#endif
-#ifdef NEURAL_MICRO_DETAIL
-#endif
-#ifdef DYNAMIC_LOD_BIAS
 #endif

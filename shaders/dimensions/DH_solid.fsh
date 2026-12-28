@@ -1,6 +1,5 @@
 #include "/lib/settings.glsl"
 #include "/lib/util.glsl"
-#include "/lib/neural_pbr_detail.glsl"
 
 in vec4 localPos;
 in vec4 gcolor;
@@ -18,7 +17,6 @@ uniform float far;
 uniform sampler2D noisetex;
 
 uniform float frameTimeCounter;
-uniform float isRaining;
 
 //3D noise from 2d texture
 float densityAtPos(in vec3 pos){
@@ -110,30 +108,14 @@ void main() {
 	// PackLightmaps.y *= 1.05;
 	PackLightmaps = min(max(PackLightmaps,0.0)*1.05,1.0);
     
+	vec4 data1 = clamp( encode(viewToWorld(normals), PackLightmaps), 0.0, 1.0);
+    
 	// alpha is material masks, set it to 0.65 to make a DH LODs mask. 
 	#ifdef DH_NOISE_TEXTURE
 		vec4 Albedo = applyNoise(gcolor, localPos.rgb+cameraPosition, length(localPos.xyz));
 	#else
 		vec4 Albedo = vec4(gcolor.rgb, 1.0);
 	#endif
-
-	// Seamless world-space mathematical micro-detail + perturbed PBR normals + LabPBR specular for DH!
-	vec3 dhWorldNormal = viewToWorld(normals);
-	vec2 dhSpecRG = vec2(0.14, 0.04);
-	#ifdef NEURAL_MICRO_DETAIL
-		neuralApplyDhMicroDetail(
-			Albedo.rgb,
-			dhWorldNormal,
-			dhSpecRG,
-			localPos.xyz + cameraPosition,
-			length(localPos.xyz),
-			dh_material_id,
-			isRaining,
-			PackLightmaps.y
-		);
-	#endif
-
-	vec4 data1 = clamp( encode(dhWorldNormal, PackLightmaps), 0.0, 1.0);
 	// vec3 worldPos = mat3(gbufferModelViewInverse)*pos.xyz + cameraPosition;
 	// worldPos = (worldPos*vec3(1.0,1./48.,1.0)/4) ;
 	// worldPos = floor(worldPos * 4.0 + 0.001) / 32.0;
@@ -160,7 +142,6 @@ void main() {
 	gl_FragData[0] = vec4(encodeVec2(Albedo.x,data1.x),	encodeVec2(Albedo.y,data1.y),	encodeVec2(Albedo.z,data1.z),	encodeVec2(data1.w, materials));
     
 	gl_FragData[1].a = 0.0;
-	gl_FragData[2].rg = dhSpecRG;
     
 	#if EMISSIVE_TYPE == 0
 		gl_FragData[2].a = 0.0;
