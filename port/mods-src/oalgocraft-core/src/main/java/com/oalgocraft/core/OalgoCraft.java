@@ -2,6 +2,7 @@ package com.oalgocraft.core;
 
 import com.mojang.logging.LogUtils;
 import com.oalgocraft.core.compat.GravestoneCuriosSupport;
+import com.oalgocraft.core.compat.NourishedReadmeBridge;
 import com.oalgocraft.core.events.TemptRangeAttributeCompat;
 import com.oalgocraft.core.network.ModNetwork;
 import com.oalgocraft.core.perf.BlockStateCacheDedup;
@@ -26,6 +27,7 @@ public final class OalgoCraft {
     public static final Logger LOG = LogUtils.getLogger();
 
     public OalgoCraft(IEventBus modBus) {
+        NourishedReadmeBridge.materializeBundledReadmes();
         modBus.addListener(ModNetwork::register);
         modBus.addListener(EventPriority.LOWEST, LegacyDataMapBridge::onModifyDefaultComponents);
         modBus.addListener(EventPriority.LOWEST, LegacyEnchantItems::onModifyDefaultComponents);

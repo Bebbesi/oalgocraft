@@ -1,5 +1,7 @@
 package com.oalgocraft.core.events;
 
+import com.oalgocraft.core.compat.NourishedReadmeBridge;
+
 import com.oalgocraft.core.OalgoCraft;
 import com.oalgocraft.core.compat.StaleServerReferences;
 import com.oalgocraft.core.network.AgeStatePayload;
@@ -94,6 +96,7 @@ public final class CoreEvents {
 
     @SubscribeEvent
     public static void onServerStarting(ServerStartingEvent event) {
+        NourishedReadmeBridge.materializeBundledReadmes();
         clearAllLockNoticeState();
         AgeState.clearCache();
         AgeState.ensureObjective(event.getServer());
