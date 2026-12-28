@@ -309,6 +309,7 @@ void main() {
 				coord += interval * noise * used_POM_DEPTH;
 
 				float sumVec = noise;
+				float prevSumVec = 0.0;
 				bool hitSurface = false;
 				for (int loopCount = 0; loopCount < adaptiveSteps && coord.p >= 0.0; ++loopCount) {
 					float hAtCoord = 1.0 - pomdepth + pomdepth * readNormal(coord.st).a;
@@ -317,24 +318,32 @@ void main() {
 						break;
 					}
 					prevCoord = coord;
+					prevSumVec = sumVec;
 					coord = coord + interval * used_POM_DEPTH;
 					sumVec += used_POM_DEPTH;
 				}
 
-				// 5-step binary refinement (bisection) eliminates close-up POM layer stepping!
+				// 5-step binary refinement (bisection) eliminates close-up POM layer stepping
+				// AND synchronizes sumVec so gl_FragDepth matches the exact refined surface!
 				if (hitSurface) {
 					vec3 lo = prevCoord;
 					vec3 hi = coord;
+					float loStep = prevSumVec;
+					float hiStep = sumVec;
 					for (int b = 0; b < 5; ++b) {
 						vec3 mid = 0.5 * (lo + hi);
+						float midStep = 0.5 * (loStep + hiStep);
 						float hMid = 1.0 - pomdepth + pomdepth * readNormal(mid.st).a;
 						if (hMid >= mid.p) {
 							hi = mid;
+							hiStep = midStep;
 						} else {
 							lo = mid;
+							loStep = midStep;
 						}
 					}
 					coord = hi;
+					sumVec = hiStep;
 				}
 
 				if (coord.t < mincoord) {
@@ -519,7 +528,11 @@ void main() {
 	#ifdef WORLD
 		vec4 SpecularTex = texture2D_POMSwitch(specular, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM,textureLOD);
 
-		SpecularTex.r = max(SpecularTex.r, isRaining * lightmap);
+		bool isFoliagePlant = blockID == BLOCK_GROUND_WAVING || blockID == BLOCK_GROUND_WAVING_VERTICAL
+			|| blockID == BLOCK_GRASS_SHORT || blockID == BLOCK_GRASS_TALL_LOWER || blockID == BLOCK_GRASS_TALL_UPPER
+			|| blockID == BLOCK_AIR_WAVING || blockID == BLOCK_VINE || blockID == BLOCK_SAPLING;
+		float rainGlossScale = isFoliagePlant ? 0.35 : 1.0;
+		SpecularTex.r = max(SpecularTex.r, isRaining * lightmap * rainGlossScale);
 		SpecularTex.g = max(SpecularTex.g, max(Puddle_shape*0.02,0.02));
 
 		#define EXCEPTIONAL_BLOCK(id) (id == 266 || id == BLOCK_REDSTONE_ORE_LIT || id == BLOCK_DEEPSLATE_REDSTONE_ORE_LIT)

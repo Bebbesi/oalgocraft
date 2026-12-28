@@ -27,6 +27,7 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -126,7 +127,7 @@ public final class DynamicLodStreamingManager {
     }
 
     private void indexBlockKey(String blockKey, ManagedSprite ms) {
-        blockToSprites.computeIfAbsent(blockKey, k -> new ArrayList<>(2)).add(ms);
+        blockToSprites.computeIfAbsent(blockKey, k -> new CopyOnWriteArrayList<>()).add(ms);
     }
 
     public int managedCount() {

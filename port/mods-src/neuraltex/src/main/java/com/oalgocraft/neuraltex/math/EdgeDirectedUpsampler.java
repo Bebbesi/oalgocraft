@@ -4,17 +4,20 @@ package com.oalgocraft.neuraltex.math;
  * 100% periodic (toroidal-wrapping) Anti-Staircasing (De-Jaggy) + Edge-Directed Subpixel Upsampler.
  *
  * <p>Eliminates pixel stair-stepping ("scalettatura" / jaggies) across ALL Minecraft &amp; modded textures
- * (both internal material edges and alpha/cutout borders) via a 3-stage pipeline:
+ * (both internal material edges and alpha/cutout borders) via a 4-stage pipeline:
  * <ol>
  *   <li><b>Separate-Alpha Color Dilation</b> (inspired by TextureUpscaler): fills transparent texels
  *       with nearest opaque RGB over 3 passes so alpha borders never bleed dark fringes into RGB.</li>
  *   <li><b>Multi-Pass 3x3 xBR/EPX Anti-Staircasing Pre-Pass</b> ({@code 16x16 -> 32x32 -> 64x64}):
  *       independently smooths 45-degree and 26.5-degree staircase corners on BOTH the dilated opaque RGB
- *       and the extracted Alpha mask using continuous directional corner-blending weights, while strictly
- *       preserving isolated 1-pixel holes, rivets, and thin architectural lines.</li>
- *   <li><b>Anti-Aliased Subpixel Reconstruction</b> ({@code 64x64 -> outW x outH}): evaluates smooth
- *       subpixel anti-aliased edges (zero jaggies, zero 16-texel blur) with optional toroidal organic
- *       contour warp and outputs a clean {@code outEdge} boundary mask for PBR bevel carving.</li>
+ *       and the extracted Alpha mask while strictly protecting 90-degree T-junctions, 1-pixel font strokes
+ *       (e.g. {@code TNT}), rectangular corners, and isolated 1-pixel holes.</li>
+ *   <li><b>Crisp Anti-Aliased Subpixel Reconstruction</b> ({@code 64x64 -> outW x outH}): evaluates smooth
+ *       1.5-2px anti-aliased subpixel transitions without soft bilinear blur, with optional toroidal organic
+ *       contour warp.</li>
+ *   <li><b>Isotropic Smooth Edge-Mask Extraction</b>: computes {@code outEdge} via circular Sobel gradient
+ *       on the final anti-aliased RGB + Alpha surface (masked to opaque pixels), guaranteeing silky smooth,
+ *       zero-staircase normal and height bevels even along 45-degree diagonals and curves.</li>
  * </ol>
  */
 public final class EdgeDirectedUpsampler {
@@ -23,7 +26,7 @@ public final class EdgeDirectedUpsampler {
 
     /**
      * Reconstructs anti-aliased, de-jagged, 100% tileable RGB + independent de-jagged cutout/translucent
-     * alpha + per-texel material boundary mask {@code outEdge} (in {@code [0..1]}).
+     * alpha + smooth isotropic per-texel material boundary mask {@code outEdge} (in {@code [0..1]}).
      */
     public static void sampleEdgePreserving(
             int[] srcArgb,
@@ -116,7 +119,8 @@ public final class EdgeDirectedUpsampler {
         }
 
         // Stage 2: Multi-Pass 3x3 xBR/EPX Anti-Staircasing Pre-Pass BEFORE final upscaling!
-        // Smooths 45-degree and 26.5-degree pixel staircases on BOTH opaque RGB and independent Alpha mask!
+        // Smooths 45-degree and 26.5-degree pixel staircases on BOTH opaque RGB and independent Alpha mask
+        // while preserving 90-degree T-junctions, 1-pixel letters (TNT), and isolated 1-pixel details.
         int curW = srcW;
         int curH = srcH;
         float[] curR = sR;
@@ -124,9 +128,11 @@ public final class EdgeDirectedUpsampler {
         float[] curB = sB;
         float[] curA = sA;
 
-        // Run up to 2 anti-staircasing 2x passes (e.g. 16->32->64 for 128/256 output, 16->32 for 32/64 output)
-        int maxAaPasses = (outW >= 128) ? 2 : (outW >= 32 ? 1 : 0);
-        for (int pass = 0; pass < maxAaPasses && curW * 2 <= outW && curH * 2 <= outH && curW <= 32; pass++) {
+        // Run 3 anti-staircasing 2x passes (16->32->64->128) on crisp crafted/diagonal textures at 256x,
+        // and 2 passes (16->32->64) on smooth natural textures so low-contrast gradients stay silky smooth!
+        int maxAaPasses = (outW >= 256 && edgeHalfWidth <= 0.12f) ? 3
+                : ((outW >= 128) ? 2 : (outW >= 32 ? 1 : 0));
+        for (int pass = 0; pass < maxAaPasses && curW * 2 <= outW && curH * 2 <= outH && curW <= 64; pass++) {
             int nextW = curW * 2;
             int nextH = curH * 2;
             int nextN = nextW * nextH;
@@ -135,7 +141,7 @@ public final class EdgeDirectedUpsampler {
             float[] nB = new float[nextN];
             float[] nA = new float[nextN];
 
-            antiStaircase2xRgb(curR, curG, curB, curW, curH, nR, nG, nB);
+            antiStaircase2xRgb(curR, curG, curB, curW, curH, nR, nG, nB, pass == 0);
             if (hasCutoutAlpha || hasPartialAlpha) {
                 antiStaircase2xAlpha(curA, curW, curH, nA);
             } else {
@@ -150,13 +156,15 @@ public final class EdgeDirectedUpsampler {
             curA = nA;
         }
 
-        // Stage 3: Smooth Anti-Aliased Subpixel Reconstruction (curW x curH -> outW x outH)
+        // Stage 3: Crisp Anti-Aliased Subpixel Reconstruction (curW x curH -> outW x outH)
+        // Keeps crisp architectural/crafted edges (~1.5-2px AA at 256x256) while keeping smooth natural
+        // materials (stone, snow, sand, terracotta) silky across subtle low-contrast gradients!
         boolean doWarp = warpSrcPx > 1e-4f && outW >= 32;
         float invOutW = 1.0f / outW;
         float invOutH = 1.0f / outH;
-        // Scale edgeHalfWidth cleanly to the anti-staircased grid (0.24..0.34 at 64x64 -> silky ~2-texel AA at 256x256!)
-        float scaleFactor = (float) curW / Math.max(1, srcW);
-        float minW = Math.max(0.24f, Math.min(0.50f, edgeHalfWidth * scaleFactor * 0.85f));
+        float minW = (edgeHalfWidth <= 0.12f)
+                ? Math.max(0.14f, Math.min(0.22f, edgeHalfWidth * 1.55f))
+                : Math.max(0.26f, Math.min(0.50f, edgeHalfWidth * 3.40f));
 
         for (int y = 0; y < outH; y++) {
             float v = (y + 0.5f) * invOutH;
@@ -208,16 +216,15 @@ public final class EdgeDirectedUpsampler {
                 float maxEdge = Math.max(edgeH, edgeV);
 
                 float outRf, outGf, outBf;
-                float boundarySignal = 0.0f;
 
-                boolean trueDiagMain = maxEdge > 0.12f && dDiagMain < dDiagAnti * 0.55f && dDiagAnti > 0.16f
-                        && dTop > 0.10f && dBot > 0.10f && dLeft > 0.10f && dRight > 0.10f;
-                boolean trueDiagAnti = maxEdge > 0.12f && dDiagAnti < dDiagMain * 0.55f && dDiagMain > 0.16f
-                        && dTop > 0.10f && dBot > 0.10f && dLeft > 0.10f && dRight > 0.10f;
+                boolean trueDiagMain = maxEdge > 0.10f && dDiagMain < dDiagAnti * 0.62f && dDiagAnti > 0.14f
+                        && dTop > 0.08f && dBot > 0.08f && dLeft > 0.08f && dRight > 0.08f;
+                boolean trueDiagAnti = maxEdge > 0.10f && dDiagAnti < dDiagMain * 0.62f && dDiagMain > 0.14f
+                        && dTop > 0.08f && dBot > 0.08f && dLeft > 0.08f && dRight > 0.08f;
 
                 if (trueDiagMain) {
                     float diagDist = fx - fy;
-                    float w = lerp(0.46f, minW * 1.1f, clamp01((dDiagAnti - 0.12f) / 0.26f));
+                    float w = lerp(0.42f, minW * 1.15f, clamp01((dDiagAnti - 0.10f) / 0.24f));
                     float tDiag = clamp01(0.5f * (fx + fy));
                     float dmR = lerp(r00, r11, tDiag);
                     float dmG = lerp(g00, g11, tDiag);
@@ -228,17 +235,15 @@ public final class EdgeDirectedUpsampler {
                         outRf = lerp(dmR, r10, s);
                         outGf = lerp(dmG, g10, s);
                         outBf = lerp(dmB, b10, s);
-                        boundarySignal = (1.0f - Math.abs(s * 2.0f - 1.0f)) * clamp01(dDiagAnti * 1.8f);
                     } else {
                         float s = ToroidalNoise4D.smoothstep(0.5f - w, 0.5f + w, -diagDist);
                         outRf = lerp(dmR, r01, s);
                         outGf = lerp(dmG, g01, s);
                         outBf = lerp(dmB, b01, s);
-                        boundarySignal = (1.0f - Math.abs(s * 2.0f - 1.0f)) * clamp01(dDiagAnti * 1.8f);
                     }
                 } else if (trueDiagAnti) {
                     float diagDist = (fx + fy) - 1.0f;
-                    float w = lerp(0.46f, minW * 1.1f, clamp01((dDiagMain - 0.12f) / 0.26f));
+                    float w = lerp(0.42f, minW * 1.15f, clamp01((dDiagMain - 0.10f) / 0.24f));
                     float tDiag = clamp01(0.5f * ((1.0f - fx) + fy));
                     float daR = lerp(r10, r01, tDiag);
                     float daG = lerp(g10, g01, tDiag);
@@ -249,30 +254,28 @@ public final class EdgeDirectedUpsampler {
                         outRf = lerp(daR, r11, s);
                         outGf = lerp(daG, g11, s);
                         outBf = lerp(daB, b11, s);
-                        boundarySignal = (1.0f - Math.abs(s * 2.0f - 1.0f)) * clamp01(dDiagMain * 1.8f);
                     } else {
                         float s = ToroidalNoise4D.smoothstep(0.5f - w, 0.5f + w, -diagDist);
                         outRf = lerp(daR, r00, s);
                         outGf = lerp(daG, g00, s);
                         outBf = lerp(daB, b00, s);
-                        boundarySignal = (1.0f - Math.abs(s * 2.0f - 1.0f)) * clamp01(dDiagMain * 1.8f);
                     }
                 } else {
-                    float sharpX = clamp01((edgeH - 0.06f) / 0.22f);
-                    float sharpY = clamp01((edgeV - 0.06f) / 0.22f);
+                    float sharpX = clamp01((edgeH - 0.09f) / 0.22f);
+                    float sharpY = clamp01((edgeV - 0.09f) / 0.22f);
                     float wx = lerp(0.50f, minW, sharpX);
                     float wy = lerp(0.50f, minW, sharpY);
 
-                    float tx = sharpX > 0.01f ? ToroidalNoise4D.smoothstep(0.5f - wx, 0.5f + wx, fx) : fx;
-                    float ty = sharpY > 0.01f ? ToroidalNoise4D.smoothstep(0.5f - wy, 0.5f + wy, fy) : fy;
+                    float tx = sharpX > 0.001f
+                            ? lerp(fx, ToroidalNoise4D.smoothstep(0.5f - wx, 0.5f + wx, fx), sharpX)
+                            : fx;
+                    float ty = sharpY > 0.001f
+                            ? lerp(fy, ToroidalNoise4D.smoothstep(0.5f - wy, 0.5f + wy, fy), sharpY)
+                            : fy;
 
                     outRf = lerp(lerp(r00, r10, tx), lerp(r01, r11, tx), ty);
                     outGf = lerp(lerp(g00, g10, tx), lerp(g01, g11, tx), ty);
                     outBf = lerp(lerp(b00, b10, tx), lerp(b01, b11, tx), ty);
-
-                    float bx = (1.0f - Math.abs(tx * 2.0f - 1.0f)) * sharpX;
-                    float by = (1.0f - Math.abs(ty * 2.0f - 1.0f)) * sharpY;
-                    boundarySignal = Math.max(bx, by) * clamp01(maxEdge * 2.2f) * 1.4f;
                 }
 
                 // Independent Anti-Aliased Alpha Mask Reconstruction (de-jagged curved cutouts!)
@@ -280,25 +283,17 @@ public final class EdgeDirectedUpsampler {
                 if (!hasPartialAlpha && !hasCutoutAlpha) {
                     outAf = 1.0f;
                 } else {
-                    float aw = doWarp ? 0.22f : 0.16f;
+                    float aw = doWarp ? 0.20f : 0.14f;
                     float aEdgeH = Math.max(Math.abs(a00 - a10), Math.abs(a01 - a11));
                     float aEdgeV = Math.max(Math.abs(a00 - a01), Math.abs(a10 - a11));
                     float atx = aEdgeH > 0.10f ? ToroidalNoise4D.smoothstep(0.5f - aw, 0.5f + aw, fx) : fx;
                     float aty = aEdgeV > 0.10f ? ToroidalNoise4D.smoothstep(0.5f - aw, 0.5f + aw, fy) : fy;
                     outAf = lerp(lerp(a00, a10, atx), lerp(a01, a11, atx), aty);
-                    float aEdge = Math.max(aEdgeH, aEdgeV);
-                    if (aEdge > 0.25f) {
-                        float ab = Math.max(1.0f - Math.abs(atx * 2.0f - 1.0f), 1.0f - Math.abs(aty * 2.0f - 1.0f));
-                        boundarySignal = Math.max(boundarySignal, ab * aEdge);
-                    }
                 }
 
                 outR[idx] = clamp01(outRf);
                 outG[idx] = clamp01(outGf);
                 outB[idx] = clamp01(outBf);
-                if (outEdge != null) {
-                    outEdge[idx] = clamp01(boundarySignal);
-                }
 
                 if (!hasPartialAlpha && hasCutoutAlpha) {
                     outA[idx] = outAf >= 0.50f ? 255 : 0;
@@ -307,20 +302,77 @@ public final class EdgeDirectedUpsampler {
                 }
             }
         }
+
+        // Stage 4: Smooth Isotropic Edge Mask from the final anti-aliased RGB + Alpha image!
+        // Computes rotationally invariant gradient magnitude (zero stair-stepping on 45-degree diagonals
+        // and curved cutouts, and strictly zeroed on transparent interiors like glass panes!).
+        if (outEdge != null) {
+            int rad = Math.max(1, outW / 128); // 2px radius at 256x256, 1px at <=128x128
+            for (int y = 0; y < outH; y++) {
+                int ym = Math.floorMod(y - rad, outH);
+                int yp = Math.floorMod(y + rad, outH);
+                int rowM = ym * outW;
+                int row0 = y * outW;
+                int rowP = yp * outW;
+                for (int x = 0; x < outW; x++) {
+                    int idx = row0 + x;
+                    if (outA[idx] < 128) {
+                        outEdge[idx] = 0.0f;
+                        continue;
+                    }
+                    int xm = Math.floorMod(x - rad, outW);
+                    int xp = Math.floorMod(x + rad, outW);
+
+                    int iTL = rowM + xm, iTC = rowM + x, iTR = rowM + xp;
+                    int iML = row0 + xm,                 iMR = row0 + xp;
+                    int iBL = rowP + xm, iBC = rowP + x, iBR = rowP + xp;
+
+                    // Perceptual RGB Sobel gradient (isotropic across horizontal, vertical, and diagonal edges)
+                    float gxR = (outR[iTR] + 2.0f * outR[iMR] + outR[iBR]) - (outR[iTL] + 2.0f * outR[iML] + outR[iBL]);
+                    float gyR = (outR[iBL] + 2.0f * outR[iBC] + outR[iBR]) - (outR[iTL] + 2.0f * outR[iTC] + outR[iTR]);
+                    float gxG = (outG[iTR] + 2.0f * outG[iMR] + outG[iBR]) - (outG[iTL] + 2.0f * outG[iML] + outG[iBL]);
+                    float gyG = (outG[iBL] + 2.0f * outG[iBC] + outG[iBR]) - (outG[iTL] + 2.0f * outG[iTC] + outG[iTR]);
+                    float gxB = (outB[iTR] + 2.0f * outB[iMR] + outB[iBR]) - (outB[iTL] + 2.0f * outB[iML] + outB[iBL]);
+                    float gyB = (outB[iBL] + 2.0f * outB[iBC] + outB[iBR]) - (outB[iTL] + 2.0f * outB[iTC] + outB[iTR]);
+
+                    float gradRgb = (float) Math.sqrt(
+                            0.35f * (gxR * gxR + gyR * gyR)
+                          + 0.45f * (gxG * gxG + gyG * gyG)
+                          + 0.25f * (gxB * gxB + gyB * gyB)) * 0.25f;
+
+                    float edgeSig = ToroidalNoise4D.smoothstep(0.05f, 0.26f, gradRgb);
+
+                    // Also include smooth cutout silhouette boundary for opaque pixels next to transparency
+                    if (hasCutoutAlpha || hasPartialAlpha) {
+                        float aTL = outA[iTL] * (1.0f / 255.0f), aTC = outA[iTC] * (1.0f / 255.0f), aTR = outA[iTR] * (1.0f / 255.0f);
+                        float aML = outA[iML] * (1.0f / 255.0f),                                   aMR = outA[iMR] * (1.0f / 255.0f);
+                        float aBL = outA[iBL] * (1.0f / 255.0f), aBC = outA[iBC] * (1.0f / 255.0f), aBR = outA[iBR] * (1.0f / 255.0f);
+                        float gxA = (aTR + 2.0f * aMR + aBR) - (aTL + 2.0f * aML + aBL);
+                        float gyA = (aBL + 2.0f * aBC + aBR) - (aTL + 2.0f * aTC + aTR);
+                        float gradA = (float) Math.sqrt(gxA * gxA + gyA * gyA) * 0.25f;
+                        edgeSig = Math.max(edgeSig, ToroidalNoise4D.smoothstep(0.15f, 0.55f, gradA));
+                    }
+
+                    outEdge[idx] = clamp01(edgeSig);
+                }
+            }
+        }
     }
 
     /**
      * Toroidal 3x3 xBR/EPX Continuous Anti-Staircasing 2x pass for RGB.
      *
-     * <p>For each pixel {@code E} with orthogonal neighbors {@code B(up), H(down), D(left), F(right)}
-     * and diagonals {@code A(TL), C(TR), G(BL), I(BR)}: detects staircase corners (e.g. {@code B ~= D}
-     * while {@code B != F} and {@code D != H}) and smoothly bevels the protruding corner subpixel
-     * toward the diagonal {@code 0.5*(B + D)}, turning 90-degree jagged steps into clean anti-aliased
-     * curves and diagonals while keeping straight lines and isolated 1-pixel details intact!
+     * <p>Smooths 45-degree and 26.5-degree diagonal staircases while strictly protecting:
+     * <ul>
+     *   <li>Straight horizontal/vertical edges and isolated 1-pixel dots ({@code dOrthA} / {@code dOrthB})</li>
+     *   <li>90-degree rectangular outer corners ({@code flank1 != E && flank2 != E})</li>
+     *   <li>90-degree T-junctions &amp; L-shaped inner corners such as {@code TNT} font serifs
+     *       ({@code flank1 ~= S1 && flank2 ~= S2})</li>
+     * </ul>
      */
     private static void antiStaircase2xRgb(
             float[] r, float[] g, float[] b, int w, int h,
-            float[] outR, float[] outG, float[] outB) {
+            float[] outR, float[] outG, float[] outB, boolean protectSerifT) {
         int outW = w * 2;
         for (int y = 0; y < h; y++) {
             int ym = (y - 1 + h) % h;
@@ -345,26 +397,25 @@ public final class EdgeDirectedUpsampler {
                 float dR = r[iD], dG = g[iD], dB = b[iD];
                 float fR = r[iF], fG = g[iF], fB = b[iF];
 
-                // Soft anti-aliased baseline per quadrant (gently anti-aliases smooth shading gradients)
                 float dBH = rgbDist(bR, bG, bB, hR, hG, hB);
                 float dDF = rgbDist(dR, dG, dB, fR, fG, fB);
 
-                // Quadrant 00 (top-left): check B-D staircase corner
+                // Quadrant 00 (top-left): S1=B, S2=D, Opp1=F, Opp2=H, diagCorner=A, flankAlongS1=C (horiz), flankAlongS2=G (vert)
                 float wTL = cornerBlendWeight(
                         bR, bG, bB, dR, dG, dB, eR, eG, eB, fR, fG, fB, hR, hG, hB,
-                        r[iA], g[iA], b[iA], r[iC], g[iC], b[iC], r[iG], g[iG], b[iG], dBH, dDF);
-                // Quadrant 01 (top-right): check B-F staircase corner
+                        r[iA], g[iA], b[iA], r[iC], g[iC], b[iC], r[iG], g[iG], b[iG], dBH, dDF, protectSerifT);
+                // Quadrant 01 (top-right): S1=B, S2=F, Opp1=D, Opp2=H, diagCorner=C, flankAlongS1=A (horiz), flankAlongS2=I (vert)
                 float wTR = cornerBlendWeight(
                         bR, bG, bB, fR, fG, fB, eR, eG, eB, dR, dG, dB, hR, hG, hB,
-                        r[iC], g[iC], b[iC], r[iA], g[iA], b[iA], r[iI], g[iI], b[iI], dBH, dDF);
-                // Quadrant 10 (bottom-left): check H-D staircase corner
+                        r[iC], g[iC], b[iC], r[iA], g[iA], b[iA], r[iI], g[iI], b[iI], dBH, dDF, protectSerifT);
+                // Quadrant 10 (bottom-left): S1=H, S2=D, Opp1=F, Opp2=B, diagCorner=G, flankAlongS1=I (horiz), flankAlongS2=A (vert)
                 float wBL = cornerBlendWeight(
                         hR, hG, hB, dR, dG, dB, eR, eG, eB, fR, fG, fB, bR, bG, bB,
-                        r[iG], g[iG], b[iG], r[iI], g[iI], b[iI], r[iA], g[iA], b[iA], dBH, dDF);
-                // Quadrant 11 (bottom-right): check H-F staircase corner
+                        r[iG], g[iG], b[iG], r[iI], g[iI], b[iI], r[iA], g[iA], b[iA], dBH, dDF, protectSerifT);
+                // Quadrant 11 (bottom-right): S1=H, S2=F, Opp1=D, Opp2=B, diagCorner=I, flankAlongS1=G (horiz), flankAlongS2=C (vert)
                 float wBR = cornerBlendWeight(
                         hR, hG, hB, fR, fG, fB, eR, eG, eB, dR, dG, dB, bR, bG, bB,
-                        r[iI], g[iI], b[iI], r[iG], g[iG], b[iG], r[iC], g[iC], b[iC], dBH, dDF);
+                        r[iI], g[iI], b[iI], r[iG], g[iG], b[iG], r[iC], g[iC], b[iC], dBH, dDF, protectSerifT);
 
                 int ox = x * 2;
                 int pTL = oRow0 + ox;
@@ -372,7 +423,6 @@ public final class EdgeDirectedUpsampler {
                 int pBL = oRow1 + ox;
                 int pBR = oRow1 + ox + 1;
 
-                // Blend corner smoothly toward the diagonal average 0.5*(side1 + side2), plus gentle 10% AA along smooth gradients
                 outR[pTL] = lerp(eR, 0.5f * (bR + dR), wTL);
                 outG[pTL] = lerp(eG, 0.5f * (bG + dG), wTL);
                 outB[pTL] = lerp(eB, 0.5f * (bB + dB), wTL);
@@ -393,11 +443,8 @@ public final class EdgeDirectedUpsampler {
     }
 
     /**
-     * Computes continuous anti-staircasing blend weight in [0..0.92] for a corner bounded by
+     * Computes continuous anti-staircasing blend weight in [0..0.95] for a corner bounded by
      * adjacent orthogonal neighbors {@code S1, S2} opposite {@code Opp1, Opp2}.
-     *
-     * <p>Triggers cleanly on diagonal staircase corners ({@code S1 ~= S2} and {@code S1 != Opp1} and
-     * {@code S2 != Opp2} and {@code E != S1, S2}), never erodes isolated 1-pixel dots or straight edges!
      */
     private static float cornerBlendWeight(
             float s1R, float s1G, float s1B,
@@ -408,34 +455,47 @@ public final class EdgeDirectedUpsampler {
             float diagCornerR, float diagCornerG, float diagCornerB,
             float flank1R, float flank1G, float flank1B,
             float flank2R, float flank2G, float flank2B,
-            float dOrthA, float dOrthB) {
+            float dOrthA, float dOrthB, boolean protectSerifT) {
 
         float dS1S2 = rgbDist(s1R, s1G, s1B, s2R, s2G, s2B);
         float dES1 = rgbDist(eR, eG, eB, s1R, s1G, s1B);
         float dES2 = rgbDist(eR, eG, eB, s2R, s2G, s2B);
         float dEAvg = 0.5f * (dES1 + dES2);
 
-        // Straight lines & isolated 1-pixel dots have opposite neighbors equal (dOrthA or dOrthB small)
+        // Straight lines & isolated 1-pixel dots have opposite neighbors equal
         if (dOrthA < 0.08f || dOrthB < 0.08f) {
-            // Smooth micro-gradient AA (only when all neighbors are close in color, no sharp edge!)
-            if (dEAvg < 0.10f) {
-                return 0.18f;
-            }
-            return 0.0f;
+            return dEAvg < 0.10f ? 0.18f : 0.0f;
         }
 
-        // Check if S1 & S2 form a continuous diagonal across this corner while E sticks out
         float simS1S2 = 1.0f - ToroidalNoise4D.smoothstep(0.06f, 0.24f, dS1S2);
         float diffE = ToroidalNoise4D.smoothstep(0.05f, 0.20f, Math.min(dES1, dES2));
         float diffOpp = ToroidalNoise4D.smoothstep(0.06f, 0.22f, Math.min(dOrthA, dOrthB));
 
         if (simS1S2 <= 0.01f || diffE <= 0.01f || diffOpp <= 0.01f) {
-            // Subtle anti-aliasing on low-contrast transitions
             return dEAvg < 0.12f ? 0.16f : 0.0f;
         }
 
-        // Distinguish a REAL diagonal staircase (at least one flank diagonal C or G matches E)
-        // from a crisp 90-degree architectural rectangle corner (both flanks match S1/S2, neither matches E)!
+        // Reject true 90-degree inner L/T-junctions (e.g. 'T' in TNT, window corners, brick tee joints):
+        // if BOTH S1 continues straight into flank1 (horizontal bar) AND S2 continues straight into flank2 (vertical bar),
+        // it is an orthogonal right-angle bar junction, NOT a diagonal staircase!
+        float dS1Flank1 = rgbDist(s1R, s1G, s1B, flank1R, flank1G, flank1B);
+        float dS2Flank2 = rgbDist(s2R, s2G, s2B, flank2R, flank2G, flank2B);
+        if (dS1Flank1 < 0.14f && dS2Flank2 < 0.14f) {
+            return 0.0f;
+        }
+        // On raw source pixel grid (pass 0), protect 1-pixel orthogonal serif endpoints (e.g. 3px-wide 'T' in TNT)
+        // where diagCorner == S1/S2 AND one axis continues straight while E is surrounded by background on Opp1 & Opp2!
+        if (protectSerifT) {
+            float dDiagS = 0.5f * (rgbDist(diagCornerR, diagCornerG, diagCornerB, s1R, s1G, s1B)
+                                 + rgbDist(diagCornerR, diagCornerG, diagCornerB, s2R, s2G, s2B));
+            float dEOpp1 = rgbDist(eR, eG, eB, opp1R, opp1G, opp1B);
+            float dEOpp2 = rgbDist(eR, eG, eB, opp2R, opp2G, opp2B);
+            if (dDiagS < 0.14f && (dS1Flank1 < 0.14f || dS2Flank2 < 0.14f) && dEOpp1 < 0.14f && dEOpp2 < 0.14f) {
+                return 0.0f;
+            }
+        }
+
+        // Distinguish a REAL diagonal staircase (at least one flank matches E) from a crisp 90-degree outer corner!
         float dEFlankMin = Math.min(
                 rgbDist(eR, eG, eB, flank1R, flank1G, flank1B),
                 rgbDist(eR, eG, eB, flank2R, flank2G, flank2B));
@@ -444,7 +504,6 @@ public final class EdgeDirectedUpsampler {
             return 0.0f;
         }
 
-        // xBR directional dominance: compare diagonal continuity vs competing perpendicular edge
         float dEDiagCorner = rgbDist(eR, eG, eB, diagCornerR, diagCornerG, diagCornerB);
         float dS1Opp2 = rgbDist(s1R, s1G, s1B, opp2R, opp2G, opp2B);
         float dS2Opp1 = rgbDist(s2R, s2G, s2B, opp1R, opp1G, opp1B);
@@ -459,7 +518,7 @@ public final class EdgeDirectedUpsampler {
     /**
      * Toroidal 3x3 EPX/xBR Anti-Staircasing 2x pass for the independent Alpha mask.
      * Smooths diagonal cutout borders (leaves, flowers, vines, curved arches) while preserving
-     * isolated 1-pixel transparent holes ({@code B == H && D == F}) with 100% accuracy!
+     * 90-degree rectangular window corners (e.g. doors) and isolated 1-pixel transparent holes!
      */
     private static void antiStaircase2xAlpha(float[] a, int w, int h, float[] outA) {
         int outW = w * 2;
@@ -486,22 +545,26 @@ public final class EdgeDirectedUpsampler {
 
                 float tl = aE, tr = aE, bl = aE, br = aE;
                 if (diffBH && diffDF) {
-                    // Only anti-staircase true diagonal cutout edges (flank C/G matches E),
-                    // keeping 90-degree rectangular window corners & isolated 1-pixel holes razor-sharp!
+                    // Protect 90-degree inner frame corners (e.g. door windows: both bars continue)
+                    // while smoothing true 45-degree diagonal cutout borders!
                     if (Math.abs(aB - aD) < 0.25f && Math.abs(aE - aB) > 0.25f
-                            && (Math.abs(aE - aC) < 0.25f || Math.abs(aE - aG) < 0.25f)) {
+                            && (Math.abs(aE - aC) < 0.25f || Math.abs(aE - aG) < 0.25f)
+                            && !(Math.abs(aB - aC) < 0.25f && Math.abs(aD - aG) < 0.25f)) {
                         tl = 0.5f * (aB + aD);
                     }
                     if (Math.abs(aB - aF) < 0.25f && Math.abs(aE - aB) > 0.25f
-                            && (Math.abs(aE - aA) < 0.25f || Math.abs(aE - aI) < 0.25f)) {
+                            && (Math.abs(aE - aA) < 0.25f || Math.abs(aE - aI) < 0.25f)
+                            && !(Math.abs(aB - aA) < 0.25f && Math.abs(aF - aI) < 0.25f)) {
                         tr = 0.5f * (aB + aF);
                     }
                     if (Math.abs(aH - aD) < 0.25f && Math.abs(aE - aH) > 0.25f
-                            && (Math.abs(aE - aA) < 0.25f || Math.abs(aE - aI) < 0.25f)) {
+                            && (Math.abs(aE - aA) < 0.25f || Math.abs(aE - aI) < 0.25f)
+                            && !(Math.abs(aH - aI) < 0.25f && Math.abs(aD - aA) < 0.25f)) {
                         bl = 0.5f * (aH + aD);
                     }
                     if (Math.abs(aH - aF) < 0.25f && Math.abs(aE - aH) > 0.25f
-                            && (Math.abs(aE - aC) < 0.25f || Math.abs(aE - aG) < 0.25f)) {
+                            && (Math.abs(aE - aC) < 0.25f || Math.abs(aE - aG) < 0.25f)
+                            && !(Math.abs(aH - aG) < 0.25f && Math.abs(aF - aC) < 0.25f)) {
                         br = 0.5f * (aH + aF);
                     }
                 }

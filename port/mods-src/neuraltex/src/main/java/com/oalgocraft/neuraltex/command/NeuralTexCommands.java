@@ -42,7 +42,7 @@ public final class NeuralTexCommands {
         DynamicLodStreamingManager lod = DynamicLodStreamingManager.get();
         Map<Integer, Integer> hist = lod.lodHistogram();
 
-        String msg = String.format(
+        String msg = String.format(Locale.ROOT,
                 "[NeuralTex] enabled=%s mode=%s targetRes=%dx%d dynamicLod=%s | managed=%d (256:%d 128:%d 64:%d 32:%d 16:%d) | math=%d neural=%d cacheHits=%d avg=%.2fms | promos=%d demos=%d gpuUploads=%d ram=%.1fMiB",
                 cfg.enabled, cfg.mode, cfg.targetResolution, cfg.targetResolution, cfg.dynamicDistanceLod,
                 lod.managedCount(),
@@ -62,7 +62,7 @@ public final class NeuralTexCommands {
         NeuralTexConfig cfg = NeuralTexConfig.get();
         DynamicLodStreamingManager lod = DynamicLodStreamingManager.get();
         Map<Integer, Integer> hist = lod.lodHistogram();
-        String msg = String.format(
+        String msg = String.format(Locale.ROOT,
                 "[NeuralTex LOD] rings=[256<=%.0fm, 128<=%.0fm, 64<=%.0fm, 32<=%.0fm, 16>%.0fm] | active: 256x=%d 128x=%d 64x=%d 32x=%d 16x=%d | pendingUploads=%d | residentRAM=%.1fMiB",
                 cfg.lodDist256, cfg.lodDist128, cfg.lodDist64, cfg.lodDist32, cfg.lodDist32,
                 hist.getOrDefault(256, 0), hist.getOrDefault(128, 0), hist.getOrDefault(64, 0),

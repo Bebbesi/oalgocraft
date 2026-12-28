@@ -37,7 +37,7 @@ import java.util.zip.InflaterInputStream;
 public final class HybridTexturePipeline {
     private static final Logger LOGGER = LoggerFactory.getLogger("oalgoneuraltex");
     private static final int CACHE_MAGIC = 0x4E544331; // "NTC1"
-    private static final int CACHE_SCHEMA = 4;
+    private static final int CACHE_SCHEMA = 5;
 
     private final NeuralTextureReconstructor neural;
     private final Path cacheDir;

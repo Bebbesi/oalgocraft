@@ -10,6 +10,7 @@ import com.oalgocraft.neuraltex.nn.NtrWeights;
 import com.oalgocraft.neuraltex.pipeline.DynamicLodStreamingManager;
 import com.oalgocraft.neuraltex.pipeline.HybridTexturePipeline;
 import com.oalgocraft.neuraltex.pipeline.TextureMaterialTriple;
+import net.minecraft.resources.Identifier;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -18,6 +19,9 @@ import java.io.DataInputStream;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CompletableFuture;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -284,7 +288,11 @@ class NeuralTexTestSuite {
         assertEquals(MaterialClassifier.MaterialKind.FOLIAGE_FABRIC, MaterialClassifier.classify("minecraft:block/oak_leaves"));
         assertEquals(MaterialClassifier.MaterialKind.FOLIAGE_FABRIC, MaterialClassifier.classify("minecraft:block/cherry_leaves"));
         assertEquals(MaterialClassifier.MaterialKind.FOLIAGE_FABRIC, MaterialClassifier.classify("biomesoplenty:block/maple_leaves"));
+        assertEquals(MaterialClassifier.MaterialKind.FOLIAGE_FABRIC, MaterialClassifier.classify("biomesoplenty:block/high_grass_plant"));
         assertEquals(MaterialClassifier.MaterialKind.FOLIAGE_FABRIC, MaterialClassifier.classify("minecraft:block/oak_sapling"));
+        assertEquals(MaterialClassifier.MaterialKind.SOIL_ORGANIC, MaterialClassifier.classify("minecraft:block/grass_block_top"));
+        assertEquals(MaterialClassifier.MaterialKind.SOIL_ORGANIC, MaterialClassifier.classify("minecraft:block/grass_block_side"));
+        assertEquals(MaterialClassifier.MaterialKind.SOIL_ORGANIC, MaterialClassifier.classify("minecraft:block/moss_block"));
         assertEquals(MaterialClassifier.MaterialKind.NEURAL_RECONSTRUCT, MaterialClassifier.classify("minecraft:block/crafting_table_front"));
         assertEquals(MaterialClassifier.MaterialKind.NEURAL_RECONSTRUCT, MaterialClassifier.classify("minecraft:block/bookshelf"));
         assertEquals(MaterialClassifier.MaterialKind.NEURAL_RECONSTRUCT, MaterialClassifier.classify("minecraft:block/furnace_front"));
@@ -336,6 +344,79 @@ class NeuralTexTestSuite {
         assertTrue(cornerVal < 0.72f, "Expected 45-degree staircase corner to be anti-aliased/beveled, got " + cornerVal);
         // While its interior top-left quadrant (x=114,y=114) remains bright!
         assertTrue(r[114 * 256 + 114] > 0.85f, "Expected diagonal interior to stay sharp bright, got " + r[114 * 256 + 114]);
+
+        // Verify 90-degree T-junction (letter 'T' in TNT) is NEVER chamfered into a triangle!
+        int[] tSrc = new int[16 * 16];
+        java.util.Arrays.fill(tSrc, 0xFFF2F2F2); // white band
+        // Draw crisp 1-pixel 'T': top bar y=5, x=5..9; vertical stem x=7, y=5..10
+        for (int x = 5; x <= 9; x++) tSrc[5 * 16 + x] = 0xFF181828;
+        for (int y = 5; y <= 10; y++) tSrc[y * 16 + 7] = 0xFF181828;
+        EdgeDirectedUpsampler.sampleEdgePreserving(tSrc, 16, 16, 256, 256, 0.0f, 0.105f, 11, r, g, b, a, edge);
+        // Pixel (6,6) is white directly under the left serif of 'T'; its top-right subpixel (x=109, y=98) must STAY bright white!
+        float underSerif = r[98 * 256 + 109];
+        assertTrue(underSerif > 0.78f, "Letter 'T' serif corner got chamfered into a triangle! r=" + underSerif);
+
+        // Verify transparent glass center has ZERO phantom diagonal edgeMask / flat normal!
+        int[] glassSrc = new int[16 * 16];
+        for (int y = 0; y < 16; y++) {
+            for (int x = 0; x < 16; x++) {
+                boolean border = (x == 0 || x == 15 || y == 0 || y == 15);
+                boolean glint = (x == 2 && y == 3) || (x == 3 && y == 2) || (x == 13 && y == 12) || (x == 12 && y == 13);
+                glassSrc[y * 16 + x] = (border || glint) ? 0xFFE8F4FF : 0x00000000;
+            }
+        }
+        TextureMaterialTriple glass = MathematicalSeamlessEngine.generate(
+                "minecraft:block/glass", glassSrc, 16, 16, 256, 256, MaterialClassifier.MaterialKind.ICE_SNOW_CRYSTAL);
+        // Center pixel (128,128) is transparent interior -> normal must be flat neutral (128,128)
+        int centerN = glass.normalArgb[128 * 256 + 128];
+        int cNx = (centerN >>> 16) & 0xFF;
+        int cNy = (centerN >>> 8) & 0xFF;
+        assertTrue(Math.abs(cNx - 128) <= 2 && Math.abs(cNy - 128) <= 2,
+                "Glass transparent center has phantom normal ridge: nx=" + cNx + " ny=" + cNy);
+    }
+
+    @Test
+    void brickLayoutDetectorRespects2x4MazestoneBricksWithoutSlicing() {
+        // Synthetic 16x16 2-wide x 4-row brick pattern (like twilightforest:block/mazestone_brick)
+        int[] maze = new int[16 * 16];
+        for (int y = 0; y < 16; y++) {
+            int row = y / 4;
+            int shift = (row % 2 == 1) ? 4 : 0;
+            for (int x = 0; x < 16; x++) {
+                boolean hSeam = (y % 4) == 3;
+                boolean vSeam = ((x + shift) % 8) == 7;
+                maze[y * 16 + x] = (hSeam || vSeam) ? 0xFF3E4440 : 0xFF7D857E;
+            }
+        }
+        TextureMaterialTriple t = MathematicalSeamlessEngine.generate(
+                "twilightforest:block/mazestone_brick", maze, 16, 16, 256, 256,
+                MaterialClassifier.MaterialKind.COBBLE_MASONRY);
+        // In row 0 (y=0..2, i.e., outY=24), the brick spans x=0..6 (outX=0..111).
+        // The middle of that brick (x=3 -> outX=56, outY=24) must stay raised brick height (> 0.72), NOT a fake 4-col mortar trench!
+        int midBrickH = (t.normalArgb[24 * 256 + 56] >>> 24) & 0xFF;
+        assertTrue(midBrickH >= 185, "2x4 mazestone brick was sliced in half by a mismatched 4-col mortar grid! h=" + midBrickH);
+    }
+
+    @Test
+    void dynamicLodManagerRegistrationIsThreadSafeUnderConcurrency() {
+        DynamicLodStreamingManager mgr = DynamicLodStreamingManager.get();
+        mgr.resetForAtlasReload();
+        int[] src = makeSyntheticSeamless16x16(0xFF888888, 0xFF666666);
+        List<CompletableFuture<Void>> tasks = new ArrayList<>();
+        // Register 64 sprites sharing the same block stem concurrently across threads
+        String[] suffixes = {"", "_top", "_bottom", "_side", "_front", "_back", "_end", "_on"};
+        for (int i = 0; i < 64; i++) {
+            final int idx = i;
+            tasks.add(CompletableFuture.runAsync(() -> {
+                String name = "block/test_blk_" + (idx / 8) + suffixes[idx % 8];
+                Identifier id = Identifier.fromNamespaceAndPath("testmod", name);
+                mgr.registerManagedSprite(new DynamicLodStreamingManager.ManagedSprite(
+                        id, 16, 16, src, 256, false, 256, null));
+            }));
+        }
+        CompletableFuture.allOf(tasks.toArray(new CompletableFuture[0])).join();
+        assertEquals(64, mgr.managedCount(), "Concurrent sprite registration lost entries");
+        mgr.resetForAtlasReload();
     }
 
     private static int[] makeSyntheticSeamless16x16(int c1, int c2) {

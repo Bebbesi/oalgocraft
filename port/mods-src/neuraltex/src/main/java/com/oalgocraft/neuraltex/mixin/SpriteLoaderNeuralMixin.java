@@ -24,6 +24,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
@@ -107,13 +108,18 @@ public abstract class SpriteLoaderNeuralMixin {
         int maxTier2 = 2400;
         int maxTier3 = 8000;
 
-        // Baseline area already occupied by non-candidate sprites (items, animated strips, >32px sprites)
+        // Baseline area already occupied by non-candidate sprites (items, animated strips, >32px sprites, or missing source images)
         long usedPaddedPixels = 0L;
         List<Integer> candidateIndices = new ArrayList<>();
         for (int i = 0; i < sprites.size(); i++) {
             SpriteContents sc = sprites.get(i);
             if (sc == null) continue;
-            boolean eligible = !sc.isAnimated()
+            NativeImage origImg = sc.getOriginalImage();
+            boolean hasValidImage = origImg != null
+                    && origImg.getWidth() >= sc.width()
+                    && origImg.getHeight() >= sc.height();
+            boolean eligible = hasValidImage
+                    && !sc.isAnimated()
                     && sc.width() == sc.height()
                     && sc.width() >= 8 && sc.width() <= 32
                     && sc.width() < tier1Res
@@ -257,7 +263,7 @@ public abstract class SpriteLoaderNeuralMixin {
         NEURALTEX$LOG.info(
                 "[oalgoneuraltex] Reconstructed {}/{} block sprites in {}s (256x={}, 128x={}, 64x={}, 32x={} | math={}, neural={}, cacheHits={}, failed={}, atlasEst={}M px, mode={})",
                 upgraded.get(), sprites.size(),
-                String.format("%.2f", elapsedSec),
+                String.format(Locale.ROOT, "%.2f", elapsedSec),
                 t1Count, t2Count, t3Count, t4Count,
                 mathCnt.get(), neuralCnt.get(), pipeline.cacheHitCount(), failed.get(),
                 projectedPixels / 1_000_000L, cfg.mode);

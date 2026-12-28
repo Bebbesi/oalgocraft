@@ -41,15 +41,18 @@ public final class MaterialClassifier {
         String name = slash >= 0 ? p.substring(slash + 1) : p;
 
         // 1. Leaves, flowers, saplings, crops, vines & botanical foliage FIRST
-        //    (MUST run before wood keywords so "oak_leaves", "cherry_sapling", "birch_leaves" never match WOOD_GRAIN!)
-        if (containsAny(name, "leaves", "_leaf", "leaf_", "sapling", "foliage", "hedge",
+        //    (MUST run before wood keywords so "oak_leaves", "cherry_sapling", "birch_leaves" never match WOOD_GRAIN!
+        //     Excludes solid turf blocks like "grass_block", "grass_path", "moss_block" which belong to SOIL_ORGANIC.)
+        boolean isSoilBlock = name.contains("grass_block") || name.contains("grass_path") || name.contains("moss_block");
+        if (!isSoilBlock && containsAny(name, "leaves", "_leaf", "leaf_", "sapling", "foliage", "hedge",
                 "flower", "tulip", "poppy", "dandelion", "orchid", "allium", "bluet", "oxeye",
                 "cornflower", "lily", "rose", "peony", "lilac", "sunflower", "fern", "vine",
                 "lichen", "azalea", "shrub", "bush", "clover", "petal", "blossom", "seagrass",
-                "kelp", "mushroom", "fungus", "roots", "sprouts", "wheat", "carrots", "potatoes",
+                "kelp", "mushroom", "fungus", "roots", "sprouts", "sprout", "wheat", "carrots", "potatoes",
                 "beetroots", "sugar_cane", "cactus", "coral", "moss_carpet", "tall_grass", "short_grass",
-                "dead_bush", "sweet_berry", "bamboo_stalk", "bamboo_large", "bamboo_small", "dripleaf",
-                "hanging_roots", "spore_blossom", "pitcher", "torchflower", "wither_rose")) {
+                "_grass", "grass_", "_plant", "plant_", "reed", "cattail", "bramble", "ivy", "frond",
+                "herb", "weed", "dead_bush", "sweet_berry", "bamboo_stalk", "bamboo_large", "bamboo_small",
+                "dripleaf", "hanging_roots", "spore_blossom", "pitcher", "torchflower", "wither_rose")) {
             return MaterialKind.FOLIAGE_FABRIC;
         }
 

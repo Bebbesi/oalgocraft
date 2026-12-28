@@ -127,7 +127,8 @@ public final class NeuralTextureReconstructor {
         int[] normalArgb = new int[n];
         int[] specArgb = new int[n];
 
-        // V3 Precision Constructed Surface Detail + Clean Carved Edge Bevels (ZERO dark unsharp halos!)
+        // V5 Precision Chroma-Aware Constructed Micro-Detail + Smooth Isotropic Edge Bevels
+        // (ZERO staircase normals, ZERO dark unsharp halos, ZERO phantom transparent artifacts!)
         float[] detailH = new float[n];
         float[] macroH = new float[n];
         float[] colR = new float[n];
@@ -144,37 +145,62 @@ public final class NeuralTextureReconstructor {
                 float br = baseR[i];
                 float bg = baseG[i];
                 float bb = baseB[i];
-                float edge = edgeMask[i];
+                boolean opaque = baseA[i] >= 128;
+                float edge = opaque ? edgeMask[i] : 0.0f;
 
                 // Clamped neural color residual so neural field enhances richness without muddying or darkening edges
-                float drNN = clampSigned(out9[i] - br, 0.055f);
-                float dgNN = clampSigned(out9[n + i] - bg, 0.055f);
-                float dbNN = clampSigned(out9[2 * n + i] - bb, 0.055f);
+                float drNN = clampSigned(out9[i] - br, 0.052f);
+                float dgNN = clampSigned(out9[n + i] - bg, 0.052f);
+                float dbNN = clampSigned(out9[2 * n + i] - bb, 0.052f);
                 float hNN = out9[6 * n + i];
                 float lum = 0.2126f * br + 0.7152f * bg + 0.0722f * bb;
 
-                // Tactile constructed micro-grain (wood fiber / leather grain / fine brushed metal / carved stone)
-                // Attenuated cleanly right on sharp boundaries so tool icons, book spines & bezels stay razor-sharp!
-                float flatWeight = 1.0f - 0.60f * edge;
-                float micro = ToroidalNoise4D.fbmTorus(u, v, 32.0f, 32.0f, 3, 2.05f, 0.52f, seed + 17) - 0.5f;
-                float fiber = ToroidalNoise4D.fbmTorus(u, v, 8.0f, 44.0f, 2, 2.0f, 0.50f, seed + 59) - 0.5f;
-                float pore = ToroidalNoise4D.torusSample(u, v, 68.0f, 68.0f, seed + 149);
-                float pit = pore < 0.12f ? -(0.12f - pore) * 1.2f : 0.0f;
+                float cmax = Math.max(br, Math.max(bg, bb));
+                float cmin = Math.min(br, Math.min(bg, bb));
+                float sat = cmax > 1e-4f ? (cmax - cmin) / cmax : 0.0f;
 
-                float grain = (micro * 0.19f + fiber * 0.13f + pit * 0.14f) * flatWeight;
-                // Gentle architectural crease shading right along real material seams (never dark burnt halos!)
-                float cleanEdge = ToroidalNoise4D.smoothstep(0.14f, 0.45f, edge);
-                float crease = -cleanEdge * 0.075f;
+                // Classify pixel material character for constructed micro-detail:
+                // 1) Warm wood-like tones -> directional wood grain fibers
+                // 2) Low-saturation stone/metal -> brushed forged metal & mineral stone grit
+                // 3) Vivid cloth/ceramic/paint -> crisp fine tactile weave/enamel micro-grain
+                float woodLikeness = (br > bg * 1.05f && bg > bb * 1.05f && lum > 0.10f && lum < 0.72f)
+                        ? ToroidalNoise4D.smoothstep(0.14f, 0.34f, sat) : 0.0f;
+                float stoneMetalLikeness = 1.0f - ToroidalNoise4D.smoothstep(0.08f, 0.22f, sat);
+
+                // Attenuate surface grain right on sharp material boundaries so text, bezels, and icons stay razor-sharp
+                float flatWeight = opaque ? (1.0f - 0.65f * edge) : 0.0f;
+                float woodWarp = (ToroidalNoise4D.fbmTorus(u, v, 4.0f, 4.0f, 2, 2.0f, 0.5f, seed + 13) - 0.5f) * 0.03f;
+                float woodFiber = ToroidalNoise4D.fbmTorus(
+                        ToroidalNoise4D.wrap01(u + woodWarp), ToroidalNoise4D.wrap01(v + woodWarp),
+                        6.0f, 44.0f, 3, 2.05f, 0.54f, seed + 59) - 0.5f;
+                float stoneGrit = ToroidalNoise4D.fbmTorus(u, v, 30.0f, 30.0f, 3, 2.05f, 0.54f, seed + 17) - 0.5f;
+                float brushedMetal = ToroidalNoise4D.fbmTorus(u, v, 8.0f, 52.0f, 2, 2.0f, 0.50f, seed + 113) - 0.5f;
+                float finePore = ToroidalNoise4D.torusSample(u, v, 68.0f, 68.0f, seed + 149);
+                float pit = finePore < 0.12f ? -(0.12f - finePore) * 1.35f : 0.0f;
+
+                float constructed = woodLikeness * (woodFiber * 0.24f + stoneGrit * 0.09f + pit * 0.12f)
+                        + stoneMetalLikeness * (stoneGrit * 0.22f + brushedMetal * 0.11f + pit * 0.16f)
+                        + Math.max(0.0f, 1.0f - woodLikeness - stoneMetalLikeness) * (stoneGrit * 0.14f + woodFiber * 0.06f);
+                float grain = constructed * flatWeight;
+
+                // Smooth isotropic architectural crease shading along real material boundaries
+                float cleanEdge = ToroidalNoise4D.smoothstep(0.16f, 0.58f, edge);
+                float crease = -cleanEdge * 0.065f;
                 float colorMod = grain + crease;
 
-                colR[i] = clamp01(br + drNN * 0.42f + colorMod * (0.45f + 0.55f * br));
-                colG[i] = clamp01(bg + dgNN * 0.42f + colorMod * (0.45f + 0.55f * bg));
-                colB[i] = clamp01(bb + dbNN * 0.42f + colorMod * (0.45f + 0.55f * bb));
+                colR[i] = clamp01(br + drNN * 0.38f + colorMod * (0.45f + 0.55f * br));
+                colG[i] = clamp01(bg + dgNN * 0.38f + colorMod * (0.45f + 0.55f * bg));
+                colB[i] = clamp01(bb + dbNN * 0.38f + colorMod * (0.45f + 0.55f * bb));
 
-                // Architectural calibrated POM height [0.72 .. 0.98] with crisp recessed material joints!
-                float calH = clamp01(0.76f + 0.20f * (0.55f * hNN + 0.45f * lum) - cleanEdge * 0.11f);
-                macroH[i] = calH;
-                detailH[i] = clamp01(calH + (micro * 0.13f + fiber * 0.10f + pit * 0.11f) * flatWeight - cleanEdge * 0.12f);
+                // Architectural calibrated POM height [0.74 .. 0.98] with silky smooth recessed joints
+                if (!opaque) {
+                    macroH[i] = 0.86f;
+                    detailH[i] = 0.86f;
+                } else {
+                    float calH = clamp01(0.77f + 0.19f * (0.52f * hNN + 0.48f * lum) - cleanEdge * 0.095f);
+                    macroH[i] = calH;
+                    detailH[i] = clamp01(calH + constructed * 0.58f * flatWeight - cleanEdge * 0.095f);
+                }
             }
         }
 
