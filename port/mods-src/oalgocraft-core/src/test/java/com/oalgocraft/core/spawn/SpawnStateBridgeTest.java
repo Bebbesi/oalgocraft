@@ -25,5 +25,8 @@ class SpawnStateBridgeTest {
                 ParallelSpawnConfig.THRESHOLD - 1, List.of(MobCategory.MONSTER)));
         assertFalse(ParallelSpawnCoordinator.shouldRunParallel(
                 ParallelSpawnConfig.THRESHOLD, List.of()));
+        assertFalse(ParallelSpawnCoordinator.hasEligiblePlayers(null));
+        assertFalse(ParallelSpawnCoordinator.shouldRunParallel(
+                null, ParallelSpawnConfig.THRESHOLD, List.of(MobCategory.MONSTER)));
     }
 }

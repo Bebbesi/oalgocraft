@@ -29,10 +29,20 @@ public abstract class AdAstraTraderTimerMixin {
     @Shadow(remap = false)
     private int spawnChance;
 
+    @Unique
+    private ServerLevel oalgocraft$cachedLevel;
+    @Unique
+    private WanderingTraderData oalgocraft$cachedData;
+
     @Inject(method = "tick(Lnet/minecraft/server/level/ServerLevel;ZZ)I", at = @At("HEAD"))
     private void oalgocraft$load(ServerLevel level, boolean enemies, boolean friendlies,
                                  CallbackInfoReturnable<Integer> result) {
-        WanderingTraderData data = level.getDataStorage().computeIfAbsent(oalgocraft$TYPE);
+        WanderingTraderData data = this.oalgocraft$cachedData;
+        if (data == null || this.oalgocraft$cachedLevel != level) {
+            data = level.getDataStorage().computeIfAbsent(oalgocraft$TYPE);
+            this.oalgocraft$cachedLevel = level;
+            this.oalgocraft$cachedData = data;
+        }
         this.spawnDelay = data.spawnDelay();
         this.spawnChance = data.spawnChance();
     }
@@ -40,8 +50,17 @@ public abstract class AdAstraTraderTimerMixin {
     @Inject(method = "tick(Lnet/minecraft/server/level/ServerLevel;ZZ)I", at = @At("RETURN"))
     private void oalgocraft$save(ServerLevel level, boolean enemies, boolean friendlies,
                                  CallbackInfoReturnable<Integer> result) {
-        WanderingTraderData data = level.getDataStorage().computeIfAbsent(oalgocraft$TYPE);
-        data.setSpawnDelay(this.spawnDelay);
-        data.setSpawnChance(this.spawnChance);
+        WanderingTraderData data = this.oalgocraft$cachedData;
+        if (data == null || this.oalgocraft$cachedLevel != level) {
+            data = level.getDataStorage().computeIfAbsent(oalgocraft$TYPE);
+            this.oalgocraft$cachedLevel = level;
+            this.oalgocraft$cachedData = data;
+        }
+        if (data.spawnDelay() != this.spawnDelay) {
+            data.setSpawnDelay(this.spawnDelay);
+        }
+        if (data.spawnChance() != this.spawnChance) {
+            data.setSpawnChance(this.spawnChance);
+        }
     }
 }

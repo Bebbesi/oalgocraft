@@ -57,7 +57,10 @@ public final class StructureGate {
     // ------------------------------------------------------------------ resolution
 
     public static AgeRules.Resolution resolve(RegistryAccess access, Structure structure) {
-        Registry<Structure> registry = access.lookupOrThrow(Registries.STRUCTURE);
+        return resolve(access.lookupOrThrow(Registries.STRUCTURE), structure);
+    }
+
+    static AgeRules.Resolution resolve(Registry<Structure> registry, Structure structure) {
         AgeRules rules = RulesManager.server().rules();
         if (cacheRules != rules || cacheRegistry != registry) {
             synchronized (StructureGate.class) {
@@ -91,6 +94,10 @@ public final class StructureGate {
         return resolve(access, structure).age();
     }
 
+    static int age(Registry<Structure> registry, Structure structure) {
+        return resolve(registry, structure).age();
+    }
+
     public static Identifier id(RegistryAccess access, Structure structure) {
         return access.lookupOrThrow(Registries.STRUCTURE).getKey(structure);
     }
@@ -120,12 +127,12 @@ public final class StructureGate {
         if (!anyLockedFor(age)) return null;
         Map<Structure, LongSet> refs = level.structureManager().getAllStructuresAt(pos);
         if (refs.isEmpty()) return null;
-        RegistryAccess access = level.registryAccess();
+        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         for (Structure structure : refs.keySet()) {
-            int structureAge = age(access, structure);
+            int structureAge = age(registry, structure);
             if (structureAge <= age) continue;
             StructureStart start = level.structureManager().getStructureWithPieceAt(pos.getX(), pos.getY(), pos.getZ(), structure);
-            if (start != null && !start.getPieces().isEmpty()) return new Locked(start, id(access, structure), structureAge);
+            if (start != null && !start.getPieces().isEmpty()) return new Locked(start, registry.getKey(structure), structureAge);
         }
         return null;
     }
@@ -157,9 +164,10 @@ public final class StructureGate {
     /** The structures of {@code set} a player of this Age may locate; the same set when nothing is removed. */
     public static HolderSet<Structure> filter(RegistryAccess access, HolderSet<Structure> set, int age) {
         if (!rules().blockLocate() || !anyLockedFor(age)) return set;
+        Registry<Structure> registry = access.lookupOrThrow(Registries.STRUCTURE);
         List<Holder<Structure>> kept = new ArrayList<>(set.size());
         for (Holder<Structure> holder : set) {
-            if (age(access, holder.value()) <= age) kept.add(holder);
+            if (age(registry, holder.value()) <= age) kept.add(holder);
         }
         return kept.size() == set.size() ? set : HolderSet.direct(kept);
     }
@@ -169,11 +177,11 @@ public final class StructureGate {
         if (!(player instanceof ServerPlayer serverPlayer) || !rules().blockLocate()) return structures;
         int age = gateAge(serverPlayer);
         if (!anyLockedFor(age)) return structures;
-        RegistryAccess access = level.registryAccess();
+        Registry<Structure> registry = level.registryAccess().lookupOrThrow(Registries.STRUCTURE);
         List<T> kept = new ArrayList<>(structures.size());
         for (T t : structures) {
             Structure s = toStructure.apply(t);
-            if (s == null || age(access, s) <= age) kept.add(t);
+            if (s == null || age(registry, s) <= age) kept.add(t);
         }
         return kept.size() == structures.size() ? structures : kept;
     }

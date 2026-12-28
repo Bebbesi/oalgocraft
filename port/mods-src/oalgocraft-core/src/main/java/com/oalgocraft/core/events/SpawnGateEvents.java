@@ -45,7 +45,10 @@ public final class SpawnGateEvents {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onPositionCheck(MobSpawnEvent.PositionCheck event) {
-        if (event.getSpawnType() != EntitySpawnReason.NATURAL) return;
+        if (event.getSpawnType() != EntitySpawnReason.NATURAL
+                || event.getResult() == MobSpawnEvent.PositionCheck.Result.FAIL) {
+            return;
+        }
         AgeRules rules = RulesManager.server().rules();
         if (!rules.gateNaturalMonsterSpawns()) return;
         int typeAge = gateAge(event.getEntity(), rules);
@@ -93,8 +96,10 @@ public final class SpawnGateEvents {
 
     /** Highest Age among players (not spectators) within 128 blocks horizontally; 0 if there are none. */
     public static int highestNearbyAge(ServerLevel level, double x, double z) {
+        var players = level.players();
         int best = 0;
-        for (ServerPlayer player : level.players()) {
+        for (int i = 0, n = players.size(); i < n; i++) {
+            ServerPlayer player = players.get(i);
             if (player.isSpectator()) continue;
             double dx = player.getX() - x, dz = player.getZ() - z;
             if (dx * dx + dz * dz > RADIUS_SQ) continue;

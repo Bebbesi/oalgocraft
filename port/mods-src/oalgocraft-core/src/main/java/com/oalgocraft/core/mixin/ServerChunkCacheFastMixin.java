@@ -35,6 +35,8 @@ public abstract class ServerChunkCacheFastMixin {
     private final long[] oalgo$keys = oalgo$emptyKeys();
     @Unique
     private final ChunkAccess[] oalgo$chunks = new ChunkAccess[OALGO$SLOTS];
+    @Unique
+    private boolean oalgo$cachePopulated;
 
     @Unique
     private static long[] oalgo$emptyKeys() {
@@ -60,7 +62,10 @@ public abstract class ServerChunkCacheFastMixin {
             boolean create,
             CallbackInfoReturnable<ChunkAccess> cir
     ) {
-        if (status == ChunkStatus.FULL && Thread.currentThread() == this.mainThread && FastWorldgenConfig.isFastChunkCacheEnabled()) {
+        if (this.oalgo$cachePopulated
+                && status == ChunkStatus.FULL
+                && Thread.currentThread() == this.mainThread
+                && FastWorldgenConfig.isFastChunkCacheEnabled()) {
             int slot = oalgo$slot(x, z);
             if (this.oalgo$keys[slot] == ChunkPos.pack(x, z)) {
                 cir.setReturnValue(this.oalgo$chunks[slot]);
@@ -84,11 +89,16 @@ public abstract class ServerChunkCacheFastMixin {
             int slot = oalgo$slot(x, z);
             this.oalgo$keys[slot] = ChunkPos.pack(x, z);
             this.oalgo$chunks[slot] = chunk;
+            this.oalgo$cachePopulated = true;
         }
     }
 
     @Inject(method = "clearCache", at = @At("HEAD"))
     private void oalgo$fastChunkClear(CallbackInfo ci) {
+        if (!this.oalgo$cachePopulated) {
+            return;
+        }
+        this.oalgo$cachePopulated = false;
         Arrays.fill(this.oalgo$keys, OALGO$EMPTY);
         Arrays.fill(this.oalgo$chunks, null);
     }

@@ -1,5 +1,7 @@
 package com.oalgocraft.core.mixin;
 
+import com.oalgocraft.core.perf.EmptyDimensionTickGuard;
+import com.oalgocraft.core.spawn.ParallelSpawnConfig;
 import com.oalgocraft.core.spawn.ParallelSpawnCoordinator;
 import com.oalgocraft.core.spawn.ParallelSpawnMetrics;
 import java.util.List;
@@ -20,10 +22,14 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Intercepts {@link ServerChunkCache#tickChunks(ProfilerFiller)} to dispatch natural spawning
- * through {@link ParallelSpawnCoordinator} ("Propose in parallel -> Commit serially") whenever
- * enabled ({@code -Doalgocraft.parallel_spawn=true}) and candidate chunks meet the configured
- * threshold.
+ * Intercepts {@link ServerChunkCache#tickChunks(ProfilerFiller)} to:
+ * <ol>
+ *   <li>Skip redundant empty-dimension spawn/custom-spawner work when a dimension has zero players
+ *       and zero chunk tickets (preserving chunkloaded farms and dimension state).</li>
+ *   <li>Dispatch natural spawning through {@link ParallelSpawnCoordinator} ("Propose in parallel ->
+ *       Commit serially") whenever enabled ({@code -Doalgocraft.parallel_spawn=true}) and candidate
+ *       chunks meet the configured threshold.</li>
+ * </ol>
  */
 @Mixin(ServerChunkCache.class)
 public abstract class ParallelNaturalSpawnerMixin {
@@ -49,6 +55,12 @@ public abstract class ParallelNaturalSpawnerMixin {
     private List<LevelChunk> spawningChunks;
 
     @Shadow
+    private NaturalSpawner.SpawnState lastSpawnState;
+
+    @Shadow
+    public abstract boolean hasActiveTickets();
+
+    @Shadow
     private void tickSpawningChunk(
             LevelChunk chunk,
             List<MobCategory> categories,
@@ -59,9 +71,17 @@ public abstract class ParallelNaturalSpawnerMixin {
 
     @Inject(
             method = "tickChunks(Lnet/minecraft/util/profiling/ProfilerFiller;)V",
-            at = @At("HEAD"))
+            at = @At("HEAD"),
+            cancellable = true)
     private void oalgocraft$resetParallelSpawnBatchHead(ProfilerFiller profiler, CallbackInfo ci) {
         this.oalgocraft$parallelSpawnState = OALGOCRAFT$BATCH_IDLE;
+        if (EmptyDimensionTickGuard.shouldSkipEmptyDimensionTickChunks(
+                this.level.players().isEmpty(),
+                this.hasActiveTickets(),
+                this.distanceManager.hasTickets(),
+                this.lastSpawnState != null)) {
+            ci.cancel();
+        }
     }
 
     @Inject(
@@ -82,12 +102,16 @@ public abstract class ParallelNaturalSpawnerMixin {
             LevelChunk chunk,
             List<MobCategory> categories,
             NaturalSpawner.SpawnState spawnState) {
+        if (!ParallelSpawnConfig.ENABLED) {
+            this.tickSpawningChunk(chunk, categories, spawnState);
+            return;
+        }
         int state = this.oalgocraft$parallelSpawnState;
         if (state == OALGOCRAFT$BATCH_HANDLED_PARALLEL) {
             return;
         }
         if (state == OALGOCRAFT$BATCH_IDLE) {
-            if (ParallelSpawnCoordinator.shouldRunParallel(this.spawningChunks.size(), categories)) {
+            if (ParallelSpawnCoordinator.shouldRunParallel(this.level, this.spawningChunks.size(), categories)) {
                 this.oalgocraft$parallelSpawnState = OALGOCRAFT$BATCH_HANDLED_PARALLEL;
                 ParallelSpawnCoordinator.runBatch(
                         this.level,

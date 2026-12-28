@@ -97,13 +97,22 @@ public final class DayNightCycleController {
                 || Math.abs(rate - DayNightCycleConfig.DEFAULT_NIGHT_RATE) <= RATE_EPSILON;
     }
 
+    static boolean shouldSkipSync(DayNightCycleConfig config, boolean wasManaged, boolean startupCheck) {
+        return config == null || (!config.enabled() && !wasManaged && !startupCheck);
+    }
+
     private static void syncRate(MinecraftServer server) {
         if (server == null) {
             return;
         }
-        DayNightCycleConfig config = DayNightCycleConfig.current();
         Holder<WorldClock> clock = overworldClock;
         if (clock == null) {
+            return;
+        }
+        DayNightCycleConfig config = DayNightCycleConfig.current();
+        boolean wasManaged = appliedCustomRate;
+        boolean startupCheck = startupResetCheckPending;
+        if (shouldSkipSync(config, wasManaged, startupCheck)) {
             return;
         }
         boolean advanceTime = server.getGlobalGameRules().get(GameRules.ADVANCE_TIME);
@@ -115,8 +124,6 @@ public final class DayNightCycleController {
         if (instance == null) {
             return;
         }
-        boolean wasManaged = appliedCustomRate;
-        boolean startupCheck = startupResetCheckPending;
         float desiredRate = resolveDesiredRate(
                 config,
                 instance.totalTicks(),

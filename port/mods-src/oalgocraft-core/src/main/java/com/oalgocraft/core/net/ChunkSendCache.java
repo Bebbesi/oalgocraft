@@ -3,6 +3,7 @@ package com.oalgocraft.core.net;
 import it.unimi.dsi.fastutil.longs.Long2LongOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongIterator;
+import java.lang.ref.WeakReference;
 import java.util.Collections;
 import java.util.Map;
 import java.util.WeakHashMap;
@@ -42,6 +43,21 @@ public final class ChunkSendCache {
 
     private static final Map<Object, LevelCache<?>> LEVEL_CACHES =
             Collections.synchronizedMap(new WeakHashMap<>());
+    /**
+     * Weak 1-slot fast cache for the actively ticking {@code ServerLevel}, eliminating global
+     * {@code synchronized(LEVEL_CACHES)} acquisition on hot-path {@code markDirty}/{@code onChunkUnload}
+     * calls without retaining unloaded worlds.
+     */
+    private static volatile WeakLevelEntry lastLevelEntry;
+
+    private static final class WeakLevelEntry extends WeakReference<Object> {
+        final LevelCache<?> cache;
+
+        WeakLevelEntry(Object levelKey, LevelCache<?> cache) {
+            super(levelKey);
+            this.cache = cache;
+        }
+    }
 
     private static final LongAdder HITS = new LongAdder();
     private static final LongAdder MISSES = new LongAdder();
@@ -108,7 +124,7 @@ public final class ChunkSendCache {
                 return hit;
             }
             epochBefore = cache.getEpoch(packedPos);
-            cache.inFlightBuilds++;
+            cache.beginInFlightBuild();
         }
         MISSES.increment();
 
@@ -118,24 +134,24 @@ public final class ChunkSendCache {
             built = factory.get();
         } catch (Throwable t) {
             synchronized (cache) {
-                cache.inFlightBuilds--;
+                cache.endInFlightBuild();
             }
             throw t;
         }
         if (built == null) {
             synchronized (cache) {
-                cache.inFlightBuilds--;
+                cache.endInFlightBuild();
             }
             return null;
         }
 
         synchronized (cache) {
-            cache.inFlightBuilds--;
             if (!cache.closed && cache.getEpoch(packedPos) == epochBefore) {
                 cache.put(packedPos, built);
             } else {
                 STALE_BUILDS.increment();
             }
+            cache.endInFlightBuild();
         }
         return built;
     }
@@ -148,14 +164,17 @@ public final class ChunkSendCache {
         if (!enabled || levelKey == null) {
             return;
         }
-        LevelCache<?> cache = LEVEL_CACHES.get(levelKey);
-        if (cache == null) {
+        LevelCache<?> cache = findLevelCache(levelKey);
+        if (cache == null || cache.canSkipMarkDirtyLockFree(packedPos)) {
             return;
         }
+        boolean affected;
         synchronized (cache) {
-            cache.invalidate(packedPos);
+            affected = cache.invalidate(packedPos);
         }
-        INVALIDATIONS.increment();
+        if (affected) {
+            INVALIDATIONS.increment();
+        }
     }
 
     /**
@@ -165,14 +184,17 @@ public final class ChunkSendCache {
         if (levelKey == null) {
             return;
         }
-        LevelCache<?> cache = LEVEL_CACHES.get(levelKey);
-        if (cache == null) {
+        LevelCache<?> cache = findLevelCache(levelKey);
+        if (cache == null || !cache.isActive()) {
             return;
         }
+        boolean affected;
         synchronized (cache) {
-            cache.unload(packedPos);
+            affected = cache.unload(packedPos);
         }
-        INVALIDATIONS.increment();
+        if (affected) {
+            INVALIDATIONS.increment();
+        }
     }
 
     /**
@@ -181,6 +203,10 @@ public final class ChunkSendCache {
     public static void onLevelUnload(Object levelKey) {
         if (levelKey == null) {
             return;
+        }
+        WeakLevelEntry fast = lastLevelEntry;
+        if (fast != null && fast.get() == levelKey) {
+            lastLevelEntry = null;
         }
         LevelCache<?> removed = LEVEL_CACHES.remove(levelKey);
         if (removed != null) {
@@ -246,6 +272,7 @@ public final class ChunkSendCache {
     }
 
     static void resetForTest() {
+        lastLevelEntry = null;
         synchronized (LEVEL_CACHES) {
             for (LevelCache<?> c : LEVEL_CACHES.values()) {
                 synchronized (c) {
@@ -264,13 +291,36 @@ public final class ChunkSendCache {
         maxEntriesPerLevel = DEFAULT_MAX_ENTRIES_PER_LEVEL;
     }
 
+    private static LevelCache<?> findLevelCache(Object levelKey) {
+        WeakLevelEntry fast = lastLevelEntry;
+        if (fast != null && fast.get() == levelKey) {
+            LevelCache<?> cached = fast.cache;
+            if (!cached.isClosed()) {
+                return cached;
+            }
+        }
+        LevelCache<?> existing = LEVEL_CACHES.get(levelKey);
+        if (existing != null) {
+            lastLevelEntry = new WeakLevelEntry(levelKey, existing);
+        }
+        return existing;
+    }
+
     private static LevelCache<?> getOrCreateLevelCache(Object levelKey) {
+        WeakLevelEntry fast = lastLevelEntry;
+        if (fast != null && fast.get() == levelKey) {
+            LevelCache<?> cached = fast.cache;
+            if (!cached.isClosed()) {
+                return cached;
+            }
+        }
         synchronized (LEVEL_CACHES) {
             LevelCache<?> existing = LEVEL_CACHES.get(levelKey);
             if (existing == null) {
                 existing = new LevelCache<>(maxEntriesPerLevel);
                 LEVEL_CACHES.put(levelKey, existing);
             }
+            lastLevelEntry = new WeakLevelEntry(levelKey, existing);
             return existing;
         }
     }
@@ -286,17 +336,57 @@ public final class ChunkSendCache {
     }
 
     private static final class LevelCache<T> {
+        private static final long ABSENT_NONE = Long.MIN_VALUE;
+
         private final int maxEntries;
         private final Long2ObjectLinkedOpenHashMap<T> lru;
         private final Long2LongOpenHashMap epochs;
         private int inFlightBuilds;
-        private boolean closed;
+        private volatile int inFlightBuildsVolatile;
+        private volatile boolean active;
+        private volatile long lastKnownAbsent = ABSENT_NONE;
+        private volatile boolean closed;
 
         LevelCache(int maxEntries) {
             this.maxEntries = maxEntries;
             this.lru = new Long2ObjectLinkedOpenHashMap<>(64, 0.75f);
             this.epochs = new Long2LongOpenHashMap(64, 0.75f);
             this.epochs.defaultReturnValue(0L);
+        }
+
+        boolean isClosed() {
+            return closed;
+        }
+
+        boolean isActive() {
+            return active;
+        }
+
+        /**
+         * Lock-free fast-path for repeated {@code markDirty} calls when either the level cache is
+         * quiescent-empty or the same hot chunk was already observed absent with zero in-flight builds.
+         * Volatile ordering guarantees linearizability with {@link #beginInFlightBuild()}.
+         */
+        boolean canSkipMarkDirtyLockFree(long packedPos) {
+            if (!active) {
+                return true;
+            }
+            return packedPos != ABSENT_NONE
+                    && lastKnownAbsent == packedPos
+                    && inFlightBuildsVolatile == 0;
+        }
+
+        void beginInFlightBuild() {
+            inFlightBuilds++;
+            inFlightBuildsVolatile = inFlightBuilds;
+            lastKnownAbsent = ABSENT_NONE;
+            active = true;
+        }
+
+        void endInFlightBuild() {
+            inFlightBuilds--;
+            inFlightBuildsVolatile = inFlightBuilds;
+            active = !closed && (!lru.isEmpty() || inFlightBuilds > 0);
         }
 
         T get(long packedPos) {
@@ -314,27 +404,34 @@ public final class ChunkSendCache {
             if (closed) {
                 return;
             }
+            lastKnownAbsent = ABSENT_NONE;
             lru.putAndMoveToLast(packedPos, value);
             while (lru.size() > maxEntries) {
                 lru.removeFirst();
                 EVICTIONS.increment();
             }
+            active = true;
         }
 
-        void invalidate(long packedPos) {
+        boolean invalidate(long packedPos) {
             if (closed) {
-                return;
+                return false;
             }
             boolean removed = !lru.isEmpty() && lru.remove(packedPos) != null;
             if (removed || inFlightBuilds > 0) {
                 epochs.addTo(packedPos, 1L);
                 pruneEpochsIfOversized();
             }
+            if (inFlightBuilds == 0 && packedPos != ABSENT_NONE) {
+                lastKnownAbsent = packedPos;
+            }
+            active = !lru.isEmpty() || inFlightBuilds > 0;
+            return removed || inFlightBuilds > 0;
         }
 
-        void unload(long packedPos) {
+        boolean unload(long packedPos) {
             if (closed) {
-                return;
+                return false;
             }
             boolean removed = !lru.isEmpty() && lru.remove(packedPos) != null;
             if (removed || inFlightBuilds > 0) {
@@ -343,6 +440,11 @@ public final class ChunkSendCache {
             } else {
                 epochs.remove(packedPos);
             }
+            if (inFlightBuilds == 0 && packedPos != ABSENT_NONE) {
+                lastKnownAbsent = packedPos;
+            }
+            active = !lru.isEmpty() || inFlightBuilds > 0;
+            return removed || inFlightBuilds > 0;
         }
 
         int size() {
@@ -351,6 +453,8 @@ public final class ChunkSendCache {
 
         void close() {
             closed = true;
+            active = false;
+            lastKnownAbsent = ABSENT_NONE;
             lru.clear();
             epochs.clear();
         }
