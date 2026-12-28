@@ -42,6 +42,8 @@ Once Brass is flowing, **Create** explodes into full factory engineering: infini
 - **Create Ore Excavation:** Survey infinite deep veins first, then raise a **<ItemLink id="createoreexcavation:drilling_machine" />** *(rewards a Drill ready to slot inside!)* for endless copper, iron, zinc, and gold!
 - **Create Diesel Generators & Immersive Petroleum:** Distill crude oil into fuel for compact **<ItemLink id="createdieselgenerators:diesel_engine" />** torque and keep machines topped up with an **<ItemLink id="immersivepetroleum:oil_can" />**.
 - **Create Enchantment Industry:** Upgrade a Blaze Burner at a **Smithing Table** using a **Blaze Upgrade Smithing Template** and an **Enchanting Table** to build a **<ItemLink id="create_enchantment_industry:blaze_enchanter" />** for automated liquid-XP enchanting!
+- **Bits 'n' Bobs *(optional)*:** Span diagonal trusses and heavy framing with **<ItemLink id="bits_n_bobs:girder_strut" />** blocks and spin oversized kinetic flywheels on a **<ItemLink id="bits_n_bobs:flywheel_bearing" />**.
+- **Aeroworks *(optional)*:** Build modular cockpits and factory consoles around an **<ItemLink id="aeroworks:control_desk" />** fitted with **<ItemLink id="aeroworks:joystick_module" />** controls for airships and contraptions.
 
 <ItemGrid>
   <ItemIcon id="create:steam_engine" />

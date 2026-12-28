@@ -36,6 +36,7 @@ Dopo **Sigilla un Casco Spaziale**, assembla **1x <ItemLink id="ad_astra:tier_1_
 - **Esplora l'Orbita Terrestre:** crea una stazione di rifornimento nell'**Orbita Terrestre** (nessun ossigeno né gravità).
 - **Atterra sulla Luna:** estrai **<ItemLink id="ad_astra:desh_ingot" />** nella **<ItemLink id="ad_astra:moon_stone" />** (ti servirà per il Razzo di Livello 2 nell'Età 12!) e saccheggia i villaggi per <ItemLink id="ad_astra:cheese" />.
 - **Esplora l'Orbita Lunare:** completa il giro orbitale della Luna nell'**Orbita Lunare**. Ciascuna di queste tre missioni premia con **4x <ItemLink id="ad_astra:desh_ingot" />**!
+- **Razzi Cinetici Creating Space *(facoltativa)*:** Preferisci razzi componibili in stile Create accanto ad Ad Astra? Crea i **<ItemLink id="creatingspace:rocket_controls" />**, progetta motori personalizzati al **<ItemLink id="creatingspace:rocket_engineer_table" />** e produci propellente con un **<ItemLink id="creatingspace:mechanical_electrolyzer" />** per raggiungere Orbita Terrestre e Luna!
 
 ## Boss Obbligatorio — Sconfiggi il Warden
 

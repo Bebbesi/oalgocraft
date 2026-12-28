@@ -46,3 +46,8 @@ Follow the planetary progression step by step — each world's ore unlocks the n
 
 - **Cryo Freezer:** Feed <ItemLink id="ad_astra:ice_shard" /> (from Mars, Glacio, or Moon ice pockets) into an **<ItemLink id="ad_astra:cryo_freezer" />** to brew **<ItemLink id="ad_astra:cryo_fuel_bucket" />**, which powers Tier 2–4 rockets far more efficiently than standard fuel.
 - **Base tools:** Pair an **<ItemLink id="ad_astra:energizer" />** (charges Jet Suits quickly) with an **<ItemLink id="ad_astra:oxygen_sensor" />** to trigger redstone alarms if a planetary habitat depressurizes.
+
+## Creating Space Deep-Space Systems *(Optional)*
+
+- **Cryogenic Propellant & Sealed Outposts:** Store liquid oxygen and hydrogen in **<ItemLink id="creatingspace:cryogenic_tank" />** units and pressurize Mars or Venus habitat chambers with an **<ItemLink id="creatingspace:oxygen_sealer" />**.
+- **Advanced Gear & Telemetry:** Upgrade to an **<ItemLink id="creatingspace:advanced_spacesuit_helmet" />** for harsher worlds and bolt a **<ItemLink id="creatingspace:flight_recorder" />** onto your contraption rocket cabin to log interplanetary voyages.

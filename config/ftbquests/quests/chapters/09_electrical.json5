@@ -97,7 +97,7 @@
     {
       "id": "7FDF6EC5F9CE2DAB",
       "x": 5.0,
-      "y": -2.5,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_alloy_ingot",
@@ -177,8 +177,8 @@
     },
     {
       "id": "368C89F511BD2028",
-      "x": 7.75,
-      "y": 6.0,
+      "x": 8.5,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "powah:energy_cell_basic",
@@ -208,8 +208,8 @@
     },
     {
       "id": "0B63B7381B91273C",
-      "x": 7.75,
-      "y": 4.0,
+      "x": 8.5,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "powah:energy_cable_basic",
@@ -249,8 +249,8 @@
     },
     {
       "id": "0BDA706A09F341DA",
-      "x": 12.55,
-      "y": 1.0,
+      "x": 13.5,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "enderio:energetic_alloy_ingot",
@@ -290,8 +290,8 @@
     },
     {
       "id": "0479452C68D64C7E",
-      "x": 12.55,
-      "y": 7.0,
+      "x": 13.5,
+      "y": 6.5,
       "shape": "rsquare",
       "icon": {
         "id": "refinedstorage:controller",
@@ -330,8 +330,8 @@
     },
     {
       "id": "01F95AC658504D8E",
-      "x": 12.55,
-      "y": 5.0,
+      "x": 13.5,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "powah:solar_panel_basic",
@@ -370,8 +370,8 @@
     },
     {
       "id": "2CBADA07395ADF10",
-      "x": 7.75,
-      "y": 0.0,
+      "x": 8.5,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_pickaxe",
@@ -410,8 +410,8 @@
     },
     {
       "id": "1118E2780CF8C016",
-      "x": 7.75,
-      "y": -6.0,
+      "x": 8.5,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_axe",
@@ -450,8 +450,8 @@
     },
     {
       "id": "23D1CB1D8A932929",
-      "x": 7.75,
-      "y": -2.0,
+      "x": 8.5,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_shovel",
@@ -490,8 +490,8 @@
     },
     {
       "id": "443A9D3CB0092C7E",
-      "x": 7.75,
-      "y": -4.0,
+      "x": 8.5,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_hoe",
@@ -530,8 +530,8 @@
     },
     {
       "id": "3DADC4EA3F7D19BD",
-      "x": 12.55,
-      "y": -3.0,
+      "x": 13.5,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_sword",
@@ -570,8 +570,8 @@
     },
     {
       "id": "7DD0A501C8A1987A",
-      "x": 16.55,
-      "y": -3.5,
+      "x": 15.9,
+      "y": -8.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:voltaic_spear",
@@ -602,8 +602,8 @@
     },
     {
       "id": "228E2151B1BC0F18",
-      "x": 12.55,
-      "y": -9.0,
+      "x": 13.5,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_helmet",
@@ -633,8 +633,8 @@
     },
     {
       "id": "149C743C54873784",
-      "x": 16.55,
-      "y": -9.0,
+      "x": 15.9,
+      "y": -10.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_chestplate",
@@ -673,8 +673,8 @@
     },
     {
       "id": "003244207BF2D20D",
-      "x": 19.75,
-      "y": -7.0,
+      "x": 18.3,
+      "y": -8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_leggings",
@@ -704,8 +704,8 @@
     },
     {
       "id": "2D585B7D5C1DEF06",
-      "x": 22.15,
-      "y": -4.0,
+      "x": 20.7,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_boots",
@@ -744,8 +744,8 @@
     },
     {
       "id": "378E42E414D1BF5E",
-      "x": 12.55,
-      "y": -7.0,
+      "x": 13.5,
+      "y": -9.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_carrot",
@@ -786,7 +786,7 @@
     },
     {
       "id": "7626DC6A216DE0EF",
-      "x": 16.55,
+      "x": 15.9,
       "y": 6.5,
       "shape": "circle",
       "icon": {
@@ -826,8 +826,8 @@
     },
     {
       "id": "3ED2A86A3EC9EB08",
-      "x": 12.55,
-      "y": 9.0,
+      "x": 13.5,
+      "y": 11.0,
       "shape": "circle",
       "icon": {
         "id": "powah:thermo_generator_basic",
@@ -867,8 +867,8 @@
     },
     {
       "id": "3F181B96635E7B31",
-      "x": 12.55,
-      "y": 11.5,
+      "x": 13.5,
+      "y": 0.5,
       "shape": "circle",
       "icon": {
         "id": "powah:energizing_orb",
@@ -908,8 +908,8 @@
     },
     {
       "id": "32E90731522185AF",
-      "x": 16.55,
-      "y": -1.5,
+      "x": 15.9,
+      "y": -5.5,
       "shape": "diamond",
       "icon": {
         "id": "powah:crystal_niotic",
@@ -947,8 +947,8 @@
     },
     {
       "id": "72FA28AF0C49A48B",
-      "x": 24.55,
-      "y": -1.5,
+      "x": 23.1,
+      "y": -5.5,
       "shape": "gear",
       "icon": {
         "id": "undergarden:forgotten_nugget",
@@ -986,8 +986,8 @@
     },
     {
       "id": "71FD4FEC6BDE0C0E",
-      "x": 12.55,
-      "y": 3.0,
+      "x": 13.5,
+      "y": 2.5,
       "shape": "circle",
       "icon": {
         "id": "oritech:basic_generator",
@@ -1027,7 +1027,7 @@
     },
     {
       "id": "091CB3B30F97DBF9",
-      "x": 16.55,
+      "x": 15.9,
       "y": 2.5,
       "shape": "circle",
       "icon": {
@@ -1068,8 +1068,8 @@
     },
     {
       "id": "6C6EAAE0357EF872",
-      "x": 7.75,
-      "y": 2.0,
+      "x": 8.5,
+      "y": 8.0,
       "shape": "circle",
       "icon": {
         "id": "create_new_age:generator_coil",
@@ -1109,8 +1109,8 @@
     },
     {
       "id": "026BCF9B16B6AB24",
-      "x": 9.4,
-      "y": 1.0,
+      "x": 13.5,
+      "y": 13.0,
       "shape": "circle",
       "icon": {
         "id": "create_new_age:basic_motor",
@@ -1150,8 +1150,8 @@
     },
     {
       "id": "1340EC52A9228A3C",
-      "x": 11.0,
-      "y": 0.0,
+      "x": 15.9,
+      "y": 13.0,
       "shape": "circle",
       "icon": {
         "id": "createaddition:alternator",
@@ -1191,8 +1191,8 @@
     },
     {
       "id": "27C97743BA3C24EB",
-      "x": 16.55,
-      "y": 0.5,
+      "x": 15.9,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "enderio:conduit_binder",
@@ -1233,8 +1233,8 @@
     },
     {
       "id": "447C2E1F964E99B7",
-      "x": 19.75,
-      "y": 0.5,
+      "x": 18.3,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "enderio:dark_steel_ingot",
@@ -1275,8 +1275,8 @@
     },
     {
       "id": "4B741215EF7DD176",
-      "x": 19.75,
-      "y": 6.5,
+      "x": 18.3,
+      "y": 7.5,
       "shape": "circle",
       "icon": {
         "id": "modularrouters:modular_router",
@@ -1316,7 +1316,7 @@
     },
     {
       "id": "30C8C3FAA2BA5456",
-      "x": 16.55,
+      "x": 15.9,
       "y": 4.5,
       "shape": "circle",
       "icon": {
@@ -1356,7 +1356,7 @@
     },
     {
       "id": "06BB44F42ECCC179",
-      "x": 16.55,
+      "x": 15.9,
       "y": 8.5,
       "shape": "circle",
       "icon": {
@@ -1403,9 +1403,172 @@
       ]
     },
     {
+      "id": "4223D7C9E3204DBE",
+      "x": 18.3,
+      "y": 13.0,
+      "shape": "circle",
+      "icon": {
+        "id": "electroenergetics:alternator_rotor",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1340EC52A9228A3C"
+      ],
+      "tasks": [
+        {
+          "id": "2694791CEF694223",
+          "type": "item",
+          "item": {
+            "id": "electroenergetics:alternator_rotor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7B6D40804CB3EFCA",
+          "type": "item",
+          "item": {
+            "id": "electroenergetics:copper_wire_spool",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "767014820B86E1A1",
+          "type": "xp",
+          "xp": 155
+        }
+      ]
+    },
+    {
+      "id": "7A645AA8F688E373",
+      "x": 13.5,
+      "y": 9.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create_quarry:quarry",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "368C89F511BD2028"
+      ],
+      "tasks": [
+        {
+          "id": "536911CDBB614806",
+          "type": "item",
+          "item": {
+            "id": "create_quarry:quarry",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3F25C58CC4D87F06",
+          "type": "item",
+          "item": {
+            "id": "create_quarry:quarry_stake",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "322133CA578897D3",
+          "type": "xp",
+          "xp": 155
+        }
+      ]
+    },
+    {
+      "id": "347EB69F24AA421D",
+      "x": 15.9,
+      "y": 11.0,
+      "shape": "circle",
+      "icon": {
+        "id": "createmechanicalcompanion:mechanical_wolf_link",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3ED2A86A3EC9EB08"
+      ],
+      "tasks": [
+        {
+          "id": "647E0BF0EFF824EF",
+          "type": "item",
+          "item": {
+            "id": "createmechanicalcompanion:mechanical_wolf_link",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "17C5B685C47B91B8",
+          "type": "item",
+          "item": {
+            "id": "createmechanicalcompanion:reinforced_plates",
+            "count": 1
+          }
+        },
+        {
+          "id": "530C35D9F9DC844F",
+          "type": "xp",
+          "xp": 155
+        }
+      ]
+    },
+    {
+      "id": "774CC92FA59ADC34",
+      "x": 18.3,
+      "y": 5.5,
+      "shape": "circle",
+      "icon": {
+        "id": "linktablet:tablet",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7626DC6A216DE0EF"
+      ],
+      "tasks": [
+        {
+          "id": "53B544D06D06939E",
+          "type": "item",
+          "item": {
+            "id": "linktablet:tablet",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "124CD1B7B536FEAF",
+          "type": "item",
+          "item": {
+            "id": "linktablet:swivel_mount",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "595072CEA24DB801",
+          "type": "xp",
+          "xp": 155
+        }
+      ]
+    },
+    {
       "id": "1A605C0C5308B4EF",
-      "x": 27.15,
-      "y": 4.5,
+      "x": 25.7,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_electrical",

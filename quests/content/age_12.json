@@ -1451,6 +1451,88 @@
       ]
     },
     {
+      "key": "a12_creatingspace_cryo",
+      "title": "Pressurize cryogenic fuel tanks",
+      "title_it": "Pressurizza serbatoi criogenici",
+      "subtitle": "Optional · Creating Space",
+      "subtitle_it": "Facoltativa · Creating Space",
+      "description": [
+        "Construct 2 Cryogenic Tanks from nickel plates and Fluid Tanks to store liquid oxygen and liquid hydrogen for interplanetary burns.",
+        "Claim an Oxygen Sealer to pressurize sealed Mars and Venus outpost rooms."
+      ],
+      "description_it": [
+        "Costruisci 2 Serbatoi Criogenici con piastre di nichel e cisterne per conservare ossigeno e idrogeno liquidi nei viaggi interplanetari.",
+        "Ottieni un Sigillatore d'Ossigeno per pressurizzare gli avamposti su Marte e Venere."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a12_step_rocket_2"
+      ],
+      "icon": "creatingspace:cryogenic_tank",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2x Cryogenic Tank",
+          "title_it": "Costruisci 2 Serbatoi Criogenici",
+          "item": "creatingspace:cryogenic_tank",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "creatingspace:oxygen_sealer",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ]
+    },
+    {
+      "key": "a12_creatingspace_advanced_suit",
+      "title": "Seal an Advanced Spacesuit Helmet",
+      "title_it": "Sigilla un Casco Spaziale Avanzato",
+      "subtitle": "Optional · Creating Space",
+      "subtitle_it": "Facoltativa · Creating Space",
+      "description": [
+        "Upgrade from basic orbital gear to a Creating Space Advanced Spacesuit Helmet built for harsh Martian and Venusian sorties.",
+        "Mount the rewarded Flight Recorder inside your rocket cabin to log every interplanetary mission."
+      ],
+      "description_it": [
+        "Passa dall'equipaggiamento orbitale base a un Casco Spaziale Avanzato di Creating Space progettato per Marte e Venere.",
+        "Installa la Scatola Nera di Volo in premio nella cabina del razzo per registrare ogni spedizione interplanetaria."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a12_creatingspace_cryo"
+      ],
+      "icon": "creatingspace:advanced_spacesuit_helmet",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Advanced Spacesuit Helmet",
+          "title_it": "Crea un Casco Spaziale Avanzato",
+          "item": "creatingspace:advanced_spacesuit_helmet",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "creatingspace:flight_recorder",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ]
+    },
+    {
       "key": "a12_complete",
       "title": "Complete the Cosmic Age",
       "title_it": "Completa l'Età Cosmica",

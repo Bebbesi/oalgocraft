@@ -56,7 +56,7 @@
     {
       "id": "4AF8F5192A55636D",
       "x": 2.6,
-      "y": -2.0,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:ingot_steel",
@@ -97,7 +97,7 @@
     {
       "id": "416FFA8BCD514FE3",
       "x": 2.6,
-      "y": 1.0,
+      "y": 1.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:obsidian",
@@ -128,8 +128,8 @@
     },
     {
       "id": "1E986497CDCB08CE",
-      "x": 6.85,
-      "y": 6.75,
+      "x": 7.6,
+      "y": 9.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:soul_lantern",
@@ -169,8 +169,8 @@
     },
     {
       "id": "6DAF63A72782A432",
-      "x": 6.85,
-      "y": 1.75,
+      "x": 7.6,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:ender_pearl",
@@ -210,8 +210,8 @@
     },
     {
       "id": "7647699B2F36910A",
-      "x": 6.85,
-      "y": 4.0,
+      "x": 7.6,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:crossbow",
@@ -250,8 +250,8 @@
     },
     {
       "id": "27ED47B5D463BE59",
-      "x": 10.05,
-      "y": 8.5,
+      "x": 10.8,
+      "y": 9.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:blaze_rod",
@@ -292,8 +292,8 @@
     },
     {
       "id": "6644C8A6E69AA497",
-      "x": 12.45,
-      "y": 8.5,
+      "x": 13.2,
+      "y": 9.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:nether_wart",
@@ -333,8 +333,8 @@
     },
     {
       "id": "2AE10A40BB8555FD",
-      "x": 14.85,
-      "y": 5.5,
+      "x": 16.4,
+      "y": 8.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:brewing_stand",
@@ -373,8 +373,8 @@
     },
     {
       "id": "751C523B7C1A5C49",
-      "x": 6.85,
-      "y": -0.25,
+      "x": 7.6,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_pickaxe",
@@ -413,8 +413,8 @@
     },
     {
       "id": "324106088824352F",
-      "x": 6.85,
-      "y": -8.25,
+      "x": 7.6,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_axe",
@@ -453,8 +453,8 @@
     },
     {
       "id": "21960D805FCF256C",
-      "x": 6.85,
-      "y": -2.25,
+      "x": 7.6,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_shovel",
@@ -493,8 +493,8 @@
     },
     {
       "id": "47B23EA7913F47B3",
-      "x": 6.85,
-      "y": -6.25,
+      "x": 7.6,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_hoe",
@@ -533,8 +533,8 @@
     },
     {
       "id": "67087454F6E64749",
-      "x": 10.05,
-      "y": -1.0,
+      "x": 10.8,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_sword",
@@ -573,8 +573,8 @@
     },
     {
       "id": "567712E6B38347F4",
-      "x": 12.45,
-      "y": -2.0,
+      "x": 13.2,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:medieval_steel_spear",
@@ -605,8 +605,8 @@
     },
     {
       "id": "0F3F554A042F91E4",
-      "x": 10.05,
-      "y": -8.5,
+      "x": 10.8,
+      "y": -10.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_helmet",
@@ -636,8 +636,8 @@
     },
     {
       "id": "4A0D98F4B3BB89BB",
-      "x": 12.45,
-      "y": -8.5,
+      "x": 13.2,
+      "y": -11.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_chestplate",
@@ -676,8 +676,8 @@
     },
     {
       "id": "3D67EE2BFD541438",
-      "x": 14.85,
-      "y": -6.0,
+      "x": 16.4,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_leggings",
@@ -707,8 +707,8 @@
     },
     {
       "id": "5600DA9975DC3E50",
-      "x": 17.25,
-      "y": -3.0,
+      "x": 18.8,
+      "y": -6.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:medieval_steel_boots",
@@ -747,8 +747,8 @@
     },
     {
       "id": "02253180B81AF8A0",
-      "x": 10.05,
-      "y": -6.5,
+      "x": 10.8,
+      "y": -7.5,
       "shape": "circle",
       "icon": {
         "id": "minecraft:cake",
@@ -788,8 +788,8 @@
     },
     {
       "id": "3754136B82928CAF",
-      "x": 10.05,
-      "y": -10.5,
+      "x": 10.8,
+      "y": -12.0,
       "shape": "circle",
       "icon": {
         "id": "waystones:andesite_waystone",
@@ -829,8 +829,8 @@
     },
     {
       "id": "42E8282D049A8D37",
-      "x": 10.05,
-      "y": 4.0,
+      "x": 10.8,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:comparator",
@@ -871,8 +871,8 @@
     },
     {
       "id": "3AB30DD53DD7C058",
-      "x": 12.45,
-      "y": 0.5,
+      "x": 13.2,
+      "y": 1.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:netherrack",
@@ -910,8 +910,8 @@
     },
     {
       "id": "4EE8499B9386DF08",
-      "x": 10.05,
-      "y": 2.0,
+      "x": 10.8,
+      "y": 3.0,
       "shape": "diamond",
       "icon": {
         "id": "undergarden:depthrock",
@@ -948,7 +948,7 @@
     },
     {
       "id": "5CC4926D3273B14C",
-      "x": 19.65,
+      "x": 21.2,
       "y": 0.0,
       "shape": "gear",
       "icon": {
@@ -988,8 +988,8 @@
     },
     {
       "id": "207515263B61C3A3",
-      "x": 12.45,
-      "y": 4.5,
+      "x": 13.2,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "create:brass_casing",
@@ -1030,8 +1030,8 @@
     },
     {
       "id": "6CB9B6F300A5333C",
-      "x": 14.85,
-      "y": 3.5,
+      "x": 16.4,
+      "y": 6.0,
       "shape": "circle",
       "icon": {
         "id": "create:mechanical_crafter",
@@ -1072,8 +1072,8 @@
     },
     {
       "id": "61C79EFD793903DE",
-      "x": 14.85,
-      "y": 1.5,
+      "x": 16.4,
+      "y": 4.0,
       "shape": "circle",
       "icon": {
         "id": "create:track",
@@ -1114,8 +1114,8 @@
     },
     {
       "id": "45575FD70128A619",
-      "x": 17.25,
-      "y": 1.0,
+      "x": 18.8,
+      "y": 2.0,
       "shape": "circle",
       "icon": {
         "id": "railways:conductor_whistle",
@@ -1155,8 +1155,8 @@
     },
     {
       "id": "43A7A0A5A7C2A486",
-      "x": 6.85,
-      "y": -4.25,
+      "x": 7.6,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "magistuarmory:steel_claymore",
@@ -1195,8 +1195,8 @@
     },
     {
       "id": "1BF8260EB78E1012",
-      "x": 10.05,
-      "y": -4.5,
+      "x": 10.8,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "advancednetherite:netherite_iron_ingot",
@@ -1236,8 +1236,8 @@
     },
     {
       "id": "4B79BE72E68D7F3D",
-      "x": 12.45,
-      "y": -4.5,
+      "x": 13.2,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "advancednetherite:netherite_iron_sword",
@@ -1276,8 +1276,8 @@
     },
     {
       "id": "13F80F12E8565174",
-      "x": 12.45,
-      "y": 2.5,
+      "x": 13.2,
+      "y": 3.0,
       "shape": "circle",
       "icon": {
         "id": "undergarden:cloggrum_ingot",
@@ -1318,8 +1318,8 @@
     },
     {
       "id": "1E7DFD872A211AFC",
-      "x": 10.05,
-      "y": 6.0,
+      "x": 10.8,
+      "y": 7.0,
       "shape": "circle",
       "icon": {
         "id": "iceandfire:bestiary",
@@ -1359,8 +1359,8 @@
     },
     {
       "id": "1900592B02B4D363",
-      "x": 12.45,
-      "y": 6.5,
+      "x": 13.2,
+      "y": 7.0,
       "shape": "circle",
       "icon": {
         "id": "iceandfire:dragonbone_sword",
@@ -1399,8 +1399,8 @@
     },
     {
       "id": "77ED7A2E65A70758",
-      "x": 12.45,
-      "y": -6.5,
+      "x": 13.2,
+      "y": -9.5,
       "shape": "circle",
       "icon": {
         "id": "mynethersdelight:chilidog",
@@ -1441,8 +1441,8 @@
     },
     {
       "id": "3830EE9B2A76E565",
-      "x": 14.85,
-      "y": -4.0,
+      "x": 16.4,
+      "y": -9.0,
       "shape": "circle",
       "icon": {
         "id": "mynethersdelight:blue_tenderloin_steak",
@@ -1482,9 +1482,92 @@
       ]
     },
     {
+      "id": "0C440F48B2951C85",
+      "x": 13.2,
+      "y": -7.5,
+      "shape": "circle",
+      "icon": {
+        "id": "create_ice_creams:chocolate_ice_cream_cone",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "02253180B81AF8A0"
+      ],
+      "tasks": [
+        {
+          "id": "17E1E76B3D6DF5A9",
+          "type": "item",
+          "item": {
+            "id": "create_ice_creams:chocolate_ice_cream_cone",
+            "count": 1
+          },
+          "count": 2,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "164C85CF9AD14B62",
+          "type": "item",
+          "item": {
+            "id": "create_ice_creams:vanilla_mochi_ice_cream",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "402C39366E27FC44",
+          "type": "xp",
+          "xp": 100
+        }
+      ]
+    },
+    {
+      "id": "2153B08F2EB28F04",
+      "x": 16.4,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "aeronautics_joystick:joystick",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "207515263B61C3A3"
+      ],
+      "tasks": [
+        {
+          "id": "44F5F8ECE25F12D7",
+          "type": "item",
+          "item": {
+            "id": "aeronautics_joystick:joystick",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "57C173E977AB4D0F",
+          "type": "item",
+          "item": {
+            "id": "create:redstone_link",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "7623CEBF19518D63",
+          "type": "xp",
+          "xp": 110
+        }
+      ]
+    },
+    {
       "id": "03CFDBEAED01536E",
-      "x": 22.25,
-      "y": 0.0,
+      "x": 23.8,
+      "y": -10.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_medieval",

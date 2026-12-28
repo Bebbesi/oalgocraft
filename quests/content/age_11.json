@@ -1424,6 +1424,88 @@
       ]
     },
     {
+      "key": "a11_shield_generator",
+      "title": "Project an energy shield",
+      "title_it": "Attiva un generatore di scudi",
+      "subtitle": "Optional · Shield Generators",
+      "subtitle_it": "Facoltativa · Shield Generators",
+      "description": [
+        "Craft a Shield Generator from Precision Mechanisms, Electron Tubes, Obsidian, and Amethyst Shards to defend your base or airship hull.",
+        "Supply steady power to keep the protective field active against projectiles and explosions."
+      ],
+      "description_it": [
+        "Costruisci un Generatore di Scudi con meccanismi di precisione, tubi elettronici, ossidiana e frammenti di ametista per proteggere la base o lo scafo.",
+        "Fornisci energia costante per mantenere attivo il campo difensivo contro proiettili ed esplosioni."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a11_flux_plug"
+      ],
+      "icon": "shield_generators:shield_generator",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Shield Generator",
+          "title_it": "Costruisci un Generatore di Scudi",
+          "item": "shield_generators:shield_generator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:amethyst_shard",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 195
+        }
+      ]
+    },
+    {
+      "key": "a11_creatingspace_rocket",
+      "title": "Assemble Creating Space controls",
+      "title_it": "Assembla i comandi Creating Space",
+      "subtitle": "Optional · Creating Space",
+      "subtitle_it": "Facoltativa · Creating Space",
+      "description": [
+        "Craft Creating Space Rocket Controls to build custom Create-contraption rockets alongside Ad Astra's orbital fleet.",
+        "Use the rewarded Rocket Engineer Table to design custom engines, fuel tanks, and Moon launch schedules."
+      ],
+      "description_it": [
+        "Crea i Comandi Razzo di Creating Space per progettare razzi personalizzati stile Create accanto alla flotta Ad Astra.",
+        "Usa il Tavolo dell'Ingegnere Aerospaziale in premio per progettare motori, serbatoi e rotte verso la Luna."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a11_step_rocket"
+      ],
+      "icon": "creatingspace:rocket_controls",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft Rocket Controls",
+          "title_it": "Crea i Comandi Razzo",
+          "item": "creatingspace:rocket_controls",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "creatingspace:rocket_engineer_table",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    },
+    {
       "key": "a11_complete",
       "title": "Complete the Futuristic Age",
       "title_it": "Completa l'Età Futuristica",

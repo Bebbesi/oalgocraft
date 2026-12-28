@@ -43,3 +43,4 @@ item_ids:
 - **Enter a Compact Machine (optional):** After **Boot a Computer**, right-click a placed <ItemLink id="compactmachines:new_machine" /> with a **<ItemLink id="compactmachines:personal_shrinking_device" />** to shrink noisy factories into a single block (rewards **4x <ItemLink id="ad_astra:steel_plate" />**!).
 - **Super Factory Manager:** Write clean, ultra-fast item/fluid/energy routing rules inside a <ItemLink id="sfm:manager" /> linked by <ItemLink id="sfm:cable" />.
 - **Extended Crafting & Flight:** Craft <ItemLink id="extendedcrafting:basic_table" /> / <ItemLink id="extendedcrafting:advanced_table" /> for 5×5+ recipes, and build an <ItemLink id="ironjetpacks:jetpack" /> for effortless lunar and cavern flight.
+- **Shield Generators *(optional)*:** Project a powered forcefield around your orbital base or airship hull with a **<ItemLink id="shield_generators:shield_generator" />** to deflect incoming projectiles and blasts.

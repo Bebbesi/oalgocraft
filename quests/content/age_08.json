@@ -1504,6 +1504,88 @@
       ]
     },
     {
+      "key": "a08_bits_n_bobs_struts",
+      "title": "Brace with girder struts",
+      "title_it": "Rinforza con tiranti a trave",
+      "subtitle": "Optional · Bits and Bobs",
+      "subtitle_it": "Facoltativa · Bits and Bobs",
+      "description": [
+        "Forge 4 Girder Struts from Metal Girders and Andesite Alloy to span diagonal steel trusses across bridges, cranes, and factory halls.",
+        "Bonus reward: a Flywheel Bearing to spin oversized kinetic flywheels smoothly."
+      ],
+      "description_it": [
+        "Forgia 4 tiranti a trave con travi metalliche e lega di andesite per stendere tralicci diagonali su ponti, gru e capannoni industriali.",
+        "Ricompensa bonus: un Cuscinetto Volano per far girare grandi volani cinetici."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a08_step_press"
+      ],
+      "icon": "bits_n_bobs:girder_strut",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4x Girder Strut",
+          "title_it": "Crea 4 tiranti a trave",
+          "item": "bits_n_bobs:girder_strut",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "bits_n_bobs:flywheel_bearing",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "key": "a08_aeroworks_cockpit",
+      "title": "Assemble a control desk",
+      "title_it": "Assembla una console di comando",
+      "subtitle": "Optional · Aeroworks",
+      "subtitle_it": "Facoltativa · Aeroworks",
+      "description": [
+        "Build an Aeroworks Control Desk from Brass Casing, Precision Mechanism, and Redstone Links to create a modular cockpit or factory console.",
+        "Slot the rewarded Joystick Module straight into the desk to broadcast clean redstone commands."
+      ],
+      "description_it": [
+        "Costruisci una Console di Comando Aeroworks con rivestimento d'ottone, meccanismo di precisione e collegamenti di pietrarossa per cabine di pilotaggio o sale controllo.",
+        "Inserisci il Modulo Joystick ricevuto in premio nella console per inviare comandi precisi."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_step_brass"
+      ],
+      "icon": "aeroworks:control_desk",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Control Desk",
+          "title_it": "Costruisci una Console di Comando",
+          "item": "aeroworks:control_desk",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "aeroworks:joystick_module",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
+    },
+    {
       "key": "a08_complete",
       "title": "Complete the Industrial Age",
       "title_it": "Completa l'Età Industriale",

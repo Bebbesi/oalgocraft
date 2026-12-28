@@ -56,7 +56,7 @@
     {
       "id": "73C4C16FC7239FF0",
       "x": 2.6,
-      "y": 1.0,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_ingot",
@@ -137,7 +137,7 @@
     {
       "id": "3BAC4BE15CAAFFC1",
       "x": 7.6,
-      "y": -6.5,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_ingot",
@@ -178,7 +178,7 @@
     {
       "id": "6BC0F342F8BCD324",
       "x": 7.6,
-      "y": 3.5,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:golden_apple",
@@ -219,7 +219,7 @@
     {
       "id": "0FDC7EA71ED47D33",
       "x": 7.6,
-      "y": -0.5,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:iron_block",
@@ -251,7 +251,7 @@
     {
       "id": "4B28D28AA053275B",
       "x": 11.35,
-      "y": 0.25,
+      "y": 1.75,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:anvil",
@@ -291,7 +291,7 @@
     {
       "id": "3362D021FD7AAA73",
       "x": 7.6,
-      "y": 5.5,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:bucket",
@@ -372,7 +372,7 @@
     {
       "id": "3E897A88E66452A1",
       "x": 11.35,
-      "y": -3.75,
+      "y": -2.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_pickaxe",
@@ -412,7 +412,7 @@
     {
       "id": "60DD1EC53AE81C69",
       "x": 11.35,
-      "y": -7.75,
+      "y": -6.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_axe",
@@ -452,7 +452,7 @@
     {
       "id": "782831FFFB740D67",
       "x": 11.35,
-      "y": -9.75,
+      "y": -8.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_shovel",
@@ -492,7 +492,7 @@
     {
       "id": "236CA0A214DB0652",
       "x": 11.35,
-      "y": -5.75,
+      "y": -4.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_hoe",
@@ -532,7 +532,7 @@
     {
       "id": "0916803F28F23971",
       "x": 13.75,
-      "y": -1.0,
+      "y": -1.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_sword",
@@ -572,7 +572,7 @@
     {
       "id": "3E16916B4C287982",
       "x": 16.15,
-      "y": -1.5,
+      "y": 0.75,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:wrought_iron_spear",
@@ -604,7 +604,7 @@
     {
       "id": "18E5E8693843E9D1",
       "x": 13.75,
-      "y": -7.75,
+      "y": -7.25,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_helmet",
@@ -635,7 +635,7 @@
     {
       "id": "503654CD71C9ED81",
       "x": 16.15,
-      "y": -6.5,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_chestplate",
@@ -674,7 +674,7 @@
     {
       "id": "7E44F951BDA8208D",
       "x": 18.55,
-      "y": -5.0,
+      "y": -6.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_leggings",
@@ -705,7 +705,7 @@
     {
       "id": "543DD51CB6EA58A5",
       "x": 20.95,
-      "y": -1.5,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:wrought_iron_boots",
@@ -745,7 +745,7 @@
     {
       "id": "469DC1BC65DE8426",
       "x": 13.75,
-      "y": -3.75,
+      "y": -3.25,
       "shape": "circle",
       "icon": {
         "id": "minecraft:rabbit_stew",
@@ -787,7 +787,7 @@
     {
       "id": "243BA0ABEC7ECA0E",
       "x": 13.75,
-      "y": -5.75,
+      "y": -5.25,
       "shape": "circle",
       "icon": {
         "id": "ironfurnaces:iron_furnace",
@@ -828,7 +828,7 @@
     {
       "id": "5DC586F8B40BEDD3",
       "x": 7.6,
-      "y": 1.5,
+      "y": 3.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:hopper",
@@ -870,7 +870,7 @@
     {
       "id": "0F1482E2D77011C7",
       "x": 16.15,
-      "y": 1.5,
+      "y": 3.0,
       "shape": "diamond",
       "icon": {
         "id": "aether:aether_portal_frame",
@@ -909,7 +909,7 @@
     {
       "id": "1E2A63C03E5921C1",
       "x": 18.55,
-      "y": 2.0,
+      "y": 3.0,
       "shape": "gear",
       "icon": {
         "id": "aether:bronze_dungeon_key",
@@ -948,7 +948,7 @@
     {
       "id": "42C57DE09D0DAE07",
       "x": 7.6,
-      "y": -4.5,
+      "y": -3.0,
       "shape": "diamond",
       "icon": {
         "id": "twilightforest:arctic_fur_block",
@@ -986,7 +986,7 @@
     {
       "id": "2E470AF96CEF52F6",
       "x": 7.6,
-      "y": -8.5,
+      "y": -7.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:compass",
@@ -1064,7 +1064,7 @@
     {
       "id": "386049CB5ADBAC9F",
       "x": 11.35,
-      "y": 6.5,
+      "y": 7.5,
       "shape": "circle",
       "icon": {
         "id": "tconstruct:seared_melter",
@@ -1105,7 +1105,7 @@
     {
       "id": "37FF36420689BAEA",
       "x": 13.75,
-      "y": 5.0,
+      "y": 6.5,
       "shape": "circle",
       "icon": {
         "id": "tconstruct:smeltery_controller",
@@ -1146,7 +1146,7 @@
     {
       "id": "2FC437490AD71221",
       "x": 16.15,
-      "y": 5.0,
+      "y": 5.5,
       "shape": "circle",
       "icon": {
         "id": "tconstruct:tinkers_anvil",
@@ -1186,7 +1186,7 @@
     {
       "id": "4637558F50F08112",
       "x": 16.15,
-      "y": -3.75,
+      "y": -4.0,
       "shape": "circle",
       "icon": {
         "id": "toms_storage:crafting_terminal",
@@ -1227,7 +1227,7 @@
     {
       "id": "60CBB38E5C7943E9",
       "x": 18.55,
-      "y": -3.0,
+      "y": -2.0,
       "shape": "circle",
       "icon": {
         "id": "pipez:item_pipe",
@@ -1269,7 +1269,7 @@
     {
       "id": "1A7D5C1454FE8259",
       "x": 18.55,
-      "y": -0.75,
+      "y": -4.0,
       "shape": "circle",
       "icon": {
         "id": "sophisticatedbackpacks:iron_backpack",
@@ -1309,7 +1309,7 @@
     {
       "id": "61B4420160A5A0AE",
       "x": 11.35,
-      "y": 2.25,
+      "y": 3.75,
       "shape": "circle",
       "icon": {
         "id": "create:fluid_tank",
@@ -1351,7 +1351,7 @@
     {
       "id": "3C8F6A8950279AFF",
       "x": 13.75,
-      "y": 1.0,
+      "y": 2.75,
       "shape": "circle",
       "icon": {
         "id": "create:steam_engine",
@@ -1392,7 +1392,7 @@
     {
       "id": "28A0E15FB2202D56",
       "x": 7.6,
-      "y": -2.5,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "immersive_aircraft:airship",
@@ -1433,7 +1433,7 @@
     {
       "id": "54AB7F8535176CE8",
       "x": 11.35,
-      "y": -1.75,
+      "y": -0.25,
       "shape": "circle",
       "icon": {
         "id": "immersive_aircraft:biplane",
@@ -1471,9 +1471,91 @@
       ]
     },
     {
+      "id": "2583A7AA0C41A772",
+      "x": 16.15,
+      "y": -2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "create_chocolate:bar_of_dark_chocolate",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "469DC1BC65DE8426"
+      ],
+      "tasks": [
+        {
+          "id": "4B4A381C957949BF",
+          "type": "item",
+          "item": {
+            "id": "create_chocolate:bar_of_dark_chocolate",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4D0CB2D6123135BD",
+          "type": "item",
+          "item": {
+            "id": "create_chocolate_fountain:chocolate_fountain",
+            "count": 1
+          }
+        },
+        {
+          "id": "1FCD9FDAFBF3D937",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
+      "id": "6F7919A20FE2A22D",
+      "x": 13.75,
+      "y": 0.75,
+      "shape": "circle",
+      "icon": {
+        "id": "fluidic_tanks:copper_fluidic_tank",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "61B4420160A5A0AE"
+      ],
+      "tasks": [
+        {
+          "id": "0C1DCE224147BF91",
+          "type": "item",
+          "item": {
+            "id": "fluidic_tanks:copper_fluidic_tank",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "20E5F4E617B0AFFE",
+          "type": "item",
+          "item": {
+            "id": "fluidic_tanks:faucet",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "7F38BE816C6B8ECE",
+          "type": "xp",
+          "xp": 85
+        }
+      ]
+    },
+    {
       "id": "4F8FEE1289605C09",
       "x": 25.95,
-      "y": -1.5,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_iron",

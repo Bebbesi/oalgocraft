@@ -62,5 +62,9 @@ Oritech introduce macchinari modulari alimentati da nuclei potenziabili (<ItemLi
 ## Altri Strumenti dell'Età 9
 
 - **Ponti elettrici con Create:** Converti la rotazione Create in FE (e viceversa) con <ItemLink id="createaddition:alternator" />, <ItemLink id="createaddition:electric_motor" /> e <ItemLink id="createaddition:modular_accumulator" />, oppure con **Create: New Age** (<ItemLink id="create_new_age:carbon_brushes" /> e <ItemLink id="create_new_age:generator_coil" />).
+- **Create: Electro Energetics *(facoltativa)*:** Realizza linee aeree ad alta tensione partendo da un **<ItemLink id="electroenergetics:alternator_rotor" />**, stendendo **<ItemLink id="electroenergetics:copper_wire_spool" />** fino ai **<ItemLink id="electroenergetics:transformer" />**.
+- **Create Quarry *(facoltativa)*:** Delimita l'area di scavo con i **<ItemLink id="create_quarry:quarry_stake" />** e alimenta una **<ItemLink id="create_quarry:quarry" />** per scavare automaticamente grandi lotti.
+- **Create Mechanical Companion *(facoltativa)*:** Crea un **<ItemLink id="createmechanicalcompanion:mechanical_wolf_link" />** per richiamare e potenziare un lupo meccanico con **<ItemLink id="createmechanicalcompanion:reinforced_plates" />** e moduli da campo.
+- **Create: Link Tablet *(facoltativa)*:** Assembla un **<ItemLink id="linktablet:tablet" />** portatile (fissabile su **<ItemLink id="linktablet:swivel_mount" />**) per comandare a distanza i Redstone Link della tua fabbrica.
 - **Immersive Technology:** Produzione a vapore ad alta potenza tramite <ItemLink id="immersivetechnology:steam_turbine" />.
 - **Easy Mob Farm:** Cattura mob con <ItemLink id="easy_mob_farm:mob_capture_card" /> e gestisci farm compatte con <ItemLink id="easy_mob_farm:tier0_mob_farm_template" /> riducendo drasticamente il lag.

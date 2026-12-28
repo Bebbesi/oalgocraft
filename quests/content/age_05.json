@@ -1503,6 +1503,88 @@
       ]
     },
     {
+      "key": "a05_chocolate_confectionery",
+      "title": "Temper dark chocolate",
+      "title_it": "Tempra il cioccolato fondente",
+      "subtitle": "Optional · Create Chocolate",
+      "subtitle_it": "Facoltativa · Create Chocolate",
+      "description": [
+        "Expand your Create kitchen with Create: Chocolate by compacting liquid dark chocolate into 4 Bars of Dark Chocolate.",
+        "Claim a decorative Chocolate Fountain to turn your workshop dining hall into a confectionery showpiece."
+      ],
+      "description_it": [
+        "Espandi la tua cucina Create con Create: Chocolate compattando cioccolato fondente liquido in 4 barrette.",
+        "Ottieni una Fontana di Cioccolato decorativa per trasformare la sala della tua base in una pasticceria."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a05_farm"
+      ],
+      "icon": "create_chocolate:bar_of_dark_chocolate",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4x Bar of Dark Chocolate",
+          "title_it": "Prepara 4 barrette di cioccolato fondente",
+          "item": "create_chocolate:bar_of_dark_chocolate",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create_chocolate_fountain:chocolate_fountain",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 85
+        }
+      ]
+    },
+    {
+      "key": "a05_fluidic_tanks",
+      "title": "Upgrade to Fluidic Tanks",
+      "title_it": "Passa ai serbatoi Fluidic",
+      "subtitle": "Optional · Fluidic Tanks",
+      "subtitle_it": "Facoltativa · Fluidic Tanks",
+      "description": [
+        "Wrap a basic Fluidic Tank with copper blocks to build a high-capacity Copper Fluidic Tank for lava, milk, or liquid chocolate.",
+        "Pair it with Faucets to pour stored liquids cleanly into basins, cauldrons, or buckets."
+      ],
+      "description_it": [
+        "Rivesti un serbatoio Fluidic base con blocchi di rame per costruire un serbatoio di rame ad alta capienza per lava, latte o cioccolato liquido.",
+        "Abbinalo ai rubinetti per versare i fluidi in modo pulito dentro bacini, calderoni o secchi."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a05_create_fluids"
+      ],
+      "icon": "fluidic_tanks:copper_fluidic_tank",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Copper Fluidic Tank",
+          "title_it": "Costruisci un serbatoio Fluidic di rame",
+          "item": "fluidic_tanks:copper_fluidic_tank",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "fluidic_tanks:faucet",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 85
+        }
+      ]
+    },
+    {
       "key": "a05_complete",
       "title": "Complete the Iron Age",
       "title_it": "Completa l'Età del Ferro",

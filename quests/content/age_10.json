@@ -1422,6 +1422,129 @@
       ]
     },
     {
+      "key": "a10_simulated_thrusters",
+      "title": "Ignite a Blaze Thruster",
+      "title_it": "Accendi un Propulsore Blaze",
+      "subtitle": "Optional · Simulated Thrusters",
+      "subtitle_it": "Facoltativa · Simulated Thrusters",
+      "description": [
+        "Combine an Engine Assembly, Blaze Burner, and iron to build a high-output Blaze Thruster for heavy physics airships and dropships.",
+        "Pair it with the rewarded Redstone Thrusters for crisp attitude and maneuvering control."
+      ],
+      "description_it": [
+        "Unisci un Gruppo Motore, un Bruciatore Blaze e del ferro per costruire un potente Propulsore Blaze per aeronavi fisiche pesanti.",
+        "Abbinalo ai Propulsori a Pietrarossa in premio per manovre precise di assetto."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_automation"
+      ],
+      "icon": "create_simulated_thrusters:blaze_thruster",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Blaze Thruster",
+          "title_it": "Costruisci un Propulsore Blaze",
+          "item": "create_simulated_thrusters:blaze_thruster",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create_simulated_thrusters:redstone_thruster",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 175
+        }
+      ]
+    },
+    {
+      "key": "a10_morepropulsion_jet",
+      "title": "Build a Turbofan Compressor",
+      "title_it": "Costruisci un Compressore Turbofan",
+      "subtitle": "Optional · More Propulsion",
+      "subtitle_it": "Facoltativa · More Propulsion",
+      "description": [
+        "Assemble a Turbofan Compressor on Mechanical Crafters to start building multi-stage jet turbines for supersonic craft.",
+        "Bolt the rewarded Afterburner onto the rear nozzle for bursts of extreme thrust."
+      ],
+      "description_it": [
+        "Assembla un Compressore Turbofan sugli assemblatori meccanici per avviare turbine a reazione multistadio per velivoli supersonici.",
+        "Monta il Postbruciatore ricevuto in premio sull'ugello posteriore per picchi di spinta estremi."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_simulated_thrusters"
+      ],
+      "icon": "morepropulsion:compressor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Turbofan Compressor",
+          "title_it": "Costruisci un Compressore Turbofan",
+          "item": "morepropulsion:compressor",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "morepropulsion:afterburner",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ]
+    },
+    {
+      "key": "a10_createatomic_reactor",
+      "title": "Frame a Create Atomic reactor",
+      "title_it": "Costruisci il reattore Create Atomic",
+      "subtitle": "Optional · Create Atomic",
+      "subtitle_it": "Facoltativa · Create Atomic",
+      "description": [
+        "Craft 4 Create: Atomic Reactor Casings to house uranium fuel rods, neutron reflectors, and kinetic steam turbines.",
+        "Wear radiation protection like the rewarded Hazmat Helmet whenever servicing live reactor cores."
+      ],
+      "description_it": [
+        "Forgia 4 rivestimenti del reattore Create: Atomic per alloggiare barre di uranio, riflettori di neutroni e turbine a vapore cinetiche.",
+        "Indossa sempre protezioni anti-radiazioni come il Casco Hazmat in premio quando lavori vicino al nocciolo."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_createnuclear_casing"
+      ],
+      "icon": "createatomic:reactor_casing",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 4x Reactor Casing",
+          "title_it": "Crea 4 rivestimenti del reattore",
+          "item": "createatomic:reactor_casing",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createatomic:hazmat_helmet",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ]
+    },
+    {
       "key": "a10_complete",
       "title": "Complete the Atomic Age",
       "title_it": "Completa l'Età Atomica",
