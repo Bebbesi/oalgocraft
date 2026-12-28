@@ -30,6 +30,7 @@ public static class PotatoModeService
     public const string DisabledModsFolderName = "_disabled_potato";
     public const string ConfigBackupFolderName = ".oalgocraft-potato-backup";
     private const string BackupActiveMarker = ".active";
+    private const string CreatedFilesManifest = ".created-files";
 
     /// <summary>
     /// Case-insensitive filename prefixes of jars verified non-essential for joining and playing on the
@@ -103,7 +104,6 @@ public static class PotatoModeService
         ("simulationDistance", "2"),
         ("entityDistanceScaling", "0.5"),
         ("graphicsPreset", "\"fast\""),
-        ("graphicsMode", "0"),
         ("cutoutLeaves", "false"),
         ("renderClouds", "\"false\""),
         ("cloudRange", "0"),
@@ -202,35 +202,35 @@ public static class PotatoModeService
 
         if (potatoMode)
         {
-            try
+            foreach (var sourcePath in Directory.EnumerateFiles(modsDirectory, "*.jar", SearchOption.TopDirectoryOnly))
             {
-                foreach (var sourcePath in Directory.EnumerateFiles(modsDirectory, "*.jar", SearchOption.TopDirectoryOnly))
+                var fileName = Path.GetFileName(sourcePath);
+                if (!IsPotatoExcludedMod(fileName))
+                    continue;
+                try
                 {
-                    var fileName = Path.GetFileName(sourcePath);
-                    if (!IsPotatoExcludedMod(fileName))
-                        continue;
                     Directory.CreateDirectory(backupDir);
                     var destPath = Path.Combine(backupDir, fileName);
                     File.Move(sourcePath, destPath, overwrite: true);
                     moved.Add(fileName);
                 }
-                if (moved.Count > 0)
-                    writeLog($"PotatoMode: disabled {moved.Count} non-essential mod(s) -> {DisabledModsFolderName}/");
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    writeLog($"PotatoMode: could not disable '{fileName}': {exception.Message}");
+                }
             }
-            catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-            {
-                writeLog($"PotatoMode: could not disable one or more mods: {exception.Message}");
-            }
+            if (moved.Count > 0)
+                writeLog($"PotatoMode: disabled {moved.Count} non-essential mod(s) -> {DisabledModsFolderName}/");
         }
         else if (Directory.Exists(backupDir))
         {
-            try
+            foreach (var backupPath in Directory.EnumerateFiles(backupDir, "*.jar", SearchOption.TopDirectoryOnly))
             {
-                foreach (var backupPath in Directory.EnumerateFiles(backupDir, "*.jar", SearchOption.TopDirectoryOnly))
+                var fileName = Path.GetFileName(backupPath);
+                if (!PackSyncService.IsPlainJarName(fileName))
+                    continue;
+                try
                 {
-                    var fileName = Path.GetFileName(backupPath);
-                    if (!PackSyncService.IsPlainJarName(fileName))
-                        continue;
                     var destPath = Path.Combine(modsDirectory, fileName);
                     if (!File.Exists(destPath))
                         File.Move(backupPath, destPath);
@@ -238,15 +238,22 @@ public static class PotatoModeService
                         File.Delete(backupPath);
                     moved.Add(fileName);
                 }
+                catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+                {
+                    writeLog($"PotatoMode: could not restore '{fileName}': {exception.Message}");
+                }
+            }
+            try
+            {
                 if (!Directory.EnumerateFileSystemEntries(backupDir).Any())
                     Directory.Delete(backupDir, recursive: false);
-                if (moved.Count > 0)
-                    writeLog($"PotatoMode: restored {moved.Count} mod(s) from {DisabledModsFolderName}/");
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
-                writeLog($"PotatoMode: could not restore one or more mods: {exception.Message}");
+                writeLog($"PotatoMode: could not remove empty backup dir: {exception.Message}");
             }
+            if (moved.Count > 0)
+                writeLog($"PotatoMode: restored {moved.Count} mod(s) from {DisabledModsFolderName}/");
         }
 
         return moved;
@@ -266,47 +273,60 @@ public static class PotatoModeService
         var backupRoot = Path.Combine(gameDirectory, ConfigBackupFolderName);
         var markerPath = Path.Combine(backupRoot, BackupActiveMarker);
 
+        var createdManifestPath = Path.Combine(backupRoot, CreatedFilesManifest);
+
         if (potatoMode)
         {
             try
             {
                 Directory.CreateDirectory(backupRoot);
+                var trackedCreated = LoadCreatedFiles(createdManifestPath);
                 // Per-file backup ensures upgrading from an older Potato Mode snapshot still preserves newly
-                // managed config files before modifying them.
+                // managed config files before modifying them, and tracks files created from scratch so disabling
+                // Potato Mode removes them cleanly instead of leaving extreme potato values stuck on disk.
                 foreach (var rel in BackedUpRelativeConfigs)
                 {
                     var src = Path.Combine(gameDirectory, rel.Replace('/', Path.DirectorySeparatorChar));
                     var dst = Path.Combine(backupRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                    if (File.Exists(dst) || !File.Exists(src) ||
-                        File.GetAttributes(src).HasFlag(FileAttributes.ReparsePoint))
+                    if (File.Exists(dst) || trackedCreated.Contains(rel))
                         continue;
-                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                    File.Copy(src, dst, overwrite: false);
+                    if (File.Exists(src))
+                    {
+                        if (File.GetAttributes(src).HasFlag(FileAttributes.ReparsePoint))
+                            continue;
+                        Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                        File.Copy(src, dst, overwrite: false);
+                    }
+                    else
+                    {
+                        trackedCreated.Add(rel);
+                    }
                 }
+                SaveCreatedFiles(createdManifestPath, trackedCreated);
                 if (!File.Exists(markerPath))
-                    File.WriteAllText(markerPath, "2\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                    File.WriteAllText(markerPath, "3\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
-                ApplyPotatoOptionsTxt(gameDirectory);
-                ApplyPotatoSodiumOptions(Path.Combine(gameDirectory, "config", "sodium-options.json"));
-                ApplyPotatoSodiumExtraOptions(Path.Combine(gameDirectory, "config", "sodium-extra-options.json"));
-                ApplyPotatoIrisProperties(Path.Combine(gameDirectory, "config", "iris.properties"));
-                ApplyPotatoFallingLeavesConfig(Path.Combine(gameDirectory, "config", "fallingleaves-client.toml"));
-                ApplyPotatoParticleCoreConfig(Path.Combine(gameDirectory, "config", "particle_core_config.toml"));
-                ApplyPotatoSubtleEffectsConfigs(Path.Combine(gameDirectory, "config", "subtle_effects"));
-                ApplyPotatoVisualityConfig(Path.Combine(gameDirectory, "config", "visuality", "config.toml"));
-                ApplyPotatoFlywheelConfig(Path.Combine(gameDirectory, "config", "flywheel-client.toml"));
-                ApplyPotatoCreateClientConfig(Path.Combine(gameDirectory, "config", "create-client.toml"));
-                ApplyPotatoSoundPhysicsConfig(
-                    Path.Combine(gameDirectory, "config", "sound_physics_remastered", "soundphysics.properties"));
-                ApplyPotatoVoiceSpellsConfig(Path.Combine(gameDirectory, "config", "voicespells-client.toml"));
-                ApplyPotatoNotEnoughAnimationsConfig(Path.Combine(gameDirectory, "config", "notenoughanimations.json"));
-                ApplyPotatoSkinLayersConfig(Path.Combine(gameDirectory, "config", "skinlayers.json"));
-                ApplyPotatoMoreCullingConfig(Path.Combine(gameDirectory, "config", "moreculling.toml"));
-                ApplyPotatoEntityCullingConfig(Path.Combine(gameDirectory, "config", "entityculling.json"));
-                ApplyPotatoDynamicFpsConfig(Path.Combine(gameDirectory, "config", "dynamic_fps.json"));
-                ApplyPotatoFbxSkinsConfig(Path.Combine(gameDirectory, "config", "fbxskins-client.toml"));
-                ApplyPotatoTravelersTitlesConfig(Path.Combine(gameDirectory, "config", "travelerstitles-neoforge-26_1.toml"));
-                ApplyPotatoJeiClientConfig(Path.Combine(gameDirectory, "config", "jei", "client", "default", "jei-client.ini"));
+                RunOverride(writeLog, "options.txt", () => ApplyPotatoOptionsTxt(gameDirectory));
+                RunOverride(writeLog, "sodium-options.json", () => ApplyPotatoSodiumOptions(Path.Combine(gameDirectory, "config", "sodium-options.json")));
+                RunOverride(writeLog, "sodium-extra-options.json", () => ApplyPotatoSodiumExtraOptions(Path.Combine(gameDirectory, "config", "sodium-extra-options.json")));
+                RunOverride(writeLog, "iris.properties", () => ApplyPotatoIrisProperties(Path.Combine(gameDirectory, "config", "iris.properties")));
+                RunOverride(writeLog, "fallingleaves-client.toml", () => ApplyPotatoFallingLeavesConfig(Path.Combine(gameDirectory, "config", "fallingleaves-client.toml")));
+                RunOverride(writeLog, "particle_core_config.toml", () => ApplyPotatoParticleCoreConfig(Path.Combine(gameDirectory, "config", "particle_core_config.toml")));
+                RunOverride(writeLog, "subtle_effects", () => ApplyPotatoSubtleEffectsConfigs(Path.Combine(gameDirectory, "config", "subtle_effects")));
+                RunOverride(writeLog, "visuality", () => ApplyPotatoVisualityConfig(Path.Combine(gameDirectory, "config", "visuality", "config.toml")));
+                RunOverride(writeLog, "flywheel-client.toml", () => ApplyPotatoFlywheelConfig(Path.Combine(gameDirectory, "config", "flywheel-client.toml")));
+                RunOverride(writeLog, "create-client.toml", () => ApplyPotatoCreateClientConfig(Path.Combine(gameDirectory, "config", "create-client.toml")));
+                RunOverride(writeLog, "soundphysics.properties", () => ApplyPotatoSoundPhysicsConfig(
+                    Path.Combine(gameDirectory, "config", "sound_physics_remastered", "soundphysics.properties")));
+                RunOverride(writeLog, "voicespells-client.toml", () => ApplyPotatoVoiceSpellsConfig(Path.Combine(gameDirectory, "config", "voicespells-client.toml")));
+                RunOverride(writeLog, "notenoughanimations.json", () => ApplyPotatoNotEnoughAnimationsConfig(Path.Combine(gameDirectory, "config", "notenoughanimations.json")));
+                RunOverride(writeLog, "skinlayers.json", () => ApplyPotatoSkinLayersConfig(Path.Combine(gameDirectory, "config", "skinlayers.json")));
+                RunOverride(writeLog, "moreculling.toml", () => ApplyPotatoMoreCullingConfig(Path.Combine(gameDirectory, "config", "moreculling.toml")));
+                RunOverride(writeLog, "entityculling.json", () => ApplyPotatoEntityCullingConfig(Path.Combine(gameDirectory, "config", "entityculling.json")));
+                RunOverride(writeLog, "dynamic_fps.json", () => ApplyPotatoDynamicFpsConfig(Path.Combine(gameDirectory, "config", "dynamic_fps.json")));
+                RunOverride(writeLog, "fbxskins-client.toml", () => ApplyPotatoFbxSkinsConfig(Path.Combine(gameDirectory, "config", "fbxskins-client.toml")));
+                RunOverride(writeLog, "travelerstitles", () => ApplyPotatoTravelersTitlesConfig(Path.Combine(gameDirectory, "config", "travelerstitles-neoforge-26_1.toml")));
+                RunOverride(writeLog, "jei-client.ini", () => ApplyPotatoJeiClientConfig(Path.Combine(gameDirectory, "config", "jei", "client", "default", "jei-client.ini")));
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
             {
@@ -317,16 +337,22 @@ public static class PotatoModeService
         {
             try
             {
+                var trackedCreated = LoadCreatedFiles(createdManifestPath);
                 foreach (var rel in BackedUpRelativeConfigs)
                 {
                     var backupFile = Path.Combine(backupRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                    if (!File.Exists(backupFile))
-                        continue;
                     var targetFile = Path.Combine(gameDirectory, rel.Replace('/', Path.DirectorySeparatorChar));
-                    if (File.Exists(targetFile) && File.GetAttributes(targetFile).HasFlag(FileAttributes.ReparsePoint))
-                        continue;
-                    Directory.CreateDirectory(Path.GetDirectoryName(targetFile)!);
-                    File.Copy(backupFile, targetFile, overwrite: true);
+                    if (File.Exists(backupFile))
+                    {
+                        if (File.Exists(targetFile) && File.GetAttributes(targetFile).HasFlag(FileAttributes.ReparsePoint))
+                            continue;
+                        Directory.CreateDirectory(Path.GetDirectoryName(targetFile)!);
+                        File.Copy(backupFile, targetFile, overwrite: true);
+                    }
+                    else if (trackedCreated.Contains(rel) && File.Exists(targetFile) && !IsReparsePoint(targetFile))
+                    {
+                        File.Delete(targetFile);
+                    }
                 }
                 Directory.Delete(backupRoot, recursive: true);
                 writeLog("PotatoMode: restored original video/config files.");
@@ -788,6 +814,44 @@ public static class PotatoModeService
 
     private static void WriteJson(string path, JsonObject root) =>
         WriteAtomicUtf8(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+
+    private static void RunOverride(Action<string> writeLog, string label, Action action)
+    {
+        try
+        {
+            action();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
+        {
+            writeLog($"PotatoMode: skipped override for {label}: {exception.Message}");
+        }
+    }
+
+    private static HashSet<string> LoadCreatedFiles(string manifestPath)
+    {
+        var set = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        if (!File.Exists(manifestPath) || IsReparsePoint(manifestPath))
+            return set;
+        foreach (var line in File.ReadAllLines(manifestPath))
+        {
+            var trimmed = line.Trim();
+            if (trimmed.Length > 0)
+                set.Add(trimmed);
+        }
+        return set;
+    }
+
+    private static void SaveCreatedFiles(string manifestPath, HashSet<string> created)
+    {
+        if (created.Count == 0)
+        {
+            if (File.Exists(manifestPath))
+                File.Delete(manifestPath);
+            return;
+        }
+        var lines = created.OrderBy(x => x, StringComparer.OrdinalIgnoreCase);
+        WriteAtomicUtf8(manifestPath, string.Join("\n", lines) + "\n");
+    }
 
     private static void WriteAtomicUtf8(string path, string content)
     {

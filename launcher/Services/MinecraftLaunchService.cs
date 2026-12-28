@@ -420,7 +420,10 @@ public sealed class MinecraftLaunchService
         AddMetadataArguments(startInfo, forgeVersion, "jvm", placeholders);
 
         if (javaMajor >= 25)
+        {
             startInfo.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
+            startInfo.ArgumentList.Add("--sun-misc-unsafe-memory-access=allow");
+        }
 
         var jvmArgsSnapshot = startInfo.ArgumentList.ToArray();
         var aotPlan = AotCacheService.Prepare(

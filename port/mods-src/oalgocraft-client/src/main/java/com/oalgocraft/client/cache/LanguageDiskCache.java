@@ -11,6 +11,7 @@ import java.io.EOFException;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -19,7 +20,6 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
-import java.util.stream.Stream;
 import java.util.zip.CRC32;
 import java.util.zip.CheckedInputStream;
 import java.util.zip.CheckedOutputStream;
@@ -99,9 +99,23 @@ public final class LanguageDiskCache {
                     return null;
                 }
                 Map<String, String> map = HashMap.newHashMap(count);
+                byte[] scratch = new byte[256];
                 for (int i = 0; i < count; i++) {
-                    String k = readString(in);
-                    String v = readString(in);
+                    String k;
+                    int kLen = readStringLength(in);
+                    if (kLen > scratch.length) {
+                        scratch = growScratch(scratch, kLen);
+                    }
+                    in.readFully(scratch, 0, kLen);
+                    k = new String(scratch, 0, kLen, StandardCharsets.UTF_8);
+
+                    String v;
+                    int vLen = readStringLength(in);
+                    if (vLen > scratch.length) {
+                        scratch = growScratch(scratch, vLen);
+                    }
+                    in.readFully(scratch, 0, vLen);
+                    v = new String(scratch, 0, vLen, StandardCharsets.UTF_8);
                     map.put(k, v);
                 }
                 int expectedCrc = (int) crc.getValue();
@@ -175,11 +189,41 @@ public final class LanguageDiskCache {
         }
     }
 
-    static String readString(DataInputStream in) throws IOException {
+    static int readStringLength(DataInputStream in) throws IOException {
         int len = in.readInt();
         if (len < 0 || len > MAX_STRING_BYTES) {
             throw new EOFException("Invalid string length: " + len);
         }
+        return len;
+    }
+
+    static byte[] growScratch(byte[] current, int required) {
+        if (required <= 65_536) {
+            int next = Math.max(current.length << 1, required);
+            return new byte[Math.min(next, 65_536)];
+        }
+        return new byte[required];
+    }
+
+    static String readString(DataInputStream in, byte[][] scratchRef) throws IOException {
+        int len = readStringLength(in);
+        if (len == 0) {
+            return "";
+        }
+        byte[] buf = scratchRef[0];
+        if (len > buf.length) {
+            buf = new byte[len];
+            // Only retain moderate buffers so a single outlier string does not pin megabytes.
+            if (len <= 65_536) {
+                scratchRef[0] = buf;
+            }
+        }
+        in.readFully(buf, 0, len);
+        return new String(buf, 0, len, StandardCharsets.UTF_8);
+    }
+
+    static String readString(DataInputStream in) throws IOException {
+        int len = readStringLength(in);
         byte[] b = new byte[len];
         in.readFully(b);
         return new String(b, StandardCharsets.UTF_8);
@@ -200,13 +244,12 @@ public final class LanguageDiskCache {
     }
 
     static void pruneStale(Path cacheDir, String prefix, String keepFileName) {
-        try (Stream<Path> s = Files.list(cacheDir)) {
-            s.filter(Files::isRegularFile).forEach(p -> {
-                String name = p.getFileName().toString();
-                if (name.startsWith(prefix) && name.endsWith(".bin") && !name.equals(keepFileName)) {
+        try (DirectoryStream<Path> stream = Files.newDirectoryStream(cacheDir, prefix + "*.bin")) {
+            for (Path p : stream) {
+                if (Files.isRegularFile(p) && !keepFileName.equals(p.getFileName().toString())) {
                     deleteQuietly(p);
                 }
-            });
+            }
         } catch (IOException ignored) {
         }
     }

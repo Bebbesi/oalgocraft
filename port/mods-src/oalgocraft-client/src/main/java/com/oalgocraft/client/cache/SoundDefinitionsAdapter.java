@@ -21,7 +21,10 @@ public final class SoundDefinitionsAdapter {
             Identifier eventLoc, SoundEventRegistration reg) {
         String sub = null;
         Component subComp = reg.getSubtitle();
-        if (subComp != null && subComp.getContents() instanceof TranslatableContents tc) {
+        if (subComp != null) {
+            if (!(subComp.getContents() instanceof TranslatableContents tc)) {
+                return null;
+            }
             sub = tc.getKey();
         }
         List<Sound> src = reg.getSounds();
@@ -50,6 +53,11 @@ public final class SoundDefinitionsAdapter {
     }
 
     public static SoundEventRegistration toRegistration(SoundDefinitionsDiskCache.CachedRegistration entry) {
+        return toRegistration(entry, false);
+    }
+
+    public static SoundEventRegistration toRegistration(
+            SoundDefinitionsDiskCache.CachedRegistration entry, boolean forceNoPreload) {
         List<SoundDefinitionsDiskCache.CachedSound> src = entry.sounds();
         List<Sound> out = new ArrayList<>(src.size());
         for (SoundDefinitionsDiskCache.CachedSound cs : src) {
@@ -61,10 +69,48 @@ public final class SoundDefinitionsAdapter {
                     cs.weight(),
                     type,
                     cs.stream(),
-                    cs.preload(),
+                    !forceNoPreload && cs.preload(),
                     cs.attenuationDistance()
             ));
         }
         return new SoundEventRegistration(out, entry.replace(), entry.subtitleKey());
+    }
+
+    public static SoundEventRegistration withoutPreload(SoundEventRegistration reg) {
+        List<Sound> src = reg.getSounds();
+        boolean anyPreload = false;
+        for (int i = 0, n = src.size(); i < n; i++) {
+            if (src.get(i).shouldPreload()) {
+                anyPreload = true;
+                break;
+            }
+        }
+        if (!anyPreload) {
+            return reg;
+        }
+        Component subComp = reg.getSubtitle();
+        if (subComp != null && !(subComp.getContents() instanceof TranslatableContents)) {
+            return reg;
+        }
+        String subKey = subComp != null ? ((TranslatableContents) subComp.getContents()).getKey() : null;
+        List<Sound> out = new ArrayList<>(src.size());
+        for (int i = 0, n = src.size(); i < n; i++) {
+            Sound s = src.get(i);
+            if (s.shouldPreload()) {
+                out.add(new Sound(
+                        s.getLocation(),
+                        s.getVolume(),
+                        s.getPitch(),
+                        s.getWeight(),
+                        s.getType(),
+                        s.shouldStream(),
+                        false,
+                        s.getAttenuationDistance()
+                ));
+            } else {
+                out.add(s);
+            }
+        }
+        return new SoundEventRegistration(out, reg.isReplace(), subKey);
     }
 }

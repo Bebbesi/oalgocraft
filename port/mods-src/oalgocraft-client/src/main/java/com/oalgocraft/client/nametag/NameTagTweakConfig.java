@@ -27,6 +27,7 @@ public final class NameTagTweakConfig {
     public static volatile float plateOpacity = 1.0f;
 
     private static volatile Path testConfigDirOverride = null;
+    private static volatile Path cachedConfigPath = null;
     private static volatile long lastCheckMs = 0L;
     private static volatile long lastModifiedMs = -1L;
 
@@ -135,9 +136,16 @@ public final class NameTagTweakConfig {
     private static Path configPath() {
         Path override = testConfigDirOverride;
         if (override != null) return override.resolve(FILE_NAME);
+        Path cached = cachedConfigPath;
+        if (cached != null) return cached;
         try {
             Path cfgDir = FMLPaths.CONFIGDIR.get();
-            return cfgDir != null ? cfgDir.resolve(FILE_NAME) : null;
+            if (cfgDir != null) {
+                Path resolved = cfgDir.resolve(FILE_NAME);
+                cachedConfigPath = resolved;
+                return resolved;
+            }
+            return null;
         } catch (Throwable ignored) {
             return null;
         }
