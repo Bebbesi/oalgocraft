@@ -2,12 +2,9 @@ package com.oalgocraft.client.mixin;
 
 import com.oalgocraft.client.sable.SableBlockLightHolder;
 import com.oalgocraft.client.sable.SableSubLevelLighting;
-import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
-import dev.ryanhcode.sable.companion.math.Pose3d;
-import net.minecraft.client.multiplayer.ClientLevel;
+import dev.ryanhcode.sable.sublevel.ClientSubLevel;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
-import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -22,23 +19,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Pseudo
 @Mixin(targets = "dev.ryanhcode.sable.sublevel.ClientSubLevel")
 public abstract class SableClientSubLevelLightingMixin implements SableBlockLightHolder {
-    @Shadow(remap = false)
-    public abstract ClientLevel getLevel();
-
-    @Shadow(remap = false)
-    public abstract BoundingBox3dc boundingBox();
-
-    @Shadow(remap = false)
-    public abstract Pose3d logicalPose();
-
     @Unique
     private int oalgo$worldBlockLight = -1;
 
     @Override
     public int oalgo$getWorldBlockLight() {
         if (this.oalgo$worldBlockLight < 0) {
+            ClientSubLevel self = (ClientSubLevel) (Object) this;
             this.oalgo$worldBlockLight = SableSubLevelLighting.sampleWorldBlockLight(
-                    this.getLevel(), this.boundingBox(), this.logicalPose());
+                    self.getLevel(), self.boundingBox(), self.logicalPose());
         }
         return this.oalgo$worldBlockLight;
     }
@@ -50,8 +39,9 @@ public abstract class SableClientSubLevelLightingMixin implements SableBlockLigh
 
     @Inject(method = "tick()V", at = @At("TAIL"), remap = false)
     private void oalgo$updateWorldBlockLight(CallbackInfo ci) {
+        ClientSubLevel self = (ClientSubLevel) (Object) this;
         this.oalgo$worldBlockLight = SableSubLevelLighting.sampleWorldBlockLight(
-                this.getLevel(), this.boundingBox(), this.logicalPose());
+                self.getLevel(), self.boundingBox(), self.logicalPose());
     }
 
     @Inject(method = "scaleLightColor(I)I", at = @At("RETURN"), cancellable = true, remap = false)
