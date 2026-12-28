@@ -87,6 +87,7 @@
     "ServerLevelDifficultyDeadlockMixin",
     "ServerLevelWeatherCycleMixin",
     "SfmTestBarrelTankBlockMixin",
+    "SimulatedBurnTimeMixin",
     "SharedZipFileAccessAccessor",
     "TfmgEngineBlockStatesMixin",
     "SourceFluidMixin",
