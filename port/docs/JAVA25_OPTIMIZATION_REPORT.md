@@ -1,46 +1,28 @@
-# OalgoCraft MC 26.4 — Java 25 Optimization & Bug-Hunt Report
+# OalgoCraft MC 26.4 — Java 25 Optimization & Bug-Hunt Report (All 35/35 JARs)
 
-Comprehensive bytecode optimization and MC 26.4 / NeoForge 26.4 safety audit across all 35 custom modpack JARs (33 fused suites + 2 core physics/aeronautics JARs), targeting Java 25 (`class major <= 69`) using OW2 ASM 9.11 (`COMPUTE_FRAMES` + `CheckClassAdapter` + `check_jar_links.py`).
+Complete bytecode optimization and MC 26.4 / NeoForge 26.4 safety audit across all **35/35** custom modpack JARs (33 fused suites + 2 core physics/aeronautics JARs), targeting Java 25 (`class major <= 69`) via the shared OW2 ASM 9.11 lazy-helper engine [`port/tools/j25_opt_core.py`](../tools/j25_opt_core.py).
 
-## Optimization Passes Applied
-1. **Escape-analyzed `Enum.values()` caching:** Eliminates per-tick/per-frame array cloning by caching read-only `Enum.values()` calls into `private static final` fields (or reusing `$VALUES` for self-enums), skipping `@Mixin`, interfaces, annotations, Kotlin `EnumEntries`, and any escaping/mutated array references.
-2. **Constant `Pattern.compile()` hoisting:** Hoists repeated constant-literal `Pattern.compile(String)` calls in non-`<clinit>` methods into `private static final Pattern` fields.
-3. **`Math.random()` -> `ThreadLocalRandom.current().nextDouble()`:** Eliminates global `Random` CAS contention on multi-threaded tick/render/worldgen hot paths.
-4. **Local non-escaping `StringBuffer` -> `StringBuilder`:** Eliminates unnecessary monitor synchronization on thread-local string building.
-5. **MC 26.4 / NeoForge 26.4 link & verifier audit:** Every modified class is verified with OW2 ASM 9.11 `CheckClassAdapter` + `BasicVerifier` and diffed via `port/tools/check_jar_links.py` (`0` new link or frame problems).
+## Architecture & Runtime-Verified Safety Invariants (`j25_opt_core.py`)
+1. **Strict `COMPUTE_MAXS` Only (Zero `COMPUTE_FRAMES`):** Preserves 100% of original `StackMapTable` frames on all existing methods, eliminating off-classpath `getCommonSuperClass` `VerifyError` regressions (e.g., `DeepLearnerMenu.<init>`).
+2. **Zero `<clinit>` Side Effects (Lazy 8-Instruction Synthetic Helper):** Both escape-analyzed `Enum.values()` caching (`$j25$get$N()`) and constant `Pattern.compile()` hoisting (`$j25$pat$N()`) initialize lazily on first call with an explicit `F_SAME1` StackMapTable frame, eliminating `<clinit>` ordering `NullPointerException`s, circular static-init deadlocks, and eager client-class loading on dedicated servers.
+3. **`Math.random()` -> `ThreadLocalRandom.current().nextDouble()`:** Eliminates global `Random` CAS contention on hot tick/render/worldgen paths with identical `() -> D` stack signature.
+4. **Local Non-Escaping `StringBuffer` -> `StringBuilder`:** Eliminates unnecessary monitor synchronization with exact `FrameNode` updates.
+5. **Self-Verification & Idempotency:** Every modified class is checked with OW2 ASM 9.11 `CheckClassAdapter` + `BasicVerifier` (`0` rejected across all 33 code JARs), and every script satisfies `--apply` -> `--check` (`RC=0`) -> 2nd `--apply` (`0` changes).
 
----
+## Summary Across All 6 Waves (35/35 JARs)
 
-## Wave 1 — Create, Sable & Aeronautics Core (7/35 JARs)
+| Wave | Scope | JARs | Scripts | Status |
+| :--- | :--- | ---: | ---: | :--- |
+| Wave 1 | Sable, Create Aeronautics, Aero-Sable-Addons, Create Core/Addons/Overrides/Kotlin | 7 | 4 | Verified + Merged |
+| Wave 2 | AE2, Mekanism, EnderIO, ImmersiveEngineering, Titanium, ProductiveBees, KotlinAddons | 7 | 4 | Verified + Merged |
+| Wave 3 | Biomes-R5, Worldgen, MobOverhaul-R5, Quark | 4 | 4 | Verified + Merged |
+| Wave 4 | TaCZ, ImmersiveVehicles, Combat-Weapons-R5, Security | 4 | 4 | Verified |
+| Wave 5 | FarmersDelight, RefurbishedFurniture, Decor-Furniture-R5, Macaws | 4 | 4 | Verified |
+| Wave 6 | QoL-Bundle, ClientQoL, Darkhax, FTB, Fuzs, Curios, JEI, C1/R5 LowCode Compat (411 entries) | 9 | 4 | Verified |
+| **Total** | **All 33 Fused Suites + 2 Core Physics/Aero JARs** | **35** | **24 + core** | **0 errors / 0 regressions** |
 
-| Slice Script | Target JAR(s) | Classes Scanned | Classes Patched | `Enum.values()` Cached | `Pattern` Hoisted | `ThreadLocalRandom` | `StringBuilder` | `check_jar_links` |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| `patch_j25_w1_aero_sable_26_4.py` | `sable-neoforge-26.4-2.0.7.jar`, `create-aeronautics-bundled-26.4-1.3.2.jar`, `Aero-Sable-Addons-Suite-26.4.jar` | 9,447 | 125 | 208 | 1 | 14 | 2 | 0 new problems |
-| `patch_j25_w1_create_core_26_4.py` | `Create-Suite-26.4.jar` | 12,338 | 145 | 195 | 2 | 20 | 0 | 0 new problems |
-| `patch_j25_w1_create_addons_26_4.py` | `Create-C1-Addons-Suite-26.4.jar` | 10,259 | 249 | 338 | 0 | 11 | 0 | 0 new problems |
-| `patch_j25_w1_create_overrides_kt_26_4.py` | `Create-C1-Overrides-Suite-26.4.jar`, `Create-Kotlin-C1-Suite-26.4.jar` | 1,648 | 12 | 16 | 0 | 1 | 0 | 0 new problems |
-| **Wave 1 Total** | **7 JARs** | **33,692** | **531** | **757** | **3** | **46** | **2** | **0 regressions** |
-
----
-
-## Wave 2 — Tech, Logistics, Bees & Kotlin Suites (14/35 JARs cumulative)
-
-| Slice Script | Target JAR(s) | Classes Scanned | Classes Patched | `Enum.values()` Cached | `Pattern` Hoisted | `ThreadLocalRandom` | `StringBuilder` | `check_jar_links` |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| `patch_j25_w2_ae2_26_4.py` | `AE2-Suite-26.4.jar` | 11,398 | 124 | 178 | 0 | 7 | 0 | 0 new problems |
-| `patch_j25_w2_mek_eio_26_4.py` | `Mekanism-Suite-26.4.jar`, `EnderIO-Suite-26.4.jar` | 6,412 | 38 | 58 | 1 | 0 | 0 | 0 new problems |
-| `patch_j25_w2_ie_titanium_26_4.py` | `ImmersiveEngineering-Suite-26.4.jar`, `Titanium-Suite-26.4.jar` | 5,001 | 128 | 180 | 1 | 25 | 1 | 0 new problems |
-| `patch_j25_w2_bees_kotlin_26_4.py` | `ProductiveBees-Suite-26.4.jar`, `KotlinAddons-Suite-26.4.jar` | 3,455 | 6 | 2 | 0 | 7 | 0 | 0 new problems |
-| **Wave 2 Total** | **7 JARs** | **26,266** | **296** | **418** | **2** | **39** | **1** | **0 regressions** |
-
----
-
-## Wave 3 — Biomes, Worldgen, Mob Overhaul & Quark (18/35 JARs cumulative)
-
-| Slice Script | Target JAR(s) | Classes Scanned | Classes Patched | `Enum.values()` Cached | `Pattern` Hoisted | `ThreadLocalRandom` | `StringBuilder` | `check_jar_links` |
-| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
-| `patch_j25_w3_biomes_26_4.py` | `Biomes-R5-Suite-26.4.jar` | 1,583 | 35 | 30 | 0 | 16 | 0 | 0 new problems |
-| `patch_j25_w3_worldgen_26_4.py` | `Worldgen-Suite-26.4.jar` | 1,710 | 18 | 23 | 0 | 4 | 0 | 0 new problems |
-| `patch_j25_w3_moboverhaul_26_4.py` | `MobOverhaul-R5-Suite-26.4.jar` | 1,382 | 32 | 6 | 0 | 36 | 0 | 0 new problems |
-| `patch_j25_w3_quark_26_4.py` | `Quark-Suite-26.4.jar` | 1,746 | 49 | 30 | 0 | 71 | 0 | 0 new problems |
-| **Wave 3 Total** | **4 JARs** | **6,421** | **134** | **89** | **0** | **127** | **0** | **0 regressions** |
+## Live Verification Results (MC 26.4 / NeoForge 26.4.0.32-beta / Java 25)
+- **Bytecode & Suite Integrity:** `33 suites, 531 unique modIds, 0 duplicates, maxMajor <= 69`, `0` `BasicVerifier` rejections, `--check` `RC=0` across all `35/35` JARs.
+- **Live Dedicated Server Boot (Java 25, all 34 server-compatible J25 JARs + `oalgocraft-core`):**
+  - `Done (20.755s)! For help, type "help"`
+  - `ERRORS = 0`, `FATAL = 0`, `VerifyError = 0`, `ExceptionInInitializerError = 0`, `NoClassDefFoundError = 0`, clean shutdown (`REM_JAVA = 0`).
