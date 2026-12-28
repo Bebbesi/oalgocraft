@@ -13559,6 +13559,22 @@
       ]
     },
     {
+      "script": "patch_farmersdelight_pumpkin_pie_26_4.py",
+      "jars": [
+        "FarmersDelight-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "--jar",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "--jar",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_bettercombat_null_animdata_26_4.py",
       "jars": [
         "BetterCombat-Suite-26.4.jar"
