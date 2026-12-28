@@ -28,7 +28,7 @@ thirdPersonArmPoseAlwaysOn = true
 # Range: 0 ~ 5
 pipScopeRefreshRate = 2
 #Enables pip scopes
-pipScopesEnabled = true
+pipScopesEnabled = false
 #Sets pip scope red color balance. This options works for shaders only.
 # Default: 90
 # Range: 0 ~ 255
@@ -48,11 +48,11 @@ explosionDestroyBlocksEnabled = true
 #Sets the probability of dropping some item(s) by monster mobs.
 # Default: 0.35
 # Range: 0.0 ~ 1.0
-itemDropChance = 0.35
+itemDropChance = 0.25
 #Sets the max count of items to be dropped by a monster mob.
 # Default: 7
 # Range: 2 ~ 64
-maxItemDropCount = 7
+maxItemDropCount = 4
 #Enables bullets breaking glass
 bulletsBreakGlassEnabled = true
 #Modifier to adjust damage dealt by hitscan weapons

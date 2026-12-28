@@ -1236,11 +1236,11 @@
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 15
 	# Range: 0 ~ 1000
-	koboleton_spawn_weight = 15
+	koboleton_spawn_weight = 10
 	#Random roll chance to enable mob spawning. Higher number = lower chance of spawning
 	# Default: 1
 	# Range: > 0
-	koboleton_spawn_rolls = 1
+	koboleton_spawn_rolls = 3
 	#Spawn Weight, added to a pool of other mobs for each biome. Higher number = higher chance of spawning. 0 = disable spawn
 	# Default: 7
 	# Range: 0 ~ 1000
