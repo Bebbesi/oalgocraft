@@ -15096,6 +15096,43 @@
         "--apply",
         "{mods}/sable-neoforge-26.4-2.0.7.jar"
       ]
+    },
+    {
+      "script": "patch_mega_world_26_4.py",
+      "jars": [
+        "Worldgen-Suite-26.4.jar",
+        "Abnormals-Suite-26.4.jar",
+        "Aether-Suite-26.4.jar",
+        "AlexsCaves-Suite-26.4.jar",
+        "AlexsMobs-Suite-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "TwilightForest-Suite-26.4.jar",
+        "the_bumblezone-26.4.jar",
+        "The_Undergarden-26.4-0.9.9.jar",
+        "deeperdarker-neoforge-26.4-1.4.1.jar",
+        "eternalstarlight-26.4.jar",
+        "GlitchCore-Suite-26.4.jar",
+        "DungeonsAndTaverns-Suite-26.4.jar",
+        "Moogs-Suite-26.4.jar",
+        "Yungs-Suite-26.4.jar",
+        "Ecologics-NeoFab-26.4-2.8.1.jar",
+        "naturalist-neoforge-26.4-2.0.7.jar",
+        "friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "Aquaculture-26.4-2.10.2.jar",
+        "arphex-26.4.jar",
+        "mowziesmobs-26.4-1.8.2.jar",
+        "BOMD-Suite-26.4.jar",
+        "IceAndFire-Suite-26.4.jar",
+        "Almanac-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
