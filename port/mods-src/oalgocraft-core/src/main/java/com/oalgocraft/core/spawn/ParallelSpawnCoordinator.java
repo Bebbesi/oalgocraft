@@ -56,6 +56,8 @@ public final class ParallelSpawnCoordinator {
     private static final Logger LOGGER = LoggerFactory.getLogger(ParallelSpawnCoordinator.class);
     private static final int PACK_GROUP_COUNT = 3;
     private static final int PACK_SPREAD = 6;
+    private static final ThreadLocal<BlockPos.MutableBlockPos> WORKER_SCRATCH_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     private static volatile long lastLogGameTime = Long.MIN_VALUE;
     private static volatile boolean loggedInitBanner;
@@ -67,6 +69,25 @@ public final class ParallelSpawnCoordinator {
                 && !categories.isEmpty()
                 && chunkCount >= ParallelSpawnConfig.THRESHOLD
                 && SpawnStateBridge.isAvailable();
+    }
+
+    public static boolean shouldRunParallel(
+            ServerLevel level, int chunkCount, List<MobCategory> categories) {
+        return shouldRunParallel(chunkCount, categories) && hasEligiblePlayers(level);
+    }
+
+    static boolean hasEligiblePlayers(ServerLevel level) {
+        if (level == null) {
+            return false;
+        }
+        List<ServerPlayer> players = level.players();
+        for (int i = 0, n = players.size(); i < n; i++) {
+            ServerPlayer player = players.get(i);
+            if (!player.isSpectator() && player.isAlive()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static void runBatch(
@@ -95,6 +116,8 @@ public final class ParallelSpawnCoordinator {
         StructureManager structureManager = level.structureManager();
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         ParallelSpawnMetrics metrics = ParallelSpawnMetrics.global();
+        ProfilerFiller profiler = Profiler.get();
+        BlockPos.MutableBlockPos commitPos = new BlockPos.MutableBlockPos();
 
         // Phase 2 & 3: Propose in parallel -> Commit strictly serially on Server thread in shuffled order.
         ParallelSpawnPipeline.shared().executeBatch(
@@ -111,7 +134,9 @@ public final class ParallelSpawnCoordinator {
                         spawnState,
                         structureManager,
                         generator,
-                        metrics),
+                        metrics,
+                        profiler,
+                        commitPos),
                 (chunk, error) -> {
                     if (error != null) {
                         LOGGER.debug(
@@ -206,7 +231,7 @@ public final class ParallelSpawnCoordinator {
         int chunkMinZ = chunkPos.getMinBlockZ();
         int minY = snapshot.minY;
         int minAllowedY = minY + 1;
-        BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos scratchPos = WORKER_SCRATCH_POS.get();
 
         List<SpawnProposal.CategoryProposal> categoryProposals = null;
         int pairsEvaluated = 0;
@@ -324,7 +349,9 @@ public final class ParallelSpawnCoordinator {
             NaturalSpawner.SpawnState spawnState,
             StructureManager structureManager,
             ChunkGenerator generator,
-            ParallelSpawnMetrics metrics) {
+            ParallelSpawnMetrics metrics,
+            ProfilerFiller profiler,
+            BlockPos.MutableBlockPos mutablePos) {
         int index = proposal.chunkIndex();
         ChunkPos chunkPos = chunk.getPos();
 
@@ -355,10 +382,8 @@ public final class ParallelSpawnCoordinator {
             return;
         }
 
-        ProfilerFiller profiler = Profiler.get();
         profiler.push("spawner");
         try {
-            BlockPos.MutableBlockPos mutablePos = new BlockPos.MutableBlockPos();
             for (SpawnProposal.CategoryProposal catProp : categories) {
                 MobCategory category = catProp.category();
                 try {

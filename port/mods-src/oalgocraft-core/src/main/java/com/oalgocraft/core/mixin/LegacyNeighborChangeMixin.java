@@ -6,6 +6,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -16,11 +17,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  */
 @Mixin(value = Level.class, priority = 900)
 public abstract class LegacyNeighborChangeMixin {
+    @Unique
+    private static final Direction[] OALGO$DIRECTIONS = Direction.values();
+
     @Inject(method = "updateNeighbourForOutputSignal", at = @At("HEAD"))
     private void oalgocraft$legacyNeighborChange(BlockPos pos, Block changedBlock, CallbackInfo ci) {
         Level self = (Level) (Object) this;
         BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
-        for (Direction direction : Direction.values()) {
+        for (Direction direction : OALGO$DIRECTIONS) {
             neighborPos.setWithOffset(pos, direction);
             if (self.hasChunkAt(neighborPos)) {
                 LegacyCallbacks.neighborChange(

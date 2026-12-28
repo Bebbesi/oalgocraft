@@ -213,7 +213,7 @@ public final class CraftingConflictManager {
     }
 
     static void clearContainer(UUID playerId, int containerId) {
-        if (playerId == null) {
+        if (playerId == null || (SELECTED_RECIPES.isEmpty() && LAST_SENT.isEmpty())) {
             return;
         }
         MenuKey key = new MenuKey(playerId, containerId);
@@ -222,7 +222,7 @@ public final class CraftingConflictManager {
     }
 
     static void clearPlayer(UUID playerId) {
-        if (playerId == null) {
+        if (playerId == null || (SELECTED_RECIPES.isEmpty() && LAST_SENT.isEmpty())) {
             return;
         }
         SELECTED_RECIPES.keySet().removeIf(key -> key.playerId().equals(playerId));

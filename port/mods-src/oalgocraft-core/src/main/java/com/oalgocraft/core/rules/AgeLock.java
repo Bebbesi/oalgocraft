@@ -3,7 +3,9 @@ package com.oalgocraft.core.rules;
 import com.oalgocraft.core.progression.AgeState;
 import com.oalgocraft.core.sync.ClientState;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 
 /** Shared lock predicate and player-facing sealed-item messages used by server events and client presentation. */
 public final class AgeLock {
@@ -28,6 +30,15 @@ public final class AgeLock {
         return ages.age(stack);
     }
 
+    public static int requiredAge(Player player, Item item) {
+        if (item == null || item == Items.AIR) return 0;
+        boolean clientSide = player.level().isClientSide();
+        ItemAges ages = RulesManager.forSide(clientSide);
+        AgeRules rules = ages.rules();
+        if (player.isCreative() && rules.exemptCreative()) return 0;
+        return ages.age(item);
+    }
+
     public static int playerAge(Player player) {
         if (player.level().isClientSide()) return ClientState.age();
         if (player instanceof net.minecraft.server.level.ServerPlayer serverPlayer) {
@@ -38,6 +49,11 @@ public final class AgeLock {
 
     public static boolean isLocked(Player player, ItemStack stack) {
         int required = requiredAge(player, stack);
+        return required > playerAge(player);
+    }
+
+    public static boolean isLocked(Player player, Item item) {
+        int required = requiredAge(player, item);
         return required > playerAge(player);
     }
 
