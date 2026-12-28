@@ -14799,6 +14799,189 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_j25_w4_tacz_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w4_iv_26_4.py",
+      "jars": [
+        "ImmersiveVehicles-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ImmersiveVehicles-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ImmersiveVehicles-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w4_combat_26_4.py",
+      "jars": [
+        "Combat-Weapons-R5-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Combat-Weapons-R5-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Combat-Weapons-R5-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w4_security_26_4.py",
+      "jars": [
+        "Security-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Security-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Security-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w5_farmers_26_4.py",
+      "jars": [
+        "FarmersDelight-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FarmersDelight-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w5_refurbished_26_4.py",
+      "jars": [
+        "RefurbishedFurniture-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/RefurbishedFurniture-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/RefurbishedFurniture-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w5_decor_26_4.py",
+      "jars": [
+        "Decor-Furniture-R5-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Decor-Furniture-R5-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Decor-Furniture-R5-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w5_macaws_26_4.py",
+      "jars": [
+        "Macaws-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Macaws-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Macaws-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w6_qol_26_4.py",
+      "jars": [
+        "QoL-Bundle-26.4.jar",
+        "ClientQoL-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/QoL-Bundle-26.4.jar",
+        "{mods}/ClientQoL-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/QoL-Bundle-26.4.jar",
+        "{mods}/ClientQoL-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w6_darkhax_ftb_fuzs_26_4.py",
+      "jars": [
+        "Darkhax-Suite-26.4.jar",
+        "FTB-Suite-26.4.jar",
+        "Fuzs-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Darkhax-Suite-26.4.jar",
+        "{mods}/FTB-Suite-26.4.jar",
+        "{mods}/Fuzs-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Darkhax-Suite-26.4.jar",
+        "{mods}/FTB-Suite-26.4.jar",
+        "{mods}/Fuzs-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w6_curios_jei_26_4.py",
+      "jars": [
+        "Curios-Suite-26.4.jar",
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Curios-Suite-26.4.jar",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Curios-Suite-26.4.jar",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w6_lowcode_26_4.py",
+      "jars": [
+        "C1-LowCode-Compat-Suite-26.4.jar",
+        "R5-LowCode-Compat-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/C1-LowCode-Compat-Suite-26.4.jar",
+        "{mods}/R5-LowCode-Compat-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/C1-LowCode-Compat-Suite-26.4.jar",
+        "{mods}/R5-LowCode-Compat-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
