@@ -213,6 +213,143 @@ class BenchmarkHelperTests(unittest.TestCase):
             self.assertFalse(stale_ro.exists())
             self.assertNotIn("StaleReadOnly.jar", state["mods"])
 
+    def test_server_loader_client_only_filtering_and_warnings(self):
+        import io
+        from contextlib import redirect_stdout
+        # Exact 12 excluded R2 client-only JARs plus CrashAssistant must be rejected regardless of server_side tag.
+        excluded = [
+            "AmbientSounds-Suite-26.4.jar",
+            "ClientQoL-Suite-26.4.jar",
+            "ETF-EMF-Suite-26.4.jar",
+            "FancyMenu-Suite-26.4.jar",
+            "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+            "Sodium-Suite-26.4.jar",
+            "TR7ZW-Suite-26.4.jar",
+            "_oalgomind-1.0.0-mc26.4.jar",
+            "iris-neoforge-1.12.5+mc26.4.1.jar",
+            "libIPN-neoforge-26.4-6.10.0.jar",
+            "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
+            "oalgocraft-client-1.0.0-mc26.4.jar",
+            "CrashAssistant-neoforge-26.4-1.11.15.jar",
+        ]
+        for name in excluded:
+            self.assertTrue(server_loader.is_client_only_jar(name), name)
+            self.assertFalse(server_loader.is_server_mod({"filename": name, "server_side": "required"}), name)
+            self.assertTrue(server_loader.is_client_only_jar(name.upper()), name.upper())
+
+        # Legitimate dual-sided / server-only mods must NEVER be filtered out.
+        kept = [
+            "fbxskins-1.3.0.jar",
+            "gpucraft-2.0.6.jar",
+            "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+            "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
+            "journeymap-neoforge-26.4-6.0.12.jar",
+            "CustomPlayerModels-26.4-0.6.28c.jar",
+            "Create-Suite-26.4.jar",
+            "QoL-Bundle-26.4.jar",
+            "Iceberg-Suite-26.4.jar",
+            "SkyAesthetics-Suite-26.4.jar",
+        ]
+        for name in kept:
+            self.assertFalse(server_loader.is_client_only_jar(name), name)
+            self.assertTrue(server_loader.is_server_mod({"filename": name, "server_side": "required"}), name)
+
+        # Explicit metadata tags override filename defaults.
+        self.assertFalse(server_loader.is_server_mod({"filename": "SomeMod.jar", "server_side": "unsupported"}))
+        self.assertFalse(server_loader.is_server_mod({"filename": "SomeMod.jar", "side": "CLIENT"}))
+        self.assertFalse(server_loader.is_server_mod({"filename": "SomeMod.jar", "environment": "client"}))
+
+        # sync_mods removes previously installed jars that become client-only and warns on all extra client jars
+        # plus advisory client-facing suites.
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "srv"
+            mods = target / "mods"
+            mods.mkdir(parents=True)
+            core = Path(d) / "oalgocraft-core-1.0.0.jar"
+            core.write_bytes(b"core")
+            old_client = mods / "Sodium-Suite-26.4.jar"
+            old_client.write_bytes(b"old")
+            extra_client = mods / "iris-neoforge-1.12.5+mc26.4.1.jar"
+            extra_client.write_bytes(b"iris")
+            extra_adv = mods / "SkyAesthetics-Suite-26.4.jar"
+            extra_adv.write_bytes(b"sky")
+            state = {"mods": {"Sodium-Suite-26.4.jar": {"size": 3, "mtime": 0}}, "files": {}}
+            lock = {"mods": [{"filename": "Sodium-Suite-26.4.jar", "server_side": "required", "sha1": "0" * 40}]}
+            buf = io.StringIO()
+            with redirect_stdout(buf):
+                server_loader.sync_mods(target, lock, core, state, workers=1)
+            out = buf.getvalue()
+            self.assertFalse(old_client.exists())
+            self.assertNotIn("Sodium-Suite-26.4.jar", state["mods"])
+            self.assertTrue(extra_client.exists())  # user-added extra jar is warned, never silently deleted
+            self.assertIn("WARNING client-only jar(s)", out)
+            self.assertIn("iris-neoforge-1.12.5+mc26.4.1.jar", out)
+            self.assertIn("SkyAesthetics-Suite-26.4.jar", out)
+
+    def test_server_loader_rejects_path_traversal_and_bad_urls(self):
+        for bad in ("", "../evil.jar", "sub/mod.jar", "sub\\mod.jar", "notajar.zip", "mod.jar/"):
+            with self.assertRaises(ValueError, msg=bad):
+                server_loader.validate_safe_filename(bad)
+        self.assertEqual(server_loader.validate_safe_filename("Create-Suite-26.4.jar"), "Create-Suite-26.4.jar")
+
+        with self.assertRaises(RuntimeError):
+            server_loader._validate_url("file:///etc/passwd")
+        with self.assertRaises(RuntimeError):
+            server_loader._validate_url("not-a-url")
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d) / "repo"
+            target = Path(d) / "srv"
+            outside = Path(d) / "outside.txt"
+            outside.write_text("precious\n", encoding="utf-8")
+            (root / "config").mkdir(parents=True)
+            target.mkdir()
+            state = {"mods": {"../outside.jar": {"size": 1, "mtime": 0}}, "files": {"../outside.txt": "0" * 40}}
+            core = Path(d) / "oalgocraft-core-1.0.0.jar"
+            core.write_bytes(b"core")
+            with mock.patch.object(server_loader, "ROOT", root):
+                server_loader.sync_mods(target, {"mods": []}, core, state, workers=1)
+                server_loader.sync_pack_files(target, state)
+            self.assertTrue(outside.is_file(), "state traversal must never delete outside server dir")
+            self.assertNotIn("../outside.jar", state["mods"])
+            self.assertNotIn("../outside.txt", state["files"])
+
+    def test_server_loader_link_or_copy_replaces_readonly_dst(self):
+        import stat
+        with tempfile.TemporaryDirectory() as d:
+            src = Path(d) / "src.jar"
+            dst = Path(d) / "dst.jar"
+            src.write_bytes(b"new-content")
+            dst.write_bytes(b"old-readonly")
+            os.chmod(dst, stat.S_IREAD)
+            server_loader.link_or_copy(src, dst)
+            self.assertEqual(dst.read_bytes(), b"new-content")
+
+    def test_server_loader_rejects_conflicting_duplicate_lock_entries(self):
+        with tempfile.TemporaryDirectory() as d:
+            target = Path(d) / "srv"
+            core = Path(d) / "oalgocraft-core-1.0.0.jar"
+            core.write_bytes(b"core")
+            lock = {
+                "mods": [
+                    {"filename": "Dup.jar", "sha1": "a" * 40},
+                    {"filename": "Dup.jar", "sha1": "b" * 40},
+                ]
+            }
+            with self.assertRaises(SystemExit):
+                server_loader.sync_mods(target, lock, core, {"mods": {}, "files": {}}, workers=1)
+
+    def test_server_loader_rejects_non_positive_heap_args(self):
+        for flag, val in (("--xms", "0"), ("--xmx", "-4")):
+            res = subprocess.run(
+                [sys.executable, str(SCRIPTS / "server_loader.py"), flag, val, "--no-start"],
+                capture_output=True,
+                text=True,
+                timeout=15,
+            )
+            self.assertNotEqual(res.returncode, 0)
+            self.assertIn("must be at least 1 GB", res.stderr)
+
     def test_package_build_modpack_zip_excludes_jars_runtime_state_and_pycache(self):
         import hashlib
         import zipfile
