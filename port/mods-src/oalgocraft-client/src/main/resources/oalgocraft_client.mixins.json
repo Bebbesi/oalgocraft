@@ -44,6 +44,8 @@
     "ChemicalKeyRendererMixin",
     "EntityIdAccessor",
     "EntityRenderDispatcherMixin",
+    "PoseStackAccessor",
+    "BlockEntityRenderDispatcherMixin",
     "ItemModelResolverMixin",
     "ClientLanguageMixin",
     "SoundManagerPreparationsInvoker",
