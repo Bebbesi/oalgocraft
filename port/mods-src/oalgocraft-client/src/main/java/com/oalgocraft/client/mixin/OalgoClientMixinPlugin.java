@@ -45,6 +45,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String AD_ASTRA_BLOCKS_MIXIN = "com.oalgocraft.client.mixin.AdAstraBlockRenderersMixin";
     private static final String VOICECHAT_RENDER_MIXIN = "com.oalgocraft.client.mixin.VoiceChatRenderEventsMixin";
     private static final String CATNIP_GUI_FLUID_MIXIN = "com.oalgocraft.client.mixin.CatnipGuiFluidMixin";
+    private static final Set<String> SABLE_LIGHTING_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.SableClientSubLevelLightingMixin",
+            "com.oalgocraft.client.mixin.SablePlotSectionSnapshotLightingMixin");
     private static final Set<String> TOOLTIP_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.MachineTooltipsMixin",
             "com.oalgocraft.client.mixin.RefinedStorageTooltipsMixin");
@@ -83,6 +86,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || AD_ASTRA_BLOCKS_MIXIN.equals(mixinClassName)
                 || VOICECHAT_RENDER_MIXIN.equals(mixinClassName)
                 || CATNIP_GUI_FLUID_MIXIN.equals(mixinClassName)
+                || SABLE_LIGHTING_MIXINS.contains(mixinClassName)
                 || TOOLTIP_MIXINS.contains(mixinClassName)) {
             return classExists(targetClassName);
         }
