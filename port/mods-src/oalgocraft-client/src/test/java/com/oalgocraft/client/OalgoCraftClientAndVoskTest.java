@@ -41,6 +41,8 @@ final class OalgoCraftClientAndVoskTest {
             String toml = new String(in.readAllBytes(), StandardCharsets.UTF_8);
             assertTrue(toml.contains("config = \"oalgocraft_client.mixins.json\""));
             assertTrue(toml.contains("side = \"CLIENT\""));
+            assertTrue(toml.contains("[\"lithium:options\"]"));
+            assertTrue(toml.contains("\"mixin.world.raycast\" = false"));
         }
     }
 
