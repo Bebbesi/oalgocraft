@@ -159,6 +159,14 @@ ANTIQUE_ATLAS_BIOME_MAP: dict[str, str] = {
     "compactmachines:machine": "end_void",
     # createnuclear
     "createnuclear:irradiated_land": "soul_sand_valley",
+    # creatingspace
+    "creatingspace:mars_cave": "cave_walls",
+    "creatingspace:mars_plains": "mesa",
+    "creatingspace:moon_cave": "cave_walls",
+    "creatingspace:moon_plains": "mountains_naked",
+    "creatingspace:space": "end_void",
+    "creatingspace:venus": "mesa",
+    "creatingspace:venus_hellground": "basalt_deltas",
     # crimson_curse
     "crimson_curse:crimson_decay": "soul_sand_valley",
     "crimson_curse:crimson_infection": "basalt_deltas",

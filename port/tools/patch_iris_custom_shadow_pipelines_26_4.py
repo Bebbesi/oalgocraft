@@ -305,6 +305,9 @@ public class IrisPipelines {
             if (ns.equals("minecraft") && path.equals("pipeline/entity_cutout_triangles")) {
                 return shadow ? ShaderKey.SHADOW_ENTITIES_CUTOUT : getCutout(iris);
             }
+            if (ns.equals("minecraft") && path.equals("pipeline/lines_translucent")) {
+                return shadow ? null : ShaderKey.LINES;
+            }
             if (ns.equals("minecraft") && path.contains("mekanism_armor_translucent_glint")) {
                 return shadow ? ShaderKey.SHADOW_ENTITIES_CUTOUT : getTranslucent(iris);
             }
@@ -387,6 +390,25 @@ public class PatchIrisCustomShadowPipelines {
         return false;
     }
 
+    static MethodNode findMethod(ClassNode cn, String name, String desc) {
+        for (MethodNode mn : cn.methods) {
+            if (mn.name.equals(name) && mn.desc.equals(desc)) {
+                return mn;
+            }
+        }
+        return null;
+    }
+
+    static boolean methodHasStringConstant(MethodNode mn, String needle) {
+        if (mn == null) return false;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof LdcInsnNode ldc && needle.equals(ldc.cst)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     static MethodNode requireMethod(ClassNode cn, String name, String desc) {
         for (MethodNode mn : cn.methods) {
             if (mn.name.equals(name) && mn.desc.equals(desc)) {
@@ -432,23 +454,39 @@ public class PatchIrisCustomShadowPipelines {
 
         MethodNode getPipeline = requireMethod(cn, "getPipeline", GET_PIPELINE_DESC);
         boolean hasMarker = hasMethod(cn, MARKER_NAME, MARKER_DESC);
-        boolean hasHelper = hasMethod(cn, HELPER_NAME, HELPER_DESC);
+        MethodNode existingHelper = findMethod(cn, HELPER_NAME, HELPER_DESC);
+        boolean hasHelper = existingHelper != null;
+        boolean helperUpToDate = methodHasStringConstant(existingHelper, "pipeline/lines_translucent");
         int callSites = countHelperCalls(getPipeline);
 
         if (mode.equals("check")) {
-            if (hasMarker && hasHelper && callSites == 2) {
+            if (hasMarker && hasHelper && callSites == 2 && helperUpToDate) {
                 verifyClass(origBytes);
                 System.out.println("ALREADY_PATCHED");
                 System.exit(0);
             }
-            System.out.println("NEEDS_PATCH (marker=" + hasMarker + ", helper=" + hasHelper + ", sites=" + callSites + ")");
+            System.out.println("NEEDS_PATCH (marker=" + hasMarker + ", helper=" + hasHelper
+                + ", upToDate=" + helperUpToDate + ", sites=" + callSites + ")");
             System.exit(1);
         }
 
-        if (hasMarker && hasHelper && callSites == 2) {
+        if (hasMarker && hasHelper && callSites == 2 && helperUpToDate) {
             verifyClass(origBytes);
             Files.write(outClass, origBytes);
             System.out.println("ALREADY_PATCHED");
+            return;
+        }
+        if (hasMarker && hasHelper && callSites == 2 && !helperUpToDate) {
+            ClassNode stub = new ClassNode();
+            new ClassReader(Files.readAllBytes(stubClass)).accept(stub, ClassReader.EXPAND_FRAMES);
+            cn.methods.remove(existingHelper);
+            cn.methods.add(requireMethod(stub, HELPER_NAME, HELPER_DESC));
+            ClassWriter cw = new ClassWriter(ClassWriter.COMPUTE_MAXS);
+            cn.accept(cw);
+            byte[] upgraded = cw.toByteArray();
+            verifyClass(upgraded);
+            Files.write(outClass, upgraded);
+            System.out.println("UPGRADED helper");
             return;
         }
         if (hasMarker || hasHelper || callSites != 0) {
