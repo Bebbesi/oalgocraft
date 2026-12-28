@@ -14312,6 +14312,41 @@
         "{mods}/Create-Suite-26.4.jar",
         "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
       ]
+    },
+    {
+      "script": "patch_srv_bottlenecks_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar",
+        "AntiqueAtlas-Suite-26.4.jar",
+        "ArsNouveau-Suite-26.4.jar",
+        "EnderIO-Suite-26.4.jar",
+        "SuperMartijn642-Suite-26.4.jar",
+        "Balm-Suite-26.4.jar",
+        "Create-Suite-26.4.jar",
+        "compactmachines-neoforge-7.0.89.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar",
+        "{mods}/AntiqueAtlas-Suite-26.4.jar",
+        "{mods}/ArsNouveau-Suite-26.4.jar",
+        "{mods}/EnderIO-Suite-26.4.jar",
+        "{mods}/SuperMartijn642-Suite-26.4.jar",
+        "{mods}/Balm-Suite-26.4.jar",
+        "{mods}/Create-Suite-26.4.jar",
+        "{mods}/compactmachines-neoforge-7.0.89.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar",
+        "{mods}/AntiqueAtlas-Suite-26.4.jar",
+        "{mods}/ArsNouveau-Suite-26.4.jar",
+        "{mods}/EnderIO-Suite-26.4.jar",
+        "{mods}/SuperMartijn642-Suite-26.4.jar",
+        "{mods}/Balm-Suite-26.4.jar",
+        "{mods}/Create-Suite-26.4.jar",
+        "{mods}/compactmachines-neoforge-7.0.89.jar"
+      ]
     }
   ],
   "old": [
