@@ -71,6 +71,7 @@
     "JeiPluginCallerPaceMixin",
     "JeiAnvilRecipeAbortMixin",
     "JeiCraftingStationsMixin",
+    "CatnipGuiFluidMixin",
     "EssenceVesselRendererMixin",
     "SectionOcclusionGraphMixin",
     "AdAstraEntityRenderersMixin",
