@@ -890,6 +890,7 @@ def main() -> None:
         4: [
             "storagedrawers:remote_upgrade", "storagedrawers:remote_group_upgrade",
             "sophisticatedstorage:storage_link",
+            "functionalstorage:storage_controller", "functionalstorage:linking_tool",
             "create:sweet_roll",
             # createsifter early tier
             "createsifter:sifter", "createsifter:string_mesh", "createsifter:andesite_mesh",
@@ -920,7 +921,7 @@ def main() -> None:
             "functionalstorage:framed_controller_extension",
             "functionalstorage:framed_fluid_1", "functionalstorage:framed_fluid_2", "functionalstorage:framed_fluid_4",
             "functionalstorage:diamond_upgrade", "functionalstorage:obsidian_upgrade",
-            "functionalstorage:iron_downgrade", "functionalstorage:linking_tool",
+            "functionalstorage:iron_downgrade",
             "functionalstorage:water_generator_upgrade",
             # create iron/sheet tier
             "create:iron_sheet",
@@ -962,7 +963,7 @@ def main() -> None:
         ],
         6: [
             "storagedrawers:netherite_storage_upgrade",
-            "functionalstorage:storage_controller", "functionalstorage:framed_storage_controller",
+            "functionalstorage:framed_storage_controller",
             "functionalstorage:netherite_upgrade", "functionalstorage:armory_cabinet",
             "pipez:ultimate_upgrade",
             "immersive_aircraft:nether_engine",
