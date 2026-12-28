@@ -235,7 +235,7 @@ public sealed class ServerWatchdogService
                 {
                     _restartTriggeredThisSession = true;
                     _lastDetail = "Scheduled restart timer reached — saving world and restarting cleanly…";
-                    var restartMsg = SanitizeChatMessage(settings.WatchdogRconMessageRestart);
+                    var restartMsg = ResolveTimerMessage(settings.WatchdogMsg0s, settings.WatchdogRconMessageRestart, AppSettings.DefaultOalgoMsg0s);
                     if (restartMsg.Length > 0) sendInGameSay(restartMsg);
                     triggerGracefulRestart();
                 }
@@ -275,12 +275,19 @@ public sealed class ServerWatchdogService
 
     private static string GetWarningMessage(AppSettings settings, int warnSec) => warnSec switch
     {
-        300 => settings.WatchdogRconMessage5Min,
-        60 => settings.WatchdogRconMessage1Min,
-        30 => settings.WatchdogRconMessage30Sec,
-        10 => settings.WatchdogRconMessage10Sec,
+        300 => ResolveTimerMessage(settings.WatchdogMsg300s, settings.WatchdogRconMessage5Min, AppSettings.DefaultOalgoMsg300s),
+        60 => ResolveTimerMessage(settings.WatchdogMsg60s, settings.WatchdogRconMessage1Min, AppSettings.DefaultOalgoMsg60s),
+        30 => ResolveTimerMessage(settings.WatchdogMsg30s, settings.WatchdogRconMessage30Sec, AppSettings.DefaultOalgoMsg30s),
+        10 => ResolveTimerMessage(settings.WatchdogMsg10s, settings.WatchdogRconMessage10Sec, AppSettings.DefaultOalgoMsg10s),
         _ => ""
     };
+
+    private static string ResolveTimerMessage(string? modern, string legacy, string fallback)
+    {
+        if (modern is null) return SanitizeChatMessage(legacy);
+        if (!string.Equals(modern, fallback, StringComparison.Ordinal)) return SanitizeChatMessage(modern);
+        return SanitizeChatMessage(legacy);
+    }
 
     public static string FormatDuration(TimeSpan span)
     {

@@ -12,6 +12,7 @@
     <AssemblyTitle>OalgoCraft Server</AssemblyTitle>
     <Product>OalgoCraft Server</Product>
     <RootNamespace>NeoForgeServerManager</RootNamespace>
+    <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DefaultItemExcludes>$(DefaultItemExcludes);NeoForgeServerManager.Tests\**</DefaultItemExcludes>
   </PropertyGroup>
   <ItemGroup>
@@ -19,7 +20,13 @@
   </ItemGroup>
   <ItemGroup>
     <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.6" />
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3179.45" />
   </ItemGroup>
+  <Target Name="RemoveUnusedWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
   <ItemGroup>
     <EmbeddedResource Include="..\launcher\Assets\sky.png" Link="Assets\sky.png" LogicalName="OalgoCraft.Assets.sky.png" />
     <EmbeddedResource Include="..\launcher\Assets\far.png" Link="Assets\far.png" LogicalName="OalgoCraft.Assets.far.png" />
