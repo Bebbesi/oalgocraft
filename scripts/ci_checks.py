@@ -1,7 +1,7 @@
 """Static checks of the pack files, run by CI: every Python script compiles, every JSON file parses, every TOML config
 parses, the mod lock has a unique, complete entry per mod, and the shaders draw translucent entities.
 Usage: python scripts/ci_checks.py"""
-import glob, json, os, sys, tomllib
+import glob, json, os, re, sys, tomllib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 errors = []
@@ -54,6 +54,24 @@ with open(os.path.join(ROOT, "shaders", "lib", "settings.glsl"), encoding="utf-8
     shader_settings = fh.read()
 if "\n\t#define TRANSLUCENT_ENTITIES\n" not in shader_settings:
     errors.append("shaders: lib/settings.glsl must define TRANSLUCENT_ENTITIES")
+
+# Iris only registers a boolean #define from settings.glsl as a menu option if #ifdef/#ifndef references it.
+with open(os.path.join(ROOT, "shaders", "shaders.properties"), encoding="utf-8") as fh:
+    shader_props = fh.read()
+bool_defines = set(re.findall(r"^(?://\s*)?#define\s+([A-Za-z_][A-Za-z0-9_]*)\s*$", shader_settings, re.M))
+shader_src = "\n".join(
+    open(p, encoding="utf-8", errors="ignore").read()
+    for p in files("shaders/**/*.glsl", "shaders/**/*.fsh", "shaders/**/*.vsh", "shaders/**/*.csh", "shaders/**/*.gsh")
+)
+ifdef_names = set(re.findall(r"^\s*#ifn?def\s+([A-Za-z_][A-Za-z0-9_]*)\b", shader_src, re.M))
+for line in shader_props.splitlines():
+    if re.match(r"^\s*screen(\.[^=]+)?\s*=", line):
+        for tok in line.split("=", 1)[1].split():
+            if tok in bool_defines and tok not in ifdef_names:
+                errors.append(
+                    f"shaders: menu option {tok} in shaders.properties has no #ifdef/#ifndef in shaders/ "
+                    "(add it to lib/settings.glsl FIX SETTINGS so Iris can resolve it)"
+                )
 
 # Every patch for the mod jars belongs in port/jar-patches.json. New scripts that are missing there only give a warning
 # until the task tooling-require-listed-jar-patches is done.
