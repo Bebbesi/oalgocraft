@@ -21,6 +21,7 @@ public final class OalgoCraftClient {
 
     public OalgoCraftClient(IEventBus modBus) {
         IpnConfigSanitizer.sanitizeDefault();
+        com.oalgocraft.client.nametag.NameTagTweakConfig.load();
         com.oalgocraft.client.adastra.SpaceSuitLayer.register(modBus);
         VoskNatives.prepare();   // before Iron's Spells: Incantation loads its speech engine
         OalgoControlServer.startDefaultIfEnabled();
