@@ -75,7 +75,7 @@ MOD_ORDER = ["minecraft", "create", "bronze", "mekanism", "immersiveengineering"
              "immersivetechnology", "immersiveposts", "createaddition", "tconstruct", "iceandfire", "twilightforest",
              "oritech", "createnuclear", "bigreactors", "ad_astra", "enderio", "industrialforegoing",
              "draconicevolution", "moremekanismprocessing", "eidolon_repraised", "occultism", "magistuarmory",
-             "primity", "spelunkery", "expandeddelight"]
+             "primity", "spelunkery", "expandeddelight", "creatingspace", "createatomic"]
 
 CANONICAL_MOD_OVERRIDES = {
     "c:dusts/aluminum": "immersiveengineering",

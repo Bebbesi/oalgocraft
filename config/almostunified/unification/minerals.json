@@ -24,7 +24,9 @@
     "magistuarmory",
     "primity",
     "spelunkery",
-    "expandeddelight"
+    "expandeddelight",
+    "creatingspace",
+    "createatomic"
   ],
   "priority_overrides": {
     "c:dusts/amethyst": "moremekanismprocessing",
