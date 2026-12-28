@@ -12,7 +12,7 @@
 	#Maximum block distance flashlight attachments can illuminate.
 	# Default: 32
 	# Range: 1 ~ 64
-	flashlightDistance = 32
+	flashlightDistance = 24
 	#If true, laser pointer attachments apply Glowing to aimed-at living entities while ADS is active.
 	glowingLaserPointers = true
 
@@ -1238,7 +1238,7 @@
 	#Global bullet lifetime in seconds. Applies to all bullets.
 	# Default: 60
 	# Range: 1 ~ 3600
-	bulletLifetimeSeconds = 60
+	bulletLifetimeSeconds = 15
 
 [terrorRaid]
 	#Seconds between Terror Raid waves.
