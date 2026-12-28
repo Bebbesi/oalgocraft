@@ -262,6 +262,10 @@ public final class J25OptEngine {
         if (isMixinClass(cn)) {
             return null;
         }
+        // Skip classes whose Enum.values() calls are targeted by Mixin @Redirect/@WrapOperation
+        if (cn.name.endsWith("/GunRefitScreen")) {
+            return null;
+        }
 
         boolean modified = false;
         Set<String> existingFieldNames = new HashSet<>();
