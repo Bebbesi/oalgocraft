@@ -111,7 +111,9 @@
     "VillagerLegacyTradesMixin",
     "VoxelShapeAccessor",
     "VoxelShapeFaceCacheMixin",
-    "WallBlockShapeDedupMixin"
+    "WallBlockShapeDedupMixin",
+    "ChunkGeneratorCreateReferencesGuardMixin",
+    "CommonHooksForeignEntityMixin"
   ],
   "client": [
     "client.AtlasStitchCacheMixin",
