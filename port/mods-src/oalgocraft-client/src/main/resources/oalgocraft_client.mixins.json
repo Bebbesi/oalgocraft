@@ -72,6 +72,8 @@
     "JeiAnvilRecipeAbortMixin",
     "JeiCraftingStationsMixin",
     "CatnipGuiFluidMixin",
+    "SableClientSubLevelLightingMixin",
+    "SablePlotSectionSnapshotLightingMixin",
     "EssenceVesselRendererMixin",
     "SectionOcclusionGraphMixin",
     "AdAstraEntityRenderersMixin",
