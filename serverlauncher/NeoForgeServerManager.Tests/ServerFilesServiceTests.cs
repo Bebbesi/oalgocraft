@@ -38,18 +38,18 @@ public sealed class ServerFilesServiceTests : IDisposable
     }
 
     [Fact]
-    public void SetHeap_PreservesLeadingCommentsAndNonHeapFlags_AndValidatesRange()
+    public void SetHeap_PreservesLeadingCommentsAndNonHeapFlags_AndUsesFixedHeapForG1()
     {
         var jvmFile = Path.Combine(_tempDir, "user_jvm_args.txt");
         File.WriteAllText(jvmFile, "# header line 1\n# header line 2\n-Xms1G -Xmx4G -XX:+UseG1GC\n-Xmx6G\n-Dneoforge.readTimeout=300\n");
 
-        ServerFilesService.SetHeap(_tempDir, 12);
+        ServerFilesService.SetHeap(_tempDir, 10);
         var lines = File.ReadAllLines(jvmFile);
 
         Assert.Equal("# header line 1", lines[0]);
         Assert.Equal("# header line 2", lines[1]);
-        Assert.Equal("-Xms2G", lines[2]);
-        Assert.Equal("-Xmx12G", lines[3]);
+        Assert.Equal("-Xms10G", lines[2]);
+        Assert.Equal("-Xmx10G", lines[3]);
         Assert.Contains("-XX:+UseG1GC", lines);
         Assert.Contains("-Dneoforge.readTimeout=300", lines);
         Assert.Single(lines, l => l.StartsWith("-Xms", StringComparison.OrdinalIgnoreCase));
@@ -57,6 +57,121 @@ public sealed class ServerFilesServiceTests : IDisposable
 
         Assert.Throws<ArgumentOutOfRangeException>(() => ServerFilesService.SetHeap(_tempDir, 1));
         Assert.Throws<ArgumentOutOfRangeException>(() => ServerFilesService.SetHeap(_tempDir, 129));
+    }
+
+    [Fact]
+    public void SetHeap_ZgcProfile_UpdatesXmsXmxAndSoftMaxHeapSize()
+    {
+        var jvmFile = Path.Combine(_tempDir, "user_jvm_args.txt");
+        File.WriteAllText(jvmFile, "# managed header\n-Xms4G\n-Xmx8G\n-XX:+UseZGC\n-XX:SoftMaxHeapSize=6G\n-Dneoforge.readTimeout=300\n");
+
+        ServerFilesService.SetHeap(_tempDir, 12);
+        var lines12 = File.ReadAllLines(jvmFile);
+        Assert.Equal("# managed header", lines12[0]);
+        Assert.Equal("-Xms8G", lines12[1]);
+        Assert.Equal("-Xmx12G", lines12[2]);
+        Assert.Equal("-XX:SoftMaxHeapSize=10G", lines12[3]);
+        Assert.Contains("-XX:+UseZGC", lines12);
+        Assert.Single(lines12, l => l.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase));
+
+        ServerFilesService.SetHeap(_tempDir, 8);
+        var lines8 = File.ReadAllLines(jvmFile);
+        Assert.Equal("-Xms6G", lines8[1]);
+        Assert.Equal("-Xmx8G", lines8[2]);
+        Assert.Equal("-XX:SoftMaxHeapSize=7G", lines8[3]);
+
+        ServerFilesService.SetHeap(_tempDir, 6);
+        var lines6 = File.ReadAllLines(jvmFile);
+        Assert.Equal("-Xms6G", lines6[1]);
+        Assert.Equal("-Xmx6G", lines6[2]);
+        Assert.DoesNotContain(lines6, l => l.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void SetHeap_CreatesRecommendedJdk25ZgcArgs_WhenFileMissing()
+    {
+        var freshDir = Path.Combine(_tempDir, "fresh-jvm");
+        Directory.CreateDirectory(freshDir);
+
+        ServerFilesService.SetHeap(freshDir, 12);
+        var lines = File.ReadAllLines(Path.Combine(freshDir, "user_jvm_args.txt"));
+
+        Assert.Contains("-Xms8G", lines);
+        Assert.Contains("-Xmx12G", lines);
+        Assert.Contains("-XX:+UseZGC", lines);
+        Assert.Contains("-XX:SoftMaxHeapSize=10G", lines);
+        Assert.Contains("-XX:+AlwaysPreTouch", lines);
+        Assert.Contains("-XX:+DisableExplicitGC", lines);
+        Assert.Contains("-XX:+PerfDisableSharedMem", lines);
+        Assert.Contains("-XX:+UseCompactObjectHeaders", lines);
+        Assert.Contains("-XX:AOTMode=off", lines);
+        Assert.DoesNotContain("-XX:+ZGenerational", lines);
+        Assert.DoesNotContain(lines, l => l.StartsWith("-XX:G1PeriodicGCInterval=", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void BuildRecommendedJvmArgs_CoversJdk25ZgcAndTunedFixedG1()
+    {
+        var zgc25 = ServerFilesService.BuildRecommendedJvmArgs(12, useZgc: true, javaMajor: 25);
+        Assert.Contains("-Xms8G", zgc25);
+        Assert.Contains("-Xmx12G", zgc25);
+        Assert.Contains("-XX:+UseZGC", zgc25);
+        Assert.Contains("-XX:SoftMaxHeapSize=10G", zgc25);
+        Assert.Contains("-XX:+UseCompactObjectHeaders", zgc25);
+        Assert.Contains("-XX:AOTMode=off", zgc25);
+        Assert.DoesNotContain("-XX:+ZGenerational", zgc25);
+
+        var zgc21 = ServerFilesService.BuildRecommendedJvmArgs(12, useZgc: true, javaMajor: 21);
+        Assert.Contains("-XX:+ZGenerational", zgc21);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", zgc21);
+        Assert.DoesNotContain("-XX:AOTMode=off", zgc21);
+
+        var g1 = ServerFilesService.BuildRecommendedJvmArgs(10, useZgc: false, javaMajor: 25);
+        Assert.Contains("-Xms10G", g1);
+        Assert.Contains("-Xmx10G", g1);
+        Assert.Contains("-XX:+UseG1GC", g1);
+        Assert.Contains("-XX:+AlwaysPreTouch", g1);
+        Assert.Contains("-XX:InitiatingHeapOccupancyPercent=25", g1);
+        Assert.Contains("-XX:MaxTenuringThreshold=1", g1);
+        Assert.Contains("-XX:AOTMode=off", g1);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", g1);
+        Assert.DoesNotContain(g1, l => l.StartsWith("-XX:G1PeriodicGCInterval=", StringComparison.OrdinalIgnoreCase));
+        Assert.DoesNotContain(g1, l => l.StartsWith("-XX:MaxHeapFreeRatio=", StringComparison.OrdinalIgnoreCase));
+    }
+
+    [Fact]
+    public void ServerProperties_DefaultSeedingAndRecommendedTuning_PreserveOwnerSettings()
+    {
+        var dir = Path.Combine(_tempDir, "props-defaults");
+        Directory.CreateDirectory(dir);
+
+        Assert.True(ServerFilesService.EnsureDefaultServerProperties(dir));
+        var created = ServerFilesService.ReadProperties(dir);
+        Assert.Equal("12", created["view-distance"]);
+        Assert.Equal("8", created["simulation-distance"]);
+        Assert.Equal("lz4", created["region-file-compression"]);
+        Assert.Equal("false", created["sync-chunk-writes"]);
+        Assert.Equal("true", created["allow-flight"]);
+        Assert.Equal("180000", created["max-tick-time"]);
+        Assert.Equal("0", created["pause-when-empty-seconds"]);
+
+        // Never overwrites an existing server.properties
+        ServerFilesService.UpdateProperties(dir, new Dictionary<string, string>
+        {
+            ["view-distance"] = "16",
+            ["motd"] = "Custom Server"
+        });
+        Assert.False(ServerFilesService.EnsureDefaultServerProperties(dir));
+        Assert.Equal("16", ServerFilesService.ReadProperties(dir)["view-distance"]);
+
+        // Explicit ApplyRecommendedPerformanceProperties updates only performance keys and preserves custom motd
+        ServerFilesService.ApplyRecommendedPerformanceProperties(dir);
+        var tuned = ServerFilesService.ReadProperties(dir);
+        Assert.Equal("12", tuned["view-distance"]);
+        Assert.Equal("8", tuned["simulation-distance"]);
+        Assert.Equal("lz4", tuned["region-file-compression"]);
+        Assert.Equal("false", tuned["sync-chunk-writes"]);
+        Assert.Equal("Custom Server", tuned["motd"]);
     }
 
     [Fact]

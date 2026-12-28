@@ -41,7 +41,14 @@ from typing import NoReturn
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from jvm_flags import COMPACT_HEADERS, server_args, version_args  # noqa: E402
+from jvm_flags import (  # noqa: E402
+    COMPACT_HEADERS,
+    DEFAULT_SERVER_PROFILE,
+    DEFAULT_SERVER_XMS,
+    DEFAULT_SERVER_XMX,
+    server_args,
+    version_args,
+)
 from package import RUNTIME_STATE, SERVER_PROPERTIES  # noqa: E402
 
 LOCK = ROOT / "scripts" / "modlist.lock.json"
@@ -424,7 +431,13 @@ def warn_compact_headers(target: Path, major: int) -> None:
         log(f"user_jvm_args.txt: WARNING it has {COMPACT_HEADERS}, which Java {major} refuses: remove it or use Java 25")
 
 
-def write_server_files(target: Path, xms: int | None, xmx: int | None, major: int) -> None:
+def write_server_files(
+    target: Path,
+    xms: int | None,
+    xmx: int | None,
+    major: int,
+    profile: str = DEFAULT_SERVER_PROFILE,
+) -> None:
     """server.properties if missing, and user_jvm_args.txt: rewritten when the heap is given, when there is none, or
     when the loader's own managed file is out of date with scripts/jvm_flags.py. A file the server owner wrote is
     never changed."""
@@ -440,16 +453,16 @@ def write_server_files(target: Path, xms: int | None, xmx: int | None, major: in
         warn_compact_headers(target, major)
     old_xms = re.search(r"(?m)^-Xms(\d+)G", text)
     old_xmx = re.search(r"(?m)^-Xmx(\d+)G", text)
-    new_xmx = xmx if xmx is not None else (int(old_xmx.group(1)) if managed and old_xmx else 8)
-    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else 6)
+    new_xmx = xmx if xmx is not None else (int(old_xmx.group(1)) if managed and old_xmx else DEFAULT_SERVER_XMX)
+    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else DEFAULT_SERVER_XMS)
     new_xms = min(new_xms, new_xmx)
-    expected = JVM_HEADER + "\n" + "\n".join(server_args("g1", new_xms, new_xmx, major)) + "\n"
+    expected = JVM_HEADER + "\n" + "\n".join(server_args(profile, new_xms, new_xmx, major)) + "\n"
     if xms is None and xmx is None and ((managed and text == expected) or (not managed and has_heap)):
         return
     if new_xmx < 8:
         log(f"user_jvm_args.txt: WARNING -Xmx{new_xmx}G is below the tested minimum of 8G (documentation/SERVER.md)")
     jvm.write_text(expected, encoding="utf-8")
-    log(f"user_jvm_args.txt: -Xms{new_xms}G -Xmx{new_xmx}G, G1 and readTimeout settings from scripts/jvm_flags.py"
+    log(f"user_jvm_args.txt: -Xms{new_xms}G -Xmx{new_xmx}G, {profile.upper()} and readTimeout settings from scripts/jvm_flags.py"
         + (f", AOTMode=off (Java {major})" if version_args(major) else ""))
 
 
@@ -502,8 +515,10 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", type=Path, default=ROOT / "_dedicated", help="server folder (default: _dedicated/ in this clone)")
     ap.add_argument("--java", default="java", help="java executable to use (default: java on PATH)")
-    ap.add_argument("--xms", type=int, help="initial heap in GB (default 2)")
-    ap.add_argument("--xmx", type=int, help="maximum heap in GB (default 8, the tested minimum)")
+    ap.add_argument("--xms", type=int, help=f"initial heap in GB (default {DEFAULT_SERVER_XMS})")
+    ap.add_argument("--xmx", type=int, help=f"maximum heap in GB (default {DEFAULT_SERVER_XMX}, 8G minimum)")
+    ap.add_argument("--profile", default=DEFAULT_SERVER_PROFILE, choices=("zgc", "g1", "g1fixed", "plain"),
+                    help=f"JVM GC profile from scripts/jvm_flags.py (default {DEFAULT_SERVER_PROFILE})")
     ap.add_argument("--update", action="store_true", help="git pull --ff-only this clone before installing")
     ap.add_argument("--accept-eula", action="store_true", help=f"accept the Minecraft EULA ({EULA_URL}) without asking")
     ap.add_argument("--no-start", action="store_true", help="install/update only, don't start the server")
@@ -546,11 +561,11 @@ def main() -> int:
             state["neoforge"] = version
             state["updated"] = time.strftime("%Y-%m-%d %H:%M:%S")
             save_state(target, state)
-        write_server_files(target, a.xms, a.xmx, major)
+        write_server_files(target, a.xms, a.xmx, major, profile=a.profile)
         log("install/update done")
     elif a.xms is not None or a.xmx is not None or is_managed(target):
         # start-only: a file the loader wrote follows the Java version; a file you wrote is left alone
-        write_server_files(target, a.xms, a.xmx, major)
+        write_server_files(target, a.xms, a.xmx, major, profile=a.profile)
     else:
         warn_compact_headers(target, major)
     if a.no_start:

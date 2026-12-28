@@ -19,7 +19,7 @@ public sealed class AppSettingsTests : IDisposable
     {
         var path = Path.Combine(_tempDir, "missing.json");
         var settings = SettingsStore.Load(path);
-        Assert.Equal(8, settings.HeapGigabytes);
+        Assert.Equal(12, settings.HeapGigabytes);
         Assert.Equal("java", settings.JavaPath);
         Assert.True(settings.WatchdogEnabled);
         Assert.True(settings.WatchdogAutoRestartOnCrash);
@@ -102,7 +102,7 @@ public sealed class AppSettingsTests : IDisposable
         var path = Path.Combine(_tempDir, "bad.json");
         File.WriteAllText(path, "{not valid json");
         var loaded = SettingsStore.Load(path);
-        Assert.Equal(8, loaded.HeapGigabytes);
+        Assert.Equal(12, loaded.HeapGigabytes);
         Assert.Equal("java", loaded.JavaPath);
     }
 }

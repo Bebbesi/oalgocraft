@@ -193,12 +193,183 @@ public static class ServerFilesService
         WriteLinesAtomic(path, updated);
     }
 
+    public static readonly IReadOnlyDictionary<string, string> RecommendedPerformanceProperties =
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["view-distance"] = "12",
+            ["simulation-distance"] = "8",
+            ["region-file-compression"] = "lz4",
+            ["sync-chunk-writes"] = "false"
+        };
+
+    public static IReadOnlyDictionary<string, string> GetDefaultServerProperties() =>
+        new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
+        {
+            ["allow-flight"] = "true",
+            ["motd"] = $"OalgoCraft {PackPlatform.Minecraft}",
+            ["view-distance"] = "12",
+            ["simulation-distance"] = "8",
+            ["region-file-compression"] = "lz4",
+            ["sync-chunk-writes"] = "false",
+            ["spawn-protection"] = "0",
+            ["max-tick-time"] = "180000",
+            ["pause-when-empty-seconds"] = "0",
+            ["difficulty"] = "normal"
+        };
+
+    /// <summary>
+    /// Writes OalgoCraft's tuned default <c>server.properties</c> (<c>view-distance=12</c>,
+    /// <c>simulation-distance=8</c>, <c>region-file-compression=lz4</c>, <c>sync-chunk-writes=false</c>,
+    /// <c>allow-flight=true</c>, <c>max-tick-time=180000</c>, <c>pause-when-empty-seconds=0</c>) only if
+    /// <c>server.properties</c> does not already exist. Returns true when created.
+    /// </summary>
+    public static bool EnsureDefaultServerProperties(string directory)
+    {
+        var path = Path.Combine(directory, "server.properties");
+        if (File.Exists(path)) return false;
+        var defaults = GetDefaultServerProperties();
+        var lines = new List<string>(defaults.Count + 2)
+        {
+            "# OalgoCraft dedicated server defaults (edit freely; never overwritten once created).",
+            "# Tuned for 600-mod NeoForge 26.4: view-distance=12, simulation-distance=8, lz4 regions, async chunk writes."
+        };
+        foreach (var (key, value) in defaults)
+            lines.Add($"{key}={value}");
+        WriteLinesAtomic(path, lines);
+        return true;
+    }
+
+    /// <summary>
+    /// Applies OalgoCraft's recommended chunk &amp; storage performance properties (<c>view-distance=12</c>,
+    /// <c>simulation-distance=8</c>, <c>region-file-compression=lz4</c>, <c>sync-chunk-writes=false</c>)
+    /// to <c>server.properties</c>, creating it with pack defaults if it does not yet exist.
+    /// </summary>
+    public static void ApplyRecommendedPerformanceProperties(string directory)
+    {
+        if (EnsureDefaultServerProperties(directory)) return;
+        UpdateProperties(directory, RecommendedPerformanceProperties);
+    }
+
+    public static int ComputeRecommendedInitialHeapGb(int maxGigabytes, bool useZgc)
+    {
+        if (maxGigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(maxGigabytes), "Heap size must be between 2 and 128 GB.");
+        if (!useZgc) return maxGigabytes; // Fixed-heap G1 avoids Remark shrinking trapping committed heap near IHOP.
+        if (maxGigabytes >= 12) return Math.Max(8, maxGigabytes - 4);
+        if (maxGigabytes >= 8) return maxGigabytes - 2;
+        return maxGigabytes;
+    }
+
+    public static int? ComputeZgcSoftMaxHeapGb(int initialGigabytes, int maxGigabytes)
+    {
+        if (initialGigabytes >= maxGigabytes) return null;
+        if (maxGigabytes - initialGigabytes >= 3) return Math.Max(initialGigabytes, maxGigabytes - 2);
+        return (initialGigabytes + maxGigabytes) / 2;
+    }
+
+    /// <summary>
+    /// Generates OalgoCraft's verified JDK 25+ dedicated server JVM flags (matching <c>scripts/jvm_flags.py</c>).
+    /// Default is Generational ZGC (<c>-XX:+UseZGC</c>, sub-millisecond STW pauses, no deprecated <c>-XX:+ZGenerational</c>
+    /// on JDK 24+); when <paramref name="useZgc"/> is false, emits fixed-heap tuned G1GC without
+    /// <c>-XX:G1PeriodicGCInterval</c> or Remark heap-shrinking traps.
+    /// </summary>
+    public static IReadOnlyList<string> BuildRecommendedJvmArgs(int maxGigabytes, bool useZgc = true, int javaMajor = 25)
+    {
+        if (maxGigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(maxGigabytes), "Heap size must be between 2 and 128 GB.");
+        var xms = ComputeRecommendedInitialHeapGb(maxGigabytes, useZgc);
+        var flags = new List<string>(36)
+        {
+            $"-Xms{xms}G",
+            $"-Xmx{maxGigabytes}G"
+        };
+
+        if (useZgc)
+        {
+            flags.Add("-XX:+UseZGC");
+            if (javaMajor is > 0 and < 24)
+                flags.Add("-XX:+ZGenerational");
+            if (ComputeZgcSoftMaxHeapGb(xms, maxGigabytes) is { } softMax)
+                flags.Add($"-XX:SoftMaxHeapSize={softMax}G");
+            flags.Add("-XX:+AlwaysPreTouch");
+            flags.Add("-XX:+DisableExplicitGC");
+            flags.Add("-XX:+PerfDisableSharedMem");
+            flags.Add("-XX:+UseStringDeduplication");
+            if (javaMajor >= 25)
+                flags.Add("-XX:+UseCompactObjectHeaders");
+            flags.Add("-XX:ZUncommitDelay=30");
+            flags.Add("-XX:SoftRefLRUPolicyMSPerMB=10");
+        }
+        else
+        {
+            flags.AddRange(new[]
+            {
+                "-XX:+UseG1GC",
+                "-XX:+ParallelRefProcEnabled",
+                "-XX:MaxGCPauseMillis=100",
+                "-XX:+UnlockExperimentalVMOptions",
+                "-XX:+DisableExplicitGC",
+                "-XX:+AlwaysPreTouch",
+                "-XX:G1NewSizePercent=30",
+                "-XX:G1MaxNewSizePercent=40",
+                "-XX:G1HeapRegionSize=16M",
+                "-XX:G1ReservePercent=15",
+                "-XX:G1HeapWastePercent=5",
+                "-XX:G1MixedGCCountTarget=4",
+                "-XX:InitiatingHeapOccupancyPercent=25",
+                "-XX:+G1UseAdaptiveIHOP",
+                "-XX:G1MixedGCLiveThresholdPercent=90",
+                "-XX:G1RSetUpdatingPauseTimePercent=5",
+                "-XX:SurvivorRatio=32",
+                "-XX:+PerfDisableSharedMem",
+                "-XX:MaxTenuringThreshold=1",
+                "-XX:+UseStringDeduplication",
+                "-XX:SoftRefLRUPolicyMSPerMB=10"
+            });
+        }
+
+        flags.AddRange(new[]
+        {
+            "-XX:ReservedCodeCacheSize=768m",
+            "-XX:MetaspaceSize=768m",
+            "-XX:MaxDirectMemorySize=2G",
+            "-Dio.netty.allocator.maxOrder=9",
+            "-Dio.netty.allocator.numHeapArenas=4",
+            "-Dio.netty.allocator.numDirectArenas=4",
+            "-Dio.netty.recycler.maxCapacityPerThread=1024",
+            "-Dio.netty.allocator.useCacheForAllThreads=false",
+            "-Dio.netty.transport.noNative=true",
+            "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M",
+            "-Dneoforge.readTimeout=300"
+        });
+
+        if (javaMajor >= 25)
+            flags.Add("-XX:AOTMode=off");
+
+        return flags;
+    }
+
     public static void SetHeap(string directory, int gigabytes)
     {
         if (gigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(gigabytes), "Heap size must be between 2 and 128 GB.");
         var path = Path.Combine(directory, "user_jvm_args.txt");
         var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
-        var updated = new List<string>(lines.Count + 2);
+        var activeTokens = new List<string>();
+        foreach (var line in lines)
+        {
+            var trimmed = line.TrimStart();
+            if (trimmed.Length == 0 || trimmed.StartsWith('#')) continue;
+            activeTokens.AddRange(trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
+        }
+
+        if (activeTokens.Count == 0)
+        {
+            var fresh = new List<string>(lines);
+            fresh.AddRange(BuildRecommendedJvmArgs(gigabytes, useZgc: true, javaMajor: PackPlatform.JavaMajor));
+            WriteLinesAtomic(path, fresh);
+            return;
+        }
+
+        var usesZgc = activeTokens.Any(t => t.Equals("-XX:+UseZGC", StringComparison.OrdinalIgnoreCase));
+        var updated = new List<string>(lines.Count + 3);
         foreach (var line in lines)
         {
             var trimmed = line.TrimStart();
@@ -209,7 +380,9 @@ public static class ServerFilesService
             }
             var rawTokens = trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             var tokens = rawTokens
-                .Where(token => !Regex.IsMatch(token, @"^-Xm[sx]\S*", RegexOptions.IgnoreCase))
+                .Where(token =>
+                    !Regex.IsMatch(token, @"^-Xm[sx]\S*", RegexOptions.IgnoreCase) &&
+                    (!usesZgc || !token.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase)))
                 .ToArray();
             if (tokens.Length == 0) continue;
             updated.Add(tokens.Length == rawTokens.Length
@@ -220,8 +393,11 @@ public static class ServerFilesService
         var insertAt = 0;
         while (insertAt < updated.Count && updated[insertAt].TrimStart().StartsWith('#'))
             insertAt++;
+        var xms = ComputeRecommendedInitialHeapGb(gigabytes, usesZgc);
+        if (usesZgc && ComputeZgcSoftMaxHeapGb(xms, gigabytes) is { } softMax)
+            updated.Insert(insertAt, $"-XX:SoftMaxHeapSize={softMax}G");
         updated.Insert(insertAt, $"-Xmx{gigabytes}G");
-        updated.Insert(insertAt, $"-Xms{Math.Min(2, gigabytes)}G");
+        updated.Insert(insertAt, $"-Xms{xms}G");
         WriteLinesAtomic(path, updated);
     }
 

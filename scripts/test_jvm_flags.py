@@ -1,5 +1,8 @@
 """Unit tests for scripts/jvm_flags.py and managed user_jvm_args.txt refresh."""
+import json
 import os
+import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -16,35 +19,91 @@ def _parse_int(flags, prefix):
     return int(matches[0][len(prefix):])
 
 
+def _find_java25():
+    candidates = [
+        r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe",
+        shutil.which("java"),
+    ]
+    for cand in candidates:
+        if cand and os.path.isfile(cand) and jvm_flags.java_major(cand) >= 25:
+            return cand
+    return None
+
+
 class JvmFlagsTests(unittest.TestCase):
-    def test_server_g1_avoids_remark_shrink_vs_ihop_thrash(self):
-        flags = jvm_flags.server_args("g1", 2, 12, major=25)
-        max_free = _parse_int(flags, "-XX:MaxHeapFreeRatio=")
-        min_free = _parse_int(flags, "-XX:MinHeapFreeRatio=")
-        ihop = _parse_int(flags, "-XX:InitiatingHeapOccupancyPercent=")
-        self.assertEqual(min_free, 30)
-        self.assertEqual(max_free, 80)
-        self.assertLess(min_free, max_free)
-        self.assertLess(100 - max_free, ihop)
-        self.assertIn("-XX:+G1UseAdaptiveIHOP", flags)
+    def test_server_default_is_jdk25_generational_zgc_8g_12g_softmax_10g(self):
+        flags = jvm_flags.server_args(major=25)
+        self.assertIn("-Xms8G", flags)
+        self.assertIn("-Xmx12G", flags)
+        self.assertIn("-XX:+UseZGC", flags)
+        self.assertNotIn("-XX:+ZGenerational", flags)
+        self.assertIn("-XX:SoftMaxHeapSize=10G", flags)
+        self.assertIn("-XX:+AlwaysPreTouch", flags)
+        self.assertIn("-XX:+DisableExplicitGC", flags)
+        self.assertIn("-XX:+PerfDisableSharedMem", flags)
+        self.assertIn("-XX:+UseStringDeduplication", flags)
+        self.assertIn("-XX:+UseCompactObjectHeaders", flags)
+        self.assertIn("-XX:ZUncommitDelay=30", flags)
+        self.assertIn("-XX:SoftRefLRUPolicyMSPerMB=10", flags)
         self.assertIn("-XX:ReservedCodeCacheSize=768m", flags)
         self.assertIn("-XX:MetaspaceSize=768m", flags)
-        self.assertIn("-XX:AOTMode=off", flags)
-        self.assertNotIn("-XX:+UseCompactObjectHeaders", flags)
         self.assertIn("-XX:MaxDirectMemorySize=2G", flags)
         self.assertIn("-Dio.netty.allocator.maxOrder=9", flags)
         self.assertIn("-Dio.netty.allocator.numDirectArenas=4", flags)
         self.assertIn("-Dio.netty.allocator.useCacheForAllThreads=false", flags)
         self.assertIn("-Dio.netty.transport.noNative=true", flags)
         self.assertIn("-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M", flags)
+        self.assertIn("-Dneoforge.readTimeout=300", flags)
+        self.assertIn("-XX:AOTMode=off", flags)
+        self.assertFalse(any(f.startswith("-XX:G1PeriodicGCInterval=") for f in flags))
 
-    def test_server_default_xms_is_6g_clamped_to_xmx(self):
-        default_flags = jvm_flags.server_args(major=25)
-        self.assertIn("-Xms6G", default_flags)
-        self.assertIn("-Xmx8G", default_flags)
-        small_flags = jvm_flags.server_args(xmx_gb=4, major=25)
+    def test_server_zgc_heap_clamping_and_softmax_scaling(self):
+        small_flags = jvm_flags.server_args("zgc", xmx_gb=4, major=25)
         self.assertIn("-Xms4G", small_flags)
         self.assertIn("-Xmx4G", small_flags)
+        self.assertFalse(any(f.startswith("-XX:SoftMaxHeapSize=") for f in small_flags))
+
+        mid_flags = jvm_flags.server_args("zgc", xms_gb=6, xmx_gb=8, major=25)
+        self.assertIn("-Xms6G", mid_flags)
+        self.assertIn("-Xmx8G", mid_flags)
+        self.assertIn("-XX:SoftMaxHeapSize=7G", mid_flags)
+
+        fixed_flags = jvm_flags.server_args("zgc", xms_gb=10, xmx_gb=10, major=25)
+        self.assertIn("-Xms10G", fixed_flags)
+        self.assertIn("-Xmx10G", fixed_flags)
+        self.assertFalse(any(f.startswith("-XX:SoftMaxHeapSize=") for f in fixed_flags))
+
+        zgc21 = jvm_flags.server_args("zgc", 8, 12, major=21)
+        self.assertIn("-XX:+ZGenerational", zgc21)
+        self.assertNotIn("-XX:+UseCompactObjectHeaders", zgc21)
+        self.assertNotIn("-XX:AOTMode=off", zgc21)
+
+    def test_server_g1_and_g1fixed_eliminate_periodic_gc_and_shrink_trap(self):
+        for profile, xms, xmx, exp_xms in (("g1", 10, 10, "-Xms10G"), ("g1fixed", 4, 10, "-Xms10G")):
+            flags = jvm_flags.server_args(profile, xms, xmx, major=25)
+            self.assertIn(exp_xms, flags)
+            self.assertIn("-Xmx10G", flags)
+            self.assertIn("-XX:+UseG1GC", flags)
+            self.assertIn("-XX:+AlwaysPreTouch", flags)
+            self.assertEqual(_parse_int(flags, "-XX:InitiatingHeapOccupancyPercent="), 25)
+            self.assertIn("-XX:+G1UseAdaptiveIHOP", flags)
+            self.assertEqual(_parse_int(flags, "-XX:MaxTenuringThreshold="), 1)
+            self.assertEqual(_parse_int(flags, "-XX:G1NewSizePercent="), 30)
+            self.assertEqual(_parse_int(flags, "-XX:G1ReservePercent="), 15)
+            self.assertEqual(_parse_int(flags, "-XX:SurvivorRatio="), 32)
+            self.assertFalse(any(f.startswith("-XX:G1PeriodicGCInterval=") for f in flags))
+            self.assertFalse(any(f.startswith("-XX:MinHeapFreeRatio=") for f in flags))
+            self.assertFalse(any(f.startswith("-XX:MaxHeapFreeRatio=") for f in flags))
+            self.assertIn("-XX:ReservedCodeCacheSize=768m", flags)
+            self.assertIn("-XX:MetaspaceSize=768m", flags)
+            self.assertIn("-XX:AOTMode=off", flags)
+            self.assertNotIn("-XX:+UseCompactObjectHeaders", flags)
+            self.assertIn("-XX:MaxDirectMemorySize=2G", flags)
+            self.assertIn("-Dio.netty.allocator.maxOrder=9", flags)
+            self.assertIn("-Dio.netty.allocator.numDirectArenas=4", flags)
+            self.assertIn("-Dio.netty.allocator.useCacheForAllThreads=false", flags)
+            self.assertIn("-Dio.netty.transport.noNative=true", flags)
+            self.assertIn("-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M", flags)
 
     def test_client_g1_avoids_remark_shrink_vs_ihop_thrash(self):
         flags = jvm_flags.client_args(major=25)
@@ -65,14 +124,15 @@ class JvmFlagsTests(unittest.TestCase):
         self.assertIn("-Dio.netty.transport.noNative=true", flags)
 
     def test_java_21_omits_aot_mode_off(self):
-        self.assertNotIn("-XX:AOTMode=off", jvm_flags.server_args("g1", 2, 8, major=21))
+        self.assertNotIn("-XX:AOTMode=off", jvm_flags.server_args("g1", 8, 8, major=21))
+        self.assertNotIn("-XX:AOTMode=off", jvm_flags.server_args("zgc", 8, 12, major=21))
         self.assertNotIn("-XX:AOTMode=off", jvm_flags.client_args(major=21))
 
     def test_defaults_follow_platform_java_major(self):
-        import json
         platform = json.loads((Path(__file__).resolve().parent / "platform.json").read_text(encoding="utf-8"))
         self.assertEqual(jvm_flags.DEFAULT_JAVA_MAJOR, int(platform["java"]))
-        self.assertIn("-XX:AOTMode=off", jvm_flags.server_args("g1", 2, 8))
+        self.assertIn("-XX:AOTMode=off", jvm_flags.server_args("zgc", 8, 12))
+        self.assertIn("-XX:AOTMode=off", jvm_flags.server_args("g1", 10, 10))
         self.assertIn("-XX:AOTMode=off", jvm_flags.client_args())
 
     def test_server_loader_refreshes_outdated_managed_jvm_args_preserving_heap(self):
@@ -87,23 +147,32 @@ class JvmFlagsTests(unittest.TestCase):
             updated = jvm.read_text(encoding="utf-8")
             self.assertIn("-Xms4G\n", updated)
             self.assertIn("-Xmx12G\n", updated)
-            self.assertIn("-XX:MinHeapFreeRatio=30\n", updated)
-            self.assertIn("-XX:MaxHeapFreeRatio=80\n", updated)
+            self.assertIn("-XX:+UseZGC\n", updated)
+            self.assertIn("-XX:SoftMaxHeapSize=10G\n", updated)
+            self.assertIn("-XX:+AlwaysPreTouch\n", updated)
             self.assertIn("-XX:MetaspaceSize=768m\n", updated)
             self.assertIn("-XX:ReservedCodeCacheSize=768m\n", updated)
             self.assertIn("-Dio.netty.transport.noNative=true\n", updated)
             self.assertIn("-XX:AOTMode=off\n", updated)
+            self.assertNotIn("-XX:G1PeriodicGCInterval=", updated)
 
-    def test_server_loader_new_file_defaults_to_6g_xms(self):
+    def test_server_loader_new_file_defaults_to_zgc_and_tuned_server_properties(self):
         with tempfile.TemporaryDirectory() as tmp:
             target = Path(tmp)
             server_loader.write_server_files(target, None, None, major=25)
             created = (target / "user_jvm_args.txt").read_text(encoding="utf-8")
-            self.assertIn("-Xms6G\n", created)
-            self.assertIn("-Xmx8G\n", created)
-            self.assertIn("-XX:MinHeapFreeRatio=30\n", created)
-            self.assertIn("-XX:MaxHeapFreeRatio=80\n", created)
+            self.assertIn("-Xms8G\n", created)
+            self.assertIn("-Xmx12G\n", created)
+            self.assertIn("-XX:+UseZGC\n", created)
+            self.assertIn("-XX:SoftMaxHeapSize=10G\n", created)
+            self.assertIn("-XX:+AlwaysPreTouch\n", created)
             self.assertIn("-Dio.netty.transport.noNative=true\n", created)
+
+            props = (target / "server.properties").read_text(encoding="utf-8")
+            self.assertIn("view-distance=12\n", props)
+            self.assertIn("simulation-distance=8\n", props)
+            self.assertIn("region-file-compression=lz4\n", props)
+            self.assertIn("sync-chunk-writes=false\n", props)
 
     def test_server_loader_never_overwrites_custom_jvm_args(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -113,6 +182,20 @@ class JvmFlagsTests(unittest.TestCase):
             jvm.write_text(custom, encoding="utf-8")
             server_loader.write_server_files(target, None, None, major=25)
             self.assertEqual(jvm.read_text(encoding="utf-8"), custom)
+
+    def test_live_jdk25_accepts_zgc_and_g1fixed_with_zero_warnings(self):
+        java = _find_java25()
+        if not java:
+            self.skipTest("Java 25 executable not available in test environment")
+        with tempfile.TemporaryDirectory() as tmp:
+            for profile, xms, xmx in (("zgc", 8, 12), ("g1fixed", 10, 10)):
+                flags = [f for f in jvm_flags.server_args(profile, xms, xmx, major=25) if not f.startswith("-Xlog:")]
+                proc = subprocess.run([java, *flags, "-version"], cwd=tmp, capture_output=True, text=True, timeout=30)
+                combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
+                self.assertEqual(proc.returncode, 0, f"{profile} failed: {combined}")
+                self.assertNotIn("warning", combined.lower(), f"{profile} emitted warning: {combined}")
+                self.assertNotIn("deprecated", combined.lower(), f"{profile} emitted deprecated: {combined}")
+                self.assertNotIn("unrecognized", combined.lower(), f"{profile} emitted unrecognized: {combined}")
 
 
 if __name__ == "__main__":
