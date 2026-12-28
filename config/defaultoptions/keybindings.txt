@@ -5,7 +5,7 @@ key_key.nourished.openDietScreen:key.keyboard.j
 key_key.wands.wand_menu:key.keyboard.grave.accent
 key_key.pointblack.firemode:key.keyboard.comma
 key_key.pointblack.scope_switch:key.keyboard.period
-key_key.mute_microphone:key.keyboard.unknown
+key_key.mute_microphone:key.keyboard.m:SHIFT
 key_key.disable_voice_chat:key.keyboard.unknown
 key_key.voice_chat_group:key.keyboard.unknown
 key_key.hide_icons:key.keyboard.unknown
@@ -93,7 +93,7 @@ key_key.irons_spellbooks.spell_wheel:key.keyboard.r:ALT
 key_quark.keybind.variant_selector:key.keyboard.r:CONTROL
 key_key.ad_astra.open_radio:key.keyboard.semicolon
 key_iris.keybind.reload:key.keyboard.unknown
-key_key.voice_chat:key.keyboard.unknown
+key_key.voice_chat:key.keyboard.v
 key_supplementaries.keybind.quiver:key.keyboard.v:CONTROL
 key_key.ad_astra.toggle_suit_flight:key.keyboard.f:ALT
 key_keybind.ironjetpacks.engine:key.keyboard.e:ALT
@@ -254,3 +254,5 @@ key_key.advanced_ae.quantum_auto_stock_upgrade:key.keyboard.period:CONTROL
 key_key.advanced_ae.portable_workbench:key.keyboard.b:CONTROL
 key_key.advanced_ae.pick_craft:key.keyboard.n:ALT
 key_iris.keybind.toggleShaders:key.keyboard.f8
+key_key.voicespells.toggle_listening:key.keyboard.unknown
+key_key.ae2lt.dash:key.keyboard.b:SHIFT

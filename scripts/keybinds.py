@@ -27,8 +27,11 @@ OVERRIDES = {
     "key_quark.keybind.variant_selector": "key.keyboard.r:CONTROL",
     "key_key.ad_astra.open_radio": "key.keyboard.semicolon",
     "key_iris.keybind.reload": U,  # also available in the shader pack screen
-    # V: Iron's Spellbooks keeps cast on V; easy_villagers.pick_up holds Alt+V
-    "key_key.voice_chat": U,
+    # V: Simple Voice Chat GUI keeps V (Iron's Spellbooks cast is on Alt+X; easy_villagers.pick_up holds Alt+V)
+    "key_key.voice_chat": "key.keyboard.v",
+    "key_key.mute_microphone": "key.keyboard.m:SHIFT",
+    "key_key.voicespells.toggle_listening": U,
+    "key_key.ae2lt.dash": "key.keyboard.b:SHIFT",
     "key_supplementaries.keybind.quiver": "key.keyboard.v:CONTROL",
     "key_key.ad_astra.toggle_suit_flight": "key.keyboard.f:ALT",
     "key_keybind.ironjetpacks.engine": "key.keyboard.e:ALT",
@@ -178,6 +181,7 @@ OVERRIDES = {
 
 # Tooltip, documentation, modifier, building tool, and vehicle dismount keys that must never be unbound.
 ESSENTIAL_KEYS = (
+    "key_key.voice_chat",
     "key_key.mekanism.details",
     "key_key.mekanism.description",
     "key_key.mekanism.module_tweaker",
