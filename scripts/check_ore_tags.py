@@ -29,6 +29,10 @@ NAME_VARIANT_HINTS = (
     ("netherrack", ("netherrack_", "nether_")),
     ("end_stone", ("end_stone_", "endstone_")),
 )
+# Upstream single-block ores intentionally tagged in both stone and deepslate that are not unified by Almost Unified.
+KNOWN_UPSTREAM_DUAL_GROUND_ORES = frozenset({
+    "forbidden_arcanus:stella_arcanum",
+})
 
 
 def _extract_block_ids(raw_bytes: bytes) -> tuple[bool, set[str]]:
@@ -138,6 +142,8 @@ def find_conflicts(mods_dir: Path | None = None, kubejs_data_dir: Path | None = 
     for block_id in sorted(block_variants):
         variants = sorted(block_variants[block_id])
         if len(variants) > 1:
+            if block_id in KNOWN_UPSTREAM_DUAL_GROUND_ORES:
+                continue
             detail = ", ".join(
                 f"c:ores_in_ground/{v} ({', '.join(sorted(block_variants[block_id][v]))})"
                 for v in variants

@@ -569,6 +569,15 @@ class ValidatorHardeningTests(unittest.TestCase):
             self.assertEqual(len(mismatches), 1)
             self.assertIn("deepslate_cobalt_ore", mismatches[0])
 
+            # Known upstream dual-ground ores (not unified by Almost Unified) are allowlisted.
+            (tag_dir / "stone.json").write_text(
+                '{"replace":true,"values":["forbidden_arcanus:stella_arcanum"]}', encoding="utf-8"
+            )
+            (tag_dir / "deepslate.json").write_text(
+                '{"replace":true,"values":["forbidden_arcanus:stella_arcanum"]}', encoding="utf-8"
+            )
+            self.assertEqual(check_ore_tags.find_conflicts(mods_dir=None, kubejs_data_dir=root / "kubejs" / "data"), [])
+
     def test_validate_ages_catches_fallback_rows_unmapped_dims_and_log_regressions(self):
         with tempfile.TemporaryDirectory() as d:
             root = Path(d)
