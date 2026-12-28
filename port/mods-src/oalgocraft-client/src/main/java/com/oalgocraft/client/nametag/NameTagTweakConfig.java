@@ -1,0 +1,178 @@
+package com.oalgocraft.client.nametag;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Locale;
+import java.util.Properties;
+import net.neoforged.fml.loading.FMLPaths;
+
+public final class NameTagTweakConfig {
+    private static final String FILE_NAME = "oalgo-nametag-tweak.properties";
+    private static final long RELOAD_CHECK_MS = 2000L;
+
+    public static volatile float scale = 0.62f;
+    public static volatile float backgroundOpacity = 0.0f;
+    public static volatile boolean dropShadow = true;
+    public static volatile boolean vrcPillStyle = true;
+    public static volatile boolean vrcVoiceIcon = true;
+    public static volatile float voiceIconOffsetX = 7.2f;
+    public static volatile float pillOffsetY = 0.0f;
+    public static volatile boolean showInMenu = true;
+    public static volatile boolean showSelfNameTag = true;
+    public static volatile UiTheme uiTheme = UiTheme.VRCHAT;
+    public static volatile TextColorPreset textColor = TextColorPreset.THEME;
+    public static volatile float plateOpacity = 1.0f;
+
+    private static volatile Path testConfigDirOverride = null;
+    private static volatile long lastCheckMs = 0L;
+    private static volatile long lastModifiedMs = -1L;
+
+    private NameTagTweakConfig() {}
+
+    static void setConfigDirForTest(Path dir) {
+        testConfigDirOverride = dir;
+        lastCheckMs = 0L;
+        lastModifiedMs = -1L;
+    }
+
+    public static void load() {
+        Path path = configPath();
+        if (path == null) return;
+        try {
+            if (!Files.isRegularFile(path)) {
+                save();
+                return;
+            }
+            readFile(path);
+        } catch (IOException ignored) {}
+    }
+
+    public static void maybeReload() {
+        long now = System.currentTimeMillis();
+        if (now - lastCheckMs < RELOAD_CHECK_MS) return;
+        lastCheckMs = now;
+        Path path = configPath();
+        if (path == null) return;
+        try {
+            if (!Files.isRegularFile(path)) return;
+            long mod = Files.getLastModifiedTime(path).toMillis();
+            if (mod != lastModifiedMs) readFile(path);
+        } catch (IOException ignored) {}
+    }
+
+    public static int effectiveTextRgb() {
+        TextColorPreset p = textColor;
+        return p.rgb >= 0 ? p.rgb : uiTheme.defaultTextRgb;
+    }
+
+    public static int resolveTextArgb(int originalArgb) {
+        int alpha = originalArgb & 0xFF000000;
+        TextColorPreset p = textColor;
+        if (p != TextColorPreset.THEME) {
+            return alpha | p.rgb;
+        }
+        if ((originalArgb & 0x00FFFFFF) == 0x00FFFFFF) {
+            return alpha | uiTheme.defaultTextRgb;
+        }
+        return originalArgb;
+    }
+
+    public static int plateTintArgb(float alphaMultiplier) {
+        float clampedOpacity = Math.max(0.30f, Math.min(1.00f, plateOpacity));
+        int a = Math.max(0, Math.min(255, Math.round(clampedOpacity * alphaMultiplier * 255.0f)));
+        return (a << 24) | 0x00FFFFFF;
+    }
+
+    public static void resetDefaults() {
+        scale = 0.62f;
+        backgroundOpacity = 0.0f;
+        dropShadow = true;
+        vrcPillStyle = true;
+        vrcVoiceIcon = true;
+        voiceIconOffsetX = 7.2f;
+        pillOffsetY = 0.0f;
+        showInMenu = true;
+        showSelfNameTag = true;
+        uiTheme = UiTheme.VRCHAT;
+        textColor = TextColorPreset.THEME;
+        plateOpacity = 1.0f;
+        save();
+    }
+
+    public static void save() {
+        Path path = configPath();
+        if (path == null) return;
+        try {
+            Files.createDirectories(path.getParent());
+            String content = String.join("\n",
+                "# Configurazione locale OalgoCraft HUD & NameTag Themes",
+                "# Modificabile dal menu ESC -> Opzioni -> icona sotto Distant Horizons!",
+                "uiTheme=" + uiTheme.key,
+                "textColor=" + textColor.key,
+                "plateOpacity=" + fmt(plateOpacity),
+                "scale=" + fmt(scale),
+                "backgroundOpacity=" + fmt(backgroundOpacity),
+                "dropShadow=" + dropShadow,
+                "vrcPillStyle=" + vrcPillStyle,
+                "vrcVoiceIcon=" + vrcVoiceIcon,
+                "voiceIconOffsetX=" + fmt(voiceIconOffsetX),
+                "pillOffsetY=" + fmt(pillOffsetY),
+                "showInMenu=" + showInMenu,
+                "showSelfNameTag=" + showSelfNameTag,
+                ""
+            );
+            Files.writeString(path, content, StandardCharsets.UTF_8);
+            lastModifiedMs = Files.getLastModifiedTime(path).toMillis();
+            lastCheckMs = System.currentTimeMillis();
+        } catch (IOException ignored) {}
+    }
+
+    private static String fmt(float v) { return String.format(Locale.ROOT, "%.2f", v); }
+
+    private static Path configPath() {
+        Path override = testConfigDirOverride;
+        if (override != null) return override.resolve(FILE_NAME);
+        try {
+            Path cfgDir = FMLPaths.CONFIGDIR.get();
+            return cfgDir != null ? cfgDir.resolve(FILE_NAME) : null;
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static void readFile(Path path) throws IOException {
+        Properties props = new Properties();
+        try (InputStream in = Files.newInputStream(path)) { props.load(in); }
+        uiTheme = UiTheme.fromKey(props.getProperty("uiTheme"));
+        textColor = TextColorPreset.fromKey(props.getProperty("textColor"));
+        plateOpacity = clampFloat(props.getProperty("plateOpacity"), 1.0f, 0.30f, 1.00f);
+        scale = clampFloat(props.getProperty("scale"), 0.62f, 0.25f, 1.50f);
+        backgroundOpacity = clampFloat(props.getProperty("backgroundOpacity"), 0.0f, 0.0f, 1.0f);
+        dropShadow = parseBool(props.getProperty("dropShadow"), true);
+        vrcPillStyle = parseBool(props.getProperty("vrcPillStyle"), true);
+        vrcVoiceIcon = parseBool(props.getProperty("vrcVoiceIcon"), true);
+        voiceIconOffsetX = clampFloat(props.getProperty("voiceIconOffsetX"), 7.2f, -4.0f, 18.0f);
+        pillOffsetY = clampFloat(props.getProperty("pillOffsetY"), 0.0f, -8.0f, 8.0f);
+        showInMenu = parseBool(props.getProperty("showInMenu"), true);
+        showSelfNameTag = parseBool(props.getProperty("showSelfNameTag"), true);
+        lastModifiedMs = Files.getLastModifiedTime(path).toMillis();
+        lastCheckMs = System.currentTimeMillis();
+    }
+
+    private static boolean parseBool(String raw, boolean fallback) {
+        return raw == null ? fallback : Boolean.parseBoolean(raw.trim());
+    }
+
+    private static float clampFloat(String raw, float fallback, float min, float max) {
+        if (raw == null || raw.isBlank()) return fallback;
+        try {
+            float v = Float.parseFloat(raw.trim());
+            return Float.isFinite(v) ? Math.max(min, Math.min(max, v)) : fallback;
+        } catch (NumberFormatException ignored) {
+            return fallback;
+        }
+    }
+}
