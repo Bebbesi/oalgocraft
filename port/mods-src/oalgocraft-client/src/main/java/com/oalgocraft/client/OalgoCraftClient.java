@@ -3,6 +3,7 @@ package com.oalgocraft.client;
 import com.oalgocraft.client.adastra.AdAstraModels;
 import com.oalgocraft.client.ctl.OalgoControlServer;
 import com.oalgocraft.client.ui.IpnConfigSanitizer;
+import com.oalgocraft.client.ui.JourneyMapTimeMigration;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
@@ -21,6 +22,7 @@ public final class OalgoCraftClient {
 
     public OalgoCraftClient(IEventBus modBus) {
         IpnConfigSanitizer.sanitizeDefault();
+        JourneyMapTimeMigration.migrateDefault();
         com.oalgocraft.client.nametag.NameTagTweakConfig.load();
         com.oalgocraft.client.adastra.SpaceSuitLayer.register(modBus);
         VoskNatives.prepare();   // before Iron's Spells: Incantation loads its speech engine
