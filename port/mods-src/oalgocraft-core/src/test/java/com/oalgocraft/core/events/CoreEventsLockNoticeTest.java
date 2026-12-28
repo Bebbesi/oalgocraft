@@ -213,6 +213,12 @@ final class CoreEventsLockNoticeTest {
                 "FakePlayer must not pollute LAST_LOCK_NOTICE_NS");
     }
 
+    @Test
+    void ageLockItemOverloadShortCircuitsNullAndAirWithoutStackAllocation() {
+        assertEquals(0, AgeLock.requiredAge(null, (net.minecraft.world.item.Item) null));
+        assertEquals(0, AgeLock.requiredAge(null, Items.AIR));
+    }
+
     private static Unsafe unsafe() throws Exception {
         Field f = Unsafe.class.getDeclaredField("theUnsafe");
         f.setAccessible(true);

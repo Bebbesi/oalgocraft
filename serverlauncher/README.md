@@ -13,8 +13,9 @@ Windows desktop server manager for **OalgoCraft** (**Minecraft `26.4`**, **NeoFo
   - **5 customizable RCON `/say` restart broadcast message slots:** `5 min`, `1 min`, `30 sec`, `10 sec`, and `Restarting now`, sent in-game before saving the world and restarting.
   - Compact Watchdog status card also remains visible on **Overview**.
 - **Live Mod Search bar on `MODS & WORLDS`:** Case-insensitive real-time filename filtering across installed server JARs, with a Clear button and live match counter.
-- **Tuned G1GC + Netty flags & `-XX:AOTMode=off`:**
-  - Writes `-Xms2G` + configured `-Xmx` (`2–128G`, `8G` minimum, `12G` recommended) to `user_jvm_args.txt` while preserving leading comment headers (such as `scripts/server_loader.py`'s managed header) and the pack's G1GC, Netty arena, and read-timeout flags.
+- **JDK 25 Generational ZGC + Netty flags, tuned `server.properties`, & `-XX:AOTMode=off`:**
+  - Defaults to JDK 25 Generational ZGC (`-Xms8G -Xmx12G -XX:SoftMaxHeapSize=10G -XX:+AlwaysPreTouch -XX:+UseCompactObjectHeaders`) for sub-millisecond STW pauses (eliminating 370+ ms G1 Remark pauses) and fixed-heap `-Xms == -Xmx` when running tuned G1GC (`2–128G`, `8G` minimum, `12G` recommended), while preserving leading comment headers and all custom flags in `user_jvm_args.txt`.
+  - Seeds missing `server.properties` with pack performance defaults (`view-distance=12`, `simulation-distance=8`, `region-file-compression=lz4`, `sync-chunk-writes=false`) without ever overwriting existing owner configs.
   - `AotCacheService` explicitly passes **`-XX:AOTMode=off`** on Java 25+ by default (Project Leyden AOT is strictly opt-in via `OALGO_ENABLE_AOT=1` to prevent `JDK-8397398` C2 `SIGSEGV` crashes during NeoForge 26.4 dynamic class unloading), keeping `.oalgo-aot/` empty.
   - Automatically adds `--enable-native-access=ALL-UNNAMED` on Java 25+.
 - **`Mekanism*` config & world safety:** Pack updates preserve `world/`, `server.properties`, `ops.json`, `whitelist.json`, `banned-*.json`, and live server `Mekanism*` configs (`0` unwanted `.bak` overwrites).
@@ -34,7 +35,7 @@ Windows desktop server manager for **OalgoCraft** (**Minecraft `26.4`**, **NeoFo
 | **Server** | OalgoCraft pack installation & updates (via `scripts/server_loader.py` when run inside a repo clone), EULA acceptance, interactive server console (stdin or external RCON attach; leading `/` is stripped), and the full **Watchdog & 5-slot RCON restart message** configuration panel. |
 | **Giocatori (Players)** | Live online player list with click-to-run admin actions (Kick, Ban, Pardon, Heal, Feed, Clear Effects, Kill, XP, Gamemode, OP, TP Spawn, Clear Inv, Whisper). |
 | **Mods & Worlds** | Searchable `mods/*.jar` browser, Add/Remove `.jar`, world selector, and full ZIP server backup & restore (uses Windows Restart Manager to detect external `session.lock` handles safely). |
-| **Settings** | Java 25 executable auto-discovery, `-Xms2G` / `-Xmx` memory allocation (`2–128 GB`, `8 GB` minimum / `12 GB` recommended), and GPUCraft CUDA driver/toolkit diagnostics and mod installer. |
+| **Settings** | Java 25 executable auto-discovery, JDK 25 ZGC / fixed-heap G1 memory allocation (`2–128 GB`, `8 GB` minimum / `12 GB` recommended), and GPUCraft CUDA driver/toolkit diagnostics and mod installer. |
 
 ---
 

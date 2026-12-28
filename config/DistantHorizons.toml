@@ -848,7 +848,7 @@ _version = 6
 	[common.multiThreading]
 		#
 		# How many threads should be used by Distant Horizons?
-		numberOfThreads = 4
+		numberOfThreads = 3
 		#
 		# A value between 1.0 and 0.0 that represents the percentage 
 		# of time each thread can run before going idle. 
@@ -856,7 +856,7 @@ _version = 6
 		# This can be used to reduce CPU usage if the thread count 
 		# is already set to 1 for the given option, or more finely 
 		# tune CPU performance.
-		threadRunTimeRatio = "0.75"
+		threadRunTimeRatio = "0.6"
 		#
 		# What Java thread priority should DH's primary thread pools run with? 
 		# 
@@ -975,7 +975,7 @@ _version = 6
 	#
 	# How many LOD generation requests per second should a client send? 
 	# Also limits the number of client requests allowed to stay in the server's queue.
-	generationRequestRateLimit = 80
+	generationRequestRateLimit = 40
 	#
 	# Defines the distance allowed to generate around the player.
 	maxGenerationRequestDistance = 384
@@ -991,7 +991,7 @@ _version = 6
 	#
 	# How many LOD sync requests per second should a client send? 
 	# Also limits the amount of player's requests allowed to stay in the server's queue.
-	syncOnLoadRateLimit = 100
+	syncOnLoadRateLimit = 60
 	#
 	# Defines the distance allowed to be synchronized around the player. 
 	# Should be the same or larger than maxGenerationRequestDistance in most cases.
@@ -1008,4 +1008,4 @@ _version = 6
 	# Enables adaptive transfer speed based on client performance.
 	# If true, DH will automatically adjust transfer rate to minimize connection lag.
 	# If false, transfer speed will remain fixed.
-	enableAdaptiveTransferSpeed = false
+	enableAdaptiveTransferSpeed = true

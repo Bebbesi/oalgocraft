@@ -269,4 +269,26 @@ class AgeLootBalancerTest {
         assertEquals(1, parsed.fallbackPoolForAge(1).getFirst().minCount());
         assertEquals(3, parsed.fallbackPoolForAge(1).getFirst().maxCount());
     }
+
+    @Test
+    void directGuardPathFastPathMatchesSingleAndMultiSlashEdgeCases() {
+        assertFalse(AgeLootBalancer.isDirectGuardedPath(null));
+        assertFalse(AgeLootBalancer.isDirectGuardedPath(""));
+        assertFalse(AgeLootBalancer.isDirectGuardedPath("chests"));
+        assertFalse(AgeLootBalancer.isDirectGuardedPath("vault"));
+        assertFalse(AgeLootBalancer.isDirectGuardedPath("archaeology"));
+        assertFalse(AgeLootBalancer.isDirectGuardedPath("blocks/stone"));
+        assertFalse(AgeLootBalancer.isDirectGuardedPath("entities/zombie"));
+        assertFalse(AgeLootBalancer.isDirectGuardedPath("gameplay/fishing"));
+        assertFalse(AgeLootBalancer.isDirectGuardedPath("gameplay/hero_of_the_village/armorer_gift"));
+
+        assertTrue(AgeLootBalancer.isDirectGuardedPath("chests/simple_dungeon"));
+        assertTrue(AgeLootBalancer.isDirectGuardedPath("archaeology/trail_ruins_common"));
+        assertTrue(AgeLootBalancer.isDirectGuardedPath("vault/ominous"));
+        assertTrue(AgeLootBalancer.isDirectGuardedPath("gameplay/vault"));
+        assertTrue(AgeLootBalancer.isDirectGuardedPath("gameplay/vault_ominous"));
+        assertTrue(AgeLootBalancer.isDirectGuardedPath("mod/chests/tower"));
+        assertTrue(AgeLootBalancer.isDirectGuardedPath("mod/archaeology/ruins"));
+        assertTrue(AgeLootBalancer.isDirectGuardedPath("mod/vault/chamber"));
+    }
 }

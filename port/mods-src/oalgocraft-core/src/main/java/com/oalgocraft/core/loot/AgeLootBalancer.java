@@ -47,10 +47,10 @@ import java.util.Set;
 public final class AgeLootBalancer {
     private static final double PLAYER_SEARCH_RADIUS = 64.0;
     private static final int MAX_CONTAINER_DEPTH = 4;
-    private static final ThreadLocal<Boolean> BYPASS_DIRECT_GUARD = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> BYPASS_DIRECT_GUARD = new ThreadLocal<>();
 
     public static boolean enterDirectBypass() {
-        boolean prev = Boolean.TRUE.equals(BYPASS_DIRECT_GUARD.get());
+        boolean prev = Boolean.TRUE == BYPASS_DIRECT_GUARD.get();
         BYPASS_DIRECT_GUARD.set(Boolean.TRUE);
         return prev;
     }
@@ -64,7 +64,7 @@ public final class AgeLootBalancer {
     }
 
     public static boolean isDirectBypassed() {
-        return Boolean.TRUE.equals(BYPASS_DIRECT_GUARD.get());
+        return Boolean.TRUE == BYPASS_DIRECT_GUARD.get();
     }
 
     /** Pure-Java representation of a loot stack for deterministic unit testing without MC bootstrap. */
@@ -140,12 +140,30 @@ public final class AgeLootBalancer {
     /** Zero-alloc path check for direct {@code getRandomItems} callers. */
     public static boolean isDirectGuardedPath(String path) {
         if (path == null || path.isEmpty()) return false;
-        return path.startsWith("chests/")
-                || path.contains("/chests/")
-                || path.startsWith("archaeology/")
+        int firstSlash = path.indexOf('/');
+        if (firstSlash < 0) return false;
+        switch (path.charAt(0)) {
+            case 'c':
+                if (path.startsWith("chests/")) return true;
+                break;
+            case 'a':
+                if (path.startsWith("archaeology/")) return true;
+                break;
+            case 'v':
+                if (path.startsWith("vault/")) return true;
+                break;
+            case 'g':
+                if (path.startsWith("gameplay/vault")) return true;
+                break;
+            default:
+                break;
+        }
+        // Any nested "/chests/", "/archaeology/", or "/vault/" requires a second slash.
+        if (path.indexOf('/', firstSlash + 1) < 0) {
+            return false;
+        }
+        return path.contains("/chests/")
                 || path.contains("/archaeology/")
-                || path.startsWith("gameplay/vault")
-                || path.startsWith("vault/")
                 || path.contains("/vault/");
     }
 

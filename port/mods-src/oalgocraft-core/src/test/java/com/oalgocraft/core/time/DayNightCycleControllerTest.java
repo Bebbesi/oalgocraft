@@ -6,6 +6,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 final class DayNightCycleControllerTest {
@@ -45,6 +46,19 @@ final class DayNightCycleControllerTest {
         assertTrue(Float.isNaN(DayNightCycleController.resolveDesiredRate(enabled, 12_000L, 1.0F, false, false, false, true)));
         assertTrue(Float.isNaN(DayNightCycleController.resolveDesiredRate(disabled, 0L, DayNightCycleConfig.DEFAULT_DAY_RATE, true, true, true, true)));
         assertTrue(Float.isNaN(DayNightCycleController.resolveDesiredRate(disabled, 0L, DayNightCycleConfig.DEFAULT_DAY_RATE, false, false, true, true)));
+    }
+
+    @Test
+    void shouldSkipSyncOnlyWhenDisabledAndSettled() {
+        DayNightCycleConfig enabled = DayNightCycleConfig.defaults();
+        DayNightCycleConfig disabled = new DayNightCycleConfig(false, 0.5F, 3.0F, 12_000, 24_000);
+
+        assertTrue(DayNightCycleController.shouldSkipSync(null, false, false));
+        assertTrue(DayNightCycleController.shouldSkipSync(disabled, false, false));
+        assertFalse(DayNightCycleController.shouldSkipSync(disabled, true, false));
+        assertFalse(DayNightCycleController.shouldSkipSync(disabled, false, true));
+        assertFalse(DayNightCycleController.shouldSkipSync(enabled, false, false));
+        assertFalse(DayNightCycleController.shouldSkipSync(enabled, true, false));
     }
 
     @Test

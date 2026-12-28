@@ -23,7 +23,7 @@
 		#A value of 1 means every tick
 		# Default: 1
 		# Range: > 1
-		ultimate = 1
+		ultimate = 2
 
 	[item_pipe.amount]
 		#The amount of items transferred

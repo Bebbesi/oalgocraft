@@ -10,7 +10,7 @@
 	# 
 	# Whether to log actions such as adding rules or deny list entries.
 	# You may wish to disable this if you've added many such entries.
-	logStartupActivity = true
+	logStartupActivity = false
 	# 
 	# Internal use to record what version the config file was first written with.
 	configVersion = 2
@@ -252,7 +252,7 @@
 			# 
 			# Ticks between collection checks when this is the highest upgrade tier.
 			# Collection is idle when items have not been collected within the last idleSpeed interval.
-			idleSpeed = 20
+			idleSpeed = 40
 
 		[Upgrades.Magnet.Level2]
 			enableUpgrade = true
@@ -265,7 +265,7 @@
 			# 
 			# Ticks between collection checks when this is the highest upgrade tier.
 			# Collection is idle when items have not been collected within the last idleSpeed interval.
-			idleSpeed = 20
+			idleSpeed = 40
 
 		[Upgrades.Magnet.Level3]
 			enableUpgrade = true
@@ -274,11 +274,11 @@
 			range = [8, 3, 0]
 			# 
 			# Ticks between active collection when this is the highest upgrade tier.
-			activeSpeed = 5
+			activeSpeed = 10
 			# 
 			# Ticks between collection checks when this is the highest upgrade tier.
 			# Collection is idle when items have not been collected within the last idleSpeed interval.
-			idleSpeed = 20
+			idleSpeed = 40
 
 	# Restricts capacity of drawer to one stack.
 	[Upgrades.OneStack]

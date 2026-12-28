@@ -1083,7 +1083,7 @@ public sealed class MainForm : Form
         javaActions.Controls.Add(inspect);
         runtime.Controls.Add(javaActions);
 
-        var (_, memory) = AddCard(stack, "Memory allocation", "This writes -Xms and -Xmx into user_jvm_args.txt; the pack's G1 and timeout flags stay. OalgoCraft needs at least 8 GB.", 160);
+        var (_, memory) = AddCard(stack, "Memory allocation", "Writes tuned -Xms/-Xmx (and SoftMaxHeapSize for JDK 25 ZGC) into user_jvm_args.txt; pack GC and timeout flags stay. 8 GB min, 12 GB recommended.", 160);
         var heapRow = new BufferedFlowLayoutPanel { Width = 900, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 4, 0, 0) };
         var heapLabel = MakeLabel("Maximum server heap", 9.5f, FontStyle.Regular, PrimaryText);
         heapLabel.Width = 190; heapLabel.Padding = new Padding(0, 10, 0, 0);
@@ -1610,6 +1610,7 @@ public sealed class MainForm : Form
             var runtime = NvidiaToolkitDetector.Detect(refresh: true);
             string? cudaBin = runtime.SupportedForGpuCraft ? runtime.BinDirectory : null;
             _heapGigabytes = Math.Clamp(_heapBox is not null ? (int)_heapBox.Value : _settings.HeapGigabytes, 2, 128);
+            ServerFilesService.EnsureDefaultServerProperties(directory);
             ServerFilesService.SetHeap(directory, _heapGigabytes);
             SaveCurrentSettings();
             _serverStartedAt = DateTime.Now;

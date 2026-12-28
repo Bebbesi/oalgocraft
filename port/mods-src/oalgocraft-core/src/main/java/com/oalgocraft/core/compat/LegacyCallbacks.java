@@ -25,6 +25,9 @@ public final class LegacyCallbacks {
 
     /** Tells the block at {@code pos} that the block entity at {@code neighbor} changed. */
     public static void neighborChange(BlockState state, LevelReader level, BlockPos pos, BlockPos neighbor) {
+        if (state.isAir()) {
+            return;
+        }
         Block block = state.getBlock();
         MethodHandle handle = NEIGHBOR_CHANGE.get(block.getClass()).handle();
         if (handle != null) {

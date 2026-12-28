@@ -202,11 +202,11 @@
 	#Whether Servants would naturally attack Witches or Warlocks if owner wears a full a robe that renders the former two neutral, Default: false
 	variousRobeWitch = false
 	#Servants, when on staying mode, will load chunks around it, Default: true
-	stayingServantChunkLoad = true
+	stayingServantChunkLoad = false
 	#Servants, when on guarding mode, will load chunks around it, Default: true
-	guardingServantChunkLoad = true
+	guardingServantChunkLoad = false
 	#Servants, when on following mode, will load chunks around it, Default: true
-	followingServantChunkLoad = true
+	followingServantChunkLoad = false
 	#Whether Servants be equipped with Carved Pumpkins, which would allow Servants to not be affected by sunlight, Default: false
 	servantsCanWearPumpkin = false
 	#Whether Servants will always give their player Soul Energy upon killing, setting to false will cause them to only give if player wears Dark Robes, Necro Cape and Crown or full Black Iron or Dark Armor set, Default: true
@@ -306,7 +306,7 @@
 		#Whether Black Beasts gain buffs if total game time has gone long enough, Default: true
 		blackBeastDayStrength = true
 		#Whether Black Beasts chunk load areas around themselves and their target when hunting down with Taglock Kit, Default: true
-		blackBeastChunkLoad = true
+		blackBeastChunkLoad = false
 		#Whether owned Black Beasts drop Howling Soul, Default: true
 		blackBeastHowlingSoul = true
 		#Whether Trampler Servants when summoned as hostile will convert into their hostile counterpart, Default: true
@@ -456,9 +456,9 @@
 		#Whether Neollagers gain armor after training if their owner wears Ring of the Forge, if 'illagerServantWearArmor' is enabled, Default: true
 		illagerServantTrainArmor = true
 		#Whether Illagers chunk load areas around themselves and their target when hunting down with Taglock Kit, Default: true
-		illagerServantChunkLoadMark = true
+		illagerServantChunkLoadMark = false
 		#Whether Illagers chunk load areas around themselves and their raid position when raiding, Default: true
-		illagerServantChunkLoadRaid = true
+		illagerServantChunkLoadRaid = false
 		#Whether Mountaineers can climb up blocks like Spiders, Default: true
 		mountaineerClimb = true
 
@@ -790,57 +790,57 @@
 		#Spawn Weight for Web Spiders, Default: 40
 		# Default: 40
 		# Range: > 0
-		webSpiderSpawnWeight = 40
+		webSpiderSpawnWeight = 25
 		#Spawn minimum group count for Web Spiders, Default: 4
 		# Default: 4
 		# Range: > 1
-		webSpiderSpawnMinCount = 4
+		webSpiderSpawnMinCount = 2
 		#Spawn maximum group count for Web Spiders, must be equal or higher than min count, Default: 4
 		# Default: 4
 		# Range: > 1
-		webSpiderSpawnMaxCount = 4
+		webSpiderSpawnMaxCount = 3
 
 	[Spawning."Icy Spider"]
 		#Spawn Weight for Icy Spiders, Default: 40
 		# Default: 40
 		# Range: > 0
-		icySpiderSpawnWeight = 40
+		icySpiderSpawnWeight = 25
 		#Spawn minimum group count for Icy Spiders, Default: 4
 		# Default: 4
 		# Range: > 1
-		icySpiderSpawnMinCount = 4
+		icySpiderSpawnMinCount = 2
 		#Spawn maximum group count for Icy Spiders, must be equal or higher than min count, Default: 4
 		# Default: 4
 		# Range: > 1
-		icySpiderSpawnMaxCount = 4
+		icySpiderSpawnMaxCount = 3
 
 	[Spawning.Frayed]
 		#Spawn Weight for Frayeds, Default: 80
 		# Default: 80
 		# Range: > 0
-		frayedSpawnWeight = 80
+		frayedSpawnWeight = 40
 		#Spawn minimum group count for Frayeds, Default: 4
 		# Default: 4
 		# Range: > 1
-		frayedSpawnMinCount = 4
+		frayedSpawnMinCount = 2
 		#Spawn maximum group count for Frayeds, must be equal or higher than min count, Default: 4
 		# Default: 4
 		# Range: > 1
-		frayedSpawnMaxCount = 4
+		frayedSpawnMaxCount = 3
 
 	[Spawning.Rattled]
 		#Spawn Weight for Rattleds, Default: 80
 		# Default: 80
 		# Range: > 0
-		rattledSpawnWeight = 80
+		rattledSpawnWeight = 40
 		#Spawn minimum group count for Rattleds, Default: 4
 		# Default: 4
 		# Range: > 1
-		rattledSpawnMinCount = 4
+		rattledSpawnMinCount = 2
 		#Spawn maximum group count for Rattleds, must be equal or higher than min count, Default: 4
 		# Default: 4
 		# Range: > 1
-		rattledSpawnMaxCount = 4
+		rattledSpawnMaxCount = 3
 
 	[Spawning.Necromancer]
 		#Spawn Weight for Necromancer, Default: 1

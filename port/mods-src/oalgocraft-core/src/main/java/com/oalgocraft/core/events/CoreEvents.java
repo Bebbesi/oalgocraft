@@ -82,13 +82,20 @@ public final class CoreEvents {
 
     private static final ConcurrentHashMap<UUID, Long> LAST_LOCK_NOTICE_NS = new ConcurrentHashMap<>();
 
+    private static final ResourceKey<Level> AGE16_DIMENSION =
+            ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age16"));
+    private static final Identifier SINGULARITY_CORE_ID =
+            Identifier.fromNamespaceAndPath("oalgocraft", "singularity_core");
+    private static final Identifier ENDER_GUARDIAN_ID =
+            Identifier.fromNamespaceAndPath("cataclysm", "ender_guardian");
+
     private static final Map<Integer, ResourceKey<Level>> ATTUNEMENT_DIMENSIONS = Map.of(
             7, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age07")),
             9, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age09")),
             13, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age13")),
             14, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age14")),
             15, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age15")),
-            16, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age16"))
+            16, AGE16_DIMENSION
     );
 
     private CoreEvents() {
@@ -177,7 +184,7 @@ public final class CoreEvents {
 
     @SubscribeEvent
     public static void onPlayerTick(PlayerTickEvent.Post event) {
-        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         // Picking up, carrying, and storing locked items in regular inventory/hotbar/offhand/chests/barrels/backpacks
         // is allowed; this scan only unequips locked wearables from Armor/Curios/Accessories slots back to regular
         // inventory (dropping only if full). Players are staggered by entity id so they are not all scanned on the same tick.
@@ -189,7 +196,7 @@ public final class CoreEvents {
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack held = player.getItemInHand(event.getHand());
-        if (isItem(held, "oalgocraft:singularity_catalyst")) {
+        if (isOalgoItem(held, "singularity_catalyst")) {
             summonFinalBoss(player, held, event);
             return;
         }
@@ -264,6 +271,11 @@ public final class CoreEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        com.oalgocraft.core.rules.ItemAges ages = RulesManager.server();
+        AgeRules rules = ages.rules();
+        if (player.isCreative() && rules.exemptCreative()) return;
+        int playerAge = AgeState.getAge(player);
+        if (playerAge >= rules.maxAge()) return;
         // Machines / anvils / workstations from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
         BlockState state = player.level().getBlockState(event.getPos());
         boolean interactiveStation = isInteractiveStation(state, player.level(), event.getPos());
@@ -273,12 +285,12 @@ public final class CoreEvents {
                 () -> isLockedBlockOrAnvilVariant(
                         anvil,
                         () -> {
-                            ItemStack blockItem = new ItemStack(state.getBlock().asItem());
-                            return !blockItem.isEmpty() && AgeLock.isLocked(player, blockItem);
+                            Item blockItem = state.getBlock().asItem();
+                            return blockItem != Items.AIR && ages.age(blockItem) > playerAge;
                         },
-                        () -> AgeLock.isLocked(player, new ItemStack(Items.ANVIL))
+                        () -> ages.age(Items.ANVIL) > playerAge
                 ),
-                () -> AgeLock.isLocked(player, player.getItemInHand(event.getHand())),
+                () -> ages.age(player.getItemInHand(event.getHand())) > playerAge,
                 player.isShiftKeyDown()
         );
         switch (action) {
@@ -292,15 +304,20 @@ public final class CoreEvents {
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onBlockPlace(BlockEvent.EntityPlaceEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
+        com.oalgocraft.core.rules.ItemAges ages = RulesManager.server();
+        AgeRules rules = ages.rules();
+        if (player.isCreative() && rules.exemptCreative()) return;
+        int playerAge = AgeState.getAge(player);
+        if (playerAge >= rules.maxAge()) return;
         BlockState placedState = event.getPlacedBlock();
         boolean anvil = isAnvilBlock(placedState);
         if (isLockedBlockOrAnvilVariant(
                 anvil,
                 () -> {
-                    ItemStack placed = new ItemStack(placedState.getBlock().asItem());
-                    return !placed.isEmpty() && AgeLock.isLocked(player, placed);
+                    Item placed = placedState.getBlock().asItem();
+                    return placed != Items.AIR && ages.age(placed) > playerAge;
                 },
-                () -> AgeLock.isLocked(player, new ItemStack(Items.ANVIL)))) {
+                () -> ages.age(Items.ANVIL) > playerAge)) {
             event.setCanceled(true);
             notifyLocked(player);
         }
@@ -319,7 +336,7 @@ public final class CoreEvents {
     public static void onContainerOpen(PlayerContainerEvent.Open event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         Item workstationItem = workstationItemForMenu(event.getContainer());
-        if (workstationItem != null && AgeLock.isLocked(player, new ItemStack(workstationItem))) {
+        if (workstationItem != null && AgeLock.isLocked(player, workstationItem)) {
             player.closeContainer();
             notifyLocked(player);
         }
@@ -418,9 +435,9 @@ public final class CoreEvents {
     @SubscribeEvent
     public static void onFinalBossDeath(LivingDeathEvent event) {
         Entity entity = event.getEntity();
-        if (entity.level().isClientSide() || !entity.level().dimension().identifier().toString().equals("oalgocraft:age16")) return;
-        if (!BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()).toString().equals("cataclysm:ender_guardian")) return;
-        net.minecraft.world.item.Item coreItem = BuiltInRegistries.ITEM.getValue(Identifier.fromNamespaceAndPath("oalgocraft", "singularity_core"));
+        if (entity.level().isClientSide() || !AGE16_DIMENSION.equals(entity.level().dimension())) return;
+        if (!ENDER_GUARDIAN_ID.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()))) return;
+        net.minecraft.world.item.Item coreItem = BuiltInRegistries.ITEM.getValue(SINGULARITY_CORE_ID);
         if (entity.level() instanceof ServerLevel serverLevel) {
             ItemEntity core = entity.spawnAtLocation(serverLevel, new ItemStack(coreItem));
             if (core != null) core.setUnlimitedLifetime();
@@ -468,21 +485,28 @@ public final class CoreEvents {
         int playerAge = AgeState.getAge(player);
         if (playerAge >= rules.maxAge()) return;
         Inventory inventory = player.getInventory();
-        final int age = playerAge;
-        boolean found = com.oalgocraft.core.rules.ContainerAgeLock.unequipLockedArmorSlots(
-                inventory.getContainerSize(),
-                inventory::getItem,
-                inventory::setItem,
-                stack -> ages.age(stack) > age,
-                stack -> returnToInventoryOrDrop(player, stack)
-        );
-        if (CURIOS_LOADED) {
-            found |= com.oalgocraft.core.compat.CuriosCompat.eject(player, stack -> ages.age(stack) > age,
-                    stack -> returnToInventoryOrDrop(player, stack));
+        boolean found = false;
+        int end = Math.min(com.oalgocraft.core.rules.ContainerAgeLock.LAST_ARMOR_SLOT, inventory.getContainerSize() - 1);
+        for (int slot = com.oalgocraft.core.rules.ContainerAgeLock.FIRST_ARMOR_SLOT; slot <= end; slot++) {
+            ItemStack stack = inventory.getItem(slot);
+            if (stack == null || stack.isEmpty() || ages.age(stack) <= playerAge) {
+                continue;
+            }
+            ItemStack preserved = stack.copy();
+            inventory.setItem(slot, ItemStack.EMPTY);
+            returnToInventoryOrDrop(player, preserved);
+            found = true;
         }
-        if (ACCESSORIES_LOADED) {
-            found |= com.oalgocraft.core.compat.AccessoriesCompat.eject(player, stack -> ages.age(stack) > age,
-                    stack -> returnToInventoryOrDrop(player, stack));
+        if (CURIOS_LOADED || ACCESSORIES_LOADED) {
+            final int age = playerAge;
+            Predicate<ItemStack> isLocked = stack -> ages.age(stack) > age;
+            java.util.function.Consumer<ItemStack> returnOrDrop = stack -> returnToInventoryOrDrop(player, stack);
+            if (CURIOS_LOADED) {
+                found |= com.oalgocraft.core.compat.CuriosCompat.eject(player, isLocked, returnOrDrop);
+            }
+            if (ACCESSORIES_LOADED) {
+                found |= com.oalgocraft.core.compat.AccessoriesCompat.eject(player, isLocked, returnOrDrop);
+            }
         }
         if (found) notifyLocked(player);
     }
@@ -536,12 +560,20 @@ public final class CoreEvents {
         LAST_LOCK_NOTICE_NS.clear();
     }
 
+    private static boolean isOalgoItem(ItemStack stack, String path) {
+        if (stack.isEmpty()) return false;
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return OalgoCraft.MOD_ID.equals(key.getNamespace()) && path.equals(key.getPath());
+    }
+
     private static boolean isItem(ItemStack stack, String id) {
         return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(id);
     }
 
     private static boolean isAttunement(ItemStack stack) {
-        return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().startsWith("attunement_age");
+        if (stack.isEmpty()) return false;
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        return OalgoCraft.MOD_ID.equals(key.getNamespace()) && key.getPath().startsWith("attunement_age");
     }
 
     private static void useAttunement(ServerPlayer player, ItemStack stack, PlayerInteractEvent.RightClickItem event) {
@@ -581,7 +613,7 @@ public final class CoreEvents {
             player.sendSystemMessage(Component.literal("Complete the Age of Singularity chapter before using this catalyst."));
             return;
         }
-        if (AgeState.getAge(player) < 16 || !player.level().dimension().identifier().toString().equals("oalgocraft:age16")) {
+        if (AgeState.getAge(player) < 16 || !AGE16_DIMENSION.equals(player.level().dimension())) {
             player.sendSystemMessage(Component.literal("The catalyst only works in the Singularity arena."));
             return;
         }

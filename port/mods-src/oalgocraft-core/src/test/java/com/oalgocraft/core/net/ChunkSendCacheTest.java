@@ -242,6 +242,50 @@ final class ChunkSendCacheTest {
     }
 
     @Test
+    void repeatedMarkDirtyOnAbsentAndSentinelPositionsSkipsRedundantInvalidations() {
+        Object level = new Object();
+        long hotPos = packPos(4, 9);
+        long cachedOther = packPos(12, 13);
+
+        // Cache two chunks so level stays active while hotPos is repeatedly marked dirty.
+        assertEquals("hot-v1", ChunkSendCache.getOrCompute(level, hotPos, () -> "hot-v1"));
+        assertEquals("other-v1", ChunkSendCache.getOrCompute(level, cachedOther, () -> "other-v1"));
+
+        // First markDirty evicts hotPos and records 1 invalidation.
+        ChunkSendCache.markDirty(level, hotPos);
+        assertEquals(1, ChunkSendCache.cachedEntryCount(level));
+        assertEquals(1, ChunkSendCache.snapshot().invalidations());
+
+        // Repeated markDirty on the same already-evicted chunk takes the lock-free absent fast-path.
+        for (int i = 0; i < 100; i++) {
+            ChunkSendCache.markDirty(level, hotPos);
+        }
+        assertEquals(1, ChunkSendCache.snapshot().invalidations());
+
+        // Re-caching hotPos clears lastKnownAbsent so subsequent markDirty still evicts properly.
+        assertEquals("hot-v2", ChunkSendCache.getOrCompute(level, hotPos, () -> "hot-v2"));
+        assertEquals(2, ChunkSendCache.cachedEntryCount(level));
+        ChunkSendCache.markDirty(level, hotPos);
+        assertEquals(1, ChunkSendCache.cachedEntryCount(level));
+        assertEquals(2, ChunkSendCache.snapshot().invalidations());
+
+        // Sentinel Long.MIN_VALUE chunk key must never be bypassed by absent tracking.
+        assertEquals("min-v1", ChunkSendCache.getOrCompute(level, Long.MIN_VALUE, () -> "min-v1"));
+        ChunkSendCache.markDirty(level, Long.MIN_VALUE);
+        assertEquals("min-v2", ChunkSendCache.getOrCompute(level, Long.MIN_VALUE, () -> "min-v2"));
+        assertEquals(2, ChunkSendCache.cachedEntryCount(level));
+
+        // Draining all entries transitions cache to quiescent-empty fast-path.
+        ChunkSendCache.markDirty(level, cachedOther);
+        ChunkSendCache.markDirty(level, Long.MIN_VALUE);
+        assertEquals(0, ChunkSendCache.cachedEntryCount(level));
+        long invBefore = ChunkSendCache.snapshot().invalidations();
+        ChunkSendCache.markDirty(level, packPos(99, 99));
+        ChunkSendCache.onChunkUnload(level, packPos(99, 99));
+        assertEquals(invBefore, ChunkSendCache.snapshot().invalidations());
+    }
+
+    @Test
     void mixinsAppliedToChunkSendAndInvalidationTargets() {
         assertHasMethodContaining(PlayerChunkSender.class, "oalgo$getOrBuildChunkPacket");
         assertHasMethodContaining(ServerChunkCache.class, "oalgo$onBlockChanged");
