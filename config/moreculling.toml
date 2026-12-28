@@ -1,9 +1,8 @@
 version = 1
 enableSodiumMenu = true
-cloudCulling = true
+dontCull = []
 signTextCulling = true
 rainCulling = true
-dontCull = []
 useBlockStateCulling = true
 useCustomItemFrameRenderer = true
 itemFrameMapCulling = true
@@ -16,7 +15,6 @@ leavesCullingMode = "DEFAULT"
 leavesCullingAmount = 2
 includeMangroveRoots = false
 endGatewayCulling = true
-beaconBeamCulling = true
 useOnModdedBlocksByDefault = true
 
 [modCompatibility]
