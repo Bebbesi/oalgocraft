@@ -44,3 +44,15 @@ Comprehensive bytecode optimization and MC 26.4 / NeoForge 26.4 safety audit acr
 | `patch_j25_w3_moboverhaul_26_4.py` | `MobOverhaul-R5-Suite-26.4.jar` | 1,382 | 32 | 6 | 0 | 36 | 0 | 0 new problems |
 | `patch_j25_w3_quark_26_4.py` | `Quark-Suite-26.4.jar` | 1,746 | 49 | 30 | 0 | 71 | 0 | 0 new problems |
 | **Wave 3 Total** | **4 JARs** | **6,421** | **134** | **89** | **0** | **127** | **0** | **0 regressions** |
+
+---
+
+## Wave 4 — TaCZ, Immersive Vehicles, Combat & Security (22/35 JARs cumulative)
+
+| Slice Script | Target JAR(s) | Classes Scanned | Classes Patched | `Enum.values()` Cached | `Pattern` Hoisted | `ThreadLocalRandom` | `StringBuilder` | `check_jar_links` |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| `patch_j25_w4_tacz_26_4.py` | `TaCZ-Suite-26.4.jar` | 4,563 | 47 | 34 | 2 | 10 | 15 | 0 new problems |
+| `patch_j25_w4_iv_26_4.py` | `ImmersiveVehicles-Suite-26.4.jar` | 765 | 14 | 7 | 0 | 23 | 1 | 0 new problems |
+| `patch_j25_w4_combat_26_4.py` | `Combat-Weapons-R5-Suite-26.4.jar` | 1,858 | 30 | 29 | 0 | 21 | 0 | 0 new problems |
+| `patch_j25_w4_security_26_4.py` | `Security-Suite-26.4.jar` | 829 | 15 | 27 | 0 | 1 | 0 | 0 new problems |
+| **Wave 4 Total** | **4 JARs** | **8,015** | **106** | **97** | **2** | **55** | **16** | **0 regressions** |

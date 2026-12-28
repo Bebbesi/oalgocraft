@@ -14498,6 +14498,62 @@
         "--apply",
         "{mods}/Quark-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_j25_w4_tacz_26_4.py",
+      "jars": [
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TaCZ-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w4_iv_26_4.py",
+      "jars": [
+        "ImmersiveVehicles-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ImmersiveVehicles-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ImmersiveVehicles-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w4_combat_26_4.py",
+      "jars": [
+        "Combat-Weapons-R5-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Combat-Weapons-R5-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Combat-Weapons-R5-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_j25_w4_security_26_4.py",
+      "jars": [
+        "Security-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Security-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Security-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
