@@ -58,8 +58,9 @@ Unisci **1 lingotto di bronzo + 2 lingotti di rame o oro** nella griglia per for
 - **Strumenti da Ingegnere:** crea una chiave inglese **<ItemLink id="create:wrench" />** *(ruota ingranaggi, regola tubi e nastri, raccogli macchine con Maiusc+clic destro; premio: <ItemLink id="create:goggles" />!)*, telai **<ItemLink id="create:linear_chassis" />** e un **<ItemLink id="create:cart_assembler" />**.
 - **Create Sifter:** abbina un setaccio **<ItemLink id="createsifter:sifter" />** a una rete **<ItemLink id="createsifter:andesite_mesh" />** per setacciare ghiaia, sabbia e polvere in pepite bonus.
 
-### Create Food, Garnished, Slice & Dice e Utility Ender
+### Create Food, Garnished, Slice & Dice, Gelati e Utility Ender
 - **Cucina Cinetica:** alimenta un'affettatrice **<ItemLink id="sliceanddice:slicer" />** di lato sopra un deposito o un nastro (ha la lama integrata!), impiatta **<ItemLink id="createfood:beef_plate" />** e **<ItemLink id="createfood:bacon_sandwich" />**, e macina **<ItemLink id="garnished:nut_flour" />**.
+- **Create Ice Creams:** pressa le cialde in coni croccanti e unisci creme fredde per **<ItemLink id="create_ice_creams:chocolate_ice_cream_cone" />** e **<ItemLink id="create_ice_creams:vanilla_mochi_ice_cream" />**, ottimi per il bonus dolci di Nourished!
 - **Utility Ender e Depositi Remoti:** rilega un **<ItemLink id="xpbook:xp_tome" />** per salvare esperienza e crea un **<ItemLink id="storagedrawers:remote_upgrade" />** per collegare i cassetti a distanza.
 
 <ItemGrid>

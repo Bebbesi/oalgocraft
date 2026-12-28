@@ -10897,5 +10897,124 @@
   "quest.2D6CA9F3CACB99AF.quest_desc": [
     "Find a Crypt Vault (Goety).",
     "Explorer's Compass can locate structures."
-  ]
+  ],
+  "quest.2583A7AA0C41A772.title": "Temper dark chocolate",
+  "quest.2583A7AA0C41A772.subtitle": "Optional · Create Chocolate",
+  "quest.2583A7AA0C41A772.quest_desc": [
+    "Expand your Create kitchen with Create: Chocolate by compacting liquid dark chocolate into 4 Bars of Dark Chocolate.",
+    "Claim a decorative Chocolate Fountain to turn your workshop dining hall into a confectionery showpiece."
+  ],
+  "task.4B4A381C957949BF.title": "Craft 4x Bar of Dark Chocolate",
+  "quest.6F7919A20FE2A22D.title": "Upgrade to Fluidic Tanks",
+  "quest.6F7919A20FE2A22D.subtitle": "Optional · Fluidic Tanks",
+  "quest.6F7919A20FE2A22D.quest_desc": [
+    "Wrap a basic Fluidic Tank with copper blocks to build a high-capacity Copper Fluidic Tank for lava, milk, or liquid chocolate.",
+    "Pair it with Faucets to pour stored liquids cleanly into basins, cauldrons, or buckets."
+  ],
+  "task.0C1DCE224147BF91.title": "Craft a Copper Fluidic Tank",
+  "quest.0C440F48B2951C85.title": "Scoop ice cream cones",
+  "quest.0C440F48B2951C85.subtitle": "Optional · Create Ice Creams",
+  "quest.0C440F48B2951C85.quest_desc": [
+    "Press wafers into crisp cones and deploy chilled chocolate cream to make 2 Chocolate Ice Cream Cones.",
+    "Sweets help keep every Nourished food group topped up before diving into the Nether."
+  ],
+  "task.17E1E76B3D6DF5A9.title": "Craft 2x Chocolate Ice Cream Cone",
+  "quest.2153B08F2EB28F04.title": "Wire a flight joystick",
+  "quest.2153B08F2EB28F04.subtitle": "Optional · Aeronautics Joystick",
+  "quest.2153B08F2EB28F04.quest_desc": [
+    "Combine a Redstone Link and an Analog Lever to build a Frequency Joystick Receiver for analog airship controls.",
+    "Tune its link frequencies to steer physics contraptions smoothly from the helm."
+  ],
+  "task.44F5F8ECE25F12D7.title": "Craft a Frequency Joystick Receiver",
+  "quest.4DC073E74D0F9340.title": "Brace with girder struts",
+  "quest.4DC073E74D0F9340.subtitle": "Optional · Bits and Bobs",
+  "quest.4DC073E74D0F9340.quest_desc": [
+    "Forge 4 Girder Struts from Metal Girders and Andesite Alloy to span diagonal steel trusses across bridges, cranes, and factory halls.",
+    "Bonus reward: a Flywheel Bearing to spin oversized kinetic flywheels smoothly."
+  ],
+  "task.10721427231ACCCA.title": "Craft 4x Girder Strut",
+  "quest.7E5535928F12C152.title": "Assemble a control desk",
+  "quest.7E5535928F12C152.subtitle": "Optional · Aeroworks",
+  "quest.7E5535928F12C152.quest_desc": [
+    "Build an Aeroworks Control Desk from Brass Casing, Precision Mechanism, and Redstone Links to create a modular cockpit or factory console.",
+    "Slot the rewarded Joystick Module straight into the desk to broadcast clean redstone commands."
+  ],
+  "task.3990D67E56F77536.title": "Craft a Control Desk",
+  "quest.4223D7C9E3204DBE.title": "Spin an Electro Energetics rotor",
+  "quest.4223D7C9E3204DBE.subtitle": "Optional · Electro Energetics",
+  "quest.4223D7C9E3204DBE.quest_desc": [
+    "Build an Alternator Rotor to kick off realistic high-voltage power grids with overhead cables, transformers, fuses, and meters.",
+    "String the rewarded Copper Wire Spools between connectors to distribute power across your base."
+  ],
+  "task.2694791CEF694223.title": "Craft an Alternator Rotor",
+  "quest.7A645AA8F688E373.title": "Deploy a Create Quarry",
+  "quest.7A645AA8F688E373.subtitle": "Optional · Create Quarry",
+  "quest.7A645AA8F688E373.quest_desc": [
+    "Mechanically craft a Create Quarry from Brass Casings, Sturdy Sheets, and Ender Pearls to excavate marked rectangular plots automatically.",
+    "Use the rewarded Quarry Stakes to define the mining corners before supplying rotational power."
+  ],
+  "task.536911CDBB614806.title": "Craft a Quarry",
+  "quest.347EB69F24AA421D.title": "Link a Mechanical Wolf",
+  "quest.347EB69F24AA421D.subtitle": "Optional · Mechanical Companion",
+  "quest.347EB69F24AA421D.quest_desc": [
+    "Craft a Mechanical Wolf Link to command and recall your customizable Create mechanical wolf companion.",
+    "Install upgrades such as the rewarded Reinforced Plates, smelting fangs, or mounted crossbows for field expeditions."
+  ],
+  "task.647E0BF0EFF824EF.title": "Craft a Mechanical Wolf Link",
+  "quest.774CC92FA59ADC34.title": "Assemble a Link Tablet",
+  "quest.774CC92FA59ADC34.subtitle": "Optional · Create Link Tablet",
+  "quest.774CC92FA59ADC34.quest_desc": [
+    "Complete the sequenced assembly for a Link Tablet to toggle and monitor wireless Create Redstone Links from anywhere nearby.",
+    "Dock it onto the rewarded Swivel Mounts to build clean wall control panels."
+  ],
+  "task.53B544D06D06939E.title": "Assemble a Link Tablet",
+  "quest.5F633376C4751E9B.title": "Ignite a Blaze Thruster",
+  "quest.5F633376C4751E9B.subtitle": "Optional · Simulated Thrusters",
+  "quest.5F633376C4751E9B.quest_desc": [
+    "Combine an Engine Assembly, Blaze Burner, and iron to build a high-output Blaze Thruster for heavy physics airships and dropships.",
+    "Pair it with the rewarded Redstone Thrusters for crisp attitude and maneuvering control."
+  ],
+  "task.613F96E445033894.title": "Craft a Blaze Thruster",
+  "quest.50BC067866ECADC6.title": "Build a Turbofan Compressor",
+  "quest.50BC067866ECADC6.subtitle": "Optional · More Propulsion",
+  "quest.50BC067866ECADC6.quest_desc": [
+    "Assemble a Turbofan Compressor on Mechanical Crafters to start building multi-stage jet turbines for supersonic craft.",
+    "Bolt the rewarded Afterburner onto the rear nozzle for bursts of extreme thrust."
+  ],
+  "task.328817FE473FE044.title": "Craft a Turbofan Compressor",
+  "quest.074C612A8C5A0DAF.title": "Frame a Create Atomic reactor",
+  "quest.074C612A8C5A0DAF.subtitle": "Optional · Create Atomic",
+  "quest.074C612A8C5A0DAF.quest_desc": [
+    "Craft 4 Create: Atomic Reactor Casings to house uranium fuel rods, neutron reflectors, and kinetic steam turbines.",
+    "Wear radiation protection like the rewarded Hazmat Helmet whenever servicing live reactor cores."
+  ],
+  "task.301B396C3E504007.title": "Craft 4x Reactor Casing",
+  "quest.244D25428328FC7E.title": "Project an energy shield",
+  "quest.244D25428328FC7E.subtitle": "Optional · Shield Generators",
+  "quest.244D25428328FC7E.quest_desc": [
+    "Craft a Shield Generator from Precision Mechanisms, Electron Tubes, Obsidian, and Amethyst Shards to defend your base or airship hull.",
+    "Supply steady power to keep the protective field active against projectiles and explosions."
+  ],
+  "task.155ED0F9AC7FC625.title": "Craft a Shield Generator",
+  "quest.5085E5E0BAD356C4.title": "Assemble Creating Space controls",
+  "quest.5085E5E0BAD356C4.subtitle": "Optional · Creating Space",
+  "quest.5085E5E0BAD356C4.quest_desc": [
+    "Craft Creating Space Rocket Controls to build custom Create-contraption rockets alongside Ad Astra's orbital fleet.",
+    "Use the rewarded Rocket Engineer Table to design custom engines, fuel tanks, and Moon launch schedules."
+  ],
+  "task.72C3DC76F90FB527.title": "Craft Rocket Controls",
+  "quest.52406DDEEE32C1FF.title": "Pressurize cryogenic fuel tanks",
+  "quest.52406DDEEE32C1FF.subtitle": "Optional · Creating Space",
+  "quest.52406DDEEE32C1FF.quest_desc": [
+    "Construct 2 Cryogenic Tanks from nickel plates and Fluid Tanks to store liquid oxygen and liquid hydrogen for interplanetary burns.",
+    "Claim an Oxygen Sealer to pressurize sealed Mars and Venus outpost rooms."
+  ],
+  "task.044F864D89CB1E44.title": "Craft 2x Cryogenic Tank",
+  "quest.3E90A607EEF68592.title": "Seal an Advanced Spacesuit Helmet",
+  "quest.3E90A607EEF68592.subtitle": "Optional · Creating Space",
+  "quest.3E90A607EEF68592.quest_desc": [
+    "Upgrade from basic orbital gear to a Creating Space Advanced Spacesuit Helmet built for harsh Martian and Venusian sorties.",
+    "Mount the rewarded Flight Recorder inside your rocket cabin to log every interplanetary mission."
+  ],
+  "task.53FC4F24D32D1924.title": "Craft an Advanced Spacesuit Helmet"
 }

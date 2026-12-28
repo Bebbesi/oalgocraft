@@ -99,16 +99,21 @@
     // --- Uranium (canonical: mekanism) ---
     'alexscaves:uranium': 'mekanism:raw_uranium',
     'bigreactors:raw_yellorium': 'mekanism:raw_uranium',
+    'createatomic:raw_uranium': 'mekanism:raw_uranium',
     'createnuclear:raw_uranium': 'mekanism:raw_uranium',
     'immersiveengineering:raw_uranium': 'mekanism:raw_uranium',
     'oritech:raw_uranium': 'mekanism:raw_uranium',
     'bigreactors:yellorium_ingot': 'mekanism:ingot_uranium',
+    'createatomic:uranium_ingot': 'mekanism:ingot_uranium',
     'immersiveengineering:ingot_uranium': 'mekanism:ingot_uranium',
     'alexscaves:uranium_shard': 'mekanism:nugget_uranium',
+    'createatomic:uranium_nugget': 'mekanism:nugget_uranium',
     'immersiveengineering:nugget_uranium': 'mekanism:nugget_uranium',
     'alexscaves:block_of_uranium': 'mekanism:block_uranium',
+    'createatomic:uranium_block': 'mekanism:block_uranium',
     'immersiveengineering:storage_uranium': 'mekanism:block_uranium',
     'bigreactors:raw_yellorium_block': 'mekanism:block_raw_uranium',
+    'createatomic:raw_uranium_block': 'mekanism:block_raw_uranium',
     'createnuclear:raw_uranium_block': 'mekanism:block_raw_uranium',
     'immersiveengineering:raw_block_uranium': 'mekanism:block_raw_uranium',
     'oritech:raw_uranium_block': 'mekanism:block_raw_uranium',
@@ -117,19 +122,31 @@
     'oritech:uranium_dust': 'mekanism:dust_uranium',
 
     // --- Nickel (canonical: immersiveengineering) ---
+    'creatingspace:raw_nickel': 'immersiveengineering:raw_nickel',
     'oritech:raw_nickel': 'immersiveengineering:raw_nickel',
+    'creatingspace:nickel_ingot': 'immersiveengineering:ingot_nickel',
     'moremekanismprocessing:nickel_ingot': 'immersiveengineering:ingot_nickel',
     'oritech:nickel_ingot': 'immersiveengineering:ingot_nickel',
+    'creatingspace:nickel_nugget': 'immersiveengineering:nugget_nickel',
     'moremekanismprocessing:nickel_nugget': 'immersiveengineering:nugget_nickel',
     'oritech:nickel_nugget': 'immersiveengineering:nugget_nickel',
+    'creatingspace:nickel_block': 'immersiveengineering:storage_nickel',
     'oritech:nickel': 'immersiveengineering:storage_nickel',
+    'creatingspace:raw_nickel_block': 'immersiveengineering:raw_block_nickel',
     'oritech:raw_nickel_block': 'immersiveengineering:raw_block_nickel',
+    'creatingspace:nickel_sheet': 'immersiveengineering:plate_nickel',
     'moremekanismprocessing:dust_nickel': 'immersiveengineering:dust_nickel',
     'oritech:nickel_dust': 'immersiveengineering:dust_nickel',
 
     // --- Aluminum (canonical: immersiveengineering) ---
+    'creatingspace:raw_aluminum': 'immersiveengineering:raw_aluminum',
+    'creatingspace:aluminum_ingot': 'immersiveengineering:ingot_aluminum',
     'moremekanismprocessing:aluminum_ingot': 'immersiveengineering:ingot_aluminum',
+    'creatingspace:aluminum_nugget': 'immersiveengineering:nugget_aluminum',
     'moremekanismprocessing:aluminum_nugget': 'immersiveengineering:nugget_aluminum',
+    'creatingspace:aluminum_block': 'immersiveengineering:storage_aluminum',
+    'creatingspace:raw_aluminum_block': 'immersiveengineering:raw_block_aluminum',
+    'creatingspace:aluminum_sheet': 'immersiveengineering:plate_aluminum',
     'moremekanismprocessing:dust_aluminum': 'immersiveengineering:dust_aluminum',
 
     // --- Electrum (canonical: immersiveengineering, rod: immersiveposts) ---
@@ -159,8 +176,13 @@
     'moremekanismprocessing:dust_thorium': 'createnuclear:thorium_dust',
 
     // --- Cobalt (canonical: tconstruct) ---
+    'creatingspace:raw_cobalt': 'tconstruct:raw_cobalt',
+    'creatingspace:cobalt_ingot': 'tconstruct:cobalt_ingot',
     'moremekanismprocessing:cobalt_ingot': 'tconstruct:cobalt_ingot',
+    'creatingspace:cobalt_nugget': 'tconstruct:cobalt_nugget',
     'moremekanismprocessing:cobalt_nugget': 'tconstruct:cobalt_nugget',
+    'creatingspace:cobalt_block': 'tconstruct:cobalt_block',
+    'creatingspace:raw_cobalt_block': 'tconstruct:raw_cobalt_block',
 
     // --- Magnesium (canonical: immersivetechnology) ---
     'moremekanismprocessing:magnesium_ingot': 'immersivetechnology:ingot_magnesium',
@@ -168,6 +190,7 @@
 
     // --- Plutonium / Draconium / Ad Astra / Knightmetal / Bismuth / Silicon ---
     'bigreactors:blutonium_ingot': 'immersivetechnology:ingot_plutonium',
+    'createatomic:plutonium_ingot': 'immersivetechnology:ingot_plutonium',
     'moremekanismprocessing:draconium_ingot': 'draconicevolution:draconium_ingot',
     'moremekanismprocessing:draconium_nugget': 'draconicevolution:draconium_nugget',
     'moremekanismprocessing:dust_draconium': 'draconicevolution:draconium_dust',

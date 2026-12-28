@@ -46,3 +46,8 @@ Segui l'ordine planetario passo per passo: ogni minerale sblocca il razzo succes
 
 - **Criocongelatore:** Inserisci <ItemLink id="ad_astra:ice_shard" /> (trovati su Marte, Glacio o Luna) nel **<ItemLink id="ad_astra:cryo_freezer" />** per produrre **<ItemLink id="ad_astra:cryo_fuel_bucket" />**, molto più efficiente del carburante standard per i razzi di livello 2–4.
 - **Sicurezza della base:** abbina un **<ItemLink id="ad_astra:energizer" />** (ricarica rapida della Jet Suit) a un **<ItemLink id="ad_astra:oxygen_sensor" />** collegato a un allarme di pietrarossa se un modulo abitativo si depressurizza.
+
+## Sistemi Spazio Profondo di Creating Space *(Facoltativa)*
+
+- **Propellente Criogenico e Avamposti Pressurizzati:** conserva ossigeno e idrogeno liquidi nei **<ItemLink id="creatingspace:cryogenic_tank" />** e pressurizza le basi su Marte o Venere con un **<ItemLink id="creatingspace:oxygen_sealer" />**.
+- **Tuta Avanzata e Telemetria:** passa al **<ItemLink id="creatingspace:advanced_spacesuit_helmet" />** per gli ambienti più ostili e installa una **<ItemLink id="creatingspace:flight_recorder" />** nella cabina del razzo per registrare i viaggi interplanetari.

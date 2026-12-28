@@ -42,6 +42,8 @@ Con l'ottone disponibile, **Create** si apre alla piena automazione industriale:
 - **Create Ore Excavation:** prima individua i giacimenti profondi, poi installa una **<ItemLink id="createoreexcavation:drilling_machine" />** *(premio: una punta pronta da inserire!)* per estrarre rame, ferro, zinco e oro all'infinito!
 - **Create Diesel Generators e Immersive Petroleum:** distilla carburante per i compatti **<ItemLink id="createdieselgenerators:diesel_engine" />** e tieni lubrificate le macchine con un **<ItemLink id="immersivepetroleum:oil_can" />**.
 - **Create Enchantment Industry:** potenzia un Bruciatore Blaze al **Banco da Fabbro** con un **Modello di Potenziamento Blaze** e un **Tavolo da Incantamento** per creare un **<ItemLink id="create_enchantment_industry:blaze_enchanter" />** e automatizzare gli incantesimi!
+- **Bits 'n' Bobs *(facoltativa)*:** stendi tralicci diagonali e telai industriali con **<ItemLink id="bits_n_bobs:girder_strut" />** e fai ruotare grandi volani cinetici su un **<ItemLink id="bits_n_bobs:flywheel_bearing" />**.
+- **Aeroworks *(facoltativa)*:** allestisci cabine di pilotaggio e sale controllo attorno a una **<ItemLink id="aeroworks:control_desk" />** equipaggiata con **<ItemLink id="aeroworks:joystick_module" />** per dirigibili e congegni.
 
 <ItemGrid>
   <ItemIcon id="create:steam_engine" />

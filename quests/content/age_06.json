@@ -1503,6 +1503,88 @@
       ]
     },
     {
+      "key": "a06_ice_cream_parlor",
+      "title": "Scoop ice cream cones",
+      "title_it": "Prepara coni gelato",
+      "subtitle": "Optional · Create Ice Creams",
+      "subtitle_it": "Facoltativa · Create Ice Creams",
+      "description": [
+        "Press wafers into crisp cones and deploy chilled chocolate cream to make 2 Chocolate Ice Cream Cones.",
+        "Sweets help keep every Nourished food group topped up before diving into the Nether."
+      ],
+      "description_it": [
+        "Pressa le cialde in coni croccanti e aggiungi crema al cioccolato per preparare 2 coni gelato al cioccolato.",
+        "I dolci aiutano a mantenere alti tutti i gruppi alimentari di Nourished prima di scendere nel Nether."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a06_farm"
+      ],
+      "icon": "create_ice_creams:chocolate_ice_cream_cone",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2x Chocolate Ice Cream Cone",
+          "title_it": "Prepara 2 coni gelato al cioccolato",
+          "item": "create_ice_creams:chocolate_ice_cream_cone",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create_ice_creams:vanilla_mochi_ice_cream",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 100
+        }
+      ]
+    },
+    {
+      "key": "a06_aeronautics_joystick",
+      "title": "Wire a flight joystick",
+      "title_it": "Collega un joystick di volo",
+      "subtitle": "Optional · Aeronautics Joystick",
+      "subtitle_it": "Facoltativa · Aeronautics Joystick",
+      "description": [
+        "Combine a Redstone Link and an Analog Lever to build a Frequency Joystick Receiver for analog airship controls.",
+        "Tune its link frequencies to steer physics contraptions smoothly from the helm."
+      ],
+      "description_it": [
+        "Combina un Collegamento di Pietrarossa e una Leva Analogica per creare un Ricevitore Joystick a Frequenza per il pilotaggio dei dirigibili.",
+        "Sintonizza le frequenze per governare con precisione i congegni fisici dal timone."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a06_create_brass"
+      ],
+      "icon": "aeronautics_joystick:joystick",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Frequency Joystick Receiver",
+          "title_it": "Crea un Ricevitore Joystick a Frequenza",
+          "item": "aeronautics_joystick:joystick",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create:redstone_link",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
+    },
+    {
       "key": "a06_complete",
       "title": "Complete the Medieval Age",
       "title_it": "Completa l'Età Medievale",

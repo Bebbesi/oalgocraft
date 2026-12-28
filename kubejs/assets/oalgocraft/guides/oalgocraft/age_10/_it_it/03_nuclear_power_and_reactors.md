@@ -45,4 +45,10 @@ Si sblocca dopo **Stampa circuiti di controllo** e **Crea 2 involucri d'acciaio*
 
 - **Extreme Reactors — Costruisci un Controller Reattore Base *(facoltativa)*:** zero rischi di esplosione! Costruisci un reattore base con <ItemLink id="bigreactors:basic_reactorcasing" />, <ItemLink id="bigreactors:basic_reactorcontroller" />, <ItemLink id="bigreactors:basic_reactorfuelrod" />, <ItemLink id="bigreactors:basic_reactorcontrolrod" /> e <ItemLink id="bigreactors:basic_reactorpowertapfe_active" /> alimentato a <ItemLink id="bigreactors:yellorium_ingot" /> (produce <ItemLink id="bigreactors:cyanite_ingot" />).
 - **Create Nuclear — Prepara Involucri Nucleari Create *(facoltativa)*:** fonde ingegneria cinetica e fissione con <ItemLink id="createnuclear:reactor_casing" /> (ricompensa: **4×** Yellowcake), <ItemLink id="createnuclear:reactor_controller" /> e <ItemLink id="createnuclear:uranium_rod" />.
+- **Create: Atomic *(facoltativa)*:** costruisci reattori a turbina cinetica con **<ItemLink id="createatomic:reactor_casing" />** e barre **<ItemLink id="createatomic:refined_uranium_rod" />** — indossa sempre protezioni come il **<ItemLink id="createatomic:hazmat_helmet" />** vicino al nocciolo.
 - **Alternative pulite:** prima della fissione puoi generare moltissima energia col <ItemLink id="mekanismgenerators:gas_burning_generator" /> (a etilene), e puntare più avanti al <ItemLink id="mekanismgenerators:fusion_reactor_controller" />.
+
+## Propulsione ad Alta Spinta per Aeronavi e Jet *(Facoltativa)*
+
+- **Create: Simulated Thrusters:** monta un **<ItemLink id="create_simulated_thrusters:blaze_thruster" />** sui velivoli fisici pesanti per la spinta principale e regola l'assetto con i **<ItemLink id="create_simulated_thrusters:redstone_thruster" />**.
+- **More Propulsion:** assembla turbine a reazione multistadio partendo da un **<ItemLink id="morepropulsion:compressor" />** e aggiungi un **<ItemLink id="morepropulsion:afterburner" />** per scatti supersonici!

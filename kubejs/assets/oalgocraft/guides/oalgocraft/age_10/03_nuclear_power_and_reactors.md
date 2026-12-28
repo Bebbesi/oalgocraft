@@ -45,4 +45,10 @@ Unlocked after **Print control circuits** and **Make 2 steel casings**. Combine 
 
 - **Extreme Reactors — Build a Basic Reactor Controller *(optional)*:** No meltdown explosions! Build a simple starter core from <ItemLink id="bigreactors:basic_reactorcasing" />, <ItemLink id="bigreactors:basic_reactorcontroller" />, <ItemLink id="bigreactors:basic_reactorfuelrod" />, <ItemLink id="bigreactors:basic_reactorcontrolrod" />, and <ItemLink id="bigreactors:basic_reactorpowertapfe_active" /> fueled with <ItemLink id="bigreactors:yellorium_ingot" /> (outputs <ItemLink id="bigreactors:cyanite_ingot" />).
 - **Create Nuclear — Cast Create Nuclear Casings *(optional)*:** Kinetic-meets-atomic reactors using <ItemLink id="createnuclear:reactor_casing" /> (rewards **4×** Yellowcake), <ItemLink id="createnuclear:reactor_controller" />, and <ItemLink id="createnuclear:uranium_rod" />.
+- **Create: Atomic *(optional)*:** Build kinetic steam-turbine reactors from **<ItemLink id="createatomic:reactor_casing" />** and **<ItemLink id="createatomic:refined_uranium_rod" />** assemblies — always wear radiation gear like the **<ItemLink id="createatomic:hazmat_helmet" />** near live cores.
 - **Cleaner alternatives:** Scale early power with <ItemLink id="mekanismgenerators:gas_burning_generator" /> (ethylene!) before jumping to fission, or aim late-game toward <ItemLink id="mekanismgenerators:fusion_reactor_controller" />.
+
+## High-Thrust Airship & Jet Propulsion *(Optional)*
+
+- **Create: Simulated Thrusters:** Strap a **<ItemLink id="create_simulated_thrusters:blaze_thruster" />** onto heavy physics vessels for main thrust and balance maneuvering with **<ItemLink id="create_simulated_thrusters:redstone_thruster" />** units.
+- **More Propulsion:** Assemble multi-stage jet turbines starting from a **<ItemLink id="morepropulsion:compressor" />** and bolt on an **<ItemLink id="morepropulsion:afterburner" />** for high-speed bursts!

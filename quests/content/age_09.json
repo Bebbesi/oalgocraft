@@ -1424,6 +1424,170 @@
       ]
     },
     {
+      "key": "a09_electroenergetics_grid",
+      "title": "Spin an Electro Energetics rotor",
+      "title_it": "Avvia un rotore Electro Energetics",
+      "subtitle": "Optional · Electro Energetics",
+      "subtitle_it": "Facoltativa · Electro Energetics",
+      "description": [
+        "Build an Alternator Rotor to kick off realistic high-voltage power grids with overhead cables, transformers, fuses, and meters.",
+        "String the rewarded Copper Wire Spools between connectors to distribute power across your base."
+      ],
+      "description_it": [
+        "Costruisci un Rotore Alternatore per avviare vere reti elettriche ad alta tensione con cavi sospesi, trasformatori, fusibili e contatori.",
+        "Stendi le bobine di filo di rame ricevute in premio tra i connettori per alimentare la tua base."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a09_createadd_alternator"
+      ],
+      "icon": "electroenergetics:alternator_rotor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Alternator Rotor",
+          "title_it": "Costruisci un Rotore Alternatore",
+          "item": "electroenergetics:alternator_rotor",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "electroenergetics:copper_wire_spool",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
+    },
+    {
+      "key": "a09_create_quarry",
+      "title": "Deploy a Create Quarry",
+      "title_it": "Installa una Cava Create",
+      "subtitle": "Optional · Create Quarry",
+      "subtitle_it": "Facoltativa · Create Quarry",
+      "description": [
+        "Mechanically craft a Create Quarry from Brass Casings, Sturdy Sheets, and Ender Pearls to excavate marked rectangular plots automatically.",
+        "Use the rewarded Quarry Stakes to define the mining corners before supplying rotational power."
+      ],
+      "description_it": [
+        "Assembla meccanicamente una Cava Create con rivestimenti d'ottone, lastre robuste e perle di ender per scavare automaticamente aree delimitate.",
+        "Usa i picchetti ricevuti in premio per segnare i vertici dello scavo prima di collegare la rotazione."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a09_step_energy_cell"
+      ],
+      "icon": "create_quarry:quarry",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Quarry",
+          "title_it": "Costruisci una Cava Create",
+          "item": "create_quarry:quarry",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "create_quarry:quarry_stake",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
+    },
+    {
+      "key": "a09_mechanical_companion",
+      "title": "Link a Mechanical Wolf",
+      "title_it": "Collega un Lupo Meccanico",
+      "subtitle": "Optional · Mechanical Companion",
+      "subtitle_it": "Facoltativa · Mechanical Companion",
+      "description": [
+        "Craft a Mechanical Wolf Link to command and recall your customizable Create mechanical wolf companion.",
+        "Install upgrades such as the rewarded Reinforced Plates, smelting fangs, or mounted crossbows for field expeditions."
+      ],
+      "description_it": [
+        "Crea un Collegamento Lupo Meccanico per comandare e richiamare il tuo compagno lupo meccanico personalizzabile.",
+        "Installa potenziamenti come le Piastre Rinforzate in premio, zanne fusorie o balestre montate per le spedizioni."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a09_automation"
+      ],
+      "icon": "createmechanicalcompanion:mechanical_wolf_link",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Mechanical Wolf Link",
+          "title_it": "Crea un Collegamento Lupo Meccanico",
+          "item": "createmechanicalcompanion:mechanical_wolf_link",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createmechanicalcompanion:reinforced_plates",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
+    },
+    {
+      "key": "a09_link_tablet",
+      "title": "Assemble a Link Tablet",
+      "title_it": "Assembla un Tablet di Collegamento",
+      "subtitle": "Optional · Create Link Tablet",
+      "subtitle_it": "Facoltativa · Create Link Tablet",
+      "description": [
+        "Complete the sequenced assembly for a Link Tablet to toggle and monitor wireless Create Redstone Links from anywhere nearby.",
+        "Dock it onto the rewarded Swivel Mounts to build clean wall control panels."
+      ],
+      "description_it": [
+        "Completa l'assemblaggio sequenziale di un Tablet di Collegamento per gestire a distanza i collegamenti di pietrarossa Create.",
+        "Fissalo sui supporti girevoli in premio per creare pannelli di controllo a parete ordinati."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a09_storage"
+      ],
+      "icon": "linktablet:tablet",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Assemble a Link Tablet",
+          "title_it": "Assembla un Tablet di Collegamento",
+          "item": "linktablet:tablet",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "linktablet:swivel_mount",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
+    },
+    {
       "key": "a09_complete",
       "title": "Complete the Electrical Age",
       "title_it": "Completa l'Età Elettrica",

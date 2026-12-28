@@ -40,6 +40,7 @@ Risorse chiave da raccogliere:
 - **Waystones:** Le Waystone dei villaggi si possono già attivare e spostare nell'Età 6; la fabbricazione della <ItemLink id="waystones:warp_stone" /> (teletrasporto riutilizzabile!) si sblocca nell'**Età 7** insieme ai Frammenti di Ametista.
 - **Zaino d'Oro:** Passa a <ItemLink id="sophisticatedbackpacks:gold_backpack" /> per sbloccare upgrade **Tier 3**, distruzione scarti (**void**) e cattura mob/pompe avanzate.
 - **Iron Furnaces:** Si sbloccano le fornaci d'Argento, d'Ossidiana (<ItemLink id="ironfurnaces:obsidian_furnace" />) e di Netherite.
+- **Joystick Aeronautico e Gelateria *(facoltative)*:** Crea un **<ItemLink id="aeronautics_joystick:joystick" />** per pilotare i dirigibili fisici tramite frequenze Redstone Link e prepara **<ItemLink id="create_ice_creams:chocolate_ice_cream_cone" />** per un bonus Nourished prima del Nether!
 
 <ItemGrid>
   <ItemIcon id="undergarden:catalyst" />

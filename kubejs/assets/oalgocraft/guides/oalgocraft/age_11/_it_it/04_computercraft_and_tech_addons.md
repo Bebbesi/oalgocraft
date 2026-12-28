@@ -43,3 +43,4 @@ item_ids:
 - **Entra in una Macchina Compatta (facoltativa):** Dopo **Avvia un Computer**, fai clic destro su una <ItemLink id="compactmachines:new_machine" /> piazzata con il **<ItemLink id="compactmachines:personal_shrinking_device" />** per racchiudere impianti rumorosi in un solo blocco (premia con **4x <ItemLink id="ad_astra:steel_plate" />**!).
 - **Super Factory Manager:** Gestisci oggetti, fluidi ed energia con regole leggere tramite <ItemLink id="sfm:manager" /> e <ItemLink id="sfm:cable" />.
 - **Extended Crafting e Volo:** Usa <ItemLink id="extendedcrafting:basic_table" /> / <ItemLink id="extendedcrafting:advanced_table" /> per griglie 5×5+ e un <ItemLink id="ironjetpacks:jetpack" /> per esplorare senza sforzo crateri lunari e caverne.
+- **Shield Generators *(facoltativa)*:** Proietta un campo di forza energetico attorno alla base orbitale o allo scafo con un **<ItemLink id="shield_generators:shield_generator" />** per respingere proiettili ed esplosioni.

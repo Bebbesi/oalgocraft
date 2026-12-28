@@ -108,15 +108,6 @@ NAMESPACE_AGE = {
     "rechiseledcreate": 8, "s_a_b": 8, "sable": 5, "sim_copycats": 8, "simulated": 5, "sliceanddice": 4, "solarpunk": 8,
     "steampowered": 8, "tracksta": 8, "trading_floor": 8, "trainutilities": 8, "turbines": 8, "unionlib": 5,
     "vintage": 8,
-    # v1.0.40 unified Create & Aeronautics add-ons (Create-Suite fusion): Create's Age 8; electric 9; Mekanism 10; space/AE2/shields 11
-    "aeronautics_joystick": 8, "analogleverdrag": 8, "camw": 10, "copycat_wing": 8, "cr_aero_structures": 8,
-    "create_ae2recipes": 11, "create_chocolate": 8, "create_chocolate_fountain": 8, "create_easy_structures": 8,
-    "create_ice_creams": 8, "create_new_age_accumulators": 9, "create_otbwg_compat": 8, "create_pillagers_arise": 8,
-    "create_quarry": 8, "create_real_water_wheel": 8, "create_rustic_structures": 8, "create_simulated_thrusters": 8,
-    "create_sophback_compat": 8, "create_structures_arise": 8, "create_structures_overhaul": 8,
-    "createmechanicalcompanion": 8, "createnewbeg": 8, "createoplenty": 8, "createoritechcompat": 9,
-    "createpolymer": 8, "creatingspace": 11, "fluidic_tanks": 8, "industrial_motor_meter": 9, "linktablet": 8,
-    "morepropulsion": 8, "shield_generators": 11, "struts": 8,
     "industrialforegoing": 10, "deeperdarker": 11, "enderscape": 10,
     "ad_astra": 11, "computercraft": 11, "advancedperipherals": 11,
     "ae2": 11, "ironjetpacks": 11, "cccbridge": 11,
@@ -196,6 +187,20 @@ NAMESPACE_AGE = {
     "jei_mekanism_multiblocks": 10, "mekagenjei": 10, "mekajadeupgrade": 10,
     "mekanism_unleashed": 10, "mekanismcurios": 10, "morenucleosynthesizerrecipes": 10,
     "ae2importexportcard": 11, "ae2tb": 11, "aeqc": 11,
+    # 2026-12-28: v1.0.41 NM-15 Wave 2 new mod & Create addon namespaces
+    "cpm": 1, "ftbultimine": 1, "iris": 1, "veil": 1, "sablecompanion": 5,
+    "analogleverdrag": 4, "create_ice_creams": 4, "create_otbwg_compat": 4,
+    "create_real_water_wheel": 4, "createoplenty": 4,
+    "copycat_wing": 5, "create_chocolate": 5, "create_chocolate_fountain": 5,
+    "create_rustic_structures": 5, "createnewbeg": 5, "fluidic_tanks": 5, "struts": 5,
+    "cr_aero_structures": 6, "create_easy_structures": 6, "create_pillagers_arise": 6,
+    "create_sophback_compat": 6, "create_structures_arise": 6, "create_structures_overhaul": 6,
+    "aeronautics_joystick": 6, "create_quarry": 8, "createmechanicalcompanion": 8,
+    "createpolymer": 8, "linktablet": 8,
+    "camw": 9, "create_ae2recipes": 9, "create_new_age_accumulators": 9,
+    "createoritechcompat": 9, "industrial_motor_meter": 9,
+    "create_simulated_thrusters": 10, "morepropulsion": 10,
+    "creatingspace": 11, "shield_generators": 11,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
@@ -582,6 +587,8 @@ VANILLA_PATTERNS = [
     {"pattern": "farm_and_charm:netherite_cleaver", "age": 6},
     {"pattern": "constructionstick:netherite_stick", "age": 6},
     {"pattern": "crittersandcompanions:netherite_dragonfly_armor", "age": 6},
+    {"pattern": "fluidic_tanks:netherite_*", "age": 6},
+    {"pattern": "fluidic_tanks:ultimate_*", "age": 11},
     {"pattern": "minecraft:ancient_debris", "age": 6},
     {"pattern": "minecraft:blaze_*", "age": 6},
     {"pattern": "minecraft:nether_wart", "age": 6},
@@ -631,6 +638,7 @@ VANILLA_PATTERNS = [
     {"pattern": "bigreactors:reinforced_turbinecreativesteamgenerator", "age": 16},
     {"pattern": "pointblank:ammocreative", "age": 16},
     {"pattern": "zerocore:debugtool", "age": 16},
+    {"pattern": "fluidic_tanks:duplicating_*", "age": 16},
 ]
 
 

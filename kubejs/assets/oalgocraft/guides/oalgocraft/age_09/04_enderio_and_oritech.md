@@ -62,5 +62,9 @@ Oritech introduces multi-core factories using upgradable machine cores (<ItemLin
 ## Other Age 9 Workshop Addons
 
 - **Create Electric Bridges:** Turn Create rotational stress directly into FE (and vice versa) with <ItemLink id="createaddition:alternator" />, <ItemLink id="createaddition:electric_motor" />, and <ItemLink id="createaddition:modular_accumulator" />, or use **Create: New Age** (<ItemLink id="create_new_age:carbon_brushes" /> & <ItemLink id="create_new_age:generator_coil" />).
+- **Create: Electro Energetics *(optional)*:** Build realistic high-voltage overhead grids starting with an **<ItemLink id="electroenergetics:alternator_rotor" />**, stringing **<ItemLink id="electroenergetics:copper_wire_spool" />** lines through **<ItemLink id="electroenergetics:transformer" />** stations.
+- **Create Quarry *(optional)*:** Mark mining plots with **<ItemLink id="create_quarry:quarry_stake" />** markers and power a **<ItemLink id="create_quarry:quarry" />** to excavate whole chunks automatically.
+- **Create Mechanical Companion *(optional)*:** Craft a **<ItemLink id="createmechanicalcompanion:mechanical_wolf_link" />** to summon and customize a clockwork wolf upgraded with **<ItemLink id="createmechanicalcompanion:reinforced_plates" />** and combat modules.
+- **Create: Link Tablet *(optional)*:** Assemble a portable **<ItemLink id="linktablet:tablet" />** (and dock it on a **<ItemLink id="linktablet:swivel_mount" />**) to toggle Redstone Links across your factory remotely.
 - **Immersive Technology:** High-capacity steam power via <ItemLink id="immersivetechnology:steam_turbine" />.
 - **Easy Mob Farm:** Capture mobs safely with <ItemLink id="easy_mob_farm:mob_capture_card" /> and run compact loot generators with <ItemLink id="easy_mob_farm:tier0_mob_farm_template" /> (reduces lag versus huge darkroom farms).

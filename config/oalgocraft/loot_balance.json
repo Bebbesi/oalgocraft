@@ -22,7 +22,16 @@
     "minecraft:bedrock",
     "patchouli:guide_book",
     "modonomicon:modonomicon",
-    "ftbquests:book"
+    "ftbquests:book",
+    "create:chromatic_compound",
+    "create:refined_radiance",
+    "create:shadow_steel",
+    "createatomic:crude_nuclear_bomb",
+    "create:creative_*",
+    "electroenergetics:creative_*",
+    "creatingspace:creative_*",
+    "aeronautics:creative_*",
+    "simulated:creative_*"
   ],
   "exempt_tables": [
     "oalgocraft:"

@@ -58,8 +58,9 @@ Combine **1 bronze ingot + 2 copper or gold ingots** in any crafting grid to han
 - **Engineering Tools:** Craft a **<ItemLink id="create:wrench" />** *(rotate gears, configure pipes/belts, and pick up machines with Shift+right-click; rewards <ItemLink id="create:goggles" />!)*, build **<ItemLink id="create:linear_chassis" />** frames, and mount a **<ItemLink id="create:cart_assembler" />**.
 - **Create Sifter:** Pair a **<ItemLink id="createsifter:sifter" />** with an **<ItemLink id="createsifter:andesite_mesh" />** to sift gravel, sand, and dust for extra ore nuggets.
 
-### Create Food, Garnished, Slice & Dice & Ender QoL
+### Create Food, Garnished, Slice & Dice, Ice Creams & Ender QoL
 - **Kinetic Kitchen:** Power a **<ItemLink id="sliceanddice:slicer" />** from the side above a depot or belt (built-in blade — no knife needed!), plate **<ItemLink id="createfood:beef_plate" />** and **<ItemLink id="createfood:bacon_sandwich" />**, and mill **<ItemLink id="garnished:nut_flour" />**.
+- **Create Ice Creams:** Press wafers into crisp cones and combine chilled cream for **<ItemLink id="create_ice_creams:chocolate_ice_cream_cone" />** and **<ItemLink id="create_ice_creams:vanilla_mochi_ice_cream" />** to top up your Nourished sweets bonus!
 - **Ender QoL & Remote Storage:** Bind an **<ItemLink id="xpbook:xp_tome" />** to bank XP safely and craft a **<ItemLink id="storagedrawers:remote_upgrade" />** to link drawers across your workshop.
 
 <ItemGrid>

@@ -36,6 +36,7 @@ After **Seal a Space Helmet**, assemble **1x <ItemLink id="ad_astra:tier_1_rocke
 - **Chart Earth Orbit:** Build an orbital refueling station in **Earth Orbit** above Earth (no oxygen or gravity).
 - **Land on the Moon:** Mine **<ItemLink id="ad_astra:desh_ingot" />** ore deep in **<ItemLink id="ad_astra:moon_stone" />** (you need it for the Tier 2 Rocket in Age 12!) and loot lunar villages for <ItemLink id="ad_astra:cheese" />.
 - **Chart Moon Orbit:** Visit **Moon Orbit** to complete your Tier 1 survey — each of these three quests rewards **4x <ItemLink id="ad_astra:desh_ingot" />**!
+- **Creating Space Kinetic Rockets *(optional)*:** Prefer custom Create-built rockets alongside Ad Astra? Craft **<ItemLink id="creatingspace:rocket_controls" />**, design custom engines at a **<ItemLink id="creatingspace:rocket_engineer_table" />**, and split water into propellant with a **<ItemLink id="creatingspace:mechanical_electrolyzer" />** to reach Earth Orbit and the Moon!
 
 ## Mandatory Boss — Defeat the Warden
 
