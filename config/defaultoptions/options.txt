@@ -4,7 +4,7 @@ renderDistance:8
 simulationDistance:8
 maxFps:120
 enableVsync:false
-graphicsMode:1
+cutoutLeaves:true
 renderClouds:"fast"
 entityDistanceScaling:0.85
 autoJump:false

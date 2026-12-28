@@ -136,6 +136,25 @@ public sealed class PackSyncService : IDisposable
         if (!InLinkedFolder(GameDirectory, dhRelativePath))
             DistantHorizonsConfigMigration.MigrateFile(SafePath(GameDirectory, dhRelativePath) ?? "");
 
+        // One-time, non-destructive migration for existing options.txt files preserved by UserSettingsGuard:
+        // enables bundled Better-Leaves / OalgoCraft-UI resource packs and MC 26.4's cutoutLeaves:true.
+        const string optionsRelativePath = "options.txt";
+        if (manifest.OptionsMigrationVersion < OptionsTxtMigration.CurrentVersion &&
+            !InLinkedFolder(GameDirectory, optionsRelativePath))
+        {
+            var optionsPath = SafePath(GameDirectory, optionsRelativePath);
+            var availablePacks = OptionsTxtMigration.GetAvailablePackIds(GameDirectory);
+            if (optionsPath is not null && File.Exists(optionsPath) && availablePacks.Count > 0)
+            {
+                OptionsTxtMigration.MigrateFile(optionsPath, availablePacks, out var succeeded);
+                if (succeeded)
+                {
+                    manifest.OptionsMigrationVersion = OptionsTxtMigration.CurrentVersion;
+                    SaveManifest(manifest);
+                }
+            }
+        }
+
         // 2. mods from Cloudflare R2, through the access server
         IReadOnlyList<RemoteMod>? syncedMods = null;
         if (syncMods || reinstall)
@@ -623,6 +642,7 @@ public sealed class PackSyncService : IDisposable
         public string? ReleaseDigest { get; set; }
         public List<string> ReleaseFiles { get; set; } = [];
         public List<string> PendingDeleteFiles { get; set; } = [];
+        public int OptionsMigrationVersion { get; set; }
         public Dictionary<string, string> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
