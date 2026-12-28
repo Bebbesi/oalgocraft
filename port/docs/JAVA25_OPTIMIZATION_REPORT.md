@@ -20,3 +20,15 @@ Comprehensive bytecode optimization and MC 26.4 / NeoForge 26.4 safety audit acr
 | `patch_j25_w1_create_addons_26_4.py` | `Create-C1-Addons-Suite-26.4.jar` | 10,259 | 249 | 338 | 0 | 11 | 0 | 0 new problems |
 | `patch_j25_w1_create_overrides_kt_26_4.py` | `Create-C1-Overrides-Suite-26.4.jar`, `Create-Kotlin-C1-Suite-26.4.jar` | 1,648 | 12 | 16 | 0 | 1 | 0 | 0 new problems |
 | **Wave 1 Total** | **7 JARs** | **33,692** | **531** | **757** | **3** | **46** | **2** | **0 regressions** |
+
+---
+
+## Wave 2 — Tech, Logistics, Bees & Kotlin Suites (14/35 JARs cumulative)
+
+| Slice Script | Target JAR(s) | Classes Scanned | Classes Patched | `Enum.values()` Cached | `Pattern` Hoisted | `ThreadLocalRandom` | `StringBuilder` | `check_jar_links` |
+| :--- | :--- | ---: | ---: | ---: | ---: | ---: | ---: | :--- |
+| `patch_j25_w2_ae2_26_4.py` | `AE2-Suite-26.4.jar` | 11,398 | 124 | 178 | 0 | 7 | 0 | 0 new problems |
+| `patch_j25_w2_mek_eio_26_4.py` | `Mekanism-Suite-26.4.jar`, `EnderIO-Suite-26.4.jar` | 6,412 | 38 | 58 | 1 | 0 | 0 | 0 new problems |
+| `patch_j25_w2_ie_titanium_26_4.py` | `ImmersiveEngineering-Suite-26.4.jar`, `Titanium-Suite-26.4.jar` | 5,001 | 128 | 180 | 1 | 25 | 1 | 0 new problems |
+| `patch_j25_w2_bees_kotlin_26_4.py` | `ProductiveBees-Suite-26.4.jar`, `KotlinAddons-Suite-26.4.jar` | 3,455 | 6 | 2 | 0 | 7 | 0 | 0 new problems |
+| **Wave 2 Total** | **7 JARs** | **26,266** | **296** | **418** | **2** | **39** | **1** | **0 regressions** |
