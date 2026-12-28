@@ -1,0 +1,39 @@
+{
+  "keys": [
+    {
+      "name": "input",
+      "role": "input",
+      "type": "sized_ingredient"
+    },
+    {
+      "name": "result",
+      "role": "output",
+      "type": "item_stack"
+    },
+    {
+      "name": "spirits",
+      "role": "input",
+      "type": {
+        "type": "list",
+        "component": "malum:spirit_ingredient",
+        "min": 1,
+        "max": 9
+      }
+    },
+    {
+      "name": "extraInputs",
+      "role": "input",
+      "type": {
+        "type": "list",
+        "component": "sized_ingredient",
+        "min": 0
+      }
+    },
+    {
+      "name": "carryOverComponentData",
+      "role": "other",
+      "type": "boolean",
+      "optional": false
+    }
+  ]
+}
