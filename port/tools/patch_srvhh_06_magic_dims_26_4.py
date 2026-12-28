@@ -2,15 +2,12 @@
 """Server Deep Bottleneck & Bug Hunt (srvhh-a-6) — Magic, Rituals & Custom Dimensions
 OW2 ASM 9.x bytecode patcher (MC 26.4, NeoForge 26.4.0.32-beta, Temurin JDK 25).
 
-Deterministic, idempotent --check / --apply patcher covering 5 JARs / 16 classes
-(ZERO overlap with `patch_xhbh_magic_dims_26_4.py`; `WixieCauldronTile.rotateCraft`
-is untouched to preserve AE2/arseng `WixieCauldronTileMixin`):
+Deterministic, idempotent --check / --apply patcher covering 5 JARs / 14 classes
+(ZERO overlap with `patch_xhbh_magic_dims_26_4.py`, `patch_srv_bottlenecks_26_4.py`, or
+`patch_srvhh_17_net_security_26_4.py`; `WixieCauldronTile.rotateCraft` is untouched to
+preserve AE2/arseng `WixieCauldronTileMixin`):
 
-1. ArsNouveau-Suite-26.4.jar (7 classes)
-   - com/hollingsworth/arsnouveau/common/world/saved_data/RedstoneSavedData.tick(ServerLevel)V:
-     Empty-dim tick waste / hot-path allocation — runs via LevelTickEvent.Post on
-     all 42 dimensions every tick (840x/s) and allocates `new ArrayList<>()` +
-     `values().iterator()` even when `SIGNAL_MAP` is empty. Early-returns when empty.
+1. ArsNouveau-Suite-26.4.jar (6 classes; RedstoneSavedData is owned by patch_srv_bottlenecks_26_4.py)
    - com/hollingsworth/arsnouveau/api/source/SourceManager.tick(Level)V:
      Empty-dim tick waste / map bloat — runs every 60 ticks on all 42 dimensions,
      calling `getSetForLevel(level)` twice (allocating `Identifier.toString()` and
@@ -35,11 +32,7 @@ is untouched to preserve AE2/arseng `WixieCauldronTileMixin`):
      Unloaded-chunk force-load — guards `getBlockState(pos)` inside the
      `betweenClosed` loop with `if (!level.isLoaded(pos)) continue;`.
 
-2. Occultism-Suite-26.4.jar (3 classes)
-   - com/klikli_dev/occultism/network/messages/MessageOpenStorageRemote.onServerReceived:
-     Remote chunk force-load exploit + missing-dimension NPE — guards
-     `if (remoteLevel == null || !remoteLevel.hasChunkAt(pos)) return;` before
-     `remoteLevel.getBlockEntity(pos)` (matching `MessageRequestOrder`).
+2. Occultism-Suite-26.4.jar (2 classes; MessageOpenStorageRemote is owned by patch_srvhh_17_net_security_26_4.py)
    - com/klikli_dev/occultism/network/messages/MessageRequestOrder.onServerReceived:
      Unchecked `server.getLevel(dimKey)` NPE — guards `if (remoteLevel == null) return;`
      before `remoteLevel.hasChunkAt(pos)`.
@@ -105,7 +98,6 @@ TARGET_JARS = (
 
 JAR_CLASSES: dict[str, tuple[str, ...]] = {
     "ArsNouveau-Suite-26.4.jar": (
-        "com/hollingsworth/arsnouveau/common/world/saved_data/RedstoneSavedData.class",
         "com/hollingsworth/arsnouveau/api/source/SourceManager.class",
         "com/hollingsworth/arsnouveau/common/block/tile/IntangibleAirTile.class",
         "com/github/jarva/arsadditions/common/util/SourceSpawner.class",
@@ -114,7 +106,6 @@ JAR_CLASSES: dict[str, tuple[str, ...]] = {
         "com/hollingsworth/arsnouveau/common/block/PortalBlock.class",
     ),
     "Occultism-Suite-26.4.jar": (
-        "com/klikli_dev/occultism/network/messages/MessageOpenStorageRemote.class",
         "com/klikli_dev/occultism/network/messages/MessageRequestOrder.class",
         "com/klikli_dev/occultism/common/item/storage/StorageRemoteItem.class",
     ),
@@ -319,8 +310,6 @@ public final class Srvhh06MagicDimsAsmPatcher {
 
     private static void patchClass(ClassNode cn, List<String> changes) {
         switch (cn.name) {
-            case "com/hollingsworth/arsnouveau/common/world/saved_data/RedstoneSavedData" ->
-                patchRedstoneSavedData(cn, changes);
             case "com/hollingsworth/arsnouveau/api/source/SourceManager" ->
                 patchSourceManager(cn, changes);
             case "com/hollingsworth/arsnouveau/common/block/tile/IntangibleAirTile" ->
@@ -341,8 +330,6 @@ public final class Srvhh06MagicDimsAsmPatcher {
                     "(Lnet/minecraft/world/level/Level;Lnet/minecraft/core/BlockPos;Z)V",
                     1, 5, "net/minecraft/world/level/Level", false, changes,
                     "PortalBlock.setType isLoaded guard");
-            case "com/klikli_dev/occultism/network/messages/MessageOpenStorageRemote" ->
-                patchMessageOpenStorageRemote(cn, changes);
             case "com/klikli_dev/occultism/network/messages/MessageRequestOrder" ->
                 patchMessageRequestOrder(cn, changes);
             case "com/klikli_dev/occultism/common/item/storage/StorageRemoteItem" ->
@@ -367,42 +354,6 @@ public final class Srvhh06MagicDimsAsmPatcher {
                     "AetherBossMob.evaporate isLoaded guard");
             default -> throw new IllegalStateException("Unexpected class: " + cn.name);
         }
-    }
-
-    // 1. RedstoneSavedData.tick(ServerLevel): skip ArrayList/iterator alloc when SIGNAL_MAP is empty
-    private static void patchRedstoneSavedData(ClassNode cn, List<String> changes) {
-        MethodNode mn = findMethod(cn, "tick", "(Lnet/minecraft/server/level/ServerLevel;)V");
-        if (mn == null) throw new IllegalStateException("Missing RedstoneSavedData.tick");
-        if (hasMethodCall(mn, "java/util/Map", "isEmpty", "()Z")) {
-            // Check if already guarded at entry (getFirst() itself may be ALOAD 0)
-            AbstractInsnNode f = mn.instructions.getFirst();
-            while (f != null && f.getOpcode() == -1) {
-                f = f.getNext();
-            }
-            if (f instanceof VarInsnNode v && v.getOpcode() == Opcodes.ALOAD && v.var == 0) {
-                AbstractInsnNode f2 = nextReal(f);
-                if (f2 instanceof FieldInsnNode fi && fi.name.equals("SIGNAL_MAP")) {
-                    return;
-                }
-            }
-        }
-        LabelNode proceed = new LabelNode();
-        InsnList guard = new InsnList();
-        guard.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        guard.add(new FieldInsnNode(Opcodes.GETFIELD, cn.name, "SIGNAL_MAP", "Ljava/util/Map;"));
-        guard.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "isEmpty", "()Z", true));
-        guard.add(new JumpInsnNode(Opcodes.IFEQ, proceed));
-        guard.add(new InsnNode(Opcodes.RETURN));
-        guard.add(proceed);
-        guard.add(new FrameNode(
-            Opcodes.F_NEW,
-            2,
-            new Object[]{cn.name, "net/minecraft/server/level/ServerLevel"},
-            0,
-            new Object[]{}
-        ));
-        mn.instructions.insert(guard);
-        changes.add("tick SIGNAL_MAP.isEmpty early-return");
     }
 
     // 2. SourceManager.tick(Level): look up posMap once without allocating empty HashSets on empty dims
@@ -785,41 +736,6 @@ public final class Srvhh06MagicDimsAsmPatcher {
         guard.add(new JumpInsnNode(Opcodes.IFEQ, loopHeader));
         mn.instructions.insert(targetStore, guard);
         changes.add("ValkyrieQueen.tearDownRoom isLoaded guard");
-    }
-
-    // MessageOpenStorageRemote.onServerReceived: guard `remoteLevel == null || !remoteLevel.hasChunkAt(pos)`
-    private static void patchMessageOpenStorageRemote(ClassNode cn, List<String> changes) {
-        MethodNode mn = findMethod(cn, "onServerReceived", "(Lnet/minecraft/server/MinecraftServer;Lnet/minecraft/server/level/ServerPlayer;)V");
-        if (mn == null) throw new IllegalStateException("Missing MessageOpenStorageRemote.onServerReceived");
-        if (hasMethodCallName(mn, "hasChunkAt")) return;
-
-        LabelNode retLabel = findTrailingReturnLabel(mn);
-        if (retLabel == null) throw new IllegalStateException("Missing trailing return label in MessageOpenStorageRemote.onServerReceived");
-
-        VarInsnNode storeLevel = null;
-        for (AbstractInsnNode in : mn.instructions) {
-            if (in instanceof MethodInsnNode mi
-                && mi.owner.equals("net/minecraft/server/MinecraftServer")
-                && mi.name.equals("getLevel")) {
-                AbstractInsnNode next = nextReal(in);
-                if (next instanceof VarInsnNode vi && vi.getOpcode() == Opcodes.ASTORE && vi.var == 5) {
-                    storeLevel = vi;
-                    break;
-                }
-            }
-        }
-        if (storeLevel == null) throw new IllegalStateException("Missing getLevel store in MessageOpenStorageRemote.onServerReceived");
-
-        InsnList guard = new InsnList();
-        guard.add(new VarInsnNode(Opcodes.ALOAD, 5));
-        guard.add(new JumpInsnNode(Opcodes.IFNULL, retLabel));
-        guard.add(new VarInsnNode(Opcodes.ALOAD, 5));
-        guard.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        guard.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/klikli_dev/occultism/api/common/data/GlobalBlockPos", "getPos", "()Lnet/minecraft/core/BlockPos;", false));
-        guard.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/Level", "hasChunkAt", "(Lnet/minecraft/core/BlockPos;)Z", false));
-        guard.add(new JumpInsnNode(Opcodes.IFEQ, retLabel));
-        mn.instructions.insert(storeLevel, guard);
-        changes.add("onServerReceived null-level + hasChunkAt guard (blocks remote force-load)");
     }
 
     // MessageRequestOrder.onServerReceived: guard `remoteLevel == null` before `remoteLevel.hasChunkAt(pos)`
