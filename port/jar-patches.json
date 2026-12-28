@@ -14673,6 +14673,20 @@
       ]
     },
     {
+      "script": "patch_dh_oalgo_preset_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
+      ]
+    },
+    {
       "script": "patch_srvhh_09_network_sync_26_4.py",
       "jars": [
         "Curios-Suite-26.4.jar",
