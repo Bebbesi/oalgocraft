@@ -683,21 +683,18 @@ public final class PatchMegaWorld implements Opcodes {
     }
 
     // -------------------------------------------------------------------------
-    // 3. arphex: MapVariables.get(LevelAccessor) WeakReference cache
+    // 3. arphex: MapVariables.get(LevelAccessor) atomic WeakReference[2] cache
     // -------------------------------------------------------------------------
     static boolean patchArphexMapVarsCache(ClassNode cn) {
-        if (hasField(cn, "oalgo$cachedSrv")) return false;
+        if (hasField(cn, "oalgo$cachedPair")) return false;
         MethodNode mn = findMethod(cn, "get", "(Lnet/minecraft/world/level/LevelAccessor;)Lnet/arphex/network/ArphexModVariables$MapVariables;");
         if (mn == null) return false;
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC,
-                "oalgo$cachedSrv", "Ljava/lang/ref/WeakReference;", null, null));
-        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC,
-                "oalgo$cachedVars", "Ljava/lang/ref/WeakReference;", null, null));
+                "oalgo$cachedPair", "[Ljava/lang/ref/WeakReference;", null, null));
 
         InsnList il = new InsnList();
         LabelNode lClient = new LabelNode();
         LabelNode lMiss = new LabelNode();
-        LabelNode lNoSrv = new LabelNode();
 
         // if (level instanceof ServerLevelAccessor sla)
         il.add(new VarInsnNode(ALOAD, 0));
@@ -715,60 +712,66 @@ public final class PatchMegaWorld implements Opcodes {
         il.add(new VarInsnNode(ALOAD, 2));
         il.add(new JumpInsnNode(IFNULL, lClient));
 
-        // Check WeakReference cache
-        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$cachedSrv", "Ljava/lang/ref/WeakReference;"));
+        // Atomic single-read of volatile WeakReference[2] {srvRef, varsRef}
+        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$cachedPair", "[Ljava/lang/ref/WeakReference;"));
         il.add(new VarInsnNode(ASTORE, 3));
-        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$cachedVars", "Ljava/lang/ref/WeakReference;"));
-        il.add(new VarInsnNode(ASTORE, 4));
         il.add(new VarInsnNode(ALOAD, 3));
         il.add(new JumpInsnNode(IFNULL, lMiss));
-        il.add(new VarInsnNode(ALOAD, 4));
-        il.add(new JumpInsnNode(IFNULL, lMiss));
         il.add(new VarInsnNode(ALOAD, 3));
+        il.add(new InsnNode(ICONST_0));
+        il.add(new InsnNode(AALOAD));
         il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/lang/ref/WeakReference", "get", "()Ljava/lang/Object;", false));
         il.add(new VarInsnNode(ALOAD, 2));
         il.add(new JumpInsnNode(IF_ACMPNE, lMiss));
-        il.add(new VarInsnNode(ALOAD, 4));
+        il.add(new VarInsnNode(ALOAD, 3));
+        il.add(new InsnNode(ICONST_1));
+        il.add(new InsnNode(AALOAD));
         il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/lang/ref/WeakReference", "get", "()Ljava/lang/Object;", false));
         il.add(new TypeInsnNode(CHECKCAST, cn.name));
-        il.add(new VarInsnNode(ASTORE, 5));
-        il.add(new VarInsnNode(ALOAD, 5));
+        il.add(new VarInsnNode(ASTORE, 4));
+        il.add(new VarInsnNode(ALOAD, 4));
         il.add(new JumpInsnNode(IFNULL, lMiss));
-        il.add(new VarInsnNode(ALOAD, 5));
+        il.add(new VarInsnNode(ALOAD, 4));
         il.add(new InsnNode(ARETURN));
 
-        // Cache miss -> lookup OVERWORLD storage and populate WeakReferences
+        // Cache miss -> lookup OVERWORLD storage and publish single WeakReference[2] atomically
         il.add(lMiss);
-        il.add(new FrameNode(F_NEW, 5, new Object[]{
+        il.add(new FrameNode(F_NEW, 4, new Object[]{
                 "net/minecraft/world/level/LevelAccessor",
                 "net/minecraft/server/level/ServerLevel",
                 "net/minecraft/server/MinecraftServer",
-                "java/lang/ref/WeakReference",
-                "java/lang/ref/WeakReference"
+                "[Ljava/lang/ref/WeakReference;"
         }, 0, new Object[]{}));
         il.add(new VarInsnNode(ALOAD, 2));
         il.add(new FieldInsnNode(GETSTATIC, "net/minecraft/world/level/Level", "OVERWORLD", "Lnet/minecraft/resources/ResourceKey;"));
         il.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/server/MinecraftServer", "getLevel", "(Lnet/minecraft/resources/ResourceKey;)Lnet/minecraft/server/level/ServerLevel;", false));
-        il.add(new VarInsnNode(ASTORE, 5));
-        il.add(new VarInsnNode(ALOAD, 5));
+        il.add(new VarInsnNode(ASTORE, 4));
+        il.add(new VarInsnNode(ALOAD, 4));
         il.add(new JumpInsnNode(IFNULL, lClient));
-        il.add(new VarInsnNode(ALOAD, 5));
+        il.add(new VarInsnNode(ALOAD, 4));
         il.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/server/level/ServerLevel", "getDataStorage", "()Lnet/minecraft/world/level/storage/SavedDataStorage;", false));
         il.add(new FieldInsnNode(GETSTATIC, cn.name, "TYPE", "Lnet/minecraft/world/level/saveddata/SavedDataType;"));
         il.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/world/level/storage/SavedDataStorage", "computeIfAbsent", "(Lnet/minecraft/world/level/saveddata/SavedDataType;)Lnet/minecraft/world/level/saveddata/SavedData;", false));
         il.add(new TypeInsnNode(CHECKCAST, cn.name));
-        il.add(new VarInsnNode(ASTORE, 6));
+        il.add(new VarInsnNode(ASTORE, 5));
+        il.add(new InsnNode(ICONST_2));
+        il.add(new TypeInsnNode(ANEWARRAY, "java/lang/ref/WeakReference"));
+        il.add(new InsnNode(DUP));
+        il.add(new InsnNode(ICONST_0));
         il.add(new TypeInsnNode(NEW, "java/lang/ref/WeakReference"));
         il.add(new InsnNode(DUP));
         il.add(new VarInsnNode(ALOAD, 2));
         il.add(new MethodInsnNode(INVOKESPECIAL, "java/lang/ref/WeakReference", "<init>", "(Ljava/lang/Object;)V", false));
-        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$cachedSrv", "Ljava/lang/ref/WeakReference;"));
+        il.add(new InsnNode(AASTORE));
+        il.add(new InsnNode(DUP));
+        il.add(new InsnNode(ICONST_1));
         il.add(new TypeInsnNode(NEW, "java/lang/ref/WeakReference"));
         il.add(new InsnNode(DUP));
-        il.add(new VarInsnNode(ALOAD, 6));
+        il.add(new VarInsnNode(ALOAD, 5));
         il.add(new MethodInsnNode(INVOKESPECIAL, "java/lang/ref/WeakReference", "<init>", "(Ljava/lang/Object;)V", false));
-        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$cachedVars", "Ljava/lang/ref/WeakReference;"));
-        il.add(new VarInsnNode(ALOAD, 6));
+        il.add(new InsnNode(AASTORE));
+        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$cachedPair", "[Ljava/lang/ref/WeakReference;"));
+        il.add(new VarInsnNode(ALOAD, 5));
         il.add(new InsnNode(ARETURN));
 
         il.add(lClient);
