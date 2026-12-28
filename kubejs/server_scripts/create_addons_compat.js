@@ -88,6 +88,33 @@
 
   // Cross-tag CreatingSpace and AdAstra spacesuits (verified instanceof-safe in both mods)
   // and fix minor CreatingSpace / Create Chocolate item tag gaps.
+  var csBasicSuit = [
+    'creatingspace:basic_spacesuit_helmet',
+    'creatingspace:copper_oxygen_backtank',
+    'creatingspace:basic_spacesuit_leggings',
+    'creatingspace:basic_spacesuit_boots'
+  ];
+  var csAdvancedSuit = [
+    'creatingspace:advanced_spacesuit_helmet',
+    'creatingspace:netherite_oxygen_backtank',
+    'creatingspace:advanced_spacesuit_leggings',
+    'creatingspace:advanced_spacesuit_boots'
+  ];
+  var aaSuitParts = [
+    'ad_astra:space_helmet',
+    'ad_astra:space_suit',
+    'ad_astra:space_pants',
+    'ad_astra:space_boots',
+    'ad_astra:netherite_space_helmet',
+    'ad_astra:netherite_space_suit',
+    'ad_astra:netherite_space_pants',
+    'ad_astra:netherite_space_boots',
+    'ad_astra:jet_suit_helmet',
+    'ad_astra:jet_suit',
+    'ad_astra:jet_suit_pants',
+    'ad_astra:jet_suit_boots'
+  ];
+
   ServerEvents.tags('item', event => {
     if (Platform.isLoaded('creatingspace')) {
       // Fix upstream creatingspace typo: raw_nickel was included in c:ores/nickel.
@@ -96,18 +123,6 @@
       }
 
       if (Platform.isLoaded('ad_astra')) {
-        const csBasicSuit = [
-          'creatingspace:basic_spacesuit_helmet',
-          'creatingspace:copper_oxygen_backtank',
-          'creatingspace:basic_spacesuit_leggings',
-          'creatingspace:basic_spacesuit_boots'
-        ];
-        const csAdvancedSuit = [
-          'creatingspace:advanced_spacesuit_helmet',
-          'creatingspace:netherite_oxygen_backtank',
-          'creatingspace:advanced_spacesuit_leggings',
-          'creatingspace:advanced_spacesuit_boots'
-        ];
         csBasicSuit.concat(csAdvancedSuit).forEach(id => {
           if (Item.exists(id)) {
             event.add('ad_astra:space_suit_items', id);
@@ -121,20 +136,6 @@
 
         // Tag Ad Astra armor pieces as CreatingSpace spacesuit parts (leave oxygen_sources
         // restricted to CreatingSpace backtanks since OxygenBacktankUtil reads CS OXYGEN_LEVEL).
-        const aaSuitParts = [
-          'ad_astra:space_helmet',
-          'ad_astra:space_suit',
-          'ad_astra:space_pants',
-          'ad_astra:space_boots',
-          'ad_astra:netherite_space_helmet',
-          'ad_astra:netherite_space_suit',
-          'ad_astra:netherite_space_pants',
-          'ad_astra:netherite_space_boots',
-          'ad_astra:jet_suit_helmet',
-          'ad_astra:jet_suit',
-          'ad_astra:jet_suit_pants',
-          'ad_astra:jet_suit_boots'
-        ];
         aaSuitParts.forEach(id => {
           if (Item.exists(id)) {
             event.add('creatingspace:spacesuit', id);
