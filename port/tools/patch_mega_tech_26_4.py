@@ -784,6 +784,18 @@ public final class PatchMegaTech264 implements Opcodes {
         try {
             ClassNode checkNode = new ClassNode(ASM9);
             new ClassReader(outBytes).accept(new CheckClassAdapter(checkNode, false), 0);
+            Set<String> seenFields = new HashSet<>();
+            for (FieldNode fn : checkNode.fields) {
+                if (!seenFields.add(fn.name + ":" + fn.desc)) {
+                    throw new IllegalStateException("Duplicate field " + fn.name + ":" + fn.desc);
+                }
+            }
+            Set<String> seenMethods = new HashSet<>();
+            for (MethodNode mn : checkNode.methods) {
+                if (!seenMethods.add(mn.name + mn.desc)) {
+                    throw new IllegalStateException("Duplicate method " + mn.name + mn.desc);
+                }
+            }
             Analyzer<BasicValue> analyzer = new Analyzer<>(new BasicVerifier());
             for (MethodNode mn : checkNode.methods) {
                 if ((mn.access & (ACC_ABSTRACT | ACC_NATIVE)) != 0) continue;
@@ -1000,11 +1012,16 @@ public final class PatchMegaTech264 implements Opcodes {
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$mtechIrisApi", "Ljava/lang/Object;", null, null));
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$mtechIrisMH", "Ljava/lang/invoke/MethodHandle;", null, null));
 
-        // Init helper: resolves IrisApi.getInstance() and MethodHandle (Object)Z once
-        MethodNode init = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$mtechInitIris", "()V", null, null);
-        LabelNode tStart = new LabelNode(), tEnd = new LabelNode(), tCatch = new LabelNode(), tDone = new LabelNode();
+        // Init helper: synchronized + DCL so racing threads never clobber valid handles
+        MethodNode init = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNCHRONIZED | ACC_SYNTHETIC, "oalgo$mtechInitIris", "()V", null, null);
+        LabelNode lNeedInit = new LabelNode(), tStart = new LabelNode(), tEnd = new LabelNode(), tCatch = new LabelNode(), tDone = new LabelNode();
         init.tryCatchBlocks.add(new TryCatchBlockNode(tStart, tEnd, tCatch, "java/lang/Throwable"));
         InsnList ii = init.instructions;
+        ii.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechIrisInit", "Z"));
+        ii.add(new JumpInsnNode(IFEQ, lNeedInit));
+        ii.add(new InsnNode(RETURN));
+        ii.add(lNeedInit);
+        if (emitFrames) ii.add(new FrameNode(F_SAME, 0, null, 0, null));
         ii.add(tStart);
         ii.add(new LdcInsnNode("net.irisshaders.iris.api.v0.IrisApi"));
         ii.add(new MethodInsnNode(INVOKESTATIC, "java/lang/Class", "forName", "(Ljava/lang/String;)Ljava/lang/Class;", false));
@@ -1104,15 +1121,13 @@ public final class PatchMegaTech264 implements Opcodes {
         }
         if (target == null) return false;
 
-        // Replace `cls.getMethod("getColor", new Class[0]).invoke(item, new Object[0])`
+        // Replace `cls.getMethod("getDyeColor", new Class[0]).invoke(item, new Object[0])`
         // and `obj.getClass().getMethod("getColorValue", new Class[0]).invoke(obj, new Object[0])`
-        // via cached single-entry volatile fields + shared EMPTY arrays.
+        // via atomic single-reference volatile Object[]{Class, Method} caches + shared EMPTY arrays.
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_FINAL | ACC_SYNTHETIC, "oalgo$mtechEmptyCls", "[Ljava/lang/Class;", null, null));
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_FINAL | ACC_SYNTHETIC, "oalgo$mtechEmptyArgs", "[Ljava/lang/Object;", null, null));
-        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC, "oalgo$mtechItemCls", "Ljava/lang/Class;", null, null));
-        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC, "oalgo$mtechGetColor", "Ljava/lang/reflect/Method;", null, null));
-        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC, "oalgo$mtechColorCls", "Ljava/lang/Class;", null, null));
-        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC, "oalgo$mtechGetColorVal", "Ljava/lang/reflect/Method;", null, null));
+        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC, "oalgo$mtechItemCache", "[Ljava/lang/Object;", null, null));
+        cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC, "oalgo$mtechColorCache", "[Ljava/lang/Object;", null, null));
 
         // Add lazy init inside <clinit>
         MethodNode clinit = null;
@@ -1131,7 +1146,7 @@ public final class PatchMegaTech264 implements Opcodes {
         ci.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$mtechEmptyArgs", "[Ljava/lang/Object;"));
         clinit.instructions.insert(ci);
 
-        // Emit cached reflective lookup helper: oalgo$mtechInvokeNoArg(Object target, boolean isItem) -> Object
+        // Emit lock-free atomic cached reflective lookup helper: oalgo$mtechInvokeNoArg(Object target, boolean isItem) -> Object
         MethodNode inv = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC,
                 "oalgo$mtechInvokeNoArg", "(Ljava/lang/Object;Z)Ljava/lang/Object;", null, new String[]{"java/lang/ReflectiveOperationException"});
         LabelNode lColor = new LabelNode(), lMissItem = new LabelNode(), lMissColor = new LabelNode(), lHave = new LabelNode();
@@ -1142,52 +1157,82 @@ public final class PatchMegaTech264 implements Opcodes {
         il.add(new VarInsnNode(ILOAD, 1));
         il.add(new JumpInsnNode(IFEQ, lColor));
 
-        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechGetColor", "Ljava/lang/reflect/Method;"));
-        il.add(new VarInsnNode(ASTORE, 3));
+        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechItemCache", "[Ljava/lang/Object;"));
+        il.add(new VarInsnNode(ASTORE, 3)); // pair = {Class, Method}
         il.add(new VarInsnNode(ALOAD, 3));
         il.add(new JumpInsnNode(IFNULL, lMissItem));
-        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechItemCls", "Ljava/lang/Class;"));
+        il.add(new VarInsnNode(ALOAD, 3));
+        il.add(new InsnNode(ICONST_0));
+        il.add(new InsnNode(AALOAD));
         il.add(new VarInsnNode(ALOAD, 2));
-        il.add(new JumpInsnNode(IF_ACMPEQ, lHave));
+        il.add(new JumpInsnNode(IF_ACMPNE, lMissItem));
+        il.add(new VarInsnNode(ALOAD, 3));
+        il.add(new InsnNode(ICONST_1));
+        il.add(new InsnNode(AALOAD));
+        il.add(new TypeInsnNode(CHECKCAST, "java/lang/reflect/Method"));
+        il.add(new VarInsnNode(ASTORE, 4));
+        il.add(new JumpInsnNode(GOTO, lHave));
         il.add(lMissItem);
-        if (emitFrames) il.add(new FrameNode(F_APPEND, 2, new Object[]{"java/lang/Class", "java/lang/reflect/Method"}, 0, null));
+        if (emitFrames) il.add(new FrameNode(F_APPEND, 2, new Object[]{"java/lang/Class", "[Ljava/lang/Object;"}, 0, null));
         il.add(new VarInsnNode(ALOAD, 2));
         il.add(new LdcInsnNode("getDyeColor"));
         il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechEmptyCls", "[Ljava/lang/Class;"));
         il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/lang/Class", "getMethod",
                 "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", false));
-        il.add(new VarInsnNode(ASTORE, 3));
-        il.add(new VarInsnNode(ALOAD, 3));
-        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$mtechGetColor", "Ljava/lang/reflect/Method;"));
+        il.add(new VarInsnNode(ASTORE, 4));
+        il.add(new InsnNode(ICONST_2));
+        il.add(new TypeInsnNode(ANEWARRAY, "java/lang/Object"));
+        il.add(new InsnNode(DUP));
+        il.add(new InsnNode(ICONST_0));
         il.add(new VarInsnNode(ALOAD, 2));
-        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$mtechItemCls", "Ljava/lang/Class;"));
+        il.add(new InsnNode(AASTORE));
+        il.add(new InsnNode(DUP));
+        il.add(new InsnNode(ICONST_1));
+        il.add(new VarInsnNode(ALOAD, 4));
+        il.add(new InsnNode(AASTORE));
+        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$mtechItemCache", "[Ljava/lang/Object;"));
         il.add(new JumpInsnNode(GOTO, lHave));
 
         il.add(lColor);
         if (emitFrames) il.add(new FrameNode(F_CHOP, 1, null, 0, null));
-        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechGetColorVal", "Ljava/lang/reflect/Method;"));
+        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechColorCache", "[Ljava/lang/Object;"));
         il.add(new VarInsnNode(ASTORE, 3));
         il.add(new VarInsnNode(ALOAD, 3));
         il.add(new JumpInsnNode(IFNULL, lMissColor));
-        il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechColorCls", "Ljava/lang/Class;"));
+        il.add(new VarInsnNode(ALOAD, 3));
+        il.add(new InsnNode(ICONST_0));
+        il.add(new InsnNode(AALOAD));
         il.add(new VarInsnNode(ALOAD, 2));
-        il.add(new JumpInsnNode(IF_ACMPEQ, lHave));
+        il.add(new JumpInsnNode(IF_ACMPNE, lMissColor));
+        il.add(new VarInsnNode(ALOAD, 3));
+        il.add(new InsnNode(ICONST_1));
+        il.add(new InsnNode(AALOAD));
+        il.add(new TypeInsnNode(CHECKCAST, "java/lang/reflect/Method"));
+        il.add(new VarInsnNode(ASTORE, 4));
+        il.add(new JumpInsnNode(GOTO, lHave));
         il.add(lMissColor);
-        if (emitFrames) il.add(new FrameNode(F_APPEND, 1, new Object[]{"java/lang/reflect/Method"}, 0, null));
+        if (emitFrames) il.add(new FrameNode(F_APPEND, 1, new Object[]{"[Ljava/lang/Object;"}, 0, null));
         il.add(new VarInsnNode(ALOAD, 2));
         il.add(new LdcInsnNode("getColorValue"));
         il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechEmptyCls", "[Ljava/lang/Class;"));
         il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/lang/Class", "getMethod",
                 "(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", false));
-        il.add(new VarInsnNode(ASTORE, 3));
-        il.add(new VarInsnNode(ALOAD, 3));
-        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$mtechGetColorVal", "Ljava/lang/reflect/Method;"));
+        il.add(new VarInsnNode(ASTORE, 4));
+        il.add(new InsnNode(ICONST_2));
+        il.add(new TypeInsnNode(ANEWARRAY, "java/lang/Object"));
+        il.add(new InsnNode(DUP));
+        il.add(new InsnNode(ICONST_0));
         il.add(new VarInsnNode(ALOAD, 2));
-        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$mtechColorCls", "Ljava/lang/Class;"));
+        il.add(new InsnNode(AASTORE));
+        il.add(new InsnNode(DUP));
+        il.add(new InsnNode(ICONST_1));
+        il.add(new VarInsnNode(ALOAD, 4));
+        il.add(new InsnNode(AASTORE));
+        il.add(new FieldInsnNode(PUTSTATIC, cn.name, "oalgo$mtechColorCache", "[Ljava/lang/Object;"));
 
         il.add(lHave);
-        if (emitFrames) il.add(new FrameNode(F_SAME, 0, null, 0, null));
-        il.add(new VarInsnNode(ALOAD, 3));
+        if (emitFrames) il.add(new FrameNode(F_APPEND, 1, new Object[]{"java/lang/reflect/Method"}, 0, null));
+        il.add(new VarInsnNode(ALOAD, 4));
         il.add(new VarInsnNode(ALOAD, 0));
         il.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechEmptyArgs", "[Ljava/lang/Object;"));
         il.add(new MethodInsnNode(INVOKEVIRTUAL, "java/lang/reflect/Method", "invoke",
@@ -1265,11 +1310,16 @@ public final class PatchMegaTech264 implements Opcodes {
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$mtechMcMgr", "Ljava/lang/Object;", null, null));
         cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$mtechMcMethod", "Ljava/lang/reflect/Method;", null, null));
 
-        // Init helper: checks ModList once, resolves IColonyManager.getInstance() + getIColony(Level, BlockPos)
-        MethodNode init = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$mtechInitMc", "()V", null, null);
-        LabelNode tS = new LabelNode(), tE = new LabelNode(), tC = new LabelNode(), tDone = new LabelNode(), lNotLoaded = new LabelNode();
+        // Init helper: synchronized + DCL so racing threads never clobber valid handles
+        MethodNode init = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNCHRONIZED | ACC_SYNTHETIC, "oalgo$mtechInitMc", "()V", null, null);
+        LabelNode lNeedMc = new LabelNode(), tS = new LabelNode(), tE = new LabelNode(), tC = new LabelNode(), tDone = new LabelNode(), lNotLoaded = new LabelNode();
         init.tryCatchBlocks.add(new TryCatchBlockNode(tS, tE, tC, "java/lang/Throwable"));
         InsnList ii = init.instructions;
+        ii.add(new FieldInsnNode(GETSTATIC, cn.name, "oalgo$mtechMcChecked", "Z"));
+        ii.add(new JumpInsnNode(IFEQ, lNeedMc));
+        ii.add(new InsnNode(RETURN));
+        ii.add(lNeedMc);
+        if (emitFrames) ii.add(new FrameNode(F_SAME, 0, null, 0, null));
         ii.add(tS);
         ii.add(new MethodInsnNode(INVOKESTATIC, "net/neoforged/fml/ModList", "get", "()Lnet/neoforged/fml/ModList;", false));
         ii.add(new LdcInsnNode("minecolonies"));
@@ -2400,7 +2450,6 @@ public final class PatchMegaTech264 implements Opcodes {
         if (emitFrames) mi.add(new FrameNode(F_SAME, 0, null, 0, null));
         mi.add(new VarInsnNode(LLOAD, 2));
         mi.add(new InsnNode(LRETURN));
-        cn.methods.add(mh);
 
         // Helper 2: checks precomputed mask (or ticks directly if mask == -1L for >64 bees)
         MethodNode rh = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, readyHelper, readyDesc, null, null);
@@ -2429,7 +2478,6 @@ public final class PatchMegaTech264 implements Opcodes {
         if (emitFrames) ri.add(new FrameNode(F_SAME, 0, null, 0, null));
         ri.add(new InsnNode(ICONST_0));
         ri.add(new InsnNode(IRETURN));
-        cn.methods.add(rh);
 
         // Clone original copy+release body into slow helper with exact shifted locals (slots >=4 shifted +3)
         MethodNode slow = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC,
