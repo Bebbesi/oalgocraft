@@ -6,6 +6,7 @@
 #include "/lib/util.glsl"
 #include "/lib/projections.glsl"
 #include "/lib/dither.glsl"
+#include "/lib/neural_pbr_detail.glsl"
 
 in vec4 lmtexcoord;
 #include "/lib/ripples.glsl"
@@ -64,6 +65,7 @@ uniform sampler2D colortex1;//albedo(rgb),material(alpha) RGBA16
 uniform sampler2D depthtex0;
 uniform float alphaTestRef;
 uniform float frameTimeCounter;
+uniform vec3 shadowLightPosition;
 
 #ifdef VIVECRAFT
  	uniform bool vivecraftIsVR;
@@ -219,6 +221,9 @@ void main() {
 	#if defined POM && defined WORLD && !defined ENTITIES && !defined HAND
 		needWorldPos = true;
 	#endif
+	#if (defined DYNAMIC_LOD_BIAS || defined NEURAL_MICRO_DETAIL) && defined WORLD && !defined ENTITIES && !defined HAND
+		needWorldPos = true;
+	#endif
 	#if defined Hand_Held_lights && !defined LPV_ENABLED
 		needWorldPos = true;
 	#endif
@@ -269,57 +274,114 @@ void main() {
 	#endif
 
 	vec2 adjustedTexCoord = lmtexcoord.xy;
+	float viewDist = length(playerPos);
+	float pomSelfShadow = 1.0;
 
 	#if defined POM && defined WORLD && !defined ENTITIES && !defined HAND
-		// vec2 tempOffset=offsets[framemod8];
 		adjustedTexCoord = fract(vtexcoord.st)*vtexcoordam.pq+vtexcoordam.st;
-		// vec3 fragpos = toScreenSpace(gl_FragCoord.xyz*vec3(texelSize/RENDER_SCALE,1.0)-vec3(vec2(tempOffset)*texelSize*0.5,0.0));
 		vec3 viewVector = normalize(tbnMatrix*fragpos);
-		float dist = length(playerPos);
+		float dist = viewDist;
 
 		float falloff = min(max(1.0-dist/MAX_OCCLUSION_DISTANCE,0.0) * 2.0,1.0);
-
 		falloff = pow(1.0-pow(1.0-falloff,1.0),2.0);
 
 		float maxdist = MAX_OCCLUSION_DISTANCE;
 		if(!ifPOM) maxdist = 0.0;
 
 		gl_FragDepth = gl_FragCoord.z;
-		if (falloff > 0.0) {
+		if (falloff > 0.0 && ifPOM) {
 			float depthmap = readNormal(vtexcoord.st).a;
 			float used_POM_DEPTH = 1.0;
 			float pomdepth = POM_DEPTH*falloff;
 
- 			if (viewVector.z < 0.0 && depthmap < 0.9999 && depthmap > 0.00001) {	
+			if (viewVector.z < 0.0 && depthmap < 0.9999 && depthmap > 0.00001) {
 				float noise = blueNoise();
+				int adaptiveSteps = max(6, int(mix(6.0, float(MAX_OCCLUSION_POINTS), falloff)));
 				#ifdef Adaptive_Step_length
-					vec3 interval = (viewVector.xyz /-viewVector.z/MAX_OCCLUSION_POINTS * pomdepth) * clamp(1.0 - depthmap * depthmap, 0.1, 1.0);
+					vec3 interval = (viewVector.xyz / -viewVector.z / float(adaptiveSteps) * pomdepth) * clamp(1.0 - depthmap * depthmap, 0.12, 1.0);
 					used_POM_DEPTH = 1.0;
 				#else
-					vec3 interval = viewVector.xyz /-viewVector.z/MAX_OCCLUSION_POINTS*pomdepth;
+					vec3 interval = viewVector.xyz / -viewVector.z / float(adaptiveSteps) * pomdepth;
 				#endif
-				vec3 coord = vec3(vtexcoord.st , 1.0);
+				vec3 coord = vec3(vtexcoord.st, 1.0);
+				vec3 prevCoord = coord;
 
 				coord += interval * noise * used_POM_DEPTH;
 
 				float sumVec = noise;
-				for (int loopCount = 0; (loopCount < MAX_OCCLUSION_POINTS) && (1.0 - pomdepth + pomdepth * readNormal(coord.st).a  ) < coord.p  && coord.p >= 0.0; ++loopCount) {
-					coord = coord + interval  * used_POM_DEPTH; 
-					sumVec += used_POM_DEPTH; 
+				float prevSumVec = 0.0;
+				bool hitSurface = false;
+				for (int loopCount = 0; loopCount < adaptiveSteps && coord.p >= 0.0; ++loopCount) {
+					float hAtCoord = 1.0 - pomdepth + pomdepth * readNormal(coord.st).a;
+					if (hAtCoord >= coord.p) {
+						hitSurface = true;
+						break;
+					}
+					prevCoord = coord;
+					prevSumVec = sumVec;
+					coord = coord + interval * used_POM_DEPTH;
+					sumVec += used_POM_DEPTH;
 				}
-	
+
+				// 5-step binary refinement (bisection) eliminates close-up POM layer stepping
+				// AND synchronizes sumVec so gl_FragDepth matches the exact refined surface!
+				if (hitSurface) {
+					vec3 lo = prevCoord;
+					vec3 hi = coord;
+					float loStep = prevSumVec;
+					float hiStep = sumVec;
+					for (int b = 0; b < 5; ++b) {
+						vec3 mid = 0.5 * (lo + hi);
+						float midStep = 0.5 * (loStep + hiStep);
+						float hMid = 1.0 - pomdepth + pomdepth * readNormal(mid.st).a;
+						if (hMid >= mid.p) {
+							hi = mid;
+							hiStep = midStep;
+						} else {
+							lo = mid;
+							loStep = midStep;
+						}
+					}
+					coord = hi;
+					sumVec = hiStep;
+				}
+
 				if (coord.t < mincoord) {
 					if (readTexture(vec2(coord.s,mincoord)).a == 0.0) {
 						coord.t = mincoord;
 						discard;
 					}
 				}
-			
-				adjustedTexCoord = mix(fract(coord.st)*vtexcoordam.pq+vtexcoordam.st, adjustedTexCoord, max(dist-MIX_OCCLUSION_DISTANCE,0.0)/(MAX_OCCLUSION_DISTANCE-MIX_OCCLUSION_DISTANCE));
 
-				vec3 truePos = fragpos + sumVec*inverseMatrix(tbnMatrix)*interval;
+				float pomBlend = max(dist - MIX_OCCLUSION_DISTANCE, 0.0) / max(MAX_OCCLUSION_DISTANCE - MIX_OCCLUSION_DISTANCE, 1e-4);
+				adjustedTexCoord = mix(fract(coord.st)*vtexcoordam.pq+vtexcoordam.st, adjustedTexCoord, clamp(pomBlend, 0.0, 1.0));
 
+				vec3 truePos = fragpos + sumVec * inverseMatrix(tbnMatrix) * interval;
 				gl_FragDepth = toClipSpace3(truePos).z;
+
+				// Tangent-space POM Self-Shadowing synchronized with Bliss sun/moon light vector
+				#if defined POM_SELF_SHADOWS && defined OVERWORLD_SHADER
+					vec3 lightViewDir = normalize(shadowLightPosition);
+					vec3 lightTan = normalize(tbnMatrix * lightViewDir);
+					if (lightTan.z > 0.06 && lightmap > 0.05) {
+						float startH = readNormal(coord.st).a;
+						vec2 shadowStep = (lightTan.xy / max(lightTan.z, 0.15)) * (pomdepth / 8.0);
+						float maxOcc = 0.0;
+						vec2 sCoord = coord.st;
+						float rayH = startH;
+						float stepH = (1.0 - startH) / 8.0;
+						for (int s = 1; s <= 8; ++s) {
+							sCoord += shadowStep;
+							rayH += stepH;
+							if (rayH >= 0.995) break;
+							float sampleH = readNormal(sCoord).a;
+							float occ = (sampleH - rayH) * (1.0 - float(s) * 0.08);
+							maxOcc = max(maxOcc, occ);
+						}
+						float selfShad = clamp(1.0 - maxOcc * 3.8 * POM_SHADOW_STRENGTH, 0.28, 1.0);
+						pomSelfShadow = mix(1.0, selfShad, falloff * clamp(lightmap, 0.0, 1.0));
+					}
+				#endif
 			}
 		}
 	#endif
@@ -329,8 +391,11 @@ void main() {
 	////////////////////////////////	ALBEDO		////////////////////////////////
 	//////////////////////////////// 				////////////////////////////////
 
-	float textureLOD = bias();
+	float textureLOD = neuralDynamicLodBias(viewDist, bias());
 	vec4 Albedo = texture2D_POMSwitch(texture, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM, textureLOD) * color;
+	#if defined WORLD && !defined ENTITIES && !defined HAND
+		Albedo.rgb *= pomSelfShadow;
+	#endif
 	#ifdef HAND
 		if (Albedo.a < 0.1) discard;
 	#endif
@@ -448,6 +513,9 @@ void main() {
 		float Heightmap = 1.0 - NormalTex.w;
 		NormalTex.xy = NormalTex.xy * 2.0-1.0;
 		NormalTex.z = sqrt(max(1.0 - dot(NormalTex.xy, NormalTex.xy), 0.0));
+		#if defined WORLD && !defined ENTITIES && !defined HAND
+			NormalTex.xyz = neuralApplyMicroDetailNormal(NormalTex.xyz, worldPos, viewDist, 1.0 - Puddle_shape);
+		#endif
 		NormalTex.xyz = mix(vec3(0,0,1), NormalTex.xyz, MATERIAL_NORMAL_STRENGTH);
 
 		normal = applyBump(tbnMatrix, NormalTex.xyz, 1.0-Puddle_shape);
@@ -460,7 +528,11 @@ void main() {
 	#ifdef WORLD
 		vec4 SpecularTex = texture2D_POMSwitch(specular, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM,textureLOD);
 
-		SpecularTex.r = max(SpecularTex.r, isRaining * lightmap);
+		bool isFoliagePlant = blockID == BLOCK_GROUND_WAVING || blockID == BLOCK_GROUND_WAVING_VERTICAL
+			|| blockID == BLOCK_GRASS_SHORT || blockID == BLOCK_GRASS_TALL_LOWER || blockID == BLOCK_GRASS_TALL_UPPER
+			|| blockID == BLOCK_AIR_WAVING || blockID == BLOCK_VINE || blockID == BLOCK_SAPLING;
+		float rainGlossScale = isFoliagePlant ? 0.35 : 1.0;
+		SpecularTex.r = max(SpecularTex.r, isRaining * lightmap * rainGlossScale);
 		SpecularTex.g = max(SpecularTex.g, max(Puddle_shape*0.02,0.02));
 
 		#define EXCEPTIONAL_BLOCK(id) (id == 266 || id == BLOCK_REDSTONE_ORE_LIT || id == BLOCK_DEEPSLATE_REDSTONE_ORE_LIT)

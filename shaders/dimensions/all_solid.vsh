@@ -20,22 +20,45 @@ Read the terms of modification and sharing before changing something below pleas
 	#define MC_NORMAL_MAP
 #endif
 
-out vec4 color;
-out float VanillaAO;
+#ifdef NEURAL_TESSELLATION_STAGE
+	out vec4 v_color;
+	out float v_VanillaAO;
+	out vec4 v_lmtexcoord;
+	out vec4 v_normalMat;
+	out vec4 v_vtexcoordam;
+	out vec4 v_vtexcoord;
+	out vec3 v_FlatNormals;
+	out vec3 v_ViewPos;
+	#ifdef MC_NORMAL_MAP
+		out vec4 v_tangent;
+		attribute vec4 at_tangent;
+	#endif
+	flat out float v_blockID;
+	flat out float v_HELD_ITEM_BRIGHTNESS;
+	flat out int v_NameTags;
+	flat out float v_SSSAMOUNT;
+	flat out float v_EMISSIVE;
+	flat out int v_LIGHTNING;
+	flat out int v_PORTAL;
+	flat out int v_SIGN;
+#else
+	out vec4 color;
+	out float VanillaAO;
 
-out vec4 lmtexcoord;
-out vec4 normalMat;
+	out vec4 lmtexcoord;
+	out vec4 normalMat;
 
-// #ifdef POM
-	out vec4 vtexcoordam; // .st for add, .pq for mul
-	out vec4 vtexcoord;
-// #endif
+	// #ifdef POM
+		out vec4 vtexcoordam; // .st for add, .pq for mul
+		out vec4 vtexcoord;
+	// #endif
 
-out vec3 FlatNormals;
+	out vec3 FlatNormals;
 
-#ifdef MC_NORMAL_MAP
-	out vec4 tangent;
-	attribute vec4 at_tangent;
+	#ifdef MC_NORMAL_MAP
+		out vec4 tangent;
+		attribute vec4 at_tangent;
+	#endif
 #endif
 
 uniform float frameTimeCounter;
@@ -47,13 +70,17 @@ attribute vec4 mc_midTexCoord;
 
 uniform int blockEntityId;
 uniform int entityId;
+#ifndef NEURAL_TESSELLATION_STAGE
 flat out float blockID;
+#endif
 
 uniform int heldItemId;
 uniform int heldItemId2;
+#ifndef NEURAL_TESSELLATION_STAGE
 flat out float HELD_ITEM_BRIGHTNESS;
 
 flat out int NameTags;
+#endif
 
 uniform int frameCounter;
 uniform float far;
@@ -64,11 +91,13 @@ uniform int hideGUI;
 uniform float screenBrightness;
 uniform int isEyeInWater;
 
+#ifndef NEURAL_TESSELLATION_STAGE
 flat out float SSSAMOUNT;
 flat out float EMISSIVE;
 flat out int LIGHTNING;
 flat out int PORTAL;
 flat out int SIGN;
+#endif
 
 uniform vec2 texelSize;
 
@@ -125,6 +154,26 @@ float densityAtPos(in vec3 pos) {
 //////////////////////////////VOID MAIN//////////////////////////////
 
 void main() {
+	#ifdef NEURAL_TESSELLATION_STAGE
+		vec4 color;
+		float VanillaAO;
+		vec4 lmtexcoord;
+		vec4 normalMat;
+		vec4 vtexcoordam;
+		vec4 vtexcoord;
+		vec3 FlatNormals;
+		#ifdef MC_NORMAL_MAP
+			vec4 tangent;
+		#endif
+		float blockID;
+		float HELD_ITEM_BRIGHTNESS;
+		int NameTags;
+		float SSSAMOUNT;
+		float EMISSIVE;
+		int LIGHTNING;
+		int PORTAL;
+		int SIGN;
+	#endif
 
 	gl_Position = ftransform();
 
@@ -321,29 +370,51 @@ void main() {
 		YearCycleColor(color.rgb, gl_Color.rgb, mc_Entity.x == BLOCK_AIR_WAVING, true);
 	#endif
 
-	#ifdef TAA_UPSCALING
-		gl_Position.xy = gl_Position.xy * RENDER_SCALE + RENDER_SCALE * gl_Position.w - gl_Position.w;
-	#endif
-
-	#ifdef TAA
-		gl_Position.xy += offsets[framemod8] * gl_Position.w*texelSize;
-	#endif
-
-	#if DOF_QUALITY == 5
-		vec2 jitter = clamp(jitter_offsets[frameCounter % 64], -1.0, 1.0);
-		jitter = rotate(radians(float(frameCounter))) * jitter;
-		jitter.y *= aspectRatio;
-		jitter.x *= DOF_ANAMORPHIC_RATIO;
-
-		#if MANUAL_FOCUS == -2
-			float focusMul = 0;
-		#elif MANUAL_FOCUS == -1
-			float focusMul = gl_Position.z - mix(pow(512.0, screenBrightness), 512.0 * screenBrightness, 0.25);
-		#else
-			float focusMul = gl_Position.z - MANUAL_FOCUS;
+	#ifdef NEURAL_TESSELLATION_STAGE
+		v_color = color;
+		v_VanillaAO = VanillaAO;
+		v_lmtexcoord = lmtexcoord;
+		v_normalMat = normalMat;
+		v_vtexcoordam = vtexcoordam;
+		v_vtexcoord = vtexcoord;
+		v_FlatNormals = FlatNormals;
+		v_ViewPos = position;
+		#ifdef MC_NORMAL_MAP
+			v_tangent = tangent;
+		#endif
+		v_blockID = blockID;
+		v_PORTAL = PORTAL;
+		v_SIGN = SIGN;
+		v_SSSAMOUNT = SSSAMOUNT;
+		v_EMISSIVE = EMISSIVE;
+		v_LIGHTNING = LIGHTNING;
+		v_HELD_ITEM_BRIGHTNESS = HELD_ITEM_BRIGHTNESS;
+		v_NameTags = NameTags;
+	#else
+		#ifdef TAA_UPSCALING
+			gl_Position.xy = gl_Position.xy * RENDER_SCALE + RENDER_SCALE * gl_Position.w - gl_Position.w;
 		#endif
 
-		vec2 totalOffset = (jitter * JITTER_STRENGTH) * focusMul * 1e-2;
-		gl_Position.xy += hideGUI >= 1 ? totalOffset : vec2(0);
+		#ifdef TAA
+			gl_Position.xy += offsets[framemod8] * gl_Position.w*texelSize;
+		#endif
+
+		#if DOF_QUALITY == 5
+			vec2 jitter = clamp(jitter_offsets[frameCounter % 64], -1.0, 1.0);
+			jitter = rotate(radians(float(frameCounter))) * jitter;
+			jitter.y *= aspectRatio;
+			jitter.x *= DOF_ANAMORPHIC_RATIO;
+
+			#if MANUAL_FOCUS == -2
+				float focusMul = 0;
+			#elif MANUAL_FOCUS == -1
+				float focusMul = gl_Position.z - mix(pow(512.0, screenBrightness), 512.0 * screenBrightness, 0.25);
+			#else
+				float focusMul = gl_Position.z - MANUAL_FOCUS;
+			#endif
+
+			vec2 totalOffset = (jitter * JITTER_STRENGTH) * focusMul * 1e-2;
+			gl_Position.xy += hideGUI >= 1 ? totalOffset : vec2(0);
+		#endif
 	#endif
 }

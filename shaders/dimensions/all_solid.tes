@@ -1,0 +1,154 @@
+// ============================================================================
+// Bliss Vulkan Hardware Dynamic Tessellation Evaluation Shader
+// Displaces close-up terrain triangles along surface normal using 256x LabPBR
+// heightmap (normals.a) with watertight block-edge fade + Bliss TAA/DoF parity
+// ============================================================================
+
+#include "/lib/settings.glsl"
+#include "/lib/res_params.glsl"
+#include "/lib/bokeh.glsl"
+#include "/lib/blocks.glsl"
+
+layout(triangles, fractional_even_spacing, ccw) in;
+
+#if defined HAND || !defined MC_NORMAL_MAP
+	#undef POM
+	#undef DYNAMIC_TESSELLATION
+#endif
+
+#ifdef POM
+	#define MC_NORMAL_MAP
+#endif
+
+#ifdef MC_NORMAL_MAP
+	uniform sampler2D normals;
+#endif
+
+uniform vec2 texelSize;
+uniform int framemod8;
+uniform int frameCounter;
+uniform float aspectRatio;
+uniform int hideGUI;
+uniform float screenBrightness;
+
+#include "/lib/TAA_jitter.glsl"
+#include "/lib/projections.glsl"
+
+in vec4 tc_color[];
+in float tc_VanillaAO[];
+in vec4 tc_lmtexcoord[];
+in vec4 tc_normalMat[];
+in vec4 tc_vtexcoordam[];
+in vec4 tc_vtexcoord[];
+in vec3 tc_FlatNormals[];
+in vec3 tc_ViewPos[];
+#ifdef MC_NORMAL_MAP
+	in vec4 tc_tangent[];
+#endif
+flat in float tc_blockID[];
+flat in int tc_PORTAL[];
+flat in int tc_SIGN[];
+flat in float tc_SSSAMOUNT[];
+flat in float tc_EMISSIVE[];
+flat in int tc_LIGHTNING[];
+flat in float tc_HELD_ITEM_BRIGHTNESS[];
+flat in int tc_NameTags[];
+
+// Exact output names expected by all_solid.fsh!
+out vec4 color;
+out float VanillaAO;
+out vec4 lmtexcoord;
+out vec4 normalMat;
+out vec4 vtexcoordam;
+out vec4 vtexcoord;
+out vec3 FlatNormals;
+#ifdef MC_NORMAL_MAP
+	out vec4 tangent;
+#endif
+flat out float blockID;
+flat out int PORTAL;
+flat out int SIGN;
+flat out float SSSAMOUNT;
+flat out float EMISSIVE;
+flat out int LIGHTNING;
+flat out float HELD_ITEM_BRIGHTNESS;
+flat out int NameTags;
+
+void main() {
+	vec3 bc = gl_TessCoord;
+
+	color = tc_color[0] * bc.x + tc_color[1] * bc.y + tc_color[2] * bc.z;
+	VanillaAO = tc_VanillaAO[0] * bc.x + tc_VanillaAO[1] * bc.y + tc_VanillaAO[2] * bc.z;
+	lmtexcoord = tc_lmtexcoord[0] * bc.x + tc_lmtexcoord[1] * bc.y + tc_lmtexcoord[2] * bc.z;
+	normalMat = vec4(normalize(tc_normalMat[0].xyz * bc.x + tc_normalMat[1].xyz * bc.y + tc_normalMat[2].xyz * bc.z), tc_normalMat[0].w);
+	vtexcoordam = tc_vtexcoordam[0];
+	vtexcoord = tc_vtexcoord[0] * bc.x + tc_vtexcoord[1] * bc.y + tc_vtexcoord[2] * bc.z;
+	FlatNormals = normalize(tc_FlatNormals[0] * bc.x + tc_FlatNormals[1] * bc.y + tc_FlatNormals[2] * bc.z);
+	#ifdef MC_NORMAL_MAP
+		vec3 interpTan = tc_tangent[0].xyz * bc.x + tc_tangent[1].xyz * bc.y + tc_tangent[2].xyz * bc.z;
+		float tanLen = length(interpTan);
+		tangent = vec4(tanLen > 1e-6 ? interpTan / tanLen : vec3(1.0, 0.0, 0.0), tc_tangent[0].w);
+	#endif
+
+	blockID = tc_blockID[0];
+	PORTAL = tc_PORTAL[0];
+	SIGN = tc_SIGN[0];
+	SSSAMOUNT = tc_SSSAMOUNT[0];
+	EMISSIVE = tc_EMISSIVE[0];
+	LIGHTNING = tc_LIGHTNING[0];
+	HELD_ITEM_BRIGHTNESS = tc_HELD_ITEM_BRIGHTNESS[0];
+	NameTags = tc_NameTags[0];
+
+	vec3 viewPos = tc_ViewPos[0] * bc.x + tc_ViewPos[1] * bc.y + tc_ViewPos[2] * bc.z;
+
+	#if defined DYNAMIC_TESSELLATION && defined MC_NORMAL_MAP
+		float dist = length(viewPos);
+		float distFade = clamp(1.0 - dist / max(TESS_MAX_DIST, 1.0), 0.0, 1.0);
+		distFade = distFade * distFade;
+		// Watertight corner/edge fade: displacement returns to 0 along block face boundaries so
+		// perpendicular 90-degree faces NEVER crack or pull apart!
+		vec2 localUv = clamp(vtexcoord.xy, 0.0, 1.0);
+		float uvEdge = min(min(localUv.x, 1.0 - localUv.x), min(localUv.y, 1.0 - localUv.y));
+		float edgeFade = smoothstep(0.0, 0.11, uvEdge);
+
+		float dispWeight = distFade * edgeFade;
+		if (dispWeight > 0.002 && SIGN == 0 && PORTAL == 0) {
+			vec2 atlasUv = fract(vtexcoord.xy) * vtexcoordam.pq + vtexcoordam.st;
+			float heightSample = textureLod(normals, atlasUv, 0.0).a;
+			// Valid LabPBR heightmaps have heightSample in (0.005, 0.999)
+			if (heightSample > 0.005 && heightSample < 0.999) {
+				// Displace along face normal (inwards/outwards centered around 0.5)
+				float disp = (heightSample - 0.5) * TESS_DISPLACEMENT * dispWeight;
+				viewPos += FlatNormals * disp;
+			}
+		}
+	#endif
+
+	gl_Position = toClipSpace4alt(viewPos);
+
+	#ifdef TAA_UPSCALING
+		gl_Position.xy = gl_Position.xy * RENDER_SCALE + RENDER_SCALE * gl_Position.w - gl_Position.w;
+	#endif
+
+	#ifdef TAA
+		gl_Position.xy += offsets[framemod8] * gl_Position.w * texelSize;
+	#endif
+
+	#if DOF_QUALITY == 5
+		vec2 jitter = clamp(jitter_offsets[frameCounter % 64], -1.0, 1.0);
+		jitter = rotate(radians(float(frameCounter))) * jitter;
+		jitter.y *= aspectRatio;
+		jitter.x *= DOF_ANAMORPHIC_RATIO;
+
+		#if MANUAL_FOCUS == -2
+			float focusMul = 0.0;
+		#elif MANUAL_FOCUS == -1
+			float focusMul = gl_Position.z - mix(pow(512.0, screenBrightness), 512.0 * screenBrightness, 0.25);
+		#else
+			float focusMul = gl_Position.z - MANUAL_FOCUS;
+		#endif
+
+		vec2 totalOffset = (jitter * JITTER_STRENGTH) * focusMul * 1e-2;
+		gl_Position.xy += hideGUI >= 1 ? totalOffset : vec2(0.0);
+	#endif
+}
