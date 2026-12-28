@@ -19,7 +19,7 @@ default_computer_settings = ""
 #Log exceptions thrown by peripherals and other Lua objects. This makes it easier
 #for mod authors to debug problems, but may result in log spam should people use
 #buggy methods.
-log_computer_errors = true
+log_computer_errors = false
 #Require players to be in creative mode and be opped in order to interact with
 #command computers. This is the default behaviour for vanilla's Command blocks.
 command_require_creative = true
@@ -48,13 +48,13 @@ disabled_generic_methods = []
 	#long a will take - this aims to be the upper bound of the average time.
 	# Default: 10
 	# Range: > 1
-	max_main_global_time = 10
+	max_main_global_time = 5
 	#The ideal maximum time a computer can execute for in a tick, in milliseconds.
 	#Note, we will quite possibly go over this limit, as there's no way to tell how
 	#long a will take - this aims to be the upper bound of the average time.
 	# Default: 5
 	# Range: > 1
-	max_main_computer_time = 5
+	max_main_computer_time = 2
 
 #Controls the HTTP API
 [http]
@@ -194,7 +194,7 @@ disabled_generic_methods = []
 	#Set to 0 to disable.
 	# Default: 1000000
 	# Range: > 0
-	monitor_bandwidth = 1000000
+	monitor_bandwidth = 250000
 
 #Various options relating to turtles.
 [turtle]

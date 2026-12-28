@@ -1,15 +1,15 @@
 [Limitations]
     # How many chunks should players be able to load per world? Use -1 for infinite.
     # Allowed range: -1 ~ 1000 - Default: -1
-    maxLoadedChunksPerPlayer = -1
+    maxLoadedChunksPerPlayer = 49
 
     # After how many minutes of offline time should players' chunk loaders be disabled? Use -1 to disable the inactivity timeout.
     # Allowed range: -1 ~ 525600 - Default: 10080
-    inactivityTimeout = 10080
+    inactivityTimeout = 1440
 
     # Chunk loaders from before version 1.2.0 are not bound to a player. Should these chunk loaders' loaded chunks stay loaded?
     # Allowed values: true, false - Default: true
-    allowLegacyLoadedChunks = true
+    allowLegacyLoadedChunks = false
 
     # Can players use the chunk loader map? If false, players will see the message 'The chunk loader map is disabled on this server'.
     # Allowed values: true, false - Default: true

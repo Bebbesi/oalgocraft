@@ -9,7 +9,7 @@
 	# How often to auto-refresh a network (one second is 20 ticks)
 	# Default: 20
 	# Range: 2 ~ 4096
-	autoRefreshTicks = 20
+	autoRefreshTicks = 60
 	#
 	# Disable these blocks from ever being able to connect to the network, they will be treated as a non-inventory.
 	NotallowedBlocks = ["extrautils2:playerchest"]
@@ -37,12 +37,12 @@
 	# How often (in ticks) each Network Drawer polls the master for its cached item count.  Lower = more responsive displays but more server load with many drawers.
 	# Default: 10
 	# Range: 1 ~ 4096
-	drawerPollInterval = 10
+	drawerPollInterval = 20
 	#
 	# How often (in ticks) cables and receivers refresh their chunk-load tickets and registration housekeeping.  Mostly relevant for forced-chunk / cross-dimension setups.
 	# Default: 20
 	# Range: 1 ~ 4096
-	chunkLoaderRefreshTicks = 20
+	chunkLoaderRefreshTicks = 100
 
 	[storagenetwork.facades]
 		#
