@@ -91,16 +91,22 @@
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
+            <RowDefinition Height="8" />
+            <RowDefinition Height="Auto" />
           </Grid.RowDefinitions>
           <Slider x:Name="MemorySlider" Grid.Row="4" Grid.ColumnSpan="3" Style="{StaticResource OptionSlider}"
                   ValueChanged="MemorySlider_ValueChanged"
                   ToolTip="Memory the game may use. Recommended: 8–10 GB (10–12 GB SP); leave headroom for Windows and Vulkan." />
-          <TextBlock Grid.Row="5" Grid.ColumnSpan="3" Margin="2,3,0,8" HorizontalAlignment="Center"
+          <TextBlock x:Name="MemoryHintText" Grid.Row="5" Grid.ColumnSpan="3" Margin="2,3,0,8" HorizontalAlignment="Center"
                      Text="Recommended: 8–10 GB (10–12 GB SP)"
                      Foreground="{StaticResource Muted}" FontFamily="{StaticResource Sans}" FontSize="11.5" />
           <Button x:Name="GcButton" Grid.Row="6" Grid.ColumnSpan="3" Style="{StaticResource TitleButton}"
                   Content="Garbage collector: G1" Click="GcButton_Click"
                   ToolTip="Java garbage collector for the game. Click to switch. G1 (default): fastest boot, least RAM. ZGC: smoothest, no lag spikes, needs more RAM. Shenandoah: smooth with less RAM; falls back to G1 if your Java lacks it." />
+          <CheckBox x:Name="PotatoModeCheckBox" Grid.Row="8" Grid.ColumnSpan="3" Style="{StaticResource OptionCheckBox}"
+                    Content="Potato Mode (Low-End PC / 4 GB RAM)"
+                    Checked="PotatoModeCheckBox_Changed" Unchecked="PotatoModeCheckBox_Changed"
+                    ToolTip="Modalità Patata per PC deboli (es. 4 GB RAM / Intel UHD): disabilita shader (Iris), Distant Horizons, AmbientSounds, FancyMenu, ETF/EMF, Better Camera, CrashAssistant, Spark, ServerCore, Realistic Leaves e Falling Leaves; abbassa render distance a 4 e limita la RAM/JVM per restare nei 4 GB. 100% compatibile col server e reversibile." />
 
           <Button x:Name="PlayButton" Grid.ColumnSpan="3" Style="{StaticResource TitleButton}"
                   MinHeight="54" FontSize="20" Content="Play" IsDefault="True" Click="PlayButton_Click" />
