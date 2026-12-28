@@ -36,10 +36,30 @@ public final class JoinMessageFilter {
 
     static boolean isHidden(String message) {
         String text = withoutFormatting(message).strip();
-        return HIDDEN.stream().anyMatch(text::startsWith);
+        for (int i = 0, n = HIDDEN.size(); i < n; i++) {
+            if (text.startsWith(HIDDEN.get(i))) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static String withoutFormatting(String message) {
-        return message.replaceAll("\u00a7.", "");
+        int first = message.indexOf('\u00a7');
+        if (first < 0) {
+            return message;
+        }
+        int len = message.length();
+        StringBuilder sb = new StringBuilder(len);
+        sb.append(message, 0, first);
+        for (int i = first; i < len; i++) {
+            char c = message.charAt(i);
+            if (c == '\u00a7' && i + 1 < len) {
+                i++;
+                continue;
+            }
+            sb.append(c);
+        }
+        return sb.toString();
     }
 }

@@ -1,5 +1,6 @@
 package com.oalgocraft.client.render;
 
+import com.oalgocraft.client.util.PotatoMode;
 import java.nio.LongBuffer;
 import org.lwjgl.system.MemoryStack;
 import org.lwjgl.vulkan.KHRSurface;
@@ -84,7 +85,7 @@ public final class VulkanMailboxSwapchainHelper {
             VkSwapchainCreateInfoKHR createInfo,
             VkAllocationCallbacks allocator,
             LongBuffer pSwapchain) {
-        int desired = TARGET_MAILBOX_IMAGES;
+        int desired = PotatoMode.isEnabled() ? 0 : TARGET_MAILBOX_IMAGES;
         if (desired > 0 && createInfo.presentMode() == KHRSurface.VK_PRESENT_MODE_MAILBOX_KHR) {
             int currentMin = createInfo.minImageCount();
             if (currentMin < desired) {

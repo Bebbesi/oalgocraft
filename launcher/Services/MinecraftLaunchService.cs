@@ -86,7 +86,7 @@ public sealed class MinecraftLaunchService
         "-XX:MaxDirectMemorySize=256m",
         "-XX:SoftRefLRUPolicyMSPerMB=0",
         "-XX:ConcGCThreads=1",
-        "-XX:CICompilerCount=1",
+        "-XX:CICompilerCount=2",
         "-Dmax.bg.threads=1",
         "-Dio.netty.transport.noNative=true",
         "-Dio.netty.allocator.maxOrder=7",
@@ -420,7 +420,10 @@ public sealed class MinecraftLaunchService
         AddMetadataArguments(startInfo, forgeVersion, "jvm", placeholders);
 
         if (javaMajor >= 25)
+        {
             startInfo.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
+            startInfo.ArgumentList.Add("--sun-misc-unsafe-memory-access=allow");
+        }
 
         var jvmArgsSnapshot = startInfo.ArgumentList.ToArray();
         var aotPlan = AotCacheService.Prepare(

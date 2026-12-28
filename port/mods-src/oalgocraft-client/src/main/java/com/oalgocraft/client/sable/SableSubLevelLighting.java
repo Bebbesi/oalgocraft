@@ -44,6 +44,7 @@ public final class SableSubLevelLighting {
             return 0;
         }
         int light = 0;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         if (bounds != null) {
             double minX = bounds.minX();
             double minY = bounds.minY();
@@ -55,23 +56,23 @@ public final class SableSubLevelLighting {
                 double cx = (minX + maxX) * 0.5;
                 double cy = (minY + maxY) * 0.5;
                 double cz = (minZ + maxZ) * 0.5;
-                light = Math.max(light, blockLightAt(level, cx, cy, cz));
-                light = Math.max(light, blockLightAt(level, cx, maxY + 0.1, cz));
-                light = Math.max(light, blockLightAt(level, cx, minY + 0.1, cz));
+                light = Math.max(light, blockLightAt(level, cursor, cx, cy, cz));
+                light = Math.max(light, blockLightAt(level, cursor, cx, maxY + 0.1, cz));
+                light = Math.max(light, blockLightAt(level, cursor, cx, minY + 0.1, cz));
                 if (bounds.volume() >= 9.0) {
                     double sampleY = cy + 0.1;
-                    light = Math.max(light, blockLightAt(level, minX, sampleY, minZ));
-                    light = Math.max(light, blockLightAt(level, maxX, sampleY, minZ));
-                    light = Math.max(light, blockLightAt(level, minX, sampleY, maxZ));
-                    light = Math.max(light, blockLightAt(level, maxX, sampleY, maxZ));
+                    light = Math.max(light, blockLightAt(level, cursor, minX, sampleY, minZ));
+                    light = Math.max(light, blockLightAt(level, cursor, maxX, sampleY, minZ));
+                    light = Math.max(light, blockLightAt(level, cursor, minX, sampleY, maxZ));
+                    light = Math.max(light, blockLightAt(level, cursor, maxX, sampleY, maxZ));
                 }
                 if (light == 0) {
-                    light = Math.max(light, blockLightAt(level, cx, cy + 1.0, cz));
-                    light = Math.max(light, blockLightAt(level, cx, cy - 1.0, cz));
-                    light = Math.max(light, blockLightAt(level, cx + 1.0, cy, cz));
-                    light = Math.max(light, blockLightAt(level, cx - 1.0, cy, cz));
-                    light = Math.max(light, blockLightAt(level, cx, cy, cz + 1.0));
-                    light = Math.max(light, blockLightAt(level, cx, cy, cz - 1.0));
+                    light = Math.max(light, blockLightAt(level, cursor, cx, cy + 1.0, cz));
+                    light = Math.max(light, blockLightAt(level, cursor, cx, cy - 1.0, cz));
+                    light = Math.max(light, blockLightAt(level, cursor, cx + 1.0, cy, cz));
+                    light = Math.max(light, blockLightAt(level, cursor, cx - 1.0, cy, cz));
+                    light = Math.max(light, blockLightAt(level, cursor, cx, cy, cz + 1.0));
+                    light = Math.max(light, blockLightAt(level, cursor, cx, cy, cz - 1.0));
                 }
                 return Math.max(0, Math.min(15, light));
             }
@@ -79,20 +80,21 @@ public final class SableSubLevelLighting {
         if (pose != null) {
             Vector3dc pos = pose.position();
             if (pos != null && Double.isFinite(pos.x()) && Double.isFinite(pos.y()) && Double.isFinite(pos.z())) {
-                light = Math.max(light, blockLightAt(level, pos.x(), pos.y(), pos.z()));
+                light = Math.max(light, blockLightAt(level, cursor, pos.x(), pos.y(), pos.z()));
                 if (light == 0) {
-                    light = Math.max(light, blockLightAt(level, pos.x(), pos.y() + 1.0, pos.z()));
+                    light = Math.max(light, blockLightAt(level, cursor, pos.x(), pos.y() + 1.0, pos.z()));
                 }
                 if (light == 0) {
-                    light = Math.max(light, blockLightAt(level, pos.x(), pos.y() - 1.0, pos.z()));
+                    light = Math.max(light, blockLightAt(level, cursor, pos.x(), pos.y() - 1.0, pos.z()));
                 }
             }
         }
         return Math.max(0, Math.min(15, light));
     }
 
-    private static int blockLightAt(ClientLevel level, double x, double y, double z) {
-        return level.getBrightness(LightLayer.BLOCK, BlockPos.containing(x, y, z));
+    private static int blockLightAt(ClientLevel level, BlockPos.MutableBlockPos cursor, double x, double y, double z) {
+        cursor.set(Math.floor(x), Math.floor(y), Math.floor(z));
+        return level.getBrightness(LightLayer.BLOCK, cursor);
     }
 
     private static boolean isFinite(double a, double b, double c, double d, double e, double f) {
