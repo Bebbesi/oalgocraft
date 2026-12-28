@@ -656,11 +656,17 @@ class ValidatorHardeningTests(unittest.TestCase):
         ing = next(k for k in shapeless["keys"] if k["name"] == "ingredients")
         self.assertEqual(ing["type"]["component"], "optional_ingredient")
 
-        # 4. Create PonderLevel server guard patcher must be registered in port/jar-patches.json.
+        # 4. Create PonderLevel server guard and crafting remainder null guard patchers
+        # must both be registered in port/jar-patches.json.
         manifest = json.loads((root / "port" / "jar-patches.json").read_text(encoding="utf-8"))
-        entries = [p for p in manifest.get("patches", []) if p.get("script") == "patch_create_ponderlevel_server_guard_26_4.py"]
-        self.assertEqual(len(entries), 1)
-        self.assertEqual(entries[0]["jars"], ["Create-Suite-26.4.jar"])
+        for script_name in (
+            "patch_create_ponderlevel_server_guard_26_4.py",
+            "patch_create_crafting_remainder_null_guard_26_4.py",
+        ):
+            entries = [p for p in manifest.get("patches", []) if p.get("script") == script_name]
+            self.assertEqual(len(entries), 1, f"Missing jar-patches entry for {script_name}")
+            self.assertEqual(entries[0]["jars"], ["Create-Suite-26.4.jar"])
+            self.assertTrue((root / "port" / "tools" / script_name).is_file())
 
 
 if __name__ == "__main__":
