@@ -257,7 +257,8 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("-XX:MetaspaceSize=192m", flags);
         Assert.Contains("-XX:MaxDirectMemorySize=256m", flags);
         Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=0", flags);
-        Assert.Contains("-XX:CICompilerCount=1", flags);
+        Assert.Contains("-XX:CICompilerCount=2", flags);
+        Assert.DoesNotContain("-XX:CICompilerCount=1", flags);
         Assert.Contains("-Dmax.bg.threads=1", flags);
         Assert.Contains("-Doalgocraft.potato=true", flags);
     }

@@ -86,7 +86,7 @@ public sealed class MinecraftLaunchService
         "-XX:MaxDirectMemorySize=256m",
         "-XX:SoftRefLRUPolicyMSPerMB=0",
         "-XX:ConcGCThreads=1",
-        "-XX:CICompilerCount=1",
+        "-XX:CICompilerCount=2",
         "-Dmax.bg.threads=1",
         "-Dio.netty.transport.noNative=true",
         "-Dio.netty.allocator.maxOrder=7",
