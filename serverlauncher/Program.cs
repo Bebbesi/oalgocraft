@@ -1,10 +1,13 @@
+using NeoForgeServerManager.Services;
+
 namespace NeoForgeServerManager;
 
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
+        var autostartServer = DrakeWatchdogService.HasAutostartArg(args);
         ApplicationConfiguration.Initialize();
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
         Application.ThreadException += (_, eventArgs) =>
@@ -21,7 +24,7 @@ internal static class Program
 
         try
         {
-            Application.Run(new MainForm());
+            Application.Run(new MainForm(autostartServer));
         }
         catch (Exception exception)
         {

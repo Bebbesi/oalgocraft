@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Drawing.Drawing2D;
+using Microsoft.Web.WebView2.Core;
+using Microsoft.Web.WebView2.WinForms;
 using NeoForgeServerManager.Services;
 
 namespace NeoForgeServerManager;
@@ -27,6 +29,9 @@ public sealed class MainForm : Form
     private readonly HostMonitorService _hostMonitor = new();
     private readonly ServerResourceSampler _serverSampler = new();
     private readonly ServerWatchdogService _watchdog = new();
+    private readonly DrakeWatchdogService _drakeWatchdog = new();
+    private readonly SparkReportHistory _sparkHistory = new();
+    private readonly bool _autostartServer;
     private readonly ToolTip _toolTip = new() { AutoPopDelay = 10000, InitialDelay = 250, ReshowDelay = 100, ShowAlways = true };
     private readonly System.Windows.Forms.Timer _timer = new() { Interval = 1800 };
     private readonly Queue<string> _logLines = new();
@@ -34,25 +39,20 @@ public sealed class MainForm : Form
     // with its own BeginInvoke + RichTextBox.AppendText; with ~400 mods the server prints thousands of lines at start
     // and the console (and the Online/Offline state) fell minutes behind the server.
     private readonly ConcurrentQueue<string> _pendingLog = new();
-    private int _pendingLogCount;
-    private const int MaxPendingLogLines = 5000;
     private readonly System.Windows.Forms.Timer _logTimer = new() { Interval = 250 };
     private const int ConsoleLines = 700;
-    private readonly NavButton[] _navigationButtons = new NavButton[5];
+    private readonly NavButton[] _navigationButtons = new NavButton[6];
     private Panel _pageHost = null!;
     private StatusPill _headerState = null!;
-    private Label _sidebarGpu = null!;
+    private OalgoCard? _sidebarMetricsCard;
+    private Label _sidebarMetrics = null!;
+    private Label _sidebarInfoDrake = null!;
     private Label _installStatus = null!;
     private Label _eulaStatus = null!;
     private TextBox _serverPathBox = null!;
     private ComboBox _versionBox = null!;
     private CheckBox? _gitPullCheck;
     private bool _packOperationInProgress;
-    private bool _startInProgress;
-    private bool _backupOrRestoreInProgress;
-    private long _lastConsoleOutputUtcTicks;
-    private Button? _backupCreateButton;
-    private Button? _backupRestoreButton;
     private Button _installButton = null!;
     private CheckBox _eulaCheck = null!;
     private Button _acceptEulaButton = null!;
@@ -64,10 +64,6 @@ public sealed class MainForm : Form
     private TextBox _javaPathBox = null!;
     private NumericUpDown _heapBox = null!;
     private ListBox _modsList = null!;
-    private TextBox? _modsSearchBox;
-    private Button? _modsSearchClearButton;
-    private Label? _modsCountLabel;
-    private List<ModItem> _allMods = new();
     private ComboBox _worldList = null!;
     private TextBox _worldNameBox = null!;
     private RichTextBox? _consoleBox;
@@ -99,22 +95,91 @@ public sealed class MainForm : Form
     private Label? _cudaToolkitStatus;
     private Button? _installGpuCraftButton;
     private Label? _cudaTestResult;
-    // Watchdog UI fields
+    // Watchdog OalgoCraft UI fields
     private Label? _wdState;
     private Label? _wdUptime;
     private Label? _wdLastCheck;
     private Label? _wdCountdown;
     private Label? _wdDetail;
+    private CheckBox? _wdEnabledCheck;
     private CheckBox? _wdAutoRestartCheck;
+    private NumericUpDown? _wdFreezeTimeoutBox;
     private NumericUpDown? _wdRestartMinutesBox;
-    private TextBox? _wdRconMsg5MinBox;
-    private TextBox? _wdRconMsg1MinBox;
-    private TextBox? _wdRconMsg30SecBox;
-    private TextBox? _wdRconMsg10SecBox;
-    private TextBox? _wdRconMsgRestartBox;
+    private TextBox? _wdMsg300Box;
+    private TextBox? _wdMsg60Box;
+    private TextBox? _wdMsg30Box;
+    private TextBox? _wdMsg10Box;
+    private TextBox? _wdMsg0Box;
+    // Watchdog Drake UI fields
+    private Label? _wdDrakeState;
+    private Label? _wdDrakeUptime;
+    private Label? _wdDrakeLastCheck;
+    private Label? _wdDrakeCountdown;
+    private Label? _wdDrakeDetail;
+    private CheckBox? _wdDrakeEnabledCheck;
+    private CheckBox? _wdDrakeWarningsCheck;
+    private CheckBox? _wdDrakeAutostartCheck;
+    private Label? _wdDrakeAutostartStatus;
+    private NumericUpDown? _wdDrakeRestartMinutesBox;
+    private Button? _wdDrakeCancelRebootBtn;
+    private TextBox? _wdDrakeMsg300Box;
+    private TextBox? _wdDrakeMsg60Box;
+    private TextBox? _wdDrakeMsg30Box;
+    private TextBox? _wdDrakeMsg10Box;
+    private TextBox? _wdDrakeMsg0Box;
+    // SEED & server.properties editor UI fields
+    private TextBox? _seedBox;
+    private Label? _seedStatusLabel;
+    private ComboBox? _propsCategoryBox;
+    private Panel? _propsListPanel;
+    private Label? _propsStatusLabel;
+    private Dictionary<string, string> _propsDraft = new(StringComparer.OrdinalIgnoreCase);
+    private bool _propsDirty;
+    private bool _suppressCategoryRender;
+    // SimpleBackups UI fields
+    private SimpleBackupsConfig _sbConfig = new();
+    private SimpleBackupsInventory? _sbInventory;
+    private bool _sbPaused;
+    private bool _sbDirty;
+    private bool _suppressSbCategoryRender;
+    private Label? _sbStateVal;
+    private Label? _sbChainsVal;
+    private Label? _sbSpaceVal;
+    private Label? _sbLastVal;
+    private Label? _sbStatusLabel;
+    private Button? _sbPauseBtn;
+    private ListView? _sbListView;
+    private ComboBox? _sbCategoryBox;
+    private Panel? _sbConfigPanel;
+    private Label? _sbConfigStatusLabel;
     // Giocatori (Players) tab fields
     private ListBox? _playersList;
     private Label? _playersSummaryLabel;
+    // Spark tab & persistent WebView2 fields
+    private WebView2? _sparkWebView;
+    private bool _sparkWebViewInitialized;
+    private bool _sparkWebViewInitializing;
+    private string? _sparkWebViewError;
+    private string? _sparkCurrentUrl;
+    private string _sparkLastOutput = "";
+    private bool _sparkTickMonitorActive;
+    private bool _suppressSparkHistoryNav;
+    private readonly object _sparkCaptureLock = new();
+    private bool _sparkCaptureActive;
+    private readonly List<string> _sparkCaptureLines = new();
+    private long _sparkCaptureLastLineUtcTicks;
+    private ComboBox? _sparkPresetBox;
+    private Label? _sparkStatusLabel;
+    private Label? _sparkTpsVal;
+    private Label? _sparkMsptVal;
+    private Label? _sparkHeapVal;
+    private Label? _sparkCpuVal;
+    private TextBox? _sparkOutputBox;
+    private ComboBox? _sparkHistoryBox;
+    private TextBox? _sparkUrlBox;
+    private Panel? _sparkViewerHost;
+    private Label? _sparkFallbackBanner;
+    private Button? _sparkTickMonitorBtn;
     private LiveServerMetrics _latestMetrics = new(false, "none", DateTimeOffset.MinValue, 0, null, null, 0, 0, 0, 80, 0, Array.Empty<PlayerTelemetry>());
     private string _lastCpuTempTooltip = "";
     private bool _pollInProgress;
@@ -135,15 +200,16 @@ public sealed class MainForm : Form
         @"^\[[^\]]+\]\s+\[[^\]]+/INFO\]\s+\[[^\]]*ModLoader[^\]]*\]:\s+Clearing ModLoader\s*$",
         RegexOptions.Compiled);
     private static readonly Regex AotAssemblyLogRegex = new(
-        @"^(?:\[[^\]]+\]\s*)*(?:Temporary AOTConfiguration recorded:|Launching child process .+ to assemble AOT cache)",
+        @"^(?:\[[^\]]*aot[^\]]*\]\s+)?(?:Temporary AOTConfiguration recorded:|Launching child process .+ to assemble AOT cache)",
         RegexOptions.Compiled);
     private DateTime _serverStartedAt;
     private DateTime _lastStatusQuery = DateTime.MinValue;
     private DateTime _lastRconMetricsQuery = DateTime.MinValue;
     private int _heapGigabytes;
 
-    public MainForm()
+    public MainForm(bool autostartServer = false)
     {
+        _autostartServer = autostartServer;
         Text = "OalgoCraft Server";
         MinimumSize = new Size(1120, 740);
         Size = new Size(1440, 920);
@@ -154,6 +220,7 @@ public sealed class MainForm : Form
         FormBorderStyle = FormBorderStyle.Sizable;
         DoubleBuffered = true;
         if (OalgoBackdrop.GetIcon() is { } icon) Icon = icon;
+        _drakeWatchdog.UpdateSchedule(_settings.WatchdogDrakeEnabled, _settings.WatchdogDrakeRestartMinutes);
         _server.OutputReceived += AppendLog;
         _server.RunningChanged += OnRunningChanged;
         BuildShell();
@@ -164,6 +231,14 @@ public sealed class MainForm : Form
         _logTimer.Tick += (_, _) => FlushLog();
         _logTimer.Start();
         FormClosing += MainForm_FormClosing;
+        Shown += async (_, _) =>
+        {
+            if (_autostartServer)
+            {
+                AppendLog("[Watchdog Drake] Flag --autostart-server rilevato: avvio automatico OalgoCraft Server…");
+                await StartServerAsync();
+            }
+        };
     }
 
     protected override void OnHandleCreated(EventArgs e)
@@ -196,41 +271,70 @@ public sealed class MainForm : Form
             ("Overview", "◉"),
             ("Server", "▶"),
             ("Giocatori", "♟"),
+            ("Spark", "⚡"),
             ("Mods & Worlds", "◈"),
             ("Settings", "⚙")
         };
-        var navY = 98;
+        var navY = 90;
         for (var i = 0; i < navItems.Length; i++)
         {
             var index = i;
             var button = MakeNavButton(navItems[i].Label, navItems[i].Glyph);
-            button.Location = new Point(10, navY + i * 48);
+            button.Height = 40;
+            button.Location = new Point(10, navY + i * 44);
             button.Click += (_, _) => SelectPage(index);
             _navigationButtons[i] = button;
             side.Controls.Add(button);
         }
 
-        var gpuCard = new OalgoCard
+        var metricsCard = new OalgoCard
         {
             FillColor = Surface,
             BorderColor = OalgoTheme.EdgeSubtle,
             TopHighlightColor = OalgoTheme.InsetLine,
-            AccentBarColor = Good,
-            Size = new Size(216, 114),
+            AccentBarColor = MutedText,
+            Size = new Size(216, 122),
             Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom
         };
-        gpuCard.Location = new Point(14, Math.Max(420, ClientSize.Height - 156));
-        side.Controls.Add(gpuCard);
-        var gpuTitle = MakeLabel("NVIDIA GPU", 8f, FontStyle.Bold, OalgoTheme.Tag);
-        gpuTitle.Location = new Point(16, 14);
-        gpuCard.Controls.Add(gpuTitle);
-        _sidebarGpu = MakeLabel("Checking driver…", 9f, FontStyle.Regular, PrimaryText);
-        _sidebarGpu.AutoSize = false;
-        _sidebarGpu.Location = new Point(16, 36);
-        _sidebarGpu.Size = new Size(186, 66);
-        _sidebarGpu.AutoEllipsis = true;
-        gpuCard.Controls.Add(_sidebarGpu);
-        side.Resize += (_, _) => gpuCard.Top = side.ClientSize.Height - gpuCard.Height - 14;
+        _sidebarMetricsCard = metricsCard;
+        side.Controls.Add(metricsCard);
+        var metricsTitle = MakeLabel("SERVER METRICS", 8f, FontStyle.Bold, OalgoTheme.Tag);
+        metricsTitle.Location = new Point(16, 10);
+        metricsCard.Controls.Add(metricsTitle);
+        _sidebarMetrics = MakeLabel("Server offline\nGiocatori: 0 / 20\nGPU: —", 8.5f, FontStyle.Regular, MutedText);
+        _sidebarMetrics.AutoSize = false;
+        _sidebarMetrics.Location = new Point(16, 28);
+        _sidebarMetrics.Size = new Size(186, 84);
+        _sidebarMetrics.AutoEllipsis = true;
+        metricsCard.Controls.Add(_sidebarMetrics);
+
+        var infoDrakeCard = new OalgoCard
+        {
+            FillColor = Surface,
+            BorderColor = OalgoTheme.EdgeSubtle,
+            TopHighlightColor = OalgoTheme.InsetLine,
+            AccentBarColor = Accent,
+            Size = new Size(216, 122),
+            Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom
+        };
+        void PositionSidebarCards()
+        {
+            var infoTop = Math.Max(492, side.ClientSize.Height - infoDrakeCard.Height - 12);
+            infoDrakeCard.Location = new Point(14, infoTop);
+            metricsCard.Location = new Point(14, Math.Max(362, infoTop - metricsCard.Height - 8));
+        }
+        PositionSidebarCards();
+        side.Controls.Add(infoDrakeCard);
+        var infoDrakeTitle = MakeLabel("INFO DRAKE", 8f, FontStyle.Bold, OalgoTheme.Tag);
+        infoDrakeTitle.Location = new Point(16, 10);
+        infoDrakeCard.Controls.Add(infoDrakeTitle);
+        _sidebarInfoDrake = MakeLabel("CPU: …\nGPU: …\nRAM: …\nMB: …", 8.25f, FontStyle.Regular, PrimaryText);
+        _sidebarInfoDrake.AutoSize = false;
+        _sidebarInfoDrake.Location = new Point(16, 28);
+        _sidebarInfoDrake.Size = new Size(186, 84);
+        _sidebarInfoDrake.AutoEllipsis = true;
+        infoDrakeCard.Controls.Add(_sidebarInfoDrake);
+        side.Resize += (_, _) => PositionSidebarCards();
 
         var main = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 2, BackColor = Canvas, Margin = Padding.Empty };
         main.RowStyles.Add(new RowStyle(SizeType.Absolute, 76));
@@ -289,17 +393,22 @@ public sealed class MainForm : Form
             case 0: BuildDashboardPage(); break;
             case 1: BuildServerPage(); break;
             case 2: BuildPlayersPage(); break;
-            case 3: BuildModsPage(); break;
-            case 4: BuildSettingsPage(); break;
+            case 3: BuildSparkPage(); break;
+            case 4: BuildModsPage(); break;
+            case 5: BuildSettingsPage(); break;
         }
     }
 
     private FlowLayoutPanel BeginPage(string title, string subtitle)
     {
+        // Detach persistent Spark WebView2 BEFORE clearing page controls so switching tabs never disposes it!
+        if (_sparkWebView is not null && !_sparkWebView.IsDisposed)
+            _sparkWebView.Parent?.Controls.Remove(_sparkWebView);
+
         _pageHost.Controls.Clear();
         _serverPathBox = null!; _versionBox = null!; _installButton = null!; _installStatus = null!; _gitPullCheck = null;
         _eulaStatus = null!; _eulaCheck = null!; _acceptEulaButton = null!; _prepareEulaButton = null!;
-        _javaPathBox = null!; _heapBox = null!; _modsList = null!; _modsSearchBox = null; _modsSearchClearButton = null; _modsCountLabel = null; _allMods.Clear(); _worldList = null!; _worldNameBox = null!;
+        _javaPathBox = null!; _heapBox = null!; _modsList = null!; _worldList = null!; _worldNameBox = null!;
         _dashState = null; _dashPlayers = null; _dashTps = null; _dashMspt = null;
         _dashCpu = null; _dashRam = null; _dashServerCpu = null; _dashServerRam = null;
         _dashCpuTile = null; _dashRamTile = null; _dashServerCpuTile = null; _dashGpuTile = null; _dashCpuTempTile = null;
@@ -311,11 +420,22 @@ public sealed class MainForm : Form
         _cudaServerStatus = null;
         _cudaToolkitStatus = null; _installGpuCraftButton = null;
         _wdState = null; _wdUptime = null; _wdLastCheck = null; _wdCountdown = null; _wdDetail = null;
-        _wdAutoRestartCheck = null; _wdRestartMinutesBox = null;
-        _wdRconMsg5MinBox = null; _wdRconMsg1MinBox = null; _wdRconMsg30SecBox = null;
-        _wdRconMsg10SecBox = null; _wdRconMsgRestartBox = null;
+        _wdEnabledCheck = null; _wdAutoRestartCheck = null; _wdFreezeTimeoutBox = null; _wdRestartMinutesBox = null;
+        _wdMsg300Box = null; _wdMsg60Box = null; _wdMsg30Box = null; _wdMsg10Box = null; _wdMsg0Box = null;
+        _wdDrakeState = null; _wdDrakeUptime = null; _wdDrakeLastCheck = null; _wdDrakeCountdown = null; _wdDrakeDetail = null;
+        _wdDrakeEnabledCheck = null; _wdDrakeWarningsCheck = null; _wdDrakeAutostartCheck = null; _wdDrakeAutostartStatus = null;
+        _wdDrakeRestartMinutesBox = null; _wdDrakeCancelRebootBtn = null;
+        _wdDrakeMsg300Box = null; _wdDrakeMsg60Box = null; _wdDrakeMsg30Box = null; _wdDrakeMsg10Box = null; _wdDrakeMsg0Box = null;
+        _seedBox = null; _seedStatusLabel = null;
+        _propsCategoryBox = null; _propsListPanel = null; _propsStatusLabel = null;
+        _sbStateVal = null; _sbChainsVal = null; _sbSpaceVal = null; _sbLastVal = null;
+        _sbStatusLabel = null; _sbPauseBtn = null; _sbListView = null;
+        _sbCategoryBox = null; _sbConfigPanel = null; _sbConfigStatusLabel = null;
         _playersList = null; _playersSummaryLabel = null;
-        _backupCreateButton = null; _backupRestoreButton = null;
+        _sparkPresetBox = null; _sparkStatusLabel = null;
+        _sparkTpsVal = null; _sparkMsptVal = null; _sparkHeapVal = null; _sparkCpuVal = null;
+        _sparkOutputBox = null; _sparkHistoryBox = null; _sparkUrlBox = null;
+        _sparkViewerHost = null; _sparkFallbackBanner = null; _sparkTickMonitorBtn = null;
         _consoleBox = null;
         _commandBox = null;
         var page = new TableLayoutPanel
@@ -418,7 +538,7 @@ public sealed class MainForm : Form
         controlsCard.AccentBarColor = Accent;
         _dashStartButton = MakeActionButton("▶  Start server", Good, () => StartServerAsync());
         _dashStopButton = MakeActionButton("■  Stop", SurfaceRaised, StopServer);
-        _toolTip.SetToolTip(_dashStopButton, "Stop (Graceful): sends /stop to save all chunks, players, and (if enabled) commit the Leyden AOT cache cleanly before exiting.");
+        _toolTip.SetToolTip(_dashStopButton, "Stop (Graceful): sends /stop to save all chunks, players, and commit the Leyden AOT cache cleanly before exiting.");
         _dashRestartButton = MakeActionButton("↻  Restart", SurfaceRaised, RestartServer);
         _dashKillButton = MakeActionButton("✕  Kill server", Danger, ForceStopServer);
         _toolTip.SetToolTip(_dashKillButton, "Kill server: immediately terminates the Java process without saving.");
@@ -426,7 +546,7 @@ public sealed class MainForm : Form
         var openPlayersBtn = MakeActionButton("Giocatori →", SurfaceRaised, () => SelectPage(2));
         AddActionButtons(controls, _dashStartButton, _dashStopButton, _dashRestartButton, _dashKillButton, openConsoleBtn, openPlayersBtn);
 
-        var (_, serverMetrics) = AddCard(stack, "Server metrics", "Live TPS, MSPT, and online players streamed from GPUCraft (.oalgo-metrics.json) with automatic RCON fallback.", 162);
+        var (_, serverMetrics) = AddCard(stack, "Server metrics", "Live TPS, MSPT, and online players streamed from GPUCraft v2.0.2 (.oalgo-metrics.json) with automatic RCON fallback.", 162);
         var metricRow = new TableLayoutPanel { Width = 930, Height = 76, ColumnCount = 4, RowCount = 1, BackColor = Surface, Margin = Padding.Empty };
         for (var i = 0; i < 4; i++) metricRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
         metricRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
@@ -436,7 +556,37 @@ public sealed class MainForm : Form
         _dashMspt = AddMetricTile(metricRow, 3, 0, "MSPT", "—").ValueLabel;
         serverMetrics.Controls.Add(metricRow);
 
-        AddWatchdogCard(stack, includeRconMessages: false);
+        var (watchdogCard, watchdogBody) = AddCard(stack, "WATCHDOG OALGOCRAFT", "Stato live del server Minecraft, uptime, ultimo controllo e prossimo riavvio programmato. Configurazione in Server → WATCHDOG GENERALE.", 184);
+        watchdogCard.AccentBarColor = Good;
+        var wdMetrics = new TableLayoutPanel { Width = 930, Height = 74, ColumnCount = 4, RowCount = 1, BackColor = Surface, Margin = new Padding(0, 0, 0, 8) };
+        for (var i = 0; i < 4; i++) wdMetrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        wdMetrics.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _wdState = AddMetricTile(wdMetrics, 0, 0, "STATO DI FUNZIONAMENTO", _settings.WatchdogEnabled ? "ARMED · IDLE" : "DISABLED").ValueLabel;
+        _wdUptime = AddMetricTile(wdMetrics, 1, 0, "UPTIME", "—").ValueLabel;
+        _wdLastCheck = AddMetricTile(wdMetrics, 2, 0, "LAST CHECK", "—").ValueLabel;
+        _wdCountdown = AddMetricTile(wdMetrics, 3, 0, "NEXT RESTART", _settings.WatchdogScheduledRestartMinutes > 0 ? $"{_settings.WatchdogScheduledRestartMinutes}m armed" : "Disabled").ValueLabel;
+        watchdogBody.Controls.Add(wdMetrics);
+
+        _wdDetail = MakeLabel("Watchdog OalgoCraft standing by.", 8.75f, FontStyle.Regular, MutedText);
+        _wdDetail.AutoSize = true;
+        _wdDetail.MaximumSize = new Size(900, 0);
+        watchdogBody.Controls.Add(_wdDetail);
+
+        var (drakeCard, drakeBody) = AddCard(stack, "WATCHDOG DRAKE", "Stato live del sistema Windows (Drake), uptime sistema, ultimo controllo e prossimo riavvio programmato. Configurazione in Server → WATCHDOG GENERALE.", 184);
+        drakeCard.AccentBarColor = Accent;
+        var drakeMetrics = new TableLayoutPanel { Width = 930, Height = 74, ColumnCount = 4, RowCount = 1, BackColor = Surface, Margin = new Padding(0, 0, 0, 8) };
+        for (var i = 0; i < 4; i++) drakeMetrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        drakeMetrics.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _wdDrakeState = AddMetricTile(drakeMetrics, 0, 0, "STATO DI FUNZIONAMENTO", _settings.WatchdogDrakeEnabled ? "ARMED · IDLE" : "DISABLED").ValueLabel;
+        _wdDrakeUptime = AddMetricTile(drakeMetrics, 1, 0, "UPTIME", ServerWatchdogService.FormatDuration(_drakeWatchdog.PowerController.GetSystemUptime())).ValueLabel;
+        _wdDrakeLastCheck = AddMetricTile(drakeMetrics, 2, 0, "LAST CHECK", "—").ValueLabel;
+        _wdDrakeCountdown = AddMetricTile(drakeMetrics, 3, 0, "NEXT RESTART", _settings.WatchdogDrakeEnabled && _settings.WatchdogDrakeRestartMinutes > 0 ? $"{_settings.WatchdogDrakeRestartMinutes}m armed" : "Disabled").ValueLabel;
+        drakeBody.Controls.Add(drakeMetrics);
+
+        _wdDrakeDetail = MakeLabel("Watchdog Drake standing by.", 8.75f, FontStyle.Regular, MutedText);
+        _wdDrakeDetail.AutoSize = true;
+        _wdDrakeDetail.MaximumSize = new Size(900, 0);
+        drakeBody.Controls.Add(_wdDrakeDetail);
 
         var (_, resources) = AddCard(stack, "Hardware", "Live host CPU, RAM, NVIDIA GPU telemetry, and CPU thermal sensor reading (LibreHardwareMonitor / HWiNFO / AMD ADL2 / ACPI).", 332);
         _hardwareSummary = MakeLabel("Detecting CPU and GPU…", 8.5f, FontStyle.Regular, MutedText);
@@ -493,175 +643,367 @@ public sealed class MainForm : Form
         _ = RefreshTelemetryAsync();
     }
 
-    private void AddWatchdogCard(FlowLayoutPanel stack, bool includeRconMessages)
+    private void SaveWatchdogSettings()
     {
-        var cardHeight = includeRconMessages ? 480 : 244;
-        var (watchdogCard, watchdogBody) = AddCard(stack, "Watchdog", "Monitors server health, auto-restarts on crash/freeze, and schedules enforced graceful restarts with in-game /say warnings.", cardHeight);
-        watchdogCard.AccentBarColor = Good;
-        var wdMetrics = new TableLayoutPanel { Width = 930, Height = 74, ColumnCount = 4, RowCount = 1, BackColor = Surface, Margin = new Padding(0, 0, 0, 10) };
-        for (var i = 0; i < 4; i++) wdMetrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
-        wdMetrics.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
-        _wdState = AddMetricTile(wdMetrics, 0, 0, "WATCHDOG STATUS", _settings.WatchdogEnabled ? "ARMED · IDLE" : "DISABLED").ValueLabel;
-        _wdUptime = AddMetricTile(wdMetrics, 1, 0, "UPTIME", "—").ValueLabel;
-        _wdLastCheck = AddMetricTile(wdMetrics, 2, 0, "LAST CHECK", "—").ValueLabel;
-        _wdCountdown = AddMetricTile(wdMetrics, 3, 0, "NEXT RESTART", _settings.WatchdogScheduledRestartMinutes > 0 ? $"{_settings.WatchdogScheduledRestartMinutes}m armed" : "Disabled").ValueLabel;
-        watchdogBody.Controls.Add(wdMetrics);
+        if (_wdEnabledCheck is not null)
+            _settings.WatchdogEnabled = _wdEnabledCheck.Checked;
+        if (_wdAutoRestartCheck is not null)
+            _settings.WatchdogAutoRestartOnCrash = _wdAutoRestartCheck.Checked;
+        if (_wdFreezeTimeoutBox is not null)
+            _settings.WatchdogFreezeTimeoutSeconds = (int)_wdFreezeTimeoutBox.Value;
+        if (_wdRestartMinutesBox is not null)
+            _settings.WatchdogScheduledRestartMinutes = (int)_wdRestartMinutesBox.Value;
+        if (_wdMsg300Box is not null) _settings.WatchdogMsg300s = _wdMsg300Box.Text;
+        if (_wdMsg60Box is not null) _settings.WatchdogMsg60s = _wdMsg60Box.Text;
+        if (_wdMsg30Box is not null) _settings.WatchdogMsg30s = _wdMsg30Box.Text;
+        if (_wdMsg10Box is not null) _settings.WatchdogMsg10s = _wdMsg10Box.Text;
+        if (_wdMsg0Box is not null) _settings.WatchdogMsg0s = _wdMsg0Box.Text;
+        SettingsStore.Save(_settings);
+        _watchdog.UpdateScheduledRestartMinutes(_settings.WatchdogScheduledRestartMinutes, _server.IsRunning);
+        var msg = _settings.WatchdogEnabled
+            ? (_settings.WatchdogScheduledRestartMinutes > 0
+                ? $"Watchdog OalgoCraft salvato: riavvio programmato ogni {_settings.WatchdogScheduledRestartMinutes} min."
+                : "Watchdog OalgoCraft salvato: monitoraggio attivo, riavvio programmato disabilitato (0 min).")
+            : "Watchdog OalgoCraft disabilitato.";
+        if (_wdDetail is not null) { _wdDetail.Text = msg; _wdDetail.ForeColor = Good; }
+        AppendLog($"[Watchdog OalgoCraft] {msg}");
+    }
 
-        var wdControls = new BufferedFlowLayoutPanel { Width = 930, Height = 46, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 0, 0, 6) };
-        var autoRestartCheck = new CheckBox
+    private void SaveDrakeWatchdogSettings()
+    {
+        if (_wdDrakeEnabledCheck is not null)
+            _settings.WatchdogDrakeEnabled = _wdDrakeEnabledCheck.Checked;
+        if (_wdDrakeWarningsCheck is not null)
+            _settings.WatchdogDrakeRconWarnings = _wdDrakeWarningsCheck.Checked;
+        if (_wdDrakeAutostartCheck is not null)
+            _settings.WatchdogDrakeWindowsAutostart = _wdDrakeAutostartCheck.Checked;
+        if (_wdDrakeRestartMinutesBox is not null)
+            _settings.WatchdogDrakeRestartMinutes = (int)_wdDrakeRestartMinutesBox.Value;
+        if (_wdDrakeMsg300Box is not null) _settings.WatchdogDrakeMsg300s = _wdDrakeMsg300Box.Text;
+        if (_wdDrakeMsg60Box is not null) _settings.WatchdogDrakeMsg60s = _wdDrakeMsg60Box.Text;
+        if (_wdDrakeMsg30Box is not null) _settings.WatchdogDrakeMsg30s = _wdDrakeMsg30Box.Text;
+        if (_wdDrakeMsg10Box is not null) _settings.WatchdogDrakeMsg10s = _wdDrakeMsg10Box.Text;
+        if (_wdDrakeMsg0Box is not null) _settings.WatchdogDrakeMsg0s = _wdDrakeMsg0Box.Text;
+
+        SettingsStore.Save(_settings);
+        _drakeWatchdog.UpdateSchedule(_settings.WatchdogDrakeEnabled, _settings.WatchdogDrakeRestartMinutes);
+
+        try
         {
-            Text = "Auto-restart on crash / freeze",
+            var exePath = Environment.ProcessPath ?? Application.ExecutablePath;
+            _drakeWatchdog.PowerController.SetAutostartRegistered(_settings.WatchdogDrakeWindowsAutostart, exePath);
+        }
+        catch (Exception ex)
+        {
+            AppendLog($"[Watchdog Drake] Impossibile aggiornare autostart Windows: {ex.Message}");
+        }
+
+        UpdateDrakeAutostartStatusLabel();
+
+        var msg = _settings.WatchdogDrakeEnabled
+            ? (_settings.WatchdogDrakeRestartMinutes > 0
+                ? $"Watchdog Drake salvato: riavvio sistema programmato ogni {_settings.WatchdogDrakeRestartMinutes} min."
+                : "Watchdog Drake attivo: timer riavvio sistema disabilitato (0 min).")
+            : "Watchdog Drake disabilitato.";
+        if (_wdDrakeDetail is not null) { _wdDrakeDetail.Text = msg; _wdDrakeDetail.ForeColor = Good; }
+        AppendLog($"[Watchdog Drake] {msg}");
+    }
+
+    private void UpdateDrakeAutostartStatusLabel()
+    {
+        if (_wdDrakeAutostartStatus is null) return;
+        var registered = _drakeWatchdog.PowerController.IsAutostartRegistered();
+        _wdDrakeAutostartStatus.Text = registered ? "Autostart Windows: ATTIVO (HKCU Run)" : "Autostart Windows: NON ATTIVO";
+        _wdDrakeAutostartStatus.ForeColor = registered ? Good : MutedText;
+    }
+
+    private async Task TriggerDrakeGracefulStopAndRebootAsync()
+    {
+        var serverDir = GetCurrentServerDirectory();
+        var exePath = Environment.ProcessPath ?? Application.ExecutablePath;
+        await _drakeWatchdog.ExecuteGracefulStopAndRebootAsync(
+            isServerRunning: () => _server.IsRunning || ServerFilesService.IsServerSessionActive(serverDir),
+            sendServerCommandAsync: async cmd =>
+            {
+                if (_server.IsRunning)
+                {
+                    if (string.Equals(cmd, "stop", StringComparison.OrdinalIgnoreCase))
+                    {
+                        if (InvokeRequired) BeginInvoke(() => { _userRequestedStop = true; _restartAfterExit = false; _watchdogAutoRestart = false; StopServer(); });
+                        else { _userRequestedStop = true; _restartAfterExit = false; _watchdogAutoRestart = false; StopServer(); }
+                    }
+                    else
+                    {
+                        _server.SendCommand(cmd);
+                    }
+                }
+                else
+                {
+                    try { await RconClient.ExecuteAsync(serverDir, cmd); }
+                    catch { }
+                }
+            },
+            exePath: exePath,
+            log: AppendLog);
+    }
+
+    private TextBox AddWatchdogMessageRow(FlowLayoutPanel parent, string labelText, string? value)
+    {
+        var row = new TableLayoutPanel
+        {
+            Width = 900,
+            Height = 30,
+            ColumnCount = 2,
+            RowCount = 1,
+            BackColor = SurfaceRaised,
+            Margin = new Padding(0, 2, 0, 2),
+            Padding = Padding.Empty
+        };
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 126));
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        row.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        var lbl = MakeLabel(labelText, 8.75f, FontStyle.Regular, MutedText);
+        lbl.Margin = new Padding(0, 5, 6, 0);
+        var box = MakeTextBox(value ?? "");
+        box.Dock = DockStyle.Fill;
+        box.BackColor = Surface;
+        box.Margin = new Padding(0, 1, 0, 1);
+        box.PlaceholderText = "(Vuoto = non inviare questo avviso)";
+        row.Controls.Add(lbl, 0, 0);
+        row.Controls.Add(box, 1, 0);
+        parent.Controls.Add(row);
+        return box;
+    }
+
+    private void BuildServerPage()
+    {
+        var stack = BeginPage("Server", "Watchdog Generale, editor server.properties, installazione/aggiornamento OalgoCraft, EULA e console server live.");
+
+        // 1. WATCHDOG GENERALE at the very TOP of the SERVER tab
+        var (wdGenCard, wdGenBody) = AddCard(stack, "WATCHDOG GENERALE", "Gestione completa di Watchdog OalgoCraft (server Minecraft) e Watchdog Drake (riavvio programmato sistema Windows con salvataggio, autostart e messaggi countdown personalizzabili).", 742);
+        wdGenCard.AccentBarColor = Good;
+
+        // 1a. WATCHDOG OALGOCRAFT group
+        var wdOalgoGroup = new BufferedPanel
+        {
+            Width = 930,
+            Height = 312,
+            BackColor = SurfaceRaised,
+            Padding = new Padding(12, 8, 12, 8),
+            Margin = new Padding(0, 0, 0, 10)
+        };
+        var wdOalgoFlow = new BufferedFlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = SurfaceRaised };
+        var wdOalgoHdr = MakeLabel("WATCHDOG OALGOCRAFT", 9.5f, FontStyle.Bold, Good);
+        wdOalgoHdr.Margin = new Padding(0, 0, 0, 4);
+        wdOalgoFlow.Controls.Add(wdOalgoHdr);
+
+        var wdOalgoRow1 = new BufferedFlowLayoutPanel { Width = 900, Height = 32, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = SurfaceRaised, Margin = Padding.Empty };
+        _wdEnabledCheck = new CheckBox
+        {
+            Text = "Abilita Watchdog OalgoCraft",
+            Checked = _settings.WatchdogEnabled,
+            AutoSize = true,
+            ForeColor = PrimaryText,
+            BackColor = SurfaceRaised,
+            Font = new Font("Segoe UI", 9.5f),
+            Margin = new Padding(0, 5, 18, 0)
+        };
+        _wdAutoRestartCheck = new CheckBox
+        {
+            Text = "Auto-restart su crash / freeze",
             Checked = _settings.WatchdogAutoRestartOnCrash,
             AutoSize = true,
             ForeColor = PrimaryText,
-            BackColor = Surface,
+            BackColor = SurfaceRaised,
             Font = new Font("Segoe UI", 9.5f),
-            Margin = new Padding(0, 10, 18, 0)
+            Margin = new Padding(0, 5, 18, 0)
         };
-        autoRestartCheck.CheckedChanged += (_, _) =>
+        var wdFreezeLbl = MakeLabel("Freeze timeout (sec):", 9f, FontStyle.Regular, MutedText);
+        wdFreezeLbl.Margin = new Padding(0, 6, 6, 0);
+        _wdFreezeTimeoutBox = new NumericUpDown
         {
-            if (autoRestartCheck.IsDisposed || !ReferenceEquals(_wdAutoRestartCheck, autoRestartCheck)) return;
-            _settings.WatchdogAutoRestartOnCrash = autoRestartCheck.Checked;
-            SettingsStore.Save(_settings);
+            Minimum = 30,
+            Maximum = 1800,
+            Value = Math.Clamp(_settings.WatchdogFreezeTimeoutSeconds, 30, 1800),
+            Width = 78,
+            BackColor = Surface,
+            ForeColor = PrimaryText,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = new Font("Segoe UI", 9f),
+            Margin = new Padding(0, 3, 0, 0)
         };
-        _wdAutoRestartCheck = autoRestartCheck;
-        var wdIntervalLbl = MakeLabel("Scheduled restart (minutes, 0 = off):", 9.5f, FontStyle.Regular, PrimaryText);
-        wdIntervalLbl.Margin = new Padding(0, 11, 8, 0);
+        wdOalgoRow1.Controls.Add(_wdEnabledCheck);
+        wdOalgoRow1.Controls.Add(_wdAutoRestartCheck);
+        wdOalgoRow1.Controls.Add(wdFreezeLbl);
+        wdOalgoRow1.Controls.Add(_wdFreezeTimeoutBox);
+        wdOalgoFlow.Controls.Add(wdOalgoRow1);
+
+        var wdOalgoRow2 = new BufferedFlowLayoutPanel { Width = 900, Height = 40, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = SurfaceRaised, Margin = new Padding(0, 4, 0, 4) };
+        var wdIntervalLbl = MakeLabel("Riavvio programmato (minuti, 0 = off):", 9.5f, FontStyle.Regular, PrimaryText);
+        wdIntervalLbl.Margin = new Padding(0, 9, 8, 0);
         _wdRestartMinutesBox = new NumericUpDown
         {
             Minimum = 0,
             Maximum = 10080,
             Value = Math.Clamp(_settings.WatchdogScheduledRestartMinutes, 0, 10080),
             Width = 96,
-            BackColor = SurfaceRaised,
+            BackColor = Surface,
             ForeColor = PrimaryText,
             BorderStyle = BorderStyle.FixedSingle,
             Font = new Font("Segoe UI", 9.5f),
-            Margin = new Padding(0, 7, 10, 0)
+            Margin = new Padding(0, 6, 10, 0)
         };
-        _toolTip.SetToolTip(_wdRestartMinutesBox, "Enforced scheduled restart interval in minutes (0 = disabled). Sends /say warnings at 5m, 1m, 30s, and 10s before graceful /stop + restart.");
-        var saveWdBtn = MakeButton("Save interval", Accent);
-        saveWdBtn.Margin = new Padding(0, 2, 0, 0);
+        _toolTip.SetToolTip(_wdRestartMinutesBox, "Intervallo di riavvio programmato del server Minecraft in minuti (0 = disabilitato). Invia i 5 avvisi configurati qui sotto prima dello stop pulito.");
+        var saveWdBtn = MakeButton("Salva Watchdog OalgoCraft", Accent);
+        saveWdBtn.Margin = new Padding(0, 1, 10, 0);
         saveWdBtn.Click += (_, _) => SaveWatchdogSettings();
-        wdControls.Controls.Add(_wdAutoRestartCheck);
-        wdControls.Controls.Add(wdIntervalLbl);
-        wdControls.Controls.Add(_wdRestartMinutesBox);
-        wdControls.Controls.Add(saveWdBtn);
-        watchdogBody.Controls.Add(wdControls);
+        var resetWdMsgsBtn = MakeButton("Ripristina messaggi default", Surface);
+        resetWdMsgsBtn.Margin = new Padding(0, 1, 0, 0);
+        resetWdMsgsBtn.Click += (_, _) =>
+        {
+            _settings.ResetOalgoMessagesToDefaults();
+            if (_wdMsg300Box is not null) _wdMsg300Box.Text = _settings.WatchdogMsg300s ?? "";
+            if (_wdMsg60Box is not null) _wdMsg60Box.Text = _settings.WatchdogMsg60s ?? "";
+            if (_wdMsg30Box is not null) _wdMsg30Box.Text = _settings.WatchdogMsg30s ?? "";
+            if (_wdMsg10Box is not null) _wdMsg10Box.Text = _settings.WatchdogMsg10s ?? "";
+            if (_wdMsg0Box is not null) _wdMsg0Box.Text = _settings.WatchdogMsg0s ?? "";
+            SettingsStore.Save(_settings);
+            AppendLog("[Watchdog OalgoCraft] Messaggi countdown ripristinati ai valori predefiniti.");
+        };
+        wdOalgoRow2.Controls.Add(wdIntervalLbl);
+        wdOalgoRow2.Controls.Add(_wdRestartMinutesBox);
+        wdOalgoRow2.Controls.Add(saveWdBtn);
+        wdOalgoRow2.Controls.Add(resetWdMsgsBtn);
+        wdOalgoFlow.Controls.Add(wdOalgoRow2);
 
-        _wdDetail = MakeLabel("Watchdog standing by.", 8.75f, FontStyle.Regular, MutedText);
-        _wdDetail.AutoSize = true;
-        _wdDetail.MaximumSize = new Size(900, 0);
-        _wdDetail.Margin = new Padding(0, 0, 0, 4);
-        watchdogBody.Controls.Add(_wdDetail);
+        var wdOalgoMsgsHdr = MakeLabel("Messaggi avviso countdown (in-game /say · svuota un campo per saltare quel timer):", 8.5f, FontStyle.Bold, OalgoTheme.Tag);
+        wdOalgoMsgsHdr.Margin = new Padding(0, 2, 0, 2);
+        wdOalgoFlow.Controls.Add(wdOalgoMsgsHdr);
+        _wdMsg300Box = AddWatchdogMessageRow(wdOalgoFlow, "5 min (300s):", _settings.WatchdogMsg300s ?? AppSettings.DefaultOalgoMsg300s);
+        _wdMsg60Box = AddWatchdogMessageRow(wdOalgoFlow, "1 min (60s):", _settings.WatchdogMsg60s ?? AppSettings.DefaultOalgoMsg60s);
+        _wdMsg30Box = AddWatchdogMessageRow(wdOalgoFlow, "30 sec:", _settings.WatchdogMsg30s ?? AppSettings.DefaultOalgoMsg30s);
+        _wdMsg10Box = AddWatchdogMessageRow(wdOalgoFlow, "10 sec:", _settings.WatchdogMsg10s ?? AppSettings.DefaultOalgoMsg10s);
+        _wdMsg0Box = AddWatchdogMessageRow(wdOalgoFlow, "Riavvio (0s):", _settings.WatchdogMsg0s ?? AppSettings.DefaultOalgoMsg0s);
 
-        if (!includeRconMessages) return;
+        wdOalgoGroup.Controls.Add(wdOalgoFlow);
+        wdGenBody.Controls.Add(wdOalgoGroup);
 
-        var wdRconRule = new Panel
+        // 1b. WATCHDOG DRAKE companion group (identical layout)
+        var wdDrakeGroup = new BufferedPanel
         {
             Width = 930,
-            Height = 1,
-            BackColor = OalgoTheme.Rule,
-            Margin = new Padding(0, 8, 0, 8)
+            Height = 322,
+            BackColor = SurfaceRaised,
+            Padding = new Padding(12, 8, 12, 8),
+            Margin = Padding.Empty
         };
-        watchdogBody.Controls.Add(wdRconRule);
+        var wdDrakeFlow = new BufferedFlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = SurfaceRaised };
+        var wdDrakeHdr = MakeLabel("WATCHDOG DRAKE", 9.5f, FontStyle.Bold, Accent);
+        wdDrakeHdr.Margin = new Padding(0, 0, 0, 4);
+        wdDrakeFlow.Controls.Add(wdDrakeHdr);
 
-        var wdRconHeader = new BufferedFlowLayoutPanel
+        var wdDrakeRow1 = new BufferedFlowLayoutPanel { Width = 900, Height = 32, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = SurfaceRaised, Margin = Padding.Empty };
+        _wdDrakeEnabledCheck = new CheckBox
         {
-            Width = 930,
-            Height = 22,
-            FlowDirection = FlowDirection.LeftToRight,
-            WrapContents = false,
+            Text = "Abilita Watchdog Drake (riavvio Windows)",
+            Checked = _settings.WatchdogDrakeEnabled,
+            AutoSize = true,
+            ForeColor = PrimaryText,
+            BackColor = SurfaceRaised,
+            Font = new Font("Segoe UI", 9.5f),
+            Margin = new Padding(0, 5, 16, 0)
+        };
+        _wdDrakeWarningsCheck = new CheckBox
+        {
+            Text = "Avvisi RCON pre-riavvio",
+            Checked = _settings.WatchdogDrakeRconWarnings,
+            AutoSize = true,
+            ForeColor = PrimaryText,
+            BackColor = SurfaceRaised,
+            Font = new Font("Segoe UI", 9.5f),
+            Margin = new Padding(0, 5, 16, 0)
+        };
+        _wdDrakeAutostartCheck = new CheckBox
+        {
+            Text = "Autostart Windows (--autostart-server)",
+            Checked = _settings.WatchdogDrakeWindowsAutostart,
+            AutoSize = true,
+            ForeColor = PrimaryText,
+            BackColor = SurfaceRaised,
+            Font = new Font("Segoe UI", 9.5f),
+            Margin = new Padding(0, 5, 0, 0)
+        };
+        wdDrakeRow1.Controls.Add(_wdDrakeEnabledCheck);
+        wdDrakeRow1.Controls.Add(_wdDrakeWarningsCheck);
+        wdDrakeRow1.Controls.Add(_wdDrakeAutostartCheck);
+        wdDrakeFlow.Controls.Add(wdDrakeRow1);
+
+        var wdDrakeRow2 = new BufferedFlowLayoutPanel { Width = 900, Height = 40, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = SurfaceRaised, Margin = new Padding(0, 4, 0, 4) };
+        var wdDrakeIntervalLbl = MakeLabel("Riavvio Drake (minuti, 0 = off):", 9.5f, FontStyle.Regular, PrimaryText);
+        wdDrakeIntervalLbl.Margin = new Padding(0, 9, 8, 0);
+        _wdDrakeRestartMinutesBox = new NumericUpDown
+        {
+            Minimum = 0,
+            Maximum = DrakeWatchdogService.MaxRestartMinutes,
+            Value = Math.Clamp(_settings.WatchdogDrakeRestartMinutes, 0, DrakeWatchdogService.MaxRestartMinutes),
+            Width = 96,
             BackColor = Surface,
-            Margin = new Padding(0, 0, 0, 6)
+            ForeColor = PrimaryText,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = new Font("Segoe UI", 9.5f),
+            Margin = new Padding(0, 6, 10, 0)
         };
-        var wdRconTitle = MakeLabel("RCON", 9.5f, FontStyle.Bold, OalgoTheme.Tag);
-        wdRconTitle.Margin = new Padding(0, 2, 10, 0);
-        var wdRconHint = MakeLabel("Messaggi inviati in chat Minecraft prima del riavvio programmato (lascia vuoto per saltare).", 8.5f, FontStyle.Regular, MutedText);
-        wdRconHint.Margin = new Padding(0, 3, 0, 0);
-        wdRconHeader.Controls.Add(wdRconTitle);
-        wdRconHeader.Controls.Add(wdRconHint);
-        watchdogBody.Controls.Add(wdRconHeader);
-
-        var wdRconTable = new TableLayoutPanel
+        _toolTip.SetToolTip(_wdDrakeRestartMinutesBox, "Intervallo di riavvio programmato del PC Drake in minuti (0 = disabilitato). Salva il mondo (save-all -> stop), registra l'autostart e riavvia Windows.");
+        var saveDrakeBtn = MakeButton("Salva Watchdog Drake", Accent);
+        saveDrakeBtn.Margin = new Padding(0, 1, 8, 0);
+        saveDrakeBtn.Click += (_, _) => SaveDrakeWatchdogSettings();
+        var resetDrakeMsgsBtn = MakeButton("Ripristina default", Surface);
+        resetDrakeMsgsBtn.Margin = new Padding(0, 1, 8, 0);
+        resetDrakeMsgsBtn.Click += (_, _) =>
         {
-            Width = 930,
-            Height = 180,
-            ColumnCount = 2,
-            RowCount = 5,
-            BackColor = Surface,
-            Margin = new Padding(0, 0, 0, 4),
-            Padding = Padding.Empty
+            _settings.ResetDrakeMessagesToDefaults();
+            if (_wdDrakeMsg300Box is not null) _wdDrakeMsg300Box.Text = _settings.WatchdogDrakeMsg300s ?? "";
+            if (_wdDrakeMsg60Box is not null) _wdDrakeMsg60Box.Text = _settings.WatchdogDrakeMsg60s ?? "";
+            if (_wdDrakeMsg30Box is not null) _wdDrakeMsg30Box.Text = _settings.WatchdogDrakeMsg30s ?? "";
+            if (_wdDrakeMsg10Box is not null) _wdDrakeMsg10Box.Text = _settings.WatchdogDrakeMsg10s ?? "";
+            if (_wdDrakeMsg0Box is not null) _wdDrakeMsg0Box.Text = _settings.WatchdogDrakeMsg0s ?? "";
+            SettingsStore.Save(_settings);
+            AppendLog("[Watchdog Drake] Messaggi countdown ripristinati ai valori predefiniti.");
         };
-        wdRconTable.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 108));
-        wdRconTable.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        for (var i = 0; i < 5; i++) wdRconTable.RowStyles.Add(new RowStyle(SizeType.Absolute, 36));
-
-        _wdRconMsg5MinBox = AddWatchdogRconRow(wdRconTable, 0, "5 minuti", _settings.WatchdogRconMessage5Min, v => _settings.WatchdogRconMessage5Min = v, () => _wdRconMsg5MinBox);
-        _wdRconMsg1MinBox = AddWatchdogRconRow(wdRconTable, 1, "1 minuto", _settings.WatchdogRconMessage1Min, v => _settings.WatchdogRconMessage1Min = v, () => _wdRconMsg1MinBox);
-        _wdRconMsg30SecBox = AddWatchdogRconRow(wdRconTable, 2, "30 secondi", _settings.WatchdogRconMessage30Sec, v => _settings.WatchdogRconMessage30Sec = v, () => _wdRconMsg30SecBox);
-        _wdRconMsg10SecBox = AddWatchdogRconRow(wdRconTable, 3, "10 secondi", _settings.WatchdogRconMessage10Sec, v => _settings.WatchdogRconMessage10Sec = v, () => _wdRconMsg10SecBox);
-        _wdRconMsgRestartBox = AddWatchdogRconRow(wdRconTable, 4, "Riavvio", _settings.WatchdogRconMessageRestart, v => _settings.WatchdogRconMessageRestart = v, () => _wdRconMsgRestartBox);
-        watchdogBody.Controls.Add(wdRconTable);
-    }
-
-    private TextBox AddWatchdogRconRow(TableLayoutPanel table, int row, string timingLabel, string initialValue, Action<string> assignSetting, Func<TextBox?> activeBox)
-    {
-        var label = new Label
+        _wdDrakeCancelRebootBtn = MakeButton("Annulla riavvio", Danger);
+        _wdDrakeCancelRebootBtn.Margin = new Padding(0, 1, 10, 0);
+        _wdDrakeCancelRebootBtn.Enabled = _drakeWatchdog.IsRebootInProgress;
+        _wdDrakeCancelRebootBtn.Click += (_, _) =>
         {
-            Text = timingLabel,
-            AutoSize = false,
-            Dock = DockStyle.Fill,
-            TextAlign = ContentAlignment.MiddleLeft,
-            UseMnemonic = false,
-            BackColor = Surface,
-            ForeColor = OalgoTheme.Ink2,
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold, GraphicsUnit.Point),
-            Margin = new Padding(0, 2, 10, 2)
+            _drakeWatchdog.CancelPendingReboot(_settings, AppendLog);
+            if (_wdDrakeCancelRebootBtn is not null) _wdDrakeCancelRebootBtn.Enabled = false;
         };
-        var box = MakeTextBox(initialValue);
-        box.Anchor = AnchorStyles.Left | AnchorStyles.Right;
-        box.MaxLength = 240;
-        box.Margin = new Padding(0, 4, 0, 4);
-        box.TextChanged += (_, _) =>
-        {
-            if (box.IsDisposed || !ReferenceEquals(activeBox(), box)) return;
-            assignSetting(ServerWatchdogService.SanitizeChatMessage(box.Text));
-            try { SettingsStore.Save(_settings); } catch { }
-        };
-        table.Controls.Add(label, 0, row);
-        table.Controls.Add(box, 1, row);
-        return box;
-    }
+        _wdDrakeAutostartStatus = MakeLabel("", 8.25f, FontStyle.Regular, MutedText);
+        _wdDrakeAutostartStatus.Margin = new Padding(0, 10, 0, 0);
+        UpdateDrakeAutostartStatusLabel();
+        wdDrakeRow2.Controls.Add(wdDrakeIntervalLbl);
+        wdDrakeRow2.Controls.Add(_wdDrakeRestartMinutesBox);
+        wdDrakeRow2.Controls.Add(saveDrakeBtn);
+        wdDrakeRow2.Controls.Add(resetDrakeMsgsBtn);
+        wdDrakeRow2.Controls.Add(_wdDrakeCancelRebootBtn);
+        wdDrakeRow2.Controls.Add(_wdDrakeAutostartStatus);
+        wdDrakeFlow.Controls.Add(wdDrakeRow2);
 
-    private void SyncWatchdogRconSettingsFromUi()
-    {
-        if (_wdRconMsg5MinBox is { IsDisposed: false }) _settings.WatchdogRconMessage5Min = ServerWatchdogService.SanitizeChatMessage(_wdRconMsg5MinBox.Text);
-        if (_wdRconMsg1MinBox is { IsDisposed: false }) _settings.WatchdogRconMessage1Min = ServerWatchdogService.SanitizeChatMessage(_wdRconMsg1MinBox.Text);
-        if (_wdRconMsg30SecBox is { IsDisposed: false }) _settings.WatchdogRconMessage30Sec = ServerWatchdogService.SanitizeChatMessage(_wdRconMsg30SecBox.Text);
-        if (_wdRconMsg10SecBox is { IsDisposed: false }) _settings.WatchdogRconMessage10Sec = ServerWatchdogService.SanitizeChatMessage(_wdRconMsg10SecBox.Text);
-        if (_wdRconMsgRestartBox is { IsDisposed: false }) _settings.WatchdogRconMessageRestart = ServerWatchdogService.SanitizeChatMessage(_wdRconMsgRestartBox.Text);
-    }
+        var wdDrakeMsgsHdr = MakeLabel("Messaggi avviso countdown Drake (RCON /say · svuota un campo per saltare quel timer):", 8.5f, FontStyle.Bold, OalgoTheme.Tag);
+        wdDrakeMsgsHdr.Margin = new Padding(0, 2, 0, 2);
+        wdDrakeFlow.Controls.Add(wdDrakeMsgsHdr);
+        _wdDrakeMsg300Box = AddWatchdogMessageRow(wdDrakeFlow, "5 min (300s):", _settings.WatchdogDrakeMsg300s ?? AppSettings.DefaultDrakeMsg300s);
+        _wdDrakeMsg60Box = AddWatchdogMessageRow(wdDrakeFlow, "1 min (60s):", _settings.WatchdogDrakeMsg60s ?? AppSettings.DefaultDrakeMsg60s);
+        _wdDrakeMsg30Box = AddWatchdogMessageRow(wdDrakeFlow, "30 sec:", _settings.WatchdogDrakeMsg30s ?? AppSettings.DefaultDrakeMsg30s);
+        _wdDrakeMsg10Box = AddWatchdogMessageRow(wdDrakeFlow, "10 sec:", _settings.WatchdogDrakeMsg10s ?? AppSettings.DefaultDrakeMsg10s);
+        _wdDrakeMsg0Box = AddWatchdogMessageRow(wdDrakeFlow, "Riavvio (0s):", _settings.WatchdogDrakeMsg0s ?? AppSettings.DefaultDrakeMsg0s);
 
-    private void SaveWatchdogSettings()
-    {
-        if (_wdRestartMinutesBox is not null)
-            _settings.WatchdogScheduledRestartMinutes = (int)_wdRestartMinutesBox.Value;
-        if (_wdAutoRestartCheck is not null)
-            _settings.WatchdogAutoRestartOnCrash = _wdAutoRestartCheck.Checked;
-        SyncWatchdogRconSettingsFromUi();
-        SettingsStore.Save(_settings);
-        _watchdog.UpdateScheduledRestartMinutes(_settings.WatchdogScheduledRestartMinutes, _server.IsRunning);
-        var msg = _settings.WatchdogScheduledRestartMinutes > 0
-            ? $"Watchdog scheduled restart saved: every {_settings.WatchdogScheduledRestartMinutes} minute(s)."
-            : "Watchdog scheduled restart disabled (0 minutes).";
-        if (_wdDetail is not null) { _wdDetail.Text = msg; _wdDetail.ForeColor = Good; }
-        AppendLog(msg);
-    }
+        wdDrakeGroup.Controls.Add(wdDrakeFlow);
+        wdGenBody.Controls.Add(wdDrakeGroup);
 
-    private void BuildServerPage()
-    {
-        var stack = BeginPage("Server", "Install or update OalgoCraft, review the EULA, and use the live server console.");
+        // 2. Full Categorized server.properties Editor
+        BuildServerPropertiesCard(stack);
+
         var (_, install) = AddCard(stack, "OalgoCraft installation", "Installs NeoForge, the pack's server-side mods, oalgocraft-core and the pack's configs from this clone. The world, server.properties and your own mods are never touched.", 246);
         _serverPathBox = MakeTextBox(_settings.ServerDirectory);
         var browse = MakeButton("Browse…", SurfaceRaised);
@@ -731,12 +1073,8 @@ public sealed class MainForm : Form
         commandRow.Controls.Add(send, 1, 0);
         commandRow.Controls.Add(clearLog, 2, 0);
         consoleCard.Controls.Add(commandRow);
-
-        AddWatchdogCard(stack, includeRconMessages: true);
-
         RenderLog();
         UpdateServerState();
-        _ = RefreshTelemetryAsync();
     }
 
     private void BuildPlayersPage()
@@ -884,7 +1222,7 @@ public sealed class MainForm : Form
             }
             else if (metrics.Available)
             {
-                var srcLabel = metrics.Source == "gpucraft-json" ? "GPUCraft Live" : "RCON Fallback";
+                var srcLabel = metrics.Source == "gpucraft-json" ? "GPUCraft v2.0.2 Live" : "RCON Fallback";
                 _playersSummaryLabel.Text = $"{metrics.OnlinePlayers} / {metrics.MaxPlayers} online  ·  Source: {srcLabel}";
                 _playersSummaryLabel.ForeColor = metrics.OnlinePlayers > 0 ? Good : OalgoTheme.Ink2;
             }
@@ -913,7 +1251,7 @@ public sealed class MainForm : Form
         var dimShort = p.Dimension.Contains(':') ? p.Dimension[(p.Dimension.IndexOf(':') + 1)..] : p.Dimension;
         var subText = p.PingMs >= 0
             ? $"{dimShort}  ·  {p.Gamemode}  ·  HP {p.Health:0.#}/{p.MaxHealth:0.#}  ·  Food {p.Food}/20  ·  XP Lv {p.XpLevel}"
-            : "Connected (RCON basic mode — install GPUCraft for exact ping & stats)";
+            : "Connected (RCON basic mode — install GPUCraft v2.0.2 for exact ping & stats)";
 
         var rightReserve = 128;
         var nameRect = new Rectangle(e.Bounds.X + 14, e.Bounds.Y + 6, Math.Max(100, e.Bounds.Width - rightReserve - 20), 22);
@@ -936,72 +1274,691 @@ public sealed class MainForm : Form
         TextRenderer.DrawText(e.Graphics, pingText, pingFont, pingRect, pingColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPrefix);
     }
 
-    private void BuildModsPage()
+    private static Button MakeCompactFlatButton(string text, int width, Color backColor)
     {
-        var stack = BeginPage("Mods & worlds", "Manage server-side mod files, select the active world, and create safe backups.");
-        var (_, mods) = AddCard(stack, "Server mods", $"Add .jar files from trusted sources. Confirm each mod supports Minecraft {PackPlatform.Minecraft} and NeoForge.", 434);
-        var searchRow = new TableLayoutPanel
+        var btn = new Button
         {
-            Width = mods.ClientSize.Width,
-            Height = 40,
+            Text = text,
+            Size = new Size(width, 26),
+            FlatStyle = FlatStyle.Flat,
+            Padding = Padding.Empty,
+            TextAlign = ContentAlignment.MiddleCenter,
+            BackColor = backColor,
+            ForeColor = PrimaryText,
+            Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+            Cursor = Cursors.Hand,
+            UseVisualStyleBackColor = false,
+            Margin = new Padding(0, 3, 6, 0)
+        };
+        btn.FlatAppearance.BorderColor = OalgoTheme.EdgeSubtle;
+        btn.FlatAppearance.BorderSize = 1;
+        return btn;
+    }
+
+    private void BuildSparkPage()
+    {
+        var stack = BeginPage("Spark", "Profiler CPU/Tick, diagnostica live e viewer integrato spark.lucko.me direttamente in questa finestra.");
+
+        // Card 1: SPARK PROFILER & DIAGNOSTICA
+        var (profCard, profBody) = AddCard(
+            stack,
+            "SPARK PROFILER & DIAGNOSTICA",
+            "Avvia/ferma il profiler Spark, ispeziona TPS/MSPT/Heap/GC e cattura automaticamente i link https://spark.lucko.me/...",
+            378);
+        profCard.AccentBarColor = Accent;
+
+        var profilerRow = new BufferedFlowLayoutPanel
+        {
+            Width = 930,
+            Height = 44,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 6)
+        };
+        _sparkPresetBox = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 156,
+            BackColor = SurfaceRaised,
+            ForeColor = PrimaryText,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 9f),
+            Margin = new Padding(0, 6, 8, 0)
+        };
+        _sparkPresetBox.Items.AddRange(new object[]
+        {
+            "Manuale",
+            "30s",
+            "1 min",
+            "5 min",
+            "Tick > 50 ms",
+            "Tick > 100 ms"
+        });
+        _sparkPresetBox.SelectedIndex = 1; // 30s default
+
+        var startProfBtn = MakeButton("Avvia Profiler", Good);
+        startProfBtn.Margin = new Padding(0, 2, 8, 0);
+        startProfBtn.Click += async (_, _) =>
+        {
+            var preset = _sparkPresetBox?.SelectedIndex switch
+            {
+                0 => SparkProfilerPreset.Manual,
+                1 => SparkProfilerPreset.Seconds30,
+                2 => SparkProfilerPreset.Minutes1,
+                3 => SparkProfilerPreset.Minutes5,
+                4 => SparkProfilerPreset.TicksOver50Ms,
+                5 => SparkProfilerPreset.TicksOver100Ms,
+                _ => SparkProfilerPreset.Manual
+            };
+            var cmd = SparkService.BuildProfilerStartCommand(preset);
+            await RunSparkCommandAsync(cmd, "Profiler", pollLogForUrl: false);
+        };
+
+        var stopProfBtn = MakeButton("Ferma & Apri Report", Accent);
+        stopProfBtn.Margin = new Padding(0, 2, 8, 0);
+        stopProfBtn.Click += async (_, _) => await RunSparkCommandAsync("spark profiler stop", "Profiler", pollLogForUrl: true);
+
+        var cancelProfBtn = MakeButton("Annulla", SurfaceRaised);
+        cancelProfBtn.Margin = new Padding(0, 2, 8, 0);
+        cancelProfBtn.Click += async (_, _) => await RunSparkCommandAsync("spark profiler cancel", "Profiler", pollLogForUrl: false);
+
+        var infoProfBtn = MakeButton("Stato", SurfaceRaised);
+        infoProfBtn.Margin = new Padding(0, 2, 10, 0);
+        infoProfBtn.Click += async (_, _) => await RunSparkCommandAsync("spark profiler info", "Profiler", pollLogForUrl: false);
+
+        _sparkStatusLabel = MakeLabel("Pronto.", 8.75f, FontStyle.Regular, MutedText);
+        _sparkStatusLabel.AutoSize = true;
+        _sparkStatusLabel.Margin = new Padding(0, 10, 0, 0);
+
+        profilerRow.Controls.Add(_sparkPresetBox);
+        profilerRow.Controls.Add(startProfBtn);
+        profilerRow.Controls.Add(stopProfBtn);
+        profilerRow.Controls.Add(cancelProfBtn);
+        profilerRow.Controls.Add(infoProfBtn);
+        profilerRow.Controls.Add(_sparkStatusLabel);
+        profBody.Controls.Add(profilerRow);
+
+        var diagRow = new BufferedFlowLayoutPanel
+        {
+            Width = 930,
+            Height = 42,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 8)
+        };
+        var tpsBtn = MakeButton("TPS", SurfaceRaised);
+        tpsBtn.Margin = new Padding(0, 1, 8, 0);
+        tpsBtn.Click += async (_, _) => await RunSparkCommandAsync("spark tps", "TPS", pollLogForUrl: false);
+
+        var healthBtn = MakeButton("Health", SurfaceRaised);
+        healthBtn.Margin = new Padding(0, 1, 8, 0);
+        healthBtn.Click += async (_, _) => await RunSparkCommandAsync("spark health --memory --network", "Health", pollLogForUrl: false);
+
+        var gcBtn = MakeButton("GC", SurfaceRaised);
+        gcBtn.Margin = new Padding(0, 1, 8, 0);
+        gcBtn.Click += async (_, _) => await RunSparkCommandAsync("spark gc", "GC", pollLogForUrl: false);
+
+        var heapBtn = MakeButton("Heap Summary", SurfaceRaised);
+        heapBtn.Margin = new Padding(0, 1, 8, 0);
+        heapBtn.Click += async (_, _) => await RunSparkCommandAsync("spark heapsummary", "Heap", pollLogForUrl: true);
+
+        _sparkTickMonitorBtn = MakeButton(_sparkTickMonitorActive ? "Tick Monitor: ON" : "Tick Monitor >50ms", _sparkTickMonitorActive ? Warning : SurfaceRaised);
+        _sparkTickMonitorBtn.Margin = new Padding(0, 1, 0, 0);
+        _sparkTickMonitorBtn.Click += async (_, _) =>
+        {
+            _sparkTickMonitorActive = !_sparkTickMonitorActive;
+            if (_sparkTickMonitorBtn is not null)
+            {
+                _sparkTickMonitorBtn.Text = _sparkTickMonitorActive ? "Tick Monitor: ON" : "Tick Monitor >50ms";
+                _sparkTickMonitorBtn.BackColor = _sparkTickMonitorActive ? Warning : SurfaceRaised;
+            }
+            await RunSparkCommandAsync("spark tickmonitor --threshold-tick 50", "TickMonitor", pollLogForUrl: false);
+        };
+
+        diagRow.Controls.Add(tpsBtn);
+        diagRow.Controls.Add(healthBtn);
+        diagRow.Controls.Add(gcBtn);
+        diagRow.Controls.Add(heapBtn);
+        diagRow.Controls.Add(_sparkTickMonitorBtn);
+        profBody.Controls.Add(diagRow);
+
+        var summaryRow = new TableLayoutPanel
+        {
+            Width = 930,
+            Height = 72,
             ColumnCount = 4,
             RowCount = 1,
             BackColor = Surface,
-            Margin = new Padding(0, 0, 0, 8),
-            Padding = Padding.Empty
+            Margin = new Padding(0, 0, 0, 8)
         };
-        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
-        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        searchRow.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
-        searchRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        for (var i = 0; i < 4; i++) summaryRow.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        summaryRow.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _sparkTpsVal = AddMetricTile(summaryRow, 0, 0, "TPS", "—").ValueLabel;
+        _sparkMsptVal = AddMetricTile(summaryRow, 1, 0, "TICK MSPT", "—").ValueLabel;
+        _sparkHeapVal = AddMetricTile(summaryRow, 2, 0, "HEAP / RAM", "—").ValueLabel;
+        _sparkCpuVal = AddMetricTile(summaryRow, 3, 0, "CPU PROC / SYS", "—").ValueLabel;
+        profBody.Controls.Add(summaryRow);
 
-        var searchLabel = MakeLabel("Search mods", 9f, FontStyle.Bold, OalgoTheme.Tag);
-        searchLabel.Anchor = AnchorStyles.Left;
-        searchLabel.Margin = new Padding(0, 0, 10, 0);
-
-        _modsSearchBox = MakeTextBox("");
-        _modsSearchBox.PlaceholderText = "Filter by mod name or filename… (Esc to clear)";
-        _modsSearchBox.Dock = DockStyle.Fill;
-        _modsSearchBox.Margin = new Padding(0, 5, 8, 5);
-        _modsSearchBox.TextChanged += (_, _) => ApplyModsFilter();
-        _modsSearchBox.KeyDown += (_, e) =>
+        _sparkOutputBox = new TextBox
         {
-            if (e.KeyCode == Keys.Escape && _modsSearchBox is not null && !string.IsNullOrEmpty(_modsSearchBox.Text))
+            Width = 930,
+            Height = 114,
+            Multiline = true,
+            ReadOnly = true,
+            ScrollBars = ScrollBars.Vertical,
+            WordWrap = true,
+            BackColor = SurfaceRaised,
+            ForeColor = PrimaryText,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = new Font("Cascadia Mono", 8.5f),
+            Text = string.IsNullOrEmpty(_sparkLastOutput)
+                ? "Output Spark: premi TPS, Health o Avvia Profiler per interrogare il server."
+                : _sparkLastOutput,
+            Margin = Padding.Empty
+        };
+        profBody.Controls.Add(_sparkOutputBox);
+
+        // Card 2: VIEWER SPARK INTEGRATO (spark.lucko.me)
+        var (viewerCard, viewerBody) = AddCard(
+            stack,
+            "VIEWER SPARK INTEGRATO (spark.lucko.me)",
+            "Visualizzatore WebView2 persistente: cambiare scheda NON chiude né resetta il flamegraph aperto.",
+            584);
+        viewerCard.AccentBarColor = Good;
+
+        var viewerToolbar = new BufferedFlowLayoutPanel
+        {
+            Width = 930,
+            Height = 36,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 6)
+        };
+        _sparkHistoryBox = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 210,
+            BackColor = SurfaceRaised,
+            ForeColor = PrimaryText,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 8.5f),
+            Margin = new Padding(0, 4, 6, 0)
+        };
+        _sparkHistoryBox.SelectedIndexChanged += (_, _) =>
+        {
+            if (_suppressSparkHistoryNav) return;
+            var entries = _sparkHistory.Entries;
+            var idx = _sparkHistoryBox.SelectedIndex;
+            if (idx >= 0 && idx < entries.Count)
+                _ = NavigateSparkViewerAsync(entries[idx].Url);
+        };
+
+        _sparkUrlBox = MakeTextBox(_sparkCurrentUrl ?? "");
+        _sparkUrlBox.Size = new Size(340, 26);
+        _sparkUrlBox.BackColor = SurfaceRaised;
+        _sparkUrlBox.Margin = new Padding(0, 3, 6, 0);
+        _sparkUrlBox.PlaceholderText = "https://spark.lucko.me/...";
+        _sparkUrlBox.KeyDown += (_, e) =>
+        {
+            if (e.KeyCode == Keys.Enter)
             {
-                _modsSearchBox.Clear();
                 e.SuppressKeyPress = true;
+                _ = NavigateSparkViewerAsync(_sparkUrlBox.Text);
             }
         };
 
-        _modsSearchClearButton = MakeButton("Clear", SurfaceRaised);
-        _modsSearchClearButton.MinimumSize = new Size(76, 30);
-        _modsSearchClearButton.Height = 30;
-        _modsSearchClearButton.Padding = new Padding(12, 0, 12, 0);
-        _modsSearchClearButton.Font = new Font("Segoe UI", 8.5f, FontStyle.Bold);
-        _modsSearchClearButton.Margin = new Padding(0, 4, 10, 4);
-        _modsSearchClearButton.Enabled = false;
-        _modsSearchClearButton.Click += (_, _) =>
+        var goBtn = MakeCompactFlatButton("Vai", 48, Accent);
+        goBtn.Click += (_, _) => _ = NavigateSparkViewerAsync(_sparkUrlBox?.Text ?? "");
+
+        var backBtn = MakeCompactFlatButton("◀", 34, SurfaceRaised);
+        backBtn.Click += (_, _) => { if (_sparkWebView?.CoreWebView2?.CanGoBack == true) _sparkWebView.CoreWebView2.GoBack(); };
+
+        var fwdBtn = MakeCompactFlatButton("▶", 34, SurfaceRaised);
+        fwdBtn.Click += (_, _) => { if (_sparkWebView?.CoreWebView2?.CanGoForward == true) _sparkWebView.CoreWebView2.GoForward(); };
+
+        var reloadBtn = MakeCompactFlatButton("↻", 34, SurfaceRaised);
+        reloadBtn.Click += (_, _) => { _sparkWebView?.CoreWebView2?.Reload(); };
+
+        var copyBtn = MakeCompactFlatButton("Copia", 60, SurfaceRaised);
+        copyBtn.Click += (_, _) =>
         {
-            if (_modsSearchBox is null) return;
-            _modsSearchBox.Clear();
-            _modsSearchBox.Focus();
+            var u = (_sparkUrlBox?.Text ?? _sparkCurrentUrl ?? "").Trim();
+            if (!string.IsNullOrEmpty(u))
+            {
+                try { Clipboard.SetText(u); SetSparkStatus("URL copiato negli appunti.", Good); }
+                catch { }
+            }
         };
 
-        _modsCountLabel = MakeLabel("0 mods", 9f, FontStyle.Regular, OalgoTheme.Ink2);
-        _modsCountLabel.Anchor = AnchorStyles.Left;
-        _modsCountLabel.Margin = new Padding(0, 0, 2, 0);
+        var browserBtn = MakeCompactFlatButton("Browser", 72, SurfaceRaised);
+        browserBtn.Margin = new Padding(0, 3, 0, 0);
+        browserBtn.Click += (_, _) =>
+        {
+            var u = (_sparkUrlBox?.Text ?? _sparkCurrentUrl ?? "").Trim();
+            if (Uri.TryCreate(u, UriKind.Absolute, out _)) OpenUrl(u);
+        };
 
-        searchRow.Controls.Add(searchLabel, 0, 0);
-        searchRow.Controls.Add(_modsSearchBox, 1, 0);
-        searchRow.Controls.Add(_modsSearchClearButton, 2, 0);
-        searchRow.Controls.Add(_modsCountLabel, 3, 0);
-        mods.Controls.Add(searchRow);
+        viewerToolbar.Controls.Add(_sparkHistoryBox);
+        viewerToolbar.Controls.Add(_sparkUrlBox);
+        viewerToolbar.Controls.Add(goBtn);
+        viewerToolbar.Controls.Add(backBtn);
+        viewerToolbar.Controls.Add(fwdBtn);
+        viewerToolbar.Controls.Add(reloadBtn);
+        viewerToolbar.Controls.Add(copyBtn);
+        viewerToolbar.Controls.Add(browserBtn);
+        viewerBody.Controls.Add(viewerToolbar);
 
+        _sparkViewerHost = new Panel
+        {
+            Width = 930,
+            Height = 460,
+            BackColor = Canvas,
+            BorderStyle = BorderStyle.FixedSingle,
+            Margin = Padding.Empty
+        };
+        viewerBody.Controls.Add(_sparkViewerHost);
+
+        RefreshSparkHistoryCombo();
+        AttachOrInitializeSparkWebView();
+    }
+
+    private void SetSparkStatus(string text, Color color)
+    {
+        if (_sparkStatusLabel is null || _sparkStatusLabel.IsDisposed) return;
+        _sparkStatusLabel.Text = text;
+        _sparkStatusLabel.ForeColor = color;
+    }
+
+    private void RefreshSparkHistoryCombo()
+    {
+        if (_sparkHistoryBox is null || _sparkHistoryBox.IsDisposed) return;
+        _suppressSparkHistoryNav = true;
+        _sparkHistoryBox.BeginUpdate();
+        try
+        {
+            _sparkHistoryBox.Items.Clear();
+            var entries = _sparkHistory.Entries;
+            if (entries.Count == 0)
+            {
+                _sparkHistoryBox.Items.Add("Nessun report recente");
+                _sparkHistoryBox.SelectedIndex = 0;
+            }
+            else
+            {
+                var selected = 0;
+                for (var i = 0; i < entries.Count; i++)
+                {
+                    var e = entries[i];
+                    var slug = e.Url.Contains('/') ? e.Url[(e.Url.LastIndexOf('/') + 1)..] : e.Url;
+                    _sparkHistoryBox.Items.Add($"{e.CreatedAt.ToLocalTime():HH:mm} · {e.Kind} · {slug}");
+                    if (!string.IsNullOrEmpty(_sparkCurrentUrl) && e.Url.Equals(_sparkCurrentUrl, StringComparison.OrdinalIgnoreCase))
+                        selected = i;
+                }
+                _sparkHistoryBox.SelectedIndex = selected;
+            }
+        }
+        finally
+        {
+            _sparkHistoryBox.EndUpdate();
+            _suppressSparkHistoryNav = false;
+        }
+    }
+
+    private void AttachOrInitializeSparkWebView()
+    {
+        if (_sparkViewerHost is null || _sparkViewerHost.IsDisposed) return;
+
+        if (_sparkWebViewError is not null)
+        {
+            ShowSparkFallbackBanner(_sparkWebViewError);
+            return;
+        }
+
+        if (_sparkWebView is null || _sparkWebView.IsDisposed)
+        {
+            _sparkWebView = new WebView2
+            {
+                Dock = DockStyle.Fill,
+                DefaultBackgroundColor = Canvas
+            };
+        }
+
+        _sparkViewerHost.Controls.Clear();
+        _sparkViewerHost.Controls.Add(_sparkWebView);
+
+        if (!_sparkWebViewInitialized && !_sparkWebViewInitializing)
+        {
+            _ = EnsureSparkWebViewInitializedAsync();
+        }
+    }
+
+    private async Task EnsureSparkWebViewInitializedAsync()
+    {
+        if (_sparkWebView is null || _sparkWebView.IsDisposed || _sparkWebViewInitialized || _sparkWebViewInitializing)
+            return;
+        _sparkWebViewInitializing = true;
+        try
+        {
+            var userDataDir = Path.Combine(
+                Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                "OalgoCraftServer",
+                "WebView2");
+            Directory.CreateDirectory(userDataDir);
+            var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
+            if (_sparkWebView.IsDisposed) return;
+            await _sparkWebView.EnsureCoreWebView2Async(env);
+            if (_sparkWebView.IsDisposed || _sparkWebView.CoreWebView2 is null) return;
+
+            _sparkWebView.CoreWebView2.SourceChanged += (_, _) =>
+            {
+                var src = _sparkWebView.CoreWebView2?.Source;
+                if (!string.IsNullOrWhiteSpace(src) && src.StartsWith("http", StringComparison.OrdinalIgnoreCase))
+                {
+                    _sparkCurrentUrl = src;
+                    if (_sparkUrlBox is not null && !_sparkUrlBox.IsDisposed && !_sparkUrlBox.Focused)
+                        _sparkUrlBox.Text = src;
+                }
+            };
+            _sparkWebViewInitialized = true;
+
+            if (!string.IsNullOrWhiteSpace(_sparkCurrentUrl))
+                _sparkWebView.CoreWebView2.Navigate(_sparkCurrentUrl);
+            else
+                _sparkWebView.CoreWebView2.NavigateToString(BuildSparkSplashHtml());
+        }
+        catch (Exception ex)
+        {
+            _sparkWebViewError = $"WebView2 non disponibile ({ex.Message}). Usa i pulsanti Copia / Browser per aprire i report spark.lucko.me.";
+            ShowSparkFallbackBanner(_sparkWebViewError);
+        }
+        finally
+        {
+            _sparkWebViewInitializing = false;
+        }
+    }
+
+    private void ShowSparkFallbackBanner(string message)
+    {
+        if (_sparkViewerHost is null || _sparkViewerHost.IsDisposed) return;
+        _sparkViewerHost.Controls.Clear();
+        _sparkFallbackBanner = new Label
+        {
+            Text = message,
+            Dock = DockStyle.Fill,
+            BackColor = SurfaceRaised,
+            ForeColor = Warning,
+            Font = new Font("Segoe UI", 9.5f, FontStyle.Regular),
+            TextAlign = ContentAlignment.MiddleCenter,
+            Padding = new Padding(24)
+        };
+        _sparkViewerHost.Controls.Add(_sparkFallbackBanner);
+    }
+
+    private async Task NavigateSparkViewerAsync(string rawUrl)
+    {
+        var url = (rawUrl ?? "").Trim();
+        if (string.IsNullOrEmpty(url)) return;
+        if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
+            !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        {
+            url = "https://" + url;
+        }
+        if (!Uri.TryCreate(url, UriKind.Absolute, out _))
+        {
+            SetSparkStatus("URL non valido.", Warning);
+            return;
+        }
+
+        _sparkCurrentUrl = url;
+        if (_sparkUrlBox is not null && !_sparkUrlBox.IsDisposed) _sparkUrlBox.Text = url;
+
+        if (_sparkWebViewError is not null)
+        {
+            SetSparkStatus("WebView2 non disponibile: usa Browser o Copia.", Warning);
+            return;
+        }
+        if (_sparkWebView is not null && !_sparkWebView.IsDisposed)
+        {
+            if (!_sparkWebViewInitialized) await EnsureSparkWebViewInitializedAsync();
+            if (_sparkWebViewInitialized && _sparkWebView.CoreWebView2 is not null)
+            {
+                _sparkWebView.CoreWebView2.Navigate(url);
+                SetSparkStatus($"Aperto {url}", Good);
+            }
+        }
+    }
+
+    private void OnSparkUrlCaptured(string url, string kind)
+    {
+        if (string.IsNullOrWhiteSpace(url)) return;
+        var alreadySame = string.Equals(_sparkCurrentUrl, url, StringComparison.OrdinalIgnoreCase);
+        _sparkHistory.AddOrPromote(kind, url);
+        _sparkCurrentUrl = url;
+        RefreshSparkHistoryCombo();
+        if (_sparkUrlBox is not null && !_sparkUrlBox.IsDisposed) _sparkUrlBox.Text = url;
+        if (!alreadySame && _sparkWebViewInitialized && _sparkWebView is not null && !_sparkWebView.IsDisposed && _sparkWebView.CoreWebView2 is not null)
+        {
+            _sparkWebView.CoreWebView2.Navigate(url);
+        }
+        SetSparkStatus($"Report catturato: {url}", Good);
+    }
+
+    private async Task RunSparkCommandAsync(string command, string kind, bool pollLogForUrl)
+    {
+        var serverDir = GetCurrentServerDirectory();
+        SetSparkStatus($"Invio /{command}…", Warning);
+        try
+        {
+            var capturedLines = new List<string>();
+            string? capturedUrl = null;
+
+            if (_server.IsRunning)
+            {
+                // Prefer managed stdin so async spark-worker-pool stdout lines are captured directly!
+                lock (_sparkCaptureLock)
+                {
+                    _sparkCaptureLines.Clear();
+                    _sparkCaptureLastLineUtcTicks = 0;
+                    _sparkCaptureActive = true;
+                }
+                try
+                {
+                    _server.SendCommand(command);
+                    var maxWaitMs = pollLogForUrl ? 8000 : 2500;
+                    var sw = Stopwatch.StartNew();
+                    while (sw.ElapsedMilliseconds < maxWaitMs)
+                    {
+                        await Task.Delay(100);
+                        int count;
+                        long lastTicks;
+                        string? foundUrl = null;
+                        lock (_sparkCaptureLock)
+                        {
+                            count = _sparkCaptureLines.Count;
+                            lastTicks = _sparkCaptureLastLineUtcTicks;
+                            foreach (var l in _sparkCaptureLines)
+                            {
+                                if (SparkService.TryExtractSparkUrl(l, out var u))
+                                    foundUrl = u;
+                            }
+                        }
+                        if (pollLogForUrl && foundUrl is not null)
+                        {
+                            capturedUrl = foundUrl;
+                            break;
+                        }
+                        if (!pollLogForUrl && count > 0 && lastTicks > 0 &&
+                            (DateTime.UtcNow.Ticks - lastTicks) >= TimeSpan.FromMilliseconds(350).Ticks)
+                        {
+                            break;
+                        }
+                    }
+
+                    lock (_sparkCaptureLock)
+                    {
+                        capturedLines.AddRange(_sparkCaptureLines);
+                    }
+                }
+                finally
+                {
+                    lock (_sparkCaptureLock)
+                    {
+                        _sparkCaptureActive = false;
+                    }
+                }
+            }
+            else
+            {
+                // External server fallback: RCON + latest.log delta polling for async spark-worker-pool output.
+                var rconCfg = RconClient.ReadConfig(serverDir);
+                if (!rconCfg.Enabled)
+                    throw new InvalidOperationException("Server non attivo o RCON non abilitato. Avvia il server o abilita RCON in IMPOSTAZIONI AVANZATE.");
+
+                var startOffset = SparkService.GetLatestLogLength(serverDir);
+                var reply = await RconClient.ExecuteAsync(serverDir, command);
+                var cleanReply = SparkService.StripFormatting(reply).Trim();
+                if (!string.IsNullOrEmpty(cleanReply))
+                {
+                    capturedLines.Add(cleanReply);
+                    if (SparkService.TryExtractSparkUrl(cleanReply, out var u))
+                        capturedUrl = u;
+                }
+
+                if (capturedLines.Count == 0 || (pollLogForUrl && capturedUrl is null))
+                {
+                    var maxWaitMs = pollLogForUrl ? 8000 : 2000;
+                    var sw = Stopwatch.StartNew();
+                    var lastCount = 0;
+                    var quietMs = 0;
+                    while (sw.ElapsedMilliseconds < maxWaitMs)
+                    {
+                        await Task.Delay(150);
+                        var delta = SparkService.ReadLogDelta(serverDir, startOffset);
+                        var sparkLines = delta
+                            .Where(SparkService.IsSparkConsoleLine)
+                            .Select(SparkService.StripLogPrefix)
+                            .Where(s => !string.IsNullOrWhiteSpace(s))
+                            .ToList();
+
+                        foreach (var l in sparkLines)
+                        {
+                            if (SparkService.TryExtractSparkUrl(l, out var u))
+                                capturedUrl = u;
+                        }
+
+                        if (pollLogForUrl && capturedUrl is not null)
+                        {
+                            capturedLines = sparkLines;
+                            break;
+                        }
+                        if (sparkLines.Count > 0)
+                        {
+                            if (sparkLines.Count == lastCount)
+                            {
+                                quietMs += 150;
+                                if (!pollLogForUrl && quietMs >= 350)
+                                {
+                                    capturedLines = sparkLines;
+                                    break;
+                                }
+                            }
+                            else
+                            {
+                                lastCount = sparkLines.Count;
+                                quietMs = 0;
+                                capturedLines = sparkLines;
+                            }
+                        }
+                    }
+                }
+            }
+
+            var combined = string.Join(Environment.NewLine, capturedLines).Trim();
+            if (string.IsNullOrEmpty(combined)) combined = $"/{command} eseguito.";
+            _sparkLastOutput = $"[{DateTime.Now:HH:mm:ss}] /{command}\r\n{combined}";
+            if (_sparkOutputBox is not null && !_sparkOutputBox.IsDisposed)
+                _sparkOutputBox.Text = _sparkLastOutput;
+
+            if (kind == "TPS")
+            {
+                var snap = SparkService.ParseTpsOutput(combined);
+                if (snap.TpsSummary is not null && _sparkTpsVal is not null) _sparkTpsVal.Text = snap.TpsSummary;
+                if (snap.TickDurationSummary is not null && _sparkMsptVal is not null) _sparkMsptVal.Text = snap.TickDurationSummary;
+                if (snap.CpuSummary is not null && _sparkCpuVal is not null) _sparkCpuVal.Text = snap.CpuSummary;
+            }
+            else if (kind == "Health")
+            {
+                var snap = SparkService.ParseHealthOutput(combined);
+                if (snap.TpsSummary is not null && _sparkTpsVal is not null) _sparkTpsVal.Text = snap.TpsSummary;
+                if (snap.TickDurationSummary is not null && _sparkMsptVal is not null) _sparkMsptVal.Text = snap.TickDurationSummary;
+                if (snap.MemorySummary is not null && _sparkHeapVal is not null) _sparkHeapVal.Text = snap.MemorySummary;
+                if (snap.CpuSummary is not null && _sparkCpuVal is not null) _sparkCpuVal.Text = snap.CpuSummary;
+            }
+
+            if (capturedUrl is null && SparkService.TryExtractSparkUrl(combined, out var extracted))
+                capturedUrl = extracted;
+
+            if (capturedUrl is not null)
+            {
+                OnSparkUrlCaptured(capturedUrl, kind);
+                await NavigateSparkViewerAsync(capturedUrl);
+                return;
+            }
+
+            SetSparkStatus($"/{command} completato.", Good);
+        }
+        catch (Exception ex)
+        {
+            SetSparkStatus(ex.Message, Danger);
+            _sparkLastOutput = $"[{DateTime.Now:HH:mm:ss}] ERRORE /{command}: {ex.Message}";
+            if (_sparkOutputBox is not null && !_sparkOutputBox.IsDisposed)
+                _sparkOutputBox.Text = _sparkLastOutput;
+        }
+    }
+
+    private static string BuildSparkSplashHtml() => """
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8" />
+<style>
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: #14171c; color: #e2e8f0;
+    font-family: 'Segoe UI', system-ui, sans-serif;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .box {
+    max-width: 520px; text-align: center;
+    padding: 28px 32px; border-radius: 10px;
+    background: #1b2028; border: 1px solid #2b3442;
+  }
+  h2 { margin: 0 0 10px 0; color: #6ee7b7; font-size: 18px; letter-spacing: 0.5px; }
+  p { margin: 6px 0; color: #94a3b8; font-size: 13px; line-height: 1.5; }
+  code { background: #11151b; color: #93c5fd; padding: 2px 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <div class="box">
+    <h2>⚡ Viewer Spark Integrato — OalgoCraft</h2>
+    <p>Premi <strong>Avvia Profiler</strong> e poi <strong>Ferma &amp; Apri Report</strong> (oppure <strong>Heap Summary</strong>) per catturare e aprire automaticamente il flamegraph <code>spark.lucko.me</code> qui dentro.</p>
+    <p>Puoi anche incollare qualsiasi URL <code>https://spark.lucko.me/...</code> nella barra in alto o selezionarlo dalla cronologia.</p>
+  </div>
+</body>
+</html>
+""";
+
+    private void BuildModsPage()
+    {
+        var stack = BeginPage("Mods & worlds", "Manage server-side mod files, select the active world, and create safe backups.");
+        var (_, mods) = AddCard(stack, "Server mods", $"Add .jar files from trusted sources. Confirm each mod supports Minecraft {PackPlatform.Minecraft} and NeoForge.", 384);
         _modsList = new ListBox
         {
-            Width = mods.ClientSize.Width,
-            Height = 228,
+            Width = 900,
+            Height = 216,
             BackColor = SurfaceRaised,
             ForeColor = PrimaryText,
             BorderStyle = BorderStyle.FixedSingle,
@@ -1012,17 +1969,8 @@ public sealed class MainForm : Form
             Margin = Padding.Empty
         };
         _modsList.DrawItem += DrawModListItem;
-        _modsList.KeyDown += (_, e) =>
-        {
-            if (e.KeyCode == Keys.Escape && _modsSearchBox is not null && !string.IsNullOrEmpty(_modsSearchBox.Text))
-            {
-                _modsSearchBox.Clear();
-                _modsSearchBox.Focus();
-                e.SuppressKeyPress = true;
-            }
-        };
         mods.Controls.Add(_modsList);
-        var modButtons = new BufferedFlowLayoutPanel { Width = mods.ClientSize.Width, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0, 10, 0, 0), BackColor = Surface };
+        var modButtons = new BufferedFlowLayoutPanel { Width = 900, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, Margin = new Padding(0, 10, 0, 0), BackColor = Surface };
         var add = MakeButton("Add mod files…", Accent);
         add.Margin = new Padding(0, 2, 10, 2);
         add.Click += (_, _) => AddMods();
@@ -1053,19 +2001,721 @@ public sealed class MainForm : Form
         world.Controls.Add(fields);
         RefreshWorlds();
 
-        var (_, backups) = AddCard(stack, "Backup and restore", "Backups include the complete server folder except previous backups. Stop the server before backing up or restoring.", 168);
-        var backupActions = new BufferedFlowLayoutPanel { Width = 900, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 4, 0, 0) };
-        var create = MakeButton("Create backup", Accent);
-        create.Margin = new Padding(0, 2, 10, 2);
-        create.Click += async (_, _) => await CreateBackupAsync();
-        _backupCreateButton = create;
-        var restore = MakeButton("Restore backup…", SurfaceRaised);
-        restore.Margin = new Padding(0, 2, 0, 2);
-        restore.Click += async (_, _) => await RestoreBackupAsync();
-        _backupRestoreButton = restore;
-        backupActions.Controls.Add(create); backupActions.Controls.Add(restore);
-        backups.Controls.Add(backupActions);
-        UpdateServerState();
+        // Dedicated SEED section in Mods & Worlds
+        var (seedCard, seedBody) = AddCard(stack, "SEED", "Seed di generazione mondo (level-seed in server.properties). Vuoto = seed casuale; si applica alla generazione di un nuovo mondo o cambiando level-name.", 174);
+        seedCard.AccentBarColor = Accent;
+        var seedRow = new BufferedFlowLayoutPanel { Width = 900, Height = 44, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 2, 0, 4) };
+        var currentSeed = ServerFilesService.ReadProperties(GetCurrentServerDirectory()).GetValueOrDefault("level-seed", "");
+        _seedBox = MakeTextBox(currentSeed);
+        _seedBox.Width = 420;
+        _seedBox.Margin = new Padding(0, 5, 10, 0);
+        _seedBox.PlaceholderText = "Lascia vuoto per seed casuale (es. -884682964410704425)";
+        var saveSeedBtn = MakeButton("Salva Seed", Accent);
+        saveSeedBtn.Margin = new Padding(0, 1, 10, 0);
+        saveSeedBtn.Click += (_, _) => SaveWorldSeed();
+        var clearSeedBtn = MakeButton("Svuota (Casuale)", SurfaceRaised);
+        clearSeedBtn.Margin = new Padding(0, 1, 0, 0);
+        clearSeedBtn.Click += (_, _) =>
+        {
+            if (_seedBox is not null) _seedBox.Text = "";
+            SaveWorldSeed();
+        };
+        seedRow.Controls.Add(_seedBox);
+        seedRow.Controls.Add(saveSeedBtn);
+        seedRow.Controls.Add(clearSeedBtn);
+        seedBody.Controls.Add(seedRow);
+        _seedStatusLabel = MakeLabel(
+            string.IsNullOrWhiteSpace(currentSeed) ? "Seed attuale: casuale (vuoto)." : $"Seed attuale: {currentSeed}",
+            8.75f, FontStyle.Regular, MutedText);
+        _seedStatusLabel.AutoSize = true;
+        seedBody.Controls.Add(_seedStatusLabel);
+
+        // SimpleBackups Management & Config Suite (replaces legacy 2-button Backup card)
+        BuildSimpleBackupsCards(stack);
+    }
+
+    private void BuildSimpleBackupsCards(FlowLayoutPanel stack)
+    {
+        var serverDir = GetCurrentServerDirectory();
+        _sbConfig = SimpleBackupsService.ReadConfig(serverDir);
+
+        // Card 1: SIMPLEBACKUPS — GESTIONE & RIPRISTINO
+        var (sbCard, sbBody) = AddCard(
+            stack,
+            "SIMPLEBACKUPS — GESTIONE & RIPRISTINO",
+            "Gestione catene incrementali/differenziali/full di SimpleBackups, avvio/pausa/merge live, ripristino sicuro con copia _pre_restore_ e visualizzazione log.",
+            488);
+        sbCard.AccentBarColor = Good;
+
+        var sbMetrics = new TableLayoutPanel
+        {
+            Width = 930,
+            Height = 72,
+            ColumnCount = 4,
+            RowCount = 1,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 8)
+        };
+        for (var i = 0; i < 4; i++) sbMetrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
+        sbMetrics.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+        _sbStateVal = AddMetricTile(sbMetrics, 0, 0, "STATO", _sbConfig.Enabled ? "ATTIVO" : "DISABILITATO").ValueLabel;
+        _sbChainsVal = AddMetricTile(sbMetrics, 1, 0, "CATENE / SNAPSHOT", "—").ValueLabel;
+        _sbSpaceVal = AddMetricTile(sbMetrics, 2, 0, "SPAZIO OCCUPATO", "—").ValueLabel;
+        _sbLastVal = AddMetricTile(sbMetrics, 3, 0, "ULTIMO BACKUP", "—").ValueLabel;
+        sbBody.Controls.Add(sbMetrics);
+
+        var topActions = new BufferedFlowLayoutPanel
+        {
+            Width = 930,
+            Height = 42,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 8)
+        };
+        var startBackupBtn = MakeButton("Avvia Backup Ora", Accent);
+        startBackupBtn.Margin = new Padding(0, 1, 8, 0);
+        startBackupBtn.Click += async (_, _) => await TriggerSimpleBackupStartAsync();
+
+        _sbPauseBtn = MakeButton(_sbPaused ? "Riprendi" : "Pausa", SurfaceRaised);
+        _sbPauseBtn.Margin = new Padding(0, 1, 8, 0);
+        _sbPauseBtn.Click += async (_, _) => await ToggleSimpleBackupPauseAsync();
+
+        var mergeBtn = MakeButton("Unisci Catena (Merge)", SurfaceRaised);
+        mergeBtn.Margin = new Padding(0, 1, 8, 0);
+        mergeBtn.Click += async (_, _) => await MergeSelectedSimpleBackupChainAsync();
+
+        var openFolderBtn = MakeButton("Apri Cartella", SurfaceRaised);
+        openFolderBtn.Margin = new Padding(0, 1, 8, 0);
+        openFolderBtn.Click += (_, _) =>
+        {
+            var dir = _sbInventory?.OutputDirectory ?? Path.Combine(GetCurrentServerDirectory(), string.IsNullOrWhiteSpace(_sbConfig.OutputPath) ? "simplebackups" : _sbConfig.OutputPath);
+            try
+            {
+                Directory.CreateDirectory(dir);
+                Process.Start(new ProcessStartInfo("explorer.exe", $"\"{dir}\"") { UseShellExecute = true });
+            }
+            catch (Exception ex) { ShowError(ex.Message); }
+        };
+
+        var refreshBtn = MakeButton("Aggiorna", SurfaceRaised);
+        refreshBtn.Margin = new Padding(0, 1, 0, 0);
+        refreshBtn.Click += (_, _) => RefreshSimpleBackupsInventory();
+
+        topActions.Controls.Add(startBackupBtn);
+        topActions.Controls.Add(_sbPauseBtn);
+        topActions.Controls.Add(mergeBtn);
+        topActions.Controls.Add(openFolderBtn);
+        topActions.Controls.Add(refreshBtn);
+        sbBody.Controls.Add(topActions);
+
+        _sbListView = new ListView
+        {
+            Width = 930,
+            Height = 186,
+            View = View.Details,
+            FullRowSelect = true,
+            MultiSelect = false,
+            HideSelection = false,
+            GridLines = false,
+            BackColor = SurfaceRaised,
+            ForeColor = PrimaryText,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = new Font("Segoe UI", 8.75f),
+            Margin = new Padding(0, 0, 0, 8)
+        };
+        _sbListView.Columns.Add("Mondo", 120);
+        _sbListView.Columns.Add("Catena", 190);
+        _sbListView.Columns.Add("Snapshot", 170);
+        _sbListView.Columns.Add("Tipo", 130);
+        _sbListView.Columns.Add("Dimensione", 110);
+        _sbListView.Columns.Add("Data", 185);
+        sbBody.Controls.Add(_sbListView);
+
+        var bottomActions = new BufferedFlowLayoutPanel
+        {
+            Width = 930,
+            Height = 42,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 4)
+        };
+        var restorePointBtn = MakeButton("Ripristina Punto…", Good);
+        restorePointBtn.Margin = new Padding(0, 1, 8, 0);
+        restorePointBtn.Click += async (_, _) => await RestoreSelectedSimpleBackupPointAsync();
+
+        var viewLogBtn = MakeButton("Vedi Log", SurfaceRaised);
+        viewLogBtn.Margin = new Padding(0, 1, 8, 0);
+        viewLogBtn.Click += (_, _) => ViewSelectedSimpleBackupLog();
+
+        var deleteChainBtn = MakeButton("Elimina Catena…", Danger);
+        deleteChainBtn.Margin = new Padding(0, 1, 8, 0);
+        deleteChainBtn.Click += (_, _) => DeleteSelectedSimpleBackupChain();
+
+        var legacyRestoreBtn = MakeButton("Ripristina ZIP esterno…", SurfaceRaised);
+        legacyRestoreBtn.Margin = new Padding(0, 1, 0, 0);
+        legacyRestoreBtn.Click += async (_, _) => await RestoreBackupAsync();
+
+        bottomActions.Controls.Add(restorePointBtn);
+        bottomActions.Controls.Add(viewLogBtn);
+        bottomActions.Controls.Add(deleteChainBtn);
+        bottomActions.Controls.Add(legacyRestoreBtn);
+        sbBody.Controls.Add(bottomActions);
+
+        _sbStatusLabel = MakeLabel("Pronto.", 8.5f, FontStyle.Regular, MutedText);
+        _sbStatusLabel.AutoSize = true;
+        _sbStatusLabel.MaximumSize = new Size(920, 0);
+        sbBody.Controls.Add(_sbStatusLabel);
+
+        // Card 2: CONFIGURAZIONE SIMPLEBACKUPS (common.toml & server.toml)
+        var (cfgCard, cfgBody) = AddCard(
+            stack,
+            "CONFIGURAZIONE SIMPLEBACKUPS (common.toml & server.toml)",
+            "Modifica tutte le opzioni di SimpleBackups preservando commenti e sezioni TOML (salvataggio atomico).",
+            520);
+        cfgCard.AccentBarColor = Accent;
+
+        var cfgToolbar = new BufferedFlowLayoutPanel
+        {
+            Width = 930,
+            Height = 44,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 8)
+        };
+        var sbCatLbl = MakeLabel("Sezione:", 9.25f, FontStyle.Bold, PrimaryText);
+        sbCatLbl.Margin = new Padding(0, 10, 8, 0);
+        _sbCategoryBox = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 250,
+            BackColor = SurfaceRaised,
+            ForeColor = PrimaryText,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 9.25f),
+            Margin = new Padding(0, 6, 12, 0)
+        };
+        _sbCategoryBox.SelectedIndexChanged += (_, _) =>
+        {
+            if (!_suppressSbCategoryRender) RenderSelectedSimpleBackupsCategory();
+        };
+
+        var saveCfgBtn = MakeButton("Salva Configurazione", Accent);
+        saveCfgBtn.Margin = new Padding(0, 2, 8, 0);
+        saveCfgBtn.Click += (_, _) => SaveSimpleBackupsConfig();
+
+        var reloadCfgBtn = MakeButton("Ricarica", SurfaceRaised);
+        reloadCfgBtn.Margin = new Padding(0, 2, 12, 0);
+        reloadCfgBtn.Click += (_, _) => ReloadSimpleBackupsConfigEditor();
+
+        _sbConfigStatusLabel = MakeLabel("", 8.75f, FontStyle.Regular, MutedText);
+        _sbConfigStatusLabel.AutoSize = true;
+        _sbConfigStatusLabel.Margin = new Padding(0, 10, 0, 0);
+
+        cfgToolbar.Controls.Add(sbCatLbl);
+        cfgToolbar.Controls.Add(_sbCategoryBox);
+        cfgToolbar.Controls.Add(saveCfgBtn);
+        cfgToolbar.Controls.Add(reloadCfgBtn);
+        cfgToolbar.Controls.Add(_sbConfigStatusLabel);
+        cfgBody.Controls.Add(cfgToolbar);
+
+        _sbConfigPanel = new BufferedPanel
+        {
+            Width = 930,
+            Height = 368,
+            BackColor = SurfaceRaised,
+            AutoScroll = true,
+            Padding = new Padding(10, 8, 10, 8),
+            Margin = Padding.Empty
+        };
+        cfgBody.Controls.Add(_sbConfigPanel);
+
+        ReloadSimpleBackupsConfigEditor();
+        RefreshSimpleBackupsInventory();
+    }
+
+    private void RefreshSimpleBackupsInventory()
+    {
+        var serverDir = GetCurrentServerDirectory();
+        var inv = SimpleBackupsService.ScanChains(serverDir, _sbConfig);
+        _sbInventory = inv;
+
+        if (_sbStateVal is not null && !_sbStateVal.IsDisposed)
+        {
+            _sbStateVal.Text = !_sbConfig.Enabled ? "DISABILITATO" : _sbPaused ? "IN PAUSA" : "ATTIVO";
+            _sbStateVal.ForeColor = !_sbConfig.Enabled ? MutedText : _sbPaused ? Warning : Good;
+        }
+        if (_sbChainsVal is not null && !_sbChainsVal.IsDisposed)
+            _sbChainsVal.Text = $"{inv.Chains.Count} / {inv.RestorePoints.Count}";
+        if (_sbSpaceVal is not null && !_sbSpaceVal.IsDisposed)
+        {
+            var used = SimpleBackupsService.FormatBytes(inv.TotalDiskBytes);
+            var maxLabel = string.IsNullOrWhiteSpace(_sbConfig.MaxDiskSize) ? "∞" : _sbConfig.MaxDiskSize;
+            _sbSpaceVal.Text = $"{used} / {maxLabel}";
+            var ratio = inv.MaxDiskBytes > 0 ? (double)inv.TotalDiskBytes / inv.MaxDiskBytes : 0d;
+            _sbSpaceVal.ForeColor = ratio >= 0.95 ? Danger : ratio >= 0.85 ? Warning : Good;
+        }
+        if (_sbLastVal is not null && !_sbLastVal.IsDisposed)
+            _sbLastVal.Text = inv.NewestBackupUtc is { } ts ? ts.ToLocalTime().ToString("dd/MM HH:mm") : "Nessuno";
+
+        if (_sbListView is not null && !_sbListView.IsDisposed)
+        {
+            _sbListView.BeginUpdate();
+            try
+            {
+                _sbListView.Items.Clear();
+                foreach (var pt in inv.RestorePoints)
+                {
+                    var item = new ListViewItem(pt.WorldName);
+                    item.SubItems.Add(pt.ChainName);
+                    item.SubItems.Add(pt.SnapshotName);
+                    item.SubItems.Add(pt.IsFull ? $"{pt.BackupType} (FULL)" : pt.BackupType);
+                    item.SubItems.Add(SimpleBackupsService.FormatBytes(pt.SizeBytes));
+                    item.SubItems.Add(pt.TimestampUtc.ToLocalTime().ToString("dd/MM/yyyy HH:mm:ss"));
+                    item.Tag = pt;
+                    _sbListView.Items.Add(item);
+                }
+            }
+            finally { _sbListView.EndUpdate(); }
+        }
+    }
+
+    private BackupRestorePoint? GetSelectedSimpleBackupPoint()
+    {
+        if (_sbListView is null || _sbListView.SelectedItems.Count == 0) return null;
+        return _sbListView.SelectedItems[0].Tag as BackupRestorePoint;
+    }
+
+    private async Task SendSimpleBackupsLiveCommandAsync(string command)
+    {
+        var serverDir = GetCurrentServerDirectory();
+        if (_server.IsRunning)
+        {
+            _server.SendCommand(command);
+            AppendLog($"[SimpleBackups] Comando inviato: /{command}");
+            return;
+        }
+        var rconCfg = RconClient.ReadConfig(serverDir);
+        if (rconCfg.Enabled)
+        {
+            await RconClient.ExecuteAsync(serverDir, command);
+            AppendLog($"[SimpleBackups] Comando RCON inviato: /{command}");
+            return;
+        }
+        throw new InvalidOperationException("Server non in esecuzione e RCON non attivo.");
+    }
+
+    private async Task TriggerSimpleBackupStartAsync()
+    {
+        try
+        {
+            if (IsSelectedServerBusy)
+            {
+                await SendSimpleBackupsLiveCommandAsync("simplebackups backup start");
+                if (_sbStatusLabel is not null) { _sbStatusLabel.Text = "Backup live avviato (simplebackups backup start)…"; _sbStatusLabel.ForeColor = Warning; }
+            }
+            else
+            {
+                if (_sbStatusLabel is not null) { _sbStatusLabel.Text = "Server offline: creazione backup ZIP manuale…"; _sbStatusLabel.ForeColor = Warning; }
+                await CreateBackupAsync();
+                RefreshSimpleBackupsInventory();
+            }
+        }
+        catch (Exception ex) { ShowError(ex.Message); }
+    }
+
+    private async Task ToggleSimpleBackupPauseAsync()
+    {
+        try
+        {
+            var nextPaused = !_sbPaused;
+            var cmd = nextPaused ? "simplebackups backup pause" : "simplebackups backup unpause";
+            await SendSimpleBackupsLiveCommandAsync(cmd);
+            _sbPaused = nextPaused;
+            if (_sbPauseBtn is not null) _sbPauseBtn.Text = _sbPaused ? "Riprendi" : "Pausa";
+            if (_sbStatusLabel is not null) { _sbStatusLabel.Text = _sbPaused ? "SimpleBackups messo in pausa." : "SimpleBackups ripreso."; _sbStatusLabel.ForeColor = Good; }
+            RefreshSimpleBackupsInventory();
+        }
+        catch (Exception ex) { ShowError(ex.Message); }
+    }
+
+    private async Task MergeSelectedSimpleBackupChainAsync()
+    {
+        var pt = GetSelectedSimpleBackupPoint();
+        if (pt is null) { ShowError("Seleziona prima una riga della catena da unire (Merge)."); return; }
+        try
+        {
+            await SendSimpleBackupsLiveCommandAsync($"simplebackups mergeBackups {pt.ChainName}");
+            if (_sbStatusLabel is not null) { _sbStatusLabel.Text = $"Merge richiesto per catena '{pt.ChainName}'…"; _sbStatusLabel.ForeColor = Warning; }
+        }
+        catch (Exception ex) { ShowError(ex.Message); }
+    }
+
+    private async Task RestoreSelectedSimpleBackupPointAsync()
+    {
+        var pt = GetSelectedSimpleBackupPoint();
+        if (pt is null) { ShowError("Seleziona prima un punto di ripristino nella lista."); return; }
+        if (IsSelectedServerBusy)
+        {
+            ShowError("Ferma prima il server Minecraft prima di ripristinare un backup.");
+            return;
+        }
+        var seqText = string.Join("\n  → ", pt.RestoreSequencePaths.Select(Path.GetFileName));
+        var confirm = MessageBox.Show(
+            this,
+            $"Ripristinare '{pt.WorldName}' allo snapshot {pt.SnapshotName} (catena {pt.ChainName})?\n\n" +
+            $"Sequenza archivi ({pt.RestoreSequencePaths.Count}):\n  → {seqText}\n\n" +
+            $"Il mondo attuale verrà prima spostato al sicuro in _pre_restore_{pt.WorldName}_<timestamp>.",
+            "Conferma Ripristino SimpleBackups",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
+        if (confirm != DialogResult.Yes) return;
+
+        try
+        {
+            if (_sbStatusLabel is not null) { _sbStatusLabel.Text = $"Ripristino di {pt.SnapshotName} in corso…"; _sbStatusLabel.ForeColor = Warning; }
+            var safetyDir = await SimpleBackupsService.RestorePointAsync(GetCurrentServerDirectory(), pt, AppendLog);
+            var msg = safetyDir is not null
+                ? $"Ripristino completato! Copia di sicurezza salvata in: {Path.GetFileName(safetyDir)}"
+                : "Ripristino completato!";
+            if (_sbStatusLabel is not null) { _sbStatusLabel.Text = msg; _sbStatusLabel.ForeColor = Good; }
+            MessageBox.Show(this, msg, "Ripristino SimpleBackups", MessageBoxButtons.OK, MessageBoxIcon.Information);
+            RefreshWorlds();
+        }
+        catch (Exception ex)
+        {
+            if (_sbStatusLabel is not null) { _sbStatusLabel.Text = $"Errore ripristino: {ex.Message}"; _sbStatusLabel.ForeColor = Danger; }
+            ShowError(ex.Message);
+        }
+    }
+
+    private void ViewSelectedSimpleBackupLog()
+    {
+        var pt = GetSelectedSimpleBackupPoint();
+        if (pt is null) { ShowError("Seleziona prima uno snapshot nella lista."); return; }
+        if (string.IsNullOrEmpty(pt.LogFilePath) || !File.Exists(pt.LogFilePath))
+        {
+            ShowError("Nessun file .log associato trovato per questo snapshot.");
+            return;
+        }
+        try
+        {
+            var content = File.ReadAllText(pt.LogFilePath);
+            using var dlg = new Form
+            {
+                Text = $"Log Backup — {pt.ChainName} / {Path.GetFileName(pt.LogFilePath)}",
+                Size = new Size(860, 560),
+                StartPosition = FormStartPosition.CenterParent,
+                BackColor = Canvas,
+                ForeColor = PrimaryText,
+                Font = new Font("Segoe UI", 9.5f)
+            };
+            var box = new TextBox
+            {
+                Dock = DockStyle.Fill,
+                Multiline = true,
+                ReadOnly = true,
+                ScrollBars = ScrollBars.Both,
+                WordWrap = false,
+                BackColor = SurfaceRaised,
+                ForeColor = PrimaryText,
+                Font = new Font("Cascadia Mono", 8.75f),
+                Text = content
+            };
+            dlg.Controls.Add(box);
+            dlg.ShowDialog(this);
+        }
+        catch (Exception ex) { ShowError(ex.Message); }
+    }
+
+    private void DeleteSelectedSimpleBackupChain()
+    {
+        var pt = GetSelectedSimpleBackupPoint();
+        if (pt is null || _sbInventory is null) { ShowError("Seleziona prima una catena da eliminare."); return; }
+        var chain = _sbInventory.Chains.FirstOrDefault(c => c.ChainDirectory.Equals(pt.ChainDirectory, StringComparison.OrdinalIgnoreCase));
+        if (chain is null) return;
+
+        var confirm = MessageBox.Show(
+            this,
+            $"Eliminare definitivamente l'intera catena '{chain.ChainName}' ({chain.RestorePoints.Count} snapshot, {SimpleBackupsService.FormatBytes(chain.TotalSizeBytes)})?\n\n" +
+            "Viene rimossa l'intera catena per non lasciare archivi incrementali corrotti.",
+            "Elimina Catena SimpleBackups",
+            MessageBoxButtons.YesNo,
+            MessageBoxIcon.Warning);
+        if (confirm != DialogResult.Yes) return;
+
+        try
+        {
+            SimpleBackupsService.DeleteChain(GetCurrentServerDirectory(), _sbConfig, chain);
+            AppendLog($"[SimpleBackups] Catena eliminata: {chain.ChainName}");
+            if (_sbStatusLabel is not null) { _sbStatusLabel.Text = $"Catena '{chain.ChainName}' eliminata."; _sbStatusLabel.ForeColor = Good; }
+            RefreshSimpleBackupsInventory();
+        }
+        catch (Exception ex) { ShowError(ex.Message); }
+    }
+
+    private void ReloadSimpleBackupsConfigEditor()
+    {
+        if (_sbCategoryBox is null || _sbConfigPanel is null) return;
+        _sbConfig = SimpleBackupsService.ReadConfig(GetCurrentServerDirectory());
+        _sbDirty = false;
+
+        var prev = _sbCategoryBox.SelectedItem as string;
+        _suppressSbCategoryRender = true;
+        _sbCategoryBox.BeginUpdate();
+        try
+        {
+            _sbCategoryBox.Items.Clear();
+            foreach (var cat in SimpleBackupsService.CategoryOrder)
+            {
+                var cnt = SimpleBackupsService.Schema.Count(o => o.Category == cat);
+                _sbCategoryBox.Items.Add($"{cat} ({cnt})");
+            }
+            _sbCategoryBox.Items.Add($"Tutte le categorie ({SimpleBackupsService.Schema.Count})");
+
+            var idx = 0;
+            if (!string.IsNullOrEmpty(prev))
+            {
+                var pref = prev.Contains(" (") ? prev[..prev.LastIndexOf(" (", StringComparison.Ordinal)] : prev;
+                for (var i = 0; i < _sbCategoryBox.Items.Count; i++)
+                {
+                    if (_sbCategoryBox.Items[i]?.ToString()?.StartsWith(pref, StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        idx = i;
+                        break;
+                    }
+                }
+            }
+            if (_sbCategoryBox.Items.Count > 0) _sbCategoryBox.SelectedIndex = idx;
+        }
+        finally
+        {
+            _sbCategoryBox.EndUpdate();
+            _suppressSbCategoryRender = false;
+        }
+
+        if (_sbConfigStatusLabel is not null)
+        {
+            _sbConfigStatusLabel.Text = _sbConfig.CommonExists
+                ? "Configurazione caricata da config/simplebackups/."
+                : "File TOML non ancora presenti: premendo Salva verranno creati.";
+            _sbConfigStatusLabel.ForeColor = _sbConfig.CommonExists ? MutedText : Warning;
+        }
+        RenderSelectedSimpleBackupsCategory();
+    }
+
+    private void RenderSelectedSimpleBackupsCategory()
+    {
+        if (_sbConfigPanel is null || _sbCategoryBox is null) return;
+        _sbConfigPanel.SuspendLayout();
+        _sbConfigPanel.AutoScroll = false;
+        try
+        {
+            _sbConfigPanel.Controls.Clear();
+            _sbConfigPanel.AutoScrollPosition = Point.Empty;
+            _sbConfigPanel.AutoScrollMinSize = Size.Empty;
+
+            var selected = _sbCategoryBox.SelectedItem?.ToString() ?? "";
+            var showAll = selected.StartsWith("Tutte le categorie", StringComparison.OrdinalIgnoreCase);
+
+            var flow = new BufferedFlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                BackColor = SurfaceRaised,
+                Width = 886,
+                Location = new Point(_sbConfigPanel.Padding.Left, _sbConfigPanel.Padding.Top),
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+
+            foreach (var cat in SimpleBackupsService.CategoryOrder)
+            {
+                if (!showAll && !selected.StartsWith(cat + " (", StringComparison.OrdinalIgnoreCase))
+                    continue;
+                var hdr = MakeLabel(cat.ToUpperInvariant(), 8.5f, FontStyle.Bold, OalgoTheme.Tag);
+                hdr.Margin = new Padding(0, flow.Controls.Count == 0 ? 0 : 10, 0, 4);
+                flow.Controls.Add(hdr);
+
+                foreach (var opt in SimpleBackupsService.Schema.Where(o => o.Category == cat))
+                    flow.Controls.Add(CreateSimpleBackupsOptionRow(opt));
+            }
+            _sbConfigPanel.Controls.Add(flow);
+        }
+        finally
+        {
+            _sbConfigPanel.AutoScroll = true;
+            _sbConfigPanel.ResumeLayout(true);
+            _sbConfigPanel.PerformLayout();
+        }
+    }
+
+    private Control CreateSimpleBackupsOptionRow(SimpleBackupsOptionDef opt)
+    {
+        var row = new TableLayoutPanel
+        {
+            Width = 882,
+            Height = 46,
+            ColumnCount = 3,
+            RowCount = 1,
+            BackColor = SurfaceRaised,
+            Margin = Padding.Empty,
+            Padding = new Padding(2, 4, 2, 5)
+        };
+        row.Paint += (_, e) =>
+        {
+            using var pen = new Pen(OalgoTheme.Rule, 1f);
+            e.Graphics.DrawLine(pen, 0, row.Height - 1, row.Width, row.Height - 1);
+        };
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 230));
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 270));
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        row.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var keyLabel = new Label
+        {
+            Text = opt.Key,
+            Font = new Font("Segoe UI", 8.75f, FontStyle.Bold),
+            ForeColor = PrimaryText,
+            BackColor = Color.Transparent,
+            AutoSize = false,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Margin = new Padding(2, 0, 8, 0)
+        };
+        row.Controls.Add(keyLabel, 0, 0);
+
+        var currentVal = opt.Getter(_sbConfig);
+
+        void MarkSbDirty(string v)
+        {
+            opt.Setter(_sbConfig, v);
+            if (!_sbDirty)
+            {
+                _sbDirty = true;
+                if (_sbConfigStatusLabel is not null)
+                {
+                    _sbConfigStatusLabel.Text = "Modifiche non salvate — premi 'Salva Configurazione'.";
+                    _sbConfigStatusLabel.ForeColor = Warning;
+                }
+            }
+        }
+
+        switch (opt.Kind)
+        {
+            case ServerPropertyKind.Bool:
+            {
+                var chk = new CheckBox
+                {
+                    Text = string.Equals(currentVal, "true", StringComparison.OrdinalIgnoreCase) ? "true" : "false",
+                    Checked = string.Equals(currentVal, "true", StringComparison.OrdinalIgnoreCase),
+                    AutoSize = true,
+                    ForeColor = PrimaryText,
+                    BackColor = SurfaceRaised,
+                    Font = new Font("Segoe UI", 9f),
+                    Anchor = AnchorStyles.Left,
+                    Margin = new Padding(0, 7, 0, 0)
+                };
+                chk.CheckedChanged += (_, _) =>
+                {
+                    var v = chk.Checked ? "true" : "false";
+                    chk.Text = v;
+                    MarkSbDirty(v);
+                };
+                row.Controls.Add(chk, 1, 0);
+                break;
+            }
+            case ServerPropertyKind.Enum when opt.EnumOptions is { Length: > 0 }:
+            {
+                var cmb = new ComboBox
+                {
+                    DropDownStyle = ComboBoxStyle.DropDownList,
+                    Width = 230,
+                    BackColor = Surface,
+                    ForeColor = PrimaryText,
+                    FlatStyle = FlatStyle.Flat,
+                    Font = new Font("Segoe UI", 9f),
+                    Anchor = AnchorStyles.Left,
+                    Margin = new Padding(0, 5, 0, 0)
+                };
+                foreach (var item in opt.EnumOptions) cmb.Items.Add(item);
+                var idx = Array.FindIndex(opt.EnumOptions, x => x.Equals(currentVal, StringComparison.OrdinalIgnoreCase));
+                cmb.SelectedIndex = idx >= 0 ? idx : 0;
+                cmb.SelectedIndexChanged += (_, _) => { if (cmb.SelectedItem is string s) MarkSbDirty(s); };
+                cmb.MouseWheel += (_, e) => { if (!cmb.Focused && e is HandledMouseEventArgs hme) hme.Handled = true; };
+                row.Controls.Add(cmb, 1, 0);
+                break;
+            }
+            case ServerPropertyKind.Int:
+            {
+                var parsed = int.TryParse(currentVal, out var n) ? n : opt.MinValue;
+                var num = new NumericUpDown
+                {
+                    Minimum = opt.MinValue,
+                    Maximum = opt.MaxValue,
+                    Value = Math.Clamp(parsed, opt.MinValue, opt.MaxValue),
+                    Width = 170,
+                    BackColor = Surface,
+                    ForeColor = PrimaryText,
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Font = new Font("Segoe UI", 9f),
+                    Anchor = AnchorStyles.Left,
+                    Margin = new Padding(0, 5, 0, 0)
+                };
+                num.ValueChanged += (_, _) => MarkSbDirty(((int)num.Value).ToString());
+                num.MouseWheel += (_, e) => { if (!num.Focused && e is HandledMouseEventArgs hme) hme.Handled = true; };
+                row.Controls.Add(num, 1, 0);
+                break;
+            }
+            default:
+            {
+                var tb = MakeTextBox(currentVal);
+                tb.Size = new Size(254, 26);
+                tb.BackColor = Surface;
+                tb.Anchor = AnchorStyles.Left;
+                tb.Margin = new Padding(0, 5, 0, 0);
+                tb.TextChanged += (_, _) => MarkSbDirty(tb.Text);
+                row.Controls.Add(tb, 1, 0);
+                break;
+            }
+        }
+
+        var descLabel = new Label
+        {
+            Text = opt.Description,
+            Font = new Font("Segoe UI", 8.25f, FontStyle.Regular),
+            ForeColor = MutedText,
+            BackColor = Color.Transparent,
+            AutoSize = false,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Margin = new Padding(8, 0, 4, 0)
+        };
+        _toolTip.SetToolTip(descLabel, opt.Description);
+        _toolTip.SetToolTip(keyLabel, opt.Description);
+        row.Controls.Add(descLabel, 2, 0);
+        return row;
+    }
+
+    private void SaveSimpleBackupsConfig()
+    {
+        try
+        {
+            SimpleBackupsService.SaveConfig(GetCurrentServerDirectory(), _sbConfig);
+            _sbDirty = false;
+            if (_sbConfigStatusLabel is not null)
+            {
+                _sbConfigStatusLabel.Text = $"Configurazione salvata alle {DateTime.Now:HH:mm:ss} (common.toml & server.toml).";
+                _sbConfigStatusLabel.ForeColor = Good;
+            }
+            AppendLog("[SimpleBackups] Configurazione common.toml & server.toml salvata.");
+            RefreshSimpleBackupsInventory();
+        }
+        catch (Exception ex) { ShowError(ex.Message); }
     }
 
     private void BuildSettingsPage()
@@ -1087,7 +2737,7 @@ public sealed class MainForm : Form
         var heapRow = new BufferedFlowLayoutPanel { Width = 900, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 4, 0, 0) };
         var heapLabel = MakeLabel("Maximum server heap", 9.5f, FontStyle.Regular, PrimaryText);
         heapLabel.Width = 190; heapLabel.Padding = new Padding(0, 10, 0, 0);
-        _heapBox = new NumericUpDown { Minimum = 2, Maximum = 128, Value = Math.Clamp(_settings.HeapGigabytes, 2, 128), Width = 100, BackColor = SurfaceRaised, ForeColor = PrimaryText, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(0, 7, 0, 0) };
+        _heapBox = new NumericUpDown { Minimum = 2, Maximum = Math.Max(128, (int)Math.Ceiling(GetInstalledMemoryGb())), Value = Math.Clamp(_settings.HeapGigabytes, 2, 128), Width = 100, BackColor = SurfaceRaised, ForeColor = PrimaryText, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(0, 7, 0, 0) };
         var gb = MakeLabel("GB", 9, FontStyle.Regular, MutedText); gb.Padding = new Padding(7, 10, 14, 0);
         var saveHeap = MakeButton("Save heap setting", Accent);
         saveHeap.Margin = new Padding(0, 2, 0, 2);
@@ -1128,9 +2778,7 @@ public sealed class MainForm : Form
         try
         {
             var serverDir = GetCurrentServerDirectory();
-            var externalActive = await Task.Run(() => !_server.IsRunning && ServerFilesService.IsServerSessionActive(serverDir));
-            _cachedExternalActive = externalActive;
-            var busy = _server.IsRunning || externalActive;
+            var busy = IsSelectedServerBusy;
             var allowRcon = busy && (DateTime.UtcNow - _lastRconMetricsQuery > TimeSpan.FromSeconds(5));
             if (allowRcon) _lastRconMetricsQuery = DateTime.UtcNow;
 
@@ -1141,13 +2789,11 @@ public sealed class MainForm : Form
 
             var snapshot = await snapshotTask;
             var resources = await resourcesTask;
-            if (IsDisposed || Disposing) return;
             UpdateHardware(snapshot, resources);
 
             LiveServerMetrics liveMetrics = metricsTask is not null
                 ? await metricsTask
                 : new LiveServerMetrics(false, "none", DateTimeOffset.MinValue, 0, null, null, 0, 0, 0, 80, 0, Array.Empty<PlayerTelemetry>());
-            if (IsDisposed || Disposing) return;
             _latestMetrics = liveMetrics;
 
             WorldgenIntegrationStatus? integration = null;
@@ -1202,7 +2848,7 @@ public sealed class MainForm : Form
                 _cudaToolkitStatus.ForeColor = nvrtc.SupportedForGpuCraft ? Good : Warning;
             }
 
-            UpdateServerState(externalActive);
+            UpdateServerState();
 
             var statusResponsive = liveMetrics.Available;
             if (busy && liveMetrics.Available && liveMetrics.MaxPlayers > 0)
@@ -1228,6 +2874,9 @@ public sealed class MainForm : Form
 
             // Update Giocatori tab list if visible
             RenderPlayersList(liveMetrics);
+
+            // Update bottom-left sidebar SERVER METRICS card live
+            UpdateSidebarServerMetrics(busy, liveMetrics, resources, snapshot, integration);
 
             // Guard against wedged JVM exit (e.g. non-daemon Distant Horizons worker threads stuck in DestroyJavaVM).
             // Defense-in-depth: strictly requires !statusResponsive (confirmed server is no longer ticking/responding)
@@ -1266,9 +2915,6 @@ public sealed class MainForm : Form
                         }
                         else
                         {
-                            // Clean shutdown marker ('Clearing ModLoader') with no crash report means an intentional
-                            // /stop (e.g. run in-game by an OP) wedged during teardown; do not count it as a crash.
-                            _userRequestedStop = true;
                             AppendLog($"[Watchdog] Server JVM still alive {cleanDeadlineSec}s after 'Clearing ModLoader' (stuck non-daemon mod threads) — force-terminating cleanly.");
                         }
                         try { _server.ForceStop(); } catch { }
@@ -1277,10 +2923,7 @@ public sealed class MainForm : Form
             }
 
             // Evaluate Watchdog health, freeze guard, and scheduled restart countdown
-            var lastConsoleTicks = Interlocked.Read(ref _lastConsoleOutputUtcTicks);
-            DateTimeOffset? lastConsoleActivityUtc = lastConsoleTicks > 0
-                ? new DateTimeOffset(lastConsoleTicks, TimeSpan.Zero)
-                : null;
+            var externalActive = !_server.IsRunning && ServerFilesService.IsServerSessionActive(serverDir);
             var wdStatus = _watchdog.Evaluate(
                 _settings,
                 _server.IsRunning,
@@ -1309,13 +2952,54 @@ public sealed class MainForm : Form
                         ? "[Watchdog] Freeze timeout exceeded — force-stopping and auto-restarting server…"
                         : "[Watchdog] Freeze timeout exceeded — force-stopping server (auto-restart disabled or crash-loop limit reached).");
                     try { _server.ForceStop(); } catch { }
-                },
-                isStoppingGracefully: _userRequestedStop || _stopRequestedAt is not null,
-                lastConsoleActivityUtc: lastConsoleActivityUtc);
+                });
             UpdateWatchdogUi(wdStatus);
+
+            var drakeStatus = _drakeWatchdog.Evaluate(
+                _settings,
+                sayMsg =>
+                {
+                    try
+                    {
+                        if (_server.IsRunning) _server.SendCommand($"say {sayMsg}");
+                        else _ = RconClient.ExecuteAsync(serverDir, $"say {sayMsg}");
+                    }
+                    catch { }
+                    AppendLog($"[Watchdog Drake] {sayMsg}");
+                },
+                TriggerDrakeGracefulStopAndRebootAsync);
+            UpdateDrakeWatchdogUi(drakeStatus);
         }
         catch { }
         finally { _pollInProgress = false; }
+    }
+
+    private void UpdateDrakeWatchdogUi(DrakeWatchdogStatus drake)
+    {
+        if (_wdDrakeState is not null)
+        {
+            _wdDrakeState.Text = drake.StateText;
+            _wdDrakeState.ForeColor = drake.IsWarning ? Warning : drake.StateText == "DISABLED" ? MutedText : Good;
+        }
+        if (_wdDrakeUptime is not null)
+            _wdDrakeUptime.Text = ServerWatchdogService.FormatDuration(drake.SystemUptime);
+        if (_wdDrakeLastCheck is not null)
+            _wdDrakeLastCheck.Text = drake.LastCheckUtc.ToLocalTime().ToString("HH:mm:ss");
+        if (_wdDrakeCountdown is not null)
+        {
+            _wdDrakeCountdown.Text = drake.NextScheduledRestartIn is { } rem
+                ? ServerWatchdogService.FormatDuration(rem)
+                : _settings.WatchdogDrakeEnabled && _settings.WatchdogDrakeRestartMinutes > 0
+                    ? $"{_settings.WatchdogDrakeRestartMinutes}m armed"
+                    : "Disabled";
+        }
+        if (_wdDrakeDetail is not null)
+        {
+            _wdDrakeDetail.Text = drake.Detail;
+            _wdDrakeDetail.ForeColor = drake.IsWarning ? Warning : MutedText;
+        }
+        if (_wdDrakeCancelRebootBtn is not null)
+            _wdDrakeCancelRebootBtn.Enabled = drake.IsRebootActive;
     }
 
     private void UpdateWatchdogUi(WatchdogStatus wd)
@@ -1376,11 +3060,16 @@ public sealed class MainForm : Form
             }
         }
         if (_hardwareSummary is not null) _hardwareSummary.Text = $"CPU: {host.CpuName}  ·  {host.PhysicalCores} cores / {host.LogicalProcessors} logical processors  ·  GPU: {host.GpuName}";
-        if (_sidebarGpu is not null)
+        if (_sidebarInfoDrake is not null && !_sidebarInfoDrake.IsDisposed)
         {
-            var cuda = CudaDriverProbe.Inspect();
-            _sidebarGpu.Text = cuda.Available ? $"{cuda.Name}\nDriver {cuda.DriverVersion}  ·  CC {cuda.ComputeCapability}" : $"{host.GpuName}\nDriver {host.DriverVersion}  ·  CUDA unavailable";
-            _sidebarGpu.ForeColor = cuda.Available ? Good : MutedText;
+            var drakeSpec = DrakeHardwareInfo.Read(host);
+            var text = DrakeHardwareInfo.FormatInfoDrakeText(drakeSpec);
+            if (_sidebarInfoDrake.Text != text)
+            {
+                _sidebarInfoDrake.Text = text;
+                _sidebarInfoDrake.ForeColor = PrimaryText;
+                _toolTip.SetToolTip(_sidebarInfoDrake, text);
+            }
         }
         if (_cudaStatus is not null)
         {
@@ -1432,18 +3121,16 @@ public sealed class MainForm : Form
 
     private async Task InstallOalgoCraftAsync()
     {
-        if (HasExclusiveFileOperation) return;
+        if (_packOperationInProgress) return;
         var directory = _serverPathBox.Text.Trim();
         if (string.IsNullOrWhiteSpace(directory)) { ShowError("Choose a server folder first."); return; }
         if (!EnsureServerStoppedFor(directory, "install or update OalgoCraft")) return;
-        _restartAfterExit = false;
-        _watchdogAutoRestart = false;
         _settings.ServerDirectory = directory;
         _settings.JavaPath = _javaPathBox?.Text.Trim() is { Length: > 0 } java ? java : _settings.JavaPath;
         SettingsStore.Save(_settings);
         var gitPull = _gitPullCheck?.Checked == true;
         _packOperationInProgress = true;
-        UpdateServerState();
+        if (_installButton is not null) _installButton.Enabled = false;
         var progress = new Progress<string>(message =>
         {
             AppendLog(message);
@@ -1555,10 +3242,8 @@ public sealed class MainForm : Form
         if (!_eulaCheck.Checked) { ShowError("Read the official Minecraft EULA and check the box before recording acceptance."); return; }
         try
         {
-            var directory = GetCurrentServerDirectory();
-            if (string.IsNullOrWhiteSpace(directory)) { ShowError("Choose a server folder first."); return; }
-            ServerFilesService.AcceptEula(directory);
-            _settings.ServerDirectory = directory;
+            _settings.ServerDirectory = _serverPathBox.Text.Trim();
+            ServerFilesService.AcceptEula(_settings.ServerDirectory);
             _eulaStatus.Text = "EULA accepted by server owner.";
             _eulaStatus.ForeColor = Good;
             UpdateServerState();
@@ -1584,32 +3269,25 @@ public sealed class MainForm : Form
 
     private async Task StartServerAsync(bool resetCrashLoop = true)
     {
-        if (_server.IsRunning || _startInProgress) return;
-        if (HasExclusiveFileOperation)
-        {
-            ShowError("Wait for the current backup, restore, or pack update operation to finish.");
-            return;
-        }
-        _startInProgress = true;
-        UpdateServerState();
         try
         {
+            if (_server.IsRunning) return;
             var directory = GetCurrentServerDirectory();
             if (ServerFilesService.IsServerSessionActive(directory))
                 throw new InvalidOperationException("The selected world is already open by a server outside this manager. Shut that server down there before starting another instance.");
             if (!ServerFilesService.IsInstalled(directory)) throw new InvalidOperationException("Install NeoForge server files first.");
             if (!ServerFilesService.IsTargetNeoForge(directory)) throw new InvalidOperationException($"The selected server folder is not a {PackPlatform.Label} installation.");
             if (!ServerFilesService.IsEulaAccepted(directory)) throw new InvalidOperationException("Review and accept the Minecraft EULA in the Server page before starting.");
+            if (_packOperationInProgress) throw new InvalidOperationException("Wait for the OalgoCraft install/update to finish.");
             if (OalgoPackService.LastUpdate(directory) is null)
                 AppendLog("This folder was not installed with Install / update OalgoCraft; starting it as it is.");
             var javaPath = _javaPathBox?.Text.Trim();
             if (!string.IsNullOrWhiteSpace(javaPath)) _settings.JavaPath = javaPath;
             var java = await JavaDiscovery.InspectAsync(_settings.JavaPath);
             if (!java.IsCompatible) throw new InvalidOperationException($"Java {PackPlatform.JavaMajor} or newer is required. Found {java.VersionText}.");
-            if (HasExclusiveFileOperation || _server.IsRunning) return;
             var runtime = NvidiaToolkitDetector.Detect(refresh: true);
             string? cudaBin = runtime.SupportedForGpuCraft ? runtime.BinDirectory : null;
-            _heapGigabytes = Math.Clamp(_heapBox is not null ? (int)_heapBox.Value : _settings.HeapGigabytes, 2, 128);
+            _heapGigabytes = _heapBox is not null ? (int)_heapBox.Value : _settings.HeapGigabytes;
             ServerFilesService.EnsureDefaultServerProperties(directory);
             ServerFilesService.SetHeap(directory, _heapGigabytes);
             SaveCurrentSettings();
@@ -1619,35 +3297,26 @@ public sealed class MainForm : Form
             Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
             Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
             Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
-            Interlocked.Exchange(ref _lastConsoleOutputUtcTicks, DateTime.UtcNow.Ticks);
             _hangForceKillTriggered = false;
             if (resetCrashLoop) _watchdog.ResetCrashLoop();
             _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
-            _server.Start(directory, _settings.JavaPath, cudaBin, java.MajorVersion);
-        }
-        catch (Exception ex) { ShowError(ex.Message); }
-        finally
-        {
-            _startInProgress = false;
+            _server.Start(directory, _settings.JavaPath, cudaBin);
             UpdateServerState();
         }
+        catch (Exception ex) { ShowError(ex.Message); }
     }
 
-    private void StopServer() => TryStopServer();
-
-    private bool TryStopServer()
+    private void StopServer()
     {
-        if (!_server.IsRunning) return false;
+        if (!_server.IsRunning) return;
         try
         {
             _userRequestedStop = true;
-            _watchdog.OnGracefulStopRequested();
             _server.RequestStop();
             _stopRequestedAt = DateTime.UtcNow;
-            AppendLog("Graceful stop requested (/stop). Waiting for the server to save chunks and shut down cleanly…");
-            return true;
+            AppendLog("Graceful stop requested (/stop). Waiting for the server to save chunks and AOT cache cleanly…");
         }
-        catch (Exception ex) { ShowError(ex.Message); return false; }
+        catch (Exception ex) { ShowError(ex.Message); }
     }
 
     private void RestartServer()
@@ -1655,8 +3324,7 @@ public sealed class MainForm : Form
         if (!_server.IsRunning) { _ = StartServerAsync(); return; }
         _userRequestedStop = true;
         _restartAfterExit = true;
-        if (!TryStopServer())
-            _restartAfterExit = false;
+        StopServer();
     }
 
     private void ForceStopServer()
@@ -1670,18 +3338,12 @@ public sealed class MainForm : Form
 
     private async Task<string> SendServerCommandWithReplyAsync(string command)
     {
-        var sanitized = (command ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim().TrimStart('/').Trim();
+        var sanitized = (command ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim();
         if (string.IsNullOrEmpty(sanitized))
             throw new InvalidOperationException("Command cannot be empty.");
 
         if (_server.IsRunning)
         {
-            if (sanitized.Equals("stop", StringComparison.OrdinalIgnoreCase))
-            {
-                _userRequestedStop = true;
-                _watchdog.OnGracefulStopRequested();
-                _stopRequestedAt = DateTime.UtcNow;
-            }
             _server.SendCommand(sanitized);
             AppendLog($"> {sanitized}");
             return $"Sent to console: /{sanitized}";
@@ -1716,67 +3378,49 @@ public sealed class MainForm : Form
         if (IsDisposed || !IsHandleCreated) return;
         BeginInvoke(new Action(async () =>
         {
-            try
+            if (!running)
             {
-                if (!running)
-                {
-                    _stopRequestedAt = null;
-                    Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
-                    Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
-                    Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
-                    _hangForceKillTriggered = false;
-                }
-                UpdateServerState();
-                if (running)
-                {
-                    _serverStartedAt = DateTime.Now;
-                    if (!_watchdog.HasActiveSession)
-                        _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
-                }
-                else
-                {
-                    var wasExpected = _userRequestedStop || _restartAfterExit || _closeAfterStop;
-                    _watchdog.OnServerStopped(wasExpected);
-                    if (!wasExpected && !HasExclusiveFileOperation && _watchdog.ShouldAutoRestartAfterUnexpectedExit(_settings))
-                    {
-                        AppendLog("[Watchdog] Unexpected server exit detected — auto-restarting in 2 seconds…");
-                        _restartAfterExit = true;
-                        _watchdogAutoRestart = true;
-                    }
-                    _userRequestedStop = false;
-                }
-                if (!running && _closeAfterStop)
-                {
-                    _restartAfterExit = false;
-                    _watchdogAutoRestart = false;
-                    Close();
-                    return;
-                }
-                if (!running && _restartAfterExit)
-                {
-                    var keepCrashHistory = _watchdogAutoRestart;
-                    _restartAfterExit = false;
-                    _watchdogAutoRestart = false;
-                    await Task.Delay(1800);
-                    if (IsDisposed || Disposing || _closeAfterStop || HasExclusiveFileOperation || _server.IsRunning || _startInProgress)
-                        return;
-                    await StartServerAsync(resetCrashLoop: !keepCrashHistory);
-                }
+                _stopRequestedAt = null;
+                Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
+                Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
+                Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
+                _hangForceKillTriggered = false;
             }
-            catch (Exception ex)
+            UpdateServerState();
+            if (running)
             {
-                AppendLog($"[Manager] Error handling server state transition: {ex.Message}");
+                _serverStartedAt = DateTime.Now;
+                _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
             }
+            else
+            {
+                var wasExpected = _userRequestedStop || _restartAfterExit || _closeAfterStop;
+                _watchdog.OnServerStopped(wasExpected);
+                if (!wasExpected && _watchdog.ShouldAutoRestartAfterUnexpectedExit(_settings))
+                {
+                    AppendLog("[Watchdog] Unexpected server exit detected — auto-restarting in 2 seconds…");
+                    _restartAfterExit = true;
+                    _watchdogAutoRestart = true;
+                }
+                _userRequestedStop = false;
+            }
+            if (!running && _restartAfterExit)
+            {
+                var keepCrashHistory = _watchdogAutoRestart;
+                _restartAfterExit = false;
+                _watchdogAutoRestart = false;
+                await Task.Delay(1800);
+                await StartServerAsync(resetCrashLoop: !keepCrashHistory);
+            }
+            if (!running && _closeAfterStop) Close();
         }));
     }
 
-    private bool _cachedExternalActive;
-
-    private void UpdateServerState(bool? externalActiveOverride = null)
+    private void UpdateServerState()
     {
         var directory = _serverPathBox?.Text.Trim();
         if (string.IsNullOrWhiteSpace(directory)) directory = _settings.ServerDirectory;
-        var externalActive = externalActiveOverride ?? (!_server.IsRunning && _cachedExternalActive);
+        var externalActive = !_server.IsRunning && ServerFilesService.IsServerSessionActive(directory);
         var serverBusy = _server.IsRunning || externalActive;
         var installed = ServerFilesService.IsInstalled(directory);
         var supportedServer = installed && ServerFilesService.IsTargetNeoForge(directory);
@@ -1795,16 +3439,13 @@ public sealed class MainForm : Form
             _eulaStatus.Text = accepted ? "EULA accepted by server owner." : File.Exists(Path.Combine(directory, "eula.txt")) ? "EULA not accepted." : "Prepare eula.txt, then review and accept.";
             _eulaStatus.ForeColor = accepted ? Good : Warning;
         }
-        var opBusy = HasExclusiveFileOperation || _startInProgress;
-        if (_acceptEulaButton is not null) _acceptEulaButton.Enabled = !serverBusy && !opBusy && !accepted && File.Exists(Path.Combine(directory, "eula.txt"));
-        if (_prepareEulaButton is not null) _prepareEulaButton.Enabled = !serverBusy && !opBusy && supportedServer && !accepted && !File.Exists(Path.Combine(directory, "eula.txt"));
-        if (_installButton is not null) _installButton.Enabled = !serverBusy && !opBusy;
-        if (_dashStartButton is not null) _dashStartButton.Enabled = !serverBusy && supportedServer && accepted && !opBusy;
+        if (_acceptEulaButton is not null) _acceptEulaButton.Enabled = !serverBusy && !accepted && File.Exists(Path.Combine(directory, "eula.txt"));
+        if (_prepareEulaButton is not null) _prepareEulaButton.Enabled = !serverBusy && supportedServer && !accepted && !File.Exists(Path.Combine(directory, "eula.txt"));
+        if (_installButton is not null) _installButton.Enabled = !serverBusy && !_packOperationInProgress;
+        if (_dashStartButton is not null) _dashStartButton.Enabled = !serverBusy && supportedServer && accepted && !_packOperationInProgress;
         if (_dashStopButton is not null) _dashStopButton.Enabled = _server.IsRunning;
-        if (_dashRestartButton is not null) _dashRestartButton.Enabled = (_server.IsRunning || (!externalActive && supportedServer && accepted)) && !opBusy;
+        if (_dashRestartButton is not null) _dashRestartButton.Enabled = true;
         if (_dashKillButton is not null) _dashKillButton.Enabled = _server.IsRunning;
-        if (_backupCreateButton is not null) _backupCreateButton.Enabled = !serverBusy && !opBusy;
-        if (_backupRestoreButton is not null) _backupRestoreButton.Enabled = !serverBusy && !opBusy;
         if (_headerState is not null)
         {
             _headerState.SetStatus(
@@ -1889,63 +3530,8 @@ public sealed class MainForm : Form
     private void RefreshMods()
     {
         if (_modsList is null) return;
-        _allMods = ServerFilesService.ListMods(GetCurrentServerDirectory())
-            .Select(path => new ModItem(Path.GetFileName(path), path))
-            .ToList();
-        ApplyModsFilter();
-    }
-
-    private void ApplyModsFilter()
-    {
-        if (_modsList is null) return;
-        var rawQuery = _modsSearchBox?.Text ?? "";
-        var trimmedQuery = rawQuery.Trim();
-        var hasFilter = trimmedQuery.Length > 0;
-        var selectedPath = (_modsList.SelectedItem as ModItem)?.Path;
-
-        var filtered = hasFilter
-            ? _allMods.Where(item => ServerFilesService.MatchesModFilter(item.Name, trimmedQuery)).ToList()
-            : _allMods;
-
-        _modsList.BeginUpdate();
-        try
-        {
-            _modsList.Items.Clear();
-            if (filtered.Count == 0)
-            {
-                var emptyText = _allMods.Count == 0
-                    ? "No .jar mod files installed in this server's mods folder."
-                    : $"No mods match \"{trimmedQuery}\" — press Esc or click Clear to show all {_allMods.Count} mods.";
-                _modsList.Items.Add(new ModListPlaceholder(emptyText));
-            }
-            else
-            {
-                var restoredIndex = -1;
-                for (var i = 0; i < filtered.Count; i++)
-                {
-                    _modsList.Items.Add(filtered[i]);
-                    if (selectedPath is not null && string.Equals(filtered[i].Path, selectedPath, StringComparison.OrdinalIgnoreCase))
-                        restoredIndex = i;
-                }
-                if (restoredIndex >= 0) _modsList.SelectedIndex = restoredIndex;
-            }
-        }
-        finally
-        {
-            _modsList.EndUpdate();
-        }
-
-        if (_modsSearchClearButton is not null)
-            _modsSearchClearButton.Enabled = rawQuery.Length > 0;
-
-        if (_modsCountLabel is not null)
-        {
-            var totalLabel = _allMods.Count == 1 ? "1 mod" : $"{_allMods.Count} mods";
-            _modsCountLabel.Text = hasFilter ? $"{filtered.Count} / {totalLabel}" : totalLabel;
-            _modsCountLabel.ForeColor = !hasFilter
-                ? OalgoTheme.Ink2
-                : (filtered.Count == 0 ? Warning : OalgoTheme.Tag);
-        }
+        _modsList.Items.Clear();
+        foreach (var path in ServerFilesService.ListMods(GetCurrentServerDirectory())) _modsList.Items.Add(new ModItem(Path.GetFileName(path), path));
     }
 
     private void AddMods()
@@ -1986,63 +3572,32 @@ public sealed class MainForm : Form
         catch (Exception ex) { ShowError(ex.Message); }
     }
 
-    private bool HasExclusiveFileOperation => _packOperationInProgress || _backupOrRestoreInProgress;
-
     private async Task CreateBackupAsync()
     {
-        if (HasExclusiveFileOperation || _startInProgress)
-        {
-            ShowError("Wait for the current operation to finish before creating a backup.");
-            return;
-        }
         if (!EnsureSelectedServerStopped("create a consistent backup")) return;
-        _restartAfterExit = false;
-        _watchdogAutoRestart = false;
-        _backupOrRestoreInProgress = true;
-        UpdateServerState();
         try
         {
             var path = await ServerFilesService.CreateBackupAsync(GetCurrentServerDirectory());
             MessageBox.Show(this, $"Backup created:\n{path}", "Backup complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
         catch (Exception ex) { ShowError(ex.Message); }
-        finally
-        {
-            _backupOrRestoreInProgress = false;
-            UpdateServerState();
-        }
     }
 
     private async Task RestoreBackupAsync()
     {
-        if (HasExclusiveFileOperation || _startInProgress)
-        {
-            ShowError("Wait for the current operation to finish before restoring a backup.");
-            return;
-        }
         if (!EnsureSelectedServerStopped("restore a backup")) return;
         using var dialog = new OpenFileDialog { Filter = "Server backup (*.zip)|*.zip", Title = "Choose a server backup" };
         if (dialog.ShowDialog(this) != DialogResult.OK) return;
         var answer = MessageBox.Show(this, "Restoring will overwrite files in the selected server folder. The current server folder will first be backed up. Continue?", "Restore backup", MessageBoxButtons.YesNo, MessageBoxIcon.Warning);
         if (answer != DialogResult.Yes) return;
-        if (!EnsureSelectedServerStopped("restore a backup")) return;
-        _restartAfterExit = false;
-        _watchdogAutoRestart = false;
-        _backupOrRestoreInProgress = true;
-        UpdateServerState();
         try
         {
             var safetyCopy = await ServerFilesService.CreateBackupAsync(GetCurrentServerDirectory());
             await ServerFilesService.RestoreBackupAsync(dialog.FileName, GetCurrentServerDirectory());
             MessageBox.Show(this, $"Backup restored. Previous files were saved to:\n{safetyCopy}", "Restore complete", MessageBoxButtons.OK, MessageBoxIcon.Information);
-            RefreshMods(); RefreshWorlds();
+            RefreshMods(); RefreshWorlds(); UpdateServerState();
         }
         catch (Exception ex) { ShowError(ex.Message); }
-        finally
-        {
-            _backupOrRestoreInProgress = false;
-            UpdateServerState();
-        }
     }
 
     private void AppendLog(string message)
@@ -2050,31 +3605,63 @@ public sealed class MainForm : Form
         if (IsDisposed) return;
         if (!string.IsNullOrEmpty(message))
         {
-            Interlocked.Exchange(ref _lastConsoleOutputUtcTicks, DateTime.UtcNow.Ticks);
             if (CrashReportLogRegex.IsMatch(message))
                 Interlocked.CompareExchange(ref _crashReportSeenUtcTicks, DateTime.UtcNow.Ticks, 0);
             else if (ClearingModLoaderLogRegex.IsMatch(message))
                 Interlocked.CompareExchange(ref _clearingModLoaderSeenUtcTicks, DateTime.UtcNow.Ticks, 0);
             else if (AotAssemblyLogRegex.IsMatch(message))
                 Interlocked.CompareExchange(ref _aotAssemblySeenUtcTicks, DateTime.UtcNow.Ticks, 0);
+
+            if (SparkService.IsSparkConsoleLine(message))
+            {
+                lock (_sparkCaptureLock)
+                {
+                    if (_sparkCaptureActive)
+                    {
+                        var stripped = SparkService.StripLogPrefix(message);
+                        if (!string.IsNullOrWhiteSpace(stripped))
+                        {
+                            _sparkCaptureLines.Add(stripped);
+                            _sparkCaptureLastLineUtcTicks = DateTime.UtcNow.Ticks;
+                        }
+                    }
+                }
+            }
+
+            if (SparkService.TryExtractSparkUrl(message, out var sparkUrl))
+            {
+                var captured = sparkUrl;
+                try { BeginInvoke(() => OnSparkUrlCaptured(captured, "Profiler")); }
+                catch { }
+            }
+
+            if (SimpleBackupsService.TryParseSimpleBackupsLogLine(message, out var sbEvt))
+            {
+                var evtCopy = sbEvt;
+                try
+                {
+                    BeginInvoke(() =>
+                    {
+                        if (_sbStatusLabel is not null && !_sbStatusLabel.IsDisposed)
+                        {
+                            _sbStatusLabel.Text = evtCopy.StatusText;
+                            _sbStatusLabel.ForeColor = evtCopy.IsError ? Danger : evtCopy.IsCompleted ? Good : Warning;
+                        }
+                        if (evtCopy.IsCompleted)
+                            RefreshSimpleBackupsInventory();
+                    });
+                }
+                catch { }
+            }
         }
         _pendingLog.Enqueue($"[{DateTime.Now:HH:mm:ss}] {message}");
-        if (Interlocked.Increment(ref _pendingLogCount) > MaxPendingLogLines)
-        {
-            if (_pendingLog.TryDequeue(out _))
-                Interlocked.Decrement(ref _pendingLogCount);
-        }
     }
 
     private void FlushLog()
     {
         if (_pendingLog.IsEmpty) return;
         var batch = new List<string>();
-        while (_pendingLog.TryDequeue(out var line))
-        {
-            Interlocked.Decrement(ref _pendingLogCount);
-            batch.Add(line);
-        }
+        while (_pendingLog.TryDequeue(out var line)) batch.Add(line);
         foreach (var line in batch) _logLines.Enqueue(line);
         while (_logLines.Count > ConsoleLines) _logLines.Dequeue();
         if (_consoleBox is null || _consoleBox.IsDisposed) return;
@@ -2104,7 +3691,7 @@ public sealed class MainForm : Form
         return string.IsNullOrWhiteSpace(path) ? _settings.ServerDirectory : path;
     }
 
-    private bool IsSelectedServerBusy => _server.IsRunning || _cachedExternalActive;
+    private bool IsSelectedServerBusy => _server.IsRunning || ServerFilesService.IsServerSessionActive(GetCurrentServerDirectory());
 
     private bool EnsureSelectedServerStopped(string action) => EnsureServerStoppedFor(GetCurrentServerDirectory(), action);
 
@@ -2121,19 +3708,506 @@ public sealed class MainForm : Form
         return false;
     }
 
+    private void BuildServerPropertiesCard(FlowLayoutPanel stack)
+    {
+        var (propsCard, propsBody) = AddCard(
+            stack,
+            "IMPOSTAZIONI AVANZATE",
+            "Editor completo e categorizzato di tutte le proprietà MC 26.4 di server.properties con descrizione in italiano (salvataggio atomico, preserva escaping Java come minecraft\\:normal).",
+            560);
+        propsCard.AccentBarColor = Accent;
+
+        var toolbar = new BufferedFlowLayoutPanel
+        {
+            Width = 930,
+            Height = 44,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            BackColor = Surface,
+            Margin = new Padding(0, 0, 0, 8)
+        };
+        var catLbl = MakeLabel("Categoria:", 9.25f, FontStyle.Bold, PrimaryText);
+        catLbl.Margin = new Padding(0, 10, 8, 0);
+        _propsCategoryBox = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 260,
+            BackColor = SurfaceRaised,
+            ForeColor = PrimaryText,
+            FlatStyle = FlatStyle.Flat,
+            Font = new Font("Segoe UI", 9.25f),
+            Margin = new Padding(0, 6, 12, 0)
+        };
+        _propsCategoryBox.SelectedIndexChanged += (_, _) =>
+        {
+            if (!_suppressCategoryRender) RenderSelectedPropertiesCategory();
+        };
+
+        var savePropsBtn = MakeButton("Salva impostazioni", Accent);
+        savePropsBtn.Margin = new Padding(0, 2, 8, 0);
+        savePropsBtn.Click += (_, _) => SaveServerPropertiesEditor();
+
+        var reloadPropsBtn = MakeButton("Ricarica", SurfaceRaised);
+        reloadPropsBtn.Margin = new Padding(0, 2, 12, 0);
+        reloadPropsBtn.Click += (_, _) => ReloadServerPropertiesEditor();
+
+        _propsStatusLabel = MakeLabel("", 8.75f, FontStyle.Regular, MutedText);
+        _propsStatusLabel.AutoSize = true;
+        _propsStatusLabel.Margin = new Padding(0, 10, 0, 0);
+
+        toolbar.Controls.Add(catLbl);
+        toolbar.Controls.Add(_propsCategoryBox);
+        toolbar.Controls.Add(savePropsBtn);
+        toolbar.Controls.Add(reloadPropsBtn);
+        toolbar.Controls.Add(_propsStatusLabel);
+        propsBody.Controls.Add(toolbar);
+
+        _propsListPanel = new BufferedPanel
+        {
+            Width = 930,
+            Height = 408,
+            BackColor = SurfaceRaised,
+            AutoScroll = true,
+            Padding = new Padding(10, 8, 10, 8),
+            Margin = Padding.Empty
+        };
+        propsBody.Controls.Add(_propsListPanel);
+
+        ReloadServerPropertiesEditor();
+    }
+
+    private void ReloadServerPropertiesEditor()
+    {
+        if (_propsListPanel is null || _propsCategoryBox is null) return;
+        var serverDir = GetCurrentServerDirectory();
+        var propsPath = Path.Combine(serverDir, "server.properties");
+        _propsDirty = false;
+        _propsDraft = File.Exists(propsPath)
+            ? ServerFilesService.ReadProperties(serverDir)
+            : new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+        var groups = ServerPropertiesSchema.BuildGroups(_propsDraft);
+        var prevCategory = _propsCategoryBox.SelectedItem as string;
+        _suppressCategoryRender = true;
+        _propsCategoryBox.BeginUpdate();
+        try
+        {
+            _propsCategoryBox.Items.Clear();
+            foreach (var (category, defs) in groups)
+                _propsCategoryBox.Items.Add($"{category} ({defs.Count})");
+            _propsCategoryBox.Items.Add($"Tutte le categorie ({groups.Sum(g => g.Properties.Count)})");
+
+            var selectIdx = 0;
+            if (!string.IsNullOrEmpty(prevCategory))
+            {
+                var prefix = prevCategory.Contains(" (") ? prevCategory[..prevCategory.LastIndexOf(" (", StringComparison.Ordinal)] : prevCategory;
+                for (var i = 0; i < _propsCategoryBox.Items.Count; i++)
+                {
+                    if (_propsCategoryBox.Items[i]?.ToString()?.StartsWith(prefix, StringComparison.OrdinalIgnoreCase) == true)
+                    {
+                        selectIdx = i;
+                        break;
+                    }
+                }
+            }
+            if (_propsCategoryBox.Items.Count > 0) _propsCategoryBox.SelectedIndex = selectIdx;
+        }
+        finally
+        {
+            _propsCategoryBox.EndUpdate();
+            _suppressCategoryRender = false;
+        }
+
+        if (_propsStatusLabel is not null)
+        {
+            if (!File.Exists(propsPath))
+            {
+                _propsStatusLabel.Text = "server.properties non ancora generato (avvia il server una volta).";
+                _propsStatusLabel.ForeColor = Warning;
+            }
+            else
+            {
+                _propsStatusLabel.Text = $"Caricate {_propsDraft.Count} proprietà.";
+                _propsStatusLabel.ForeColor = MutedText;
+            }
+        }
+        RenderSelectedPropertiesCategory();
+    }
+
+    private void RenderSelectedPropertiesCategory()
+    {
+        if (_propsListPanel is null || _propsCategoryBox is null) return;
+        _propsListPanel.SuspendLayout();
+        _propsListPanel.AutoScroll = false;
+        try
+        {
+            _propsListPanel.Controls.Clear();
+            _propsListPanel.AutoScrollPosition = Point.Empty;
+            _propsListPanel.AutoScrollMinSize = Size.Empty;
+            var serverDir = GetCurrentServerDirectory();
+            var propsPath = Path.Combine(serverDir, "server.properties");
+            if (!File.Exists(propsPath))
+            {
+                var emptyLbl = MakeLabel("server.properties non esiste ancora nella cartella del server. Avvia il server una volta per generarlo, poi premi Ricarica.", 9.25f, FontStyle.Regular, Warning);
+                emptyLbl.AutoSize = true;
+                emptyLbl.MaximumSize = new Size(880, 0);
+                emptyLbl.Location = new Point(_propsListPanel.Padding.Left, _propsListPanel.Padding.Top + 4);
+                _propsListPanel.Controls.Add(emptyLbl);
+                return;
+            }
+
+            var groups = ServerPropertiesSchema.BuildGroups(_propsDraft);
+            var selectedText = _propsCategoryBox.SelectedItem?.ToString() ?? "";
+            var showAll = selectedText.StartsWith("Tutte le categorie", StringComparison.OrdinalIgnoreCase);
+
+            var flow = new BufferedFlowLayoutPanel
+            {
+                FlowDirection = FlowDirection.TopDown,
+                WrapContents = false,
+                AutoSize = true,
+                AutoSizeMode = AutoSizeMode.GrowAndShrink,
+                BackColor = SurfaceRaised,
+                Width = 886,
+                Location = new Point(_propsListPanel.Padding.Left, _propsListPanel.Padding.Top),
+                Margin = Padding.Empty,
+                Padding = Padding.Empty
+            };
+
+            foreach (var (category, defs) in groups)
+            {
+                if (!showAll && !selectedText.StartsWith(category + " (", StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                var header = MakeLabel(category.ToUpperInvariant(), 8.5f, FontStyle.Bold, OalgoTheme.Tag);
+                header.Margin = new Padding(0, flow.Controls.Count == 0 ? 0 : 10, 0, 4);
+                flow.Controls.Add(header);
+
+                foreach (var def in defs)
+                {
+                    flow.Controls.Add(CreatePropertyRow(def));
+                }
+            }
+            _propsListPanel.Controls.Add(flow);
+        }
+        finally
+        {
+            _propsListPanel.AutoScroll = true;
+            _propsListPanel.ResumeLayout(true);
+            _propsListPanel.PerformLayout();
+        }
+    }
+
+    private Control CreatePropertyRow(ServerPropertyDef def)
+    {
+        var row = new TableLayoutPanel
+        {
+            Width = 882,
+            Height = 46,
+            ColumnCount = 3,
+            RowCount = 1,
+            BackColor = SurfaceRaised,
+            Margin = Padding.Empty,
+            Padding = new Padding(2, 4, 2, 5)
+        };
+        row.Paint += (_, e) =>
+        {
+            using var pen = new Pen(OalgoTheme.Rule, 1f);
+            e.Graphics.DrawLine(pen, 0, row.Height - 1, row.Width, row.Height - 1);
+        };
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 250));
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 280));
+        row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
+        row.RowStyles.Add(new RowStyle(SizeType.Percent, 100));
+
+        var keyLabel = new Label
+        {
+            Text = def.Key,
+            Font = new Font("Segoe UI", 8.75f, FontStyle.Bold),
+            ForeColor = PrimaryText,
+            BackColor = Color.Transparent,
+            AutoSize = false,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Margin = new Padding(2, 0, 8, 0)
+        };
+        row.Controls.Add(keyLabel, 0, 0);
+
+        var currentVal = _propsDraft.TryGetValue(def.Key, out var live) ? live : def.DefaultValue;
+
+        void MarkDirty(string newVal)
+        {
+            _propsDraft[def.Key] = newVal;
+            if (!_propsDirty)
+            {
+                _propsDirty = true;
+                if (_propsStatusLabel is not null)
+                {
+                    _propsStatusLabel.Text = "Modifiche non salvate — premi 'Salva impostazioni'.";
+                    _propsStatusLabel.ForeColor = Warning;
+                }
+            }
+        }
+
+        switch (def.Kind)
+        {
+            case ServerPropertyKind.Bool:
+            {
+                var chk = new CheckBox
+                {
+                    Text = string.Equals(currentVal, "true", StringComparison.OrdinalIgnoreCase) ? "true" : "false",
+                    Checked = string.Equals(currentVal, "true", StringComparison.OrdinalIgnoreCase),
+                    AutoSize = true,
+                    ForeColor = PrimaryText,
+                    BackColor = SurfaceRaised,
+                    Font = new Font("Segoe UI", 9f),
+                    Anchor = AnchorStyles.Left,
+                    Margin = new Padding(0, 7, 0, 0)
+                };
+                chk.CheckedChanged += (_, _) =>
+                {
+                    var v = chk.Checked ? "true" : "false";
+                    chk.Text = v;
+                    MarkDirty(v);
+                };
+                row.Controls.Add(chk, 1, 0);
+                break;
+            }
+            case ServerPropertyKind.Enum when def.EnumOptions is { Length: > 0 }:
+            {
+                var cmb = new ComboBox
+                {
+                    DropDownStyle = ComboBoxStyle.DropDownList,
+                    Width = 240,
+                    BackColor = Surface,
+                    ForeColor = PrimaryText,
+                    FlatStyle = FlatStyle.Flat,
+                    Font = new Font("Segoe UI", 9f),
+                    Anchor = AnchorStyles.Left,
+                    Margin = new Padding(0, 5, 0, 0)
+                };
+                foreach (var opt in def.EnumOptions) cmb.Items.Add(opt);
+                var matched = Array.FindIndex(def.EnumOptions, o => o.Equals(currentVal, StringComparison.OrdinalIgnoreCase));
+                if (matched >= 0) cmb.SelectedIndex = matched;
+                else if (!string.IsNullOrWhiteSpace(currentVal))
+                {
+                    cmb.Items.Add(currentVal);
+                    cmb.SelectedIndex = cmb.Items.Count - 1;
+                }
+                else cmb.SelectedIndex = 0;
+                cmb.SelectedIndexChanged += (_, _) =>
+                {
+                    if (cmb.SelectedItem is string s) MarkDirty(s);
+                };
+                cmb.MouseWheel += (_, e) =>
+                {
+                    if (!cmb.Focused && e is HandledMouseEventArgs hme) hme.Handled = true;
+                };
+                row.Controls.Add(cmb, 1, 0);
+                break;
+            }
+            case ServerPropertyKind.Int:
+            {
+                var parsed = int.TryParse(currentVal, out var iv)
+                    ? iv
+                    : (int.TryParse(def.DefaultValue, out var dv) ? dv : 0);
+                var clamped = Math.Clamp(parsed, def.MinValue, def.MaxValue);
+                var num = new NumericUpDown
+                {
+                    Minimum = def.MinValue,
+                    Maximum = def.MaxValue,
+                    Value = clamped,
+                    Width = 170,
+                    BackColor = Surface,
+                    ForeColor = PrimaryText,
+                    BorderStyle = BorderStyle.FixedSingle,
+                    Font = new Font("Segoe UI", 9f),
+                    Anchor = AnchorStyles.Left,
+                    Margin = new Padding(0, 5, 0, 0)
+                };
+                num.ValueChanged += (_, _) => MarkDirty(((int)num.Value).ToString());
+                num.MouseWheel += (_, e) =>
+                {
+                    if (!num.Focused && e is HandledMouseEventArgs hme) hme.Handled = true;
+                };
+                row.Controls.Add(num, 1, 0);
+                break;
+            }
+            case ServerPropertyKind.Secret:
+            {
+                var secretPanel = new Panel
+                {
+                    Size = new Size(270, 28),
+                    BackColor = SurfaceRaised,
+                    Anchor = AnchorStyles.Left,
+                    Margin = new Padding(0, 4, 0, 0),
+                    Padding = Padding.Empty
+                };
+                var tb = MakeTextBox(currentVal);
+                tb.Location = new Point(0, 1);
+                tb.Size = new Size(176, 26);
+                tb.BackColor = Surface;
+                tb.UseSystemPasswordChar = true;
+                tb.TextChanged += (_, _) => MarkDirty(tb.Text);
+
+                var revealBtn = new Button
+                {
+                    Text = "Mostra",
+                    Location = new Point(182, 1),
+                    Size = new Size(88, 26),
+                    FlatStyle = FlatStyle.Flat,
+                    Padding = Padding.Empty,
+                    TextAlign = ContentAlignment.MiddleCenter,
+                    BackColor = Surface,
+                    ForeColor = PrimaryText,
+                    Font = new Font("Segoe UI", 8.5f, FontStyle.Bold),
+                    Cursor = Cursors.Hand,
+                    UseVisualStyleBackColor = false
+                };
+                revealBtn.FlatAppearance.BorderColor = OalgoTheme.EdgeSubtle;
+                revealBtn.FlatAppearance.BorderSize = 1;
+                revealBtn.Click += (_, _) =>
+                {
+                    tb.UseSystemPasswordChar = !tb.UseSystemPasswordChar;
+                    revealBtn.Text = tb.UseSystemPasswordChar ? "Mostra" : "Nascondi";
+                };
+                secretPanel.Controls.Add(tb);
+                secretPanel.Controls.Add(revealBtn);
+                row.Controls.Add(secretPanel, 1, 0);
+                break;
+            }
+            default:
+            {
+                var tb = MakeTextBox(currentVal);
+                tb.Size = new Size(264, 26);
+                tb.BackColor = Surface;
+                tb.Anchor = AnchorStyles.Left;
+                tb.Margin = new Padding(0, 5, 0, 0);
+                tb.TextChanged += (_, _) => MarkDirty(tb.Text);
+                row.Controls.Add(tb, 1, 0);
+                break;
+            }
+        }
+
+        var descText = string.IsNullOrWhiteSpace(def.Description)
+            ? ServerPropertiesSchema.ExtraPropertyDescription
+            : def.Description;
+        var descLabel = new Label
+        {
+            Text = descText,
+            Font = new Font("Segoe UI", 8.25f, FontStyle.Regular),
+            ForeColor = MutedText,
+            BackColor = Color.Transparent,
+            AutoSize = false,
+            Dock = DockStyle.Fill,
+            TextAlign = ContentAlignment.MiddleLeft,
+            Margin = new Padding(8, 0, 4, 0)
+        };
+        _toolTip.SetToolTip(descLabel, descText);
+        _toolTip.SetToolTip(keyLabel, descText);
+        row.Controls.Add(descLabel, 2, 0);
+
+        return row;
+    }
+
+    private void SaveServerPropertiesEditor()
+    {
+        try
+        {
+            var serverDir = GetCurrentServerDirectory();
+            ServerFilesService.UpdateProperties(serverDir, _propsDraft);
+            _propsDirty = false;
+            if (_propsStatusLabel is not null)
+            {
+                _propsStatusLabel.Text = $"Salvato ({_propsDraft.Count} proprietà) alle {DateTime.Now:HH:mm:ss}. Riavvia il server per applicare.";
+                _propsStatusLabel.ForeColor = Good;
+            }
+            AppendLog($"[server.properties] Salvate {_propsDraft.Count} proprietà in {Path.Combine(serverDir, "server.properties")}.");
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private void SaveWorldSeed()
+    {
+        try
+        {
+            var serverDir = GetCurrentServerDirectory();
+            var seed = (_seedBox?.Text ?? "").Trim();
+            ServerFilesService.UpdateProperties(serverDir, new Dictionary<string, string> { ["level-seed"] = seed });
+            if (_seedStatusLabel is not null)
+            {
+                _seedStatusLabel.Text = string.IsNullOrEmpty(seed)
+                    ? "Seed salvato: casuale (vuoto). Si applica alla generazione di un nuovo mondo."
+                    : $"Seed salvato: {seed}. Si applica alla generazione di un nuovo mondo.";
+                _seedStatusLabel.ForeColor = Good;
+            }
+            AppendLog(string.IsNullOrEmpty(seed)
+                ? "[SEED] level-seed svuotato (casuale) in server.properties."
+                : $"[SEED] level-seed impostato a '{seed}' in server.properties.");
+        }
+        catch (Exception ex)
+        {
+            ShowError(ex.Message);
+        }
+    }
+
+    private void UpdateSidebarServerMetrics(bool busy, LiveServerMetrics liveMetrics, ServerResources server, HostSnapshot host, WorldgenIntegrationStatus? integration)
+    {
+        if (_sidebarMetrics is null || _sidebarMetrics.IsDisposed) return;
+
+        var text = DrakeHardwareInfo.FormatSidebarMetricsText(busy, liveMetrics, server, host, integration);
+        _sidebarMetrics.Text = text;
+        if (!busy)
+        {
+            _sidebarMetrics.ForeColor = MutedText;
+            if (_sidebarMetricsCard is not null) _sidebarMetricsCard.AccentBarColor = MutedText;
+            return;
+        }
+
+        Color accent = Good;
+        if (liveMetrics.Tps is { } tps && liveMetrics.Mspt is { } mspt)
+            accent = (tps >= 19.0 && mspt < 35.0) ? Good : (tps >= 15.0 && mspt < 50.0) ? Warning : Danger;
+        else if (integration?.ObservedTps is null)
+            accent = Warning;
+
+        _sidebarMetrics.ForeColor = PrimaryText;
+        if (_sidebarMetricsCard is not null) _sidebarMetricsCard.AccentBarColor = accent;
+    }
+
     private void SaveCurrentSettings()
     {
-        if (_serverPathBox is not null && !string.IsNullOrWhiteSpace(_serverPathBox.Text)) _settings.ServerDirectory = _serverPathBox.Text.Trim();
+        if (_serverPathBox is not null) _settings.ServerDirectory = _serverPathBox.Text.Trim();
         if (_versionBox is not null) _settings.NeoForgeVersion = _versionBox.Text.Trim();
         if (_javaPathBox is not null && !string.IsNullOrWhiteSpace(_javaPathBox.Text)) _settings.JavaPath = _javaPathBox.Text.Trim();
         if (_heapBox is not null) _settings.HeapGigabytes = (int)_heapBox.Value;
+        if (_wdEnabledCheck is not null) _settings.WatchdogEnabled = _wdEnabledCheck.Checked;
         if (_wdAutoRestartCheck is not null) _settings.WatchdogAutoRestartOnCrash = _wdAutoRestartCheck.Checked;
+        if (_wdFreezeTimeoutBox is not null) _settings.WatchdogFreezeTimeoutSeconds = (int)_wdFreezeTimeoutBox.Value;
         if (_wdRestartMinutesBox is not null)
         {
             _settings.WatchdogScheduledRestartMinutes = (int)_wdRestartMinutesBox.Value;
             _watchdog.UpdateScheduledRestartMinutes(_settings.WatchdogScheduledRestartMinutes, _server.IsRunning);
         }
-        SyncWatchdogRconSettingsFromUi();
+        if (_wdMsg300Box is not null) _settings.WatchdogMsg300s = _wdMsg300Box.Text;
+        if (_wdMsg60Box is not null) _settings.WatchdogMsg60s = _wdMsg60Box.Text;
+        if (_wdMsg30Box is not null) _settings.WatchdogMsg30s = _wdMsg30Box.Text;
+        if (_wdMsg10Box is not null) _settings.WatchdogMsg10s = _wdMsg10Box.Text;
+        if (_wdMsg0Box is not null) _settings.WatchdogMsg0s = _wdMsg0Box.Text;
+        if (_wdDrakeEnabledCheck is not null) _settings.WatchdogDrakeEnabled = _wdDrakeEnabledCheck.Checked;
+        if (_wdDrakeWarningsCheck is not null) _settings.WatchdogDrakeRconWarnings = _wdDrakeWarningsCheck.Checked;
+        if (_wdDrakeAutostartCheck is not null) _settings.WatchdogDrakeWindowsAutostart = _wdDrakeAutostartCheck.Checked;
+        if (_wdDrakeRestartMinutesBox is not null)
+        {
+            _settings.WatchdogDrakeRestartMinutes = (int)_wdDrakeRestartMinutesBox.Value;
+            _drakeWatchdog.UpdateSchedule(_settings.WatchdogDrakeEnabled, _settings.WatchdogDrakeRestartMinutes);
+        }
+        if (_wdDrakeMsg300Box is not null) _settings.WatchdogDrakeMsg300s = _wdDrakeMsg300Box.Text;
+        if (_wdDrakeMsg60Box is not null) _settings.WatchdogDrakeMsg60s = _wdDrakeMsg60Box.Text;
+        if (_wdDrakeMsg30Box is not null) _settings.WatchdogDrakeMsg30s = _wdDrakeMsg30Box.Text;
+        if (_wdDrakeMsg10Box is not null) _settings.WatchdogDrakeMsg10s = _wdDrakeMsg10Box.Text;
+        if (_wdDrakeMsg0Box is not null) _settings.WatchdogDrakeMsg0s = _wdDrakeMsg0Box.Text;
         SettingsStore.Save(_settings);
     }
 
@@ -2147,8 +4221,7 @@ public sealed class MainForm : Form
             {
                 e.Cancel = true;
                 _closeAfterStop = true;
-                if (!TryStopServer())
-                    _closeAfterStop = false;
+                StopServer();
                 return;
             }
         }
@@ -2158,6 +4231,14 @@ public sealed class MainForm : Form
         _hostMonitor.Dispose();
         _toolTip.Dispose();
         _server.Dispose();
+    }
+
+    protected override void OnFormClosed(FormClosedEventArgs e)
+    {
+        try { _sparkWebView?.Dispose(); }
+        catch { }
+        _sparkWebView = null;
+        base.OnFormClosed(e);
     }
 
     private static void OpenUrl(string url)
@@ -2251,24 +4332,14 @@ public sealed class MainForm : Form
     private static void DrawModListItem(object? sender, DrawItemEventArgs e)
     {
         if (sender is not ListBox list || e.Index < 0 || e.Index >= list.Items.Count) return;
-        var item = list.Items[e.Index];
-        var textRect = new Rectangle(e.Bounds.X + 12, e.Bounds.Y, e.Bounds.Width - 24, e.Bounds.Height);
-        if (item is ModListPlaceholder placeholder)
-        {
-            using var emptyBrush = new SolidBrush(OalgoTheme.Slot);
-            e.Graphics.FillRectangle(emptyBrush, e.Bounds);
-            using var italicFont = new Font(e.Font ?? list.Font, FontStyle.Italic);
-            TextRenderer.DrawText(e.Graphics, placeholder.Message, italicFont, textRect, OalgoTheme.Muted, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
-            return;
-        }
-
         var selected = (e.State & DrawItemState.Selected) != 0;
         var bg = selected ? OalgoTheme.FaceHi : (e.Index % 2 == 0 ? OalgoTheme.Tile : OalgoTheme.Slot);
         using var bgBrush = new SolidBrush(bg);
         e.Graphics.FillRectangle(bgBrush, e.Bounds);
 
-        var text = item?.ToString() ?? "";
+        var text = list.Items[e.Index]?.ToString() ?? "";
         var textColor = selected ? OalgoTheme.Ink : OalgoTheme.Ink2;
+        var textRect = new Rectangle(e.Bounds.X + 12, e.Bounds.Y, e.Bounds.Width - 24, e.Bounds.Height);
         TextRenderer.DrawText(e.Graphics, text, e.Font ?? list.Font, textRect, textColor, TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPrefix);
     }
 
@@ -2357,10 +4428,5 @@ public sealed class MainForm : Form
     private sealed record ModItem(string Name, string Path)
     {
         public override string ToString() => Name;
-    }
-
-    private sealed record ModListPlaceholder(string Message)
-    {
-        public override string ToString() => Message;
     }
 }
