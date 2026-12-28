@@ -218,6 +218,11 @@
       excluded.push({ type: 'createmetallurgy:casting_in_table' });
       excluded.push({ type: 'createmetallurgy:casting_in_basin' });
     }
+    if (Platform.isLoaded('malum')) {
+      // Malum custom recipe schemas (geas_types / validItems) cannot be round-tripped by KubeJS
+      excluded.push({ type: 'malum:soul_binding' });
+      excluded.push({ type: 'malum:spirit_repair' });
+    }
     return excluded.length > 0 ? { not: excluded } : {};
   }
 
