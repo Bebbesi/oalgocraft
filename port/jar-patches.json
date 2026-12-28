@@ -15042,6 +15042,20 @@
       ]
     },
     {
+      "script": "patch_create_ponderlevel_server_guard_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_fbxskins_shadow_skip_26_4.py",
       "jars": [
         "fbxskins-1.3.0.jar"

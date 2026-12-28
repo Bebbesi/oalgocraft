@@ -9,7 +9,7 @@
       "name": "result",
       "role": "output",
       "type": {
-        "type": "kubejs:registry_element",
+        "type": "kubejs:resource_key",
         "registry": "malum:geas_types"
       }
     },

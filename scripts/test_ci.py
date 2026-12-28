@@ -1,6 +1,6 @@
 """Tests of the CI checkers (scripts/ci_coverage.py) and the Age resolver of the registry snapshot (scripts/ci_registry.py).
 Each checker must reject a broken file, or CI would pass on it."""
-import contextlib, gzip, io, os, shutil, struct, sys, tempfile, unittest, zipfile, zlib
+import contextlib, gzip, io, json, os, shutil, struct, sys, tempfile, unittest, zipfile, zlib
 from pathlib import Path
 from unittest import mock
 
@@ -618,6 +618,49 @@ class ValidatorHardeningTests(unittest.TestCase):
         self.assertIn(("age_fallback", "REVIEW"), groups)
         self.assertIn(("ore_tags", "REVIEW"), groups)
         self.assertIn(("registry", "REVIEW"), groups)
+
+    def test_server_boot_log_regressions(self):
+        root = Path(__file__).resolve().parent.parent
+
+        # 1. Sophisticated Storage Controller override must keep original recipe ID so
+        # ServerRecipeBook and controller advancement do not fail with unrecognized recipe ERRORs.
+        ctrl_script = (root / "kubejs" / "server_scripts" / "oalgocraft_storage_controller_recipe.js").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn(".id('sophisticatedstorage:controller')", ctrl_script)
+        self.assertIn("'minecraft:repeater'", ctrl_script)
+
+        # 2. Malum KubeJS schemas must use kubejs:resource_key (RegistryFixedCodec is unavailable in MC 26.4)
+        # and spirit_repair.validItems must allow min=0 for regex-only recipes.
+        for schema_name in ("soul_binding.json", "spirit_repair.json"):
+            raw = (root / "kubejs" / "data" / "malum" / "kubejs" / "recipe_schema" / schema_name).read_text(
+                encoding="utf-8"
+            )
+            self.assertNotIn("kubejs:registry_element", raw)
+            self.assertIn("kubejs:resource_key", raw)
+        spirit_repair = json.loads(
+            (root / "kubejs" / "data" / "malum" / "kubejs" / "recipe_schema" / "spirit_repair.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        valid_items = next(k for k in spirit_repair["keys"] if k["name"] == "validItems")
+        self.assertEqual(valid_items["type"].get("min"), 0)
+
+        # 3. KubeJS minecraft:shapeless schema must allow optional_ingredient so barrier-disabled recipes
+        # do not spam 101 RecipeComponentValue#103 WARNs on boot.
+        shapeless = json.loads(
+            (root / "kubejs" / "data" / "minecraft" / "kubejs" / "recipe_schema" / "shapeless.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        ing = next(k for k in shapeless["keys"] if k["name"] == "ingredients")
+        self.assertEqual(ing["type"]["component"], "optional_ingredient")
+
+        # 4. Create PonderLevel server guard patcher must be registered in port/jar-patches.json.
+        manifest = json.loads((root / "port" / "jar-patches.json").read_text(encoding="utf-8"))
+        entries = [p for p in manifest.get("patches", []) if p.get("script") == "patch_create_ponderlevel_server_guard_26_4.py"]
+        self.assertEqual(len(entries), 1)
+        self.assertEqual(entries[0]["jars"], ["Create-Suite-26.4.jar"])
 
 
 if __name__ == "__main__":

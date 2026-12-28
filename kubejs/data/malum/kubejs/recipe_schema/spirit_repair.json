@@ -6,9 +6,10 @@
       "type": {
         "type": "list",
         "component": {
-          "type": "kubejs:registry_element",
+          "type": "kubejs:resource_key",
           "registry": "minecraft:item"
-        }
+        },
+        "min": 0
       }
     },
     {
