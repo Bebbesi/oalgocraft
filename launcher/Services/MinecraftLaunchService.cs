@@ -66,39 +66,41 @@ public sealed class MinecraftLaunchService
         "-XX:+UseStringDeduplication"
     };
 
-    // Lean G1 profile for Potato Mode (4 GB RAM / Intel UHD laptops): minimizes Metaspace, CodeCache, DirectMemory,
-    // Netty buffers, and background threads, while aggressively returning unused heap and evicting soft caches.
+    // Ultra-lean G1 profile for Extreme Potato Mode (4 GB RAM / Intel UHD laptops): minimizes Metaspace,
+    // CodeCache, DirectMemory, JIT compiler RAM, Netty buffers, and background threads, while aggressively
+    // returning unused heap and evicting soft caches immediately.
     private static readonly string[] PotatoGcFlags =
     {
         "-XX:+UseG1GC",
         "-XX:+ParallelRefProcEnabled",
-        "-XX:MaxGCPauseMillis=50",
+        "-XX:G1HeapRegionSize=4M",
+        "-XX:MaxGCPauseMillis=60",
         "-XX:+UseStringDeduplication",
-        "-XX:MinHeapFreeRatio=15",
-        "-XX:MaxHeapFreeRatio=35",
-        "-XX:G1PeriodicGCInterval=15000",
+        "-XX:MinHeapFreeRatio=10",
+        "-XX:MaxHeapFreeRatio=25",
+        "-XX:G1PeriodicGCInterval=10000",
         "-XX:+DisableExplicitGC",
         "-XX:+PerfDisableSharedMem",
-        "-XX:ReservedCodeCacheSize=320m",
-        "-XX:MetaspaceSize=256m",
-        "-XX:MaxDirectMemorySize=512m",
-        "-XX:SoftRefLRUPolicyMSPerMB=1",
+        "-XX:ReservedCodeCacheSize=256m",
+        "-XX:MetaspaceSize=192m",
+        "-XX:MaxDirectMemorySize=256m",
+        "-XX:SoftRefLRUPolicyMSPerMB=0",
         "-XX:ConcGCThreads=1",
-        "-XX:CICompilerCount=2",
+        "-XX:CICompilerCount=1",
         "-Dmax.bg.threads=1",
         "-Dio.netty.transport.noNative=true",
-        "-Dio.netty.allocator.maxOrder=8",
+        "-Dio.netty.allocator.maxOrder=7",
         "-Dio.netty.allocator.numHeapArenas=1",
         "-Dio.netty.allocator.numDirectArenas=1",
-        "-Dio.netty.recycler.maxCapacityPerThread=512",
+        "-Dio.netty.recycler.maxCapacityPerThread=256",
         "-Dio.netty.allocator.useCacheForAllThreads=false",
         "-Doalgocraft.potato=true"
     };
 
     /// <summary>
     /// Computes the <c>-Xms</c> and <c>-Xmx</c> arguments for the game process.
-    /// In Potato Mode, automatically caps heap in megabytes so 4 GB (3.75 GB usable) PCs leave headroom for
-    /// Windows, JVM native memory, and shared Intel UHD graphics without swap-thrashing.
+    /// In Potato Mode, automatically caps heap in megabytes so 4 GB (3.75 GB usable) PCs leave ample headroom for
+    /// Windows, JVM native memory (~700 MB max ceiling), and shared Intel UHD graphics without swap-thrashing.
     /// </summary>
     internal static (string XmsArg, string XmxArg) ComputeMemoryArgs(
         int configuredMemoryGb, bool potatoMode, long totalAvailableMemoryBytes)
@@ -115,21 +117,21 @@ public sealed class MinecraftLaunchService
         int xmxMb;
         if (totalMb <= 5120)
         {
-            // 4 GB class machine (e.g. 3840 MB usable): leave ~1280 MB for OS + native/GPU, floor 1536 MB.
-            xmxMb = Math.Clamp(totalMb - 1280, 1536, Math.Min(configuredMb, 2560));
+            // 4 GB class machine (e.g. 3840 MB usable): leave ~1664 MB for OS + native/GPU, floor 1536 MB, cap 2176 MB.
+            xmxMb = Math.Clamp(totalMb - 1664, 1536, Math.Min(configuredMb, 2176));
         }
         else if (totalMb <= 9216)
         {
-            // 6-8 GB class machine in Potato Mode: cap at 4096 MB to keep memory lean.
-            xmxMb = Math.Min(configuredMb, 4096);
+            // 6-8 GB class machine in Potato Mode: cap at 3584 MB to keep memory lean.
+            xmxMb = Math.Min(configuredMb, 3584);
         }
         else
         {
-            // Larger host with Potato Mode enabled: cap at 6144 MB.
-            xmxMb = Math.Min(configuredMb, 6144);
+            // Larger host with Potato Mode enabled: cap at 5120 MB.
+            xmxMb = Math.Min(configuredMb, 5120);
         }
 
-        var xmsMb = Math.Min(512, xmxMb);
+        var xmsMb = Math.Min(384, xmxMb);
         return ($"-Xms{xmsMb}M", $"-Xmx{xmxMb}M");
     }
 

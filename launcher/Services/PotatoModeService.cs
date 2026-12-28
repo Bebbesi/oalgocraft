@@ -7,20 +7,20 @@ using System.Text.RegularExpressions;
 namespace OalgoCraft.Launcher.Services;
 
 /// <summary>
-/// Manages "Potato Mode" (Modalità Patata) for low-end / 4 GB RAM / Intel UHD PCs.
+/// Manages Extreme "Potato Mode" (Modalità Patata) for ultra-low-end / 4 GB RAM / Intel UHD PCs.
 ///
 /// <para>
 /// When enabled:
 /// <list type="bullet">
-///   <item>Moves purely cosmetic, shader, LOD, and non-essential client/optional mods out of <c>mods/</c> into
-///   <c>mods/_disabled_potato/</c> (every stripped mod is verified optional for joining the OalgoCraft server —
-///   no required network channels or block/item registries are touched).</item>
+///   <item>Moves 18 verified server-optional / client-only cosmetic &amp; heavy mod groups out of <c>mods/</c> into
+///   <c>mods/_disabled_potato/</c> (verified zero required network channels and zero block/item registries).</item>
 ///   <item>Excludes those mods from R2/zip sync and update diffs so the launcher neither re-downloads them nor
 ///   nags about missing updates.</item>
-///   <item>Snapshots user config files once into <c>.oalgocraft-potato-backup/</c> and applies aggressive low-end
-///   settings: disables Realistic Leaves (<c>Better-Leaves</c> pack + <c>cutoutLeaves:false</c>), disables shaders
-///   (<c>iris.properties</c>), disables Falling Leaves particles, lowers render/simulation distance to 4, disables
-///   clouds/smooth lighting/animations/entity shadows, and caps Sodium chunk builder threads to 1.</item>
+///   <item>Snapshots every modified config file into <c>.oalgocraft-potato-backup/</c> (per-file, upgrade-safe) and
+///   applies extreme low-end tuning across <c>options.txt</c>, Sodium, Sodium Extra, Iris, Falling Leaves,
+///   Particle Core, Subtle Effects, Visuality, Flywheel, Create, Sound Physics Remastered, Voice Spells (no Vosk
+///   model download), Not Enough Animations, 3D Skin Layers, MoreCulling, EntityCulling, Dynamic FPS, FBXSkins,
+///   Traveler's Titles, and JEI.</item>
 /// </list>
 /// When disabled, all moved mods and snapshotted config files are cleanly restored.
 /// </para>
@@ -32,16 +32,21 @@ public static class PotatoModeService
     private const string BackupActiveMarker = ".active";
 
     /// <summary>
-    /// Case-insensitive filename prefixes of jars that are strictly non-essential for joining and playing on the
+    /// Case-insensitive filename prefixes of jars verified non-essential for joining and playing on the
     /// OalgoCraft server:
     /// <list type="bullet">
-    ///   <item>Client-only cosmetic/heavy suites: AmbientSounds (~84 MB), FancyMenu + watermedia (~38 MB),
-    ///   Iris Shaders (~3.2 MB), Radiante RTX, ETF/EMF (~1.5 MB), Better Camera, CrashAssistant (~3.5 MB).</item>
-    ///   <item>Verified server-optional jars (optional/zero PayloadRegistrar, zero block/item registries):
-    ///   Distant Horizons + DistantHorizonsSeedGen (~14.5 MB), Spark (~4.8 MB), ServerCore (~1.5 MB).</item>
+    ///   <item>Client-only cosmetic/heavy: <c>AmbientSounds-Suite</c> (84 MB), <c>FancyMenu-Suite</c> (38 MB),
+    ///   <c>iris</c> (3.2 MB), <c>radiante</c>, <c>ETF-EMF-Suite</c> (1.5 MB), <c>better-camera</c>,
+    ///   <c>CrashAssistant</c> (3.5 MB), <c>InventoryProfilesNext</c> (1.5 MB), <c>libIPN</c> (0.6 MB).</item>
+    ///   <item>Verified server-optional (zero/optional PayloadRegistrar, zero block/item registries, no hard reverse
+    ///   deps): <c>DistantHorizons</c> + <c>DistantHorizonsSeedGen</c> (14.5 MB), <c>spark</c> (4.8 MB),
+    ///   <c>servercore</c> (1.5 MB), <c>journeymap</c> (4.2 MB JAR + 855 MB tile cache/threads),
+    ///   <c>CustomPlayerModels</c> (2.7 MB), <c>fbxskins</c> (4.2 MB JAR + 53 MB 3D models/physics),
+    ///   <c>Iceberg-Suite</c> (0.5 MB), <c>Almanac-Suite</c> (1.4 MB).</item>
     /// </list>
-    /// Performance mods (<c>Sodium-Suite</c>, <c>moreculling</c>, <c>ClientQoL-Suite</c> for ImmediatelyFast/BadOptimizations/DynamicFPS,
-    /// <c>TR7ZW-Suite</c> for EntityCulling, <c>ferritecore</c>, <c>lithium</c>) and <c>oalgocraft-client</c> are kept.
+    /// Core performance mods (<c>Sodium-Suite</c>, <c>moreculling</c>, <c>ClientQoL-Suite</c> for ImmediatelyFast /
+    /// BadOptimizations / DynamicFPS / ParticleCore, <c>TR7ZW-Suite</c> for EntityCulling, <c>ferritecore</c>,
+    /// <c>lithium</c>) and <c>oalgocraft-client</c> stay enabled.
     /// </summary>
     internal static readonly string[] ExcludedModPrefixes =
     [
@@ -55,6 +60,13 @@ public static class PotatoModeService
         "DistantHorizons",
         "spark",
         "servercore",
+        "journeymap",
+        "CustomPlayerModels",
+        "fbxskins",
+        "InventoryProfilesNext",
+        "libIPN",
+        "Iceberg-Suite",
+        "Almanac-Suite",
     ];
 
     private static readonly string[] BackedUpRelativeConfigs =
@@ -64,29 +76,85 @@ public static class PotatoModeService
         "config/sodium-extra-options.json",
         "config/iris.properties",
         "config/fallingleaves-client.toml",
+        "config/particle_core_config.toml",
+        "config/subtle_effects/blocks.toml",
+        "config/subtle_effects/entities.toml",
+        "config/subtle_effects/environment.toml",
+        "config/subtle_effects/general.toml",
+        "config/subtle_effects/items.toml",
+        "config/visuality/config.toml",
+        "config/flywheel-client.toml",
+        "config/create-client.toml",
+        "config/sound_physics_remastered/soundphysics.properties",
+        "config/voicespells-client.toml",
+        "config/notenoughanimations.json",
+        "config/skinlayers.json",
+        "config/moreculling.toml",
+        "config/entityculling.json",
+        "config/dynamic_fps.json",
+        "config/fbxskins-client.toml",
+        "config/travelerstitles-neoforge-26_1.toml",
+        "config/jei/client/default/jei-client.ini",
     ];
 
     private static readonly (string Key, string Value)[] PotatoOptionsOverrides =
     [
-        ("renderDistance", "4"),
-        ("simulationDistance", "4"),
+        ("renderDistance", "2"),
+        ("simulationDistance", "2"),
         ("entityDistanceScaling", "0.5"),
+        ("graphicsPreset", "\"fast\""),
+        ("graphicsMode", "0"),
         ("cutoutLeaves", "false"),
         ("renderClouds", "\"false\""),
+        ("cloudRange", "0"),
+        ("weatherRadius", "0"),
         ("particles", "2"),
         ("ao", "false"),
         ("biomeBlendRadius", "0"),
         ("mipmapLevels", "0"),
+        ("maxAnisotropyBit", "0"),
+        ("textureFiltering", "0"),
+        ("improvedFog", "false"),
+        ("improvedTransparency", "false"),
+        ("vignette", "false"),
+        ("menuBackgroundBlurriness", "0"),
+        ("chunkSectionFadeInTime", "0.0"),
         ("entityShadows", "false"),
-        ("enableVsync", "true"),
-        ("maxFps", "60"),
+        ("fovEffectScale", "0.0"),
+        ("screenEffectScale", "0.0"),
+        ("glintSpeed", "0.0"),
+        ("glintStrength", "0.0"),
+        ("directionalAudio", "false"),
+        ("bobView", "false"),
+        ("hideLightningFlashes", "true"),
+        ("prioritizeChunkUpdates", "0"),
+        ("enableVsync", "false"),
+        ("maxFps", "30"),
+        ("inactivityFpsLimit", "\"minimized\""),
+        ("overrideWidth", "854"),
+        ("overrideHeight", "480"),
+        ("soundCategory_music", "0.0"),
+        ("soundCategory_ambient", "0.0"),
+        ("soundCategory_weather", "0.0"),
     ];
 
     private static readonly Regex IrisEnableShadersPattern = new(
         @"^(\s*enableShaders\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
 
-    private static readonly Regex FallingLeavesEnabledPattern = new(
+    private static readonly Regex TomlEnabledTruePattern = new(
         @"^(\s*enabled\s*=\s*)true\b", RegexOptions.Multiline | RegexOptions.Compiled);
+
+    private static readonly Regex TomlAnyTruePattern = new(
+        @"^(\s*(?!version\s*=)[^#\[\r\n=]+?=\s*)true\b", RegexOptions.Multiline | RegexOptions.Compiled);
+
+    private static readonly Regex TomlDisplayOnPattern = new(
+        @"^(\s*[^#\[\r\n=]+?=\s*)""(?:ON|DEFAULT)""", RegexOptions.Multiline | RegexOptions.Compiled);
+
+    private static readonly Regex TomlDensityFloatPattern = new(
+        @"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+\.[0-9]+", RegexOptions.Multiline | RegexOptions.Compiled);
+
+    private static readonly Regex TomlDensityIntPattern = new(
+        @"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+(?=\s*$)", RegexOptions.Multiline | RegexOptions.Compiled);
 
     public static bool IsPotatoExcludedMod(string? fileName)
     {
@@ -104,8 +172,8 @@ public static class PotatoModeService
         potatoMode && IsPotatoExcludedMod(modName);
 
     /// <summary>
-    /// Applies both mod stripping/restoration and config tuning/restoration for <paramref name="gameDirectory"/>.
-    /// Safe to call repeatedly (idempotent).
+    /// Applies both mod stripping/restoration and extreme config tuning/restoration for
+    /// <paramref name="gameDirectory"/>. Safe to call repeatedly (idempotent).
     /// </summary>
     public static void ApplyAll(string gameDirectory, bool potatoMode, Action<string>? log = null)
     {
@@ -185,8 +253,9 @@ public static class PotatoModeService
     }
 
     /// <summary>
-    /// Applies low-end video/Sodium/Iris/FallingLeaves settings (after snapshotting originals) when
-    /// <paramref name="potatoMode"/> is true, or restores the snapshot when false.
+    /// Applies extreme low-end configs (snapshotting any not-yet-backed-up original file first, so upgrades from
+    /// older Potato Mode versions remain 100% reversible) when <paramref name="potatoMode"/> is true, or restores
+    /// the snapshot when false.
     /// </summary>
     public static void ApplyConfigState(string gameDirectory, bool potatoMode, Action<string>? log = null)
     {
@@ -201,26 +270,43 @@ public static class PotatoModeService
         {
             try
             {
-                if (!File.Exists(markerPath))
+                Directory.CreateDirectory(backupRoot);
+                // Per-file backup ensures upgrading from an older Potato Mode snapshot still preserves newly
+                // managed config files before modifying them.
+                foreach (var rel in BackedUpRelativeConfigs)
                 {
-                    Directory.CreateDirectory(backupRoot);
-                    foreach (var rel in BackedUpRelativeConfigs)
-                    {
-                        var src = Path.Combine(gameDirectory, rel.Replace('/', Path.DirectorySeparatorChar));
-                        if (!File.Exists(src) || File.GetAttributes(src).HasFlag(FileAttributes.ReparsePoint))
-                            continue;
-                        var dst = Path.Combine(backupRoot, rel.Replace('/', Path.DirectorySeparatorChar));
-                        Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
-                        File.Copy(src, dst, overwrite: true);
-                    }
-                    File.WriteAllText(markerPath, "1\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                    var src = Path.Combine(gameDirectory, rel.Replace('/', Path.DirectorySeparatorChar));
+                    var dst = Path.Combine(backupRoot, rel.Replace('/', Path.DirectorySeparatorChar));
+                    if (File.Exists(dst) || !File.Exists(src) ||
+                        File.GetAttributes(src).HasFlag(FileAttributes.ReparsePoint))
+                        continue;
+                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                    File.Copy(src, dst, overwrite: false);
                 }
+                if (!File.Exists(markerPath))
+                    File.WriteAllText(markerPath, "2\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
                 ApplyPotatoOptionsTxt(gameDirectory);
                 ApplyPotatoSodiumOptions(Path.Combine(gameDirectory, "config", "sodium-options.json"));
                 ApplyPotatoSodiumExtraOptions(Path.Combine(gameDirectory, "config", "sodium-extra-options.json"));
                 ApplyPotatoIrisProperties(Path.Combine(gameDirectory, "config", "iris.properties"));
                 ApplyPotatoFallingLeavesConfig(Path.Combine(gameDirectory, "config", "fallingleaves-client.toml"));
+                ApplyPotatoParticleCoreConfig(Path.Combine(gameDirectory, "config", "particle_core_config.toml"));
+                ApplyPotatoSubtleEffectsConfigs(Path.Combine(gameDirectory, "config", "subtle_effects"));
+                ApplyPotatoVisualityConfig(Path.Combine(gameDirectory, "config", "visuality", "config.toml"));
+                ApplyPotatoFlywheelConfig(Path.Combine(gameDirectory, "config", "flywheel-client.toml"));
+                ApplyPotatoCreateClientConfig(Path.Combine(gameDirectory, "config", "create-client.toml"));
+                ApplyPotatoSoundPhysicsConfig(
+                    Path.Combine(gameDirectory, "config", "sound_physics_remastered", "soundphysics.properties"));
+                ApplyPotatoVoiceSpellsConfig(Path.Combine(gameDirectory, "config", "voicespells-client.toml"));
+                ApplyPotatoNotEnoughAnimationsConfig(Path.Combine(gameDirectory, "config", "notenoughanimations.json"));
+                ApplyPotatoSkinLayersConfig(Path.Combine(gameDirectory, "config", "skinlayers.json"));
+                ApplyPotatoMoreCullingConfig(Path.Combine(gameDirectory, "config", "moreculling.toml"));
+                ApplyPotatoEntityCullingConfig(Path.Combine(gameDirectory, "config", "entityculling.json"));
+                ApplyPotatoDynamicFpsConfig(Path.Combine(gameDirectory, "config", "dynamic_fps.json"));
+                ApplyPotatoFbxSkinsConfig(Path.Combine(gameDirectory, "config", "fbxskins-client.toml"));
+                ApplyPotatoTravelersTitlesConfig(Path.Combine(gameDirectory, "config", "travelerstitles-neoforge-26_1.toml"));
+                ApplyPotatoJeiClientConfig(Path.Combine(gameDirectory, "config", "jei", "client", "default", "jei-client.ini"));
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
             {
@@ -255,7 +341,7 @@ public static class PotatoModeService
     internal static void ApplyPotatoOptionsTxt(string gameDirectory)
     {
         var optionsPath = Path.Combine(gameDirectory, "options.txt");
-        if (File.Exists(optionsPath) && File.GetAttributes(optionsPath).HasFlag(FileAttributes.ReparsePoint))
+        if (IsReparsePoint(optionsPath))
             return;
 
         List<string> lines;
@@ -281,12 +367,6 @@ public static class PotatoModeService
             {
                 seen.Add("resourcePacks");
                 lines[i] = "resourcePacks:" + StripBetterLeavesFromResourcePacks(lines[i][(colon + 1)..]);
-                continue;
-            }
-
-            if (string.Equals(key, "graphicsMode", StringComparison.Ordinal))
-            {
-                lines[i] = "graphicsMode:0";
                 continue;
             }
 
@@ -330,87 +410,76 @@ public static class PotatoModeService
 
     private static void ApplyPotatoSodiumOptions(string path)
     {
-        if (File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
+        if (IsReparsePoint(path))
             return;
 
-        JsonObject root;
-        try
-        {
-            root = File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject existing
-                ? existing
-                : new JsonObject();
-        }
-        catch (JsonException)
-        {
-            root = new JsonObject();
-        }
-
-        var perf = root["performance"] as JsonObject ?? new JsonObject();
-        root["performance"] = perf;
+        var root = LoadJsonObjectOrEmpty(path);
+        var perf = GetOrCreateObject(root, "performance");
         perf["chunk_builder_threads"] = 1;
-        perf["chunk_build_defer_mode"] = "ONE_FRAME";
+        perf["chunk_build_defer_mode"] = "ALWAYS";
         perf["animate_only_visible_textures"] = true;
         perf["use_entity_culling"] = true;
         perf["use_fog_occlusion"] = true;
         perf["use_block_face_culling"] = true;
+        perf["quad_splitting_mode"] = "OFF";
 
-        var quality = root["quality"] as JsonObject ?? new JsonObject();
-        root["quality"] = quality;
+        var quality = GetOrCreateObject(root, "quality");
         quality["hidden_fluid_culling"] = true;
         quality["improved_fluid_shaping"] = false;
         quality["use_closest_point_entity_sort"] = false;
 
-        WriteAtomicUtf8(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        WriteJson(path, root);
     }
 
     private static void ApplyPotatoSodiumExtraOptions(string path)
     {
-        if (File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
+        if (IsReparsePoint(path))
             return;
 
-        JsonObject root;
-        try
-        {
-            root = File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject existing
-                ? existing
-                : new JsonObject();
-        }
-        catch (JsonException)
-        {
-            root = new JsonObject();
-        }
-
-        var anim = root["animation_settings"] as JsonObject ?? new JsonObject();
-        root["animation_settings"] = anim;
+        var root = LoadJsonObjectOrEmpty(path);
+        var anim = GetOrCreateObject(root, "animation_settings");
         anim["animation"] = false;
+        anim["water"] = false;
+        anim["lava"] = false;
+        anim["fire"] = false;
+        anim["portal"] = false;
+        anim["block_animations"] = false;
+        anim["sculk_sensor"] = false;
 
-        var particles = root["particle_settings"] as JsonObject ?? new JsonObject();
-        root["particle_settings"] = particles;
+        var particles = GetOrCreateObject(root, "particle_settings");
+        particles["particles"] = false;
         particles["rain_splash"] = false;
         particles["block_break"] = false;
         particles["block_breaking"] = false;
 
-        var details = root["detail_settings"] as JsonObject ?? new JsonObject();
-        root["detail_settings"] = details;
-        details["rain_snow"] = false;
+        var details = GetOrCreateObject(root, "detail_settings");
+        details["sky"] = false;
+        details["sun"] = false;
+        details["moon"] = false;
         details["stars"] = false;
+        details["rain_snow"] = false;
         details["biome_colors"] = false;
+        details["sky_colors"] = false;
 
-        var render = root["render_settings"] as JsonObject ?? new JsonObject();
-        root["render_settings"] = render;
+        var render = GetOrCreateObject(root, "render_settings");
         render["beacon_beam"] = false;
         render["enchanting_table_book"] = false;
+        render["limit_beacon_beam_height"] = true;
 
-        var extra = root["extra_settings"] as JsonObject ?? new JsonObject();
-        root["extra_settings"] = extra;
+        var extra = GetOrCreateObject(root, "extra_settings");
         extra["prevent_shaders"] = true;
+        extra["toasts"] = false;
+        extra["advancement_toast"] = false;
+        extra["recipe_toast"] = false;
+        extra["tutorial_toast"] = false;
+        extra["instant_sneak"] = true;
 
-        WriteAtomicUtf8(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        WriteJson(path, root);
     }
 
     private static void ApplyPotatoIrisProperties(string path)
     {
-        if (!File.Exists(path) || File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
+        if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
         var text = File.ReadAllText(path);
@@ -422,14 +491,303 @@ public static class PotatoModeService
 
     private static void ApplyPotatoFallingLeavesConfig(string path)
     {
-        if (!File.Exists(path) || File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint))
+        if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
         var text = File.ReadAllText(path);
-        var updated = FallingLeavesEnabledPattern.Replace(text, "${1}false");
+        var updated = TomlEnabledTruePattern.Replace(text, "${1}false");
         if (!string.Equals(text, updated, StringComparison.Ordinal))
             WriteAtomicUtf8(path, updated);
     }
+
+    private static void ApplyPotatoParticleCoreConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        text = SetTomlValue(text, "disableParticles", "true");
+        text = SetTomlValue(text, "maxParticlesPerSheet", "0");
+        text = SetTomlValue(text, "particleRenderDistanceMultiplier", "0.0");
+        text = SetTomlValue(text, "asynchronousTicking", "false");
+        text = SetTomlValue(text, "reduceAllChance", "1.0");
+        text = SetTomlValue(text, "reduceDecreasedChance", "1.0");
+        text = Regex.Replace(
+            text,
+            @"^(\s*turnOffPotionParticlesV2\s*=\s*)\[[^\]]*\]",
+            "${1}[\"ALL\"]",
+            RegexOptions.Multiline);
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoSubtleEffectsConfigs(string dir)
+    {
+        if (!Directory.Exists(dir))
+            return;
+
+        foreach (var name in new[] { "blocks.toml", "entities.toml", "environment.toml", "items.toml" })
+        {
+            var path = Path.Combine(dir, name);
+            if (!File.Exists(path) || IsReparsePoint(path))
+                continue;
+
+            var text = File.ReadAllText(path);
+            text = TomlAnyTruePattern.Replace(text, "${1}false");
+            text = TomlDisplayOnPattern.Replace(text, "${1}\"OFF\"");
+            text = TomlDensityFloatPattern.Replace(text, "${1}0.0");
+            text = TomlDensityIntPattern.Replace(text, "${1}0");
+            WriteAtomicUtf8(path, text);
+        }
+
+        var generalPath = Path.Combine(dir, "general.toml");
+        if (File.Exists(generalPath) && !IsReparsePoint(generalPath))
+        {
+            var text = File.ReadAllText(generalPath);
+            // Keep enableParticleCulling / cullParticlesInUnloadedChunks ON for maximum FPS.
+            text = SetTomlValue(text, "enableParticleCulling", "true");
+            text = SetTomlValue(text, "cullParticlesInUnloadedChunks", "true");
+            text = SetTomlValue(text, "particleRenderDistance", "0");
+            text = SetTomlValue(text, "leavesLandOnGround", "false");
+            text = SetTomlValue(text, "leavesLandOnWater", "false");
+            text = SetTomlValue(text, "mobSkullShaders", "false");
+            text = SetTomlValue(text, "nightVisionFading", "false");
+            text = SetTomlValue(text, "glowingLavaDrops", "false");
+            text = SetTomlValue(text, "fluidDropsEvaporate", "false");
+            text = SetTomlValue(text, "dropLandInFluidRipples", "false");
+            text = SetTomlValue(text, "lavaSparkSmoke", "false");
+            text = SetTomlValue(text, "growingHearts", "false");
+            text = SetTomlValue(text, "poppingHearts", "false");
+            text = SetTomlValue(text, "poppingBubbles", "false");
+            text = SetTomlValue(text, "glowingEnchantmentGlyphParticles", "false");
+            text = SetTomlValue(text, "translucentEnchantmentGlyphParticles", "false");
+            WriteAtomicUtf8(generalPath, text);
+        }
+    }
+
+    private static void ApplyPotatoVisualityConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        var updated = TomlEnabledTruePattern.Replace(text, "${1}false");
+        if (!string.Equals(text, updated, StringComparison.Ordinal))
+            WriteAtomicUtf8(path, updated);
+    }
+
+    private static void ApplyPotatoFlywheelConfig(string path)
+    {
+        if (IsReparsePoint(path))
+            return;
+
+        if (!File.Exists(path))
+        {
+            WriteAtomicUtf8(path, "backend = \"flywheel:off\"\nlimitUpdates = true\nworkerThreads = 0\n");
+            return;
+        }
+
+        var text = File.ReadAllText(path);
+        text = SetTomlValue(text, "backend", "\"flywheel:off\"");
+        text = SetTomlValue(text, "limitUpdates", "true");
+        text = SetTomlValue(text, "workerThreads", "0");
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoCreateClientConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        text = SetTomlValue(text, "fanParticleDensity", "0.0");
+        text = SetTomlValue(text, "filterItemRenderDistance", "4.0");
+        text = SetTomlValue(text, "enableAmbientSounds", "false");
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoSoundPhysicsConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        var updated = Regex.Replace(text, @"^enabled\s*=[^\r\n]*", "enabled=false", RegexOptions.Multiline);
+        if (!string.Equals(text, updated, StringComparison.Ordinal))
+            WriteAtomicUtf8(path, updated);
+    }
+
+    private static void ApplyPotatoVoiceSpellsConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        text = SetTomlValue(text, "autoDownloadModel", "false");
+        text = SetTomlValue(text, "castVignette", "false");
+        text = SetTomlValue(text, "enableEchoSfx", "false");
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoNotEnoughAnimationsConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var root = LoadJsonObjectOrEmpty(path);
+        foreach (var key in root.Select(kv => kv.Key).ToList())
+        {
+            if (root[key] is JsonValue val && val.TryGetValue(out bool b) && b &&
+                (key.StartsWith("enable", StringComparison.OrdinalIgnoreCase) ||
+                 key.Contains("Animation", StringComparison.OrdinalIgnoreCase) ||
+                 key.StartsWith("animate", StringComparison.OrdinalIgnoreCase)))
+            {
+                root[key] = false;
+            }
+        }
+        WriteJson(path, root);
+    }
+
+    private static void ApplyPotatoSkinLayersConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var root = LoadJsonObjectOrEmpty(path);
+        foreach (var key in root.Select(kv => kv.Key).ToList())
+        {
+            if (key.StartsWith("enable", StringComparison.OrdinalIgnoreCase) && root[key] is JsonValue)
+                root[key] = false;
+        }
+        root["renderDistanceLOD"] = 0;
+        WriteJson(path, root);
+    }
+
+    private static void ApplyPotatoMoreCullingConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        text = SetTomlValue(text, "leavesCullingMode", "\"DEPTH\"");
+        text = SetTomlValue(text, "leavesCullingAmount", "1");
+        text = SetTomlValue(text, "paintingCulling", "true");
+        text = SetTomlValue(text, "useItemFrame3FaceCulling", "true");
+        text = SetTomlValue(text, "itemFrameLODRange", "8");
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoEntityCullingConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var root = LoadJsonObjectOrEmpty(path);
+        root["tracingDistance"] = 24;
+        root["sleepDelay"] = 2;
+        root["captureRate"] = 2;
+        root["tickCulling"] = true;
+        root["renderNametagsThroughWalls"] = false;
+        WriteJson(path, root);
+    }
+
+    private static void ApplyPotatoDynamicFpsConfig(string path)
+    {
+        if (IsReparsePoint(path))
+            return;
+
+        var root = LoadJsonObjectOrEmpty(path);
+        var states = GetOrCreateObject(root, "states");
+        var unfocused = GetOrCreateObject(states, "unfocused");
+        unfocused["graphics_state"] = "minimal";
+        var invisible = GetOrCreateObject(states, "invisible");
+        invisible["graphics_state"] = "minimal";
+        WriteJson(path, root);
+    }
+
+    private static void ApplyPotatoFbxSkinsConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        text = SetTomlValue(text, "selected", "\"\"");
+        text = SetTomlValue(text, "showOthers", "false");
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoTravelersTitlesConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        text = Regex.Replace(text, @"^(\s*""Enable Biome Titles""\s*=\s*)true\b", "${1}false", RegexOptions.Multiline);
+        text = Regex.Replace(text, @"^(\s*""Enable Dimension Titles""\s*=\s*)true\b", "${1}false", RegexOptions.Multiline);
+        text = Regex.Replace(text, @"^(\s*""Enable Waystone Titles""\s*=\s*)true\b", "${1}false", RegexOptions.Multiline);
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoJeiClientConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        text = SetIniValue(text, "hideIngredientsWhenNotSearching", "true");
+        text = SetIniValue(text, "maxRows", "8");
+        text = SetIniValue(text, "maxColumns", "6");
+        text = SetIniValue(text, "smoothScrollingEnabled", "false");
+        text = SetIniValue(text, "bookmarkTooltipPreview", "false");
+        text = SetIniValue(text, "recipeSortingCraftable", "false");
+        text = SetIniValue(text, "searchModAliases", "false");
+        text = SetIniValue(text, "searchIngredientAliases", "false");
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static string SetTomlValue(string text, string key, string value)
+    {
+        var pattern = $@"^(\s*{Regex.Escape(key)}\s*=\s*)[^\r\n]*";
+        return Regex.IsMatch(text, pattern, RegexOptions.Multiline)
+            ? Regex.Replace(text, pattern, $"${{1}}{value}", RegexOptions.Multiline)
+            : text;
+    }
+
+    private static string SetIniValue(string text, string key, string value)
+    {
+        var pattern = $@"^(\s*{Regex.Escape(key)}\s*=\s*)[^\r\n]*";
+        return Regex.IsMatch(text, pattern, RegexOptions.Multiline)
+            ? Regex.Replace(text, pattern, $"${{1}}{value}", RegexOptions.Multiline)
+            : text;
+    }
+
+    private static bool IsReparsePoint(string path) =>
+        File.Exists(path) && File.GetAttributes(path).HasFlag(FileAttributes.ReparsePoint);
+
+    private static JsonObject LoadJsonObjectOrEmpty(string path)
+    {
+        try
+        {
+            return File.Exists(path) && JsonNode.Parse(File.ReadAllText(path)) is JsonObject existing
+                ? existing
+                : new JsonObject();
+        }
+        catch (JsonException)
+        {
+            return new JsonObject();
+        }
+    }
+
+    private static JsonObject GetOrCreateObject(JsonObject parent, string key)
+    {
+        if (parent[key] is JsonObject existing)
+            return existing;
+        var created = new JsonObject();
+        parent[key] = created;
+        return created;
+    }
+
+    private static void WriteJson(string path, JsonObject root) =>
+        WriteAtomicUtf8(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
 
     private static void WriteAtomicUtf8(string path, string content)
     {

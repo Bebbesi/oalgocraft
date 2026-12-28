@@ -104,9 +104,9 @@
                   Content="Garbage collector: G1" Click="GcButton_Click"
                   ToolTip="Java garbage collector for the game. Click to switch. G1 (default): fastest boot, least RAM. ZGC: smoothest, no lag spikes, needs more RAM. Shenandoah: smooth with less RAM; falls back to G1 if your Java lacks it." />
           <CheckBox x:Name="PotatoModeCheckBox" Grid.Row="8" Grid.ColumnSpan="3" Style="{StaticResource OptionCheckBox}"
-                    Content="Potato Mode (Low-End PC / 4 GB RAM)"
+                    Content="Potato Mode (Ultra Low-End / 4 GB RAM)"
                     Checked="PotatoModeCheckBox_Changed" Unchecked="PotatoModeCheckBox_Changed"
-                    ToolTip="Modalità Patata per PC deboli (es. 4 GB RAM / Intel UHD): disabilita shader (Iris), Distant Horizons, AmbientSounds, FancyMenu, ETF/EMF, Better Camera, CrashAssistant, Spark, ServerCore, Realistic Leaves e Falling Leaves; abbassa render distance a 4 e limita la RAM/JVM per restare nei 4 GB. 100% compatibile col server e reversibile." />
+                    ToolTip="Modalità Patata estrema per PC deboli (4 GB RAM / Intel UHD): toglie 17 mod pesanti/estetiche (JourneyMap, FBXSkins, CustomPlayerModels, IPN, Iceberg, Almanac, AmbientSounds, FancyMenu, Iris, DH, ETF/EMF, Better Camera, CrashAssistant, Spark, ServerCore); spegne Flywheel, Sound Physics, Subtle Effects, Particle Core, animazioni, skin 3D, cielo/nuvole/pioggia, foglie realistiche, Vosk e lista JEI di default; imposta render/sim distance 2, 854x480, 30 FPS max e JVM ultra-leggera (-Xmx2176M). 100% compatibile col server e reversibile." />
 
           <Button x:Name="PlayButton" Grid.ColumnSpan="3" Style="{StaticResource TitleButton}"
                   MinHeight="54" FontSize="20" Content="Play" IsDefault="True" Click="PlayButton_Click" />
