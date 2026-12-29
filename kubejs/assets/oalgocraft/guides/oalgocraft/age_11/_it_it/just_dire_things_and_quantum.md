@@ -61,6 +61,16 @@ item_ids:
   - quantum_quarry:snow_globe
   - quantum_quarry:magic_snow_globe
   - quantum_quarry:biome_marker
+  - nuclearcraftneohaul:quantum_computer_controller
+  - nuclearcraftneohaul:quantum_computer_qubit
+  - nuclearcraftneohaul:quantum_computer_connector
+  - nuclearcraftneohaul:quantum_computer_port
+  - nuclearcraftneohaul:quantum_computer_code_generator_qasm
+  - nuclearcraftneohaul:quantum_computer_code_generator_qiskit
+  - nuclearcraftneohaul:fission_computer_port
+  - nuclearcraftneohaul:turbine_computer_port
+  - nuclearcraftneohaul:heat_exchanger_computer_port
+  - nuclearcraftneohaul:machine_computer_port
 ---
 
 # 4b. Just Dire Things, Entangled e Quantum Quarry
@@ -105,4 +115,20 @@ Sali lungo quattro gradi di trasmutazione affiancando i blocchi base ai blocchi 
   <ItemIcon id="entangled:item" />
   <ItemIcon id="quantum_quarry:quarry" />
   <ItemIcon id="quantum_quarry:magic_snow_globe" />
+</ItemGrid>
+
+## Computer Quantico NuclearCraft e Telemetria Reattori
+
+L'**Età 11** sblocca inoltre il **Computer Quantico** programmabile di **NuclearCraft: Neohaul** e le porte di telemetria ComputerCraft per i tuoi reattori:
+
+- **Multiblocco a Circuiti Quantici:** assembla un **<ItemLink id="nuclearcraftneohaul:quantum_computer_controller" />** collegato a registri **<ItemLink id="nuclearcraftneohaul:quantum_computer_qubit" />**, ponti **<ItemLink id="nuclearcraftneohaul:quantum_computer_connector" />** e porte logiche quantistiche (come Hadamard **<ItemLink id="nuclearcraftneohaul:quantum_computer_h" />** e CNOT **<ItemLink id="nuclearcraftneohaul:quantum_computer_cx" />**) per eseguire veri circuiti quantici nel mondo.
+- **Controllo Lua ed Esportazione Codice:** collega una **<ItemLink id="nuclearcraftneohaul:quantum_computer_port" />** agli script ComputerCraft, oppure aggiungi un **<ItemLink id="nuclearcraftneohaul:quantum_computer_code_generator_qasm" />** o un **<ItemLink id="nuclearcraftneohaul:quantum_computer_code_generator_qiskit" />** per esportare il circuito in OpenQASM o Qiskit!
+- **Telemetria Nucleare Automatizzata:** potenzia i multiblocchi NuclearCraft dell'Età 10 con **<ItemLink id="nuclearcraftneohaul:fission_computer_port" />**, **<ItemLink id="nuclearcraftneohaul:turbine_computer_port" />**, **<ItemLink id="nuclearcraftneohaul:heat_exchanger_computer_port" />** e **<ItemLink id="nuclearcraftneohaul:machine_computer_port" />** per gestire calore, rotazione e arresti d'emergenza SCRAM in automatico via Lua.
+
+<ItemGrid>
+  <ItemIcon id="nuclearcraftneohaul:quantum_computer_controller" />
+  <ItemIcon id="nuclearcraftneohaul:quantum_computer_qubit" />
+  <ItemIcon id="nuclearcraftneohaul:quantum_computer_port" />
+  <ItemIcon id="nuclearcraftneohaul:fission_computer_port" />
+  <ItemIcon id="nuclearcraftneohaul:turbine_computer_port" />
 </ItemGrid>

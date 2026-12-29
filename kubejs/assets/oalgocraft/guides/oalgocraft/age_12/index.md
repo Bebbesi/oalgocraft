@@ -32,11 +32,14 @@ item_ids:
   <ItemIcon id="dysoncubeproject:em_railejector_controller" />
   <ItemIcon id="dysoncubeproject:ray_receiver_controller" />
   <ItemIcon id="ccdysoncube:dyson_data_connector" />
+  <ItemIcon id="celestech:rocket_shipyard" />
+  <ItemIcon id="celestech:supernova_chamber" />
+  <ItemIcon id="celestech:neural_visor" />
 </ItemGrid>
 
 - **Interplanetary Ad Astra (Age 12):** Tier 2, 3, and 4 rockets, Ostrum, Calorite, Netherite Space Suit, Jet Suit, Cryo Freezer, and **Mars, Venus, Mercury, and Glacio** (plus all four orbits).
 - **Quantum AE2 & Late Tech:** ExtendedAE (+Plus), Advanced AE (**+ AdvancedAE Addon**), Applied Mekanistics, AE2 OmniCells, AE2LT, Chemical DISK/Cell upgrades (**AE2 MEGA Things** & **AE2 Extras**), and Mekanism Extras.
-- **Orbital Megastructures:** **Dyson Cube Project** & **CC: Dyson Cube Program** — launch Solar Sails and Beams into orbit, beam stellar energy to Ray Receivers, and track Dyson Swarm telemetry in Lua!
+- **Orbital Megastructures & Astrophysics:** **Dyson Cube Project** & **CC: Dyson Cube Program** (launch Solar Sails and Beams into orbit, beam stellar energy to Ray Receivers, and track Dyson Swarm telemetry in Lua) plus **CelesTech** (orbital Rocket Shipyard & automated mining rockets, star/nebula harvesters, energy & cryogenic machines, cybernetic neural implants & Neural Visors, Supernova Chamber, and in-game Holotablet Wiki & Mission Tablets).
 - **Dimensions & Boss Mods:** **Eternal Starlight** and Bosses of Mass Destruction.
 
 ### New Optional Branches
@@ -54,6 +57,7 @@ item_ids:
 | [3. Planetary Surveys (Mandatory!)](03_planetary_surveys.md) | 4 alien planets + orbits | **Mars, Venus, Mercury, Glacio** (mandatory!) + 4 orbital stations (optional) |
 | [4. Eternal Starlight](04_eternal_starlight.md) | Starlit dimension | Orb of Prophecy, portal, 4x Starlit Diamonds, Starlight Flowers |
 | [4b. Dyson Sphere Program](dyson_sphere_program.md) | Orbital solar megastructure | EM Rail Ejector, Solar Sails, Ray Receiver, CC Dyson Data Connector |
+| [4c. CelesTech](celestech.md) | Orbital shipyard, stars & implants | Rocket Shipyard, Star Radar, Nebula Condenser, Neural Visor, Supernova Chamber |
 | [5. Quantum AE2 & Starlight Golem](05_quantum_ae2_and_sun_spirit.md) | Autocrafting & boss trial | Quantum Alloy, Extended/Advanced AE2, Golem Forge & Starlight Golem |
 | [6. Cosmic Relic & Next Age](06_relic_and_next_age.md) | Chapter seal & prep | Cosmic Relic (kept — 12/16!), Age 13 unlock & Divine checklist |
 

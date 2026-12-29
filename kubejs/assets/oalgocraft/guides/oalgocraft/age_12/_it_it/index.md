@@ -32,11 +32,14 @@ item_ids:
   <ItemIcon id="dysoncubeproject:em_railejector_controller" />
   <ItemIcon id="dysoncubeproject:ray_receiver_controller" />
   <ItemIcon id="ccdysoncube:dyson_data_connector" />
+  <ItemIcon id="celestech:rocket_shipyard" />
+  <ItemIcon id="celestech:supernova_chamber" />
+  <ItemIcon id="celestech:neural_visor" />
 </ItemGrid>
 
 - **Ad Astra Interplanetaria (Età 12):** razzi di livello 2, 3 e 4, Ostrum, Calorite, Tuta Spaziale in Netherite, Jet Suit, Criocongelatore e i pianeti **Marte, Venere, Mercurio e Glacio** (più le relative orbite).
 - **AE2 Quantico e Tech Avanzata:** ExtendedAE (+Plus), Advanced AE (**+ AdvancedAE Addon**), Applied Mekanistics, AE2 OmniCells, AE2LT, dischi e celle Chimiche (**AE2 MEGA Things** e **AE2 Extras**) e Mekanism Extras.
-- **Megastrutture Orbitali:** **Dyson Cube Project** e **CC: Dyson Cube Program** — lancia Vele Solari e Travi in orbita, raccogli energia stellare con i Ricevitori di Raggi e monitora lo sciame Dyson via Lua!
+- **Megastrutture Orbitali e Astrofisica:** **Dyson Cube Project** e **CC: Dyson Cube Program** (lancia Vele Solari e Travi in orbita, raccogli energia stellare con i Ricevitori di Raggi e monitora lo sciame Dyson via Lua) insieme a **CelesTech** (Cantiere Navale Orbitale e razzi automatici, raccoglitori stellari e nebulari, macchinari energetici e criogenici, impianti neurali cibernetici e Visori Neurali, Camera di Supernova, oltre a Holotablet Wiki e Tablet Missione in gioco).
 - **Dimensioni e Boss:** **Eternal Starlight** e Bosses of Mass Destruction.
 
 ### Nuovi rami facoltativi
@@ -54,6 +57,7 @@ item_ids:
 | [3. Rilievi Planetari (Obbligatori!)](03_planetary_surveys.md) | 4 pianeti alieni e orbite | **Marte, Venere, Mercurio, Glacio** (obbligatori!) + 4 orbite facoltative |
 | [4. Regno di Eternal Starlight](04_eternal_starlight.md) | Dimensione stellare | Sfera della Profezia, portale, 4 Diamanti Stellati, Fiori Stellari |
 | [4b. Programma Sfera di Dyson](dyson_sphere_program.md) | Megastruttura solare orbitale | Eiettore EM, Vele Solari, Ricevitore di Raggi, Connettore Dati CC |
+| [4c. CelesTech](celestech.md) | Cantiere orbitale, stelle e impianti | Cantiere Razzi, Radar Stellare, Condensatore Nebulare, Visore Neurale, Camera di Supernova |
 | [5. AE2 Quantico e Golem di Luce Stellare](05_quantum_ae2_and_sun_spirit.md) | Autocrafting e boss | Lega Quantica, Extended/Advanced AE2, Forgia del Golem |
 | [6. Reliquia e Prossima Età](06_relic_and_next_age.md) | Sigillo e preparazione | Reliquia Cosmica (conservata — 12/16!), sblocco Età 13 e scorte divine |
 

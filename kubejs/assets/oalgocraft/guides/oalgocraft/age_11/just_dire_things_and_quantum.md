@@ -61,6 +61,16 @@ item_ids:
   - quantum_quarry:snow_globe
   - quantum_quarry:magic_snow_globe
   - quantum_quarry:biome_marker
+  - nuclearcraftneohaul:quantum_computer_controller
+  - nuclearcraftneohaul:quantum_computer_qubit
+  - nuclearcraftneohaul:quantum_computer_connector
+  - nuclearcraftneohaul:quantum_computer_port
+  - nuclearcraftneohaul:quantum_computer_code_generator_qasm
+  - nuclearcraftneohaul:quantum_computer_code_generator_qiskit
+  - nuclearcraftneohaul:fission_computer_port
+  - nuclearcraftneohaul:turbine_computer_port
+  - nuclearcraftneohaul:heat_exchanger_computer_port
+  - nuclearcraftneohaul:machine_computer_port
 ---
 
 # 4b. Just Dire Things, Entangled & Quantum Quarry
@@ -105,4 +115,20 @@ Climb four transmutation tiers by placing target blocks beside living Goo blocks
   <ItemIcon id="entangled:item" />
   <ItemIcon id="quantum_quarry:quarry" />
   <ItemIcon id="quantum_quarry:magic_snow_globe" />
+</ItemGrid>
+
+## NuclearCraft Quantum Computer & Reactor Telemetry
+
+**Age 11** also unlocks **NuclearCraft: Neohaul's** programmable **Quantum Computer** and ComputerCraft reactor telemetry ports:
+
+- **Quantum Circuit Multiblock:** Assemble a **<ItemLink id="nuclearcraftneohaul:quantum_computer_controller" />** linked with **<ItemLink id="nuclearcraftneohaul:quantum_computer_qubit" />** registers, **<ItemLink id="nuclearcraftneohaul:quantum_computer_connector" />** bridges, and quantum logic gate blocks (such as Hadamard **<ItemLink id="nuclearcraftneohaul:quantum_computer_h" />** and CNOT **<ItemLink id="nuclearcraftneohaul:quantum_computer_cx" />**) to run live quantum circuits in-world.
+- **Lua Control & Code Export:** Attach a **<ItemLink id="nuclearcraftneohaul:quantum_computer_port" />** for ComputerCraft scripts, or place a **<ItemLink id="nuclearcraftneohaul:quantum_computer_code_generator_qasm" />** or **<ItemLink id="nuclearcraftneohaul:quantum_computer_code_generator_qiskit" />** to export your circuit directly as OpenQASM or Qiskit code!
+- **Automated Nuclear Telemetry:** Upgrade your Age 10 NuclearCraft multiblocks with **<ItemLink id="nuclearcraftneohaul:fission_computer_port" />**, **<ItemLink id="nuclearcraftneohaul:turbine_computer_port" />**, **<ItemLink id="nuclearcraftneohaul:heat_exchanger_computer_port" />**, and **<ItemLink id="nuclearcraftneohaul:machine_computer_port" />** blocks so ComputerCraft monitors can regulate heat, spin, and emergency SCRAMs automatically.
+
+<ItemGrid>
+  <ItemIcon id="nuclearcraftneohaul:quantum_computer_controller" />
+  <ItemIcon id="nuclearcraftneohaul:quantum_computer_qubit" />
+  <ItemIcon id="nuclearcraftneohaul:quantum_computer_port" />
+  <ItemIcon id="nuclearcraftneohaul:fission_computer_port" />
+  <ItemIcon id="nuclearcraftneohaul:turbine_computer_port" />
 </ItemGrid>
