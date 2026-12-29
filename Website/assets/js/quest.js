@@ -18,6 +18,7 @@
       case "item": return el("li", null, ["Have in your inventory ", OC.chip(t.item, t.count)]);
       case "kill": return el("li", null, ["Kill ", el("strong", {text: OC.entityName(t.entity)}), t.count > 1 ? " ×" + t.count : null]);
       case "dimension": return el("li", null, ["Enter ", OC.dimLink(t.dimension)]);
+      case "observation": return el("li", null, t.title || ["Observe ", OC.chip(t.target)]);
       case "checkmark": return el("li", null, "Tick the box in the book");
       default: return el("li", {text: t.type});
     }
@@ -41,6 +42,8 @@
       if (t.item) parts.push(OC.itemName(t.item), t.item);
       if (t.entity) parts.push(OC.entityName(t.entity), t.entity);
       if (t.dimension) parts.push(OC.dimension(t.dimension).name);
+      if (t.target) parts.push(OC.itemName(t.target), t.target);
+      if (t.title) parts.push(t.title);
     });
     q.rewards.forEach(function (r) { if (r.item) parts.push(OC.itemName(r.item), r.item); });
     return norm(parts.join(" "));

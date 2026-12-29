@@ -44,12 +44,12 @@
     'c:dusts/lead': { canonical: 'mekanism:dust_lead', items: ['mekanism:dust_lead', 'immersiveengineering:dust_lead'] },
 
     // --- Silver ---
-    'c:raw_materials/silver': { canonical: 'iceandfire:raw_silver', items: ['iceandfire:raw_silver', 'eidolon_repraised:raw_silver', 'immersiveengineering:raw_silver', 'occultism:raw_silver'] },
-    'c:ingots/silver': { canonical: 'iceandfire:silver_ingot', items: ['iceandfire:silver_ingot', 'eidolon_repraised:silver_ingot', 'immersiveengineering:ingot_silver', 'magistuarmory:silver_ingot', 'moremekanismprocessing:silver_ingot', 'occultism:silver_ingot'] },
-    'c:nuggets/silver': { canonical: 'iceandfire:silver_nugget', items: ['iceandfire:silver_nugget', 'eidolon_repraised:silver_nugget', 'immersiveengineering:nugget_silver', 'moremekanismprocessing:silver_nugget', 'occultism:silver_nugget'] },
-    'c:storage_blocks/silver': { canonical: 'iceandfire:silver_block', items: ['iceandfire:silver_block', 'eidolon_repraised:silver_block', 'immersiveengineering:storage_silver', 'occultism:silver_block'] },
-    'c:storage_blocks/raw_silver': { canonical: 'iceandfire:raw_silver_block', items: ['iceandfire:raw_silver_block', 'eidolon_repraised:raw_silver_block', 'immersiveengineering:raw_block_silver', 'occultism:raw_silver_block'] },
-    'c:dusts/silver': { canonical: 'immersiveengineering:dust_silver', items: ['immersiveengineering:dust_silver', 'moremekanismprocessing:dust_silver', 'occultism:silver_dust'] },
+    'c:raw_materials/silver': { canonical: 'iceandfire:raw_silver', items: ['iceandfire:raw_silver', 'eidolon_repraised:raw_silver', 'immersiveengineering:raw_silver', 'mekmm:raw_silver', 'occultism:raw_silver'] },
+    'c:ingots/silver': { canonical: 'iceandfire:silver_ingot', items: ['iceandfire:silver_ingot', 'eidolon_repraised:silver_ingot', 'immersiveengineering:ingot_silver', 'magistuarmory:silver_ingot', 'mekmm:ingot_silver', 'moremekanismprocessing:silver_ingot', 'occultism:silver_ingot'] },
+    'c:nuggets/silver': { canonical: 'iceandfire:silver_nugget', items: ['iceandfire:silver_nugget', 'eidolon_repraised:silver_nugget', 'immersiveengineering:nugget_silver', 'mekmm:nugget_silver', 'moremekanismprocessing:silver_nugget', 'occultism:silver_nugget'] },
+    'c:storage_blocks/silver': { canonical: 'iceandfire:silver_block', items: ['iceandfire:silver_block', 'eidolon_repraised:silver_block', 'immersiveengineering:storage_silver', 'mekmm:block_silver', 'occultism:silver_block'] },
+    'c:storage_blocks/raw_silver': { canonical: 'iceandfire:raw_silver_block', items: ['iceandfire:raw_silver_block', 'eidolon_repraised:raw_silver_block', 'immersiveengineering:raw_block_silver', 'mekmm:block_raw_silver', 'occultism:raw_silver_block'] },
+    'c:dusts/silver': { canonical: 'immersiveengineering:dust_silver', items: ['immersiveengineering:dust_silver', 'mekmm:dust_silver', 'moremekanismprocessing:dust_silver', 'occultism:silver_dust'] },
 
     // --- Steel ---
     'c:ingots/steel': { canonical: 'mekanism:ingot_steel', items: ['mekanism:ingot_steel', 'ad_astra:steel_ingot', 'createnuclear:steel_ingot', 'immersiveengineering:ingot_steel', 'magistuarmory:steel_ingot', 'oritech:steel_ingot', 'tconstruct:steel_ingot'] },
@@ -133,7 +133,7 @@
     'c:nuggets/copper': { canonical: 'minecraft:copper_nugget', items: ['minecraft:copper_nugget', 'create:copper_nugget', 'iceandfire:copper_nugget', 'immersiveengineering:nugget_copper', 'malum:copper_nugget', 'pneumaticcraft:copper_nugget', 'spelunkery:copper_nugget', 'tconstruct:copper_nugget'] },
     'c:plates/copper': { canonical: 'create:copper_sheet', items: ['create:copper_sheet', 'immersiveengineering:plate_copper'] },
     'c:rods/copper': { canonical: 'immersiveposts:stick_copper', items: ['immersiveposts:stick_copper', 'createaddition:copper_rod'] },
-    'c:dusts/copper': { canonical: 'immersiveengineering:dust_copper', items: ['immersiveengineering:dust_copper', 'enderio:powdered_copper', 'mekanism:dust_copper', 'occultism:copper_dust', 'oritech:copper_dust'] },
+    'c:dusts/copper': { canonical: 'immersiveengineering:dust_copper', items: ['immersiveengineering:dust_copper', 'appgen:copper_dust', 'enderio:powdered_copper', 'mekanism:dust_copper', 'occultism:copper_dust', 'oritech:copper_dust'] },
 
     'c:plates/iron': { canonical: 'create:iron_sheet', items: ['create:iron_sheet', 'ad_astra:iron_plate', 'immersiveengineering:plate_iron'] },
     'c:rods/iron': { canonical: 'immersiveengineering:stick_iron', items: ['immersiveengineering:stick_iron', 'ad_astra:iron_rod', 'createaddition:iron_rod'] },
@@ -142,10 +142,10 @@
 
     'c:plates/gold': { canonical: 'create:golden_sheet', items: ['create:golden_sheet', 'immersiveengineering:plate_gold'] },
     'c:rods/gold': { canonical: 'immersiveposts:stick_gold', items: ['immersiveposts:stick_gold', 'createaddition:gold_rod'] },
-    'c:dusts/gold': { canonical: 'immersiveengineering:dust_gold', items: ['immersiveengineering:dust_gold', 'enderio:powdered_gold', 'mekanism:dust_gold', 'occultism:gold_dust', 'oritech:gold_dust'] },
+    'c:dusts/gold': { canonical: 'immersiveengineering:dust_gold', items: ['immersiveengineering:dust_gold', 'appgen:gold_dust', 'enderio:powdered_gold', 'mekanism:dust_gold', 'occultism:gold_dust', 'oritech:gold_dust'] },
 
     'c:nuggets/netherite': { canonical: 'tconstruct:netherite_nugget', items: ['tconstruct:netherite_nugget', 'createdeco:netherite_nugget', 'immersiveengineering:nugget_netherite'] },
-    'c:dusts/netherite': { canonical: 'mekanism:dust_netherite', items: ['mekanism:dust_netherite', 'occultism:netherite_dust'] },
+    'c:dusts/netherite': { canonical: 'mekanism:dust_netherite', items: ['mekanism:dust_netherite', 'appgen:netherite_dust', 'occultism:netherite_dust'] },
 
     // --- Mineral Dusts ---
     'c:dusts/amethyst': { canonical: 'moremekanismprocessing:dust_amethyst', items: ['moremekanismprocessing:dust_amethyst', 'occultism:amethyst_dust'] },
@@ -158,7 +158,7 @@
     'c:dusts/salt': { canonical: 'expandeddelight:salt', items: ['expandeddelight:salt', 'createfood:salt', 'culturaldelights:salt', 'garnished:crushed_salt', 'immersivetechnology:salt', 'meadow:alpine_salt', 'mekanism:salt', 'spelunkery:salt'] },
     'c:dusts/saltpeter': { canonical: 'spelunkery:saltpeter', items: ['spelunkery:saltpeter', 'eternal_starlight:saltpeter_powder', 'immersiveengineering:dust_saltpeter'] },
     'c:dusts/sulfur': { canonical: 'spelunkery:sulfur', items: ['spelunkery:sulfur', 'alexscaves:sulfur_dust', 'eidolon_repraised:sulfur', 'immersiveengineering:dust_sulfur', 'mekanism:dust_sulfur'] },
-    'c:storage_blocks/charcoal': { canonical: 'quark:charcoal_block', items: ['quark:charcoal_block', 'mekanism:block_charcoal'] },
+    'c:storage_blocks/charcoal': { canonical: 'quark:charcoal_block', items: ['quark:charcoal_block', 'justdirethings:charcoal', 'mekanism:block_charcoal'] },
     'c:storage_blocks/saltpeter': { canonical: 'spelunkery:saltpeter_block', items: ['spelunkery:saltpeter_block', 'eternal_starlight:saltpeter_block'] }
   };
 

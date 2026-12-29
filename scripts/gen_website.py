@@ -69,6 +69,13 @@ TAG_NAMES = {
 # Items whose name is not under item.<ns>.<path>: the Nourished guide is a Modonomicon book named by its book key.
 NAME_KEYS = {"nourished:nourished_book": "book.nourished.nourished_guide.name"}
 
+# Explicit English display names for items whose mod constructs names dynamically or outside en_us.json.
+NAME_FALLBACKS = {
+    "mts:mts.jerrycan": "Jerrycan",
+    "mts:mts.vehiclebench": "Drafting Bench",
+    "tacz:ammo_box": "Ammo Box",
+}
+
 # Display names of the dimensions in ages.json. The six OalgoCraft ones come from documentation/DIMENSIONS.md.
 DIMENSION_NAMES = {
     "minecraft:overworld": "Overworld",
@@ -101,6 +108,15 @@ DIMENSION_NAMES = {
     "compactmachines:compact_world": "Compact Machines",
     "ae2:spatial_storage": "AE2 Spatial Storage",
     "wcwt:practice": "Wireless Practice Room",
+    "creatingspace:earth_orbit": "Earth Orbit (Creating Space)",
+    "creatingspace:the_moon": "The Moon (Creating Space)",
+    "creatingspace:moon_orbit": "Moon Orbit (Creating Space)",
+    "creatingspace:mars": "Mars (Creating Space)",
+    "creatingspace:mars_orbit": "Mars Orbit (Creating Space)",
+    "creatingspace:venus": "Venus (Creating Space)",
+    "quantum_quarry:overworld_dimension_mock": "Quantum Quarry (Overworld)",
+    "quantum_quarry:nether_dimension_mock": "Quantum Quarry (Nether)",
+    "quantum_quarry:end_dimension_mock": "Quantum Quarry (End)",
     "oalgocraft:age07": "The Alchemist's Reach",
     "oalgocraft:age09": "The Voltaic Wastes",
     "oalgocraft:age13": "The Celestial Realm",
@@ -112,6 +128,8 @@ DIMENSION_NAMES = {
 # Mods shipped outside the legacy 1.21.1/port lock files whose side is known explicitly.
 SIDE_OVERRIDES = {
     "aeronautics_bundled": "both",
+    "beb": "client",
+    "crash_assistant": "client",
     "gpucraft": "server",
     "fastbench": "both",
     "sable": "both",
@@ -183,8 +201,8 @@ RECIPE_STUB = r"""
 const vm = require('vm'), fs = require('fs');
 const out = {shaped: [], shapeless: []};
 const event = {
-  shaped: (output, pattern, key) => { out.shaped.push({output, pattern, key}); return {}; },
-  shapeless: (output, ingredients) => { out.shapeless.push({output, ingredients}); return {}; },
+  shaped: (output, pattern, key) => { out.shaped.push({output, pattern, key}); return {id: () => ({})}; },
+  shapeless: (output, ingredients) => { out.shapeless.push({output, ingredients}); return {id: () => ({})}; },
 };
 const loaded = new Set((process.env.OC_SHIPPED || '').split(','));
 const ctx = {ServerEvents: {recipes: cb => cb(event), tags: () => {}}, console,
@@ -300,19 +318,39 @@ class Names:
                         except zipfile.BadZipFile:
                             continue
 
-    def item(self, ident: str) -> dict:
+    def _resolve_item_name(self, ident: str) -> str | None:
         if ident in TAG_NAMES:
-            return {"name": TAG_NAMES[ident]}
+            return TAG_NAMES[ident]
+        if ident in NAME_FALLBACKS:
+            return NAME_FALLBACKS[ident]
         ns, path = ident.split(":", 1)
-        for key in [f"item.{ns}.{path}", f"block.{ns}.{path}"] + ([NAME_KEYS[ident]] if ident in NAME_KEYS else []):
-            if key in self.en:
-                return {"name": self.en[key]}
+        for key in (
+            f"item.{ns}.{path}",
+            f"block.{ns}.{path}",
+            f"{ns}.item.{path}",
+            f"{ns}.block.{path}",
+            NAME_KEYS.get(ident, ""),
+        ):
+            if key and key in self.en:
+                return self.en[key]
+        if ns == "storagedrawers":
+            for suffix in ("full_drawers_1", "full_drawers_2", "full_drawers_4",
+                           "half_drawers_1", "half_drawers_2", "half_drawers_4", "trim"):
+                if path.endswith("_" + suffix):
+                    mat = path[: -(len(suffix) + 1)]
+                    mkey, tkey = f"block.storagedrawers.mat.{mat}", f"block.storagedrawers.type.{suffix}"
+                    if mkey in self.en and tkey in self.en:
+                        return self.en[tkey].replace("%s", self.en[mkey])
+        return None
+
+    def item(self, ident: str) -> dict:
+        name = self._resolve_item_name(ident)
+        if name is not None:
+            return {"name": name}
         fail(f"no name for item {ident}")
 
     def has_item(self, ident: str) -> bool:
-        ns, path = ident.split(":", 1)
-        keys = [f"item.{ns}.{path}", f"block.{ns}.{path}", NAME_KEYS.get(ident, "")]
-        return any(k in self.en for k in keys)
+        return self._resolve_item_name(ident) is not None
 
     def entity(self, ident: str) -> dict:
         ns, path = ident.split(":", 1)
@@ -656,6 +694,13 @@ def main() -> None:
                     entity_ids.add(t["entity"])
                 elif t["type"] == "dimension":
                     task["dimension"] = t["dimension"]
+                elif t["type"] == "observation":
+                    task["observe"] = t.get("observe", "block")
+                    task["target"] = t["target"]
+                    if t.get("title"):
+                        task["title"] = t["title"]
+                    if names.has_item(t["target"]):
+                        item_ids.add(t["target"])
                 elif t["type"] != "checkmark":
                     fail(f"unknown task type {t['type']}")
                 tasks.append(task)

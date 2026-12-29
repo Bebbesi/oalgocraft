@@ -55,22 +55,28 @@
     // --- Silver (canonical: iceandfire, dust/plate: immersiveengineering) ---
     'eidolon_repraised:raw_silver': 'iceandfire:raw_silver',
     'immersiveengineering:raw_silver': 'iceandfire:raw_silver',
+    'mekmm:raw_silver': 'iceandfire:raw_silver',
     'occultism:raw_silver': 'iceandfire:raw_silver',
     'eidolon_repraised:silver_ingot': 'iceandfire:silver_ingot',
     'immersiveengineering:ingot_silver': 'iceandfire:silver_ingot',
     'magistuarmory:silver_ingot': 'iceandfire:silver_ingot',
+    'mekmm:ingot_silver': 'iceandfire:silver_ingot',
     'moremekanismprocessing:silver_ingot': 'iceandfire:silver_ingot',
     'occultism:silver_ingot': 'iceandfire:silver_ingot',
     'eidolon_repraised:silver_nugget': 'iceandfire:silver_nugget',
     'immersiveengineering:nugget_silver': 'iceandfire:silver_nugget',
+    'mekmm:nugget_silver': 'iceandfire:silver_nugget',
     'moremekanismprocessing:silver_nugget': 'iceandfire:silver_nugget',
     'occultism:silver_nugget': 'iceandfire:silver_nugget',
     'eidolon_repraised:silver_block': 'iceandfire:silver_block',
     'immersiveengineering:storage_silver': 'iceandfire:silver_block',
+    'mekmm:block_silver': 'iceandfire:silver_block',
     'occultism:silver_block': 'iceandfire:silver_block',
     'eidolon_repraised:raw_silver_block': 'iceandfire:raw_silver_block',
     'immersiveengineering:raw_block_silver': 'iceandfire:raw_silver_block',
+    'mekmm:block_raw_silver': 'iceandfire:raw_silver_block',
     'occultism:raw_silver_block': 'iceandfire:raw_silver_block',
+    'mekmm:dust_silver': 'immersiveengineering:dust_silver',
     'moremekanismprocessing:dust_silver': 'immersiveengineering:dust_silver',
     'occultism:silver_dust': 'immersiveengineering:dust_silver',
 
@@ -217,6 +223,7 @@
     'tconstruct:copper_nugget': 'minecraft:copper_nugget',
     'immersiveengineering:plate_copper': 'create:copper_sheet',
     'createaddition:copper_rod': 'immersiveposts:stick_copper',
+    'appgen:copper_dust': 'immersiveengineering:dust_copper',
     'enderio:powdered_copper': 'immersiveengineering:dust_copper',
     'mekanism:dust_copper': 'immersiveengineering:dust_copper',
     'occultism:copper_dust': 'immersiveengineering:dust_copper',
@@ -234,6 +241,7 @@
 
     'immersiveengineering:plate_gold': 'create:golden_sheet',
     'createaddition:gold_rod': 'immersiveposts:stick_gold',
+    'appgen:gold_dust': 'immersiveengineering:dust_gold',
     'enderio:powdered_gold': 'immersiveengineering:dust_gold',
     'mekanism:dust_gold': 'immersiveengineering:dust_gold',
     'occultism:gold_dust': 'immersiveengineering:dust_gold',
@@ -241,6 +249,7 @@
 
     'createdeco:netherite_nugget': 'tconstruct:netherite_nugget',
     'immersiveengineering:nugget_netherite': 'tconstruct:netherite_nugget',
+    'appgen:netherite_dust': 'mekanism:dust_netherite',
     'occultism:netherite_dust': 'mekanism:dust_netherite',
 
     // --- Mineral Dusts ---
@@ -273,6 +282,7 @@
     'eidolon_repraised:sulfur': 'spelunkery:sulfur',
     'immersiveengineering:dust_sulfur': 'spelunkery:sulfur',
     'mekanism:dust_sulfur': 'spelunkery:sulfur',
+    'justdirethings:charcoal': 'quark:charcoal_block',
     'mekanism:block_charcoal': 'quark:charcoal_block',
     'eternal_starlight:saltpeter_block': 'spelunkery:saltpeter_block'
   };

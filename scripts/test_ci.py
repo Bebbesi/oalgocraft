@@ -885,6 +885,28 @@ class ValidatorHardeningTests(unittest.TestCase):
                 ages, _ = gen_unify.load(reg_dir)
             self.assertEqual(ages["mod:ingot"], 3)
 
+    def test_k30_compat_and_unification_regressions(self):
+        root = Path(__file__).resolve().parent.parent
+        compat = (root / "kubejs" / "server_scripts" / "k30_compat.js").read_text(encoding="utf-8")
+        # Dev exploit recipes removed
+        self.assertIn("event.remove({ id: 'polyeng:test_diamonds' })", compat)
+        self.assertIn("event.remove({ id: 'polyeng:test_emeralds' })", compat)
+        # Re-authored collision fixes preserve original recipe IDs
+        self.assertIn(".id('jdte:basic_fluid_receiver')", compat)
+        self.assertIn(".id('securitycraft:reinforced_deepslate_tiles')", compat)
+        self.assertIn(".id('create_ae2recipes:cutting/cable_anchor')", compat)
+        # K30 unified items present in both unify_recipes.js and unify_loot.js
+        ur = (root / "kubejs" / "server_scripts" / "unify_recipes.js").read_text(encoding="utf-8")
+        ul = (root / "kubejs" / "server_scripts" / "unify_loot.js").read_text(encoding="utf-8")
+        for item_id in (
+            "appgen:copper_dust", "appgen:gold_dust", "appgen:netherite_dust",
+            "mekmm:raw_silver", "mekmm:ingot_silver", "mekmm:nugget_silver",
+            "mekmm:block_silver", "mekmm:block_raw_silver", "mekmm:dust_silver",
+            "justdirethings:charcoal",
+        ):
+            self.assertIn(f"'{item_id}'", ur)
+            self.assertIn(f"'{item_id}'", ul)
+
 
 if __name__ == "__main__":
     unittest.main()
