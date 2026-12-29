@@ -16184,6 +16184,23 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_live_crash_triage_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar",
+        "FarmersDelight-Suite-26.4.jar",
+        "mowziesmobs-26.4-1.8.2.jar",
+        "sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
