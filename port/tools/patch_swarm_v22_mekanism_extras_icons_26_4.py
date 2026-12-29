@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Idempotent asset/model patcher for Mekanism-Suite-26.4.jar icon & transmitter fixes.
 
-Fixes six MC 26.4 / NeoForge 26.4 asset regressions across Mekanism-Suite:
+Fixes eight MC 26.4 / NeoForge 26.4 asset regressions across Mekanism-Suite:
   1. Mekanism Extras upgrades (3 textures):
      Mekanism 10.8.0's ComponentItemModel resolves upgrade textures at
      `assets/<ns>/textures/item/upgrade/<id>.png`, while Mekanism Extras only
@@ -28,6 +28,20 @@ Fixes six MC 26.4 / NeoForge 26.4 asset regressions across Mekanism-Suite:
   6. Mekanistic Routers MC 26.4 item definitions (4 JSONs):
      Adds missing `assets/mekanisticrouters/items/<id>.json` for all 4 registered
      items using `modularrouters:module_tint` on layer1 to match Modular Routers 26.4.
+  7. Mekanism Extras transmitter GUI decorator sprites (12 textures):
+     Mekanism 10.8's TransmitterTypeDecorator calls GuiGraphicsExtractor.blitSprite
+     with `mekanism:transmitter_icon/<path>`, resolving to
+     `assets/mekanism/textures/gui/sprites/transmitter_icon/<path>.png` on the GUI
+     atlas. Mekanism Extras shipped those 12 badges at legacy
+     `assets/mekanism/gui/icons/<path>.png`, causing AtlasIds.GUI to silently return
+     an opaque 16x16 magenta/black missingno sprite over every cable, pressurized
+     tube, and thermodynamic conductor slot in JEI, inventory, and hotbar.
+     Copies all 12 badges into `assets/mekanism/textures/gui/sprites/transmitter_icon/`.
+  8. Mekanism More Machine GUI textures missing `textures/` prefix (6 textures):
+     ConnectListButton, GuiWirelessChargingStation, and GuiWirelessTransmissionStation
+     resolve `mekanism:textures/gui/{button,gauge,switch}/*.png`, while the bundled
+     files sat at `assets/mekanism/gui/{button,gauge,switch}/*.png`.
+     Copies all 6 PNGs into `assets/mekanism/textures/gui/`.
 
 Preserves all existing classes and prior Mekanism-Suite patches untouched.
 """
@@ -131,6 +145,21 @@ MEKANISTIC_ROUTERS_ITEMS: Tuple[str, ...] = (
     "chemical_upgrade",
 )
 
+TRANSMITTER_ICON_KINDS: Tuple[str, ...] = (
+    "universal_cable",
+    "pressurized_tube",
+    "thermodynamic_conductor",
+)
+
+MEKMM_GUI_TEXTURES: Tuple[str, ...] = (
+    "button/config.png",
+    "button/lists_holder.png",
+    "gauge/tiny.png",
+    "switch/curios.png",
+    "switch/equips.png",
+    "switch/inventory.png",
+)
+
 REQUIRED_ANCHORS: Tuple[str, ...] = (
     "assets/mekanism_extras/textures/item/upgrade_creative.png",
     "assets/mekanism_extras/textures/item/upgrade_ionic_membrane.png",
@@ -139,6 +168,8 @@ REQUIRED_ANCHORS: Tuple[str, ...] = (
     "assets/mekanism_extras/blockstates/absolute_universal_cable.json",
     "assets/mekanism_lasers/models/item/basic_laser.json",
     "assets/mekanisticrouters/models/item/chemical_module_mk1.json",
+    "assets/mekanism/gui/icons/cosmic_universal_cable.png",
+    "assets/mekanism/gui/button/lists_holder.png",
 )
 
 
@@ -278,6 +309,30 @@ def _compute_updates(zf: zipfile.ZipFile) -> Tuple[Dict[str, bytes], List[str]]:
             updates[it_path] = _encode_json(expected_it)
             pending_reasons.append(f"routers_item:{it_path}")
 
+    # 7. Copy 12 Mekanism Extras TransmitterTypeDecorator sprites into GUI sprite atlas
+    for tier in TRANSMITTER_TIERS:
+        for kind in TRANSMITTER_ICON_KINDS:
+            icon_name = f"{tier}_{kind}.png"
+            src = f"assets/mekanism/gui/icons/{icon_name}"
+            dst = f"assets/mekanism/textures/gui/sprites/transmitter_icon/{icon_name}"
+            if src not in names:
+                raise ValueError(f"Missing expected transmitter decorator icon: {src}")
+            src_bytes = zf.read(src)
+            if dst not in names or zf.read(dst) != src_bytes:
+                updates[dst] = src_bytes
+                pending_reasons.append(f"transmitter_icon:{dst}")
+
+    # 8. Copy 6 Mekanism More Machine GUI textures missing the textures/ prefix
+    for subpath in MEKMM_GUI_TEXTURES:
+        src = f"assets/mekanism/gui/{subpath}"
+        dst = f"assets/mekanism/textures/gui/{subpath}"
+        if src not in names:
+            raise ValueError(f"Missing expected mekmm GUI texture: {src}")
+        src_bytes = zf.read(src)
+        if dst not in names or zf.read(dst) != src_bytes:
+            updates[dst] = src_bytes
+            pending_reasons.append(f"mekmm_gui:{dst}")
+
     return updates, pending_reasons
 
 
@@ -341,7 +396,7 @@ def main(argv: List[str]) -> int:
 
     if args.check:
         if not updates:
-            print(f"[OK] Patched: {jar_path} (77/77 asset targets verified)")
+            print(f"[OK] Patched: {jar_path} (95/95 asset targets verified)")
             return 0
         print(f"[UNPATCHED] {jar_path}: {len(updates)} target(s) need patching")
         for r in reasons[:10]:
