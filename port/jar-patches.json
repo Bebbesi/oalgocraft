@@ -15795,6 +15795,26 @@
         "--apply",
         "{mods}/cluttered-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_19_26_4.py",
+      "jars": [
+        "QoL-Bundle-26.4.jar",
+        "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
+        "FTB-Suite-26.4.jar",
+        "ftb-ultimine-neoforge-26.4.0.6.jar",
+        "Compass-Suite-26.4.jar",
+        "AntiqueAtlas-Suite-26.4.jar",
+        "journeymap-neoforge-26.4-6.0.12.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
