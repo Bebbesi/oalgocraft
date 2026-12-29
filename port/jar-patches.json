@@ -16073,6 +16073,47 @@
         "--apply",
         "{mods}/JEI-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_w2_opt12_warns_26_4.py",
+      "jars": [
+        "TR7ZW-Suite-26.4.jar",
+        "JEI-Suite-26.4.jar",
+        "AE2-Suite-26.4.jar",
+        "ArsNouveau-Suite-26.4.jar",
+        "AlmostReliable-Suite-26.4.jar",
+        "Quark-Suite-26.4.jar",
+        "KubeJS-Suite-26.4.jar",
+        "ClientQoL-Suite-26.4.jar",
+        "Sodium-Suite-26.4.jar",
+        "journeymap-neoforge-26.4-6.0.12.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/TR7ZW-Suite-26.4.jar",
+        "{mods}/JEI-Suite-26.4.jar",
+        "{mods}/AE2-Suite-26.4.jar",
+        "{mods}/ArsNouveau-Suite-26.4.jar",
+        "{mods}/AlmostReliable-Suite-26.4.jar",
+        "{mods}/Quark-Suite-26.4.jar",
+        "{mods}/KubeJS-Suite-26.4.jar",
+        "{mods}/ClientQoL-Suite-26.4.jar",
+        "{mods}/Sodium-Suite-26.4.jar",
+        "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/TR7ZW-Suite-26.4.jar",
+        "{mods}/JEI-Suite-26.4.jar",
+        "{mods}/AE2-Suite-26.4.jar",
+        "{mods}/ArsNouveau-Suite-26.4.jar",
+        "{mods}/AlmostReliable-Suite-26.4.jar",
+        "{mods}/Quark-Suite-26.4.jar",
+        "{mods}/KubeJS-Suite-26.4.jar",
+        "{mods}/ClientQoL-Suite-26.4.jar",
+        "{mods}/Sodium-Suite-26.4.jar",
+        "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
+      ]
     }
   ],
   "old": [
