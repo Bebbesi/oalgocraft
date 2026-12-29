@@ -4,21 +4,25 @@ import java.util.List;
 import org.joml.Vector3f;
 
 public final class SkinModel {
-    public static final float GROUND = 0.0F;
+    public static final float GROUND = 1.501F;
     public static final int INFLUENCES = 4;
     public static final int VERTEX_FLOATS = 8;
 
-    public final int[] parents = null;
-    public final float[] pivots = null;
-    public final int[] roles = null;
-    public final float[] vertices = null;
-    public final short[] boneIndices = null;
-    public final float[] boneWeights = null;
-    public final List<Part> parts = null;
-    public final List<byte[]> textures = null;
-    public final boolean fullBody = false;
-    public final boolean onHead = false;
-    public final Extras extras = null;
+    public final int[] parents;
+    public final float[] pivots;
+    public final int[] roles;
+    public final float[] vertices;
+    public final short[] boneIndices;
+    public final float[] boneWeights;
+    public final List<Part> parts;
+    public final List<byte[]> textures;
+    public final boolean fullBody;
+    public final boolean onHead;
+    public final Extras extras;
+
+    private SkinModel() {
+        throw new UnsupportedOperationException("compileOnly stub");
+    }
 
     public int boneCount() {
         return 0;

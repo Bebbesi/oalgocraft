@@ -2,6 +2,7 @@ package com.latexcraft.v2.dimension;
 
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.prison.VulcanizedPortalFrameBlock;
+import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
 import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import java.util.List;
@@ -15,6 +16,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionCheck;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.Level;
@@ -280,9 +282,18 @@ public final class ModDimensionV2 {
     }
 
     private static void onRegisterCommands(RegisterCommandsEvent event) {
-        event.getDispatcher().register(
+        registerCommands(event.getDispatcher());
+    }
+
+    /**
+     * Registers {@code /latexdim} onto {@code dispatcher} using MC 26.4's
+     * {@link Commands#hasPermission(PermissionCheck)} ({@code PermissionProviderCheck}) so
+     * {@code CommandBox.convertNodePermissionCheck} accepts the command tree cleanly.
+     */
+    public static void registerCommands(CommandDispatcher<CommandSourceStack> dispatcher) {
+        dispatcher.register(
                 Commands.literal("latexdim")
-                        .requires(source -> source.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER))
+                        .requires(Commands.hasPermission(new PermissionCheck.Require(Permissions.COMMANDS_GAMEMASTER)))
                         .executes(ModDimensionV2::executeLatexDimTeleport)
         );
     }
