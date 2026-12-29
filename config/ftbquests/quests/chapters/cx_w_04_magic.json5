@@ -914,50 +914,8 @@
       ]
     },
     {
-      "id": "16DFE080360E9FBC",
-      "x": 4.0,
-      "y": 4.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "hexerei:book_of_shadows_altar",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "760331EC1F42389B"
-      ],
-      "tasks": [
-        {
-          "id": "0C2568B9C5B46A1D",
-          "type": "item",
-          "item": {
-            "id": "hexerei:book_of_shadows_altar",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "4E3F7EE8FDA75BEE",
-          "type": "xp",
-          "xp": 18
-        },
-        {
-          "id": "4CDC5AEB2A68450B",
-          "type": "item",
-          "item": {
-            "id": "ars_nouveau:source_gem",
-            "count": 1
-          },
-          "count": 4
-        }
-      ]
-    },
-    {
       "id": "67A6CFC1871A22C2",
-      "x": 6.0,
+      "x": 4.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -999,7 +957,7 @@
     },
     {
       "id": "2F0772645C40EEA6",
-      "x": 8.0,
+      "x": 6.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1041,7 +999,7 @@
     },
     {
       "id": "69223DD0E091CD6C",
-      "x": 10.0,
+      "x": 8.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1083,7 +1041,7 @@
     },
     {
       "id": "0B3A67384F48CC9C",
-      "x": 12.0,
+      "x": 10.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1125,7 +1083,7 @@
     },
     {
       "id": "1D48FB79CA69D0F0",
-      "x": 14.0,
+      "x": 12.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1167,7 +1125,7 @@
     },
     {
       "id": "6E7215BF0C557E01",
-      "x": 16.0,
+      "x": 14.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1209,7 +1167,7 @@
     },
     {
       "id": "1C98B1FE19F4994B",
-      "x": 18.0,
+      "x": 16.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1251,7 +1209,7 @@
     },
     {
       "id": "29F3BDE8FF97192A",
-      "x": 20.0,
+      "x": 18.0,
       "y": 4.0,
       "shape": "rsquare",
       "icon": {
@@ -1293,8 +1251,8 @@
     },
     {
       "id": "282C37A03461889D",
-      "x": 2.0,
-      "y": 6.0,
+      "x": 20.0,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "magistuarmory:silver_guisarme",
@@ -1335,7 +1293,7 @@
     },
     {
       "id": "6CAC5ECFB851E4B7",
-      "x": 4.0,
+      "x": 2.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1377,7 +1335,7 @@
     },
     {
       "id": "768EB76C5A1E2393",
-      "x": 6.0,
+      "x": 4.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1419,7 +1377,7 @@
     },
     {
       "id": "20F1BA01DA927ED6",
-      "x": 8.0,
+      "x": 6.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1461,7 +1419,7 @@
     },
     {
       "id": "7A2B04DCCE83E164",
-      "x": 10.0,
+      "x": 8.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1503,7 +1461,7 @@
     },
     {
       "id": "31301EF7C30BF1D7",
-      "x": 12.0,
+      "x": 10.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1545,7 +1503,7 @@
     },
     {
       "id": "46F84BCD30DAC1E7",
-      "x": 14.0,
+      "x": 12.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1587,7 +1545,7 @@
     },
     {
       "id": "2A78961545B98CC4",
-      "x": 16.0,
+      "x": 14.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1629,7 +1587,7 @@
     },
     {
       "id": "54DBA041C624612C",
-      "x": 18.0,
+      "x": 16.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1671,7 +1629,7 @@
     },
     {
       "id": "5B70CDE34CD55E9B",
-      "x": 20.0,
+      "x": 18.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1713,8 +1671,8 @@
     },
     {
       "id": "32AC088A40E16C36",
-      "x": 2.0,
-      "y": 8.0,
+      "x": 20.0,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:arcane_steel_halberd",
@@ -1750,6 +1708,48 @@
             "count": 1
           },
           "count": 4
+        }
+      ]
+    },
+    {
+      "id": "7708B7AF76AE5B76",
+      "x": 2.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "securitycraft:reinforced_tinted_glass",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "760331EC1F42389B"
+      ],
+      "tasks": [
+        {
+          "id": "2C896482A803E144",
+          "type": "item",
+          "item": {
+            "id": "securitycraft:reinforced_tinted_glass",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "11F2C2AF8B8F2FF3",
+          "type": "xp",
+          "xp": 18
+        },
+        {
+          "id": "4BDFB4EE57A514AE",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 1
+          },
+          "count": 6
         }
       ]
     },

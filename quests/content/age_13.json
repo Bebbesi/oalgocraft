@@ -1101,11 +1101,13 @@
       "subtitle_it": "Agricoltura Opzionale · Età Divina",
       "description": [
         "Assemble a Harvester from a Machine Frame, Iron Ingots, Soulium Ingots, and Diamond Scythes.",
-        "Power it beside your essence plots to automatically collect and replant resource crops around the clock."
+        "Power it beside your essence plots to automatically collect and replant resource crops around the clock.",
+        "You can also grow Mystical Agriculture seeds compactly in Botany Pots (Botany Pots Mystical) or Immersive Engineering Garden Cloches (Mystical Engineering)."
       ],
       "description_it": [
         "Assembla una Mietitrice con un Telaio Macchina, lingotti di Ferro e Soulium e Falci di Diamante.",
-        "Alimentala vicino ai tuoi campi per raccogliere e ripiantare automaticamente le colture mistiche."
+        "Alimentala vicino ai tuoi campi per raccogliere e ripiantare automaticamente le colture mistiche.",
+        "Puoi anche coltivare i semi di Mystical Agriculture in formato compatto nei Botany Pots (Botany Pots Mystical) o nelle Campane da Giardino di Immersive Engineering (Mystical Engineering)."
       ],
       "category": "Farming",
       "mandatory": false,
@@ -1336,6 +1338,226 @@
         {
           "type": "xp",
           "amount": 220
+        }
+      ]
+    },
+    {
+      "key": "a13_k30_if_souls",
+      "title": "Harvest Warden Souls",
+      "title_it": "Raccogli Anime del Warden",
+      "subtitle": "Optional · IF Souls and Soulplied",
+      "subtitle_it": "Facoltativa · IF Souls e Soulplied",
+      "description": [
+        "Position a Soul Laser Base above a trapped Warden to extract soul energy, route it with Soul Pipes, and attach Soul Surges to turbocharge machines.",
+        "Soulplied Energistics lets you expose Warden Souls straight to AE2 using a Storage Bus on top or request soul energy through ME Interfaces."
+      ],
+      "description_it": [
+        "Posiziona una Base Laser delle Anime sopra un Warden intrappolato per estrarre energia d'anima, convogliala coi Tubi delle Anime e applica i Soul Surge per accelerare le macchine.",
+        "Soulplied Energistics permette inoltre di collegare le Anime del Warden ad AE2 tramite Storage Bus superiore e Interfacce ME."
+      ],
+      "category": "Magic",
+      "mandatory": false,
+      "depends_on": [
+        "a13_step_spirit_gem"
+      ],
+      "icon": "industrialforegoingsouls:soul_laser_base",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Soul Laser Base",
+          "title_it": "Costruisci una Base Laser delle Anime",
+          "item": "industrialforegoingsouls:soul_laser_base",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft 4 Soul Pipes",
+          "title_it": "Crea 4 Tubi delle Anime",
+          "item": "industrialforegoingsouls:soul_network_pipe",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "title": "Craft a Soul Surge",
+          "title_it": "Costruisci un Soul Surge",
+          "item": "industrialforegoingsouls:soul_surge",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:echo_shard",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 245
+        }
+      ]
+    },
+    {
+      "key": "a13_k30_applied_soul",
+      "title": "Digitize Souls in Your ME Grid",
+      "title_it": "Digitalizza le Anime nella Rete ME",
+      "subtitle": "Optional · AppliedSoul",
+      "subtitle_it": "Facoltativa · AppliedSoul",
+      "description": [
+        "Expand your soul infrastructure with AppliedSoul: collect Warden Souls into ME Soul Storage Cells and beam acceleration wirelessly via a Soul Broadcast.",
+        "Use the rewarded Broadcast Connect Tool to pair remote machines cleanly without running long chains of Soul Pipes."
+      ],
+      "description_it": [
+        "Espandi la rete delle anime con AppliedSoul: archivia le Anime del Warden nelle Celle ME delle Anime e trasmetti l'accelerazione senza fili con il Soul Broadcast.",
+        "Usa lo Strumento di Connessione in premio per associare le macchine a distanza senza stendere lunghe file di Tubi delle Anime."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a13_k30_if_souls"
+      ],
+      "icon": "appliedsoul:soul_collector",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Soul Collector",
+          "title_it": "Costruisci un Collettore di Anime",
+          "item": "appliedsoul:soul_collector",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an ME Soul Cell Housing",
+          "title_it": "Crea un Involucro Cella Anime ME",
+          "item": "appliedsoul:soul_cell_housing",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Soul Broadcast",
+          "title_it": "Costruisci un Trasmettitore di Anime",
+          "item": "appliedsoul:soul_broadcast",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "appliedsoul:broadcast_connect_tool",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 250
+        }
+      ]
+    },
+    {
+      "key": "a13_k30_quantum_quarry",
+      "title": "Deploy a Quantum Quarry",
+      "title_it": "Attiva una Cava Quantica",
+      "subtitle": "Optional · Quantum Quarry Plus",
+      "subtitle_it": "Facoltativa · Quantum Quarry Plus",
+      "description": [
+        "Craft a Snow Globe and carry it across diverse Overworld biomes to awaken a Magic Snow Globe, then assemble the Quantum Quarry core surrounded by 6 Miners.",
+        "Power the Miners and insert a Biome Marker to harvest endless virtual ores without scarring your Overworld terrain."
+      ],
+      "description_it": [
+        "Crea una Sfera di Neve e portala attraverso vari biomi dell'Overworld per risvegliare una Sfera di Neve Magica, poi assembla la Cava Quantica circondata da 6 Minatori.",
+        "Alimenta i Minatori e inserisci un Marcatore di Bioma per estrarre minerali virtuali infiniti senza deturpare il paesaggio."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a13_occult_miner"
+      ],
+      "icon": "quantum_quarry:quarry",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Snow Globe",
+          "title_it": "Crea una Sfera di Neve",
+          "item": "quantum_quarry:snow_globe",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft 6 Quantum Miners",
+          "title_it": "Costruisci 6 Minatori Quantici",
+          "item": "quantum_quarry:miner",
+          "count": 6
+        },
+        {
+          "type": "item",
+          "title": "Craft a Quantum Quarry",
+          "title_it": "Costruisci una Cava Quantica",
+          "item": "quantum_quarry:quarry",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "quantum_quarry:biome_marker",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 255
+        }
+      ]
+    },
+    {
+      "key": "a13_k30_jdt_eclipse",
+      "title": "Evolve Shadowpulse and Dire Portals",
+      "title_it": "Evolvi Shadowpulse e Portali Dire",
+      "subtitle": "Optional · Just Dire Things",
+      "subtitle_it": "Facoltativa · Just Dire Things",
+      "description": [
+        "Reach Shadowpulse Goo to smelt Eclipse Alloy, build an Advanced Portal Gun for cross-realm travel, and deploy a JDT Extras Advanced Time Accelerator.",
+        "Use the rewarded Energy Transmitters to beam wireless FE cleanly into your Dire machines and portals."
+      ],
+      "description_it": [
+        "Raggiungi il Gel Shadowpulse per ottenere Lega Eclipse, costruisci una Pistola Portale Avanzata per viaggiare tra dimensioni e attiva l'Acceleratore Temporale Avanzato di JDT Extras.",
+        "Usa i Trasmettitori di Energia in premio per alimentare senza fili macchinari e portali Dire."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a13_mystical_awakening"
+      ],
+      "icon": "justdirethings:portalgun_v2",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft Shadowpulse Goo",
+          "title_it": "Crea Gel Shadowpulse",
+          "item": "justdirethings:gooblock_tier4",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Advanced Portal Gun",
+          "title_it": "Costruisci una Pistola Portale Avanzata",
+          "item": "justdirethings:portalgun_v2",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Advanced Time Accelerator",
+          "title_it": "Costruisci un Acceleratore Temporale Avanzato",
+          "item": "jdte:advanced_time_accelerator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "justdirethings:energytransmitter",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 250
         }
       ]
     },

@@ -56,7 +56,7 @@
     {
       "id": "3AD223F41AA97D38",
       "x": 2.6,
-      "y": 0.0,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_ingot",
@@ -97,7 +97,7 @@
     {
       "id": "55EC764CFCDA2797",
       "x": 2.6,
-      "y": 15.5,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:flame_eye",
@@ -137,7 +137,7 @@
     {
       "id": "2A4D45112BC9963A",
       "x": 2.6,
-      "y": -5.0,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "goety:dark_fabric",
@@ -177,8 +177,8 @@
     },
     {
       "id": "22DB530CBDBF831F",
-      "x": 6.35,
-      "y": 2.0,
+      "x": 5.85,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_pickaxe",
@@ -217,8 +217,8 @@
     },
     {
       "id": "189A05D3C87C16A9",
-      "x": 6.35,
-      "y": 4.0,
+      "x": 5.85,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_axe",
@@ -257,8 +257,8 @@
     },
     {
       "id": "0D3A009DC77DD6CA",
-      "x": 6.35,
-      "y": -2.0,
+      "x": 5.85,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_shovel",
@@ -297,8 +297,8 @@
     },
     {
       "id": "58E9456B6C3E9CBB",
-      "x": 6.35,
-      "y": 0.0,
+      "x": 5.85,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_hoe",
@@ -337,8 +337,8 @@
     },
     {
       "id": "60F70BA3CA51C6AB",
-      "x": 9.55,
-      "y": 2.5,
+      "x": 9.05,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_sword",
@@ -376,8 +376,8 @@
     },
     {
       "id": "7F38EAB008236475",
-      "x": 11.95,
-      "y": 2.5,
+      "x": 11.45,
+      "y": -8.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:abyssal_spear",
@@ -408,8 +408,8 @@
     },
     {
       "id": "25D6DC443041B5D0",
-      "x": 9.55,
-      "y": 5.0,
+      "x": 9.05,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_helmet",
@@ -439,8 +439,8 @@
     },
     {
       "id": "7B061C58B61CAC72",
-      "x": 11.95,
-      "y": 10.0,
+      "x": 11.45,
+      "y": 1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_chestplate",
@@ -478,8 +478,8 @@
     },
     {
       "id": "62595EDFA6A022DD",
-      "x": 14.35,
-      "y": 12.0,
+      "x": 14.65,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_leggings",
@@ -509,8 +509,8 @@
     },
     {
       "id": "576F243573DA5945",
-      "x": 16.75,
-      "y": 14.5,
+      "x": 17.05,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:abyssal_boots",
@@ -549,8 +549,8 @@
     },
     {
       "id": "27F7DF2F17D572CC",
-      "x": 6.35,
-      "y": -4.5,
+      "x": 5.85,
+      "y": 3.5,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:ancient_metal_ingot",
@@ -582,8 +582,8 @@
     },
     {
       "id": "68021028BD769190",
-      "x": 9.55,
-      "y": -7.5,
+      "x": 9.05,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:witherite_ingot",
@@ -623,8 +623,8 @@
     },
     {
       "id": "5F66378F467384B8",
-      "x": 9.55,
-      "y": -3.5,
+      "x": 9.05,
+      "y": 5.0,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:cursium_ingot",
@@ -664,8 +664,8 @@
     },
     {
       "id": "170270D62301DED1",
-      "x": 19.15,
-      "y": 16.0,
+      "x": 19.45,
+      "y": -11.5,
       "shape": "gear",
       "icon": {
         "id": "cataclysm:the_incinerator",
@@ -704,8 +704,8 @@
     },
     {
       "id": "6B1676D8326AB202",
-      "x": 21.55,
-      "y": 2.0,
+      "x": 21.85,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "cataclysm:ignitium_ingot",
@@ -745,8 +745,8 @@
     },
     {
       "id": "361DDDC055E7C940",
-      "x": 23.95,
-      "y": -5.5,
+      "x": 24.25,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:attunement_age15",
@@ -786,8 +786,8 @@
     },
     {
       "id": "03CBB7A6FD830615",
-      "x": 9.55,
-      "y": -5.5,
+      "x": 9.05,
+      "y": 3.0,
       "shape": "circle",
       "icon": {
         "id": "cataclysm:mech_eye",
@@ -827,8 +827,8 @@
     },
     {
       "id": "22980B8E9FF55F40",
-      "x": 11.95,
-      "y": -0.5,
+      "x": 11.45,
+      "y": -6.0,
       "shape": "circle",
       "icon": {
         "id": "cataclysm:void_core",
@@ -868,8 +868,8 @@
     },
     {
       "id": "0F0F001C1D21A63B",
-      "x": 6.35,
-      "y": -6.5,
+      "x": 5.85,
+      "y": 5.5,
       "shape": "circle",
       "icon": {
         "id": "goety:night_beacon",
@@ -908,8 +908,8 @@
     },
     {
       "id": "52B6EC610778A906",
-      "x": 26.35,
-      "y": -5.5,
+      "x": 26.65,
+      "y": 2.0,
       "shape": "diamond",
       "icon": {
         "id": "cataclysm:abyss_eye",
@@ -946,8 +946,8 @@
     },
     {
       "id": "072CE91770088AA4",
-      "x": 6.35,
-      "y": -9.0,
+      "x": 5.85,
+      "y": 9.0,
       "shape": "circle",
       "icon": {
         "id": "goety:dark_wand",
@@ -986,8 +986,8 @@
     },
     {
       "id": "5E3CE82CEC4E8504",
-      "x": 9.55,
-      "y": -9.5,
+      "x": 9.05,
+      "y": 12.0,
       "shape": "circle",
       "icon": {
         "id": "goety:dark_altar",
@@ -1026,8 +1026,8 @@
     },
     {
       "id": "72659C96D4E585DE",
-      "x": 9.55,
-      "y": -12.0,
+      "x": 9.05,
+      "y": 9.0,
       "shape": "circle",
       "icon": {
         "id": "goety:dark_anvil",
@@ -1067,8 +1067,8 @@
     },
     {
       "id": "38BBE469667BCB20",
-      "x": 11.95,
-      "y": -5.5,
+      "x": 11.45,
+      "y": 3.5,
       "shape": "gear",
       "icon": {
         "id": "cataclysm:wither_assault_shoulder_weapon",
@@ -1106,8 +1106,8 @@
     },
     {
       "id": "39C3F3F5C8445B60",
-      "x": 23.95,
-      "y": 2.0,
+      "x": 24.25,
+      "y": -2.0,
       "shape": "circle",
       "icon": {
         "id": "cataclysm:ignitium_chestplate",
@@ -1146,8 +1146,8 @@
     },
     {
       "id": "41887715C99C7B64",
-      "x": 26.35,
-      "y": 2.0,
+      "x": 26.65,
+      "y": -2.0,
       "shape": "circle",
       "icon": {
         "id": "cataclysm_spellbooks:ignis_spell_book",
@@ -1187,8 +1187,8 @@
     },
     {
       "id": "619BC6E39F046CC6",
-      "x": 23.95,
-      "y": 4.0,
+      "x": 24.25,
+      "y": 0.0,
       "shape": "circle",
       "icon": {
         "id": "draconicevolution:chaotic_core",
@@ -1227,8 +1227,8 @@
     },
     {
       "id": "1FA84C334AA026FB",
-      "x": 11.95,
-      "y": -7.5,
+      "x": 11.45,
+      "y": 7.5,
       "shape": "circle",
       "icon": {
         "id": "mekanism_extras:cosmic_control_circuit",
@@ -1268,8 +1268,8 @@
     },
     {
       "id": "7DAC6E04EE8A265B",
-      "x": 14.35,
-      "y": -7.5,
+      "x": 14.65,
+      "y": 8.5,
       "shape": "circle",
       "icon": {
         "id": "extendedae_plus:256x_crafting_accelerator",
@@ -1308,9 +1308,167 @@
       ]
     },
     {
+      "id": "6C86555A5D06C8F0",
+      "x": 17.05,
+      "y": 8.5,
+      "shape": "circle",
+      "icon": {
+        "id": "appliedcreate:brass_pattern_provider",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7DAC6E04EE8A265B"
+      ],
+      "tasks": [
+        {
+          "id": "6A234FB83E06AAD6",
+          "type": "item",
+          "item": {
+            "id": "appliedcreate:brass_pattern_provider",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "7E9FF4058DE8AED2",
+          "type": "item",
+          "item": {
+            "id": "appliedcreate:me_gearbox",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "4A0366EDBAC7EF2D",
+          "type": "item",
+          "item": {
+            "id": "createpackage:extended_kinetic_pattern_provider",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2ED0719C1B7E522E",
+          "type": "item",
+          "item": {
+            "id": "createpackage:parallel_card",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "789933F9973F23D0",
+          "type": "xp",
+          "xp": 280
+        }
+      ]
+    },
+    {
+      "id": "6B082208AEA450BD",
+      "x": 17.05,
+      "y": 6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "ae2growthtiers:quantum_growth_accelerator",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7DAC6E04EE8A265B"
+      ],
+      "tasks": [
+        {
+          "id": "42B0DCFAA36907A5",
+          "type": "item",
+          "item": {
+            "id": "ae2growthtiers:quantum_growth_accelerator",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "0B4208AF140AD49A",
+          "type": "item",
+          "item": {
+            "id": "appgen:flux_generator_1m",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2C684A9529BD44B8",
+          "type": "item",
+          "item": {
+            "id": "appgen:dense_flux_cell",
+            "count": 1
+          }
+        },
+        {
+          "id": "6E02CDF92C4E193F",
+          "type": "xp",
+          "xp": 285
+        }
+      ]
+    },
+    {
+      "id": "0D51CFBE032315BA",
+      "x": 14.65,
+      "y": 6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "mekmm:replicator",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "1FA84C334AA026FB"
+      ],
+      "tasks": [
+        {
+          "id": "4617F91F27C15780",
+          "type": "item",
+          "item": {
+            "id": "mekmm:recycler",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "318A0F515CD93655",
+          "type": "item",
+          "item": {
+            "id": "mekmm:replicator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "41DFC33D4DD8371B",
+          "type": "item",
+          "item": {
+            "id": "mekanism_extras:alloy_shining",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "2E8409F4705B2C16",
+          "type": "xp",
+          "xp": 290
+        }
+      ]
+    },
+    {
       "id": "4CA6B54F0C98100E",
-      "x": 28.95,
-      "y": 2.5,
+      "x": 29.25,
+      "y": -4.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_oblivion",

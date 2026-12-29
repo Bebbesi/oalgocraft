@@ -1342,6 +1342,217 @@
       ]
     },
     {
+      "key": "a14_k30_ae2_draconic_fusion",
+      "title": "Automate Draconic Fusion via AE2",
+      "title_it": "Automatizza la Fusione Draconica con AE2",
+      "subtitle": "Optional · Draconic AE2",
+      "subtitle_it": "Facoltativa · Draconic AE2",
+      "description": [
+        "Run a Draconic Fusion recipe to forge the ME Draconic Pattern Provider and connect your Fusion Crafting Core directly to AE2 autocrafting.",
+        "It automatically splits center catalysts and injector items across your ring of Crafting Injectors and triggers fusion on demand."
+      ],
+      "description_it": [
+        "Esegui una Fusione Draconica per forgiare il Pattern Provider Draconico ME e collegare il Nucleo di Fusione direttamente all'autocrafting AE2.",
+        "Distribuisce in automatico catalizzatore centrale e reagenti sugli Iniettori di Fusione e avvia la reazione su richiesta."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a14_draconic_injector"
+      ],
+      "icon": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Fuse an ME Draconic Pattern Provider",
+          "title_it": "Fondi un Pattern Provider Draconico ME",
+          "item": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "draconicevolution:draconium_core",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 270
+        }
+      ]
+    },
+    {
+      "key": "a14_k30_applied_extended_crafting",
+      "title": "Bridge Extended Crafting to AE2",
+      "title_it": "Collega Extended Crafting ad AE2",
+      "subtitle": "Optional · Applied Extended Crafting",
+      "subtitle_it": "Facoltativa · Applied Extended Crafting",
+      "description": [
+        "Craft Applied Extended Crafting Assembly Stations for Elite Auto Tables, Ender Crafters, and Flux Crafters to eliminate bulky pipe setups.",
+        "Encode oversized multi-slot recipes directly into AE2 patterns so endgame components synthesize straight from your ME terminal."
+      ],
+      "description_it": [
+        "Costruisci le Stazioni di Assemblaggio di Applied Extended Crafting per Tavoli Elite, Ender Crafter e Flux Crafter eliminando cablaggi ingombranti.",
+        "Codifica ricette estese direttamente negli schemi AE2 per sintetizzare componenti avanzati dal terminale ME."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a14_mek_extras_supreme"
+      ],
+      "icon": "applied_extended_crafting:table_elite_pattern_provider",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Elite Table Assembly Station",
+          "title_it": "Costruisci una Stazione Tavolo Elite",
+          "item": "applied_extended_crafting:table_elite_pattern_provider",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Ender Crafter Assembly Station",
+          "title_it": "Costruisci una Stazione Ender Crafter",
+          "item": "applied_extended_crafting:ender_crafter_pattern_provider",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Flux Crafter Assembly Station",
+          "title_it": "Costruisci una Stazione Flux Crafter",
+          "item": "applied_extended_crafting:flux_crafter_pattern_provider",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "extendedcrafting:ultimate_component",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 275
+        }
+      ]
+    },
+    {
+      "key": "a14_k30_jdt_paradox",
+      "title": "Construct the Paradox Machine",
+      "title_it": "Costruisci la Macchina del Paradosso",
+      "subtitle": "Optional · Dire Endgame",
+      "subtitle_it": "Facoltativa · Dire Endgame",
+      "description": [
+        "Feed Eclipse Alloy, Time Crystals, and Time Fluid to build Just Dire Things' Paradox Machine, capable of snapshotting and restoring whole areas of blocks and entities.",
+        "Pair it with JDT Extras Advanced Energy Transmitters and Advanced AE Output Upgrades to link Dire automation directly into your ME grid."
+      ],
+      "description_it": [
+        "Combina Lega Eclipse, Cristalli del Tempo e Fluido Temporale per costruire la Macchina del Paradosso di Just Dire Things, capace di fotografare e rigenerare aree intere.",
+        "Abbinala ai Trasmettitori Avanzati e agli Upgrade di Uscita AE Avanzati di JDT Extras per integrare i macchinari Dire nella rete ME."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a14_xnet_controller"
+      ],
+      "icon": "justdirethings:paradoxmachine",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Paradox Machine",
+          "title_it": "Costruisci una Macchina del Paradosso",
+          "item": "justdirethings:paradoxmachine",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Advanced Energy Transmitter",
+          "title_it": "Costruisci un Trasmettitore di Energia Avanzato",
+          "item": "jdte:advanced_energy_transmitter",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Advanced AE Output Upgrade",
+          "title_it": "Crea un Upgrade Uscita AE Avanzato",
+          "item": "jdte:advanced_ae_output_upgrade",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:nether_star",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ]
+    },
+    {
+      "key": "a14_k30_mekmm_wireless",
+      "title": "Deploy Mekanism Wireless Relays",
+      "title_it": "Attiva i Relè Wireless Mekanism",
+      "subtitle": "Optional · MoreMachine and Pumps",
+      "subtitle_it": "Facoltativa · MoreMachine e Pompe",
+      "description": [
+        "Harvest gases passively with an Ambient Gas Collector, transmit resources across dimensions with a Wireless Transmission Station, and supply mega-reactors with an Ultimate Electric Pump.",
+        "Claim a bonus Wireless Charging Station to keep your MekaSuit, tools, and dimensional gadgets permanently topped up."
+      ],
+      "description_it": [
+        "Estrai gas passivamente con il Collettore di Gas Ambientale, trasmetti risorse tra dimensioni con la Stazione di Trasmissione Wireless e alimenta grandi reattori con la Pompa Elettrica Definitiva.",
+        "Ricevi una Stazione di Ricarica Wireless per mantenere sempre carichi MekaSuit, utensili e dispositivi dimensionali."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a14_mek_extras_supreme"
+      ],
+      "icon": "mekmm:wireless_transmission_station",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Ambient Gas Collector",
+          "title_it": "Costruisci un Collettore di Gas Ambientale",
+          "item": "mekmm:ambient_gas_collector",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Wireless Transmission Station",
+          "title_it": "Costruisci una Stazione di Trasmissione Wireless",
+          "item": "mekmm:wireless_transmission_station",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Ultimate Electric Pump",
+          "title_it": "Costruisci una Pompa Elettrica Definitiva",
+          "item": "mekapumps:ultimate_electric_pump",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekmm:wireless_charging_station",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 275
+        }
+      ]
+    },
+    {
       "key": "a14_complete",
       "title": "Complete the Dimensional Age",
       "title_it": "Completa l'Età Dimensionale",

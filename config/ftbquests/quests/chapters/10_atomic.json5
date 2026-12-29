@@ -56,7 +56,7 @@
     {
       "id": "7AEE2174798B2252",
       "x": 2.6,
-      "y": -4.0,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:ingot_osmium",
@@ -88,7 +88,7 @@
     {
       "id": "548F82900C5BE05A",
       "x": 2.6,
-      "y": 6.5,
+      "y": -8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_alloy_ingot",
@@ -129,7 +129,7 @@
     {
       "id": "508D49C708D06880",
       "x": 6.35,
-      "y": -8.0,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:metallurgic_infuser",
@@ -169,7 +169,7 @@
     {
       "id": "077DB91CCD5DE53E",
       "x": 11.15,
-      "y": -5.5,
+      "y": 3.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:basic_control_circuit",
@@ -210,7 +210,7 @@
     {
       "id": "64EE2A3324CFB133",
       "x": 11.15,
-      "y": -9.0,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:basic_universal_cable",
@@ -251,7 +251,7 @@
     {
       "id": "00F761A37211A7DC",
       "x": 6.35,
-      "y": -4.5,
+      "y": 4.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:steel_casing",
@@ -292,7 +292,7 @@
     {
       "id": "0C49C77B372B0F34",
       "x": 17.15,
-      "y": -9.0,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:enrichment_chamber",
@@ -333,7 +333,7 @@
     {
       "id": "63E42FF446059B6E",
       "x": 17.15,
-      "y": 0.0,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:basic_energy_cube",
@@ -374,7 +374,7 @@
     {
       "id": "0ECEE9A9B96308B9",
       "x": 6.35,
-      "y": 7.0,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_pickaxe",
@@ -414,7 +414,7 @@
     {
       "id": "2D943E2454910AAA",
       "x": 6.35,
-      "y": 11.0,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_axe",
@@ -454,7 +454,7 @@
     {
       "id": "523A90842160B189",
       "x": 6.35,
-      "y": 5.0,
+      "y": -13.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_shovel",
@@ -494,7 +494,7 @@
     {
       "id": "2B89DEFE3587EE79",
       "x": 6.35,
-      "y": 9.0,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_hoe",
@@ -534,7 +534,7 @@
     {
       "id": "2483CD1FC5F17C21",
       "x": 11.15,
-      "y": 4.5,
+      "y": -13.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_sword",
@@ -574,7 +574,7 @@
     {
       "id": "091BBCC794215B1D",
       "x": 17.15,
-      "y": 2.5,
+      "y": -14.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:irradiated_spear",
@@ -606,7 +606,7 @@
     {
       "id": "2CA98DF593EEC218",
       "x": 11.15,
-      "y": 11.0,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_helmet",
@@ -637,7 +637,7 @@
     {
       "id": "04ED2F756AD52A1D",
       "x": 17.15,
-      "y": 10.0,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_chestplate",
@@ -677,7 +677,7 @@
     {
       "id": "5AD482BE0E39C338",
       "x": 19.55,
-      "y": 8.5,
+      "y": -11.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_leggings",
@@ -708,7 +708,7 @@
     {
       "id": "15CEB55AF63C9557",
       "x": 25.15,
-      "y": 7.0,
+      "y": -12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_boots",
@@ -748,7 +748,7 @@
     {
       "id": "7129A0511730AB2E",
       "x": 11.15,
-      "y": 9.0,
+      "y": -9.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_apple",
@@ -790,7 +790,7 @@
     {
       "id": "7F582EEAE8E41015",
       "x": 17.15,
-      "y": -2.5,
+      "y": 1.0,
       "shape": "circle",
       "icon": {
         "id": "mekanism:personal_chest",
@@ -830,7 +830,7 @@
     {
       "id": "5AB796F36C143DFD",
       "x": 17.15,
-      "y": -4.5,
+      "y": 3.0,
       "shape": "circle",
       "icon": {
         "id": "mekanismgenerators:wind_generator",
@@ -871,7 +871,7 @@
     {
       "id": "2A7EC390C35794ED",
       "x": 17.15,
-      "y": -11.5,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "mekanismgenerators:fission_reactor_port",
@@ -913,14 +913,13 @@
     {
       "id": "3306E6CB957C8FFD",
       "x": 19.55,
-      "y": 3.0,
+      "y": -5.5,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:end_stone",
         "count": 1
       },
       "size": 1.15,
-      "optional": true,
       "dependencies": [
         "2483CD1FC5F17C21",
         "63E42FF446059B6E"
@@ -952,7 +951,7 @@
     {
       "id": "07D9396E8F463D11",
       "x": 27.55,
-      "y": 6.0,
+      "y": -13.0,
       "shape": "gear",
       "icon": {
         "id": "minecraft:dragon_head",
@@ -991,7 +990,7 @@
     {
       "id": "447704210962B154",
       "x": 25.15,
-      "y": 1.5,
+      "y": -2.5,
       "shape": "circle",
       "icon": {
         "id": "ends_delight:chorus_fruit_milk_tea",
@@ -1033,7 +1032,7 @@
     {
       "id": "10024FB78DDF0615",
       "x": 27.55,
-      "y": -0.5,
+      "y": -2.5,
       "shape": "circle",
       "icon": {
         "id": "ends_delight:grilled_shulker_block",
@@ -1074,7 +1073,7 @@
     {
       "id": "21A5E80F127D9497",
       "x": 27.55,
-      "y": 1.5,
+      "y": -0.5,
       "shape": "circle",
       "icon": {
         "id": "endersdelight:chorus_stew",
@@ -1116,7 +1115,7 @@
     {
       "id": "15DFA87E7362C042",
       "x": 19.55,
-      "y": -11.5,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "mekanism:geiger_counter",
@@ -1156,7 +1155,7 @@
     {
       "id": "73A00426BBFA638F",
       "x": 19.55,
-      "y": -9.0,
+      "y": 9.5,
       "shape": "circle",
       "icon": {
         "id": "mekanism:crusher",
@@ -1197,7 +1196,7 @@
     {
       "id": "7C5529CF5643BA37",
       "x": 25.15,
-      "y": -9.0,
+      "y": 9.5,
       "shape": "circle",
       "icon": {
         "id": "mekanism:atomic_disassembler",
@@ -1238,7 +1237,7 @@
     {
       "id": "60CE28A64780FB61",
       "x": 19.55,
-      "y": -5.0,
+      "y": 1.0,
       "shape": "circle",
       "icon": {
         "id": "mekanism:jetpack",
@@ -1278,7 +1277,7 @@
     {
       "id": "440834A64C10873A",
       "x": 11.15,
-      "y": -3.5,
+      "y": 7.0,
       "shape": "circle",
       "icon": {
         "id": "bigreactors:basic_reactorcontroller",
@@ -1319,7 +1318,7 @@
     {
       "id": "5388A789CB709C13",
       "x": 6.35,
-      "y": -2.5,
+      "y": 6.0,
       "shape": "circle",
       "icon": {
         "id": "createnuclear:reactor_casing",
@@ -1361,7 +1360,7 @@
     {
       "id": "5B009BDC1C6A5416",
       "x": 11.15,
-      "y": -11.5,
+      "y": -1.5,
       "shape": "circle",
       "icon": {
         "id": "industrialforegoing:machine_frame_pity",
@@ -1402,7 +1401,7 @@
     {
       "id": "5F633376C4751E9B",
       "x": 19.55,
-      "y": -3.0,
+      "y": 3.0,
       "shape": "circle",
       "icon": {
         "id": "create_simulated_thrusters:blaze_thruster",
@@ -1443,7 +1442,7 @@
     {
       "id": "50BC067866ECADC6",
       "x": 25.15,
-      "y": -3.0,
+      "y": 3.0,
       "shape": "circle",
       "icon": {
         "id": "morepropulsion:compressor",
@@ -1483,7 +1482,7 @@
     {
       "id": "074C612A8C5A0DAF",
       "x": 11.15,
-      "y": -1.5,
+      "y": 9.0,
       "shape": "circle",
       "icon": {
         "id": "createatomic:reactor_casing",
@@ -1522,9 +1521,201 @@
       ]
     },
     {
+      "id": "531D9C373BEC5E17",
+      "x": 19.55,
+      "y": 7.5,
+      "shape": "circle",
+      "icon": {
+        "id": "mekmm:cnc_stamper",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0C49C77B372B0F34"
+      ],
+      "tasks": [
+        {
+          "id": "0C3F7AB9EC8550E8",
+          "type": "item",
+          "item": {
+            "id": "mekmm:cnc_stamper",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "4EC236D1855DC39D",
+          "type": "item",
+          "item": {
+            "id": "mekapumps:basic_electric_pump",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "464544934209FEA3",
+          "type": "item",
+          "item": {
+            "id": "mekanism_water_provider:water_provider",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "719B107CA5AB1912",
+          "type": "item",
+          "item": {
+            "id": "lava_generator:lava_generator_block",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1BC69F40CEF85480",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "18094F632ED9EB1E",
+          "type": "xp",
+          "xp": 180
+        }
+      ]
+    },
+    {
+      "id": "6558B86AADB4FC7C",
+      "x": 17.15,
+      "y": 9.0,
+      "shape": "circle",
+      "icon": {
+        "id": "remotedesk:desk",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "440834A64C10873A"
+      ],
+      "tasks": [
+        {
+          "id": "78A4247C49BADD06",
+          "type": "item",
+          "item": {
+            "id": "er2create:basic_reactordisplaysource",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "4636DFF3C2BE4C67",
+          "type": "item",
+          "item": {
+            "id": "remotedesk:desk",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "2C7C0A703B1592ED",
+          "type": "item",
+          "item": {
+            "id": "atmosphericwatergenerator:atmospheric_water_generator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "560439C784B2ECBB",
+          "type": "item",
+          "item": {
+            "id": "remotedesk:usb_configurator",
+            "count": 1
+          }
+        },
+        {
+          "id": "2587336D5A0492A8",
+          "type": "item",
+          "item": {
+            "id": "er2create:basic_turbinedisplaysource",
+            "count": 1
+          }
+        },
+        {
+          "id": "1C089C526B2173CB",
+          "type": "xp",
+          "xp": 190
+        }
+      ]
+    },
+    {
+      "id": "5DE22F44CA60A738",
+      "x": 17.15,
+      "y": -3.0,
+      "shape": "circle",
+      "icon": {
+        "id": "oritechthings:frame_placer",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "5B009BDC1C6A5416"
+      ],
+      "tasks": [
+        {
+          "id": "6B1ED0FA145692C0",
+          "type": "item",
+          "item": {
+            "id": "oritechthings:frame_placer",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "1BDBB6D0C1A060CF",
+          "type": "item",
+          "item": {
+            "id": "oritechthings:addon_block_speed_tier_2",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "1B6D2C8C04A541E8",
+          "type": "item",
+          "item": {
+            "id": "mifa:netherite_gear",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "57B3899E8E701FAA",
+          "type": "item",
+          "item": {
+            "id": "oritechthings:advanced_target_designator",
+            "count": 1
+          }
+        },
+        {
+          "id": "5521F996F3C6F7DE",
+          "type": "xp",
+          "xp": 185
+        }
+      ]
+    },
+    {
       "id": "5A0E6BE7C8AC59FC",
       "x": 30.15,
-      "y": -13.0,
+      "y": 15.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_atomic",
@@ -1551,7 +1742,8 @@
         "04ED2F756AD52A1D",
         "5AD482BE0E39C338",
         "15CEB55AF63C9557",
-        "07D9396E8F463D11"
+        "07D9396E8F463D11",
+        "3306E6CB957C8FFD"
       ],
       "tasks": [
         {

@@ -8386,6 +8386,1175 @@
       "cx_w_ad_astra_calorite_tank"
      ],
      "icon": "ad_astra:jet_suit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_housing",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_housing",
+     "title": "Craft: ME Chemical DISK Housing",
+     "title_it": "Crea: ME Chemical DISK Housing",
+     "description": [
+      "Make ME Chemical DISK Housing (crafting).",
+      "From: Vibrant Quartz Glass, Redstone Dust, Netherite Ingot, ME Chemical Cell Housing"
+     ],
+     "description_it": [
+      "Crea ME Chemical DISK Housing (fabbricazione).",
+      "Ingredienti: Vetro di quarzo vibrante, Redstone Polvere, Netherite Lingotto, ME Chemical Cell Housing"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "ae2:quartz_vibrant_glass",
+      "minecraft:redstone",
+      "minecraft:netherite_ingot",
+      "appmek:chemical_cell_housing"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_housing",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_netherite_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_housing"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_mega_chemical_disk_housing",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:mega_chemical_disk_housing",
+     "title": "Craft: MEGA Chemical DISK Housing",
+     "title_it": "Crea: MEGA Chemical DISK Housing",
+     "description": [
+      "Make MEGA Chemical DISK Housing (crafting).",
+      "From: Vibrant Quartz Glass, Redstone Dust, Netherite Ingot, MEGA Chemical Cell Housing"
+     ],
+     "description_it": [
+      "Crea MEGA Chemical DISK Housing (fabbricazione).",
+      "Ingredienti: Vetro di quarzo vibrante, Redstone Polvere, Netherite Lingotto, MEGA Chemical Cell Housing"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "ae2:quartz_vibrant_glass",
+      "minecraft:redstone",
+      "minecraft:netherite_ingot",
+      "megacells:mega_chemical_cell_housing"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:mega_chemical_disk_housing",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_netherite_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "ae2_mega_things:mega_chemical_disk_housing"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_drive_1k",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_drive_1k",
+     "title": "Craft: 1k ME Chemical DISK Drive",
+     "title_it": "Crea: 1k ME Chemical DISK Drive",
+     "description": [
+      "Make 1k ME Chemical DISK Drive (crafting).",
+      "From: ME Chemical DISK Housing, 1k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 1k ME Chemical DISK Drive (fabbricazione).",
+      "Ingredienti: ME Chemical DISK Housing, Componente per immagazzinaggio da 1k ME"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "ae2_mega_things:chemical_disk_housing",
+      "ae2:cell_component_1k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_drive_1k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_mega_things_chemical_disk_housing"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_drive_1k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_drive_4k",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_drive_4k",
+     "title": "Craft: 4k ME Chemical DISK Drive",
+     "title_it": "Crea: 4k ME Chemical DISK Drive",
+     "description": [
+      "Make 4k ME Chemical DISK Drive (crafting).",
+      "From: ME Chemical DISK Housing, 4k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 4k ME Chemical DISK Drive (fabbricazione).",
+      "Ingredienti: ME Chemical DISK Housing, Componente per immagazzinaggio da 4k ME"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "ae2_mega_things:chemical_disk_housing",
+      "ae2:cell_component_4k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_drive_4k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_mega_things_chemical_disk_housing"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_drive_4k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_drive_16k",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_drive_16k",
+     "title": "Craft: 16k ME Chemical DISK Drive",
+     "title_it": "Crea: 16k ME Chemical DISK Drive",
+     "description": [
+      "Make 16k ME Chemical DISK Drive (crafting).",
+      "From: ME Chemical DISK Housing, 16k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 16k ME Chemical DISK Drive (fabbricazione).",
+      "Ingredienti: ME Chemical DISK Housing, Componente per immagazzinaggio da 16k ME"
+     ],
+     "depth": 13,
+     "ingredients": [
+      "ae2_mega_things:chemical_disk_housing",
+      "ae2:cell_component_16k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_drive_16k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_mega_things_chemical_disk_housing"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_drive_16k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_drive_64k",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_drive_64k",
+     "title": "Craft: 64k ME Chemical DISK Drive",
+     "title_it": "Crea: 64k ME Chemical DISK Drive",
+     "description": [
+      "Make 64k ME Chemical DISK Drive (crafting).",
+      "From: ME Chemical DISK Housing, 64k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 64k ME Chemical DISK Drive (fabbricazione).",
+      "Ingredienti: ME Chemical DISK Housing, Componente per immagazzinaggio da 64k ME"
+     ],
+     "depth": 14,
+     "ingredients": [
+      "ae2_mega_things:chemical_disk_housing",
+      "ae2:cell_component_64k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_drive_64k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_mega_things_chemical_disk_housing"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_drive_64k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_drive_1m",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_drive_1m",
+     "title": "Craft: 1M MEGA Chemical DISK Drive",
+     "title_it": "Crea: 1M MEGA Chemical DISK Drive",
+     "description": [
+      "Make 1M MEGA Chemical DISK Drive (crafting).",
+      "From: MEGA Chemical DISK Housing, 1M MEGA Storage Component"
+     ],
+     "description_it": [
+      "Crea 1M MEGA Chemical DISK Drive (fabbricazione).",
+      "Ingredienti: MEGA Chemical DISK Housing, 1M MEGA Storage Component"
+     ],
+     "depth": 16,
+     "ingredients": [
+      "ae2_mega_things:mega_chemical_disk_housing",
+      "megacells:cell_component_1m"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_drive_1m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_mega_things_mega_chemical_disk_housing"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_drive_1m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_drive_4m",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_drive_4m",
+     "title": "Craft: 4M MEGA Chemical DISK Drive",
+     "title_it": "Crea: 4M MEGA Chemical DISK Drive",
+     "description": [
+      "Make 4M MEGA Chemical DISK Drive (crafting).",
+      "From: MEGA Chemical DISK Housing, 4M MEGA Storage Component"
+     ],
+     "description_it": [
+      "Crea 4M MEGA Chemical DISK Drive (fabbricazione).",
+      "Ingredienti: MEGA Chemical DISK Housing, 4M MEGA Storage Component"
+     ],
+     "depth": 17,
+     "ingredients": [
+      "ae2_mega_things:mega_chemical_disk_housing",
+      "megacells:cell_component_4m"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_drive_4m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_mega_things_mega_chemical_disk_housing"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_drive_4m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_drive_16m",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_drive_16m",
+     "title": "Craft: 16M MEGA Chemical DISK Drive",
+     "title_it": "Crea: 16M MEGA Chemical DISK Drive",
+     "description": [
+      "Make 16M MEGA Chemical DISK Drive (crafting).",
+      "From: MEGA Chemical DISK Housing, 16M MEGA Storage Component"
+     ],
+     "description_it": [
+      "Crea 16M MEGA Chemical DISK Drive (fabbricazione).",
+      "Ingredienti: MEGA Chemical DISK Housing, 16M MEGA Storage Component"
+     ],
+     "depth": 18,
+     "ingredients": [
+      "ae2_mega_things:mega_chemical_disk_housing",
+      "megacells:cell_component_16m"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_drive_16m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_mega_things_mega_chemical_disk_housing"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_drive_16m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_mega_things_chemical_disk_drive_64m",
+     "age": 12,
+     "ns": "ae2_mega_things",
+     "item": "ae2_mega_things:chemical_disk_drive_64m",
+     "title": "Craft: 64M MEGA Chemical DISK Drive",
+     "title_it": "Crea: 64M MEGA Chemical DISK Drive",
+     "description": [
+      "Make 64M MEGA Chemical DISK Drive (crafting).",
+      "From: MEGA Chemical DISK Housing, 64M MEGA Storage Component"
+     ],
+     "description_it": [
+      "Crea 64M MEGA Chemical DISK Drive (fabbricazione).",
+      "Ingredienti: MEGA Chemical DISK Housing, 64M MEGA Storage Component"
+     ],
+     "depth": 19,
+     "ingredients": [
+      "ae2_mega_things:mega_chemical_disk_housing",
+      "megacells:cell_component_64m"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_mega_things:chemical_disk_drive_64m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_mega_things_mega_chemical_disk_housing"
+     ],
+     "icon": "ae2_mega_things:chemical_disk_drive_64m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2extras_chemical_cell_1m",
+     "age": 12,
+     "ns": "ae2extras",
+     "item": "ae2extras:chemical_cell_1m",
+     "title": "Craft: 1m ME Chemical Storage Cell",
+     "title_it": "Crea: 1m ME Chemical Storage Cell",
+     "description": [
+      "Make 1m ME Chemical Storage Cell (crafting).",
+      "From: ME Chemical Cell Housing, 1m ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 1m ME Chemical Storage Cell (fabbricazione).",
+      "Ingredienti: ME Chemical Cell Housing, 1m ME Storage Component"
+     ],
+     "depth": 16,
+     "ingredients": [
+      "appmek:chemical_cell_housing",
+      "ae2extras:cell_component_1m"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2extras:chemical_cell_1m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2extras_cell_component_1m"
+     ],
+     "icon": "ae2extras:chemical_cell_1m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2extras_portable_chemical_storage_cell_1m",
+     "age": 12,
+     "ns": "ae2extras",
+     "item": "ae2extras:portable_chemical_storage_cell_1m",
+     "title": "Craft: 1m Portable Chemical Cell",
+     "title_it": "Crea: 1m Portable Chemical Cell",
+     "description": [
+      "Make 1m Portable Chemical Cell (crafting).",
+      "From: Sky Stone Chest, 1m ME Storage Component, Energy Cell, ME Chemical Cell Housing"
+     ],
+     "description_it": [
+      "Crea 1m Portable Chemical Cell (fabbricazione).",
+      "Ingredienti: Baule di roccia del cielo, 1m ME Storage Component, Cella di energia, ME Chemical Cell Housing"
+     ],
+     "depth": 16,
+     "ingredients": [
+      "ae2:sky_stone_chest",
+      "ae2extras:cell_component_1m",
+      "ae2:energy_cell",
+      "appmek:chemical_cell_housing"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2extras:portable_chemical_storage_cell_1m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_energy_cell",
+      "cx_w_ae2extras_cell_component_1m"
+     ],
+     "icon": "ae2extras:portable_chemical_storage_cell_1m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2extras_chemical_cell_4m",
+     "age": 12,
+     "ns": "ae2extras",
+     "item": "ae2extras:chemical_cell_4m",
+     "title": "Craft: 4m ME Chemical Storage Cell",
+     "title_it": "Crea: 4m ME Chemical Storage Cell",
+     "description": [
+      "Make 4m ME Chemical Storage Cell (crafting).",
+      "From: ME Chemical Cell Housing, 4m ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 4m ME Chemical Storage Cell (fabbricazione).",
+      "Ingredienti: ME Chemical Cell Housing, 4m ME Storage Component"
+     ],
+     "depth": 17,
+     "ingredients": [
+      "appmek:chemical_cell_housing",
+      "ae2extras:cell_component_4m"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2extras:chemical_cell_4m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2extras_cell_component_4m"
+     ],
+     "icon": "ae2extras:chemical_cell_4m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2extras_portable_chemical_storage_cell_4m",
+     "age": 12,
+     "ns": "ae2extras",
+     "item": "ae2extras:portable_chemical_storage_cell_4m",
+     "title": "Craft: 4m Portable Chemical Cell",
+     "title_it": "Crea: 4m Portable Chemical Cell",
+     "description": [
+      "Make 4m Portable Chemical Cell (crafting).",
+      "From: Sky Stone Chest, 4m ME Storage Component, Energy Cell, ME Chemical Cell Housing"
+     ],
+     "description_it": [
+      "Crea 4m Portable Chemical Cell (fabbricazione).",
+      "Ingredienti: Baule di roccia del cielo, 4m ME Storage Component, Cella di energia, ME Chemical Cell Housing"
+     ],
+     "depth": 17,
+     "ingredients": [
+      "ae2:sky_stone_chest",
+      "ae2extras:cell_component_4m",
+      "ae2:energy_cell",
+      "appmek:chemical_cell_housing"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2extras:portable_chemical_storage_cell_4m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_energy_cell",
+      "cx_w_ae2extras_cell_component_4m"
+     ],
+     "icon": "ae2extras:portable_chemical_storage_cell_4m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2extras_chemical_cell_16m",
+     "age": 12,
+     "ns": "ae2extras",
+     "item": "ae2extras:chemical_cell_16m",
+     "title": "Craft: 16m ME Chemical Storage Cell",
+     "title_it": "Crea: 16m ME Chemical Storage Cell",
+     "description": [
+      "Make 16m ME Chemical Storage Cell (crafting).",
+      "From: ME Chemical Cell Housing, 16m ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 16m ME Chemical Storage Cell (fabbricazione).",
+      "Ingredienti: ME Chemical Cell Housing, 16m ME Storage Component"
+     ],
+     "depth": 18,
+     "ingredients": [
+      "appmek:chemical_cell_housing",
+      "ae2extras:cell_component_16m"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2extras:chemical_cell_16m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2extras_cell_component_16m"
+     ],
+     "icon": "ae2extras:chemical_cell_16m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2extras_portable_chemical_storage_cell_16m",
+     "age": 12,
+     "ns": "ae2extras",
+     "item": "ae2extras:portable_chemical_storage_cell_16m",
+     "title": "Craft: 16m Portable Chemical Cell",
+     "title_it": "Crea: 16m Portable Chemical Cell",
+     "description": [
+      "Make 16m Portable Chemical Cell (crafting).",
+      "From: Sky Stone Chest, 16m ME Storage Component, Energy Cell, ME Chemical Cell Housing"
+     ],
+     "description_it": [
+      "Crea 16m Portable Chemical Cell (fabbricazione).",
+      "Ingredienti: Baule di roccia del cielo, 16m ME Storage Component, Cella di energia, ME Chemical Cell Housing"
+     ],
+     "depth": 18,
+     "ingredients": [
+      "ae2:sky_stone_chest",
+      "ae2extras:cell_component_16m",
+      "ae2:energy_cell",
+      "appmek:chemical_cell_housing"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2extras:portable_chemical_storage_cell_16m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_energy_cell",
+      "cx_w_ae2extras_cell_component_16m"
+     ],
+     "icon": "ae2extras:portable_chemical_storage_cell_16m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2extras_chemical_cell_64m",
+     "age": 12,
+     "ns": "ae2extras",
+     "item": "ae2extras:chemical_cell_64m",
+     "title": "Craft: 64m ME Chemical Storage Cell",
+     "title_it": "Crea: 64m ME Chemical Storage Cell",
+     "description": [
+      "Make 64m ME Chemical Storage Cell (crafting).",
+      "From: ME Chemical Cell Housing, 64m ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 64m ME Chemical Storage Cell (fabbricazione).",
+      "Ingredienti: ME Chemical Cell Housing, 64m ME Storage Component"
+     ],
+     "depth": 19,
+     "ingredients": [
+      "appmek:chemical_cell_housing",
+      "ae2extras:cell_component_64m"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2extras:chemical_cell_64m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2extras_cell_component_64m"
+     ],
+     "icon": "ae2extras:chemical_cell_64m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2extras_portable_chemical_storage_cell_64m",
+     "age": 12,
+     "ns": "ae2extras",
+     "item": "ae2extras:portable_chemical_storage_cell_64m",
+     "title": "Craft: 64m Portable Chemical Cell",
+     "title_it": "Crea: 64m Portable Chemical Cell",
+     "description": [
+      "Make 64m Portable Chemical Cell (crafting).",
+      "From: Sky Stone Chest, 64m ME Storage Component, Energy Cell, ME Chemical Cell Housing"
+     ],
+     "description_it": [
+      "Crea 64m Portable Chemical Cell (fabbricazione).",
+      "Ingredienti: Baule di roccia del cielo, 64m ME Storage Component, Cella di energia, ME Chemical Cell Housing"
+     ],
+     "depth": 19,
+     "ingredients": [
+      "ae2:sky_stone_chest",
+      "ae2extras:cell_component_64m",
+      "ae2:energy_cell",
+      "appmek:chemical_cell_housing"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2extras:portable_chemical_storage_cell_64m",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_energy_cell",
+      "cx_w_ae2extras_cell_component_64m"
+     ],
+     "icon": "ae2extras:portable_chemical_storage_cell_64m"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appgen_ember_cluster",
+     "age": 12,
+     "ns": "appgen",
+     "item": "appgen:ember_cluster",
+     "title": "Craft: Ember Cluster",
+     "title_it": "Crea: Ember Cluster",
+     "description": [
+      "Make Ember Cluster (crystal catalyzer).",
+      "From: Flawless Budding Ember"
+     ],
+     "description_it": [
+      "Crea Ember Cluster (crystal catalyzer).",
+      "Ingredienti: Flawless Budding Ember"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "appgen:budding_ember_flawless"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appgen:ember_cluster",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_misc_1_entry"
+     ],
+     "icon": "appgen:ember_cluster"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appgen_origination_processor",
+     "age": 12,
+     "ns": "appgen",
+     "item": "appgen:origination_processor",
+     "title": "Craft: Origination Processor",
+     "title_it": "Crea: Origination Processor",
+     "description": [
+      "Make Origination Processor (overload processing).",
+      "From: Ember Block, Block of Redstone, Block of Silicon"
+     ],
+     "description_it": [
+      "Crea Origination Processor (overload processing).",
+      "Ingredienti: Ember Blocco, Blocco of Redstone, Blocco of Silicon"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "appgen:ember_block",
+      "minecraft:redstone_block",
+      "oritech:silicon_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appgen:origination_processor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_appgen_ember_block"
+     ],
+     "icon": "appgen:origination_processor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedcreate_advanced_stress_processor",
+     "age": 12,
+     "ns": "appliedcreate",
+     "item": "appliedcreate:advanced_stress_processor",
+     "title": "Craft: Brass Stress Processor",
+     "title_it": "Crea: Brass Stress Processor",
+     "description": [
+      "Make Brass Stress Processor (overload processing).",
+      "From: Block of Brass, Cinder Flour, Block of Silicon"
+     ],
+     "description_it": [
+      "Crea Brass Stress Processor (overload processing).",
+      "Ingredienti: Blocco di ottone, Farina di braci, Blocco of Silicon"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "create:brass_block",
+      "create:cinder_flour",
+      "oritech:silicon_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedcreate:advanced_stress_processor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_create_brass_block"
+     ],
+     "icon": "appliedcreate:advanced_stress_processor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedcreate_stress_processor",
+     "age": 12,
+     "ns": "appliedcreate",
+     "item": "appliedcreate:stress_processor",
+     "title": "Craft: Andesite Stress Processor",
+     "title_it": "Crea: Andesite Stress Processor",
+     "description": [
+      "Make Andesite Stress Processor (overload processing).",
+      "From: Block of Andesite Alloy, Cinder Flour, Block of Silicon"
+     ],
+     "description_it": [
+      "Crea Andesite Stress Processor (overload processing).",
+      "Ingredienti: Blocco di lega di andesite, Farina di braci, Blocco of Silicon"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "create:andesite_alloy_block",
+      "create:cinder_flour",
+      "oritech:silicon_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedcreate:stress_processor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_create_andesite_alloy_block"
+     ],
+     "icon": "appliedcreate:stress_processor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ccdysoncube_dyson_data_connector",
+     "age": 12,
+     "ns": "ccdysoncube",
+     "item": "ccdysoncube:dyson_data_connector",
+     "title": "Craft: Dyson Data Connector",
+     "title_it": "Crea: Dyson Data Connector",
+     "description": [
+      "Make Dyson Data Connector (crafting).",
+      "From: Iron Ingot, Redstone Comparator, Redstone Dust, Ender Pearl, Observer"
+     ],
+     "description_it": [
+      "Crea Dyson Data Connector (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Redstone Comparator, Redstone Polvere, Ender Pearl, Observer"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:comparator",
+      "minecraft:redstone",
+      "minecraft:ender_pearl",
+      "minecraft:observer"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ccdysoncube:dyson_data_connector",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "ccdysoncube:dyson_data_connector"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dysoncubeproject_solar_sail",
+     "age": 12,
+     "ns": "dysoncubeproject",
+     "item": "dysoncubeproject:solar_sail",
+     "title": "Craft: Solar Sail",
+     "title_it": "Crea: Solare Sail",
+     "description": [
+      "Make Solar Sail (crafting).",
+      "From: Glass Pane, Copper Ingot, Lapis Lazuli"
+     ],
+     "description_it": [
+      "Crea Solare Sail (fabbricazione).",
+      "Ingredienti: Glass Pane, Rame Lingotto, Lapis Lazuli"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:glass_pane",
+      "minecraft:copper_ingot",
+      "minecraft:lapis_lazuli"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dysoncubeproject:solar_sail",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_copper_ingot",
+      "cx_g_minecraft_lapis_lazuli"
+     ],
+     "icon": "dysoncubeproject:solar_sail"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dysoncubeproject_beam",
+     "age": 12,
+     "ns": "dysoncubeproject",
+     "item": "dysoncubeproject:beam",
+     "title": "Craft: Beam",
+     "title_it": "Crea: Beam",
+     "description": [
+      "Make Beam (crafting).",
+      "From: Iron Nugget, Block of Iron, Iron Bars"
+     ],
+     "description_it": [
+      "Crea Beam (fabbricazione).",
+      "Ingredienti: Ferro Pepita, Blocco of Ferro, Ferro Bars"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:iron_nugget",
+      "minecraft:iron_block",
+      "minecraft:iron_bars"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dysoncubeproject:beam",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_iron_block",
+      "cx_w_minecraft_iron_nugget"
+     ],
+     "icon": "dysoncubeproject:beam"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dysoncubeproject_solar_sail_package",
+     "age": 12,
+     "ns": "dysoncubeproject",
+     "item": "dysoncubeproject:solar_sail_package",
+     "title": "Craft: Solar Sail Package",
+     "title_it": "Crea: Solare Sail Package",
+     "description": [
+      "Make Solar Sail Package (crafting).",
+      "From: Solar Sail, Block of Iron"
+     ],
+     "description_it": [
+      "Crea Solare Sail Package (fabbricazione).",
+      "Ingredienti: Solare Sail, Blocco of Ferro"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "dysoncubeproject:solar_sail",
+      "minecraft:iron_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dysoncubeproject:solar_sail_package",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_dysoncubeproject_solar_sail",
+      "cx_w_minecraft_iron_block"
+     ],
+     "icon": "dysoncubeproject:solar_sail_package"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dysoncubeproject_beam_package",
+     "age": 12,
+     "ns": "dysoncubeproject",
+     "item": "dysoncubeproject:beam_package",
+     "title": "Craft: Beam Package",
+     "title_it": "Crea: Beam Package",
+     "description": [
+      "Make Beam Package (crafting).",
+      "From: Beam, Block of Copper"
+     ],
+     "description_it": [
+      "Crea Beam Package (fabbricazione).",
+      "Ingredienti: Beam, Blocco of Rame"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "dysoncubeproject:beam",
+      "minecraft:copper_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dysoncubeproject:beam_package",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_dysoncubeproject_beam"
+     ],
+     "icon": "dysoncubeproject:beam_package"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dysoncubeproject_em_railejector_controller",
+     "age": 12,
+     "ns": "dysoncubeproject",
+     "item": "dysoncubeproject:em_railejector_controller",
+     "title": "Craft: EM Rail Ejector Controller",
+     "title_it": "Crea: EM Rail Ejector Controller",
+     "description": [
+      "Make EM Rail Ejector Controller (crafting).",
+      "From: Diamond, Redstone Dust, Beam, Block of Copper, Smooth Stone Slab"
+     ],
+     "description_it": [
+      "Crea EM Rail Ejector Controller (fabbricazione).",
+      "Ingredienti: Diamond, Redstone Polvere, Beam, Blocco of Rame, Smooth Pietra Slab"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:diamond",
+      "minecraft:redstone",
+      "dysoncubeproject:beam",
+      "minecraft:copper_block",
+      "minecraft:smooth_stone_slab"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dysoncubeproject:em_railejector_controller",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_dysoncubeproject_beam",
+      "cx_g_minecraft_diamond",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "dysoncubeproject:em_railejector_controller"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_dysoncubeproject_ray_receiver_controller",
+     "age": 12,
+     "ns": "dysoncubeproject",
+     "item": "dysoncubeproject:ray_receiver_controller",
+     "title": "Craft: Ray Receiver Controller",
+     "title_it": "Crea: Ray Receiver Controller",
+     "description": [
+      "Make Ray Receiver Controller (crafting).",
+      "From: Solar Sail, Smooth Stone Slab, Beam, Block of Iron"
+     ],
+     "description_it": [
+      "Crea Ray Receiver Controller (fabbricazione).",
+      "Ingredienti: Solare Sail, Smooth Pietra Slab, Beam, Blocco of Ferro"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "dysoncubeproject:solar_sail",
+      "minecraft:smooth_stone_slab",
+      "dysoncubeproject:beam",
+      "minecraft:iron_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "dysoncubeproject:ray_receiver_controller",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 28
+      }
+     ],
+     "depends_on": [
+      "cx_w_dysoncubeproject_beam",
+      "cx_w_dysoncubeproject_solar_sail",
+      "cx_w_minecraft_iron_block"
+     ],
+     "icon": "dysoncubeproject:ray_receiver_controller"
     }
    ]
   },

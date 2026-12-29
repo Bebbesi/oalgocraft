@@ -4735,16 +4735,16 @@
      "title": "Craft: Awakened Supremium Essence",
      "title_it": "Crea: Awakened Supremium Essence",
      "description": [
-      "Make Awakened Supremium Essence (crafting).",
+      "Make Awakened Supremium Essence (nucleosynthesizing).",
       "From: Awakened Supremium Block"
      ],
      "description_it": [
-      "Crea Awakened Supremium Essence (fabbricazione).",
+      "Crea Awakened Supremium Essence (nucleosintesi).",
       "Ingredienti: Awakened Supremium Block"
      ],
      "depth": 2,
      "ingredients": [
-      "mysticalagriculture:awakened_supremium_block"
+      "mysticalagriculture:supremium_essence"
      ],
      "tasks": [
       {
@@ -5386,6 +5386,125 @@
       "cx_g_minecraft_netherite_ingot"
      ],
      "icon": "mekanism_extras:supreme_injecting_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_draconic_fusion_autocrafter_me_draconic_pattern_provider_panel",
+     "age": 14,
+     "ns": "ae2_draconic_fusion_autocrafter",
+     "item": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel",
+     "title": "Craft: ME Draconic Pattern Provider (Panel)",
+     "title_it": "Crea: Fornitore di Pattern Draconico ME (Pannello)",
+     "description": [
+      "Make ME Draconic Pattern Provider (Panel) (crafting).",
+      "From: ME Draconic Pattern Provider"
+     ],
+     "description_it": [
+      "Crea Fornitore di Pattern Draconico ME (Pannello) (fabbricazione).",
+      "Ingredienti: Fornitore di Pattern Draconico ME"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_a14_w_misc_1_entry"
+     ],
+     "icon": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_ae2_draconic_fusion_autocrafter_me_draconic_pattern_provider",
+     "age": 14,
+     "ns": "ae2_draconic_fusion_autocrafter",
+     "item": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider",
+     "title": "Craft: ME Draconic Pattern Provider",
+     "title_it": "Crea: Fornitore di Pattern Draconico ME",
+     "description": [
+      "Make ME Draconic Pattern Provider (crafting).",
+      "From: ME Draconic Pattern Provider (Panel)"
+     ],
+     "description_it": [
+      "Crea Fornitore di Pattern Draconico ME (fabbricazione).",
+      "Ingredienti: Fornitore di Pattern Draconico ME (Pannello)"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_draconic_fusion_autocrafter_me_draconic_pattern_provider_panel"
+     ],
+     "icon": "ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_applied_extended_crafting_table_ultimate_pattern_provider",
+     "age": 14,
+     "ns": "applied_extended_crafting",
+     "item": "applied_extended_crafting:table_ultimate_pattern_provider",
+     "title": "Craft: Ultimate Table Assembly Station",
+     "title_it": "Crea: Ultimate Table Assembly Station",
+     "description": [
+      "Make Ultimate Table Assembly Station (crafting).",
+      "From: Emerald, Quartz Glass, Annihilation Core, Ultimate Auto Crafting Table, Formation Core"
+     ],
+     "description_it": [
+      "Crea Ultimate Table Assembly Station (fabbricazione).",
+      "Ingredienti: Smeraldo, Vetro di quarzo, Nucleo di annientamento, Ultimate Auto Crafting Table, Nucleo di formazione"
+     ],
+     "depth": 15,
+     "ingredients": [
+      "minecraft:emerald",
+      "ae2:quartz_glass",
+      "ae2:annihilation_core",
+      "extendedcrafting:ultimate_auto_table",
+      "ae2:formation_core"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "applied_extended_crafting:table_ultimate_pattern_provider",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_emerald",
+      "cx_w_ae2_quartz_glass"
+     ],
+     "icon": "applied_extended_crafting:table_ultimate_pattern_provider"
     }
    ]
   },

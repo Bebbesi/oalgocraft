@@ -787,7 +787,8 @@
   "quest.31DF35C09100EE4E.subtitle": "Optional Farming · Copper Age",
   "quest.31DF35C09100EE4E.quest_desc": [
     "Bake terracotta around a flower pot to craft a compact indoor botany pot.",
-    "Add soil and a seed or sapling to watch crops flourish cleanly right inside your workshop."
+    "Add soil and a seed or sapling to watch crops flourish cleanly right inside your workshop.",
+    "Later in the Divine Age, Botany Pots Mystical lets these same pots grow Mystical Agriculture essence seeds on tiered soils."
   ],
   "task.02FFA23447060992.title": "Craft a terracotta botany pot",
   "quest.592957F72F957DA5.title": "Complete the Copper Age",
@@ -965,7 +966,7 @@
   ],
   "task.76E6164D36F8B17B.title": "Craft 4 barrels",
   "quest.7E0C763B72B47CAE.title": "Add a hive expansion box",
-  "quest.7E0C763B72B47CAE.subtitle": "Optional Upgrade · Bronze Age",
+  "quest.7E0C763B72B47CAE.subtitle": "Hive Upgrade · Bronze Age",
   "quest.7E0C763B72B47CAE.quest_desc": [
     "Surround 1 honeycomb with 8 oak planks to craft an oak expansion box.",
     "Place it directly atop your advanced oak beehive to raise bee capacity and add upgrade slots."
@@ -1076,6 +1077,13 @@
     "Prepare your drawer wall for wireless linking as your storage network grows across Ages."
   ],
   "task.2B4F490A986EDF60.title": "Craft a remote upgrade",
+  "quest.722A64B7D48EA1FD.title": "Build a Bee Extractor",
+  "quest.722A64B7D48EA1FD.subtitle": "Optional · Modular Bees",
+  "quest.722A64B7D48EA1FD.quest_desc": [
+    "Combine a Productive Bees Bottler with a piston, redstone, and andesite to craft a Modular Bees Bee Extractor.",
+    "Use it to press Honey Jelly and Scented Planks, laying the foundation for lag-free multiblock Modular Beehives in the Iron Age."
+  ],
+  "task.3EDB2F427C45269D.title": "Craft a Bee Extractor",
   "quest.4270FF2D7EA4EC8B.title": "Complete the Bronze Age",
   "quest.4270FF2D7EA4EC8B.subtitle": "Mandatory Age milestone",
   "quest.4270FF2D7EA4EC8B.quest_desc": [
@@ -1233,7 +1241,7 @@
   ],
   "task.6BF7D7779A0E35CB.title": "Craft an iron furnace",
   "quest.5DC586F8B40BEDD3.title": "Wire iron hoppers",
-  "quest.5DC586F8B40BEDD3.subtitle": "Optional Automation · Iron Age",
+  "quest.5DC586F8B40BEDD3.subtitle": "Automation · Iron Age",
   "quest.5DC586F8B40BEDD3.quest_desc": [
     "Craft each hopper with 5 iron ingots and 1 chest to feed furnaces and unload outputs automatically.",
     "Input raw ores from the top, fuel from the side, and pull smelted ingots out from underneath."
@@ -1358,6 +1366,20 @@
     "Pair it with Faucets to pour stored liquids cleanly into basins, cauldrons, or buckets."
   ],
   "task.0C1DCE224147BF91.title": "Craft a Copper Fluidic Tank",
+  "quest.22049495A55FA537.title": "Install Vertical Elevators",
+  "quest.22049495A55FA537.subtitle": "Optional · OpenBlocks Elevator",
+  "quest.22049495A55FA537.quest_desc": [
+    "Surround an Ender Pearl with 8 White Wool to craft 2 Elevator Blocks and align them directly above one another across floors.",
+    "Jump to warp straight up or sneak to descend instantly, and dye or camouflage each elevator to blend into your base."
+  ],
+  "task.1E96E5869E2B2AAE.title": "Craft 2x White Elevator",
+  "quest.6311FB1D9F690EF3.title": "Assemble a Modular Beehive",
+  "quest.6311FB1D9F690EF3.subtitle": "Optional · Modular Bees",
+  "quest.6311FB1D9F690EF3.quest_desc": [
+    "Build a Modular Beehive Core from Scented Planks, iron bars, an Advanced Beehive, and Productive Lib Simulator and Adult upgrades.",
+    "Frame a 3x3x3 multiblock with Beehive Structure Boxes, Alvearies, Feeders, and Overclockers using Iron Electrodes for high-yield bee automation."
+  ],
+  "task.4A2F28588EE74EAE.title": "Craft a Modular Beehive",
   "quest.4F8FEE1289605C09.title": "Complete the Iron Age",
   "quest.4F8FEE1289605C09.subtitle": "Mandatory Age milestone",
   "quest.4F8FEE1289605C09.quest_desc": [
@@ -1515,14 +1537,14 @@
   ],
   "task.697D24CD7C19FECD.title": "Collect an andesite waystone",
   "quest.42E8282D049A8D37.title": "Build redstone comparators",
-  "quest.42E8282D049A8D37.subtitle": "Optional Automation · Medieval Age",
+  "quest.42E8282D049A8D37.subtitle": "Automation · Medieval Age",
   "quest.42E8282D049A8D37.quest_desc": [
     "Craft each comparator with 3 redstone torches, 1 Nether quartz, and 3 stone blocks.",
     "Comparators read chest and brewing stand levels to drive automatic item sorters and redstone alarms."
   ],
   "task.584CC14A480F71FB.title": "Craft 4 redstone comparators",
   "quest.3AB30DD53DD7C058.title": "Enter The Nether",
-  "quest.3AB30DD53DD7C058.subtitle": "Optional Dimension · Medieval Age",
+  "quest.3AB30DD53DD7C058.subtitle": "Dimension · Medieval Age",
   "quest.3AB30DD53DD7C058.quest_desc": [
     "Ignite your 4x5 obsidian portal with flint and steel and step into The Nether.",
     "Wear at least one piece of gold armor to keep piglins calm while searching for fortresses, quartz, and soul sand."
@@ -1640,6 +1662,34 @@
     "Tune its link frequencies to steer physics contraptions smoothly from the helm."
   ],
   "task.44F5F8ECE25F12D7.title": "Craft a Frequency Joystick Receiver",
+  "quest.79A73980D833F86B.title": "Reinforce Your Fortress",
+  "quest.79A73980D833F86B.subtitle": "Optional · SecurityCraft 1/2",
+  "quest.79A73980D833F86B.quest_desc": [
+    "Combine a Laser Block (blackstone, glass panes, and redstone block) with diamonds, glass, and redstone to craft a Universal Block Reinforcer (Lvl 1).",
+    "Convert doors, walls, and chests into owner-locked Reinforced Blocks immune to creepers and griefers, and read the rewarded SecurityCraft Manual."
+  ],
+  "task.39B9003695C836B0.title": "Craft a Universal Block Reinforcer (Lvl 1)",
+  "quest.61517E5512290466.title": "Mount Security Cameras",
+  "quest.61517E5512290466.subtitle": "Optional · SecurityCraft 2/2",
+  "quest.61517E5512290466.quest_desc": [
+    "Craft a Security Camera from iron ingots, Reinforced Glass, Reinforced Redstone Block, and a stick to watch over vaults and gates.",
+    "Right-click cameras with the rewarded Camera Monitor to view live feeds remotely, and wire an Alarm or Keycard Reader to lock down restricted rooms."
+  ],
+  "task.37BB399F1ADB4A75.title": "Craft a Security Camera",
+  "quest.741396F1AB0786D2.title": "Tune Apothic Spawners",
+  "quest.741396F1AB0786D2.subtitle": "Optional · Apothic Spawners",
+  "quest.741396F1AB0786D2.quest_desc": [
+    "Locate a Monster Spawner and inspect it closely—Apothic Spawners lets you relocate spawners with Silk Touch and customize every stat.",
+    "Right-click a spawner with modifiers like Clocks, Sugar, Fermented Spider Eyes, or Comparators to speed up spawns, and use Capturing to collect mob spawn eggs."
+  ],
+  "task.76DAE2761CE10962.title": "Inspect a Monster Spawner",
+  "quest.1F9DDAAA3A02DB6A.title": "Spin a Modular Centrifuge",
+  "quest.1F9DDAAA3A02DB6A.subtitle": "Optional · Modular Bees",
+  "quest.1F9DDAAA3A02DB6A.quest_desc": [
+    "Forge a Modular Centrifuge Core with Netherite Ingots, a Productive Bees Centrifuge, Wax Blocks, an Entity Filter Upgrade, and an Inactive Dragon Egg.",
+    "Build the 3x3x3 centrifuge multiblock with Structure Walls, Gearboxes, Heaters, and Gold Electrodes to process whole stacks of combs at once."
+  ],
+  "task.58622998B29A5972.title": "Craft a Modular Centrifuge",
   "quest.03CFDBEAED01536E.title": "Complete the Medieval Age",
   "quest.03CFDBEAED01536E.subtitle": "Mandatory Age milestone",
   "quest.03CFDBEAED01536E.quest_desc": [
@@ -2068,12 +2118,13 @@
   "quest.69DC6EED3F651866.title": "Mount a mechanical deployer",
   "quest.69DC6EED3F651866.subtitle": "Optional Automation · Industrial Age",
   "quest.69DC6EED3F651866.quest_desc": [
-    "Craft a Deployer from an Andesite Casing, an Electron Tube (polished rose quartz and iron sheet), and a Brass Hand (4 brass sheets and alloy).",
-    "Chain Deployers over a belt to automate Precision Mechanisms for your Industrial Relic."
+    "Craft a Mechanical Deployer from 1 Brass Hand, 1 Andesite Casing, and 1 Electron Tube.",
+    "Deployers automate right-click actions, Sequenced Assembly steps, and precision mechanisms.",
+    "With Create Mekanism Compat installed, your future Age 10 Mekanism machines and transmitters can also travel cleanly on moving Create contraptions."
   ],
   "task.2A47105184B578A2.title": "Craft a Deployer",
   "quest.1D516CB979D0614A.title": "Equip Engineer's Goggles",
-  "quest.1D516CB979D0614A.subtitle": "Optional Utility · Industrial Age",
+  "quest.1D516CB979D0614A.subtitle": "Utility · Industrial Age",
   "quest.1D516CB979D0614A.quest_desc": [
     "Craft Engineer's Goggles from 1 pressed golden sheet, 2 glass blocks, and 1 string.",
     "Wear them to inspect Stress Units, RPM, and fluid levels on every Create machine you look at."
@@ -2112,7 +2163,8 @@
   "quest.5ADF44A6F624D7D5.subtitle": "Engineering 3/3 · Industrial",
   "quest.5ADF44A6F624D7D5.quest_desc": [
     "Spool copper wires onto wooden sticks to link generators, windmills, and heavy factory presses overhead.",
-    "Watch your step around bare LV wires—switch to insulated coils or mount relays high on steel posts."
+    "Watch your step around bare LV wires—switch to insulated coils or mount relays high on steel posts.",
+    "Powering Garden Cloches now also prepares your workshop for Mystical Engineering essence farming in the Divine Age."
   ],
   "task.17A20B55BC2F150C.title": "Craft 4 LV Wire Coils",
   "quest.11D8273336315920.title": "Compress Iron Ingots",
@@ -2192,6 +2244,34 @@
     "Slot the rewarded Joystick Module straight into the desk to broadcast clean redstone commands."
   ],
   "task.3990D67E56F77536.title": "Craft a Control Desk",
+  "quest.6D578001E6FEBBAD.title": "Deploy a Simple Quarry",
+  "quest.6D578001E6FEBBAD.subtitle": "Optional · Simple Quarries",
+  "quest.6D578001E6FEBBAD.quest_desc": [
+    "Craft a Simple Quarry from redstone blocks, copper blocks, pistons, an amethyst shard, iron ingots, and a diamond pickaxe.",
+    "Load the rewarded Drillbits and Autosmelt Upgrade to strip-mine underground shafts automatically, then scale up to Range Modules, Essence of Fortune, and the Advanced Quarry."
+  ],
+  "task.1D949F20ADFE24A6.title": "Craft a Simple Quarry",
+  "quest.1A5B6CFD728FB9DB.title": "Form an Industrial Cookpot",
+  "quest.1A5B6CFD728FB9DB.subtitle": "Optional · Immersive Cooking",
+  "quest.1A5B6CFD728FB9DB.quest_desc": [
+    "Follow the Immersive Cooking section of the Engineer's Manual, assemble the Industrial Cookpot multiblock, and tap the cauldron with an Engineer's Hammer.",
+    "Automate gourmet Farmer's Delight meals alongside the Grill Oven, Industrial Food Fermenter, and Industrial Slicer, plus Vinery juices in the IE Squeezer."
+  ],
+  "task.4E15E6A2D2C33BE2.title": "Inspect a formed Industrial Cookpot",
+  "quest.4344D3DA4DF832E1.title": "String EHV Power Lines",
+  "quest.4344D3DA4DF832E1.subtitle": "Optional · Immersive Mechanical 1/2",
+  "quest.4344D3DA4DF832E1.quest_desc": [
+    "Craft 2 EHV Connectors from steel ingots and terracotta to push Immersive Engineering power transmission into Extra-High Voltage tiers.",
+    "Use the rewarded EHV Wire Coils and Chrome Ingots to alloy Nichrome coils and unlock the Industrial Furnace, Pyrolyse Oven, and Green House multiblocks."
+  ],
+  "task.03F2650755D5982B.title": "Craft 2x EHV Connector",
+  "quest.02A22725C8EA89E6.title": "Core a Large Battery",
+  "quest.02A22725C8EA89E6.subtitle": "Optional · Immersive Mechanical 2/2",
+  "quest.02A22725C8EA89E6.quest_desc": [
+    "Surround a Light Engineering Block with 4 HV Capacitors and 4 Steel Sheetmetal to craft a Large Battery Core for massive factory FE reserves.",
+    "Place it at the heart of the Large Battery multiblock, and explore Immersive Mechanical's Landmines and High-Energy Laser Turrets to defend your grid."
+  ],
+  "task.320BDF43FC6DAED4.title": "Craft a Large Battery Core",
   "quest.431E9D15220F6974.title": "Complete the Industrial Age",
   "quest.431E9D15220F6974.subtitle": "Mandatory Age milestone",
   "quest.431E9D15220F6974.quest_desc": [
@@ -2342,7 +2422,7 @@
   ],
   "task.66EF3F741BD118F9.title": "Craft 16 Golden Carrots",
   "quest.7626DC6A216DE0EF.title": "Install a crafting grid",
-  "quest.7626DC6A216DE0EF.subtitle": "Optional Logistics · Electrical Age",
+  "quest.7626DC6A216DE0EF.subtitle": "Storage · Electrical Age",
   "quest.7626DC6A216DE0EF.quest_desc": [
     "Upgrade a Refined Storage Grid with an Advanced Processor and a crafting table to make a Crafting Grid.",
     "Connect it alongside a Disk Drive and the rewarded 4k Storage Disk on your Controller network."
@@ -2356,7 +2436,7 @@
   ],
   "task.64E26CD17E436BF5.title": "Craft a Basic Thermo Generator",
   "quest.3F181B96635E7B31.title": "Build a Powah energizing orb",
-  "quest.3F181B96635E7B31.subtitle": "Optional Milestone · Electrical Age",
+  "quest.3F181B96635E7B31.subtitle": "Milestone · Electrical Age",
   "quest.3F181B96635E7B31.quest_desc": [
     "Craft an Energizing Orb from glass, 1 Dielectric Casing, and 3 horizontal Dielectric Rods.",
     "Aim a powered Energizing Rod at the orb to create Energized Steel (iron and gold), Blazing (blaze powder), Niotic (diamond), and Spirited (emerald) crystals."
@@ -2474,6 +2554,34 @@
     "Dock it onto the rewarded Swivel Mounts to build clean wall control panels."
   ],
   "task.53B544D06D06939E.title": "Assemble a Link Tablet",
+  "quest.7E11B5BA1AFC5D8D.title": "Train a Deep Learner",
+  "quest.7E11B5BA1AFC5D8D.subtitle": "Optional · Hostile Neural Networks 1/2",
+  "quest.7E11B5BA1AFC5D8D.quest_desc": [
+    "Craft a Deep Learner from obsidian, redstone repeaters, redstone, and a glass pane to store up to four mob Data Models while hunting.",
+    "Right-click a mob with one of the rewarded Blank Data Models, slot it into the Deep Learner, and defeat that mob until the model reaches Basic tier."
+  ],
+  "task.57F49271BEC1DC87.title": "Craft a Deep Learner",
+  "quest.7BD56AC7C13A4452.title": "Power a Simulation Chamber",
+  "quest.7BD56AC7C13A4452.subtitle": "Optional · Hostile Neural Networks 2/2",
+  "quest.7BD56AC7C13A4452.quest_desc": [
+    "Assemble a Simulation Chamber from obsidian, ender pearls, lapis lazuli, a comparator, and glass pane, then supply FE and Prediction Matrices.",
+    "Insert trained Data Models to generate Generalized and Mob Predictions, and pipe them into a Loot Fabricator for lag-free boss and mob drops."
+  ],
+  "task.5620F7FFF124CBB2.title": "Craft a Simulation Chamber",
+  "quest.482176DD22B5D7B4.title": "Equip Tactical Breaching Gear",
+  "quest.482176DD22B5D7B4.subtitle": "Optional · TaCZ Tactical Suite 1/2",
+  "quest.482176DD22B5D7B4.quest_desc": [
+    "Use your Gun Smith Table to manufacture a Gas Mask from leather, glass panes, iron ingots, and charcoal, then pair it with filters and Flashbang Grenades.",
+    "Take advantage of Curios for Ammo Box (dedicated Curios slot), TaCZ Addon quick gun switching and workbench filters, and TaCZ Tweaks during raids."
+  ],
+  "task.0A02BB136BC2FDC3.title": "Craft a Gas Mask",
+  "quest.46CC00FB85A68236.title": "Forge a Flash Shield",
+  "quest.46CC00FB85A68236.subtitle": "Optional · LesRaisins Tactical 2/2",
+  "quest.46CC00FB85A68236.quest_desc": [
+    "Build the LesRaisins Tactical Workbench from logs, iron, a blast furnace, and a barrel, then assemble a Flash Shield with iron blocks, a redstone lamp, amethyst, and blaze rods.",
+    "Round out your combat loadout with LesRaisins medkits (AI-2, CAR, Surv12), M67 and smoke grenades, Molotovs, and tactical melee blades."
+  ],
+  "task.51BB8B782375E3BB.title": "Craft a Flash Shield",
   "quest.1A605C0C5308B4EF.title": "Complete the Electrical Age",
   "quest.1A605C0C5308B4EF.subtitle": "Mandatory Age milestone",
   "quest.1A605C0C5308B4EF.quest_desc": [
@@ -2749,6 +2857,34 @@
     "Wear radiation protection like the rewarded Hazmat Helmet whenever servicing live reactor cores."
   ],
   "task.301B396C3E504007.title": "Craft 4x Reactor Casing",
+  "quest.531D9C373BEC5E17.title": "Expand Mekanism Machinery and Pumps",
+  "quest.531D9C373BEC5E17.subtitle": "Optional · Mekanism K30",
+  "quest.531D9C373BEC5E17.quest_desc": [
+    "Expand Mekanism with a MoreMachine CNC Stamper, a tiered Electric Pump, a compact Water Provider, and a Mekanism Lava Generator.",
+    "Pair these upgrades with Create Mekanism Compat so your chemical and processing lines run smoothly across factories and contraptions."
+  ],
+  "task.0C3F7AB9EC8550E8.title": "Craft a CNC Stamper",
+  "task.4EC236D1855DC39D.title": "Craft a Basic Electric Pump",
+  "task.464544934209FEA3.title": "Craft a Mekanism Water Provider",
+  "task.719B107CA5AB1912.title": "Craft a Lava Generator",
+  "quest.6558B86AADB4FC7C.title": "Wire Reactor Displays and Remote Desks",
+  "quest.6558B86AADB4FC7C.subtitle": "Optional · Telemetry and Cooling",
+  "quest.6558B86AADB4FC7C.quest_desc": [
+    "Link Extreme Reactors stats onto Create Display Boards with a Reactor Display Source and orchestrate redstone wirelessly from a Redstone Remote Desk.",
+    "Install an Atmospheric Water Generator to condense cooling water directly from the air anywhere in your reactor hall."
+  ],
+  "task.78A4247C49BADD06.title": "Craft a Basic Reactor Display Source",
+  "task.4636DFF3C2BE4C67.title": "Craft a Redstone Remote Desk",
+  "task.2C7C0A703B1592ED.title": "Craft an Atmospheric Water Generator",
+  "quest.5DE22F44CA60A738.title": "Upgrade Oritech and IF Addons",
+  "quest.5DE22F44CA60A738.subtitle": "Optional · Oritech Things and MIFA",
+  "quest.5DE22F44CA60A738.quest_desc": [
+    "Automate Oritech quarry frames with a Frame Placer and boost machine throughput using Tier 2 Speed Addons from Oritech Things.",
+    "Smith a Netherite Gear from More Industrial Foregoing Addons (MIFA) to unlock Tier 3 through Tier 8 speed, efficiency, and processing upgrades."
+  ],
+  "task.6B1ED0FA145692C0.title": "Craft an Oritech Frame Placer",
+  "task.1BDBB6D0C1A060CF.title": "Craft a Tier 2 Speed Addon",
+  "task.1B6D2C8C04A541E8.title": "Smith a MIFA Netherite Gear",
   "quest.5A0E6BE7C8AC59FC.title": "Complete the Atomic Age",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Mandatory Age milestone",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -3017,6 +3153,50 @@
     "Use the rewarded Rocket Engineer Table to design custom engines, fuel tanks, and Moon launch schedules."
   ],
   "task.72C3DC76F90FB527.title": "Craft Rocket Controls",
+  "quest.286C861B2424C7A8.title": "Master AE2 Patterns and DISKs",
+  "quest.286C861B2424C7A8.subtitle": "Optional · AE2 Ecosystem",
+  "quest.286C861B2424C7A8.quest_desc": [
+    "Craft an AI Pattern Forge, a type-free ME DISK Housing (AE2 Things), and a Chiseling Pattern Encoder (Rechiseled AE2) to streamline digital logistics.",
+    "Your ME terminals also gain built-in Crafting Tree diagrams, Polymorphic Energistics recipe selectors, Applied Sticks building pull, recursive patterns, and QoL recipes."
+  ],
+  "task.0431EA0AF1CF741F.title": "Craft an AI Pattern Forge",
+  "task.66D223F4D9398BE3.title": "Craft an ME DISK Housing",
+  "task.647596B9932E4F0B.title": "Craft a Chiseling Pattern Encoder",
+  "quest.79688496130DDD24.title": "Bridge AE2 with Create Kinetics",
+  "quest.79688496130DDD24.subtitle": "Optional · Applied Create and Package",
+  "quest.79688496130DDD24.quest_desc": [
+    "Convert rotational stress into ME power with Applied Create's Kinetic Energy Acceptor and drive Create lines straight from an Andesite Pattern Provider.",
+    "Pair them with Create Package's Kinetic Pattern Provider and Machine Linker to dispatch packaged mechanical crafting jobs directly from your ME terminal."
+  ],
+  "task.7F0D947BD0050749.title": "Craft a Kinetic Energy Acceptor",
+  "task.2DB140DDC93EEBE9.title": "Craft an Andesite Pattern Provider",
+  "task.28C5B6BF94328F47.title": "Craft a Kinetic Pattern Provider",
+  "quest.53C1480040409604.title": "Supercharge AE2 Growth and Ammo",
+  "quest.53C1480040409604.subtitle": "Optional · AE2 Extras and Ammo Box",
+  "quest.53C1480040409604.quest_desc": [
+    "Link TaCZ firearms straight to your ME network with an Applied Wireless Ammo Box so reloads pull rounds directly from digital storage.",
+    "Accelerate crystal budding with AE2 Growth Accelerator Tiers and expand crafting memory using AE2 Extras 1M Crafting Storage."
+  ],
+  "task.26778923C6CEB86C.title": "Craft a Wireless Ammo Box",
+  "task.3D7B72B902AA6325.title": "Craft an Advanced Growth Accelerator",
+  "task.71141813004B7804.title": "Craft 1M Crafting Storage",
+  "quest.4F04E0E61413864D.title": "Bind Blocks with Entangled",
+  "quest.4F04E0E61413864D.subtitle": "Optional · Wireless Logistics",
+  "quest.4F04E0E61413864D.quest_desc": [
+    "Craft an Entangled Block and an Entangled Binder to mirror any chest, fluid tank, reactor port, or machine face across your base or dimensions.",
+    "Shift-right-click a target block with the Binder and right-click the Entangled Block to expose all six sides to cables and pipes remotely."
+  ],
+  "task.56F311A50CA38A90.title": "Craft an Entangled Block",
+  "task.3084F7D5CFC02D94.title": "Craft an Entangled Binder",
+  "quest.55D7C134D8E0DF5B.title": "Catalyze Just Dire Things Goo",
+  "quest.55D7C134D8E0DF5B.subtitle": "Optional · Just Dire Things",
+  "quest.55D7C134D8E0DF5B.quest_desc": [
+    "Place Primogel Goo beside Iron Blocks and feed it catalyst items to transmute Raw Ferricore for wrenches, canisters, and automated block handlers.",
+    "Climbing the four Goo tiers (Primogel, Blazebloom, VoidShimmer, Shadowpulse) unlocks modular tools, portal guns, and time crystals."
+  ],
+  "task.389EBBE7549B90AE.title": "Craft Primogel Goo",
+  "task.7F413CFB7E03D5F5.title": "Craft a Ferricore Wrench",
+  "task.7C974A0440B848A6.title": "Craft a Fuel Canister",
   "quest.2652B47108916206.title": "Complete the Futuristic Age",
   "quest.2652B47108916206.subtitle": "Mandatory Age milestone",
   "quest.2652B47108916206.quest_desc": [
@@ -3289,6 +3469,51 @@
     "Mount the rewarded Flight Recorder inside your rocket cabin to log every interplanetary mission."
   ],
   "task.53FC4F24D32D1924.title": "Craft an Advanced Spacesuit Helmet",
+  "quest.7156400BA128D4D3.title": "Launch a Dyson Swarm",
+  "quest.7156400BA128D4D3.subtitle": "Optional · Dyson Cube Project",
+  "quest.7156400BA128D4D3.quest_desc": [
+    "Construct the EM Rail Ejector and Ray Receiver multiblocks from Dyson Cube Project to fire Solar Sail and Beam Packages into solar orbit for vast FE generation.",
+    "Attach a CC: Dyson Cube Program Data Connector to read swarm output, sail count, and orbital status directly from ComputerCraft Lua scripts."
+  ],
+  "task.13EF54E8F64F3D66.title": "Craft an EM Rail Ejector Controller",
+  "task.05EEB0D0B5929B79.title": "Craft a Ray Receiver Controller",
+  "task.291BF0564899FE8A.title": "Craft a Solar Sail Package",
+  "task.5B845DD22BB1763A.title": "Craft a Dyson Data Connector",
+  "quest.3FB4D6B3F07D70B0.title": "Ignite Applied Generators",
+  "quest.3FB4D6B3F07D70B0.subtitle": "Optional · Applied Generators",
+  "quest.3FB4D6B3F07D70B0.quest_desc": [
+    "Build an Applied Generators Smelter, Genesis Synthesizer, and Pattern Buffer to grow Ember Crystals and power your ME grid from within.",
+    "Pair them with AdvancedAE Addon enhancements to keep high-speed Quantum Crafters and Reaction Chambers fed without bottlenecks."
+  ],
+  "task.7E258A8DBEF4DE37.title": "Craft an Applied Generators Smelter",
+  "task.62814FDAB16C18A1.title": "Craft a Genesis Synthesizer",
+  "task.20CC56F460E183C5.title": "Craft a Pattern Buffer",
+  "quest.792969723E87F417.title": "Forge MEGA DISK Drives",
+  "quest.792969723E87F417.subtitle": "Optional · AE2 MEGA Things",
+  "quest.792969723E87F417.quest_desc": [
+    "Combine AE2 Things type-free DISK architecture with MEGA Cells storage components to forge MEGA Item, Fluid, and Chemical DISK Drives.",
+    "Ideal for dumping thousands of diverse planetary ores, NBT loot, and alien drops into a single cosmic drive bay without hitting the 63-type limit."
+  ],
+  "task.63F4A60FE9C2892D.title": "Craft a MEGA Item DISK Housing",
+  "task.5E7BFA92604FF317.title": "Craft a 1M MEGA Item DISK Drive",
+  "quest.0C280986C0A629AD.title": "Bend Time with Dire Accelerators",
+  "quest.0C280986C0A629AD.subtitle": "Optional · JDT Time Tech",
+  "quest.0C280986C0A629AD.quest_desc": [
+    "Grow Time Crystals across dimensions to craft Just Dire Things' Time Wand alongside automated Time Accelerators and AE2 Time Acceleration Cards.",
+    "Install a JDT Extras Basic Fluid Stabilizer to automate polymorphic and time fluid catalysts cleanly in your cosmic workshop."
+  ],
+  "task.669CA78A459549FC.title": "Craft a Time Wand",
+  "task.34EF4EE177879DA4.title": "Craft a Simple Time Accelerator",
+  "task.68A78E07EF206720.title": "Craft an AE2 Time Acceleration Card",
+  "task.79B633BF7078D0C6.title": "Craft a Basic Fluid Stabilizer",
+  "quest.40867F905784D30B.title": "Scale Magnetic Rings and Planting Stations",
+  "quest.40867F905784D30B.subtitle": "Optional · Oritech and MoreMachine",
+  "quest.40867F905784D30B.quest_desc": [
+    "Reinforce Oritech particle accelerators with an Accelerator Magnetic Field block from Oritech Things for sharper high-energy beam steering.",
+    "Deploy a Mekanism: MoreMachine Planting Station to grow wood, crops, and biofuels at industrial speeds inside a single powered block."
+  ],
+  "task.43D8FED2C15F891C.title": "Craft an Accelerator Magnetic Field",
+  "task.0FC819679F60C3A0.title": "Craft a Mekanism Planting Station",
   "quest.75468DEAD31CB89B.title": "Complete the Cosmic Age",
   "quest.75468DEAD31CB89B.subtitle": "Mandatory Age milestone",
   "quest.75468DEAD31CB89B.quest_desc": [
@@ -3492,7 +3717,8 @@
   "quest.346DC807A425A6F9.subtitle": "Optional Farming · Divine Age",
   "quest.346DC807A425A6F9.quest_desc": [
     "Assemble a Harvester from a Machine Frame, Iron Ingots, Soulium Ingots, and Diamond Scythes.",
-    "Power it beside your essence plots to automatically collect and replant resource crops around the clock."
+    "Power it beside your essence plots to automatically collect and replant resource crops around the clock.",
+    "You can also grow Mystical Agriculture seeds compactly in Botany Pots (Botany Pots Mystical) or Immersive Engineering Garden Cloches (Mystical Engineering)."
   ],
   "task.5DCE527206819816.title": "Build a Mystical Harvester",
   "quest.4C6BE0F0A27C02AC.title": "Raise an Awakening Altar",
@@ -3530,6 +3756,42 @@
     "Keep full health and healing ready before cutting four offerings to open the bloody path toward The Pit."
   ],
   "task.4FDD10342AE94445.title": "Craft a Sacrificial Dirk",
+  "quest.3CBD864A8595014A.title": "Harvest Warden Souls",
+  "quest.3CBD864A8595014A.subtitle": "Optional · IF Souls and Soulplied",
+  "quest.3CBD864A8595014A.quest_desc": [
+    "Position a Soul Laser Base above a trapped Warden to extract soul energy, route it with Soul Pipes, and attach Soul Surges to turbocharge machines.",
+    "Soulplied Energistics lets you expose Warden Souls straight to AE2 using a Storage Bus on top or request soul energy through ME Interfaces."
+  ],
+  "task.403C71120D12D849.title": "Craft a Soul Laser Base",
+  "task.039E48C95E893D94.title": "Craft 4 Soul Pipes",
+  "task.1A2976CC78E6AA08.title": "Craft a Soul Surge",
+  "quest.4627AAE208F6FD46.title": "Digitize Souls in Your ME Grid",
+  "quest.4627AAE208F6FD46.subtitle": "Optional · AppliedSoul",
+  "quest.4627AAE208F6FD46.quest_desc": [
+    "Expand your soul infrastructure with AppliedSoul: collect Warden Souls into ME Soul Storage Cells and beam acceleration wirelessly via a Soul Broadcast.",
+    "Use the rewarded Broadcast Connect Tool to pair remote machines cleanly without running long chains of Soul Pipes."
+  ],
+  "task.5172E64B45720CB8.title": "Craft a Soul Collector",
+  "task.0CC5160C095E9D7B.title": "Craft an ME Soul Cell Housing",
+  "task.102A1E7E391A3604.title": "Craft a Soul Broadcast",
+  "quest.5A63EE0C687F25CB.title": "Deploy a Quantum Quarry",
+  "quest.5A63EE0C687F25CB.subtitle": "Optional · Quantum Quarry Plus",
+  "quest.5A63EE0C687F25CB.quest_desc": [
+    "Craft a Snow Globe and carry it across diverse Overworld biomes to awaken a Magic Snow Globe, then assemble the Quantum Quarry core surrounded by 6 Miners.",
+    "Power the Miners and insert a Biome Marker to harvest endless virtual ores without scarring your Overworld terrain."
+  ],
+  "task.4D38183CEA77B376.title": "Craft a Snow Globe",
+  "task.2407A043E5198C3D.title": "Craft 6 Quantum Miners",
+  "task.5FFE7DCD472720EB.title": "Craft a Quantum Quarry",
+  "quest.196EF4C1699C13A5.title": "Evolve Shadowpulse and Dire Portals",
+  "quest.196EF4C1699C13A5.subtitle": "Optional · Just Dire Things",
+  "quest.196EF4C1699C13A5.quest_desc": [
+    "Reach Shadowpulse Goo to smelt Eclipse Alloy, build an Advanced Portal Gun for cross-realm travel, and deploy a JDT Extras Advanced Time Accelerator.",
+    "Use the rewarded Energy Transmitters to beam wireless FE cleanly into your Dire machines and portals."
+  ],
+  "task.31A20751100B0704.title": "Craft Shadowpulse Goo",
+  "task.46CCEACA31824FF1.title": "Craft an Advanced Portal Gun",
+  "task.0615EDE79B560F0D.title": "Craft an Advanced Time Accelerator",
   "quest.64AAA3EAEFB59898.title": "Complete the Divine Age",
   "quest.64AAA3EAEFB59898.subtitle": "Mandatory Age milestone",
   "quest.64AAA3EAEFB59898.quest_desc": [
@@ -3771,6 +4033,40 @@
     "Follow its needle straight to hidden altars leading deeper into Arphex's insectoid realms and Abyssal Crystal veins."
   ],
   "task.37B6E7A73A6D225C.title": "Craft a Crawling Compass",
+  "quest.2A98EEEAA1774713.title": "Automate Draconic Fusion via AE2",
+  "quest.2A98EEEAA1774713.subtitle": "Optional · Draconic AE2",
+  "quest.2A98EEEAA1774713.quest_desc": [
+    "Run a Draconic Fusion recipe to forge the ME Draconic Pattern Provider and connect your Fusion Crafting Core directly to AE2 autocrafting.",
+    "It automatically splits center catalysts and injector items across your ring of Crafting Injectors and triggers fusion on demand."
+  ],
+  "task.221E38C68CEA7D1A.title": "Fuse an ME Draconic Pattern Provider",
+  "quest.4FE0E2291670DC40.title": "Bridge Extended Crafting to AE2",
+  "quest.4FE0E2291670DC40.subtitle": "Optional · Applied Extended Crafting",
+  "quest.4FE0E2291670DC40.quest_desc": [
+    "Craft Applied Extended Crafting Assembly Stations for Elite Auto Tables, Ender Crafters, and Flux Crafters to eliminate bulky pipe setups.",
+    "Encode oversized multi-slot recipes directly into AE2 patterns so endgame components synthesize straight from your ME terminal."
+  ],
+  "task.7C49896352289D1F.title": "Craft an Elite Table Assembly Station",
+  "task.4A14A1FB5F6CF90E.title": "Craft an Ender Crafter Assembly Station",
+  "task.569DFF787C9854B6.title": "Craft a Flux Crafter Assembly Station",
+  "quest.4A0034BB2B849EB7.title": "Construct the Paradox Machine",
+  "quest.4A0034BB2B849EB7.subtitle": "Optional · Dire Endgame",
+  "quest.4A0034BB2B849EB7.quest_desc": [
+    "Feed Eclipse Alloy, Time Crystals, and Time Fluid to build Just Dire Things' Paradox Machine, capable of snapshotting and restoring whole areas of blocks and entities.",
+    "Pair it with JDT Extras Advanced Energy Transmitters and Advanced AE Output Upgrades to link Dire automation directly into your ME grid."
+  ],
+  "task.4C750E84156E65FE.title": "Craft a Paradox Machine",
+  "task.50A80411FB22D5C9.title": "Craft an Advanced Energy Transmitter",
+  "task.78C297E090677140.title": "Craft an Advanced AE Output Upgrade",
+  "quest.3FA11BC89452E7C4.title": "Deploy Mekanism Wireless Relays",
+  "quest.3FA11BC89452E7C4.subtitle": "Optional · MoreMachine and Pumps",
+  "quest.3FA11BC89452E7C4.quest_desc": [
+    "Harvest gases passively with an Ambient Gas Collector, transmit resources across dimensions with a Wireless Transmission Station, and supply mega-reactors with an Ultimate Electric Pump.",
+    "Claim a bonus Wireless Charging Station to keep your MekaSuit, tools, and dimensional gadgets permanently topped up."
+  ],
+  "task.2113621370A8FCC3.title": "Craft an Ambient Gas Collector",
+  "task.408279E44CF54E22.title": "Craft a Wireless Transmission Station",
+  "task.2AB3D051E08A86D0.title": "Craft an Ultimate Electric Pump",
   "quest.3028B26511698791.title": "Complete the Dimensional Age",
   "quest.3028B26511698791.subtitle": "Mandatory Age milestone",
   "quest.3028B26511698791.quest_desc": [
@@ -4012,6 +4308,31 @@
     "Supercharge your AE2 autocrafting CPU so Avaritia compression recipes finish in moments instead of hours."
   ],
   "task.0A8817B346852156.title": "Craft a 256x Crafting Accelerator",
+  "quest.6C86555A5D06C8F0.title": "Scale Kinetic AE2 Logistics",
+  "quest.6C86555A5D06C8F0.subtitle": "Optional · Applied Create Endgame",
+  "quest.6C86555A5D06C8F0.quest_desc": [
+    "Upgrade your kinetic AE2 bridges to Brass Pattern Providers, ME Gearboxes, and Create Package's Extended Kinetic Pattern Provider for massive parallel mechanical assembly.",
+    "Slot the rewarded Parallel Cards into kinetic providers to execute multiple Create recipes simultaneously before the Singularity grind."
+  ],
+  "task.6A234FB83E06AAD6.title": "Craft a Brass Pattern Provider",
+  "task.7E9FF4058DE8AED2.title": "Craft an ME Gearbox",
+  "task.4A0366EDBAC7EF2D.title": "Craft an Extended Kinetic Pattern Provider",
+  "quest.6B082208AEA450BD.title": "Max Out Crystal and Flux Arrays",
+  "quest.6B082208AEA450BD.subtitle": "Optional · Growth Tiers and AppGen",
+  "quest.6B082208AEA450BD.quest_desc": [
+    "Ascend AE2 Growth Accelerator Tiers all the way to the Quantum Growth Accelerator for near-instant Certus, Entro, and Ember crystal production.",
+    "Back your mega-factory with a 1M Flux Generator from Applied Generators and reinforce energy storage with a Dense Flux Cell."
+  ],
+  "task.42B0DCFAA36907A5.title": "Craft a Quantum Growth Accelerator",
+  "task.0B4208AF140AD49A.title": "Craft a 1M Flux Generator",
+  "quest.0D51CFBE032315BA.title": "Synthesize Matter with Replicators",
+  "quest.0D51CFBE032315BA.subtitle": "Optional · Mekanism MoreMachine",
+  "quest.0D51CFBE032315BA.quest_desc": [
+    "Build a Mekanism: MoreMachine Recycler to process surplus blocks into scrap and UU-Matter, then assemble a Replicator to duplicate scarce endgame components.",
+    "Upgrade it into a Replicating Factory when feeding the massive material appetites of the upcoming Age of Singularity."
+  ],
+  "task.4617F91F27C15780.title": "Craft a Mekanism Recycler",
+  "task.318A0F515CD93655.title": "Craft a Mekanism Replicator",
   "quest.4CA6B54F0C98100E.title": "Complete the Age of Oblivion",
   "quest.4CA6B54F0C98100E.subtitle": "Mandatory Age milestone",
   "quest.4CA6B54F0C98100E.quest_desc": [
@@ -4245,6 +4566,23 @@
     "This limitless ME cell holds your entire post-Singularity empire inside a single drive bay."
   ],
   "task.43D9C8D84448C95B.title": "Craft an Infinity Storage Cell",
+  "quest.69D875809D6BD71D.title": "Automate the Crafting Core",
+  "quest.69D875809D6BD71D.subtitle": "Optional · Applied Extended Crafting",
+  "quest.69D875809D6BD71D.quest_desc": [
+    "Crown your autocrafting empire with Applied Extended Crafting's Ultimate Table Assembly Station and Crafting Core Assembly Station.",
+    "Together they bring 9x9 Ultimate Crafting and Combination Crafting Core recipes seamlessly under one ME Terminal roof."
+  ],
+  "task.75F43C85998EC595.title": "Craft an Ultimate Table Assembly Station",
+  "task.76F72AEA413AC55D.title": "Craft a Crafting Core Assembly Station",
+  "quest.3D929C29BFDA91C5.title": "Power the Singularity Network",
+  "quest.3D929C29BFDA91C5.subtitle": "Grand Finale · K30 AE2 Capstone",
+  "quest.3D929C29BFDA91C5.quest_desc": [
+    "Forge a 1M Singularity Generator (Applied Generators), a 64M ME Storage Cell (AE2 Extras), and a 256M MEGA Item DISK Drive (AE2 MEGA Things).",
+    "This final triad guarantees limitless power and type-free archival capacity for every singularity and relic across all 16 Ages."
+  ],
+  "task.50B458CD08DB8352.title": "Craft a 1M Singularity Generator",
+  "task.1CB14D504463EB86.title": "Craft a 64M ME Storage Cell",
+  "task.110676D008649621.title": "Craft a 256M MEGA Item DISK Drive",
   "quest.0F482D3E7A1C8B27.title": "Complete the Age of Singularity",
   "quest.0F482D3E7A1C8B27.subtitle": "Mandatory Age milestone",
   "quest.0F482D3E7A1C8B27.quest_desc": [
@@ -4857,13 +5195,6 @@
     "Make Passion Fruit Sorbet (crafting).",
     "From: Bowl, Passion Fruit, Ice Cubes, Sugar"
   ],
-  "task.2F50A9368A896D7C.title": "Craft: Polished Dolerite",
-  "quest.7CEAA65369F89F69.title": "Craft: Polished Dolerite",
-  "quest.7CEAA65369F89F69.subtitle": "Nature and Craft · Bronze Age",
-  "quest.7CEAA65369F89F69.quest_desc": [
-    "Make Polished Dolerite (crafting, or stonecutter in Age 5).",
-    "From: Dolerite"
-  ],
   "task.7CE391BA2802CD5C.title": "Craft: Crate of Shimmering Passion Fruit",
   "quest.1C7545B8605A067D.title": "Craft: Crate of Shimmering Passion Fruit",
   "quest.1C7545B8605A067D.subtitle": "Nature and Craft · Bronze Age",
@@ -4891,13 +5222,6 @@
   "quest.2267F586A984E186.quest_desc": [
     "Make Fir Door (crafting).",
     "From: Fir Planks"
-  ],
-  "task.7357DB8747AE0E94.title": "Craft: Jacaranda Boat",
-  "quest.169DC97C777BBC26.title": "Craft: Jacaranda Boat",
-  "quest.169DC97C777BBC26.subtitle": "Nature and Craft · Bronze Age",
-  "quest.169DC97C777BBC26.quest_desc": [
-    "Make Jacaranda Boat (crafting).",
-    "From: Jacaranda Planks"
   ],
   "task.5C34E63E9848F657.title": "Craft: Replacement Stick Template",
   "quest.3F550F02DE85652E.title": "Craft: Replacement Stick Template",
@@ -4933,6 +5257,27 @@
   "quest.6CD77F5C940176E6.quest_desc": [
     "Make Tall Yucca Door (crafting).",
     "From: Yucca Door"
+  ],
+  "task.24068668960B1C7A.title": "Craft: Bee Extractor",
+  "quest.56EE8AA5BCE56A2E.title": "Craft: Bee Extractor",
+  "quest.56EE8AA5BCE56A2E.subtitle": "Nature and Craft · Bronze Age",
+  "quest.56EE8AA5BCE56A2E.quest_desc": [
+    "Make Bee Extractor (crafting).",
+    "From: Redstone Dust, Piston, Andesite, Bottler"
+  ],
+  "task.2C0FB05B784B0071.title": "Craft: Copper Electrode",
+  "quest.2583F9E4D937E96A.title": "Craft: Copper Electrode",
+  "quest.2583F9E4D937E96A.subtitle": "Nature and Craft · Bronze Age",
+  "quest.2583F9E4D937E96A.quest_desc": [
+    "Make Copper Electrode (crafting).",
+    "From: Black Dye, Gold Nugget, Block of Copper, Copper Ingot"
+  ],
+  "task.4309695BB928A33E.title": "Craft: Royal Treat",
+  "quest.7A43990CFA6B6226.title": "Craft: Royal Treat",
+  "quest.7A43990CFA6B6226.subtitle": "Nature and Craft · Bronze Age",
+  "quest.7A43990CFA6B6226.quest_desc": [
+    "Make Royal Treat (crafting).",
+    "From: Honey Treat, Honey Jelly, Potion"
   ],
   "task.2DEC2428F6FE4DAB.title": "Craft: Bronze Axe (OalgoCraft Core)",
   "quest.0D26BBDACAD58E07.title": "Craft: Bronze Axe (OalgoCraft Core)",
@@ -4989,13 +5334,6 @@
   "quest.2FD5AC6F47D37483.quest_desc": [
     "Make Gravisand (crafting).",
     "From: Sand, Ender Pearl"
-  ],
-  "task.3F36E220A17A9A94.title": "Craft: Bee Soup",
-  "quest.67116577D6E74794.title": "Craft: Bee Soup",
-  "quest.67116577D6E74794.subtitle": "Nature and Craft · Bronze Age",
-  "quest.67116577D6E74794.quest_desc": [
-    "Make Bee Soup (crafting).",
-    "From: Bee Bread, Bowl, Beetroot, Potato, Honeycomb, Bee Stinger"
   ],
   "task.45E2768EC7C709C3.title": "Craft: Flower Headwear",
   "quest.0279FCFBD001F9C4.title": "Craft: Flower Headwear",
@@ -5111,6 +5449,13 @@
     "Make Short Skyroot Door (stonecutting).",
     "From: Skyroot Door"
   ],
+  "task.46280AB8A3BCB5A4.title": "Craft: Black Elevator",
+  "quest.035AFA44CA5EC8B1.title": "Craft: Black Elevator",
+  "quest.035AFA44CA5EC8B1.subtitle": "Iron, Aether and Nether · Iron Age",
+  "quest.035AFA44CA5EC8B1.quest_desc": [
+    "Make Black Elevator (crafting).",
+    "From: Black Wool, Ender Pearl"
+  ],
   "task.7EBEEB3376165897.title": "Craft: Explorer's Compass",
   "quest.2AB5D59409D797FD.title": "Craft: Explorer's Compass",
   "quest.2AB5D59409D797FD.subtitle": "Iron, Aether and Nether · Iron Age",
@@ -5174,26 +5519,19 @@
     "Make Anvil (crafting).",
     "From: Block of Cast Iron, Cast Iron Ingot"
   ],
+  "task.7706239BEA1F8C98.title": "Craft: Modular Beehive",
+  "quest.587A5F7382D6F4F6.title": "Craft: Modular Beehive",
+  "quest.587A5F7382D6F4F6.subtitle": "Iron, Aether and Nether · Iron Age",
+  "quest.587A5F7382D6F4F6.quest_desc": [
+    "Make Modular Beehive (crafting).",
+    "From: Scented Plank, Iron Bars, Advanced Canvas Beehive"
+  ],
   "task.77C38C9300D75DD0.title": "Craft: Naga Fang Dagger",
   "quest.7A00B99ECE678E17.title": "Craft: Naga Fang Dagger",
   "quest.7A00B99ECE678E17.subtitle": "Iron, Aether and Nether · Iron Age",
   "quest.7A00B99ECE678E17.quest_desc": [
     "Make Naga Fang Dagger (crafting).",
     "From: Naga Fang, Iron Ingot, Stick"
-  ],
-  "task.28FFC9EEE2D4CF12.title": "Craft: Nature's Compass",
-  "quest.733A17BF32279487.title": "Craft: Nature's Compass",
-  "quest.733A17BF32279487.subtitle": "Iron, Aether and Nether · Iron Age",
-  "quest.733A17BF32279487.quest_desc": [
-    "Craft with saplings, logs, and a compass to locate biomes.",
-    "Note: crafting a vanilla compass requires iron ingots (Age 5)."
-  ],
-  "task.127BD355E3D79B00.title": "Craft: Golden Saw",
-  "quest.44CA796B4A2DBE29.title": "Craft: Golden Saw",
-  "quest.44CA796B4A2DBE29.subtitle": "Iron, Aether and Nether · Iron Age",
-  "quest.44CA796B4A2DBE29.quest_desc": [
-    "Make Golden Saw (crafting).",
-    "From: Stick, Gold Ingot"
   ],
   "quest.04F8F57140A09F59.title": "Medieval Age",
   "quest.04F8F57140A09F59.subtitle": "Iron, Aether and Nether",
@@ -5307,6 +5645,13 @@
     "Obtain Soul Lantern for your Age 6 workshop.",
     "Explore the world or check the recipe viewer for available routes."
   ],
+  "task.2D7E57C9EF9B1A3E.title": "Craft: Centrifuge Export Hatch",
+  "quest.3FB59D5A7C3E8266.title": "Craft: Centrifuge Export Hatch",
+  "quest.3FB59D5A7C3E8266.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.3FB59D5A7C3E8266.quest_desc": [
+    "Make Centrifuge Export Hatch (crafting).",
+    "From: Piston, Centrifuge Structure Wall, Hopper"
+  ],
   "task.400DD3FC9FE0CBE0.title": "Craft: Creeper Minion Tracker",
   "quest.24C94C17C8BA745F.title": "Craft: Creeper Minion Tracker",
   "quest.24C94C17C8BA745F.subtitle": "Iron, Aether and Nether · Medieval Age",
@@ -5342,6 +5687,13 @@
     "Make Blackstone Furnace (crafting).",
     "From: Blackstone"
   ],
+  "task.012F68FE8460D223.title": "Craft: Secure Redstone Interface",
+  "quest.6FF64FAE832F1BF7.title": "Craft: Secure Redstone Interface",
+  "quest.6FF64FAE832F1BF7.subtitle": "Iron, Aether and Nether · Medieval Age",
+  "quest.6FF64FAE832F1BF7.quest_desc": [
+    "Make Secure Redstone Interface (crafting).",
+    "From: Redstone Torch, Portable Radar, Bowl, Reinforced Smooth Stone, Redstone Comparator"
+  ],
   "task.09887CECA0F7B2F2.title": "Craft: Gold Backpack",
   "quest.264C0240B5635DAE.title": "Craft: Gold Backpack",
   "quest.264C0240B5635DAE.subtitle": "Iron, Aether and Nether · Medieval Age",
@@ -5362,20 +5714,6 @@
   "quest.038B5E0F1905A800.quest_desc": [
     "Craft with copper ingots, redstone, and a silver ingot.",
     "Displays your current Y elevation when held or worn."
-  ],
-  "task.20C3EF8AAFD37441.title": "Craft: Dread Lamp",
-  "quest.645D32D5C1B8B4BC.title": "Craft: Dread Lamp",
-  "quest.645D32D5C1B8B4BC.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.645D32D5C1B8B4BC.quest_desc": [
-    "Make Dread Lamp (crafting).",
-    "From: Obsidian, Glass Pane, Glowstone, Black Dye"
-  ],
-  "task.28C4E9B5482A44E8.title": "Craft: Cloggrum Shield",
-  "quest.69590FB264BCE4A0.title": "Craft: Cloggrum Shield",
-  "quest.69590FB264BCE4A0.subtitle": "Iron, Aether and Nether · Medieval Age",
-  "quest.69590FB264BCE4A0.quest_desc": [
-    "Make Cloggrum Shield (crafting).",
-    "From: Cloggrum Ingot, Oak Planks"
   ],
   "chapter.08E233E042F37AFD.title": "Arcane and Alchemy",
   "chapter.08E233E042F37AFD.subtitle": "Signature magic gear from Age 7",
@@ -5533,13 +5871,6 @@
     "Make Gloomy Gathering (cooking).",
     "From: Cooked Tenebrous Meat, Crushed Shroomlight, Amethyst Shard"
   ],
-  "task.0C2568B9C5B46A1D.title": "Craft: Altar",
-  "quest.16DFE080360E9FBC.title": "Craft: Altar",
-  "quest.16DFE080360E9FBC.subtitle": "Arcane and Alchemy · Renaissance Age",
-  "quest.16DFE080360E9FBC.quest_desc": [
-    "Make Altar (crafting).",
-    "From: Mahogany Slab, Mahogany Planks"
-  ],
   "task.3B255C01D4D15360.title": "Craft: Crow Ankh Amulet",
   "quest.67A6CFC1871A22C2.title": "Craft: Crow Ankh Amulet",
   "quest.67A6CFC1871A22C2.subtitle": "Arcane and Alchemy · Renaissance Age",
@@ -5672,6 +6003,13 @@
   "quest.32AC088A40E16C36.quest_desc": [
     "Make Arcane Steel Halberd (crafting).",
     "From: Arcane Steel Ingot, Stick"
+  ],
+  "task.2C896482A803E144.title": "Craft: Reinforced Tinted Glass",
+  "quest.7708B7AF76AE5B76.title": "Craft: Reinforced Tinted Glass",
+  "quest.7708B7AF76AE5B76.subtitle": "Arcane and Alchemy · Renaissance Age",
+  "quest.7708B7AF76AE5B76.quest_desc": [
+    "Make Reinforced Tinted Glass (crafting).",
+    "From: Amethyst Shard, Reinforced Glass"
   ],
   "task.50C39408C6F272AF.title": "Craft: Diamond Backpack",
   "quest.201E6C6D1D47F318.title": "Craft: Diamond Backpack",
@@ -5976,6 +6314,20 @@
     "Make Iron Drill (crafting).",
     "From: Iron Ingot, Block of Iron"
   ],
+  "task.31F66A6111C4406E.title": "Craft: Large Battery Core",
+  "quest.60F56354891B3FAB.title": "Craft: Large Battery Core",
+  "quest.60F56354891B3FAB.subtitle": "Industry and Create · Industrial Age",
+  "quest.60F56354891B3FAB.quest_desc": [
+    "Make Large Battery Core (crafting).",
+    "From: Steel Sheetmetal, HV Accumulator, Light Engineering Block"
+  ],
+  "task.59190C1A6DA5540E.title": "Craft: High-energy laser turret",
+  "quest.426E728BA6F95FF9.title": "Craft: High-energy laser turret",
+  "quest.426E728BA6F95FF9.subtitle": "Industry and Create · Industrial Age",
+  "quest.426E728BA6F95FF9.quest_desc": [
+    "Make High-energy laser turret (crafting).",
+    "From: Precision Scope, Tesla Coil, Advanced Electronic Component, HV Accumulator, Turntable, Redstone Engineering Block"
+  ],
   "task.24A0C54628EF4270.title": "Craft: External Heater",
   "quest.0208AFD5805546F9.title": "Craft: External Heater",
   "quest.0208AFD5805546F9.subtitle": "Industry and Create · Industrial Age",
@@ -6018,26 +6370,12 @@
     "Make SCUBA Upgrade (crafting).",
     "From: Lapis Lazuli, Advanced Pressure Tube, Plastic Sheet, Regulator Tube Module"
   ],
-  "task.7F7E5D0B117A82EA.title": "Craft: Gun Internals",
-  "quest.4B22D333813B687B.title": "Craft: Gun Internals",
-  "quest.4B22D333813B687B.subtitle": "Industry and Create · Industrial Age",
-  "quest.4B22D333813B687B.quest_desc": [
-    "Make Gun Internals (crafting).",
-    "From: Gunmetal Ingot, Iron Ingot"
-  ],
   "task.329926BD8E727C52.title": "Craft: KamiCat Processor",
   "quest.3850C3A67CA009E9.title": "Craft: KamiCat Processor",
   "quest.3850C3A67CA009E9.subtitle": "Industry and Create · Industrial Age",
   "quest.3850C3A67CA009E9.quest_desc": [
     "Make KamiCat Processor (crafting).",
     "From: Iron Nugget, Redstone Dust, Lapis Lazuli, Diamond, Copper Ingot"
-  ],
-  "task.3982B3F426BE8209.title": "Craft: Fuel Tank",
-  "quest.1F74282D19D9C2B2.title": "Craft: Fuel Tank",
-  "quest.1F74282D19D9C2B2.subtitle": "Industry and Create · Industrial Age",
-  "quest.1F74282D19D9C2B2.quest_desc": [
-    "Make Fuel Tank (crafting).",
-    "From: Sturdy Sheet, Fluid Tank"
   ],
   "task.24ED915AE3032DC1.title": "Craft: Portable Fuel Interface",
   "quest.6D02C83C1A51FA43.title": "Craft: Portable Fuel Interface",
@@ -6046,12 +6384,19 @@
     "Make Portable Fuel Interface (crafting).",
     "From: Train Casing, Chute"
   ],
-  "task.61FCED51DC50AD0A.title": "Craft: Stack Upgrade Conversion: Tier 1 to Tier 3",
-  "quest.47141E711DF9C0DE.title": "Craft: Stack Upgrade Conversion: Tier 1 to Tier 3",
-  "quest.47141E711DF9C0DE.subtitle": "Industry and Create · Industrial Age",
-  "quest.47141E711DF9C0DE.quest_desc": [
-    "Make Stack Upgrade Conversion: Tier 1 to Tier 3 (crafting).",
-    "From: Block of Diamond, Stack Upgrade Conversion: Tier 1 to Tier 2"
+  "task.76E76012CD3E87FB.title": "Craft: Reinforced Stripped Block of Bamboo",
+  "quest.3045A1797837C520.title": "Craft: Reinforced Stripped Block of Bamboo",
+  "quest.3045A1797837C520.subtitle": "Industry and Create · Industrial Age",
+  "quest.3045A1797837C520.quest_desc": [
+    "Make Reinforced Stripped Block of Bamboo (cutting).",
+    "From: Reinforced Block of Bamboo"
+  ],
+  "task.543EA5EB3198F0DA.title": "Craft: Range Module",
+  "quest.66683124D9D1EEF2.title": "Craft: Range Module",
+  "quest.66683124D9D1EEF2.subtitle": "Industry and Create · Industrial Age",
+  "quest.66683124D9D1EEF2.quest_desc": [
+    "Make Range Module (crafting).",
+    "From: Iron Ingot, Glowstone Dust, Compass"
   ],
   "task.15CCE6E25FEFC4F4.title": "Craft: Stack Upgrade Conversion: Tier 1 to Tier 4",
   "quest.44DCFC5077FB8BF0.title": "Craft: Stack Upgrade Conversion: Tier 1 to Tier 4",
@@ -6066,13 +6411,6 @@
   "quest.020BD0575E905CCB.quest_desc": [
     "Make Ender Linker (crafting).",
     "From: Obsidian, Ender Pearl, Blaze Rod"
-  ],
-  "task.149F0AFD1B1646D7.title": "Craft: Diamond Tank",
-  "quest.417DF01D116B6607.title": "Craft: Diamond Tank",
-  "quest.417DF01D116B6607.subtitle": "Industry and Create · Industrial Age",
-  "quest.417DF01D116B6607.quest_desc": [
-    "Make Diamond Tank (crafting).",
-    "From: Diamond, Gold Tank"
   ],
   "task.5833ACFEBBBE9700.title": "Craft: Stack Upgrade Tier 5",
   "quest.5A5264E2D2F127E4.title": "Craft: Stack Upgrade Tier 5",
@@ -6117,13 +6455,6 @@
   "quest.775A66E54C39B9EA.quest_desc": [
     "Make Electric Pump (mechanical crafting).",
     "From: Dried Kelp, Copper Spool, Mechanical Pump, Capacitor"
-  ],
-  "task.1D5D73CAC95A7566.title": "Craft: Portable Energy Interface",
-  "quest.6D4C1F786E9309BB.title": "Craft: Portable Energy Interface",
-  "quest.6D4C1F786E9309BB.subtitle": "Power and Atomic · Electrical Age",
-  "quest.6D4C1F786E9309BB.quest_desc": [
-    "Make Portable Energy Interface (crafting).",
-    "From: Brass Casing, Chute, Copper Spool"
   ],
   "task.4E0B43AE027448C3.title": "Craft: Servo Motor",
   "quest.3C6BFDE56C7814DF.title": "Craft: Servo Motor",
@@ -6173,6 +6504,27 @@
   "quest.3A21DDB7F3C29C09.quest_desc": [
     "Make Gold Upgrade (crafting).",
     "From: Gold Ingot, Block of Gold, Chest, Copper Upgrade"
+  ],
+  "task.48642F7CE262E6BC.title": "Craft: Deep Learner",
+  "quest.5928ECE7053DDA8B.title": "Craft: Deep Learner",
+  "quest.5928ECE7053DDA8B.subtitle": "Power and Atomic · Electrical Age",
+  "quest.5928ECE7053DDA8B.quest_desc": [
+    "Make Deep Learner (crafting).",
+    "From: Obsidian, Redstone Repeater, White Stained Glass Pane, Redstone Dust"
+  ],
+  "task.4AC67C20B965F222.title": "Craft: Loot Fabricator",
+  "quest.3C7654C8B859DCEE.title": "Craft: Loot Fabricator",
+  "quest.3C7654C8B859DCEE.subtitle": "Power and Atomic · Electrical Age",
+  "quest.3C7654C8B859DCEE.quest_desc": [
+    "Make Loot Fabricator (crafting).",
+    "From: Netherite Ingot, Diamond, Obsidian, Gold Ingot, Redstone Comparator"
+  ],
+  "task.33E9A1545101BC4F.title": "Craft: Simulation Chamber",
+  "quest.7945AD3CCBEEFEF4.title": "Craft: Simulation Chamber",
+  "quest.7945AD3CCBEEFEF4.subtitle": "Power and Atomic · Electrical Age",
+  "quest.7945AD3CCBEEFEF4.quest_desc": [
+    "Make Simulation Chamber (crafting).",
+    "From: White Stained Glass Pane, Ender Pearl, Obsidian, Lapis Lazuli, Redstone Comparator"
   ],
   "task.3529682D50714FBC.title": "Craft: Voltaic Axe",
   "quest.33C701BFF6CDD728.title": "Craft: Voltaic Axe",
@@ -6244,13 +6596,6 @@
     "Make Portable Grid (crafting).",
     "From: Quartz Enriched Iron, Controller"
   ],
-  "task.078D2B4EA778B526.title": "Craft: Range Upgrade (Refined Storage)",
-  "quest.644DFD99C5A2E794.title": "Craft: Range Upgrade (Refined Storage)",
-  "quest.644DFD99C5A2E794.subtitle": "Power and Atomic · Electrical Age",
-  "quest.644DFD99C5A2E794.quest_desc": [
-    "Make Range Upgrade (crafting).",
-    "From: Quartz Enriched Iron, Ender Pearl, Upgrade"
-  ],
   "task.0A0520F06C59BBE6.title": "Craft: Stack Upgrade (Refined Storage)",
   "quest.4DF3EDC02088C5FA.title": "Craft: Stack Upgrade (Refined Storage)",
   "quest.4DF3EDC02088C5FA.subtitle": "Power and Atomic · Electrical Age",
@@ -6264,13 +6609,6 @@
   "quest.4B6E7151C53CEAC0.quest_desc": [
     "Make Crafting Terminal (crafting).",
     "From: Crafting Table, Diamond, Storage Terminal"
-  ],
-  "task.77923B8142B5BB20.title": "Craft: Storage Terminal",
-  "quest.6358634CFA820908.title": "Craft: Storage Terminal",
-  "quest.6358634CFA820908.subtitle": "Power and Atomic · Electrical Age",
-  "quest.6358634CFA820908.quest_desc": [
-    "Make Storage Terminal (crafting).",
-    "From: Oak Planks, Redstone Comparator, Trapped Chest, Glowstone Dust, Glass"
   ],
   "task.44081548B52A1F6F.title": "Craft: Wireless Terminal (Tom's Simple Storage Mod)",
   "quest.5872E8AB744F3F0D.title": "Craft: Wireless Terminal (Tom's Simple Storage Mod)",
@@ -6292,6 +6630,13 @@
   "quest.1C85AEB96BBBD6B9.quest_desc": [
     "Make Warp Index (enchanting apparatus).",
     "From: Mundane Belt, Enchanter's Eye, Scry Crystal, Starbuncle Charm, Bookwyrm Charm"
+  ],
+  "task.267FD020FE85A743.title": "Craft: Atmospheric Water Generator",
+  "quest.081AD4108C0D8104.title": "Craft: Atmospheric Water Generator",
+  "quest.081AD4108C0D8104.subtitle": "Power and Atomic · Atomic Age",
+  "quest.081AD4108C0D8104.quest_desc": [
+    "Make Atmospheric Water Generator (crafting).",
+    "From: Water Filter, Air Filter, Powder Snow Bucket, Block of Iron, Slime Block, Water Bucket"
   ],
   "task.6FB27345AFFE85E3.title": "Craft: Fan Ending Catalyst with Dragon Head",
   "quest.1328101D0AA50901.title": "Craft: Fan Ending Catalyst with Dragon Head",
@@ -6328,12 +6673,26 @@
     "Make Liquid Dragon Egg (cutting).",
     "From: Non Hatchable Dragon Egg"
   ],
+  "task.68B5DA7660DCD887.title": "Craft: Reactor Display Source (Basic)",
+  "quest.138EBAAFE515BC00.title": "Craft: Reactor Display Source (Basic)",
+  "quest.138EBAAFE515BC00.subtitle": "Power and Atomic · Atomic Age",
+  "quest.138EBAAFE515BC00.quest_desc": [
+    "Make Reactor Display Source (Basic) (crafting).",
+    "From: Reactor Casing (Basic), Glowstone Dust, Iron Ingot, Block of Gold, Extreme Wrench"
+  ],
   "task.59AB243D151E6F19.title": "Craft: Ender Drawer",
   "quest.2A7E9B7189137CE2.title": "Craft: Ender Drawer",
   "quest.2A7E9B7189137CE2.subtitle": "Power and Atomic · Atomic Age",
   "quest.2A7E9B7189137CE2.quest_desc": [
     "Make Ender Drawer (crafting).",
     "From: Oak Planks, Oak Drawer (2x2), Ender Chest"
+  ],
+  "task.1467312426EB3137.title": "Craft: Generalized Ender Prediction",
+  "quest.7C1E4AA3EF664538.title": "Craft: Generalized Ender Prediction",
+  "quest.7C1E4AA3EF664538.subtitle": "Power and Atomic · Atomic Age",
+  "quest.7C1E4AA3EF664538.quest_desc": [
+    "Make Generalized Ender Prediction (crafting).",
+    "From: Generalized Nether Prediction, End Stone"
   ],
   "task.47A6293C53C3BC15.title": "Craft: Lead Plate",
   "quest.48ADA8A03BAEEBFE.title": "Craft: Lead Plate",
@@ -6356,12 +6715,26 @@
     "Make Rainbow Furnace (crafting).",
     "From: Rainbow Plating, Rainbow Core"
   ],
+  "task.7BF635F9A474B778.title": "Craft: Lava Generator (Lava Generator)",
+  "quest.3BD009C195CDF6CB.title": "Craft: Lava Generator (Lava Generator)",
+  "quest.3BD009C195CDF6CB.subtitle": "Power and Atomic · Atomic Age",
+  "quest.3BD009C195CDF6CB.quest_desc": [
+    "Make Lava Generator (crafting).",
+    "From: Superheating Element, Structural Glass, Upgrade, Steel Casing, Basic Control Circuit, Basic Fluid Tank"
+  ],
   "task.441CFF81233DBBC8.title": "Craft: Elite Injecting Factory",
   "quest.371A85C1A20B21C0.title": "Craft: Elite Injecting Factory",
   "quest.371A85C1A20B21C0.subtitle": "Power and Atomic · Atomic Age",
   "quest.371A85C1A20B21C0.quest_desc": [
     "Make Elite Injecting Factory (crafting).",
     "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Injecting Factory"
+  ],
+  "task.7F2AC3EA26EEDADA.title": "Craft: Water Provider",
+  "quest.467B9920E1CC0651.title": "Craft: Water Provider",
+  "quest.467B9920E1CC0651.subtitle": "Power and Atomic · Atomic Age",
+  "quest.467B9920E1CC0651.quest_desc": [
+    "Make Water Provider (crafting).",
+    "From: Redstone Dust, Osmium Ingot, Steel Ingot, Bucket"
   ],
   "task.0877F1046CBA3A61.title": "Craft: Black Reinforced Plastic Block",
   "quest.4C7A3AA696E0D05E.title": "Craft: Black Reinforced Plastic Block",
@@ -6384,6 +6757,27 @@
     "Make Osmium Axe (crafting).",
     "From: Osmium Ingot, Stick"
   ],
+  "task.577213D75B327084.title": "Craft: Ultimate Electric Pump",
+  "quest.0E384806E9FFC2E1.title": "Craft: Ultimate Electric Pump",
+  "quest.0E384806E9FFC2E1.subtitle": "Power and Atomic · Atomic Age",
+  "quest.0E384806E9FFC2E1.quest_desc": [
+    "Make Ultimate Electric Pump (crafting).",
+    "From: Atomic Alloy, Ultimate Control Circuit, Diamond, Elite Electric Pump"
+  ],
+  "task.679DDF23E1234582.title": "Craft: Elite Pressing Factory",
+  "quest.112CB226B004398D.title": "Craft: Elite Pressing Factory",
+  "quest.112CB226B004398D.subtitle": "Power and Atomic · Atomic Age",
+  "quest.112CB226B004398D.quest_desc": [
+    "Make Elite Pressing Factory (crafting).",
+    "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Pressing Factory"
+  ],
+  "task.449874ACEC7B8DAE.title": "Craft: Netherite Gear",
+  "quest.1FE2D0A072677325.title": "Craft: Netherite Gear",
+  "quest.1FE2D0A072677325.subtitle": "Power and Atomic · Atomic Age",
+  "quest.1FE2D0A072677325.quest_desc": [
+    "Make Netherite Gear (smithing).",
+    "From: Smithing Template, Diamond Gear, Netherite Ingot"
+  ],
   "task.6746D8DD9E2E6F78.title": "Craft: Dragon Head",
   "quest.7125B5B4649298F8.title": "Craft: Dragon Head",
   "quest.7125B5B4649298F8.subtitle": "Power and Atomic · Atomic Age",
@@ -6391,75 +6785,19 @@
     "Obtain Dragon Head for your Age 10 workshop.",
     "Explore the world or check the recipe viewer for available routes."
   ],
+  "task.5C3D2602FB086D75.title": "Craft: Ender Treat",
+  "quest.57C82FEC4F0530A4.title": "Craft: Ender Treat",
+  "quest.57C82FEC4F0530A4.subtitle": "Power and Atomic · Atomic Age",
+  "quest.57C82FEC4F0530A4.quest_desc": [
+    "Make Ender Treat (crafting).",
+    "From: Royal Treat, Honey Jelly, Dragon's Breath, Draconic Chunk, Potion"
+  ],
   "task.41C4A2361C823C3D.title": "Craft: Irradiated Alloy Axe",
   "quest.5CCBCD132CCC714E.title": "Craft: Irradiated Alloy Axe",
   "quest.5CCBCD132CCC714E.subtitle": "Power and Atomic · Atomic Age",
   "quest.5CCBCD132CCC714E.quest_desc": [
     "Make Irradiated Alloy Axe (crafting).",
     "From: Irradiated Alloy Ingot, Stick"
-  ],
-  "task.075C1C16AE7BEB85.title": "Craft: Boosted Exo Elytra",
-  "quest.6BD19EDF7A7D6FE0.title": "Craft: Boosted Exo Elytra",
-  "quest.6BD19EDF7A7D6FE0.subtitle": "Power and Atomic · Atomic Age",
-  "quest.6BD19EDF7A7D6FE0.quest_desc": [
-    "Make Boosted Exo Elytra (crafting).",
-    "From: Ion Thruster, Boosted Elytra, Portable Tank, Exo Chestplate"
-  ],
-  "task.22AF26944DD8C662.title": "Craft: Jet Boots Upgrade: Tier V",
-  "quest.111A8D87F33E4DFF.title": "Craft: Jet Boots Upgrade: Tier V",
-  "quest.111A8D87F33E4DFF.subtitle": "Power and Atomic · Atomic Age",
-  "quest.111A8D87F33E4DFF.quest_desc": [
-    "Make Jet Boots Upgrade: Tier V (crafting).",
-    "From: End Rod, Elytra, Vortex Cannon, Jet Boots Upgrade: Tier IV, Dragon's Breath"
-  ],
-  "task.141B481E7B1A18F9.title": "Craft: Ender Cell (Basic)",
-  "quest.553AAD794D81F309.title": "Craft: Ender Cell (Basic)",
-  "quest.553AAD794D81F309.subtitle": "Power and Atomic · Atomic Age",
-  "quest.553AAD794D81F309.quest_desc": [
-    "Make Ender Cell (Basic) (crafting).",
-    "From: Obsidian, Iron Ingot, Ender Core"
-  ],
-  "task.7C53F9A720AB9605.title": "Craft: Heated Centrifuge",
-  "quest.4BE89CBBDFBA185A.title": "Craft: Heated Centrifuge",
-  "quest.4BE89CBBDFBA185A.subtitle": "Power and Atomic · Atomic Age",
-  "quest.4BE89CBBDFBA185A.quest_desc": [
-    "Make Heated Centrifuge (crafting).",
-    "From: Iron Ingot, Inactive Dragon Egg, Block of Copper, Powered Centrifuge"
-  ],
-  "task.4DEB2E3BDA2F2280.title": "Craft: Remote Lens",
-  "quest.2C9EC3AB2EE3F19A.title": "Craft: Remote Lens",
-  "quest.2C9EC3AB2EE3F19A.subtitle": "Power and Atomic · Atomic Age",
-  "quest.2C9EC3AB2EE3F19A.quest_desc": [
-    "Make Remote Lens (crafting).",
-    "From: Precision Mechanism, Eye of Ender, Brass Sheet"
-  ],
-  "task.6047D6B84DDA1EF5.title": "Craft: 8192B Chemical Storage Part",
-  "quest.17F4BF9D2F620F7E.title": "Craft: 8192B Chemical Storage Part",
-  "quest.17F4BF9D2F620F7E.subtitle": "Power and Atomic · Atomic Age",
-  "quest.17F4BF9D2F620F7E.quest_desc": [
-    "Make 8192B Chemical Storage Part (crafting).",
-    "From: Advanced Processor, Osmium Ingot, 1024B Chemical Storage Part, Atomic Alloy"
-  ],
-  "task.07B7B92BC5E692AA.title": "Craft: Experience Pump Upgrade",
-  "quest.54FF30601073096F.title": "Craft: Experience Pump Upgrade",
-  "quest.54FF30601073096F.subtitle": "Power and Atomic · Atomic Age",
-  "quest.54FF30601073096F.quest_desc": [
-    "Make Experience Pump Upgrade (crafting).",
-    "From: Redstone Dust, Eye of Ender, Bottle o' Enchanting, Advanced Pump Upgrade"
-  ],
-  "task.64F321480547EBAA.title": "Craft: Portability Upgrade",
-  "quest.4CDB4BEF4F046319.title": "Craft: Portability Upgrade",
-  "quest.4CDB4BEF4F046319.subtitle": "Power and Atomic · Atomic Age",
-  "quest.4CDB4BEF4F046319.quest_desc": [
-    "Make Portability Upgrade (crafting).",
-    "From: Stick, Shulker Shell, Upgrade Template"
-  ],
-  "task.3D87C113816947FC.title": "Craft: Sub-Network Receiver",
-  "quest.51ECD648B5028CF9.title": "Craft: Sub-Network Receiver",
-  "quest.51ECD648B5028CF9.subtitle": "Power and Atomic · Atomic Age",
-  "quest.51ECD648B5028CF9.quest_desc": [
-    "Make Sub-Network Receiver (crafting).",
-    "From: Copper Ingot, Network Cable, Eye of Ender"
   ],
   "chapter.22889FD1096D4105.title": "AE2, Space and Cosmos",
   "chapter.22889FD1096D4105.subtitle": "Orbital, ME, and cosmic gear from Ages 11–12",
@@ -6477,33 +6815,12 @@
     "Make Desh Tank (crafting).",
     "From: Desh Plate, Steel Tank, Steel Rod"
   ],
-  "task.2FF6ABF390323465.title": "Craft: Water Pump",
-  "quest.161A757FDEE3D0BC.title": "Craft: Water Pump",
-  "quest.161A757FDEE3D0BC.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.161A757FDEE3D0BC.quest_desc": [
-    "Make Water Pump (crafting).",
-    "From: Steel Plate, Desh Plate, Gas Tank, Hopper"
-  ],
-  "task.6C17D7941E4351FD.title": "Craft: Chunk Controller",
-  "quest.3192DFD39BB76C0B.title": "Craft: Chunk Controller",
-  "quest.3192DFD39BB76C0B.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.3192DFD39BB76C0B.quest_desc": [
-    "Make Chunk Controller (crafting).",
-    "From: Iron Ingot, Redstone Dust, Eye of Ender"
-  ],
   "task.50EC63A993661572.title": "Craft: Weak Automata Core",
   "quest.328D1134FBB8FCE6.title": "Craft: Weak Automata Core",
   "quest.328D1134FBB8FCE6.subtitle": "AE2, Space and Cosmos · Futuristic Age",
   "quest.328D1134FBB8FCE6.quest_desc": [
     "Make Weak Automata Core (crafting).",
     "From: Block of Redstone, Peripheral Casing, Diamond, Soul Lantern, Potion"
-  ],
-  "task.3416CF775EBDB5BC.title": "Craft: 256k Portable Fluid Cell",
-  "quest.09F610F9C2933F53.title": "Craft: 256k Portable Fluid Cell",
-  "quest.09F610F9C2933F53.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.09F610F9C2933F53.quest_desc": [
-    "Make 256k Portable Fluid Cell (crafting).",
-    "From: 16k Portable Fluid Cell, 256k ME Storage Component"
   ],
   "task.0EEE0569110EF079.title": "Craft: 256k Portable Item Cell",
   "quest.1A590C04DFF4EC65.title": "Craft: 256k Portable Item Cell",
@@ -6512,12 +6829,33 @@
     "Make 256k Portable Item Cell (crafting).",
     "From: 64k Portable Item Cell, 256k ME Storage Component"
   ],
-  "task.4D073B8914F29CCE.title": "Craft: Wireless Pattern Encoding Terminal",
-  "quest.6C0EEC78F369E7F5.title": "Craft: Wireless Pattern Encoding Terminal",
-  "quest.6C0EEC78F369E7F5.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.6C0EEC78F369E7F5.quest_desc": [
-    "Make Wireless Pattern Encoding Terminal (crafting).",
-    "From: Wireless Crafting Terminal, Engineering Processor"
+  "task.5022922BF499B979.title": "Craft: 16M MEGA Item DISK Drive",
+  "quest.50855884576955AD.title": "Craft: 16M MEGA Item DISK Drive",
+  "quest.50855884576955AD.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.50855884576955AD.quest_desc": [
+    "Make 16M MEGA Item DISK Drive (crafting).",
+    "From: MEGA Item DISK Housing, 16M MEGA Storage Component"
+  ],
+  "task.09C8C1391980F4BF.title": "Craft: 64m ME Fluid Storage Cell",
+  "quest.645CACBE723ED262.title": "Craft: 64m ME Fluid Storage Cell",
+  "quest.645CACBE723ED262.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.645CACBE723ED262.quest_desc": [
+    "Make 64m ME Fluid Storage Cell (crafting).",
+    "From: ME Fluid Cell Housing, 64m ME Storage Component"
+  ],
+  "task.694ED89C91BD6F73.title": "Craft: Quantum Growth Accelerator",
+  "quest.002E47B23595C2CB.title": "Craft: Quantum Growth Accelerator",
+  "quest.002E47B23595C2CB.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.002E47B23595C2CB.quest_desc": [
+    "Make Quantum Growth Accelerator (crafting).",
+    "From: Singularity, Ultimate Growth Accelerator, ME Quantum Link Chamber, Engineering Processor"
+  ],
+  "task.105E40ADC4B98714.title": "Craft: 256k ME DISK Drive",
+  "quest.72A5C8F88AEE2D78.title": "Craft: 256k ME DISK Drive",
+  "quest.72A5C8F88AEE2D78.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.72A5C8F88AEE2D78.quest_desc": [
+    "Make 256k ME DISK Drive (crafting).",
+    "From: ME DISK Housing, 256k ME Storage Component"
   ],
   "task.282E64092D966CC8.title": "Craft: Wireless Universal Terminal",
   "quest.523F50244AC49934.title": "Craft: Wireless Universal Terminal",
@@ -6526,12 +6864,40 @@
     "Make Wireless Universal Terminal (crafting).",
     "From: Wireless Requester Terminal, Wireless Pattern Encoding Terminal"
   ],
-  "task.3C504E0993EA8C31.title": "Craft: Animatronic",
-  "quest.74D52E013D642ACC.title": "Craft: Animatronic",
-  "quest.74D52E013D642ACC.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.74D52E013D642ACC.quest_desc": [
-    "Make Animatronic (crafting).",
-    "From: Monitor, Brass Hand, Leather Tunic, Redstone Dust"
+  "task.11F5539FD40F2974.title": "Craft: AI Pattern Forge",
+  "quest.0D3DDFE9F359BF92.title": "Craft: AI Pattern Forge",
+  "quest.0D3DDFE9F359BF92.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.0D3DDFE9F359BF92.quest_desc": [
+    "Make AI Pattern Forge (crafting).",
+    "From: Fluix Block, Calculation Processor, Logic Processor, ME Pattern Encoding Terminal, Sky Stone, Crafting Unit"
+  ],
+  "task.42BB34B327CAD53E.title": "Craft: 64M Flux Generator",
+  "quest.084CCEEC853D670E.title": "Craft: 64M Flux Generator",
+  "quest.084CCEEC853D670E.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.084CCEEC853D670E.quest_desc": [
+    "Make 64M Flux Generator (crafting).",
+    "From: Iron Ingot, Flux Cell, 16M Flux Generator, 64M ME Energy Generating Component, Origination Processor"
+  ],
+  "task.40A7B5D6FF48907C.title": "Craft: Wireless Ammo Box",
+  "quest.6923D8DF837839F2.title": "Craft: Wireless Ammo Box",
+  "quest.6923D8DF837839F2.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.6923D8DF837839F2.quest_desc": [
+    "Make Wireless Ammo Box (crafting).",
+    "From: Fluix Pearl, Wireless Receiver, ME Controller, Dense Energy Cell, Singularity"
+  ],
+  "task.79912FC7F5A928D6.title": "Craft: Elite Table Assembly Station",
+  "quest.14A195C79E67569A.title": "Craft: Elite Table Assembly Station",
+  "quest.14A195C79E67569A.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.14A195C79E67569A.quest_desc": [
+    "Make Elite Table Assembly Station (crafting).",
+    "From: Diamond, Quartz Glass, Annihilation Core, Elite Auto Crafting Table, Formation Core"
+  ],
+  "task.0046D9BA8D054426.title": "Craft: 256M Stress Storage Cell",
+  "quest.41132B2A44057896.title": "Craft: 256M Stress Storage Cell",
+  "quest.41132B2A44057896.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.41132B2A44057896.quest_desc": [
+    "Make 256M Stress Storage Cell (crafting).",
+    "From: 256M Stress Storage Assembly, Brass Stress Cell Housing"
   ],
   "task.3131F53A8F963D38.title": "Craft: RedRouter Block",
   "quest.04B506BB6BA61038.title": "Craft: RedRouter Block",
@@ -6547,13 +6913,6 @@
     "Make Disk Drive (crafting).",
     "From: Stone, Redstone Dust"
   ],
-  "task.1D7522BEE4937921.title": "Craft: Advanced Turtle",
-  "quest.6F4DFC1B7D32861B.title": "Craft: Advanced Turtle",
-  "quest.6F4DFC1B7D32861B.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.6F4DFC1B7D32861B.quest_desc": [
-    "Make Advanced Turtle (crafting).",
-    "From: Gold Ingot, Turtle, Block of Gold"
-  ],
   "task.12DD30B25977534D.title": "Craft: Digital Adapter",
   "quest.7E0571ED170ACD55.title": "Craft: Digital Adapter",
   "quest.7E0571ED170ACD55.subtitle": "AE2, Space and Cosmos · Futuristic Age",
@@ -6568,19 +6927,12 @@
     "Make Oxhauler Engine (crafting).",
     "From: Iron Ingot, Andesite Alloy, Block of Industrial Iron, Mechanical Pump"
   ],
-  "task.483BC60559FCF8FD.title": "Craft: Oxhauler Rear",
-  "quest.782828EAFACE3FFE.title": "Craft: Oxhauler Rear",
-  "quest.782828EAFACE3FFE.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.782828EAFACE3FFE.quest_desc": [
-    "Make Oxhauler Rear (crafting).",
-    "From: Brass Ingot, Oxhauler Engine, Chest, Block of Andesite Alloy, Shaft, Fluid Pipe"
-  ],
-  "task.1C05AEBE6355DD02.title": "Craft: Echo Door",
-  "quest.71FCC5B8E4871470.title": "Craft: Echo Door",
-  "quest.71FCC5B8E4871470.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.71FCC5B8E4871470.quest_desc": [
-    "Make Echo Door (cutting).",
-    "From: Echo Planks"
+  "task.33D5B52086BB8A5C.title": "Craft: Machine Linker",
+  "quest.36E76943444E7F4C.title": "Craft: Machine Linker",
+  "quest.36E76943444E7F4C.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.36E76943444E7F4C.quest_desc": [
+    "Make Machine Linker (crafting).",
+    "From: Certus Quartz Wrench, Precision Mechanism"
   ],
   "task.672F50B3F5FFC806.title": "Craft: Sonorous Staff",
   "quest.20D7D9C5F26AA35C.title": "Craft: Sonorous Staff",
@@ -6589,19 +6941,19 @@
     "Make Sonorous Staff (crafting).",
     "From: Soul Crystal, Heart of the Deep, Sculk Bone"
   ],
+  "task.7A0AD0EE710818DB.title": "Craft: Data Center",
+  "quest.58DD65BA4AFCCDCA.title": "Craft: Data Center",
+  "quest.58DD65BA4AFCCDCA.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.58DD65BA4AFCCDCA.quest_desc": [
+    "Make Data Center (crafting).",
+    "From: Echo Shard, Nether Star, Simulation Chamber, Obsidian, Loot Fabricator"
+  ],
   "task.629580324CCC964B.title": "Craft: Resonanz Engineering Block",
   "quest.42287E51A0C06588.title": "Craft: Resonanz Engineering Block",
   "quest.42287E51A0C06588.subtitle": "AE2, Space and Cosmos · Futuristic Age",
   "quest.42287E51A0C06588.quest_desc": [
     "Make Resonanz Engineering Block (crafting).",
     "From: Lead Sheetmetal, Advanced Electronic Component, Echo Shard"
-  ],
-  "task.4A91712A5E74E134.title": "Craft: %s Capacitor",
-  "quest.318CCD08AFC95F0D.title": "Craft: %s Capacitor",
-  "quest.318CCD08AFC95F0D.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.318CCD08AFC95F0D.quest_desc": [
-    "Make %s Capacitor (crafting).",
-    "From: Silver Ingot, %s Energy Cell"
   ],
   "task.141F45FC1EA470F4.title": "Craft: %s Jetpack",
   "quest.31E2F569BA412DA5.title": "Craft: %s Jetpack",
@@ -6610,40 +6962,26 @@
     "Make %s Jetpack (crafting).",
     "From: Oak Planks, %s Capacitor, Leather Strap, %s Thruster"
   ],
-  "task.3A15D7758369F092.title": "Craft: ME Requester Terminal",
-  "quest.29CDB3F89BC99280.title": "Craft: ME Requester Terminal",
-  "quest.29CDB3F89BC99280.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.29CDB3F89BC99280.quest_desc": [
-    "Make ME Requester Terminal (crafting).",
-    "From: Bright Illuminated Panel, Logic Processor, ME Requester"
+  "task.2230A84ADC9A2CEC.title": "Craft: Ultimate Time Wand",
+  "quest.08869E29B705FE64.title": "Craft: Ultimate Time Wand",
+  "quest.08869E29B705FE64.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.08869E29B705FE64.quest_desc": [
+    "Make Ultimate Time Wand (crafting).",
+    "From: Eclipse Alloy Paxel, Big Fluid Tank, Time Fluid Catalyst, AE Acceleration Upgrade"
   ],
-  "task.11D443708F24D540.title": "Craft: Wireless Requester Terminal",
-  "quest.6E52A717B420216A.title": "Craft: Wireless Requester Terminal",
-  "quest.6E52A717B420216A.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.6E52A717B420216A.quest_desc": [
-    "Make Wireless Requester Terminal (crafting).",
-    "From: Wireless Receiver, ME Requester Terminal, Dense Energy Cell"
+  "task.1FA1B96475C6C48A.title": "Craft: Time Acceleration Card",
+  "quest.57488818D937EBE9.title": "Craft: Time Acceleration Card",
+  "quest.57488818D937EBE9.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.57488818D937EBE9.quest_desc": [
+    "Make Time Acceleration Card (crafting).",
+    "From: Fluix Crystal, Time Crystal, Engineering Processor, Advanced Card"
   ],
-  "task.637F01D0C3182D0D.title": "Craft: Sculk Shrieker",
-  "quest.082A20D8A8CA59AA.title": "Craft: Sculk Shrieker",
-  "quest.082A20D8A8CA59AA.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.082A20D8A8CA59AA.quest_desc": [
-    "Obtain Sculk Shrieker for your Age 11 workshop.",
-    "Explore the world or check the recipe viewer for available routes."
-  ],
-  "task.5DD864195F3ED5E5.title": "Craft: Titanium Axe",
-  "quest.5202CB37C311ED7D.title": "Craft: Titanium Axe",
-  "quest.5202CB37C311ED7D.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.5202CB37C311ED7D.quest_desc": [
-    "Make Titanium Axe (crafting).",
-    "From: Titanium Ingot, Stick"
-  ],
-  "task.2486A3BE3B1B23F2.title": "Craft: Printing Press",
-  "quest.3473C1EEFBDED59A.title": "Craft: Printing Press",
-  "quest.3473C1EEFBDED59A.subtitle": "AE2, Space and Cosmos · Futuristic Age",
-  "quest.3473C1EEFBDED59A.quest_desc": [
-    "Make Printing Press (crafting).",
-    "From: Light Weighted Pressure Plate, Black Dye, Stone, Anvil, Iron Bars, Piston"
+  "task.109CBFE98C799B8D.title": "Craft: Upgrade: Instant Break",
+  "quest.5131C4F9140D7F46.title": "Craft: Upgrade: Instant Break",
+  "quest.5131C4F9140D7F46.subtitle": "AE2, Space and Cosmos · Futuristic Age",
+  "quest.5131C4F9140D7F46.quest_desc": [
+    "Make Upgrade: Instant Break (crafting).",
+    "From: Time Crystal, Nether Star, Netherite Pickaxe, Upgrade: Blank"
   ],
   "quest.0DC076487E98D5A2.title": "Cosmic Age",
   "quest.0DC076487E98D5A2.subtitle": "AE2, Space and Cosmos",
@@ -6652,26 +6990,12 @@
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.54FC4CB81A12BDDC.title": "Open Cosmic Age section",
-  "task.3AD464162E1784C2.title": "Craft: Calorite Engine",
-  "quest.7DE1A03F68B03A23.title": "Craft: Calorite Engine",
-  "quest.7DE1A03F68B03A23.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.7DE1A03F68B03A23.quest_desc": [
-    "Make Calorite Engine (crafting).",
-    "From: Calorite Plate, Ostrum Engine, Fan"
-  ],
   "task.2B5AD2267FAFE374.title": "Craft: Calorite Tank",
   "quest.4586E21F8F9B6E36.title": "Craft: Calorite Tank",
   "quest.4586E21F8F9B6E36.subtitle": "AE2, Space and Cosmos · Cosmic Age",
   "quest.4586E21F8F9B6E36.quest_desc": [
     "Make Calorite Tank (crafting).",
     "From: Calorite Plate, Ostrum Tank, Steel Rod"
-  ],
-  "task.2B74E6ACCE849DD9.title": "Craft: Ostrum Engine",
-  "quest.10F2EE45FFC53CCD.title": "Craft: Ostrum Engine",
-  "quest.10F2EE45FFC53CCD.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.10F2EE45FFC53CCD.quest_desc": [
-    "Make Ostrum Engine (crafting).",
-    "From: Ostrum Plate, Desh Engine, Fan"
   ],
   "task.5BE3E9214846C6C2.title": "Craft: Ostrum Tank",
   "quest.0EF0F4FFF26F4E0D.title": "Craft: Ostrum Tank",
@@ -6694,19 +7018,61 @@
     "Make Quantum Computer Core (crafting).",
     "From: Singularity, Shattered Singularity, Quantum Computer Accelerator, Quantum Crafting Unit, 256M Quantum Computer Storage"
   ],
-  "task.5601800BB26993BE.title": "Craft: Quantum Crafter",
-  "quest.248F2999C4161AA8.title": "Craft: Quantum Crafter",
-  "quest.248F2999C4161AA8.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.248F2999C4161AA8.quest_desc": [
-    "Make Quantum Crafter (crafting).",
-    "From: Shattered Singularity, Quantum Computer Accelerator, 64k ME Storage Component, Quantum Crafting Unit"
+  "task.79BC229CBA7CC3EB.title": "Craft: 16M MEGA Chemical DISK Drive",
+  "quest.53BC8929C5BF773C.title": "Craft: 16M MEGA Chemical DISK Drive",
+  "quest.53BC8929C5BF773C.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.53BC8929C5BF773C.quest_desc": [
+    "Make 16M MEGA Chemical DISK Drive (crafting).",
+    "From: MEGA Chemical DISK Housing, 16M MEGA Storage Component"
   ],
-  "task.63EC91DC41E10EFC.title": "Craft: 256k ME Chemical Storage Cell",
-  "quest.4357026A05572112.title": "Craft: 256k ME Chemical Storage Cell",
-  "quest.4357026A05572112.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.4357026A05572112.quest_desc": [
-    "Make 256k ME Chemical Storage Cell (crafting).",
-    "From: 64k ME Chemical Storage Cell, 256k ME Storage Component"
+  "task.4AB468F07AA22825.title": "Craft: 64M MEGA Chemical DISK Drive",
+  "quest.4CE66260EEB441DE.title": "Craft: 64M MEGA Chemical DISK Drive",
+  "quest.4CE66260EEB441DE.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.4CE66260EEB441DE.quest_desc": [
+    "Make 64M MEGA Chemical DISK Drive (crafting).",
+    "From: MEGA Chemical DISK Housing, 64M MEGA Storage Component"
+  ],
+  "task.039A8FC7ACCD3B8C.title": "Craft: 64m ME Chemical Storage Cell",
+  "quest.0F038B3854792B80.title": "Craft: 64m ME Chemical Storage Cell",
+  "quest.0F038B3854792B80.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.0F038B3854792B80.quest_desc": [
+    "Make 64m ME Chemical Storage Cell (crafting).",
+    "From: ME Chemical Cell Housing, 64m ME Storage Component"
+  ],
+  "task.5F36FA9C12151551.title": "Craft: 64m Portable Chemical Cell",
+  "quest.2D6D519F50F0E996.title": "Craft: 64m Portable Chemical Cell",
+  "quest.2D6D519F50F0E996.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.2D6D519F50F0E996.quest_desc": [
+    "Make 64m Portable Chemical Cell (crafting).",
+    "From: Sky Stone Chest, 64m ME Storage Component, Energy Cell, ME Chemical Cell Housing"
+  ],
+  "task.6973845B424AC297.title": "Craft: Ember Cluster",
+  "quest.5CD64A02C9403F39.title": "Craft: Ember Cluster",
+  "quest.5CD64A02C9403F39.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.5CD64A02C9403F39.quest_desc": [
+    "Make Ember Cluster (crystal catalyzer).",
+    "From: Flawless Budding Ember"
+  ],
+  "task.4A0EC65214DC8B69.title": "Craft: Origination Processor",
+  "quest.6731D8C3FBC35337.title": "Craft: Origination Processor",
+  "quest.6731D8C3FBC35337.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.6731D8C3FBC35337.quest_desc": [
+    "Make Origination Processor (overload processing).",
+    "From: Ember Block, Block of Redstone, Block of Silicon"
+  ],
+  "task.33D4A9BA3AB8A285.title": "Craft: Brass Stress Processor",
+  "quest.71F3EAEC200A2500.title": "Craft: Brass Stress Processor",
+  "quest.71F3EAEC200A2500.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.71F3EAEC200A2500.quest_desc": [
+    "Make Brass Stress Processor (overload processing).",
+    "From: Block of Brass, Cinder Flour, Block of Silicon"
+  ],
+  "task.3A53655261CC25AE.title": "Craft: Andesite Stress Processor",
+  "quest.6B9C47E2D2DABFD3.title": "Craft: Andesite Stress Processor",
+  "quest.6B9C47E2D2DABFD3.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.6B9C47E2D2DABFD3.quest_desc": [
+    "Make Andesite Stress Processor (overload processing).",
+    "From: Block of Andesite Alloy, Cinder Flour, Block of Silicon"
   ],
   "task.36D28075D93164B3.title": "Craft: 16k Portable Chemical Cell",
   "quest.373A57B6EF447EF9.title": "Craft: 16k Portable Chemical Cell",
@@ -6736,12 +7102,26 @@
     "Make Charged Ender Pearl (crafting).",
     "From: Void Thorn, Ender Pearl, Ancient Anima"
   ],
-  "task.69D34B0C7970547F.title": "Craft: Table of Elevation",
-  "quest.3C4E47763EA8233E.title": "Craft: Table of Elevation",
-  "quest.3C4E47763EA8233E.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.3C4E47763EA8233E.quest_desc": [
-    "Make Table of Elevation (crafting).",
-    "From: Ancient Anima, Gold Ingot, Blazing Eye, Obsidian"
+  "task.21AEB3B46C1A3266.title": "Craft: Dyson Data Connector",
+  "quest.765AA9510561DB96.title": "Craft: Dyson Data Connector",
+  "quest.765AA9510561DB96.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.765AA9510561DB96.quest_desc": [
+    "Make Dyson Data Connector (crafting).",
+    "From: Iron Ingot, Redstone Comparator, Redstone Dust, Ender Pearl, Observer"
+  ],
+  "task.5722A2935030F033.title": "Craft: EM Rail Ejector Controller",
+  "quest.42DFC95FD2AA6935.title": "Craft: EM Rail Ejector Controller",
+  "quest.42DFC95FD2AA6935.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.42DFC95FD2AA6935.quest_desc": [
+    "Make EM Rail Ejector Controller (crafting).",
+    "From: Diamond, Redstone Dust, Beam, Block of Copper, Smooth Stone Slab"
+  ],
+  "task.685E84F65635A70D.title": "Craft: Ray Receiver Controller",
+  "quest.39D19C95C7F94D63.title": "Craft: Ray Receiver Controller",
+  "quest.39D19C95C7F94D63.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.39D19C95C7F94D63.quest_desc": [
+    "Make Ray Receiver Controller (crafting).",
+    "From: Solar Sail, Smooth Stone Slab, Beam, Block of Iron"
   ],
   "task.10982BED41B65410.title": "Craft: Thermal Springstone Axe",
   "quest.5264535898EDF3E4.title": "Craft: Thermal Springstone Axe",
@@ -6755,13 +7135,6 @@
   "quest.390CFCF8871BE63C.subtitle": "AE2, Space and Cosmos · Cosmic Age",
   "quest.390CFCF8871BE63C.quest_desc": [
     "Make Thermal Springstone Hammer (crafting).",
-    "From: Thermal Springstone Ingot, Stick"
-  ],
-  "task.196ED6DE02A98DB6.title": "Craft: Thermal Springstone Hoe",
-  "quest.0917F4E1EA628311.title": "Craft: Thermal Springstone Hoe",
-  "quest.0917F4E1EA628311.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.0917F4E1EA628311.quest_desc": [
-    "Make Thermal Springstone Hoe (crafting).",
     "From: Thermal Springstone Ingot, Stick"
   ],
   "task.31BFAB390A290843.title": "Craft: Assembler Matrix Frame",
@@ -6778,20 +7151,6 @@
     "Make Crystal Assembler (crafting).",
     "From: ME Crafting Terminal, Logic Processor, Extended Machine Frame, White ME Glass Cable, Sky Stone Tank"
   ],
-  "task.5D065F8F8EAD2B79.title": "Craft: ME Void Cell",
-  "quest.35D24A6709331F20.title": "Craft: ME Void Cell",
-  "quest.35D24A6709331F20.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.35D24A6709331F20.quest_desc": [
-    "Make ME Void Cell (crafting).",
-    "From: Quartz Glass, Matter Condenser, Overflow Destruction Card, 16k ME Storage Component, Amethyst Shard"
-  ],
-  "task.2CED98CE9F162F24.title": "Craft: Absolute Combining Factory",
-  "quest.78CD9523F2F57420.title": "Craft: Absolute Combining Factory",
-  "quest.78CD9523F2F57420.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.78CD9523F2F57420.quest_desc": [
-    "Make Absolute Combining Factory (crafting).",
-    "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Combining Factory"
-  ],
   "task.5315F6F49947D222.title": "Craft: Absolute Injecting Factory",
   "quest.133B5883E1F5E2A8.title": "Craft: Absolute Injecting Factory",
   "quest.133B5883E1F5E2A8.subtitle": "AE2, Space and Cosmos · Cosmic Age",
@@ -6799,32 +7158,11 @@
     "Make Absolute Injecting Factory (crafting).",
     "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Injecting Factory"
   ],
-  "task.69E253941D83A919.title": "Craft: Absolute Purifying Factory",
-  "quest.4B41DFF42C074A25.title": "Craft: Absolute Purifying Factory",
-  "quest.4B41DFF42C074A25.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.4B41DFF42C074A25.quest_desc": [
-    "Make Absolute Purifying Factory (crafting).",
-    "From: Radiance Alloy, Absolute Control Circuit, Emerald, Ultimate Purifying Factory"
-  ],
   "task.2E5730023AB4E69D.title": "Craft: Quantum Axe",
   "quest.6E1ECF3483DA0B52.title": "Craft: Quantum Axe",
   "quest.6E1ECF3483DA0B52.subtitle": "AE2, Space and Cosmos · Cosmic Age",
   "quest.6E1ECF3483DA0B52.quest_desc": [
     "Make Quantum Axe (crafting).",
-    "From: Quantum Crystal, Stick"
-  ],
-  "task.2C31E2A4BA1F942F.title": "Craft: Quantum Dagger",
-  "quest.37A9007B2848569F.title": "Craft: Quantum Dagger",
-  "quest.37A9007B2848569F.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.37A9007B2848569F.quest_desc": [
-    "Make Quantum Dagger (crafting).",
-    "From: Quantum Crystal, Stick"
-  ],
-  "task.781A9ADE0AFB94E7.title": "Craft: Quantum Halberd",
-  "quest.3C123F8792B518FE.title": "Craft: Quantum Halberd",
-  "quest.3C123F8792B518FE.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.3C123F8792B518FE.quest_desc": [
-    "Make Quantum Halberd (crafting).",
     "From: Quantum Crystal, Stick"
   ],
   "chapter.5DD82F3A7A735BF7.title": "Divine, Oblivion and Singularity",
@@ -6871,12 +7209,26 @@
     "Make Inscriber Engineering Press (crafting).",
     "From: Diamond"
   ],
-  "task.0257BD828FBC37E7.title": "Craft: Inscriber Silicon Press",
-  "quest.2C3D74E77AEFA59C.title": "Craft: Inscriber Silicon Press",
-  "quest.2C3D74E77AEFA59C.subtitle": "Divine, Oblivion and Singularity · Divine Age",
-  "quest.2C3D74E77AEFA59C.quest_desc": [
-    "Make Inscriber Silicon Press (crafting).",
-    "From: Silicon"
+  "task.437460DBC308F151.title": "Craft: 256k ME Soul Storage Cell",
+  "quest.738738E46E368196.title": "Craft: 256k ME Soul Storage Cell",
+  "quest.738738E46E368196.subtitle": "Divine, Oblivion and Singularity · Divine Age",
+  "quest.738738E46E368196.quest_desc": [
+    "Make 256k ME Soul Storage Cell (crafting).",
+    "From: ME Soul Cell Housing, 256k ME Storage Component"
+  ],
+  "task.78A4A07CBD03A447.title": "Craft: Soul Surge",
+  "quest.4D415308886397BD.title": "Craft: Soul Surge",
+  "quest.4D415308886397BD.subtitle": "Divine, Oblivion and Singularity · Divine Age",
+  "quest.4D415308886397BD.quest_desc": [
+    "Make Soul Surge (crafting).",
+    "From: Andesite, Plastic Sheet, Echo Shard, Piston"
+  ],
+  "task.1B42FA8913E1A7AA.title": "Craft: Ultimate Essence Conversion Upgrade",
+  "quest.233FF1AFC942ED87.title": "Craft: Ultimate Essence Conversion Upgrade",
+  "quest.233FF1AFC942ED87.subtitle": "Divine, Oblivion and Singularity · Divine Age",
+  "quest.233FF1AFC942ED87.quest_desc": [
+    "Make Ultimate Essence Conversion Upgrade (smithing).",
+    "From: Smithing Template, Advanced Essence Conversion Upgrade, Time Crystal"
   ],
   "task.4152D98391A996D6.title": "Craft: Beacon",
   "quest.6B8CD4C4B1F93F04.title": "Craft: Beacon",
@@ -6884,20 +7236,6 @@
   "quest.6B8CD4C4B1F93F04.quest_desc": [
     "Make Beacon (crafting).",
     "From: Glass, Nether Star, Obsidian"
-  ],
-  "task.1AC12B602A48194D.title": "Craft: Nether Star",
-  "quest.2220A6E00BC39EC1.title": "Craft: Nether Star",
-  "quest.2220A6E00BC39EC1.subtitle": "Divine, Oblivion and Singularity · Divine Age",
-  "quest.2220A6E00BC39EC1.quest_desc": [
-    "Make Nether Star (crafting).",
-    "From: Nether Star Shard"
-  ],
-  "task.697E5F6EC4BAA9BE.title": "Craft: Imperium Paxel",
-  "quest.72A1AF0DC91B4EF6.title": "Craft: Imperium Paxel",
-  "quest.72A1AF0DC91B4EF6.subtitle": "Divine, Oblivion and Singularity · Divine Age",
-  "quest.72A1AF0DC91B4EF6.quest_desc": [
-    "Make Imperium Paxel (crafting).",
-    "From: Imperium Axe, Imperium Pickaxe, Imperium Shovel, Stick"
   ],
   "task.3AF552B34271D1C1.title": "Craft: Supremium Paxel",
   "quest.46806D3D06A4DB8E.title": "Craft: Supremium Paxel",
@@ -6955,6 +7293,27 @@
     "Make Netherite-Emerald Ingot (crafting).",
     "From: Block of Netherite-Emerald"
   ],
+  "task.6226D346067167CF.title": "Craft: ME Draconic Pattern Provider",
+  "quest.79C1453B9B0C17EA.title": "Craft: ME Draconic Pattern Provider",
+  "quest.79C1453B9B0C17EA.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
+  "quest.79C1453B9B0C17EA.quest_desc": [
+    "Make ME Draconic Pattern Provider (crafting).",
+    "From: ME Draconic Pattern Provider (Panel)"
+  ],
+  "task.3D0603596EBD3E40.title": "Craft: ME Draconic Pattern Provider (Panel)",
+  "quest.73C82E895DF87B78.title": "Craft: ME Draconic Pattern Provider (Panel)",
+  "quest.73C82E895DF87B78.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
+  "quest.73C82E895DF87B78.quest_desc": [
+    "Make ME Draconic Pattern Provider (Panel) (crafting).",
+    "From: ME Draconic Pattern Provider"
+  ],
+  "task.6D6372FCDCB9E1E0.title": "Craft: Ultimate Table Assembly Station",
+  "quest.00F3FE41D3BFD88B.title": "Craft: Ultimate Table Assembly Station",
+  "quest.00F3FE41D3BFD88B.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
+  "quest.00F3FE41D3BFD88B.quest_desc": [
+    "Make Ultimate Table Assembly Station (crafting).",
+    "From: Emerald, Quartz Glass, Annihilation Core, Ultimate Auto Crafting Table, Formation Core"
+  ],
   "task.29A57D3CC3A54D4D.title": "Craft: Draconic Capacitor",
   "quest.2C2F42C005139908.title": "Craft: Draconic Capacitor",
   "quest.2C2F42C005139908.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
@@ -6976,13 +7335,6 @@
     "Make Supreme Injecting Factory (crafting).",
     "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Injecting Factory"
   ],
-  "task.3920F9835C1347F9.title": "Craft: Supreme Purifying Factory",
-  "quest.2C83B55AB78D290D.title": "Craft: Supreme Purifying Factory",
-  "quest.2C83B55AB78D290D.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
-  "quest.2C83B55AB78D290D.quest_desc": [
-    "Make Supreme Purifying Factory (crafting).",
-    "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Purifying Factory"
-  ],
   "task.2A9EC8C74A0503EA.title": "Craft: Awakened Draconium Crux",
   "quest.55532A1430602289.title": "Craft: Awakened Draconium Crux",
   "quest.55532A1430602289.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
@@ -6990,18 +7342,11 @@
     "Make Awakened Draconium Crux (crafting).",
     "From: Insanium Essence, Dragon Heart, Awakened Draconium Block, Block of Diamond"
   ],
-  "task.797301BC689E5F75.title": "Craft: Insanium Essence",
-  "quest.28FF30CD183F325A.title": "Craft: Insanium Essence",
-  "quest.28FF30CD183F325A.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
-  "quest.28FF30CD183F325A.quest_desc": [
-    "Make Insanium Essence (crafting).",
-    "From: 4 Supremium Essence, Master Infusion Crystal"
-  ],
   "task.47F84303E170B6DF.title": "Craft: Awakened Supremium Essence",
   "quest.1BC4735851A24585.title": "Craft: Awakened Supremium Essence",
   "quest.1BC4735851A24585.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
   "quest.1BC4735851A24585.quest_desc": [
-    "Make Awakened Supremium Essence (crafting).",
+    "Make Awakened Supremium Essence (nucleosynthesizing).",
     "From: Awakened Supremium Block"
   ],
   "task.14687145D4EECF1E.title": "Craft: Dimensional Axe",
@@ -7009,13 +7354,6 @@
   "quest.597A0215A9A2BE00.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
   "quest.597A0215A9A2BE00.quest_desc": [
     "Make Dimensional Axe (crafting).",
-    "From: Dimensional Alloy Ingot, Stick"
-  ],
-  "task.659D08A28C28BBAA.title": "Craft: Dimensional Dagger",
-  "quest.58A38E07BD7664FE.title": "Craft: Dimensional Dagger",
-  "quest.58A38E07BD7664FE.subtitle": "Divine, Oblivion and Singularity · Dimensional Age",
-  "quest.58A38E07BD7664FE.quest_desc": [
-    "Make Dimensional Dagger (crafting).",
     "From: Dimensional Alloy Ingot, Stick"
   ],
   "task.5A73B417F45B1C07.title": "Craft: Filter Module",
@@ -7534,7 +7872,7 @@
   "quest.1C6BA32728F13EA0.title": "Renaissance Age",
   "quest.1C6BA32728F13EA0.subtitle": "Resources I (Ages 1–8)",
   "quest.1C6BA32728F13EA0.quest_desc": [
-    "Resources I (Ages 1–8): 17 curated optional quests unlocked in the Renaissance Age.",
+    "Resources I (Ages 1–8): 15 curated optional quests unlocked in the Renaissance Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5790B27881C34F58.title": "Open Renaissance Age section",
@@ -7636,20 +7974,6 @@
     "Collect 8 Malignant Pewter Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.25480E646CF3AC51.title": "Gather 8x Raw Brilliance",
-  "quest.77F7E20E8AE1D63B.title": "Gather: Raw Brilliance",
-  "quest.77F7E20E8AE1D63B.subtitle": "Resources I (Ages 1–8) · Renaissance Age",
-  "quest.77F7E20E8AE1D63B.quest_desc": [
-    "Collect 8 Raw Brilliance.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.3D4D5FA3DBE6D056.title": "Gather 8x Raw Soulstone",
-  "quest.1ECD6D57BC8DE85B.title": "Gather: Raw Soulstone",
-  "quest.1ECD6D57BC8DE85B.subtitle": "Resources I (Ages 1–8) · Renaissance Age",
-  "quest.1ECD6D57BC8DE85B.quest_desc": [
-    "Collect 8 Raw Soulstone.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.28D7DF52079100B4.title": "Gather 4x Amethyst Shard",
   "quest.2D8AE56A666C8B34.title": "Gather: Amethyst Shard",
   "quest.2D8AE56A666C8B34.subtitle": "Resources I (Ages 1–8) · Renaissance Age",
@@ -7660,7 +7984,7 @@
   "quest.55C25E844E243A98.title": "Industrial Age",
   "quest.55C25E844E243A98.subtitle": "Resources I (Ages 1–8)",
   "quest.55C25E844E243A98.quest_desc": [
-    "Resources I (Ages 1–8): 13 curated optional quests unlocked in the Industrial Age.",
+    "Resources I (Ages 1–8): 15 curated optional quests unlocked in the Industrial Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.2AD599651B96507E.title": "Open Industrial Age section",
@@ -7697,6 +8021,20 @@
   "quest.4815070F5A76D5BF.subtitle": "Resources I (Ages 1–8) · Industrial Age",
   "quest.4815070F5A76D5BF.quest_desc": [
     "Collect 8 Wood Chip.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.3E0D7DBD26213136.title": "Gather 8x Chrome Ingot",
+  "quest.51FAE2C9E0B8E8BF.title": "Gather: Chrome Ingot",
+  "quest.51FAE2C9E0B8E8BF.subtitle": "Resources I (Ages 1–8) · Industrial Age",
+  "quest.51FAE2C9E0B8E8BF.quest_desc": [
+    "Collect 8 Chrome Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.02A25BC34DD45349.title": "Gather 8x Nichrome Ingot",
+  "quest.2CEAD2A2DB157ABF.title": "Gather: Nichrome Ingot",
+  "quest.2CEAD2A2DB157ABF.subtitle": "Resources I (Ages 1–8) · Industrial Age",
+  "quest.2CEAD2A2DB157ABF.quest_desc": [
+    "Collect 8 Nichrome Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
   "task.63C235C8B4CB915D.title": "Gather 8x Aluminium Ingot",
@@ -7760,7 +8098,7 @@
   "quest.28FB92608B188A16.title": "Electrical Age",
   "quest.28FB92608B188A16.subtitle": "Resources II (Ages 9–16)",
   "quest.28FB92608B188A16.quest_desc": [
-    "Resources II (Ages 9–16): 17 curated optional quests unlocked in the Electrical Age.",
+    "Resources II (Ages 9–16): 16 curated optional quests unlocked in the Electrical Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5AC44DF483A52331.title": "Open Electrical Age section",
@@ -7839,13 +8177,6 @@
   "quest.3E0C8571784E48F4.subtitle": "Resources II (Ages 9–16) · Electrical Age",
   "quest.3E0C8571784E48F4.quest_desc": [
     "Collect 4 Pulsating Crystal.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.78BF6434B32790F7.title": "Gather 8x Redstone Alloy Ingot",
-  "quest.3DBC0C3E1CD09955.title": "Gather: Redstone Alloy Ingot",
-  "quest.3DBC0C3E1CD09955.subtitle": "Resources II (Ages 9–16) · Electrical Age",
-  "quest.3DBC0C3E1CD09955.quest_desc": [
-    "Collect 8 Redstone Alloy Ingot.",
     "Raw materials feed every recipe of this Age."
   ],
   "task.564DDF62657D5691.title": "Gather 8x Adamant Ingot",
@@ -7949,7 +8280,7 @@
   "quest.717BF911BB3E4093.title": "Futuristic Age",
   "quest.717BF911BB3E4093.subtitle": "Resources II (Ages 9–16)",
   "quest.717BF911BB3E4093.quest_desc": [
-    "Resources II (Ages 9–16): 8 curated optional quests unlocked in the Futuristic Age.",
+    "Resources II (Ages 9–16): 9 curated optional quests unlocked in the Futuristic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.33B35D5510AF2CC4.title": "Open Futuristic Age section",
@@ -7974,25 +8305,11 @@
     "Collect 4 Certus Quartz Crystal.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.667168493D685053.title": "Gather 8x Certus Quartz Dust",
-  "quest.5EB85FE438F87978.title": "Gather: Certus Quartz Dust",
-  "quest.5EB85FE438F87978.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
-  "quest.5EB85FE438F87978.quest_desc": [
-    "Collect 8 Certus Quartz Dust.",
-    "Raw materials feed every recipe of this Age."
-  ],
   "task.040D7F7FDA52CC3E.title": "Gather 4x Charged Certus Quartz Crystal",
   "quest.007205EB9DC49620.title": "Gather: Charged Certus Quartz Crystal",
   "quest.007205EB9DC49620.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
   "quest.007205EB9DC49620.quest_desc": [
     "Collect 4 Charged Certus Quartz Crystal.",
-    "Raw materials feed every recipe of this Age."
-  ],
-  "task.6DA98F645A713D22.title": "Gather 8x Ender Dust (Applied Energistics 2)",
-  "quest.34E68B1B544C6155.title": "Gather: Ender Dust (Applied Energistics 2)",
-  "quest.34E68B1B544C6155.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
-  "quest.34E68B1B544C6155.quest_desc": [
-    "Collect 8 Ender Dust.",
     "Raw materials feed every recipe of this Age."
   ],
   "task.71E2006433367FC0.title": "Gather 4x Fluix Crystal",
@@ -8002,11 +8319,32 @@
     "Collect 4 Fluix Crystal.",
     "Raw materials feed every recipe of this Age."
   ],
-  "task.1419E6CBE8FD1848.title": "Gather 8x Fluix Dust",
-  "quest.6C1EDF88C807CA67.title": "Gather: Fluix Dust",
-  "quest.6C1EDF88C807CA67.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
-  "quest.6C1EDF88C807CA67.quest_desc": [
-    "Collect 8 Fluix Dust.",
+  "task.4F7203FF51748AB8.title": "Gather 4x Ember Crystal",
+  "quest.1836BC7F3F6DF8AF.title": "Gather: Ember Crystal",
+  "quest.1836BC7F3F6DF8AF.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
+  "quest.1836BC7F3F6DF8AF.quest_desc": [
+    "Collect 4 Ember Crystal.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.0BAE605739468D43.title": "Gather 8x Ember Dust",
+  "quest.7FC71BFCEA93FC38.title": "Gather: Ember Dust",
+  "quest.7FC71BFCEA93FC38.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
+  "quest.7FC71BFCEA93FC38.quest_desc": [
+    "Collect 8 Ember Dust.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.053862FA9C318DC7.title": "Gather 8x Blazegold Ingot",
+  "quest.71081B806AD7D3C1.title": "Gather: Blazegold Ingot",
+  "quest.71081B806AD7D3C1.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
+  "quest.71081B806AD7D3C1.quest_desc": [
+    "Collect 8 Blazegold Ingot.",
+    "Raw materials feed every recipe of this Age."
+  ],
+  "task.035C8F5F73858C2D.title": "Gather 4x Celestigem",
+  "quest.2BE5415C3F248E7A.title": "Gather: Celestigem",
+  "quest.2BE5415C3F248E7A.subtitle": "Resources II (Ages 9–16) · Futuristic Age",
+  "quest.2BE5415C3F248E7A.quest_desc": [
+    "Collect 4 Celestigem.",
     "Raw materials feed every recipe of this Age."
   ],
   "quest.67AF9B1F279AD39A.title": "Cosmic Age",
@@ -8811,13 +9149,6 @@
     "Defeat 5 Baby Stray.",
     "Hostile creatures guard the best resources."
   ],
-  "task.7A38C9EA6ED6003A.title": "Defeat 5x Baby Wither Skeleton",
-  "quest.31648B813143513D.title": "Hunt: Baby Wither Skeleton",
-  "quest.31648B813143513D.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
-  "quest.31648B813143513D.quest_desc": [
-    "Defeat 5 Baby Wither Skeleton.",
-    "Hostile creatures guard the best resources."
-  ],
   "task.027C4EFF3D6D9EA6.title": "Defeat Ender Dragon",
   "quest.4B6240E74034172C.title": "Defeat Ender Dragon",
   "quest.4B6240E74034172C.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
@@ -8837,6 +9168,13 @@
   "quest.1B5C38C14DB732EF.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
   "quest.1B5C38C14DB732EF.quest_desc": [
     "Defeat 5 Shulker.",
+    "Hostile creatures guard the best resources."
+  ],
+  "task.65A01DE879C41538.title": "Defeat 5x Amethyst Fish",
+  "quest.0F9DB9D766DFB14B.title": "Hunt: Amethyst Fish",
+  "quest.0F9DB9D766DFB14B.subtitle": "Bestiary II (Ages 9–16) · Atomic Age",
+  "quest.0F9DB9D766DFB14B.quest_desc": [
+    "Defeat 5 Amethyst Fish.",
     "Hostile creatures guard the best resources."
   ],
   "quest.53860B74514D43D5.title": "Futuristic Age",

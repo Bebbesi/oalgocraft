@@ -1274,7 +1274,7 @@
       "From: Turtle Scute Shingles"
      ],
      "description_it": [
-      "Crea Pavimento di scuto (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Pavimento di scuto (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Scandole di scuto"
      ],
      "depth": 7,
@@ -1312,7 +1312,7 @@
       "From: Tooth Bricks"
      ],
      "description_it": [
-      "Crea Piastrelle di zanne (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Piastrelle di zanne (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Mattoni di zanne"
      ],
      "depth": 7,
@@ -1422,7 +1422,7 @@
       "From: Raw Nephrite"
      ],
      "description_it": [
-      "Crea Nephrite (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Nephrite (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Raw Nephrite"
      ],
      "depth": 1,
@@ -1574,7 +1574,7 @@
       "From: Nephrite"
      ],
      "description_it": [
-      "Crea Polished Nephrite (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Polished Nephrite (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Nephrite"
      ],
      "depth": 2,
@@ -1612,7 +1612,7 @@
       "From: Nephrite"
      ],
      "description_it": [
-      "Crea Polished Nephrite Bricks (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Polished Nephrite Bricks (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Nephrite"
      ],
      "depth": 2,
@@ -2076,7 +2076,7 @@
       "From: Polished Rock Salt"
      ],
      "description_it": [
-      "Crea Rock Salt Bricks (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rock Salt Bricks (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Polished Rock Salt"
      ],
      "depth": 6,
@@ -2818,7 +2818,7 @@
       "From: Block of Tin"
      ],
      "description_it": [
-      "Crea Chiseled Tin (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Chiseled Tin (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Block di Tin"
      ],
      "depth": 23,
@@ -2894,7 +2894,7 @@
       "From: Cut Tin"
      ],
      "description_it": [
-      "Crea Tin Tiles (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Tin Tiles (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Cut Tin"
      ],
      "depth": 24,
@@ -3052,7 +3052,7 @@
       "From: River Door"
      ],
      "description_it": [
-      "Crea Short River Door (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Short River Door (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Porta del fiume"
      ],
      "depth": 4,
@@ -3090,7 +3090,7 @@
       "From: Tooth Door"
      ],
      "description_it": [
-      "Crea Short Tooth Door (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Short Tooth Door (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Porta di zanne"
      ],
      "depth": 4,
@@ -3204,7 +3204,7 @@
       "From: Driftwood Door"
      ],
      "description_it": [
-      "Crea Short Driftwood Door (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Short Driftwood Door (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Porta di legno alla deriva"
      ],
      "depth": 5,
@@ -4840,7 +4840,7 @@
       "From: Waxed Oxidized Copper"
      ],
      "description_it": [
-      "Crea Rame inciso ossidato cerato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame inciso ossidato cerato (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame ossidato cerato"
      ],
      "depth": 3,
@@ -5104,7 +5104,7 @@
       "From: Waxed Oxidized Copper Grate"
      ],
      "description_it": [
-      "Crea Grata di rame ossidato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Grata di rame ossidato (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Grata di rame ossidato cerato"
      ],
      "depth": 4,
@@ -5142,7 +5142,7 @@
       "From: Oxidized Copper"
      ],
      "description_it": [
-      "Crea Rame inciso ossidato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame inciso ossidato (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame ossidato"
      ],
      "depth": 4,
@@ -5295,7 +5295,7 @@
       "From: Waxed Weathered Copper"
      ],
      "description_it": [
-      "Crea Rame inciso corroso cerato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame inciso corroso cerato (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame corroso cerato"
      ],
      "depth": 4,
@@ -5483,7 +5483,7 @@
       "From: Oxidized Cut Copper"
      ],
      "description_it": [
-      "Crea Rame cesellato ossidato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame cesellato ossidato (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame inciso ossidato"
      ],
      "depth": 5,
@@ -5560,7 +5560,7 @@
       "From: Oxidized Copper Grate"
      ],
      "description_it": [
-      "Crea Grata di rame corroso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Grata di rame corroso (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Grata di rame ossidato"
      ],
      "depth": 5,
@@ -5598,7 +5598,7 @@
       "From: Waxed Weathered Cut Copper"
      ],
      "description_it": [
-      "Crea Rame inciso corroso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame inciso corroso (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame inciso corroso cerato"
      ],
      "depth": 5,
@@ -5636,7 +5636,7 @@
       "From: Weathered Cut Copper"
      ],
      "description_it": [
-      "Crea Rame inciso esposto (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame inciso esposto (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame inciso corroso"
      ],
      "depth": 6,
@@ -5983,7 +5983,7 @@
       "From: Weathered Cut Copper"
      ],
      "description_it": [
-      "Crea Rame cesellato corroso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame cesellato corroso (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame inciso corroso"
      ],
      "depth": 6,
@@ -6059,7 +6059,7 @@
       "From: Weathered Chiseled Copper"
      ],
      "description_it": [
-      "Crea Rame cesellato esposto (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame cesellato esposto (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame cesellato corroso"
      ],
      "depth": 7,
@@ -6097,7 +6097,7 @@
       "From: Waxed Exposed Copper"
      ],
      "description_it": [
-      "Crea Rame inciso esposto cerato (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Rame inciso esposto cerato (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Rame esposto cerato"
      ],
      "depth": 7,
@@ -6135,7 +6135,7 @@
       "From: Waxed Exposed Copper Grate"
      ],
      "description_it": [
-      "Crea Grata di rame esposto (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Grata di rame esposto (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Grata di rame esposto cerato"
      ],
      "depth": 8,
@@ -6779,7 +6779,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "minecraft:flint"
+     "icon": "minecraft:copper_ingot"
     },
     {
      "kind": "resources",
@@ -6815,7 +6815,7 @@
      "depends_on": [
       "cx_a03_resources_0_entry"
      ],
-     "icon": "minecraft:flint"
+     "icon": "minecraft:copper_ingot"
     }
    ]
   },
@@ -6960,7 +6960,7 @@
      "depends_on": [
       "cx_a03_bestiary_0_entry"
      ],
-     "icon": "minecraft:wooden_sword"
+     "icon": "minecraft:stone_sword"
     }
    ]
   },

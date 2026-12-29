@@ -56,7 +56,7 @@
     {
       "id": "153EF027E3DD3AB0",
       "x": 2.6,
-      "y": -4.0,
+      "y": 9.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_crystal",
@@ -96,8 +96,8 @@
     },
     {
       "id": "31E81FF8A7441FAF",
-      "x": 6.15,
-      "y": -7.0,
+      "x": 5.35,
+      "y": 13.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_pickaxe",
@@ -136,8 +136,8 @@
     },
     {
       "id": "2DEC32B31EC5A0E9",
-      "x": 6.15,
-      "y": -4.0,
+      "x": 5.35,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_axe",
@@ -176,8 +176,8 @@
     },
     {
       "id": "27026C060C27AE01",
-      "x": 6.15,
-      "y": -2.0,
+      "x": 5.35,
+      "y": 10.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_shovel",
@@ -216,8 +216,8 @@
     },
     {
       "id": "7C6807E5C7D548A3",
-      "x": 6.15,
-      "y": -9.5,
+      "x": 5.35,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_hoe",
@@ -256,8 +256,8 @@
     },
     {
       "id": "446FD1C7AC0C9E04",
-      "x": 9.35,
-      "y": -9.5,
+      "x": 7.85,
+      "y": 17.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_sword",
@@ -296,8 +296,8 @@
     },
     {
       "id": "25BE48B9CFD10643",
-      "x": 11.75,
-      "y": -9.5,
+      "x": 11.05,
+      "y": 17.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:quantum_spear",
@@ -328,8 +328,8 @@
     },
     {
       "id": "5D8987C2BE17FEC4",
-      "x": 9.35,
-      "y": -4.5,
+      "x": 7.85,
+      "y": 11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_helmet",
@@ -359,8 +359,8 @@
     },
     {
       "id": "5C2BA7443D233515",
-      "x": 11.75,
-      "y": -5.0,
+      "x": 11.05,
+      "y": 12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_chestplate",
@@ -399,8 +399,8 @@
     },
     {
       "id": "1578651AF6E3FEC3",
-      "x": 14.15,
-      "y": -6.0,
+      "x": 14.25,
+      "y": 11.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_leggings",
@@ -430,8 +430,8 @@
     },
     {
       "id": "4E44B83CA809C94E",
-      "x": 16.55,
-      "y": -8.5,
+      "x": 16.65,
+      "y": 11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_boots",
@@ -471,7 +471,7 @@
     {
       "id": "17E9C77B1F729E56",
       "x": 2.6,
-      "y": 2.0,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "extendedae:entro_crystal",
@@ -511,8 +511,8 @@
     },
     {
       "id": "2D6C409DC6988557",
-      "x": 6.15,
-      "y": 3.0,
+      "x": 5.35,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "advanced_ae:quantum_alloy",
@@ -552,8 +552,8 @@
     },
     {
       "id": "0289C52D6B465D33",
-      "x": 6.15,
-      "y": 0.5,
+      "x": 5.35,
+      "y": -6.0,
       "shape": "circle",
       "icon": {
         "id": "extendedae:ex_molecular_assembler",
@@ -592,8 +592,8 @@
     },
     {
       "id": "6DE9F2B3A2361FB9",
-      "x": 9.35,
-      "y": 2.5,
+      "x": 7.85,
+      "y": -11.0,
       "shape": "circle",
       "icon": {
         "id": "advanced_ae:quantum_processor",
@@ -635,7 +635,7 @@
     {
       "id": "4B4CC8ECE75E27DA",
       "x": 2.6,
-      "y": 4.0,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "ad_astra:desh_ingot",
@@ -683,8 +683,8 @@
     },
     {
       "id": "5A3F474AFAF1B73A",
-      "x": 6.15,
-      "y": 7.5,
+      "x": 5.35,
+      "y": -1.0,
       "shape": "rsquare",
       "icon": {
         "id": "ad_astra:tier_2_rocket",
@@ -722,8 +722,8 @@
     },
     {
       "id": "3EFD9E5FBC276151",
-      "x": 9.35,
-      "y": 10.5,
+      "x": 7.85,
+      "y": -3.5,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:mars_stone",
@@ -759,8 +759,8 @@
     },
     {
       "id": "69708B9CF5246832",
-      "x": 11.75,
-      "y": 9.5,
+      "x": 11.05,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "ad_astra:ostrum_ingot",
@@ -800,8 +800,8 @@
     },
     {
       "id": "523FB5EDE129A7B3",
-      "x": 14.15,
-      "y": 7.0,
+      "x": 14.25,
+      "y": -2.0,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:venus_stone",
@@ -837,8 +837,8 @@
     },
     {
       "id": "16E15267C5AF1566",
-      "x": 14.15,
-      "y": 9.5,
+      "x": 14.25,
+      "y": -4.5,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:mercury_stone",
@@ -874,8 +874,8 @@
     },
     {
       "id": "4847F68FB29F3718",
-      "x": 16.55,
-      "y": 5.5,
+      "x": 16.65,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "ad_astra:calorite_ingot",
@@ -914,8 +914,8 @@
     },
     {
       "id": "0A839AB06F346373",
-      "x": 18.95,
-      "y": 5.5,
+      "x": 19.05,
+      "y": -2.0,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:glacio_stone",
@@ -951,8 +951,8 @@
     },
     {
       "id": "02256AF1DF9E3ACC",
-      "x": 9.35,
-      "y": 8.5,
+      "x": 7.85,
+      "y": 2.5,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:mars_globe",
@@ -1005,7 +1005,7 @@
     {
       "id": "65D24FEDC08FDEC0",
       "x": 2.6,
-      "y": 6.5,
+      "y": -11.5,
       "shape": "diamond",
       "icon": {
         "id": "eternal_starlight:orb_of_prophecy",
@@ -1046,8 +1046,8 @@
     },
     {
       "id": "2B1ABCBF6F176C51",
-      "x": 6.15,
-      "y": 10.0,
+      "x": 5.35,
+      "y": -13.5,
       "shape": "diamond",
       "icon": {
         "id": "eternal_starlight:seeking_eye",
@@ -1085,7 +1085,7 @@
     {
       "id": "046BC41ECDA06012",
       "x": 2.6,
-      "y": -12.0,
+      "y": 3.0,
       "shape": "rsquare",
       "icon": {
         "id": "eternal_starlight:starlit_diamond",
@@ -1125,8 +1125,8 @@
     },
     {
       "id": "09AC1B94D0D1D53E",
-      "x": 9.35,
-      "y": -12.0,
+      "x": 7.85,
+      "y": 6.5,
       "shape": "circle",
       "icon": {
         "id": "eternal_starlight:starlight_flower",
@@ -1168,8 +1168,8 @@
     },
     {
       "id": "6692A32B9EE22C4F",
-      "x": 18.95,
-      "y": -15.0,
+      "x": 19.05,
+      "y": 10.5,
       "shape": "gear",
       "icon": {
         "id": "eternal_starlight:golem_steel_ingot",
@@ -1207,8 +1207,8 @@
     },
     {
       "id": "117CE4A4B2F3DCED",
-      "x": 9.35,
-      "y": -2.0,
+      "x": 7.85,
+      "y": -6.0,
       "shape": "circle",
       "icon": {
         "id": "extendedae:crystal_assembler",
@@ -1248,8 +1248,8 @@
     },
     {
       "id": "4520396AA6BCC3D0",
-      "x": 11.75,
-      "y": 2.5,
+      "x": 11.05,
+      "y": -13.0,
       "shape": "circle",
       "icon": {
         "id": "advanced_ae:quantum_crafter",
@@ -1288,8 +1288,8 @@
     },
     {
       "id": "14B9E1692DEB06B5",
-      "x": 9.35,
-      "y": 0.5,
+      "x": 7.85,
+      "y": -8.5,
       "shape": "circle",
       "icon": {
         "id": "ae2lt:lightning_collector",
@@ -1329,8 +1329,8 @@
     },
     {
       "id": "34CA2E7CB35A85D0",
-      "x": 6.15,
-      "y": 5.0,
+      "x": 5.35,
+      "y": -11.5,
       "shape": "circle",
       "icon": {
         "id": "mekanism_extras:absolute_control_circuit",
@@ -1370,8 +1370,8 @@
     },
     {
       "id": "4FA45852541A8A94",
-      "x": 9.35,
-      "y": 13.0,
+      "x": 7.85,
+      "y": -16.5,
       "shape": "circle",
       "icon": {
         "id": "eternal_starlight:thermal_springstone_pickaxe",
@@ -1411,8 +1411,8 @@
     },
     {
       "id": "52406DDEEE32C1FF",
-      "x": 9.35,
-      "y": 6.5,
+      "x": 7.85,
+      "y": 0.5,
       "shape": "circle",
       "icon": {
         "id": "creatingspace:cryogenic_tank",
@@ -1452,8 +1452,8 @@
     },
     {
       "id": "3E90A607EEF68592",
-      "x": 11.75,
-      "y": 6.5,
+      "x": 11.05,
+      "y": 0.5,
       "shape": "circle",
       "icon": {
         "id": "creatingspace:advanced_spacesuit_helmet",
@@ -1491,9 +1491,303 @@
       ]
     },
     {
+      "id": "7156400BA128D4D3",
+      "x": 7.85,
+      "y": -1.5,
+      "shape": "circle",
+      "icon": {
+        "id": "dysoncubeproject:em_railejector_controller",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "5A3F474AFAF1B73A"
+      ],
+      "tasks": [
+        {
+          "id": "13EF54E8F64F3D66",
+          "type": "item",
+          "item": {
+            "id": "dysoncubeproject:em_railejector_controller",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "05EEB0D0B5929B79",
+          "type": "item",
+          "item": {
+            "id": "dysoncubeproject:ray_receiver_controller",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "291BF0564899FE8A",
+          "type": "item",
+          "item": {
+            "id": "dysoncubeproject:solar_sail_package",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "5B845DD22BB1763A",
+          "type": "item",
+          "item": {
+            "id": "ccdysoncube:dyson_data_connector",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6F8A22E572DD7E34",
+          "type": "item",
+          "item": {
+            "id": "dysoncubeproject:beam_package",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "0A0056B5C7339517",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
+      "id": "3FB4D6B3F07D70B0",
+      "x": 14.25,
+      "y": -13.5,
+      "shape": "circle",
+      "icon": {
+        "id": "appgen:genesis_synthesizer",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4520396AA6BCC3D0"
+      ],
+      "tasks": [
+        {
+          "id": "7E258A8DBEF4DE37",
+          "type": "item",
+          "item": {
+            "id": "appgen:smelter",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "62814FDAB16C18A1",
+          "type": "item",
+          "item": {
+            "id": "appgen:genesis_synthesizer",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "20CC56F460E183C5",
+          "type": "item",
+          "item": {
+            "id": "appgen:pattern_buffer",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4E10C2117A22E9FC",
+          "type": "item",
+          "item": {
+            "id": "appgen:flux_cell",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "224AC0E2832D5223",
+          "type": "xp",
+          "xp": 230
+        }
+      ]
+    },
+    {
+      "id": "792969723E87F417",
+      "x": 11.05,
+      "y": -6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "ae2_mega_things:mega_item_disk_housing",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "117CE4A4B2F3DCED"
+      ],
+      "tasks": [
+        {
+          "id": "63F4A60FE9C2892D",
+          "type": "item",
+          "item": {
+            "id": "ae2_mega_things:mega_item_disk_housing",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "5E7BFA92604FF317",
+          "type": "item",
+          "item": {
+            "id": "ae2_mega_things:item_disk_drive_1m",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "74B5FBD2D88932EA",
+          "type": "item",
+          "item": {
+            "id": "megacells:sky_steel_ingot",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "5DFAA2B1FAFB1A6D",
+          "type": "xp",
+          "xp": 230
+        }
+      ]
+    },
+    {
+      "id": "0C280986C0A629AD",
+      "x": 11.05,
+      "y": -10.0,
+      "shape": "circle",
+      "icon": {
+        "id": "justdirethings:time_wand",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "14B9E1692DEB06B5"
+      ],
+      "tasks": [
+        {
+          "id": "669CA78A459549FC",
+          "type": "item",
+          "item": {
+            "id": "justdirethings:time_wand",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "34EF4EE177879DA4",
+          "type": "item",
+          "item": {
+            "id": "jdttimeaccelerators:timeacceleratort1",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "68A78E07EF206720",
+          "type": "item",
+          "item": {
+            "id": "jdttimeaccelerators:ae2_time_acceleration_card",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "79B633BF7078D0C6",
+          "type": "item",
+          "item": {
+            "id": "jdte:basic_fluid_stabilizer",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2E083ACE2FF210B2",
+          "type": "item",
+          "item": {
+            "id": "jdttimeaccelerators:timeacceleratort2",
+            "count": 1
+          }
+        },
+        {
+          "id": "1EF4B32DC574FBC1",
+          "type": "xp",
+          "xp": 245
+        }
+      ]
+    },
+    {
+      "id": "40867F905784D30B",
+      "x": 7.85,
+      "y": -13.5,
+      "shape": "circle",
+      "icon": {
+        "id": "oritechthings:accelerator_magnetic_field",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "34CA2E7CB35A85D0"
+      ],
+      "tasks": [
+        {
+          "id": "43D8FED2C15F891C",
+          "type": "item",
+          "item": {
+            "id": "oritechthings:accelerator_magnetic_field",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "0FC819679F60C3A0",
+          "type": "item",
+          "item": {
+            "id": "mekmm:planting_station",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "2F95208B7ABAF3F6",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_atomic",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "7DB231BFE9267E60",
+          "type": "xp",
+          "xp": 225
+        }
+      ]
+    },
+    {
       "id": "75468DEAD31CB89B",
-      "x": 21.55,
-      "y": -8.0,
+      "x": 21.65,
+      "y": 3.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_cosmic",

@@ -6013,16 +6013,16 @@
      "title": "Craft: Aqua Plastic Block",
      "title_it": "Crea: Blocco di Plastica Verde Acqua",
      "description": [
-      "Make Aqua Plastic Block (crafting).",
+      "Make Aqua Plastic Block (painting).",
       "From: Aqua Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Verde Acqua (fabbricazione).",
+      "Crea Blocco di Plastica Verde Acqua (verniciatura).",
       "Ingredienti: Lastra di Plastica Verde Acqua"
      ],
      "depth": 2,
      "ingredients": [
-      "mekanismadditions:aqua_plastic_slab"
+      "mekanismadditions:white_plastic"
      ],
      "tasks": [
       {
@@ -6051,16 +6051,16 @@
      "title": "Craft: Black Plastic Block",
      "title_it": "Crea: Blocco di Plastica Nero",
      "description": [
-      "Make Black Plastic Block (crafting).",
+      "Make Black Plastic Block (painting).",
       "From: Black Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Nero (fabbricazione).",
+      "Crea Blocco di Plastica Nero (verniciatura).",
       "Ingredienti: Lastra di Plastica Nera"
      ],
      "depth": 2,
      "ingredients": [
-      "mekanismadditions:black_plastic_slab"
+      "mekanismadditions:white_plastic"
      ],
      "tasks": [
       {
@@ -6089,16 +6089,16 @@
      "title": "Craft: Black Glow Plastic Block",
      "title_it": "Crea: Blocco di Plastica Nero Risplendente",
      "description": [
-      "Make Black Glow Plastic Block (crafting).",
+      "Make Black Glow Plastic Block (painting).",
       "From: Black Glow Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Nero Risplendente (fabbricazione).",
+      "Crea Blocco di Plastica Nero Risplendente (verniciatura).",
       "Ingredienti: Lastra di Plastica Nera Risplendente"
      ],
      "depth": 2,
      "ingredients": [
-      "mekanismadditions:black_plastic_glow_slab"
+      "mekanismadditions:white_plastic_glow"
      ],
      "tasks": [
       {
@@ -6127,16 +6127,16 @@
      "title": "Craft: Black Transparent Plastic Block",
      "title_it": "Crea: Blocco Di Plastica Nera Trasparente",
      "description": [
-      "Make Black Transparent Plastic Block (crafting).",
+      "Make Black Transparent Plastic Block (painting).",
       "From: Black Transparent Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco Di Plastica Nera Trasparente (fabbricazione).",
+      "Crea Blocco Di Plastica Nera Trasparente (verniciatura).",
       "Ingredienti: Lastra Di Plastica Nera Trasparente"
      ],
      "depth": 2,
      "ingredients": [
-      "mekanismadditions:black_plastic_transparent_slab"
+      "mekanismadditions:white_plastic_transparent"
      ],
      "tasks": [
       {
@@ -6165,16 +6165,16 @@
      "title": "Craft: Dark Red Plastic Block",
      "title_it": "Crea: Blocco di Plastica Rosso Scuro",
      "description": [
-      "Make Dark Red Plastic Block (crafting).",
+      "Make Dark Red Plastic Block (painting).",
       "From: Dark Red Plastic Slab"
      ],
      "description_it": [
-      "Crea Blocco di Plastica Rosso Scuro (fabbricazione).",
+      "Crea Blocco di Plastica Rosso Scuro (verniciatura).",
       "Ingredienti: Lastra di Plastica Rosso Scuro"
      ],
      "depth": 2,
      "ingredients": [
-      "mekanismadditions:dark_red_plastic_slab"
+      "mekanismadditions:white_plastic"
      ],
      "tasks": [
       {
@@ -7848,6 +7848,1829 @@
       "cx_a10_w_misc_1_entry"
      ],
      "icon": "storagenetwork:expanded_remote"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_atmosphericwatergenerator_air_filter",
+     "age": 10,
+     "ns": "atmosphericwatergenerator",
+     "item": "atmosphericwatergenerator:air_filter",
+     "title": "Craft: Air Filter",
+     "title_it": "Crea: Air Filter",
+     "description": [
+      "Make Air Filter (crafting).",
+      "From: Paper, Iron Nugget, End Rod"
+     ],
+     "description_it": [
+      "Crea Air Filter (fabbricazione).",
+      "Ingredienti: Paper, Ferro Pepita, End Barra"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:paper",
+      "minecraft:iron_nugget",
+      "minecraft:end_rod"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "atmosphericwatergenerator:air_filter",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_iron_nugget",
+      "cx_w_minecraft_paper"
+     ],
+     "icon": "atmosphericwatergenerator:air_filter"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_atmosphericwatergenerator_water_filter",
+     "age": 10,
+     "ns": "atmosphericwatergenerator",
+     "item": "atmosphericwatergenerator:water_filter",
+     "title": "Craft: Water Filter",
+     "title_it": "Crea: Water Filter",
+     "description": [
+      "Make Water Filter (crafting).",
+      "From: Coal, Iron Nugget, End Rod"
+     ],
+     "description_it": [
+      "Crea Water Filter (fabbricazione).",
+      "Ingredienti: Coal, Ferro Pepita, End Barra"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:coal",
+      "minecraft:iron_nugget",
+      "minecraft:end_rod"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "atmosphericwatergenerator:water_filter",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_coal",
+      "cx_w_minecraft_iron_nugget"
+     ],
+     "icon": "atmosphericwatergenerator:water_filter"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_atmosphericwatergenerator_atmospheric_water_generator",
+     "age": 10,
+     "ns": "atmosphericwatergenerator",
+     "item": "atmosphericwatergenerator:atmospheric_water_generator",
+     "title": "Craft: Atmospheric Water Generator",
+     "title_it": "Crea: Atmospheric Water Generatore",
+     "description": [
+      "Make Atmospheric Water Generator (crafting).",
+      "From: Water Filter, Air Filter, Powder Snow Bucket, Block of Iron, Slime Block, Water Bucket"
+     ],
+     "description_it": [
+      "Crea Atmospheric Water Generatore (fabbricazione).",
+      "Ingredienti: Water Filter, Air Filter, Powder Neve Bucket, Blocco of Ferro, Slime Blocco, Water Bucket"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "atmosphericwatergenerator:water_filter",
+      "atmosphericwatergenerator:air_filter",
+      "minecraft:powder_snow_bucket",
+      "minecraft:iron_block",
+      "minecraft:slime_block",
+      "minecraft:water_bucket",
+      "minecraft:redstone_block",
+      "minecraft:stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "atmosphericwatergenerator:atmospheric_water_generator",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_atmosphericwatergenerator_air_filter",
+      "cx_w_atmosphericwatergenerator_water_filter",
+      "cx_w_minecraft_iron_block"
+     ],
+     "icon": "atmosphericwatergenerator:atmospheric_water_generator"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_er2create_energizerdisplaysource",
+     "age": 10,
+     "ns": "er2create",
+     "item": "er2create:energizerdisplaysource",
+     "title": "Craft: Energizer Display Source",
+     "title_it": "Crea: Sorgente per il Tabellone del Energizer",
+     "description": [
+      "Make Energizer Display Source (crafting).",
+      "From: Energizer Casing, Glowstone Dust, Iron Ingot, Block of Gold, Extreme Wrench"
+     ],
+     "description_it": [
+      "Crea Sorgente per il Tabellone del Energizer (fabbricazione).",
+      "Ingredienti: Involucro dell'Energizer, Glowstone Polvere, Ferro Lingotto, Blocco of Oro, Extreme Chiave Inglese"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "bigreactors:energizercasing",
+      "minecraft:glowstone_dust",
+      "minecraft:iron_ingot",
+      "minecraft:gold_block",
+      "bigreactors:wrench"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "er2create:energizerdisplaysource",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_glowstone_dust",
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "er2create:energizerdisplaysource"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_er2create_basic_reactordisplaysource",
+     "age": 10,
+     "ns": "er2create",
+     "item": "er2create:basic_reactordisplaysource",
+     "title": "Craft: Reactor Display Source (Basic)",
+     "title_it": "Crea: Sorgente per il Tabellone del Reattore (Base)",
+     "description": [
+      "Make Reactor Display Source (Basic) (crafting).",
+      "From: Reactor Casing (Basic), Glowstone Dust, Iron Ingot, Block of Gold, Extreme Wrench"
+     ],
+     "description_it": [
+      "Crea Sorgente per il Tabellone del Reattore (Base) (fabbricazione).",
+      "Ingredienti: Involucro del Reattore (Base), Glowstone Polvere, Ferro Lingotto, Blocco of Oro, Extreme Chiave Inglese"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "bigreactors:basic_reactorcasing",
+      "minecraft:glowstone_dust",
+      "minecraft:iron_ingot",
+      "minecraft:gold_block",
+      "bigreactors:wrench"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "er2create:basic_reactordisplaysource",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_glowstone_dust",
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "er2create:basic_reactordisplaysource"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_er2create_basic_turbinedisplaysource",
+     "age": 10,
+     "ns": "er2create",
+     "item": "er2create:basic_turbinedisplaysource",
+     "title": "Craft: Turbine Display Source (Basic)",
+     "title_it": "Crea: Sorgente per il Tabellone della Turbina (Base)",
+     "description": [
+      "Make Turbine Display Source (Basic) (crafting).",
+      "From: Turbine Housing (Basic), Glowstone Dust, Iron Ingot, Block of Gold, Extreme Wrench"
+     ],
+     "description_it": [
+      "Crea Sorgente per il Tabellone della Turbina (Base) (fabbricazione).",
+      "Ingredienti: Guscio della Turbina (Base), Glowstone Polvere, Ferro Lingotto, Blocco of Oro, Extreme Chiave Inglese"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "bigreactors:basic_turbinecasing",
+      "minecraft:glowstone_dust",
+      "minecraft:iron_ingot",
+      "minecraft:gold_block",
+      "bigreactors:wrench"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "er2create:basic_turbinedisplaysource",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_glowstone_dust",
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "er2create:basic_turbinedisplaysource"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_er2create_reinforced_reactordisplaysource",
+     "age": 10,
+     "ns": "er2create",
+     "item": "er2create:reinforced_reactordisplaysource",
+     "title": "Craft: Reactor Display Source (Reinforced)",
+     "title_it": "Crea: Sorgente per il Tabellone del Reattore (Rinforzato)",
+     "description": [
+      "Make Reactor Display Source (Reinforced) (crafting).",
+      "From: Reactor Casing (Reinforced), Glowstone Dust, Steel Ingot, Block of Gold, Extreme Wrench"
+     ],
+     "description_it": [
+      "Crea Sorgente per il Tabellone del Reattore (Rinforzato) (fabbricazione).",
+      "Ingredienti: Involucro del Reattore (Rinforzato), Glowstone Polvere, Lingotto Di Acciaio, Blocco of Oro, Extreme Chiave Inglese"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "bigreactors:reinforced_reactorcasing",
+      "minecraft:glowstone_dust",
+      "mekanism:ingot_steel",
+      "minecraft:gold_block",
+      "bigreactors:wrench"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "er2create:reinforced_reactordisplaysource",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_glowstone_dust"
+     ],
+     "icon": "er2create:reinforced_reactordisplaysource"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_er2create_reinforced_turbinedisplaysource",
+     "age": 10,
+     "ns": "er2create",
+     "item": "er2create:reinforced_turbinedisplaysource",
+     "title": "Craft: Turbine Display Source (Reinforced)",
+     "title_it": "Crea: Sorgente per il Tabellone della Turbina (Rinforzato)",
+     "description": [
+      "Make Turbine Display Source (Reinforced) (crafting).",
+      "From: Turbine Housing (Reinforced), Glowstone Dust, Steel Ingot, Block of Gold, Extreme Wrench"
+     ],
+     "description_it": [
+      "Crea Sorgente per il Tabellone della Turbina (Rinforzato) (fabbricazione).",
+      "Ingredienti: Guscio della Turbina (Rinforzato), Glowstone Polvere, Lingotto Di Acciaio, Blocco of Oro, Extreme Chiave Inglese"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "bigreactors:reinforced_turbinecasing",
+      "minecraft:glowstone_dust",
+      "mekanism:ingot_steel",
+      "minecraft:gold_block",
+      "bigreactors:wrench"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "er2create:reinforced_turbinedisplaysource",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_glowstone_dust"
+     ],
+     "icon": "er2create:reinforced_turbinedisplaysource"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_end_prediction",
+     "age": 10,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:end_prediction",
+     "title": "Craft: Generalized Ender Prediction",
+     "title_it": "Crea: Generalized Ender Prediction",
+     "description": [
+      "Make Generalized Ender Prediction (crafting).",
+      "From: Generalized Nether Prediction, End Stone"
+     ],
+     "description_it": [
+      "Crea Generalized Ender Prediction (fabbricazione).",
+      "Ingredienti: Generalized Nether Prediction, End Pietra"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "hostilenetworks:nether_prediction",
+      "minecraft:end_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:end_prediction",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_hostilenetworks_nether_prediction"
+     ],
+     "icon": "hostilenetworks:end_prediction"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_lava_generator_lava_generator_block",
+     "age": 10,
+     "ns": "lava_generator",
+     "item": "lava_generator:lava_generator_block",
+     "title": "Craft: Lava Generator (Lava Generator)",
+     "title_it": "Crea: Lava Generatore (Lava Generator)",
+     "description": [
+      "Make Lava Generator (crafting).",
+      "From: Superheating Element, Structural Glass, Upgrade, Steel Casing, Basic Control Circuit, Basic Fluid Tank"
+     ],
+     "description_it": [
+      "Crea Lava Generatore (fabbricazione).",
+      "Ingredienti: Elemento surriscaldante, Vetro strutturale, Upgrade, Telaio in acciaio, Circuito di Controllo Base, Tanica base"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "mekanism:superheating_element",
+      "mekanism:structural_glass",
+      "mekanism:upgrade",
+      "mekanism:steel_casing",
+      "mekanism:basic_control_circuit",
+      "mekanism:basic_fluid_tank",
+      "mekanism:basic_energy_cube",
+      "mekanism:basic_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "lava_generator:lava_generator_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "lava_generator:lava_generator_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_water_provider_water_provider",
+     "age": 10,
+     "ns": "mekanism_water_provider",
+     "item": "mekanism_water_provider:water_provider",
+     "title": "Craft: Water Provider",
+     "title_it": "Crea: Water Provider",
+     "description": [
+      "Make Water Provider (crafting).",
+      "From: Redstone Dust, Osmium Ingot, Steel Ingot, Bucket"
+     ],
+     "description_it": [
+      "Crea Water Provider (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Lingotto di Osmio, Lingotto Di Acciaio, Bucket"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:ingot_osmium",
+      "mekanism:ingot_steel",
+      "minecraft:bucket"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_water_provider:water_provider",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_mekanism_ingot_osmium",
+      "cx_g_minecraft_redstone",
+      "cx_w_minecraft_bucket"
+     ],
+     "icon": "mekanism_water_provider:water_provider"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekapumps_basic_electric_pump",
+     "age": 10,
+     "ns": "mekapumps",
+     "item": "mekapumps:basic_electric_pump",
+     "title": "Craft: Basic Electric Pump",
+     "title_it": "Crea: Pompa Elettrica Base",
+     "description": [
+      "Make Basic Electric Pump (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Electric Pump"
+     ],
+     "description_it": [
+      "Crea Pompa Elettrica Base (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Pompa elettrica"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekanism:electric_pump"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekapumps:basic_electric_pump",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekapumps:basic_electric_pump"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekapumps_advanced_electric_pump",
+     "age": 10,
+     "ns": "mekapumps",
+     "item": "mekapumps:advanced_electric_pump",
+     "title": "Craft: Advanced Electric Pump",
+     "title_it": "Crea: Pompa Elettrica Avanzato",
+     "description": [
+      "Make Advanced Electric Pump (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Electric Pump"
+     ],
+     "description_it": [
+      "Crea Pompa Elettrica Avanzato (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Pompa Elettrica Base"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekapumps:basic_electric_pump"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekapumps:advanced_electric_pump",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekapumps_basic_electric_pump",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekapumps:advanced_electric_pump"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekapumps_elite_electric_pump",
+     "age": 10,
+     "ns": "mekapumps",
+     "item": "mekapumps:elite_electric_pump",
+     "title": "Craft: Elite Electric Pump",
+     "title_it": "Crea: Pompa Elettrica Élite",
+     "description": [
+      "Make Elite Electric Pump (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Electric Pump"
+     ],
+     "description_it": [
+      "Crea Pompa Elettrica Élite (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Pompa Elettrica Avanzato"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekapumps:advanced_electric_pump"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekapumps:elite_electric_pump",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekapumps_advanced_electric_pump",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekapumps:elite_electric_pump"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekapumps_ultimate_electric_pump",
+     "age": 10,
+     "ns": "mekapumps",
+     "item": "mekapumps:ultimate_electric_pump",
+     "title": "Craft: Ultimate Electric Pump",
+     "title_it": "Crea: Pompa Elettrica Definitivo",
+     "description": [
+      "Make Ultimate Electric Pump (crafting).",
+      "From: Atomic Alloy, Ultimate Control Circuit, Diamond, Elite Electric Pump"
+     ],
+     "description_it": [
+      "Crea Pompa Elettrica Definitivo (fabbricazione).",
+      "Ingredienti: Lega Atomica, Circuito di Controllo Definitivo, Diamond, Pompa Elettrica Élite"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "mekanism:alloy_atomic",
+      "mekanism:ultimate_control_circuit",
+      "minecraft:diamond",
+      "mekapumps:elite_electric_pump"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekapumps:ultimate_electric_pump",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekapumps_elite_electric_pump",
+      "cx_g_minecraft_diamond",
+      "cx_w_mekanism_ultimate_control_circuit"
+     ],
+     "icon": "mekapumps:ultimate_electric_pump"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mifa_netherite_gear",
+     "age": 10,
+     "ns": "mifa",
+     "item": "mifa:netherite_gear",
+     "title": "Craft: Netherite Gear",
+     "title_it": "Crea: Netherite Ingranaggio",
+     "description": [
+      "Make Netherite Gear (smithing).",
+      "From: Smithing Template, Diamond Gear, Netherite Ingot"
+     ],
+     "description_it": [
+      "Crea Netherite Ingranaggio (forgiatura).",
+      "Ingredienti: Smithing Template, Diamond Ingranaggio, Netherite Lingotto"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:netherite_upgrade_smithing_template",
+      "industrialforegoing:diamond_gear",
+      "minecraft:netherite_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mifa:netherite_gear",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mifa:netherite_gear"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_dragon_hive",
+     "age": 10,
+     "ns": "modularbees",
+     "item": "modularbees:modular_dragon_hive",
+     "title": "Craft: Modular Dragon Hive",
+     "title_it": "Crea: Modular Drago Hive",
+     "description": [
+      "Make Modular Dragon Hive (crafting).",
+      "From: Dragon Egg Hive, Beehive Structure Box"
+     ],
+     "description_it": [
+      "Crea Modular Drago Hive (fabbricazione).",
+      "Ingredienti: Nido d'api di Uovo di Drago, Beehive Structure Box"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "productivebees:dragon_egg_hive",
+      "modularbees:modular_beehive_part"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_dragon_hive",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_beehive_part"
+     ],
+     "icon": "modularbees:modular_dragon_hive"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_dragon_breath_bucket",
+     "age": 10,
+     "ns": "modularbees",
+     "item": "modularbees:dragon_breath_bucket",
+     "title": "Craft: Dragon Breath Bucket",
+     "title_it": "Crea: Drago Breath Bucket",
+     "description": [
+      "Make Dragon Breath Bucket (crafting).",
+      "From: Bucket, Dragon's Breath"
+     ],
+     "description_it": [
+      "Crea Drago Breath Bucket (fabbricazione).",
+      "Ingredienti: Bucket, Drago's Breath"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:bucket",
+      "minecraft:dragon_breath"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:dragon_breath_bucket",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_dragon_breath",
+      "cx_w_minecraft_bucket"
+     ],
+     "icon": "modularbees:dragon_breath_bucket"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_ender_treat",
+     "age": 10,
+     "ns": "modularbees",
+     "item": "modularbees:ender_treat",
+     "title": "Craft: Ender Treat",
+     "title_it": "Crea: Ender Treat",
+     "description": [
+      "Make Ender Treat (crafting).",
+      "From: Royal Treat, Honey Jelly, Dragon's Breath, Draconic Chunk, Potion"
+     ],
+     "description_it": [
+      "Crea Ender Treat (fabbricazione).",
+      "Ingredienti: Royal Treat, Honey Jelly, Drago's Breath, Pezzo Draconico, Pozione"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "modularbees:royal_treat",
+      "modularbees:honey_jelly",
+      "minecraft:dragon_breath",
+      "productivebees:draconic_chunk",
+      "minecraft:potion"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:ender_treat",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_dragon_breath",
+      "cx_w_modularbees_royal_treat",
+      "cx_w_productivebees_draconic_chunk"
+     ],
+     "icon": "modularbees:ender_treat"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritechthings_accelerator_magnetic_field",
+     "age": 10,
+     "ns": "oritechthings",
+     "item": "oritechthings:accelerator_magnetic_field",
+     "title": "Craft: Accelerator Magnetic Field",
+     "title_it": "Crea: Accelerator Magnetic Campo",
+     "description": [
+      "Make Accelerator Magnetic Field (crafting).",
+      "From: Magnetic Coil, Electrum Ingot, Super AI Chip"
+     ],
+     "description_it": [
+      "Crea Accelerator Magnetic Campo (fabbricazione).",
+      "Ingredienti: Bobina magnetica, Lingotto Di Electrum, Super AI Chip"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "oritech:magnetic_coil",
+      "immersiveengineering:ingot_electrum",
+      "oritech:super_ai_chip"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritechthings:accelerator_magnetic_field",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "oritechthings:accelerator_magnetic_field"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritechthings_frame_placer",
+     "age": 10,
+     "ns": "oritechthings",
+     "item": "oritechthings:frame_placer",
+     "title": "Craft: Frame Placer",
+     "title_it": "Crea: Frame Placer",
+     "description": [
+      "Make Frame Placer (crafting).",
+      "From: Machine Frame, Motor"
+     ],
+     "description_it": [
+      "Crea Frame Placer (fabbricazione).",
+      "Ingredienti: Struttura Della Macchina, Motore"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "oritech:machine_frame",
+      "oritech:motor"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritechthings:frame_placer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "oritechthings:frame_placer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritechthings_addon_block_acceptor_tier_2",
+     "age": 10,
+     "ns": "oritechthings",
+     "item": "oritechthings:addon_block_acceptor_tier_2",
+     "title": "Craft: Acceptor Addon Tier 2",
+     "title_it": "Crea: Acceptor Addon Tier 2",
+     "description": [
+      "Make Acceptor Addon Tier 2 (crafting).",
+      "From: Duroplast Sheet, Acceptor Addon, Machine Addon Extender, Electrum Ingot, Block of Energite"
+     ],
+     "description_it": [
+      "Crea Acceptor Addon Tier 2 (fabbricazione).",
+      "Ingredienti: Duroplast Sheet, Acceptor Addon, Machine Addon Extender, Lingotto Di Electrum, Blocco of Energite"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "immersiveengineering:plate_duroplast",
+      "oritech:machine_acceptor_addon",
+      "oritech:machine_extender",
+      "immersiveengineering:ingot_electrum",
+      "oritech:energite"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritechthings:addon_block_acceptor_tier_2",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "oritechthings:addon_block_acceptor_tier_2"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritechthings_addon_block_capacitor_tier_2",
+     "age": 10,
+     "ns": "oritechthings",
+     "item": "oritechthings:addon_block_capacitor_tier_2",
+     "title": "Craft: Capacitor Addon Tier 2",
+     "title_it": "Crea: Capacitor Addon Tier 2",
+     "description": [
+      "Make Capacitor Addon Tier 2 (crafting).",
+      "From: Duroplast Sheet, Capacitor Addon, Machine Addon Extender, Energy Pipe, Block of Energite"
+     ],
+     "description_it": [
+      "Crea Capacitor Addon Tier 2 (fabbricazione).",
+      "Ingredienti: Duroplast Sheet, Capacitor Addon, Machine Addon Extender, Filo Elettrico, Blocco of Energite"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "immersiveengineering:plate_duroplast",
+      "oritech:machine_capacitor_addon",
+      "oritech:machine_extender",
+      "oritech:energy_pipe",
+      "oritech:energite"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritechthings:addon_block_capacitor_tier_2",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "oritechthings:addon_block_capacitor_tier_2"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritechthings_addon_block_processing_tier_2",
+     "age": 10,
+     "ns": "oritechthings",
+     "item": "oritechthings:addon_block_processing_tier_2",
+     "title": "Craft: Processing Addon Tier 2",
+     "title_it": "Crea: Processing Addon Tier 2",
+     "description": [
+      "Make Processing Addon Tier 2 (crafting).",
+      "From: Duroplast Sheet, Auxiliary Processing Chamber Addon, Machine Addon Extender, Redstone Comparator, Block of Electrum"
+     ],
+     "description_it": [
+      "Crea Processing Addon Tier 2 (fabbricazione).",
+      "Ingredienti: Duroplast Sheet, Auxiliary Processing Chamber Addon, Machine Addon Extender, Redstone Comparator, Blocco of Electrum"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "immersiveengineering:plate_duroplast",
+      "oritech:auxiliary_processing_chamber_addon",
+      "oritech:machine_extender",
+      "minecraft:comparator",
+      "immersiveengineering:storage_electrum"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritechthings:addon_block_processing_tier_2",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "oritechthings:addon_block_processing_tier_2"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritechthings_addon_block_efficiency_tier_2",
+     "age": 10,
+     "ns": "oritechthings",
+     "item": "oritechthings:addon_block_efficiency_tier_2",
+     "title": "Craft: Efficiency Addon Tier 2",
+     "title_it": "Crea: Efficiency Addon Tier 2",
+     "description": [
+      "Make Efficiency Addon Tier 2 (crafting).",
+      "From: Duroplast Sheet, Efficiency Addon, Machine Addon Extender, Silicon, Block of Electrum"
+     ],
+     "description_it": [
+      "Crea Efficiency Addon Tier 2 (fabbricazione).",
+      "Ingredienti: Duroplast Sheet, Efficiency Addon, Machine Addon Extender, Silicio, Blocco of Electrum"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "immersiveengineering:plate_duroplast",
+      "oritech:machine_efficiency_addon",
+      "oritech:machine_extender",
+      "oritech:silicon",
+      "immersiveengineering:storage_electrum"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritechthings:addon_block_efficiency_tier_2",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "oritechthings:addon_block_efficiency_tier_2"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritechthings_addon_block_speed_tier_2",
+     "age": 10,
+     "ns": "oritechthings",
+     "item": "oritechthings:addon_block_speed_tier_2",
+     "title": "Craft: Speed Addon Tier 2",
+     "title_it": "Crea: Speed Addon Tier 2",
+     "description": [
+      "Make Speed Addon Tier 2 (crafting).",
+      "From: Duroplast Sheet, Speed Addon, Machine Addon Extender, Silicon, Block of Biosteel"
+     ],
+     "description_it": [
+      "Crea Speed Addon Tier 2 (fabbricazione).",
+      "Ingredienti: Duroplast Sheet, Speed Addon, Machine Addon Extender, Silicio, Blocco of Biosteel"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "immersiveengineering:plate_duroplast",
+      "oritech:machine_speed_addon",
+      "oritech:machine_extender",
+      "oritech:silicon",
+      "oritech:biosteel"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritechthings:addon_block_speed_tier_2",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "oritechthings:addon_block_speed_tier_2"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_oritechthings_advanced_target_designator",
+     "age": 10,
+     "ns": "oritechthings",
+     "item": "oritechthings:advanced_target_designator",
+     "title": "Craft: Advanced Target Designator",
+     "title_it": "Crea: Advanced Target Designator",
+     "description": [
+      "Make Advanced Target Designator (crafting).",
+      "From: Silicon, Target Designator"
+     ],
+     "description_it": [
+      "Crea Advanced Target Designator (fabbricazione).",
+      "Ingredienti: Silicio, Designatore di Bersaglio"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "oritech:silicon",
+      "oritech:target_designator"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "oritechthings:advanced_target_designator",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "oritechthings:advanced_target_designator"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_remotedesk_keyboard",
+     "age": 10,
+     "ns": "remotedesk",
+     "item": "remotedesk:keyboard",
+     "title": "Craft: Keyboard",
+     "title_it": "Crea: Keyboard",
+     "description": [
+      "Make Keyboard (crafting).",
+      "From: Stone Button, Steel Ingot, Basic Control Circuit"
+     ],
+     "description_it": [
+      "Crea Keyboard (fabbricazione).",
+      "Ingredienti: Pietra Button, Lingotto Di Acciaio, Circuito di Controllo Base"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:stone_button",
+      "mekanism:ingot_steel",
+      "mekanism:basic_control_circuit"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "remotedesk:keyboard",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "remotedesk:keyboard"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_remotedesk_antenna_off",
+     "age": 10,
+     "ns": "remotedesk",
+     "item": "remotedesk:antenna_off",
+     "title": "Craft: Antenna (Redstone Remote Desk)",
+     "title_it": "Crea: Antenna (Redstone Remote Desk)",
+     "description": [
+      "Make Antenna (crafting).",
+      "From: HDPE Rod, QIO Redstone Adapter"
+     ],
+     "description_it": [
+      "Crea Antenna (fabbricazione).",
+      "Ingredienti: Barra di HDPE, Adattatore di redstone per OQI"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "mekanism:hdpe_rod",
+      "mekanism:qio_redstone_adapter"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "remotedesk:antenna_off",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "remotedesk:antenna_off"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_remotedesk_usb_configurator",
+     "age": 10,
+     "ns": "remotedesk",
+     "item": "remotedesk:usb_configurator",
+     "title": "Craft: USB Configurator",
+     "title_it": "Crea: USB Configurator",
+     "description": [
+      "Make USB Configurator (crafting).",
+      "From: Iron Nugget, HDPE Sheet, Basic Control Circuit, Red Dye"
+     ],
+     "description_it": [
+      "Crea USB Configurator (fabbricazione).",
+      "Ingredienti: Ferro Pepita, Foglio di HDPE, Circuito di Controllo Base, Red Dye"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:iron_nugget",
+      "mekanism:hdpe_sheet",
+      "mekanism:basic_control_circuit",
+      "minecraft:red_dye"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "remotedesk:usb_configurator",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_iron_nugget"
+     ],
+     "icon": "remotedesk:usb_configurator"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_remotedesk_tablet_off",
+     "age": 10,
+     "ns": "remotedesk",
+     "item": "remotedesk:tablet_off",
+     "title": "Craft: Tablet",
+     "title_it": "Crea: Tablet",
+     "description": [
+      "Make Tablet (crafting).",
+      "From: White Stained Glass Pane, Basic Control Circuit, Redstone Lamp, Antenna, Energy Tablet, Steel Ingot"
+     ],
+     "description_it": [
+      "Crea Tablet (fabbricazione).",
+      "Ingredienti: White Stained Glass Pane, Circuito di Controllo Base, Redstone Lamp, Antenna, Tavoletta Energetica, Lingotto Di Acciaio"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "minecraft:white_stained_glass_pane",
+      "mekanism:basic_control_circuit",
+      "minecraft:redstone_lamp",
+      "remotedesk:antenna_off",
+      "mekanism:energy_tablet",
+      "mekanism:ingot_steel",
+      "remotedesk:keyboard"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "remotedesk:tablet_off",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_remotedesk_antenna_off",
+      "cx_w_remotedesk_keyboard"
+     ],
+     "icon": "remotedesk:tablet_off"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_remotedesk_desk",
+     "age": 10,
+     "ns": "remotedesk",
+     "item": "remotedesk:desk",
+     "title": "Craft: Desk",
+     "title_it": "Crea: Desk",
+     "description": [
+      "Make Desk (crafting).",
+      "From: Tablet, Energy Tablet, Antenna, Basic Control Circuit, Steel Casing"
+     ],
+     "description_it": [
+      "Crea Desk (fabbricazione).",
+      "Ingredienti: Tablet, Tavoletta Energetica, Antenna, Circuito di Controllo Base, Telaio in acciaio"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "remotedesk:tablet_off",
+      "mekanism:energy_tablet",
+      "remotedesk:antenna_off",
+      "mekanism:basic_control_circuit",
+      "mekanism:steel_casing"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "remotedesk:desk",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_remotedesk_antenna_off",
+      "cx_w_remotedesk_tablet_off"
+     ],
+     "icon": "remotedesk:desk"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_remotedesk_tab_analog_lever",
+     "age": 10,
+     "ns": "remotedesk",
+     "item": "remotedesk:tab_analog_lever",
+     "title": "Craft: Tab Analog Lever",
+     "title_it": "Crea: Tab Analog Lever",
+     "description": [
+      "Make Tab Analog Lever (crafting).",
+      "From: Basic Control Circuit, Tablet, Lever, HDPE Sheet, Green Dye, Copper Ingot"
+     ],
+     "description_it": [
+      "Crea Tab Analog Lever (fabbricazione).",
+      "Ingredienti: Circuito di Controllo Base, Tablet, Lever, Foglio di HDPE, Green Dye, Rame Lingotto"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "mekanism:basic_control_circuit",
+      "remotedesk:tablet_off",
+      "minecraft:lever",
+      "mekanism:hdpe_sheet",
+      "minecraft:green_dye",
+      "minecraft:copper_ingot",
+      "minecraft:stone_button",
+      "minecraft:redstone",
+      "minecraft:redstone_lamp"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "remotedesk:tab_analog_lever",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_remotedesk_tablet_off",
+      "cx_g_minecraft_copper_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "remotedesk:tab_analog_lever"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_remotedesk_dimmer_redstone_lamp_off_15",
+     "age": 10,
+     "ns": "remotedesk",
+     "item": "remotedesk:dimmer_redstone_lamp_off_15",
+     "title": "Craft: Dimmer Redstone Lamp 15",
+     "title_it": "Crea: Dimmer Redstone Lamp 15",
+     "description": [
+      "Make Dimmer Redstone Lamp 15 (crafting).",
+      "From: Redstone Lamp, Tab Analog Lever"
+     ],
+     "description_it": [
+      "Crea Dimmer Redstone Lamp 15 (fabbricazione).",
+      "Ingredienti: Redstone Lamp, Tab Analog Lever"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "minecraft:redstone_lamp",
+      "remotedesk:tab_analog_lever"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "remotedesk:dimmer_redstone_lamp_off_15",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_remotedesk_tab_analog_lever"
+     ],
+     "icon": "remotedesk:dimmer_redstone_lamp_off_15"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_end_stone_bricks",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_end_stone_bricks",
+     "title": "Craft: Reinforced End Stone Bricks",
+     "title_it": "Crea: Mattoni di pietra dell'End rinforzati",
+     "description": [
+      "Make Reinforced End Stone Bricks (stonecutting).",
+      "From: Reinforced End Stone"
+     ],
+     "description_it": [
+      "Crea Mattoni di pietra dell'End rinforzati (tagliapietre).",
+      "Ingredienti: Pietra dell'End rinforzata"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_end_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_end_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "securitycraft:reinforced_end_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_purpur_pillar",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_purpur_pillar",
+     "title": "Craft: Reinforced Purpur Pillar",
+     "title_it": "Crea: Pilastro di purpur rinforzato",
+     "description": [
+      "Make Reinforced Purpur Pillar (crafting).",
+      "From: Reinforced Purpur Slab"
+     ],
+     "description_it": [
+      "Crea Pilastro di purpur rinforzato (fabbricazione).",
+      "Ingredienti: Lastra di purpur rinforzata"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_purpur_slab"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_purpur_pillar",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_misc_1_entry"
+     ],
+     "icon": "securitycraft:reinforced_purpur_pillar"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_end_stone_mine",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:end_stone_mine",
+     "title": "Craft: End Stone Mine",
+     "title_it": "Crea: Mina (pietra dell'End)",
+     "description": [
+      "Make End Stone Mine (crafting).",
+      "From: End Stone, Mine"
+     ],
+     "description_it": [
+      "Crea Mina (pietra dell'End) (fabbricazione).",
+      "Ingredienti: End Pietra, Mina"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:end_stone",
+      "securitycraft:mine"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:end_stone_mine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_mine"
+     ],
+     "icon": "securitycraft:end_stone_mine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_inventory_scanner",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:inventory_scanner",
+     "title": "Craft: Inventory Scanner",
+     "title_it": "Crea: Scanner dell'inventario",
+     "description": [
+      "Make Inventory Scanner (crafting).",
+      "From: Reinforced Cobblestone, Laser Block, Ender Chest"
+     ],
+     "description_it": [
+      "Crea Scanner dell'inventario (fabbricazione).",
+      "Ingredienti: Pietrisco rinforzato, Blocco laser, Ender Chest"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "securitycraft:reinforced_cobblestone",
+      "securitycraft:laser_block",
+      "minecraft:ender_chest"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:inventory_scanner",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_ender_chest",
+      "cx_w_securitycraft_laser_block"
+     ],
+     "icon": "securitycraft:inventory_scanner"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_protecto",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:protecto",
+     "title": "Craft: Protecto",
+     "title_it": "Crea: Protecto",
+     "description": [
+      "Make Protecto (crafting).",
+      "From: Reinforced Obsidian, Daylight Detector, Eye of Ender"
+     ],
+     "description_it": [
+      "Crea Protecto (fabbricazione).",
+      "Ingredienti: Ossidiana rinforzata, Daylight Detector, Eye of Ender"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "securitycraft:reinforced_obsidian",
+      "minecraft:daylight_detector",
+      "minecraft:ender_eye"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:protecto",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_ender_eye"
+     ],
+     "icon": "securitycraft:protecto"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_retinal_scanner",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:retinal_scanner",
+     "title": "Craft: Retinal Scanner",
+     "title_it": "Crea: Scanner della retina",
+     "description": [
+      "Make Retinal Scanner (crafting).",
+      "From: Reinforced Cobblestone, Eye of Ender"
+     ],
+     "description_it": [
+      "Crea Scanner della retina (fabbricazione).",
+      "Ingredienti: Pietrisco rinforzato, Eye of Ender"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "securitycraft:reinforced_cobblestone",
+      "minecraft:ender_eye"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:retinal_scanner",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_ender_eye"
+     ],
+     "icon": "securitycraft:retinal_scanner"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_rift_stabilizer",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:rift_stabilizer",
+     "title": "Craft: Rift Stabilizer",
+     "title_it": "Crea: Stabilizzatore del terreno",
+     "description": [
+      "Make Rift Stabilizer (crafting).",
+      "From: Gold Ingot, Eye of Ender, Chorus Fruit, Reinforced Block of Diamond, Reinforced Block of Iron"
+     ],
+     "description_it": [
+      "Crea Stabilizzatore del terreno (fabbricazione).",
+      "Ingredienti: Oro Lingotto, Eye of Ender, Chorus Fruit, Blocco di diamante rinforzato, Blocco di ferro rinforzato"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:gold_ingot",
+      "minecraft:ender_eye",
+      "minecraft:chorus_fruit",
+      "securitycraft:reinforced_diamond_block",
+      "securitycraft:reinforced_iron_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:rift_stabilizer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_ender_eye",
+      "cx_g_minecraft_gold_ingot"
+     ],
+     "icon": "securitycraft:rift_stabilizer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_scanner_door_item",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:scanner_door_item",
+     "title": "Craft: Scanner Door",
+     "title_it": "Crea: Porta scanner",
+     "description": [
+      "Make Scanner Door (crafting).",
+      "From: Reinforced Iron Door, Retinal Scanner"
+     ],
+     "description_it": [
+      "Crea Porta scanner (fabbricazione).",
+      "Ingredienti: Porta di ferro rinforzata, Scanner della retina"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "securitycraft:door_indestructible_iron_item",
+      "securitycraft:retinal_scanner"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:scanner_door_item",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_retinal_scanner",
+      "cx_w_securitycraft_door_indestructible_iron_item"
+     ],
+     "icon": "securitycraft:scanner_door_item"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_scanner_trapdoor",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:scanner_trapdoor",
+     "title": "Craft: Scanner Trapdoor",
+     "title_it": "Crea: Botola scanner",
+     "description": [
+      "Make Scanner Trapdoor (crafting).",
+      "From: Reinforced Iron Trapdoor, Retinal Scanner"
+     ],
+     "description_it": [
+      "Crea Botola scanner (fabbricazione).",
+      "Ingredienti: Botola di ferro rinforzata, Scanner della retina"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "securitycraft:reinforced_iron_trapdoor",
+      "securitycraft:retinal_scanner"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:scanner_trapdoor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_retinal_scanner"
+     ],
+     "icon": "securitycraft:scanner_trapdoor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_secret_sign_item",
+     "age": 10,
+     "ns": "securitycraft",
+     "item": "securitycraft:secret_sign_item",
+     "title": "Craft: Secret Sign Item",
+     "title_it": "Crea: Segreto Sign Item",
+     "description": [
+      "Make Secret Sign Item (crafting).",
+      "From: Oak Sign, Retinal Scanner"
+     ],
+     "description_it": [
+      "Crea Segreto Sign Item (fabbricazione).",
+      "Ingredienti: Oak Sign, Scanner della retina"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "minecraft:oak_sign",
+      "securitycraft:retinal_scanner"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:secret_sign_item",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_retinal_scanner",
+      "cx_w_minecraft_oak_sign"
+     ],
+     "icon": "securitycraft:secret_sign_item"
     }
    ]
   },
@@ -9992,6 +11815,43 @@
       {
        "type": "kill",
        "entity": "minecraft:shulker",
+       "count": 5
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_a10_bestiary_1_entry"
+     ],
+     "icon": "minecraft:iron_sword"
+    },
+    {
+     "kind": "bestiary",
+     "key": "cx_k_oritechthings_amethyst_fish",
+     "age": 10,
+     "ns": "oritechthings",
+     "entity": "oritechthings:amethyst_fish",
+     "boss": false,
+     "title": "Hunt: Amethyst Fish",
+     "title_it": "Caccia: Amethyst Fish",
+     "description": [
+      "Defeat 5 Amethyst Fish.",
+      "Hostile creatures guard the best resources."
+     ],
+     "description_it": [
+      "Sconfiggi 5 Amethyst Fish.",
+      "Le creature ostili sorvegliano le risorse migliori."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "kill",
+       "entity": "oritechthings:amethyst_fish",
        "count": 5
       }
      ],
@@ -12828,6 +14688,1808 @@
       "cx_a10_w_ends_delight_0_entry"
      ],
      "icon": "ends_delight:liquid_dragon_egg"
+    }
+   ]
+  },
+  {
+   "slug": "w_mekmm_0",
+   "title": "Workshop: Mekanism: MoreMachine",
+   "title_it": "Officina: Mekanism: MoreMachine",
+   "icon": "mekmm:elite_pressing_factory",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a10_w_mekmm_0_entry",
+     "age": 10,
+     "title": "Workshop: Mekanism: MoreMachine",
+     "title_it": "Officina: Mekanism: MoreMachine",
+     "description": [
+      "Atomic Age Codex: Workshop: Mekanism: MoreMachine.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Atomica: Officina: Mekanism: MoreMachine.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a10_start"
+     ],
+     "icon": "mekmm:elite_pressing_factory",
+     "depth": -1
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_uu_matter",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:uu_matter",
+     "title": "Craft: UU Matter",
+     "title_it": "Crea: UU Matter",
+     "description": [
+      "Make UU Matter (nucleosynthesizing).",
+      "From: Empty Crystal"
+     ],
+     "description_it": [
+      "Crea UU Matter (nucleosintesi).",
+      "Ingredienti: Empty Cristallo"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "mekmm:empty_crystal"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:uu_matter",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_mekmm_0_entry"
+     ],
+     "icon": "mekmm:uu_matter"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_mid_chemical_tank",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_mid_chemical_tank",
+     "title": "Craft: Basic Mid Chemical Tank",
+     "title_it": "Crea: Basic Mid Chemical Serbatoio",
+     "description": [
+      "Make Basic Mid Chemical Tank (crafting).",
+      "From: Dynamic Tank, Basic Chemical Tank"
+     ],
+     "description_it": [
+      "Crea Basic Mid Chemical Serbatoio (fabbricazione).",
+      "Ingredienti: Cisterna dinamica, Serbatoio chimico base"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "mekanism:dynamic_tank",
+      "mekanism:basic_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_mid_chemical_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_mekmm_0_entry"
+     ],
+     "icon": "mekmm:basic_mid_chemical_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_electrolysis_core",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_electrolysis_core",
+     "title": "Craft: Advanced Electrolysis Core",
+     "title_it": "Crea: Advanced Electrolysis Nucleo",
+     "description": [
+      "Make Advanced Electrolysis Core (crafting).",
+      "From: Atomic Alloy, Electrolytic Core, Powdered Lapis Lazuli, Netherite Dust, Diamond Grit"
+     ],
+     "description_it": [
+      "Crea Advanced Electrolysis Nucleo (fabbricazione).",
+      "Ingredienti: Lega Atomica, Nucleo Elettrolitico, Lapislazzuli in polvere, Polvere di Netherite, Grana di diamante"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "mekanism:alloy_atomic",
+      "mekanism:electrolytic_core",
+      "enderio:powdered_lapis_lazuli",
+      "mekanism:dust_netherite",
+      "createaddition:diamond_grit"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_electrolysis_core",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_createaddition_diamond_grit",
+      "cx_g_enderio_powdered_lapis_lazuli",
+      "cx_g_mekanism_dust_netherite"
+     ],
+     "icon": "mekmm:advanced_electrolysis_core"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_mid_chemical_tank",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_mid_chemical_tank",
+     "title": "Craft: Advanced Mid Chemical Tank",
+     "title_it": "Crea: Advanced Mid Chemical Serbatoio",
+     "description": [
+      "Make Advanced Mid Chemical Tank (crafting).",
+      "From: Infused Alloy, Osmium Ingot, Basic Mid Chemical Tank"
+     ],
+     "description_it": [
+      "Crea Advanced Mid Chemical Serbatoio (fabbricazione).",
+      "Ingredienti: Lega Infuse, Lingotto di Osmio, Basic Mid Chemical Serbatoio"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_mid_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_mid_chemical_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_mid_chemical_tank",
+      "cx_g_mekanism_ingot_osmium"
+     ],
+     "icon": "mekmm:advanced_mid_chemical_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_max_chemical_tank",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_max_chemical_tank",
+     "title": "Craft: Basic Max Chemical Tank",
+     "title_it": "Crea: Basic Max Chemical Serbatoio",
+     "description": [
+      "Make Basic Max Chemical Tank (crafting).",
+      "From: Dynamic Tank, Basic Mid Chemical Tank"
+     ],
+     "description_it": [
+      "Crea Basic Max Chemical Serbatoio (fabbricazione).",
+      "Ingredienti: Cisterna dinamica, Basic Mid Chemical Serbatoio"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "mekanism:dynamic_tank",
+      "mekmm:basic_mid_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_max_chemical_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_mid_chemical_tank"
+     ],
+     "icon": "mekmm:basic_max_chemical_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_max_chemical_tank",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_max_chemical_tank",
+     "title": "Craft: Advanced Max Chemical Tank",
+     "title_it": "Crea: Advanced Max Chemical Serbatoio",
+     "description": [
+      "Make Advanced Max Chemical Tank (crafting).",
+      "From: Infused Alloy, Osmium Ingot, Basic Max Chemical Tank"
+     ],
+     "description_it": [
+      "Crea Advanced Max Chemical Serbatoio (fabbricazione).",
+      "Ingredienti: Lega Infuse, Lingotto di Osmio, Basic Max Chemical Serbatoio"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_max_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_max_chemical_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_max_chemical_tank",
+      "cx_g_mekanism_ingot_osmium"
+     ],
+     "icon": "mekmm:advanced_max_chemical_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_mid_chemical_tank",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_mid_chemical_tank",
+     "title": "Craft: Elite Mid Chemical Tank",
+     "title_it": "Crea: Elite Mid Chemical Serbatoio",
+     "description": [
+      "Make Elite Mid Chemical Tank (crafting).",
+      "From: Reinforced Alloy, Osmium Ingot, Advanced Mid Chemical Tank"
+     ],
+     "description_it": [
+      "Crea Elite Mid Chemical Serbatoio (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Lingotto di Osmio, Advanced Mid Chemical Serbatoio"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:ingot_osmium",
+      "mekmm:advanced_mid_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_mid_chemical_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_mid_chemical_tank",
+      "cx_g_mekanism_ingot_osmium"
+     ],
+     "icon": "mekmm:elite_mid_chemical_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_liquifying_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_liquifying_factory",
+     "title": "Craft: Basic Liquifying Factory",
+     "title_it": "Crea: Basic Liquifying Fabbrica",
+     "description": [
+      "Make Basic Liquifying Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Nutritional Liquifier"
+     ],
+     "description_it": [
+      "Crea Basic Liquifying Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Liquificatore nutrizionale"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekanism:nutritional_liquifier"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_liquifying_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_liquifying_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_oxidizing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_oxidizing_factory",
+     "title": "Craft: Basic Oxidizing Factory",
+     "title_it": "Crea: Basic Oxidizing Fabbrica",
+     "description": [
+      "Make Basic Oxidizing Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Chemical Oxidizer"
+     ],
+     "description_it": [
+      "Crea Basic Oxidizing Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Ossidatore chimico"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekanism:chemical_oxidizer"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_oxidizing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_oxidizing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_painting_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_painting_factory",
+     "title": "Craft: Basic Painting Factory",
+     "title_it": "Crea: Basic Painting Fabbrica",
+     "description": [
+      "Make Basic Painting Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Painting Machine"
+     ],
+     "description_it": [
+      "Crea Basic Painting Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Verniciatrice"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekanism:painting_machine"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_painting_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_painting_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_planting_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_planting_factory",
+     "title": "Craft: Basic Planting Factory",
+     "title_it": "Crea: Basic Planting Fabbrica",
+     "description": [
+      "Make Basic Planting Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Planting Station"
+     ],
+     "description_it": [
+      "Crea Basic Planting Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Planting Station"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekmm:planting_station"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_planting_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_planting_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_rolling_mill_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_rolling_mill_factory",
+     "title": "Craft: Basic Rolling Mill Factory",
+     "title_it": "Crea: Basic Rolling Mulino Fabbrica",
+     "description": [
+      "Make Basic Rolling Mill Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, CNC Rolling Mill"
+     ],
+     "description_it": [
+      "Crea Basic Rolling Mulino Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, CNC Rolling Mulino"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekmm:cnc_rolling_mill"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_rolling_mill_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_rolling_mill_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_max_chemical_tank",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_max_chemical_tank",
+     "title": "Craft: Elite Max Chemical Tank",
+     "title_it": "Crea: Elite Max Chemical Serbatoio",
+     "description": [
+      "Make Elite Max Chemical Tank (crafting).",
+      "From: Reinforced Alloy, Osmium Ingot, Advanced Max Chemical Tank"
+     ],
+     "description_it": [
+      "Crea Elite Max Chemical Serbatoio (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Lingotto di Osmio, Advanced Max Chemical Serbatoio"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:ingot_osmium",
+      "mekmm:advanced_max_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_max_chemical_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_max_chemical_tank",
+      "cx_g_mekanism_ingot_osmium"
+     ],
+     "icon": "mekmm:elite_max_chemical_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_oxidizing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_oxidizing_factory",
+     "title": "Craft: Advanced Oxidizing Factory",
+     "title_it": "Crea: Advanced Oxidizing Fabbrica",
+     "description": [
+      "Make Advanced Oxidizing Factory (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Oxidizing Factory"
+     ],
+     "description_it": [
+      "Crea Advanced Oxidizing Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Basic Oxidizing Fabbrica"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_oxidizing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_oxidizing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_oxidizing_factory",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekmm:advanced_oxidizing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_painting_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_painting_factory",
+     "title": "Craft: Advanced Painting Factory",
+     "title_it": "Crea: Advanced Painting Fabbrica",
+     "description": [
+      "Make Advanced Painting Factory (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Painting Factory"
+     ],
+     "description_it": [
+      "Crea Advanced Painting Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Basic Painting Fabbrica"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_painting_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_painting_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_painting_factory",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekmm:advanced_painting_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_planting_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_planting_factory",
+     "title": "Craft: Advanced Planting Factory",
+     "title_it": "Crea: Advanced Planting Fabbrica",
+     "description": [
+      "Make Advanced Planting Factory (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Planting Factory"
+     ],
+     "description_it": [
+      "Crea Advanced Planting Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Basic Planting Fabbrica"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_planting_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_planting_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_planting_factory",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekmm:advanced_planting_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_centrifuging_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_centrifuging_factory",
+     "title": "Craft: Basic Centrifuging Factory",
+     "title_it": "Crea: Basic Centrifuging Fabbrica",
+     "description": [
+      "Make Basic Centrifuging Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Isotopic Centrifuge"
+     ],
+     "description_it": [
+      "Crea Basic Centrifuging Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Centrifuga isotopica"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekanism:isotopic_centrifuge"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_centrifuging_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_centrifuging_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_dissolving_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_dissolving_factory",
+     "title": "Craft: Basic Dissolving Factory",
+     "title_it": "Crea: Basic Dissolving Fabbrica",
+     "description": [
+      "Make Basic Dissolving Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Chemical Dissolution Chamber"
+     ],
+     "description_it": [
+      "Crea Basic Dissolving Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Camera di dissoluzione chimica"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekanism:chemical_dissolution_chamber"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_dissolving_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_dissolving_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_lathing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_lathing_factory",
+     "title": "Craft: Basic Lathe Factory",
+     "title_it": "Crea: Basic Lathe Fabbrica",
+     "description": [
+      "Make Basic Lathe Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, CNC Lathe"
+     ],
+     "description_it": [
+      "Crea Basic Lathe Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, CNC Lathe"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekmm:cnc_lathe"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_lathing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_lathing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_recycling_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_recycling_factory",
+     "title": "Craft: Basic Recycling Factory",
+     "title_it": "Crea: Basic Recycling Fabbrica",
+     "description": [
+      "Make Basic Recycling Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Recycler"
+     ],
+     "description_it": [
+      "Crea Basic Recycling Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Recycler"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekmm:recycler"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_recycling_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_recycling_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_replicating_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_replicating_factory",
+     "title": "Craft: Basic Replicating Factory",
+     "title_it": "Crea: Basic Replicating Fabbrica",
+     "description": [
+      "Make Basic Replicating Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Replicator"
+     ],
+     "description_it": [
+      "Crea Basic Replicating Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Replicator"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekmm:replicator"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_replicating_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_replicating_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_washing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_washing_factory",
+     "title": "Craft: Basic Washing Factory",
+     "title_it": "Crea: Basic Washing Fabbrica",
+     "description": [
+      "Make Basic Washing Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Chemical Washer"
+     ],
+     "description_it": [
+      "Crea Basic Washing Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Pulitrice chimica"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekanism:chemical_washer"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_washing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_washing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_ultimate_max_chemical_tank",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:ultimate_max_chemical_tank",
+     "title": "Craft: Ultimate Max Chemical Tank",
+     "title_it": "Crea: Ultimate Max Chemical Serbatoio",
+     "description": [
+      "Make Ultimate Max Chemical Tank (crafting).",
+      "From: Atomic Alloy, Osmium Ingot, Elite Max Chemical Tank"
+     ],
+     "description_it": [
+      "Crea Ultimate Max Chemical Serbatoio (fabbricazione).",
+      "Ingredienti: Lega Atomica, Lingotto di Osmio, Elite Max Chemical Serbatoio"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "mekanism:alloy_atomic",
+      "mekanism:ingot_osmium",
+      "mekmm:elite_max_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:ultimate_max_chemical_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_elite_max_chemical_tank",
+      "cx_g_mekanism_ingot_osmium"
+     ],
+     "icon": "mekmm:ultimate_max_chemical_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_lathing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_lathing_factory",
+     "title": "Craft: Advanced Lathe Factory",
+     "title_it": "Crea: Advanced Lathe Fabbrica",
+     "description": [
+      "Make Advanced Lathe Factory (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Lathe Factory"
+     ],
+     "description_it": [
+      "Crea Advanced Lathe Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Basic Lathe Fabbrica"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_lathing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_lathing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_lathing_factory",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekmm:advanced_lathing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_recycling_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_recycling_factory",
+     "title": "Craft: Advanced Recycling Factory",
+     "title_it": "Crea: Advanced Recycling Fabbrica",
+     "description": [
+      "Make Advanced Recycling Factory (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Recycling Factory"
+     ],
+     "description_it": [
+      "Crea Advanced Recycling Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Basic Recycling Fabbrica"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_recycling_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_recycling_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_recycling_factory",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekmm:advanced_recycling_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_washing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_washing_factory",
+     "title": "Craft: Advanced Washing Factory",
+     "title_it": "Crea: Advanced Washing Fabbrica",
+     "description": [
+      "Make Advanced Washing Factory (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Washing Factory"
+     ],
+     "description_it": [
+      "Crea Advanced Washing Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Basic Washing Fabbrica"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_washing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_washing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_washing_factory",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekmm:advanced_washing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_liquifying_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_liquifying_factory",
+     "title": "Craft: Elite Liquifying Factory",
+     "title_it": "Crea: Elite Liquifying Fabbrica",
+     "description": [
+      "Make Elite Liquifying Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Liquifying Factory"
+     ],
+     "description_it": [
+      "Crea Elite Liquifying Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Liquifying Fabbrica"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_liquifying_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_liquifying_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_liquifying_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_oxidizing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_oxidizing_factory",
+     "title": "Craft: Elite Oxidizing Factory",
+     "title_it": "Crea: Elite Oxidizing Fabbrica",
+     "description": [
+      "Make Elite Oxidizing Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Oxidizing Factory"
+     ],
+     "description_it": [
+      "Crea Elite Oxidizing Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Oxidizing Fabbrica"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_oxidizing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_oxidizing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_oxidizing_factory",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_oxidizing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_painting_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_painting_factory",
+     "title": "Craft: Elite Painting Factory",
+     "title_it": "Crea: Elite Painting Fabbrica",
+     "description": [
+      "Make Elite Painting Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Painting Factory"
+     ],
+     "description_it": [
+      "Crea Elite Painting Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Painting Fabbrica"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_painting_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_painting_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_painting_factory",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_painting_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_planting_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_planting_factory",
+     "title": "Craft: Elite Planting Factory",
+     "title_it": "Crea: Elite Planting Fabbrica",
+     "description": [
+      "Make Elite Planting Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Planting Factory"
+     ],
+     "description_it": [
+      "Crea Elite Planting Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Planting Fabbrica"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_planting_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_planting_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_planting_factory",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_planting_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_dissolving_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_dissolving_factory",
+     "title": "Craft: Elite Dissolving Factory",
+     "title_it": "Crea: Elite Dissolving Fabbrica",
+     "description": [
+      "Make Elite Dissolving Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Dissolving Factory"
+     ],
+     "description_it": [
+      "Crea Elite Dissolving Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Dissolving Fabbrica"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_dissolving_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_dissolving_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_dissolving_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_lathing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_lathing_factory",
+     "title": "Craft: Elite Lathe Factory",
+     "title_it": "Crea: Elite Lathe Fabbrica",
+     "description": [
+      "Make Elite Lathe Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Lathe Factory"
+     ],
+     "description_it": [
+      "Crea Elite Lathe Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Lathe Fabbrica"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_lathing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_lathing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_lathing_factory",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_lathing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_recycling_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_recycling_factory",
+     "title": "Craft: Elite Recycling Factory",
+     "title_it": "Crea: Elite Recycling Fabbrica",
+     "description": [
+      "Make Elite Recycling Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Recycling Factory"
+     ],
+     "description_it": [
+      "Crea Elite Recycling Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Recycling Fabbrica"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_recycling_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_recycling_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_recycling_factory",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_recycling_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_replicating_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_replicating_factory",
+     "title": "Craft: Elite Replicating Factory",
+     "title_it": "Crea: Elite Replicating Fabbrica",
+     "description": [
+      "Make Elite Replicating Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Replicating Factory"
+     ],
+     "description_it": [
+      "Crea Elite Replicating Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Replicating Fabbrica"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_replicating_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_replicating_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_replicating_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_washing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_washing_factory",
+     "title": "Craft: Elite Washing Factory",
+     "title_it": "Crea: Elite Washing Fabbrica",
+     "description": [
+      "Make Elite Washing Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Washing Factory"
+     ],
+     "description_it": [
+      "Crea Elite Washing Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Washing Fabbrica"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_washing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_washing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_washing_factory",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_washing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_stamping_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_stamping_factory",
+     "title": "Craft: Basic Stamping Factory",
+     "title_it": "Crea: Basic Stamping Fabbrica",
+     "description": [
+      "Make Basic Stamping Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, CNC Stamper"
+     ],
+     "description_it": [
+      "Crea Basic Stamping Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, CNC Stamper"
+     ],
+     "depth": 13,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekmm:cnc_stamper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_stamping_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_stamping_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_presser",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:presser",
+     "title": "Craft: Presser",
+     "title_it": "Crea: Presser",
+     "description": [
+      "Make Presser (crafting).",
+      "From: Reinforced Alloy, Piston, Elite Control Circuit, CNC Stamper"
+     ],
+     "description_it": [
+      "Crea Presser (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Piston, Circuito di Controllo Élite, CNC Stamper"
+     ],
+     "depth": 13,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "minecraft:piston",
+      "mekanism:elite_control_circuit",
+      "mekmm:cnc_stamper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:presser",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_elite_control_circuit",
+      "cx_w_minecraft_piston"
+     ],
+     "icon": "mekmm:presser"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_stamping_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_stamping_factory",
+     "title": "Craft: Advanced Stamping Factory",
+     "title_it": "Crea: Advanced Stamping Fabbrica",
+     "description": [
+      "Make Advanced Stamping Factory (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Stamping Factory"
+     ],
+     "description_it": [
+      "Crea Advanced Stamping Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Basic Stamping Fabbrica"
+     ],
+     "depth": 14,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_stamping_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_stamping_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_stamping_factory",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekmm:advanced_stamping_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_basic_pressing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:basic_pressing_factory",
+     "title": "Craft: Basic Pressing Factory",
+     "title_it": "Crea: Basic Pressing Fabbrica",
+     "description": [
+      "Make Basic Pressing Factory (crafting).",
+      "From: Redstone Dust, Basic Control Circuit, Iron Ingot, Presser"
+     ],
+     "description_it": [
+      "Crea Basic Pressing Fabbrica (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Circuito di Controllo Base, Ferro Lingotto, Presser"
+     ],
+     "depth": 14,
+     "ingredients": [
+      "minecraft:redstone",
+      "mekanism:basic_control_circuit",
+      "minecraft:iron_ingot",
+      "mekmm:presser"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:basic_pressing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_presser",
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "mekmm:basic_pressing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_advanced_pressing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:advanced_pressing_factory",
+     "title": "Craft: Advanced Pressing Factory",
+     "title_it": "Crea: Advanced Pressing Fabbrica",
+     "description": [
+      "Make Advanced Pressing Factory (crafting).",
+      "From: Infused Alloy, Advanced Control Circuit, Osmium Ingot, Basic Pressing Factory"
+     ],
+     "description_it": [
+      "Crea Advanced Pressing Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Infuse, Circuito di Controllo Avanzato, Lingotto di Osmio, Basic Pressing Fabbrica"
+     ],
+     "depth": 15,
+     "ingredients": [
+      "mekanism:alloy_infused",
+      "mekanism:advanced_control_circuit",
+      "mekanism:ingot_osmium",
+      "mekmm:basic_pressing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:advanced_pressing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_basic_pressing_factory",
+      "cx_g_mekanism_ingot_osmium",
+      "cx_w_mekanism_advanced_control_circuit"
+     ],
+     "icon": "mekmm:advanced_pressing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_stamping_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_stamping_factory",
+     "title": "Craft: Elite Stamping Factory",
+     "title_it": "Crea: Elite Stamping Fabbrica",
+     "description": [
+      "Make Elite Stamping Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Stamping Factory"
+     ],
+     "description_it": [
+      "Crea Elite Stamping Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Stamping Fabbrica"
+     ],
+     "depth": 15,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_stamping_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_stamping_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_stamping_factory",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_stamping_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekmm_elite_pressing_factory",
+     "age": 10,
+     "ns": "mekmm",
+     "item": "mekmm:elite_pressing_factory",
+     "title": "Craft: Elite Pressing Factory",
+     "title_it": "Crea: Elite Pressing Fabbrica",
+     "description": [
+      "Make Elite Pressing Factory (crafting).",
+      "From: Reinforced Alloy, Elite Control Circuit, Gold Ingot, Advanced Pressing Factory"
+     ],
+     "description_it": [
+      "Crea Elite Pressing Fabbrica (fabbricazione).",
+      "Ingredienti: Lega Rinforzata, Circuito di Controllo Élite, Oro Lingotto, Advanced Pressing Fabbrica"
+     ],
+     "depth": 16,
+     "ingredients": [
+      "mekanism:alloy_reinforced",
+      "mekanism:elite_control_circuit",
+      "minecraft:gold_ingot",
+      "mekmm:advanced_pressing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekmm:elite_pressing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 24
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekmm_advanced_pressing_factory",
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_mekanism_elite_control_circuit"
+     ],
+     "icon": "mekmm:elite_pressing_factory"
     }
    ]
   }

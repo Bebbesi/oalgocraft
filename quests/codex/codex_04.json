@@ -2081,7 +2081,7 @@
       "From: Ivory Travertine"
      ],
      "description_it": [
-      "Crea Travertino avorio inciso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Travertino avorio inciso (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Travertino avorio"
      ],
      "depth": 1,
@@ -2119,7 +2119,7 @@
       "From: Peach Travertine"
      ],
      "description_it": [
-      "Crea Travertino pesca inciso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Travertino pesca inciso (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Travertino pesca"
      ],
      "depth": 1,
@@ -2157,7 +2157,7 @@
       "From: Persimmon Travertine"
      ],
      "description_it": [
-      "Crea travertino arancione rosato inciso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea travertino arancione rosato inciso (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Travertino arancione rosato"
      ],
      "depth": 1,
@@ -2195,7 +2195,7 @@
       "From: Saffron Travertine"
      ],
      "description_it": [
-      "Crea Travertino vermiglio inciso (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Travertino vermiglio inciso (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Travertino vermiglio"
      ],
      "depth": 1,
@@ -2917,7 +2917,7 @@
       "From: Carmine Shingles"
      ],
      "description_it": [
-      "Crea Carmine Pavement (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Carmine Pavement (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Carmine Shingles"
      ],
      "depth": 3,
@@ -3236,7 +3236,7 @@
       "From: Dolerite"
      ],
      "description_it": [
-      "Crea Polished Dolerite (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Polished Dolerite (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Dolerite"
      ],
      "depth": 5,
@@ -3432,7 +3432,7 @@
       "From: White Sandstone"
      ],
      "description_it": [
-      "Crea Arenaria bianca incisa (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Arenaria bianca incisa (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Arenaria bianca"
      ],
      "depth": 2,
@@ -4724,7 +4724,7 @@
       "From: Kousa Door"
      ],
      "description_it": [
-      "Crea Short Kousa Door (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Short Kousa Door (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Porta di kousa"
      ],
      "depth": 3,
@@ -4800,7 +4800,7 @@
       "From: Aspen Door"
      ],
      "description_it": [
-      "Crea Short Aspen Door (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Short Aspen Door (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Porta di aspen"
      ],
      "depth": 4,
@@ -4876,7 +4876,7 @@
       "From: Yucca Door"
      ],
      "description_it": [
-      "Crea Short Yucca Door (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Short Yucca Door (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Porta di yucca"
      ],
      "depth": 5,
@@ -5876,6 +5876,168 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "the_bumblezone:string_curtain_black"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_scented_plank",
+     "age": 4,
+     "ns": "modularbees",
+     "item": "modularbees:scented_plank",
+     "title": "Craft: Scented Plank",
+     "title_it": "Crea: Scented Plank",
+     "description": [
+      "Make Scented Plank (crafting).",
+      "From: Wax, Honey Jelly, Oak Planks"
+     ],
+     "description_it": [
+      "Crea Scented Plank (fabbricazione).",
+      "Ingredienti: Cera, Honey Jelly, Oak Assi"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "productivebees:wax",
+      "modularbees:honey_jelly",
+      "minecraft:oak_planks"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:scented_plank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 12
+      }
+     ],
+     "depends_on": [
+      "cx_w_productivebees_wax"
+     ],
+     "icon": "modularbees:scented_plank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_royal_treat",
+     "age": 4,
+     "ns": "modularbees",
+     "item": "modularbees:royal_treat",
+     "title": "Craft: Royal Treat",
+     "title_it": "Crea: Royal Treat",
+     "description": [
+      "Make Royal Treat (crafting).",
+      "From: Honey Treat, Honey Jelly, Potion"
+     ],
+     "description_it": [
+      "Crea Royal Treat (fabbricazione).",
+      "Ingredienti: Delizia di Miele, Honey Jelly, Pozione"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "productivebees:honey_treat",
+      "modularbees:honey_jelly",
+      "minecraft:potion"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:royal_treat",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 12
+      }
+     ],
+     "depends_on": [
+      "cx_w_productivebees_honey_treat"
+     ],
+     "icon": "modularbees:royal_treat"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_electrode_copper",
+     "age": 4,
+     "ns": "modularbees",
+     "item": "modularbees:electrode_copper",
+     "title": "Craft: Copper Electrode",
+     "title_it": "Crea: Rame Electrode",
+     "description": [
+      "Make Copper Electrode (crafting).",
+      "From: Black Dye, Gold Nugget, Block of Copper, Copper Ingot"
+     ],
+     "description_it": [
+      "Crea Rame Electrode (fabbricazione).",
+      "Ingredienti: Black Dye, Oro Pepita, Blocco of Rame, Rame Lingotto"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:black_dye",
+      "minecraft:gold_nugget",
+      "minecraft:copper_block",
+      "minecraft:copper_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:electrode_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 12
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_copper_ingot"
+     ],
+     "icon": "modularbees:electrode_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_bee_extractor",
+     "age": 4,
+     "ns": "modularbees",
+     "item": "modularbees:bee_extractor",
+     "title": "Craft: Bee Extractor",
+     "title_it": "Crea: Bee Extractor",
+     "description": [
+      "Make Bee Extractor (crafting).",
+      "From: Redstone Dust, Piston, Andesite, Bottler"
+     ],
+     "description_it": [
+      "Crea Bee Extractor (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Piston, Andesite, Inbottigliatore"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "minecraft:redstone",
+      "minecraft:piston",
+      "minecraft:andesite",
+      "productivebees:bottler"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:bee_extractor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 12
+      }
+     ],
+     "depends_on": [
+      "cx_a04_w_misc_1_entry"
+     ],
+     "icon": "modularbees:bee_extractor"
     }
    ]
   },
@@ -6053,7 +6215,7 @@
      "depends_on": [
       "cx_a04_bestiary_0_entry"
      ],
-     "icon": "minecraft:wooden_sword"
+     "icon": "minecraft:stone_sword"
     }
    ]
   },

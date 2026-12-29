@@ -1533,6 +1533,281 @@
       ]
     },
     {
+      "key": "a12_k30_dyson_swarm",
+      "title": "Launch a Dyson Swarm",
+      "title_it": "Lancia uno Sciame di Dyson",
+      "subtitle": "Optional · Dyson Cube Project",
+      "subtitle_it": "Facoltativa · Dyson Cube Project",
+      "description": [
+        "Construct the EM Rail Ejector and Ray Receiver multiblocks from Dyson Cube Project to fire Solar Sail and Beam Packages into solar orbit for vast FE generation.",
+        "Attach a CC: Dyson Cube Program Data Connector to read swarm output, sail count, and orbital status directly from ComputerCraft Lua scripts."
+      ],
+      "description_it": [
+        "Costruisci i multiblocchi Eiettore Elettromagnetico e Ricevitore di Raggi di Dyson Cube Project per lanciare Vele Solari e Travi in orbita e produrre enormi quantità di FE.",
+        "Collega un Connettore Dati Dyson di CC: Dyson Cube Program per leggere resa dello sciame, vele e telemetria orbitale direttamente dagli script Lua di ComputerCraft."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a12_step_rocket_2"
+      ],
+      "icon": "dysoncubeproject:em_railejector_controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an EM Rail Ejector Controller",
+          "title_it": "Costruisci un Controller Eiettore EM",
+          "item": "dysoncubeproject:em_railejector_controller",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Ray Receiver Controller",
+          "title_it": "Costruisci un Controller Ricevitore di Raggi",
+          "item": "dysoncubeproject:ray_receiver_controller",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Solar Sail Package",
+          "title_it": "Assembla un Pacchetto di Vele Solari",
+          "item": "dysoncubeproject:solar_sail_package",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Dyson Data Connector",
+          "title_it": "Crea un Connettore Dati Dyson",
+          "item": "ccdysoncube:dyson_data_connector",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "dysoncubeproject:beam_package",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ]
+    },
+    {
+      "key": "a12_k30_appgen_flux",
+      "title": "Ignite Applied Generators",
+      "title_it": "Accendi Applied Generators",
+      "subtitle": "Optional · Applied Generators",
+      "subtitle_it": "Facoltativa · Applied Generators",
+      "description": [
+        "Build an Applied Generators Smelter, Genesis Synthesizer, and Pattern Buffer to grow Ember Crystals and power your ME grid from within.",
+        "Pair them with AdvancedAE Addon enhancements to keep high-speed Quantum Crafters and Reaction Chambers fed without bottlenecks."
+      ],
+      "description_it": [
+        "Costruisci una Fonderia, un Sintetizzatore Genesis e un Buffer Schemi di Applied Generators per coltivare Cristalli di Brace e generare energia interna alla rete ME.",
+        "Abbinali ai miglioramenti di AdvancedAE Addon per mantenere sempre riforniti i Crafter Quantici e le Camere di Reazione senza colli di bottiglia."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a12_advae_quantum_crafter"
+      ],
+      "icon": "appgen:genesis_synthesizer",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Applied Generators Smelter",
+          "title_it": "Costruisci una Fonderia Applied Generators",
+          "item": "appgen:smelter",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Genesis Synthesizer",
+          "title_it": "Costruisci un Sintetizzatore Genesis",
+          "item": "appgen:genesis_synthesizer",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Pattern Buffer",
+          "title_it": "Costruisci un Buffer Schemi",
+          "item": "appgen:pattern_buffer",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "appgen:flux_cell",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 230
+        }
+      ]
+    },
+    {
+      "key": "a12_k30_ae2_mega_disks",
+      "title": "Forge MEGA DISK Drives",
+      "title_it": "Forgia Unità DISK MEGA",
+      "subtitle": "Optional · AE2 MEGA Things",
+      "subtitle_it": "Facoltativa · AE2 MEGA Things",
+      "description": [
+        "Combine AE2 Things type-free DISK architecture with MEGA Cells storage components to forge MEGA Item, Fluid, and Chemical DISK Drives.",
+        "Ideal for dumping thousands of diverse planetary ores, NBT loot, and alien drops into a single cosmic drive bay without hitting the 63-type limit."
+      ],
+      "description_it": [
+        "Unisci l'architettura DISK senza limiti di tipi di AE2 Things ai componenti di MEGA Cells per forgiare Unità DISK MEGA per oggetti, fluidi e sostanze chimiche.",
+        "Perfette per archiviare migliaia di minerali planetari, bottini NBT e oggetti alieni in un solo vano senza incorrere nel limite dei 63 tipi."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a12_extae_crystal_assembler"
+      ],
+      "icon": "ae2_mega_things:mega_item_disk_housing",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a MEGA Item DISK Housing",
+          "title_it": "Crea un Involucro DISK Oggetti MEGA",
+          "item": "ae2_mega_things:mega_item_disk_housing",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a 1M MEGA Item DISK Drive",
+          "title_it": "Costruisci un'Unità DISK Oggetti MEGA da 1M",
+          "item": "ae2_mega_things:item_disk_drive_1m",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "megacells:sky_steel_ingot",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 230
+        }
+      ]
+    },
+    {
+      "key": "a12_k30_jdt_time_tech",
+      "title": "Bend Time with Dire Accelerators",
+      "title_it": "Piega il Tempo con gli Acceleratori Dire",
+      "subtitle": "Optional · JDT Time Tech",
+      "subtitle_it": "Facoltativa · Tecnologia Temporale JDT",
+      "description": [
+        "Grow Time Crystals across dimensions to craft Just Dire Things' Time Wand alongside automated Time Accelerators and AE2 Time Acceleration Cards.",
+        "Install a JDT Extras Basic Fluid Stabilizer to automate polymorphic and time fluid catalysts cleanly in your cosmic workshop."
+      ],
+      "description_it": [
+        "Coltiva Cristalli del Tempo attraverso le dimensioni per creare la Bacchetta del Tempo di Just Dire Things, gli Acceleratori Temporali e le Schede AE2.",
+        "Installa uno Stabilizzatore di Fluidi Base di JDT Extras per automatizzare i catalizzatori polimorfici e temporali nella tua officina cosmica."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a12_ae2lt_lightning"
+      ],
+      "icon": "justdirethings:time_wand",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Time Wand",
+          "title_it": "Forgia una Bacchetta del Tempo",
+          "item": "justdirethings:time_wand",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Simple Time Accelerator",
+          "title_it": "Costruisci un Acceleratore Temporale Base",
+          "item": "jdttimeaccelerators:timeacceleratort1",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an AE2 Time Acceleration Card",
+          "title_it": "Crea una Scheda di Accelerazione Temporale AE2",
+          "item": "jdttimeaccelerators:ae2_time_acceleration_card",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Basic Fluid Stabilizer",
+          "title_it": "Costruisci uno Stabilizzatore di Fluidi Base",
+          "item": "jdte:basic_fluid_stabilizer",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "jdttimeaccelerators:timeacceleratort2",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 245
+        }
+      ]
+    },
+    {
+      "key": "a12_k30_oritech_mekmm",
+      "title": "Scale Magnetic Rings and Planting Stations",
+      "title_it": "Espandi Anelli Magnetici e Stazioni Agricole",
+      "subtitle": "Optional · Oritech and MoreMachine",
+      "subtitle_it": "Facoltativa · Oritech e MoreMachine",
+      "description": [
+        "Reinforce Oritech particle accelerators with an Accelerator Magnetic Field block from Oritech Things for sharper high-energy beam steering.",
+        "Deploy a Mekanism: MoreMachine Planting Station to grow wood, crops, and biofuels at industrial speeds inside a single powered block."
+      ],
+      "description_it": [
+        "Rinforza gli acceleratori di particelle Oritech con un Campo Magnetico per Acceleratore di Oritech Things per gestire fasci ad alta energia.",
+        "Installa una Stazione di Coltivazione di Mekanism: MoreMachine per produrre legname, colture e biocarburanti ad alta velocità in un solo blocco."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a12_mek_extras_absolute"
+      ],
+      "icon": "oritechthings:accelerator_magnetic_field",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Accelerator Magnetic Field",
+          "title_it": "Costruisci un Campo Magnetico per Acceleratore",
+          "item": "oritechthings:accelerator_magnetic_field",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Mekanism Planting Station",
+          "title_it": "Costruisci una Stazione di Coltivazione Mekanism",
+          "item": "mekmm:planting_station",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:alloy_atomic",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 225
+        }
+      ]
+    },
+    {
       "key": "a12_complete",
       "title": "Complete the Cosmic Age",
       "title_it": "Completa l'Età Cosmica",

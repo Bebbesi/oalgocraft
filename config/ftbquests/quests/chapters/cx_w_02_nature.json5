@@ -1228,49 +1228,8 @@
       ]
     },
     {
-      "id": "7CEAA65369F89F69",
-      "x": 8.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "atmospheric:polished_dolerite",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "3CF2DDA80B1A3725"
-      ],
-      "tasks": [
-        {
-          "id": "2F50A9368A896D7C",
-          "type": "item",
-          "item": {
-            "id": "atmospheric:polished_dolerite",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "1CDE9D686A2ACB2C",
-          "type": "xp",
-          "xp": 12
-        },
-        {
-          "id": "66AF43EAA63D957F",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_apple",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
       "id": "1C7545B8605A067D",
-      "x": 10.0,
+      "x": 8.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1312,7 +1271,7 @@
     },
     {
       "id": "4CD207AD129EB4A1",
-      "x": 12.0,
+      "x": 10.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1354,7 +1313,7 @@
     },
     {
       "id": "1CA5B84957256E28",
-      "x": 14.0,
+      "x": 12.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1396,7 +1355,7 @@
     },
     {
       "id": "2267F586A984E186",
-      "x": 16.0,
+      "x": 14.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1437,50 +1396,8 @@
       ]
     },
     {
-      "id": "169DC97C777BBC26",
-      "x": 18.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "biomesoplenty:jacaranda_boat",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "3CF2DDA80B1A3725"
-      ],
-      "tasks": [
-        {
-          "id": "7357DB8747AE0E94",
-          "type": "item",
-          "item": {
-            "id": "biomesoplenty:jacaranda_boat",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "008B3E18F50B353B",
-          "type": "xp",
-          "xp": 12
-        },
-        {
-          "id": "5BEDFA766724DD90",
-          "type": "item",
-          "item": {
-            "id": "bronze:bronze_ingot",
-            "count": 1
-          },
-          "count": 4
-        }
-      ]
-    },
-    {
       "id": "3F550F02DE85652E",
-      "x": 20.0,
+      "x": 16.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1522,8 +1439,8 @@
     },
     {
       "id": "30655019D9DF9207",
-      "x": 2.0,
-      "y": 9.0,
+      "x": 18.0,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "delightful:bronze_knife",
@@ -1564,8 +1481,8 @@
     },
     {
       "id": "70AA58C127BB9791",
-      "x": 4.0,
-      "y": 9.0,
+      "x": 20.0,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "dramaticdoors:short_aspen_door",
@@ -1606,7 +1523,7 @@
     },
     {
       "id": "571332DC7A117983",
-      "x": 6.0,
+      "x": 2.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1648,7 +1565,7 @@
     },
     {
       "id": "6CD77F5C940176E6",
-      "x": 8.0,
+      "x": 4.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1689,8 +1606,134 @@
       ]
     },
     {
-      "id": "0D26BBDACAD58E07",
+      "id": "56EE8AA5BCE56A2E",
+      "x": 6.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "modularbees:bee_extractor",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "3CF2DDA80B1A3725"
+      ],
+      "tasks": [
+        {
+          "id": "24068668960B1C7A",
+          "type": "item",
+          "item": {
+            "id": "modularbees:bee_extractor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "72A80F007A32059C",
+          "type": "xp",
+          "xp": 12
+        },
+        {
+          "id": "68BA67E03D53FC39",
+          "type": "item",
+          "item": {
+            "id": "bronze:bronze_ingot",
+            "count": 1
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "2583F9E4D937E96A",
+      "x": 8.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "modularbees:electrode_copper",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "3CF2DDA80B1A3725"
+      ],
+      "tasks": [
+        {
+          "id": "2C0FB05B784B0071",
+          "type": "item",
+          "item": {
+            "id": "modularbees:electrode_copper",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5ADB944CB7AF6ABC",
+          "type": "xp",
+          "xp": 12
+        },
+        {
+          "id": "57F9AC91EB0B7A8E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:ender_pearl",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "7A43990CFA6B6226",
       "x": 10.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "modularbees:royal_treat",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "3CF2DDA80B1A3725"
+      ],
+      "tasks": [
+        {
+          "id": "4309695BB928A33E",
+          "type": "item",
+          "item": {
+            "id": "modularbees:royal_treat",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0A36F2E10FDFDFDD",
+          "type": "xp",
+          "xp": 12
+        },
+        {
+          "id": "447C0CCE38E2BC1E",
+          "type": "item",
+          "item": {
+            "id": "minecraft:redstone",
+            "count": 1
+          },
+          "count": 8
+        }
+      ]
+    },
+    {
+      "id": "0D26BBDACAD58E07",
+      "x": 12.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1732,7 +1775,7 @@
     },
     {
       "id": "14F9E6169943A8E0",
-      "x": 12.0,
+      "x": 14.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1774,7 +1817,7 @@
     },
     {
       "id": "1CF5BF65A71AB69F",
-      "x": 14.0,
+      "x": 16.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1815,7 +1858,7 @@
     },
     {
       "id": "7AD442DD6CCA56BE",
-      "x": 16.0,
+      "x": 18.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1857,7 +1900,7 @@
     },
     {
       "id": "76031C1BCFF1201D",
-      "x": 18.0,
+      "x": 20.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1899,8 +1942,8 @@
     },
     {
       "id": "69356A5844359957",
-      "x": 20.0,
-      "y": 9.0,
+      "x": 2.0,
+      "y": 11.0,
       "shape": "rsquare",
       "icon": {
         "id": "productivebees:expansion_box_upgrade_aquatic_driftwood",
@@ -1941,7 +1984,7 @@
     },
     {
       "id": "5895701E87BC21CA",
-      "x": 2.0,
+      "x": 4.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -1982,7 +2025,7 @@
     },
     {
       "id": "2FD5AC6F47D37483",
-      "x": 4.0,
+      "x": 6.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
@@ -2019,48 +2062,6 @@
             "count": 1
           },
           "count": 3
-        }
-      ]
-    },
-    {
-      "id": "67116577D6E74794",
-      "x": 6.0,
-      "y": 11.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "the_bumblezone:bee_soup",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "3CF2DDA80B1A3725"
-      ],
-      "tasks": [
-        {
-          "id": "3F36E220A17A9A94",
-          "type": "item",
-          "item": {
-            "id": "the_bumblezone:bee_soup",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "6B50C8FEF9989247",
-          "type": "xp",
-          "xp": 12
-        },
-        {
-          "id": "1F2F302E290FD275",
-          "type": "item",
-          "item": {
-            "id": "minecraft:ender_pearl",
-            "count": 1
-          },
-          "count": 2
         }
       ]
     },

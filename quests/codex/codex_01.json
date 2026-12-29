@@ -948,7 +948,7 @@
       "From: Polished Deepslate"
      ],
      "description_it": [
-      "Crea Piastrelle di ardesia profonda (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Piastrelle di ardesia profonda (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Ardesia profonda levigata"
      ],
      "depth": 2,
@@ -1630,7 +1630,7 @@
       "From: Cobbled Deepslate"
      ],
      "description_it": [
-      "Crea Mattoni di ardesia profonda (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Mattoni di ardesia profonda (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Pietrisco di ardesia profonda"
      ],
      "depth": 3,
@@ -2586,16 +2586,16 @@
      "title": "Craft: Ice",
      "title_it": "Crea: Ghiaccio",
      "description": [
-      "Make Ice (freezing).",
+      "Make Ice (mini fridge freezing).",
       "From: Water Bucket"
      ],
      "description_it": [
-      "Crea Ghiaccio (congelamento).",
+      "Crea Ghiaccio (mini fridge freezing).",
       "Ingredienti: Secchio d'acqua"
      ],
      "depth": 4,
      "ingredients": [
-      "minecraft:water_bucket"
+      "minecraft:potion"
      ],
      "tasks": [
       {
@@ -2739,11 +2739,11 @@
      "title": "Craft: Powder Snow Bucket",
      "title_it": "Crea: Secchio di neve polverosa",
      "description": [
-      "Make Powder Snow Bucket (freezing).",
+      "Make Powder Snow Bucket (mini fridge freezing).",
       "From: Water Bucket"
      ],
      "description_it": [
-      "Crea Secchio di neve polverosa (congelamento).",
+      "Crea Secchio di neve polverosa (mini fridge freezing).",
       "Ingredienti: Secchio d'acqua"
      ],
      "depth": 4,
@@ -2933,11 +2933,11 @@
      "title": "Craft: Packed Ice",
      "title_it": "Crea: Ghiaccio compatto",
      "description": [
-      "Make Packed Ice (freezing).",
+      "Make Packed Ice (mini fridge freezing).",
       "From: Ice"
      ],
      "description_it": [
-      "Crea Ghiaccio compatto (congelamento).",
+      "Crea Ghiaccio compatto (mini fridge freezing).",
       "Ingredienti: Ghiaccio"
      ],
      "depth": 5,
@@ -3397,7 +3397,7 @@
       "From: Tuff"
      ],
      "description_it": [
-      "Crea Tufo levigato (Minecraft) (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Tufo levigato (Minecraft) (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Tufo"
      ],
      "depth": 7,
@@ -3553,7 +3553,7 @@
       "From: Sandstone"
      ],
      "description_it": [
-      "Crea Arenaria incisa (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Arenaria incisa (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Arenaria"
      ],
      "depth": 8,
@@ -3744,7 +3744,7 @@
       "From: Polished Tuff"
      ],
      "description_it": [
-      "Crea Mattoni di tufo (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Mattoni di tufo (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Tufo levigato"
      ],
      "depth": 8,
@@ -4351,7 +4351,7 @@
       "From: Mushroom Stem"
      ],
      "description_it": [
-      "Crea Mattoni di fungo (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Mattoni di fungo (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Gambo di fungo"
      ],
      "depth": 1,
@@ -4655,7 +4655,7 @@
       "From: Laterit"
      ],
      "description_it": [
-      "Crea Mattoni di laterite (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Mattoni di laterite (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Laterite"
      ],
      "depth": 2,
@@ -4693,7 +4693,7 @@
       "From: Marlstone"
      ],
      "description_it": [
-      "Crea Mattoni di marna (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Mattoni di marna (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Marna"
      ],
      "depth": 2,
@@ -4770,7 +4770,7 @@
       "From: Cragstone"
      ],
      "description_it": [
-      "Crea Polished Cragstone (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Polished Cragstone (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Cragstone"
      ],
      "depth": 2,
@@ -4808,7 +4808,7 @@
       "From: Slate"
      ],
      "description_it": [
-      "Crea Mattoni di ardesia (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Mattoni di ardesia (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Ardesia"
      ],
      "depth": 2,
@@ -4884,7 +4884,7 @@
       "From: Travertin"
      ],
      "description_it": [
-      "Crea Mattoni di travertino (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Mattoni di travertino (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Travertino"
      ],
      "depth": 2,
@@ -4922,7 +4922,7 @@
       "From: Polished Cragstone"
      ],
      "description_it": [
-      "Crea Cragstone Bricks (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Cragstone Bricks (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Polished Cragstone"
      ],
      "depth": 3,
@@ -7027,7 +7027,7 @@
       "From: Snail Shell Bricks"
      ],
      "description_it": [
-      "Crea Piastrelle di guscio di lumaca (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Piastrelle di guscio di lumaca (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Mattoni di guscio di lumaca"
      ],
      "depth": 7,
@@ -8001,7 +8001,7 @@
       "From: Marble"
      ],
      "description_it": [
-      "Crea Polished Marble (fabbricazione, o tagliapietre nell'Età 5).",
+      "Crea Polished Marble (fabbricazione, o tagliapietre nell'età 5).",
       "Ingredienti: Marble"
      ],
      "depth": 5,
@@ -10302,7 +10302,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:coal",
+     "icon": "minecraft:flint",
      "ingredients": [],
      "depth": 0
     },
@@ -10338,7 +10338,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:clay_ball",
+     "icon": "minecraft:flint",
      "ingredients": [],
      "depth": 0
     },
@@ -10374,7 +10374,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:bone",
+     "icon": "minecraft:flint",
      "ingredients": [],
      "depth": 0
     },
@@ -10410,7 +10410,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:leather",
+     "icon": "minecraft:flint",
      "ingredients": [],
      "depth": 0
     },
@@ -10446,7 +10446,7 @@
      "depends_on": [
       "cx_a01_resources_0_entry"
      ],
-     "icon": "minecraft:oak_log",
+     "icon": "minecraft:flint",
      "ingredients": [],
      "depth": 0
     }

@@ -1418,8 +1418,92 @@
       ]
     },
     {
-      "id": "0208AFD5805546F9",
+      "id": "60F56354891B3FAB",
       "x": 8.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "immersive_mechanical:large_battery_core",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "200E13090A627111"
+      ],
+      "tasks": [
+        {
+          "id": "31F66A6111C4406E",
+          "type": "item",
+          "item": {
+            "id": "immersive_mechanical:large_battery_core",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0260043219F10FA9",
+          "type": "xp",
+          "xp": 20
+        },
+        {
+          "id": "28F90476E4C2116A",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "426E728BA6F95FF9",
+      "x": 10.0,
+      "y": 6.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "immersive_mechanical:turret_laser",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "200E13090A627111"
+      ],
+      "tasks": [
+        {
+          "id": "59190C1A6DA5540E",
+          "type": "item",
+          "item": {
+            "id": "immersive_mechanical:turret_laser",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "05382F6433FA9ECA",
+          "type": "xp",
+          "xp": 20
+        },
+        {
+          "id": "57FBED87BB3C675A",
+          "type": "item",
+          "item": {
+            "id": "mekanism:ingot_steel",
+            "count": 1
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "0208AFD5805546F9",
+      "x": 12.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1461,7 +1545,7 @@
     },
     {
       "id": "2AB01CC4C92965ED",
-      "x": 10.0,
+      "x": 14.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1503,7 +1587,7 @@
     },
     {
       "id": "562FDF24B29B5414",
-      "x": 12.0,
+      "x": 16.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1545,7 +1629,7 @@
     },
     {
       "id": "2F5BDA9855E0842A",
-      "x": 14.0,
+      "x": 18.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1587,7 +1671,7 @@
     },
     {
       "id": "7A5BE0BF937CA21F",
-      "x": 16.0,
+      "x": 20.0,
       "y": 6.0,
       "shape": "rsquare",
       "icon": {
@@ -1629,8 +1713,8 @@
     },
     {
       "id": "37E9B7A65368B1F1",
-      "x": 18.0,
-      "y": 6.0,
+      "x": 2.0,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "pneumaticcraft:scuba_upgrade",
@@ -1670,50 +1754,8 @@
       ]
     },
     {
-      "id": "4B22D333813B687B",
-      "x": 20.0,
-      "y": 6.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "pointblank:guninternals",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "200E13090A627111"
-      ],
-      "tasks": [
-        {
-          "id": "7F7E5D0B117A82EA",
-          "type": "item",
-          "item": {
-            "id": "pointblank:guninternals",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "20B4141E2C593427",
-          "type": "xp",
-          "xp": 20
-        },
-        {
-          "id": "1F2291A9C22BF9F5",
-          "type": "item",
-          "item": {
-            "id": "minecraft:golden_carrot",
-            "count": 1
-          },
-          "count": 8
-        }
-      ]
-    },
-    {
       "id": "3850C3A67CA009E9",
-      "x": 2.0,
+      "x": 4.0,
       "y": 8.0,
       "shape": "rsquare",
       "icon": {
@@ -1750,48 +1792,6 @@
             "count": 1
           },
           "count": 12
-        }
-      ]
-    },
-    {
-      "id": "1F74282D19D9C2B2",
-      "x": 4.0,
-      "y": 8.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "railways:fuel_tank",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "200E13090A627111"
-      ],
-      "tasks": [
-        {
-          "id": "3982B3F426BE8209",
-          "type": "item",
-          "item": {
-            "id": "railways:fuel_tank",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "090661D799093B89",
-          "type": "xp",
-          "xp": 20
-        },
-        {
-          "id": "6B2A8B58D01E37C3",
-          "type": "item",
-          "item": {
-            "id": "create:brass_ingot",
-            "count": 1
-          },
-          "count": 4
         }
       ]
     },
@@ -1838,12 +1838,12 @@
       ]
     },
     {
-      "id": "47141E711DF9C0DE",
+      "id": "3045A1797837C520",
       "x": 8.0,
       "y": 8.0,
       "shape": "rsquare",
       "icon": {
-        "id": "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_3_conversion",
+        "id": "securitycraft:reinforced_stripped_bamboo_block",
         "count": 1
       },
       "optional": true,
@@ -1853,10 +1853,10 @@
       ],
       "tasks": [
         {
-          "id": "61FCED51DC50AD0A",
+          "id": "76E76012CD3E87FB",
           "type": "item",
           "item": {
-            "id": "sophisticatedbackpacks:stack_upgrade_tier_1_to_tier_3_conversion",
+            "id": "securitycraft:reinforced_stripped_bamboo_block",
             "count": 1
           },
           "consume_items": false
@@ -1864,24 +1864,57 @@
       ],
       "rewards": [
         {
-          "id": "5035477CDC48B31C",
+          "id": "61FA12B1CF038FFB",
+          "type": "xp",
+          "xp": 20
+        }
+      ]
+    },
+    {
+      "id": "66683124D9D1EEF2",
+      "x": 10.0,
+      "y": 8.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "simplequarries:range_module",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "200E13090A627111"
+      ],
+      "tasks": [
+        {
+          "id": "543EA5EB3198F0DA",
+          "type": "item",
+          "item": {
+            "id": "simplequarries:range_module",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4B5A3E296FE6FCBA",
           "type": "xp",
           "xp": 20
         },
         {
-          "id": "3F4EC83D6A528CA2",
+          "id": "03F4F714AF2AC8EC",
           "type": "item",
           "item": {
-            "id": "create:brass_ingot",
+            "id": "create:andesite_alloy",
             "count": 1
           },
-          "count": 4
+          "count": 6
         }
       ]
     },
     {
       "id": "44DCFC5077FB8BF0",
-      "x": 10.0,
+      "x": 12.0,
       "y": 8.0,
       "shape": "rsquare",
       "icon": {
@@ -1923,7 +1956,7 @@
     },
     {
       "id": "020BD0575E905CCB",
-      "x": 12.0,
+      "x": 14.0,
       "y": 8.0,
       "shape": "rsquare",
       "icon": {
@@ -1960,48 +1993,6 @@
             "count": 1
           },
           "count": 8
-        }
-      ]
-    },
-    {
-      "id": "417DF01D116B6607",
-      "x": 14.0,
-      "y": 8.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "sophisticatedstorage:diamond_tank",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "200E13090A627111"
-      ],
-      "tasks": [
-        {
-          "id": "149F0AFD1B1646D7",
-          "type": "item",
-          "item": {
-            "id": "sophisticatedstorage:diamond_tank",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "10FA48EFC524D1D1",
-          "type": "xp",
-          "xp": 20
-        },
-        {
-          "id": "727114BDD8C88B5F",
-          "type": "item",
-          "item": {
-            "id": "create:andesite_alloy",
-            "count": 1
-          },
-          "count": 6
         }
       ]
     },

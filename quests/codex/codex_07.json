@@ -16623,6 +16623,46 @@
       "cx_a07_w_misc_1_entry"
      ],
      "icon": "waystones:warp_plate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_tinted_glass",
+     "age": 7,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_tinted_glass",
+     "title": "Craft: Reinforced Tinted Glass",
+     "title_it": "Crea: Vetro oscurato rinforzato",
+     "description": [
+      "Make Reinforced Tinted Glass (crafting).",
+      "From: Amethyst Shard, Reinforced Glass"
+     ],
+     "description_it": [
+      "Crea Vetro oscurato rinforzato (fabbricazione).",
+      "Ingredienti: Amethyst Frammento, Vetro rinforzato"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:amethyst_shard",
+      "securitycraft:reinforced_glass"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_tinted_glass",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 18
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_amethyst_shard",
+      "cx_w_securitycraft_reinforced_glass"
+     ],
+     "icon": "securitycraft:reinforced_tinted_glass"
     }
    ]
   },
