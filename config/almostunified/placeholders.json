@@ -2,6 +2,7 @@
   "metal": [
     "aluminum",
     "bismuth",
+    "boron",
     "bronze",
     "cast_iron",
     "chromium",
@@ -21,6 +22,7 @@
     "netherite",
     "nickel",
     "osmium",
+    "palladium",
     "platinum",
     "plutonium",
     "silicon",

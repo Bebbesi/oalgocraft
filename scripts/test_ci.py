@@ -907,6 +907,57 @@ class ValidatorHardeningTests(unittest.TestCase):
             self.assertIn(f"'{item_id}'", ur)
             self.assertIn(f"'{item_id}'", ul)
 
+    def test_v1053_compat_and_unification_regressions(self):
+        root = Path(__file__).resolve().parent.parent
+        compat = (root / "kubejs" / "server_scripts" / "v1053_compat.js").read_text(encoding="utf-8")
+        # Cocoa cooking collision resolved while preserving original NuclearCraft recipe IDs
+        self.assertIn(".id('nuclearcraftneohaul:roasted_cocoa_beans_smelting')", compat)
+        self.assertIn(".id('nuclearcraftneohaul:roasted_cocoa_beans_smoking')", compat)
+        self.assertIn(".id('nuclearcraftneohaul:roasted_cocoa_beans_campfire')", compat)
+        # Custom NuclearCraft recipes re-authored to use #c:* tags (preventing unification softlocks)
+        for rid in (
+            "nuclearcraftneohaul:manufactory/graphite_dust",
+            "nuclearcraftneohaul:fluid_infuser/tin_oxide_ingot",
+            "nuclearcraftneohaul:fluid_enricher/fluorite_water_from_water",
+            "nuclearcraftneohaul:pressurizer/fluorite_gem",
+            "nuclearcraftneohaul:melter/molten_coal_from_coal",
+            "nuclearcraftneohaul:melter/molten_obsidian_from_dust",
+            "nuclearcraftneohaul:decay_hastener/lead_from_thorium",
+            "nuclearcraftneohaul:fission_irradiator/tbp_dust",
+            "nuclearcraftneohaul:decay_generator/fertile_isotope_uranium_block",
+            "nuclearcraftneohaul:decay_generator/lead_from_thorium",
+        ):
+            self.assertIn(f".id('{rid}')", compat)
+        # Fertile isotope blocks untagged from plain storage_blocks
+        self.assertIn("'nuclearcraftneohaul:fertile_isotope_uranium_block'", compat)
+        self.assertIn("'nuclearcraftneohaul:fertile_isotope_plutonium_block'", compat)
+        self.assertIn("'nuclearcraftneohaul:fertile_isotope_neptunium_block'", compat)
+        # CelesTech wrench tagged for cross-mod interop
+        self.assertIn("event.add('c:tools/wrench', 'celestech:wrench')", compat)
+        self.assertIn("event.add('c:wrenches', 'celestech:wrench')", compat)
+
+        # Unification scripts cover all gen_unify targets and IGNORED_ITEMS with zero drift
+        ur = (root / "kubejs" / "server_scripts" / "unify_recipes.js").read_text(encoding="utf-8")
+        ul = (root / "kubejs" / "server_scripts" / "unify_loot.js").read_text(encoding="utf-8")
+        for ignored in gen_unify.IGNORED_ITEMS:
+            self.assertIn(f"'{ignored}'", ur)
+            self.assertIn(f"'{ignored}'", ul)
+        ages, tags = gen_unify.load(root / "ci" / "registry")
+        targets = gen_unify.pick_targets(ages, tags)
+        for tag, (canonical, members, _) in targets.items():
+            self.assertIn(f"'{tag}'", ur)
+            self.assertIn(f"'{canonical}'", ur)
+            for m in members:
+                self.assertIn(f"'{m}'", ur)
+                if m != canonical:
+                    self.assertIn(f"'{m}': '{canonical}'", ul)
+
+        # Website generator covers NuclearCraft dimension and v1.0.53 sides
+        import gen_website  # noqa: E402
+        self.assertIn("nuclearcraftneohaul:nuclear_wasteland", gen_website.DIMENSION_NAMES)
+        self.assertEqual(gen_website.SIDE_OVERRIDES.get("nuclearcraftneohaul"), "both")
+        self.assertEqual(gen_website.SIDE_OVERRIDES.get("celestech"), "both")
+
 
 if __name__ == "__main__":
     unittest.main()
