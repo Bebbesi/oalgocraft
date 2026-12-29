@@ -1,0 +1,11 @@
+{
+  "id": "port-26-create-removed-block-drops",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Create blocks lose their content when they are broken",
+  "description": "In 26.4 the block entity is removed before affectNeighborsAfterRemoval runs, so 28 blocks of Create-Suite-26.4.jar (item vault, silo, fluid tank, bulk fermenter, schematic table, placard, copycats, diesel engine upgrades, linked controller lectern...) destroyed their content or did not split their multiblock. Fix: port/tools/patch_create_removed_block_entity_drops_26_4.py.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Tested on a dedicated server with the jar of 2026-12-29, before and after the patch: content drops exactly once, a two-block vault and a fluid tank split correctly, and nothing drops when Sable assembles the block. The patched jar still has to be published. Same lookup, not changed because no stored item is lost: TrackBlock, AnalogLeverBlock, DeployerBlock, StreetLightBlock (New Age), BrassThrusterPartBlock. Other suites (LetsDo, Farmers Delight, Supplementaries, Goety...) also have blocks that read a block entity in affectNeighborsAfterRemoval; they are not checked."
+}

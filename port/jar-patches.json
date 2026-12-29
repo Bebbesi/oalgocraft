@@ -16168,6 +16168,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_create_removed_block_entity_drops_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
