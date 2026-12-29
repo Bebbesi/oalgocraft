@@ -44,14 +44,13 @@ Part 1 — Targeted bug fixes & hot-path optimizations (6 JARs, 8 classes):
        * Replaces `groups.stream().filter(!isHidden).collect(Collectors.toMap(...))` with
          zero-stream `oalgo$buildGroupMap(Collection)`.
 
-Part 2 — Java 25 lazy-helper optimization engine (`j25_opt_core.py`) on 24 safe pending JARs:
+Part 2 — Java 25 lazy-helper optimization engine (`j25_opt_core.py`) on 25 safe pending JARs:
   Sodium-Suite, iris-neoforge, DistantHorizons, DistantHorizonsSeedGen, moreculling,
   AmbientSounds-Suite, TR7ZW-Suite, ETF-EMF-Suite, FancyMenu-Suite, VoiceChat-Suite,
   journeymap, ftb-ultimine, Fzzy-Effects-Suite, VisualsQoL-Shared-Suite, Iceberg-Suite,
   CustomPlayerModels, libIPN, CrashAssistant, PerfUtils-Suite, servercore, spark,
-  SharedLibs-Suite, GeckoLib-Suite, better_lib.
-  (Explicitly excludes `kotlinforforge-6.6.0-all.jar` per stdlib-intrinsics rule and holds
-  `fbxskins-1.3.0.jar` pending server 588KB vs client 4.45MB BFX parity resolution.)
+  SharedLibs-Suite, GeckoLib-Suite, better_lib, fbxskins (canonical 4.45 MB BFX copy).
+  (Explicitly excludes `kotlinforforge-6.6.0-all.jar` per stdlib-intrinsics rule.)
 
 Safety invariants:
   - ClassWriter(cr, ClassWriter.COMPUTE_MAXS) ONLY (never COMPUTE_FRAMES).
@@ -730,8 +729,8 @@ public final class PatchMegaRender {
         guard.add(new JumpInsnNode(Opcodes.IF_ICMPNE, lProceed));
         guard.add(new InsnNode(Opcodes.RETURN));
         guard.add(lProceed);
-        guard.add(new FrameNode(Opcodes.F_NEW, 3,
-            new Object[]{plaqueArr, Opcodes.INTEGER, Opcodes.INTEGER}, 0, new Object[]{}));
+        guard.add(new FrameNode(Opcodes.F_NEW, 2,
+            new Object[]{plaqueArr, Opcodes.INTEGER}, 0, new Object[]{}));
         guard.add(new VarInsnNode(Opcodes.ILOAD, 1));
         guard.add(new FieldInsnNode(Opcodes.PUTSTATIC, owner, "oalgo$lastShowingPlaque", "Z"));
         mn.instructions.insertBefore(iLoad1, guard);
