@@ -15966,6 +15966,25 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_w2_opt_7_26_4.py",
+      "jars": [
+        "AlexsCaves-Suite-26.4.jar",
+        "AlexsMobs-Suite-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "IceAndFire-Suite-26.4.jar",
+        "arphex-26.4.jar",
+        "goety-3.2.3.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
