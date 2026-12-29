@@ -438,7 +438,7 @@ public final class CoreEvents {
         if (entity.level().isClientSide() || !AGE16_DIMENSION.equals(entity.level().dimension())) return;
         if (!ENDER_GUARDIAN_ID.equals(BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType()))) return;
         net.minecraft.world.item.Item coreItem = BuiltInRegistries.ITEM.getValue(SINGULARITY_CORE_ID);
-        if (entity.level() instanceof ServerLevel serverLevel) {
+        if (coreItem != null && coreItem != Items.AIR && entity.level() instanceof ServerLevel serverLevel) {
             ItemEntity core = entity.spawnAtLocation(serverLevel, new ItemStack(coreItem));
             if (core != null) core.setUnlimitedLifetime();
         }
@@ -642,10 +642,11 @@ public final class CoreEvents {
         event.setCancellationResult(InteractionResult.SUCCESS);
     }
 
-    private static final java.util.Map<String, Integer> RELIC_BITS = java.util.stream.IntStream.rangeClosed(1, 16)
+    private static final java.util.Map<Identifier, Integer> RELIC_BITS = java.util.stream.IntStream.rangeClosed(1, 16)
             .boxed()
             .collect(java.util.stream.Collectors.toUnmodifiableMap(
-                    age -> "oalgocraft:relic_" + com.oalgocraft.core.progression.AgeKeys.key(age),
+                    age -> Identifier.fromNamespaceAndPath(
+                            OalgoCraft.MOD_ID, "relic_" + com.oalgocraft.core.progression.AgeKeys.key(age)),
                     age -> 1 << (age - 1)));
 
     private static boolean hasAllRelics(ServerPlayer player) {
@@ -654,7 +655,7 @@ public final class CoreEvents {
         for (int i = 0, n = inv.getContainerSize(); i < n; i++) {
             ItemStack stack = inv.getItem(i);
             if (stack.isEmpty()) continue;
-            Integer bit = RELIC_BITS.get(BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+            Integer bit = RELIC_BITS.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
             if (bit != null) {
                 mask |= bit;
                 if (mask == 0xFFFF) return true;

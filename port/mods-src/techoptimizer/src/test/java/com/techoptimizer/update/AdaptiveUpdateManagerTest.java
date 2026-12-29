@@ -79,4 +79,22 @@ class AdaptiveUpdateManagerTest {
         assertFalse(suspended.shouldExtractAndSubmit());
         assertEquals(LodLevel.SUSPENDED, suspended.lodLevel());
     }
+
+    @Test
+    void updateTickFastPathMatchesFloorModAcrossPowerOfTwoOddAndNegativeTicks() {
+        AdaptiveUpdateManager manager = new AdaptiveUpdateManager(AdaptiveUpdateSettings.forPreset(OptimizationPreset.BALANCED, true));
+        long[] positions = {new BlockPos(0, 64, 0).asLong(), new BlockPos(-13, 12, 47).asLong(), Long.MIN_VALUE};
+        int[] intervals = {1, 2, 3, 4, 5, 6, 7, 8, 16};
+        long[] ticks = {-20L, -3L, -1L, 0L, 1L, 7L, 16L, 1024L};
+        for (long pos : positions) {
+            for (int interval : intervals) {
+                int phase = manager.computePhaseOffset(pos, interval);
+                for (long tick : ticks) {
+                    boolean expected = Math.floorMod(tick + phase, interval) == 0L;
+                    assertEquals(expected, manager.isUpdateTickWithInterval(pos, tick, interval),
+                            "Mismatch for pos=" + pos + ", interval=" + interval + ", tick=" + tick);
+                }
+            }
+        }
+    }
 }

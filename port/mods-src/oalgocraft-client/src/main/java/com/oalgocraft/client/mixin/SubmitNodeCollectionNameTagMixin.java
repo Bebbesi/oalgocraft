@@ -4,6 +4,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.oalgocraft.client.nametag.NameTagTweakConfig;
 import com.oalgocraft.client.nametag.UiTheme;
 import com.oalgocraft.client.nametag.VrcIconHelper;
+import com.oalgocraft.client.util.PotatoMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollection;
@@ -58,7 +59,7 @@ public class SubmitNodeCollectionNameTagMixin {
     private void oalgo$renderVrcPill(
         PoseStack poseStack, Vec3 offset, int yOffset, Component text, boolean seeThrough, int lightCoords, CameraRenderState camera, CallbackInfo ci
     ) {
-        if (!NameTagTweakConfig.vrcPillStyle || text == null || offset == null) return;
+        if (PotatoMode.isEnabled() || !NameTagTweakConfig.vrcPillStyle || text == null || offset == null) return;
         int textWidth = Minecraft.getInstance().font.width(text);
         if (textWidth <= 0) return;
 

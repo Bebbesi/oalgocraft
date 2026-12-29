@@ -39,34 +39,37 @@ public final class LODManager {
             return previousLod != null ? previousLod : LodLevel.LOD0;
         }
 
-        double distance = Math.sqrt(Math.max(0.0, distanceSq));
         double margin = Math.max(0.0, settings.getHysteresisMargin());
-
         double d0 = Math.max(0.0, settings.getMaxDistance(LodLevel.LOD0));
         double d1 = Math.max(d0, settings.getMaxDistance(LodLevel.LOD1));
         double d2 = Math.max(d1, settings.getMaxDistance(LodLevel.LOD2));
         double d3 = Math.max(d2, settings.getMaxDistance(LodLevel.LOD3));
+        double safeDistSq = Math.max(0.0, distanceSq);
 
-        if (blacklisted && distance > d1) {
+        if (blacklisted && safeDistSq > d1 * d1) {
             return LodLevel.SUSPENDED;
         }
 
         if (previousLod == null || margin <= 0.0) {
-            return resolveWithoutHysteresis(distance, d0, d1, d2, d3);
+            return resolveWithoutHysteresisSq(safeDistSq, d0 * d0, d1 * d1, d2 * d2, d3 * d3);
         }
 
-        LodLevel raw = resolveWithoutHysteresis(distance, d0, d1, d2, d3);
+        LodLevel raw = resolveWithoutHysteresisSq(safeDistSq, d0 * d0, d1 * d1, d2 * d2, d3 * d3);
         if (raw == previousLod) {
             return previousLod;
         }
 
         if (raw.getTier() > previousLod.getTier()) {
             // Moving farther away: require crossing threshold + margin before downgrading.
+            double out0Sq = (d0 + margin) * (d0 + margin);
+            double out1Sq = (d1 + margin) * (d1 + margin);
+            double out2Sq = (d2 + margin) * (d2 + margin);
+            double out3Sq = (d3 + margin) * (d3 + margin);
             return switch (previousLod) {
-                case LOD0 -> distance <= d0 + margin ? LodLevel.LOD0 : resolveDowngradeFrom(distance, margin, d1, d2, d3);
-                case LOD1 -> distance <= d1 + margin ? LodLevel.LOD1 : resolveDowngradeFrom(distance, margin, Double.NEGATIVE_INFINITY, d2, d3);
-                case LOD2 -> distance <= d2 + margin ? LodLevel.LOD2 : (distance <= d3 + margin ? LodLevel.LOD3 : LodLevel.SUSPENDED);
-                case LOD3 -> distance <= d3 + margin ? LodLevel.LOD3 : LodLevel.SUSPENDED;
+                case LOD0 -> safeDistSq <= out0Sq ? LodLevel.LOD0 : resolveDowngradeFromSq(safeDistSq, out1Sq, out2Sq, out3Sq);
+                case LOD1 -> safeDistSq <= out1Sq ? LodLevel.LOD1 : resolveDowngradeFromSq(safeDistSq, -1.0, out2Sq, out3Sq);
+                case LOD2 -> safeDistSq <= out2Sq ? LodLevel.LOD2 : (safeDistSq <= out3Sq ? LodLevel.LOD3 : LodLevel.SUSPENDED);
+                case LOD3 -> safeDistSq <= out3Sq ? LodLevel.LOD3 : LodLevel.SUSPENDED;
                 case SUSPENDED -> LodLevel.SUSPENDED;
             };
         }
@@ -77,16 +80,16 @@ public final class LODManager {
         double in2 = Math.max(0.0, d2 - margin);
         double in3 = Math.max(0.0, d3 - margin);
 
-        if (distance <= in0) {
+        if (safeDistSq <= in0 * in0) {
             return LodLevel.LOD0;
         }
-        if (distance <= in1 && previousLod.getTier() > LodLevel.LOD1.getTier()) {
+        if (safeDistSq <= in1 * in1 && previousLod.getTier() > LodLevel.LOD1.getTier()) {
             return LodLevel.LOD1;
         }
-        if (distance <= in2 && previousLod.getTier() > LodLevel.LOD2.getTier()) {
+        if (safeDistSq <= in2 * in2 && previousLod.getTier() > LodLevel.LOD2.getTier()) {
             return LodLevel.LOD2;
         }
-        if (distance <= in3 && previousLod.getTier() > LodLevel.LOD3.getTier()) {
+        if (safeDistSq <= in3 * in3 && previousLod.getTier() > LodLevel.LOD3.getTier()) {
             return LodLevel.LOD3;
         }
         return previousLod;
@@ -96,30 +99,30 @@ public final class LODManager {
         return LodVisualProfile.forLevel(level);
     }
 
-    private static LodLevel resolveWithoutHysteresis(double distance, double d0, double d1, double d2, double d3) {
-        if (distance <= d0) {
+    private static LodLevel resolveWithoutHysteresisSq(double distSq, double d0Sq, double d1Sq, double d2Sq, double d3Sq) {
+        if (distSq <= d0Sq) {
             return LodLevel.LOD0;
         }
-        if (distance <= d1) {
+        if (distSq <= d1Sq) {
             return LodLevel.LOD1;
         }
-        if (distance <= d2) {
+        if (distSq <= d2Sq) {
             return LodLevel.LOD2;
         }
-        if (distance <= d3) {
+        if (distSq <= d3Sq) {
             return LodLevel.LOD3;
         }
         return LodLevel.SUSPENDED;
     }
 
-    private static LodLevel resolveDowngradeFrom(double distance, double margin, double d1, double d2, double d3) {
-        if (distance <= d1 + margin) {
+    private static LodLevel resolveDowngradeFromSq(double distSq, double out1Sq, double out2Sq, double out3Sq) {
+        if (distSq <= out1Sq) {
             return LodLevel.LOD1;
         }
-        if (distance <= d2 + margin) {
+        if (distSq <= out2Sq) {
             return LodLevel.LOD2;
         }
-        if (distance <= d3 + margin) {
+        if (distSq <= out3Sq) {
             return LodLevel.LOD3;
         }
         return LodLevel.SUSPENDED;

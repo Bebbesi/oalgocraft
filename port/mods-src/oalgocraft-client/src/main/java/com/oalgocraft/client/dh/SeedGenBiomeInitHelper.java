@@ -1,6 +1,9 @@
 package com.oalgocraft.client.dh;
 
 import com.mojang.datafixers.util.Pair;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -175,16 +178,171 @@ public final class SeedGenBiomeInitHelper {
         }
     }
 
+    private static volatile boolean bpInitAttempted;
+    private static volatile BlueprintHandles bpHandles;
+    private static volatile boolean biolithInitAttempted;
+    private static volatile BiolithHandles biolithHandles;
+
+    private record BlueprintHandles(
+            ResourceKey<?> slicesKey,
+            ResourceKey<?> markerKey,
+            Object origProvInstance,
+            MethodHandle weightHandle,
+            MethodHandle levelsHandle,
+            MethodHandle providerHandle,
+            MethodHandle getAdditionalHandle,
+            MethodHandle finalizeHandle,
+            Constructor<?> mbsCtor,
+            Object dmType,
+            MethodHandle getDataMapHandle,
+            int defaultSliceSize) {}
+
+    private record BiolithHandles(
+            MethodHandle setEarlyHandle,
+            Field raField,
+            MethodHandle isServerStartedHandle,
+            Field overworldField,
+            Field netherField,
+            Field endField,
+            Constructor<?> noiseCtor,
+            Field noiseField,
+            Field randField,
+            Field seedletsField,
+            Field replacementReqField,
+            Field subBiomeReqField) {}
+
+    @SuppressWarnings({"unchecked", "rawtypes"})
+    private static BlueprintHandles resolveBlueprintHandles() {
+        if (bpInitAttempted) {
+            return bpHandles;
+        }
+        synchronized (SeedGenBiomeInitHelper.class) {
+            if (bpInitAttempted) {
+                return bpHandles;
+            }
+            BlueprintHandles built = null;
+            try {
+                MethodHandles.Lookup pub = MethodHandles.publicLookup();
+                Class<?> bpRegsCls = Class.forName("com.teamabnormals.blueprint.core.registry.BlueprintDataPackRegistries");
+                ResourceKey slicesKey = (ResourceKey) bpRegsCls.getField("MODDED_BIOME_SLICES").get(null);
+                Class<?> bpBiomesCls = Class.forName("com.teamabnormals.blueprint.core.registry.BlueprintBiomes");
+                ResourceKey markerKey = (ResourceKey) bpBiomesCls.getField("ORIGINAL_SOURCE_MARKER").get(null);
+                Class<?> origProvCls = Class.forName("com.teamabnormals.blueprint.core.util.BiomeUtil$OriginalModdedBiomeProvider");
+                Object origProvInstance = origProvCls.getField("INSTANCE").get(null);
+                Class<?> sliceCls = Class.forName("com.teamabnormals.blueprint.common.world.modification.ModdedBiomeSlice");
+                Class<?> provIface = Class.forName("com.teamabnormals.blueprint.core.util.BiomeUtil$ModdedBiomeProvider");
+                MethodHandle weightHandle = pub.unreflect(sliceCls.getMethod("weight")).asType(MethodType.methodType(int.class, Object.class));
+                MethodHandle levelsHandle = pub.unreflect(sliceCls.getMethod("levels")).asType(MethodType.methodType(HashSet.class, Object.class));
+                MethodHandle providerHandle = pub.unreflect(sliceCls.getMethod("provider")).asType(MethodType.methodType(Object.class, Object.class));
+                MethodHandle getAdditionalHandle = pub.unreflect(provIface.getMethod("getAdditionalPossibleBiomes", Registry.class))
+                        .asType(MethodType.methodType(Set.class, Object.class, Registry.class));
+                MethodHandle finalizeHandle = pub.unreflect(provIface.getMethod("finalize", MinecraftServer.class, long.class))
+                        .asType(MethodType.methodType(void.class, Object.class, MinecraftServer.class, long.class));
+                Class<?> mbsCls = Class.forName("com.teamabnormals.blueprint.common.world.modification.ModdedBiomeSource");
+                Constructor<?> mbsCtor = mbsCls.getConstructor(
+                        Registry.class, BiomeSource.class, ArrayList.class, int.class, long.class, long.class);
+                int sliceSize = 9;
+                try {
+                    Class<?> cfgCls = Class.forName("com.teamabnormals.blueprint.core.BlueprintConfig");
+                    Object common = cfgCls.getField("COMMON").get(null);
+                    Object sizeVal = common.getClass().getField("defaultModdedBiomeSliceSize").get(common);
+                    int cfgSize = (Integer) sizeVal.getClass().getMethod("get").invoke(sizeVal);
+                    if (cfgSize > 0) {
+                        sliceSize = cfgSize;
+                    }
+                } catch (Throwable ignored) {
+                }
+                Object dmType = null;
+                MethodHandle getDataMapHandle = null;
+                try {
+                    Class<?> dmCls = Class.forName("com.teamabnormals.blueprint.core.other.BlueprintDataMaps");
+                    dmType = dmCls.getField("MODDED_BIOME_SLICE_SIZES").get(null);
+                    Class<?> dmTypeCls = Class.forName("net.neoforged.neoforge.registries.datamaps.DataMapType");
+                    getDataMapHandle = pub.unreflect(Registry.class.getMethod("getDataMap", dmTypeCls))
+                            .asType(MethodType.methodType(Map.class, Registry.class, Object.class));
+                } catch (Throwable ignored) {
+                }
+                built = new BlueprintHandles(
+                        slicesKey, markerKey, origProvInstance,
+                        weightHandle, levelsHandle, providerHandle, getAdditionalHandle, finalizeHandle,
+                        mbsCtor, dmType, getDataMapHandle, sliceSize);
+            } catch (ClassNotFoundException ignored) {
+                built = null;
+            } catch (Throwable t) {
+                LOGGER.warn("[OalgoCraft] Blueprint handle initialization failed: {}", t.toString());
+                built = null;
+            } finally {
+                bpHandles = built;
+                bpInitAttempted = true;
+            }
+            return built;
+        }
+    }
+
+    private static BiolithHandles resolveBiolithHandles() {
+        if (biolithInitAttempted) {
+            return biolithHandles;
+        }
+        synchronized (SeedGenBiomeInitHelper.class) {
+            if (biolithInitAttempted) {
+                return biolithHandles;
+            }
+            BiolithHandles built = null;
+            try {
+                MethodHandles.Lookup pub = MethodHandles.publicLookup();
+                Class<?> coordCls = Class.forName("com.terraformersmc.biolith.impl.biome.BiomeCoordinator");
+                MethodHandle setEarlyHandle = pub.unreflect(coordCls.getMethod("setEarlyBiomeLookup", HolderGetter.class))
+                        .asType(MethodType.methodType(void.class, HolderGetter.class));
+                Field raField = coordCls.getDeclaredField("registryAccess");
+                raField.setAccessible(true);
+                MethodHandle isServerStartedHandle = pub.unreflect(coordCls.getMethod("isServerStarted"))
+                        .asType(MethodType.methodType(boolean.class));
+                Field overworldField = coordCls.getField("OVERWORLD");
+                Field netherField = coordCls.getField("NETHER");
+                Field endField = coordCls.getField("END");
+                Class<?> dbpCls = Class.forName("com.terraformersmc.biolith.impl.biome.DimensionBiomePlacement");
+                Class<?> noiseCls = Class.forName("com.terraformersmc.biolith.impl.noise.OpenSimplexNoise2");
+                Constructor<?> noiseCtor = noiseCls.getConstructor(long.class);
+                Field noiseField = dbpCls.getDeclaredField("replacementNoise");
+                noiseField.setAccessible(true);
+                Field randField = dbpCls.getDeclaredField("seedRandom");
+                randField.setAccessible(true);
+                Field seedletsField = dbpCls.getDeclaredField("seedlets");
+                seedletsField.setAccessible(true);
+                Field replacementReqField = dbpCls.getDeclaredField("replacementRequests");
+                replacementReqField.setAccessible(true);
+                Field subBiomeReqField = dbpCls.getDeclaredField("subBiomeRequests");
+                subBiomeReqField.setAccessible(true);
+                built = new BiolithHandles(
+                        setEarlyHandle, raField, isServerStartedHandle,
+                        overworldField, netherField, endField,
+                        noiseCtor, noiseField, randField, seedletsField,
+                        replacementReqField, subBiomeReqField);
+            } catch (ClassNotFoundException ignored) {
+                built = null;
+            } catch (Throwable t) {
+                LOGGER.warn("[OalgoCraft] Biolith handle initialization failed: {}", t.toString());
+                built = null;
+            } finally {
+                biolithHandles = built;
+                biolithInitAttempted = true;
+            }
+            return built;
+        }
+    }
+
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static NoiseBasedChunkGenerator applyBlueprintSlices(
             RegistryAccess registries,
             ResourceKey<Level> dimension,
             NoiseBasedChunkGenerator generator,
             long seed) {
+        BlueprintHandles h = resolveBlueprintHandles();
+        if (h == null) {
+            return generator;
+        }
         try {
-            Class<?> bpRegsCls = Class.forName("com.teamabnormals.blueprint.core.registry.BlueprintDataPackRegistries");
-            ResourceKey slicesKey = (ResourceKey) bpRegsCls.getField("MODDED_BIOME_SLICES").get(null);
-            Optional<Registry<Object>> slicesRegOpt = registries.lookup(slicesKey);
+            Optional<Registry<Object>> slicesRegOpt = registries.lookup((ResourceKey) h.slicesKey());
             if (slicesRegOpt.isEmpty()) {
                 LOGGER.warn("[OalgoCraft] Blueprint MODDED_BIOME_SLICES registry missing in SeedGen RegistryAccess for {}", dimension.identifier());
                 return generator;
@@ -202,42 +360,29 @@ public final class SeedGenBiomeInitHelper {
             }
 
             Registry<Biome> biomeRegistry = registries.lookupOrThrow(Registries.BIOME);
-            Class<?> bpBiomesCls = Class.forName("com.teamabnormals.blueprint.core.registry.BlueprintBiomes");
-            ResourceKey markerKey = (ResourceKey) bpBiomesCls.getField("ORIGINAL_SOURCE_MARKER").get(null);
-            Holder.Reference<Biome> markerHolder = biomeRegistry.getOrThrow(markerKey);
-
-            Class<?> origProvCls = Class.forName("com.teamabnormals.blueprint.core.util.BiomeUtil$OriginalModdedBiomeProvider");
-            Object origProvInstance = origProvCls.getField("INSTANCE").get(null);
-
-            Class<?> sliceCls = Class.forName("com.teamabnormals.blueprint.common.world.modification.ModdedBiomeSlice");
-            Method weightMethod = sliceCls.getMethod("weight");
-            Method levelsMethod = sliceCls.getMethod("levels");
-            Method providerMethod = sliceCls.getMethod("provider");
-
-            Class<?> provIface = Class.forName("com.teamabnormals.blueprint.core.util.BiomeUtil$ModdedBiomeProvider");
-            Method getAdditional = provIface.getMethod("getAdditionalPossibleBiomes", Registry.class);
-            Method finalizeMethod = provIface.getMethod("finalize", MinecraftServer.class, long.class);
+            Holder.Reference<Biome> markerHolder = biomeRegistry.getOrThrow((ResourceKey) h.markerKey());
+            Object origProvInstance = h.origProvInstance();
 
             Identifier dimId = dimension.identifier();
             ArrayList<Pair<Identifier, Object>> sliceList = new ArrayList<>();
             for (Map.Entry<ResourceKey<Object>, Object> entry : entries) {
                 Object slice = entry.getValue();
-                int weight = (Integer) weightMethod.invoke(slice);
+                int weight = (int) h.weightHandle().invokeExact(slice);
                 if (weight <= 0) {
                     continue;
                 }
-                HashSet<?> levels = (HashSet<?>) levelsMethod.invoke(slice);
+                HashSet<?> levels = (HashSet<?>) h.levelsHandle().invokeExact(slice);
                 if (!matchesDimension(levels, dimension, dimId)) {
                     continue;
                 }
-                Object provider = providerMethod.invoke(slice);
+                Object provider = (Object) h.providerHandle().invokeExact(slice);
                 if (provider != origProvInstance) {
-                    Set<?> extra = (Set<?>) getAdditional.invoke(provider, biomeRegistry);
+                    Set<?> extra = (Set<?>) h.getAdditionalHandle().invokeExact(provider, (Registry) biomeRegistry);
                     if (extra == null || extra.isEmpty() || (extra.size() == 1 && extra.contains(markerHolder))) {
                         continue;
                     }
                     try {
-                        finalizeMethod.invoke(provider, null, seed);
+                        h.finalizeHandle().invokeExact(provider, (MinecraftServer) null, seed);
                     } catch (Throwable ignored) {
                         // Safe fallback if a custom provider dereferences MinecraftServer on client
                     }
@@ -247,34 +392,13 @@ public final class SeedGenBiomeInitHelper {
             if (sliceList.isEmpty()) {
                 return generator;
             }
-            if (sliceList.size() == 1 && providerMethod.invoke(sliceList.getFirst().getSecond()) == origProvInstance) {
+            if (sliceList.size() == 1 && (Object) h.providerHandle().invokeExact(sliceList.getFirst().getSecond()) == origProvInstance) {
                 return generator;
             }
             sliceList.sort(Comparator.comparing(Pair::getFirst, Identifier::compareTo));
 
-            int sliceSize = 9;
-            try {
-                Class<?> cfgCls = Class.forName("com.teamabnormals.blueprint.core.BlueprintConfig");
-                Object common = cfgCls.getField("COMMON").get(null);
-                Object sizeVal = common.getClass().getField("defaultModdedBiomeSliceSize").get(common);
-                int cfgSize = (Integer) sizeVal.getClass().getMethod("get").invoke(sizeVal);
-                if (cfgSize > 0) {
-                    sliceSize = cfgSize;
-                }
-            } catch (Throwable ignored) {
-            }
-            sliceSize = resolveDimensionSliceSize(registries, dimId, sliceSize);
-
-            Class<?> mbsCls = Class.forName("com.teamabnormals.blueprint.common.world.modification.ModdedBiomeSource");
-            Constructor<?> ctor = mbsCls.getConstructor(
-                    Registry.class,
-                    BiomeSource.class,
-                    ArrayList.class,
-                    int.class,
-                    long.class,
-                    long.class
-            );
-            BiomeSource moddedBs = (BiomeSource) ctor.newInstance(
+            int sliceSize = resolveDimensionSliceSize(registries, dimId, h.defaultSliceSize());
+            BiomeSource moddedBs = (BiomeSource) h.mbsCtor().newInstance(
                     biomeRegistry,
                     generator.getBiomeSource(),
                     sliceList,
@@ -283,9 +407,6 @@ public final class SeedGenBiomeInitHelper {
                     (long) dimId.hashCode()
             );
             return new NoiseBasedChunkGenerator(moddedBs, generator.generatorSettings());
-        } catch (ClassNotFoundException ignored) {
-            // Blueprint not installed
-            return generator;
         } catch (Throwable t) {
             LOGGER.warn("[OalgoCraft] Blueprint ModdedBiomeSource client init failed for {}: {}", dimension.identifier(), t.toString());
             return generator;
@@ -324,9 +445,11 @@ public final class SeedGenBiomeInitHelper {
 
     @SuppressWarnings({"unchecked", "rawtypes"})
     private static int resolveDimensionSliceSize(RegistryAccess registries, Identifier dimId, int defaultSize) {
+        BlueprintHandles h = resolveBlueprintHandles();
+        if (h == null || h.dmType() == null || h.getDataMapHandle() == null) {
+            return defaultSize;
+        }
         try {
-            Class<?> dmCls = Class.forName("com.teamabnormals.blueprint.core.other.BlueprintDataMaps");
-            Object dmType = dmCls.getField("MODDED_BIOME_SLICE_SIZES").get(null);
             Registry<?> stems = registries.lookup(Registries.LEVEL_STEM).orElse(null);
             if (stems == null) {
                 Class<?> cwCls = Class.forName("mobius.seedrenderer.dh.ClientWorldgen");
@@ -336,8 +459,7 @@ public final class SeedGenBiomeInitHelper {
                 }
             }
             if (stems != null) {
-                Method getDataMap = Registry.class.getMethod("getDataMap", Class.forName("net.neoforged.neoforge.registries.datamaps.DataMapType"));
-                Map<?, ?> map = (Map<?, ?>) getDataMap.invoke(stems, dmType);
+                Map<?, ?> map = (Map<?, ?>) h.getDataMapHandle().invokeExact(stems, h.dmType());
                 if (map != null) {
                     ResourceKey<LevelStem> stemKey = ResourceKey.create(Registries.LEVEL_STEM, dimId);
                     Object entry = map.get(stemKey);
@@ -372,64 +494,58 @@ public final class SeedGenBiomeInitHelper {
             Holder<DimensionType> dimTypeHolder,
             BiomeSource biomeSource,
             long seed) {
+        BiolithHandles h = resolveBiolithHandles();
+        if (h == null) {
+            return;
+        }
         try {
-            Class<?> coordCls = Class.forName("com.terraformersmc.biolith.impl.biome.BiomeCoordinator");
             Registry<Biome> biomeRegistry = registries.lookupOrThrow(Registries.BIOME);
-            Method setEarly = coordCls.getMethod("setEarlyBiomeLookup", HolderGetter.class);
-            setEarly.invoke(null, biomeRegistry);
+            h.setEarlyHandle().invokeExact((HolderGetter) biomeRegistry);
 
-            Field raField = coordCls.getDeclaredField("registryAccess");
-            raField.setAccessible(true);
-            if (raField.get(null) == null) {
-                raField.set(null, registries);
+            if (h.raField().get(null) == null) {
+                h.raField().set(null, registries);
             }
 
             // Initialize DimensionBiomePlacement noise + seedlets + finalized request sets on MP clients
             // where BiomeCoordinator.handleWorldStarting(ServerLevel) never ran.
-            boolean serverStarted = (Boolean) coordCls.getMethod("isServerStarted").invoke(null);
+            boolean serverStarted = (boolean) h.isServerStartedHandle().invokeExact();
             if (!serverStarted) {
-                String fieldName = null;
+                Field placementField = null;
                 if (Level.OVERWORLD.equals(dimension)) {
-                    fieldName = "OVERWORLD";
+                    placementField = h.overworldField();
                 } else if (Level.NETHER.equals(dimension)) {
-                    fieldName = "NETHER";
+                    placementField = h.netherField();
                 } else if (Level.END.equals(dimension)) {
-                    fieldName = "END";
+                    placementField = h.endField();
                 }
-                if (fieldName != null) {
-                    Object placement = coordCls.getField(fieldName).get(null);
+                if (placementField != null) {
+                    Object placement = placementField.get(null);
                     if (placement != null) {
-                        Class<?> dbpCls = Class.forName("com.terraformersmc.biolith.impl.biome.DimensionBiomePlacement");
-                        Class<?> noiseCls = Class.forName("com.terraformersmc.biolith.impl.noise.OpenSimplexNoise2");
-                        Object noise = noiseCls.getConstructor(long.class).newInstance(seed);
+                        Object noise = h.noiseCtor().newInstance(seed);
+                        h.noiseField().set(placement, noise);
+                        h.randField().set(placement, new java.util.Random(seed));
 
-                        Field noiseField = dbpCls.getDeclaredField("replacementNoise");
-                        noiseField.setAccessible(true);
-                        noiseField.set(placement, noise);
-
-                        Field randField = dbpCls.getDeclaredField("seedRandom");
-                        randField.setAccessible(true);
-                        randField.set(placement, new java.util.Random(seed));
-
-                        Field seedletsField = dbpCls.getDeclaredField("seedlets");
-                        seedletsField.setAccessible(true);
-                        int[] seedlets = (int[]) seedletsField.get(placement);
+                        int[] seedlets = (int[]) h.seedletsField().get(placement);
                         if (seedlets != null && seedlets.length >= 8) {
                             for (int i = 0; i < 8; i++) {
                                 seedlets[i] = (int) ((seed >> (i * 8)) & 255L);
                             }
                         }
 
-                        for (String reqFieldName : new String[]{"replacementRequests", "subBiomeRequests"}) {
-                            Field reqField = dbpCls.getDeclaredField(reqFieldName);
-                            reqField.setAccessible(true);
+                        Method cachedComplete = null;
+                        Class<?> cachedReqClass = null;
+                        for (Field reqField : new Field[]{h.replacementReqField(), h.subBiomeReqField()}) {
                             Map<?, ?> reqMap = (Map<?, ?>) reqField.get(placement);
                             if (reqMap != null) {
                                 for (Object reqSet : reqMap.values()) {
                                     if (reqSet != null) {
-                                        Method complete = reqSet.getClass().getDeclaredMethod("complete", HolderGetter.class);
-                                        complete.setAccessible(true);
-                                        complete.invoke(reqSet, biomeRegistry);
+                                        Class<?> cls = reqSet.getClass();
+                                        if (cls != cachedReqClass) {
+                                            cachedComplete = cls.getDeclaredMethod("complete", HolderGetter.class);
+                                            cachedComplete.setAccessible(true);
+                                            cachedReqClass = cls;
+                                        }
+                                        cachedComplete.invoke(reqSet, biomeRegistry);
                                     }
                                 }
                             }
@@ -447,8 +563,6 @@ public final class SeedGenBiomeInitHelper {
             } catch (NoSuchMethodException ignored) {
                 // Not a MultiNoiseBiomeSource
             }
-        } catch (ClassNotFoundException ignored) {
-            // Biolith not installed
         } catch (Throwable t) {
             if (isSeedGenEnabled()) {
                 LOGGER.warn("[OalgoCraft] Biolith client biome init failed for {}: {}", dimension.identifier(), t.toString());

@@ -2,6 +2,7 @@ package com.oalgocraft.client.mixin;
 
 import com.oalgocraft.client.OalgoCraftClient;
 import com.oalgocraft.client.render.OalgoLoadingScreenStyle;
+import com.oalgocraft.client.util.PotatoMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -56,6 +57,15 @@ public abstract class OalgoLoadingOverlayMixin {
 
     @Shadow
     private float currentProgress;
+
+    @Unique
+    private boolean oalgocraft$resourcesChecked;
+
+    @Unique
+    private boolean oalgocraft$hasLogo;
+
+    @Unique
+    private boolean oalgocraft$hasParallaxTextures;
 
     @Shadow
     protected abstract float fadeOutAnim();
@@ -115,7 +125,7 @@ public abstract class OalgoLoadingOverlayMixin {
         int logoY = (int) (height * 0.36) - logoHeight / 2;
         int whiteTint = ARGB.white(contentAlpha);
 
-        boolean hasLogo = oalgocraft$hasResource(OALGO$LOGO);
+        boolean hasLogo = oalgocraft$hasLogoCached();
         if (hasLogo) {
             graphics.blit(
                     GuiPipeline.TEXTURED,
@@ -187,9 +197,7 @@ public abstract class OalgoLoadingOverlayMixin {
                 OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.OBSIDIAN_TOP, alpha),
                 OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.OBSIDIAN_BOTTOM, alpha));
 
-        if (oalgocraft$hasResource(OALGO$SKY)
-                && oalgocraft$hasResource(OALGO$FAR)
-                && oalgocraft$hasResource(OALGO$NEAR)) {
+        if (!PotatoMode.isEnabled() && oalgocraft$hasParallaxCached()) {
             double elapsedMs = (System.nanoTime() - OALGO$START_NANOS) * 1.0e-6;
             int tint = ARGB.white(alpha);
             oalgocraft$drawParallaxLayer(graphics, OALGO$SKY, 1920, 0.0, elapsedMs, width, height, tint);
@@ -280,6 +288,30 @@ public abstract class OalgoLoadingOverlayMixin {
                 OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.GOLD_PERCENT, alpha),
                 OalgoLoadingScreenStyle.withAlpha(OalgoLoadingScreenStyle.PIXEL_SHADOW, alpha * 0.80F),
                 graphics::fill);
+    }
+
+    @Unique
+    private void oalgocraft$ensureResourcesChecked() {
+        if (!this.oalgocraft$resourcesChecked) {
+            this.oalgocraft$hasLogo = oalgocraft$hasResource(OALGO$LOGO);
+            this.oalgocraft$hasParallaxTextures = !PotatoMode.isEnabled()
+                    && oalgocraft$hasResource(OALGO$SKY)
+                    && oalgocraft$hasResource(OALGO$FAR)
+                    && oalgocraft$hasResource(OALGO$NEAR);
+            this.oalgocraft$resourcesChecked = true;
+        }
+    }
+
+    @Unique
+    private boolean oalgocraft$hasLogoCached() {
+        oalgocraft$ensureResourcesChecked();
+        return this.oalgocraft$hasLogo;
+    }
+
+    @Unique
+    private boolean oalgocraft$hasParallaxCached() {
+        oalgocraft$ensureResourcesChecked();
+        return this.oalgocraft$hasParallaxTextures;
     }
 
     @Unique

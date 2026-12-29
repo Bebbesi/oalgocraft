@@ -1,6 +1,7 @@
 package com.oalgocraft.client.mixin;
 
 import com.oalgocraft.client.adastra.AdAstraParticles;
+import com.oalgocraft.client.util.PotatoMode;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.particle.Particle;
 import net.minecraft.core.particles.ParticleOptions;
@@ -18,6 +19,10 @@ abstract class AdAstraParticlesMixin {
     private void oalgocraft$makeParticle(ParticleOptions options, ClientLevel level, double x, double y, double z,
                                          double xSpeed, double ySpeed, double zSpeed, RandomSource random,
                                          CallbackInfoReturnable<Particle> result) {
+        if (PotatoMode.isEnabled()) {
+            result.setReturnValue(null);
+            return;
+        }
         result.setReturnValue(AdAstraParticles.create(options, level, x, y, z, xSpeed, ySpeed, zSpeed, random));
     }
 }
