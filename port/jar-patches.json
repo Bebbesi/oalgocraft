@@ -15488,6 +15488,23 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_6_26_4.py",
+      "jars": [
+        "EnderIO-Suite-26.4.jar",
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "oritech-2.0.0-exp18.jar",
+        "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
