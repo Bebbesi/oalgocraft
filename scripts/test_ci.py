@@ -7,11 +7,13 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import audit_log  # noqa: E402
 import check_ore_tags  # noqa: E402
+import check_quest_content  # noqa: E402
 import ci_checks  # noqa: E402
 import ci_coverage as cov  # noqa: E402
 import ci_generated as gen  # noqa: E402
 import ci_registry as reg  # noqa: E402
 import check_deps as deps  # noqa: E402
+import gen_unify  # noqa: E402
 import validate_ages  # noqa: E402
 
 
@@ -667,6 +669,193 @@ class ValidatorHardeningTests(unittest.TestCase):
             self.assertEqual(len(entries), 1, f"Missing jar-patches entry for {script_name}")
             self.assertEqual(entries[0]["jars"], ["Create-Suite-26.4.jar"])
             self.assertTrue((root / "port" / "tools" / script_name).is_file())
+
+    def test_check_quest_content_validates_italian_fields_and_codex_sources(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            ages_json = root / "ages.json"
+            ages_json.write_text(
+                json.dumps({
+                    "fallback_age": 16,
+                    "namespaces": {"minecraft": 1, "demo": 10},
+                    "items": {"minecraft:stone": 1, "demo:late_gem": 10},
+                    "patterns": [],
+                    "tags": {},
+                    "exempt_items": [],
+                }),
+                encoding="utf-8",
+            )
+            resolver = check_quest_content.AgeResolver(ages_json=ages_json, item_ages=root / "missing.tsv")
+
+            # Minimal Index with no external files required.
+            idx = object.__new__(check_quest_content.Index)
+            idx.contract = {}
+            idx.items = {"minecraft:stone", "minecraft:oak_log"}
+            idx.kubejs_manifest = set()
+            idx.entities = set()
+            idx.dimensions = {"minecraft:overworld"}
+            idx.biomes = set()
+            idx.blocks = set()
+            idx.structures = set()
+            idx.advancements = set()
+            idx.missing_dumps = []
+
+            bad_chapters = {
+                1: {
+                    "age": 1,
+                    "chapter_title": "Age 1: Primitive",
+                    "chapter_title_it": "Età 1: Primitiva & Rotto",
+                    "chapter_subtitle": "Start",
+                    "chapter_subtitle_it": "Inizio & Rotto",
+                    "quests": [
+                        {
+                            "key": "a01_start",
+                            "title": "Welcome",
+                            "title_it": "   ",
+                            "description": ["Line one.", "Line two."],
+                            "description_it": ["Linea uno.", ""],
+                            "category": "milestone",
+                            "mandatory": True,
+                            "icon": "minecraft:stone",
+                            "depends_on": [],
+                            "tasks": [{"type": "checkmark", "title": "Begin", "title_it": "Inizia & Ora"}],
+                            "rewards": [{"type": "xp", "amount": 5}],
+                        },
+                        {
+                            "key": "a01_complete",
+                            "title": "Done",
+                            "title_it": "Fatto",
+                            "description": ["All done.", "Move on."],
+                            "description_it": ["Fatto tutto.", "Avanti."],
+                            "category": "milestone",
+                            "mandatory": True,
+                            "icon": "minecraft:stone",
+                            "depends_on": ["a01_start"],
+                            "tasks": [{"type": "item", "item": "minecraft:stone", "count": 1}],
+                            "rewards": [{"type": "xp", "amount": 10}],
+                        },
+                    ],
+                }
+            }
+            errs, _, _ = check_quest_content.validate(bad_chapters, idx, resolver, allow_missing_ages=True)
+            joined = "\n".join(errs)
+            self.assertIn("chapter_title_it", joined)
+            self.assertIn("chapter_subtitle_it", joined)
+            self.assertIn("'title_it' must be a non-empty string", joined)
+            self.assertIn("'description_it' must be a list of 2-4 non-empty strings", joined)
+            self.assertIn("bare '&'", joined)
+
+            # check_codex_sources catches over-age chapter icon, over-age task item, unknown dep, and later-Age dep.
+            codex_dir = root / "codex"
+            codex_dir.mkdir()
+            (codex_dir / "codex_01.json").write_text(
+                json.dumps({
+                    "age": 1,
+                    "chapters": [{
+                        "slug": "w_demo_0",
+                        "icon": "demo:late_gem",
+                        "quests": [
+                            {
+                                "key": "cx_a01_entry",
+                                "icon": "minecraft:stone",
+                                "depends_on": ["a01_start"],
+                                "tasks": [{"type": "checkmark"}],
+                            },
+                            {
+                                "key": "cx_bad_item",
+                                "icon": "minecraft:stone",
+                                "depends_on": ["cx_a01_entry", "cx_later_age", "cx_missing"],
+                                "tasks": [{"type": "item", "item": "demo:late_gem", "count": 1}],
+                            },
+                        ],
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            (codex_dir / "codex_10.json").write_text(
+                json.dumps({
+                    "age": 10,
+                    "chapters": [{
+                        "slug": "w_demo_0",
+                        "icon": "demo:late_gem",
+                        "quests": [{
+                            "key": "cx_later_age",
+                            "icon": "demo:late_gem",
+                            "depends_on": ["a10_start"],
+                            "tasks": [{"type": "item", "item": "demo:late_gem", "count": 1}],
+                        }],
+                    }],
+                }),
+                encoding="utf-8",
+            )
+            cerrs = check_quest_content.check_codex_sources(resolver, codex_dir=codex_dir)
+            cjoined = "\n".join(cerrs)
+            self.assertIn("chapter icon 'demo:late_gem'", cjoined)
+            self.assertIn("task item 'demo:late_gem'", cjoined)
+            self.assertIn("unknown codex key 'cx_missing'", cjoined)
+            self.assertIn("later-Age codex quest cx_later_age", cjoined)
+
+    def test_ci_coverage_committed_hashes_and_workflow_cache(self):
+        import hashlib
+        sample = ["ci/pinned.sha256", ".github/workflows/ci.yml"]
+        batched = cov.committed_hashes(sample)
+        self.assertEqual(set(batched), set(sample))
+        for rel in sample:
+            self.assertEqual(batched[rel], hashlib.sha256(cov.committed_bytes(rel)).hexdigest())
+        wf1 = cov._workflow_text()
+        wf2 = cov._workflow_text()
+        self.assertIs(wf1, wf2)
+
+    def test_audit_log_reads_nested_jarjar_metadata_and_loaded_flag(self):
+        with tempfile.TemporaryDirectory() as d:
+            mods_dir = Path(d) / "mods"
+            mods_dir.mkdir()
+            inner_buf = io.BytesIO()
+            with zipfile.ZipFile(inner_buf, "w") as izf:
+                izf.writestr("META-INF/neoforge.mods.toml", '[[mods]]\nmodId="inner_mod"\n')
+            outer = mods_dir / "Suite.jar"
+            with zipfile.ZipFile(outer, "w") as ozf:
+                ozf.writestr("META-INF/neoforge.mods.toml", '[[mods]]\nmodId="outer_mod"\n')
+                ozf.writestr(
+                    "META-INF/jarjar/metadata.json",
+                    json.dumps({"jars": [{"path": "META-INF/jarjar/inner-1.0.jar"}]}),
+                )
+                ozf.writestr("META-INF/jarjar/inner-1.0.jar", inner_buf.getvalue())
+
+            ids = audit_log.loaded_mod_ids(str(mods_dir))
+            self.assertIn("outer_mod", ids)
+            self.assertIn("inner_mod", ids)
+
+            log_path = Path(d) / "latest.log"
+            log_path.write_text(
+                "[Server/ERROR]: Parsing error loading recipe custom_mod:test: "
+                "Unknown registry key in ResourceKey[minecraft:root / minecraft:item]: absent_mod:foo\n",
+                encoding="utf-8",
+            )
+            loaded_txt = Path(d) / "loaded.txt"
+            loaded_txt.write_text("custom_mod\n", encoding="utf-8")
+            buf = io.StringIO()
+            with mock.patch.object(sys, "argv", ["audit_log.py", str(log_path), "--loaded", str(loaded_txt)]), \
+                    contextlib.redirect_stdout(buf):
+                audit_log.main()
+            self.assertIn("custom_mod", buf.getvalue())
+
+    def test_gen_unify_load_strips_hash_from_ages_json_tags(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            reg_dir = root / "_build" / "registry"
+            reg_dir.mkdir(parents=True)
+            (reg_dir / "item_ages.tsv").write_text("item\tage\nmod:ingot\t16\n", encoding="utf-8")
+            (reg_dir / "item_tags.tsv").write_text("item\ttags\nmod:ingot\tc:ingots/tin\n", encoding="utf-8")
+            ages_dir = root / "config" / "oalgocraft"
+            ages_dir.mkdir(parents=True)
+            (ages_dir / "ages.json").write_text(
+                json.dumps({"tags": {"#c:ingots/tin": 3}, "items": {}, "exempt_items": []}),
+                encoding="utf-8",
+            )
+            with mock.patch.object(gen_unify, "ROOT", root):
+                ages, _ = gen_unify.load(reg_dir)
+            self.assertEqual(ages["mod:ingot"], 3)
 
 
 if __name__ == "__main__":

@@ -48,7 +48,11 @@ try:
 except ImportError:
     _zstandard = None
 
-DEFAULT_WORLD = Path(r"C:\Users\ludov\Documents\OalgoCraft Server\world")
+DEFAULT_WORLD = (
+    Path(os.environ["OALGO_WORLD_DIR"])
+    if os.environ.get("OALGO_WORLD_DIR")
+    else Path.home() / "Documents" / "OalgoCraft Server" / "world"
+)
 REGION_RE = re.compile(r"^r\.(-?\d+)\.(-?\d+)\.mca$")
 
 # NBT tag IDs

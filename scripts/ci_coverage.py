@@ -435,21 +435,95 @@ def committed_bytes(rel):
     return subprocess.run(["git", "cat-file", "blob", f":{rel}"], cwd=ROOT, capture_output=True, check=True).stdout
 
 
+def committed_hashes(rels):
+    """Compute SHA-256 hex digests of multiple index blobs in a single `git cat-file --batch` call."""
+    if not rels:
+        return {}
+    proc = subprocess.Popen(
+        ["git", "cat-file", "--batch"],
+        cwd=ROOT,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+    )
+    assert proc.stdin is not None and proc.stdout is not None
+    payload = "".join(f":{rel}\n" for rel in rels).encode("utf-8")
+    out = {}
+
+    def _feed():
+        try:
+            proc.stdin.write(payload)
+            proc.stdin.close()
+        except OSError:
+            pass
+
+    import threading
+    feeder = threading.Thread(target=_feed, daemon=True)
+    feeder.start()
+    try:
+        for rel in rels:
+            header = proc.stdout.readline()
+            if not header:
+                break
+            line = header.decode("utf-8", "replace").strip()
+            if line.endswith(" missing"):
+                continue
+            parts = line.rsplit(" ", 2)
+            if len(parts) != 3 or not parts[2].isdigit():
+                raise Bad(f"unexpected git cat-file --batch header: {line!r}")
+            remaining = int(parts[2])
+            h = hashlib.sha256()
+            while remaining > 0:
+                chunk = proc.stdout.read(min(65536, remaining))
+                if not chunk:
+                    raise Bad(f"truncated git cat-file --batch stream for {rel}")
+                h.update(chunk)
+                remaining -= len(chunk)
+            proc.stdout.read(1)  # trailing LF delimiter after object body
+            out[rel] = h.hexdigest()
+    finally:
+        feeder.join(timeout=30)
+        proc.stdout.close()
+        rc = proc.wait()
+    if rc != 0:
+        raise Bad(f"git cat-file --batch exited with {rc}")
+    return out
+
+
+_PINNED_CACHE = None
+_COMMITTED_HASH_CACHE = None
+
+
 def check_pinned(path):
     rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-    want = pinned().get(rel)
+    table = _PINNED_CACHE if _PINNED_CACHE is not None else pinned()
+    want = table.get(rel)
     if not want:
         raise Bad("third-party binary without a hash in ci/pinned.sha256 (add it after checking the file)")
-    if hashlib.sha256(committed_bytes(rel)).hexdigest() != want:
+    got = _COMMITTED_HASH_CACHE.get(rel) if _COMMITTED_HASH_CACHE is not None else None
+    if got is None:
+        got = hashlib.sha256(committed_bytes(rel)).hexdigest()
+    if got != want:
         raise Bad("changed: does not match its hash in ci/pinned.sha256")
 
 
 # --- rules ------------------------------------------------------------------------------------------------------------
 
+_WORKFLOW_CACHE = (None, None)
+
+
+def _workflow_text():
+    global _WORKFLOW_CACHE
+    st = os.stat(WORKFLOW)
+    key = (WORKFLOW, st.st_mtime_ns, st.st_size)
+    if _WORKFLOW_CACHE[0] != key:
+        with open(WORKFLOW, encoding="utf-8") as fh:
+            _WORKFLOW_CACHE = (key, fh.read())
+    return _WORKFLOW_CACHE[1]
+
+
 def in_workflow(*needles):
     def check(path):
-        with open(WORKFLOW, encoding="utf-8") as fh:
-            wf = fh.read()
+        wf = _workflow_text()
         for n in needles:
             if n not in wf:
                 raise Bad(f"CI step '{n}' that checks this file is missing from ci.yml")
@@ -568,11 +642,14 @@ def pin(paths):
 
 
 def main():
+    global _PINNED_CACHE, _COMMITTED_HASH_CACHE
     if sys.argv[1:2] == ["--pin"]:
         pin(sys.argv[2:])
         return 0
     files = subprocess.run(["git", "-c", "core.quotepath=false", "ls-files"], cwd=ROOT, capture_output=True,
                            encoding="utf-8", check=True).stdout.splitlines()
+    matched = []
+    pinned_rels = []
     errors, counts = [], {}
     for rel in files:
         pattern, check = rule_for(rel)
@@ -580,12 +657,23 @@ def main():
             errors.append(f"{rel}: no CI check covers this kind of file (add a rule to scripts/ci_coverage.py)")
             continue
         counts[pattern] = counts.get(pattern, 0) + 1
-        try:
-            check(os.path.join(ROOT, rel))
-        except (Bad, ValueError, SyntaxError, tomllib.TOMLDecodeError, configparser.Error, ET.ParseError,
-                zlib.error, struct.error, EOFError, OSError) as e:
-            errors.append(f"{rel}: {e}")
-    stale = set(pinned()) - set(files)
+        matched.append((rel, check))
+        if check is check_pinned:
+            pinned_rels.append(rel)
+    pinned_table = pinned()
+    _PINNED_CACHE = pinned_table
+    try:
+        _COMMITTED_HASH_CACHE = committed_hashes(pinned_rels) if pinned_rels else {}
+        for rel, check in matched:
+            try:
+                check(os.path.join(ROOT, rel))
+            except (Bad, ValueError, SyntaxError, tomllib.TOMLDecodeError, configparser.Error, ET.ParseError,
+                    zlib.error, struct.error, EOFError, OSError) as e:
+                errors.append(f"{rel}: {e}")
+    finally:
+        _PINNED_CACHE = None
+        _COMMITTED_HASH_CACHE = None
+    stale = set(pinned_table) - set(files)
     errors += [f"ci/pinned.sha256: {n} is not tracked any more" for n in sorted(stale)]
     if "--list" in sys.argv:
         for pattern, n in sorted(counts.items(), key=lambda x: -x[1]):

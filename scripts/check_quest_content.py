@@ -973,6 +973,8 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                 errors.append(f"{fn}: missing top-level '{f}'")
         chk_text(data.get("chapter_title"), fn)
         chk_text(data.get("chapter_subtitle"), fn)
+        chk_text(data.get("chapter_title_it"), f"{fn}:chapter_title_it")
+        chk_text(data.get("chapter_subtitle_it"), f"{fn}:chapter_subtitle_it")
         if isinstance(data.get("icon"), str):
             chk_item(data["icon"], f"{fn}:icon", n, "icon")
         tables = data.get("reward_tables", {}) or {}
@@ -1017,20 +1019,21 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
             else:
                 for s in desc:
                     chk_text(s, ctx)
-            for opt in ("title_it",):
-                if opt in q:
-                    chk_text(q[opt], ctx)
+            if "title_it" in q:
+                if not isinstance(q["title_it"], str) or not q["title_it"].strip():
+                    errors.append(f"{ctx}: 'title_it' must be a non-empty string when present")
+                else:
+                    chk_text(q["title_it"], ctx)
             if "description_it" in q:
                 d2 = q["description_it"]
-                if not isinstance(d2, list) or not 2 <= len(d2) <= 4:
-                    errors.append(f"{ctx}: 'description_it' must be a list of 2-4 strings when present")
+                if not isinstance(d2, list) or not 2 <= len(d2) <= 4 or any(not isinstance(s, str) or not s.strip() for s in d2):
+                    errors.append(f"{ctx}: 'description_it' must be a list of 2-4 non-empty strings when present")
                 else:
                     for s in d2:
                         chk_text(s, ctx)
-                        if isinstance(s, str):
-                            m_rt = EN_RECIPE_TYPE_IT.search(s)
-                            if m_rt:
-                                errors.append(f"{ctx}: untranslated English recipe type '({m_rt.group(1)})' in description_it")
+                        m_rt = EN_RECIPE_TYPE_IT.search(s)
+                        if m_rt:
+                            errors.append(f"{ctx}: untranslated English recipe type '({m_rt.group(1)})' in description_it")
             if q.get("category") not in ALLOWED_CATEGORIES:
                 errors.append(f"{ctx}: invalid category {q.get('category')!r}")
             if not isinstance(q.get("mandatory"), bool):
@@ -1054,6 +1057,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                     errors.append(f"{tctx}: unknown task type {tt!r}")
                     continue
                 chk_text(t.get("title"), tctx)
+                chk_text(t.get("title_it"), tctx)
                 if tt == "item":
                     chk_item(t.get("item"), tctx, n, "task")
                     if not isinstance(t.get("count", 1), int) or t.get("count", 1) < 1:
@@ -1250,6 +1254,66 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
     return errors, warnings, stats
 
 
+def check_codex_sources(resolver: AgeResolver, codex_dir: Path | None = None) -> list[str]:
+    """Validate quests/codex/codex_01..16.json for over-age items/icons and broken or later-Age dependencies."""
+    cdir = codex_dir if codex_dir is not None else (ROOT / "quests" / "codex")
+    if not cdir.is_dir():
+        return []
+    errs: list[str] = []
+    all_keys: dict[str, tuple[int, dict[str, Any]]] = {}
+    main_starts = {f"a{n:02d}_start" for n in range(1, 17)}
+    for p in sorted(cdir.glob("codex_*.json")):
+        try:
+            doc = json.loads(p.read_text(encoding="utf-8"))
+        except Exception as exc:  # noqa: BLE001
+            errs.append(f"{p.name}: invalid JSON ({exc})")
+            continue
+        age = doc.get("age")
+        if not isinstance(age, int) or not 1 <= age <= 16:
+            errs.append(f"{p.name}: invalid age {age!r}")
+            continue
+        for ch in doc.get("chapters", []):
+            if resolver.populated:
+                ch_icon = ch.get("icon")
+                if isinstance(ch_icon, str) and ":" in ch_icon:
+                    ra, src = resolver.resolve(ch_icon)
+                    if src != "fallback" and ra > age:
+                        errs.append(
+                            f"{p.name}:{ch.get('slug', '?')}: chapter icon '{ch_icon}' resolves to Age {ra} ({src}) > chapter Age {age}"
+                        )
+            for q in ch.get("quests", []):
+                qk = q.get("key")
+                if not isinstance(qk, str):
+                    errs.append(f"{p.name}: codex quest missing string key")
+                    continue
+                if qk in all_keys:
+                    errs.append(f"{p.name}: duplicate codex key {qk}")
+                all_keys[qk] = (age, q)
+                if resolver.populated:
+                    ic = q.get("icon")
+                    if isinstance(ic, str) and ":" in ic:
+                        ra, src = resolver.resolve(ic)
+                        if src != "fallback" and ra > age:
+                            errs.append(f"{p.name}:{qk}: icon '{ic}' resolves to Age {ra} ({src}) > chapter Age {age}")
+                    for t in q.get("tasks", []):
+                        if t.get("type") == "item" and isinstance(t.get("item"), str):
+                            ra, src = resolver.resolve(t["item"])
+                            if src != "fallback" and ra > age:
+                                errs.append(
+                                    f"{p.name}:{qk}: task item '{t['item']}' resolves to Age {ra} ({src}) > chapter Age {age}"
+                                )
+    for qk, (age, q) in all_keys.items():
+        for dep in q.get("depends_on", []):
+            if dep in main_starts:
+                if int(dep[1:3]) != age:
+                    errs.append(f"codex:{qk}: depends on wrong Age entry {dep} (chapter Age {age})")
+            elif dep not in all_keys:
+                errs.append(f"codex:{qk}: depends on unknown codex key {dep!r}")
+            elif all_keys[dep][0] > age:
+                errs.append(f"codex:{qk} (Age {age}): depends on later-Age codex quest {dep} (Age {all_keys[dep][0]})")
+    return errs
+
+
 def validate_lang_files() -> list[str]:
     """Reject FTB text-parser hazards and check EN/IT key parity in generated FTB Quests lang files."""
     lang_root = ROOT / "config" / "ftbquests" / "quests" / "lang"
@@ -1309,6 +1373,7 @@ def main(argv: list[str] | None = None) -> int:
     errors += e2
     errors += check_generated_chapters()
     errors += check_content_parity(chapters)
+    errors += check_codex_sources(resolver)
     errors += validate_lang_files()
     print(f"Index: {len(idx.items)} native and source-registered items (custom manifest {len(idx.kubejs_manifest)}), "
           f"{len(idx.entities)} entities, {len(idx.dimensions)} dimensions, {len(idx.structures)} structures, "

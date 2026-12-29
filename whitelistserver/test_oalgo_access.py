@@ -513,8 +513,19 @@ class HttpServerTests(unittest.TestCase):
             headers={"Authorization": f"Bearer {token}", "If-None-Match": etag},
         )
         self.assertEqual(status, 200)
-        self.assertNotEqual(hdrs2.get("ETag"), etag)
+        etag2 = hdrs2.get("ETag")
+        self.assertNotEqual(etag2, etag)
         self.assertEqual(sorted(f["name"] for f in json.loads(body2)["files"]), ["good.jar", "second.jar"])
+
+        # A case-only rename with identical size & R2 ETag must still invalidate the /api/mods ETag.
+        self.fake_r2.items[-1] = ("Second.jar", 456, "2026-12-27T01:03:00Z", "etag-second")
+        status, hdrs3, body3 = self.request(
+            "GET", "/api/mods",
+            headers={"Authorization": f"Bearer {token}", "If-None-Match": etag2},
+        )
+        self.assertEqual(status, 200)
+        self.assertNotEqual(hdrs3.get("ETag"), etag2)
+        self.assertEqual([f["name"] for f in json.loads(body3)["files"]], ["good.jar", "Second.jar"])
 
     def test_upload_rejects_duplicate_sanitized_names_and_spool_disk_error(self):
         cookie, csrf, _ = self.admin_login_and_csrf()

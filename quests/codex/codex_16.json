@@ -1988,6 +1988,83 @@
       "cx_w_sophisticatedstorage_stack_upgrade_omega_tier"
      ],
      "icon": "sophisticatedbackpacks:stack_upgrade_omega_tier"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_infinite_control_circuit",
+     "age": 16,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:infinite_control_circuit",
+     "title": "Craft: Infinite Control Circuit",
+     "title_it": "Crea: Infinite Control Circuit",
+     "description": [
+      "Make Infinite Control Circuit (crafting).",
+      "From: Spectrum Alloy, Cosmic Control Circuit"
+     ],
+     "description_it": [
+      "Crea Infinite Control Circuit (fabbricazione).",
+      "Ingredienti: Spectrum Alloy, Cosmic Control Circuit"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "mekanism_extras:alloy_spectrum",
+      "mekanism_extras:cosmic_control_circuit"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:infinite_control_circuit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 36
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_cosmic_control_circuit"
+     ],
+     "icon": "mekanism_extras:infinite_control_circuit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_sophisticatedstorage_stack_upgrade_omega_tier",
+     "age": 16,
+     "ns": "sophisticatedstorage",
+     "item": "sophisticatedstorage:stack_upgrade_omega_tier",
+     "title": "Craft: Stack Upgrade Omega Tier (Sophisticated Storage)",
+     "title_it": "Crea: Stack Upgrade Omega Tier (Sophisticated Storage)",
+     "description": [
+      "Make Stack Upgrade Omega Tier (crafting).",
+      "From: Stack Upgrade Tier 5"
+     ],
+     "description_it": [
+      "Crea Stack Upgrade Omega Tier (fabbricazione).",
+      "Ingredienti: Stack Upgrade Tier 5"
+     ],
+     "depth": 26,
+     "ingredients": [
+      "sophisticatedstorage:stack_upgrade_tier_5"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "sophisticatedstorage:stack_upgrade_omega_tier",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 36
+      }
+     ],
+     "depends_on": [
+      "cx_w_sophisticatedstorage_stack_upgrade_tier_5"
+     ],
+     "icon": "sophisticatedstorage:stack_upgrade_omega_tier"
     }
    ]
   },

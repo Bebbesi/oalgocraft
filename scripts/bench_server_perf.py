@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Automated dedicated-server benchmark and GC/TPS profiling harness (KAY / Wave 2 ready).
+"""Automated dedicated-server benchmark and GC/TPS profiling harness (MC 26.4 / JDK 25 ready).
 
 Measures on a NeoForge 26.4 dedicated server without mutating server.properties, config/, mods/, or user_jvm_args.txt:
   - Boot time (wall-clock from launch to "Done (...)!" + world-load time reported by DedicatedServer)
@@ -17,8 +17,8 @@ Subcommands:
   self-test      Run built-in stdlib unit tests for all parsers and delta calculations.
 
 Examples:
-  python scripts/bench_server_perf.py run --server-dir O:\\oalgo_nm_qa\\server --label baseline --out before.json
-  python scripts/bench_server_perf.py run --server-dir O:\\oalgo_nm_qa\\server --label after --out after.json
+  python scripts/bench_server_perf.py run --server-dir /path/to/server --label baseline --out before.json
+  python scripts/bench_server_perf.py run --server-dir /path/to/server --label after --out after.json
   python scripts/bench_server_perf.py compare before.json after.json --format markdown
   python scripts/bench_server_perf.py parse-gc gc.log --include-rotated
   python scripts/bench_server_perf.py self-test
@@ -45,9 +45,13 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-# Default KAY QA server directory (falls back to repo-local _server/ when not present).
+# Default QA server directory (override via OALGO_BENCH_SERVER_DIR or --server-dir; falls back to repo-local _server/).
 ROOT = Path(__file__).resolve().parent.parent
-DEFAULT_KAY_SERVER_DIR = Path(r"O:\oalgo_nm_qa\server")
+DEFAULT_SERVER_DIR = (
+    Path(os.environ["OALGO_BENCH_SERVER_DIR"])
+    if os.environ.get("OALGO_BENCH_SERVER_DIR")
+    else ROOT / "_server"
+)
 DEFAULT_GC_LOG_OPTS = "time,uptime,level,tags:filecount=5,filesize=10M"
 
 # Regexes tuned against live NeoForge 26.4 / Temurin 25 logs (English dot and European comma locales).
@@ -1111,7 +1115,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = ap.add_subparsers(dest="cmd")
 
-    default_srv = str(DEFAULT_KAY_SERVER_DIR if DEFAULT_KAY_SERVER_DIR.is_dir() else ROOT / "_server")
+    default_srv = str(DEFAULT_SERVER_DIR if DEFAULT_SERVER_DIR.is_dir() else ROOT / "_server")
     p_run = sub.add_parser("run", help="Boot dedicated server and measure boot, reload, save-all, TPS/MSPT, and GC")
     p_run.add_argument("--server-dir", default=default_srv, help=f"Server directory (default: {default_srv})")
     p_run.add_argument("--label", default="", help="Run label (default: UTC timestamp)")

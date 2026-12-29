@@ -1360,9 +1360,11 @@ def _resolve_codex_icon(q: dict[str, Any], valid_items: set[str], ages_map: dict
 
 
 def load_codex():
-    files = sorted(OUT.glob("codex_*.json"))
-    return {json.loads(f.read_text(encoding="utf-8"))["age"]: json.loads(f.read_text(encoding="utf-8"))["chapters"]
-            for f in files}
+    out = {}
+    for f in sorted(OUT.glob("codex_*.json")):
+        data = json.loads(f.read_text(encoding="utf-8"))
+        out[data["age"]] = data["chapters"]
+    return out
 
 
 def emit(main_ids: dict[str, int], chapter_dir: Path, item_ages_override: Path | None = None):
@@ -1729,6 +1731,185 @@ def unify_codex():
     return 0
 
 
+def _reage_over_age_items(codex: dict[int, list[dict[str, Any]]], ages_map: dict[str, int]) -> tuple[int, int]:
+    """Relocate Codex workshop/resources quests whose item Age (or dependency Age) exceeds their chapter Age.
+
+    Preserves quest keys and chapter entry invariants while ensuring `emit()` never silently drops valid quests
+    after `config/oalgocraft/ages.json` raises an item's Age. Returns `(moved_count, dropped_chapters)`.
+    """
+    orig_age: dict[str, int] = {}
+    target_age: dict[str, int] = {}
+    entry_keys: set[str] = set()
+    by_key: dict[str, dict[str, Any]] = {}
+    for age, chapters in codex.items():
+        for ch in chapters:
+            for q in ch["quests"]:
+                k = q["key"]
+                by_key[k] = q
+                if q["kind"] == "entry":
+                    entry_keys.add(k)
+                    continue
+                orig_age[k] = age
+                t_age = age
+                item_id = q.get("item")
+                if not item_id:
+                    for t in q.get("tasks", []):
+                        if t.get("type") == "item" and t.get("item"):
+                            item_id = t["item"]
+                            break
+                if item_id and item_id in ages_map and ages_map[item_id] > t_age:
+                    t_age = min(16, ages_map[item_id])
+                target_age[k] = t_age
+
+    # Transitive closure: if quest B depends on quest A and A moved to a later Age, raise B too.
+    changed = True
+    while changed:
+        changed = False
+        for k, q in by_key.items():
+            if k in entry_keys:
+                continue
+            for dep in q.get("depends_on", []):
+                if dep in target_age and target_age[dep] > target_age[k]:
+                    target_age[k] = target_age[dep]
+                    changed = True
+
+    moved_keys = {k for k, a in target_age.items() if a > orig_age[k]}
+    if not moved_keys:
+        return 0, 0
+
+    relocated: dict[int, list[dict[str, Any]]] = defaultdict(list)
+    dropped_chapters = 0
+    for age in sorted(codex):
+        keep_chapters = []
+        for ch in codex[age]:
+            kept_qs = []
+            for q in ch["quests"]:
+                if q["key"] in moved_keys:
+                    new_age = target_age[q["key"]]
+                    q["age"] = new_age
+                    if q["kind"] == "workshop":
+                        q["rewards"] = [{"type": "xp", "amount": 4 + 2 * new_age}]
+                    elif q["kind"] == "resources":
+                        q["rewards"] = [{"type": "xp", "amount": 5 + 2 * new_age}]
+                    relocated[new_age].append(q)
+                else:
+                    kept_qs.append(q)
+            if not any(q["kind"] != "entry" for q in kept_qs):
+                dropped_chapters += 1
+                continue
+            ch["quests"] = kept_qs
+            ch_icon = ch.get("icon", "")
+            if ch_icon in ages_map and ages_map[ch_icon] > age:
+                safe_icon = next(
+                    (q.get("item") for q in kept_qs
+                     if q["kind"] != "entry" and q.get("item") and ages_map.get(q["item"], 99) <= age),
+                    "minecraft:book",
+                )
+                ch["icon"] = safe_icon
+                for q in kept_qs:
+                    if q["kind"] == "entry":
+                        q["icon"] = safe_icon
+            keep_chapters.append(ch)
+        codex[age] = keep_chapters
+
+    mod_names = mod_display_names()
+    for new_age, qs in sorted(relocated.items()):
+        chapters = codex.setdefault(new_age, [])
+        res_qs = [q for q in qs if q["kind"] == "resources"]
+        work_qs = [q for q in qs if q["kind"] == "workshop"]
+        other_qs = [q for q in qs if q["kind"] not in ("resources", "workshop")]
+
+        def _append_to_chapter(ch: dict[str, Any], batch: list[dict[str, Any]]) -> None:
+            root_key = next((x["key"] for x in ch["quests"] if x["kind"] == "entry"), f"a{new_age:02d}_start")
+            existing = {x["key"] for x in ch["quests"]}
+            for q in sorted(batch, key=lambda x: (x.get("depth", 0), x["key"])):
+                if q["key"] in existing:
+                    continue
+                valid_deps = [
+                    d for d in q.get("depends_on", [])
+                    if d not in entry_keys and d in target_age and target_age[d] <= new_age
+                ]
+                q["depends_on"] = valid_deps[:MAX_DEPS] or [root_key]
+                ch["quests"].append(q)
+                existing.add(q["key"])
+
+        if res_qs:
+            rch = next((c for c in chapters if c.get("slug", "").startswith("resources_")), None)
+            if rch is None:
+                rch = kind_chapters("resources", res_qs, age=new_age)[0]
+                wire(new_age, rch, {})
+                chapters.append(rch)
+            else:
+                _append_to_chapter(rch, res_qs)
+
+        if work_qs:
+            by_ns: dict[str, list[dict[str, Any]]] = defaultdict(list)
+            for q in work_qs:
+                by_ns[q.get("ns") or q.get("item", "").split(":", 1)[0]].append(q)
+            misc_batch: list[dict[str, Any]] = []
+            for ns, batch in sorted(by_ns.items()):
+                existing_ns = next((c for c in chapters if c.get("slug", "").startswith(f"w_{ns}_")), None)
+                if existing_ns is not None:
+                    _append_to_chapter(existing_ns, batch)
+                elif len(batch) >= OWN_CHAPTER_MIN:
+                    lst = sorted(batch, key=lambda q: (q.get("depth", 0), q["key"]))
+                    name = mod_names.get(ns, ns)
+                    new_ch = {
+                        "slug": f"w_{ns}_0",
+                        "title": f"Workshop: {name}",
+                        "title_it": f"Officina: {name}",
+                        "icon": lst[-1].get("item", "minecraft:book"),
+                        "quests": [],
+                    }
+                    wire(new_age, new_ch, {})
+                    _append_to_chapter(new_ch, lst)
+                    chapters.append(new_ch)
+                else:
+                    misc_batch.extend(batch)
+            if misc_batch:
+                mch = next((c for c in chapters if c.get("slug", "").startswith("w_misc_")), None)
+                if mch is None:
+                    lst = sorted(misc_batch, key=lambda q: (q.get("ns", ""), q.get("depth", 0), q["key"]))
+                    mch = {
+                        "slug": "w_misc_1",
+                        "title": "Workshop: Miscellany 1",
+                        "title_it": "Officina: Varie 1",
+                        "icon": lst[0].get("item", "minecraft:book"),
+                        "quests": [],
+                    }
+                    wire(new_age, mch, {})
+                    _append_to_chapter(mch, lst)
+                    chapters.append(mch)
+                else:
+                    _append_to_chapter(mch, misc_batch)
+
+        if other_qs:
+            for q in other_qs:
+                kind = q["kind"]
+                kch = next((c for c in chapters if c.get("slug", "").startswith(f"{kind}_")), None)
+                if kch is None:
+                    kch = kind_chapters(kind, [q], age=new_age)[0]
+                    wire(new_age, kch, {})
+                    chapters.append(kch)
+                else:
+                    _append_to_chapter(kch, [q])
+
+    return len(moved_keys), dropped_chapters
+
+
+def reage_items() -> int:
+    """Move over-age Codex workshop/resources quests to their actual ages.json Age in-place."""
+    codex = load_codex()
+    if not codex:
+        raise SystemExit("no quests/codex/codex_*.json found to reage")
+    _, ages_map, _, _, _ = _registry_sets()
+    moved, dropped = _reage_over_age_items(codex, ages_map)
+    if moved or dropped:
+        write_codex(codex)
+    print(f"Codex reage-items: moved={moved}, dropped_chapters={dropped}")
+    return 0
+
+
 def polish_codex():
     """Polish existing quests/codex/codex_01..16.json in-place:
     1. Fix misclassified bosses (Chaos Guardian, Cataclysm/Aquamirae/LegendaryMonsters/Bloxys) & move Overgrown Colossus -> Age 9.
@@ -1915,8 +2096,10 @@ def polish_codex():
                     q["depends_on"] = [root_key]
                     bch["quests"].append(q)
 
+    moved_items, dropped_chapters = _reage_over_age_items(codex, ages_map)
     write_codex(codex)
-    print(f"Codex polish: bosses={bosses_fixed}, moved={moved_entities}, pruned={pruned}, icons={icons_fixed}, "
+    print(f"Codex polish: bosses={bosses_fixed}, moved={moved_entities}, reaged_items={moved_items}, "
+          f"dropped_chapters={dropped_chapters}, pruned={pruned}, icons={icons_fixed}, "
           f"machine/unpack={gated}, descriptions={stations_fixed}, titles={titles_localized}")
     return 0
 
@@ -1924,6 +2107,8 @@ def polish_codex():
 def main():
     if "--reage-landmarks" in sys.argv[1:]:
         return reage_landmarks()
+    if "--reage-items" in sys.argv[1:]:
+        return reage_items()
     if "--unify" in sys.argv[1:]:
         return unify_codex()
     if "--polish" in sys.argv[1:] or not (REG / "names_en_us.json").is_file():

@@ -9,6 +9,8 @@ only refers to mods that are not in the pack, so nothing in the game can use it.
 """
 import argparse
 import collections
+import io
+import json
 import os
 import re
 import zipfile
@@ -16,27 +18,48 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def loaded_mod_ids():
+def _scan_mod_ids_zip(zf, ids, depth=0):
+    names = zf.namelist()
+    name_set = set(names)
+    if "META-INF/neoforge.mods.toml" in name_set:
+        toml = zf.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace")
+        ids.update(re.findall(r'(?m)^\s*modId\s*=\s*"([^"]+)"', toml))
+    if depth >= 2:
+        return
+    nested_paths = []
+    if "META-INF/jarjar/metadata.json" in name_set:
+        try:
+            jj = json.loads(zf.read("META-INF/jarjar/metadata.json").decode("utf-8", "replace"))
+            if isinstance(jj, dict):
+                nested_paths = [
+                    e["path"] for e in jj.get("jars", [])
+                    if isinstance(e, dict) and isinstance(e.get("path"), str) and e["path"] in name_set
+                ]
+        except (ValueError, UnicodeDecodeError):
+            pass
+    else:
+        nested_paths = [n for n in names if n.startswith("META-INF/jarjar/") and n.endswith(".jar")]
+    for n in nested_paths:
+        try:
+            with zipfile.ZipFile(io.BytesIO(zf.read(n))) as nz:
+                _scan_mod_ids_zip(nz, ids, depth + 1)
+        except (zipfile.BadZipFile, OSError, KeyError):
+            pass
+
+
+def loaded_mod_ids(mods_dir=None):
     """Mod ids declared by the jars in mods/ (neoforge.mods.toml), plus minecraft/neoforge/c."""
     ids = {"minecraft", "neoforge", "c", "forge", "common"}
-    for f in os.listdir(os.path.join(ROOT, "mods")):
+    folder = mods_dir if mods_dir is not None else os.path.join(ROOT, "mods")
+    if not os.path.isdir(folder):
+        return ids
+    for f in os.listdir(folder):
         if not f.endswith(".jar"):
             continue
         try:
-            with zipfile.ZipFile(os.path.join(ROOT, "mods", f)) as z:
-                stack = [z]
-                while stack:
-                    zz = stack.pop()
-                    for n in zz.namelist():
-                        if n == "META-INF/neoforge.mods.toml":
-                            ids.update(re.findall(r'(?m)^\s*modId\s*=\s*"([^"]+)"', zz.read(n).decode("utf-8", "replace")))
-                        elif n.startswith("META-INF/jarjar/") and n.endswith(".jar"):
-                            import io
-                            try:
-                                stack.append(zipfile.ZipFile(io.BytesIO(zz.read(n))))
-                            except zipfile.BadZipFile:
-                                pass
-        except zipfile.BadZipFile:
+            with zipfile.ZipFile(os.path.join(folder, f)) as z:
+                _scan_mod_ids_zip(z, ids)
+        except (zipfile.BadZipFile, OSError):
             pass
     return ids
 
@@ -98,16 +121,28 @@ def analyze_lines(lines, mods, items):
     return groups
 
 
-def main():
+def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("log", nargs="?", default=os.path.join(ROOT, "_server", "logs", "latest.log"))
+    ap.add_argument("--loaded", help="optional text file of loaded mod IDs (one per line)")
     ap.add_argument("--show", help="print every line of this group")
     ap.add_argument("--strict", action="store_true", help="exit 1 if any REVIEW group is non-empty")
-    a = ap.parse_args()
-    mods = loaded_mod_ids() if os.path.isdir(os.path.join(ROOT, "mods")) else {"minecraft", "neoforge", "c", "forge", "common"}
+    a = ap.parse_args(argv)
+    if a.loaded:
+        with open(a.loaded, encoding="utf-8", errors="replace") as fh:
+            mods = {"minecraft", "neoforge", "c", "forge", "common"} | {
+                tok.strip() for tok in fh.read().split() if tok.strip()
+            }
+    else:
+        mods = loaded_mod_ids()
     reg = os.path.join(ROOT, "_build", "registry", "items.txt")   # written from /oalgocraft dump
-    items = set(open(reg, encoding="utf-8").read().split()) if os.path.exists(reg) else set()
-    lines = open(a.log, encoding="utf-8", errors="replace").read().splitlines()
+    if os.path.exists(reg):
+        with open(reg, encoding="utf-8") as fh:
+            items = set(fh.read().split())
+    else:
+        items = set()
+    with open(a.log, encoding="utf-8", errors="replace") as fh:
+        lines = fh.read().splitlines()
     groups = analyze_lines(lines, mods, items)
     has_review = False
     for key in sorted(groups, key=lambda k: (k[0], k[1] != "REVIEW", k[1])):

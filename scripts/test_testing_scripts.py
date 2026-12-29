@@ -17,10 +17,13 @@ SCRIPTS = Path(__file__).resolve().parent
 sys.path.insert(0, str(SCRIPTS))
 
 import au_client_measure  # noqa: E402
+import audit_server_world  # noqa: E402
 import bench_client  # noqa: E402
+import bench_server_perf  # noqa: E402
 import feature_test  # noqa: E402
 import package  # noqa: E402
 import profile_server  # noqa: E402
+import progression_test  # noqa: E402
 import rcon  # noqa: E402
 import server_loader  # noqa: E402
 
@@ -375,6 +378,55 @@ class BenchmarkHelperTests(unittest.TestCase):
                 self.assertIn("scripts/tool.py", names)
                 self.assertIn("README.md", names)
                 self.assertFalse(any("__pycache__" in n or n.endswith(".pyc") or "spark/tmp" in n for n in names))
+
+    def test_package_is_server_jar_shares_client_only_filtering_with_server_loader(self):
+        self.assertIs(package.CLIENT_ONLY_PREFIXES, server_loader.CLIENT_ONLY_PREFIXES)
+        for jar in (
+            "AmbientSounds-Suite-26.4.jar",
+            "ClientQoL-Suite-26.4.jar",
+            "ETF-EMF-Suite-26.4.jar",
+            "FancyMenu-Suite-26.4.jar",
+            "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+            "Sodium-Suite-26.4.jar",
+            "TR7ZW-Suite-26.4.jar",
+            "_oalgomind-1.0.0-mc26.4.jar",
+            "iris-neoforge-1.12.5+mc26.4.1.jar",
+            "libIPN-neoforge-26.4-6.10.0.jar",
+            "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
+            "oalgocraft-client-1.0.0-mc26.4.jar",
+            "oalgoneuraltex-1.0.0-mc26.4.jar",
+            "CrashAssistant-neoforge-26.4-1.11.15.jar",
+        ):
+            self.assertFalse(package.is_server_jar(jar), jar)
+        self.assertTrue(package.is_server_jar("Create-Suite-26.4.jar"))
+        self.assertFalse(
+            package.is_server_jar("CustomClientOnly.jar", {"CustomClientOnly.jar": {"server_side": "unsupported"}})
+        )
+
+    def test_progression_test_chapter_id_from_text_supports_json5_and_snbt(self):
+        self.assertEqual(
+            progression_test.chapter_id_from_text('{\n\t"id": "0123456789ABCDEF",\n\t"quests": []\n}\n'),
+            "0123456789ABCDEF",
+        )
+        self.assertEqual(
+            progression_test.chapter_id_from_text('{\n\tid: "FEDCBA9876543210"\n\tquests: []\n}\n'),
+            "FEDCBA9876543210",
+        )
+        with self.assertRaises(ValueError):
+            progression_test.chapter_id_from_text("{}")
+        ch1 = SCRIPTS.parent / "config" / "ftbquests" / "quests" / "chapters" / "01_primitive.json5"
+        if ch1.is_file():
+            cid = progression_test.chapter_id_from_text(ch1.read_text(encoding="utf-8"))
+            self.assertEqual(len(cid), 16)
+
+    def test_portable_default_server_and_world_paths(self):
+        if not os.environ.get("OALGO_WORLD_DIR"):
+            self.assertEqual(
+                audit_server_world.DEFAULT_WORLD,
+                Path.home() / "Documents" / "OalgoCraft Server" / "world",
+            )
+        if not os.environ.get("OALGO_BENCH_SERVER_DIR"):
+            self.assertEqual(bench_server_perf.DEFAULT_SERVER_DIR, bench_server_perf.ROOT / "_server")
 
 
 class BootLockTests(unittest.TestCase):

@@ -10661,7 +10661,7 @@
    "slug": "w_sophisticatedstorage_0",
    "title": "Workshop: Sophisticated Storage",
    "title_it": "Officina: Sophisticated Storage",
-   "icon": "sophisticatedstorage:stack_upgrade_omega_tier",
+   "icon": "sophisticatedstorage:chest",
    "quests": [
     {
      "kind": "entry",
@@ -10686,7 +10686,7 @@
      "depends_on": [
       "a08_start"
      ],
-     "icon": "sophisticatedstorage:stack_upgrade_omega_tier",
+     "icon": "sophisticatedstorage:chest",
      "depth": -1
     },
     {
@@ -12715,44 +12715,6 @@
       "cx_w_sophisticatedbackpacks_stack_upgrade_tier_4"
      ],
      "icon": "sophisticatedstorage:stack_upgrade_tier_5"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_sophisticatedstorage_stack_upgrade_omega_tier",
-     "age": 8,
-     "ns": "sophisticatedstorage",
-     "item": "sophisticatedstorage:stack_upgrade_omega_tier",
-     "title": "Craft: Stack Upgrade Omega Tier (Sophisticated Storage)",
-     "title_it": "Crea: Stack Upgrade Omega Tier (Sophisticated Storage)",
-     "description": [
-      "Make Stack Upgrade Omega Tier (crafting).",
-      "From: Stack Upgrade Tier 5"
-     ],
-     "description_it": [
-      "Crea Stack Upgrade Omega Tier (fabbricazione).",
-      "Ingredienti: Stack Upgrade Tier 5"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "sophisticatedstorage:stack_upgrade_tier_5"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "sophisticatedstorage:stack_upgrade_omega_tier",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 20
-      }
-     ],
-     "depends_on": [
-      "cx_w_sophisticatedstorage_stack_upgrade_tier_5"
-     ],
-     "icon": "sophisticatedstorage:stack_upgrade_omega_tier"
     }
    ]
   },
@@ -12906,46 +12868,6 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "storagedrawers:conversion_upgrade"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_storagedrawers_portability_upgrade",
-     "age": 8,
-     "ns": "storagedrawers",
-     "item": "storagedrawers:portability_upgrade",
-     "title": "Craft: Portability Upgrade",
-     "title_it": "Crea: Portability Upgrade",
-     "description": [
-      "Make Portability Upgrade (crafting).",
-      "From: Stick, Shulker Shell, Upgrade Template"
-     ],
-     "description_it": [
-      "Crea Portability Upgrade (fabbricazione).",
-      "Ingredienti: Bastone, Guscio di shulker, Upgrade Template"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "minecraft:stick",
-      "storagedrawers:upgrade_template"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "storagedrawers:portability_upgrade",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 20
-      }
-     ],
-     "depends_on": [
-      "cx_w_storagedrawers_upgrade_template",
-      "cx_w_minecraft_stick"
-     ],
-     "icon": "storagedrawers:portability_upgrade"
     },
     {
      "kind": "workshop",
@@ -20877,45 +20799,6 @@
       "cx_w_storagenetwork_inventory_remote"
      ],
      "icon": "storagenetwork:collector_remote"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_storagenetwork_expanded_remote",
-     "age": 8,
-     "ns": "storagenetwork",
-     "item": "storagenetwork:expanded_remote",
-     "title": "Craft: Expanded Remote",
-     "title_it": "Crea: Expanded Remote",
-     "description": [
-      "Make Expanded Remote (crafting).",
-      "From: Filtered Import Cable, Expanded Request Table"
-     ],
-     "description_it": [
-      "Crea Expanded Remote (fabbricazione).",
-      "Ingredienti: Cavo di importazione filtrato, Expanded Request Table"
-     ],
-     "depth": 21,
-     "ingredients": [
-      "storagenetwork:import_filter_kabel",
-      "storagenetwork:request_expanded"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "storagenetwork:expanded_remote",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 20
-      }
-     ],
-     "depends_on": [
-      "cx_a08_w_misc_3_entry"
-     ],
-     "icon": "storagenetwork:expanded_remote"
     },
     {
      "kind": "workshop",
