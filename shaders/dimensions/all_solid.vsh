@@ -279,31 +279,31 @@ void main() {
    		vec3 worldpos = mat3(gbufferModelViewInverse) * position + gbufferModelViewInverse[3].xyz;
 
 		#ifdef WAVY_PLANTS
-			// also use normal, so up/down facing geometry does not get detatched from its model parts.
-			bool InterpolateFromBase = gl_MultiTexCoord0.t < max(mc_midTexCoord.t, abs(viewToWorld(FlatNormals).y));
-			if((
-				// these wave off of the ground. the area connected to the ground does not wave.
-				(InterpolateFromBase && (mc_Entity.x == BLOCK_GRASS_TALL_LOWER || mc_Entity.x == BLOCK_GRASS_SHORT || mc_Entity.x == BLOCK_SAPLING || mc_Entity.x == BLOCK_GROUND_WAVING_VERTICAL))
+			if (mc_Entity.x > 0.0 && dot(position, position) < 4096.0) {
+				// also use normal, so up/down facing geometry does not get detatched from its model parts.
+				bool InterpolateFromBase = gl_MultiTexCoord0.t < max(mc_midTexCoord.t, abs(viewToWorld(FlatNormals).y));
+				if(
+					// these wave off of the ground. the area connected to the ground does not wave.
+					(InterpolateFromBase && (mc_Entity.x == BLOCK_GRASS_TALL_LOWER || mc_Entity.x == BLOCK_GRASS_SHORT || mc_Entity.x == BLOCK_SAPLING || mc_Entity.x == BLOCK_GROUND_WAVING_VERTICAL))
 
-				// these wave off of the ceiling. the area connected to the ceiling does not wave.
-				|| (!InterpolateFromBase && (mc_Entity.x == BLOCK_VINE))
+					// these wave off of the ceiling. the area connected to the ceiling does not wave.
+					|| (!InterpolateFromBase && (mc_Entity.x == BLOCK_VINE))
 
-				// these wave off of the air. they wave uniformly
-				|| (mc_Entity.x == BLOCK_GRASS_TALL_UPPER || mc_Entity.x == BLOCK_AIR_WAVING)
+					// these wave off of the air. they wave uniformly
+					|| (mc_Entity.x == BLOCK_GRASS_TALL_UPPER || mc_Entity.x == BLOCK_AIR_WAVING)
 
-				#ifndef RP_MODEL_FIX
-					|| (InterpolateFromBase && (mc_Entity.x == BLOCK_GROUND_WAVING)) || (mc_Entity.x == BLOCK_CAVE_VINE_BERRIES)
-				#endif
+					#ifndef RP_MODEL_FIX
+						|| (InterpolateFromBase && (mc_Entity.x == BLOCK_GROUND_WAVING)) || (mc_Entity.x == BLOCK_CAVE_VINE_BERRIES)
+					#endif
 
-			) && length(position) < 64.0){
-
-				vec3 UnalteredWorldpos = worldpos;
-
-				// apply displacement for waving plant blocks
-				worldpos += calcMovePlants(worldpos + cameraPosition) * max(lmtexcoord.w,0.5);
-
-				// apply displacement for waving leaf blocks specifically, overwriting the other waving mode. these wave off of the air. they wave uniformly
-				if(mc_Entity.x == BLOCK_AIR_WAVING || mc_Entity.x == BLOCK_CAVE_VINE_BERRIES) worldpos = UnalteredWorldpos + calcMoveLeaves(UnalteredWorldpos + cameraPosition, 0.0040, 0.0064, 0.0043, 0.0035, 0.0037, 0.0041, vec3(1.0,0.2,1.0), vec3(0.5,0.1,0.5))*lmtexcoord.w;
+				){
+					// apply displacement for waving leaf blocks (uniform air wave) or waving plant blocks
+					if (mc_Entity.x == BLOCK_AIR_WAVING || mc_Entity.x == BLOCK_CAVE_VINE_BERRIES) {
+						worldpos += calcMoveLeaves(worldpos + cameraPosition, 0.0040, 0.0064, 0.0043, 0.0035, 0.0037, 0.0041, vec3(1.0,0.2,1.0), vec3(0.5,0.1,0.5)) * lmtexcoord.w;
+					} else {
+						worldpos += calcMovePlants(worldpos + cameraPosition) * max(lmtexcoord.w, 0.5);
+					}
+				}
 			}
 		#endif
 

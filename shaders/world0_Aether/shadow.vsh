@@ -14,7 +14,7 @@ Read the terms of modification and sharing before changing something below pleas
 
 #define SHADOW_MAP_BIAS 0.5
 const float PI = 3.1415927;
-varying vec2 texcoord;
+out vec2 texcoord;
 
 uniform int hideGUI;
 uniform float frameTimeCounter;
@@ -31,7 +31,7 @@ uniform vec3 shadowCamera;
 uniform vec3 shadowLightVec;
 uniform float shadowMaxProj;
 attribute vec4 mc_midTexCoord;
-varying vec4 color;
+out vec4 color;
 
 attribute vec4 mc_Entity;
 uniform int blockEntityId;
@@ -152,11 +152,12 @@ void main() {
 
 			) {
 
-				// apply displacement for waving plant blocks
-				worldpos += calcMovePlants(playerpos + cameraPosition) * max(gl_MultiTexCoord1.y,0.5);
-
-				// apply displacement for waving leaf blocks specifically, overwriting the other waving mode. these wave off of the air. they wave uniformly
-				if(mc_Entity.x == BLOCK_AIR_WAVING || mc_Entity.x == BLOCK_CAVE_VINE_BERRIES) worldpos = playerpos + calcMoveLeaves(playerpos + cameraPosition, 0.0040, 0.0064, 0.0043, 0.0035, 0.0037, 0.0041, vec3(1.0,0.2,1.0), vec3(0.5,0.1,0.5))*gl_MultiTexCoord1.y;
+				// apply displacement for waving leaf blocks (uniform air wave) or waving plant blocks
+				if (mc_Entity.x == BLOCK_AIR_WAVING || mc_Entity.x == BLOCK_CAVE_VINE_BERRIES) {
+					worldpos += calcMoveLeaves(playerpos + cameraPosition, 0.0040, 0.0064, 0.0043, 0.0035, 0.0037, 0.0041, vec3(1.0,0.2,1.0), vec3(0.5,0.1,0.5)) * gl_MultiTexCoord1.y;
+				} else {
+					worldpos += calcMovePlants(playerpos + cameraPosition) * max(gl_MultiTexCoord1.y, 0.5);
+				}
 			}
 		}
 	#endif

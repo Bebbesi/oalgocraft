@@ -2,9 +2,13 @@
 
 #include "/lib/settings.glsl"
 
-varying vec4 color;
+#ifdef TRANSLUCENT_COLORED_SHADOWS
+	in vec4 color;
+#else
+	const vec4 color = vec4(1.0);
+#endif
 
-varying vec2 texcoord;
+in vec2 texcoord;
 uniform sampler2D tex;
 uniform sampler2D noisetex;
 
@@ -15,13 +19,14 @@ uniform sampler2D noisetex;
 //////////////////////////////VOID MAIN//////////////////////////////
 
 float blueNoise(){
-  return fract(texelFetch(noisetex, ivec2(gl_FragCoord.xy)%512, 0).a + 1.0/1.6180339887 );
+	return fract(texelFetch(noisetex, ivec2(gl_FragCoord.xy)%512, 0).a + 1.0/1.6180339887);
 }
 
 
 void main() {
-	
-	vec4 shadowColor = vec4(texture2D(tex,texcoord.xy).rgb * color.rgb,  textureLod(tex, texcoord.xy, 0.0).a);
+	vec4 texSample = texture2D(tex, texcoord.xy);
+	float alpha = texSample.a < 0.999 ? textureLod(tex, texcoord.xy, 0.0).a : texSample.a;
+	vec4 shadowColor = vec4(texSample.rgb * color.rgb, alpha);
 
 	#ifdef TRANSLUCENT_COLORED_SHADOWS
 		if(shadowColor.a > 0.9999) shadowColor.rgb = vec3(0.0);

@@ -206,6 +206,14 @@ screen.SNOWY=Snowys Biomes
 	option.SNOWY_G=Green Amount
 	option.SNOWY_B=Blue Amount
 
+screen.DRY=Dry Biomes
+	option.DRY_ENV=Dry Biomes Environment
+	option.DRY_UNIFORM_DENSITY=Uniform Fog Density
+	option.DRY_CLOUDY_DENSITY=Cloudy Fog Density
+	option.DRY_R=Red Amount
+	option.DRY_G=Green Amount
+	option.DRY_B=Blue Amount
+
 	option.SNOW_STORMS=Blizzard
 	option.SAND_STORMS=Sand Storm
 
@@ -356,7 +364,7 @@ screen.TOD_fog = Time Of Day Fog
 	option.Night_Cloudy_Fog = Cloudy Night Fog Density
 
 screen.Cave_Fog = Cave Fog
-	option.Cave_Fog = Cave Fog
+	option.CAVE_FOG = Cave Fog
 	option.CaveFogFallOff = Fog Falloff
 	option.CaveFogColor_R = Fog R
 	option.CaveFogColor_G = Fog G
@@ -414,6 +422,7 @@ screen.Altostratus_Cloud = Altostratus Cloud Settings
 	option.CloudLayer2_scale=Scale
 
 screen.Climate = Climate Settings
+screen.Seasons = Seasons
 	option.Seasons = Seasonal Colors
 	option.Season_Length = Season Length (In Days)
 	option.Start_Season = Starting Season
@@ -689,6 +698,7 @@ screen.the_end_orb=Orb in End
 	option.ORB_G=Orb G
 	option.ORB_B=Orb B
 
+screen.DEBUG=Debug Settings
 	option.DEBUG_VIEW=DEBUG View
 		value.DEBUG_VIEW.debug_OFF=OFF
 		value.DEBUG_VIEW.debug_SHADOWMAP=Shadowmap
@@ -718,6 +728,7 @@ screen.selection_box_outline=Selection Box Outline
 	option.SELECT_BOX_COL_G=Selection Box G
 	option.SELECT_BOX_COL_B=Selection Box B
 
+screen.SCENE_CONTROLLER=Scene Controller
 	option.USE_CUSTOM_DIFFUSE_LIGHTING_COLORS = Custom Diffuse Colors
 screen.DIFFUSE_LIGHTING_COLORS=Diffuse Color Settings
 	option.DIRECTLIGHT_DIFFUSE_R = Sun R
@@ -727,7 +738,7 @@ screen.DIFFUSE_LIGHTING_COLORS=Diffuse Color Settings
 	option.INDIRECTLIGHT_DIFFUSE_G = Ambient G
 	option.INDIRECTLIGHT_DIFFUSE_B = Ambient B
 	option.USE_CUSTOM_CLOUD_LIGHTING_COLORS = Custom Cloud Colors
-screen.CLOUD_LIGHTING_COLORS_LIGHTING_COLORS=Cloud Color Settings
+screen.CLOUD_LIGHTING_COLORS=Cloud Color Settings
 	option.DIRECTLIGHT_CLOUDS_R = Sun R
 	option.DIRECTLIGHT_CLOUDS_G = Sun G
 	option.DIRECTLIGHT_CLOUDS_B = Sun B
@@ -822,6 +833,7 @@ option.SWAMP_ENV.comment=Toggle the special environment in Swamp biome and its v
 option.JUNGLE_ENV.comment=Toggle the special environment in Jungle biome and its variants.
 option.DARKFOREST_ENV.comment=Toggle the special environment in Dark Forest biome and its variants.
 option.SNOWY_ENV.comment=Toggle the special environment in all snowy biome.
+option.DRY_ENV.comment=Toggle the special environment in all dry biomes.
 
 option.SNOW_STORMS.comment=Toggle the snow storm effect in all snowy biome.
 option.SAND_STORMS.comment=Toggle the sand storm effect in all dry biome.

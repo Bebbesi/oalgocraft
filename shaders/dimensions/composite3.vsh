@@ -3,7 +3,7 @@
 out vec2 texcoord;
 flat out vec3 zMults;
 
-#ifdef BorderFog
+#if defined(OVERWORLD_SHADER) && defined(BorderFog)
 	uniform sampler2D colortex4;
 	flat out vec3 skyGroundColor;
 #endif

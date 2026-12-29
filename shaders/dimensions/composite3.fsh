@@ -7,7 +7,7 @@ flat in vec3 zMults;
 flat in vec2 TAA_Offset;
 flat in vec3 WsunVec;
 
-#ifdef OVERWORLD_SHADER
+#if defined(OVERWORLD_SHADER) && defined(BorderFog)
 	flat in vec3 skyGroundColor;
 #endif
 
@@ -368,7 +368,7 @@ void main() {
   ////// --------------- BLEND TRANSLUCENT GBUFFERS 
   //////////// and do border fog on opaque and translucents
   
-  	#ifdef BorderFog
+  	#if defined(OVERWORLD_SHADER) && defined(BorderFog)
 		float fog = 0.0;
 		if(swappedDepth < 1.0 && isEyeInWater == 0){
 			#ifdef DISTANT_HORIZONS
@@ -401,7 +401,7 @@ void main() {
 			if(!isWater) color *= mix(normalize(albedo.rgb+1e-7), vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 10.0,1.0)));
 		#endif
 
-		#ifdef BorderFog
+		#if defined(OVERWORLD_SHADER) && defined(BorderFog)
 			TranslucentShader = mix(TranslucentShader, vec4(0.0), fog);
 		#endif
 
