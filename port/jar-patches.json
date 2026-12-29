@@ -15871,6 +15871,35 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_23_26_4.py",
+      "jars": [
+        "CustomPlayerModels-26.4-0.6.28c.jar",
+        "ETF-EMF-Suite-26.4.jar",
+        "TR7ZW-Suite-26.4.jar",
+        "AmbientSounds-Suite-26.4.jar",
+        "VoiceChat-Suite-26.4.jar",
+        "VisualsQoL-Shared-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
+        "{mods}/ETF-EMF-Suite-26.4.jar",
+        "{mods}/TR7ZW-Suite-26.4.jar",
+        "{mods}/AmbientSounds-Suite-26.4.jar",
+        "{mods}/VoiceChat-Suite-26.4.jar",
+        "{mods}/VisualsQoL-Shared-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
+        "{mods}/ETF-EMF-Suite-26.4.jar",
+        "{mods}/TR7ZW-Suite-26.4.jar",
+        "{mods}/AmbientSounds-Suite-26.4.jar",
+        "{mods}/VoiceChat-Suite-26.4.jar",
+        "{mods}/VisualsQoL-Shared-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
