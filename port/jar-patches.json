@@ -15656,6 +15656,24 @@
         "{mods}/eternalstarlight-26.4.jar",
         "{mods}/the_bumblezone-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_14_26_4.py",
+      "jars": [
+        "AlexsCaves-Suite-26.4.jar",
+        "AlexsMobs-Suite-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "IceAndFire-Suite-26.4.jar",
+        "BOMD-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
