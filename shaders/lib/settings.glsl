@@ -32,9 +32,6 @@
 #define WATER_DISTORTION_AMOUNT 0.3 // [0 0.1 0.2 0.3 0.4 0.5 0.6 0.7 0.8 0.9 1.0]
 
 #define WATER_SUN_SPECULAR
-#ifndef OVERWORLD_SHADER
-	#undef WATER_SUN_SPECULAR
-#endif
 
 ////////////////////////////////////////
 // ----- PLANT RELATED SETTINGS ----- //
@@ -186,16 +183,13 @@ const float shadowDistance = 128; // [16 32 48 64 80 96 128 160 192 256 512 1024
 #define CaveFogColor_B 0.3 // [0 0.02 0.04 0.06 0.08 0.1 0.12 0.14 0.16 0.18 0.2 0.22 0.24 0.26 0.28 0.3 0.32 0.34 0.36 0.38 0.4 0.42 0.44 0.46 0.48 0.5 0.52 0.54 0.56 0.58 0.6 0.62 0.64 0.66 0.68 0.7 0.72 0.74 0.76 0.78 0.8 0.82 0.84 0.86 0.88 0.9 0.92 0.94 0.96 0.98 1.0]
 
 #define BorderFog
-#ifndef OVERWORLD_SHADER
-	#undef BorderFog
-#endif
 
 #define DISTANT_HORIZONS_SUPPORT
 #ifndef DISTANT_HORIZONS_SUPPORT
 	#undef DISTANT_HORIZONS
 #endif
 
-#define SEA_LEVEL 62 // [-200 -195 -190 -185 -180 -175 -170 -165 -160 -155 -150 -145 -140 -135 -130 -125 -120 -115 -110 -105 -100 -95 -90 -85 -80 -75 -70 -65 -60 -55 -50 -45 -40 -35 -30 -25 -20 -15 -10 -5 0 5 10 15 20 25 30 35 40 45 50 55 60 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 170 175 180 185 190 195 200]
+#define SEA_LEVEL 62 // [-200 -195 -190 -185 -180 -175 -170 -165 -160 -155 -150 -145 -140 -135 -130 -125 -120 -115 -110 -105 -100 -95 -90 -85 -80 -75 -70 -65 -60 -55 -50 -45 -40 -35 -30 -25 -20 -15 -10 -5 0 5 10 15 20 25 30 35 40 45 50 55 60 62 65 70 75 80 85 90 95 100 105 110 115 120 125 130 135 140 145 150 155 160 165 170 175 180 185 190 195 200]
 
 //////////////////////////////////////////////////////
 // ----- BIOME SPECIFIC ENVIORNMENTS SETTINGS ----- //
@@ -894,4 +888,8 @@ const vec3 aerochrome_color = mix(vec3(1.0, 0.0, 0.0), vec3(0.715, 0.303, 0.631)
 #ifdef CLOUDS_INTERSECT_TERRAIN
 #endif
 #ifdef FANCY_END_PORTAL
+#endif
+#ifdef WATER_SUN_SPECULAR
+#endif
+#ifdef BorderFog
 #endif
