@@ -15541,6 +15541,32 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_9_26_4.py",
+      "jars": [
+        "ArsNouveau-Suite-26.4.jar",
+        "Curios-Suite-26.4.jar",
+        "IronsSpellbooks-Suite-26.4.jar",
+        "Placebo-Suite-26.4.jar",
+        "Puffish-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/ArsNouveau-Suite-26.4.jar",
+        "{mods}/Curios-Suite-26.4.jar",
+        "{mods}/IronsSpellbooks-Suite-26.4.jar",
+        "{mods}/Placebo-Suite-26.4.jar",
+        "{mods}/Puffish-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/ArsNouveau-Suite-26.4.jar",
+        "{mods}/Curios-Suite-26.4.jar",
+        "{mods}/IronsSpellbooks-Suite-26.4.jar",
+        "{mods}/Placebo-Suite-26.4.jar",
+        "{mods}/Puffish-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
