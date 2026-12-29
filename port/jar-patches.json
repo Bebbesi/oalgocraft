@@ -15418,6 +15418,23 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_5_26_4.py",
+      "jars": [
+        "Mekanism-Suite-26.4.jar",
+        "ExtremeReactors-Suite-26.4.jar",
+        "Powah-26.4.0-alpha.jar",
+        "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
