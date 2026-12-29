@@ -55,8 +55,8 @@
     },
     {
       "id": "153EF027E3DD3AB0",
-      "x": 2.6,
-      "y": 9.0,
+      "x": 3.0,
+      "y": -10.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_crystal",
@@ -96,8 +96,8 @@
     },
     {
       "id": "31E81FF8A7441FAF",
-      "x": 5.35,
-      "y": 13.5,
+      "x": 8.0,
+      "y": -12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_pickaxe",
@@ -136,8 +136,8 @@
     },
     {
       "id": "2DEC32B31EC5A0E9",
-      "x": 5.35,
-      "y": 8.0,
+      "x": 8.0,
+      "y": -10.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_axe",
@@ -176,8 +176,8 @@
     },
     {
       "id": "27026C060C27AE01",
-      "x": 5.35,
-      "y": 10.5,
+      "x": 8.0,
+      "y": -17.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_shovel",
@@ -216,8 +216,8 @@
     },
     {
       "id": "7C6807E5C7D548A3",
-      "x": 5.35,
-      "y": 6.0,
+      "x": 8.0,
+      "y": -15.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_hoe",
@@ -256,8 +256,8 @@
     },
     {
       "id": "446FD1C7AC0C9E04",
-      "x": 7.85,
-      "y": 17.0,
+      "x": 13.0,
+      "y": -14.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_sword",
@@ -296,8 +296,8 @@
     },
     {
       "id": "25BE48B9CFD10643",
-      "x": 11.05,
-      "y": 17.5,
+      "x": 17.8,
+      "y": -13.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:quantum_spear",
@@ -328,8 +328,8 @@
     },
     {
       "id": "5D8987C2BE17FEC4",
-      "x": 7.85,
-      "y": 11.0,
+      "x": 13.0,
+      "y": -8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_helmet",
@@ -359,8 +359,8 @@
     },
     {
       "id": "5C2BA7443D233515",
-      "x": 11.05,
-      "y": 12.0,
+      "x": 17.8,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_chestplate",
@@ -399,8 +399,8 @@
     },
     {
       "id": "1578651AF6E3FEC3",
-      "x": 14.25,
-      "y": 11.5,
+      "x": 21.0,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_leggings",
@@ -430,8 +430,8 @@
     },
     {
       "id": "4E44B83CA809C94E",
-      "x": 16.65,
-      "y": 11.0,
+      "x": 23.4,
+      "y": -13.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:quantum_boots",
@@ -470,8 +470,8 @@
     },
     {
       "id": "17E9C77B1F729E56",
-      "x": 2.6,
-      "y": -3.5,
+      "x": 3.0,
+      "y": 9.5,
       "shape": "rsquare",
       "icon": {
         "id": "extendedae:entro_crystal",
@@ -511,8 +511,8 @@
     },
     {
       "id": "2D6C409DC6988557",
-      "x": 5.35,
-      "y": -9.0,
+      "x": 8.0,
+      "y": 10.0,
       "shape": "rsquare",
       "icon": {
         "id": "advanced_ae:quantum_alloy",
@@ -552,8 +552,8 @@
     },
     {
       "id": "0289C52D6B465D33",
-      "x": 5.35,
-      "y": -6.0,
+      "x": 8.0,
+      "y": 15.0,
       "shape": "circle",
       "icon": {
         "id": "extendedae:ex_molecular_assembler",
@@ -592,8 +592,8 @@
     },
     {
       "id": "6DE9F2B3A2361FB9",
-      "x": 7.85,
-      "y": -11.0,
+      "x": 13.0,
+      "y": 8.0,
       "shape": "circle",
       "icon": {
         "id": "advanced_ae:quantum_processor",
@@ -634,8 +634,8 @@
     },
     {
       "id": "4B4CC8ECE75E27DA",
-      "x": 2.6,
-      "y": -1.0,
+      "x": 3.0,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "ad_astra:desh_ingot",
@@ -683,8 +683,8 @@
     },
     {
       "id": "5A3F474AFAF1B73A",
-      "x": 5.35,
-      "y": -1.0,
+      "x": 8.0,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "ad_astra:tier_2_rocket",
@@ -722,8 +722,8 @@
     },
     {
       "id": "3EFD9E5FBC276151",
-      "x": 7.85,
-      "y": -3.5,
+      "x": 13.0,
+      "y": 4.0,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:mars_stone",
@@ -759,8 +759,8 @@
     },
     {
       "id": "69708B9CF5246832",
-      "x": 11.05,
-      "y": -3.5,
+      "x": 17.8,
+      "y": 9.0,
       "shape": "rsquare",
       "icon": {
         "id": "ad_astra:ostrum_ingot",
@@ -800,8 +800,8 @@
     },
     {
       "id": "523FB5EDE129A7B3",
-      "x": 14.25,
-      "y": -2.0,
+      "x": 21.0,
+      "y": 8.5,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:venus_stone",
@@ -837,8 +837,8 @@
     },
     {
       "id": "16E15267C5AF1566",
-      "x": 14.25,
-      "y": -4.5,
+      "x": 21.0,
+      "y": 10.5,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:mercury_stone",
@@ -874,8 +874,8 @@
     },
     {
       "id": "4847F68FB29F3718",
-      "x": 16.65,
-      "y": -2.0,
+      "x": 23.4,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "ad_astra:calorite_ingot",
@@ -914,8 +914,8 @@
     },
     {
       "id": "0A839AB06F346373",
-      "x": 19.05,
-      "y": -2.0,
+      "x": 25.8,
+      "y": 4.5,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:glacio_stone",
@@ -951,8 +951,8 @@
     },
     {
       "id": "02256AF1DF9E3ACC",
-      "x": 7.85,
-      "y": 2.5,
+      "x": 13.0,
+      "y": 0.5,
       "shape": "diamond",
       "icon": {
         "id": "ad_astra:mars_globe",
@@ -1004,8 +1004,8 @@
     },
     {
       "id": "65D24FEDC08FDEC0",
-      "x": 2.6,
-      "y": -11.5,
+      "x": 3.0,
+      "y": 2.0,
       "shape": "diamond",
       "icon": {
         "id": "eternal_starlight:orb_of_prophecy",
@@ -1046,8 +1046,8 @@
     },
     {
       "id": "2B1ABCBF6F176C51",
-      "x": 5.35,
-      "y": -13.5,
+      "x": 8.0,
+      "y": 4.0,
       "shape": "diamond",
       "icon": {
         "id": "eternal_starlight:seeking_eye",
@@ -1084,8 +1084,8 @@
     },
     {
       "id": "046BC41ECDA06012",
-      "x": 2.6,
-      "y": 3.0,
+      "x": 3.0,
+      "y": -20.0,
       "shape": "rsquare",
       "icon": {
         "id": "eternal_starlight:starlit_diamond",
@@ -1125,8 +1125,8 @@
     },
     {
       "id": "09AC1B94D0D1D53E",
-      "x": 7.85,
-      "y": 6.5,
+      "x": 13.0,
+      "y": -19.0,
       "shape": "circle",
       "icon": {
         "id": "eternal_starlight:starlight_flower",
@@ -1168,8 +1168,8 @@
     },
     {
       "id": "6692A32B9EE22C4F",
-      "x": 19.05,
-      "y": 10.5,
+      "x": 25.8,
+      "y": -15.5,
       "shape": "gear",
       "icon": {
         "id": "eternal_starlight:golem_steel_ingot",
@@ -1207,8 +1207,8 @@
     },
     {
       "id": "117CE4A4B2F3DCED",
-      "x": 7.85,
-      "y": -6.0,
+      "x": 13.0,
+      "y": 16.5,
       "shape": "circle",
       "icon": {
         "id": "extendedae:crystal_assembler",
@@ -1248,8 +1248,8 @@
     },
     {
       "id": "4520396AA6BCC3D0",
-      "x": 11.05,
-      "y": -13.0,
+      "x": 17.8,
+      "y": 7.0,
       "shape": "circle",
       "icon": {
         "id": "advanced_ae:quantum_crafter",
@@ -1288,8 +1288,8 @@
     },
     {
       "id": "14B9E1692DEB06B5",
-      "x": 7.85,
-      "y": -8.5,
+      "x": 13.0,
+      "y": 11.0,
       "shape": "circle",
       "icon": {
         "id": "ae2lt:lightning_collector",
@@ -1329,8 +1329,8 @@
     },
     {
       "id": "34CA2E7CB35A85D0",
-      "x": 5.35,
-      "y": -11.5,
+      "x": 8.0,
+      "y": 12.0,
       "shape": "circle",
       "icon": {
         "id": "mekanism_extras:absolute_control_circuit",
@@ -1370,8 +1370,8 @@
     },
     {
       "id": "4FA45852541A8A94",
-      "x": 7.85,
-      "y": -16.5,
+      "x": 13.0,
+      "y": 6.0,
       "shape": "circle",
       "icon": {
         "id": "eternal_starlight:thermal_springstone_pickaxe",
@@ -1411,8 +1411,8 @@
     },
     {
       "id": "52406DDEEE32C1FF",
-      "x": 7.85,
-      "y": 0.5,
+      "x": 13.0,
+      "y": -1.5,
       "shape": "circle",
       "icon": {
         "id": "creatingspace:cryogenic_tank",
@@ -1452,8 +1452,8 @@
     },
     {
       "id": "3E90A607EEF68592",
-      "x": 11.05,
-      "y": 0.5,
+      "x": 17.8,
+      "y": -1.5,
       "shape": "circle",
       "icon": {
         "id": "creatingspace:advanced_spacesuit_helmet",
@@ -1492,8 +1492,8 @@
     },
     {
       "id": "7156400BA128D4D3",
-      "x": 7.85,
-      "y": -1.5,
+      "x": 13.0,
+      "y": -3.5,
       "shape": "circle",
       "icon": {
         "id": "dysoncubeproject:em_railejector_controller",
@@ -1560,8 +1560,8 @@
     },
     {
       "id": "3FB4D6B3F07D70B0",
-      "x": 14.25,
-      "y": -13.5,
+      "x": 21.0,
+      "y": 6.5,
       "shape": "circle",
       "icon": {
         "id": "appgen:genesis_synthesizer",
@@ -1619,8 +1619,8 @@
     },
     {
       "id": "792969723E87F417",
-      "x": 11.05,
-      "y": -6.5,
+      "x": 17.8,
+      "y": 16.5,
       "shape": "circle",
       "icon": {
         "id": "ae2_mega_things:mega_item_disk_housing",
@@ -1669,8 +1669,8 @@
     },
     {
       "id": "0C280986C0A629AD",
-      "x": 11.05,
-      "y": -10.0,
+      "x": 17.8,
+      "y": 11.0,
       "shape": "circle",
       "icon": {
         "id": "justdirethings:time_wand",
@@ -1736,8 +1736,8 @@
     },
     {
       "id": "40867F905784D30B",
-      "x": 7.85,
-      "y": -13.5,
+      "x": 13.0,
+      "y": 13.0,
       "shape": "circle",
       "icon": {
         "id": "oritechthings:accelerator_magnetic_field",
@@ -1785,9 +1785,330 @@
       ]
     },
     {
+      "id": "6833E6F8A6C7D294",
+      "x": 28.2,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "celestech:plasma_arc_furnace",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0A839AB06F346373"
+      ],
+      "tasks": [
+        {
+          "id": "6CC6610C58813B05",
+          "type": "item",
+          "item": {
+            "id": "celestech:holotablet",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "610225D02ECD51C0",
+          "type": "item",
+          "item": {
+            "id": "celestech:resonant_pulverizer",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "5FFC5132EF9C3C9F",
+          "type": "item",
+          "item": {
+            "id": "celestech:plasma_arc_furnace",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "35470543A46A2030",
+          "type": "item",
+          "item": {
+            "id": "celestech:structure_assembler",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "5E405A8FBD00BF94",
+          "type": "observation",
+          "observation_type": "block",
+          "to_observe": "celestech:stellar_fabricator",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6D8D673B8A96B18A",
+          "type": "item",
+          "item": {
+            "id": "celestech:magnetic_rolling_mill",
+            "count": 1
+          }
+        },
+        {
+          "id": "0BE1A9270B030B1F",
+          "type": "item",
+          "item": {
+            "id": "celestech:basic_circuit",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "687D881F2FA5B314",
+          "type": "xp",
+          "xp": 230
+        }
+      ]
+    },
+    {
+      "id": "0406F81FAD7810DB",
+      "x": 30.6,
+      "y": 2.0,
+      "shape": "circle",
+      "icon": {
+        "id": "celestech:rocket_shipyard",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6833E6F8A6C7D294"
+      ],
+      "tasks": [
+        {
+          "id": "5C9C16E125283586",
+          "type": "item",
+          "item": {
+            "id": "celestech:pem_electrolyzer",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "65DFE7E8E5EFE640",
+          "type": "observation",
+          "observation_type": "block",
+          "to_observe": "celestech:rocket_shipyard",
+          "timer": 0
+        },
+        {
+          "id": "72796D3AEED482CF",
+          "type": "observation",
+          "observation_type": "block",
+          "to_observe": "celestech:launch_platform",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "id": "259F8D15DB6E0F67",
+          "type": "item",
+          "item": {
+            "id": "celestech:tracking_antenna",
+            "count": 1
+          }
+        },
+        {
+          "id": "642B0CF1CF70C23C",
+          "type": "item",
+          "item": {
+            "id": "celestech:mission_tablet",
+            "count": 1
+          }
+        },
+        {
+          "id": "0057B6588879BDAA",
+          "type": "xp",
+          "xp": 245
+        }
+      ]
+    },
+    {
+      "id": "6598FBA77DD1CF0B",
+      "x": 33.0,
+      "y": 0.5,
+      "shape": "circle",
+      "icon": {
+        "id": "celestech:nebula_condenser",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "0406F81FAD7810DB"
+      ],
+      "tasks": [
+        {
+          "id": "3EE06F51C59204F9",
+          "type": "item",
+          "item": {
+            "id": "celestech:star_tablet",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "2E409CC913377863",
+          "type": "observation",
+          "observation_type": "block",
+          "to_observe": "celestech:star_radar",
+          "timer": 0
+        },
+        {
+          "id": "495B132852C842D6",
+          "type": "observation",
+          "observation_type": "block",
+          "to_observe": "celestech:nebula_condenser",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0834DA6E372A3374",
+          "type": "item",
+          "item": {
+            "id": "celestech:containment_cell_1",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2B10465BF542FB93",
+          "type": "item",
+          "item": {
+            "id": "celestech:starlight_crystal",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "2469C568AC00B899",
+          "type": "xp",
+          "xp": 255
+        }
+      ]
+    },
+    {
+      "id": "4FAD3828F8C9BA84",
+      "x": 30.6,
+      "y": 0.0,
+      "shape": "circle",
+      "icon": {
+        "id": "celestech:neural_visor",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6833E6F8A6C7D294"
+      ],
+      "tasks": [
+        {
+          "id": "64863E9736F86559",
+          "type": "item",
+          "item": {
+            "id": "celestech:neural_visor",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "72C0177868E93E7E",
+          "type": "item",
+          "item": {
+            "id": "celestech:implant_table",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "0DED8067945E45BB",
+          "type": "observation",
+          "observation_type": "block",
+          "to_observe": "celestech:surgery_chair",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "id": "454039E254F6DE59",
+          "type": "item",
+          "item": {
+            "id": "celestech:advanced_neural_visor",
+            "count": 1
+          }
+        },
+        {
+          "id": "77EBDE8D878FD3DC",
+          "type": "item",
+          "item": {
+            "id": "celestech:chip_bank",
+            "count": 1
+          }
+        },
+        {
+          "id": "650010AB9D760787",
+          "type": "xp",
+          "xp": 245
+        }
+      ]
+    },
+    {
+      "id": "6E212C15D6DF0D8C",
+      "x": 35.4,
+      "y": -1.0,
+      "shape": "circle",
+      "icon": {
+        "id": "celestech:supernova_chamber",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "6598FBA77DD1CF0B",
+        "4FAD3828F8C9BA84"
+      ],
+      "tasks": [
+        {
+          "id": "78F823BFBF086922",
+          "type": "observation",
+          "observation_type": "block",
+          "to_observe": "celestech:supernova_chamber",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "id": "67FB2C552806A7DA",
+          "type": "item",
+          "item": {
+            "id": "celestech:containment_cell_3",
+            "count": 1
+          }
+        },
+        {
+          "id": "68160A1E5D6479C3",
+          "type": "item",
+          "item": {
+            "id": "celestech:superconductor_cable",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "55CFF209646C7FCE",
+          "type": "xp",
+          "xp": 275
+        }
+      ]
+    },
+    {
       "id": "75468DEAD31CB89B",
-      "x": 21.65,
-      "y": 3.5,
+      "x": 38.0,
+      "y": -8.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_cosmic",

@@ -699,6 +699,44 @@
       ]
     },
     {
+      "id": "7E1F7725B68C85E3",
+      "x": 10.0,
+      "y": 9.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:oak_sapling",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0907750DA509C55C"
+      ],
+      "tasks": [
+        {
+          "id": "007043F866C7526A",
+          "type": "biome",
+          "biome": "nuclearcraftneohaul:nuclear_wasteland"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3E0A508E609314BD",
+          "type": "xp",
+          "xp": 40
+        },
+        {
+          "id": "4FA01AA2787BECC3",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
       "id": "2BAF9056D3555BB8",
       "x": 0.0,
       "y": 12.0,
@@ -1947,44 +1985,6 @@
             "count": 1
           },
           "count": 6
-        }
-      ]
-    },
-    {
-      "id": "403EC9AB4361C9AE",
-      "x": 12.0,
-      "y": 19.0,
-      "shape": "diamond",
-      "icon": {
-        "id": "eternal_starlight:starlight_flower",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "469B88ABF0A2954C"
-      ],
-      "tasks": [
-        {
-          "id": "681E6849E703DFA6",
-          "type": "biome",
-          "biome": "eternal_starlight:starlight_dense_forest"
-        }
-      ],
-      "rewards": [
-        {
-          "id": "402210D20BF60596",
-          "type": "xp",
-          "xp": 51
-        },
-        {
-          "id": "6A4E4FBF2CC2C51E",
-          "type": "item",
-          "item": {
-            "id": "ae2:certus_quartz_crystal",
-            "count": 1
-          },
-          "count": 8
         }
       ]
     },

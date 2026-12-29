@@ -1812,8 +1812,92 @@
       ]
     },
     {
-      "id": "42DFC95FD2AA6935",
+      "id": "542474E79F812225",
       "x": 16.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "celestech:bay_module",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0DC076487E98D5A2"
+      ],
+      "tasks": [
+        {
+          "id": "76093717F3C39249",
+          "type": "item",
+          "item": {
+            "id": "celestech:bay_module",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "68389847DA62754E",
+          "type": "xp",
+          "xp": 44
+        },
+        {
+          "id": "397FA508932EEE1E",
+          "type": "item",
+          "item": {
+            "id": "ad_astra:calorite_ingot",
+            "count": 1
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "17F96FE2B26FCDB4",
+      "x": 18.0,
+      "y": 9.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "celestech:implant_table_3",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "0DC076487E98D5A2"
+      ],
+      "tasks": [
+        {
+          "id": "65C1B6B41B643F2E",
+          "type": "item",
+          "item": {
+            "id": "celestech:implant_table_3",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0F68CDDC56BD2622",
+          "type": "xp",
+          "xp": 44
+        },
+        {
+          "id": "0ECC578840E45DFF",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_infused",
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "42DFC95FD2AA6935",
+      "x": 20.0,
       "y": 9.0,
       "shape": "rsquare",
       "icon": {
@@ -1854,8 +1938,8 @@
     },
     {
       "id": "39D19C95C7F94D63",
-      "x": 18.0,
-      "y": 9.0,
+      "x": 2.0,
+      "y": 11.0,
       "shape": "rsquare",
       "icon": {
         "id": "dysoncubeproject:ray_receiver_controller",
@@ -1896,8 +1980,8 @@
     },
     {
       "id": "5264535898EDF3E4",
-      "x": 20.0,
-      "y": 9.0,
+      "x": 4.0,
+      "y": 11.0,
       "shape": "rsquare",
       "icon": {
         "id": "eternal_starlight:thermal_springstone_axe",
@@ -1933,90 +2017,6 @@
             "count": 1
           },
           "count": 4
-        }
-      ]
-    },
-    {
-      "id": "390CFCF8871BE63C",
-      "x": 2.0,
-      "y": 11.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "eternal_starlight:thermal_springstone_hammer",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0DC076487E98D5A2"
-      ],
-      "tasks": [
-        {
-          "id": "323703BE797B9968",
-          "type": "item",
-          "item": {
-            "id": "eternal_starlight:thermal_springstone_hammer",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "101FCC7738A28771",
-          "type": "xp",
-          "xp": 28
-        },
-        {
-          "id": "5BCE17EB3ADA9020",
-          "type": "item",
-          "item": {
-            "id": "ae2:certus_quartz_crystal",
-            "count": 1
-          },
-          "count": 8
-        }
-      ]
-    },
-    {
-      "id": "4190D83449045B4A",
-      "x": 4.0,
-      "y": 11.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "extendedae:assembler_matrix_frame",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "0DC076487E98D5A2"
-      ],
-      "tasks": [
-        {
-          "id": "31BFAB390A290843",
-          "type": "item",
-          "item": {
-            "id": "extendedae:assembler_matrix_frame",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "2AC6D190552E7246",
-          "type": "xp",
-          "xp": 28
-        },
-        {
-          "id": "22075B5E675A8ABC",
-          "type": "item",
-          "item": {
-            "id": "ae2:certus_quartz_crystal",
-            "count": 1
-          },
-          "count": 8
         }
       ]
     },

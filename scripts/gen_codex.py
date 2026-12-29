@@ -274,6 +274,8 @@ MOD_DISPLAY_OVERRIDES = {
     "towns_and_towers": "Towns and Towers",
     "legendary_monsters": "Legendary Monsters",
     "battle_towers": "Battle Towers",
+    "nuclearcraftneohaul": "NuclearCraft: Neohaul",
+    "celestech": "CelesTech",
 }
 UNPACK_SUFFIXES = ("_block", "_sack", "_crate", "_slab", "_wall", "_stairs", "_gear", "_bale")
 
