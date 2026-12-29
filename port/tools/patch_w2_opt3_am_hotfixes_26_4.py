@@ -44,9 +44,10 @@ worldgen/loot/jigsaw datapacks:
        and CopycatClientColors$MultiWrappedBlockColor: return -1 (untinted) from
        color(BlockState) fallback instead of GrassColor (fixes grass-green copycat
        rendering under Vulkan/Bliss).
-     - AtomicIcons: out-of-line render/submit bodies into AtomicIcons$OalgoClient
-       and annotate both methods @OnlyIn(Dist.CLIENT) matching AllIcons (fixes
-       dedicated-server NoClassDefFoundError).
+     - AtomicIcons: out-of-line render/submit bodies into AtomicIcons$OalgoClient,
+       widen AtomicIcons$IconGeometry class/InnerClasses/<init>(III)V to public,
+       and annotate render/submit @OnlyIn(Dist.CLIENT) matching AllIcons (fixes
+       dedicated-server NoClassDefFoundError without client IllegalAccessError).
      - ServerWorldUtilsMixin: add @Pseudo for removed MC 26.4 VoiceChat class.
      - DataEventHandler: add @SubscribeEvent ServerStoppedEvent handler nulling registryAccess.
      - NutUI MenuActionPacket & DataPacket: bound C2S readInt counts [0, 4096] and cap init capacity.
@@ -1357,26 +1358,35 @@ public final class PatchW2Opt3 {
         return true;
     }
 
+    static AbstractInsnNode nextReal(AbstractInsnNode n) {
+        AbstractInsnNode cur = (n != null) ? n.getNext() : null;
+        while (cur != null && (cur instanceof LabelNode || cur instanceof LineNumberNode || cur instanceof FrameNode)) {
+            cur = cur.getNext();
+        }
+        return cur;
+    }
+
+    static int countFieldGetstatic(MethodNode mn, String fieldName) {
+        int c = 0;
+        if (mn.instructions == null) return 0;
+        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+            if (n instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC && fieldName.equals(fi.name)) {
+                c++;
+            }
+        }
+        return c;
+    }
+
     // -------------------------------------------------------------------------
     // 10. DistantHorizons: BlockStateWrapper (#241 P1 4x volatile + local capture)
     // -------------------------------------------------------------------------
     static boolean patchDhBlockStateWrapper(ClassNode cn) {
-        if (hasMarker(cn)) return false;
         Set<String> volatileFields = Set.of(
             "rendererIgnoredBlocks",
             "rendererIgnoredCaveBlocks",
             "waterSurfaceReplacementBlocks",
             "waterSubsurfaceReplacementBlocks"
         );
-        int marked = 0;
-        for (FieldNode f : cn.fields) {
-            if (volatileFields.contains(f.name)) {
-                f.access |= Opcodes.ACC_VOLATILE;
-                marked++;
-            }
-        }
-        if (marked == 0) return false;
-
         String[][] getters = {
             {"getRendererIgnoredBlocks", "rendererIgnoredBlocks"},
             {"getRendererIgnoredCaveBlocks", "rendererIgnoredCaveBlocks"},
@@ -1385,47 +1395,95 @@ public final class PatchW2Opt3 {
         };
         String setDesc = "Lit/unimi/dsi/fastutil/objects/ObjectOpenHashSet;";
         String getDesc = "(Lcom/seibel/distanthorizons/core/wrapperInterfaces/world/ILevelWrapper;)" + setDesc;
+
+        // Strict idempotency check: marker + all 4 volatile + all 4 getters have single GETSTATIC
+        if (hasMarker(cn)) {
+            boolean allOk = true;
+            for (FieldNode f : cn.fields) {
+                if (volatileFields.contains(f.name) && (f.access & Opcodes.ACC_VOLATILE) == 0) {
+                    allOk = false;
+                }
+            }
+            for (String[] g : getters) {
+                MethodNode mn = findMethod(cn, g[0], getDesc);
+                if (mn == null || countFieldGetstatic(mn, g[1]) != 1) {
+                    allOk = false;
+                }
+            }
+            if (allOk) return false;
+        }
+
+        int marked = 0;
+        for (FieldNode f : cn.fields) {
+            if (volatileFields.contains(f.name)) {
+                f.access |= Opcodes.ACC_VOLATILE;
+                marked++;
+            }
+        }
+        if (marked != 4) {
+            throw new IllegalStateException("BlockStateWrapper expected 4 volatile target fields, found " + marked);
+        }
+
+        int topFixed = 0;
+        int botFixed = 0;
         for (String[] g : getters) {
             MethodNode mn = findMethod(cn, g[0], getDesc);
-            if (mn == null) continue;
+            if (mn == null) {
+                throw new IllegalStateException("Missing BlockStateWrapper." + g[0]);
+            }
             // Fix top double-read: getstatic f; ifnull L; getstatic f; areturn;
+            // (skipping LabelNode/LineNumberNode/FrameNode between instructions!)
             AbstractInsnNode n0 = mn.instructions.getFirst();
-            while (n0 != null && (n0 instanceof LabelNode || n0 instanceof LineNumberNode)) n0 = n0.getNext();
+            while (n0 != null && (n0 instanceof LabelNode || n0 instanceof LineNumberNode || n0 instanceof FrameNode)) {
+                n0 = n0.getNext();
+            }
             if (n0 instanceof FieldInsnNode f1 && f1.getOpcode() == Opcodes.GETSTATIC && f1.name.equals(g[1])) {
-                AbstractInsnNode n1 = f1.getNext();
-                AbstractInsnNode n2 = n1 != null ? n1.getNext() : null;
-                AbstractInsnNode n3 = n2 != null ? n2.getNext() : null;
+                AbstractInsnNode n1 = nextReal(f1);
+                AbstractInsnNode n2 = nextReal(n1);
+                AbstractInsnNode n3 = nextReal(n2);
                 if (n1 instanceof JumpInsnNode j1 && j1.getOpcode() == Opcodes.IFNULL
                     && n2 instanceof FieldInsnNode f2 && f2.getOpcode() == Opcodes.GETSTATIC && f2.name.equals(g[1])
                     && n3 != null && n3.getOpcode() == Opcodes.ARETURN) {
-                    // Use slot 3 (slots 0=arg, 1=local set, 2=local set)
+                    int slot = Math.max(mn.maxLocals, 3);
                     InsnList top = new InsnList();
                     top.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, g[1], setDesc));
-                    top.add(new VarInsnNode(Opcodes.ASTORE, 3));
-                    top.add(new VarInsnNode(Opcodes.ALOAD, 3));
+                    top.add(new VarInsnNode(Opcodes.ASTORE, slot));
+                    top.add(new VarInsnNode(Opcodes.ALOAD, slot));
                     top.add(new JumpInsnNode(Opcodes.IFNULL, j1.label));
-                    top.add(new VarInsnNode(Opcodes.ALOAD, 3));
+                    top.add(new VarInsnNode(Opcodes.ALOAD, slot));
                     top.add(new InsnNode(Opcodes.ARETURN));
                     mn.instructions.insertBefore(f1, top);
                     mn.instructions.remove(f1);
                     mn.instructions.remove(n1);
                     mn.instructions.remove(n2);
                     mn.instructions.remove(n3);
+                    topFixed++;
                 }
             }
             // Fix bottom double-read: putstatic f; getstatic f; areturn -> dup; putstatic f; areturn
             for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
                 if (n instanceof FieldInsnNode p && p.getOpcode() == Opcodes.PUTSTATIC && p.name.equals(g[1])) {
-                    AbstractInsnNode nxt = p.getNext();
-                    AbstractInsnNode nxt2 = nxt != null ? nxt.getNext() : null;
+                    AbstractInsnNode nxt = nextReal(p);
+                    AbstractInsnNode nxt2 = nextReal(nxt);
                     if (nxt instanceof FieldInsnNode g2 && g2.getOpcode() == Opcodes.GETSTATIC && g2.name.equals(g[1])
                         && nxt2 != null && nxt2.getOpcode() == Opcodes.ARETURN) {
                         mn.instructions.insertBefore(p, new InsnNode(Opcodes.DUP));
                         mn.instructions.remove(g2);
+                        botFixed++;
                         break;
                     }
                 }
             }
+            int remaining = countFieldGetstatic(mn, g[1]);
+            if (remaining != 1) {
+                throw new IllegalStateException("BlockStateWrapper." + g[0] + " expected 1 getstatic after patch, found " + remaining);
+            }
+        }
+        if (topFixed != 4 && !hasMarker(cn)) {
+            throw new IllegalStateException("BlockStateWrapper expected 4 top local-capture fixes, got " + topFixed);
+        }
+        if (botFixed < 2 && !hasMarker(cn)) {
+            throw new IllegalStateException("BlockStateWrapper expected 2 bottom dup-putstatic fixes, got " + botFixed);
         }
         addMarker(cn);
         return true;
@@ -2433,6 +2491,40 @@ public final class PatchW2Opt3 {
         s.instructions.add(new InsnNode(Opcodes.RETURN));
         addOnlyInClient(r);
         addOnlyInClient(s);
+        if (cn.innerClasses != null) {
+            for (InnerClassNode ic : cn.innerClasses) {
+                if ("com/mrh0/createatomic/index/AtomicIcons$IconGeometry".equals(ic.name)) {
+                    ic.access = (ic.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
+                }
+            }
+        }
+        addMarker(cn);
+        return true;
+    }
+
+    static boolean patchAtomicIconsIconGeometry(ClassNode cn) {
+        MethodNode ctor = findMethod(cn, "<init>", "(III)V");
+        if (ctor == null) return false;
+        boolean clsPub = (cn.access & Opcodes.ACC_PUBLIC) != 0;
+        boolean ctorPub = (ctor.access & Opcodes.ACC_PUBLIC) != 0;
+        boolean innerPub = true;
+        if (cn.innerClasses != null) {
+            for (InnerClassNode ic : cn.innerClasses) {
+                if ("com/mrh0/createatomic/index/AtomicIcons$IconGeometry".equals(ic.name) && (ic.access & Opcodes.ACC_PUBLIC) == 0) {
+                    innerPub = false;
+                }
+            }
+        }
+        if (hasMarker(cn) && clsPub && ctorPub && innerPub) return false;
+        cn.access = (cn.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
+        ctor.access = (ctor.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
+        if (cn.innerClasses != null) {
+            for (InnerClassNode ic : cn.innerClasses) {
+                if ("com/mrh0/createatomic/index/AtomicIcons$IconGeometry".equals(ic.name)) {
+                    ic.access = (ic.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
+                }
+            }
+        }
         addMarker(cn);
         return true;
     }
@@ -2498,6 +2590,8 @@ public final class PatchW2Opt3 {
                     if (ch) added.put("com/mrh0/createatomic/index/AtomicIcons$OalgoClient.class", buildAtomicIconsClient(cn));
                     return ch;
                 }
+                if (entryName.equals("com/mrh0/createatomic/index/AtomicIcons$IconGeometry.class"))
+                    return patchAtomicIconsIconGeometry(cn);
                 return false;
             case "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar":
                 if (entryName.equals("com/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper.class"))
@@ -2638,7 +2732,8 @@ public final class PatchW2Opt3 {
                 "com/simibubi/create/content/decoration/copycat/CopycatBlockClient$WrappedBlockColor.class",
                 "com/copycatsplus/copycats/neoforge/CopycatClientColors$WrappedBlockColor.class",
                 "com/copycatsplus/copycats/neoforge/CopycatClientColors$MultiWrappedBlockColor.class",
-                "com/mrh0/createatomic/index/AtomicIcons.class"
+                "com/mrh0/createatomic/index/AtomicIcons.class",
+                "com/mrh0/createatomic/index/AtomicIcons$IconGeometry.class"
             );
             case "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar" -> Set.of(
                 "com/seibel/distanthorizons/common/wrappers/block/BlockStateWrapper.class",
