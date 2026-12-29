@@ -65,6 +65,11 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String CATNIP_GUI_FLUID_MIXIN = "com.oalgocraft.client.mixin.CatnipGuiFluidMixin";
     private static final String SABLE_CLIENT_CLIP_MIXIN = "com.oalgocraft.client.mixin.SableClientLevelClipMixin";
     private static final String SABLE_BLOCK_UPDATES_MIXIN = "com.oalgocraft.client.mixin.SableBlockUpdatesMixin";
+    private static final String SABLE_BLOCK_OUTLINE_MIXIN = "com.oalgocraft.client.mixin.SableBlockOutlineMixin";
+    private static final String SABLE_CREATE_AABB_OUTLINE_MIXIN =
+            "com.oalgocraft.client.mixin.SableCreateAABBOutlineMixin";
+    private static final String SABLE_CREATE_BLOCK_CLUSTER_OUTLINE_MIXIN =
+            "com.oalgocraft.client.mixin.SableCreateBlockClusterOutlineMixin";
     private static final Set<String> SABLE_LIGHTING_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.SableClientSubLevelLightingMixin",
             "com.oalgocraft.client.mixin.SablePlotSectionSnapshotLightingMixin");
@@ -85,8 +90,27 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
 
     @Override
     public boolean shouldApplyMixin(String targetClassName, String mixinClassName) {
+        return shouldApplyMixin(targetClassName, mixinClassName, OalgoClientMixinPlugin::classExists);
+    }
+
+    public static boolean shouldApplyMixin(
+            String targetClassName, String mixinClassName, Predicate<String> classProbe) {
         if (SABLE_CLIENT_CLIP_MIXIN.equals(mixinClassName) || SABLE_BLOCK_UPDATES_MIXIN.equals(mixinClassName)) {
-            return classExists("dev.ryanhcode.sable.Sable");
+            return classProbe.test("dev.ryanhcode.sable.Sable");
+        }
+        if (SABLE_BLOCK_OUTLINE_MIXIN.equals(mixinClassName)) {
+            return classProbe.test("dev.ryanhcode.sable.Sable")
+                    && classProbe.test("dev.ryanhcode.sable.mixinterface.PlotBlockRenderStateExtension");
+        }
+        if (SABLE_CREATE_AABB_OUTLINE_MIXIN.equals(mixinClassName)) {
+            return classProbe.test(targetClassName)
+                    && classProbe.test(
+                            "dev.ryanhcode.sable.neoforge.mixinhelper.compatibility.create.renderers.AABBOutlineRenderingOptions");
+        }
+        if (SABLE_CREATE_BLOCK_CLUSTER_OUTLINE_MIXIN.equals(mixinClassName)) {
+            return classProbe.test(targetClassName)
+                    && classProbe.test("dev.ryanhcode.sable.Sable")
+                    && classProbe.test("dev.ryanhcode.sable.util.SublevelRenderOffsetHelper");
         }
         if (DH_NEAR_RING_MIXIN.equals(mixinClassName)
                 || DH_DYNAMIC_NEAR_CLIP_MIXIN.equals(mixinClassName)
@@ -120,7 +144,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || SABLE_LIGHTING_MIXINS.contains(mixinClassName)
                 || TOOLTIP_MIXINS.contains(mixinClassName)
                 || CREATE_ENGINEER_MODEL_MIXINS.contains(mixinClassName)) {
-            return classExists(targetClassName);
+            return classProbe.test(targetClassName);
         }
         return true;
     }
