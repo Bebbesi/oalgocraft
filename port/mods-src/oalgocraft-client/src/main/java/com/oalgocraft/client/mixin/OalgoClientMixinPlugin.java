@@ -44,6 +44,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String AD_ASTRA_ENTITIES_MIXIN = "com.oalgocraft.client.mixin.AdAstraEntityRenderersMixin";
     private static final String AD_ASTRA_BLOCKS_MIXIN = "com.oalgocraft.client.mixin.AdAstraBlockRenderersMixin";
     private static final String VOICECHAT_RENDER_MIXIN = "com.oalgocraft.client.mixin.VoiceChatRenderEventsMixin";
+    private static final String CPM_VBUFFERS_MIXIN = "com.oalgocraft.client.mixin.CpmVBuffersMixin";
     private static final String CATNIP_GUI_FLUID_MIXIN = "com.oalgocraft.client.mixin.CatnipGuiFluidMixin";
     private static final String SABLE_CLIENT_CLIP_MIXIN = "com.oalgocraft.client.mixin.SableClientLevelClipMixin";
     private static final Set<String> SABLE_LIGHTING_MIXINS = Set.of(
@@ -89,6 +90,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || AD_ASTRA_ENTITIES_MIXIN.equals(mixinClassName)
                 || AD_ASTRA_BLOCKS_MIXIN.equals(mixinClassName)
                 || VOICECHAT_RENDER_MIXIN.equals(mixinClassName)
+                || CPM_VBUFFERS_MIXIN.equals(mixinClassName)
                 || CATNIP_GUI_FLUID_MIXIN.equals(mixinClassName)
                 || SABLE_LIGHTING_MIXINS.contains(mixinClassName)
                 || TOOLTIP_MIXINS.contains(mixinClassName)) {

@@ -2,11 +2,13 @@ package com.oalgocraft.client.gui;
 
 import com.mojang.blaze3d.platform.Window;
 import com.oalgocraft.client.OalgoCraftClient;
+import java.lang.ref.WeakReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import org.jspecify.annotations.Nullable;
 
@@ -19,7 +21,7 @@ import org.jspecify.annotations.Nullable;
  */
 @EventBusSubscriber(modid = OalgoCraftClient.MOD_ID, value = Dist.CLIENT)
 public final class ScreenFit {
-    private static @Nullable Screen lastScreen;
+    private static @Nullable WeakReference<Screen> lastScreenRef;
 
     private ScreenFit() {}
 
@@ -28,11 +30,11 @@ public final class ScreenFit {
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
         Screen screen = minecraft.gui.screen();
-        Screen previous = lastScreen;
+        Screen previous = lastScreenRef != null ? lastScreenRef.get() : null;
         if (screen == previous) {
             return;
         }
-        lastScreen = screen;
+        lastScreenRef = screen != null ? new WeakReference<>(screen) : null;
         if (!(screen instanceof FittedScreen) && !(previous instanceof FittedScreen)) {
             return;
         }
@@ -41,6 +43,11 @@ public final class ScreenFit {
         if (window.getGuiScale() != wanted) {
             minecraft.resizeGui();
         }
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        lastScreenRef = null;
     }
 
     /** The scale to use instead of {@code normal} for the screen that is open now. */

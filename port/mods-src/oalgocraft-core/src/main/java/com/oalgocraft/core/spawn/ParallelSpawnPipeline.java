@@ -31,6 +31,8 @@ public final class ParallelSpawnPipeline {
     public static final double RESPAWN_EXCLUSION_DIST_SQR = 24.0 * 24.0;
 
     private static final int MIN_ITEMS_PER_SLICE = 4;
+    private static final int MAX_RETAINED_BATCH = 4096;
+    private static final ThreadLocal<BatchBuffers> BUFFERS = ThreadLocal.withInitial(BatchBuffers::new);
 
     private final ExecutorService executor;
     private final int workerThreads;
@@ -107,8 +109,10 @@ public final class ParallelSpawnPipeline {
             return false;
         }
 
-        Object[] results = new Object[n];
-        Throwable[] errors = new Throwable[n];
+        BatchBuffers buffers = BUFFERS.get();
+        buffers.ensure(n);
+        Object[] results = buffers.results;
+        Throwable[] errors = buffers.errors;
 
         int maxSlices = Math.max(1, n / MIN_ITEMS_PER_SLICE);
         int sliceCount = Math.min(this.workerThreads, maxSlices);
@@ -174,25 +178,29 @@ public final class ParallelSpawnPipeline {
 
         // Strictly serial Commit phase on calling thread in exact original (shuffled) order.
         long commitStart = System.nanoTime();
-        for (int i = 0; i < n; i++) {
-            T item = items.get(i);
-            Throwable err = errors[i];
-            P proposal = (P) results[i];
-            if (err != null || proposal == null) {
-                if (metrics != null) {
-                    metrics.incrementFallbacks();
-                }
-                fallbackCommitter.accept(item, err);
-            } else {
-                try {
-                    committer.accept(item, proposal);
-                } catch (Throwable commitErr) {
+        try {
+            for (int i = 0; i < n; i++) {
+                T item = items.get(i);
+                Throwable err = errors[i];
+                P proposal = (P) results[i];
+                if (err != null || proposal == null) {
                     if (metrics != null) {
                         metrics.incrementFallbacks();
                     }
-                    fallbackCommitter.accept(item, commitErr);
+                    fallbackCommitter.accept(item, err);
+                } else {
+                    try {
+                        committer.accept(item, proposal);
+                    } catch (Throwable commitErr) {
+                        if (metrics != null) {
+                            metrics.incrementFallbacks();
+                        }
+                        fallbackCommitter.accept(item, commitErr);
+                    }
                 }
             }
+        } finally {
+            buffers.clear(n);
         }
         long commitNanos = System.nanoTime() - commitStart;
 
@@ -223,7 +231,12 @@ public final class ParallelSpawnPipeline {
      * {@link Double#POSITIVE_INFINITY} if no players are present.
      */
     public static double nearestPlayerDistSqr(double[] playerCoords, double x, double y, double z) {
-        int len = playerCoords.length;
+        return nearestPlayerDistSqr(playerCoords, playerCoords.length, x, y, z);
+    }
+
+    public static double nearestPlayerDistSqr(
+            double[] playerCoords, int length, double x, double y, double z) {
+        int len = Math.min(length, playerCoords.length);
         if (len < 3) {
             return Double.POSITIVE_INFINITY;
         }
@@ -263,6 +276,30 @@ public final class ParallelSpawnPipeline {
     public void shutdown() {
         if (this.ownsExecutor) {
             this.executor.shutdownNow();
+        }
+    }
+
+    private static final class BatchBuffers {
+        Object[] results = new Object[0];
+        Throwable[] errors = new Throwable[0];
+
+        void ensure(int size) {
+            if (results.length < size) {
+                int next = Math.max(size, results.length * 2);
+                results = new Object[next];
+                errors = new Throwable[next];
+            }
+        }
+
+        void clear(int usedCount) {
+            if (results.length > MAX_RETAINED_BATCH) {
+                results = new Object[0];
+                errors = new Throwable[0];
+                return;
+            }
+            int limit = Math.min(usedCount, results.length);
+            java.util.Arrays.fill(results, 0, limit, null);
+            java.util.Arrays.fill(errors, 0, limit, null);
         }
     }
 }

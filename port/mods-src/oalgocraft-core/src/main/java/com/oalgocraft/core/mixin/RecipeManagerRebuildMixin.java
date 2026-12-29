@@ -63,6 +63,13 @@ public abstract class RecipeManagerRebuildMixin {
                 id -> MagazineModeRules.allows(id, magazineMode),
                 id -> MagazineModeRules.allows(id, !magazineMode));
         this.recipes = RecipeMap.createClient(merged);
-        this.learnableRecipes = merged.stream().filter(recipe -> !recipe.value().isSpecial()).toList();
+        List<RecipeHolder<?>> learnable = new java.util.ArrayList<>(merged.size());
+        for (int i = 0, n = merged.size(); i < n; i++) {
+            RecipeHolder<?> recipe = merged.get(i);
+            if (!recipe.value().isSpecial()) {
+                learnable.add(recipe);
+            }
+        }
+        this.learnableRecipes = List.copyOf(learnable);
     }
 }

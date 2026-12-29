@@ -58,7 +58,14 @@ public final class AdaptiveUpdateManager {
             return true;
         }
         int phase = computePhaseOffset(posLong, interval);
-        return Math.floorMod(currentTick + phase, interval) == 0;
+        long sum = currentTick + phase;
+        if (sum >= 0L) {
+            if ((interval & (interval - 1)) == 0) {
+                return (sum & (interval - 1)) == 0L;
+            }
+            return (sum % interval) == 0L;
+        }
+        return Math.floorMod(sum, interval) == 0L;
     }
 
     public VisualDecision evaluateVisualDecision(

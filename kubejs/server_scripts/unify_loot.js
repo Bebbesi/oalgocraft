@@ -271,7 +271,9 @@
     'alexscaves:sulfur_dust': 'spelunkery:sulfur',
     'eidolon_repraised:sulfur': 'spelunkery:sulfur',
     'immersiveengineering:dust_sulfur': 'spelunkery:sulfur',
-    'mekanism:dust_sulfur': 'spelunkery:sulfur'
+    'mekanism:dust_sulfur': 'spelunkery:sulfur',
+    'mekanism:block_charcoal': 'quark:charcoal_block',
+    'eternal_starlight:saltpeter_block': 'spelunkery:saltpeter_block'
   };
 
   let resolvedIdMap = null;

@@ -293,6 +293,12 @@ final class ChunkSendCacheTest {
         assertHasMethodContaining(ServerLevel.class, "oalgo$onSendBlockUpdated");
         assertHasMethodContaining(ServerLevel.class, "oalgo$onChunkUnload");
         assertHasMethodContaining(ServerLevel.class, "oalgo$onLevelClose");
+        assertHasMethodContaining(ServerLevel.class, "oalgo$getCachedWorldBorder");
+        assertHasMethodContaining(ServerLevel.class, "oalgo$storeCachedWorldBorder");
+        assertHasMethodContaining(ServerLevel.class, "oalgo$clearCachedWorldBorder");
+        assertHasMethodContaining(
+                net.minecraft.server.network.ServerGamePacketListenerImpl.class,
+                "oalgo$demoteStandingOnAirLog");
         assertHasMethodContaining(LevelChunk.class, "oalgo$onSetBlockEntity");
         assertHasMethodContaining(LevelChunk.class, "oalgo$onRemoveBlockEntity");
         assertHasMethodContaining(LevelChunk.class, "oalgo$onMarkUnsaved");

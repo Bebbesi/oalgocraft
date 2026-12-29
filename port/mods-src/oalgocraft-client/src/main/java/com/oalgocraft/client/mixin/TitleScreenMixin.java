@@ -1,5 +1,7 @@
 package com.oalgocraft.client.mixin;
 
+import com.oalgocraft.client.render.OalgoLoadingScreenStyle;
+import com.oalgocraft.client.util.PotatoMode;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -36,6 +38,13 @@ public abstract class TitleScreenMixin {
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/gui/screens/TitleScreen;extractPanorama(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V"))
     private void oalgocraft$drawAgePanorama(TitleScreen screen, GuiGraphicsExtractor graphics) {
+        if (PotatoMode.isEnabled()) {
+            graphics.fillGradient(
+                    0, 0, screen.width, screen.height,
+                    OalgoLoadingScreenStyle.OBSIDIAN_TOP,
+                    OalgoLoadingScreenStyle.OBSIDIAN_BOTTOM);
+            return;
+        }
         double elapsedMs = (System.nanoTime() - OALGOCRAFT$START_NANOS) * 1.0e-6;
         oalgocraft$drawLayer(graphics, SKY, 1920, 0.0, 0.0, screen.width, screen.height);
         oalgocraft$drawLayer(graphics, FAR, 2880, 0.18, elapsedMs, screen.width, screen.height);

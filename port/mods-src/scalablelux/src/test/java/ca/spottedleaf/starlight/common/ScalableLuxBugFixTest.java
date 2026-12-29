@@ -298,4 +298,50 @@ class ScalableLuxBugFixTest {
         assertNotNull(vanilla);
         assertEquals(12, vanilla.get(1, 2, 3));
     }
+
+    @Test
+    void schedulingUtilAllocatesDirectLockTokenArrayWithoutArrayList() throws Exception {
+        try (var in = getClass().getClassLoader().getResourceAsStream(
+                "ca/spottedleaf/starlight/common/thread/SchedulingUtil.class")) {
+            assertNotNull(in, "SchedulingUtil.class must be readable");
+            AtomicBoolean usesArrayList = new AtomicBoolean(false);
+            new org.objectweb.asm.ClassReader(in.readAllBytes()).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                        @Override
+                        public void visitTypeInsn(int opcode, String type) {
+                            if ("java/util/ArrayList".equals(type)) {
+                                usesArrayList.set(true);
+                            }
+                        }
+                    };
+                }
+            }, 0);
+            assertFalse(usesArrayList.get(), "SchedulingUtil must allocate LockToken[] directly without ArrayList");
+        }
+    }
+
+    @Test
+    void globalExecutorsUsesLoggerInsteadOfStdout() throws Exception {
+        try (var in = getClass().getClassLoader().getResourceAsStream(
+                "ca/spottedleaf/starlight/common/thread/GlobalExecutors.class")) {
+            assertNotNull(in, "GlobalExecutors.class must be readable");
+            AtomicBoolean usesStdout = new AtomicBoolean(false);
+            new org.objectweb.asm.ClassReader(in.readAllBytes()).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                        @Override
+                        public void visitFieldInsn(int opcode, String owner, String fieldName, String fieldDesc) {
+                            if ("java/lang/System".equals(owner) && "out".equals(fieldName)) {
+                                usesStdout.set(true);
+                            }
+                        }
+                    };
+                }
+            }, 0);
+            assertFalse(usesStdout.get(), "GlobalExecutors must log through Log4j2 instead of System.out");
+        }
+    }
 }

@@ -174,8 +174,20 @@ public final class AdAstraHud {
         return capacity <= 0 ? 0 : Math.clamp((double) amount / capacity, 0D, 1D);
     }
 
+    private static int lastPercentTenths = -1;
+    private static String lastPercentText = "0.0%";
+
     private static String percent(double ratio) {
-        return String.format(Locale.ROOT, "%.1f%%", ratio * 100);
+        int tenths = (int) Math.round(ratio * 1000.0D);
+        if (tenths == lastPercentTenths) {
+            return lastPercentText;
+        }
+        int whole = tenths / 10;
+        int frac = Math.abs(tenths % 10);
+        String formatted = whole + "." + frac + "%";
+        lastPercentTenths = tenths;
+        lastPercentText = formatted;
+        return formatted;
     }
 
     private static Identifier sprite(String name) {

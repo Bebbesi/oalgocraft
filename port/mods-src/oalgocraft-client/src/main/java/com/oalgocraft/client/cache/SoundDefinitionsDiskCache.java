@@ -93,18 +93,19 @@ public final class SoundDefinitionsDiskCache {
                     return null;
                 }
                 List<CachedRegistration> list = new ArrayList<>(count);
+                byte[][] scratchRef = { new byte[256] };
                 for (int i = 0; i < count; i++) {
-                    String eventLoc = LanguageDiskCache.readString(in);
+                    String eventLoc = LanguageDiskCache.readString(in, scratchRef);
                     boolean replace = in.readBoolean();
                     boolean hasSub = in.readBoolean();
-                    String subtitle = hasSub ? LanguageDiskCache.readString(in) : null;
+                    String subtitle = hasSub ? LanguageDiskCache.readString(in, scratchRef) : null;
                     int sc = in.readInt();
                     if (sc < 0 || sc > MAX_SOUNDS_PER_EVENT) {
                         throw new EOFException("Invalid sound count: " + sc);
                     }
                     List<CachedSound> sounds = new ArrayList<>(sc);
                     for (int j = 0; j < sc; j++) {
-                        String loc = LanguageDiskCache.readString(in);
+                        String loc = LanguageDiskCache.readString(in, scratchRef);
                         float vol = in.readFloat();
                         float pit = in.readFloat();
                         int weight = in.readInt();
