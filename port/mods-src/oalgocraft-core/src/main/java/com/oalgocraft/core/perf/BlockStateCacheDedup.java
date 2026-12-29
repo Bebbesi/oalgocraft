@@ -352,13 +352,17 @@ public final class BlockStateCacheDedup {
         return ALL_THREAD_CACHES.size();
     }
 
+    private static final class DirectCache {
+        final VoxelShape[] shapes = new VoxelShape[DIRECT_CACHE_SLOTS];
+        final long[] flags = new long[DIRECT_CACHE_SLOTS];
+        final Object[] values = new Object[DIRECT_CACHE_SLOTS];
+    }
+
     private static final class ThreadCache {
         volatile int generation;
         volatile IdentityHashMap<VoxelShape, VoxelShape> shapes;
         volatile IdentityHashMap<VoxelShape[], VoxelShape[]> faceArrays;
-        volatile VoxelShape[] directCacheShapes;
-        volatile long[] directCacheFlags;
-        volatile Object[] directCacheValues;
+        volatile DirectCache directCache;
         volatile VoxelShape[][] directFace6;
 
         ThreadCache(int initialGen) {
@@ -384,31 +388,29 @@ public final class BlockStateCacheDedup {
         }
 
         Object lookupCache(int slot, VoxelShape collisionShape, long packedFlags, Class<?> expectedClass) {
-            Object[] values = this.directCacheValues;
-            if (values == null) {
+            DirectCache dc = this.directCache;
+            if (dc == null) {
                 return null;
             }
-            Object candidate = values[slot];
+            Object candidate = dc.values[slot];
             if (candidate != null
                     && candidate.getClass() == expectedClass
-                    && this.directCacheShapes[slot] == collisionShape
-                    && this.directCacheFlags[slot] == packedFlags) {
+                    && dc.shapes[slot] == collisionShape
+                    && dc.flags[slot] == packedFlags) {
                 return candidate;
             }
             return null;
         }
 
         void storeCache(int slot, VoxelShape collisionShape, long packedFlags, Object canonical) {
-            Object[] values = this.directCacheValues;
-            if (values == null) {
-                this.directCacheShapes = new VoxelShape[DIRECT_CACHE_SLOTS];
-                this.directCacheFlags = new long[DIRECT_CACHE_SLOTS];
-                values = new Object[DIRECT_CACHE_SLOTS];
-                this.directCacheValues = values;
+            DirectCache dc = this.directCache;
+            if (dc == null) {
+                dc = new DirectCache();
+                this.directCache = dc;
             }
-            this.directCacheShapes[slot] = collisionShape;
-            this.directCacheFlags[slot] = packedFlags;
-            values[slot] = canonical;
+            dc.shapes[slot] = collisionShape;
+            dc.flags[slot] = packedFlags;
+            dc.values[slot] = canonical;
         }
 
         VoxelShape[] lookupFace6(int slot, VoxelShape[] faces) {
@@ -451,9 +453,7 @@ public final class BlockStateCacheDedup {
         void release() {
             this.shapes = null;
             this.faceArrays = null;
-            this.directCacheShapes = null;
-            this.directCacheFlags = null;
-            this.directCacheValues = null;
+            this.directCache = null;
             this.directFace6 = null;
         }
     }

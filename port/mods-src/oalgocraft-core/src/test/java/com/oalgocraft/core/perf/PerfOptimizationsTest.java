@@ -219,6 +219,31 @@ class PerfOptimizationsTest {
             assertTrue(BlockStateCacheDedup.liveThreadCacheRefCountForTest() >= 1);
             BlockStateCacheDedup.clearAfterBoot();
             assertEquals(0, BlockStateCacheDedup.liveThreadCacheRefCountForTest());
+
+            // Concurrent clearAfterBoot() racing against internCache() / internFaceArray() must never NPE.
+            java.util.concurrent.atomic.AtomicBoolean stop = new java.util.concurrent.atomic.AtomicBoolean();
+            java.util.concurrent.atomic.AtomicReference<Throwable> err = new java.util.concurrent.atomic.AtomicReference<>();
+            boolean[] sturdy = new boolean[18];
+            sturdy[0] = true;
+            VoxelShape[] faces = new VoxelShape[] {slabA, Shapes.empty(), Shapes.block(), slabA, Shapes.empty(), Shapes.block()};
+            var workerFuture = pool.submit(() -> {
+                try {
+                    for (int i = 0; i < 4000 && !stop.get(); i++) {
+                        BlockStateCacheDedup.internCache(new Object(), slabA, false, sturdy, false);
+                        BlockStateCacheDedup.internFaceArray(faces);
+                    }
+                } catch (Throwable t) {
+                    err.compareAndSet(null, t);
+                }
+            });
+            for (int c = 0; c < 40 && !workerFuture.isDone(); c++) {
+                BlockStateCacheDedup.clearAfterBoot();
+                Thread.yield();
+            }
+            stop.set(true);
+            workerFuture.get();
+            assertNull(err.get(), () -> "Concurrent clearAfterBoot raced with ThreadCache: " + err.get());
+            BlockStateCacheDedup.clearAfterBoot();
         } finally {
             pool.shutdownNow();
         }
