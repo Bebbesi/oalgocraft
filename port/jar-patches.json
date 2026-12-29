@@ -15918,6 +15918,26 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_2_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar",
+        "compactmachines-neoforge-7.0.89.jar",
+        "lootr-neoforge-26.4-1.26.43.126.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar",
+        "{mods}/compactmachines-neoforge-7.0.89.jar",
+        "{mods}/lootr-neoforge-26.4-1.26.43.126.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar",
+        "{mods}/compactmachines-neoforge-7.0.89.jar",
+        "{mods}/lootr-neoforge-26.4-1.26.43.126.jar"
+      ]
     }
   ],
   "old": [
