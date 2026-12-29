@@ -14,6 +14,11 @@ item_ids:
   - minecraft:candle
   - minecraft:pumpkin_pie
   - minecraft:barrel
+  - modularbees:bee_extractor
+  - modularbees:scented_plank
+  - modularbees:electrode_copper
+  - modularbees:honey_jelly
+  - modularbees:royal_treat
 ---
 
 # Apiari, Bumblezone e Candele
@@ -51,6 +56,7 @@ Modella 8x <ItemLink id="minecraft:candle" /> (1 favo + 1 spago in verticale; ri
 - **Prepara torte della gilda** *(dopo Zappa di Bronzo)*: prepara 4x <ItemLink id="minecraft:pumpkin_pie" /> (zucca + zucchero + uovo; ricompensa 6x <ItemLink id="minecraft:emerald" /> + 60 XP) — alternale a miele e carne per mantenere alti i bonus di Nourished.
 - **Costruisci barili di scorte** *(dopo Ascia di Bronzo)*: crea 4x <ItemLink id="minecraft:barrel" /> (6 assi + 2 lastre; ricompensa 16x <ItemLink id="minecraft:oak_planks" /> + 60 XP). Si aprono anche sotto blocchi solidi e custodiscono senza limiti gli oggetti delle Età future *(apri i contenitori con mano vuota o sbloccata)*.
 - **Extra Apiario e Bumblezone:** posa una scatola d'espansione (<ItemLink id="productivebees:expansion_box_oak" />) sopra l'alveare avanzato, costruisci gabbie **<ItemLink id="productivebees:bee_cage" />** per spostare le api selvatiche e pressa **<ItemLink id="the_bumblezone:carvable_wax" />** nel Bumblezone.
+- **ModularBees (Preparazione Apiario):** prepara **<ItemLink id="modularbees:scented_plank" />** e **<ItemLink id="modularbees:bee_extractor" />** insieme a **<ItemLink id="modularbees:electrode_copper" />**, **<ItemLink id="modularbees:honey_jelly" />** e **<ItemLink id="modularbees:royal_treat" />** per iniziare la scala degli apiari multiblocco *(l'**Alveare Modulare** si sblocca con il ferro nell'Età 5, la **Centrifuga Modulare** nell'Età 6, l'**Alveare del Drago Modulare** nell'Età 10 e i **Portelli ME** per AE2 nell'Età 11!)*.
 
 ### Fluidi, Strumenti e Congegni di Create Forgiati col Bronzo
 Unisci **1 lingotto di bronzo + 2 lingotti di rame o oro** nella griglia per forgiare a mano **2 <ItemLink id="create:copper_sheet" />** o **2 <ItemLink id="create:golden_sheet" />** prima della Pressa Meccanica dell'Età 5! Questo sblocca subito:
@@ -70,6 +76,8 @@ Unisci **1 lingotto di bronzo + 2 lingotti di rame o oro** nella griglia per for
   <ItemIcon id="createsifter:sifter" />
   <ItemIcon id="sliceanddice:slicer" />
   <ItemIcon id="productivebees:bee_cage" />
+  <ItemIcon id="modularbees:bee_extractor" />
+  <ItemIcon id="modularbees:electrode_copper" />
   <ItemIcon id="xpbook:xp_tome" />
 </ItemGrid>
 

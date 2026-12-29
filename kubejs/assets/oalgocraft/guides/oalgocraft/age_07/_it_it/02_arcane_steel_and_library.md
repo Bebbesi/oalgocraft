@@ -11,6 +11,8 @@ item_ids:
   - ars_nouveau:imbuement_chamber
   - ars_nouveau:source_gem
   - ars_nouveau:agronomic_sourcelink
+  - securitycraft:reinforced_tinted_glass
+  - securitycraft:reinforced_amethyst_block
 ---
 
 # 2. Acciaio Arcano e Biblioteca
@@ -35,6 +37,8 @@ Prepara molte scorte: il set obbligatorio (**35** lingotti), la **Reliquia del R
    <RecipeFor id="minecraft:enchanting_table" />
 4. **Allestisci una biblioteca livello 30:** Disponi **15** <ItemLink id="minecraft:bookshelf" /> (**6 assi** e **3 libri** ciascuna) attorno al tavolo lasciando **1 blocco d'aria vuoto** (niente tappeti o torce nello spazio!) per raggiungere il livello 30.
    <RecipeFor id="minecraft:bookshelf" />
+   > **Consiglio Biblioteca — Beautiful Enchanted Books (BEB):** ogni libro incantato mostra una copertina illustrata unica in base al proprio incantesimo, rendendo immediato distinguere Ripristino, Fortuna, Tocco di Velluto e libri arcani delle mod!
+   > **Sblocchi SecurityCraft all'Ametista:** l'ametista del Rinascimento sblocca anche **<ItemLink id="securitycraft:reinforced_tinted_glass" />** (finestre anti-luce e anti-esplosione!) e **<ItemLink id="securitycraft:reinforced_amethyst_block" />** per la tua fortezza dell'Età 6.
 
 *(I passi **Apri un libro degli incantesimi** e **Iscrivi pergamene magiche** sono descritti nel [Capitolo 4](04_ars_nouveau_and_irons_spells.md)!)*
 

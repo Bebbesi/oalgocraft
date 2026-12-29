@@ -40,5 +40,7 @@ Open the **Primitive Age** chapter in FTB Quests and tick the checkmark quest **
 ## Early Utility
 
 - **FTB Ultimine (vein & tree mining):** Hold the **FTB Ultimine** keybind (check **Controls → Key Binds**) while breaking matching ore veins, gravel banks, or timber to harvest connected blocks in one swing. It respects your hunger bar, area claims, and tool durability protection so your tool will not accidentally shatter on the final strike.
+- **Enhanced Recipe Lookup (FTB JEI Extras & Create JEI Compat):** **FTB JEI Extras** adds extra recipe and loot lookup tabs across the pack, while **Create JEI Compat** keeps every Create contraption and fluid recipe searchable right inside JEI once you enter Create in Ages 3–4.
+- **Beautiful Enchanted Books (BEB):** Every enchanted book you loot or craft displays a distinct, custom-illustrated cover matching its enchantment — making it effortless to tell Mending, Fortune, Silk Touch, and modded enchantments apart at a glance!
 
 **Next:** [2. Timber, Flint, Bones & Hides](02_resources.md)

@@ -32,6 +32,8 @@ Il ferro battuto segna il passaggio dall'artigianato del bronzo alle miniere pro
   <ItemIcon id="easy_villagers:trader" />
   <ItemIcon id="explorerscompass:explorerscompass" />
   <ItemIcon id="naturescompass:naturescompass" />
+  <ItemIcon id="elevatorid:elevator_white" />
+  <ItemIcon id="modularbees:modular_beehive_core" />
 </ItemGrid>
 
 - **The Aether & Deep Aether** — isole volanti, Dungeon di Bronzo, Zanite, Skyjade e Gravitite.
@@ -43,6 +45,7 @@ Il ferro battuto segna il passaggio dall'artigianato del bronzo alle miniere pro
 - **Immersive Aircraft** — dirigibili e biplani per esplorare Aether e Foresta del Crepuscolo.
 - **Create: Aeronautics, Create: Offroad e Simulated** — mongolfiere, involucri, eliche e occhiali da aviatore (**Aeronautics**), pneumatici, supporti ruota e cuscinetti da perforazione (**Offroad**), più Assemblatori Fisici, volanti, molle e motori portatili (**Simulated**).
 - **Iron Furnaces, Sophisticated Backpacks, Easy Villagers e Artifacts** — fornaci veloci, zaini capienti, scambi compatti e reliquie rare *(Garnished si sblocca già nell'Età 4!)*.
+- **OpenBlocks Elevator e ModularBees (Alveare Modulare)** — spostamenti verticali istantanei per colore (<ItemLink id="elevatorid:elevator_white" />) e apiari multiblocco **Alveare Modulare** (<ItemLink id="modularbees:modular_beehive_core" />) per moltiplicare la resa di Productive Bees!
 - **Explorer's Compass & Nature's Compass** — già sbloccate in precedenza, e ora facili da creare usando una Bussola di ferro per localizzare biomi e strutture fino all'Età 5 (come la tana del Frostmaw).
 
 > **Consiglio Deposito:** Puoi raccogliere e conservare in sicurezza nell'inventario, nei bauli o negli zaini il bottino delle Età future (come uranio o ametista): i loro nomi reali e i tooltip dell'Età restano visibili, mentre creazione, equipaggiamento e uso si sbloccano quando raggiungi l'Età richiesta.

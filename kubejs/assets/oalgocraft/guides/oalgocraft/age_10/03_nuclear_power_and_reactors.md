@@ -15,6 +15,26 @@ item_ids:
   - mekanism:radioactive_waste_barrel
   - bigreactors:basic_reactorcontroller
   - createnuclear:reactor_controller
+  - mekapumps:basic_electric_pump
+  - mekapumps:advanced_electric_pump
+  - mekapumps:elite_electric_pump
+  - mekapumps:ultimate_electric_pump
+  - mekanism_water_provider:water_provider
+  - atmosphericwatergenerator:atmospheric_water_generator
+  - atmosphericwatergenerator:air_filter
+  - atmosphericwatergenerator:water_filter
+  - lava_generator:lava_generator_block
+  - er2create:basic_reactordisplaysource
+  - er2create:reinforced_reactordisplaysource
+  - er2create:basic_turbinedisplaysource
+  - er2create:reinforced_turbinedisplaysource
+  - er2create:energizerdisplaysource
+  - remotedesk:desk
+  - remotedesk:keyboard
+  - remotedesk:antenna_off
+  - remotedesk:usb_configurator
+  - remotedesk:tablet_off
+  - remotedesk:dimmer_redstone_lamp_off_15
 ---
 
 # 3. Reactors & Radiation Safety
@@ -48,7 +68,30 @@ Unlocked after **Print control circuits** and **Make 2 steel casings**. Combine 
 - **Create: Atomic *(optional)*:** Build kinetic steam-turbine reactors from **<ItemLink id="createatomic:reactor_casing" />** and **<ItemLink id="createatomic:refined_uranium_rod" />** assemblies — always wear radiation gear like the **<ItemLink id="createatomic:hazmat_helmet" />** near live cores.
 - **Cleaner alternatives:** Scale early power with <ItemLink id="mekanismgenerators:gas_burning_generator" /> (ethylene!) before jumping to fission, or aim late-game toward <ItemLink id="mekanismgenerators:fusion_reactor_controller" />.
 
+## Reactor Coolant, Thermal Power & Control Rooms
+
+Keep high-burn fission cores flooded and monitored cleanly across your base:
+
+- **MekaPumps:** Replace rows of slow pumps with tiered high-throughput pumps — **<ItemLink id="mekapumps:basic_electric_pump" />**, **<ItemLink id="mekapumps:advanced_electric_pump" />**, **<ItemLink id="mekapumps:elite_electric_pump" />**, and **<ItemLink id="mekapumps:ultimate_electric_pump" />** — built specifically to feed hungry Mekanism Fission Reactors.
+- **Mekanism Water Provider:** Place matching water or lava buckets on opposite sides of a **<ItemLink id="mekanism_water_provider:water_provider" />** to generate endless coolant fluid without consuming the buckets!
+- **Atmospheric Water Generator:** Condense clean water directly from the air using an **<ItemLink id="atmosphericwatergenerator:atmospheric_water_generator" />** equipped with an **<ItemLink id="atmosphericwatergenerator:air_filter" />** and **<ItemLink id="atmosphericwatergenerator:water_filter" />** — ideal for sealed bunkers or dry dimensions.
+- **Lava Generator:** Convert steady lava reserves into compact FE using the Mekanism-tier **<ItemLink id="lava_generator:lava_generator_block" />**.
+- **Extreme Reactors 2 - Create Compat *(Cross-Mod Telemetry)*:** Attach **<ItemLink id="er2create:basic_reactordisplaysource" />**, **<ItemLink id="er2create:reinforced_reactordisplaysource" />**, **<ItemLink id="er2create:basic_turbinedisplaysource" />**, **<ItemLink id="er2create:reinforced_turbinedisplaysource" />**, or **<ItemLink id="er2create:energizerdisplaysource" />** blocks to show live fuel, steam, RPM, and FE statistics directly on Create Display Boards!
+- **Redstone Remote Desk:** Build wireless nuclear SCRAM consoles and remote factory switchboards with a **<ItemLink id="remotedesk:desk" />**, **<ItemLink id="remotedesk:keyboard" />**, **<ItemLink id="remotedesk:antenna_off" />**, **<ItemLink id="remotedesk:usb_configurator" />**, portable **<ItemLink id="remotedesk:tablet_off" />**, and indicator **<ItemLink id="remotedesk:dimmer_redstone_lamp_off_15" />** blocks.
+
+<ItemGrid>
+  <ItemIcon id="mekapumps:ultimate_electric_pump" />
+  <ItemIcon id="mekanism_water_provider:water_provider" />
+  <ItemIcon id="atmosphericwatergenerator:atmospheric_water_generator" />
+  <ItemIcon id="lava_generator:lava_generator_block" />
+  <ItemIcon id="er2create:reinforced_reactordisplaysource" />
+  <ItemIcon id="remotedesk:desk" />
+  <ItemIcon id="remotedesk:antenna_off" />
+</ItemGrid>
+
 ## High-Thrust Airship & Jet Propulsion *(Optional)*
+
+- **Create Aeronautics: Mekanism Compatibility *(Cross-Mod Bridge)*:** Mount working Mekanism machines, transmitters, fluid/chemical tanks, and teleporters directly aboard moving **Create: Aeronautics** physics airships!
 
 - **Create: Simulated Thrusters:** Strap a **<ItemLink id="create_simulated_thrusters:blaze_thruster" />** onto heavy physics vessels for main thrust and balance maneuvering with **<ItemLink id="create_simulated_thrusters:redstone_thruster" />** units.
 - **More Propulsion:** Assemble multi-stage jet turbines starting from a **<ItemLink id="morepropulsion:compressor" />** and bolt on an **<ItemLink id="morepropulsion:afterburner" />** for high-speed bursts!

@@ -23,6 +23,7 @@ item_ids:
   - mysticalagradditions:insanium_essence
   - mysticalagradditions:nether_star_crux
   - mekanism_extras:supreme_control_circuit
+  - applied_extended_crafting:table_ultimate_pattern_provider
 ---
 
 # 3. RFTools & XNet Logistics
@@ -64,3 +65,4 @@ Replace messy pipe bundles around your Draconic Fusion chamber or ore processors
 
 - **Forge Awakened Supremium** — Awaken Supremium on your Awakening Altar to forge an <ItemLink id="mysticalagriculture:awakened_supremium_ingot" /> (rewards **4×** <ItemLink id="mysticalagradditions:insanium_essence" />). Age 14 also unlocks boss cruxes such as the <ItemLink id="mysticalagradditions:nether_star_crux" />!
 - **Infuse a Supreme Circuit** — Push Mekanism Extras to the next tier with a <ItemLink id="mekanism_extras:supreme_control_circuit" /> (rewards **2×** Ultimate Components for Extended Crafting's Ultimate tables).
+- **Applied Extended Crafting (Ultimate Tier):** Automate 9×9 Extended Crafting Ultimate Table recipes straight from AE2 with the **<ItemLink id="applied_extended_crafting:table_ultimate_pattern_provider" />**!

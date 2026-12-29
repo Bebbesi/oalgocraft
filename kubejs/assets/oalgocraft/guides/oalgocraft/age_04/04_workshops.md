@@ -14,6 +14,11 @@ item_ids:
   - minecraft:candle
   - minecraft:pumpkin_pie
   - minecraft:barrel
+  - modularbees:bee_extractor
+  - modularbees:scented_plank
+  - modularbees:electrode_copper
+  - modularbees:honey_jelly
+  - modularbees:royal_treat
 ---
 
 # Apiaries, Bumblezone & Candles
@@ -51,6 +56,7 @@ Craft 8x <ItemLink id="minecraft:candle" /> (1 honeycomb + 1 string vertically; 
 - **Bake guild feast pies** *(after Bronze Hoe)*: Craft 4x <ItemLink id="minecraft:pumpkin_pie" /> (pumpkin + sugar + egg; rewards 6x <ItemLink id="minecraft:emerald" /> + 60 XP) — rotate pies with honey bottles and meat to keep Nourished bonuses high.
 - **Build supply barrels** *(after Bronze Axe)*: Craft 4x <ItemLink id="minecraft:barrel" /> (6 planks + 2 slabs; rewards 16x <ItemLink id="minecraft:oak_planks" /> + 60 XP). Barrels open even beneath solid blocks and safely store sealed future-Age drops for later *(open containers with an empty or unlocked hand)*.
 - **Apiary & Bumblezone Extras:** Add a hive expansion box (<ItemLink id="productivebees:expansion_box_oak" />) atop your advanced hive, craft **<ItemLink id="productivebees:bee_cage" />** traps to move wild bees safely, and press **<ItemLink id="the_bumblezone:carvable_wax" />** blocks inside The Bumblezone.
+- **ModularBees (Early Apiary Prep):** Craft **<ItemLink id="modularbees:scented_plank" />** and **<ItemLink id="modularbees:bee_extractor" />** alongside **<ItemLink id="modularbees:electrode_copper" />**, **<ItemLink id="modularbees:honey_jelly" />**, and **<ItemLink id="modularbees:royal_treat" />** to start preparing for high-output multiblock beekeeping *(the multiblock **Modular Beehive** unlocks with Iron in Age 5, the **Modular Centrifuge** in Age 6, the **Modular Dragon Hive** in Age 10, and direct **ME Export/Import Hatches** in Age 11!)*.
 
 ### Bronze-Forged Create Fluids, Tools & Contraptions
 Combine **1 bronze ingot + 2 copper or gold ingots** in any crafting grid to hand-forge **2 <ItemLink id="create:copper_sheet" />** or **2 <ItemLink id="create:golden_sheet" />** before Age 5's Mechanical Press arrives! That unlocks:
@@ -70,6 +76,8 @@ Combine **1 bronze ingot + 2 copper or gold ingots** in any crafting grid to han
   <ItemIcon id="createsifter:sifter" />
   <ItemIcon id="sliceanddice:slicer" />
   <ItemIcon id="productivebees:bee_cage" />
+  <ItemIcon id="modularbees:bee_extractor" />
+  <ItemIcon id="modularbees:electrode_copper" />
   <ItemIcon id="xpbook:xp_tome" />
 </ItemGrid>
 

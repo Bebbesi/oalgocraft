@@ -21,6 +21,10 @@ item_ids:
   - mysticalagriculture:inferium_farmland
   - mysticalagriculture:supremium_farmland
   - mysticalagriculture:seed_reprocessor
+  - jdte:essence_conversion_upgrade
+  - jdte:advanced_essence_conversion_upgrade
+  - jdte:ultimate_essence_conversion_upgrade
+  - jdte:seed_conversion_upgrade
 ---
 
 # 3. Mystical Agriculture
@@ -63,3 +67,9 @@ Combina 4× essenza attorno a un Cristallo d'Infusione per salire di grado nell'
 2. Migliora i campi da <ItemLink id="mysticalagriculture:inferium_farmland" /> fino a <ItemLink id="mysticalagriculture:supremium_farmland" /> per crescere più in fretta e ottenere semi extra.
 3. Impila un <ItemLink id="mysticalagriculture:seed_reprocessor" /> e gli acceleratori di crescita direttamente sotto la terra idratata.
 4. Una volta raggiunta l'**Età 14 (Età Dimensionale)**, piazza i catalizzatori **crux** di Mystical Agradditions (come il **Nether Star Crux**) sotto i semi di grado 6 per automatizzare i bottini dei boss.
+
+## Ponti Cross-Mod per l'Agricoltura Mistica
+
+- **BotanyPots-Mystical:** coltiva i semi di Mystical Agriculture direttamente nei compatti **Botany Pots** con terreni mistici per raccogliere essenze in automatico con ingombro minimo!
+- **Mystical Engineering:** inserisci i semi di Mystical Agriculture nelle **<ItemLink id="immersiveengineering:cloche" />** (Garden Cloche) di **Immersive Engineering** (Età 8) con acqua ed energia FE per coltivazioni rapide al chiuso.
+- **Potenziamenti Mystical di JDTE:** sblocca **<ItemLink id="jdte:essence_conversion_upgrade" />**, **<ItemLink id="jdte:advanced_essence_conversion_upgrade" />**, **<ItemLink id="jdte:ultimate_essence_conversion_upgrade" />** e **<ItemLink id="jdte:seed_conversion_upgrade" />** per le serre e le bio-fabbriche di **JDT Extras** (Età 11)!

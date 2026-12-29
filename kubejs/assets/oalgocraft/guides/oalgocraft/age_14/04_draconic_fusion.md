@@ -24,6 +24,8 @@ item_ids:
   - draconicevolution:dislocator
   - draconicevolution:advanced_dislocator
   - mysticalagradditions:awakened_draconium_crux
+  - ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider
+  - ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel
 ---
 
 # 4. Draconic Fusion
@@ -47,6 +49,7 @@ Build a <ItemLink id="draconicevolution:crafting_core" /> from **4× Lapis Block
 - *(Optional)* **Craft Basic Fusion Injectors** — Surround your Crafting Core with **8–10×** <ItemLink id="draconicevolution:basic_crafting_injector" /> blocks facing inward at least **2 blocks** away (up to 16 blocks; rewards **4×** Draconium Cores).
 - Wire FE power to **every injector** (Flux Networks from Age 11 or XNet make this effortless).
 - Insert ingredients in the injectors, place the catalyst inside the Crafting Core, and press **Start**!
+- **AE2 Draconic Fusion Autocrafter:** Automate every Fusion Crafting recipe straight from your ME Network through a **single core-only connection** — attach an **<ItemLink id="ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider" />** (or flat **<ItemLink id="ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel" />**) directly to your Fusion Crafting Core and it distributes catalysts and ingredients cleanly across all surrounding injectors!
 - Upgrade injectors up the ladder: **Basic ->** <ItemLink id="draconicevolution:wyvern_crafting_injector" /> **->** <ItemLink id="draconicevolution:awakened_crafting_injector" /> *(Chaotic injectors unlock in Age 15)*.
 
 ## Draconic 4/4 & Optional Energy Core

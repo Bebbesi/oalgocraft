@@ -15,6 +15,10 @@ item_ids:
   - ae2lt:lightning_collector
   - mekanism_extras:absolute_control_circuit
   - eternal_starlight:golem_steel_ingot
+  - ae2_mega_things:chemical_disk_drive_1m
+  - ae2_mega_things:chemical_disk_drive_256m
+  - ae2extras:chemical_cell_1m
+  - ae2extras:chemical_cell_64m
 ---
 
 # 5. AE2 Quantico e Golem di Luce Stellare
@@ -25,10 +29,10 @@ item_ids:
 - **Costruisci un Assemblatore Esteso (facoltativa):** Dopo **Ottieni Cristalli Entro**, crea **1x <ItemLink id="extendedae:ex_molecular_assembler" />** (premia con **1x <ItemLink id="ae2:item_storage_cell_64k" />**). Gestisce **8 lavorazioni simultanee** in un singolo blocco!
 - **Stampa Processori Quantici (facoltativa):** Dopo **Forgia Lega Quantica**, stampa **2x <ItemLink id="advanced_ae:quantum_processor" />** nell'Inscriber (premia con **2x <ItemLink id="advanced_ae:quantum_alloy" />**).
 - **Costruisci un Assemblatore di Cristalli (facoltativa):** Forgia un <ItemLink id="extendedae:crystal_assembler" /> con **2× cavi in vetro ME** (ricompensa: **2×** Interfacce Estese) per accelerare cristalli e processori.
-- **Attiva un Crafter Quantico (facoltativa):** Costruisci un <ItemLink id="advanced_ae:quantum_crafter" /> (ricompensa: un Acceleratore Quantico) per gestire ordini di autocrafting ricorsivi.
+- **Attiva un Crafter Quantico (facoltativa):** Costruisci un <ItemLink id="advanced_ae:quantum_crafter" /> (ricompensa: un Acceleratore Quantico) per gestire ordini di autocrafting ricorsivi. Grazie ad **AdvancedAE Addon**, puoi inserire una **Crafting Card** AE2 direttamente nel Quantum Crafter per fargli richiedere in automatico gli ingredienti mancanti dalla rete ME!
 - **Sfrutta la Tecnologia dei Fulmini (facoltativa):** Piazza un <ItemLink id="ae2lt:lightning_collector" /> (ricompensa: **8×** Cristalli Sovraccarichi) per convertire i fulmini in energia AE2LT.
 - **Passa ai Circuiti Assoluti (facoltativa):** Porta Mekanism Extras al <ItemLink id="mekanism_extras:absolute_control_circuit" /> (ricompensa: un Installatore Livello Assoluto).
-- **Potenziamenti finali ME:** costruisci una **Assembler Matrix** (<ItemLink id="extendedae:assembler_matrix_frame" />, <ItemLink id="extendedae:assembler_matrix_crafter" />, <ItemLink id="extendedae:assembler_matrix_speed" />), passa al **Quantum Computer** (<ItemLink id="advanced_ae:quantum_core" />), forgia la corazza quantica (<ItemLink id="advanced_ae:quantum_chestplate" />), archivia gas Mekanism con **AppMek** (<ItemLink id="appmek:chemical_storage_cell_4k" />) e scala le lavorazioni con **Mekanism Extras** (<ItemLink id="mekanism_extras:alloy_radiance" />).
+- **Potenziamenti finali ME:** costruisci una **Assembler Matrix** (<ItemLink id="extendedae:assembler_matrix_frame" />, <ItemLink id="extendedae:assembler_matrix_crafter" />, <ItemLink id="extendedae:assembler_matrix_speed" />), passa al **Quantum Computer** (<ItemLink id="advanced_ae:quantum_core" />), forgia la corazza quantica (<ItemLink id="advanced_ae:quantum_chestplate" />), archivia gas Mekanism con **AppMek** (<ItemLink id="appmek:chemical_storage_cell_4k" />) più i capienti **<ItemLink id="ae2_mega_things:chemical_disk_drive_1m" />** → **<ItemLink id="ae2_mega_things:chemical_disk_drive_256m" />** (**AE2 MEGA Things**) e **<ItemLink id="ae2extras:chemical_cell_1m" />** → **<ItemLink id="ae2extras:chemical_cell_64m" />** (**AE2 Extras**), e scala le lavorazioni con **Mekanism Extras** (<ItemLink id="mekanism_extras:alloy_radiance" />).
 
 <ItemGrid>
   <ItemIcon id="advanced_ae:reaction_chamber" />

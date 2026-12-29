@@ -31,11 +31,16 @@ Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviaz
   <ItemIcon id="pipez:universal_pipe" />
   <ItemIcon id="modularrouters:modular_router" />
   <ItemIcon id="chunkloaders:single_chunk_loader" />
+  <ItemIcon id="hostilenetworks:sim_chamber" />
+  <ItemIcon id="hostilenetworks:loot_fabricator" />
+  <ItemIcon id="lrtactical:flash_shield" />
+  <ItemIcon id="tacz_tactical_breaching:gas_mask" />
 </ItemGrid>
 
 - **Energia e Reti:** Powah, Create Crafts & Additions, Create: New Age e Immersive Technology.
-- **Macchinari e Lavorazioni:** Ender IO, Oritech, Easy Mob Farm e More Immersive Wires.
+- **Macchinari e Lavorazioni:** Ender IO, Oritech, **Hostile Neural Networks (HNN)**, Easy Mob Farm e More Immersive Wires.
 - **Archiviazione e Logistica:** Refined Storage 2, Modular Routers, Chunk Loaders e Building Gadgets 2.
+- **Arsenale Tattico (Ecosistema TaCZ):** **LesRaisins Tactical Equipments**, **TaCZ Tactical Breaching**, **TACZ-addon**, **TaCZ Tweaks** e **Curios for Ammo Box**.
 - *(Nota: Functional Storage si sblocca nell'Età 3, Tom's Storage / Pipez / Simple Magnets nell'Età 5 e PneumaticCraft nell'Età 8 — tutti ottimi alleati per le officine dell'Età 9.)*
 
 ### Nuovi rami facoltativi
@@ -52,6 +57,7 @@ Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviaz
 | [2. Lega Voltaica ed Equipaggiamento](02_voltaic_alloy_and_gear.md) | Metallo chiave e armatura | 4 Lingotti di Lega Voltaica, 5 utensili, armatura completa, Lancia e razioni facoltative |
 | [3. Archivio Digitale e Logistica](03_storage_and_logistics.md) | Reti oggetti unificate | Controller Refined Storage, Griglia di Crafting, cassetti, tubi e router |
 | [4. Ender IO e Oritech](04_enderio_and_oritech.md) | Officine avanzate | Lega Energetica, Alloy Smelter, SAG Mill, nuclei e macchine Oritech |
+| [4b. HNN e Arsenale Tattico](hnn_and_tactical_arsenal.md) | Simulazione mob e tattica | Deep Learner, Simulation Chamber, Loot Fabricator, dotazione TaCZ |
 | [5. Lande Voltaiche e Boss](05_voltaic_wastes_and_boss.md) | Sintonizzazione e duello | Sintonizzazione Età 9, Lande Voltaiche, Guardiano Dimenticato |
 | [6. Reliquia e Prossima Età](06_relic_and_next_age.md) | Sigillo e preparazione | Reliquia dell'Età Elettrica (conservata!), sblocco Età 10 e scorte atomiche |
 

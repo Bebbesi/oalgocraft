@@ -32,6 +32,8 @@ Wrought iron marks your transition from bronze guild-work into deep mining, heav
   <ItemIcon id="easy_villagers:trader" />
   <ItemIcon id="explorerscompass:explorerscompass" />
   <ItemIcon id="naturescompass:naturescompass" />
+  <ItemIcon id="elevatorid:elevator_white" />
+  <ItemIcon id="modularbees:modular_beehive_core" />
 </ItemGrid>
 
 - **The Aether & Deep Aether** — floating sky islands, Bronze Dungeons, Zanite, Skyjade, and Gravitite.
@@ -43,6 +45,7 @@ Wrought iron marks your transition from bronze guild-work into deep mining, heav
 - **Immersive Aircraft** — airships and biplanes for exploring The Aether and Twilight Forest.
 - **Create: Aeronautics, Create: Offroad & Simulated** — hot-air balloons, envelopes, propellers, and aviator's goggles (**Aeronautics**), tires, wheel mounts, and borehead bearings (**Offroad**), plus Physics Assemblers, steering wheels, springs, and portable engines (**Simulated**).
 - **Iron Furnaces, Sophisticated Backpacks, Easy Villagers & Artifacts** — faster smelting, upgraded carry capacity, compact trading, and dungeon curios *(Garnished opened earlier in Age 4!)*.
+- **OpenBlocks Elevator & ModularBees (Modular Beehive)** — instant color-coded vertical travel (<ItemLink id="elevatorid:elevator_white" />) and multiblock **Modular Beehive** apiaries (<ItemLink id="modularbees:modular_beehive_core" />) scaling your Productive Bees output!
 - **Explorer's Compass & Nature's Compass** — already unlocked earlier, and now easily crafted using an iron Compass to locate biomes and structures up to Age 5 (such as the Frostmaw Spawn).
 
 > **Storage Tip:** You can safely pick up and store higher-Age loot (such as uranium or amethyst) in your inventory, chests, or backpacks — their real names and Age tooltips stay visible, and crafting, equipping, or using them unlocks when you reach their Age.

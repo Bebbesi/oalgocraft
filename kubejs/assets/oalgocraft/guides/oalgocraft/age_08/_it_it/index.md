@@ -33,9 +33,13 @@ L'industria pesante prende vita nell'**Età 8**! Cinetica base di Create, fluidi
   <ItemIcon id="storagedrawers:oak_full_drawers_1" />
   <ItemIcon id="immersive_aircraft:biplane" />
   <ItemIcon id="createoreexcavation:drilling_machine" />
+  <ItemIcon id="immersive_mechanical:industrial_furnaces" />
+  <ItemIcon id="immersivecooking:cookpot" />
+  <ItemIcon id="simplequarries:simple_quarry" />
 </ItemGrid>
 
-- **Immersive Engineering** (+ Petroleum, Posts) — Forno da Coke, Altoforno, Forno per Leghe, cavi in rame LV e macchinari multiblocco.
+- **Immersive Engineering** (+ Petroleum, Posts, **Immersive Mechanical**, **Immersive Cooking & Farming**) — Forno da Coke, Altoforno, Forno per Leghe, cablaggi LV/EHV, macchinari in Cromo/Nicromo e cucine multiblocco industriali.
+- **Simple Quarries** — cave automatiche compatte con punte, moduli raggio, fusione automatica e potenziamenti Fortuna.
 - **PneumaticCraft** — ferro compresso, compressori d'aria, camere a pressione, plastica industriale e upgrade pneumatici.
 - **Estensioni Pesanti di Create** — Diesel Generators, trivelle Ore Excavation ed Enchantment Industry (Incantatore Blaze!).
 - **Veicoli e Armi da Fuoco** — Banco Veicoli MTS, Point Blank, Banco d'Armaiolo TaCZ, Just Enough Guns e NTGL.

@@ -13,6 +13,17 @@ item_ids:
   - easy_villagers:trader
   - explorerscompass:explorerscompass
   - naturescompass:naturescompass
+  - elevatorid:elevator_white
+  - modularbees:modular_beehive_core
+  - modularbees:modular_beehive_part
+  - modularbees:modular_beehive_alveary
+  - modularbees:modular_beehive_feeder
+  - modularbees:modular_beehive_overclocker
+  - modularbees:modular_beehive_stacker
+  - modularbees:modular_export
+  - modularbees:modular_treater
+  - modularbees:electrode_iron
+  - modularbees:electrode_gold
 ---
 
 # 4. Tinkers' e Utilità
@@ -61,6 +72,8 @@ Il ferro rende subito realizzabile la Bussola vanilla, rendendo entrambe le buss
 ## Altre Mod Sbloccate Qui
 
 - **Tom's Simple Storage e Pipez:** collega bauli e cassetti a un unico **<ItemLink id="toms_storage:crafting_terminal" />** e automatizza lo smistamento con le tubazioni **<ItemLink id="pipez:item_pipe" />**.
+- **OpenBlocks Elevators:** allinea verticalmente blocchi **<ItemLink id="elevatorid:elevator_white" />** dello stesso colore tra i piani della base — premi **Salta** per salire e **Accovacciati** per scendere all'istante senza scale né colonne d'acqua!
+- **ModularBees — Alveare Modulare Multiblocco:** potenzia gli alveari dell'Età 4 in un **<ItemLink id="modularbees:modular_beehive_core" />** 3×3×3 incorniciato da **<ItemLink id="modularbees:modular_beehive_part" />**! Aggiungi alloggi **<ItemLink id="modularbees:modular_beehive_alveary" />**, **<ItemLink id="modularbees:modular_beehive_feeder" />**, **<ItemLink id="modularbees:modular_beehive_stacker" />**, **<ItemLink id="modularbees:modular_beehive_overclocker" />** con **<ItemLink id="modularbees:electrode_iron" />** / **<ItemLink id="modularbees:electrode_gold" />**, **<ItemLink id="modularbees:modular_treater" />** e portelli **<ItemLink id="modularbees:modular_export" />** per raccolti continui di favi!
 - **Automazione Create in Ferro e Vapore:** lamina fogli 1:1 con la Pressa Meccanica (superando la forgiatura col bronzo dell'Età 4), amplia le caldaie di **<ItemLink id="create:fluid_tank" />** e avvia un **<ItemLink id="create:steam_engine" />** per molta più coppia!
 - **Create: Chocolate e Fontana di Cioccolato *(facoltativa)*:** compatta cioccolato liquido in **<ItemLink id="create_chocolate:bar_of_dark_chocolate" />** e arreda la sala della base con una **<ItemLink id="create_chocolate_fountain:chocolate_fountain" />**!
 - **Fluidic Tanks *(facoltativa)*:** costruisci i serbatoi compatti **<ItemLink id="fluidic_tanks:fluidic_tank" />** e il potenziamento **<ItemLink id="fluidic_tanks:copper_fluidic_tank" />**, abbinati ai rubinetti **<ItemLink id="fluidic_tanks:faucet" />** per versare e conservare fluidi con facilità.

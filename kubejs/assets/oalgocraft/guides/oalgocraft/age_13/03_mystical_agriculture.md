@@ -21,6 +21,10 @@ item_ids:
   - mysticalagriculture:inferium_farmland
   - mysticalagriculture:supremium_farmland
   - mysticalagriculture:seed_reprocessor
+  - jdte:essence_conversion_upgrade
+  - jdte:advanced_essence_conversion_upgrade
+  - jdte:ultimate_essence_conversion_upgrade
+  - jdte:seed_conversion_upgrade
 ---
 
 # 3. Mystical Agriculture
@@ -63,3 +67,9 @@ Combine 4× essence around an Infusion Crystal to climb each tier in Age 13 (Awa
 2. Upgrade farmland from <ItemLink id="mysticalagriculture:inferium_farmland" /> up to <ItemLink id="mysticalagriculture:supremium_farmland" /> for much faster growth and bonus seed drops.
 3. Place <ItemLink id="mysticalagriculture:seed_reprocessor" /> units and **Growth Accelerators** vertically underneath hydrated farmland.
 4. Once you unlock **Age 14 (Dimensional Age)**, pair **Mystical Agradditions** boss cruxes (like the **Nether Star Crux**) beneath Tier-6 seed plots to automate boss drops.
+
+## Cross-Mod Mystical Automation Bridges
+
+- **BotanyPots-Mystical:** Grow Mystical Agriculture seeds directly inside compact **Botany Pots** using Mystical farmland soils for zero-footprint, lag-free passive essence harvesting!
+- **Mystical Engineering:** Feed Mystical Agriculture seeds into your Age 8 **Immersive Engineering** **<ItemLink id="immersiveengineering:cloche" />** (Garden Cloche) units with water and FE for rapid indoor essence farms.
+- **JDTE Mystical Upgrades:** Unlock **<ItemLink id="jdte:essence_conversion_upgrade" />**, **<ItemLink id="jdte:advanced_essence_conversion_upgrade" />**, **<ItemLink id="jdte:ultimate_essence_conversion_upgrade" />**, and **<ItemLink id="jdte:seed_conversion_upgrade" />** for your Age 11 **JDT Extras** greenhouses and bio factories!

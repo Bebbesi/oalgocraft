@@ -29,10 +29,14 @@ Major nuclear, automation, and processing mods open at Age 10:
   <ItemIcon id="industrialforegoing:dissolution_chamber" />
   <ItemIcon id="mekanism:digital_miner" />
   <ItemIcon id="mekanism:atomic_disassembler" />
+  <ItemIcon id="mekmm:basic_crystallizing_factory" />
+  <ItemIcon id="mekapumps:ultimate_electric_pump" />
+  <ItemIcon id="oritechthings:addon_block_speed_tier_2" />
+  <ItemIcon id="remotedesk:desk" />
 </ItemGrid>
 
-- **Mekanism Ecosystem:** Mekanism, Mekanism Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers, and RS-Mekanism Integration.
-- **Reactors & Industry:** Extreme Reactors, Create Nuclear, and Industrial Foregoing.
+- **Mekanism Ecosystem:** Mekanism, Mekanism Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers, RS-Mekanism Integration, **Mekanism: MoreMachine**, **MekaPumps**, **Mekanism Water Provider**, and **Create Aeronautics: Mekanism Compatibility**.
+- **Reactors, Power & Industry:** Extreme Reactors (**+ Extreme Reactors 2 - Create Compat**), Create Nuclear, **Atmospheric Water Generator**, **Lava Generator**, **Redstone Remote Desk**, **Oritech Things**, and Industrial Foregoing (**+ More Industrial Foregoing Addons**).
 - **Dimension & End Cuisine:** **The End** (enriched with Nullscape terrain), **End's Delight**, and **Ender's Delight** (moved here alongside End exploration).
 - **Aeronautics Levitite:** End-stone powder and levitite blends unlock anti-gravity **Create: Aeronautics** airship blocks.
 - *(Synergy note: PneumaticCraft already unlocked at Age 8, and Powah, Refined Storage 2, and Oritech unlocked at Age 9.)*
