@@ -1,6 +1,6 @@
 # Contributing
 
-Central rules for humans and AI agents contributing to OalgoCraft (**v1.0.49**, Minecraft **26.4**, NeoForge **26.4.0.32-beta**, Java **25 LTS**). Read this file before editing.
+Central rules for humans and AI agents contributing to OalgoCraft (Minecraft **26.4**, NeoForge **26.4.0.32-beta**, Java **25 LTS**). Read this file before editing.
 Architecture and sources of truth: [documentation/DEV_CONTRACT.md](documentation/DEV_CONTRACT.md). Port status: [documentation/PORT_26_4.md](documentation/PORT_26_4.md).
 
 ## Quick-Start Checklist

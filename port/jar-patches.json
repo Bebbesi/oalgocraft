@@ -13471,22 +13471,6 @@
       ]
     },
     {
-      "script": "patch_cpm_versioncheck_26_4.py",
-      "jars": [
-        "CustomPlayerModels-26.4-0.6.28c.jar"
-      ],
-      "check": [
-        "--check",
-        "--jar",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"
-      ],
-      "apply": [
-        "--apply",
-        "--jar",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"
-      ]
-    },
-    {
       "script": "patch_zeta_furnace_burn_event_26_4.py",
       "jars": [
         "Quark-Suite-26.4.jar"
@@ -14256,19 +14240,16 @@
     {
       "script": "patch_xhbh_render_vulkan_26_4.py",
       "jars": [
-        "CustomPlayerModels-26.4-0.6.28c.jar",
         "Create-Suite-26.4.jar",
         "iris-neoforge-1.12.5+mc26.4.1.jar"
       ],
       "check": [
         "--check",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
         "{mods}/Create-Suite-26.4.jar",
         "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
         "{mods}/Create-Suite-26.4.jar",
         "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
       ]
@@ -15070,7 +15051,6 @@
       "jars": [
         "AmbientSounds-Suite-26.4.jar",
         "CrashAssistant-neoforge-26.4-1.11.15.jar",
-        "CustomPlayerModels-26.4-0.6.28c.jar",
         "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
         "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
         "ETF-EMF-Suite-26.4.jar",
@@ -15100,7 +15080,6 @@
         "--check",
         "{mods}/AmbientSounds-Suite-26.4.jar",
         "{mods}/CrashAssistant-neoforge-26.4-1.11.15.jar",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
         "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
         "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
         "{mods}/ETF-EMF-Suite-26.4.jar",
@@ -15130,7 +15109,6 @@
         "--apply",
         "{mods}/AmbientSounds-Suite-26.4.jar",
         "{mods}/CrashAssistant-neoforge-26.4-1.11.15.jar",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
         "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
         "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
         "{mods}/ETF-EMF-Suite-26.4.jar",
@@ -15155,20 +15133,6 @@
         "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar",
         "{mods}/servercore-neoforge-1.6.0+26.4.jar",
         "{mods}/spark-1.10.201-neoforge.jar"
-      ]
-    },
-    {
-      "script": "patch_cpm_vbuffers_null_26_4.py",
-      "jars": [
-        "CustomPlayerModels-26.4-0.6.28c.jar"
-      ],
-      "check": [
-        "--check",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"
-      ],
-      "apply": [
-        "--apply",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"
       ]
     },
     {
@@ -16115,6 +16079,8 @@
     }
   ],
   "old": [
+    "patch_cpm_vbuffers_null_26_4.py",
+    "patch_cpm_versioncheck_26_4.py",
     "patch_food_decor_26_4.py",
     "patch_libs_26_4.py",
     "patch_lithostitched_mnbs_null_26_4.py",

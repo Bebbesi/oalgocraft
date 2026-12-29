@@ -2,10 +2,10 @@
   "id": "client-unit-tests",
   "block": "client",
   "priority": 3,
-  "status": "todo",
+  "status": "done",
   "title": "Tests for oalgocraft-client",
   "description": "The client mod has no tests: CI only compiles it. Test the logic that does not need a running game (OalgoCraftClient config, VoskNatives path selection); mixins stay covered by the full-pack client test. Done: `gradle build` runs them.",
   "depends_on": [],
   "touches": [],
-  "notes": "On MC 26.4, port/mods-src/oalgocraft-client/src/test/ already contains 15 unit test files, though none yet cover OalgoCraftClient config or VoskNatives path selection. Legacy modsrc/oalgocraft-client/ still has no tests."
+  "notes": "Done on active MC 26.4 (port/mods-src/oalgocraft-client/src/test/ now has 28 JUnit 5 test files, including OalgoCraftClientAndVoskTest.java covering OalgoCraftClient metadata/sounds/neoforge.mods.toml/mixins and VoskNatives nativeFileNames/nativesDir/needsExtract, added in af845c7d and updated in adc5b1b1 and 96a6442a / #1213). Executed in CI job 'Build and test MC 26.4 mods (Java 25)' via 'gradle :jar :test --no-daemon --console=plain'. Legacy 1.21.1 modsrc/oalgocraft-client/ remains untested (frozen legacy tree)."
 }
