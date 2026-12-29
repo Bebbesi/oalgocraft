@@ -15523,6 +15523,24 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_8_26_4.py",
+      "jars": [
+        "Bronze-Suite-26.4.jar",
+        "Cucumber-Suite-26.4.jar",
+        "Mystical-Suite-26.4.jar",
+        "Titanium-Suite-26.4.jar",
+        "productivebees-26.4-13.13.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
