@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "III",
+    "I I"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:rubber_steel_helmet"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "S S",
+    " R ",
+    "SSS"
+  ],
+  "key": {
+    "S": "latexcraft:latex_strap",
+    "R": "latexcraft:steel_ring"
+  },
+  "result": {
+    "id": "latexcraft:latex_harness"
+  }
+}

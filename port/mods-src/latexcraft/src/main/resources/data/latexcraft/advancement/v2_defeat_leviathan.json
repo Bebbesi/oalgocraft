@@ -1,0 +1,34 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:leviathan_altar"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_defeat_leviathan.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_defeat_leviathan.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "killed_leviathan": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:latex_leviathan"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "killed_leviathan"
+    ]
+  ]
+}

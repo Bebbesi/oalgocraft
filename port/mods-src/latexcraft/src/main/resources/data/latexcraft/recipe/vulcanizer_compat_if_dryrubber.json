@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:vulcanizing",
+  "primary": "industrialforegoing:dryrubber",
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 2
+  },
+  "cooking_time": 140,
+  "experience": 0.45,
+  "group": "vulcanized_rubber",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "industrialforegoing"
+    }
+  ]
+}

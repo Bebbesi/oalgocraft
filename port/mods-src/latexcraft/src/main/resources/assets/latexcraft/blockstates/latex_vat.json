@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "fill=0": {
+      "model": "latexcraft:block/latex_vat"
+    },
+    "fill=1": {
+      "model": "latexcraft:block/latex_vat_fill1"
+    },
+    "fill=2": {
+      "model": "latexcraft:block/latex_vat_fill2"
+    },
+    "fill=3": {
+      "model": "latexcraft:block/latex_vat_fill3"
+    },
+    "fill=4": {
+      "model": "latexcraft:block/latex_vat_fill4"
+    }
+  }
+}

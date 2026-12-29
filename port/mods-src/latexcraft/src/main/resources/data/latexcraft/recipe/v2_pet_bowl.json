@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "   ",
+    "I I",
+    "IRI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:pet_bowl"
+  }
+}

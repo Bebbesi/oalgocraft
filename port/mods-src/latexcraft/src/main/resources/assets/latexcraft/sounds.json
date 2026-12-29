@@ -1,0 +1,158 @@
+{
+  "whip_crack": {
+    "subtitle": "subtitles.latexcraft.whip_crack",
+    "sounds": [
+      "latexcraft:whip_crack"
+    ]
+  },
+  "heel_click": {
+    "subtitle": "subtitles.latexcraft.heel_click",
+    "sounds": [
+      "latexcraft:heel_click"
+    ]
+  },
+  "goo_squelch": {
+    "subtitle": "subtitles.latexcraft.goo_squelch",
+    "sounds": [
+      "latexcraft:goo_squelch"
+    ]
+  },
+  "rubber_bounce": {
+    "subtitle": "subtitles.latexcraft.rubber_bounce",
+    "sounds": [
+      "latexcraft:rubber_bounce"
+    ]
+  },
+  "gas_mask_breath": {
+    "subtitle": "subtitles.latexcraft.gas_mask_breath",
+    "sounds": [
+      "latexcraft:gas_mask_breath"
+    ]
+  },
+  "latex_squeak": {
+    "subtitle": "subtitles.latexcraft.latex_squeak",
+    "sounds": [
+      "latexcraft:latex_squeak"
+    ]
+  },
+  "baton_shock": {
+    "subtitle": "subtitles.latexcraft.baton_shock",
+    "sounds": [
+      "latexcraft:baton_shock"
+    ]
+  },
+  "leash_attach": {
+    "subtitle": "subtitles.latexcraft.leash_attach",
+    "sounds": [
+      "latexcraft:leash_attach"
+    ]
+  },
+  "vacbed_hiss": {
+    "subtitle": "subtitles.latexcraft.vacbed_hiss",
+    "sounds": [
+      "latexcraft:v2/vacbed_hiss"
+    ]
+  },
+  "vacbed_seal": {
+    "subtitle": "subtitles.latexcraft.vacbed_seal",
+    "sounds": [
+      "latexcraft:v2/vacbed_seal"
+    ]
+  },
+  "tank_splash_black": {
+    "subtitle": "subtitles.latexcraft.tank_splash_black",
+    "sounds": [
+      "latexcraft:v2/tank_splash_black"
+    ]
+  },
+  "tank_splash_white": {
+    "subtitle": "subtitles.latexcraft.tank_splash_white",
+    "sounds": [
+      "latexcraft:v2/tank_splash_white"
+    ]
+  },
+  "rope_launch": {
+    "subtitle": "subtitles.latexcraft.rope_launch",
+    "sounds": [
+      "latexcraft:v2/rope_launch"
+    ]
+  },
+  "rope_stake_plant": {
+    "subtitle": "subtitles.latexcraft.rope_stake_plant",
+    "sounds": [
+      "latexcraft:v2/rope_stake_plant"
+    ]
+  },
+  "rope_snap": {
+    "subtitle": "subtitles.latexcraft.rope_snap",
+    "sounds": [
+      "latexcraft:v2/rope_snap"
+    ]
+  },
+  "bolas_throw": {
+    "subtitle": "subtitles.latexcraft.bolas_throw",
+    "sounds": [
+      "latexcraft:v2/bolas_throw"
+    ]
+  },
+  "bolas_cage_slam": {
+    "subtitle": "subtitles.latexcraft.bolas_cage_slam",
+    "sounds": [
+      "latexcraft:v2/bolas_cage_slam"
+    ]
+  },
+  "cross_latch": {
+    "subtitle": "subtitles.latexcraft.cross_latch",
+    "sounds": [
+      "latexcraft:v2/cross_latch"
+    ]
+  },
+  "shower_spray": {
+    "subtitle": "subtitles.latexcraft.shower_spray",
+    "sounds": [
+      "latexcraft:v2/shower_spray"
+    ]
+  },
+  "pet_bowl_lap": {
+    "subtitle": "subtitles.latexcraft.pet_bowl_lap",
+    "sounds": [
+      "latexcraft:v2/pet_bowl_lap"
+    ]
+  },
+  "portal_hum": {
+    "subtitle": "subtitles.latexcraft.portal_hum",
+    "sounds": [
+      "latexcraft:v2/portal_hum"
+    ]
+  },
+  "cultist_chant": {
+    "subtitle": "subtitles.latexcraft.cultist_chant",
+    "sounds": [
+      "latexcraft:v2/cultist_chant"
+    ]
+  },
+  "leviathan_roar": {
+    "subtitle": "subtitles.latexcraft.leviathan_roar",
+    "sounds": [
+      "latexcraft:v2/leviathan_roar"
+    ]
+  },
+  "leviathan_tentacle_slam": {
+    "subtitle": "subtitles.latexcraft.leviathan_tentacle_slam",
+    "sounds": [
+      "latexcraft:v2/leviathan_tentacle_slam"
+    ]
+  },
+  "latex_tree_fruit_pop": {
+    "subtitle": "subtitles.latexcraft.latex_tree_fruit_pop",
+    "sounds": [
+      "latexcraft:v2/latex_tree_fruit_pop"
+    ]
+  },
+  "goo_heal_pulse": {
+    "subtitle": "subtitles.latexcraft.goo_heal_pulse",
+    "sounds": [
+      "latexcraft:v2/goo_heal_pulse"
+    ]
+  }
+}

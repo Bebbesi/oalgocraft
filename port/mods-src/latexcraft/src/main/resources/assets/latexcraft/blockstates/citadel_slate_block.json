@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "latexcraft:block/citadel_slate_block"
+    }
+  }
+}

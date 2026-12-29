@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "latexcraft:block/latex_portal_ns"
+    },
+    "axis=z": {
+      "model": "latexcraft:block/latex_portal_ew"
+    }
+  }
+}

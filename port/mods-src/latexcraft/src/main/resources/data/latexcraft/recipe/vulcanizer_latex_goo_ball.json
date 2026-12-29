@@ -1,0 +1,12 @@
+{
+  "type": "latexcraft:vulcanizing",
+  "catalyst": "minecraft:slime_ball",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:latex_goo_ball",
+    "count": 6
+  },
+  "cooking_time": 100,
+  "experience": 0.3,
+  "group": "latex_goo_ball"
+}

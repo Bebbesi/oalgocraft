@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "latexcraft:tactical_gas_mask"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "latexcraft:tactical_gas_mask"
+      }
+    ]
+  }
+}

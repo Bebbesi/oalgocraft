@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "BGB",
+    "III",
+    " R "
+  ],
+  "key": {
+    "B": "latexcraft:latex_goo_ball",
+    "G": "minecraft:glass",
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:goo_sprayer"
+  }
+}

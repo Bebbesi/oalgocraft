@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "RRR"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:rubber_steel_grate",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:industrial_catwalk",
+    "count": 6
+  }
+}

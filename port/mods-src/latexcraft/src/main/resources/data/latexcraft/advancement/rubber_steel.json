@@ -1,0 +1,32 @@
+{
+  "parent": "latexcraft:vulcanizing",
+  "display": {
+    "icon": {
+      "id": "latexcraft:rubber_steel_ingot"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.rubber_steel.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.rubber_steel.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "ingot": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:rubber_steel_ingot"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "ingot"
+    ]
+  ]
+}

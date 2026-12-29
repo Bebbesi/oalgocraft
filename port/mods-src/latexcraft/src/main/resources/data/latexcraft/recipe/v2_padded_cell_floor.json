@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "PWP",
+    "RRR",
+    "PWP"
+  ],
+  "key": {
+    "P": "latexcraft:padded_latex_block",
+    "W": "latexcraft:white_latex_block",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:padded_cell_floor",
+    "count": 4
+  }
+}

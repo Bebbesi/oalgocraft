@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " II",
+    "NIP",
+    "  P"
+  ],
+  "key": {
+    "I": "minecraft:iron_ingot",
+    "N": "minecraft:iron_nugget",
+    "P": "#minecraft:planks"
+  },
+  "result": {
+    "id": "latexcraft:latex_tap"
+  }
+}

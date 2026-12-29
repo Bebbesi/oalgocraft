@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:processed_latex_orb",
+    "latexcraft:processed_latex_orb"
+  ],
+  "result": {
+    "id": "latexcraft:latex_sheet",
+    "count": 12
+  }
+}

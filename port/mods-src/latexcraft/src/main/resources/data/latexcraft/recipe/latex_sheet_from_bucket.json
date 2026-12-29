@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:liquid_latex_bucket",
+    "minecraft:coal"
+  ],
+  "result": {
+    "id": "latexcraft:latex_sheet",
+    "count": 4
+  }
+}

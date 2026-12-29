@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IIS",
+    "LRR",
+    "I S"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "S": "latexcraft:latex_strap",
+    "L": "latexcraft:latex_leash",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:rubber_rope_launcher"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "parent": "latexcraft:v2_tank_plunge",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_shower"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_rubberscreen_shower.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_rubberscreen_shower.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_rubberscreen": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "latexcraft:rubberscreen": {}
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_rubberscreen"
+    ]
+  ]
+}

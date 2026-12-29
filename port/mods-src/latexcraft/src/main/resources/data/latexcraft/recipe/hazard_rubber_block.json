@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RYR",
+    "YBY",
+    "RYR"
+  ],
+  "key": {
+    "R": "latexcraft:vulcanized_rubber",
+    "Y": "minecraft:yellow_dye",
+    "B": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:hazard_rubber_block",
+    "count": 4
+  }
+}

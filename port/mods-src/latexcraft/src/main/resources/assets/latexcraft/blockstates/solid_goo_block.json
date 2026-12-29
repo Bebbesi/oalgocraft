@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "latexcraft:block/solid_goo_block"
+    }
+  }
+}

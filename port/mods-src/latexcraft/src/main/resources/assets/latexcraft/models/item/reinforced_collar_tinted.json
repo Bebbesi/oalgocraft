@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexcraft:item/reinforced_collar_tint_base",
+    "layer1": "latexcraft:item/reinforced_collar_hardware_overlay"
+  }
+}

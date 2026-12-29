@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GG",
+    "GG"
+  ],
+  "key": {
+    "G": "latexcraft:latex_goo_ball"
+  },
+  "result": {
+    "id": "latexcraft:solid_goo_block",
+    "count": 2
+  }
+}

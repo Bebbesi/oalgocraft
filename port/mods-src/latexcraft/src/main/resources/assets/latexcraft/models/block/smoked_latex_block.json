@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/smoked_latex_block"
+  },
+  "render_type": "minecraft:translucent"
+}

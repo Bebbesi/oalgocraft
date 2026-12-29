@@ -1,0 +1,17 @@
+{
+  "type": "latexcraft:vulcanizing",
+  "primary": "industrialforegoing:plastic",
+  "result": {
+    "id": "latexcraft:latex_sheet",
+    "count": 3
+  },
+  "cooking_time": 120,
+  "experience": 0.4,
+  "group": "latex_sheet",
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "industrialforegoing"
+    }
+  ]
+}

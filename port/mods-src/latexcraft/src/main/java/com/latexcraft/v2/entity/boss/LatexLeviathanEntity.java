@@ -1,0 +1,670 @@
+package com.latexcraft.v2.entity.boss;
+
+import com.latexcraft.v2.LatexV2Contracts;
+import com.latexcraft.v2.LatexV2Contracts.BossPhase;
+import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v2.entity.goo.ModMobGooV2;
+import com.latexcraft.v2.tree.ModLatexTreeV2;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerBossEvent;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.BossEvent;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.goal.FloatGoal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Dimensional Boss: {@code latexcraft:latex_leviathan}.
+ *
+ * <p>Colossal tentacular horror of glossy black latex, liquid goo, and riveted containment steel
+ * featuring a custom purple/obsidian {@link ServerBossEvent} boss bar, 3 escalating combat phases
+ * ({@link BossPhase}), sweeping tentacle slams, rubber-bound snare bursts with add summons,
+ * Phase-3 dark goo rain + steel shockwaves, and guaranteed drops of {@code 2–4x latex_tree_seeds}
+ * and {@code 4–8x processed_latex_orb}.
+ */
+public class LatexLeviathanEntity extends Monster {
+
+    private static final EntityDataAccessor<Integer> DATA_PHASE =
+            SynchedEntityData.defineId(LatexLeviathanEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_ATTACK_TIMER =
+            SynchedEntityData.defineId(LatexLeviathanEntity.class, EntityDataSerializers.INT);
+    private static final EntityDataAccessor<Integer> DATA_ROAR_TIMER =
+            SynchedEntityData.defineId(LatexLeviathanEntity.class, EntityDataSerializers.INT);
+
+    public static final int SLAM_ANIM_DURATION_TICKS = 20;
+    public static final int ROAR_ANIM_DURATION_TICKS = 30;
+
+    private static final Identifier CULTIST_ENTITY_ID = ModIdsV2.id(ModIdsV2.LATEX_CULTIST);
+    private static final Identifier STALKER_ENTITY_ID = ModIdsV2.id(ModIdsV2.GOO_SLIME_STALKER);
+
+    private static final DustParticleOptions OBSIDIAN_GOO_DUST =
+            new DustParticleOptions(LatexV2Contracts.COLOR_BLACK_LATEX_RGB, 1.55F);
+    private static final DustParticleOptions VIOLET_GOO_DUST =
+            new DustParticleOptions(LatexV2Contracts.COLOR_LIQUID_GOO_RGB, 1.45F);
+    private static final DustParticleOptions CYAN_CORE_DUST =
+            new DustParticleOptions(0x28E2F0, 1.15F);
+
+    private final ServerBossEvent bossEvent;
+
+    private BossPhase currentPhase = BossPhase.PHASE_1_AWAKENED;
+    private int slamCooldown = 45;
+    private int snareCooldown = 80;
+    private int shockwaveCooldown = 90;
+    private int gooRainCooldown = 40;
+    private boolean guaranteedLootDropped = false;
+
+    public LatexLeviathanEntity(EntityType<? extends Monster> entityType, Level level) {
+        super(entityType, level);
+        this.xpReward = LeviathanPhaseMath.EXPERIENCE_REWARD;
+        this.bossEvent = new ServerBossEvent(
+                Mth.createInsecureUUID(this.random),
+                this.getDisplayName(),
+                BossEvent.BossBarColor.PURPLE,
+                BossEvent.BossBarOverlay.NOTCHED_6
+        );
+        this.bossEvent.setDarkenScreen(true);
+        this.bossEvent.setCreateWorldFog(true);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, LeviathanPhaseMath.MAX_HEALTH)
+                .add(Attributes.ARMOR, LeviathanPhaseMath.ARMOR)
+                .add(Attributes.KNOCKBACK_RESISTANCE, LeviathanPhaseMath.KNOCKBACK_RESISTANCE)
+                .add(Attributes.ATTACK_DAMAGE, LeviathanPhaseMath.ATTACK_DAMAGE)
+                .add(Attributes.MOVEMENT_SPEED, LeviathanPhaseMath.MOVEMENT_SPEED)
+                .add(Attributes.FOLLOW_RANGE, LeviathanPhaseMath.FOLLOW_RANGE)
+                .add(Attributes.STEP_HEIGHT, 1.5);
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_PHASE, 0);
+        builder.define(DATA_ATTACK_TIMER, 0);
+        builder.define(DATA_ROAR_TIMER, 0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(0, new FloatGoal(this));
+        this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.05, true));
+        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.75));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 24.0F));
+        this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
+
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, false));
+    }
+
+    /** Called by {@link ModBossLeviathanV2#summonBoss} right after altar awakening. */
+    public void onSummonedByAltar(ServerLevel level, @Nullable Player triggerPlayer) {
+        this.entityData.set(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
+        if (triggerPlayer != null && !triggerPlayer.isCreative() && !triggerPlayer.isSpectator()) {
+            this.setTarget(triggerPlayer);
+        }
+        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.2F, 0.88F);
+        spawnRoarParticles(level);
+    }
+
+    // -------------------------------------------------------------------------
+    // Synced state getters for client renderer / model kinematics
+    // -------------------------------------------------------------------------
+
+    /** Zero-based boss phase index ({@code 0}, {@code 1}, {@code 2}). */
+    public int getPhaseIndex() {
+        return Math.clamp(this.entityData.get(DATA_PHASE), 0, 2);
+    }
+
+    /** Remaining slam animation ticks ({@code 0..20}). */
+    public int getAttackTimerTicks() {
+        return Math.max(0, this.entityData.get(DATA_ATTACK_TIMER));
+    }
+
+    /** Normalized roar progress in {@code [0..1]} for jaw/head roar animation. */
+    public float getRoarProgress(float partialTick) {
+        int ticks = this.entityData.get(DATA_ROAR_TIMER);
+        if (ticks <= 0) {
+            return 0.0F;
+        }
+        float remaining = Math.max(0.0F, (float) ticks - partialTick);
+        float norm = Math.clamp(remaining / (float) ROAR_ANIM_DURATION_TICKS, 0.0F, 1.0F);
+        return Mth.sin(norm * Mth.PI);
+    }
+
+    public BossPhase getCurrentPhase() {
+        return this.currentPhase;
+    }
+
+    // -------------------------------------------------------------------------
+    // Tick & 3-Phase Boss AI
+    // -------------------------------------------------------------------------
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (this.level().isClientSide()) {
+            spawnAmbientBossParticles();
+        }
+    }
+
+    @Override
+    protected void customServerAiStep(ServerLevel level) {
+        super.customServerAiStep(level);
+
+        // Decrement synced animation timers
+        int atk = this.entityData.get(DATA_ATTACK_TIMER);
+        if (atk > 0) {
+            this.entityData.set(DATA_ATTACK_TIMER, atk - 1);
+        }
+        int roar = this.entityData.get(DATA_ROAR_TIMER);
+        if (roar > 0) {
+            this.entityData.set(DATA_ROAR_TIMER, roar - 1);
+        }
+
+        // Update boss bar progress & check phase escalation
+        float hpFrac = LeviathanPhaseMath.computeHealthFraction(this.getHealth(), this.getMaxHealth());
+        this.bossEvent.setProgress(hpFrac);
+
+        BossPhase targetPhase = LeviathanPhaseMath.phaseForHealth(this.getHealth(), this.getMaxHealth());
+        if (LeviathanPhaseMath.didPhaseEscalate(this.currentPhase, targetPhase)) {
+            onPhaseEscalate(level, targetPhase);
+        }
+
+        LivingEntity target = this.getTarget();
+        if (target == null || !target.isAlive()) {
+            return;
+        }
+
+        double distSq = this.distanceToSqr(target);
+
+        // Phase 1+ : Sweeping Tentacle Slam
+        if (this.slamCooldown > 0) {
+            this.slamCooldown--;
+        } else if (distSq <= sq(LeviathanPhaseMath.slamRadius(this.currentPhase) + 2.5)) {
+            performTentacleSlam(level);
+            this.slamCooldown = LeviathanPhaseMath.slamCooldownTicks(this.currentPhase);
+        }
+
+        // Phase 2+ : Rubber-Bound Snare Burst + Add Summons
+        int snareCdBase = LeviathanPhaseMath.snareBurstCooldownTicks(this.currentPhase);
+        if (snareCdBase > 0) {
+            if (this.snareCooldown > 0) {
+                this.snareCooldown--;
+            } else if (distSq <= sq(LeviathanPhaseMath.snareBurstRadius(this.currentPhase) + 4.0)) {
+                performSnareBurstAndSummon(level);
+                this.snareCooldown = snareCdBase;
+            }
+        }
+
+        // Phase 3 : Dark Goo Rain + Steel Shockwave Pulses
+        if (this.currentPhase == BossPhase.PHASE_3_ABYSSAL_APEX) {
+            if (this.gooRainCooldown > 0) {
+                this.gooRainCooldown--;
+            } else {
+                performDarkGooRain(level);
+                this.gooRainCooldown = LeviathanPhaseMath.gooRainIntervalTicks(this.currentPhase);
+            }
+
+            if (this.shockwaveCooldown > 0) {
+                this.shockwaveCooldown--;
+            } else if (distSq <= sq(LeviathanPhaseMath.shockwaveRadius(this.currentPhase) + 2.0)) {
+                performSteelShockwave(level);
+                this.shockwaveCooldown = LeviathanPhaseMath.shockwaveCooldownTicks(this.currentPhase);
+            }
+        }
+    }
+
+    private void onPhaseEscalate(ServerLevel level, BossPhase nextPhase) {
+        this.currentPhase = nextPhase;
+        this.entityData.set(DATA_PHASE, nextPhase.index() - 1);
+        this.entityData.set(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
+
+        // Step up notched overlay on the purple/obsidian boss bar
+        BossEvent.BossBarOverlay overlay = switch (nextPhase) {
+            case PHASE_1_AWAKENED -> BossEvent.BossBarOverlay.NOTCHED_6;
+            case PHASE_2_SURGE -> BossEvent.BossBarOverlay.NOTCHED_10;
+            case PHASE_3_ABYSSAL_APEX -> BossEvent.BossBarOverlay.NOTCHED_12;
+        };
+        this.bossEvent.setOverlay(overlay);
+
+        level.playSound(
+                null,
+                this.blockPosition(),
+                ModSoundsV2.LEVIATHAN_ROAR.get(),
+                SoundSource.HOSTILE,
+                2.5F,
+                nextPhase == BossPhase.PHASE_3_ABYSSAL_APEX ? 0.78F : 0.90F
+        );
+        spawnRoarParticles(level);
+
+        if (nextPhase == BossPhase.PHASE_2_SURGE) {
+            performSnareBurstAndSummon(level);
+            this.snareCooldown = LeviathanPhaseMath.snareBurstCooldownTicks(nextPhase);
+        } else if (nextPhase == BossPhase.PHASE_3_ABYSSAL_APEX) {
+            performSteelShockwave(level);
+            summonAdds(level);
+            this.shockwaveCooldown = LeviathanPhaseMath.shockwaveCooldownTicks(nextPhase);
+            this.slamCooldown = Math.min(this.slamCooldown, 20);
+        }
+    }
+
+    /** Phase 1/2/3 sweeping tentacle slam with radial goo splash & knockback. */
+    private void performTentacleSlam(ServerLevel level) {
+        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        level.playSound(
+                null,
+                this.blockPosition(),
+                ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(),
+                SoundSource.HOSTILE,
+                2.0F,
+                0.85F + this.random.nextFloat() * 0.2F
+        );
+
+        double radius = LeviathanPhaseMath.slamRadius(this.currentPhase);
+        float baseDamage = LeviathanPhaseMath.slamDamage(this.currentPhase);
+        double kb = LeviathanPhaseMath.slamKnockback(this.currentPhase);
+
+        // Radial glossy goo & obsidian splash ring
+        int ringPoints = 28;
+        for (int i = 0; i < ringPoints; i++) {
+            double angle = (Math.PI * 2.0 * i) / ringPoints;
+            double rx = this.getX() + Math.cos(angle) * (radius * 0.72);
+            double rz = this.getZ() + Math.sin(angle) * (radius * 0.72);
+            level.sendParticles(OBSIDIAN_GOO_DUST, rx, this.getY() + 0.45, rz, 3, 0.25, 0.25, 0.25, 0.08);
+            level.sendParticles(VIOLET_GOO_DUST, rx, this.getY() + 0.75, rz, 2, 0.2, 0.2, 0.2, 0.06);
+        }
+
+        AABB box = this.getBoundingBox().inflate(radius, 2.5, radius);
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (!isHostileTarget(victim)) {
+                continue;
+            }
+            double dist = Math.sqrt(this.distanceToSqr(victim));
+            float dmg = LeviathanPhaseMath.falloffDamage(baseDamage, dist, radius);
+            if (dmg <= 0.0F) {
+                continue;
+            }
+            victim.hurtServer(level, this.damageSources().mobAttack(this), dmg);
+            ModEffectsV2.applyBlackGooCoating(victim, 140, 0);
+
+            Vec3 away = victim.position().subtract(this.position());
+            double hDist = Math.max(0.4, away.horizontalDistance());
+            victim.push(away.x / hDist * kb, 0.42, away.z / hDist * kb);
+        }
+    }
+
+    /** Phase 2/3 rubber-bound snare burst + add reinforcements (stalkers/cultists). */
+    private void performSnareBurstAndSummon(ServerLevel level) {
+        this.entityData.set(DATA_ROAR_TIMER, 22);
+        level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, 1.02F);
+
+        double radius = LeviathanPhaseMath.snareBurstRadius(this.currentPhase);
+        int boundTicks = LeviathanPhaseMath.snareBoundDurationTicks(this.currentPhase);
+        AABB box = this.getBoundingBox().inflate(radius, 3.5, radius);
+
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (!isHostileTarget(victim)) {
+                continue;
+            }
+            ModEffectsV2.applyRubberBound(victim, boundTicks, 0, victim.position());
+            ModEffectsV2.applyBlackGooCoating(victim, 180, 0);
+            level.sendParticles(
+                    VIOLET_GOO_DUST,
+                    victim.getX(),
+                    victim.getY() + victim.getBbHeight() * 0.5,
+                    victim.getZ(),
+                    14,
+                    0.45,
+                    0.45,
+                    0.45,
+                    0.06
+            );
+        }
+
+        summonAdds(level);
+    }
+
+    /** Summons up to the phase cap of {@code goo_slime_stalker} / {@code latex_cultist} adds. */
+    private void summonAdds(ServerLevel level) {
+        int aliveAdds = countNearbyAdds(level);
+        int toSpawn = LeviathanPhaseMath.addsToSummon(this.currentPhase, aliveAdds);
+        if (toSpawn <= 0) {
+            return;
+        }
+
+        EntityType<?> cultistType = BuiltInRegistries.ENTITY_TYPE.getValue(CULTIST_ENTITY_ID);
+        EntityType<?> stalkerType = ModMobGooV2.GOO_SLIME_STALKER.get();
+
+        for (int i = 0; i < toSpawn; i++) {
+            double angle = this.random.nextDouble() * Math.PI * 2.0;
+            double sx = this.getX() + Math.cos(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
+            double sz = this.getZ() + Math.sin(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
+            double sy = this.getY() + 0.5;
+
+            boolean spawnCultist = (i % 2 == 1) && cultistType != null;
+            EntityType<?> chosenType = spawnCultist ? cultistType : stalkerType;
+            Entity add = chosenType.create(level, EntitySpawnReason.REINFORCEMENT);
+            if (add == null) {
+                continue;
+            }
+            add.setPos(sx, sy, sz);
+            if (add instanceof Mob mobAdd && this.getTarget() != null) {
+                mobAdd.setTarget(this.getTarget());
+            }
+            if (level.addFreshEntity(add)) {
+                level.sendParticles(ParticleTypes.PORTAL, sx, sy + 0.8, sz, 20, 0.4, 0.6, 0.4, 0.12);
+                level.sendParticles(OBSIDIAN_GOO_DUST, sx, sy + 0.5, sz, 10, 0.35, 0.35, 0.35, 0.05);
+            }
+        }
+    }
+
+    private int countNearbyAdds(ServerLevel level) {
+        AABB search = this.getBoundingBox().inflate(LeviathanPhaseMath.ADD_CHECK_RADIUS);
+        List<Monster> nearby = level.getEntitiesOfClass(Monster.class, search, m -> {
+            if (m == this || !m.isAlive()) {
+                return false;
+            }
+            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(m.getType());
+            return STALKER_ENTITY_ID.equals(key) || CULTIST_ENTITY_ID.equals(key);
+        });
+        return nearby.size();
+    }
+
+    /** Phase 3 dark goo rain over the arena. */
+    private void performDarkGooRain(ServerLevel level) {
+        double radius = LeviathanPhaseMath.gooRainRadius(this.currentPhase);
+        for (int i = 0; i < 24; i++) {
+            double rx = this.getX() + (this.random.nextDouble() - 0.5) * 2.0 * radius;
+            double rz = this.getZ() + (this.random.nextDouble() - 0.5) * 2.0 * radius;
+            double ry = this.getY() + 4.5 + this.random.nextDouble() * 3.0;
+            level.sendParticles(OBSIDIAN_GOO_DUST, rx, ry, rz, 2, 0.15, 0.4, 0.15, 0.02);
+            level.sendParticles(ParticleTypes.FALLING_OBSIDIAN_TEAR, rx, ry, rz, 1, 0.1, 0.1, 0.1, 0.0);
+        }
+
+        AABB box = this.getBoundingBox().inflate(radius, 5.0, radius);
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (!isHostileTarget(victim)) {
+                continue;
+            }
+            victim.hurtServer(level, this.damageSources().magic(), 3.0F);
+            ModEffectsV2.applyBlackGooCoating(victim, 100, 0);
+            victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 0), this);
+        }
+    }
+
+    /** Phase 3 steel shockwave pulse radiating from the boss's containment hoops. */
+    private void performSteelShockwave(ServerLevel level) {
+        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        level.playSound(
+                null,
+                this.blockPosition(),
+                SoundEvents.ANVIL_LAND,
+                SoundSource.HOSTILE,
+                1.6F,
+                0.55F
+        );
+        level.playSound(
+                null,
+                this.blockPosition(),
+                ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(),
+                SoundSource.HOSTILE,
+                2.0F,
+                0.72F
+        );
+
+        double radius = LeviathanPhaseMath.shockwaveRadius(this.currentPhase);
+        float baseDamage = LeviathanPhaseMath.shockwaveDamage(this.currentPhase);
+
+        for (int i = 0; i < 36; i++) {
+            double angle = (Math.PI * 2.0 * i) / 36.0;
+            double rx = this.getX() + Math.cos(angle) * (radius * 0.65);
+            double rz = this.getZ() + Math.sin(angle) * (radius * 0.65);
+            level.sendParticles(ParticleTypes.CRIT, rx, this.getY() + 1.0, rz, 2, 0.15, 0.15, 0.15, 0.18);
+            level.sendParticles(CYAN_CORE_DUST, rx, this.getY() + 1.2, rz, 2, 0.15, 0.2, 0.15, 0.08);
+        }
+
+        AABB box = this.getBoundingBox().inflate(radius, 3.0, radius);
+        for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box)) {
+            if (!isHostileTarget(victim)) {
+                continue;
+            }
+            double dist = Math.sqrt(this.distanceToSqr(victim));
+            float dmg = LeviathanPhaseMath.falloffDamage(baseDamage, dist, radius);
+            if (dmg <= 0.0F) {
+                continue;
+            }
+            victim.hurtServer(level, this.damageSources().mobAttack(this), dmg);
+            Vec3 away = victim.position().subtract(this.position());
+            double hDist = Math.max(0.4, away.horizontalDistance());
+            victim.push(away.x / hDist * 1.85, 0.55, away.z / hDist * 1.85);
+        }
+    }
+
+    private boolean isHostileTarget(LivingEntity candidate) {
+        if (candidate == this || !candidate.isAlive() || candidate.isSpectator()) {
+            return false;
+        }
+        if (candidate instanceof Player player && player.isCreative()) {
+            return false;
+        }
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(candidate.getType());
+        return !STALKER_ENTITY_ID.equals(key) && !CULTIST_ENTITY_ID.equals(key);
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
+        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        boolean hurt = super.doHurtTarget(serverLevel, target);
+        if (hurt && target instanceof LivingEntity living) {
+            ModEffectsV2.applyBlackGooCoating(living, 160, 0);
+            serverLevel.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(),
+                    SoundSource.HOSTILE,
+                    1.35F,
+                    0.95F
+            );
+        }
+        return hurt;
+    }
+
+    // -------------------------------------------------------------------------
+    // Death Explosion & Guaranteed Boss Drops (latex_tree_seeds + processed_latex_orb)
+    // -------------------------------------------------------------------------
+
+    @Override
+    public void die(DamageSource damageSource) {
+        super.die(damageSource);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            this.bossEvent.setProgress(0.0F);
+            serverLevel.playSound(
+                    null,
+                    this.blockPosition(),
+                    ModSoundsV2.LEVIATHAN_ROAR.get(),
+                    SoundSource.HOSTILE,
+                    2.6F,
+                    0.68F
+            );
+            spawnDeathExplosionParticles(serverLevel);
+        }
+    }
+
+    @Override
+    protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
+        super.dropCustomDeathLoot(level, damageSource, recentlyHit);
+        if (this.guaranteedLootDropped) {
+            return;
+        }
+        this.guaranteedLootDropped = true;
+
+        int seedCount = LeviathanPhaseMath.computeSeedDropCount(this.random.nextDouble());
+        int orbCount = LeviathanPhaseMath.computeOrbDropCount(this.random.nextDouble());
+
+        this.spawnAtLocation(level, new ItemStack(ModLatexTreeV2.LATEX_TREE_SEEDS.get(), seedCount), 1.0F);
+        this.spawnAtLocation(level, new ItemStack(ModLatexTreeV2.PROCESSED_LATEX_ORB.get(), orbCount), 1.0F);
+    }
+
+    // -------------------------------------------------------------------------
+    // Boss Bar & Persistence (MC 26.4 ValueInput / ValueOutput)
+    // -------------------------------------------------------------------------
+
+    @Override
+    public void startSeenByPlayer(ServerPlayer player) {
+        super.startSeenByPlayer(player);
+        this.bossEvent.addPlayer(player);
+    }
+
+    @Override
+    public void stopSeenByPlayer(ServerPlayer player) {
+        super.stopSeenByPlayer(player);
+        this.bossEvent.removePlayer(player);
+    }
+
+    @Override
+    public void setCustomName(@Nullable Component name) {
+        super.setCustomName(name);
+        this.bossEvent.setName(this.getDisplayName());
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("BossPhaseIndex", this.currentPhase.index());
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        int savedIdx = input.getIntOr("BossPhaseIndex", 1);
+        this.currentPhase = switch (savedIdx) {
+            case 2 -> BossPhase.PHASE_2_SURGE;
+            case 3 -> BossPhase.PHASE_3_ABYSSAL_APEX;
+            default -> BossPhase.PHASE_1_AWAKENED;
+        };
+        this.entityData.set(DATA_PHASE, this.currentPhase.index() - 1);
+        if (this.hasCustomName()) {
+            this.bossEvent.setName(this.getDisplayName());
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Boss Immunities, Particles & Sounds
+    // -------------------------------------------------------------------------
+
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return false;
+    }
+
+    @Override
+    public boolean isPushable() {
+        return false;
+    }
+
+    @Override
+    public boolean canUsePortal(boolean allowPassengers) {
+        return false;
+    }
+
+    private void spawnAmbientBossParticles() {
+        int phaseIdx = getPhaseIndex();
+        if (this.random.nextInt(Math.max(1, 4 - phaseIdx)) == 0) {
+            double px = this.getX() + (this.random.nextDouble() - 0.5) * 2.6;
+            double py = this.getY() + 0.6 + this.random.nextDouble() * 3.0;
+            double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 2.6;
+            this.level().addParticle(OBSIDIAN_GOO_DUST, px, py, pz, 0.0, -0.04, 0.0);
+        }
+        if (phaseIdx >= 1 && this.random.nextInt(4) == 0) {
+            double px = this.getX() + (this.random.nextDouble() - 0.5) * 1.8;
+            double py = this.getY() + 1.8 + this.random.nextDouble() * 1.2;
+            double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 1.8;
+            this.level().addParticle(phaseIdx == 2 ? CYAN_CORE_DUST : VIOLET_GOO_DUST, px, py, pz, 0.0, 0.03, 0.0);
+        }
+    }
+
+    private void spawnRoarParticles(ServerLevel level) {
+        double cx = this.getX();
+        double cy = this.getY() + 2.4;
+        double cz = this.getZ();
+        level.sendParticles(VIOLET_GOO_DUST, cx, cy, cz, 36, 1.4, 1.2, 1.4, 0.12);
+        level.sendParticles(OBSIDIAN_GOO_DUST, cx, cy - 0.6, cz, 28, 1.6, 1.0, 1.6, 0.1);
+        level.sendParticles(ParticleTypes.PORTAL, cx, cy, cz, 42, 1.5, 1.5, 1.5, 0.35);
+    }
+
+    private void spawnDeathExplosionParticles(ServerLevel level) {
+        double cx = this.getX();
+        double cy = this.getY() + 2.0;
+        double cz = this.getZ();
+        level.sendParticles(OBSIDIAN_GOO_DUST, cx, cy, cz, 80, 2.2, 1.8, 2.2, 0.22);
+        level.sendParticles(VIOLET_GOO_DUST, cx, cy, cz, 64, 2.0, 1.6, 2.0, 0.18);
+        level.sendParticles(CYAN_CORE_DUST, cx, cy + 0.5, cz, 40, 1.6, 1.4, 1.6, 0.16);
+        level.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx, cy, cz, 3, 1.0, 1.0, 1.0, 0.0);
+        level.sendParticles(ParticleTypes.PORTAL, cx, cy, cz, 72, 2.4, 2.0, 2.4, 0.45);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return ModSoundsV2.LEVIATHAN_ROAR.get();
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return SoundEvents.IRON_GOLEM_HURT;
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return ModSoundsV2.LEVIATHAN_ROAR.get();
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        this.playSound(ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), 0.45F, 0.65F);
+    }
+
+    private static double sq(double v) {
+        return v * v;
+    }
+}

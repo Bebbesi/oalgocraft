@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:rubber_steel_block"
+  ],
+  "result": {
+    "id": "latexcraft:rubber_steel_ingot",
+    "count": 9
+  }
+}

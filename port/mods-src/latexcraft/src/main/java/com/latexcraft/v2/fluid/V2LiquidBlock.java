@@ -1,0 +1,326 @@
+package com.latexcraft.v2.fluid;
+
+import com.latexcraft.v2.LatexV2Contracts;
+import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
+import java.util.Optional;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.InsideBlockEffectApplier;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Shared MC 26.4 {@link LiquidBlock} for LatexCraft v2.0 placeable fluids
+ * ({@code black_liquid_latex_block}, {@code white_liquid_latex_block}, {@code liquid_goo_block}).
+ *
+ * <p>Handles fall cushioning, debounced splash SFX + droplet particles, automatic glossy goo
+ * coating ({@code goo_coated_black} / {@code goo_coated_white}), and {@code liquid_goo}'s heavy
+ * sticky drag + mild slowness/hazard against non-goo entities.
+ */
+public class V2LiquidBlock extends LiquidBlock {
+    /** Minimum ticks between splash sound triggers per entity to avoid audio spam. */
+    public static final long SPLASH_DEBOUNCE_TICKS = 24L;
+
+    /** Minimum ticks between coating effect refreshes per entity. */
+    public static final long COATING_REFRESH_INTERVAL_TICKS = 15L;
+
+    /** Minimum ticks between mild goo hazard damage ticks for non-goo entities. */
+    public static final long GOO_HAZARD_INTERVAL_TICKS = 40L;
+
+    /** Mild hazard damage dealt periodically to non-goo mobs wading in {@code liquid_goo}. */
+    public static final float GOO_HAZARD_DAMAGE = 1.0f;
+
+    /** Duration (ticks) of Slowness II applied while wading in {@code liquid_goo}. */
+    public static final int GOO_SLOWNESS_DURATION_TICKS = 50;
+
+    private static final int MAX_TRACKED_ENTITIES = 512;
+
+    /** Entity paths belonging to LatexCraft v2 goo/latex natives immune to goo hazard/slowness. */
+    private static final Set<String> GOO_IMMUNE_ENTITY_PATHS = Set.of(
+            ModIdsV2.GOO_SLIME_STALKER,
+            ModIdsV2.LATEX_DRONE,
+            ModIdsV2.LATEX_CULTIST,
+            ModIdsV2.LATEX_LEVIATHAN
+    );
+
+    private static final ConcurrentHashMap<UUID, Long> LAST_SPLASH_TICK = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, Long> LAST_COAT_TICK = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, Long> LAST_HAZARD_TICK = new ConcurrentHashMap<>();
+
+    /** Behavior profile for each v2 liquid block. */
+    public enum FluidKind {
+        BLACK_LATEX(
+                ModIdsV2.GOO_COATED_BLACK,
+                LatexV2Contracts.COLOR_BLACK_LATEX_RGB,
+                new Vec3(0.84, 0.90, 0.84),
+                false
+        ),
+        WHITE_LATEX(
+                ModIdsV2.GOO_COATED_WHITE,
+                LatexV2Contracts.COLOR_WHITE_LATEX_RGB,
+                new Vec3(0.82, 0.90, 0.82),
+                false
+        ),
+        LIQUID_GOO(
+                ModIdsV2.GOO_COATED_BLACK,
+                LatexV2Contracts.COLOR_LIQUID_GOO_RGB,
+                new Vec3(0.45, 0.58, 0.45),
+                true
+        );
+
+        private final String coatingEffectId;
+        private final int particleRgb;
+        private final Vec3 stuckSpeedMultiplier;
+        private final boolean heavyGooTrap;
+
+        FluidKind(
+                String coatingEffectId,
+                int particleRgb,
+                Vec3 stuckSpeedMultiplier,
+                boolean heavyGooTrap
+        ) {
+            this.coatingEffectId = coatingEffectId;
+            this.particleRgb = particleRgb;
+            this.stuckSpeedMultiplier = stuckSpeedMultiplier;
+            this.heavyGooTrap = heavyGooTrap;
+        }
+
+        public String coatingEffectId() {
+            return coatingEffectId;
+        }
+
+        public int particleRgb() {
+            return particleRgb;
+        }
+
+        public Vec3 stuckSpeedMultiplier() {
+            return stuckSpeedMultiplier;
+        }
+
+        public boolean isHeavyGooTrap() {
+            return heavyGooTrap;
+        }
+    }
+
+    private final FluidKind fluidKind;
+
+    public V2LiquidBlock(FlowingFluid fluid, FluidKind fluidKind, BlockBehaviour.Properties properties) {
+        super(fluid, properties);
+        this.fluidKind = fluidKind;
+    }
+
+    public FluidKind getFluidKind() {
+        return fluidKind;
+    }
+
+    @Override
+    protected void entityInside(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Entity entity,
+            InsideBlockEffectApplier effectApplier,
+            boolean isPrecise
+    ) {
+        super.entityInside(state, level, pos, entity, effectApplier, isPrecise);
+        entity.resetFallDistance();
+
+        boolean gooImmune = isGooImmuneEntity(entity);
+        if (!gooImmune) {
+            entity.makeStuckInBlock(state, fluidKind.stuckSpeedMultiplier());
+        }
+
+        if (level.isClientSide() || !(entity instanceof LivingEntity living) || !living.isAlive()) {
+            return;
+        }
+
+        ServerLevel serverLevel = (ServerLevel) level;
+        long gameTime = serverLevel.getGameTime();
+        UUID uuid = living.getUUID();
+        pruneMapsIfNeeded(gameTime);
+
+        // 1. Debounced splash SFX + droplet burst
+        Long lastSplash = LAST_SPLASH_TICK.get(uuid);
+        if (shouldTriggerDebounced(lastSplash, gameTime, SPLASH_DEBOUNCE_TICKS)) {
+            LAST_SPLASH_TICK.put(uuid, gameTime);
+            playSplashSound(serverLevel, living);
+            spawnSplashDroplets(serverLevel, living);
+        }
+
+        // 2. Apply/refresh glossy coating MobEffect (goo_coated_black or goo_coated_white)
+        Long lastCoat = LAST_COAT_TICK.get(uuid);
+        if (shouldTriggerDebounced(lastCoat, gameTime, COATING_REFRESH_INTERVAL_TICKS)) {
+            LAST_COAT_TICK.put(uuid, gameTime);
+            applyCoatingEffect(living, fluidKind.coatingEffectId());
+        }
+
+        // 3. Liquid Goo extra heavy trap: slowness + mild periodic hazard for non-goo entities
+        if (fluidKind.isHeavyGooTrap() && !gooImmune) {
+            if (!living.hasEffect(MobEffects.SLOWNESS)
+                    || living.getEffect(MobEffects.SLOWNESS).getDuration() < 20) {
+                living.addEffect(new MobEffectInstance(
+                        MobEffects.SLOWNESS,
+                        GOO_SLOWNESS_DURATION_TICKS,
+                        1,
+                        true,
+                        true,
+                        true
+                ));
+            }
+
+            boolean isCreativeOrSpectator = living instanceof Player player
+                    && (player.isCreative() || player.isSpectator());
+            if (!isCreativeOrSpectator) {
+                Long lastHazard = LAST_HAZARD_TICK.get(uuid);
+                if (shouldTriggerDebounced(lastHazard, gameTime, GOO_HAZARD_INTERVAL_TICKS)) {
+                    LAST_HAZARD_TICK.put(uuid, gameTime);
+                    living.hurtServer(serverLevel, serverLevel.damageSources().magic(), GOO_HAZARD_DAMAGE);
+                }
+            }
+        }
+    }
+
+    private void playSplashSound(ServerLevel level, LivingEntity entity) {
+        DeferredHolder<SoundEvent, SoundEvent> holder = fluidKind == FluidKind.WHITE_LATEX
+                ? ModSoundsV2.TANK_SPLASH_WHITE
+                : ModSoundsV2.TANK_SPLASH_BLACK;
+        if (!holder.isBound()) {
+            return;
+        }
+        float pitch = fluidKind == FluidKind.LIQUID_GOO
+                ? 0.72f + level.getRandom().nextFloat() * 0.14f
+                : 0.90f + level.getRandom().nextFloat() * 0.20f;
+        level.playSound(
+                null,
+                entity.getX(),
+                entity.getY(),
+                entity.getZ(),
+                holder.get(),
+                SoundSource.BLOCKS,
+                0.75f,
+                pitch
+        );
+    }
+
+    private void spawnSplashDroplets(ServerLevel level, LivingEntity entity) {
+        DustParticleOptions dust = new DustParticleOptions(fluidKind.particleRgb(), 0.95f);
+        level.sendParticles(
+                dust,
+                entity.getX(),
+                entity.getY() + 0.35,
+                entity.getZ(),
+                8,
+                0.28,
+                0.18,
+                0.28,
+                0.04
+        );
+    }
+
+    private static void applyCoatingEffect(LivingEntity entity, String effectPath) {
+        Optional<Holder.Reference<MobEffect>> effectOpt =
+                BuiltInRegistries.MOB_EFFECT.get(ModIdsV2.id(effectPath));
+        if (effectOpt.isEmpty()) {
+            return;
+        }
+        Holder<MobEffect> holder = effectOpt.get();
+        MobEffectInstance existing = entity.getEffect(holder);
+        if (existing == null || existing.getDuration() < LatexV2Contracts.GOO_COATED_DURATION_TICKS - 40) {
+            entity.addEffect(new MobEffectInstance(
+                    holder,
+                    LatexV2Contracts.GOO_COATED_DURATION_TICKS,
+                    0,
+                    false,
+                    true,
+                    true
+            ));
+        }
+    }
+
+    private static boolean isGooImmuneEntity(Entity entity) {
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        return key != null
+                && ModIdsV2.MOD_ID.equals(key.getNamespace())
+                && isGooImmuneEntityPath(key.getPath());
+    }
+
+    private static void pruneMapsIfNeeded(long currentTick) {
+        if (LAST_SPLASH_TICK.size() > MAX_TRACKED_ENTITIES) {
+            LAST_SPLASH_TICK.entrySet().removeIf(e -> currentTick - e.getValue() > 600L);
+        }
+        if (LAST_COAT_TICK.size() > MAX_TRACKED_ENTITIES) {
+            LAST_COAT_TICK.entrySet().removeIf(e -> currentTick - e.getValue() > 600L);
+        }
+        if (LAST_HAZARD_TICK.size() > MAX_TRACKED_ENTITIES) {
+            LAST_HAZARD_TICK.entrySet().removeIf(e -> currentTick - e.getValue() > 600L);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Pure-Java unit-testable helpers
+    // -------------------------------------------------------------------------
+
+    /** Returns {@code true} if an event debounced by {@code debounceTicks} is allowed to fire. */
+    public static boolean shouldTriggerDebounced(@Nullable Long lastTick, long currentTick, long debounceTicks) {
+        if (lastTick == null) {
+            return true;
+        }
+        long safeDebounce = Math.max(1L, debounceTicks);
+        return currentTick < lastTick || (currentTick - lastTick) >= safeDebounce;
+    }
+
+    /** Returns {@code true} if the given {@code latexcraft} entity path is a native goo/latex mob. */
+    public static boolean isGooImmuneEntityPath(@Nullable String entityPath) {
+        return entityPath != null && GOO_IMMUNE_ENTITY_PATHS.contains(entityPath);
+    }
+
+    /** Pure-Java horizontal viscous velocity damping. */
+    public static double computeViscousHorizontal(double velocity, double horizontalDamping) {
+        return Double.isFinite(velocity) ? velocity * horizontalDamping : 0.0;
+    }
+
+    /** Pure-Java vertical viscous velocity + buoyancy solver. */
+    public static double computeViscousVertical(
+            double vy,
+            double gravity,
+            double verticalDamping,
+            double buoyancyAccel,
+            double swimUpAccel,
+            boolean jumping,
+            boolean sneaking
+    ) {
+        double safeVy = Double.isFinite(vy) ? vy : 0.0;
+        double safeGravity = Double.isFinite(gravity) ? Math.max(0.0, gravity) : 0.08;
+        double nextVy = safeVy * verticalDamping;
+        if (jumping) {
+            nextVy += swimUpAccel;
+        } else if (sneaking) {
+            nextVy -= safeGravity * 0.45;
+        } else {
+            nextVy += buoyancyAccel - (safeGravity * 0.25);
+        }
+        return Math.max(-0.18, Math.min(0.22, nextVy));
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "temporary=false": {
+      "model": "latexcraft:block/latex_goo_trap"
+    },
+    "temporary=true": {
+      "model": "latexcraft:block/latex_goo_trap"
+    }
+  }
+}

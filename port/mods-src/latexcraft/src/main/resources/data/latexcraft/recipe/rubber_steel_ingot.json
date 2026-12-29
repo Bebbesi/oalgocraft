@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "RIR",
+    " C "
+  ],
+  "key": {
+    "R": "latexcraft:vulcanized_rubber",
+    "I": "minecraft:iron_ingot",
+    "C": "minecraft:coal"
+  },
+  "result": {
+    "id": "latexcraft:rubber_steel_ingot",
+    "count": 2
+  }
+}

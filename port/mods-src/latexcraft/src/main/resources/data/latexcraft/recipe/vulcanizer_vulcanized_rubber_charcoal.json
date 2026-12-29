@@ -1,0 +1,12 @@
+{
+  "type": "latexcraft:vulcanizing",
+  "primary": "latexcraft:latex_sheet",
+  "catalyst": "minecraft:charcoal",
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 2
+  },
+  "cooking_time": 160,
+  "experience": 0.5,
+  "group": "vulcanized_rubber"
+}

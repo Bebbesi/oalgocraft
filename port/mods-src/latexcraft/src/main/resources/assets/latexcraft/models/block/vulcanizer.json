@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/orientable",
+  "textures": {
+    "top": "latexcraft:block/vulcanizer_top",
+    "front": "latexcraft:block/vulcanizer_front",
+    "side": "latexcraft:block/vulcanizer_side"
+  }
+}

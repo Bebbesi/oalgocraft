@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:latex_tank_small",
+    "latexcraft:latex_tank_medium",
+    "latexcraft:latex_tank_large",
+    "latexcraft:latex_tank_giant"
+  ]
+}

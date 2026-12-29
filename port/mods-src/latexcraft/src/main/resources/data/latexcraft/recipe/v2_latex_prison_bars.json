@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SLS",
+    "SLS"
+  ],
+  "key": {
+    "S": "latexcraft:latex_sheet",
+    "L": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:latex_prison_bars",
+    "count": 8
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BB",
+    "BB"
+  ],
+  "key": {
+    "B": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:latex_tiles",
+    "count": 4
+  }
+}

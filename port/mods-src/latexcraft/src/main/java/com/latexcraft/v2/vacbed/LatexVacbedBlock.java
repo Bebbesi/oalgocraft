@@ -1,0 +1,326 @@
+package com.latexcraft.v2.vacbed;
+
+import com.latexcraft.v2.ModSoundsV2;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.Mirror;
+import net.minecraft.world.level.block.Rotation;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.BedPart;
+import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.level.pathfinder.PathComputationType;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * 2-block horizontal Latex Vacbed ({@code head} &amp; {@code foot}).
+ *
+ * <p>Blockstate properties coordinated with {@code w5-bb-vacbed} and {@code w5-int-lang-assets}:
+ * <ul>
+ *   <li>{@code facing}: {@code north|south|east|west} (foot -&gt; head, matching vanilla BedBlock)</li>
+ *   <li>{@code part}: {@code head|foot}</li>
+ *   <li>{@code occupied}: {@code true|false}</li>
+ *   <li>{@code sealed}: {@code true|false} (switches to sealed contour models)</li>
+ * </ul>
+ */
+public class LatexVacbedBlock extends Block {
+    public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final EnumProperty<BedPart> PART = BlockStateProperties.BED_PART;
+    public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
+    public static final BooleanProperty SEALED = BooleanProperty.create("sealed");
+
+    private static final VoxelShape SHAPE_UNSEALED = Block.box(0.0, 0.0, 0.0, 16.0, VacbedLogic.UNSEALED_HEIGHT_PX, 16.0);
+    private static final VoxelShape SHAPE_SEALED = Block.box(0.0, 0.0, 0.0, 16.0, VacbedLogic.SEALED_HEIGHT_PX, 16.0);
+
+    public LatexVacbedBlock(Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(FACING, Direction.NORTH)
+                .setValue(PART, BedPart.FOOT)
+                .setValue(OCCUPIED, false)
+                .setValue(SEALED, false));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(FACING, PART, OCCUPIED, SEALED);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(SEALED) ? SHAPE_SEALED : SHAPE_UNSEALED;
+    }
+
+    @Override
+    protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return state.getValue(SEALED) ? SHAPE_SEALED : SHAPE_UNSEALED;
+    }
+
+    @Override
+    @Nullable
+    public BlockState getStateForPlacement(BlockPlaceContext context) {
+        Direction facing = context.getHorizontalDirection();
+        BlockPos footPos = context.getClickedPos();
+        BlockPos headPos = footPos.relative(facing);
+        Level level = context.getLevel();
+        if (level.getBlockState(headPos).canBeReplaced(context) && level.getWorldBorder().isWithinBounds(headPos)) {
+            return this.defaultBlockState()
+                    .setValue(FACING, facing)
+                    .setValue(PART, BedPart.FOOT)
+                    .setValue(OCCUPIED, false)
+                    .setValue(SEALED, false);
+        }
+        return null;
+    }
+
+    @Override
+    public void setPlacedBy(
+            Level level,
+            BlockPos pos,
+            BlockState state,
+            @Nullable LivingEntity placer,
+            ItemStack stack
+    ) {
+        super.setPlacedBy(level, pos, state, placer, stack);
+        if (!level.isClientSide()) {
+            BlockPos headPos = pos.relative(state.getValue(FACING));
+            level.setBlock(
+                    headPos,
+                    state.setValue(PART, BedPart.HEAD).setValue(OCCUPIED, false).setValue(SEALED, false),
+                    Block.UPDATE_ALL
+            );
+            level.updateNeighborsAt(pos, Blocks.AIR);
+            state.updateNeighbourShapes(level, pos, Block.UPDATE_ALL);
+        }
+    }
+
+    @Override
+    protected BlockState updateShape(
+            BlockState state,
+            LevelReader level,
+            ScheduledTickAccess scheduledTickAccess,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random
+    ) {
+        Direction partnerDir = getPartnerDirection(state.getValue(PART), state.getValue(FACING));
+        if (direction == partnerDir) {
+            if (neighborState.is(this) && neighborState.getValue(PART) != state.getValue(PART)) {
+                return state
+                        .setValue(OCCUPIED, neighborState.getValue(OCCUPIED))
+                        .setValue(SEALED, neighborState.getValue(SEALED));
+            }
+            return Blocks.AIR.defaultBlockState();
+        }
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+
+    @Override
+    public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
+        if (level instanceof ServerLevel serverLevel) {
+            releaseSeatsForPos(serverLevel, pos);
+            BedPart part = state.getValue(PART);
+            if (part == BedPart.FOOT && player.preventsBlockDrops()) {
+                BlockPos headPos = pos.relative(getPartnerDirection(part, state.getValue(FACING)));
+                BlockState headState = level.getBlockState(headPos);
+                if (headState.is(this) && headState.getValue(PART) == BedPart.HEAD) {
+                    level.setBlock(headPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS);
+                    level.levelEvent(player, 2001, headPos, Block.getId(headState));
+                }
+            }
+        }
+        return super.playerWillDestroy(level, pos, state, player);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston) {
+        releaseSeatsForPos(level, pos);
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            BlockHitResult hitResult
+    ) {
+        if (level.isClientSide()) {
+            return InteractionResult.SUCCESS;
+        }
+        if (!(level instanceof ServerLevel serverLevel)) {
+            return InteractionResult.CONSUME;
+        }
+
+        Direction facing = state.getValue(FACING);
+        boolean isHead = state.getValue(PART) == BedPart.HEAD;
+        int[] headCoords = VacbedLogic.headPos(pos.getX(), pos.getY(), pos.getZ(), facing.getStepX(), facing.getStepZ(), isHead);
+        int[] footCoords = VacbedLogic.footPos(pos.getX(), pos.getY(), pos.getZ(), facing.getStepX(), facing.getStepZ(), isHead);
+        BlockPos headPos = new BlockPos(headCoords[0], headCoords[1], headCoords[2]);
+        BlockPos footPos = new BlockPos(footCoords[0], footCoords[1], footCoords[2]);
+
+        BlockState headState = serverLevel.getBlockState(headPos);
+        BlockState footState = serverLevel.getBlockState(footPos);
+        if (!headState.is(this) || !footState.is(this)) {
+            return InteractionResult.PASS;
+        }
+
+        // Check existing seat entity; auto-recover stale occupied flag so player is never locked out.
+        VacbedSeatEntity existingSeat = findSeatForBed(serverLevel, headPos, footPos);
+        if (existingSeat != null) {
+            if (existingSeat.getFirstPassenger() == player) {
+                existingSeat.releaseAndDiscard(serverLevel, true);
+                return InteractionResult.CONSUME;
+            }
+            if (existingSeat.getFirstPassenger() != null && existingSeat.getFirstPassenger().isAlive()) {
+                return InteractionResult.CONSUME;
+            }
+            existingSeat.releaseAndDiscard(serverLevel, true);
+        } else if (headState.getValue(OCCUPIED) || headState.getValue(SEALED)) {
+            setVacbedOccupiedState(serverLevel, headPos, footPos, false, false);
+        }
+
+        // If player is currently riding something else, cleanly dismount first.
+        if (player.isPassenger()) {
+            player.stopRiding();
+        }
+
+        VacbedSeatEntity seat = new VacbedSeatEntity(ModVacbedV2.VACBED_SEAT.get(), serverLevel);
+        seat.configureVacbed(headPos, footPos, facing);
+        serverLevel.addFreshEntity(seat);
+
+        setVacbedOccupiedState(serverLevel, headPos, footPos, true, true);
+        boolean mounted = player.startRiding(seat, true, true);
+        if (!mounted) {
+            seat.releaseAndDiscard(serverLevel, false);
+            return InteractionResult.CONSUME;
+        }
+
+        player.setForcedPose(Pose.SWIMMING);
+        player.setYRot(seat.getYRot());
+        player.setYHeadRot(seat.getYRot());
+        player.resetFallDistance();
+
+        serverLevel.playSound(
+                null,
+                seat.getX(),
+                seat.getY(),
+                seat.getZ(),
+                ModSoundsV2.VACBED_HISS.get(),
+                SoundSource.BLOCKS,
+                0.85f,
+                1.0f
+        );
+        serverLevel.playSound(
+                null,
+                seat.getX(),
+                seat.getY(),
+                seat.getZ(),
+                ModSoundsV2.VACBED_SEAL.get(),
+                SoundSource.BLOCKS,
+                0.9f,
+                1.0f
+        );
+        return InteractionResult.CONSUME;
+    }
+
+    @Override
+    protected BlockState rotate(BlockState state, Rotation rotation) {
+        return state.setValue(FACING, rotation.rotate(state.getValue(FACING)));
+    }
+
+    @Override
+    protected BlockState mirror(BlockState state, Mirror mirror) {
+        return state.rotate(mirror.getRotation(state.getValue(FACING)));
+    }
+
+    @Override
+    protected boolean isPathfindable(BlockState state, PathComputationType pathComputationType) {
+        return false;
+    }
+
+    /** Returns the direction from this vacbed half to its partner half. */
+    public static Direction getPartnerDirection(BedPart part, Direction facing) {
+        return part == BedPart.FOOT ? facing : facing.getOpposite();
+    }
+
+    /** Updates both vacbed halves' {@code occupied} and {@code sealed} blockstate properties safely. */
+    public static void setVacbedOccupiedState(
+            ServerLevel level,
+            BlockPos headPos,
+            BlockPos footPos,
+            boolean occupied,
+            boolean sealed
+    ) {
+        updateHalfState(level, headPos, occupied, sealed);
+        updateHalfState(level, footPos, occupied, sealed);
+    }
+
+    private static void updateHalfState(ServerLevel level, BlockPos pos, boolean occupied, boolean sealed) {
+        BlockState state = level.getBlockState(pos);
+        if (state.getBlock() instanceof LatexVacbedBlock) {
+            if (state.getValue(OCCUPIED) != occupied || state.getValue(SEALED) != sealed) {
+                level.setBlock(
+                        pos,
+                        state.setValue(OCCUPIED, occupied).setValue(SEALED, sealed),
+                        Block.UPDATE_ALL
+                );
+            }
+        }
+    }
+
+    @Nullable
+    private static VacbedSeatEntity findSeatForBed(ServerLevel level, BlockPos headPos, BlockPos footPos) {
+        AABB box = new AABB(
+                Math.min(headPos.getX(), footPos.getX()) - 0.5,
+                Math.min(headPos.getY(), footPos.getY()) - 0.5,
+                Math.min(headPos.getZ(), footPos.getZ()) - 0.5,
+                Math.max(headPos.getX(), footPos.getX()) + 1.5,
+                Math.max(headPos.getY(), footPos.getY()) + 1.5,
+                Math.max(headPos.getZ(), footPos.getZ()) + 1.5
+        );
+        List<VacbedSeatEntity> seats = level.getEntitiesOfClass(
+                VacbedSeatEntity.class,
+                box,
+                seat -> seat.ownsBlockPos(headPos) || seat.ownsBlockPos(footPos)
+        );
+        return seats.isEmpty() ? null : seats.getFirst();
+    }
+
+    private static void releaseSeatsForPos(ServerLevel level, BlockPos pos) {
+        AABB box = new AABB(pos).inflate(1.5);
+        List<VacbedSeatEntity> seats = level.getEntitiesOfClass(
+                VacbedSeatEntity.class,
+                box,
+                seat -> seat.ownsBlockPos(pos)
+        );
+        for (VacbedSeatEntity seat : seats) {
+            seat.releaseAndDiscard(level, true);
+        }
+    }
+}

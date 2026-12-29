@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=east": {
+      "model": "latexcraft:block/rubber_stake",
+      "y": 90
+    },
+    "facing=north": {
+      "model": "latexcraft:block/rubber_stake"
+    },
+    "facing=south": {
+      "model": "latexcraft:block/rubber_stake",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/rubber_stake",
+      "y": 270
+    }
+  }
+}

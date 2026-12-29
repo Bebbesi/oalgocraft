@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "latexcraft:block/caution_trim_block"
+    }
+  }
+}

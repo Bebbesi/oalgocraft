@@ -1,0 +1,47 @@
+{
+  "parent": "latexcraft:vulcanizing",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_heels"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.mirror_finish.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.mirror_finish.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "mirror_wet_wearable": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:gas_mask",
+              "latexcraft:tactical_gas_mask",
+              "latexcraft:latex_catsuit_chest",
+              "latexcraft:latex_catsuit_leggings",
+              "latexcraft:latex_harness",
+              "latexcraft:latex_gloves",
+              "latexcraft:latex_boots",
+              "latexcraft:latex_heels",
+              "latexcraft:latex_collar",
+              "latexcraft:reinforced_collar",
+              "latexcraft:latex_leash"
+            ],
+            "components": {
+              "latexcraft:latex_gloss": 1.0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mirror_wet_wearable"
+    ]
+  ]
+}

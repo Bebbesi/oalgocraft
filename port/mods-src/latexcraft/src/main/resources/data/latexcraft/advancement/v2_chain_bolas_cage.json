@@ -1,0 +1,34 @@
+{
+  "parent": "latexcraft:v2_rubber_rope_bind",
+  "display": {
+    "icon": {
+      "id": "latexcraft:chain_bolas"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_chain_bolas_cage.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_chain_bolas_cage.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "caged_mob": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "damage": {
+          "type": {
+            "direct_entity": {
+              "minecraft:entity_type": "latexcraft:chain_bolas_projectile"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "caged_mob"
+    ]
+  ]
+}

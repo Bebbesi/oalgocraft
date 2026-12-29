@@ -1,0 +1,13 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "com.latexcraft.client.fbx.mixin",
+  "plugin": "com.latexcraft.client.fbx.mixin.LatexCraftMixinPlugin",
+  "compatibilityLevel": "JAVA_25",
+  "client": [
+    "FbxSkinRendererMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 0
+  }
+}

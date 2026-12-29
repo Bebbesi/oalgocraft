@@ -1,0 +1,48 @@
+{
+  "type": "latexcraft:latex_dimension",
+  "generator": {
+    "type": "minecraft:noise",
+    "biome_source": {
+      "type": "minecraft:multi_noise",
+      "biomes": [
+        {
+          "biome": "latexcraft:latex_basin",
+          "parameters": {
+            "continentalness": [-1.0, 1.0],
+            "depth": 0.0,
+            "erosion": [-1.0, 1.0],
+            "humidity": [-1.0, 1.0],
+            "offset": 0.0,
+            "temperature": [-1.0, -0.2],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:rubber_wastes",
+          "parameters": {
+            "continentalness": [-1.0, 1.0],
+            "depth": 0.0,
+            "erosion": [-1.0, 1.0],
+            "humidity": [-1.0, 1.0],
+            "offset": 0.0,
+            "temperature": [-0.2, 0.35],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:containment_citadel_grounds",
+          "parameters": {
+            "continentalness": [-1.0, 1.0],
+            "depth": 0.0,
+            "erosion": [-1.0, 1.0],
+            "humidity": [-1.0, 1.0],
+            "offset": 0.0,
+            "temperature": [0.35, 1.0],
+            "weirdness": [-1.0, 1.0]
+          }
+        }
+      ]
+    },
+    "settings": "latexcraft:latex_dimension"
+  }
+}

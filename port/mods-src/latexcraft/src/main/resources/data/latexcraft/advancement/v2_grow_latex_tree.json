@@ -1,0 +1,31 @@
+{
+  "parent": "latexcraft:v2_defeat_leviathan",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_tree_sapling"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_grow_latex_tree.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_grow_latex_tree.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "planted_latex_tree": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:latex_tree_sapling"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "planted_latex_tree"
+    ]
+  ]
+}

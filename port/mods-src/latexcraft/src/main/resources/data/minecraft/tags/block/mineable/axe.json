@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:black_latex_block",
+    "latexcraft:crimson_latex_block",
+    "latexcraft:pink_latex_block",
+    "latexcraft:cyan_latex_block",
+    "latexcraft:white_latex_block",
+    "latexcraft:smoked_latex_block",
+    "latexcraft:latex_panel",
+    "latexcraft:latex_tiles",
+    "latexcraft:padded_latex_block",
+    "latexcraft:rubber_block",
+    "latexcraft:latex_vacbed",
+    "latexcraft:st_andrews_cross",
+    "latexcraft:padded_cell_wall",
+    "latexcraft:padded_cell_floor",
+    "latexcraft:latex_tree_log"
+  ]
+}

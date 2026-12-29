@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GEG",
+    "BVB",
+    "CCC"
+  ],
+  "key": {
+    "G": "latexcraft:solid_goo_block",
+    "E": "minecraft:ender_eye",
+    "B": "latexcraft:rubber_steel_block",
+    "V": "latexcraft:vulcanized_portal_frame",
+    "C": "latexcraft:citadel_slate_block"
+  },
+  "result": {
+    "id": "latexcraft:leviathan_altar"
+  }
+}

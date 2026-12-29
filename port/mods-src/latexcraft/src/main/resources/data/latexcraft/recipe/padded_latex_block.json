@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LLL",
+    "LWL",
+    "LLL"
+  ],
+  "key": {
+    "L": "latexcraft:latex_sheet",
+    "W": "#minecraft:wool"
+  },
+  "result": {
+    "id": "latexcraft:padded_latex_block",
+    "count": 4
+  }
+}

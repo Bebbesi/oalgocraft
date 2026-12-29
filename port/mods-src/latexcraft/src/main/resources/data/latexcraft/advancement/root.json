@@ -1,0 +1,44 @@
+{
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_tap"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.root.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.root.description"
+    },
+    "background": "minecraft:gui/advancements/backgrounds/stone",
+    "show_toast": false,
+    "announce_to_chat": false
+  },
+  "criteria": {
+    "has_tap": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_tap"
+          }
+        ]
+      }
+    },
+    "has_raw_latex": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:raw_latex_bottle"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_tap",
+      "has_raw_latex"
+    ]
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IRI",
+    "RBR",
+    "IRI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:rubber_block",
+    "B": "minecraft:deepslate_bricks"
+  },
+  "result": {
+    "id": "latexcraft:reinforced_prison_wall",
+    "count": 4
+  }
+}

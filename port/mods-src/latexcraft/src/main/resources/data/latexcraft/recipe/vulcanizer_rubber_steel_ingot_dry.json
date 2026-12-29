@@ -1,0 +1,11 @@
+{
+  "type": "latexcraft:vulcanizing",
+  "primary": "latexcraft:vulcanized_rubber",
+  "catalyst": "minecraft:iron_ingot",
+  "result": {
+    "id": "latexcraft:rubber_steel_ingot"
+  },
+  "cooking_time": 220,
+  "experience": 0.65,
+  "group": "rubber_steel_ingot"
+}

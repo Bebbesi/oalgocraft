@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "HIH",
+    "IRI",
+    "HIH"
+  ],
+  "key": {
+    "H": "latexcraft:hazard_rubber_block",
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:caution_trim_block",
+    "count": 4
+  }
+}

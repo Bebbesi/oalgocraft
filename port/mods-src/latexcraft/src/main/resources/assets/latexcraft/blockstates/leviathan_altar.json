@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "activated=false": {
+      "model": "latexcraft:block/leviathan_altar"
+    },
+    "activated=true": {
+      "model": "latexcraft:block/leviathan_altar_activated"
+    }
+  }
+}

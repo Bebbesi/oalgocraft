@@ -419,6 +419,17 @@ def check_nbt(path):
         raise Bad("truncated or unterminated NBT compound")
 
 
+def check_fbx(path):
+    """Kaydara binary FBX mesh: 23-byte magic header + uint32 format version."""
+    with open(path, "rb") as fh:
+        head = fh.read(27)
+    if len(head) < 27 or head[:23] != b"Kaydara FBX Binary  \x00\x1a\x00":
+        raise Bad("not a binary Kaydara FBX file")
+    version = struct.unpack("<I", head[23:27])[0]
+    if version < 7000:
+        raise Bad(f"unsupported FBX binary version {version}")
+
+
 def pinned():
     out = {}
     if os.path.exists(PINNED):
@@ -553,6 +564,7 @@ MODS_26_4_CI = (
     "scalablelux",
     "techoptimizer",
     "create-control",
+    "latexcraft",
 )
 
 RULES = [
@@ -631,6 +643,7 @@ RULES = [
     ("*.ico", check_ico),
     ("*.ogg", check_ogg),
     ("*.nbt", check_nbt),
+    ("*.fbx", check_fbx),
     ("*.txt", check_text),
     ("*.jexl", check_text),
     ("*.etag", check_text),

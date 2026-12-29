@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:spring_feature",
+  "requires_block_below": true,
+  "state": {
+    "id": "latexcraft:white_liquid_latex",
+    "properties": {
+      "level": "8",
+      "source": "true"
+    }
+  },
+  "valid_blocks": [
+    "latexcraft:rubber_waste_rock",
+    "latexcraft:latex_basin_mud",
+    "latexcraft:vulcanized_cobble",
+    "latexcraft:citadel_slate_block"
+  ]
+}

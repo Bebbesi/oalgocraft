@@ -1,0 +1,311 @@
+package com.latexcraft.v2.tank;
+
+import com.latexcraft.v2.LatexV2Contracts;
+import com.latexcraft.v2.LatexV2Contracts.TankLiquidType;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import org.jspecify.annotations.Nullable;
+
+/**
+ * Block entity storing glossy liquid latex or liquid goo inside any v2 cylindrical glass tank
+ * ({@code latex_tank_small}, {@code latex_tank_medium}, {@code latex_tank_large},
+ * {@code latex_tank_giant}).
+ *
+ * <p>Exposes a clean public drain/query API ({@link #drainLiquid(int)}, {@link #getLiquidType()},
+ * {@link #getFillAmount()}, {@link #findNearbyFilledTank(Level, BlockPos, int)}) for
+ * {@code latex_shower} and other v2 machinery. When stacked vertically into a multi-block column,
+ * all operations transparently delegate to the bottom-most controller block in the column.
+ */
+public class LatexTankBlockEntity extends BlockEntity {
+    private static final String KEY_LIQUID_TYPE = "LiquidType";
+    private static final String KEY_FILL_AMOUNT = "FillAmountMb";
+    private static final int MAX_STACK_SEARCH = 8;
+
+    private TankLiquidType liquidType = TankLiquidType.EMPTY;
+    private int fillAmountMb = 0;
+    private long lastSplashGameTime = Long.MIN_VALUE;
+    private int lastComparatorSignal = -1;
+
+    public LatexTankBlockEntity(BlockPos pos, BlockState state) {
+        super(ModTanksV2.LATEX_TANK_BE.get(), pos, state);
+    }
+
+    /** Returns the {@link LatexTankTier} of this tank block. */
+    public LatexTankTier getTier() {
+        BlockState state = getBlockState();
+        if (state.getBlock() instanceof LatexTankBlock tankBlock) {
+            return tankBlock.getTier();
+        }
+        return LatexTankTier.SMALL;
+    }
+
+    /**
+     * Resolves the master controller block entity for a vertically stacked tank column (the lowest
+     * contiguous same-tier tank block). Returns {@code this} when standalone or when level is null.
+     */
+    public LatexTankBlockEntity getController() {
+        if (level == null) {
+            return this;
+        }
+        Block expected = getBlockState().getBlock();
+        BlockPos cursor = worldPosition;
+        for (int i = 0; i < MAX_STACK_SEARCH; i++) {
+            BlockPos below = cursor.below();
+            if (level.getBlockState(below).is(expected)) {
+                cursor = below;
+            } else {
+                break;
+            }
+        }
+        if (!cursor.equals(worldPosition) && level.getBlockEntity(cursor) instanceof LatexTankBlockEntity master) {
+            return master;
+        }
+        return this;
+    }
+
+    /** Returns {@code true} if this block entity is the column controller. */
+    public boolean isController() {
+        return getController() == this;
+    }
+
+    /** Returns the currently stored liquid type (delegating to the column controller). */
+    public TankLiquidType getLiquidType() {
+        LatexTankBlockEntity ctrl = getController();
+        if (ctrl != this) {
+            return ctrl.getLiquidType();
+        }
+        return fillAmountMb > 0 ? liquidType : TankLiquidType.EMPTY;
+    }
+
+    /** Returns the stored liquid volume in millibuckets (delegating to the column controller). */
+    public int getFillAmount() {
+        LatexTankBlockEntity ctrl = getController();
+        if (ctrl != this) {
+            return ctrl.getFillAmount();
+        }
+        return Math.max(0, fillAmountMb);
+    }
+
+    /** Returns the tank's maximum capacity in millibuckets. */
+    public int getCapacity() {
+        return getTier().capacityMb();
+    }
+
+    /** Returns the normalized fill ratio in {@code [0.0f, 1.0f]}. */
+    public float getFillRatio() {
+        return getTier().fillRatio(getFillAmount());
+    }
+
+    /** Returns {@code true} when the tank holds no liquid. */
+    public boolean isEmpty() {
+        return getFillAmount() <= 0 || !getLiquidType().isFilled();
+    }
+
+    /** Returns {@code true} when the tank is completely full. */
+    public boolean isFull() {
+        return getFillAmount() >= getCapacity();
+    }
+
+    /**
+     * Inserts up to {@code amountMb} of {@code incomingType} into the tank.
+     *
+     * @return actual millibuckets inserted, or {@code 0} if incompatible or full
+     */
+    public int fillLiquid(TankLiquidType incomingType, int amountMb) {
+        return fillLiquid(incomingType, amountMb, false);
+    }
+
+    /**
+     * Inserts up to {@code amountMb} of {@code incomingType}, optionally simulating without mutation.
+     */
+    public int fillLiquid(TankLiquidType incomingType, int amountMb, boolean simulate) {
+        LatexTankBlockEntity ctrl = getController();
+        if (ctrl != this) {
+            return ctrl.fillLiquid(incomingType, amountMb, simulate);
+        }
+        if (incomingType == null || !incomingType.isFilled() || amountMb <= 0) {
+            return 0;
+        }
+        if (fillAmountMb > 0 && liquidType != TankLiquidType.EMPTY && liquidType != incomingType) {
+            return 0;
+        }
+        int accepted = getTier().computeInsert(fillAmountMb, amountMb);
+        if (accepted <= 0) {
+            return 0;
+        }
+        if (!simulate) {
+            liquidType = incomingType;
+            fillAmountMb = getTier().clampAmount(fillAmountMb + accepted);
+            onContentsChanged();
+        }
+        return accepted;
+    }
+
+    /**
+     * Drains up to {@code mB} millibuckets from this tank. Primary API for {@code latex_shower}
+     * and bucket extraction.
+     *
+     * @param mB requested volume in millibuckets
+     * @return actual millibuckets drained ({@code 0} if empty)
+     */
+    public int drainLiquid(int mB) {
+        return drainLiquid(mB, false);
+    }
+
+    /**
+     * Drains up to {@code mB} millibuckets from this tank, optionally simulating without mutation.
+     */
+    public int drainLiquid(int mB, boolean simulate) {
+        LatexTankBlockEntity ctrl = getController();
+        if (ctrl != this) {
+            return ctrl.drainLiquid(mB, simulate);
+        }
+        if (mB <= 0 || fillAmountMb <= 0 || !liquidType.isFilled()) {
+            return 0;
+        }
+        int drained = getTier().computeDrain(fillAmountMb, mB);
+        if (drained <= 0) {
+            return 0;
+        }
+        if (!simulate) {
+            fillAmountMb = Math.max(0, fillAmountMb - drained);
+            if (fillAmountMb == 0) {
+                liquidType = TankLiquidType.EMPTY;
+            }
+            onContentsChanged();
+        }
+        return drained;
+    }
+
+    /** Returns redstone comparator output in {@code [0..15]}. */
+    public int getComparatorSignal() {
+        return getTier().computeComparatorSignal(getFillAmount());
+    }
+
+    /**
+     * Rate-limits tank splash audio/particles so wading inside a tank plays dramatic splashes
+     * without spamming every single tick.
+     */
+    public boolean tryConsumeSplashCooldown(long gameTime, int cooldownTicks) {
+        if (lastSplashGameTime != Long.MIN_VALUE && (gameTime - lastSplashGameTime) < cooldownTicks) {
+            return false;
+        }
+        lastSplashGameTime = gameTime;
+        return true;
+    }
+
+    /**
+     * Helper for {@code latex_shower} (and pipes/pumps): locates the nearest filled
+     * {@link LatexTankBlockEntity} within {@code radius} blocks of {@code origin} (checking direct
+     * cardinal/vertical neighbors first).
+     */
+    public static @Nullable LatexTankBlockEntity findNearbyFilledTank(Level level, BlockPos origin, int radius) {
+        if (level == null || origin == null || radius < 1) {
+            return null;
+        }
+        // Fast path: direct 6-way neighbors
+        for (Direction dir : Direction.values()) {
+            BlockPos neighbor = origin.relative(dir);
+            if (level.getBlockEntity(neighbor) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
+                return tank.getController();
+            }
+        }
+        // Search cube within radius, picking closest filled tank
+        int r = Math.min(radius, 8);
+        LatexTankBlockEntity best = null;
+        double bestDistSq = Double.MAX_VALUE;
+        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, -r, -r), origin.offset(r, r, r))) {
+            if (pos.equals(origin)) {
+                continue;
+            }
+            if (level.getBlockEntity(pos) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
+                double dSq = pos.distSqr(origin);
+                if (dSq < bestDistSq) {
+                    bestDistSq = dSq;
+                    best = tank.getController();
+                }
+            }
+        }
+        return best;
+    }
+
+    /**
+     * Synchronizes blockstate {@code liquid} property across the entire vertical tank column and
+     * notifies clients &amp; redstone comparators.
+     */
+    private void onContentsChanged() {
+        setChanged();
+        if (level == null || level.isClientSide()) {
+            return;
+        }
+        LatexTankBlock.TankLiquidProperty prop = LatexTankBlock.TankLiquidProperty.fromContract(
+                fillAmountMb > 0 ? liquidType : TankLiquidType.EMPTY
+        );
+        Block expected = getBlockState().getBlock();
+        BlockPos cursor = worldPosition;
+        for (int i = 0; i < MAX_STACK_SEARCH; i++) {
+            BlockState curState = level.getBlockState(cursor);
+            if (!curState.is(expected)) {
+                break;
+            }
+            BlockState nextState = curState;
+            if (curState.hasProperty(LatexTankBlock.LIQUID) && curState.getValue(LatexTankBlock.LIQUID) != prop) {
+                nextState = curState.setValue(LatexTankBlock.LIQUID, prop);
+                level.setBlock(cursor, nextState, Block.UPDATE_ALL);
+            }
+            level.sendBlockUpdated(cursor, curState, nextState, Block.UPDATE_ALL);
+            cursor = cursor.above();
+        }
+
+        int nextComparator = getComparatorSignal();
+        if (nextComparator != lastComparatorSignal) {
+            lastComparatorSignal = nextComparator;
+            level.updateNeighbourForOutputSignal(worldPosition, expected);
+        }
+    }
+
+    @Override
+    protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putString(KEY_LIQUID_TYPE, liquidType.serializedName());
+        output.putInt(KEY_FILL_AMOUNT, fillAmountMb);
+    }
+
+    @Override
+    protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        String rawType = input.getStringOr(KEY_LIQUID_TYPE, TankLiquidType.EMPTY.serializedName());
+        int rawAmount = input.getIntOr(KEY_FILL_AMOUNT, 0);
+        TankLiquidType parsed = TankLiquidType.fromName(rawType);
+        int clamped = getTier().clampAmount(rawAmount);
+        if (clamped <= 0 || !parsed.isFilled()) {
+            this.liquidType = TankLiquidType.EMPTY;
+            this.fillAmountMb = 0;
+        } else {
+            this.liquidType = parsed;
+            this.fillAmountMb = clamped;
+        }
+        this.lastComparatorSignal = getComparatorSignal();
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+}

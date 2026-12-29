@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " G ",
+    "IPI",
+    " R "
+  ],
+  "key": {
+    "G": "latexcraft:latex_goo_ball",
+    "I": "latexcraft:rubber_steel_ingot",
+    "P": "minecraft:heavy_weighted_pressure_plate",
+    "R": "minecraft:redstone"
+  },
+  "result": {
+    "id": "latexcraft:pressure_goo_mine",
+    "count": 2
+  }
+}

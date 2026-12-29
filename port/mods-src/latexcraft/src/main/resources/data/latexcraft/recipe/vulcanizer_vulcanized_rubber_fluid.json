@@ -1,0 +1,12 @@
+{
+  "type": "latexcraft:vulcanizing",
+  "catalyst": "minecraft:coal",
+  "fluid_amount": 500,
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 3
+  },
+  "cooking_time": 180,
+  "experience": 0.55,
+  "group": "vulcanized_rubber"
+}

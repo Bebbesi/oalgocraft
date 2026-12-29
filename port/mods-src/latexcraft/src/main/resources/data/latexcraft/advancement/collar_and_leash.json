@@ -1,0 +1,48 @@
+{
+  "parent": "latexcraft:vulcanizing",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_leash"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.collar_and_leash.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.collar_and_leash.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "collar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:latex_collar",
+              "latexcraft:reinforced_collar"
+            ]
+          }
+        ]
+      }
+    },
+    "leash": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_leash"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "collar"
+    ],
+    [
+      "leash"
+    ]
+  ]
+}

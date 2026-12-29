@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "RDR",
+    "IGI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "minecraft:glowstone_dust",
+    "R": "latexcraft:vulcanized_rubber",
+    "D": "minecraft:glass_pane"
+  },
+  "result": {
+    "id": "latexcraft:cell_light_strip",
+    "count": 4
+  }
+}

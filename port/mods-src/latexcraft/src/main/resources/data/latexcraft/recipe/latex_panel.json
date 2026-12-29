@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NBN",
+    "BBB",
+    "NBN"
+  ],
+  "key": {
+    "N": "latexcraft:rubber_steel_nugget",
+    "B": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:latex_panel",
+    "count": 6
+  }
+}

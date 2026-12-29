@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "L L",
+    "R R",
+    "N N"
+  ],
+  "key": {
+    "L": "latexcraft:latex_sheet",
+    "R": "latexcraft:vulcanized_rubber",
+    "N": "latexcraft:rubber_steel_nugget"
+  },
+  "result": {
+    "id": "latexcraft:latex_heels"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "parent": "latexcraft:vulcanizing",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_vacbed"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_vacbed_seal.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_vacbed_seal.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "has_vacbed": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_vacbed"
+          }
+        ]
+      }
+    },
+    "placed_vacbed": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:latex_vacbed"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_vacbed",
+      "placed_vacbed"
+    ]
+  ]
+}

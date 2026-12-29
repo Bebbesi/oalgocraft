@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "latexcraft:block/tether_post"
+    },
+    "waterlogged=true": {
+      "model": "latexcraft:block/tether_post"
+    }
+  }
+}

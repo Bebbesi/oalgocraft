@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ORO",
+    "RBR",
+    "ORO"
+  ],
+  "key": {
+    "O": "minecraft:obsidian",
+    "R": "latexcraft:vulcanized_rubber",
+    "B": "latexcraft:rubber_steel_block"
+  },
+  "result": {
+    "id": "latexcraft:vulcanized_portal_frame",
+    "count": 4
+  }
+}

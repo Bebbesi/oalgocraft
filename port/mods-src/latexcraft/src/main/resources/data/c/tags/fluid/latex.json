@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:liquid_latex",
+    "latexcraft:liquid_latex_flowing",
+    "latexcraft:black_liquid_latex",
+    "latexcraft:black_liquid_latex_flowing",
+    "latexcraft:white_liquid_latex",
+    "latexcraft:white_liquid_latex_flowing",
+    "latexcraft:liquid_goo",
+    "latexcraft:liquid_goo_flowing"
+  ]
+}

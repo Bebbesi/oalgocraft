@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:processed_latex_orb",
+    "minecraft:slime_ball"
+  ],
+  "result": {
+    "id": "latexcraft:latex_goo_ball",
+    "count": 8
+  }
+}

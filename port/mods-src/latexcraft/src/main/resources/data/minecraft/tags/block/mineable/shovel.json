@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:latex_goo_trap",
+    "latexcraft:solid_goo_block",
+    "latexcraft:dim_rubber_grass",
+    "latexcraft:latex_basin_mud"
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/latex_catsuit_leggings_tinted",
+    "tints": [
+      {
+        "type": "latexcraft:latex_color",
+        "default": -15460838
+      }
+    ]
+  }
+}
