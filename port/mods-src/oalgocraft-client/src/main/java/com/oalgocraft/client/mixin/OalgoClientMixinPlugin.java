@@ -60,6 +60,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final String CPM_VBUFFERS_MIXIN = "com.oalgocraft.client.mixin.CpmVBuffersMixin";
     private static final String VEIL_SHADER_SOURCE_MIXIN = "com.oalgocraft.client.mixin.VeilGpuShaderSourceMixin";
     private static final String POTATO_VEIL_BLOOM_MIXIN = "com.oalgocraft.client.mixin.PotatoVeilBloomMixin";
+    private static final String VULKAN_COMMAND_ENCODER_MIXIN = "com.oalgocraft.client.mixin.VulkanCommandEncoderMixin";
     private static final String CATNIP_GUI_FLUID_MIXIN = "com.oalgocraft.client.mixin.CatnipGuiFluidMixin";
     private static final String SABLE_CLIENT_CLIP_MIXIN = "com.oalgocraft.client.mixin.SableClientLevelClipMixin";
     private static final String SABLE_BLOCK_UPDATES_MIXIN = "com.oalgocraft.client.mixin.SableBlockUpdatesMixin";
@@ -109,6 +110,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || CPM_VBUFFERS_MIXIN.equals(mixinClassName)
                 || VEIL_SHADER_SOURCE_MIXIN.equals(mixinClassName)
                 || POTATO_VEIL_BLOOM_MIXIN.equals(mixinClassName)
+                || VULKAN_COMMAND_ENCODER_MIXIN.equals(mixinClassName)
                 || CATNIP_GUI_FLUID_MIXIN.equals(mixinClassName)
                 || SABLE_LIGHTING_MIXINS.contains(mixinClassName)
                 || TOOLTIP_MIXINS.contains(mixinClassName)) {
