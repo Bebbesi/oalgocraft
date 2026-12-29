@@ -15938,6 +15938,34 @@
         "{mods}/compactmachines-neoforge-7.0.89.jar",
         "{mods}/lootr-neoforge-26.4-1.26.43.126.jar"
       ]
+    },
+    {
+      "script": "patch_w2_opt13_mixin_java25_26_4.py",
+      "jars": [
+        "Almanac-Suite-26.4.jar",
+        "Balm-Suite-26.4.jar",
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
+        "Fzzy-Effects-Suite-26.4.jar",
+        "GeckoLib-Suite-26.4.jar",
+        "GlitchCore-Suite-26.4.jar",
+        "Iceberg-Suite-26.4.jar",
+        "KotlinAddons-Suite-26.4.jar",
+        "PerfUtils-Suite-26.4.jar",
+        "SharedLibs-Suite-26.4.jar",
+        "SuperMartijn642-Suite-26.4.jar",
+        "better_lib-neoforge-26.4-2.1.3.jar",
+        "ferritecore-9.0.0-neoforge.jar",
+        "servercore-neoforge-1.6.0+26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
