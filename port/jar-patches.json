@@ -15627,6 +15627,35 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_13_26_4.py",
+      "jars": [
+        "Aether-Suite-26.4.jar",
+        "TwilightForest-Suite-26.4.jar",
+        "The_Undergarden-26.4-0.9.9.jar",
+        "deeperdarker-neoforge-26.4-1.4.1.jar",
+        "eternalstarlight-26.4.jar",
+        "the_bumblezone-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Aether-Suite-26.4.jar",
+        "{mods}/TwilightForest-Suite-26.4.jar",
+        "{mods}/The_Undergarden-26.4-0.9.9.jar",
+        "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar",
+        "{mods}/eternalstarlight-26.4.jar",
+        "{mods}/the_bumblezone-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Aether-Suite-26.4.jar",
+        "{mods}/TwilightForest-Suite-26.4.jar",
+        "{mods}/The_Undergarden-26.4-0.9.9.jar",
+        "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar",
+        "{mods}/eternalstarlight-26.4.jar",
+        "{mods}/the_bumblezone-26.4.jar"
+      ]
     }
   ],
   "old": [
