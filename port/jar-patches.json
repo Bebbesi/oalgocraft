@@ -15435,6 +15435,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_1_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
