@@ -201,6 +201,28 @@ NAMESPACE_AGE = {
     "createoritechcompat": 9, "industrial_motor_meter": 9,
     "create_simulated_thrusters": 10, "morepropulsion": 10,
     "creatingspace": 11, "shield_generators": 11,
+    # 2026-12-29: v1.0.52 K30 Wave (56 new modIds — zero fallback_age=16 leaks)
+    "beb": 1, "createjeicompat": 1, "ftbjeiextras": 1,
+    "modularbees": 4,
+    "elevatorid": 5,
+    "apothic_spawners": 6, "securitycraft": 6,
+    "immersive_mechanical": 8, "immersivecooking": 8, "simplequarries": 8,
+    "hostilenetworks": 9, "lrtactical": 9, "tacz_tactical_breaching": 9,
+    "taczaddon": 9, "tacztweaks": 9, "curios_for_ammo_box": 9,
+    "mekmm": 10, "mekapumps": 10, "mekanism_water_provider": 10,
+    "atmosphericwatergenerator": 10, "remotedesk": 10, "lava_generator": 10,
+    "create_mekanism_compat": 10, "er2create": 10, "oritechthings": 10, "mifa": 10,
+    "ae2things": 11, "ae2_mega_things": 11, "ae2extras": 11, "ae2growthtiers": 11,
+    "aipatternforge": 11, "appgen": 11, "applied_ammo_box": 11,
+    "applied_extended_crafting": 11, "appliedcreate": 11, "createpackage": 11,
+    "rechiseledae": 11, "ae2ct": 11, "ae2qolrecipes": 11, "appliedsticks": 11,
+    "polyeng": 11, "recursiveae2patternprovider": 11,
+    "justdirethings": 11, "jdte": 11, "jdttimeaccelerators": 11,
+    "entangled": 11, "quantum_quarry": 11,
+    "dysoncubeproject": 12, "ccdysoncube": 12, "advancedae_addon": 12,
+    "industrialforegoingsouls": 13, "appliedsoul": 13, "soulplied_energistics": 13,
+    "botanypotsmystical": 13, "mysticalengineering": 13,
+    "ae2_draconic_fusion_autocrafter": 14,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
@@ -641,6 +663,15 @@ VANILLA_PATTERNS = [
     {"pattern": "pointblank:ammocreative", "age": 16},
     {"pattern": "zerocore:debugtool", "age": 16},
     {"pattern": "fluidic_tanks:duplicating_*", "age": 16},
+    # K30 mod tiering & admin locks
+    {"pattern": "securitycraft:*end_stone*", "age": 10},
+    {"pattern": "securitycraft:*purpur*", "age": 10},
+    {"pattern": "securitycraft:secret_*", "age": 10},
+    {"pattern": "securitycraft:scanner_*", "age": 10},
+    {"pattern": "securitycraft:admin_tool", "age": 16},
+    {"pattern": "simplequarries:admin_quarry", "age": 16},
+    {"pattern": "ae2_mega_things:*chemical*", "age": 12},
+    {"pattern": "ae2extras:*chemical*", "age": 12},
 ]
 
 
@@ -964,6 +995,12 @@ def main() -> None:
             # crafted from diamond / diamond_pickaxe (Age 5)
             "constructionstick:template_destruction",
             "quark:pickarang",
+            # modularbees iron-bars/iron/gold beehive tier (Age 5)
+            "modularbees:modular_beehive_core", "modularbees:modular_beehive_part",
+            "modularbees:modular_beehive_alveary", "modularbees:modular_beehive_feeder",
+            "modularbees:modular_beehive_stacker", "modularbees:modular_beehive_overclocker",
+            "modularbees:modular_export", "modularbees:modular_treater",
+            "modularbees:electrode_iron", "modularbees:electrode_gold",
         ],
         6: [
             "storagedrawers:netherite_storage_upgrade",
@@ -1029,12 +1066,20 @@ def main() -> None:
             "minecraft:nether_wart_block",
             "minecraft:skull_banner_pattern",
             "minecraft:mojang_banner_pattern",
+            # modularbees netherite/wither centrifuge tier (Age 6)
+            "modularbees:electrode_netherite",
+            "modularbees:modular_centrifuge_core", "modularbees:modular_centrifuge_part",
+            "modularbees:modular_centrifuge_heater", "modularbees:modular_centrifuge_export",
+            "modularbees:modular_centrifuge_import", "modularbees:modular_centrifuge_gearbox",
+            "modularbees:modular_centrifuge_overclocker",
         ],
         7: [
             "toms_storage:wireless_terminal", "toms_storage:adv_wireless_terminal",
             "immersive_aircraft:telescope",
             "storagenetwork:chunkload_upgrade",
             "garnished:gloomy_gathering",
+            "securitycraft:reinforced_tinted_glass",
+            "securitycraft:reinforced_amethyst_block",
         ],
         8: [
             "sliceanddice:fertilizer_bucket",
@@ -1062,6 +1107,12 @@ def main() -> None:
             # crafted from ender_eye / dragon_head (Age 10)
             "quark:ender_watcher",
             "supplementaries:dragon_banner_pattern",
+            # K30 End-tier overrides (Age 10)
+            "modularbees:dragon_breath_bucket", "modularbees:ender_treat",
+            "modularbees:modular_dragon_hive",
+            "securitycraft:inventory_scanner", "securitycraft:protecto",
+            "securitycraft:retinal_scanner", "securitycraft:rift_stabilizer",
+            "hostilenetworks:end_prediction",
         ],
         11: [
             # crafted from upgrade_productivity_3 / wireless_modem_normal / echo_shard / sculk_sensor (Age 11)
@@ -1069,6 +1120,16 @@ def main() -> None:
             "pneumaticcraft:drone_interface",
             "minecraft:recovery_compass",
             "minecraft:calibrated_sculk_sensor",
+            # K30 AE2/Sculk-tier overrides (Age 11)
+            "modularbees:me_beehive_export", "modularbees:me_centrifuge_export",
+            "modularbees:me_centrifuge_import", "modularbees:soul_treat",
+            "hostilenetworks:data_center",
+            "simplequarries:ultimate_quarry",
+        ],
+        13: [
+            # K30 Mystical Agriculture bridge upgrades (Age 13)
+            "jdte:essence_conversion_upgrade", "jdte:advanced_essence_conversion_upgrade",
+            "jdte:ultimate_essence_conversion_upgrade", "jdte:seed_conversion_upgrade",
         ],
         14: [
             "mekanism_extras:alloy_thermonuclear", "mekanism_extras:enriched_thermonuclear",
@@ -1077,6 +1138,7 @@ def main() -> None:
             "mysticalagradditions:dragon_egg_crux",
             "extendedcrafting:ultimate_auto_table", "extendedcrafting:ultimate_catalyst",
             "extendedcrafting:ultimate_component", "extendedcrafting:ultimate_table",
+            "applied_extended_crafting:table_ultimate_pattern_provider",
         ],
         15: [
             "mekanism_extras:alloy_shining", "mekanism_extras:enriched_shining",

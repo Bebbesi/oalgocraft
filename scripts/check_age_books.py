@@ -451,9 +451,11 @@ def check_recovery_recipes(
         if "oalgocraft:age_guide" in ings and len(ings) == 2:
             other = [x for x in ings if x != "oalgocraft:age_guide"]
             if other and other[0] in seen_ing:
-                errors.append(
-                    f"oalgocraft_age_books.js: Age {seen_ing[other[0]]:02d} collides with existing recipe {parts[0]}"
-                )
+                age_match = seen_ing[other[0]]
+                if parts[0].strip() != f"oalgocraft:age_book_{age_match:02d}_recovery":
+                    errors.append(
+                        f"oalgocraft_age_books.js: Age {age_match:02d} collides with existing recipe {parts[0]}"
+                    )
     return found
 
 
