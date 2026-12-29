@@ -23,10 +23,14 @@ public sealed record CpuTemperatureReading(
 /// </summary>
 public sealed class CpuTemperatureService : IDisposable
 {
+    private static readonly TimeSpan WmiNegativeBackoff = TimeSpan.FromSeconds(60);
+
     private readonly object _gate = new();
     private Computer? _lhmComputer;
     private bool _lhmAttempted;
     private bool _lhmHasTempSensor;
+    private DateTime _lhmWmiRetryAfterUtc = DateTime.MinValue;
+    private DateTime _acpiWmiRetryAfterUtc = DateTime.MinValue;
 
     private nint _adlModule;
     private nint _adlContext;
@@ -200,8 +204,9 @@ public sealed class CpuTemperatureService : IDisposable
         return null;
     }
 
-    private static CpuTemperatureReading? TryReadLhmWmi()
+    private CpuTemperatureReading? TryReadLhmWmi()
     {
+        if (DateTime.UtcNow < _lhmWmiRetryAfterUtc) return null;
         foreach (var ns in new[] { @"root\LibreHardwareMonitor", @"root\OpenHardwareMonitor" })
         {
             try
@@ -234,6 +239,7 @@ public sealed class CpuTemperatureService : IDisposable
             }
             catch { }
         }
+        _lhmWmiRetryAfterUtc = DateTime.UtcNow.Add(WmiNegativeBackoff);
         return null;
     }
 
@@ -291,6 +297,7 @@ public sealed class CpuTemperatureService : IDisposable
             !NativeLibrary.TryGetExport(_adlModule, "ADL2_Adapter_NumberOfAdapters_Get", out var pNum) ||
             !NativeLibrary.TryGetExport(_adlModule, "ADL2_New_QueryPMLogData_Get", out var pPmLog))
         {
+            ReleaseAdlResources();
             return;
         }
 
@@ -309,11 +316,15 @@ public sealed class CpuTemperatureService : IDisposable
         if (create(_adlMallocCallback, 1, out _adlContext) != 0 || _adlContext == nint.Zero)
         {
             _adlContext = nint.Zero;
+            ReleaseAdlResources();
             return;
         }
 
         if (getNum(_adlContext, out var numAdapters) != 0 || numAdapters <= 0)
+        {
+            ReleaseAdlResources();
             return;
+        }
 
         for (var i = 0; i < numAdapters; i++)
         {
@@ -330,10 +341,35 @@ public sealed class CpuTemperatureService : IDisposable
                 break;
             }
         }
+        if (_adlAdapterIndex < 0)
+            ReleaseAdlResources();
     }
 
-    private static CpuTemperatureReading? TryReadWindowsAcpi()
+    private void ReleaseAdlResources()
     {
+        if (_adlContext != nint.Zero && _adlDestroy is not null)
+        {
+            try { _adlDestroy(_adlContext); } catch { }
+            _adlContext = nint.Zero;
+        }
+        foreach (var ptr in _adlAllocations)
+        {
+            try { Marshal.FreeHGlobal(ptr); } catch { }
+        }
+        _adlAllocations.Clear();
+        if (_adlModule != nint.Zero)
+        {
+            try { NativeLibrary.Free(_adlModule); } catch { }
+            _adlModule = nint.Zero;
+        }
+        _adlQueryPmLog = null;
+        _adlDestroy = null;
+        _adlMallocCallback = null;
+    }
+
+    private CpuTemperatureReading? TryReadWindowsAcpi()
+    {
+        if (DateTime.UtcNow < _acpiWmiRetryAfterUtc) return null;
         try
         {
             using var searcher = new ManagementObjectSearcher(@"root\WMI", "SELECT CurrentTemperature FROM MSAcpi_ThermalZoneTemperature");
@@ -374,6 +410,7 @@ public sealed class CpuTemperatureService : IDisposable
         }
         catch { }
 
+        _acpiWmiRetryAfterUtc = DateTime.UtcNow.Add(WmiNegativeBackoff);
         return null;
     }
 
@@ -409,21 +446,7 @@ public sealed class CpuTemperatureService : IDisposable
             _disposed = true;
             try { _lhmComputer?.Close(); } catch { }
             _lhmComputer = null;
-            if (_adlContext != nint.Zero && _adlDestroy is not null)
-            {
-                try { _adlDestroy(_adlContext); } catch { }
-                _adlContext = nint.Zero;
-            }
-            foreach (var ptr in _adlAllocations)
-            {
-                try { Marshal.FreeHGlobal(ptr); } catch { }
-            }
-            _adlAllocations.Clear();
-            if (_adlModule != nint.Zero)
-            {
-                try { NativeLibrary.Free(_adlModule); } catch { }
-                _adlModule = nint.Zero;
-            }
+            ReleaseAdlResources();
         }
     }
 

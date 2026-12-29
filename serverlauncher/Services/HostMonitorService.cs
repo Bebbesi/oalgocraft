@@ -29,6 +29,11 @@ public sealed record HostSnapshot(
 
 public sealed class HostMonitorService : IDisposable
 {
+    private static readonly Lazy<(string Name, int Cores)> CachedCpuInfo = new(ReadCpuInfoUncached);
+    private static readonly object NvidiaSmiLock = new();
+    private static string? _cachedNvidiaSmiPath;
+    private static DateTime _nvidiaSmiMissingRetryAfterUtc = DateTime.MinValue;
+
     private readonly CpuTemperatureService _cpuTemp = new();
     private ulong _previousIdle;
     private ulong _previousKernel;
@@ -42,7 +47,7 @@ public sealed class HostMonitorService : IDisposable
         GlobalMemoryStatusEx(ref memory);
         var totalGb = memory.TotalPhysical / 1024d / 1024 / 1024;
         var freeGb = memory.AvailablePhysical / 1024d / 1024 / 1024;
-        var (cpuName, coreCount) = ReadCpuInfo();
+        var (cpuName, coreCount) = CachedCpuInfo.Value;
         var gpu = QueryNvidiaSmi();
         var cuda = CudaDriverProbe.Inspect();
         var cpuTemp = _cpuTemp.Read();
@@ -53,7 +58,7 @@ public sealed class HostMonitorService : IDisposable
 
     public void Dispose() => _cpuTemp.Dispose();
 
-    private static (string Name, int Cores) ReadCpuInfo()
+    private static (string Name, int Cores) ReadCpuInfoUncached()
     {
         try
         {
@@ -129,10 +134,15 @@ public sealed class HostMonitorService : IDisposable
             {
                 try { if (!process.HasExited) process.Kill(true); }
                 catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+                ObserveFaults(outputTask, errorTask);
                 return MissingGpu;
             }
-            _ = errorTask;
-            if (process.ExitCode != 0) return MissingGpu;
+            ObserveFaults(errorTask);
+            if (process.ExitCode != 0)
+            {
+                ObserveFaults(outputTask);
+                return MissingGpu;
+            }
             var line = outputTask.GetAwaiter().GetResult().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
             if (line is null) return MissingGpu;
             var values = line.Split(',').Select(item => item.Trim()).ToArray();
@@ -142,24 +152,43 @@ public sealed class HostMonitorService : IDisposable
         catch { return MissingGpu; }
     }
 
+    internal static void ObserveFaults(params Task[] tasks)
+    {
+        foreach (var task in tasks)
+            _ = task.ContinueWith(static t => _ = t.Exception, TaskContinuationOptions.OnlyOnFaulted);
+    }
+
     private static string? FindNvidiaSmi()
     {
-        var known = new[]
+        lock (NvidiaSmiLock)
         {
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVSMI", "nvidia-smi.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "nvidia-smi.exe")
-        };
-        foreach (var path in known) if (File.Exists(path)) return path;
-        foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
-        {
-            try
+            if (_cachedNvidiaSmiPath is not null && File.Exists(_cachedNvidiaSmiPath))
+                return _cachedNvidiaSmiPath;
+            if (_cachedNvidiaSmiPath is null && DateTime.UtcNow < _nvidiaSmiMissingRetryAfterUtc)
+                return null;
+
+            _cachedNvidiaSmiPath = null;
+            var known = new[]
             {
-                var path = Path.Combine(directory.Trim('"'), "nvidia-smi.exe");
-                if (File.Exists(path)) return path;
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "NVIDIA Corporation", "NVSMI", "nvidia-smi.exe"),
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "nvidia-smi.exe")
+            };
+            foreach (var path in known)
+            {
+                if (File.Exists(path)) { _cachedNvidiaSmiPath = path; return path; }
             }
-            catch { }
+            foreach (var directory in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+            {
+                try
+                {
+                    var path = Path.Combine(directory.Trim('"'), "nvidia-smi.exe");
+                    if (File.Exists(path)) { _cachedNvidiaSmiPath = path; return path; }
+                }
+                catch { }
+            }
+            _nvidiaSmiMissingRetryAfterUtc = DateTime.UtcNow.AddSeconds(60);
+            return null;
         }
-        return null;
     }
 
     private static string AddSuffix(string value, string suffix) => value.Equals("[N/A]", StringComparison.OrdinalIgnoreCase) || value.Equals("N/A", StringComparison.OrdinalIgnoreCase) ? "Unavailable" : value + suffix;
@@ -386,9 +415,10 @@ public static class DrakeHardwareInfo
         {
             try { if (!proc.HasExited) proc.Kill(true); }
             catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
+            HostMonitorService.ObserveFaults(outputTask, errorTask);
             return "";
         }
-        _ = errorTask;
+        HostMonitorService.ObserveFaults(errorTask);
         return outputTask.GetAwaiter().GetResult();
     }
 }

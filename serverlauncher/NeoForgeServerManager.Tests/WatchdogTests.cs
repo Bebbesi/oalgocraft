@@ -749,4 +749,243 @@ public sealed class WatchdogTests
         Assert.True(e2.IsCompleted);
         Assert.False(e2.IsError);
     }
+
+    [Fact]
+    public async Task DrakeWatchdog_CancelInterruptsDelayImmediatelyAndPreventsDuplicateReboot()
+    {
+        var power = new FakePowerController();
+        var now = new DateTimeOffset(2026, 12, 24, 21, 0, 0, TimeSpan.Zero);
+        var drake = new DrakeWatchdogService(power, () => now);
+        var settings = new AppSettings { WatchdogDrakeEnabled = true, WatchdogDrakeRestartMinutes = 60 };
+
+        var saveAllSent = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var commands = new List<string>();
+        var firstRun = drake.ExecuteGracefulStopAndRebootAsync(
+            isServerRunning: () => true,
+            sendServerCommandAsync: cmd =>
+            {
+                commands.Add(cmd);
+                if (cmd == "save-all") saveAllSent.TrySetResult();
+                return Task.CompletedTask;
+            },
+            exePath: @"C:\OalgoCraft\OalgoCraft.Server.exe",
+            flushDelayMs: 10000,
+            stopTimeoutMs: 5000,
+            pollIntervalMs: 50);
+
+        await saveAllSent.Task;
+        var sw = System.Diagnostics.Stopwatch.StartNew();
+        drake.CancelPendingReboot(settings);
+        var ok = await firstRun;
+        sw.Stop();
+
+        Assert.False(ok);
+        Assert.True(sw.ElapsedMilliseconds < 2000, $"Cancel should interrupt flush delay immediately (took {sw.ElapsedMilliseconds}ms)");
+        Assert.Equal(new[] { "save-all" }, commands);
+        Assert.Equal(0, power.RebootCalls);
+    }
+
+    [Fact]
+    public async Task DrakeWatchdog_FaultedTriggerCallback_ResetsRebootInProgress()
+    {
+        var power = new FakePowerController();
+        var now = new DateTimeOffset(2026, 12, 24, 21, 0, 0, TimeSpan.Zero);
+        var drake = new DrakeWatchdogService(power, () => now);
+        var settings = new AppSettings { WatchdogDrakeEnabled = true, WatchdogDrakeRestartMinutes = 1 };
+
+        drake.Evaluate(settings, _ => { }, () => Task.CompletedTask);
+        now = now.AddMinutes(2);
+        drake.Evaluate(settings, _ => { }, () => Task.FromException(new InvalidOperationException("boom")));
+        await Task.Delay(50);
+
+        Assert.False(drake.IsRebootInProgress);
+    }
+
+    [Fact]
+    public void SparkService_TryFindLatestSparkUrlInLog_SeeksTailOfLargeLog()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "oalgo_spark_tail_" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(Path.Combine(dir, "logs"));
+        try
+        {
+            var logPath = Path.Combine(dir, "logs", "latest.log");
+            using (var writer = new StreamWriter(logPath, append: false, new System.Text.UTF8Encoding(false)))
+            {
+                writer.WriteLine("[INFO] Old link https://spark.lucko.me/OldLink001");
+                var filler = "[12:00:00] [Server thread/INFO]: " + new string('X', 200);
+                for (var i = 0; i < 3000; i++)
+                    writer.WriteLine(filler);
+                writer.WriteLine("[12:30:00] [spark-worker-pool-1-thread-1/INFO]: [⚡] https://spark.lucko.me/TailLink999");
+            }
+
+            Assert.True(new FileInfo(logPath).Length > 600_000);
+            var url = SparkService.TryFindLatestSparkUrlInLog(dir, maxLines: 50);
+            Assert.Equal("https://spark.lucko.me/TailLink999", url);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void SimpleBackups_TomlInlineCommentsAndMultilineArrays_RoundTripCleanly()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "oalgo_sb_toml_" + Guid.NewGuid().ToString("N"));
+        var sbDir = Path.Combine(dir, "config", "simplebackups");
+        Directory.CreateDirectory(sbDir);
+        try
+        {
+            var commonPath = Path.Combine(sbDir, "common.toml");
+            File.WriteAllText(commonPath,
+                "enabled = true # inline bool comment\r\n" +
+                "backupType = \"DIFFERENTIAL\" # inline string comment\r\n" +
+                "timer = 45 # every 45 min\r\n" +
+                "maxDiskSize = \"8 GB\" # quota\r\n" +
+                "outputPath = \"simplebackups\"\r\n" +
+                "backupFormat = \"ZIP\"\r\n" +
+                "\r\n" +
+                "[to_ignore]\r\n" +
+                "\tignored_paths = [\r\n" +
+                "\t\t\"logs\",\r\n" +
+                "\t\t\"data/cache\" # trailing item comment\r\n" +
+                "\t]\r\n" +
+                "\tignored_files_regex = \"^temp#keep$\" # keep hash inside quotes\r\n");
+
+            var cfg = SimpleBackupsService.ReadConfig(dir);
+            Assert.True(cfg.Enabled);
+            Assert.Equal("DIFFERENTIAL", cfg.BackupType);
+            Assert.Equal(45, cfg.Timer);
+            Assert.Equal("8 GB", cfg.MaxDiskSize);
+            Assert.Equal("logs, data/cache", cfg.IgnoredPaths);
+            Assert.Equal("^temp#keep$", cfg.IgnoredFilesRegex);
+
+            cfg.IgnoredPaths = "logs, cache/tmp";
+            SimpleBackupsService.SaveConfig(dir, cfg);
+
+            var raw = File.ReadAllText(commonPath);
+            Assert.Contains("\tignored_paths = [\"logs\", \"cache/tmp\"]", raw);
+            Assert.DoesNotContain("data/cache", raw);
+            // Verify no orphaned closing bracket left from the old multi-line array
+            var lines = File.ReadAllLines(commonPath);
+            Assert.DoesNotContain(lines, l => l.Trim() == "]");
+
+            var reread = SimpleBackupsService.ReadConfig(dir);
+            Assert.Equal("logs, cache/tmp", reread.IgnoredPaths);
+            Assert.Equal("^temp#keep$", reread.IgnoredFilesRegex);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public void SimpleBackups_ScanChains_SkipsBrokenIncrementalChildrenAndTraversal()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "oalgo_sb_broken_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            // Case 1: INCREMENTAL chain missing middle child-0001.zip -> child-0002.zip must NOT be emitted
+            var c1 = Path.Combine(dir, "simplebackups", "world", "chain-missing-middle");
+            Directory.CreateDirectory(c1);
+            File.WriteAllBytes(Path.Combine(c1, "full.zip"), new byte[] { 1, 2 });
+            File.WriteAllBytes(Path.Combine(c1, "child-0002.zip"), new byte[] { 3, 4 });
+            File.WriteAllText(Path.Combine(c1, "metadata.json"), JsonSerializer.Serialize(new
+            {
+                backupType = "INCREMENTAL",
+                fullBackup = "full.zip",
+                children = new[] { "child-0001.zip", "child-0002.zip" },
+                format = "ZIP"
+            }));
+
+            // Case 2: INCREMENTAL chain missing full.zip -> no broken child restore points
+            var c2 = Path.Combine(dir, "simplebackups", "world", "chain-missing-full");
+            Directory.CreateDirectory(c2);
+            File.WriteAllBytes(Path.Combine(c2, "child-0001.zip"), new byte[] { 3, 4 });
+            File.WriteAllText(Path.Combine(c2, "metadata.json"), JsonSerializer.Serialize(new
+            {
+                backupType = "INCREMENTAL",
+                fullBackup = "full.zip",
+                children = new[] { "child-0001.zip" },
+                format = "ZIP"
+            }));
+
+            // Case 3: Path traversal in metadata.json fullBackup -> rejected
+            var c3 = Path.Combine(dir, "simplebackups", "world", "chain-traversal");
+            Directory.CreateDirectory(c3);
+            File.WriteAllBytes(Path.Combine(dir, "simplebackups", "outside.zip"), new byte[] { 9 });
+            File.WriteAllText(Path.Combine(c3, "metadata.json"), JsonSerializer.Serialize(new
+            {
+                backupType = "FULL_BACKUPS",
+                fullBackup = "../../outside.zip",
+                children = Array.Empty<string>(),
+                format = "ZIP"
+            }));
+
+            var inv = SimpleBackupsService.ScanChains(dir, new SimpleBackupsConfig());
+            var c1Chain = inv.Chains.Single(c => c.ChainName == "chain-missing-middle");
+            Assert.Single(c1Chain.RestorePoints);
+            Assert.Equal("full.zip", c1Chain.RestorePoints[0].SnapshotName);
+
+            var c2Chain = inv.Chains.Single(c => c.ChainName == "chain-missing-full");
+            Assert.Empty(c2Chain.RestorePoints);
+
+            var c3Chain = inv.Chains.Single(c => c.ChainName == "chain-traversal");
+            Assert.Empty(c3Chain.RestorePoints);
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
+
+    [Fact]
+    public async Task SimpleBackups_RestorePointAsync_HandlesFlatWorldArchiveAndExpansionLimitAndRollback()
+    {
+        var dir = Path.Combine(Path.GetTempPath(), "oalgo_sb_flat_" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            var liveWorld = Path.Combine(dir, "world");
+            Directory.CreateDirectory(liveWorld);
+            File.WriteAllText(Path.Combine(liveWorld, "level.dat"), "ORIGINAL_WORLD");
+
+            var chainDir = Path.Combine(dir, "simplebackups", "world", "flat-chain");
+            Directory.CreateDirectory(chainDir);
+            var flatZip = Path.Combine(chainDir, "full.zip");
+            using (var z = ZipFile.Open(flatZip, ZipArchiveMode.Create))
+            {
+                using (var w = new StreamWriter(z.CreateEntry("level.dat").Open())) w.Write("FLAT_RESTORED");
+                using (var w = new StreamWriter(z.CreateEntry("region/r.0.0.mca").Open())) w.Write("REGION_DATA");
+            }
+
+            var pt = new BackupRestorePoint(
+                "world", "flat-chain", chainDir, "full.zip", flatZip,
+                "FULL_BACKUPS", "ZIP", true, 100, DateTimeOffset.UtcNow,
+                new[] { flatZip }, null);
+
+            var safety = await SimpleBackupsService.RestorePointAsync(dir, pt);
+            Assert.NotNull(safety);
+            Assert.Equal("ORIGINAL_WORLD", File.ReadAllText(Path.Combine(safety!, "level.dat")));
+            Assert.Equal("FLAT_RESTORED", File.ReadAllText(Path.Combine(liveWorld, "level.dat")));
+            Assert.Equal("REGION_DATA", File.ReadAllText(Path.Combine(liveWorld, "region", "r.0.0.mca")));
+            Assert.False(Directory.Exists(Path.Combine(dir, "region")));
+
+            // Exceeding expansion limit fails BEFORE touching liveWorld
+            var bigZip = Path.Combine(chainDir, "big.zip");
+            using (var z = ZipFile.Open(bigZip, ZipArchiveMode.Create))
+            {
+                using var w = new StreamWriter(z.CreateEntry("world/payload.bin").Open());
+                w.Write(new string('A', 4096));
+            }
+            var bigPt = pt with { RestoreSequencePaths = new[] { bigZip } };
+            await Assert.ThrowsAsync<InvalidDataException>(() =>
+                SimpleBackupsService.RestorePointAsync(dir, bigPt, maxExpandedBytes: 1024));
+            Assert.Equal("FLAT_RESTORED", File.ReadAllText(Path.Combine(liveWorld, "level.dat")));
+        }
+        finally
+        {
+            try { Directory.Delete(dir, true); } catch { }
+        }
+    }
 }

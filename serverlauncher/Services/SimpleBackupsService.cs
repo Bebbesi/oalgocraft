@@ -371,7 +371,11 @@ public static class SimpleBackupsService
 
         // Discover chain directories containing metadata.json (either directly under outputDir or under outputDir/<worldName>/)
         var discovered = new List<(string WorldName, string ChainDir)>();
-        foreach (var dir in Directory.GetDirectories(outputDir))
+        string[] topDirs;
+        try { topDirs = Directory.GetDirectories(outputDir); }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { topDirs = Array.Empty<string>(); }
+
+        foreach (var dir in topDirs)
         {
             if (File.Exists(Path.Combine(dir, "metadata.json")))
             {
@@ -380,7 +384,10 @@ public static class SimpleBackupsService
             else
             {
                 var worldName = Path.GetFileName(dir);
-                foreach (var sub in Directory.GetDirectories(dir))
+                string[] subDirs;
+                try { subDirs = Directory.GetDirectories(dir); }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { continue; }
+                foreach (var sub in subDirs)
                 {
                     if (File.Exists(Path.Combine(sub, "metadata.json")))
                         discovered.Add((worldName, sub));
@@ -428,16 +435,17 @@ public static class SimpleBackupsService
             }
 
             var chainName = Path.GetFileName(chainDir);
-            var fullPath = Path.Combine(chainDir, fullFile);
+            var fullPath = ResolveSafeChildPath(chainDir, fullFile);
+            var fullExists = fullPath is not null && File.Exists(fullPath);
             var points = new List<BackupRestorePoint>();
             long chainBytes = 0;
             var newestUtc = lastUpdatedMs > 0
                 ? DateTimeOffset.FromUnixTimeMilliseconds(lastUpdatedMs)
                 : new DateTimeOffset(Directory.GetLastWriteTimeUtc(chainDir), TimeSpan.Zero);
 
-            if (File.Exists(fullPath))
+            if (fullExists)
             {
-                var fi = new FileInfo(fullPath);
+                var fi = new FileInfo(fullPath!);
                 chainBytes += fi.Length;
                 var ts = new DateTimeOffset(fi.LastWriteTimeUtc, TimeSpan.Zero);
                 if (ts > newestUtc) newestUtc = ts;
@@ -446,49 +454,61 @@ public static class SimpleBackupsService
                     chainName,
                     chainDir,
                     fullFile,
-                    fullPath,
+                    fullPath!,
                     backupType,
                     format,
                     IsFull: true,
                     fi.Length,
                     ts,
-                    new[] { fullPath },
+                    new[] { fullPath! },
                     FindAssociatedLog(chainDir, fullFile)));
             }
 
+            var requiresFullBase = backupType.Equals("INCREMENTAL", StringComparison.OrdinalIgnoreCase) ||
+                                   backupType.Equals("DIFFERENTIAL", StringComparison.OrdinalIgnoreCase);
+            var isIncremental = backupType.Equals("INCREMENTAL", StringComparison.OrdinalIgnoreCase);
+
             var orderedChildren = new List<string>();
-            foreach (var childFile in children)
+            if (!requiresFullBase || fullExists)
             {
-                var childPath = Path.Combine(chainDir, childFile);
-                if (!File.Exists(childPath)) continue;
-                orderedChildren.Add(childPath);
-                var fi = new FileInfo(childPath);
-                chainBytes += fi.Length;
-                var ts = new DateTimeOffset(fi.LastWriteTimeUtc, TimeSpan.Zero);
-                if (ts > newestUtc) newestUtc = ts;
+                foreach (var childFile in children)
+                {
+                    var childPath = ResolveSafeChildPath(chainDir, childFile);
+                    if (childPath is null || !File.Exists(childPath))
+                    {
+                        // Missing intermediate delta breaks all subsequent incremental snapshots.
+                        if (isIncremental) break;
+                        continue;
+                    }
+                    orderedChildren.Add(childPath);
+                    var fi = new FileInfo(childPath);
+                    chainBytes += fi.Length;
+                    var ts = new DateTimeOffset(fi.LastWriteTimeUtc, TimeSpan.Zero);
+                    if (ts > newestUtc) newestUtc = ts;
 
-                var seq = new List<string>();
-                if (File.Exists(fullPath)) seq.Add(fullPath);
-                if (backupType.Equals("INCREMENTAL", StringComparison.OrdinalIgnoreCase))
-                    seq.AddRange(orderedChildren);
-                else if (backupType.Equals("DIFFERENTIAL", StringComparison.OrdinalIgnoreCase))
-                    seq.Add(childPath);
-                else
-                    seq = new List<string> { childPath };
+                    var seq = new List<string>();
+                    if (fullExists) seq.Add(fullPath!);
+                    if (isIncremental)
+                        seq.AddRange(orderedChildren);
+                    else if (backupType.Equals("DIFFERENTIAL", StringComparison.OrdinalIgnoreCase))
+                        seq.Add(childPath);
+                    else
+                        seq = new List<string> { childPath };
 
-                points.Add(new BackupRestorePoint(
-                    worldName,
-                    chainName,
-                    chainDir,
-                    childFile,
-                    childPath,
-                    backupType,
-                    format,
-                    IsFull: false,
-                    fi.Length,
-                    ts,
-                    seq,
-                    FindAssociatedLog(chainDir, childFile)));
+                    points.Add(new BackupRestorePoint(
+                        worldName,
+                        chainName,
+                        chainDir,
+                        childFile,
+                        childPath,
+                        backupType,
+                        format,
+                        IsFull: false,
+                        fi.Length,
+                        ts,
+                        seq,
+                        FindAssociatedLog(chainDir, childFile)));
+                }
             }
 
             return new BackupChainInfo(worldName, chainName, chainDir, backupType, format, chainBytes, newestUtc, points);
@@ -499,9 +519,19 @@ public static class SimpleBackupsService
         }
     }
 
-    public static async Task<string?> RestorePointAsync(
+    internal const long MaxRestoreExpandedBytes = 20L * 1024 * 1024 * 1024;
+
+    public static Task<string?> RestorePointAsync(
         string serverDir,
         BackupRestorePoint point,
+        Action<string>? log = null,
+        CancellationToken cancellationToken = default) =>
+        RestorePointAsync(serverDir, point, MaxRestoreExpandedBytes, log, cancellationToken);
+
+    internal static async Task<string?> RestorePointAsync(
+        string serverDir,
+        BackupRestorePoint point,
+        long maxExpandedBytes,
         Action<string>? log = null,
         CancellationToken cancellationToken = default)
     {
@@ -520,16 +550,31 @@ public static class SimpleBackupsService
             ? serverRoot
             : serverRoot + Path.DirectorySeparatorChar;
 
-        // Detect target world directory name from top-level entry in first archive (full.zip)
-        var targetWorldName = DetectTopLevelWorldFolder(point.RestoreSequencePaths[0]) ?? point.WorldName;
+        if (!File.Exists(point.RestoreSequencePaths[0]))
+            throw new FileNotFoundException($"Archivio mancante nella catena: {Path.GetFileName(point.RestoreSequencePaths[0])}", point.RestoreSequencePaths[0]);
+
+        // Detect whether the archive wraps files in a single top-level world directory (e.g. world/level.dat)
+        // or stores world files directly at the archive root (e.g. level.dat, region/...).
+        var (targetWorldName, extractIntoWorldDir) = DetectArchiveLayout(point.RestoreSequencePaths[0], point.WorldName);
         if (string.IsNullOrWhiteSpace(targetWorldName) ||
+            targetWorldName is "." or ".." ||
             targetWorldName.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0 ||
-            targetWorldName.Contains('/') || targetWorldName.Contains('\\') || targetWorldName == "..")
+            targetWorldName.Contains('/') || targetWorldName.Contains('\\'))
         {
             throw new InvalidDataException($"Nome cartella mondo non valido nell'archivio: '{targetWorldName}'.");
         }
 
-        // Pre-validate EVERY entry in EVERY archive against zip-slip BEFORE touching the live world!
+        var liveWorldDir = Path.GetFullPath(Path.Combine(serverRoot, targetWorldName));
+        if (!liveWorldDir.StartsWith(serverRootPrefix, StringComparison.OrdinalIgnoreCase))
+            throw new InvalidDataException($"Percorso mondo non sicuro: '{targetWorldName}'.");
+
+        var extractRoot = extractIntoWorldDir ? liveWorldDir : serverRoot;
+        var extractRootPrefix = extractRoot.EndsWith(Path.DirectorySeparatorChar)
+            ? extractRoot
+            : extractRoot + Path.DirectorySeparatorChar;
+
+        // Pre-validate EVERY entry in EVERY archive against zip-slip and expansion limits BEFORE touching the live world!
+        long declaredBytes = 0;
         foreach (var archivePath in point.RestoreSequencePaths)
         {
             if (!File.Exists(archivePath))
@@ -537,45 +582,44 @@ public static class SimpleBackupsService
             using var z = ZipFile.OpenRead(archivePath);
             foreach (var entry in z.Entries)
             {
-                if (string.IsNullOrEmpty(entry.Name)) continue;
-                var normalized = entry.FullName.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
-                var dest = Path.GetFullPath(Path.Combine(serverRoot, normalized));
-                if (!dest.StartsWith(serverRootPrefix, StringComparison.OrdinalIgnoreCase))
+                var normSlash = entry.FullName.Replace('\\', '/');
+                if (string.IsNullOrEmpty(entry.Name) || normSlash.EndsWith('/')) continue;
+                var normalized = normSlash.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+                var dest = Path.GetFullPath(Path.Combine(extractRoot, normalized));
+                if (!dest.StartsWith(extractRootPrefix, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException($"Percorso non sicuro (zip-slip) rilevato in {Path.GetFileName(archivePath)}: '{entry.FullName}'.");
+                declaredBytes = checked(declaredBytes + Math.Max(0, entry.Length));
+                if (declaredBytes > maxExpandedBytes)
+                    throw new InvalidDataException($"Gli archivi superano il limite di sicurezza di {FormatBytes(maxExpandedBytes)}.");
             }
         }
 
-        var liveWorldDir = Path.Combine(serverRoot, targetWorldName);
         string? safetyBackupDir = null;
         if (Directory.Exists(liveWorldDir))
         {
-            safetyBackupDir = Path.Combine(serverRoot, $"_pre_restore_{targetWorldName}_{DateTime.Now:yyyyMMdd_HHmmss}");
+            var baseSafety = Path.Combine(serverRoot, $"_pre_restore_{targetWorldName}_{DateTime.Now:yyyyMMdd_HHmmss}");
+            safetyBackupDir = Directory.Exists(baseSafety)
+                ? $"{baseSafety}_{Guid.NewGuid().ToString("N")[..8]}"
+                : baseSafety;
             log?.Invoke($"[SimpleBackups] Salvataggio di sicurezza del mondo attuale in {Path.GetFileName(safetyBackupDir)}…");
             Directory.Move(liveWorldDir, safetyBackupDir);
         }
 
         try
         {
+            if (extractIntoWorldDir)
+                Directory.CreateDirectory(liveWorldDir);
+
+            long totalWritten = 0;
             for (var i = 0; i < point.RestoreSequencePaths.Count; i++)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 var archivePath = point.RestoreSequencePaths[i];
                 log?.Invoke($"[SimpleBackups] Estrazione ({i + 1}/{point.RestoreSequencePaths.Count}): {Path.GetFileName(archivePath)}…");
-                await Task.Run(() =>
-                {
-                    using var z = ZipFile.OpenRead(archivePath);
-                    foreach (var entry in z.Entries)
-                    {
-                        cancellationToken.ThrowIfCancellationRequested();
-                        if (string.IsNullOrEmpty(entry.Name)) continue;
-                        var normalized = entry.FullName.Replace('/', Path.DirectorySeparatorChar).TrimStart(Path.DirectorySeparatorChar);
-                        var dest = Path.GetFullPath(Path.Combine(serverRoot, normalized));
-                        if (!dest.StartsWith(serverRootPrefix, StringComparison.OrdinalIgnoreCase))
-                            throw new InvalidDataException($"Zip-slip bloccato: '{entry.FullName}'.");
-                        Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-                        entry.ExtractToFile(dest, overwrite: true);
-                    }
-                }, cancellationToken);
+                var currentWritten = totalWritten;
+                totalWritten = await Task.Run(
+                    () => ExtractArchiveSafelyAsync(archivePath, extractRoot, extractRootPrefix, currentWritten, maxExpandedBytes, cancellationToken),
+                    cancellationToken);
             }
             log?.Invoke($"[SimpleBackups] Ripristino completato per '{targetWorldName}' ({point.ChainName} / {point.SnapshotName}).");
             return safetyBackupDir;
@@ -583,18 +627,112 @@ public static class SimpleBackupsService
         catch
         {
             // Rollback automatically if extraction failed mid-way!
-            if (safetyBackupDir is not null && Directory.Exists(safetyBackupDir))
+            try
             {
-                try
+                DeleteDirectorySafe(liveWorldDir);
+                if (safetyBackupDir is not null && Directory.Exists(safetyBackupDir))
                 {
-                    if (Directory.Exists(liveWorldDir)) Directory.Delete(liveWorldDir, recursive: true);
                     Directory.Move(safetyBackupDir, liveWorldDir);
                     log?.Invoke("[SimpleBackups] Errore durante l'estrazione: rollback automatico al mondo precedente completato.");
                 }
-                catch { }
             }
+            catch { }
             throw;
         }
+    }
+
+    private static async Task<long> ExtractArchiveSafelyAsync(
+        string archivePath,
+        string extractRoot,
+        string extractRootPrefix,
+        long totalWritten,
+        long maxExpandedBytes,
+        CancellationToken cancellationToken)
+    {
+        using var z = ZipFile.OpenRead(archivePath);
+        foreach (var entry in z.Entries)
+        {
+            cancellationToken.ThrowIfCancellationRequested();
+            var normSlash = entry.FullName.Replace('\\', '/');
+            if (string.IsNullOrEmpty(entry.Name) || normSlash.EndsWith('/')) continue;
+            var normalized = normSlash.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+            var dest = Path.GetFullPath(Path.Combine(extractRoot, normalized));
+            if (!dest.StartsWith(extractRootPrefix, StringComparison.OrdinalIgnoreCase))
+                throw new InvalidDataException($"Zip-slip bloccato: '{entry.FullName}'.");
+            Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
+            ClearReadOnlyAttribute(dest);
+            await using var input = entry.Open();
+            await using var output = new FileStream(dest, FileMode.Create, FileAccess.Write, FileShare.None, 65536, useAsync: true);
+            totalWritten += await ServerFilesService.CopyWithLimitAsync(input, output, maxExpandedBytes - totalWritten, cancellationToken);
+        }
+        return totalWritten;
+    }
+
+    private static (string WorldName, bool ExtractIntoWorldDir) DetectArchiveLayout(string zipPath, string fallbackWorldName)
+    {
+        using var z = ZipFile.OpenRead(zipPath);
+        string? singleTopDir = null;
+        var sawFile = false;
+        foreach (var e in z.Entries)
+        {
+            var norm = e.FullName.Replace('\\', '/').TrimStart('/');
+            if (string.IsNullOrEmpty(e.Name) || norm.EndsWith('/')) continue;
+            sawFile = true;
+            var slash = norm.IndexOf('/');
+            if (slash <= 0)
+            {
+                // Root-level file (e.g. level.dat) -> archive does not include a wrapping world folder.
+                return (fallbackWorldName, true);
+            }
+            var top = norm[..slash];
+            if (singleTopDir is null)
+            {
+                singleTopDir = top;
+            }
+            else if (!singleTopDir.Equals(top, StringComparison.OrdinalIgnoreCase))
+            {
+                // Multiple top-level folders (e.g. region/, data/, DIM-1/) -> flat world archive.
+                return (fallbackWorldName, true);
+            }
+        }
+        if (!sawFile || string.IsNullOrWhiteSpace(singleTopDir))
+            return (fallbackWorldName, false);
+        return (singleTopDir, false);
+    }
+
+    private static string? ResolveSafeChildPath(string parentDir, string relativeFileName)
+    {
+        if (string.IsNullOrWhiteSpace(relativeFileName)) return null;
+        try
+        {
+            var parentFull = Path.GetFullPath(parentDir);
+            var parentPrefix = parentFull.EndsWith(Path.DirectorySeparatorChar)
+                ? parentFull
+                : parentFull + Path.DirectorySeparatorChar;
+            var candidate = Path.GetFullPath(Path.Combine(parentFull, relativeFileName));
+            return candidate.StartsWith(parentPrefix, StringComparison.OrdinalIgnoreCase) ? candidate : null;
+        }
+        catch { return null; }
+    }
+
+    private static void ClearReadOnlyAttribute(string path)
+    {
+        try
+        {
+            if (!File.Exists(path)) return;
+            var attrs = File.GetAttributes(path);
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint) && attrs.HasFlag(FileAttributes.ReadOnly))
+                File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
+        catch { }
+    }
+
+    private static void DeleteDirectorySafe(string path)
+    {
+        if (!Directory.Exists(path)) return;
+        foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+            ClearReadOnlyAttribute(file);
+        Directory.Delete(path, recursive: true);
     }
 
     public static void DeleteChain(string serverDir, SimpleBackupsConfig cfg, BackupChainInfo chain)
@@ -644,18 +782,6 @@ public static class SimpleBackupsService
         return false;
     }
 
-    private static string? DetectTopLevelWorldFolder(string zipPath)
-    {
-        using var z = ZipFile.OpenRead(zipPath);
-        foreach (var e in z.Entries)
-        {
-            var norm = e.FullName.Replace('\\', '/').TrimStart('/');
-            var slash = norm.IndexOf('/');
-            if (slash > 0) return norm[..slash];
-        }
-        return null;
-    }
-
     private static string? FindAssociatedLog(string chainDir, string archiveName)
     {
         var stem = Path.GetFileNameWithoutExtension(archiveName);
@@ -665,14 +791,73 @@ public static class SimpleBackupsService
         return any;
     }
 
+    private static string StripTomlComment(string line)
+    {
+        var inDouble = false;
+        var inSingle = false;
+        var escaped = false;
+        for (var i = 0; i < line.Length; i++)
+        {
+            var ch = line[i];
+            if (inDouble)
+            {
+                if (escaped) { escaped = false; continue; }
+                if (ch == '\\') { escaped = true; continue; }
+                if (ch == '"') inDouble = false;
+            }
+            else if (inSingle)
+            {
+                if (ch == '\'') inSingle = false;
+            }
+            else
+            {
+                if (ch == '"') inDouble = true;
+                else if (ch == '\'') inSingle = true;
+                else if (ch == '#') return line[..i].TrimEnd();
+            }
+        }
+        return line.TrimEnd();
+    }
+
+    private static int CountArrayBracketDelta(string text)
+    {
+        var inDouble = false;
+        var inSingle = false;
+        var escaped = false;
+        var delta = 0;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var ch = text[i];
+            if (inDouble)
+            {
+                if (escaped) { escaped = false; continue; }
+                if (ch == '\\') { escaped = true; continue; }
+                if (ch == '"') inDouble = false;
+            }
+            else if (inSingle)
+            {
+                if (ch == '\'') inSingle = false;
+            }
+            else
+            {
+                if (ch == '"') inDouble = true;
+                else if (ch == '\'') inSingle = true;
+                else if (ch == '[') delta++;
+                else if (ch == ']') delta--;
+            }
+        }
+        return delta;
+    }
+
     private static Dictionary<string, string> ReadTomlFlat(string path)
     {
         var result = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         var section = "";
-        foreach (var raw in File.ReadLines(path))
+        var allLines = File.ReadAllLines(path);
+        for (var i = 0; i < allLines.Length; i++)
         {
-            var t = raw.Trim();
-            if (t.Length == 0 || t.StartsWith('#')) continue;
+            var t = StripTomlComment(allLines[i]).Trim();
+            if (t.Length == 0) continue;
             if (t.StartsWith('[') && t.EndsWith(']'))
             {
                 section = t[1..^1].Trim();
@@ -682,6 +867,23 @@ public static class SimpleBackupsService
             if (eq <= 0) continue;
             var key = t[..eq].Trim();
             var val = t[(eq + 1)..].Trim();
+            if (val.StartsWith('['))
+            {
+                var depth = CountArrayBracketDelta(val);
+                if (depth > 0)
+                {
+                    var sb = new StringBuilder(val);
+                    while (depth > 0 && i + 1 < allLines.Length)
+                    {
+                        i++;
+                        var nextPart = StripTomlComment(allLines[i]).Trim();
+                        if (nextPart.Length == 0) continue;
+                        sb.Append(' ').Append(nextPart);
+                        depth += CountArrayBracketDelta(nextPart);
+                    }
+                    val = sb.ToString();
+                }
+            }
             var fullKey = string.IsNullOrEmpty(section) ? key : $"{section}.{key}";
             result[fullKey] = val;
         }
@@ -697,8 +899,8 @@ public static class SimpleBackupsService
         for (var i = 0; i < lines.Count; i++)
         {
             var raw = lines[i];
-            var t = raw.Trim();
-            if (t.Length == 0 || t.StartsWith('#')) continue;
+            var t = StripTomlComment(raw).Trim();
+            if (t.Length == 0) continue;
             if (t.StartsWith('[') && t.EndsWith(']'))
             {
                 currentSection = t[1..^1].Trim();
@@ -707,13 +909,33 @@ public static class SimpleBackupsService
             var eq = t.IndexOf('=');
             if (eq <= 0) continue;
             var key = t[..eq].Trim();
+            var valPart = t[(eq + 1)..].Trim();
+            var endIdx = i;
+            if (valPart.StartsWith('['))
+            {
+                var depth = CountArrayBracketDelta(valPart);
+                while (depth > 0 && endIdx + 1 < lines.Count)
+                {
+                    endIdx++;
+                    var nextPart = StripTomlComment(lines[endIdx]).Trim();
+                    if (nextPart.Length == 0) continue;
+                    depth += CountArrayBracketDelta(nextPart);
+                }
+            }
+
             var lookup = (currentSection, key);
             if (updates.TryGetValue(lookup, out var newVal))
             {
                 var indentLen = raw.Length - raw.TrimStart().Length;
                 var indent = indentLen > 0 ? raw[..indentLen] : "";
                 lines[i] = $"{indent}{key} = {newVal}";
+                if (endIdx > i)
+                    lines.RemoveRange(i + 1, endIdx - i);
                 remaining.Remove(lookup);
+            }
+            else if (endIdx > i)
+            {
+                i = endIdx;
             }
         }
 
@@ -724,7 +946,7 @@ public static class SimpleBackupsService
             if (string.IsNullOrEmpty(sec))
             {
                 // Insert before first [section] if any, else at end
-                var firstSecIdx = lines.FindIndex(l => { var x = l.Trim(); return x.StartsWith('[') && x.EndsWith(']'); });
+                var firstSecIdx = lines.FindIndex(l => { var x = StripTomlComment(l).Trim(); return x.StartsWith('[') && x.EndsWith(']'); });
                 var insertAt = firstSecIdx >= 0 ? firstSecIdx : lines.Count;
                 foreach (var item in grp)
                 {
@@ -733,13 +955,13 @@ public static class SimpleBackupsService
             }
             else
             {
-                var secIdx = lines.FindIndex(l => l.Trim().Equals($"[{sec}]", StringComparison.OrdinalIgnoreCase));
+                var secIdx = lines.FindIndex(l => StripTomlComment(l).Trim().Equals($"[{sec}]", StringComparison.OrdinalIgnoreCase));
                 if (secIdx >= 0)
                 {
                     var insertAt = secIdx + 1;
                     while (insertAt < lines.Count)
                     {
-                        var x = lines[insertAt].Trim();
+                        var x = StripTomlComment(lines[insertAt]).Trim();
                         if (x.StartsWith('[') && x.EndsWith(']')) break;
                         insertAt++;
                     }
@@ -756,9 +978,17 @@ public static class SimpleBackupsService
             }
         }
 
-        var tmp = path + ".tmp";
-        File.WriteAllLines(tmp, lines, new UTF8Encoding(false));
-        File.Move(tmp, path, overwrite: true);
+        var tmp = $"{path}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllLines(tmp, lines, new UTF8Encoding(false));
+            ClearReadOnlyAttribute(path);
+            File.Move(tmp, path, overwrite: true);
+        }
+        finally
+        {
+            try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+        }
     }
 
     private static string BoolStr(bool b) => b ? "true" : "false";

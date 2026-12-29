@@ -16,7 +16,7 @@ public static class ServerStatusService
         var hostIp = ServerFilesService.ResolveLocalHost(properties);
         if (properties.TryGetValue("server-port", out var rawPort) && int.TryParse(rawPort, out var parsed) && parsed is > 0 and <= 65535) port = parsed;
 
-        using var client = new TcpClient();
+        using var client = new TcpClient { NoDelay = true };
         await client.ConnectAsync(hostIp, port, cancellationToken);
         await using var stream = client.GetStream();
         var handshake = new List<byte>();
@@ -108,9 +108,9 @@ public static class ServerStatusService
     {
         var result = 0;
         var shift = 0;
+        var one = new byte[1];
         while (true)
         {
-            var one = new byte[1];
             await stream.ReadExactlyAsync(one, cancellationToken);
             var current = one[0];
             result |= (current & 0x7F) << shift;

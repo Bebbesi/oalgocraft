@@ -105,4 +105,22 @@ public sealed class AppSettingsTests : IDisposable
         Assert.Equal(12, loaded.HeapGigabytes);
         Assert.Equal("java", loaded.JavaPath);
     }
+
+    [Fact]
+    public void ResolveMessages_StripsCrLfAndClampsDrakeMinutesOnLoad()
+    {
+        var path = Path.Combine(_tempDir, "drake-clamp.json");
+        File.WriteAllText(path, """
+            {
+              "WatchdogDrakeRestartMinutes": 999999,
+              "WatchdogMsg300s": "Restart soon\r\nstop",
+              "WatchdogDrakeMsg60s": "  Rebooting\n/op bad  "
+            }
+            """);
+
+        var loaded = SettingsStore.Load(path);
+        Assert.Equal(DrakeWatchdogService.MaxRestartMinutes, loaded.WatchdogDrakeRestartMinutes);
+        Assert.Equal("Restart soonstop", loaded.ResolveOalgoMessage(300));
+        Assert.Equal("Rebooting/op bad", loaded.ResolveDrakeMessage(60));
+    }
 }

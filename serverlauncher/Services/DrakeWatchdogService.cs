@@ -29,13 +29,14 @@ public sealed class DrakeWatchdogService
     private readonly ISystemPowerController _power;
     private readonly Func<DateTimeOffset> _clock;
     private readonly HashSet<int> _sentWarnings = new();
+    private readonly object _rebootLock = new();
+    private CancellationTokenSource? _rebootCts;
 
     private DateTimeOffset? _nextScheduledRebootUtc;
     private DateTimeOffset _lastCheckUtc;
     private int _configuredIntervalMinutes;
     private bool _configuredEnabled;
     private volatile bool _rebootInProgress;
-    private volatile bool _cancelRequested;
     private string _lastDetail = "Watchdog Drake in standby (disabilitato).";
 
     public DrakeWatchdogService(ISystemPowerController? powerController = null, Func<DateTimeOffset>? clock = null)
@@ -151,7 +152,6 @@ public sealed class DrakeWatchdogService
         if (remaining <= TimeSpan.Zero)
         {
             _rebootInProgress = true;
-            _cancelRequested = false;
             _lastDetail = "Timer Watchdog Drake scaduto — salvataggio mondo, stop server e riavvio Windows…";
             if (settings.WatchdogDrakeRconWarnings)
             {
@@ -159,12 +159,21 @@ public sealed class DrakeWatchdogService
                 if (nowMsg is not null)
                     sendInGameSay(nowMsg);
             }
-            _ = triggerGracefulStopAndReboot();
+            try
+            {
+                var task = triggerGracefulStopAndReboot();
+                _ = ObserveRebootTriggerAsync(task);
+            }
+            catch (Exception ex)
+            {
+                _rebootInProgress = false;
+                _lastDetail = $"Errore avvio riavvio: {ex.Message}";
+            }
             return new DrakeWatchdogStatus(
-                "REBOOTING",
+                _rebootInProgress ? "REBOOTING" : "ERROR",
+                _rebootInProgress,
                 true,
-                true,
-                true,
+                _rebootInProgress,
                 uptime,
                 _lastCheckUtc,
                 TimeSpan.Zero,
@@ -198,6 +207,19 @@ public sealed class DrakeWatchdogService
             _lastDetail);
     }
 
+    private async Task ObserveRebootTriggerAsync(Task rebootTask)
+    {
+        try
+        {
+            await rebootTask.ConfigureAwait(false);
+        }
+        catch (Exception ex)
+        {
+            _rebootInProgress = false;
+            _lastDetail = $"Errore riavvio: {ex.Message}";
+        }
+    }
+
     /// <summary>
     /// Executes the full safe shutdown-and-reboot pipeline:
     /// 1. If server is running: send save-all -&gt; wait flush -&gt; send stop -&gt; wait for Java process exit (with timeout).
@@ -214,22 +236,32 @@ public sealed class DrakeWatchdogService
         int pollIntervalMs = 250,
         int rebootDelaySeconds = DefaultRebootDelaySeconds)
     {
-        _rebootInProgress = true;
-        _cancelRequested = false;
+        var runCts = new CancellationTokenSource();
+        CancellationTokenSource? previousCts;
+        lock (_rebootLock)
+        {
+            previousCts = _rebootCts;
+            _rebootCts = runCts;
+            _rebootInProgress = true;
+        }
+        if (previousCts is not null)
+        {
+            try { previousCts.Cancel(); } catch { }
+            previousCts.Dispose();
+        }
+        var ct = runCts.Token;
+
         try
         {
             if (isServerRunning())
             {
+                ct.ThrowIfCancellationRequested();
                 log?.Invoke("[Watchdog Drake] Invio comando save-all per salvare tutti i dati del mondo…");
                 await sendServerCommandAsync("save-all");
                 if (flushDelayMs > 0)
-                    await Task.Delay(flushDelayMs);
+                    await Task.Delay(flushDelayMs, ct);
 
-                if (_cancelRequested)
-                {
-                    log?.Invoke("[Watchdog Drake] Riavvio annullato durante il salvataggio.");
-                    return false;
-                }
+                ct.ThrowIfCancellationRequested();
 
                 log?.Invoke("[Watchdog Drake] Invio comando stop per arresto pulito di OalgoCraft Server…");
                 await sendServerCommandAsync("stop");
@@ -237,13 +269,9 @@ public sealed class DrakeWatchdogService
                 var waitedMs = 0;
                 while (isServerRunning() && waitedMs < stopTimeoutMs)
                 {
-                    if (_cancelRequested)
-                    {
-                        log?.Invoke("[Watchdog Drake] Riavvio annullato durante l'attesa dell'arresto server.");
-                        return false;
-                    }
+                    ct.ThrowIfCancellationRequested();
                     var step = Math.Min(pollIntervalMs, Math.Max(1, stopTimeoutMs - waitedMs));
-                    await Task.Delay(step);
+                    await Task.Delay(step, ct);
                     waitedMs += step;
                 }
 
@@ -252,33 +280,58 @@ public sealed class DrakeWatchdogService
                     : "[Watchdog Drake] OalgoCraft Server arrestato e salvato correttamente.");
             }
 
-            if (_cancelRequested)
-            {
-                log?.Invoke("[Watchdog Drake] Riavvio annullato prima di shutdown.exe.");
-                return false;
-            }
+            ct.ThrowIfCancellationRequested();
 
             _power.SetAutostartRegistered(true, exePath);
             log?.Invoke($"[Watchdog Drake] Autostart Windows registrato ({_power.FormatAutostartCommand(exePath)}).");
+
+            ct.ThrowIfCancellationRequested();
 
             _power.ScheduleWindowsReboot(rebootDelaySeconds, DefaultRebootComment);
             log?.Invoke($"[Watchdog Drake] Riavvio Windows programmato tra {rebootDelaySeconds}s.");
             _lastDetail = $"Riavvio Windows programmato ({rebootDelaySeconds}s) — usa 'Annulla riavvio' per interrompere.";
             return true;
         }
+        catch (OperationCanceledException)
+        {
+            log?.Invoke("[Watchdog Drake] Riavvio annullato prima di shutdown.exe.");
+            return false;
+        }
         catch (Exception ex)
         {
             log?.Invoke($"[Watchdog Drake] Errore durante la procedura di riavvio: {ex.Message}");
-            _rebootInProgress = false;
+            lock (_rebootLock)
+            {
+                if (ReferenceEquals(_rebootCts, runCts))
+                    _rebootInProgress = false;
+            }
             _lastDetail = $"Errore riavvio: {ex.Message}";
             return false;
+        }
+        finally
+        {
+            lock (_rebootLock)
+            {
+                if (ReferenceEquals(_rebootCts, runCts))
+                    _rebootCts = null;
+            }
+            runCts.Dispose();
         }
     }
 
     public void CancelPendingReboot(AppSettings settings, Action<string>? log = null)
     {
-        _cancelRequested = true;
-        _rebootInProgress = false;
+        CancellationTokenSource? activeCts;
+        lock (_rebootLock)
+        {
+            activeCts = _rebootCts;
+            _rebootCts = null;
+            _rebootInProgress = false;
+        }
+        if (activeCts is not null)
+        {
+            try { activeCts.Cancel(); } catch { }
+        }
         try { _power.CancelWindowsReboot(); }
         catch { }
 

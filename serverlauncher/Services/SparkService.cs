@@ -101,6 +101,9 @@ public static class SparkService
         catch { return 0L; }
     }
 
+    private const long MaxDeltaReadBytes = 4L * 1024 * 1024;
+    private const long MaxTailScanBytes = 4L * 1024 * 1024;
+
     public static string[] ReadLogDelta(string serverDirectory, long startOffset)
     {
         try
@@ -109,9 +112,20 @@ public static class SparkService
             if (!File.Exists(logPath)) return Array.Empty<string>();
             using var fs = new FileStream(logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
             var safeOffset = startOffset >= 0 && startOffset <= fs.Length ? startOffset : 0L;
+            var clipped = false;
+            if (fs.Length - safeOffset > MaxDeltaReadBytes)
+            {
+                safeOffset = fs.Length - MaxDeltaReadBytes;
+                clipped = true;
+            }
             fs.Seek(safeOffset, SeekOrigin.Begin);
             using var reader = new StreamReader(fs, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
             var text = reader.ReadToEnd();
+            if (clipped)
+            {
+                var firstBreak = text.IndexOf('\n');
+                if (firstBreak >= 0) text = text[(firstBreak + 1)..];
+            }
             if (string.IsNullOrEmpty(text)) return Array.Empty<string>();
             return text.Split(new[] { "\r\n", "\n" }, StringSplitOptions.RemoveEmptyEntries);
         }
@@ -218,11 +232,20 @@ public static class SparkService
     {
         try
         {
+            if (maxLines <= 0) return null;
             var logPath = Path.Combine(serverDirectory, "logs", "latest.log");
             if (!File.Exists(logPath)) return null;
-            var recent = new Queue<string>(maxLines + 1);
             using var fs = new FileStream(logPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
+            var tailBytes = Math.Min(MaxTailScanBytes, Math.Max(256L * 1024, (long)maxLines * 512L));
+            var start = Math.Max(0L, fs.Length - tailBytes);
+            fs.Seek(start, SeekOrigin.Begin);
             using var reader = new StreamReader(fs, Encoding.UTF8, detectEncodingFromByteOrderMarks: true);
+            if (start > 0)
+            {
+                // Discard the partial leading line where the tail seek landed mid-line.
+                _ = reader.ReadLine();
+            }
+            var recent = new Queue<string>(maxLines + 1);
             while (reader.ReadLine() is { } line)
             {
                 if (recent.Count >= maxLines) recent.Dequeue();
@@ -314,14 +337,22 @@ public sealed class SparkReportHistory
 
     private static void SaveToDisk(string path, List<SparkReportEntry> entries)
     {
+        string? tmp = null;
         try
         {
             var dir = Path.GetDirectoryName(path);
             if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
-            var tmp = path + ".tmp";
+            tmp = $"{path}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
             File.WriteAllText(tmp, JsonSerializer.Serialize(entries, JsonOpts), new UTF8Encoding(false));
             File.Move(tmp, path, overwrite: true);
         }
         catch { }
+        finally
+        {
+            if (tmp is not null)
+            {
+                try { if (File.Exists(tmp)) File.Delete(tmp); } catch { }
+            }
+        }
     }
 }

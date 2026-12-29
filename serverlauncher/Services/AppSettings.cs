@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 
 namespace NeoForgeServerManager.Services;
@@ -103,14 +104,17 @@ public sealed class AppSettings
 
     private static string? ResolveTimerMessage((string? Configured, string Fallback) pair)
     {
-        if (pair.Configured is null)
-            return string.IsNullOrWhiteSpace(pair.Fallback) ? null : pair.Fallback;
-        return string.IsNullOrWhiteSpace(pair.Configured) ? null : pair.Configured.Trim();
+        var raw = pair.Configured is null ? pair.Fallback : pair.Configured;
+        if (string.IsNullOrWhiteSpace(raw)) return null;
+        var cleaned = raw.Replace("\r", "").Replace("\n", "").Trim();
+        return cleaned.Length == 0 ? null : cleaned;
     }
 }
 
 public static class SettingsStore
 {
+    private static readonly UTF8Encoding Utf8NoBom = new(encoderShouldEmitUTF8Identifier: false);
+    private static readonly JsonSerializerOptions WriteOptions = new() { WriteIndented = true };
     private static readonly string SettingsPath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
         "OalgoCraftServer", "settings.json");   // OalgoCraft: separate from client launcher settings
@@ -134,6 +138,7 @@ public static class SettingsStore
                     data.HeapGigabytes = Math.Clamp(data.HeapGigabytes, 2, 128);
                     data.WatchdogFreezeTimeoutSeconds = Math.Max(30, data.WatchdogFreezeTimeoutSeconds);
                     data.WatchdogScheduledRestartMinutes = Math.Clamp(data.WatchdogScheduledRestartMinutes, 0, 10080);
+                    data.WatchdogDrakeRestartMinutes = Math.Clamp(data.WatchdogDrakeRestartMinutes, 0, DrakeWatchdogService.MaxRestartMinutes);
                     // Guard against explicit null values in edited JSON while preserving intentional empty strings.
                     data.WatchdogRconMessage5Min ??= AppSettings.DefaultWatchdogRconMessage5Min;
                     data.WatchdogRconMessage1Min ??= AppSettings.DefaultWatchdogRconMessage1Min;
@@ -152,9 +157,17 @@ public static class SettingsStore
 
     internal static void Save(AppSettings settings, string settingsPath)
     {
-        Directory.CreateDirectory(Path.GetDirectoryName(settingsPath)!);
-        var tempPath = settingsPath + ".tmp";
-        File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, new JsonSerializerOptions { WriteIndented = true }));
-        File.Move(tempPath, settingsPath, true);
+        var dir = Path.GetDirectoryName(settingsPath);
+        if (!string.IsNullOrWhiteSpace(dir)) Directory.CreateDirectory(dir);
+        var tempPath = $"{settingsPath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.WriteAllText(tempPath, JsonSerializer.Serialize(settings, WriteOptions), Utf8NoBom);
+            File.Move(tempPath, settingsPath, overwrite: true);
+        }
+        finally
+        {
+            try { if (File.Exists(tempPath)) File.Delete(tempPath); } catch { }
+        }
     }
 }

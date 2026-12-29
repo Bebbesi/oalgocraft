@@ -244,6 +244,84 @@ public sealed class RconMetricsAndWatchdogTests : IDisposable
         Assert.Equal(0, parsed.MaxPlayers);
     }
 
+    [Fact]
+    public async Task RconClient_ExecuteBatchAsync_ReusesSingleConnectionForMultipleCommands()
+    {
+        using var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var port = ((IPEndPoint)listener.LocalEndpoint).Port;
+        var acceptedCount = 0;
+
+        var serverTask = Task.Run(async () =>
+        {
+            using var client = await listener.AcceptTcpClientAsync();
+            Interlocked.Increment(ref acceptedCount);
+            await using var stream = client.GetStream();
+
+            var (authId, authType, pass) = await ReadPacketAsync(stream);
+            Assert.Equal(3, authType);
+            Assert.Equal("batchpw", pass);
+            await WritePacketAsync(stream, authId, 2, "");
+
+            for (var i = 0; i < 2; i++)
+            {
+                var (cmdId, cmdType, cmd) = await ReadPacketAsync(stream);
+                Assert.Equal(2, cmdType);
+                var (termId, _, _) = await ReadPacketAsync(stream);
+                var payload = cmd == "tick query"
+                    ? "§aAverage time per tick: 15.0 ms"
+                    : "There are 1 of a max of 20 players online: Alex";
+                await WritePacketAsync(stream, cmdId, 0, payload);
+                await WritePacketAsync(stream, termId, 0, "Unknown request 0");
+            }
+        });
+
+        var replies = await RconClient.ExecuteBatchAsync("127.0.0.1", port, "batchpw", new[] { "tick query", "list" });
+        await serverTask;
+
+        Assert.Equal(1, acceptedCount);
+        Assert.Equal(2, replies.Count);
+        var (tps, mspt) = ServerMetricsService.ParseTickQuery(replies[0]);
+        Assert.Equal(20.0, tps);
+        Assert.Equal(15.0, mspt);
+        var (online, max, players) = ServerMetricsService.ParseListResponse(replies[1]);
+        Assert.Equal(1, online);
+        Assert.Equal(20, max);
+        Assert.Single(players);
+        Assert.Equal("Alex", players[0].Name);
+    }
+
+    [Fact]
+    public void ServerMetricsService_SanitizesPartialPlayerJsonWithoutNullFields()
+    {
+        var freshMs = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        File.WriteAllText(Path.Combine(_tempDir, ".oalgo-metrics.json"),
+            $$"""
+            {
+              "timestampMs": {{freshMs}},
+              "tps": 20.0,
+              "mspt": 8.0,
+              "onlinePlayers": 1,
+              "maxPlayers": 20,
+              "players": [
+                {"name": "Steve", "uuid": null, "pingMs": 22, "dimension": null, "gamemode": null, "health": -5, "maxHealth": 0},
+                {"name": "   ", "dimension": "minecraft:overworld"}
+              ]
+            }
+            """);
+
+        var metrics = ServerMetricsService.TryReadJsonFile(_tempDir);
+        Assert.NotNull(metrics);
+        Assert.Single(metrics!.Players);
+        var player = metrics.Players[0];
+        Assert.Equal("Steve", player.Name);
+        Assert.Equal("", player.Uuid);
+        Assert.Equal("unknown", player.Dimension);
+        Assert.Equal("unknown", player.Gamemode);
+        Assert.Equal(0f, player.Health);
+        Assert.Equal(20f, player.MaxHealth);
+    }
+
     private static async Task WritePacketAsync(NetworkStream stream, int id, int type, string payload)
     {
         var body = Encoding.UTF8.GetBytes(payload);
