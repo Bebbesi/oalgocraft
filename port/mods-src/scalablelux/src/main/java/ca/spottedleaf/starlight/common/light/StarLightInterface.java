@@ -28,6 +28,9 @@ import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.level.lighting.LayerLightEventListener;
 import net.minecraft.world.level.lighting.LevelLightEngine;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
+
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
@@ -41,6 +44,7 @@ import java.util.function.Function;
 import java.util.function.IntConsumer;
 
 public final class StarLightInterface {
+    private static final Logger LOGGER = LogManager.getLogger("ScalableLux");
 
     public static final TicketType CHUNK_WORK_TICKET = new TicketType(0L, TicketType.FLAG_LOADING);
 
@@ -628,7 +632,8 @@ public final class StarLightInterface {
                                 this.releaseBlockLightEngine(blockEngine);
                             }
                         } catch (Throwable t) {
-                            t.printStackTrace();
+                            LOGGER.error("[ScalableLux] Light propagation failed for chunk ({}, {})",
+                                    CoordinateUtils.getChunkX(pos), CoordinateUtils.getChunkZ(pos), t);
                         }
                     },
                     CoordinateUtils.getChunkX(pos),
@@ -719,49 +724,114 @@ public final class StarLightInterface {
 
         @Override
         public synchronized LightQueue.ChunkTasks queueBlockChange(final BlockPos pos) {
-            return this.enqueueImpl(CoordinateUtils.getChunkKey(pos), tasks -> tasks.changedPositions.add(pos.immutable()));
+            final long key = CoordinateUtils.getChunkKey(pos);
+            final BlockPos immutable = pos.immutable();
+            while (true) {
+                final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
+                synchronized (tasks) {
+                    if (tasks.isExecuting) {
+                        continue;
+                    }
+                    tasks.changedPositions.add(immutable);
+                    if (!tasks.isQueued) {
+                        tasks.isQueued = true;
+                        this.dirtyPos.enqueue(key);
+                    }
+                    return tasks;
+                }
+            }
         }
 
         @Override
         public synchronized LightQueue.ChunkTasks queueSectionChange(final SectionPos pos, final boolean newEmptyValue) {
-            return this.enqueueImpl(CoordinateUtils.getChunkKey(pos), tasks -> {
-                if (tasks.changedSectionSet == null) {
-                    tasks.changedSectionSet = new Boolean[this.manager.maxSection - this.manager.minSection + 1];
+            final long key = CoordinateUtils.getChunkKey(pos);
+            final int sectionIdx = pos.getY() - this.manager.minSection;
+            final Boolean boxed = Boolean.valueOf(newEmptyValue);
+            while (true) {
+                final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
+                synchronized (tasks) {
+                    if (tasks.isExecuting) {
+                        continue;
+                    }
+                    if (tasks.changedSectionSet == null) {
+                        tasks.changedSectionSet = new Boolean[this.manager.maxSection - this.manager.minSection + 1];
+                    }
+                    tasks.changedSectionSet[sectionIdx] = boxed;
+                    if (!tasks.isQueued) {
+                        tasks.isQueued = true;
+                        this.dirtyPos.enqueue(key);
+                    }
+                    return tasks;
                 }
-                tasks.changedSectionSet[pos.getY() - this.manager.minSection] = Boolean.valueOf(newEmptyValue);
-            });
+            }
         }
 
         @Override
         public synchronized LightQueue.ChunkTasks queueChunkLighting(final ChunkPos pos, final Runnable lightTask) {
-            return this.enqueueImpl(CoordinateUtils.getChunkKey(pos), tasks -> {
-                if (tasks.lightTasks == null) {
-                    tasks.lightTasks = new ArrayList<>();
+            final long key = CoordinateUtils.getChunkKey(pos);
+            while (true) {
+                final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
+                synchronized (tasks) {
+                    if (tasks.isExecuting) {
+                        continue;
+                    }
+                    if (tasks.lightTasks == null) {
+                        tasks.lightTasks = new ArrayList<>();
+                    }
+                    tasks.lightTasks.add(lightTask);
+                    if (!tasks.isQueued) {
+                        tasks.isQueued = true;
+                        this.dirtyPos.enqueue(key);
+                    }
+                    return tasks;
                 }
-                tasks.lightTasks.add(lightTask);
-            });
+            }
         }
 
         @Override
         public synchronized LightQueue.ChunkTasks queueChunkSkylightEdgeCheck(final SectionPos pos, final ShortCollection sections) {
-            return this.enqueueImpl(CoordinateUtils.getChunkKey(pos), tasks -> {
-                ShortOpenHashSet queuedEdges = tasks.queuedEdgeChecksSky;
-                if (queuedEdges == null) {
-                    queuedEdges = tasks.queuedEdgeChecksSky = new ShortOpenHashSet();
+            final long key = CoordinateUtils.getChunkKey(pos);
+            while (true) {
+                final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
+                synchronized (tasks) {
+                    if (tasks.isExecuting) {
+                        continue;
+                    }
+                    ShortOpenHashSet queuedEdges = tasks.queuedEdgeChecksSky;
+                    if (queuedEdges == null) {
+                        queuedEdges = tasks.queuedEdgeChecksSky = new ShortOpenHashSet();
+                    }
+                    queuedEdges.addAll(sections);
+                    if (!tasks.isQueued) {
+                        tasks.isQueued = true;
+                        this.dirtyPos.enqueue(key);
+                    }
+                    return tasks;
                 }
-                queuedEdges.addAll(sections);
-            });
+            }
         }
 
         @Override
         public synchronized LightQueue.ChunkTasks queueChunkBlocklightEdgeCheck(final SectionPos pos, final ShortCollection sections) {
-            return this.enqueueImpl(CoordinateUtils.getChunkKey(pos), tasks -> {
-                ShortOpenHashSet queuedEdges = tasks.queuedEdgeChecksBlock;
-                if (queuedEdges == null) {
-                    queuedEdges = tasks.queuedEdgeChecksBlock = new ShortOpenHashSet();
+            final long key = CoordinateUtils.getChunkKey(pos);
+            while (true) {
+                final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
+                synchronized (tasks) {
+                    if (tasks.isExecuting) {
+                        continue;
+                    }
+                    ShortOpenHashSet queuedEdges = tasks.queuedEdgeChecksBlock;
+                    if (queuedEdges == null) {
+                        queuedEdges = tasks.queuedEdgeChecksBlock = new ShortOpenHashSet();
+                    }
+                    queuedEdges.addAll(sections);
+                    if (!tasks.isQueued) {
+                        tasks.isQueued = true;
+                        this.dirtyPos.enqueue(key);
+                    }
+                    return tasks;
                 }
-                queuedEdges.addAll(sections);
-            });
+            }
         }
 
         @Override
@@ -789,24 +859,6 @@ public final class StarLightInterface {
                 tasks.isExecuting = true;
             }
             return tasks;
-        }
-
-        private ChunkTasks enqueueImpl(long key, Consumer<ChunkTasks> action) {
-            retry:
-            while (true) {
-                final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
-                synchronized (tasks) {
-                    if (tasks.isExecuting) {
-                        continue retry;
-                    }
-                    action.accept(tasks);
-                    if (!tasks.isQueued) {
-                        tasks.isQueued = true;
-                        this.dirtyPos.enqueue(key);
-                    }
-                    return tasks;
-                }
-            }
         }
 
         private ChunkTasks getChunkTasksOrNull(long key) {
@@ -855,7 +907,7 @@ public final class StarLightInterface {
                 try {
                     tasks = this.chunkTasks.get(key);
                 } catch (Throwable t) {
-                    t.printStackTrace();
+                    LOGGER.error("[ScalableLux] Failed to read chunk light task for key {}", key, t);
                     this.tasksLock.unlockRead(stamp);
                     throw t;
                 }

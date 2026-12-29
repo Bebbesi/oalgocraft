@@ -343,6 +343,7 @@ public final class ChunkSendCache {
         private final Long2LongOpenHashMap epochs;
         private int inFlightBuilds;
         private volatile int inFlightBuildsVolatile;
+        private volatile long buildEpoch;
         private volatile boolean active;
         private volatile long lastKnownAbsent = ABSENT_NONE;
         private volatile boolean closed;
@@ -371,13 +372,21 @@ public final class ChunkSendCache {
             if (!active) {
                 return true;
             }
-            return packedPos != ABSENT_NONE
+            if (packedPos == ABSENT_NONE) {
+                return false;
+            }
+            // Bracket lastKnownAbsent and inFlightBuildsVolatile with buildEpoch to prevent ABA:
+            // without this, a full beginInFlightBuild -> put -> endInFlightBuild cycle between
+            // reading lastKnownAbsent and inFlightBuildsVolatile could drop a real invalidation.
+            long epochBefore = buildEpoch;
+            return inFlightBuildsVolatile == 0
                     && lastKnownAbsent == packedPos
-                    && inFlightBuildsVolatile == 0;
+                    && buildEpoch == epochBefore;
         }
 
         void beginInFlightBuild() {
             inFlightBuilds++;
+            buildEpoch++;
             inFlightBuildsVolatile = inFlightBuilds;
             lastKnownAbsent = ABSENT_NONE;
             active = true;

@@ -46,6 +46,20 @@ class OalgoMixinPluginTest {
                     "com.oalgocraft.core.mixin.client.VoiceSpellsClientEventsMixin"},
             {"com.niko.voicespells.client.VoiceController",
                     "com.oalgocraft.core.mixin.client.VoiceSpellsControllerMixin"},
+            {"com.seibel.distanthorizons.core.file.fullDatafile.V2.FullDataSourceProviderV2",
+                    "com.oalgocraft.core.mixin.DhSeedCacheGuardMixin"},
+            {"com.ordana.spelunkery.blocks.nephrite.NephriteFountainBlock",
+                    "com.oalgocraft.core.mixin.LegacyUseMixin"},
+            {"cy.jdkdigital.productivebees.common.block.entity.AdvancedBeehiveBlockEntityAbstract",
+                    "com.oalgocraft.core.mixin.ProductiveBeesHiveMixin"},
+            {"com.hrznstudio.titanium.component.inventory.InventoryComponent",
+                    "com.oalgocraft.core.mixin.TitaniumInventoryMixin"},
+            {"com.hrznstudio.titanium.component.inventory.SidedInventoryComponent",
+                    "com.oalgocraft.core.mixin.TitaniumPullMixin"},
+            {"com.hrznstudio.titanium.component.inventory.MultiInventoryComponent$MultiInvCapabilityHandler",
+                    "com.oalgocraft.core.mixin.TitaniumSidedInsertMixin"},
+            {"com.hrznstudio.titanium.container.addon.UpdatableSlotItemHandler",
+                    "com.oalgocraft.core.mixin.TitaniumSlotMixin"},
     };
 
     @Test

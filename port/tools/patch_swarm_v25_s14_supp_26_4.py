@@ -1230,7 +1230,13 @@ public class PatchS14Supp {
     }
 
     // 18a. DyeBottleItem.getClosestDye(ItemStack): get -> getOrDefault(DYED_COLOR, DEFAULT_COLOR)
+    //      and widen DEFAULT_COLOR to public so DyeBottleRecipe.oalgo$safeRgb never throws IllegalAccessError
     private static void patchDyeBottleItem(ClassNode cn) {
+        for (FieldNode fn : cn.fields) {
+            if (fn.name.equals("DEFAULT_COLOR") && fn.desc.equals("Lnet/minecraft/world/item/component/DyedItemColor;")) {
+                fn.access = (fn.access & ~(Opcodes.ACC_PRIVATE | Opcodes.ACC_PROTECTED)) | Opcodes.ACC_PUBLIC;
+            }
+        }
         MethodNode mn = reqMethod(cn, "getClosestDye", "(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/DyeColor;");
         int hits = 0;
         for (AbstractInsnNode n : mn.instructions.toArray()) {

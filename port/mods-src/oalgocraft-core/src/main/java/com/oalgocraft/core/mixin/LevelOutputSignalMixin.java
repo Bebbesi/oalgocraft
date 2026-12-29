@@ -5,6 +5,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.redstone.Orientation;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -47,17 +48,52 @@ public abstract class LevelOutputSignalMixin {
         }
         Level self = (Level) (Object) this;
         BlockPos.MutableBlockPos neighborPos = new BlockPos.MutableBlockPos();
+        int lastChunkX = Integer.MIN_VALUE;
+        int lastChunkZ = Integer.MIN_VALUE;
+        LevelChunk lastChunk = null;
         for (Direction dir : NEIGHBOR_UPDATE_LIST) {
             neighborPos.setWithOffset(pos, dir);
-            if (self.hasChunkAt(neighborPos)) {
-                BlockState state = this.getBlockState(neighborPos);
-                Direction opposite = dir.getOpposite();
-                if (state.handlesAnalogSignal(self, pos, opposite, false)) {
-                    this.neighborChanged(state, neighborPos.immutable(), block, null, false);
-                } else if (state.isRedstoneConductor(self, neighborPos)) {
-                    neighborPos.move(dir);
-                    BlockState indirectState = this.getBlockState(neighborPos);
-                    if (indirectState.handlesAnalogSignal(self, pos, opposite, true)) {
+            int ny = neighborPos.getY();
+            if (self.isOutsideBuildHeight(ny)) {
+                continue;
+            }
+            int cx = neighborPos.getX() >> 4;
+            int cz = neighborPos.getZ() >> 4;
+            LevelChunk chunk;
+            if (cx == lastChunkX && cz == lastChunkZ) {
+                chunk = lastChunk;
+            } else {
+                chunk = self.getChunkSource().getChunkNow(cx, cz);
+                lastChunkX = cx;
+                lastChunkZ = cz;
+                lastChunk = chunk;
+            }
+            if (chunk == null) {
+                continue;
+            }
+            BlockState state = chunk.getBlockState(neighborPos);
+            if (state.isAir()) {
+                continue;
+            }
+            Direction opposite = dir.getOpposite();
+            if (state.handlesAnalogSignal(self, pos, opposite, false)) {
+                this.neighborChanged(state, neighborPos.immutable(), block, null, false);
+            } else if (state.isRedstoneConductor(self, neighborPos)) {
+                neighborPos.move(dir);
+                int icx = neighborPos.getX() >> 4;
+                int icz = neighborPos.getZ() >> 4;
+                LevelChunk indirectChunk;
+                if (icx == lastChunkX && icz == lastChunkZ) {
+                    indirectChunk = lastChunk;
+                } else {
+                    indirectChunk = self.getChunkSource().getChunkNow(icx, icz);
+                    lastChunkX = icx;
+                    lastChunkZ = icz;
+                    lastChunk = indirectChunk;
+                }
+                if (indirectChunk != null) {
+                    BlockState indirectState = indirectChunk.getBlockState(neighborPos);
+                    if (!indirectState.isAir() && indirectState.handlesAnalogSignal(self, pos, opposite, true)) {
                         this.neighborChanged(indirectState, neighborPos.immutable(), block, null, false);
                     }
                 }
