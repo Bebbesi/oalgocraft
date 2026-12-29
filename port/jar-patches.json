@@ -15404,6 +15404,20 @@
         "--apply",
         "{mods}/Supplementaries-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_createnewage_tooltip_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
