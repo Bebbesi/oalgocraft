@@ -16,12 +16,30 @@
       event.remove({ id: 'nuclearcraftneohaul:roasted_cocoa_beans_smoking' });
       event.remove({ id: 'nuclearcraftneohaul:roasted_cocoa_beans_campfire' });
 
-      event.smelting('nuclearcraftneohaul:roasted_cocoa_beans', 'createfood:cacao_nibs', 0.35)
-        .id('nuclearcraftneohaul:roasted_cocoa_beans_smelting');
-      event.smoking('nuclearcraftneohaul:roasted_cocoa_beans', 'createfood:cacao_nibs', 0.35)
-        .id('nuclearcraftneohaul:roasted_cocoa_beans_smoking');
-      event.campfireCooking('nuclearcraftneohaul:roasted_cocoa_beans', 'createfood:cacao_nibs', 0.35)
-        .id('nuclearcraftneohaul:roasted_cocoa_beans_campfire');
+      event.custom({
+        type: 'minecraft:smelting',
+        category: 'misc',
+        cookingtime: 200,
+        experience: 0.35,
+        ingredient: 'createfood:cacao_nibs',
+        result: { count: 1, id: 'nuclearcraftneohaul:roasted_cocoa_beans' }
+      }).id('nuclearcraftneohaul:roasted_cocoa_beans_smelting');
+      event.custom({
+        type: 'minecraft:smoking',
+        category: 'food',
+        cookingtime: 100,
+        experience: 0.35,
+        ingredient: 'createfood:cacao_nibs',
+        result: { count: 1, id: 'nuclearcraftneohaul:roasted_cocoa_beans' }
+      }).id('nuclearcraftneohaul:roasted_cocoa_beans_smoking');
+      event.custom({
+        type: 'minecraft:campfire_cooking',
+        category: 'food',
+        cookingtime: 300,
+        experience: 0.35,
+        ingredient: 'createfood:cacao_nibs',
+        result: { count: 1, id: 'nuclearcraftneohaul:roasted_cocoa_beans' }
+      }).id('nuclearcraftneohaul:roasted_cocoa_beans_campfire');
     }
 
     // 2. Replace hardcoded non-canonical nuclearcraftneohaul:* inputs with #c:* tags in
