@@ -16201,6 +16201,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_aether_phyg_flying_cow_26_4.py",
+      "jars": [
+        "Aether-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Aether-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Aether-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
