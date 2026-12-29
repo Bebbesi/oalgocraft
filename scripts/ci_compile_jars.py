@@ -5,8 +5,9 @@ their hash, so the build sees the same versions as the pack.
 
   python scripts/ci_compile_jars.py          the jars the Java modules compile against
   python scripts/ci_compile_jars.py --all    every locked jar, for the checks that read mod jars (check_deps.py,
-                                             check_bridge_recipes.py). Patched jars come as their upstream file; jars
-                                             marked "manual" (not downloadable) are skipped and listed.
+                                             check_bridge_recipes.py, check_ore_tags.py). Patched jars come as their
+                                             upstream file; jars marked "manual" (not downloadable) are skipped and
+                                             listed.
 """
 import concurrent.futures, glob, hashlib, json, os, re, sys, urllib.request
 

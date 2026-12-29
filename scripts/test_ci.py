@@ -228,6 +228,23 @@ class Files(unittest.TestCase):
                 pattern, check = cov.rule_for(rel)
                 self.assertTrue(pattern.startswith(f"port/mods-src/{mod}/"), rel)
                 check(os.path.join(cov.ROOT, rel))
+            wrapper_rel = f"port/mods-src/{mod}/gradle/wrapper/gradle-wrapper.properties"
+            pattern, check = cov.rule_for(wrapper_rel)
+            self.assertEqual(pattern, wrapper_rel)
+            wrapper_path = os.path.join(cov.ROOT, wrapper_rel)
+            if os.path.exists(wrapper_path):
+                check(wrapper_path)
+        for rel in (
+            "port/mods-src/fastworkbench/src/main/java/A.java",
+            "port/mods-src/oalgocraft-port-compat/src/main/java/A.java",
+            "port/tools/playtest-mod/src/main/java/A.java",
+            "port/tools/GuiTextAlpha.java",
+            "port/docs/create-aeronautics-addons/TEMPLATE_BUILD_26_4.gradle",
+            "port/platform/client-harness/build.gradle",
+        ):
+            pattern, check = cov.rule_for(rel)
+            self.assertNotIn(pattern, ("*.java", "*.gradle"), rel)
+            self.assertIs(check, cov.check_text, rel)
         self.assertEqual(cov.rule_for("modsrc/oalgocraft-core/src/main/java/A.java")[0], "*.java")
         for rel in (
             "kubejs/assets/oalgocraft/guideme_guides/age_01.json",
@@ -534,6 +551,17 @@ class ValidatorHardeningTests(unittest.TestCase):
 
             strict_errs, _ = ci_checks.run_checks(d, strict=True)
             self.assertTrue(any("patch_unlisted_test.py" in e for e in strict_errs))
+
+    def test_ci_checks_catches_indented_unreferenced_shader_menu_option(self):
+        with tempfile.TemporaryDirectory() as d:
+            shaders = Path(d) / "shaders"
+            (shaders / "lib").mkdir(parents=True)
+            (shaders / "lib" / "settings.glsl").write_text(
+                "\n\t#define TRANSLUCENT_ENTITIES\n\t#define ORPHAN_MENU_OPT\n", encoding="utf-8"
+            )
+            (shaders / "shaders.properties").write_text("screen = ORPHAN_MENU_OPT\n", encoding="utf-8")
+            errs, _ = ci_checks.run_checks(d)
+            self.assertTrue(any("ORPHAN_MENU_OPT" in e for e in errs), errs)
 
     def test_check_ore_tags_catches_stone_deepslate_conflicts_and_respects_replace(self):
         with tempfile.TemporaryDirectory() as d:
