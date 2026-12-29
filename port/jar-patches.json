@@ -16090,6 +16090,53 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_w2_opt15_visuals_lang_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar",
+        "Aether-Suite-26.4.jar",
+        "ArsNouveau-Suite-26.4.jar",
+        "Balm-Suite-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "Create-Suite-26.4.jar",
+        "Curios-Suite-26.4.jar",
+        "FarmersDelight-Suite-26.4.jar",
+        "ForbiddenArcanus-Suite-26.4.jar",
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "IronsSpellbooks-Suite-26.4.jar",
+        "JEI-Suite-26.4.jar",
+        "LetsDo-Suite-26.4.jar",
+        "Malum-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "Nourished-Suite-26.4.jar",
+        "Occultism-Suite-26.4.jar",
+        "Sophisticated-Suite-26.4.jar",
+        "Storage-Addons-Suite-26.4.jar",
+        "StorageNetwork-Suite-26.4.jar",
+        "SuperMartijn642-Suite-26.4.jar",
+        "Supplementaries-Suite-26.4.jar",
+        "Tinkers-Suite-26.4.jar",
+        "Titanium-Suite-26.4.jar",
+        "TwilightForest-Suite-26.4.jar",
+        "deeperdarker-neoforge-26.4-1.4.1.jar",
+        "eternalstarlight-26.4.jar",
+        "goety-3.2.3.jar",
+        "hexerei-26.4.jar",
+        "jegn-1.8.5+neoforge26.4.jar",
+        "journeymap-neoforge-26.4-6.0.12.jar",
+        "lootr-neoforge-26.4-1.26.43.126.jar",
+        "oritech-2.0.0-exp18.jar",
+        "productivebees-26.4-13.13.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
