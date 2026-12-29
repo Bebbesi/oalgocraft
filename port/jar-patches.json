@@ -16024,6 +16024,23 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_w2_opt9_vulkan_veil_26_4.py",
+      "jars": [
+        "iris-neoforge-1.12.5+mc26.4.1.jar",
+        "sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar"
+      ]
     }
   ],
   "old": [
