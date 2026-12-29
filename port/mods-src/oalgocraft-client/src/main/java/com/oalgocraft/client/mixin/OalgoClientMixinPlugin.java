@@ -71,6 +71,9 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
     private static final Set<String> TOOLTIP_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.MachineTooltipsMixin",
             "com.oalgocraft.client.mixin.RefinedStorageTooltipsMixin");
+    private static final Set<String> CREATE_ENGINEER_MODEL_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.ZombieCreateEngineerModelMixin",
+            "com.oalgocraft.client.mixin.VillagerCreateEngineerModelMixin");
 
     @Override
     public void onLoad(String mixinPackage) {}
@@ -115,7 +118,8 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || VULKAN_COMMAND_ENCODER_MIXIN.equals(mixinClassName)
                 || CATNIP_GUI_FLUID_MIXIN.equals(mixinClassName)
                 || SABLE_LIGHTING_MIXINS.contains(mixinClassName)
-                || TOOLTIP_MIXINS.contains(mixinClassName)) {
+                || TOOLTIP_MIXINS.contains(mixinClassName)
+                || CREATE_ENGINEER_MODEL_MIXINS.contains(mixinClassName)) {
             return classExists(targetClassName);
         }
         return true;

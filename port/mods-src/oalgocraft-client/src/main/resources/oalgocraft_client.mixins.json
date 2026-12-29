@@ -99,7 +99,9 @@
     "CpmVBuffersMixin",
     "VeilGpuShaderSourceMixin",
     "PotatoParticleEngineMixin",
-    "PotatoVeilBloomMixin"
+    "PotatoVeilBloomMixin",
+    "ZombieCreateEngineerModelMixin",
+    "VillagerCreateEngineerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1
