@@ -421,12 +421,12 @@ final class AgeLockOverhaulTest {
                 AgeLock.REQUIRES_AGE_KEY,
                 AgeLock.SEALED_STORAGE_HINT_KEY
         );
-        assertEquals(expectedKeys, en.keySet());
-        assertEquals(expectedKeys, it.keySet());
+        assertTrue(en.keySet().containsAll(expectedKeys));
+        assertEquals(en.keySet(), it.keySet());
         assertEquals(AgeLock.SEALED_NOTICE_FALLBACK, en.get(AgeLock.SEALED_NOTICE_KEY).getAsString());
         assertEquals(AgeLock.REQUIRES_AGE_FALLBACK, en.get(AgeLock.REQUIRES_AGE_KEY).getAsString());
         assertEquals(AgeLock.SEALED_STORAGE_HINT_FALLBACK, en.get(AgeLock.SEALED_STORAGE_HINT_KEY).getAsString());
-        for (String key : expectedKeys) {
+        for (String key : it.keySet()) {
             assertFalse(it.get(key).getAsString().isBlank(), "Italian translation must be non-blank for " + key);
         }
     }

@@ -1,5 +1,19 @@
 {
   "message.oalgocraft.sealed_item": "Sealed until your Age unlocks it — you can store it for later, but cannot craft, equip, or use it yet.",
   "tooltip.oalgocraft.requires_age": "Requires the %s",
-  "tooltip.oalgocraft.sealed_storage_hint": "Can be stored for later; cannot craft, equip, or use yet."
+  "tooltip.oalgocraft.sealed_storage_hint": "Can be stored for later; cannot craft, equip, or use yet.",
+  "gui.oalgocraft.unstuck": "Recover contraption",
+  "gui.oalgocraft.unstuck.tooltip": "Puts a stuck or lost contraption back where it last stood still. Stand near that place, or on board if it is lost.",
+  "message.oalgocraft.unstuck.done": "Contraption moved back to %s.",
+  "message.oalgocraft.unstuck.none": "No contraption to recover here. Stand within 32 blocks of the place where it last stood still, or on board if it is lost.",
+  "message.oalgocraft.unstuck.not_lost": "That contraption is neither stuck nor lost: you have to go and get it.",
+  "message.oalgocraft.unstuck.free": "The nearest contraption is not stuck.",
+  "message.oalgocraft.unstuck.no_room": "There is no free space above the place where it last stood still.",
+  "message.oalgocraft.unstuck.searching": "The contraption is far away. Looking for it...",
+  "message.oalgocraft.unstuck.not_found": "The contraption could not be found where it was last seen.",
+  "message.oalgocraft.unstuck.cooldown_player": "Wait %s seconds before you try again.",
+  "message.oalgocraft.unstuck.cooldown_contraption": "This contraption was moved a moment ago. Wait %s seconds.",
+  "message.oalgocraft.unstuck.hint_screen": "Contraption lost! Esc > Recover contraption",
+  "message.oalgocraft.unstuck.hint": "This contraption flew off. You can bring it back, with everybody on board:",
+  "message.oalgocraft.unstuck.hint_click": "[Recover contraption]"
 }
