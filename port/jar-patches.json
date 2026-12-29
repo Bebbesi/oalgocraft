@@ -15611,6 +15611,22 @@
         "{mods}/eidolon_repraised-26.4.jar",
         "{mods}/macabre-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_12_26_4.py",
+      "jars": [
+        "Worldgen-Suite-26.4.jar",
+        "Yungs-Suite-26.4.jar",
+        "Moogs-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
