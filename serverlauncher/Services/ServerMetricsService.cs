@@ -43,6 +43,13 @@ public static class ServerMetricsService
 {
     private const string MetricsFileName = ".oalgo-metrics.json";
     private static readonly TimeSpan FreshThreshold = TimeSpan.FromSeconds(12);
+    private static readonly Regex TickQueryRegex = new(
+        @"Average time per tick:\s*([0-9.]+)\s*ms",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex ListResponseRegex = new(
+        @"There are\s+(\d+)\s+of a max of\s+(\d+)\s+players online:(.*)",
+        RegexOptions.Compiled | RegexOptions.IgnoreCase | RegexOptions.Singleline);
+    private static readonly string[] RconMetricCommands = { "tick query", "list" };
 
     private sealed class MetricsJsonDto
     {
@@ -86,7 +93,7 @@ public static class ServerMetricsService
             if (DateTimeOffset.UtcNow - ts > FreshThreshold) return null;
             double? tps = double.IsFinite(dto.Tps) && dto.Tps >= 0 ? dto.Tps : null;
             double? mspt = double.IsFinite(dto.Mspt) && dto.Mspt >= 0 ? dto.Mspt : null;
-            var players = dto.Players ?? new List<PlayerTelemetry>();
+            var players = SanitizePlayers(dto.Players);
             return new LiveServerMetrics(
                 true,
                 "gpucraft-json",
@@ -107,10 +114,31 @@ public static class ServerMetricsService
         }
     }
 
+    private static List<PlayerTelemetry> SanitizePlayers(List<PlayerTelemetry>? rawPlayers)
+    {
+        if (rawPlayers is null || rawPlayers.Count == 0) return new List<PlayerTelemetry>();
+        var sanitized = new List<PlayerTelemetry>(rawPlayers.Count);
+        foreach (var p in rawPlayers)
+        {
+            if (p is null || string.IsNullOrWhiteSpace(p.Name)) continue;
+            sanitized.Add(p with
+            {
+                Name = p.Name.Trim(),
+                Uuid = p.Uuid ?? "",
+                Dimension = string.IsNullOrWhiteSpace(p.Dimension) ? "unknown" : p.Dimension,
+                Gamemode = string.IsNullOrWhiteSpace(p.Gamemode) ? "unknown" : p.Gamemode,
+                Health = float.IsFinite(p.Health) && p.Health >= 0f ? p.Health : 0f,
+                MaxHealth = float.IsFinite(p.MaxHealth) && p.MaxHealth > 0f ? p.MaxHealth : 20f
+            });
+        }
+        return sanitized;
+    }
+
     internal static (double? Tps, double? Mspt) ParseTickQuery(string? tickText)
     {
         if (string.IsNullOrWhiteSpace(tickText)) return (null, null);
-        var avgMatch = Regex.Match(tickText, @"Average time per tick:\s*([0-9.]+)\s*ms", RegexOptions.IgnoreCase);
+        var clean = SparkService.StripFormatting(tickText);
+        var avgMatch = TickQueryRegex.Match(clean);
         if (!avgMatch.Success ||
             !double.TryParse(avgMatch.Groups[1].Value, NumberStyles.Float, CultureInfo.InvariantCulture, out var parsedMspt) ||
             !double.IsFinite(parsedMspt) ||
@@ -127,18 +155,19 @@ public static class ServerMetricsService
         var players = new List<PlayerTelemetry>();
         int online = 0, max = 0;
         if (string.IsNullOrWhiteSpace(listText)) return (online, max, players);
-        var countMatch = Regex.Match(listText, @"There are\s+(\d+)\s+of a max of\s+(\d+)\s+players online:(.*)", RegexOptions.IgnoreCase | RegexOptions.Singleline);
+        var clean = SparkService.StripFormatting(listText);
+        var countMatch = ListResponseRegex.Match(clean);
         if (!countMatch.Success) return (online, max, players);
-        int.TryParse(countMatch.Groups[1].Value, out online);
-        int.TryParse(countMatch.Groups[2].Value, out max);
+        int.TryParse(countMatch.Groups[1].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out online);
+        int.TryParse(countMatch.Groups[2].Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out max);
         var namesPart = countMatch.Groups[3].Value.Trim();
         if (!string.IsNullOrEmpty(namesPart))
         {
             foreach (var rawName in namesPart.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
             {
-                var clean = rawName.Trim();
-                if (!string.IsNullOrEmpty(clean))
-                    players.Add(new PlayerTelemetry(clean, "", -1, "unknown", "unknown", 20f, 20f, 20, 0, 0, 80, 0, false));
+                var name = rawName.Trim();
+                if (!string.IsNullOrEmpty(name))
+                    players.Add(new PlayerTelemetry(name, "", -1, "unknown", "unknown", 20f, 20f, 20, 0, 0, 80, 0, false));
             }
         }
         return (online, max, players);
@@ -154,23 +183,17 @@ public static class ServerMetricsService
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(TimeSpan.FromMilliseconds(3500));
 
-            string? tickText = null;
+            IReadOnlyList<string> replies;
             try
             {
-                tickText = await RconClient.ExecuteAsync(cfg.Host, cfg.Port, cfg.Password, "tick query", timeout.Token);
+                replies = await RconClient.ExecuteBatchAsync(cfg.Host, cfg.Port, cfg.Password, RconMetricCommands, timeout.Token);
             }
             catch (UnauthorizedAccessException) { return null; }
             catch (OperationCanceledException) when (ct.IsCancellationRequested || timeout.IsCancellationRequested) { return null; }
-            catch { }
+            catch { return null; }
 
-            string? listText = null;
-            try
-            {
-                listText = await RconClient.ExecuteAsync(cfg.Host, cfg.Port, cfg.Password, "list", timeout.Token);
-            }
-            catch (UnauthorizedAccessException) { return null; }
-            catch { }
-
+            var tickText = replies.Count > 0 ? replies[0] : null;
+            var listText = replies.Count > 1 ? replies[1] : null;
             var (tps, mspt) = ParseTickQuery(tickText);
             var (online, max, players) = ParseListResponse(listText);
             if (mspt is null && listText is null) return null;

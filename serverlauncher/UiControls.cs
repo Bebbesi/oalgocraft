@@ -61,8 +61,9 @@ internal static class OalgoBackdrop
     private static readonly Lazy<Image?> Near = new(() => LoadImage("OalgoCraft.Assets.near.png"));
     private static readonly Lazy<Icon?> AppIcon = new(LoadIcon);
 
-    private static Bitmap? _cachedComposite;
-    private static Size _cachedSize;
+    private const int MaxCachedSizes = 4;
+    private static readonly Dictionary<Size, Bitmap> CachedComposites = new();
+    private static readonly LinkedList<Size> CacheLruOrder = new();
     private static readonly object CacheLock = new();
 
     public static Icon? GetIcon() => AppIcon.Value;
@@ -70,15 +71,18 @@ internal static class OalgoBackdrop
     public static void PaintBackdrop(Graphics g, Size size, int scrimAlpha = 148)
     {
         if (size.Width <= 0 || size.Height <= 0) return;
-        var bmp = GetComposite(size);
-        if (bmp is not null)
+        lock (CacheLock)
         {
-            g.DrawImageUnscaled(bmp, 0, 0);
-        }
-        else
-        {
-            using var fallback = new SolidBrush(OalgoTheme.Bg);
-            g.FillRectangle(fallback, 0, 0, size.Width, size.Height);
+            var bmp = GetCompositeLocked(size);
+            if (bmp is not null)
+            {
+                g.DrawImageUnscaled(bmp, 0, 0);
+            }
+            else
+            {
+                using var fallback = new SolidBrush(OalgoTheme.Bg);
+                g.FillRectangle(fallback, 0, 0, size.Width, size.Height);
+            }
         }
 
         if (scrimAlpha > 0)
@@ -88,37 +92,47 @@ internal static class OalgoBackdrop
         }
     }
 
-    private static Bitmap? GetComposite(Size size)
+    private static Bitmap? GetCompositeLocked(Size size)
     {
         if (Sky.Value is null && Far.Value is null && Near.Value is null) return null;
-        lock (CacheLock)
+        if (CachedComposites.TryGetValue(size, out var existing))
         {
-            if (_cachedComposite is not null && _cachedSize == size) return _cachedComposite;
-            _cachedComposite?.Dispose();
-            var bmp = new Bitmap(size.Width, size.Height);
-            using (var g = Graphics.FromImage(bmp))
-            {
-                g.Clear(OalgoTheme.Bg);
-                g.InterpolationMode = InterpolationMode.NearestNeighbor;
-                g.PixelOffsetMode = PixelOffsetMode.Half;
-
-                if (Sky.Value is { } sky)
-                {
-                    DrawCover(g, sky, size);
-                }
-                if (Far.Value is { } far)
-                {
-                    DrawBottomAligned(g, far, size);
-                }
-                if (Near.Value is { } near)
-                {
-                    DrawBottomAligned(g, near, size);
-                }
-            }
-            _cachedComposite = bmp;
-            _cachedSize = size;
-            return _cachedComposite;
+            CacheLruOrder.Remove(size);
+            CacheLruOrder.AddFirst(size);
+            return existing;
         }
+
+        var bmp = new Bitmap(size.Width, size.Height);
+        using (var g = Graphics.FromImage(bmp))
+        {
+            g.Clear(OalgoTheme.Bg);
+            g.InterpolationMode = InterpolationMode.NearestNeighbor;
+            g.PixelOffsetMode = PixelOffsetMode.Half;
+
+            if (Sky.Value is { } sky)
+            {
+                DrawCover(g, sky, size);
+            }
+            if (Far.Value is { } far)
+            {
+                DrawBottomAligned(g, far, size);
+            }
+            if (Near.Value is { } near)
+            {
+                DrawBottomAligned(g, near, size);
+            }
+        }
+
+        CachedComposites[size] = bmp;
+        CacheLruOrder.AddFirst(size);
+        while (CacheLruOrder.Count > MaxCachedSizes)
+        {
+            var evicted = CacheLruOrder.Last!.Value;
+            CacheLruOrder.RemoveLast();
+            if (CachedComposites.Remove(evicted, out var oldBmp))
+                oldBmp.Dispose();
+        }
+        return bmp;
     }
 
     private static void DrawCover(Graphics g, Image img, Size target)

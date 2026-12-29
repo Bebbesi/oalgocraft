@@ -38,19 +38,43 @@ public static class RconClient
 
     public static async Task<string?> ExecuteAsync(string host, int port, string password, string command, CancellationToken cancellationToken = default)
     {
+        var replies = await ExecuteBatchAsync(host, port, password, new[] { command }, cancellationToken);
+        return replies.Count > 0 ? replies[0] : "";
+    }
+
+    public static async Task<IReadOnlyList<string>?> ExecuteBatchAsync(
+        string serverDirectory,
+        IReadOnlyList<string> commands,
+        CancellationToken cancellationToken = default)
+    {
+        var cfg = ReadConfig(serverDirectory);
+        if (!cfg.Enabled) return null;
+        return await ExecuteBatchAsync(cfg.Host, cfg.Port, cfg.Password, commands, cancellationToken);
+    }
+
+    public static async Task<IReadOnlyList<string>> ExecuteBatchAsync(
+        string host,
+        int port,
+        string password,
+        IReadOnlyList<string> commands,
+        CancellationToken cancellationToken = default)
+    {
+        if (commands.Count == 0) return Array.Empty<string>();
+
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutCts.CancelAfter(TimeSpan.FromSeconds(5));
         var ct = timeoutCts.Token;
 
-        using var client = new TcpClient();
+        using var client = new TcpClient { NoDelay = true };
         await client.ConnectAsync(host, port, ct);
         await using var stream = client.GetStream();
+        var lenBytes = new byte[4];
 
         const int authId = 101;
         await WritePacketAsync(stream, authId, 3, password, ct);
         while (true)
         {
-            var (respId, respType, _) = await ReadPacketAsync(stream, ct);
+            var (respId, respType, _) = await ReadPacketAsync(stream, lenBytes, ct);
             if (respId == -1) throw new UnauthorizedAccessException("RCON authentication failed.");
             if (respType == 2)
             {
@@ -59,18 +83,24 @@ public static class RconClient
             }
         }
 
-        const int cmdId = 102;
-        const int termId = 103;
-        await WritePacketAsync(stream, cmdId, 2, command, ct);
-        await WritePacketAsync(stream, termId, 0, "", ct);
-        var builder = new StringBuilder();
-        while (true)
+        var results = new string[commands.Count];
+        var nextId = 102;
+        for (var i = 0; i < commands.Count; i++)
         {
-            var (id, _, payload) = await ReadPacketAsync(stream, ct);
-            if (id == termId) break;
-            if (id == cmdId) builder.Append(payload);
+            var cmdId = nextId++;
+            var termId = nextId++;
+            await WritePacketAsync(stream, cmdId, 2, commands[i], ct);
+            await WritePacketAsync(stream, termId, 0, "", ct);
+            var builder = new StringBuilder();
+            while (true)
+            {
+                var (id, _, payload) = await ReadPacketAsync(stream, lenBytes, ct);
+                if (id == termId) break;
+                if (id == cmdId) builder.Append(payload);
+            }
+            results[i] = builder.ToString();
         }
-        return builder.ToString();
+        return results;
     }
 
     private static async Task WritePacketAsync(NetworkStream stream, int requestId, int type, string payload, CancellationToken ct)
@@ -88,9 +118,8 @@ public static class RconClient
         await stream.FlushAsync(ct);
     }
 
-    private static async Task<(int Id, int Type, string Payload)> ReadPacketAsync(NetworkStream stream, CancellationToken ct)
+    private static async Task<(int Id, int Type, string Payload)> ReadPacketAsync(NetworkStream stream, byte[] lenBytes, CancellationToken ct)
     {
-        var lenBytes = new byte[4];
         await stream.ReadExactlyAsync(lenBytes, ct);
         var len = BinaryPrimitives.ReadInt32LittleEndian(lenBytes);
         if (len is < 10 or > 1_048_576) throw new InvalidDataException($"Invalid RCON packet length {len}.");

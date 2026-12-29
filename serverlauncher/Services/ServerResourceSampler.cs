@@ -8,11 +8,11 @@ public sealed record ServerResources(double CpuPercent, double MemoryGb, bool Av
 public sealed class ServerResourceSampler
 {
     private Dictionary<int, TimeSpan> _previousCpu = new();
-    private DateTime _previousTime;
+    private long _previousTimestamp;
 
     public ServerResources Sample(int? rootProcessId)
     {
-        if (rootProcessId is null) { _previousCpu.Clear(); return new(0, 0, false); }
+        if (rootProcessId is null) { _previousCpu.Clear(); _previousTimestamp = 0; return new(0, 0, false); }
         var ids = GetDescendants(rootProcessId.Value);
         var next = new Dictionary<int, TimeSpan>();
         long workingSet = 0;
@@ -26,8 +26,8 @@ public sealed class ServerResourceSampler
             }
             catch { }
         }
-        var now = DateTime.UtcNow;
-        var seconds = (now - _previousTime).TotalSeconds;
+        var now = Stopwatch.GetTimestamp();
+        var seconds = _previousTimestamp > 0 ? Stopwatch.GetElapsedTime(_previousTimestamp, now).TotalSeconds : 0d;
         var cpuPercent = 0d;
         if (seconds > 0 && _previousCpu.Count > 0)
         {
@@ -35,7 +35,7 @@ public sealed class ServerResourceSampler
             cpuPercent = Math.Clamp(deltaSeconds / (seconds * Environment.ProcessorCount) * 100, 0, 100);
         }
         _previousCpu = next;
-        _previousTime = now;
+        _previousTimestamp = now;
         return new ServerResources(cpuPercent, workingSet / 1024d / 1024 / 1024, next.Count > 0);
     }
 

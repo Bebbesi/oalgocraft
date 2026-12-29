@@ -1,5 +1,6 @@
 using System.Collections.Concurrent;
 using System.Diagnostics;
+using System.Globalization;
 using System.Text;
 using System.Text.RegularExpressions;
 using System.Drawing.Drawing2D;
@@ -157,13 +158,15 @@ public sealed class MainForm : Form
     private Label? _playersSummaryLabel;
     // Spark tab & persistent WebView2 fields
     private WebView2? _sparkWebView;
+    private Task? _sparkWebViewInitTask;
     private bool _sparkWebViewInitialized;
-    private bool _sparkWebViewInitializing;
     private string? _sparkWebViewError;
     private string? _sparkCurrentUrl;
+    private string? _sparkLastNavigatedUrl;
     private string _sparkLastOutput = "";
     private bool _sparkTickMonitorActive;
     private bool _suppressSparkHistoryNav;
+    private readonly SemaphoreSlim _sparkCommandGate = new(1, 1);
     private readonly object _sparkCaptureLock = new();
     private bool _sparkCaptureActive;
     private readonly List<string> _sparkCaptureLines = new();
@@ -179,7 +182,7 @@ public sealed class MainForm : Form
     private TextBox? _sparkUrlBox;
     private Panel? _sparkViewerHost;
     private Label? _sparkFallbackBanner;
-    private Button? _sparkTickMonitorBtn;
+    private OalgoButton? _sparkTickMonitorBtn;
     private LiveServerMetrics _latestMetrics = new(false, "none", DateTimeOffset.MinValue, 0, null, null, 0, 0, 0, 80, 0, Array.Empty<PlayerTelemetry>());
     private string _lastCpuTempTooltip = "";
     private bool _pollInProgress;
@@ -187,6 +190,7 @@ public sealed class MainForm : Form
     private bool _watchdogAutoRestart;
     private bool _closeAfterStop;
     private bool _userRequestedStop;
+    private long _lastConsoleActivityUtcTicks;
     private long _crashReportSeenUtcTicks;
     private long _clearingModLoaderSeenUtcTicks;
     private long _aotAssemblySeenUtcTicks;
@@ -399,13 +403,26 @@ public sealed class MainForm : Form
         }
     }
 
+    private static void ClearAndDisposeControls(Control container, Control? preserve = null)
+    {
+        var children = new Control[container.Controls.Count];
+        container.Controls.CopyTo(children, 0);
+        container.Controls.Clear();
+        foreach (var child in children)
+        {
+            if (ReferenceEquals(child, preserve)) continue;
+            try { child.Dispose(); }
+            catch { }
+        }
+    }
+
     private FlowLayoutPanel BeginPage(string title, string subtitle)
     {
-        // Detach persistent Spark WebView2 BEFORE clearing page controls so switching tabs never disposes it!
+        // Detach persistent Spark WebView2 BEFORE clearing & disposing page controls so switching tabs never disposes it!
         if (_sparkWebView is not null && !_sparkWebView.IsDisposed)
             _sparkWebView.Parent?.Controls.Remove(_sparkWebView);
 
-        _pageHost.Controls.Clear();
+        ClearAndDisposeControls(_pageHost);
         _serverPathBox = null!; _versionBox = null!; _installButton = null!; _installStatus = null!; _gitPullCheck = null;
         _eulaStatus = null!; _eulaCheck = null!; _acceptEulaButton = null!; _prepareEulaButton = null!;
         _javaPathBox = null!; _heapBox = null!; _modsList = null!; _worldList = null!; _worldNameBox = null!;
@@ -729,8 +746,22 @@ public sealed class MainForm : Form
                 {
                     if (string.Equals(cmd, "stop", StringComparison.OrdinalIgnoreCase))
                     {
-                        if (InvokeRequired) BeginInvoke(() => { _userRequestedStop = true; _restartAfterExit = false; _watchdogAutoRestart = false; StopServer(); });
-                        else { _userRequestedStop = true; _restartAfterExit = false; _watchdogAutoRestart = false; StopServer(); }
+                        void PerformStop()
+                        {
+                            _userRequestedStop = true;
+                            _restartAfterExit = false;
+                            _watchdogAutoRestart = false;
+                            StopServer();
+                        }
+                        if (InvokeRequired)
+                        {
+                            if (!IsDisposed && IsHandleCreated) Invoke(PerformStop);
+                            else _server.RequestStop();
+                        }
+                        else
+                        {
+                            PerformStop();
+                        }
                     }
                     else
                     {
@@ -1190,7 +1221,7 @@ public sealed class MainForm : Form
         catch (Exception ex) { ShowError(ex.Message); }
     }
 
-    private void RenderPlayersList(LiveServerMetrics metrics)
+    private void RenderPlayersList(LiveServerMetrics metrics, bool? serverBusy = null)
     {
         if (_playersList is null || _playersList.IsDisposed) return;
         var selectedName = (_playersList.SelectedItem as PlayerTelemetry)?.Name;
@@ -1215,7 +1246,8 @@ public sealed class MainForm : Form
 
         if (_playersSummaryLabel is not null)
         {
-            if (!IsSelectedServerBusy)
+            var busy = serverBusy ?? IsSelectedServerBusy;
+            if (!busy)
             {
                 _playersSummaryLabel.Text = "Server offline — start the server to monitor players.";
                 _playersSummaryLabel.ForeColor = MutedText;
@@ -1247,10 +1279,13 @@ public sealed class MainForm : Form
         using var sepPen = new Pen(OalgoTheme.Rule, 1f);
         e.Graphics.DrawLine(sepPen, e.Bounds.Left, e.Bounds.Bottom - 1, e.Bounds.Right, e.Bounds.Bottom - 1);
 
-        var nameText = p.IsOp ? $"{p.Name}  [OP]" : p.Name;
-        var dimShort = p.Dimension.Contains(':') ? p.Dimension[(p.Dimension.IndexOf(':') + 1)..] : p.Dimension;
+        var playerName = p.Name ?? "";
+        var dimension = p.Dimension ?? "unknown";
+        var gamemode = p.Gamemode ?? "unknown";
+        var nameText = p.IsOp ? $"{playerName}  [OP]" : playerName;
+        var dimShort = dimension.Contains(':') ? dimension[(dimension.IndexOf(':') + 1)..] : dimension;
         var subText = p.PingMs >= 0
-            ? $"{dimShort}  ·  {p.Gamemode}  ·  HP {p.Health:0.#}/{p.MaxHealth:0.#}  ·  Food {p.Food}/20  ·  XP Lv {p.XpLevel}"
+            ? $"{dimShort}  ·  {gamemode}  ·  HP {p.Health:0.#}/{p.MaxHealth:0.#}  ·  Food {p.Food}/20  ·  XP Lv {p.XpLevel}"
             : "Connected (RCON basic mode — install GPUCraft v2.0.2 for exact ping & stats)";
 
         var rightReserve = 128;
@@ -1409,10 +1444,10 @@ public sealed class MainForm : Form
         _sparkTickMonitorBtn.Click += async (_, _) =>
         {
             _sparkTickMonitorActive = !_sparkTickMonitorActive;
-            if (_sparkTickMonitorBtn is not null)
+            if (_sparkTickMonitorBtn is not null && !_sparkTickMonitorBtn.IsDisposed)
             {
                 _sparkTickMonitorBtn.Text = _sparkTickMonitorActive ? "Tick Monitor: ON" : "Tick Monitor >50ms";
-                _sparkTickMonitorBtn.BackColor = _sparkTickMonitorActive ? Warning : SurfaceRaised;
+                ApplyButtonTone(_sparkTickMonitorBtn, _sparkTickMonitorActive ? Warning : SurfaceRaised);
             }
             await RunSparkCommandAsync("spark tickmonitor --threshold-tick 50", "TickMonitor", pollLogForUrl: false);
         };
@@ -1538,7 +1573,8 @@ public sealed class MainForm : Form
         browserBtn.Click += (_, _) =>
         {
             var u = (_sparkUrlBox?.Text ?? _sparkCurrentUrl ?? "").Trim();
-            if (Uri.TryCreate(u, UriKind.Absolute, out _)) OpenUrl(u);
+            if (IsAllowedHttpUrl(u)) OpenUrl(u);
+            else SetSparkStatus("URL non valido (solo http/https).", Warning);
         };
 
         viewerToolbar.Controls.Add(_sparkHistoryBox);
@@ -1626,20 +1662,28 @@ public sealed class MainForm : Form
             };
         }
 
-        _sparkViewerHost.Controls.Clear();
+        ClearAndDisposeControls(_sparkViewerHost, preserve: _sparkWebView);
         _sparkViewerHost.Controls.Add(_sparkWebView);
 
-        if (!_sparkWebViewInitialized && !_sparkWebViewInitializing)
+        if (!_sparkWebViewInitialized && _sparkWebViewInitTask is null)
         {
             _ = EnsureSparkWebViewInitializedAsync();
         }
     }
 
-    private async Task EnsureSparkWebViewInitializedAsync()
+    private Task EnsureSparkWebViewInitializedAsync()
     {
-        if (_sparkWebView is null || _sparkWebView.IsDisposed || _sparkWebViewInitialized || _sparkWebViewInitializing)
-            return;
-        _sparkWebViewInitializing = true;
+        if (_sparkWebView is null || _sparkWebView.IsDisposed || _sparkWebViewInitialized)
+            return Task.CompletedTask;
+        if (_sparkWebViewInitTask is not null)
+            return _sparkWebViewInitTask;
+        _sparkWebViewInitTask = InitializeSparkWebViewCoreAsync();
+        return _sparkWebViewInitTask;
+    }
+
+    private async Task InitializeSparkWebViewCoreAsync()
+    {
+        if (_sparkWebView is null || _sparkWebView.IsDisposed) return;
         try
         {
             var userDataDir = Path.Combine(
@@ -1648,26 +1692,32 @@ public sealed class MainForm : Form
                 "WebView2");
             Directory.CreateDirectory(userDataDir);
             var env = await CoreWebView2Environment.CreateAsync(null, userDataDir);
-            if (_sparkWebView.IsDisposed) return;
+            if (_sparkWebView is null || _sparkWebView.IsDisposed) return;
             await _sparkWebView.EnsureCoreWebView2Async(env);
-            if (_sparkWebView.IsDisposed || _sparkWebView.CoreWebView2 is null) return;
+            if (_sparkWebView is null || _sparkWebView.IsDisposed || _sparkWebView.CoreWebView2 is null) return;
 
             _sparkWebView.CoreWebView2.SourceChanged += (_, _) =>
             {
-                var src = _sparkWebView.CoreWebView2?.Source;
+                var src = _sparkWebView?.CoreWebView2?.Source;
                 if (!string.IsNullOrWhiteSpace(src) && src.StartsWith("http", StringComparison.OrdinalIgnoreCase))
                 {
                     _sparkCurrentUrl = src;
+                    _sparkLastNavigatedUrl = src;
                     if (_sparkUrlBox is not null && !_sparkUrlBox.IsDisposed && !_sparkUrlBox.Focused)
                         _sparkUrlBox.Text = src;
                 }
             };
             _sparkWebViewInitialized = true;
 
-            if (!string.IsNullOrWhiteSpace(_sparkCurrentUrl))
+            if (!string.IsNullOrWhiteSpace(_sparkCurrentUrl) && IsAllowedHttpUrl(_sparkCurrentUrl))
+            {
+                _sparkLastNavigatedUrl = _sparkCurrentUrl;
                 _sparkWebView.CoreWebView2.Navigate(_sparkCurrentUrl);
+            }
             else
+            {
                 _sparkWebView.CoreWebView2.NavigateToString(BuildSparkSplashHtml());
+            }
         }
         catch (Exception ex)
         {
@@ -1676,14 +1726,14 @@ public sealed class MainForm : Form
         }
         finally
         {
-            _sparkWebViewInitializing = false;
+            _sparkWebViewInitTask = null;
         }
     }
 
     private void ShowSparkFallbackBanner(string message)
     {
         if (_sparkViewerHost is null || _sparkViewerHost.IsDisposed) return;
-        _sparkViewerHost.Controls.Clear();
+        ClearAndDisposeControls(_sparkViewerHost, preserve: _sparkWebView);
         _sparkFallbackBanner = new Label
         {
             Text = message,
@@ -1697,18 +1747,24 @@ public sealed class MainForm : Form
         _sparkViewerHost.Controls.Add(_sparkFallbackBanner);
     }
 
+    private static bool IsAllowedHttpUrl(string? raw) =>
+        Uri.TryCreate(raw?.Trim(), UriKind.Absolute, out var uri) &&
+        (uri.Scheme.Equals(Uri.UriSchemeHttp, StringComparison.OrdinalIgnoreCase) ||
+         uri.Scheme.Equals(Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase));
+
     private async Task NavigateSparkViewerAsync(string rawUrl)
     {
         var url = (rawUrl ?? "").Trim();
         if (string.IsNullOrEmpty(url)) return;
-        if (!url.StartsWith("http://", StringComparison.OrdinalIgnoreCase) &&
-            !url.StartsWith("https://", StringComparison.OrdinalIgnoreCase))
+        var firstSlash = url.IndexOf('/');
+        var firstColon = url.IndexOf(':');
+        if (firstColon < 0 || (firstSlash >= 0 && firstColon > firstSlash))
         {
             url = "https://" + url;
         }
-        if (!Uri.TryCreate(url, UriKind.Absolute, out _))
+        if (!IsAllowedHttpUrl(url))
         {
-            SetSparkStatus("URL non valido.", Warning);
+            SetSparkStatus("URL non valido (solo http/https).", Warning);
             return;
         }
 
@@ -1723,24 +1779,26 @@ public sealed class MainForm : Form
         if (_sparkWebView is not null && !_sparkWebView.IsDisposed)
         {
             if (!_sparkWebViewInitialized) await EnsureSparkWebViewInitializedAsync();
-            if (_sparkWebViewInitialized && _sparkWebView.CoreWebView2 is not null)
+            if (_sparkWebViewInitialized && _sparkWebView is not null && !_sparkWebView.IsDisposed && _sparkWebView.CoreWebView2 is not null)
             {
+                _sparkLastNavigatedUrl = url;
                 _sparkWebView.CoreWebView2.Navigate(url);
                 SetSparkStatus($"Aperto {url}", Good);
             }
         }
     }
 
-    private void OnSparkUrlCaptured(string url, string kind)
+    private void OnSparkUrlCaptured(string url, string kind, bool navigateIfChanged = true)
     {
-        if (string.IsNullOrWhiteSpace(url)) return;
-        var alreadySame = string.Equals(_sparkCurrentUrl, url, StringComparison.OrdinalIgnoreCase);
+        if (string.IsNullOrWhiteSpace(url) || !IsAllowedHttpUrl(url)) return;
+        var alreadyNavigated = string.Equals(_sparkLastNavigatedUrl, url, StringComparison.OrdinalIgnoreCase);
         _sparkHistory.AddOrPromote(kind, url);
         _sparkCurrentUrl = url;
         RefreshSparkHistoryCombo();
         if (_sparkUrlBox is not null && !_sparkUrlBox.IsDisposed) _sparkUrlBox.Text = url;
-        if (!alreadySame && _sparkWebViewInitialized && _sparkWebView is not null && !_sparkWebView.IsDisposed && _sparkWebView.CoreWebView2 is not null)
+        if (navigateIfChanged && !alreadyNavigated && _sparkWebViewInitialized && _sparkWebView is not null && !_sparkWebView.IsDisposed && _sparkWebView.CoreWebView2 is not null)
         {
+            _sparkLastNavigatedUrl = url;
             _sparkWebView.CoreWebView2.Navigate(url);
         }
         SetSparkStatus($"Report catturato: {url}", Good);
@@ -1748,6 +1806,11 @@ public sealed class MainForm : Form
 
     private async Task RunSparkCommandAsync(string command, string kind, bool pollLogForUrl)
     {
+        if (!await _sparkCommandGate.WaitAsync(0))
+        {
+            SetSparkStatus("Comando Spark già in corso — attendi il completamento…", Warning);
+            return;
+        }
         var serverDir = GetCurrentServerDirectory();
         SetSparkStatus($"Invio /{command}…", Warning);
         try
@@ -1876,6 +1939,8 @@ public sealed class MainForm : Form
                 }
             }
 
+            if (IsDisposed) return;
+
             var combined = string.Join(Environment.NewLine, capturedLines).Trim();
             if (string.IsNullOrEmpty(combined)) combined = $"/{command} eseguito.";
             _sparkLastOutput = $"[{DateTime.Now:HH:mm:ss}] /{command}\r\n{combined}";
@@ -1885,17 +1950,17 @@ public sealed class MainForm : Form
             if (kind == "TPS")
             {
                 var snap = SparkService.ParseTpsOutput(combined);
-                if (snap.TpsSummary is not null && _sparkTpsVal is not null) _sparkTpsVal.Text = snap.TpsSummary;
-                if (snap.TickDurationSummary is not null && _sparkMsptVal is not null) _sparkMsptVal.Text = snap.TickDurationSummary;
-                if (snap.CpuSummary is not null && _sparkCpuVal is not null) _sparkCpuVal.Text = snap.CpuSummary;
+                if (snap.TpsSummary is not null && _sparkTpsVal is not null && !_sparkTpsVal.IsDisposed) _sparkTpsVal.Text = snap.TpsSummary;
+                if (snap.TickDurationSummary is not null && _sparkMsptVal is not null && !_sparkMsptVal.IsDisposed) _sparkMsptVal.Text = snap.TickDurationSummary;
+                if (snap.CpuSummary is not null && _sparkCpuVal is not null && !_sparkCpuVal.IsDisposed) _sparkCpuVal.Text = snap.CpuSummary;
             }
             else if (kind == "Health")
             {
                 var snap = SparkService.ParseHealthOutput(combined);
-                if (snap.TpsSummary is not null && _sparkTpsVal is not null) _sparkTpsVal.Text = snap.TpsSummary;
-                if (snap.TickDurationSummary is not null && _sparkMsptVal is not null) _sparkMsptVal.Text = snap.TickDurationSummary;
-                if (snap.MemorySummary is not null && _sparkHeapVal is not null) _sparkHeapVal.Text = snap.MemorySummary;
-                if (snap.CpuSummary is not null && _sparkCpuVal is not null) _sparkCpuVal.Text = snap.CpuSummary;
+                if (snap.TpsSummary is not null && _sparkTpsVal is not null && !_sparkTpsVal.IsDisposed) _sparkTpsVal.Text = snap.TpsSummary;
+                if (snap.TickDurationSummary is not null && _sparkMsptVal is not null && !_sparkMsptVal.IsDisposed) _sparkMsptVal.Text = snap.TickDurationSummary;
+                if (snap.MemorySummary is not null && _sparkHeapVal is not null && !_sparkHeapVal.IsDisposed) _sparkHeapVal.Text = snap.MemorySummary;
+                if (snap.CpuSummary is not null && _sparkCpuVal is not null && !_sparkCpuVal.IsDisposed) _sparkCpuVal.Text = snap.CpuSummary;
             }
 
             if (capturedUrl is null && SparkService.TryExtractSparkUrl(combined, out var extracted))
@@ -1903,8 +1968,9 @@ public sealed class MainForm : Form
 
             if (capturedUrl is not null)
             {
-                OnSparkUrlCaptured(capturedUrl, kind);
-                await NavigateSparkViewerAsync(capturedUrl);
+                OnSparkUrlCaptured(capturedUrl, kind, navigateIfChanged: false);
+                if (!string.Equals(_sparkLastNavigatedUrl, capturedUrl, StringComparison.OrdinalIgnoreCase))
+                    await NavigateSparkViewerAsync(capturedUrl);
                 return;
             }
 
@@ -1916,6 +1982,10 @@ public sealed class MainForm : Form
             _sparkLastOutput = $"[{DateTime.Now:HH:mm:ss}] ERRORE /{command}: {ex.Message}";
             if (_sparkOutputBox is not null && !_sparkOutputBox.IsDisposed)
                 _sparkOutputBox.Text = _sparkLastOutput;
+        }
+        finally
+        {
+            _sparkCommandGate.Release();
         }
     }
 
@@ -2513,7 +2583,7 @@ public sealed class MainForm : Form
         _sbConfigPanel.AutoScroll = false;
         try
         {
-            _sbConfigPanel.Controls.Clear();
+            ClearAndDisposeControls(_sbConfigPanel);
             _sbConfigPanel.AutoScrollPosition = Point.Empty;
             _sbConfigPanel.AutoScrollMinSize = Size.Empty;
 
@@ -2652,7 +2722,7 @@ public sealed class MainForm : Form
             }
             case ServerPropertyKind.Int:
             {
-                var parsed = int.TryParse(currentVal, out var n) ? n : opt.MinValue;
+                var parsed = int.TryParse(currentVal, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : opt.MinValue;
                 var num = new NumericUpDown
                 {
                     Minimum = opt.MinValue,
@@ -2666,7 +2736,7 @@ public sealed class MainForm : Form
                     Anchor = AnchorStyles.Left,
                     Margin = new Padding(0, 5, 0, 0)
                 };
-                num.ValueChanged += (_, _) => MarkSbDirty(((int)num.Value).ToString());
+                num.ValueChanged += (_, _) => MarkSbDirty(((int)num.Value).ToString(CultureInfo.InvariantCulture));
                 num.MouseWheel += (_, e) => { if (!num.Focused && e is HandledMouseEventArgs hme) hme.Handled = true; };
                 row.Controls.Add(num, 1, 0);
                 break;
@@ -2737,7 +2807,7 @@ public sealed class MainForm : Form
         var heapRow = new BufferedFlowLayoutPanel { Width = 900, Height = 48, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 4, 0, 0) };
         var heapLabel = MakeLabel("Maximum server heap", 9.5f, FontStyle.Regular, PrimaryText);
         heapLabel.Width = 190; heapLabel.Padding = new Padding(0, 10, 0, 0);
-        _heapBox = new NumericUpDown { Minimum = 2, Maximum = Math.Max(128, (int)Math.Ceiling(GetInstalledMemoryGb())), Value = Math.Clamp(_settings.HeapGigabytes, 2, 128), Width = 100, BackColor = SurfaceRaised, ForeColor = PrimaryText, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(0, 7, 0, 0) };
+        _heapBox = new NumericUpDown { Minimum = 2, Maximum = 128, Value = Math.Clamp(_settings.HeapGigabytes, 2, 128), Width = 100, BackColor = SurfaceRaised, ForeColor = PrimaryText, BorderStyle = BorderStyle.FixedSingle, Font = new Font("Segoe UI", 9.5f), Margin = new Padding(0, 7, 0, 0) };
         var gb = MakeLabel("GB", 9, FontStyle.Regular, MutedText); gb.Padding = new Padding(7, 10, 14, 0);
         var saveHeap = MakeButton("Save heap setting", Accent);
         saveHeap.Margin = new Padding(0, 2, 0, 2);
@@ -2778,29 +2848,43 @@ public sealed class MainForm : Form
         try
         {
             var serverDir = GetCurrentServerDirectory();
-            var busy = IsSelectedServerBusy;
+            var managedRunning = _server.IsRunning;
+
+            var snapshotAndSpecTask = Task.Run(() =>
+            {
+                var snap = _hostMonitor.GetSnapshot();
+                var spec = DrakeHardwareInfo.Read(snap);
+                return (snap, spec);
+            });
+            var resourcesTask = Task.Run(() => _serverSampler.Sample(_server.ProcessId));
+            var externalActiveTask = managedRunning
+                ? Task.FromResult(false)
+                : Task.Run(() => ServerFilesService.IsServerSessionActive(serverDir));
+            var integrationTask = _cudaServerStatus is null ? null : Task.Run(() => WorldgenIntegrationMonitor.Read(serverDir));
+
+            var externalActive = await externalActiveTask;
+            var busy = managedRunning || externalActive;
             var allowRcon = busy && (DateTime.UtcNow - _lastRconMetricsQuery > TimeSpan.FromSeconds(5));
             if (allowRcon) _lastRconMetricsQuery = DateTime.UtcNow;
-
-            var snapshotTask = Task.Run(_hostMonitor.GetSnapshot);
-            var resourcesTask = Task.Run(() => _serverSampler.Sample(_server.ProcessId));
-            var integrationTask = _cudaServerStatus is null ? null : Task.Run(() => WorldgenIntegrationMonitor.Read(serverDir));
             var metricsTask = busy ? ServerMetricsService.ReadAsync(serverDir, allowRcon) : null;
 
-            var snapshot = await snapshotTask;
+            var (snapshot, drakeSpec) = await snapshotAndSpecTask;
             var resources = await resourcesTask;
-            UpdateHardware(snapshot, resources);
+            if (IsDisposed) return;
+            UpdateHardware(snapshot, drakeSpec, resources);
 
             LiveServerMetrics liveMetrics = metricsTask is not null
                 ? await metricsTask
                 : new LiveServerMetrics(false, "none", DateTimeOffset.MinValue, 0, null, null, 0, 0, 0, 80, 0, Array.Empty<PlayerTelemetry>());
+            if (IsDisposed) return;
             _latestMetrics = liveMetrics;
 
             WorldgenIntegrationStatus? integration = null;
             if (integrationTask is not null)
             {
                 integration = await integrationTask;
-                if (_cudaServerStatus is not null)
+                if (IsDisposed) return;
+                if (_cudaServerStatus is not null && !_cudaServerStatus.IsDisposed)
                 {
                     _cudaServerStatus.Text = integration.Summary;
                     _cudaServerStatus.ForeColor = integration.NativeDllBundled && integration.ParityPassed ? Good : integration.ModInstalled ? Warning : MutedText;
@@ -2808,7 +2892,7 @@ public sealed class MainForm : Form
             }
 
             // Live TPS & MSPT (prefer live .oalgo-metrics.json / RCON, fall back to log regex)
-            if (_dashTps is not null)
+            if (_dashTps is not null && !_dashTps.IsDisposed)
             {
                 if (!busy) { _dashTps.Text = "—"; _dashTps.ForeColor = PrimaryText; }
                 else if (liveMetrics.Tps is { } tps)
@@ -2822,7 +2906,7 @@ public sealed class MainForm : Form
                     _dashTps.ForeColor = OalgoTheme.Ink2;
                 }
             }
-            if (_dashMspt is not null)
+            if (_dashMspt is not null && !_dashMspt.IsDisposed)
             {
                 if (!busy) { _dashMspt.Text = "—"; _dashMspt.ForeColor = PrimaryText; }
                 else if (liveMetrics.Mspt is { } mspt)
@@ -2837,7 +2921,7 @@ public sealed class MainForm : Form
                 }
             }
 
-            if (_cudaToolkitStatus is not null)
+            if (_cudaToolkitStatus is not null && !_cudaToolkitStatus.IsDisposed)
             {
                 var nvrtc = NvidiaToolkitDetector.Detect();
                 _cudaToolkitStatus.Text = !nvrtc.Available
@@ -2848,12 +2932,12 @@ public sealed class MainForm : Form
                 _cudaToolkitStatus.ForeColor = nvrtc.SupportedForGpuCraft ? Good : Warning;
             }
 
-            UpdateServerState();
+            UpdateServerState(knownExternalActive: externalActive);
 
             var statusResponsive = liveMetrics.Available;
             if (busy && liveMetrics.Available && liveMetrics.MaxPlayers > 0)
             {
-                if (_dashPlayers is not null) _dashPlayers.Text = $"{liveMetrics.OnlinePlayers} / {liveMetrics.MaxPlayers}";
+                if (_dashPlayers is not null && !_dashPlayers.IsDisposed) _dashPlayers.Text = $"{liveMetrics.OnlinePlayers} / {liveMetrics.MaxPlayers}";
             }
             else if (busy && DateTime.UtcNow - _lastStatusQuery > TimeSpan.FromSeconds(4))
             {
@@ -2863,17 +2947,19 @@ public sealed class MainForm : Form
                     using var timeout = new CancellationTokenSource(TimeSpan.FromMilliseconds(2500));
                     var status = await ServerStatusService.QueryLocalAsync(serverDir, timeout.Token);
                     statusResponsive = true;
-                    if (_dashPlayers is not null) _dashPlayers.Text = $"{status.OnlinePlayers} / {status.MaxPlayers}";
+                    if (_dashPlayers is not null && !_dashPlayers.IsDisposed) _dashPlayers.Text = $"{status.OnlinePlayers} / {status.MaxPlayers}";
                 }
-                catch { if (_dashPlayers is not null) _dashPlayers.Text = "Starting…"; }
+                catch { if (_dashPlayers is not null && !_dashPlayers.IsDisposed) _dashPlayers.Text = "Starting…"; }
             }
-            else if (!busy && _dashPlayers is not null)
+            else if (!busy && _dashPlayers is not null && !_dashPlayers.IsDisposed)
             {
                 _dashPlayers.Text = "—";
             }
 
+            if (IsDisposed) return;
+
             // Update Giocatori tab list if visible
-            RenderPlayersList(liveMetrics);
+            RenderPlayersList(liveMetrics, serverBusy: busy);
 
             // Update bottom-left sidebar SERVER METRICS card live
             UpdateSidebarServerMetrics(busy, liveMetrics, resources, snapshot, integration);
@@ -2906,7 +2992,7 @@ public sealed class MainForm : Form
                     }
                     catch { }
 
-                    if (!stillAlive)
+                    if (!stillAlive && !IsDisposed)
                     {
                         _hangForceKillTriggered = true;
                         if (crashHung)
@@ -2922,8 +3008,13 @@ public sealed class MainForm : Form
                 }
             }
 
+            if (IsDisposed) return;
+
             // Evaluate Watchdog health, freeze guard, and scheduled restart countdown
-            var externalActive = !_server.IsRunning && ServerFilesService.IsServerSessionActive(serverDir);
+            var lastConsoleTicks = Interlocked.Read(ref _lastConsoleActivityUtcTicks);
+            DateTimeOffset? lastConsoleActivityUtc = lastConsoleTicks > 0
+                ? new DateTimeOffset(lastConsoleTicks, TimeSpan.Zero)
+                : null;
             var wdStatus = _watchdog.Evaluate(
                 _settings,
                 _server.IsRunning,
@@ -2952,7 +3043,9 @@ public sealed class MainForm : Form
                         ? "[Watchdog] Freeze timeout exceeded — force-stopping and auto-restarting server…"
                         : "[Watchdog] Freeze timeout exceeded — force-stopping server (auto-restart disabled or crash-loop limit reached).");
                     try { _server.ForceStop(); } catch { }
-                });
+                },
+                isStoppingGracefully: _stopRequestedAt is not null || _userRequestedStop,
+                lastConsoleActivityUtc: lastConsoleActivityUtc);
             UpdateWatchdogUi(wdStatus);
 
             var drakeStatus = _drakeWatchdog.Evaluate(
@@ -3028,7 +3121,7 @@ public sealed class MainForm : Form
         }
     }
 
-    private void UpdateHardware(HostSnapshot host, ServerResources server)
+    private void UpdateHardware(HostSnapshot host, DrakeHardwareSpec drakeSpec, ServerResources server)
     {
         if (_dashCpu is not null) _dashCpu.Text = $"{host.CpuPercent:F0}%";
         _dashCpuTile?.SetProgress(host.CpuPercent, host.CpuPercent >= 85 ? Warning : Accent);
@@ -3062,7 +3155,6 @@ public sealed class MainForm : Form
         if (_hardwareSummary is not null) _hardwareSummary.Text = $"CPU: {host.CpuName}  ·  {host.PhysicalCores} cores / {host.LogicalProcessors} logical processors  ·  GPU: {host.GpuName}";
         if (_sidebarInfoDrake is not null && !_sidebarInfoDrake.IsDisposed)
         {
-            var drakeSpec = DrakeHardwareInfo.Read(host);
             var text = DrakeHardwareInfo.FormatInfoDrakeText(drakeSpec);
             if (_sidebarInfoDrake.Text != text)
             {
@@ -3089,9 +3181,9 @@ public sealed class MainForm : Form
         return double.TryParse(span, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var parsed) ? parsed : null;
     }
 
-    private void UpdateWorldgenControls()
+    private void UpdateWorldgenControls(bool? knownBusy = null)
     {
-        var busy = IsSelectedServerBusy;
+        var busy = knownBusy ?? IsSelectedServerBusy;
         var canChangeFiles = !busy;
         if (_installGpuCraftButton is not null)
         {
@@ -3294,13 +3386,14 @@ public sealed class MainForm : Form
             _serverStartedAt = DateTime.Now;
             _stopRequestedAt = null;
             _userRequestedStop = false;
+            Interlocked.Exchange(ref _lastConsoleActivityUtcTicks, DateTimeOffset.UtcNow.Ticks);
             Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
             Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
             Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
             _hangForceKillTriggered = false;
             if (resetCrashLoop) _watchdog.ResetCrashLoop();
             _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
-            _server.Start(directory, _settings.JavaPath, cudaBin);
+            _server.Start(directory, _settings.JavaPath, cudaBin, java.MajorVersion);
             UpdateServerState();
         }
         catch (Exception ex) { ShowError(ex.Message); }
@@ -3312,8 +3405,9 @@ public sealed class MainForm : Form
         try
         {
             _userRequestedStop = true;
-            _server.RequestStop();
             _stopRequestedAt = DateTime.UtcNow;
+            _watchdog.OnGracefulStopRequested();
+            _server.RequestStop();
             AppendLog("Graceful stop requested (/stop). Waiting for the server to save chunks and AOT cache cleanly…");
         }
         catch (Exception ex) { ShowError(ex.Message); }
@@ -3363,12 +3457,13 @@ public sealed class MainForm : Form
 
     private async void SendCommand()
     {
-        var command = _commandBox?.Text.Trim();
+        var box = _commandBox;
+        var command = box?.Text.Trim();
         if (string.IsNullOrEmpty(command)) return;
         try
         {
             await SendServerCommandWithReplyAsync(command);
-            _commandBox!.Clear();
+            if (box is not null && !box.IsDisposed) box.Clear();
         }
         catch (Exception ex) { ShowError(ex.Message); }
     }
@@ -3378,49 +3473,60 @@ public sealed class MainForm : Form
         if (IsDisposed || !IsHandleCreated) return;
         BeginInvoke(new Action(async () =>
         {
-            if (!running)
+            try
             {
-                _stopRequestedAt = null;
-                Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
-                Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
-                Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
-                _hangForceKillTriggered = false;
-            }
-            UpdateServerState();
-            if (running)
-            {
-                _serverStartedAt = DateTime.Now;
-                _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
-            }
-            else
-            {
-                var wasExpected = _userRequestedStop || _restartAfterExit || _closeAfterStop;
-                _watchdog.OnServerStopped(wasExpected);
-                if (!wasExpected && _watchdog.ShouldAutoRestartAfterUnexpectedExit(_settings))
+                if (IsDisposed) return;
+                if (!running)
                 {
-                    AppendLog("[Watchdog] Unexpected server exit detected — auto-restarting in 2 seconds…");
-                    _restartAfterExit = true;
-                    _watchdogAutoRestart = true;
+                    _stopRequestedAt = null;
+                    Interlocked.Exchange(ref _lastConsoleActivityUtcTicks, 0);
+                    Interlocked.Exchange(ref _crashReportSeenUtcTicks, 0);
+                    Interlocked.Exchange(ref _clearingModLoaderSeenUtcTicks, 0);
+                    Interlocked.Exchange(ref _aotAssemblySeenUtcTicks, 0);
+                    _hangForceKillTriggered = false;
                 }
-                _userRequestedStop = false;
+                UpdateServerState();
+                if (running)
+                {
+                    _serverStartedAt = DateTime.Now;
+                    Interlocked.Exchange(ref _lastConsoleActivityUtcTicks, DateTimeOffset.UtcNow.Ticks);
+                    _watchdog.OnServerStarted(_settings.WatchdogScheduledRestartMinutes);
+                }
+                else
+                {
+                    var wasExpected = _userRequestedStop || _restartAfterExit || _closeAfterStop;
+                    _watchdog.OnServerStopped(wasExpected);
+                    if (!wasExpected && _watchdog.ShouldAutoRestartAfterUnexpectedExit(_settings))
+                    {
+                        AppendLog("[Watchdog] Unexpected server exit detected — auto-restarting in 2 seconds…");
+                        _restartAfterExit = true;
+                        _watchdogAutoRestart = true;
+                    }
+                    _userRequestedStop = false;
+                }
+                if (!running && _restartAfterExit)
+                {
+                    var keepCrashHistory = _watchdogAutoRestart;
+                    _restartAfterExit = false;
+                    _watchdogAutoRestart = false;
+                    await Task.Delay(1800);
+                    if (!IsDisposed)
+                        await StartServerAsync(resetCrashLoop: !keepCrashHistory);
+                }
+                if (!running && _closeAfterStop && !IsDisposed) Close();
             }
-            if (!running && _restartAfterExit)
+            catch (Exception ex)
             {
-                var keepCrashHistory = _watchdogAutoRestart;
-                _restartAfterExit = false;
-                _watchdogAutoRestart = false;
-                await Task.Delay(1800);
-                await StartServerAsync(resetCrashLoop: !keepCrashHistory);
+                AppendLog($"[Watchdog] Error handling server state transition: {ex.Message}");
             }
-            if (!running && _closeAfterStop) Close();
         }));
     }
 
-    private void UpdateServerState()
+    private void UpdateServerState(bool? knownExternalActive = null)
     {
         var directory = _serverPathBox?.Text.Trim();
         if (string.IsNullOrWhiteSpace(directory)) directory = _settings.ServerDirectory;
-        var externalActive = !_server.IsRunning && ServerFilesService.IsServerSessionActive(directory);
+        var externalActive = knownExternalActive ?? (!_server.IsRunning && ServerFilesService.IsServerSessionActive(directory));
         var serverBusy = _server.IsRunning || externalActive;
         var installed = ServerFilesService.IsInstalled(directory);
         var supportedServer = installed && ServerFilesService.IsTargetNeoForge(directory);
@@ -3457,7 +3563,7 @@ public sealed class MainForm : Form
             }
         }
         if (_dashState is not null) _dashState.Text = _server.IsRunning ? "Running" : externalActive ? "Active outside manager" : supportedServer ? "Installed · offline" : installed ? "Wrong version" : "Not installed";
-        UpdateWorldgenControls();
+        UpdateWorldgenControls(knownBusy: serverBusy);
     }
 
     private async Task CheckJavaAsync()
@@ -3600,11 +3706,18 @@ public sealed class MainForm : Form
         catch (Exception ex) { ShowError(ex.Message); }
     }
 
+    private static bool IsPlayerChatLogLine(string message)
+    {
+        var stripped = SparkService.StripLogPrefix(message).TrimStart();
+        return stripped.StartsWith('<') || stripped.StartsWith("[Not Secure] <", StringComparison.OrdinalIgnoreCase);
+    }
+
     private void AppendLog(string message)
     {
         if (IsDisposed) return;
         if (!string.IsNullOrEmpty(message))
         {
+            Interlocked.Exchange(ref _lastConsoleActivityUtcTicks, DateTimeOffset.UtcNow.Ticks);
             if (CrashReportLogRegex.IsMatch(message))
                 Interlocked.CompareExchange(ref _crashReportSeenUtcTicks, DateTime.UtcNow.Ticks, 0);
             else if (ClearingModLoaderLogRegex.IsMatch(message))
@@ -3612,12 +3725,14 @@ public sealed class MainForm : Form
             else if (AotAssemblyLogRegex.IsMatch(message))
                 Interlocked.CompareExchange(ref _aotAssemblySeenUtcTicks, DateTime.UtcNow.Ticks, 0);
 
+            var capturedByActiveSparkCommand = false;
             if (SparkService.IsSparkConsoleLine(message))
             {
                 lock (_sparkCaptureLock)
                 {
                     if (_sparkCaptureActive)
                     {
+                        capturedByActiveSparkCommand = true;
                         var stripped = SparkService.StripLogPrefix(message);
                         if (!string.IsNullOrWhiteSpace(stripped))
                         {
@@ -3628,30 +3743,36 @@ public sealed class MainForm : Form
                 }
             }
 
-            if (SparkService.TryExtractSparkUrl(message, out var sparkUrl))
+            if (!capturedByActiveSparkCommand && !IsPlayerChatLogLine(message) && SparkService.TryExtractSparkUrl(message, out var sparkUrl))
             {
                 var captured = sparkUrl;
-                try { BeginInvoke(() => OnSparkUrlCaptured(captured, "Profiler")); }
-                catch { }
+                if (IsHandleCreated && !IsDisposed)
+                {
+                    try { BeginInvoke(() => OnSparkUrlCaptured(captured, "Profiler")); }
+                    catch { }
+                }
             }
 
             if (SimpleBackupsService.TryParseSimpleBackupsLogLine(message, out var sbEvt))
             {
                 var evtCopy = sbEvt;
-                try
+                if (IsHandleCreated && !IsDisposed)
                 {
-                    BeginInvoke(() =>
+                    try
                     {
-                        if (_sbStatusLabel is not null && !_sbStatusLabel.IsDisposed)
+                        BeginInvoke(() =>
                         {
-                            _sbStatusLabel.Text = evtCopy.StatusText;
-                            _sbStatusLabel.ForeColor = evtCopy.IsError ? Danger : evtCopy.IsCompleted ? Good : Warning;
-                        }
-                        if (evtCopy.IsCompleted)
-                            RefreshSimpleBackupsInventory();
-                    });
+                            if (_sbStatusLabel is not null && !_sbStatusLabel.IsDisposed)
+                            {
+                                _sbStatusLabel.Text = evtCopy.StatusText;
+                                _sbStatusLabel.ForeColor = evtCopy.IsError ? Danger : evtCopy.IsCompleted ? Good : Warning;
+                            }
+                            if (evtCopy.IsCompleted)
+                                RefreshSimpleBackupsInventory();
+                        });
+                    }
+                    catch { }
                 }
-                catch { }
             }
         }
         _pendingLog.Enqueue($"[{DateTime.Now:HH:mm:ss}] {message}");
@@ -3841,7 +3962,7 @@ public sealed class MainForm : Form
         _propsListPanel.AutoScroll = false;
         try
         {
-            _propsListPanel.Controls.Clear();
+            ClearAndDisposeControls(_propsListPanel);
             _propsListPanel.AutoScrollPosition = Point.Empty;
             _propsListPanel.AutoScrollMinSize = Size.Empty;
             var serverDir = GetCurrentServerDirectory();
@@ -4007,9 +4128,9 @@ public sealed class MainForm : Form
             }
             case ServerPropertyKind.Int:
             {
-                var parsed = int.TryParse(currentVal, out var iv)
+                var parsed = int.TryParse(currentVal, NumberStyles.Integer, CultureInfo.InvariantCulture, out var iv)
                     ? iv
-                    : (int.TryParse(def.DefaultValue, out var dv) ? dv : 0);
+                    : (int.TryParse(def.DefaultValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var dv) ? dv : 0);
                 var clamped = Math.Clamp(parsed, def.MinValue, def.MaxValue);
                 var num = new NumericUpDown
                 {
@@ -4024,7 +4145,7 @@ public sealed class MainForm : Form
                     Anchor = AnchorStyles.Left,
                     Margin = new Padding(0, 5, 0, 0)
                 };
-                num.ValueChanged += (_, _) => MarkDirty(((int)num.Value).ToString());
+                num.ValueChanged += (_, _) => MarkDirty(((int)num.Value).ToString(CultureInfo.InvariantCulture));
                 num.MouseWheel += (_, e) =>
                 {
                     if (!num.Focused && e is HandledMouseEventArgs hme) hme.Handled = true;
@@ -4238,11 +4359,14 @@ public sealed class MainForm : Form
         try { _sparkWebView?.Dispose(); }
         catch { }
         _sparkWebView = null;
+        try { _sparkCommandGate.Dispose(); }
+        catch { }
         base.OnFormClosed(e);
     }
 
     private static void OpenUrl(string url)
     {
+        if (!IsAllowedHttpUrl(url)) return;
         try { Process.Start(new ProcessStartInfo(url) { UseShellExecute = true }); }
         catch { }
     }
@@ -4376,44 +4500,51 @@ public sealed class MainForm : Form
         WordWrap = false
     };
 
-    private static OalgoButton MakeButton(string text, Color backColor)
+    private static void ApplyButtonTone(OalgoButton button, Color backColor)
     {
         var isAccent = backColor == Accent;
         var isGood = backColor == Good;
         var isDanger = backColor == Danger;
-        var fill = isGood ? Color.FromArgb(32, 62, 41)
+        var isWarning = backColor == Warning;
+        button.FillColor = isGood ? Color.FromArgb(32, 62, 41)
             : isDanger ? Color.FromArgb(68, 30, 28)
+            : isWarning ? Color.FromArgb(66, 52, 24)
             : isAccent ? Color.FromArgb(58, 41, 27)
             : OalgoTheme.Face;
-        var hoverFill = isGood ? Color.FromArgb(44, 86, 56)
+        button.HoverFillColor = isGood ? Color.FromArgb(44, 86, 56)
             : isDanger ? Color.FromArgb(95, 42, 38)
+            : isWarning ? Color.FromArgb(92, 72, 32)
             : OalgoTheme.FaceHi;
-        var border = isGood ? OalgoTheme.Good
+        button.BorderColor = isGood ? OalgoTheme.Good
             : isDanger ? OalgoTheme.Danger
+            : isWarning ? OalgoTheme.Warning
             : isAccent ? OalgoTheme.EdgeHi
             : OalgoTheme.Edge;
-        var topLine = isGood ? Color.FromArgb(182, 232, 156)
+        button.TopLineColor = isGood ? Color.FromArgb(182, 232, 156)
             : isDanger ? Color.FromArgb(245, 174, 158)
+            : isWarning ? OalgoTheme.Warning
             : isAccent ? OalgoTheme.InsetLineHi
             : OalgoTheme.InsetLine;
+        button.Invalidate();
+    }
 
-        return new OalgoButton
+    private static OalgoButton MakeButton(string text, Color backColor)
+    {
+        var btn = new OalgoButton
         {
             Text = text,
             AutoSize = true,
             MinimumSize = new Size(112, 38),
             Height = 38,
-            FillColor = fill,
-            HoverFillColor = hoverFill,
-            BorderColor = border,
             HoverBorderColor = OalgoTheme.EdgeHi,
-            TopLineColor = topLine,
             HoverTopLineColor = OalgoTheme.InsetLineHi,
             TextColor = OalgoTheme.Ink,
             Font = new Font("Segoe UI", 9.5f, FontStyle.Bold),
             Padding = new Padding(16, 0, 16, 0),
             Margin = new Padding(0)
         };
+        ApplyButtonTone(btn, backColor);
+        return btn;
     }
 
     private static NavButton MakeNavButton(string text, string glyph) => new()

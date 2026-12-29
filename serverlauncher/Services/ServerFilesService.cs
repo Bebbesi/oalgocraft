@@ -436,32 +436,54 @@ public static class ServerFilesService
     {
         var path = Path.Combine(directory, "server.properties");
         if (!File.Exists(path)) throw new FileNotFoundException("server.properties has not been generated. Start the server once, then edit settings.", path);
-        var lines = File.ReadAllLines(path).ToList();
+        if (updates.Count == 0) return;
+
+        var pending = new Dictionary<string, (string Key, string Value)>(updates.Count, StringComparer.OrdinalIgnoreCase);
+        var order = new List<string>(updates.Count);
         foreach (var (key, value) in updates)
         {
-            var pattern = new Regex($@"^\s*{Regex.Escape(key)}\s*[=:]", RegexOptions.IgnoreCase);
-            var safeValue = value.Replace("\r", " ").Replace("\n", " ");
-            var replaced = false;
-            var next = new List<string>(lines.Count + 1);
-            foreach (var line in lines)
-            {
-                var trimmed = line.TrimStart();
-                var isComment = trimmed.Length == 0 || trimmed.StartsWith('#') || trimmed.StartsWith('!');
-                if (!isComment && pattern.IsMatch(line))
-                {
-                    if (!replaced)
-                    {
-                        next.Add(key + "=" + safeValue);
-                        replaced = true;
-                    }
-                    continue;
-                }
-                next.Add(line);
-            }
-            if (!replaced) next.Add(key + "=" + safeValue);
-            lines = next;
+            var safeValue = (value ?? "").Replace("\r", " ").Replace("\n", " ");
+            if (!pending.ContainsKey(key)) order.Add(key);
+            pending[key] = (key, safeValue);
         }
-        WriteLinesAtomic(path, lines);
+
+        var existingLines = File.ReadAllLines(path);
+        var updated = new List<string>(existingLines.Length + pending.Count);
+        var written = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        foreach (var line in existingLines)
+        {
+            var trimmed = line.TrimStart();
+            if (trimmed.Length == 0 || trimmed.StartsWith('#') || trimmed.StartsWith('!'))
+            {
+                updated.Add(line);
+                continue;
+            }
+            var separator = trimmed.IndexOfAny(new[] { '=', ':' });
+            if (separator <= 0)
+            {
+                updated.Add(line);
+                continue;
+            }
+            var lineKey = trimmed[..separator].Trim();
+            if (pending.TryGetValue(lineKey, out var entry))
+            {
+                if (written.Add(lineKey))
+                    updated.Add(entry.Key + "=" + entry.Value);
+                continue;
+            }
+            updated.Add(line);
+        }
+
+        foreach (var key in order)
+        {
+            if (written.Add(key))
+            {
+                var entry = pending[key];
+                updated.Add(entry.Key + "=" + entry.Value);
+            }
+        }
+
+        WriteLinesAtomic(path, updated);
     }
 
     public static IReadOnlyList<string> ListMods(string directory)
