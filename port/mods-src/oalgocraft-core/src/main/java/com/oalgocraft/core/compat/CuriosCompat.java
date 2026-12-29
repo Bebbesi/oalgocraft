@@ -1,6 +1,7 @@
 package com.oalgocraft.core.compat;
 
 import com.oalgocraft.core.OalgoCraft;
+import com.oalgocraft.core.rules.ItemAges;
 import net.minecraft.core.NonNullList;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.LivingEntity;
@@ -14,6 +15,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.BiConsumer;
 import java.util.function.Consumer;
 import java.util.function.Predicate;
 
@@ -115,7 +117,8 @@ public final class CuriosCompat {
         if (!resolved) {
             synchronized (CuriosCompat.class) {
                 if (!resolved) {
-                    if (ModList.get().isLoaded("curios")) {
+                    ModList modList = ModList.get();
+                    if (modList != null && modList.isLoaded("curios")) {
                         try {
                             handles = CuriosHandles.resolve();
                             OalgoCraft.LOG.info("[oalgocraft] wired CuriosCompat to Curios 26.4");
@@ -128,6 +131,44 @@ public final class CuriosCompat {
             }
         }
         return handles;
+    }
+
+    /**
+     * Allocation-free tick hot-path variant of {@link #eject(ServerPlayer, Predicate, Consumer)}: removes every stack
+     * whose resolved Age exceeds {@code playerAge} from active and cosmetic Curios slots without allocating per-tick
+     * predicate or consumer lambdas.
+     */
+    public static boolean ejectLocked(
+            ServerPlayer player, ItemAges ages, int playerAge, BiConsumer<ServerPlayer, ItemStack> drop) {
+        if (player == null || ages == null || drop == null) return false;
+        CuriosHandles h = resolveHandles();
+        if (h == null) return false;
+        try {
+            Map<?, ?> curiosMap = getCuriosMap(h, player);
+            if (curiosMap == null || curiosMap.isEmpty()) return false;
+            boolean found = false;
+            for (Object entry : curiosMap.values()) {
+                if (entry == null) continue;
+                Object active = h.getStacks().invokeExact(entry);
+                if (active != null) {
+                    found |= ejectDynamicHandlerLocked(
+                            active, h.getSlots(), h.getStackInSlot(), h.extractItem(), h.setStackInSlot(),
+                            player, ages, playerAge, drop);
+                }
+                if ((boolean) h.hasCosmetic().invokeExact(entry)) {
+                    Object cosmetic = h.getCosmeticStacks().invokeExact(entry);
+                    if (cosmetic != null) {
+                        found |= ejectDynamicHandlerLocked(
+                                cosmetic, h.getSlots(), h.getStackInSlot(), h.extractItem(), h.setStackInSlot(),
+                                player, ages, playerAge, drop);
+                    }
+                }
+            }
+            return found;
+        } catch (Throwable t) {
+            OalgoCraft.LOG.warn("[oalgocraft] error scanning Curios slots for {}", player.getGameProfile().name(), t);
+            return false;
+        }
     }
 
     /**
@@ -346,9 +387,47 @@ public final class CuriosCompat {
             if (removed.isEmpty()) {
                 removed = stack.copy();
                 setStackInSlot.invokeExact(handler, i, ItemStack.EMPTY);
+                // Guard against read-only/custom handlers that ignore setStackInSlot so we never duplicate items.
+                Object afterObj = getStackInSlot.invokeExact(handler, i);
+                if (afterObj instanceof ItemStack after && !after.isEmpty()) {
+                    continue;
+                }
             }
             if (removed.isEmpty()) continue;
             drop.accept(removed);
+            found = true;
+        }
+        return found;
+    }
+
+    private static boolean ejectDynamicHandlerLocked(
+            Object handler,
+            MethodHandle getSlots,
+            MethodHandle getStackInSlot,
+            MethodHandle extractItem,
+            MethodHandle setStackInSlot,
+            ServerPlayer player,
+            ItemAges ages,
+            int playerAge,
+            BiConsumer<ServerPlayer, ItemStack> drop
+    ) throws Throwable {
+        int slots = (int) getSlots.invokeExact(handler);
+        boolean found = false;
+        for (int i = 0; i < slots; i++) {
+            Object stackObj = getStackInSlot.invokeExact(handler, i);
+            if (!(stackObj instanceof ItemStack stack) || stack.isEmpty() || ages.age(stack) <= playerAge) continue;
+            Object extractedObj = extractItem.invokeExact(handler, i, stack.getCount(), false);
+            ItemStack removed = extractedObj instanceof ItemStack s ? s : ItemStack.EMPTY;
+            if (removed.isEmpty()) {
+                removed = stack.copy();
+                setStackInSlot.invokeExact(handler, i, ItemStack.EMPTY);
+                Object afterObj = getStackInSlot.invokeExact(handler, i);
+                if (afterObj instanceof ItemStack after && !after.isEmpty()) {
+                    continue;
+                }
+            }
+            if (removed.isEmpty()) continue;
+            drop.accept(player, removed);
             found = true;
         }
         return found;

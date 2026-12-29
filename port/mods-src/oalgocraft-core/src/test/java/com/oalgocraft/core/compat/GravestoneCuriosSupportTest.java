@@ -159,4 +159,57 @@ final class GravestoneCuriosSupportTest {
         GravestoneCuriosSupport.clearPendingSnapshots();
         assertEquals(0, GravestoneCuriosSupport.pendingSnapshotCount());
     }
+
+    @Test
+    void gravestoneCuriosDataIsSynchronizedAndCodecRoundTripsConcurrently() throws Exception {
+        for (String name : List.of("put", "remove", "toEntryList")) {
+            boolean foundSync = false;
+            for (var m : GravestoneCuriosData.class.getDeclaredMethods()) {
+                if (m.getName().equals(name)) {
+                    assertTrue(
+                            java.lang.reflect.Modifier.isSynchronized(m.getModifiers()),
+                            "GravestoneCuriosData." + name + " must be synchronized");
+                    foundSync = true;
+                }
+            }
+            assertTrue(foundSync, "Missing method " + name);
+        }
+
+        GravestoneCuriosData data = new GravestoneCuriosData();
+        List<SlotHint> hints = List.of(new SlotHint("ring", 0, false, "mod:ring", 1));
+        java.util.UUID persistedId = java.util.UUID.randomUUID();
+        data.put(persistedId, hints);
+        var encoded = GravestoneCuriosData.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, data).getOrThrow();
+        GravestoneCuriosData decoded = GravestoneCuriosData.CODEC.parse(com.mojang.serialization.JsonOps.INSTANCE, encoded).getOrThrow();
+        assertEquals(hints, decoded.remove(persistedId));
+
+        java.util.concurrent.atomic.AtomicReference<Throwable> failure = new java.util.concurrent.atomic.AtomicReference<>();
+        Thread writer = new Thread(() -> {
+            try {
+                for (int i = 0; i < 400; i++) {
+                    java.util.UUID id = java.util.UUID.randomUUID();
+                    data.put(id, hints);
+                    if ((i & 1) == 0) {
+                        data.remove(id);
+                    }
+                }
+            } catch (Throwable t) {
+                failure.compareAndSet(null, t);
+            }
+        });
+        Thread saver = new Thread(() -> {
+            try {
+                for (int i = 0; i < 200; i++) {
+                    GravestoneCuriosData.CODEC.encodeStart(com.mojang.serialization.JsonOps.INSTANCE, data).getOrThrow();
+                }
+            } catch (Throwable t) {
+                failure.compareAndSet(null, t);
+            }
+        });
+        writer.start();
+        saver.start();
+        writer.join(5_000L);
+        saver.join(5_000L);
+        assertTrue(failure.get() == null, () -> "Concurrent save failed: " + failure.get());
+    }
 }

@@ -76,11 +76,12 @@ public final class StructureGate {
         Identifier id = registry.getKey(structure);
         if (id == null) {
             r = new AgeRules.Resolution(rules.structures().fallbackAge(), AgeRules.Source.FALLBACK, null);
+        } else if (!rules.structures().usesTags()) {
+            r = rules.structures().resolve(id.toString(), List.of());
         } else {
-            Collection<String> tags = rules.structures().usesTags()
-                    ? registry.get(registry.getId(structure)).map(h -> h.tags().map(t -> t.location().toString()).toList()).orElse(List.of())
-                    : List.of();
-            r = rules.structures().resolve(id.toString(), tags);
+            r = rules.structures().resolve(id.toString(), () -> registry.get(registry.getId(structure))
+                    .map(h -> h.tags().map(t -> t.location().toString()).toList())
+                    .orElse(List.of()));
         }
         synchronized (StructureGate.class) {
             if (cacheRules == rules && cacheRegistry == registry) {

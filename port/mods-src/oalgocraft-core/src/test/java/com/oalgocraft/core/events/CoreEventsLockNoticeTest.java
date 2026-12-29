@@ -219,6 +219,23 @@ final class CoreEventsLockNoticeTest {
         assertEquals(0, AgeLock.requiredAge(null, Items.AIR));
     }
 
+    @Test
+    void structureNoticeCooldownWorksAtTimestampZeroAndClearsProperly() {
+        StructureGateEvents.clearAllNoticeState();
+        try {
+            UUID alice = UUID.randomUUID();
+            assertFalse(StructureGateEvents.shouldSendStructureNotice(null, 0L));
+            assertTrue(StructureGateEvents.shouldSendStructureNotice(alice, 0L));
+            assertFalse(StructureGateEvents.shouldSendStructureNotice(alice, 1_999L * MS));
+            assertTrue(StructureGateEvents.shouldSendStructureNotice(alice, 2_000L * MS));
+
+            StructureGateEvents.clearNoticeState(alice);
+            assertTrue(StructureGateEvents.shouldSendStructureNotice(alice, 2_050L * MS));
+        } finally {
+            StructureGateEvents.clearAllNoticeState();
+        }
+    }
+
     private static Unsafe unsafe() throws Exception {
         Field f = Unsafe.class.getDeclaredField("theUnsafe");
         f.setAccessible(true);

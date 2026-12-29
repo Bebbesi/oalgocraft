@@ -97,4 +97,25 @@ class StructureRulesTest {
         assertTrue(java.lang.reflect.Modifier.isSynchronized(method.getModifiers()),
                 "StructureGate.clearCache must synchronize on StructureGate.class to avoid racing resolve()");
     }
+
+    @Test
+    void lazyTagSupplierSkippedWhenMatchedByIdOrPattern() {
+        java.util.concurrent.atomic.AtomicInteger calls = new java.util.concurrent.atomic.AtomicInteger();
+        assertEquals(AgeRules.Source.ID, r.resolve("minecraft:ancient_city", () -> {
+            calls.incrementAndGet();
+            return Set.of("c:dungeons");
+        }).source());
+        assertEquals(AgeRules.Source.PATTERN, r.resolve("aquamirae:pirate_ship", () -> {
+            calls.incrementAndGet();
+            return Set.of("c:dungeons");
+        }).source());
+        assertEquals(0, calls.get(), "Tag supplier must not be invoked when exact id or pattern matches");
+
+        AgeRules.Resolution tagRes = r.resolve("trek:dungeon", () -> {
+            calls.incrementAndGet();
+            return Set.of("c:dungeons");
+        });
+        assertEquals(AgeRules.Source.TAG, tagRes.source());
+        assertEquals(1, calls.get());
+    }
 }

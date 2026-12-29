@@ -138,26 +138,37 @@ public final class ContainerAgeLock {
         if (menu == null || player == null || slotId == -999 || slotId < 0 || slotId >= menu.slots.size()) {
             return false;
         }
+        ItemAges ages = RulesManager.forSide(player.level().isClientSide());
+        AgeRules rules = ages.rules();
+        if (player.isCreative() && rules.exemptCreative()) {
+            return false;
+        }
+        int playerAge = AgeLock.playerAge(player);
+        if (playerAge >= rules.maxAge()) {
+            return false;
+        }
         Slot target = menu.slots.get(slotId);
         ItemStack targetItem = target.getItem();
+        boolean slotLocked = !targetItem.isEmpty() && ages.age(targetItem) > playerAge;
         boolean equipmentSlot = isEquipmentSlot(target);
-        boolean outputSlot = !equipmentSlot && isOutputSlot(target);
-        boolean slotLocked = AgeLock.isLocked(player, targetItem);
-        boolean carriedLocked = AgeLock.isLocked(player, carried);
-
-        return shouldCancelClick(
-                slotId,
-                menu.slots.size(),
-                button,
-                clickType,
-                equipmentSlot,
-                outputSlot,
-                slotLocked,
-                carriedLocked,
-                btn -> isSwapSourceLocked(player, btn),
-                () -> hasMatchingLockedOutputSlot(menu.slots, player, carried),
-                () -> hasCompatibleEmptyEquipmentSlot(menu.slots, targetItem)
-        );
+        if (!equipmentSlot && slotLocked && isOutputSlot(target)) {
+            return true;
+        }
+        boolean carriedLocked = carried != null && !carried.isEmpty() && ages.age(carried) > playerAge;
+        if (clickType == ContainerInput.PICKUP_ALL
+                && carriedLocked
+                && hasMatchingLockedOutputSlot(menu.slots, ages, playerAge, carried)) {
+            return true;
+        }
+        if (equipmentSlot) {
+            if (clickType == ContainerInput.SWAP) {
+                return isSwapSourceLocked(player, ages, playerAge, button);
+            }
+            return carriedLocked;
+        }
+        return clickType == ContainerInput.QUICK_MOVE
+                && slotLocked
+                && hasCompatibleEmptyEquipmentSlot(menu.slots, targetItem);
     }
 
     /**
@@ -197,26 +208,28 @@ public final class ContainerAgeLock {
         return false;
     }
 
-    private static boolean isSwapSourceLocked(Player player, int button) {
+    private static boolean isSwapSourceLocked(Player player, ItemAges ages, int playerAge, int button) {
         Inventory inventory = player.getInventory();
         if (button < 0 || button >= inventory.getContainerSize()) {
             return false;
         }
-        return AgeLock.isLocked(player, inventory.getItem(button));
+        ItemStack source = inventory.getItem(button);
+        return !source.isEmpty() && ages.age(source) > playerAge;
     }
 
-    private static boolean hasMatchingLockedOutputSlot(List<Slot> slots, Player player, ItemStack carried) {
+    private static boolean hasMatchingLockedOutputSlot(List<Slot> slots, ItemAges ages, int playerAge, ItemStack carried) {
         if (carried.isEmpty()) {
             return false;
         }
-        for (Slot slot : slots) {
+        for (int i = 0, n = slots.size(); i < n; i++) {
+            Slot slot = slots.get(i);
             if (!isOutputSlot(slot)) {
                 continue;
             }
             ItemStack item = slot.getItem();
             if (!item.isEmpty()
                     && ItemStack.isSameItemSameComponents(carried, item)
-                    && AgeLock.isLocked(player, item)) {
+                    && ages.age(item) > playerAge) {
                 return true;
             }
         }
@@ -227,7 +240,8 @@ public final class ContainerAgeLock {
         if (stack.isEmpty()) {
             return false;
         }
-        for (Slot slot : slots) {
+        for (int i = 0, n = slots.size(); i < n; i++) {
+            Slot slot = slots.get(i);
             if (!isEquipmentSlot(slot) || slot.hasItem() || !slot.isActive()) {
                 continue;
             }

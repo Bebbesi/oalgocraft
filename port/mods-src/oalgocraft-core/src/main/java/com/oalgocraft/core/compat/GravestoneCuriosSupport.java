@@ -19,6 +19,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.common.util.FakePlayer;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
@@ -42,7 +43,7 @@ public final class GravestoneCuriosSupport {
 
     private static void onLivingDeath(LivingDeathEvent event) {
         if (event.isCanceled()) return;
-        if (!(event.getEntity() instanceof ServerPlayer player) || player.isSpectator()) return;
+        if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer || player.isSpectator()) return;
         List<CurioSlotSnapshot> snap = CuriosCompat.snapshotEquipped(player);
         if (snap.isEmpty()) {
             PENDING_DEATH_CURIOS.remove(player.getUUID());
@@ -94,7 +95,7 @@ public final class GravestoneCuriosSupport {
     public static void onGravestoneDeathStored(
             ServerPlayer player, UUID deathId, NonNullList<ItemStack> additionalItems
     ) {
-        if (player == null) return;
+        if (player == null || player instanceof FakePlayer) return;
         List<SlotHint> snapshot = PENDING_DEATH_CURIOS.remove(player.getUUID());
         if (snapshot == null || snapshot.isEmpty() || deathId == null || additionalItems == null || additionalItems.isEmpty()) {
             return;
@@ -123,7 +124,9 @@ public final class GravestoneCuriosSupport {
     public static void restoreCuriosFromDeath(
             Player player, UUID deathId, NonNullList<ItemStack> graveAdditional
     ) {
-        if (!(player instanceof ServerPlayer serverPlayer) || serverPlayer.level().isClientSide()) return;
+        if (!(player instanceof ServerPlayer serverPlayer)
+                || serverPlayer instanceof FakePlayer
+                || serverPlayer.level().isClientSide()) return;
         GravestoneCuriosData data = GravestoneCuriosData.get(serverPlayer.level().getServer());
         List<SlotHint> savedHints = data != null ? data.remove(deathId) : List.of();
         if (graveAdditional == null || graveAdditional.isEmpty()) return;

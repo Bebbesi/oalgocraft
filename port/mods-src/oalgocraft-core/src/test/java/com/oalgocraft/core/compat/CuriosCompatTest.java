@@ -32,9 +32,15 @@ final class CuriosCompatTest {
     public static final class FakeDynamicStackHandler {
         final ItemStack[] slots;
         final boolean refuseExtract;
+        final boolean ignoreSet;
 
         FakeDynamicStackHandler(boolean refuseExtract, ItemStack... items) {
+            this(refuseExtract, false, items);
+        }
+
+        FakeDynamicStackHandler(boolean refuseExtract, boolean ignoreSet, ItemStack... items) {
             this.refuseExtract = refuseExtract;
+            this.ignoreSet = ignoreSet;
             this.slots = items;
         }
 
@@ -56,7 +62,9 @@ final class CuriosCompatTest {
         }
 
         public void setStackInSlot(int slot, ItemStack stack) {
-            slots[slot] = stack;
+            if (!ignoreSet) {
+                slots[slot] = stack;
+            }
         }
     }
 
@@ -96,6 +104,21 @@ final class CuriosCompatTest {
         assertEquals(1, dropped.size());
         assertTrue(dropped.get(0).is(Items.DIAMOND));
         assertTrue(handler.getStackInSlot(0).isEmpty(), "Locked stack must be cleared even when extractItem refuses");
+    }
+
+    @Test
+    void doesNotDuplicateItemWhenReadOnlyHandlerIgnoresSetStackInSlot() throws Throwable {
+        FakeDynamicStackHandler readOnly = new FakeDynamicStackHandler(
+                true,
+                true,
+                new ItemStack(Items.NETHER_STAR, 1)
+        );
+        List<ItemStack> dropped = new ArrayList<>();
+        boolean found = invokeEject(readOnly, stack -> true, dropped);
+
+        assertFalse(found, "Unchanged slot must not report an ejection");
+        assertTrue(dropped.isEmpty(), "Must not drop a copy when the slot refused to clear");
+        assertTrue(readOnly.getStackInSlot(0).is(Items.NETHER_STAR));
     }
 
     @Test

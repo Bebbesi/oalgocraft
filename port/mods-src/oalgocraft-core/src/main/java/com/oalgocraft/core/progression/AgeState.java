@@ -45,7 +45,7 @@ public final class AgeState {
         }
     }
 
-    public static void clearCache() {
+    public static synchronized void clearCache() {
         CACHE.clear();
         activeServer = null;
     }
@@ -72,6 +72,7 @@ public final class AgeState {
     public static int getAge(ServerPlayer player) {
         if (player == null || player instanceof FakePlayer) return MIN_AGE;
         MinecraftServer server = player.level().getServer();
+        if (server == null) return MIN_AGE;
         ensureServer(server);
         UUID playerId = player.getUUID();
         Integer cached = CACHE.get(playerId);
@@ -94,6 +95,7 @@ public final class AgeState {
     public static void restoreLostScore(ServerPlayer player) {
         if (player == null || player instanceof FakePlayer) return;
         MinecraftServer server = player.level().getServer();
+        if (server == null) return;
         Integer cached = CACHE.get(player.getUUID());
         if (cached == null || server != activeServer) return;
         ScoreAccess score = server.getScoreboard().getOrCreatePlayerScore(player, ensureObjective(server));
@@ -103,6 +105,7 @@ public final class AgeState {
     public static int setAge(ServerPlayer player, int requestedAge, boolean announce) {
         if (player == null || player instanceof FakePlayer) return MIN_AGE;
         MinecraftServer server = player.level().getServer();
+        if (server == null) return MIN_AGE;
         ensureServer(server);
         int age = Math.max(MIN_AGE, Math.min(MAX_AGE, requestedAge));
         server.getScoreboard().getOrCreatePlayerScore(player, ensureObjective(server)).set(age);

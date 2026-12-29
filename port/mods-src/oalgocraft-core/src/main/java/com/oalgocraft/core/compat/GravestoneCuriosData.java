@@ -70,7 +70,7 @@ public final class GravestoneCuriosData extends SavedData {
         return data;
     }
 
-    private List<DeathEntry> toEntryList() {
+    private synchronized List<DeathEntry> toEntryList() {
         List<DeathEntry> out = new ArrayList<>(byDeathId.size());
         for (Map.Entry<UUID, List<SlotHint>> e : byDeathId.entrySet()) {
             out.add(new DeathEntry(e.getKey().toString(), e.getValue()));
@@ -85,7 +85,7 @@ public final class GravestoneCuriosData extends SavedData {
         return overworld.getDataStorage().computeIfAbsent(TYPE);
     }
 
-    public void put(UUID deathId, List<SlotHint> hints) {
+    public synchronized void put(UUID deathId, List<SlotHint> hints) {
         if (deathId == null || hints == null || hints.isEmpty()) return;
         byDeathId.remove(deathId);
         byDeathId.put(deathId, List.copyOf(hints));
@@ -98,7 +98,7 @@ public final class GravestoneCuriosData extends SavedData {
         setDirty();
     }
 
-    public List<SlotHint> remove(UUID deathId) {
+    public synchronized List<SlotHint> remove(UUID deathId) {
         if (deathId == null) return List.of();
         List<SlotHint> removed = byDeathId.remove(deathId);
         if (removed != null) {
@@ -106,5 +106,9 @@ public final class GravestoneCuriosData extends SavedData {
             return removed;
         }
         return List.of();
+    }
+
+    public synchronized int size() {
+        return byDeathId.size();
     }
 }

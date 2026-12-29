@@ -24,6 +24,8 @@ final class StaleServerReferencesTest {
         private static final Map<Object, String> SOURCES = new HashMap<>();
         private static final ThreadLocal<String> PACKET_PLAYER = new ThreadLocal<>();
         private static Object fakePlayer;
+        private static Map<Object, String> nullMap;
+        private static ThreadLocal<String> nullThreadLocal;
     }
 
     private static final Object STOPPED = "stopped level";
@@ -79,6 +81,19 @@ final class StaleServerReferencesTest {
         release(List.of(), new Target("not.installed.Mod", "FIELD", Cleanup.CLEAR_MAP),
                 target("renamedField", Cleanup.CLEAR_MAP),
                 target("fakePlayer", Cleanup.CLEAR_MAP),
+                target("BY_LEVEL", Cleanup.REMOVE_STOPPED_LEVELS));
+        assertEquals(Set.of(RUNNING), LeakyMod.BY_LEVEL.keySet());
+    }
+
+    @Test
+    void skipsNullStaticFieldsAndShuttingDownNetworkExecutorsCleanly() throws Exception {
+        DefaultEventExecutorGroup threads = new DefaultEventExecutorGroup(1);
+        threads.shutdownGracefully().sync();
+        release(threads,
+                target("nullMap", Cleanup.REMOVE_STOPPED_LEVELS),
+                target("nullMap", Cleanup.CLEAR_MAP),
+                target("nullThreadLocal", Cleanup.REMOVE_FROM_NETWORK_THREADS),
+                target("PACKET_PLAYER", Cleanup.REMOVE_FROM_NETWORK_THREADS),
                 target("BY_LEVEL", Cleanup.REMOVE_STOPPED_LEVELS));
         assertEquals(Set.of(RUNNING), LeakyMod.BY_LEVEL.keySet());
     }
