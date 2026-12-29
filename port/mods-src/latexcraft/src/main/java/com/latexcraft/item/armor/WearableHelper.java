@@ -3,12 +3,12 @@ package com.latexcraft.item.armor;
 import com.latexcraft.ModDataComponents;
 import com.latexcraft.ModIds;
 import com.latexcraft.compat.curios.CuriosCompat;
+import com.latexcraft.leash.LatexCollarItem;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.core.component.DataComponents;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.Item;
@@ -46,6 +46,21 @@ public final class WearableHelper {
 
     /** Minimum remaining lightning/shock damage multiplier even with stacked insulation. */
     public static final float MIN_LIGHTNING_DAMAGE_MULTIPLIER = 0.15f;
+
+    // Reusable hot-path predicates (zero per-tick lambda allocations for Curios queries)
+    static final Predicate<ItemStack> IS_LATEX_WEARABLE = WearableHelper::isLatexCraftWearable;
+    private static final Predicate<ItemStack> IS_GOO_IMMUNE = WearableHelper::isGooImmuneStack;
+    private static final Predicate<ItemStack> IS_GAS_MASK =
+            stack -> !stack.isEmpty() && stack.getItem() instanceof GasMaskItem;
+    private static final Predicate<ItemStack> IS_HARNESS =
+            stack -> !stack.isEmpty() && stack.getItem() instanceof LatexHarnessItem;
+    private static final Predicate<ItemStack> IS_GLOVES =
+            stack -> !stack.isEmpty() && stack.getItem() instanceof LatexGlovesItem;
+    private static final Predicate<ItemStack> IS_LATEX_BOOTS =
+            stack -> !stack.isEmpty() && stack.getItem() instanceof LatexBootsItem;
+    private static final Predicate<ItemStack> IS_LATEX_HEELS =
+            stack -> !stack.isEmpty() && stack.getItem() instanceof LatexHeelsItem;
+    private static final Predicate<ItemStack> IS_COLLAR = WearableHelper::isCollarStack;
 
     private WearableHelper() {}
 
@@ -130,7 +145,7 @@ public final class WearableHelper {
         if (isGooImmuneStack(entity.getItemBySlot(EquipmentSlot.FEET))) {
             return true;
         }
-        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_FEET, WearableHelper::isGooImmuneStack);
+        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_FEET, IS_GOO_IMMUNE);
     }
 
     /**
@@ -144,11 +159,7 @@ public final class WearableHelper {
         if (item instanceof LatexBootsItem || item instanceof LatexHeelsItem) {
             return true;
         }
-        if (item instanceof RubberSteelArmorItem rs && rs.getArmorType() == ArmorType.BOOTS) {
-            return true;
-        }
-        Identifier key = BuiltInRegistries.ITEM.getKey(item);
-        return ModIds.MOD_ID.equals(key.getNamespace()) && GOO_IMMUNE_ITEM_IDS.contains(key.getPath());
+        return item instanceof RubberSteelArmorItem rs && rs.getArmorType() == ArmorType.BOOTS;
     }
 
     /**
@@ -208,11 +219,7 @@ public final class WearableHelper {
         if (!head.isEmpty() && head.getItem() instanceof GasMaskItem) {
             return Optional.of(head);
         }
-        return CuriosCompat.findFirstCurioInSlot(
-                entity,
-                CuriosCompat.SLOT_HEAD,
-                stack -> !stack.isEmpty() && stack.getItem() instanceof GasMaskItem
-        );
+        return CuriosCompat.findFirstCurioInSlot(entity, CuriosCompat.SLOT_HEAD, IS_GAS_MASK);
     }
 
     public static boolean isWearingGasMask(LivingEntity entity) {
@@ -253,11 +260,7 @@ public final class WearableHelper {
         if (!chest.isEmpty() && chest.getItem() instanceof LatexHarnessItem) {
             return true;
         }
-        return CuriosCompat.hasCurioInSlot(
-                entity,
-                CuriosCompat.SLOT_BODY,
-                stack -> !stack.isEmpty() && stack.getItem() instanceof LatexHarnessItem
-        );
+        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_BODY, IS_HARNESS);
     }
 
     public static boolean isWearingGloves(LivingEntity entity) {
@@ -268,11 +271,7 @@ public final class WearableHelper {
         if (!offhand.isEmpty() && offhand.getItem() instanceof LatexGlovesItem) {
             return true;
         }
-        return CuriosCompat.hasCurioInSlot(
-                entity,
-                CuriosCompat.SLOT_HANDS,
-                stack -> !stack.isEmpty() && stack.getItem() instanceof LatexGlovesItem
-        );
+        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_HANDS, IS_GLOVES);
     }
 
     public static boolean isWearingLatexBoots(LivingEntity entity) {
@@ -283,11 +282,7 @@ public final class WearableHelper {
         if (!feet.isEmpty() && feet.getItem() instanceof LatexBootsItem) {
             return true;
         }
-        return CuriosCompat.hasCurioInSlot(
-                entity,
-                CuriosCompat.SLOT_FEET,
-                stack -> !stack.isEmpty() && stack.getItem() instanceof LatexBootsItem
-        );
+        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_FEET, IS_LATEX_BOOTS);
     }
 
     public static boolean isWearingLatexHeels(LivingEntity entity) {
@@ -298,17 +293,12 @@ public final class WearableHelper {
         if (!feet.isEmpty() && feet.getItem() instanceof LatexHeelsItem) {
             return true;
         }
-        return CuriosCompat.hasCurioInSlot(
-                entity,
-                CuriosCompat.SLOT_FEET,
-                stack -> !stack.isEmpty() && stack.getItem() instanceof LatexHeelsItem
-        );
+        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_FEET, IS_LATEX_HEELS);
     }
 
     /**
      * Checks whether {@code entity} is wearing a {@code latex_collar} or {@code reinforced_collar}
-     * in Curios {@code necklace}, armor {@code HEAD}, or offhand fallback without hard-coupling to
-     * {@code com.latexcraft.leash}.
+     * in Curios {@code necklace}, armor {@code HEAD}, or offhand fallback.
      */
     public static boolean isWearingCollar(LivingEntity entity) {
         if (entity == null) {
@@ -318,15 +308,11 @@ public final class WearableHelper {
                 || isCollarStack(entity.getItemBySlot(EquipmentSlot.OFFHAND))) {
             return true;
         }
-        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_NECKLACE, WearableHelper::isCollarStack);
+        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_NECKLACE, IS_COLLAR);
     }
 
     public static boolean isCollarStack(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return false;
-        }
-        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return ModIds.MOD_ID.equals(key.getNamespace()) && COLLAR_ITEM_IDS.contains(key.getPath());
+        return stack != null && !stack.isEmpty() && stack.getItem() instanceof LatexCollarItem;
     }
 
     /**

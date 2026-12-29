@@ -2,8 +2,10 @@ package com.latexcraft.item.armor;
 
 import com.latexcraft.ModIds;
 import com.latexcraft.ModSounds;
+import com.latexcraft.compat.curios.CuriosCompat;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -47,6 +49,9 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
 public final class WearableEvents {
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
     private static final Map<UUID, TickCooldownState> ENTITY_STATE = new ConcurrentHashMap<>();
+    /** Tracks entities currently carrying transient catsuit/harness attribute modifiers so unequipping
+     *  the last LatexCraft piece strips them cleanly without per-tick attribute lookups on bare entities. */
+    private static final Set<UUID> ENTITIES_WITH_MODIFIERS = ConcurrentHashMap.newKeySet();
 
     private WearableEvents() {}
 
@@ -71,11 +76,14 @@ public final class WearableEvents {
      */
     public static void clearState() {
         ENTITY_STATE.clear();
+        ENTITIES_WITH_MODIFIERS.clear();
     }
 
     private static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
         if (!event.getLevel().isClientSide()) {
-            ENTITY_STATE.remove(event.getEntity().getUUID());
+            UUID uuid = event.getEntity().getUUID();
+            ENTITY_STATE.remove(uuid);
+            ENTITIES_WITH_MODIFIERS.remove(uuid);
         }
     }
 
@@ -85,9 +93,17 @@ public final class WearableEvents {
             return;
         }
 
-        // Fast-path skip for ordinary mobs without any LatexCraft gear equipped
-        if (!(entity instanceof Player) && !WearableHelper.hasAnyLatexCraftArmor(entity)) {
-            return;
+        // Fast-path skip for mobs and players wearing no LatexCraft gear
+        boolean hasVanillaGear = WearableHelper.hasAnyLatexCraftArmor(entity);
+        if (!hasVanillaGear) {
+            boolean hasCurioGear = (entity instanceof Player)
+                    && CuriosCompat.hasAnyCurio(entity, WearableHelper.IS_LATEX_WEARABLE);
+            if (!hasCurioGear) {
+                if (!ENTITIES_WITH_MODIFIERS.isEmpty() && ENTITIES_WITH_MODIFIERS.remove(entity.getUUID())) {
+                    clearTransientModifiers(entity);
+                }
+                return;
+            }
         }
 
         Level level = entity.level();
@@ -97,6 +113,21 @@ public final class WearableEvents {
         tickCatsuitAndSynergies(entity, level, gameTime);
         tickBootsWaterSlide(entity);
         tickHeelsClick(entity, level, gameTime);
+    }
+
+    private static void clearTransientModifiers(LivingEntity entity) {
+        removeModifierIfPresent(entity, Attributes.MOVEMENT_SPEED, LatexCatsuitItem.PAIR_SPEED_MODIFIER_ID);
+        removeModifierIfPresent(entity, Attributes.JUMP_STRENGTH, LatexCatsuitItem.PAIR_JUMP_MODIFIER_ID);
+        removeModifierIfPresent(entity, Attributes.KNOCKBACK_RESISTANCE, LatexHarnessItem.COLLAR_SYNERGY_KB_ID);
+        removeModifierIfPresent(entity, Attributes.ARMOR_TOUGHNESS, LatexHarnessItem.COLLAR_SYNERGY_TOUGHNESS_ID);
+    }
+
+    private static void removeModifierIfPresent(
+            LivingEntity entity, Holder<Attribute> attribute, Identifier modifierId) {
+        AttributeInstance instance = entity.getAttribute(attribute);
+        if (instance != null && instance.hasModifier(modifierId)) {
+            instance.removeModifier(modifierId);
+        }
     }
 
     private static void tickGasMask(LivingEntity entity, Level level, long gameTime) {
@@ -225,6 +256,12 @@ public final class WearableEvents {
                 AttributeModifier.Operation.ADD_VALUE,
                 synergy
         );
+
+        if (hasPair || synergy) {
+            ENTITIES_WITH_MODIFIERS.add(entity.getUUID());
+        } else if (!ENTITIES_WITH_MODIFIERS.isEmpty()) {
+            ENTITIES_WITH_MODIFIERS.remove(entity.getUUID());
+        }
     }
 
     private static void tickBootsWaterSlide(LivingEntity entity) {

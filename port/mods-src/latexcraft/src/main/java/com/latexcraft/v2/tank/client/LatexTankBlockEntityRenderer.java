@@ -63,9 +63,10 @@ public class LatexTankBlockEntityRenderer
             ModelFeatureRenderer.@Nullable CrumblingOverlay breakProgress
     ) {
         BlockEntityRenderer.super.extractRenderState(blockEntity, state, partialTick, cameraPos, breakProgress);
+        LatexTankBlockEntity controller = blockEntity.getController();
         state.tier = blockEntity.getTier();
-        state.liquidType = blockEntity.getLiquidType();
-        state.fillRatio = blockEntity.getFillRatio();
+        state.liquidType = controller.getDirectLiquidType();
+        state.fillRatio = state.tier.fillRatio(controller.getDirectFillAmount());
         state.colorArgb = state.liquidType.argbColor();
 
         Level level = blockEntity.getLevel();

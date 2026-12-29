@@ -14,6 +14,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
@@ -79,20 +80,41 @@ public final class LatexTreeAuraHandler {
         int nearbyLogs = overheadLeaves > 0 ? countNearbyLogs(level, feetPos) : 0;
         boolean underCanopy = LatexTreeMath.isUnderLatexCanopy(overheadLeaves, nearbyLogs);
 
-        AuraProgressState state = PLAYER_AURA_STATE.computeIfAbsent(
-                serverPlayer.getUUID(), id -> new AuraProgressState()
-        );
+        UUID uuid = serverPlayer.getUUID();
+        AuraProgressState state = PLAYER_AURA_STATE.get(uuid);
+        if (!underCanopy) {
+            if (state == null) {
+                return;
+            }
+            state.auraTicks = LatexTreeMath.advanceAuraProgress(
+                    state.auraTicks,
+                    false,
+                    LatexTreeConstants.CANOPY_AURA_SCAN_INTERVAL_TICKS,
+                    LatexTreeConstants.CANOPY_AURA_REQUIRED_TICKS
+            );
+            if (state.auraTicks <= 0) {
+                PLAYER_AURA_STATE.remove(uuid);
+            } else {
+                state.ticksSinceLastPulse += LatexTreeConstants.CANOPY_AURA_SCAN_INTERVAL_TICKS;
+            }
+            return;
+        }
+
+        if (state == null) {
+            state = new AuraProgressState();
+            PLAYER_AURA_STATE.put(uuid, state);
+        }
 
         int previousTicks = state.auraTicks;
         state.auraTicks = LatexTreeMath.advanceAuraProgress(
                 state.auraTicks,
-                underCanopy,
+                true,
                 LatexTreeConstants.CANOPY_AURA_SCAN_INTERVAL_TICKS,
                 LatexTreeConstants.CANOPY_AURA_REQUIRED_TICKS
         );
 
         if (state.auraTicks <= 0) {
-            PLAYER_AURA_STATE.remove(serverPlayer.getUUID());
+            PLAYER_AURA_STATE.remove(uuid);
             return;
         }
 
@@ -177,17 +199,32 @@ public final class LatexTreeAuraHandler {
 
     /**
      * Checks a 3x3 column above {@code feetPos} (Y+2..Y+12) for {@code latex_tree_leaves}.
-     * Short-circuits on first match to keep scans O(1) in common canopy cases.
+     * Short-circuits columns under open sky via the O(1) {@code MOTION_BLOCKING} heightmap
+     * (which includes leaves) and returns on first leaf match.
      */
     private static int countOverheadLeaves(ServerLevel level, BlockPos feetPos) {
         Block leavesBlock = ModLatexTreeV2.LATEX_TREE_LEAVES.get();
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int dy = LatexTreeConstants.CANOPY_OVERHEAD_MIN_Y;
-                dy <= LatexTreeConstants.CANOPY_OVERHEAD_MAX_Y;
-                dy++) {
-            for (int dx = -1; dx <= 1; dx++) {
-                for (int dz = -1; dz <= 1; dz++) {
-                    cursor.set(feetPos.getX() + dx, feetPos.getY() + dy, feetPos.getZ() + dz);
+        int baseX = feetPos.getX();
+        int baseY = feetPos.getY();
+        int baseZ = feetPos.getZ();
+        int minY = baseY + LatexTreeConstants.CANOPY_OVERHEAD_MIN_Y;
+        int maxY = baseY + LatexTreeConstants.CANOPY_OVERHEAD_MAX_Y;
+        BlockPos.MutableBlockPos cursor = null;
+
+        for (int dx = -1; dx <= 1; dx++) {
+            int x = baseX + dx;
+            for (int dz = -1; dz <= 1; dz++) {
+                int z = baseZ + dz;
+                int highestBlockY = level.getHeight(Heightmap.Types.MOTION_BLOCKING, x, z) - 1;
+                if (highestBlockY < minY) {
+                    continue;
+                }
+                if (cursor == null) {
+                    cursor = new BlockPos.MutableBlockPos();
+                }
+                int scanMaxY = Math.min(maxY, highestBlockY);
+                for (int y = minY; y <= scanMaxY; y++) {
+                    cursor.set(x, y, z);
                     if (level.getBlockState(cursor).is(leavesBlock)) {
                         return 1;
                     }
