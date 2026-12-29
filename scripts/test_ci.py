@@ -911,9 +911,19 @@ class ValidatorHardeningTests(unittest.TestCase):
         root = Path(__file__).resolve().parent.parent
         compat = (root / "kubejs" / "server_scripts" / "v1053_compat.js").read_text(encoding="utf-8")
         # Cocoa cooking collision resolved while preserving original NuclearCraft recipe IDs
+        # and explicit MC 26.4 cookingtime fields (KubeJS smelting/smoking/campfireCooking shorthands omit cookingtime)
         self.assertIn(".id('nuclearcraftneohaul:roasted_cocoa_beans_smelting')", compat)
         self.assertIn(".id('nuclearcraftneohaul:roasted_cocoa_beans_smoking')", compat)
         self.assertIn(".id('nuclearcraftneohaul:roasted_cocoa_beans_campfire')", compat)
+        self.assertIn("type: 'minecraft:smelting'", compat)
+        self.assertIn("type: 'minecraft:smoking'", compat)
+        self.assertIn("type: 'minecraft:campfire_cooking'", compat)
+        self.assertIn("cookingtime: 200", compat)
+        self.assertIn("cookingtime: 100", compat)
+        self.assertIn("cookingtime: 300", compat)
+        self.assertNotIn("event.smelting(", compat)
+        self.assertNotIn("event.smoking(", compat)
+        self.assertNotIn("event.campfireCooking(", compat)
         # Custom NuclearCraft recipes re-authored to use #c:* tags (preventing unification softlocks)
         for rid in (
             "nuclearcraftneohaul:manufactory/graphite_dust",
