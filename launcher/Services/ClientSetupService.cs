@@ -1,3 +1,5 @@
+using System.Buffers;
+using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -431,7 +433,15 @@ public sealed class ClientSetupService : IDisposable
             }
             catch (OperationCanceledException)
             {
-                process.Kill(entireProcessTree: true);
+                try
+                {
+                    if (!process.HasExited)
+                        process.Kill(entireProcessTree: true);
+                }
+                catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+                {
+                }
+                ct.ThrowIfCancellationRequested();
                 throw new TimeoutException("Installing NeoForge took too long. Check your connection and press Play again.");
             }
         }
@@ -475,7 +485,22 @@ public sealed class ClientSetupService : IDisposable
         var all = AllowedArtifacts(_paths.MinecraftVersionJson).Concat(AllowedArtifacts(_paths.NeoForgeVersionJson))
             .GroupBy(a => a.Path, StringComparer.OrdinalIgnoreCase).Select(g => g.First()).ToList();
         progress.Report("Checking Minecraft libraries…");
-        var needed = await Task.Run(() => all.Where(a => NeedsDownload(LibraryPath(a), a.Size, a.Sha1, verify)).ToList(), ct);
+        var needed = await Task.Run(() =>
+        {
+            if (!verify)
+                return all.Where(a => NeedsDownload(LibraryPath(a), a.Size, a.Sha1, verify: false)).ToList();
+
+            var bag = new ConcurrentBag<Artifact>();
+            Parallel.ForEach(
+                all,
+                new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 8), CancellationToken = ct },
+                artifact =>
+                {
+                    if (NeedsDownload(LibraryPath(artifact), artifact.Size, artifact.Sha1, verify: true))
+                        bag.Add(artifact);
+                });
+            return bag.ToList();
+        }, ct);
         var done = 0;
         await Parallel.ForEachAsync(needed, new ParallelOptions { MaxDegreeOfParallelism = 6, CancellationToken = ct },
             async (artifact, token) =>
@@ -519,7 +544,7 @@ public sealed class ClientSetupService : IDisposable
                 var info = new FileInfo(target);
                 if (info.Exists && info.Length == o.Size)
                     continue;
-                var local = official is null ? null : new FileInfo(ObjectPath(Path.GetDirectoryName(official)!, o.Hash));
+                var local = official is null ? null : new FileInfo(Path.Combine(official, o.Hash[..2], o.Hash));
                 if (local is { Exists: true } && local.Length == o.Size)
                 {
                     Directory.CreateDirectory(Path.GetDirectoryName(target)!);
@@ -591,66 +616,73 @@ public sealed class ClientSetupService : IDisposable
     {
         Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
         var part = destination + ".part";
-        for (var attempt = 1; ; attempt++)
+        var buffer = ArrayPool<byte>.Shared.Rent(1 << 16);
+        try
         {
-            try
-            {
-                using var hash = IncrementalHash.CreateHash(sha256 is not null ? HashAlgorithmName.SHA256 : HashAlgorithmName.SHA1);
-                using (var response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
-                {
-                    response.EnsureSuccessStatusCode();
-                    var expected = size > 0 ? size : response.Content.Headers.ContentLength ?? 0;
-                    await using var source = await response.Content.ReadAsStreamAsync(ct);
-                    await using var target = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, true);
-                    var buffer = new byte[1 << 16];
-                    long total = 0, reported = 0;
-                    int read;
-                    if (label is not null)
-                        progress?.Report(label + "…");
-                    while ((read = await source.ReadAsync(buffer, ct)) > 0)
-                    {
-                        hash.AppendData(buffer, 0, read);
-                        await target.WriteAsync(buffer.AsMemory(0, read), ct);
-                        total += read;
-                        if (label is not null && expected > 0 && total - reported >= 1 << 20)
-                        {
-                            reported = total;
-                            progress?.Report($"{label}… {total * 100 / expected}%");
-                        }
-                    }
-                    if (size > 0 && total != size)
-                        throw new InvalidDataException($"{Path.GetFileName(destination)} arrived incomplete.");
-                }
-
-                var actual = Convert.ToHexString(hash.GetHashAndReset());
-                var want = sha256 ?? sha1;
-                if (!string.IsNullOrEmpty(want) && !actual.Equals(want, StringComparison.OrdinalIgnoreCase))
-                    throw new InvalidDataException($"{Path.GetFileName(destination)} did not match its checksum.");
-                File.Move(part, destination, overwrite: true);
-                return;
-            }
-            catch (Exception exception) when (attempt < 3 && !ct.IsCancellationRequested &&
-                                              exception is HttpRequestException or IOException or InvalidDataException)
-            {
-                await Task.Delay(1500 * attempt, ct);
-            }
-            catch (HttpRequestException exception)
-            {
-                throw new InvalidOperationException(
-                    $"{Path.GetFileName(destination)} could not be downloaded from {url.Host}. Check your internet " +
-                    "connection and press Play again.", exception);
-            }
-            finally
+            for (var attempt = 1; ; attempt++)
             {
                 try
                 {
-                    if (File.Exists(part))
-                        File.Delete(part);
+                    using var hash = IncrementalHash.CreateHash(sha256 is not null ? HashAlgorithmName.SHA256 : HashAlgorithmName.SHA1);
+                    using (var response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct))
+                    {
+                        response.EnsureSuccessStatusCode();
+                        var expected = size > 0 ? size : response.Content.Headers.ContentLength ?? 0;
+                        await using var source = await response.Content.ReadAsStreamAsync(ct);
+                        await using var target = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, true);
+                        long total = 0, reported = 0;
+                        int read;
+                        if (label is not null)
+                            progress?.Report(label + "…");
+                        while ((read = await source.ReadAsync(buffer.AsMemory(0, 1 << 16), ct)) > 0)
+                        {
+                            hash.AppendData(buffer, 0, read);
+                            await target.WriteAsync(buffer.AsMemory(0, read), ct);
+                            total += read;
+                            if (label is not null && expected > 0 && total - reported >= 1 << 20)
+                            {
+                                reported = total;
+                                progress?.Report($"{label}… {Math.Min(100, total * 100 / expected)}%");
+                            }
+                        }
+                        if (size > 0 && total != size)
+                            throw new InvalidDataException($"{Path.GetFileName(destination)} arrived incomplete.");
+                    }
+
+                    var actual = Convert.ToHexString(hash.GetHashAndReset());
+                    var want = sha256 ?? sha1;
+                    if (!string.IsNullOrEmpty(want) && !actual.Equals(want, StringComparison.OrdinalIgnoreCase))
+                        throw new InvalidDataException($"{Path.GetFileName(destination)} did not match its checksum.");
+                    File.Move(part, destination, overwrite: true);
+                    return;
                 }
-                catch (IOException)
+                catch (Exception exception) when (attempt < 3 && !ct.IsCancellationRequested &&
+                                                  exception is HttpRequestException or IOException or InvalidDataException)
                 {
+                    await Task.Delay(1500 * attempt, ct);
+                }
+                catch (HttpRequestException exception)
+                {
+                    throw new InvalidOperationException(
+                        $"{Path.GetFileName(destination)} could not be downloaded from {url.Host}. Check your internet " +
+                        "connection and press Play again.", exception);
+                }
+                finally
+                {
+                    try
+                    {
+                        if (File.Exists(part))
+                            File.Delete(part);
+                    }
+                    catch (IOException)
+                    {
+                    }
                 }
             }
+        }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
         }
     }
 

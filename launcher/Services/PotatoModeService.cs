@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -94,7 +95,9 @@ public static class PotatoModeService
         "config/entityculling.json",
         "config/dynamic_fps.json",
         "config/fbxskins-client.toml",
+        "config/travelerstitles-neoforge-26_4.toml",
         "config/travelerstitles-neoforge-26_1.toml",
+        "config/travelerstitles-neoforge-1_21.toml",
         "config/jei/client/default/jei-client.ini",
     ];
 
@@ -154,7 +157,7 @@ public static class PotatoModeService
         @"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+\.[0-9]+", RegexOptions.Multiline | RegexOptions.Compiled);
 
     private static readonly Regex TomlDensityIntPattern = new(
-        @"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+(?=\s*$)", RegexOptions.Multiline | RegexOptions.Compiled);
+        @"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+(?=\s*(?:#.*)?$)", RegexOptions.Multiline | RegexOptions.Compiled);
 
     public static bool IsPotatoExcludedMod(string? fileName)
     {
@@ -182,7 +185,11 @@ public static class PotatoModeService
 
         var modsDirectory = Path.Combine(gameDirectory, "mods");
         if (Directory.Exists(modsDirectory))
+        {
             ApplyModsState(modsDirectory, potatoMode, log);
+            if (!potatoMode)
+                ShaderConflictGuard.MoveConflictingIrisToBackup(modsDirectory, log);
+        }
 
         ApplyConfigState(gameDirectory, potatoMode, log);
     }
@@ -211,6 +218,8 @@ public static class PotatoModeService
                 {
                     Directory.CreateDirectory(backupDir);
                     var destPath = Path.Combine(backupDir, fileName);
+                    ClearReadOnlyIfPresent(sourcePath);
+                    ClearReadOnlyIfPresent(destPath);
                     File.Move(sourcePath, destPath, overwrite: true);
                     moved.Add(fileName);
                 }
@@ -232,6 +241,7 @@ public static class PotatoModeService
                 try
                 {
                     var destPath = Path.Combine(modsDirectory, fileName);
+                    ClearReadOnlyIfPresent(backupPath);
                     if (!File.Exists(destPath))
                         File.Move(backupPath, destPath);
                     else
@@ -281,9 +291,11 @@ public static class PotatoModeService
             {
                 Directory.CreateDirectory(backupRoot);
                 var trackedCreated = LoadCreatedFiles(createdManifestPath);
+                var missingBefore = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
                 // Per-file backup ensures upgrading from an older Potato Mode snapshot still preserves newly
-                // managed config files before modifying them, and tracks files created from scratch so disabling
-                // Potato Mode removes them cleanly instead of leaving extreme potato values stuck on disk.
+                // managed config files before modifying them. Files that do not exist yet are checked AFTER
+                // applying overrides so only configs actually created from scratch by Potato Mode get added to
+                // .created-files (preventing later modpack/mod-generated configs from being deleted on restore).
                 foreach (var rel in BackedUpRelativeConfigs)
                 {
                     var src = Path.Combine(gameDirectory, rel.Replace('/', Path.DirectorySeparatorChar));
@@ -296,13 +308,13 @@ public static class PotatoModeService
                             continue;
                         Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
                         File.Copy(src, dst, overwrite: false);
+                        ClearReadOnlyIfPresent(dst);
                     }
                     else
                     {
-                        trackedCreated.Add(rel);
+                        missingBefore.Add(rel);
                     }
                 }
-                SaveCreatedFiles(createdManifestPath, trackedCreated);
                 if (!File.Exists(markerPath))
                     File.WriteAllText(markerPath, "3\n", new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
 
@@ -325,8 +337,21 @@ public static class PotatoModeService
                 RunOverride(writeLog, "entityculling.json", () => ApplyPotatoEntityCullingConfig(Path.Combine(gameDirectory, "config", "entityculling.json")));
                 RunOverride(writeLog, "dynamic_fps.json", () => ApplyPotatoDynamicFpsConfig(Path.Combine(gameDirectory, "config", "dynamic_fps.json")));
                 RunOverride(writeLog, "fbxskins-client.toml", () => ApplyPotatoFbxSkinsConfig(Path.Combine(gameDirectory, "config", "fbxskins-client.toml")));
-                RunOverride(writeLog, "travelerstitles", () => ApplyPotatoTravelersTitlesConfig(Path.Combine(gameDirectory, "config", "travelerstitles-neoforge-26_1.toml")));
+                RunOverride(writeLog, "travelerstitles", () =>
+                {
+                    ApplyPotatoTravelersTitlesConfig(Path.Combine(gameDirectory, "config", "travelerstitles-neoforge-26_4.toml"));
+                    ApplyPotatoTravelersTitlesConfig(Path.Combine(gameDirectory, "config", "travelerstitles-neoforge-26_1.toml"));
+                    ApplyPotatoTravelersTitlesConfig(Path.Combine(gameDirectory, "config", "travelerstitles-neoforge-1_21.toml"));
+                });
                 RunOverride(writeLog, "jei-client.ini", () => ApplyPotatoJeiClientConfig(Path.Combine(gameDirectory, "config", "jei", "client", "default", "jei-client.ini")));
+
+                foreach (var rel in missingBefore)
+                {
+                    var src = Path.Combine(gameDirectory, rel.Replace('/', Path.DirectorySeparatorChar));
+                    if (File.Exists(src) && !IsReparsePoint(src))
+                        trackedCreated.Add(rel);
+                }
+                SaveCreatedFiles(createdManifestPath, trackedCreated);
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or JsonException)
             {
@@ -335,6 +360,7 @@ public static class PotatoModeService
         }
         else if (File.Exists(markerPath))
         {
+            var allRestored = true;
             try
             {
                 var trackedCreated = LoadCreatedFiles(createdManifestPath);
@@ -342,20 +368,35 @@ public static class PotatoModeService
                 {
                     var backupFile = Path.Combine(backupRoot, rel.Replace('/', Path.DirectorySeparatorChar));
                     var targetFile = Path.Combine(gameDirectory, rel.Replace('/', Path.DirectorySeparatorChar));
-                    if (File.Exists(backupFile))
+                    try
                     {
-                        if (File.Exists(targetFile) && File.GetAttributes(targetFile).HasFlag(FileAttributes.ReparsePoint))
-                            continue;
-                        Directory.CreateDirectory(Path.GetDirectoryName(targetFile)!);
-                        File.Copy(backupFile, targetFile, overwrite: true);
+                        if (File.Exists(backupFile))
+                        {
+                            if (File.Exists(targetFile) && File.GetAttributes(targetFile).HasFlag(FileAttributes.ReparsePoint))
+                                continue;
+                            Directory.CreateDirectory(Path.GetDirectoryName(targetFile)!);
+                            ClearReadOnlyIfPresent(targetFile);
+                            File.Copy(backupFile, targetFile, overwrite: true);
+                        }
+                        else if (trackedCreated.Contains(rel) && File.Exists(targetFile) && !IsReparsePoint(targetFile))
+                        {
+                            ClearReadOnlyIfPresent(targetFile);
+                            File.Delete(targetFile);
+                        }
                     }
-                    else if (trackedCreated.Contains(rel) && File.Exists(targetFile) && !IsReparsePoint(targetFile))
+                    catch (Exception fileEx) when (fileEx is IOException or UnauthorizedAccessException)
                     {
-                        File.Delete(targetFile);
+                        allRestored = false;
+                        writeLog($"PotatoMode: could not restore '{rel}': {fileEx.Message}");
                     }
                 }
-                Directory.Delete(backupRoot, recursive: true);
-                writeLog("PotatoMode: restored original video/config files.");
+                if (allRestored)
+                {
+                    foreach (var file in Directory.EnumerateFiles(backupRoot, "*", SearchOption.AllDirectories))
+                        ClearReadOnlyIfPresent(file);
+                    Directory.Delete(backupRoot, recursive: true);
+                    writeLog("PotatoMode: restored original video/config files.");
+                }
             }
             catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
             {
@@ -534,7 +575,7 @@ public static class PotatoModeService
         var text = File.ReadAllText(path);
         text = SetTomlValue(text, "disableParticles", "true");
         text = SetTomlValue(text, "maxParticlesPerSheet", "0");
-        text = SetTomlValue(text, "particleRenderDistanceMultiplier", "0.0");
+        text = SetTomlValue(text, "particleRenderDistanceMultiplier", "0.1");
         text = SetTomlValue(text, "asynchronousTicking", "false");
         text = SetTomlValue(text, "reduceAllChance", "1.0");
         text = SetTomlValue(text, "reduceDecreasedChance", "1.0");
@@ -760,14 +801,29 @@ public static class PotatoModeService
 
         var text = File.ReadAllText(path);
         text = SetIniValue(text, "hideIngredientsWhenNotSearching", "true");
-        text = SetIniValue(text, "maxRows", "8");
-        text = SetIniValue(text, "maxColumns", "6");
+        // Clamp maxRows to [1, 6] (JEI 26.4 [lookups].maxRows is bounded to [1, 7], while [ingredientList]/
+        // [bookmarkList] are [1, 100]; preserving values already <= 6 also avoids inflating [lookups].maxRows = 2).
+        text = ClampIniInt(text, "maxRows", 1, 6);
+        text = ClampIniInt(text, "maxColumns", 2, 6);
         text = SetIniValue(text, "smoothScrollingEnabled", "false");
         text = SetIniValue(text, "bookmarkTooltipPreview", "false");
         text = SetIniValue(text, "recipeSortingCraftable", "false");
         text = SetIniValue(text, "searchModAliases", "false");
         text = SetIniValue(text, "searchIngredientAliases", "false");
         WriteAtomicUtf8(path, text);
+    }
+
+    private static string ClampIniInt(string text, string key, int minValue, int maxValue)
+    {
+        var pattern = $@"^(\s*{Regex.Escape(key)}\s*=\s*)([^\r\n]*)";
+        return Regex.Replace(text, pattern, match =>
+        {
+            var raw = match.Groups[2].Value.Trim();
+            var clamped = int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var current)
+                ? Math.Clamp(current, minValue, maxValue)
+                : maxValue;
+            return match.Groups[1].Value + clamped.ToString(CultureInfo.InvariantCulture);
+        }, RegexOptions.Multiline);
     }
 
     private static string SetTomlValue(string text, string key, string value)
@@ -856,10 +912,11 @@ public static class PotatoModeService
     private static void WriteAtomicUtf8(string path, string content)
     {
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
-        var temp = path + ".tmp";
+        var temp = $"{path}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
         try
         {
             File.WriteAllText(temp, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+            ClearReadOnlyIfPresent(path);
             File.Move(temp, path, overwrite: true);
         }
         catch
@@ -873,6 +930,21 @@ public static class PotatoModeService
             {
             }
             throw;
+        }
+    }
+
+    private static void ClearReadOnlyIfPresent(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+                return;
+            var attrs = File.GetAttributes(path);
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint) && attrs.HasFlag(FileAttributes.ReadOnly))
+                File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
         }
     }
 }

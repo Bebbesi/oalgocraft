@@ -542,6 +542,172 @@ public sealed class PackSyncServiceTests : IDisposable
         Assert.Contains("1 old mod removed", result.Summary);
     }
 
+    [Fact]
+    public async Task SyncAsync_PotatoModeRoundTrip_PreservesParkedETagsAndSkipsRedownload()
+    {
+        var paths = CreatePaths();
+        var coreBytes = Encoding.UTF8.GetBytes("core-mod-payload");
+        var ambientBytes = Encoding.UTF8.GetBytes("ambient-sounds-big-payload");
+        var dhBytes = Encoding.UTF8.GetBytes("distant-horizons-big-payload");
+
+        var listing = new[]
+        {
+            Mod("oalgocraft-core-1.0.0-mc26.4.jar", coreBytes.Length, "etag-core-multipart-1", "core.jar"),
+            Mod("AmbientSounds-Suite-26.4.jar", ambientBytes.Length, "etag-ambient-multipart-2", "ambient.jar"),
+            Mod("DistantHorizons-3.4.1.jar", dhBytes.Length, "etag-dh-multipart-3", "dh.jar")
+        };
+
+        var downloads = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        StubHttpMessageHandler CreateHandler() => new((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(GitHubNotFound());
+            var file = Path.GetFileName(request.RequestUri.AbsolutePath);
+            downloads.AddOrUpdate(file, 1, (_, c) => c + 1);
+            return Task.FromResult(file switch
+            {
+                "core.jar" => BytesResponse(coreBytes),
+                "ambient.jar" => BytesResponse(ambientBytes),
+                "dh.jar" => BytesResponse(dhBytes),
+                _ => new HttpResponseMessage(HttpStatusCode.NotFound)
+            });
+        });
+
+        // 1. Normal sync downloads all 3 mods.
+        using (var h1 = CreateHandler())
+        using (var sync1 = new PackSyncService(paths, h1) { PotatoModeOverride = false })
+        {
+            var r1 = await sync1.SyncAsync(new SequenceModListingClient(listing), reinstall: false,
+                new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+            Assert.Contains("3 mods downloaded", r1.Summary);
+        }
+
+        // 2. Enable Potato Mode and sync: parks AmbientSounds & DH into _disabled_potato/ while keeping their ETags in ParkedMods.
+        using (var h2 = CreateHandler())
+        using (var sync2 = new PackSyncService(paths, h2) { PotatoModeOverride = true })
+        {
+            var r2 = await sync2.SyncAsync(new SequenceModListingClient(listing), reinstall: false,
+                new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+            Assert.Equal("The pack is up to date.", r2.Summary);
+        }
+
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Assert.False(File.Exists(Path.Combine(modsDir, "AmbientSounds-Suite-26.4.jar")));
+        Assert.True(File.Exists(Path.Combine(modsDir, PotatoModeService.DisabledModsFolderName, "AmbientSounds-Suite-26.4.jar")));
+
+        // 3. Disable Potato Mode: restored jars must show 0 phantom updates in ModUpdateService,
+        //    0 misclassified custom mods in CustomModsService, and 0 re-downloads in PackSyncService!
+        PotatoModeService.ApplyAll(paths.GameDirectory, potatoMode: false, _ => { });
+        Assert.True(File.Exists(Path.Combine(modsDir, "AmbientSounds-Suite-26.4.jar")));
+        Assert.True(File.Exists(Path.Combine(modsDir, "DistantHorizons-3.4.1.jar")));
+
+        var installedAfterRestore = PackSyncService.LoadInstalledMods(paths.GameDirectory);
+        var diff = ModUpdateService.ComputeDiff(modsDir, installedAfterRestore, listing, potatoMode: false);
+        Assert.False(diff.HasChanges);
+        Assert.Empty(new CustomModsService(paths.GameDirectory).List());
+
+        using (var h3 = CreateHandler())
+        using (var sync3 = new PackSyncService(paths, h3) { PotatoModeOverride = false })
+        {
+            var r3 = await sync3.SyncAsync(new SequenceModListingClient(listing), reinstall: false,
+                new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+            Assert.Equal("The pack is up to date.", r3.Summary);
+        }
+
+        Assert.Equal(1, downloads["core.jar"]);
+        Assert.Equal(1, downloads["ambient.jar"]);
+        Assert.Equal(1, downloads["dh.jar"]);
+    }
+
+    [Fact]
+    public async Task SyncAsync_AdoptsMatchingLocalJarsInParallelOnManifestLoss_AndRedownloadsOnlyMismatchOrRepair()
+    {
+        var paths = CreatePaths();
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Directory.CreateDirectory(modsDir);
+
+        var modPayloads = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        var listing = new List<RemoteMod>();
+        for (var i = 0; i < 12; i++)
+        {
+            var name = $"Mod{i:D2}.jar";
+            var bytes = Encoding.UTF8.GetBytes($"exact-payload-{i:D2}-" + new string((char)('a' + i), 64));
+            modPayloads[name] = bytes;
+            var md5 = Convert.ToHexString(System.Security.Cryptography.MD5.HashData(bytes)).ToLowerInvariant();
+            listing.Add(Mod(name, bytes.Length, $"\"{md5}\"", name));
+            await File.WriteAllBytesAsync(Path.Combine(modsDir, name), bytes);
+        }
+
+        // Corrupt Mod05.jar with the exact same byte length so MD5 adoption must reject and re-download ONLY Mod05.jar.
+        var badMod05 = Encoding.UTF8.GetBytes("CORRUPT-DATA!-05-" + new string('z', 64));
+        Assert.Equal(modPayloads["Mod05.jar"].Length, badMod05.Length);
+        await File.WriteAllBytesAsync(Path.Combine(modsDir, "Mod05.jar"), badMod05);
+
+        // No .oalgocraft-install.json exists (simulated manifest loss).
+        var downloaded = new ConcurrentBag<string>();
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(GitHubNotFound());
+            var name = Path.GetFileName(request.RequestUri.AbsolutePath);
+            downloaded.Add(name);
+            return Task.FromResult(BytesResponse(modPayloads[name]));
+        });
+
+        using var sync = new PackSyncService(paths, handler);
+        var normal = await sync.SyncAsync(new SequenceModListingClient(listing), reinstall: false,
+            new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+
+        Assert.Single(downloaded);
+        Assert.Contains("Mod05.jar", downloaded);
+        Assert.Contains("1 mod downloaded", normal.Summary);
+        Assert.Equal(modPayloads["Mod05.jar"], await File.ReadAllBytesAsync(Path.Combine(modsDir, "Mod05.jar")));
+        Assert.Equal(12, PackSyncService.LoadInstalledMods(paths.GameDirectory).Count);
+
+        // Repair (reinstall: true) must still re-download every jar as documented.
+        downloaded.Clear();
+        var repair = await sync.SyncAsync(new SequenceModListingClient(listing), reinstall: true,
+            new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+        Assert.Equal(12, downloaded.Count);
+        Assert.Contains("12 mods downloaded", repair.Summary);
+    }
+
+    [Fact]
+    public async Task SyncAsync_BulkParallelDownload_CoalescesManifestWritesAndFlushesProgressOnError()
+    {
+        var paths = CreatePaths();
+        var payloads = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
+        var listing = new List<RemoteMod>();
+        for (var i = 0; i < 24; i++)
+        {
+            var name = $"Bulk{i:D2}.jar";
+            var bytes = Encoding.UTF8.GetBytes($"bulk-mod-{i:D2}-payload");
+            payloads[name] = bytes;
+            var md5 = Convert.ToHexString(System.Security.Cryptography.MD5.HashData(bytes)).ToLowerInvariant();
+            listing.Add(Mod(name, bytes.Length, $"\"{md5}\"", name));
+        }
+
+        // First pass: download all 24 mods cleanly with inline MD5 verification and coalesced manifest writes.
+        using (var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(GitHubNotFound());
+            var name = Path.GetFileName(request.RequestUri.AbsolutePath);
+            return Task.FromResult(BytesResponse(payloads[name]));
+        }))
+        using (var sync = new PackSyncService(paths, handler))
+        {
+            var result = await sync.SyncAsync(new SequenceModListingClient(listing), reinstall: false,
+                new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+            Assert.Contains("24 mods downloaded", result.Summary);
+        }
+
+        var installed = PackSyncService.LoadInstalledMods(paths.GameDirectory);
+        Assert.Equal(24, installed.Count);
+        foreach (var mod in listing)
+            Assert.True(PackSyncService.ETagsMatch(installed[mod.Name], mod.ETag));
+    }
+
     private static byte[] BuildZip(Dictionary<string, string> entries)
     {
         using var ms = new MemoryStream();

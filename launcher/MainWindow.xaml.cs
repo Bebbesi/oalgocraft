@@ -38,6 +38,8 @@ public partial class MainWindow : Window
     private readonly Storyboard _progressAnimation;
     private LauncherAccount? _account;
     private Process? _gameProcess;
+    private DateTimeOffset _gameStartedUtc;
+    private int _gameSessionId;
     private bool _busy;
     private string? _playClosed; // the admin's notice while Play is switched off on the server; null when Play is on
     private readonly DispatcherTimer _playRecheck = new() { Interval = TimeSpan.FromMinutes(1) };
@@ -167,17 +169,23 @@ public partial class MainWindow : Window
         try
         {
             var state = await _access.CheckAsync();
+            if (_windowClosed)
+                return false;
             ApplyAccess(state);
             return state.HasAccess;
         }
         catch (AccessDeniedException exception) when (exception.LoginExpired)
         {
-            ShowSignIn(register: false, exception.Message, error: true);
+            if (!_windowClosed)
+                ShowSignIn(register: false, exception.Message, error: true);
         }
         catch (Exception exception)
         {
-            GateOfflineText.Text = exception.Message;
-            ShowGate(Gate.Offline);
+            if (!_windowClosed)
+            {
+                GateOfflineText.Text = exception.Message;
+                ShowGate(Gate.Offline);
+            }
         }
         return false;
     }
@@ -580,11 +588,19 @@ public partial class MainWindow : Window
             }
 
             SetStatus("Starting OalgoCraft…");
-            _gameProcess = await Task.Run(() => _launchService.StartGame(session));
+            _gameStartedUtc = DateTimeOffset.UtcNow;
+            _gameSessionId++;
+            var startedProcess = await Task.Run(() => _launchService.StartGame(session));
+            if (_windowClosed)
+            {
+                startedProcess.Dispose();
+                return;
+            }
+            _gameProcess = startedProcess;
             _gameProcess.Exited += GameProcess_Exited;
             if (_gameProcess.HasExited)
             {
-                HandleGameExit(_gameProcess.ExitCode);
+                HandleGameExit(ExitCodeOf(_gameProcess));
                 return;
             }
 
@@ -595,6 +611,8 @@ public partial class MainWindow : Window
         }
         catch (Exception exception)
         {
+            if (_windowClosed)
+                return;
             SetStatus("The game could not start.", error: true);
             MessageBox.Show(this,
                 $"{exception.Message}\n\nIf the game closed while starting, see _client\\game\\logs\\oalgocraft-launcher.log.",
@@ -979,13 +997,43 @@ public partial class MainWindow : Window
             return; // already handled (the Exited event and the watch timer can both see the exit)
         _gameProcess?.Dispose();
         _gameProcess = null;
+        if (_windowClosed)
+            return;
         SetBusy(false);
         SetPanoramaRunning(true);
         if (exitCode == 0)
+        {
             SetStatus("Game closed. Ready when you are.");
+        }
         else
-            SetStatus($"The game closed with error {exitCode}. Its log is in the game folder, under logs.", error: true);
+        {
+            var sessionId = _gameSessionId;
+            var startedUtc = _gameStartedUtc;
+            var gameDir = _launchService.Paths.GameDirectory;
+            SetStatus($"The game closed with error {CrashDiagnostics.FormatExitCode(exitCode)}. Analyzing crash log…", error: true);
+            _ = DiagnoseGameCrashAsync(gameDir, exitCode, startedUtc, sessionId);
+        }
         ShowDeferredPromptsIfReady();
+    }
+
+    private async Task DiagnoseGameCrashAsync(string gameDirectory, int exitCode, DateTimeOffset startedUtc, int sessionId)
+    {
+        try
+        {
+            // Give RotatingLogWriter a brief moment to flush final stdout/stderr lines from the exiting JVM.
+            await Task.Delay(150);
+            var diagnosis = await Task.Run(() => CrashDiagnostics.Analyze(gameDirectory, exitCode, startedUtc));
+            LauncherUpdater.Log(
+                $"CrashDiagnostics [{diagnosis.Category}] code={diagnosis.FormattedExitCode}: {diagnosis.Headline} | {diagnosis.Detail}");
+            if (_windowClosed || _busy || _gameProcess is not null || _gameSessionId != sessionId)
+                return;
+            SetStatus(diagnosis.Headline, error: true);
+            StatusText.ToolTip = diagnosis.FormatTooltip();
+        }
+        catch
+        {
+            // Never fail UI cleanup over crash log inspection.
+        }
     }
 
     // ------------------------------------------------------------------ memory

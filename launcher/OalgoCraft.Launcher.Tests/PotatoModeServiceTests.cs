@@ -149,7 +149,10 @@ public sealed class PotatoModeServiceTests : IDisposable
         const string origMoreCulling = "leavesCullingMode = \"DEFAULT\"\nleavesCullingAmount = 2\npaintingCulling = false\n";
         File.WriteAllText(Path.Combine(cfgDir, "moreculling.toml"), origMoreCulling);
 
-        const string origJei = "hideIngredientsWhenNotSearching = false\nmaxRows = 16\nmaxColumns = 9\nsmoothScrollingEnabled = true\n";
+        const string origJei =
+            "[ingredientList]\n\tmaxRows = 16\n\tmaxColumns = 9\n\thideIngredientsWhenNotSearching = false\n" +
+            "[input]\n\tsmoothScrollingEnabled = true\n" +
+            "[lookups]\n\tmaxRows = 2\n\tmaxColumns = 9\n";
         File.WriteAllText(Path.Combine(cfgDir, "jei", "client", "default", "jei-client.ini"), origJei);
 
         const string origSodium = "{\"performance\":{\"chunk_builder_threads\":4,\"quad_splitting_mode\":\"SAFE\"}}\n";
@@ -183,8 +186,10 @@ public sealed class PotatoModeServiceTests : IDisposable
 
         Assert.Contains("backend = \"flywheel:off\"", File.ReadAllText(Path.Combine(cfgDir, "flywheel-client.toml")));
         Assert.Contains("enabled=false", File.ReadAllText(Path.Combine(cfgDir, "sound_physics_remastered", "soundphysics.properties")));
-        Assert.Contains("disableParticles = true", File.ReadAllText(Path.Combine(cfgDir, "particle_core_config.toml")));
-        Assert.Contains("turnOffPotionParticlesV2 = [\"ALL\"]", File.ReadAllText(Path.Combine(cfgDir, "particle_core_config.toml")));
+        var particleCoreAfter = File.ReadAllText(Path.Combine(cfgDir, "particle_core_config.toml"));
+        Assert.Contains("disableParticles = true", particleCoreAfter);
+        Assert.Contains("particleRenderDistanceMultiplier = 0.1", particleCoreAfter);
+        Assert.Contains("turnOffPotionParticlesV2 = [\"ALL\"]", particleCoreAfter);
 
         var subtleBlocks = File.ReadAllText(Path.Combine(cfgDir, "subtle_effects", "blocks.toml"));
         Assert.Contains("version = 0", subtleBlocks);
@@ -202,7 +207,12 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("selected = \"\"", File.ReadAllText(Path.Combine(cfgDir, "fbxskins-client.toml")));
         Assert.Contains("showOthers = false", File.ReadAllText(Path.Combine(cfgDir, "fbxskins-client.toml")));
         Assert.Contains("leavesCullingMode = \"DEPTH\"", File.ReadAllText(Path.Combine(cfgDir, "moreculling.toml")));
-        Assert.Contains("hideIngredientsWhenNotSearching = true", File.ReadAllText(Path.Combine(cfgDir, "jei", "client", "default", "jei-client.ini")));
+        var jeiAfter = File.ReadAllText(Path.Combine(cfgDir, "jei", "client", "default", "jei-client.ini"));
+        Assert.Contains("hideIngredientsWhenNotSearching = true", jeiAfter);
+        Assert.Contains("\tmaxRows = 6", jeiAfter);
+        Assert.Contains("[lookups]\n\tmaxRows = 2", jeiAfter);
+        Assert.DoesNotContain("maxRows = 8", jeiAfter);
+        Assert.Contains("\tmaxColumns = 6", jeiAfter);
 
         var sodiumNode = JsonNode.Parse(File.ReadAllText(Path.Combine(cfgDir, "sodium-options.json")))!.AsObject();
         Assert.Equal(1, sodiumNode["performance"]!["chunk_builder_threads"]!.GetValue<int>());
@@ -352,6 +362,144 @@ public sealed class PotatoModeServiceTests : IDisposable
 
         Assert.True(Directory.Exists(activeDir));
         Assert.False(Directory.Exists(orphanDir));
+    }
+
+    [Fact]
+    public void ApplyConfigState_EnablingBeforeModpackConfigsExist_PreservesLaterArrivingConfigsOnDisable()
+    {
+        var gameDir = Path.Combine(_tempDir, "pre-sync-potato");
+        var cfgDir = Path.Combine(gameDir, "config");
+        Directory.CreateDirectory(gameDir);
+
+        // 1. User toggles Potato Mode ON before first pack sync (no modpack configs exist yet).
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: true, _ => { });
+        Assert.True(File.Exists(Path.Combine(gameDir, "options.txt")));
+
+        // 2. Pack sync unpacks real modpack configs (create-client, moreculling, jei, travelerstitles 26_4, subtle_effects).
+        Directory.CreateDirectory(Path.Combine(cfgDir, "jei", "client", "default"));
+        Directory.CreateDirectory(Path.Combine(cfgDir, "subtle_effects"));
+        const string origCreate = "fanParticleDensity = 0.5\nfilterItemRenderDistance = 10.0\nenableAmbientSounds = true\n";
+        const string origMoreCulling = "leavesCullingMode = \"DEFAULT\"\nleavesCullingAmount = 2\npaintingCulling = false\n";
+        const string origJei = "hideIngredientsWhenNotSearching = false\nmaxRows = 16\n";
+        const string origTravelers = "\"Enable Biome Titles\" = true\n\"Enable Dimension Titles\" = true\n";
+        const string origSubtle = "minecartSparksDensity = 5 # default\n";
+
+        var createPath = Path.Combine(cfgDir, "create-client.toml");
+        var moreCullingPath = Path.Combine(cfgDir, "moreculling.toml");
+        var jeiPath = Path.Combine(cfgDir, "jei", "client", "default", "jei-client.ini");
+        var travelersPath = Path.Combine(cfgDir, "travelerstitles-neoforge-26_4.toml");
+        var subtlePath = Path.Combine(cfgDir, "subtle_effects", "blocks.toml");
+
+        File.WriteAllText(createPath, origCreate);
+        File.WriteAllText(moreCullingPath, origMoreCulling);
+        File.WriteAllText(jeiPath, origJei);
+        File.WriteAllText(travelersPath, origTravelers);
+        File.WriteAllText(subtlePath, origSubtle);
+
+        // 3. Second Potato apply (e.g. end of PackSyncService.SyncAsync) backs up the newly unpacked configs and tunes them.
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: true, _ => { });
+        Assert.Contains("fanParticleDensity = 0.0", File.ReadAllText(createPath));
+        Assert.Contains("leavesCullingMode = \"DEPTH\"", File.ReadAllText(moreCullingPath));
+        Assert.Contains("hideIngredientsWhenNotSearching = true", File.ReadAllText(jeiPath));
+        Assert.Contains("maxRows = 6", File.ReadAllText(jeiPath));
+        Assert.Contains("\"Enable Biome Titles\" = false", File.ReadAllText(travelersPath));
+        Assert.Contains("minecartSparksDensity = 0 # default", File.ReadAllText(subtlePath));
+
+        // 4. Disabling Potato Mode restores ALL later-arrived modpack configs losslessly (never deleting them!)
+        // while removing files that Potato Mode itself created from scratch (options.txt, flywheel-client.toml, etc.).
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: false, _ => { });
+        Assert.Equal(origCreate, File.ReadAllText(createPath));
+        Assert.Equal(origMoreCulling, File.ReadAllText(moreCullingPath));
+        Assert.Equal(origJei, File.ReadAllText(jeiPath));
+        Assert.Equal(origTravelers, File.ReadAllText(travelersPath));
+        Assert.Equal(origSubtle, File.ReadAllText(subtlePath));
+        Assert.False(File.Exists(Path.Combine(gameDir, "options.txt")));
+        Assert.False(File.Exists(Path.Combine(cfgDir, "flywheel-client.toml")));
+        Assert.False(Directory.Exists(Path.Combine(gameDir, PotatoModeService.ConfigBackupFolderName)));
+    }
+
+    [Fact]
+    public void ApplyConfigState_HandlesReadOnlyTargets_AndRetriesPartialLockedRestoreWithoutLosingBackups()
+    {
+        var gameDir = Path.Combine(_tempDir, "ro-locked-potato");
+        var cfgDir = Path.Combine(gameDir, "config");
+        Directory.CreateDirectory(cfgDir);
+
+        var optionsPath = Path.Combine(gameDir, "options.txt");
+        var createPath = Path.Combine(cfgDir, "create-client.toml");
+        File.WriteAllText(optionsPath, "renderDistance:12\n");
+        File.WriteAllText(createPath, "fanParticleDensity = 0.5\n");
+
+        File.SetAttributes(optionsPath, FileAttributes.ReadOnly);
+        File.SetAttributes(createPath, FileAttributes.ReadOnly);
+
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: true, _ => { });
+        Assert.Contains("renderDistance:2", File.ReadAllText(optionsPath));
+        Assert.Contains("fanParticleDensity = 0.0", File.ReadAllText(createPath));
+
+        File.SetAttributes(optionsPath, FileAttributes.ReadOnly);
+        var backupDir = Path.Combine(gameDir, PotatoModeService.ConfigBackupFolderName);
+        using (new FileStream(createPath, FileMode.Open, FileAccess.ReadWrite, FileShare.None))
+        {
+            // create-client.toml is locked: options.txt must still restore, and backupDir must stay for retry!
+            PotatoModeService.ApplyConfigState(gameDir, potatoMode: false, _ => { });
+            Assert.Equal("renderDistance:12\n", File.ReadAllText(optionsPath));
+            Assert.True(Directory.Exists(backupDir));
+        }
+
+        // Once unlocked, second disable finishes restoring create-client.toml and deletes backupDir.
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: false, _ => { });
+        Assert.Equal("fanParticleDensity = 0.5\n", File.ReadAllText(createPath));
+        Assert.False(Directory.Exists(backupDir));
+    }
+
+    [Fact]
+    public void ApplyAll_DisablingPotatoMode_EnforcesRadianteVsIrisExclusion()
+    {
+        var gameDir = Path.Combine(_tempDir, "radiante-potato");
+        var modsDir = Path.Combine(gameDir, "mods");
+        var potatoDisabledDir = Path.Combine(modsDir, PotatoModeService.DisabledModsFolderName);
+        Directory.CreateDirectory(potatoDisabledDir);
+
+        File.WriteAllBytes(Path.Combine(potatoDisabledDir, "Radiante-NeoForge-26.4.jar"), [1, 2, 3]);
+        File.WriteAllBytes(Path.Combine(potatoDisabledDir, "iris-neoforge-1.12.5+mc26.4.1.jar"), [4, 5, 6]);
+
+        PotatoModeService.ApplyAll(gameDir, potatoMode: false, _ => { });
+
+        Assert.True(File.Exists(Path.Combine(modsDir, "Radiante-NeoForge-26.4.jar")));
+        Assert.False(File.Exists(Path.Combine(modsDir, "iris-neoforge-1.12.5+mc26.4.1.jar")));
+        Assert.True(File.Exists(Path.Combine(modsDir, ShaderConflictGuard.DisabledShadersFolderName, "iris-neoforge-1.12.5+mc26.4.1.jar")));
+    }
+
+    [Fact]
+    public void CleanPreLaunch_PrunesOldHsErrLogs_AndPruneJijCacheEarlyExitsWhenNoOldCandidates()
+    {
+        var gameDir = Path.Combine(_tempDir, "clean-hserr-game");
+        var clientRoot = Path.Combine(_tempDir, "clean-hserr-client");
+        var modsDir = Path.Combine(gameDir, "mods");
+        var jijRoot = Path.Combine(gameDir, ".cache", "jij");
+        Directory.CreateDirectory(modsDir);
+        Directory.CreateDirectory(jijRoot);
+
+        // Fresh JiJ dir (<1 min old) + corrupt jar in mods/: early-exit avoids scanning jars altogether.
+        var recentDir = Path.Combine(jijRoot, new string('b', 64));
+        Directory.CreateDirectory(recentDir);
+        File.WriteAllText(Path.Combine(modsDir, "not-a-zip.jar"), "corrupt");
+
+        for (var i = 0; i < 8; i++)
+        {
+            var hs = Path.Combine(gameDir, $"hs_err_pid{1000 + i}.log");
+            File.WriteAllText(hs, "crash");
+            File.SetLastWriteTimeUtc(hs, DateTime.UtcNow - TimeSpan.FromMinutes(10 - i));
+        }
+
+        DiskMaintenanceService.CleanPreLaunch(clientRoot, gameDir, "");
+
+        Assert.True(Directory.Exists(recentDir));
+        var remaining = Directory.GetFiles(gameDir, "hs_err_pid*.log").Select(Path.GetFileName).OrderBy(x => x).ToArray();
+        Assert.Equal(5, remaining.Length);
+        Assert.Contains("hs_err_pid1007.log", remaining);
+        Assert.DoesNotContain("hs_err_pid1000.log", remaining);
     }
 
     private static void CreateOuterJarWithNested(string path, string entryName, byte[] payload)
