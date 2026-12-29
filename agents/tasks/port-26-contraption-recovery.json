@@ -1,0 +1,13 @@
+{
+  "id": "port-26-contraption-recovery",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let players recover a stuck or lost contraption",
+  "description": "Adds /unstuck (for every player) and a pause menu button to oalgocraft-core. They put a Create Aeronautics contraption back where it last stood still, clear of blocks and next to the hole that threw it out. Requested by Katseisu after a 3x3 contraption in a 3x3 hole ended up 7000 blocks up.",
+  "depends_on": [],
+  "touches": [
+    "port/mods-src/oalgocraft-core/**"
+  ],
+  "notes": "The limits are in ContraptionRules. Tested in single player on v1.0.47 with contraptions made and thrown away by /sable commands. Not tested: a dedicated server, tracks, ropes and other connected parts, a contraption that was already lost before this version."
+}

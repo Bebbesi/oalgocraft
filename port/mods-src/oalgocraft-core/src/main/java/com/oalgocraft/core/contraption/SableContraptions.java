@@ -1,0 +1,658 @@
+package com.oalgocraft.core.contraption;
+
+import com.mojang.logging.LogUtils;
+import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.SubLevelHelper;
+import dev.ryanhcode.sable.api.physics.PhysicsPipeline;
+import dev.ryanhcode.sable.api.sublevel.ServerSubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
+import dev.ryanhcode.sable.api.sublevel.SubLevelObserver;
+import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
+import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
+import dev.ryanhcode.sable.sublevel.ServerSubLevel;
+import dev.ryanhcode.sable.sublevel.SubLevel;
+import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.UUID;
+import java.util.WeakHashMap;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
+import net.minecraft.network.chat.ClickEvent;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.level.TicketType;
+import net.minecraft.util.Mth;
+import net.minecraft.world.level.ChunkPos;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
+import org.joml.Quaterniond;
+import org.joml.Quaterniondc;
+import org.joml.Vector3d;
+import org.joml.Vector3dc;
+import org.slf4j.Logger;
+
+/** Follows where Sable contraptions stand still and moves them back there. Server thread only. */
+final class SableContraptions {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    /** Room kept free on each side, so a contraption is not put back into the hole that threw it out. */
+    private static final double SIDE_ROOM = 0.6;
+    private static final double FLOOR_GAP = 0.1;
+    /** Above this many blocks to look at, the search for free space skips some of them. */
+    private static final double MAX_SCAN = 60_000;
+    private static final int LOAD_RADIUS = 3;
+    private static final long LOAD_TIMEOUT_MS = 10_000L;
+
+    private record Sample(Vector3d position, Quaterniond turn, int still) {}
+
+    private record Placement(Vector3d position, Quaterniond turn) {}
+
+    private record Candidate(List<ServerSubLevel> chain, ServerSubLevel root, RestPoint rest, boolean lost,
+            double distance) {}
+
+    private record Hint(UUID player, UUID contraption) {}
+
+    private record Pending(UUID player, UUID contraption, long deadlineMs) {}
+
+    private static final Map<UUID, Sample> SAMPLES = new HashMap<>();
+    private static final Set<SubLevelContainer> OBSERVED = Collections.newSetFromMap(new WeakHashMap<>());
+    private static final Map<UUID, Long> PLAYER_USE = new HashMap<>();
+    private static final Map<UUID, Long> CONTRAPTION_USE = new HashMap<>();
+    private static final Map<UUID, Long> FLUNG_AT = new HashMap<>();
+    private static final Map<Hint, Long> LAST_HINT = new HashMap<>();
+    private static final List<Pending> PENDING = new ArrayList<>();
+
+    private SableContraptions() {}
+
+    static void clear() {
+        SAMPLES.clear();
+        OBSERVED.clear();
+        PLAYER_USE.clear();
+        CONTRAPTION_USE.clear();
+        FLUNG_AT.clear();
+        LAST_HINT.clear();
+        PENDING.clear();
+    }
+
+    // ---- following ----
+
+    static void sample(ServerLevel level) {
+        ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) {
+            return;
+        }
+        if (OBSERVED.add(container)) {
+            container.addObserver(new Observer(level));
+        }
+        for (List<ServerSubLevel> chain : chains(container)) {
+            sampleChain(level, chain);
+            hintIfLost(level, chain);
+        }
+        finishPending(level, container);
+    }
+
+    private static List<List<ServerSubLevel>> chains(ServerSubLevelContainer container) {
+        List<List<ServerSubLevel>> chains = new ArrayList<>();
+        Set<SubLevel> seen = new HashSet<>();
+        for (ServerSubLevel subLevel : List.copyOf(container.getAllSubLevels())) {
+            if (!subLevel.isRemoved() && !seen.contains(subLevel)) {
+                List<ServerSubLevel> chain = chainOf(subLevel);
+                seen.addAll(chain);
+                chains.add(chain);
+            }
+        }
+        return chains;
+    }
+
+    private static List<ServerSubLevel> chainOf(ServerSubLevel subLevel) {
+        List<ServerSubLevel> chain = new ArrayList<>();
+        chain.add(subLevel);
+        for (SubLevel other : SubLevelHelper.getConnectedChain(subLevel)) {
+            if (other != subLevel && other instanceof ServerSubLevel server && !server.isRemoved()) {
+                chain.add(server);
+            }
+        }
+        return chain;
+    }
+
+    private static void sampleChain(ServerLevel level, List<ServerSubLevel> chain) {
+        boolean still = true;
+        boolean flungNow = false;
+        for (ServerSubLevel subLevel : chain) {
+            Vector3d position = new Vector3d(subLevel.logicalPose().position());
+            Quaterniond turn = new Quaterniond(subLevel.logicalPose().orientation());
+            Sample last = SAMPLES.get(subLevel.getUniqueId());
+            int count = 0;
+            recordFirst(level, subLevel);
+            if (last == null && restOf(subLevel) != null
+                    && LostContraptions.get(level).contains(subLevel.getUniqueId())) {
+                // Sable saved it before the flag was set, so set it again now that it is loaded.
+                LostContraptions.get(level).remove(subLevel.getUniqueId());
+                save(subLevel, restOf(subLevel).withFlung(true));
+            }
+            RestPoint start = last == null ? restOf(subLevel) : null;
+            if (start != null && level.getGameTime() - start.stamp() <= ContraptionRecovery.SAMPLE_TICKS) {
+                flungNow |= start.position().distance(position) > ContraptionRules.FLUNG_SPEED;
+            }
+            if (last != null) {
+                flungNow |= last.position().distance(position) > ContraptionRules.FLUNG_SPEED;
+                if (ContraptionRules.isStill(last.position(), last.turn(), position, turn)) {
+                    count = Math.min(last.still() + 1, ContraptionRules.STILL_SAMPLES);
+                }
+            }
+            SAMPLES.put(subLevel.getUniqueId(), new Sample(position, turn, count));
+            still &= count >= ContraptionRules.STILL_SAMPLES;
+        }
+        boolean flung = chain.stream().map(SableContraptions::restOf).anyMatch(rest -> rest != null && rest.flung());
+        if (flungNow) {
+            if (!flung) {
+                UUID first = chain.getFirst().getUniqueId();
+                LAST_HINT.keySet().removeIf(hint -> hint.contraption().equals(first));
+            }
+            chain.forEach(SableContraptions::markFlung);
+            return;
+        }
+        // A contraption that was thrown away keeps its old place until a player reaches the new one. Whoever was
+        // aboard is already there, so they get some time to choose.
+        if (still && !isOutOfWorld(level, chain)
+                && (!flung || (!inGrace(chain) && hasPlayerNear(level, chain.getFirst())))) {
+            recordRest(level, chain);
+        }
+    }
+
+    private static void recordFirst(ServerLevel level, ServerSubLevel subLevel) {
+        if (restOf(subLevel) == null && !isOutOfWorld(level, List.of(subLevel))) {
+            save(subLevel, RestPoint.at(subLevel.logicalPose().position(), subLevel.logicalPose().orientation(),
+                    dimensionOf(level), level.getGameTime()));
+        }
+    }
+
+    private static void markFlung(ServerSubLevel subLevel) {
+        RestPoint rest = restOf(subLevel);
+        if (rest != null) {
+            FLUNG_AT.put(subLevel.getUniqueId(), System.currentTimeMillis());
+            if (!rest.flung()) {
+                save(subLevel, rest.withFlung(true));
+            }
+        }
+    }
+
+    private static boolean inGrace(List<ServerSubLevel> chain) {
+        long now = System.currentTimeMillis();
+        return chain.stream().anyMatch(subLevel -> ContraptionRules.secondsLeft(
+                FLUNG_AT.get(subLevel.getUniqueId()), now, ContraptionRules.FLUNG_GRACE_MS) > 0);
+    }
+
+    private static void recordRest(ServerLevel level, List<ServerSubLevel> chain) {
+        String dimension = dimensionOf(level);
+        boolean changed = false;
+        Set<Long> stamps = new HashSet<>();
+        for (ServerSubLevel subLevel : chain) {
+            RestPoint rest = restOf(subLevel);
+            changed |= rest == null || rest.flung() || !rest.dimension().equals(dimension)
+                    || !ContraptionRules.isStill(rest.position(), rest.turn(),
+                            subLevel.logicalPose().position(), subLevel.logicalPose().orientation());
+            stamps.add(rest == null ? -1L : rest.stamp());
+        }
+        if (changed || stamps.size() > 1) {
+            for (ServerSubLevel subLevel : chain) {
+                save(subLevel, RestPoint.at(subLevel.logicalPose().position(), subLevel.logicalPose().orientation(),
+                        dimension, level.getGameTime()));
+            }
+        }
+    }
+
+    /** Tells the players aboard, and those at the place it left from, that a lost contraption can be recovered. */
+    private static void hintIfLost(ServerLevel level, List<ServerSubLevel> chain) {
+        RestPoint rest = restOf(chain.getFirst());
+        if (isOutOfWorld(level, chain) || (rest != null && rest.flung())) {
+            hint(level, chain.getFirst().getUniqueId(), rest, playersAboard(level, chain));
+        }
+    }
+
+    private static void hint(ServerLevel level, UUID contraption, RestPoint rest, List<ServerPlayer> aboard) {
+        long now = System.currentTimeMillis();
+        for (ServerPlayer player : level.players()) {
+            boolean atPlace = rest != null && rest.dimension().equals(dimensionOf(level)) && ContraptionRules.isInRange(
+                    player.getX(), player.getY(), player.getZ(), rest.position(), false);
+            Hint key = new Hint(player.getUUID(), contraption);
+            boolean searching = PENDING.stream().anyMatch(pending -> pending.player().equals(player.getUUID()));
+            if ((atPlace || aboard.contains(player)) && !searching && ContraptionRules.secondsLeft(
+                    LAST_HINT.get(key), now, ContraptionRules.HINT_INTERVAL_MS) == 0) {
+                LAST_HINT.put(key, now);
+                player.sendOverlayMessage(Component.translatable("message.oalgocraft.unstuck.hint_screen")
+                        .withStyle(ChatFormatting.GOLD));
+                player.sendSystemMessage(Component.literal("[OalgoCraft] ").withStyle(ChatFormatting.GOLD)
+                        .append(Component.translatable("message.oalgocraft.unstuck.hint")
+                                .withStyle(ChatFormatting.GRAY))
+                        .append(" ")
+                        .append(Component.translatable("message.oalgocraft.unstuck.hint_click").withStyle(style -> style
+                                .withColor(ChatFormatting.AQUA).withUnderlined(true)
+                                .withClickEvent(new ClickEvent.RunCommand("/" + ContraptionRecovery.COMMAND)))));
+            }
+        }
+    }
+
+    private static final class Observer implements SubLevelObserver {
+        private final ServerLevel level;
+
+        private Observer(ServerLevel level) {
+            this.level = level;
+        }
+
+        /** A contraption can fly off as soon as it is assembled, so the place it was built in counts from the start. */
+        @Override
+        public void onSubLevelAdded(SubLevel subLevel) {
+            if (subLevel instanceof ServerSubLevel server) {
+                recordFirst(level, server);
+            }
+        }
+
+        @Override
+        public void onSubLevelRemoved(SubLevel subLevel, SubLevelRemovalReason reason) {
+            Sample last = SAMPLES.remove(subLevel.getUniqueId());
+            if (reason != SubLevelRemovalReason.UNLOADED || !(subLevel instanceof ServerSubLevel server)) {
+                FLUNG_AT.remove(subLevel.getUniqueId());
+                return;
+            }
+            if (last != null && last.position().distance(server.logicalPose().position())
+                    > ContraptionRules.FLUNG_SPEED) {
+                markFlung(server);
+            }
+            RestPoint rest = restOf(server);
+            if (rest != null && rest.dimension().equals(dimensionOf(level))
+                    && (rest.flung() || isOutOfWorld(level, List.of(server)))) {
+                Vector3d now = server.logicalPose().position();
+                LostContraptions.get(level).put(new LostContraptions.Entry(server.getUniqueId(),
+                        rest.position().x, rest.position().y, rest.position().z,
+                        SectionPos.blockToSectionCoord(now.x), SectionPos.blockToSectionCoord(now.z)));
+                hint(level, server.getUniqueId(), rest, List.of());
+            }
+        }
+    }
+
+    // ---- moving back ----
+
+    static boolean recover(ServerPlayer player) {
+        long now = System.currentTimeMillis();
+        int wait = ContraptionRules.secondsLeft(
+                PLAYER_USE.get(player.getUUID()), now, ContraptionRules.PLAYER_COOLDOWN_MS);
+        if (wait > 0) {
+            return fail(player, "cooldown_player", wait);
+        }
+        ServerLevel level = player.level();
+        ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+        if (container == null) {
+            return fail(player, "none");
+        }
+        Candidate best = null;
+        boolean parkedAway = false;
+        for (List<ServerSubLevel> chain : chains(container)) {
+            Candidate candidate = candidate(level, player, chain);
+            if (candidate == null) {
+                continue;
+            }
+            if (!candidate.lost() && candidate.distance() < 0) {
+                parkedAway = true;
+            } else if (best == null || (candidate.lost() && !best.lost())
+                    || (candidate.lost() == best.lost() && candidate.distance() < best.distance())) {
+                best = candidate;
+            }
+        }
+        if (best == null || !best.lost()) {
+            LostContraptions.Entry away = unloadedNear(level, container, player);
+            if (away != null) {
+                level.getChunkSource().addTicketWithRadius(
+                        TicketType.PORTAL, new ChunkPos(away.chunkX(), away.chunkZ()), LOAD_RADIUS);
+                PENDING.removeIf(pending -> pending.player().equals(player.getUUID()));
+                PENDING.add(new Pending(player.getUUID(), away.id(), now + LOAD_TIMEOUT_MS));
+                PLAYER_USE.put(player.getUUID(), now);
+                tell(player, ChatFormatting.GRAY, "searching");
+                return true;
+            }
+        }
+        if (best == null) {
+            return fail(player, parkedAway ? "not_lost" : "none");
+        }
+        return moveBack(level, container, player, best);
+    }
+
+    /** Returns null if the contraption is out of reach; a negative distance means it is fine, just far away. */
+    private static Candidate candidate(ServerLevel level, ServerPlayer player, List<ServerSubLevel> chain) {
+        ServerSubLevel root = chain.getFirst();
+        RestPoint rest = null;
+        double nearest = Double.MAX_VALUE;
+        for (ServerSubLevel subLevel : chain) {
+            RestPoint own = restOf(subLevel);
+            if (own != null && own.dimension().equals(dimensionOf(level))) {
+                double distance = own.position().distance(player.getX(), player.getY(), player.getZ());
+                if (distance < nearest) {
+                    nearest = distance;
+                    root = subLevel;
+                    rest = own;
+                }
+            }
+        }
+        boolean lost = isOutOfWorld(level, chain) || (rest != null && rest.flung());
+        Vector3d now = root.logicalPose().position();
+        Vector3dc place = rest != null ? rest.position() : now;
+        if (lost && playersAboard(level, chain).contains(player)) {
+            return new Candidate(chain, root, rest, true, 0);
+        }
+        if (!ContraptionRules.isInRange(player.getX(), player.getY(), player.getZ(), place, lost && rest == null)) {
+            return null;
+        }
+        if (lost) {
+            return new Candidate(chain, root, rest, true, nearest);
+        }
+        boolean here = rest == null || now.distance(rest.position()) <= ContraptionRules.STUCK_RANGE;
+        return new Candidate(chain, root, rest, false,
+                here ? distanceTo(player, root.boundingBox()) : -1);
+    }
+
+    private static boolean moveBack(ServerLevel level, ServerSubLevelContainer container, ServerPlayer player,
+            Candidate candidate) {
+        long now = System.currentTimeMillis();
+        List<ServerSubLevel> chain = candidate.chain();
+        for (ServerSubLevel subLevel : chain) {
+            int wait = ContraptionRules.secondsLeft(CONTRAPTION_USE.get(subLevel.getUniqueId()), now,
+                    ContraptionRules.CONTRAPTION_COOLDOWN_MS);
+            if (wait > 0) {
+                return fail(player, "cooldown_contraption", wait);
+            }
+        }
+        List<Placement> places = places(level, candidate);
+        loadChunks(level, boxOf(chain, places));
+        Vector3d shift = landing(level, container, chain, places);
+        if (shift == null) {
+            return fail(player, "no_room");
+        }
+        ServerSubLevel root = candidate.root();
+        Placement rootPlace = places.get(chain.indexOf(root));
+        places.forEach(place -> place.position().add(shift));
+        boolean samePlace = ContraptionRules.isStill(root.logicalPose().position(), root.logicalPose().orientation(),
+                rootPlace.position(), rootPlace.turn());
+        if (!candidate.lost() && samePlace) {
+            return fail(player, "free");
+        }
+
+        // Seated players move with their seat; the ones standing on it have to be taken along.
+        List<ServerPlayer> standing = playersAboard(level, chain).stream().filter(p -> !p.isPassenger()).toList();
+        PhysicsPipeline pipeline = container.physicsSystem().getPipeline();
+        long stamp = level.getGameTime();
+        for (int i = 0; i < chain.size(); i++) {
+            ServerSubLevel subLevel = chain.get(i);
+            Placement place = places.get(i);
+            pipeline.resetVelocity(subLevel);
+            pipeline.teleport(subLevel, place.position(), place.turn());
+            pipeline.wakeUp(subLevel);
+            save(subLevel, RestPoint.at(place.position(), place.turn(), dimensionOf(level), stamp));
+            SAMPLES.remove(subLevel.getUniqueId());
+            FLUNG_AT.remove(subLevel.getUniqueId());
+            CONTRAPTION_USE.put(subLevel.getUniqueId(), now);
+            LostContraptions.get(level).remove(subLevel.getUniqueId());
+        }
+        AABB box = boxOf(chain, places);
+        for (ServerPlayer passenger : standing) {
+            passenger.teleportTo(rootPlace.position().x, box.maxY + 0.5, rootPlace.position().z);
+            passenger.setDeltaMovement(Vec3.ZERO);
+        }
+        playersAboard(level, chain).forEach(ServerPlayer::resetFallDistance);
+        standing.forEach(ServerPlayer::resetFallDistance);
+        PLAYER_USE.put(player.getUUID(), now);
+        BlockPos target = BlockPos.containing(
+                rootPlace.position().x, rootPlace.position().y, rootPlace.position().z);
+        LOGGER.info("{} moved contraption {} back to {}",
+                player.getScoreboardName(), root.getUniqueId(), target.toShortString());
+        tell(player, ChatFormatting.GREEN, "done", target.toShortString());
+        return true;
+    }
+
+    /** Where each part of the chain goes, before it is lifted out of the blocks. */
+    private static List<Placement> places(ServerLevel level, Candidate candidate) {
+        List<ServerSubLevel> chain = candidate.chain();
+        RestPoint rest = candidate.rest();
+        boolean together = rest != null && chain.stream().map(SableContraptions::restOf)
+                .allMatch(other -> other != null && other.stamp() == rest.stamp());
+        List<Placement> from = new ArrayList<>();
+        for (ServerSubLevel subLevel : chain) {
+            RestPoint own = together ? restOf(subLevel) : null;
+            from.add(own != null
+                    ? new Placement(own.position(), own.turn())
+                    : new Placement(new Vector3d(subLevel.logicalPose().position()),
+                            new Quaterniond(subLevel.logicalPose().orientation())));
+        }
+        Placement rootFrom = from.get(chain.indexOf(candidate.root()));
+        Vector3d rootTo = new Vector3d(rest != null ? rest.position() : rootFrom.position());
+        Quaterniond rootTurn = ContraptionRules.levelled(rest != null ? rest.turn() : rootFrom.turn());
+        Quaterniond turnBy = new Quaterniond(rootTurn).mul(new Quaterniond(rootFrom.turn()).conjugate());
+
+        List<Placement> to = new ArrayList<>();
+        for (Placement place : from) {
+            Vector3d offset = new Vector3d(place.position()).sub(rootFrom.position());
+            to.add(new Placement(turnBy.transform(offset).add(rootTo),
+                    new Quaterniond(turnBy).mul(place.turn()).normalize()));
+        }
+        if (rest == null && candidate.lost()) {
+            // It never stood still since this feature exists: put it on the ground below.
+            level.getChunk(BlockPos.containing(rootTo.x, 0, rootTo.z));
+            int ground = level.getHeight(Heightmap.Types.MOTION_BLOCKING, Mth.floor(rootTo.x), Mth.floor(rootTo.z));
+            double down = ground - boxOf(chain, to).minY;
+            to.forEach(place -> place.position().y += down);
+        }
+        return to;
+    }
+
+    // ---- free space ----
+
+    /**
+     * How far the chain has to be moved to be clear of blocks and other contraptions. If it has to be lifted out of a
+     * hole, a place next to it with ground below is preferred, or it would fall back in. Null if there is no room.
+     */
+    private static Vector3d landing(ServerLevel level, ServerSubLevelContainer container, List<ServerSubLevel> chain,
+            List<Placement> places) {
+        AABB box = boxOf(chain, places);
+        AABB roomy = box.inflate(SIDE_ROOM, 0, SIDE_ROOM);
+        double up = freeLift(level, container, chain, roomy);
+        if (up == 0) {
+            return new Vector3d();
+        }
+        double width = Math.max(box.getXsize(), box.getZsize());
+        double step = Math.max(1, Math.floor(width / 4));
+        for (double away = 0; away <= width + ContraptionRules.LANDING_RANGE; away += step) {
+            int directions = away == 0 ? 1 : 8;
+            for (int i = 0; i < directions; i++) {
+                double angle = i * Math.PI / 4;
+                double x = Math.rint(Math.sin(angle) * away);
+                double z = Math.rint(Math.cos(angle) * away);
+                double lift = freeLift(level, container, chain, roomy.move(x, 0, z));
+                if (!Double.isNaN(lift) && hasGround(level, box.move(x, lift, z))) {
+                    return new Vector3d(x, lift, z);
+                }
+            }
+        }
+        if (Double.isNaN(up)) {
+            // Next to a wall or under a roof there may be no such room, but the place itself can still be free.
+            up = freeLift(level, container, chain, box.deflate(FLOOR_GAP, 0, FLOOR_GAP));
+        }
+        return Double.isNaN(up) ? null : new Vector3d(0, up, 0);
+    }
+
+    private static boolean hasGround(ServerLevel level, AABB box) {
+        int below = Mth.floor(box.minY - 0.5);
+        int solid = 0;
+        for (int i = 0; i < 5; i++) {
+            double x = i == 4 ? box.getCenter().x : (i & 1) == 0 ? box.minX + 0.3 : box.maxX - 0.3;
+            double z = i == 4 ? box.getCenter().z : (i & 2) == 0 ? box.minZ + 0.3 : box.maxZ - 0.3;
+            BlockPos pos = BlockPos.containing(x, below, z);
+            if (level.isLoaded(pos) && !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                solid++;
+            }
+        }
+        return solid >= 4;
+    }
+
+    private static double freeLift(ServerLevel level, ServerSubLevelContainer container, List<ServerSubLevel> chain,
+            AABB box) {
+        double lift = 0;
+        while (lift <= ContraptionRules.MAX_LIFT) {
+            double top = highestObstacle(level, container, chain, box.move(0, lift, 0));
+            if (Double.isNaN(top)) {
+                return lift;
+            }
+            lift = top - box.minY + FLOOR_GAP / 2;
+        }
+        return Double.NaN;
+    }
+
+    private static double highestObstacle(ServerLevel level, ServerSubLevelContainer container,
+            List<ServerSubLevel> chain, AABB box) {
+        AABB inner = new AABB(box.minX, box.minY + FLOOR_GAP, box.minZ, box.maxX, box.maxY, box.maxZ);
+        double top = Double.NaN;
+        for (ServerSubLevel other : container.getAllSubLevels()) {
+            BoundingBox3dc bounds = other.boundingBox();
+            if (!other.isRemoved() && !chain.contains(other) && inner.intersects(bounds.minX(), bounds.minY(),
+                    bounds.minZ(), bounds.maxX(), bounds.maxY(), bounds.maxZ())) {
+                top = Double.isNaN(top) ? bounds.maxY() : Math.max(top, bounds.maxY());
+            }
+        }
+        double volume = (inner.getXsize() + 1) * (inner.getYsize() + 1) * (inner.getZsize() + 1);
+        int step = Math.max(1, Mth.ceil(Math.sqrt(volume / MAX_SCAN)));
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        int highest = Math.min(Mth.floor(inner.maxY), level.getMaxY());
+        int lowest = Math.max(Mth.floor(inner.minY), level.getMinY());
+        for (int y = highest; y >= lowest && !(top >= y + 1); y--) {
+            for (int x = Mth.floor(inner.minX); x <= Mth.floor(inner.maxX); x += step) {
+                for (int z = Mth.floor(inner.minZ); z <= Mth.floor(inner.maxZ); z += step) {
+                    pos.set(x, y, z);
+                    if (level.isLoaded(pos) && !level.getBlockState(pos).getCollisionShape(level, pos).isEmpty()) {
+                        return y + 1.0;
+                    }
+                }
+            }
+        }
+        return top;
+    }
+
+    /** Somebody in orbit is far from the place below, so its blocks have to be loaded before they are looked at. */
+    private static void loadChunks(ServerLevel level, AABB box) {
+        ChunkPos center = ChunkPos.containing(BlockPos.containing(box.getCenter()));
+        level.getChunkSource().addTicketWithRadius(TicketType.PORTAL, center, LOAD_RADIUS);
+        for (int x = -1; x <= 1; x++) {
+            for (int z = -1; z <= 1; z++) {
+                level.getChunk(center.x() + x, center.z() + z);
+            }
+        }
+    }
+
+    private static AABB boxOf(List<ServerSubLevel> chain, List<Placement> places) {
+        AABB box = null;
+        for (int i = 0; i < chain.size(); i++) {
+            BoundingBox3ic blocks = chain.get(i).getPlot().getBoundingBox();
+            Vector3dc pivot = chain.get(i).logicalPose().rotationPoint();
+            Placement place = places.get(i);
+            for (int corner = 0; corner < 8; corner++) {
+                Vector3d point = new Vector3d(
+                        (corner & 1) == 0 ? blocks.minX() : blocks.maxX() + 1,
+                        (corner & 2) == 0 ? blocks.minY() : blocks.maxY() + 1,
+                        (corner & 4) == 0 ? blocks.minZ() : blocks.maxZ() + 1).sub(pivot);
+                place.turn().transform(point).add(place.position());
+                AABB dot = new AABB(point.x, point.y, point.z, point.x, point.y, point.z);
+                box = box == null ? dot : box.minmax(dot);
+            }
+        }
+        return box;
+    }
+
+    // ---- contraptions outside the loaded chunks ----
+
+    private static LostContraptions.Entry unloadedNear(ServerLevel level, ServerSubLevelContainer container,
+            ServerPlayer player) {
+        for (LostContraptions.Entry entry : LostContraptions.get(level).entries()) {
+            if (container.getSubLevel(entry.id()) == null
+                    && ContraptionRules.isInRange(player.getX(), player.getY(), player.getZ(),
+                    new Vector3d(entry.restX(), entry.restY(), entry.restZ()), false)) {
+                return entry;
+            }
+        }
+        return null;
+    }
+
+    private static void finishPending(ServerLevel level, ServerSubLevelContainer container) {
+        for (Pending pending : List.copyOf(PENDING)) {
+            ServerPlayer player = level.getServer().getPlayerList().getPlayer(pending.player());
+            if (player == null) {
+                PENDING.remove(pending);
+            } else if (player.level() == level) {
+                if (container.getSubLevel(pending.contraption()) instanceof ServerSubLevel found) {
+                    PENDING.remove(pending);
+                    Candidate candidate = candidate(level, player, chainOf(found));
+                    if (candidate == null || !candidate.lost()) {
+                        fail(player, "not_lost");
+                    } else {
+                        moveBack(level, container, player, candidate);
+                    }
+                } else if (System.currentTimeMillis() > pending.deadlineMs()) {
+                    PENDING.remove(pending);
+                    fail(player, "not_found");
+                }
+            }
+        }
+    }
+
+    // ---- small helpers ----
+
+    private static RestPoint restOf(ServerSubLevel subLevel) {
+        return RestPoint.read(subLevel.getUserDataTag());
+    }
+
+    private static void save(ServerSubLevel subLevel, RestPoint rest) {
+        subLevel.setUserDataTag(rest.writeTo(subLevel.getUserDataTag()));
+    }
+
+    private static String dimensionOf(ServerLevel level) {
+        return level.dimension().identifier().toString();
+    }
+
+    private static boolean isOutOfWorld(ServerLevel level, List<ServerSubLevel> chain) {
+        return chain.stream().anyMatch(subLevel -> ContraptionRules.isOutOfWorld(
+                subLevel.logicalPose().position().y, level.getMinY(), level.getMaxY()));
+    }
+
+    private static boolean hasPlayerNear(ServerLevel level, ServerSubLevel subLevel) {
+        return level.players().stream().anyMatch(player -> !player.isSpectator()
+                && distanceTo(player, subLevel.boundingBox()) <= ContraptionRules.PLAYER_RANGE);
+    }
+
+    private static List<ServerPlayer> playersAboard(ServerLevel level, List<ServerSubLevel> chain) {
+        return level.players().stream().filter(player -> {
+            SubLevel aboard = Sable.HELPER.getTrackingOrVehicleSubLevel(player);
+            return aboard instanceof ServerSubLevel server && chain.contains(server);
+        }).toList();
+    }
+
+    private static double distanceTo(ServerPlayer player, BoundingBox3dc box) {
+        double x = Math.clamp(player.getX(), box.minX(), box.maxX()) - player.getX();
+        double y = Math.clamp(player.getY(), box.minY(), box.maxY()) - player.getY();
+        double z = Math.clamp(player.getZ(), box.minZ(), box.maxZ()) - player.getZ();
+        return Math.sqrt(x * x + y * y + z * z);
+    }
+
+    private static boolean fail(ServerPlayer player, String message, Object... args) {
+        tell(player, ChatFormatting.RED, message, args);
+        return false;
+    }
+
+    private static void tell(ServerPlayer player, ChatFormatting color, String message, Object... args) {
+        player.sendSystemMessage(Component.literal("[OalgoCraft] ").withStyle(ChatFormatting.GOLD)
+                .append(Component.translatable("message.oalgocraft.unstuck." + message, args).withStyle(color)));
+    }
+}

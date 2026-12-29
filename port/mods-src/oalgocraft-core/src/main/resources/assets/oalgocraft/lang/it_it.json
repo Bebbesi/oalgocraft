@@ -1,5 +1,19 @@
 {
   "message.oalgocraft.sealed_item": "Sigillato finché la tua Era non lo sblocca — puoi conservarlo per dopo, ma non puoi ancora crearlo, equipaggiarlo o usarlo.",
   "tooltip.oalgocraft.requires_age": "Richiede: %s",
-  "tooltip.oalgocraft.sealed_storage_hint": "Puoi conservarlo per dopo; non puoi ancora crearlo, equipaggiarlo o usarlo."
+  "tooltip.oalgocraft.sealed_storage_hint": "Puoi conservarlo per dopo; non puoi ancora crearlo, equipaggiarlo o usarlo.",
+  "gui.oalgocraft.unstuck": "Recupera contraption",
+  "gui.oalgocraft.unstuck.tooltip": "Riporta una contraption incastrata o persa dove è rimasta ferma l'ultima volta. Mettiti vicino a quel punto, o a bordo se è persa.",
+  "message.oalgocraft.unstuck.done": "Contraption riportata a %s.",
+  "message.oalgocraft.unstuck.none": "Nessuna contraption da recuperare qui. Mettiti entro 32 blocchi da dove è rimasta ferma l'ultima volta, o a bordo se è persa.",
+  "message.oalgocraft.unstuck.not_lost": "Quella contraption non è né incastrata né persa: devi andare a prenderla.",
+  "message.oalgocraft.unstuck.free": "La contraption più vicina non è incastrata.",
+  "message.oalgocraft.unstuck.no_room": "Non c'è spazio libero sopra il punto in cui è rimasta ferma l'ultima volta.",
+  "message.oalgocraft.unstuck.searching": "La contraption è lontana. La sto cercando...",
+  "message.oalgocraft.unstuck.not_found": "La contraption non è più dove è stata vista l'ultima volta.",
+  "message.oalgocraft.unstuck.cooldown_player": "Aspetta %s secondi prima di riprovare.",
+  "message.oalgocraft.unstuck.cooldown_contraption": "Questa contraption è appena stata spostata. Aspetta %s secondi.",
+  "message.oalgocraft.unstuck.hint_screen": "Contraption persa! Esc > Recupera contraption",
+  "message.oalgocraft.unstuck.hint": "Questa contraption è volata via. Puoi riportarla indietro con chi è a bordo:",
+  "message.oalgocraft.unstuck.hint_click": "[Recupera contraption]"
 }
