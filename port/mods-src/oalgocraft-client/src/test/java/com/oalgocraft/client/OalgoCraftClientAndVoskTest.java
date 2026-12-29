@@ -89,6 +89,12 @@ final class OalgoCraftClientAndVoskTest {
         assertTrue(plugin.shouldApplyMixin(
                 "java.lang.Object",
                 "com.oalgocraft.client.mixin.CpmVBuffersMixin"));
+        assertFalse(plugin.shouldApplyMixin(
+                "com.example.absent.ModTarget",
+                "com.oalgocraft.client.mixin.VeilGpuShaderSourceMixin"));
+        assertTrue(plugin.shouldApplyMixin(
+                "java.lang.Object",
+                "com.oalgocraft.client.mixin.VeilGpuShaderSourceMixin"));
         // Core MC/NeoForge mixins are always applied.
         assertTrue(plugin.shouldApplyMixin(
                 "net.minecraft.client.sounds.SoundManager",
