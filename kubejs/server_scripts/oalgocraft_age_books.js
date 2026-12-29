@@ -7,6 +7,7 @@
  * Uses raw MC 26.4 minecraft:crafting_shapeless JSON via event.custom so Data Components
  * (guideme:guide_id + minecraft:item_model) serialize identically to native recipes.
  */
+(function () {
 const AGE_BOOK_RECOVERY = [
   { age: 1,  item: 'minecraft:bone' },
   { age: 2,  item: 'minecraft:cobblestone' },
@@ -49,3 +50,4 @@ ServerEvents.recipes(event => {
     }).id('oalgocraft:age_book_' + nn + '_recovery');
   });
 });
+})();

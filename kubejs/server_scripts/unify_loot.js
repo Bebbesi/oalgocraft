@@ -204,6 +204,7 @@
     'tconstruct:knightmetal_block': 'twilightforest:knightmetal_block',
     'moremekanismprocessing:bismuth_nugget': 'spelunkery:bismuth_nugget',
     'ae2cs:silicon_block': 'oritech:silicon_block',
+    'ae2lt:silicon_block': 'oritech:silicon_block',
     'extendedae:silicon_block': 'oritech:silicon_block',
 
     // --- Copper / Iron / Gold / Netherite ---
@@ -278,6 +279,23 @@
 
   let resolvedIdMap = null;
   let resolvedItemMap = null;
+  let auSynced = false;
+  let auSyncAttempts = 0;
+  let IdentifierClass = null;
+  try {
+    IdentifierClass = Java.loadClass('net.minecraft.resources.Identifier');
+  } catch (e) {
+    IdentifierClass = null;
+  }
+
+  function getAlmostUnifiedApi() {
+    if (typeof AlmostUnified !== 'undefined') return AlmostUnified;
+    try {
+      return Java.loadClass('com.almostreliable.unified.compat.kube.AlmostKube');
+    } catch (e) {
+      return null;
+    }
+  }
 
   function ensureMaps() {
     if (resolvedIdMap !== null) return;
@@ -294,20 +312,43 @@
     });
   }
 
-  function resolveDynamicTargetId(stack) {
-    if (typeof AlmostUnified === 'undefined') return null;
+  // One-shot merge of AlmostUnified's live runtime lookup into resolvedIdMap once
+  // runtime loot generation begins, keeping every subsequent drop O(1) with zero
+  // per-drop Java/Rhino interop or ItemStack.EMPTY allocations.
+  function syncAlmostUnifiedRuntime() {
+    if (auSynced) return;
+    auSyncAttempts++;
+    const au = getAlmostUnifiedApi();
+    if (au === null) {
+      auSynced = true;
+      return;
+    }
     try {
-      const target = AlmostUnified.getVariantItemTarget(stack);
-      if (target && !target.empty) {
-        const targetId = target.id;
-        if (targetId && targetId !== stack.id && Item.exists(targetId)) {
-          return targetId;
-        }
+      const tags = au.getTags();
+      if (tags && !tags.isEmpty()) {
+        tags.forEach(tagId => {
+          const key = IdentifierClass !== null ? IdentifierClass.parse(tagId) : tagId;
+          const targetStack = au.getTagTargetItem(key);
+          if (!targetStack || targetStack.empty) return;
+          const canonicalId = targetStack.id;
+          if (!canonicalId || IGNORED_ITEMS[canonicalId] || !Item.exists(canonicalId)) return;
+          const entries = au.getTagEntries(key);
+          if (!entries) return;
+          entries.forEach(entryId => {
+            if (entryId && entryId !== canonicalId && !IGNORED_ITEMS[entryId] && !resolvedIdMap[entryId] && Item.exists(entryId)) {
+              resolvedIdMap[entryId] = canonicalId;
+            }
+          });
+        });
+        auSynced = true;
+        return;
       }
     } catch (e) {
       // AlmostUnified runtime not ready yet; fall back cleanly to static map
     }
-    return null;
+    if (auSyncAttempts >= 5) {
+      auSynced = true;
+    }
   }
 
   // 1. Mutate all static loot tables (blocks, chests, entities, fishing, archaeology, vaults, etc.)
@@ -344,12 +385,10 @@
       if (!stack || stack.empty) return stack;
       const itemId = stack.id;
       if (!itemId || IGNORED_ITEMS[itemId]) return stack;
+      if (!auSynced) syncAlmostUnifiedRuntime();
 
-      let targetId = resolvedIdMap[itemId];
-      if (!targetId) {
-        targetId = resolveDynamicTargetId(stack);
-      }
-      if (targetId && targetId !== itemId && Item.exists(targetId)) {
+      const targetId = resolvedIdMap[itemId];
+      if (targetId && targetId !== itemId) {
         return Item.of(targetId, stack.count);
       }
       return stack;

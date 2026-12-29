@@ -9,6 +9,7 @@
  * Check that NeoForge merges these common tags as expected.
  * The oalgocraft material outputs are registered by oalgocraft_gear.js.
  */
+(function () {
 const AGE_IDS = [
   'primitive', 'stone', 'copper', 'bronze', 'wrought_iron', 'medieval_steel',
   'arcane_steel', 'industrial_steel', 'voltaic', 'irradiated', 'titanium',
@@ -112,3 +113,4 @@ ServerEvents.recipes(event => {
     });
   });
 });
+})();
