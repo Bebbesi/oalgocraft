@@ -16134,6 +16134,40 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_w2_opt4_nz_hotfixes_26_4.py",
+      "jars": [
+        "Nourished-Suite-26.4.jar",
+        "ntgl-26.4-3.1.8.jar",
+        "Occultism-Suite-26.4.jar",
+        "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
+        "oritech-2.0.0-exp18.jar",
+        "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
+        "pointblank-neoforge-26.4-2.2.0.jar",
+        "productivebees-26.4-13.13.0.jar",
+        "QoL-Bundle-26.4.jar",
+        "Quark-Suite-26.4.jar",
+        "RefinedStorage-Suite-26.4.jar",
+        "Sophisticated-Suite-26.4.jar",
+        "Storage-Addons-Suite-26.4.jar",
+        "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
+        "Supplementaries-Suite-26.4.jar",
+        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "the_bumblezone-26.4.jar",
+        "Tinkers-Suite-26.4.jar",
+        "Titanium-Suite-26.4.jar",
+        "Worldgen-Suite-26.4.jar",
+        "Yungs-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
