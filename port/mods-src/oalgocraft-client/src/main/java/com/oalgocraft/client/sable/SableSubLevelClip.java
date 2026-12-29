@@ -3,6 +3,7 @@ package com.oalgocraft.client.sable;
 import com.oalgocraft.client.mixin.OalgoClipContextAccessor;
 import dev.ryanhcode.sable.ActiveSableCompanion;
 import dev.ryanhcode.sable.Sable;
+import dev.ryanhcode.sable.api.sublevel.SubLevelContainer;
 import dev.ryanhcode.sable.companion.math.BoundingBox3d;
 import dev.ryanhcode.sable.companion.math.BoundingBox3dc;
 import dev.ryanhcode.sable.companion.math.JOMLConversion;
@@ -12,6 +13,7 @@ import dev.ryanhcode.sable.mixinterface.clip_overwrite.LevelPoseProviderExtensio
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import java.lang.reflect.Method;
 import java.util.Arrays;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
@@ -83,6 +85,22 @@ public final class SableSubLevelClip {
             return originalClip(level, context);
         }
 
+        // Fast path: when no Sable sublevels exist in this dimension (the common case on
+        // client frames), avoid per-raycast BoundingBox3d/iterator/plot-lookup allocations
+        // and guard against Sable's null-container NPE in ActiveSableCompanion.getAllIntersecting.
+        SubLevelContainer container = SubLevelContainer.getContainer(level);
+        List<? extends SubLevel> allSubLevels = container != null ? container.getAllSubLevels() : null;
+        if (allSubLevels == null || allSubLevels.isEmpty()) {
+            if (ignoreMainLevel) {
+                Vec3 diff = context.getFrom().subtract(context.getTo());
+                return BlockHitResult.miss(
+                        context.getTo(),
+                        Direction.getApproximateNearest(diff.x, diff.y, diff.z),
+                        BlockPos.containing(context.getTo()));
+            }
+            return originalClip(level, context);
+        }
+
         SubLevel fromSub = helper.getContaining(level, context.getFrom());
         if (fromSub != null) {
             Pose3dc pose = getPose(level, fromSub);
@@ -98,16 +116,17 @@ public final class SableSubLevelClip {
         }
 
         BlockHitResult bestHit;
-        double bestDist = Double.MAX_VALUE;
+        double bestDistSqr;
         if (ignoreMainLevel) {
             Vec3 diff = context.getFrom().subtract(context.getTo());
             bestHit = BlockHitResult.miss(
                     context.getTo(),
                     Direction.getApproximateNearest(diff.x, diff.y, diff.z),
                     BlockPos.containing(context.getTo()));
+            bestDistSqr = Double.MAX_VALUE;
         } else {
             bestHit = originalClip(level, context);
-            bestDist = bestHit.getLocation().distanceTo(context.getFrom());
+            bestDistSqr = -1.0;
         }
 
         BoundingBox3d rayBox = new BoundingBox3d(context.getFrom(), context.getTo());
@@ -115,6 +134,11 @@ public final class SableSubLevelClip {
         if (candidates == null) {
             return bestHit;
         }
+
+        Vec3 rayFrom = context.getFrom();
+        Vec3 rayTo = context.getTo();
+        Vector3d fromLocal = null;
+        Vector3d toLocal = null;
 
         for (SubLevel subLevel : candidates) {
             if (subLevel == null || subLevel == ignored) {
@@ -125,8 +149,15 @@ public final class SableSubLevelClip {
             }
 
             Pose3dc pose = getPose(level, subLevel);
-            Vector3d fromLocal = pose.transformPositionInverse(JOMLConversion.toJOML(context.getFrom()));
-            Vector3d toLocal = pose.transformPositionInverse(JOMLConversion.toJOML(context.getTo()));
+            if (fromLocal == null) {
+                fromLocal = new Vector3d(rayFrom.x, rayFrom.y, rayFrom.z);
+                toLocal = new Vector3d(rayTo.x, rayTo.y, rayTo.z);
+            } else {
+                fromLocal.set(rayFrom.x, rayFrom.y, rayFrom.z);
+                toLocal.set(rayTo.x, rayTo.y, rayTo.z);
+            }
+            pose.transformPositionInverse(fromLocal);
+            pose.transformPositionInverse(toLocal);
 
             SubLevel containingFrom = helper.getContaining(level, fromLocal);
             if (containingFrom != subLevel) {
@@ -140,7 +171,10 @@ public final class SableSubLevelClip {
                 continue;
             }
             BlockHitResult subHit = originalClip(subWorld, subCtx);
-            double subDist = subHit.getLocation().distanceTo(subCtx.getFrom());
+            double subDistSqr = subHit.getLocation().distanceToSqr(subCtx.getFrom());
+            if (bestDistSqr < 0.0) {
+                bestDistSqr = bestHit.getLocation().distanceToSqr(context.getFrom());
+            }
 
             if (LOGGED_SUBLEVEL_HIT.compareAndSet(false, true)) {
                 BoundingBox3dc bb = subLevel.boundingBox();
@@ -158,13 +192,13 @@ public final class SableSubLevelClip {
                         round2(fromLocal.z),
                         subHit.getType(),
                         subHit.getBlockPos(),
-                        round2(subDist),
-                        round2(bestDist));
+                        round2(Math.sqrt(subDistSqr)),
+                        round2(bestDistSqr == Double.MAX_VALUE ? Double.MAX_VALUE : Math.sqrt(bestDistSqr)));
             }
 
-            if (SableClipMath.isCloserHit(bestHit.getType(), bestDist, subHit.getType(), subDist)) {
+            if (SableClipMath.isCloserHit(bestHit.getType(), bestDistSqr, subHit.getType(), subDistSqr)) {
                 bestHit = subHit;
-                bestDist = subDist;
+                bestDistSqr = subDistSqr;
             }
         }
 

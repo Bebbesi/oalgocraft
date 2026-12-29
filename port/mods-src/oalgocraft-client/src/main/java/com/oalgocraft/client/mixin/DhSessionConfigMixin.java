@@ -97,7 +97,6 @@ public abstract class DhSessionConfigMixin {
     private static Map<String, Object> oalgo$getValuesMap(SessionConfig config) {
         Field f = oalgo$sessionValuesField;
         if (f == null && !oalgo$valuesLookupAttempted) {
-            oalgo$valuesLookupAttempted = true;
             try {
                 Field found = SessionConfig.class.getDeclaredField("values");
                 found.setAccessible(true);
@@ -107,6 +106,8 @@ public abstract class DhSessionConfigMixin {
                 OALGO_DH_NET_LOGGER.warn(
                         "[oalgocraft-dh] Could not access SessionConfig.values: {}", t.toString());
                 return null;
+            } finally {
+                oalgo$valuesLookupAttempted = true;
             }
         }
         if (f == null) {

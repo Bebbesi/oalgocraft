@@ -236,4 +236,36 @@ final class DhHorizonPolicyTest {
         int keyFar = DhHorizonPolicy.networkRequestPriorityKey(30_000_000, -30_000_000, (byte) 11, -30_000_000, 30_000_000);
         assertTrue(keyFar >= 0, "Large world coordinates must remain non-negative");
     }
+
+    @Test
+    void primitivePreComparatorMatchesBoxedComparatorAcrossAllBuckets() {
+        int px = 100, pz = -200;
+        long nearR = DhHorizonPolicy.nearRingRadiusBlocks(12);
+        long nearRSq = nearR * nearR;
+        List<FakeSection> cases = List.of(
+                new FakeSection(false, false, 1L, (byte) 0, px + 100, pz),
+                new FakeSection(false, false, 2L, (byte) 1, px + 300, pz),
+                new FakeSection(true, true, 3L, (byte) 0, px + 150, pz),
+                new FakeSection(false, false, 4L, (byte) 8, px + 4000, pz),
+                new FakeSection(true, false, 5L, (byte) 0, px + 50, pz),
+                new FakeSection(true, true, 6L, (byte) 2, px + 3000, pz));
+
+        for (FakeSection a : cases) {
+            for (FakeSection b : cases) {
+                Integer boxed = DhHorizonPolicy.comparePreDh(
+                        a.canRender, a.dirty, a.pos, a.detail, a.cx, a.cz,
+                        b.canRender, b.dirty, b.pos, b.detail, b.cx, b.cz,
+                        px, pz, nearRSq);
+                int prim = DhHorizonPolicy.comparePreDhInt(
+                        a.canRender, a.dirty, a.pos, a.detail, a.cx, a.cz,
+                        b.canRender, b.dirty, b.pos, b.detail, b.cx, b.cz,
+                        px, pz, nearRSq);
+                if (boxed == null) {
+                    assertEquals(DhHorizonPolicy.DELEGATE_TO_DH, prim);
+                } else {
+                    assertEquals(boxed.intValue(), prim);
+                }
+            }
+        }
+    }
 }

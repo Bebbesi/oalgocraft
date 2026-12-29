@@ -86,6 +86,11 @@ final class VulkanMailboxSwapchainHelperTest {
     }
 
     @Test
+    void prepareSwapchainCreateInfoToleratesNullInputs() {
+        VulkanMailboxSwapchainHelper.prepareSwapchainCreateInfo(null, null);
+    }
+
+    @Test
     void mixinIsRegisteredClientOnly() throws Exception {
         try (var in = getClass().getClassLoader().getResourceAsStream("oalgocraft_client.mixins.json")) {
             assertNotNull(in, "oalgocraft_client.mixins.json must be on classpath");

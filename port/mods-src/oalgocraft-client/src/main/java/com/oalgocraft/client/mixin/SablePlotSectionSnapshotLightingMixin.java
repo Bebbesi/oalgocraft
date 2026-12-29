@@ -1,6 +1,5 @@
 package com.oalgocraft.client.mixin;
 
-import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.oalgocraft.client.sable.SableBlockLightHolder;
 import com.oalgocraft.client.sable.SableSubLevelLighting;
 import dev.ryanhcode.sable.sublevel.ClientSubLevel;
@@ -10,7 +9,7 @@ import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.Redirect;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -50,15 +49,16 @@ public abstract class SablePlotSectionSnapshotLightingMixin implements SableBloc
         }
     }
 
-    @Redirect(
+    @ModifyArg(
             method = "lambda$submit$0(Ljava/util/Map$Entry;Lcom/mojang/blaze3d/vertex/PoseStack$Pose;Lcom/mojang/blaze3d/vertex/VertexConsumer;)V",
             at = @At(
                     value = "INVOKE",
                     target = "Lcom/mojang/blaze3d/vertex/VertexConsumer;setLight(I)Lcom/mojang/blaze3d/vertex/VertexConsumer;"
             ),
+            index = 0,
             remap = false
     )
-    private VertexConsumer oalgo$applyWorldBlockLight(VertexConsumer consumer, int packedLight) {
-        return consumer.setLight(SableSubLevelLighting.mergeBlockLight(packedLight, this.oalgo$worldBlockLight));
+    private int oalgo$applyWorldBlockLight(int packedLight) {
+        return SableSubLevelLighting.mergeBlockLight(packedLight, this.oalgo$worldBlockLight);
     }
 }

@@ -80,8 +80,8 @@ public abstract class DhDynamicLoadedRadiusMixin {
         long gameTime = level.getGameTime();
 
         Oalgo$ProbeCache cache = oalgo$probeCache;
-        if (cache == null
-                || level != cache.levelRef().get()
+        boolean sameLevel = cache != null && level == cache.levelRef().get();
+        if (!sameLevel
                 || pcx != cache.pcx()
                 || pcz != cache.pcz()
                 || optionsRd != cache.optionsRd()
@@ -89,7 +89,8 @@ public abstract class DhDynamicLoadedRadiusMixin {
             ClientChunkCache chunkSource = level.getChunkSource();
             boolean playerChunkLoaded = chunkSource != null && chunkSource.hasChunk(pcx, pcz);
             int loadedRadius = oalgo$probeSecondSmallestLoadedRadius(chunkSource, pcx, pcz, optionsRd);
-            cache = new Oalgo$ProbeCache(new WeakReference<>(level), pcx, pcz, optionsRd, gameTime, loadedRadius, playerChunkLoaded);
+            WeakReference<ClientLevel> levelRef = sameLevel ? cache.levelRef() : new WeakReference<>(level);
+            cache = new Oalgo$ProbeCache(levelRef, pcx, pcz, optionsRd, gameTime, loadedRadius, playerChunkLoaded);
             oalgo$probeCache = cache;
         }
 

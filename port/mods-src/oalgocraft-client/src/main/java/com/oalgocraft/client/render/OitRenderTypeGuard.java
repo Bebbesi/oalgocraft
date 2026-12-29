@@ -27,6 +27,8 @@ public final class OitRenderTypeGuard {
     static final int MAX_LOGGED_NAMES = 1024;
     private static final Set<String> ROUTED_LOGGED = ConcurrentHashMap.newKeySet();
     private static final Set<String> SKIPPED_LOGGED = ConcurrentHashMap.newKeySet();
+    private static final Set<String> SKIPPED_NON_OIT_LOGGED = ConcurrentHashMap.newKeySet();
+    private static final Set<String> NULL_SUBMIT_LOGGED = ConcurrentHashMap.newKeySet();
 
     public static final byte OIT_UNKNOWN = 0;
     public static final byte OIT_SUPPORTED = 1;
@@ -143,6 +145,32 @@ public final class OitRenderTypeGuard {
                     "Skipped OIT draw for render type '{}' (stage={}): no OIT pipeline configured; prevented Vulkan render pass crash",
                     key,
                     stage);
+        }
+    }
+
+    /**
+     * Last-resort warning emitted at most once per render type name if an OIT-only or broken
+     * {@code PreparedRenderType} reaches {@code drawFromBuffer} with no non-OIT pipeline.
+     */
+    public static void warnMissingNonOitPipeline(String name) {
+        String key = name != null ? name : "<unknown>";
+        if (recordLoggedOnce(SKIPPED_NON_OIT_LOGGED, key, MAX_LOGGED_NAMES)) {
+            LOGGER.warn(
+                    "Skipped draw for render type '{}': no non-OIT pipeline configured; prevented Vulkan render pass crash",
+                    key);
+        }
+    }
+
+    /**
+     * Emits a one-time warning when a modded renderer submits a {@code null} {@link RenderType}
+     * to {@code SubmitNodeCollection}.
+     */
+    public static void warnNullRenderType(String submitMethod) {
+        String key = submitMethod != null ? submitMethod : "<unknown>";
+        if (recordLoggedOnce(NULL_SUBMIT_LOGGED, key, MAX_LOGGED_NAMES)) {
+            LOGGER.warn(
+                    "Ignored null RenderType passed to SubmitNodeCollection.{}; prevented client NPE",
+                    key);
         }
     }
 

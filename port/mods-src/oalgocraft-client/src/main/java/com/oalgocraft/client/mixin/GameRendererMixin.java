@@ -1,5 +1,7 @@
 package com.oalgocraft.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.oalgocraft.client.render.EndOfFramePostEffectGuard;
 import java.lang.ref.WeakReference;
 import java.util.Set;
@@ -14,7 +16,6 @@ import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Avoids the spurious {@code ShaderManager: Requested post effect does not exist: minecraft:end_of_frame}
@@ -25,6 +26,10 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
+    @Unique
+    private static final Identifier OALGOCRAFT$END_OF_FRAME_RESOURCE =
+            EndOfFramePostEffectGuard.postEffectResourceId(GameRenderer.END_OF_FRAME_POST_EFFECT);
+
     @Shadow
     @Final
     private Minecraft minecraft;
@@ -34,36 +39,36 @@ public abstract class GameRendererMixin {
     @Unique
     private boolean oalgocraft$hasEndOfFramePostEffect;
 
-    @Redirect(
+    @WrapOperation(
             method = "preparePostEffects",
             at = @At(
                     value = "INVOKE",
                     target =
                             "Lnet/minecraft/client/renderer/ShaderManager;isPostEffectValid(Lnet/minecraft/resources/Identifier;Ljava/util/Set;)Z"))
     private boolean oalgocraft$skipMissingEndOfFrame(
-            ShaderManager shaderManager, Identifier id, Set<Identifier> allowedTargets) {
-        if (EndOfFramePostEffectGuard.shouldSkipMissing(
-                id,
-                GameRenderer.END_OF_FRAME_POST_EFFECT,
-                this::oalgocraft$endOfFrameResourceExists)) {
+            ShaderManager shaderManager,
+            Identifier id,
+            Set<Identifier> allowedTargets,
+            Operation<Boolean> original) {
+        if (GameRenderer.END_OF_FRAME_POST_EFFECT.equals(id) && !this.oalgocraft$endOfFrameResourceExists()) {
             return false;
         }
-        return shaderManager.isPostEffectValid(id, allowedTargets);
+        return original.call(shaderManager, id, allowedTargets);
     }
 
     @Unique
-    private boolean oalgocraft$endOfFrameResourceExists(Identifier resourceId) {
+    private boolean oalgocraft$endOfFrameResourceExists() {
         ResourceManager rm = this.minecraft.getResourceManager();
         if (rm instanceof MultiPackResourceManager) {
             WeakReference<ResourceManager> ref = this.oalgocraft$lastEndOfFrameRm;
             if (ref != null && ref.get() == rm) {
                 return this.oalgocraft$hasEndOfFramePostEffect;
             }
-            boolean exists = rm.getResource(resourceId).isPresent();
+            boolean exists = rm.getResource(OALGOCRAFT$END_OF_FRAME_RESOURCE).isPresent();
             this.oalgocraft$hasEndOfFramePostEffect = exists;
             this.oalgocraft$lastEndOfFrameRm = new WeakReference<>(rm);
             return exists;
         }
-        return rm.getResource(resourceId).isPresent();
+        return rm.getResource(OALGOCRAFT$END_OF_FRAME_RESOURCE).isPresent();
     }
 }

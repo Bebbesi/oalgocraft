@@ -1,18 +1,18 @@
 package com.oalgocraft.client.mixin;
 
-import com.llamalad7.mixinextras.sugar.Share;
-import com.llamalad7.mixinextras.sugar.ref.LocalIntRef;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.oalgocraft.client.util.PoseStackGuard;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderDispatcher;
+import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.world.entity.Entity;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
@@ -20,9 +20,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * <ul>
  *   <li>Assigns vanilla's sentinel entity ID ({@code -1}) to client-side display/preview entities
  *       created without {@code setId(...)}.</li>
- *   <li>Isolates each {@code submit(...)} call so a modded entity renderer that leaks a
- *       {@link PoseStack#pushPose()} cannot corrupt subsequent entities or crash
- *       {@code LevelRenderer.checkPoseStack}.</li>
+ *   <li>Wraps {@link EntityRenderer#submit} with a zero-allocation stack-local depth guard so a
+ *       modded entity renderer that leaks a {@link PoseStack#pushPose()} is unwound immediately
+ *       (even on exception) before fire/shadow submission and {@code popPose()}, preventing
+ *       corrupted transforms and {@code LevelRenderer.checkPoseStack} crashes.</li>
  * </ul>
  */
 @Mixin(EntityRenderDispatcher.class)
@@ -35,36 +36,32 @@ public abstract class EntityRenderDispatcherMixin {
         }
     }
 
-    @Inject(method = "submit", at = @At("HEAD"))
-    private <S extends EntityRenderState> void oalgo$capturePoseDepth(
+    @WrapOperation(
+            method = "submit",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/client/renderer/entity/EntityRenderer;submit("
+                            + "Lnet/minecraft/client/renderer/entity/state/EntityRenderState;"
+                            + "Lcom/mojang/blaze3d/vertex/PoseStack;"
+                            + "Lnet/minecraft/client/renderer/SubmitNodeCollector;"
+                            + "Lnet/minecraft/client/renderer/state/level/CameraRenderState;)V"))
+    private <S extends EntityRenderState> void oalgo$guardEntityPoseStack(
+            EntityRenderer<?, S> renderer,
             S renderState,
-            CameraRenderState camera,
-            double x,
-            double y,
-            double z,
             PoseStack poseStack,
             SubmitNodeCollector collector,
-            CallbackInfo ci,
-            @Share("oalgoPoseDepth") LocalIntRef depthRef) {
-        depthRef.set(PoseStackGuard.depth(poseStack));
-    }
-
-    @Inject(method = "submit", at = @At("RETURN"))
-    private <S extends EntityRenderState> void oalgo$restorePoseDepth(
-            S renderState,
             CameraRenderState camera,
-            double x,
-            double y,
-            double z,
-            PoseStack poseStack,
-            SubmitNodeCollector collector,
-            CallbackInfo ci,
-            @Share("oalgoPoseDepth") LocalIntRef depthRef) {
-        if (PoseStackGuard.depth(poseStack) > depthRef.get()) {
-            String detail = renderState == null
-                    ? "null"
-                    : renderState.getClass().getName() + "/" + renderState.entityType;
-            PoseStackGuard.unwindTo(poseStack, depthRef.get(), "entity", detail);
+            Operation<Void> original) {
+        int savedDepth = PoseStackGuard.depth(poseStack);
+        try {
+            original.call(renderer, renderState, poseStack, collector, camera);
+        } finally {
+            if (PoseStackGuard.depth(poseStack) > savedDepth) {
+                String detail = renderState == null
+                        ? "null"
+                        : renderState.getClass().getName() + "/" + renderState.entityType;
+                PoseStackGuard.unwindTo(poseStack, savedDepth, "entity", detail);
+            }
         }
     }
 }

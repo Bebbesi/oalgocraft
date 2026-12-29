@@ -80,11 +80,14 @@ public final class VulkanMailboxSwapchainHelper {
         return computeTargetImageCount(presentMode, currentMin, desired, maxImageCount);
     }
 
-    public static int createSwapchain(
-            VkDevice vkDevice,
-            VkSwapchainCreateInfoKHR createInfo,
-            VkAllocationCallbacks allocator,
-            LongBuffer pSwapchain) {
+    /**
+     * Adjusts {@code createInfo.minImageCount} in place for {@code VK_PRESENT_MODE_MAILBOX_KHR}
+     * before swapchain creation. Null-safe and no-op in Potato Mode or when disabled.
+     */
+    public static void prepareSwapchainCreateInfo(VkDevice vkDevice, VkSwapchainCreateInfoKHR createInfo) {
+        if (vkDevice == null || createInfo == null) {
+            return;
+        }
         int desired = PotatoMode.isEnabled() ? 0 : TARGET_MAILBOX_IMAGES;
         if (desired > 0 && createInfo.presentMode() == KHRSurface.VK_PRESENT_MODE_MAILBOX_KHR) {
             int currentMin = createInfo.minImageCount();
@@ -112,6 +115,14 @@ public final class VulkanMailboxSwapchainHelper {
                 }
             }
         }
+    }
+
+    public static int createSwapchain(
+            VkDevice vkDevice,
+            VkSwapchainCreateInfoKHR createInfo,
+            VkAllocationCallbacks allocator,
+            LongBuffer pSwapchain) {
+        prepareSwapchainCreateInfo(vkDevice, createInfo);
         return KHRSwapchain.vkCreateSwapchainKHR(vkDevice, createInfo, allocator, pSwapchain);
     }
 }

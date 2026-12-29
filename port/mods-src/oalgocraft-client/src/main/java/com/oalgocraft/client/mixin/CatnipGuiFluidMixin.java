@@ -1,11 +1,12 @@
 package com.oalgocraft.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.Property;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Guards Catnip's {@code GuiGameElement.of(Fluid)} against virtual / non-{@code LiquidBlock} fluids
@@ -21,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
 @Mixin(targets = "net.createmod.catnip.api.client.gui.element.GuiGameElement")
 public abstract class CatnipGuiFluidMixin {
     @SuppressWarnings({"rawtypes", "unchecked"})
-    @Redirect(
+    @WrapOperation(
             method = "of(Lnet/minecraft/world/level/material/Fluid;)Lnet/createmod/catnip/api/client/gui/element/GuiGameElement$GuiRenderBuilder;",
             at = @At(
                     value = "INVOKE",
@@ -29,9 +30,10 @@ public abstract class CatnipGuiFluidMixin {
             ),
             remap = false
     )
-    private static Object oalgo$safeSetFluidLevel(BlockState state, Property property, Comparable value) {
+    private static Object oalgo$safeSetFluidLevel(
+            BlockState state, Property property, Comparable value, Operation<Object> original) {
         if (state != null && property != null && state.hasProperty(property)) {
-            return state.setValue(property, value);
+            return original.call(state, property, value);
         }
         return state;
     }

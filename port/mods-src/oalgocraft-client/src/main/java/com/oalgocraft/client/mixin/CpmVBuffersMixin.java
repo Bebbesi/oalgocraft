@@ -4,12 +4,13 @@ import com.tom.cpl.render.RenderTypes;
 import com.tom.cpl.render.VBuffers;
 import com.tom.cpl.render.VertexBuffer;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Guards {@link VBuffers#getBuffer} against a {@code null} render type or render types map.
+ * Guards {@link VBuffers#getBuffer} against a {@code null} render type, render types map, or key.
  *
  * <p>When a CPM player has Supplementaries' {@code SlimedLayer} active during an Iris shadow pass,
  * {@code RenderTypes.get(...)} returns {@code null} for the unmapped overlay mode and CPM's
@@ -17,6 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * check, crashing the client with an NPE. Returning {@link VertexBuffer#NULL} matches CPM's own
  * handling for {@link VBuffers.NativeRenderType#DISABLE}.
  */
+@Pseudo
 @Mixin(targets = "com.tom.cpl.render.VBuffers", remap = false)
 public abstract class CpmVBuffersMixin {
     @Inject(
@@ -38,7 +40,7 @@ public abstract class CpmVBuffersMixin {
             require = 0)
     private <E extends Enum<E>> void oalgocraft$guardNullRenderTypes(
             RenderTypes<E> types, E key, CallbackInfoReturnable<VertexBuffer> cir) {
-        if (types == null) {
+        if (types == null || key == null) {
             cir.setReturnValue(VertexBuffer.NULL);
         }
     }

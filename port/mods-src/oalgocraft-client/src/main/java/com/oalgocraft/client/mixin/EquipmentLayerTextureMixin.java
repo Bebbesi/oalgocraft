@@ -29,7 +29,7 @@ abstract class EquipmentLayerTextureMixin {
     @Inject(method = "getTextureLocation", at = @At("HEAD"), cancellable = true)
     private void oalgocraft$fullPath(EquipmentClientInfo.LayerType type, CallbackInfoReturnable<Identifier> result) {
         Identifier id = this.textureId;
-        if (id.getPath().startsWith("textures/")) {
+        if (id != null && id.getPath().startsWith("textures/")) {
             Identifier cached = OALGOCRAFT$PNG_CACHE.get(id);
             if (cached == null) {
                 cached = id.withSuffix(".png");
