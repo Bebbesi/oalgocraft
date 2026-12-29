@@ -168,7 +168,10 @@ public sealed class PotatoModeServiceTests : IDisposable
 
         var opts = File.ReadAllText(Path.Combine(gameDir, "options.txt"));
         Assert.Contains("renderDistance:2", opts);
-        Assert.Contains("simulationDistance:2", opts);
+        Assert.Contains("simulationDistance:5", opts);
+        Assert.Contains("cloudRange:2", opts);
+        Assert.Contains("weatherRadius:3", opts);
+        Assert.Contains("maxAnisotropyBit:1", opts);
         Assert.Contains("overrideWidth:854", opts);
         Assert.Contains("overrideHeight:480", opts);
         Assert.Contains("mipmapLevels:0", opts);

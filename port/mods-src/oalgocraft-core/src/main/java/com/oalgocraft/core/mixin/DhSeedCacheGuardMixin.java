@@ -10,6 +10,7 @@ import org.objectweb.asm.Opcodes;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -20,6 +21,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * BEFORE {@code FullDataSourceV2Repo} opens {@code DistantHorizons.sqlite}, wiping stale DH
  * SQLite cache files whenever the world's seed has changed.
  */
+@Pseudo
 @Mixin(value = FullDataSourceProviderV2.class, remap = false)
 public abstract class DhSeedCacheGuardMixin {
     private static final Logger OALGO_LOGGER = LoggerFactory.getLogger(DhSeedCacheGuardMixin.class);

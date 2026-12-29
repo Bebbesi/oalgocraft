@@ -178,6 +178,31 @@ class PerfOptimizationsTest {
 
         BlockStateCacheDedup.clearAfterBoot();
         assertEquals(0, BlockStateCacheDedup.totalPoolEntries());
+        assertEquals(0, BlockStateCacheDedup.liveThreadCacheRefCountForTest());
+    }
+
+    @Test
+    void blockStateCacheDedupReleasesWorkerThreadCachesOnClearAfterBoot() throws Exception {
+        BlockStateCacheDedup.clearAfterBoot();
+        VoxelShape slabA = Shapes.box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
+        VoxelShape slabB = Shapes.box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
+        Thread worker = new Thread(() -> {
+            BlockStateCacheDedup.internShape(slabA, ((VoxelShapeAccessor) slabA).oalgocraft$getShape());
+            BlockStateCacheDedup.internShape(slabB, ((VoxelShapeAccessor) slabB).oalgocraft$getShape());
+        });
+        worker.start();
+        worker.join();
+        assertTrue(BlockStateCacheDedup.liveThreadCacheRefCountForTest() >= 1);
+
+        BlockStateCacheDedup.clearAfterBoot();
+        assertEquals(0, BlockStateCacheDedup.totalPoolEntries());
+        assertEquals(0, BlockStateCacheDedup.liveThreadCacheRefCountForTest());
+
+        // Subsequent intern calls after boot clear must remain safe and allocate fresh caches.
+        VoxelShape canon = BlockStateCacheDedup.internShape(slabA, ((VoxelShapeAccessor) slabA).oalgocraft$getShape());
+        assertNotNull(canon);
+        BlockStateCacheDedup.clearAfterBoot();
+        assertEquals(0, BlockStateCacheDedup.liveThreadCacheRefCountForTest());
     }
 
     @Test

@@ -76,6 +76,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     private final Consumer<BlockPos> tickPrunedCallback = this::onTrackedBlockEntityPruned;
     private @Nullable BlockEntityRenderState lastCachedRenderState;
     private @Nullable ExtractionDecision lastCachedDecision;
+    private @Nullable BlockEntity pendingEvalEntity;
+    private @Nullable DetectionResult pendingEvalDetection;
 
     public TechOptimizerClient(IManagerRegistry registry, IEventBus modEventBus) {
         this.registry = registry;
@@ -131,6 +133,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         lastTelemetryTick = Long.MIN_VALUE;
         lastCachedRenderState = null;
         lastCachedDecision = null;
+        pendingEvalEntity = null;
+        pendingEvalDetection = null;
         blockEntityTracker.clear();
         renderStateCache.clear();
         occlusionCullingManager.invalidateAll();
@@ -172,6 +176,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         cachedCamY = camPos.y;
         cachedCamZ = camPos.z;
         cameraCached = true;
+        pendingEvalEntity = null;
+        pendingEvalDetection = null;
         performanceMonitor.markFrameStart();
         animationManager.resetFrameCounters();
     }
@@ -218,6 +224,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         lastTelemetryTick = Long.MIN_VALUE;
         lastCachedRenderState = null;
         lastCachedDecision = null;
+        pendingEvalEntity = null;
+        pendingEvalDetection = null;
         blockEntityTracker.clear();
         renderStateCache.clear();
         occlusionCullingManager.invalidateAll();
@@ -252,9 +260,14 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             detection.modId(),
             detection.blockEntityId()
         )) {
+            pendingEvalEntity = null;
+            pendingEvalDetection = null;
             performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
             return true;
         }
+        // Stash non-bypassed detection briefly for the immediately following evaluateRenderExtraction call.
+        pendingEvalEntity = blockEntity;
+        pendingEvalDetection = detection;
         return false;
     }
 
@@ -265,13 +278,22 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         @Nullable AABB renderBounds,
         boolean hasBreakProgress
     ) {
-        DetectionResult detection = modDetectionManager.detect(blockEntity);
-        if (renderingCompatibility.shouldBypassBlockEntityOptimization(
-            detection.modId(),
-            detection.blockEntityId()
-        )) {
-            performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
-            return ExtractionDecision.EXTRACT;
+        DetectionResult detection;
+        if (pendingEvalEntity == blockEntity && pendingEvalDetection != null) {
+            detection = pendingEvalDetection;
+            pendingEvalEntity = null;
+            pendingEvalDetection = null;
+        } else {
+            pendingEvalEntity = null;
+            pendingEvalDetection = null;
+            detection = modDetectionManager.detect(blockEntity);
+            if (renderingCompatibility.shouldBypassBlockEntityOptimization(
+                detection.modId(),
+                detection.blockEntityId()
+            )) {
+                performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
+                return ExtractionDecision.EXTRACT;
+            }
         }
 
         double camX;

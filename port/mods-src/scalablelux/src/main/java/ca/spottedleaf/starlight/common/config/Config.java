@@ -28,11 +28,12 @@ public class Config {
             configDir = Path.of("config");
         }
         final Path path = configDir.resolve("scalablelux.properties");
-        if (Files.isRegularFile(path)) {
+        final boolean fileExists = Files.isRegularFile(path);
+        if (fileExists) {
             try {
                 properties.putAll(loadPropertiesFile(path));
             } catch (IOException e) {
-                throw new RuntimeException(e);
+                LOGGER.warn("Failed to read scalablelux.properties; using defaults: {}", e.toString());
             }
         }
 
@@ -46,7 +47,7 @@ public class Config {
             PARALLELISM = Math.max(1, Runtime.getRuntime().availableProcessors() / 3);
         }
 
-        if (!newProperties.isEmpty()) {
+        if (!newProperties.isEmpty() && (!fileExists || !newProperties.equals(properties))) {
             try {
                 if (path.getParent() != null) {
                     Files.createDirectories(path.getParent());
@@ -72,8 +73,13 @@ public class Config {
     }
 
     private static int getInt(Properties properties, Properties newProperties, String key, int def) {
+        final String raw = properties.getProperty(key);
+        if (raw == null || raw.isBlank()) {
+            newProperties.setProperty(key, String.valueOf(def));
+            return def;
+        }
         try {
-            final int i = Integer.parseInt(properties.getProperty(key));
+            final int i = Integer.parseInt(raw.trim());
             newProperties.setProperty(key, String.valueOf(i));
             return i;
         } catch (NumberFormatException e) {
