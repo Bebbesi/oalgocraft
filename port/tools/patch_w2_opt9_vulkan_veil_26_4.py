@@ -652,8 +652,18 @@ public final class PatchW2Opt9 {
         }
 
         String fbDesc = "(L" + SHADER_KEY + ";L" + IRIS_PIPELINE + ";L" + RENDER_PIPELINE + ";Z)L" + SHADER_KEY + ";";
-        if (!hasMethod(cn, "oalgo$orFallbackVeil", fbDesc)) {
-            cn.methods.add(buildOrFallbackVeilMethod(fbDesc));
+        String customDesc = "(L" + RENDER_PIPELINE + ";)Z";
+        if (!hasMethod(cn, "oalgo$isCustomNonIrisPipeline", customDesc)) {
+            cn.methods.add(buildIsCustomNonIrisPipeline(customDesc));
+            changed = true;
+        }
+        MethodNode existingFb = findMethod(cn, "oalgo$orFallbackVeil", fbDesc);
+        if (existingFb == null) {
+            cn.methods.add(buildOrFallbackVeilMethod(fbDesc, customDesc));
+            changed = true;
+        } else if (!hasCallTo(existingFb, IRIS_PIPELINES, "oalgo$isCustomNonIrisPipeline", customDesc)) {
+            cn.methods.remove(existingFb);
+            cn.methods.add(buildOrFallbackVeilMethod(fbDesc, customDesc));
             changed = true;
         }
 
@@ -686,7 +696,103 @@ public final class PatchW2Opt9 {
         return changed;
     }
 
-    static MethodNode buildOrFallbackVeilMethod(String desc) {
+    static MethodNode buildIsCustomNonIrisPipeline(String desc) {
+        // private static boolean oalgo$isCustomNonIrisPipeline(RenderPipeline rp)
+        // Returns true for custom Veil extension-only shaders that cannot be replaced by generic Iris shaders
+        // (e.g., simulated:native/end_sea_layers with EndSeaLayerParams UBO & 48 additive shadow-masked quads).
+        MethodNode mn = new MethodNode(
+                Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
+                "oalgo$isCustomNonIrisPipeline", desc, null, null);
+        InsnList il = mn.instructions;
+        LabelNode lCheckShaders = new LabelNode();
+        LabelNode lShaderLoop = new LabelNode();
+        LabelNode lShaderLoopEnd = new LabelNode();
+        LabelNode lUniformLoop = new LabelNode();
+        LabelNode lReturnTrue = new LabelNode();
+        LabelNode lReturnFalse = new LabelNode();
+
+        Object[] f0 = new Object[]{RENDER_PIPELINE};
+        Object[] f1 = new Object[]{RENDER_PIPELINE, "java/util/Iterator"};
+
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new JumpInsnNode(Opcodes.IFNONNULL, lCheckShaders));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new InsnNode(Opcodes.IRETURN));
+
+        // 1. Check rp.getShaders().values() for simulated:*end_sea_layers
+        il.add(lCheckShaders);
+        il.add(new FrameNode(Opcodes.F_FULL, f0.length, f0, 0, new Object[]{}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, RENDER_PIPELINE, "getShaders", "()Ljava/util/Map;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "values", "()Ljava/util/Collection;", true));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Collection", "iterator", "()Ljava/util/Iterator;", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 1));
+
+        il.add(lShaderLoop);
+        il.add(new FrameNode(Opcodes.F_FULL, f1.length, f1, 0, new Object[]{}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lShaderLoopEnd));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, IDENTIFIER));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lShaderLoop));
+        il.add(new LdcInsnNode("simulated"));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, IDENTIFIER, "getNamespace", "()Ljava/lang/String;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lShaderLoop));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, IDENTIFIER, "getPath", "()Ljava/lang/String;", false));
+        il.add(new LdcInsnNode("end_sea_layers"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String", "endsWith", "(Ljava/lang/String;)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFNE, lReturnTrue));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lShaderLoop));
+
+        // 2. Check BindGroupLayout.flattenUniforms(rp.getBindGroupLayouts()) for "EndSeaLayerParams"
+        il.add(lShaderLoopEnd);
+        il.add(new FrameNode(Opcodes.F_FULL, f0.length, f0, 0, new Object[]{}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, RENDER_PIPELINE, "getBindGroupLayouts", "()Ljava/util/List;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/mojang/renderpearl/api/pipeline/BindGroupLayout",
+                "flattenUniforms", "(Ljava/util/List;)Ljava/util/List;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/List", "iterator", "()Ljava/util/Iterator;", true));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 1));
+
+        il.add(lUniformLoop);
+        il.add(new FrameNode(Opcodes.F_FULL, f1.length, f1, 0, new Object[]{}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "hasNext", "()Z", true));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lReturnFalse));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
+        il.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Iterator", "next", "()Ljava/lang/Object;", true));
+        il.add(new TypeInsnNode(Opcodes.CHECKCAST, "com/mojang/renderpearl/api/pipeline/BindGroupLayout$UniformDescription"));
+        il.add(new VarInsnNode(Opcodes.ASTORE, 2));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lUniformLoop));
+        il.add(new LdcInsnNode("EndSeaLayerParams"));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "com/mojang/renderpearl/api/pipeline/BindGroupLayout$UniformDescription",
+                "name", "()Ljava/lang/String;", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFNE, lReturnTrue));
+        il.add(new JumpInsnNode(Opcodes.GOTO, lUniformLoop));
+
+        il.add(lReturnTrue);
+        il.add(new FrameNode(Opcodes.F_FULL, f0.length, f0, 0, new Object[]{}));
+        il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(new InsnNode(Opcodes.IRETURN));
+
+        il.add(lReturnFalse);
+        il.add(new FrameNode(Opcodes.F_FULL, f0.length, f0, 0, new Object[]{}));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new InsnNode(Opcodes.IRETURN));
+        return mn;
+    }
+
+    static MethodNode buildOrFallbackVeilMethod(String desc, String customDesc) {
         // private static ShaderKey oalgo$orFallbackVeil(ShaderKey key, IrisRenderingPipeline iris, RenderPipeline rp, boolean isShadow)
         MethodNode mn = new MethodNode(
                 Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
@@ -812,6 +918,22 @@ public final class PatchW2Opt9 {
 
         Object[] f7 = new Object[]{SHADER_KEY, IRIS_PIPELINE, RENDER_PIPELINE, Opcodes.INTEGER, "java/util/concurrent/ConcurrentHashMap", "java/lang/Object", IDENTIFIER, "java/lang/String"};
         il.add(lCheckPath);
+        il.add(new FrameNode(Opcodes.F_FULL, f7.length, f7, 0, new Object[]{}));
+
+        // Never override custom extension-only Veil shaders (e.g. simulated:native/end_sea_layers) with generic Iris shaders
+        LabelNode lNotCustom = new LabelNode();
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, IRIS_PIPELINES, "oalgo$isCustomNonIrisPipeline", customDesc, false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lNotCustom));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 4));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 2));
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, IRIS_PIPELINES, "oalgo$veilNoneSentinel", "Ljava/lang/Object;"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/concurrent/ConcurrentHashMap", "put", "(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;", false));
+        il.add(new InsnNode(Opcodes.POP));
+        il.add(new InsnNode(Opcodes.ACONST_NULL));
+        il.add(new InsnNode(Opcodes.ARETURN));
+
+        il.add(lNotCustom);
         il.add(new FrameNode(Opcodes.F_FULL, f7.length, f7, 0, new Object[]{}));
 
         // VertexFormat fmt = rp.getVertexFormatBindings().isEmpty() ? null : rp.getVertexFormatBinding(0);
@@ -1149,58 +1271,71 @@ public final class PatchW2Opt9 {
     // =========================================================================
     static boolean patchMixinWorldUniforms(ClassNode cn) {
         String helperDesc = "(Lnet/irisshaders/iris/pipeline/WorldRenderPass;Lcom/mojang/renderpearl/frontend/FrontendRenderPipeline;)Z";
-        if (hasMethod(cn, "oalgo$shouldLogUnmapped", helperDesc)) {
-            return false;
-        }
-
-        MethodNode check = findMethod(cn, "iris$checkPipeline",
-                "(Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;)V");
-        requireMethod(check, "MixinWorldUniforms.iris$checkPipeline");
-
-        // Replace `iris$unmappedPipelines.add(phase + ":" + name)` (bci 97..117) with a single
-        // `INVOKESTATIC oalgo$shouldLogUnmapped(pass, frontend)` — ZERO branches/FrameNodes added
-        // inside iris$checkPipeline (100% preserving all existing StackMapTable F_APPEND/F_CHOP deltas)!
-        FieldInsnNode targetGet = null;
-        MethodInsnNode targetAdd = null;
-        for (AbstractInsnNode insn = check.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            if (insn instanceof FieldInsnNode f
-                    && f.getOpcode() == Opcodes.GETSTATIC
-                    && f.owner.equals(cn.name)
-                    && f.name.equals("iris$unmappedPipelines")) {
-                targetGet = f;
-            } else if (targetGet != null && insn instanceof MethodInsnNode m
-                    && m.getOpcode() == Opcodes.INVOKEINTERFACE
-                    && m.owner.equals("java/util/Set")
-                    && m.name.equals("add")) {
-                targetAdd = m;
-                break;
+        MethodNode existingHelper = findMethod(cn, "oalgo$shouldLogUnmapped", helperDesc);
+        if (existingHelper != null) {
+            boolean hasEndSeaSuppress = false;
+            for (AbstractInsnNode insn = existingHelper.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof LdcInsnNode ldc && "end_sea_layers".equals(ldc.cst)) {
+                    hasEndSeaSuppress = true;
+                    break;
+                }
             }
-        }
-        if (targetGet == null || targetAdd == null) {
-            throw new IllegalStateException("Could not find iris$unmappedPipelines.add(...) in MixinWorldUniforms.iris$checkPipeline");
-        }
+            if (hasEndSeaSuppress) {
+                return false;
+            }
+            cn.methods.remove(existingHelper);
+        } else {
+            MethodNode check = findMethod(cn, "iris$checkPipeline",
+                    "(Lcom/mojang/renderpearl/api/pipeline/CompiledRenderPipeline;Lcom/llamalad7/mixinextras/injector/wrapoperation/Operation;)V");
+            requireMethod(check, "MixinWorldUniforms.iris$checkPipeline");
 
-        InsnList call = new InsnList();
-        call.add(new VarInsnNode(Opcodes.ALOAD, 3));
-        call.add(new VarInsnNode(Opcodes.ALOAD, 4));
-        call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$shouldLogUnmapped", helperDesc, false));
-        check.instructions.insertBefore(targetGet, call);
-        AbstractInsnNode cur = targetGet;
-        while (true) {
-            AbstractInsnNode next = cur.getNext();
-            check.instructions.remove(cur);
-            if (cur == targetAdd) break;
-            cur = next;
+            // Replace `iris$unmappedPipelines.add(phase + ":" + name)` (bci 97..117) with a single
+            // `INVOKESTATIC oalgo$shouldLogUnmapped(pass, frontend)` — ZERO branches/FrameNodes added
+            // inside iris$checkPipeline (100% preserving all existing StackMapTable F_APPEND/F_CHOP deltas)!
+            FieldInsnNode targetGet = null;
+            MethodInsnNode targetAdd = null;
+            for (AbstractInsnNode insn = check.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof FieldInsnNode f
+                        && f.getOpcode() == Opcodes.GETSTATIC
+                        && f.owner.equals(cn.name)
+                        && f.name.equals("iris$unmappedPipelines")) {
+                    targetGet = f;
+                } else if (targetGet != null && insn instanceof MethodInsnNode m
+                        && m.getOpcode() == Opcodes.INVOKEINTERFACE
+                        && m.owner.equals("java/util/Set")
+                        && m.name.equals("add")) {
+                    targetAdd = m;
+                    break;
+                }
+            }
+            if (targetGet == null || targetAdd == null) {
+                throw new IllegalStateException("Could not find iris$unmappedPipelines.add(...) in MixinWorldUniforms.iris$checkPipeline");
+            }
+
+            InsnList call = new InsnList();
+            call.add(new VarInsnNode(Opcodes.ALOAD, 3));
+            call.add(new VarInsnNode(Opcodes.ALOAD, 4));
+            call.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, "oalgo$shouldLogUnmapped", helperDesc, false));
+            check.instructions.insertBefore(targetGet, call);
+            AbstractInsnNode cur = targetGet;
+            while (true) {
+                AbstractInsnNode next = cur.getNext();
+                check.instructions.remove(cur);
+                if (cur == targetAdd) break;
+                cur = next;
+            }
         }
 
         // Add private static helper annotated @Unique:
         //   if (pass.getPhase() == Phase.SHADOW && "minecraft:pipeline/entity_shadow".equals(fp.name())) return false;
+        //   if (name != null && name.contains("end_sea_layers")) return false;
         //   return iris$unmappedPipelines.add(pass.getPhase() + ":" + fp.name());
         MethodNode helper = new MethodNode(
                 Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
                 "oalgo$shouldLogUnmapped", helperDesc, null, null);
         helper.visitAnnotation("Lorg/spongepowered/asm/mixin/Unique;", true);
         InsnList il = helper.instructions;
+        LabelNode lCheckEndSea = new LabelNode();
         LabelNode lNormal = new LabelNode();
         Object[] fh = new Object[]{
                 "net/irisshaders/iris/pipeline/WorldRenderPass",
@@ -1217,10 +1352,21 @@ public final class PatchW2Opt9 {
 
         il.add(new VarInsnNode(Opcodes.ALOAD, 2));
         il.add(new FieldInsnNode(Opcodes.GETSTATIC, PHASE, "SHADOW", "L" + PHASE + ";"));
-        il.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lNormal));
+        il.add(new JumpInsnNode(Opcodes.IF_ACMPNE, lCheckEndSea));
         il.add(new LdcInsnNode("minecraft:pipeline/entity_shadow"));
         il.add(new VarInsnNode(Opcodes.ALOAD, 3));
         il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String", "equals", "(Ljava/lang/Object;)Z", false));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lCheckEndSea));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new InsnNode(Opcodes.IRETURN));
+
+        il.add(lCheckEndSea);
+        il.add(new FrameNode(Opcodes.F_FULL, fh.length, fh, 0, new Object[]{}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new JumpInsnNode(Opcodes.IFNULL, lNormal));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 3));
+        il.add(new LdcInsnNode("end_sea_layers"));
+        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/lang/String", "contains", "(Ljava/lang/CharSequence;)Z", false));
         il.add(new JumpInsnNode(Opcodes.IFEQ, lNormal));
         il.add(new InsnNode(Opcodes.ICONST_0));
         il.add(new InsnNode(Opcodes.IRETURN));
@@ -3057,9 +3203,44 @@ public final class PatchW2Opt9 {
     //    - Lock-free volatile fast-paths (oalgo$boundCount, oalgo$hasCompiled) in beforeDraw & bind
     // =========================================================================
     static boolean patchNativePipelineBridge(ClassNode cn) {
-        if (hasField(cn, "oalgo$opt9NpbPatched")) {
+        String untexDesc = "(L" + RENDER_PIPELINE + ";)Z";
+        boolean basePatched = hasField(cn, "oalgo$opt9NpbPatched");
+        boolean hasSkipHelper = hasMethod(cn, "oalgo$shouldSkipIrisRegistration", untexDesc);
+        if (basePatched && hasSkipHelper) {
             return false;
         }
+        MethodNode reg = findMethod(cn, "registerWithIris", "(L" + RENDER_PIPELINE + ";)V");
+        requireMethod(reg, NPB + ".registerWithIris");
+
+        if (!hasSkipHelper) {
+            if (!hasMethod(cn, "oalgo$isCustomNonIrisPipeline", untexDesc)) {
+                cn.methods.add(buildIsCustomNonIrisPipeline(untexDesc));
+            }
+            cn.methods.add(buildNpbShouldSkipIrisRegistration(untexDesc));
+            // Replace leading `GETSTATIC irisAbsent` in registerWithIris with `ALOAD 0; INVOKESTATIC oalgo$shouldSkipIrisRegistration`
+            // — ZERO branches/FrameNodes added inside registerWithIris!
+            FieldInsnNode irisAbsentGet = null;
+            for (AbstractInsnNode insn = reg.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof FieldInsnNode f && f.getOpcode() == Opcodes.GETSTATIC
+                        && f.owner.equals(NPB) && f.name.equals("irisAbsent")) {
+                    irisAbsentGet = f;
+                    break;
+                }
+            }
+            if (irisAbsentGet == null) {
+                throw new IllegalStateException("Could not find GETSTATIC irisAbsent in NativePipelineBridge.registerWithIris");
+            }
+            InsnList repl = new InsnList();
+            repl.add(new VarInsnNode(Opcodes.ALOAD, 0));
+            repl.add(new MethodInsnNode(Opcodes.INVOKESTATIC, NPB, "oalgo$shouldSkipIrisRegistration", untexDesc, false));
+            reg.instructions.insertBefore(irisAbsentGet, repl);
+            reg.instructions.remove(irisAbsentGet);
+        }
+
+        if (basePatched) {
+            return true;
+        }
+
         cn.fields.add(new FieldNode(
                 Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL | Opcodes.ACC_SYNTHETIC,
                 "oalgo$opt9NpbPatched", "Z", null, 1));
@@ -3071,15 +3252,12 @@ public final class PatchW2Opt9 {
                 "oalgo$hasCompiled", "Z", null, null));
 
         // 9a. Add helpers oalgo$isUntexturedIrisEligible & oalgo$resolveShadowName
-        String untexDesc = "(L" + RENDER_PIPELINE + ";)Z";
         cn.methods.add(buildNpbUntexturedEligible(untexDesc));
         cn.methods.add(buildNpbResolveShadowName());
 
         // 9b. Patch registerWithIris:
         //   (1) At `iload_3; ifne ...; return`: if !hasMainSampler && !oalgo$isUntexturedIrisEligible(rp) return;
         //   (2) For BLOCK blended with valid depth-testing: register SHADOW_TRANSLUCENT as shadowName!
-        MethodNode reg = findMethod(cn, "registerWithIris", "(L" + RENDER_PIPELINE + ";)V");
-        requireMethod(reg, NPB + ".registerWithIris");
         patchNpbRegisterWithIris(reg, untexDesc);
 
         // 9c. Wire oalgo$registerActualWithIris into prepareDirectDefinition and compileVariant
@@ -3159,6 +3337,25 @@ public final class PatchW2Opt9 {
         patchNpbClosed(closedM);
 
         return true;
+    }
+
+    static MethodNode buildNpbShouldSkipIrisRegistration(String desc) {
+        // private static boolean oalgo$shouldSkipIrisRegistration(RenderPipeline rp)
+        // return irisAbsent || oalgo$isCustomNonIrisPipeline(rp);
+        MethodNode mn = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
+                "oalgo$shouldSkipIrisRegistration", desc, null, null);
+        InsnList il = mn.instructions;
+        LabelNode lCheckCustom = new LabelNode();
+        il.add(new FieldInsnNode(Opcodes.GETSTATIC, NPB, "irisAbsent", "Z"));
+        il.add(new JumpInsnNode(Opcodes.IFEQ, lCheckCustom));
+        il.add(new InsnNode(Opcodes.ICONST_1));
+        il.add(new InsnNode(Opcodes.IRETURN));
+        il.add(lCheckCustom);
+        il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{RENDER_PIPELINE}, 0, new Object[]{}));
+        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, NPB, "oalgo$isCustomNonIrisPipeline", desc, false));
+        il.add(new InsnNode(Opcodes.IRETURN));
+        return mn;
     }
 
     static MethodNode buildNpbUntexturedEligible(String desc) {
