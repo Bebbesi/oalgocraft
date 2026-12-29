@@ -15469,6 +15469,25 @@
         "{mods}/RefinedStorage-Suite-26.4.jar",
         "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_4_26_4.py",
+      "jars": [
+        "AlmostReliable-Suite-26.4.jar",
+        "JustHammers-Suite-26.4.jar",
+        "KubeJS-Suite-26.4.jar",
+        "Sophisticated-Suite-26.4.jar",
+        "Storage-Addons-Suite-26.4.jar",
+        "StorageNetwork-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
