@@ -1,0 +1,13 @@
+{
+  "id": "port-26-sable-block-updates",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Redraw Sable contraptions as soon as a block on them changes",
+  "description": "On an assembled Create Aeronautics contraption, blocks placed or changed by hand stayed invisible until something else redrew the section. Sable 2.0.7 marks its sections dirty from a hook in LevelExtractor.setSectionDirty(IIIZ), but Sodium overwrites setBlockDirty, setBlocksDirty and setSectionDirtyWithNeighbors and no longer calls it. SableBlockUpdatesMixin calls setSectionDirty again for the sections that belong to a Sable sub-level.",
+  "depends_on": [],
+  "touches": [
+    "port/mods-src/oalgocraft-client/**"
+  ],
+  "notes": "Tested in game on v1.0.47, single player. Without the change a lever placed on a contraption stays invisible while Jade shows it switching On and Off. With it, levers, trapdoors, glass, casings, cogwheels and a creative motor placed by hand show at once."
+}
