@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """MC 26.4 / Java 25 bytecode bug-fix and optimization patcher for DH, SeedGen, Lithium, PerfUtils & Spark.
 
-Deterministic, idempotent OW2 ASM 9.x patcher (`--check` / `--apply`) covering 5 JARs (15 classes):
+Deterministic, idempotent OW2 ASM 9.x patcher (`--check` / `--apply`) covering 5 JARs (16 classes):
 
 1. `spark-1.10.201-neoforge.jar` (4 classes):
    - `me/lucko/spark/minecraft/plugin/MinecraftServerSparkPlugin.executeSync(Runnable)`:
@@ -64,10 +64,16 @@ Deterministic, idempotent OW2 ASM 9.x patcher (`--check` / `--apply`) covering 5
      parameter list to the MC 26.4 6-arg signature
      `(BlockState, Level, BlockPos, Entity, InsideBlockEffectApplier, boolean)`.
 
-4. `PerfUtils-Suite-26.4.jar` (1 class):
+4. `PerfUtils-Suite-26.4.jar` (2 classes):
    - `de/melanx/simplebackups/compression/CompressionBase$CompressionFileVisitor`:
      Lazily compiles and caches `ignoredFilesRegex` as a `Pattern` instead of recompiling
      `String.matches(this.ignoredFilesRegex)` on every walked file during world backups.
+   - `de/melanx/simplebackups/BackupThread`:
+     Eagerly preloads `BackupResult`, `BackupThread$Timer`, `BackupThread$LogSnapshot`,
+     `StorageSize`, and `NotEnoughDiskSpaceException` in `<clinit>` while the FML module is
+     open, and guards `run()` against late shutdown `LinkageError` (`NoClassDefFoundError`
+     after FML closes modules when `server == null || !server.isRunning()`) while preserving
+     `oalgo$xhbhRunning.set(false)` cleanup and rethrowing any `LinkageError` while running.
 
 5. `DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar` (1 class):
    - `mobius/seedrenderer/dh/ExtendedLod`:
@@ -254,9 +260,14 @@ public final class PatchS50Jar21 implements Opcodes {
             case LITHIUM_JAR -> patchEntry(entryData, replacements, apply,
                 "net/caffeinemc/mods/lithium/common/reflection/ReflectionUtil.class",
                 PatchS50Jar21::patchLithiumReflectionUtil);
-            case PERFUTILS_JAR -> patchEntry(entryData, replacements, apply,
-                "de/melanx/simplebackups/compression/CompressionBase$CompressionFileVisitor.class",
-                PatchS50Jar21::patchSimpleBackupsRegexCache);
+            case PERFUTILS_JAR -> {
+                patchEntry(entryData, replacements, apply,
+                    "de/melanx/simplebackups/compression/CompressionBase$CompressionFileVisitor.class",
+                    PatchS50Jar21::patchSimpleBackupsRegexCache);
+                patchEntry(entryData, replacements, apply,
+                    "de/melanx/simplebackups/BackupThread.class",
+                    PatchS50Jar21::patchSimpleBackupsBackupThread);
+            }
             case SG_JAR -> patchEntry(entryData, replacements, apply,
                 "mobius/seedrenderer/dh/ExtendedLod.class",
                 PatchS50Jar21::patchSeedGenExtendedLod);
@@ -2081,6 +2092,115 @@ public final class PatchS50Jar21 implements Opcodes {
         if (rep != 1) {
             throw new IllegalStateException("Expected 1 ignoredFilesRegex matches() call in shouldSkipFile, got " + rep);
         }
+
+        return writeClass(raw, cn);
+    }
+
+    // =========================================================================
+    // 4B. PerfUtils-Suite: SimpleBackups BackupThread preload + shutdown LinkageError guard
+    // =========================================================================
+    private static byte[] patchSimpleBackupsBackupThread(byte[] raw) {
+        ClassNode cn = readClass(raw);
+        String owner = cn.name;
+        String helperDesc = "(L" + owner + ";)V";
+        if (hasMethod(cn, "oalgo$runWithShutdownGuard", helperDesc)) return null;
+
+        // Verify expected upstream/prior-patcher contract
+        requireMethod(cn, "oalgo$xhbhRunImpl", "()V");
+
+        String srv = "net/minecraft/server/MinecraftServer";
+        String ab = "java/util/concurrent/atomic/AtomicBoolean";
+        String logger = "org/slf4j/Logger";
+        String linkErr = "java/lang/LinkageError";
+        String thr = "java/lang/Throwable";
+
+        // 1. Eagerly preload completion/error classes in <clinit> while FML module is open
+        InsnList preload = new InsnList();
+        for (String preloadCls : new String[]{
+            "de/melanx/simplebackups/BackupResult",
+            "de/melanx/simplebackups/BackupThread$Timer",
+            "de/melanx/simplebackups/BackupThread$LogSnapshot",
+            "de/melanx/simplebackups/StorageSize",
+            "de/melanx/simplebackups/exception/NotEnoughDiskSpaceException",
+        }) {
+            preload.add(new LdcInsnNode(Type.getObjectType(preloadCls)));
+            preload.add(new MethodInsnNode(INVOKEVIRTUAL, CLS, "getName", "()L" + STR + ";", false));
+            preload.add(new InsnNode(POP));
+        }
+        insertBeforeClinitReturn(cn, preload);
+
+        // 2. Delegate run() -> oalgo$runWithShutdownGuard(this)
+        MethodNode runM = requireMethod(cn, "run", "()V");
+        runM.instructions.clear();
+        runM.tryCatchBlocks.clear();
+        runM.localVariables = null;
+        runM.instructions.add(new VarInsnNode(ALOAD, 0));
+        runM.instructions.add(new MethodInsnNode(INVOKESTATIC, owner, "oalgo$runWithShutdownGuard", helperDesc, false));
+        runM.instructions.add(new InsnNode(RETURN));
+
+        // 3. oalgo$runWithShutdownGuard(BackupThread self)
+        MethodNode h = new MethodNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$runWithShutdownGuard", helperDesc, null, null);
+        LabelNode lTryStart = new LabelNode();
+        LabelNode lTryEnd = new LabelNode();
+        LabelNode lCatchLinkage = new LabelNode();
+        LabelNode lShutdownIgnore = new LabelNode();
+        LabelNode lCatchAny = new LabelNode();
+        LabelNode lNormalRet = new LabelNode();
+
+        h.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatchLinkage, linkErr));
+        h.tryCatchBlocks.add(new TryCatchBlockNode(lTryStart, lTryEnd, lCatchAny, null));
+
+        h.instructions.add(lTryStart);
+        h.instructions.add(new VarInsnNode(ALOAD, 0));
+        h.instructions.add(new MethodInsnNode(INVOKESPECIAL, owner, "oalgo$xhbhRunImpl", "()V", false));
+        h.instructions.add(lTryEnd);
+        h.instructions.add(new JumpInsnNode(GOTO, lNormalRet));
+
+        // catch (LinkageError err): always clear oalgo$xhbhRunning; ignore only during shutdown
+        h.instructions.add(lCatchLinkage);
+        h.instructions.add(new FrameNode(F_FULL, 1, new Object[]{owner}, 1, new Object[]{linkErr}));
+        h.instructions.add(new VarInsnNode(ASTORE, 1));
+        h.instructions.add(new FieldInsnNode(GETSTATIC, owner, "oalgo$xhbhRunning", "L" + ab + ";"));
+        h.instructions.add(new InsnNode(ICONST_0));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, ab, "set", "(Z)V", false));
+        h.instructions.add(new VarInsnNode(ALOAD, 0));
+        h.instructions.add(new FieldInsnNode(GETFIELD, owner, "server", "L" + srv + ";"));
+        h.instructions.add(new VarInsnNode(ASTORE, 2));
+        h.instructions.add(new VarInsnNode(ALOAD, 2));
+        h.instructions.add(new JumpInsnNode(IFNULL, lShutdownIgnore));
+        h.instructions.add(new VarInsnNode(ALOAD, 2));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, srv, "isRunning", "()Z", false));
+        h.instructions.add(new JumpInsnNode(IFEQ, lShutdownIgnore));
+        h.instructions.add(new VarInsnNode(ALOAD, 1));
+        h.instructions.add(new InsnNode(ATHROW));
+
+        h.instructions.add(lShutdownIgnore);
+        h.instructions.add(new FrameNode(F_FULL, 3, new Object[]{owner, linkErr, srv}, 0, new Object[]{}));
+        h.instructions.add(new FieldInsnNode(GETSTATIC, owner, "LOGGER", "L" + logger + ";"));
+        h.instructions.add(new LdcInsnNode("Ignoring SimpleBackups LinkageError during shutdown: {}"));
+        h.instructions.add(new VarInsnNode(ALOAD, 1));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, thr, "toString", "()L" + STR + ";", false));
+        h.instructions.add(new MethodInsnNode(INVOKEINTERFACE, logger, "debug", "(L" + STR + ";L" + OBJ + ";)V", true));
+        h.instructions.add(new InsnNode(RETURN));
+
+        // catch (Throwable t): clear oalgo$xhbhRunning and rethrow
+        h.instructions.add(lCatchAny);
+        h.instructions.add(new FrameNode(F_FULL, 1, new Object[]{owner}, 1, new Object[]{thr}));
+        h.instructions.add(new VarInsnNode(ASTORE, 1));
+        h.instructions.add(new FieldInsnNode(GETSTATIC, owner, "oalgo$xhbhRunning", "L" + ab + ";"));
+        h.instructions.add(new InsnNode(ICONST_0));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, ab, "set", "(Z)V", false));
+        h.instructions.add(new VarInsnNode(ALOAD, 1));
+        h.instructions.add(new InsnNode(ATHROW));
+
+        // normal completion: clear oalgo$xhbhRunning and return
+        h.instructions.add(lNormalRet);
+        h.instructions.add(new FrameNode(F_FULL, 1, new Object[]{owner}, 0, new Object[]{}));
+        h.instructions.add(new FieldInsnNode(GETSTATIC, owner, "oalgo$xhbhRunning", "L" + ab + ";"));
+        h.instructions.add(new InsnNode(ICONST_0));
+        h.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, ab, "set", "(Z)V", false));
+        h.instructions.add(new InsnNode(RETURN));
+        cn.methods.add(h);
 
         return writeClass(raw, cn);
     }
