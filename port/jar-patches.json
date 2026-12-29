@@ -15674,6 +15674,25 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_15_26_4.py",
+      "jars": [
+        "Ecologics-NeoFab-26.4-2.8.1.jar",
+        "friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "naturalist-neoforge-26.4-2.0.7.jar",
+        "mowziesmobs-26.4-1.8.2.jar",
+        "Abnormals-Suite-26.4.jar",
+        "arphex-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
