@@ -16229,6 +16229,20 @@
         "--apply",
         "{mods}/Sodium-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_bounty_board_screen_size_26_4.py",
+      "jars": [
+        "LetsDo-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/LetsDo-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/LetsDo-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
