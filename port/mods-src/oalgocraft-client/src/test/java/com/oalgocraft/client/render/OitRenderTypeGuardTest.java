@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.oalgocraft.client.mixin.OalgoClientMixinPlugin;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -86,6 +87,28 @@ final class OitRenderTypeGuardTest {
         MixinAudit cpm = auditClass("com/oalgocraft/client/mixin/CpmVBuffersMixin");
         assertTrue(cpm.classAnnotations.contains("Lorg/spongepowered/asm/mixin/Pseudo;"),
                 "CpmVBuffersMixin must be @Pseudo for Potato Mode safety");
+    }
+
+    @Test
+    void mixinPluginResolvesCrossModuleTargetsViaBytecodeProviderAndClassLoaderFallback() {
+        // JPMS ModuleClassLoader returning null from getResource must still apply when MixinService finds bytecode
+        assertTrue(OalgoClientMixinPlugin.classExists(
+                "foundry.veil.api.client.render.gpu.GpuShaderSource",
+                name -> true,
+                name -> false));
+        // Unit test / unbootstrapped MixinService falls back to ClassLoader.getResource
+        assertTrue(OalgoClientMixinPlugin.classExists(
+                "java.lang.Object",
+                name -> false,
+                name -> true));
+        // Both probes false -> absent mod mixin safely skipped
+        assertFalse(OalgoClientMixinPlugin.classExists(
+                "com.example.absent.ModTarget",
+                name -> false,
+                name -> false));
+        // Null/empty guard
+        assertFalse(OalgoClientMixinPlugin.classExists(null, name -> true, name -> true));
+        assertFalse(OalgoClientMixinPlugin.classExists("", name -> true, name -> true));
     }
 
     private record MixinAudit(
