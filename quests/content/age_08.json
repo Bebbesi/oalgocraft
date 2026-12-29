@@ -848,12 +848,14 @@
       "subtitle": "Optional Automation · Industrial Age",
       "subtitle_it": "Automazione Facoltativa · Età Industriale",
       "description": [
-        "Craft a Deployer from an Andesite Casing, an Electron Tube (polished rose quartz and iron sheet), and a Brass Hand (4 brass sheets and alloy).",
-        "Chain Deployers over a belt to automate Precision Mechanisms for your Industrial Relic."
+        "Craft a Mechanical Deployer from 1 Brass Hand, 1 Andesite Casing, and 1 Electron Tube.",
+        "Deployers automate right-click actions, Sequenced Assembly steps, and precision mechanisms.",
+        "With Create Mekanism Compat installed, your future Age 10 Mekanism machines and transmitters can also travel cleanly on moving Create contraptions."
       ],
       "description_it": [
-        "Costruisci un Deployer con un rivestimento di andesite, un Tubo Elettronico (quarzo rosa lucidato e foglio di ferro) e una Mano d'Ottone (4 fogli d'ottone e lega).",
-        "Allinea i Deployer sopra un nastro per automatizzare i Meccanismi di Precisione della Reliquia Industriale."
+        "Costruisci un Deployer Meccanico con 1 Mano d'Ottone, 1 Involucro di Andesite e 1 Valvola Elettronica.",
+        "I deployer automatizzano il tasto destro, l'assemblaggio sequenziale e i meccanismi di precisione.",
+        "Con Create Mekanism Compat, anche i futuri macchinari e cavi Mekanism dell'Età 10 funzioneranno senza intoppi sui congegni mobili Create."
       ],
       "category": "Automation",
       "mandatory": false,
@@ -886,8 +888,8 @@
       "key": "a08_frontier",
       "title": "Equip Engineer's Goggles",
       "title_it": "Indossa gli occhiali da ingegnere",
-      "subtitle": "Optional Utility · Industrial Age",
-      "subtitle_it": "Utilità Facoltativa · Età Industriale",
+      "subtitle": "Utility · Industrial Age",
+      "subtitle_it": "Utilità · Età Industriale",
       "description": [
         "Craft Engineer's Goggles from 1 pressed golden sheet, 2 glass blocks, and 1 string.",
         "Wear them to inspect Stress Units, RPM, and fluid levels on every Create machine you look at."
@@ -897,7 +899,7 @@
         "Indossali per leggere subito unità di stress, RPM e livelli di fluidi su ogni macchina Create."
       ],
       "category": "Exploration",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a08_sword",
         "a08_research"
@@ -1026,7 +1028,7 @@
         "Colpisci le strutture in mattoni con il tasto destro per formare Forni da Coke, Altiforni e macchinari pesanti."
       ],
       "category": "Technology",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a08_signature_material"
       ],
@@ -1101,11 +1103,13 @@
       "subtitle_it": "Ingegneria 3/3 · Industriale",
       "description": [
         "Spool copper wires onto wooden sticks to link generators, windmills, and heavy factory presses overhead.",
-        "Watch your step around bare LV wires—switch to insulated coils or mount relays high on steel posts."
+        "Watch your step around bare LV wires—switch to insulated coils or mount relays high on steel posts.",
+        "Powering Garden Cloches now also prepares your workshop for Mystical Engineering essence farming in the Divine Age."
       ],
       "description_it": [
         "Avvolgi cavi in rame su bastoni di legno per collegare generatori, mulini e presse industriali in alto.",
-        "Fai attenzione ai fili LV scoperti: usa cavi isolati oppure solleva i relè sopra pali d'acciaio."
+        "Fai attenzione ai fili LV scoperti: usa cavi isolati oppure solleva i relè sopra pali d'acciaio.",
+        "Alimentare le Campane da Giardino prepara anche la tua fabbrica alla coltivazione di essenze con Mystical Engineering nell'Età Divina."
       ],
       "category": "Technology",
       "mandatory": false,
@@ -1586,6 +1590,191 @@
       ]
     },
     {
+      "key": "a08_simple_quarry",
+      "title": "Deploy a Simple Quarry",
+      "title_it": "Installa una Cava Semplice",
+      "subtitle": "Optional · Simple Quarries",
+      "subtitle_it": "Facoltativa · Simple Quarries",
+      "description": [
+        "Craft a Simple Quarry from redstone blocks, copper blocks, pistons, an amethyst shard, iron ingots, and a diamond pickaxe.",
+        "Load the rewarded Drillbits and Autosmelt Upgrade to strip-mine underground shafts automatically, then scale up to Range Modules, Essence of Fortune, and the Advanced Quarry."
+      ],
+      "description_it": [
+        "Costruisci una Cava Semplice con blocchi di pietrarossa, blocchi di rame, pistoni, un frammento di ametista, lingotti di ferro e un piccone di diamante.",
+        "Carica le Punte da Trapano e il Potenziamento Fusione Automatica in premio per scavare in automatico, poi espandi con Moduli Raggio, Essenza di Fortuna e Cava Avanzata."
+      ],
+      "category": "Mining",
+      "mandatory": false,
+      "depends_on": [
+        "a08_ore_drill"
+      ],
+      "icon": "simplequarries:simple_quarry",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Simple Quarry",
+          "title_it": "Costruisci una Cava Semplice",
+          "item": "simplequarries:simple_quarry",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "simplequarries:drillbit",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "item": "simplequarries:autosmelt_upgrade",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 140
+        }
+      ]
+    },
+    {
+      "key": "a08_immersive_cooking",
+      "title": "Form an Industrial Cookpot",
+      "title_it": "Forma una Pentola Industriale",
+      "subtitle": "Optional · Immersive Cooking",
+      "subtitle_it": "Facoltativa · Immersive Cooking",
+      "description": [
+        "Follow the Immersive Cooking section of the Engineer's Manual, assemble the Industrial Cookpot multiblock, and tap the cauldron with an Engineer's Hammer.",
+        "Automate gourmet Farmer's Delight meals alongside the Grill Oven, Industrial Food Fermenter, and Industrial Slicer, plus Vinery juices in the IE Squeezer."
+      ],
+      "description_it": [
+        "Segui la sezione Immersive Cooking del Manuale dell'Ingegnere, costruisci il multiblocco della Pentola Industriale e colpisci il calderone col Martello da Ingegnere.",
+        "Automatizza i piatti di Farmer's Delight insieme a Forno a Griglia, Fermentatore Industriale, Affettatrice e succhi Vinery nello Spremitore IE."
+      ],
+      "category": "Farming",
+      "mandatory": false,
+      "depends_on": [
+        "a08_ie_hammer"
+      ],
+      "icon": "immersivecooking:cookpot",
+      "tasks": [
+        {
+          "type": "observation",
+          "title": "Inspect a formed Industrial Cookpot",
+          "title_it": "Osserva una Pentola Industriale formata",
+          "observe": "block",
+          "target": "immersivecooking:cookpot",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersivecooking:apple_juice_bucket",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "immersiveengineering:steel_scaffolding_standard",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 135
+        }
+      ]
+    },
+    {
+      "key": "a08_immersive_mechanical_ehv",
+      "title": "String EHV Power Lines",
+      "title_it": "Tendi Linee Elettriche EHV",
+      "subtitle": "Optional · Immersive Mechanical 1/2",
+      "subtitle_it": "Facoltativa · Immersive Mechanical 1/2",
+      "description": [
+        "Craft 2 EHV Connectors from steel ingots and terracotta to push Immersive Engineering power transmission into Extra-High Voltage tiers.",
+        "Use the rewarded EHV Wire Coils and Chrome Ingots to alloy Nichrome coils and unlock the Industrial Furnace, Pyrolyse Oven, and Green House multiblocks."
+      ],
+      "description_it": [
+        "Crea 2 Connettori EHV con lingotti d'acciaio e terracotta per portare la distribuzione elettrica di Immersive Engineering ad altissima tensione.",
+        "Usa le Bobine EHV e i lingotti di Cromo in premio per produrre bobine in Nicromo e costruire Forno Industriale, Forno a Pirolisi e Serra."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_ie_wire"
+      ],
+      "icon": "immersive_mechanical:connector_ehv",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2x EHV Connector",
+          "title_it": "Crea 2 Connettori EHV",
+          "item": "immersive_mechanical:connector_ehv",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersive_mechanical:ehv_wire_coil",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "immersive_mechanical:ingot_chrome",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 145
+        }
+      ]
+    },
+    {
+      "key": "a08_immersive_mechanical_battery",
+      "title": "Core a Large Battery",
+      "title_it": "Assembla un Nucleo Batteria Grande",
+      "subtitle": "Optional · Immersive Mechanical 2/2",
+      "subtitle_it": "Facoltativa · Immersive Mechanical 2/2",
+      "description": [
+        "Surround a Light Engineering Block with 4 HV Capacitors and 4 Steel Sheetmetal to craft a Large Battery Core for massive factory FE reserves.",
+        "Place it at the heart of the Large Battery multiblock, and explore Immersive Mechanical's Landmines and High-Energy Laser Turrets to defend your grid."
+      ],
+      "description_it": [
+        "Circonda un Blocco di Ingegneria Leggera con 4 Condensatori HV e 4 Lamiere d'Acciaio per costruire un Nucleo Batteria Grande ad alta capacità FE.",
+        "Inseriscilo al centro del multiblocco Batteria Grande e sfrutta Mine Terrestri e Torrette Laser ad alta energia per proteggere la tua fabbrica."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a08_immersive_mechanical_ehv"
+      ],
+      "icon": "immersive_mechanical:large_battery_core",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Large Battery Core",
+          "title_it": "Crea un Nucleo Batteria Grande",
+          "item": "immersive_mechanical:large_battery_core",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "immersive_mechanical:connector_ehv_relay",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "immersive_mechanical:landmine",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
       "key": "a08_complete",
       "title": "Complete the Industrial Age",
       "title_it": "Completa l'Età Industriale",
@@ -1620,7 +1809,9 @@
         "a08_chestplate",
         "a08_leggings",
         "a08_boots",
-        "a08_age_boss"
+        "a08_frontier",
+        "a08_age_boss",
+        "a08_ie_hammer"
       ],
       "icon": "oalgocraft:relic_industrial",
       "tasks": [

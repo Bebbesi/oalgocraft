@@ -846,8 +846,8 @@
       "key": "a06_automation",
       "title": "Build redstone comparators",
       "title_it": "Costruisci comparatori",
-      "subtitle": "Optional Automation · Medieval Age",
-      "subtitle_it": "Automazione Facoltativa · Età Medievale",
+      "subtitle": "Automation · Medieval Age",
+      "subtitle_it": "Automazione · Età Medievale",
       "description": [
         "Craft each comparator with 3 redstone torches, 1 Nether quartz, and 3 stone blocks.",
         "Comparators read chest and brewing stand levels to drive automatic item sorters and redstone alarms."
@@ -857,7 +857,7 @@
         "Leggono il riempimento di casse e alambicchi per smistatori automatici e circuiti logici."
       ],
       "category": "Automation",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a06_research"
       ],
@@ -887,8 +887,8 @@
       "key": "a06_frontier",
       "title": "Enter The Nether",
       "title_it": "Esplora il Nether",
-      "subtitle": "Optional Dimension · Medieval Age",
-      "subtitle_it": "Dimensione Facoltativa · Età Medievale",
+      "subtitle": "Dimension · Medieval Age",
+      "subtitle_it": "Dimensione · Età Medievale",
       "description": [
         "Ignite your 4x5 obsidian portal with flint and steel and step into The Nether.",
         "Wear at least one piece of gold armor to keep piglins calm while searching for fortresses, quartz, and soul sand."
@@ -898,7 +898,7 @@
         "Indossa almeno un pezzo d'armatura d'oro per calmare i piglin mentre cerchi fortezze, quarzo e sabbia delle anime."
       ],
       "category": "Dimensions",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a06_step_obsidian",
         "a06_sword"
@@ -1585,6 +1585,191 @@
       ]
     },
     {
+      "key": "a06_securitycraft_reinforcer",
+      "title": "Reinforce Your Fortress",
+      "title_it": "Rinforza la Tua Fortezza",
+      "subtitle": "Optional · SecurityCraft 1/2",
+      "subtitle_it": "Facoltativa · SecurityCraft 1/2",
+      "description": [
+        "Combine a Laser Block (blackstone, glass panes, and redstone block) with diamonds, glass, and redstone to craft a Universal Block Reinforcer (Lvl 1).",
+        "Convert doors, walls, and chests into owner-locked Reinforced Blocks immune to creepers and griefers, and read the rewarded SecurityCraft Manual."
+      ],
+      "description_it": [
+        "Combina un Blocco Laser (pietranera, pannelli di vetro e blocco di pietrarossa) con diamanti, vetro e pietrarossa per il Rinforzatore Universale Liv. 1.",
+        "Trasforma porte, muri e casse in Blocchi Rinforzati legati al proprietario e immuni ai creeper, consultando il Manuale SecurityCraft in premio."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a06_storage"
+      ],
+      "icon": "securitycraft:universal_block_reinforcer_lvl1",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Universal Block Reinforcer (Lvl 1)",
+          "title_it": "Crea un Rinforzatore Universale di Blocchi (Liv. 1)",
+          "item": "securitycraft:universal_block_reinforcer_lvl1",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "securitycraft:sc_manual",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "securitycraft:keypad_frame",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a06_securitycraft_camera",
+      "title": "Mount Security Cameras",
+      "title_it": "Installa Telecamere di Sicurezza",
+      "subtitle": "Optional · SecurityCraft 2/2",
+      "subtitle_it": "Facoltativa · SecurityCraft 2/2",
+      "description": [
+        "Craft a Security Camera from iron ingots, Reinforced Glass, Reinforced Redstone Block, and a stick to watch over vaults and gates.",
+        "Right-click cameras with the rewarded Camera Monitor to view live feeds remotely, and wire an Alarm or Keycard Reader to lock down restricted rooms."
+      ],
+      "description_it": [
+        "Costruisci una Telecamera di Sicurezza con lingotti di ferro, Vetro Rinforzato, Blocco di Pietrarossa Rinforzato e un bastone per sorvegliare ingressi e caveau.",
+        "Collega le telecamere al Monitor ricevuto in premio per osservarle a distanza e abbina un Allarme o un Lettore di Tessere."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a06_securitycraft_reinforcer"
+      ],
+      "icon": "securitycraft:security_camera",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Security Camera",
+          "title_it": "Costruisci una Telecamera di Sicurezza",
+          "item": "securitycraft:security_camera",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "securitycraft:camera_monitor",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "securitycraft:alarm",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 125
+        }
+      ]
+    },
+    {
+      "key": "a06_apothic_spawners",
+      "title": "Tune Apothic Spawners",
+      "title_it": "Potenzia gli Spawner Apothic",
+      "subtitle": "Optional · Apothic Spawners",
+      "subtitle_it": "Facoltativa · Apothic Spawners",
+      "description": [
+        "Locate a Monster Spawner and inspect it closely—Apothic Spawners lets you relocate spawners with Silk Touch and customize every stat.",
+        "Right-click a spawner with modifiers like Clocks, Sugar, Fermented Spider Eyes, or Comparators to speed up spawns, and use Capturing to collect mob spawn eggs."
+      ],
+      "description_it": [
+        "Trova uno Spawner di Mostri e osservalo da vicino: Apothic Spawners permette di raccoglierlo con Tocco di Velluto e modificarne ogni parametro.",
+        "Usa sullo spawner oggetti come Orologi, Zucchero, Occhi di Ragno Fermentati o Comparatori per potenziarlo e sfrutta l'incantamento Cattura per ottenere uova di evocazione."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a06_automation"
+      ],
+      "icon": "minecraft:spawner",
+      "tasks": [
+        {
+          "type": "observation",
+          "title": "Inspect a Monster Spawner",
+          "title_it": "Osserva uno Spawner di Mostri",
+          "observe": "block",
+          "target": "minecraft:spawner",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:clock",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:fermented_spider_eye",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a06_modular_centrifuge",
+      "title": "Spin a Modular Centrifuge",
+      "title_it": "Avvia una Centrifuga Modulare",
+      "subtitle": "Optional · Modular Bees",
+      "subtitle_it": "Facoltativa · Modular Bees",
+      "description": [
+        "Forge a Modular Centrifuge Core with Netherite Ingots, a Productive Bees Centrifuge, Wax Blocks, an Entity Filter Upgrade, and an Inactive Dragon Egg.",
+        "Build the 3x3x3 centrifuge multiblock with Structure Walls, Gearboxes, Heaters, and Gold Electrodes to process whole stacks of combs at once."
+      ],
+      "description_it": [
+        "Crea un Nucleo Centrifuga Modulare con lingotti di netherite, una Centrifuga Productive Bees, blocchi di cera, Filtro Entità e Uovo di Drago Inattivo.",
+        "Costruisci il multiblocco 3x3x3 con Pareti Strutturali, Riduttori, Riscaldatori ed Elettrodi d'Oro per centrifugare interi stack di favi insieme."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a06_automation"
+      ],
+      "icon": "modularbees:modular_centrifuge_core",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Modular Centrifuge",
+          "title_it": "Costruisci una Centrifuga Modulare",
+          "item": "modularbees:modular_centrifuge_core",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modularbees:modular_centrifuge_part",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "modularbees:electrode_gold",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
       "key": "a06_complete",
       "title": "Complete the Medieval Age",
       "title_it": "Completa l'Età Medievale",
@@ -1619,6 +1804,8 @@
         "a06_chestplate",
         "a06_leggings",
         "a06_boots",
+        "a06_automation",
+        "a06_frontier",
         "a06_wither_trial"
       ],
       "icon": "oalgocraft:relic_medieval",
