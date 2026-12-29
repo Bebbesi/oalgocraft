@@ -1,0 +1,42 @@
+# Create Control
+
+`/control_create` opens a screen that lists every loaded Create machine (Create and its addons): what it is, who placed
+it, where it is, how much stress it uses and how much server tick time it costs. NeoForge 26.4, needed on the server and
+on the client.
+
+## Who may do what
+
+| | Everybody | Admins |
+|---|---|---|
+| Open the screen, search, filter, sort | yes | yes |
+| See coordinates | own machines only | all |
+| Delete machines, teleport to them | no | yes |
+
+Admins are found by **player name**, never by UUID: `Bebbesii`, `Kaira666`, `NEKO_SENPAI_`. The match is exact, upper and
+lower case count. The server checks the name again on every action, so a changed client gains nothing. On a server with
+`online-mode=false` anyone can join under any name, so there the names are only as safe as the login in front of them.
+
+The list and the coordinate rule are in `config/create_control-local.toml` on the server (`admins`,
+`showPositionsToEveryone`).
+
+## What the numbers mean
+
+- **Server use** is measured, not estimated: the time the server thread spends in the machine's tick, averaged over the
+  last 2 seconds. It is only measured while somebody has the screen open. The server lags when all ticks together take
+  more than 50 ms.
+- The time a machine costs elsewhere (chunk saving, network packets, dropped items, the player's FPS) is not included.
+- A belt is one row with the cost of all its segments. A train is one row with the cost of its
+  carriages; its navigation runs on the thread of Create Threaded Trains and is not included.
+- Only loaded machines are listed. Unloaded ones cost nothing.
+- **Placed by** is recorded from the moment this mod is installed. For older machines the name is only known when Create
+  itself had stored it, otherwise the screen says "Unknown".
+
+## Deleting
+
+"Drops: on" removes the machine as if a player broke it, "off" destroys the block and its content. Moving structures and trains are always destroyed with
+everything on them. Every deletion is written to the server log with the admin, the machine, its owner and its position.
+
+## Build
+
+`gradle :jar :test` with Java 25 gives `build/libs/create-control-1.0.0-mc26.4.jar`. Create for 26.4 is on no Maven, so
+`src/createStubs` declares the few members this mod uses. After a Create update, compare them with the new jar (`javap`).
