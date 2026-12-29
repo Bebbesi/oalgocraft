@@ -1780,7 +1780,7 @@ public final class MegaCreatePatcher {
         emitFieldEqObj(h, base, iData, "identifier", "Lnet/minecraft/resources/Identifier;", "getDataIdentifier", "()Lnet/minecraft/resources/Identifier;", lFalse);
         emitFieldEqObj(h, base, iData, "dimension", "Lnet/minecraft/resources/ResourceKey;", "getDataDimension", "()Lnet/minecraft/resources/ResourceKey;", lFalse);
         emitFieldEqObj(h, base, iData, "table", "Lnet/minecraft/resources/ResourceKey;", "getDataLootTable", "()Lnet/minecraft/resources/ResourceKey;", lFalse);
-        emitFieldEqObj(h, base, iData, "name", "Lnet/minecraft/network/chat/Component;", "getDataDisplayName", "()Lnet/minecraft/network/chat/Component;", lFalse);
+        emitFieldEqObj(h, base, iData, "getDataDisplayName", "Lnet/minecraft/network/chat/Component;", "getDataDisplayName", "()Lnet/minecraft/network/chat/Component;", lFalse);
         emitFieldEqObj(h, base, iData, "customInventory", "Lnet/minecraft/core/NonNullList;", "getDataReferenceInventory", "()Lnet/minecraft/core/NonNullList;", lFalse);
         h.instructions.add(new InsnNode(Opcodes.ICONST_1));
         h.instructions.add(new InsnNode(Opcodes.IRETURN));
@@ -1796,7 +1796,7 @@ public final class MegaCreatePatcher {
 
     static void emitFieldEqLong(MethodNode h, String base, String iData, String fName, String getter, LabelNode lFalse) {
         h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        h.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, base, fName, "J"));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, base, fName, "()J", false));
         h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
         h.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, iData, getter, "()J", true));
         h.instructions.add(new InsnNode(Opcodes.LCMP));
@@ -1805,7 +1805,7 @@ public final class MegaCreatePatcher {
 
     static void emitFieldEqInt(MethodNode h, String base, String iData, String fName, String getter, LabelNode lFalse) {
         h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        h.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, base, fName, "I"));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, base, fName, "()I", false));
         h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
         h.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, iData, getter, "()I", true));
         h.instructions.add(new JumpInsnNode(Opcodes.IF_ICMPNE, lFalse));
@@ -1813,7 +1813,7 @@ public final class MegaCreatePatcher {
 
     static void emitFieldEqObj(MethodNode h, String base, String iData, String fName, String fDesc, String getter, String gDesc, LabelNode lFalse) {
         h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        h.instructions.add(new FieldInsnNode(Opcodes.GETFIELD, base, fName, fDesc));
+        h.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, base, fName, "()" + fDesc, false));
         h.instructions.add(new VarInsnNode(Opcodes.ALOAD, 1));
         h.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, iData, getter, gDesc, true));
         h.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Objects", "equals", "(Ljava/lang/Object;Ljava/lang/Object;)Z", false));
