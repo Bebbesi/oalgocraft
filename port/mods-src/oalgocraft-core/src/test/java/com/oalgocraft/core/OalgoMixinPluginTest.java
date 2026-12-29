@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OalgoMixinPluginTest {
     private static final String[][] GATED_TARGETS = {
+            {"appeng.menu.slot.CraftingTermSlot", "com.oalgocraft.core.mixin.Ae2CraftingTermSlotMixin"},
             {"com.blakebr0.mysticalagriculture.crafting.EssenceVesselColorManager",
                     "com.oalgocraft.core.mixin.EssenceVesselColorsMixin"},
             {"com.magistuarmory.block.PaviseBlockEntity", "com.oalgocraft.core.mixin.PaviseBlockEntityMixin"},

@@ -12,6 +12,10 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 /**
  * Accelerates {@link Climate.ParameterList#findValueIndex(Climate.TargetPoint)} using a flat-array
  * copy of vanilla's 7D R-tree ({@link FlatClimateTree}), preserving bit-exact tie-breaking.
+ *
+ * <p>Validates {@code Climate.ParameterList.index} identity on every lookup so in-place
+ * {@code Climate.RTree} swaps performed by biome injectors (e.g. Lithostitched) transparently
+ * invalidate and rebuild the cache.
  */
 @Mixin(Climate.ParameterList.class)
 public abstract class ClimateParameterListFastMixin<T> {
@@ -23,8 +27,9 @@ public abstract class ClimateParameterListFastMixin<T> {
 
     @Inject(method = "findValueIndex", at = @At("HEAD"), cancellable = true)
     private void oalgo$findValueFast(Climate.TargetPoint target, CallbackInfoReturnable<T> cir) {
+        Object currentIndex = FlatClimateTree.readIndex(this);
         FlatClimateTree<T> flat = this.oalgo$flatTree;
-        if (flat != null) {
+        if (flat != null && flat.matchesSource(currentIndex)) {
             cir.setReturnValue(flat.search(target));
             return;
         }
@@ -35,10 +40,17 @@ public abstract class ClimateParameterListFastMixin<T> {
             this.oalgo$flatDisabled = true;
             return;
         }
+        if (currentIndex == null) {
+            return;
+        }
         synchronized (this) {
+            currentIndex = FlatClimateTree.readIndex(this);
+            if (currentIndex == null) {
+                return;
+            }
             flat = this.oalgo$flatTree;
-            if (flat == null) {
-                flat = FlatClimateTree.copyOf(this);
+            if (flat == null || !flat.matchesSource(currentIndex)) {
+                flat = FlatClimateTree.copyOfTree(currentIndex);
                 this.oalgo$flatTree = flat;
             }
         }

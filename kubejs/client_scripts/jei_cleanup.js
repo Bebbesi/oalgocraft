@@ -95,6 +95,7 @@ if (typeof RecipeViewerEvents !== 'undefined') {
     'notreepunchingremastered:diamond_knife',
     'notreepunchingremastered:netherite_knife',
     'delightful:cloggrum_knife',
+    'delightful:forgotten_knife',
     'delightful:froststeel_knife',
     'delightful:infused_veridium_knife',
     'delightful:utherium_knife'

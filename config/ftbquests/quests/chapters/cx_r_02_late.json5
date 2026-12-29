@@ -548,137 +548,8 @@
       ]
     },
     {
-      "id": "1CFBDD111EE6F46F",
-      "x": 6.0,
-      "y": 2.0,
-      "shape": "circle",
-      "icon": {
-        "id": "enderio:soularium_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "3C7908481FE33601",
-          "type": "item",
-          "item": {
-            "id": "enderio:soularium_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0948ECDCDE49865C",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "5E21393B6D36C5A4",
-          "type": "item",
-          "item": {
-            "id": "minecraft:redstone",
-            "count": 1
-          },
-          "count": 16
-        }
-      ]
-    },
-    {
-      "id": "708D7520CB0DA529",
-      "x": 8.0,
-      "y": 2.0,
-      "shape": "circle",
-      "icon": {
-        "id": "enderio:vibrant_alloy_ingot",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "463D09F2000172B2",
-          "type": "item",
-          "item": {
-            "id": "enderio:vibrant_alloy_ingot",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "32D99B790A28111B",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "7B17ED0F69BA9475",
-          "type": "item",
-          "item": {
-            "id": "minecraft:experience_bottle",
-            "count": 1
-          },
-          "count": 8
-        }
-      ]
-    },
-    {
-      "id": "09D30F811DF90916",
-      "x": 10.0,
-      "y": 2.0,
-      "shape": "circle",
-      "icon": {
-        "id": "enderio:vibrant_crystal",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "28FB92608B188A16"
-      ],
-      "tasks": [
-        {
-          "id": "498F19FE78905DD7",
-          "type": "item",
-          "item": {
-            "id": "enderio:vibrant_crystal",
-            "count": 1
-          },
-          "count": 4,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "39450B86D8A23017",
-          "type": "xp",
-          "xp": 23
-        },
-        {
-          "id": "11B0589E82C97C0A",
-          "type": "item",
-          "item": {
-            "id": "mekanism:ingot_steel",
-            "count": 1
-          },
-          "count": 6
-        }
-      ]
-    },
-    {
       "id": "6B396366DF7F1C98",
-      "x": 12.0,
+      "x": 6.0,
       "y": 2.0,
       "shape": "circle",
       "icon": {
@@ -721,7 +592,7 @@
     },
     {
       "id": "6EF1FDF4BC847893",
-      "x": 14.0,
+      "x": 8.0,
       "y": 2.0,
       "shape": "circle",
       "icon": {
@@ -764,7 +635,7 @@
     },
     {
       "id": "0E769756AC8A7FB4",
-      "x": 16.0,
+      "x": 10.0,
       "y": 2.0,
       "shape": "circle",
       "icon": {
@@ -807,7 +678,7 @@
     },
     {
       "id": "1CFF4497C1DEF15A",
-      "x": 18.0,
+      "x": 12.0,
       "y": 2.0,
       "shape": "circle",
       "icon": {
@@ -850,7 +721,7 @@
     },
     {
       "id": "5550142E06C00DCA",
-      "x": 20.0,
+      "x": 14.0,
       "y": 2.0,
       "shape": "circle",
       "icon": {
@@ -2531,50 +2402,8 @@
       ]
     },
     {
-      "id": "7370DE38CFE8CD8F",
-      "x": 6.0,
-      "y": 17.0,
-      "shape": "circle",
-      "icon": {
-        "id": "draconicevolution:draconium_dust",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "08D1900511C07652"
-      ],
-      "tasks": [
-        {
-          "id": "155757415F9295E8",
-          "type": "item",
-          "item": {
-            "id": "draconicevolution:draconium_dust",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "20FDFA1F6A3FB3F6",
-          "type": "xp",
-          "xp": 33
-        },
-        {
-          "id": "04678D4C12064CE1",
-          "type": "item",
-          "item": {
-            "id": "minecraft:nether_star",
-            "count": 1
-          }
-        }
-      ]
-    },
-    {
       "id": "28708ED5994934E0",
-      "x": 8.0,
+      "x": 6.0,
       "y": 17.0,
       "shape": "circle",
       "icon": {
@@ -2615,8 +2444,179 @@
       ]
     },
     {
-      "id": "5F5FCF1BC0B61882",
+      "id": "2C8C6CA717353048",
+      "x": 8.0,
+      "y": 17.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mysticalagradditions:insanium_gemstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "08D1900511C07652"
+      ],
+      "tasks": [
+        {
+          "id": "3C7FA987734982BA",
+          "type": "item",
+          "item": {
+            "id": "mysticalagradditions:insanium_gemstone",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "0845283E05DCA83E",
+          "type": "xp",
+          "xp": 33
+        },
+        {
+          "id": "4EBC63EBBFB4B8E7",
+          "type": "item",
+          "item": {
+            "id": "minecraft:enchanted_golden_apple",
+            "count": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "508CA4779CDCD5AD",
       "x": 10.0,
+      "y": 17.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mysticalagradditions:insanium_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "08D1900511C07652"
+      ],
+      "tasks": [
+        {
+          "id": "7BDB6A1992D04218",
+          "type": "item",
+          "item": {
+            "id": "mysticalagradditions:insanium_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "00F95D0741B76DB3",
+          "type": "xp",
+          "xp": 33
+        },
+        {
+          "id": "512B0845E11F3021",
+          "type": "item",
+          "item": {
+            "id": "minecraft:netherite_scrap",
+            "count": 1
+          },
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "0BEF50E891DD67C1",
+      "x": 12.0,
+      "y": 17.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mysticalagriculture:awakened_supremium_gemstone",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "08D1900511C07652"
+      ],
+      "tasks": [
+        {
+          "id": "10FFDC353E5514B4",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:awakened_supremium_gemstone",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "12E19E90571E3F3C",
+          "type": "xp",
+          "xp": 33
+        },
+        {
+          "id": "6E210D5A157AB4F3",
+          "type": "item",
+          "item": {
+            "id": "oalgocraft:dimensional_alloy_ingot",
+            "count": 1
+          },
+          "count": 3
+        }
+      ]
+    },
+    {
+      "id": "298F8528C49331BF",
+      "x": 14.0,
+      "y": 17.0,
+      "shape": "circle",
+      "icon": {
+        "id": "mysticalagriculture:awakened_supremium_ingot",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "08D1900511C07652"
+      ],
+      "tasks": [
+        {
+          "id": "1959689AB907E05F",
+          "type": "item",
+          "item": {
+            "id": "mysticalagriculture:awakened_supremium_ingot",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "66B283F7F85A0036",
+          "type": "xp",
+          "xp": 33
+        },
+        {
+          "id": "3FA51C07AD893E25",
+          "type": "item",
+          "item": {
+            "id": "minecraft:experience_bottle",
+            "count": 1
+          },
+          "count": 16
+        }
+      ]
+    },
+    {
+      "id": "5F5FCF1BC0B61882",
+      "x": 16.0,
       "y": 17.0,
       "shape": "circle",
       "icon": {

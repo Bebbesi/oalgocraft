@@ -188,7 +188,7 @@ NAMESPACE_AGE = {
     "mekanism_unleashed": 10, "mekanismcurios": 10, "morenucleosynthesizerrecipes": 10,
     "ae2importexportcard": 11, "ae2tb": 11, "aeqc": 11,
     # 2026-12-28: v1.0.41 NM-15 Wave 2 new mod & Create addon namespaces
-    "cpm": 1, "ftbultimine": 1, "iris": 1, "veil": 1, "sablecompanion": 5,
+    "ftbultimine": 1, "iris": 1, "veil": 1, "sablecompanion": 5,
     "analogleverdrag": 4, "create_ice_creams": 4, "create_otbwg_compat": 4,
     "create_real_water_wheel": 4, "createoplenty": 4,
     "copycat_wing": 5, "create_chocolate": 5, "create_chocolate_fountain": 5,
@@ -267,6 +267,8 @@ VANILLA_PATTERNS = [
     {"pattern": "primity:cast_iron_*", "age": 5},
     {"pattern": "tconstruct:steel_*", "age": 6},
     {"pattern": "tconstruct:netherite_*", "age": 6},
+    {"pattern": "tconstruct:*manyullyn*", "age": 6},
+    {"pattern": "tconstruct:*amethyst_bronze*", "age": 7},
     {"pattern": "spelunkery:rough_quartz_*", "age": 6},
     {"pattern": "botanypotstiers:elite_*", "age": 5},
     {"pattern": "botanypotstiers:mega_*", "age": 6},
@@ -830,6 +832,8 @@ def main() -> None:
     # Audited 16-Age rebalance explicit overrides
     rebalance_items = {
         3: [
+            # supplementaries (copper altimeter — matches Age 3 copper + frontier expedition)
+            "supplementaries:altimeter",
             # storagedrawers
             "storagedrawers:copper_storage_upgrade",
             # sophisticatedstorage
