@@ -15449,6 +15449,26 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_3_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar",
+        "RefinedStorage-Suite-26.4.jar",
+        "Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar",
+        "{mods}/RefinedStorage-Suite-26.4.jar",
+        "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar",
+        "{mods}/RefinedStorage-Suite-26.4.jar",
+        "{mods}/Super Factory Manager (SFM)-MC26.4-4.34.0.jar"
+      ]
     }
   ],
   "old": [
