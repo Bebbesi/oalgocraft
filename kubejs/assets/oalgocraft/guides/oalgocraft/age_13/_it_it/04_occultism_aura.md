@@ -37,6 +37,17 @@ item_ids:
   - naturesaura:depth_ingot
   - summoningrituals:altar
   - ars_ocultas:altar
+  - industrialforegoingsouls:soul_laser_base
+  - industrialforegoingsouls:soul_network_pipe
+  - industrialforegoingsouls:soul_surge
+  - appliedsoul:soul_cell_housing
+  - appliedsoul:soul_storage_cell_1k
+  - appliedsoul:soul_storage_cell_256k
+  - appliedsoul:soul_collector
+  - appliedsoul:soul_broadcast
+  - appliedsoul:broadcast_connect_tool
+  - appliedsoul:range_card
+  - appliedsoul:ender_star
 ---
 
 # 4. Occultism e Aura Sacra
@@ -89,3 +100,20 @@ Prepara i gessi in ordine per i rituali più potenti — **Apertura di Abras** (
 
 - Nature's Aura si sblocca già nell'Età 7: puoi affiancare il <ItemLink id="naturesaura:nature_altar" /> e l'<ItemLink id="naturesaura:offering_table" /> a Occultism per produrre <ItemLink id="naturesaura:tainted_gold" />, <ItemLink id="naturesaura:sky_ingot" /> e <ItemLink id="naturesaura:depth_ingot" />.
 - Nell'Età 13 si sblocca invece l'<ItemLink id="summoningrituals:altar" /> per i rituali personalizzati.
+
+## Anime del Warden e Reti ME delle Anime
+
+Sfrutta l'energia dei Warden in stasi per accelerare drasticamente i macchinari più lenti:
+
+- **Industrial Foregoing: Souls:** posiziona una **<ItemLink id="industrialforegoingsouls:soul_laser_base" />** sopra un Warden immobilizzato per estrarre Anime del Warden, distribuiscile tramite **<ItemLink id="industrialforegoingsouls:soul_network_pipe" />** e collega i blocchi **<ItemLink id="industrialforegoingsouls:soul_surge" />** direttamente a fornaci, reattori o processori per moltiplicarne i tick!
+- **AppliedSoul:** archivia e trasmetti Anime del Warden attraverso la tua rete ME AE2 usando **<ItemLink id="appliedsoul:soul_cell_housing" />**, **<ItemLink id="appliedsoul:soul_storage_cell_1k" />** → **<ItemLink id="appliedsoul:soul_storage_cell_256k" />**, **<ItemLink id="appliedsoul:soul_collector" />**, **<ItemLink id="appliedsoul:soul_broadcast" />**, **<ItemLink id="appliedsoul:broadcast_connect_tool" />**, **<ItemLink id="appliedsoul:range_card" />** e **<ItemLink id="appliedsoul:ender_star" />**.
+- **Soulplied Energistics:** integra nativamente Industrial Foregoing Souls in AE2 — collega un **ME Storage Bus** sul lato superiore del contenitore di anime oppure richiedi Anime del Warden direttamente tramite un'**ME Interface**!
+
+<ItemGrid>
+  <ItemIcon id="industrialforegoingsouls:soul_laser_base" />
+  <ItemIcon id="industrialforegoingsouls:soul_network_pipe" />
+  <ItemIcon id="industrialforegoingsouls:soul_surge" />
+  <ItemIcon id="appliedsoul:soul_storage_cell_256k" />
+  <ItemIcon id="appliedsoul:soul_collector" />
+  <ItemIcon id="appliedsoul:soul_broadcast" />
+</ItemGrid>

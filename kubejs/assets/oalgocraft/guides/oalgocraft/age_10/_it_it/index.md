@@ -29,10 +29,14 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
   <ItemIcon id="industrialforegoing:dissolution_chamber" />
   <ItemIcon id="mekanism:digital_miner" />
   <ItemIcon id="mekanism:atomic_disassembler" />
+  <ItemIcon id="mekmm:basic_crystallizing_factory" />
+  <ItemIcon id="mekapumps:ultimate_electric_pump" />
+  <ItemIcon id="oritechthings:addon_block_speed_tier_2" />
+  <ItemIcon id="remotedesk:desk" />
 </ItemGrid>
 
-- **Ecosistema Mekanism:** Mekanism, Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers e RS-Mekanism Integration.
-- **Reattori e Industria:** Extreme Reactors, Create Nuclear e Industrial Foregoing.
+- **Ecosistema Mekanism:** Mekanism, Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers, RS-Mekanism Integration, **Mekanism: MoreMachine**, **MekaPumps**, **Mekanism Water Provider** e **Create Aeronautics: Mekanism Compatibility**.
+- **Reattori, Energia e Industria:** Extreme Reactors (**+ Extreme Reactors 2 - Create Compat**), Create Nuclear, **Atmospheric Water Generator**, **Lava Generator**, **Redstone Remote Desk**, **Oritech Things** e Industrial Foregoing (**+ More Industrial Foregoing Addons**).
 - **Dimensione e Cucina dell'End:** **l'End** (arricchito dai biomi di Nullscape), **End's Delight** ed **Ender's Delight** (ora sbloccate qui insieme all'esplorazione dell'End).
 - **Levitite di Aeronautics:** polvere di pietra dell'End e miscele di levitite sbloccano i blocchi antigravitazionali per dirigibili di **Create: Aeronautics**.
 - *(Sinergia: PneumaticCraft è già attiva dall'Età 8, mentre Powah, Refined Storage 2 e Oritech sono disponibili dall'Età 9.)*

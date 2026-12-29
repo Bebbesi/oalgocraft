@@ -15,6 +15,26 @@ item_ids:
   - mekanism:radioactive_waste_barrel
   - bigreactors:basic_reactorcontroller
   - createnuclear:reactor_controller
+  - mekapumps:basic_electric_pump
+  - mekapumps:advanced_electric_pump
+  - mekapumps:elite_electric_pump
+  - mekapumps:ultimate_electric_pump
+  - mekanism_water_provider:water_provider
+  - atmosphericwatergenerator:atmospheric_water_generator
+  - atmosphericwatergenerator:air_filter
+  - atmosphericwatergenerator:water_filter
+  - lava_generator:lava_generator_block
+  - er2create:basic_reactordisplaysource
+  - er2create:reinforced_reactordisplaysource
+  - er2create:basic_turbinedisplaysource
+  - er2create:reinforced_turbinedisplaysource
+  - er2create:energizerdisplaysource
+  - remotedesk:desk
+  - remotedesk:keyboard
+  - remotedesk:antenna_off
+  - remotedesk:usb_configurator
+  - remotedesk:tablet_off
+  - remotedesk:dimmer_redstone_lamp_off_15
 ---
 
 # 3. Reattori e Sicurezza Nucleare
@@ -48,7 +68,30 @@ Si sblocca dopo **Stampa circuiti di controllo** e **Crea 2 involucri d'acciaio*
 - **Create: Atomic *(facoltativa)*:** costruisci reattori a turbina cinetica con **<ItemLink id="createatomic:reactor_casing" />** e barre **<ItemLink id="createatomic:refined_uranium_rod" />** — indossa sempre protezioni come il **<ItemLink id="createatomic:hazmat_helmet" />** vicino al nocciolo.
 - **Alternative pulite:** prima della fissione puoi generare moltissima energia col <ItemLink id="mekanismgenerators:gas_burning_generator" /> (a etilene), e puntare più avanti al <ItemLink id="mekanismgenerators:fusion_reactor_controller" />.
 
+## Refrigerazione Reattori, Energia Termica e Sale Controllo
+
+Mantieni sempre raffreddati e monitorati i noccioli a fissione della tua base:
+
+- **MekaPumps:** sostituisci decine di pompe lente con pompe elettriche ad alta portata — **<ItemLink id="mekapumps:basic_electric_pump" />**, **<ItemLink id="mekapumps:advanced_electric_pump" />**, **<ItemLink id="mekapumps:elite_electric_pump" />** e **<ItemLink id="mekapumps:ultimate_electric_pump" />** — pensate per alimentare i reattori a fissione Mekanism.
+- **Mekanism Water Provider:** inserisci due secchi uguali di acqua o lava ai lati del **<ItemLink id="mekanism_water_provider:water_provider" />** per generare fluido infinito senza consumare i secchi!
+- **Atmospheric Water Generator:** condensa acqua pulita direttamente dall'aria con l'**<ItemLink id="atmosphericwatergenerator:atmospheric_water_generator" />** dotato di **<ItemLink id="atmosphericwatergenerator:air_filter" />** e **<ItemLink id="atmosphericwatergenerator:water_filter" />**, ideale per bunker sigillati o dimensioni aride.
+- **Lava Generator:** trasforma riserve continue di lava in energia FE compatta con il **<ItemLink id="lava_generator:lava_generator_block" />** di grado Mekanism.
+- **Extreme Reactors 2 - Create Compat *(Telemetria Cross-Mod)*:** collega **<ItemLink id="er2create:basic_reactordisplaysource" />**, **<ItemLink id="er2create:reinforced_reactordisplaysource" />**, **<ItemLink id="er2create:basic_turbinedisplaysource" />**, **<ItemLink id="er2create:reinforced_turbinedisplaysource" />** o **<ItemLink id="er2create:energizerdisplaysource" />** per leggere carburante, vapore, giri turbina ed energia FE sui pannelli Display Board di Create!
+- **Redstone Remote Desk:** realizza console wireless d'emergenza e quadri comando per la fabbrica con **<ItemLink id="remotedesk:desk" />**, **<ItemLink id="remotedesk:keyboard" />**, **<ItemLink id="remotedesk:antenna_off" />**, **<ItemLink id="remotedesk:usb_configurator" />**, **<ItemLink id="remotedesk:tablet_off" />** portatile e indicatori **<ItemLink id="remotedesk:dimmer_redstone_lamp_off_15" />**.
+
+<ItemGrid>
+  <ItemIcon id="mekapumps:ultimate_electric_pump" />
+  <ItemIcon id="mekanism_water_provider:water_provider" />
+  <ItemIcon id="atmosphericwatergenerator:atmospheric_water_generator" />
+  <ItemIcon id="lava_generator:lava_generator_block" />
+  <ItemIcon id="er2create:reinforced_reactordisplaysource" />
+  <ItemIcon id="remotedesk:desk" />
+  <ItemIcon id="remotedesk:antenna_off" />
+</ItemGrid>
+
 ## Propulsione ad Alta Spinta per Aeronavi e Jet *(Facoltativa)*
+
+- **Create Aeronautics: Mekanism Compatibility *(Ponte Cross-Mod)*:** monta macchinari, condotti, cisterne chimiche e teletrasporti Mekanism pienamente funzionanti direttamente a bordo dei dirigibili fisici di **Create: Aeronautics**!
 
 - **Create: Simulated Thrusters:** monta un **<ItemLink id="create_simulated_thrusters:blaze_thruster" />** sui velivoli fisici pesanti per la spinta principale e regola l'assetto con i **<ItemLink id="create_simulated_thrusters:redstone_thruster" />**.
 - **More Propulsion:** assembla turbine a reazione multistadio partendo da un **<ItemLink id="morepropulsion:compressor" />** e aggiungi un **<ItemLink id="morepropulsion:afterburner" />** per scatti supersonici!

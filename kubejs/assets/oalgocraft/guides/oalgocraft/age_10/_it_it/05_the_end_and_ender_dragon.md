@@ -14,6 +14,14 @@ item_ids:
   - ends_delight:chorus_fruit_milk_tea
   - ends_delight:grilled_shulker_block
   - endersdelight:chorus_stew
+  - securitycraft:retinal_scanner
+  - securitycraft:inventory_scanner
+  - securitycraft:protecto
+  - securitycraft:rift_stabilizer
+  - hostilenetworks:end_prediction
+  - modularbees:modular_dragon_hive
+  - modularbees:ender_treat
+  - modularbees:dragon_breath_bucket
 ---
 
 # 5. L'End e l'Ender Dragon
@@ -50,3 +58,11 @@ Forgia l'armatura completa in **Lega Irradiata** (inclusi gli **Stivali in Lega 
 1. **Prepara il Tè al Latte di Chorus (1/3):** Prepara il <ItemLink id="ends_delight:chorus_fruit_milk_tea" /> (ricompensa: **4×** Biscotti di Chorus).
 2. **Prepara lo Shulker alla Griglia (2/3):** Servi uno <ItemLink id="ends_delight:grilled_shulker_block" /> (ricompensa: **2×** Soda al Respiro di Drago).
 3. **Cuoci lo Stufato di Chorus (3/3):** Cucina lo <ItemLink id="endersdelight:chorus_stew" /> (ricompensa: **2×** Torte di Chorus).
+
+## Sblocchi di Grado Ender per Mod Precedenti
+
+Raggiungere l'End e gli Occhi di Ender sblocca potenziamenti avanzati per le mod precedenti:
+
+- **SecurityCraft (Grado Ender):** costruisci difese biometriche **<ItemLink id="securitycraft:retinal_scanner" />**, **<ItemLink id="securitycraft:inventory_scanner" />**, torri fulminanti **<ItemLink id="securitycraft:protecto" />** e blocchi anti-teletrasporto **<ItemLink id="securitycraft:rift_stabilizer" />**!
+- **Hostile Neural Networks:** simula i mob dell'End per raccogliere **<ItemLink id="hostilenetworks:end_prediction" />**.
+- **ModularBees (Alveare del Drago):** costruisci un **<ItemLink id="modularbees:modular_dragon_hive" />** alimentato con **<ItemLink id="modularbees:ender_treat" />** per produrre **<ItemLink id="modularbees:dragon_breath_bucket" />** rinnovabile in automatico!

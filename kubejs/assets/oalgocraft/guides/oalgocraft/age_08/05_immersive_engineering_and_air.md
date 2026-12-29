@@ -19,6 +19,32 @@ item_ids:
   - pneumaticcraft:ingot_iron_compressed
   - pneumaticcraft:pressure_chamber_wall
   - pneumaticcraft:pressure_tube
+  - immersive_mechanical:ingot_chrome
+  - immersive_mechanical:ingot_nichrome
+  - immersive_mechanical:connector_ehv
+  - immersive_mechanical:connector_ehv_relay
+  - immersive_mechanical:ehv_wire_coil
+  - immersive_mechanical:bearing
+  - immersive_mechanical:flywheel
+  - immersive_mechanical:large_battery
+  - immersive_mechanical:industrial_furnaces
+  - immersive_mechanical:pyrolyse_oven
+  - immersive_mechanical:green_house
+  - immersive_mechanical:small_mining_machine
+  - immersive_mechanical:turret_laser
+  - immersivecooking:cookpot
+  - immersivecooking:grill_oven
+  - immersivecooking:food_fermenter
+  - immersivecooking:slicer
+  - immersivecooking:apple_juice_bucket
+  - immersivecooking:honey_bucket
+  - simplequarries:simple_quarry
+  - simplequarries:advanced_quarry
+  - simplequarries:drill
+  - simplequarries:drillbit
+  - simplequarries:range_module
+  - simplequarries:autosmelt_upgrade
+  - simplequarries:resource_upgrade
 ---
 
 # 5. Immersive Engineering & Air
@@ -53,6 +79,31 @@ Start pressurized automation early:
 </ItemGrid>
 
 > **Safety Tip:** Never let PneumaticCraft air compressors or tubes exceed their max bar rating — monitor gauges or attach safety tube modules to avoid explosions!
+
+## Immersive Mechanical & Immersive Cooking
+
+Two heavy **Immersive Engineering** extensions multiply your industrial output:
+
+- **Immersive Mechanical:** Mine Chrome for **<ItemLink id="immersive_mechanical:ingot_chrome" />** and alloy **<ItemLink id="immersive_mechanical:ingot_nichrome" />**, string high-capacity EHV grids (**<ItemLink id="immersive_mechanical:connector_ehv" />**, **<ItemLink id="immersive_mechanical:connector_ehv_relay" />**, **<ItemLink id="immersive_mechanical:ehv_wire_coil" />**), transmit rotational motion via **<ItemLink id="immersive_mechanical:bearing" />** and **<ItemLink id="immersive_mechanical:flywheel" />**, and raise heavy multiblocks including **<ItemLink id="immersive_mechanical:large_battery" />**, **<ItemLink id="immersive_mechanical:industrial_furnaces" />**, **<ItemLink id="immersive_mechanical:pyrolyse_oven" />**, **<ItemLink id="immersive_mechanical:green_house" />**, **<ItemLink id="immersive_mechanical:small_mining_machine" />**, and defensive **<ItemLink id="immersive_mechanical:turret_laser" />** units!
+- **Immersive Cooking & Farming *(IE + Farmer's Delight / Let's Do Bridge)*:** Form industrial culinary multiblocks with your Engineer's Hammer — **<ItemLink id="immersivecooking:cookpot" />**, **<ItemLink id="immersivecooking:grill_oven" />**, **<ItemLink id="immersivecooking:food_fermenter" />**, and **<ItemLink id="immersivecooking:slicer" />** — to mass-produce meals, sliced ingredients, and bulk beverages like **<ItemLink id="immersivecooking:apple_juice_bucket" />** and **<ItemLink id="immersivecooking:honey_bucket" />**!
+
+## Simple Quarries — Compact Automated Mining
+
+Set up early vertical excavation without building massive contraptions:
+
+- Craft a **<ItemLink id="simplequarries:simple_quarry" />** or **<ItemLink id="simplequarries:advanced_quarry" />** equipped with a **<ItemLink id="simplequarries:drill" />** and **<ItemLink id="simplequarries:drillbit" />**.
+- Slot **<ItemLink id="simplequarries:range_module" />**, **<ItemLink id="simplequarries:autosmelt_upgrade" />**, and **<ItemLink id="simplequarries:resource_upgrade" />** (Essence of Fortune) to expand your mining footprint and boost yields *(the top-tier Ultimate Quarry unlocks with Echo Shards in Age 11!)*.
+
+<ItemGrid>
+  <ItemIcon id="immersive_mechanical:ingot_nichrome" />
+  <ItemIcon id="immersive_mechanical:connector_ehv" />
+  <ItemIcon id="immersive_mechanical:industrial_furnaces" />
+  <ItemIcon id="immersivecooking:cookpot" />
+  <ItemIcon id="immersivecooking:food_fermenter" />
+  <ItemIcon id="simplequarries:simple_quarry" />
+  <ItemIcon id="simplequarries:advanced_quarry" />
+  <ItemIcon id="simplequarries:autosmelt_upgrade" />
+</ItemGrid>
 
 ## Next Step
 

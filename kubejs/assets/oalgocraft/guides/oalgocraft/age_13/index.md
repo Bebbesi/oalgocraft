@@ -23,7 +23,8 @@ Strictly matching OalgoCraft's Age gate, this chapter opens:
 
 - **Nature's Aura** *(recap — unlocked in Age 7)* — Ambient aura harvesting, <ItemLink id="naturesaura:nature_altar" />, <ItemLink id="naturesaura:offering_table" />, and aura-charged gear remain useful alongside Divine Age magic.
 - **Occultism** — Spiritfire attunement, chalk pentacles, spirit miners, Iesnium forging, and dimensional storage (<ItemLink id="occultism:storage_controller" />).
-- **Mystical Agriculture** — Renewable resource crops from <ItemLink id="mysticalagriculture:inferium_essence" /> up through Supremium, plus harvesters and Awakening Altars (Awakened Supremium, Insanium, and boss cruxes unlock in Age 14).
+- **Mystical Agriculture** (+ **BotanyPots-Mystical**, **Mystical Engineering**) — Renewable resource crops from <ItemLink id="mysticalagriculture:inferium_essence" /> up through Supremium, compact **Botany Pots** soils, **Immersive Engineering Garden Cloche** recipes, harvesters, and Awakening Altars (Awakened Supremium, Insanium, and boss cruxes unlock in Age 14).
+- **Industrial Foregoing: Souls, AppliedSoul & Soulplied Energistics** — Harvest Warden Souls with a <ItemLink id="industrialforegoingsouls:soul_laser_base" />, hyper-accelerate any machine via <ItemLink id="industrialforegoingsouls:soul_surge" />, and store/broadcast souls directly across your AE2 ME Network!
 - **Summoning Rituals & Ars Ocultas** — Cross-mod ritual altars (<ItemLink id="summoningrituals:altar" />, <ItemLink id="ars_ocultas:altar" />) linking earlier Ars Nouveau magic (Age 7) with Occultism spirits.
 - **Macabre** — Optional high-risk Blood Moon dimensions (**Limbo** and **The Pit**) and sacrificial blade crafting.
 
@@ -57,6 +58,8 @@ If you lose this guide, craft a replacement shapelessly by combining <ItemLink i
   <ItemIcon id="occultism:spirit_attuned_gem" />
   <ItemIcon id="oalgocraft:attunement_age13" />
   <ItemIcon id="occultism:afrit_essence" />
+  <ItemIcon id="industrialforegoingsouls:soul_surge" />
+  <ItemIcon id="appliedsoul:soul_broadcast" />
   <ItemIcon id="oalgocraft:relic_divine" />
 </ItemGrid>
 

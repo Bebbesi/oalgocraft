@@ -32,11 +32,17 @@ Steel hardens your armory, opens the **Nether** and the **Undergarden**, introdu
   <ItemIcon id="ironfurnaces:obsidian_furnace" />
   <ItemIcon id="mynethersdelight:burnt_roll" />
   <ItemIcon id="iceandfire:dragonbone" />
+  <ItemIcon id="securitycraft:keypad" />
+  <ItemIcon id="securitycraft:security_camera" />
+  <ItemIcon id="modularbees:modular_centrifuge_core" />
 </ItemGrid>
 
 - **Create Brass & Steam 'n' Rails** — brass casings, Mechanical Crafters, Precision Mechanisms, railway tracks, and Conductor Whistles.
 - **Aeronautics, Offroad & Simulated (Brass Tier)** — gyroscopic and smart propellers and the mounted potato cannon (**Aeronautics**), the rockcutting wheel (**Offroad**), and navigation tables, throttle levers, docking connectors, and analog transmissions (**Simulated**).
 - **Waystones** — permanent teleport pillars, warp stones, and return scrolls.
+- **SecurityCraft** — reinforced blast-proof bases, keypads, keycards, security cameras, lasers, alarms, traps, and Sentry turrets *(amethyst optics open at Age 7; ender-eye scanners open at Age 10)*.
+- **Apothic Spawners** — silk-touchable mob spawners, the **Capturing** enchantment for spawn eggs, and custom spawner delay/count/range/redstone modifiers.
+- **ModularBees (Modular Centrifuge)** — multiblock high-speed honeycomb centrifuges and Netherite electrodes!
 - **The Undergarden** — cavernous subterranean dimension of Cloggrum, Froststeel, and Utherium.
 - **Advanced Netherite, Epic Knights, Armor of the Ages & Immersive Armors** — tiered Netherite alloys, medieval steel gear, shields, and historical sets.
 - **My Nether's Delight** — Nether camp cooking and culinary buffs *(End's Delight and Ender's Delight unlock with the End in Age 10!)*.

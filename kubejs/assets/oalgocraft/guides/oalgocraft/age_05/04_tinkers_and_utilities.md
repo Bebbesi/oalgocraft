@@ -13,6 +13,17 @@ item_ids:
   - easy_villagers:trader
   - explorerscompass:explorerscompass
   - naturescompass:naturescompass
+  - elevatorid:elevator_white
+  - modularbees:modular_beehive_core
+  - modularbees:modular_beehive_part
+  - modularbees:modular_beehive_alveary
+  - modularbees:modular_beehive_feeder
+  - modularbees:modular_beehive_overclocker
+  - modularbees:modular_beehive_stacker
+  - modularbees:modular_export
+  - modularbees:modular_treater
+  - modularbees:electrode_iron
+  - modularbees:electrode_gold
 ---
 
 # 4. Tinkers' & Utilities
@@ -61,6 +72,8 @@ Iron lets you craft a vanilla Compass easily, making both scouting compasses rea
 ## Also Unlocked Here
 
 - **Tom's Simple Storage & Pipez:** Wire chests and drawers together into a single **<ItemLink id="toms_storage:crafting_terminal" />** and automate sorting with **<ItemLink id="pipez:item_pipe" />** conduits.
+- **OpenBlocks Elevators:** Stack matching dyed **<ItemLink id="elevatorid:elevator_white" />** blocks vertically between base floors — press **Jump** to teleport up and **Sneak** to drop down instantly without ladders or water columns!
+- **ModularBees — Multiblock Modular Beehive:** Upgrade your Age 4 hives into a 3×3×3 **<ItemLink id="modularbees:modular_beehive_core" />** framed with **<ItemLink id="modularbees:modular_beehive_part" />** walls! Slot **<ItemLink id="modularbees:modular_beehive_alveary" />** housings, **<ItemLink id="modularbees:modular_beehive_feeder" />** blocks, **<ItemLink id="modularbees:modular_beehive_stacker" />**, **<ItemLink id="modularbees:modular_beehive_overclocker" />** boosted by **<ItemLink id="modularbees:electrode_iron" />** / **<ItemLink id="modularbees:electrode_gold" />**, **<ItemLink id="modularbees:modular_treater" />**, and **<ItemLink id="modularbees:modular_export" />** hatches for massive automated comb harvests!
 - **Create Iron Automation & Steam:** Stamp sheets 1:1 with the Mechanical Press (replacing Age 4's bronze-forged recipes), scale **<ItemLink id="create:fluid_tank" />** boilers, and ignite a **<ItemLink id="create:steam_engine" />** for serious rotational torque.
 - **Create: Chocolate & Chocolate Fountain *(optional)*:** Compact liquid chocolate into **<ItemLink id="create_chocolate:bar_of_dark_chocolate" />** and celebrate your workshop with a cascading **<ItemLink id="create_chocolate_fountain:chocolate_fountain" />**!
 - **Fluidic Tanks *(optional)*:** Build compact **<ItemLink id="fluidic_tanks:fluidic_tank" />** and upgraded **<ItemLink id="fluidic_tanks:copper_fluidic_tank" />** vessels paired with **<ItemLink id="fluidic_tanks:faucet" />** spouts to store and pour fluids cleanly across your base.

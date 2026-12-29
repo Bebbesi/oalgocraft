@@ -21,10 +21,10 @@ item_ids:
 
 In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 
-- **Draconic Evolution** — Draconio, iniettori di fusione, nuclei Viverna/Draconici/Risvegliati e scontro con il Guardiano del Caos (i potenziamenti Caotici si sbloccano nell'Età 15).
+- **Draconic Evolution** (+ **AE2 Draconic Fusion Autocrafter**) — Draconio, iniettori di fusione, autocrafting ME diretto sul nucleo (<ItemLink id="ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider" />), nuclei Viverna/Draconici/Risvegliati e scontro con il Guardiano del Caos (i potenziamenti Caotici si sbloccano nell'Età 15).
 - **RFTools Base, Utility e Builder** — <ItemLink id="rftoolsutility:charged_porter" />, teletrasportatori, crafter a livelli, cave automatiche (<ItemLink id="rftoolsbuilder:builder" />) e scudi energetici.
 - **XNet** — Reti compatte per oggetti, fluidi, energia e redstone su un singolo cavo colorato.
-- **Mystical avanzato e livelli tech** — Supremium Risvegliato, essenza Insanium, catalizzatori crux per boss, circuiti Supremi di **Mekanism Extras** e banchi **Extended Crafting** Ultimate.
+- **Mystical avanzato e livelli tech** — Supremium Risvegliato, essenza Insanium, catalizzatori crux per boss, circuiti Supremi di **Mekanism Extras** e banchi **Extended Crafting** Ultimate (+ Stazione di Assemblaggio Ultimate di **Applied Extended Crafting**).
 - **Arphex** — Dimensioni opzionali ad alta tensione (**il Crawling** e **le Stanze delle Ragnatele**) con Bussola del Crawling.
 
 *(Nota: **Advanced Netherite** ora si sblocca già nell'Età 6 e **Compact Machines** è disponibile dall'Età 11 — ottimi alleati qui insieme a RFTools e XNet.)*

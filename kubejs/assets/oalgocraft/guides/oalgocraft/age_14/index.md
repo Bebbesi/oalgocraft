@@ -21,10 +21,10 @@ item_ids:
 
 Strictly matching OalgoCraft's Age gate, this chapter opens:
 
-- **Draconic Evolution** — Draconium smelting, fusion crafting injectors, Wyvern/Draconic/Awakened energy cores, and the Chaos Guardian battle (Chaotic upgrades unlock in Age 15).
+- **Draconic Evolution** (+ **AE2 Draconic Fusion Autocrafter**) — Draconium smelting, fusion crafting injectors, core-only ME fusion autocrafting (<ItemLink id="ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider" />), Wyvern/Draconic/Awakened energy cores, and the Chaos Guardian battle (Chaotic upgrades unlock in Age 15).
 - **RFTools Base, Utility & Builder** — <ItemLink id="rftoolsutility:charged_porter" />, matter teleporters, tiered crafters, quarries (<ItemLink id="rftoolsbuilder:builder" />), and shield projectors.
 - **XNet** — High-speed multi-channel item, fluid, energy, and redstone routing over a single colored cable.
-- **Mystical Endgame & Tech Tiers** — Awakened Supremium, Insanium essence, boss cruxes, **Mekanism Extras** Supreme circuits, and **Extended Crafting** Ultimate tables.
+- **Mystical Endgame & Tech Tiers** — Awakened Supremium, Insanium essence, boss cruxes, **Mekanism Extras** Supreme circuits, and **Extended Crafting** Ultimate tables (+ **Applied Extended Crafting** Ultimate Assembly Station).
 - **Arphex** — Optional insectoid horror dimensions (**The Crawling** and **The Webrooms**) and Crawling Compass tracking.
 
 *(Note: **Advanced Netherite** now unlocks back in Age 6, and **Compact Machines** is available from Age 11 — both pair well with RFTools and XNet here.)*

@@ -31,11 +31,16 @@ All major electrical, storage, and logistics mods open at Age 9:
   <ItemIcon id="pipez:universal_pipe" />
   <ItemIcon id="modularrouters:modular_router" />
   <ItemIcon id="chunkloaders:single_chunk_loader" />
+  <ItemIcon id="hostilenetworks:sim_chamber" />
+  <ItemIcon id="hostilenetworks:loot_fabricator" />
+  <ItemIcon id="lrtactical:flash_shield" />
+  <ItemIcon id="tacz_tactical_breaching:gas_mask" />
 </ItemGrid>
 
 - **Power & Energy:** Powah, Create Crafts & Additions, Create: New Age, and Immersive Technology.
-- **Machines & Processing:** Ender IO, Oritech, Easy Mob Farm, and More Immersive Wires.
+- **Machines & Processing:** Ender IO, Oritech, **Hostile Neural Networks (HNN)**, Easy Mob Farm, and More Immersive Wires.
 - **Storage & Logistics:** Refined Storage 2, Modular Routers, Chunk Loaders, and Building Gadgets 2.
+- **Tactical Arsenal (TaCZ Ecosystem):** **LesRaisins Tactical Equipments**, **TaCZ Tactical Breaching**, **TACZ-addon**, **TaCZ Tweaks**, and **Curios for Ammo Box**.
 - *(Note: Functional Storage unlocked at Age 3, Tom's Storage / Pipez / Simple Magnets at Age 5, and PneumaticCraft at Age 8 — all remain great companions for Age 9 factories.)*
 
 ### New Optional Branches
@@ -52,6 +57,7 @@ All major electrical, storage, and logistics mods open at Age 9:
 | [2. Voltaic Alloy & Gear](02_voltaic_alloy_and_gear.md) | Signature metal & armor | 4x Voltaic Alloy, 5 tools, 4 armor pieces, optional Spear & rations |
 | [3. Digital Storage & Logistics](03_storage_and_logistics.md) | Unified item networks | Refined Storage Controller, Crafting Grid, drawers, pipes, routers |
 | [4. Ender IO & Oritech](04_enderio_and_oritech.md) | High-tier workshops | Energetic Alloy, Alloy Smelter, SAG Mill, Oritech cores & machines |
+| [4b. HNN & Tactical Arsenal](hnn_and_tactical_arsenal.md) | Mob simulation & tactics | Deep Learner, Simulation Chamber, Loot Fabricator, Tactical TaCZ gear |
 | [5. Voltaic Wastes & Boss](05_voltaic_wastes_and_boss.md) | Attunement & combat | Age 9 Attunement, The Voltaic Wastes, Forgotten Guardian |
 | [6. Electrical Relic & Next Age](06_relic_and_next_age.md) | Chapter seal & prep | Electrical Age Relic (kept!), Age 10 unlock & Atomic checklist |
 

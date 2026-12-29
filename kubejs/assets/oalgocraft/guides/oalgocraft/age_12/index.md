@@ -29,10 +29,14 @@ item_ids:
   <ItemIcon id="eternal_starlight:starlit_diamond" />
   <ItemIcon id="mekanism_extras:absolute_control_circuit" />
   <ItemIcon id="bosses_of_mass_destruction:void_lily" />
+  <ItemIcon id="dysoncubeproject:em_railejector_controller" />
+  <ItemIcon id="dysoncubeproject:ray_receiver_controller" />
+  <ItemIcon id="ccdysoncube:dyson_data_connector" />
 </ItemGrid>
 
 - **Interplanetary Ad Astra (Age 12):** Tier 2, 3, and 4 rockets, Ostrum, Calorite, Netherite Space Suit, Jet Suit, Cryo Freezer, and **Mars, Venus, Mercury, and Glacio** (plus all four orbits).
-- **Quantum AE2 & Late Tech:** ExtendedAE (+Plus), Advanced AE, Applied Mekanistics, AE2 OmniCells, AE2LT, and Mekanism Extras.
+- **Quantum AE2 & Late Tech:** ExtendedAE (+Plus), Advanced AE (**+ AdvancedAE Addon**), Applied Mekanistics, AE2 OmniCells, AE2LT, Chemical DISK/Cell upgrades (**AE2 MEGA Things** & **AE2 Extras**), and Mekanism Extras.
+- **Orbital Megastructures:** **Dyson Cube Project** & **CC: Dyson Cube Program** — launch Solar Sails and Beams into orbit, beam stellar energy to Ray Receivers, and track Dyson Swarm telemetry in Lua!
 - **Dimensions & Boss Mods:** **Eternal Starlight** and Bosses of Mass Destruction.
 
 ### New Optional Branches
@@ -49,6 +53,7 @@ item_ids:
 | [2. Desh, Calorite & Rockets](02_calorite_and_rockets.md) | Interplanetary ladder | Lunar Desh, Tier 2 Rocket, Ostrum, Tier 3–4 Rockets, Calorite, Jet Suit |
 | [3. Planetary Surveys (Mandatory!)](03_planetary_surveys.md) | 4 alien planets + orbits | **Mars, Venus, Mercury, Glacio** (mandatory!) + 4 orbital stations (optional) |
 | [4. Eternal Starlight](04_eternal_starlight.md) | Starlit dimension | Orb of Prophecy, portal, 4x Starlit Diamonds, Starlight Flowers |
+| [4b. Dyson Sphere Program](dyson_sphere_program.md) | Orbital solar megastructure | EM Rail Ejector, Solar Sails, Ray Receiver, CC Dyson Data Connector |
 | [5. Quantum AE2 & Starlight Golem](05_quantum_ae2_and_sun_spirit.md) | Autocrafting & boss trial | Quantum Alloy, Extended/Advanced AE2, Golem Forge & Starlight Golem |
 | [6. Cosmic Relic & Next Age](06_relic_and_next_age.md) | Chapter seal & prep | Cosmic Relic (kept — 12/16!), Age 13 unlock & Divine checklist |
 

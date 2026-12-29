@@ -37,6 +37,17 @@ item_ids:
   - naturesaura:depth_ingot
   - summoningrituals:altar
   - ars_ocultas:altar
+  - industrialforegoingsouls:soul_laser_base
+  - industrialforegoingsouls:soul_network_pipe
+  - industrialforegoingsouls:soul_surge
+  - appliedsoul:soul_cell_housing
+  - appliedsoul:soul_storage_cell_1k
+  - appliedsoul:soul_storage_cell_256k
+  - appliedsoul:soul_collector
+  - appliedsoul:soul_broadcast
+  - appliedsoul:broadcast_connect_tool
+  - appliedsoul:range_card
+  - appliedsoul:ender_star
 ---
 
 # 4. Occultism & Sacred Aura
@@ -89,3 +100,20 @@ Prepare chalks for higher-tier summoning — **Abras' Open Conjure** (for the Un
 
 - Nature's Aura unlocks back in Age 7, so bring its <ItemLink id="naturesaura:nature_altar" /> and <ItemLink id="naturesaura:offering_table" /> into your Divine sanctuary to craft <ItemLink id="naturesaura:tainted_gold" />, <ItemLink id="naturesaura:sky_ingot" />, and <ItemLink id="naturesaura:depth_ingot" /> alongside Occultism.
 - <ItemLink id="summoningrituals:altar" /> unlocks here in Age 13 for custom scripted summoning circles.
+
+## Warden Souls & ME Soul Networks
+
+Harness the power of captured Wardens to accelerate slow late-game machinery dramatically:
+
+- **Industrial Foregoing: Souls:** Place a **<ItemLink id="industrialforegoingsouls:soul_laser_base" />** above a stasis-contained Warden to harvest Warden Souls, route them with **<ItemLink id="industrialforegoingsouls:soul_network_pipe" />**, and attach **<ItemLink id="industrialforegoingsouls:soul_surge" />** blocks directly onto furnaces, reactors, or processors to multiply their tick speed!
+- **AppliedSoul:** Store and distribute Warden Souls straight through your AE2 ME Network using **<ItemLink id="appliedsoul:soul_cell_housing" />**, **<ItemLink id="appliedsoul:soul_storage_cell_1k" />** → **<ItemLink id="appliedsoul:soul_storage_cell_256k" />**, **<ItemLink id="appliedsoul:soul_collector" />**, **<ItemLink id="appliedsoul:soul_broadcast" />**, **<ItemLink id="appliedsoul:broadcast_connect_tool" />**, **<ItemLink id="appliedsoul:range_card" />**, and **<ItemLink id="appliedsoul:ender_star" />**.
+- **Soulplied Energistics:** Connects Industrial Foregoing Souls natively into AE2 — attach an **ME Storage Bus** to the top of a soul container or filter/request Warden Souls directly through an **ME Interface**!
+
+<ItemGrid>
+  <ItemIcon id="industrialforegoingsouls:soul_laser_base" />
+  <ItemIcon id="industrialforegoingsouls:soul_network_pipe" />
+  <ItemIcon id="industrialforegoingsouls:soul_surge" />
+  <ItemIcon id="appliedsoul:soul_storage_cell_256k" />
+  <ItemIcon id="appliedsoul:soul_collector" />
+  <ItemIcon id="appliedsoul:soul_broadcast" />
+</ItemGrid>

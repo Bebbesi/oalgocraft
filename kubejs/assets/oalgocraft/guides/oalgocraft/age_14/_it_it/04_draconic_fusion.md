@@ -24,6 +24,8 @@ item_ids:
   - draconicevolution:dislocator
   - draconicevolution:advanced_dislocator
   - mysticalagradditions:awakened_draconium_crux
+  - ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider
+  - ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel
 ---
 
 # 4. Fusione Draconica
@@ -47,6 +49,7 @@ Costruisci un <ItemLink id="draconicevolution:crafting_core" /> con **4× Blocch
 - *(Facoltativa)* **Forgia Iniettori di Fusione Base** — Circonda il Nucleo di Fusione con **8–10×** <ItemLink id="draconicevolution:basic_crafting_injector" /> rivolti verso il centro, distanti almeno **2 blocchi** (fino a 16; ricompensa: **4×** Nuclei di Draconio).
 - Porta energia FE a **ogni singolo iniettore** (Flux Networks dall'Età 11 o XNet rendono il cablaggio pulitissimo).
 - Inserisci i componenti negli iniettori, il catalizzatore nel Nucleo e premi **Avvia**!
+- **AE2 Draconic Fusion Autocrafter:** automatizza tutte le ricette di Fusione Draconica dalla rete ME tramite **un solo collegamento sul Nucleo** — posiziona un **<ItemLink id="ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider" />** (o il pannello piatto **<ItemLink id="ae2_draconic_fusion_autocrafter:me_draconic_pattern_provider_panel" />**) a contatto col Nucleo di Fusione per distribuire automaticamente catalizzatore e ingredienti agli iniettori!
 - Scala gli iniettori lungo la progressione: **Base ->** <ItemLink id="draconicevolution:wyvern_crafting_injector" /> **->** <ItemLink id="draconicevolution:awakened_crafting_injector" /> *(gli iniettori Caotici si sbloccano nell'Età 15)*.
 
 ## Draconico 4/4 e Nucleo Energetico facoltativo

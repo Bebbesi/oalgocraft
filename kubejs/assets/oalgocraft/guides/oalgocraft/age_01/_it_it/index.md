@@ -41,6 +41,7 @@ Benvenuto nell'**Età Primitiva**, la tua prima frontiera in OalgoCraft. Pietra 
 | **Comforts** | <ItemLink id="comforts:sleeping_bag_white" /> e amache per saltare la notte senza spostare lo spawn |
 | **Nourished** | Monitora i cinque gruppi alimentari con <ItemLink id="nourished:nourished_book" /> per bonus costanti |
 | **Antique Atlas & Gravestone** | Mappe illustrate (<ItemLink id="antiqueatlas:antique_atlas" />) e lapidi con necrologio alla morte |
+| **JEI e Chiarezza Visiva (FTB JEI Extras, Create JEI Compat, BEB)** | Schede ricetta ampliate in JEI, piena compatibilità JEI per fluidi e congegni Create e copertine illustrate uniche di **Beautiful Enchanted Books (BEB)** per ogni libro incantato |
 | **Biomi e fauna** | **Naturalist**, **Autumnity**, **Beachparty**, **BloomingNature**, **Terralith**, **Tectonic**, **CTOV** e **Structory** |
 
 ## Recuperare questo Libro

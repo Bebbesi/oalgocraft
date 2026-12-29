@@ -23,6 +23,7 @@ item_ids:
   - mysticalagradditions:insanium_essence
   - mysticalagradditions:nether_star_crux
   - mekanism_extras:supreme_control_circuit
+  - applied_extended_crafting:table_ultimate_pattern_provider
 ---
 
 # 3. Logistica RFTools e XNet
@@ -64,3 +65,4 @@ Sostituisci grovigli di tubi attorno alla camera di fusione draconica con XNet:
 
 - **Forgia il Supremium Risvegliato** — Risveglia il Supremium sull'Altare del Risveglio per ottenere un <ItemLink id="mysticalagriculture:awakened_supremium_ingot" /> (ricompensa: **4×** <ItemLink id="mysticalagradditions:insanium_essence" />). L'Età 14 sblocca inoltre i crux dei boss come il <ItemLink id="mysticalagradditions:nether_star_crux" />!
 - **Infondi un Circuito Supremo** — Porta Mekanism Extras al livello successivo con un <ItemLink id="mekanism_extras:supreme_control_circuit" /> (ricompensa: **2×** Componenti Ultimate per i banchi Ultimate di Extended Crafting).
+- **Applied Extended Crafting (Livello Ultimate):** automatizza le ricette 9×9 del Tavolo Ultimate direttamente da AE2 con la **<ItemLink id="applied_extended_crafting:table_ultimate_pattern_provider" />**!

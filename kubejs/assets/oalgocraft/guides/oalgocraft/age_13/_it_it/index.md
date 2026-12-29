@@ -23,7 +23,8 @@ In linea con la progressione di OalgoCraft, questo capitolo sblocca:
 
 - **Nature's Aura** *(riepilogo — sbloccata nell'Età 7)* — Raccolta dell'aura ambientale, <ItemLink id="naturesaura:nature_altar" />, <ItemLink id="naturesaura:offering_table" /> ed equipaggiamento d'aura restano utili insieme alla magia divina.
 - **Occultism** — Spiritfire, pentacoli in gesso, minatori spirituali, forgiatura in Iesnium e archivio dimensionale (<ItemLink id="occultism:storage_controller" />).
-- **Mystical Agriculture** — Risorse coltivabili da <ItemLink id="mysticalagriculture:inferium_essence" /> fino a Supremium, con mietitrici e Altare del Risveglio (Supremium Risvegliato, Insanium e catalizzatori crux si sbloccano nell'Età 14).
+- **Mystical Agriculture** (+ **BotanyPots-Mystical**, **Mystical Engineering**) — Risorse coltivabili da <ItemLink id="mysticalagriculture:inferium_essence" /> fino a Supremium, terreni per **Botany Pots**, ricette per **Garden Cloche** di Immersive Engineering, mietitrici e Altare del Risveglio (Supremium Risvegliato, Insanium e catalizzatori crux si sbloccano nell'Età 14).
+- **Industrial Foregoing: Souls, AppliedSoul e Soulplied Energistics** — Estrai Anime di Warden con una <ItemLink id="industrialforegoingsouls:soul_laser_base" />, sovraccarica la velocità dei macchinari con <ItemLink id="industrialforegoingsouls:soul_surge" /> e archivia o trasmetti anime direttamente nella rete ME di AE2!
 - **Summoning Rituals e Ars Ocultas** — Altari rituali (<ItemLink id="summoningrituals:altar" />, <ItemLink id="ars_ocultas:altar" />) che integrano Ars Nouveau (Età 7) con gli spiriti di Occultism.
 - **Macabre** — Dimensioni opzionali ad alto rischio con Luna di Sangue (**Limbo** e **la Fossa**) e pugnale sacrificale.
 
@@ -57,6 +58,8 @@ Se perdi questa guida, ricreala senza forma combinando <ItemLink id="oalgocraft:
   <ItemIcon id="occultism:spirit_attuned_gem" />
   <ItemIcon id="oalgocraft:attunement_age13" />
   <ItemIcon id="occultism:afrit_essence" />
+  <ItemIcon id="industrialforegoingsouls:soul_surge" />
+  <ItemIcon id="appliedsoul:soul_broadcast" />
   <ItemIcon id="oalgocraft:relic_divine" />
 </ItemGrid>
 

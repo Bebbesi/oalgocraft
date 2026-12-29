@@ -41,6 +41,7 @@ Welcome to the **Primitive Age** — your very first frontier in OalgoCraft. Sme
 | **Comforts** | <ItemLink id="comforts:sleeping_bag_white" /> and hammocks to skip nights without resetting your spawn |
 | **Nourished** | Track five food groups via <ItemLink id="nourished:nourished_book" /> for health and utility buffs |
 | **Antique Atlas & Gravestone** | Paper-style exploration maps (<ItemLink id="antiqueatlas:antique_atlas" />) and death-recovery obituaries |
+| **JEI & Visual Polish (FTB JEI Extras, Create JEI Compat, BEB)** | Expanded recipe lookup tabs, full Create fluid/contraption JEI views, and **Beautiful Enchanted Books (BEB)** unique illustrated covers for every enchanted book |
 | **Worldgen & Wildlife** | **Naturalist**, **Autumnity**, **Beachparty**, **BloomingNature**, **Terralith**, **Tectonic**, **CTOV**, and **Structory** |
 
 ## Recovering This Book

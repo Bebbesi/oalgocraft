@@ -11,6 +11,8 @@ item_ids:
   - ars_nouveau:imbuement_chamber
   - ars_nouveau:source_gem
   - ars_nouveau:agronomic_sourcelink
+  - securitycraft:reinforced_tinted_glass
+  - securitycraft:reinforced_amethyst_block
 ---
 
 # 2. Arcane Steel & Library
@@ -35,6 +37,8 @@ Plan ahead: the mandatory tool and armor set (**35** ingots), the **Renaissance 
    <RecipeFor id="minecraft:enchanting_table" />
 4. **Build a level-30 library:** Place **15** <ItemLink id="minecraft:bookshelf" /> (**6 planks** and **3 books** each) around your enchanting table with a **1-block air gap** (no torches, carpets, or blocks in the gap!) so runes reach full level-30 power.
    <RecipeFor id="minecraft:bookshelf" />
+   > **Visual Library Tip — Beautiful Enchanted Books (BEB):** Every enchanted book in your library displays a unique illustrated cover tied to its enchantment, making sorting Mending, Fortune, Silk Touch, and arcane modded books effortless!
+   > **SecurityCraft Amethyst Unlocks:** Renaissance amethyst also unlocks **<ItemLink id="securitycraft:reinforced_tinted_glass" />** (light-blocking blast-proof windows!) and **<ItemLink id="securitycraft:reinforced_amethyst_block" />** for your Age 6 fortress.
 
 *(The **Open a spell book** and **Inscribe spell scrolls** steps are covered in [Chapter 4](04_ars_nouveau_and_irons_spells.md)!)*
 

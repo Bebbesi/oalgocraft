@@ -40,5 +40,7 @@ Apri il capitolo **Età Primitiva** in FTB Quests e spunta la missione iniziale 
 ## Utilità Iniziali
 
 - **FTB Ultimine (scavo a vena e alberi):** tieni premuto il tasto di **FTB Ultimine** (controlla **Comandi → Tasti**) mentre rompi vene di minerali, banchi di ghiaia o tronchi per raccogliere i blocchi collegati in un solo colpo. Rispetta la fame, i territori protetti e salva automaticamente l'attrezzo prima che si rompa.
+- **Ricette Avanzate in JEI (FTB JEI Extras e Create JEI Compat):** **FTB JEI Extras** aggiunge schede extra di ricerca e bottino in tutto il modpack, mentre **Create JEI Compat** rende subito consultabili in JEI tutti i fluidi e le lavorazioni di Create non appena la sblocchi nelle Età 3–4.
+- **Beautiful Enchanted Books (BEB):** ogni libro incantato che trovi o crei mostra una copertina illustrata unica in base all'incantesimo, così distingui a colpo d'occhio Ripristino, Fortuna, Tocco di Velluto e incantesimi delle mod!
 
 **Avanti:** [2. Legname, Selce, Ossa e Pelli](02_resources.md)

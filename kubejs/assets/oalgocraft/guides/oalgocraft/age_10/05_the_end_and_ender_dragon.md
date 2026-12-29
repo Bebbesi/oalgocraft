@@ -14,6 +14,14 @@ item_ids:
   - ends_delight:chorus_fruit_milk_tea
   - ends_delight:grilled_shulker_block
   - endersdelight:chorus_stew
+  - securitycraft:retinal_scanner
+  - securitycraft:inventory_scanner
+  - securitycraft:protecto
+  - securitycraft:rift_stabilizer
+  - hostilenetworks:end_prediction
+  - modularbees:modular_dragon_hive
+  - modularbees:ender_treat
+  - modularbees:dragon_breath_bucket
 ---
 
 # 5. The End & Ender Dragon
@@ -50,3 +58,11 @@ Both **End's Delight** and **Ender's Delight** now unlock right here in Age 10 a
 1. **Brew Chorus Fruit Milk Tea (1/3):** Craft <ItemLink id="ends_delight:chorus_fruit_milk_tea" /> (rewards **4×** Chorus Cookies).
 2. **Host a Grilled Shulker Feast (2/3):** Serve a <ItemLink id="ends_delight:grilled_shulker_block" /> feast (rewards **2×** Dragon Breath Soda).
 3. **Simmer Chorus Stew (3/3):** Cook <ItemLink id="endersdelight:chorus_stew" /> (rewards **2×** Chorus Pies).
+
+## Ender-Tier Unlocks for Earlier Systems
+
+Reaching The End and Eyes of Ender unlocks top-tier upgrades for earlier mods:
+
+- **SecurityCraft (Ender Tier):** Craft biometric **<ItemLink id="securitycraft:retinal_scanner" />**, **<ItemLink id="securitycraft:inventory_scanner" />**, lightning-strike **<ItemLink id="securitycraft:protecto" />**, and anti-teleport **<ItemLink id="securitycraft:rift_stabilizer" />** defenses!
+- **Hostile Neural Networks:** Simulate End mobs to collect **<ItemLink id="hostilenetworks:end_prediction" />** outputs.
+- **ModularBees (Dragon Hive):** Build a **<ItemLink id="modularbees:modular_dragon_hive" />** fed with **<ItemLink id="modularbees:ender_treat" />** to harvest renewable **<ItemLink id="modularbees:dragon_breath_bucket" />** fluid automatically!
