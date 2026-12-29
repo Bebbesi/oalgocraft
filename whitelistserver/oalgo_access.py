@@ -242,6 +242,7 @@ MAX_UPLOAD_FILES = 50
 MAX_LIST = 10000                     # files shown in the panel
 EMPTY_SHA256 = hashlib.sha256(b"").hexdigest()
 JAR_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,150}\.jar$")
+WINDOWS_RESERVED_RE = re.compile(r"^(?:CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\.|$)", re.I)
 
 
 def _canonical_query(query):
@@ -612,6 +613,8 @@ def jar_name(original):
         return None
     stem = re.sub(r"[^A-Za-z0-9._+-]+", "_", base[:-4])
     stem = re.sub(r"\.{2,}", ".", stem).strip("._")[:150].rstrip(".") or "mod"
+    if WINDOWS_RESERVED_RE.match(stem):
+        stem = f"mod_{stem}"[:150].rstrip(".")
     name = stem + ".jar"
     return name if JAR_NAME_RE.match(name) else None
 
@@ -962,7 +965,8 @@ class Handler(BaseHTTPRequestHandler):
             # Top-level .jar files only; anything with a folder, odd name, or Windows-invalid char is left alone.
             if (not name or name != name.strip() or not name.lower().endswith(".jar")
                     or "/" in name or "\\" in name or ".." in name
-                    or name.startswith(".") or any(ord(ch) < 32 or ch in '<>:"|?*' for ch in name)):
+                    or name.startswith(".") or WINDOWS_RESERVED_RE.match(name)
+                    or any(ord(ch) < 32 or ch in '<>:"|?*' for ch in name)):
                 continue
             filtered.append((name, size, etag))
         listing_hash = hashlib.sha256(
@@ -1385,7 +1389,7 @@ Big uploads take a while: keep this page open until it reloads.</p></div>
 <p class="muted">Cloudflare R2 bucket the mod files go to. Make the keys in Cloudflare: R2 → Manage API tokens →
 Create API token, permission <b>Object Read &amp; Write</b>, limited to this bucket. Keep the bucket private.</p>
 <form method="post" action="/admin/files/settings">{csrf}
-<label for="e">R2 bucket URL</label><input id="e" type="text" name="url" value="{esc(cfg['endpoint'] + '/' + cfg['bucket'])}" maxlength="200" required spellcheck="false">
+<label for="e">R2 bucket URL</label><input id="e" type="text" name="url" value="{esc(cfg['endpoint'].strip().rstrip('/') + '/' + cfg['bucket'].strip())}" maxlength="200" required spellcheck="false">
 <label for="a">Access Key ID ({key_hint})</label><input id="a" type="text" name="access_key" maxlength="128" autocomplete="off" spellcheck="false" placeholder="leave empty to keep the saved one">
 <label for="k">Secret Access Key ({secret_hint})</label><input id="k" type="password" name="secret_key" maxlength="128" autocomplete="new-password" placeholder="leave empty to keep the saved one">
 <button type="submit">Save and test</button></form></div>"""))

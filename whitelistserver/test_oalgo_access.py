@@ -192,6 +192,9 @@ class JarAndRateLimiterTests(unittest.TestCase):
         self.assertTrue(sanitized.endswith(".jar"))
         self.assertIsNone(oa.jar_name(".jar"))
         self.assertIsNone(oa.jar_name("mod.exe"))
+        self.assertEqual(oa.jar_name("CON.jar"), "mod_CON.jar")
+        self.assertEqual(oa.jar_name("nul.extra.jar"), "mod_nul.extra.jar")
+        self.assertEqual(oa.jar_name("COM1.jar"), "mod_COM1.jar")
 
     def test_spool_file_validates_real_zip(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -369,9 +372,12 @@ class HttpServerTests(unittest.TestCase):
 
         cookie, csrf, home_html = self.admin_login_and_csrf()
         self.assertNotIn("style=", home_html)
+        oa.Handler.r2config.load.return_value = {"endpoint": TEST_ENDPOINT + "/", "bucket": " " + TEST_BUCKET + " ",
+                                                  "access_key": TEST_ACCESS_KEY, "secret_key": TEST_SECRET_KEY}
         status, _, files_html = self.request("GET", "/admin/files", headers={"Cookie": cookie})
         self.assertEqual(status, 200)
         self.assertNotIn("style=", files_html)
+        self.assertIn(f'value="{TEST_ENDPOINT}/{TEST_BUCKET}"', files_html)
         status, _, css = self.request("GET", "/admin.css")
         self.assertEqual(status, 200)
         self.assertIn(".inline{", css)
@@ -490,6 +496,8 @@ class HttpServerTests(unittest.TestCase):
 
         self.fake_r2.items.append(("bad:win?.jar", 10, "2026-12-27T01:02:03Z", "etag-win"))
         self.fake_r2.items.append((" leadspace.jar", 10, "2026-12-27T01:02:03Z", "etag-sp"))
+        self.fake_r2.items.append(("CON.jar", 10, "2026-12-27T01:02:03Z", "etag-con"))
+        self.fake_r2.items.append(("nul.mod.jar", 10, "2026-12-27T01:02:03Z", "etag-nul"))
 
         status, hdrs, body = self.request("GET", "/api/mods", headers={"Authorization": f"Bearer {token}"})
         self.assertEqual(status, 200)
