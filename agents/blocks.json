@@ -179,7 +179,7 @@
     },
     {
       "id": "mods",
-      "goal": "Mod selection, lock file, jar patches and resource unification.",
+      "goal": "Legacy 1.21.1 mod selection, lock file (scripts/modlist.lock.json), jar patch helpers and resource unification (MC 26.4 mod lock and jar patches live in port/, owned by port-26).",
       "paths": [
         "scripts/modlist.json",
         "scripts/modlist.lock.json",
@@ -271,7 +271,8 @@
           "python scripts/ci_checks.py"
         ],
         "local": [
-          "dotnet build serverlauncher/NeoForgeServerManager.csproj -c Release"
+          "dotnet build serverlauncher/NeoForgeServerManager.csproj -c Release",
+          "dotnet test serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj -c Release"
         ]
       }
     },
@@ -315,7 +316,8 @@
       "tests": {
         "static": [
           "python scripts/ci_checks.py",
-          "python -m unittest discover -s scripts -p test_jvm_flags.py"
+          "python -m unittest discover -s scripts -p test_jvm_flags.py",
+          "python -m unittest discover -s scripts -p test_testing_scripts.py"
         ],
         "local": []
       }
@@ -340,7 +342,7 @@
     },
     {
       "id": "port-26",
-      "goal": "Minecraft 26.4 / Java 25 port infrastructure: active mod sources in port/mods-src/ (oalgocraft-core, oalgocraft-client, fastworkbench, oalgomind, scalablelux, techoptimizer), port/patches/, port/tools/, and port/jar-patches.json on the native Vulkan renderer.",
+      "goal": "Minecraft 26.4 / Java 25 (NeoForge 26.4.0.32-beta, v1.0.49) port infrastructure: active mod sources in port/mods-src/ (oalgocraft-core, oalgocraft-client, fastworkbench, oalgomind, scalablelux, techoptimizer, oalgocraft-port-compat), port/modlist.26.4.lock.json, port/patches/, port/tools/, and port/jar-patches.json on the native Vulkan renderer.",
       "paths": [
         "port/",
         "documentation/PORT_26_4.md",

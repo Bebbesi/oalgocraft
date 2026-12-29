@@ -1,5 +1,6 @@
 """Tests of scripts/agents.py on a throwaway repository with a bare remote (no network)."""
-import json, os, shutil, stat, subprocess, sys, tempfile, unittest
+import contextlib, io, json, os, shutil, stat, subprocess, sys, tempfile, unittest
+from unittest import mock
 
 TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "agents.py")
 sys.path.insert(0, os.path.dirname(TOOL))
@@ -11,11 +12,11 @@ def block(i, paths):
 
 
 CONFIG = {"shared": ["documentation/changelog.d/", "agents/tasks/"],
-          "blocks": [block("a", ["a/", "agents/", "tools/x_*"]), block("b", ["b/", "tools/"])]}
+          "blocks": [block("a", ["a/", "agents/", "tools/x_*"]), block("b", ["b/", "tools/", "documentation/"])]}
 
 
-def task(i, block_id, **kw):
-    return dict(id=i, block=block_id, priority=1, status="todo", title="t", description="d", **kw)
+def task(i, block_id, status="todo", **kw):
+    return dict(id=i, block=block_id, priority=1, status=status, title="t", description="d", **kw)
 
 
 def remove(path):
@@ -72,6 +73,14 @@ class Pure(unittest.TestCase):
             agents.checks_summary({"statusCheckRollup": [{"conclusion": "ACTION_REQUIRED"}]}),
             "checks FAILED",
         )
+
+    def test_brief_text_describes_ready_default_draft_flag_and_ready_cmd(self):
+        text = agents.brief_text(CONFIG, "a")
+        self.assertIn("ready-for-review PR by default", text)
+        self.assertIn("--draft", text)
+        self.assertIn("agents.py ready", text)
+        self.assertIn("Never merge a pull request.", text)
+        self.assertNotIn("draft PR by default", text)
 
 
 class Provision(unittest.TestCase):
@@ -187,6 +196,149 @@ class Repo(unittest.TestCase):
         self.assertEqual(bad.returncode, 1)
         self.assertIn("b/file", bad.stderr)
         self.assertIn("agents/tasks/fix-b.json", bad.stderr)
+
+    def run_cli(self, cwd, argv, prs=None):
+        """Run agents.main in-process against real git, intercepting gh CLI calls."""
+        gh_calls = []
+        real_run = agents.run
+        open_list = [] if prs is None else prs
+
+        def fake_run(args, cwd=None, check=True):
+            if args and args[0] == "gh":
+                gh_calls.append(list(args))
+                if args[:3] == ["gh", "pr", "list"]:
+                    return subprocess.CompletedProcess(args, 0, stdout=json.dumps(open_list), stderr="")
+                if args[:3] == ["gh", "pr", "create"]:
+                    return subprocess.CompletedProcess(args, 0, stdout="https://example.invalid/pr/42\n", stderr="")
+                if args[:3] == ["gh", "pr", "ready"]:
+                    return subprocess.CompletedProcess(args, 0, stdout="", stderr="")
+            return real_run(args, cwd=cwd, check=check)
+
+        stdout, stderr = io.StringIO(), io.StringIO()
+        old_cwd = os.getcwd()
+        try:
+            os.chdir(cwd)
+            with mock.patch.object(agents, "run", side_effect=fake_run), \
+                 contextlib.redirect_stdout(stdout), \
+                 contextlib.redirect_stderr(stderr):
+                rc = agents.main(argv)
+        finally:
+            os.chdir(old_cwd)
+        return rc, stdout.getvalue(), stderr.getvalue(), gh_calls
+
+    def prepare_pr_worktree(self, status="todo"):
+        _, work = self.claimed()
+        self.write(work, "a/change.txt", "hello")
+        self.write(work, "documentation/changelog.d/fix-a.md", "fixed a")
+        if status != "todo":
+            self.write(work, "agents/tasks/fix-a.json", json.dumps(task("fix-a", "a", status=status)))
+        self.commit(work, "change a")
+        return work
+
+    def test_pr_creates_ready_by_default(self):
+        work = self.prepare_pr_worktree()
+        rc, out, err, gh_calls = self.run_cli(work, ["pr"], prs=[])
+        self.assertEqual(rc, 0, err)
+        self.assertIn("https://example.invalid/pr/42", out)
+        creates = [c for c in gh_calls if c[:3] == ["gh", "pr", "create"]]
+        self.assertEqual(len(creates), 1)
+        self.assertNotIn("--draft", creates[0])
+
+    def test_pr_draft_flag_passes_draft(self):
+        work = self.prepare_pr_worktree()
+        rc, _, err, gh_calls = self.run_cli(work, ["pr", "--draft"], prs=[])
+        self.assertEqual(rc, 0, err)
+        creates = [c for c in gh_calls if c[:3] == ["gh", "pr", "create"]]
+        self.assertEqual(len(creates), 1)
+        self.assertIn("--draft", creates[0])
+
+    def test_pr_blocked_task_auto_passes_draft(self):
+        work = self.prepare_pr_worktree(status="blocked")
+        rc, _, err, gh_calls = self.run_cli(work, ["pr"], prs=[])
+        self.assertEqual(rc, 0, err)
+        creates = [c for c in gh_calls if c[:3] == ["gh", "pr", "create"]]
+        self.assertEqual(len(creates), 1)
+        self.assertIn("--draft", creates[0])
+
+    def test_pr_promotes_existing_draft_when_ready(self):
+        work = self.prepare_pr_worktree()
+        draft_pr = [{"number": 7, "headRefName": "agent/a", "url": "https://example.invalid/pr/7",
+                     "isDraft": True, "isCrossRepository": False, "statusCheckRollup": []}]
+        rc, out, err, gh_calls = self.run_cli(work, ["pr"], prs=draft_pr)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("ready https://example.invalid/pr/7", out)
+        self.assertIn(["gh", "pr", "ready", "https://example.invalid/pr/7"], gh_calls)
+        self.assertFalse(any(c[:3] == ["gh", "pr", "create"] for c in gh_calls))
+
+    def test_pr_keeps_existing_draft_with_flag_or_blocked_task(self):
+        work = self.prepare_pr_worktree()
+        draft_pr = [{"number": 8, "headRefName": "agent/a", "url": "https://example.invalid/pr/8",
+                     "isDraft": True, "isCrossRepository": False, "statusCheckRollup": []}]
+        rc, out, err, gh_calls = self.run_cli(work, ["pr", "--draft"], prs=draft_pr)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("updated https://example.invalid/pr/8", out)
+        self.assertFalse(any(c[:3] == ["gh", "pr", "ready"] for c in gh_calls))
+
+        self.write(work, "agents/tasks/fix-a.json", json.dumps(task("fix-a", "a", status="blocked")))
+        self.commit(work, "mark blocked")
+        rc, out, err, gh_calls = self.run_cli(work, ["pr"], prs=draft_pr)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("updated https://example.invalid/pr/8", out)
+        self.assertFalse(any(c[:3] == ["gh", "pr", "ready"] for c in gh_calls))
+
+    def test_ready_promotes_draft_pr(self):
+        work = self.prepare_pr_worktree()
+        draft_pr = [{"number": 9, "headRefName": "agent/a", "url": "https://example.invalid/pr/9",
+                     "isDraft": True, "isCrossRepository": False, "statusCheckRollup": []}]
+        rc, out, err, gh_calls = self.run_cli(work, ["ready"], prs=draft_pr)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("ready https://example.invalid/pr/9", out)
+        self.assertIn(["gh", "pr", "ready", "https://example.invalid/pr/9"], gh_calls)
+
+    def test_ready_refuses_blocked_task(self):
+        work = self.prepare_pr_worktree(status="blocked")
+        draft_pr = [{"number": 10, "headRefName": "agent/a", "url": "https://example.invalid/pr/10",
+                     "isDraft": True, "isCrossRepository": False, "statusCheckRollup": []}]
+        rc, _, err, gh_calls = self.run_cli(work, ["ready"], prs=draft_pr)
+        self.assertEqual(rc, 1)
+        self.assertIn("blocked", err)
+        self.assertFalse(any(c[:3] == ["gh", "pr", "ready"] for c in gh_calls))
+
+    def test_ready_fails_when_no_open_pr(self):
+        work = self.prepare_pr_worktree()
+        rc, _, err, gh_calls = self.run_cli(work, ["ready"], prs=[])
+        self.assertEqual(rc, 1)
+        self.assertIn("no open pull request", err)
+        self.assertFalse(any(c[:3] == ["gh", "pr", "ready"] for c in gh_calls))
+
+    def test_ready_reports_already_ready_pr(self):
+        work = self.prepare_pr_worktree()
+        ready_pr = [{"number": 11, "headRefName": "agent/a", "url": "https://example.invalid/pr/11",
+                     "isDraft": False, "isCrossRepository": False, "statusCheckRollup": []}]
+        rc, out, err, gh_calls = self.run_cli(work, ["ready"], prs=ready_pr)
+        self.assertEqual(rc, 0, err)
+        self.assertIn("already ready https://example.invalid/pr/11", out)
+        self.assertFalse(any(c[:3] == ["gh", "pr", "ready"] for c in gh_calls))
+
+    def test_ready_refuses_when_tests_or_scope_fail(self):
+        work = self.prepare_pr_worktree()
+        cfg = json.loads(json.dumps(CONFIG))
+        cfg["blocks"][0]["tests"]["static"] = [f'"{sys.executable}" -c "raise SystemExit(1)"']
+        self.write(work, "agents/blocks.json", json.dumps(cfg))
+        self.commit(work, "failing test")
+        draft_pr = [{"number": 12, "headRefName": "agent/a", "url": "https://example.invalid/pr/12",
+                     "isDraft": True, "isCrossRepository": False, "statusCheckRollup": []}]
+        rc, _, err, gh_calls = self.run_cli(work, ["ready"], prs=draft_pr)
+        self.assertEqual(rc, 1)
+        self.assertIn("tests failed", err)
+        self.assertFalse(any(c[:3] == ["gh", "pr", "ready"] for c in gh_calls))
+
+        self.write(work, "b/file", "out of scope")
+        self.commit(work, "scope break")
+        rc, _, err, gh_calls = self.run_cli(work, ["ready"], prs=draft_pr)
+        self.assertEqual(rc, 1)
+        self.assertIn("b/file", err)
+        self.assertFalse(any(c[:3] == ["gh", "pr", "ready"] for c in gh_calls))
 
 
 if __name__ == "__main__":
