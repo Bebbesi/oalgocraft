@@ -15851,6 +15851,26 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_22_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar",
+        "Jade-mc26.4-NeoForge-26.4.1.jar",
+        "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+        "libIPN-neoforge-26.4-6.10.0.jar",
+        "FancyMenu-Suite-26.4.jar",
+        "CrashAssistant-neoforge-26.4-1.11.15.jar",
+        "Redirected-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
