@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
-import java.util.regex.Pattern;
+import java.util.function.Supplier;
 
 /**
  * The {@code "structures"} section of ages.json: the Age a player needs before a structure counts as open to them.
@@ -25,7 +25,7 @@ import java.util.regex.Pattern;
  */
 public final class StructureRules {
 
-    private record GlobRule(String glob, Pattern regex, int age) {
+    private record GlobRule(String glob, int age) {
     }
 
     private record TagRule(String tag, int age) {
@@ -88,7 +88,7 @@ public final class StructureRules {
         List<GlobRule> patterns = new ArrayList<>();
         for (Map.Entry<String, Integer> en : AgeRules.readAgeMap(o.get("patterns"), max, warnings, "structures.patterns").entrySet()) {
             String g = AgeRules.normalizeGlob(en.getKey());
-            patterns.add(new GlobRule(g, AgeRules.globToRegex(g), en.getValue()));
+            patterns.add(new GlobRule(g, en.getValue()));
         }
         List<TagRule> tags = new ArrayList<>();
         for (Map.Entry<String, Integer> en : AgeRules.readAgeMap(o.get("tags"), max, warnings, "structures.tags").entrySet()) {
@@ -111,16 +111,34 @@ public final class StructureRules {
      * @param structureTags ids of the structure tags it is in (without '#'), may be empty
      */
     public AgeRules.Resolution resolve(String structureId, Collection<String> structureTags) {
+        return resolveInternal(structureId, structureTags, null);
+    }
+
+    /**
+     * Resolves a structure id while deferring {@code structureTagsSupplier} until the tag-rule stage,
+     * avoiding tag collection when an exact id or pattern already matches.
+     */
+    public AgeRules.Resolution resolve(String structureId, Supplier<Collection<String>> structureTagsSupplier) {
+        return resolveInternal(structureId, null, structureTagsSupplier);
+    }
+
+    private AgeRules.Resolution resolveInternal(String structureId, Collection<String> structureTags,
+                                                Supplier<Collection<String>> structureTagsSupplier) {
         String id = AgeRules.normalizeId(structureId);
         Integer exact = ids.get(id);
         if (exact != null) return new AgeRules.Resolution(exact, AgeRules.Source.ID, id);
         for (GlobRule g : patterns) {
-            if (g.regex().matcher(id).matches()) return new AgeRules.Resolution(g.age(), AgeRules.Source.PATTERN, g.glob());
+            if (AgeRules.globMatches(g.glob(), id)) return new AgeRules.Resolution(g.age(), AgeRules.Source.PATTERN, g.glob());
         }
-        if (!tags.isEmpty() && structureTags != null && !structureTags.isEmpty()) {
-            Set<String> set = structureTags instanceof Set<String> s ? s : new HashSet<>(structureTags);
-            for (TagRule t : tags) {
-                if (set.contains(t.tag())) return new AgeRules.Resolution(t.age(), AgeRules.Source.TAG, t.tag());
+        if (!tags.isEmpty()) {
+            Collection<String> resolvedTags = structureTags != null
+                    ? structureTags
+                    : (structureTagsSupplier != null ? structureTagsSupplier.get() : null);
+            if (resolvedTags != null && !resolvedTags.isEmpty()) {
+                Set<String> set = resolvedTags instanceof Set<String> s ? s : new HashSet<>(resolvedTags);
+                for (TagRule t : tags) {
+                    if (set.contains(t.tag())) return new AgeRules.Resolution(t.age(), AgeRules.Source.TAG, t.tag());
+                }
             }
         }
         String ns = id.substring(0, id.indexOf(':'));

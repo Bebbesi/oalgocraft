@@ -82,4 +82,14 @@ final class AgeStateTest {
         }));
         assertEquals(1, highLoads.get());
     }
+
+    @Test
+    void cacheClearMethodsAreSynchronized() throws Exception {
+        var ageClear = AgeState.class.getDeclaredMethod("clearCache");
+        assertEquals(true, java.lang.reflect.Modifier.isSynchronized(ageClear.getModifiers()),
+                "AgeState.clearCache must be synchronized to avoid racing ensureServer");
+        var itemAgesClear = com.oalgocraft.core.rules.ItemAges.class.getDeclaredMethod("clearCache");
+        assertEquals(true, java.lang.reflect.Modifier.isSynchronized(itemAgesClear.getModifiers()),
+                "ItemAges.clearCache must be synchronized to avoid racing ageById table growth");
+    }
 }

@@ -67,7 +67,7 @@ public final class StaleServerReferences {
     }
 
     public static void release(MinecraftServer stopped) {
-        if (stopped.isDedicatedServer()) return; // The process ends with it.
+        if (stopped == null || stopped.isDedicatedServer()) return; // The process ends with it.
         Predicate<Object> isStoppedLevel = key -> key instanceof ServerLevel level && level.getServer() == stopped;
         List<EventExecutor> networkThreads = new ArrayList<>();
         EventLoopGroupHolder.local().eventLoopGroup().forEach(networkThreads::add);
@@ -93,13 +93,30 @@ public final class StaleServerReferences {
         Field field = owner.getDeclaredField(target.fieldName());
         field.setAccessible(true);
         switch (target.cleanup()) {
-            case REMOVE_STOPPED_LEVELS -> ((Map<?, ?>) field.get(null)).keySet().removeIf(isStoppedLevel);
-            case CLEAR_MAP -> ((Map<?, ?>) field.get(null)).clear();
+            case REMOVE_STOPPED_LEVELS -> {
+                Object raw = field.get(null);
+                if (raw != null) {
+                    ((Map<?, ?>) raw).keySet().removeIf(isStoppedLevel);
+                }
+            }
+            case CLEAR_MAP -> {
+                Object raw = field.get(null);
+                if (raw != null) {
+                    ((Map<?, ?>) raw).clear();
+                }
+            }
             case SET_NULL -> field.set(null, null);
             case REMOVE_FROM_NETWORK_THREADS -> {
                 // Only the thread itself can remove its value.
-                ThreadLocal<?> value = (ThreadLocal<?>) field.get(null);
-                networkThreads.forEach(thread -> thread.execute(value::remove));
+                Object raw = field.get(null);
+                if (raw != null) {
+                    ThreadLocal<?> value = (ThreadLocal<?>) raw;
+                    for (EventExecutor thread : networkThreads) {
+                        if (thread != null && !thread.isShuttingDown()) {
+                            thread.execute(value::remove);
+                        }
+                    }
+                }
             }
         }
     }

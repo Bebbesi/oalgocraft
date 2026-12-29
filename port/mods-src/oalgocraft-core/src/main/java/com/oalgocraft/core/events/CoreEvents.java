@@ -71,6 +71,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
+import java.util.function.BiConsumer;
 import java.util.function.BooleanSupplier;
 import java.util.function.Predicate;
 
@@ -125,8 +126,9 @@ public final class CoreEvents {
         try {
             com.oalgocraft.core.loot.LootBalanceConfig.loadServer();
         } catch (RuntimeException e) {
-            org.slf4j.LoggerFactory.getLogger(CoreEvents.class)
-                    .warn("Failed to reload config/oalgocraft/loot_balance.json on /reload: {}", e.getMessage());
+            OalgoCraft.LOG.warn(
+                    "[oalgocraft] Failed to reload config/oalgocraft/loot_balance.json on /reload: {}",
+                    e.getMessage());
         }
     }
 
@@ -278,25 +280,24 @@ public final class CoreEvents {
         if (playerAge >= rules.maxAge()) return;
         // Machines / anvils / workstations from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
         BlockState state = player.level().getBlockState(event.getPos());
-        boolean interactiveStation = isInteractiveStation(state, player.level(), event.getPos());
         boolean anvil = isAnvilBlock(state);
-        RightClickBlockAction action = resolveRightClickBlock(
-                interactiveStation,
-                () -> isLockedBlockOrAnvilVariant(
-                        anvil,
-                        () -> {
-                            Item blockItem = state.getBlock().asItem();
-                            return blockItem != Items.AIR && ages.age(blockItem) > playerAge;
-                        },
-                        () -> ages.age(Items.ANVIL) > playerAge
-                ),
-                () -> ages.age(player.getItemInHand(event.getHand())) > playerAge,
-                player.isShiftKeyDown()
-        );
-        switch (action) {
-            case DENY_ITEM_USE_ONLY -> event.setUseItem(TriState.FALSE);
-            case CANCEL -> cancelInteraction(event, player);
-            case ALLOW -> {
+        boolean interactiveStation = state.hasBlockEntity()
+                || anvil
+                || state.getMenuProvider(player.level(), event.getPos()) != null;
+        if (interactiveStation) {
+            Item blockItem = state.getBlock().asItem();
+            boolean blockLocked = (blockItem != Items.AIR && ages.age(blockItem) > playerAge)
+                    || (anvil && ages.age(Items.ANVIL) > playerAge);
+            if (blockLocked) {
+                cancelInteraction(event, player);
+                return;
+            }
+        }
+        if (ages.age(player.getItemInHand(event.getHand())) > playerAge) {
+            if (!player.isShiftKeyDown() && interactiveStation) {
+                event.setUseItem(TriState.FALSE);
+            } else {
+                cancelInteraction(event, player);
             }
         }
     }
@@ -310,14 +311,9 @@ public final class CoreEvents {
         int playerAge = AgeState.getAge(player);
         if (playerAge >= rules.maxAge()) return;
         BlockState placedState = event.getPlacedBlock();
-        boolean anvil = isAnvilBlock(placedState);
-        if (isLockedBlockOrAnvilVariant(
-                anvil,
-                () -> {
-                    Item placed = placedState.getBlock().asItem();
-                    return placed != Items.AIR && ages.age(placed) > playerAge;
-                },
-                () -> ages.age(Items.ANVIL) > playerAge)) {
+        Item placed = placedState.getBlock().asItem();
+        if ((placed != Items.AIR && ages.age(placed) > playerAge)
+                || (isAnvilBlock(placedState) && ages.age(Items.ANVIL) > playerAge)) {
             event.setCanceled(true);
             notifyLocked(player);
         }
@@ -475,8 +471,18 @@ public final class CoreEvents {
      * returning locked wearables to regular inventory first and dropping to the ground only when inventory is full.
      */
     /** Curios and Accessories keep their own slots outside the vanilla inventory; only touched when loaded. */
-    private static final boolean CURIOS_LOADED = net.neoforged.fml.ModList.get().isLoaded("curios");
-    private static final boolean ACCESSORIES_LOADED = net.neoforged.fml.ModList.get().isLoaded("accessories");
+    private static final boolean CURIOS_LOADED = isModLoaded("curios");
+    private static final boolean ACCESSORIES_LOADED = isModLoaded("accessories");
+    private static final BiConsumer<ServerPlayer, ItemStack> RETURN_OR_DROP = CoreEvents::returnToInventoryOrDrop;
+
+    private static boolean isModLoaded(String modId) {
+        try {
+            var list = net.neoforged.fml.ModList.get();
+            return list != null && list.isLoaded(modId);
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
 
     private static void ejectLockedInventory(ServerPlayer player) {
         com.oalgocraft.core.rules.ItemAges ages = RulesManager.server();
@@ -497,16 +503,13 @@ public final class CoreEvents {
             returnToInventoryOrDrop(player, preserved);
             found = true;
         }
-        if (CURIOS_LOADED || ACCESSORIES_LOADED) {
+        if (CURIOS_LOADED) {
+            found |= com.oalgocraft.core.compat.CuriosCompat.ejectLocked(player, ages, playerAge, RETURN_OR_DROP);
+        }
+        if (ACCESSORIES_LOADED) {
             final int age = playerAge;
-            Predicate<ItemStack> isLocked = stack -> ages.age(stack) > age;
-            java.util.function.Consumer<ItemStack> returnOrDrop = stack -> returnToInventoryOrDrop(player, stack);
-            if (CURIOS_LOADED) {
-                found |= com.oalgocraft.core.compat.CuriosCompat.eject(player, isLocked, returnOrDrop);
-            }
-            if (ACCESSORIES_LOADED) {
-                found |= com.oalgocraft.core.compat.AccessoriesCompat.eject(player, isLocked, returnOrDrop);
-            }
+            found |= com.oalgocraft.core.compat.AccessoriesCompat.eject(
+                    player, stack -> ages.age(stack) > age, stack -> returnToInventoryOrDrop(player, stack));
         }
         if (found) notifyLocked(player);
     }
@@ -564,10 +567,6 @@ public final class CoreEvents {
         if (stack.isEmpty()) return false;
         Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
         return OalgoCraft.MOD_ID.equals(key.getNamespace()) && path.equals(key.getPath());
-    }
-
-    private static boolean isItem(ItemStack stack, String id) {
-        return !stack.isEmpty() && BuiltInRegistries.ITEM.getKey(stack.getItem()).toString().equals(id);
     }
 
     private static boolean isAttunement(ItemStack stack) {
@@ -665,24 +664,16 @@ public final class CoreEvents {
     }
 
     private static void removeAllRelics(ServerPlayer player) {
-        for (int age = 1; age <= 16; age++) {
-            String id = "oalgocraft:relic_" + com.oalgocraft.core.progression.AgeKeys.key(age);
-            for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-                ItemStack stack = player.getInventory().getItem(i);
-                if (isItem(stack, id)) {
-                    stack.shrink(1);
-                    break;
-                }
+        int remaining = 0xFFFF;
+        Inventory inv = player.getInventory();
+        for (int i = 0, n = inv.getContainerSize(); i < n && remaining != 0; i++) {
+            ItemStack stack = inv.getItem(i);
+            if (stack.isEmpty()) continue;
+            Integer bit = RELIC_BITS.get(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+            if (bit != null && (remaining & bit) != 0) {
+                stack.shrink(1);
+                remaining &= ~bit;
             }
         }
-    }
-
-    private static int countItem(Inventory inventory, String id) {
-        int count = 0;
-        for (int i = 0; i < inventory.getContainerSize(); i++) {
-            ItemStack stack = inventory.getItem(i);
-            if (isItem(stack, id)) count += stack.getCount();
-        }
-        return count;
     }
 }

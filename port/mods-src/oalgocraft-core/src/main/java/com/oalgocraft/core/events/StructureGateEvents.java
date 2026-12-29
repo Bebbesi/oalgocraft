@@ -30,6 +30,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Per-player structure Age gate (ages.json "structures"). Structures generate for the whole world; a player whose Age
@@ -48,12 +49,14 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class StructureGateEvents {
     private static final int CHECK_INTERVAL = 10;
     private static final double SAFE_REUSE_SQ = 96.0 * 96.0;
+    static final long STRUCTURE_NOTICE_COOLDOWN_NS = TimeUnit.MILLISECONDS.toNanos(2_000L);
 
     private record SafeSpot(ResourceKey<Level> dimension, Vec3 pos) {
     }
 
     /** Where each player last stood outside every structure locked to them (same dimension only). */
     private static final Map<UUID, SafeSpot> SAFE = new ConcurrentHashMap<>();
+    private static final ConcurrentHashMap<UUID, Long> LAST_NOTICE_NS = new ConcurrentHashMap<>();
 
     private StructureGateEvents() {
     }
@@ -82,12 +85,15 @@ public final class StructureGateEvents {
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
-        SAFE.remove(event.getEntity().getUUID());
+        UUID uuid = event.getEntity().getUUID();
+        SAFE.remove(uuid);
+        clearNoticeState(uuid);
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         SAFE.clear();
+        clearAllNoticeState();
         StructureGate.clearCache();
     }
 
@@ -243,14 +249,36 @@ public final class StructureGateEvents {
     }
 
     private static void notifyLocked(ServerPlayer player, StructureGate.Locked locked, boolean entry) {
-        if (player instanceof FakePlayer) return;
-        long now = player.level().getGameTime();
-        long previous = player.getPersistentData().getLongOr("oalgocraft_last_structure_notice", 0L);
-        if (now - previous < 40 && now >= previous) return;
-        player.getPersistentData().putLong("oalgocraft_last_structure_notice", now);
+        if (player == null || player instanceof FakePlayer) return;
+        if (!shouldSendStructureNotice(player.getUUID(), System.nanoTime())) return;
         String ageName = RulesManager.server().rules().ageName(locked.age());
         player.sendSystemMessage(Component.literal(entry
                 ? "This place is sealed until the " + ageName + ". You cannot enter it yet."
                 : "This place is sealed until the " + ageName + ". You cannot disturb it yet."));
+    }
+
+    static boolean shouldSendStructureNotice(UUID playerId, long nowNanos) {
+        if (playerId == null) {
+            return false;
+        }
+        boolean[] allowed = new boolean[1];
+        LAST_NOTICE_NS.compute(playerId, (id, previous) -> {
+            if (previous == null || nowNanos - previous >= STRUCTURE_NOTICE_COOLDOWN_NS) {
+                allowed[0] = true;
+                return nowNanos;
+            }
+            return previous;
+        });
+        return allowed[0];
+    }
+
+    static void clearNoticeState(UUID playerId) {
+        if (playerId != null) {
+            LAST_NOTICE_NS.remove(playerId);
+        }
+    }
+
+    static void clearAllNoticeState() {
+        LAST_NOTICE_NS.clear();
     }
 }

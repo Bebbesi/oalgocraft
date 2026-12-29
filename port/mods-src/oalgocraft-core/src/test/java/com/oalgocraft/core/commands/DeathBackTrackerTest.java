@@ -187,4 +187,72 @@ final class DeathBackTrackerTest {
                 voidPos, -64, 319, false, p -> true, p -> false, p -> true);
         assertEquals(-63, clamped.getY());
     }
+
+    @Test
+    void findPlacedGravestonePosFindsVoidDeepSuffocationAndDisambiguatesGraves() {
+        // Void death below minY: Gravestone clamps to minY + 1 (-63), far above dy=+4.
+        BlockPos voidGrave = new BlockPos(10, -63, 10);
+        assertEquals(
+                voidGrave,
+                DeathBackTracker.findPlacedGravestonePos(new BlockPos(10, -85, 10), -64, 319, voidGrave::equals));
+
+        // Deep suffocation: grave placed 30 blocks straight up above death origin.
+        BlockPos roofGrave = new BlockPos(10, 50, 10);
+        assertEquals(
+                roofGrave,
+                DeathBackTracker.findPlacedGravestonePos(new BlockPos(10, 20, 10), -64, 319, roofGrave::equals));
+
+        // Adjacent non-matching grave (e.g. another player's or older grave at origin) is skipped in favor of match.
+        BlockPos matchingAbove = new BlockPos(10, 21, 10);
+        assertEquals(
+                matchingAbove,
+                DeathBackTracker.findPlacedGravestonePos(new BlockPos(10, 20, 10), -64, 319, matchingAbove::equals));
+
+        // Local horizontal fallback when another mod shifts placement slightly.
+        BlockPos shiftedGrave = new BlockPos(11, 20, 10);
+        assertEquals(
+                shiftedGrave,
+                DeathBackTracker.findPlacedGravestonePos(new BlockPos(10, 20, 10), -64, 319, shiftedGrave::equals));
+
+        // No matching grave placed (e.g. keepInventory or no space) -> returns null.
+        assertTrue(DeathBackTracker.findPlacedGravestonePos(new BlockPos(10, 20, 10), -64, 319, p -> false) == null);
+    }
+
+    @Test
+    void deathBackDataToEntryListIsSynchronizedForConcurrentSaves() throws Exception {
+        var toEntryList = DeathBackData.class.getDeclaredMethod("toEntryList");
+        assertTrue(
+                java.lang.reflect.Modifier.isSynchronized(toEntryList.getModifiers()),
+                "DeathBackData.toEntryList must be synchronized to avoid CME during async SavedData encoding");
+
+        DeathBackData data = new DeathBackData();
+        java.util.concurrent.atomic.AtomicReference<Throwable> failure = new java.util.concurrent.atomic.AtomicReference<>();
+        Thread writer = new Thread(() -> {
+            try {
+                for (int i = 0; i < 400; i++) {
+                    UUID id = UUID.randomUUID();
+                    DeathBackTracker.recordDeath(data, id, Level.OVERWORLD, new BlockPos(i, 64, i), 0f, 0f, i);
+                    if ((i & 1) == 0) {
+                        data.remove(id);
+                    }
+                }
+            } catch (Throwable t) {
+                failure.compareAndSet(null, t);
+            }
+        });
+        Thread saver = new Thread(() -> {
+            try {
+                for (int i = 0; i < 200; i++) {
+                    DeathBackData.CODEC.encodeStart(JsonOps.INSTANCE, data).getOrThrow();
+                }
+            } catch (Throwable t) {
+                failure.compareAndSet(null, t);
+            }
+        });
+        writer.start();
+        saver.start();
+        writer.join(5_000L);
+        saver.join(5_000L);
+        assertTrue(failure.get() == null, () -> "Concurrent save failed: " + failure.get());
+    }
 }

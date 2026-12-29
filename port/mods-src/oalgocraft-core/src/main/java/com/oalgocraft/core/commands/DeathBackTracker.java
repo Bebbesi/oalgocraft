@@ -324,4 +324,50 @@ public final class DeathBackTracker {
         }
         return base;
     }
+
+    /**
+     * Locates the exact placed Gravestone block matching {@code isMatchingGrave}.
+     *
+     * <p>Follows Gravestone's {@code GraveUtils.getGraveStoneLocation} placement strategy first by
+     * scanning straight up the world-border-clamped column from {@code max(minY + 1, origin.y)} to
+     * {@code maxY} (catching void deaths below {@code minY} and deep-suffocation deaths where the
+     * grave lands more than 4 blocks above {@code origin.y}), then falls back to a small local
+     * neighborhood in case another mod shifted placement.
+     */
+    public static BlockPos findPlacedGravestonePos(
+            BlockPos clampedOrigin,
+            int minY,
+            int maxY,
+            Predicate<BlockPos> isMatchingGrave) {
+        if (clampedOrigin == null || isMatchingGrave == null) {
+            return null;
+        }
+        int ox = clampedOrigin.getX();
+        int oy = clampedOrigin.getY();
+        int oz = clampedOrigin.getZ();
+        int startY = Math.max(minY + 1, Math.min(maxY, oy));
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (int y = startY; y <= maxY; y++) {
+            cursor.set(ox, y, oz);
+            if (isMatchingGrave.test(cursor)) {
+                return cursor.immutable();
+            }
+        }
+        int localMinY = Math.max(minY, oy - 2);
+        int localMaxY = Math.min(maxY, oy + 4);
+        for (int dy = localMinY; dy <= localMaxY; dy++) {
+            for (int dx = -2; dx <= 2; dx++) {
+                for (int dz = -2; dz <= 2; dz++) {
+                    if (dx == 0 && dz == 0 && dy >= startY) {
+                        continue;
+                    }
+                    cursor.set(ox + dx, dy, oz + dz);
+                    if (isMatchingGrave.test(cursor)) {
+                        return cursor.immutable();
+                    }
+                }
+            }
+        }
+        return null;
+    }
 }

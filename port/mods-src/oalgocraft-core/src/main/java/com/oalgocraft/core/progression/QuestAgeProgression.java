@@ -97,7 +97,8 @@ public final class QuestAgeProgression {
             MethodHandle teamsGetManager = null;
             MethodHandle teamManagerGetTeamForPlayer = null;
             MethodHandle teamOnlineMembers = null;
-            if (ModList.get().isLoaded("ftbteams")) {
+            ModList modList = ModList.get();
+            if (modList != null && modList.isLoaded("ftbteams")) {
                 Class<?> ftbTeamsApiClass = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI");
                 Class<?> ftbTeamsApiIface = Class.forName("dev.ftb.mods.ftbteams.api.FTBTeamsAPI$API");
                 Class<?> teamManagerClass = Class.forName("dev.ftb.mods.ftbteams.api.TeamManager");
@@ -143,7 +144,8 @@ public final class QuestAgeProgression {
     }
 
     public static void registerCompletionListener() {
-        if (!ModList.get().isLoaded("ftbquests")) {
+        ModList modList = ModList.get();
+        if (modList == null || !modList.isLoaded("ftbquests")) {
             OalgoCraft.LOG.info("[oalgocraft] FTB Quests not loaded; quest completion listener disabled");
             return;
         }
@@ -219,9 +221,11 @@ public final class QuestAgeProgression {
             }
             Object teamData = opt.get();
             for (Map.Entry<Long, Integer> entry : map.entrySet()) {
+                int entryAge = entry.getValue();
+                if (entryAge <= highest) continue;
                 Object quest = handles.questFileGetQuest().invokeExact(file, entry.getKey().longValue());
                 if (quest != null && (boolean) handles.teamDataIsCompleted().invokeExact(teamData, quest)) {
-                    highest = Math.max(highest, entry.getValue());
+                    highest = entryAge;
                 }
             }
         } catch (Throwable t) {

@@ -193,7 +193,7 @@ public final class ItemAges {
                 .collect(Collectors.toCollection(HashSet::new)));
     }
 
-    public void clearCache() {
+    public synchronized void clearCache() {
         cache.clear();
         bookAgeCache.clear();
         ageById = new byte[0];

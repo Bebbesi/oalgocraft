@@ -107,7 +107,7 @@ public final class DeathBackData extends SavedData {
         return data;
     }
 
-    private List<PlayerEntry> toEntryList() {
+    private synchronized List<PlayerEntry> toEntryList() {
         List<PlayerEntry> out = new ArrayList<>(byPlayerId.size());
         for (Map.Entry<UUID, DeathRecord> e : byPlayerId.entrySet()) {
             out.add(new PlayerEntry(e.getKey().toString(), e.getValue()));
