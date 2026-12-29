@@ -15897,6 +15897,27 @@
         "{mods}/VoiceChat-Suite-26.4.jar",
         "{mods}/VisualsQoL-Shared-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_24_26_4.py",
+      "jars": [
+        "SuperMartijn642-Suite-26.4.jar",
+        "GlitchCore-Suite-26.4.jar",
+        "SharedLibs-Suite-26.4.jar",
+        "Balm-Suite-26.4.jar",
+        "Iceberg-Suite-26.4.jar",
+        "Fzzy-Effects-Suite-26.4.jar",
+        "GeckoLib-Suite-26.4.jar",
+        "KotlinAddons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
