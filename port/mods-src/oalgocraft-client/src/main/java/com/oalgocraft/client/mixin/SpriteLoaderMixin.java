@@ -1,6 +1,7 @@
 package com.oalgocraft.client.mixin;
 
 import com.mojang.logging.LogUtils;
+import com.oalgocraft.client.util.PotatoMode;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.SpriteLoader;
 import net.minecraft.client.renderer.texture.Stitcher;
@@ -47,9 +48,16 @@ public abstract class SpriteLoaderMixin {
             argsOnly = true,
             ordinal = 0)
     private int oalgocraft$capBlocksAtlasMipLevel(int mipLevel) {
-        if (OALGOCRAFT$ATLAS_OPT_ENABLED
-                && mipLevel > OALGOCRAFT$MAX_BLOCKS_MIP
-                && OALGOCRAFT$BLOCKS_ATLAS.equals(this.location)) {
+        if (!OALGOCRAFT$BLOCKS_ATLAS.equals(this.location)) {
+            return mipLevel;
+        }
+        if (PotatoMode.isEnabled() && mipLevel > 0) {
+            OALGOCRAFT$LOGGER.info(
+                    "[oalgocraft-client] Potato Mode: clamped {} miplevel {} -> 0",
+                    this.location, mipLevel);
+            return 0;
+        }
+        if (OALGOCRAFT$ATLAS_OPT_ENABLED && mipLevel > OALGOCRAFT$MAX_BLOCKS_MIP) {
             OALGOCRAFT$LOGGER.info(
                     "[oalgocraft-client] Capped {} miplevel {} -> {} to prevent 16384x16384 padded atlas bloat",
                     this.location, mipLevel, OALGOCRAFT$MAX_BLOCKS_MIP);

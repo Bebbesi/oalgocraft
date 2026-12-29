@@ -5,6 +5,7 @@ import com.google.gson.reflect.TypeToken;
 import com.oalgocraft.client.cache.PackFingerprint;
 import com.oalgocraft.client.cache.SoundDefinitionsAdapter;
 import com.oalgocraft.client.cache.SoundDefinitionsDiskCache;
+import com.oalgocraft.client.util.PotatoMode;
 import net.minecraft.client.resources.sounds.SoundEventRegistration;
 import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.resources.Identifier;
@@ -83,12 +84,14 @@ public abstract class SoundManagerMixin {
                 invoker.oalgo$listResources(manager);
             }
 
+            boolean potatoMode = PotatoMode.isEnabled();
             if (cached != null) {
                 try (Zone ignored = profiler.zone("oalgo_sound_cache_replay")) {
-                    for (SoundDefinitionsDiskCache.CachedRegistration entry : cached) {
+                    for (int i = 0, n = cached.size(); i < n; i++) {
+                        SoundDefinitionsDiskCache.CachedRegistration entry = cached.get(i);
                         invoker.oalgo$handleRegistration(
                                 SoundDefinitionsAdapter.eventIdentifier(entry),
-                                SoundDefinitionsAdapter.toRegistration(entry));
+                                SoundDefinitionsAdapter.toRegistration(entry, potatoMode));
                     }
                 }
                 cir.setReturnValue(preparations);
@@ -110,7 +113,9 @@ public abstract class SoundManagerMixin {
                                 for (Map.Entry<String, SoundEventRegistration> entry : map.entrySet()) {
                                     Identifier eventLoc = Identifier.fromNamespaceAndPath(namespace, entry.getKey());
                                     SoundEventRegistration reg = entry.getValue();
-                                    invoker.oalgo$handleRegistration(eventLoc, reg);
+                                    invoker.oalgo$handleRegistration(
+                                            eventLoc,
+                                            potatoMode ? SoundDefinitionsAdapter.withoutPreload(reg) : reg);
                                     if (cacheEligible) {
                                         SoundDefinitionsDiskCache.CachedRegistration adapted =
                                                 SoundDefinitionsAdapter.fromRegistration(eventLoc, reg);
@@ -137,8 +142,8 @@ public abstract class SoundManagerMixin {
                 SoundDefinitionsDiskCache.save(cacheDir, fp, recorded);
             }
             cir.setReturnValue(preparations);
-        } catch (Throwable ignored) {
-            // Fall through cleanly to vanilla SoundManager.prepare
+        } catch (Throwable t) {
+            LOGGER.debug("[oalgocraft-cache] SoundManager disk cache skipped, falling back to vanilla: {}", t.toString());
         }
     }
 }

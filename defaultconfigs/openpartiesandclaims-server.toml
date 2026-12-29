@@ -4,7 +4,7 @@
 	#How often to auto-save modified data, e.g. parties, claims, player configs (in minutes).
 	# Default: 10
 	# Range: > 1
-	autosaveInterval = 10
+	autosaveInterval = 15
 	#How many sub-configs (sub-claims) can each player create.
 	# Default: 64
 	# Range: 0 ~ 1024
@@ -71,7 +71,7 @@
 		# Range: > 10
 		partyExpirationCheckInterval = 360
 		#Whether all party chat messages should be added to the server logs like with other types of messages. The messages are not encrypted/private either way.
-		partyChatLogging = true
+		partyChatLogging = false
 		#The permission that gives non-OP players the ability to enable party admin mode. The used permission system can be configured with "permissionSystem".
 		adminModePermission = "xaero.pac_parties_admin_mode"
 		#The permission that gives non-OP players the ability to impersonate other players in regards to built-in party commands. The used permission system can be configured with "permissionSystem".

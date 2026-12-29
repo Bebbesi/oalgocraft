@@ -109,11 +109,20 @@ public final class BlockEntityTracker implements IMachineTracker {
         if (blockEntity == null) {
             return VisualDecision.FULL;
         }
-        this.cameraX = cameraX;
-        this.cameraY = cameraY;
-        this.cameraZ = cameraZ;
+        if (detection == null) {
+            return VisualDecision.FULL;
+        }
+        if (this.cameraX != cameraX) {
+            this.cameraX = cameraX;
+        }
+        if (this.cameraY != cameraY) {
+            this.cameraY = cameraY;
+        }
+        if (this.cameraZ != cameraZ) {
+            this.cameraZ = cameraZ;
+        }
 
-        if (detection == null || !detection.shouldTrack()) {
+        if (!detection.shouldTrack()) {
             return VisualDecision.FULL;
         }
 

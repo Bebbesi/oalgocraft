@@ -32,7 +32,17 @@ public final class TitleScreenEvents {
     private static final String FANCYMENU_TITLE_SPLASH_KEY =
             "fancymenu.widgetified_screens.title_screen.splash";
 
+    private static final boolean HAS_FANCYMENU = isModLoadedSafe("fancymenu");
+
     private TitleScreenEvents() {
+    }
+
+    private static boolean isModLoadedSafe(String modId) {
+        try {
+            return net.neoforged.fml.ModList.get() != null && net.neoforged.fml.ModList.get().isLoaded(modId);
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private static boolean isFancyMenuVanillaLogoOrSplash(GuiEventListener listener) {
@@ -69,7 +79,7 @@ public final class TitleScreenEvents {
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onTitleRenderPre(ScreenEvent.Render.Pre event) {
-        if (!(event.getScreen() instanceof TitleScreen screen)) return;
+        if (!HAS_FANCYMENU || !(event.getScreen() instanceof TitleScreen screen)) return;
         for (GuiEventListener listener : screen.children()) {
             if (isFancyMenuVanillaLogoOrSplash(listener)) {
                 AbstractWidget widget = (AbstractWidget) listener;

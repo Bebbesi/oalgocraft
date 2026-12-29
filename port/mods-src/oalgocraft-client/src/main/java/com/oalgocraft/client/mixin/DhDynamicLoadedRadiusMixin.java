@@ -108,7 +108,8 @@ public abstract class DhDynamicLoadedRadiusMixin {
         }
         int[] dxs = DhHorizonPolicy.PROBE_RAY_DX;
         int[] dzs = DhHorizonPolicy.PROBE_RAY_DZ;
-        int[] rayRadii = new int[dxs.length];
+        int min1 = Integer.MAX_VALUE;
+        int min2 = Integer.MAX_VALUE;
         for (int i = 0; i < dxs.length; i++) {
             int dx = dxs[i];
             int dz = dzs[i];
@@ -120,8 +121,13 @@ public abstract class DhDynamicLoadedRadiusMixin {
                     break;
                 }
             }
-            rayRadii[i] = rayLoaded;
+            if (rayLoaded <= min1) {
+                min2 = min1;
+                min1 = rayLoaded;
+            } else if (rayLoaded < min2) {
+                min2 = rayLoaded;
+            }
         }
-        return DhHorizonPolicy.secondSmallestRay(rayRadii);
+        return min2 == Integer.MAX_VALUE ? 0 : min2;
     }
 }

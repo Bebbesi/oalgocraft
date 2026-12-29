@@ -4,7 +4,7 @@ import com.oalgocraft.core.OalgoCraft;
 import java.util.Map;
 import java.util.Objects;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.concurrent.atomic.LongAdder;
 import net.minecraft.core.Holder;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.ai.attributes.Attribute;
@@ -44,13 +44,13 @@ public final class ValueInterner {
 
     private static volatile boolean bootInternActive = true;
 
-    private static final AtomicLong NS_DEDUPED = new AtomicLong();
-    private static final AtomicLong PATH_DEDUPED = new AtomicLong();
-    private static final AtomicLong ID_DEDUPED = new AtomicLong();
-    private static final AtomicLong CLIMATE_SEEN = new AtomicLong();
-    private static final AtomicLong CLIMATE_DEDUPED = new AtomicLong();
-    private static final AtomicLong ATTR_SEEN = new AtomicLong();
-    private static final AtomicLong ATTR_DEDUPED = new AtomicLong();
+    private static final LongAdder NS_DEDUPED = new LongAdder();
+    private static final LongAdder PATH_DEDUPED = new LongAdder();
+    private static final LongAdder ID_DEDUPED = new LongAdder();
+    private static final LongAdder CLIMATE_SEEN = new LongAdder();
+    private static final LongAdder CLIMATE_DEDUPED = new LongAdder();
+    private static final LongAdder ATTR_SEEN = new LongAdder();
+    private static final LongAdder ATTR_DEDUPED = new LongAdder();
 
     private ValueInterner() {}
 
@@ -61,7 +61,7 @@ public final class ValueInterner {
         String existing = NAMESPACES.get(namespace);
         if (existing != null) {
             if (existing != namespace) {
-                NS_DEDUPED.incrementAndGet();
+                NS_DEDUPED.increment();
             }
             return existing;
         }
@@ -70,7 +70,7 @@ public final class ValueInterner {
         }
         String raced = NAMESPACES.putIfAbsent(namespace, namespace);
         if (raced != null) {
-            NS_DEDUPED.incrementAndGet();
+            NS_DEDUPED.increment();
             return raced;
         }
         return namespace;
@@ -83,7 +83,7 @@ public final class ValueInterner {
         String existing = BOOT_PATHS.get(path);
         if (existing != null) {
             if (existing != path) {
-                PATH_DEDUPED.incrementAndGet();
+                PATH_DEDUPED.increment();
             }
             return existing;
         }
@@ -92,7 +92,7 @@ public final class ValueInterner {
         }
         String raced = BOOT_PATHS.putIfAbsent(path, path);
         if (raced != null) {
-            PATH_DEDUPED.incrementAndGet();
+            PATH_DEDUPED.increment();
             return raced;
         }
         return path;
@@ -105,7 +105,7 @@ public final class ValueInterner {
         Identifier existing = BOOT_IDENTIFIERS.get(id);
         if (existing != null) {
             if (existing != id) {
-                ID_DEDUPED.incrementAndGet();
+                ID_DEDUPED.increment();
             }
             return existing;
         }
@@ -114,7 +114,7 @@ public final class ValueInterner {
         }
         Identifier raced = BOOT_IDENTIFIERS.putIfAbsent(id, id);
         if (raced != null) {
-            ID_DEDUPED.incrementAndGet();
+            ID_DEDUPED.increment();
             return raced;
         }
         return id;
@@ -124,10 +124,10 @@ public final class ValueInterner {
         if (!OalgoPerfFlags.VALUE_INTERNING || param == null) {
             return param;
         }
-        CLIMATE_SEEN.incrementAndGet();
+        CLIMATE_SEEN.increment();
         Climate.Parameter existing = CLIMATE_PARAMS.get(param);
         if (existing != null) {
-            CLIMATE_DEDUPED.incrementAndGet();
+            CLIMATE_DEDUPED.increment();
             return existing;
         }
         if (CLIMATE_PARAMS.size() >= MAX_CLIMATE_PARAMETERS) {
@@ -135,7 +135,7 @@ public final class ValueInterner {
         }
         Climate.Parameter raced = CLIMATE_PARAMS.putIfAbsent(param, param);
         if (raced != null) {
-            CLIMATE_DEDUPED.incrementAndGet();
+            CLIMATE_DEDUPED.increment();
             return raced;
         }
         return param;
@@ -146,7 +146,7 @@ public final class ValueInterner {
         if (!OalgoPerfFlags.VALUE_INTERNING || supplier == null || instances == null) {
             return supplier;
         }
-        ATTR_SEEN.incrementAndGet();
+        ATTR_SEEN.increment();
         AttributeSupplierKey key = AttributeSupplierKey.of(instances);
         if (key == null) {
             // Skip deduplication if any AttributeInstance carries unexpected modifiers.
@@ -154,7 +154,7 @@ public final class ValueInterner {
         }
         AttributeSupplier existing = ATTRIBUTE_SUPPLIERS.get(key);
         if (existing != null) {
-            ATTR_DEDUPED.incrementAndGet();
+            ATTR_DEDUPED.increment();
             return existing;
         }
         if (ATTRIBUTE_SUPPLIERS.size() >= MAX_ATTRIBUTE_SUPPLIERS) {
@@ -162,7 +162,7 @@ public final class ValueInterner {
         }
         AttributeSupplier raced = ATTRIBUTE_SUPPLIERS.putIfAbsent(key, supplier);
         if (raced != null) {
-            ATTR_DEDUPED.incrementAndGet();
+            ATTR_DEDUPED.increment();
             return raced;
         }
         return supplier;
@@ -186,13 +186,13 @@ public final class ValueInterner {
                             + "deduped ns={}, path={}, id={}, climate={}/{}, attrSuppliers={}/{})",
                     paths,
                     ids,
-                    NS_DEDUPED.get(),
-                    PATH_DEDUPED.get(),
-                    ID_DEDUPED.get(),
-                    CLIMATE_DEDUPED.get(),
-                    CLIMATE_SEEN.get(),
-                    ATTR_DEDUPED.get(),
-                    ATTR_SEEN.get());
+                    NS_DEDUPED.sum(),
+                    PATH_DEDUPED.sum(),
+                    ID_DEDUPED.sum(),
+                    CLIMATE_DEDUPED.sum(),
+                    CLIMATE_SEEN.sum(),
+                    ATTR_DEDUPED.sum(),
+                    ATTR_SEEN.sum());
         }
     }
 

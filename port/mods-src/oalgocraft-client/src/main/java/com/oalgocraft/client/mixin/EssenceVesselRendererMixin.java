@@ -87,26 +87,33 @@ public abstract class EssenceVesselRendererMixin {
         float a = OALGOCRAFT$MIN;
         float b = OALGOCRAFT$MAX;
         float y = OALGOCRAFT$BOTTOM;
+        float u0 = sprite.getU0();
+        float u1 = sprite.getU1();
+        float v0 = sprite.getV0();
+        float v1 = sprite.getV1();
         float side = sprite.getV(1.0F - OALGOCRAFT$HEIGHT * fill / (b - a));
-        float[][] faces = {
-            {a, top, b, b, top, b, b, top, a, a, top, a, 0, 1, 0},
-            {a, y, a, b, y, a, b, y, b, a, y, b, 0, -1, 0},
-            {a, y, b, b, y, b, b, top, b, a, top, b, 0, 0, 1},
-            {b, y, a, a, y, a, a, top, a, b, top, a, 0, 0, -1},
-            {b, y, b, b, y, a, b, top, a, b, top, b, 1, 0, 0},
-            {a, y, a, a, y, b, a, top, b, a, top, a, -1, 0, 0}
-        };
-        for (int face = 0; face < faces.length; face++) {
-            float[] q = faces[face];
-            float v0 = face < 2 ? sprite.getV0() : side;
-            for (int corner = 0; corner < 4; corner++) {
-                consumer.addVertex(pose, q[corner * 3], q[corner * 3 + 1], q[corner * 3 + 2])
-                        .setColor(color)
-                        .setUv(corner == 0 || corner == 3 ? sprite.getU0() : sprite.getU1(), corner < 2 ? sprite.getV1() : v0)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light)
-                        .setNormal(pose, q[12], q[13], q[14]);
-            }
-        }
+        oalgocraft$quad(pose, consumer, a, top, b, b, top, b, b, top, a, a, top, a, 0, 1, 0, u0, u1, v0, v1, color, light);
+        oalgocraft$quad(pose, consumer, a, y, a, b, y, a, b, y, b, a, y, b, 0, -1, 0, u0, u1, v0, v1, color, light);
+        oalgocraft$quad(pose, consumer, a, y, b, b, y, b, b, top, b, a, top, b, 0, 0, 1, u0, u1, side, v1, color, light);
+        oalgocraft$quad(pose, consumer, b, y, a, a, y, a, a, top, a, b, top, a, 0, 0, -1, u0, u1, side, v1, color, light);
+        oalgocraft$quad(pose, consumer, b, y, b, b, y, a, b, top, a, b, top, b, 1, 0, 0, u0, u1, side, v1, color, light);
+        oalgocraft$quad(pose, consumer, a, y, a, a, y, b, a, top, b, a, top, a, -1, 0, 0, u0, u1, side, v1, color, light);
+    }
+
+    @Unique
+    private static void oalgocraft$quad(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            float x0, float y0, float z0,
+            float x1, float y1, float z1,
+            float x2, float y2, float z2,
+            float x3, float y3, float z3,
+            float nx, float ny, float nz,
+            float u0, float u1, float vTop, float vBot,
+            int color, int light) {
+        consumer.addVertex(pose, x0, y0, z0).setColor(color).setUv(u0, vBot).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(pose, x1, y1, z1).setColor(color).setUv(u1, vBot).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(pose, x2, y2, z2).setColor(color).setUv(u1, vTop).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
+        consumer.addVertex(pose, x3, y3, z3).setColor(color).setUv(u0, vTop).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light).setNormal(pose, nx, ny, nz);
     }
 }

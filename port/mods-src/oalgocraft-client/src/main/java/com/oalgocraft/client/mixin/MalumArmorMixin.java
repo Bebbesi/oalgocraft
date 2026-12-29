@@ -27,7 +27,12 @@ abstract class MalumArmorMixin {
     private Model oalgocraft$onePiece(Model model, ItemStack stack, EquipmentClientInfo.LayerType type, Model original) {
         Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
         if (!(model instanceof LodestoneArmorModel armor) || equippable == null) return model;
-        return this.oalgocraft$pieces.compute(equippable.slot(), (slot, piece) ->
-                piece != null && piece.isFor(armor) ? piece : new ArmorPieceModel(armor, slot));
+        EquipmentSlot slot = equippable.slot();
+        ArmorPieceModel piece = this.oalgocraft$pieces.get(slot);
+        if (piece == null || !piece.isFor(armor)) {
+            piece = new ArmorPieceModel(armor, slot);
+            this.oalgocraft$pieces.put(slot, piece);
+        }
+        return piece;
     }
 }

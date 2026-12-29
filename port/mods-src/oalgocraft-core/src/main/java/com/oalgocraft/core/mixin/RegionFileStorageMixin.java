@@ -34,9 +34,12 @@ public abstract class RegionFileStorageMixin {
     @Unique
     private final LongOpenHashSet oalgo$missingRegions = new LongOpenHashSet();
 
+    @Unique
+    private volatile boolean oalgo$hasMissing;
+
     @Inject(method = "getRegionFile", at = @At("HEAD"), cancellable = true)
     private void oalgo$checkMissingRegion(ChunkPos pos, boolean createIfMissing, CallbackInfoReturnable<RegionFile> cir) {
-        if (!OALGO_ENABLED) {
+        if (!OALGO_ENABLED || (!createIfMissing && !this.oalgo$hasMissing)) {
             return;
         }
         long key = ChunkPos.pack(pos.getRegionX(), pos.getRegionZ());
@@ -45,8 +48,8 @@ public abstract class RegionFileStorageMixin {
                 if (this.oalgo$missingRegions.contains(key)) {
                     cir.setReturnValue(null);
                 }
-            } else {
-                this.oalgo$missingRegions.remove(key);
+            } else if (this.oalgo$missingRegions.remove(key) && this.oalgo$missingRegions.isEmpty()) {
+                this.oalgo$hasMissing = false;
             }
         }
     }
@@ -60,6 +63,7 @@ public abstract class RegionFileStorageMixin {
         synchronized (this.oalgo$missingRegions) {
             if (this.oalgo$missingRegions.size() < OALGO_MAX_MISSING) {
                 this.oalgo$missingRegions.add(key);
+                this.oalgo$hasMissing = true;
             }
         }
     }
@@ -68,6 +72,7 @@ public abstract class RegionFileStorageMixin {
     private void oalgo$clearMissingRegions(CallbackInfo ci) {
         synchronized (this.oalgo$missingRegions) {
             this.oalgo$missingRegions.clear();
+            this.oalgo$hasMissing = false;
         }
     }
 }
