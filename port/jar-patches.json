@@ -15693,6 +15693,26 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_16_26_4.py",
+      "jars": [
+        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "jegn-1.8.5+neoforge26.4.jar",
+        "ntgl-26.4-3.1.8.jar",
+        "pointblank-neoforge-26.4-2.2.0.jar",
+        "BetterCombat-Suite-26.4.jar",
+        "epic-knights-26.4.jar",
+        "armoroftheages-neoforge-26.4-1.8.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
