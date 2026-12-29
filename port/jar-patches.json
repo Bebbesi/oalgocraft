@@ -15985,6 +15985,45 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_w2_opt3_am_hotfixes_26_4.py",
+      "jars": [
+        "Abnormals-Suite-26.4.jar",
+        "AE2-Suite-26.4.jar",
+        "Aether-Suite-26.4.jar",
+        "AlexsCaves-Suite-26.4.jar",
+        "AlmostReliable-Suite-26.4.jar",
+        "arphex-26.4.jar",
+        "Cataclysm-Suite-26.4.jar",
+        "ClientQoL-Suite-26.4.jar",
+        "Create-Suite-26.4.jar",
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "Draconic-Suite-26.4.jar",
+        "DungeonsAndTaverns-Suite-26.4.jar",
+        "EnderIO-Suite-26.4.jar",
+        "FluxNetworks-26.4-8.1.0-SNAPSHOT.jar",
+        "ForbiddenArcanus-Suite-26.4.jar",
+        "FTB-Suite-26.4.jar",
+        "GeckoLib-Suite-26.4.jar",
+        "goety-3.2.3.jar",
+        "Iceberg-Suite-26.4.jar",
+        "IronsSpellbooks-Suite-26.4.jar",
+        "JEI-Suite-26.4.jar",
+        "LetsDo-Suite-26.4.jar",
+        "McJty-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "Moogs-Suite-26.4.jar",
+        "mowziesmobs-26.4-1.8.2.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
