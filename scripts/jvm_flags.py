@@ -5,8 +5,9 @@ Profiles (pick with --profile or OALGO_JVM_PROFILE):
   plain   -Xms/-Xmx only (what the pack used before; JVM-default G1).
   zgc     JDK 25+ Generational ZGC (default dedicated-server profile; JDK 21-23 adds -XX:+ZGenerational):
           sub-millisecond STW pauses (<0.5 ms vs 372.84 ms G1 Remark pauses on 600-mod NeoForge 26.4),
-          -Xms8G -Xmx12G -XX:SoftMaxHeapSize=10G, -XX:+AlwaysPreTouch, 30s ZUncommit, compact object headers
-          on Java 25+, string deduplication, 768m CodeCache & MetaspaceSize, Netty arena caps + noNative, AOT OFF.
+          -Xms8G -Xmx12G (SoftMaxHeapSize=Xmx-2G on >=16G heaps), -XX:ZAllocationSpikeTolerance=5,
+          -XX:+AlwaysPreTouch, 30s ZUncommit, compact object headers on Java 25+, string deduplication,
+          768m CodeCache (16m NonNMethodCodeHeap) & MetaspaceSize, Netty arena caps + noNative, AOT OFF.
   g1      Tuned server G1GC for JDK 25 (no G1PeriodicGCInterval or Remark heap-shrinking trap, IHOP 25 + Adaptive IHOP,
           MaxTenuringThreshold=1, 30-40% young gen, 16M regions, 15% reserve, SurvivorRatio=32, AlwaysPreTouch,
           768m CodeCache & MetaspaceSize, StringDeduplication, SoftRefLRU=10, Netty arena caps + noNative, AOT OFF).
@@ -52,11 +53,14 @@ SERVER_G1 = ["-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:MaxGCPauseMilli
              "-XX:InitiatingHeapOccupancyPercent=25", "-XX:+G1UseAdaptiveIHOP",
              "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5",
              "-XX:SurvivorRatio=32", "-XX:+PerfDisableSharedMem", "-XX:MaxTenuringThreshold=1"]
-# Avoid CodeCache GC Threshold pauses (default 240M overflows; 512M still hit thresholds twice in 5 min) and
-# early boot Metadata GC churn (steady-state server Metaspace is ~690 MB; MetaspaceSize only raises the first-GC
+# Avoid CodeCache GC Threshold pauses (default 240M overflows; 512M still hit thresholds twice in 5 min),
+# NonNMethod CodeHeap exhaustion (~5.8M default fills to 0 KB free), and early boot Metadata GC churn
+# (steady-state server Metaspace is ~690 MB, client ~1.16-1.21 GB; MetaspaceSize only raises the first-GC
 # threshold, not reserved RAM).
-SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=768m", "-XX:MetaspaceSize=768m", "-XX:MaxDirectMemorySize=2G"]
-CLIENT_RUNTIME = ["-XX:ReservedCodeCacheSize=768m", "-XX:MetaspaceSize=768m", "-XX:MaxDirectMemorySize=4G"]
+SERVER_RUNTIME = ["-XX:ReservedCodeCacheSize=768m", "-XX:NonNMethodCodeHeapSize=16m",
+                  "-XX:MetaspaceSize=768m", "-XX:MaxDirectMemorySize=2G"]
+CLIENT_RUNTIME = ["-XX:ReservedCodeCacheSize=768m", "-XX:NonNMethodCodeHeapSize=16m",
+                  "-XX:MetaspaceSize=1024m", "-XX:MaxDirectMemorySize=4G"]
 # Bound Netty 4 pooled direct arenas/chunks and per-thread recyclers so high-core hosts do not reserve hundreds of
 # MiB of off-heap direct buffers or leak PoolThreadCache buffers on non-Netty worker threads. Also disable Netty's
 # native OS-transport probes so Windows logs do not emit Log4j2 AppenderLoggingException for kqueue/epoll.Native.
@@ -76,6 +80,11 @@ SHRINK = ["-XX:MinHeapFreeRatio=30", "-XX:MaxHeapFreeRatio=80"]
 GC_LOG = "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M"
 COMPACT_HEADERS = "-XX:+UseCompactObjectHeaders"
 AOT_OFF = "-XX:AOTMode=off"
+JAVA25_COMPAT = [
+    AOT_OFF,
+    "--enable-native-access=ALL-UNNAMED",
+    "--sun-misc-unsafe-memory-access=allow",
+]
 
 
 def java_major(java="java"):
@@ -102,17 +111,17 @@ def version_args(major):
     """Flags that only some Java versions accept."""
     # Intentionally omit COMPACT_HEADERS (-XX:+UseCompactObjectHeaders, JEP 519) on G1: triggers a
     # Temurin 25.0.5.1+2-LTS G1GC concurrent-mark nKlass segfault under modded heap load.
-    # Explicitly pass -XX:AOTMode=off on Java 25+ so Leyden AOT never activates implicitly.
-    return [AOT_OFF] if major and major >= 25 else []
+    # Explicitly pass -XX:AOTMode=off, --enable-native-access=ALL-UNNAMED, and
+    # --sun-misc-unsafe-memory-access=allow on Java 25+ (JEP 472 / JEP 498).
+    return list(JAVA25_COMPAT) if major and major >= 25 else []
 
 
 def zgc_soft_max_heap_gb(xms_gb, xmx_gb):
-    """Recommended -XX:SoftMaxHeapSize in GB for Generational ZGC when xms < xmx (e.g. 8G/12G -> 10G)."""
-    if xms_gb >= xmx_gb:
+    """Recommended -XX:SoftMaxHeapSize in GB for Generational ZGC on >= 16 GB heaps (e.g. 12G/16G -> 14G).
+    Omitted on <= 12 GB heaps so modded live-set bursts (~6.4-8.1 GB) do not thrash Minor:High Usage cycles."""
+    if xms_gb >= xmx_gb or xmx_gb < 16:
         return None
-    if xmx_gb - xms_gb >= 3:
-        return max(xms_gb, xmx_gb - 2)
-    return (xms_gb + xmx_gb) // 2
+    return max(xms_gb, xmx_gb - 2)
 
 
 def server_args(
@@ -147,8 +156,8 @@ def _server_args(profile, xms_gb, xmx_gb, major=DEFAULT_JAVA_MAJOR, soft_max_gb=
         soft = soft_max_gb if soft_max_gb is not None else zgc_soft_max_heap_gb(xms_gb, xmx_gb)
         if soft is not None and xms_gb <= soft < xmx_gb:
             zgc.append(f"-XX:SoftMaxHeapSize={soft}G")
-        zgc += ["-XX:+AlwaysPreTouch", "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
-                "-XX:+UseStringDeduplication"]
+        zgc += ["-XX:ZAllocationSpikeTolerance=5", "-XX:+AlwaysPreTouch", "-XX:+DisableExplicitGC",
+                "-XX:+PerfDisableSharedMem", "-XX:+UseStringDeduplication"]
         if major and major >= 25:
             zgc.append(COMPACT_HEADERS)
         zgc += ["-XX:ZUncommitDelay=30", "-XX:SoftRefLRUPolicyMSPerMB=10"]
@@ -163,7 +172,7 @@ def client_args(major=DEFAULT_JAVA_MAJOR):
     in launcher/Services/MinecraftLaunchService.cs."""
     overrides = {
         "-XX:MaxGCPauseMillis=": "-XX:MaxGCPauseMillis=50",
-        "-XX:G1NewSizePercent=": "-XX:G1NewSizePercent=30",
+        "-XX:G1NewSizePercent=": "-XX:G1NewSizePercent=15",
         "-XX:G1HeapRegionSize=": "-XX:G1HeapRegionSize=16M",
         "-XX:G1ReservePercent=": "-XX:G1ReservePercent=12",
         "-XX:InitiatingHeapOccupancyPercent=": "-XX:InitiatingHeapOccupancyPercent=65",

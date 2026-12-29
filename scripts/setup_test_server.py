@@ -66,7 +66,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from jvm_flags import java_major, user_jvm_args_text
 # OALGO_JVM_PROFILE / OALGO_XMS / OALGO_XMX let the benchmarks compare JVM setups (see scripts/jvm_flags.py).
 # The test scripts start the server with `java` from PATH; OALGO_JAVA_MAJOR overrides the detected version.
-profile = os.environ.get("OALGO_JVM_PROFILE", "g1")
+profile = os.environ.get("OALGO_JVM_PROFILE", "zgc")
 open(os.path.join(S, "user_jvm_args.txt"), "w").write(
     user_jvm_args_text(profile, int(os.environ.get("OALGO_XMS", "6")), int(os.environ.get("OALGO_XMX", "8")),
                        int(os.environ.get("OALGO_JAVA_MAJOR") or java_major("java"))))

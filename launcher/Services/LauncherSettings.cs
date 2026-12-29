@@ -16,6 +16,9 @@ public enum GarbageCollector
 public static class LauncherSettings
 {
     public const int MinMemoryGb = 4;
+    // Cap at 30 GB so HotSpot keeps UseCompressedOops enabled (above ~31.9 GB CompressedOops silently
+    // turns off, inflating every object reference from 4 bytes to 8 bytes and increasing live heap ~35%).
+    public const int MaxCompressedOopsMemoryGb = 30;
     public const GarbageCollector DefaultGarbageCollector = GarbageCollector.G1;
 
     /// <summary>
@@ -28,9 +31,19 @@ public static class LauncherSettings
     public static int ComputeDefaultMemoryGb(long totalAvailableMemoryBytes)
     {
         var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
-        var maxGb = Math.Max(MinMemoryGb, totalGb - 4);
+        var maxGb = ComputeMaxMemoryGb(totalAvailableMemoryBytes);
         var desired = totalGb >= 24 ? 12 : totalGb >= 16 ? 8 : 6;
         return Math.Clamp(desired, MinMemoryGb, maxGb);
+    }
+
+    /// <summary>
+    /// Maximum client heap for the given host RAM: leaves 4 GB for Windows and native Vulkan/DH memory
+    /// (minimum 4 GB) and caps at 30 GB so HotSpot keeps UseCompressedOops enabled.
+    /// </summary>
+    public static int ComputeMaxMemoryGb(long totalAvailableMemoryBytes)
+    {
+        var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
+        return Math.Clamp(totalGb - 4, MinMemoryGb, MaxCompressedOopsMemoryGb);
     }
 
     private static readonly object SettingsLock = new();
@@ -42,16 +55,10 @@ public static class LauncherSettings
 
     /// <summary>
     /// The most the game may take: leaves 4 GB for Windows and native Vulkan/DH memory (minimum 4 GB),
-    /// with no arbitrary 12/14 GB cap so high-RAM machines (32/64+ GB) can allocate freely.
+    /// capped at 30 GB to stay below the 32 GB HotSpot CompressedOops cliff.
     /// </summary>
-    public static int MaxMemoryGb
-    {
-        get
-        {
-            var totalGb = (int)Math.Round(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
-            return Math.Max(MinMemoryGb, totalGb - 4);
-        }
-    }
+    public static int MaxMemoryGb =>
+        ComputeMaxMemoryGb(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);
 
     public static int MemoryGb
     {

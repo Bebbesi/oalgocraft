@@ -266,7 +266,7 @@ class JeiAsyncPacerTest {
     }
 
     @Test
-    void wrappedPluginConsumerDoesNotAbortOrSleepWhenRetriedOnRenderThread() throws InterruptedException {
+    void wrappedPluginConsumerAbortsOnRenderThreadTrampolineAfterDisconnectAndNeverSleeps() throws InterruptedException {
         AtomicInteger calls = new AtomicInteger();
         @SuppressWarnings("unchecked")
         final Consumer<Object>[] holder = new Consumer[1];
@@ -275,20 +275,26 @@ class JeiAsyncPacerTest {
         try {
             System.setProperty("oalgocraft.jei.paceCores", String.valueOf(Runtime.getRuntime().availableProcessors()));
             System.setProperty("oalgocraft.jei.paceMs", "5000");
-            JeiAsyncPacer.setWorldActiveSupplierForTest(() -> false);
+
+            // While world is active: Render-thread trampoline runs plugin normally without pacing sleep.
+            JeiAsyncPacer.setWorldActiveSupplierForTest(() -> true);
             Thread async = new Thread(() -> {
                 holder[0] = JeiAsyncPacer.wrapPluginConsumer("Registering recipes", o -> calls.incrementAndGet());
             }, JeiAsyncPacer.ASYNC_THREAD_NAME);
             async.start();
             async.join(2000L);
 
-            // Simulate OalgoJeiAsyncStart.invokePlugin retrying the wrapped consumer on the Render thread:
-            // must NOT abort or pace-sleep when called off the async thread.
             long startNs = System.nanoTime();
-            holder[0].accept("fallback-plugin");
+            holder[0].accept("fallback-plugin-active");
             long elapsedMs = (System.nanoTime() - startNs) / 1_000_000L;
             assertEquals(1, calls.get());
             assertTrue(elapsedMs < 1000L, "Render-thread fallback must never pace-sleep, took " + elapsedMs + "ms");
+
+            // Once disconnected/cancelled while queued on Render thread (OalgoJeiAsyncStart mode 2):
+            // trampoline must abort cleanly instead of dereferencing cleared mc.level/mc.player.
+            JeiAsyncPacer.setWorldActiveSupplierForTest(() -> false);
+            holder[0].accept("fallback-plugin-after-disconnect");
+            assertEquals(1, calls.get());
         } finally {
             JeiAsyncPacer.setWorldActiveSupplierForTest(null);
             if (prevPaceCores == null) {

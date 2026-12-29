@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.concurrent.TimeoutException;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -149,6 +150,17 @@ class OalgoControlServerTest {
         assertEquals(45, top.get(0).getAsJsonObject().get("count").getAsInt());
         assertEquals("minecraft:creeper", top.get(1).getAsJsonObject().get("type").getAsString());
         assertEquals("minecraft:zombie", top.get(2).getAsJsonObject().get("type").getAsString());
+    }
+
+    @Test
+    void timeoutExceptionReturnsErrorEnvelopeCleanly(@TempDir Path tempDir) {
+        OalgoControlServer.CommandHandler timeoutHandler = (cmd, args) -> {
+            throw new TimeoutException("render thread busy");
+        };
+        OalgoControlServer server = new OalgoControlServer(tempDir, 0, timeoutHandler);
+        JsonObject resp = server.processLine("{\"token\":\"" + server.getToken() + "\",\"cmd\":\"status\"}");
+        assertFalse(resp.get("ok").getAsBoolean());
+        assertTrue(resp.get("error").getAsString().contains("TimeoutException"));
     }
 
     private static void restoreProp(String key, String prev) {

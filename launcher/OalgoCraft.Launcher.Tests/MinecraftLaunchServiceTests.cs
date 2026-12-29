@@ -141,6 +141,24 @@ public sealed class MinecraftLaunchServiceTests : IDisposable
     }
 
     [Fact]
+    public void AddJava25CompatibilityFlags_DeduplicatesExistingMetadataFlags()
+    {
+        var args = new List<string> { "--enable-native-access=ALL-UNNAMED" };
+        MinecraftLaunchService.AddJava25CompatibilityFlags(args, 25);
+        Assert.Single(args, a => a.StartsWith("--enable-native-access", StringComparison.Ordinal));
+        Assert.Single(args, a => a.StartsWith("--sun-misc-unsafe-memory-access", StringComparison.Ordinal));
+
+        // Second call stays idempotent
+        MinecraftLaunchService.AddJava25CompatibilityFlags(args, 25);
+        Assert.Equal(2, args.Count);
+
+        // Java 21 adds nothing
+        var args21 = new List<string>();
+        MinecraftLaunchService.AddJava25CompatibilityFlags(args21, 21);
+        Assert.Empty(args21);
+    }
+
+    [Fact]
     public void BuildCollectorFlags_IncludesCompactObjectHeadersOnlyOnZgcAndShenandoahJava25Plus()
     {
         const long giB = 1024L * 1024 * 1024;

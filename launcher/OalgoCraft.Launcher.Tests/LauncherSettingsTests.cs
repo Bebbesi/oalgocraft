@@ -20,6 +20,19 @@ public sealed class LauncherSettingsTests
     {
         var actual = LauncherSettings.ComputeDefaultMemoryGb(hostRamGb * GiB);
         Assert.Equal(expectedGb, actual);
-        Assert.InRange(actual, LauncherSettings.MinMemoryGb, Math.Max(LauncherSettings.MinMemoryGb, hostRamGb - 4));
+        Assert.InRange(actual, LauncherSettings.MinMemoryGb, LauncherSettings.ComputeMaxMemoryGb(hostRamGb * GiB));
+    }
+
+    [Theory]
+    [InlineData(4, 4)]
+    [InlineData(8, 4)]
+    [InlineData(16, 12)]
+    [InlineData(32, 28)]
+    [InlineData(36, 30)]
+    [InlineData(64, 30)]
+    [InlineData(128, 30)]
+    public void ComputeMaxMemoryGb_StaysBelowCompressedOopsCliff(int hostRamGb, int expectedMaxGb)
+    {
+        Assert.Equal(expectedMaxGb, LauncherSettings.ComputeMaxMemoryGb(hostRamGb * GiB));
     }
 }

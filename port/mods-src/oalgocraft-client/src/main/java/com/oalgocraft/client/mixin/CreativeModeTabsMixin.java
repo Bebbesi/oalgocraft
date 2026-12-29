@@ -1,5 +1,7 @@
 package com.oalgocraft.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.oalgocraft.client.creative.CreateUnifiedTabRegistry;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -59,53 +61,79 @@ public abstract class CreativeModeTabsMixin {
     @Unique
     private static volatile CreativeModeTab.ItemDisplayParameters oalgocraft$requested;
 
+    /** Serializes {@code tryRebuildTabContents} across client render & integrated server threads. */
+    @Unique
+    private static final Object OALGOCRAFT$REBUILD_LOCK = new Object();
+
+    @Unique
+    private static volatile boolean oalgocraft$buildingAllTabs;
+
+    @WrapOperation(
+            method = "tryRebuildTabContents",
+            at = @At(
+                    value = "INVOKE",
+                    target = "Lnet/minecraft/world/item/CreativeModeTabs;buildAllTabContents(Lnet/minecraft/world/item/CreativeModeTab$ItemDisplayParameters;)V"))
+    private static void oalgocraft$serializedBuildAllTabContents(
+            CreativeModeTab.ItemDisplayParameters parameters,
+            Operation<Void> original) {
+        synchronized (OALGOCRAFT$REBUILD_LOCK) {
+            oalgocraft$requested = parameters;
+            try {
+                original.call(parameters);
+            } finally {
+                oalgocraft$requested = null;
+                oalgocraft$buildingAllTabs = false;
+            }
+        }
+    }
+
     @Inject(method = "tryRebuildTabContents", at = @At("HEAD"), cancellable = true)
     private static void oalgocraft$deduplicateTabRebuild(
             FeatureFlagSet enabledFeatures,
             boolean hasPermissions,
             HolderLookup.Provider holders,
             CallbackInfoReturnable<Boolean> cir) {
-        CreativeModeTab.ItemDisplayParameters cached = CACHED_PARAMETERS;
-        // Allow the very first build (CACHED_PARAMETERS == null) to run unconditionally so
-        // all Creative tabs (including ae2:facades) and unified tab families are populated
-        // before JEI runs plugin onRuntimeAvailable(). Once tabs have been built at least
-        // once, skip subsequent off-thread integrated Server thread rebuilds (e.g.
-        // ComputerCraft CommonHooks.onServerStarted) so they don't churn tabs off-thread.
-        Minecraft mc = Minecraft.getInstance();
-        if (cached != null && mc != null && !mc.isSameThread()) {
-            cir.setReturnValue(false);
-            return;
-        }
-        // When enabledFeatures and RegistryAccess are identical and only hasPermissions flipped
-        // (ping-ponged between JEI, InventoryEssentials, KubeJS, IPN, and CreativeModeInventoryScreen),
-        // fast-rebuild only OP_BLOCKS (<1ms) instead of rebuilding all 120+ modded tabs (6-10s each).
-        if (cached != null
-                && cached.enabledFeatures().equals(enabledFeatures)
-                && cached.holders() == holders) {
-            if (cached.hasPermissions() == hasPermissions) {
+        synchronized (OALGOCRAFT$REBUILD_LOCK) {
+            CreativeModeTab.ItemDisplayParameters cached = CACHED_PARAMETERS;
+            // Allow the very first build (CACHED_PARAMETERS == null) to run unconditionally so
+            // all Creative tabs (including ae2:facades) and unified tab families are populated
+            // before JEI runs plugin onRuntimeAvailable(). Once tabs have been built at least
+            // once (or a first build is already in progress on another thread), skip subsequent
+            // off-thread integrated Server thread rebuilds (e.g. ComputerCraft
+            // CommonHooks.onServerStarted) so they don't race or churn tabs off-thread.
+            Minecraft mc = Minecraft.getInstance();
+            if ((cached != null || oalgocraft$buildingAllTabs) && mc != null && !mc.isSameThread()) {
                 cir.setReturnValue(false);
                 return;
             }
-            CreativeModeTab.ItemDisplayParameters updated =
-                    new CreativeModeTab.ItemDisplayParameters(enabledFeatures, hasPermissions, holders);
-            CACHED_PARAMETERS = updated;
-            CreativeModeTab opTab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(OP_BLOCKS);
-            if (opTab != null) {
-                opTab.buildContents(updated);
+            // When enabledFeatures and RegistryAccess are identical and only hasPermissions flipped
+            // (ping-ponged between JEI, InventoryEssentials, KubeJS, IPN, and CreativeModeInventoryScreen),
+            // fast-rebuild only OP_BLOCKS (<1ms) instead of rebuilding all 120+ modded tabs (6-10s each).
+            if (cached != null
+                    && cached.enabledFeatures().equals(enabledFeatures)
+                    && cached.holders() == holders) {
+                if (cached.hasPermissions() == hasPermissions) {
+                    cir.setReturnValue(false);
+                    return;
+                }
+                CreativeModeTab.ItemDisplayParameters updated =
+                        new CreativeModeTab.ItemDisplayParameters(enabledFeatures, hasPermissions, holders);
+                CACHED_PARAMETERS = updated;
+                CreativeModeTab opTab = BuiltInRegistries.CREATIVE_MODE_TAB.getValue(OP_BLOCKS);
+                if (opTab != null) {
+                    opTab.buildContents(updated);
+                }
+                OALGOCRAFT$LOGGER.info(
+                        "[oalgocraft-client] Fast-updated op_blocks only on hasPermissions flip ({} -> {}), skipped redundant full tab rebuild",
+                        cached.hasPermissions(),
+                        hasPermissions);
+                cir.setReturnValue(true);
+                return;
             }
-            OALGOCRAFT$LOGGER.info(
-                    "[oalgocraft-client] Fast-updated op_blocks only on hasPermissions flip ({} -> {}), skipped redundant full tab rebuild",
-                    cached.hasPermissions(),
-                    hasPermissions);
-            cir.setReturnValue(true);
+            if (cached == null || cached.needsUpdate(enabledFeatures, hasPermissions, holders)) {
+                oalgocraft$buildingAllTabs = true;
+            }
         }
-    }
-
-    @Inject(
-            method = "tryRebuildTabContents",
-            at = @At(value = "INVOKE", target = "Lnet/minecraft/world/item/CreativeModeTabs;buildAllTabContents(Lnet/minecraft/world/item/CreativeModeTab$ItemDisplayParameters;)V"))
-    private static void oalgocraft$markRequestedBuild(CallbackInfoReturnable<Boolean> cir) {
-        oalgocraft$requested = CACHED_PARAMETERS;
     }
 
     /**

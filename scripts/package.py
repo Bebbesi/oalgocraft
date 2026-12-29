@@ -37,7 +37,7 @@ from jvm_flags import (  # noqa: E402
 
 SERVER_JVM_ARGS = (
     "# OalgoCraft: 600-mod NeoForge 26.4 dedicated server. -Xmx 8G is the minimum (12G recommended with multiple players).\n"
-    "# JDK 25 Generational ZGC (-XX:+UseZGC, -Xms8G -Xmx12G, -XX:SoftMaxHeapSize=10G, -XX:+AlwaysPreTouch,\n"
+    "# JDK 25 Generational ZGC (-XX:+UseZGC, -Xms8G -Xmx12G, -XX:ZAllocationSpikeTolerance=5, -XX:+AlwaysPreTouch,\n"
     "# CompactObjectHeaders, StringDeduplication, 768m CodeCache & MetaspaceSize, Netty arena caps + noNative, AOTMode=off)\n"
     "# eliminates 370+ ms G1 Remark pauses and JNI pinned-region evacuation failures. See documentation/PERFORMANCE.md.\n"
     "# -Dneoforge.readTimeout=300: joining clients can spend minutes building JEI; it avoids spurious kicks.\n"

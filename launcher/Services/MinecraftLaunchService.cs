@@ -19,8 +19,10 @@ public sealed class MinecraftLaunchService
     {
         "-XX:+DisableExplicitGC", "-XX:+PerfDisableSharedMem",
         // Avoid CodeCache GC Threshold pauses (default 240M overflows on 349 mods; 512m still hit 2x CodeCache GC
-        // thresholds in live gameplay) and early boot Metadata GC churn (steady-state Metaspace ~690 MB).
-        "-XX:ReservedCodeCacheSize=768m", "-XX:MetaspaceSize=768m",
+        // thresholds in live gameplay) and NonNMethod CodeHeap exhaustion (~5.8M default fills to 0 KB free under
+        // 300+ modded classes/JNI stubs). MetaspaceSize is scaled per host RAM in GcFlags() (768m on <16 GB,
+        // 1024m on >=16 GB hosts where steady-state client Metaspace reaches ~1.16-1.21 GB).
+        "-XX:ReservedCodeCacheSize=768m", "-XX:NonNMethodCodeHeapSize=16m",
         // Bound Netty 4 pooled direct arenas/recyclers so high-core hosts do not reserve hundreds of MiB of unused
         // direct buffers or leak PoolThreadCache buffers on non-Netty threads. MaxDirectMemorySize is scaled per host
         // RAM in GcFlags() (2G on <=16 GB hosts, 4G on >=24 GB hosts).
@@ -49,7 +51,7 @@ public sealed class MinecraftLaunchService
     private static readonly string[] G1Flags =
     {
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
-        "-XX:G1NewSizePercent=30", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=12",
+        "-XX:G1NewSizePercent=15", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=12",
         "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
         "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
         "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16",
@@ -141,9 +143,10 @@ public sealed class MinecraftLaunchService
 
     /// <summary>
     /// The JVM flags for a collector, scaled to the given host RAM and logical processor count:
-    /// scales -XX:MaxDirectMemorySize (2G on &lt;=16 GB hosts, 4G on &gt;=24 GB hosts), caps concurrent GC/JIT
-    /// workers and MC background executor threads (-Dmax.bg.threads) on 4-core/8-thread (and smaller) CPUs without
-    /// clamping STW ParallelGCThreads (which regresses pause times on HT 4C/8T CPUs).
+    /// scales -XX:MaxDirectMemorySize (2G on &lt;=16 GB hosts, 4G on &gt;=24 GB hosts) and -XX:MetaspaceSize
+    /// (768m on &lt;16 GB hosts, 1024m on &gt;=16 GB hosts), and caps JIT/MC background executor threads on
+    /// 4-core/8-thread (and smaller) CPUs without clamping STW ParallelGCThreads (or restricting ZGC/Shenandoah
+    /// concurrent threads, which causes allocation stalls).
     /// </summary>
     internal static IReadOnlyList<string> GcFlags(
         GarbageCollector collector, long totalAvailableMemoryBytes, int processorCount)
@@ -155,15 +158,20 @@ public sealed class MinecraftLaunchService
             _ => ZgcFlags
         };
         var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
+        var metaspaceFlag = totalGb >= 16 ? "-XX:MetaspaceSize=1024m" : "-XX:MetaspaceSize=768m";
         var directMemoryFlag = totalGb >= 24 ? "-XX:MaxDirectMemorySize=4G" : "-XX:MaxDirectMemorySize=2G";
 
-        var flags = new List<string>(collectorFlags.Length + CommonGcFlags.Length + 4);
+        var flags = new List<string>(collectorFlags.Length + CommonGcFlags.Length + 6);
         flags.AddRange(collectorFlags);
         flags.AddRange(CommonGcFlags);
+        flags.Add(metaspaceFlag);
         flags.Add(directMemoryFlag);
         if (processorCount <= ClientSetupService.FourCoreMaxLogicalProcessors)
         {
-            flags.Add("-XX:ConcGCThreads=1");
+            // Only cap ConcGCThreads on G1: forcing ZGC/Shenandoah down to 1 concurrent thread on 4C/8T CPUs
+            // starves concurrent marking/relocation and triggers allocation stalls.
+            if (collector == GarbageCollector.G1)
+                flags.Add("-XX:ConcGCThreads=1");
             flags.Add("-XX:CICompilerCount=2");
             flags.Add(processorCount <= 4 ? "-Dmax.bg.threads=1" : "-Dmax.bg.threads=2");
         }
@@ -420,11 +428,7 @@ public sealed class MinecraftLaunchService
         AddLoggingArgument(startInfo, baseVersion, assetsDirectory);
         AddMetadataArguments(startInfo, forgeVersion, "jvm", placeholders);
 
-        if (javaMajor >= 25)
-        {
-            startInfo.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
-            startInfo.ArgumentList.Add("--sun-misc-unsafe-memory-access=allow");
-        }
+        AddJava25CompatibilityFlags(startInfo.ArgumentList, javaMajor);
 
         var jvmArgsSnapshot = startInfo.ArgumentList.ToArray();
         var aotPlan = AotCacheService.Prepare(
@@ -452,6 +456,16 @@ public sealed class MinecraftLaunchService
             $"[Launcher] Starting OalgoCraft (MC {Paths.MinecraftVersion} / NeoForge {Paths.Platform.NeoForge}, " +
             $"Java {javaMajor}, GC={GcName(collector)}, Heap={xmsArg}/{xmxArg}, PotatoMode={potatoMode})";
         return (startInfo, aotPlan, launchSummary);
+    }
+
+    internal static void AddJava25CompatibilityFlags(IList<string> argumentList, int javaMajor)
+    {
+        if (javaMajor < 25)
+            return;
+        if (!argumentList.Any(a => a.StartsWith("--enable-native-access", StringComparison.Ordinal)))
+            argumentList.Add("--enable-native-access=ALL-UNNAMED");
+        if (!argumentList.Any(a => a.StartsWith("--sun-misc-unsafe-memory-access", StringComparison.Ordinal)))
+            argumentList.Add("--sun-misc-unsafe-memory-access=allow");
     }
 
     internal static IReadOnlyList<string> BuildCollectorFlags(GarbageCollector collector, int javaMajor) =>
