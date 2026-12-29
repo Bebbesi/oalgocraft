@@ -149,7 +149,10 @@ public sealed class PotatoModeServiceTests : IDisposable
         const string origMoreCulling = "leavesCullingMode = \"DEFAULT\"\nleavesCullingAmount = 2\npaintingCulling = false\n";
         File.WriteAllText(Path.Combine(cfgDir, "moreculling.toml"), origMoreCulling);
 
-        const string origJei = "hideIngredientsWhenNotSearching = false\nmaxRows = 16\nmaxColumns = 9\nsmoothScrollingEnabled = true\n";
+        const string origJei =
+            "[ingredientList]\n\tmaxRows = 16\n\tmaxColumns = 9\n\thideIngredientsWhenNotSearching = false\n" +
+            "[input]\n\tsmoothScrollingEnabled = true\n" +
+            "[lookups]\n\tmaxRows = 2\n\tmaxColumns = 9\n";
         File.WriteAllText(Path.Combine(cfgDir, "jei", "client", "default", "jei-client.ini"), origJei);
 
         const string origSodium = "{\"performance\":{\"chunk_builder_threads\":4,\"quad_splitting_mode\":\"SAFE\"}}\n";
@@ -183,8 +186,10 @@ public sealed class PotatoModeServiceTests : IDisposable
 
         Assert.Contains("backend = \"flywheel:off\"", File.ReadAllText(Path.Combine(cfgDir, "flywheel-client.toml")));
         Assert.Contains("enabled=false", File.ReadAllText(Path.Combine(cfgDir, "sound_physics_remastered", "soundphysics.properties")));
-        Assert.Contains("disableParticles = true", File.ReadAllText(Path.Combine(cfgDir, "particle_core_config.toml")));
-        Assert.Contains("turnOffPotionParticlesV2 = [\"ALL\"]", File.ReadAllText(Path.Combine(cfgDir, "particle_core_config.toml")));
+        var particleCoreAfter = File.ReadAllText(Path.Combine(cfgDir, "particle_core_config.toml"));
+        Assert.Contains("disableParticles = true", particleCoreAfter);
+        Assert.Contains("particleRenderDistanceMultiplier = 0.1", particleCoreAfter);
+        Assert.Contains("turnOffPotionParticlesV2 = [\"ALL\"]", particleCoreAfter);
 
         var subtleBlocks = File.ReadAllText(Path.Combine(cfgDir, "subtle_effects", "blocks.toml"));
         Assert.Contains("version = 0", subtleBlocks);
@@ -202,7 +207,12 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("selected = \"\"", File.ReadAllText(Path.Combine(cfgDir, "fbxskins-client.toml")));
         Assert.Contains("showOthers = false", File.ReadAllText(Path.Combine(cfgDir, "fbxskins-client.toml")));
         Assert.Contains("leavesCullingMode = \"DEPTH\"", File.ReadAllText(Path.Combine(cfgDir, "moreculling.toml")));
-        Assert.Contains("hideIngredientsWhenNotSearching = true", File.ReadAllText(Path.Combine(cfgDir, "jei", "client", "default", "jei-client.ini")));
+        var jeiAfter = File.ReadAllText(Path.Combine(cfgDir, "jei", "client", "default", "jei-client.ini"));
+        Assert.Contains("hideIngredientsWhenNotSearching = true", jeiAfter);
+        Assert.Contains("\tmaxRows = 6", jeiAfter);
+        Assert.Contains("[lookups]\n\tmaxRows = 2", jeiAfter);
+        Assert.DoesNotContain("maxRows = 8", jeiAfter);
+        Assert.Contains("\tmaxColumns = 6", jeiAfter);
 
         var sodiumNode = JsonNode.Parse(File.ReadAllText(Path.Combine(cfgDir, "sodium-options.json")))!.AsObject();
         Assert.Equal(1, sodiumNode["performance"]!["chunk_builder_threads"]!.GetValue<int>());
@@ -391,6 +401,7 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("fanParticleDensity = 0.0", File.ReadAllText(createPath));
         Assert.Contains("leavesCullingMode = \"DEPTH\"", File.ReadAllText(moreCullingPath));
         Assert.Contains("hideIngredientsWhenNotSearching = true", File.ReadAllText(jeiPath));
+        Assert.Contains("maxRows = 6", File.ReadAllText(jeiPath));
         Assert.Contains("\"Enable Biome Titles\" = false", File.ReadAllText(travelersPath));
         Assert.Contains("minecartSparksDensity = 0 # default", File.ReadAllText(subtlePath));
 

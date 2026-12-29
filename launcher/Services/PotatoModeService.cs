@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Text;
 using System.Text.Json;
@@ -574,7 +575,7 @@ public static class PotatoModeService
         var text = File.ReadAllText(path);
         text = SetTomlValue(text, "disableParticles", "true");
         text = SetTomlValue(text, "maxParticlesPerSheet", "0");
-        text = SetTomlValue(text, "particleRenderDistanceMultiplier", "0.0");
+        text = SetTomlValue(text, "particleRenderDistanceMultiplier", "0.1");
         text = SetTomlValue(text, "asynchronousTicking", "false");
         text = SetTomlValue(text, "reduceAllChance", "1.0");
         text = SetTomlValue(text, "reduceDecreasedChance", "1.0");
@@ -800,14 +801,29 @@ public static class PotatoModeService
 
         var text = File.ReadAllText(path);
         text = SetIniValue(text, "hideIngredientsWhenNotSearching", "true");
-        text = SetIniValue(text, "maxRows", "8");
-        text = SetIniValue(text, "maxColumns", "6");
+        // Clamp maxRows to [1, 6] (JEI 26.4 [lookups].maxRows is bounded to [1, 7], while [ingredientList]/
+        // [bookmarkList] are [1, 100]; preserving values already <= 6 also avoids inflating [lookups].maxRows = 2).
+        text = ClampIniInt(text, "maxRows", 1, 6);
+        text = ClampIniInt(text, "maxColumns", 2, 6);
         text = SetIniValue(text, "smoothScrollingEnabled", "false");
         text = SetIniValue(text, "bookmarkTooltipPreview", "false");
         text = SetIniValue(text, "recipeSortingCraftable", "false");
         text = SetIniValue(text, "searchModAliases", "false");
         text = SetIniValue(text, "searchIngredientAliases", "false");
         WriteAtomicUtf8(path, text);
+    }
+
+    private static string ClampIniInt(string text, string key, int minValue, int maxValue)
+    {
+        var pattern = $@"^(\s*{Regex.Escape(key)}\s*=\s*)([^\r\n]*)";
+        return Regex.Replace(text, pattern, match =>
+        {
+            var raw = match.Groups[2].Value.Trim();
+            var clamped = int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var current)
+                ? Math.Clamp(current, minValue, maxValue)
+                : maxValue;
+            return match.Groups[1].Value + clamped.ToString(CultureInfo.InvariantCulture);
+        }, RegexOptions.Multiline);
     }
 
     private static string SetTomlValue(string text, string key, string value)
