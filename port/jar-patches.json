@@ -16215,6 +16215,20 @@
         "--apply",
         "{mods}/Aether-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_sodium_bakedquad_null_material_26_4.py",
+      "jars": [
+        "Sodium-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Sodium-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Sodium-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
