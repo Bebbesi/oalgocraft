@@ -2,13 +2,18 @@ package com.oalgocraft.client;
 
 import com.oalgocraft.client.adastra.AdAstraModels;
 import com.oalgocraft.client.ctl.OalgoControlServer;
+import com.oalgocraft.client.render.DeferredSpriteCloseHelper;
 import com.oalgocraft.client.ui.IpnConfigSanitizer;
 import com.oalgocraft.client.ui.JourneyMapTimeMigration;
+import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
 @Mod(OalgoCraftClient.MOD_ID)
 public final class OalgoCraftClient {
@@ -28,5 +33,11 @@ public final class OalgoCraftClient {
         VoskNatives.prepare();   // before Iron's Spells: Incantation loads its speech engine
         OalgoControlServer.startDefaultIfEnabled();
         if (ModList.get().isLoaded("ad_astra")) modBus.addListener(AdAstraModels::register);
+        NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
+            Minecraft mc = Minecraft.getInstance();
+            DeferredSpriteCloseHelper.onClientTick(mc != null && mc.gui != null && mc.gui.overlay() != null);
+        });
+        NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, event ->
+                DeferredSpriteCloseHelper.flushAllImmediate());
     }
 }
