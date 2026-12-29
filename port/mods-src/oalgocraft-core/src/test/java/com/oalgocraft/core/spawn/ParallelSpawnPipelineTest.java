@@ -245,4 +245,25 @@ class ParallelSpawnPipelineTest {
         assertEquals(0L, snap.fallbacks());
         assertTrue(snap.formatSummary().contains("batches=100"));
     }
+
+    @Test
+    void spawnProposalMetaPackingAndLengthBoundedDistanceMatchExactly() {
+        for (int attempt = 0; attempt < 8; attempt++) {
+            for (boolean inChunk : new boolean[] {false, true}) {
+                int packed = SpawnProposal.packMeta(attempt, inChunk);
+                assertEquals(attempt, SpawnProposal.unpackAttemptIndex(packed));
+                assertEquals(inChunk, SpawnProposal.unpackInChunk(packed));
+            }
+        }
+        // Extra trailing coordinates beyond length=3 must be ignored (reusable buffer parity).
+        double[] buffer = new double[] {100.0, 64.0, 100.0, 24.5, 64.0, 0.0};
+        assertEquals(
+                100.0 * 100.0 + 100.0 * 100.0,
+                ParallelSpawnPipeline.nearestPlayerDistSqr(buffer, 3, 0.0, 64.0, 0.0),
+                1e-9);
+        assertEquals(
+                24.5 * 24.5,
+                ParallelSpawnPipeline.nearestPlayerDistSqr(buffer, 6, 0.0, 64.0, 0.0),
+                1e-9);
+    }
 }
