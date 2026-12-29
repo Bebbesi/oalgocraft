@@ -15833,6 +15833,24 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_21_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
+        "lithium-neoforge-0.27.0+mc26.4.jar",
+        "PerfUtils-Suite-26.4.jar",
+        "spark-1.10.201-neoforge.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
