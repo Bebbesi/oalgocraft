@@ -2,26 +2,41 @@ package com.oalgocraft.core.worldgen.fast;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.LineNumberNode;
+import org.objectweb.asm.tree.MethodNode;
 
 class FastWorldgenParityTest {
 
@@ -200,6 +215,17 @@ class FastWorldgenParityTest {
     @Test
     void serverChunkCacheFastMixinTargetMethodsExist() throws Exception {
         Class<?> scc = net.minecraft.server.level.ServerChunkCache.class;
+        assertNotNull(scc.getDeclaredConstructor(
+                ServerLevel.class,
+                LevelStorageSource.LevelStorageAccess.class,
+                DataFixer.class,
+                StructureTemplateManager.class,
+                Executor.class,
+                ChunkGenerator.class,
+                int.class,
+                int.class,
+                boolean.class,
+                ChunkStatusUpdateListener.class));
         assertTrue(scc.getDeclaredMethod("getChunkNow", int.class, int.class).getReturnType()
                 == net.minecraft.world.level.chunk.LevelChunk.class);
         assertTrue(scc.getDeclaredMethod(
@@ -207,6 +233,43 @@ class FastWorldgenParityTest {
                 long.class,
                 net.minecraft.world.level.chunk.ChunkAccess.class,
                 net.minecraft.world.level.chunk.status.ChunkStatus.class).getReturnType() == void.class);
+    }
+
+    @Test
+    void serverChunkCacheFastMixinHasNoInlineConstructorInitializers() throws Exception {
+        byte[] bytes;
+        try (InputStream in = FastWorldgenParityTest.class.getResourceAsStream(
+                "/com/oalgocraft/core/mixin/ServerChunkCacheFastMixin.class")) {
+            assertNotNull(in, "ServerChunkCacheFastMixin.class must be on test classpath");
+            bytes = in.readAllBytes();
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+
+        MethodNode ctor = null;
+        for (MethodNode m : node.methods) {
+            assertFalse("<clinit>".equals(m.name),
+                    "ServerChunkCacheFastMixin must not define <clinit>");
+            if ("<init>".equals(m.name)) {
+                ctor = m;
+            }
+        }
+        assertNotNull(ctor, "ServerChunkCacheFastMixin must have <init>");
+
+        AbstractInsnNode lastReal = null;
+        for (AbstractInsnNode insn = ctor.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            assertFalse(insn.getOpcode() == Opcodes.PUTFIELD,
+                    "ServerChunkCacheFastMixin.<init> must not inline-initialize instance fields");
+            if (insn.getOpcode() >= 0) {
+                lastReal = insn;
+            }
+        }
+        assertNotNull(lastReal);
+        assertEquals(Opcodes.RETURN, lastReal.getOpcode());
+        for (AbstractInsnNode prev = lastReal.getPrevious(); prev != null && prev.getOpcode() < 0; prev = prev.getPrevious()) {
+            assertFalse(prev instanceof LineNumberNode,
+                    "JDK 25 javac trailing LineNumberNode before RETURN breaks SpongeMixin Constructor.getRange()");
+        }
     }
 
     @Test
