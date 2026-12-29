@@ -1,0 +1,11 @@
+{
+  "id": "pack-config-keybind-remap",
+  "block": "pack-config",
+  "priority": 2,
+  "status": "done",
+  "title": "Lay out the default keybinds again",
+  "description": "Remap the default keys, unbind the ones that are not needed, and never change the keys of players who changed any.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Requested directly by the maintainer, across pack-config, testing, launcher and docs. scripts/keybinds.py holds the layout and its rules. Players who never changed a key get it with the next launcher release (KeybindMigration.cs)."
+}

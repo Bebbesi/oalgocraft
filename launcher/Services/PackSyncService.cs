@@ -170,6 +170,19 @@ public sealed class PackSyncService : IDisposable
             }
         }
 
+        // One-time move to a new keybind layout, only for players who never changed a key.
+        if (manifest.KeybindMigrationVersion < KeybindMigration.CurrentVersion &&
+            !InLinkedFolder(GameDirectory, KeybindMigration.DefaultsRelativePath) &&
+            KeybindMigration.MigrateGame(GameDirectory))
+        {
+            // Turning Potato Mode off brings back the options.txt from before it, which then still needs the move.
+            if (!potatoMode)
+            {
+                manifest.KeybindMigrationVersion = KeybindMigration.CurrentVersion;
+                SaveManifest(manifest);
+            }
+        }
+
         // 2. mods from Cloudflare R2, through the access server
         IReadOnlyList<RemoteMod>? syncedMods = null;
         if (syncMods || reinstall)
@@ -807,6 +820,7 @@ public sealed class PackSyncService : IDisposable
         public List<string> ReleaseFiles { get; set; } = [];
         public List<string> PendingDeleteFiles { get; set; } = [];
         public int OptionsMigrationVersion { get; set; }
+        public int KeybindMigrationVersion { get; set; }
         public Dictionary<string, string> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
         public Dictionary<string, string> ParkedMods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
