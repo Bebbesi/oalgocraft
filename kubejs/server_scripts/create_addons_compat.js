@@ -34,10 +34,13 @@
       event.remove({ id: 'creatingspace:blasting/nickel_ingot_from_crushed' });
       event.remove({ id: 'creatingspace:smelting/nickel_ingot_from_crushed' });
 
-      // Also deduplicate create:crushed_raw_aluminum blasting/smelting/splashing (keep canonical IE compat).
+      // Also deduplicate create:crushed_raw_aluminum blasting/smelting/splashing
+      // and duplicate creatingspace pressing recipes (keep canonical IE compat).
       event.remove({ id: 'creatingspace:blasting/aluminum_ingot_from_crushed' });
       event.remove({ id: 'creatingspace:smelting/aluminum_ingot_from_crushed' });
       event.remove({ id: 'creatingspace:splashing/crushed_raw_aluminum' });
+      event.remove({ id: 'creatingspace:pressing/aluminum_sheet' });
+      event.remove({ id: 'creatingspace:pressing/nickel_sheet' });
     }
 
     // 4. create:splashing (create:crushed_raw_nickel):
