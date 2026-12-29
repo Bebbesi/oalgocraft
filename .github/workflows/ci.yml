@@ -182,6 +182,9 @@ jobs:
       - name: Build and test techoptimizer
         working-directory: port/mods-src/techoptimizer
         run: gradle :jar :test --no-daemon --console=plain
+      - name: Build and test create-control
+        working-directory: port/mods-src/create-control
+        run: gradle :jar :test --no-daemon --console=plain
       - uses: actions/upload-artifact@v7
         with:
           name: oalgocraft-mods-26-4
@@ -191,6 +194,7 @@ jobs:
             port/mods-src/oalgomind/build/libs/*.jar
             port/mods-src/scalablelux/build/libs/*.jar
             port/mods-src/techoptimizer/build/libs/*.jar
+            port/mods-src/create-control/build/libs/*.jar
 
   launchers:
     name: Build the launchers

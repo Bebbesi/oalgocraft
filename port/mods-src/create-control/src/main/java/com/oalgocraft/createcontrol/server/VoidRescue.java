@@ -1,0 +1,185 @@
+package com.oalgocraft.createcontrol.server;
+
+import com.oalgocraft.createcontrol.ControlConfig;
+import com.oalgocraft.createcontrol.CreateControl;
+import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
+import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
+import java.util.HashMap;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
+import net.neoforged.neoforge.event.tick.ServerTickEvent;
+
+/**
+ * Brings a player who fell below the bedrock on a machine back to the top of the world, together with the machine.
+ * Without it Sable lets an Aeronautics ship fall to Y -10000 and deletes it, and the player dies.
+ */
+public final class VoidRescue {
+    /** The machine may have no power and fall again, now from the top of the world. */
+    private static final int NO_FALL_DAMAGE_TICKS = 30 * 20;
+    /** A machine that falls from the top of the world can end up inside the ground, with the player. */
+    private static final int BURIED_TICKS = 20;
+    /** Rescued players by name. */
+    private static final Map<String, Protection> PROTECTED = new HashMap<>();
+    static final boolean SABLE = ModList.get().isLoaded("sable");
+
+    private VoidRescue() {
+    }
+
+    private static final class Protection {
+        private int ticksLeft = NO_FALL_DAMAGE_TICKS;
+        private int buried;
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(ServerTickEvent.Post event) {
+        if (SABLE) {
+            SableMachines.checkRescued();
+        }
+        tickProtection(event.getServer());
+        if (!ControlConfig.rescueFromVoid()) {
+            return;
+        }
+        for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            if (SABLE && SableMachines.isMoving(player)) {
+                continue;
+            }
+            // A player in a seat of a ship can have the coordinates of the place where Sable stores the ship's blocks.
+            if (SABLE) {
+                SableMachines.remember(player);
+            }
+            Vec3 feet = SABLE ? SableMachines.worldPosition(player) : player.position();
+            if (feet.y < player.level().getMinY() && ControlConfig.rescueHeight() > player.level().getMinY() && player.isAlive()
+                    && !player.isSpectator() && hasBedrockFloor(player.level(), feet)) {
+                rescue(player, feet);
+            }
+        }
+    }
+
+    private static void rescue(ServerPlayer player, Vec3 feet) {
+        int height = ControlConfig.rescueHeight();
+        if (!(SABLE && SableMachines.lift(player, height)) && !liftContraption(player, height - feet.y)) {
+            return;
+        }
+        CreateControl.LOGGER.info("{} fell below the bedrock on a machine at {} {} {} in {}: both moved to Y {}", player.getGameProfile().name(),
+                (int) feet.x, (int) feet.y, (int) feet.z, player.level().dimension().identifier(), height);
+    }
+
+    /** For everybody who was moved, not only the player who fell first. */
+    static void welcomeBack(ServerPlayer player) {
+        player.resetFallDistance();
+        PROTECTED.put(player.getGameProfile().name(), new Protection());
+        player.sendSystemMessage(Component.translatableWithFallback("create_control.rescued",
+                "You fell below the bedrock: you and your machine are back at Y %s.", ControlConfig.rescueHeight()));
+    }
+
+    @SubscribeEvent
+    public static void onFall(LivingFallEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player && PROTECTED.containsKey(player.getGameProfile().name())) {
+            event.setDamageMultiplier(0);
+        }
+    }
+
+    private static void tickProtection(MinecraftServer server) {
+        PROTECTED.entrySet().removeIf(entry -> {
+            Protection protection = entry.getValue();
+            ServerPlayer player = server.getPlayerList().getPlayerByName(entry.getKey());
+            if (player == null || --protection.ticksLeft <= 0) {
+                return true;
+            }
+            BlockPos eyes = BlockPos.containing(player.getEyePosition());
+            protection.buried = !player.isSpectator() && player.level().getBlockState(eyes).isSuffocating(player.level(), eyes) ? protection.buried + 1 : 0;
+            if (protection.buried >= BURIED_TICKS) {
+                protection.buried = 0;
+                player.stopRiding();
+                player.teleportTo(player.getX(), player.level().getHeight(Heightmap.Types.MOTION_BLOCKING, eyes.getX(), eyes.getZ()), player.getZ());
+            }
+            return false;
+        });
+    }
+
+    /** A player who dies or leaves must not pull the old ship along later. */
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            forget(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            forget(player);
+        }
+    }
+
+    private static void forget(ServerPlayer player) {
+        PROTECTED.remove(player.getGameProfile().name());
+        if (SABLE) {
+            SableMachines.forget(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        PROTECTED.clear();
+        if (SABLE) {
+            SableMachines.clear();
+        }
+    }
+
+    /** Create's own contraptions, for example on a minecart. A bearing or pulley holds its contraption, so those stay. */
+    private static boolean liftContraption(ServerPlayer player, double lift) {
+        for (AbstractContraptionEntity contraption : player.level().getEntitiesOfClass(AbstractContraptionEntity.class,
+                player.getBoundingBox().inflate(1), contraption -> !(contraption instanceof ControlledContraptionEntity))) {
+            Entity root = contraption.getRootVehicle();
+            boolean riding = player.getRootVehicle() == root;
+            root.setDeltaMovement(Vec3.ZERO);
+            root.teleportTo(root.getX(), root.getY() + lift, root.getZ());
+            if (!riding) {
+                player.teleportTo(player.getX(), player.getY() + lift, player.getZ());
+                welcomeBack(player);
+            }
+            root.getIndirectPassengers().forEach(passenger -> {
+                if (passenger instanceof ServerPlayer other) {
+                    welcomeBack(other);
+                }
+            });
+            return true;
+        }
+        return false;
+    }
+
+    /** Some dimensions have a void on purpose, and falling into it leads somewhere else: leave those alone. */
+    private static boolean hasBedrockFloor(ServerLevel level, Vec3 feet) {
+        if (level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER) {
+            return true;
+        }
+        LevelChunk chunk = level.getChunkSource().getChunkNow(((int) Math.floor(feet.x)) >> 4, ((int) Math.floor(feet.z)) >> 4);
+        if (chunk == null) {
+            return false;
+        }
+        BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        for (int i = 0; i < 256; i++) {
+            if (chunk.getBlockState(pos.set(i & 15, level.getMinY(), i >> 4)).is(Blocks.BEDROCK)) {
+                return true;
+            }
+        }
+        return false;
+    }
+}
