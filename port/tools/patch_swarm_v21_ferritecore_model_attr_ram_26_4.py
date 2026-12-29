@@ -61,7 +61,7 @@ MIXIN_CONFIG_JSON = (
     '{\n'
     '  "required": true,\n'
     '  "package": "malte0811.ferritecore.mixin.oalgo",\n'
-    '  "compatibilityLevel": "JAVA_17",\n'
+    '  "compatibilityLevel": "JAVA_25",\n'
     '  "minVersion": "0.8",\n'
     '  "injectors": {\n'
     '    "defaultRequire": 1\n'
@@ -74,6 +74,8 @@ MIXIN_CONFIG_JSON = (
     '  ]\n'
     '}\n'
 ).encode("utf-8")
+MIXIN_CONFIG_JSON_LEGACY = MIXIN_CONFIG_JSON.replace(b'"JAVA_25"', b'"JAVA_17"')
+VALID_MIXIN_CONFIG_JSONS = (MIXIN_CONFIG_JSON, MIXIN_CONFIG_JSON_LEGACY)
 
 MODS_TOML_ENTRY = "META-INF/neoforge.mods.toml"
 MODS_TOML_SNIPPET = f'[[mixins]]\nconfig="{MIXIN_CONFIG_NAME}"\n'
@@ -1961,7 +1963,10 @@ def handle_jar(jar_path: pathlib.Path, apply: bool) -> int:
             if entry in names:
                 extracted[entry] = zf.read(entry)
         mods_toml_raw = zf.read(MODS_TOML_ENTRY)
-        has_mixin_json = MIXIN_CONFIG_NAME in names and zf.read(MIXIN_CONFIG_NAME) == MIXIN_CONFIG_JSON
+        has_mixin_json = (
+            MIXIN_CONFIG_NAME in names
+            and zf.read(MIXIN_CONFIG_NAME) in VALID_MIXIN_CONFIG_JSONS
+        )
 
     mods_toml_new, mods_toml_pending = update_mods_toml(mods_toml_raw)
 
