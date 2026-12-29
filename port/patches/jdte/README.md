@@ -1,0 +1,24 @@
+# JDTE (Just Dire Things Extended) — MC 26.4 Port Notes
+
+- **Mod ID:** `jdte` (root mod only; separate `jdte_ae` subproject intentionally omitted)
+- **Version:** `26.0.0` (ported from upstream MIT `rulanup/JDTE` branch `neoforge-26.1.2` commit `fa02991f`, a strict superset of `jdte-0.5.7.jar` containing all 58 legacy blockstates plus 15 new blocks)
+- **Target:** Minecraft `26.4` / NeoForge `26.4.0.32-beta` / Temurin JDK `25` (`major=69`, `JAVA_25`) / native Vulkan (`GL=0/0/0/0/0`)
+- **Compiled Against:** `justdirethings-26.4.jar` (`1.6.11`), `AE2-Suite-26.4.jar`, `JEI-Suite-26.4.jar`, `productivebees-26.4-13.13.0.jar` (+ `productivelib`), `Curios-Suite-26.4.jar`, `Jade-mc26.4-NeoForge-26.4.1.jar`, `Mekanism-Suite-26.4.jar`, `Mystical-Suite-26.4.jar`, `FTB-Suite-26.4.jar`, `ftb-ultimine-neoforge-26.4.0.6.jar`, `SharedLibs-Suite-26.4.jar`, `InventoryProfilesNext-neoforge-26.4-2.3.9.jar`, `apothic_spawners-26.4.jar`
+
+## Key Port Changes
+
+1. **Gradle & Java 25:** Upgraded to ModDevGradle `2.0.150`, NeoForge `26.4.0.32-beta`, Java 25 toolchain (`major=69`), `mixins.jdte.json` `JAVA_25`.
+2. **Unified MC 26.4 Fluids & Blocks:** Unified `LifeFluid` onto `BaseFlowingFluid` + `Fluid.Properties` (`soundEvent`, `SoundActions.BUCKET_EMPTY`, `PushReaction.POPPED`, `RegisterFluidModelsEvent` + `FluidTintSources`); updated `BigFluidTankItem`, `InfusionFluidHelper`, `InfusionRecipe`, and `BioFactoryBE` for `IFluidExtension` and `Fluid.getBucket()` returning `ResourceKey<Item>`. Updated `Items.WOOL`/`Items.CONCRETE` (`ColorCollection`), `Blocks.LIGHTNING_ROD` (`WeatheringCopperCollection`), `BlockSoundSets`, `Item.Properties.spawns`, `EntityTypes.*`, `TypedEntityData.getType`, `DataComponents.BLOCK_TRANSFORMER` (`TimeMultitoolItem`), `DataComponents.COOKING_FUEL` (`JDTEFuelHelper`), and `RecipeType.BREWING` (`JDTEBrewingHelper`).
+3. **Transfer API & Menus:** Added `JDTEItemStackHandler` (`ItemStacksResourceHandler`), `JDTESlotItemHandler` (`ResourceHandlerSlot` with `Slot.Section`), `JDTEMenuHelper` (`IMenuProviderExtension.writeClientSideData`), `Prediction.SERVER_ONLY` (`Player.drop`, `Inventory.placeItemBackInInventory`), `BatchComponentItemHandler.getTemplateFromContents`, and `ServerClockManager.getInstance(clock).totalTicks()`.
+4. **Vulkan GUI & Rendering (Zero OpenGL/GLFW):** Migrated all screens/widgets/JEI categories to `GuiPipeline.TEXTURED`/`GuiPipeline.DEFAULT`, `GuiGraphicsExtractor` 1-arg `Screen`/`AbstractContainerScreen`/`AbstractWidget` hooks, `getRawHoveredSlot()`, `SlotWidget` half-scale output count rendering (`GreenhouseSlotCountRenderer`), `PoseStack.rotate(Quaternionfc)`, `TextureProviderMipped2d`, `DependentDeferredRegister`, `ClientRegistries.RANGE_SELECT_ITEM_MODEL_PROPERTY_TYPE`, `InputConstants` (removed all `org.lwjgl.glfw.GLFW` imports), `RenderHudEvent`, and local `VertexConsumer` geometry emission in `AreaPreviewRenderBatch` (zero `MultiBufferSource`).
+5. **Worldgen & Optional Integrations:** Ported `MineralFeatureAnalyzer` to MC 26.4 flattened `Feature`/`AbstractOreFeature`/`BlockReplacement` + `VerticalAnchor.Type`; ported `ProductiveBeesBioFactoryIntegration` from `BeeData` to `ConfigurableBee.getNBTData()`; ported `MekanismFluidMixerIntegration` (`ChemicalIngredient.chemicals()`) and `MekanismFactoryMoveIntegration` (`isRadioactive(RegistryAccess)`).
+6. **Mixins, Server Safety & Data Hygiene:** Added JPMS-safe `JDTEMixinPlugin` (`FMLLoader.getCurrent().getLoadingModList()`), ported `BlockEntityRenderDispatcherMixin` (`tryExtractRenderState`), `EntityRenderDispatcherMixin` (`shouldRender`), `ItemEntityRendererMixin` (`extractRenderState`), and `GeneratorT1ScreenFuelTooltipMixin` (`extractTooltip`); removed all inline Mixin instance field initializers (0 `PUTFIELD` in `<init>`), isolated client shift checks via `JDTEClientBridge` (0 common->client leaks), stripped 29 UTF-8 BOMs, removed obsolete root `pack.mcmeta`/`pack.png`, and migrated all 66 block loot tables to MC 26.4 schema.
+
+## Verification
+
+- `verify_patched_jar.py`: **PASS** (`3,751,159` B, `1,200` classes, `max_major=69`, `dup_e=0`, `sigs=0`, `bad_jij=0`, `dup_members=0`, `GL=0/0/0/0/0`)
+- `javap -v -p`: **1,200/1,200 PASS** (`rc=0`, `0` Mixin `<init>` `PUTFIELD`, `0` `@Overwrite`, `0` `IMixinConfigPlugin` `getResource`, `0` GL/GLFW, `0` common->client leaks)
+- Mixin targets: **48/48 mixins (`75/75` targets) verified** against MC 26.4 + `justdirethings-26.4.jar` + `Mekanism-Suite-26.4.jar` + `apothic_spawners-26.4.jar`
+- Temurin 25 `-Xverify:all -XX:AOTMode=off` classlink: **1,200/1,200 OK** (`verifyErr=0`, `fmtErr=0`, `ncdfe=0`, `other=0`)
+- Resources: **968/968 JSONs valid**, `0` BOM, `0` legacy loot tables
+- Dry-run `merge_mod_jars.py --strict-collisions` (`justdirethings-26.4.jar` + `jdte-26.4.jar` + `jdttimeaccelerators-26.4.jar`): **PASS** (`3` mods, `1,874` classes, `0` split packages, `0` resource collisions, `0` warnings)

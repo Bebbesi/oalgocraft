@@ -88,6 +88,8 @@ CLIENT_ONLY_PREFIXES = (
     "ambientsounds-suite",
     "ambientsounds_",
     "clientqol-suite",
+    "beb-",
+    "createjeicompat",
     "inventoryprofilesnext",
     "libipn",
     "crashassistant",
