@@ -1,3 +1,6 @@
+using System.Buffers;
+using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
 using System.Net;
@@ -34,6 +37,9 @@ public sealed class PackSyncService : IDisposable
 
     /// <summary>How many mod jars download at the same time.</summary>
     public const int ParallelModDownloads = 8;
+
+    /// <summary>Minimum interval between intermediate manifest flushes during bulk mod downloads.</summary>
+    private static readonly TimeSpan ManifestFlushInterval = TimeSpan.FromMilliseconds(500);
 
     /// <summary>Logical processor count used for fresh-install hardware profiling; overridable in tests.</summary>
     internal int ProcessorCount { get; init; } = Environment.ProcessorCount;
@@ -443,19 +449,48 @@ public sealed class PackSyncService : IDisposable
         Directory.CreateDirectory(ModsDirectory);
         CleanOrphanedPartFiles(ModsDirectory);
         var potatoMode = IsPotatoMode;
+        var manifestChanged = false;
         var movedPotato = PotatoModeService.ApplyModsState(ModsDirectory, potatoMode, ShaderGuardLog);
         if (potatoMode)
         {
             foreach (var movedName in movedPotato)
             {
-                manifest.Mods.Remove(movedName);
+                if (manifest.Mods.Remove(movedName, out var parkedEtag))
+                {
+                    manifest.ParkedMods[movedName] = parkedEtag;
+                    manifestChanged = true;
+                }
                 sessionDownloaded.Remove(movedName);
+            }
+        }
+        else
+        {
+            // Promote any parked Potato/shader mod ETags whose jars are back in mods/ so toggling Potato Mode off
+            // reuses the restored local jars instead of re-downloading ~160 MB.
+            foreach (var parkedName in manifest.ParkedMods.Keys.ToList())
+            {
+                if (File.Exists(Path.Combine(ModsDirectory, parkedName)))
+                {
+                    if (!manifest.Mods.ContainsKey(parkedName))
+                        manifest.Mods[parkedName] = manifest.ParkedMods[parkedName];
+                    manifest.ParkedMods.Remove(parkedName);
+                    manifestChanged = true;
+                }
+                else if (!IsParkedJarPresent(ModsDirectory, parkedName))
+                {
+                    manifest.ParkedMods.Remove(parkedName);
+                    manifestChanged = true;
+                }
             }
         }
         var movedIris = ShaderConflictGuard.MoveConflictingIrisToBackup(ModsDirectory, ShaderGuardLog);
         foreach (var movedName in movedIris)
         {
-            manifest.Mods.Remove(movedName);
+            if (manifest.Mods.Remove(movedName, out var parkedEtag))
+            {
+                manifest.ParkedMods[movedName] = parkedEtag;
+                manifestChanged = true;
+            }
             sessionDownloaded.Remove(movedName);
         }
         var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
@@ -476,16 +511,69 @@ public sealed class PackSyncService : IDisposable
             return !alreadyCurrent;
         }).ToList();
 
+        // On normal sync (not Repair), verify any untracked/mismatched local jars of exact expected size in parallel
+        // against their single-part MD5 ETag so recovered/restored jars are adopted without re-downloading.
+        if (!reinstall && toFetch.Count > 0)
+        {
+            var localHashCandidates = toFetch
+                .Where(m =>
+                {
+                    if (!TryExtractSinglePartMd5(m.ETag, out _))
+                        return false;
+                    var path = Path.Combine(ModsDirectory, m.Name);
+                    try
+                    {
+                        var info = new FileInfo(path);
+                        return info.Exists && info.Length == m.Size;
+                    }
+                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                    {
+                        return false;
+                    }
+                })
+                .ToList();
+
+            if (localHashCandidates.Count > 0)
+            {
+                var adopted = new ConcurrentDictionary<string, RemoteMod>(StringComparer.OrdinalIgnoreCase);
+                await Parallel.ForEachAsync(
+                    localHashCandidates,
+                    new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 8), CancellationToken = ct },
+                    async (mod, token) =>
+                    {
+                        if (!TryExtractSinglePartMd5(mod.ETag, out var wantMd5))
+                            return;
+                        var path = Path.Combine(ModsDirectory, mod.Name);
+                        if (await LocalFileMatchesMd5Async(path, wantMd5, token))
+                            adopted[mod.Name] = mod;
+                    });
+
+                if (adopted.Count > 0)
+                {
+                    foreach (var mod in adopted.Values)
+                    {
+                        manifest.Mods[mod.Name] = mod.ETag;
+                        manifest.ParkedMods.Remove(mod.Name);
+                    }
+                    manifestChanged = true;
+                    toFetch.RemoveAll(m => adopted.ContainsKey(m.Name));
+                }
+            }
+        }
+
         // Several jars at once: most are small, so one at a time spends most of its time waiting for each request.
         var downloaded = 0;
         long bytes = 0, lastReport = 0;
         var totalBytes = Math.Max(1, toFetch.Sum(m => Math.Max(0, m.Size)));
+        var totalMb = Math.Max(1, (totalBytes + (1L << 20) - 1) >> 20);
         var gate = new object();
+        var manifestDirty = manifestChanged;
+        long lastSaveTicks = 0;
         void Report()
         {
             var mb = Interlocked.Read(ref bytes) >> 20;
             progress.Report($"Downloading mods {Volatile.Read(ref downloaded)}/{toFetch.Count}… " +
-                            $"{mb} of {totalBytes >> 20} MB");
+                            $"{mb} of {totalMb} MB");
         }
         void Received(long count)
         {
@@ -497,23 +585,45 @@ public sealed class PackSyncService : IDisposable
 
         if (toFetch.Count > 0)
             Report();
-        await Parallel.ForEachAsync(toFetch,
-            new ParallelOptions { MaxDegreeOfParallelism = ParallelModDownloads, CancellationToken = ct },
-            async (mod, token) =>
-            {
-                await DownloadAsync(mod.Url, Path.Combine(ModsDirectory, mod.Name), mod.Size, label: null, progress,
-                    token, Received, expectedMd5Etag: mod.ETag, retryListingOnHttpStale: true);
-                lock (gate)
+        try
+        {
+            await Parallel.ForEachAsync(toFetch,
+                new ParallelOptions { MaxDegreeOfParallelism = ParallelModDownloads, CancellationToken = ct },
+                async (mod, token) =>
                 {
-                    manifest.Mods.Remove(mod.Name);
-                    manifest.Mods[mod.Name] = mod.ETag;
-                    sessionDownloaded.Remove(mod.Name);
-                    sessionDownloaded[mod.Name] = mod.ETag;
+                    await DownloadAsync(mod.Url, Path.Combine(ModsDirectory, mod.Name), mod.Size, label: null, progress,
+                        token, Received, expectedMd5Etag: mod.ETag, retryListingOnHttpStale: true);
+                    lock (gate)
+                    {
+                        manifest.Mods.Remove(mod.Name);
+                        manifest.Mods[mod.Name] = mod.ETag;
+                        manifest.ParkedMods.Remove(mod.Name);
+                        sessionDownloaded.Remove(mod.Name);
+                        sessionDownloaded[mod.Name] = mod.ETag;
+                        manifestDirty = true;
+                        var nowTicks = Stopwatch.GetTimestamp();
+                        if (lastSaveTicks == 0 || Stopwatch.GetElapsedTime(lastSaveTicks, nowTicks) >= ManifestFlushInterval)
+                        {
+                            SaveManifest(manifest);
+                            manifestDirty = false;
+                            lastSaveTicks = nowTicks;
+                        }
+                    }
+                    Interlocked.Increment(ref downloaded);
+                    Report();
+                });
+        }
+        finally
+        {
+            lock (gate)
+            {
+                if (manifestDirty)
+                {
                     SaveManifest(manifest);
+                    manifestDirty = false;
                 }
-                Interlocked.Increment(ref downloaded);
-                Report();
-            });
+            }
+        }
 
         // Mods the bucket no longer has: remove the copies this launcher put there.
         var names = wanted.Select(m => m.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
@@ -523,7 +633,8 @@ public sealed class PackSyncService : IDisposable
             if (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled) ||
                 PotatoModeService.ShouldExcludeRemoteMod(gone, potatoMode))
             {
-                manifest.Mods.Remove(gone);
+                if (manifest.Mods.Remove(gone, out var parkedEtag) && IsParkedJarPresent(ModsDirectory, gone))
+                    manifest.ParkedMods[gone] = parkedEtag;
                 sessionDownloaded.Remove(gone);
                 continue;
             }
@@ -577,6 +688,14 @@ public sealed class PackSyncService : IDisposable
         string? expectedDigest = null, string? expectedMd5Etag = null, bool retryListingOnHttpStale = false)
     {
         var part = destination + ".part";
+        var wantSha256 = !string.IsNullOrWhiteSpace(expectedDigest) &&
+                         expectedDigest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase)
+            ? expectedDigest["sha256:".Length..].Trim()
+            : null;
+        var hasMd5 = TryExtractSinglePartMd5(expectedMd5Etag, out var wantMd5);
+        using var sha256 = wantSha256 is not null ? IncrementalHash.CreateHash(HashAlgorithmName.SHA256) : null;
+        using var md5 = hasMd5 ? IncrementalHash.CreateHash(HashAlgorithmName.MD5) : null;
+        var buffer = ArrayPool<byte>.Shared.Rent(1 << 16);
         try
         {
             using var response = await _http.GetAsync(url, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -591,13 +710,14 @@ public sealed class PackSyncService : IDisposable
             await using (var source = await response.Content.ReadAsStreamAsync(ct))
             await using (var target = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, true))
             {
-                var buffer = new byte[1 << 16];
                 long total = 0, lastReport = -1;
                 int read;
                 if (label is not null)
                     progress.Report(label + "…");
-                while ((read = await source.ReadAsync(buffer, ct)) > 0)
+                while ((read = await source.ReadAsync(buffer.AsMemory(0, 1 << 16), ct)) > 0)
                 {
+                    sha256?.AppendData(buffer, 0, read);
+                    md5?.AppendData(buffer, 0, read);
                     await target.WriteAsync(buffer.AsMemory(0, read), ct);
                     total += read;
                     received?.Invoke(read);
@@ -611,20 +731,16 @@ public sealed class PackSyncService : IDisposable
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} arrived incomplete ({total} of {expectedSize} bytes). Try again.");
             }
-            if (!string.IsNullOrWhiteSpace(expectedDigest) &&
-                expectedDigest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase))
+            if (sha256 is not null)
             {
-                var want = expectedDigest["sha256:".Length..].Trim();
-                using var stream = File.OpenRead(part);
-                var got = Convert.ToHexString(SHA256.HashData(stream));
-                if (!got.Equals(want, StringComparison.OrdinalIgnoreCase))
+                var got = Convert.ToHexString(sha256.GetHashAndReset());
+                if (!got.Equals(wantSha256, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} failed SHA-256 verification. Try again.");
             }
-            if (TryExtractSinglePartMd5(expectedMd5Etag, out var wantMd5))
+            if (md5 is not null)
             {
-                using var stream = File.OpenRead(part);
-                var got = Convert.ToHexString(MD5.HashData(stream));
+                var got = Convert.ToHexString(md5.GetHashAndReset());
                 if (!got.Equals(wantMd5, StringComparison.OrdinalIgnoreCase))
                     throw new InvalidDataException(
                         $"{Path.GetFileName(destination)} failed ETag MD5 verification. Try again.");
@@ -638,7 +754,26 @@ public sealed class PackSyncService : IDisposable
         }
         finally
         {
+            ArrayPool<byte>.Shared.Return(buffer);
             TryDeleteFile(part);
+        }
+    }
+
+    private static bool IsParkedJarPresent(string modsDirectory, string fileName) =>
+        File.Exists(Path.Combine(modsDirectory, PotatoModeService.DisabledModsFolderName, fileName)) ||
+        File.Exists(Path.Combine(modsDirectory, ShaderConflictGuard.DisabledShadersFolderName, fileName));
+
+    private static async Task<bool> LocalFileMatchesMd5Async(string path, string expectedMd5Hex, CancellationToken ct)
+    {
+        try
+        {
+            await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16, useAsync: true);
+            var digest = await MD5.HashDataAsync(stream, ct);
+            return Convert.ToHexString(digest).Equals(expectedMd5Hex, StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            return false;
         }
     }
 
@@ -673,10 +808,23 @@ public sealed class PackSyncService : IDisposable
         public List<string> PendingDeleteFiles { get; set; } = [];
         public int OptionsMigrationVersion { get; set; }
         public Dictionary<string, string> Mods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
+        public Dictionary<string, string> ParkedMods { get; set; } = new(StringComparer.OrdinalIgnoreCase);
     }
 
-    internal static Dictionary<string, string> LoadInstalledMods(string gameDirectory) =>
-        LoadManifestFrom(Path.Combine(gameDirectory, ManifestName)).Mods;
+    internal static Dictionary<string, string> LoadInstalledMods(string gameDirectory)
+    {
+        var manifest = LoadManifestFrom(Path.Combine(gameDirectory, ManifestName));
+        if (manifest.ParkedMods.Count > 0)
+        {
+            var modsDir = Path.Combine(gameDirectory, "mods");
+            foreach (var (name, etag) in manifest.ParkedMods)
+            {
+                if (!manifest.Mods.ContainsKey(name) && File.Exists(Path.Combine(modsDir, name)))
+                    manifest.Mods[name] = etag;
+            }
+        }
+        return manifest.Mods;
+    }
 
     /// <summary>
     /// The jars in mods/ that belong to the pack: those from the R2 bucket and those unpacked from modpack.zip.
@@ -686,6 +834,7 @@ public sealed class PackSyncService : IDisposable
     {
         var manifest = LoadManifestFrom(Path.Combine(gameDirectory, ManifestName));
         var names = manifest.Mods.Keys.ToHashSet(StringComparer.OrdinalIgnoreCase);
+        names.UnionWith(manifest.ParkedMods.Keys);
         names.UnionWith(manifest.ReleaseFiles
             .Where(file => file.StartsWith("mods/", StringComparison.OrdinalIgnoreCase))
             .Select(file => file["mods/".Length..])
@@ -705,6 +854,7 @@ public sealed class PackSyncService : IDisposable
                 if (manifest is not null)
                 {
                     manifest.Mods = new Dictionary<string, string>(manifest.Mods ?? [], StringComparer.OrdinalIgnoreCase);
+                    manifest.ParkedMods = new Dictionary<string, string>(manifest.ParkedMods ?? [], StringComparer.OrdinalIgnoreCase);
                     manifest.ReleaseFiles ??= [];
                     manifest.PendingDeleteFiles ??= [];
                     return manifest;

@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.IO;
 using System.IO.Compression;
@@ -21,6 +22,7 @@ internal static class DiskMaintenanceService
     private const int MaxJijScanDepth = 2;
     private const int KeepModlistHistory = 5;
     private const int KeepCrashReports = 10;
+    private const int KeepHsErrLogs = 5;
     private static readonly TimeSpan JijMinAge = TimeSpan.FromMinutes(1);
 
     private static readonly Regex CrashAssistantJarRegex = new(
@@ -154,6 +156,7 @@ internal static class DiskMaintenanceService
         RunBestEffort(() => CleanOrphanedJnaNatives(Path.Combine(clientRoot, "natives", "jna")));
         RunBestEffort(() => CleanCrashAssistant(Path.Combine(gameDirectory, "local", "crash_assistant")));
         RunBestEffort(() => PruneNewestFiles(Path.Combine(gameDirectory, "crash-reports"), "*.txt", KeepCrashReports));
+        RunBestEffort(() => PruneNewestFiles(gameDirectory, "hs_err_pid*.log", KeepHsErrLogs));
         RunBestEffort(() => CleanConfigBackups(Path.Combine(gameDirectory, "config")));
         RunBestEffort(() => AotCacheService.CleanOrphanedTempFiles(clientRoot));
     }
@@ -168,46 +171,14 @@ internal static class DiskMaintenanceService
         if (!Directory.Exists(modsDir))
             return;
 
-        var active = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        var readErrors = 0;
-
-        foreach (var modJar in Directory.EnumerateFiles(modsDir, "*.jar"))
-        {
-            if (!CollectNestedJarHashesFromFile(modJar, active))
-                readErrors++;
-        }
-
-        // Preserve extracted JiJ caches for mods temporarily parked by Potato Mode or Radiante
-        // so toggling those modes back off does not force NeoForge to re-extract them.
-        foreach (var parkedFolder in new[] { PotatoModeService.DisabledModsFolderName, ShaderConflictGuard.DisabledShadersFolderName })
-        {
-            var parkedDir = Path.Combine(modsDir, parkedFolder);
-            if (!Directory.Exists(parkedDir))
-                continue;
-            foreach (var parkedJar in Directory.EnumerateFiles(parkedDir, "*.jar"))
-            {
-                if (!CollectNestedJarHashesFromFile(parkedJar, active))
-                    readErrors++;
-            }
-        }
-
-        if (!string.IsNullOrWhiteSpace(neoForgeVersion))
-        {
-            var nfUniversal = Path.Combine(clientRoot, "libraries", "net", "neoforged", "neoforge",
-                neoForgeVersion, $"neoforge-{neoForgeVersion}-universal.jar");
-            if (File.Exists(nfUniversal) && !CollectNestedJarHashesFromFile(nfUniversal, active))
-                readErrors++;
-        }
-
-        // Only prune when every inspected outer jar opened cleanly and at least one JiJ hash was found.
-        if (readErrors > 0 || active.Count == 0)
-            return;
-
+        // Collect prune candidates first so a fresh/empty .cache/jij or recently-extracted entries
+        // skip opening and hashing 130+ mod jars altogether.
         var cutoff = DateTime.UtcNow - JijMinAge;
+        var candidates = new List<(string Dir, string Name)>();
         foreach (var dir in Directory.EnumerateDirectories(jijRoot))
         {
             var name = Path.GetFileName(dir);
-            if (!IsSha256Hex(name) || active.Contains(name))
+            if (!IsSha256Hex(name))
                 continue;
             try
             {
@@ -222,8 +193,68 @@ internal static class DiskMaintenanceService
                         break;
                     }
                 }
-                if (recentlyTouched)
-                    continue;
+                if (!recentlyTouched)
+                    candidates.Add((dir, name));
+            }
+            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+        if (candidates.Count == 0)
+            return;
+
+        var jarsToInspect = new List<string>();
+        jarsToInspect.AddRange(Directory.EnumerateFiles(modsDir, "*.jar"));
+
+        // Preserve extracted JiJ caches for mods temporarily parked by Potato Mode or Radiante
+        // so toggling those modes back off does not force NeoForge to re-extract them.
+        foreach (var parkedFolder in new[] { PotatoModeService.DisabledModsFolderName, ShaderConflictGuard.DisabledShadersFolderName })
+        {
+            var parkedDir = Path.Combine(modsDir, parkedFolder);
+            if (Directory.Exists(parkedDir))
+                jarsToInspect.AddRange(Directory.EnumerateFiles(parkedDir, "*.jar"));
+        }
+
+        if (!string.IsNullOrWhiteSpace(neoForgeVersion))
+        {
+            var nfUniversal = Path.Combine(clientRoot, "libraries", "net", "neoforged", "neoforge",
+                neoForgeVersion, $"neoforge-{neoForgeVersion}-universal.jar");
+            if (File.Exists(nfUniversal))
+                jarsToInspect.Add(nfUniversal);
+        }
+
+        var active = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var activeLock = new object();
+        var readErrors = 0;
+
+        Parallel.ForEach(
+            jarsToInspect,
+            new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 8) },
+            () => new HashSet<string>(StringComparer.OrdinalIgnoreCase),
+            (jarPath, _, localSet) =>
+            {
+                if (!CollectNestedJarHashesFromFile(jarPath, localSet))
+                    Interlocked.Increment(ref readErrors);
+                return localSet;
+            },
+            localSet =>
+            {
+                if (localSet.Count == 0)
+                    return;
+                lock (activeLock)
+                    active.UnionWith(localSet);
+            });
+
+        // Only prune when every inspected outer jar opened cleanly and at least one JiJ hash was found.
+        if (readErrors > 0 || active.Count == 0)
+            return;
+
+        foreach (var (dir, name) in candidates)
+        {
+            if (active.Contains(name))
+                continue;
+            try
+            {
                 Directory.Delete(dir, recursive: true);
             }
             catch (Exception e) when (e is IOException or UnauthorizedAccessException)
@@ -263,10 +294,17 @@ internal static class DiskMaintenanceService
             {
                 // Leaf nested jars do not need to be buffered in RAM: stream straight into SHA-256.
                 using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
-                var buf = new byte[64 * 1024];
-                int read;
-                while ((read = entryStream.Read(buf, 0, buf.Length)) > 0)
-                    sha.AppendData(buf, 0, read);
+                var buf = ArrayPool<byte>.Shared.Rent(64 * 1024);
+                try
+                {
+                    int read;
+                    while ((read = entryStream.Read(buf, 0, 64 * 1024)) > 0)
+                        sha.AppendData(buf, 0, read);
+                }
+                finally
+                {
+                    ArrayPool<byte>.Shared.Return(buf);
+                }
                 active.Add(Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant());
                 continue;
             }

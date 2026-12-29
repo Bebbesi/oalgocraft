@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
@@ -873,24 +874,29 @@ public sealed class LauncherUpdater : IDisposable
         var partPath = Path.Combine(Folder, $"{UpdatePrefix}-{stamp}.part");
         var stagedExe = Path.Combine(Folder, $"{UpdatePrefix}-{stamp}.exe");
         Log($"ApplyAsync starting: tag={update.Tag}, staged='{stagedExe}'.");
+        var buffer = ArrayPool<byte>.Shared.Rent(1 << 16);
         try
         {
+            using var sha256 = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
             using (var response = await _http.GetAsync(update.Url, HttpCompletionOption.ResponseHeadersRead, ct))
             {
                 response.EnsureSuccessStatusCode();
+                var expectedSize = update.Size > 0 ? update.Size : response.Content.Headers.ContentLength ?? 0;
                 await using var source = await response.Content.ReadAsStreamAsync(ct);
                 await using var target = new FileStream(partPath, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, true);
-                var buffer = new byte[1 << 16];
                 long total = 0, reported = 0;
                 int read;
-                while ((read = await source.ReadAsync(buffer, ct)) > 0)
+                while ((read = await source.ReadAsync(buffer.AsMemory(0, 1 << 16), ct)) > 0)
                 {
+                    sha256.AppendData(buffer, 0, read);
                     await target.WriteAsync(buffer.AsMemory(0, read), ct);
                     total += read;
                     if (total - reported >= 1 << 20)
                     {
                         reported = total;
-                        progress.Report($"Updating the launcher… {total * 100 / Math.Max(1, update.Size)}%");
+                        progress.Report(expectedSize > 0
+                            ? $"Updating the launcher… {Math.Min(100, total * 100 / expectedSize)}%"
+                            : $"Updating the launcher… {total >> 20} MB");
                     }
                 }
                 if (total == 0 || (update.Size > 0 && total != update.Size))
@@ -898,7 +904,7 @@ public sealed class LauncherUpdater : IDisposable
                         $"The launcher update arrived incomplete ({total} of {update.Size} bytes). Try again later.");
             }
 
-            if (!HashFile(partPath).Equals(update.Sha256, StringComparison.OrdinalIgnoreCase))
+            if (!Convert.ToHexString(sha256.GetHashAndReset()).Equals(update.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The launcher update did not match its published checksum. Try again later.");
 
             File.Move(partPath, stagedExe, overwrite: true);
@@ -917,6 +923,10 @@ public sealed class LauncherUpdater : IDisposable
             TryDeleteFile(stagedExe);
             throw;
         }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buffer);
+        }
 
         // UseShellExecute=false with no redirected streams does not inherit standard handles and lets us direct
         // single-file native extraction to a dedicated folder that CleanUp() removes instead of leaking %TEMP%\.net\.
@@ -926,7 +936,7 @@ public sealed class LauncherUpdater : IDisposable
             WorkingDirectory = Folder
         };
         startInfo.Environment["DOTNET_BUNDLE_EXTRACT_BASE_DIR"] = UpdaterExtractDirectory;
-        var helper = Process.Start(startInfo)
+        using var helper = Process.Start(startInfo)
             ?? throw new InvalidOperationException("The launcher update helper could not be started. Try again later.");
         Log($"ApplyAsync started helper PID={helper.Id} with extractDir='{UpdaterExtractDirectory}'.");
     }

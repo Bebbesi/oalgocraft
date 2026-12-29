@@ -33,6 +33,8 @@ public static class LauncherSettings
         return Math.Clamp(desired, MinMemoryGb, maxGb);
     }
 
+    private static readonly object SettingsLock = new();
+
     private static readonly string SettingsFilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
         "OalgoCraftLauncher",
@@ -95,6 +97,12 @@ public static class LauncherSettings
 
     private static JsonObject Read()
     {
+        lock (SettingsLock)
+            return ReadCore();
+    }
+
+    private static JsonObject ReadCore()
+    {
         try
         {
             if (File.Exists(SettingsFilePath) && JsonNode.Parse(File.ReadAllText(SettingsFilePath)) is JsonObject settings)
@@ -110,14 +118,47 @@ public static class LauncherSettings
     /// <summary>Sets one setting and keeps the others; null removes it.</summary>
     private static void Write(string key, JsonNode? value)
     {
-        var settings = Read();
-        if (value is null)
-            settings.Remove(key);
-        else
-            settings[key] = value;
-        Directory.CreateDirectory(Path.GetDirectoryName(SettingsFilePath)!);
-        var temporary = SettingsFilePath + ".tmp";
-        File.WriteAllText(temporary, settings.ToJsonString());
-        File.Move(temporary, SettingsFilePath, overwrite: true);
+        lock (SettingsLock)
+        {
+            var settings = ReadCore();
+            if (value is null)
+                settings.Remove(key);
+            else
+                settings[key] = value;
+            Directory.CreateDirectory(Path.GetDirectoryName(SettingsFilePath)!);
+            var temporary = $"{SettingsFilePath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+            try
+            {
+                File.WriteAllText(temporary, settings.ToJsonString());
+                ClearReadOnlyIfPresent(SettingsFilePath);
+                File.Move(temporary, SettingsFilePath, overwrite: true);
+            }
+            finally
+            {
+                try
+                {
+                    if (File.Exists(temporary))
+                        File.Delete(temporary);
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                }
+            }
+        }
+    }
+
+    private static void ClearReadOnlyIfPresent(string path)
+    {
+        try
+        {
+            if (!File.Exists(path))
+                return;
+            var attrs = File.GetAttributes(path);
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint) && attrs.HasFlag(FileAttributes.ReadOnly))
+                File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
     }
 }

@@ -82,7 +82,18 @@ public sealed class CustomModsService
             else if (CopyJar(source, Path.Combine(ModsDirectory, name)) is { } problem)
                 problems.Add(problem);
             else
+            {
                 added.Add(name);
+                if (ShaderConflictGuard.IsRadianteJar(name))
+                {
+                    radianteInstalled = true;
+                    foreach (var movedIris in ShaderConflictGuard.MoveConflictingIrisToBackup(ModsDirectory))
+                    {
+                        if (added.RemoveAll(a => string.Equals(a, movedIris, StringComparison.OrdinalIgnoreCase)) > 0)
+                            problems.Add($"{movedIris} conflicts with Radiante (RTX) which was added in the same batch.");
+                    }
+                }
+            }
         }
         return new CustomModAddResult(added, problems);
     }

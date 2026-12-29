@@ -251,6 +251,23 @@ public sealed class CustomModsServiceTests : IDisposable
         Assert.False(File.Exists(existingRo));
     }
 
+    [Fact]
+    public void Add_SameBatchRadianteAndIris_EnforcesMutualExclusionRegardlessOfOrder()
+    {
+        InstallPack();
+        var iris1 = Jar(_outside, "iris-neoforge-1.12.5.jar", "iris-1");
+        var radiante1 = Jar(_outside, "Radiante-NeoForge-26.4.jar", "radiante-1");
+
+        // Iris listed BEFORE Radiante in the same batch: Radiante wins and Iris is moved to _disabled_shaders/.
+        var result = Service().Add([iris1, radiante1]);
+        Assert.Equal(["Radiante-NeoForge-26.4.jar"], result.Added);
+        Assert.Single(result.Problems);
+        Assert.Contains("Radiante", result.Problems[0], StringComparison.OrdinalIgnoreCase);
+        Assert.True(File.Exists(Path.Combine(_modsDir, "Radiante-NeoForge-26.4.jar")));
+        Assert.False(File.Exists(Path.Combine(_modsDir, "iris-neoforge-1.12.5.jar")));
+        Assert.True(File.Exists(Path.Combine(_modsDir, ShaderConflictGuard.DisabledShadersFolderName, "iris-neoforge-1.12.5.jar")));
+    }
+
     private sealed class Listing(IReadOnlyList<RemoteMod> mods) : IModListingClient
     {
         public Task<ModListingFetchResult> GetModListingAsync(string? ifNoneMatch = null, CancellationToken ct = default) =>

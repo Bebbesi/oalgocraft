@@ -212,12 +212,13 @@ public sealed class MinecraftLaunchService
             ShaderConflictGuard.MoveConflictingIrisToBackup(Path.Combine(Paths.GameDirectory, "mods"));
         }
 
-        var (startInfo, aotPlan) = CreateStartInfo(session);
+        var (startInfo, aotPlan, launchSummary) = CreateStartInfo(session);
         var logDirectory = Path.Combine(Paths.GameDirectory, "logs");
         Directory.CreateDirectory(logDirectory);
         var logPath = Path.Combine(logDirectory, "oalgocraft-launcher.log");
         var logWriter = new RotatingLogWriter(logPath);
 
+        logWriter.WriteLine(launchSummary);
         if (aotPlan.Action == AotAction.UseCache)
             logWriter.WriteLine($"[AOT] Reusing Project Leyden cache: {aotPlan.CachePath}");
         else if (aotPlan.Action == AotAction.TrainCache)
@@ -274,7 +275,7 @@ public sealed class MinecraftLaunchService
             catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException) { }
 
             if (exitCode != 0)
-                logWriter.WriteLine($"[Launcher] Minecraft exited with code {exitCode}");
+                logWriter.WriteLine($"[Launcher] Minecraft exited with code {CrashDiagnostics.FormatExitCode(exitCode)}");
 
             if (AotCacheService.FinalizeAfterExit(aotPlan, exitCode))
                 logWriter.WriteLine($"[AOT] Promoted Project Leyden cache to {aotPlan.CachePath}");
@@ -332,7 +333,7 @@ public sealed class MinecraftLaunchService
         }
     }
 
-    private (ProcessStartInfo StartInfo, AotPlan AotPlan) CreateStartInfo(GameSession session)
+    private (ProcessStartInfo StartInfo, AotPlan AotPlan, string LaunchSummary) CreateStartInfo(GameSession session)
     {
         if (!OperatingSystem.IsWindows())
             throw new PlatformNotSupportedException("This launcher currently starts the prepared Windows client.");
@@ -447,7 +448,10 @@ public sealed class MinecraftLaunchService
         var existingPath = Environment.GetEnvironmentVariable("PATH") ?? "";
         startInfo.Environment["PATH"] = string.Join(Path.PathSeparator,
             new[] { javaDirectory, nativesDirectory, existingPath }.Where(x => !string.IsNullOrWhiteSpace(x)));
-        return (startInfo, aotPlan);
+        var launchSummary =
+            $"[Launcher] Starting OalgoCraft (MC {Paths.MinecraftVersion} / NeoForge {Paths.Platform.NeoForge}, " +
+            $"Java {javaMajor}, GC={GcName(collector)}, Heap={xmsArg}/{xmxArg}, PotatoMode={potatoMode})";
+        return (startInfo, aotPlan, launchSummary);
     }
 
     internal static IReadOnlyList<string> BuildCollectorFlags(GarbageCollector collector, int javaMajor) =>
@@ -760,14 +764,16 @@ public sealed class MinecraftLaunchService
             using var process = Process.Start(info);
             if (process is null)
                 return 0;
-            var stdout = process.StandardOutput.ReadToEndAsync();
-            var output = process.StandardError.ReadToEnd();
+            var stdoutTask = process.StandardOutput.ReadToEndAsync();
+            var stderrTask = process.StandardError.ReadToEndAsync();
             if (!process.WaitForExit(30_000))
             {
-                process.Kill(true);
+                TryKillProcessTree(process);
+                WaitDrainQuietly(stdoutTask, stderrTask);
                 return 0;
             }
-            _ = stdout.Result;
+            WaitDrainQuietly(stdoutTask, stderrTask);
+            var output = stderrTask.IsCompletedSuccessfully ? stderrTask.Result : "";
             var match = Regex.Match(output, @"java\.specification\.version = (\d+)");
             return match.Success && int.TryParse(match.Groups[1].Value, out var n) ? n : 0;
         }
@@ -792,19 +798,43 @@ public sealed class MinecraftLaunchService
             using var process = Process.Start(info);
             if (process is null)
                 return false;
-            var stdout = process.StandardOutput.ReadToEndAsync();
-            _ = process.StandardError.ReadToEnd();
+            var stdoutTask = process.StandardOutput.ReadToEndAsync();
+            var stderrTask = process.StandardError.ReadToEndAsync();
             if (!process.WaitForExit(30_000))
             {
-                process.Kill(true);
+                TryKillProcessTree(process);
+                WaitDrainQuietly(stdoutTask, stderrTask);
                 return false;
             }
-            _ = stdout.Result;
+            WaitDrainQuietly(stdoutTask, stderrTask);
             return process.ExitCode == 0;
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {
             return false;
+        }
+    }
+
+    private static void TryKillProcessTree(Process process)
+    {
+        try
+        {
+            if (!process.HasExited)
+                process.Kill(entireProcessTree: true);
+        }
+        catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception or NotSupportedException)
+        {
+        }
+    }
+
+    private static void WaitDrainQuietly(Task stdoutTask, Task stderrTask)
+    {
+        try
+        {
+            Task.WhenAll(stdoutTask, stderrTask).Wait(5_000);
+        }
+        catch
+        {
         }
     }
 
