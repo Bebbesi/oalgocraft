@@ -61,6 +61,8 @@ public class FastBenchUtil {
                 if (assembled.isItemEnabled(level.enabledFeatures())) {
                     itemstack = assembled;
                 } else {
+                    // setRecipeUsed(serverPlayer, recipe) already stored recipe on result; clear it when feature-disabled.
+                    result.setRecipeUsed(null);
                     recipe = null;
                 }
             } else {

@@ -1,6 +1,5 @@
 package ca.spottedleaf.starlight.mixin.common.world;
 
-import ca.spottedleaf.starlight.common.light.SWMRNibbleArray;
 import ca.spottedleaf.starlight.common.light.StarLightLightingProvider;
 import ca.spottedleaf.starlight.common.util.SaveUtil;
 import ca.spottedleaf.starlight.common.world.ExtendedSerializableChunkData;
@@ -28,12 +27,6 @@ public abstract class SerializableChunkDataMixin implements ExtendedSerializable
     @Shadow
     @Final
     private boolean lightCorrect;
-    @Unique
-    private SWMRNibbleArray.SaveState[] scalablelux$blocklight;
-    @Unique
-    private SWMRNibbleArray.SaveState[] scalablelux$skylight;
-    @Unique
-    private boolean scalablelux$actuallyCorrect;
 
     @Override
     public void scalablelux$setLightCorrect(boolean correct) {

@@ -3,6 +3,7 @@ package com.oalgocraft.mind.guard.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.oalgocraft.mind.guard.CrashShieldState;
+import com.oalgocraft.mind.guard.GuiPoseGuard;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.Screen;
@@ -42,15 +43,17 @@ public abstract class ScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        int savedDepth = GuiPoseGuard.captureDepth(graphics);
         try {
             original.call(screen, graphics);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
+            int popped = GuiPoseGuard.unwind(graphics, savedDepth);
             CrashShieldState.get().record(
                     oalgomind$className(screen),
                     "screen.extractBackground",
                     null,
-                    oalgomind$screenTitle(screen),
+                    oalgomind$screenDetail(screen, popped),
                     t
             );
         }
@@ -69,16 +72,18 @@ public abstract class ScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        int savedDepth = GuiPoseGuard.captureDepth(graphics);
         try {
             original.call(screen, graphics);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
+            int popped = GuiPoseGuard.unwind(graphics, savedDepth);
             CrashShieldState state = CrashShieldState.get();
             state.record(
                     oalgomind$className(screen),
                     "screen.extractRenderState",
                     null,
-                    oalgomind$screenTitle(screen),
+                    oalgomind$screenDetail(screen, popped),
                     t
             );
             if (state.shouldCloseScreen(screen)) {
@@ -128,16 +133,18 @@ public abstract class ScreenGuardMixin {
             GuiGraphicsExtractor graphics,
             Operation<Void> original
     ) {
+        int savedDepth = GuiPoseGuard.captureDepth(graphics);
         try {
             original.call(graphics);
         } catch (Throwable t) {
             CrashShieldState.rethrowIfFatal(t);
+            int popped = GuiPoseGuard.unwind(graphics, savedDepth);
             Screen self = (Screen) (Object) this;
             CrashShieldState.get().record(
                     oalgomind$className(self),
                     "screen.extractDeferredElements",
                     null,
-                    oalgomind$screenTitle(self),
+                    oalgomind$screenDetail(self, popped),
                     t
             );
         }
@@ -158,6 +165,15 @@ public abstract class ScreenGuardMixin {
     @Unique
     private static String oalgomind$className(Screen screen) {
         return screen != null ? screen.getClass().getName() : Screen.class.getName();
+    }
+
+    @Unique
+    private static String oalgomind$screenDetail(Screen screen, int matrixPopped) {
+        String title = oalgomind$screenTitle(screen);
+        if (matrixPopped <= 0) {
+            return title;
+        }
+        return title.isEmpty() ? "matrixPopped=" + matrixPopped : title + " matrixPopped=" + matrixPopped;
     }
 
     @Unique

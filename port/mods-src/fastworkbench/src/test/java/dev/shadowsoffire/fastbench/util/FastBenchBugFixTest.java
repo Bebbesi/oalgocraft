@@ -326,4 +326,110 @@ class FastBenchBugFixTest {
         assertTrue(instanceOfTypes.contains("dev/shadowsoffire/fastbench/api/ICraftingContainer"),
                 "RecipePayload.Provider.handleClient must check menu instanceof ICraftingContainer");
     }
+
+    @Test
+    void shiftCraftMixinsGuardCraftSlotsBeforeCastingToCraftingInventoryExt() throws Exception {
+        for (String mixin : List.of(
+                "dev/shadowsoffire/fastbench/mixin/MixinCraftingMenu",
+                "dev/shadowsoffire/fastbench/mixin/MixinInventoryMenu",
+                "dev/shadowsoffire/fastbench/mixin/MixinBackpackMenu")) {
+            byte[] bytes = loadClassBytes(mixin);
+            List<String> instanceOfTypes = new ArrayList<>();
+            new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if ("quickMoveStack".equals(name)) {
+                        return new MethodVisitor(Opcodes.ASM9) {
+                            @Override
+                            public void visitTypeInsn(int opcode, String type) {
+                                if (opcode == Opcodes.INSTANCEOF) {
+                                    instanceOfTypes.add(type);
+                                }
+                            }
+                        };
+                    }
+                    return null;
+                }
+            }, 0);
+            assertTrue(instanceOfTypes.contains("dev/shadowsoffire/fastbench/util/CraftingInventoryExt"),
+                    mixin + ".quickMoveStack must guard craftSlots with instanceof CraftingInventoryExt");
+        }
+    }
+
+    @Test
+    void slotChangedCraftingGridClearsRecipeUsedWhenItemFeatureDisabled() throws Exception {
+        byte[] bytes = loadClassBytes("dev/shadowsoffire/fastbench/util/FastBenchUtil");
+        AtomicInteger singleArgSetRecipeUsedCalls = new AtomicInteger();
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("slotChangedCraftingGrid".equals(name)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            if ("setRecipeUsed".equals(mName)
+                                    && "(Lnet/minecraft/world/item/crafting/RecipeHolder;)V".equals(mDesc)) {
+                                singleArgSetRecipeUsedCalls.incrementAndGet();
+                            }
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        // 1 clear on !isItemEnabled + 2 normal update branches = >= 3 calls
+        assertTrue(singleArgSetRecipeUsedCalls.get() >= 3,
+                "slotChangedCraftingGrid must clear result.setRecipeUsed(null) when assembled item is feature-disabled");
+    }
+
+    @Test
+    void craftResultSlotExtChecksSuperEmptyBeforeBuildingCraftingInput() throws Exception {
+        byte[] bytes = loadClassBytes("dev/shadowsoffire/fastbench/util/CraftResultSlotExt");
+        List<String> getItemCalls = new ArrayList<>();
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("getItem".equals(name) && "()Lnet/minecraft/world/item/ItemStack;".equals(descriptor)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            getItemCalls.add(mName);
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        int isEmptyIdx = getItemCalls.indexOf("isEmpty");
+        int asInputIdx = getItemCalls.indexOf("asCraftInput");
+        assertTrue(isEmptyIdx >= 0 && asInputIdx > isEmptyIdx,
+                "CraftResultSlotExt.getItem must short-circuit on super.getItem().isEmpty() before asCraftInput()");
+    }
+
+    @Test
+    void fastBenchConfigFieldsAreVolatileAndSlotUpdateManagerChecksContainsKey() throws Exception {
+        for (String fieldName : List.of("removeBookButton", "disableToolTip", "gridUpdateInterval")) {
+            var field = dev.shadowsoffire.fastbench.FastBench.class.getDeclaredField(fieldName);
+            assertTrue(java.lang.reflect.Modifier.isVolatile(field.getModifiers()),
+                    "FastBench." + fieldName + " must be volatile for cross-thread reload visibility");
+        }
+        byte[] bytes = loadClassBytes("dev/shadowsoffire/fastbench/util/SlotUpdateManager");
+        List<String> queueCalls = new ArrayList<>();
+        new ClassReader(bytes).accept(new ClassVisitor(Opcodes.ASM9) {
+            @Override
+            public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                if ("queueSlotUpdate".equals(name)) {
+                    return new MethodVisitor(Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            queueCalls.add(mName);
+                        }
+                    };
+                }
+                return null;
+            }
+        }, 0);
+        assertTrue(queueCalls.contains("containsKey"),
+                "SlotUpdateManager.queueSlotUpdate must check containsKey before allocating a Runnable lambda");
+    }
 }

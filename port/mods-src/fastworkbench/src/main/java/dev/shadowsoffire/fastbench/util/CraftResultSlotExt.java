@@ -78,7 +78,8 @@ public class CraftResultSlotExt extends ResultSlot {
                     for (int y = 0; y < input.height(); y++) {
                         int realIdx = x + left + (y + top) * this.craftSlots.getWidth();
                         ItemStack current = this.craftSlots.getItem(realIdx);
-                        ItemStack remainder = remaining.get(x + y * input.width());
+                        int remIdx = x + y * input.width();
+                        ItemStack remainder = remIdx < remaining.size() ? remaining.get(remIdx) : ItemStack.EMPTY;
                         if (!current.isEmpty()) {
                             this.craftSlots.removeItem(realIdx, 1);
                             current = this.craftSlots.getItem(realIdx);
@@ -132,11 +133,12 @@ public class CraftResultSlotExt extends ResultSlot {
     @Override
     @SuppressWarnings("unchecked")
     public ItemStack getItem() {
-        if (player.level().isClientSide()) return super.getItem();
+        ItemStack stack = super.getItem();
+        if (stack.isEmpty() || player.level().isClientSide()) return stack;
         // Crafting Tweaks fakes 64x right click operations to right-click craft a stack to the "held" item, so we need to verify the recipe here.
         RecipeHolder<CraftingRecipe> recipe = (RecipeHolder<CraftingRecipe>) this.inv.getRecipeUsed();
         if (recipe != null && recipe.value().matches(this.craftSlots.asCraftInput(), player.level())) {
-            return super.getItem();
+            return stack;
         }
         return ItemStack.EMPTY;
     }

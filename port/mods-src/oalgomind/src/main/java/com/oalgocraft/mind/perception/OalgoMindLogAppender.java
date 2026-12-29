@@ -63,7 +63,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
     private static final Pattern DIGITS_PATTERN = Pattern.compile("-?\\d+(?:\\.\\d+)?");
     private static final Pattern WS_PATTERN = Pattern.compile("\\s+");
 
-    private static final ThreadLocal<Boolean> IN_APPEND = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> IN_APPEND = new ThreadLocal<>();
     private static volatile OalgoMindLogAppender instance;
 
     private final Object lock = new Object();
@@ -345,7 +345,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
         } catch (Throwable ignored) {
             // Never allow telemetry capture errors to propagate back into Log4j2.
         } finally {
-            IN_APPEND.set(Boolean.FALSE);
+            IN_APPEND.remove();
         }
     }
 
@@ -379,7 +379,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
                     stacktrace
             );
         } finally {
-            IN_APPEND.set(Boolean.FALSE);
+            IN_APPEND.remove();
         }
     }
 

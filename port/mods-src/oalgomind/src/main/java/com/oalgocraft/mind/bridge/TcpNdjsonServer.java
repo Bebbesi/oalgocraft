@@ -12,6 +12,7 @@ import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.api.MindEvent;
 import com.oalgocraft.mind.api.RpcHandler;
+import java.io.BufferedInputStream;
 import java.io.BufferedOutputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.EOFException;
@@ -368,7 +369,7 @@ public final class TcpNdjsonServer implements AutoCloseable {
         }
 
         void run() {
-            try (InputStream in = socket.getInputStream();
+            try (InputStream in = new BufferedInputStream(socket.getInputStream(), 8192);
                  OutputStream rawOut = new BufferedOutputStream(socket.getOutputStream(), 8192)) {
                 this.out = rawOut;
                 this.writerThread = Thread.ofVirtual()
@@ -633,6 +634,9 @@ public final class TcpNdjsonServer implements AutoCloseable {
                                     JsonUtil.getLong(req, "sinceSeq", 0L)))));
 
             synchronized (subLock) {
+                if (closed.get() || !running.get()) {
+                    return null;
+                }
                 unsubscribeLocked();
                 long watermark = bus.latestSeq();
                 this.lastSentSeq = hasSince ? sinceSeq : watermark;
@@ -640,6 +644,10 @@ public final class TcpNdjsonServer implements AutoCloseable {
                 final Set<String> activeTopics = topics;
                 AutoCloseable sub = bus.subscribe(activeTopics, this::enqueueEvent);
                 this.subscription = sub;
+                if (closed.get() || !running.get()) {
+                    unsubscribeLocked();
+                    return null;
+                }
 
                 JsonArray topicsArr = new JsonArray();
                 for (String t : activeTopics) {

@@ -7,7 +7,8 @@ public abstract class Task {
 
     public static final int P_REMOVED = -2, P_UNINITIALIZED = -1;
 
-    int priority = P_UNINITIALIZED, pendingPriority = P_UNINITIALIZED;
+    int priority = P_UNINITIALIZED;
+    volatile int pendingPriority = P_UNINITIALIZED;
     int polledAtPriority = P_UNINITIALIZED;
 
     public abstract void run(Runnable releaseLocks);
@@ -17,7 +18,7 @@ public abstract class Task {
     public abstract LockToken[] lockTokens();
 
     void reset() {
-        priority = P_UNINITIALIZED;
+        VH_PRIORITY.setRelease(this, P_UNINITIALIZED);
     }
 
     boolean pollAtPriority(int priority) {

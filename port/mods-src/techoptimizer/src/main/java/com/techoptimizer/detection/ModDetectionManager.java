@@ -3,6 +3,7 @@ package com.techoptimizer.detection;
 import com.techoptimizer.api.TechMachineCategory;
 import com.techoptimizer.api.TechModAdapter;
 import com.techoptimizer.config.ConfigManager;
+import java.lang.reflect.Field;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -348,11 +349,30 @@ public final class ModDetectionManager {
         return false;
     }
 
+    private static final class ClientRendererLookup {
+        private static final @Nullable Field RENDERERS_FIELD = resolveRenderersField();
+
+        private static @Nullable Field resolveRenderersField() {
+            try {
+                var field = net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher.class
+                    .getDeclaredField("renderers");
+                field.setAccessible(true);
+                return field;
+            } catch (Throwable ignored) {
+                return null;
+            }
+        }
+    }
+
     static boolean checkClientCustomRenderer(BlockEntityType<?> type) {
         if (type == null) {
             return false;
         }
         try {
+            var field = ClientRendererLookup.RENDERERS_FIELD;
+            if (field == null) {
+                return false;
+            }
             Minecraft mc = Minecraft.getInstance();
             if (mc == null) {
                 return false;
@@ -361,9 +381,6 @@ public final class ModDetectionManager {
             if (dispatcher == null) {
                 return false;
             }
-            // Cached once per BlockEntityType; safe fallback if field name differs.
-            var field = dispatcher.getClass().getDeclaredField("renderers");
-            field.setAccessible(true);
             Object map = field.get(dispatcher);
             return map instanceof java.util.Map<?, ?> renderersMap && renderersMap.containsKey(type);
         } catch (Throwable ignored) {

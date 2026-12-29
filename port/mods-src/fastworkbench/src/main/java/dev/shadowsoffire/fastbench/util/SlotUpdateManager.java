@@ -37,6 +37,9 @@ public class SlotUpdateManager {
      */
     public static void queueSlotUpdate(Level level, Player player, CraftingInventoryExt inv, ResultContainer result) {
         if (level instanceof ServerLevel sl) {
+            if (UPDATES.containsKey(inv)) {
+                return;
+            }
             Runnable task = () -> {
                 if (player instanceof ServerPlayer sp && (sp.hasDisconnected() || sp.isRemoved() || sp.level() != sl)) {
                     return;
@@ -46,7 +49,7 @@ public class SlotUpdateManager {
                 }
                 FastBenchUtil.slotChangedCraftingGrid(sl, player, inv, result);
             };
-            UPDATES.putIfAbsent(inv, task);
+            UPDATES.put(inv, task);
         }
     }
 

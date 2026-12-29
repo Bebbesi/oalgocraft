@@ -22,8 +22,8 @@ public abstract class MixinInventoryMenu extends AbstractCraftingMenu {
 
     @Inject(at = @At("HEAD"), method = { "quickMoveStack" }, cancellable = true, require = 1)
     public void quickMoveStack(Player pPlayer, int pIndex, CallbackInfoReturnable<ItemStack> ci) {
-        if (pIndex == 0) {
-            ci.setReturnValue(FastBenchUtil.handleShiftCraft(this.ths().owner, this.ths(), this.ths().slots.get(0), (CraftingInventoryExt) this.ths().craftSlots, this.ths().resultSlots, 9, 45));
+        if (pIndex == 0 && this.ths().craftSlots instanceof CraftingInventoryExt ext) {
+            ci.setReturnValue(FastBenchUtil.handleShiftCraft(this.ths().owner, this.ths(), this.ths().slots.get(0), ext, this.ths().resultSlots, 9, 45));
         }
     }
 

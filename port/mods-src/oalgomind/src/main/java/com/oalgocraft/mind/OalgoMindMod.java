@@ -7,6 +7,9 @@ import com.oalgocraft.mind.core.MindMainThreadExecutor;
 import com.oalgocraft.mind.core.OalgoMindConfig;
 import com.oalgocraft.mind.core.SessionDiscovery;
 import java.io.IOException;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -120,7 +123,7 @@ public final class OalgoMindMod {
     private volatile Object httpServerInstance;
     private volatile Object logAppenderInstance;
     private volatile Object taskManagerInstance;
-    private volatile Method taskManagerTickMethod;
+    private volatile MethodHandle taskManagerTickHandle;
     private volatile boolean taskManagerTickLookupDone;
 
     public OalgoMindMod(IEventBus modEventBus) {
@@ -286,7 +289,7 @@ public final class OalgoMindMod {
         logAppenderInstance = null;
         eventBusInstance = null;
         taskManagerInstance = null;
-        taskManagerTickMethod = null;
+        taskManagerTickHandle = null;
         LOG.info("[oalgomind] Shutdown complete");
     }
 
@@ -298,12 +301,12 @@ public final class OalgoMindMod {
         if (tm == null) {
             return;
         }
-        Method tickMethod = resolveTickMethod(tm);
-        if (tickMethod == null) {
+        MethodHandle tickHandle = resolveTickHandle(tm);
+        if (tickHandle == null) {
             return;
         }
         try {
-            tickMethod.invoke(tm, minecraftClient);
+            tickHandle.invokeExact(tm, minecraftClient);
         } catch (Throwable t) {
             Throwable cause = unwrap(t);
             LOG.warn("[oalgomind] TaskManager.tick failed: {}", cause.getMessage());
@@ -327,22 +330,28 @@ public final class OalgoMindMod {
         return null;
     }
 
-    private Method resolveTickMethod(Object taskManager) {
+    private MethodHandle resolveTickHandle(Object taskManager) {
         if (taskManagerTickLookupDone) {
-            return taskManagerTickMethod;
+            return taskManagerTickHandle;
         }
         synchronized (this) {
             if (taskManagerTickLookupDone) {
-                return taskManagerTickMethod;
+                return taskManagerTickHandle;
             }
             for (Method m : taskManager.getClass().getMethods()) {
                 if ("tick".equals(m.getName()) && m.getParameterCount() == 1) {
-                    taskManagerTickMethod = m;
+                    try {
+                        taskManagerTickHandle = MethodHandles.publicLookup()
+                                .unreflect(m)
+                                .asType(MethodType.methodType(void.class, Object.class, Object.class));
+                    } catch (IllegalAccessException e) {
+                        LOG.warn("[oalgomind] Failed to bind TaskManager.tick MethodHandle: {}", e.getMessage());
+                    }
                     break;
                 }
             }
             taskManagerTickLookupDone = true;
-            return taskManagerTickMethod;
+            return taskManagerTickHandle;
         }
     }
 

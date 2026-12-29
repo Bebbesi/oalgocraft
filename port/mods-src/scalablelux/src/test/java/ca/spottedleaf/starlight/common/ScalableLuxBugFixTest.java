@@ -344,4 +344,83 @@ class ScalableLuxBugFixTest {
             assertFalse(usesStdout.get(), "GlobalExecutors must log through Log4j2 instead of System.out");
         }
     }
+
+    @Test
+    void concurrentLightQueueRemoveChunkCompletesFutureAndSyncFutureReusesCompleted() {
+        StarLightInterface.ConcurrentLightQueue queue = new StarLightInterface.ConcurrentLightQueue(null);
+        ChunkPos pos = new ChunkPos(4, -5);
+        StarLightInterface.LightQueue.ChunkTasks tasks = queue.queueBlockChange(pos.getBlockAt(2, 64, 2));
+        assertFalse(tasks.onComplete.isDone());
+
+        queue.removeChunk(pos);
+        assertTrue(queue.isEmpty());
+        assertTrue(tasks.onComplete.isDone());
+
+        StarLightInterface iface = new StarLightInterface(null, false, false, null);
+        var f1 = iface.syncFuture(99, 99);
+        var f2 = iface.syncFuture(100, 100);
+        assertTrue(f1.isDone());
+        assertSame(f1, f2, "syncFuture on idle chunks should reuse shared COMPLETED_FUTURE without allocating");
+    }
+
+    @Test
+    void flowschedTaskPendingPriorityIsVolatileAndSaveUtilAvoidsRemovedThreadDeath() throws Exception {
+        var field = ca.spottedleaf.starlight.interndep.flowsched.executor.Task.class.getDeclaredField("pendingPriority");
+        assertTrue(java.lang.reflect.Modifier.isVolatile(field.getModifiers()),
+                "Task.pendingPriority must be volatile for cross-thread listener reschedule visibility");
+
+        try (var in = getClass().getClassLoader().getResourceAsStream(
+                "ca/spottedleaf/starlight/common/util/SaveUtil.class")) {
+            assertNotNull(in, "SaveUtil.class must be readable");
+            java.util.List<String> typeChecks = new java.util.ArrayList<>();
+            new org.objectweb.asm.ClassReader(in.readAllBytes()).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                        @Override
+                        public void visitTypeInsn(int opcode, String type) {
+                            if (opcode == org.objectweb.asm.Opcodes.INSTANCEOF) {
+                                typeChecks.add(type);
+                            }
+                        }
+                    };
+                }
+            }, 0);
+            assertFalse(typeChecks.contains("java/lang/ThreadDeath"),
+                    "SaveUtil must not reference deprecated-for-removal java.lang.ThreadDeath");
+            assertTrue(typeChecks.contains("java/lang/VirtualMachineError"),
+                    "SaveUtil must rethrow fatal VirtualMachineError");
+        }
+    }
+
+    @Test
+    void chunkMixinsUseWrapOperationInsteadOfRedirect() throws Exception {
+        for (String mixin : java.util.List.of(
+                "ca/spottedleaf/starlight/mixin/common/chunk/LevelChunkMixin",
+                "ca/spottedleaf/starlight/mixin/common/chunk/ProtoChunkMixin")) {
+            try (var in = getClass().getClassLoader().getResourceAsStream(mixin + ".class")) {
+                assertNotNull(in, mixin + ".class must be readable");
+                java.util.List<String> annotations = new java.util.ArrayList<>();
+                new org.objectweb.asm.ClassReader(in.readAllBytes()).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                    @Override
+                    public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                        if ("skipLightSources".equals(name)) {
+                            return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                                @Override
+                                public org.objectweb.asm.AnnotationVisitor visitAnnotation(String desc, boolean visible) {
+                                    annotations.add(desc);
+                                    return null;
+                                }
+                            };
+                        }
+                        return null;
+                    }
+                }, 0);
+                assertTrue(annotations.contains("Lcom/llamalad7/mixinextras/injector/wrapoperation/WrapOperation;"),
+                        mixin + " must use @WrapOperation for mod compatibility");
+                assertFalse(annotations.contains("Lorg/spongepowered/asm/mixin/injection/Redirect;"),
+                        mixin + " must not use @Redirect");
+            }
+        }
+    }
 }

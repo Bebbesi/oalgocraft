@@ -3,7 +3,7 @@ package com.oalgocraft.mind.guard.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.oalgocraft.mind.guard.CrashShieldState;
-import java.lang.reflect.Field;
+import com.oalgocraft.mind.guard.GuiPoseGuard;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -12,7 +12,6 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.MenuType;
 import net.neoforged.bus.api.Event;
 import net.neoforged.bus.api.IEventBus;
-import org.joml.Matrix3x2fStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
@@ -35,7 +34,6 @@ public abstract class ContainerScreenGuardMixin {
             "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
     private static final String TARGET_EXTRACT_CONTENTS =
             "extractContents(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V";
-    private static final Field MATRIX_CURR_FIELD = oalgomind$resolveMatrixCurrField();
 
     @WrapOperation(
             method = TARGET_EXTRACT_CONTENTS,
@@ -154,56 +152,13 @@ public abstract class ContainerScreenGuardMixin {
     }
 
     @Unique
-    private static Field oalgomind$resolveMatrixCurrField() {
-        try {
-            Field f = Matrix3x2fStack.class.getDeclaredField("curr");
-            f.setAccessible(true);
-            return f;
-        } catch (Throwable ignored) {
-            CrashShieldState.rethrowIfFatal(ignored);
-            return null;
-        }
-    }
-
-    @Unique
     private static int oalgomind$poseDepth(GuiGraphicsExtractor graphics) {
-        if (MATRIX_CURR_FIELD == null || graphics == null) {
-            return -1;
-        }
-        try {
-            Matrix3x2fStack stack = graphics.pose();
-            return stack != null ? MATRIX_CURR_FIELD.getInt(stack) : -1;
-        } catch (Throwable ignored) {
-            CrashShieldState.rethrowIfFatal(ignored);
-            return -1;
-        }
+        return GuiPoseGuard.captureDepth(graphics);
     }
 
     @Unique
     private static int oalgomind$unwindPose(GuiGraphicsExtractor graphics, int savedDepth) {
-        if (savedDepth < 0 || MATRIX_CURR_FIELD == null || graphics == null) {
-            return 0;
-        }
-        try {
-            Matrix3x2fStack stack = graphics.pose();
-            if (stack == null) {
-                return 0;
-            }
-            return CrashShieldState.unwindDepth(
-                    savedDepth,
-                    () -> {
-                        try {
-                            return MATRIX_CURR_FIELD.getInt(stack);
-                        } catch (IllegalAccessException e) {
-                            return savedDepth;
-                        }
-                    },
-                    stack::popMatrix
-            );
-        } catch (Throwable ignored) {
-            CrashShieldState.rethrowIfFatal(ignored);
-            return 0;
-        }
+        return GuiPoseGuard.unwind(graphics, savedDepth);
     }
 
     @Unique

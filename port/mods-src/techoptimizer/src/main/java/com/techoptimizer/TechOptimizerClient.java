@@ -78,6 +78,7 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     private @Nullable ExtractionDecision lastCachedDecision;
     private @Nullable BlockEntity pendingEvalEntity;
     private @Nullable DetectionResult pendingEvalDetection;
+    private @Nullable BlockEntity lastSkippedReturnEntity;
 
     public TechOptimizerClient(IManagerRegistry registry, IEventBus modEventBus) {
         this.registry = registry;
@@ -135,6 +136,7 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         lastCachedDecision = null;
         pendingEvalEntity = null;
         pendingEvalDetection = null;
+        lastSkippedReturnEntity = null;
         blockEntityTracker.clear();
         renderStateCache.clear();
         occlusionCullingManager.invalidateAll();
@@ -178,6 +180,7 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         cameraCached = true;
         pendingEvalEntity = null;
         pendingEvalDetection = null;
+        lastSkippedReturnEntity = null;
         performanceMonitor.markFrameStart();
         animationManager.resetFrameCounters();
     }
@@ -213,6 +216,9 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         ChunkPos chunkPos = event.getChunk().getPos();
         int chunkX = chunkPos.x();
         int chunkZ = chunkPos.z();
+        lastCachedRenderState = null;
+        lastCachedDecision = null;
+        lastSkippedReturnEntity = null;
         blockEntityTracker.removeChunk(chunkX, chunkZ);
         renderStateCache.invalidateChunk(chunkX, chunkZ);
         animationManager.removeChunk(chunkX, chunkZ);
@@ -226,6 +232,7 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         lastCachedDecision = null;
         pendingEvalEntity = null;
         pendingEvalDetection = null;
+        lastSkippedReturnEntity = null;
         blockEntityTracker.clear();
         renderStateCache.clear();
         occlusionCullingManager.invalidateAll();
@@ -239,6 +246,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     }
 
     private void onTrackedBlockEntityPruned(BlockPos pos) {
+        lastCachedRenderState = null;
+        lastCachedDecision = null;
         renderStateCache.invalidate(pos);
         animationManager.invalidate(pos);
         occlusionCullingManager.invalidateBlock(pos);
@@ -262,12 +271,14 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         )) {
             pendingEvalEntity = null;
             pendingEvalDetection = null;
+            lastSkippedReturnEntity = blockEntity;
             performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
             return true;
         }
         // Stash non-bypassed detection briefly for the immediately following evaluateRenderExtraction call.
         pendingEvalEntity = blockEntity;
         pendingEvalDetection = detection;
+        lastSkippedReturnEntity = null;
         return false;
     }
 
@@ -291,9 +302,15 @@ public final class TechOptimizerClient implements IRenderOptimizer {
                 detection.modId(),
                 detection.blockEntityId()
             )) {
+                lastSkippedReturnEntity = blockEntity;
                 performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
                 return ExtractionDecision.EXTRACT;
             }
+        }
+        if (!detection.shouldTrack()) {
+            lastSkippedReturnEntity = blockEntity;
+            performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
+            return ExtractionDecision.EXTRACT;
         }
 
         double camX;
@@ -336,6 +353,7 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         );
 
         if (!inFrustum || decision.lodLevel() == LodLevel.SUSPENDED) {
+            lastSkippedReturnEntity = blockEntity;
             performanceMonitor.recordMachineEvaluation(decision.lodLevel(), false, true, false, true, true);
             return ExtractionDecision.CULL;
         }
@@ -367,6 +385,7 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         }
 
         if (occluded) {
+            lastSkippedReturnEntity = blockEntity;
             performanceMonitor.recordMachineEvaluation(decision.lodLevel(), false, true, false, true, true);
             return ExtractionDecision.CULL;
         }
@@ -374,10 +393,12 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         if (!decision.shouldExtractAndSubmit()) {
             BlockEntityRenderState cached = renderStateCache.get(posLong, blockEntity.getType(), hasBreakProgress);
             if (cached != null) {
+                lastSkippedReturnEntity = blockEntity;
                 performanceMonitor.recordMachineEvaluation(decision.lodLevel(), true, false, false, true, true);
                 return reuseCachedDecision(cached);
             }
             // Cache miss or active breakProgress: allow one extraction to populate the cache.
+            lastSkippedReturnEntity = null;
             performanceMonitor.recordMachineEvaluation(
                 decision.lodLevel(),
                 true,
@@ -388,6 +409,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             );
             return ExtractionDecision.EXTRACT;
         }
+
+        lastSkippedReturnEntity = null;
 
         boolean animActive = decision.shouldAnimate();
         boolean animSuspended = !animActive;
@@ -422,6 +445,12 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     ) {
         if (blockEntity == null) {
             return;
+        }
+        if (blockEntity == lastSkippedReturnEntity) {
+            lastSkippedReturnEntity = null;
+            if (!hasBreakProgress) {
+                return;
+            }
         }
         long posLong = blockEntity.getBlockPos().asLong();
         if (hasBreakProgress) {

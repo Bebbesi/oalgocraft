@@ -67,6 +67,8 @@ public final class HttpApiServer implements AutoCloseable {
     private static final String WEB_RESOURCE_ROOT = "/assets/oalgomind/web/";
     private static final String JSON_RPC_DISPATCHER_CLASS = "com.oalgocraft.mind.bridge.JsonRpcDispatcher";
     private static final String SSE_STREAM_HANDLER_CLASS = "com.oalgocraft.mind.bridge.SseStreamHandler";
+    private static final Class<?> JSON_RPC_DISPATCHER_TYPE = tryResolveOptionalClass(JSON_RPC_DISPATCHER_CLASS);
+    private static final Class<?> SSE_STREAM_HANDLER_TYPE = tryResolveOptionalClass(SSE_STREAM_HANDLER_CLASS);
     private static final int BACKLOG = 64;
     private static final int MAX_REQUEST_BODY_BYTES = 4 * 1024 * 1024;
     private static final int STOP_DELAY_SECONDS = 1;
@@ -496,7 +498,7 @@ public final class HttpApiServer implements AutoCloseable {
             return;
         }
 
-        Optional<Object> dispatcherOpt = findOptionalService(JSON_RPC_DISPATCHER_CLASS);
+        Optional<Object> dispatcherOpt = findOptionalService(JSON_RPC_DISPATCHER_TYPE);
         if (dispatcherOpt.isPresent()) {
             Optional<String> dispatched = tryInvokeDispatcher(dispatcherOpt.get(), rawBody);
             if (dispatched.isPresent()) {
@@ -731,7 +733,7 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private boolean handleEvents(HttpExchange exchange) throws IOException {
-        Optional<Object> sseOpt = findOptionalService(SSE_STREAM_HANDLER_CLASS);
+        Optional<Object> sseOpt = findOptionalService(SSE_STREAM_HANDLER_TYPE);
         if (sseOpt.isEmpty()) {
             sseOpt = MindContext.get().findService(HttpHandler.class).map(h -> h);
         }
@@ -886,9 +888,19 @@ public final class HttpApiServer implements AutoCloseable {
         }
     }
 
-    private static Optional<Object> findOptionalService(String fqcn) {
+    private static Class<?> tryResolveOptionalClass(String fqcn) {
         try {
-            Class<?> cls = Class.forName(fqcn, false, HttpApiServer.class.getClassLoader());
+            return Class.forName(fqcn, false, HttpApiServer.class.getClassLoader());
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private static Optional<Object> findOptionalService(Class<?> cls) {
+        if (cls == null) {
+            return Optional.empty();
+        }
+        try {
             return MindContext.get().findService(cls).map(o -> o);
         } catch (Throwable ignored) {
             return Optional.empty();
@@ -896,6 +908,9 @@ public final class HttpApiServer implements AutoCloseable {
     }
 
     private static Optional<String> tryInvokeDispatcher(Object dispatcher, String rawBody) {
+        if (dispatcher instanceof JsonRpcDispatcher direct) {
+            return Optional.of(direct.dispatch(rawBody));
+        }
         Class<?> cls = dispatcher.getClass();
         String[] names = {"dispatch", "handle", "dispatchRaw", "handleRaw", "dispatchJson", "execute"};
         for (String name : names) {
