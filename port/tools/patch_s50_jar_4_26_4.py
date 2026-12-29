@@ -537,10 +537,15 @@ public final class Slice4Patcher {
             List<MethodInsnNode> hits = new ArrayList<>();
             for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
                 if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC
-                    && mi.owner.equals("net/neoforged/neoforge/transfer/transaction/Transaction")
-                    && mi.name.equals("openRoot")
-                    && mi.desc.equals("()Lnet/neoforged/neoforge/transfer/transaction/Transaction;")) {
-                    hits.add(mi);
+                    && mi.owner.equals("net/neoforged/neoforge/transfer/transaction/Transaction")) {
+                    if (mi.name.equals("openRoot")
+                        && mi.desc.equals("()Lnet/neoforged/neoforge/transfer/transaction/Transaction;")) {
+                        hits.add(mi);
+                    } else if (mi.name.equals("getCurrentOpenedTransaction")
+                        && mi.desc.equals("()Lnet/neoforged/neoforge/transfer/transaction/Transaction;")) {
+                        mi.desc = "()Lnet/neoforged/neoforge/transfer/transaction/TransactionContext;";
+                        changed = true;
+                    }
                 }
             }
             for (MethodInsnNode mi : hits) {
@@ -549,7 +554,7 @@ public final class Slice4Patcher {
                     Opcodes.INVOKESTATIC,
                     "net/neoforged/neoforge/transfer/transaction/Transaction",
                     "getCurrentOpenedTransaction",
-                    "()Lnet/neoforged/neoforge/transfer/transaction/Transaction;",
+                    "()Lnet/neoforged/neoforge/transfer/transaction/TransactionContext;",
                     false
                 ));
                 repl.add(new MethodInsnNode(
