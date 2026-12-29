@@ -15324,6 +15324,58 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_mega_combat_26_4.py",
+      "jars": [
+        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "jegn-1.8.5+neoforge26.4.jar",
+        "ntgl-26.4-3.1.8.jar",
+        "pointblank-neoforge-26.4-2.2.0.jar",
+        "Immersive-Vehicles-26.4-24.0.0.jar",
+        "Immersive-Suite-26.4.jar",
+        "BetterCombat-Suite-26.4.jar",
+        "epic-knights-26.4.jar",
+        "armoroftheages-neoforge-26.4-1.8.0.jar",
+        "FarmersDelight-Suite-26.4.jar",
+        "LetsDo-Suite-26.4.jar",
+        "Nourished-Suite-26.4.jar",
+        "Macaws-Suite-26.4.jar",
+        "FramedBlocks-12.0.0.jar",
+        "Supplementaries-Suite-26.4.jar",
+        "Quark-Suite-26.4.jar",
+        "cluttered-26.4.jar",
+        "dramaticdoors-26.4.jar",
+        "Balm-Suite-26.4.jar",
+        "Fuzs-Suite-26.4.jar",
+        "QoL-Bundle-26.4.jar",
+        "KubeJS-Suite-26.4.jar",
+        "Compass-Suite-26.4.jar",
+        "AntiqueAtlas-Suite-26.4.jar",
+        "open-parties-and-claims-neoforge-26.4-0.34.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_ia_biplane_airship_coal_26_4.py",
+      "jars": [
+        "Immersive-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Immersive-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Immersive-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
