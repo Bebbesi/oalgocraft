@@ -32,6 +32,8 @@ public final class CuriosCompat {
     public static final String SLOT_HANDS = "hands";
     public static final String SLOT_FEET = "feet";
 
+    private static volatile Boolean curiosModPresent;
+
     private CuriosCompat() {}
 
     /** Lazy holder avoids triggering {@code EquipmentSlot.<clinit>} during pure-Java unit tests. */
@@ -52,9 +54,18 @@ public final class CuriosCompat {
         if (!ModConfig.enableCuriosCompat()) {
             return false;
         }
+        Boolean cached = curiosModPresent;
+        if (cached != null) {
+            return cached;
+        }
         try {
             ModList modList = ModList.get();
-            return modList != null && modList.isLoaded(ModIds.MOD_CURIOS);
+            if (modList != null) {
+                boolean loaded = modList.isLoaded(ModIds.MOD_CURIOS);
+                curiosModPresent = loaded;
+                return loaded;
+            }
+            return false;
         } catch (Throwable ignored) {
             return false;
         }
@@ -143,6 +154,17 @@ public final class CuriosCompat {
             return false;
         }
         return CuriosCompatBridge.hasCurioInSlot(entity, slotId, predicate);
+    }
+
+    /**
+     * Allocation-free hot-path check returning {@code true} if {@code entity} has any equipped
+     * Curio across all slots matching {@code predicate}.
+     */
+    public static boolean hasAnyCurio(LivingEntity entity, Predicate<ItemStack> predicate) {
+        if (entity == null || predicate == null || !isCuriosLoaded()) {
+            return false;
+        }
+        return CuriosCompatBridge.hasAnyCurio(entity, predicate);
     }
 
     /**

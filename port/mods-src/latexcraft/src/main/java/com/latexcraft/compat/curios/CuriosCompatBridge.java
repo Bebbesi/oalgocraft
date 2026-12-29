@@ -230,6 +230,15 @@ final class CuriosCompatBridge {
         return found.isPresent() && !found.get().stack().isEmpty();
     }
 
+    static boolean hasAnyCurio(LivingEntity entity, Predicate<ItemStack> predicate) {
+        ICuriosItemHandler handler = CuriosApi.getCuriosInventoryOrNull(entity);
+        if (handler == null) {
+            return false;
+        }
+        Optional<SlotResult> found = handler.findFirstCurio(predicate);
+        return found.isPresent() && !found.get().stack().isEmpty();
+    }
+
     private static ICurioItem simpleCurio(
             SoundEvent equipSound,
             boolean equipFromUse,

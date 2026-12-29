@@ -97,6 +97,18 @@ final class FbxSkinsRuntime {
     private static final Map<SkinModel, FbxFluffMaskMath.PartFluffPlan[]> FLUFF_PLAN_CACHE =
             Collections.synchronizedMap(new WeakHashMap<>());
 
+    // Render-thread single-entry fast-path caches (avoid synchronized WeakHashMap lock per mesh part)
+    private static @Nullable SkinModel lastRigModel;
+    private static FbxRetargeter.@Nullable RigDescriptor lastRigDescriptor;
+    private static @Nullable SkinModel lastFluffModel;
+    private static FbxFluffMaskMath.PartFluffPlan @Nullable [] lastFluffPlans;
+
+    // Render-thread per-tick cache for local player's first-person arm fluff hide mask
+    private static int lastArmMaskPlayerId = Integer.MIN_VALUE;
+    private static int lastArmMaskTickCount = Integer.MIN_VALUE;
+    private static int lastArmMaskSlotBits = -1;
+    private static int lastArmMaskValue = FbxFluffMaskMath.HIDE_NONE;
+
     // Render-thread outfit fluff hide-mask stack + re-entrancy guard (zero allocations per frame)
     private static final int[] FLUFF_MASK_STACK = new int[16];
     private static int fluffMaskDepth;
@@ -245,6 +257,14 @@ final class FbxSkinsRuntime {
     static void clearCaches() {
         RIG_CACHE.clear();
         FLUFF_PLAN_CACHE.clear();
+        lastRigModel = null;
+        lastRigDescriptor = null;
+        lastFluffModel = null;
+        lastFluffPlans = null;
+        lastArmMaskPlayerId = Integer.MIN_VALUE;
+        lastArmMaskTickCount = Integer.MIN_VALUE;
+        lastArmMaskSlotBits = -1;
+        lastArmMaskValue = FbxFluffMaskMath.HIDE_NONE;
         fluffMaskDepth = 0;
         submittingFilteredFluff = false;
         skipNextArmOutline = false;
@@ -265,7 +285,10 @@ final class FbxSkinsRuntime {
     }
 
     static void pushLocalArmFluffMask() {
-        int mask = computeLocalPlayerArmFluffMask();
+        // Guard against nested 7-arg -> 8-arg submitArm re-entry on updated fbxskins-1.3.0
+        int mask = (fluffMaskDepth > 0)
+                ? FLUFF_MASK_STACK[fluffMaskDepth - 1]
+                : computeLocalPlayerArmFluffMask();
         if (fluffMaskDepth < FLUFF_MASK_STACK.length) {
             FLUFF_MASK_STACK[fluffMaskDepth++] = mask;
         }
@@ -329,16 +352,31 @@ final class FbxSkinsRuntime {
         if (mc == null || mc.player == null) {
             return FbxFluffMaskMath.HIDE_NONE;
         }
+        boolean catsuitVis = FbxWearableLayer.isSlotVisibleForFluff(FbxWearableSlot.CATSUIT);
+        boolean glovesVis = FbxWearableLayer.isSlotVisibleForFluff(FbxWearableSlot.GLOVES);
+        int slotBits = (catsuitVis ? 1 : 0) | (glovesVis ? 2 : 0);
+        int playerId = mc.player.getId();
+        int tickCount = mc.player.tickCount;
+        if (playerId == lastArmMaskPlayerId
+                && tickCount == lastArmMaskTickCount
+                && slotBits == lastArmMaskSlotBits) {
+            return lastArmMaskValue;
+        }
         FbxWearableRenderData equipped = FbxWearableRenderData.extractFromEntity(mc.player);
         int full = FbxFluffMaskMath.computeHideMaskFromRenderData(
                 equipped,
-                FbxWearableLayer.isSlotVisibleForFluff(FbxWearableSlot.CATSUIT),
-                FbxWearableLayer.isSlotVisibleForFluff(FbxWearableSlot.GLOVES),
+                catsuitVis,
+                glovesVis,
                 false,
                 false,
                 false
         );
-        return full & FbxFluffMaskMath.HIDE_ELBOW_FLUFF;
+        int mask = full & FbxFluffMaskMath.HIDE_ELBOW_FLUFF;
+        lastArmMaskPlayerId = playerId;
+        lastArmMaskTickCount = tickCount;
+        lastArmMaskSlotBits = slotBits;
+        lastArmMaskValue = mask;
+        return mask;
     }
 
     static boolean shouldHideArmSubmitNode(@Nullable Object submitNode, int hideMask) {
@@ -430,23 +468,28 @@ final class FbxSkinsRuntime {
         if (partIndex < 0 || partIndex >= model.parts.size()) {
             return FbxFluffMaskMath.PartFluffPlan.PASS_THROUGH_PLAN;
         }
-        FbxFluffMaskMath.PartFluffPlan[] plans = FLUFF_PLAN_CACHE.get(model);
+        FbxFluffMaskMath.PartFluffPlan[] plans = (lastFluffModel == model) ? lastFluffPlans : null;
         if (plans == null) {
-            FbxRetargeter.RigDescriptor rig = rigDescriptorFor(model, null);
-            int[] roleToBone = rig.roleToBone();
-            int count = model.parts.size();
-            plans = new FbxFluffMaskMath.PartFluffPlan[count];
-            for (int i = 0; i < count; i++) {
-                SkinModel.Part part = model.parts.get(i);
-                plans[i] = FbxFluffMaskMath.analyzePart(
-                        roleToBone,
-                        model.boneIndices,
-                        part.firstVertex(),
-                        part.vertexCount(),
-                        part.quads()
-                );
+            plans = FLUFF_PLAN_CACHE.get(model);
+            if (plans == null) {
+                FbxRetargeter.RigDescriptor rig = rigDescriptorFor(model, null);
+                int[] roleToBone = rig.roleToBone();
+                int count = model.parts.size();
+                plans = new FbxFluffMaskMath.PartFluffPlan[count];
+                for (int i = 0; i < count; i++) {
+                    SkinModel.Part part = model.parts.get(i);
+                    plans[i] = FbxFluffMaskMath.analyzePart(
+                            roleToBone,
+                            model.boneIndices,
+                            part.firstVertex(),
+                            part.vertexCount(),
+                            part.quads()
+                    );
+                }
+                FLUFF_PLAN_CACHE.put(model, plans);
             }
-            FLUFF_PLAN_CACHE.put(model, plans);
+            lastFluffModel = model;
+            lastFluffPlans = plans;
         }
         return partIndex < plans.length ? plans[partIndex] : FbxFluffMaskMath.PartFluffPlan.PASS_THROUGH_PLAN;
     }
@@ -898,8 +941,13 @@ final class FbxSkinsRuntime {
 
     private static FbxRetargeter.RigDescriptor rigDescriptorFor(SkinModel model, @Nullable String[] boneNames) {
         if (boneNames == null) {
+            if (lastRigModel == model && lastRigDescriptor != null) {
+                return lastRigDescriptor;
+            }
             FbxRetargeter.RigDescriptor cached = RIG_CACHE.get(model);
             if (cached != null) {
+                lastRigModel = model;
+                lastRigDescriptor = cached;
                 return cached;
             }
         }
@@ -921,6 +969,8 @@ final class FbxSkinsRuntime {
         );
         if (boneNames == null) {
             RIG_CACHE.put(model, descriptor);
+            lastRigModel = model;
+            lastRigDescriptor = descriptor;
         }
         return descriptor;
     }
