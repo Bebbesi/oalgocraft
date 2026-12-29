@@ -5,7 +5,7 @@
    "slug": "w_draconicevolution_0",
    "title": "Workshop: Draconic Evolution",
    "title_it": "Officina: Draconic Evolution",
-   "icon": "draconicevolution:chaotic_staff",
+   "icon": "draconicevolution:draconic_relay_crystal",
    "quests": [
     {
      "kind": "entry",
@@ -30,7 +30,7 @@
      "depends_on": [
       "a14_start"
      ],
-     "icon": "draconicevolution:chaotic_staff",
+     "icon": "draconicevolution:draconic_relay_crystal",
      "depth": -1
     },
     {
@@ -184,82 +184,6 @@
       "cx_a14_w_draconicevolution_0_entry"
      ],
      "icon": "draconicevolution:basic_relay_crystal"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_large_chaos_frag",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:large_chaos_frag",
-     "title": "Craft: Large Chaos Fragment",
-     "title_it": "Crea: Large Chaos Fragment",
-     "description": [
-      "Make Large Chaos Fragment (crafting).",
-      "From: Chaos Shard"
-     ],
-     "description_it": [
-      "Crea Large Chaos Fragment (fabbricazione).",
-      "Ingredienti: Chaos Shard"
-     ],
-     "depth": 2,
-     "ingredients": [
-      "draconicevolution:chaos_shard"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:large_chaos_frag",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_a14_w_draconicevolution_0_entry"
-     ],
-     "icon": "draconicevolution:large_chaos_frag"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_medium_chaos_frag",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:medium_chaos_frag",
-     "title": "Craft: Small Chaos Fragment",
-     "title_it": "Crea: Small Chaos Fragment",
-     "description": [
-      "Make Small Chaos Fragment (crafting).",
-      "From: Large Chaos Fragment"
-     ],
-     "description_it": [
-      "Crea Small Chaos Fragment (fabbricazione).",
-      "Ingredienti: Large Chaos Fragment"
-     ],
-     "depth": 3,
-     "ingredients": [
-      "draconicevolution:large_chaos_frag"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:medium_chaos_frag",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_large_chaos_frag"
-     ],
-     "icon": "draconicevolution:medium_chaos_frag"
     },
     {
      "kind": "workshop",
@@ -593,48 +517,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_draconicevolution_reactor_core",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:reactor_core",
-     "title": "Craft: Draconic Reactor Core",
-     "title_it": "Crea: Draconic Reactor Nucleo",
-     "description": [
-      "Make Draconic Reactor Core (fusion crafting).",
-      "From: Awakened Draconium Ingot, Draconium Ingot, Large Chaos Fragment"
-     ],
-     "description_it": [
-      "Crea Draconic Reactor Core (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Draconium Ingot, Large Chaos Fragment"
-     ],
-     "depth": 22,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:draconium_ingot",
-      "draconicevolution:large_chaos_frag"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:reactor_core",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_large_chaos_frag",
-      "cx_g_draconicevolution_awakened_draconium_ingot",
-      "cx_g_draconicevolution_draconium_ingot"
-     ],
-     "icon": "draconicevolution:reactor_core"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_draconicevolution_advanced_magnet",
      "age": 14,
      "ns": "draconicevolution",
@@ -885,90 +767,6 @@
       "cx_w_minecraft_redstone_block"
      ],
      "icon": "draconicevolution:particle_generator"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_reactor_prt_in_rotor",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:reactor_prt_in_rotor",
-     "title": "Craft: Reactor Stabilizer Inner Rotor",
-     "title_it": "Crea: Reactor Stabilizer Inner Rotor",
-     "description": [
-      "Make Reactor Stabilizer Inner Rotor (crafting).",
-      "From: Awakened Draconium Ingot, Draconium Core, Draconium Ingot"
-     ],
-     "description_it": [
-      "Crea Reactor Stabilizer Inner Rotor (fabbricazione).",
-      "Ingredienti: Awakened Draconium Ingot, Draconium Core, Draconium Ingot"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:draconium_core",
-      "draconicevolution:draconium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:reactor_prt_in_rotor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_draconium_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot",
-      "cx_g_draconicevolution_draconium_ingot"
-     ],
-     "icon": "draconicevolution:reactor_prt_in_rotor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_reactor_prt_out_rotor",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:reactor_prt_out_rotor",
-     "title": "Craft: Reactor Stabilizer Outer Rotor",
-     "title_it": "Crea: Reactor Stabilizer Outer Rotor",
-     "description": [
-      "Make Reactor Stabilizer Outer Rotor (crafting).",
-      "From: Diamond, Draconium Core, Draconium Ingot"
-     ],
-     "description_it": [
-      "Crea Reactor Stabilizer Outer Rotor (fabbricazione).",
-      "Ingredienti: Diamante, Draconium Core, Draconium Ingot"
-     ],
-     "depth": 23,
-     "ingredients": [
-      "minecraft:diamond",
-      "draconicevolution:draconium_core",
-      "draconicevolution:draconium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:reactor_prt_out_rotor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_draconium_core",
-      "cx_g_draconicevolution_draconium_ingot",
-      "cx_g_minecraft_diamond"
-     ],
-     "icon": "draconicevolution:reactor_prt_out_rotor"
     },
     {
      "kind": "workshop",
@@ -1305,44 +1103,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_draconicevolution_item_chaotic_shield_capacity",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:item_chaotic_shield_capacity",
-     "title": "Craft: Chaotic Shield Capacity Module",
-     "title_it": "Crea: Chaotic Scudo Capacity Module",
-     "description": [
-      "Make Chaotic Shield Capacity Module (crafting).",
-      "From: Chaotic Large Shield Capacity Module"
-     ],
-     "description_it": [
-      "Crea Chaotic Shield Capacity Module (fabbricazione).",
-      "Ingredienti: Chaotic Large Shield Capacity Module"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "draconicevolution:item_chaotic_large_shield_capacity"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:item_chaotic_shield_capacity",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_a14_w_draconicevolution_0_entry"
-     ],
-     "icon": "draconicevolution:item_chaotic_shield_capacity"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_draconicevolution_item_draconic_shield_capacity",
      "age": 14,
      "ns": "draconicevolution",
@@ -1416,175 +1176,6 @@
       "cx_a14_w_draconicevolution_0_entry"
      ],
      "icon": "draconicevolution:item_wyvern_shield_capacity"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_reactor_injector",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:reactor_injector",
-     "title": "Craft: Reactor Energy Injector",
-     "title_it": "Crea: Reactor Energy Injector",
-     "description": [
-      "Make Reactor Energy Injector (fusion crafting).",
-      "From: Draconium Ingot, Reactor Stabilizer Inner Rotor, Iron Ingot"
-     ],
-     "description_it": [
-      "Crea Reactor Energy Injector (fabbricazione a fusione).",
-      "Ingredienti: Draconium Ingot, Reactor Stabilizer Inner Rotor, Lingotto di ferro"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "draconicevolution:draconium_ingot",
-      "draconicevolution:reactor_prt_in_rotor",
-      "minecraft:iron_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:reactor_injector",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_reactor_prt_in_rotor",
-      "cx_g_draconicevolution_draconium_ingot",
-      "cx_g_minecraft_iron_ingot"
-     ],
-     "icon": "draconicevolution:reactor_injector"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_reactor_prt_focus_ring",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:reactor_prt_focus_ring",
-     "title": "Craft: Reactor Stabilizer Focus Ring",
-     "title_it": "Crea: Reactor Stabilizer Focus Anello",
-     "description": [
-      "Make Reactor Stabilizer Focus Ring (crafting).",
-      "From: Gold Ingot, Diamond, Wyvern Core"
-     ],
-     "description_it": [
-      "Crea Reactor Stabilizer Focus Ring (fabbricazione).",
-      "Ingredienti: Lingotto d'oro, Diamante, Wyvern Core"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "minecraft:gold_ingot",
-      "minecraft:diamond",
-      "draconicevolution:wyvern_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:reactor_prt_focus_ring",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_wyvern_core",
-      "cx_g_minecraft_diamond",
-      "cx_g_minecraft_gold_ingot"
-     ],
-     "icon": "draconicevolution:reactor_prt_focus_ring"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_reactor_prt_rotor_full",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:reactor_prt_rotor_full",
-     "title": "Craft: Reactor Stabilizer Rotor Assembly",
-     "title_it": "Crea: Reactor Stabilizer Rotor Assembly",
-     "description": [
-      "Make Reactor Stabilizer Rotor Assembly (crafting).",
-      "From: Reactor Stabilizer Inner Rotor, Reactor Stabilizer Outer Rotor, Wyvern Core, Draconium Ingot"
-     ],
-     "description_it": [
-      "Crea Reactor Stabilizer Rotor Assembly (fabbricazione).",
-      "Ingredienti: Reactor Stabilizer Inner Rotor, Reactor Stabilizer Outer Rotor, Wyvern Core, Draconium Ingot"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "draconicevolution:reactor_prt_in_rotor",
-      "draconicevolution:reactor_prt_out_rotor",
-      "draconicevolution:wyvern_core",
-      "draconicevolution:draconium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:reactor_prt_rotor_full",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_reactor_prt_in_rotor",
-      "cx_w_draconicevolution_reactor_prt_out_rotor",
-      "cx_w_draconicevolution_wyvern_core"
-     ],
-     "icon": "draconicevolution:reactor_prt_rotor_full"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_reactor_prt_stab_frame",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:reactor_prt_stab_frame",
-     "title": "Craft: Reactor Stabilizer Frame",
-     "title_it": "Crea: Reactor Stabilizer Frame",
-     "description": [
-      "Make Reactor Stabilizer Frame (crafting).",
-      "From: Iron Ingot, Wyvern Core, Awakened Draconium Ingot"
-     ],
-     "description_it": [
-      "Crea Reactor Stabilizer Frame (fabbricazione).",
-      "Ingredienti: Lingotto di ferro, Wyvern Core, Awakened Draconium Ingot"
-     ],
-     "depth": 24,
-     "ingredients": [
-      "minecraft:iron_ingot",
-      "draconicevolution:wyvern_core",
-      "draconicevolution:awakened_draconium_ingot"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:reactor_prt_stab_frame",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_wyvern_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot",
-      "cx_g_minecraft_iron_ingot"
-     ],
-     "icon": "draconicevolution:reactor_prt_stab_frame"
     },
     {
      "kind": "workshop",
@@ -1883,90 +1474,6 @@
       "cx_w_draconicevolution_wyvern_energy_core"
      ],
      "icon": "draconicevolution:wyvern_sword"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_core",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_core",
-     "title": "Craft: Chaotic Core",
-     "title_it": "Crea: Chaotic Nucleo",
-     "description": [
-      "Make Chaotic Core (fusion crafting).",
-      "From: Awakened Draconium Ingot, Draconic Core, Large Chaos Fragment"
-     ],
-     "description_it": [
-      "Crea Chaotic Core (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Draconic Core, Large Chaos Fragment"
-     ],
-     "depth": 25,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:awakened_core",
-      "draconicevolution:large_chaos_frag"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_core",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_awakened_core",
-      "cx_w_draconicevolution_large_chaos_frag",
-      "cx_g_draconicevolution_awakened_draconium_ingot"
-     ],
-     "icon": "draconicevolution:chaotic_core"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_energy_core",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_energy_core",
-     "title": "Craft: Chaotic Energy Controller",
-     "title_it": "Crea: Chaotic Energy Controller",
-     "description": [
-      "Make Chaotic Energy Controller (crafting).",
-      "From: Small Chaos Fragment, Draconic Energy Controller, Draconic Core"
-     ],
-     "description_it": [
-      "Crea Chaotic Energy Controller (fabbricazione).",
-      "Ingredienti: Small Chaos Fragment, Draconic Energy Controller, Draconic Core"
-     ],
-     "depth": 25,
-     "ingredients": [
-      "draconicevolution:medium_chaos_frag",
-      "draconicevolution:draconic_energy_core",
-      "draconicevolution:awakened_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_energy_core",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_awakened_core",
-      "cx_w_draconicevolution_draconic_energy_core",
-      "cx_w_draconicevolution_medium_chaos_frag"
-     ],
-     "icon": "draconicevolution:chaotic_energy_core"
     },
     {
      "kind": "workshop",
@@ -2270,300 +1777,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_axe",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_axe",
-     "title": "Craft: Chaotic Axe",
-     "title_it": "Crea: Chaotic Ascia",
-     "description": [
-      "Make Chaotic Axe (fusion crafting).",
-      "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "description_it": [
-      "Crea Chaotic Axe (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:chaotic_core",
-      "draconicevolution:chaotic_energy_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_axe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_core",
-      "cx_w_draconicevolution_chaotic_energy_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot"
-     ],
-     "icon": "draconicevolution:chaotic_axe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_capacitor",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_capacitor",
-     "title": "Craft: Chaotic Capacitor",
-     "title_it": "Crea: Chaotic Capacitor",
-     "description": [
-      "Make Chaotic Capacitor (fusion crafting).",
-      "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "description_it": [
-      "Crea Chaotic Capacitor (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:chaotic_core",
-      "draconicevolution:chaotic_energy_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_capacitor",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_core",
-      "cx_w_draconicevolution_chaotic_energy_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot"
-     ],
-     "icon": "draconicevolution:chaotic_capacitor"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_chestpiece",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_chestpiece",
-     "title": "Craft: Chaotic Chestpiece",
-     "title_it": "Crea: Chaotic Chestpiece",
-     "description": [
-      "Make Chaotic Chestpiece (fusion crafting).",
-      "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "description_it": [
-      "Crea Chaotic Chestpiece (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:chaotic_core",
-      "draconicevolution:chaotic_energy_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_chestpiece",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_core",
-      "cx_w_draconicevolution_chaotic_energy_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot"
-     ],
-     "icon": "draconicevolution:chaotic_chestpiece"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_hoe",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_hoe",
-     "title": "Craft: Chaotic Hoe",
-     "title_it": "Crea: Chaotic Zappa",
-     "description": [
-      "Make Chaotic Hoe (fusion crafting).",
-      "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "description_it": [
-      "Crea Chaotic Hoe (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:chaotic_core",
-      "draconicevolution:chaotic_energy_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_hoe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_core",
-      "cx_w_draconicevolution_chaotic_energy_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot"
-     ],
-     "icon": "draconicevolution:chaotic_hoe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_pickaxe",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_pickaxe",
-     "title": "Craft: Chaotic Pickaxe",
-     "title_it": "Crea: Chaotic Piccone",
-     "description": [
-      "Make Chaotic Pickaxe (fusion crafting).",
-      "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "description_it": [
-      "Crea Chaotic Pickaxe (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:chaotic_core",
-      "draconicevolution:chaotic_energy_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_pickaxe",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_core",
-      "cx_w_draconicevolution_chaotic_energy_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot"
-     ],
-     "icon": "draconicevolution:chaotic_pickaxe"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_shovel",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_shovel",
-     "title": "Craft: Chaotic Shovel",
-     "title_it": "Crea: Chaotic Pala",
-     "description": [
-      "Make Chaotic Shovel (fusion crafting).",
-      "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "description_it": [
-      "Crea Chaotic Shovel (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:chaotic_core",
-      "draconicevolution:chaotic_energy_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_shovel",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_core",
-      "cx_w_draconicevolution_chaotic_energy_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot"
-     ],
-     "icon": "draconicevolution:chaotic_shovel"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_sword",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_sword",
-     "title": "Craft: Chaotic Sword",
-     "title_it": "Crea: Chaotic Spada",
-     "description": [
-      "Make Chaotic Sword (fusion crafting).",
-      "From: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "description_it": [
-      "Crea Chaotic Sword (fabbricazione a fusione).",
-      "Ingredienti: Awakened Draconium Ingot, Chaotic Core, Chaotic Energy Controller"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:chaotic_core",
-      "draconicevolution:chaotic_energy_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_sword",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_core",
-      "cx_w_draconicevolution_chaotic_energy_core",
-      "cx_g_draconicevolution_awakened_draconium_ingot"
-     ],
-     "icon": "draconicevolution:chaotic_sword"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_draconicevolution_draconic_staff",
      "age": 14,
      "ns": "draconicevolution",
@@ -2605,95 +1818,6 @@
       "cx_w_draconicevolution_draconic_shovel"
      ],
      "icon": "draconicevolution:draconic_staff"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_reactor_stabilizer",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:reactor_stabilizer",
-     "title": "Craft: Reactor Stabilizer",
-     "title_it": "Crea: Reactor Stabilizer",
-     "description": [
-      "Make Reactor Stabilizer (fusion crafting).",
-      "From: Draconic Energy Controller, Reactor Stabilizer Rotor Assembly, Reactor Stabilizer Focus Ring, Awakened Draconium Ingot, Chaotic Core, Large Chaos Fragment"
-     ],
-     "description_it": [
-      "Crea Reactor Stabilizer (fabbricazione a fusione).",
-      "Ingredienti: Draconic Energy Controller, Reactor Stabilizer Rotor Assembly, Reactor Stabilizer Focus Ring, Awakened Draconium Ingot, Chaotic Core, Large Chaos Fragment"
-     ],
-     "depth": 26,
-     "ingredients": [
-      "draconicevolution:draconic_energy_core",
-      "draconicevolution:reactor_prt_rotor_full",
-      "draconicevolution:reactor_prt_focus_ring",
-      "draconicevolution:awakened_draconium_ingot",
-      "draconicevolution:chaotic_core",
-      "draconicevolution:large_chaos_frag"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:reactor_stabilizer",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_core",
-      "cx_w_draconicevolution_draconic_energy_core",
-      "cx_w_draconicevolution_large_chaos_frag"
-     ],
-     "icon": "draconicevolution:reactor_stabilizer"
-    },
-    {
-     "kind": "workshop",
-     "key": "cx_w_draconicevolution_chaotic_staff",
-     "age": 14,
-     "ns": "draconicevolution",
-     "item": "draconicevolution:chaotic_staff",
-     "title": "Craft: Chaotic Staff of Power",
-     "title_it": "Crea: Chaotic Bastone of Power",
-     "description": [
-      "Make Chaotic Staff of Power (fusion crafting).",
-      "From: Small Chaos Fragment, Chaotic Pickaxe, Chaotic Sword, Chaotic Shovel, Chaotic Energy Controller"
-     ],
-     "description_it": [
-      "Crea Chaotic Staff of Power (fabbricazione a fusione).",
-      "Ingredienti: Small Chaos Fragment, Chaotic Pickaxe, Chaotic Sword, Chaotic Shovel, Chaotic Energy Controller"
-     ],
-     "depth": 27,
-     "ingredients": [
-      "draconicevolution:medium_chaos_frag",
-      "draconicevolution:chaotic_pickaxe",
-      "draconicevolution:chaotic_sword",
-      "draconicevolution:chaotic_shovel",
-      "draconicevolution:chaotic_energy_core"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "draconicevolution:chaotic_staff",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 32
-      }
-     ],
-     "depends_on": [
-      "cx_w_draconicevolution_chaotic_energy_core",
-      "cx_w_draconicevolution_chaotic_pickaxe",
-      "cx_w_draconicevolution_chaotic_shovel"
-     ],
-     "icon": "draconicevolution:chaotic_staff"
     }
    ]
   },
@@ -5480,6 +4604,788 @@
       "cx_w_minecraft_gold_nugget"
      ],
      "icon": "xnet:connector_routing"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mysticalagradditions_insanium_coal",
+     "age": 14,
+     "ns": "mysticalagradditions",
+     "item": "mysticalagradditions:insanium_coal",
+     "title": "Craft: Insanium Coal",
+     "title_it": "Crea: Insanium Coal",
+     "description": [
+      "Make Insanium Coal (crafting).",
+      "From: Insanium Coal Block"
+     ],
+     "description_it": [
+      "Crea Insanium Coal (fabbricazione).",
+      "Ingredienti: Insanium Coal Block"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "minecraft:coal",
+      "mysticalagradditions:insanium_essence"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagradditions:insanium_coal",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_a14_w_misc_1_entry"
+     ],
+     "icon": "mysticalagradditions:insanium_coal"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mysticalagradditions_awakened_supremium_paxel",
+     "age": 14,
+     "ns": "mysticalagradditions",
+     "item": "mysticalagradditions:awakened_supremium_paxel",
+     "title": "Craft: Awakened Supremium Paxel",
+     "title_it": "Crea: Awakened Supremium Paxel",
+     "description": [
+      "Make Awakened Supremium Paxel (awakening).",
+      "From: Awakened Supremium Gemstone, Awakened Supremium Ingot"
+     ],
+     "description_it": [
+      "Crea Awakened Supremium Paxel (risveglio).",
+      "Ingredienti: Awakened Supremium Gemstone, Awakened Supremium Ingot"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "mysticalagriculture:air_essence",
+      "mysticalagriculture:awakened_supremium_gemstone",
+      "mysticalagriculture:earth_essence",
+      "mysticalagriculture:awakened_supremium_ingot",
+      "mysticalagriculture:water_essence",
+      "mysticalagriculture:fire_essence"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagradditions:awakened_supremium_paxel",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_g_mysticalagriculture_awakened_supremium_gemstone",
+      "cx_g_mysticalagriculture_awakened_supremium_ingot"
+     ],
+     "icon": "mysticalagradditions:awakened_supremium_paxel"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mysticalagradditions_insanium_nugget",
+     "age": 14,
+     "ns": "mysticalagradditions",
+     "item": "mysticalagradditions:insanium_nugget",
+     "title": "Craft: Insanium Nugget",
+     "title_it": "Crea: Insanium Pepita",
+     "description": [
+      "Make Insanium Nugget (crafting).",
+      "From: Insanium Ingot"
+     ],
+     "description_it": [
+      "Crea Insanium Nugget (fabbricazione).",
+      "Ingredienti: Insanium Ingot"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "mysticalagradditions:insanium_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagradditions:insanium_nugget",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_g_mysticalagradditions_insanium_ingot"
+     ],
+     "icon": "mysticalagradditions:insanium_nugget"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mysticalagriculture_awakened_supremium_essence",
+     "age": 14,
+     "ns": "mysticalagriculture",
+     "item": "mysticalagriculture:awakened_supremium_essence",
+     "title": "Craft: Awakened Supremium Essence",
+     "title_it": "Crea: Awakened Supremium Essence",
+     "description": [
+      "Make Awakened Supremium Essence (crafting).",
+      "From: Awakened Supremium Block"
+     ],
+     "description_it": [
+      "Crea Awakened Supremium Essence (fabbricazione).",
+      "Ingredienti: Awakened Supremium Block"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "mysticalagriculture:awakened_supremium_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagriculture:awakened_supremium_essence",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_a14_w_misc_1_entry"
+     ],
+     "icon": "mysticalagriculture:awakened_supremium_essence"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_control_circuit",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_control_circuit",
+     "title": "Craft: Supreme Control Circuit",
+     "title_it": "Crea: Supreme Control Circuit",
+     "description": [
+      "Make Supreme Control Circuit (crafting).",
+      "From: Thermonuclear Alloy, Absolute Control Circuit"
+     ],
+     "description_it": [
+      "Crea Supreme Control Circuit (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Absolute Control Circuit"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:absolute_control_circuit"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_control_circuit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_control_circuit"
+     ],
+     "icon": "mekanism_extras:supreme_control_circuit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_pressurized_tube",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_pressurized_tube",
+     "title": "Craft: Supreme Pressurized Tube",
+     "title_it": "Crea: Supreme Pressurized Tube",
+     "description": [
+      "Make Supreme Pressurized Tube (crafting).",
+      "From: Absolute Pressurized Tube, Thermonuclear Alloy"
+     ],
+     "description_it": [
+      "Crea Supreme Pressurized Tube (fabbricazione).",
+      "Ingredienti: Absolute Pressurized Tube, Thermonuclear Alloy"
+     ],
+     "depth": 16,
+     "ingredients": [
+      "mekanism_extras:absolute_pressurized_tube",
+      "mekanism_extras:alloy_thermonuclear"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_pressurized_tube",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_pressurized_tube"
+     ],
+     "icon": "mekanism_extras:supreme_pressurized_tube"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_fluid_tank",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_fluid_tank",
+     "title": "Craft: Supreme Fluid Tank",
+     "title_it": "Crea: Supreme Fluid Serbatoio",
+     "description": [
+      "Make Supreme Fluid Tank (crafting).",
+      "From: Thermonuclear Alloy, Iron Ingot, Absolute Fluid Tank"
+     ],
+     "description_it": [
+      "Crea Supreme Fluid Tank (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Lingotto di ferro, Absolute Fluid Tank"
+     ],
+     "depth": 22,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "minecraft:iron_ingot",
+      "mekanism_extras:absolute_fluid_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_fluid_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_fluid_tank",
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_fluid_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mysticalagradditions_insanium_block",
+     "age": 14,
+     "ns": "mysticalagradditions",
+     "item": "mysticalagradditions:insanium_block",
+     "title": "Craft: Insanium Block",
+     "title_it": "Crea: Insanium Blocco",
+     "description": [
+      "Make Insanium Block (crafting).",
+      "From: Supremium Block, Master Infusion Crystal"
+     ],
+     "description_it": [
+      "Crea Insanium Block (fabbricazione).",
+      "Ingredienti: Supremium Block, Master Infusion Crystal"
+     ],
+     "depth": 23,
+     "ingredients": [
+      "mysticalagriculture:supremium_block",
+      "mysticalagriculture:master_infusion_crystal"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagradditions:insanium_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mysticalagriculture_master_infusion_crystal"
+     ],
+     "icon": "mysticalagradditions:insanium_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mysticalagradditions_insanium_essence",
+     "age": 14,
+     "ns": "mysticalagradditions",
+     "item": "mysticalagradditions:insanium_essence",
+     "title": "Craft: Insanium Essence",
+     "title_it": "Crea: Insanium Essence",
+     "description": [
+      "Make Insanium Essence (crafting).",
+      "From: 4 Supremium Essence, Master Infusion Crystal"
+     ],
+     "description_it": [
+      "Crea Essenza di Insanium (fabbricazione).",
+      "Ingredienti: 4 Essenze di Supremium, Cristallo di Infusione Maestro"
+     ],
+     "depth": 24,
+     "ingredients": [
+      "mysticalagriculture:supremium_essence",
+      "mysticalagriculture:infusion_crystal"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagradditions:insanium_essence",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mysticalagradditions_insanium_block"
+     ],
+     "icon": "mysticalagradditions:insanium_essence"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_chemical_tank",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_chemical_tank",
+     "title": "Craft: Supreme Chemical Tank",
+     "title_it": "Crea: Supreme Chemical Serbatoio",
+     "description": [
+      "Make Supreme Chemical Tank (crafting).",
+      "From: Thermonuclear Alloy, Osmium Ingot, Absolute Chemical Tank"
+     ],
+     "description_it": [
+      "Crea Supreme Chemical Tank (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Lingotto di Osmio, Absolute Chemical Tank"
+     ],
+     "depth": 27,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism:ingot_osmium",
+      "mekanism_extras:absolute_chemical_tank"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_chemical_tank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_chemical_tank",
+      "cx_g_mekanism_ingot_osmium"
+     ],
+     "icon": "mekanism_extras:supreme_chemical_tank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_infusing_factory",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_infusing_factory",
+     "title": "Craft: Supreme Infusing Factory",
+     "title_it": "Crea: Supreme Infusing Fabbrica",
+     "description": [
+      "Make Supreme Infusing Factory (crafting).",
+      "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Infusing Factory"
+     ],
+     "description_it": [
+      "Crea Supreme Infusing Factory (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Infusing Factory"
+     ],
+     "depth": 28,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:supreme_control_circuit",
+      "minecraft:netherite_ingot",
+      "mekanism_extras:absolute_infusing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_infusing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_infusing_factory",
+      "cx_w_mekanism_extras_supreme_control_circuit",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_infusing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_combining_factory",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_combining_factory",
+     "title": "Craft: Supreme Combining Factory",
+     "title_it": "Crea: Supreme Combining Fabbrica",
+     "description": [
+      "Make Supreme Combining Factory (crafting).",
+      "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Combining Factory"
+     ],
+     "description_it": [
+      "Crea Supreme Combining Factory (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Combining Factory"
+     ],
+     "depth": 29,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:supreme_control_circuit",
+      "minecraft:netherite_ingot",
+      "mekanism_extras:absolute_combining_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_combining_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_combining_factory",
+      "cx_w_mekanism_extras_supreme_control_circuit",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_combining_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_crushing_factory",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_crushing_factory",
+     "title": "Craft: Supreme Crushing Factory",
+     "title_it": "Crea: Supreme Crushing Fabbrica",
+     "description": [
+      "Make Supreme Crushing Factory (crafting).",
+      "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Crushing Factory"
+     ],
+     "description_it": [
+      "Crea Supreme Crushing Factory (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Crushing Factory"
+     ],
+     "depth": 29,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:supreme_control_circuit",
+      "minecraft:netherite_ingot",
+      "mekanism_extras:absolute_crushing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_crushing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_crushing_factory",
+      "cx_w_mekanism_extras_supreme_control_circuit",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_crushing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_enriching_factory",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_enriching_factory",
+     "title": "Craft: Supreme Enriching Factory",
+     "title_it": "Crea: Supreme Enriching Fabbrica",
+     "description": [
+      "Make Supreme Enriching Factory (crafting).",
+      "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Enriching Factory"
+     ],
+     "description_it": [
+      "Crea Supreme Enriching Factory (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Enriching Factory"
+     ],
+     "depth": 29,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:supreme_control_circuit",
+      "minecraft:netherite_ingot",
+      "mekanism_extras:absolute_enriching_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_enriching_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_enriching_factory",
+      "cx_w_mekanism_extras_supreme_control_circuit",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_enriching_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_induction_cell",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_induction_cell",
+     "title": "Craft: Supreme Induction Cell",
+     "title_it": "Crea: Supreme Induction Cell",
+     "description": [
+      "Make Supreme Induction Cell (crafting).",
+      "From: Energy Tablet, Absolute Induction Cell, Supreme Energy Cube"
+     ],
+     "description_it": [
+      "Crea Supreme Induction Cell (fabbricazione).",
+      "Ingredienti: Tavoletta Energetica, Absolute Induction Cell, Supreme Energy Cube"
+     ],
+     "depth": 29,
+     "ingredients": [
+      "mekanism:energy_tablet",
+      "mekanism_extras:absolute_induction_cell",
+      "mekanism_extras:supreme_energy_cube"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_induction_cell",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_induction_cell",
+      "cx_w_mekanism_energy_tablet"
+     ],
+     "icon": "mekanism_extras:supreme_induction_cell"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_sawing_factory",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_sawing_factory",
+     "title": "Craft: Supreme Sawing Factory",
+     "title_it": "Crea: Supreme Sawing Fabbrica",
+     "description": [
+      "Make Supreme Sawing Factory (crafting).",
+      "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Sawing Factory"
+     ],
+     "description_it": [
+      "Crea Supreme Sawing Factory (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Sawing Factory"
+     ],
+     "depth": 29,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:supreme_control_circuit",
+      "minecraft:netherite_ingot",
+      "mekanism_extras:absolute_sawing_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_sawing_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_sawing_factory",
+      "cx_w_mekanism_extras_supreme_control_circuit",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_sawing_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_smelting_factory",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_smelting_factory",
+     "title": "Craft: Supreme Smelting Factory",
+     "title_it": "Crea: Supreme Smelting Fabbrica",
+     "description": [
+      "Make Supreme Smelting Factory (crafting).",
+      "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Smelting Factory"
+     ],
+     "description_it": [
+      "Crea Supreme Smelting Factory (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Smelting Factory"
+     ],
+     "depth": 29,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:supreme_control_circuit",
+      "minecraft:netherite_ingot",
+      "mekanism_extras:absolute_smelting_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_smelting_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_smelting_factory",
+      "cx_w_mekanism_extras_supreme_control_circuit",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_smelting_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_purifying_factory",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_purifying_factory",
+     "title": "Craft: Supreme Purifying Factory",
+     "title_it": "Crea: Supreme Purifying Fabbrica",
+     "description": [
+      "Make Supreme Purifying Factory (crafting).",
+      "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Purifying Factory"
+     ],
+     "description_it": [
+      "Crea Supreme Purifying Factory (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Purifying Factory"
+     ],
+     "depth": 30,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:supreme_control_circuit",
+      "minecraft:netherite_ingot",
+      "mekanism_extras:absolute_purifying_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_purifying_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_purifying_factory",
+      "cx_w_mekanism_extras_supreme_control_circuit",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_purifying_factory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_mekanism_extras_supreme_injecting_factory",
+     "age": 14,
+     "ns": "mekanism_extras",
+     "item": "mekanism_extras:supreme_injecting_factory",
+     "title": "Craft: Supreme Injecting Factory",
+     "title_it": "Crea: Supreme Injecting Fabbrica",
+     "description": [
+      "Make Supreme Injecting Factory (crafting).",
+      "From: Thermonuclear Alloy, Supreme Control Circuit, Netherite Ingot, Absolute Injecting Factory"
+     ],
+     "description_it": [
+      "Crea Supreme Injecting Factory (fabbricazione).",
+      "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Injecting Factory"
+     ],
+     "depth": 31,
+     "ingredients": [
+      "mekanism_extras:alloy_thermonuclear",
+      "mekanism_extras:supreme_control_circuit",
+      "minecraft:netherite_ingot",
+      "mekanism_extras:absolute_injecting_factory"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mekanism_extras:supreme_injecting_factory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_mekanism_extras_absolute_injecting_factory",
+      "cx_w_mekanism_extras_supreme_control_circuit",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "mekanism_extras:supreme_injecting_factory"
     }
    ]
   },
@@ -5694,6 +5600,150 @@
       "cx_a14_resources_0_entry"
      ],
      "icon": "rftoolsbase:dimensionalshard"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_mysticalagradditions_insanium_gemstone",
+     "age": 14,
+     "ns": "mysticalagradditions",
+     "item": "mysticalagradditions:insanium_gemstone",
+     "title": "Gather: Insanium Gemstone",
+     "title_it": "Raccogli: Gemma di Insanium",
+     "description": [
+      "Collect 4 Insanium Gemstone.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 4 Insanium Gemstone.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagradditions:insanium_gemstone",
+       "count": 4
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 33
+      }
+     ],
+     "depends_on": [
+      "cx_a14_resources_0_entry"
+     ],
+     "icon": "mysticalagradditions:insanium_gemstone"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_mysticalagradditions_insanium_ingot",
+     "age": 14,
+     "ns": "mysticalagradditions",
+     "item": "mysticalagradditions:insanium_ingot",
+     "title": "Gather: Insanium Ingot",
+     "title_it": "Raccogli: Insanium Lingotto",
+     "description": [
+      "Collect 8 Insanium Ingot.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Insanium Ingot.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagradditions:insanium_ingot",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 33
+      }
+     ],
+     "depends_on": [
+      "cx_a14_resources_0_entry"
+     ],
+     "icon": "mysticalagradditions:insanium_ingot"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_mysticalagriculture_awakened_supremium_gemstone",
+     "age": 14,
+     "ns": "mysticalagriculture",
+     "item": "mysticalagriculture:awakened_supremium_gemstone",
+     "title": "Gather: Awakened Supremium Gemstone",
+     "title_it": "Raccogli: Awakened Supremium Gemma",
+     "description": [
+      "Collect 4 Awakened Supremium Gemstone.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 4 Awakened Supremium Gemstone.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagriculture:awakened_supremium_gemstone",
+       "count": 4
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 33
+      }
+     ],
+     "depends_on": [
+      "cx_a14_resources_0_entry"
+     ],
+     "icon": "mysticalagriculture:awakened_supremium_gemstone"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_mysticalagriculture_awakened_supremium_ingot",
+     "age": 14,
+     "ns": "mysticalagriculture",
+     "item": "mysticalagriculture:awakened_supremium_ingot",
+     "title": "Gather: Awakened Supremium Ingot",
+     "title_it": "Raccogli: Awakened Supremium Lingotto",
+     "description": [
+      "Collect 8 Awakened Supremium Ingot.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Awakened Supremium Ingot.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "mysticalagriculture:awakened_supremium_ingot",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 33
+      }
+     ],
+     "depends_on": [
+      "cx_a14_resources_0_entry"
+     ],
+     "icon": "mysticalagriculture:awakened_supremium_ingot"
     }
    ]
   },

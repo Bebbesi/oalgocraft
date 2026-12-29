@@ -966,7 +966,7 @@ class Handler(BaseHTTPRequestHandler):
                 continue
             filtered.append((name, size, etag))
         listing_hash = hashlib.sha256(
-            "".join(f"{n.lower()}|{s}|{e}\n" for n, s, e in sorted(filtered, key=lambda x: x[0].lower())).encode("utf-8")
+            "".join(f"{n}|{s}|{e}\n" for n, s, e in sorted(filtered, key=lambda x: (x[0].lower(), x[0]))).encode("utf-8")
         ).hexdigest()[:32]
         listing_etag = f'"{listing_hash}"'
         if self._etag_matches(self.headers.get("If-None-Match", ""), listing_etag):
@@ -1183,7 +1183,7 @@ class Handler(BaseHTTPRequestHandler):
         s = self.require_admin()
         if s is None:
             return
-        query = parse_qs(self.path.split("?", 1)[1]) if "?" in self.path else {}
+        query = parse_qs(self.path.split("?", 1)[1], max_num_fields=20) if "?" in self.path else {}
         messages = {"play_on": "Play is on. Players can start the game again.",
                     "play_off": "Play is off. Launchers show your message and keep Play grayed out.",
                     "saved": "Admin login saved.", "added": "Added to the whitelist.", "removed": "Removed from the whitelist.",
@@ -1523,7 +1523,7 @@ Create API token, permission <b>Object Read &amp; Write</b>, limited to this buc
         s = self.require_admin()
         if s is None:
             return
-        query = parse_qs(self.path.split("?", 1)[1]) if "?" in self.path else {}
+        query = parse_qs(self.path.split("?", 1)[1], max_num_fields=20) if "?" in self.path else {}
         key = self.file_key_from(query.get("key", [""])[0])
         if key is None:
             return self.redirect("/admin/files")

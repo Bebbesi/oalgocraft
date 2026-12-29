@@ -138,7 +138,7 @@ def run_checks(root: str = ROOT, strict: bool = False) -> tuple[list[str], list[
                 shader_props = fh.read()
             bool_defines = set(re.findall(r"^(?://\s*)?#define\s+([A-Za-z_][A-Za-z0-9_]*)\s*$", shader_settings, re.M))
             shader_src = "\n".join(
-                open(p, encoding="utf-8", errors="ignore").read()
+                Path(p).read_text(encoding="utf-8", errors="ignore")
                 for p in files("shaders/**/*.glsl", "shaders/**/*.fsh", "shaders/**/*.vsh",
                                "shaders/**/*.csh", "shaders/**/*.gsh")
             )

@@ -14316,48 +14316,6 @@
     },
     {
      "kind": "workshop",
-     "key": "cx_w_ars_additions_warp_index",
-     "age": 7,
-     "ns": "ars_additions",
-     "item": "ars_additions:warp_index",
-     "title": "Craft: Warp Index",
-     "title_it": "Crea: Warp Index",
-     "description": [
-      "Make Warp Index (enchanting apparatus).",
-      "From: Mundane Belt, Enchanter's Eye, Scry Crystal, Starbuncle Charm, Bookwyrm Charm"
-     ],
-     "description_it": [
-      "Crea Warp Index (apparato di incantamento).",
-      "Ingredienti: Cintura mondana, L'occhio dell'incantatore, Cristallo profetico, Fascino Starbuncle, Fascino dei Librai"
-     ],
-     "depth": 7,
-     "ingredients": [
-      "ars_nouveau:mundane_belt",
-      "ars_nouveau:enchanters_eye",
-      "ars_nouveau:starbuncle_charm",
-      "ars_nouveau:bookwyrm_charm"
-     ],
-     "tasks": [
-      {
-       "type": "item",
-       "item": "ars_additions:warp_index",
-       "count": 1
-      }
-     ],
-     "rewards": [
-      {
-       "type": "xp",
-       "amount": 18
-      }
-     ],
-     "depends_on": [
-      "cx_w_ars_nouveau_enchanters_eye",
-      "cx_w_ars_nouveau_starbuncle_charm"
-     ],
-     "icon": "ars_additions:warp_index"
-    },
-    {
-     "kind": "workshop",
      "key": "cx_w_ars_additions_fire_resistance_charm",
      "age": 7,
      "ns": "ars_additions",

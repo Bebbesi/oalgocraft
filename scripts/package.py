@@ -61,6 +61,49 @@ RUNTIME_STATE = ("config/jei/world/", "config/ars_nouveau/search_index/", "confi
                  "config/spark/tmp/", "config/spark/tmp-client/", "config/sodium-fingerprint.json",
                  "config/armoroftheages_patrons_cache.json", "config/voicespells/stats.dat")
 
+# Known client-only JAR filename prefixes (matched case-insensitively).
+# Kept in sync with the 12 R2 client-only JARs excluded from dedicated servers plus CrashAssistant
+# (marked server_side="unsupported" in both scripts/modlist.lock.json and port/modlist.26.4.lock.json)
+# and individual unmerged Modrinth JAR prefixes.
+CLIENT_ONLY_PREFIXES = (
+    "oalgocraft-client",
+    "oalgoneuraltex",
+    "_oalgomind",
+    "iris-neoforge",
+    "sodium-suite",
+    "sodium-neoforge",
+    "sodium-extra",
+    "reeses-sodium-options",
+    "reeses_sodium_options",
+    "moreculling",
+    "tr7zw-suite",
+    "entityculling",
+    "notenoughanimations",
+    "skinlayers3d",
+    "etf-emf-suite",
+    "entity_texture_features",
+    "entity_model_features",
+    "fancymenu-suite",
+    "fancymenu",
+    "ambientsounds-suite",
+    "ambientsounds_",
+    "clientqol-suite",
+    "inventoryprofilesnext",
+    "libipn",
+    "crashassistant",
+)
+
+
+def is_client_only_jar(filename: str) -> bool:
+    return Path(filename).name.lower().startswith(CLIENT_ONLY_PREFIXES)
+
+
+def is_server_jar(filename: str, locked: dict[str, dict] | None = None) -> bool:
+    if is_client_only_jar(filename):
+        return False
+    m = (locked or {}).get(Path(filename).name)
+    return m is None or m.get("server_side") != "unsupported"
+
 
 def add_tree(archive: zipfile.ZipFile, source_dir: Path, archive_dir: str) -> int:
     count = 0
@@ -137,10 +180,7 @@ def main() -> int:
         parser.error("mods/ is missing locked jars (run fetch_mods.py download): " + ", ".join(missing[:10]))
 
     def server_side(jar: Path) -> bool:
-        if jar.name.startswith(("oalgocraft-client", "oalgoneuraltex", "iris-neoforge")):
-            return False
-        m = locked.get(jar.name)
-        return m is None or m.get("server_side") != "unsupported"
+        return is_server_jar(jar.name, locked)
 
     outdir.mkdir(parents=True, exist_ok=True)
     for kind, jars in (("client", mod_jars), ("server", [j for j in mod_jars if server_side(j)])):

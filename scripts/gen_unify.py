@@ -217,7 +217,7 @@ def load(root: Path = REG):
         exact_items = set(exact_map) | exempt_set
         item_tag_min = {}
         for t, age in tag_ages.items():
-            for item in tags.get(t, []):
+            for item in tags.get(t.lstrip("#"), []):
                 if item not in exact_items and item in ages:
                     prev = item_tag_min.get(item)
                     if prev is None or age < prev:

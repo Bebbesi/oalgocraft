@@ -50,7 +50,12 @@ from jvm_flags import (  # noqa: E402
     server_args,
     version_args,
 )
-from package import RUNTIME_STATE, SERVER_PROPERTIES  # noqa: E402
+from package import (  # noqa: E402
+    CLIENT_ONLY_PREFIXES,
+    RUNTIME_STATE,
+    SERVER_PROPERTIES,
+    is_client_only_jar,
+)
 
 LOCK = ROOT / "scripts" / "modlist.lock.json"
 PLATFORM = ROOT / "scripts" / "platform.json"   # the Minecraft/NeoForge/Java to install
@@ -64,38 +69,6 @@ JVM_HEADER = "# Managed by the OalgoCraft server loader (scripts/server_loader.p
 UA = {"User-Agent": "oalgocraft-server-loader/1.0"}
 EULA_URL = "https://aka.ms/MinecraftEULA"
 IS_WINDOWS = os.name == "nt"
-
-# Known client-only JAR filename prefixes (matched case-insensitively).
-# Kept in sync with the 12 R2 client-only JARs excluded from dedicated servers plus CrashAssistant
-# (marked server_side="unsupported" in both scripts/modlist.lock.json and port/modlist.26.4.lock.json)
-# and individual unmerged Modrinth JAR prefixes.
-CLIENT_ONLY_PREFIXES = (
-    "oalgocraft-client",
-    "oalgoneuraltex",
-    "_oalgomind",
-    "iris-neoforge",
-    "sodium-suite",
-    "sodium-neoforge",
-    "sodium-extra",
-    "reeses-sodium-options",
-    "reeses_sodium_options",
-    "moreculling",
-    "tr7zw-suite",
-    "entityculling",
-    "notenoughanimations",
-    "skinlayers3d",
-    "etf-emf-suite",
-    "entity_texture_features",
-    "entity_model_features",
-    "fancymenu-suite",
-    "fancymenu",
-    "ambientsounds-suite",
-    "ambientsounds_",
-    "clientqol-suite",
-    "inventoryprofilesnext",
-    "libipn",
-    "crashassistant",
-)
 
 # Dual-declared suites whose mixins/features are client-facing with zero reverse mod dependencies.
 # Not hard-excluded to avoid breaking custom configs, but surfaced as hygiene advisories if present.
@@ -205,11 +178,6 @@ def _validate_url(url: str) -> str:
     if parsed.scheme not in ("https", "http") or not parsed.netloc:
         raise RuntimeError(f"refusing unsupported download URL: {url!r}")
     return url
-
-
-def is_client_only_jar(filename: str) -> bool:
-    name = Path(filename).name.lower()
-    return name.startswith(CLIENT_ONLY_PREFIXES)
 
 
 def is_client_advisory_jar(filename: str) -> bool:
