@@ -1806,7 +1806,17 @@ public sealed class MainForm : Form
 
     private async Task RunSparkCommandAsync(string command, string kind, bool pollLogForUrl)
     {
-        if (!await _sparkCommandGate.WaitAsync(0))
+        if (IsDisposed) return;
+        bool acquired;
+        try
+        {
+            acquired = await _sparkCommandGate.WaitAsync(0);
+        }
+        catch (ObjectDisposedException)
+        {
+            return;
+        }
+        if (!acquired)
         {
             SetSparkStatus("Comando Spark già in corso — attendi il completamento…", Warning);
             return;
@@ -1832,9 +1842,10 @@ public sealed class MainForm : Form
                     _server.SendCommand(command);
                     var maxWaitMs = pollLogForUrl ? 8000 : 2500;
                     var sw = Stopwatch.StartNew();
-                    while (sw.ElapsedMilliseconds < maxWaitMs)
+                    while (sw.ElapsedMilliseconds < maxWaitMs && !IsDisposed)
                     {
                         await Task.Delay(100);
+                        if (IsDisposed) break;
                         int count;
                         long lastTicks;
                         string? foundUrl = null;
@@ -1896,9 +1907,10 @@ public sealed class MainForm : Form
                     var sw = Stopwatch.StartNew();
                     var lastCount = 0;
                     var quietMs = 0;
-                    while (sw.ElapsedMilliseconds < maxWaitMs)
+                    while (sw.ElapsedMilliseconds < maxWaitMs && !IsDisposed)
                     {
                         await Task.Delay(150);
+                        if (IsDisposed) break;
                         var delta = SparkService.ReadLogDelta(serverDir, startOffset);
                         var sparkLines = delta
                             .Where(SparkService.IsSparkConsoleLine)
@@ -1985,7 +1997,8 @@ public sealed class MainForm : Form
         }
         finally
         {
-            _sparkCommandGate.Release();
+            try { _sparkCommandGate.Release(); }
+            catch (ObjectDisposedException) { }
         }
     }
 
