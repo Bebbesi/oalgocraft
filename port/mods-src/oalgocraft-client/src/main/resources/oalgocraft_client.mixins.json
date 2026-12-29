@@ -104,7 +104,8 @@
     "PotatoParticleEngineMixin",
     "PotatoVeilBloomMixin",
     "ZombieCreateEngineerModelMixin",
-    "VillagerCreateEngineerModelMixin"
+    "VillagerCreateEngineerModelMixin",
+    "PillagerEngineerModelMixin"
   ],
   "injectors": {
     "defaultRequire": 1

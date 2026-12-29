@@ -78,7 +78,8 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.client.mixin.RefinedStorageTooltipsMixin");
     private static final Set<String> CREATE_ENGINEER_MODEL_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.ZombieCreateEngineerModelMixin",
-            "com.oalgocraft.client.mixin.VillagerCreateEngineerModelMixin");
+            "com.oalgocraft.client.mixin.VillagerCreateEngineerModelMixin",
+            "com.oalgocraft.client.mixin.PillagerEngineerModelMixin");
 
     @Override
     public void onLoad(String mixinPackage) {}
