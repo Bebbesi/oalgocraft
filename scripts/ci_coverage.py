@@ -570,9 +570,27 @@ RULES = [
         for mod in MODS_26_4_CI
         for ext in ("java", "gradle")
     ],
+    *[
+        (f"port/mods-src/{mod}/gradle/wrapper/gradle-wrapper.properties",
+         both(check_properties, in_workflow(f"port/mods-src/{mod}", "gradle :jar :test")))
+        for mod in MODS_26_4_CI
+    ],
+    # Java/Gradle files outside CI's Gradle jobs (external/local jars, playtest harness, docs templates):
+    # validate text/properties directly instead of falsely matching the 1.21.1 modsrc/ `gradle build` step.
+    ("port/mods-src/fastworkbench/*.java", check_text),  # needs external Placebo-Suite-26.4.jar
+    ("port/mods-src/fastworkbench/*.gradle", check_text),
+    ("port/mods-src/oalgocraft-port-compat/*.java", check_text),  # references local jar paths
+    ("port/mods-src/oalgocraft-port-compat/*.gradle", check_text),
+    ("port/mods-src/oalgocraft-port-compat/gradle/wrapper/gradle-wrapper.properties", check_properties),
+    ("port/tools/playtest-mod/*.java", check_text),
+    ("port/tools/playtest-mod/*.gradle", check_text),
+    ("port/tools/GuiTextAlpha.java", check_text),
+    ("port/docs/create-aeronautics-addons/TEMPLATE_BUILD_26_4.gradle", check_text),
+    ("port/platform/client-harness/*.gradle", check_text),
+    ("port/platform/client-harness/gradle/wrapper/gradle-wrapper.properties", check_properties),
     ("*.java", in_workflow("gradle build")),
     ("*.gradle", in_workflow("gradle build")),
-    ("*/gradle-wrapper.properties", in_workflow("gradle build")),
+    ("*/gradle-wrapper.properties", both(check_properties, in_workflow("gradle build"))),
     ("*.cs", in_workflow("dotnet build launcher/", "dotnet build serverlauncher/")),
     ("*.csproj", check_xml),
     ("*.xaml", check_xml),

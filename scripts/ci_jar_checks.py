@@ -3,6 +3,7 @@
 
 - check_deps.py: no mandatory dependency is missing.
 - check_bridge_recipes.py: every bridge recipe names fluids and chemicals that exist in the jars.
+- check_ore_tags.py: no ores_in_ground stone/deepslate conflicts across the mod jars and KubeJS data.
 """
 import os, subprocess, sys
 

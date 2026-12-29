@@ -2540,48 +2540,6 @@
       ]
     },
     {
-      "script": "patch_swarm_p3t_suite_access_transformers_26_4.py",
-      "jars": [
-        "Create-Suite-26.4.jar"
-      ],
-      "check": [
-        "--check",
-        "{mods}/Create-Suite-26.4.jar"
-      ],
-      "apply": [
-        "--apply",
-        "{mods}/Create-Suite-26.4.jar"
-      ]
-    },
-    {
-      "script": "patch_swarm_p3t_suite_access_transformers_26_4.py",
-      "jars": [
-        "Mekanism-Suite-26.4.jar"
-      ],
-      "check": [
-        "--check",
-        "{mods}/Mekanism-Suite-26.4.jar"
-      ],
-      "apply": [
-        "--apply",
-        "{mods}/Mekanism-Suite-26.4.jar"
-      ]
-    },
-    {
-      "script": "patch_swarm_p3t_suite_access_transformers_26_4.py",
-      "jars": [
-        "Worldgen-Suite-26.4.jar"
-      ],
-      "check": [
-        "--check",
-        "{mods}/Worldgen-Suite-26.4.jar"
-      ],
-      "apply": [
-        "--apply",
-        "{mods}/Worldgen-Suite-26.4.jar"
-      ]
-    },
-    {
       "script": "patch_swarm_p3t_ie_fluid_bucket_wrapper_26_4.py",
       "jars": [
         "ImmersiveEngineering-Suite-26.4.jar"
@@ -4641,23 +4599,6 @@
     {
       "script": "patch_swarm_v21_startup_moonlight_balm_ars_26_4.py",
       "jars": [
-        "ArsNouveau-Suite-26.4.jar"
-      ],
-      "check": [
-        "--check",
-        "--target",
-        "auto",
-        "{mods}/ArsNouveau-Suite-26.4.jar"
-      ],
-      "apply": [
-        "--target",
-        "auto",
-        "{mods}/ArsNouveau-Suite-26.4.jar"
-      ]
-    },
-    {
-      "script": "patch_swarm_v21_startup_moonlight_balm_ars_26_4.py",
-      "jars": [
         "Supplementaries-Suite-26.4.jar"
       ],
       "check": [
@@ -6414,24 +6355,6 @@
     {
       "script": "patch_swarm_v23_jei_timer_bookshelf_26_4.py",
       "jars": [
-        "Darkhax-Suite-26.4.jar"
-      ],
-      "check": [
-        "--check",
-        "--target",
-        "auto",
-        "{mods}/Darkhax-Suite-26.4.jar"
-      ],
-      "apply": [
-        "--apply",
-        "--target",
-        "auto",
-        "{mods}/Darkhax-Suite-26.4.jar"
-      ]
-    },
-    {
-      "script": "patch_swarm_v23_jei_timer_bookshelf_26_4.py",
-      "jars": [
         "JEI-Suite-26.4.jar"
       ],
       "check": [
@@ -6527,24 +6450,6 @@
         "--apply",
         "--jar",
         "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
-      ]
-    },
-    {
-      "script": "patch_swarm_v23_perf_phase1_boot_tf_ssn_26_4.py",
-      "jars": [
-        "StorageNetwork-Suite-26.4.jar"
-      ],
-      "check": [
-        "--check",
-        "--target",
-        "auto",
-        "{mods}/StorageNetwork-Suite-26.4.jar"
-      ],
-      "apply": [
-        "--apply",
-        "--target",
-        "auto",
-        "{mods}/StorageNetwork-Suite-26.4.jar"
       ]
     },
     {
@@ -12935,9 +12840,48 @@
         "the_bumblezone-26.4.jar"
       ],
       "check": [
-        "--check"
+        "--check",
+        "{mods}/Abnormals-Suite-26.4.jar",
+        "{mods}/AdAstra-Suite-26.4.jar",
+        "{mods}/Aether-Suite-26.4.jar",
+        "{mods}/ArsNouveau-Suite-26.4.jar",
+        "{mods}/Cataclysm-Suite-26.4.jar",
+        "{mods}/Create-Suite-26.4.jar",
+        "{mods}/IceAndFire-Suite-26.4.jar",
+        "{mods}/LetsDo-Suite-26.4.jar",
+        "{mods}/Supplementaries-Suite-26.4.jar",
+        "{mods}/Worldgen-Suite-26.4.jar",
+        "{mods}/Yungs-Suite-26.4.jar",
+        "{mods}/arphex-26.4.jar",
+        "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar",
+        "{mods}/eidolon_repraised-26.4.jar",
+        "{mods}/friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "{mods}/goety-3.2.3.jar",
+        "{mods}/hexerei-26.4.jar",
+        "{mods}/macabre-26.4.jar",
+        "{mods}/the_bumblezone-26.4.jar"
       ],
-      "apply": []
+      "apply": [
+        "{mods}/Abnormals-Suite-26.4.jar",
+        "{mods}/AdAstra-Suite-26.4.jar",
+        "{mods}/Aether-Suite-26.4.jar",
+        "{mods}/ArsNouveau-Suite-26.4.jar",
+        "{mods}/Cataclysm-Suite-26.4.jar",
+        "{mods}/Create-Suite-26.4.jar",
+        "{mods}/IceAndFire-Suite-26.4.jar",
+        "{mods}/LetsDo-Suite-26.4.jar",
+        "{mods}/Supplementaries-Suite-26.4.jar",
+        "{mods}/Worldgen-Suite-26.4.jar",
+        "{mods}/Yungs-Suite-26.4.jar",
+        "{mods}/arphex-26.4.jar",
+        "{mods}/deeperdarker-neoforge-26.4-1.4.1.jar",
+        "{mods}/eidolon_repraised-26.4.jar",
+        "{mods}/friendsandfoes-neoforge-5.0.7+mc26.4.jar",
+        "{mods}/goety-3.2.3.jar",
+        "{mods}/hexerei-26.4.jar",
+        "{mods}/macabre-26.4.jar",
+        "{mods}/the_bumblezone-26.4.jar"
+      ]
     },
     {
       "script": "patch_w4_post_sophisticated_recipe_null_level_26_4.py",
@@ -13524,22 +13468,6 @@
         "--apply",
         "{mods}/Worldgen-Suite-26.4.jar",
         "{mods}/CC-Suite-26.4.jar"
-      ]
-    },
-    {
-      "script": "patch_cpm_versioncheck_26_4.py",
-      "jars": [
-        "CustomPlayerModels-26.4-0.6.28c.jar"
-      ],
-      "check": [
-        "--check",
-        "--jar",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"
-      ],
-      "apply": [
-        "--apply",
-        "--jar",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"
       ]
     },
     {
@@ -14312,19 +14240,16 @@
     {
       "script": "patch_xhbh_render_vulkan_26_4.py",
       "jars": [
-        "CustomPlayerModels-26.4-0.6.28c.jar",
         "Create-Suite-26.4.jar",
         "iris-neoforge-1.12.5+mc26.4.1.jar"
       ],
       "check": [
         "--check",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
         "{mods}/Create-Suite-26.4.jar",
         "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
       ],
       "apply": [
         "--apply",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
         "{mods}/Create-Suite-26.4.jar",
         "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar"
       ]
@@ -15126,7 +15051,6 @@
       "jars": [
         "AmbientSounds-Suite-26.4.jar",
         "CrashAssistant-neoforge-26.4-1.11.15.jar",
-        "CustomPlayerModels-26.4-0.6.28c.jar",
         "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
         "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
         "ETF-EMF-Suite-26.4.jar",
@@ -15156,7 +15080,6 @@
         "--check",
         "{mods}/AmbientSounds-Suite-26.4.jar",
         "{mods}/CrashAssistant-neoforge-26.4-1.11.15.jar",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
         "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
         "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
         "{mods}/ETF-EMF-Suite-26.4.jar",
@@ -15186,7 +15109,6 @@
         "--apply",
         "{mods}/AmbientSounds-Suite-26.4.jar",
         "{mods}/CrashAssistant-neoforge-26.4-1.11.15.jar",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar",
         "{mods}/DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
         "{mods}/DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
         "{mods}/ETF-EMF-Suite-26.4.jar",
@@ -15211,20 +15133,6 @@
         "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar",
         "{mods}/servercore-neoforge-1.6.0+26.4.jar",
         "{mods}/spark-1.10.201-neoforge.jar"
-      ]
-    },
-    {
-      "script": "patch_cpm_vbuffers_null_26_4.py",
-      "jars": [
-        "CustomPlayerModels-26.4-0.6.28c.jar"
-      ],
-      "check": [
-        "--check",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"
-      ],
-      "apply": [
-        "--apply",
-        "{mods}/CustomPlayerModels-26.4-0.6.28c.jar"
       ]
     },
     {
@@ -16185,6 +16093,8 @@
     }
   ],
   "old": [
+    "patch_cpm_vbuffers_null_26_4.py",
+    "patch_cpm_versioncheck_26_4.py",
     "patch_food_decor_26_4.py",
     "patch_libs_26_4.py",
     "patch_lithostitched_mnbs_null_26_4.py",

@@ -5,7 +5,8 @@
   python scripts/agents.py brief <block>          launch prompt for an agent on that block
   python scripts/agents.py claim <block> [task]   lock the block and create its worktree
   python scripts/agents.py test [block] [--local] run the block's tests
-  python scripts/agents.py pr                     check, test, push and open a draft PR
+  python scripts/agents.py pr [--draft]           check, test, push and open a PR (ready by default; --draft for WIP/blocked)
+  python scripts/agents.py ready                  check, test and mark the branch's open PR ready for review
   python scripts/agents.py release <block>        remove the lock after the PR was merged
   python scripts/agents.py validate | owner <path>... | check-scope --base <ref> | changelog
 
@@ -237,7 +238,10 @@ def brief_text(cfg, block_id):
     return (f"You are the agent for block '{block_id}' of this repository. Goal of the block: {b['goal']}\n"
             f"First read CONTRIBUTING.md completely and follow it. Then run `python scripts/agents.py status`, "
             f"claim your block with `python scripts/agents.py claim {block_id}`, work only in the worktree it prints, "
-            f"and finish with `python scripts/agents.py pr`. If no task is ready, look for bugs, security problems or "
+            f"and finish with `python scripts/agents.py pr` (opens a ready-for-review PR by default once checks pass, "
+            f"or promotes an existing draft; pass `--draft` only for WIP/incomplete work, and `blocked` tasks are kept "
+            f"draft automatically). To mark an existing draft PR ready after checks pass, run "
+            f"`python scripts/agents.py ready`. If no task is ready, look for bugs, security problems or "
             f"debt inside your block and add a task file for what you find. Never merge a pull request.")
 
 
@@ -322,8 +326,7 @@ def cmd_test(cfg, a):
         print("local tests not run (need game data, `test --local`): " + "; ".join(manual))
 
 
-def cmd_pr(cfg, a):
-    block_id, branch = current_block()
+def verify_branch(cfg, block_id, branch, test_failure_msg="tests failed, no pull request", block_if_blocked=False):
     if git("status", "--porcelain").strip():
         raise Fail("commit your changes first (git status is not clean)")
     fetch()
@@ -335,11 +338,20 @@ def cmd_pr(cfg, a):
         raise Fail("nothing to propose")
     if not any(f.startswith("documentation/changelog.d/") for f in changed):
         raise Fail("add a changelog fragment: documentation/changelog.d/<task-id>.md")
-    results = run_tests(cfg, block_id)
-    if not all(ok for _, ok in results):
-        raise Fail("tests failed, no pull request")
     task_id = claim_task_id("origin/main") or f"{block_id}-review"
     task = read_tasks().get(task_id, {})
+    if block_if_blocked and task.get("status") == "blocked":
+        raise Fail(f"task '{task_id}' is blocked; cannot mark pull request ready")
+    results = run_tests(cfg, block_id)
+    if not all(ok for _, ok in results):
+        raise Fail(test_failure_msg)
+    return changed, results, task_id, task
+
+
+def cmd_pr(cfg, a):
+    block_id, branch = current_block()
+    changed, results, task_id, task = verify_branch(cfg, block_id, branch)
+    is_draft = a.draft or task.get("status") == "blocked"
     outside = [f for f in changed if owner(cfg, f) not in (block_id, None) and not f.startswith(TASKS)
                and not any(matches(f, p) for p in cfg["shared"])]
     body = "\n".join(
@@ -352,11 +364,36 @@ def cmd_pr(cfg, a):
     git("push", "--quiet", "-u", "origin", branch)
     prs = open_prs()
     if prs and branch in prs:
-        print(f"updated {prs[branch]['url']}")
+        pr = prs[branch]
+        if pr.get("isDraft") and not is_draft:
+            run(["gh", "pr", "ready", pr["url"]])
+            print(f"ready {pr['url']}")
+        else:
+            print(f"updated {pr['url']}")
         return
     title = f"[{block_id}] {task.get('title', task_id)}"
-    print(run(["gh", "pr", "create", "--draft", "--base", "main", "--head", branch, "--title", title,
-               "--body", body]).stdout.strip())
+    cmd = ["gh", "pr", "create"]
+    if is_draft:
+        cmd.append("--draft")
+    cmd += ["--base", "main", "--head", branch, "--title", title, "--body", body]
+    print(run(cmd).stdout.strip())
+
+
+def cmd_ready(cfg, a):
+    block_id, branch = current_block()
+    verify_branch(cfg, block_id, branch, test_failure_msg="tests failed, cannot mark pull request ready",
+                  block_if_blocked=True)
+    prs = open_prs()
+    if prs is None:
+        raise Fail("gh is not available or failed to list pull requests")
+    if branch not in prs:
+        raise Fail(f"no open pull request for branch '{branch}'")
+    pr = prs[branch]
+    if not pr.get("isDraft"):
+        print(f"already ready {pr['url']}")
+        return
+    run(["gh", "pr", "ready", pr["url"]])
+    print(f"ready {pr['url']}")
 
 
 def cmd_release(cfg, a):
@@ -412,13 +449,16 @@ def main(argv=None):
     c = sub.add_parser("check-scope")
     c.add_argument("--base", default="origin/main")
     c.add_argument("--branch")
-    sub.add_parser("pr")
+    c = sub.add_parser("pr", help="check, test, push and open a PR (ready by default; --draft for WIP/blocked)")
+    c.add_argument("--draft", action="store_true", help="open or keep the PR as a draft (WIP or incomplete work)")
+    sub.add_parser("ready", help="check, test and mark the branch's open PR ready for review")
     c = sub.add_parser("release")
     c.add_argument("block")
     c.add_argument("--abandon", action="store_true", help="drop an unmerged claim (a human decision)")
     sub.add_parser("changelog")
     a = ap.parse_args(argv)
-    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     try:
         cfg = load_config(a.config)
         if a.cmd == "validate":

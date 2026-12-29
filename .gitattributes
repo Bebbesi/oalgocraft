@@ -1,5 +1,6 @@
 # Shell scripts must keep LF (sh breaks on CRLF), batch files CRLF.
 *.sh text eol=lf
+*.service text eol=lf
 gradlew text eol=lf
 *.bat text eol=crlf
 *.cmd text eol=crlf

@@ -16,6 +16,7 @@ jobs:
   agents:
     name: Agent registry and scope
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -47,6 +48,7 @@ jobs:
   checks:
     name: Pack file checks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
         with:
@@ -63,7 +65,7 @@ jobs:
       - run: python -m unittest discover -s whitelistserver -p test_*.py -v
       - name: Every tracked file has a check (scripts/ci_coverage.py)
         run: python scripts/ci_coverage.py --list
-      - name: JavaScript parses (KubeJS and website)
+      - name: JavaScript parses (KubeJS, website, and OalgoMind console)
         run: git ls-files -z '*.js' | xargs -0 -r -n1 node --check
       - name: Shell scripts parse
         run: git ls-files -z '*.sh' '*/gradlew' | xargs -0 -r -n1 bash -n
@@ -71,6 +73,7 @@ jobs:
   content:
     name: Content validators (registry snapshot)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -94,6 +97,11 @@ jobs:
       - run: python scripts/structure_ages.py
       - run: python scripts/check_gear.py
       - run: python scripts/gen_unify.py --check
+      - uses: actions/cache@v6
+        with:
+          path: _build/cache
+          key: vanilla-server-${{ hashFiles('scripts/modlist.lock.json') }}
+          restore-keys: vanilla-server-
       - name: Custom dimensions against the vanilla 1.21.1 reports
         run: |
           python scripts/vanilla_reports.py
@@ -104,6 +112,7 @@ jobs:
   jars:
     name: Checks on the mod jars
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v7
         with:
@@ -123,6 +132,7 @@ jobs:
   mods:
     name: Build oalgocraft-core and oalgocraft-client
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -151,6 +161,8 @@ jobs:
           name: oalgocraft-mods
           path: modsrc/*/build/libs/*.jar
 
+  # fastworkbench needs external Placebo-Suite-26.4.jar and oalgocraft-port-compat uses local jar paths,
+  # so neither builds standalone in CI.
   mods-26-4:
     name: Build and test MC 26.4 mods (Java 25)
     runs-on: ubuntu-latest
@@ -199,6 +211,7 @@ jobs:
   launchers:
     name: Build the launchers
     runs-on: windows-latest
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
         with:
@@ -257,8 +270,6 @@ jobs:
         with:
           name: OalgoCraft-Setup
           path: installer/OalgoCraft-Setup.exe
-      - if: hashFiles('serverlauncher/NeoForgeServerManager.csproj') != ''
-        run: dotnet build serverlauncher/NeoForgeServerManager.csproj -c Release
-      - if: hashFiles('serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj') != ''
-        run: dotnet test serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj -c Release
+      - run: dotnet build serverlauncher/NeoForgeServerManager.csproj -c Release
+      - run: dotnet test serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj -c Release
 

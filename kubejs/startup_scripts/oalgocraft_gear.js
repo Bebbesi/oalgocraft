@@ -1,7 +1,7 @@
 /*
- * OalgoCraft Age gear for KubeJS 2101 / Minecraft 1.21.1.
- * API checked against the installed 2101.7.2-build.381 jar and upstream 2101 sources.
- * 1.21.1 MutableToolTier has no numeric harvest level; drops use incorrect-block tags.
+ * OalgoCraft Age gear for KubeJS 8 / Minecraft 26.4, with KubeJS 2101 / Minecraft 1.21.1 fallback.
+ * Uses MC 26.4 ArmorType/ArmorMaterial/EquipmentAssets/Identifier APIs when available (IS_MODERN_ARMOR),
+ * and falls back to the 2101.7.2-build.381 MutableToolTier / armor_material registry APIs on 1.21.1.
  * gear_spec.json stores the monotonic 0-4 harvest_level and this maps it to vanilla's
  * wooden/stone/iron/diamond/netherite tags. The remaining stats grow each Age.
  */

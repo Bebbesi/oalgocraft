@@ -2,10 +2,10 @@
   "id": "server-launcher-unit-tests",
   "block": "server-launcher",
   "priority": 2,
-  "status": "todo",
+  "status": "done",
   "title": "Unit tests for the server manager services",
   "description": "CI only builds serverlauncher. Add an xUnit project for the logic in serverlauncher/Services (JavaDiscovery, ServerFilesService, OalgoPackService, AppSettings, the probes' parsing) and run `dotnet test` in CI.",
   "depends_on": [],
   "touches": [],
-  "notes": "xUnit project serverlauncher/NeoForgeServerManager.Tests added on bh/bh-infra-3 (36/36 passing locally). Needs tooling block to add `dotnet test serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj -c Release` to .github/workflows/ci.yml and agents/blocks.json."
+  "notes": "Done on origin/main: xUnit project serverlauncher/NeoForgeServerManager.Tests/ (7 test files: AppSettingsTests.cs, JavaDiscoveryAndPlatformTests.cs, OalgoPackAndAotTests.cs, ProbesAndMonitorTests.cs, RconMetricsAndWatchdogTests.cs, ServerFilesServiceTests.cs, WatchdogTests.cs) added in c1fa1483 and updated in 1125e81b, 3cdf70b6, 3be3239f. CI job 'Build the launchers' (.github/workflows/ci.yml:258-259) runs 'dotnet test serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj -c Release' (wired in 1125e81b)."
 }
