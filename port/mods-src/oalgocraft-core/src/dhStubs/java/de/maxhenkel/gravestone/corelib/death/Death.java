@@ -1,6 +1,7 @@
 package de.maxhenkel.gravestone.corelib.death;
 
 import java.util.UUID;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.item.ItemStack;
 
@@ -15,6 +16,14 @@ public class Death {
     }
 
     public String getPlayerName() {
+        return null;
+    }
+
+    public BlockPos getBlockPos() {
+        return null;
+    }
+
+    public String getDimension() {
         return null;
     }
 
