@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexcraft:item/gas_mask_tint_base",
+    "layer1": "latexcraft:item/gas_mask_hardware_overlay"
+  }
+}

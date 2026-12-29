@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "  C",
+    " I ",
+    "R  "
+  ],
+  "key": {
+    "C": "minecraft:copper_ingot",
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:rubber_steel_baton"
+  }
+}

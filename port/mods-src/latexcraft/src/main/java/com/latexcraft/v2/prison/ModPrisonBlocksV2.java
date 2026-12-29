@@ -1,0 +1,385 @@
+package com.latexcraft.v2.prison;
+
+import com.latexcraft.v2.ModIdsV2;
+import java.util.List;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.DoorBlock;
+import net.minecraft.world.level.block.IronBarsBlock;
+import net.minecraft.world.level.block.RotatedPillarBlock;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.properties.BlockSetType;
+import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import net.neoforged.neoforge.registries.DeferredItem;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+/**
+ * Registers all 18 LatexCraft v2.0 Padded Cell, Prison, Containment, Industrial Fortress, Portal
+ * Frame, Leviathan Altar, and Restraint Structural blocks (plus matching {@link BlockItem}s and the
+ * {@link LeviathanAltarBlockEntity} type).
+ *
+ * <p>Hooked into mod initialization by {@code w5-int-registries} via {@link #init()}.
+ */
+public final class ModPrisonBlocksV2 {
+    public static final DeferredRegister.Blocks BLOCKS =
+            DeferredRegister.createBlocks(ModIdsV2.MOD_ID);
+    public static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems(ModIdsV2.MOD_ID);
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ModIdsV2.MOD_ID);
+
+    /** Canonical list of all 18 block IDs owned by this module. */
+    public static final List<String> REGISTERED_BLOCK_IDS = List.of(
+            ModIdsV2.PADDED_CELL_WALL,
+            ModIdsV2.PADDED_CELL_FLOOR,
+            ModIdsV2.PADDED_CELL_DOOR,
+            ModIdsV2.LATEX_PRISON_BARS,
+            ModIdsV2.RUBBER_PRISON_BARS,
+            ModIdsV2.STEEL_PRISON_BARS,
+            ModIdsV2.REINFORCED_PRISON_WALL,
+            ModIdsV2.REINFORCED_PRISON_DOOR,
+            ModIdsV2.CONTAINMENT_GLASS,
+            ModIdsV2.INDUSTRIAL_STEEL_PILLAR,
+            ModIdsV2.INDUSTRIAL_CATWALK,
+            ModIdsV2.CAUTION_TRIM_BLOCK,
+            ModIdsV2.DRAIN_GRATE,
+            ModIdsV2.CELL_LIGHT_STRIP,
+            ModIdsV2.VULCANIZED_PORTAL_FRAME,
+            ModIdsV2.LEVIATHAN_ALTAR,
+            ModIdsV2.RUBBER_CAGE,
+            ModIdsV2.RUBBER_STAKE
+    );
+
+    /** Heavy quiet latch for padded cell security doors (hand-operable, wind-charge resistant). */
+    public static final BlockSetType PADDED_CELL_BLOCK_SET = new BlockSetType(
+            true,
+            false,
+            false,
+            BlockSetType.PressurePlateSensitivity.MOBS,
+            BlockSoundSets.WOOL,
+            SoundEvents.COPPER_DOOR_CLOSE,
+            SoundEvents.COPPER_DOOR_OPEN,
+            SoundEvents.COPPER_TRAPDOOR_CLOSE,
+            SoundEvents.COPPER_TRAPDOOR_OPEN,
+            SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF,
+            SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON,
+            SoundEvents.STONE_BUTTON_CLICK_OFF,
+            SoundEvents.STONE_BUTTON_CLICK_ON
+    );
+
+    /** Armored steel containment door set (hand + redstone operable, blast/wind-charge resistant). */
+    public static final BlockSetType REINFORCED_PRISON_BLOCK_SET = new BlockSetType(
+            true,
+            false,
+            false,
+            BlockSetType.PressurePlateSensitivity.MOBS,
+            BlockSoundSets.NETHERITE_BLOCK,
+            SoundEvents.IRON_DOOR_CLOSE,
+            SoundEvents.IRON_DOOR_OPEN,
+            SoundEvents.IRON_TRAPDOOR_CLOSE,
+            SoundEvents.IRON_TRAPDOOR_OPEN,
+            SoundEvents.METAL_PRESSURE_PLATE_CLICK_OFF,
+            SoundEvents.METAL_PRESSURE_PLATE_CLICK_ON,
+            SoundEvents.STONE_BUTTON_CLICK_OFF,
+            SoundEvents.STONE_BUTTON_CLICK_ON
+    );
+
+    // -------------------------------------------------------------------------
+    // Padded Cell Suite (3)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<PaddedCellWallBlock> PADDED_CELL_WALL = registerBlock(
+            ModIdsV2.PADDED_CELL_WALL,
+            PaddedCellWallBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(2.5F, 18.0F)
+                    .speedFactor(PaddedCellWallBlock.SPEED_FACTOR)
+                    .sound(BlockSoundSets.WOOL)
+    );
+
+    public static final DeferredBlock<PaddedCellFloorBlock> PADDED_CELL_FLOOR = registerBlock(
+            ModIdsV2.PADDED_CELL_FLOOR,
+            PaddedCellFloorBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(2.5F, 18.0F)
+                    .bounceRestitution(PaddedCellFloorBlock.BOUNCE_RESTITUTION)
+                    .sound(BlockSoundSets.WOOL)
+    );
+
+    public static final DeferredBlock<DoorBlock> PADDED_CELL_DOOR = registerBlock(
+            ModIdsV2.PADDED_CELL_DOOR,
+            props -> new DoorBlock(PADDED_CELL_BLOCK_SET, props),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.QUARTZ)
+                    .strength(4.0F, 18.0F)
+                    .noOcclusion()
+                    .pushReaction(PushReaction.POPPED)
+                    .sound(BlockSoundSets.WOOL)
+    );
+
+    // -------------------------------------------------------------------------
+    // Prison Bars Suite (3)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<LatexPrisonBarsBlock> LATEX_PRISON_BARS = registerBlock(
+            ModIdsV2.LATEX_PRISON_BARS,
+            LatexPrisonBarsBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(5.0F, 10.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .sound(BlockSoundSets.METAL)
+    );
+
+    public static final DeferredBlock<IronBarsBlock> RUBBER_PRISON_BARS = registerBlock(
+            ModIdsV2.RUBBER_PRISON_BARS,
+            IronBarsBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_GRAY)
+                    .strength(5.5F, 12.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .sound(BlockSoundSets.COPPER)
+    );
+
+    public static final DeferredBlock<IronBarsBlock> STEEL_PRISON_BARS = registerBlock(
+            ModIdsV2.STEEL_PRISON_BARS,
+            IronBarsBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(10.0F, 24.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .sound(BlockSoundSets.NETHERITE_BLOCK)
+    );
+
+    // -------------------------------------------------------------------------
+    // Fortress & Containment Architecture (8)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<Block> REINFORCED_PRISON_WALL = registerBlock(
+            ModIdsV2.REINFORCED_PRISON_WALL,
+            Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(14.0F, 60.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(BlockSoundSets.NETHERITE_BLOCK)
+    );
+
+    public static final DeferredBlock<DoorBlock> REINFORCED_PRISON_DOOR = registerBlock(
+            ModIdsV2.REINFORCED_PRISON_DOOR,
+            props -> new DoorBlock(REINFORCED_PRISON_BLOCK_SET, props),
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(12.0F, 50.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .pushReaction(PushReaction.POPPED)
+                    .sound(BlockSoundSets.NETHERITE_BLOCK)
+    );
+
+    public static final DeferredBlock<ContainmentGlassBlock> CONTAINMENT_GLASS = registerBlock(
+            ModIdsV2.CONTAINMENT_GLASS,
+            ContainmentGlassBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_LIGHT_BLUE)
+                    .strength(ContainmentGlassBlock.HARDNESS, ContainmentGlassBlock.BLAST_RESISTANCE)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .sound(BlockSoundSets.GLASS)
+                    .isValidSpawn((state, level, pos, entityType) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos, aabb) -> false)
+    );
+
+    public static final DeferredBlock<RotatedPillarBlock> INDUSTRIAL_STEEL_PILLAR = registerBlock(
+            ModIdsV2.INDUSTRIAL_STEEL_PILLAR,
+            RotatedPillarBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(10.0F, 32.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(BlockSoundSets.NETHERITE_BLOCK)
+    );
+
+    public static final DeferredBlock<IndustrialCatwalkBlock> INDUSTRIAL_CATWALK = registerBlock(
+            ModIdsV2.INDUSTRIAL_CATWALK,
+            IndustrialCatwalkBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(6.0F, 16.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .sound(BlockSoundSets.COPPER_GRATE)
+                    .isValidSpawn((state, level, pos, entityType) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos, aabb) -> false)
+    );
+
+    public static final DeferredBlock<Block> CAUTION_TRIM_BLOCK = registerBlock(
+            ModIdsV2.CAUTION_TRIM_BLOCK,
+            Block::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_YELLOW)
+                    .strength(6.0F, 18.0F)
+                    .requiresCorrectToolForDrops()
+                    .sound(BlockSoundSets.STONE)
+    );
+
+    public static final DeferredBlock<DrainGrateBlock> DRAIN_GRATE = registerBlock(
+            ModIdsV2.DRAIN_GRATE,
+            DrainGrateBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(5.0F, 14.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .sound(BlockSoundSets.COPPER_GRATE)
+                    .isRedstoneConductor((state, level, pos) -> false)
+    );
+
+    public static final DeferredBlock<CellLightStripBlock> CELL_LIGHT_STRIP = registerBlock(
+            ModIdsV2.CELL_LIGHT_STRIP,
+            CellLightStripBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_CYAN)
+                    .strength(3.0F, 10.0F)
+                    .noOcclusion()
+                    .lightLevel(state -> CellLightStripBlock.LIGHT_LEVEL)
+                    .sound(BlockSoundSets.GLASS)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos, aabb) -> false)
+    );
+
+    // -------------------------------------------------------------------------
+    // Portal Frame, Boss Altar & Structural Restraint Blocks (4)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredBlock<VulcanizedPortalFrameBlock> VULCANIZED_PORTAL_FRAME = registerBlock(
+            ModIdsV2.VULCANIZED_PORTAL_FRAME,
+            VulcanizedPortalFrameBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(20.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .lightLevel(state -> VulcanizedPortalFrameBlock.SUBTLE_LIGHT_LEVEL)
+                    .sound(BlockSoundSets.NETHERITE_BLOCK)
+    );
+
+    public static final DeferredBlock<LeviathanAltarBlock> LEVIATHAN_ALTAR = registerBlock(
+            ModIdsV2.LEVIATHAN_ALTAR,
+            LeviathanAltarBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(15.0F, 1200.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .lightLevel(state -> state.getValue(LeviathanAltarBlock.ACTIVATED)
+                            ? LeviathanAltarBlock.ACTIVATED_LIGHT_LEVEL
+                            : LeviathanAltarBlock.IDLE_LIGHT_LEVEL)
+                    .sound(BlockSoundSets.NETHERITE_BLOCK)
+    );
+
+    public static final DeferredBlock<RubberCageBlock> RUBBER_CAGE = registerBlock(
+            ModIdsV2.RUBBER_CAGE,
+            RubberCageBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.COLOR_BLACK)
+                    .strength(6.0F, 16.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .sound(BlockSoundSets.NETHERITE_BLOCK)
+                    .isValidSpawn((state, level, pos, entityType) -> false)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos, aabb) -> false)
+    );
+
+    public static final DeferredBlock<RubberStakeBlock> RUBBER_STAKE = registerBlock(
+            ModIdsV2.RUBBER_STAKE,
+            RubberStakeBlock::new,
+            () -> BlockBehaviour.Properties.of()
+                    .mapColor(MapColor.METAL)
+                    .strength(4.0F, 10.0F)
+                    .requiresCorrectToolForDrops()
+                    .noOcclusion()
+                    .sound(BlockSoundSets.METAL)
+                    .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos, aabb) -> false)
+    );
+
+    // -------------------------------------------------------------------------
+    // BlockEntityType (Leviathan Altar)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<LeviathanAltarBlockEntity>> LEVIATHAN_ALTAR_BE =
+            BLOCK_ENTITIES.register(
+                    ModIdsV2.BE_LEVIATHAN_ALTAR,
+                    () -> new BlockEntityType<>(LeviathanAltarBlockEntity::new, LEVIATHAN_ALTAR.get())
+            );
+
+    // -------------------------------------------------------------------------
+    // Matching BlockItems (18)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredItem<BlockItem> PADDED_CELL_WALL_ITEM = registerItem(PADDED_CELL_WALL);
+    public static final DeferredItem<BlockItem> PADDED_CELL_FLOOR_ITEM = registerItem(PADDED_CELL_FLOOR);
+    public static final DeferredItem<BlockItem> PADDED_CELL_DOOR_ITEM = registerItem(PADDED_CELL_DOOR);
+    public static final DeferredItem<BlockItem> LATEX_PRISON_BARS_ITEM = registerItem(LATEX_PRISON_BARS);
+    public static final DeferredItem<BlockItem> RUBBER_PRISON_BARS_ITEM = registerItem(RUBBER_PRISON_BARS);
+    public static final DeferredItem<BlockItem> STEEL_PRISON_BARS_ITEM = registerItem(STEEL_PRISON_BARS);
+    public static final DeferredItem<BlockItem> REINFORCED_PRISON_WALL_ITEM = registerItem(REINFORCED_PRISON_WALL);
+    public static final DeferredItem<BlockItem> REINFORCED_PRISON_DOOR_ITEM = registerItem(REINFORCED_PRISON_DOOR);
+    public static final DeferredItem<BlockItem> CONTAINMENT_GLASS_ITEM = registerItem(CONTAINMENT_GLASS);
+    public static final DeferredItem<BlockItem> INDUSTRIAL_STEEL_PILLAR_ITEM = registerItem(INDUSTRIAL_STEEL_PILLAR);
+    public static final DeferredItem<BlockItem> INDUSTRIAL_CATWALK_ITEM = registerItem(INDUSTRIAL_CATWALK);
+    public static final DeferredItem<BlockItem> CAUTION_TRIM_BLOCK_ITEM = registerItem(CAUTION_TRIM_BLOCK);
+    public static final DeferredItem<BlockItem> DRAIN_GRATE_ITEM = registerItem(DRAIN_GRATE);
+    public static final DeferredItem<BlockItem> CELL_LIGHT_STRIP_ITEM = registerItem(CELL_LIGHT_STRIP);
+    public static final DeferredItem<BlockItem> VULCANIZED_PORTAL_FRAME_ITEM = registerItem(VULCANIZED_PORTAL_FRAME);
+    public static final DeferredItem<BlockItem> LEVIATHAN_ALTAR_ITEM = registerItem(LEVIATHAN_ALTAR);
+    public static final DeferredItem<BlockItem> RUBBER_CAGE_ITEM = registerItem(RUBBER_CAGE);
+    public static final DeferredItem<BlockItem> RUBBER_STAKE_ITEM = registerItem(RUBBER_STAKE);
+
+    private ModPrisonBlocksV2() {}
+
+    private static <B extends Block> DeferredBlock<B> registerBlock(
+            String id,
+            Function<BlockBehaviour.Properties, B> factory,
+            Supplier<BlockBehaviour.Properties> properties
+    ) {
+        return BLOCKS.registerBlock(id, factory, properties);
+    }
+
+    private static DeferredItem<BlockItem> registerItem(DeferredBlock<? extends Block> block) {
+        return ITEMS.registerSimpleBlockItem(block);
+    }
+
+    /** Ensures all 18 blocks, BlockItems, and the Leviathan Altar BlockEntityType are registered. */
+    public static void init() {}
+
+    /** Registers all v2 prison/containment DeferredRegisters on the mod event bus. */
+    public static void register(IEventBus modEventBus) {
+        BLOCKS.register(modEventBus);
+        ITEMS.register(modEventBus);
+        BLOCK_ENTITIES.register(modEventBus);
+    }
+}

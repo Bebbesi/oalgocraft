@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "G G",
+    "IGI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:rubber_steel_grate"
+  },
+  "result": {
+    "id": "latexcraft:drain_grate",
+    "count": 4
+  }
+}

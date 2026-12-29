@@ -1,0 +1,14 @@
+{
+  "layers": {
+    "humanoid": [
+      {
+        "texture": "latexcraft:latex"
+      }
+    ],
+    "humanoid_leggings": [
+      {
+        "texture": "latexcraft:latex"
+      }
+    ]
+  }
+}

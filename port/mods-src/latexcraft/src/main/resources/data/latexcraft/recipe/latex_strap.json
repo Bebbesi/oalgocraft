@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "LSL"
+  ],
+  "key": {
+    "L": "latexcraft:latex_sheet",
+    "S": "latexcraft:steel_ring"
+  },
+  "result": {
+    "id": "latexcraft:latex_strap",
+    "count": 2
+  }
+}

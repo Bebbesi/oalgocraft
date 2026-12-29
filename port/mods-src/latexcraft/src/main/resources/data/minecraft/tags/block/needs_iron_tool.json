@@ -1,0 +1,19 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:vulcanizer",
+    "latexcraft:rubber_steel_block",
+    "latexcraft:rubber_steel_grate",
+    "latexcraft:steel_prison_bars",
+    "latexcraft:reinforced_prison_wall",
+    "latexcraft:reinforced_prison_door",
+    "latexcraft:containment_glass",
+    "latexcraft:industrial_steel_pillar",
+    "latexcraft:industrial_catwalk",
+    "latexcraft:vulcanized_portal_frame",
+    "latexcraft:leviathan_altar",
+    "latexcraft:citadel_slate_block",
+    "latexcraft:obsidian_latex_crystal",
+    "latexcraft:containment_spire_cap"
+  ]
+}

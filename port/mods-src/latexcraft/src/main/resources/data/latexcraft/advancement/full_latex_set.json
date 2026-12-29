@@ -1,0 +1,77 @@
+{
+  "parent": "latexcraft:vulcanizing",
+  "display": {
+    "icon": {
+      "id": "latexcraft:gas_mask"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.full_latex_set.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.full_latex_set.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "mask": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:gas_mask",
+              "latexcraft:tactical_gas_mask"
+            ]
+          }
+        ]
+      }
+    },
+    "chest": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_catsuit_chest"
+          }
+        ]
+      }
+    },
+    "legs": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_catsuit_leggings"
+          }
+        ]
+      }
+    },
+    "feet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:latex_boots",
+              "latexcraft:latex_heels"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mask"
+    ],
+    [
+      "chest"
+    ],
+    [
+      "legs"
+    ],
+    [
+      "feet"
+    ]
+  ]
+}

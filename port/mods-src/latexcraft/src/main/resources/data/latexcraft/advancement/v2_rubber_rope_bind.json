@@ -1,0 +1,34 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:rubber_rope_launcher"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_rubber_rope_bind.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_rubber_rope_bind.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "bound_mob": {
+      "trigger": "minecraft:player_hurt_entity",
+      "conditions": {
+        "damage": {
+          "type": {
+            "direct_entity": {
+              "minecraft:entity_type": "latexcraft:rubber_rope_projectile"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "bound_mob"
+    ]
+  ]
+}

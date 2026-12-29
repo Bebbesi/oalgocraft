@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " SS",
+    " RS",
+    "I  "
+  ],
+  "key": {
+    "S": "latexcraft:latex_strap",
+    "R": "latexcraft:steel_ring",
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:latex_whip"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "AMA",
+    "CFC"
+  ],
+  "key": {
+    "R": "latexcraft:rubber_steel_ingot",
+    "A": "minecraft:amethyst_shard",
+    "M": "latexcraft:gas_mask",
+    "C": "latexcraft:filter_cartridge",
+    "F": "minecraft:glowstone_dust"
+  },
+  "result": {
+    "id": "latexcraft:tactical_gas_mask"
+  }
+}

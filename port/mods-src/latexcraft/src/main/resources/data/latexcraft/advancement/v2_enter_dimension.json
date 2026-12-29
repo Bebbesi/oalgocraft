@@ -1,0 +1,28 @@
+{
+  "parent": "latexcraft:vulcanizing",
+  "display": {
+    "icon": {
+      "id": "latexcraft:vulcanized_portal_frame"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_enter_dimension.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_enter_dimension.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "entered_latex_dimension": {
+      "trigger": "minecraft:changed_dimension",
+      "conditions": {
+        "to": "latexcraft:latex_dimension"
+      }
+    }
+  },
+  "requirements": [
+    [
+      "entered_latex_dimension"
+    ]
+  ]
+}

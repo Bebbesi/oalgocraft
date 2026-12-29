@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "dripping=false,facing=north,fill=0": {
+      "model": "latexcraft:block/latex_tap"
+    },
+    "dripping=true,facing=north,fill=0": {
+      "model": "latexcraft:block/latex_tap_dripping"
+    },
+    "dripping=false,facing=north,fill=1": {
+      "model": "latexcraft:block/latex_tap_filled"
+    },
+    "dripping=true,facing=north,fill=1": {
+      "model": "latexcraft:block/latex_tap_dripping"
+    },
+    "dripping=false,facing=north,fill=2": {
+      "model": "latexcraft:block/latex_tap_filled"
+    },
+    "dripping=true,facing=north,fill=2": {
+      "model": "latexcraft:block/latex_tap_dripping"
+    },
+    "dripping=false,facing=north,fill=3": {
+      "model": "latexcraft:block/latex_tap_filled"
+    },
+    "dripping=true,facing=north,fill=3": {
+      "model": "latexcraft:block/latex_tap_dripping"
+    },
+    "dripping=false,facing=east,fill=0": {
+      "model": "latexcraft:block/latex_tap",
+      "y": 90
+    },
+    "dripping=true,facing=east,fill=0": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 90
+    },
+    "dripping=false,facing=east,fill=1": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 90
+    },
+    "dripping=true,facing=east,fill=1": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 90
+    },
+    "dripping=false,facing=east,fill=2": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 90
+    },
+    "dripping=true,facing=east,fill=2": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 90
+    },
+    "dripping=false,facing=east,fill=3": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 90
+    },
+    "dripping=true,facing=east,fill=3": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 90
+    },
+    "dripping=false,facing=south,fill=0": {
+      "model": "latexcraft:block/latex_tap",
+      "y": 180
+    },
+    "dripping=true,facing=south,fill=0": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 180
+    },
+    "dripping=false,facing=south,fill=1": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 180
+    },
+    "dripping=true,facing=south,fill=1": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 180
+    },
+    "dripping=false,facing=south,fill=2": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 180
+    },
+    "dripping=true,facing=south,fill=2": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 180
+    },
+    "dripping=false,facing=south,fill=3": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 180
+    },
+    "dripping=true,facing=south,fill=3": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 180
+    },
+    "dripping=false,facing=west,fill=0": {
+      "model": "latexcraft:block/latex_tap",
+      "y": 270
+    },
+    "dripping=true,facing=west,fill=0": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 270
+    },
+    "dripping=false,facing=west,fill=1": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 270
+    },
+    "dripping=true,facing=west,fill=1": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 270
+    },
+    "dripping=false,facing=west,fill=2": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 270
+    },
+    "dripping=true,facing=west,fill=2": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 270
+    },
+    "dripping=false,facing=west,fill=3": {
+      "model": "latexcraft:block/latex_tap_filled",
+      "y": 270
+    },
+    "dripping=true,facing=west,fill=3": {
+      "model": "latexcraft:block/latex_tap_dripping",
+      "y": 270
+    }
+  }
+}

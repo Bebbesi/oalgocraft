@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexcraft:item/latex_boots_tint_base",
+    "layer1": "latexcraft:item/latex_boots_hardware_overlay"
+  }
+}

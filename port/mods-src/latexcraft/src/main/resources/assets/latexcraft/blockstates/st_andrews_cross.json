@@ -1,0 +1,244 @@
+{
+  "variants": {
+    "facing=east,half=lower,occupied=false,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=east,half=lower,occupied=false,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=east,half=lower,occupied=false,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=east,half=lower,occupied=false,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=east,half=lower,occupied=true,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=east,half=lower,occupied=true,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=east,half=lower,occupied=true,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=east,half=lower,occupied=true,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=false,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=false,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=false,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=false,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=true,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=true,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=true,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 90
+    },
+    "facing=east,half=upper,occupied=true,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 90
+    },
+    "facing=north,half=lower,occupied=false,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross"
+    },
+    "facing=north,half=lower,occupied=false,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross"
+    },
+    "facing=north,half=lower,occupied=false,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross"
+    },
+    "facing=north,half=lower,occupied=false,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross"
+    },
+    "facing=north,half=lower,occupied=true,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross"
+    },
+    "facing=north,half=lower,occupied=true,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross"
+    },
+    "facing=north,half=lower,occupied=true,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross"
+    },
+    "facing=north,half=lower,occupied=true,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross"
+    },
+    "facing=north,half=upper,occupied=false,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross_upper"
+    },
+    "facing=north,half=upper,occupied=false,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross_upper"
+    },
+    "facing=north,half=upper,occupied=false,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross_upper"
+    },
+    "facing=north,half=upper,occupied=false,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross_upper"
+    },
+    "facing=north,half=upper,occupied=true,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross_upper"
+    },
+    "facing=north,half=upper,occupied=true,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross_upper"
+    },
+    "facing=north,half=upper,occupied=true,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross_upper"
+    },
+    "facing=north,half=upper,occupied=true,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross_upper"
+    },
+    "facing=south,half=lower,occupied=false,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=south,half=lower,occupied=false,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=south,half=lower,occupied=false,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=south,half=lower,occupied=false,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=south,half=lower,occupied=true,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=south,half=lower,occupied=true,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=south,half=lower,occupied=true,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=south,half=lower,occupied=true,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=false,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=false,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=false,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=false,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=true,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=true,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=true,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 180
+    },
+    "facing=south,half=upper,occupied=true,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 180
+    },
+    "facing=west,half=lower,occupied=false,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 270
+    },
+    "facing=west,half=lower,occupied=false,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 270
+    },
+    "facing=west,half=lower,occupied=false,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 270
+    },
+    "facing=west,half=lower,occupied=false,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 270
+    },
+    "facing=west,half=lower,occupied=true,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 270
+    },
+    "facing=west,half=lower,occupied=true,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 270
+    },
+    "facing=west,half=lower,occupied=true,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 270
+    },
+    "facing=west,half=lower,occupied=true,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=false,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=false,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=false,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=false,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=true,pose=high_suspend": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=true,pose=kneel_restraint": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=true,pose=side_lean": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 270
+    },
+    "facing=west,half=upper,occupied=true,pose=x_spread": {
+      "model": "latexcraft:block/st_andrews_cross_upper",
+      "y": 270
+    }
+  }
+}

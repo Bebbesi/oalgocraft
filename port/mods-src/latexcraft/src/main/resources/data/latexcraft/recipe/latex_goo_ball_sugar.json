@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:raw_latex_bottle",
+    "latexcraft:raw_latex_bottle",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "latexcraft:latex_goo_ball",
+    "count": 2
+  }
+}

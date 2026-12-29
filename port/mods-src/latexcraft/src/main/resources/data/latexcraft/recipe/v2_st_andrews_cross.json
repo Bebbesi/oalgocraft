@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R S",
+    "IBI",
+    "S R"
+  ],
+  "key": {
+    "R": "latexcraft:steel_ring",
+    "S": "latexcraft:latex_strap",
+    "I": "latexcraft:rubber_steel_ingot",
+    "B": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:st_andrews_cross"
+  }
+}

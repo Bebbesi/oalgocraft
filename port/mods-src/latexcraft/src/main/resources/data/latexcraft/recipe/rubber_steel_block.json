@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "III",
+    "III"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:rubber_steel_block"
+  }
+}

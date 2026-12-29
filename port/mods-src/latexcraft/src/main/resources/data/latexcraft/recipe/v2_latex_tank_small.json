@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "GVG",
+    "IRI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "minecraft:glass",
+    "V": "latexcraft:latex_vat",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:latex_tank_small"
+  }
+}

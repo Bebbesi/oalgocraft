@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:latex_tree_seeds",
+    "minecraft:dirt"
+  ],
+  "result": {
+    "id": "latexcraft:latex_tree_sapling"
+  }
+}

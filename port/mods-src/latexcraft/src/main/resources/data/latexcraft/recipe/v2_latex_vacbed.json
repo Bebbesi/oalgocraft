@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "SLS",
+    "RPR",
+    "IRI"
+  ],
+  "key": {
+    "S": "latexcraft:latex_sheet",
+    "L": "latexcraft:black_latex_block",
+    "R": "latexcraft:vulcanized_rubber",
+    "P": "latexcraft:padded_latex_block",
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:latex_vacbed"
+  }
+}

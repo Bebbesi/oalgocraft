@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:latex_goo_trap"
+        }
+      ],
+      "condition": {
+        "type": "minecraft:all_of",
+        "terms": [
+          {
+            "type": "minecraft:survives_explosion"
+          },
+          {
+            "type": "minecraft:match_block",
+            "blocks": "latexcraft:latex_goo_trap",
+            "state": {
+              "temporary": "false"
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "random_sequence": "latexcraft:blocks/latex_goo_trap"
+}

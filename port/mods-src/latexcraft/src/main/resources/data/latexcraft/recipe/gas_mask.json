@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "LLL",
+    "GPG",
+    "CFC"
+  ],
+  "key": {
+    "L": "latexcraft:latex_sheet",
+    "G": "minecraft:tinted_glass",
+    "P": "latexcraft:vulcanized_rubber",
+    "C": "latexcraft:filter_cartridge",
+    "F": "latexcraft:steel_ring"
+  },
+  "result": {
+    "id": "latexcraft:gas_mask"
+  }
+}

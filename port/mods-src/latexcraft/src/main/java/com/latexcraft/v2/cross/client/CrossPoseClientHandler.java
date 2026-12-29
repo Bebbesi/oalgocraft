@@ -1,0 +1,166 @@
+package com.latexcraft.v2.cross.client;
+
+import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.cross.CrossPose;
+import com.latexcraft.v2.cross.CrossPoseMath;
+import com.latexcraft.v2.cross.CrossSeatEntity;
+import com.latexcraft.v2.cross.ModCrossV2;
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.math.Axis;
+import java.util.concurrent.atomic.AtomicBoolean;
+import net.minecraft.client.entity.ClientAvatarEntity;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
+import net.minecraft.client.renderer.entity.NoopRenderer;
+import net.minecraft.client.renderer.entity.state.AvatarRenderState;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.core.Direction;
+import net.minecraft.util.context.ContextKey;
+import net.minecraft.world.entity.Avatar;
+import net.neoforged.bus.api.EventPriority;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.client.event.RenderLivingEvent;
+import net.neoforged.neoforge.client.registries.DependentDeferredRegister;
+import net.neoforged.neoforge.client.renderstate.AvatarRenderStateModifier;
+import net.neoforged.neoforge.client.renderstate.RegisterRenderStateModifiersEvent;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Client-only renderer &amp; visual pose hook for {@link CrossSeatEntity} on MC 26.4 / NeoForge 26.4.
+ *
+ * <p>Registers:
+ * <ol>
+ *   <li>{@link NoopRenderer} for {@link ModCrossV2#CROSS_SEAT} via
+ *       {@link DependentDeferredRegister.EntityRenderers}.</li>
+ *   <li>An {@link AvatarRenderStateModifier} that attaches {@link CrossPoseRenderData} to players
+ *       riding a {@link CrossSeatEntity}, clears the vanilla boat-sitting leg flag
+ *       ({@code isPassenger = false}), applies crouching for {@link CrossPose#KNEEL_RESTRAINT}, and
+ *       aligns {@code bodyRot} outward from the cross.</li>
+ *   <li>Safe {@link RenderLivingEvent.Pre} / {@link RenderLivingEvent.Post} pose-tilt hooks guarded
+ *       by a {@link ThreadLocal} push-depth counter and {@code try/catch} so another mod cancelling
+ *       or intercepting player rendering can never crash or leak a {@link PoseStack} matrix.</li>
+ * </ol>
+ */
+public final class CrossPoseClientHandler {
+    private static final AtomicBoolean INITIALIZED = new AtomicBoolean(false);
+
+    public static final ContextKey<CrossPoseRenderData> RENDER_DATA_KEY =
+            new ContextKey<>(ModIdsV2.id("cross_pose_render_data"));
+
+    public static final DependentDeferredRegister.EntityRenderers ENTITY_RENDERERS =
+            DependentDeferredRegister.createEntityRenderers(ModIdsV2.MOD_ID);
+
+    public static final DeferredHolder<EntityRendererProvider<?>, EntityRendererProvider<CrossSeatEntity>> CROSS_SEAT_RENDERER =
+            ENTITY_RENDERERS.registerRenderer(ModCrossV2.CROSS_SEAT, NoopRenderer::new);
+
+    private static final ThreadLocal<Integer> PUSH_DEPTH = ThreadLocal.withInitial(() -> 0);
+
+    /** Per-frame snapshot of a player's active St. Andrew's Cross pose. */
+    public record CrossPoseRenderData(
+            CrossPose pose,
+            Direction facing,
+            CrossPoseMath.PoseTransform transform
+    ) {}
+
+    private CrossPoseClientHandler() {}
+
+    /**
+     * Idempotent client initialization hook invoked by {@code w5-int-registries} on {@code Dist.CLIENT}.
+     */
+    public static void initClient(IEventBus modEventBus) {
+        if (modEventBus == null || !INITIALIZED.compareAndSet(false, true)) {
+            return;
+        }
+        ENTITY_RENDERERS.register(modEventBus);
+        modEventBus.addListener(CrossPoseClientHandler::onRegisterRenderStateModifiers);
+        NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CrossPoseClientHandler::onRenderLivingPre);
+        NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, CrossPoseClientHandler::onRenderLivingPost);
+    }
+
+    private static void onRegisterRenderStateModifiers(RegisterRenderStateModifiersEvent event) {
+        event.registerAvatarEntityModifier(new AvatarRenderStateModifier() {
+            @Override
+            public <T extends Avatar & ClientAvatarEntity> void accept(T avatar, AvatarRenderState state) {
+                try {
+                    if (avatar == null || state == null) {
+                        return;
+                    }
+                    if (!(avatar.getVehicle() instanceof CrossSeatEntity seat)) {
+                        return;
+                    }
+                    CrossPose pose = seat.getCrossPose();
+                    Direction facing = seat.getCrossFacing();
+                    CrossPoseMath.PoseTransform transform = CrossPoseMath.computePoseTransform(pose, facing);
+
+                    state.setRenderData(RENDER_DATA_KEY, new CrossPoseRenderData(pose, facing, transform));
+                    // Prevent vanilla sitting-in-boat leg bend while strapped upright/kneeling on cross.
+                    state.isPassenger = false;
+                    state.isCrouching = transform.crouchingVisual();
+                    state.bodyRot = transform.bodyYawDeg();
+                } catch (Throwable ignored) {
+                    // Zero-crash guarantee if another mod alters AvatarRenderState.
+                }
+            }
+        });
+    }
+
+    private static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?, ?> event) {
+        try {
+            if (event == null || event.isCanceled()) {
+                return;
+            }
+            LivingEntityRenderState state = event.getRenderState();
+            @Nullable CrossPoseRenderData data = state != null ? state.getRenderData(RENDER_DATA_KEY) : null;
+            if (data == null) {
+                return;
+            }
+            PoseStack poseStack = event.getPoseStack();
+            if (poseStack == null) {
+                return;
+            }
+
+            CrossPoseMath.PoseTransform transform = data.transform();
+            poseStack.pushPose();
+            PUSH_DEPTH.set(PUSH_DEPTH.get() + 1);
+
+            // Pivot gently around torso height (~0.95 blocks) so feet/head tilt cleanly with the cross.
+            final float pivotY = 0.95F;
+            poseStack.translate(0.0F, pivotY, 0.0F);
+            poseStack.rotateDegrees(Axis.YP, -transform.bodyYawDeg());
+            if (transform.bodyTiltPitchDeg() != 0.0F) {
+                poseStack.rotateDegrees(Axis.XP, transform.bodyTiltPitchDeg());
+            }
+            if (transform.bodyTiltRollDeg() != 0.0F) {
+                poseStack.rotateDegrees(Axis.ZP, transform.bodyTiltRollDeg());
+            }
+            poseStack.rotateDegrees(Axis.YP, transform.bodyYawDeg());
+            poseStack.translate(0.0F, -pivotY, 0.0F);
+        } catch (Throwable ignored) {
+            // Unwind safely if any transform step fails.
+            int depth = PUSH_DEPTH.get();
+            if (depth > 0) {
+                try {
+                    event.getPoseStack().popPose();
+                } catch (Throwable ignoredPop) {
+                }
+                PUSH_DEPTH.set(depth - 1);
+            }
+        }
+    }
+
+    private static void onRenderLivingPost(RenderLivingEvent.Post<?, ?, ?> event) {
+        int depth = PUSH_DEPTH.get();
+        if (depth <= 0) {
+            return;
+        }
+        try {
+            if (event != null && event.getPoseStack() != null) {
+                event.getPoseStack().popPose();
+            }
+        } catch (Throwable ignored) {
+        } finally {
+            PUSH_DEPTH.set(depth - 1);
+        }
+    }
+}

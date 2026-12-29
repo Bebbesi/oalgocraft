@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "GTG",
+    "IBI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:containment_glass",
+    "T": "latexcraft:latex_tank_small",
+    "B": "latexcraft:rubber_block"
+  },
+  "result": {
+    "id": "latexcraft:latex_tank_medium"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "type": "latexcraft:vulcanizing",
+  "fluid_amount": 250,
+  "result": {
+    "id": "latexcraft:latex_sheet",
+    "count": 2
+  },
+  "cooking_time": 140,
+  "experience": 0.35,
+  "group": "latex_sheet"
+}

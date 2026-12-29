@@ -197,6 +197,9 @@ jobs:
       - name: Build and test create-control
         working-directory: port/mods-src/create-control
         run: gradle :jar :test --no-daemon --console=plain
+      - name: Build and test latexcraft
+        working-directory: port/mods-src/latexcraft
+        run: gradle :jar :test --no-daemon --console=plain
       - uses: actions/upload-artifact@v7
         with:
           name: oalgocraft-mods-26-4
@@ -207,6 +210,7 @@ jobs:
             port/mods-src/scalablelux/build/libs/*.jar
             port/mods-src/techoptimizer/build/libs/*.jar
             port/mods-src/create-control/build/libs/*.jar
+            port/mods-src/latexcraft/build/libs/*.jar
 
   launchers:
     name: Build the launchers

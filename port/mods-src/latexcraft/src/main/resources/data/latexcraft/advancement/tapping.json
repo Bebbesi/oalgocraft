@@ -1,0 +1,35 @@
+{
+  "parent": "latexcraft:root",
+  "display": {
+    "icon": {
+      "id": "latexcraft:raw_latex_bottle"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.tapping.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.tapping.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "raw_latex": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:raw_latex_bottle",
+              "latexcraft:liquid_latex_bucket"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "raw_latex"
+    ]
+  ]
+}

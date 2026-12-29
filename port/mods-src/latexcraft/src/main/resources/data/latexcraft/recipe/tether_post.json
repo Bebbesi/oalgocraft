@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    " R ",
+    " I ",
+    "BIB"
+  ],
+  "key": {
+    "R": "latexcraft:steel_ring",
+    "I": "latexcraft:rubber_steel_ingot",
+    "B": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:tether_post"
+  }
+}

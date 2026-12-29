@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:processed_latex_orb"
+  ],
+  "result": {
+    "id": "latexcraft:vulcanized_rubber",
+    "count": 8
+  }
+}

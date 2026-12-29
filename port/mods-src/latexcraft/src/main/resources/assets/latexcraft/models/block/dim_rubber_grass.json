@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "latexcraft:block/dim_rubber_grass_top",
+    "side": "latexcraft:block/dim_rubber_grass_side",
+    "bottom": "latexcraft:block/dim_rubber_grass_bottom",
+    "particle": "latexcraft:block/dim_rubber_grass_bottom"
+  }
+}

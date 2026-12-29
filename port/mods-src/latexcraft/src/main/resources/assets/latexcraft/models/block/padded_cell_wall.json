@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "particle": "latexcraft:block/padded_cell_wall",
+    "side": "latexcraft:block/padded_cell_wall",
+    "end": "latexcraft:block/padded_cell_wall_top"
+  }
+}

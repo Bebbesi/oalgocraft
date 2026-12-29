@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "PW",
+    "PI",
+    "PW"
+  ],
+  "key": {
+    "P": "latexcraft:padded_cell_wall",
+    "W": "latexcraft:white_latex_block",
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:padded_cell_door"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "age=0": {
+      "model": "latexcraft:block/latex_tree_fruit_block_age0"
+    },
+    "age=1": {
+      "model": "latexcraft:block/latex_tree_fruit_block_age1"
+    },
+    "age=2": {
+      "model": "latexcraft:block/latex_tree_fruit_block_age2"
+    }
+  }
+}

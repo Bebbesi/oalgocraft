@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "latexcraft:block/padded_cell_floor"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "waterlogged=false": {
+      "model": "latexcraft:block/rubber_steel_grate"
+    },
+    "waterlogged=true": {
+      "model": "latexcraft:block/rubber_steel_grate"
+    }
+  }
+}

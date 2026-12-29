@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " N ",
+    "N N",
+    " N "
+  ],
+  "key": {
+    "N": "latexcraft:rubber_steel_nugget"
+  },
+  "result": {
+    "id": "latexcraft:steel_ring",
+    "count": 2
+  }
+}

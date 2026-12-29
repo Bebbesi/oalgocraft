@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "I",
+    "B",
+    "I"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "B": "latexcraft:reinforced_prison_wall"
+  },
+  "result": {
+    "id": "latexcraft:industrial_steel_pillar",
+    "count": 4
+  }
+}

@@ -1,0 +1,134 @@
+package com.latexcraft;
+
+import java.util.List;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.crafting.RecipeSerializer;
+import net.minecraft.world.item.crafting.RecipeType;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.material.Fluid;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.attachment.AttachmentType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.NeoForgeRegistries;
+
+/**
+ * Shared {@link DeferredRegister} instances for all LatexCraft modules.
+ *
+ * <p><strong>NeoForge 26.4 Fluid Note:</strong> NeoForge 26.4 removed {@code FluidType} and
+ * {@code NeoForgeRegistries.FLUID_TYPES}. Register fluids directly via {@link #FLUIDS} using
+ * {@code net.neoforged.neoforge.fluids.BaseFlowingFluid} + {@code Fluid.Properties}
+ * ({@code FluidPropertiesExtension}) and client rendering via {@code IClientFluidExtensions} /
+ * {@code RegisterFluidModelsEvent}.
+ *
+ * <p>Feature modules expose a public static {@code init()} method that registers entries into the
+ * shared fields below. {@code lc-integrator-release} wires each feature module's {@code init()}
+ * call into {@link #registerAll(IEventBus)} once all modules land.
+ */
+public final class ModRegistries {
+    public static final DeferredRegister.Items ITEMS =
+            DeferredRegister.createItems(ModIds.MOD_ID);
+
+    public static final DeferredRegister.Blocks BLOCKS =
+            DeferredRegister.createBlocks(ModIds.MOD_ID);
+
+    public static final DeferredRegister<Fluid> FLUIDS =
+            DeferredRegister.create(Registries.FLUID, ModIds.MOD_ID);
+
+    public static final DeferredRegister<BlockEntityType<?>> BLOCK_ENTITIES =
+            DeferredRegister.create(Registries.BLOCK_ENTITY_TYPE, ModIds.MOD_ID);
+
+    public static final DeferredRegister<MenuType<?>> MENUS =
+            DeferredRegister.create(Registries.MENU, ModIds.MOD_ID);
+
+    public static final DeferredRegister.Entities ENTITY_TYPES =
+            DeferredRegister.createEntities(ModIds.MOD_ID);
+
+    public static final DeferredRegister.DataComponents DATA_COMPONENTS =
+            DeferredRegister.createDataComponents(Registries.DATA_COMPONENT_TYPE, ModIds.MOD_ID);
+
+    public static final DeferredRegister<RecipeType<?>> RECIPE_TYPES =
+            DeferredRegister.create(Registries.RECIPE_TYPE, ModIds.MOD_ID);
+
+    public static final DeferredRegister<RecipeSerializer<?>> RECIPE_SERIALIZERS =
+            DeferredRegister.create(Registries.RECIPE_SERIALIZER, ModIds.MOD_ID);
+
+    public static final DeferredRegister<SoundEvent> SOUNDS =
+            DeferredRegister.create(Registries.SOUND_EVENT, ModIds.MOD_ID);
+
+    public static final DeferredRegister<CreativeModeTab> CREATIVE_TABS =
+            DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ModIds.MOD_ID);
+
+    public static final DeferredRegister<ParticleType<?>> PARTICLE_TYPES =
+            DeferredRegister.create(Registries.PARTICLE_TYPE, ModIds.MOD_ID);
+
+    public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
+            DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ModIds.MOD_ID);
+
+    public static final List<DeferredRegister<?>> ALL_REGISTERS = List.of(
+            DATA_COMPONENTS,
+            SOUNDS,
+            FLUIDS,
+            BLOCKS,
+            ITEMS,
+            BLOCK_ENTITIES,
+            MENUS,
+            ENTITY_TYPES,
+            RECIPE_TYPES,
+            RECIPE_SERIALIZERS,
+            PARTICLE_TYPES,
+            ATTACHMENT_TYPES,
+            CREATIVE_TABS
+    );
+
+    private ModRegistries() {}
+
+    /**
+     * Triggers static initialization of scaffold and feature registries, then attaches every
+     * {@link DeferredRegister} to the mod event bus.
+     */
+    public static void registerAll(IEventBus modEventBus) {
+        // Core scaffold registries
+        ModDataComponents.init();
+        ModSounds.init();
+        ModCreativeTab.init();
+
+        // Wave-1 feature module init() hooks (wired by lc-integrator-release)
+        com.latexcraft.fluid.FluidRegistry.init();
+        com.latexcraft.machine.MachineRegistry.init();
+        com.latexcraft.item.armor.WearableRegistry.init();
+        com.latexcraft.item.weapon.WeaponRegistry.init();
+        com.latexcraft.block.BlockRegistry.init();
+        com.latexcraft.leash.LeashRegistry.init();
+
+        // Wave-2 feature module init() hooks (wired by lc-integrator-release)
+        com.latexcraft.item.dye.LatexDyeInit.init();
+        com.latexcraft.combat.LatexCombatInit.init();
+
+        for (DeferredRegister<?> register : ALL_REGISTERS) {
+            register.register(modEventBus);
+        }
+
+        // Wave-5 / v2.0 feature modules with self-contained DeferredRegisters
+        com.latexcraft.v2.ModSoundsV2.register(modEventBus);
+        com.latexcraft.v2.effect.ModEffectsV2.register(modEventBus);
+        com.latexcraft.v2.fluid.ModFluidsV2.register(modEventBus);
+        com.latexcraft.v2.tank.ModTanksV2.register(modEventBus);
+        com.latexcraft.v2.utility.ModUtilityV2.register(modEventBus);
+        com.latexcraft.v2.prison.ModPrisonBlocksV2.register(modEventBus);
+        com.latexcraft.v2.dimension.ModDimensionV2.register(modEventBus);
+        com.latexcraft.v2.vacbed.ModVacbedV2.register(modEventBus);
+        com.latexcraft.v2.cross.ModCrossV2.register(modEventBus);
+        com.latexcraft.v2.weapon.rope.ModRopeWeaponV2.register(modEventBus);
+        com.latexcraft.v2.weapon.bolas.ModBolasWeaponV2.register(modEventBus);
+        com.latexcraft.v2.tree.ModLatexTreeV2.register(modEventBus);
+        com.latexcraft.v2.entity.goo.ModMobGooV2.register(modEventBus);
+        com.latexcraft.v2.entity.drone.ModMobDroneV2.register(modEventBus);
+        com.latexcraft.v2.entity.cultist.ModMobCultistV2.register(modEventBus);
+        com.latexcraft.v2.entity.boss.ModBossLeviathanV2.register(modEventBus);
+        com.latexcraft.v2.ModCreativeTabV2.register(modEventBus);
+    }
+}

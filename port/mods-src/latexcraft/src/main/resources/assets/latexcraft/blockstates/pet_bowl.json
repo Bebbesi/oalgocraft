@@ -1,0 +1,94 @@
+{
+  "variants": {
+    "facing=east,fill=black_latex": {
+      "model": "latexcraft:block/pet_bowl_black_latex",
+      "y": 90
+    },
+    "facing=east,fill=empty": {
+      "model": "latexcraft:block/pet_bowl",
+      "y": 90
+    },
+    "facing=east,fill=kibble": {
+      "model": "latexcraft:block/pet_bowl_filled",
+      "y": 90
+    },
+    "facing=east,fill=milk": {
+      "model": "latexcraft:block/pet_bowl_milk",
+      "y": 90
+    },
+    "facing=east,fill=water": {
+      "model": "latexcraft:block/pet_bowl_water",
+      "y": 90
+    },
+    "facing=east,fill=white_latex": {
+      "model": "latexcraft:block/pet_bowl_white_latex",
+      "y": 90
+    },
+    "facing=north,fill=black_latex": {
+      "model": "latexcraft:block/pet_bowl_black_latex"
+    },
+    "facing=north,fill=empty": {
+      "model": "latexcraft:block/pet_bowl"
+    },
+    "facing=north,fill=kibble": {
+      "model": "latexcraft:block/pet_bowl_filled"
+    },
+    "facing=north,fill=milk": {
+      "model": "latexcraft:block/pet_bowl_milk"
+    },
+    "facing=north,fill=water": {
+      "model": "latexcraft:block/pet_bowl_water"
+    },
+    "facing=north,fill=white_latex": {
+      "model": "latexcraft:block/pet_bowl_white_latex"
+    },
+    "facing=south,fill=black_latex": {
+      "model": "latexcraft:block/pet_bowl_black_latex",
+      "y": 180
+    },
+    "facing=south,fill=empty": {
+      "model": "latexcraft:block/pet_bowl",
+      "y": 180
+    },
+    "facing=south,fill=kibble": {
+      "model": "latexcraft:block/pet_bowl_filled",
+      "y": 180
+    },
+    "facing=south,fill=milk": {
+      "model": "latexcraft:block/pet_bowl_milk",
+      "y": 180
+    },
+    "facing=south,fill=water": {
+      "model": "latexcraft:block/pet_bowl_water",
+      "y": 180
+    },
+    "facing=south,fill=white_latex": {
+      "model": "latexcraft:block/pet_bowl_white_latex",
+      "y": 180
+    },
+    "facing=west,fill=black_latex": {
+      "model": "latexcraft:block/pet_bowl_black_latex",
+      "y": 270
+    },
+    "facing=west,fill=empty": {
+      "model": "latexcraft:block/pet_bowl",
+      "y": 270
+    },
+    "facing=west,fill=kibble": {
+      "model": "latexcraft:block/pet_bowl_filled",
+      "y": 270
+    },
+    "facing=west,fill=milk": {
+      "model": "latexcraft:block/pet_bowl_milk",
+      "y": 270
+    },
+    "facing=west,fill=water": {
+      "model": "latexcraft:block/pet_bowl_water",
+      "y": 270
+    },
+    "facing=west,fill=white_latex": {
+      "model": "latexcraft:block/pet_bowl_white_latex",
+      "y": 270
+    }
+  }
+}

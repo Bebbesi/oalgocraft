@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "PGP",
+    "GTG",
+    "BCB"
+  ],
+  "key": {
+    "P": "latexcraft:industrial_steel_pillar",
+    "G": "latexcraft:containment_glass",
+    "T": "latexcraft:latex_tank_large",
+    "B": "latexcraft:rubber_steel_block",
+    "C": "latexcraft:caution_trim_block"
+  },
+  "result": {
+    "id": "latexcraft:latex_tank_giant"
+  }
+}

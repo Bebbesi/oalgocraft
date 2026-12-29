@@ -1,0 +1,12 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/tactical_gas_mask_tinted",
+    "tints": [
+      {
+        "type": "latexcraft:latex_color",
+        "default": -15460838
+      }
+    ]
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "minecraft:ambient.basalt_deltas.mood",
+        "tick_delay": 3800
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {},
+        "spawns_by_category": {
+          "monster": [
+            {
+              "type": "latexcraft:latex_drone",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 3,
+                "min_inclusive": 1
+              },
+              "weight": 70
+            },
+            {
+              "type": "latexcraft:latex_cultist",
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 3,
+                "min_inclusive": 1
+              },
+              "weight": 60
+            },
+            {
+              "type": "latexcraft:goo_slime_stalker",
+              "count": 1,
+              "weight": 15
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:ash"
+          },
+          "probability": 0.015
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#11131e",
+    "minecraft:visual/sky_color": "#090a12"
+  },
+  "carvers": [],
+  "downfall": 0.1,
+  "effects": {
+    "foliage_color": "#181a24",
+    "grass_color": "#1f222c",
+    "water_color": "#141826"
+  },
+  "features": [
+    [],
+    [
+      "latexcraft:liquid_goo_pool"
+    ],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [],
+    [
+      "latexcraft:obsidian_crystal_cluster",
+      "latexcraft:containment_spire_cluster"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 0.9
+}

@@ -1,0 +1,42 @@
+{
+  "parent": "latexcraft:v2_vacbed_seal",
+  "display": {
+    "icon": {
+      "id": "latexcraft:st_andrews_cross"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_st_andrews_cross.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_st_andrews_cross.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "placed_cross": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:st_andrews_cross"
+        }
+      }
+    },
+    "has_cross": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:st_andrews_cross"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_cross",
+      "has_cross"
+    ]
+  ]
+}

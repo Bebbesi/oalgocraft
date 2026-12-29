@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:vulcanizing",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_tank_medium"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.v2_tank_plunge.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.v2_tank_plunge.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "coated_black": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "latexcraft:goo_coated_black": {}
+        }
+      }
+    },
+    "coated_white": {
+      "trigger": "minecraft:effects_changed",
+      "conditions": {
+        "effects": {
+          "latexcraft:goo_coated_white": {}
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "coated_black",
+      "coated_white"
+    ]
+  ]
+}

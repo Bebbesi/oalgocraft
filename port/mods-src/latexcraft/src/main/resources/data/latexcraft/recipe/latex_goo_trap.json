@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "GG"
+  ],
+  "key": {
+    "G": "latexcraft:latex_goo_ball"
+  },
+  "result": {
+    "id": "latexcraft:latex_goo_trap",
+    "count": 3
+  }
+}

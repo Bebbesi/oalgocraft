@@ -1,0 +1,124 @@
+{
+  "variants": {
+    "active=false,facing=east,liquid=black": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 90
+    },
+    "active=false,facing=east,liquid=empty": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 90
+    },
+    "active=false,facing=east,liquid=goo": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 90
+    },
+    "active=false,facing=east,liquid=white": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 90
+    },
+    "active=false,facing=north,liquid=black": {
+      "model": "latexcraft:block/latex_shower"
+    },
+    "active=false,facing=north,liquid=empty": {
+      "model": "latexcraft:block/latex_shower"
+    },
+    "active=false,facing=north,liquid=goo": {
+      "model": "latexcraft:block/latex_shower"
+    },
+    "active=false,facing=north,liquid=white": {
+      "model": "latexcraft:block/latex_shower"
+    },
+    "active=false,facing=south,liquid=black": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 180
+    },
+    "active=false,facing=south,liquid=empty": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 180
+    },
+    "active=false,facing=south,liquid=goo": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 180
+    },
+    "active=false,facing=south,liquid=white": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 180
+    },
+    "active=false,facing=west,liquid=black": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 270
+    },
+    "active=false,facing=west,liquid=empty": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 270
+    },
+    "active=false,facing=west,liquid=goo": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 270
+    },
+    "active=false,facing=west,liquid=white": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 270
+    },
+    "active=true,facing=east,liquid=black": {
+      "model": "latexcraft:block/latex_shower_active_black",
+      "y": 90
+    },
+    "active=true,facing=east,liquid=empty": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 90
+    },
+    "active=true,facing=east,liquid=goo": {
+      "model": "latexcraft:block/latex_shower_active_goo",
+      "y": 90
+    },
+    "active=true,facing=east,liquid=white": {
+      "model": "latexcraft:block/latex_shower_active_white",
+      "y": 90
+    },
+    "active=true,facing=north,liquid=black": {
+      "model": "latexcraft:block/latex_shower_active_black"
+    },
+    "active=true,facing=north,liquid=empty": {
+      "model": "latexcraft:block/latex_shower"
+    },
+    "active=true,facing=north,liquid=goo": {
+      "model": "latexcraft:block/latex_shower_active_goo"
+    },
+    "active=true,facing=north,liquid=white": {
+      "model": "latexcraft:block/latex_shower_active_white"
+    },
+    "active=true,facing=south,liquid=black": {
+      "model": "latexcraft:block/latex_shower_active_black",
+      "y": 180
+    },
+    "active=true,facing=south,liquid=empty": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 180
+    },
+    "active=true,facing=south,liquid=goo": {
+      "model": "latexcraft:block/latex_shower_active_goo",
+      "y": 180
+    },
+    "active=true,facing=south,liquid=white": {
+      "model": "latexcraft:block/latex_shower_active_white",
+      "y": 180
+    },
+    "active=true,facing=west,liquid=black": {
+      "model": "latexcraft:block/latex_shower_active_black",
+      "y": 270
+    },
+    "active=true,facing=west,liquid=empty": {
+      "model": "latexcraft:block/latex_shower",
+      "y": 270
+    },
+    "active=true,facing=west,liquid=goo": {
+      "model": "latexcraft:block/latex_shower_active_goo",
+      "y": 270
+    },
+    "active=true,facing=west,liquid=white": {
+      "model": "latexcraft:block/latex_shower_active_white",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:raw_latex_bottle",
+  "result": {
+    "id": "latexcraft:latex_sheet"
+  },
+  "experience": 0.35,
+  "cookingtime": 160
+}
