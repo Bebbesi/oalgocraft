@@ -14,9 +14,11 @@
     "oritech",
     "createnuclear",
     "bigreactors",
+    "nuclearcraftneohaul",
     "ad_astra",
     "enderio",
     "industrialforegoing",
+    "celestech",
     "draconicevolution",
     "moremekanismprocessing",
     "eidolon_repraised",
@@ -33,6 +35,7 @@
     "c:dusts/coal": "oritech",
     "c:dusts/diamond": "createaddition",
     "c:dusts/emerald": "mekanism",
+    "c:dusts/fluorite": "mekanism",
     "c:dusts/lapis": "enderio",
     "c:dusts/obsidian": "create",
     "c:dusts/quartz": "oritech",
@@ -65,7 +68,9 @@
     "tfmg:rebar",
     "magistuarmory:steel_plate",
     "oritech:biosteel_ingot",
-    "cluttered:chiseled_gold_block"
+    "cluttered:chiseled_gold_block",
+    "nuclearcraftneohaul:fertile_isotope_uranium_block",
+    "nuclearcraftneohaul:fertile_isotope_plutonium_block"
   ],
   "ignored_recipe_types": [
     "cucumber:shaped_tag",
