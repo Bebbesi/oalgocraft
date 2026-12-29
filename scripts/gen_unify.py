@@ -62,6 +62,8 @@ IGNORED_ITEMS = [
     "magistuarmory:steel_plate",                                      # Epic Knights armour part, tagged as steel plate
     "oritech:biosteel_ingot",                                         # Oritech biosteel, its own material
     "cluttered:chiseled_gold_block",                                  # decorative block, tagged as gold storage
+    "nuclearcraftneohaul:fertile_isotope_uranium_block",              # NC fertile isotope block, not plain uranium storage
+    "nuclearcraftneohaul:fertile_isotope_plutonium_block",            # NC fertile isotope block, not plain plutonium storage
 ]
 
 # Recipe types Almost Unified must leave alone. Create Metallurgy's casting recipes only accept a tag as their result;
@@ -73,8 +75,8 @@ REMOVED_MODS = {"immersivegeology"}
 
 MOD_ORDER = ["minecraft", "create", "bronze", "mekanism", "immersiveengineering",
              "immersivetechnology", "immersiveposts", "createaddition", "tconstruct", "iceandfire", "twilightforest",
-             "oritech", "createnuclear", "bigreactors", "ad_astra", "enderio", "industrialforegoing",
-             "draconicevolution", "moremekanismprocessing", "eidolon_repraised", "occultism", "magistuarmory",
+             "oritech", "createnuclear", "bigreactors", "nuclearcraftneohaul", "ad_astra", "enderio",
+             "industrialforegoing", "celestech", "draconicevolution", "moremekanismprocessing", "eidolon_repraised", "occultism", "magistuarmory",
              "primity", "spelunkery", "expandeddelight", "creatingspace", "createatomic"]
 
 CANONICAL_MOD_OVERRIDES = {

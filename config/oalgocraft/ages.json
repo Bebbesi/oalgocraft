@@ -209,6 +209,7 @@
     "catnip": 1,
     "cccbridge": 11,
     "ccdysoncube": 12,
+    "celestech": 12,
     "ceramics": 2,
     "cgs": 8,
     "chemica": 9,
@@ -534,6 +535,7 @@
     "notreepunchingremastered": 1,
     "nourished": 1,
     "ntgl": 8,
+    "nuclearcraftneohaul": 10,
     "nullscape": 10,
     "numismatics": 8,
     "nyfsspiders": 1,
@@ -3679,6 +3681,18 @@
     {
       "pattern": "ae2extras:*chemical*",
       "age": 12
+    },
+    {
+      "pattern": "nuclearcraftneohaul:quantum_computer_*",
+      "age": 11
+    },
+    {
+      "pattern": "nuclearcraftneohaul:*_computer_port",
+      "age": 11
+    },
+    {
+      "pattern": "celestech:*ilmenite*",
+      "age": 11
     }
   ],
   "tags": {
@@ -3690,6 +3704,7 @@
     "c:dusts/gold": 8,
     "c:dusts/iron": 8,
     "c:dusts/lead": 7,
+    "c:dusts/lithium": 10,
     "c:dusts/magnesium": 9,
     "c:dusts/nickel": 8,
     "c:dusts/osmium": 10,
@@ -3713,6 +3728,7 @@
     "c:ingots/electrum": 8,
     "c:ingots/iron": 5,
     "c:ingots/lead": 7,
+    "c:ingots/lithium": 10,
     "c:ingots/magnesium": 9,
     "c:ingots/nickel": 8,
     "c:ingots/osmium": 10,
@@ -3732,6 +3748,7 @@
     "c:nuggets/gold": 1,
     "c:nuggets/iron": 5,
     "c:nuggets/lead": 7,
+    "c:nuggets/lithium": 10,
     "c:nuggets/magnesium": 9,
     "c:nuggets/nickel": 8,
     "c:nuggets/osmium": 10,
@@ -3746,6 +3763,7 @@
     "c:ores/aluminum": 8,
     "c:ores/cobalt": 5,
     "c:ores/lead": 7,
+    "c:ores/lithium": 10,
     "c:ores/magnesium": 9,
     "c:ores/nickel": 8,
     "c:ores/osmium": 10,
@@ -3753,6 +3771,7 @@
     "c:ores/silver": 6,
     "c:ores/thorium": 10,
     "c:ores/tin": 3,
+    "c:ores/titanium": 11,
     "c:ores/uranium": 10,
     "c:ores/zinc": 3,
     "c:plates/aluminum": 8,
@@ -3764,12 +3783,14 @@
     "c:plates/nickel": 8,
     "c:plates/silver": 6,
     "c:plates/steel": 6,
+    "c:plates/titanium": 11,
     "c:plates/uranium": 10,
     "c:plates/zinc": 8,
     "c:raw_materials/aluminum": 8,
     "c:raw_materials/bronze": 4,
     "c:raw_materials/cobalt": 5,
     "c:raw_materials/lead": 7,
+    "c:raw_materials/lithium": 10,
     "c:raw_materials/magnesium": 9,
     "c:raw_materials/nickel": 8,
     "c:raw_materials/osmium": 10,
@@ -3777,6 +3798,7 @@
     "c:raw_materials/silver": 6,
     "c:raw_materials/thorium": 10,
     "c:raw_materials/tin": 3,
+    "c:raw_materials/titanium": 11,
     "c:raw_materials/uranium": 10,
     "c:raw_materials/zinc": 3,
     "c:rods/aluminum": 8,
@@ -3794,6 +3816,7 @@
     "c:storage_blocks/cobalt": 5,
     "c:storage_blocks/electrum": 8,
     "c:storage_blocks/lead": 7,
+    "c:storage_blocks/lithium": 10,
     "c:storage_blocks/magnesium": 9,
     "c:storage_blocks/nickel": 8,
     "c:storage_blocks/osmium": 10,
@@ -3802,6 +3825,8 @@
     "c:storage_blocks/raw_bronze": 4,
     "c:storage_blocks/raw_cobalt": 5,
     "c:storage_blocks/raw_lead": 7,
+    "c:storage_blocks/raw_lithium": 10,
+    "c:storage_blocks/raw_magnesium": 9,
     "c:storage_blocks/raw_nickel": 8,
     "c:storage_blocks/raw_osmium": 10,
     "c:storage_blocks/raw_platinum": 9,
@@ -3867,7 +3892,8 @@
     "wcwt:practice": 11,
     "quantum_quarry:overworld_dimension_mock": 11,
     "quantum_quarry:nether_dimension_mock": 11,
-    "quantum_quarry:end_dimension_mock": 11
+    "quantum_quarry:end_dimension_mock": 11,
+    "nuclearcraftneohaul:nuclear_wasteland": 10
   },
   "structures": {
     "_comment": "Structure Age gate (oalgocraft-core StructureGate). Structures generate for the whole world; a player whose Age is below a structure's Age cannot locate it (/locate, eyes of ender, explorer maps, Explorer's Compass), is moved back out of its pieces, and cannot use, break or place blocks inside them. Resolution: ids -> patterns (first match in order) -> tags -> namespaces -> fallback_age. Every structure namespace in the registry needs a rule (scripts/validate_ages.py). A structure that only generates in a gated dimension is also behind that dimension's Age. Mandatory boss structures must stay at or below their boss quest's Age (validate_ages.py BOSS_STRUCTURES).",

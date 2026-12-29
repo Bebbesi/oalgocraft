@@ -102,8 +102,8 @@ Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.
 
 - Quests: 42 (21 mandatory, 21 optional)
 - Boss: `minecraft:ender_dragon`
-- Dimensions unlocked: `minecraft:the_end`
-- Mods whose items unlock here: atmosphericwatergenerator, bigreactors, born_in_chaos_v1, compactmekanismmachinesplus, create_mekanism_compat, create_simulated_thrusters, createatomic, createendergateway, createnuclear, crowns, endermanoverhaul, enderscape, endersdelight, ends_delight, er2create, industrialforegoing, jei_mekanism_multiblocks, lava_generator, medieval_end, mekagenjei, mekajadeupgrade, mekanism, mekanism_lasers, mekanism_turrets, mekanism_unleashed, mekanism_water_provider, mekanismadditions, mekanismcurios, mekanismgenerators, mekanismtools, mekanisticrouters, mekapumps, mekaweapons, mekmm, mifa, moremekanismprocessing, morenucleosynthesizerrecipes, morepropulsion, nullscape, oritechthings, refinedstorage_mekanism_integration, remotedesk, toughasmekanism, zerocore
+- Dimensions unlocked: `minecraft:the_end`, `nuclearcraftneohaul:nuclear_wasteland`
+- Mods whose items unlock here: atmosphericwatergenerator, bigreactors, born_in_chaos_v1, compactmekanismmachinesplus, create_mekanism_compat, create_simulated_thrusters, createatomic, createendergateway, createnuclear, crowns, endermanoverhaul, enderscape, endersdelight, ends_delight, er2create, industrialforegoing, jei_mekanism_multiblocks, lava_generator, medieval_end, mekagenjei, mekajadeupgrade, mekanism, mekanism_lasers, mekanism_turrets, mekanism_unleashed, mekanism_water_provider, mekanismadditions, mekanismcurios, mekanismgenerators, mekanismtools, mekanisticrouters, mekapumps, mekaweapons, mekmm, mifa, moremekanismprocessing, morenucleosynthesizerrecipes, morepropulsion, nuclearcraftneohaul, nullscape, oritechthings, refinedstorage_mekanism_integration, remotedesk, toughasmekanism, zerocore
 - Structures that open here: 99 (additionalstructures 33, adorabuild_structures 16, endersdelight 1, explorify 1, medieval_end 5, mes 29, minecraft 1, nova_structures 3, nullscape 3, repurposed_structures 6, tconstruct 1)
 
 ## 11. Futuristic Age
@@ -123,7 +123,7 @@ Quantum materials, outer planets, and Eternal Starlight push past familiar physi
 - Quests: 43 (24 mandatory, 19 optional)
 - Boss: `eternal_starlight:starlight_golem`
 - Dimensions unlocked: `ad_astra:glacio`, `ad_astra:glacio_orbit`, `ad_astra:mars`, `ad_astra:mars_orbit`, `ad_astra:mercury`, `ad_astra:mercury_orbit`, `ad_astra:venus`, `ad_astra:venus_orbit`, `creatingspace:mars`, `creatingspace:mars_orbit`, `creatingspace:venus`, `eternal_starlight:starlight`
-- Mods whose items unlock here: advanced_ae, advancedae_addon, ae2lt, ae2omnicells, appmek, bosses_of_mass_destruction, ccdysoncube, dysoncubeproject, eternal_starlight, extendedae, extendedae_plus, mekanism_extras, thunderbolt
+- Mods whose items unlock here: advanced_ae, advancedae_addon, ae2lt, ae2omnicells, appmek, bosses_of_mass_destruction, ccdysoncube, celestech, dysoncubeproject, eternal_starlight, extendedae, extendedae_plus, mekanism_extras, thunderbolt
 - Structures that open here: 18 (ad_astra 4, ae2lt 2, bosses_of_mass_destruction 3, creatingspace 1, eternal_starlight 8)
 
 ## 13. Divine Age
