@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic, idempotent Wave-2 OPT-3 rapid-response patcher for Mod JARs A-M (MC 26.4 / Java 25).
 
-Applies surgical, bytecode-verified P0/P1/P2 fixes across 25 A-M mod JARs covering
+Applies surgical, bytecode-verified P0/P1/P2 fixes across 26 A-M mod JARs covering
 live QA regressions, silent world data loss, corrupt-NBT crashes, memory leaks,
 concurrency races, dedicated-server client-class crashes, Mixin bugs, and broken
 worldgen/loot/jigsaw datapacks:
@@ -39,7 +39,12 @@ worldgen/loot/jigsaw datapacks:
      - ExtraProceduresSupport: hold oalgo$actLevel in WeakReference<ClientLevel>.
   8. Cataclysm-Suite-26.4.jar
      - cataclysm/structure/desert_occupied_village.nbt: fix village_desert_house LootTable.
-  9. Create-Suite-26.4.jar
+  9. ClientQoL-Suite-26.4.jar
+     - aeqc JeiUtil: mark jeiRuntime volatile and null-guard getHoveredStack() &
+       lambda$getHoveredStack$0() (fixes live P1 NPE on early Ctrl+F while
+       JEI-AsyncStart is still initializing).
+     - aeqc BookmarkMissing.onClick(): null-guard JeiUtil.jeiRuntime at entry.
+ 10. Create-Suite-26.4.jar
      - CopycatBlockClient$WrappedBlockColor, CopycatClientColors$WrappedBlockColor,
        and CopycatClientColors$MultiWrappedBlockColor: return -1 (untinted) from
        color(BlockState) fallback instead of GrassColor (fixes grass-green copycat
@@ -147,6 +152,7 @@ TARGET_JARS = (
     "AlmostReliable-Suite-26.4.jar",
     "arphex-26.4.jar",
     "Cataclysm-Suite-26.4.jar",
+    "ClientQoL-Suite-26.4.jar",
     "Create-Suite-26.4.jar",
     "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
     "Draconic-Suite-26.4.jar",
@@ -2530,6 +2536,78 @@ public final class PatchW2Opt3 {
     }
 
     // -------------------------------------------------------------------------
+    // 30. ClientQoL-Suite aeqc JeiUtil & BookmarkMissing null jeiRuntime (#336 P1)
+    // -------------------------------------------------------------------------
+    static boolean patchClientQoLJeiUtil(ClassNode cn) {
+        if (hasMarker(cn)) return false;
+        boolean markedVolatile = false;
+        for (FieldNode f : cn.fields) {
+            if ("jeiRuntime".equals(f.name) && "Lmezz/jei/api/runtime/IJeiRuntime;".equals(f.desc)) {
+                f.access |= Opcodes.ACC_VOLATILE;
+                markedVolatile = true;
+            }
+        }
+        if (!markedVolatile) {
+            throw new IllegalStateException("Missing JeiUtil.jeiRuntime field");
+        }
+        String[][] methods = {
+            {"getHoveredStack", "()Lappeng/api/stacks/GenericStack;"},
+            {"lambda$getHoveredStack$0", "()Lmezz/jei/api/ingredients/ITypedIngredient;"},
+        };
+        int patched = 0;
+        for (String[] spec : methods) {
+            MethodNode mn = findMethod(cn, spec[0], spec[1]);
+            if (mn == null || mn.instructions == null) {
+                throw new IllegalStateException("Missing JeiUtil." + spec[0] + spec[1]);
+            }
+            AbstractInsnNode n0 = mn.instructions.getFirst();
+            while (n0 != null && (n0 instanceof LabelNode || n0 instanceof LineNumberNode || n0 instanceof FrameNode)) {
+                n0 = n0.getNext();
+            }
+            if (!(n0 instanceof FieldInsnNode fi && fi.getOpcode() == Opcodes.GETSTATIC
+                  && "jeiRuntime".equals(fi.name))) {
+                throw new IllegalStateException("Unexpected first insn in JeiUtil." + spec[0]);
+            }
+            LabelNode lOk = new LabelNode();
+            InsnList guard = new InsnList();
+            guard.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "jeiRuntime", "Lmezz/jei/api/runtime/IJeiRuntime;"));
+            guard.add(new InsnNode(Opcodes.DUP));
+            guard.add(new JumpInsnNode(Opcodes.IFNONNULL, lOk));
+            guard.add(new InsnNode(Opcodes.POP));
+            guard.add(new InsnNode(Opcodes.ACONST_NULL));
+            guard.add(new InsnNode(Opcodes.ARETURN));
+            guard.add(lOk);
+            guard.add(new FrameNode(Opcodes.F_FULL, 0, new Object[]{}, 1, new Object[]{"mezz/jei/api/runtime/IJeiRuntime"}));
+            mn.instructions.insertBefore(fi, guard);
+            mn.instructions.remove(fi);
+            patched++;
+        }
+        if (patched != 2) {
+            throw new IllegalStateException("Expected 2 patched JeiUtil methods, got " + patched);
+        }
+        addMarker(cn);
+        return true;
+    }
+
+    static boolean patchClientQoLBookmarkMissing(ClassNode cn) {
+        if (hasMarker(cn)) return false;
+        MethodNode mn = findMethod(cn, "onClick", "(Lappeng/menu/me/crafting/CraftConfirmMenu;)V");
+        if (mn == null || mn.instructions == null) {
+            throw new IllegalStateException("Missing BookmarkMissing.onClick");
+        }
+        LabelNode lOk = new LabelNode();
+        InsnList guard = new InsnList();
+        guard.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/github/debris/aeqc/util/JeiUtil", "jeiRuntime", "Lmezz/jei/api/runtime/IJeiRuntime;"));
+        guard.add(new JumpInsnNode(Opcodes.IFNONNULL, lOk));
+        guard.add(new InsnNode(Opcodes.RETURN));
+        guard.add(lOk);
+        guard.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{"appeng/menu/me/crafting/CraftConfirmMenu"}, 0, new Object[]{}));
+        mn.instructions.insert(guard);
+        addMarker(cn);
+        return true;
+    }
+
+    // -------------------------------------------------------------------------
     // Dispatcher
     // -------------------------------------------------------------------------
     static boolean transform(String jarName, String entryName, ClassNode cn, Map<String, byte[]> added) {
@@ -2571,6 +2649,12 @@ public final class PatchW2Opt3 {
             case "arphex-26.4.jar":
                 if (entryName.equals("net/arphex/extras/ExtraProceduresSupport.class"))
                     return patchWeakStaticField(cn, "oalgo$actLevel", "Lnet/minecraft/client/multiplayer/ClientLevel;", "oalgo$actLevelRef");
+                return false;
+            case "ClientQoL-Suite-26.4.jar":
+                if (entryName.equals("com/github/debris/aeqc/util/JeiUtil.class"))
+                    return patchClientQoLJeiUtil(cn);
+                if (entryName.equals("com/github/debris/aeqc/feat/BookmarkMissing.class"))
+                    return patchClientQoLBookmarkMissing(cn);
                 return false;
             case "Create-Suite-26.4.jar":
                 if (entryName.equals("com/railwayteam/railways/mixin/compat/voicechat/ServerWorldUtilsMixin.class"))
@@ -2724,6 +2808,10 @@ public final class PatchW2Opt3 {
             case "Aether-Suite-26.4.jar" -> Set.of("com/aetherteam/aether/world/structurepiece/LargeAercloudChunk.class");
             case "AlmostReliable-Suite-26.4.jar" -> Set.of("com/almostreliable/unified/core/TagReloadHandler.class");
             case "arphex-26.4.jar" -> Set.of("net/arphex/extras/ExtraProceduresSupport.class");
+            case "ClientQoL-Suite-26.4.jar" -> Set.of(
+                "com/github/debris/aeqc/util/JeiUtil.class",
+                "com/github/debris/aeqc/feat/BookmarkMissing.class"
+            );
             case "Create-Suite-26.4.jar" -> Set.of(
                 "com/railwayteam/railways/mixin/compat/voicechat/ServerWorldUtilsMixin.class",
                 "com/rae/creatingspace/content/event/DataEventHandler.class",
