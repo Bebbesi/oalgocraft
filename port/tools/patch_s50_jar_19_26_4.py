@@ -3,13 +3,13 @@
 for OalgoCraft MC 26.4 JAR-19 (QoL-Bundle, Open Parties & Claims, FTB-Suite,
 FTB-Ultimine, Compass-Suite, AntiqueAtlas-Suite, JourneyMap).
 
-Fixes & Optimizations (7 JARs, 38 classes + 21 recipe JSONs + 27 active mixin configs):
+Fixes & Optimizations (7 JARs, 38 classes + 27 active mixin configs):
 
 1. QoL-Bundle-26.4.jar (+ nested ZIP_STORED META-INF/jarjar/awcapi-neoforge-26.4-1.0.2.jar):
-   - A1-T2 (21 WARNs/boot): Replace 21 `data/minecraft/recipe/{*_planks,stone_*,wooden_*}.json`
-     `minecraft:barrier` stubs with `"neoforge:conditions": [{"type": "neoforge:never"}]`
-     (keeping `"type": "minecraft:crafting_shapeless"` so KubeJS skips cleanly with 0 WARNs
-     while vanilla planks & wooden/stone tool recipes remain disabled).
+   - Note: `data/minecraft/recipe/{*_planks,stone_*,wooden_*}.json` `minecraft:barrier` stubs are
+     intentionally preserved registered because MC 26.4 `minecraft:recipe` is a `MappedRegistry`
+     referenced by vanilla advancements (dropping them with `neoforge:never` causes unbound
+     registry crashes during `MappedRegistry.freeze()`).
    - Early ModConfigSpec load guards (prevents IllegalStateException during early tooltip /
      paperdoll rendering):
        * `com/autovw/advancednetherite/config/Config$Client` (`showTooltips` -> default true,
@@ -155,46 +155,6 @@ public final class PatchS50Jar19 {
     static final String JM_JAR = "journeymap-neoforge-26.4-6.0.12.jar";
     static final String AWCAPI_JIJ = "META-INF/jarjar/awcapi-neoforge-26.4-1.0.2.jar";
 
-    static final Set<String> QOL_BARRIER_RECIPES = Set.of(
-        "data/minecraft/recipe/acacia_planks.json",
-        "data/minecraft/recipe/bamboo_planks.json",
-        "data/minecraft/recipe/birch_planks.json",
-        "data/minecraft/recipe/cherry_planks.json",
-        "data/minecraft/recipe/crimson_planks.json",
-        "data/minecraft/recipe/dark_oak_planks.json",
-        "data/minecraft/recipe/jungle_planks.json",
-        "data/minecraft/recipe/mangrove_planks.json",
-        "data/minecraft/recipe/oak_planks.json",
-        "data/minecraft/recipe/spruce_planks.json",
-        "data/minecraft/recipe/warped_planks.json",
-        "data/minecraft/recipe/stone_axe.json",
-        "data/minecraft/recipe/stone_hoe.json",
-        "data/minecraft/recipe/stone_pickaxe.json",
-        "data/minecraft/recipe/stone_shovel.json",
-        "data/minecraft/recipe/stone_sword.json",
-        "data/minecraft/recipe/wooden_axe.json",
-        "data/minecraft/recipe/wooden_hoe.json",
-        "data/minecraft/recipe/wooden_pickaxe.json",
-        "data/minecraft/recipe/wooden_shovel.json",
-        "data/minecraft/recipe/wooden_sword.json"
-    );
-
-    static final String NEVER_RECIPE_JSON =
-        "{\n" +
-        "  \"neoforge:conditions\": [\n" +
-        "    {\n" +
-        "      \"type\": \"neoforge:never\"\n" +
-        "    }\n" +
-        "  ],\n" +
-        "  \"type\": \"minecraft:crafting_shapeless\",\n" +
-        "  \"category\": \"misc\",\n" +
-        "  \"ingredients\": [],\n" +
-        "  \"result\": {\n" +
-        "    \"id\": \"minecraft:air\",\n" +
-        "    \"count\": 1\n" +
-        "  }\n" +
-        "}\n";
-
     static final Pattern MIXIN_COMPAT_PAT = Pattern.compile(
         "(\"compatibilityLevel\"\\s*:\\s*\")(JAVA_(?:8|11|16|17|18|21))(\")"
     );
@@ -255,21 +215,9 @@ public final class PatchS50Jar19 {
 
         switch (jarName) {
             case QOL_JAR -> {
-                // 1. A1-T2: 21 barrier recipe stubs -> neoforge:never
-                for (String rec : QOL_BARRIER_RECIPES) {
-                    byte[] raw = dataMap.get(rec);
-                    if (raw == null) continue;
-                    String txt = new String(raw, StandardCharsets.UTF_8);
-                    if (txt.contains("minecraft:barrier") || !txt.contains("neoforge:never")) {
-                        anyChanged = true;
-                        if (apply) {
-                            replacements.put(rec, NEVER_RECIPE_JSON.getBytes(StandardCharsets.UTF_8));
-                        }
-                    }
-                }
-                // 2. Active mixin configs -> JAVA_25
+                // 1. Active mixin configs -> JAVA_25
                 anyChanged |= bumpActiveMixins(dataMap, replacements, apply);
-                // 3. Bytecode patches
+                // 2. Bytecode patches
                 anyChanged |= patchClass(dataMap, replacements, apply,
                     "com/autovw/advancednetherite/config/Config$Client.class",
                     PatchS50Jar19::patchAdvancedNetheriteClientConfig);
