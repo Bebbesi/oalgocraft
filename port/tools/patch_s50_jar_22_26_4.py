@@ -26,8 +26,9 @@ across 7 JARs):
        zero-Formatter `oalgo$s50j22FormatPage`.
      - mezz/jei/gui/ingredients/IngredientFilter.class (`intersection`):
        Replaces `Stream.min(Comparator.comparing(Set::size))` + unsized `IdentityHashMap`
-       with zero-stream loop, early `Set.of()` on empty, pre-sized `IdentityHashMap`,
-       and skips redundant `retainAll` on the smallest set itself.
+       with zero-stream loop, early mutable empty `IdentityHashMap` set on empty
+       (preserving caller `results.addAll(...)` mutability for negation-only searches),
+       pre-sized `IdentityHashMap`, and skips redundant `retainAll` on the smallest set.
 
   2. Jade-mc26.4-NeoForge-26.4.1.jar (10 classes):
      - snownee/jade/addon/vanilla/PaintingProvider.class (`appendTooltip`):
@@ -1099,12 +1100,22 @@ public final class PatchS50Jar22 {
         return true;
     }
 
-    // 1.7 IngredientFilter.intersection: zero-stream, early empty exit, pre-sized IdentityHashMap
+    // 1.7 IngredientFilter.intersection: zero-stream, early empty exit, pre-sized mutable IdentityHashMap
     private static boolean patchJeiIngredientFilterIntersection(ClassNode cn) {
         String marker = "oalgo$s50j22IntersectionOpt";
-        if (hasField(cn, marker, "Z")) return false;
-
         MethodNode mn = findMethod(cn, "intersection", "(Ljava/util/List;)Ljava/util/Set;");
+        boolean hasMarker = hasField(cn, marker, "Z");
+        if (hasMarker) {
+            boolean usesUnmodifiableSetOf = false;
+            for (AbstractInsnNode ins = mn.instructions.getFirst(); ins != null; ins = ins.getNext()) {
+                if (ins instanceof MethodInsnNode mi && mi.owner.equals("java/util/Set") && mi.name.equals("of")) {
+                    usesUnmodifiableSetOf = true;
+                    break;
+                }
+            }
+            if (!usesUnmodifiableSetOf) return false;
+        }
+
         resetMethodBody(mn);
         // locals: 0=List sets, 1=int n, 2=Set smallest, 3=int minSize, 4=int i, 5=Set cur/result
         InsnList il = mn.instructions;
@@ -1218,10 +1229,16 @@ public final class PatchS50Jar22 {
 
         il.add(retEmpty);
         il.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{"java/util/List"}, 0, new Object[0]));
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Set", "of", "()Ljava/util/Set;", true));
+        il.add(new TypeInsnNode(Opcodes.NEW, "java/util/IdentityHashMap"));
+        il.add(new InsnNode(Opcodes.DUP));
+        il.add(new InsnNode(Opcodes.ICONST_0));
+        il.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/IdentityHashMap", "<init>", "(I)V", false));
+        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "java/util/Collections", "newSetFromMap", "(Ljava/util/Map;)Ljava/util/Set;", false));
         il.add(new InsnNode(Opcodes.ARETURN));
 
-        cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL | Opcodes.ACC_SYNTHETIC, marker, "Z", null, 1));
+        if (!hasMarker) {
+            cn.fields.add(new FieldNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_FINAL | Opcodes.ACC_SYNTHETIC, marker, "Z", null, 1));
+        }
         return true;
     }
 
