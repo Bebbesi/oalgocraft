@@ -1,3 +1,2 @@
-// Visit the wiki for more info - https://kubejs.com/
-console.info('Hello, World! (Loaded client example script)')
+// OalgoCraft client scripts entrypoint (see jei_cleanup.js).
 

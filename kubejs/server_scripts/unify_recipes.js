@@ -127,7 +127,7 @@
     'c:ingots/knightmetal': { canonical: 'twilightforest:knightmetal_ingot', items: ['twilightforest:knightmetal_ingot', 'tconstruct:knightmetal_ingot'] },
     'c:storage_blocks/knightmetal': { canonical: 'twilightforest:knightmetal_block', items: ['twilightforest:knightmetal_block', 'tconstruct:knightmetal_block'] },
     'c:nuggets/bismuth': { canonical: 'spelunkery:bismuth_nugget', items: ['spelunkery:bismuth_nugget', 'moremekanismprocessing:bismuth_nugget'] },
-    'c:storage_blocks/silicon': { canonical: 'oritech:silicon_block', items: ['oritech:silicon_block', 'ae2cs:silicon_block', 'extendedae:silicon_block'] },
+    'c:storage_blocks/silicon': { canonical: 'oritech:silicon_block', items: ['oritech:silicon_block', 'ae2cs:silicon_block', 'ae2lt:silicon_block', 'extendedae:silicon_block'] },
 
     // --- Copper / Iron / Gold / Netherite ---
     'c:nuggets/copper': { canonical: 'minecraft:copper_nugget', items: ['minecraft:copper_nugget', 'create:copper_nugget', 'iceandfire:copper_nugget', 'immersiveengineering:nugget_copper', 'malum:copper_nugget', 'pneumaticcraft:copper_nugget', 'spelunkery:copper_nugget', 'tconstruct:copper_nugget'] },
@@ -162,21 +162,43 @@
     'c:storage_blocks/saltpeter': { canonical: 'spelunkery:saltpeter_block', items: ['spelunkery:saltpeter_block', 'eternal_starlight:saltpeter_block'] }
   };
 
+  function getAlmostUnifiedApi() {
+    if (typeof AlmostUnified !== 'undefined') return AlmostUnified;
+    try {
+      return Java.loadClass('com.almostreliable.unified.compat.kube.AlmostKube');
+    } catch (e) {
+      return null;
+    }
+  }
+
+  let IdentifierClass = null;
+  try {
+    IdentifierClass = Java.loadClass('net.minecraft.resources.Identifier');
+  } catch (e) {
+    IdentifierClass = null;
+  }
+
+  function parseTagKey(tagId) {
+    return IdentifierClass !== null ? IdentifierClass.parse(tagId) : tagId;
+  }
+
   function collectUnifiedTags() {
     const result = {};
     let fromAlmostUnified = 0;
+    const au = getAlmostUnifiedApi();
 
-    if (typeof AlmostUnified !== 'undefined') {
+    if (au !== null) {
       try {
-        const tags = AlmostUnified.getTags();
+        const tags = au.getTags();
         if (tags) {
           tags.forEach(tagId => {
-            const targetStack = AlmostUnified.getTagTargetItem(tagId);
+            const key = parseTagKey(tagId);
+            const targetStack = au.getTagTargetItem(key);
             if (!targetStack || targetStack.empty) return;
             const canonicalId = targetStack.id;
             if (!canonicalId || IGNORED_ITEMS[canonicalId] || !Item.exists(canonicalId)) return;
 
-            const entries = AlmostUnified.getTagEntries(tagId);
+            const entries = au.getTagEntries(key);
             if (!entries) return;
             const itemList = [];
             entries.forEach(itemId => {
@@ -192,7 +214,7 @@
           });
         }
       } catch (e) {
-        console.warn('[OalgoCraft] unify_recipes: AlmostUnified query failed, using fallback table: ' + e);
+        console.info('[OalgoCraft] unify_recipes: AlmostUnified runtime unavailable during recipe reload, using fallback table: ' + e);
       }
     }
 

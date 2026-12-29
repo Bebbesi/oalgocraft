@@ -1,6 +1,7 @@
 // Repair material tags for the OalgoCraft Age gear tiers (see startup_scripts/oalgocraft_gear.js).
 // The tool tiers / armor materials repair with '#oalgocraft:repair/<age id>' so the startup script never
 // references an item before it is registered.
+(function () {
 const OC_REPAIR = {
   primitive: 'minecraft:flint', stone: 'minecraft:stone', copper: '#c:ingots/copper', bronze: '#c:ingots/bronze',
   wrought_iron: 'oalgocraft:wrought_iron_ingot', medieval_steel: '#c:ingots/steel', arcane_steel: 'oalgocraft:arcane_steel_ingot',
@@ -12,3 +13,4 @@ const OC_REPAIR = {
 ServerEvents.tags('item', event => {
   Object.keys(OC_REPAIR).forEach(id => event.add('oalgocraft:repair/' + id, OC_REPAIR[id]))
 })
+})();
