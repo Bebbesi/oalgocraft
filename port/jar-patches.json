@@ -15096,6 +15096,30 @@
         "--apply",
         "{mods}/sable-neoforge-26.4-2.0.7.jar"
       ]
+    },
+    {
+      "script": "patch_mega_create_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar",
+        "sable-neoforge-26.4-2.0.7.jar",
+        "AE2-Suite-26.4.jar",
+        "RefinedStorage-Suite-26.4.jar",
+        "Storage-Addons-Suite-26.4.jar",
+        "StorageNetwork-Suite-26.4.jar",
+        "Sophisticated-Suite-26.4.jar",
+        "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
+        "compactmachines-neoforge-7.0.89.jar",
+        "JustHammers-Suite-26.4.jar",
+        "lootr-neoforge-26.4-1.26.43.126.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
