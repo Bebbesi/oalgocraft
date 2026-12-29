@@ -157,7 +157,9 @@
     'c:dusts/quartz': { canonical: 'oritech:quartz_dust', items: ['oritech:quartz_dust', 'ae2cs:nether_quartz_dust', 'enderio:powdered_quartz', 'mekanism:dust_quartz'] },
     'c:dusts/salt': { canonical: 'expandeddelight:salt', items: ['expandeddelight:salt', 'createfood:salt', 'culturaldelights:salt', 'garnished:crushed_salt', 'immersivetechnology:salt', 'meadow:alpine_salt', 'mekanism:salt', 'spelunkery:salt'] },
     'c:dusts/saltpeter': { canonical: 'spelunkery:saltpeter', items: ['spelunkery:saltpeter', 'eternal_starlight:saltpeter_powder', 'immersiveengineering:dust_saltpeter'] },
-    'c:dusts/sulfur': { canonical: 'spelunkery:sulfur', items: ['spelunkery:sulfur', 'alexscaves:sulfur_dust', 'eidolon_repraised:sulfur', 'immersiveengineering:dust_sulfur', 'mekanism:dust_sulfur'] }
+    'c:dusts/sulfur': { canonical: 'spelunkery:sulfur', items: ['spelunkery:sulfur', 'alexscaves:sulfur_dust', 'eidolon_repraised:sulfur', 'immersiveengineering:dust_sulfur', 'mekanism:dust_sulfur'] },
+    'c:storage_blocks/charcoal': { canonical: 'quark:charcoal_block', items: ['quark:charcoal_block', 'mekanism:block_charcoal'] },
+    'c:storage_blocks/saltpeter': { canonical: 'spelunkery:saltpeter_block', items: ['spelunkery:saltpeter_block', 'eternal_starlight:saltpeter_block'] }
   };
 
   function collectUnifiedTags() {

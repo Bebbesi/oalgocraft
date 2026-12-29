@@ -1,14 +1,18 @@
 package com.oalgocraft.client.mixin;
 
 import com.oalgocraft.client.render.EndOfFramePostEffectGuard;
+import java.lang.ref.WeakReference;
 import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.client.renderer.ShaderManager;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
+import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Redirect;
 
@@ -25,6 +29,11 @@ public abstract class GameRendererMixin {
     @Final
     private Minecraft minecraft;
 
+    @Unique
+    private WeakReference<ResourceManager> oalgocraft$lastEndOfFrameRm;
+    @Unique
+    private boolean oalgocraft$hasEndOfFramePostEffect;
+
     @Redirect(
             method = "preparePostEffects",
             at = @At(
@@ -36,9 +45,25 @@ public abstract class GameRendererMixin {
         if (EndOfFramePostEffectGuard.shouldSkipMissing(
                 id,
                 GameRenderer.END_OF_FRAME_POST_EFFECT,
-                resourceId -> this.minecraft.getResourceManager().getResource(resourceId).isPresent())) {
+                this::oalgocraft$endOfFrameResourceExists)) {
             return false;
         }
         return shaderManager.isPostEffectValid(id, allowedTargets);
+    }
+
+    @Unique
+    private boolean oalgocraft$endOfFrameResourceExists(Identifier resourceId) {
+        ResourceManager rm = this.minecraft.getResourceManager();
+        if (rm instanceof MultiPackResourceManager) {
+            WeakReference<ResourceManager> ref = this.oalgocraft$lastEndOfFrameRm;
+            if (ref != null && ref.get() == rm) {
+                return this.oalgocraft$hasEndOfFramePostEffect;
+            }
+            boolean exists = rm.getResource(resourceId).isPresent();
+            this.oalgocraft$hasEndOfFramePostEffect = exists;
+            this.oalgocraft$lastEndOfFrameRm = new WeakReference<>(rm);
+            return exists;
+        }
+        return rm.getResource(resourceId).isPresent();
     }
 }

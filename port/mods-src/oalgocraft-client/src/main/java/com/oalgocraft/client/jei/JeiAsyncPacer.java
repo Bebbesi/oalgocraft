@@ -1,5 +1,10 @@
 package com.oalgocraft.client.jei;
 
+import com.oalgocraft.client.util.PotatoMode;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.invoke.VarHandle;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.util.function.BooleanSupplier;
@@ -25,6 +30,36 @@ public final class JeiAsyncPacer {
     private static volatile BooleanSupplier externalAbortedSupplier = JeiAsyncPacer::isJeiAsyncStartAbortedReflective;
     private static volatile Class<?> cachedAsyncStartClass;
     private static volatile boolean asyncStartLookupDone;
+
+    private static final ClassValue<TargetHandles> TARGET_HANDLES = new ClassValue<>() {
+        @Override
+        protected TargetHandles computeValue(Class<?> cls) {
+            MethodHandles.Lookup publicLookup = MethodHandles.publicLookup();
+            MethodHandle cancel = null;
+            MethodHandle isAborted = null;
+            VarHandle cancelledField = null;
+            try {
+                Method m = cls.getMethod("cancel");
+                cancel = publicLookup.unreflect(m).asType(MethodType.methodType(void.class));
+            } catch (Throwable ignored) {
+            }
+            try {
+                Method m = cls.getMethod("isAborted");
+                isAborted = publicLookup.unreflect(m).asType(MethodType.methodType(boolean.class));
+            } catch (Throwable ignored) {
+            }
+            try {
+                Field f = cls.getField("CANCELLED");
+                if (f.getType() == boolean.class) {
+                    cancelledField = publicLookup.unreflectVarHandle(f);
+                }
+            } catch (Throwable ignored) {
+            }
+            return new TargetHandles(cancel, isAborted, cancelledField);
+        }
+    };
+
+    private record TargetHandles(MethodHandle cancel, MethodHandle isAborted, VarHandle cancelledField) {}
 
     private JeiAsyncPacer() {}
 
@@ -101,24 +136,26 @@ public final class JeiAsyncPacer {
         if (asyncStartClass == null) {
             return false;
         }
-        try {
-            Method cancel = asyncStartClass.getMethod("cancel");
-            cancel.invoke(null);
-            return true;
-        } catch (NoSuchMethodException ignored) {
-            // Fall through to setting CANCELLED field if present.
-        } catch (Throwable t) {
-            LOGGER.debug("[OalgoCraft] Failed invoking {}.cancel(): {}", asyncStartClass.getSimpleName(), t.toString());
-            return false;
+        TargetHandles h = TARGET_HANDLES.get(asyncStartClass);
+        if (h.cancel() != null) {
+            try {
+                h.cancel().invokeExact();
+                return true;
+            } catch (Throwable t) {
+                LOGGER.debug("[OalgoCraft] Failed invoking {}.cancel(): {}", asyncStartClass.getSimpleName(), t.toString());
+                return false;
+            }
         }
-        try {
-            Field cancelledField = asyncStartClass.getField("CANCELLED");
-            cancelledField.setBoolean(null, true);
-            return true;
-        } catch (Throwable t) {
-            LOGGER.debug("[OalgoCraft] Failed setting {}.CANCELLED: {}", asyncStartClass.getSimpleName(), t.toString());
-            return false;
+        if (h.cancelledField() != null) {
+            try {
+                h.cancelledField().set(true);
+                return true;
+            } catch (Throwable t) {
+                LOGGER.debug("[OalgoCraft] Failed setting {}.CANCELLED: {}", asyncStartClass.getSimpleName(), t.toString());
+                return false;
+            }
         }
+        return false;
     }
 
     private static boolean isJeiAsyncStartAbortedReflective() {
@@ -129,20 +166,23 @@ public final class JeiAsyncPacer {
         if (asyncStartClass == null) {
             return false;
         }
-        try {
-            Field cancelledField = asyncStartClass.getField("CANCELLED");
-            if (cancelledField.getBoolean(null)) {
-                return true;
+        TargetHandles h = TARGET_HANDLES.get(asyncStartClass);
+        if (h.cancelledField() != null) {
+            try {
+                if ((boolean) h.cancelledField().get()) {
+                    return true;
+                }
+            } catch (Throwable ignored) {
             }
-        } catch (Throwable ignored) {
         }
-        try {
-            Method isAborted = asyncStartClass.getMethod("isAborted");
-            Object result = isAborted.invoke(null);
-            return result instanceof Boolean b && b;
-        } catch (Throwable ignored) {
-            return false;
+        if (h.isAborted() != null) {
+            try {
+                return (boolean) h.isAborted().invokeExact();
+            } catch (Throwable ignored) {
+                return false;
+            }
         }
+        return false;
     }
 
     private static boolean isClientWorldActive() {
@@ -168,7 +208,7 @@ public final class JeiAsyncPacer {
     }
 
     public static boolean shouldPace(int availableProcessors, int paceCoreThreshold, boolean isAsyncThread) {
-        return isAsyncThread && availableProcessors <= paceCoreThreshold && paceCoreThreshold > 0;
+        return isAsyncThread && (PotatoMode.isEnabled() || (availableProcessors <= paceCoreThreshold && paceCoreThreshold > 0));
     }
 
     public static int configuredPaceCores() {

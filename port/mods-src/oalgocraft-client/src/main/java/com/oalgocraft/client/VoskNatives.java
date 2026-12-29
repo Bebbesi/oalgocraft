@@ -1,5 +1,6 @@
 package com.oalgocraft.client;
 
+import com.oalgocraft.client.util.PotatoMode;
 import com.sun.jna.NativeLibrary;
 import com.sun.jna.Platform;
 import net.neoforged.fml.ModList;
@@ -60,6 +61,10 @@ final class VoskNatives {
 
     static void prepare() {
         try {
+            if (PotatoMode.isEnabled()) {
+                LOG.info("Potato Mode active; skipping Vosk native DLL extraction and preloading");
+                return;
+            }
             if (!ModList.get().isLoaded("voicespells")) return;
             Class<?> vosk;
             try {

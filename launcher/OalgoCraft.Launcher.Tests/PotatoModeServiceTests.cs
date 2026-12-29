@@ -168,7 +168,10 @@ public sealed class PotatoModeServiceTests : IDisposable
 
         var opts = File.ReadAllText(Path.Combine(gameDir, "options.txt"));
         Assert.Contains("renderDistance:2", opts);
-        Assert.Contains("simulationDistance:2", opts);
+        Assert.Contains("simulationDistance:5", opts);
+        Assert.Contains("cloudRange:2", opts);
+        Assert.Contains("weatherRadius:3", opts);
+        Assert.Contains("maxAnisotropyBit:1", opts);
         Assert.Contains("overrideWidth:854", opts);
         Assert.Contains("overrideHeight:480", opts);
         Assert.Contains("mipmapLevels:0", opts);
@@ -257,7 +260,8 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("-XX:MetaspaceSize=192m", flags);
         Assert.Contains("-XX:MaxDirectMemorySize=256m", flags);
         Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=0", flags);
-        Assert.Contains("-XX:CICompilerCount=1", flags);
+        Assert.Contains("-XX:CICompilerCount=2", flags);
+        Assert.DoesNotContain("-XX:CICompilerCount=1", flags);
         Assert.Contains("-Dmax.bg.threads=1", flags);
         Assert.Contains("-Doalgocraft.potato=true", flags);
     }
@@ -290,5 +294,72 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Empty(diff.Added);
         Assert.Empty(diff.Updated);
         Assert.Empty(diff.Removed);
+    }
+
+    [Fact]
+    public void ApplyConfigState_RemovesNewlyCreatedPotatoConfigsCleanlyEvenAfterSecondIdempotentApply()
+    {
+        var gameDir = Path.Combine(_tempDir, "fresh-game");
+        Directory.CreateDirectory(gameDir);
+
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: true, _ => { });
+        Assert.True(File.Exists(Path.Combine(gameDir, "options.txt")));
+        Assert.True(File.Exists(Path.Combine(gameDir, "config", "flywheel-client.toml")));
+        Assert.True(File.Exists(Path.Combine(gameDir, "config", "sodium-options.json")));
+        Assert.True(File.Exists(Path.Combine(gameDir, "config", "sodium-extra-options.json")));
+        Assert.True(File.Exists(Path.Combine(gameDir, "config", "dynamic_fps.json")));
+        Assert.DoesNotContain("graphicsMode:", File.ReadAllText(Path.Combine(gameDir, "options.txt")));
+
+        // Calling ApplyConfigState(true) a second time must NOT snapshot the potato-created files as "original".
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: true, _ => { });
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: false, _ => { });
+
+        Assert.False(File.Exists(Path.Combine(gameDir, "options.txt")));
+        Assert.False(File.Exists(Path.Combine(gameDir, "config", "flywheel-client.toml")));
+        Assert.False(File.Exists(Path.Combine(gameDir, "config", "sodium-options.json")));
+        Assert.False(File.Exists(Path.Combine(gameDir, "config", "sodium-extra-options.json")));
+        Assert.False(File.Exists(Path.Combine(gameDir, "config", "dynamic_fps.json")));
+        Assert.False(Directory.Exists(Path.Combine(gameDir, PotatoModeService.ConfigBackupFolderName)));
+    }
+
+    [Fact]
+    public void PruneJijCache_PreservesHashesForModsParkedInDisabledFolders()
+    {
+        var gameDir = Path.Combine(_tempDir, "jij-game");
+        var clientRoot = Path.Combine(_tempDir, "jij-client");
+        var modsDir = Path.Combine(gameDir, "mods");
+        var potatoDir = Path.Combine(modsDir, PotatoModeService.DisabledModsFolderName);
+        var jijRoot = Path.Combine(gameDir, ".cache", "jij");
+        Directory.CreateDirectory(potatoDir);
+        Directory.CreateDirectory(jijRoot);
+
+        byte[] innerBytes = System.Text.Encoding.UTF8.GetBytes("fake-nested-jar-payload");
+        string innerHash = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(innerBytes)).ToLowerInvariant();
+        string orphanHash = new('a', 64);
+
+        CreateOuterJarWithNested(Path.Combine(modsDir, "active.jar"), "META-INF/jarjar/other.jar", System.Text.Encoding.UTF8.GetBytes("active-nested"));
+        CreateOuterJarWithNested(Path.Combine(potatoDir, "parked.jar"), "META-INF/jarjar/inner.jar", innerBytes);
+
+        var activeDir = Path.Combine(jijRoot, innerHash);
+        var orphanDir = Path.Combine(jijRoot, orphanHash);
+        Directory.CreateDirectory(activeDir);
+        Directory.CreateDirectory(orphanDir);
+        var oldUtc = DateTime.UtcNow - TimeSpan.FromHours(1);
+        Directory.SetLastWriteTimeUtc(activeDir, oldUtc);
+        Directory.SetLastWriteTimeUtc(orphanDir, oldUtc);
+
+        DiskMaintenanceService.PruneJijCache(clientRoot, gameDir, "");
+
+        Assert.True(Directory.Exists(activeDir));
+        Assert.False(Directory.Exists(orphanDir));
+    }
+
+    private static void CreateOuterJarWithNested(string path, string entryName, byte[] payload)
+    {
+        using var fs = new FileStream(path, FileMode.Create, FileAccess.Write);
+        using var zip = new System.IO.Compression.ZipArchive(fs, System.IO.Compression.ZipArchiveMode.Create);
+        var entry = zip.CreateEntry(entryName, System.IO.Compression.CompressionLevel.NoCompression);
+        using var es = entry.Open();
+        es.Write(payload, 0, payload.Length);
     }
 }

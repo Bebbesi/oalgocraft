@@ -7,6 +7,7 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Pseudo;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 
 /**
@@ -16,6 +17,15 @@ import org.spongepowered.asm.mixin.injection.At;
 @Pseudo
 @Mixin(targets = "net.satisfy.foundation.client.armor.ArmorModels", remap = false)
 abstract class LetsDoArmorModelMixin {
+    @Unique
+    private static final PartPose OALGOCRAFT$RIGHT_ARM = PartPose.offset(-5, 2, 0);
+    @Unique
+    private static final PartPose OALGOCRAFT$LEFT_ARM = PartPose.offset(5, 2, 0);
+    @Unique
+    private static final PartPose OALGOCRAFT$RIGHT_LEG = PartPose.offset(-1.9F, 12, 0);
+    @Unique
+    private static final PartPose OALGOCRAFT$LEFT_LEG = PartPose.offset(1.9F, 12, 0);
+
     @ModifyReturnValue(method = "getModel", at = @At("RETURN"))
     private static HumanoidModel<?> oalgocraft$fitWearer(HumanoidModel<?> model, ItemStack stack, EquipmentSlot slot,
                                                          HumanoidModel<?> wearer) {
@@ -23,10 +33,10 @@ abstract class LetsDoArmorModelMixin {
         model.root().visible = true;
         model.head.setInitialPose(PartPose.ZERO);
         model.body.setInitialPose(PartPose.ZERO);
-        model.rightArm.setInitialPose(PartPose.offset(-5, 2, 0));
-        model.leftArm.setInitialPose(PartPose.offset(5, 2, 0));
-        model.rightLeg.setInitialPose(PartPose.offset(-1.9F, 12, 0));
-        model.leftLeg.setInitialPose(PartPose.offset(1.9F, 12, 0));
+        model.rightArm.setInitialPose(OALGOCRAFT$RIGHT_ARM);
+        model.leftArm.setInitialPose(OALGOCRAFT$LEFT_ARM);
+        model.rightLeg.setInitialPose(OALGOCRAFT$RIGHT_LEG);
+        model.leftLeg.setInitialPose(OALGOCRAFT$LEFT_LEG);
         if (slot == EquipmentSlot.HEAD) {
             model.body.visible = false;
             model.rightArm.visible = false;

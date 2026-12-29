@@ -81,7 +81,8 @@ public class SlotUpdateManager {
 
     @SubscribeEvent
     public static void serverTick(ServerTickEvent.Post e) {
-        if (++serverTicks % FastBench.gridUpdateInterval == 0) {
+        int interval = Math.max(1, FastBench.gridUpdateInterval);
+        if (++serverTicks % interval == 0) {
             flushPending();
         }
     }
@@ -89,5 +90,6 @@ public class SlotUpdateManager {
     @SubscribeEvent
     public static void stop(ServerStoppedEvent e) {
         UPDATES.clear();
+        serverTicks = 0;
     }
 }

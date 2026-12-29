@@ -1,6 +1,7 @@
 package com.oalgocraft.client.nametag;
 
 import com.oalgocraft.client.OalgoCraftClient;
+import com.oalgocraft.client.util.PotatoMode;
 import de.maxhenkel.voicechat.voice.client.ClientManager;
 import de.maxhenkel.voicechat.voice.client.ClientPlayerStateManager;
 import de.maxhenkel.voicechat.voice.client.ClientVoicechat;
@@ -53,7 +54,7 @@ public final class VrcIconHelper {
     }
 
     private static int currentFrame() {
-        return (int) ((System.currentTimeMillis() / FRAME_MS) % FRAME_COUNT);
+        return PotatoMode.isEnabled() ? 0 : (int) ((System.currentTimeMillis() / FRAME_MS) % FRAME_COUNT);
     }
 
     public static Identifier plateLeftId(UiTheme theme) { return PLATE_LEFT[theme.ordinal()]; }

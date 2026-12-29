@@ -14,7 +14,9 @@ import net.neoforged.neoforge.resource.JarContentsPackResources;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.lang.ref.WeakReference;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.DirectoryStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.MessageDigest;
@@ -28,6 +30,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.TreeMap;
 import java.util.stream.Stream;
+import net.minecraft.server.packs.resources.MultiPackResourceManager;
 
 /**
  * Computes strict, deterministic SHA-256 fingerprints for active resource packs
@@ -36,13 +39,18 @@ import java.util.stream.Stream;
  */
 public final class PackFingerprint {
     public static final String CACHE_DIR_NAME = ".oalgocraft-cache";
+    private static final HexFormat HEX = HexFormat.of();
+
+    private record CachedFingerprint(WeakReference<ResourceManager> managerRef, PackFingerprint fingerprint) {}
+
+    private static volatile CachedFingerprint cachedManagerFingerprint;
 
     private final byte[] sha256;
     private final String shortHex;
 
     private PackFingerprint(byte[] sha256) {
         this.sha256 = sha256;
-        this.shortHex = HexFormat.of().formatHex(sha256, 0, 8);
+        this.shortHex = HEX.formatHex(sha256, 0, 8);
     }
 
     public byte[] sha256() {
@@ -62,6 +70,15 @@ public final class PackFingerprint {
     }
 
     public static PackFingerprint forResourceManager(ResourceManager resourceManager) {
+        // ReloadableResourceManager.createReload builds a fresh MultiPackResourceManager on every reload,
+        // so caching by identity reuses one fingerprint across ClientLanguage.loadFrom and SoundManager.prepare.
+        boolean cacheable = resourceManager instanceof MultiPackResourceManager;
+        if (cacheable) {
+            CachedFingerprint cached = cachedManagerFingerprint;
+            if (cached != null && cached.managerRef().get() == resourceManager) {
+                return cached.fingerprint();
+            }
+        }
         List<String> descriptors = new ArrayList<>();
 
         // 1. Active pack stack in exact priority order
@@ -99,7 +116,11 @@ public final class PackFingerprint {
             appendDirectoryEntries(descriptors, "R", gameDir.resolve("resourcepacks"));
         }
 
-        return computeFromDescriptors(descriptors);
+        PackFingerprint fp = computeFromDescriptors(descriptors);
+        if (cacheable) {
+            cachedManagerFingerprint = new CachedFingerprint(new WeakReference<>(resourceManager), fp);
+        }
+        return fp;
     }
 
     /**
@@ -126,13 +147,23 @@ public final class PackFingerprint {
                 files.put(sounds.toString(), file);
             }
         }
-        files.forEach((name, file) -> {
-            try (InputStream in = file.get()) {
-                out.add("C|" + name + "|" + HexFormat.of().formatHex(sha256Digest().digest(in.readAllBytes())));
+        MessageDigest md = sha256Digest();
+        byte[] buf = new byte[8192];
+        for (Map.Entry<String, IoSupplier<InputStream>> entry : files.entrySet()) {
+            String name = entry.getKey();
+            try (InputStream in = entry.getValue().get()) {
+                md.reset();
+                int read;
+                while ((read = in.read(buf)) >= 0) {
+                    if (read > 0) {
+                        md.update(buf, 0, read);
+                    }
+                }
+                out.add("C|" + name + "|" + HEX.formatHex(md.digest()));
             } catch (IOException e) {
                 out.add("C|" + name + "|unreadable");
             }
-        });
+        }
     }
 
     private static void appendDirectoryEntries(List<String> out, String tag, Path dir) {
@@ -140,8 +171,10 @@ public final class PackFingerprint {
             return;
         }
         List<Path> entries = new ArrayList<>();
-        try (Stream<Path> s = Files.list(dir)) {
-            s.forEach(entries::add);
+        try (DirectoryStream<Path> s = Files.newDirectoryStream(dir)) {
+            for (Path p : s) {
+                entries.add(p);
+            }
         } catch (IOException ignored) {
             return;
         }

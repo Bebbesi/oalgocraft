@@ -1,8 +1,8 @@
 package com.oalgocraft.client.adastra;
 
 import com.oalgocraft.client.OalgoCraftClient;
+import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Optional;
 import net.minecraft.client.Minecraft;
 import net.minecraft.network.chat.Component;
@@ -24,7 +24,26 @@ public final class AdAstraTooltips {
             next = List.of();
             return;
         }
-        next = lines.stream().filter(Objects::nonNull).toList();
+        int n = lines.size();
+        boolean hasNull = false;
+        for (int i = 0; i < n; i++) {
+            if (lines.get(i) == null) {
+                hasNull = true;
+                break;
+            }
+        }
+        if (!hasNull) {
+            next = List.copyOf(lines);
+            return;
+        }
+        List<Component> filtered = new ArrayList<>(n - 1);
+        for (int i = 0; i < n; i++) {
+            Component c = lines.get(i);
+            if (c != null) {
+                filtered.add(c);
+            }
+        }
+        next = filtered.isEmpty() ? List.of() : List.copyOf(filtered);
     }
 
     static List<Component> takePending() {

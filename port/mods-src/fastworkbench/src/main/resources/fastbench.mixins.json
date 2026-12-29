@@ -13,5 +13,8 @@
     "client": [
         "client.MixinCraftingScreen"
     ],
+    "injectors": {
+        "defaultRequire": 1
+    },
     "minVersion": "0.8"
 }
