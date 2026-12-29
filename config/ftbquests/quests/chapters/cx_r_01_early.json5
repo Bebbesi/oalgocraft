@@ -2214,94 +2214,8 @@
       ]
     },
     {
-      "id": "77F7E20E8AE1D63B",
-      "x": 10.0,
-      "y": 20.0,
-      "shape": "circle",
-      "icon": {
-        "id": "malum:raw_brilliance",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1C6BA32728F13EA0"
-      ],
-      "tasks": [
-        {
-          "id": "25480E646CF3AC51",
-          "type": "item",
-          "item": {
-            "id": "malum:raw_brilliance",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "010214E1EC5D1C3A",
-          "type": "xp",
-          "xp": 19
-        },
-        {
-          "id": "71C09A8CF6DD9680",
-          "type": "item",
-          "item": {
-            "id": "minecraft:experience_bottle",
-            "count": 1
-          },
-          "count": 6
-        }
-      ]
-    },
-    {
-      "id": "1ECD6D57BC8DE85B",
-      "x": 12.0,
-      "y": 20.0,
-      "shape": "circle",
-      "icon": {
-        "id": "malum:raw_soulstone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1C6BA32728F13EA0"
-      ],
-      "tasks": [
-        {
-          "id": "3D4D5FA3DBE6D056",
-          "type": "item",
-          "item": {
-            "id": "malum:raw_soulstone",
-            "count": 1
-          },
-          "count": 8,
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "061FF123D1DF991F",
-          "type": "xp",
-          "xp": 19
-        },
-        {
-          "id": "4562A746C208FD6F",
-          "type": "item",
-          "item": {
-            "id": "minecraft:amethyst_shard",
-            "count": 1
-          },
-          "count": 6
-        }
-      ]
-    },
-    {
       "id": "2D8AE56A666C8B34",
-      "x": 14.0,
+      "x": 10.0,
       "y": 20.0,
       "shape": "circle",
       "icon": {
@@ -2578,8 +2492,94 @@
       ]
     },
     {
-      "id": "58CE128C7D0963CE",
+      "id": "51FAE2C9E0B8E8BF",
       "x": 12.0,
+      "y": 23.0,
+      "shape": "circle",
+      "icon": {
+        "id": "immersive_mechanical:ingot_chrome",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "55C25E844E243A98"
+      ],
+      "tasks": [
+        {
+          "id": "3E0D7DBD26213136",
+          "type": "item",
+          "item": {
+            "id": "immersive_mechanical:ingot_chrome",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "49DCC5C96B43D7E3",
+          "type": "xp",
+          "xp": 21
+        },
+        {
+          "id": "5CDCE7D6121684D7",
+          "type": "item",
+          "item": {
+            "id": "create:andesite_alloy",
+            "count": 1
+          },
+          "count": 6
+        }
+      ]
+    },
+    {
+      "id": "2CEAD2A2DB157ABF",
+      "x": 14.0,
+      "y": 23.0,
+      "shape": "circle",
+      "icon": {
+        "id": "immersive_mechanical:ingot_nichrome",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "55C25E844E243A98"
+      ],
+      "tasks": [
+        {
+          "id": "02A25BC34DD45349",
+          "type": "item",
+          "item": {
+            "id": "immersive_mechanical:ingot_nichrome",
+            "count": 1
+          },
+          "count": 8,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "4872B8974C71B4E3",
+          "type": "xp",
+          "xp": 21
+        },
+        {
+          "id": "501C4D941A135AD2",
+          "type": "item",
+          "item": {
+            "id": "create:brass_ingot",
+            "count": 1
+          },
+          "count": 4
+        }
+      ]
+    },
+    {
+      "id": "58CE128C7D0963CE",
+      "x": 16.0,
       "y": 23.0,
       "shape": "circle",
       "icon": {
@@ -2622,7 +2622,7 @@
     },
     {
       "id": "3C4D2AF463D842FC",
-      "x": 14.0,
+      "x": 18.0,
       "y": 23.0,
       "shape": "circle",
       "icon": {
@@ -2665,7 +2665,7 @@
     },
     {
       "id": "71400EDF629343E0",
-      "x": 16.0,
+      "x": 20.0,
       "y": 23.0,
       "shape": "circle",
       "icon": {
@@ -2708,8 +2708,8 @@
     },
     {
       "id": "16A4EF2A88BAB002",
-      "x": 18.0,
-      "y": 23.0,
+      "x": 2.0,
+      "y": 25.0,
       "shape": "circle",
       "icon": {
         "id": "immersiveengineering:ingot_hop_graphite",
@@ -2751,8 +2751,8 @@
     },
     {
       "id": "06F41BF74FE304C7",
-      "x": 20.0,
-      "y": 23.0,
+      "x": 4.0,
+      "y": 25.0,
       "shape": "circle",
       "icon": {
         "id": "immersiveengineering:ingot_nickel",
@@ -2794,7 +2794,7 @@
     },
     {
       "id": "70B150F4FE5C99E8",
-      "x": 2.0,
+      "x": 6.0,
       "y": 25.0,
       "shape": "circle",
       "icon": {
@@ -2837,7 +2837,7 @@
     },
     {
       "id": "53BA0E4485364C5C",
-      "x": 4.0,
+      "x": 8.0,
       "y": 25.0,
       "shape": "circle",
       "icon": {
@@ -2880,7 +2880,7 @@
     },
     {
       "id": "41C141914ADD0762",
-      "x": 6.0,
+      "x": 10.0,
       "y": 25.0,
       "shape": "circle",
       "icon": {

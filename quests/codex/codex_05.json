@@ -12034,6 +12034,456 @@
       "cx_a05_w_misc_1_entry"
      ],
      "icon": "supplementaries:fire_pit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_elevatorid_elevator_black",
+     "age": 5,
+     "ns": "elevatorid",
+     "item": "elevatorid:elevator_black",
+     "title": "Craft: Black Elevator",
+     "title_it": "Crea: Ascensore nero",
+     "description": [
+      "Make Black Elevator (crafting).",
+      "From: Black Wool, Ender Pearl"
+     ],
+     "description_it": [
+      "Crea Ascensore nero (fabbricazione).",
+      "Ingredienti: Black Wool, Ender Pearl"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:black_wool",
+      "minecraft:ender_pearl"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "elevatorid:elevator_black",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_a05_w_misc_1_entry"
+     ],
+     "icon": "elevatorid:elevator_black"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_beehive_part",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:modular_beehive_part",
+     "title": "Craft: Beehive Structure Box",
+     "title_it": "Crea: Beehive Structure Box",
+     "description": [
+      "Make Beehive Structure Box (crafting).",
+      "From: Scented Plank, Iron Bars"
+     ],
+     "description_it": [
+      "Crea Beehive Structure Box (fabbricazione).",
+      "Ingredienti: Scented Plank, Ferro Bars"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "modularbees:scented_plank",
+      "minecraft:iron_bars"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_beehive_part",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_scented_plank"
+     ],
+     "icon": "modularbees:modular_beehive_part"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_beehive_alveary",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:modular_beehive_alveary",
+     "title": "Craft: Modular Alveary",
+     "title_it": "Crea: Modular Alveary",
+     "description": [
+      "Make Modular Alveary (crafting).",
+      "From: Canvas Expansion Box, Beehive Structure Box"
+     ],
+     "description_it": [
+      "Crea Modular Alveary (fabbricazione).",
+      "Ingredienti: Canvas Expansion Box, Beehive Structure Box"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "productivebees:expansion_box_acacia_canvas",
+      "modularbees:modular_beehive_part"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_beehive_alveary",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_beehive_part"
+     ],
+     "icon": "modularbees:modular_beehive_alveary"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_beehive_stacker",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:modular_beehive_stacker",
+     "title": "Craft: Beehive Stacker",
+     "title_it": "Crea: Beehive Stacker",
+     "description": [
+      "Make Beehive Stacker (crafting).",
+      "From: Trapped Chest, Beehive Structure Box, Leather"
+     ],
+     "description_it": [
+      "Crea Beehive Stacker (fabbricazione).",
+      "Ingredienti: Trapped Chest, Beehive Structure Box, Leather"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:trapped_chest",
+      "modularbees:modular_beehive_part",
+      "minecraft:leather",
+      "productivelib:upgrade_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_beehive_stacker",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_beehive_part",
+      "cx_g_minecraft_leather"
+     ],
+     "icon": "modularbees:modular_beehive_stacker"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_electrode_gold",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:electrode_gold",
+     "title": "Craft: Gold Electrode",
+     "title_it": "Crea: Oro Electrode",
+     "description": [
+      "Make Gold Electrode (crafting).",
+      "From: Black Dye, Gold Nugget, Block of Gold, Gold Ingot"
+     ],
+     "description_it": [
+      "Crea Oro Electrode (fabbricazione).",
+      "Ingredienti: Black Dye, Oro Pepita, Blocco of Oro, Oro Lingotto"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:black_dye",
+      "minecraft:gold_nugget",
+      "minecraft:gold_block",
+      "minecraft:gold_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:electrode_gold",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_gold_ingot",
+      "cx_w_minecraft_gold_nugget"
+     ],
+     "icon": "modularbees:electrode_gold"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_beehive_core",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:modular_beehive_core",
+     "title": "Craft: Modular Beehive",
+     "title_it": "Crea: Modular Beehive",
+     "description": [
+      "Make Modular Beehive (crafting).",
+      "From: Scented Plank, Iron Bars, Advanced Canvas Beehive"
+     ],
+     "description_it": [
+      "Crea Modular Beehive (fabbricazione).",
+      "Ingredienti: Scented Plank, Ferro Bars, Advanced Canvas Beehive"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "modularbees:scented_plank",
+      "productivelib:upgrade_simulator",
+      "minecraft:iron_bars",
+      "productivebees:advanced_acacia_canvas_beehive",
+      "productivelib:upgrade_adult"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_beehive_core",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_scented_plank"
+     ],
+     "icon": "modularbees:modular_beehive_core"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_beehive_feeder",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:modular_beehive_feeder",
+     "title": "Craft: Modular Feeder",
+     "title_it": "Crea: Modular Feeder",
+     "description": [
+      "Make Modular Feeder (crafting).",
+      "From: Feeding Slab, Beehive Structure Box"
+     ],
+     "description_it": [
+      "Crea Modular Feeder (fabbricazione).",
+      "Ingredienti: Lastra di Nutrimento, Beehive Structure Box"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "productivebees:feeder",
+      "modularbees:modular_beehive_part"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_beehive_feeder",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_beehive_part"
+     ],
+     "icon": "modularbees:modular_beehive_feeder"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_beehive_overclocker",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:modular_beehive_overclocker",
+     "title": "Craft: Beehive Overclocker",
+     "title_it": "Crea: Beehive Overclocker",
+     "description": [
+      "Make Beehive Overclocker (crafting).",
+      "From: Iron Bars, Clock, Redstone Repeater, Beehive Structure Box, Redstone Comparator"
+     ],
+     "description_it": [
+      "Crea Beehive Overclocker (fabbricazione).",
+      "Ingredienti: Ferro Bars, Clock, Redstone Repeater, Beehive Structure Box, Redstone Comparator"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:iron_bars",
+      "minecraft:clock",
+      "minecraft:repeater",
+      "modularbees:modular_beehive_part",
+      "minecraft:comparator"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_beehive_overclocker",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_beehive_part"
+     ],
+     "icon": "modularbees:modular_beehive_overclocker"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_electrode_iron",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:electrode_iron",
+     "title": "Craft: Iron Electrode",
+     "title_it": "Crea: Ferro Electrode",
+     "description": [
+      "Make Iron Electrode (crafting).",
+      "From: Black Dye, Gold Nugget, Block of Iron, Iron Ingot"
+     ],
+     "description_it": [
+      "Crea Ferro Electrode (fabbricazione).",
+      "Ingredienti: Black Dye, Oro Pepita, Blocco of Ferro, Ferro Lingotto"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:black_dye",
+      "minecraft:gold_nugget",
+      "minecraft:iron_block",
+      "minecraft:iron_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:electrode_iron",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_gold_nugget",
+      "cx_w_minecraft_iron_block"
+     ],
+     "icon": "modularbees:electrode_iron"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_treater",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:modular_treater",
+     "title": "Craft: Beehive Treater",
+     "title_it": "Crea: Beehive Treater",
+     "description": [
+      "Make Beehive Treater (crafting).",
+      "From: Iron Bars, Glass Bottle, Beehive Structure Box, Trapped Chest"
+     ],
+     "description_it": [
+      "Crea Beehive Treater (fabbricazione).",
+      "Ingredienti: Ferro Bars, Glass Bottle, Beehive Structure Box, Trapped Chest"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:iron_bars",
+      "minecraft:glass_bottle",
+      "modularbees:modular_beehive_part",
+      "minecraft:trapped_chest"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_treater",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_beehive_part",
+      "cx_w_minecraft_glass_bottle"
+     ],
+     "icon": "modularbees:modular_treater"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_export",
+     "age": 5,
+     "ns": "modularbees",
+     "item": "modularbees:modular_export",
+     "title": "Craft: Beehive Export Hatch",
+     "title_it": "Crea: Beehive Export Hatch",
+     "description": [
+      "Make Beehive Export Hatch (crafting).",
+      "From: Piston, Beehive Structure Box, Hopper"
+     ],
+     "description_it": [
+      "Crea Beehive Export Hatch (fabbricazione).",
+      "Ingredienti: Piston, Beehive Structure Box, Hopper"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "minecraft:piston",
+      "modularbees:modular_beehive_part",
+      "minecraft:hopper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_export",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 14
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_beehive_part",
+      "cx_w_minecraft_piston"
+     ],
+     "icon": "modularbees:modular_export"
     }
    ]
   },

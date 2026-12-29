@@ -941,7 +941,7 @@
         "Porta blocchi da costruzione, un arco, pozioni di Caduta Lenta e bottiglie vuote per il Soffio di Drago."
       ],
       "category": "Dimensions",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a10_sword",
         "a10_step_energy_cube"
@@ -1545,6 +1545,183 @@
       ]
     },
     {
+      "key": "a10_k30_mekmm_pumps",
+      "title": "Expand Mekanism Machinery and Pumps",
+      "title_it": "Espandi Macchine e Pompe Mekanism",
+      "subtitle": "Optional · Mekanism K30",
+      "subtitle_it": "Facoltativa · Mekanism K30",
+      "description": [
+        "Expand Mekanism with a MoreMachine CNC Stamper, a tiered Electric Pump, a compact Water Provider, and a Mekanism Lava Generator.",
+        "Pair these upgrades with Create Mekanism Compat so your chemical and processing lines run smoothly across factories and contraptions."
+      ],
+      "description_it": [
+        "Potenzia Mekanism con la Pressa CNC di MoreMachine, una Pompa Elettrica a livelli, il Fornitore d'Acqua compatto e il Generatore di Lava Mekanism.",
+        "Abbina questi blocchi a Create Mekanism Compat per far girare linee chimiche e fabbriche senza intoppi anche sui macchinari Create."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_step_enrichment"
+      ],
+      "icon": "mekmm:cnc_stamper",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a CNC Stamper",
+          "title_it": "Costruisci una Pressa CNC",
+          "item": "mekmm:cnc_stamper",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Basic Electric Pump",
+          "title_it": "Costruisci una Pompa Elettrica Base",
+          "item": "mekapumps:basic_electric_pump",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Mekanism Water Provider",
+          "title_it": "Costruisci un Fornitore d'Acqua Mekanism",
+          "item": "mekanism_water_provider:water_provider",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Lava Generator",
+          "title_it": "Costruisci un Generatore di Lava",
+          "item": "lava_generator:lava_generator_block",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism:alloy_reinforced",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ]
+    },
+    {
+      "key": "a10_k30_remotedesk_er2",
+      "title": "Wire Reactor Displays and Remote Desks",
+      "title_it": "Collega Display Reattore e Console Remote",
+      "subtitle": "Optional · Telemetry and Cooling",
+      "subtitle_it": "Facoltativa · Telemetria e Raffreddamento",
+      "description": [
+        "Link Extreme Reactors stats onto Create Display Boards with a Reactor Display Source and orchestrate redstone wirelessly from a Redstone Remote Desk.",
+        "Install an Atmospheric Water Generator to condense cooling water directly from the air anywhere in your reactor hall."
+      ],
+      "description_it": [
+        "Invia i dati di Extreme Reactors sui pannelli Create con una Sorgente Display Reattore e comanda la redstone a distanza da una Console Remota.",
+        "Installa un Generatore d'Acqua Atmosferica per condensare acqua di raffreddamento direttamente dall'aria nella sala reattori."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a10_bigreactors_controller"
+      ],
+      "icon": "remotedesk:desk",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Basic Reactor Display Source",
+          "title_it": "Crea una Sorgente Display Reattore Base",
+          "item": "er2create:basic_reactordisplaysource",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Redstone Remote Desk",
+          "title_it": "Costruisci una Console Remota Redstone",
+          "item": "remotedesk:desk",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Atmospheric Water Generator",
+          "title_it": "Costruisci un Generatore d'Acqua Atmosferica",
+          "item": "atmosphericwatergenerator:atmospheric_water_generator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "remotedesk:usb_configurator",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "er2create:basic_turbinedisplaysource",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 190
+        }
+      ]
+    },
+    {
+      "key": "a10_k30_oritech_mifa",
+      "title": "Upgrade Oritech and IF Addons",
+      "title_it": "Potenzia Addon Oritech e IF",
+      "subtitle": "Optional · Oritech Things and MIFA",
+      "subtitle_it": "Facoltativa · Oritech Things e MIFA",
+      "description": [
+        "Automate Oritech quarry frames with a Frame Placer and boost machine throughput using Tier 2 Speed Addons from Oritech Things.",
+        "Smith a Netherite Gear from More Industrial Foregoing Addons (MIFA) to unlock Tier 3 through Tier 8 speed, efficiency, and processing upgrades."
+      ],
+      "description_it": [
+        "Automatizza i telai delle cave Oritech con il Posizionatore di Telai e potenzia le macchine con gli Addon Velocità di Livello 2 di Oritech Things.",
+        "Forgia un Ingranaggio di Netherite di More Industrial Foregoing Addons (MIFA) per sbloccare potenziamenti di velocità, efficienza e lavorazione fino al Livello 8."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a10_if_pity_frame"
+      ],
+      "icon": "oritechthings:frame_placer",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Oritech Frame Placer",
+          "title_it": "Costruisci un Posizionatore di Telai Oritech",
+          "item": "oritechthings:frame_placer",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Tier 2 Speed Addon",
+          "title_it": "Costruisci un Addon Velocità Livello 2",
+          "item": "oritechthings:addon_block_speed_tier_2",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Smith a MIFA Netherite Gear",
+          "title_it": "Forgia un Ingranaggio di Netherite MIFA",
+          "item": "mifa:netherite_gear",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "oritechthings:advanced_target_designator",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ]
+    },
+    {
       "key": "a10_complete",
       "title": "Complete the Atomic Age",
       "title_it": "Completa l'Età Atomica",
@@ -1579,7 +1756,8 @@
         "a10_chestplate",
         "a10_leggings",
         "a10_boots",
-        "a10_age_boss"
+        "a10_age_boss",
+        "a10_frontier"
       ],
       "icon": "oalgocraft:relic_atomic",
       "tasks": [

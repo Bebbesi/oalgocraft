@@ -56,7 +56,7 @@
     {
       "id": "692FC543194DE58E",
       "x": 2.6,
-      "y": 0.0,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:redstone_block",
@@ -97,7 +97,7 @@
     {
       "id": "7FDF6EC5F9CE2DAB",
       "x": 5.0,
-      "y": -3.5,
+      "y": -7.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_alloy_ingot",
@@ -138,7 +138,7 @@
     {
       "id": "4D89DD4EF75F6C60",
       "x": 5.0,
-      "y": 3.0,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "powah:furnator_basic",
@@ -178,7 +178,7 @@
     {
       "id": "368C89F511BD2028",
       "x": 8.5,
-      "y": 4.0,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "powah:energy_cell_basic",
@@ -209,7 +209,7 @@
     {
       "id": "0B63B7381B91273C",
       "x": 8.5,
-      "y": 6.0,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "powah:energy_cable_basic",
@@ -291,7 +291,7 @@
     {
       "id": "0479452C68D64C7E",
       "x": 13.5,
-      "y": 6.5,
+      "y": 8.5,
       "shape": "rsquare",
       "icon": {
         "id": "refinedstorage:controller",
@@ -371,7 +371,7 @@
     {
       "id": "2CBADA07395ADF10",
       "x": 8.5,
-      "y": -3.5,
+      "y": -8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_pickaxe",
@@ -411,7 +411,7 @@
     {
       "id": "1118E2780CF8C016",
       "x": 8.5,
-      "y": -7.5,
+      "y": -12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_axe",
@@ -451,7 +451,7 @@
     {
       "id": "23D1CB1D8A932929",
       "x": 8.5,
-      "y": -1.5,
+      "y": -10.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_shovel",
@@ -491,7 +491,7 @@
     {
       "id": "443A9D3CB0092C7E",
       "x": 8.5,
-      "y": -5.5,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_hoe",
@@ -531,7 +531,7 @@
     {
       "id": "3DADC4EA3F7D19BD",
       "x": 13.5,
-      "y": -7.0,
+      "y": -8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_sword",
@@ -571,7 +571,7 @@
     {
       "id": "7DD0A501C8A1987A",
       "x": 15.9,
-      "y": -8.0,
+      "y": -7.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:voltaic_spear",
@@ -603,7 +603,7 @@
     {
       "id": "228E2151B1BC0F18",
       "x": 13.5,
-      "y": -11.0,
+      "y": -12.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_helmet",
@@ -634,7 +634,7 @@
     {
       "id": "149C743C54873784",
       "x": 15.9,
-      "y": -10.0,
+      "y": -12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_chestplate",
@@ -674,7 +674,7 @@
     {
       "id": "003244207BF2D20D",
       "x": 18.3,
-      "y": -8.5,
+      "y": -11.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_leggings",
@@ -705,7 +705,7 @@
     {
       "id": "2D585B7D5C1DEF06",
       "x": 20.7,
-      "y": -7.0,
+      "y": -10.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:voltaic_boots",
@@ -745,7 +745,7 @@
     {
       "id": "378E42E414D1BF5E",
       "x": 13.5,
-      "y": -9.0,
+      "y": -6.0,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_carrot",
@@ -787,13 +787,12 @@
     {
       "id": "7626DC6A216DE0EF",
       "x": 15.9,
-      "y": 6.5,
-      "shape": "circle",
+      "y": 9.0,
+      "shape": "rsquare",
       "icon": {
         "id": "refinedstorage:crafting_grid",
         "count": 1
       },
-      "optional": true,
       "dependencies": [
         "0479452C68D64C7E"
       ],
@@ -827,7 +826,7 @@
     {
       "id": "3ED2A86A3EC9EB08",
       "x": 13.5,
-      "y": 11.0,
+      "y": 6.5,
       "shape": "circle",
       "icon": {
         "id": "powah:thermo_generator_basic",
@@ -868,13 +867,12 @@
     {
       "id": "3F181B96635E7B31",
       "x": 13.5,
-      "y": 0.5,
-      "shape": "circle",
+      "y": 2.5,
+      "shape": "rsquare",
       "icon": {
         "id": "powah:energizing_orb",
         "count": 1
       },
-      "optional": true,
       "dependencies": [
         "368C89F511BD2028"
       ],
@@ -909,7 +907,7 @@
     {
       "id": "32E90731522185AF",
       "x": 15.9,
-      "y": -5.5,
+      "y": -5.0,
       "shape": "diamond",
       "icon": {
         "id": "powah:crystal_niotic",
@@ -948,7 +946,7 @@
     {
       "id": "72FA28AF0C49A48B",
       "x": 23.1,
-      "y": -5.5,
+      "y": -9.0,
       "shape": "gear",
       "icon": {
         "id": "undergarden:forgotten_nugget",
@@ -987,7 +985,7 @@
     {
       "id": "71FD4FEC6BDE0C0E",
       "x": 13.5,
-      "y": 2.5,
+      "y": 0.5,
       "shape": "circle",
       "icon": {
         "id": "oritech:basic_generator",
@@ -1028,7 +1026,7 @@
     {
       "id": "091CB3B30F97DBF9",
       "x": 15.9,
-      "y": 2.5,
+      "y": 1.0,
       "shape": "circle",
       "icon": {
         "id": "oritech:foundry",
@@ -1069,7 +1067,7 @@
     {
       "id": "6C6EAAE0357EF872",
       "x": 8.5,
-      "y": 8.0,
+      "y": -0.5,
       "shape": "circle",
       "icon": {
         "id": "create_new_age:generator_coil",
@@ -1110,7 +1108,7 @@
     {
       "id": "026BCF9B16B6AB24",
       "x": 13.5,
-      "y": 13.0,
+      "y": -3.5,
       "shape": "circle",
       "icon": {
         "id": "create_new_age:basic_motor",
@@ -1151,7 +1149,7 @@
     {
       "id": "1340EC52A9228A3C",
       "x": 15.9,
-      "y": 13.0,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "createaddition:alternator",
@@ -1276,7 +1274,7 @@
     {
       "id": "4B741215EF7DD176",
       "x": 18.3,
-      "y": 7.5,
+      "y": 7.0,
       "shape": "circle",
       "icon": {
         "id": "modularrouters:modular_router",
@@ -1357,7 +1355,7 @@
     {
       "id": "06BB44F42ECCC179",
       "x": 15.9,
-      "y": 8.5,
+      "y": 11.0,
       "shape": "circle",
       "icon": {
         "id": "easy_mob_farm:ironbound_containment_cage",
@@ -1405,7 +1403,7 @@
     {
       "id": "4223D7C9E3204DBE",
       "x": 18.3,
-      "y": 13.0,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "electroenergetics:alternator_rotor",
@@ -1446,7 +1444,7 @@
     {
       "id": "7A645AA8F688E373",
       "x": 13.5,
-      "y": 9.0,
+      "y": 11.0,
       "shape": "circle",
       "icon": {
         "id": "create_quarry:quarry",
@@ -1487,7 +1485,7 @@
     {
       "id": "347EB69F24AA421D",
       "x": 15.9,
-      "y": 11.0,
+      "y": 6.5,
       "shape": "circle",
       "icon": {
         "id": "createmechanicalcompanion:mechanical_wolf_link",
@@ -1527,7 +1525,7 @@
     {
       "id": "774CC92FA59ADC34",
       "x": 18.3,
-      "y": 5.5,
+      "y": 9.0,
       "shape": "circle",
       "icon": {
         "id": "linktablet:tablet",
@@ -1566,9 +1564,208 @@
       ]
     },
     {
+      "id": "7E11B5BA1AFC5D8D",
+      "x": 18.3,
+      "y": 11.0,
+      "shape": "circle",
+      "icon": {
+        "id": "hostilenetworks:deep_learner",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "06BB44F42ECCC179",
+        "7626DC6A216DE0EF"
+      ],
+      "tasks": [
+        {
+          "id": "57F49271BEC1DC87",
+          "type": "item",
+          "item": {
+            "id": "hostilenetworks:deep_learner",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1EACDF92B2982D55",
+          "type": "item",
+          "item": {
+            "id": "hostilenetworks:blank_data_model",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "73ADD35FF632F0FE",
+          "type": "item",
+          "item": {
+            "id": "hostilenetworks:prediction_matrix",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "15949E972BDBED21",
+          "type": "xp",
+          "xp": 155
+        }
+      ]
+    },
+    {
+      "id": "7BD56AC7C13A4452",
+      "x": 20.7,
+      "y": 11.0,
+      "shape": "circle",
+      "icon": {
+        "id": "hostilenetworks:sim_chamber",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7E11B5BA1AFC5D8D"
+      ],
+      "tasks": [
+        {
+          "id": "5620F7FFF124CBB2",
+          "type": "item",
+          "item": {
+            "id": "hostilenetworks:sim_chamber",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "63B9E6C67CC4AC8F",
+          "type": "item",
+          "item": {
+            "id": "hostilenetworks:prediction_matrix",
+            "count": 1
+          },
+          "count": 32
+        },
+        {
+          "id": "6CA12743331C0DE1",
+          "type": "item",
+          "item": {
+            "id": "hostilenetworks:fab_directive",
+            "count": 1
+          }
+        },
+        {
+          "id": "773A7766D62EF286",
+          "type": "xp",
+          "xp": 165
+        }
+      ]
+    },
+    {
+      "id": "482176DD22B5D7B4",
+      "x": 18.3,
+      "y": -6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "tacz_tactical_breaching:gas_mask",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7DD0A501C8A1987A"
+      ],
+      "tasks": [
+        {
+          "id": "0A02BB136BC2FDC3",
+          "type": "item",
+          "item": {
+            "id": "tacz_tactical_breaching:gas_mask",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6DBE28CF8B21AE55",
+          "type": "item",
+          "item": {
+            "id": "tacz_tactical_breaching:flashbang_grenade",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "045DAF4357E6C2E9",
+          "type": "item",
+          "item": {
+            "id": "tacz_tactical_breaching:basic_filter",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "2D866E6EDBFE896C",
+          "type": "xp",
+          "xp": 155
+        }
+      ]
+    },
+    {
+      "id": "46CC00FB85A68236",
+      "x": 20.7,
+      "y": -6.5,
+      "shape": "circle",
+      "icon": {
+        "id": "lrtactical:flash_shield",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "482176DD22B5D7B4"
+      ],
+      "tasks": [
+        {
+          "id": "51BB8B782375E3BB",
+          "type": "item",
+          "item": {
+            "id": "lrtactical:flash_shield",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "54108AE14B058587",
+          "type": "item",
+          "item": {
+            "id": "tacz_tactical_breaching:frag_grenade",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "70ED6C9D8BE543C3",
+          "type": "item",
+          "item": {
+            "id": "tacz_tactical_breaching:military_filter",
+            "count": 1
+          }
+        },
+        {
+          "id": "5987C7AE96AF327D",
+          "type": "xp",
+          "xp": 165
+        }
+      ]
+    },
+    {
       "id": "1A605C0C5308B4EF",
       "x": 25.7,
-      "y": 0.0,
+      "y": 14.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_electrical",
@@ -1595,6 +1792,8 @@
         "149C743C54873784",
         "003244207BF2D20D",
         "2D585B7D5C1DEF06",
+        "7626DC6A216DE0EF",
+        "3F181B96635E7B31",
         "72FA28AF0C49A48B"
       ],
       "tasks": [

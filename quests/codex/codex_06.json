@@ -9945,6 +9945,340 @@
       "cx_a06_w_misc_1_entry"
      ],
      "icon": "justhammers:gold_destructor_hammer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_centrifuge_part",
+     "age": 6,
+     "ns": "modularbees",
+     "item": "modularbees:modular_centrifuge_part",
+     "title": "Craft: Centrifuge Structure Wall",
+     "title_it": "Crea: Centrifuge Structure Wall",
+     "description": [
+      "Make Centrifuge Structure Wall (crafting).",
+      "From: Iron Bars, Obsidian Shard, Wither Skull Chip, Cauldron"
+     ],
+     "description_it": [
+      "Crea Centrifuge Structure Wall (fabbricazione).",
+      "Ingredienti: Ferro Bars, Ossidiana Frammento, Scheggia di Teschio Avvizzito, Cauldron"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:iron_bars",
+      "productivebees:obsidian_shard",
+      "productivebees:wither_skull_chip",
+      "minecraft:cauldron"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_centrifuge_part",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_misc_1_entry"
+     ],
+     "icon": "modularbees:modular_centrifuge_part"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_centrifuge_core",
+     "age": 6,
+     "ns": "modularbees",
+     "item": "modularbees:modular_centrifuge_core",
+     "title": "Craft: Modular Centrifuge",
+     "title_it": "Crea: Modular Centrifuge",
+     "description": [
+      "Make Modular Centrifuge (crafting).",
+      "From: Netherite Ingot, Wax Block, Centrifuge, Inactive Dragon Egg"
+     ],
+     "description_it": [
+      "Crea Modular Centrifuge (fabbricazione).",
+      "Ingredienti: Netherite Lingotto, Nido di Cera, Centrifuga, Uovo di Drago Inattivo"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:netherite_ingot",
+      "productivelib:upgrade_entity_filter",
+      "productivebees:wax_block",
+      "productivebees:centrifuge",
+      "productivebees:inactive_dragon_egg"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_centrifuge_core",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_netherite_ingot",
+      "cx_w_productivebees_inactive_dragon_egg",
+      "cx_w_productivebees_wax_block"
+     ],
+     "icon": "modularbees:modular_centrifuge_core"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_centrifuge_gearbox",
+     "age": 6,
+     "ns": "modularbees",
+     "item": "modularbees:modular_centrifuge_gearbox",
+     "title": "Craft: Centrifuge Gearbox",
+     "title_it": "Crea: Centrifuge Gearbox",
+     "description": [
+      "Make Centrifuge Gearbox (crafting).",
+      "From: Grindstone, Redstone Comparator, Copper Chain, Centrifuge Structure Wall, Trapped Chest"
+     ],
+     "description_it": [
+      "Crea Centrifuge Gearbox (fabbricazione).",
+      "Ingredienti: Grindstone, Redstone Comparator, Rame Chain, Centrifuge Structure Wall, Trapped Chest"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:grindstone",
+      "minecraft:comparator",
+      "minecraft:copper_chain",
+      "modularbees:modular_centrifuge_part",
+      "minecraft:trapped_chest"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_centrifuge_gearbox",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_centrifuge_part"
+     ],
+     "icon": "modularbees:modular_centrifuge_gearbox"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_centrifuge_overclocker",
+     "age": 6,
+     "ns": "modularbees",
+     "item": "modularbees:modular_centrifuge_overclocker",
+     "title": "Craft: Centrifuge Overclocker",
+     "title_it": "Crea: Centrifuge Overclocker",
+     "description": [
+      "Make Centrifuge Overclocker (crafting).",
+      "From: Iron Bars, Clock, Redstone Repeater, Centrifuge Structure Wall, Redstone Comparator"
+     ],
+     "description_it": [
+      "Crea Centrifuge Overclocker (fabbricazione).",
+      "Ingredienti: Ferro Bars, Clock, Redstone Repeater, Centrifuge Structure Wall, Redstone Comparator"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:iron_bars",
+      "minecraft:clock",
+      "minecraft:repeater",
+      "modularbees:modular_centrifuge_part",
+      "minecraft:comparator"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_centrifuge_overclocker",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_centrifuge_part"
+     ],
+     "icon": "modularbees:modular_centrifuge_overclocker"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_electrode_netherite",
+     "age": 6,
+     "ns": "modularbees",
+     "item": "modularbees:electrode_netherite",
+     "title": "Craft: Netherite Electrode",
+     "title_it": "Crea: Netherite Electrode",
+     "description": [
+      "Make Netherite Electrode (smithing).",
+      "From: Smithing Template, Gold Electrode, Block of Netherite"
+     ],
+     "description_it": [
+      "Crea Netherite Electrode (forgiatura).",
+      "Ingredienti: Smithing Template, Oro Electrode, Blocco of Netherite"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:netherite_upgrade_smithing_template",
+      "modularbees:electrode_gold",
+      "minecraft:netherite_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:electrode_netherite",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_netherite_block",
+      "cx_w_modularbees_electrode_gold"
+     ],
+     "icon": "modularbees:electrode_netherite"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_centrifuge_heater",
+     "age": 6,
+     "ns": "modularbees",
+     "item": "modularbees:modular_centrifuge_heater",
+     "title": "Craft: Centrifuge Heater",
+     "title_it": "Crea: Centrifuge Heater",
+     "description": [
+      "Make Centrifuge Heater (crafting).",
+      "From: Netherite Ingot, Heated Centrifuge, Centrifuge Structure Wall"
+     ],
+     "description_it": [
+      "Crea Centrifuge Heater (fabbricazione).",
+      "Ingredienti: Netherite Lingotto, Centrifuga Riscaldata, Centrifuge Structure Wall"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:netherite_ingot",
+      "productivebees:heated_centrifuge",
+      "modularbees:modular_centrifuge_part",
+      "productivelib:upgrade_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_centrifuge_heater",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_centrifuge_part",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "modularbees:modular_centrifuge_heater"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_centrifuge_export",
+     "age": 6,
+     "ns": "modularbees",
+     "item": "modularbees:modular_centrifuge_export",
+     "title": "Craft: Centrifuge Export Hatch",
+     "title_it": "Crea: Centrifuge Export Hatch",
+     "description": [
+      "Make Centrifuge Export Hatch (crafting).",
+      "From: Piston, Centrifuge Structure Wall, Hopper"
+     ],
+     "description_it": [
+      "Crea Centrifuge Export Hatch (fabbricazione).",
+      "Ingredienti: Piston, Centrifuge Structure Wall, Hopper"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "minecraft:piston",
+      "modularbees:modular_centrifuge_part",
+      "minecraft:hopper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_centrifuge_export",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_centrifuge_part",
+      "cx_w_minecraft_piston"
+     ],
+     "icon": "modularbees:modular_centrifuge_export"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_modularbees_modular_centrifuge_import",
+     "age": 6,
+     "ns": "modularbees",
+     "item": "modularbees:modular_centrifuge_import",
+     "title": "Craft: Centrifuge Import Hatch",
+     "title_it": "Crea: Centrifuge Import Hatch",
+     "description": [
+      "Make Centrifuge Import Hatch (crafting).",
+      "From: Piston, Centrifuge Structure Wall, Trapped Chest"
+     ],
+     "description_it": [
+      "Crea Centrifuge Import Hatch (fabbricazione).",
+      "Ingredienti: Piston, Centrifuge Structure Wall, Trapped Chest"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "minecraft:piston",
+      "modularbees:modular_centrifuge_part",
+      "minecraft:trapped_chest"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "modularbees:modular_centrifuge_import",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_modularbees_modular_centrifuge_part",
+      "cx_w_minecraft_piston"
+     ],
+     "icon": "modularbees:modular_centrifuge_import"
     }
    ]
   },
@@ -19059,6 +19393,2779 @@
       "cx_a06_w_misc_2_entry"
      ],
      "icon": "sophisticatedbackpacks:advanced_void_upgrade"
+    }
+   ]
+  },
+  {
+   "slug": "w_securitycraft_0",
+   "title": "Workshop: SecurityCraft",
+   "title_it": "Officina: SecurityCraft",
+   "icon": "securitycraft:lens",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a06_w_securitycraft_0_entry",
+     "age": 6,
+     "title": "Workshop: SecurityCraft",
+     "title_it": "Officina: SecurityCraft",
+     "description": [
+      "Medieval Age Codex: Workshop: SecurityCraft.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Medievale: Officina: SecurityCraft.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a06_start"
+     ],
+     "icon": "securitycraft:lens",
+     "depth": -1
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_acacia_planks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_acacia_planks",
+     "title": "Craft: Reinforced Acacia Planks",
+     "title_it": "Crea: Assi d'acacia rinforzate",
+     "description": [
+      "Make Reinforced Acacia Planks (crafting).",
+      "From: Reinforced Acacia Log"
+     ],
+     "description_it": [
+      "Crea Assi d'acacia rinforzate (fabbricazione).",
+      "Ingredienti: Tronco d'acacia rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_acacia_log"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_acacia_planks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_acacia_planks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_acacia_wood",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_acacia_wood",
+     "title": "Craft: Reinforced Acacia Wood",
+     "title_it": "Crea: Legno d'acacia rinforzato",
+     "description": [
+      "Make Reinforced Acacia Wood (crafting).",
+      "From: Reinforced Acacia Log"
+     ],
+     "description_it": [
+      "Crea Legno d'acacia rinforzato (fabbricazione).",
+      "Ingredienti: Tronco d'acacia rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_acacia_log"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_acacia_wood",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_acacia_wood"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_cinnabar_bricks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_cinnabar_bricks",
+     "title": "Craft: Reinforced Cinnabar Bricks",
+     "title_it": "Crea: Reinforced Cinnabar Mattoni",
+     "description": [
+      "Make Reinforced Cinnabar Bricks (stonecutting).",
+      "From: Reinforced Cinnabar"
+     ],
+     "description_it": [
+      "Crea Reinforced Cinnabar Mattoni (tagliapietre).",
+      "Ingredienti: Reinforced Cinnabar"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_cinnabar"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_cinnabar_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_cinnabar_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_cut_copper",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_cut_copper",
+     "title": "Craft: Reinforced Cut Copper",
+     "title_it": "Crea: Rame inciso rinforzato",
+     "description": [
+      "Make Reinforced Cut Copper (crafting).",
+      "From: Reinforced Block of Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso rinforzato (fabbricazione).",
+      "Ingredienti: Blocco di rame rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_copper_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_deepslate_bricks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_deepslate_bricks",
+     "title": "Craft: Reinforced Deepslate Bricks",
+     "title_it": "Crea: Mattoni di ardesia profonda rinforzati",
+     "description": [
+      "Make Reinforced Deepslate Bricks (stonecutting).",
+      "From: Reinforced Cobbled Deepslate"
+     ],
+     "description_it": [
+      "Crea Mattoni di ardesia profonda rinforzati (tagliapietre).",
+      "Ingredienti: Pietrisco di ardesia profonda rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_cobbled_deepslate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_deepslate_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_deepslate_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_deepslate_tiles",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_deepslate_tiles",
+     "title": "Craft: Reinforced Deepslate Tiles",
+     "title_it": "Crea: Piastrelle di ardesia profonda rinforzate",
+     "description": [
+      "Make Reinforced Deepslate Tiles (stonecutting).",
+      "From: Reinforced Cobbled Deepslate"
+     ],
+     "description_it": [
+      "Crea Piastrelle di ardesia profonda rinforzate (tagliapietre).",
+      "Ingredienti: Pietrisco di ardesia profonda rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_cobbled_deepslate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_deepslate_tiles",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_deepslate_tiles"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_exposed_cut_copper",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_exposed_cut_copper",
+     "title": "Craft: Reinforced Exposed Cut Copper",
+     "title_it": "Crea: Rame inciso esposto rinforzato",
+     "description": [
+      "Make Reinforced Exposed Cut Copper (stonecutting).",
+      "From: Reinforced Exposed Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso esposto rinforzato (tagliapietre).",
+      "Ingredienti: Rame esposto rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_exposed_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_exposed_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_exposed_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_glass",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_glass",
+     "title": "Craft: Reinforced Glass (SecurityCraft)",
+     "title_it": "Crea: Vetro rinforzato (SecurityCraft)",
+     "description": [
+      "Make Reinforced Glass (smelting).",
+      "From: Reinforced Red Sand"
+     ],
+     "description_it": [
+      "Crea Vetro rinforzato (fusione).",
+      "Ingredienti: Sabbia rossa rinforzata"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_red_sand"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_glass",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_glass"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_hardened_clay",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_hardened_clay",
+     "title": "Craft: Reinforced Terracotta",
+     "title_it": "Crea: Terracotta rinforzata",
+     "description": [
+      "Make Reinforced Terracotta (smelting).",
+      "From: Reinforced Clay"
+     ],
+     "description_it": [
+      "Crea Terracotta rinforzata (fusione).",
+      "Ingredienti: Argilla rinforzata"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_clay"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_hardened_clay",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_hardened_clay"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_mossy_cobblestone",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_mossy_cobblestone",
+     "title": "Craft: Reinforced Mossy Cobblestone",
+     "title_it": "Crea: Pietrisco muschioso rinforzato",
+     "description": [
+      "Make Reinforced Mossy Cobblestone (crafting).",
+      "From: Reinforced Cobblestone, Reinforced Moss Block"
+     ],
+     "description_it": [
+      "Crea Pietrisco muschioso rinforzato (fabbricazione).",
+      "Ingredienti: Pietrisco rinforzato, Blocco di muschio rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_cobblestone",
+      "securitycraft:reinforced_moss_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_mossy_cobblestone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_mossy_cobblestone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_oxidized_cut_copper",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_oxidized_cut_copper",
+     "title": "Craft: Reinforced Oxidized Cut Copper",
+     "title_it": "Crea: Rame inciso ossidato rinforzato",
+     "description": [
+      "Make Reinforced Oxidized Cut Copper (stonecutting).",
+      "From: Reinforced Oxidized Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso ossidato rinforzato (tagliapietre).",
+      "Ingredienti: Rame ossidato rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_oxidized_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_oxidized_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_oxidized_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_pale_oak_planks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_pale_oak_planks",
+     "title": "Craft: Reinforced Pale Oak Planks",
+     "title_it": "Crea: Assi di quercia pallida rinforzate",
+     "description": [
+      "Make Reinforced Pale Oak Planks (crafting).",
+      "From: Reinforced Pale Oak Log"
+     ],
+     "description_it": [
+      "Crea Assi di quercia pallida rinforzate (fabbricazione).",
+      "Ingredienti: Tronco di quercia pallida rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_pale_oak_log"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_pale_oak_planks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_pale_oak_planks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_blackstone",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_blackstone",
+     "title": "Craft: Reinforced Polished Blackstone",
+     "title_it": "Crea: Pietranera levigata rinforzata",
+     "description": [
+      "Make Reinforced Polished Blackstone (stonecutting).",
+      "From: Reinforced Blackstone"
+     ],
+     "description_it": [
+      "Crea Pietranera levigata rinforzata (tagliapietre).",
+      "Ingredienti: Pietranera rinforzata"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_blackstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_blackstone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_polished_blackstone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_blackstone_bricks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_blackstone_bricks",
+     "title": "Craft: Reinforced Polished Blackstone Bricks",
+     "title_it": "Crea: Mattoni di pietranera levigata rinforzati",
+     "description": [
+      "Make Reinforced Polished Blackstone Bricks (stonecutting).",
+      "From: Reinforced Blackstone"
+     ],
+     "description_it": [
+      "Crea Mattoni di pietranera levigata rinforzati (tagliapietre).",
+      "Ingredienti: Pietranera rinforzata"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_blackstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_blackstone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_polished_blackstone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_cinnabar",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_cinnabar",
+     "title": "Craft: Reinforced Polished Cinnabar",
+     "title_it": "Crea: Reinforced Polished Cinnabar",
+     "description": [
+      "Make Reinforced Polished Cinnabar (stonecutting).",
+      "From: Reinforced Cinnabar"
+     ],
+     "description_it": [
+      "Crea Reinforced Polished Cinnabar (tagliapietre).",
+      "Ingredienti: Reinforced Cinnabar"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_cinnabar"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_cinnabar",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_polished_cinnabar"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_deepslate",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_deepslate",
+     "title": "Craft: Reinforced Polished Deepslate",
+     "title_it": "Crea: Ardesia profonda levigata rinforzata",
+     "description": [
+      "Make Reinforced Polished Deepslate (stonecutting).",
+      "From: Reinforced Cobbled Deepslate"
+     ],
+     "description_it": [
+      "Crea Ardesia profonda levigata rinforzata (tagliapietre).",
+      "Ingredienti: Pietrisco di ardesia profonda rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_cobbled_deepslate"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_deepslate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_polished_deepslate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_sulfur",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_sulfur",
+     "title": "Craft: Reinforced Polished Sulfur",
+     "title_it": "Crea: Reinforced Polished Sulfur",
+     "description": [
+      "Make Reinforced Polished Sulfur (stonecutting).",
+      "From: Reinforced Sulfur"
+     ],
+     "description_it": [
+      "Crea Reinforced Polished Sulfur (tagliapietre).",
+      "Ingredienti: Reinforced Sulfur"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_sulfur"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_sulfur",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_polished_sulfur"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_tuff",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_tuff",
+     "title": "Craft: Reinforced Polished Tuff",
+     "title_it": "Crea: Tufo levigato rinforzato",
+     "description": [
+      "Make Reinforced Polished Tuff (stonecutting).",
+      "From: Reinforced Tuff"
+     ],
+     "description_it": [
+      "Crea Tufo levigato rinforzato (tagliapietre).",
+      "Ingredienti: Tufo rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_tuff"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_tuff",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_polished_tuff"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_sandstone",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_sandstone",
+     "title": "Craft: Reinforced Sandstone",
+     "title_it": "Crea: Arenaria rinforzata",
+     "description": [
+      "Make Reinforced Sandstone (crafting).",
+      "From: Reinforced Sand"
+     ],
+     "description_it": [
+      "Crea Arenaria rinforzata (fabbricazione).",
+      "Ingredienti: Sabbia rinforzata"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_sand"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_sandstone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_sandstone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_smooth_quartz",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_smooth_quartz",
+     "title": "Craft: Reinforced Smooth Quartz Block",
+     "title_it": "Crea: Blocco di quarzo levigato rinforzato",
+     "description": [
+      "Make Reinforced Smooth Quartz Block (smelting).",
+      "From: Reinforced Block of Quartz"
+     ],
+     "description_it": [
+      "Crea Blocco di quarzo levigato rinforzato (fusione).",
+      "Ingredienti: Blocco di quarzo rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_quartz_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_smooth_quartz",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_smooth_quartz"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_stone",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_stone",
+     "title": "Craft: Reinforced Stone",
+     "title_it": "Crea: Pietra rinforzata",
+     "description": [
+      "Make Reinforced Stone (smelting).",
+      "From: Reinforced Cobblestone"
+     ],
+     "description_it": [
+      "Crea Pietra rinforzata (fusione).",
+      "Ingredienti: Pietrisco rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_cobblestone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_weathered_cut_copper",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_weathered_cut_copper",
+     "title": "Craft: Reinforced Weathered Cut Copper",
+     "title_it": "Crea: Rame inciso corroso rinforzato",
+     "description": [
+      "Make Reinforced Weathered Cut Copper (stonecutting).",
+      "From: Reinforced Weathered Copper"
+     ],
+     "description_it": [
+      "Crea Rame inciso corroso rinforzato (tagliapietre).",
+      "Ingredienti: Rame corroso rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_weathered_copper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_weathered_cut_copper",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_weathered_cut_copper"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_briefcase",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:briefcase",
+     "title": "Craft: Briefcase",
+     "title_it": "Crea: Ventiquattrore",
+     "description": [
+      "Make Briefcase (crafting).",
+      "From: Stick, Iron Ingot, Passcode-protected Chest"
+     ],
+     "description_it": [
+      "Crea Ventiquattrore (fabbricazione).",
+      "Ingredienti: Stick, Ferro Lingotto, Baule protetto da codice"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:stick",
+      "minecraft:iron_ingot",
+      "securitycraft:keypad_chest"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:briefcase",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_stick"
+     ],
+     "icon": "securitycraft:briefcase"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_keycard_lv1",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:keycard_lv1",
+     "title": "Craft: Level 1 Keycard",
+     "title_it": "Crea: Tessera magnetica di livello 1",
+     "description": [
+      "Make Level 1 Keycard (crafting).",
+      "From: Iron Ingot, Gold Ingot"
+     ],
+     "description_it": [
+      "Crea Tessera magnetica di livello 1 (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Oro Lingotto"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:gold_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:keycard_lv1",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_gold_ingot",
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "securitycraft:keycard_lv1"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_keycard_lv4",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:keycard_lv4",
+     "title": "Craft: Level 4 Keycard",
+     "title_it": "Crea: Tessera magnetica di livello 4",
+     "description": [
+      "Make Level 4 Keycard (crafting).",
+      "From: Iron Ingot, Magenta Dye"
+     ],
+     "description_it": [
+      "Crea Tessera magnetica di livello 4 (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Magenta Dye"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:magenta_dye"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:keycard_lv4",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "securitycraft:keycard_lv4"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_redstone_module",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:redstone_module",
+     "title": "Craft: Redstone Module (SecurityCraft)",
+     "title_it": "Crea: Modulo redstone (SecurityCraft)",
+     "description": [
+      "Make Redstone Module (crafting).",
+      "From: Iron Ingot, Paper, Redstone Dust"
+     ],
+     "description_it": [
+      "Crea Modulo redstone (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Paper, Redstone Polvere"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:paper",
+      "minecraft:redstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:redstone_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "securitycraft:redstone_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_bamboo_mosaic",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_bamboo_mosaic",
+     "title": "Craft: Reinforced Bamboo Mosaic",
+     "title_it": "Crea: Bambù intrecciato rinforzato",
+     "description": [
+      "Make Reinforced Bamboo Mosaic (crafting).",
+      "From: Reinforced Bamboo Mosaic Slab"
+     ],
+     "description_it": [
+      "Crea Bambù intrecciato rinforzato (fabbricazione).",
+      "Ingredienti: Lastra di bambù intrecciato rinforzata"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_bamboo_mosaic_slab"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_bamboo_mosaic",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_bamboo_mosaic"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_crystal_quartz_block",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_crystal_quartz_block",
+     "title": "Craft: Reinforced Block of Crystal Quartz",
+     "title_it": "Crea: Blocco di quarzo cristallino rinforzato",
+     "description": [
+      "Make Reinforced Block of Crystal Quartz (crafting).",
+      "From: Block Pocket Wall"
+     ],
+     "description_it": [
+      "Crea Blocco di quarzo cristallino rinforzato (fabbricazione).",
+      "Ingredienti: Muro di blocco tascabile"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:block_pocket_wall"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_crystal_quartz_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_crystal_quartz_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_cut_sandstone",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_cut_sandstone",
+     "title": "Craft: Reinforced Cut Sandstone",
+     "title_it": "Crea: Arenaria incisa rinforzata",
+     "description": [
+      "Make Reinforced Cut Sandstone (stonecutting).",
+      "From: Reinforced Sandstone"
+     ],
+     "description_it": [
+      "Crea Arenaria incisa rinforzata (tagliapietre).",
+      "Ingredienti: Arenaria rinforzata"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_sandstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_cut_sandstone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_sandstone"
+     ],
+     "icon": "securitycraft:reinforced_cut_sandstone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_piston",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_piston",
+     "title": "Craft: Reinforced Piston",
+     "title_it": "Crea: Pistone rinforzato",
+     "description": [
+      "Make Reinforced Piston (crafting).",
+      "From: Reinforced Acacia Planks, Reinforced Cobblestone, Iron Ingot, Redstone Dust"
+     ],
+     "description_it": [
+      "Crea Pistone rinforzato (fabbricazione).",
+      "Ingredienti: Assi d'acacia rinforzate, Pietrisco rinforzato, Ferro Lingotto, Redstone Polvere"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_acacia_planks",
+      "securitycraft:reinforced_cobblestone",
+      "minecraft:iron_ingot",
+      "minecraft:redstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_piston",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_acacia_planks",
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "securitycraft:reinforced_piston"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_smooth_sandstone",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_smooth_sandstone",
+     "title": "Craft: Reinforced Smooth Sandstone",
+     "title_it": "Crea: Arenaria levigata rinforzata",
+     "description": [
+      "Make Reinforced Smooth Sandstone (smelting).",
+      "From: Reinforced Sandstone"
+     ],
+     "description_it": [
+      "Crea Arenaria levigata rinforzata (fusione).",
+      "Ingredienti: Arenaria rinforzata"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_sandstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_smooth_sandstone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_sandstone"
+     ],
+     "icon": "securitycraft:reinforced_smooth_sandstone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_smooth_stone",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_smooth_stone",
+     "title": "Craft: Reinforced Smooth Stone",
+     "title_it": "Crea: Pietra levigata rinforzata",
+     "description": [
+      "Make Reinforced Smooth Stone (smelting).",
+      "From: Reinforced Stone"
+     ],
+     "description_it": [
+      "Crea Pietra levigata rinforzata (fusione).",
+      "Ingredienti: Pietra rinforzata"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_smooth_stone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_stone"
+     ],
+     "icon": "securitycraft:reinforced_smooth_stone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_stone_bricks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_stone_bricks",
+     "title": "Craft: Reinforced Stone Bricks",
+     "title_it": "Crea: Mattoni di pietra rinforzati",
+     "description": [
+      "Make Reinforced Stone Bricks (stonecutting).",
+      "From: Reinforced Stone"
+     ],
+     "description_it": [
+      "Crea Mattoni di pietra rinforzati (tagliapietre).",
+      "Ingredienti: Pietra rinforzata"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_stone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_stone"
+     ],
+     "icon": "securitycraft:reinforced_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_sulfur_bricks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_sulfur_bricks",
+     "title": "Craft: Reinforced Sulfur Bricks",
+     "title_it": "Crea: Reinforced Sulfur Mattoni",
+     "description": [
+      "Make Reinforced Sulfur Bricks (stonecutting).",
+      "From: Reinforced Polished Sulfur"
+     ],
+     "description_it": [
+      "Crea Reinforced Sulfur Mattoni (tagliapietre).",
+      "Ingredienti: Reinforced Polished Sulfur"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_polished_sulfur"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_sulfur_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_polished_sulfur"
+     ],
+     "icon": "securitycraft:reinforced_sulfur_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_tuff_bricks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_tuff_bricks",
+     "title": "Craft: Reinforced Tuff Bricks",
+     "title_it": "Crea: Mattoni di tufo rinforzati",
+     "description": [
+      "Make Reinforced Tuff Bricks (stonecutting).",
+      "From: Reinforced Polished Tuff"
+     ],
+     "description_it": [
+      "Crea Mattoni di tufo rinforzati (tagliapietre).",
+      "Ingredienti: Tufo levigato rinforzato"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "securitycraft:reinforced_polished_tuff"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_tuff_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_polished_tuff"
+     ],
+     "icon": "securitycraft:reinforced_tuff_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_speed_module",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:speed_module",
+     "title": "Craft: Speed Module (SecurityCraft)",
+     "title_it": "Crea: Modulo velocità (SecurityCraft)",
+     "description": [
+      "Make Speed Module (crafting).",
+      "From: Iron Ingot, Paper, Sugar"
+     ],
+     "description_it": [
+      "Crea Modulo velocità (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Paper, Sugar"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:paper",
+      "minecraft:sugar"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:speed_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "securitycraft:speed_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_storage_module",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:storage_module",
+     "title": "Craft: Storage Module",
+     "title_it": "Crea: Modulo archiviazione",
+     "description": [
+      "Make Storage Module (crafting).",
+      "From: Iron Ingot, Paper, Passcode-protected Chest"
+     ],
+     "description_it": [
+      "Crea Modulo archiviazione (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Paper, Baule protetto da codice"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:paper",
+      "securitycraft:keypad_chest"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:storage_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "securitycraft:storage_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_whitelist_module",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:whitelist_module",
+     "title": "Craft: Allowlist Module",
+     "title_it": "Crea: Modulo lista consentiti",
+     "description": [
+      "Make Allowlist Module (crafting).",
+      "From: Iron Ingot, Paper"
+     ],
+     "description_it": [
+      "Crea Modulo lista consentiti (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Paper"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:paper"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:whitelist_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "securitycraft:whitelist_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_bouncing_betty",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:bouncing_betty",
+     "title": "Craft: Bouncing Betty",
+     "title_it": "Crea: Mina saltante",
+     "description": [
+      "Make Bouncing Betty (crafting).",
+      "From: Heavy Weighted Pressure Plate, Iron Ingot, Gunpowder"
+     ],
+     "description_it": [
+      "Crea Mina saltante (fabbricazione).",
+      "Ingredienti: Heavy Weighted Pressure Piastra, Ferro Lingotto, Gunpowder"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:heavy_weighted_pressure_plate",
+      "minecraft:iron_ingot",
+      "minecraft:gunpowder"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:bouncing_betty",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_gunpowder"
+     ],
+     "icon": "securitycraft:bouncing_betty"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_door_indestructible_iron_item",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:door_indestructible_iron_item",
+     "title": "Craft: Reinforced Iron Door",
+     "title_it": "Crea: Porta di ferro rinforzata",
+     "description": [
+      "Make Reinforced Iron Door (crafting).",
+      "From: Iron Ingot, Iron Door"
+     ],
+     "description_it": [
+      "Crea Porta di ferro rinforzata (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Ferro Door"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:iron_door"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:door_indestructible_iron_item",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "securitycraft:door_indestructible_iron_item"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_mine",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:mine",
+     "title": "Craft: Mine",
+     "title_it": "Crea: Mina",
+     "description": [
+      "Make Mine (crafting).",
+      "From: Iron Ingot, Gunpowder"
+     ],
+     "description_it": [
+      "Crea Mina (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Gunpowder"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:gunpowder"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:mine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_gunpowder"
+     ],
+     "icon": "securitycraft:mine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_portable_radar",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:portable_radar",
+     "title": "Craft: Portable Radar",
+     "title_it": "Crea: Radar portatile",
+     "description": [
+      "Make Portable Radar (crafting).",
+      "From: Iron Ingot, Redstone Torch, Redstone Dust"
+     ],
+     "description_it": [
+      "Crea Radar portatile (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Redstone Torch, Redstone Polvere"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:redstone_torch",
+      "minecraft:redstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:portable_radar",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "securitycraft:portable_radar"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_mossy_stone_bricks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_mossy_stone_bricks",
+     "title": "Craft: Reinforced Mossy Stone Bricks",
+     "title_it": "Crea: Mattoni di pietra muschiosi rinforzati",
+     "description": [
+      "Make Reinforced Mossy Stone Bricks (crafting).",
+      "From: Reinforced Stone Bricks, Reinforced Moss Block"
+     ],
+     "description_it": [
+      "Crea Mattoni di pietra muschiosi rinforzati (fabbricazione).",
+      "Ingredienti: Mattoni di pietra rinforzati, Blocco di muschio rinforzato"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "securitycraft:reinforced_stone_bricks",
+      "securitycraft:reinforced_moss_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_mossy_stone_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_stone_bricks"
+     ],
+     "icon": "securitycraft:reinforced_mossy_stone_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_smooth_crystal_quartz",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_smooth_crystal_quartz",
+     "title": "Craft: Reinforced Smooth Crystal Quartz Block",
+     "title_it": "Crea: Blocco di quarzo cristallino levigato rinforzato",
+     "description": [
+      "Make Reinforced Smooth Crystal Quartz Block (smelting).",
+      "From: Reinforced Block of Crystal Quartz"
+     ],
+     "description_it": [
+      "Crea Blocco di quarzo cristallino levigato rinforzato (fusione).",
+      "Ingredienti: Blocco di quarzo cristallino rinforzato"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "securitycraft:reinforced_crystal_quartz_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_smooth_crystal_quartz",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_crystal_quartz_block"
+     ],
+     "icon": "securitycraft:reinforced_smooth_crystal_quartz"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_disguise_module",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:disguise_module",
+     "title": "Craft: Disguise Module",
+     "title_it": "Crea: Modulo mascheramento",
+     "description": [
+      "Make Disguise Module (crafting).",
+      "From: Iron Ingot, Paper, Painting"
+     ],
+     "description_it": [
+      "Crea Modulo mascheramento (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Paper, Painting"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:paper",
+      "minecraft:painting"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:disguise_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_painting",
+      "cx_w_minecraft_paper"
+     ],
+     "icon": "securitycraft:disguise_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_furnace_mine",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:furnace_mine",
+     "title": "Craft: Furnace Mine",
+     "title_it": "Crea: Mina (fornace)",
+     "description": [
+      "Make Furnace Mine (crafting).",
+      "From: Furnace, Mine"
+     ],
+     "description_it": [
+      "Crea Mina (fornace) (fabbricazione).",
+      "Ingredienti: Fornace, Mina"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:furnace",
+      "securitycraft:mine"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:furnace_mine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_mine",
+      "cx_w_minecraft_furnace"
+     ],
+     "icon": "securitycraft:furnace_mine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_harming_module",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:harming_module",
+     "title": "Craft: Harming Module",
+     "title_it": "Crea: Modulo nocivo",
+     "description": [
+      "Make Harming Module (crafting).",
+      "From: Iron Ingot, Paper, Arrow"
+     ],
+     "description_it": [
+      "Crea Modulo nocivo (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Paper, Arrow"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:paper",
+      "minecraft:arrow"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:harming_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_arrow",
+      "cx_w_minecraft_paper"
+     ],
+     "icon": "securitycraft:harming_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_keycard_lv2",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:keycard_lv2",
+     "title": "Craft: Level 2 Keycard",
+     "title_it": "Crea: Tessera magnetica di livello 2",
+     "description": [
+      "Make Level 2 Keycard (crafting).",
+      "From: Iron Ingot, Brick"
+     ],
+     "description_it": [
+      "Crea Tessera magnetica di livello 2 (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Mattone"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:brick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:keycard_lv2",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_brick"
+     ],
+     "icon": "securitycraft:keycard_lv2"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_keycard_lv3",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:keycard_lv3",
+     "title": "Craft: Level 3 Keycard",
+     "title_it": "Crea: Tessera magnetica di livello 3",
+     "description": [
+      "Make Level 3 Keycard (crafting).",
+      "From: Iron Ingot, Nether Brick"
+     ],
+     "description_it": [
+      "Crea Tessera magnetica di livello 3 (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Nether Mattone"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:nether_brick"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:keycard_lv3",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_nether_brick"
+     ],
+     "icon": "securitycraft:keycard_lv3"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_keycard_lv5",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:keycard_lv5",
+     "title": "Craft: Level 5 Keycard",
+     "title_it": "Crea: Tessera magnetica di livello 5",
+     "description": [
+      "Make Level 5 Keycard (crafting).",
+      "From: Iron Ingot, Purple Dye"
+     ],
+     "description_it": [
+      "Crea Tessera magnetica di livello 5 (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Purple Dye"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:purple_dye"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:keycard_lv5",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "securitycraft:keycard_lv5"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_portable_tune_player",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:portable_tune_player",
+     "title": "Craft: Portable Tune Player",
+     "title_it": "Crea: Riproduttore musicale portatile",
+     "description": [
+      "Make Portable Tune Player (crafting).",
+      "From: Iron Ingot, Redstone Dust, Note Block"
+     ],
+     "description_it": [
+      "Crea Riproduttore musicale portatile (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Redstone Polvere, Note Blocco"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:redstone",
+      "minecraft:note_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:portable_tune_player",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "securitycraft:portable_tune_player"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_mud_bricks",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_mud_bricks",
+     "title": "Craft: Reinforced Mud Bricks",
+     "title_it": "Crea: Mattoni di fango rinforzati",
+     "description": [
+      "Make Reinforced Mud Bricks (crafting).",
+      "From: Reinforced Packed Mud"
+     ],
+     "description_it": [
+      "Crea Mattoni di fango rinforzati (fabbricazione).",
+      "Ingredienti: Fango compatto rinforzato"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "securitycraft:reinforced_packed_mud"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_mud_bricks",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:reinforced_mud_bricks"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_pink_stained_glass",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_pink_stained_glass",
+     "title": "Craft: Reinforced Pink Stained Glass",
+     "title_it": "Crea: Vetro rosa rinforzato",
+     "description": [
+      "Make Reinforced Pink Stained Glass (crafting).",
+      "From: Reinforced Glass, Pink Dye"
+     ],
+     "description_it": [
+      "Crea Vetro rosa rinforzato (fabbricazione).",
+      "Ingredienti: Vetro rinforzato, Pink Dye"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "securitycraft:reinforced_glass",
+      "minecraft:pink_dye"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_pink_stained_glass",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_glass"
+     ],
+     "icon": "securitycraft:reinforced_pink_stained_glass"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_username_logger",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:username_logger",
+     "title": "Craft: Username Logger",
+     "title_it": "Crea: Autenticatore per nome utente",
+     "description": [
+      "Make Username Logger (crafting).",
+      "From: Reinforced Cobblestone, Portable Radar, Redstone Dust"
+     ],
+     "description_it": [
+      "Crea Autenticatore per nome utente (fabbricazione).",
+      "Ingredienti: Pietrisco rinforzato, Radar portatile, Redstone Polvere"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "securitycraft:reinforced_cobblestone",
+      "securitycraft:portable_radar",
+      "minecraft:redstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:username_logger",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_portable_radar",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "securitycraft:username_logger"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_blacklist_module",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:blacklist_module",
+     "title": "Craft: Denylist Module",
+     "title_it": "Crea: Modulo lista negati",
+     "description": [
+      "Make Denylist Module (crafting).",
+      "From: Iron Ingot, Paper, Ink Sac"
+     ],
+     "description_it": [
+      "Crea Modulo lista negati (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Paper, Ink Sac"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:paper",
+      "minecraft:ink_sac"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:blacklist_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_paper"
+     ],
+     "icon": "securitycraft:blacklist_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_blast_furnace_mine",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:blast_furnace_mine",
+     "title": "Craft: Blast Furnace Mine",
+     "title_it": "Crea: Mina (forno fusorio)",
+     "description": [
+      "Make Blast Furnace Mine (crafting).",
+      "From: Blast Furnace, Mine"
+     ],
+     "description_it": [
+      "Crea Mina (forno fusorio) (fabbricazione).",
+      "Ingredienti: Blast Fornace, Mina"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:blast_furnace",
+      "securitycraft:mine"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:blast_furnace_mine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_mine"
+     ],
+     "icon": "securitycraft:blast_furnace_mine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_crystal_quartz_item",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:crystal_quartz_item",
+     "title": "Craft: Crystal Quartz",
+     "title_it": "Crea: Quarzo cristallino",
+     "description": [
+      "Make Crystal Quartz (crafting).",
+      "From: Prismarine Crystals, Nether Quartz"
+     ],
+     "description_it": [
+      "Crea Quarzo cristallino (fabbricazione).",
+      "Ingredienti: Prismarine Crystals, Nether Quartz"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:prismarine_crystals",
+      "minecraft:quartz"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:crystal_quartz_item",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_prismarine_crystals",
+      "cx_g_minecraft_quartz"
+     ],
+     "icon": "securitycraft:crystal_quartz_item"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_diorite",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_diorite",
+     "title": "Craft: Reinforced Diorite",
+     "title_it": "Crea: Diorite rinforzata",
+     "description": [
+      "Make Reinforced Diorite (crafting).",
+      "From: Reinforced Cobblestone, Nether Quartz"
+     ],
+     "description_it": [
+      "Crea Diorite rinforzata (fabbricazione).",
+      "Ingredienti: Pietrisco rinforzato, Nether Quartz"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "securitycraft:reinforced_cobblestone",
+      "minecraft:quartz"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_diorite",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_quartz"
+     ],
+     "icon": "securitycraft:reinforced_diorite"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_sentry",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:sentry",
+     "title": "Craft: Sentry",
+     "title_it": "Crea: Sentinella",
+     "description": [
+      "Make Sentry (crafting).",
+      "From: Redstone Dust, Reinforced Dispenser, Iron Ingot, Portable Radar, Reinforced Block of Iron"
+     ],
+     "description_it": [
+      "Crea Sentinella (fabbricazione).",
+      "Ingredienti: Redstone Polvere, Distributore rinforzato, Ferro Lingotto, Radar portatile, Blocco di ferro rinforzato"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:redstone",
+      "securitycraft:reinforced_dispenser",
+      "minecraft:iron_ingot",
+      "securitycraft:portable_radar",
+      "securitycraft:reinforced_iron_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:sentry",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_portable_radar",
+      "cx_g_minecraft_iron_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "securitycraft:sentry"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_crystal_quartz",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:crystal_quartz",
+     "title": "Craft: Block of Crystal Quartz",
+     "title_it": "Crea: Blocco di quarzo cristallino",
+     "description": [
+      "Make Block of Crystal Quartz (crafting).",
+      "From: Crystal Quartz"
+     ],
+     "description_it": [
+      "Crea Blocco di quarzo cristallino (fabbricazione).",
+      "Ingredienti: Quarzo cristallino"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "securitycraft:crystal_quartz_item"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:crystal_quartz",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_crystal_quartz_item"
+     ],
+     "icon": "securitycraft:crystal_quartz"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_laser_block",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:laser_block",
+     "title": "Craft: Laser Block",
+     "title_it": "Crea: Blocco laser",
+     "description": [
+      "Make Laser Block (crafting).",
+      "From: Blackstone, Glass Pane, Block of Redstone"
+     ],
+     "description_it": [
+      "Crea Blocco laser (fabbricazione).",
+      "Ingredienti: Blackstone, Glass Pane, Blocco of Redstone"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:blackstone",
+      "minecraft:glass_pane",
+      "minecraft:redstone_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:laser_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_blackstone"
+     ],
+     "icon": "securitycraft:laser_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_andesite",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_andesite",
+     "title": "Craft: Reinforced Andesite",
+     "title_it": "Crea: Andesite rinforzata",
+     "description": [
+      "Make Reinforced Andesite (crafting).",
+      "From: Reinforced Diorite, Reinforced Cobblestone"
+     ],
+     "description_it": [
+      "Crea Andesite rinforzata (fabbricazione).",
+      "Ingredienti: Diorite rinforzata, Pietrisco rinforzato"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "securitycraft:reinforced_diorite",
+      "securitycraft:reinforced_cobblestone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_andesite",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_diorite"
+     ],
+     "icon": "securitycraft:reinforced_andesite"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_granite",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_granite",
+     "title": "Craft: Reinforced Granite",
+     "title_it": "Crea: Granito rinforzato",
+     "description": [
+      "Make Reinforced Granite (crafting).",
+      "From: Reinforced Diorite, Nether Quartz"
+     ],
+     "description_it": [
+      "Crea Granito rinforzato (fabbricazione).",
+      "Ingredienti: Diorite rinforzata, Nether Quartz"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "securitycraft:reinforced_diorite",
+      "minecraft:quartz"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_granite",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_diorite",
+      "cx_g_minecraft_quartz"
+     ],
+     "icon": "securitycraft:reinforced_granite"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_diorite",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_diorite",
+     "title": "Craft: Reinforced Polished Diorite",
+     "title_it": "Crea: Diorite levigata rinforzata",
+     "description": [
+      "Make Reinforced Polished Diorite (stonecutting).",
+      "From: Reinforced Diorite"
+     ],
+     "description_it": [
+      "Crea Diorite levigata rinforzata (tagliapietre).",
+      "Ingredienti: Diorite rinforzata"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "securitycraft:reinforced_diorite"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_diorite",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_diorite"
+     ],
+     "icon": "securitycraft:reinforced_polished_diorite"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_secure_redstone_interface",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:secure_redstone_interface",
+     "title": "Craft: Secure Redstone Interface",
+     "title_it": "Crea: Interfaccia di sicurezza di redstone",
+     "description": [
+      "Make Secure Redstone Interface (crafting).",
+      "From: Redstone Torch, Portable Radar, Bowl, Reinforced Smooth Stone, Redstone Comparator"
+     ],
+     "description_it": [
+      "Crea Interfaccia di sicurezza di redstone (fabbricazione).",
+      "Ingredienti: Redstone Torch, Radar portatile, Bowl, Pietra levigata rinforzata, Redstone Comparator"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:redstone_torch",
+      "securitycraft:portable_radar",
+      "minecraft:bowl",
+      "securitycraft:reinforced_smooth_stone",
+      "minecraft:comparator"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:secure_redstone_interface",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_portable_radar",
+      "cx_w_securitycraft_reinforced_smooth_stone",
+      "cx_w_minecraft_bowl"
+     ],
+     "icon": "securitycraft:secure_redstone_interface"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_smart_module",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:smart_module",
+     "title": "Craft: Smart Module",
+     "title_it": "Crea: Modulo intelligente",
+     "description": [
+      "Make Smart Module (crafting).",
+      "From: Iron Ingot, Paper, Ender Pearl"
+     ],
+     "description_it": [
+      "Crea Modulo intelligente (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Paper, Ender Pearl"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:paper",
+      "minecraft:ender_pearl"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:smart_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_paper"
+     ],
+     "icon": "securitycraft:smart_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_andesite",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_andesite",
+     "title": "Craft: Reinforced Polished Andesite",
+     "title_it": "Crea: Andesite levigata rinforzata",
+     "description": [
+      "Make Reinforced Polished Andesite (stonecutting).",
+      "From: Reinforced Andesite"
+     ],
+     "description_it": [
+      "Crea Andesite levigata rinforzata (tagliapietre).",
+      "Ingredienti: Andesite rinforzata"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "securitycraft:reinforced_andesite"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_andesite",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_andesite"
+     ],
+     "icon": "securitycraft:reinforced_polished_andesite"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_polished_granite",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_polished_granite",
+     "title": "Craft: Reinforced Polished Granite",
+     "title_it": "Crea: Granito levigato rinforzato",
+     "description": [
+      "Make Reinforced Polished Granite (stonecutting).",
+      "From: Reinforced Granite"
+     ],
+     "description_it": [
+      "Crea Granito levigato rinforzato (tagliapietre).",
+      "Ingredienti: Granito rinforzato"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "securitycraft:reinforced_granite"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_polished_granite",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_reinforced_granite"
+     ],
+     "icon": "securitycraft:reinforced_polished_granite"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_smooth_crystal_quartz",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:smooth_crystal_quartz",
+     "title": "Craft: Smooth Crystal Quartz Block",
+     "title_it": "Crea: Blocco di quarzo cristallino levigato",
+     "description": [
+      "Make Smooth Crystal Quartz Block (smelting).",
+      "From: Block of Crystal Quartz"
+     ],
+     "description_it": [
+      "Crea Blocco di quarzo cristallino levigato (fusione).",
+      "Ingredienti: Blocco di quarzo cristallino"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "securitycraft:crystal_quartz"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:smooth_crystal_quartz",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_w_securitycraft_crystal_quartz"
+     ],
+     "icon": "securitycraft:smooth_crystal_quartz"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_lens",
+     "age": 6,
+     "ns": "securitycraft",
+     "item": "securitycraft:lens",
+     "title": "Craft: Lens",
+     "title_it": "Crea: Lente",
+     "description": [
+      "Make Lens (crafting).",
+      "From: Reinforced Black Stained Glass Pane"
+     ],
+     "description_it": [
+      "Crea Lente (fabbricazione).",
+      "Ingredienti: Pannello di vetro nero rinforzato"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "securitycraft:reinforced_black_stained_glass_pane"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:lens",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 16
+      }
+     ],
+     "depends_on": [
+      "cx_a06_w_securitycraft_0_entry"
+     ],
+     "icon": "securitycraft:lens"
     }
    ]
   }

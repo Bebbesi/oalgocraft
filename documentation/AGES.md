@@ -40,7 +40,7 @@ Smelt copper, spin early Create machines, prospect caverns, and defend the coast
 
 Alloy bronze, sift minerals, pipe early fluids, cook Create feasts, and raise bees.
 
-- Quests: 40 (20 mandatory, 20 optional)
+- Quests: 41 (21 mandatory, 20 optional)
 - Boss: `minecraft:enderman`
 - Dimensions unlocked: `the_bumblezone:the_bumblezone`
 - Mods whose items unlock here: analogleverdrag, block_factorys_bosses, bronze, create_ice_creams, create_otbwg_compat, create_real_water_wheel, createfood, createoplenty, dragonlib, dungeons_arise, garnished, integrated_dungeons_arise, modularbees, productivebees, productivelib, sliceanddice, the_bumblezone
@@ -50,7 +50,7 @@ Alloy bronze, sift minerals, pipe early fluids, cook Create feasts, and raise be
 
 Wrought iron unlocks anvils, Tinkers' smelteries, smart storage, airships, and the Aether.
 
-- Quests: 40 (20 mandatory, 20 optional)
+- Quests: 42 (21 mandatory, 21 optional)
 - Boss: `aether:slider`, `mowziesmobs:frostmaw`
 - Dimensions unlocked: `aether:the_aether`, `bloxysstructures:adventure_realm`, `twilightforest:twilight_forest`
 - Mods whose items unlock here: aeronautics, aether, alexscaves, artifacts, battletowers, bloxysstructures, copycat_wing, create_chocolate, create_chocolate_fountain, create_rustic_structures, createnewbeg, createshufflefilter, deep_aether, direct_chute, easy_villagers, elevatorid, fluidic_tanks, immersive_aircraft, man_of_many_planes, mantle, mowziesmobs, offroad, pipez, pretty_in_pink, sable, sablecompanion, simplemagnets, simulated, storagenetwork, struts, tconstruct, tlc, toms_storage, twilightforest, unionlib, vs_eureka
@@ -60,7 +60,7 @@ Wrought iron unlocks anvils, Tinkers' smelteries, smart storage, airships, and t
 
 Unified steel, Create brass railways, dragons, Nether feasts, and Advanced Netherite.
 
-- Quests: 40 (20 mandatory, 20 optional)
+- Quests: 44 (22 mandatory, 22 optional)
 - Boss: `minecraft:wither`
 - Dimensions unlocked: `minecraft:the_nether`, `undergarden:undergarden`
 - Mods whose items unlock here: advancednetherite, aeronautics_joystick, apothic_spawners, aquamirae, armoroftheages, cr_aero_structures, create_easy_structures, create_pillagers_arise, create_sophback_compat, create_structures_arise, create_structures_overhaul, dungeons_arise_seven_seas, guardvillagers, iceandfire, immersive_armors, incendium, legendary_monsters, magistuarmory, medieval_nether, mutantmonsters, mynethersdelight, railways, rampart, securitycraft, simplyswords, undergarden, waystones
@@ -80,7 +80,7 @@ Arcane steel unites Ars Nouveau, Iron's Spellbooks, Nature's Aura, Hexerei, Malu
 
 Heavy industry expands Create with Immersive Engineering, PneumaticCraft, diesel, excavation, and firearms.
 
-- Quests: 40 (20 mandatory, 20 optional)
+- Quests: 44 (22 mandatory, 22 optional)
 - Boss: `mowziesmobs:ferrous_wroughtnaut`
 - Dimensions unlocked: —
 - Mods whose items unlock here: aeroencasedpipe, aeronautics_dyeable_components, aeronautics_utility_objects, aeroworks, almostunified_ie, azimuth, ballastmod, bellsandwhistles, bits_n_bobs, cgs, cmpackagecouriers, cms, create, create_access_denied, create_aeronautics_automated_logistics, create_aeronautics_throwable_rope_connector, create_aeronautics_toolgun, create_bb, create_central_kitchen, create_connected, create_connected_encased, create_dragons_plus, create_enchantment_industry, create_flight_control, create_hypertube, create_integrated_farming, create_jetpack, create_mechanical_chicken, create_mechanical_extruder, create_mechanical_spawner, create_mixed_casing, create_mobile_packages, create_power_loader, create_quarry, create_radar, create_sa, create_security, create_simulated_additions, create_things_and_misc, create_train_parts, create_tweaked_controllers, createadditionallogistics, createaerophysicsgantry, createbigcannons, createcasing, createcobblestone, createcopycatcasing, createdeco, createdieselgenerators, createfactorycontroller, createframed, createlazytick, createlogisticscontrol, createmechanicalcompanion, createmetallurgy, createmetalogistics, createmoregirder, createoreexcavation, createpolymer, createprism, createpropulsion, createrailwaysnavigator, createsifter, createthreadedtrains, createthrusters, createutilities, ctl, deployer, dndecor, dndesires, dyeable_ropes, engineered_schematics, extendedwrenches, extra_gauges, fluidlogistics, garnished_additions, iaie, ie_pb_processing, immersive_machinery, immersive_mechanical, immersiveconvergence, immersivecooking, immersiveengineering, immersivegeology, immersivepetroleum, immersiveposts, jeg, jeimultiblocks, linearbearing, linktablet, mechanical_botany, mechanicals, mts, ntgl, numismatics, pneumaticcraft, pointblank, ratatouille, rechiseledcreate, s_a_b, sim_copycats, simplequarries, solarpunk, sophisticatedbackpacks, sophisticatedbackpackscreateintegration, sophisticatedcore, steampowered, tacz, tfmg, tmted, tracksta, trading_floor, trainutilities, turbines, valkyrienskies, vintage
@@ -90,7 +90,7 @@ Heavy industry expands Create with Immersive Engineering, PneumaticCraft, diesel
 
 Voltaic alloy carries electricity into Powah grids, EnderIO smelters, Oritech lines, and digital storage.
 
-- Quests: 40 (20 mandatory, 20 optional)
+- Quests: 44 (22 mandatory, 22 optional)
 - Boss: `undergarden:forgotten_guardian`
 - Dimensions unlocked: `oalgocraft:age09`
 - Mods whose items unlock here: buildinggadgets2, camw, chemica, chunkloaders, create_ae2recipes, create_better_motors, create_new_age, create_new_age_accumulators, createaddition, createendertransmission, createoritechcompat, createphotomovement, createsolar, createterminal, curios_for_ammo_box, easy_mob_farm, electroenergetics, enderio, hostilenetworks, immersivetechnology, industrial_motor_meter, lrtactical, modularrouters, more_immersive_wires, oritech, pantographsandwires, powah, powergrid, refinedstorage, tacz_tactical_breaching, taczaddon, tacztweaks
@@ -100,7 +100,7 @@ Voltaic alloy carries electricity into Powah grids, EnderIO smelters, Oritech li
 
 Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.
 
-- Quests: 39 (20 mandatory, 19 optional)
+- Quests: 42 (21 mandatory, 21 optional)
 - Boss: `minecraft:ender_dragon`
 - Dimensions unlocked: `minecraft:the_end`
 - Mods whose items unlock here: atmosphericwatergenerator, bigreactors, born_in_chaos_v1, compactmekanismmachinesplus, create_mekanism_compat, create_simulated_thrusters, createatomic, createendergateway, createnuclear, crowns, endermanoverhaul, enderscape, endersdelight, ends_delight, er2create, industrialforegoing, jei_mekanism_multiblocks, lava_generator, medieval_end, mekagenjei, mekajadeupgrade, mekanism, mekanism_lasers, mekanism_turrets, mekanism_unleashed, mekanism_water_provider, mekanismadditions, mekanismcurios, mekanismgenerators, mekanismtools, mekanisticrouters, mekapumps, mekaweapons, mekmm, mifa, moremekanismprocessing, morenucleosynthesizerrecipes, morepropulsion, nullscape, oritechthings, refinedstorage_mekanism_integration, remotedesk, toughasmekanism, zerocore
@@ -110,7 +110,7 @@ Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.
 
 Titanium, ME networks, and rockets launch the Futuristic Age.
 
-- Quests: 38 (20 mandatory, 18 optional)
+- Quests: 43 (22 mandatory, 21 optional)
 - Boss: `minecraft:warden`
 - Dimensions unlocked: `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `creatingspace:earth_orbit`, `creatingspace:moon_orbit`, `creatingspace:the_moon`, `deeperdarker:otherside`, `quantum_quarry:end_dimension_mock`, `quantum_quarry:nether_dimension_mock`, `quantum_quarry:overworld_dimension_mock`, `wcwt:practice`
 - Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2_auto_pattern_upload, ae2_mega_things, ae2_toggleable_view_cell, ae2cs, ae2ct, ae2extras, ae2growthtiers, ae2helpers, ae2importexportcard, ae2netanalyser, ae2qolrecipes, ae2tb, ae2things, ae2wtlib, aeinfinitybooster, aeqc, aipatternforge, appex, appflux, appgen, applied_ammo_box, applied_extended_crafting, appliedcreate, appliedsticks, appliedtacz, arseng, cccbridge, compactmachines, computercraft, createbionics, createpackage, createstockbridge, creatingspace, deeperdarker, entangled, experiencelib, extendedcrafting, fluxnetworks, fulleng, immeng, ironjetpacks, jdte, jdttimeaccelerators, justdirethings, megacells, mekanismaaa, merequester, polyeng, quantum_quarry, rechiseledae, recursiveae2patternprovider, schematicenergistics, sfm, shield_generators, wcwt
@@ -120,7 +120,7 @@ Titanium, ME networks, and rockets launch the Futuristic Age.
 
 Quantum materials, outer planets, and Eternal Starlight push past familiar physics.
 
-- Quests: 38 (24 mandatory, 14 optional)
+- Quests: 43 (24 mandatory, 19 optional)
 - Boss: `eternal_starlight:starlight_golem`
 - Dimensions unlocked: `ad_astra:glacio`, `ad_astra:glacio_orbit`, `ad_astra:mars`, `ad_astra:mars_orbit`, `ad_astra:mercury`, `ad_astra:mercury_orbit`, `ad_astra:venus`, `ad_astra:venus_orbit`, `creatingspace:mars`, `creatingspace:mars_orbit`, `creatingspace:venus`, `eternal_starlight:starlight`
 - Mods whose items unlock here: advanced_ae, advancedae_addon, ae2lt, ae2omnicells, appmek, bosses_of_mass_destruction, ccdysoncube, dysoncubeproject, eternal_starlight, extendedae, extendedae_plus, mekanism_extras, thunderbolt
@@ -130,7 +130,7 @@ Quantum materials, outer planets, and Eternal Starlight push past familiar physi
 
 Celestial gold binds divine relics, sacred aura, and spirit craft.
 
-- Quests: 34 (20 mandatory, 14 optional)
+- Quests: 38 (20 mandatory, 18 optional)
 - Boss: `occultism:afrit_unbound`
 - Dimensions unlocked: `macabre:limbo`, `macabre:the_pit`, `oalgocraft:age13`
 - Mods whose items unlock here: appliedsoul, ars_ocultas, botanypotsmystical, codedefinedgui, industrialforegoingsouls, macabre, mystical_garden_cloches, mysticalagradditions, mysticalagriculture, mysticalengineering, occultism, relics, soulplied_energistics, summoningrituals
@@ -140,7 +140,7 @@ Celestial gold binds divine relics, sacred aura, and spirit craft.
 
 Dimensional alloy stabilizes rifts and powers draconic fusion.
 
-- Quests: 34 (20 mandatory, 14 optional)
+- Quests: 38 (20 mandatory, 18 optional)
 - Boss: `draconicevolution:draconic_guardian`
 - Dimensions unlocked: `arphex:the_crawling`, `arphex:the_webrooms`, `oalgocraft:age14`
 - Mods whose items unlock here: ae2_draconic_fusion_autocrafter, arphex, draconicevolution, rftoolsbase, rftoolsbuilder, rftoolsutility, xnet
@@ -150,7 +150,7 @@ Dimensional alloy stabilizes rifts and powers draconic fusion.
 
 Abyssal metal endures Cataclysm bosses and Goety's darkest rituals.
 
-- Quests: 34 (20 mandatory, 14 optional)
+- Quests: 37 (20 mandatory, 17 optional)
 - Boss: `cataclysm:ignis`, `cataclysm:the_harbinger`
 - Dimensions unlocked: `oalgocraft:age15`
 - Mods whose items unlock here: aces_spell_utils, cataclysm, cataclysm_spellbooks, goety, weeping_angels
@@ -160,7 +160,7 @@ Abyssal metal endures Cataclysm bosses and Goety's darkest rituals.
 
 Converge every Age relic and Avaritia's infinity grid into the final trial.
 
-- Quests: 34 (19 mandatory, 15 optional)
+- Quests: 36 (19 mandatory, 17 optional)
 - Boss: `cataclysm:ender_guardian`
 - Dimensions unlocked: `oalgocraft:age16`
 - Mods whose items unlock here: avaritia, kubejs, oalgocraft

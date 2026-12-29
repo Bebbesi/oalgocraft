@@ -1342,6 +1342,157 @@
       ]
     },
     {
+      "key": "a15_k30_applied_create_brass",
+      "title": "Scale Kinetic AE2 Logistics",
+      "title_it": "Scala la Logistica Cinetica AE2",
+      "subtitle": "Optional · Applied Create Endgame",
+      "subtitle_it": "Facoltativa · Applied Create Endgame",
+      "description": [
+        "Upgrade your kinetic AE2 bridges to Brass Pattern Providers, ME Gearboxes, and Create Package's Extended Kinetic Pattern Provider for massive parallel mechanical assembly.",
+        "Slot the rewarded Parallel Cards into kinetic providers to execute multiple Create recipes simultaneously before the Singularity grind."
+      ],
+      "description_it": [
+        "Potenzia i ponti cinetici AE2 con Pattern Provider in Ottone, Scatole Ingranaggi ME e il Kinetic Pattern Provider Esteso di Create Package per l'assemblaggio meccanico parallelo.",
+        "Inserisci le Schede Parallele in premio per eseguire più ricette Create contemporaneamente prima dell'Età della Singolarità."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a15_extendedae_256x"
+      ],
+      "icon": "appliedcreate:brass_pattern_provider",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Brass Pattern Provider",
+          "title_it": "Costruisci un Pattern Provider in Ottone",
+          "item": "appliedcreate:brass_pattern_provider",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an ME Gearbox",
+          "title_it": "Costruisci una Scatola Ingranaggi ME",
+          "item": "appliedcreate:me_gearbox",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Extended Kinetic Pattern Provider",
+          "title_it": "Costruisci un Kinetic Pattern Provider Esteso",
+          "item": "createpackage:extended_kinetic_pattern_provider",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createpackage:parallel_card",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 280
+        }
+      ]
+    },
+    {
+      "key": "a15_k30_ae2_quantum_growth",
+      "title": "Max Out Crystal and Flux Arrays",
+      "title_it": "Massimizza Cristalli e Generatori ME",
+      "subtitle": "Optional · Growth Tiers and AppGen",
+      "subtitle_it": "Facoltativa · Crescita e AppGen",
+      "description": [
+        "Ascend AE2 Growth Accelerator Tiers all the way to the Quantum Growth Accelerator for near-instant Certus, Entro, and Ember crystal production.",
+        "Back your mega-factory with a 1M Flux Generator from Applied Generators and reinforce energy storage with a Dense Flux Cell."
+      ],
+      "description_it": [
+        "Raggiungi l'apice di AE2 Growth Accelerators con l'Acceleratore di Crescita Quantico per produrre cristalli Certus, Entro ed Ember quasi all'istante.",
+        "Sostieni la tua mega-fabbrica con un Generatore Flux da 1M di Applied Generators e una Cella Flux Densa in premio."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a15_extendedae_256x"
+      ],
+      "icon": "ae2growthtiers:quantum_growth_accelerator",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Quantum Growth Accelerator",
+          "title_it": "Costruisci un Acceleratore di Crescita Quantico",
+          "item": "ae2growthtiers:quantum_growth_accelerator",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a 1M Flux Generator",
+          "title_it": "Costruisci un Generatore Flux da 1M",
+          "item": "appgen:flux_generator_1m",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "appgen:dense_flux_cell",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 285
+        }
+      ]
+    },
+    {
+      "key": "a15_k30_mekmm_replicator",
+      "title": "Synthesize Matter with Replicators",
+      "title_it": "Sintetizza Materia coi Replicatori",
+      "subtitle": "Optional · Mekanism MoreMachine",
+      "subtitle_it": "Facoltativa · Mekanism MoreMachine",
+      "description": [
+        "Build a Mekanism: MoreMachine Recycler to process surplus blocks into scrap and UU-Matter, then assemble a Replicator to duplicate scarce endgame components.",
+        "Upgrade it into a Replicating Factory when feeding the massive material appetites of the upcoming Age of Singularity."
+      ],
+      "description_it": [
+        "Costruisci un Riciclatore di Mekanism: MoreMachine per convertire gli scarti in UU-Matter, poi assembla un Replicatore per duplicare componenti rari di fine gioco.",
+        "Potenzialo in Fabbrica di Replicazione per soddisfare l'enorme richiesta di materiali della prossima Età della Singolarità."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a15_mek_extras_cosmic"
+      ],
+      "icon": "mekmm:replicator",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Mekanism Recycler",
+          "title_it": "Costruisci un Riciclatore Mekanism",
+          "item": "mekmm:recycler",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Mekanism Replicator",
+          "title_it": "Costruisci un Replicatore Mekanism",
+          "item": "mekmm:replicator",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "mekanism_extras:alloy_shining",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 290
+        }
+      ]
+    },
+    {
       "key": "a15_complete",
       "title": "Complete the Age of Oblivion",
       "title_it": "Completa l'Età dell'Oblio",

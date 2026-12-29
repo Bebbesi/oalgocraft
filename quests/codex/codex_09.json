@@ -8750,7 +8750,7 @@
      ],
      "depth": 23,
      "ingredients": [
-      "createdeco:zinc_sheet",
+      "createaddition:zinc_sheet",
       "create:copper_sheet",
       "minecraft:redstone_torch"
      ],
@@ -8833,7 +8833,7 @@
      "ingredients": [
       "immersiveengineering:wire_electrum",
       "immersiveengineering:ingot_electrum",
-      "createdeco:zinc_sheet",
+      "createaddition:zinc_sheet",
       "createaddition:diamond_grit"
      ],
      "tasks": [
@@ -10434,6 +10434,342 @@
       "cx_w_minecraft_oak_planks"
      ],
      "icon": "toms_storage:wireless_terminal"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_nether_prediction",
+     "age": 9,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:nether_prediction",
+     "title": "Craft: Generalized Nether Prediction",
+     "title_it": "Crea: Generalized Nether Prediction",
+     "description": [
+      "Make Generalized Nether Prediction (crafting).",
+      "From: Generalized Overworld Prediction, Netherrack"
+     ],
+     "description_it": [
+      "Crea Generalized Nether Prediction (fabbricazione).",
+      "Ingredienti: Generalized Overworld Prediction, Netherrack"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "hostilenetworks:overworld_prediction",
+      "minecraft:netherrack"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:nether_prediction",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_netherrack"
+     ],
+     "icon": "hostilenetworks:nether_prediction"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_blank_data_model",
+     "age": 9,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:blank_data_model",
+     "title": "Craft: Model Framework",
+     "title_it": "Crea: Model Framework",
+     "description": [
+      "Make Model Framework (crafting).",
+      "From: Clay Ball, Redstone Repeater, Redstone Dust, Smooth Stone, Gold Ingot"
+     ],
+     "description_it": [
+      "Crea Model Framework (fabbricazione).",
+      "Ingredienti: Clay Ball, Redstone Repeater, Redstone Polvere, Smooth Pietra, Oro Lingotto"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "minecraft:clay_ball",
+      "minecraft:repeater",
+      "minecraft:redstone",
+      "minecraft:smooth_stone",
+      "minecraft:gold_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:blank_data_model",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_clay_ball",
+      "cx_g_minecraft_gold_ingot",
+      "cx_g_minecraft_redstone"
+     ],
+     "icon": "hostilenetworks:blank_data_model"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_data_center_io_port",
+     "age": 9,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:data_center_io_port",
+     "title": "Craft: Data Center IO Port",
+     "title_it": "Crea: Data Center IO Porto",
+     "description": [
+      "Make Data Center IO Port (crafting).",
+      "From: Iron Ingot, Black Stained Glass, Block of Redstone"
+     ],
+     "description_it": [
+      "Crea Data Center IO Porto (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Black Stained Glass, Blocco of Redstone"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:black_stained_glass",
+      "minecraft:redstone_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:data_center_io_port",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "hostilenetworks:data_center_io_port"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_prediction_matrix",
+     "age": 9,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:prediction_matrix",
+     "title": "Craft: Prediction Matrix",
+     "title_it": "Crea: Prediction Matrix",
+     "description": [
+      "Make Prediction Matrix (crafting).",
+      "From: Iron Ingot, White Stained Glass Pane, Clay Ball, Gold Ingot"
+     ],
+     "description_it": [
+      "Crea Prediction Matrix (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, White Stained Glass Pane, Clay Ball, Oro Lingotto"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:white_stained_glass_pane",
+      "minecraft:clay_ball",
+      "minecraft:gold_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:prediction_matrix",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_clay_ball",
+      "cx_g_minecraft_gold_ingot",
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "hostilenetworks:prediction_matrix"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_fab_directive",
+     "age": 9,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:fab_directive",
+     "title": "Craft: Fabrication Directive",
+     "title_it": "Crea: Fabrication Directive",
+     "description": [
+      "Make Fabrication Directive (crafting).",
+      "From: Generalized Overworld Prediction, Paper, Prediction Matrix"
+     ],
+     "description_it": [
+      "Crea Fabrication Directive (fabbricazione).",
+      "Ingredienti: Generalized Overworld Prediction, Paper, Prediction Matrix"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "hostilenetworks:overworld_prediction",
+      "minecraft:paper",
+      "hostilenetworks:prediction_matrix"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:fab_directive",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_w_hostilenetworks_prediction_matrix",
+      "cx_w_minecraft_paper"
+     ],
+     "icon": "hostilenetworks:fab_directive"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_deep_learner",
+     "age": 9,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:deep_learner",
+     "title": "Craft: Deep Learner",
+     "title_it": "Crea: Profondo Learner",
+     "description": [
+      "Make Deep Learner (crafting).",
+      "From: Obsidian, Redstone Repeater, White Stained Glass Pane, Redstone Dust"
+     ],
+     "description_it": [
+      "Crea Profondo Learner (fabbricazione).",
+      "Ingredienti: Ossidiana, Redstone Repeater, White Stained Glass Pane, Redstone Polvere"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "minecraft:obsidian",
+      "minecraft:repeater",
+      "minecraft:white_stained_glass_pane",
+      "minecraft:redstone"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:deep_learner",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_redstone",
+      "cx_w_minecraft_obsidian"
+     ],
+     "icon": "hostilenetworks:deep_learner"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_loot_fabricator",
+     "age": 9,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:loot_fabricator",
+     "title": "Craft: Loot Fabricator",
+     "title_it": "Crea: Loot Fabricator",
+     "description": [
+      "Make Loot Fabricator (crafting).",
+      "From: Netherite Ingot, Diamond, Obsidian, Gold Ingot, Redstone Comparator"
+     ],
+     "description_it": [
+      "Crea Loot Fabricator (fabbricazione).",
+      "Ingredienti: Netherite Lingotto, Diamond, Ossidiana, Oro Lingotto, Redstone Comparator"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "minecraft:netherite_ingot",
+      "minecraft:diamond",
+      "minecraft:obsidian",
+      "minecraft:gold_ingot",
+      "minecraft:comparator"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:loot_fabricator",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_diamond",
+      "cx_g_minecraft_gold_ingot",
+      "cx_g_minecraft_netherite_ingot"
+     ],
+     "icon": "hostilenetworks:loot_fabricator"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_hostilenetworks_sim_chamber",
+     "age": 9,
+     "ns": "hostilenetworks",
+     "item": "hostilenetworks:sim_chamber",
+     "title": "Craft: Simulation Chamber",
+     "title_it": "Crea: Simulation Chamber",
+     "description": [
+      "Make Simulation Chamber (crafting).",
+      "From: White Stained Glass Pane, Ender Pearl, Obsidian, Lapis Lazuli, Redstone Comparator"
+     ],
+     "description_it": [
+      "Crea Simulation Chamber (fabbricazione).",
+      "Ingredienti: White Stained Glass Pane, Ender Pearl, Ossidiana, Lapis Lazuli, Redstone Comparator"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "minecraft:white_stained_glass_pane",
+      "minecraft:ender_pearl",
+      "minecraft:obsidian",
+      "minecraft:lapis_lazuli",
+      "minecraft:comparator"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "hostilenetworks:sim_chamber",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 22
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_lapis_lazuli",
+      "cx_w_minecraft_obsidian"
+     ],
+     "icon": "hostilenetworks:sim_chamber"
     }
    ]
   },

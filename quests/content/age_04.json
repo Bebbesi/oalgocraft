@@ -942,8 +942,8 @@
       "key": "a04_automation",
       "title": "Add a hive expansion box",
       "title_it": "Aggiungi una scatola d'espansione",
-      "subtitle": "Optional Upgrade · Bronze Age",
-      "subtitle_it": "Potenziamento Facoltativo · Età del Bronzo",
+      "subtitle": "Hive Upgrade · Bronze Age",
+      "subtitle_it": "Potenziamento Alveare · Età del Bronzo",
       "description": [
         "Surround 1 honeycomb with 8 oak planks to craft an oak expansion box.",
         "Place it directly atop your advanced oak beehive to raise bee capacity and add upgrade slots."
@@ -953,7 +953,7 @@
         "Posizionala sopra l'alveare avanzato per aumentare la capienza e sbloccare gli slot potenziamento."
       ],
       "category": "Automation",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a04_step_bee_hive_upgrade"
       ],
@@ -1592,6 +1592,52 @@
       ]
     },
     {
+      "key": "a04_modular_bee_extractor",
+      "title": "Build a Bee Extractor",
+      "title_it": "Costruisci un Estrattore d'Api",
+      "subtitle": "Optional · Modular Bees",
+      "subtitle_it": "Facoltativa · Modular Bees",
+      "description": [
+        "Combine a Productive Bees Bottler with a piston, redstone, and andesite to craft a Modular Bees Bee Extractor.",
+        "Use it to press Honey Jelly and Scented Planks, laying the foundation for lag-free multiblock Modular Beehives in the Iron Age."
+      ],
+      "description_it": [
+        "Combina un Imbottigliatore di Productive Bees con un pistone, pietrarossa e andesite per creare un Estrattore d'Api di Modular Bees.",
+        "Usalo per ottenere Gelatina di Miele e Assi Profumate, preparando i futuri Alveari Modulari multiblocco dell'Età del Ferro."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a04_automation"
+      ],
+      "icon": "modularbees:bee_extractor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Bee Extractor",
+          "title_it": "Costruisci un Estrattore d'Api",
+          "item": "modularbees:bee_extractor",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modularbees:scented_plank",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "item": "modularbees:electrode_copper",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 90
+        }
+      ]
+    },
+    {
       "key": "a04_complete",
       "title": "Complete the Bronze Age",
       "title_it": "Completa l'Età del Bronzo",
@@ -1626,7 +1672,8 @@
         "a04_step_honey",
         "a04_step_beehive",
         "a04_step_bee_hive_upgrade",
-        "a04_step_lantern"
+        "a04_step_lantern",
+        "a04_automation"
       ],
       "icon": "oalgocraft:relic_bronze",
       "tasks": [

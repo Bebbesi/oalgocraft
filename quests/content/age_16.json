@@ -1295,6 +1295,109 @@
       ]
     },
     {
+      "key": "a16_k30_applied_extended_core",
+      "title": "Automate the Crafting Core",
+      "title_it": "Automatizza il Nucleo di Creazione",
+      "subtitle": "Optional · Applied Extended Crafting",
+      "subtitle_it": "Facoltativa · Applied Extended Crafting",
+      "description": [
+        "Crown your autocrafting empire with Applied Extended Crafting's Ultimate Table Assembly Station and Crafting Core Assembly Station.",
+        "Together they bring 9x9 Ultimate Crafting and Combination Crafting Core recipes seamlessly under one ME Terminal roof."
+      ],
+      "description_it": [
+        "Corona il tuo impero di autocrafting con le Stazioni di Assemblaggio per Tavolo Definitivo 9x9 e Nucleo di Creazione di Applied Extended Crafting.",
+        "Insieme integrano perfettamente le ricette 9x9 e a combinazione direttamente nel tuo Terminale ME."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a16_step_extreme_table"
+      ],
+      "icon": "applied_extended_crafting:crafter_core_pattern_provider",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Ultimate Table Assembly Station",
+          "title_it": "Costruisci una Stazione Tavolo Definitivo",
+          "item": "applied_extended_crafting:table_ultimate_pattern_provider",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Crafting Core Assembly Station",
+          "title_it": "Costruisci una Stazione Nucleo di Creazione",
+          "item": "applied_extended_crafting:crafter_core_pattern_provider",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:crystal_matrix_ingot",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 320
+        }
+      ]
+    },
+    {
+      "key": "a16_k30_ae2_singularity_gen",
+      "title": "Power the Singularity Network",
+      "title_it": "Alimenta la Rete della Singolarità",
+      "subtitle": "Grand Finale · K30 AE2 Capstone",
+      "subtitle_it": "Gran Finale · Apice AE2 K30",
+      "description": [
+        "Forge a 1M Singularity Generator (Applied Generators), a 64M ME Storage Cell (AE2 Extras), and a 256M MEGA Item DISK Drive (AE2 MEGA Things).",
+        "This final triad guarantees limitless power and type-free archival capacity for every singularity and relic across all 16 Ages."
+      ],
+      "description_it": [
+        "Forgia un Generatore di Singolarità da 1M (Applied Generators), una Cella ME da 64M (AE2 Extras) e un'Unità DISK Oggetti MEGA da 256M (AE2 MEGA Things).",
+        "Questa triade finale assicura energia illimitata e archiviazione senza limiti di tipi per ogni singolarità e reliquia di tutte le 16 Età."
+      ],
+      "category": "Endgame",
+      "mandatory": false,
+      "depends_on": [
+        "a16_infinite_ae2_cell"
+      ],
+      "icon": "appgen:singularity_generator_1m",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a 1M Singularity Generator",
+          "title_it": "Costruisci un Generatore di Singolarità da 1M",
+          "item": "appgen:singularity_generator_1m",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a 64M ME Storage Cell",
+          "title_it": "Costruisci una Cella ME da 64M",
+          "item": "ae2extras:item_storage_cell_64m",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a 256M MEGA Item DISK Drive",
+          "title_it": "Costruisci un'Unità DISK Oggetti MEGA da 256M",
+          "item": "ae2_mega_things:item_disk_drive_256m",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "avaritia:star_fuel",
+          "count": 4
+        },
+        {
+          "type": "xp_levels",
+          "amount": 10
+        }
+      ]
+    },
+    {
       "key": "a16_complete",
       "title": "Complete the Age of Singularity",
       "title_it": "Completa l'Età della Singolarità",

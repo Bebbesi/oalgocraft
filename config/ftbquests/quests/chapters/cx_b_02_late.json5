@@ -209,38 +209,8 @@
       ]
     },
     {
-      "id": "31648B813143513D",
-      "x": 12.0,
-      "y": 0.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "minecraft:bone",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "1E68862B7D40D9F2"
-      ],
-      "tasks": [
-        {
-          "id": "7A38C9EA6ED6003A",
-          "type": "kill",
-          "entity": "mekanismadditions:baby_wither_skeleton",
-          "value": 5
-        }
-      ],
-      "rewards": [
-        {
-          "id": "0AC7FFBE8AB67998",
-          "type": "xp",
-          "xp": 38
-        }
-      ]
-    },
-    {
       "id": "4B6240E74034172C",
-      "x": 14.0,
+      "x": 12.0,
       "y": 0.0,
       "shape": "gear",
       "icon": {
@@ -280,7 +250,7 @@
     },
     {
       "id": "5BCCB8DF0CE1CB64",
-      "x": 16.0,
+      "x": 14.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -305,12 +275,21 @@
           "id": "554CAEED7D2E134A",
           "type": "xp",
           "xp": 38
+        },
+        {
+          "id": "2DC332DB16D17CF5",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
         }
       ]
     },
     {
       "id": "1B5C38C14DB732EF",
-      "x": 18.0,
+      "x": 16.0,
       "y": 0.0,
       "shape": "rsquare",
       "icon": {
@@ -335,15 +314,45 @@
           "id": "5670CD3690DC2630",
           "type": "xp",
           "xp": 38
+        }
+      ]
+    },
+    {
+      "id": "0F9DB9D766DFB14B",
+      "x": 18.0,
+      "y": 0.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:iron_sword",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "1E68862B7D40D9F2"
+      ],
+      "tasks": [
+        {
+          "id": "65A01DE879C41538",
+          "type": "kill",
+          "entity": "oritechthings:amethyst_fish",
+          "value": 5
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7162994C00B550CB",
+          "type": "xp",
+          "xp": 38
         },
         {
-          "id": "5F1B78EFDE75B62D",
+          "id": "405DAD61668836C6",
           "type": "item",
           "item": {
-            "id": "mekanism:alloy_reinforced",
+            "id": "mekanism:ingot_osmium",
             "count": 1
           },
-          "count": 2
+          "count": 6
         }
       ]
     },

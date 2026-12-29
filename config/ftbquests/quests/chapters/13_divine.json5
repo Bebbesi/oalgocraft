@@ -56,7 +56,7 @@
     {
       "id": "0735A7FC7427C6DC",
       "x": 2.6,
-      "y": 2.5,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "naturesaura:aura_cache",
@@ -96,7 +96,7 @@
     {
       "id": "4A87FDDFBB96EAED",
       "x": 2.6,
-      "y": 4.5,
+      "y": 2.0,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:nether_star",
@@ -136,7 +136,7 @@
     {
       "id": "190388D42C06109C",
       "x": 5.0,
-      "y": 6.5,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_ingot",
@@ -177,7 +177,7 @@
     {
       "id": "77BD746A2D58C944",
       "x": 9.5,
-      "y": 2.5,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_pickaxe",
@@ -217,7 +217,7 @@
     {
       "id": "0B2AA57B3BDB9B15",
       "x": 9.5,
-      "y": 9.5,
+      "y": -8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_axe",
@@ -257,7 +257,7 @@
     {
       "id": "1291CC8DFA9F61F3",
       "x": 9.5,
-      "y": 11.5,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_shovel",
@@ -297,7 +297,7 @@
     {
       "id": "728A7E56358ADB56",
       "x": 9.5,
-      "y": 5.0,
+      "y": -6.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_hoe",
@@ -337,7 +337,7 @@
     {
       "id": "10C51A6A2F61AB21",
       "x": 11.9,
-      "y": 5.0,
+      "y": 1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_sword",
@@ -376,8 +376,8 @@
     },
     {
       "id": "165B955B9A590594",
-      "x": 16.65,
-      "y": 2.5,
+      "x": 16.9,
+      "y": 5.5,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:celestial_gold_spear",
@@ -409,7 +409,7 @@
     {
       "id": "67A3D40B5930C6FB",
       "x": 11.9,
-      "y": 9.5,
+      "y": -8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_helmet",
@@ -439,8 +439,8 @@
     },
     {
       "id": "536F1DB1C3F8BB7C",
-      "x": 16.65,
-      "y": 9.0,
+      "x": 16.9,
+      "y": -6.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_chestplate",
@@ -479,8 +479,8 @@
     },
     {
       "id": "172E40580C3B6A25",
-      "x": 19.85,
-      "y": 6.0,
+      "x": 20.1,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_leggings",
@@ -510,8 +510,8 @@
     },
     {
       "id": "4FED3AF1501FE86C",
-      "x": 22.25,
-      "y": 0.5,
+      "x": 22.5,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:celestial_gold_boots",
@@ -551,7 +551,7 @@
     {
       "id": "25A0A589FB81EE9A",
       "x": 2.6,
-      "y": -0.5,
+      "y": -4.5,
       "shape": "rsquare",
       "icon": {
         "id": "mysticalagriculture:inferium_essence",
@@ -583,7 +583,7 @@
     {
       "id": "7CD2357DB941DFCF",
       "x": 5.0,
-      "y": -0.5,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "mysticalagriculture:prosperity_shard",
@@ -624,7 +624,7 @@
     {
       "id": "7156EC4FAC7FF9A9",
       "x": 9.5,
-      "y": -1.5,
+      "y": -12.0,
       "shape": "circle",
       "icon": {
         "id": "mysticalagriculture:infusion_crystal",
@@ -665,7 +665,7 @@
     {
       "id": "6C1A778CBB15B2C2",
       "x": 11.9,
-      "y": -2.5,
+      "y": -12.0,
       "shape": "circle",
       "icon": {
         "id": "mysticalagriculture:prudentium_essence",
@@ -707,7 +707,7 @@
     {
       "id": "776E3E83D80760EB",
       "x": 2.6,
-      "y": -5.0,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "occultism:sacrificial_bowl",
@@ -747,7 +747,7 @@
     {
       "id": "7ECE2329AEC10DC4",
       "x": 5.0,
-      "y": -10.0,
+      "y": 15.5,
       "shape": "rsquare",
       "icon": {
         "id": "occultism:spirit_attuned_gem",
@@ -788,7 +788,7 @@
     {
       "id": "3D0663C33F347BDF",
       "x": 9.5,
-      "y": -5.25,
+      "y": 9.0,
       "shape": "circle",
       "icon": {
         "id": "occultism:storage_controller",
@@ -829,7 +829,7 @@
     {
       "id": "5BFC94FC9AD531D6",
       "x": 9.5,
-      "y": 7.0,
+      "y": -1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:attunement_age13",
@@ -868,8 +868,8 @@
     },
     {
       "id": "56FD57A1CB1BC5B6",
-      "x": 16.65,
-      "y": 6.5,
+      "x": 16.9,
+      "y": -3.5,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:beacon",
@@ -906,8 +906,8 @@
     },
     {
       "id": "2922216486701BB7",
-      "x": 24.65,
-      "y": -5.0,
+      "x": 24.9,
+      "y": 4.0,
       "shape": "gear",
       "icon": {
         "id": "occultism:afrit_essence",
@@ -945,8 +945,8 @@
     },
     {
       "id": "207B938EBCACCACA",
-      "x": 16.65,
-      "y": 0.0,
+      "x": 16.9,
+      "y": -0.5,
       "shape": "diamond",
       "icon": {
         "id": "macabre:abhorrent_block",
@@ -982,8 +982,8 @@
     },
     {
       "id": "689C79C6B726B689",
-      "x": 16.65,
-      "y": -2.5,
+      "x": 16.9,
+      "y": 3.5,
       "shape": "diamond",
       "icon": {
         "id": "macabre:abhorrent_ore",
@@ -1019,8 +1019,8 @@
     },
     {
       "id": "0D5BFD95F258582B",
-      "x": 16.65,
-      "y": -5.5,
+      "x": 16.9,
+      "y": -12.0,
       "shape": "circle",
       "icon": {
         "id": "mysticalagriculture:master_infusion_crystal",
@@ -1061,7 +1061,7 @@
     {
       "id": "346DC807A425A6F9",
       "x": 9.5,
-      "y": 0.5,
+      "y": -10.0,
       "shape": "circle",
       "icon": {
         "id": "mysticalagriculture:harvester",
@@ -1102,7 +1102,7 @@
     {
       "id": "4C6BE0F0A27C02AC",
       "x": 11.9,
-      "y": 0.5,
+      "y": -10.0,
       "shape": "circle",
       "icon": {
         "id": "mysticalagriculture:awakening_altar",
@@ -1143,7 +1143,7 @@
     {
       "id": "2153D642E798DB77",
       "x": 11.9,
-      "y": -5.0,
+      "y": 8.5,
       "shape": "circle",
       "icon": {
         "id": "occultism:storage_remote",
@@ -1184,7 +1184,7 @@
     {
       "id": "06C75E3D2B0CB5F1",
       "x": 9.5,
-      "y": -7.75,
+      "y": 16.0,
       "shape": "circle",
       "icon": {
         "id": "occultism:miner_djinni_ores",
@@ -1225,7 +1225,7 @@
     {
       "id": "4BADE15E9DA9BA52",
       "x": 11.9,
-      "y": -7.0,
+      "y": 17.5,
       "shape": "circle",
       "icon": {
         "id": "occultism:iesnium_anvil",
@@ -1265,8 +1265,8 @@
     },
     {
       "id": "7BAA419FE81592FA",
-      "x": 16.65,
-      "y": 4.5,
+      "x": 16.9,
+      "y": 1.5,
       "shape": "circle",
       "icon": {
         "id": "macabre:sacrificial_dirk",
@@ -1305,9 +1305,246 @@
       ]
     },
     {
+      "id": "3CBD864A8595014A",
+      "x": 9.5,
+      "y": 11.5,
+      "shape": "circle",
+      "icon": {
+        "id": "industrialforegoingsouls:soul_laser_base",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7ECE2329AEC10DC4"
+      ],
+      "tasks": [
+        {
+          "id": "403C71120D12D849",
+          "type": "item",
+          "item": {
+            "id": "industrialforegoingsouls:soul_laser_base",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "039E48C95E893D94",
+          "type": "item",
+          "item": {
+            "id": "industrialforegoingsouls:soul_network_pipe",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        },
+        {
+          "id": "1A2976CC78E6AA08",
+          "type": "item",
+          "item": {
+            "id": "industrialforegoingsouls:soul_surge",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6A4C5A14AD4AC80C",
+          "type": "item",
+          "item": {
+            "id": "minecraft:echo_shard",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "0265601124AB0740",
+          "type": "xp",
+          "xp": 245
+        }
+      ]
+    },
+    {
+      "id": "4627AAE208F6FD46",
+      "x": 11.9,
+      "y": 10.5,
+      "shape": "circle",
+      "icon": {
+        "id": "appliedsoul:soul_collector",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "3CBD864A8595014A"
+      ],
+      "tasks": [
+        {
+          "id": "5172E64B45720CB8",
+          "type": "item",
+          "item": {
+            "id": "appliedsoul:soul_collector",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "0CC5160C095E9D7B",
+          "type": "item",
+          "item": {
+            "id": "appliedsoul:soul_cell_housing",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "102A1E7E391A3604",
+          "type": "item",
+          "item": {
+            "id": "appliedsoul:soul_broadcast",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6D0A0C8D802ED8B3",
+          "type": "item",
+          "item": {
+            "id": "appliedsoul:broadcast_connect_tool",
+            "count": 1
+          }
+        },
+        {
+          "id": "3F7A0468A437908F",
+          "type": "xp",
+          "xp": 250
+        }
+      ]
+    },
+    {
+      "id": "5A63EE0C687F25CB",
+      "x": 11.9,
+      "y": 15.5,
+      "shape": "circle",
+      "icon": {
+        "id": "quantum_quarry:quarry",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "06C75E3D2B0CB5F1"
+      ],
+      "tasks": [
+        {
+          "id": "4D38183CEA77B376",
+          "type": "item",
+          "item": {
+            "id": "quantum_quarry:snow_globe",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "2407A043E5198C3D",
+          "type": "item",
+          "item": {
+            "id": "quantum_quarry:miner",
+            "count": 1
+          },
+          "count": 6,
+          "consume_items": false
+        },
+        {
+          "id": "5FFE7DCD472720EB",
+          "type": "item",
+          "item": {
+            "id": "quantum_quarry:quarry",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6FEB9EF7B2462425",
+          "type": "item",
+          "item": {
+            "id": "quantum_quarry:biome_marker",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "7A39191DE32C3DA5",
+          "type": "xp",
+          "xp": 255
+        }
+      ]
+    },
+    {
+      "id": "196EF4C1699C13A5",
+      "x": 16.9,
+      "y": -10.0,
+      "shape": "circle",
+      "icon": {
+        "id": "justdirethings:portalgun_v2",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "4C6BE0F0A27C02AC"
+      ],
+      "tasks": [
+        {
+          "id": "31A20751100B0704",
+          "type": "item",
+          "item": {
+            "id": "justdirethings:gooblock_tier4",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "46CCEACA31824FF1",
+          "type": "item",
+          "item": {
+            "id": "justdirethings:portalgun_v2",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "0615EDE79B560F0D",
+          "type": "item",
+          "item": {
+            "id": "jdte:advanced_time_accelerator",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "257A5836DF514F37",
+          "type": "item",
+          "item": {
+            "id": "justdirethings:energytransmitter",
+            "count": 1
+          },
+          "count": 2
+        },
+        {
+          "id": "4FBE86921E884FBF",
+          "type": "xp",
+          "xp": 250
+        }
+      ]
+    },
+    {
       "id": "64AAA3EAEFB59898",
-      "x": 27.25,
-      "y": 1.5,
+      "x": 27.5,
+      "y": -2.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_divine",

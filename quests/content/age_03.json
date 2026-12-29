@@ -1472,11 +1472,13 @@
       "subtitle_it": "Agricoltura Facoltativa · Età del Rame",
       "description": [
         "Bake terracotta around a flower pot to craft a compact indoor botany pot.",
-        "Add soil and a seed or sapling to watch crops flourish cleanly right inside your workshop."
+        "Add soil and a seed or sapling to watch crops flourish cleanly right inside your workshop.",
+        "Later in the Divine Age, Botany Pots Mystical lets these same pots grow Mystical Agriculture essence seeds on tiered soils."
       ],
       "description_it": [
         "Disponi la terracotta attorno a un vaso da fiori per un vaso botanico compatto da interni.",
-        "Aggiungi terra e semi o alberelli per coltivare comodamente dentro il tuo laboratorio."
+        "Aggiungi terra e semi o alberelli per coltivare comodamente dentro il tuo laboratorio.",
+        "Più avanti nell'Età Divina, Botany Pots Mystical permetterà a questi stessi vasi di coltivare semi di Mystical Agriculture su terreni dedicati."
       ],
       "category": "Farming",
       "mandatory": false,

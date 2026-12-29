@@ -7887,6 +7887,695 @@
       "cx_w_minecraft_stick"
      ],
      "icon": "oalgocraft:celestial_gold_sword"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_soul_broadcast",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:soul_broadcast",
+     "title": "Craft: Soul Broadcast",
+     "title_it": "Crea: Soul Broadcast",
+     "description": [
+      "Make Soul Broadcast (crafting).",
+      "From: Echo Shard, Ender Star, ME Interface"
+     ],
+     "description_it": [
+      "Crea Soul Broadcast (fabbricazione).",
+      "Ingredienti: Echo Frammento, Ender Star, Interfaccia ME"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:echo_shard",
+      "appliedsoul:ender_star",
+      "ae2:interface"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:soul_broadcast",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_interface",
+      "cx_w_minecraft_echo_shard"
+     ],
+     "icon": "appliedsoul:soul_broadcast"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_soul_collector",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:soul_collector",
+     "title": "Craft: Soul Collector",
+     "title_it": "Crea: Soul Collector",
+     "description": [
+      "Make Soul Collector (crafting).",
+      "From: Ender Star, Echo Shard, ME Interface"
+     ],
+     "description_it": [
+      "Crea Soul Collector (fabbricazione).",
+      "Ingredienti: Ender Star, Echo Frammento, Interfaccia ME"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "appliedsoul:ender_star",
+      "minecraft:echo_shard",
+      "ae2:interface"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:soul_collector",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_ae2_interface",
+      "cx_w_minecraft_echo_shard"
+     ],
+     "icon": "appliedsoul:soul_collector"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_soul_cell_housing",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:soul_cell_housing",
+     "title": "Craft: ME Soul Cell Housing",
+     "title_it": "Crea: ME Soul Cell Housing",
+     "description": [
+      "Make ME Soul Cell Housing (crafting).",
+      "From: Quartz Glass, Echo Shard, Plastic Sheet, Pink Slime Ingot"
+     ],
+     "description_it": [
+      "Crea ME Soul Cell Housing (fabbricazione).",
+      "Ingredienti: Vetro di quarzo, Echo Frammento, Lamiera Di Plastica, Pink Slime Lingotto"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "ae2:quartz_glass",
+      "minecraft:echo_shard",
+      "oritech:plastic_sheet",
+      "industrialforegoing:pink_slime_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:soul_cell_housing",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_g_industrialforegoing_pink_slime_ingot",
+      "cx_w_minecraft_echo_shard"
+     ],
+     "icon": "appliedsoul:soul_cell_housing"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_broadcast_connect_tool",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:broadcast_connect_tool",
+     "title": "Craft: Broadcast Connect Tool",
+     "title_it": "Crea: Broadcast Connect Tool",
+     "description": [
+      "Make Broadcast Connect Tool (crafting).",
+      "From: Wireless Receiver, Ender Star, Echo Shard"
+     ],
+     "description_it": [
+      "Crea Broadcast Connect Tool (fabbricazione).",
+      "Ingredienti: Ricevitore wireless, Ender Star, Echo Frammento"
+     ],
+     "depth": 9,
+     "ingredients": [
+      "ae2:wireless_receiver",
+      "appliedsoul:ender_star",
+      "minecraft:echo_shard"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:broadcast_connect_tool",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_echo_shard"
+     ],
+     "icon": "appliedsoul:broadcast_connect_tool"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_range_card",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:range_card",
+     "title": "Craft: Range Card",
+     "title_it": "Crea: Range Card",
+     "description": [
+      "Make Range Card (crafting).",
+      "From: Advanced Card, Ender Dust"
+     ],
+     "description_it": [
+      "Crea Range Card (fabbricazione).",
+      "Ingredienti: Scheda avanzata, Ender Polvere"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "ae2:advanced_card",
+      "garnished:crushed_ender_pearl"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:range_card",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_g_garnished_crushed_ender_pearl"
+     ],
+     "icon": "appliedsoul:range_card"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_soul_storage_cell_1k",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:soul_storage_cell_1k",
+     "title": "Craft: 1k ME Soul Storage Cell",
+     "title_it": "Crea: 1k ME Soul Storage Cell",
+     "description": [
+      "Make 1k ME Soul Storage Cell (crafting).",
+      "From: ME Soul Cell Housing, 1k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 1k ME Soul Storage Cell (fabbricazione).",
+      "Ingredienti: ME Soul Cell Housing, Componente per immagazzinaggio da 1k ME"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "appliedsoul:soul_cell_housing",
+      "ae2:cell_component_1k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:soul_storage_cell_1k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_appliedsoul_soul_cell_housing"
+     ],
+     "icon": "appliedsoul:soul_storage_cell_1k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_soul_storage_cell_4k",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:soul_storage_cell_4k",
+     "title": "Craft: 4k ME Soul Storage Cell",
+     "title_it": "Crea: 4k ME Soul Storage Cell",
+     "description": [
+      "Make 4k ME Soul Storage Cell (crafting).",
+      "From: ME Soul Cell Housing, 4k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 4k ME Soul Storage Cell (fabbricazione).",
+      "Ingredienti: ME Soul Cell Housing, Componente per immagazzinaggio da 4k ME"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "appliedsoul:soul_cell_housing",
+      "ae2:cell_component_4k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:soul_storage_cell_4k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_appliedsoul_soul_cell_housing"
+     ],
+     "icon": "appliedsoul:soul_storage_cell_4k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_soul_storage_cell_16k",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:soul_storage_cell_16k",
+     "title": "Craft: 16k ME Soul Storage Cell",
+     "title_it": "Crea: 16k ME Soul Storage Cell",
+     "description": [
+      "Make 16k ME Soul Storage Cell (crafting).",
+      "From: ME Soul Cell Housing, 16k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 16k ME Soul Storage Cell (fabbricazione).",
+      "Ingredienti: ME Soul Cell Housing, Componente per immagazzinaggio da 16k ME"
+     ],
+     "depth": 13,
+     "ingredients": [
+      "appliedsoul:soul_cell_housing",
+      "ae2:cell_component_16k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:soul_storage_cell_16k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_appliedsoul_soul_cell_housing"
+     ],
+     "icon": "appliedsoul:soul_storage_cell_16k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_soul_storage_cell_64k",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:soul_storage_cell_64k",
+     "title": "Craft: 64k ME Soul Storage Cell",
+     "title_it": "Crea: 64k ME Soul Storage Cell",
+     "description": [
+      "Make 64k ME Soul Storage Cell (crafting).",
+      "From: ME Soul Cell Housing, 64k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 64k ME Soul Storage Cell (fabbricazione).",
+      "Ingredienti: ME Soul Cell Housing, Componente per immagazzinaggio da 64k ME"
+     ],
+     "depth": 14,
+     "ingredients": [
+      "appliedsoul:soul_cell_housing",
+      "ae2:cell_component_64k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:soul_storage_cell_64k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_appliedsoul_soul_cell_housing"
+     ],
+     "icon": "appliedsoul:soul_storage_cell_64k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_appliedsoul_soul_storage_cell_256k",
+     "age": 13,
+     "ns": "appliedsoul",
+     "item": "appliedsoul:soul_storage_cell_256k",
+     "title": "Craft: 256k ME Soul Storage Cell",
+     "title_it": "Crea: 256k ME Soul Storage Cell",
+     "description": [
+      "Make 256k ME Soul Storage Cell (crafting).",
+      "From: ME Soul Cell Housing, 256k ME Storage Component"
+     ],
+     "description_it": [
+      "Crea 256k ME Soul Storage Cell (fabbricazione).",
+      "Ingredienti: ME Soul Cell Housing, Componente per immagazzinaggio da 256k ME"
+     ],
+     "depth": 15,
+     "ingredients": [
+      "appliedsoul:soul_cell_housing",
+      "ae2:cell_component_256k"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "appliedsoul:soul_storage_cell_256k",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_appliedsoul_soul_cell_housing"
+     ],
+     "icon": "appliedsoul:soul_storage_cell_256k"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_industrialforegoingsouls_soul_laser_base",
+     "age": 13,
+     "ns": "industrialforegoingsouls",
+     "item": "industrialforegoingsouls:soul_laser_base",
+     "title": "Craft: Soul Laser Base",
+     "title_it": "Crea: Soul Laser Base",
+     "description": [
+      "Make Soul Laser Base (crafting).",
+      "From: Plastic Sheet, Sculk Shrieker, Iron Bars, Advanced Machine Frame, Diamond Gear, Sculk Catalyst"
+     ],
+     "description_it": [
+      "Crea Soul Laser Base (fabbricazione).",
+      "Ingredienti: Lamiera Di Plastica, Sculk Shrieker, Ferro Bars, Advanced Machine Frame, Diamond Ingranaggio, Sculk Catalyst"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "oritech:plastic_sheet",
+      "minecraft:sculk_shrieker",
+      "minecraft:iron_bars",
+      "industrialforegoing:machine_frame_advanced",
+      "industrialforegoing:diamond_gear",
+      "minecraft:sculk_catalyst"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "industrialforegoingsouls:soul_laser_base",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_sculk_catalyst",
+      "cx_w_minecraft_sculk_shrieker"
+     ],
+     "icon": "industrialforegoingsouls:soul_laser_base"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_industrialforegoingsouls_soul_network_pipe",
+     "age": 13,
+     "ns": "industrialforegoingsouls",
+     "item": "industrialforegoingsouls:soul_network_pipe",
+     "title": "Craft: Soul Pipe",
+     "title_it": "Crea: Soul Pipe",
+     "description": [
+      "Make Soul Pipe (crafting).",
+      "From: Andesite, Plastic Sheet, Echo Shard"
+     ],
+     "description_it": [
+      "Crea Soul Pipe (fabbricazione).",
+      "Ingredienti: Andesite, Lamiera Di Plastica, Echo Frammento"
+     ],
+     "depth": 7,
+     "ingredients": [
+      "minecraft:andesite",
+      "oritech:plastic_sheet",
+      "minecraft:echo_shard"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "industrialforegoingsouls:soul_network_pipe",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_echo_shard"
+     ],
+     "icon": "industrialforegoingsouls:soul_network_pipe"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_industrialforegoingsouls_soul_surge",
+     "age": 13,
+     "ns": "industrialforegoingsouls",
+     "item": "industrialforegoingsouls:soul_surge",
+     "title": "Craft: Soul Surge",
+     "title_it": "Crea: Soul Surge",
+     "description": [
+      "Make Soul Surge (crafting).",
+      "From: Andesite, Plastic Sheet, Echo Shard, Piston"
+     ],
+     "description_it": [
+      "Crea Soul Surge (fabbricazione).",
+      "Ingredienti: Andesite, Lamiera Di Plastica, Echo Frammento, Piston"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "minecraft:andesite",
+      "oritech:plastic_sheet",
+      "minecraft:echo_shard",
+      "minecraft:piston"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "industrialforegoingsouls:soul_surge",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_echo_shard",
+      "cx_w_minecraft_piston",
+      "cx_w_oritech_plastic_sheet"
+     ],
+     "icon": "industrialforegoingsouls:soul_surge"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_jdte_essence_conversion_upgrade",
+     "age": 13,
+     "ns": "jdte",
+     "item": "jdte:essence_conversion_upgrade",
+     "title": "Craft: Essence Conversion Upgrade",
+     "title_it": "Crea: Essence Conversion Upgrade",
+     "description": [
+      "Make Essence Conversion Upgrade (crafting).",
+      "From: Prosperity Shard, Inferium Essence, Upgrade: Smelter"
+     ],
+     "description_it": [
+      "Crea Essence Conversion Upgrade (fabbricazione).",
+      "Ingredienti: Prosperity Frammento, Inferium Essence, Upgrade: Smelter"
+     ],
+     "depth": 10,
+     "ingredients": [
+      "mysticalagriculture:prosperity_shard",
+      "mysticalagriculture:inferium_essence",
+      "justdirethings:upgrade_smelter"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "jdte:essence_conversion_upgrade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_justdirethings_upgrade_smelter",
+      "cx_w_mysticalagriculture_inferium_essence"
+     ],
+     "icon": "jdte:essence_conversion_upgrade"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_jdte_advanced_essence_conversion_upgrade",
+     "age": 13,
+     "ns": "jdte",
+     "item": "jdte:advanced_essence_conversion_upgrade",
+     "title": "Craft: Advanced Essence Conversion Upgrade",
+     "title_it": "Crea: Advanced Essence Conversion Upgrade",
+     "description": [
+      "Make Advanced Essence Conversion Upgrade (smithing).",
+      "From: Smithing Template, Essence Conversion Upgrade, Diamond"
+     ],
+     "description_it": [
+      "Crea Advanced Essence Conversion Upgrade (forgiatura).",
+      "Ingredienti: Smithing Template, Essence Conversion Upgrade, Diamond"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "minecraft:netherite_upgrade_smithing_template",
+      "jdte:essence_conversion_upgrade",
+      "minecraft:diamond"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "jdte:advanced_essence_conversion_upgrade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_jdte_essence_conversion_upgrade",
+      "cx_g_minecraft_diamond"
+     ],
+     "icon": "jdte:advanced_essence_conversion_upgrade"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_jdte_seed_conversion_upgrade",
+     "age": 13,
+     "ns": "jdte",
+     "item": "jdte:seed_conversion_upgrade",
+     "title": "Craft: Seed-to-Essence Upgrade",
+     "title_it": "Crea: Seme-to-Essence Upgrade",
+     "description": [
+      "Make Seed-to-Essence Upgrade (crafting).",
+      "From: Prosperity Seed Base, Inferium Essence, Upgrade: Lawnmower"
+     ],
+     "description_it": [
+      "Crea Seme-to-Essence Upgrade (fabbricazione).",
+      "Ingredienti: Prosperity Seme Base, Inferium Essence, Upgrade: Lawnmower"
+     ],
+     "depth": 11,
+     "ingredients": [
+      "mysticalagriculture:prosperity_seed_base",
+      "mysticalagriculture:inferium_essence",
+      "justdirethings:upgrade_lawnmower"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "jdte:seed_conversion_upgrade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_justdirethings_upgrade_lawnmower",
+      "cx_w_mysticalagriculture_inferium_essence"
+     ],
+     "icon": "jdte:seed_conversion_upgrade"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_jdte_ultimate_essence_conversion_upgrade",
+     "age": 13,
+     "ns": "jdte",
+     "item": "jdte:ultimate_essence_conversion_upgrade",
+     "title": "Craft: Ultimate Essence Conversion Upgrade",
+     "title_it": "Crea: Ultimate Essence Conversion Upgrade",
+     "description": [
+      "Make Ultimate Essence Conversion Upgrade (smithing).",
+      "From: Smithing Template, Advanced Essence Conversion Upgrade, Time Crystal"
+     ],
+     "description_it": [
+      "Crea Ultimate Essence Conversion Upgrade (forgiatura).",
+      "Ingredienti: Smithing Template, Advanced Essence Conversion Upgrade, Time Cristallo"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "minecraft:netherite_upgrade_smithing_template",
+      "jdte:advanced_essence_conversion_upgrade",
+      "justdirethings:time_crystal"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "jdte:ultimate_essence_conversion_upgrade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 30
+      }
+     ],
+     "depends_on": [
+      "cx_w_jdte_advanced_essence_conversion_upgrade",
+      "cx_w_justdirethings_time_crystal"
+     ],
+     "icon": "jdte:ultimate_essence_conversion_upgrade"
     }
    ]
   },

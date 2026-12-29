@@ -917,13 +917,12 @@
     {
       "id": "7E0C763B72B47CAE",
       "x": 37.05,
-      "y": 5.0,
-      "shape": "circle",
+      "y": 6.5,
+      "shape": "rsquare",
       "icon": {
         "id": "productivebees:expansion_box_oak",
         "count": 1
       },
-      "optional": true,
       "dependencies": [
         "06BB11F225FEBE05"
       ],
@@ -1289,7 +1288,7 @@
     {
       "id": "7B56DD44EB67A493",
       "x": 39.45,
-      "y": 5.0,
+      "y": 6.0,
       "shape": "circle",
       "icon": {
         "id": "productivebees:bee_cage",
@@ -1568,6 +1567,55 @@
       ]
     },
     {
+      "id": "722A64B7D48EA1FD",
+      "x": 39.45,
+      "y": 8.0,
+      "shape": "circle",
+      "icon": {
+        "id": "modularbees:bee_extractor",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "7E0C763B72B47CAE"
+      ],
+      "tasks": [
+        {
+          "id": "3EDB2F427C45269D",
+          "type": "item",
+          "item": {
+            "id": "modularbees:bee_extractor",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "16F6E89709EB361B",
+          "type": "item",
+          "item": {
+            "id": "modularbees:scented_plank",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "748B30D5E437624B",
+          "type": "item",
+          "item": {
+            "id": "modularbees:electrode_copper",
+            "count": 1
+          }
+        },
+        {
+          "id": "013434D9FD8012CB",
+          "type": "xp",
+          "xp": 90
+        }
+      ]
+    },
+    {
       "id": "4270FF2D7EA4EC8B",
       "x": 42.05,
       "y": -1.0,
@@ -1597,7 +1645,8 @@
         "10EC4AC4319E118E",
         "54B12880E25240B7",
         "06BB11F225FEBE05",
-        "76D84FEB3B00BC93"
+        "76D84FEB3B00BC93",
+        "7E0C763B72B47CAE"
       ],
       "tasks": [
         {

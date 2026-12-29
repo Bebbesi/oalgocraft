@@ -3946,16 +3946,17 @@
      "title": "Craft: Indented Gold Block",
      "title_it": "Crea: Indented Oro Blocco",
      "description": [
-      "Make Indented Gold Block (stonecutting).",
+      "Make Indented Gold Block (crafting).",
       "From: Block of Gold"
      ],
      "description_it": [
-      "Crea Indented Gold Block (tagliapietre).",
+      "Crea Indented Oro Blocco (fabbricazione).",
       "Ingredienti: Blocco d'oro"
      ],
      "depth": 19,
      "ingredients": [
-      "minecraft:gold_block"
+      "minecraft:gold_block",
+      "goety:totem_of_roots"
      ],
      "tasks": [
       {

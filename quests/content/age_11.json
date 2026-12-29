@@ -779,7 +779,7 @@
         "Fornisci acqua ed energia per caricare la tuta spaziale prima del decollo verso la Luna."
       ],
       "category": "Exploration",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a11_field_kit"
       ],
@@ -862,7 +862,7 @@
         "Inseriscila nell'Unità ME per archiviare migliaia di oggetti fino a 63 tipi diversi."
       ],
       "category": "Storage",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a11_step_me_drive"
       ],
@@ -1506,6 +1506,274 @@
       ]
     },
     {
+      "key": "a11_k30_ae2_things_patterns",
+      "title": "Master AE2 Patterns and DISKs",
+      "title_it": "Domina Schemi e Unità DISK AE2",
+      "subtitle": "Optional · AE2 Ecosystem",
+      "subtitle_it": "Facoltativa · Ecosistema AE2",
+      "description": [
+        "Craft an AI Pattern Forge, a type-free ME DISK Housing (AE2 Things), and a Chiseling Pattern Encoder (Rechiseled AE2) to streamline digital logistics.",
+        "Your ME terminals also gain built-in Crafting Tree diagrams, Polymorphic Energistics recipe selectors, Applied Sticks building pull, recursive patterns, and QoL recipes."
+      ],
+      "description_it": [
+        "Costruisci una Forgia Schemi IA, un Involucro DISK ME senza limiti di tipi (AE2 Things) e un Codificatore di Scalpelli (Rechiseled AE2) per snellire la rete digitale.",
+        "I terminali ME includono anche Alberi di Creazione visivi, selettori Polymorphic Energistics, pesca blocchi per Applied Sticks, schemi ricorsivi e ricette QoL."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a11_automation"
+      ],
+      "icon": "aipatternforge:ai_pattern_forge",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an AI Pattern Forge",
+          "title_it": "Costruisci una Forgia Schemi IA",
+          "item": "aipatternforge:ai_pattern_forge",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an ME DISK Housing",
+          "title_it": "Crea un Involucro DISK ME",
+          "item": "ae2things:disk_housing",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Chiseling Pattern Encoder",
+          "title_it": "Crea un Codificatore di Schemi Scalpello",
+          "item": "rechiseledae:chiseling_pattern_encoder",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ae2things:disk_drive_4k",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 195
+        }
+      ]
+    },
+    {
+      "key": "a11_k30_applied_create",
+      "title": "Bridge AE2 with Create Kinetics",
+      "title_it": "Collega AE2 alla Cinetica Create",
+      "subtitle": "Optional · Applied Create and Package",
+      "subtitle_it": "Facoltativa · Applied Create e Package",
+      "description": [
+        "Convert rotational stress into ME power with Applied Create's Kinetic Energy Acceptor and drive Create lines straight from an Andesite Pattern Provider.",
+        "Pair them with Create Package's Kinetic Pattern Provider and Machine Linker to dispatch packaged mechanical crafting jobs directly from your ME terminal."
+      ],
+      "description_it": [
+        "Converti stress rotazionale in energia ME con l'Accettore di Energia Cinetica di Applied Create e pilota linee Create da un Pattern Provider di Andesite.",
+        "Abbinali al Kinetic Pattern Provider e al Collegatore di Macchine di Create Package per inviare lavorazioni meccaniche a pacchi dal terminale ME."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a11_k30_ae2_things_patterns"
+      ],
+      "icon": "appliedcreate:kinetic_energy_acceptor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Kinetic Energy Acceptor",
+          "title_it": "Costruisci un Accettore di Energia Cinetica",
+          "item": "appliedcreate:kinetic_energy_acceptor",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Andesite Pattern Provider",
+          "title_it": "Costruisci un Pattern Provider di Andesite",
+          "item": "appliedcreate:andesite_pattern_provider",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Kinetic Pattern Provider",
+          "title_it": "Costruisci un Kinetic Pattern Provider",
+          "item": "createpackage:kinetic_pattern_provider",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "createpackage:machine_linker",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "key": "a11_k30_ae2_ammo_growth",
+      "title": "Supercharge AE2 Growth and Ammo",
+      "title_it": "Potenzia Crescita AE2 e Munizioni Wireless",
+      "subtitle": "Optional · AE2 Extras and Ammo Box",
+      "subtitle_it": "Facoltativa · AE2 Extras e Munizioni",
+      "description": [
+        "Link TaCZ firearms straight to your ME network with an Applied Wireless Ammo Box so reloads pull rounds directly from digital storage.",
+        "Accelerate crystal budding with AE2 Growth Accelerator Tiers and expand crafting memory using AE2 Extras 1M Crafting Storage."
+      ],
+      "description_it": [
+        "Collega le armi TaCZ direttamente alla rete ME con la Cassetta Munizioni Wireless per ricaricare attingendo dall'archivio digitale.",
+        "Velocizza la crescita dei cristalli con i livelli di AE2 Growth Accelerators ed espandi la memoria di creazione con l'Archivio 1M di AE2 Extras."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a11_mega_cell"
+      ],
+      "icon": "applied_ammo_box:ammo_box",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Wireless Ammo Box",
+          "title_it": "Costruisci una Cassetta Munizioni Wireless",
+          "item": "applied_ammo_box:ammo_box",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Advanced Growth Accelerator",
+          "title_it": "Costruisci un Acceleratore di Crescita Avanzato",
+          "item": "ae2growthtiers:advanced_growth_accelerator",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft 1M Crafting Storage",
+          "title_it": "Costruisci una Memoria di Creazione 1M",
+          "item": "ae2extras:1m_crafting_storage",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "ae2:fluix_crystal",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 205
+        }
+      ]
+    },
+    {
+      "key": "a11_k30_entangled",
+      "title": "Bind Blocks with Entangled",
+      "title_it": "Collega Blocchi con Entangled",
+      "subtitle": "Optional · Wireless Logistics",
+      "subtitle_it": "Facoltativa · Logistica Wireless",
+      "description": [
+        "Craft an Entangled Block and an Entangled Binder to mirror any chest, fluid tank, reactor port, or machine face across your base or dimensions.",
+        "Shift-right-click a target block with the Binder and right-click the Entangled Block to expose all six sides to cables and pipes remotely."
+      ],
+      "description_it": [
+        "Costruisci un Blocco Entangled e un Collegatore Entangled per replicare qualsiasi cassa, serbatoio, porta reattore o macchina nella base o tra dimensioni.",
+        "Fai Maiusc e clic destro sul blocco bersaglio col Collegatore e poi clic destro sul Blocco Entangled per esporne tutti i lati a cavi e tubi a distanza."
+      ],
+      "category": "Storage",
+      "mandatory": false,
+      "depends_on": [
+        "a11_flux_plug"
+      ],
+      "icon": "entangled:block",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft an Entangled Block",
+          "title_it": "Costruisci un Blocco Entangled",
+          "item": "entangled:block",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Entangled Binder",
+          "title_it": "Costruisci un Collegatore Entangled",
+          "item": "entangled:item",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:ender_pearl",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ]
+    },
+    {
+      "key": "a11_k30_justdirethings",
+      "title": "Catalyze Just Dire Things Goo",
+      "title_it": "Catalizza il Gel di Just Dire Things",
+      "subtitle": "Optional · Just Dire Things",
+      "subtitle_it": "Facoltativa · Just Dire Things",
+      "description": [
+        "Place Primogel Goo beside Iron Blocks and feed it catalyst items to transmute Raw Ferricore for wrenches, canisters, and automated block handlers.",
+        "Climbing the four Goo tiers (Primogel, Blazebloom, VoidShimmer, Shadowpulse) unlocks modular tools, portal guns, and time crystals."
+      ],
+      "description_it": [
+        "Posiziona il Gel Primogel accanto a Blocchi di Ferro e alimentalo per trasmutare Ferricore grezzo utile a chiavi, contenitori e piazzatori intelligenti.",
+        "Scalare i quattro livelli di gel (Primogel, Blazebloom, VoidShimmer, Shadowpulse) sblocca strumenti modulari, pistole portale e cristalli del tempo."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a11_research"
+      ],
+      "icon": "justdirethings:gooblock_tier1",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft Primogel Goo",
+          "title_it": "Crea Gel Primogel",
+          "item": "justdirethings:gooblock_tier1",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Ferricore Wrench",
+          "title_it": "Forgia una Chiave di Ferricore",
+          "item": "justdirethings:ferricore_wrench",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Fuel Canister",
+          "title_it": "Crea un Contenitore di Carburante",
+          "item": "justdirethings:fuel_canister",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "justdirethings:gooblock_tier2",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 195
+        }
+      ]
+    },
+    {
       "key": "a11_complete",
       "title": "Complete the Futuristic Age",
       "title_it": "Completa l'Età Futuristica",
@@ -1540,7 +1808,9 @@
         "a11_step_turtle",
         "a11_field_kit",
         "a11_step_rocket",
-        "a11_age_boss"
+        "a11_age_boss",
+        "a11_storage",
+        "a11_frontier"
       ],
       "icon": "oalgocraft:relic_futuristic",
       "tasks": [

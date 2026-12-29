@@ -804,8 +804,8 @@
       "key": "a09_storage",
       "title": "Install a crafting grid",
       "title_it": "Installa una griglia di crafting",
-      "subtitle": "Optional Logistics · Electrical Age",
-      "subtitle_it": "Logistica Facoltativa · Età Elettrica",
+      "subtitle": "Storage · Electrical Age",
+      "subtitle_it": "Archiviazione · Età Elettrica",
       "description": [
         "Upgrade a Refined Storage Grid with an Advanced Processor and a crafting table to make a Crafting Grid.",
         "Connect it alongside a Disk Drive and the rewarded 4k Storage Disk on your Controller network."
@@ -815,7 +815,7 @@
         "Collegala insieme a un'unità disco e al disco da 4k in ricompensa sulla rete del Controller."
       ],
       "category": "Storage",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a09_step_rs_controller"
       ],
@@ -886,8 +886,8 @@
       "key": "a09_energy_node",
       "title": "Build a Powah energizing orb",
       "title_it": "Costruisci una sfera energizzante Powah",
-      "subtitle": "Optional Milestone · Electrical Age",
-      "subtitle_it": "Tappa Facoltativa · Età Elettrica",
+      "subtitle": "Milestone · Electrical Age",
+      "subtitle_it": "Tappa · Età Elettrica",
       "description": [
         "Craft an Energizing Orb from glass, 1 Dielectric Casing, and 3 horizontal Dielectric Rods.",
         "Aim a powered Energizing Rod at the orb to create Energized Steel (iron and gold), Blazing (blaze powder), Niotic (diamond), and Spirited (emerald) crystals."
@@ -897,7 +897,7 @@
         "Punta verso la sfera un'Asta Energizzante alimentata per produrre Acciaio Energizzato (ferro e oro) e cristalli Ardenti, Niotic e Spirited."
       ],
       "category": "Technology",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a09_step_energy_cell"
       ],
@@ -920,8 +920,7 @@
           "type": "xp",
           "amount": 170
         }
-      ],
-      "shape": "circle"
+      ]
     },
     {
       "key": "a09_frontier",
@@ -1588,6 +1587,191 @@
       ]
     },
     {
+      "key": "a09_hnn_deep_learner",
+      "title": "Train a Deep Learner",
+      "title_it": "Addestra un Deep Learner",
+      "subtitle": "Optional · Hostile Neural Networks 1/2",
+      "subtitle_it": "Facoltativa · Hostile Neural Networks 1/2",
+      "description": [
+        "Craft a Deep Learner from obsidian, redstone repeaters, redstone, and a glass pane to store up to four mob Data Models while hunting.",
+        "Right-click a mob with one of the rewarded Blank Data Models, slot it into the Deep Learner, and defeat that mob until the model reaches Basic tier."
+      ],
+      "description_it": [
+        "Costruisci un Deep Learner con ossidiana, ripetitori, pietrarossa e un pannello di vetro per ospitare fino a quattro Modelli Dati durante la caccia.",
+        "Colpisci un mob con il tasto destro usando un Modello Dati Vuoto, inseriscilo nel Deep Learner e sconfiggi il mob fino a raggiungere il livello Base."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a09_mob_farm",
+        "a09_storage"
+      ],
+      "icon": "hostilenetworks:deep_learner",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Deep Learner",
+          "title_it": "Crea un Deep Learner",
+          "item": "hostilenetworks:deep_learner",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "hostilenetworks:blank_data_model",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "hostilenetworks:prediction_matrix",
+          "count": 16
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
+    },
+    {
+      "key": "a09_hnn_sim_chamber",
+      "title": "Power a Simulation Chamber",
+      "title_it": "Alimenta una Camera di Simulazione",
+      "subtitle": "Optional · Hostile Neural Networks 2/2",
+      "subtitle_it": "Facoltativa · Hostile Neural Networks 2/2",
+      "description": [
+        "Assemble a Simulation Chamber from obsidian, ender pearls, lapis lazuli, a comparator, and glass pane, then supply FE and Prediction Matrices.",
+        "Insert trained Data Models to generate Generalized and Mob Predictions, and pipe them into a Loot Fabricator for lag-free boss and mob drops."
+      ],
+      "description_it": [
+        "Assembla una Camera di Simulazione con ossidiana, perle di ender, lapislazzuli, un comparatore e un pannello di vetro, poi collegala a energia FE e Matrici di Predizione.",
+        "Inserisci i Modelli Dati addestrati per produrre Predizioni e inviale a un Fabbricatore di Bottino per ottenere drop di mob senza lag."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a09_hnn_deep_learner"
+      ],
+      "icon": "hostilenetworks:sim_chamber",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Simulation Chamber",
+          "title_it": "Costruisci una Camera di Simulazione",
+          "item": "hostilenetworks:sim_chamber",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "hostilenetworks:prediction_matrix",
+          "count": 32
+        },
+        {
+          "type": "item",
+          "item": "hostilenetworks:fab_directive",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 165
+        }
+      ]
+    },
+    {
+      "key": "a09_tacz_breaching",
+      "title": "Equip Tactical Breaching Gear",
+      "title_it": "Equipaggia Kit d'Irruzione Tattico",
+      "subtitle": "Optional · TaCZ Tactical Suite 1/2",
+      "subtitle_it": "Facoltativa · Suite Tattica TaCZ 1/2",
+      "description": [
+        "Use your Gun Smith Table to manufacture a Gas Mask from leather, glass panes, iron ingots, and charcoal, then pair it with filters and Flashbang Grenades.",
+        "Take advantage of Curios for Ammo Box (dedicated Curios slot), TaCZ Addon quick gun switching and workbench filters, and TaCZ Tweaks during raids."
+      ],
+      "description_it": [
+        "Usa il Banco d'Armaiolo per realizzare una Maschera Antigas con cuoio, pannelli di vetro, lingotti di ferro e carbonella, abbinandola a filtri e Granate Stordenti.",
+        "Sfrutta Curios for Ammo Box (slot Curios dedicato), il cambio rapido armi e i filtri del banco di TaCZ Addon insieme ai miglioramenti di TaCZ Tweaks."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a09_spear"
+      ],
+      "icon": "tacz_tactical_breaching:gas_mask",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Gas Mask",
+          "title_it": "Crea una Maschera Antigas",
+          "item": "tacz_tactical_breaching:gas_mask",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "tacz_tactical_breaching:flashbang_grenade",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "tacz_tactical_breaching:basic_filter",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 155
+        }
+      ]
+    },
+    {
+      "key": "a09_lrtactical_shield",
+      "title": "Forge a Flash Shield",
+      "title_it": "Forgia uno Scudo Abbagliante",
+      "subtitle": "Optional · LesRaisins Tactical 2/2",
+      "subtitle_it": "Facoltativa · LesRaisins Tactical 2/2",
+      "description": [
+        "Build the LesRaisins Tactical Workbench from logs, iron, a blast furnace, and a barrel, then assemble a Flash Shield with iron blocks, a redstone lamp, amethyst, and blaze rods.",
+        "Round out your combat loadout with LesRaisins medkits (AI-2, CAR, Surv12), M67 and smoke grenades, Molotovs, and tactical melee blades."
+      ],
+      "description_it": [
+        "Costruisci il Banco Tattico LesRaisins con tronchi, ferro, altoforno e barile, poi assembla uno Scudo Abbagliante con blocchi di ferro, lampada a pietrarossa, ametista e verghe di blaze.",
+        "Completa l'equipaggiamento con kit medici tattici (AI-2, CAR, Surv12), granate M67 e fumogene, Molotov e lame da combattimento."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a09_tacz_breaching"
+      ],
+      "icon": "lrtactical:flash_shield",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Flash Shield",
+          "title_it": "Costruisci uno Scudo Abbagliante",
+          "item": "lrtactical:flash_shield",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "tacz_tactical_breaching:frag_grenade",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "tacz_tactical_breaching:military_filter",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 165
+        }
+      ]
+    },
+    {
       "key": "a09_complete",
       "title": "Complete the Electrical Age",
       "title_it": "Completa l'Età Elettrica",
@@ -1622,6 +1806,8 @@
         "a09_chestplate",
         "a09_leggings",
         "a09_boots",
+        "a09_storage",
+        "a09_energy_node",
         "a09_age_boss"
       ],
       "icon": "oalgocraft:relic_electrical",

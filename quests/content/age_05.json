@@ -845,8 +845,8 @@
       "key": "a05_automation",
       "title": "Wire iron hoppers",
       "title_it": "Collega tramogge di ferro",
-      "subtitle": "Optional Automation · Iron Age",
-      "subtitle_it": "Automazione Facoltativa · Età del Ferro",
+      "subtitle": "Automation · Iron Age",
+      "subtitle_it": "Automazione · Età del Ferro",
       "description": [
         "Craft each hopper with 5 iron ingots and 1 chest to feed furnaces and unload outputs automatically.",
         "Input raw ores from the top, fuel from the side, and pull smelted ingots out from underneath."
@@ -856,7 +856,7 @@
         "Inserisci i minerali grezzi dall'alto, il combustibile di lato e preleva il metallo fuso dal basso."
       ],
       "category": "Automation",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a05_research"
       ],
@@ -1585,6 +1585,93 @@
       ]
     },
     {
+      "key": "a05_elevator",
+      "title": "Install Vertical Elevators",
+      "title_it": "Installa Ascensori Verticali",
+      "subtitle": "Optional · OpenBlocks Elevator",
+      "subtitle_it": "Facoltativa · OpenBlocks Elevator",
+      "description": [
+        "Surround an Ender Pearl with 8 White Wool to craft 2 Elevator Blocks and align them directly above one another across floors.",
+        "Jump to warp straight up or sneak to descend instantly, and dye or camouflage each elevator to blend into your base."
+      ],
+      "description_it": [
+        "Circonda una Perla di Ender con 8 Lana Bianca per creare 2 Blocchi Ascensore e allineali in verticale tra i piani della base.",
+        "Salta per salire subito o accovacciati per scendere all'istante, poi tingili o camuffali per integrarli nell'arredo."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a05_storage"
+      ],
+      "icon": "elevatorid:elevator_white",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft 2x White Elevator",
+          "title_it": "Crea 2 Ascensori Bianchi",
+          "item": "elevatorid:elevator_white",
+          "count": 2
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "elevatorid:elevator_light_gray",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 95
+        }
+      ]
+    },
+    {
+      "key": "a05_modular_beehive",
+      "title": "Assemble a Modular Beehive",
+      "title_it": "Assembla un Alveare Modulare",
+      "subtitle": "Optional · Modular Bees",
+      "subtitle_it": "Facoltativa · Modular Bees",
+      "description": [
+        "Build a Modular Beehive Core from Scented Planks, iron bars, an Advanced Beehive, and Productive Lib Simulator and Adult upgrades.",
+        "Frame a 3x3x3 multiblock with Beehive Structure Boxes, Alvearies, Feeders, and Overclockers using Iron Electrodes for high-yield bee automation."
+      ],
+      "description_it": [
+        "Costruisci un Nucleo Alveare Modulare con Assi Profumate, sbarre di ferro, un Alveare Avanzato e i potenziamenti Simulatore e Adulto.",
+        "Realizza un multiblocco 3x3x3 con Scatole Strutturali, Alveari, Mangiatoie e Overclocker con Elettrodi di Ferro per automatizzare le api ad alta resa."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a05_automation"
+      ],
+      "icon": "modularbees:modular_beehive_core",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Modular Beehive",
+          "title_it": "Costruisci un Alveare Modulare",
+          "item": "modularbees:modular_beehive_core",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "modularbees:modular_beehive_part",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "modularbees:electrode_iron",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 110
+        }
+      ]
+    },
+    {
       "key": "a05_complete",
       "title": "Complete the Iron Age",
       "title_it": "Completa l'Età del Ferro",
@@ -1619,6 +1706,7 @@
         "a05_chestplate",
         "a05_leggings",
         "a05_boots",
+        "a05_automation",
         "a05_age_boss"
       ],
       "icon": "oalgocraft:relic_iron",

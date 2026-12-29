@@ -17205,6 +17205,806 @@
       "cx_a08_w_misc_1_entry"
      ],
      "icon": "dndesires:fluid_gauge"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_nugget_chrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:nugget_chrome",
+     "title": "Craft: Chrome Nugget",
+     "title_it": "Crea: Chrome Pepita",
+     "description": [
+      "Make Chrome Nugget (crafting).",
+      "From: Chrome Ingot"
+     ],
+     "description_it": [
+      "Crea Chrome Pepita (fabbricazione).",
+      "Ingredienti: Chrome Lingotto"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "immersive_mechanical:ingot_chrome"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:nugget_chrome",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_g_immersive_mechanical_ingot_chrome"
+     ],
+     "icon": "immersive_mechanical:nugget_chrome"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_nugget_nichrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:nugget_nichrome",
+     "title": "Craft: Nichrome Nugget",
+     "title_it": "Crea: Nichrome Pepita",
+     "description": [
+      "Make Nichrome Nugget (crafting).",
+      "From: Nichrome Ingot"
+     ],
+     "description_it": [
+      "Crea Nichrome Pepita (fabbricazione).",
+      "Ingredienti: Nichrome Lingotto"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "immersive_mechanical:ingot_nichrome"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:nugget_nichrome",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_g_immersive_mechanical_ingot_nichrome"
+     ],
+     "icon": "immersive_mechanical:nugget_nichrome"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_aluminum_conductor_steel_reinforced",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:aluminum_conductor_steel_reinforced",
+     "title": "Craft: Aluminum Conductor Steel Reinforced",
+     "title_it": "Crea: Aluminum Conductor Acciaio Reinforced",
+     "description": [
+      "Make Aluminum Conductor Steel Reinforced (crafting).",
+      "From: Aluminium Wire, Steel Wire"
+     ],
+     "description_it": [
+      "Crea Aluminum Conductor Acciaio Reinforced (fabbricazione).",
+      "Ingredienti: Filo di alluminio, Filo d'acciaio"
+     ],
+     "depth": 2,
+     "ingredients": [
+      "immersiveengineering:wire_aluminum",
+      "immersiveengineering:wire_steel"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:aluminum_conductor_steel_reinforced",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "immersive_mechanical:aluminum_conductor_steel_reinforced"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_plate_chrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:plate_chrome",
+     "title": "Craft: Chrome Plate",
+     "title_it": "Crea: Chrome Piastra",
+     "description": [
+      "Make Chrome Plate (crafting).",
+      "From: Chrome Ingot, Engineer's Hammer"
+     ],
+     "description_it": [
+      "Crea Chrome Piastra (fabbricazione).",
+      "Ingredienti: Chrome Lingotto, Martello dell'ingegnere"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "immersive_mechanical:ingot_chrome",
+      "immersiveengineering:hammer"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:plate_chrome",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_g_immersive_mechanical_ingot_chrome"
+     ],
+     "icon": "immersive_mechanical:plate_chrome"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_plate_nichrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:plate_nichrome",
+     "title": "Craft: Nichrome Plate",
+     "title_it": "Crea: Nichrome Piastra",
+     "description": [
+      "Make Nichrome Plate (crafting).",
+      "From: Nichrome Ingot, Engineer's Hammer"
+     ],
+     "description_it": [
+      "Crea Nichrome Piastra (fabbricazione).",
+      "Ingredienti: Nichrome Lingotto, Martello dell'ingegnere"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "immersive_mechanical:ingot_nichrome",
+      "immersiveengineering:hammer"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:plate_nichrome",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_g_immersive_mechanical_ingot_nichrome"
+     ],
+     "icon": "immersive_mechanical:plate_nichrome"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_wire_nichrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:wire_nichrome",
+     "title": "Craft: Nichrome Wire",
+     "title_it": "Crea: Nichrome Filo",
+     "description": [
+      "Make Nichrome Wire (crafting).",
+      "From: Nichrome Plate, Engineer's Wire Cutters"
+     ],
+     "description_it": [
+      "Crea Nichrome Filo (fabbricazione).",
+      "Ingredienti: Nichrome Piastra, Tagliafili dell'ingegnere"
+     ],
+     "depth": 5,
+     "ingredients": [
+      "immersive_mechanical:plate_nichrome",
+      "immersiveengineering:wirecutter"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:wire_nichrome",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_w_immersive_mechanical_plate_nichrome"
+     ],
+     "icon": "immersive_mechanical:wire_nichrome"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_nichrome_wire_coil",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:nichrome_wire_coil",
+     "title": "Craft: Nichrome Wire Coil",
+     "title_it": "Crea: Nichrome Filo Coil",
+     "description": [
+      "Make Nichrome Wire Coil (crafting).",
+      "From: Nichrome Wire, Steel Rod"
+     ],
+     "description_it": [
+      "Crea Nichrome Filo Coil (fabbricazione).",
+      "Ingredienti: Nichrome Filo, Asta d'acciaio"
+     ],
+     "depth": 6,
+     "ingredients": [
+      "immersive_mechanical:wire_nichrome",
+      "immersiveengineering:stick_steel"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:nichrome_wire_coil",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_w_immersive_mechanical_wire_nichrome"
+     ],
+     "icon": "immersive_mechanical:nichrome_wire_coil"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_landmine",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:landmine",
+     "title": "Craft: Landmine",
+     "title_it": "Crea: Landmine",
+     "description": [
+      "Make Landmine (crafting).",
+      "From: Heavy Weighted Pressure Plate, Steel Ingot, Iron Mechanical Component, TNT"
+     ],
+     "description_it": [
+      "Crea Landmine (fabbricazione).",
+      "Ingredienti: Heavy Weighted Pressure Piastra, Lingotto Di Acciaio, Componente meccanico di ferro, TNT"
+     ],
+     "depth": 8,
+     "ingredients": [
+      "minecraft:heavy_weighted_pressure_plate",
+      "mekanism:ingot_steel",
+      "immersiveengineering:component_iron",
+      "minecraft:tnt"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:landmine",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_w_minecraft_tnt"
+     ],
+     "icon": "immersive_mechanical:landmine"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_large_battery_core",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:large_battery_core",
+     "title": "Craft: Large Battery Core",
+     "title_it": "Crea: Large Batteria Nucleo",
+     "description": [
+      "Make Large Battery Core (crafting).",
+      "From: Steel Sheetmetal, HV Accumulator, Light Engineering Block"
+     ],
+     "description_it": [
+      "Crea Large Batteria Nucleo (fabbricazione).",
+      "Ingredienti: Lamiera di acciaio, Condensatore HV, Blocco di ingegneria leggero"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "immersiveengineering:sheetmetal_steel",
+      "immersiveengineering:capacitor_hv",
+      "immersiveengineering:light_engineering"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:large_battery_core",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_w_immersiveengineering_sheetmetal_steel"
+     ],
+     "icon": "immersive_mechanical:large_battery_core"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_immersive_mechanical_turret_laser",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:turret_laser",
+     "title": "Craft: High-energy laser turret",
+     "title_it": "Crea: High-energy laser turret",
+     "description": [
+      "Make High-energy laser turret (crafting).",
+      "From: Precision Scope, Tesla Coil, Advanced Electronic Component, HV Accumulator, Turntable, Redstone Engineering Block"
+     ],
+     "description_it": [
+      "Crea High-energy laser turret (fabbricazione).",
+      "Ingredienti: Cannocchiale di precisione, Bobina di Tesla, Advanced Electronic Component, Condensatore HV, Piattaforma girevole, Blocco di ingegneria di Redstone"
+     ],
+     "depth": 13,
+     "ingredients": [
+      "immersiveengineering:toolupgrade_railgun_scope",
+      "immersiveengineering:tesla_coil",
+      "immersiveengineering:component_electronic_adv",
+      "immersiveengineering:capacitor_hv",
+      "immersiveengineering:turntable",
+      "immersiveengineering:rs_engineering"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:turret_laser",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "immersive_mechanical:turret_laser"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_stripped_bamboo_block",
+     "age": 8,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_stripped_bamboo_block",
+     "title": "Craft: Reinforced Stripped Block of Bamboo",
+     "title_it": "Crea: Blocco di bambù scortecciato rinforzato",
+     "description": [
+      "Make Reinforced Stripped Block of Bamboo (cutting).",
+      "From: Reinforced Block of Bamboo"
+     ],
+     "description_it": [
+      "Crea Blocco di bambù scortecciato rinforzato (taglio).",
+      "Ingredienti: Blocco di bambù rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_bamboo_block"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_stripped_bamboo_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "securitycraft:reinforced_stripped_bamboo_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_stripped_oak_log",
+     "age": 8,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_stripped_oak_log",
+     "title": "Craft: Reinforced Stripped Oak Log",
+     "title_it": "Crea: Tronco di quercia scortecciato rinforzato",
+     "description": [
+      "Make Reinforced Stripped Oak Log (cutting).",
+      "From: Reinforced Oak Log"
+     ],
+     "description_it": [
+      "Crea Tronco di quercia scortecciato rinforzato (taglio).",
+      "Ingredienti: Tronco di quercia rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_oak_log"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_stripped_oak_log",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "securitycraft:reinforced_stripped_oak_log"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_stripped_pale_oak_log",
+     "age": 8,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_stripped_pale_oak_log",
+     "title": "Craft: Reinforced Stripped Pale Oak Log",
+     "title_it": "Crea: Tronco di quercia pallida scortecciato rinforzato",
+     "description": [
+      "Make Reinforced Stripped Pale Oak Log (cutting).",
+      "From: Reinforced Pale Oak Log"
+     ],
+     "description_it": [
+      "Crea Tronco di quercia pallida scortecciato rinforzato (taglio).",
+      "Ingredienti: Tronco di quercia pallida rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_pale_oak_log"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_stripped_pale_oak_log",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "securitycraft:reinforced_stripped_pale_oak_log"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_securitycraft_reinforced_stripped_warped_stem",
+     "age": 8,
+     "ns": "securitycraft",
+     "item": "securitycraft:reinforced_stripped_warped_stem",
+     "title": "Craft: Reinforced Stripped Warped Stem",
+     "title_it": "Crea: Gambo distorto scortecciato rinforzato",
+     "description": [
+      "Make Reinforced Stripped Warped Stem (cutting).",
+      "From: Reinforced Warped Stem"
+     ],
+     "description_it": [
+      "Crea Gambo distorto scortecciato rinforzato (taglio).",
+      "Ingredienti: Gambo distorto rinforzato"
+     ],
+     "depth": 1,
+     "ingredients": [
+      "securitycraft:reinforced_warped_stem"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "securitycraft:reinforced_stripped_warped_stem",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "securitycraft:reinforced_stripped_warped_stem"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_simplequarries_drillbit",
+     "age": 8,
+     "ns": "simplequarries",
+     "item": "simplequarries:drillbit",
+     "title": "Craft: Drillbit",
+     "title_it": "Crea: Drillbit",
+     "description": [
+      "Make Drillbit (crafting).",
+      "From: Iron Chain, Iron Ingot, Diamond"
+     ],
+     "description_it": [
+      "Crea Drillbit (fabbricazione).",
+      "Ingredienti: Ferro Chain, Ferro Lingotto, Diamond"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:iron_chain",
+      "minecraft:iron_ingot",
+      "minecraft:diamond"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "simplequarries:drillbit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_diamond",
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_chain"
+     ],
+     "icon": "simplequarries:drillbit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_simplequarries_resource_upgrade",
+     "age": 8,
+     "ns": "simplequarries",
+     "item": "simplequarries:resource_upgrade",
+     "title": "Craft: Essence of Fortune",
+     "title_it": "Crea: Essence of Fortune",
+     "description": [
+      "Make Essence of Fortune (crafting).",
+      "From: Iron Ingot, Gold Ingot, Diamond"
+     ],
+     "description_it": [
+      "Crea Essence of Fortune (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Oro Lingotto, Diamond"
+     ],
+     "depth": 3,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:gold_ingot",
+      "minecraft:diamond"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "simplequarries:resource_upgrade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_diamond",
+      "cx_g_minecraft_gold_ingot",
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "simplequarries:resource_upgrade"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_simplequarries_autosmelt_upgrade",
+     "age": 8,
+     "ns": "simplequarries",
+     "item": "simplequarries:autosmelt_upgrade",
+     "title": "Craft: Autosmelt Upgrade",
+     "title_it": "Crea: Autosmelt Upgrade",
+     "description": [
+      "Make Autosmelt Upgrade (crafting).",
+      "From: Cobblestone, Lava Bucket"
+     ],
+     "description_it": [
+      "Crea Autosmelt Upgrade (fabbricazione).",
+      "Ingredienti: Cobblestone, Lava Bucket"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:cobblestone",
+      "minecraft:lava_bucket"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "simplequarries:autosmelt_upgrade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_a08_w_misc_1_entry"
+     ],
+     "icon": "simplequarries:autosmelt_upgrade"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_simplequarries_range_module",
+     "age": 8,
+     "ns": "simplequarries",
+     "item": "simplequarries:range_module",
+     "title": "Craft: Range Module",
+     "title_it": "Crea: Range Module",
+     "description": [
+      "Make Range Module (crafting).",
+      "From: Iron Ingot, Glowstone Dust, Compass"
+     ],
+     "description_it": [
+      "Crea Range Module (fabbricazione).",
+      "Ingredienti: Ferro Lingotto, Glowstone Polvere, Bussola"
+     ],
+     "depth": 4,
+     "ingredients": [
+      "minecraft:iron_ingot",
+      "minecraft:glowstone_dust",
+      "minecraft:compass"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "simplequarries:range_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_glowstone_dust",
+      "cx_g_minecraft_iron_ingot"
+     ],
+     "icon": "simplequarries:range_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_simplequarries_simple_quarry",
+     "age": 8,
+     "ns": "simplequarries",
+     "item": "simplequarries:simple_quarry",
+     "title": "Craft: Simple Quarry",
+     "title_it": "Crea: Simple Cava",
+     "description": [
+      "Make Simple Quarry (crafting).",
+      "From: Block of Redstone, Block of Copper, Piston, Amethyst Shard, Iron Ingot, Diamond Pickaxe"
+     ],
+     "description_it": [
+      "Crea Simple Cava (fabbricazione).",
+      "Ingredienti: Blocco of Redstone, Blocco of Rame, Piston, Amethyst Frammento, Ferro Lingotto, Diamond Piccone"
+     ],
+     "depth": 12,
+     "ingredients": [
+      "minecraft:redstone_block",
+      "minecraft:copper_block",
+      "minecraft:piston",
+      "minecraft:amethyst_shard",
+      "minecraft:iron_ingot",
+      "minecraft:diamond_pickaxe"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "simplequarries:simple_quarry",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_g_minecraft_amethyst_shard",
+      "cx_g_minecraft_iron_ingot",
+      "cx_w_minecraft_piston"
+     ],
+     "icon": "simplequarries:simple_quarry"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_simplequarries_advanced_quarry",
+     "age": 8,
+     "ns": "simplequarries",
+     "item": "simplequarries:advanced_quarry",
+     "title": "Craft: Advanced Quarry",
+     "title_it": "Crea: Advanced Cava",
+     "description": [
+      "Make Advanced Quarry (crafting).",
+      "From: Block of Quartz, Obsidian, Simple Quarry, Block of Copper, Netherite Ingot"
+     ],
+     "description_it": [
+      "Crea Advanced Cava (fabbricazione).",
+      "Ingredienti: Blocco of Quartz, Ossidiana, Simple Cava, Blocco of Rame, Netherite Lingotto"
+     ],
+     "depth": 13,
+     "ingredients": [
+      "minecraft:quartz_block",
+      "minecraft:obsidian",
+      "simplequarries:simple_quarry",
+      "minecraft:copper_block",
+      "minecraft:netherite_ingot"
+     ],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "simplequarries:advanced_quarry",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 20
+      }
+     ],
+     "depends_on": [
+      "cx_w_simplequarries_simple_quarry",
+      "cx_g_minecraft_netherite_ingot",
+      "cx_w_minecraft_obsidian"
+     ],
+     "icon": "simplequarries:advanced_quarry"
     }
    ]
   },
@@ -21739,6 +22539,150 @@
       "cx_a08_resources_0_entry"
      ],
      "icon": "pneumaticcraft:ingot_iron_compressed"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_immersive_mechanical_dust_chrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:dust_chrome",
+     "title": "Gather: Chrome Dust",
+     "title_it": "Raccogli: Chrome Polvere",
+     "description": [
+      "Collect 8 Chrome Dust.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Chrome Polvere.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:dust_chrome",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 21
+      }
+     ],
+     "depends_on": [
+      "cx_a08_resources_0_entry"
+     ],
+     "icon": "immersive_mechanical:dust_chrome"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_immersive_mechanical_dust_nichrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:dust_nichrome",
+     "title": "Gather: Nichrome Dust",
+     "title_it": "Raccogli: Nichrome Polvere",
+     "description": [
+      "Collect 8 Nichrome Dust.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Nichrome Polvere.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:dust_nichrome",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 21
+      }
+     ],
+     "depends_on": [
+      "cx_a08_resources_0_entry"
+     ],
+     "icon": "immersive_mechanical:dust_nichrome"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_immersive_mechanical_ingot_chrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:ingot_chrome",
+     "title": "Gather: Chrome Ingot",
+     "title_it": "Raccogli: Chrome Lingotto",
+     "description": [
+      "Collect 8 Chrome Ingot.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Chrome Lingotto.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:ingot_chrome",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 21
+      }
+     ],
+     "depends_on": [
+      "cx_a08_resources_0_entry"
+     ],
+     "icon": "immersive_mechanical:ingot_chrome"
+    },
+    {
+     "kind": "resources",
+     "key": "cx_g_immersive_mechanical_ingot_nichrome",
+     "age": 8,
+     "ns": "immersive_mechanical",
+     "item": "immersive_mechanical:ingot_nichrome",
+     "title": "Gather: Nichrome Ingot",
+     "title_it": "Raccogli: Nichrome Lingotto",
+     "description": [
+      "Collect 8 Nichrome Ingot.",
+      "Raw materials feed every recipe of this Age."
+     ],
+     "description_it": [
+      "Raccogli 8 Nichrome Lingotto.",
+      "Le materie prime alimentano le ricette di questa Età."
+     ],
+     "depth": 0,
+     "ingredients": [],
+     "tasks": [
+      {
+       "type": "item",
+       "item": "immersive_mechanical:ingot_nichrome",
+       "count": 8
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 21
+      }
+     ],
+     "depends_on": [
+      "cx_a08_resources_0_entry"
+     ],
+     "icon": "immersive_mechanical:ingot_nichrome"
     }
    ]
   },
