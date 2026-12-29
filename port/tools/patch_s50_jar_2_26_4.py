@@ -16,6 +16,9 @@ Safety invariants:
 
 Target JARs (3):
   1. sable-neoforge-26.4-2.0.7.jar (+ nested META-INF/jarjar/veil-neoforge-26.4-4.4.1.jar):
+     - ProgramMixin.sable$captureSource: replace unbounded ShadercIncludeResult.contentString()
+       (strlenNT1 OOB segfault on non-NUL-terminated MC 26.4 CachedIncludeSource buffers) with
+       bounded MemoryUtil.memUTF8(contentPtr, (int) contentLen) read.
      - SableNeoForgeClient.<init>: demote expected Flywheel compat banner WARN -> INFO.
      - ClientSubLevel.onRemove: null-guard renderData.close() to prevent early-removal NPE.
      - ClientSubLevelContainer.freeLightingScene: bounds-check > 0 & synchronize on lightingSceneIds.
@@ -288,6 +291,7 @@ public final class PatchS50Jar2 {
         Map<String, byte[]> replacements = new HashMap<>();
 
         if (SABLE_JAR.equals(jarName)) {
+            patchClassEntry(entries, replacements, "dev/ryanhcode/sable/mixin/sublevel_render/fancy/ProgramMixin.class", PatchS50Jar2::patchSableProgramMixin, counter);
             patchClassEntry(entries, replacements, "dev/ryanhcode/sable/neoforge/SableNeoForgeClient.class", PatchS50Jar2::patchSableFlywheelWarn, counter);
             patchClassEntry(entries, replacements, "dev/ryanhcode/sable/sublevel/ClientSubLevel.class", PatchS50Jar2::patchClientSubLevel, counter);
             patchClassEntry(entries, replacements, "dev/ryanhcode/sable/api/sublevel/ClientSubLevelContainer.class", PatchS50Jar2::patchClientSubLevelContainer, counter);
@@ -571,6 +575,80 @@ public final class PatchS50Jar2 {
     }
 
     // ==================== 1. SABLE PATCHES ====================
+
+    // 1.0 ProgramMixin.sable$captureSource: fix P0 native 0xC0000005 segfault by replacing
+    //     ShadercIncludeResult.create(ptr).contentString() (unbounded strlenNT1 on non-NUL-terminated
+    //     CachedIncludeSource buffer) with length-bounded MemoryUtil.memUTF8(contentPtr, (int) contentLen).
+    private static boolean patchSableProgramMixin(ClassNode cn) {
+        MethodNode mn = requireMethod(cn, "sable$captureSource", "(JLorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V");
+        if (hasMethodCall(mn, "org/lwjgl/system/MemoryUtil", "memUTF8", "(JI)Ljava/lang/String;")) {
+            return false;
+        }
+        mn.instructions.clear();
+        mn.tryCatchBlocks.clear();
+        mn.localVariables = null;
+
+        LabelNode setEmpty = new LabelNode();
+        Object[] baseLocals = new Object[]{
+                cn.name,
+                Opcodes.LONG,
+                "org/spongepowered/asm/mixin/injection/callback/CallbackInfo"
+        };
+
+        // if (includeResultPtr == 0L) goto setEmpty;
+        mn.instructions.add(new VarInsnNode(Opcodes.LLOAD, 1));
+        mn.instructions.add(new InsnNode(Opcodes.LCONST_0));
+        mn.instructions.add(new InsnNode(Opcodes.LCMP));
+        mn.instructions.add(new JumpInsnNode(Opcodes.IFEQ, setEmpty));
+
+        // long contentPtr = MemoryUtil.memGetAddress(includeResultPtr + (long) ShadercIncludeResult.CONTENT);
+        mn.instructions.add(new VarInsnNode(Opcodes.LLOAD, 1));
+        mn.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "org/lwjgl/util/shaderc/ShadercIncludeResult", "CONTENT", "I"));
+        mn.instructions.add(new InsnNode(Opcodes.I2L));
+        mn.instructions.add(new InsnNode(Opcodes.LADD));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "org/lwjgl/system/MemoryUtil", "memGetAddress", "(J)J", false));
+        mn.instructions.add(new VarInsnNode(Opcodes.LSTORE, 4));
+
+        // if (contentPtr == 0L) goto setEmpty;
+        mn.instructions.add(new VarInsnNode(Opcodes.LLOAD, 4));
+        mn.instructions.add(new InsnNode(Opcodes.LCONST_0));
+        mn.instructions.add(new InsnNode(Opcodes.LCMP));
+        mn.instructions.add(new JumpInsnNode(Opcodes.IFEQ, setEmpty));
+
+        // long contentLen = ShadercIncludeResult.ncontent_length(includeResultPtr);
+        mn.instructions.add(new VarInsnNode(Opcodes.LLOAD, 1));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "org/lwjgl/util/shaderc/ShadercIncludeResult", "ncontent_length", "(J)J", false));
+        mn.instructions.add(new VarInsnNode(Opcodes.LSTORE, 6));
+
+        // if (contentLen <= 0L) goto setEmpty;
+        mn.instructions.add(new VarInsnNode(Opcodes.LLOAD, 6));
+        mn.instructions.add(new InsnNode(Opcodes.LCONST_0));
+        mn.instructions.add(new InsnNode(Opcodes.LCMP));
+        mn.instructions.add(new JumpInsnNode(Opcodes.IFLE, setEmpty));
+
+        // if (contentLen > Integer.MAX_VALUE) goto setEmpty;
+        mn.instructions.add(new VarInsnNode(Opcodes.LLOAD, 6));
+        mn.instructions.add(new LdcInsnNode((long) Integer.MAX_VALUE));
+        mn.instructions.add(new InsnNode(Opcodes.LCMP));
+        mn.instructions.add(new JumpInsnNode(Opcodes.IFGT, setEmpty));
+
+        // this.sable$source = MemoryUtil.memUTF8(contentPtr, (int) contentLen);
+        mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        mn.instructions.add(new VarInsnNode(Opcodes.LLOAD, 4));
+        mn.instructions.add(new VarInsnNode(Opcodes.LLOAD, 6));
+        mn.instructions.add(new InsnNode(Opcodes.L2I));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "org/lwjgl/system/MemoryUtil", "memUTF8", "(JI)Ljava/lang/String;", false));
+        mn.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, cn.name, "sable$source", "Ljava/lang/String;"));
+        mn.instructions.add(new InsnNode(Opcodes.RETURN));
+
+        mn.instructions.add(setEmpty);
+        mn.instructions.add(new FrameNode(Opcodes.F_FULL, baseLocals.length, baseLocals, 0, new Object[0]));
+        mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
+        mn.instructions.add(new LdcInsnNode(""));
+        mn.instructions.add(new FieldInsnNode(Opcodes.PUTFIELD, cn.name, "sable$source", "Ljava/lang/String;"));
+        mn.instructions.add(new InsnNode(Opcodes.RETURN));
+        return true;
+    }
 
     // 1.1 SableNeoForgeClient: demote Flywheel banner WARN -> INFO (T2-5 / A1-T7)
     private static boolean patchSableFlywheelWarn(ClassNode cn) {
