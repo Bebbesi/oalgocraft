@@ -228,7 +228,13 @@ def main():
             xms = f"{min(2, val)}G" if unit == "G" else f"{min(2048, val)}M"
         else:
             xms = "2G"
-    jvm = [f"-Xmx{a.xmx}", f"-Xms{xms}"] + ([] if a.plain_jvm else client_args(java_major(java))) + a.jvm_arg + expand(van["arguments"]["jvm"]) + expand(neo["arguments"]["jvm"])
+    jvm = [f"-Xmx{a.xmx}", f"-Xms{xms}"] + ([] if a.plain_jvm else client_args(java_major(java))) + a.jvm_arg
+    for arg in expand(van["arguments"]["jvm"]) + expand(neo["arguments"]["jvm"]):
+        if arg.startswith("--enable-native-access") and any(x.startswith("--enable-native-access") for x in jvm):
+            continue
+        if arg.startswith("--sun-misc-unsafe-memory-access") and any(x.startswith("--sun-misc-unsafe-memory-access") for x in jvm):
+            continue
+        jvm.append(arg)
     gargs = expand(van["arguments"]["game"]) + expand(neo["arguments"]["game"])
     if a.join:
         gargs += ["--quickPlayMultiplayer", a.join]

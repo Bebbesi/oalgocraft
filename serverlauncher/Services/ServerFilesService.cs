@@ -261,9 +261,11 @@ public static class ServerFilesService
 
     public static int? ComputeZgcSoftMaxHeapGb(int initialGigabytes, int maxGigabytes)
     {
-        if (initialGigabytes >= maxGigabytes) return null;
-        if (maxGigabytes - initialGigabytes >= 3) return Math.Max(initialGigabytes, maxGigabytes - 2);
-        return (initialGigabytes + maxGigabytes) / 2;
+        // On <= 12 GB modded servers, live heap (~6.4-8.1 GB) plus allocation bursts regularly hits 95% of a
+        // lower SoftMaxHeapSize (triggering hundreds of Minor:High Usage cycles and allocation stalls). Only
+        // set SoftMaxHeapSize on >= 16 GB heaps where leaving 2 GB headroom keeps plenty of room above live set.
+        if (initialGigabytes >= maxGigabytes || maxGigabytes < 16) return null;
+        return Math.Max(initialGigabytes, maxGigabytes - 2);
     }
 
     /// <summary>
@@ -276,7 +278,7 @@ public static class ServerFilesService
     {
         if (maxGigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(maxGigabytes), "Heap size must be between 2 and 128 GB.");
         var xms = ComputeRecommendedInitialHeapGb(maxGigabytes, useZgc);
-        var flags = new List<string>(36)
+        var flags = new List<string>(40)
         {
             $"-Xms{xms}G",
             $"-Xmx{maxGigabytes}G"
@@ -289,6 +291,7 @@ public static class ServerFilesService
                 flags.Add("-XX:+ZGenerational");
             if (ComputeZgcSoftMaxHeapGb(xms, maxGigabytes) is { } softMax)
                 flags.Add($"-XX:SoftMaxHeapSize={softMax}G");
+            flags.Add("-XX:ZAllocationSpikeTolerance=5");
             flags.Add("-XX:+AlwaysPreTouch");
             flags.Add("-XX:+DisableExplicitGC");
             flags.Add("-XX:+PerfDisableSharedMem");
@@ -329,6 +332,7 @@ public static class ServerFilesService
         flags.AddRange(new[]
         {
             "-XX:ReservedCodeCacheSize=768m",
+            "-XX:NonNMethodCodeHeapSize=16m",
             "-XX:MetaspaceSize=768m",
             "-XX:MaxDirectMemorySize=2G",
             "-Dio.netty.allocator.maxOrder=9",
@@ -342,7 +346,11 @@ public static class ServerFilesService
         });
 
         if (javaMajor >= 25)
+        {
             flags.Add("-XX:AOTMode=off");
+            flags.Add("--enable-native-access=ALL-UNNAMED");
+            flags.Add("--sun-misc-unsafe-memory-access=allow");
+        }
 
         return flags;
     }

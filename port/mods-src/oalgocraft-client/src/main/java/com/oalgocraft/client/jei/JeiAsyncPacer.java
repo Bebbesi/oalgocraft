@@ -200,7 +200,7 @@ public final class JeiAsyncPacer {
     private static boolean isClientWorldActive() {
         try {
             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-            return mc != null && mc.level != null && mc.getConnection() != null;
+            return mc != null && mc.level != null && mc.player != null && mc.getConnection() != null;
         } catch (LinkageError ignored) {
             return true;
         }
@@ -251,9 +251,9 @@ public final class JeiAsyncPacer {
         return plugin -> {
             Thread running = Thread.currentThread();
             boolean onAsync = (running == asyncOwner) || isAsyncJeiThread(running);
-            if (onAsync && isCancelledOrDisconnected()) {
-                LOGGER.debug("[OalgoCraft] Skipping {} plugin callback '{}' after client disconnect or cancellation",
-                        ASYNC_THREAD_NAME, title);
+            if (isCancelledOrDisconnected()) {
+                LOGGER.debug("[OalgoCraft] Skipping {} plugin callback '{}' on {} after client disconnect or cancellation",
+                        ASYNC_THREAD_NAME, title, running.getName());
                 return;
             }
             long startNs = (pace && onAsync) ? System.nanoTime() : 0L;

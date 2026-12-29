@@ -28,6 +28,7 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -305,6 +306,9 @@ public final class OalgoControlServer implements AutoCloseable {
             return resp;
         } catch (IllegalArgumentException e) {
             return errorResponse(e.getMessage());
+        } catch (TimeoutException e) {
+            LOGGER.debug("Control command '{}' timed out waiting for render thread", cmd);
+            return errorResponse(e.getClass().getSimpleName() + ": " + e.getMessage());
         } catch (Exception e) {
             LOGGER.warn("Control command '{}' failed", cmd, e);
             return errorResponse(e.getClass().getSimpleName() + ": " + e.getMessage());

@@ -219,7 +219,7 @@ public static class AotCacheService
         return 0;
     }
 
-    private static List<string> ReadActiveJvmArgs(string userJvmArgsPath)
+    internal static List<string> ReadActiveJvmArgs(string userJvmArgsPath)
     {
         var tokens = new List<string>();
         if (!File.Exists(userJvmArgsPath))

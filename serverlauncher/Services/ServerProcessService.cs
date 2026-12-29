@@ -49,9 +49,16 @@ public sealed class ServerProcessService : IDisposable
                 StandardOutputEncoding = Encoding.UTF8,
                 StandardErrorEncoding = Encoding.UTF8
             };
+            var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
+            var jvmWarnings = InspectUserJvmArgsSafety(userJvmArgsPath, javaMajor);
             start.ArgumentList.Add("@user_jvm_args.txt");
-            if (javaMajor >= 25 && !AotCacheService.HasFlagPrefix(Path.Combine(serverDirectory, "user_jvm_args.txt"), "--enable-native-access"))
-                start.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
+            if (javaMajor >= 25)
+            {
+                if (!AotCacheService.HasFlagPrefix(userJvmArgsPath, "--enable-native-access"))
+                    start.ArgumentList.Add("--enable-native-access=ALL-UNNAMED");
+                if (!AotCacheService.HasFlagPrefix(userJvmArgsPath, "--sun-misc-unsafe-memory-access"))
+                    start.ArgumentList.Add("--sun-misc-unsafe-memory-access=allow");
+            }
             foreach (var aotArg in aotPlan.JvmArgs)
                 start.ArgumentList.Add(aotArg);
             start.ArgumentList.Add("@" + Path.GetRelativePath(serverDirectory, argsFile).Replace('\\', '/'));
@@ -161,6 +168,11 @@ public sealed class ServerProcessService : IDisposable
                 throw;
             }
             _process = launchedProcess;
+            foreach (var warning in jvmWarnings)
+            {
+                logWriter.WriteLine(warning);
+                OutputReceived?.Invoke(warning);
+            }
             if (aotPlan.Action == ServerAotAction.UseCache)
                 OutputReceived?.Invoke($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
             else if (aotPlan.Action == ServerAotAction.TrainCache)
@@ -177,6 +189,69 @@ public sealed class ServerProcessService : IDisposable
             }
         }
         OutputReceived?.Invoke("Starting the OalgoCraft server (first start takes 2–3 minutes; ready at 'Done (…)! For help')…");
+    }
+
+    /// <summary>
+    /// Inspects <c>user_jvm_args.txt</c> for known JDK 25+ crash/refusal hazards (G1GC + UseCompactObjectHeaders
+    /// Temurin 25 nKlass segfault, <c>-XX:CICompilerCount=1</c> TieredCompilation refusal, and obsolete
+    /// <c>-XX:+ZGenerational</c> on JDK 24+) and returns actionable pre-launch warnings.
+    /// </summary>
+    internal static IReadOnlyList<string> InspectUserJvmArgsSafety(string userJvmArgsPath, int javaMajor)
+    {
+        if (!File.Exists(userJvmArgsPath))
+            return Array.Empty<string>();
+        List<string> tokens;
+        try
+        {
+            tokens = AotCacheService.ReadActiveJvmArgs(userJvmArgsPath);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            return Array.Empty<string>();
+        }
+        return InspectUserJvmArgTokens(tokens, javaMajor);
+    }
+
+    internal static IReadOnlyList<string> InspectUserJvmArgTokens(IEnumerable<string> tokens, int javaMajor)
+    {
+        var warnings = new List<string>();
+        var hasG1 = false;
+        var hasZgc = false;
+        var hasShenandoah = false;
+        var hasCompactHeaders = false;
+        var hasBadCiCount = false;
+        var hasZGenerational = false;
+
+        foreach (var raw in tokens)
+        {
+            if (string.IsNullOrWhiteSpace(raw))
+                continue;
+            var token = raw.Trim();
+            if (token.Equals("-XX:+UseG1GC", StringComparison.OrdinalIgnoreCase))
+                hasG1 = true;
+            else if (token.Equals("-XX:+UseZGC", StringComparison.OrdinalIgnoreCase))
+                hasZgc = true;
+            else if (token.Equals("-XX:+UseShenandoahGC", StringComparison.OrdinalIgnoreCase))
+                hasShenandoah = true;
+            else if (token.Equals("-XX:+UseCompactObjectHeaders", StringComparison.OrdinalIgnoreCase))
+                hasCompactHeaders = true;
+            else if (token.Equals("-XX:+ZGenerational", StringComparison.OrdinalIgnoreCase))
+                hasZGenerational = true;
+            else if (token.StartsWith("-XX:CICompilerCount=", StringComparison.OrdinalIgnoreCase) &&
+                     int.TryParse(token["-XX:CICompilerCount=".Length..], out var count) && count < 2)
+                hasBadCiCount = true;
+        }
+
+        // G1 is also the JVM default when no collector flag is given.
+        var effectiveG1 = hasG1 || (!hasZgc && !hasShenandoah);
+        if (effectiveG1 && hasCompactHeaders)
+            warnings.Add("[JVM WARNING] user_jvm_args.txt combines G1GC with -XX:+UseCompactObjectHeaders (known Temurin 25 G1 concurrent-mark crash risk). Switch to -XX:+UseZGC or remove -XX:+UseCompactObjectHeaders.");
+        if (hasBadCiCount)
+            warnings.Add("[JVM WARNING] user_jvm_args.txt sets -XX:CICompilerCount < 2, which HotSpot TieredCompilation refuses to start with. Use -XX:CICompilerCount=2 or remove it.");
+        if (javaMajor >= 24 && hasZGenerational)
+            warnings.Add($"[JVM WARNING] user_jvm_args.txt contains deprecated/removed -XX:+ZGenerational on Java {javaMajor} (Generational ZGC is already the default with -XX:+UseZGC).");
+
+        return warnings;
     }
 
     public void SendCommand(string command)

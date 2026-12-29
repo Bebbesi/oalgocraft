@@ -20,10 +20,12 @@ public sealed class JvmFlagsTests
         var maxFreeRatio = ParseIntFlag(flags, "-XX:MaxHeapFreeRatio=");
         var minFreeRatio = ParseIntFlag(flags, "-XX:MinHeapFreeRatio=");
         var ihop = ParseIntFlag(flags, "-XX:InitiatingHeapOccupancyPercent=");
+        var newSize = ParseIntFlag(flags, "-XX:G1NewSizePercent=");
         var shrunkOccupancy = 100 - maxFreeRatio;
 
         Assert.Equal(30, minFreeRatio);
         Assert.Equal(80, maxFreeRatio);
+        Assert.Equal(15, newSize);
         Assert.True(minFreeRatio < maxFreeRatio, "MinHeapFreeRatio must be strictly less than MaxHeapFreeRatio.");
         Assert.True(shrunkOccupancy < ihop,
             $"Remark-shrunk occupancy ({shrunkOccupancy}%) must stay strictly below IHOP ({ihop}%) to prevent continuous Concurrent Mark thrashing.");
@@ -42,7 +44,8 @@ public sealed class JvmFlagsTests
         {
             var flags = MinecraftLaunchService.GcFlags(collector, 32 * GiB, processorCount: 16);
             Assert.Contains("-XX:ReservedCodeCacheSize=768m", flags);
-            Assert.Contains("-XX:MetaspaceSize=768m", flags);
+            Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", flags);
+            Assert.Contains("-XX:MetaspaceSize=1024m", flags);
             Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=10", flags);
             Assert.Contains("-XX:MaxDirectMemorySize=4G", flags);
             Assert.DoesNotContain("-XX:MaxDirectMemorySize=2G", flags);
@@ -69,9 +72,14 @@ public sealed class JvmFlagsTests
         {
             var flags = MinecraftLaunchService.GcFlags(collector, hostRamGb * GiB, logicalCpus);
             Assert.Contains("-XX:MaxDirectMemorySize=2G", flags);
+            Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", flags);
+            Assert.Contains(hostRamGb >= 16 ? "-XX:MetaspaceSize=1024m" : "-XX:MetaspaceSize=768m", flags);
             Assert.DoesNotContain("-XX:MaxDirectMemorySize=4G", flags);
             Assert.DoesNotContain("-XX:ParallelGCThreads=4", flags);
-            Assert.Contains("-XX:ConcGCThreads=1", flags);
+            if (collector == GarbageCollector.G1)
+                Assert.Contains("-XX:ConcGCThreads=1", flags);
+            else
+                Assert.DoesNotContain("-XX:ConcGCThreads=1", flags);
             Assert.Contains("-XX:CICompilerCount=2", flags);
             Assert.Contains(logicalCpus <= 4 ? "-Dmax.bg.threads=1" : "-Dmax.bg.threads=2", flags);
         }
