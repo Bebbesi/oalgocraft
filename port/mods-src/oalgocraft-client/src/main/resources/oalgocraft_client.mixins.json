@@ -89,7 +89,8 @@
     "VoiceChatRenderEventsMixin",
     "OptionsScreenNameTagButtonMixin",
     "ScreenVrcOverlayMixin",
-    "LivingEntityRendererSelfNameMixin"
+    "LivingEntityRendererSelfNameMixin",
+    "CpmVBuffersMixin"
   ],
   "injectors": {
     "defaultRequire": 1

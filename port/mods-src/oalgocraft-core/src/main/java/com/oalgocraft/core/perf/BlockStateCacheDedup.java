@@ -2,9 +2,11 @@ package com.oalgocraft.core.perf;
 
 import com.oalgocraft.core.OalgoCraft;
 import it.unimi.dsi.fastutil.doubles.DoubleList;
+import java.lang.ref.WeakReference;
 import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.LongAdder;
 import net.minecraft.core.Direction;
@@ -49,7 +51,13 @@ public final class BlockStateCacheDedup {
     private static volatile boolean cachesFull;
 
     private static final AtomicInteger GENERATION = new AtomicInteger(1);
-    private static final ThreadLocal<ThreadCache> THREAD_CACHE = ThreadLocal.withInitial(ThreadCache::new);
+    private static final ConcurrentLinkedQueue<WeakReference<ThreadCache>> ALL_THREAD_CACHES =
+            new ConcurrentLinkedQueue<>();
+    private static final ThreadLocal<ThreadCache> THREAD_CACHE = ThreadLocal.withInitial(() -> {
+        ThreadCache tc = new ThreadCache();
+        ALL_THREAD_CACHES.add(new WeakReference<>(tc));
+        return tc;
+    });
 
     private BlockStateCacheDedup() {}
 
@@ -70,7 +78,11 @@ public final class BlockStateCacheDedup {
         if (!OalgoPerfFlags.BLOCKSTATE_CACHE_DEDUP || faces == null || faces.length == 0) {
             return null;
         }
-        VoxelShape[] hit = threadCache().faceArrays.get(faces);
+        IdentityHashMap<VoxelShape[], VoxelShape[]> map = threadCache().faceArrays;
+        if (map == null) {
+            return null;
+        }
+        VoxelShape[] hit = map.get(faces);
         if (hit != null) {
             FACE_ARRAYS_SEEN.increment();
             FACE_ARRAYS_DEDUPED.increment();
@@ -82,11 +94,11 @@ public final class BlockStateCacheDedup {
         if (!OalgoPerfFlags.BLOCKSTATE_CACHE_DEDUP || rawFaces == null || canonical == null) {
             return;
         }
-        ThreadCache tc = threadCache();
-        if (tc.faceArrays.size() < MAX_THREAD_LOCAL_ENTRIES) {
-            tc.faceArrays.put(rawFaces, canonical);
-            if (canonical != rawFaces && tc.faceArrays.size() < MAX_THREAD_LOCAL_ENTRIES) {
-                tc.faceArrays.put(canonical, canonical);
+        IdentityHashMap<VoxelShape[], VoxelShape[]> map = threadCache().ensureFaceArrays();
+        if (map.size() < MAX_THREAD_LOCAL_ENTRIES) {
+            map.put(rawFaces, canonical);
+            if (canonical != rawFaces && map.size() < MAX_THREAD_LOCAL_ENTRIES) {
+                map.put(canonical, canonical);
             }
         }
     }
@@ -99,11 +111,14 @@ public final class BlockStateCacheDedup {
             return shape;
         }
         ThreadCache tc = threadCache();
-        VoxelShape fast = tc.shapes.get(shape);
-        if (fast != null) {
-            SHAPES_SEEN.increment();
-            SHAPES_DEDUPED.increment();
-            return fast;
+        IdentityHashMap<VoxelShape, VoxelShape> shapeMap = tc.shapes;
+        if (shapeMap != null) {
+            VoxelShape fast = shapeMap.get(shape);
+            if (fast != null) {
+                SHAPES_SEEN.increment();
+                SHAPES_DEDUPED.increment();
+                return fast;
+            }
         }
 
         Class<?> cls = shape.getClass();
@@ -127,10 +142,11 @@ public final class BlockStateCacheDedup {
         VoxelShape existing = SHAPES.get(key);
         if (existing != null) {
             SHAPES_DEDUPED.increment();
-            if (tc.shapes.size() < MAX_THREAD_LOCAL_ENTRIES) {
-                tc.shapes.put(shape, existing);
-                if (existing != shape && tc.shapes.size() < MAX_THREAD_LOCAL_ENTRIES) {
-                    tc.shapes.put(existing, existing);
+            IdentityHashMap<VoxelShape, VoxelShape> cacheMap = tc.ensureShapes();
+            if (cacheMap.size() < MAX_THREAD_LOCAL_ENTRIES) {
+                cacheMap.put(shape, existing);
+                if (existing != shape && cacheMap.size() < MAX_THREAD_LOCAL_ENTRIES) {
+                    cacheMap.put(existing, existing);
                 }
             }
             return existing;
@@ -147,10 +163,11 @@ public final class BlockStateCacheDedup {
         if (raced != null) {
             SHAPES_DEDUPED.increment();
         }
-        if (tc.shapes.size() < MAX_THREAD_LOCAL_ENTRIES) {
-            tc.shapes.put(shape, canonical);
-            if (canonical != shape && tc.shapes.size() < MAX_THREAD_LOCAL_ENTRIES) {
-                tc.shapes.put(canonical, canonical);
+        IdentityHashMap<VoxelShape, VoxelShape> cacheMap = tc.ensureShapes();
+        if (cacheMap.size() < MAX_THREAD_LOCAL_ENTRIES) {
+            cacheMap.put(shape, canonical);
+            if (canonical != shape && cacheMap.size() < MAX_THREAD_LOCAL_ENTRIES) {
+                cacheMap.put(canonical, canonical);
             }
         }
         return canonical;
@@ -233,6 +250,13 @@ public final class BlockStateCacheDedup {
         cachesFull = false;
         GENERATION.incrementAndGet();
         THREAD_CACHE.remove();
+        WeakReference<ThreadCache> ref;
+        while ((ref = ALL_THREAD_CACHES.poll()) != null) {
+            ThreadCache tc = ref.get();
+            if (tc != null) {
+                tc.release();
+            }
+        }
 
         if (cSeen > 0 || sSeen > 0 || fSeen > 0) {
             OalgoCraft.LOG.info(
@@ -254,15 +278,42 @@ public final class BlockStateCacheDedup {
         return CACHES.size() + SHAPES.size() + FACE_ARRAYS.size();
     }
 
+    static int liveThreadCacheRefCountForTest() {
+        return ALL_THREAD_CACHES.size();
+    }
+
     private static final class ThreadCache {
-        int generation;
-        final IdentityHashMap<VoxelShape, VoxelShape> shapes = new IdentityHashMap<>(512);
-        final IdentityHashMap<VoxelShape[], VoxelShape[]> faceArrays = new IdentityHashMap<>(512);
+        volatile int generation;
+        volatile IdentityHashMap<VoxelShape, VoxelShape> shapes = new IdentityHashMap<>(512);
+        volatile IdentityHashMap<VoxelShape[], VoxelShape[]> faceArrays = new IdentityHashMap<>(512);
+
+        IdentityHashMap<VoxelShape, VoxelShape> ensureShapes() {
+            IdentityHashMap<VoxelShape, VoxelShape> map = this.shapes;
+            if (map == null) {
+                map = new IdentityHashMap<>(512);
+                this.shapes = map;
+            }
+            return map;
+        }
+
+        IdentityHashMap<VoxelShape[], VoxelShape[]> ensureFaceArrays() {
+            IdentityHashMap<VoxelShape[], VoxelShape[]> map = this.faceArrays;
+            if (map == null) {
+                map = new IdentityHashMap<>(512);
+                this.faceArrays = map;
+            }
+            return map;
+        }
 
         void reset(int newGen) {
-            this.shapes.clear();
-            this.faceArrays.clear();
+            this.shapes = new IdentityHashMap<>(64);
+            this.faceArrays = new IdentityHashMap<>(64);
             this.generation = newGen;
+        }
+
+        void release() {
+            this.shapes = null;
+            this.faceArrays = null;
         }
     }
 

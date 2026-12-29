@@ -177,6 +177,20 @@ internal static class DiskMaintenanceService
                 readErrors++;
         }
 
+        // Preserve extracted JiJ caches for mods temporarily parked by Potato Mode or Radiante
+        // so toggling those modes back off does not force NeoForge to re-extract them.
+        foreach (var parkedFolder in new[] { PotatoModeService.DisabledModsFolderName, ShaderConflictGuard.DisabledShadersFolderName })
+        {
+            var parkedDir = Path.Combine(modsDir, parkedFolder);
+            if (!Directory.Exists(parkedDir))
+                continue;
+            foreach (var parkedJar in Directory.EnumerateFiles(parkedDir, "*.jar"))
+            {
+                if (!CollectNestedJarHashesFromFile(parkedJar, active))
+                    readErrors++;
+            }
+        }
+
         if (!string.IsNullOrWhiteSpace(neoForgeVersion))
         {
             var nfUniversal = Path.Combine(clientRoot, "libraries", "net", "neoforged", "neoforge",
@@ -245,6 +259,18 @@ internal static class DiskMaintenanceService
                 continue;
 
             using var entryStream = entry.Open();
+            if (depth >= MaxJijScanDepth)
+            {
+                // Leaf nested jars do not need to be buffered in RAM: stream straight into SHA-256.
+                using var sha = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
+                var buf = new byte[64 * 1024];
+                int read;
+                while ((read = entryStream.Read(buf, 0, buf.Length)) > 0)
+                    sha.AppendData(buf, 0, read);
+                active.Add(Convert.ToHexString(sha.GetHashAndReset()).ToLowerInvariant());
+                continue;
+            }
+
             using var ms = entry.Length > 0
                 ? new MemoryStream((int)Math.Min(entry.Length, 16 * 1024 * 1024))
                 : new MemoryStream();
@@ -254,17 +280,14 @@ internal static class DiskMaintenanceService
                 : SHA256.HashData(ms.ToArray());
             active.Add(Convert.ToHexString(digest).ToLowerInvariant());
 
-            if (depth < MaxJijScanDepth)
+            try
             {
-                try
-                {
-                    ms.Position = 0;
-                    using var nested = new ZipArchive(ms, ZipArchiveMode.Read, leaveOpen: true);
-                    CollectNestedJarHashes(nested, active, depth + 1);
-                }
-                catch (InvalidDataException)
-                {
-                }
+                ms.Position = 0;
+                using var nested = new ZipArchive(ms, ZipArchiveMode.Read, leaveOpen: true);
+                CollectNestedJarHashes(nested, active, depth + 1);
+            }
+            catch (InvalidDataException)
+            {
             }
         }
     }
