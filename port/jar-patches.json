@@ -15739,6 +15739,62 @@
         "{mods}/LetsDo-Suite-26.4.jar",
         "{mods}/Nourished-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_18_26_4.py",
+      "jars": [
+        "Supplementaries-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Supplementaries-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Supplementaries-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s50_jar_18_26_4.py",
+      "jars": [
+        "Quark-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Quark-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Quark-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s50_jar_18_26_4.py",
+      "jars": [
+        "Macaws-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Macaws-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Macaws-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_s50_jar_18_26_4.py",
+      "jars": [
+        "cluttered-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/cluttered-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/cluttered-26.4.jar"
+      ]
     }
   ],
   "old": [
