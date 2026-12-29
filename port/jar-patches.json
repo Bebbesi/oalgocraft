@@ -16114,6 +16114,26 @@
         "{mods}/Sodium-Suite-26.4.jar",
         "{mods}/journeymap-neoforge-26.4-6.0.12.jar"
       ]
+    },
+    {
+      "script": "patch_w2_opt6_tech_tick_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "AE2-Suite-26.4.jar",
+        "RefinedStorage-Suite-26.4.jar",
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "sable-neoforge-26.4-2.0.7.jar",
+        "Sophisticated-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
