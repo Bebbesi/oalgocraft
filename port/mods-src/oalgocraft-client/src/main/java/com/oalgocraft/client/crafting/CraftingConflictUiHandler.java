@@ -50,6 +50,16 @@ public final class CraftingConflictUiHandler {
     private static @Nullable WeakReference<Screen> cachedScreenRef;
     private static int cachedLayoutHash;
     private static @Nullable CyclerPlacement cachedPlacement;
+    private static int cachedCounterSelected = -1;
+    private static int cachedCounterTotal = -1;
+    private static String cachedCounterText = "";
+    private static int cachedCounterWidth = -1;
+    private static @Nullable Font cachedCounterFont;
+    private static int cachedTooltipSelected = -1;
+    private static int cachedTooltipTotal = -1;
+    private static String cachedTooltipOutput = "";
+    private static String cachedTooltipMod = "";
+    private static @Nullable List<Component> cachedTooltipLines;
 
     private CraftingConflictUiHandler() {}
 
@@ -83,11 +93,10 @@ public final class CraftingConflictUiHandler {
             return;
         }
         int selectedIndex = CraftingConflictBridge.selectedIndex(containerId);
-        String counterText = CraftingConflictLayout.formatCounter(selectedIndex, totalCount);
-
         Minecraft mc = Minecraft.getInstance();
         Font font = mc.font;
-        CyclerPlacement placement = resolvePlacement(screen, font, counterText);
+        String counterText = cachedCounterText(selectedIndex, totalCount, font);
+        CyclerPlacement placement = resolvePlacement(screen, cachedCounterWidth);
         if (placement == null) {
             return;
         }
@@ -128,11 +137,7 @@ public final class CraftingConflictUiHandler {
             graphics.requestCursor(CursorTypes.POINTING_HAND);
             String outputLabel = CraftingConflictBridge.outputLabel(containerId);
             String modName = CraftingConflictBridge.modName(containerId);
-            List<String> lines = CraftingConflictLayout.formatTooltipLines(
-                    selectedIndex, totalCount, outputLabel, modName);
-            List<Component> tooltip = List.of(
-                    Component.literal(lines.get(0)).withStyle(ChatFormatting.GOLD),
-                    Component.literal(lines.get(1)).withStyle(ChatFormatting.GRAY));
+            List<Component> tooltip = cachedTooltip(selectedIndex, totalCount, outputLabel, modName);
             // Drawn in ScreenEvent.Render.Foreground (before extractCarriedItem and extractDeferredElements),
             // so carried items and all item/button tooltips draw above the cycler and this tooltip flushes normally.
             graphics.setTooltipForNextFrame(font, tooltip, Optional.empty(), mouseX, mouseY);
@@ -158,8 +163,8 @@ public final class CraftingConflictUiHandler {
             return;
         }
         int selectedIndex = CraftingConflictBridge.selectedIndex(containerId);
-        String counterText = CraftingConflictLayout.formatCounter(selectedIndex, totalCount);
-        CyclerPlacement placement = resolvePlacement(screen, Minecraft.getInstance().font, counterText);
+        cachedCounterText(selectedIndex, totalCount, Minecraft.getInstance().font);
+        CyclerPlacement placement = resolvePlacement(screen, cachedCounterWidth);
         if (placement == null) {
             return;
         }
@@ -186,8 +191,8 @@ public final class CraftingConflictUiHandler {
             return;
         }
         int selectedIndex = CraftingConflictBridge.selectedIndex(containerId);
-        String counterText = CraftingConflictLayout.formatCounter(selectedIndex, totalCount);
-        CyclerPlacement placement = resolvePlacement(screen, Minecraft.getInstance().font, counterText);
+        cachedCounterText(selectedIndex, totalCount, Minecraft.getInstance().font);
+        CyclerPlacement placement = resolvePlacement(screen, cachedCounterWidth);
         if (placement == null) {
             return;
         }
@@ -200,8 +205,46 @@ public final class CraftingConflictUiHandler {
         event.setCanceled(true);
     }
 
+    private static String cachedCounterText(int selectedIndex, int totalCount, Font font) {
+        if (selectedIndex != cachedCounterSelected || totalCount != cachedCounterTotal) {
+            cachedCounterSelected = selectedIndex;
+            cachedCounterTotal = totalCount;
+            cachedCounterText = CraftingConflictLayout.formatCounter(selectedIndex, totalCount);
+            cachedCounterFont = font;
+            cachedCounterWidth = CraftingConflictLayout.computeWidgetWidth(font.width(cachedCounterText));
+        } else if (font != cachedCounterFont || cachedCounterWidth < 0) {
+            cachedCounterFont = font;
+            cachedCounterWidth = CraftingConflictLayout.computeWidgetWidth(font.width(cachedCounterText));
+        }
+        return cachedCounterText;
+    }
+
+    private static List<Component> cachedTooltip(
+            int selectedIndex, int totalCount, String outputLabel, String modName) {
+        String safeOut = outputLabel != null ? outputLabel : "";
+        String safeMod = modName != null ? modName : "";
+        if (cachedTooltipLines != null
+                && selectedIndex == cachedTooltipSelected
+                && totalCount == cachedTooltipTotal
+                && safeOut.equals(cachedTooltipOutput)
+                && safeMod.equals(cachedTooltipMod)) {
+            return cachedTooltipLines;
+        }
+        List<String> lines = CraftingConflictLayout.formatTooltipLines(
+                selectedIndex, totalCount, safeOut, safeMod);
+        List<Component> built = List.of(
+                Component.literal(lines.get(0)).withStyle(ChatFormatting.GOLD),
+                Component.literal(lines.get(1)).withStyle(ChatFormatting.GRAY));
+        cachedTooltipSelected = selectedIndex;
+        cachedTooltipTotal = totalCount;
+        cachedTooltipOutput = safeOut;
+        cachedTooltipMod = safeMod;
+        cachedTooltipLines = built;
+        return built;
+    }
+
     private static @Nullable CyclerPlacement resolvePlacement(
-            AbstractContainerScreen<?> screen, Font font, String counterText) {
+            AbstractContainerScreen<?> screen, int widgetWidth) {
         int leftPos = screen.getLeftPos();
         int topPos = screen.getTopPos();
         ResultSlot resultSlot = findActiveResultSlot(screen);
@@ -209,20 +252,20 @@ public final class CraftingConflictUiHandler {
             invalidateCache();
             return null;
         }
-        int widgetWidth = CraftingConflictLayout.computeWidgetWidth(font.width(counterText));
-        List<UiRect> slotBoxes = ContainerUiLayoutGuard.collectSlotBoxes(screen, leftPos, topPos);
-        List<UiRect> widgetBoxes = collectWidgetBoxes(screen);
-        int hash = computeLayoutHash(
-                screen.width, screen.height, leftPos, topPos, resultSlot.x, resultSlot.y,
-                widgetWidth, slotBoxes, widgetBoxes);
+        int imageWidth = screen.getImageWidth();
+        int imageHeight = screen.getImageHeight();
+        int hash = computeLayoutHashZeroAlloc(
+                screen, leftPos, topPos, imageWidth, imageHeight, resultSlot.x, resultSlot.y, widgetWidth);
 
         Screen cached = cachedScreenRef != null ? cachedScreenRef.get() : null;
         if (cached == screen && cachedLayoutHash == hash && cachedPlacement != null) {
             return cachedPlacement;
         }
 
+        List<UiRect> slotBoxes = ContainerUiLayoutGuard.collectSlotBoxes(screen, leftPos, topPos);
+        List<UiRect> widgetBoxes = collectWidgetBoxes(screen);
         UiRect resultBox = new UiRect(leftPos + resultSlot.x, topPos + resultSlot.y, 16, 16);
-        UiRect panelBox = new UiRect(leftPos, topPos, screen.getImageWidth(), screen.getImageHeight());
+        UiRect panelBox = new UiRect(leftPos, topPos, imageWidth, imageHeight);
         CyclerPlacement placement = CraftingConflictLayout.placeCycler(
                 resultBox, panelBox, screen.width, screen.height, widgetWidth, slotBoxes, widgetBoxes);
         cachedScreenRef = new WeakReference<>(screen);
@@ -235,7 +278,9 @@ public final class CraftingConflictUiHandler {
         if (screen.getMenu() == null || screen.getMenu().slots == null) {
             return null;
         }
-        for (Slot slot : screen.getMenu().slots) {
+        List<Slot> slots = screen.getMenu().slots;
+        for (int i = 0, n = slots.size(); i < n; i++) {
+            Slot slot = slots.get(i);
             if (slot instanceof ResultSlot rs && rs.isActive()) {
                 return rs;
             }
@@ -265,26 +310,64 @@ public final class CraftingConflictUiHandler {
         return boxes;
     }
 
-    private static int computeLayoutHash(
-            int screenW,
-            int screenH,
+    private static int computeLayoutHashZeroAlloc(
+            AbstractContainerScreen<?> screen,
             int leftPos,
             int topPos,
+            int imageWidth,
+            int imageHeight,
             int resultX,
             int resultY,
-            int widgetW,
-            List<UiRect> slots,
-            List<UiRect> widgets) {
+            int widgetW) {
         int h = 17;
-        h = 31 * h + screenW;
-        h = 31 * h + screenH;
+        h = 31 * h + screen.width;
+        h = 31 * h + screen.height;
         h = 31 * h + leftPos;
         h = 31 * h + topPos;
+        h = 31 * h + imageWidth;
+        h = 31 * h + imageHeight;
         h = 31 * h + resultX;
         h = 31 * h + resultY;
         h = 31 * h + widgetW;
-        h = 31 * h + slots.hashCode();
-        h = 31 * h + widgets.hashCode();
+
+        int slotHash = 1;
+        if (screen.getMenu() != null && screen.getMenu().slots != null) {
+            List<Slot> slots = screen.getMenu().slots;
+            for (int i = 0, n = slots.size(); i < n; i++) {
+                Slot slot = slots.get(i);
+                if (!slot.isActive()) {
+                    continue;
+                }
+                slotHash = 31 * slotHash + (leftPos + slot.x);
+                slotHash = 31 * slotHash + (topPos + slot.y);
+            }
+        }
+        h = 31 * h + slotHash;
+
+        int widgetHash = 1;
+        List<? extends GuiEventListener> children = screen.children();
+        for (int i = 0, n = children.size(); i < n; i++) {
+            GuiEventListener child = children.get(i);
+            if (!(child instanceof AbstractWidget widget)) {
+                continue;
+            }
+            if (!widget.isVisible() || !widget.active) {
+                continue;
+            }
+            if (widget instanceof SlotGroup || widget instanceof SlotWidget) {
+                continue;
+            }
+            int w = widget.getWidth();
+            int ht = widget.getHeight();
+            if (w <= 0 || ht <= 0) {
+                continue;
+            }
+            widgetHash = 31 * widgetHash + widget.getX();
+            widgetHash = 31 * widgetHash + widget.getY();
+            widgetHash = 31 * widgetHash + w;
+            widgetHash = 31 * widgetHash + ht;
+        }
+        h = 31 * h + widgetHash;
         return h;
     }
 
@@ -296,5 +379,15 @@ public final class CraftingConflictUiHandler {
         cachedScreenRef = null;
         cachedPlacement = null;
         cachedLayoutHash = 0;
+        cachedCounterSelected = -1;
+        cachedCounterTotal = -1;
+        cachedCounterText = "";
+        cachedCounterWidth = -1;
+        cachedCounterFont = null;
+        cachedTooltipSelected = -1;
+        cachedTooltipTotal = -1;
+        cachedTooltipOutput = "";
+        cachedTooltipMod = "";
+        cachedTooltipLines = null;
     }
 }

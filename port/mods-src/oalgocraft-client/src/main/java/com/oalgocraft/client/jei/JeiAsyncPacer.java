@@ -28,8 +28,8 @@ public final class JeiAsyncPacer {
     private static volatile BooleanSupplier worldActiveSupplier = JeiAsyncPacer::isClientWorldActive;
     private static volatile Runnable cancelHook = JeiAsyncPacer::cancelJeiAsyncStartReflective;
     private static volatile BooleanSupplier externalAbortedSupplier = JeiAsyncPacer::isJeiAsyncStartAbortedReflective;
-    private static volatile Class<?> cachedAsyncStartClass;
-    private static volatile boolean asyncStartLookupDone;
+    private static final TargetHandles EMPTY_HANDLES = new TargetHandles(null, null, null);
+    private static volatile TargetHandles cachedAsyncStartHandles;
 
     private static final ClassValue<TargetHandles> TARGET_HANDLES = new ClassValue<>() {
         @Override
@@ -107,27 +107,27 @@ public final class JeiAsyncPacer {
         return isAsyncJeiThread(Thread.currentThread()) && isCancelledOrDisconnected();
     }
 
-    private static Class<?> resolveAsyncStartClass() {
-        if (asyncStartLookupDone) {
-            return cachedAsyncStartClass;
+    private static TargetHandles resolveAsyncStartHandles() {
+        TargetHandles cached = cachedAsyncStartHandles;
+        if (cached != null) {
+            return cached;
         }
+        TargetHandles resolved;
         try {
             Class<?> cls = Class.forName(OALGO_JEI_ASYNC_START_CLASS);
-            cachedAsyncStartClass = cls;
-            asyncStartLookupDone = true;
-            return cls;
+            resolved = TARGET_HANDLES.get(cls);
         } catch (ClassNotFoundException ignored) {
-            asyncStartLookupDone = true;
-            return null;
+            resolved = EMPTY_HANDLES;
         } catch (LinkageError t) {
             LOGGER.debug("[OalgoCraft] Could not resolve {}: {}", OALGO_JEI_ASYNC_START_CLASS, t.toString());
-            asyncStartLookupDone = true;
-            return null;
+            resolved = EMPTY_HANDLES;
         }
+        cachedAsyncStartHandles = resolved;
+        return resolved;
     }
 
     private static void cancelJeiAsyncStartReflective() {
-        if (cancelTarget(resolveAsyncStartClass())) {
+        if (cancelWithHandles(resolveAsyncStartHandles(), "OalgoJeiAsyncStart")) {
             LOGGER.debug("[OalgoCraft] Signalled {}.cancel() on disconnect", ASYNC_THREAD_NAME);
         }
     }
@@ -136,13 +136,19 @@ public final class JeiAsyncPacer {
         if (asyncStartClass == null) {
             return false;
         }
-        TargetHandles h = TARGET_HANDLES.get(asyncStartClass);
+        return cancelWithHandles(TARGET_HANDLES.get(asyncStartClass), asyncStartClass.getSimpleName());
+    }
+
+    private static boolean cancelWithHandles(TargetHandles h, String targetName) {
+        if (h == null || h == EMPTY_HANDLES) {
+            return false;
+        }
         if (h.cancel() != null) {
             try {
                 h.cancel().invokeExact();
                 return true;
             } catch (Throwable t) {
-                LOGGER.debug("[OalgoCraft] Failed invoking {}.cancel(): {}", asyncStartClass.getSimpleName(), t.toString());
+                LOGGER.debug("[OalgoCraft] Failed invoking {}.cancel(): {}", targetName, t.toString());
                 return false;
             }
         }
@@ -151,7 +157,7 @@ public final class JeiAsyncPacer {
                 h.cancelledField().set(true);
                 return true;
             } catch (Throwable t) {
-                LOGGER.debug("[OalgoCraft] Failed setting {}.CANCELLED: {}", asyncStartClass.getSimpleName(), t.toString());
+                LOGGER.debug("[OalgoCraft] Failed setting {}.CANCELLED: {}", targetName, t.toString());
                 return false;
             }
         }
@@ -159,14 +165,20 @@ public final class JeiAsyncPacer {
     }
 
     private static boolean isJeiAsyncStartAbortedReflective() {
-        return isTargetAborted(resolveAsyncStartClass());
+        return isAbortedWithHandles(resolveAsyncStartHandles());
     }
 
     static boolean isTargetAborted(Class<?> asyncStartClass) {
         if (asyncStartClass == null) {
             return false;
         }
-        TargetHandles h = TARGET_HANDLES.get(asyncStartClass);
+        return isAbortedWithHandles(TARGET_HANDLES.get(asyncStartClass));
+    }
+
+    private static boolean isAbortedWithHandles(TargetHandles h) {
+        if (h == null || h == EMPTY_HANDLES) {
+            return false;
+        }
         if (h.cancelledField() != null) {
             try {
                 if ((boolean) h.cancelledField().get()) {
@@ -232,20 +244,23 @@ public final class JeiAsyncPacer {
         if (!isAsyncJeiThread(cur)) {
             return delegate;
         }
+        final Thread asyncOwner = cur;
         final boolean pace = shouldPace(Runtime.getRuntime().availableProcessors(), configuredPaceCores(), true);
         final long paceMs = pace ? configuredPaceMs() : 0L;
         final long slowThresholdNs = pace ? configuredSlowPluginMs() * 1_000_000L : 0L;
         return plugin -> {
-            if (isAsyncJeiThread(Thread.currentThread()) && isCancelledOrDisconnected()) {
+            Thread running = Thread.currentThread();
+            boolean onAsync = (running == asyncOwner) || isAsyncJeiThread(running);
+            if (onAsync && isCancelledOrDisconnected()) {
                 LOGGER.debug("[OalgoCraft] Skipping {} plugin callback '{}' after client disconnect or cancellation",
                         ASYNC_THREAD_NAME, title);
                 return;
             }
-            long startNs = pace ? System.nanoTime() : 0L;
+            long startNs = (pace && onAsync) ? System.nanoTime() : 0L;
             try {
                 delegate.accept(plugin);
             } finally {
-                if (pace && isAsyncJeiThread(Thread.currentThread()) && !isCancelledOrDisconnected()) {
+                if (pace && onAsync && !isCancelledOrDisconnected()) {
                     long elapsedNs = System.nanoTime() - startNs;
                     if (elapsedNs >= slowThresholdNs) {
                         paceOnce(paceMs);

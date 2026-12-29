@@ -3,6 +3,7 @@ package com.oalgocraft.client.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.oalgocraft.client.nametag.NameTagTweakConfig;
 import com.oalgocraft.client.nametag.VrcIconHelper;
+import com.oalgocraft.client.util.PotatoMode;
 import net.minecraft.resources.Identifier;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
@@ -40,7 +41,7 @@ public class VoiceChatRenderEventsMixin {
         require = 0
     )
     private void oalgo$offsetVoiceIconForPill(PoseStack poseStack, float x, float y, float z) {
-        if (NameTagTweakConfig.vrcPillStyle) {
+        if (!PotatoMode.isEnabled() && NameTagTweakConfig.vrcPillStyle) {
             poseStack.translate(x + NameTagTweakConfig.voiceIconOffsetX, y + 0.8f + NameTagTweakConfig.pillOffsetY, z);
         } else {
             poseStack.translate(x, y, z);

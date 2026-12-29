@@ -29,7 +29,7 @@ public final class JoinMessageFilter {
 
     @SubscribeEvent
     public static void onSystemMessage(ClientChatReceivedEvent.System event) {
-        if (!event.isOverlay() && isHidden(event.getMessage().getString())) {
+        if (!event.isOverlay() && event.getMessage() != null && isHidden(event.getMessage().getString())) {
             event.setCanceled(true);
         }
     }

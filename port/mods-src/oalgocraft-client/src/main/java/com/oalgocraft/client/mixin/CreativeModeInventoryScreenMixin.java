@@ -168,8 +168,11 @@ public abstract class CreativeModeInventoryScreenMixin
         CreateUnifiedTabRegistry.TabGroup group = CreateUnifiedTabRegistry.getGroup(selectedTab);
         if (group != null) {
             CreateUnifiedTabRegistry.SideTab activeSubTab = group.getSelectedTab();
-            if (activeSubTab != null && activeSubTab.title() != null && !activeSubTab.title().getString().isBlank()) {
-                title = activeSubTab.title();
+            if (activeSubTab != null && activeSubTab.title() != null) {
+                Component subTitle = activeSubTab.title();
+                if (subTitle == this.oalgocraft$lastHeaderSource || !subTitle.getString().isBlank()) {
+                    title = subTitle;
+                }
             }
         }
         if (title != null) {

@@ -230,6 +230,21 @@ class CraftingConflictUiTest {
                 .toList();
         assertTrue(guiCalls.contains("setTooltipForNextFrame"),
                 "Expected setTooltipForNextFrame() in ScreenEvent.Render.Foreground handler: " + guiCalls);
+
+        // Verify resolvePlacement hashes screen layout before allocating slot/widget box lists.
+        MethodModel resolvePlacement = cm.methods().stream()
+                .filter(m -> m.methodName().stringValue().equals("resolvePlacement"))
+                .findFirst()
+                .orElseThrow();
+        List<String> resolveCalls = resolvePlacement.code().orElseThrow().elementList().stream()
+                .filter(InvokeInstruction.class::isInstance)
+                .map(InvokeInstruction.class::cast)
+                .map(inv -> inv.name().stringValue())
+                .toList();
+        int hashIdx = resolveCalls.indexOf("computeLayoutHashZeroAlloc");
+        int collectIdx = resolveCalls.indexOf("collectSlotBoxes");
+        assertTrue(hashIdx >= 0 && collectIdx > hashIdx,
+                "resolvePlacement must compute zero-alloc layout hash before collectSlotBoxes: " + resolveCalls);
     }
 
     private static void assertNoOverlaps(

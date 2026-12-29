@@ -343,6 +343,21 @@ class ContainerUiLayoutGuardTest {
         assertFalse(ContainerUiLayoutGuard.isNativeSimiWidgetClass(String.class));
     }
 
+    @Test
+    void uiRectIntersectsWithPaddingHandlesBoundariesAndEmptyRects() {
+        UiRect a = new UiRect(10, 10, 16, 16);
+        UiRect adjacent = new UiRect(26, 10, 16, 16);
+        UiRect twoPxGap = new UiRect(28, 10, 16, 16);
+        UiRect empty = new UiRect(10, 10, 0, 16);
+
+        assertFalse(a.intersectsWithPadding(adjacent, 0));
+        assertTrue(a.intersectsWithPadding(adjacent, 1));
+        assertFalse(a.intersectsWithPadding(twoPxGap, 2));
+        assertTrue(a.intersectsWithPadding(twoPxGap, 3));
+        assertFalse(a.intersectsWithPadding(empty, 4));
+        assertFalse(empty.intersectsWithPadding(a, 4));
+    }
+
     private static Map<Integer, UiRect> verifyZeroOverlapsAfterSolve(
             ScreenBounds bounds, List<UiRect> slots, List<UiRect> forbidden, List<WidgetEntry> widgets) {
         Map<Integer, UiRect> moves = ContainerUiLayoutSolver.solve(bounds, slots, forbidden, widgets);

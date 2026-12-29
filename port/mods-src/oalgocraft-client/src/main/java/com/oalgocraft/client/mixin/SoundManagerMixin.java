@@ -69,13 +69,20 @@ public abstract class SoundManagerMixin {
             ResourceManager manager,
             ProfilerFiller profiler,
             CallbackInfoReturnable<Object> cir) {
-        if (!SoundDefinitionsDiskCache.isEnabled() || manager == null) {
+        boolean cacheEnabled = SoundDefinitionsDiskCache.isEnabled();
+        boolean potatoMode = PotatoMode.isEnabled();
+        if ((!cacheEnabled && !potatoMode) || manager == null) {
             return;
         }
         try {
-            PackFingerprint fp = PackFingerprint.forResourceManager(manager);
-            Path cacheDir = PackFingerprint.resolveCacheDir();
-            List<SoundDefinitionsDiskCache.CachedRegistration> cached = SoundDefinitionsDiskCache.load(cacheDir, fp);
+            PackFingerprint fp = null;
+            Path cacheDir = null;
+            List<SoundDefinitionsDiskCache.CachedRegistration> cached = null;
+            if (cacheEnabled) {
+                fp = PackFingerprint.forResourceManager(manager);
+                cacheDir = PackFingerprint.resolveCacheDir();
+                cached = SoundDefinitionsDiskCache.load(cacheDir, fp);
+            }
 
             Object preparations = oalgo$newPreparations();
             SoundManagerPreparationsInvoker invoker = (SoundManagerPreparationsInvoker) preparations;
@@ -84,7 +91,6 @@ public abstract class SoundManagerMixin {
                 invoker.oalgo$listResources(manager);
             }
 
-            boolean potatoMode = PotatoMode.isEnabled();
             if (cached != null) {
                 try (Zone ignored = profiler.zone("oalgo_sound_cache_replay")) {
                     for (int i = 0, n = cached.size(); i < n; i++) {
@@ -98,38 +104,49 @@ public abstract class SoundManagerMixin {
                 return;
             }
 
-            // Cache miss: parse sounds.json identically to vanilla and record entries for disk cache
-            List<SoundDefinitionsDiskCache.CachedRegistration> recorded = new ArrayList<>(2048);
-            boolean cacheEligible = true;
+            // Cache miss (or cache disabled in Potato Mode): parse sounds.json identically to vanilla
+            boolean cacheEligible = cacheEnabled;
+            List<SoundDefinitionsDiskCache.CachedRegistration> recorded =
+                    cacheEligible ? new ArrayList<>(2048) : null;
             for (String namespace : manager.getNamespaces()) {
                 try (Zone ignored = profiler.zone(namespace)) {
                     for (Resource resource : manager.getResourceStack(Identifier.fromNamespaceAndPath(namespace, "sounds.json"))) {
                         profiler.push(resource.sourcePackId());
                         try (Reader reader = resource.openAsReader()) {
                             profiler.push("parse");
-                            Map<String, SoundEventRegistration> map = GsonHelper.fromJson(GSON, reader, SOUND_EVENT_REGISTRATION_TYPE);
-                            profiler.popPush("register");
-                            if (map != null) {
-                                for (Map.Entry<String, SoundEventRegistration> entry : map.entrySet()) {
-                                    Identifier eventLoc = Identifier.fromNamespaceAndPath(namespace, entry.getKey());
-                                    SoundEventRegistration reg = entry.getValue();
-                                    invoker.oalgo$handleRegistration(
-                                            eventLoc,
-                                            potatoMode ? SoundDefinitionsAdapter.withoutPreload(reg) : reg);
-                                    if (cacheEligible) {
-                                        SoundDefinitionsDiskCache.CachedRegistration adapted =
-                                                SoundDefinitionsAdapter.fromRegistration(eventLoc, reg);
-                                        if (adapted == null) {
-                                            cacheEligible = false;
-                                        } else {
-                                            recorded.add(adapted);
+                            try {
+                                Map<String, SoundEventRegistration> map = GsonHelper.fromJson(GSON, reader, SOUND_EVENT_REGISTRATION_TYPE);
+                                profiler.popPush("register");
+                                if (map != null) {
+                                    for (Map.Entry<String, SoundEventRegistration> entry : map.entrySet()) {
+                                        SoundEventRegistration reg = entry.getValue();
+                                        if (reg == null) {
+                                            continue;
+                                        }
+                                        Identifier eventLoc = Identifier.fromNamespaceAndPath(namespace, entry.getKey());
+                                        invoker.oalgo$handleRegistration(
+                                                eventLoc,
+                                                potatoMode ? SoundDefinitionsAdapter.withoutPreload(reg) : reg);
+                                        if (cacheEligible) {
+                                            SoundDefinitionsDiskCache.CachedRegistration adapted =
+                                                    SoundDefinitionsAdapter.fromRegistration(eventLoc, reg);
+                                            if (adapted == null) {
+                                                cacheEligible = false;
+                                                recorded.clear();
+                                            } else {
+                                                recorded.add(adapted);
+                                            }
                                         }
                                     }
                                 }
+                            } finally {
+                                profiler.pop();
                             }
-                            profiler.pop();
                         } catch (IOException | RuntimeException ex) {
-                            cacheEligible = false;
+                            if (cacheEligible) {
+                                cacheEligible = false;
+                                recorded.clear();
+                            }
                             LOGGER.warn("Invalid {} in resourcepack: '{}'", "sounds.json", resource.sourcePackId(), ex);
                         } finally {
                             profiler.pop();
@@ -138,7 +155,7 @@ public abstract class SoundManagerMixin {
                 }
             }
 
-            if (cacheEligible) {
+            if (cacheEligible && !recorded.isEmpty()) {
                 SoundDefinitionsDiskCache.save(cacheDir, fp, recorded);
             }
             cir.setReturnValue(preparations);

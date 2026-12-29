@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLConnection;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardCopyOption;
@@ -85,8 +86,23 @@ final class VoskNatives {
                 URLConnection conn = resourceUrl.openConnection();
                 long expectedSize = conn.getContentLengthLong();
                 if (needsExtract(target, expectedSize)) {
-                    try (InputStream in = conn.getInputStream()) {
-                        Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+                    Path tmp = dir.resolve(name + ".tmp." + ProcessHandle.current().pid() + "." + Thread.currentThread().threadId());
+                    try {
+                        try (InputStream in = conn.getInputStream()) {
+                            Files.copy(in, tmp, StandardCopyOption.REPLACE_EXISTING);
+                        }
+                        try {
+                            Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                        } catch (AtomicMoveNotSupportedException ignored) {
+                            Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+                        }
+                        tmp = null;
+                    } finally {
+                        if (tmp != null) {
+                            try {
+                                Files.deleteIfExists(tmp);
+                            } catch (IOException ignored) {}
+                        }
                     }
                 }
             }

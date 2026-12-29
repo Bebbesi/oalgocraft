@@ -143,7 +143,12 @@ public final class AdAstraHud {
             graphics.pose().pushMatrix();
             graphics.pose().translate(graphics.guiWidth() / 2F, middle);
             graphics.pose().scale(4);
-            graphics.centeredText(font, String.valueOf(Mth.ceil(launchTicks / 20F)), 0, -10, RED);
+            int seconds = Mth.ceil(launchTicks / 20F);
+            if (seconds != lastLaunchSeconds) {
+                lastLaunchSeconds = seconds;
+                lastLaunchSecondsText = Integer.toString(seconds);
+            }
+            graphics.centeredText(font, lastLaunchSecondsText, 0, -10, RED);
             graphics.pose().popMatrix();
         }
         // The rocket climbs along the bar until it leaves the atmosphere.
@@ -162,11 +167,19 @@ public final class AdAstraHud {
         graphics.pose().scale(1.4F);
         // The hint to slow down appears when the lander falls fast.
         float alpha = Math.clamp(-0.4F - (float) lander.getDeltaMovement().y(), 0F, 1F);
-        Component hint = Component.translatable("message.ad_astra.lander.onboard",
-                minecraft.options.keyJump.getTranslatedKeyMessage().getString().toUpperCase(Locale.ROOT));
-        graphics.centeredText(minecraft.font, hint, 0, 60, ARGB.color(alpha, RED));
+        Component keyMsg = minecraft.options.keyJump.getTranslatedKeyMessage();
+        if (keyMsg != lastJumpKeyMsg || lastLanderHint == null) {
+            lastJumpKeyMsg = keyMsg;
+            lastLanderHint = Component.translatable("message.ad_astra.lander.onboard",
+                    keyMsg.getString().toUpperCase(Locale.ROOT));
+        }
+        graphics.centeredText(minecraft.font, lastLanderHint, 0, 60, ARGB.color(alpha, RED));
         int color = distance < 100 ? 0xFFFF5555 : distance < 300 ? 0xFFFFFF55 : 0xFF55FF55;
-        graphics.centeredText(minecraft.font, String.valueOf(distance), 0, 30, color);
+        if (distance != lastLanderDistance) {
+            lastLanderDistance = distance;
+            lastLanderDistanceText = Integer.toString(distance);
+        }
+        graphics.centeredText(minecraft.font, lastLanderDistanceText, 0, 30, color);
         graphics.pose().popMatrix();
     }
 
@@ -174,19 +187,24 @@ public final class AdAstraHud {
         return capacity <= 0 ? 0 : Math.clamp((double) amount / capacity, 0D, 1D);
     }
 
-    private static int lastPercentTenths = -1;
-    private static String lastPercentText = "0.0%";
+    private static final String[] PERCENT_CACHE = new String[1001];
+    private static int lastLaunchSeconds = Integer.MIN_VALUE;
+    private static String lastLaunchSecondsText = "0";
+    private static Component lastJumpKeyMsg;
+    private static Component lastLanderHint;
+    private static int lastLanderDistance = Integer.MIN_VALUE;
+    private static String lastLanderDistanceText = "0";
 
-    private static String percent(double ratio) {
-        int tenths = (int) Math.round(ratio * 1000.0D);
-        if (tenths == lastPercentTenths) {
-            return lastPercentText;
+    static String percent(double ratio) {
+        int tenths = Math.clamp((int) Math.round(ratio * 1000.0D), 0, 1000);
+        String cached = PERCENT_CACHE[tenths];
+        if (cached != null) {
+            return cached;
         }
         int whole = tenths / 10;
-        int frac = Math.abs(tenths % 10);
+        int frac = tenths % 10;
         String formatted = whole + "." + frac + "%";
-        lastPercentTenths = tenths;
-        lastPercentText = formatted;
+        PERCENT_CACHE[tenths] = formatted;
         return formatted;
     }
 

@@ -2,11 +2,21 @@ package com.oalgocraft.client.nametag;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.oalgocraft.client.util.PotatoMode;
+import java.io.InputStream;
+import java.lang.classfile.ClassFile;
+import java.lang.classfile.ClassModel;
+import java.lang.classfile.MethodModel;
+import java.lang.classfile.instruction.InvokeInstruction;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.attribute.FileTime;
+import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -103,5 +113,60 @@ class NameTagHudConfigTest {
         assertEquals(0.30f, NameTagTweakConfig.plateOpacity, 0.001f);
         assertEquals(1.50f, NameTagTweakConfig.scale, 0.001f);
         assertTrue(NameTagTweakConfig.showInMenu);
+
+        // Verify atomic save leaves zero temporary sibling files
+        NameTagTweakConfig.save();
+        try (Stream<Path> files = Files.list(tempDir)) {
+            assertTrue(files.noneMatch(p -> p.getFileName().toString().contains(".tmp.")),
+                    "Atomic save must not leave temporary files behind");
+        }
+    }
+
+    @Test
+    void maybeReloadDetectsExternalModificationInTestDir() throws Exception {
+        NameTagTweakConfig.setConfigDirForTest(tempDir);
+        NameTagTweakConfig.uiTheme = UiTheme.VRCHAT;
+        NameTagTweakConfig.save();
+
+        Path cfg = tempDir.resolve("oalgo-nametag-tweak.properties");
+        Files.writeString(cfg, "# Opacit\u00e0 UTF-8\nuiTheme=sakura\nscale=1.10\n", StandardCharsets.UTF_8);
+        Files.setLastModifiedTime(cfg, FileTime.fromMillis(Files.getLastModifiedTime(cfg).toMillis() + 5_000L));
+        NameTagTweakConfig.setConfigDirForTest(tempDir);
+        NameTagTweakConfig.maybeReload();
+
+        assertEquals(UiTheme.SAKURA, NameTagTweakConfig.uiTheme);
+        assertEquals(1.10f, NameTagTweakConfig.scale, 0.001f);
+    }
+
+    @Test
+    void voiceChatPillOffsetRespectsPotatoModeAndVrcIconHelperLocksFrameZero() throws Exception {
+        try {
+            PotatoMode.setEnabledForTest(true);
+            assertEquals(VrcIconHelper.currentTalkSprite(), VrcIconHelper.currentTalkSprite());
+            assertTrue(VrcIconHelper.currentTalkSprite().getPath().endsWith("_0"),
+                    "Potato Mode must lock voice talk icon to static frame 0");
+            assertNotNull(VrcIconHelper.currentSelfVoiceSprite(true));
+        } finally {
+            PotatoMode.resetForTest();
+        }
+
+        String classRes = "/com/oalgocraft/client/mixin/VoiceChatRenderEventsMixin.class";
+        byte[] bytes;
+        try (InputStream in = getClass().getResourceAsStream(classRes)) {
+            assertNotNull(in, "Missing compiled mixin class: " + classRes);
+            bytes = in.readAllBytes();
+        }
+        ClassModel cm = ClassFile.of().parse(bytes);
+        MethodModel offsetMethod = cm.methods().stream()
+                .filter(m -> m.methodName().stringValue().equals("oalgo$offsetVoiceIconForPill"))
+                .findFirst()
+                .orElseThrow();
+        List<String> calls = offsetMethod.code().orElseThrow().elementList().stream()
+                .filter(InvokeInstruction.class::isInstance)
+                .map(InvokeInstruction.class::cast)
+                .map(inv -> inv.owner().asInternalName() + "." + inv.name().stringValue())
+                .toList();
+        assertTrue(calls.contains("com/oalgocraft/client/util/PotatoMode.isEnabled"),
+                "VoiceChatRenderEventsMixin.oalgo$offsetVoiceIconForPill must gate pill offset on !PotatoMode.isEnabled(): " + calls);
     }
 }
