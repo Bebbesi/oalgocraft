@@ -4,7 +4,9 @@ import com.oalgocraft.client.adastra.AdAstraTooltips;
 import com.oalgocraft.client.cache.LanguageDiskCache;
 import com.oalgocraft.client.cache.PackFingerprint;
 import com.oalgocraft.client.cache.SoundDefinitionsAdapter;
+import com.oalgocraft.client.ctl.MemoryCensus;
 import com.oalgocraft.client.jei.JeiAsyncPacer;
+import com.oalgocraft.client.render.PotatoSpriteOptimizer;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -192,5 +194,82 @@ final class PotatoModeTest {
         }
         assertTrue(potatoIdx >= 0 && fpIdx > potatoIdx,
                 "SoundManagerMixin must check PotatoMode.isEnabled() before PackFingerprint.forResourceManager");
+    }
+
+    @Test
+    void potatoSpriteOptimizerCapsHdSpritesPreservingAspectRatio() {
+        assertNull(PotatoSpriteOptimizer.computeCappedSize(16, 16, 32));
+        assertNull(PotatoSpriteOptimizer.computeCappedSize(32, 32, 32));
+        assertNull(PotatoSpriteOptimizer.computeCappedSize(16, 32, 32));
+        assertNull(PotatoSpriteOptimizer.computeCappedSize(64, 64, 0));
+        assertNull(PotatoSpriteOptimizer.computeCappedSize(0, 64, 32));
+
+        assertArrayEquals(new int[] {32, 32}, PotatoSpriteOptimizer.computeCappedSize(2048, 2048, 32));
+        assertArrayEquals(new int[] {32, 32}, PotatoSpriteOptimizer.computeCappedSize(512, 512, 32));
+        assertArrayEquals(new int[] {32, 32}, PotatoSpriteOptimizer.computeCappedSize(64, 64, 32));
+        assertArrayEquals(new int[] {32, 16}, PotatoSpriteOptimizer.computeCappedSize(128, 64, 32));
+        assertArrayEquals(new int[] {16, 32}, PotatoSpriteOptimizer.computeCappedSize(64, 128, 32));
+        assertArrayEquals(new int[] {32, 1}, PotatoSpriteOptimizer.computeCappedSize(256, 1, 32));
+    }
+
+    @Test
+    void potatoSpriteOptimizerTargetsOnlyBlocksItemsAndParticlesSafely() {
+        Identifier blocks = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
+        Identifier items = Identifier.withDefaultNamespace("textures/atlas/items.png");
+        Identifier particles = Identifier.withDefaultNamespace("textures/atlas/particles.png");
+        Identifier gui = Identifier.withDefaultNamespace("textures/atlas/gui.png");
+
+        assertTrue(PotatoSpriteOptimizer.shouldCapAtlasSprites(blocks));
+        assertTrue(PotatoSpriteOptimizer.shouldCapAtlasSprites(items));
+        assertFalse(PotatoSpriteOptimizer.shouldCapAtlasSprites(gui));
+        assertFalse(PotatoSpriteOptimizer.shouldCapAtlasSprites(particles));
+
+        PotatoMode.setEnabledForTest(false);
+        assertFalse(PotatoSpriteOptimizer.shouldFreezeAnimations());
+        assertFalse(PotatoSpriteOptimizer.shouldStubParticles(particles));
+
+        PotatoMode.setEnabledForTest(true);
+        assertTrue(PotatoSpriteOptimizer.shouldFreezeAnimations());
+        assertTrue(PotatoSpriteOptimizer.shouldStubParticles(particles));
+        assertFalse(PotatoSpriteOptimizer.shouldStubParticles(blocks));
+        assertFalse(PotatoSpriteOptimizer.shouldStubParticles(gui));
+    }
+
+    @Test
+    void memoryCensusReportsJvmMemoryPools() {
+        var jvm = MemoryCensus.collectJvmMetrics();
+        assertTrue(jvm.has("memoryPools"), "MemoryCensus should include per-pool JVM telemetry");
+        var pools = jvm.getAsJsonArray("memoryPools");
+        assertFalse(pools.isEmpty(), "Expected at least one JVM MemoryPoolMXBean entry");
+        var first = pools.get(0).getAsJsonObject();
+        assertTrue(first.has("name"));
+        assertTrue(first.has("type"));
+        assertTrue(first.has("usedMiB"));
+        assertTrue(first.has("committedMiB"));
+    }
+
+    @Test
+    void potatoVeilBloomMixinIsPseudoAndPluginGated() throws Exception {
+        String classRes = "/com/oalgocraft/client/mixin/PotatoVeilBloomMixin.class";
+        byte[] bytes;
+        try (var in = getClass().getResourceAsStream(classRes)) {
+            assertNotNull(in, "Missing compiled PotatoVeilBloomMixin class");
+            bytes = in.readAllBytes();
+        }
+        var cm = java.lang.classfile.ClassFile.of().parse(bytes);
+        boolean hasPseudo = cm.findAttribute(java.lang.classfile.Attributes.runtimeInvisibleAnnotations())
+                .map(attr -> attr.annotations().stream()
+                        .anyMatch(a -> a.className().stringValue().equals("Lorg/spongepowered/asm/mixin/Pseudo;")))
+                .orElse(false)
+                || cm.findAttribute(java.lang.classfile.Attributes.runtimeVisibleAnnotations())
+                .map(attr -> attr.annotations().stream()
+                        .anyMatch(a -> a.className().stringValue().equals("Lorg/spongepowered/asm/mixin/Pseudo;")))
+                .orElse(false);
+        assertTrue(hasPseudo, "PotatoVeilBloomMixin must be annotated @Pseudo");
+
+        var plugin = new com.oalgocraft.client.mixin.OalgoClientMixinPlugin();
+        assertFalse(plugin.shouldApplyMixin(
+                "com.example.absent.VeilBloomRenderer",
+                "com.oalgocraft.client.mixin.PotatoVeilBloomMixin"));
     }
 }

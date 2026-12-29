@@ -94,7 +94,9 @@
     "ScreenVrcOverlayMixin",
     "LivingEntityRendererSelfNameMixin",
     "CpmVBuffersMixin",
-    "VeilGpuShaderSourceMixin"
+    "VeilGpuShaderSourceMixin",
+    "PotatoParticleEngineMixin",
+    "PotatoVeilBloomMixin"
   ],
   "injectors": {
     "defaultRequire": 1
