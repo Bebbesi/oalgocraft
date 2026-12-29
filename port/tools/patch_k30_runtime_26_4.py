@@ -45,6 +45,20 @@ Encodes all 7 verified K30 live-QA runtime fixes across the 20 K30 suites:
   9. JustDireThings-Suite-26.4.jar GUI Text Alpha (delegated to `patch_swarm_v24_gui_text_alpha_26_4`):
      - Fixes 24-bit RGB (alpha=0) GUI text calls in `JustDireThings-Suite-26.4.jar`
        (23 calls across 10 classes) that otherwise render invisible in MC 26.4.
+  10. SecurityCraft-26.4.jar (ASM `COMPUTE_MAXS` ONLY):
+     - Patches `net/geforcemods/securitycraft/misc/Tips.isOutdated()Z` to
+       `ICONST_0; IRETURN` (`return false;`), fixing the fatal login NPE when
+       `VersionChecker.getResult(IModInfo)` returns `null`.
+  11. AE2-Suite-26.4.jar (`rechiseledae` animated Fusion textures):
+     - Adds explicit `"width"`/`"height"` inside `"animation"` for the 4 non-square
+       animated Fusion `fluix_block_{bricks,connecting,crushed,enchanted}.png.mcmeta`
+       files (`64x16`, `80x16`, `80x16`, `128x96`) so `SpriteResourceLoader` loads
+       them cleanly without errors.
+  12. ImmersiveEngineering-Suite-26.4.jar & JustDireThings-Suite-26.4.jar (client models/blockstates):
+     - Self-maps `map_Kd` `.mtl` textures inside all 9 `immersivecooking`
+       `neoforge:obj` models (`cookpot*`/`food_fermenter*`/`slicer*`) and adds
+       10 `assets/immersivecooking/blockstates/*_fluid_block.json` blockstates.
+     - Maps `"missing"` texture in `justdirethings` `models/block/{energytransmitter,experienceholder,itemcollector}.json`.
 
 Invariants enforced:
   - Strict `--check` (read-only, exit 0 iff all fixes present) and idempotent `--apply`.
@@ -64,6 +78,7 @@ import argparse
 from collections import Counter
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -107,7 +122,37 @@ JDT_SAFEGET_CLASSES: frozenset[str] = frozenset(
     }
 )
 JDTE_COMMANDS_CLASS = "com/jdte/common/commands/JDTECommands.class"
+SC_TIPS_CLASS = "net/geforcemods/securitycraft/misc/Tips.class"
 AE2_SOUL_HOUSING_RECIPE = "data/megacells/recipe/cells/mega_soul_cell_housing.json"
+
+# AE2-Suite rechiseledae non-square 2-frame Fusion animated sprites requiring explicit frame dims.
+RECHISELEDAE_ANIM_DIMS: dict[str, tuple[int, int]] = {
+    "assets/rechiseledae/textures/block/fluix_block_bricks.png.mcmeta": (64, 16),
+    "assets/rechiseledae/textures/block/fluix_block_connecting.png.mcmeta": (80, 16),
+    "assets/rechiseledae/textures/block/fluix_block_crushed.png.mcmeta": (80, 16),
+    "assets/rechiseledae/textures/block/fluix_block_enchanted.png.mcmeta": (128, 96),
+}
+
+# ImmersiveEngineering-Suite immersivecooking fluid blocks missing blockstate JSONs.
+IMMERSIVECOOKING_FLUID_BLOCKS: tuple[str, ...] = (
+    "apple_juice_fluid_block",
+    "honey_fluid_block",
+    "red_grapejuice_fluid_block",
+    "red_jungle_grapejuice_fluid_block",
+    "red_savanna_grapejuice_fluid_block",
+    "red_taiga_grapejuice_fluid_block",
+    "white_grapejuice_fluid_block",
+    "white_jungle_grapejuice_fluid_block",
+    "white_savanna_grapejuice_fluid_block",
+    "white_taiga_grapejuice_fluid_block",
+)
+
+# JustDireThings-Suite block models referencing #missing.
+JDT_MISSING_TEXTURE_MODELS: dict[str, str] = {
+    "assets/justdirethings/models/block/energytransmitter.json": "justdirethings:block/energytransmitter",
+    "assets/justdirethings/models/block/experienceholder.json": "justdirethings:block/experienceholder",
+    "assets/justdirethings/models/block/itemcollector.json": "justdirethings:block/itemcollector",
+}
 
 BRIGADIER_MARKER = b"com/mojang/brigadier/arguments/"
 
@@ -376,7 +421,31 @@ public final class K30RuntimeAsmPatcher {
                 }
             }
 
-            // 3. 6-Factory Brigadier -> MC 26.4 SerializableArgument rewrite
+            // 3. SecurityCraft Tips.isOutdated()Z -> return false;
+            if (flags.contains("sc_tips_isoutdated")) {
+                for (MethodNode m : cn.methods) {
+                    if (!"isOutdated".equals(m.name) || !"()Z".equals(m.desc)) continue;
+                    List<AbstractInsnNode> real = new ArrayList<>();
+                    for (AbstractInsnNode insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                        if (!(insn instanceof LabelNode || insn instanceof LineNumberNode || insn instanceof FrameNode)) {
+                            real.add(insn);
+                        }
+                    }
+                    boolean alreadyPatched = real.size() == 2
+                        && real.get(0).getOpcode() == Opcodes.ICONST_0
+                        && real.get(1).getOpcode() == Opcodes.IRETURN;
+                    if (!alreadyPatched) {
+                        m.instructions.clear();
+                        if (m.tryCatchBlocks != null) m.tryCatchBlocks.clear();
+                        if (m.localVariables != null) m.localVariables.clear();
+                        m.instructions.add(new InsnNode(Opcodes.ICONST_0));
+                        m.instructions.add(new InsnNode(Opcodes.IRETURN));
+                        changes.add("sc_tips_isoutdated:1");
+                    }
+                }
+            }
+
+            // 4. 6-Factory Brigadier -> MC 26.4 SerializableArgument rewrite
             if (flags.contains("brigadier")) {
                 int brigFixed = 0;
                 for (MethodNode m : cn.methods) {
@@ -527,7 +596,8 @@ def _check_or_patch_ae2_soul_housing(
 ) -> tuple[dict[str, bytes], list[str]]:
     replacements: dict[str, bytes] = {}
     notes: list[str] = []
-    if AE2_SOUL_HOUSING_RECIPE in zf.namelist():
+    names = set(zf.namelist())
+    if AE2_SOUL_HOUSING_RECIPE in names:
         obj = json.loads(zf.read(AE2_SOUL_HOUSING_RECIPE).decode("utf-8-sig"))
         inp = obj.get("inputFluid")
         if isinstance(inp, dict) and "fluid" in inp and "ingredient" not in inp:
@@ -537,6 +607,136 @@ def _check_or_patch_ae2_soul_housing(
                 json.dumps(obj, indent=2, ensure_ascii=False) + "\n"
             ).encode("utf-8")
             notes.append("ae2_mega_soul_cell_housing_ingredient")
+    # Fix rechiseledae non-square animated Fusion .png.mcmeta frame dimensions
+    anim_fixed = 0
+    for mcmeta_path, (width, height) in RECHISELEDAE_ANIM_DIMS.items():
+        if mcmeta_path not in names:
+            continue
+        obj = json.loads(zf.read(mcmeta_path).decode("utf-8-sig"))
+        anim = obj.get("animation")
+        if isinstance(anim, dict) and (anim.get("width") != width or anim.get("height") != height):
+            anim["width"] = width
+            anim["height"] = height
+            replacements[mcmeta_path] = (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+            anim_fixed += 1
+    if anim_fixed:
+        notes.append(f"rechiseledae_anim_dims({anim_fixed})")
+    return replacements, notes
+
+
+def _parse_obj_mtl_textures(zf: zipfile.ZipFile, names: set[str], obj_ref: str) -> list[str]:
+    """Resolve an OBJ resource reference (ns:models/...) to its non-variable map_Kd textures."""
+    if ":" in obj_ref:
+        ns, rel = obj_ref.split(":", 1)
+    else:
+        ns, rel = "minecraft", obj_ref
+    obj_path = f"assets/{ns}/{rel}"
+    if obj_path not in names:
+        return []
+    obj_txt = zf.read(obj_path).decode("utf-8-sig", errors="replace")
+    obj_dir = obj_path.rsplit("/", 1)[0]
+    textures: list[str] = []
+    seen: set[str] = set()
+    for mtl_name in re.findall(r"^\s*mtllib\s+(\S+)", obj_txt, re.M):
+        mtl_path = f"{obj_dir}/{mtl_name.strip()}"
+        if mtl_path not in names:
+            continue
+        mtl_txt = zf.read(mtl_path).decode("utf-8-sig", errors="replace")
+        for tex in re.findall(r"^\s*map_Kd\s+(\S+)", mtl_txt, re.M):
+            t = tex.strip()
+            if not t or t.startswith("#"):
+                continue
+            if t not in seen:
+                seen.add(t)
+                textures.append(t)
+    return textures
+
+
+def _patch_obj_model_node(node: object, zf: zipfile.ZipFile, names: set[str]) -> bool:
+    """Recursively self-map map_Kd textures on every neoforge:obj node in a model JSON."""
+    if not isinstance(node, dict):
+        return False
+    dirty = False
+    if node.get("loader") == "neoforge:obj" and isinstance(node.get("model"), str):
+        model_ref = node["model"]
+        if model_ref.startswith("immersivecooking:"):
+            mtl_textures = _parse_obj_mtl_textures(zf, names, model_ref)
+            if mtl_textures:
+                tex_dict = node.get("textures")
+                if not isinstance(tex_dict, dict):
+                    tex_dict = {}
+                    node["textures"] = tex_dict
+                    dirty = True
+                for tex in mtl_textures:
+                    if tex_dict.get(tex) != tex:
+                        tex_dict[tex] = tex
+                        dirty = True
+                if "particle" not in tex_dict:
+                    tex_dict["particle"] = mtl_textures[0]
+                    dirty = True
+    for val in node.values():
+        if isinstance(val, dict):
+            if _patch_obj_model_node(val, zf, names):
+                dirty = True
+        elif isinstance(val, list):
+            for item in val:
+                if _patch_obj_model_node(item, zf, names):
+                    dirty = True
+    return dirty
+
+
+def _check_or_patch_ie_immersivecooking_assets(
+    zf: zipfile.ZipFile,
+) -> tuple[dict[str, bytes], list[str]]:
+    """Fix immersivecooking neoforge:obj MTL texture mappings & missing fluid blockstates."""
+    replacements: dict[str, bytes] = {}
+    notes: list[str] = []
+    names = set(zf.namelist())
+    if "uk/akkiserver/immersivecooking/ImmersiveCooking.class" not in names:
+        return replacements, notes
+
+    obj_models_fixed = 0
+    for name in sorted(names):
+        if not (name.startswith("assets/immersivecooking/models/") and name.endswith(".json")):
+            continue
+        obj = json.loads(zf.read(name).decode("utf-8-sig"))
+        if _patch_obj_model_node(obj, zf, names):
+            replacements[name] = (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+            obj_models_fixed += 1
+    if obj_models_fixed:
+        notes.append(f"immersivecooking_obj_textures({obj_models_fixed})")
+
+    fluid_bs_added = 0
+    water_bs = (json.dumps({"variants": {"": {"model": "minecraft:block/water"}}}, indent=2) + "\n").encode("utf-8")
+    for block_name in IMMERSIVECOOKING_FLUID_BLOCKS:
+        bs_path = f"assets/immersivecooking/blockstates/{block_name}.json"
+        if bs_path not in names:
+            replacements[bs_path] = water_bs
+            fluid_bs_added += 1
+    if fluid_bs_added:
+        notes.append(f"immersivecooking_fluid_blockstates({fluid_bs_added})")
+    return replacements, notes
+
+
+def _check_or_patch_jdt_missing_textures(
+    zf: zipfile.ZipFile,
+) -> tuple[dict[str, bytes], list[str]]:
+    """Map #missing texture in 3 JustDireThings block models to eliminate ModelManager WARNs."""
+    replacements: dict[str, bytes] = {}
+    notes: list[str] = []
+    names = set(zf.namelist())
+    fixed = 0
+    for model_path, tex_ref in JDT_MISSING_TEXTURE_MODELS.items():
+        if model_path not in names:
+            continue
+        obj = json.loads(zf.read(model_path).decode("utf-8-sig"))
+        tex = obj.get("textures")
+        if isinstance(tex, dict) and tex.get("missing") != tex_ref:
+            tex["missing"] = tex_ref
+            replacements[model_path] = (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
+            fixed += 1
+    if fixed:
+        notes.append(f"jdt_missing_textures({fixed})")
     return replacements, notes
 
 
@@ -840,6 +1040,14 @@ def process_targets(targets: list[Path], apply_mode: bool, asm_dir: str | None =
                 ic_issues = _check_immersivecooking_runtime(zf)
                 for iss in ic_issues:
                     hard_errors.append(f"{jname}: {iss}")
+                rep, notes = _check_or_patch_ie_immersivecooking_assets(zf)
+                per_jar_replacements[jar_path].update(rep)
+                per_jar_notes[jar_path].extend(notes)
+
+            if jname == "JustDireThings-Suite-26.4.jar":
+                rep, notes = _check_or_patch_jdt_missing_textures(zf)
+                per_jar_replacements[jar_path].update(rep)
+                per_jar_notes[jar_path].extend(notes)
 
             ebs_rep, ebs_notes = _check_or_patch_ebs_classes(jname, zf)
             per_jar_replacements[jar_path].update(ebs_rep)
@@ -862,6 +1070,8 @@ def process_targets(targets: list[Path], apply_mode: bool, asm_dir: str | None =
                     flags.append("safeget")
                 if jname == "JustDireThings-Suite-26.4.jar" and name == JDTE_COMMANDS_CLASS:
                     flags.append("jdte_requires")
+                if jname == "SecurityCraft-26.4.jar" and name == SC_TIPS_CLASS:
+                    flags.append("sc_tips_isoutdated")
 
                 if flags:
                     raw = per_jar_replacements[jar_path].get(name) or zf.read(name)
