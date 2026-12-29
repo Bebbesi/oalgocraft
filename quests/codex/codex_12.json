@@ -13488,6 +13488,2000 @@
      "icon": "minecraft:map"
     }
    ]
+  },
+  {
+   "slug": "w_celestech_0",
+   "title": "Workshop: CelesTech",
+   "title_it": "Officina: CelesTech",
+   "icon": "celestech:plasma_arc_furnace",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a12_w_celestech_0_entry",
+     "age": 12,
+     "title": "Workshop: CelesTech",
+     "title_it": "Officina: CelesTech",
+     "description": [
+      "Cosmic Age Codex: Workshop: CelesTech.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Cosmica: Officina: CelesTech.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a12_start"
+     ],
+     "icon": "celestech:plasma_arc_furnace",
+     "depth": -1
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_holotablet",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:holotablet",
+     "title": "Craft: Holotablet",
+     "title_it": "Crea: Olotablet",
+     "description": [
+      "Craft Holotablet.",
+      "Interactive CelesTech field guide and mission reference."
+     ],
+     "description_it": [
+      "Crea Olotablet.",
+      "Guida interattiva e manuale missioni di CelesTech."
+     ],
+     "depth": 1,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:holotablet",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a12_w_celestech_0_entry"
+     ],
+     "icon": "celestech:holotablet"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_wrench",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:wrench",
+     "title": "Craft: Wrench",
+     "title_it": "Crea: Chiave inglese",
+     "description": [
+      "Craft Wrench.",
+      "Configures CelesTech conduits, pipes, and machine faces."
+     ],
+     "description_it": [
+      "Crea Chiave inglese.",
+      "Configura condotti, tubature e facce delle macchine CelesTech."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:wrench",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_holotablet"
+     ],
+     "icon": "celestech:wrench"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_thermoelectric_generator",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:thermoelectric_generator",
+     "title": "Craft: Thermoelectric Generator",
+     "title_it": "Crea: Generatore termoelettrico",
+     "description": [
+      "Craft Thermoelectric Generator.",
+      "Starter cosmic generator supplying power to early machines."
+     ],
+     "description_it": [
+      "Crea Generatore termoelettrico.",
+      "Generatore iniziale per alimentare le prime macchine CelesTech."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:thermoelectric_generator",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_holotablet"
+     ],
+     "icon": "celestech:thermoelectric_generator"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_resonant_pulverizer",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:resonant_pulverizer",
+     "title": "Craft: Resonant Pulverizer",
+     "title_it": "Crea: Polverizzatore risonante",
+     "description": [
+      "Craft Resonant Pulverizer.",
+      "Crushes cosmic ores and slag into pure Stardust and mineral dusts."
+     ],
+     "description_it": [
+      "Crea Polverizzatore risonante.",
+      "Polverizza minerali cosmici e scorie in Polvere Stellare e polveri pure."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:resonant_pulverizer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_thermoelectric_generator"
+     ],
+     "icon": "celestech:resonant_pulverizer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_plasma_arc_furnace",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:plasma_arc_furnace",
+     "title": "Craft: Plasma Arc Furnace",
+     "title_it": "Crea: Forno ad arco al plasma",
+     "description": [
+      "Craft Plasma Arc Furnace.",
+      "High-temperature arc furnace smelting Solar Alloy and Containment Glass."
+     ],
+     "description_it": [
+      "Crea Forno ad arco al plasma.",
+      "Forno ad arco ad alta temperatura per Lega Solare e Vetro di Contenimento."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:plasma_arc_furnace",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_thermoelectric_generator"
+     ],
+     "icon": "celestech:plasma_arc_furnace"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_magnetic_rolling_mill",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:magnetic_rolling_mill",
+     "title": "Craft: Magnetic Rolling Mill",
+     "title_it": "Crea: Laminatoio magnetico",
+     "description": [
+      "Craft Magnetic Rolling Mill.",
+      "Rolls cosmic ingots into Degenerate, Solar Alloy, and Iridium plates."
+     ],
+     "description_it": [
+      "Crea Laminatoio magnetico.",
+      "Lamina i lingotti cosmici in piastre di Lega Solare, Materia Degenere e Iridio."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:magnetic_rolling_mill",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_plasma_arc_furnace"
+     ],
+     "icon": "celestech:magnetic_rolling_mill"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_structure_assembler",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:structure_assembler",
+     "title": "Craft: Structure Assembler",
+     "title_it": "Crea: Assemblatore di strutture",
+     "description": [
+      "Craft Structure Assembler.",
+      "Builds CelesTech multiblocks including the Stellar Fabricator and Rocket Shipyard."
+     ],
+     "description_it": [
+      "Crea Assemblatore di strutture.",
+      "Assembla i multiblocchi CelesTech come Fabbricatore Stellare e Cantiere Navale."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:structure_assembler",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_magnetic_rolling_mill"
+     ],
+     "icon": "celestech:structure_assembler"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_structure_loader",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:structure_loader",
+     "title": "Craft: Structure Loader",
+     "title_it": "Crea: Caricatore di strutture",
+     "description": [
+      "Craft Structure Loader.",
+      "Feeds bulk construction blocks automatically into Structure Assemblers."
+     ],
+     "description_it": [
+      "Crea Caricatore di strutture.",
+      "Fornisce automaticamente blocchi da costruzione agli Assemblatori di Strutture."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:structure_loader",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_structure_assembler"
+     ],
+     "icon": "celestech:structure_loader"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_copper_coil",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:copper_coil",
+     "title": "Craft: Copper Coil",
+     "title_it": "Crea: Bobina di rame",
+     "description": [
+      "Craft Copper Coil.",
+      "Electromagnetic winding crafted inside the Stellar Fabricator."
+     ],
+     "description_it": [
+      "Crea Bobina di rame.",
+      "Avvolgimento elettromagnetico prodotto nel Fabbricatore Stellare."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:copper_coil",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_structure_assembler"
+     ],
+     "icon": "celestech:copper_coil"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_basic_circuit",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:basic_circuit",
+     "title": "Craft: Basic Circuit",
+     "title_it": "Crea: Circuito base",
+     "description": [
+      "Craft Basic Circuit.",
+      "Core logic board powering CelesTech machines and orbital rockets."
+     ],
+     "description_it": [
+      "Crea Circuito base.",
+      "Scheda logica base per macchine CelesTech e razzi orbitali."
+     ],
+     "depth": 7,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:basic_circuit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_copper_coil"
+     ],
+     "icon": "celestech:basic_circuit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_containment_crystal",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:containment_crystal",
+     "title": "Craft: Containment Crystal",
+     "title_it": "Crea: Cristallo di contenimento",
+     "description": [
+      "Craft Containment Crystal.",
+      "Stabilizes high-energy plasma and containment vessels."
+     ],
+     "description_it": [
+      "Crea Cristallo di contenimento.",
+      "Stabilizza il plasma ad alta energia e i contenitori."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:containment_crystal",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_plasma_arc_furnace"
+     ],
+     "icon": "celestech:containment_crystal"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_copper_cable",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:copper_cable",
+     "title": "Craft: Copper Cable",
+     "title_it": "Crea: Cavo di rame",
+     "description": [
+      "Craft Copper Cable.",
+      "Tier-1 energy cable connecting early CelesTech power grids."
+     ],
+     "description_it": [
+      "Crea Cavo di rame.",
+      "Cavo energetico base per le prime reti CelesTech."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:copper_cable",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_thermoelectric_generator"
+     ],
+     "icon": "celestech:copper_cable"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_steel_cable",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:steel_cable",
+     "title": "Craft: Steel Cable",
+     "title_it": "Crea: Cavo d'acciaio",
+     "description": [
+      "Craft Steel Cable.",
+      "Reinforced steel cable for higher FE throughput."
+     ],
+     "description_it": [
+      "Crea Cavo d'acciaio.",
+      "Cavo in acciaio rinforzato per maggiore portata FE."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:steel_cable",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_copper_cable"
+     ],
+     "icon": "celestech:steel_cable"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_solar_alloy_cable",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:solar_alloy_cable",
+     "title": "Craft: Solar Alloy Cable",
+     "title_it": "Crea: Cavo in lega solare",
+     "description": [
+      "Craft Solar Alloy Cable.",
+      "High-capacity cable forged from Solar Alloy."
+     ],
+     "description_it": [
+      "Crea Cavo in lega solare.",
+      "Cavo ad alta capacità forgiato in Lega Solare."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:solar_alloy_cable",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_steel_cable"
+     ],
+     "icon": "celestech:solar_alloy_cable"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_superconductor_cable",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:superconductor_cable",
+     "title": "Craft: Superconductor Cable",
+     "title_it": "Crea: Cavo superconduttore",
+     "description": [
+      "Craft Superconductor Cable.",
+      "Lossless superconductor cable for cosmic-scale power grids."
+     ],
+     "description_it": [
+      "Crea Cavo superconduttore.",
+      "Cavo superconduttore senza perdite per reti cosmiche."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:superconductor_cable",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_solar_alloy_cable"
+     ],
+     "icon": "celestech:superconductor_cable"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_neutronium_cable",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:neutronium_cable",
+     "title": "Craft: Neutronium Cable",
+     "title_it": "Crea: Cavo di neutronio",
+     "description": [
+      "Craft Neutronium Cable.",
+      "Endgame cable carrying supernova-grade plasma power."
+     ],
+     "description_it": [
+      "Crea Cavo di neutronio.",
+      "Cavo endgame capace di trasportare energia da supernova."
+     ],
+     "depth": 7,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:neutronium_cable",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_superconductor_cable"
+     ],
+     "icon": "celestech:neutronium_cable"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_fluid_tank_1",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:fluid_tank_1",
+     "title": "Craft: Fluid Tank T1",
+     "title_it": "Crea: Serbatoio di liquidi T1",
+     "description": [
+      "Craft Fluid Tank T1.",
+      "Tier-1 cosmic fluid tank with containment glass walls."
+     ],
+     "description_it": [
+      "Crea Serbatoio di liquidi T1.",
+      "Serbatoio fluidi cosmici di livello 1 con vetro di contenimento."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:fluid_tank_1",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_containment_crystal"
+     ],
+     "icon": "celestech:fluid_tank_1"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_gas_tank_1",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:gas_tank_1",
+     "title": "Craft: Gas Tank T1",
+     "title_it": "Crea: Serbatoio di gas T1",
+     "description": [
+      "Craft Gas Tank T1.",
+      "Pressurized gas tank storing hydrogen, oxygen, and stellar gases."
+     ],
+     "description_it": [
+      "Crea Serbatoio di gas T1.",
+      "Serbatoio gas pressurizzato per idrogeno, ossigeno e gas stellari."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:gas_tank_1",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_fluid_tank_1"
+     ],
+     "icon": "celestech:gas_tank_1"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_charger",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:charger",
+     "title": "Craft: Charger",
+     "title_it": "Crea: Caricatore",
+     "description": [
+      "Craft Charger.",
+      "Charges CelesTech tablets, visors, and portable cells."
+     ],
+     "description_it": [
+      "Crea Caricatore.",
+      "Ricarica tablet, visori e celle portatili CelesTech."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:charger",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_basic_circuit"
+     ],
+     "icon": "celestech:charger"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_folding_solar_charger",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:folding_solar_charger",
+     "title": "Craft: Folding Solar Charger",
+     "title_it": "Crea: Caricatore solare pieghevole",
+     "description": [
+      "Craft Folding Solar Charger.",
+      "Portable solar charger for remote field expeditions."
+     ],
+     "description_it": [
+      "Crea Caricatore solare pieghevole.",
+      "Caricatore solare portatile per spedizioni sul campo."
+     ],
+     "depth": 9,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:folding_solar_charger",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_charger"
+     ],
+     "icon": "celestech:folding_solar_charger"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_battery_cell_1",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:battery_cell_1",
+     "title": "Craft: Battery Cell I",
+     "title_it": "Crea: Cella batteria I",
+     "description": [
+      "Craft Battery Cell I.",
+      "Compact portable energy cell for cosmic machinery."
+     ],
+     "description_it": [
+      "Crea Cella batteria I.",
+      "Cella energetica portatile per macchinari cosmici."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:battery_cell_1",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_basic_circuit"
+     ],
+     "icon": "celestech:battery_cell_1"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_water_pump",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:water_pump",
+     "title": "Craft: Water Pump",
+     "title_it": "Crea: Pompa dell'acqua",
+     "description": [
+      "Craft Water Pump.",
+      "Extracts water continuously for PEM Electrolyzers."
+     ],
+     "description_it": [
+      "Crea Pompa dell'acqua.",
+      "Estrae acqua in continuo per gli Elettrolizzatori PEM."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:water_pump",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_basic_circuit"
+     ],
+     "icon": "celestech:water_pump"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_pem_electrolyzer",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:pem_electrolyzer",
+     "title": "Craft: PEM Electrolyzer",
+     "title_it": "Crea: Elettrolizzatore PEM",
+     "description": [
+      "Craft PEM Electrolyzer.",
+      "Splits water into rocket-grade hydrogen and oxygen."
+     ],
+     "description_it": [
+      "Crea Elettrolizzatore PEM.",
+      "Scinde l'acqua in idrogeno e ossigeno per i propellenti."
+     ],
+     "depth": 9,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:pem_electrolyzer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_water_pump"
+     ],
+     "icon": "celestech:pem_electrolyzer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_cryogenizer",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:cryogenizer",
+     "title": "Craft: Cryogenizer",
+     "title_it": "Crea: Criogenizzatore",
+     "description": [
+      "Craft Cryogenizer.",
+      "Liquefies rocket fuels for orbital Shipyard launches."
+     ],
+     "description_it": [
+      "Crea Criogenizzatore.",
+      "Liquefa i propellenti per i lanci dal Cantiere Navale."
+     ],
+     "depth": 10,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:cryogenizer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_pem_electrolyzer"
+     ],
+     "icon": "celestech:cryogenizer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_air_intake",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:air_intake",
+     "title": "Craft: Air Intake",
+     "title_it": "Crea: Presa d'aria",
+     "description": [
+      "Craft Air Intake.",
+      "Draws atmospheric gases for centrifugal separation."
+     ],
+     "description_it": [
+      "Crea Presa d'aria.",
+      "Aspira gas atmosferici per la separazione centrifuga."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:air_intake",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_basic_circuit"
+     ],
+     "icon": "celestech:air_intake"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_gas_centrifuge",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:gas_centrifuge",
+     "title": "Craft: Gas Centrifuge",
+     "title_it": "Crea: Centrifuga a gas",
+     "description": [
+      "Craft Gas Centrifuge.",
+      "Separates rare industrial and stellar gas fractions."
+     ],
+     "description_it": [
+      "Crea Centrifuga a gas.",
+      "Separa frazioni rare di gas industriali e stellari."
+     ],
+     "depth": 9,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:gas_centrifuge",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_air_intake"
+     ],
+     "icon": "celestech:gas_centrifuge"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_bay_module",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:bay_module",
+     "title": "Craft: Bay Module",
+     "title_it": "Crea: Modulo di alloggiamento",
+     "description": [
+      "Craft Bay Module.",
+      "Modular rocket bay frame assembled for orbital missions."
+     ],
+     "description_it": [
+      "Crea Modulo di alloggiamento.",
+      "Modulo baia componibile per le missioni orbitali."
+     ],
+     "depth": 11,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:bay_module",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_cryogenizer"
+     ],
+     "icon": "celestech:bay_module"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_tracking_antenna",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:tracking_antenna",
+     "title": "Craft: Tracking Antenna",
+     "title_it": "Crea: Antenna di tracciamento",
+     "description": [
+      "Craft Tracking Antenna.",
+      "Tracks orbital rockets and locks onto deep-space telemetry."
+     ],
+     "description_it": [
+      "Crea Antenna di tracciamento.",
+      "Traccia i razzi orbitali e aggancia la telemetria spaziale."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:tracking_antenna",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_thermoelectric_generator"
+     ],
+     "icon": "celestech:tracking_antenna"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_telemetry_cartridge",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:telemetry_cartridge",
+     "title": "Craft: Telemetry Cartridge",
+     "title_it": "Crea: Cartuccia di telemetria",
+     "description": [
+      "Craft Telemetry Cartridge.",
+      "Records flight and orbital mission telemetry logs."
+     ],
+     "description_it": [
+      "Crea Cartuccia di telemetria.",
+      "Registra i dati di volo e telemetria delle missioni orbitali."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:telemetry_cartridge",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_tracking_antenna"
+     ],
+     "icon": "celestech:telemetry_cartridge"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_star_tablet",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:star_tablet",
+     "title": "Craft: Star Tablet",
+     "title_it": "Crea: Tablet stellare",
+     "description": [
+      "Craft Star Tablet.",
+      "Links to the Star Radar to browse and target nearby stars."
+     ],
+     "description_it": [
+      "Crea Tablet stellare.",
+      "Si collega al Radar Stellare per selezionare stelle bersaglio."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:star_tablet",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_basic_circuit"
+     ],
+     "icon": "celestech:star_tablet"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_mission_tablet",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:mission_tablet",
+     "title": "Craft: Mission Tablet",
+     "title_it": "Crea: Tablet di missione",
+     "description": [
+      "Craft Mission Tablet.",
+      "Monitors and dispatches automated orbital rocket missions."
+     ],
+     "description_it": [
+      "Crea Tablet di missione.",
+      "Monitora e avvia le missioni automatiche dei razzi orbitali."
+     ],
+     "depth": 9,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:mission_tablet",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_star_tablet"
+     ],
+     "icon": "celestech:mission_tablet"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_surveillance_beacon",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:surveillance_beacon",
+     "title": "Craft: Surveillance Beacon",
+     "title_it": "Crea: Faro di sorveglianza",
+     "description": [
+      "Craft Surveillance Beacon.",
+      "Marks planetary zones for orbital surveillance coverage."
+     ],
+     "description_it": [
+      "Crea Faro di sorveglianza.",
+      "Segnala aree planetarie per la copertura di sorveglianza orbitale."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:surveillance_beacon",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_tracking_antenna"
+     ],
+     "icon": "celestech:surveillance_beacon"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_detection_array",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:detection_array",
+     "title": "Craft: Detection Array",
+     "title_it": "Crea: Matrice di rilevamento",
+     "description": [
+      "Craft Detection Array.",
+      "Expands deep-space scanning range and precision."
+     ],
+     "description_it": [
+      "Crea Matrice di rilevamento.",
+      "Amplia raggio e precisione della scansione nello spazio profondo."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:detection_array",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_surveillance_beacon"
+     ],
+     "icon": "celestech:detection_array"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_surveillance_radar",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:surveillance_radar",
+     "title": "Craft: Surveillance Radar",
+     "title_it": "Crea: Radar di sorveglianza",
+     "description": [
+      "Craft Surveillance Radar.",
+      "Tier-2 orbital radar tracking minor bodies and threats."
+     ],
+     "description_it": [
+      "Crea Radar di sorveglianza.",
+      "Radar orbitale di livello 2 per corpi minori e minacce."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:surveillance_radar",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_detection_array"
+     ],
+     "icon": "celestech:surveillance_radar"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_combat_drone",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:combat_drone",
+     "title": "Craft: Combat Drone",
+     "title_it": "Crea: Drone da combattimento",
+     "description": [
+      "Craft Combat Drone.",
+      "Autonomous orbital defense drone launched from the Drone Hangar."
+     ],
+     "description_it": [
+      "Crea Drone da combattimento.",
+      "Drone difensivo autonomo lanciato dall'Hangar Droni."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:combat_drone",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_basic_circuit"
+     ],
+     "icon": "celestech:combat_drone"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_neural_visor",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:neural_visor",
+     "title": "Craft: Neural Visor",
+     "title_it": "Crea: Visore neurale",
+     "description": [
+      "Craft Neural Visor.",
+      "Entry-level neural HUD visor revealing CelesTech diagnostics."
+     ],
+     "description_it": [
+      "Crea Visore neurale.",
+      "Visore HUD neurale base che mostra la diagnostica CelesTech."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:neural_visor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_holotablet"
+     ],
+     "icon": "celestech:neural_visor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_advanced_neural_visor",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:advanced_neural_visor",
+     "title": "Craft: Advanced Neural Visor",
+     "title_it": "Crea: Visore neurale avanzato",
+     "description": [
+      "Craft Advanced Neural Visor.",
+      "Tier-2 visor expanding HUD telemetry and neural bandwidth."
+     ],
+     "description_it": [
+      "Crea Visore neurale avanzato.",
+      "Visore di livello 2 con telemetria e banda neurale ampliate."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:advanced_neural_visor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_neural_visor"
+     ],
+     "icon": "celestech:advanced_neural_visor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_hyperadvanced_neural_visor",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:hyperadvanced_neural_visor",
+     "title": "Craft: Hyperadvanced Neural Visor",
+     "title_it": "Crea: Visore neurale iperavanzato",
+     "description": [
+      "Craft Hyperadvanced Neural Visor.",
+      "Peak cosmic visor supporting full implant suites."
+     ],
+     "description_it": [
+      "Crea Visore neurale iperavanzato.",
+      "Visore cosmico supremo per l'intera suite di impianti."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:hyperadvanced_neural_visor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_advanced_neural_visor"
+     ],
+     "icon": "celestech:hyperadvanced_neural_visor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_implant_table",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:implant_table",
+     "title": "Craft: Implant Table",
+     "title_it": "Crea: Tavolo degli impianti",
+     "description": [
+      "Craft Implant Table.",
+      "Crafts Tier-1 cybernetic implants for the Surgery Chair."
+     ],
+     "description_it": [
+      "Crea Tavolo degli impianti.",
+      "Fabbrica impianti cibernetici di livello 1 per la Sedia Chirurgica."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:implant_table",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_basic_circuit"
+     ],
+     "icon": "celestech:implant_table"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_implant_table_2",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:implant_table_2",
+     "title": "Craft: Implant Table II",
+     "title_it": "Crea: Tavolo degli impianti II",
+     "description": [
+      "Craft Implant Table II.",
+      "Upgraded table forging Solar Alloy Tier-2 implants."
+     ],
+     "description_it": [
+      "Crea Tavolo degli impianti II.",
+      "Tavolo potenziato per impianti di livello 2 in Lega Solare."
+     ],
+     "depth": 9,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:implant_table_2",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_implant_table"
+     ],
+     "icon": "celestech:implant_table_2"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_implant_table_3",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:implant_table_3",
+     "title": "Craft: Implant Table III",
+     "title_it": "Crea: Tavolo degli impianti III",
+     "description": [
+      "Craft Implant Table III.",
+      "Forges Degenerate Matter Tier-3 cybernetic upgrades."
+     ],
+     "description_it": [
+      "Crea Tavolo degli impianti III.",
+      "Forgia potenziamenti cibernetici di livello 3 in Materia Degenere."
+     ],
+     "depth": 10,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:implant_table_3",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_implant_table_2"
+     ],
+     "icon": "celestech:implant_table_3"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_chip_bank",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:chip_bank",
+     "title": "Craft: Chip Bank",
+     "title_it": "Crea: Banca dei chip",
+     "description": [
+      "Craft Chip Bank.",
+      "Stores and organizes CelesTech machine upgrade chips."
+     ],
+     "description_it": [
+      "Crea Banca dei chip.",
+      "Archivia e organizza i chip di potenziamento CelesTech."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:chip_bank",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_basic_circuit"
+     ],
+     "icon": "celestech:chip_bank"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_security_console",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:security_console",
+     "title": "Craft: Security Console",
+     "title_it": "Crea: Console di sicurezza",
+     "description": [
+      "Craft Security Console.",
+      "Secures orbital facilities with Security Chips and Cores."
+     ],
+     "description_it": [
+      "Crea Console di sicurezza.",
+      "Protegge le strutture orbitali con Chip e Nuclei di Sicurezza."
+     ],
+     "depth": 9,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:security_console",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_chip_bank"
+     ],
+     "icon": "celestech:security_console"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_containment_cell_1",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:containment_cell_1",
+     "title": "Craft: Containment Cell I",
+     "title_it": "Crea: Cella di contenimento I",
+     "description": [
+      "Craft Containment Cell I.",
+      "Tier-1 containment vessel for harvested stellar materials."
+     ],
+     "description_it": [
+      "Crea Cella di contenimento I.",
+      "Cella di contenimento di livello 1 per materiali stellari."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:containment_cell_1",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_containment_crystal"
+     ],
+     "icon": "celestech:containment_cell_1"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_containment_cell_2",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:containment_cell_2",
+     "title": "Craft: Containment Cell II",
+     "title_it": "Crea: Cella di contenimento II",
+     "description": [
+      "Craft Containment Cell II.",
+      "Tier-2 Solar Alloy containment cell for hotter plasma."
+     ],
+     "description_it": [
+      "Crea Cella di contenimento II.",
+      "Cella di contenimento di livello 2 in Lega Solare."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:containment_cell_2",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_containment_cell_1"
+     ],
+     "icon": "celestech:containment_cell_2"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_containment_cell_3",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:containment_cell_3",
+     "title": "Craft: Containment Cell III",
+     "title_it": "Crea: Cella di contenimento III",
+     "description": [
+      "Craft Containment Cell III.",
+      "Tier-3 Degenerate Plate cell holding dense stellar cores."
+     ],
+     "description_it": [
+      "Crea Cella di contenimento III.",
+      "Cella di livello 3 in Piastre Degeneri per nuclei stellari densi."
+     ],
+     "depth": 7,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:containment_cell_3",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_containment_cell_2"
+     ],
+     "icon": "celestech:containment_cell_3"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_containment_cell_4",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:containment_cell_4",
+     "title": "Craft: Containment Cell IV",
+     "title_it": "Crea: Cella di contenimento IV",
+     "description": [
+      "Craft Containment Cell IV.",
+      "Tier-4 Iridium cell built for extreme supernova products."
+     ],
+     "description_it": [
+      "Crea Cella di contenimento IV.",
+      "Cella di livello 4 in Iridio per prodotti da supernova."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:containment_cell_4",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_containment_cell_3"
+     ],
+     "icon": "celestech:containment_cell_4"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_containment_cell_5",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:containment_cell_5",
+     "title": "Craft: Containment Cell V",
+     "title_it": "Crea: Cella di contenimento V",
+     "description": [
+      "Craft Containment Cell V.",
+      "Tier-5 Neutronium cell containing exotic cosmic matter."
+     ],
+     "description_it": [
+      "Crea Cella di contenimento V.",
+      "Cella di livello 5 in Neutronio per materia cosmica esotica."
+     ],
+     "depth": 9,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:containment_cell_5",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_containment_cell_4"
+     ],
+     "icon": "celestech:containment_cell_5"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_solar_alloy",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:solar_alloy",
+     "title": "Craft: Solar Alloy",
+     "title_it": "Crea: Lega solare",
+     "description": [
+      "Craft Solar Alloy.",
+      "Radiant cosmic alloy forged from Invar and Condensed Plasma."
+     ],
+     "description_it": [
+      "Crea Lega solare.",
+      "Lega cosmica radiante forgiata da Invar e Plasma Condensato."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:solar_alloy",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_plasma_arc_furnace"
+     ],
+     "icon": "celestech:solar_alloy"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_degenerate_plate",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:degenerate_plate",
+     "title": "Craft: Degenerate Plate",
+     "title_it": "Crea: Piastra degenere",
+     "description": [
+      "Craft Degenerate Plate.",
+      "Ultra-dense plate rolled from Degenerate Matter."
+     ],
+     "description_it": [
+      "Crea Piastra degenere.",
+      "Piastra ultradensa laminata da Materia Degenere."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:degenerate_plate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_magnetic_rolling_mill"
+     ],
+     "icon": "celestech:degenerate_plate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_iridium_alloy",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:iridium_alloy",
+     "title": "Craft: Iridium Alloy",
+     "title_it": "Crea: Lega d'iridio",
+     "description": [
+      "Craft Iridium Alloy.",
+      "Refractory alloy enduring supernova-chamber pressures."
+     ],
+     "description_it": [
+      "Crea Lega d'iridio.",
+      "Lega refrattaria capace di reggere la Camera Supernova."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:iridium_alloy",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_plasma_arc_furnace"
+     ],
+     "icon": "celestech:iridium_alloy"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_neutronium",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:neutronium",
+     "title": "Craft: Neutronium",
+     "title_it": "Crea: Neutronio",
+     "description": [
+      "Craft Neutronium.",
+      "Ultra-dense collapsed matter harvested from supernovae."
+     ],
+     "description_it": [
+      "Crea Neutronio.",
+      "Materia collassata ultradensa ottenuta dalle supernove."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:neutronium",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_iridium_alloy"
+     ],
+     "icon": "celestech:neutronium"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_superconductor",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:superconductor",
+     "title": "Craft: Superconductor",
+     "title_it": "Crea: Superconduttore",
+     "description": [
+      "Craft Superconductor.",
+      "Zero-resistance conductor enabling Quantum Circuits."
+     ],
+     "description_it": [
+      "Crea Superconduttore.",
+      "Conduttore a resistenza zero necessario per i Circuiti Quantici."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:superconductor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_neutronium"
+     ],
+     "icon": "celestech:superconductor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_quantum_circuit",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:quantum_circuit",
+     "title": "Craft: Quantum Circuit",
+     "title_it": "Crea: Circuito quantistico",
+     "description": [
+      "Craft Quantum Circuit.",
+      "Tier-5 quantum processor powering CelesTech endgame relics."
+     ],
+     "description_it": [
+      "Crea Circuito quantistico.",
+      "Processore quantico di livello 5 per le reliquie finali CelesTech."
+     ],
+     "depth": 7,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:quantum_circuit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_superconductor"
+     ],
+     "icon": "celestech:quantum_circuit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_singularity_cell",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:singularity_cell",
+     "title": "Craft: Singularity Cell",
+     "title_it": "Crea: Cella di singolarità",
+     "description": [
+      "Craft Singularity Cell.",
+      "Containment cell powered by Dark Matter and Gravitons."
+     ],
+     "description_it": [
+      "Crea Cella di singolarità.",
+      "Cella di contenimento alimentata da Materia Oscura e Gravitoni."
+     ],
+     "depth": 10,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:singularity_cell",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_containment_cell_5"
+     ],
+     "icon": "celestech:singularity_cell"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_celestech_quasar_crown",
+     "age": 12,
+     "ns": "celestech",
+     "item": "celestech:quasar_crown",
+     "title": "Craft: Quasar Crown",
+     "title_it": "Crea: Corona del quasar",
+     "description": [
+      "Craft Quasar Crown.",
+      "Crowning cosmic relic forged from Quantum Circuits and Penrose power."
+     ],
+     "description_it": [
+      "Crea Corona del quasar.",
+      "Reliquia cosmica suprema forgiata con Circuiti Quantici ed energia di Penrose."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "celestech:quasar_crown",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_celestech_quantum_circuit"
+     ],
+     "icon": "celestech:quasar_crown"
+    }
+   ]
   }
  ]
 }

@@ -1808,6 +1808,314 @@
       ]
     },
     {
+      "key": "a12_celestech_core",
+      "title": "Boot CelesTech Industry",
+      "title_it": "Avvia l'Industria CelesTech",
+      "subtitle": "Optional · CelesTech 1/5",
+      "subtitle_it": "Facoltativa · CelesTech 1/5",
+      "description": [
+        "Craft a Holotablet guide, Resonant Pulverizer, Plasma Arc Furnace, and Structure Assembler to launch CelesTech's cosmic manufacturing line.",
+        "Use the Structure Assembler to build the Stellar Fabricator multiblock, unlocking Basic Circuits, alloys, and high-tier space machinery."
+      ],
+      "description_it": [
+        "Crea una Holotablet, un Polverizzatore Risonante, un Forno ad Arco al Plasma e un Assemblatore di Strutture per avviare l'industria cosmica CelesTech.",
+        "Usa l'Assemblatore di Strutture per costruire il multiblocco Fabbricatore Stellare, sbloccando Circuiti Base, leghe e macchinari spaziali avanzati."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a12_frontier_extra_ad_astra_glacio"
+      ],
+      "icon": "celestech:plasma_arc_furnace",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Holotablet",
+          "title_it": "Crea una Holotablet",
+          "item": "celestech:holotablet",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Resonant Pulverizer",
+          "title_it": "Costruisci un Polverizzatore Risonante",
+          "item": "celestech:resonant_pulverizer",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Plasma Arc Furnace",
+          "title_it": "Costruisci un Forno ad Arco al Plasma",
+          "item": "celestech:plasma_arc_furnace",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Structure Assembler",
+          "title_it": "Crea un Assemblatore di Strutture",
+          "item": "celestech:structure_assembler",
+          "count": 1
+        },
+        {
+          "type": "observation",
+          "title": "Inspect an assembled Stellar Fabricator",
+          "title_it": "Osserva un Fabbricatore Stellare assemblato",
+          "observe": "block",
+          "target": "celestech:stellar_fabricator",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "celestech:magnetic_rolling_mill",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "celestech:basic_circuit",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 230
+        }
+      ]
+    },
+    {
+      "key": "a12_celestech_shipyard",
+      "title": "Build the Orbital Shipyard",
+      "title_it": "Costruisci il Cantiere Orbitale",
+      "subtitle": "Optional · CelesTech 2/5",
+      "subtitle_it": "Facoltativa · CelesTech 2/5",
+      "description": [
+        "Build a PEM Electrolyzer to fuel cryogenic rocket propellants, then erect the Rocket Shipyard and Launch Platform multiblocks with your Structure Assembler.",
+        "Manufacture modular Avionics, Cargo Bay, Propulsion, and Tank rocket sections and coordinate automated orbital launches with Tracking Antennas and Mission Tablets."
+      ],
+      "description_it": [
+        "Costruisci un Elettrolizzatore PEM per i propellenti criogenici, poi assembla i multiblocchi Cantiere Navale per Razzi e Piattaforma di Lancio con l'Assemblatore.",
+        "Fabbrica moduli di Avionica, Stiva, Propulsione e Serbatoi e coordina le missioni orbitali con Antenne di Tracciamento e Tablet di Missione."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a12_celestech_core"
+      ],
+      "icon": "celestech:rocket_shipyard",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a PEM Electrolyzer",
+          "title_it": "Costruisci un Elettrolizzatore PEM",
+          "item": "celestech:pem_electrolyzer",
+          "count": 1
+        },
+        {
+          "type": "observation",
+          "title": "Inspect an assembled Rocket Shipyard",
+          "title_it": "Osserva un Cantiere Navale per Razzi",
+          "observe": "block",
+          "target": "celestech:rocket_shipyard",
+          "timer": 0
+        },
+        {
+          "type": "observation",
+          "title": "Inspect an assembled Launch Platform",
+          "title_it": "Osserva una Piattaforma di Lancio",
+          "observe": "block",
+          "target": "celestech:launch_platform",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "celestech:tracking_antenna",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "celestech:mission_tablet",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 245
+        }
+      ]
+    },
+    {
+      "key": "a12_celestech_harvesters",
+      "title": "Harvest Stars and Nebulae",
+      "title_it": "Raccogli Stelle e Nebulose",
+      "subtitle": "Optional · CelesTech 3/5",
+      "subtitle_it": "Facoltativa · CelesTech 3/5",
+      "description": [
+        "Assemble a Star Radar to chart celestial targets on your Star Tablet, then build the Nebula Condenser multiblock to condense Stardust and Stellar Matter into Nebula Cores.",
+        "Expand your orbital harvesting network with the Dark Matter Collector and Gravitational Collapser to supply exotic cosmic reagents."
+      ],
+      "description_it": [
+        "Assembla un Radar Stellare per mappare gli astri sul Tablet Stellare, poi costruisci il Condensatore di Nebulose per trasformare Polvere e Materia Stellare in Nuclei di Nebulosa.",
+        "Espandi la raccolta cosmica con il Collettore di Materia Oscura e il Collassatore Gravitazionale per ottenere reagenti esotici."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a12_celestech_shipyard"
+      ],
+      "icon": "celestech:nebula_condenser",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Star Tablet",
+          "title_it": "Crea un Tablet Stellare",
+          "item": "celestech:star_tablet",
+          "count": 1
+        },
+        {
+          "type": "observation",
+          "title": "Inspect an assembled Star Radar",
+          "title_it": "Osserva un Radar Stellare assemblato",
+          "observe": "block",
+          "target": "celestech:star_radar",
+          "timer": 0
+        },
+        {
+          "type": "observation",
+          "title": "Inspect an assembled Nebula Condenser",
+          "title_it": "Osserva un Condensatore di Nebulose",
+          "observe": "block",
+          "target": "celestech:nebula_condenser",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "celestech:containment_cell_1",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "celestech:starlight_crystal",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 255
+        }
+      ]
+    },
+    {
+      "key": "a12_celestech_neural",
+      "title": "Install Neural Implants",
+      "title_it": "Installa Impianti Neurali",
+      "subtitle": "Optional · CelesTech 4/5",
+      "subtitle_it": "Facoltativa · CelesTech 4/5",
+      "description": [
+        "Craft a Neural Visor and Implant Table to manufacture tiered cybernetic implants ranging from thermal shielding and reduced gravity to combat servos.",
+        "Assemble the Surgery Chair multiblock to install implants safely and upgrade to the rewarded Advanced Neural Visor."
+      ],
+      "description_it": [
+        "Crea un Visore Neurale e un Tavolo per Impianti per fabbricare potenziamenti cibernetici a livelli, dalla schermatura termica alla gravità ridotta fino ai servi da combattimento.",
+        "Assembla il multiblocco Sedia Chirurgica per installare gli impianti e passa al Visore Neurale Avanzato ricevuto in premio."
+      ],
+      "category": "Weapons and Armor",
+      "mandatory": false,
+      "depends_on": [
+        "a12_celestech_core"
+      ],
+      "icon": "celestech:neural_visor",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Neural Visor",
+          "title_it": "Crea un Visore Neurale",
+          "item": "celestech:neural_visor",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Implant Table",
+          "title_it": "Costruisci un Tavolo per Impianti",
+          "item": "celestech:implant_table",
+          "count": 1
+        },
+        {
+          "type": "observation",
+          "title": "Inspect an assembled Surgery Chair",
+          "title_it": "Osserva una Sedia Chirurgica assemblata",
+          "observe": "block",
+          "target": "celestech:surgery_chair",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "celestech:advanced_neural_visor",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "celestech:chip_bank",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 245
+        }
+      ]
+    },
+    {
+      "key": "a12_celestech_supernova",
+      "title": "Ignite a Supernova Chamber",
+      "title_it": "Accendi una Camera Supernova",
+      "subtitle": "Optional · CelesTech 5/5",
+      "subtitle_it": "Facoltativa · CelesTech 5/5",
+      "description": [
+        "Construct CelesTech's ultimate Supernova Chamber multiblock to harness stellar collapse, forging Neutronium, Superconductors, and Quantum Circuits.",
+        "Channel its yield into Singularity Cells, the Penrose Engine, and the crowning Quasar Crown."
+      ],
+      "description_it": [
+        "Costruisci il multiblocco supremo Camera Supernova di CelesTech per controllare il collasso stellare e sintetizzare Neutronio, Superconduttori e Circuiti Quantici.",
+        "Incanala l'energia ottenuta nelle Celle Singolarità, nel Motore di Penrose e nella Corona Quasar."
+      ],
+      "category": "Endgame",
+      "mandatory": false,
+      "depends_on": [
+        "a12_celestech_harvesters",
+        "a12_celestech_neural"
+      ],
+      "icon": "celestech:supernova_chamber",
+      "tasks": [
+        {
+          "type": "observation",
+          "title": "Inspect an assembled Supernova Chamber",
+          "title_it": "Osserva una Camera Supernova assemblata",
+          "observe": "block",
+          "target": "celestech:supernova_chamber",
+          "timer": 0
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "celestech:containment_cell_3",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "celestech:superconductor_cable",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 275
+        }
+      ]
+    },
+    {
       "key": "a12_complete",
       "title": "Complete the Cosmic Age",
       "title_it": "Completa l'Età Cosmica",

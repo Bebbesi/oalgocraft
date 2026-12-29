@@ -97,7 +97,7 @@
     {
       "id": "774758F766312749",
       "x": 6.6,
-      "y": -10.0,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:titanium_pickaxe",
@@ -137,7 +137,7 @@
     {
       "id": "711C7063AA352D2E",
       "x": 6.6,
-      "y": -7.0,
+      "y": -9.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:titanium_axe",
@@ -257,7 +257,7 @@
     {
       "id": "3D1A3F65ECDCB83D",
       "x": 12.4,
-      "y": -11.5,
+      "y": -8.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:titanium_sword",
@@ -296,8 +296,8 @@
     },
     {
       "id": "2949453D28F60003",
-      "x": 18.0,
-      "y": -11.5,
+      "x": 17.2,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:titanium_spear",
@@ -329,7 +329,7 @@
     {
       "id": "23368EC762D2696A",
       "x": 12.4,
-      "y": -9.0,
+      "y": -10.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:titanium_helmet",
@@ -359,8 +359,8 @@
     },
     {
       "id": "3A9DA8281BC23327",
-      "x": 18.0,
-      "y": -5.0,
+      "x": 17.2,
+      "y": -7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:titanium_chestplate",
@@ -399,8 +399,8 @@
     },
     {
       "id": "261C4924D65C2BFE",
-      "x": 20.4,
-      "y": -3.0,
+      "x": 19.6,
+      "y": -4.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:titanium_leggings",
@@ -430,8 +430,8 @@
     },
     {
       "id": "52B717F049D96508",
-      "x": 22.8,
-      "y": -1.0,
+      "x": 22.0,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:titanium_boots",
@@ -833,8 +833,8 @@
     },
     {
       "id": "5C068909D2354636",
-      "x": 18.0,
-      "y": 7.0,
+      "x": 17.2,
+      "y": 7.5,
       "shape": "rsquare",
       "icon": {
         "id": "ae2:item_storage_cell_4k",
@@ -914,8 +914,8 @@
     },
     {
       "id": "59985B385DBF349F",
-      "x": 25.2,
-      "y": -4.5,
+      "x": 24.4,
+      "y": 1.0,
       "shape": "gear",
       "icon": {
         "id": "minecraft:sculk_catalyst",
@@ -1143,8 +1143,8 @@
     },
     {
       "id": "44DF1D968E39C9BF",
-      "x": 27.6,
-      "y": -3.0,
+      "x": 26.8,
+      "y": 1.0,
       "shape": "diamond",
       "icon": {
         "id": "deeperdarker:gloomslate",
@@ -1303,7 +1303,7 @@
     },
     {
       "id": "125A720228C22924",
-      "x": 20.4,
+      "x": 19.6,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1344,8 +1344,8 @@
     },
     {
       "id": "0B9D1BC29D4A2A48",
-      "x": 30.0,
-      "y": -3.0,
+      "x": 29.2,
+      "y": 1.0,
       "shape": "circle",
       "icon": {
         "id": "deeperdarker:resonarium_pickaxe",
@@ -1385,8 +1385,8 @@
     },
     {
       "id": "244D25428328FC7E",
-      "x": 18.0,
-      "y": 0.5,
+      "x": 17.2,
+      "y": 1.5,
       "shape": "circle",
       "icon": {
         "id": "shield_generators:shield_generator",
@@ -1466,8 +1466,8 @@
     },
     {
       "id": "286C861B2424C7A8",
-      "x": 18.0,
-      "y": 4.5,
+      "x": 17.2,
+      "y": 5.5,
       "shape": "circle",
       "icon": {
         "id": "aipatternforge:ai_pattern_forge",
@@ -1524,7 +1524,7 @@
     },
     {
       "id": "79688496130DDD24",
-      "x": 20.4,
+      "x": 19.6,
       "y": 1.5,
       "shape": "circle",
       "icon": {
@@ -1582,7 +1582,7 @@
     },
     {
       "id": "53C1480040409604",
-      "x": 22.8,
+      "x": 22.0,
       "y": 5.0,
       "shape": "circle",
       "icon": {
@@ -1641,8 +1641,8 @@
     },
     {
       "id": "4F04E0E61413864D",
-      "x": 18.0,
-      "y": 2.5,
+      "x": 17.2,
+      "y": 3.5,
       "shape": "circle",
       "icon": {
         "id": "entangled:block",
@@ -1748,8 +1748,67 @@
       ]
     },
     {
+      "id": "45052ED04C70500E",
+      "x": 17.2,
+      "y": -0.5,
+      "shape": "circle",
+      "icon": {
+        "id": "nuclearcraftneohaul:quantum_computer_controller",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "01B1B676A1EFDD83"
+      ],
+      "tasks": [
+        {
+          "id": "4D89B143656A0A69",
+          "type": "item",
+          "item": {
+            "id": "nuclearcraftneohaul:quantum_computer_controller",
+            "count": 1
+          },
+          "consume_items": false
+        },
+        {
+          "id": "500144C807336D30",
+          "type": "item",
+          "item": {
+            "id": "nuclearcraftneohaul:quantum_computer_qubit",
+            "count": 1
+          },
+          "count": 4,
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "508DD2CAD18EF743",
+          "type": "item",
+          "item": {
+            "id": "nuclearcraftneohaul:quantum_computer_port",
+            "count": 1
+          }
+        },
+        {
+          "id": "4F53738CF3D58047",
+          "type": "item",
+          "item": {
+            "id": "nuclearcraftneohaul:quantum_computer_connector",
+            "count": 1
+          },
+          "count": 4
+        },
+        {
+          "id": "3797093D9D462FC3",
+          "type": "xp",
+          "xp": 220
+        }
+      ]
+    },
+    {
       "id": "2652B47108916206",
-      "x": 32.6,
+      "x": 31.8,
       "y": 1.0,
       "shape": "octagon",
       "icon": {

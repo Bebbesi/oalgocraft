@@ -2732,21 +2732,21 @@
   ],
   "task.570E774F707C7442.title": "Craft 4 Golden Apples",
   "quest.7F582EEAE8E41015.title": "Build a personal chest",
-  "quest.7F582EEAE8E41015.subtitle": "Optional Logistics · Atomic Age",
+  "quest.7F582EEAE8E41015.subtitle": "Storage · Atomic Age",
   "quest.7F582EEAE8E41015.quest_desc": [
     "Craft a Personal Chest from 5 steel ingots, 2 chests, 1 glass block, and 1 Basic Control Circuit.",
     "It retains its inventory when broken, and completing this grants a Shulker Box for End loot."
   ],
   "task.0B2E4E8CA54DE62B.title": "Craft a Personal Chest",
   "quest.5AB796F36C143DFD.title": "Raise a wind generator",
-  "quest.5AB796F36C143DFD.subtitle": "Optional Automation · Atomic Age",
+  "quest.5AB796F36C143DFD.subtitle": "Power · Atomic Age",
   "quest.5AB796F36C143DFD.quest_desc": [
     "Craft a Wind Generator from 3 osmium ingots, 1 Infused Alloy, 2 Energy Tablets, and 1 Basic Control Circuit.",
     "Output scales steeply with height, so mount it on a tall tower under open sky for free round-the-clock FE."
   ],
   "task.7163CA77BC34DDCD.title": "Craft a Wind Generator",
   "quest.2A7EC390C35794ED.title": "Build a fission reactor port",
-  "quest.2A7EC390C35794ED.subtitle": "Optional Milestone · Atomic Age",
+  "quest.2A7EC390C35794ED.subtitle": "Fission · Atomic Age",
   "quest.2A7EC390C35794ED.quest_desc": [
     "Combine 4 lead ingots and 1 Steel Casing for Fission Reactor Casings, then surround 1 Elite Control Circuit with 4 casings for 2 ports.",
     "Always test cooling water flow and keep a Hazmat suit handy before turning any fission multiblock on."
@@ -2885,6 +2885,56 @@
   "task.6B1ED0FA145692C0.title": "Craft an Oritech Frame Placer",
   "task.1BDBB6D0C1A060CF.title": "Craft a Tier 2 Speed Addon",
   "task.1B6D2C8C04A541E8.title": "Smith a MIFA Netherite Gear",
+  "quest.63D27E7FA3475429.title": "Build NuclearCraft Core Processors",
+  "quest.63D27E7FA3475429.subtitle": "Optional · NuclearCraft 1/5",
+  "quest.63D27E7FA3475429.quest_desc": [
+    "Launch NuclearCraft: Neohaul automation with a Manufactory, Alloy Furnace, Separator, and Fuel Reprocessor.",
+    "Grind ores, smelt advanced Tough and Ferroboron alloys, separate isotopes, and recycle depleted nuclear fuels cleanly."
+  ],
+  "task.0CDE221B2FE6E1EF.title": "Craft a Manufactory",
+  "task.7413DB873E2126C4.title": "Craft an Alloy Furnace",
+  "task.62BE731E3C7EFCAB.title": "Craft an Isotope Separator",
+  "task.65AD015C8EF473BF.title": "Craft a Fuel Reprocessor",
+  "quest.236AFB9089016FE6.title": "Expand Chemical and Thermal Processing",
+  "quest.236AFB9089016FE6.subtitle": "Optional · NuclearCraft 2/5",
+  "quest.236AFB9089016FE6.quest_desc": [
+    "Complete your NuclearCraft refinery with a Decay Hastener, Fluid Infuser, Melter, Supercooler, and Crystallizer.",
+    "Refine molten salts, cryogens, radioactive isotopes, and crystalline reagents required for high-output reactors and turbines."
+  ],
+  "task.25A4C1CDCC806AB8.title": "Craft a Decay Hastener",
+  "task.5AC80F1D1B4E5307.title": "Craft a Fluid Infuser",
+  "task.65337C396A4F5831.title": "Craft a Melter",
+  "task.2E7944394ECBCF7D.title": "Craft a Supercooler",
+  "task.5D01785BDE0DEB84.title": "Craft a Crystallizer",
+  "quest.59D2C255D74B15EC.title": "Engineer Fission, Exchangers, and Turbines",
+  "quest.59D2C255D74B15EC.subtitle": "Optional · NuclearCraft 3/5",
+  "quest.59D2C255D74B15EC.quest_desc": [
+    "Build a Solid Fuel Fission Controller (or upgrade later to Molten Salt Fission) paired with a Heat Exchanger, Condenser, and Turbine Controller.",
+    "Pipe hot reactor coolant into steam loops, spin rotor blades and dynamo coils for massive FE, and condense exhaust steam back into closed loops."
+  ],
+  "task.0516073AA5EF949B.title": "Craft a Solid Fuel Fission Controller",
+  "task.04E7AE6650C7A5E0.title": "Craft a Heat Exchanger Controller",
+  "task.3548DBF70B230168.title": "Craft a Condenser Controller",
+  "task.635123FDF6744208.title": "Craft a Turbine Controller",
+  "quest.6D82EFDEED75E486.title": "Suit Up for Radiation and RTGs",
+  "quest.6D82EFDEED75E486.subtitle": "Optional · NuclearCraft 4/5",
+  "quest.6D82EFDEED75E486.quest_desc": [
+    "Assemble a maintenance-free Uranium RTG (scaling up to Plutonium, Americium, and Californium RTGs) alongside a Geiger Counter and full Hazmat Suit.",
+    "Monitor chunk radiation carefully, carry Rad-X and RadAway, and deploy the rewarded Radiation Scrubber to keep your reactor halls safe."
+  ],
+  "task.46B2FDBA8A1EA07F.title": "Craft a Uranium RTG",
+  "task.03603B3DFE104C06.title": "Craft a Geiger Counter",
+  "task.5E5A3A0D7EF09CAE.title": "Craft Hazmat Suit Headwear",
+  "task.078F424BA42110DE.title": "Craft a Hazmat Suit Chestpiece",
+  "task.7CD336E8305B690F.title": "Craft Hazmat Suit Leggings",
+  "task.05F6E304B6837380.title": "Craft Hazmat Suit Boots",
+  "quest.6737E5C742976A7A.title": "Enter the Nuclear Wasteland",
+  "quest.6737E5C742976A7A.subtitle": "Optional Dimension · NuclearCraft 5/5",
+  "quest.6737E5C742976A7A.quest_desc": [
+    "Locate a glowing Wasteland Portal lake and step into the Nuclear Wasteland while wearing your sealed Hazmat Suit.",
+    "Watch your Geiger Counter closely, dose Rad-X beforehand, and bring RadAway to survive the ambient fallout."
+  ],
+  "task.34F0733F6B48F790.title": "Travel to the Nuclear Wasteland",
   "quest.5A0E6BE7C8AC59FC.title": "Complete the Atomic Age",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Mandatory Age milestone",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -3197,6 +3247,14 @@
   "task.389EBBE7549B90AE.title": "Craft Primogel Goo",
   "task.7F413CFB7E03D5F5.title": "Craft a Ferricore Wrench",
   "task.7C974A0440B848A6.title": "Craft a Fuel Canister",
+  "quest.45052ED04C70500E.title": "Assemble a Quantum Computer",
+  "quest.45052ED04C70500E.subtitle": "Optional · NuclearCraft Quantum",
+  "quest.45052ED04C70500E.quest_desc": [
+    "Craft a Quantum Computer Controller and 4 Qubits to construct NuclearCraft's programmable quantum logic multiblock.",
+    "Wire quantum gates (H, X, Y, Z, CX, Swap), QASM or Qiskit code generators, and the rewarded Computer Port to run real quantum circuits from ComputerCraft."
+  ],
+  "task.4D89B143656A0A69.title": "Craft a Quantum Computer Controller",
+  "task.500144C807336D30.title": "Craft 4x Quantum Computer Qubit",
   "quest.2652B47108916206.title": "Complete the Futuristic Age",
   "quest.2652B47108916206.subtitle": "Mandatory Age milestone",
   "quest.2652B47108916206.quest_desc": [
@@ -3514,6 +3572,51 @@
   ],
   "task.43D8FED2C15F891C.title": "Craft an Accelerator Magnetic Field",
   "task.0FC819679F60C3A0.title": "Craft a Mekanism Planting Station",
+  "quest.6833E6F8A6C7D294.title": "Boot CelesTech Industry",
+  "quest.6833E6F8A6C7D294.subtitle": "Optional · CelesTech 1/5",
+  "quest.6833E6F8A6C7D294.quest_desc": [
+    "Craft a Holotablet guide, Resonant Pulverizer, Plasma Arc Furnace, and Structure Assembler to launch CelesTech's cosmic manufacturing line.",
+    "Use the Structure Assembler to build the Stellar Fabricator multiblock, unlocking Basic Circuits, alloys, and high-tier space machinery."
+  ],
+  "task.6CC6610C58813B05.title": "Craft a Holotablet",
+  "task.610225D02ECD51C0.title": "Craft a Resonant Pulverizer",
+  "task.5FFC5132EF9C3C9F.title": "Craft a Plasma Arc Furnace",
+  "task.35470543A46A2030.title": "Craft a Structure Assembler",
+  "task.5E405A8FBD00BF94.title": "Inspect an assembled Stellar Fabricator",
+  "quest.0406F81FAD7810DB.title": "Build the Orbital Shipyard",
+  "quest.0406F81FAD7810DB.subtitle": "Optional · CelesTech 2/5",
+  "quest.0406F81FAD7810DB.quest_desc": [
+    "Build a PEM Electrolyzer to fuel cryogenic rocket propellants, then erect the Rocket Shipyard and Launch Platform multiblocks with your Structure Assembler.",
+    "Manufacture modular Avionics, Cargo Bay, Propulsion, and Tank rocket sections and coordinate automated orbital launches with Tracking Antennas and Mission Tablets."
+  ],
+  "task.5C9C16E125283586.title": "Craft a PEM Electrolyzer",
+  "task.65DFE7E8E5EFE640.title": "Inspect an assembled Rocket Shipyard",
+  "task.72796D3AEED482CF.title": "Inspect an assembled Launch Platform",
+  "quest.6598FBA77DD1CF0B.title": "Harvest Stars and Nebulae",
+  "quest.6598FBA77DD1CF0B.subtitle": "Optional · CelesTech 3/5",
+  "quest.6598FBA77DD1CF0B.quest_desc": [
+    "Assemble a Star Radar to chart celestial targets on your Star Tablet, then build the Nebula Condenser multiblock to condense Stardust and Stellar Matter into Nebula Cores.",
+    "Expand your orbital harvesting network with the Dark Matter Collector and Gravitational Collapser to supply exotic cosmic reagents."
+  ],
+  "task.3EE06F51C59204F9.title": "Craft a Star Tablet",
+  "task.2E409CC913377863.title": "Inspect an assembled Star Radar",
+  "task.495B132852C842D6.title": "Inspect an assembled Nebula Condenser",
+  "quest.4FAD3828F8C9BA84.title": "Install Neural Implants",
+  "quest.4FAD3828F8C9BA84.subtitle": "Optional · CelesTech 4/5",
+  "quest.4FAD3828F8C9BA84.quest_desc": [
+    "Craft a Neural Visor and Implant Table to manufacture tiered cybernetic implants ranging from thermal shielding and reduced gravity to combat servos.",
+    "Assemble the Surgery Chair multiblock to install implants safely and upgrade to the rewarded Advanced Neural Visor."
+  ],
+  "task.64863E9736F86559.title": "Craft a Neural Visor",
+  "task.72C0177868E93E7E.title": "Craft an Implant Table",
+  "task.0DED8067945E45BB.title": "Inspect an assembled Surgery Chair",
+  "quest.6E212C15D6DF0D8C.title": "Ignite a Supernova Chamber",
+  "quest.6E212C15D6DF0D8C.subtitle": "Optional · CelesTech 5/5",
+  "quest.6E212C15D6DF0D8C.quest_desc": [
+    "Construct CelesTech's ultimate Supernova Chamber multiblock to harness stellar collapse, forging Neutronium, Superconductors, and Quantum Circuits.",
+    "Channel its yield into Singularity Cells, the Penrose Engine, and the crowning Quasar Crown."
+  ],
+  "task.78F823BFBF086922.title": "Inspect an assembled Supernova Chamber",
   "quest.75468DEAD31CB89B.title": "Complete the Cosmic Age",
   "quest.75468DEAD31CB89B.subtitle": "Mandatory Age milestone",
   "quest.75468DEAD31CB89B.quest_desc": [
@@ -6792,12 +6895,12 @@
     "Make Ender Treat (crafting).",
     "From: Royal Treat, Honey Jelly, Dragon's Breath, Draconic Chunk, Potion"
   ],
-  "task.41C4A2361C823C3D.title": "Craft: Irradiated Alloy Axe",
-  "quest.5CCBCD132CCC714E.title": "Craft: Irradiated Alloy Axe",
-  "quest.5CCBCD132CCC714E.subtitle": "Power and Atomic · Atomic Age",
-  "quest.5CCBCD132CCC714E.quest_desc": [
-    "Make Irradiated Alloy Axe (crafting).",
-    "From: Irradiated Alloy Ingot, Stick"
+  "task.336FF089E9DCE240.title": "Craft: SiC-SiC CMC Turbine Rotor Blade",
+  "quest.7A1B29FF593E1268.title": "Craft: SiC-SiC CMC Turbine Rotor Blade",
+  "quest.7A1B29FF593E1268.subtitle": "Power and Atomic · Atomic Age",
+  "quest.7A1B29FF593E1268.quest_desc": [
+    "Craft SiC-SiC CMC Turbine Rotor Blade.",
+    "Top-tier SiC-SiC CMC blade for peak steam expansion."
   ],
   "chapter.22889FD1096D4105.title": "AE2, Space and Cosmos",
   "chapter.22889FD1096D4105.subtitle": "Orbital, ME, and cosmic gear from Ages 11–12",
@@ -7109,6 +7212,20 @@
     "Make Dyson Data Connector (crafting).",
     "From: Iron Ingot, Redstone Comparator, Redstone Dust, Ender Pearl, Observer"
   ],
+  "task.76093717F3C39249.title": "Craft: Bay Module",
+  "quest.542474E79F812225.title": "Craft: Bay Module",
+  "quest.542474E79F812225.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.542474E79F812225.quest_desc": [
+    "Craft Bay Module.",
+    "Modular rocket bay frame assembled for orbital missions."
+  ],
+  "task.65C1B6B41B643F2E.title": "Craft: Implant Table III",
+  "quest.17F96FE2B26FCDB4.title": "Craft: Implant Table III",
+  "quest.17F96FE2B26FCDB4.subtitle": "AE2, Space and Cosmos · Cosmic Age",
+  "quest.17F96FE2B26FCDB4.quest_desc": [
+    "Craft Implant Table III.",
+    "Forges Degenerate Matter Tier-3 cybernetic upgrades."
+  ],
   "task.5722A2935030F033.title": "Craft: EM Rail Ejector Controller",
   "quest.42DFC95FD2AA6935.title": "Craft: EM Rail Ejector Controller",
   "quest.42DFC95FD2AA6935.subtitle": "AE2, Space and Cosmos · Cosmic Age",
@@ -7129,20 +7246,6 @@
   "quest.5264535898EDF3E4.quest_desc": [
     "Make Thermal Springstone Axe (crafting).",
     "From: Thermal Springstone Ingot, Stick"
-  ],
-  "task.323703BE797B9968.title": "Craft: Thermal Springstone Hammer",
-  "quest.390CFCF8871BE63C.title": "Craft: Thermal Springstone Hammer",
-  "quest.390CFCF8871BE63C.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.390CFCF8871BE63C.quest_desc": [
-    "Make Thermal Springstone Hammer (crafting).",
-    "From: Thermal Springstone Ingot, Stick"
-  ],
-  "task.31BFAB390A290843.title": "Craft: Assembler Matrix Frame",
-  "quest.4190D83449045B4A.title": "Craft: Assembler Matrix Frame",
-  "quest.4190D83449045B4A.subtitle": "AE2, Space and Cosmos · Cosmic Age",
-  "quest.4190D83449045B4A.quest_desc": [
-    "Make Assembler Matrix Frame (crafting).",
-    "From: Nether Quartz, Lapis Lazuli, Extended Machine Frame"
   ],
   "task.1E5D1609A5768720.title": "Craft: Crystal Assembler",
   "quest.50B2CAB8ED6882E8.title": "Craft: Crystal Assembler",
@@ -10122,7 +10225,7 @@
   "quest.0907750DA509C55C.title": "Atomic Age",
   "quest.0907750DA509C55C.subtitle": "Atlas: Biomes II (Ages 6–16)",
   "quest.0907750DA509C55C.quest_desc": [
-    "Atlas: Biomes II (Ages 6–16): 4 curated optional quests unlocked in the Atomic Age.",
+    "Atlas: Biomes II (Ages 6–16): 5 curated optional quests unlocked in the Atomic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.3B5B072D82E4820A.title": "Open Atomic Age section",
@@ -10153,6 +10256,13 @@
   "quest.0F869538D7C78AF4.quest_desc": [
     "Find the The End biome (The End).",
     "Nature's Compass can point the way."
+  ],
+  "task.007043F866C7526A.title": "Visit: Nuclear Wasteland",
+  "quest.7E1F7725B68C85E3.title": "Visit: Nuclear Wasteland",
+  "quest.7E1F7725B68C85E3.subtitle": "Atlas: Biomes II (Ages 6–16) · Atomic Age",
+  "quest.7E1F7725B68C85E3.quest_desc": [
+    "Find the Nuclear Wasteland biome.",
+    "Wear a full Hazmat Suit and carry RadAway before exploring."
   ],
   "quest.2BAF9056D3555BB8.title": "Futuristic Age",
   "quest.2BAF9056D3555BB8.subtitle": "Atlas: Biomes II (Ages 6–16)",
@@ -10213,7 +10323,7 @@
   "quest.469B88ABF0A2954C.title": "Cosmic Age",
   "quest.469B88ABF0A2954C.subtitle": "Atlas: Biomes II (Ages 6–16)",
   "quest.469B88ABF0A2954C.quest_desc": [
-    "Atlas: Biomes II (Ages 6–16): 26 curated optional quests unlocked in the Cosmic Age.",
+    "Atlas: Biomes II (Ages 6–16): 25 curated optional quests unlocked in the Cosmic Age.",
     "Every quest below grants bonus experience without blocking main progression."
   ],
   "task.5A3138223A598022.title": "Open Cosmic Age section",
@@ -10390,13 +10500,6 @@
   "quest.6D1B97539A845355.subtitle": "Atlas: Biomes II (Ages 6–16) · Cosmic Age",
   "quest.6D1B97539A845355.quest_desc": [
     "Find the Spiral Kelp Forest biome (Starlight).",
-    "Nature's Compass can point the way."
-  ],
-  "task.681E6849E703DFA6.title": "Discover: Starlight Dense Forest",
-  "quest.403EC9AB4361C9AE.title": "Discover: Starlight Dense Forest",
-  "quest.403EC9AB4361C9AE.subtitle": "Atlas: Biomes II (Ages 6–16) · Cosmic Age",
-  "quest.403EC9AB4361C9AE.quest_desc": [
-    "Find the Starlight Dense Forest biome (Starlight).",
     "Nature's Compass can point the way."
   ],
   "quest.63317FD6ED5CB233.title": "Divine Age",

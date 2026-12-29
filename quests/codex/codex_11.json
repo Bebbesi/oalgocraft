@@ -18170,6 +18170,775 @@
      "icon": "ae2extras:item_storage_cell_64m"
     }
    ]
+  },
+  {
+   "slug": "w_nuclearcraftneohaul_0",
+   "title": "Workshop: NuclearCraft Quantum",
+   "title_it": "Officina: NuclearCraft Quantico",
+   "icon": "nuclearcraftneohaul:quantum_computer_controller",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a11_w_nuclearcraftneohaul_0_entry",
+     "age": 11,
+     "title": "Workshop: NuclearCraft Quantum",
+     "title_it": "Officina: NuclearCraft Quantico",
+     "description": [
+      "Futuristic Age Codex: Workshop: NuclearCraft Quantum.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Futuristica: Officina: NuclearCraft Quantico.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a11_start"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_controller",
+     "depth": -1
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_controller",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_controller",
+     "title": "Craft: Quantum Computer Controller",
+     "title_it": "Crea: Quantum Computer Controller",
+     "description": [
+      "Craft Quantum Computer Controller.",
+      "Master controller for NuclearCraft's multiblock quantum computer."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Controller.",
+      "Controllore principale del computer quantico multiblocco NuclearCraft."
+     ],
+     "depth": 1,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_controller",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a11_w_nuclearcraftneohaul_0_entry"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_controller"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_qubit",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_qubit",
+     "title": "Craft: Quantum Computer Qubit",
+     "title_it": "Crea: Quantum Computer Qubit",
+     "description": [
+      "Craft Quantum Computer Qubit.",
+      "Adds a programmable qubit register to the quantum state."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Qubit.",
+      "Aggiunge un qubit programmabile allo stato quantistico."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_qubit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_controller"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_qubit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_connector",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_connector",
+     "title": "Craft: Quantum Computer Connector",
+     "title_it": "Crea: Quantum Computer Connector",
+     "description": [
+      "Craft Quantum Computer Connector.",
+      "Connects non-adjacent gates and qubit blocks cleanly."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Connector.",
+      "Collega porte e blocchi qubit non adiacenti."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_connector",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_controller"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_connector"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_port",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_port",
+     "title": "Craft: Quantum Computer Port",
+     "title_it": "Crea: Quantum Computer Port",
+     "description": [
+      "Craft Quantum Computer Port.",
+      "Exposes the quantum computer as a ComputerCraft peripheral."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Port.",
+      "Espone il computer quantico come periferica ComputerCraft."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_port",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_controller"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_port"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_code_generator_qasm",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_code_generator_qasm",
+     "title": "Craft: Quantum Computer QASM Code Generator",
+     "title_it": "Crea: Quantum Computer QASM Code Generator",
+     "description": [
+      "Craft Quantum Computer QASM Code Generator.",
+      "Exports your multiblock circuit into OpenQASM code."
+     ],
+     "description_it": [
+      "Crea Quantum Computer QASM Code Generator.",
+      "Esporta il circuito multiblocco in codice OpenQASM."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_code_generator_qasm",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_port"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_code_generator_qasm"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_code_generator_qiskit",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_code_generator_qiskit",
+     "title": "Craft: Quantum Computer Qiskit Code Generator",
+     "title_it": "Crea: Quantum Computer Qiskit Code Generator",
+     "description": [
+      "Craft Quantum Computer Qiskit Code Generator.",
+      "Exports your multiblock circuit into Python Qiskit code."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Qiskit Code Generator.",
+      "Esporta il circuito multiblocco in codice Python Qiskit."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_code_generator_qiskit",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_code_generator_qasm"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_code_generator_qiskit"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_h",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_h",
+     "title": "Craft: Quantum Computer Hadamard Gate",
+     "title_it": "Crea: Quantum Computer Hadamard Gate",
+     "description": [
+      "Craft Quantum Computer Hadamard Gate.",
+      "Hadamard gate placing a qubit into superposition."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Hadamard Gate.",
+      "Porta di Hadamard che porta un qubit in sovrapposizione."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_h",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_qubit"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_h"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_x",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_x",
+     "title": "Craft: Quantum Computer Pauli-X Gate",
+     "title_it": "Crea: Quantum Computer Pauli-X Gate",
+     "description": [
+      "Craft Quantum Computer Pauli-X Gate.",
+      "Pauli-X quantum NOT gate flipping qubit state."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Pauli-X Gate.",
+      "Porta quantistica Pauli-X di inversione di stato."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_x",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_qubit"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_x"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_y",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_y",
+     "title": "Craft: Quantum Computer Pauli-Y Gate",
+     "title_it": "Crea: Quantum Computer Pauli-Y Gate",
+     "description": [
+      "Craft Quantum Computer Pauli-Y Gate.",
+      "Pauli-Y rotation gate around the Bloch Y axis."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Pauli-Y Gate.",
+      "Porta di rotazione Pauli-Y attorno all'asse Y."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_y",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_x"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_y"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_z",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_z",
+     "title": "Craft: Quantum Computer Pauli-Z Gate",
+     "title_it": "Crea: Quantum Computer Pauli-Z Gate",
+     "description": [
+      "Craft Quantum Computer Pauli-Z Gate.",
+      "Pauli-Z phase-flip gate around the Bloch Z axis."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Pauli-Z Gate.",
+      "Porta di inversione di fase Pauli-Z."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_z",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_y"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_z"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_p",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_p",
+     "title": "Craft: Quantum Computer Phase Gate",
+     "title_it": "Crea: Quantum Computer Phase Gate",
+     "description": [
+      "Craft Quantum Computer Phase Gate.",
+      "Phase shift gate adjusting relative qubit phase."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Phase Gate.",
+      "Porta di sfasamento per regolare la fase relativa."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_p",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_z"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_p"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_s",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_s",
+     "title": "Craft: Quantum Computer S Gate",
+     "title_it": "Crea: Quantum Computer S Gate",
+     "description": [
+      "Craft Quantum Computer S Gate.",
+      "Quarter-turn phase gate (S gate)."
+     ],
+     "description_it": [
+      "Crea Quantum Computer S Gate.",
+      "Porta di fase a un quarto di giro (porta S)."
+     ],
+     "depth": 7,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_s",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_p"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_s"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_t",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_t",
+     "title": "Craft: Quantum Computer T Gate",
+     "title_it": "Crea: Quantum Computer T Gate",
+     "description": [
+      "Craft Quantum Computer T Gate.",
+      "Eighth-turn phase gate (T gate)."
+     ],
+     "description_it": [
+      "Crea Quantum Computer T Gate.",
+      "Porta di fase a un ottavo di giro (porta T)."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_t",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_s"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_t"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_rx",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_rx",
+     "title": "Craft: Quantum Computer X-Rotation Gate",
+     "title_it": "Crea: Quantum Computer X-Rotation Gate",
+     "description": [
+      "Craft Quantum Computer X-Rotation Gate.",
+      "Arbitrary angle rotation gate around the X axis."
+     ],
+     "description_it": [
+      "Crea Quantum Computer X-Rotation Gate.",
+      "Porta di rotazione ad angolo arbitrario sull'asse X."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_rx",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_x"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_rx"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_ry",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_ry",
+     "title": "Craft: Quantum Computer Y-Rotation Gate",
+     "title_it": "Crea: Quantum Computer Y-Rotation Gate",
+     "description": [
+      "Craft Quantum Computer Y-Rotation Gate.",
+      "Arbitrary angle rotation gate around the Y axis."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Y-Rotation Gate.",
+      "Porta di rotazione ad angolo arbitrario sull'asse Y."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_ry",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_y"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_ry"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_rz",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_rz",
+     "title": "Craft: Quantum Computer Z-Rotation Gate",
+     "title_it": "Crea: Quantum Computer Z-Rotation Gate",
+     "description": [
+      "Craft Quantum Computer Z-Rotation Gate.",
+      "Arbitrary angle rotation gate around the Z axis."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Z-Rotation Gate.",
+      "Porta di rotazione ad angolo arbitrario sull'asse Z."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_rz",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_z"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_rz"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_swap",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_swap",
+     "title": "Craft: Quantum Computer Swap Gate",
+     "title_it": "Crea: Quantum Computer Swap Gate",
+     "description": [
+      "Craft Quantum Computer Swap Gate.",
+      "Swaps quantum states between two target qubits."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Swap Gate.",
+      "Scambia gli stati quantistici tra due qubit."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_swap",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_h"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_swap"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_cx",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_cx",
+     "title": "Craft: Quantum Computer Controlled Pauli-X Gate",
+     "title_it": "Crea: Quantum Computer Controlled Pauli-X Gate",
+     "description": [
+      "Craft Quantum Computer Controlled Pauli-X Gate.",
+      "Controlled-NOT (CNOT) gate creating quantum entanglement."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Controlled Pauli-X Gate.",
+      "Porta Controlled-NOT (CNOT) per creare entanglement quantistico."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_cx",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_h"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_cx"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_cy",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_cy",
+     "title": "Craft: Quantum Computer Controlled Pauli-Y Gate",
+     "title_it": "Crea: Quantum Computer Controlled Pauli-Y Gate",
+     "description": [
+      "Craft Quantum Computer Controlled Pauli-Y Gate.",
+      "Controlled-Y multi-qubit entangling gate."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Controlled Pauli-Y Gate.",
+      "Porta entangling controllata Y tra più qubit."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_cy",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_cx"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_cy"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_cz",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_cz",
+     "title": "Craft: Quantum Computer Controlled Pauli-Z Gate",
+     "title_it": "Crea: Quantum Computer Controlled Pauli-Z Gate",
+     "description": [
+      "Craft Quantum Computer Controlled Pauli-Z Gate.",
+      "Controlled-Z phase entangling gate."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Controlled Pauli-Z Gate.",
+      "Porta entangling di fase controllata Z."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_cz",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_cy"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_cz"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_quantum_computer_cswap",
+     "age": 11,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:quantum_computer_cswap",
+     "title": "Craft: Quantum Computer Controlled Swap Gate",
+     "title_it": "Crea: Quantum Computer Controlled Swap Gate",
+     "description": [
+      "Craft Quantum Computer Controlled Swap Gate.",
+      "Fredkin Controlled-SWAP three-qubit logic gate."
+     ],
+     "description_it": [
+      "Crea Quantum Computer Controlled Swap Gate.",
+      "Porta logica Controlled-SWAP di Fredkin a tre qubit."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:quantum_computer_cswap",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_quantum_computer_swap"
+     ],
+     "icon": "nuclearcraftneohaul:quantum_computer_cswap"
+    }
+   ]
   }
  ]
 }

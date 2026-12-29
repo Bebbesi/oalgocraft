@@ -439,6 +439,7 @@ DIMENSION_ICONS = {
     "crimson_curse:drill": "minecraft:netherrack",
     "compactmachines:compact_world": "compactmachines:personal_shrinking_device",
     "wcwt:practice": "wcwt:wireless_comprehensive_work_terminal",
+    "nuclearcraftneohaul:nuclear_wasteland": "nuclearcraftneohaul:wasteland_earth",
 }
 
 # Thematic exploration objectives for Ages without a dedicated primary dimension (keeps aNN_frontier keys stable).
@@ -513,6 +514,7 @@ DIMENSION_NAMES = {
     "crimson_curse:drill": ("the Crimson Drill", "la Trivella Cremisi"),
     "compactmachines:compact_world": ("Compact World", "il Mondo Compatto"),
     "wcwt:practice": ("the Wireless Practice Room", "la Stanza di Pratica Wireless"),
+    "nuclearcraftneohaul:nuclear_wasteland": ("the Nuclear Wasteland", "la Terra Desolata Nucleare"),
 }
 MAIN_DIM_NAMES = {
     4: ("The Bumblezone", "il Bumblezone"),

@@ -2106,12 +2106,12 @@
       ]
     },
     {
-      "id": "5CCBCD132CCC714E",
+      "id": "7A1B29FF593E1268",
       "x": 10.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "oalgocraft:irradiated_axe",
+        "id": "nuclearcraftneohaul:sic_turbine_rotor_blade",
         "count": 1
       },
       "optional": true,
@@ -2121,10 +2121,10 @@
       ],
       "tasks": [
         {
-          "id": "41C4A2361C823C3D",
+          "id": "336FF089E9DCE240",
           "type": "item",
           "item": {
-            "id": "oalgocraft:irradiated_axe",
+            "id": "nuclearcraftneohaul:sic_turbine_rotor_blade",
             "count": 1
           },
           "consume_items": false
@@ -2132,18 +2132,18 @@
       ],
       "rewards": [
         {
-          "id": "45F0F660A6FBB565",
+          "id": "15F08533727829BC",
           "type": "xp",
-          "xp": 24
+          "xp": 44
         },
         {
-          "id": "7EB5F5AEF53E9E46",
+          "id": "7613ADE2632160D0",
           "type": "item",
           "item": {
-            "id": "minecraft:chorus_fruit",
+            "id": "mekanism:ingot_osmium",
             "count": 1
           },
-          "count": 8
+          "count": 6
         }
       ]
     }

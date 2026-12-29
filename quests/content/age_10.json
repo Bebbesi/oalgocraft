@@ -806,8 +806,8 @@
       "key": "a10_storage",
       "title": "Build a personal chest",
       "title_it": "Costruisci un baule personale",
-      "subtitle": "Optional Logistics · Atomic Age",
-      "subtitle_it": "Logistica Facoltativa · Età Atomica",
+      "subtitle": "Storage · Atomic Age",
+      "subtitle_it": "Deposito · Età Atomica",
       "description": [
         "Craft a Personal Chest from 5 steel ingots, 2 chests, 1 glass block, and 1 Basic Control Circuit.",
         "It retains its inventory when broken, and completing this grants a Shulker Box for End loot."
@@ -817,7 +817,7 @@
         "Conserva il contenuto anche quando lo rompi, e la ricompensa offre una Scatola di Shulker per il bottino dell'End."
       ],
       "category": "Storage",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a10_research"
       ],
@@ -847,8 +847,8 @@
       "key": "a10_automation",
       "title": "Raise a wind generator",
       "title_it": "Innalza un generatore eolico",
-      "subtitle": "Optional Automation · Atomic Age",
-      "subtitle_it": "Automazione Facoltativa · Età Atomica",
+      "subtitle": "Power · Atomic Age",
+      "subtitle_it": "Energia · Età Atomica",
       "description": [
         "Craft a Wind Generator from 3 osmium ingots, 1 Infused Alloy, 2 Energy Tablets, and 1 Basic Control Circuit.",
         "Output scales steeply with height, so mount it on a tall tower under open sky for free round-the-clock FE."
@@ -858,7 +858,7 @@
         "La resa cresce con l'altitudine: piazzalo in cima a una torre alta a cielo aperto per energia continua."
       ],
       "category": "Automation",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a10_research"
       ],
@@ -888,8 +888,8 @@
       "key": "a10_fission",
       "title": "Build a fission reactor port",
       "title_it": "Costruisci una porta del reattore a fissione",
-      "subtitle": "Optional Milestone · Atomic Age",
-      "subtitle_it": "Tappa Facoltativa · Età Atomica",
+      "subtitle": "Fission · Atomic Age",
+      "subtitle_it": "Fissione · Età Atomica",
       "description": [
         "Combine 4 lead ingots and 1 Steel Casing for Fission Reactor Casings, then surround 1 Elite Control Circuit with 4 casings for 2 ports.",
         "Always test cooling water flow and keep a Hazmat suit handy before turning any fission multiblock on."
@@ -899,7 +899,7 @@
         "Verifica sempre il flusso di raffreddamento e tieni pronta una tuta Hazmat prima di avviare il reattore."
       ],
       "category": "Technology",
-      "mandatory": false,
+      "mandatory": true,
       "depends_on": [
         "a10_research",
         "a10_step_steel_casing"
@@ -923,8 +923,7 @@
           "type": "xp",
           "amount": 185
         }
-      ],
-      "shape": "circle"
+      ]
     },
     {
       "key": "a10_frontier",
@@ -1722,6 +1721,341 @@
       ]
     },
     {
+      "key": "a10_nc_processors",
+      "title": "Build NuclearCraft Core Processors",
+      "title_it": "Costruisci i Processori Base NuclearCraft",
+      "subtitle": "Optional · NuclearCraft 1/5",
+      "subtitle_it": "Facoltativa · NuclearCraft 1/5",
+      "description": [
+        "Launch NuclearCraft: Neohaul automation with a Manufactory, Alloy Furnace, Separator, and Fuel Reprocessor.",
+        "Grind ores, smelt advanced Tough and Ferroboron alloys, separate isotopes, and recycle depleted nuclear fuels cleanly."
+      ],
+      "description_it": [
+        "Avvia l'automazione di NuclearCraft: Neohaul con Manifattura, Forno per Leghe, Separatore e Riprocessore di Combustibile.",
+        "Macina minerali, fondi leghe avanzate come Ferroboro e Lega Resistente, separa gli isotopi e ricicla il combustibile nucleare esaurito."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_k30_remotedesk_er2"
+      ],
+      "icon": "nuclearcraftneohaul:manufactory",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Manufactory",
+          "title_it": "Costruisci una Manifattura",
+          "item": "nuclearcraftneohaul:manufactory",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Alloy Furnace",
+          "title_it": "Costruisci un Forno per Leghe",
+          "item": "nuclearcraftneohaul:alloy_furnace",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft an Isotope Separator",
+          "title_it": "Costruisci un Separatore di Isotopi",
+          "item": "nuclearcraftneohaul:separator",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Fuel Reprocessor",
+          "title_it": "Costruisci un Riprocessore di Combustibile",
+          "item": "nuclearcraftneohaul:fuel_reprocessor",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:basic_plating",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:electric_motor",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 185
+        }
+      ]
+    },
+    {
+      "key": "a10_nc_advanced_processors",
+      "title": "Expand Chemical and Thermal Processing",
+      "title_it": "Espandi i Processi Chimici e Termici",
+      "subtitle": "Optional · NuclearCraft 2/5",
+      "subtitle_it": "Facoltativa · NuclearCraft 2/5",
+      "description": [
+        "Complete your NuclearCraft refinery with a Decay Hastener, Fluid Infuser, Melter, Supercooler, and Crystallizer.",
+        "Refine molten salts, cryogens, radioactive isotopes, and crystalline reagents required for high-output reactors and turbines."
+      ],
+      "description_it": [
+        "Completa la raffineria NuclearCraft con Acceleratore di Decadimento, Infusore di Fluidi, Fonditore, Super-refrigeratore e Cristallizzatore.",
+        "Raffina sali fusi, fluidi criogenici, isotopi radioattivi e cristalli necessari per reattori e turbine ad alta potenza."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a10_nc_processors"
+      ],
+      "icon": "nuclearcraftneohaul:fluid_infuser",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Decay Hastener",
+          "title_it": "Costruisci un Acceleratore di Decadimento",
+          "item": "nuclearcraftneohaul:decay_hastener",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Fluid Infuser",
+          "title_it": "Costruisci un Infusore di Fluidi",
+          "item": "nuclearcraftneohaul:fluid_infuser",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Melter",
+          "title_it": "Costruisci un Fonditore",
+          "item": "nuclearcraftneohaul:melter",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Supercooler",
+          "title_it": "Costruisci un Super-refrigeratore",
+          "item": "nuclearcraftneohaul:supercooler",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Crystallizer",
+          "title_it": "Costruisci un Cristallizzatore",
+          "item": "nuclearcraftneohaul:crystallizer",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:advanced_plating",
+          "count": 6
+        },
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:servomechanism",
+          "count": 2
+        },
+        {
+          "type": "xp",
+          "amount": 195
+        }
+      ]
+    },
+    {
+      "key": "a10_nc_fission_turbine",
+      "title": "Engineer Fission, Exchangers, and Turbines",
+      "title_it": "Progetta Fissione, Scambiatori e Turbine",
+      "subtitle": "Optional · NuclearCraft 3/5",
+      "subtitle_it": "Facoltativa · NuclearCraft 3/5",
+      "description": [
+        "Build a Solid Fuel Fission Controller (or upgrade later to Molten Salt Fission) paired with a Heat Exchanger, Condenser, and Turbine Controller.",
+        "Pipe hot reactor coolant into steam loops, spin rotor blades and dynamo coils for massive FE, and condense exhaust steam back into closed loops."
+      ],
+      "description_it": [
+        "Costruisci un Controllore di Fissione a Combustibile Solido (o a Sali Fusi) abbinato a Scambiatore di Calore, Condensatore e Controllore Turbina.",
+        "Convoglia il refrigerante caldo in vapore ad alta pressione, aziona pale e bobine dinamo per produrre enorme FE e ricondensa il vapore in circuito chiuso."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_nc_advanced_processors"
+      ],
+      "icon": "nuclearcraftneohaul:solid_fuel_fission_controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Solid Fuel Fission Controller",
+          "title_it": "Crea un Controllore di Fissione Solida",
+          "item": "nuclearcraftneohaul:solid_fuel_fission_controller",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Heat Exchanger Controller",
+          "title_it": "Crea un Controllore Scambiatore di Calore",
+          "item": "nuclearcraftneohaul:heat_exchanger_controller",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Condenser Controller",
+          "title_it": "Crea un Controllore Condensatore",
+          "item": "nuclearcraftneohaul:condenser_controller",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Turbine Controller",
+          "title_it": "Crea un Controllore Turbina",
+          "item": "nuclearcraftneohaul:turbine_controller",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:turbine_rotor_shaft",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:steel_chassis",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 215
+        }
+      ]
+    },
+    {
+      "key": "a10_nc_radiation_rtg",
+      "title": "Suit Up for Radiation and RTGs",
+      "title_it": "Proteggiti dalle Radiazioni e Costruisci RTG",
+      "subtitle": "Optional · NuclearCraft 4/5",
+      "subtitle_it": "Facoltativa · NuclearCraft 4/5",
+      "description": [
+        "Assemble a maintenance-free Uranium RTG (scaling up to Plutonium, Americium, and Californium RTGs) alongside a Geiger Counter and full Hazmat Suit.",
+        "Monitor chunk radiation carefully, carry Rad-X and RadAway, and deploy the rewarded Radiation Scrubber to keep your reactor halls safe."
+      ],
+      "description_it": [
+        "Assembla un RTG all'Uranio senza manutenzione (potenziabile a Plutonio, Americio e Californio) insieme a un Contatore Geiger e una Tuta Hazmat completa.",
+        "Controlla sempre le radiazioni dei chunk, porta con te Rad-X e RadAway e installa il Depuratore di Radiazioni in premio nella sala reattori."
+      ],
+      "category": "Survival",
+      "mandatory": false,
+      "depends_on": [
+        "a10_nc_processors"
+      ],
+      "icon": "nuclearcraftneohaul:hazmat_chestplate",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Uranium RTG",
+          "title_it": "Costruisci un RTG all'Uranio",
+          "item": "nuclearcraftneohaul:rtg_uranium",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Geiger Counter",
+          "title_it": "Costruisci un Contatore Geiger",
+          "item": "nuclearcraftneohaul:geiger_counter",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft Hazmat Suit Headwear",
+          "title_it": "Crea il Casco della Tuta Hazmat",
+          "item": "nuclearcraftneohaul:hazmat_helmet",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft a Hazmat Suit Chestpiece",
+          "title_it": "Crea la Corazza della Tuta Hazmat",
+          "item": "nuclearcraftneohaul:hazmat_chestplate",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft Hazmat Suit Leggings",
+          "title_it": "Crea i Gambali della Tuta Hazmat",
+          "item": "nuclearcraftneohaul:hazmat_leggings",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft Hazmat Suit Boots",
+          "title_it": "Crea gli Stivali della Tuta Hazmat",
+          "item": "nuclearcraftneohaul:hazmat_boots",
+          "count": 1
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:rad_x",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:radiation_scrubber",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 200
+        }
+      ]
+    },
+    {
+      "key": "a10_nc_wasteland",
+      "title": "Enter the Nuclear Wasteland",
+      "title_it": "Esplora la Terra Desolata Nucleare",
+      "subtitle": "Optional Dimension · NuclearCraft 5/5",
+      "subtitle_it": "Dimensione Facoltativa · NuclearCraft 5/5",
+      "description": [
+        "Locate a glowing Wasteland Portal lake and step into the Nuclear Wasteland while wearing your sealed Hazmat Suit.",
+        "Watch your Geiger Counter closely, dose Rad-X beforehand, and bring RadAway to survive the ambient fallout."
+      ],
+      "description_it": [
+        "Trova un lago luminoso del Portale della Terra Desolata ed entra nella Terra Desolata Nucleare indossando la Tuta Hazmat sigillata.",
+        "Tieni d'occhio il Contatore Geiger, assumi Rad-X prima della traversata e porta RadAway per resistere alle radiazioni ambientali."
+      ],
+      "category": "Dimensions",
+      "mandatory": false,
+      "depends_on": [
+        "a10_nc_radiation_rtg"
+      ],
+      "icon": "nuclearcraftneohaul:wasteland_earth",
+      "tasks": [
+        {
+          "type": "dimension",
+          "title": "Travel to the Nuclear Wasteland",
+          "title_it": "Raggiungi la Terra Desolata Nucleare",
+          "dimension": "nuclearcraftneohaul:nuclear_wasteland"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:radaway",
+          "count": 4
+        },
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:rtg_plutonium",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 215
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a10_complete",
       "title": "Complete the Atomic Age",
       "title_it": "Completa l'Età Atomica",
@@ -1756,8 +2090,11 @@
         "a10_chestplate",
         "a10_leggings",
         "a10_boots",
-        "a10_age_boss",
-        "a10_frontier"
+        "a10_storage",
+        "a10_automation",
+        "a10_fission",
+        "a10_frontier",
+        "a10_age_boss"
       ],
       "icon": "oalgocraft:relic_atomic",
       "tasks": [

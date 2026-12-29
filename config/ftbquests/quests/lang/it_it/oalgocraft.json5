@@ -2732,21 +2732,21 @@
   ],
   "task.570E774F707C7442.title": "Crea 4 Mele d'Oro",
   "quest.7F582EEAE8E41015.title": "Costruisci un baule personale",
-  "quest.7F582EEAE8E41015.subtitle": "Logistica Facoltativa · Età Atomica",
+  "quest.7F582EEAE8E41015.subtitle": "Deposito · Età Atomica",
   "quest.7F582EEAE8E41015.quest_desc": [
     "Crea un Baule Personale con 5 lingotti d'acciaio, 2 bauli, 1 vetro e 1 Circuito di Controllo Base.",
     "Conserva il contenuto anche quando lo rompi, e la ricompensa offre una Scatola di Shulker per il bottino dell'End."
   ],
   "task.0B2E4E8CA54DE62B.title": "Crea un Baule Personale",
   "quest.5AB796F36C143DFD.title": "Innalza un generatore eolico",
-  "quest.5AB796F36C143DFD.subtitle": "Automazione Facoltativa · Età Atomica",
+  "quest.5AB796F36C143DFD.subtitle": "Energia · Età Atomica",
   "quest.5AB796F36C143DFD.quest_desc": [
     "Crea un Generatore Eolico con 3 lingotti di osmio, 1 Lega Infusa, 2 Tavolette Energetiche e 1 Circuito di Controllo Base.",
     "La resa cresce con l'altitudine: piazzalo in cima a una torre alta a cielo aperto per energia continua."
   ],
   "task.7163CA77BC34DDCD.title": "Crea un Generatore Eolico",
   "quest.2A7EC390C35794ED.title": "Costruisci una porta del reattore a fissione",
-  "quest.2A7EC390C35794ED.subtitle": "Tappa Facoltativa · Età Atomica",
+  "quest.2A7EC390C35794ED.subtitle": "Fissione · Età Atomica",
   "quest.2A7EC390C35794ED.quest_desc": [
     "Combina 4 lingotti di piombo e 1 Involucro d'Acciaio per i rivestimenti, poi circonda 1 Circuito d'Elite con 4 rivestimenti per ottenere 2 porte.",
     "Verifica sempre il flusso di raffreddamento e tieni pronta una tuta Hazmat prima di avviare il reattore."
@@ -2885,6 +2885,56 @@
   "task.6B1ED0FA145692C0.title": "Costruisci un Posizionatore di Telai Oritech",
   "task.1BDBB6D0C1A060CF.title": "Costruisci un Addon Velocità Livello 2",
   "task.1B6D2C8C04A541E8.title": "Forgia un Ingranaggio di Netherite MIFA",
+  "quest.63D27E7FA3475429.title": "Costruisci i Processori Base NuclearCraft",
+  "quest.63D27E7FA3475429.subtitle": "Facoltativa · NuclearCraft 1/5",
+  "quest.63D27E7FA3475429.quest_desc": [
+    "Avvia l'automazione di NuclearCraft: Neohaul con Manifattura, Forno per Leghe, Separatore e Riprocessore di Combustibile.",
+    "Macina minerali, fondi leghe avanzate come Ferroboro e Lega Resistente, separa gli isotopi e ricicla il combustibile nucleare esaurito."
+  ],
+  "task.0CDE221B2FE6E1EF.title": "Costruisci una Manifattura",
+  "task.7413DB873E2126C4.title": "Costruisci un Forno per Leghe",
+  "task.62BE731E3C7EFCAB.title": "Costruisci un Separatore di Isotopi",
+  "task.65AD015C8EF473BF.title": "Costruisci un Riprocessore di Combustibile",
+  "quest.236AFB9089016FE6.title": "Espandi i Processi Chimici e Termici",
+  "quest.236AFB9089016FE6.subtitle": "Facoltativa · NuclearCraft 2/5",
+  "quest.236AFB9089016FE6.quest_desc": [
+    "Completa la raffineria NuclearCraft con Acceleratore di Decadimento, Infusore di Fluidi, Fonditore, Super-refrigeratore e Cristallizzatore.",
+    "Raffina sali fusi, fluidi criogenici, isotopi radioattivi e cristalli necessari per reattori e turbine ad alta potenza."
+  ],
+  "task.25A4C1CDCC806AB8.title": "Costruisci un Acceleratore di Decadimento",
+  "task.5AC80F1D1B4E5307.title": "Costruisci un Infusore di Fluidi",
+  "task.65337C396A4F5831.title": "Costruisci un Fonditore",
+  "task.2E7944394ECBCF7D.title": "Costruisci un Super-refrigeratore",
+  "task.5D01785BDE0DEB84.title": "Costruisci un Cristallizzatore",
+  "quest.59D2C255D74B15EC.title": "Progetta Fissione, Scambiatori e Turbine",
+  "quest.59D2C255D74B15EC.subtitle": "Facoltativa · NuclearCraft 3/5",
+  "quest.59D2C255D74B15EC.quest_desc": [
+    "Costruisci un Controllore di Fissione a Combustibile Solido (o a Sali Fusi) abbinato a Scambiatore di Calore, Condensatore e Controllore Turbina.",
+    "Convoglia il refrigerante caldo in vapore ad alta pressione, aziona pale e bobine dinamo per produrre enorme FE e ricondensa il vapore in circuito chiuso."
+  ],
+  "task.0516073AA5EF949B.title": "Crea un Controllore di Fissione Solida",
+  "task.04E7AE6650C7A5E0.title": "Crea un Controllore Scambiatore di Calore",
+  "task.3548DBF70B230168.title": "Crea un Controllore Condensatore",
+  "task.635123FDF6744208.title": "Crea un Controllore Turbina",
+  "quest.6D82EFDEED75E486.title": "Proteggiti dalle Radiazioni e Costruisci RTG",
+  "quest.6D82EFDEED75E486.subtitle": "Facoltativa · NuclearCraft 4/5",
+  "quest.6D82EFDEED75E486.quest_desc": [
+    "Assembla un RTG all'Uranio senza manutenzione (potenziabile a Plutonio, Americio e Californio) insieme a un Contatore Geiger e una Tuta Hazmat completa.",
+    "Controlla sempre le radiazioni dei chunk, porta con te Rad-X e RadAway e installa il Depuratore di Radiazioni in premio nella sala reattori."
+  ],
+  "task.46B2FDBA8A1EA07F.title": "Costruisci un RTG all'Uranio",
+  "task.03603B3DFE104C06.title": "Costruisci un Contatore Geiger",
+  "task.5E5A3A0D7EF09CAE.title": "Crea il Casco della Tuta Hazmat",
+  "task.078F424BA42110DE.title": "Crea la Corazza della Tuta Hazmat",
+  "task.7CD336E8305B690F.title": "Crea i Gambali della Tuta Hazmat",
+  "task.05F6E304B6837380.title": "Crea gli Stivali della Tuta Hazmat",
+  "quest.6737E5C742976A7A.title": "Esplora la Terra Desolata Nucleare",
+  "quest.6737E5C742976A7A.subtitle": "Dimensione Facoltativa · NuclearCraft 5/5",
+  "quest.6737E5C742976A7A.quest_desc": [
+    "Trova un lago luminoso del Portale della Terra Desolata ed entra nella Terra Desolata Nucleare indossando la Tuta Hazmat sigillata.",
+    "Tieni d'occhio il Contatore Geiger, assumi Rad-X prima della traversata e porta RadAway per resistere alle radiazioni ambientali."
+  ],
+  "task.34F0733F6B48F790.title": "Raggiungi la Terra Desolata Nucleare",
   "quest.5A0E6BE7C8AC59FC.title": "Completa l'Età Atomica",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Tappa obbligatoria dell'Età",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -3197,6 +3247,14 @@
   "task.389EBBE7549B90AE.title": "Crea Gel Primogel",
   "task.7F413CFB7E03D5F5.title": "Forgia una Chiave di Ferricore",
   "task.7C974A0440B848A6.title": "Crea un Contenitore di Carburante",
+  "quest.45052ED04C70500E.title": "Assembla un Computer Quantico",
+  "quest.45052ED04C70500E.subtitle": "Facoltativa · NuclearCraft Quantico",
+  "quest.45052ED04C70500E.quest_desc": [
+    "Costruisci un Controllore di Computer Quantico e 4 Qubit per realizzare il multiblocco di logica quantistica programmabile di NuclearCraft.",
+    "Collega porte quantistiche (H, X, Y, Z, CX, Swap), generatori QASM o Qiskit e la Porta Computer in premio per eseguire circuiti quantici da ComputerCraft."
+  ],
+  "task.4D89B143656A0A69.title": "Crea un Controllore Computer Quantico",
+  "task.500144C807336D30.title": "Crea 4 Qubit per Computer Quantico",
   "quest.2652B47108916206.title": "Completa l'Età Futuristica",
   "quest.2652B47108916206.subtitle": "Tappa obbligatoria dell'Età",
   "quest.2652B47108916206.quest_desc": [
@@ -3514,6 +3572,51 @@
   ],
   "task.43D8FED2C15F891C.title": "Costruisci un Campo Magnetico per Acceleratore",
   "task.0FC819679F60C3A0.title": "Costruisci una Stazione di Coltivazione Mekanism",
+  "quest.6833E6F8A6C7D294.title": "Avvia l'Industria CelesTech",
+  "quest.6833E6F8A6C7D294.subtitle": "Facoltativa · CelesTech 1/5",
+  "quest.6833E6F8A6C7D294.quest_desc": [
+    "Crea una Holotablet, un Polverizzatore Risonante, un Forno ad Arco al Plasma e un Assemblatore di Strutture per avviare l'industria cosmica CelesTech.",
+    "Usa l'Assemblatore di Strutture per costruire il multiblocco Fabbricatore Stellare, sbloccando Circuiti Base, leghe e macchinari spaziali avanzati."
+  ],
+  "task.6CC6610C58813B05.title": "Crea una Holotablet",
+  "task.610225D02ECD51C0.title": "Costruisci un Polverizzatore Risonante",
+  "task.5FFC5132EF9C3C9F.title": "Costruisci un Forno ad Arco al Plasma",
+  "task.35470543A46A2030.title": "Crea un Assemblatore di Strutture",
+  "task.5E405A8FBD00BF94.title": "Osserva un Fabbricatore Stellare assemblato",
+  "quest.0406F81FAD7810DB.title": "Costruisci il Cantiere Orbitale",
+  "quest.0406F81FAD7810DB.subtitle": "Facoltativa · CelesTech 2/5",
+  "quest.0406F81FAD7810DB.quest_desc": [
+    "Costruisci un Elettrolizzatore PEM per i propellenti criogenici, poi assembla i multiblocchi Cantiere Navale per Razzi e Piattaforma di Lancio con l'Assemblatore.",
+    "Fabbrica moduli di Avionica, Stiva, Propulsione e Serbatoi e coordina le missioni orbitali con Antenne di Tracciamento e Tablet di Missione."
+  ],
+  "task.5C9C16E125283586.title": "Costruisci un Elettrolizzatore PEM",
+  "task.65DFE7E8E5EFE640.title": "Osserva un Cantiere Navale per Razzi",
+  "task.72796D3AEED482CF.title": "Osserva una Piattaforma di Lancio",
+  "quest.6598FBA77DD1CF0B.title": "Raccogli Stelle e Nebulose",
+  "quest.6598FBA77DD1CF0B.subtitle": "Facoltativa · CelesTech 3/5",
+  "quest.6598FBA77DD1CF0B.quest_desc": [
+    "Assembla un Radar Stellare per mappare gli astri sul Tablet Stellare, poi costruisci il Condensatore di Nebulose per trasformare Polvere e Materia Stellare in Nuclei di Nebulosa.",
+    "Espandi la raccolta cosmica con il Collettore di Materia Oscura e il Collassatore Gravitazionale per ottenere reagenti esotici."
+  ],
+  "task.3EE06F51C59204F9.title": "Crea un Tablet Stellare",
+  "task.2E409CC913377863.title": "Osserva un Radar Stellare assemblato",
+  "task.495B132852C842D6.title": "Osserva un Condensatore di Nebulose",
+  "quest.4FAD3828F8C9BA84.title": "Installa Impianti Neurali",
+  "quest.4FAD3828F8C9BA84.subtitle": "Facoltativa · CelesTech 4/5",
+  "quest.4FAD3828F8C9BA84.quest_desc": [
+    "Crea un Visore Neurale e un Tavolo per Impianti per fabbricare potenziamenti cibernetici a livelli, dalla schermatura termica alla gravità ridotta fino ai servi da combattimento.",
+    "Assembla il multiblocco Sedia Chirurgica per installare gli impianti e passa al Visore Neurale Avanzato ricevuto in premio."
+  ],
+  "task.64863E9736F86559.title": "Crea un Visore Neurale",
+  "task.72C0177868E93E7E.title": "Costruisci un Tavolo per Impianti",
+  "task.0DED8067945E45BB.title": "Osserva una Sedia Chirurgica assemblata",
+  "quest.6E212C15D6DF0D8C.title": "Accendi una Camera Supernova",
+  "quest.6E212C15D6DF0D8C.subtitle": "Facoltativa · CelesTech 5/5",
+  "quest.6E212C15D6DF0D8C.quest_desc": [
+    "Costruisci il multiblocco supremo Camera Supernova di CelesTech per controllare il collasso stellare e sintetizzare Neutronio, Superconduttori e Circuiti Quantici.",
+    "Incanala l'energia ottenuta nelle Celle Singolarità, nel Motore di Penrose e nella Corona Quasar."
+  ],
+  "task.78F823BFBF086922.title": "Osserva una Camera Supernova assemblata",
   "quest.75468DEAD31CB89B.title": "Completa l'Età Cosmica",
   "quest.75468DEAD31CB89B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.75468DEAD31CB89B.quest_desc": [
@@ -6792,12 +6895,12 @@
     "Crea Ender Treat (fabbricazione).",
     "Ingredienti: Royal Treat, Honey Jelly, Drago's Breath, Pezzo Draconico, Pozione"
   ],
-  "task.41C4A2361C823C3D.title": "Crea: Ascia in lega irradiata",
-  "quest.5CCBCD132CCC714E.title": "Crea: Ascia in lega irradiata",
-  "quest.5CCBCD132CCC714E.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.5CCBCD132CCC714E.quest_desc": [
-    "Crea Ascia in lega irradiata (fabbricazione).",
-    "Ingredienti: Lingotto di lega irradiata, Bastone"
+  "task.336FF089E9DCE240.title": "Crea: SiC-SiC CMC Turbine Rotor Blade",
+  "quest.7A1B29FF593E1268.title": "Crea: SiC-SiC CMC Turbine Rotor Blade",
+  "quest.7A1B29FF593E1268.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.7A1B29FF593E1268.quest_desc": [
+    "Crea SiC-SiC CMC Turbine Rotor Blade.",
+    "Pala top di gamma in SiC-SiC CMC per la massima espansione."
   ],
   "chapter.22889FD1096D4105.title": "AE2, Spazio e Cosmo",
   "chapter.22889FD1096D4105.subtitle": "Tecnologia orbitale, ME e cosmica dalle Età 11–12",
@@ -7109,6 +7212,20 @@
     "Crea Dyson Data Connector (fabbricazione).",
     "Ingredienti: Ferro Lingotto, Redstone Comparator, Redstone Polvere, Ender Pearl, Observer"
   ],
+  "task.76093717F3C39249.title": "Crea: Modulo di alloggiamento",
+  "quest.542474E79F812225.title": "Crea: Modulo di alloggiamento",
+  "quest.542474E79F812225.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
+  "quest.542474E79F812225.quest_desc": [
+    "Crea Modulo di alloggiamento.",
+    "Modulo baia componibile per le missioni orbitali."
+  ],
+  "task.65C1B6B41B643F2E.title": "Crea: Tavolo degli impianti III",
+  "quest.17F96FE2B26FCDB4.title": "Crea: Tavolo degli impianti III",
+  "quest.17F96FE2B26FCDB4.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
+  "quest.17F96FE2B26FCDB4.quest_desc": [
+    "Crea Tavolo degli impianti III.",
+    "Forgia potenziamenti cibernetici di livello 3 in Materia Degenere."
+  ],
   "task.5722A2935030F033.title": "Crea: EM Rail Ejector Controller",
   "quest.42DFC95FD2AA6935.title": "Crea: EM Rail Ejector Controller",
   "quest.42DFC95FD2AA6935.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
@@ -7129,20 +7246,6 @@
   "quest.5264535898EDF3E4.quest_desc": [
     "Crea Thermal Springstone Axe (fabbricazione).",
     "Ingredienti: Thermal Springstone Ingot, Bastone"
-  ],
-  "task.323703BE797B9968.title": "Crea: Thermal Springstone Martello",
-  "quest.390CFCF8871BE63C.title": "Crea: Thermal Springstone Martello",
-  "quest.390CFCF8871BE63C.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
-  "quest.390CFCF8871BE63C.quest_desc": [
-    "Crea Thermal Springstone Hammer (fabbricazione).",
-    "Ingredienti: Thermal Springstone Ingot, Bastone"
-  ],
-  "task.31BFAB390A290843.title": "Crea: Assembler Matrix Frame",
-  "quest.4190D83449045B4A.title": "Crea: Assembler Matrix Frame",
-  "quest.4190D83449045B4A.subtitle": "AE2, Spazio e Cosmo · Età Cosmica",
-  "quest.4190D83449045B4A.quest_desc": [
-    "Crea Assembler Matrix Frame (fabbricazione).",
-    "Ingredienti: Quarzo del Nether, Lapislazzuli, Extended Machine Frame"
   ],
   "task.1E5D1609A5768720.title": "Crea: Cristallo Assembler",
   "quest.50B2CAB8ED6882E8.title": "Crea: Cristallo Assembler",
@@ -10122,7 +10225,7 @@
   "quest.0907750DA509C55C.title": "Età Atomica",
   "quest.0907750DA509C55C.subtitle": "Atlante: Biomi II (Età 6–16)",
   "quest.0907750DA509C55C.quest_desc": [
-    "Atlante: Biomi II (Età 6–16): 4 missioni facoltative sbloccate nell'Età Atomica.",
+    "Atlante: Biomi II (Età 6–16): 5 missioni facoltative sbloccate nell'Età Atomica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.3B5B072D82E4820A.title": "Apri la sezione Età Atomica",
@@ -10153,6 +10256,13 @@
   "quest.0F869538D7C78AF4.quest_desc": [
     "Trova il bioma L'End (End).",
     "La Bussola della Natura può indicarti la strada."
+  ],
+  "task.007043F866C7526A.title": "Visita: Terra Desolata Nucleare",
+  "quest.7E1F7725B68C85E3.title": "Visita: Terra Desolata Nucleare",
+  "quest.7E1F7725B68C85E3.subtitle": "Atlante: Biomi II (Età 6–16) · Età Atomica",
+  "quest.7E1F7725B68C85E3.quest_desc": [
+    "Trova il bioma Terra Desolata Nucleare.",
+    "Indossa una Tuta Hazmat completa e porta RadAway prima di esplorare."
   ],
   "quest.2BAF9056D3555BB8.title": "Età Futuristica",
   "quest.2BAF9056D3555BB8.subtitle": "Atlante: Biomi II (Età 6–16)",
@@ -10213,7 +10323,7 @@
   "quest.469B88ABF0A2954C.title": "Età Cosmica",
   "quest.469B88ABF0A2954C.subtitle": "Atlante: Biomi II (Età 6–16)",
   "quest.469B88ABF0A2954C.quest_desc": [
-    "Atlante: Biomi II (Età 6–16): 26 missioni facoltative sbloccate nell'Età Cosmica.",
+    "Atlante: Biomi II (Età 6–16): 25 missioni facoltative sbloccate nell'Età Cosmica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5A3138223A598022.title": "Apri la sezione Età Cosmica",
@@ -10390,13 +10500,6 @@
   "quest.6D1B97539A845355.subtitle": "Atlante: Biomi II (Età 6–16) · Età Cosmica",
   "quest.6D1B97539A845355.quest_desc": [
     "Trova il bioma Foresta di Alghe a Spirale (Starlight).",
-    "La Bussola della Natura può indicarti la strada."
-  ],
-  "task.681E6849E703DFA6.title": "Scopri: Foresta Fitta di Luce Stellare",
-  "quest.403EC9AB4361C9AE.title": "Scopri: Foresta Fitta di Luce Stellare",
-  "quest.403EC9AB4361C9AE.subtitle": "Atlante: Biomi II (Età 6–16) · Età Cosmica",
-  "quest.403EC9AB4361C9AE.quest_desc": [
-    "Trova il bioma Foresta Fitta di Luce Stellare (Starlight).",
     "La Bussola della Natura può indicarti la strada."
   ],
   "quest.63317FD6ED5CB233.title": "Età Divina",

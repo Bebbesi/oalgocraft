@@ -100,7 +100,7 @@ Voltaic alloy carries electricity into Powah grids, EnderIO smelters, Oritech li
 
 Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.
 
-- Quests: 42 (21 mandatory, 21 optional)
+- Quests: 47 (24 mandatory, 23 optional)
 - Boss: `minecraft:ender_dragon`
 - Dimensions unlocked: `minecraft:the_end`, `nuclearcraftneohaul:nuclear_wasteland`
 - Mods whose items unlock here: atmosphericwatergenerator, bigreactors, born_in_chaos_v1, compactmekanismmachinesplus, create_mekanism_compat, create_simulated_thrusters, createatomic, createendergateway, createnuclear, crowns, endermanoverhaul, enderscape, endersdelight, ends_delight, er2create, industrialforegoing, jei_mekanism_multiblocks, lava_generator, medieval_end, mekagenjei, mekajadeupgrade, mekanism, mekanism_lasers, mekanism_turrets, mekanism_unleashed, mekanism_water_provider, mekanismadditions, mekanismcurios, mekanismgenerators, mekanismtools, mekanisticrouters, mekapumps, mekaweapons, mekmm, mifa, moremekanismprocessing, morenucleosynthesizerrecipes, morepropulsion, nuclearcraftneohaul, nullscape, oritechthings, refinedstorage_mekanism_integration, remotedesk, toughasmekanism, zerocore
@@ -110,7 +110,7 @@ Osmium, Mekanism reactors, and irradiated alloy prepare you to conquer The End.
 
 Titanium, ME networks, and rockets launch the Futuristic Age.
 
-- Quests: 43 (22 mandatory, 21 optional)
+- Quests: 44 (22 mandatory, 22 optional)
 - Boss: `minecraft:warden`
 - Dimensions unlocked: `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `creatingspace:earth_orbit`, `creatingspace:moon_orbit`, `creatingspace:the_moon`, `deeperdarker:otherside`, `quantum_quarry:end_dimension_mock`, `quantum_quarry:nether_dimension_mock`, `quantum_quarry:overworld_dimension_mock`, `wcwt:practice`
 - Mods whose items unlock here: ad_astra, advancedperipherals, ae2, ae2_auto_pattern_upload, ae2_mega_things, ae2_toggleable_view_cell, ae2cs, ae2ct, ae2extras, ae2growthtiers, ae2helpers, ae2importexportcard, ae2netanalyser, ae2qolrecipes, ae2tb, ae2things, ae2wtlib, aeinfinitybooster, aeqc, aipatternforge, appex, appflux, appgen, applied_ammo_box, applied_extended_crafting, appliedcreate, appliedsticks, appliedtacz, arseng, cccbridge, compactmachines, computercraft, createbionics, createpackage, createstockbridge, creatingspace, deeperdarker, entangled, experiencelib, extendedcrafting, fluxnetworks, fulleng, immeng, ironjetpacks, jdte, jdttimeaccelerators, justdirethings, megacells, mekanismaaa, merequester, polyeng, quantum_quarry, rechiseledae, recursiveae2patternprovider, schematicenergistics, sfm, shield_generators, wcwt
@@ -120,7 +120,7 @@ Titanium, ME networks, and rockets launch the Futuristic Age.
 
 Quantum materials, outer planets, and Eternal Starlight push past familiar physics.
 
-- Quests: 43 (24 mandatory, 19 optional)
+- Quests: 48 (24 mandatory, 24 optional)
 - Boss: `eternal_starlight:starlight_golem`
 - Dimensions unlocked: `ad_astra:glacio`, `ad_astra:glacio_orbit`, `ad_astra:mars`, `ad_astra:mars_orbit`, `ad_astra:mercury`, `ad_astra:mercury_orbit`, `ad_astra:venus`, `ad_astra:venus_orbit`, `creatingspace:mars`, `creatingspace:mars_orbit`, `creatingspace:venus`, `eternal_starlight:starlight`
 - Mods whose items unlock here: advanced_ae, advancedae_addon, ae2lt, ae2omnicells, appmek, bosses_of_mass_destruction, ccdysoncube, celestech, dysoncubeproject, eternal_starlight, extendedae, extendedae_plus, mekanism_extras, thunderbolt

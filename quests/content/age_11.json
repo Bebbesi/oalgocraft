@@ -1774,6 +1774,59 @@
       ]
     },
     {
+      "key": "a11_nc_quantum_computer",
+      "title": "Assemble a Quantum Computer",
+      "title_it": "Assembla un Computer Quantico",
+      "subtitle": "Optional · NuclearCraft Quantum",
+      "subtitle_it": "Facoltativa · NuclearCraft Quantico",
+      "description": [
+        "Craft a Quantum Computer Controller and 4 Qubits to construct NuclearCraft's programmable quantum logic multiblock.",
+        "Wire quantum gates (H, X, Y, Z, CX, Swap), QASM or Qiskit code generators, and the rewarded Computer Port to run real quantum circuits from ComputerCraft."
+      ],
+      "description_it": [
+        "Costruisci un Controllore di Computer Quantico e 4 Qubit per realizzare il multiblocco di logica quantistica programmabile di NuclearCraft.",
+        "Collega porte quantistiche (H, X, Y, Z, CX, Swap), generatori QASM o Qiskit e la Porta Computer in premio per eseguire circuiti quantici da ComputerCraft."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a11_ap_me_bridge"
+      ],
+      "icon": "nuclearcraftneohaul:quantum_computer_controller",
+      "tasks": [
+        {
+          "type": "item",
+          "title": "Craft a Quantum Computer Controller",
+          "title_it": "Crea un Controllore Computer Quantico",
+          "item": "nuclearcraftneohaul:quantum_computer_controller",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "title": "Craft 4x Quantum Computer Qubit",
+          "title_it": "Crea 4 Qubit per Computer Quantico",
+          "item": "nuclearcraftneohaul:quantum_computer_qubit",
+          "count": 4
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:quantum_computer_port",
+          "count": 1
+        },
+        {
+          "type": "item",
+          "item": "nuclearcraftneohaul:quantum_computer_connector",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 220
+        }
+      ]
+    },
+    {
       "key": "a11_complete",
       "title": "Complete the Futuristic Age",
       "title_it": "Completa l'Età Futuristica",

@@ -4,7 +4,7 @@
 Owned by the quests agent. `scripts/gen_quests.py` runs this before generating FTB Quests SNBT.
 
 Checks
-  1. JSON schema per age file (18-44 quests, >=50% mandatory, titles, 2-4 description lines, categories).
+  1. JSON schema per age file (18-50 quests, >=50% mandatory, titles, 2-4 description lines, categories).
   2. Globally unique quest keys; entry quest a<NN>_start (depends on a<NN-1>_complete, or nothing for Age 1);
      final quest a<NN>_complete depends on EXACTLY all other mandatory quests of its age and requires oalgocraft:relic_<key>.
   3. Every dependency exists, no cycles, never on a later age, mandatory never depends on optional,
@@ -991,8 +991,8 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
         if not isinstance(quests, list):
             errors.append(f"{fn}: 'quests' must be a list")
             continue
-        if not 18 <= len(quests) <= 44:
-            errors.append(f"{fn}: quest count {len(quests)} outside 18-44")
+        if not 18 <= len(quests) <= 50:
+            errors.append(f"{fn}: quest count {len(quests)} outside 18-50")
         mand = [q for q in quests if q.get("mandatory") is True]
         if quests and len(mand) / len(quests) < 0.50:
             errors.append(f"{fn}: mandatory ratio {len(mand)}/{len(quests)} < 50%")

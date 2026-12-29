@@ -12043,6 +12043,39 @@
       "cx_a10_atlas_0_entry"
      ],
      "icon": "minecraft:compass"
+    },
+    {
+     "kind": "atlas",
+     "key": "cx_a_nuclearcraftneohaul_nuclear_wasteland",
+     "age": 10,
+     "title": "Visit: Nuclear Wasteland",
+     "title_it": "Visita: Terra Desolata Nucleare",
+     "description": [
+      "Find the Nuclear Wasteland biome.",
+      "Wear a full Hazmat Suit and carry RadAway before exploring."
+     ],
+     "description_it": [
+      "Trova il bioma Terra Desolata Nucleare.",
+      "Indossa una Tuta Hazmat completa e porta RadAway prima di esplorare."
+     ],
+     "tasks": [
+      {
+       "type": "biome",
+       "biome": "nuclearcraftneohaul:nuclear_wasteland"
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 40
+      }
+     ],
+     "depends_on": [
+      "cx_a10_atlas_0_entry"
+     ],
+     "icon": "nuclearcraftneohaul:wasteland_earth",
+     "depth": 1,
+     "ns": "nuclearcraftneohaul"
     }
    ]
   },
@@ -16490,6 +16523,1720 @@
       "cx_w_mekanism_elite_control_circuit"
      ],
      "icon": "mekmm:elite_pressing_factory"
+    }
+   ]
+  },
+  {
+   "slug": "w_nuclearcraftneohaul_0",
+   "title": "Workshop: NuclearCraft: Neohaul",
+   "title_it": "Officina: NuclearCraft: Neohaul",
+   "icon": "nuclearcraftneohaul:solid_fuel_fission_controller",
+   "quests": [
+    {
+     "kind": "entry",
+     "key": "cx_a10_w_nuclearcraftneohaul_0_entry",
+     "age": 10,
+     "title": "Workshop: NuclearCraft: Neohaul",
+     "title_it": "Officina: NuclearCraft: Neohaul",
+     "description": [
+      "Atomic Age Codex: Workshop: NuclearCraft: Neohaul.",
+      "Every quest here is optional and gives experience."
+     ],
+     "description_it": [
+      "Codice dell'Età Atomica: Officina: NuclearCraft: Neohaul.",
+      "Ogni missione qui è facoltativa e dà esperienza."
+     ],
+     "tasks": [
+      {
+       "type": "checkmark"
+      }
+     ],
+     "rewards": [],
+     "depends_on": [
+      "a10_start"
+     ],
+     "icon": "nuclearcraftneohaul:solid_fuel_fission_controller",
+     "depth": -1
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_basic_plating",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:basic_plating",
+     "title": "Craft: Basic Plating",
+     "title_it": "Crea: Basic Plating",
+     "description": [
+      "Craft Basic Plating.",
+      "Base structural casing for NuclearCraft processors and machines."
+     ],
+     "description_it": [
+      "Crea Basic Plating.",
+      "Rivestimento base per processori e macchinari NuclearCraft."
+     ],
+     "depth": 1,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:basic_plating",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 26
+      }
+     ],
+     "depends_on": [
+      "cx_a10_w_nuclearcraftneohaul_0_entry"
+     ],
+     "icon": "nuclearcraftneohaul:basic_plating"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_advanced_plating",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:advanced_plating",
+     "title": "Craft: Advanced Plating",
+     "title_it": "Crea: Advanced Plating",
+     "description": [
+      "Craft Advanced Plating.",
+      "Reinforced plating for tier-two chemical and fission equipment."
+     ],
+     "description_it": [
+      "Crea Advanced Plating.",
+      "Rivestimento rinforzato per apparecchiature chimiche e di fissione."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:advanced_plating",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:advanced_plating"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_du_plating",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:du_plating",
+     "title": "Craft: DU Plating",
+     "title_it": "Crea: DU Plating",
+     "description": [
+      "Craft DU Plating.",
+      "Depleted uranium shielding plating for heavy radiation blocks."
+     ],
+     "description_it": [
+      "Crea DU Plating.",
+      "Rivestimento in uranio impoverito per schermature pesanti."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:du_plating",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_advanced_plating"
+     ],
+     "icon": "nuclearcraftneohaul:du_plating"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_elite_plating",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:elite_plating",
+     "title": "Craft: Elite Plating",
+     "title_it": "Crea: Elite Plating",
+     "description": [
+      "Craft Elite Plating.",
+      "Top-tier plating used in radiation scrubbers and advanced reactors."
+     ],
+     "description_it": [
+      "Crea Elite Plating.",
+      "Rivestimento d'élite per depuratori di radiazioni e reattori avanzati."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:elite_plating",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_du_plating"
+     ],
+     "icon": "nuclearcraftneohaul:elite_plating"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_electric_motor",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:electric_motor",
+     "title": "Craft: Electric Motor",
+     "title_it": "Crea: Electric Motor",
+     "description": [
+      "Craft Electric Motor.",
+      "Rotary drive component shared across NuclearCraft processors."
+     ],
+     "description_it": [
+      "Crea Electric Motor.",
+      "Motore rotativo usato in numerosi processori NuclearCraft."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:electric_motor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:electric_motor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_servomechanism",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:servomechanism",
+     "title": "Craft: Servomechanism",
+     "title_it": "Crea: Servomechanism",
+     "description": [
+      "Craft Servomechanism.",
+      "Precision actuator for fluid and chemical processing lines."
+     ],
+     "description_it": [
+      "Crea Servomechanism.",
+      "Attuatore di precisione per linee chimiche e di fluidi."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:servomechanism",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:servomechanism"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_steel_chassis",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:steel_chassis",
+     "title": "Craft: Steel Chassis",
+     "title_it": "Crea: Steel Chassis",
+     "description": [
+      "Craft Steel Chassis.",
+      "Core machine chassis for reactors and industrial frames."
+     ],
+     "description_it": [
+      "Crea Steel Chassis.",
+      "Telaio in acciaio per reattori e strutture industriali."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:steel_chassis",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:steel_chassis"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_manufactory",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:manufactory",
+     "title": "Craft: Manufactory",
+     "title_it": "Crea: Manufactory",
+     "description": [
+      "Craft Manufactory.",
+      "Grinds ores, gems, and reagents into fine NuclearCraft dusts."
+     ],
+     "description_it": [
+      "Crea Manufactory.",
+      "Macina minerali, gemme e reagenti in polveri fini NuclearCraft."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:manufactory",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:manufactory"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_alloy_furnace",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:alloy_furnace",
+     "title": "Craft: Alloy Furnace",
+     "title_it": "Crea: Alloy Furnace",
+     "description": [
+      "Craft Alloy Furnace.",
+      "Smelts Tough Alloy, Ferroboron, HSLA Steel, and Extreme Alloy."
+     ],
+     "description_it": [
+      "Crea Alloy Furnace.",
+      "Fonde Lega Resistente, Ferroboro, Acciaio HSLA e Lega Estrema."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:alloy_furnace",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:alloy_furnace"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_separator",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:separator",
+     "title": "Craft: Separator",
+     "title_it": "Crea: Separator",
+     "description": [
+      "Craft Separator.",
+      "Separates raw nuclear metals into fissile and fertile isotopes."
+     ],
+     "description_it": [
+      "Crea Separator.",
+      "Separa i metalli nucleari grezzi in isotopi fissili e fertili."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:separator",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:separator"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_fuel_reprocessor",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:fuel_reprocessor",
+     "title": "Craft: Fuel Reprocessor",
+     "title_it": "Crea: Fuel Reprocessor",
+     "description": [
+      "Craft Fuel Reprocessor.",
+      "Extracts usable isotopes from depleted fission fuels."
+     ],
+     "description_it": [
+      "Crea Fuel Reprocessor.",
+      "Estrae isotopi riutilizzabili dai combustibili esauriti."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:fuel_reprocessor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_separator"
+     ],
+     "icon": "nuclearcraftneohaul:fuel_reprocessor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_decay_hastener",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:decay_hastener",
+     "title": "Craft: Decay Hastener",
+     "title_it": "Crea: Decay Hastener",
+     "description": [
+      "Craft Decay Hastener.",
+      "Accelerates radioactive decay chains for rare isotopes."
+     ],
+     "description_it": [
+      "Crea Decay Hastener.",
+      "Accelera le catene di decadimento radioattivo per isotopi rari."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:decay_hastener",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_advanced_plating"
+     ],
+     "icon": "nuclearcraftneohaul:decay_hastener"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_fluid_infuser",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:fluid_infuser",
+     "title": "Craft: Fluid Infuser",
+     "title_it": "Crea: Fluid Infuser",
+     "description": [
+      "Craft Fluid Infuser.",
+      "Infuses solids with coolants, molten salts, and chemicals."
+     ],
+     "description_it": [
+      "Crea Fluid Infuser.",
+      "Infonde solidi con refrigeranti, sali fusi e reagenti chimici."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:fluid_infuser",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_advanced_plating"
+     ],
+     "icon": "nuclearcraftneohaul:fluid_infuser"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_melter",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:melter",
+     "title": "Craft: Melter",
+     "title_it": "Crea: Melter",
+     "description": [
+      "Craft Melter.",
+      "Liquefies ores, salts, and metals into process fluids."
+     ],
+     "description_it": [
+      "Crea Melter.",
+      "Liquefa minerali, sali e metalli in fluidi di processo."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:melter",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_advanced_plating"
+     ],
+     "icon": "nuclearcraftneohaul:melter"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_supercooler",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:supercooler",
+     "title": "Craft: Supercooler",
+     "title_it": "Crea: Supercooler",
+     "description": [
+      "Craft Supercooler.",
+      "Chills fluids to cryogenic temperatures for reactor cooling."
+     ],
+     "description_it": [
+      "Crea Supercooler.",
+      "Raffredda i fluidi a temperature criogeniche per il raffreddamento."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:supercooler",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_melter"
+     ],
+     "icon": "nuclearcraftneohaul:supercooler"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_crystallizer",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:crystallizer",
+     "title": "Craft: Crystallizer",
+     "title_it": "Crea: Crystallizer",
+     "description": [
+      "Craft Crystallizer.",
+      "Precipitates pure solid crystals from chemical solutions."
+     ],
+     "description_it": [
+      "Crea Crystallizer.",
+      "Precipita cristalli solidi puri da soluzioni chimiche."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:crystallizer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_fluid_infuser"
+     ],
+     "icon": "nuclearcraftneohaul:crystallizer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_electrolyzer",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:electrolyzer",
+     "title": "Craft: Electrolyzer",
+     "title_it": "Crea: Electrolyzer",
+     "description": [
+      "Craft Electrolyzer.",
+      "Splits fluids into elemental gases using electrical current."
+     ],
+     "description_it": [
+      "Crea Electrolyzer.",
+      "Scinde i fluidi in gas elementari tramite corrente elettrica."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:electrolyzer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_advanced_plating"
+     ],
+     "icon": "nuclearcraftneohaul:electrolyzer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_chemical_reactor",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:chemical_reactor",
+     "title": "Craft: Chemical Reactor",
+     "title_it": "Crea: Chemical Reactor",
+     "description": [
+      "Craft Chemical Reactor.",
+      "Combines two process fluids into specialized nuclear compounds."
+     ],
+     "description_it": [
+      "Crea Chemical Reactor.",
+      "Combina due fluidi in composti nucleari specializzati."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:chemical_reactor",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_electrolyzer"
+     ],
+     "icon": "nuclearcraftneohaul:chemical_reactor"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_centrifuge",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:centrifuge",
+     "title": "Craft: Centrifuge",
+     "title_it": "Crea: Centrifuge",
+     "description": [
+      "Craft Centrifuge.",
+      "Separates fluid mixtures and isotopic solutions by density."
+     ],
+     "description_it": [
+      "Crea Centrifuge.",
+      "Separa miscele fluide e soluzioni isotopiche per densità."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:centrifuge",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_advanced_plating"
+     ],
+     "icon": "nuclearcraftneohaul:centrifuge"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_ingot_former",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:ingot_former",
+     "title": "Craft: Ingot Former",
+     "title_it": "Crea: Ingot Former",
+     "description": [
+      "Craft Ingot Former.",
+      "Casts molten alloys and metals cleanly into ingots."
+     ],
+     "description_it": [
+      "Crea Ingot Former.",
+      "Cola leghe e metalli fusi direttamente in lingotti."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:ingot_former",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_melter"
+     ],
+     "icon": "nuclearcraftneohaul:ingot_former"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_pressurizer",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:pressurizer",
+     "title": "Craft: Pressurizer",
+     "title_it": "Crea: Pressurizer",
+     "description": [
+      "Craft Pressurizer.",
+      "Compresses dusts and graphite under extreme pressure."
+     ],
+     "description_it": [
+      "Crea Pressurizer.",
+      "Comprime polveri e grafite sotto altissima pressione."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:pressurizer",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:pressurizer"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_rock_crusher",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:rock_crusher",
+     "title": "Craft: Rock Crusher",
+     "title_it": "Crea: Rock Crusher",
+     "description": [
+      "Craft Rock Crusher.",
+      "Extracts mineral dusts directly from stone and basalt."
+     ],
+     "description_it": [
+      "Crea Rock Crusher.",
+      "Estrae polveri minerali direttamente da pietra e basalto."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:rock_crusher",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_advanced_plating"
+     ],
+     "icon": "nuclearcraftneohaul:rock_crusher"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_assembler",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:assembler",
+     "title": "Craft: Assembler",
+     "title_it": "Crea: Assembler",
+     "description": [
+      "Craft Assembler.",
+      "Assembles complex alloy parts and machine components."
+     ],
+     "description_it": [
+      "Crea Assembler.",
+      "Assembla componenti in lega complessi e parti di macchine."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:assembler",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:assembler"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_solid_fuel_fission_controller",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:solid_fuel_fission_controller",
+     "title": "Craft: Solid Fuel Fission Controller",
+     "title_it": "Crea: Solid Fuel Fission Controller",
+     "description": [
+      "Craft Solid Fuel Fission Controller.",
+      "Controls solid-fuel fission multiblock reactors."
+     ],
+     "description_it": [
+      "Crea Solid Fuel Fission Controller.",
+      "Controlla i reattori multiblocco a fissione a combustibile solido."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:solid_fuel_fission_controller",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_steel_chassis"
+     ],
+     "icon": "nuclearcraftneohaul:solid_fuel_fission_controller"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_molten_salt_fission_controller",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:molten_salt_fission_controller",
+     "title": "Craft: Molten Salt Fission Controller",
+     "title_it": "Crea: Molten Salt Fission Controller",
+     "description": [
+      "Craft Molten Salt Fission Controller.",
+      "Controls high-temperature molten-salt fission reactors."
+     ],
+     "description_it": [
+      "Crea Molten Salt Fission Controller.",
+      "Controlla i reattori a fissione a sali fusi ad alta temperatura."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:molten_salt_fission_controller",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_solid_fuel_fission_controller"
+     ],
+     "icon": "nuclearcraftneohaul:molten_salt_fission_controller"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_heat_exchanger_controller",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:heat_exchanger_controller",
+     "title": "Craft: Heat Exchanger Controller",
+     "title_it": "Crea: Heat Exchanger Controller",
+     "description": [
+      "Craft Heat Exchanger Controller.",
+      "Transfers reactor thermal output into high-pressure steam."
+     ],
+     "description_it": [
+      "Crea Heat Exchanger Controller.",
+      "Trasferisce il calore del reattore in vapore ad alta pressione."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:heat_exchanger_controller",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_solid_fuel_fission_controller"
+     ],
+     "icon": "nuclearcraftneohaul:heat_exchanger_controller"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_condenser_controller",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:condenser_controller",
+     "title": "Craft: Condenser Controller",
+     "title_it": "Crea: Condenser Controller",
+     "description": [
+      "Craft Condenser Controller.",
+      "Condenses exhaust steam back into reusable reactor water."
+     ],
+     "description_it": [
+      "Crea Condenser Controller.",
+      "Condensa il vapore di scarico in acqua riutilizzabile."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:condenser_controller",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_heat_exchanger_controller"
+     ],
+     "icon": "nuclearcraftneohaul:condenser_controller"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_turbine_controller",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:turbine_controller",
+     "title": "Craft: Turbine Controller",
+     "title_it": "Crea: Turbine Controller",
+     "description": [
+      "Craft Turbine Controller.",
+      "Converts steam flow into massive FE output via rotor blades."
+     ],
+     "description_it": [
+      "Crea Turbine Controller.",
+      "Converte il flusso di vapore in enorme energia FE tramite rotori."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:turbine_controller",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_heat_exchanger_controller"
+     ],
+     "icon": "nuclearcraftneohaul:turbine_controller"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_turbine_rotor_shaft",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:turbine_rotor_shaft",
+     "title": "Craft: Turbine Rotor Shaft",
+     "title_it": "Crea: Turbine Rotor Shaft",
+     "description": [
+      "Craft Turbine Rotor Shaft.",
+      "Central axis supporting turbine rotor blades."
+     ],
+     "description_it": [
+      "Crea Turbine Rotor Shaft.",
+      "Asse centrale che sostiene le pale del rotore della turbina."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:turbine_rotor_shaft",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_turbine_controller"
+     ],
+     "icon": "nuclearcraftneohaul:turbine_rotor_shaft"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_turbine_rotor_bearing",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:turbine_rotor_bearing",
+     "title": "Craft: Turbine Rotor Bearing",
+     "title_it": "Crea: Turbine Rotor Bearing",
+     "description": [
+      "Craft Turbine Rotor Bearing.",
+      "Mounts the turbine shaft to the multiblock casing wall."
+     ],
+     "description_it": [
+      "Crea Turbine Rotor Bearing.",
+      "Fissa l'albero della turbina alle pareti del multiblocco."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:turbine_rotor_bearing",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_turbine_controller"
+     ],
+     "icon": "nuclearcraftneohaul:turbine_rotor_bearing"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_steel_turbine_rotor_blade",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:steel_turbine_rotor_blade",
+     "title": "Craft: Steel Turbine Rotor Blade",
+     "title_it": "Crea: Steel Turbine Rotor Blade",
+     "description": [
+      "Craft Steel Turbine Rotor Blade.",
+      "Starter steam expansion blade for NuclearCraft turbines."
+     ],
+     "description_it": [
+      "Crea Steel Turbine Rotor Blade.",
+      "Pala iniziale di espansione del vapore per turbine NuclearCraft."
+     ],
+     "depth": 7,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:steel_turbine_rotor_blade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_turbine_rotor_shaft"
+     ],
+     "icon": "nuclearcraftneohaul:steel_turbine_rotor_blade"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_extreme_alloy_turbine_rotor_blade",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:extreme_alloy_turbine_rotor_blade",
+     "title": "Craft: Extreme Alloy Turbine Rotor Blade",
+     "title_it": "Crea: Extreme Alloy Turbine Rotor Blade",
+     "description": [
+      "Craft Extreme Alloy Turbine Rotor Blade.",
+      "High-efficiency rotor blade forged from Extreme Alloy."
+     ],
+     "description_it": [
+      "Crea Extreme Alloy Turbine Rotor Blade.",
+      "Pala ad alta efficienza forgiata in Lega Estrema."
+     ],
+     "depth": 8,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:extreme_alloy_turbine_rotor_blade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_steel_turbine_rotor_blade"
+     ],
+     "icon": "nuclearcraftneohaul:extreme_alloy_turbine_rotor_blade"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_sic_turbine_rotor_blade",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:sic_turbine_rotor_blade",
+     "title": "Craft: SiC-SiC CMC Turbine Rotor Blade",
+     "title_it": "Crea: SiC-SiC CMC Turbine Rotor Blade",
+     "description": [
+      "Craft SiC-SiC CMC Turbine Rotor Blade.",
+      "Top-tier SiC-SiC CMC blade for peak steam expansion."
+     ],
+     "description_it": [
+      "Crea SiC-SiC CMC Turbine Rotor Blade.",
+      "Pala top di gamma in SiC-SiC CMC per la massima espansione."
+     ],
+     "depth": 9,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:sic_turbine_rotor_blade",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_extreme_alloy_turbine_rotor_blade"
+     ],
+     "icon": "nuclearcraftneohaul:sic_turbine_rotor_blade"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_copper_turbine_dynamo_coil",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:copper_turbine_dynamo_coil",
+     "title": "Craft: Copper Turbine Dynamo Coil",
+     "title_it": "Crea: Copper Turbine Dynamo Coil",
+     "description": [
+      "Craft Copper Turbine Dynamo Coil.",
+      "Starter dynamo coil converting shaft torque into FE."
+     ],
+     "description_it": [
+      "Crea Copper Turbine Dynamo Coil.",
+      "Bobina dinamo iniziale per convertire la coppia in FE."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:copper_turbine_dynamo_coil",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_turbine_controller"
+     ],
+     "icon": "nuclearcraftneohaul:copper_turbine_dynamo_coil"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_gold_turbine_dynamo_coil",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:gold_turbine_dynamo_coil",
+     "title": "Craft: Gold Turbine Dynamo Coil",
+     "title_it": "Crea: Gold Turbine Dynamo Coil",
+     "description": [
+      "Craft Gold Turbine Dynamo Coil.",
+      "High-conductivity dynamo coil for upgraded turbines."
+     ],
+     "description_it": [
+      "Crea Gold Turbine Dynamo Coil.",
+      "Bobina dinamo ad alta conducibilità per turbine potenziate."
+     ],
+     "depth": 7,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:gold_turbine_dynamo_coil",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_copper_turbine_dynamo_coil"
+     ],
+     "icon": "nuclearcraftneohaul:gold_turbine_dynamo_coil"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_create_turbine_rotor_bearing",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:create_turbine_rotor_bearing",
+     "title": "Craft: Create Turbine Bearing Attachment",
+     "title_it": "Crea: Create Turbine Bearing Attachment",
+     "description": [
+      "Craft Create Turbine Bearing Attachment.",
+      "Bridges NuclearCraft turbine torque directly into Create shafts."
+     ],
+     "description_it": [
+      "Crea Create Turbine Bearing Attachment.",
+      "Collega la coppia della turbina NuclearCraft agli alberi Create."
+     ],
+     "depth": 7,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:create_turbine_rotor_bearing",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_turbine_rotor_bearing"
+     ],
+     "icon": "nuclearcraftneohaul:create_turbine_rotor_bearing"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_rtg_uranium",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:rtg_uranium",
+     "title": "Craft: Uranium RTG",
+     "title_it": "Crea: Uranium RTG",
+     "description": [
+      "Craft Uranium RTG.",
+      "Passive radioisotope generator delivering steady Uranium FE."
+     ],
+     "description_it": [
+      "Crea Uranium RTG.",
+      "Generatore passivo a radioisotopi alimentato a Uranio."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:rtg_uranium",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:rtg_uranium"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_rtg_plutonium",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:rtg_plutonium",
+     "title": "Craft: Plutonium RTG",
+     "title_it": "Crea: Plutonium RTG",
+     "description": [
+      "Craft Plutonium RTG.",
+      "Mid-tier passive RTG powered by Plutonium decay."
+     ],
+     "description_it": [
+      "Crea Plutonium RTG.",
+      "Generatore RTG passivo di fascia media al Plutonio."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:rtg_plutonium",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_rtg_uranium"
+     ],
+     "icon": "nuclearcraftneohaul:rtg_plutonium"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_rtg_americium",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:rtg_americium",
+     "title": "Craft: Americium RTG",
+     "title_it": "Crea: Americium RTG",
+     "description": [
+      "Craft Americium RTG.",
+      "High-output passive RTG powered by Americium decay."
+     ],
+     "description_it": [
+      "Crea Americium RTG.",
+      "Generatore RTG passivo ad alta resa all'Americio."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:rtg_americium",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_rtg_plutonium"
+     ],
+     "icon": "nuclearcraftneohaul:rtg_americium"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_rtg_californium",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:rtg_californium",
+     "title": "Craft: Californium RTG",
+     "title_it": "Crea: Californium RTG",
+     "description": [
+      "Craft Californium RTG.",
+      "Top-tier passive RTG powered by Californium decay."
+     ],
+     "description_it": [
+      "Crea Californium RTG.",
+      "Generatore RTG passivo top di gamma al Californio."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:rtg_californium",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_rtg_americium"
+     ],
+     "icon": "nuclearcraftneohaul:rtg_californium"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_geiger_counter",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:geiger_counter",
+     "title": "Craft: Geiger Counter",
+     "title_it": "Crea: Geiger Counter",
+     "description": [
+      "Craft Geiger Counter.",
+      "Handheld meter measuring player and chunk radiation levels."
+     ],
+     "description_it": [
+      "Crea Geiger Counter.",
+      "Strumento portatile per misurare radiazioni del giocatore e del chunk."
+     ],
+     "depth": 2,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:geiger_counter",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 32
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_basic_plating"
+     ],
+     "icon": "nuclearcraftneohaul:geiger_counter"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_geiger_counter_block",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:geiger_counter_block",
+     "title": "Craft: Geiger Counter Block",
+     "title_it": "Crea: Geiger Counter Block",
+     "description": [
+      "Craft Geiger Counter Block.",
+      "Placeable radiation monitor with redstone comparator output."
+     ],
+     "description_it": [
+      "Crea Geiger Counter Block.",
+      "Rilevatore di radiazioni piazzabile con uscita per comparatore."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:geiger_counter_block",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_geiger_counter"
+     ],
+     "icon": "nuclearcraftneohaul:geiger_counter_block"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_hazmat_helmet",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:hazmat_helmet",
+     "title": "Craft: Hazmat Suit Headwear",
+     "title_it": "Crea: Hazmat Suit Headwear",
+     "description": [
+      "Craft Hazmat Suit Headwear.",
+      "Radiation-resistant headgear for reactor halls and the Wasteland."
+     ],
+     "description_it": [
+      "Crea Hazmat Suit Headwear.",
+      "Casco anti-radiazioni per sale reattori e Terra Desolata."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:hazmat_helmet",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_geiger_counter"
+     ],
+     "icon": "nuclearcraftneohaul:hazmat_helmet"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_hazmat_chestplate",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:hazmat_chestplate",
+     "title": "Craft: Hazmat Suit Chestpiece",
+     "title_it": "Crea: Hazmat Suit Chestpiece",
+     "description": [
+      "Craft Hazmat Suit Chestpiece.",
+      "Heavy shielded chestpiece blocking ambient fallout."
+     ],
+     "description_it": [
+      "Crea Hazmat Suit Chestpiece.",
+      "Corazza schermata contro il fallout ambientale."
+     ],
+     "depth": 4,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:hazmat_chestplate",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_hazmat_helmet"
+     ],
+     "icon": "nuclearcraftneohaul:hazmat_chestplate"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_hazmat_leggings",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:hazmat_leggings",
+     "title": "Craft: Hazmat Suit Leggings",
+     "title_it": "Crea: Hazmat Suit Leggings",
+     "description": [
+      "Craft Hazmat Suit Leggings.",
+      "Bioplastic shielded leggings completing radiation armor."
+     ],
+     "description_it": [
+      "Crea Hazmat Suit Leggings.",
+      "Gambali schermati in bioplastica per protezione completa."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:hazmat_leggings",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_hazmat_chestplate"
+     ],
+     "icon": "nuclearcraftneohaul:hazmat_leggings"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_hazmat_boots",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:hazmat_boots",
+     "title": "Craft: Hazmat Suit Boots",
+     "title_it": "Crea: Hazmat Suit Boots",
+     "description": [
+      "Craft Hazmat Suit Boots.",
+      "Sealed radiation boots for hazardous nuclear zones."
+     ],
+     "description_it": [
+      "Crea Hazmat Suit Boots.",
+      "Stivali sigillati anti-radiazioni per zone nucleari."
+     ],
+     "depth": 6,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:hazmat_boots",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_hazmat_leggings"
+     ],
+     "icon": "nuclearcraftneohaul:hazmat_boots"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_rad_x",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:rad_x",
+     "title": "Craft: Rad-X",
+     "title_it": "Crea: Rad-X",
+     "description": [
+      "Craft Rad-X.",
+      "Temporary radiation resistance boost before hazardous work."
+     ],
+     "description_it": [
+      "Crea Rad-X.",
+      "Potenziamento temporaneo di resistenza alle radiazioni."
+     ],
+     "depth": 3,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:rad_x",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 38
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_geiger_counter"
+     ],
+     "icon": "nuclearcraftneohaul:rad_x"
+    },
+    {
+     "kind": "workshop",
+     "key": "cx_w_nuclearcraftneohaul_radiation_scrubber",
+     "age": 10,
+     "ns": "nuclearcraftneohaul",
+     "item": "nuclearcraftneohaul:radiation_scrubber",
+     "title": "Craft: Radiation Scrubber",
+     "title_it": "Crea: Radiation Scrubber",
+     "description": [
+      "Craft Radiation Scrubber.",
+      "Actively scrubs radiation from surrounding chunks."
+     ],
+     "description_it": [
+      "Crea Radiation Scrubber.",
+      "Depura attivamente le radiazioni dai chunk circostanti."
+     ],
+     "depth": 5,
+     "tasks": [
+      {
+       "type": "item",
+       "item": "nuclearcraftneohaul:radiation_scrubber",
+       "count": 1
+      }
+     ],
+     "rewards": [
+      {
+       "type": "xp",
+       "amount": 44
+      }
+     ],
+     "depends_on": [
+      "cx_w_nuclearcraftneohaul_elite_plating"
+     ],
+     "icon": "nuclearcraftneohaul:radiation_scrubber"
     }
    ]
   }
