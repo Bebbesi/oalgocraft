@@ -35,8 +35,34 @@ import net.minecraft.world.level.block.state.BlockState;
  */
 public final class BlockCallbacksParallelInit {
     static final int MIN_PARALLEL_BLOCKS = 256;
+    static final int DEFAULT_MAX_WORKERS = 6;
+    static final String WORKERS_PROPERTY = "oalgocraft.perf.blockStateInitWorkers";
+    static final String WORKERS_ALIAS_PROPERTY = "oalgocraft.perf.blockstate_init_threads";
 
     private BlockCallbacksParallelInit() {}
+
+    /**
+     * Computes a GC-friendly worker count so parallel {@code BlockStateBase.initCache()} leaves
+     * ample CPU cores for ZGC/G1 concurrent GC threads and avoids 100%-heap allocation stalls
+     * during the 2M+ block-state boot burst.
+     */
+    static int resolveWorkerCount(int availableProcessors, int bucketCount) {
+        int cpus = Math.max(1, availableProcessors);
+        int defaultCap = cpus <= 2 ? 1 : Math.min(DEFAULT_MAX_WORKERS, Math.max(2, cpus / 2));
+        int cap = defaultCap;
+        String override = System.getProperty(WORKERS_PROPERTY);
+        if (override == null || override.isBlank()) {
+            override = System.getProperty(WORKERS_ALIAS_PROPERTY);
+        }
+        if (override != null && !override.isBlank()) {
+            try {
+                cap = Math.max(1, Math.min(cpus, Integer.parseInt(override.trim())));
+            } catch (NumberFormatException ignored) {
+                cap = defaultCap;
+            }
+        }
+        return Math.max(1, Math.min(cap, bucketCount));
+    }
 
     /**
      * Checks whether it is safe to run {@code BlockStateBase.initCache()} concurrently across
@@ -137,6 +163,7 @@ public final class BlockCallbacksParallelInit {
         }
 
         long t0 = System.nanoTime();
+        int totalBlocks = addedBlocks.size();
         Map<String, Bucket> byKey = new HashMap<>(256);
         int totalStates = 0;
         for (Block block : addedBlocks) {
@@ -152,14 +179,23 @@ public final class BlockCallbacksParallelInit {
         // LPT scheduling: largest state-count mod buckets first so no large mod straggles at the end.
         buckets.sort(Comparator.comparingInt((Bucket b) -> b.totalStates).reversed());
 
-        int workers = Math.max(1, Math.min(Runtime.getRuntime().availableProcessors(), buckets.size()));
+        int workers = resolveWorkerCount(Runtime.getRuntime().availableProcessors(), buckets.size());
         ConcurrentLinkedQueue<BlockState> serialRetries = new ConcurrentLinkedQueue<>();
+
+        // Pre-warm a single BlockState sequentially before parallel fan-out so global one-time
+        // static initializers (such as Lithium's synchronized BlockInfoInitializer) complete once
+        // without all worker threads blocking on the same monitor (~425ms JFR contention).
+        BlockState prewarmedState = prewarmOneState(buckets, serialRetries);
+
         runWorkStealing(buckets, workers, bucket -> {
             List<Block> blocks = bucket.blocks;
             for (int bi = 0, bn = blocks.size(); bi < bn; bi++) {
                 List<BlockState> states = blocks.get(bi).getStateDefinition().getPossibleStates();
                 for (int si = 0, sn = states.size(); si < sn; si++) {
                     BlockState state = states.get(si);
+                    if (state == prewarmedState) {
+                        continue;
+                    }
                     try {
                         state.initCache();
                     } catch (Throwable t) {
@@ -180,11 +216,31 @@ public final class BlockCallbacksParallelInit {
         OalgoCraft.LOG.info(
                 "[oalgocraft-perf] Parallel BlockState.initCache completed: {} states across {} blocks ({} buckets) in {} ms ({} workers)",
                 totalStates,
-                byKey.values().stream().mapToInt(b -> b.blocks.size()).sum(),
+                totalBlocks,
                 buckets.size(),
                 elapsedMs,
                 workers);
         return true;
+    }
+
+    private static BlockState prewarmOneState(
+            List<Bucket> buckets, ConcurrentLinkedQueue<BlockState> serialRetries) {
+        for (int i = 0, bn = buckets.size(); i < bn; i++) {
+            List<Block> blocks = buckets.get(i).blocks;
+            for (int bi = 0, k = blocks.size(); bi < k; bi++) {
+                List<BlockState> states = blocks.get(bi).getStateDefinition().getPossibleStates();
+                if (!states.isEmpty()) {
+                    BlockState first = states.get(0);
+                    try {
+                        first.initCache();
+                    } catch (Throwable t) {
+                        serialRetries.add(first);
+                    }
+                    return first;
+                }
+            }
+        }
+        return null;
     }
 
     static <T> int drainSerialRetries(ConcurrentLinkedQueue<T> retries, Consumer<T> action) {

@@ -62,6 +62,49 @@ class FastWorldgenParityTest {
     }
 
     @Test
+    void flatClimateTreeZeroDistanceShortCircuitMatchesVanillaBitExact() {
+        Random rng = new Random(0x5EEDBEEFL);
+        List<Pair<Climate.ParameterPoint, String>> entries = new ArrayList<>();
+        for (int i = 0; i < 80; i++) {
+            Climate.ParameterPoint pp = Climate.parameters(
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    0.0f // zero offset so interior hits yield exact 0 distance
+            );
+            entries.add(Pair.of(pp, "zero_biome_" + i));
+        }
+
+        Climate.ParameterList<String> list = new Climate.ParameterList<>(entries);
+        FlatClimateTree<String> flat = FlatClimateTree.copyOf(list);
+
+        // Simulate spatially coherent chunk-quart walks (many consecutive 0-distance hits)
+        long t = 0, h = 0, c = 0, e = 0, d = 0, w = 0;
+        for (int i = 0; i < 4000; i++) {
+            if (i % 16 == 0) {
+                t = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                h = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                c = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                e = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                d = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                w = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+            } else {
+                t += rng.nextInt(41) - 20;
+                h += rng.nextInt(41) - 20;
+                c += rng.nextInt(41) - 20;
+                e += rng.nextInt(41) - 20;
+                d += rng.nextInt(41) - 20;
+                w += rng.nextInt(41) - 20;
+            }
+            Climate.TargetPoint tp = new Climate.TargetPoint(t, h, c, e, d, w);
+            assertEquals(list.findValue(tp), flat.search(tp), "Mismatch on coherent sample #" + i);
+        }
+    }
+
+    @Test
     void flatClimateTreeHandlesSingleLeaf() {
         Climate.ParameterPoint pp = Climate.parameters(0f, 0f, 0f, 0f, 0f, 0f, 0f);
         Climate.ParameterList<String> list = new Climate.ParameterList<>(List.of(Pair.of(pp, "only_biome")));
@@ -152,6 +195,18 @@ class FastWorldgenParityTest {
         } finally {
             restoreProp(FastWorldgenConfig.PROP_BATCHED_CLIMATE, prev);
         }
+    }
+
+    @Test
+    void serverChunkCacheFastMixinTargetMethodsExist() throws Exception {
+        Class<?> scc = net.minecraft.server.level.ServerChunkCache.class;
+        assertTrue(scc.getDeclaredMethod("getChunkNow", int.class, int.class).getReturnType()
+                == net.minecraft.world.level.chunk.LevelChunk.class);
+        assertTrue(scc.getDeclaredMethod(
+                "storeInCache",
+                long.class,
+                net.minecraft.world.level.chunk.ChunkAccess.class,
+                net.minecraft.world.level.chunk.status.ChunkStatus.class).getReturnType() == void.class);
     }
 
     @Test

@@ -57,14 +57,18 @@ public final class ParallelSpawnCoordinator {
     private static final int PACK_GROUP_COUNT = 3;
     private static final int PACK_SPREAD = 6;
     private static final int MAX_RETAINED_BATCH = 4096;
+    private static final int EMPTY_NOT_TICKING_INDEX = -1;
+    private static final int EMPTY_TICKING_INDEX = -2;
     private static final boolean CAP_PREFILTER_ENABLED =
             !"false".equalsIgnoreCase(System.getProperty("oalgocraft.parallel_spawn.cap_prefilter", "true"));
-    private static final ThreadLocal<BlockPos.MutableBlockPos> WORKER_SCRATCH_POS =
-            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+    private static final ThreadLocal<WorkerScratch> WORKER_SCRATCH =
+            ThreadLocal.withInitial(WorkerScratch::new);
     private static final ThreadLocal<SnapshotScratch> SNAPSHOT_SCRATCH =
             ThreadLocal.withInitial(SnapshotScratch::new);
-    private static final SpawnProposal.ChunkSpawnProposal EMPTY_NO_CANDIDATES =
-            SpawnProposal.ChunkSpawnProposal.empty(-1, null, 0, 0);
+    private static final SpawnProposal.ChunkSpawnProposal EMPTY_NO_CANDIDATES_NOT_TICKING =
+            SpawnProposal.ChunkSpawnProposal.empty(EMPTY_NOT_TICKING_INDEX, null, 0, 0);
+    private static final SpawnProposal.ChunkSpawnProposal EMPTY_NO_CANDIDATES_TICKING =
+            SpawnProposal.ChunkSpawnProposal.empty(EMPTY_TICKING_INDEX, null, 0, 0);
 
     private static volatile long lastLogGameTime = Long.MIN_VALUE;
     private static volatile boolean loggedInitBanner;
@@ -126,44 +130,90 @@ public final class ParallelSpawnCoordinator {
         ChunkGenerator generator = level.getChunkSource().getGenerator();
         ParallelSpawnMetrics metrics = ParallelSpawnMetrics.global();
         ProfilerFiller profiler = Profiler.get();
-        BlockPos.MutableBlockPos commitPos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos commitPos = scratch.commitPos;
+        SplitMix64 commitRng = scratch.commitRng;
 
-        // Phase 2 & 3: Propose in parallel -> Commit strictly serially on Server thread in shuffled order.
+        // Phase 2 & 3: Skip worker-pool wakeups when active uncapped chunks are below threshold
+        // (avoids CountDownLatch.await() overhead exceeding propose work on capped/small ticks).
         try {
-            ParallelSpawnPipeline.shared().executeBatch(
-                    spawningChunks,
-                    ParallelSpawnConfig.THRESHOLD,
-                    ParallelSpawnConfig.ENABLED,
-                    index -> proposeChunk(snapshot, index),
-                    (chunk, proposal) -> commitChunk(
-                            level,
-                            distanceManager,
-                            snapshot,
-                            chunk,
-                            proposal,
-                            filteredCategories,
-                            spawnState,
-                            structureManager,
-                            generator,
-                            metrics,
-                            profiler,
-                            commitPos),
-                    (chunk, error) -> {
-                        if (error != null) {
-                            LOGGER.debug(
-                                    "[ParallelSpawn] Chunk {} fell back to vanilla serial spawn: {}",
-                                    chunk.getPos(),
-                                    error.toString());
-                        }
+            if (snapshot.activeChunkCount == 0 || snapshot.playerCoordLen == 0) {
+                metrics.recordBatchBypassed();
+                for (int i = 0; i < chunkCount; i++) {
+                    LevelChunk chunk = spawningChunks.get(i);
+                    chunk.incrementInhabitedTime();
+                    if (snapshot.inEntityTicking[i]) {
+                        level.tickThunder(chunk);
+                    }
+                }
+            } else if (!shouldDispatchParallel(snapshot.activeChunkCount, ParallelSpawnConfig.THRESHOLD)) {
+                metrics.recordBatchBypassed();
+                for (int i = 0; i < chunkCount; i++) {
+                    LevelChunk chunk = spawningChunks.get(i);
+                    try {
+                        SpawnProposal.ChunkSpawnProposal proposal = proposeChunk(snapshot, i);
+                        commitChunk(
+                                level,
+                                snapshot,
+                                chunk,
+                                proposal,
+                                filteredCategories,
+                                spawnState,
+                                structureManager,
+                                generator,
+                                metrics,
+                                profiler,
+                                commitPos,
+                                commitRng);
+                    } catch (Throwable error) {
+                        metrics.incrementFallbacks();
+                        LOGGER.debug(
+                                "[ParallelSpawn] Inline chunk {} fell back to vanilla serial spawn: {}",
+                                chunk.getPos(),
+                                error.toString());
                         runVanillaTickSpawningChunk(
                                 level, distanceManager, chunk, filteredCategories, spawnState);
-                    },
-                    metrics);
+                    }
+                }
+            } else {
+                ParallelSpawnPipeline.shared().executeBatch(
+                        spawningChunks,
+                        ParallelSpawnConfig.THRESHOLD,
+                        ParallelSpawnConfig.ENABLED,
+                        index -> proposeChunk(snapshot, index),
+                        (chunk, proposal) -> commitChunk(
+                                level,
+                                snapshot,
+                                chunk,
+                                proposal,
+                                filteredCategories,
+                                spawnState,
+                                structureManager,
+                                generator,
+                                metrics,
+                                profiler,
+                                commitPos,
+                                commitRng),
+                        (chunk, error) -> {
+                            if (error != null) {
+                                LOGGER.debug(
+                                        "[ParallelSpawn] Chunk {} fell back to vanilla serial spawn: {}",
+                                        chunk.getPos(),
+                                        error.toString());
+                            }
+                            runVanillaTickSpawningChunk(
+                                    level, distanceManager, chunk, filteredCategories, spawnState);
+                        },
+                        metrics);
+            }
         } finally {
             scratch.releaseChunkRefs(chunkCount);
         }
 
         maybeLogPeriodicSummary(level.getGameTime(), metrics);
+    }
+
+    static boolean shouldDispatchParallel(int activeChunkCount, int threshold) {
+        return activeChunkCount >= Math.max(2, threshold);
     }
 
     private static BatchSnapshot captureSnapshot(
@@ -212,6 +262,7 @@ public final class ParallelSpawnCoordinator {
         int allMask = catCount >= 31 ? -1 : ((1 << catCount) - 1);
         boolean checkLocalCap = CAP_PREFILTER_ENABLED && catCount > 0 && catCount <= 31;
 
+        int activeChunkCount = 0;
         for (int i = 0; i < n; i++) {
             LevelChunk chunk = spawningChunks.get(i);
             ChunkPos pos = chunk.getPos();
@@ -224,6 +275,9 @@ public final class ParallelSpawnCoordinator {
                 allowedCategoryMasks[i] = 0;
             } else if (!checkLocalCap) {
                 allowedCategoryMasks[i] = allMask;
+                if (allMask != 0) {
+                    activeChunkCount++;
+                }
             } else {
                 // Local mob counts only increase during commit (afterSpawn), so any category
                 // already capped at tick start can never spawn this tick (exact vanilla parity).
@@ -238,6 +292,9 @@ public final class ParallelSpawnCoordinator {
                     }
                 }
                 allowedCategoryMasks[i] = mask;
+                if (mask != 0) {
+                    activeChunkCount++;
+                }
             }
         }
 
@@ -246,6 +303,7 @@ public final class ParallelSpawnCoordinator {
                 inEntityTicking,
                 canSpawn,
                 allowedCategoryMasks,
+                activeChunkCount,
                 categories,
                 playerCoords,
                 playerCoordLen,
@@ -262,11 +320,15 @@ public final class ParallelSpawnCoordinator {
      */
     private static SpawnProposal.ChunkSpawnProposal proposeChunk(BatchSnapshot snapshot, int index) {
         if (!snapshot.canSpawn[index] || snapshot.playerCoordLen == 0) {
-            return EMPTY_NO_CANDIDATES;
+            return snapshot.inEntityTicking[index]
+                    ? EMPTY_NO_CANDIDATES_TICKING
+                    : EMPTY_NO_CANDIDATES_NOT_TICKING;
         }
         int allowedMask = snapshot.allowedCategoryMasks[index];
         if (allowedMask == 0) {
-            return EMPTY_NO_CANDIDATES;
+            return snapshot.inEntityTicking[index]
+                    ? EMPTY_NO_CANDIDATES_TICKING
+                    : EMPTY_NO_CANDIDATES_NOT_TICKING;
         }
 
         LevelChunk chunk = snapshot.chunks[index];
@@ -276,7 +338,9 @@ public final class ParallelSpawnCoordinator {
         int chunkMinZ = chunkPos.getMinBlockZ();
         int minY = snapshot.minY;
         int minAllowedY = minY + 1;
-        BlockPos.MutableBlockPos scratchPos = WORKER_SCRATCH_POS.get();
+        WorkerScratch workerScratch = WORKER_SCRATCH.get();
+        BlockPos.MutableBlockPos scratchPos = workerScratch.pos;
+        SplitMix64 rng = workerScratch.rng;
         MobCategory[] categories = snapshot.categories;
         int catCount = categories.length;
         int playerCoordLen = snapshot.playerCoordLen;
@@ -295,7 +359,7 @@ public final class ParallelSpawnCoordinator {
             }
             MobCategory category = categories[ci];
             pairsEvaluated++;
-            SplitMix64 rng = SplitMix64.forChunkCategory(packedPos, snapshot.gameTime, category.ordinal());
+            rng.setSeed(SplitMix64.seedForChunkCategory(packedPos, snapshot.gameTime, category.ordinal()));
 
             int startX = chunkMinX + rng.nextInt(16);
             int startZ = chunkMinZ + rng.nextInt(16);
@@ -406,7 +470,6 @@ public final class ParallelSpawnCoordinator {
      */
     private static void commitChunk(
             ServerLevel level,
-            DistanceManager distanceManager,
             BatchSnapshot snapshot,
             LevelChunk chunk,
             SpawnProposal.ChunkSpawnProposal proposal,
@@ -416,12 +479,12 @@ public final class ParallelSpawnCoordinator {
             ChunkGenerator generator,
             ParallelSpawnMetrics metrics,
             ProfilerFiller profiler,
-            BlockPos.MutableBlockPos mutablePos) {
+            BlockPos.MutableBlockPos mutablePos,
+            SplitMix64 rng) {
         int index = proposal.chunkIndex();
         if (index < 0) {
-            ChunkPos chunkPos = chunk.getPos();
             chunk.incrementInhabitedTime();
-            if (distanceManager.inEntityTickingRange(chunkPos.pack())) {
+            if (index == EMPTY_TICKING_INDEX) {
                 level.tickThunder(chunk);
             }
             return;
@@ -471,7 +534,8 @@ public final class ParallelSpawnCoordinator {
                             structureManager,
                             generator,
                             snapshot,
-                            mutablePos);
+                            mutablePos,
+                            rng);
                     if (committed > 0) {
                         metrics.addProposalsCommitted(committed);
                     }
@@ -498,7 +562,8 @@ public final class ParallelSpawnCoordinator {
             StructureManager structureManager,
             ChunkGenerator generator,
             BatchSnapshot snapshot,
-            BlockPos.MutableBlockPos mutablePos)
+            BlockPos.MutableBlockPos mutablePos,
+            SplitMix64 rng)
             throws Throwable {
         MobCategory category = catProp.category();
         int totalSpawned = 0;
@@ -508,7 +573,7 @@ public final class ParallelSpawnCoordinator {
             SpawnGroupData groupData = null;
             int groupSpawned = 0;
             int targetAttempts = group.initialAttempts();
-            SplitMix64 rng = SplitMix64.fromState(group.postWalkRngState());
+            rng.setSeed(group.postWalkRngState());
 
             int candCount = group.candidateCount();
             int[] xs = group.xs();
@@ -658,6 +723,7 @@ public final class ParallelSpawnCoordinator {
             boolean[] inEntityTicking,
             boolean[] canSpawn,
             int[] allowedCategoryMasks,
+            int activeChunkCount,
             MobCategory[] categories,
             double[] playerCoords,
             int playerCoordLen,
@@ -668,7 +734,14 @@ public final class ParallelSpawnCoordinator {
             int minY,
             long gameTime) {}
 
+    private static final class WorkerScratch {
+        final BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
+        final SplitMix64 rng = new SplitMix64(0L);
+    }
+
     private static final class SnapshotScratch {
+        final BlockPos.MutableBlockPos commitPos = new BlockPos.MutableBlockPos();
+        final SplitMix64 commitRng = new SplitMix64(0L);
         LevelChunk[] chunks = new LevelChunk[0];
         boolean[] inEntityTicking = new boolean[0];
         boolean[] canSpawn = new boolean[0];

@@ -2,6 +2,7 @@ package com.oalgocraft.core.worldgen.locate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -13,6 +14,23 @@ final class StructureSearchLimitTest {
 
     private <T> T run(java.util.function.Supplier<T> search) {
         return StructureSearchLimit.run(() -> "test", search, now::get);
+    }
+
+    @Test
+    void defaultLimitCapsMainThreadSearchStallsAndTargetMethodExists() throws Exception {
+        assertTrue(StructureSearchLimit.LIMIT_NANOS <= java.util.concurrent.TimeUnit.MILLISECONDS.toNanos(2_500L),
+                "default structure search limit must stay <= 2.5s to prevent long tick stalls");
+        assertNotNull(net.minecraft.world.level.chunk.ChunkGenerator.class.getDeclaredMethod(
+                "getNearestGeneratedStructure",
+                java.util.Set.class,
+                net.minecraft.world.level.LevelReader.class,
+                net.minecraft.world.level.StructureManager.class,
+                int.class,
+                int.class,
+                int.class,
+                boolean.class,
+                long.class,
+                net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement.class));
     }
 
     @Test

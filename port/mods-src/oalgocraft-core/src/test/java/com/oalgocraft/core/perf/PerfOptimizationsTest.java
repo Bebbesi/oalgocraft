@@ -203,6 +203,25 @@ class PerfOptimizationsTest {
         assertNotNull(canon);
         BlockStateCacheDedup.clearAfterBoot();
         assertEquals(0, BlockStateCacheDedup.liveThreadCacheRefCountForTest());
+
+        // A long-lived worker thread reused across multiple clearAfterBoot() generations must
+        // re-register itself so subsequent clears release its ThreadCache maps too.
+        var pool = java.util.concurrent.Executors.newSingleThreadExecutor();
+        try {
+            pool.submit(() -> BlockStateCacheDedup.internShape(
+                    slabA, ((VoxelShapeAccessor) slabA).oalgocraft$getShape())).get();
+            assertTrue(BlockStateCacheDedup.liveThreadCacheRefCountForTest() >= 1);
+            BlockStateCacheDedup.clearAfterBoot();
+            assertEquals(0, BlockStateCacheDedup.liveThreadCacheRefCountForTest());
+
+            pool.submit(() -> BlockStateCacheDedup.internShape(
+                    slabB, ((VoxelShapeAccessor) slabB).oalgocraft$getShape())).get();
+            assertTrue(BlockStateCacheDedup.liveThreadCacheRefCountForTest() >= 1);
+            BlockStateCacheDedup.clearAfterBoot();
+            assertEquals(0, BlockStateCacheDedup.liveThreadCacheRefCountForTest());
+        } finally {
+            pool.shutdownNow();
+        }
     }
 
     @Test

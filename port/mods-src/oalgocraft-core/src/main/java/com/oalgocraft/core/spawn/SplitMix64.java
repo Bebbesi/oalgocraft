@@ -26,14 +26,21 @@ public final class SplitMix64 implements RandomSource {
     }
 
     /**
+     * Computes a deterministic seed from a packed chunk position, world game time, and salt
+     * (e.g. {@code MobCategory.ordinal()}) without allocating a {@link SplitMix64} instance.
+     */
+    public static long seedForChunkCategory(long packedChunkPos, long gameTime, int salt) {
+        long h = mix64(packedChunkPos ^ GOLDEN_GAMMA);
+        h = mix64(h ^ (gameTime * MIX_1));
+        return mix64(h ^ ((long) salt * MIX_2));
+    }
+
+    /**
      * Derives a deterministic seed from a packed chunk position, world game time, and salt
      * (e.g. {@code MobCategory.ordinal()}).
      */
     public static SplitMix64 forChunkCategory(long packedChunkPos, long gameTime, int salt) {
-        long h = mix64(packedChunkPos ^ GOLDEN_GAMMA);
-        h = mix64(h ^ (gameTime * MIX_1));
-        h = mix64(h ^ ((long) salt * MIX_2));
-        return new SplitMix64(h);
+        return new SplitMix64(seedForChunkCategory(packedChunkPos, gameTime, salt));
     }
 
     /**

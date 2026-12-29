@@ -60,6 +60,15 @@ class DataFixerCachesTest {
     }
 
     @Test
+    void releaseIfIdleDoesNotEvictFreshlyUsedCache() {
+        convertOldStructure();
+        assertTrue(DataFixerCaches.cachedEntries() > 0);
+        long retryDelay = DataFixerCaches.releaseIfIdle();
+        assertTrue(retryDelay > 0L, "freshly used DFU cache must not be evicted before IDLE_NANOS");
+        assertTrue(DataFixerCaches.cachedEntries() > 0, "DFU caches must remain populated when not yet idle");
+    }
+
+    @Test
     void conversionsOnManyWorkersSurviveReleases() throws Exception {
         CompoundTag expected = convertOldStructure();
         try (ForkJoinPool workers = new ForkJoinPool(4)) {

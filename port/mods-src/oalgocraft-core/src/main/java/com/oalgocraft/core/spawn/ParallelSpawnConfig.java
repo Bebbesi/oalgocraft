@@ -18,7 +18,7 @@ import java.util.Locale;
  * </ul>
  */
 public final class ParallelSpawnConfig {
-    public static final int DEFAULT_THRESHOLD = 16;
+    public static final int DEFAULT_THRESHOLD = 48;
     public static final long DEFAULT_LOG_INTERVAL_TICKS = 6000L;
 
     public static final boolean ENABLED = readBoolean("oalgocraft.parallel_spawn", true);

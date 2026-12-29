@@ -92,9 +92,6 @@ public abstract class DiskFeatureMixin {
             require = 0
     )
     private boolean oalgo$fastColumnTest(BlockPredicate predicate, Object level, Object pos) {
-        if (!DiskColumns.isEnabled()) {
-            return predicate.test((WorldGenLevel) level, (BlockPos) pos);
-        }
         return DiskColumns.test(predicate, (WorldGenLevel) level, (BlockPos) pos);
     }
 }

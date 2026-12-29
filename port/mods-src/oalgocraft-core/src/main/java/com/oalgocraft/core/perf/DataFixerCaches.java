@@ -46,16 +46,44 @@ public final class DataFixerCaches {
 
     private static void checkAfter(long nanos) {
         CompletableFuture.delayedExecutor(nanos, TimeUnit.NANOSECONDS).execute(() -> {
-            long left = lastUse + IDLE_NANOS - System.nanoTime();
+            long left = remainingIdleNanos(System.nanoTime());
             if (left > 0) {
                 checkAfter(left);
                 return;
             }
             CHECK_SCHEDULED.set(false);
-            if (!release() && CHECK_SCHEDULED.compareAndSet(false, true)) {
-                checkAfter(IDLE_NANOS);
+            long retryDelay = releaseIfIdle();
+            if (retryDelay > 0 && CHECK_SCHEDULED.compareAndSet(false, true)) {
+                checkAfter(retryDelay);
             }
         });
+    }
+
+    static long remainingIdleNanos(long nowNanos) {
+        return IDLE_NANOS - (nowNanos - lastUse);
+    }
+
+    /**
+     * Releases caches only if no conversion is running and at least {@link #IDLE_NANOS} have
+     * elapsed since {@link #lastUse}, re-checked while holding the write lock so a delayed timer
+     * never evicts freshly used caches.
+     *
+     * @return {@code 0} if released, or a positive delay in nanoseconds to check again
+     */
+    static long releaseIfIdle() {
+        if (!IN_USE.writeLock().tryLock()) {
+            return IDLE_NANOS;
+        }
+        try {
+            long left = remainingIdleNanos(System.nanoTime());
+            if (left > 0) {
+                return left;
+            }
+            releaseLocked();
+            return 0L;
+        } finally {
+            IN_USE.writeLock().unlock();
+        }
     }
 
     /** Frees the fixer and what DFU remembers of it, unless a conversion is running. */
@@ -64,14 +92,18 @@ public final class DataFixerCaches {
             return false;
         }
         try {
-            LazyDataFixer.clearSoftCache();
-            CACHES.forEach(Map::clear);
-            // The next conversion compiles its rules again, so it must take the safe path for cold rules again.
-            StructureTemplateLoading.forgetWarmedRules();
+            releaseLocked();
             return true;
         } finally {
             IN_USE.writeLock().unlock();
         }
+    }
+
+    private static void releaseLocked() {
+        LazyDataFixer.clearSoftCache();
+        CACHES.forEach(Map::clear);
+        // The next conversion compiles its rules again, so it must take the safe path for cold rules again.
+        StructureTemplateLoading.forgetWarmedRules();
     }
 
     static int cachedEntries() {

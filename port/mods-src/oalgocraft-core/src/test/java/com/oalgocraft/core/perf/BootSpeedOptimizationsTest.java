@@ -35,6 +35,72 @@ class BootSpeedOptimizationsTest {
     }
 
     @Test
+    void blockCallbacksParallelInitCapsWorkersForGcHeadroom() {
+        String prev = System.getProperty(BlockCallbacksParallelInit.WORKERS_PROPERTY);
+        try {
+            System.clearProperty(BlockCallbacksParallelInit.WORKERS_PROPERTY);
+            assertEquals(1, BlockCallbacksParallelInit.resolveWorkerCount(1, 50));
+            assertEquals(1, BlockCallbacksParallelInit.resolveWorkerCount(2, 50));
+            assertEquals(2, BlockCallbacksParallelInit.resolveWorkerCount(4, 50));
+            assertEquals(4, BlockCallbacksParallelInit.resolveWorkerCount(8, 50));
+            assertEquals(6, BlockCallbacksParallelInit.resolveWorkerCount(16, 50));
+            assertEquals(6, BlockCallbacksParallelInit.resolveWorkerCount(32, 50));
+            assertEquals(3, BlockCallbacksParallelInit.resolveWorkerCount(16, 3));
+
+            System.setProperty(BlockCallbacksParallelInit.WORKERS_PROPERTY, "10");
+            assertEquals(10, BlockCallbacksParallelInit.resolveWorkerCount(16, 50));
+            assertEquals(8, BlockCallbacksParallelInit.resolveWorkerCount(8, 50));
+
+            System.clearProperty(BlockCallbacksParallelInit.WORKERS_PROPERTY);
+            System.setProperty(BlockCallbacksParallelInit.WORKERS_ALIAS_PROPERTY, "5");
+            assertEquals(5, BlockCallbacksParallelInit.resolveWorkerCount(16, 50));
+        } finally {
+            System.clearProperty(BlockCallbacksParallelInit.WORKERS_ALIAS_PROPERTY);
+            if (prev == null) {
+                System.clearProperty(BlockCallbacksParallelInit.WORKERS_PROPERTY);
+            } else {
+                System.setProperty(BlockCallbacksParallelInit.WORKERS_PROPERTY, prev);
+            }
+        }
+    }
+
+    @Test
+    void blockStateCacheDedupDirectCachesHandleFreshArraysAndPackedFlags() {
+        BlockStateCacheDedup.clearAfterBoot();
+        VoxelShape slab = Shapes.box(0.0, 0.0, 0.0, 1.0, 0.5, 1.0);
+        VoxelShape canonSlab = BlockStateCacheDedup.internShape(slab, ((VoxelShapeAccessor) slab).oalgocraft$getShape());
+
+        // Distinct 6-element VoxelShape[] instances with identical contents hit the zero-alloc 6-face direct cache.
+        VoxelShape[] f1 = new VoxelShape[] {canonSlab, Shapes.empty(), Shapes.block(), canonSlab, Shapes.empty(), Shapes.block()};
+        VoxelShape[] f2 = new VoxelShape[] {canonSlab, Shapes.empty(), Shapes.block(), canonSlab, Shapes.empty(), Shapes.block()};
+        VoxelShape[] f3 = new VoxelShape[] {Shapes.block(), Shapes.empty(), Shapes.block(), canonSlab, Shapes.empty(), Shapes.block()};
+        VoxelShape[] canonF1 = BlockStateCacheDedup.internFaceArray(f1);
+        assertSame(canonF1, BlockStateCacheDedup.internFaceArray(f2));
+        assertNotSame(canonF1, BlockStateCacheDedup.internFaceArray(f3));
+
+        // Packed cache flags distinguish null, empty, length, bits, large, and full; >32 falls back safely.
+        long flagNull = BlockStateCacheDedup.packCacheFlags(false, false, null);
+        long flagEmpty = BlockStateCacheDedup.packCacheFlags(false, false, new boolean[0]);
+        long flagA = BlockStateCacheDedup.packCacheFlags(false, true, new boolean[] {true, false, true});
+        long flagB = BlockStateCacheDedup.packCacheFlags(false, true, new boolean[] {true, true, true});
+        long flagLarge = BlockStateCacheDedup.packCacheFlags(true, true, new boolean[] {true, false, true});
+        assertNotEquals(flagNull, flagEmpty);
+        assertNotEquals(flagA, flagB);
+        assertNotEquals(flagA, flagLarge);
+        assertEquals(Long.MIN_VALUE, BlockStateCacheDedup.packCacheFlags(false, false, new boolean[33]));
+
+        // Distinct boolean[18] instances with identical bits deduplicate through the direct ThreadCache path.
+        boolean[] sturdy1 = new boolean[18];
+        boolean[] sturdy2 = new boolean[18];
+        sturdy1[0] = sturdy2[0] = true;
+        sturdy1[17] = sturdy2[17] = true;
+        Object c1 = new Object();
+        Object c2 = new Object();
+        assertSame(c1, BlockStateCacheDedup.internCache(c1, canonSlab, false, sturdy1, false));
+        assertSame(c1, BlockStateCacheDedup.internCache(c2, canonSlab, false, sturdy2, false));
+    }
+
+    @Test
     void blockCallbacksParallelInitDetectsThreadSafeAndUnsafeMaps() {
         assertTrue(BlockCallbacksParallelInit.isThreadSafeMapInstance(null));
         assertTrue(BlockCallbacksParallelInit.isThreadSafeMapInstance(new ConcurrentHashMap<>()));

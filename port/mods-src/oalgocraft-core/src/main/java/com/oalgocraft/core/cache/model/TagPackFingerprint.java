@@ -14,7 +14,6 @@ import java.nio.file.Path;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -46,7 +45,8 @@ public final class TagPackFingerprint {
     private static final Logger LOGGER = LoggerFactory.getLogger("oalgocraft-cache");
     private static final Set<String> LOGGED_ERRORS = ConcurrentHashMap.newKeySet();
     private static final int MAX_LOGGED_ERRORS = 64;
-    private static final Map<ResourceManager, String> CACHE = Collections.synchronizedMap(new WeakHashMap<>());
+    private static final Map<ResourceManager, FingerprintSlot> CACHE = new WeakHashMap<>();
+    private static final char[] HEX_DIGITS = "0123456789abcdef".toCharArray();
     private static final String[] NESTED_PATH_FIELDS = {"zipFileAccess", "content", "contents", "jarContents"};
     private static final MethodType OBJECT_GETTER_TYPE = MethodType.methodType(Object.class, Object.class);
     private static final ClassValue<Function<Object, Path>> NESTED_PATH_EXTRACTOR = new ClassValue<>() {
@@ -65,14 +65,38 @@ public final class TagPackFingerprint {
     private TagPackFingerprint() {
     }
 
-    public static String forResourceManager(ResourceManager resourceManager) {
-        String existing = CACHE.get(resourceManager);
-        if (existing != null) {
-            return existing;
+    private static final class FingerprintSlot {
+        volatile String value;
+
+        String getOrCompute(ResourceManager resourceManager) {
+            String cached = this.value;
+            if (cached != null) {
+                return cached;
+            }
+            synchronized (this) {
+                cached = this.value;
+                if (cached == null) {
+                    cached = computeResourceManagerFingerprint(resourceManager);
+                    this.value = cached;
+                }
+                return cached;
+            }
         }
-        String computed = computeResourceManagerFingerprint(resourceManager);
-        CACHE.put(resourceManager, computed);
-        return computed;
+    }
+
+    public static String forResourceManager(ResourceManager resourceManager) {
+        if (resourceManager == null) {
+            return computeResourceManagerFingerprint(null);
+        }
+        FingerprintSlot slot;
+        synchronized (CACHE) {
+            slot = CACHE.get(resourceManager);
+            if (slot == null) {
+                slot = new FingerprintSlot();
+                CACHE.put(resourceManager, slot);
+            }
+        }
+        return slot.getOrCompute(resourceManager);
     }
 
     private static String computeResourceManagerFingerprint(ResourceManager resourceManager) {
@@ -410,11 +434,10 @@ public final class TagPackFingerprint {
 
     private static String toHex16(byte[] digest) {
         char[] hex = new char[16];
-        final char[] digits = "0123456789abcdef".toCharArray();
         for (int i = 0; i < 8; i++) {
             int b = digest[i] & 0xFF;
-            hex[i * 2] = digits[b >>> 4];
-            hex[i * 2 + 1] = digits[b & 0x0F];
+            hex[i * 2] = HEX_DIGITS[b >>> 4];
+            hex[i * 2 + 1] = HEX_DIGITS[b & 0x0F];
         }
         return new String(hex);
     }
