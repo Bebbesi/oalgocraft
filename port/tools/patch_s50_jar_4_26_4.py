@@ -3192,6 +3192,7 @@ public final class Slice4Patcher {
                         for (Map.Entry<String, byte[]> extra : replacements.entrySet()) {
                             if (written.add(extra.getKey())) {
                                 ZipEntry outE = new ZipEntry(extra.getKey());
+                                outE.setTimeLocal(java.time.LocalDateTime.of(2026, 1, 1, 0, 0));
                                 outE.setMethod(ZipEntry.DEFLATED);
                                 zout.putNextEntry(outE);
                                 zout.write(extra.getValue());
