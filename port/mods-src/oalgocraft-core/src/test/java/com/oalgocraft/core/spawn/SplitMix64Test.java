@@ -10,8 +10,13 @@ class SplitMix64Test {
     void deterministicForSameChunkGameTimeAndSalt() {
         SplitMix64 a = SplitMix64.forChunkCategory(0x0000_0005_FFFF_FFFAL, 123456L, 2);
         SplitMix64 b = SplitMix64.forChunkCategory(0x0000_0005_FFFF_FFFAL, 123456L, 2);
+        SplitMix64 reused = new SplitMix64(0xDEADBEEFL);
+        reused.nextGaussian(); // dirty gaussian state must be cleared by setSeed
+        reused.setSeed(SplitMix64.seedForChunkCategory(0x0000_0005_FFFF_FFFAL, 123456L, 2));
         for (int i = 0; i < 100; i++) {
-            assertEquals(a.nextLong(), b.nextLong());
+            long expected = a.nextLong();
+            assertEquals(expected, b.nextLong());
+            assertEquals(expected, reused.nextLong());
         }
     }
 

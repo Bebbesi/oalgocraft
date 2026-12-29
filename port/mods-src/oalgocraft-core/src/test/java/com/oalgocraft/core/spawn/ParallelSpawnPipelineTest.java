@@ -266,4 +266,29 @@ class ParallelSpawnPipelineTest {
                 ParallelSpawnPipeline.nearestPlayerDistSqr(buffer, 6, 0.0, 64.0, 0.0),
                 1e-9);
     }
+
+    @Test
+    void activeChunkThresholdAvoidsWakeupsOnCappedOrSmallBatches() {
+        assertFalse(ParallelSpawnCoordinator.shouldDispatchParallel(0, 48));
+        assertFalse(ParallelSpawnCoordinator.shouldDispatchParallel(47, 48));
+        assertTrue(ParallelSpawnCoordinator.shouldDispatchParallel(48, 48));
+        assertTrue(ParallelSpawnConfig.DEFAULT_THRESHOLD >= 48);
+
+        // With MIN_ITEMS_PER_SLICE=16, 20 items produces only 1 slice and runs inline without pool wakeup.
+        List<Integer> tinyBatch = new ArrayList<>(20);
+        for (int i = 0; i < 20; i++) {
+            tinyBatch.add(i);
+        }
+        List<Integer> serial = new ArrayList<>();
+        boolean ranParallel = this.pipeline.executeBatch(
+                tinyBatch,
+                16,
+                true,
+                idx -> fail("Single-slice batch must not dispatch to worker pool"),
+                (c, p) -> fail("Single-slice batch must run fallback inline"),
+                (c, err) -> serial.add(c),
+                this.metrics);
+        assertFalse(ranParallel);
+        assertEquals(tinyBatch, serial);
+    }
 }

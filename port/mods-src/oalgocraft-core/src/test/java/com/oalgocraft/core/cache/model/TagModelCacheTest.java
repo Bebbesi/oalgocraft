@@ -208,6 +208,52 @@ class TagModelCacheTest {
     }
 
     @Test
+    void forResourceManagerSingleFlightsConcurrentCallers() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger listPacksCalls = new java.util.concurrent.atomic.AtomicInteger();
+        Identifier file = Identifier.fromNamespaceAndPath("generated", "tags/item/concurrent.json");
+        PackResources pack = virtualPack(file, () -> new ByteArrayInputStream("{\"values\":[]}".getBytes(StandardCharsets.UTF_8)));
+        net.minecraft.server.packs.resources.ResourceManager rm =
+                (net.minecraft.server.packs.resources.ResourceManager) Proxy.newProxyInstance(
+                        net.minecraft.server.packs.resources.ResourceManager.class.getClassLoader(),
+                        new Class<?>[] {net.minecraft.server.packs.resources.ResourceManager.class},
+                        (proxy, method, args) -> switch (method.getName()) {
+                            case "listPacks" -> {
+                                listPacksCalls.incrementAndGet();
+                                Thread.sleep(30L);
+                                yield Stream.of(pack);
+                            }
+                            case "hashCode" -> System.identityHashCode(proxy);
+                            case "equals" -> proxy == args[0];
+                            default -> throw new UnsupportedOperationException(method.getName());
+                        });
+
+        int threads = 8;
+        java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(threads);
+        java.util.concurrent.CountDownLatch ready = new java.util.concurrent.CountDownLatch(threads);
+        java.util.concurrent.CountDownLatch go = new java.util.concurrent.CountDownLatch(1);
+        try {
+            List<java.util.concurrent.Future<String>> futures = new java.util.ArrayList<>(threads);
+            for (int i = 0; i < threads; i++) {
+                futures.add(pool.submit(() -> {
+                    ready.countDown();
+                    go.await();
+                    return TagPackFingerprint.forResourceManager(rm);
+                }));
+            }
+            assertTrue(ready.await(5, java.util.concurrent.TimeUnit.SECONDS));
+            go.countDown();
+            String first = futures.get(0).get(10, java.util.concurrent.TimeUnit.SECONDS);
+            assertNotNull(first);
+            for (var f : futures) {
+                assertEquals(first, f.get(10, java.util.concurrent.TimeUnit.SECONDS));
+            }
+            assertEquals(1, listPacksCalls.get(), "Concurrent callers on same ResourceManager must compute fingerprint once");
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
     void filteringPackUnwrapsDelegateAndTracksFilterFlags() {
         Identifier file = Identifier.fromNamespaceAndPath("generated", "tags/item/filtered.json");
         PackResources delegateA = virtualPack(file, () -> new ByteArrayInputStream("{\"a\":1}".getBytes(StandardCharsets.UTF_8)));

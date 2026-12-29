@@ -18,19 +18,28 @@ public abstract class ClimateParameterListFastMixin<T> {
     @Unique
     private volatile FlatClimateTree<T> oalgo$flatTree;
 
+    @Unique
+    private volatile boolean oalgo$flatDisabled;
+
     @Inject(method = "findValueIndex", at = @At("HEAD"), cancellable = true)
     private void oalgo$findValueFast(Climate.TargetPoint target, CallbackInfoReturnable<T> cir) {
-        if (!FastWorldgenConfig.isFlatClimateEnabled()) {
+        FlatClimateTree<T> flat = this.oalgo$flatTree;
+        if (flat != null) {
+            cir.setReturnValue(flat.search(target));
             return;
         }
-        FlatClimateTree<T> flat = this.oalgo$flatTree;
-        if (flat == null) {
-            synchronized (this) {
-                flat = this.oalgo$flatTree;
-                if (flat == null) {
-                    flat = FlatClimateTree.copyOf(this);
-                    this.oalgo$flatTree = flat;
-                }
+        if (this.oalgo$flatDisabled) {
+            return;
+        }
+        if (!FastWorldgenConfig.isFlatClimateEnabled()) {
+            this.oalgo$flatDisabled = true;
+            return;
+        }
+        synchronized (this) {
+            flat = this.oalgo$flatTree;
+            if (flat == null) {
+                flat = FlatClimateTree.copyOf(this);
+                this.oalgo$flatTree = flat;
             }
         }
         cir.setReturnValue(flat.search(target));

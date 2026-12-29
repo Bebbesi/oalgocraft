@@ -39,7 +39,7 @@ public abstract class RegionFileStorageMixin {
 
     @Inject(method = "getRegionFile", at = @At("HEAD"), cancellable = true)
     private void oalgo$checkMissingRegion(ChunkPos pos, boolean createIfMissing, CallbackInfoReturnable<RegionFile> cir) {
-        if (!OALGO_ENABLED || (!createIfMissing && !this.oalgo$hasMissing)) {
+        if (!OALGO_ENABLED || !this.oalgo$hasMissing) {
             return;
         }
         long key = ChunkPos.pack(pos.getRegionX(), pos.getRegionZ());

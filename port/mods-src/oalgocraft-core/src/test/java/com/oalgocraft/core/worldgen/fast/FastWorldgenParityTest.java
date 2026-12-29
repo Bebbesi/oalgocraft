@@ -2,26 +2,41 @@ package com.oalgocraft.core.worldgen.fast;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.mojang.datafixers.DataFixer;
 import com.mojang.datafixers.util.Pair;
 import com.mojang.serialization.MapCodec;
+import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
+import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Stream;
 import net.minecraft.core.Holder;
 import net.minecraft.core.QuartPos;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.biome.BiomeSource;
 import net.minecraft.world.level.biome.Climate;
 import net.minecraft.world.level.biome.NoiseBiomeResolver;
+import net.minecraft.world.level.chunk.ChunkGenerator;
+import net.minecraft.world.level.entity.ChunkStatusUpdateListener;
 import net.minecraft.world.level.levelgen.densityfunction.DensityBuffer;
 import net.minecraft.world.level.levelgen.densityfunction.DensitySampler;
 import net.minecraft.world.level.levelgen.densityfunction.DensityVolume;
 import net.minecraft.world.level.levelgen.densityfunction.SamplerContext;
+import net.minecraft.world.level.levelgen.structure.templatesystem.StructureTemplateManager;
+import net.minecraft.world.level.storage.LevelStorageSource;
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.LineNumberNode;
+import org.objectweb.asm.tree.MethodNode;
 
 class FastWorldgenParityTest {
 
@@ -58,6 +73,49 @@ class FastWorldgenParityTest {
             String expected = list.findValue(tp);
             String actual = flat.search(tp);
             assertEquals(expected, actual, "Mismatch at sample #" + i + " for " + tp);
+        }
+    }
+
+    @Test
+    void flatClimateTreeZeroDistanceShortCircuitMatchesVanillaBitExact() {
+        Random rng = new Random(0x5EEDBEEFL);
+        List<Pair<Climate.ParameterPoint, String>> entries = new ArrayList<>();
+        for (int i = 0; i < 80; i++) {
+            Climate.ParameterPoint pp = Climate.parameters(
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    randomSpan(rng),
+                    0.0f // zero offset so interior hits yield exact 0 distance
+            );
+            entries.add(Pair.of(pp, "zero_biome_" + i));
+        }
+
+        Climate.ParameterList<String> list = new Climate.ParameterList<>(entries);
+        FlatClimateTree<String> flat = FlatClimateTree.copyOf(list);
+
+        // Simulate spatially coherent chunk-quart walks (many consecutive 0-distance hits)
+        long t = 0, h = 0, c = 0, e = 0, d = 0, w = 0;
+        for (int i = 0; i < 4000; i++) {
+            if (i % 16 == 0) {
+                t = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                h = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                c = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                e = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                d = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+                w = (long) ((rng.nextDouble() * 2.0 - 1.0) * 10000.0);
+            } else {
+                t += rng.nextInt(41) - 20;
+                h += rng.nextInt(41) - 20;
+                c += rng.nextInt(41) - 20;
+                e += rng.nextInt(41) - 20;
+                d += rng.nextInt(41) - 20;
+                w += rng.nextInt(41) - 20;
+            }
+            Climate.TargetPoint tp = new Climate.TargetPoint(t, h, c, e, d, w);
+            assertEquals(list.findValue(tp), flat.search(tp), "Mismatch on coherent sample #" + i);
         }
     }
 
@@ -151,6 +209,66 @@ class FastWorldgenParityTest {
             assertFalse(BatchedClimate.appliesTo(modded));
         } finally {
             restoreProp(FastWorldgenConfig.PROP_BATCHED_CLIMATE, prev);
+        }
+    }
+
+    @Test
+    void serverChunkCacheFastMixinTargetMethodsExist() throws Exception {
+        Class<?> scc = net.minecraft.server.level.ServerChunkCache.class;
+        assertNotNull(scc.getDeclaredConstructor(
+                ServerLevel.class,
+                LevelStorageSource.LevelStorageAccess.class,
+                DataFixer.class,
+                StructureTemplateManager.class,
+                Executor.class,
+                ChunkGenerator.class,
+                int.class,
+                int.class,
+                boolean.class,
+                ChunkStatusUpdateListener.class));
+        assertTrue(scc.getDeclaredMethod("getChunkNow", int.class, int.class).getReturnType()
+                == net.minecraft.world.level.chunk.LevelChunk.class);
+        assertTrue(scc.getDeclaredMethod(
+                "storeInCache",
+                long.class,
+                net.minecraft.world.level.chunk.ChunkAccess.class,
+                net.minecraft.world.level.chunk.status.ChunkStatus.class).getReturnType() == void.class);
+    }
+
+    @Test
+    void serverChunkCacheFastMixinHasNoInlineConstructorInitializers() throws Exception {
+        byte[] bytes;
+        try (InputStream in = FastWorldgenParityTest.class.getResourceAsStream(
+                "/com/oalgocraft/core/mixin/ServerChunkCacheFastMixin.class")) {
+            assertNotNull(in, "ServerChunkCacheFastMixin.class must be on test classpath");
+            bytes = in.readAllBytes();
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+
+        MethodNode ctor = null;
+        for (MethodNode m : node.methods) {
+            assertFalse("<clinit>".equals(m.name),
+                    "ServerChunkCacheFastMixin must not define <clinit>");
+            if ("<init>".equals(m.name)) {
+                ctor = m;
+            }
+        }
+        assertNotNull(ctor, "ServerChunkCacheFastMixin must have <init>");
+
+        AbstractInsnNode lastReal = null;
+        for (AbstractInsnNode insn = ctor.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            assertFalse(insn.getOpcode() == Opcodes.PUTFIELD,
+                    "ServerChunkCacheFastMixin.<init> must not inline-initialize instance fields");
+            if (insn.getOpcode() >= 0) {
+                lastReal = insn;
+            }
+        }
+        assertNotNull(lastReal);
+        assertEquals(Opcodes.RETURN, lastReal.getOpcode());
+        for (AbstractInsnNode prev = lastReal.getPrevious(); prev != null && prev.getOpcode() < 0; prev = prev.getPrevious()) {
+            assertFalse(prev instanceof LineNumberNode,
+                    "JDK 25 javac trailing LineNumberNode before RETURN breaks SpongeMixin Constructor.getRange()");
         }
     }
 

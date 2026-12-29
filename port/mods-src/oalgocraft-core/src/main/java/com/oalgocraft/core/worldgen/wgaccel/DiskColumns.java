@@ -36,8 +36,10 @@ public final class DiskColumns {
 
     private record Derived(Predicate<BlockState> need, boolean exact) {}
 
+    private static final int MAX_DERIVED_CACHE = 4_096;
     private static final Derived NONE = new Derived(null, false);
     private static final ConcurrentHashMap<BlockPredicate, Derived> NEEDS = new ConcurrentHashMap<>();
+    private static volatile boolean needsFull;
     private static volatile Field offsetField;
     private static volatile Field blocksField;
     private static volatile Field tagField;
@@ -74,7 +76,7 @@ public final class DiskColumns {
             return DISK_EMPTY;
         }
         ColumnState col = STATE.get();
-        Derived derived = NEEDS.computeIfAbsent(target, DiskColumns::deriveNeed);
+        Derived derived = lookupDerived(target);
         Predicate<BlockState> need = derived.need;
         col.diskTarget = target;
         col.diskDerived = derived;
@@ -152,10 +154,14 @@ public final class DiskColumns {
         ChunkAccess chunk;
         if (col.diskIndexed) {
             int slot = (cz - col.diskMinCz) * col.diskSpanX + (cx - col.diskMinCx);
-            if (!col.diskChunkHas[slot]) {
-                return true;
+            if (slot >= 0 && slot < 4) {
+                if (!col.diskChunkHas[slot]) {
+                    return true;
+                }
+                chunk = col.diskChunks[slot];
+            } else {
+                chunk = level.getChunk(cx, cz, ChunkStatus.EMPTY, false);
             }
-            chunk = col.diskChunks[slot];
         } else {
             chunk = level.getChunk(cx, cz, ChunkStatus.EMPTY, false);
         }
@@ -275,6 +281,25 @@ public final class DiskColumns {
             }
         }
         return count;
+    }
+
+    private static Derived lookupDerived(BlockPredicate target) {
+        Derived cached = NEEDS.get(target);
+        if (cached != null) {
+            return cached;
+        }
+        Derived derived = deriveNeed(target);
+        if (!needsFull) {
+            if (NEEDS.size() >= MAX_DERIVED_CACHE) {
+                needsFull = true;
+            } else {
+                Derived raced = NEEDS.putIfAbsent(target, derived);
+                if (raced != null) {
+                    return raced;
+                }
+            }
+        }
+        return derived;
     }
 
     private static Derived deriveNeed(BlockPredicate target) {

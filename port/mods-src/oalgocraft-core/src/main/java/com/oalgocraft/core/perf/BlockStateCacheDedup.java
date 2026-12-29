@@ -32,7 +32,10 @@ public final class BlockStateCacheDedup {
     private static final int MAX_SHAPE_ENTRIES = 65_536;
     private static final int MAX_FACE_ARRAY_ENTRIES = 65_536;
     private static final int MAX_CACHE_ENTRIES = 131_072;
-    private static final int MAX_THREAD_LOCAL_ENTRIES = 16_384;
+    private static final int MAX_THREAD_LOCAL_ENTRIES = 2_048;
+    private static final int DIRECT_CACHE_SLOTS = 256;
+    private static final int DIRECT_CACHE_MASK = DIRECT_CACHE_SLOTS - 1;
+    private static final long UNPACKABLE_CACHE_FLAGS = Long.MIN_VALUE;
 
     private static final ConcurrentHashMap<VoxelShapeKey, VoxelShape> SHAPES = new ConcurrentHashMap<>(8_192);
     private static final ConcurrentHashMap<FaceArrayKey, VoxelShape[]> FACE_ARRAYS =
@@ -54,7 +57,7 @@ public final class BlockStateCacheDedup {
     private static final ConcurrentLinkedQueue<WeakReference<ThreadCache>> ALL_THREAD_CACHES =
             new ConcurrentLinkedQueue<>();
     private static final ThreadLocal<ThreadCache> THREAD_CACHE = ThreadLocal.withInitial(() -> {
-        ThreadCache tc = new ThreadCache();
+        ThreadCache tc = new ThreadCache(GENERATION.get());
         ALL_THREAD_CACHES.add(new WeakReference<>(tc));
         return tc;
     });
@@ -66,6 +69,7 @@ public final class BlockStateCacheDedup {
         int gen = GENERATION.get();
         if (tc.generation != gen) {
             tc.reset(gen);
+            ALL_THREAD_CACHES.add(new WeakReference<>(tc));
         }
         return tc;
     }
@@ -178,10 +182,23 @@ public final class BlockStateCacheDedup {
             return faces;
         }
         FACE_ARRAYS_SEEN.increment();
+        ThreadCache tc = threadCache();
+        int directSlot = -1;
+        if (faces.length == 6) {
+            directSlot = directFaceSlot(faces);
+            VoxelShape[] cached = tc.lookupFace6(directSlot, faces);
+            if (cached != null) {
+                FACE_ARRAYS_DEDUPED.increment();
+                return cached;
+            }
+        }
         FaceArrayKey key = new FaceArrayKey(faces);
         VoxelShape[] existing = FACE_ARRAYS.get(key);
         if (existing != null) {
             FACE_ARRAYS_DEDUPED.increment();
+            if (directSlot >= 0) {
+                tc.storeFace6(directSlot, existing);
+            }
             return existing;
         }
         if (faceArraysFull) {
@@ -192,11 +209,14 @@ public final class BlockStateCacheDedup {
             return faces;
         }
         VoxelShape[] raced = FACE_ARRAYS.putIfAbsent(key, faces);
+        VoxelShape[] canonical = raced != null ? raced : faces;
         if (raced != null) {
             FACE_ARRAYS_DEDUPED.increment();
-            return raced;
         }
-        return faces;
+        if (directSlot >= 0) {
+            tc.storeFace6(directSlot, canonical);
+        }
+        return canonical;
     }
 
     @SuppressWarnings("unchecked")
@@ -210,10 +230,24 @@ public final class BlockStateCacheDedup {
             return cache;
         }
         CACHES_SEEN.increment();
+        ThreadCache tc = threadCache();
+        long packedFlags = packCacheFlags(largeCollisionShape, isCollisionShapeFullBlock, faceSturdy);
+        int directSlot = -1;
+        if (packedFlags != UNPACKABLE_CACHE_FLAGS) {
+            directSlot = directCacheSlot(collisionShape, packedFlags);
+            Object fast = tc.lookupCache(directSlot, collisionShape, packedFlags, cache.getClass());
+            if (fast != null) {
+                CACHES_DEDUPED.increment();
+                return (C) fast;
+            }
+        }
         CacheKey key = new CacheKey(collisionShape, largeCollisionShape, faceSturdy, isCollisionShapeFullBlock);
         Object existing = CACHES.get(key);
         if (existing != null && existing.getClass() == cache.getClass()) {
             CACHES_DEDUPED.increment();
+            if (directSlot >= 0) {
+                tc.storeCache(directSlot, collisionShape, packedFlags, existing);
+            }
             return (C) existing;
         }
         if (cachesFull) {
@@ -224,11 +258,47 @@ public final class BlockStateCacheDedup {
             return cache;
         }
         Object raced = CACHES.putIfAbsent(key, cache);
-        if (raced != null && raced.getClass() == cache.getClass()) {
+        Object canonical = (raced != null && raced.getClass() == cache.getClass()) ? raced : cache;
+        if (canonical != cache) {
             CACHES_DEDUPED.increment();
-            return (C) raced;
         }
-        return cache;
+        if (directSlot >= 0) {
+            tc.storeCache(directSlot, collisionShape, packedFlags, canonical);
+        }
+        return (C) canonical;
+    }
+
+    static long packCacheFlags(boolean largeCollisionShape, boolean isCollisionShapeFullBlock, boolean[] faceSturdy) {
+        long bits = (largeCollisionShape ? 1L : 0L) | (isCollisionShapeFullBlock ? 2L : 0L);
+        if (faceSturdy == null) {
+            return bits | (1L << 2);
+        }
+        int len = faceSturdy.length;
+        if (len > 32) {
+            return UNPACKABLE_CACHE_FLAGS;
+        }
+        bits |= ((long) (len & 0x3F)) << 3;
+        for (int i = 0; i < len; i++) {
+            if (faceSturdy[i]) {
+                bits |= 1L << (9 + i);
+            }
+        }
+        return bits;
+    }
+
+    private static int directCacheSlot(VoxelShape collisionShape, long packedFlags) {
+        int h = System.identityHashCode(collisionShape) ^ Long.hashCode(packedFlags);
+        h ^= (h >>> 16);
+        return h & DIRECT_CACHE_MASK;
+    }
+
+    private static int directFaceSlot(VoxelShape[] faces) {
+        int h = 1;
+        for (int i = 0; i < 6; i++) {
+            h = 31 * h + System.identityHashCode(faces[i]);
+        }
+        h ^= (h >>> 16);
+        return h & DIRECT_CACHE_MASK;
     }
 
     public static void clearAfterBoot() {
@@ -282,15 +352,27 @@ public final class BlockStateCacheDedup {
         return ALL_THREAD_CACHES.size();
     }
 
+    private static final class DirectCache {
+        final VoxelShape[] shapes = new VoxelShape[DIRECT_CACHE_SLOTS];
+        final long[] flags = new long[DIRECT_CACHE_SLOTS];
+        final Object[] values = new Object[DIRECT_CACHE_SLOTS];
+    }
+
     private static final class ThreadCache {
         volatile int generation;
-        volatile IdentityHashMap<VoxelShape, VoxelShape> shapes = new IdentityHashMap<>(512);
-        volatile IdentityHashMap<VoxelShape[], VoxelShape[]> faceArrays = new IdentityHashMap<>(512);
+        volatile IdentityHashMap<VoxelShape, VoxelShape> shapes;
+        volatile IdentityHashMap<VoxelShape[], VoxelShape[]> faceArrays;
+        volatile DirectCache directCache;
+        volatile VoxelShape[][] directFace6;
+
+        ThreadCache(int initialGen) {
+            this.generation = initialGen;
+        }
 
         IdentityHashMap<VoxelShape, VoxelShape> ensureShapes() {
             IdentityHashMap<VoxelShape, VoxelShape> map = this.shapes;
             if (map == null) {
-                map = new IdentityHashMap<>(512);
+                map = new IdentityHashMap<>(256);
                 this.shapes = map;
             }
             return map;
@@ -299,21 +381,80 @@ public final class BlockStateCacheDedup {
         IdentityHashMap<VoxelShape[], VoxelShape[]> ensureFaceArrays() {
             IdentityHashMap<VoxelShape[], VoxelShape[]> map = this.faceArrays;
             if (map == null) {
-                map = new IdentityHashMap<>(512);
+                map = new IdentityHashMap<>(256);
                 this.faceArrays = map;
             }
             return map;
         }
 
+        Object lookupCache(int slot, VoxelShape collisionShape, long packedFlags, Class<?> expectedClass) {
+            DirectCache dc = this.directCache;
+            if (dc == null) {
+                return null;
+            }
+            Object candidate = dc.values[slot];
+            if (candidate != null
+                    && candidate.getClass() == expectedClass
+                    && dc.shapes[slot] == collisionShape
+                    && dc.flags[slot] == packedFlags) {
+                return candidate;
+            }
+            return null;
+        }
+
+        void storeCache(int slot, VoxelShape collisionShape, long packedFlags, Object canonical) {
+            DirectCache dc = this.directCache;
+            if (dc == null) {
+                dc = new DirectCache();
+                this.directCache = dc;
+            }
+            dc.shapes[slot] = collisionShape;
+            dc.flags[slot] = packedFlags;
+            dc.values[slot] = canonical;
+        }
+
+        VoxelShape[] lookupFace6(int slot, VoxelShape[] faces) {
+            VoxelShape[][] table = this.directFace6;
+            if (table == null) {
+                return null;
+            }
+            VoxelShape[] candidate = table[slot];
+            if (candidate == null) {
+                return null;
+            }
+            if (candidate == faces) {
+                return candidate;
+            }
+            if (candidate[0] == faces[0]
+                    && candidate[1] == faces[1]
+                    && candidate[2] == faces[2]
+                    && candidate[3] == faces[3]
+                    && candidate[4] == faces[4]
+                    && candidate[5] == faces[5]) {
+                return candidate;
+            }
+            return null;
+        }
+
+        void storeFace6(int slot, VoxelShape[] canonical) {
+            VoxelShape[][] table = this.directFace6;
+            if (table == null) {
+                table = new VoxelShape[DIRECT_CACHE_SLOTS][];
+                this.directFace6 = table;
+            }
+            table[slot] = canonical;
+        }
+
         void reset(int newGen) {
-            this.shapes = new IdentityHashMap<>(64);
-            this.faceArrays = new IdentityHashMap<>(64);
+            release();
             this.generation = newGen;
         }
 
         void release() {
             this.shapes = null;
             this.faceArrays = null;
+            this.directCache = null;
+            this.directFace6 = null;
         }
     }
 

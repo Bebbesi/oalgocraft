@@ -30,7 +30,7 @@ public final class ParallelSpawnPipeline {
     public static final double MIN_PLAYER_DIST_SQR = 24.0 * 24.0;
     public static final double RESPAWN_EXCLUSION_DIST_SQR = 24.0 * 24.0;
 
-    private static final int MIN_ITEMS_PER_SLICE = 4;
+    private static final int MIN_ITEMS_PER_SLICE = 16;
     private static final int MAX_RETAINED_BATCH = 4096;
     private static final ThreadLocal<BatchBuffers> BUFFERS = ThreadLocal.withInitial(BatchBuffers::new);
 

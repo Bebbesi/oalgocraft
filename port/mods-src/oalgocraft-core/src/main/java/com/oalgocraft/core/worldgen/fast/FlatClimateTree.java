@@ -53,7 +53,17 @@ public final class FlatClimateTree<T> {
         if (this.firstChild[0] < 0) {
             return (T) this.leafValues[0];
         }
-        s.bestDistance = s.best < 0 ? NO_CHANCE : distance(s.best, target, NO_CHANCE);
+        if (s.best >= 0) {
+            long d0 = distance(s.best, target, NO_CHANCE);
+            if (d0 == 0L) {
+                // Distance sums are non-negative squares and vanilla uses strict `bestDistance > d`,
+                // so a 0-distance hit on the thread-local last leaf can never be beaten by any child.
+                return (T) this.leafValues[s.best];
+            }
+            s.bestDistance = d0;
+        } else {
+            s.bestDistance = NO_CHANCE;
+        }
         searchChildren(0, target, s);
         return (T) this.leafValues[s.best];
     }

@@ -13,8 +13,21 @@ import java.util.function.Supplier;
  * and the server stands still for more than ten minutes.
  */
 public final class StructureSearchLimit {
-    static final long LIMIT_NANOS = TimeUnit.SECONDS.toNanos(5);
+    static final long DEFAULT_LIMIT_MS = 2_500L;
+    static final long LIMIT_NANOS = TimeUnit.MILLISECONDS.toNanos(readLimitMs());
     private static final long SLOW_NANOS = TimeUnit.SECONDS.toNanos(1);
+
+    private static long readLimitMs() {
+        String raw = System.getProperty("oalgocraft.structure_search_limit_ms");
+        if (raw == null || raw.isBlank()) {
+            return DEFAULT_LIMIT_MS;
+        }
+        try {
+            return Math.max(500L, Math.min(30_000L, Long.parseLong(raw.trim())));
+        } catch (NumberFormatException ignored) {
+            return DEFAULT_LIMIT_MS;
+        }
+    }
 
     /** The search that runs on this thread, or null. */
     private static final ThreadLocal<StructureSearchLimit> CURRENT = new ThreadLocal<>();
