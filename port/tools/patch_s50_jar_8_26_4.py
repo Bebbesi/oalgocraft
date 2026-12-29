@@ -500,8 +500,26 @@ public final class PatchS50Jar8 implements Opcodes {
         // Check idempotency
         boolean isInterface = (cn.access & ACC_INTERFACE) != 0;
         if (!isInterface && hasField(cn, MARKER, "Z")) {
-            ctr.already++;
-            return null;
+            if (cls.equals("com/buuz135/industrial/block/transportstorage/ConveyorBlock")) {
+                MethodNode gsChk = findMethod(cn, "getShape",
+                        "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)Lnet/minecraft/world/phys/shapes/VoxelShape;");
+                boolean hasUpgradeLoop = false;
+                if (gsChk != null) {
+                    for (AbstractInsnNode n = gsChk.instructions.getFirst(); n != null; n = n.getNext()) {
+                        if (n instanceof MethodInsnNode mi && mi.name.equals("getUpgradeMap")) {
+                            hasUpgradeLoop = true;
+                            break;
+                        }
+                    }
+                }
+                if (hasUpgradeLoop) {
+                    ctr.already++;
+                    return null;
+                }
+            } else {
+                ctr.already++;
+                return null;
+            }
         }
         if (isInterface && cls.equals("com/blakebr0/mysticalagriculture/api/tinkering/ITinkerable")) {
             MethodNode m = findMethod(cn, "canApplyAugment", "(Lcom/blakebr0/mysticalagriculture/api/tinkering/Augment;)Z");
@@ -1257,10 +1275,10 @@ public final class PatchS50Jar8 implements Opcodes {
         String VS = "net/minecraft/world/phys/shapes/VoxelShape";
         String VD = "L" + VS + ";";
         if (!hasField(cn, "oalgo$s50VertShape", VD)) {
-            cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$s50VertShape", VD, null, null));
+            cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC, "oalgo$s50VertShape", VD, null, null));
         }
         if (!hasField(cn, "oalgo$s50FlatShape", VD)) {
-            cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_SYNTHETIC, "oalgo$s50FlatShape", VD, null, null));
+            cn.fields.add(new FieldNode(ACC_PRIVATE | ACC_STATIC | ACC_VOLATILE | ACC_SYNTHETIC, "oalgo$s50FlatShape", VD, null, null));
         }
         // Lazy helpers for constant VoxelShapes (F_SAME1, zero <clinit> side effects)
         for (Object[] spec : new Object[][]{
@@ -1292,28 +1310,60 @@ public final class PatchS50Jar8 implements Opcodes {
                 cn.methods.add(hm);
             }
         }
-        // Rewrite getShape(BlockState, BlockGetter, BlockPos, CollisionContext)VoxelShape
+        // In-place replace Shapes.box(0,0,0,1,0.4,1) and Shapes.box(0,0,0,1,0.0625,1) in getShape(),
+        // preserving bci 41-128 (ConveyorTile.getUpgradeMap() upgrade hitbox union loop) intact.
         MethodNode gs = findMethod(cn, "getShape",
                 "(Lnet/minecraft/world/level/block/state/BlockState;Lnet/minecraft/world/level/BlockGetter;Lnet/minecraft/core/BlockPos;Lnet/minecraft/world/phys/shapes/CollisionContext;)" + VD);
         if (gs == null) throw new IllegalStateException("Missing ConveyorBlock.getShape");
-        clearMethod(gs);
-        {
-            LabelNode lFlat = new LabelNode();
-            gs.instructions.add(new VarInsnNode(ALOAD, 1));
-            gs.instructions.add(new FieldInsnNode(GETSTATIC, CB, "TYPE", "Lnet/minecraft/world/level/block/state/properties/EnumProperty;"));
-            gs.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "net/minecraft/world/level/block/state/BlockState", "getValue",
-                    "(Lnet/minecraft/world/level/block/state/properties/Property;)Ljava/lang/Comparable;", false));
-            gs.instructions.add(new TypeInsnNode(CHECKCAST, "com/buuz135/industrial/block/transportstorage/ConveyorBlock$EnumType"));
-            gs.instructions.add(new MethodInsnNode(INVOKEVIRTUAL, "com/buuz135/industrial/block/transportstorage/ConveyorBlock$EnumType", "isVertical", "()Z", false));
-            gs.instructions.add(new JumpInsnNode(IFEQ, lFlat));
-            gs.instructions.add(new MethodInsnNode(INVOKESTATIC, CB, "oalgo$s50GetVertShape", "()" + VD, false));
-            gs.instructions.add(new InsnNode(ARETURN));
-            gs.instructions.add(lFlat);
-            gs.instructions.add(fFull(new Object[]{CB, "net/minecraft/world/level/block/state/BlockState",
-                    "net/minecraft/world/level/BlockGetter", "net/minecraft/core/BlockPos",
-                    "net/minecraft/world/phys/shapes/CollisionContext"}, new Object[0]));
-            gs.instructions.add(new MethodInsnNode(INVOKESTATIC, CB, "oalgo$s50GetFlatShape", "()" + VD, false));
-            gs.instructions.add(new InsnNode(ARETURN));
+        boolean hasUpgradeLoop = false;
+        int vertHits = 0;
+        int flatHits = 0;
+        for (AbstractInsnNode n : gs.instructions.toArray()) {
+            if (n instanceof MethodInsnNode mi && mi.name.equals("getUpgradeMap")) {
+                hasUpgradeLoop = true;
+            }
+            if (n instanceof MethodInsnNode mi && mi.getOpcode() == INVOKESTATIC
+                    && mi.owner.equals("net/minecraft/world/phys/shapes/Shapes")
+                    && mi.name.equals("box") && mi.desc.equals("(DDDDDD)" + VD)) {
+                AbstractInsnNode p1 = prevReal(mi); // dconst_1
+                AbstractInsnNode p2 = p1 != null ? prevReal(p1) : null; // ldc 0.4 or 0.0625
+                AbstractInsnNode p3 = p2 != null ? prevReal(p2) : null; // dconst_1
+                AbstractInsnNode p4 = p3 != null ? prevReal(p3) : null; // dconst_0
+                AbstractInsnNode p5 = p4 != null ? prevReal(p4) : null; // dconst_0
+                AbstractInsnNode p6 = p5 != null ? prevReal(p5) : null; // dconst_0
+                if (p1 != null && p1.getOpcode() == DCONST_1
+                        && p2 instanceof LdcInsnNode ldc && ldc.cst instanceof Double d
+                        && p3 != null && p3.getOpcode() == DCONST_1
+                        && p4 != null && p4.getOpcode() == DCONST_0
+                        && p5 != null && p5.getOpcode() == DCONST_0
+                        && p6 != null && p6.getOpcode() == DCONST_0) {
+                    if (Math.abs(d - 0.4d) < 1e-9) {
+                        gs.instructions.remove(p6);
+                        gs.instructions.remove(p5);
+                        gs.instructions.remove(p4);
+                        gs.instructions.remove(p3);
+                        gs.instructions.remove(p2);
+                        gs.instructions.remove(p1);
+                        gs.instructions.set(mi, new MethodInsnNode(INVOKESTATIC, CB, "oalgo$s50GetVertShape", "()" + VD, false));
+                        vertHits++;
+                    } else if (Math.abs(d - 0.0625d) < 1e-9) {
+                        gs.instructions.remove(p6);
+                        gs.instructions.remove(p5);
+                        gs.instructions.remove(p4);
+                        gs.instructions.remove(p3);
+                        gs.instructions.remove(p2);
+                        gs.instructions.remove(p1);
+                        gs.instructions.set(mi, new MethodInsnNode(INVOKESTATIC, CB, "oalgo$s50GetFlatShape", "()" + VD, false));
+                        flatHits++;
+                    }
+                }
+            }
+        }
+        if (!hasUpgradeLoop) {
+            throw new IllegalStateException("ConveyorBlock.getShape missing getUpgradeMap (re-apply from clean baseline)");
+        }
+        if (vertHits != 1 || flatHits != 1) {
+            throw new IllegalStateException("ConveyorBlock.getShape expected 1 vert + 1 flat Shapes.box call, got vert=" + vertHits + " flat=" + flatHits);
         }
         // Also replace both Shapes.box(0,0,0,1,0.0625,1) calls in getShapes() with oalgo$s50GetFlatShape()
         MethodNode gss = findMethod(cn, "getShapes",
