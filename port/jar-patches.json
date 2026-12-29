@@ -15134,6 +15134,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_ia_biplane_airship_coal_26_4.py",
+      "jars": [
+        "Immersive-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Immersive-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Immersive-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
