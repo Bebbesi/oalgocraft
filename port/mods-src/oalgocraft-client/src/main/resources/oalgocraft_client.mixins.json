@@ -73,6 +73,7 @@
     "JeiCraftingStationsMixin",
     "CatnipGuiFluidMixin",
     "OalgoClipContextAccessor",
+    "SableBlockUpdatesMixin",
     "SableClientLevelClipMixin",
     "SableClientSubLevelLightingMixin",
     "SablePlotSectionSnapshotLightingMixin",

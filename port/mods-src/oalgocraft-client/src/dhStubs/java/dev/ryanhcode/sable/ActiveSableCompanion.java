@@ -18,4 +18,9 @@ public class ActiveSableCompanion {
     public SubLevel getContaining(Level level, Vector3dc pos) {
         throw new UnsupportedOperationException("stub");
     }
+
+    /** The coordinates are chunk coordinates. */
+    public SubLevel getContaining(Level level, int chunkX, int chunkZ) {
+        throw new UnsupportedOperationException("stub");
+    }
 }
