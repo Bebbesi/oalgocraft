@@ -35,6 +35,40 @@ item_ids:
   - remotedesk:usb_configurator
   - remotedesk:tablet_off
   - remotedesk:dimmer_redstone_lamp_off_15
+  - nuclearcraftneohaul:manufactory
+  - nuclearcraftneohaul:separator
+  - nuclearcraftneohaul:decay_hastener
+  - nuclearcraftneohaul:fuel_reprocessor
+  - nuclearcraftneohaul:alloy_furnace
+  - nuclearcraftneohaul:fluid_infuser
+  - nuclearcraftneohaul:melter
+  - nuclearcraftneohaul:supercooler
+  - nuclearcraftneohaul:crystallizer
+  - nuclearcraftneohaul:solid_fuel_fission_controller
+  - nuclearcraftneohaul:molten_salt_fission_controller
+  - nuclearcraftneohaul:pebble_bed_fission_controller
+  - nuclearcraftneohaul:fission_reactor_casing
+  - nuclearcraftneohaul:fission_fuel_cell
+  - nuclearcraftneohaul:fission_fuel_vessel
+  - nuclearcraftneohaul:heat_exchanger_controller
+  - nuclearcraftneohaul:condenser_controller
+  - nuclearcraftneohaul:turbine_controller
+  - nuclearcraftneohaul:rtg_uranium
+  - nuclearcraftneohaul:rtg_plutonium
+  - nuclearcraftneohaul:rtg_americium
+  - nuclearcraftneohaul:rtg_californium
+  - nuclearcraftneohaul:geiger_counter
+  - nuclearcraftneohaul:geiger_counter_block
+  - nuclearcraftneohaul:hazmat_helmet
+  - nuclearcraftneohaul:hazmat_chestplate
+  - nuclearcraftneohaul:hazmat_leggings
+  - nuclearcraftneohaul:hazmat_boots
+  - nuclearcraftneohaul:radaway
+  - nuclearcraftneohaul:rad_x
+  - nuclearcraftneohaul:radiation_scrubber
+  - nuclearcraftneohaul:radiation_badge
+  - nuclearcraftneohaul:heavy_radiation_shielding
+  - nuclearcraftneohaul:wasteland_portal
 ---
 
 # 3. Reattori e Sicurezza Nucleare
@@ -67,6 +101,44 @@ Si sblocca dopo **Stampa circuiti di controllo** e **Crea 2 involucri d'acciaio*
 - **Create Nuclear — Prepara Involucri Nucleari Create *(facoltativa)*:** fonde ingegneria cinetica e fissione con <ItemLink id="createnuclear:reactor_casing" /> (ricompensa: **4×** Yellowcake), <ItemLink id="createnuclear:reactor_controller" /> e <ItemLink id="createnuclear:uranium_rod" />.
 - **Create: Atomic *(facoltativa)*:** costruisci reattori a turbina cinetica con **<ItemLink id="createatomic:reactor_casing" />** e barre **<ItemLink id="createatomic:refined_uranium_rod" />** — indossa sempre protezioni come il **<ItemLink id="createatomic:hazmat_helmet" />** vicino al nocciolo.
 - **Alternative pulite:** prima della fissione puoi generare moltissima energia col <ItemLink id="mekanismgenerators:gas_burning_generator" /> (a etilene), e puntare più avanti al <ItemLink id="mekanismgenerators:fusion_reactor_controller" />.
+
+## NuclearCraft: Neohaul — Processori, Fissione, Turbine e Landa Nucleare
+
+L'**Età 10** sblocca l'intera suite di ingegneria nucleare **NuclearCraft: Neohaul**: chimica isotopica di precisione, reattori a fissione di tre architetture, scambiatori di calore, condensatori, turbine a vapore, generatori RTG passivi, schermature anti-radiazioni e la dimensione **Landa Nucleare**. *(Il Computer Quantico di NuclearCraft e le porte telemetriche ComputerCraft si sbloccano nell'Età 11.)*
+
+### Processori e Chimica degli Isotopi
+
+- **Lavorazione Solidi e Isotopi:** tritura minerali e composti nel **<ItemLink id="nuclearcraftneohaul:manufactory" />**, fondi leghe speciali nella **<ItemLink id="nuclearcraftneohaul:alloy_furnace" />**, separa gli isotopi nel **<ItemLink id="nuclearcraftneohaul:separator" />**, accelera il decadimento radioattivo nel **<ItemLink id="nuclearcraftneohaul:decay_hastener" />** e recupera attinidi fissili dal combustibile esaurito nel **<ItemLink id="nuclearcraftneohaul:fuel_reprocessor" />**.
+- **Fluidi e Criogenia:** infondi materiali nel **<ItemLink id="nuclearcraftneohaul:fluid_infuser" />**, fondi sali e leghe nel **<ItemLink id="nuclearcraftneohaul:melter" />**, raffredda refrigeranti nel **<ItemLink id="nuclearcraftneohaul:supercooler" />** e cristallizza composti puri nel **<ItemLink id="nuclearcraftneohaul:crystallizer" />**, potenziando ogni macchina con moduli **<ItemLink id="nuclearcraftneohaul:speed_upgrade" />** e **<ItemLink id="nuclearcraftneohaul:energy_upgrade" />**.
+
+### Reattori a Fissione Multi-Architettura
+
+- **Tre Architetture di Nocciolo:** costruisci lo scafo con **<ItemLink id="nuclearcraftneohaul:fission_reactor_casing" />** e **<ItemLink id="nuclearcraftneohaul:fission_glass" />**, poi scegli il controller: **<ItemLink id="nuclearcraftneohaul:solid_fuel_fission_controller" />** (con celle **<ItemLink id="nuclearcraftneohaul:fission_fuel_cell" />**), **<ItemLink id="nuclearcraftneohaul:molten_salt_fission_controller" />** (con circuiti **<ItemLink id="nuclearcraftneohaul:fission_fuel_vessel" />**) oppure **<ItemLink id="nuclearcraftneohaul:pebble_bed_fission_controller" />** (con camere **<ItemLink id="nuclearcraftneohaul:fission_fuel_chamber" />**).
+- **Equilibrio Termico:** disponi dissipatori, riscaldatori di refrigerante e moderatori rispettando le regole di adiacenza così che il raffreddamento superi sempre il calore generato — il surriscaldamento fonde il nocciolo in corio radioattivo!
+
+### Scambiatori di Calore, Condensatori e Turbine a Vapore
+
+- **Ciclo Termico Chiuso:** invia il refrigerante surriscaldato a uno scambiatore **<ItemLink id="nuclearcraftneohaul:heat_exchanger_controller" />** (<ItemLink id="nuclearcraftneohaul:heat_exchanger_casing" /> + <ItemLink id="nuclearcraftneohaul:copper_heat_exchanger_tube" />) per produrre vapore ad alta pressione, aziona una turbina **<ItemLink id="nuclearcraftneohaul:turbine_controller" />** (<ItemLink id="nuclearcraftneohaul:turbine_casing" />, <ItemLink id="nuclearcraftneohaul:turbine_rotor_shaft" /> e <ItemLink id="nuclearcraftneohaul:steel_turbine_rotor_blade" /> con bobine dinamo) per generare enormi quantità di FE, e riconverti il vapore esausto in fluido riutilizzabile nel **<ItemLink id="nuclearcraftneohaul:condenser_controller" />**.
+
+### Generatori RTG Passivi e Decadimento
+
+- **Energia Senza Manutenzione:** posiziona generatori termoelettrici a radioisotopi — **<ItemLink id="nuclearcraftneohaul:rtg_uranium" />**, **<ItemLink id="nuclearcraftneohaul:rtg_plutonium" />**, **<ItemLink id="nuclearcraftneohaul:rtg_americium" />** e **<ItemLink id="nuclearcraftneohaul:rtg_californium" />** — per energia FE costante senza combustibile, oppure circonda un **<ItemLink id="nuclearcraftneohaul:decay_generator" />** con blocchi radioattivi.
+
+### Sicurezza Radiazioni e Landa Nucleare
+
+- **Rilevamento, Protezione e Bonifica:** misura le radiazioni personali e del chunk con un **<ItemLink id="nuclearcraftneohaul:geiger_counter" />**, un **<ItemLink id="nuclearcraftneohaul:geiger_counter_block" />** fisso o un **<ItemLink id="nuclearcraftneohaul:radiation_badge" />**. Indossa la tuta Hazmat completa di NuclearCraft (**<ItemLink id="nuclearcraftneohaul:hazmat_helmet" />**, **<ItemLink id="nuclearcraftneohaul:hazmat_chestplate" />**, **<ItemLink id="nuclearcraftneohaul:hazmat_leggings" />** e **<ItemLink id="nuclearcraftneohaul:hazmat_boots" />**) oppure applica **<ItemLink id="nuclearcraftneohaul:heavy_radiation_shielding" />** alla tua armatura, cura l'esposizione con **<ItemLink id="nuclearcraftneohaul:radaway" />** e **<ItemLink id="nuclearcraftneohaul:rad_x" />**, e depura i chunk contaminati con un **<ItemLink id="nuclearcraftneohaul:radiation_scrubber" />**.
+- **Dimensione Landa Nucleare:** piazza ed entra in un **<ItemLink id="nuclearcraftneohaul:wasteland_portal" />** per raggiungere la **Landa Nucleare** irradiata — un paesaggio devastato di **<ItemLink id="nuclearcraftneohaul:wasteland_earth" />**, boschetti di **<ItemLink id="nuclearcraftneohaul:glowing_mushroom" />**, depositi di **<ItemLink id="nuclearcraftneohaul:solidified_corium" />** e Feral Ghoul ostili. Non varcare mai il portale senza tuta Hazmat completa, Contatore Geiger e scorte di RadAway!
+
+<ItemGrid>
+  <ItemIcon id="nuclearcraftneohaul:manufactory" />
+  <ItemIcon id="nuclearcraftneohaul:solid_fuel_fission_controller" />
+  <ItemIcon id="nuclearcraftneohaul:heat_exchanger_controller" />
+  <ItemIcon id="nuclearcraftneohaul:condenser_controller" />
+  <ItemIcon id="nuclearcraftneohaul:turbine_controller" />
+  <ItemIcon id="nuclearcraftneohaul:rtg_californium" />
+  <ItemIcon id="nuclearcraftneohaul:geiger_counter" />
+  <ItemIcon id="nuclearcraftneohaul:wasteland_portal" />
+</ItemGrid>
 
 ## Refrigerazione Reattori, Energia Termica e Sale Controllo
 

@@ -29,6 +29,8 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
   <ItemIcon id="industrialforegoing:dissolution_chamber" />
   <ItemIcon id="mekanism:digital_miner" />
   <ItemIcon id="mekanism:atomic_disassembler" />
+  <ItemIcon id="nuclearcraftneohaul:solid_fuel_fission_controller" />
+  <ItemIcon id="nuclearcraftneohaul:manufactory" />
   <ItemIcon id="mekmm:basic_crystallizing_factory" />
   <ItemIcon id="mekapumps:ultimate_electric_pump" />
   <ItemIcon id="oritechthings:addon_block_speed_tier_2" />
@@ -36,8 +38,8 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
 </ItemGrid>
 
 - **Ecosistema Mekanism:** Mekanism, Generators, Tools, Additions, Weapons, Lasers, Turrets, Compact Mekanism Machines Plus, More Mekanism Processing, Mekanistic Routers, RS-Mekanism Integration, **Mekanism: MoreMachine**, **MekaPumps**, **Mekanism Water Provider** e **Create Aeronautics: Mekanism Compatibility**.
-- **Reattori, Energia e Industria:** Extreme Reactors (**+ Extreme Reactors 2 - Create Compat**), Create Nuclear, **Atmospheric Water Generator**, **Lava Generator**, **Redstone Remote Desk**, **Oritech Things** e Industrial Foregoing (**+ More Industrial Foregoing Addons**).
-- **Dimensione e Cucina dell'End:** **l'End** (arricchito dai biomi di Nullscape), **End's Delight** ed **Ender's Delight** (ora sbloccate qui insieme all'esplorazione dell'End).
+- **Reattori, Energia e Industria:** **NuclearCraft: Neohaul** (processori, reattori a fissione multiclasse, scambiatori di calore, condensatori, turbine a vapore, RTG e sicurezza radiazioni), Extreme Reactors (**+ Extreme Reactors 2 - Create Compat**), Create Nuclear, **Atmospheric Water Generator**, **Lava Generator**, **Redstone Remote Desk**, **Oritech Things** e Industrial Foregoing (**+ More Industrial Foregoing Addons**).
+- **Dimensioni e Cucina dell'End:** **l'End** (arricchito dai biomi di Nullscape), la **Landa Nucleare** irradiata (NuclearCraft: Neohaul), **End's Delight** ed **Ender's Delight** (ora sbloccate qui insieme all'esplorazione dell'End).
 - **Levitite di Aeronautics:** polvere di pietra dell'End e miscele di levitite sbloccano i blocchi antigravitazionali per dirigibili di **Create: Aeronautics**.
 - *(Sinergia: PneumaticCraft è già attiva dall'Età 8, mentre Powah, Refined Storage 2 e Oritech sono disponibili dall'Età 9.)*
 
@@ -53,7 +55,7 @@ Nell'Età 10 si aprono le grandi mod nucleari e industriali:
 | --- | --- | --- |
 | [1. Basi di Mekanism](01_start_and_mekanism_basics.md) | Infusori, circuiti e cavi | Osmio, Infusore, Involucri d'Acciaio, Circuiti Base, cavi, Arricchimento, Cubo Energetico |
 | [2. Lega Irradiata ed Equipaggiamento](02_irradiated_alloy_and_gear.md) | Metallo nucleare e armatura | 4 Lingotti di Lega Irradiata, 5 utensili, armatura completa, Lancia e razioni |
-| [3. Reattori e Sicurezza Nucleare](03_nuclear_power_and_reactors.md) | Fissione e schermature | Porta del Reattore, Tuta Anti-Radiazioni, Extreme Reactors, Create Nuclear |
+| [3. Reattori e Sicurezza Nucleare](03_nuclear_power_and_reactors.md) | Fissione e schermature | Porta del Reattore, Tuta Anti-Radiazioni, NuclearCraft: Neohaul e Landa Nucleare, Extreme Reactors, Create Nuclear |
 | [4. Impianti e Industrial Foregoing](04_industrial_foregoing_and_processing.md) | Fabbriche avanzate | Catene 2x–5x, Digital Miner, Lattice e Dissolution Chamber |
 | [5. L'End e l'Ender Dragon](05_the_end_and_ender_dragon.md) | Spedizione nell'End e boss | Entra nell'End, Cristalli dell'End, Respiro del Drago, scontro finale |
 | [6. Reliquia e Prossima Età](06_relic_and_next_age.md) | Sigillo e preparazione | Reliquia Atomica (conservata!), sblocco Età 11 e scorte futuristiche |

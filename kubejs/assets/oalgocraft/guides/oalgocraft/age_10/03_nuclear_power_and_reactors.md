@@ -35,6 +35,40 @@ item_ids:
   - remotedesk:usb_configurator
   - remotedesk:tablet_off
   - remotedesk:dimmer_redstone_lamp_off_15
+  - nuclearcraftneohaul:manufactory
+  - nuclearcraftneohaul:separator
+  - nuclearcraftneohaul:decay_hastener
+  - nuclearcraftneohaul:fuel_reprocessor
+  - nuclearcraftneohaul:alloy_furnace
+  - nuclearcraftneohaul:fluid_infuser
+  - nuclearcraftneohaul:melter
+  - nuclearcraftneohaul:supercooler
+  - nuclearcraftneohaul:crystallizer
+  - nuclearcraftneohaul:solid_fuel_fission_controller
+  - nuclearcraftneohaul:molten_salt_fission_controller
+  - nuclearcraftneohaul:pebble_bed_fission_controller
+  - nuclearcraftneohaul:fission_reactor_casing
+  - nuclearcraftneohaul:fission_fuel_cell
+  - nuclearcraftneohaul:fission_fuel_vessel
+  - nuclearcraftneohaul:heat_exchanger_controller
+  - nuclearcraftneohaul:condenser_controller
+  - nuclearcraftneohaul:turbine_controller
+  - nuclearcraftneohaul:rtg_uranium
+  - nuclearcraftneohaul:rtg_plutonium
+  - nuclearcraftneohaul:rtg_americium
+  - nuclearcraftneohaul:rtg_californium
+  - nuclearcraftneohaul:geiger_counter
+  - nuclearcraftneohaul:geiger_counter_block
+  - nuclearcraftneohaul:hazmat_helmet
+  - nuclearcraftneohaul:hazmat_chestplate
+  - nuclearcraftneohaul:hazmat_leggings
+  - nuclearcraftneohaul:hazmat_boots
+  - nuclearcraftneohaul:radaway
+  - nuclearcraftneohaul:rad_x
+  - nuclearcraftneohaul:radiation_scrubber
+  - nuclearcraftneohaul:radiation_badge
+  - nuclearcraftneohaul:heavy_radiation_shielding
+  - nuclearcraftneohaul:wasteland_portal
 ---
 
 # 3. Reactors & Radiation Safety
@@ -67,6 +101,44 @@ Unlocked after **Print control circuits** and **Make 2 steel casings**. Combine 
 - **Create Nuclear — Cast Create Nuclear Casings *(optional)*:** Kinetic-meets-atomic reactors using <ItemLink id="createnuclear:reactor_casing" /> (rewards **4×** Yellowcake), <ItemLink id="createnuclear:reactor_controller" />, and <ItemLink id="createnuclear:uranium_rod" />.
 - **Create: Atomic *(optional)*:** Build kinetic steam-turbine reactors from **<ItemLink id="createatomic:reactor_casing" />** and **<ItemLink id="createatomic:refined_uranium_rod" />** assemblies — always wear radiation gear like the **<ItemLink id="createatomic:hazmat_helmet" />** near live cores.
 - **Cleaner alternatives:** Scale early power with <ItemLink id="mekanismgenerators:gas_burning_generator" /> (ethylene!) before jumping to fission, or aim late-game toward <ItemLink id="mekanismgenerators:fusion_reactor_controller" />.
+
+## NuclearCraft: Neohaul — Processors, Fission, Turbines & Wasteland
+
+**Age 10** unlocks the complete **NuclearCraft: Neohaul** nuclear engineering suite — from precision isotope chemistry and multi-architecture fission cores to steam turbines, passive RTGs, radiation management, and the **Nuclear Wasteland** dimension. *(NuclearCraft's Quantum Computer and ComputerCraft telemetry ports unlock next in Age 11.)*
+
+### Processing & Isotope Chemistry
+
+- **Core Solids & Isotopes:** Crush ores and compounds in the **<ItemLink id="nuclearcraftneohaul:manufactory" />**, smelt high-grade alloys in the **<ItemLink id="nuclearcraftneohaul:alloy_furnace" />**, split isotopes in the **<ItemLink id="nuclearcraftneohaul:separator" />**, accelerate radioactive decay in the **<ItemLink id="nuclearcraftneohaul:decay_hastener" />**, and recover fissile actinides from spent fuel inside the **<ItemLink id="nuclearcraftneohaul:fuel_reprocessor" />**.
+- **Fluids & Cryogenics:** Enrich materials in the **<ItemLink id="nuclearcraftneohaul:fluid_infuser" />**, liquefy salts and alloys in the **<ItemLink id="nuclearcraftneohaul:melter" />**, chill coolants in the **<ItemLink id="nuclearcraftneohaul:supercooler" />**, and precipitate pure crystals in the **<ItemLink id="nuclearcraftneohaul:crystallizer" />** — scale throughput cleanly with **<ItemLink id="nuclearcraftneohaul:speed_upgrade" />** and **<ItemLink id="nuclearcraftneohaul:energy_upgrade" />** modules.
+
+### Multi-Architecture Fission Reactors
+
+- **Three Reactor Architectures:** Frame a hollow multiblock with **<ItemLink id="nuclearcraftneohaul:fission_reactor_casing" />** and **<ItemLink id="nuclearcraftneohaul:fission_glass" />**, then choose a controller: **<ItemLink id="nuclearcraftneohaul:solid_fuel_fission_controller" />** (using **<ItemLink id="nuclearcraftneohaul:fission_fuel_cell" />** clusters), **<ItemLink id="nuclearcraftneohaul:molten_salt_fission_controller" />** (using **<ItemLink id="nuclearcraftneohaul:fission_fuel_vessel" />** loops), or **<ItemLink id="nuclearcraftneohaul:pebble_bed_fission_controller" />** (using **<ItemLink id="nuclearcraftneohaul:fission_fuel_chamber" />** beds).
+- **Thermal Balance:** Place valid heat sinks, coolant heaters, and neutron moderators according to adjacency rules so cooling matches or exceeds heat generation — overheating melts the core into hazardous corium!
+
+### Heat Exchangers, Condensers & Steam Turbines
+
+- **Closed-Loop Thermal Power:** Pipe hot fission coolant into a **<ItemLink id="nuclearcraftneohaul:heat_exchanger_controller" />** (<ItemLink id="nuclearcraftneohaul:heat_exchanger_casing" /> + <ItemLink id="nuclearcraftneohaul:copper_heat_exchanger_tube" />) to boil pressurized steam, drive a multiblock **<ItemLink id="nuclearcraftneohaul:turbine_controller" />** (<ItemLink id="nuclearcraftneohaul:turbine_casing" />, <ItemLink id="nuclearcraftneohaul:turbine_rotor_shaft" />, and <ItemLink id="nuclearcraftneohaul:steel_turbine_rotor_blade" /> with dynamo coils) for massive FE output, and condense exhaust steam back into reusable coolant inside a **<ItemLink id="nuclearcraftneohaul:condenser_controller" />**.
+
+### Passive RTGs & Decay Power
+
+- **Zero-Maintenance Generators:** Place Radioisotope Thermoelectric Generators — **<ItemLink id="nuclearcraftneohaul:rtg_uranium" />**, **<ItemLink id="nuclearcraftneohaul:rtg_plutonium" />**, **<ItemLink id="nuclearcraftneohaul:rtg_americium" />**, and **<ItemLink id="nuclearcraftneohaul:rtg_californium" />** — for continuous, fuel-free FE power anywhere in your base, or surround a **<ItemLink id="nuclearcraftneohaul:decay_generator" />** with radioactive blocks.
+
+### Radiation Safety & The Nuclear Wasteland
+
+- **Detection, Protection & Cleanup:** Monitor personal and chunk radiation with a **<ItemLink id="nuclearcraftneohaul:geiger_counter" />**, stationary **<ItemLink id="nuclearcraftneohaul:geiger_counter_block" />**, or **<ItemLink id="nuclearcraftneohaul:radiation_badge" />**. Suit up in full NuclearCraft Hazmat gear (**<ItemLink id="nuclearcraftneohaul:hazmat_helmet" />**, **<ItemLink id="nuclearcraftneohaul:hazmat_chestplate" />**, **<ItemLink id="nuclearcraftneohaul:hazmat_leggings" />**, and **<ItemLink id="nuclearcraftneohaul:hazmat_boots" />**) or combine **<ItemLink id="nuclearcraftneohaul:heavy_radiation_shielding" />** onto existing armor, counter exposure with **<ItemLink id="nuclearcraftneohaul:radaway" />** and **<ItemLink id="nuclearcraftneohaul:rad_x" />**, and purify contaminated chunks with a **<ItemLink id="nuclearcraftneohaul:radiation_scrubber" />**.
+- **Nuclear Wasteland Dimension:** Place and enter a **<ItemLink id="nuclearcraftneohaul:wasteland_portal" />** to reach the irradiated **Nuclear Wasteland** — home to scarred **<ItemLink id="nuclearcraftneohaul:wasteland_earth" />**, **<ItemLink id="nuclearcraftneohaul:glowing_mushroom" />** groves, **<ItemLink id="nuclearcraftneohaul:solidified_corium" />** deposits, and hostile Feral Ghouls. Never step through without full Hazmat shielding, a Geiger Counter, and spare RadAway!
+
+<ItemGrid>
+  <ItemIcon id="nuclearcraftneohaul:manufactory" />
+  <ItemIcon id="nuclearcraftneohaul:solid_fuel_fission_controller" />
+  <ItemIcon id="nuclearcraftneohaul:heat_exchanger_controller" />
+  <ItemIcon id="nuclearcraftneohaul:condenser_controller" />
+  <ItemIcon id="nuclearcraftneohaul:turbine_controller" />
+  <ItemIcon id="nuclearcraftneohaul:rtg_californium" />
+  <ItemIcon id="nuclearcraftneohaul:geiger_counter" />
+  <ItemIcon id="nuclearcraftneohaul:wasteland_portal" />
+</ItemGrid>
 
 ## Reactor Coolant, Thermal Power & Control Rooms
 
