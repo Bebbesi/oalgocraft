@@ -31,6 +31,7 @@ public final class VrcIconHelper {
     private static final Identifier SPK_OFF = id("vrc/voice_spk_off");
     private static final Identifier DISCONNECTED = id("vrc/voice_disconnected");
     private static final Identifier GROUP = id("vrc/voice_group");
+    private static volatile boolean voiceChatUnavailable;
 
     static {
         for (UiTheme theme : UiTheme.values()) {
@@ -54,7 +55,7 @@ public final class VrcIconHelper {
     }
 
     private static int currentFrame() {
-        return PotatoMode.isEnabled() ? 0 : (int) ((System.currentTimeMillis() / FRAME_MS) % FRAME_COUNT);
+        return PotatoMode.isEnabled() ? 0 : (((int) (System.currentTimeMillis() / FRAME_MS)) & (FRAME_COUNT - 1));
     }
 
     public static Identifier plateLeftId(UiTheme theme) { return PLATE_LEFT[theme.ordinal()]; }
@@ -98,22 +99,26 @@ public final class VrcIconHelper {
     public static Identifier currentSelfVoiceSprite(boolean animateWhenIdle) {
         int frame = currentFrame();
         int themeIdx = NameTagTweakConfig.uiTheme.ordinal();
-        try {
-            ClientPlayerStateManager state = ClientManager.getPlayerStateManager();
-            ClientVoicechat client = ClientManager.getClient();
-            if (state != null) {
-                if (state.isDisconnected()) return DISCONNECTED;
-                if (state.isDisabled()) return SPK_OFF;
-                if (state.isMuted()) return MIC_OFF;
-            }
-            if (client != null) {
-                MicThread mic = client.getMicThread();
-                if (mic != null) {
-                    if (mic.isWhispering()) return WHISPER_FRAMES[frame];
-                    if (mic.isTalking()) return TALK_FRAMES[themeIdx][frame];
+        if (!voiceChatUnavailable) {
+            try {
+                ClientPlayerStateManager state = ClientManager.getPlayerStateManager();
+                ClientVoicechat client = ClientManager.getClient();
+                if (state != null) {
+                    if (state.isDisconnected()) return DISCONNECTED;
+                    if (state.isDisabled()) return SPK_OFF;
+                    if (state.isMuted()) return MIC_OFF;
                 }
-            }
-        } catch (Throwable ignored) {}
+                if (client != null) {
+                    MicThread mic = client.getMicThread();
+                    if (mic != null) {
+                        if (mic.isWhispering()) return WHISPER_FRAMES[frame];
+                        if (mic.isTalking()) return TALK_FRAMES[themeIdx][frame];
+                    }
+                }
+            } catch (LinkageError e) {
+                voiceChatUnavailable = true;
+            } catch (Throwable ignored) {}
+        }
         return animateWhenIdle ? TALK_FRAMES[themeIdx][frame] : TALK_FRAMES[themeIdx][0];
     }
 

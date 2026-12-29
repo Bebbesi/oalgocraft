@@ -58,17 +58,24 @@ public final class TitleScreenEvents {
     @SubscribeEvent(priority = EventPriority.LOWEST)
     public static void onScreenInit(ScreenEvent.Init.Post event) {
         if (!(event.getScreen() instanceof TitleScreen)) return;
-        List<GuiEventListener> toRemove = new ArrayList<>();
-        for (GuiEventListener listener : event.getListenersList()) {
-            if (isFancyMenuVanillaLogoOrSplash(listener)) {
-                AbstractWidget widget = (AbstractWidget) listener;
-                widget.setVisible(false);
-                widget.active = false;
-                toRemove.add(listener);
+        if (HAS_FANCYMENU) {
+            List<GuiEventListener> toRemove = null;
+            for (GuiEventListener listener : event.getListenersList()) {
+                if (isFancyMenuVanillaLogoOrSplash(listener)) {
+                    AbstractWidget widget = (AbstractWidget) listener;
+                    widget.setVisible(false);
+                    widget.active = false;
+                    if (toRemove == null) {
+                        toRemove = new ArrayList<>(2);
+                    }
+                    toRemove.add(listener);
+                }
             }
-        }
-        for (GuiEventListener listener : toRemove) {
-            event.removeListener(listener);
+            if (toRemove != null) {
+                for (GuiEventListener listener : toRemove) {
+                    event.removeListener(listener);
+                }
+            }
         }
         if (STARTUP_SOUND_PLAYED.compareAndSet(false, true)) {
             com.mojang.logging.LogUtils.getLogger().info("[oalgocraft_client] playing startup sound oalgocraft_client:pegi18 (once per launch)");

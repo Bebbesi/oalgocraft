@@ -264,4 +264,43 @@ class JeiAsyncPacerTest {
             JeiAsyncPacer.setCancelHookForTest(null);
         }
     }
+
+    @Test
+    void wrappedPluginConsumerDoesNotAbortOrSleepWhenRetriedOnRenderThread() throws InterruptedException {
+        AtomicInteger calls = new AtomicInteger();
+        @SuppressWarnings("unchecked")
+        final Consumer<Object>[] holder = new Consumer[1];
+        String prevPaceCores = System.getProperty("oalgocraft.jei.paceCores");
+        String prevPaceMs = System.getProperty("oalgocraft.jei.paceMs");
+        try {
+            System.setProperty("oalgocraft.jei.paceCores", String.valueOf(Runtime.getRuntime().availableProcessors()));
+            System.setProperty("oalgocraft.jei.paceMs", "5000");
+            JeiAsyncPacer.setWorldActiveSupplierForTest(() -> false);
+            Thread async = new Thread(() -> {
+                holder[0] = JeiAsyncPacer.wrapPluginConsumer("Registering recipes", o -> calls.incrementAndGet());
+            }, JeiAsyncPacer.ASYNC_THREAD_NAME);
+            async.start();
+            async.join(2000L);
+
+            // Simulate OalgoJeiAsyncStart.invokePlugin retrying the wrapped consumer on the Render thread:
+            // must NOT abort or pace-sleep when called off the async thread.
+            long startNs = System.nanoTime();
+            holder[0].accept("fallback-plugin");
+            long elapsedMs = (System.nanoTime() - startNs) / 1_000_000L;
+            assertEquals(1, calls.get());
+            assertTrue(elapsedMs < 1000L, "Render-thread fallback must never pace-sleep, took " + elapsedMs + "ms");
+        } finally {
+            JeiAsyncPacer.setWorldActiveSupplierForTest(null);
+            if (prevPaceCores == null) {
+                System.clearProperty("oalgocraft.jei.paceCores");
+            } else {
+                System.setProperty("oalgocraft.jei.paceCores", prevPaceCores);
+            }
+            if (prevPaceMs == null) {
+                System.clearProperty("oalgocraft.jei.paceMs");
+            } else {
+                System.setProperty("oalgocraft.jei.paceMs", prevPaceMs);
+            }
+        }
+    }
 }

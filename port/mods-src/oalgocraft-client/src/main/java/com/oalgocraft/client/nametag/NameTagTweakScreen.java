@@ -5,9 +5,21 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.AbstractSliderButton;
 import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
 
 public class NameTagTweakScreen extends Screen {
+    private static final Component[] THEME_TITLES;
+
+    static {
+        UiTheme[] themes = UiTheme.values();
+        THEME_TITLES = new Component[themes.length];
+        for (int i = 0; i < themes.length; i++) {
+            THEME_TITLES[i] = Component.literal("HUD & NameTag \u2014 " + themes[i].displayName);
+        }
+    }
+
     private final Screen parent;
     private Button themeBtn, colorBtn, pillToggle, voiceToggle, shadowToggle, menuToggle, selfNameToggle;
     private FloatSlider scaleSlider, plateOpacitySlider, bgSlider, voiceXSlider, pillYSlider;
@@ -36,28 +48,13 @@ public class NameTagTweakScreen extends Screen {
             NameTagTweakConfig.save();
         }).bounds(rightX, startY, colW, btnH).build());
 
-        this.scaleSlider = this.addRenderableWidget(new FloatSlider(leftX, startY + row, colW, btnH, "Scala", "x", 0.25f, 1.50f, NameTagTweakConfig.scale, v -> {
-            NameTagTweakConfig.scale = v;
-            NameTagTweakConfig.save();
-        }));
-        this.plateOpacitySlider = this.addRenderableWidget(new FloatSlider(rightX, startY + row, colW, btnH, "Opacit\u00e0 UI", "%", 30.0f, 100.0f, NameTagTweakConfig.plateOpacity * 100.0f, v -> {
-            NameTagTweakConfig.plateOpacity = v / 100.0f;
-            NameTagTweakConfig.save();
-        }));
+        this.scaleSlider = this.addRenderableWidget(new FloatSlider(leftX, startY + row, colW, btnH, "Scala", "x", 0.25f, 1.50f, NameTagTweakConfig.scale, v -> NameTagTweakConfig.scale = v));
+        this.plateOpacitySlider = this.addRenderableWidget(new FloatSlider(rightX, startY + row, colW, btnH, "Opacit\u00e0 UI", "%", 30.0f, 100.0f, NameTagTweakConfig.plateOpacity * 100.0f, v -> NameTagTweakConfig.plateOpacity = v / 100.0f));
 
-        this.voiceXSlider = this.addRenderableWidget(new FloatSlider(leftX, startY + row * 2, colW, btnH, "Icona Voce X", "", -4.0f, 18.0f, NameTagTweakConfig.voiceIconOffsetX, v -> {
-            NameTagTweakConfig.voiceIconOffsetX = v;
-            NameTagTweakConfig.save();
-        }));
-        this.pillYSlider = this.addRenderableWidget(new FloatSlider(rightX, startY + row * 2, colW, btnH, "Cornice Y", "", -8.0f, 8.0f, NameTagTweakConfig.pillOffsetY, v -> {
-            NameTagTweakConfig.pillOffsetY = v;
-            NameTagTweakConfig.save();
-        }));
+        this.voiceXSlider = this.addRenderableWidget(new FloatSlider(leftX, startY + row * 2, colW, btnH, "Icona Voce X", "", -4.0f, 18.0f, NameTagTweakConfig.voiceIconOffsetX, v -> NameTagTweakConfig.voiceIconOffsetX = v));
+        this.pillYSlider = this.addRenderableWidget(new FloatSlider(rightX, startY + row * 2, colW, btnH, "Cornice Y", "", -8.0f, 8.0f, NameTagTweakConfig.pillOffsetY, v -> NameTagTweakConfig.pillOffsetY = v));
 
-        this.bgSlider = this.addRenderableWidget(new FloatSlider(leftX, startY + row * 3, colW, btnH, "Sfondo Vanilla", "%", 0.0f, 100.0f, NameTagTweakConfig.backgroundOpacity * 100.0f, v -> {
-            NameTagTweakConfig.backgroundOpacity = v / 100.0f;
-            NameTagTweakConfig.save();
-        }));
+        this.bgSlider = this.addRenderableWidget(new FloatSlider(leftX, startY + row * 3, colW, btnH, "Sfondo Vanilla", "%", 0.0f, 100.0f, NameTagTweakConfig.backgroundOpacity * 100.0f, v -> NameTagTweakConfig.backgroundOpacity = v / 100.0f));
         this.pillToggle = this.addRenderableWidget(Button.builder(pillLabel(), b -> {
             NameTagTweakConfig.vrcPillStyle = !NameTagTweakConfig.vrcPillStyle;
             b.setMessage(pillLabel());
@@ -130,8 +127,7 @@ public class NameTagTweakScreen extends Screen {
         super.extractRenderState(graphics);
         UiTheme theme = NameTagTweakConfig.uiTheme;
         int cx = this.width / 2;
-        String titleText = "HUD & NameTag \u2014 " + theme.displayName;
-        graphics.centeredText(this.font, Component.literal(titleText), cx, 6, 0xFF000000 | theme.defaultTextRgb);
+        graphics.centeredText(this.font, THEME_TITLES[theme.ordinal()], cx, 6, 0xFF000000 | theme.defaultTextRgb);
         int boxW = 316, boxH = 54, bx = cx - boxW / 2, by = 18;
         VrcHudOverlay.drawThemedPanel(graphics, this.font, bx, by, boxW, boxH, theme, true);
         VrcHudOverlay.renderCenteredPreview(graphics, this.minecraft, this.font, cx, by + boxH / 2 + 2);
@@ -146,6 +142,7 @@ public class NameTagTweakScreen extends Screen {
         private final String label, suffix;
         private final float min, max;
         private final FloatConsumer onChange;
+        private boolean dirty;
         FloatSlider(int x, int y, int width, int height, String label, String suffix, float min, float max, float initial, FloatConsumer onChange) {
             super(x, y, width, height, Component.empty(), toNorm(initial, min, max));
             this.label = label; this.suffix = suffix; this.min = min; this.max = max; this.onChange = onChange;
@@ -153,12 +150,30 @@ public class NameTagTweakScreen extends Screen {
         }
         private static double toNorm(float val, float min, float max) { return Math.max(0.0, Math.min(1.0, (val - min) / (max - min))); }
         private float currentValue() { return (float) (this.min + this.value * (this.max - this.min)); }
-        void setRawValue(float raw) { this.value = toNorm(raw, this.min, this.max); updateMessage(); }
+        void setRawValue(float raw) { this.value = toNorm(raw, this.min, this.max); this.dirty = false; updateMessage(); }
         @Override protected void updateMessage() {
             float v = currentValue();
             String num = "%".equals(this.suffix) ? String.format(Locale.ROOT, "%.0f", v) : String.format(Locale.ROOT, "%.2f", v);
             this.setMessage(Component.literal(this.label + ": " + num + this.suffix));
         }
-        @Override protected void applyValue() { this.onChange.accept(currentValue()); }
+        @Override protected void applyValue() {
+            this.onChange.accept(currentValue());
+            this.dirty = true;
+        }
+        @Override public void onRelease(MouseButtonEvent event) {
+            super.onRelease(event);
+            if (this.dirty) {
+                this.dirty = false;
+                NameTagTweakConfig.save();
+            }
+        }
+        @Override public boolean keyPressed(KeyEvent event) {
+            boolean handled = super.keyPressed(event);
+            if (handled && this.dirty) {
+                this.dirty = false;
+                NameTagTweakConfig.save();
+            }
+            return handled;
+        }
     }
 }

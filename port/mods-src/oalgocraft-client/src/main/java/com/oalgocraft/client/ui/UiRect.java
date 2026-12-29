@@ -43,10 +43,16 @@ public record UiRect(int x, int y, int width, int height) {
     }
 
     public boolean intersectsWithPadding(UiRect other, int pad) {
+        if (this.isEmpty() || other.isEmpty()) {
+            return false;
+        }
         if (pad <= 0) {
             return this.intersects(other);
         }
-        return this.intersects(other.expanded(pad));
+        return this.x < other.right() + pad
+                && this.right() > other.x - pad
+                && this.y < other.bottom() + pad
+                && this.bottom() > other.y - pad;
     }
 
     public boolean contains(double px, double py) {

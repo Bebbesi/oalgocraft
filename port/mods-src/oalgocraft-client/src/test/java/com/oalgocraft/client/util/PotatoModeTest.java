@@ -146,4 +146,51 @@ final class PotatoModeTest {
         assertDoesNotThrow(() -> AdAstraTooltips.show(List.of(
                 net.minecraft.network.chat.Component.literal("only"))));
     }
+
+    @Test
+    void soundManagerMixinGuardsPotatoModeAndBalancesProfilerPopInFinally() throws Exception {
+        String classRes = "/com/oalgocraft/client/mixin/SoundManagerMixin.class";
+        byte[] bytes;
+        try (var in = getClass().getResourceAsStream(classRes)) {
+            assertNotNull(in, "Missing compiled SoundManagerMixin class");
+            bytes = in.readAllBytes();
+        }
+        var cm = java.lang.classfile.ClassFile.of().parse(bytes);
+        var prep = cm.methods().stream()
+                .filter(m -> m.methodName().stringValue().equals("oalgo$prepareWithDiskCache"))
+                .findFirst()
+                .orElseThrow();
+        var code = prep.code().orElseThrow();
+        var invokes = code.elementList().stream()
+                .filter(java.lang.classfile.instruction.InvokeInstruction.class::isInstance)
+                .map(java.lang.classfile.instruction.InvokeInstruction.class::cast)
+                .toList();
+        long pushCount = invokes.stream()
+                .filter(i -> i.owner().asInternalName().equals("net/minecraft/util/profiling/ProfilerFiller")
+                        && i.name().stringValue().equals("push"))
+                .count();
+        long popCount = invokes.stream()
+                .filter(i -> i.owner().asInternalName().equals("net/minecraft/util/profiling/ProfilerFiller")
+                        && i.name().stringValue().equals("pop"))
+                .count();
+        // Two pushes (packId + parse) with nested try/finally produce >= 4 pop sites (normal + catch/finally paths).
+        assertEquals(2L, pushCount, "Expected exactly 2 profiler.push sites in SoundManagerMixin");
+        assertTrue(popCount >= 4L, "Expected profiler.pop on both normal and finally paths, found " + popCount);
+
+        // Verify PotatoMode.isEnabled() is checked BEFORE PackFingerprint.forResourceManager so Potato Mode
+        // still strips eager sound preloads even if the disk cache kill-switch is set.
+        int potatoIdx = -1;
+        int fpIdx = -1;
+        for (int i = 0; i < invokes.size(); i++) {
+            String key = invokes.get(i).owner().asInternalName() + "." + invokes.get(i).name().stringValue();
+            if (potatoIdx < 0 && key.equals("com/oalgocraft/client/util/PotatoMode.isEnabled")) {
+                potatoIdx = i;
+            }
+            if (fpIdx < 0 && key.equals("com/oalgocraft/client/cache/PackFingerprint.forResourceManager")) {
+                fpIdx = i;
+            }
+        }
+        assertTrue(potatoIdx >= 0 && fpIdx > potatoIdx,
+                "SoundManagerMixin must check PotatoMode.isEnabled() before PackFingerprint.forResourceManager");
+    }
 }

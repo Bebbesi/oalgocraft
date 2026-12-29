@@ -22,15 +22,14 @@ import java.util.Optional;
  * <p>Uses zero hard dependency on JEI (cached {@link MethodHandle}s against {@code mezz.jei.common.Internal}).</p>
  */
 public final class TextInputFocusGuard {
-    private static boolean jeiLookupDone;
-    @Nullable
-    private static MethodHandle jeiGetOptionalRuntime;
-    @Nullable
-    private static MethodHandle jeiGetIngredientListOverlay;
-    @Nullable
-    private static MethodHandle jeiHasKeyboardFocus;
-    @Nullable
-    private static MethodHandle jeiSearchFieldGetter;
+    private record JeiHandles(
+            @Nullable MethodHandle getOptionalRuntime,
+            @Nullable MethodHandle getIngredientListOverlay,
+            @Nullable MethodHandle hasKeyboardFocus,
+            @Nullable MethodHandle searchFieldGetter) {}
+
+    private static final JeiHandles MISSING_JEI = new JeiHandles(null, null, null, null);
+    private static volatile JeiHandles jeiHandles;
 
     private TextInputFocusGuard() {
     }
@@ -66,25 +65,25 @@ public final class TextInputFocusGuard {
      */
     @Nullable
     public static EditBox getFocusedJeiSearchField() {
-        ensureJeiReflection();
-        if (jeiGetOptionalRuntime == null || jeiGetIngredientListOverlay == null || jeiHasKeyboardFocus == null) {
+        JeiHandles h = resolveJeiHandles();
+        if (h.getOptionalRuntime() == null || h.getIngredientListOverlay() == null || h.hasKeyboardFocus() == null) {
             return null;
         }
         try {
-            Object optObj = jeiGetOptionalRuntime.invokeExact();
+            Object optObj = h.getOptionalRuntime().invokeExact();
             if (!(optObj instanceof Optional<?> opt) || opt.isEmpty()) {
                 return null;
             }
             Object runtime = opt.get();
-            Object overlay = jeiGetIngredientListOverlay.invokeExact(runtime);
+            Object overlay = h.getIngredientListOverlay().invokeExact(runtime);
             if (overlay == null) {
                 return null;
             }
-            if (!(boolean) jeiHasKeyboardFocus.invokeExact(overlay)) {
+            if (!(boolean) h.hasKeyboardFocus().invokeExact(overlay)) {
                 return null;
             }
-            if (jeiSearchFieldGetter != null) {
-                Object fieldObj = jeiSearchFieldGetter.invokeExact(overlay);
+            if (h.searchFieldGetter() != null) {
+                Object fieldObj = h.searchFieldGetter().invokeExact(overlay);
                 if (fieldObj instanceof EditBox editBox) {
                     return editBox;
                 }
@@ -140,33 +139,34 @@ public final class TextInputFocusGuard {
         return isTypingKey(event) && isTextInputFocused(screen);
     }
 
-    private static void ensureJeiReflection() {
-        if (jeiLookupDone) {
-            return;
+    private static JeiHandles resolveJeiHandles() {
+        JeiHandles cached = jeiHandles;
+        if (cached != null) {
+            return cached;
         }
-        jeiLookupDone = true;
+        JeiHandles resolved;
         try {
             MethodHandles.Lookup publicLookup = MethodHandles.publicLookup();
             MethodHandles.Lookup lookup = MethodHandles.lookup();
             Class<?> internalCls = Class.forName("mezz.jei.common.Internal");
-            jeiGetOptionalRuntime = publicLookup.unreflect(internalCls.getMethod("getOptionalJeiRuntime"))
+            MethodHandle getOpt = publicLookup.unreflect(internalCls.getMethod("getOptionalJeiRuntime"))
                     .asType(MethodType.methodType(Object.class));
             Class<?> runtimeCls = Class.forName("mezz.jei.api.runtime.IJeiRuntime");
-            jeiGetIngredientListOverlay = publicLookup.unreflect(runtimeCls.getMethod("getIngredientListOverlay"))
+            MethodHandle getOverlay = publicLookup.unreflect(runtimeCls.getMethod("getIngredientListOverlay"))
                     .asType(MethodType.methodType(Object.class, Object.class));
             Class<?> overlayCls = Class.forName("mezz.jei.gui.overlay.IngredientListOverlay");
-            jeiHasKeyboardFocus = publicLookup.unreflect(overlayCls.getMethod("hasKeyboardFocus"))
+            MethodHandle hasFocus = publicLookup.unreflect(overlayCls.getMethod("hasKeyboardFocus"))
                     .asType(MethodType.methodType(boolean.class, Object.class));
             Field sf = overlayCls.getDeclaredField("searchField");
             sf.setAccessible(true);
-            jeiSearchFieldGetter = lookup.unreflectGetter(sf)
+            MethodHandle searchGetter = lookup.unreflectGetter(sf)
                     .asType(MethodType.methodType(Object.class, Object.class));
+            resolved = new JeiHandles(getOpt, getOverlay, hasFocus, searchGetter);
         } catch (Throwable ignored) {
             // JEI not installed or API differs.
-            jeiGetOptionalRuntime = null;
-            jeiGetIngredientListOverlay = null;
-            jeiHasKeyboardFocus = null;
-            jeiSearchFieldGetter = null;
+            resolved = MISSING_JEI;
         }
+        jeiHandles = resolved;
+        return resolved;
     }
 }

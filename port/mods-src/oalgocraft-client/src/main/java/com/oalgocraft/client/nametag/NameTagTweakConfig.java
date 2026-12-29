@@ -1,17 +1,23 @@
 package com.oalgocraft.client.nametag;
 
+import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.Locale;
 import java.util.Properties;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.neoforged.fml.loading.FMLPaths;
 
 public final class NameTagTweakConfig {
     private static final String FILE_NAME = "oalgo-nametag-tweak.properties";
-    private static final long RELOAD_CHECK_MS = 2000L;
+    private static final long RELOAD_CHECK_NS = 2_000_000_000L;
+    private static final Object FILE_LOCK = new Object();
+    private static final AtomicBoolean RELOAD_IN_FLIGHT = new AtomicBoolean(false);
 
     public static volatile float scale = 0.62f;
     public static volatile float backgroundOpacity = 0.0f;
@@ -28,40 +34,61 @@ public final class NameTagTweakConfig {
 
     private static volatile Path testConfigDirOverride = null;
     private static volatile Path cachedConfigPath = null;
-    private static volatile long lastCheckMs = 0L;
+    private static volatile long lastCheckNs = 0L;
     private static volatile long lastModifiedMs = -1L;
 
     private NameTagTweakConfig() {}
 
     static void setConfigDirForTest(Path dir) {
         testConfigDirOverride = dir;
-        lastCheckMs = 0L;
+        lastCheckNs = 0L;
         lastModifiedMs = -1L;
     }
 
     public static void load() {
         Path path = configPath();
         if (path == null) return;
-        try {
-            if (!Files.isRegularFile(path)) {
-                save();
-                return;
-            }
-            readFile(path);
-        } catch (IOException ignored) {}
+        synchronized (FILE_LOCK) {
+            try {
+                if (!Files.isRegularFile(path)) {
+                    save();
+                    return;
+                }
+                readFile(path);
+            } catch (IOException ignored) {}
+        }
     }
 
     public static void maybeReload() {
-        long now = System.currentTimeMillis();
-        if (now - lastCheckMs < RELOAD_CHECK_MS) return;
-        lastCheckMs = now;
+        long now = System.nanoTime();
+        long prev = lastCheckNs;
+        if (prev != 0L && now - prev < RELOAD_CHECK_NS) return;
+        lastCheckNs = now;
         Path path = configPath();
         if (path == null) return;
-        try {
-            if (!Files.isRegularFile(path)) return;
-            long mod = Files.getLastModifiedTime(path).toMillis();
-            if (mod != lastModifiedMs) readFile(path);
-        } catch (IOException ignored) {}
+        if (testConfigDirOverride != null) {
+            checkAndReloadFromDisk(path);
+            return;
+        }
+        if (RELOAD_IN_FLIGHT.compareAndSet(false, true)) {
+            CompletableFuture.runAsync(() -> {
+                try {
+                    checkAndReloadFromDisk(path);
+                } finally {
+                    RELOAD_IN_FLIGHT.set(false);
+                }
+            });
+        }
+    }
+
+    private static void checkAndReloadFromDisk(Path path) {
+        synchronized (FILE_LOCK) {
+            try {
+                if (!Files.isRegularFile(path)) return;
+                long mod = Files.getLastModifiedTime(path).toMillis();
+                if (mod != lastModifiedMs) readFile(path);
+            } catch (IOException ignored) {}
+        }
     }
 
     public static int effectiveTextRgb() {
@@ -106,29 +133,49 @@ public final class NameTagTweakConfig {
     public static void save() {
         Path path = configPath();
         if (path == null) return;
-        try {
-            Files.createDirectories(path.getParent());
-            String content = String.join("\n",
-                "# Configurazione locale OalgoCraft HUD & NameTag Themes",
-                "# Modificabile dal menu ESC -> Opzioni -> icona sotto Distant Horizons!",
-                "uiTheme=" + uiTheme.key,
-                "textColor=" + textColor.key,
-                "plateOpacity=" + fmt(plateOpacity),
-                "scale=" + fmt(scale),
-                "backgroundOpacity=" + fmt(backgroundOpacity),
-                "dropShadow=" + dropShadow,
-                "vrcPillStyle=" + vrcPillStyle,
-                "vrcVoiceIcon=" + vrcVoiceIcon,
-                "voiceIconOffsetX=" + fmt(voiceIconOffsetX),
-                "pillOffsetY=" + fmt(pillOffsetY),
-                "showInMenu=" + showInMenu,
-                "showSelfNameTag=" + showSelfNameTag,
-                ""
-            );
-            Files.writeString(path, content, StandardCharsets.UTF_8);
-            lastModifiedMs = Files.getLastModifiedTime(path).toMillis();
-            lastCheckMs = System.currentTimeMillis();
-        } catch (IOException ignored) {}
+        synchronized (FILE_LOCK) {
+            Path tmp = null;
+            try {
+                Path parent = path.getParent();
+                if (parent != null) {
+                    Files.createDirectories(parent);
+                }
+                String content = String.join("\n",
+                    "# Configurazione locale OalgoCraft HUD & NameTag Themes",
+                    "# Modificabile dal menu ESC -> Opzioni -> icona sotto Distant Horizons!",
+                    "uiTheme=" + uiTheme.key,
+                    "textColor=" + textColor.key,
+                    "plateOpacity=" + fmt(plateOpacity),
+                    "scale=" + fmt(scale),
+                    "backgroundOpacity=" + fmt(backgroundOpacity),
+                    "dropShadow=" + dropShadow,
+                    "vrcPillStyle=" + vrcPillStyle,
+                    "vrcVoiceIcon=" + vrcVoiceIcon,
+                    "voiceIconOffsetX=" + fmt(voiceIconOffsetX),
+                    "pillOffsetY=" + fmt(pillOffsetY),
+                    "showInMenu=" + showInMenu,
+                    "showSelfNameTag=" + showSelfNameTag,
+                    ""
+                );
+                tmp = path.resolveSibling(FILE_NAME + ".tmp." + ProcessHandle.current().pid() + "." + Thread.currentThread().threadId());
+                Files.writeString(tmp, content, StandardCharsets.UTF_8);
+                try {
+                    Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+                } catch (AtomicMoveNotSupportedException ignored) {
+                    Files.move(tmp, path, StandardCopyOption.REPLACE_EXISTING);
+                }
+                tmp = null;
+                lastModifiedMs = Files.getLastModifiedTime(path).toMillis();
+                lastCheckNs = System.nanoTime();
+            } catch (IOException ignored) {
+            } finally {
+                if (tmp != null) {
+                    try {
+                        Files.deleteIfExists(tmp);
+                    } catch (IOException ignored) {}
+                }
+            }
+        }
     }
 
     private static String fmt(float v) { return String.format(Locale.ROOT, "%.2f", v); }
@@ -153,7 +200,7 @@ public final class NameTagTweakConfig {
 
     private static void readFile(Path path) throws IOException {
         Properties props = new Properties();
-        try (InputStream in = Files.newInputStream(path)) { props.load(in); }
+        try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) { props.load(reader); }
         uiTheme = UiTheme.fromKey(props.getProperty("uiTheme"));
         textColor = TextColorPreset.fromKey(props.getProperty("textColor"));
         plateOpacity = clampFloat(props.getProperty("plateOpacity"), 1.0f, 0.30f, 1.00f);
@@ -167,7 +214,7 @@ public final class NameTagTweakConfig {
         showInMenu = parseBool(props.getProperty("showInMenu"), true);
         showSelfNameTag = parseBool(props.getProperty("showSelfNameTag"), true);
         lastModifiedMs = Files.getLastModifiedTime(path).toMillis();
-        lastCheckMs = System.currentTimeMillis();
+        lastCheckNs = System.nanoTime();
     }
 
     private static boolean parseBool(String raw, boolean fallback) {

@@ -1,23 +1,44 @@
 package com.oalgocraft.client.nametag;
 
+import java.lang.ref.WeakReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.network.chat.Component;
 import net.minecraft.world.scores.DisplaySlot;
 import net.minecraft.world.scores.Objective;
 import net.minecraft.world.scores.ReadOnlyScoreInfo;
 import net.minecraft.world.scores.Scoreboard;
 
 public final class VrcHudOverlay {
+    private static WeakReference<Component> lastDisplayNameCompRef;
+    private static String lastDisplayNameStr;
+    private static int lastHealthRounded = Integer.MIN_VALUE;
+    private static String lastHealthText = "20 HEALTH";
+    private static int lastScoreValue = Integer.MIN_VALUE;
+    private static WeakReference<Component> lastScoreLabelCompRef;
+    private static String lastScoreText;
+
     private VrcHudOverlay() {}
 
     public static String resolvePlayerName(Minecraft mc) {
         if (mc != null) {
             if (mc.player != null) {
-                String disp = mc.player.getDisplayName().getString();
-                if (disp != null && !disp.isBlank()) return disp;
+                Component dispComp = mc.player.getDisplayName();
+                if (dispComp != null) {
+                    Component cached = lastDisplayNameCompRef != null ? lastDisplayNameCompRef.get() : null;
+                    if (cached == dispComp && lastDisplayNameStr != null) {
+                        return lastDisplayNameStr;
+                    }
+                    String disp = dispComp.getString();
+                    if (disp != null && !disp.isBlank()) {
+                        lastDisplayNameCompRef = new WeakReference<>(dispComp);
+                        lastDisplayNameStr = disp;
+                        return disp;
+                    }
+                }
             }
             if (mc.getUser() != null && mc.getUser().getName() != null && !mc.getUser().getName().isBlank()) {
                 return mc.getUser().getName();
@@ -35,12 +56,29 @@ public final class VrcHudOverlay {
                 if (obj != null) {
                     ReadOnlyScoreInfo info = board.getPlayerScoreInfo(player, obj);
                     if (info != null) {
-                        String label = obj.getDisplayName().getString();
-                        if (label != null && !label.isBlank()) return info.value() + " " + label;
+                        int score = info.value();
+                        Component labelComp = obj.getDisplayName();
+                        Component cachedLabel = lastScoreLabelCompRef != null ? lastScoreLabelCompRef.get() : null;
+                        if (score == lastScoreValue && labelComp == cachedLabel && lastScoreText != null) {
+                            return lastScoreText;
+                        }
+                        String label = labelComp.getString();
+                        if (label != null && !label.isBlank()) {
+                            String formatted = score + " " + label;
+                            lastScoreValue = score;
+                            lastScoreLabelCompRef = new WeakReference<>(labelComp);
+                            lastScoreText = formatted;
+                            return formatted;
+                        }
                     }
                 }
             }
-            return Math.round(player.getHealth()) + " HEALTH";
+            int hp = Math.round(player.getHealth());
+            if (hp != lastHealthRounded) {
+                lastHealthRounded = hp;
+                lastHealthText = hp + " HEALTH";
+            }
+            return lastHealthText;
         }
         return "20 HEALTH";
     }
