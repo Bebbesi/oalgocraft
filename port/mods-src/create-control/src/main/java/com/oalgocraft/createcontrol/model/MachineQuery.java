@@ -28,6 +28,8 @@ public record MachineQuery(String search, List<Identifier> nameMatches, Optional
 
     public MachineQuery {
         search = search.strip().toLowerCase(Locale.ROOT);
+        // Some letters become two in lower case.
+        search = search.length() > MAX_SEARCH ? search.substring(0, MAX_SEARCH) : search;
         nameMatches = List.copyOf(nameMatches);
         offset = Math.max(0, offset);
         limit = Math.clamp(limit, 1, MAX_LIMIT);

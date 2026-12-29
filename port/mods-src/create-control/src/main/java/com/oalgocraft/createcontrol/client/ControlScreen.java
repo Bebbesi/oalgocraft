@@ -129,7 +129,7 @@ final class ControlScreen extends Screen {
                         }));
 
         this.listTop = this.top + 72;
-        this.listBottom = this.listTop + Math.max(1, (this.bottom - 32 - this.listTop) / ROW) * ROW;
+        this.listBottom = this.listTop + Math.clamp((this.bottom - 32 - this.listTop) / ROW, 1, MachineQuery.MAX_LIMIT) * ROW;
         this.layoutColumns();
 
         int y = this.bottom - 26;
@@ -181,9 +181,8 @@ final class ControlScreen extends Screen {
     void update(MachinePagePayload next) {
         boolean adminChanged = next.admin() != this.page.admin();
         this.page = next;
-        if (!this.draggingScrollbar) {
-            this.offset = next.offset();
-        }
+        // Not next.offset(): that answers an older question when the player scrolls faster than the server replies.
+        this.offset = Math.min(this.offset, this.maxOffset());
         next.rows().forEach(row -> this.selected.computeIfPresent(row.id(), (id, old) -> row));
         next.notice().ifPresent(text -> {
             this.notice = text;

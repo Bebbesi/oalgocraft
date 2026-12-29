@@ -51,6 +51,17 @@ final class MachineScanner {
         return blockEntity instanceof SmartBlockEntity;
     }
 
+    /** Machines on a ship are shown where the ship is. */
+    private static BlockPos worldPosition(ServerLevel level, BlockPos pos) {
+        return VoidRescue.SABLE ? SableMachines.worldPosition(level, pos) : pos;
+    }
+
+    /** Nobody is looking: old ids must not work any more. */
+    void clear() {
+        this.ids = new HashMap<>();
+        this.targets = Map.of();
+    }
+
     MachineTarget target(int id) {
         return this.targets.get(id);
     }
@@ -143,7 +154,7 @@ final class MachineScanner {
             BlockPos pos = machine.getBlockPos().immutable();
             this.entries.add(new MachineEntry(this.id(new MachineTarget.OfBlock(level.dimension(), pos, block)), category,
                     BuiltInRegistries.BLOCK.getKey(block), block.getName(), MachineOwners.ownerOf(machine), level.dimension().identifier(),
-                    Optional.of(pos), MachineScanner.this.sampler.microsPerTick(machine) + extraMicros, rpm, stress));
+                    Optional.of(worldPosition(level, pos)), MachineScanner.this.sampler.microsPerTick(machine) + extraMicros, rpm, stress));
         }
 
         private void addContraption(ServerLevel level, AbstractContraptionEntity contraption) {
@@ -156,7 +167,7 @@ final class MachineScanner {
             }
             this.entries.add(new MachineEntry(this.id(new MachineTarget.OfContraption(level.dimension(), contraption.getUUID())),
                     MachineCategory.CONTRAPTION, icon, contraption.getName(), MachineOwners.ownerOf(contraption),
-                    level.dimension().identifier(), Optional.of(contraption.blockPosition()),
+                    level.dimension().identifier(), Optional.of(worldPosition(level, contraption.blockPosition())),
                     MachineScanner.this.sampler.microsPerTick(contraption), 0, 0));
         }
 

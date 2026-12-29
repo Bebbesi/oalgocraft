@@ -1,14 +1,12 @@
 package com.oalgocraft.createcontrol.server;
 
+import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.oalgocraft.createcontrol.ControlConfig;
 import com.oalgocraft.createcontrol.CreateControl;
 import com.oalgocraft.createcontrol.model.MachineEntry;
 import com.oalgocraft.createcontrol.model.MachineQuery;
 import com.oalgocraft.createcontrol.net.ActionPayload;
 import com.oalgocraft.createcontrol.net.MachinePagePayload;
-import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
-import it.unimi.dsi.fastutil.objects.Reference2LongMap;
-import it.unimi.dsi.fastutil.objects.Reference2LongOpenHashMap;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -20,13 +18,11 @@ import net.minecraft.commands.Commands;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Entity;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityJoinLevelEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -36,7 +32,6 @@ public final class ControlServer {
     private static final MachineScanner SCANNER = new MachineScanner(SAMPLER);
     /** Open screens by player name. */
     private static final Map<String, Viewer> VIEWERS = new HashMap<>();
-    private static final Reference2LongMap<Entity> CONTRAPTION_STARTS = new Reference2LongOpenHashMap<>();
 
     private static List<MachineEntry> machines = List.of();
     private static float totalMicros;
@@ -59,7 +54,7 @@ public final class ControlServer {
         event.getDispatcher().register(Commands.literal("control_create").executes(context -> open(context.getSource())));
     }
 
-    private static int open(CommandSourceStack source) throws com.mojang.brigadier.exceptions.CommandSyntaxException {
+    private static int open(CommandSourceStack source) throws CommandSyntaxException {
         ServerPlayer player = source.getPlayerOrException();
         if (!player.connection.hasChannel(MachinePagePayload.TYPE)) {
             source.sendFailure(Component.literal("Create Control is not installed on your client. Update the modpack."));
@@ -177,23 +172,6 @@ public final class ControlServer {
     }
 
     @SubscribeEvent
-    public static void onEntityTickStart(EntityTickEvent.Pre event) {
-        if (SAMPLER.isActive() && event.getEntity() instanceof AbstractContraptionEntity contraption) {
-            long start = SAMPLER.begin();
-            if (start != 0) {
-                CONTRAPTION_STARTS.put(contraption, start);
-            }
-        }
-    }
-
-    @SubscribeEvent
-    public static void onEntityTickEnd(EntityTickEvent.Post event) {
-        if (SAMPLER.isActive() && event.getEntity() instanceof AbstractContraptionEntity contraption && !contraption.level().isClientSide()) {
-            SAMPLER.end(contraption, CONTRAPTION_STARTS.removeLong(contraption));
-        }
-    }
-
-    @SubscribeEvent
     public static void onEntityJoin(EntityJoinLevelEvent event) {
         if (!event.getLevel().isClientSide() && MachineActions.isSuppressed(event.getEntity())) {
             event.setCanceled(true);
@@ -220,7 +198,7 @@ public final class ControlServer {
 
     private static void stop() {
         SAMPLER.stop();
-        CONTRAPTION_STARTS.clear();
+        SCANNER.clear();
         machines = List.of();
         totalMicros = 0;
     }

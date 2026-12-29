@@ -19,7 +19,9 @@ import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
+import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
+import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.ServerTickEvent;
 
@@ -34,7 +36,7 @@ public final class VoidRescue {
     private static final int BURIED_TICKS = 20;
     /** Rescued players by name. */
     private static final Map<String, Protection> PROTECTED = new HashMap<>();
-    private static final boolean SABLE = ModList.get().isLoaded("sable");
+    static final boolean SABLE = ModList.get().isLoaded("sable");
 
     private VoidRescue() {
     }
@@ -54,30 +56,36 @@ public final class VoidRescue {
             return;
         }
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+            if (SABLE && SableMachines.isMoving(player)) {
+                continue;
+            }
             // A player in a seat of a ship can have the coordinates of the place where Sable stores the ship's blocks.
+            if (SABLE) {
+                SableMachines.remember(player);
+            }
             Vec3 feet = SABLE ? SableMachines.worldPosition(player) : player.position();
-            if (feet.y < player.level().getMinY() && player.isAlive() && !player.isSpectator() && hasBedrockFloor(player.level(), feet)) {
+            if (feet.y < player.level().getMinY() && ControlConfig.rescueHeight() > player.level().getMinY() && player.isAlive()
+                    && !player.isSpectator() && hasBedrockFloor(player.level(), feet)) {
                 rescue(player, feet);
             }
         }
     }
 
     private static void rescue(ServerPlayer player, Vec3 feet) {
-        double lift = ControlConfig.rescueHeight() - feet.y;
-        if (!(SABLE && SableMachines.lift(player, lift)) && !liftContraption(player, lift)) {
+        int height = ControlConfig.rescueHeight();
+        if (!(SABLE && SableMachines.lift(player, height)) && !liftContraption(player, height - feet.y)) {
             return;
         }
-        protect(player);
-        player.sendSystemMessage(Component.translatableWithFallback("create_control.rescued",
-                "You fell below the bedrock: you and your machine are back at Y %s.", ControlConfig.rescueHeight()));
         CreateControl.LOGGER.info("{} fell below the bedrock on a machine at {} {} {} in {}: both moved to Y {}", player.getGameProfile().name(),
-                (int) feet.x, (int) feet.y, (int) feet.z, player.level().dimension().identifier(), ControlConfig.rescueHeight());
+                (int) feet.x, (int) feet.y, (int) feet.z, player.level().dimension().identifier(), height);
     }
 
-    /** Everybody who was moved, not only the player who fell first. */
-    static void protect(ServerPlayer player) {
+    /** For everybody who was moved, not only the player who fell first. */
+    static void welcomeBack(ServerPlayer player) {
         player.resetFallDistance();
         PROTECTED.put(player.getGameProfile().name(), new Protection());
+        player.sendSystemMessage(Component.translatableWithFallback("create_control.rescued",
+                "You fell below the bedrock: you and your machine are back at Y %s.", ControlConfig.rescueHeight()));
     }
 
     @SubscribeEvent
@@ -95,7 +103,7 @@ public final class VoidRescue {
                 return true;
             }
             BlockPos eyes = BlockPos.containing(player.getEyePosition());
-            protection.buried = player.level().getBlockState(eyes).isSuffocating(player.level(), eyes) ? protection.buried + 1 : 0;
+            protection.buried = !player.isSpectator() && player.level().getBlockState(eyes).isSuffocating(player.level(), eyes) ? protection.buried + 1 : 0;
             if (protection.buried >= BURIED_TICKS) {
                 protection.buried = 0;
                 player.stopRiding();
@@ -105,9 +113,34 @@ public final class VoidRescue {
         });
     }
 
+    /** A player who dies or leaves must not pull the old ship along later. */
+    @SubscribeEvent
+    public static void onDeath(LivingDeathEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            forget(player);
+        }
+    }
+
+    @SubscribeEvent
+    public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
+        if (event.getEntity() instanceof ServerPlayer player) {
+            forget(player);
+        }
+    }
+
+    private static void forget(ServerPlayer player) {
+        PROTECTED.remove(player.getGameProfile().name());
+        if (SABLE) {
+            SableMachines.forget(player);
+        }
+    }
+
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         PROTECTED.clear();
+        if (SABLE) {
+            SableMachines.clear();
+        }
     }
 
     /** Create's own contraptions, for example on a minecart. A bearing or pulley holds its contraption, so those stay. */
@@ -120,7 +153,13 @@ public final class VoidRescue {
             root.teleportTo(root.getX(), root.getY() + lift, root.getZ());
             if (!riding) {
                 player.teleportTo(player.getX(), player.getY() + lift, player.getZ());
+                welcomeBack(player);
             }
+            root.getIndirectPassengers().forEach(passenger -> {
+                if (passenger instanceof ServerPlayer other) {
+                    welcomeBack(other);
+                }
+            });
             return true;
         }
         return false;

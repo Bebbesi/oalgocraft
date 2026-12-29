@@ -20,12 +20,18 @@ import net.minecraft.resources.Identifier;
  */
 public record MachineEntry(int id, MachineCategory category, Identifier block, Component name, String owner, Identifier dimension,
                            Optional<BlockPos> pos, float micros, float rpm, float stress) {
+    private static final int MAX_OWNER = 64;
     public static final StreamCodec<RegistryFriendlyByteBuf, MachineEntry> STREAM_CODEC =
             StreamCodec.ofMember(MachineEntry::write, MachineEntry::read);
 
+    public MachineEntry {
+        // Fake players of other mods can have any name, and one that is too long would disconnect the viewer.
+        owner = owner.length() > MAX_OWNER ? owner.substring(0, MAX_OWNER) : owner;
+    }
+
     private static MachineEntry read(RegistryFriendlyByteBuf buf) {
         return new MachineEntry(buf.readVarInt(), buf.readEnum(MachineCategory.class), buf.readIdentifier(),
-                ComponentSerialization.STREAM_CODEC.decode(buf), buf.readUtf(64), buf.readIdentifier(),
+                ComponentSerialization.STREAM_CODEC.decode(buf), buf.readUtf(MAX_OWNER), buf.readIdentifier(),
                 buf.readBoolean() ? Optional.of(buf.readBlockPos()) : Optional.empty(), buf.readFloat(), buf.readFloat(), buf.readFloat());
     }
 
@@ -34,7 +40,7 @@ public record MachineEntry(int id, MachineCategory category, Identifier block, C
         buf.writeEnum(this.category);
         buf.writeIdentifier(this.block);
         ComponentSerialization.STREAM_CODEC.encode(buf, this.name);
-        buf.writeUtf(this.owner, 64);
+        buf.writeUtf(this.owner, MAX_OWNER);
         buf.writeIdentifier(this.dimension);
         buf.writeBoolean(this.pos.isPresent());
         this.pos.ifPresent(buf::writeBlockPos);

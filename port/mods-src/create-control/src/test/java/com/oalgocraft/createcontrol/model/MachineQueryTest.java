@@ -78,6 +78,16 @@ class MachineQueryTest {
     }
 
     @Test
+    void searchStaysWithinTheLimitInLowerCase() {
+        assertEquals(MachineQuery.MAX_SEARCH, query("\u0130".repeat(MachineQuery.MAX_SEARCH), MachineSort.COST, true, 0, 10).search().length());
+    }
+
+    @Test
+    void overlongOwnerIsCut() {
+        assertEquals(64, entry(9, MachineCategory.MACHINE, "press", "Press", "x".repeat(200), 1, 1).owner().length());
+    }
+
+    @Test
     void categoryFollowsStress() {
         assertEquals(MachineCategory.GENERATOR, MachineCategory.ofKinetic(0, 16));
         assertEquals(MachineCategory.MACHINE, MachineCategory.ofKinetic(8, 0));

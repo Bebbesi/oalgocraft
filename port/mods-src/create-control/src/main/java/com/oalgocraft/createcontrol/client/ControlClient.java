@@ -1,7 +1,12 @@
 package com.oalgocraft.createcontrol.client;
 
+import com.oalgocraft.createcontrol.net.ActionPayload;
 import com.oalgocraft.createcontrol.net.MachinePagePayload;
+import java.util.List;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.ConfirmScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 import org.jetbrains.annotations.Nullable;
 
 public final class ControlClient {
@@ -17,7 +22,14 @@ public final class ControlClient {
             current = new ControlScreen(page);
             Minecraft.getInstance().gui.setScreen(current);
         } else if (current != null) {
-            current.update(page);
+            Screen shown = Minecraft.getInstance().gui.screen();
+            if (shown == current || shown instanceof ConfirmScreen) {
+                current.update(page);
+            } else {
+                // Something else, such as the death screen, took the place of the confirmation.
+                current = null;
+                ClientPacketDistributor.sendToServer(new ActionPayload(ActionPayload.Action.CLOSE, List.of(), false));
+            }
         }
     }
 }

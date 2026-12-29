@@ -4,6 +4,7 @@
   "package": "com.oalgocraft.createcontrol.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": [
+    "AbstractContraptionEntityMixin",
     "AdvancementBehaviourAccessor",
     "BoundTickingBlockEntityMixin",
     "ControlledContraptionEntityAccessor",

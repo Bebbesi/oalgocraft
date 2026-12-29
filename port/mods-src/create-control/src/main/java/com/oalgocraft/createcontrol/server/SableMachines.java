@@ -6,10 +6,14 @@ import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.system.SubLevelPhysicsSystem;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import net.minecraft.core.BlockPos;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
 import org.joml.Vector3d;
 
@@ -18,7 +22,12 @@ final class SableMachines {
     /** Sable carries the players on a ship along, but over the network this takes a moment. */
     private static final int CHECK_AFTER_TICKS = 10;
     private static final double LEFT_BEHIND = 8;
+    private static final double ON_BOARD = 8;
+    /** A ship that hits something on its way down can be thrown off, and then the player falls next to it. */
+    private static final int REMEMBER_TICKS = 15 * 20;
     private static final List<Passenger> PASSENGERS = new ArrayList<>();
+    /** The last ship of every player, by player name. */
+    private static final Map<String, LastShip> LAST_SHIPS = new HashMap<>();
 
     private SableMachines() {
     }
@@ -30,41 +39,112 @@ final class SableMachines {
         private final Vec3 onShip;
         private int ticks = CHECK_AFTER_TICKS;
 
-        private Passenger(ServerPlayer player, ServerSubLevel ship) {
+        private Passenger(ServerPlayer player, ServerSubLevel ship, Vec3 onShip) {
             this.player = player;
             this.ship = ship;
-            this.onShip = ship.logicalPose().transformPositionInverse(worldPosition(player));
+            this.onShip = onShip;
         }
+    }
+
+    private record LastShip(ServerSubLevel ship, Vec3 onShip, int tick) {
+    }
+
+    /** Call every tick for every player. */
+    static void remember(ServerPlayer player) {
+        ServerSubLevel ship = shipOf(player);
+        String name = player.getGameProfile().name();
+        int now = player.level().getServer().getTickCount();
+        if (ship != null) {
+            LAST_SHIPS.put(name, new LastShip(ship, placeOnShip(player, ship), now));
+        } else if (LAST_SHIPS.containsKey(name) && now - LAST_SHIPS.get(name).tick > REMEMBER_TICKS) {
+            LAST_SHIPS.remove(name);
+        }
+    }
+
+    static void forget(ServerPlayer player) {
+        LAST_SHIPS.remove(player.getGameProfile().name());
+    }
+
+    private static Vec3 placeOnShip(ServerPlayer player, ServerSubLevel ship) {
+        return ship.logicalPose().transformPositionInverse(worldPosition(player));
     }
 
     static Vec3 worldPosition(ServerPlayer player) {
         return Sable.HELPER.projectOutOfSubLevel(player.level(), player.position());
     }
 
-    /** Moves the ship the player is on, everything connected to it and everybody on board. */
-    static boolean lift(ServerPlayer player, double lift) {
-        ServerSubLevel ship = shipOf(player);
+    /** True from the moment a player's ship is moved until they are checked: their position still is the old one. */
+    static boolean isMoving(ServerPlayer player) {
+        return PASSENGERS.stream().anyMatch(passenger -> passenger.player == player);
+    }
+
+    static void clear() {
+        PASSENGERS.clear();
+        LAST_SHIPS.clear();
+    }
+
+    /** Where a block is in the world. Sable keeps the blocks of ships in a far away corner of the level. */
+    static BlockPos worldPosition(Level level, BlockPos pos) {
+        Vec3 center = Vec3.atCenterOf(pos);
+        Vec3 world = Sable.HELPER.projectOutOfSubLevel(level, center);
+        return world.equals(center) ? pos : BlockPos.containing(world);
+    }
+
+    /**
+     * Moves the ship the player is on, everything connected to it and everybody on board, so that the player stands at
+     * the given height. When ship and player got separated on the way down, it brings them together again.
+     */
+    static boolean lift(ServerPlayer player, double height) {
         SubLevelPhysicsSystem physics = SubLevelPhysicsSystem.get(player.level());
-        if (ship == null || physics == null) {
+        ServerSubLevel ship = shipOf(player);
+        boolean aboard = ship != null;
+        Vec3 onShip;
+        if (aboard) {
+            onShip = placeOnShip(player, ship);
+        } else {
+            LastShip last = LAST_SHIPS.get(player.getGameProfile().name());
+            if (last == null || last.ship.isRemoved() || last.ship.getLevel() != player.level()) {
+                return false;
+            }
+            ship = last.ship;
+            onShip = last.onShip;
+        }
+        if (physics == null) {
             return false;
         }
         // Propellers, wheels and trailers can be ships of their own, held by a joint.
         Set<SubLevel> ships = new LinkedHashSet<>(SubLevelHelper.getConnectedChain(ship));
         ships.add(ship);
+        List<Passenger> passengers = new ArrayList<>();
         for (ServerPlayer other : player.level().players()) {
             ServerSubLevel otherShip = shipOf(other);
             if (otherShip != null && ships.contains(otherShip)) {
-                PASSENGERS.removeIf(passenger -> passenger.player == other);
-                PASSENGERS.add(new Passenger(other, otherShip));
-                VoidRescue.protect(other);
+                passengers.add(new Passenger(other, otherShip, placeOnShip(other, otherShip)));
             }
         }
+        if (!aboard) {
+            if (!passengers.isEmpty()) {
+                // The player left a ship that others are still flying: do not take it away from them.
+                return false;
+            }
+            passengers.add(new Passenger(player, ship, onShip));
+        }
+
+        Vec3 feet = worldPosition(player);
+        Vec3 target = new Vec3(feet.x, height, feet.z);
+        Vec3 move = target.subtract(ship.logicalPose().transformPosition(onShip));
         for (SubLevel part : ships) {
             if (part instanceof ServerSubLevel body && !body.isRemoved()) {
                 physics.getPipeline().resetVelocity(body);
-                physics.getPipeline().teleport(body, new Vector3d(body.logicalPose().position()).add(0, lift, 0), body.logicalPose().orientation());
+                physics.getPipeline().teleport(body, new Vector3d(body.logicalPose().position()).add(move.x, move.y, move.z),
+                        body.logicalPose().orientation());
             }
         }
+        if (!aboard) {
+            player.teleportTo(target.x, target.y + 0.1, target.z);
+        }
+        PASSENGERS.addAll(passengers);
+        passengers.forEach(passenger -> VoidRescue.welcomeBack(passenger.player));
         return true;
     }
 
@@ -75,7 +155,7 @@ final class SableMachines {
                 return false;
             }
             ServerPlayer player = passenger.player;
-            if (!player.hasDisconnected() && player.isAlive() && !passenger.ship.isRemoved()) {
+            if (!player.hasDisconnected() && player.isAlive() && !passenger.ship.isRemoved() && player.level() == passenger.ship.getLevel()) {
                 Vec3 place = passenger.ship.logicalPose().transformPosition(passenger.onShip);
                 if (worldPosition(player).distanceToSqr(place) > LEFT_BEHIND * LEFT_BEHIND) {
                     player.stopRiding();
@@ -90,6 +170,6 @@ final class SableMachines {
     /** The ship under the player's feet or seat, not one the player jumped off and left behind. */
     private static ServerSubLevel shipOf(ServerPlayer player) {
         return Sable.HELPER.getTrackingOrVehicleSubLevel(player) instanceof ServerSubLevel ship && !ship.isRemoved()
-                && ship.boundingBox().toMojang().inflate(3).contains(worldPosition(player)) ? ship : null;
+                && ship.boundingBox().toMojang().inflate(ON_BOARD).contains(worldPosition(player)) ? ship : null;
     }
 }
