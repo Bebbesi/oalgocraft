@@ -16041,6 +16041,24 @@
         "{mods}/iris-neoforge-1.12.5+mc26.4.1.jar",
         "{mods}/sable-neoforge-26.4-2.0.7.jar"
       ]
+    },
+    {
+      "script": "patch_w2_opt_8_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "Worldgen-Suite-26.4.jar",
+        "Moogs-Suite-26.4.jar",
+        "Yungs-Suite-26.4.jar",
+        "servercore-neoforge-1.6.0+26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
