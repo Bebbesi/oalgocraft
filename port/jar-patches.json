@@ -16137,6 +16137,39 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_k30_runtime_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar",
+        "CC-Suite-26.4.jar",
+        "ClientQoL-Suite-26.4.jar",
+        "Create-Suite-26.4.jar",
+        "Darkhax-Suite-26.4.jar",
+        "ExtremeReactors-Suite-26.4.jar",
+        "FTB-Suite-26.4.jar",
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "JustDireThings-Suite-26.4.jar",
+        "KotlinAddons-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "Oritech-Suite-26.4.jar",
+        "Placebo-Suite-26.4.jar",
+        "ProductiveBees-Suite-26.4.jar",
+        "QoL-Bundle-26.4.jar",
+        "SecurityCraft-26.4.jar",
+        "Storage-Addons-Suite-26.4.jar",
+        "SuperMartijn642-Suite-26.4.jar",
+        "TaCZ-Suite-26.4.jar",
+        "Titanium-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
