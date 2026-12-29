@@ -15713,6 +15713,32 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_17_26_4.py",
+      "jars": [
+        "Immersive-Suite-26.4.jar",
+        "Immersive-Vehicles-26.4-24.0.0.jar",
+        "FarmersDelight-Suite-26.4.jar",
+        "LetsDo-Suite-26.4.jar",
+        "Nourished-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Immersive-Suite-26.4.jar",
+        "{mods}/Immersive-Vehicles-26.4-24.0.0.jar",
+        "{mods}/FarmersDelight-Suite-26.4.jar",
+        "{mods}/LetsDo-Suite-26.4.jar",
+        "{mods}/Nourished-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Immersive-Suite-26.4.jar",
+        "{mods}/Immersive-Vehicles-26.4-24.0.0.jar",
+        "{mods}/FarmersDelight-Suite-26.4.jar",
+        "{mods}/LetsDo-Suite-26.4.jar",
+        "{mods}/Nourished-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
