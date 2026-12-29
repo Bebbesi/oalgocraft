@@ -44,5 +44,6 @@
   "create_control.confirm.yes": "Delete",
   "create_control.notice.deleted": "Deleted: %s",
   "create_control.notice.deleted_some": "Deleted %s of %s. The others are no longer there or are not loaded.",
-  "create_control.notice.gone": "This machine is no longer there"
+  "create_control.notice.gone": "This machine is no longer there",
+  "create_control.rescued": "You fell below the bedrock: you and your machine are back at Y %s."
 }

@@ -8,6 +8,8 @@ public final class ControlConfig {
     public static final ModConfigSpec SPEC;
     private static final ModConfigSpec.ConfigValue<List<? extends String>> ADMINS;
     private static final ModConfigSpec.BooleanValue SHOW_ALL_POSITIONS;
+    private static final ModConfigSpec.BooleanValue RESCUE_FROM_VOID;
+    private static final ModConfigSpec.IntValue RESCUE_HEIGHT;
 
     static {
         ModConfigSpec.Builder builder = new ModConfigSpec.Builder();
@@ -18,10 +20,24 @@ public final class ControlConfig {
                 .comment("true: every player sees the coordinates of every machine.",
                         "false: players see only the coordinates of their own machines, admins see all of them.")
                 .define("showPositionsToEveryone", false);
+        RESCUE_FROM_VOID = builder
+                .comment("Move a player who falls below the bedrock on a Create machine back up, together with the machine.")
+                .define("rescueFromVoid", true);
+        RESCUE_HEIGHT = builder
+                .comment("The height (Y) they are moved to.")
+                .defineInRange("rescueHeight", 312, -64, 2000);
         SPEC = builder.build();
     }
 
     private ControlConfig() {
+    }
+
+    public static boolean rescueFromVoid() {
+        return RESCUE_FROM_VOID.get();
+    }
+
+    public static int rescueHeight() {
+        return RESCUE_HEIGHT.get();
     }
 
     public static boolean isAdmin(String playerName) {

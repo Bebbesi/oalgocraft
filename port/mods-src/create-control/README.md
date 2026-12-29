@@ -36,7 +36,17 @@ The list and the coordinate rule are in `config/create_control-local.toml` on th
 "Drops: on" removes the machine as if a player broke it, "off" destroys the block and its content. Moving structures and trains are always destroyed with
 everything on them. Every deletion is written to the server log with the admin, the machine, its owner and its position.
 
+## Falling below the bedrock
+
+A player who falls below the lowest bedrock on a Create machine is moved up to Y 312 together with the machine, everything
+connected to it and everybody on board. X and Z stay the same. It works for the ships of Create Aeronautics (Sable, optional)
+and for contraptions that move freely, such as on a minecart, in every dimension with a bedrock floor.
+
+- For 30 seconds falling does not hurt a rescued player, and a player who ends up inside the ground is put on the surface.
+- A machine without lift falls again. Over the same hole that repeats until somebody closes the hole or powers the machine.
+- `rescueFromVoid` and `rescueHeight` in the config turn it off or change the height.
+
 ## Build
 
 `gradle :jar :test` with Java 25 gives `build/libs/create-control-1.0.0-mc26.4.jar`. Create for 26.4 is on no Maven, so
-`src/createStubs` declares the few members this mod uses. After a Create update, compare them with the new jar (`javap`).
+`src/createStubs` declares the few members of Create and Sable this mod uses. After a Create update, compare them with the new jar (`javap`).

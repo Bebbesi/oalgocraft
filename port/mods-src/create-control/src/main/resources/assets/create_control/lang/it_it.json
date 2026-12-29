@@ -44,5 +44,6 @@
   "create_control.confirm.yes": "Elimina",
   "create_control.notice.deleted": "Eliminate: %s",
   "create_control.notice.deleted_some": "Eliminate %s su %s. Le altre non ci sono più o non sono caricate.",
-  "create_control.notice.gone": "Questa macchina non c'è più"
+  "create_control.notice.gone": "Questa macchina non c'è più",
+  "create_control.rescued": "Eri finito sotto la bedrock: tu e la tua macchina siete tornati a Y %s."
 }

@@ -5,6 +5,7 @@ import com.mojang.serialization.Codec;
 import com.oalgocraft.createcontrol.net.ControlNetwork;
 import com.oalgocraft.createcontrol.server.ControlServer;
 import com.oalgocraft.createcontrol.server.MachineOwners;
+import com.oalgocraft.createcontrol.server.VoidRescue;
 import java.util.function.Supplier;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -34,5 +35,6 @@ public final class CreateControl {
         container.registerConfig(ModConfig.Type.LOCAL, ControlConfig.SPEC);
         NeoForge.EVENT_BUS.register(ControlServer.class);
         NeoForge.EVENT_BUS.register(MachineOwners.class);
+        NeoForge.EVENT_BUS.register(VoidRescue.class);
     }
 }
