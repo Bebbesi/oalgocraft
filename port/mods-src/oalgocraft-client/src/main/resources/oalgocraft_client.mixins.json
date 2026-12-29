@@ -90,7 +90,8 @@
     "OptionsScreenNameTagButtonMixin",
     "ScreenVrcOverlayMixin",
     "LivingEntityRendererSelfNameMixin",
-    "CpmVBuffersMixin"
+    "CpmVBuffersMixin",
+    "VeilGpuShaderSourceMixin"
   ],
   "injectors": {
     "defaultRequire": 1
