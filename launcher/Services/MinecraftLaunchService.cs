@@ -68,28 +68,43 @@ public sealed class MinecraftLaunchService
         "-XX:+UseStringDeduplication"
     };
 
-    // Ultra-lean G1 profile for Extreme Potato Mode (4 GB RAM / Intel UHD laptops): minimizes Metaspace,
-    // CodeCache, DirectMemory, JIT compiler RAM, Netty buffers, and background threads, while aggressively
-    // returning unused heap and evicting soft caches immediately.
-    private static readonly string[] PotatoGcFlags =
+    // Ultra-lean G1 profile for Extreme Potato Mode (4 GB RAM / Intel UHD laptops and low-VRAM GPUs):
+    // uses 8M regions (avoiding 2-4 MiB humongous allocation churn & fragmentation), keeps Remark-shrunk
+    // occupancy (100 - MaxHeapFreeRatio = 50%) strictly below IHOP (60%) + Adaptive IHOP so G1 never
+    // enters continuous Concurrent Mark thrashing while still uncommitting idle heap to Windows every 30s,
+    // preserves hot SoftRef caches briefly (5 ms/MB) without multi-minute retention, reserves 16m non-nmethod
+    // CodeHeap on a 384m CodeCache, and keeps CICompilerCount >= 2 for HotSpot TieredCompilation.
+    private static readonly string[] PotatoBaseGcFlags =
     {
         "-XX:+UseG1GC",
         "-XX:+ParallelRefProcEnabled",
-        "-XX:G1HeapRegionSize=4M",
-        "-XX:MaxGCPauseMillis=60",
+        "-XX:+UnlockExperimentalVMOptions",
+        "-XX:G1NewSizePercent=15",
+        "-XX:G1MaxNewSizePercent=35",
+        "-XX:G1HeapRegionSize=8M",
+        "-XX:G1ReservePercent=10",
+        "-XX:G1HeapWastePercent=5",
+        "-XX:G1MixedGCCountTarget=4",
+        "-XX:InitiatingHeapOccupancyPercent=60",
+        "-XX:+G1UseAdaptiveIHOP",
+        "-XX:G1MixedGCLiveThresholdPercent=90",
+        "-XX:G1RSetUpdatingPauseTimePercent=5",
+        "-XX:SurvivorRatio=16",
+        "-XX:MaxTenuringThreshold=4",
+        "-XX:MaxGCPauseMillis=50",
         "-XX:+UseStringDeduplication",
-        "-XX:MinHeapFreeRatio=10",
-        "-XX:MaxHeapFreeRatio=25",
-        "-XX:G1PeriodicGCInterval=10000",
+        "-XX:MinHeapFreeRatio=20",
+        "-XX:MaxHeapFreeRatio=50",
+        "-XX:G1PeriodicGCInterval=30000",
         "-XX:+DisableExplicitGC",
         "-XX:+PerfDisableSharedMem",
-        "-XX:ReservedCodeCacheSize=256m",
-        "-XX:MetaspaceSize=192m",
-        "-XX:MaxDirectMemorySize=256m",
-        "-XX:SoftRefLRUPolicyMSPerMB=0",
+        "-XX:ReservedCodeCacheSize=384m",
+        "-XX:NonNMethodCodeHeapSize=16m",
+        "-XX:MetaspaceSize=384m",
+        "-XX:MaxDirectMemorySize=384m",
+        "-XX:SoftRefLRUPolicyMSPerMB=5",
         "-XX:ConcGCThreads=1",
         "-XX:CICompilerCount=2",
-        "-Dmax.bg.threads=1",
         "-Dio.netty.transport.noNative=true",
         "-Dio.netty.allocator.maxOrder=7",
         "-Dio.netty.allocator.numHeapArenas=1",
@@ -98,6 +113,14 @@ public sealed class MinecraftLaunchService
         "-Dio.netty.allocator.useCacheForAllThreads=false",
         "-Doalgocraft.potato=true"
     };
+
+    internal static IReadOnlyList<string> BuildPotatoGcFlags(int processorCount)
+    {
+        var flags = new List<string>(PotatoBaseGcFlags.Length + 1);
+        flags.AddRange(PotatoBaseGcFlags);
+        flags.Add(processorCount <= 4 ? "-Dmax.bg.threads=1" : "-Dmax.bg.threads=2");
+        return flags;
+    }
 
     /// <summary>
     /// Computes the <c>-Xms</c> and <c>-Xmx</c> arguments for the game process.
@@ -129,8 +152,8 @@ public sealed class MinecraftLaunchService
         }
         else
         {
-            // Larger host with Potato Mode enabled: cap at 5120 MB.
-            xmxMb = Math.Min(configuredMb, 5120);
+            // Larger host with Potato Mode enabled: cap at 3840 MB (3.75 GiB) to keep RSS lean without GC thrashing.
+            xmxMb = Math.Min(configuredMb, 3840);
         }
 
         var xmsMb = Math.Min(384, xmxMb);
@@ -475,7 +498,7 @@ public sealed class MinecraftLaunchService
         GarbageCollector collector, int javaMajor, long totalAvailableMemoryBytes, int processorCount, bool potatoMode = false)
     {
         if (potatoMode)
-            return PotatoGcFlags;
+            return BuildPotatoGcFlags(processorCount);
 
         var flags = new List<string>(GcFlags(collector, totalAvailableMemoryBytes, processorCount));
         // JEP 519 (-XX:+UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+ (intentionally omitted on

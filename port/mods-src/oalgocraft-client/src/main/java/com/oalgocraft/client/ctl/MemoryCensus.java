@@ -17,6 +17,7 @@ import java.lang.management.BufferPoolMXBean;
 import java.lang.management.GarbageCollectorMXBean;
 import java.lang.management.ManagementFactory;
 import java.lang.management.MemoryMXBean;
+import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryUsage;
 import java.lang.reflect.Field;
 import java.util.Comparator;
@@ -64,6 +65,22 @@ public final class MemoryCensus {
             pools.add(p);
         }
         root.add("bufferPools", pools);
+
+        JsonArray memoryPools = new JsonArray();
+        for (MemoryPoolMXBean mp : ManagementFactory.getMemoryPoolMXBeans()) {
+            MemoryUsage usage = mp.getUsage();
+            if (usage == null) {
+                continue;
+            }
+            JsonObject mpo = new JsonObject();
+            mpo.addProperty("name", mp.getName());
+            mpo.addProperty("type", mp.getType() != null ? mp.getType().name() : "UNKNOWN");
+            mpo.addProperty("usedMiB", round2(usage.getUsed() / (1024.0 * 1024.0)));
+            mpo.addProperty("committedMiB", round2(usage.getCommitted() / (1024.0 * 1024.0)));
+            mpo.addProperty("maxMiB", usage.getMax() > 0 ? round2(usage.getMax() / (1024.0 * 1024.0)) : -1.0);
+            memoryPools.add(mpo);
+        }
+        root.add("memoryPools", memoryPools);
 
         root.addProperty("uptimeMs", ManagementFactory.getRuntimeMXBean().getUptime());
         root.addProperty("threadCount", ManagementFactory.getThreadMXBean().getThreadCount());

@@ -35,6 +35,25 @@ public sealed class JvmFlagsTests
         Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", flags);
     }
 
+    [Fact]
+    public void PotatoGcFlags_AvoidRemarkShrinkVsIhopThrashing()
+    {
+        var flags = MinecraftLaunchService.BuildCollectorFlags(
+            GarbageCollector.G1, javaMajor: 25, totalAvailableMemoryBytes: 16 * GiB, processorCount: 8, potatoMode: true);
+
+        var maxFreeRatio = ParseIntFlag(flags, "-XX:MaxHeapFreeRatio=");
+        var minFreeRatio = ParseIntFlag(flags, "-XX:MinHeapFreeRatio=");
+        var ihop = ParseIntFlag(flags, "-XX:InitiatingHeapOccupancyPercent=");
+        var shrunkOccupancy = 100 - maxFreeRatio;
+
+        Assert.True(minFreeRatio < maxFreeRatio, "Potato MinHeapFreeRatio must be strictly less than MaxHeapFreeRatio.");
+        Assert.True(shrunkOccupancy < ihop,
+            $"Potato Remark-shrunk occupancy ({shrunkOccupancy}%) must stay strictly below IHOP ({ihop}%) to prevent Concurrent Mark thrashing.");
+        Assert.Contains("-XX:+G1UseAdaptiveIHOP", flags);
+        Assert.Contains("-XX:G1HeapRegionSize=8M", flags);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", flags);
+    }
+
     private const long GiB = 1024L * 1024 * 1024;
 
     [Fact]

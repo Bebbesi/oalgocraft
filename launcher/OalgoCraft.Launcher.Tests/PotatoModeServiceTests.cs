@@ -178,7 +178,7 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("overrideWidth:854", opts);
         Assert.Contains("overrideHeight:480", opts);
         Assert.Contains("mipmapLevels:0", opts);
-        Assert.Contains("maxFps:30", opts);
+        Assert.Contains("maxFps:120", opts);
         Assert.Contains("graphicsPreset:\"fast\"", opts);
         Assert.Contains("vignette:false", opts);
         Assert.Contains("menuBackgroundBlurriness:0", opts);
@@ -255,25 +255,97 @@ public sealed class PotatoModeServiceTests : IDisposable
 
         Assert.Equal("-Xms384M", xms);
         Assert.Equal("-Xmx2176M", xmx);
+
+        var (xms16, xmx16) = MinecraftLaunchService.ComputeMemoryArgs(
+            configuredMemoryGb: 10, potatoMode: true, totalAvailableMemoryBytes: 16 * GiB);
+        Assert.Equal("-Xms384M", xms16);
+        Assert.Equal("-Xmx3840M", xmx16);
     }
 
     [Fact]
-    public void BuildCollectorFlags_PotatoMode_UsesUltraLeanG1AndMinimalNativeBudgets()
+    public void BuildCollectorFlags_PotatoMode_UsesNonThrashingLeanG1AndMinimalNativeBudgets()
     {
-        var flags = MinecraftLaunchService.BuildCollectorFlags(
-            GarbageCollector.Zgc, javaMajor: 25, totalAvailableMemoryBytes: 4 * GiB, processorCount: 8, potatoMode: true);
+        var flags4c = MinecraftLaunchService.BuildCollectorFlags(
+            GarbageCollector.Zgc, javaMajor: 25, totalAvailableMemoryBytes: 4 * GiB, processorCount: 4, potatoMode: true);
 
-        Assert.Contains("-XX:+UseG1GC", flags);
-        Assert.DoesNotContain("-XX:+UseZGC", flags);
-        Assert.Contains("-XX:G1HeapRegionSize=4M", flags);
-        Assert.Contains("-XX:ReservedCodeCacheSize=256m", flags);
-        Assert.Contains("-XX:MetaspaceSize=192m", flags);
-        Assert.Contains("-XX:MaxDirectMemorySize=256m", flags);
-        Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=0", flags);
-        Assert.Contains("-XX:CICompilerCount=2", flags);
-        Assert.DoesNotContain("-XX:CICompilerCount=1", flags);
-        Assert.Contains("-Dmax.bg.threads=1", flags);
-        Assert.Contains("-Doalgocraft.potato=true", flags);
+        Assert.Contains("-XX:+UseG1GC", flags4c);
+        Assert.DoesNotContain("-XX:+UseZGC", flags4c);
+        Assert.DoesNotContain("-XX:+UseCompactObjectHeaders", flags4c);
+        Assert.Contains("-XX:G1HeapRegionSize=8M", flags4c);
+        Assert.Contains("-XX:InitiatingHeapOccupancyPercent=60", flags4c);
+        Assert.Contains("-XX:+G1UseAdaptiveIHOP", flags4c);
+        Assert.Contains("-XX:MinHeapFreeRatio=20", flags4c);
+        Assert.Contains("-XX:MaxHeapFreeRatio=50", flags4c);
+        Assert.Contains("-XX:G1PeriodicGCInterval=30000", flags4c);
+        Assert.Contains("-XX:ReservedCodeCacheSize=384m", flags4c);
+        Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", flags4c);
+        Assert.Contains("-XX:MetaspaceSize=384m", flags4c);
+        Assert.Contains("-XX:MaxDirectMemorySize=384m", flags4c);
+        Assert.Contains("-XX:SoftRefLRUPolicyMSPerMB=5", flags4c);
+        Assert.Contains("-XX:CICompilerCount=2", flags4c);
+        Assert.DoesNotContain("-XX:CICompilerCount=1", flags4c);
+        Assert.Contains("-Dmax.bg.threads=1", flags4c);
+        Assert.Contains("-Doalgocraft.potato=true", flags4c);
+
+        var flags8t = MinecraftLaunchService.BuildCollectorFlags(
+            GarbageCollector.G1, javaMajor: 25, totalAvailableMemoryBytes: 16 * GiB, processorCount: 8, potatoMode: true);
+        Assert.Contains("-Dmax.bg.threads=2", flags8t);
+    }
+
+    [Fact]
+    public void ApplyConfigState_DisablesHeavyRenderTargetsAndRestoresLosslessly()
+    {
+        var gameDir = Path.Combine(_tempDir, "heavy-rt-potato");
+        var cfgDir = Path.Combine(gameDir, "config");
+        Directory.CreateDirectory(cfgDir);
+
+        var malumPath = Path.Combine(cfgDir, "malum-client.toml");
+        var lodestonePath = Path.Combine(cfgDir, "lodestone-client.toml");
+        var ifPath = Path.Combine(cfgDir, "immediatelyfast.json");
+        var sablePath = Path.Combine(cfgDir, "sable-client.toml");
+        var oritechPath = Path.Combine(cfgDir, "oritech-client.toml");
+        var taczPath = Path.Combine(cfgDir, "tacz-client.toml");
+
+        const string origMalum = "[renderpass]\n\trenderParallelWorld = true\n";
+        const string origLodestone = "buffer_particles = true\nscreen_particles = true\nscreenshake_intensity = 1.0\nlod_distance_multiplier = 1.0\n";
+        const string origIf = "{\"font_atlas_size\":1024,\"map_atlas_size\":2048,\"enhanced_batching\":true}\n";
+        const string origSable = "sub_level_dynamic_shading = true\nsub_level_water_occlusion = true\n";
+        const string origOritech = "visualEffects = \"FULL\"\n";
+        const string origTacz = "RenderMuzzleSmoke = true\nBulletHoleParticleLife = 400\n";
+
+        File.WriteAllText(malumPath, origMalum);
+        File.WriteAllText(lodestonePath, origLodestone);
+        File.WriteAllText(ifPath, origIf);
+        File.WriteAllText(sablePath, origSable);
+        File.WriteAllText(oritechPath, origOritech);
+        File.WriteAllText(taczPath, origTacz);
+
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: true, _ => { });
+
+        Assert.Contains("renderParallelWorld = false", File.ReadAllText(malumPath));
+        var lodeAfter = File.ReadAllText(lodestonePath);
+        Assert.Contains("buffer_particles = false", lodeAfter);
+        Assert.Contains("screen_particles = false", lodeAfter);
+        Assert.Contains("screenshake_intensity = 0.0", lodeAfter);
+        Assert.Contains("lod_distance_multiplier = 0.1", lodeAfter);
+        var ifAfter = JsonNode.Parse(File.ReadAllText(ifPath))!.AsObject();
+        Assert.Equal(512, ifAfter["font_atlas_size"]!.GetValue<int>());
+        Assert.Equal(512, ifAfter["map_atlas_size"]!.GetValue<int>());
+        Assert.True(ifAfter["enhanced_batching"]!.GetValue<bool>());
+        Assert.Contains("sub_level_dynamic_shading = false", File.ReadAllText(sablePath));
+        Assert.Contains("sub_level_water_occlusion = false", File.ReadAllText(sablePath));
+        Assert.Contains("visualEffects = \"NONE\"", File.ReadAllText(oritechPath));
+        Assert.Contains("RenderMuzzleSmoke = false", File.ReadAllText(taczPath));
+        Assert.Contains("BulletHoleParticleLife = 1", File.ReadAllText(taczPath));
+
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: false, _ => { });
+
+        Assert.Equal(origMalum, File.ReadAllText(malumPath));
+        Assert.Equal(origLodestone, File.ReadAllText(lodestonePath));
+        Assert.Equal(origIf, File.ReadAllText(ifPath));
+        Assert.Equal(origSable, File.ReadAllText(sablePath));
+        Assert.Equal(origOritech, File.ReadAllText(oritechPath));
+        Assert.Equal(origTacz, File.ReadAllText(taczPath));
     }
 
     [Fact]

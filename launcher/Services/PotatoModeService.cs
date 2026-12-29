@@ -99,6 +99,44 @@ public static class PotatoModeService
         "config/travelerstitles-neoforge-26_1.toml",
         "config/travelerstitles-neoforge-1_21.toml",
         "config/jei/client/default/jei-client.ini",
+        "config/malum-client.toml",
+        "config/lodestone-client.toml",
+        "config/immediatelyfast.json",
+        "config/sable-client.toml",
+        "config/supplementaries-client.toml",
+        "config/amendments-client.toml",
+        "config/ae2-client.toml",
+        "config/advanced_ae-client.toml",
+        "config/ae2lt-client.toml",
+        "config/immersiveengineering-client.toml",
+        "config/immersiveconvergence-client.toml",
+        "config/immersivetechnology-client.toml",
+        "config/oritech-client.toml",
+        "config/railways-client.toml",
+        "config/alexscaves-client.toml",
+        "config/aether-client.toml",
+        "config/eternal_starlight.json",
+        "config/the_bumblezone/client.toml",
+        "config/sky_aesthetics.json",
+        "config/ars_nouveau-client.toml",
+        "config/enderio/base-client.toml",
+        "config/extremereactors/client.toml",
+        "config/pneumaticcraft-client.toml",
+        "config/tacz-client.toml",
+        "config/framedblocks-client.toml",
+        "config/electroenergetics-client.toml",
+        "config/easy_villagers-client.toml",
+        "config/storagedrawers-client.toml",
+        "config/summoningrituals-client.toml",
+        "config/immersive_aircraft.json",
+        "config/mowziesmobs-client.toml",
+        "config/armoroftheages.json",
+        "config/immersive_armors.json",
+        "config/ironjetpacks-client.toml",
+        "config/garnished-client.toml",
+        "config/create_hypertube-client.toml",
+        "config/createbigcannons-client.toml",
+        "config/twilightforest-client.toml",
     ];
 
     private static readonly (string Key, string Value)[] PotatoOptionsOverrides =
@@ -132,7 +170,7 @@ public static class PotatoModeService
         ("hideLightningFlashes", "true"),
         ("prioritizeChunkUpdates", "0"),
         ("enableVsync", "false"),
-        ("maxFps", "30"),
+        ("maxFps", "120"),
         ("inactivityFpsLimit", "\"minimized\""),
         ("overrideWidth", "854"),
         ("overrideHeight", "480"),
@@ -344,6 +382,40 @@ public static class PotatoModeService
                     ApplyPotatoTravelersTitlesConfig(Path.Combine(gameDirectory, "config", "travelerstitles-neoforge-1_21.toml"));
                 });
                 RunOverride(writeLog, "jei-client.ini", () => ApplyPotatoJeiClientConfig(Path.Combine(gameDirectory, "config", "jei", "client", "default", "jei-client.ini")));
+                RunOverride(writeLog, "malum-client.toml", () => ApplyPotatoMalumConfig(Path.Combine(gameDirectory, "config", "malum-client.toml")));
+                RunOverride(writeLog, "lodestone-client.toml", () => ApplyPotatoLodestoneConfig(Path.Combine(gameDirectory, "config", "lodestone-client.toml")));
+                RunOverride(writeLog, "immediatelyfast.json", () => ApplyPotatoImmediatelyFastConfig(Path.Combine(gameDirectory, "config", "immediatelyfast.json")));
+                RunOverride(writeLog, "sable-client.toml", () => ApplyPotatoSableClientConfig(Path.Combine(gameDirectory, "config", "sable-client.toml")));
+                RunOverride(writeLog, "supplementaries-client.toml", () => ApplyPotatoSupplementariesConfig(Path.Combine(gameDirectory, "config", "supplementaries-client.toml")));
+                RunOverride(writeLog, "amendments-client.toml", () => ApplyPotatoAmendmentsConfig(Path.Combine(gameDirectory, "config", "amendments-client.toml")));
+                RunOverride(writeLog, "ae2-client", () => ApplyPotatoAe2Configs(Path.Combine(gameDirectory, "config")));
+                RunOverride(writeLog, "immersive-client", () => ApplyPotatoImmersiveConfigs(Path.Combine(gameDirectory, "config")));
+                RunOverride(writeLog, "oritech-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "oritech-client.toml"), ("visualEffects", "\"NONE\"")));
+                RunOverride(writeLog, "railways-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "railways-client.toml"), ("useConductorSpyShader", "false"), ("animatedFlywheels", "false"), ("smokeQuality", "\"LOW\""), ("thickerSmoke", "false"), ("spawnFasterPuffs", "false")));
+                RunOverride(writeLog, "alexscaves-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "alexscaves-client.toml"), ("screen_shaking", "false"), ("nuclear_bomb_flash", "false"), ("biome_ambient_light", "false"), ("biome_sky_overrides", "false"), ("biome_sky_fog_overrides", "false"), ("ambersol_shines", "false"), ("radiation_glow_effect", "false"), ("sugar_rush_saturation_effect", "false")));
+                RunOverride(writeLog, "aether-client.toml", () => ApplyPotatoAetherConfig(Path.Combine(gameDirectory, "config", "aether-client.toml")));
+                RunOverride(writeLog, "eternal_starlight.json", () => ApplyPotatoJsonValues(Path.Combine(gameDirectory, "config", "eternal_starlight.json"), ("enablePortalShader", false), ("enableScreenShake", false)));
+                RunOverride(writeLog, "the_bumblezone/client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "the_bumblezone", "client.toml"), ("enableDimensionFog", "false"), ("essenceItemHUDVisualEffectLayers", "0"), ("essenceItemHUDVisualEffectSpeed", "0.0"), ("disableEssenceBlockShaders", "true")));
+                RunOverride(writeLog, "sky_aesthetics.json", () => ApplyPotatoJsonValues(Path.Combine(gameDirectory, "config", "sky_aesthetics.json"), ("disableCustomCloud", true), ("disableCustomWeather", true)));
+                RunOverride(writeLog, "ars_nouveau-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "ars_nouveau-client.toml"), ("disable_skyweave", "true"), ("no_end_portal_render", "true")));
+                RunOverride(writeLog, "enderio/base-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "enderio", "base-client.toml"), ("machineParticles", "false")));
+                RunOverride(writeLog, "extremereactors/client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "extremereactors", "client.toml"), ("disableReactorParticles", "true"), ("disableTurbineParticles", "true")));
+                RunOverride(writeLog, "pneumaticcraft-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "pneumaticcraft-client.toml"), ("tube_module_redstone_particles", "false"), ("pressure_chamber_particles", "false")));
+                RunOverride(writeLog, "tacz-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "tacz-client.toml"), ("EnableLaserFadeOut", "false"), ("RenderMuzzleSmoke", "false"), ("DisableThirdPersonOffhandAndHotbarGunRender", "true"), ("HitParticleEnable", "false"), ("HitExtraParticleEnable", "false"), ("BulletHoleParticleLife", "1")));
+                RunOverride(writeLog, "framedblocks-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "framedblocks-client.toml"), ("fancyHitboxes", "false"), ("conTexMode", "\"NONE\"")));
+                RunOverride(writeLog, "electroenergetics-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "electroenergetics-client.toml"), ("wireRenderDistance", "48")));
+                RunOverride(writeLog, "easy_villagers-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "easy_villagers-client.toml"), ("block_render_distance", "8")));
+                RunOverride(writeLog, "storagedrawers-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "storagedrawers-client.toml"), ("labelRenderDistance", "8.0"), ("quantityRenderDistance", "6.0"), ("quantityFadeDistance", "8.0")));
+                RunOverride(writeLog, "summoningrituals-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "summoningrituals-client.toml"), ("inventory_render_distance", "8"), ("candle_particles", "false")));
+                RunOverride(writeLog, "immersive_aircraft.json", () => ApplyPotatoJsonValues(Path.Combine(gameDirectory, "config", "immersive_aircraft.json"), ("renderDistance", 64.0), ("enableTrails", false)));
+                RunOverride(writeLog, "mowziesmobs-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "mowziesmobs-client.toml"), ("glow_effect", "false"), ("umvuthana_footprints", "false"), ("do_camera_shake", "false")));
+                RunOverride(writeLog, "armoroftheages.json", () => ApplyPotatoJsonValues(Path.Combine(gameDirectory, "config", "armoroftheages.json"), ("enableArmorEffects", false)));
+                RunOverride(writeLog, "immersive_armors.json", () => ApplyPotatoJsonValues(Path.Combine(gameDirectory, "config", "immersive_armors.json"), ("enableEffects", false), ("enableEnchantmentGlint", false)));
+                RunOverride(writeLog, "ironjetpacks-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "ironjetpacks-client.toml"), ("jetpackParticles", "false")));
+                RunOverride(writeLog, "garnished-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "garnished-client.toml"), ("voltaicSeaGrassParticles", "false"), ("abyssalStoneParticles", "false"), ("wyvernStoneParticles", "false")));
+                RunOverride(writeLog, "create_hypertube-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "create_hypertube-client.toml"), ("tubeVisualEffects", "false")));
+                RunOverride(writeLog, "createbigcannons-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "createbigcannons-client.toml"), ("fluidBlobParticleCount", "0"), ("showMortarStoneClouds", "false"), ("showAutocannonPlumes", "false"), ("showDropMortarPlumes", "false"), ("showFlakClouds", "false"), ("showShrapnelClouds", "false"), ("showFluidShellClouds", "false"), ("showShellExplosionClouds", "false")));
+                RunOverride(writeLog, "twilightforest-client.toml", () => ApplyPotatoTomlValues(Path.Combine(gameDirectory, "config", "twilightforest-client.toml"), ("screenShakingEffect", "false"), ("cloudBlockPrecipitationDistance", "0")));
 
                 foreach (var rel in missingBefore)
                 {
@@ -811,6 +883,125 @@ public static class PotatoModeService
         text = SetIniValue(text, "searchModAliases", "false");
         text = SetIniValue(text, "searchIngredientAliases", "false");
         WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoMalumConfig(string path) =>
+        ApplyPotatoTomlValues(path, ("renderParallelWorld", "false"));
+
+    private static void ApplyPotatoLodestoneConfig(string path) =>
+        ApplyPotatoTomlValues(
+            path,
+            ("buffer_particles", "false"),
+            ("screen_particles", "false"),
+            ("screenshake_intensity", "0.0"),
+            ("lod_distance_multiplier", "0.1"));
+
+    private static void ApplyPotatoImmediatelyFastConfig(string path) =>
+        ApplyPotatoJsonValues(path, ("font_atlas_size", 512), ("map_atlas_size", 512));
+
+    private static void ApplyPotatoSableClientConfig(string path) =>
+        ApplyPotatoTomlValues(
+            path,
+            ("sub_level_dynamic_shading", "false"),
+            ("sub_level_water_occlusion", "false"));
+
+    private static void ApplyPotatoSupplementariesConfig(string path) =>
+        ApplyPotatoTomlValues(
+            path,
+            ("fast_buntings", "true"),
+            ("spin", "false"),
+            ("fancy_renderers", "false"),
+            ("wobble", "0.0"),
+            ("mob_head_shaders", "false"),
+            ("slime_effect_overlay", "false"),
+            ("turn_particles", "false"),
+            ("note_particles", "false"));
+
+    private static void ApplyPotatoAmendmentsConfig(string path) =>
+        ApplyPotatoTomlValues(
+            path,
+            ("extra_particles", "false"),
+            ("slimeball_3d", "false"),
+            ("fireball_3d", "false"),
+            ("ghast_fireball_trail", "false"),
+            ("dragon_fireball_trail", "false"),
+            ("charges_tumble", "false"));
+
+    private static void ApplyPotatoAe2Configs(string configDir)
+    {
+        ApplyPotatoTomlValues(Path.Combine(configDir, "ae2-client.toml"), ("enableEffects", "false"));
+        ApplyPotatoTomlValues(Path.Combine(configDir, "advanced_ae-client.toml"), ("enableEffects", "false"));
+        ApplyPotatoTomlValues(
+            Path.Combine(configDir, "ae2lt-client.toml"),
+            ("disableCoreShaderRendering", "true"),
+            ("multiblockCoreEffects", "false"));
+    }
+
+    private static void ApplyPotatoImmersiveConfigs(string configDir)
+    {
+        ApplyPotatoTomlValues(
+            Path.Combine(configDir, "immersiveengineering-client.toml"),
+            ("disableFancyTESR", "true"),
+            ("increasedTileRenderdistance", "0.5"),
+            ("fancyItemHolding", "false"),
+            ("stencilBufferEnabled", "false"));
+        ApplyPotatoTomlValues(
+            Path.Combine(configDir, "immersiveconvergence-client.toml"),
+            ("disable_fancy_tesr", "true"));
+        ApplyPotatoTomlValues(
+            Path.Combine(configDir, "immersivetechnology-client.toml"),
+            ("multiblock_special_render_distance_modifier", "0.5"),
+            ("disable_dance", "true"));
+    }
+
+    private static void ApplyPotatoAetherConfig(string path)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        text = Regex.Replace(text, @"^(\s*""Disables Aether custom skybox""\s*=\s*)false\b", "${1}true", RegexOptions.Multiline);
+        text = Regex.Replace(text, @"^(\s*""Disables Aether's clouds""\s*=\s*)false\b", "${1}true", RegexOptions.Multiline);
+        WriteAtomicUtf8(path, text);
+    }
+
+    private static void ApplyPotatoTomlValues(string path, params (string Key, string Value)[] pairs)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var text = File.ReadAllText(path);
+        var updated = text;
+        foreach (var (key, value) in pairs)
+            updated = SetTomlValue(updated, key, value);
+        if (!string.Equals(text, updated, StringComparison.Ordinal))
+            WriteAtomicUtf8(path, updated);
+    }
+
+    private static void ApplyPotatoJsonValues(string path, params (string Key, object Value)[] pairs)
+    {
+        if (!File.Exists(path) || IsReparsePoint(path))
+            return;
+
+        var root = LoadJsonObjectOrEmpty(path);
+        var changed = false;
+        foreach (var (key, value) in pairs)
+        {
+            JsonNode? next = value switch
+            {
+                bool b => JsonValue.Create(b),
+                int i => JsonValue.Create(i),
+                double d => JsonValue.Create(d),
+                string s => JsonValue.Create(s),
+                _ => null,
+            };
+            if (next is null)
+                continue;
+            root[key] = next;
+            changed = true;
+        }
+        if (changed)
+            WriteJson(path, root);
     }
 
     private static string ClampIniInt(string text, string key, int minValue, int maxValue)
