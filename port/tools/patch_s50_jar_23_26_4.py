@@ -1,21 +1,9 @@
 #!/usr/bin/env python3
 """Deterministic, idempotent OW2 ASM 9.x bug-fix & Java 25 optimization patcher for Slice JAR-23 (MC 26.4).
 
-Covers 6 JARs in Slice JAR-23 (fbxskins-1.3.0.jar audited clean NO-OP, preserving canonical BFX):
+Covers 5 JARs in Slice JAR-23 (fbxskins-1.3.0.jar audited clean NO-OP, preserving canonical BFX):
 
-1. CustomPlayerModels-26.4-0.6.28c.jar
-   - com/tom/cpm/client/Panel3dImpl.takeScreenshot(Vec2i):
-     Removes the dead legacy OpenGL fallback (`org/lwjgl/opengl/GL11.glReadPixels`) while keeping
-     the `oalgo$isOpenGlBackend()` + `oalgo$xhbhRenderVulkanPatched()` invariants intact and
-     delegating directly to `oalgo$takeScreenshotVulkan(Vec2i)` -> 0/0/0/0/0 GL11 constant pool.
-   - com/tom/cpl/util/Image.lambda$download$0(String):
-     Replaces `URL.openStream()` (infinite connect/read timeout on ForkJoinPool.commonPool) with
-     `oalgo$openStreamWithTimeout(URL)` setting connectTimeout=10s and readTimeout=15s.
-   - com/tom/cpl/util/CombinedListView.size():
-     Replaces `lists.stream().mapToInt(List::size).sum()` with a zero-allocation indexed loop.
-   - Mixin configs (`cpm.mixins.{compat,,shared}.json`): upgrades `compatibilityLevel` to `JAVA_25`.
-
-2. ETF-EMF-Suite-26.4.jar
+1. ETF-EMF-Suite-26.4.jar
    - traben/entity_model_features/EMFManager:
      Marks `self` volatile, synchronizes `resetInstance()`, and converts `getInstance()` to safe
      volatile double-checked locking (fixes unsafe publication race across reload/render threads).
@@ -24,7 +12,7 @@ Covers 6 JARs in Slice JAR-23 (fbxskins-1.3.0.jar audited clean NO-OP, preservin
      and short-circuits `entitiesPaused.isEmpty()` before `state.uuid()` + `HashSet.contains()`.
    - Mixin configs (`entity_{model,texture}_features.mixins.json`): upgrades `compatibilityLevel` to `JAVA_25`.
 
-3. TR7ZW-Suite-26.4.jar (repacks nested JiJ TRansition/TRender as ZIP_STORED)
+2. TR7ZW-Suite-26.4.jar (repacks nested JiJ TRansition/TRender as ZIP_STORED)
    - dev/tr7zw/notenoughanimations/animations/{fullbody/Falling,vanilla/{Death,Elytra,Riptide,Swim}}Animation:
      Caches read-only `BodyPart.values()` returned by `getBodyParts(...)` in a static volatile
      field instead of cloning a new `BodyPart[]` every rendered frame per player.
@@ -32,7 +20,7 @@ Covers 6 JARs in Slice JAR-23 (fbxskins-1.3.0.jar audited clean NO-OP, preservin
      `skinlayers3d.mixins.json`, nested `TRansition :: transition.mixins.json`, nested
      `TRender :: trender.mixins.json`): sets `compatibilityLevel` to `JAVA_25`.
 
-4. AmbientSounds-Suite-26.4.jar
+3. AmbientSounds-Suite-26.4.jar
    - team/creative/ambientsounds/engine/AmbientEngine.getDimension(Level):
      Adds a 1-slot `(ResourceKey, AmbientDimension)` fast-path cache when `silentDimensions` is
      empty (eliminating 20x/sec per-tick `Identifier.toString()` + regex matching) and caches
@@ -43,7 +31,7 @@ Covers 6 JARs in Slice JAR-23 (fbxskins-1.3.0.jar audited clean NO-OP, preservin
    - Mixin configs (`ambientsounds.mixins.json`, `creativecore.{forge.,}mixins.json`): upgrades
      `compatibilityLevel` to `JAVA_25`.
 
-5. VoiceChat-Suite-26.4.jar
+4. VoiceChat-Suite-26.4.jar
    - 7 `synchronized` static singletons converted to JMM-safe lock-free volatile fast paths:
      `PluginManager.instance()` (hot on every server voice packet; volatile `oalgo$initialized`
      published after `init()` so re-entrant plugin init stays safe), `ClientManager.instance()`,
@@ -62,7 +50,7 @@ Covers 6 JARs in Slice JAR-23 (fbxskins-1.3.0.jar audited clean NO-OP, preservin
      (preserving all prior p3g / v23 / v25_35 / mega-render checks with zero new frames in hot methods).
    - Mixin config (`sound_physics_remastered.mixins.json`): upgrades `compatibilityLevel` to `JAVA_25`.
 
-6. VisualsQoL-Shared-Suite-26.4.jar (repacks nested JiJ java-client-3.4.0.jar as ZIP_STORED)
+5. VisualsQoL-Shared-Suite-26.4.jar (repacks nested JiJ java-client-3.4.0.jar as ZIP_STORED)
    - META-INF/jarjar/java-client-3.4.0.jar :: org/mineskin/ClientBuilder.build():
      Demotes `Level.WARNING` -> `Level.FINE` for `"Creating MineSkinClient without API key..."`
      so every client/server launch stops spamming JUL WARNING to `stderr_stream.log`.
@@ -101,7 +89,6 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from jar_tools import find_asm_classpath, find_java_tools, verify_zip_integrity
 
-CPM_JAR = "CustomPlayerModels-26.4-0.6.28c.jar"
 ETFEMF_JAR = "ETF-EMF-Suite-26.4.jar"
 TR7ZW_JAR = "TR7ZW-Suite-26.4.jar"
 AMBIENT_JAR = "AmbientSounds-Suite-26.4.jar"
@@ -109,7 +96,6 @@ VOICECHAT_JAR = "VoiceChat-Suite-26.4.jar"
 VISUALSQOL_JAR = "VisualsQoL-Shared-Suite-26.4.jar"
 
 TARGET_JARS = (
-    CPM_JAR,
     ETFEMF_JAR,
     TR7ZW_JAR,
     AMBIENT_JAR,
@@ -260,38 +246,7 @@ public class Mth {
     public static int hsvToArgb(float h, float s, float v, int a) { return 0; }
 }
 """,
-    # --- 1. CPM stubs ---
-    "com/tom/cpl/util/Image.java": r"""
-package com.tom.cpl.util;
-import java.io.IOException;
-import java.io.InputStream;
-import java.net.URL;
-import java.net.URLConnection;
-public class Image {
-    private static InputStream oalgo$openStreamWithTimeout(URL url) throws IOException {
-        URLConnection conn = url.openConnection();
-        conn.setConnectTimeout(10000);
-        conn.setReadTimeout(15000);
-        return conn.getInputStream();
-    }
-}
-""",
-    "com/tom/cpl/util/CombinedListView.java": r"""
-package com.tom.cpl.util;
-import java.util.List;
-public class CombinedListView<E> {
-    private List<List<E>> lists;
-    public int size() {
-        List<List<E>> ls = this.lists;
-        int sum = 0;
-        for (int i = 0, n = ls.size(); i < n; i++) {
-            sum += ls.get(i).size();
-        }
-        return sum;
-    }
-}
-""",
-    # --- 2. ETF-EMF stubs ---
+    # --- 1. ETF-EMF stubs ---
     "traben/entity_model_features/utils/EMFEntity.java": r"""
 package traben.entity_model_features.utils;
 public interface EMFEntity {}
@@ -718,7 +673,6 @@ import java.util.regex.*;
 import java.util.zip.*;
 
 public final class PatchS50Jar23 {
-    static final String CPM_JAR = "CustomPlayerModels-26.4-0.6.28c.jar";
     static final String ETFEMF_JAR = "ETF-EMF-Suite-26.4.jar";
     static final String TR7ZW_JAR = "TR7ZW-Suite-26.4.jar";
     static final String AMBIENT_JAR = "AmbientSounds-Suite-26.4.jar";
@@ -776,14 +730,6 @@ public final class PatchS50Jar23 {
 
         Map<String, byte[]> repls = new LinkedHashMap<>();
         switch (jarName) {
-            case CPM_JAR -> {
-                patchEntry(data, repls, apply, "com/tom/cpm/client/Panel3dImpl.class", PatchS50Jar23::patchCpmPanel3dNoGl);
-                patchEntry(data, repls, apply, "com/tom/cpl/util/Image.class", PatchS50Jar23::patchCpmImageTimeout);
-                patchEntry(data, repls, apply, "com/tom/cpl/util/CombinedListView.class", PatchS50Jar23::patchCpmCombinedListView);
-                patchEntry(data, repls, apply, "cpm.mixins.compat.json", PatchS50Jar23::patchMixinCompatJava25);
-                patchEntry(data, repls, apply, "cpm.mixins.json", PatchS50Jar23::patchMixinCompatJava25);
-                patchEntry(data, repls, apply, "cpm.mixins.shared.json", PatchS50Jar23::patchMixinCompatJava25);
-            }
             case ETFEMF_JAR -> {
                 patchEntry(data, repls, apply, "traben/entity_model_features/EMFManager.class", PatchS50Jar23::patchEmfManagerDcl);
                 patchEntry(data, repls, apply, "traben/entity_model_features/utils/EMFAnimationPauseHandler.class", PatchS50Jar23::patchEmfPauseHandler);
@@ -1060,87 +1006,7 @@ public final class PatchS50Jar23 {
     }
 
     // -------------------------------------------------------------------------
-    // 1a. CPM: Panel3dImpl.takeScreenshot — eliminate dead GL11.glReadPixels
-    // -------------------------------------------------------------------------
-    static byte[] patchCpmPanel3dNoGl(byte[] raw, boolean apply) throws Exception {
-        ClassNode cn = readCn(raw);
-        if (hasField(cn, "oalgo$S50_CPM_NOGL_V1")) return null;
-        String owner = "com/tom/cpm/client/Panel3dImpl";
-        String desc = "(Lcom/tom/cpl/math/Vec2i;)Lcom/tom/cpl/util/Image;";
-        MethodNode mn = findMethod(cn, "takeScreenshot", desc);
-        if (mn == null || !hasMethod(cn, "oalgo$isOpenGlBackend", "()Z")
-                || !hasMethod(cn, "oalgo$takeScreenshotVulkan", desc)) {
-            throw new IllegalStateException("PRECONDITION: Panel3dImpl missing Vulkan readback methods");
-        }
-        if (!apply) return new byte[0];
-
-        // Keep INVOKESTATIC oalgo$isOpenGlBackend()Z so prior patch_xhbh_render_vulkan_26_4 --check stays GREEN,
-        // and unconditionally route through Vulkan readback with zero GL11 constant pool references.
-        mn.instructions.clear();
-        mn.tryCatchBlocks.clear();
-        if (mn.localVariables != null) mn.localVariables.clear();
-        InsnList il = mn.instructions;
-        il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, owner, "oalgo$isOpenGlBackend", "()Z", false));
-        il.add(new InsnNode(Opcodes.POP));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-        il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, owner, "oalgo$takeScreenshotVulkan", desc, false));
-        il.add(new InsnNode(Opcodes.ARETURN));
-
-        addMarkerField(cn, "oalgo$S50_CPM_NOGL_V1");
-        byte[] out = writeAndVerify(cn);
-        // Verify org/lwjgl/opengl/GL11 is completely absent from constant pool!
-        String ascii = new String(out, java.nio.charset.StandardCharsets.ISO_8859_1);
-        if (ascii.contains("org/lwjgl/opengl/GL11")) {
-            throw new IllegalStateException("POSTCONDITION: GL11 still present in Panel3dImpl");
-        }
-        return out;
-    }
-
-    // -------------------------------------------------------------------------
-    // 1b. CPM: Image.lambda$download$0 — add connect/read timeouts (10s/15s)
-    // -------------------------------------------------------------------------
-    static byte[] patchCpmImageTimeout(byte[] raw, boolean apply) throws Exception {
-        ClassNode cn = readCn(raw);
-        if (hasMethod(cn, "oalgo$openStreamWithTimeout", "(Ljava/net/URL;)Ljava/io/InputStream;")) return null;
-        MethodNode mn = findMethod(cn, "lambda$download$0", "(Ljava/lang/String;)Lcom/tom/cpl/util/Image;");
-        if (mn == null) throw new IllegalStateException("PRECONDITION: missing Image.lambda$download$0");
-        MethodInsnNode target = null;
-        for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
-            if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKEVIRTUAL
-                    && "java/net/URL".equals(mi.owner) && "openStream".equals(mi.name)
-                    && "()Ljava/io/InputStream;".equals(mi.desc)) {
-                target = mi;
-                break;
-            }
-        }
-        if (target == null) throw new IllegalStateException("PRECONDITION: missing URL.openStream in Image.lambda$download$0");
-        if (!apply) return new byte[0];
-
-        ClassNode stub = readStub("com/tom/cpl/util/Image");
-        transplantMethod(cn, stub, "oalgo$openStreamWithTimeout", "(Ljava/net/URL;)Ljava/io/InputStream;", Opcodes.ACC_SYNTHETIC);
-        mn.instructions.set(target, new MethodInsnNode(
-            Opcodes.INVOKESTATIC, "com/tom/cpl/util/Image", "oalgo$openStreamWithTimeout",
-            "(Ljava/net/URL;)Ljava/io/InputStream;", false));
-        return writeAndVerify(cn);
-    }
-
-    // -------------------------------------------------------------------------
-    // 1c. CPM: CombinedListView.size — zero-stream indexed sum
-    // -------------------------------------------------------------------------
-    static byte[] patchCpmCombinedListView(byte[] raw, boolean apply) throws Exception {
-        ClassNode cn = readCn(raw);
-        if (hasField(cn, "oalgo$S50_CLV_V1")) return null;
-        if (findMethod(cn, "size", "()I") == null) throw new IllegalStateException("PRECONDITION: missing CombinedListView.size");
-        if (!apply) return new byte[0];
-        ClassNode stub = readStub("com/tom/cpl/util/CombinedListView");
-        transplantMethod(cn, stub, "size", "()I", 0);
-        addMarkerField(cn, "oalgo$S50_CLV_V1");
-        return writeAndVerify(cn);
-    }
-
-    // -------------------------------------------------------------------------
-    // 2a. ETF-EMF: EMFManager volatile DCL + synchronized resetInstance
+    // 1a. ETF-EMF: EMFManager volatile DCL + synchronized resetInstance
     // -------------------------------------------------------------------------
     static byte[] patchEmfManagerDcl(byte[] raw, boolean apply) throws Exception {
         ClassNode cn = readCn(raw);
@@ -1782,11 +1648,6 @@ public final class PatchS50Jar23 {
 
 
 EXPECTED_MIXIN_COMPAT: dict[str, tuple[tuple[str | None, str], ...]] = {
-    CPM_JAR: (
-        (None, "cpm.mixins.compat.json"),
-        (None, "cpm.mixins.json"),
-        (None, "cpm.mixins.shared.json"),
-    ),
     ETFEMF_JAR: (
         (None, "entity_model_features.mixins.json"),
         (None, "entity_texture_features.mixins.json"),
