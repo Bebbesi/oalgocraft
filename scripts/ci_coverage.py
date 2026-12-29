@@ -552,6 +552,7 @@ MODS_26_4_CI = (
     "oalgomind",
     "scalablelux",
     "techoptimizer",
+    "create-control",
 )
 
 RULES = [

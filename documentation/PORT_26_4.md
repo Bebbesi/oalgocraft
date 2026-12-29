@@ -1284,6 +1284,7 @@ La pack 1.21.1 resta completamente invariata.
 | `oalgomind` | **PASS** | `8` / `75` (`0` fail/skip) | `_oalgomind-1.0.0-mc26.4.jar` | `downloadAssets`; wrapper dichiara `8.14.3` ma passa con `9.4.1` |
 | `scalablelux` | **PASS** | `1` / `2` (`0` fail/skip) | `ScalableLux-NeoForge-26.4.jar` | Solo Maven Central + NeoForged (nessun `gradlew`) |
 | `techoptimizer` | **PASS** | `9` / `45` (`0` fail/skip) | `techoptimizer-1.0.0-mc26.4.jar` | `mavenLocal()` + `mavenCentral()` + `downloadAssets` |
+| `create-control` | **PASS** | `5` / `24` (`0` fail/skip) | `create-control-1.0.0-mc26.4.jar` | `/control_create`; compila con stub di Create (`src/createStubs`); teleport Sable-aware; provato su server dedicato e nel pack completo |
 | `fastworkbench` | **SKIP (non standalone)** | `0` / `0` | `FastWorkbench-NeoForge-26.4.jar` | Richiede `Placebo-Suite-26.4.jar` esterno via `-PplaceboJar` / `OALGO_PLACEBO_JAR` |
 
 ### Stato registro patcher (`port/jar-patches.json` & `port/tools/`)

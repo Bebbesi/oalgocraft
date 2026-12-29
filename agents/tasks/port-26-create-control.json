@@ -1,0 +1,14 @@
+{
+  "id": "port-26-create-control",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Create Control: list, measure and delete Create machines in game",
+  "description": "New mod port/mods-src/create-control. /control_create opens a screen for everybody with all loaded Create machines, who placed them and the server time they use. Deleting is limited to the player names Bebbesii, Kaira666 and NEKO_SENPAI_.",
+  "depends_on": [],
+  "touches": [
+    ".github/workflows/ci.yml",
+    "scripts/ci_coverage.py"
+  ],
+  "notes": "The jar still has to be published to the client and the server; both need it. Not tested in game: deleting and measuring a train, and a real multiplayer load with thousands of machines. Found on the way: with the Create-Suite jar of 2026-12-25 an item vault loses its content when it is broken; fixed by patch_create_removed_block_entity_drops_26_4.py (task port-26-create-removed-block-drops). Rescue from below the bedrock: tested on a dedicated server with Sable 2.0.7 and a real client (standing on the ship, landing on thick ground, falling again through an open hole). Also two players on one ship, a seated player on a minecart contraption, and a ship thrown away from its player by the physics. Not tested: a seat of an assembled ship, ships made of several connected parts."
+}
