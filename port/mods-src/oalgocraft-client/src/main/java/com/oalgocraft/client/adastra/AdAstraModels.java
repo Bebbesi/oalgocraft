@@ -3,15 +3,18 @@ package com.oalgocraft.client.adastra;
 import com.mojang.blaze3d.vertex.PoseStack;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.Sheets;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.block.BlockModelRenderState;
+import net.minecraft.client.renderer.block.BlockStateModelSet;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModel;
 import net.minecraft.client.renderer.block.dispatch.BlockStateModelPart;
 import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.client.resources.model.ModelManager;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.block.state.BlockState;
@@ -22,7 +25,10 @@ import org.jspecify.annotations.Nullable;
 
 /** Models of the moving parts of Ad Astra blocks. No block state uses them, so the game has to be told to load them. */
 public final class AdAstraModels {
+    private static final int MAX_CACHED_MODELS = 256;
     private static final Map<String, StandaloneModelKey<BlockStateModel>> KEYS = new HashMap<>();
+    private static final IdentityHashMap<BlockStateModel, List<BlockStateModelPart>> PARTS_CACHE = new IdentityHashMap<>();
+    private static @Nullable BlockStateModelSet cachedModelSet;
 
     static {
         for (String name : List.of("earth_globe_cube", "moon_globe_cube", "mars_globe_cube", "mercury_globe_cube",
@@ -42,17 +48,31 @@ public final class AdAstraModels {
     /** {@return the parts of a model in {@code ad_astra:block/}, empty if it is missing} */
     static List<BlockStateModelPart> parts(String name) {
         StandaloneModelKey<BlockStateModel> key = KEYS.get(name);
-        return key == null ? List.of() : parts(Minecraft.getInstance().getModelManager().getStandaloneModel(key));
+        if (key == null) return List.of();
+        ModelManager mm = Minecraft.getInstance().getModelManager();
+        return parts(mm.getBlockStateModelSet(), mm.getStandaloneModel(key));
     }
 
     static List<BlockStateModelPart> parts(BlockState state) {
-        return parts(Minecraft.getInstance().getModelManager().getBlockStateModelSet().get(state));
+        BlockStateModelSet modelSet = Minecraft.getInstance().getModelManager().getBlockStateModelSet();
+        return parts(modelSet, modelSet.get(state));
     }
 
-    private static List<BlockStateModelPart> parts(@Nullable BlockStateModel model) {
-        List<BlockStateModelPart> parts = new ArrayList<>();
-        if (model != null) model.collectParts(RandomSource.create(42), parts);
-        return parts;
+    private static List<BlockStateModelPart> parts(BlockStateModelSet modelSet, @Nullable BlockStateModel model) {
+        if (model == null) return List.of();
+        if (cachedModelSet != modelSet) {
+            PARTS_CACHE.clear();
+            cachedModelSet = modelSet;
+        }
+        List<BlockStateModelPart> cached = PARTS_CACHE.get(model);
+        if (cached != null) return cached;
+        List<BlockStateModelPart> collected = new ArrayList<>();
+        model.collectParts(RandomSource.create(42), collected);
+        List<BlockStateModelPart> result = collected.isEmpty() ? List.of() : List.copyOf(collected);
+        if (PARTS_CACHE.size() < MAX_CACHED_MODELS) {
+            PARTS_CACHE.put(model, result);
+        }
+        return result;
     }
 
     static void submit(List<BlockStateModelPart> parts, PoseStack pose, SubmitNodeCollector collector, int light) {

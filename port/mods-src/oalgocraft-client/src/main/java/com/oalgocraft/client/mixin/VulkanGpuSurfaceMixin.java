@@ -1,5 +1,7 @@
 package com.oalgocraft.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.oalgocraft.client.render.VulkanMailboxSwapchainHelper;
 import java.nio.LongBuffer;
 import org.lwjgl.vulkan.VkAllocationCallbacks;
@@ -7,7 +9,6 @@ import org.lwjgl.vulkan.VkDevice;
 import org.lwjgl.vulkan.VkSwapchainCreateInfoKHR;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Intercepts {@code VulkanGpuSurface.configure} swapchain creation to boost
@@ -15,7 +16,7 @@ import org.spongepowered.asm.mixin.injection.Redirect;
  */
 @Mixin(targets = "com.mojang.renderpearl.backend.vulkan.VulkanGpuSurface", remap = false)
 public abstract class VulkanGpuSurfaceMixin {
-    @Redirect(
+    @WrapOperation(
             method = "configure",
             at = @At(
                     value = "INVOKE",
@@ -25,7 +26,9 @@ public abstract class VulkanGpuSurfaceMixin {
             VkDevice vkDevice,
             VkSwapchainCreateInfoKHR createInfo,
             VkAllocationCallbacks allocator,
-            LongBuffer pSwapchain) {
-        return VulkanMailboxSwapchainHelper.createSwapchain(vkDevice, createInfo, allocator, pSwapchain);
+            LongBuffer pSwapchain,
+            Operation<Integer> original) {
+        VulkanMailboxSwapchainHelper.prepareSwapchainCreateInfo(vkDevice, createInfo);
+        return original.call(vkDevice, createInfo, allocator, pSwapchain);
     }
 }

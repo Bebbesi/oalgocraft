@@ -81,11 +81,14 @@ abstract class VehicleRenderer<T extends Entity> extends EntityRenderer<T, Vehic
     }
 
     static final class Rover extends VehicleRenderer<earth.terrarium.adastra.common.entities.vehicles.Rover> {
+        private static final String[] WHEELS = {"Wheel1", "Wheel2", "Wheel3", "Wheel4"};
+
         Rover(EntityRendererProvider.Context context) {
             super(context, "rover", "rover/tier_1_rover", 1, (root, state) -> {
                 ModelPart wheels = root.getChild("main").getChild("Wheels");
-                for (int i = 1; i <= 4; i++) wheels.getChild("Wheel" + i).xRot = state.wheelXRot;
-                for (int i = 1; i <= 2; i++) wheels.getChild("Wheel" + i).yRot = state.wheelYRot;
+                for (String wheel : WHEELS) wheels.getChild(wheel).xRot = state.wheelXRot;
+                wheels.getChild(WHEELS[0]).yRot = state.wheelYRot;
+                wheels.getChild(WHEELS[1]).yRot = state.wheelYRot;
             });
         }
 

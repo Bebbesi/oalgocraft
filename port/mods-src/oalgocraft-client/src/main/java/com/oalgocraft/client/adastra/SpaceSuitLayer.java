@@ -1,10 +1,13 @@
 package com.oalgocraft.client.adastra;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.logging.LogUtils;
 import earth.terrarium.adastra.common.items.armor.JetSuitItem;
 import java.util.EnumMap;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -30,14 +33,19 @@ import net.neoforged.fml.ModList;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.EntityRenderersEvent;
 import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
 
 /**
  * Draws the space suits of Ad Astra on players, armor stands and humanoid mobs. They have their own model with a visor
  * and a tank, and the visor is half transparent, so the armor layer of the game cannot draw them.
  */
 public final class SpaceSuitLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
+    private static final Logger LOGGER = LogUtils.getLogger();
+    private static final Map<Identifier, Identifier> TEXTURE_CACHE = new HashMap<>();
+
     private final EntityModelSet models;
     private final Map<Identifier, Map<EquipmentSlot, SpaceSuitModel<S>>> pieces = new HashMap<>();
+    private final Set<Identifier> missingSuitLayers = new HashSet<>();
 
     private SpaceSuitLayer(RenderLayerParent<S, M> renderer, EntityModelSet models) {
         super(renderer);
@@ -81,12 +89,38 @@ public final class SpaceSuitLayer<S extends HumanoidRenderState, M extends Human
         Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
         if (equippable == null || equippable.slot() != slot || equippable.assetId().isEmpty()) return;
         Identifier suit = equippable.assetId().get().identifier();
-        SpaceSuitModel<S> model = this.pieces.computeIfAbsent(suit, _ -> new EnumMap<>(EquipmentSlot.class))
-                .computeIfAbsent(slot, _ -> new SpaceSuitModel<>(
-                        this.models.bakeLayer(new ModelLayerLocation(suit, "main")), slot, this.getParentModel()));
+        if (this.missingSuitLayers.contains(suit)) return;
+        SpaceSuitModel<S> model = this.getOrBakeModel(suit, slot);
+        if (model == null) return;
+        Identifier texture = TEXTURE_CACHE.computeIfAbsent(
+                suit, id -> id.withPath(name -> "textures/entity/armor/" + name + ".png"));
         collector.order(1).submitModel(model, state, pose,
-                model.renderType(suit.withPath(name -> "textures/entity/armor/" + name + ".png")), light,
+                model.renderType(texture), light,
                 OverlayTexture.NO_OVERLAY, DyedItemColor.getOrDefault(stack, -1), null, state.outlineColor);
+    }
+
+    private SpaceSuitModel<S> getOrBakeModel(Identifier suit, EquipmentSlot slot) {
+        Map<EquipmentSlot, SpaceSuitModel<S>> bySlot = this.pieces.get(suit);
+        SpaceSuitModel<S> cached = bySlot != null ? bySlot.get(slot) : null;
+        if (cached != null) {
+            return cached;
+        }
+        try {
+            SpaceSuitModel<S> built = new SpaceSuitModel<>(
+                    this.models.bakeLayer(new ModelLayerLocation(suit, "main")), slot, this.getParentModel());
+            if (bySlot == null) {
+                bySlot = new EnumMap<>(EquipmentSlot.class);
+                this.pieces.put(suit, bySlot);
+            }
+            bySlot.put(slot, built);
+            return built;
+        } catch (RuntimeException ex) {
+            if (this.missingSuitLayers.add(suit)) {
+                LOGGER.warn("[oalgocraft-client] Skipping missing/incompatible Ad Astra space suit model '{}': {}",
+                        suit, ex.toString());
+            }
+            return null;
+        }
     }
 
     /** The jet suit moves its wearer on the client, but items only tick on the server since 1.21.5. */

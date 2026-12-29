@@ -1,16 +1,29 @@
 package com.oalgocraft.client.mixin;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Predicate;
+import org.objectweb.asm.ClassReader;
 import org.objectweb.asm.tree.ClassNode;
 import org.spongepowered.asm.mixin.extensibility.IMixinConfigPlugin;
 import org.spongepowered.asm.mixin.extensibility.IMixinInfo;
+import org.spongepowered.asm.service.IClassBytecodeProvider;
+import org.spongepowered.asm.service.IMixinService;
+import org.spongepowered.asm.service.MixinService;
 
 /**
- * Guards optional mod-integration mixins (e.g. Distant Horizons) so they only apply
- * when the target class actually exists on the classpath, without loading target classes.
+ * Guards optional mod-integration mixins (e.g. Distant Horizons, Veil, Sable, CPM) so they only
+ * apply when the target class actually exists on the classpath, without loading target classes.
+ *
+ * <p>Probes {@link MixinService}'s JPMS-aware bytecode provider first so targets living in other
+ * named NeoForge 26.4 modules are never skipped when {@code ClassLoader.getResource} returns
+ * {@code null}, with a classloader resource fallback for unit-test environments without a booted
+ * Mixin service.
  */
 public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
+    private static final int CLASS_EXISTS_FLAGS =
+            ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES;
     private static final String DH_NEAR_RING_MIXIN = "com.oalgocraft.client.mixin.DhNearRingPriorityMixin";
     private static final String DH_DYNAMIC_NEAR_CLIP_MIXIN = "com.oalgocraft.client.mixin.DhDynamicLoadedRadiusMixin";
     private static final String DH_NETWORK_PRIORITY_MIXIN = "com.oalgocraft.client.mixin.DhNetworkPriorityMixin";
@@ -102,7 +115,40 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
         return true;
     }
 
-    private static boolean classExists(String className) {
+    public static boolean classExists(String className) {
+        return classExists(
+                className,
+                OalgoClientMixinPlugin::existsViaMixinBytecodeProvider,
+                OalgoClientMixinPlugin::existsViaClassLoaderResource);
+    }
+
+    public static boolean classExists(
+            String className,
+            Predicate<String> bytecodeProviderProbe,
+            Predicate<String> classLoaderProbe) {
+        if (className == null || className.isEmpty()) {
+            return false;
+        }
+        if (bytecodeProviderProbe != null && bytecodeProviderProbe.test(className)) {
+            return true;
+        }
+        return classLoaderProbe != null && classLoaderProbe.test(className);
+    }
+
+    private static boolean existsViaMixinBytecodeProvider(String className) {
+        try {
+            IMixinService service = MixinService.getService();
+            if (service == null) {
+                return false;
+            }
+            IClassBytecodeProvider provider = service.getBytecodeProvider();
+            return provider != null && provider.getClassNode(className, false, CLASS_EXISTS_FLAGS) != null;
+        } catch (ClassNotFoundException | IOException | LinkageError | RuntimeException ignored) {
+            return false;
+        }
+    }
+
+    private static boolean existsViaClassLoaderResource(String className) {
         String resource = className.replace('.', '/') + ".class";
         ClassLoader cl = OalgoClientMixinPlugin.class.getClassLoader();
         return cl != null && cl.getResource(resource) != null;

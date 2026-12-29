@@ -15,10 +15,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /**
- * Last-resort Vulkan RenderPass integrity guard: if any stray {@link PreparedRenderType} without an OIT pipeline
- * still reaches {@link PreparedRenderType#drawFromBufferOit} via a custom renderer bypassing
- * {@code SubmitNodeCollection}, skip the draw cleanly before throwing {@link IllegalStateException} or mutating
- * the active Vulkan OIT render pass.
+ * Last-resort Vulkan RenderPass integrity guard: if any stray {@link PreparedRenderType} without a
+ * matching pipeline reaches {@link PreparedRenderType#drawFromBufferOit} or
+ * {@link PreparedRenderType#drawFromBuffer} (e.g. a custom renderer bypassing
+ * {@code SubmitNodeCollection}), skip the draw cleanly before throwing
+ * {@link IllegalStateException} or leaving the active Vulkan render pass unclosed.
  */
 @Mixin(PreparedRenderType.class)
 public abstract class PreparedRenderTypeMixin {
@@ -29,6 +30,23 @@ public abstract class PreparedRenderTypeMixin {
     @Shadow
     @Final
     private Function<OitStage, RenderPipeline> pipelineProvider;
+
+    @Inject(method = "drawFromBuffer", at = @At("HEAD"), cancellable = true)
+    private void oalgocraft$guardMissingNonOitPipeline(
+            StagedVertexBuffer.ExecuteInfo executeInfo,
+            RenderPass renderPass,
+            CallbackInfo ci) {
+        RenderPipeline pipeline;
+        try {
+            pipeline = this.pipelineProvider != null ? this.pipelineProvider.apply(null) : null;
+        } catch (RuntimeException ex) {
+            pipeline = null;
+        }
+        if (pipeline == null) {
+            OitRenderTypeGuard.warnMissingNonOitPipeline(this.name);
+            ci.cancel();
+        }
+    }
 
     @Inject(method = "drawFromBufferOit", at = @At("HEAD"), cancellable = true)
     private void oalgocraft$guardMissingOitPipeline(

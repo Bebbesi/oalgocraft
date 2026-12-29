@@ -26,7 +26,7 @@ public abstract class CubeMapPreloadMixin {
     @Inject(method = "render(FF)V", at = @At("HEAD"))
     private void oalgocraft$preloadCubeMapTexture(float xRot, float yRot, CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc != null && this.location != null) {
+        if (mc != null && this.location != null && mc.getTextureManager() != null) {
             mc.getTextureManager().getTexture(this.location);
         }
     }

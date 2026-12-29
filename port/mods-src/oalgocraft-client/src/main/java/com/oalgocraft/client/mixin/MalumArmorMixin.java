@@ -25,8 +25,9 @@ abstract class MalumArmorMixin {
 
     @ModifyReturnValue(method = "getHumanoidArmorModel", at = @At("RETURN"))
     private Model oalgocraft$onePiece(Model model, ItemStack stack, EquipmentClientInfo.LayerType type, Model original) {
+        if (stack == null || !(model instanceof LodestoneArmorModel armor)) return model;
         Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
-        if (!(model instanceof LodestoneArmorModel armor) || equippable == null) return model;
+        if (equippable == null) return model;
         EquipmentSlot slot = equippable.slot();
         ArmorPieceModel piece = this.oalgocraft$pieces.get(slot);
         if (piece == null || !piece.isFor(armor)) {

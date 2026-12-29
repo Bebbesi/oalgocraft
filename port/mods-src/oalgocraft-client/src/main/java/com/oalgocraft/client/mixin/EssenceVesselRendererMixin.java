@@ -58,7 +58,7 @@ public abstract class EssenceVesselRendererMixin {
             SubmitNodeCollector collector,
             CameraRenderState camera,
             CallbackInfo ci) {
-        if (state.itemResource == null || state.itemResource.isEmpty() || state.fillPercentage <= 0.0F) {
+        if (state == null || state.itemResource == null || state.itemResource.isEmpty() || state.fillPercentage <= 0.0F) {
             return;
         }
         TextureAtlasSprite sprite = Minecraft.getInstance()

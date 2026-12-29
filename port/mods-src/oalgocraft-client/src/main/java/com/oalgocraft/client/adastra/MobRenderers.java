@@ -15,6 +15,9 @@ import net.minecraft.world.entity.monster.hoglin.HoglinBase;
 
 /** Ad Astra mobs that need nothing but a texture and an animation. The animations are the ones of the 1.21.1 mod. */
 final class MobRenderers {
+    private static final String[] BACK_ARMS = {"backarm1", "backarm2", "backarm3", "backarm4"};
+    private static final String[] CRAWLER_LEGS = {"leg1", "leg2", "leg3", "leg4"};
+
     private MobRenderers() {}
 
     static EntityRenderer<Mob, ?> corruptedLunarian(EntityRendererProvider.Context context) {
@@ -30,8 +33,9 @@ final class MobRenderers {
             arms.getChild("arm1").setRotation(armReach + sway, 0, sway);
             arms.getChild("arm2").setRotation(armReach - sway, 0, -sway);
             ModelPart backArms = root.getChild("extra_arms");
-            for (int i = 1; i <= 4; i++) {
-                backArms.getChild("backarm" + i).yRot = Mth.cos(walk * 0.3662F + Mth.PI) * speed / 2;
+            float backRot = Mth.cos(walk * 0.3662F + Mth.PI) * speed / 2;
+            for (String arm : BACK_ARMS) {
+                backArms.getChild(arm).yRot = backRot;
             }
         });
     }
@@ -39,7 +43,7 @@ final class MobRenderers {
     static EntityRenderer<Mob, ?> starCrawler(EntityRendererProvider.Context context) {
         return new Simple(context, "star_crawler", "mob/star_crawler", 0, (root, state) -> {
             float angle = Mth.cos(state.walkAnimationPos * 0.6662F) * state.walkAnimationSpeed;
-            for (int i = 1; i <= 4; i++) root.getChild("leg" + i).yRot = angle;
+            for (String leg : CRAWLER_LEGS) root.getChild(leg).yRot = angle;
         });
     }
 

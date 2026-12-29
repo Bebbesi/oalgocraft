@@ -1,5 +1,7 @@
 package com.oalgocraft.client.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
+import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.mojang.logging.LogUtils;
 import com.oalgocraft.client.util.PotatoMode;
 import net.minecraft.client.renderer.texture.SpriteContents;
@@ -13,7 +15,6 @@ import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
-import org.spongepowered.asm.mixin.injection.Redirect;
 
 /**
  * Prevents MC 26.4 Stitcher mipmap/anisotropy padding from exploding modded blocks.png to
@@ -66,18 +67,22 @@ public abstract class SpriteLoaderMixin {
         return mipLevel;
     }
 
-    @Redirect(
+    @WrapOperation(
             method = "stitch(Ljava/util/List;ILjava/util/concurrent/Executor;)Lnet/minecraft/client/renderer/texture/SpriteLoader$Preparations;",
             at = @At(
                     value = "NEW",
                     target = "(IIII)Lnet/minecraft/client/renderer/texture/Stitcher;"))
     private Stitcher<SpriteContents> oalgocraft$createCompactStitcher(
-            int maxWidth, int maxHeight, int mipLevel, int maxAnisotropyBit) {
+            int maxWidth,
+            int maxHeight,
+            int mipLevel,
+            int maxAnisotropyBit,
+            Operation<Stitcher<SpriteContents>> original) {
         int effectiveAniso = (OALGOCRAFT$ATLAS_OPT_ENABLED
                 && mipLevel > 0
                 && OALGOCRAFT$BLOCKS_ATLAS.equals(this.location))
                 ? 0
                 : maxAnisotropyBit;
-        return new Stitcher<>(maxWidth, maxHeight, mipLevel, effectiveAniso);
+        return original.call(maxWidth, maxHeight, mipLevel, effectiveAniso);
     }
 }

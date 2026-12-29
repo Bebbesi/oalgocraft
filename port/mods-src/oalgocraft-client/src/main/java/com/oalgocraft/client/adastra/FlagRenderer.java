@@ -40,7 +40,9 @@ import org.slf4j.Logger;
  */
 final class FlagRenderer implements BlockEntityRenderer<FlagBlockEntity, FlagRenderer.State> {
     private static final Logger LOGGER = LogUtils.getLogger();
+    private static final int MAX_CACHED_IMAGES = 256;
     private static final Map<Identifier, Boolean> IMAGES = new HashMap<>();
+    private static @Nullable Property<?> cachedFacingProperty;
 
     static final class State extends PartsState {
         boolean lower;
@@ -66,7 +68,8 @@ final class FlagRenderer implements BlockEntityRenderer<FlagBlockEntity, FlagRen
                                    ModelFeatureRenderer.@Nullable CrumblingOverlay breaking) {
         BlockEntityRenderer.super.extractRenderState(flag, state, partialTick, camera, breaking);
         state.block = flag.getBlockState();
-        state.lower = state.block.getValue(BlockStateProperties.DOUBLE_BLOCK_HALF) == DoubleBlockHalf.LOWER;
+        state.lower = state.block.getValueOrElse(BlockStateProperties.DOUBLE_BLOCK_HALF, DoubleBlockHalf.LOWER)
+                == DoubleBlockHalf.LOWER;
         state.head = null;
         state.image = null;
         if (state.lower) {
@@ -79,16 +82,28 @@ final class FlagRenderer implements BlockEntityRenderer<FlagBlockEntity, FlagRen
     }
 
     private static boolean load(ImageContent image) {
-        return IMAGES.computeIfAbsent(image.toTexture(), id -> {
-            try (NativeImage pixels = NativeImage.read(image.data())) {
-                Minecraft.getInstance().getTextureManager().registerProvider(id,
-                        new ExternalTextureProvider(TextureResources.from2dImage(id::toString, pixels)));
-                return true;
-            } catch (Exception e) {
-                LOGGER.warn("Cannot read the image of a flag: {}", e.toString());
-                return false;
-            }
-        });
+        Identifier id = image.toTexture();
+        if (id == null) return false;
+        Boolean cached = IMAGES.get(id);
+        if (cached != null) return cached;
+        byte[] data = image.data();
+        if (data == null || data.length == 0) {
+            if (IMAGES.size() < MAX_CACHED_IMAGES) IMAGES.put(id, Boolean.FALSE);
+            return false;
+        }
+        boolean ok;
+        try (NativeImage pixels = NativeImage.read(data)) {
+            Minecraft.getInstance().getTextureManager().registerProvider(id,
+                    new ExternalTextureProvider(TextureResources.from2dImage(id::toString, pixels)));
+            ok = true;
+        } catch (Exception e) {
+            LOGGER.warn("Cannot read the image of a flag: {}", e.toString());
+            ok = false;
+        }
+        if (IMAGES.size() < MAX_CACHED_IMAGES) {
+            IMAGES.put(id, ok);
+        }
+        return ok;
     }
 
     @Override
@@ -120,8 +135,15 @@ final class FlagRenderer implements BlockEntityRenderer<FlagBlockEntity, FlagRen
 
     /** The property is a class of Ad Astra with eight directions, for example {@code north_east}. */
     private static float degrees(BlockState block) {
+        Property<?> cached = cachedFacingProperty;
+        if (cached != null && block.hasProperty(cached)) {
+            return degrees(block, cached);
+        }
         for (Property<?> property : block.getProperties()) {
-            if (property.getName().equals("facing")) return degrees(block, property);
+            if (property.getName().equals("facing")) {
+                cachedFacingProperty = property;
+                return degrees(block, property);
+            }
         }
         return 0;
     }

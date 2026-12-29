@@ -120,6 +120,9 @@ public final class DhHorizonPolicy {
                 playerX, playerZ, nearRingRadiusSq);
     }
 
+    /** Sentinel returned by {@link #comparePreDhInt} when comparison should delegate to DH's native comparator. */
+    public static final int DELEGATE_TO_DH = Integer.MIN_VALUE;
+
     /**
      * Pre-comparator for {@code LodQuadTree#lambda$loadQueuedSections$0}.
      *
@@ -148,6 +151,22 @@ public final class DhHorizonPolicy {
             boolean aCanRender, boolean aDirty, long aPos, byte aDetail, int aCenterX, int aCenterZ,
             boolean bCanRender, boolean bDirty, long bPos, byte bDetail, int bCenterX, int bCenterZ,
             int playerX, int playerZ, long nearRingRadiusSq) {
+        int cmp = comparePreDhInt(
+                aCanRender, aDirty, aPos, aDetail, aCenterX, aCenterZ,
+                bCanRender, bDirty, bPos, bDetail, bCenterX, bCenterZ,
+                playerX, playerZ, nearRingRadiusSq);
+        return cmp == DELEGATE_TO_DH ? null : cmp;
+    }
+
+    /**
+     * Allocation-free primitive variant of {@link #comparePreDh} for DH's {@code O(N log N)}
+     * {@code TimSort} comparator hot loop. Returns {@link #DELEGATE_TO_DH} when DH's native
+     * comparator should decide.
+     */
+    public static int comparePreDhInt(
+            boolean aCanRender, boolean aDirty, long aPos, byte aDetail, int aCenterX, int aCenterZ,
+            boolean bCanRender, boolean bDirty, long bPos, byte bDetail, int bCenterX, int bCenterZ,
+            int playerX, int playerZ, long nearRingRadiusSq) {
         long distSqA = distSqBlocks(playerX, playerZ, aCenterX, aCenterZ);
         long distSqB = distSqBlocks(playerX, playerZ, bCenterX, bCenterZ);
         boolean inNearA = distSqA <= nearRingRadiusSq;
@@ -169,7 +188,7 @@ public final class DhHorizonPolicy {
             }
             return Long.compare(aPos, bPos);
         }
-        return null;
+        return DELEGATE_TO_DH;
     }
 
     static int sectionLoadBucket(boolean canRender, boolean dirty, boolean inNearRing) {

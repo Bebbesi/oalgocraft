@@ -1,6 +1,5 @@
 package com.oalgocraft.client.adastra;
 
-import java.util.List;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
@@ -22,8 +21,11 @@ final class SpaceSuitModel<S extends HumanoidRenderState> extends HumanoidModel<
     public void setupAnim(S state) {
         this.wearer.setupAnim(state);
         ClientHooks.copyModelProperties(this.wearer, this);
-        for (ModelPart part : List.of(this.head, this.body, this.rightArm, this.leftArm, this.rightLeg, this.leftLeg)) {
-            part.visible = true;
-        }
+        this.head.visible = true;
+        this.body.visible = true;
+        this.rightArm.visible = true;
+        this.leftArm.visible = true;
+        this.rightLeg.visible = true;
+        this.leftLeg.visible = true;
     }
 }
