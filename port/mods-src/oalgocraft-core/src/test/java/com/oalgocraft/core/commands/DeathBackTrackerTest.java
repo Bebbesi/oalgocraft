@@ -1,8 +1,12 @@
 package com.oalgocraft.core.commands;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonElement;
+import com.mojang.serialization.JsonOps;
+import com.oalgocraft.core.commands.DeathBackData.DeathRecord;
 import com.oalgocraft.core.commands.DeathBackTracker.DeathPoint;
 import java.util.Optional;
 import java.util.Set;
@@ -30,6 +34,7 @@ final class DeathBackTrackerTest {
         assertEquals(Level.NETHER, first.get().dimension());
         assertEquals(p1, first.get().pos());
         assertEquals(45.0f, first.get().yRot(), 0.001f);
+        assertFalse(first.get().gravePlaced());
 
         DeathBackTracker.markUsed(id, first.get());
         assertTrue(DeathBackTracker.resolveAvailable(id, Optional.of(GlobalPos.of(Level.NETHER, p1)), 0.0f, 0.0f).isEmpty());
@@ -43,7 +48,72 @@ final class DeathBackTrackerTest {
     }
 
     @Test
-    void vanillaLastDeathFallbackWorksOnceAfterRestart() {
+    void savedDataCodecRoundTripPersistsAndPreventsRestartRearm() {
+        UUID playerId = UUID.randomUUID();
+        UUID deathId = UUID.randomUUID();
+        BlockPos rawDeath = new BlockPos(150, 100, 150);
+        BlockPos gravePos = new BlockPos(150, 102, 151);
+
+        DeathBackData original = new DeathBackData();
+        DeathBackTracker.recordDeath(original, playerId, Level.OVERWORLD, rawDeath, 120.0f, 15.0f, 1_700_000_000_000L);
+        DeathBackTracker.refineWithGravestone(original, playerId, deathId, Level.OVERWORLD, gravePos, 1_700_000_000_100L);
+
+        // Simulate server restart before /back is consumed.
+        JsonElement encoded = DeathBackData.CODEC.encodeStart(JsonOps.INSTANCE, original).getOrThrow();
+        DeathBackData reloaded = DeathBackData.CODEC.parse(JsonOps.INSTANCE, encoded).getOrThrow();
+
+        Optional<DeathPoint> afterRestart = DeathBackTracker.resolveAvailable(
+                reloaded, playerId, Optional.of(GlobalPos.of(Level.OVERWORLD, rawDeath)), 0.0f, 0.0f);
+        assertTrue(afterRestart.isPresent());
+        assertEquals(gravePos, afterRestart.get().pos());
+        assertEquals(120.0f, afterRestart.get().yRot(), 0.001f);
+        assertTrue(afterRestart.get().gravePlaced());
+
+        // Consume /back and simulate a second server restart.
+        DeathBackTracker.markUsed(reloaded, playerId, afterRestart.get());
+        JsonElement encodedUsed = DeathBackData.CODEC.encodeStart(JsonOps.INSTANCE, reloaded).getOrThrow();
+        DeathBackData reloadedUsed = DeathBackData.CODEC.parse(JsonOps.INSTANCE, encodedUsed).getOrThrow();
+
+        // Even though vanilla getLastDeathLocation() still points at rawDeath, /back MUST stay disabled.
+        assertTrue(DeathBackTracker.resolveAvailable(
+                reloadedUsed, playerId, Optional.of(GlobalPos.of(Level.OVERWORLD, rawDeath)), 0.0f, 0.0f).isEmpty());
+        assertTrue(DeathBackTracker.resolveAvailable(
+                reloadedUsed, playerId, Optional.of(GlobalPos.of(Level.OVERWORLD, gravePos)), 0.0f, 0.0f).isEmpty());
+
+        // A genuinely new death location from vanilla fallback still works.
+        BlockPos newerDeath = new BlockPos(200, 64, 200);
+        assertTrue(DeathBackTracker.resolveAvailable(
+                reloadedUsed, playerId, Optional.of(GlobalPos.of(Level.OVERWORLD, newerDeath)), 0.0f, 0.0f).isPresent());
+    }
+
+    @Test
+    void gravestoneBreakClearsOnlyMatchingOwnerEntry() {
+        UUID ownerId = UUID.randomUUID();
+        UUID otherId = UUID.randomUUID();
+        UUID oldDeathId = UUID.randomUUID();
+        UUID latestDeathId = UUID.randomUUID();
+        DeathBackData data = new DeathBackData();
+
+        DeathBackTracker.recordDeath(data, ownerId, Level.OVERWORLD, new BlockPos(50, 70, 50), 0.0f, 0.0f, 100L);
+        DeathBackTracker.refineWithGravestone(data, ownerId, latestDeathId, Level.OVERWORLD, new BlockPos(51, 70, 50), 101L);
+
+        // Another player breaking the grave must NOT clear the owner's /back.
+        assertFalse(DeathBackTracker.markGravestoneBroken(data, otherId, ownerId, latestDeathId));
+        assertTrue(DeathBackTracker.resolveAvailable(data, ownerId, Optional.empty(), 0.0f, 0.0f).isPresent());
+
+        // Owner breaking an older gravestone must NOT clear the latest /back.
+        assertFalse(DeathBackTracker.markGravestoneBroken(data, ownerId, ownerId, oldDeathId));
+        assertTrue(DeathBackTracker.resolveAvailable(data, ownerId, Optional.empty(), 0.0f, 0.0f).isPresent());
+
+        // Owner breaking the matching gravestone consumes /back.
+        assertTrue(DeathBackTracker.markGravestoneBroken(data, ownerId, ownerId, latestDeathId));
+        assertTrue(DeathBackTracker.resolveAvailable(data, ownerId, Optional.empty(), 0.0f, 0.0f).isEmpty());
+        Optional<DeathRecord> stored = data.get(ownerId);
+        assertTrue(stored.isPresent() && stored.get().used());
+    }
+
+    @Test
+    void vanillaLastDeathFallbackWorksOnceWhenNoSavedDataRecordExists() {
         UUID id = UUID.randomUUID();
         GlobalPos gp = GlobalPos.of(Level.END, new BlockPos(50, 64, 50));
 
@@ -60,29 +130,61 @@ final class DeathBackTrackerTest {
     }
 
     @Test
-    void findSafeDestinationPrefersOriginAndAvoidsHazardsAndVoid() {
-        BlockPos origin = new BlockPos(10, 70, 10);
-        assertEquals(origin, DeathBackTracker.findSafeDestination(origin, -64, 319, p -> true, p -> false));
+    void cooldownBlocksSpamForFiveSeconds() {
+        UUID id = UUID.randomUUID();
+        assertEquals(0, DeathBackTracker.remainingCooldownSeconds(id, 10_000L));
 
-        // Origin blocked or hazarded -> moves up to y=71
-        BlockPos blocked = origin;
+        DeathBackTracker.recordUseTime(id, 10_000L);
+        assertEquals(5, DeathBackTracker.remainingCooldownSeconds(id, 10_000L));
+        assertEquals(4, DeathBackTracker.remainingCooldownSeconds(id, 11_001L));
+        assertEquals(1, DeathBackTracker.remainingCooldownSeconds(id, 14_999L));
+        assertEquals(0, DeathBackTracker.remainingCooldownSeconds(id, 15_000L));
+        assertEquals(0, DeathBackTracker.remainingCooldownSeconds(id, 25_000L));
+    }
+
+    @Test
+    void findSafeDestinationPrefersSolidFloorAvoidsHazardsAndHandlesVoid() {
+        BlockPos origin = new BlockPos(10, 70, 10);
+        // Origin over open air, but (11, 70, 10) has a solid floor underneath -> picks (11, 70, 10).
+        BlockPos solidSpot = new BlockPos(11, 70, 10);
+        assertEquals(
+                solidSpot,
+                DeathBackTracker.findSafeDestination(
+                        origin, -64, 319, false,
+                        p -> true,
+                        p -> false,
+                        p -> p.equals(solidSpot.below())));
+
+        // Origin blocked or hazarded -> moves up to y=71 on top of solid block at origin.
         BlockPos found = DeathBackTracker.findSafeDestination(
-                origin, -64, 319,
-                p -> !p.equals(blocked),
-                p -> p.equals(blocked));
+                origin, -64, 319, true,
+                p -> !p.equals(origin),
+                p -> p.equals(origin),
+                p -> p.equals(origin));
         assertEquals(new BlockPos(10, 71, 10), found);
 
-        // Lava at origin & above -> shifts laterally
+        // Lava at origin & above -> shifts laterally to solid safe ground.
         Set<BlockPos> hazards = Set.of(origin, origin.above(), origin.above(2));
         BlockPos lateral = DeathBackTracker.findSafeDestination(
-                origin, -64, 319,
+                origin, -64, 319, false,
                 p -> true,
-                hazards::contains);
+                hazards::contains,
+                p -> !hazards.contains(p));
         assertTrue(!hazards.contains(lateral) && !hazards.contains(lateral.above()));
 
-        // Void death clamps safely above minY
+        // No solid floor anywhere and gravePlaced -> safe fallback on top of gravestone.
+        assertEquals(
+                new BlockPos(10, 71, 10),
+                DeathBackTracker.findSafeDestination(
+                        origin, -64, 319, true,
+                        p -> true,
+                        p -> false,
+                        p -> false));
+
+        // Void death clamps safely above minY.
         BlockPos voidPos = new BlockPos(0, -80, 0);
-        BlockPos clamped = DeathBackTracker.findSafeDestination(voidPos, -64, 319, p -> true, p -> false);
+        BlockPos clamped = DeathBackTracker.findSafeDestination(
+                voidPos, -64, 319, false, p -> true, p -> false, p -> true);
         assertEquals(-63, clamped.getY());
     }
 }

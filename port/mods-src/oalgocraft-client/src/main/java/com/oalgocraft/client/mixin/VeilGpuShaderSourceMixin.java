@@ -5,6 +5,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.resources.ResourceManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Pseudo;
 import org.spongepowered.asm.mixin.Shadow;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.ModifyVariable;
@@ -14,6 +15,7 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * {@code shaders/} prefix to Veil's {@code GpuShaderSource} (e.g. Simulated End Sea shaders
  * used in The Aether and The End).
  */
+@Pseudo
 @Mixin(targets = "foundry.veil.api.client.render.gpu.GpuShaderSource", remap = false)
 public abstract class VeilGpuShaderSourceMixin {
     @Shadow
