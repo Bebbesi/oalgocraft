@@ -15815,6 +15815,24 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_s50_jar_20_26_4.py",
+      "jars": [
+        "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
+        "iris-neoforge-1.12.5+mc26.4.1.jar",
+        "Sodium-Suite-26.4.jar",
+        "ClientQoL-Suite-26.4.jar",
+        "SkyAesthetics-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
