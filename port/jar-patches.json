@@ -15390,6 +15390,20 @@
         "--apply",
         "{mods}/Supplementaries-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_moonlight_merged_pack_race_26_4.py",
+      "jars": [
+        "Supplementaries-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Supplementaries-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Supplementaries-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
