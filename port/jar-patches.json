@@ -16059,6 +16059,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_w2_opt10_jei_jer_26_4.py",
+      "jars": [
+        "JEI-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JEI-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JEI-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [

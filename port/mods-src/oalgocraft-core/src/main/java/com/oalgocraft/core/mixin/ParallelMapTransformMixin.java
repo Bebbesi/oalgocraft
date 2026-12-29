@@ -3,6 +3,7 @@ package com.oalgocraft.core.mixin;
 import com.oalgocraft.core.perf.OalgoPerfFlags;
 import com.oalgocraft.core.perf.ParallelMapTransformHelper;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.Map;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
@@ -76,8 +77,11 @@ public abstract class ParallelMapTransformMixin {
                     executor);
         }
 
+        final boolean preserveIdentity = input instanceof IdentityHashMap<?, ?>;
         CompletableFuture<Map<K, V>> combined = CompletableFuture.allOf(futures).thenApply(ignored -> {
-            Map<K, V> result = HashMap.newHashMap(count);
+            Map<K, V> result = preserveIdentity
+                    ? new IdentityHashMap<>(count)
+                    : HashMap.newHashMap(count);
             for (int i = 0; i < count; i++) {
                 @SuppressWarnings("unchecked")
                 V v = (V) outputs[i];
