@@ -70,7 +70,8 @@
     "oritech:biosteel_ingot",
     "cluttered:chiseled_gold_block",
     "nuclearcraftneohaul:fertile_isotope_uranium_block",
-    "nuclearcraftneohaul:fertile_isotope_plutonium_block"
+    "nuclearcraftneohaul:fertile_isotope_plutonium_block",
+    "nuclearcraftneohaul:fertile_isotope_neptunium_block"
   ],
   "ignored_recipe_types": [
     "cucumber:shaped_tag",
