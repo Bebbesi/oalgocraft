@@ -15567,6 +15567,24 @@
         "{mods}/Placebo-Suite-26.4.jar",
         "{mods}/Puffish-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_s50_jar_10_26_4.py",
+      "jars": [
+        "Malum-Suite-26.4.jar",
+        "Occultism-Suite-26.4.jar",
+        "ForbiddenArcanus-Suite-26.4.jar",
+        "NaturesAura-Suite-26.4.jar",
+        "Darkhax-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
