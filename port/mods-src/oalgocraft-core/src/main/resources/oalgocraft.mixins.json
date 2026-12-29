@@ -140,6 +140,7 @@
     "client.ModelGroupCollectorMixin",
     "client.ModelManagerDedupCleanupMixin",
     "client.MultiPartSharedStateMixin",
+    "client.MultiPartUnbakedVisualGroupMixin",
     "client.QuadCollectionAccessor",
     "client.QuadCollectionBuilderMixin",
     "client.SessionSearchTreesMixin",

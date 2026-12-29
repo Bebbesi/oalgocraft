@@ -32,6 +32,10 @@ public final class OalgoPerfFlags {
             ALL_ENABLED && readBoolean("oalgocraft.perf.fastParallelMapTransform", true);
     public static final boolean FAST_MODEL_GROUP_COLLECTOR =
             ALL_ENABLED && readBoolean("oalgocraft.perf.fastModelGroupCollector", true);
+    public static final boolean FAST_MODEL_DISPATCH =
+            ALL_ENABLED && readBoolean("oalgocraft.perf.fastModelDispatch", true);
+    public static final boolean FAST_BATCHED_RELOAD =
+            ALL_ENABLED && readBoolean("oalgocraft.perf.fastBatchedReload", true);
 
     /**
      * Compressed OGG threshold in bytes above which unstreamed sounds are promoted to streaming

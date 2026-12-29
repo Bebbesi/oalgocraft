@@ -4,6 +4,7 @@ import com.mojang.logging.LogUtils;
 import com.oalgocraft.core.cache.atlas.AtlasStitchCache;
 import com.oalgocraft.core.client.CachedLayoutStitcher;
 import com.oalgocraft.core.client.ParallelMipmapRunner;
+import com.oalgocraft.core.client.perf.ClientReloadPerfHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.TextureFilteringMethod;
@@ -104,20 +105,27 @@ public abstract class AtlasStitchCacheMixin {
         try {
             int mipLevel = oalgo$computeMipLevel(sprites, maxMipmapLevels);
             Options options = Minecraft.getInstance().options;
-            int anisotropyBit = options.textureFiltering().get() != TextureFilteringMethod.ANISOTROPIC
+            int rawAnisotropyBit = options.textureFiltering().get() != TextureFilteringMethod.ANISOTROPIC
                     ? 0
                     : options.maxAnisotropyBit().get();
             boolean atlasPaddingOpt = Boolean.parseBoolean(System.getProperty("oalgocraft.perf.atlas_padding", "true"));
-            int padding = (atlasPaddingOpt && mipLevel <= 0)
-                    ? 0
-                    : (1 << mipLevel << (int) Math.clamp((long) (anisotropyBit - 1), 0L, 4L));
+            String atlasLocationStr = this.location.toString();
+            int anisotropyBit = ClientReloadPerfHelper.computeEffectiveAtlasAnisotropyBit(
+                    atlasLocationStr, mipLevel, rawAnisotropyBit, atlasPaddingOpt);
+            int padding = ClientReloadPerfHelper.computeEffectiveAtlasPadding(
+                    atlasLocationStr, mipLevel, rawAnisotropyBit, atlasPaddingOpt);
 
-            List<AtlasStitchCache.SpriteDim> dims = new ArrayList<>(sprites.size());
-            for (SpriteContents sc : sprites) {
-                dims.add(new AtlasStitchCache.SpriteDim(sc.name().toString(), sc.width(), sc.height()));
+            int spriteCount = sprites.size();
+            String[] spriteIds = new String[spriteCount];
+            List<AtlasStitchCache.SpriteDim> dims = new ArrayList<>(spriteCount);
+            for (int i = 0; i < spriteCount; i++) {
+                SpriteContents sc = sprites.get(i);
+                String id = sc.name().toString();
+                spriteIds[i] = id;
+                dims.add(new AtlasStitchCache.SpriteDim(id, sc.width(), sc.height()));
             }
             AtlasStitchCache.Request request = AtlasStitchCache.buildRequest(
-                    this.location.toString(),
+                    atlasLocationStr,
                     this.maxSupportedTextureSize,
                     mipLevel,
                     anisotropyBit,
@@ -135,13 +143,12 @@ public abstract class AtlasStitchCacheMixin {
                 return;
             }
 
-            int count = sprites.size();
-            SpriteContents[] matchedSprites = new SpriteContents[count];
-            int[] xs = new int[count];
-            int[] ys = new int[count];
-            for (int i = 0; i < count; i++) {
+            SpriteContents[] matchedSprites = new SpriteContents[spriteCount];
+            int[] xs = new int[spriteCount];
+            int[] ys = new int[spriteCount];
+            for (int i = 0; i < spriteCount; i++) {
                 SpriteContents sc = sprites.get(i);
-                AtlasStitchCache.Placement p = layout.placements().get(sc.name().toString());
+                AtlasStitchCache.Placement p = layout.placements().get(spriteIds[i]);
                 if (p == null) {
                     OALGO_PENDING_SAVE.set(new OalgoPendingStitchSave(cacheDir, request, startNanos));
                     return;
