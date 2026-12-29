@@ -1344,6 +1344,20 @@
     "Porta carburante di scorta e cambia motori o carrelli per tarare velocità, portanza e salita."
   ],
   "task.750165296F63428E.title": "Costruisci un Biplano",
+  "quest.2583A7AA0C41A772.title": "Tempra il cioccolato fondente",
+  "quest.2583A7AA0C41A772.subtitle": "Facoltativa · Create Chocolate",
+  "quest.2583A7AA0C41A772.quest_desc": [
+    "Espandi la tua cucina Create con Create: Chocolate compattando cioccolato fondente liquido in 4 barrette.",
+    "Ottieni una Fontana di Cioccolato decorativa per trasformare la sala della tua base in una pasticceria."
+  ],
+  "task.4B4A381C957949BF.title": "Prepara 4 barrette di cioccolato fondente",
+  "quest.6F7919A20FE2A22D.title": "Passa ai serbatoi Fluidic",
+  "quest.6F7919A20FE2A22D.subtitle": "Facoltativa · Fluidic Tanks",
+  "quest.6F7919A20FE2A22D.quest_desc": [
+    "Rivesti un serbatoio Fluidic base con blocchi di rame per costruire un serbatoio di rame ad alta capienza per lava, latte o cioccolato liquido.",
+    "Abbinalo ai rubinetti per versare i fluidi in modo pulito dentro bacini, calderoni o secchi."
+  ],
+  "task.0C1DCE224147BF91.title": "Costruisci un serbatoio Fluidic di rame",
   "quest.4F8FEE1289605C09.title": "Completa l'Età del Ferro",
   "quest.4F8FEE1289605C09.subtitle": "Tappa obbligatoria dell'Età",
   "quest.4F8FEE1289605C09.quest_desc": [
@@ -1612,6 +1626,20 @@
     "Portane una scorta con te prima di sfidare draghi, l'Undergarden o il Wither."
   ],
   "task.34CD7A7CAC74935D.title": "Cuoci 2 Bistecche di Filetto Blu",
+  "quest.0C440F48B2951C85.title": "Prepara coni gelato",
+  "quest.0C440F48B2951C85.subtitle": "Facoltativa · Create Ice Creams",
+  "quest.0C440F48B2951C85.quest_desc": [
+    "Pressa le cialde in coni croccanti e aggiungi crema al cioccolato per preparare 2 coni gelato al cioccolato.",
+    "I dolci aiutano a mantenere alti tutti i gruppi alimentari di Nourished prima di scendere nel Nether."
+  ],
+  "task.17E1E76B3D6DF5A9.title": "Prepara 2 coni gelato al cioccolato",
+  "quest.2153B08F2EB28F04.title": "Collega un joystick di volo",
+  "quest.2153B08F2EB28F04.subtitle": "Facoltativa · Aeronautics Joystick",
+  "quest.2153B08F2EB28F04.quest_desc": [
+    "Combina un Collegamento di Pietrarossa e una Leva Analogica per creare un Ricevitore Joystick a Frequenza per il pilotaggio dei dirigibili.",
+    "Sintonizza le frequenze per governare con precisione i congegni fisici dal timone."
+  ],
+  "task.44F5F8ECE25F12D7.title": "Crea un Ricevitore Joystick a Frequenza",
   "quest.03CFDBEAED01536E.title": "Completa l'Età Medievale",
   "quest.03CFDBEAED01536E.subtitle": "Tappa obbligatoria dell'Età",
   "quest.03CFDBEAED01536E.quest_desc": [
@@ -2150,6 +2178,20 @@
     "Collegalo a drenaggi e a una Stampante Meccanica per duplicare i tuoi migliori libri incantati su ogni attrezzo."
   ],
   "task.6D0208A4F3180222.title": "Crea un Incantatore Blaze",
+  "quest.4DC073E74D0F9340.title": "Rinforza con tiranti a trave",
+  "quest.4DC073E74D0F9340.subtitle": "Facoltativa · Bits and Bobs",
+  "quest.4DC073E74D0F9340.quest_desc": [
+    "Forgia 4 tiranti a trave con travi metalliche e lega di andesite per stendere tralicci diagonali su ponti, gru e capannoni industriali.",
+    "Ricompensa bonus: un Cuscinetto Volano per far girare grandi volani cinetici."
+  ],
+  "task.10721427231ACCCA.title": "Crea 4 tiranti a trave",
+  "quest.7E5535928F12C152.title": "Assembla una console di comando",
+  "quest.7E5535928F12C152.subtitle": "Facoltativa · Aeroworks",
+  "quest.7E5535928F12C152.quest_desc": [
+    "Costruisci una Console di Comando Aeroworks con rivestimento d'ottone, meccanismo di precisione e collegamenti di pietrarossa per cabine di pilotaggio o sale controllo.",
+    "Inserisci il Modulo Joystick ricevuto in premio nella console per inviare comandi precisi."
+  ],
+  "task.3990D67E56F77536.title": "Costruisci una Console di Comando",
   "quest.431E9D15220F6974.title": "Completa l'Età Industriale",
   "quest.431E9D15220F6974.subtitle": "Tappa obbligatoria dell'Età",
   "quest.431E9D15220F6974.quest_desc": [
@@ -2404,6 +2446,34 @@
     "Cattura i mob per creare compatte fattorie Easy Mob Farm e usa il Caricatore di Chunk in premio per tenerle attive mentre esplori."
   ],
   "task.751FB0F8E8802E83.title": "Crea una Gabbia di Contenimento",
+  "quest.4223D7C9E3204DBE.title": "Avvia un rotore Electro Energetics",
+  "quest.4223D7C9E3204DBE.subtitle": "Facoltativa · Electro Energetics",
+  "quest.4223D7C9E3204DBE.quest_desc": [
+    "Costruisci un Rotore Alternatore per avviare vere reti elettriche ad alta tensione con cavi sospesi, trasformatori, fusibili e contatori.",
+    "Stendi le bobine di filo di rame ricevute in premio tra i connettori per alimentare la tua base."
+  ],
+  "task.2694791CEF694223.title": "Costruisci un Rotore Alternatore",
+  "quest.7A645AA8F688E373.title": "Installa una Cava Create",
+  "quest.7A645AA8F688E373.subtitle": "Facoltativa · Create Quarry",
+  "quest.7A645AA8F688E373.quest_desc": [
+    "Assembla meccanicamente una Cava Create con rivestimenti d'ottone, lastre robuste e perle di ender per scavare automaticamente aree delimitate.",
+    "Usa i picchetti ricevuti in premio per segnare i vertici dello scavo prima di collegare la rotazione."
+  ],
+  "task.536911CDBB614806.title": "Costruisci una Cava Create",
+  "quest.347EB69F24AA421D.title": "Collega un Lupo Meccanico",
+  "quest.347EB69F24AA421D.subtitle": "Facoltativa · Mechanical Companion",
+  "quest.347EB69F24AA421D.quest_desc": [
+    "Crea un Collegamento Lupo Meccanico per comandare e richiamare il tuo compagno lupo meccanico personalizzabile.",
+    "Installa potenziamenti come le Piastre Rinforzate in premio, zanne fusorie o balestre montate per le spedizioni."
+  ],
+  "task.647E0BF0EFF824EF.title": "Crea un Collegamento Lupo Meccanico",
+  "quest.774CC92FA59ADC34.title": "Assembla un Tablet di Collegamento",
+  "quest.774CC92FA59ADC34.subtitle": "Facoltativa · Create Link Tablet",
+  "quest.774CC92FA59ADC34.quest_desc": [
+    "Completa l'assemblaggio sequenziale di un Tablet di Collegamento per gestire a distanza i collegamenti di pietrarossa Create.",
+    "Fissalo sui supporti girevoli in premio per creare pannelli di controllo a parete ordinati."
+  ],
+  "task.53B544D06D06939E.title": "Assembla un Tablet di Collegamento",
   "quest.1A605C0C5308B4EF.title": "Completa l'Età Elettrica",
   "quest.1A605C0C5308B4EF.subtitle": "Tappa obbligatoria dell'Età",
   "quest.1A605C0C5308B4EF.quest_desc": [
@@ -2658,6 +2728,27 @@
     "Sblocca l'estrazione del lattice, la plastica, la camera di dissoluzione e le fattorie automatiche di mob."
   ],
   "task.23504245BDBE9B54.title": "Crea un Telaio Macchina Base",
+  "quest.5F633376C4751E9B.title": "Accendi un Propulsore Blaze",
+  "quest.5F633376C4751E9B.subtitle": "Facoltativa · Simulated Thrusters",
+  "quest.5F633376C4751E9B.quest_desc": [
+    "Unisci un Gruppo Motore, un Bruciatore Blaze e del ferro per costruire un potente Propulsore Blaze per aeronavi fisiche pesanti.",
+    "Abbinalo ai Propulsori a Pietrarossa in premio per manovre precise di assetto."
+  ],
+  "task.613F96E445033894.title": "Costruisci un Propulsore Blaze",
+  "quest.50BC067866ECADC6.title": "Costruisci un Compressore Turbofan",
+  "quest.50BC067866ECADC6.subtitle": "Facoltativa · More Propulsion",
+  "quest.50BC067866ECADC6.quest_desc": [
+    "Assembla un Compressore Turbofan sugli assemblatori meccanici per avviare turbine a reazione multistadio per velivoli supersonici.",
+    "Monta il Postbruciatore ricevuto in premio sull'ugello posteriore per picchi di spinta estremi."
+  ],
+  "task.328817FE473FE044.title": "Costruisci un Compressore Turbofan",
+  "quest.074C612A8C5A0DAF.title": "Costruisci il reattore Create Atomic",
+  "quest.074C612A8C5A0DAF.subtitle": "Facoltativa · Create Atomic",
+  "quest.074C612A8C5A0DAF.quest_desc": [
+    "Forgia 4 rivestimenti del reattore Create: Atomic per alloggiare barre di uranio, riflettori di neutroni e turbine a vapore cinetiche.",
+    "Indossa sempre protezioni anti-radiazioni come il Casco Hazmat in premio quando lavori vicino al nocciolo."
+  ],
+  "task.301B396C3E504007.title": "Crea 4 rivestimenti del reattore",
   "quest.5A0E6BE7C8AC59FC.title": "Completa l'Età Atomica",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Tappa obbligatoria dell'Età",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -2912,6 +3003,20 @@
     "Crea le piastre con resonarium dell'Oltremondo e scaglie di armadillo per ottenere uno strumento più veloce e robusto."
   ],
   "task.2F62AD90520A7ED9.title": "Forgia un Piccone di Resonarium",
+  "quest.244D25428328FC7E.title": "Attiva un generatore di scudi",
+  "quest.244D25428328FC7E.subtitle": "Facoltativa · Shield Generators",
+  "quest.244D25428328FC7E.quest_desc": [
+    "Costruisci un Generatore di Scudi con meccanismi di precisione, tubi elettronici, ossidiana e frammenti di ametista per proteggere la base o lo scafo.",
+    "Fornisci energia costante per mantenere attivo il campo difensivo contro proiettili ed esplosioni."
+  ],
+  "task.155ED0F9AC7FC625.title": "Costruisci un Generatore di Scudi",
+  "quest.5085E5E0BAD356C4.title": "Assembla i comandi Creating Space",
+  "quest.5085E5E0BAD356C4.subtitle": "Facoltativa · Creating Space",
+  "quest.5085E5E0BAD356C4.quest_desc": [
+    "Crea i Comandi Razzo di Creating Space per progettare razzi personalizzati stile Create accanto alla flotta Ad Astra.",
+    "Usa il Tavolo dell'Ingegnere Aerospaziale in premio per progettare motori, serbatoi e rotte verso la Luna."
+  ],
+  "task.72C3DC76F90FB527.title": "Crea i Comandi Razzo",
   "quest.2652B47108916206.title": "Completa l'Età Futuristica",
   "quest.2652B47108916206.subtitle": "Tappa obbligatoria dell'Età",
   "quest.2652B47108916206.quest_desc": [
@@ -3170,6 +3275,20 @@
     "È un ottimo strumento stellare per scavare in profondità mentre cerchi Diamanti Stellati e la Forgia del Golem."
   ],
   "task.6B2ED6D99799C278.title": "Crea un Piccone di Pietra Termale",
+  "quest.52406DDEEE32C1FF.title": "Pressurizza serbatoi criogenici",
+  "quest.52406DDEEE32C1FF.subtitle": "Facoltativa · Creating Space",
+  "quest.52406DDEEE32C1FF.quest_desc": [
+    "Costruisci 2 Serbatoi Criogenici con piastre di nichel e cisterne per conservare ossigeno e idrogeno liquidi nei viaggi interplanetari.",
+    "Ottieni un Sigillatore d'Ossigeno per pressurizzare gli avamposti su Marte e Venere."
+  ],
+  "task.044F864D89CB1E44.title": "Costruisci 2 Serbatoi Criogenici",
+  "quest.3E90A607EEF68592.title": "Sigilla un Casco Spaziale Avanzato",
+  "quest.3E90A607EEF68592.subtitle": "Facoltativa · Creating Space",
+  "quest.3E90A607EEF68592.quest_desc": [
+    "Passa dall'equipaggiamento orbitale base a un Casco Spaziale Avanzato di Creating Space progettato per Marte e Venere.",
+    "Installa la Scatola Nera di Volo in premio nella cabina del razzo per registrare ogni spedizione interplanetaria."
+  ],
+  "task.53FC4F24D32D1924.title": "Crea un Casco Spaziale Avanzato",
   "quest.75468DEAD31CB89B.title": "Completa l'Età Cosmica",
   "quest.75468DEAD31CB89B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.75468DEAD31CB89B.quest_desc": [
@@ -6167,26 +6286,19 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5F86A2A7DD7F2163.title": "Apri la sezione Età Atomica",
+  "task.6613D68CCEAECFE9.title": "Crea: Warp Index",
+  "quest.1C85AEB96BBBD6B9.title": "Crea: Warp Index",
+  "quest.1C85AEB96BBBD6B9.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.1C85AEB96BBBD6B9.quest_desc": [
+    "Crea Warp Index (apparato di incantamento).",
+    "Ingredienti: Cintura mondana, L'occhio dell'incantatore, Cristallo profetico, Fascino Starbuncle, Fascino dei Librai"
+  ],
   "task.6FB27345AFFE85E3.title": "Crea: Fan Ending Catalyst with Drago Head",
   "quest.1328101D0AA50901.title": "Crea: Fan Ending Catalyst with Drago Head",
   "quest.1328101D0AA50901.subtitle": "Energia e Atomo · Età Atomica",
   "quest.1328101D0AA50901.quest_desc": [
     "Crea Fan Ending Catalyst with Dragon Head (applicazione).",
     "Ingredienti: Catalizzatore Di Ventilatori Vuoto, Testa di drago"
-  ],
-  "task.7D42517182C46AAB.title": "Crea: Fan Enriched Catalyst",
-  "quest.155A00C92D861ABD.title": "Crea: Fan Enriched Catalyst",
-  "quest.155A00C92D861ABD.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.155A00C92D861ABD.quest_desc": [
-    "Crea Fan Enriched Catalyst (applicazione).",
-    "Ingredienti: Catalizzatore Di Ventilatori Vuoto, Suolo dell'Anima Arricchito"
-  ],
-  "task.55AA7E4C63BB12EB.title": "Crea: Progetto del Reattore",
-  "quest.72000F0952AC1BE2.title": "Crea: Progetto del Reattore",
-  "quest.72000F0952AC1BE2.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.72000F0952AC1BE2.quest_desc": [
-    "Crea Progetto del Reattore (fabbricazione).",
-    "Ingredienti: Steel Ingot, Tabellone, Meccanismo di precisione, Progetto vuoto"
   ],
   "task.1D67EEBD2804B781.title": "Crea: Reactor Fluid Input",
   "quest.02DAA07A21C1DF70.title": "Crea: Reactor Fluid Input",
@@ -6208,6 +6320,13 @@
   "quest.04CD4B3987470E63.quest_desc": [
     "Crea Penalty Anchor (fabbricazione).",
     "Ingredienti: Rivestimento di treno, Occhio di ender"
+  ],
+  "task.50D46F4ECADAB0F1.title": "Crea: Uovo di drago liquido",
+  "quest.77714BB86A0E49E0.title": "Crea: Uovo di drago liquido",
+  "quest.77714BB86A0E49E0.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.77714BB86A0E49E0.quest_desc": [
+    "Crea Uovo di drago liquido (taglio).",
+    "Ingredienti: Uovo di drago non covabile"
   ],
   "task.59AB243D151E6F19.title": "Crea: Cassettierda di ender",
   "quest.2A7E9B7189137CE2.title": "Crea: Cassettierda di ender",
@@ -6328,12 +6447,12 @@
     "Crea Experience Pump Upgrade (fabbricazione).",
     "Ingredienti: Polvere di redstone, Occhio di ender, Ampolla d'esperienza, Advanced Pump Upgrade"
   ],
-  "task.4597D7055A5B048B.title": "Crea: Concealment Key",
-  "quest.789E58464DD7E692.title": "Crea: Concealment Key",
-  "quest.789E58464DD7E692.subtitle": "Energia e Atomo · Età Atomica",
-  "quest.789E58464DD7E692.quest_desc": [
-    "Crea Concealment Key (fabbricazione).",
-    "Ingredienti: Drawer Key, Occhio di ender"
+  "task.64F321480547EBAA.title": "Crea: Portability Upgrade",
+  "quest.4CDB4BEF4F046319.title": "Crea: Portability Upgrade",
+  "quest.4CDB4BEF4F046319.subtitle": "Energia e Atomo · Età Atomica",
+  "quest.4CDB4BEF4F046319.quest_desc": [
+    "Crea Portability Upgrade (fabbricazione).",
+    "Ingredienti: Bastone, Guscio di shulker, Upgrade Template"
   ],
   "task.3D87C113816947FC.title": "Crea: Sub-Network Receiver",
   "quest.51ECD648B5028CF9.title": "Crea: Sub-Network Receiver",
@@ -6836,13 +6955,6 @@
     "Crea Lingotto di smeraldo in netherite (fabbricazione).",
     "Ingredienti: Blocco di smerlado in netherite"
   ],
-  "task.2EA36CFF11D20484.title": "Crea: Lingotto d'oro in netherite",
-  "quest.02E6A0762497D832.title": "Crea: Lingotto d'oro in netherite",
-  "quest.02E6A0762497D832.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
-  "quest.02E6A0762497D832.quest_desc": [
-    "Crea Lingotto d'oro in netherite (fabbricazione).",
-    "Ingredienti: Blocco d'oro in netherite"
-  ],
   "task.29A57D3CC3A54D4D.title": "Crea: Draconic Capacitor",
   "quest.2C2F42C005139908.title": "Crea: Draconic Capacitor",
   "quest.2C2F42C005139908.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
@@ -6857,12 +6969,40 @@
     "Crea Draconic Staff of Power (fabbricazione a fusione).",
     "Ingredienti: Awakened Draconium Ingot, Draconic Pickaxe, Draconic Sword, Draconic Shovel, Draconic Energy Controller"
   ],
+  "task.666BFBFB3CA1E261.title": "Crea: Supreme Injecting Fabbrica",
+  "quest.10AD1566823554B5.title": "Crea: Supreme Injecting Fabbrica",
+  "quest.10AD1566823554B5.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
+  "quest.10AD1566823554B5.quest_desc": [
+    "Crea Supreme Injecting Factory (fabbricazione).",
+    "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Injecting Factory"
+  ],
+  "task.3920F9835C1347F9.title": "Crea: Supreme Purifying Fabbrica",
+  "quest.2C83B55AB78D290D.title": "Crea: Supreme Purifying Fabbrica",
+  "quest.2C83B55AB78D290D.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
+  "quest.2C83B55AB78D290D.quest_desc": [
+    "Crea Supreme Purifying Factory (fabbricazione).",
+    "Ingredienti: Thermonuclear Alloy, Supreme Control Circuit, Lingotto di netherite, Absolute Purifying Factory"
+  ],
   "task.2A9EC8C74A0503EA.title": "Crea: Awakened Draconium Crux",
   "quest.55532A1430602289.title": "Crea: Awakened Draconium Crux",
   "quest.55532A1430602289.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
   "quest.55532A1430602289.quest_desc": [
     "Crea Awakened Draconium Crux (fabbricazione).",
     "Ingredienti: Insanium Essence, Dragon Heart, Awakened Draconium Block, Blocco di diamante"
+  ],
+  "task.797301BC689E5F75.title": "Crea: Insanium Essence",
+  "quest.28FF30CD183F325A.title": "Crea: Insanium Essence",
+  "quest.28FF30CD183F325A.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
+  "quest.28FF30CD183F325A.quest_desc": [
+    "Crea Essenza di Insanium (fabbricazione).",
+    "Ingredienti: 4 Essenze di Supremium, Cristallo di Infusione Maestro"
+  ],
+  "task.47F84303E170B6DF.title": "Crea: Awakened Supremium Essence",
+  "quest.1BC4735851A24585.title": "Crea: Awakened Supremium Essence",
+  "quest.1BC4735851A24585.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
+  "quest.1BC4735851A24585.quest_desc": [
+    "Crea Awakened Supremium Essence (fabbricazione).",
+    "Ingredienti: Awakened Supremium Block"
   ],
   "task.14687145D4EECF1E.title": "Crea: Ascia dimensionale",
   "quest.597A0215A9A2BE00.title": "Crea: Ascia dimensionale",
@@ -6885,33 +7025,12 @@
     "Crea Filter Module (fabbricazione).",
     "Ingredienti: Tramoggia, Polvere di redstone, Lingotto di ferro, Carta"
   ],
-  "task.42E0AC8AA7EF2191.title": "Crea: Machine Infuser",
-  "quest.0467D46DB8F7D6A3.title": "Crea: Machine Infuser",
-  "quest.0467D46DB8F7D6A3.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
-  "quest.0467D46DB8F7D6A3.quest_desc": [
-    "Crea Machine Infuser (fabbricazione).",
-    "Ingredienti: Dimensional Shard, Polvere di redstone, Diamante, Machine Frame"
-  ],
   "task.088EF88BE75C88B0.title": "Crea: Flight Module",
   "quest.727454AC1320F4F2.title": "Crea: Flight Module",
   "quest.727454AC1320F4F2.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
   "quest.727454AC1320F4F2.quest_desc": [
     "Crea Flight Module (fabbricazione).",
     "Ingredienti: Lacrima di ghast, Syringe, ModulePlus Template, Infused Enderpearl"
-  ],
-  "task.002E210C991E0001.title": "Crea: Peaceful Module",
-  "quest.7B6EAC55A0B40DAB.title": "Crea: Peaceful Module",
-  "quest.7B6EAC55A0B40DAB.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
-  "quest.7B6EAC55A0B40DAB.quest_desc": [
-    "Crea Peaceful Module (fabbricazione).",
-    "Ingredienti: Blocco di ferro, Syringe, Infused Enderpearl, ModulePlus Template"
-  ],
-  "task.19335916087825EC.title": "Crea: Connector Upgrade Kit",
-  "quest.3F5746FB7FF5B8FF.title": "Crea: Connector Upgrade Kit",
-  "quest.3F5746FB7FF5B8FF.subtitle": "Divino, Oblio e Singolarità · Età Dimensionale",
-  "quest.3F5746FB7FF5B8FF.quest_desc": [
-    "Crea Connector Upgrade Kit (fabbricazione).",
-    "Ingredienti: Carta, Perla di ender, Diamante, Polvere di redstone"
   ],
   "task.6F2F505690D9FD6A.title": "Crea: Controller (XNet)",
   "quest.502C0C9962812ECC.title": "Crea: Controller (XNet)",
@@ -6927,13 +7046,6 @@
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.38B5A2B2A8221D52.title": "Apri la sezione Età dell'Oblio",
-  "task.6625D91AE524E08C.title": "Crea: Cintura of Beginner",
-  "quest.6C4E5003B425377C.title": "Crea: Cintura of Beginner",
-  "quest.6C4E5003B425377C.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
-  "quest.6C4E5003B425377C.quest_desc": [
-    "Crea Belt of Beginner (fabbricazione).",
-    "Ingredienti: Cuoio, Lingotto di ferro"
-  ],
   "task.40A9A06EB177B67D.title": "Crea: Modello di Forgiatura",
   "quest.5196171D0B2AF959.title": "Crea: Modello di Forgiatura",
   "quest.5196171D0B2AF959.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
@@ -6954,13 +7066,6 @@
   "quest.29CF7AEF127E32E0.quest_desc": [
     "Crea Incudine della Fusione Meccanica (fabbricazione).",
     "Ingredienti: Lingotto di Witherite, Blocco di redstone, Incudine"
-  ],
-  "task.32A2A2B1074D8352.title": "Crea: Libro o' R'lyeh",
-  "quest.50E395D73B746066.title": "Crea: Libro o' R'lyeh",
-  "quest.50E395D73B746066.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
-  "quest.50E395D73B746066.quest_desc": [
-    "Crea Book o' R'lyeh (benedizione d'ametista).",
-    "Ingredienti: Libro rovinato"
   ],
   "task.7C5CA973F4FEF55B.title": "Crea: Abissale Upgrade Orb",
   "quest.2FB208C18EB6076F.title": "Crea: Abissale Upgrade Orb",
@@ -6983,6 +7088,20 @@
     "Crea Coral Staff (fabbricazione).",
     "Ingredienti: Corallo Cristallizzato, Assi cremisi"
   ],
+  "task.365CBD8FB064CCB9.title": "Crea: Chaotic Bastone of Power",
+  "quest.1A5A710E430FF0EF.title": "Crea: Chaotic Bastone of Power",
+  "quest.1A5A710E430FF0EF.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
+  "quest.1A5A710E430FF0EF.quest_desc": [
+    "Crea Chaotic Staff of Power (fabbricazione a fusione).",
+    "Ingredienti: Small Chaos Fragment, Chaotic Pickaxe, Chaotic Sword, Chaotic Shovel, Chaotic Energy Controller"
+  ],
+  "task.07F69A0D62268CF8.title": "Crea: Reactor Stabilizer",
+  "quest.73D792785C863A82.title": "Crea: Reactor Stabilizer",
+  "quest.73D792785C863A82.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
+  "quest.73D792785C863A82.quest_desc": [
+    "Crea Reactor Stabilizer (fabbricazione a fusione).",
+    "Ingredienti: Draconic Energy Controller, Reactor Stabilizer Rotor Assembly, Reactor Stabilizer Focus Ring, Awakened Draconium Ingot, Chaotic Core, Large Chaos Fragment"
+  ],
   "task.63250AA46E7CEF18.title": "Crea: Fireball Focus",
   "quest.38D94B89158CA580.title": "Crea: Fireball Focus",
   "quest.38D94B89158CA580.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
@@ -6997,12 +7116,19 @@
     "Crea Ring of the Forge (rituale).",
     "Ingredienti: Cuoio, Incudine, Ectoplasm, Essence of Shadow, Concentrated Emerald"
   ],
-  "task.3F501BC32DE72207.title": "Crea: Anello of Thirst",
-  "quest.5DF71C597EF016E8.title": "Crea: Anello of Thirst",
-  "quest.5DF71C597EF016E8.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
-  "quest.5DF71C597EF016E8.quest_desc": [
-    "Crea Ring of Thirst (rituale).",
-    "Ingredienti: Catalizzatore di sculk, Lapislazzuli, Perla di ender, Ectoplasm, Concentrated Emerald"
+  "task.09A1EAEEB00AE01F.title": "Crea: Cosmico Injecting Fabbrica",
+  "quest.069EDF868687D79D.title": "Crea: Cosmico Injecting Fabbrica",
+  "quest.069EDF868687D79D.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
+  "quest.069EDF868687D79D.quest_desc": [
+    "Crea Cosmic Injecting Factory (fabbricazione).",
+    "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Injecting Factory"
+  ],
+  "task.01EB89AD4E72753F.title": "Crea: Cosmico Purifying Fabbrica",
+  "quest.0AE4BA6F53498BB1.title": "Crea: Cosmico Purifying Fabbrica",
+  "quest.0AE4BA6F53498BB1.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
+  "quest.0AE4BA6F53498BB1.quest_desc": [
+    "Crea Cosmic Purifying Factory (fabbricazione).",
+    "Ingredienti: Shining Alloy, Cosmic Control Circuit, Lingotto di Ossidiana Raffinata, Supreme Purifying Factory"
   ],
   "task.497F77946AA65E01.title": "Crea: Ascia abissale",
   "quest.267359865507634F.title": "Crea: Ascia abissale",
@@ -7016,13 +7142,6 @@
   "quest.66CE29AAB26FA935.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
   "quest.66CE29AAB26FA935.quest_desc": [
     "Crea Pugnale abissale (fabbricazione).",
-    "Ingredienti: Lingotto abissale, Bastone"
-  ],
-  "task.775C5AE460221B3F.title": "Crea: Alabarda abissale",
-  "quest.176D98E30CDB0AC2.title": "Crea: Alabarda abissale",
-  "quest.176D98E30CDB0AC2.subtitle": "Divino, Oblio e Singolarità · Età dell'Oblio",
-  "quest.176D98E30CDB0AC2.quest_desc": [
-    "Crea Alabarda abissale (fabbricazione).",
     "Ingredienti: Lingotto abissale, Bastone"
   ],
   "quest.4747794D37D78EE8.title": "Età della Singolarità",
@@ -7053,13 +7172,6 @@
     "Crea Infinity Ring (banco da lavoro).",
     "Ingredienti: Infinity Ingot, Crystal Matrix Ingot, Neutronium Ingot, Endest Pearl, Neutronium Ring"
   ],
-  "task.3B85A9F14B0758C0.title": "Crea: Infinity Totem",
-  "quest.30B54433321AC4E4.title": "Crea: Infinity Totem",
-  "quest.30B54433321AC4E4.subtitle": "Divino, Oblio e Singolarità · Età della Singolarità",
-  "quest.30B54433321AC4E4.quest_desc": [
-    "Crea Infinity Totem (forgiatura estrema).",
-    "Ingredienti: Upgrade Smithing Template, Totem dell'immortalità, Ampolla d'esperienza, Enhancement Core, Faro"
-  ],
   "task.62587AE800F458C4.title": "Crea: Neutronium Compressor",
   "quest.20F8DB1101401ED6.title": "Crea: Neutronium Compressor",
   "quest.20F8DB1101401ED6.subtitle": "Divino, Oblio e Singolarità · Età della Singolarità",
@@ -7080,6 +7192,13 @@
   "quest.4EFC6F3E439520EF.quest_desc": [
     "Crea Upgrade Smithing Template (banco da lavoro).",
     "Ingredienti: Crystal Matrix Ingot, Crystal Matrix, Neutronium Ingot, Infinity Nugget, Infinity Ingot, Pile of Neutrons"
+  ],
+  "task.2262B871BE931A0C.title": "Crea: Infinite Control Circuit",
+  "quest.3382D98DD0D79ADB.title": "Crea: Infinite Control Circuit",
+  "quest.3382D98DD0D79ADB.subtitle": "Divino, Oblio e Singolarità · Età della Singolarità",
+  "quest.3382D98DD0D79ADB.quest_desc": [
+    "Crea Infinite Control Circuit (fabbricazione).",
+    "Ingredienti: Spectrum Alloy, Cosmic Control Circuit"
   ],
   "task.05B43B17415BE020.title": "Crea: Ascia della singolarità",
   "quest.716BB698D36A7250.title": "Crea: Ascia della singolarità",
@@ -7116,19 +7235,19 @@
     "Crea Zappa della singolarità (fabbricazione).",
     "Ingredienti: Nucleo di singolarità, Bastone"
   ],
-  "task.133A18998CADC1C9.title": "Crea: Pala della singolarità",
-  "quest.0C5E2DD4210B41B8.title": "Crea: Pala della singolarità",
-  "quest.0C5E2DD4210B41B8.subtitle": "Divino, Oblio e Singolarità · Età della Singolarità",
-  "quest.0C5E2DD4210B41B8.quest_desc": [
-    "Crea Pala della singolarità (fabbricazione).",
-    "Ingredienti: Nucleo di singolarità, Bastone"
-  ],
   "task.34E8765269A27EF5.title": "Crea: Stack Upgrade Omega Tier (Sophisticated Backpacks)",
   "quest.6BC8E5E22B804897.title": "Crea: Stack Upgrade Omega Tier (Sophisticated Backpacks)",
   "quest.6BC8E5E22B804897.subtitle": "Divino, Oblio e Singolarità · Età della Singolarità",
   "quest.6BC8E5E22B804897.quest_desc": [
     "Crea Stack Upgrade Omega Tier (fabbricazione).",
     "Ingredienti: Cordicella, Stack Upgrade Omega Tier, Cuoio"
+  ],
+  "task.1C8A38A8E29E639F.title": "Crea: Stack Upgrade Omega Tier (Sophisticated Storage)",
+  "quest.0EDE87A3BF3EF8FB.title": "Crea: Stack Upgrade Omega Tier (Sophisticated Storage)",
+  "quest.0EDE87A3BF3EF8FB.subtitle": "Divino, Oblio e Singolarità · Età della Singolarità",
+  "quest.0EDE87A3BF3EF8FB.quest_desc": [
+    "Crea Stack Upgrade Omega Tier (fabbricazione).",
+    "Ingredienti: Stack Upgrade Tier 5"
   ],
   "chapter.6C23FB1459193D72.title": "Risorse I (Età 1–8)",
   "chapter.6C23FB1459193D72.subtitle": "Minerali, lingotti e gemme essenziali",
@@ -7641,7 +7760,7 @@
   "quest.28FB92608B188A16.title": "Età Elettrica",
   "quest.28FB92608B188A16.subtitle": "Risorse II (Età 9–16)",
   "quest.28FB92608B188A16.quest_desc": [
-    "Risorse II (Età 9–16): 20 missioni facoltative sbloccate nell'Età Elettrica.",
+    "Risorse II (Età 9–16): 17 missioni facoltative sbloccate nell'Età Elettrica.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.5AC44DF483A52331.title": "Apri la sezione Età Elettrica",
@@ -7727,27 +7846,6 @@
   "quest.3DBC0C3E1CD09955.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
   "quest.3DBC0C3E1CD09955.quest_desc": [
     "Raccogli 8 Lingotto di lega di redstone.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.3C7908481FE33601.title": "Raccogli 8x Lingotto di solario",
-  "quest.1CFBDD111EE6F46F.title": "Raccogli: Lingotto di solario",
-  "quest.1CFBDD111EE6F46F.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.1CFBDD111EE6F46F.quest_desc": [
-    "Raccogli 8 Lingotto di solario.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.463D09F2000172B2.title": "Raccogli 8x Lingotto di lega vibrante",
-  "quest.708D7520CB0DA529.title": "Raccogli: Lingotto di lega vibrante",
-  "quest.708D7520CB0DA529.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.708D7520CB0DA529.quest_desc": [
-    "Raccogli 8 Lingotto di lega vibrante.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
-  "task.498F19FE78905DD7.title": "Raccogli 4x Cristallo vibrante",
-  "quest.09D30F811DF90916.title": "Raccogli: Cristallo vibrante",
-  "quest.09D30F811DF90916.subtitle": "Risorse II (Età 9–16) · Età Elettrica",
-  "quest.09D30F811DF90916.quest_desc": [
-    "Raccogli 4 Cristallo vibrante.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "task.564DDF62657D5691.title": "Raccogli 8x Lingotto Di Adamantio",
@@ -8054,7 +8152,7 @@
   "quest.08D1900511C07652.title": "Età Dimensionale",
   "quest.08D1900511C07652.subtitle": "Risorse II (Età 9–16)",
   "quest.08D1900511C07652.quest_desc": [
-    "Risorse II (Età 9–16): 5 missioni facoltative sbloccate nell'Età Dimensionale.",
+    "Risorse II (Età 9–16): 8 missioni facoltative sbloccate nell'Età Dimensionale.",
     "Ogni missione assegna esperienza bonus senza bloccare la progressione principale."
   ],
   "task.64FA69A20D667A67.title": "Apri la sezione Età Dimensionale",
@@ -8072,18 +8170,39 @@
     "Raccogli 8 Awakened Draconium Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
-  "task.155757415F9295E8.title": "Raccogli 8x Draconium Polvere",
-  "quest.7370DE38CFE8CD8F.title": "Raccogli: Draconium Polvere",
-  "quest.7370DE38CFE8CD8F.subtitle": "Risorse II (Età 9–16) · Età Dimensionale",
-  "quest.7370DE38CFE8CD8F.quest_desc": [
-    "Raccogli 8 Draconium Dust.",
-    "Le materie prime alimentano le ricette di questa Età."
-  ],
   "task.719D30191E6FFFD9.title": "Raccogli 8x Draconium Lingotto",
   "quest.28708ED5994934E0.title": "Raccogli: Draconium Lingotto",
   "quest.28708ED5994934E0.subtitle": "Risorse II (Età 9–16) · Età Dimensionale",
   "quest.28708ED5994934E0.quest_desc": [
     "Raccogli 8 Draconium Ingot.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.3C7FA987734982BA.title": "Raccogli 4x Gemma di Insanium",
+  "quest.2C8C6CA717353048.title": "Raccogli: Gemma di Insanium",
+  "quest.2C8C6CA717353048.subtitle": "Risorse II (Età 9–16) · Età Dimensionale",
+  "quest.2C8C6CA717353048.quest_desc": [
+    "Raccogli 4 Insanium Gemstone.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.7BDB6A1992D04218.title": "Raccogli 8x Insanium Lingotto",
+  "quest.508CA4779CDCD5AD.title": "Raccogli: Insanium Lingotto",
+  "quest.508CA4779CDCD5AD.subtitle": "Risorse II (Età 9–16) · Età Dimensionale",
+  "quest.508CA4779CDCD5AD.quest_desc": [
+    "Raccogli 8 Insanium Ingot.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.10FFDC353E5514B4.title": "Raccogli 4x Awakened Supremium Gemma",
+  "quest.0BEF50E891DD67C1.title": "Raccogli: Awakened Supremium Gemma",
+  "quest.0BEF50E891DD67C1.subtitle": "Risorse II (Età 9–16) · Età Dimensionale",
+  "quest.0BEF50E891DD67C1.quest_desc": [
+    "Raccogli 4 Awakened Supremium Gemstone.",
+    "Le materie prime alimentano le ricette di questa Età."
+  ],
+  "task.1959689AB907E05F.title": "Raccogli 8x Awakened Supremium Lingotto",
+  "quest.298F8528C49331BF.title": "Raccogli: Awakened Supremium Lingotto",
+  "quest.298F8528C49331BF.subtitle": "Risorse II (Età 9–16) · Età Dimensionale",
+  "quest.298F8528C49331BF.quest_desc": [
+    "Raccogli 8 Awakened Supremium Ingot.",
     "Le materie prime alimentano le ricette di questa Età."
   ],
   "task.6B51C091A0AA40FC.title": "Raccogli 8x Dimensional Frammento",
@@ -10897,124 +11016,5 @@
   "quest.2D6CA9F3CACB99AF.quest_desc": [
     "Trova la struttura Camera Blindata della Cripta (Goety).",
     "La Bussola dell'Esploratore può localizzarla."
-  ],
-  "quest.2583A7AA0C41A772.title": "Tempra il cioccolato fondente",
-  "quest.2583A7AA0C41A772.subtitle": "Facoltativa · Create Chocolate",
-  "quest.2583A7AA0C41A772.quest_desc": [
-    "Espandi la tua cucina Create con Create: Chocolate compattando cioccolato fondente liquido in 4 barrette.",
-    "Ottieni una Fontana di Cioccolato decorativa per trasformare la sala della tua base in una pasticceria."
-  ],
-  "task.4B4A381C957949BF.title": "Prepara 4 barrette di cioccolato fondente",
-  "quest.6F7919A20FE2A22D.title": "Passa ai serbatoi Fluidic",
-  "quest.6F7919A20FE2A22D.subtitle": "Facoltativa · Fluidic Tanks",
-  "quest.6F7919A20FE2A22D.quest_desc": [
-    "Rivesti un serbatoio Fluidic base con blocchi di rame per costruire un serbatoio di rame ad alta capienza per lava, latte o cioccolato liquido.",
-    "Abbinalo ai rubinetti per versare i fluidi in modo pulito dentro bacini, calderoni o secchi."
-  ],
-  "task.0C1DCE224147BF91.title": "Costruisci un serbatoio Fluidic di rame",
-  "quest.0C440F48B2951C85.title": "Prepara coni gelato",
-  "quest.0C440F48B2951C85.subtitle": "Facoltativa · Create Ice Creams",
-  "quest.0C440F48B2951C85.quest_desc": [
-    "Pressa le cialde in coni croccanti e aggiungi crema al cioccolato per preparare 2 coni gelato al cioccolato.",
-    "I dolci aiutano a mantenere alti tutti i gruppi alimentari di Nourished prima di scendere nel Nether."
-  ],
-  "task.17E1E76B3D6DF5A9.title": "Prepara 2 coni gelato al cioccolato",
-  "quest.2153B08F2EB28F04.title": "Collega un joystick di volo",
-  "quest.2153B08F2EB28F04.subtitle": "Facoltativa · Aeronautics Joystick",
-  "quest.2153B08F2EB28F04.quest_desc": [
-    "Combina un Collegamento di Pietrarossa e una Leva Analogica per creare un Ricevitore Joystick a Frequenza per il pilotaggio dei dirigibili.",
-    "Sintonizza le frequenze per governare con precisione i congegni fisici dal timone."
-  ],
-  "task.44F5F8ECE25F12D7.title": "Crea un Ricevitore Joystick a Frequenza",
-  "quest.4DC073E74D0F9340.title": "Rinforza con tiranti a trave",
-  "quest.4DC073E74D0F9340.subtitle": "Facoltativa · Bits and Bobs",
-  "quest.4DC073E74D0F9340.quest_desc": [
-    "Forgia 4 tiranti a trave con travi metalliche e lega di andesite per stendere tralicci diagonali su ponti, gru e capannoni industriali.",
-    "Ricompensa bonus: un Cuscinetto Volano per far girare grandi volani cinetici."
-  ],
-  "task.10721427231ACCCA.title": "Crea 4 tiranti a trave",
-  "quest.7E5535928F12C152.title": "Assembla una console di comando",
-  "quest.7E5535928F12C152.subtitle": "Facoltativa · Aeroworks",
-  "quest.7E5535928F12C152.quest_desc": [
-    "Costruisci una Console di Comando Aeroworks con rivestimento d'ottone, meccanismo di precisione e collegamenti di pietrarossa per cabine di pilotaggio o sale controllo.",
-    "Inserisci il Modulo Joystick ricevuto in premio nella console per inviare comandi precisi."
-  ],
-  "task.3990D67E56F77536.title": "Costruisci una Console di Comando",
-  "quest.4223D7C9E3204DBE.title": "Avvia un rotore Electro Energetics",
-  "quest.4223D7C9E3204DBE.subtitle": "Facoltativa · Electro Energetics",
-  "quest.4223D7C9E3204DBE.quest_desc": [
-    "Costruisci un Rotore Alternatore per avviare vere reti elettriche ad alta tensione con cavi sospesi, trasformatori, fusibili e contatori.",
-    "Stendi le bobine di filo di rame ricevute in premio tra i connettori per alimentare la tua base."
-  ],
-  "task.2694791CEF694223.title": "Costruisci un Rotore Alternatore",
-  "quest.7A645AA8F688E373.title": "Installa una Cava Create",
-  "quest.7A645AA8F688E373.subtitle": "Facoltativa · Create Quarry",
-  "quest.7A645AA8F688E373.quest_desc": [
-    "Assembla meccanicamente una Cava Create con rivestimenti d'ottone, lastre robuste e perle di ender per scavare automaticamente aree delimitate.",
-    "Usa i picchetti ricevuti in premio per segnare i vertici dello scavo prima di collegare la rotazione."
-  ],
-  "task.536911CDBB614806.title": "Costruisci una Cava Create",
-  "quest.347EB69F24AA421D.title": "Collega un Lupo Meccanico",
-  "quest.347EB69F24AA421D.subtitle": "Facoltativa · Mechanical Companion",
-  "quest.347EB69F24AA421D.quest_desc": [
-    "Crea un Collegamento Lupo Meccanico per comandare e richiamare il tuo compagno lupo meccanico personalizzabile.",
-    "Installa potenziamenti come le Piastre Rinforzate in premio, zanne fusorie o balestre montate per le spedizioni."
-  ],
-  "task.647E0BF0EFF824EF.title": "Crea un Collegamento Lupo Meccanico",
-  "quest.774CC92FA59ADC34.title": "Assembla un Tablet di Collegamento",
-  "quest.774CC92FA59ADC34.subtitle": "Facoltativa · Create Link Tablet",
-  "quest.774CC92FA59ADC34.quest_desc": [
-    "Completa l'assemblaggio sequenziale di un Tablet di Collegamento per gestire a distanza i collegamenti di pietrarossa Create.",
-    "Fissalo sui supporti girevoli in premio per creare pannelli di controllo a parete ordinati."
-  ],
-  "task.53B544D06D06939E.title": "Assembla un Tablet di Collegamento",
-  "quest.5F633376C4751E9B.title": "Accendi un Propulsore Blaze",
-  "quest.5F633376C4751E9B.subtitle": "Facoltativa · Simulated Thrusters",
-  "quest.5F633376C4751E9B.quest_desc": [
-    "Unisci un Gruppo Motore, un Bruciatore Blaze e del ferro per costruire un potente Propulsore Blaze per aeronavi fisiche pesanti.",
-    "Abbinalo ai Propulsori a Pietrarossa in premio per manovre precise di assetto."
-  ],
-  "task.613F96E445033894.title": "Costruisci un Propulsore Blaze",
-  "quest.50BC067866ECADC6.title": "Costruisci un Compressore Turbofan",
-  "quest.50BC067866ECADC6.subtitle": "Facoltativa · More Propulsion",
-  "quest.50BC067866ECADC6.quest_desc": [
-    "Assembla un Compressore Turbofan sugli assemblatori meccanici per avviare turbine a reazione multistadio per velivoli supersonici.",
-    "Monta il Postbruciatore ricevuto in premio sull'ugello posteriore per picchi di spinta estremi."
-  ],
-  "task.328817FE473FE044.title": "Costruisci un Compressore Turbofan",
-  "quest.074C612A8C5A0DAF.title": "Costruisci il reattore Create Atomic",
-  "quest.074C612A8C5A0DAF.subtitle": "Facoltativa · Create Atomic",
-  "quest.074C612A8C5A0DAF.quest_desc": [
-    "Forgia 4 rivestimenti del reattore Create: Atomic per alloggiare barre di uranio, riflettori di neutroni e turbine a vapore cinetiche.",
-    "Indossa sempre protezioni anti-radiazioni come il Casco Hazmat in premio quando lavori vicino al nocciolo."
-  ],
-  "task.301B396C3E504007.title": "Crea 4 rivestimenti del reattore",
-  "quest.244D25428328FC7E.title": "Attiva un generatore di scudi",
-  "quest.244D25428328FC7E.subtitle": "Facoltativa · Shield Generators",
-  "quest.244D25428328FC7E.quest_desc": [
-    "Costruisci un Generatore di Scudi con meccanismi di precisione, tubi elettronici, ossidiana e frammenti di ametista per proteggere la base o lo scafo.",
-    "Fornisci energia costante per mantenere attivo il campo difensivo contro proiettili ed esplosioni."
-  ],
-  "task.155ED0F9AC7FC625.title": "Costruisci un Generatore di Scudi",
-  "quest.5085E5E0BAD356C4.title": "Assembla i comandi Creating Space",
-  "quest.5085E5E0BAD356C4.subtitle": "Facoltativa · Creating Space",
-  "quest.5085E5E0BAD356C4.quest_desc": [
-    "Crea i Comandi Razzo di Creating Space per progettare razzi personalizzati stile Create accanto alla flotta Ad Astra.",
-    "Usa il Tavolo dell'Ingegnere Aerospaziale in premio per progettare motori, serbatoi e rotte verso la Luna."
-  ],
-  "task.72C3DC76F90FB527.title": "Crea i Comandi Razzo",
-  "quest.52406DDEEE32C1FF.title": "Pressurizza serbatoi criogenici",
-  "quest.52406DDEEE32C1FF.subtitle": "Facoltativa · Creating Space",
-  "quest.52406DDEEE32C1FF.quest_desc": [
-    "Costruisci 2 Serbatoi Criogenici con piastre di nichel e cisterne per conservare ossigeno e idrogeno liquidi nei viaggi interplanetari.",
-    "Ottieni un Sigillatore d'Ossigeno per pressurizzare gli avamposti su Marte e Venere."
-  ],
-  "task.044F864D89CB1E44.title": "Costruisci 2 Serbatoi Criogenici",
-  "quest.3E90A607EEF68592.title": "Sigilla un Casco Spaziale Avanzato",
-  "quest.3E90A607EEF68592.subtitle": "Facoltativa · Creating Space",
-  "quest.3E90A607EEF68592.quest_desc": [
-    "Passa dall'equipaggiamento orbitale base a un Casco Spaziale Avanzato di Creating Space progettato per Marte e Venere.",
-    "Installa la Scatola Nera di Volo in premio nella cabina del razzo per registrare ogni spedizione interplanetaria."
-  ],
-  "task.53FC4F24D32D1924.title": "Crea un Casco Spaziale Avanzato"
+  ]
 }

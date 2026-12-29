@@ -18,6 +18,7 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
             ClassReader.SKIP_CODE | ClassReader.SKIP_DEBUG | ClassReader.SKIP_FRAMES;
 
     static final Set<String> OPTIONAL_MIXINS = Set.of(
+            "com.oalgocraft.core.mixin.Ae2CraftingTermSlotMixin",
             "com.oalgocraft.core.mixin.SourceFluidMixin",
             "com.oalgocraft.core.mixin.TitaniumFluidMixin",
             "com.oalgocraft.core.mixin.CopycatsMigrationManagerMixin",

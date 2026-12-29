@@ -1,5 +1,8 @@
 package com.oalgocraft.core.worldgen.fast;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
@@ -17,7 +20,10 @@ public final class FlatClimateTree<T> {
     private static final int DIMENSIONS = 7;
     private static final int BOUNDS_PER_NODE = DIMENSIONS * 2;
     private static final long NO_CHANCE = Long.MAX_VALUE;
+    private static final MethodHandle PARAMETER_LIST_INDEX_GETTER = resolveIndexGetter();
 
+    /** Reference to the vanilla {@code Climate.RTree} snapshot this flat copy was built from. */
+    private final Object sourceIndex;
     /** min then max for each dimension of each node. */
     private final long[] bounds;
     /** First child index of each node, or -1 for a leaf. */
@@ -32,11 +38,21 @@ public final class FlatClimateTree<T> {
         long bestDistance;
     }
 
-    private FlatClimateTree(long[] bounds, int[] firstChild, int[] endChild, Object[] leafValues) {
+    private FlatClimateTree(Object sourceIndex, long[] bounds, int[] firstChild, int[] endChild, Object[] leafValues) {
+        this.sourceIndex = sourceIndex;
         this.bounds = bounds;
         this.firstChild = firstChild;
         this.endChild = endChild;
         this.leafValues = leafValues;
+    }
+
+    /**
+     * Returns {@code true} iff this flat copy still corresponds to the given {@code Climate.RTree}
+     * instance. Detects in-place {@code Climate.ParameterList.index} swaps performed by worldgen
+     * biome injectors (e.g. Lithostitched) so stale trees are rebuilt automatically.
+     */
+    public boolean matchesSource(Object index) {
+        return this.sourceIndex == index;
     }
 
     @SuppressWarnings("unchecked")
@@ -102,10 +118,43 @@ public final class FlatClimateTree<T> {
         return sum;
     }
 
-    /** Copies a vanilla {@link Climate.ParameterList} R-tree into flat arrays (runs once per list). */
-    public static <T> FlatClimateTree<T> copyOf(Object parameterList) {
+    /**
+     * Reads {@code Climate.ParameterList.index} via a cached {@code static final MethodHandle}
+     * (inlined by C2 to a direct field load) without referencing package/protected {@code Climate.RTree}.
+     */
+    public static Object readIndex(Object parameterList) {
+        if (parameterList == null) {
+            return null;
+        }
         try {
-            Object vanillaTree = field(parameterList.getClass(), "index").get(parameterList);
+            return PARAMETER_LIST_INDEX_GETTER.invokeExact(parameterList);
+        } catch (Throwable t) {
+            if (t instanceof Error e) {
+                throw e;
+            }
+            throw new IllegalStateException("Failed to read Climate.ParameterList.index", t);
+        }
+    }
+
+    private static MethodHandle resolveIndexGetter() {
+        try {
+            Field f = field(Climate.ParameterList.class, "index");
+            return MethodHandles.lookup()
+                    .unreflectGetter(f)
+                    .asType(MethodType.methodType(Object.class, Object.class));
+        } catch (ReflectiveOperationException e) {
+            throw new ExceptionInInitializerError(e);
+        }
+    }
+
+    /** Copies a vanilla {@link Climate.ParameterList} R-tree into flat arrays (runs once per tree instance). */
+    public static <T> FlatClimateTree<T> copyOf(Object parameterList) {
+        return copyOfTree(readIndex(parameterList));
+    }
+
+    /** Copies a vanilla {@code Climate.RTree} instance directly into contiguous flat arrays. */
+    public static <T> FlatClimateTree<T> copyOfTree(Object vanillaTree) {
+        try {
             Object root = field(vanillaTree.getClass(), "root").get(vanillaTree);
 
             // Breadth-first traversal so siblings occupy contiguous ranges.
@@ -142,7 +191,7 @@ public final class FlatClimateTree<T> {
                     values[i] = field(node.getClass(), "value").get(node);
                 }
             }
-            return new FlatClimateTree<>(bounds, first, end, values);
+            return new FlatClimateTree<>(vanillaTree, bounds, first, end, values);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("The biome tree layout changed in this game version", e);
         }

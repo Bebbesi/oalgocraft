@@ -37,9 +37,8 @@ Apri il capitolo **Età Primitiva** in FTB Quests e spunta la missione iniziale 
 - **Dieta variata (Nourished):** consulta presto <ItemLink id="nourished:nourished_book" /> — alternare carne, frutta, verdura, cereali e dolci attiva bonus preziosi.
 - **Inventario sicuro:** in caso di morte, **Gravestone** custodisce gli oggetti e ti consegna un necrologio con le coordinate precise.
 
-## Utilità Iniziali e Personalizzazione
+## Utilità Iniziali
 
 - **FTB Ultimine (scavo a vena e alberi):** tieni premuto il tasto di **FTB Ultimine** (controlla **Comandi → Tasti**) mentre rompi vene di minerali, banchi di ghiaia o tronchi per raccogliere i blocchi collegati in un solo colpo. Rispetta la fame, i territori protetti e salva automaticamente l'attrezzo prima che si rompa.
-- **Custom Player Models (CPM):** apri l'editor di **Custom Player Models** dal menu dei tasti per caricare, modellare o animare avatar personalizzati senza alterare il bilanciamento di gioco.
 
 **Avanti:** [2. Legname, Selce, Ossa e Pelli](02_resources.md)

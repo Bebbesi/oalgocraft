@@ -37,9 +37,8 @@ Open the **Primitive Age** chapter in FTB Quests and tick the checkmark quest **
 - **Varied diet (Nourished):** Open <ItemLink id="nourished:nourished_book" /> early — rotating meats, fruits, vegetables, grains, and sweets grants useful health and movement bonuses.
 - **Safe death recovery:** If you fall, **Gravestone** holds your items securely and leaves an obituary listing the exact coordinates.
 
-## Early Utility & Customization
+## Early Utility
 
 - **FTB Ultimine (vein & tree mining):** Hold the **FTB Ultimine** keybind (check **Controls → Key Binds**) while breaking matching ore veins, gravel banks, or timber to harvest connected blocks in one swing. It respects your hunger bar, area claims, and tool durability protection so your tool will not accidentally shatter on the final strike.
-- **Custom Player Models (CPM):** Open the **Custom Player Models** editor from the Controls keybind menu to load, sculpt, or animate custom player skins and models without changing gameplay stats.
 
 **Next:** [2. Timber, Flint, Bones & Hides](02_resources.md)

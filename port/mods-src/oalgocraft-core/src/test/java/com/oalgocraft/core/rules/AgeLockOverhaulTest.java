@@ -20,6 +20,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.tree.AbstractInsnNode;
+import org.objectweb.asm.tree.AnnotationNode;
+import org.objectweb.asm.tree.ClassNode;
+import org.objectweb.asm.tree.LineNumberNode;
+import org.objectweb.asm.tree.MethodNode;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -410,6 +417,82 @@ final class AgeLockOverhaulTest {
                 CoreEvents.RightClickBlockAction.ALLOW,
                 CoreEvents.resolveRightClickBlock(false, () -> true, () -> false, true)
         );
+    }
+
+    @Test
+    void blocksDirectCraftSlotWhenLockedAndAllowsNullOrEmptyOrUnlocked() {
+        assertTrue(ContainerAgeLock.shouldCancelDirectCraft(true, false, true));
+        assertFalse(ContainerAgeLock.shouldCancelDirectCraft(true, false, false));
+        assertFalse(ContainerAgeLock.shouldCancelDirectCraft(true, true, true));
+        assertFalse(ContainerAgeLock.shouldCancelDirectCraft(false, false, true));
+
+        SimpleContainer emptyContainer = new SimpleContainer(1);
+        Slot emptySlot = new Slot(emptyContainer, 0, 0, 0, Slot.Section.RESULT);
+        assertFalse(ContainerAgeLock.shouldCancelDirectCraftSlot(null, null));
+        assertFalse(ContainerAgeLock.shouldCancelDirectCraftSlot(emptySlot, null));
+    }
+
+    @Test
+    void ae2CraftingTermSlotMixinTargetsDoClickWithoutInlineConstructorInitializers() throws Exception {
+        byte[] bytes;
+        try (InputStream in = AgeLockOverhaulTest.class.getResourceAsStream(
+                "/com/oalgocraft/core/mixin/Ae2CraftingTermSlotMixin.class")) {
+            assertNotNull(in, "Ae2CraftingTermSlotMixin.class must be on test classpath");
+            bytes = in.readAllBytes();
+        }
+        ClassNode node = new ClassNode();
+        new ClassReader(bytes).accept(node, 0);
+
+        boolean hasPseudo = false;
+        boolean targetsCraftingTermSlot = false;
+        List<AnnotationNode> annotations = new ArrayList<>();
+        if (node.visibleAnnotations != null) annotations.addAll(node.visibleAnnotations);
+        if (node.invisibleAnnotations != null) annotations.addAll(node.invisibleAnnotations);
+        for (AnnotationNode ann : annotations) {
+            if ("Lorg/spongepowered/asm/mixin/Pseudo;".equals(ann.desc)) {
+                hasPseudo = true;
+            }
+            if ("Lorg/spongepowered/asm/mixin/Mixin;".equals(ann.desc) && ann.values != null) {
+                for (int i = 0; i + 1 < ann.values.size(); i += 2) {
+                    if ("targets".equals(ann.values.get(i)) && ann.values.get(i + 1) instanceof List<?> targets) {
+                        targetsCraftingTermSlot = targets.contains("appeng.menu.slot.CraftingTermSlot");
+                    }
+                }
+            }
+        }
+        assertTrue(hasPseudo, "Ae2CraftingTermSlotMixin must be @Pseudo");
+        assertTrue(targetsCraftingTermSlot, "Ae2CraftingTermSlotMixin must target appeng.menu.slot.CraftingTermSlot");
+
+        MethodNode ctor = null;
+        MethodNode handler = null;
+        for (MethodNode m : node.methods) {
+            assertFalse("<clinit>".equals(m.name), "Ae2CraftingTermSlotMixin must not define <clinit>");
+            if ("<init>".equals(m.name)) {
+                ctor = m;
+            } else if ("oalgocraft$blockLockedAe2Craft".equals(m.name)) {
+                handler = m;
+            }
+        }
+        assertNotNull(ctor, "Ae2CraftingTermSlotMixin must have <init>");
+        assertNotNull(handler, "Ae2CraftingTermSlotMixin must define oalgocraft$blockLockedAe2Craft");
+        assertEquals(
+                "(Lappeng/helpers/InventoryAction;Lnet/minecraft/world/entity/player/Player;Lorg/spongepowered/asm/mixin/injection/callback/CallbackInfo;)V",
+                handler.desc);
+
+        AbstractInsnNode lastReal = null;
+        for (AbstractInsnNode insn = ctor.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+            assertFalse(insn.getOpcode() == Opcodes.PUTFIELD,
+                    "Ae2CraftingTermSlotMixin.<init> must not inline-initialize instance fields");
+            if (insn.getOpcode() >= 0) {
+                lastReal = insn;
+            }
+        }
+        assertNotNull(lastReal);
+        assertEquals(Opcodes.RETURN, lastReal.getOpcode());
+        for (AbstractInsnNode prev = lastReal.getPrevious(); prev != null && prev.getOpcode() < 0; prev = prev.getPrevious()) {
+            assertFalse(prev instanceof LineNumberNode,
+                    "JDK 25 javac trailing LineNumberNode before RETURN breaks SpongeMixin Constructor.getRange()");
+        }
     }
 
     @Test

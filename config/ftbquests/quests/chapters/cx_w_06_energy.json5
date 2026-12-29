@@ -1088,7 +1088,7 @@
       "shape": "hexagon",
       "size": 1.25,
       "icon": {
-        "id": "create_connected:fan_ending_catalyst_dragon_head",
+        "id": "ars_additions:warp_index",
         "count": 1
       },
       "dependencies": [
@@ -1102,8 +1102,50 @@
       ]
     },
     {
-      "id": "1328101D0AA50901",
+      "id": "1C85AEB96BBBD6B9",
       "x": 2.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ars_additions:warp_index",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "6613D68CCEAECFE9",
+          "type": "item",
+          "item": {
+            "id": "ars_additions:warp_index",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "495F76B597431211",
+          "type": "xp",
+          "xp": 24
+        },
+        {
+          "id": "1AB706A47664EFBD",
+          "type": "item",
+          "item": {
+            "id": "mekanism:alloy_reinforced",
+            "count": 1
+          },
+          "count": 2
+        }
+      ]
+    },
+    {
+      "id": "1328101D0AA50901",
+      "x": 4.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1144,92 +1186,8 @@
       ]
     },
     {
-      "id": "155A00C92D861ABD",
-      "x": 4.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "create_connected:fan_enriched_catalyst",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "43F0CBD7491DFD6D"
-      ],
-      "tasks": [
-        {
-          "id": "7D42517182C46AAB",
-          "type": "item",
-          "item": {
-            "id": "create_connected:fan_enriched_catalyst",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "01C36FA890A0E9D3",
-          "type": "xp",
-          "xp": 24
-        },
-        {
-          "id": "0BD30DC95CE922C4",
-          "type": "item",
-          "item": {
-            "id": "mekanism:alloy_reinforced",
-            "count": 1
-          },
-          "count": 2
-        }
-      ]
-    },
-    {
-      "id": "72000F0952AC1BE2",
-      "x": 6.0,
-      "y": 7.0,
-      "shape": "rsquare",
-      "icon": {
-        "id": "createnuclear:reactor_blueprint_item",
-        "count": 1
-      },
-      "optional": true,
-      "hide_dependency_lines": true,
-      "dependencies": [
-        "43F0CBD7491DFD6D"
-      ],
-      "tasks": [
-        {
-          "id": "55AA7E4C63BB12EB",
-          "type": "item",
-          "item": {
-            "id": "createnuclear:reactor_blueprint_item",
-            "count": 1
-          },
-          "consume_items": false
-        }
-      ],
-      "rewards": [
-        {
-          "id": "65E798BE290A2593",
-          "type": "xp",
-          "xp": 24
-        },
-        {
-          "id": "415D1E40ECB77A2B",
-          "type": "item",
-          "item": {
-            "id": "mekanism:ingot_osmium",
-            "count": 1
-          },
-          "count": 6
-        }
-      ]
-    },
-    {
       "id": "02DAA07A21C1DF70",
-      "x": 8.0,
+      "x": 6.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1271,7 +1229,7 @@
     },
     {
       "id": "2294C6EDAB124C81",
-      "x": 10.0,
+      "x": 8.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1313,7 +1271,7 @@
     },
     {
       "id": "04CD4B3987470E63",
-      "x": 12.0,
+      "x": 10.0,
       "y": 7.0,
       "shape": "rsquare",
       "icon": {
@@ -1350,6 +1308,47 @@
             "count": 1
           },
           "count": 8
+        }
+      ]
+    },
+    {
+      "id": "77714BB86A0E49E0",
+      "x": 12.0,
+      "y": 7.0,
+      "shape": "rsquare",
+      "icon": {
+        "id": "ends_delight:liquid_dragon_egg",
+        "count": 1
+      },
+      "optional": true,
+      "hide_dependency_lines": true,
+      "dependencies": [
+        "43F0CBD7491DFD6D"
+      ],
+      "tasks": [
+        {
+          "id": "50D46F4ECADAB0F1",
+          "type": "item",
+          "item": {
+            "id": "ends_delight:liquid_dragon_egg",
+            "count": 1
+          },
+          "consume_items": false
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5B4908C51FFEC55D",
+          "type": "xp",
+          "xp": 24
+        },
+        {
+          "id": "49163D4F7760BE05",
+          "type": "item",
+          "item": {
+            "id": "minecraft:shulker_shell",
+            "count": 1
+          }
         }
       ]
     },
@@ -2066,12 +2065,12 @@
       ]
     },
     {
-      "id": "789E58464DD7E692",
+      "id": "4CDB4BEF4F046319",
       "x": 8.0,
       "y": 11.0,
       "shape": "rsquare",
       "icon": {
-        "id": "storagedrawers:shroud_key",
+        "id": "storagedrawers:portability_upgrade",
         "count": 1
       },
       "optional": true,
@@ -2081,10 +2080,10 @@
       ],
       "tasks": [
         {
-          "id": "4597D7055A5B048B",
+          "id": "64F321480547EBAA",
           "type": "item",
           "item": {
-            "id": "storagedrawers:shroud_key",
+            "id": "storagedrawers:portability_upgrade",
             "count": 1
           },
           "consume_items": false
@@ -2092,12 +2091,12 @@
       ],
       "rewards": [
         {
-          "id": "07838D0499DCBF1A",
+          "id": "33ECD0EFF4E2E675",
           "type": "xp",
           "xp": 24
         },
         {
-          "id": "3D659F25AF1FF2BC",
+          "id": "74E63C4162F6D828",
           "type": "item",
           "item": {
             "id": "minecraft:shulker_shell",

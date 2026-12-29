@@ -172,6 +172,29 @@ public final class ContainerAgeLock {
     }
 
     /**
+     * Policy check for modded crafting output slots (such as AE2's {@code CraftingTermSlot.doClick})
+     * that execute crafts via a custom menu packet instead of vanilla's {@code AbstractContainerMenu.clicked}.
+     */
+    public static boolean shouldCancelDirectCraftSlot(Slot slot, Player player) {
+        if (slot == null || player == null) {
+            return false;
+        }
+        ItemStack result = slot.getItem();
+        if (result == null || result.isEmpty()) {
+            return false;
+        }
+        return shouldCancelDirectCraft(true, false, AgeLock.isLocked(player, result));
+    }
+
+    /**
+     * Pure decision helper for direct crafting output slots so every boundary condition can be unit tested
+     * without constructing a Minecraft player or level.
+     */
+    static boolean shouldCancelDirectCraft(boolean hasPlayer, boolean resultEmpty, boolean resultLocked) {
+        return hasPlayer && !resultEmpty && resultLocked;
+    }
+
+    /**
      * Pure decision function kept free of Minecraft container instantiation so every click mode
      * and slot category can be unit tested directly.
      */

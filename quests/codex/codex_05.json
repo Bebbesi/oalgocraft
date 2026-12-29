@@ -7114,16 +7114,16 @@
      "title": "Craft: Gold Nugget",
      "title_it": "Crea: Pepita d'oro",
      "description": [
-      "Make Gold Nugget (smelting).",
-      "From: Golden Knife"
+      "Make Gold Nugget (crafting).",
+      "From: Gold Ingot"
      ],
      "description_it": [
-      "Crea Pepita d'oro (fusione).",
-      "Ingredienti: Golden Knife"
+      "Crea Pepita d'oro (fabbricazione).",
+      "Ingredienti: Lingotto d'oro"
      ],
      "depth": 4,
      "ingredients": [
-      "notreepunchingremastered:golden_knife"
+      "minecraft:gold_ingot"
      ],
      "tasks": [
       {

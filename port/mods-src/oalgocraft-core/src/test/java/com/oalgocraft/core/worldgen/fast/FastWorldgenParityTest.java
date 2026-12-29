@@ -129,6 +129,48 @@ class FastWorldgenParityTest {
     }
 
     @Test
+    void flatClimateTreeDetectsInPlaceIndexSwapAndRebuildsAccurately() throws Exception {
+        Climate.ParameterPoint p1 = Climate.parameters(-0.5f, 0f, 0f, 0f, 0f, 0f, 0f);
+        Climate.ParameterPoint p2 = Climate.parameters(0.5f, 0f, 0f, 0f, 0f, 0f, 0f);
+        Climate.ParameterList<String> listA = new Climate.ParameterList<>(List.of(
+                Pair.of(p1, "biome_old_cold"),
+                Pair.of(p2, "biome_old_warm")
+        ));
+        Climate.ParameterList<String> listB = new Climate.ParameterList<>(List.of(
+                Pair.of(p1, "biome_injected_cold"),
+                Pair.of(p2, "biome_injected_warm")
+        ));
+
+        Object oldIndex = FlatClimateTree.readIndex(listA);
+        Object newIndex = FlatClimateTree.readIndex(listB);
+        assertNotNull(oldIndex);
+        assertNotNull(newIndex);
+        assertFalse(oldIndex == newIndex);
+
+        FlatClimateTree<String> cached = FlatClimateTree.copyOf(listA);
+        assertTrue(cached.matchesSource(oldIndex), "Cached flat tree must match its original Climate.RTree");
+        assertFalse(cached.matchesSource(newIndex), "In-place Climate.RTree swap must invalidate cached flat tree");
+        assertFalse(cached.matchesSource(null), "Null index must never match a cached flat tree");
+
+        Climate.TargetPoint coldPt = new Climate.TargetPoint(-5000, 0, 0, 0, 0, 0);
+        Climate.TargetPoint warmPt = new Climate.TargetPoint(5000, 0, 0, 0, 0, 0);
+        assertEquals("biome_old_cold", cached.search(coldPt));
+        assertEquals("biome_old_warm", cached.search(warmPt));
+
+        // Simulate Lithostitched swapping ParameterList.index in-place on listA
+        java.lang.reflect.Field indexField = Climate.ParameterList.class.getDeclaredField("index");
+        indexField.setAccessible(true);
+        indexField.set(listA, newIndex);
+        Object swapped = FlatClimateTree.readIndex(listA);
+        assertFalse(cached.matchesSource(swapped), "Swapped index read via readIndex must invalidate cached tree");
+
+        FlatClimateTree<String> rebuilt = FlatClimateTree.copyOfTree(swapped);
+        assertTrue(rebuilt.matchesSource(swapped));
+        assertEquals("biome_injected_cold", rebuilt.search(coldPt));
+        assertEquals("biome_injected_warm", rebuilt.search(warmPt));
+    }
+
+    @Test
     void batchedClimateMatchesUnbatchedBitExactAndSamplesVolumeOncePerChannel() {
         AtomicInteger volumeCalls = new AtomicInteger();
         AtomicInteger pointCalls = new AtomicInteger();
@@ -236,39 +278,40 @@ class FastWorldgenParityTest {
     }
 
     @Test
-    void serverChunkCacheFastMixinHasNoInlineConstructorInitializers() throws Exception {
-        byte[] bytes;
-        try (InputStream in = FastWorldgenParityTest.class.getResourceAsStream(
-                "/com/oalgocraft/core/mixin/ServerChunkCacheFastMixin.class")) {
-            assertNotNull(in, "ServerChunkCacheFastMixin.class must be on test classpath");
-            bytes = in.readAllBytes();
-        }
-        ClassNode node = new ClassNode();
-        new ClassReader(bytes).accept(node, 0);
-
-        MethodNode ctor = null;
-        for (MethodNode m : node.methods) {
-            assertFalse("<clinit>".equals(m.name),
-                    "ServerChunkCacheFastMixin must not define <clinit>");
-            if ("<init>".equals(m.name)) {
-                ctor = m;
+    void worldgenFastMixinsHaveNoInlineConstructorInitializers() throws Exception {
+        for (String mixinName : List.of("ServerChunkCacheFastMixin", "ClimateParameterListFastMixin")) {
+            byte[] bytes;
+            try (InputStream in = FastWorldgenParityTest.class.getResourceAsStream(
+                    "/com/oalgocraft/core/mixin/" + mixinName + ".class")) {
+                assertNotNull(in, mixinName + ".class must be on test classpath");
+                bytes = in.readAllBytes();
             }
-        }
-        assertNotNull(ctor, "ServerChunkCacheFastMixin must have <init>");
+            ClassNode node = new ClassNode();
+            new ClassReader(bytes).accept(node, 0);
 
-        AbstractInsnNode lastReal = null;
-        for (AbstractInsnNode insn = ctor.instructions.getFirst(); insn != null; insn = insn.getNext()) {
-            assertFalse(insn.getOpcode() == Opcodes.PUTFIELD,
-                    "ServerChunkCacheFastMixin.<init> must not inline-initialize instance fields");
-            if (insn.getOpcode() >= 0) {
-                lastReal = insn;
+            MethodNode ctor = null;
+            for (MethodNode m : node.methods) {
+                assertFalse("<clinit>".equals(m.name), mixinName + " must not define <clinit>");
+                if ("<init>".equals(m.name)) {
+                    ctor = m;
+                }
             }
-        }
-        assertNotNull(lastReal);
-        assertEquals(Opcodes.RETURN, lastReal.getOpcode());
-        for (AbstractInsnNode prev = lastReal.getPrevious(); prev != null && prev.getOpcode() < 0; prev = prev.getPrevious()) {
-            assertFalse(prev instanceof LineNumberNode,
-                    "JDK 25 javac trailing LineNumberNode before RETURN breaks SpongeMixin Constructor.getRange()");
+            assertNotNull(ctor, mixinName + " must have <init>");
+
+            AbstractInsnNode lastReal = null;
+            for (AbstractInsnNode insn = ctor.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                assertFalse(insn.getOpcode() == Opcodes.PUTFIELD,
+                        mixinName + ".<init> must not inline-initialize instance fields");
+                if (insn.getOpcode() >= 0) {
+                    lastReal = insn;
+                }
+            }
+            assertNotNull(lastReal);
+            assertEquals(Opcodes.RETURN, lastReal.getOpcode());
+            for (AbstractInsnNode prev = lastReal.getPrevious(); prev != null && prev.getOpcode() < 0; prev = prev.getPrevious()) {
+                assertFalse(prev instanceof LineNumberNode,
+                        mixinName + ": JDK 25 javac trailing LineNumberNode before RETURN breaks SpongeMixin Constructor.getRange()");
+            }
         }
     }
 

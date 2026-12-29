@@ -6378,15 +6378,15 @@
      "key": "cx_w_meadow_alpine_salt",
      "age": 2,
      "ns": "meadow",
-     "item": "meadow:alpine_salt",
-     "title": "Craft: Alpine Salt",
-     "title_it": "Crea: Sale alpino",
+     "item": "expandeddelight:salt",
+     "title": "Craft: Salt",
+     "title_it": "Crea: Sale",
      "description": [
-      "Make Alpine Salt (blasting).",
+      "Make Salt (blasting).",
       "From: Alpine Salt Ore"
      ],
      "description_it": [
-      "Crea Sale alpino (fusione in altoforno).",
+      "Crea Sale (fusione in altoforno).",
       "Ingredienti: Minerale di sale alpino"
      ],
      "depth": 1,
@@ -6396,7 +6396,7 @@
      "tasks": [
       {
        "type": "item",
-       "item": "meadow:alpine_salt",
+       "item": "expandeddelight:salt",
        "count": 1
       }
      ],
@@ -6409,7 +6409,7 @@
      "depends_on": [
       "cx_a02_w_meadow_0_entry"
      ],
-     "icon": "meadow:alpine_salt"
+     "icon": "expandeddelight:salt"
     },
     {
      "kind": "workshop",
@@ -6726,16 +6726,16 @@
      "title_it": "Crea: Caglio",
      "description": [
       "Make Rennet (cooking).",
-      "From: Egg, Alpine Salt"
+      "From: Egg, Salt"
      ],
      "description_it": [
       "Crea Caglio (cottura).",
-      "Ingredienti: Uovo, Sale alpino"
+      "Ingredienti: Uovo, Sale"
      ],
      "depth": 2,
      "ingredients": [
       "minecraft:egg",
-      "meadow:alpine_salt"
+      "expandeddelight:salt"
      ],
      "tasks": [
       {

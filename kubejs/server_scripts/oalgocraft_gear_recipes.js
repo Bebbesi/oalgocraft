@@ -92,15 +92,16 @@ const ATTUNEMENT_RECIPES = [
 
 ServerEvents.recipes(event => {
   MATERIAL_RECIPES.forEach(recipe => {
-    event.shaped('oalgocraft:' + recipe.id, recipe.pattern, recipe.ingredients);
+    event.shaped('oalgocraft:' + recipe.id, recipe.pattern, recipe.ingredients).id('oalgocraft:' + recipe.id);
   });
 
-  event.shapeless('oalgocraft:age_guide', ['minecraft:book', 'minecraft:flint']);
+  event.shapeless('oalgocraft:age_guide', ['minecraft:book', 'minecraft:stick']).id('oalgocraft:age_guide');
   RELIC_RECIPES.forEach(recipe => {
-    event.shaped('oalgocraft:relic_' + recipe.age, recipe.pattern, recipe.ingredients);
+    event.shaped('oalgocraft:relic_' + recipe.age, recipe.pattern, recipe.ingredients).id('oalgocraft:relic_' + recipe.age);
   });
   ATTUNEMENT_RECIPES.forEach(recipe => {
-    event.shaped('oalgocraft:attunement_age' + String(recipe.age).padStart(2, '0'), recipe.pattern, recipe.ingredients);
+    const attId = 'oalgocraft:attunement_age' + String(recipe.age).padStart(2, '0');
+    event.shaped(attId, recipe.pattern, recipe.ingredients).id(attId);
   });
 
   AGE_IDS.forEach((ageId, index) => {
@@ -109,7 +110,8 @@ ServerEvents.recipes(event => {
       if (SHAPES[kind].join('').indexOf('H') >= 0) {
         ingredients.H = HANDLES[index];
       }
-      event.shaped('oalgocraft:' + ageId + '_' + kind, SHAPES[kind], ingredients);
+      const gearId = 'oalgocraft:' + ageId + '_' + kind;
+      event.shaped(gearId, SHAPES[kind], ingredients).id(gearId);
     });
   });
 });

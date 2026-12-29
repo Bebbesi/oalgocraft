@@ -209,7 +209,6 @@
     "copycat_wing": 5,
     "copycats": 3,
     "corn_delight": 1,
-    "cpm": 1,
     "cr_aero_structures": 6,
     "cratedelight": 1,
     "crazy_chambers": 1,
@@ -990,6 +989,7 @@
     "ad_astra:sky_stone": 12,
     "immersiveengineering:slab_storage_uranium": 10,
     "oritech:jetpack_exo_elytra": 10,
+    "supplementaries:altimeter": 3,
     "storagedrawers:copper_storage_upgrade": 3,
     "sophisticatedstorage:basic_to_copper_tier_upgrade": 3,
     "sophisticatedstorage:copper_barrel": 3,
@@ -2101,6 +2101,14 @@
     {
       "pattern": "tconstruct:netherite_*",
       "age": 6
+    },
+    {
+      "pattern": "tconstruct:*manyullyn*",
+      "age": 6
+    },
+    {
+      "pattern": "tconstruct:*amethyst_bronze*",
+      "age": 7
     },
     {
       "pattern": "spelunkery:rough_quartz_*",
