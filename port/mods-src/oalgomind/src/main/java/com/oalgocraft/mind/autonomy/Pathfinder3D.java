@@ -1243,16 +1243,16 @@ public final class Pathfinder3D {
     }
 
     private static final class LevelWorldView implements VoxelWorldView {
-        private final Level level;
-        private final ThreadLocal<BlockPos.MutableBlockPos> cursor =
+        private static final ThreadLocal<BlockPos.MutableBlockPos> CURSOR =
                 ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+        private final Level level;
 
         LevelWorldView(Level level) {
             this.level = level;
         }
 
         private BlockPos.MutableBlockPos pos(int x, int y, int z) {
-            return cursor.get().set(x, y, z);
+            return CURSOR.get().set(x, y, z);
         }
 
         private BlockState state(int x, int y, int z) {

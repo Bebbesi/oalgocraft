@@ -4,16 +4,8 @@ Reusable Gradle `9.9.4` + ModDevGradle `2.0.150` + NeoForge `26.4.0.32-beta` + J
 
 ## Build
 ```powershell
-$env:JAVA_HOME = 'C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot'
-.\gradlew.bat build --no-daemon
+./gradlew build --no-daemon
 ```
 
 ## Wiring local 26.4 suites
-Add `compileOnly name: '<JarBaseName>'` entries in `build.gradle`. Both flatDirs are preconfigured:
-- `C:/oalgo_v3_test/game/mods` (read-only live 26.4 suites)
-- `i:/Desktop/oalgo 25.12.2026/out/jars` (newly ported jars)
-
-## Verify built JAR
-```powershell
-python "i:\Desktop\oalgo 25.12.2026\toolchain\verify_jar.py" build\libs\*.jar
-```
+Pass optional local flatDir paths via `-PoalgoBaseModsDir=<path>` / `-PoalgoOutJarsDir=<path>` (or env vars `OALGO_BASE_MODS_DIR` / `OALGO_OUT_JARS_DIR`) and add `compileOnly name: '<JarBaseName>'` entries in `build.gradle`.

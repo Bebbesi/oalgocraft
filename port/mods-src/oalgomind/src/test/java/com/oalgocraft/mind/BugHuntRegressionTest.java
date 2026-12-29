@@ -391,4 +391,112 @@ class BugHuntRegressionTest {
                     "Closing SseStreamHandler concurrently with client connect must never leak EventBusStream subscriptions");
         }
     }
+
+    @Test
+    void guiPoseGuardUnwindsMatrixStackAndScreenGuardMixinUsesIt() throws Exception {
+        Matrix3x2fStack stack = new Matrix3x2fStack(8);
+        Assertions.assertEquals(0, com.oalgocraft.mind.guard.GuiPoseGuard.captureDepth(stack));
+        stack.pushMatrix();
+        int saved = com.oalgocraft.mind.guard.GuiPoseGuard.captureDepth(stack);
+        Assertions.assertEquals(1, saved);
+        stack.pushMatrix();
+        stack.pushMatrix();
+        Assertions.assertEquals(2, com.oalgocraft.mind.guard.GuiPoseGuard.unwind(stack, saved));
+        Assertions.assertEquals(1, com.oalgocraft.mind.guard.GuiPoseGuard.captureDepth(stack));
+        stack.popMatrix();
+
+        try (var in = getClass().getClassLoader().getResourceAsStream(
+                "com/oalgocraft/mind/guard/mixin/ScreenGuardMixin.class")) {
+            Assertions.assertNotNull(in, "ScreenGuardMixin.class must be readable");
+            java.util.List<String> owners = new java.util.ArrayList<>();
+            new org.objectweb.asm.ClassReader(in.readAllBytes()).accept(new org.objectweb.asm.ClassVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                @Override
+                public org.objectweb.asm.MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    return new org.objectweb.asm.MethodVisitor(org.objectweb.asm.Opcodes.ASM9) {
+                        @Override
+                        public void visitMethodInsn(int opcode, String owner, String mName, String mDesc, boolean isInterface) {
+                            owners.add(owner + "." + mName);
+                        }
+                    };
+                }
+            }, 0);
+            Assertions.assertTrue(owners.contains("com/oalgocraft/mind/guard/GuiPoseGuard.unwind"),
+                    "ScreenGuardMixin must unwind leaked Matrix3x2fStack frames via GuiPoseGuard");
+        }
+    }
+
+    @Test
+    void pathfinderLevelWorldViewCursorThreadLocalIsStatic() throws Exception {
+        Class<?> viewCls = Class.forName("com.oalgocraft.mind.autonomy.Pathfinder3D$LevelWorldView");
+        boolean foundStaticThreadLocal = false;
+        for (Field f : viewCls.getDeclaredFields()) {
+            if (ThreadLocal.class.isAssignableFrom(f.getType())) {
+                Assertions.assertTrue(java.lang.reflect.Modifier.isStatic(f.getModifiers()),
+                        "LevelWorldView ThreadLocal field " + f.getName() + " must be static to avoid ThreadLocalMap leaks");
+                foundStaticThreadLocal = true;
+            }
+        }
+        Assertions.assertTrue(foundStaticThreadLocal, "Expected static ThreadLocal cursor on LevelWorldView");
+    }
+
+    @Test
+    void tcpNdjsonServerNeverLeaksSubscriptionsOnConcurrentStopAndHandlesLargeLines() throws Exception {
+        MindContext ctx = MindContext.get();
+        ctx.registerRpc("echo.size", params -> {
+            JsonObject out = JsonUtil.ok();
+            out.addProperty("len", JsonUtil.getString(params, "payload", "").length());
+            return out;
+        });
+        try (EventBusStream bus = new EventBusStream(64, 32, ctx)) {
+            // 1. Verify buffered line reader handles multi-KB NDJSON payloads cleanly.
+            try (com.oalgocraft.mind.bridge.TcpNdjsonServer tcp =
+                         new com.oalgocraft.mind.bridge.TcpNdjsonServer(0, TEST_TOKEN, bus)) {
+                tcp.start();
+                String big = "x".repeat(32_768);
+                try (java.net.Socket s = new java.net.Socket("127.0.0.1", tcp.port())) {
+                    s.setSoTimeout(3000);
+                    String req = "{\"token\":\"" + TEST_TOKEN + "\",\"cmd\":\"echo.size\",\"args\":{\"payload\":\"" + big + "\"}}\n";
+                    s.getOutputStream().write(req.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    s.getOutputStream().flush();
+                    var reader = new java.io.BufferedReader(
+                            new java.io.InputStreamReader(s.getInputStream(), java.nio.charset.StandardCharsets.UTF_8));
+                    String respLine = reader.readLine();
+                    Assertions.assertNotNull(respLine);
+                    JsonObject resp = com.google.gson.JsonParser.parseString(respLine).getAsJsonObject();
+                    Assertions.assertTrue(JsonUtil.getBool(resp, "ok", false));
+                    Assertions.assertEquals(32_768, JsonUtil.getInt(resp, "len", -1));
+                }
+            }
+
+            // 2. Race subscribe against server.stop() and verify zero leaked EventBusStream subscribers.
+            for (int round = 0; round < 10; round++) {
+                try (com.oalgocraft.mind.bridge.TcpNdjsonServer tcp =
+                             new com.oalgocraft.mind.bridge.TcpNdjsonServer(0, TEST_TOKEN, bus)) {
+                    tcp.start();
+                    try (java.net.Socket s = new java.net.Socket("127.0.0.1", tcp.port())) {
+                        String subReq = "{\"token\":\"" + TEST_TOKEN + "\",\"cmd\":\"subscribe\",\"args\":{\"topics\":\"log\"}}\n";
+                        s.getOutputStream().write(subReq.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                        s.getOutputStream().flush();
+                        if (round % 2 == 0) {
+                            Thread.sleep(5L);
+                        }
+                        tcp.stop();
+                    }
+                }
+            }
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(2);
+            while (bus.subscriberCount() > 0 && System.nanoTime() < deadline) {
+                Thread.sleep(10L);
+            }
+            Assertions.assertEquals(0, bus.subscriberCount(),
+                    "Stopping TcpNdjsonServer concurrently with subscribe must never leak EventBusStream subscriptions");
+        }
+    }
+
+    @Test
+    void oalgoMindModUsesMethodHandleForTaskManagerTick() throws Exception {
+        Field handleField = OalgoMindMod.class.getDeclaredField("taskManagerTickHandle");
+        Assertions.assertEquals(java.lang.invoke.MethodHandle.class, handleField.getType(),
+                "OalgoMindMod must cache a MethodHandle for TaskManager.tick instead of reflective Method.invoke");
+    }
 }

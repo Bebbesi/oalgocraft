@@ -25,7 +25,7 @@ public class MixinBackpackMenu extends InventoryMenu {
 
     @Inject(at = @At("HEAD"), method = { "quickMoveStack(Lnet/minecraft/world/entity/player/Player;I)Lnet/minecraft/world/item/ItemStack;" }, cancellable = true, require = 1, remap = false)
     public void quickMoveStack(Player pPlayer, int pIndex, CallbackInfoReturnable<ItemStack> ci) {
-        if (pIndex == 0) {
+        if (pIndex == 0 && this.ths().craftSlots instanceof CraftingInventoryExt ext) {
             final int topSlots = 8;
             final int invStart = topSlots + 1;
             final int invEnd = invStart + 27;
@@ -34,7 +34,7 @@ public class MixinBackpackMenu extends InventoryMenu {
             final int shieldSlot = hotbarEnd;
             final int backpackStart = shieldSlot + 1;
             final int backpackEnd = backpackStart + 27;
-            ci.setReturnValue(FastBenchUtil.handleShiftCraft(this.ths().owner, this.ths(), this.ths().slots.get(0), (CraftingInventoryExt) this.ths().craftSlots, this.ths().resultSlots, (container, stack) -> {
+            ci.setReturnValue(FastBenchUtil.handleShiftCraft(this.ths().owner, this.ths(), this.ths().slots.get(0), ext, this.ths().resultSlots, (container, stack) -> {
                 var c = (AbstractContainerMenuInvoker) container;
                 boolean moved = false;
                 if (container.slots.size() >= backpackEnd) {

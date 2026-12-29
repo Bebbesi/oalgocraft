@@ -13,15 +13,20 @@ base {
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 repositories {
-    // Live MC 26.4 fused suites (READ-ONLY)
-    flatDir {
-        name = 'oalgoBaseMods'
-        dirs 'C:/oalgo_v3_test/game/mods'
+    // Optional local flatDir repositories supplied via Gradle properties (-PoalgoBaseModsDir=... / -PoalgoOutJarsDir=...)
+    def baseModsDir = project.findProperty('oalgoBaseModsDir') ?: System.getenv('OALGO_BASE_MODS_DIR')
+    if (baseModsDir) {
+        flatDir {
+            name = 'oalgoBaseMods'
+            dirs baseModsDir
+        }
     }
-    // Newly ported/verified mods in this workspace
-    flatDir {
-        name = 'oalgoOutJars'
-        dirs 'i:/Desktop/oalgo 25.12.2026/out/jars'
+    def outJarsDir = project.findProperty('oalgoOutJarsDir') ?: System.getenv('OALGO_OUT_JARS_DIR')
+    if (outJarsDir) {
+        flatDir {
+            name = 'oalgoOutJars'
+            dirs outJarsDir
+        }
     }
     maven {
         name = 'NeoForged'
@@ -44,7 +49,7 @@ neoForge {
 }
 
 dependencies {
-    // Example compileOnly wiring against C:/oalgo_v3_test/game/mods or out/jars:
+    // Example compileOnly wiring when optional local flatDirs are supplied:
     // compileOnly name: 'Create-Suite-26.4'
     // compileOnly name: 'AE2-Suite-26.4'
     // compileOnly name: 'Mekanism-Suite-26.4'

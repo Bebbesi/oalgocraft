@@ -129,10 +129,14 @@ public abstract class BlockEntityRenderDispatcherMixin {
         if (blockEntity == null || isGloballyRendered) {
             return;
         }
+        S returnValue = cir.getReturnValue();
+        if (returnValue == null && breakProgress == null) {
+            return;
+        }
         IRenderOptimizer optimizer = TechOptimizerCore.getActiveRenderOptimizer();
         if (optimizer == null) {
             return;
         }
-        optimizer.onRenderStateExtracted(blockEntity, cir.getReturnValue(), breakProgress != null);
+        optimizer.onRenderStateExtracted(blockEntity, returnValue, breakProgress != null);
     }
 }

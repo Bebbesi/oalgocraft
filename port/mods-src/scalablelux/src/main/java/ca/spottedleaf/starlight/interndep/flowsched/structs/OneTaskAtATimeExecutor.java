@@ -1,10 +1,15 @@
 package ca.spottedleaf.starlight.interndep.flowsched.structs;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Queue;
 import java.util.concurrent.Executor;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 public class OneTaskAtATimeExecutor implements Executor {
+
+    private static final Logger LOGGER = LoggerFactory.getLogger(OneTaskAtATimeExecutor.class);
 
     private final AtomicBoolean currentlyRunning = new AtomicBoolean(false);
     private final Queue<Runnable> queue;
@@ -16,10 +21,6 @@ public class OneTaskAtATimeExecutor implements Executor {
         this.queue = queue;
     }
 
-    private boolean canRun() {
-        return !this.queue.isEmpty();
-    }
-
     private void run0() {
         try {
             Runnable command;
@@ -27,7 +28,7 @@ public class OneTaskAtATimeExecutor implements Executor {
                 try {
                     command.run();
                 } catch (Throwable t) {
-                    t.printStackTrace();
+                    LOGGER.error("Unhandled exception in OneTaskAtATimeExecutor task", t);
                 }
             }
         } finally {

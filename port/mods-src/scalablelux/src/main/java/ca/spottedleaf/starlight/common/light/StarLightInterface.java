@@ -561,11 +561,14 @@ public final class StarLightInterface {
     public void clearChunkTasks(final ChunkPos pos) {
         if (this.lightQueue instanceof SimpleLightQueue simpleLightQueue) {
             simpleLightQueue.removeChunk(pos);
+        } else if (this.lightQueue instanceof ConcurrentLightQueue concurrentLightQueue) {
+            concurrentLightQueue.removeChunk(pos);
         }
     }
 
     public CompletableFuture<Void> syncFuture(final int chunkX, final int chunkZ) {
-        return this.lightQueue.getChunkSyncFuture(chunkX, chunkZ).thenApply(Function.identity());
+        final CompletableFuture<Void> future = this.lightQueue.getChunkSyncFuture(chunkX, chunkZ);
+        return future == COMPLETED_FUTURE ? COMPLETED_FUTURE : future.thenApply(Function.identity());
     }
 
     public void propagateChanges() {
@@ -838,9 +841,16 @@ public final class StarLightInterface {
         public CompletableFuture<Void> getChunkSyncFuture(final int chunkX, final int chunkZ) {
             final ChunkTasks tasks = this.getChunkTasksOrNull(CoordinateUtils.getChunkKey(chunkX, chunkZ));
             if (tasks == null) {
-                return CompletableFuture.completedFuture(null);
+                return COMPLETED_FUTURE;
             } else {
                 return tasks.onComplete;
+            }
+        }
+
+        public void removeChunk(final ChunkPos pos) {
+            final ChunkTasks tasks = this.takeTask(CoordinateUtils.getChunkKey(pos));
+            if (tasks != null) {
+                tasks.onComplete.complete(null);
             }
         }
 
@@ -1009,7 +1019,7 @@ public final class StarLightInterface {
         public synchronized CompletableFuture<Void> getChunkSyncFuture(final int chunkX, final int chunkZ) {
             final ChunkTasks tasks = this.chunkTasks.get(CoordinateUtils.getChunkKey(chunkX, chunkZ));
             if (tasks == null) {
-                return CompletableFuture.completedFuture(null);
+                return COMPLETED_FUTURE;
             } else {
                 return tasks.onComplete;
             }

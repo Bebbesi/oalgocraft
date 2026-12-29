@@ -20,9 +20,9 @@ public class FastBench {
     public static final String MODID = "fastbench";
     public static final Logger LOGGER = LogManager.getLogger(MODID);
 
-    public static boolean removeBookButton = true;
-    public static boolean disableToolTip = false;
-    public static int gridUpdateInterval = 1;
+    public static volatile boolean removeBookButton = true;
+    public static volatile boolean disableToolTip = false;
+    public static volatile int gridUpdateInterval = 1;
 
     public FastBench(IEventBus bus) {
         bus.register(this);

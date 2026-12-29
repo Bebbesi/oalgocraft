@@ -61,7 +61,7 @@ public final class CrashShieldState {
             "blockentity", "mixin", "mixins", "internal", "impl", "example"
     );
 
-    private static final ThreadLocal<Boolean> IN_RECORD = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> IN_RECORD = new ThreadLocal<>();
 
     private static final CrashShieldState INSTANCE = new CrashShieldState(resolveMaxEntries(), resolveScreenCloseThreshold());
 
@@ -348,7 +348,7 @@ public final class CrashShieldState {
             rethrowIfFatal(internal);
             return null;
         } finally {
-            IN_RECORD.set(Boolean.FALSE);
+            IN_RECORD.remove();
         }
     }
 
