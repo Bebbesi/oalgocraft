@@ -986,7 +986,7 @@ void main() {
 				float SkylightDir = indirectNormal.y;
 				if(isGrass) SkylightDir = 1.0;
 				
-				SkylightDir = clamp(SkylightDir*0.7+0.3, 0.0, mix(1.0, ssaoSafe, 0.5) * 0.7 + 0.3);
+				SkylightDir = clamp(SkylightDir*0.7+0.3, 0.0, mix(1.0, ssaoSafe, 0.25) * 0.7 + 0.3);
 
 				skylight = mix(0.2 + 2.3*(1.0-lightmap.y), 2.5, SkylightDir);
 
@@ -1031,13 +1031,21 @@ void main() {
 				normalOffset = mix(normalOffset, texNormalOffset, (LPV_NORMAL_STRENGTH*0.01));
 			#endif
 
+			float flatLenSq = dot(FlatNormals, FlatNormals);
+			if (flatLenSq > 1.0e-6) {
+				vec3 unitFlat = FlatNormals * inversesqrt(flatLenSq);
+				float flatProj = dot(normalOffset, unitFlat);
+				if (flatProj < 0.35)
+					normalOffset += unitFlat * (0.35 - flatProj);
+			}
+
 			vec3 lpvPos = GetLpvPosition(feetPlayerPos) + normalOffset;
 		#else
 			const vec3 lpvPos = vec3(0.0);
 		#endif
 
 		vec3 blockLightColor = doBlockLightLighting(vec3(TORCH_R,TORCH_G,TORCH_B), lightmap.x, feetPlayerPos, lpvPos, FlatNormals);
-		#if indirect_effect == 1
+		#if indirect_effect == 0 || indirect_effect == 1 || indirect_effect == 2
 			vec3 baseIndirect = Indirect_lighting;
 		#endif
 		Indirect_lighting += blockLightColor;
@@ -1052,17 +1060,17 @@ void main() {
 		#if indirect_effect == 0
 			float vaoBase = clamp(1.0 - vanilla_AO*vanilla_AO, 0.0, 1.0);
 			float vao2 = vaoBase * vaoBase;
-			AO = vec3(vao2);
-			Indirect_lighting *= AO;
+			AO = vec3(mix(1.0, vao2, 0.35));
+			Indirect_lighting = baseIndirect * AO + blockLightColor;
 
 		#elif indirect_effect == 1
 			SkySSS = SSAO_SSS.y;
 			float ssaoClamped = clamp(SSAO_SSS.x, 0.0, 1.0);
 			float ssaoSq = ssaoClamped * ssaoClamped;
-			float SSAO_curve = mix(1.0, ssaoSq, 0.5);
+			float SSAO_curve = mix(1.0, ssaoSq, 0.25);
 
 			AO = vec3(SSAO_curve);
-			Indirect_lighting = baseIndirect * AO + blockLightColor * mix(vec3(1.0), AO, 0.35);
+			Indirect_lighting = baseIndirect * AO + blockLightColor;
 
 		// GTAO... this is so dumb but whatevverrr
 		#elif indirect_effect == 2
@@ -1073,8 +1081,8 @@ void main() {
 			vec2 r2 = fract(R2_samples((frameCounter%40000) + frameCounter*2) + bnoise);
 			float GTAO =  !hand ? ambient_occlusion(vec3(texcoord/RENDER_SCALE-TAA_Offset*texelSize*0.5, z), viewPos, worldToView(slopednormal), r2) : 1.0;
 
-			AO = vec3(min(vanillaAO_curve,GTAO));
-			Indirect_lighting *= AO;
+			AO = vec3(mix(1.0, min(vanillaAO_curve, GTAO), 0.35));
+			Indirect_lighting = baseIndirect * AO + blockLightColor;
 
 		// SSGI
 		#elif indirect_effect == 3

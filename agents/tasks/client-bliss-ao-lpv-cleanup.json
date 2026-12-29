@@ -1,0 +1,11 @@
+{
+  "id": "client-bliss-ao-lpv-cleanup",
+  "block": "client",
+  "priority": 1,
+  "status": "done",
+  "title": "Eliminate LPV +1 solid-voxel spill, floor LPV with vanilla lightmap, and soften remaining AO",
+  "description": "Bias PopulateShadowVoxel inward along the outward world normal when at_midBlock is zero/missing across all five shadow.vsh callers and skip opaque voxelId=1u writes for block-entities/entities; floor LPV blocklight with 0.45x vanilla lightmap in diffuse_lighting.glsl; lower LPV_NORMAL_STRENGTH (50->15) and clamp inward LabPBR normalOffset projection in composite1.fsh; cap SSAO depthCancelation at 0.35 in composite.fsh; lower AO_Strength (0.5->0.2) and ambientOcclusionLevel (0.6->0.2); decouple AO from blockLightColor across indirect_effect modes 0/1/2/3 (including PhotonGTAO radius/albedo and ApplySSRT CURVE*0.35); soften MATERIAL_AO in all_solid.fsh.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Verified with glslang across all 5 dimensions (world0, world-1, world1, world0_Aether, world0_Twilight_Forest), shadow.vsh, composite passes, gbuffers_terrain/block/entities, DH/LPV/LPV_SHADOWS/MC_NORMAL_MAP/MATERIAL_AO/CAVE_FOG/TRANSLUCENT_COLORED_SHADOWS permutations, numeric Python proofs, and repo CI/unit tests."
+}

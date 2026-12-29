@@ -42,12 +42,14 @@ void main() {
 	#if defined IS_LPV_ENABLED && (defined MC_GL_EXT_shader_image_load_store || defined IRIS_FEATURE_CUSTOM_IMAGES)
 		#ifdef LPV_NOSHADOW_HACK
 			vec3 playerpos = gl_Vertex.xyz;
+			vec3 voxelWorldNormal = gl_Normal;
 		#else
 			vec3 position = mat3(gl_ModelViewMatrix) * vec3(gl_Vertex) + gl_ModelViewMatrix[3].xyz;
 			vec3 playerpos = toShadowSpace(position);
+			vec3 voxelWorldNormal = mat3(shadowModelViewInverse) * (gl_NormalMatrix * gl_Normal);
 		#endif
 
-		PopulateShadowVoxel(playerpos);
+		PopulateShadowVoxel(playerpos, voxelWorldNormal);
 	#endif
 
 	gl_Position = vec4(10.0, 10.0, 10.0, 1.0);

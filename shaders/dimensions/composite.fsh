@@ -154,7 +154,7 @@ vec2 SSAO(
 	float linearViewDistance = length(viewPos);
 	float omDist = clamp(1.0 - linearViewDistance/50.0,0.0,1.0);
 	float distanceScale = hand ? 30.0 : mix(40.0, 10.0, omDist * omDist);
-	float depthCancelation = max((linearViewDistance*linearViewDistance) / distanceScale, 1e-5);
+	float depthCancelation = clamp((linearViewDistance*linearViewDistance) / distanceScale, 1e-5, 0.35);
 
 	int n = 0;
 	for (int i = 0; i < samples; i++) {

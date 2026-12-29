@@ -222,7 +222,7 @@ vec3 ApplySSRT(
 		float c2 = 1.0 - omc * omc;
 		float c4 = c2 * c2;
 		CURVE = 1.0 - (c4 * c2);
-		CURVE = mix(CURVE, 1.0, clamp(abs(viewPos.z)/far, 0.0, 1.0));
+		CURVE = mix(CURVE, 1.0, clamp(abs(viewPos.z)/far, 0.0, 1.0)) * 0.35;
 
 		#ifdef OVERWORLD_SHADER
 			skycontribution = doIndirectLighting(skyCloudsFromTex(rayDir, colortex4).rgb/1200.0, minimumLightColor, lightmap);
@@ -241,14 +241,8 @@ vec3 ApplySSRT(
 				previousPosition.xy = clamp(previousPosition.xy, 0.0, 1.0);
 				bouncedLight = texture2D(colortex5, previousPosition.xy).rgb;
 				radiance += bouncedLight * GI_Strength;
-				#ifdef OVERWORLD_SHADER
-					occlusion += (skycontribution + blockLightColor) * CURVE;
-				#else
-					occlusion += skycontribution * CURVE;
-				#endif
-			#else
-				occlusion += skycontribution * CURVE;
 			#endif
+			occlusion += skycontribution * CURVE;
 		}
 	}
 	return max((radiance - occlusion) * invNrays, 0.0);

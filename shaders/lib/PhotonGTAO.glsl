@@ -82,7 +82,7 @@ float calculate_maximum_horizon_angle(
 	float radius,
 	float dither
 ) {
-	const float step_size = GTAO_RADIUS / float(GTAO_HORIZON_STEPS);
+	float step_size = radius / float(GTAO_HORIZON_STEPS);
 
 	float max_cos_theta = -1.0;
 
@@ -101,7 +101,7 @@ float calculate_maximum_horizon_angle(
 		float len_sq = length_squared(offset);
 		float norm = inversesqrt(max(len_sq, 1e-8));
 
-		float distance_falloff = linear_step(GTAO_FALLOFF_START * GTAO_RADIUS, GTAO_RADIUS, len_sq * norm);
+		float distance_falloff = linear_step(GTAO_FALLOFF_START * radius, radius, len_sq * norm);
 
 		float cos_theta = dot(viewer_dir, offset) * norm;
 			cos_theta = mix(cos_theta, -1.0, distance_falloff);
@@ -152,7 +152,7 @@ float ambient_occlusion(vec3 screen_pos, vec3 view_pos, vec3 view_normal, vec2 d
 
 		ao += integrate_arc(max_horizon_angles, gamma, cos_gamma) * len_sq * norm  ;
 	}
-	const float albedo = 0.2;
+	const float albedo = 0.5;
 	ao /= float(GTAO_SLICES);
 	ao /= albedo * ao + (1.0 - albedo);
 

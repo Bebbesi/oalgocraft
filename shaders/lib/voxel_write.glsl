@@ -10,17 +10,18 @@ void SetVoxelBlock(const in vec3 playerPos, const in uint blockId) {
 	imageStore(imgVoxelMask, voxelPos, uvec4(blockId));
 }
 
-void PopulateShadowVoxel(const in vec3 playerPos) {
+void PopulateShadowVoxel(const in vec3 playerPos, const in vec3 faceNormal) {
 	const float lpvBound = float(VoxelSize >> 1u) + 2.0;
 	if (any(greaterThan(abs(playerPos), vec3(lpvBound)))) return;
 
 	uint voxelId = 0u;
 	vec3 originPos = playerPos;
-
-	if (
+	bool isTerrain = (
 		renderStage == MC_RENDER_STAGE_TERRAIN_SOLID || renderStage == MC_RENDER_STAGE_TERRAIN_TRANSLUCENT ||
 		renderStage == MC_RENDER_STAGE_TERRAIN_CUTOUT || renderStage == MC_RENDER_STAGE_TERRAIN_CUTOUT_MIPPED
-	) {
+	);
+
+	if (isTerrain) {
 		voxelId = uint(max(mc_Entity.x + 0.5, 0.0));
 
 		#ifdef IRIS_FEATURE_BLOCK_EMISSION_ATTRIBUTE
@@ -29,17 +30,23 @@ void PopulateShadowVoxel(const in vec3 playerPos) {
 
 		if (voxelId == 0u) voxelId = 1u;
 
-		originPos += at_midBlock.xyz/64.0;
+		if (dot(at_midBlock.xyz, at_midBlock.xyz) >= 0.01) {
+			originPos += at_midBlock.xyz / 64.0;
+		} else {
+			float nLenSq = dot(faceNormal, faceNormal);
+			if (nLenSq > 1e-8)
+				originPos -= (faceNormal * inversesqrt(nLenSq)) * 0.02;
+		}
 	}
 	
 	#ifdef LPV_ENTITY_LIGHTS
 		if (voxelId == 0u) {
-			if (currentRenderedItemId > 0 && currentRenderedItemId < 1200) {
+			if (currentRenderedItemId > 1 && currentRenderedItemId < 1200) {
 				if (entityId != ENTITY_ITEM_FRAME && entityId != ENTITY_PLAYER)
 					voxelId = uint(currentRenderedItemId);
 			}
 			else if (renderStage == MC_RENDER_STAGE_BLOCK_ENTITIES) {
-				if (blockEntityId > 0 && blockEntityId < 500)
+				if (blockEntityId > 1 && blockEntityId < 500)
 					voxelId = uint(blockEntityId);
 			}
 			else if (renderStage == MC_RENDER_STAGE_ENTITIES && entityId > 0) {
@@ -55,8 +62,17 @@ void PopulateShadowVoxel(const in vec3 playerPos) {
 						break;
 				}
 			}
+
+			if (voxelId > 0u) {
+				float nLenSq = dot(faceNormal, faceNormal);
+				if (nLenSq > 1e-8)
+					originPos -= (faceNormal * inversesqrt(nLenSq)) * 0.02;
+			}
 		}
 	#endif
+
+	if (voxelId == 1u && (renderStage == MC_RENDER_STAGE_BLOCK_ENTITIES || renderStage == MC_RENDER_STAGE_ENTITIES))
+		return;
 
 	if (voxelId > 0u)
 		SetVoxelBlock(originPos, voxelId);

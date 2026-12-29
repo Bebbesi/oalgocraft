@@ -126,7 +126,11 @@ void main() {
 	#endif
 
 	#if defined IS_LPV_ENABLED && (defined MC_GL_EXT_shader_image_load_store || defined IRIS_FEATURE_CUSTOM_IMAGES)
-		PopulateShadowVoxel(playerpos);
+		#ifdef LPV_SHADOWS
+			PopulateShadowVoxel(playerpos, worldNormal);
+		#else
+			PopulateShadowVoxel(playerpos, mat3(shadowModelViewInverse) * (gl_NormalMatrix * gl_Normal));
+		#endif
 	#endif
 
 	vec3 worldpos = playerpos;

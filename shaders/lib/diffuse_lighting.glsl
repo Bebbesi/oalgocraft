@@ -113,8 +113,8 @@ vec3 doBlockLightLighting(
 		float voxelRangeFalloff = cubicRadius.x*cubicRadius.y*cubicRadius.z;
 		voxelRangeFalloff = 1.0 - pow(1.0-pow(voxelRangeFalloff,1.5),3.0);
         
-		// outside the voxel volume, lerp to vanilla lighting as a fallback
-		blockLight = mix(blockLight, lpvSample.rgb, voxelRangeFalloff);
+		// outside the voxel volume, lerp to vanilla lighting as a fallback; floor LPV with vanilla lightmap so spilled 0.0 voxels never crush lit walls
+		blockLight = mix(blockLight, max(lpvSample.rgb, blockLight * 0.45), voxelRangeFalloff);
 
 		#ifdef Hand_Held_lights
 			// create handheld lightsources
