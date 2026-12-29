@@ -122,7 +122,7 @@ void main() {
 	// #endif
 
 	#if defined IS_LPV_ENABLED && (defined MC_GL_EXT_shader_image_load_store || defined IRIS_FEATURE_CUSTOM_IMAGES)
-		PopulateShadowVoxel(playerpos);
+		PopulateShadowVoxel(playerpos, mat3(shadowModelViewInverse) * (gl_NormalMatrix * gl_Normal));
 	#endif
 
 	int blockId = int(mc_Entity.x + 0.5);

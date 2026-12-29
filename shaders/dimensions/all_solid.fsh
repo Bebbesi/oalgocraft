@@ -442,7 +442,7 @@ void main() {
 		vec4 NormalTex = texture2D_POMSwitch(normals, adjustedTexCoord.xy, vec4(dcdx,dcdy), ifPOM,textureLOD).xyzw;
 
 		#ifdef MATERIAL_AO
-			Albedo.rgb *= NormalTex.b*0.5+0.5;
+			Albedo.rgb *= NormalTex.b*0.25+0.75;
 		#endif
 
 		float Heightmap = 1.0 - NormalTex.w;
