@@ -13,7 +13,11 @@ import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.renderpearl.api.commands.RenderPass;
 import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.concurrent.atomic.AtomicBoolean;
+import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
@@ -74,6 +78,12 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
     private static final LatexDimensionSkyRenderer INSTANCE = new LatexDimensionSkyRenderer();
 
+    // One-time cached MethodHandle for IrisApi.getInstance().isShaderPackInUse() (zero per-frame reflection,
+    // zero hard bytecode dependency on net.irisshaders.* so Iris-absent clients & servers stay 100% clean)
+    private static final String IRIS_API_CLASS = "net.irisshaders.iris.api.v0.IrisApi";
+    private static volatile boolean irisProbeCompleted;
+    private static volatile @Nullable MethodHandle irisShaderPackInUseBound;
+
     private boolean buffersInitialized;
     private TextureAtlas celestialsAtlas;
     private RenderPipeline skyDiscPipeline;
@@ -129,6 +139,48 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         }
     }
 
+    /**
+     * Returns {@code true} when an Iris/Oculus shaderpack (such as {@code OalgoCraft-Bliss-Vulkan})
+     * is currently active. Uses a one-time bound {@link MethodHandle} cache with zero per-frame
+     * reflection, zero heap allocation, and a clean {@code false} fallback when Iris is not installed.
+     */
+    public static boolean isIrisShaderPackActive() {
+        if (!irisProbeCompleted) {
+            probeIrisApiOnce();
+        }
+        MethodHandle handle = irisShaderPackInUseBound;
+        if (handle == null) {
+            return false;
+        }
+        try {
+            return (boolean) handle.invokeExact();
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    private static synchronized void probeIrisApiOnce() {
+        if (irisProbeCompleted) {
+            return;
+        }
+        try {
+            Class<?> apiClass = Class.forName(IRIS_API_CLASS, false, LatexDimensionSkyRenderer.class.getClassLoader());
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            MethodHandle getInstance = lookup.findStatic(apiClass, "getInstance", MethodType.methodType(apiClass));
+            Object apiInstance = getInstance.invoke();
+            if (apiInstance != null) {
+                MethodHandle inUse = lookup.findVirtual(
+                        apiClass, "isShaderPackInUse", MethodType.methodType(boolean.class));
+                irisShaderPackInUseBound = inUse.bindTo(apiInstance)
+                        .asType(MethodType.methodType(boolean.class));
+            }
+        } catch (Throwable ignored) {
+            irisShaderPackInUseBound = null;
+        } finally {
+            irisProbeCompleted = true;
+        }
+    }
+
     private void ensureBuffers() {
         if (buffersInitialized) {
             return;
@@ -169,6 +221,11 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
             SkyRenderState skyState,
             Matrix4fc viewRotationMatrix
     ) {
+        // Yield cleanly to Iris/Bliss (world0_Latex_Dimension/) whenever a shaderpack is enabled
+        // so we never double-render planets/moons/aurora or contend with Iris's sky pass!
+        if (isIrisShaderPackActive()) {
+            return false;
+        }
         ensureBuffers();
         renderPass.pushDebugGroup(() -> "LatexDimension Skybox");
 

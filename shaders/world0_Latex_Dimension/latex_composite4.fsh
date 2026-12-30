@@ -475,11 +475,12 @@ void main() {
   
 ////// --------------- LATEX DIMENSION VALLEY HEIGHT-FOG & DAWN/DUSK HORIZON MIST
 	#ifdef OVERWORLD_SHADER
-		if (isEyeInWater == 0 && swappedDepth < 1.0 && caveDetection < 0.99) {
+		if (swappedDepth < 1.0 && isEyeInWater == 0 && caveDetection < 0.99 && linearDistance > 8.0) {
 			float worldY = playerPos.y + cameraPosition.y;
 			float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
 			float latexNightMix = 1.0 - latexDayMix;
-			float latexSunsetPeak = exp(-pow((sunElevation - 0.06) * 7.2, 2.0));
+			float spDelta = (sunElevation - 0.06) * 7.2;
+			float latexSunsetPeak = exp(-(spDelta * spDelta));
 			float skyExposure = clamp((1.0 - caveDetection) * smoothstep(0.05, 0.55, lightleakfix + 0.25), 0.0, 1.0);
 
 			// Gentle valley height-fog hugging Latex Basin lakes/valleys (Y ~ 56..74) without washing out silhouettes
@@ -496,7 +497,8 @@ void main() {
 			if (totalMist > 0.002) {
 				vec3 ambLight = max(texelFetch(colortex4, ivec2(0, 37), 0).rgb, vec3(0.0)) / 1200.0;
 				vec3 sunLight = max(texelFetch(colortex4, ivec2(6, 37), 0).rgb, vec3(0.0)) / 2400.0;
-				float sunScatter = pow(max(dot(playerPos_normalized, WsunVec), 0.0), 3.0);
+				float sunDot = max(dot(playerPos_normalized, WsunVec), 0.0);
+				float sunScatter = sunDot * sunDot * sunDot;
 
 				vec3 dayTint = mix(vec3(1.14, 0.66, 0.72), vec3(1.38, 0.78, 0.56), latexSunsetPeak * 0.65 + sunScatter * 0.35);
 				vec3 nightTint = vec3(0.60, 0.20, 0.52);

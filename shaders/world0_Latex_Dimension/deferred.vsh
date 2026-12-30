@@ -181,7 +181,8 @@ void main() {
 		{
 			float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
 			float latexNightMix = 1.0 - latexDayMix;
-			float latexSunsetPeak = exp(-pow((sunElevation - 0.08) * 7.5, 2.0));
+			float spDelta = (sunElevation - 0.08) * 7.5;
+			float latexSunsetPeak = exp(-(spDelta * spDelta));
 
 			// Warm bright peach-rose sunset sunlight at full bright daylight, richer amber-rose at dusk/dawn
 			float sunLuma = max(luma(max(sunColor, vec3(0.0))), 1.72);

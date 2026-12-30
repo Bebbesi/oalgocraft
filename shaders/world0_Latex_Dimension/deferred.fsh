@@ -233,21 +233,27 @@ void main() {
 			// Latex Dimension warm rosy sunset (day) <-> velvety rose-plum twilight (night) atmosphere
 			{
 				float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
-				float latexSunsetPeak = exp(-pow((sunElevation - 0.08) * 7.5, 2.0));
+				float spDelta = (sunElevation - 0.08) * 7.5;
+				float latexSunsetPeak = exp(-(spDelta * spDelta));
 				float h = clamp(viewVector.y, 0.0, 1.0);
 				vec3 safeViewVec = dot(viewVector, viewVector) > 1e-10 ? normalize(viewVector) : vec3(0.0, 1.0, 0.0);
 				vec3 safeSunVec = dot(WsunVec, WsunVec) > 1e-10 ? normalize(WsunVec) : vec3(0.0, 1.0, 0.0);
 				float sunAlign = max(dot(safeViewVec, safeSunVec), 0.0);
+				float sunA2 = sunAlign * sunAlign;
+				float sunA4 = sunA2 * sunA2;
+				float sunA8 = sunA4 * sunA4;
+				float sunA16 = sunA8 * sunA8;
+				float sunA20 = sunA16 * sunA4;
 				float horizonBand = exp(-6.8 * h);
 				float baseLuma = max(luma(max(sky, vec3(0.0))), 1.0);
 
 				// Warm golden-rose horizon scattering blending into rose-pink mid-sky & velvet-lavender zenith
-				vec3 dayHorizon = mix(vec3(1.48, 0.66, 0.68), vec3(1.62, 0.82, 0.56), pow(sunAlign, 1.8) * (0.55 + 0.35 * latexSunsetPeak));
+				vec3 dayHorizon = mix(vec3(1.48, 0.66, 0.68), vec3(1.62, 0.82, 0.56), sunA2 * (0.55 + 0.35 * latexSunsetPeak));
 				vec3 dayMid     = mix(vec3(1.14, 0.54, 0.78), vec3(1.26, 0.56, 0.74), latexSunsetPeak * 0.40);
 				vec3 dayZenith  = vec3(0.72, 0.38, 0.76);
 				vec3 dayGrad    = mix(dayHorizon, dayMid, smoothstep(0.0, 0.30, h));
 				dayGrad         = mix(dayGrad, dayZenith, smoothstep(0.26, 0.94, h));
-				vec3 sunBloom   = vec3(1.56, 0.94, 0.64) * (pow(sunAlign, 3.5) * (0.58 + 0.25 * horizonBand) + pow(sunAlign, 22.0) * 1.15);
+				vec3 sunBloom   = vec3(1.56, 0.94, 0.64) * (sunA4 * (0.58 + 0.25 * horizonBand) + sunA20 * 1.15);
 				vec3 daySky     = (dayGrad + sunBloom) * max(baseLuma, 3150.0);
 
 				// High-contrast velvety rose-plum twilight night sky so celestials & aurora pop vividly
@@ -298,7 +304,8 @@ void main() {
 			vec3 suncol = lightSourceColor;
 			{
 				float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
-				float latexSunsetPeak = exp(-pow((sunElevation - 0.08) * 7.5, 2.0));
+				float spDelta = (sunElevation - 0.08) * 7.5;
+				float latexSunsetPeak = exp(-(spDelta * spDelta));
 				vec3 dayScatter = mix(vec3(1.24, 0.86, 0.74), vec3(1.38, 0.76, 0.64), latexSunsetPeak * 0.50);
 				vec3 nightScatter = vec3(1.20, 0.58, 1.14);
 				suncol *= mix(nightScatter, dayScatter, latexDayMix);

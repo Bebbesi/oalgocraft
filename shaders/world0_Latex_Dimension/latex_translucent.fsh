@@ -435,10 +435,11 @@ void main() {
 			} else if (isSlime) {
 				// Viscous liquid obsidian/pearl/rose latex micro-ripples & nighttime goo-orb rain rings
 				vec3 playerPos = toWorldSpace(viewPos);
-				vec3 worldPos = playerPos + cameraPosition;
-				float distFade = clamp(1.0 - length(playerPos) / 96.0, 0.0, 1.0);
+				float distSq = dot(playerPos, playerPos);
 				float topMask = smoothstep(0.35, 0.85, abs(worldSpaceNormal.y));
-				if (distFade > 0.01 && topMask > 0.01) {
+				if (distSq < 9216.0 && topMask > 0.01) {
+					vec3 worldPos = playerPos + cameraPosition;
+					float distFade = clamp(1.0 - sqrt(distSq) * (1.0 / 96.0), 0.0, 1.0);
 					float t = frameTimeCounter * 0.48;
 					vec2 p1 = worldPos.xz * 1.35 + vec2(t * 0.42, -t * 0.31);
 					vec2 p2 = worldPos.xz * 2.75 + vec2(-t * 0.28, t * 0.54);
@@ -690,9 +691,11 @@ void main() {
 					float f1 = 1.0 - ndotv;
 					float f2 = f1 * f1;
 					float grazing = f2 * f2;
-					vec3 skyRim = skyFromTex(reflect(viewDirW, worldSpaceNormal), colortex4) / 1200.0;
-					if (!any(isnan(skyRim)) && !any(isinf(skyRim))) {
-						specularReflections += max(skyRim, vec3(0.0)) * grazing * (0.22 * clamp(lightmap.y, 0.15, 1.0));
+					if (grazing > 0.004) {
+						vec3 skyRim = skyFromTex(reflect(viewDirW, worldSpaceNormal), colortex4) / 1200.0;
+						if (!any(isnan(skyRim)) && !any(isinf(skyRim))) {
+							specularReflections += max(skyRim, vec3(0.0)) * grazing * (0.22 * clamp(lightmap.y, 0.15, 1.0));
+						}
 					}
 				}
 				#ifdef ENTITIES
