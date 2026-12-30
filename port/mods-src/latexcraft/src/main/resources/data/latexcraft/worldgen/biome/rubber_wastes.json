@@ -83,7 +83,7 @@
           "particle": {
             "type": "minecraft:ash"
           },
-          "probability": 0.018
+          "probability": 0.011
         }
       ],
       "modifier": "append"

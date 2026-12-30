@@ -3,7 +3,7 @@
   "input": {
     "type": "minecraft:noise",
     "noise": "minecraft:temperature",
-    "xz_scale": 0.3,
+    "xz_scale": 1.6,
     "y_scale": 0.0
   }
 }

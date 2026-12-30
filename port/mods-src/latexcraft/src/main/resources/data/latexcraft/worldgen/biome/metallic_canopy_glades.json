@@ -72,9 +72,15 @@
       "argument": [
         {
           "particle": {
+            "type": "minecraft:end_rod"
+          },
+          "probability": 0.004
+        },
+        {
+          "particle": {
             "type": "minecraft:white_ash"
           },
-          "probability": 0.012
+          "probability": 0.007
         }
       ],
       "modifier": "append"
