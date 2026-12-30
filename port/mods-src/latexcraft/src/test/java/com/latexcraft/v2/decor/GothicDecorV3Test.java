@@ -69,13 +69,13 @@ class GothicDecorV3Test {
     void all8GothicBlocksRegisterCleanlyWithWaterloggingOcclusionAndLightContracts() throws Exception {
         assertEquals(8, ModGothicDecorV3.GOTHIC_DECOR_BLOCK_IDS.size());
 
-        Set<String> existingIds = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
-        existingIds.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
+        Set<String> v1Ids = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
         Set<String> unique = new HashSet<>();
         for (String id : ModGothicDecorV3.GOTHIC_DECOR_BLOCK_IDS) {
             assertTrue(ModIdsV2.isValidPath(id), "Invalid path: " + id);
             assertTrue(unique.add(id), "Duplicate gothic block ID: " + id);
-            assertFalse(existingIds.contains(id), "Collides with existing canonical ID: " + id);
+            assertFalse(v1Ids.contains(id), "Collides with v1 canonical ID: " + id);
+            assertTrue(ModIdsV2.BLOCK_IDS.contains(id), "Expected wired into ModIdsV2.BLOCK_IDS: " + id);
         }
 
         // Exercise standalone register(DeferredRegister.Blocks, DeferredRegister.Items)

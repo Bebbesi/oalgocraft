@@ -141,7 +141,13 @@ class RecipeCollisionAndCoverageTest {
             ModIdsV2.CRIMSON_SPORE_CAP,
             ModIdsV2.BIOLUMINESCENT_SHELF_FUNGUS,
             ModIdsV2.RUBBER_LILY_CLUSTER,
-            ModIdsV2.LATEX_PITCHER_PLANT
+            ModIdsV2.LATEX_PITCHER_PLANT,
+            // Wave v1.0.61 wild aquatic dimension flora & formations (harvestable -> dye/latex/amber)
+            ModIdsV2.GLOWING_LATEX_CORAL_FAN,
+            ModIdsV2.BIOLUMINESCENT_SEA_ANEMONE,
+            ModIdsV2.ABYSSAL_KELP_FROND,
+            ModIdsV2.PEARLESCENT_SHELL_CLUSTER,
+            ModIdsV2.LUMINOUS_AMBER_STALAGMITE
     );
 
     private static Path dataRoot;
@@ -291,7 +297,7 @@ class RecipeCollisionAndCoverageTest {
         all173Items.addAll(ModIds.STANDALONE_ITEM_IDS);
         all173Items.addAll(ModIds.BLOCK_IDS);
         all173Items.addAll(ModIdsV2.ALL_V2_ITEM_IDS);
-        assertEquals(218, all173Items.size(), "Expected 218 total v1 + v2/v3 items/blocks");
+        assertEquals(251, all173Items.size(), "Expected 251 total v1 + v2/v3 items/blocks");
 
         Set<String> allowedNonCraftable = new HashSet<>();
         allowedNonCraftable.addAll(NON_CRAFTABLE_SPAWN_EGGS);
@@ -355,7 +361,7 @@ class RecipeCollisionAndCoverageTest {
     @Test
     void creativeTabHasComplete173CohesionAndSpawnEggsGroupedAtBottom() {
         List<String> v2Order = ModCreativeTabV2.CURATED_V2_ITEM_ORDER;
-        assertEquals(168, v2Order.size(), "CURATED_V2_ITEM_ORDER must contain all 168 v2/v3 items");
+        assertEquals(201, v2Order.size(), "CURATED_V2_ITEM_ORDER must contain all 201 v2/v3 items");
         assertEquals(Set.copyOf(ModIdsV2.ALL_V2_ITEM_IDS), Set.copyOf(v2Order),
                 "CURATED_V2_ITEM_ORDER must match ModIdsV2.ALL_V2_ITEM_IDS 1:1");
 
@@ -368,8 +374,8 @@ class RecipeCollisionAndCoverageTest {
                 ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(218, unified.size());
-        assertEquals(218, new HashSet<>(unified).size());
+        assertEquals(251, unified.size());
+        assertEquals(251, new HashSet<>(unified).size());
     }
 
     // -------------------------------------------------------------------------

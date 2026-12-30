@@ -68,6 +68,13 @@ public final class ModRegistries {
     public static final DeferredRegister<AttachmentType<?>> ATTACHMENT_TYPES =
             DeferredRegister.create(NeoForgeRegistries.Keys.ATTACHMENT_TYPES, ModIds.MOD_ID);
 
+    /** Dedicated v3/v1.0.61 DeferredRegisters so v1 {@link #ITEMS} remains strictly v1 while v3 content orders cleanly via {@code ModCreativeTabV2}. */
+    private static final DeferredRegister.Blocks V3_BLOCKS =
+            DeferredRegister.createBlocks(ModIds.MOD_ID);
+
+    private static final DeferredRegister.Items V3_ITEMS =
+            DeferredRegister.createItems(ModIds.MOD_ID);
+
     public static final List<DeferredRegister<?>> ALL_REGISTERS = List.of(
             DATA_COMPONENTS,
             SOUNDS,
@@ -141,6 +148,17 @@ public final class ModRegistries {
         com.latexcraft.v2.entity.hound.ModMobHoundV2.register(modEventBus);
         // Track E (V3) 15 aquatic/cave/tentacle species, 4 bosses, 4 boss trophies & 15 spawn eggs
         com.latexcraft.v2.mob.v3.ModEntitiesV3.register(modEventBus);
+        // Wave v1.0.61 Track G & H: 5 Boss Trophy Pedestals, 4 Signature Boss Weapons, 16 Gothic/Lab 3D Decor & 8 Aquatic Flora
+        com.latexcraft.v2.relic.ModRelicPedestalsV3.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.relic.ModRelicWhipV3.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModRelicFangV3.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModRelicLanceV3.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModRelicGlaiveV3.register(V3_ITEMS);
+        com.latexcraft.v2.decor.ModGothicDecorV3.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.decor.ModLabFurnitureV3.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.nature.ModAquaticFloraV3.register(V3_BLOCKS, V3_ITEMS);
+        V3_BLOCKS.register(modEventBus);
+        V3_ITEMS.register(modEventBus);
         com.latexcraft.book.ModBookV2.register(modEventBus);
         // ModCreativeTabV2 is intentionally not registered: all 78 v2.0/v1.0.56 items/blocks are unified
         // into ModCreativeTab.MAIN_TAB ("LatexCraft"), avoiding an empty Expansion tab WARN in JEI.

@@ -58,15 +58,16 @@ class V2PureMathTest {
     void modIdsV2CountsUniquenessAndDisjointFromV1() {
         assertEquals(45, ModIdsV2.ARCH_EXPANSION_BLOCK_IDS.size(), "Expected 45 Phase-2 architectural expansion block IDs");
         assertEquals(26, ModIdsV2.NATURE_EXPANSION_BLOCK_IDS.size(), "Expected 26 Phase-3 natural expansion block IDs");
-        assertEquals(134, ModIdsV2.BLOCK_IDS.size(), "Expected 134 v2/v1.0.56/Phase-2/Phase-3 block IDs");
-        assertEquals(130, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 130 placeable v2 block-item IDs");
+        assertEquals(29, ModIdsV2.V61_EXPANSION_BLOCK_IDS.size(), "Expected 29 Wave v1.0.61 block IDs");
+        assertEquals(163, ModIdsV2.BLOCK_IDS.size(), "Expected 163 v2/v3 block IDs");
+        assertEquals(159, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 159 placeable v2/v3 block-item IDs");
         assertEquals(6, ModIdsV2.FLUID_IDS.size(), "Expected 6 v2 fluid IDs");
-        assertEquals(38, ModIdsV2.STANDALONE_ITEM_IDS.size(), "Expected 38 v2/v3 standalone item IDs");
+        assertEquals(42, ModIdsV2.STANDALONE_ITEM_IDS.size(), "Expected 42 v2/v3 standalone item IDs");
         assertEquals(29, ModIdsV2.ENTITY_IDS.size(), "Expected 29 v2/v3 entity IDs");
         assertEquals(5, ModIdsV2.MOB_EFFECT_IDS.size(), "Expected 5 v2 MobEffect IDs");
-        assertEquals(63, ModIdsV2.WORLDGEN_IDS.size(), "Expected 63 v2/v3 worldgen IDs (1 dim + 10 biomes + 52 structures)");
-        assertEquals(69, ModIdsV2.SOUND_IDS.size(), "Expected 69 v2/v3 sound IDs");
-        assertEquals(168, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 168 total v2/v3 item IDs");
+        assertEquals(75, ModIdsV2.WORLDGEN_IDS.size(), "Expected 75 v2/v3 worldgen IDs (1 dim + 10 biomes + 64 structures)");
+        assertEquals(77, ModIdsV2.SOUND_IDS.size(), "Expected 77 v2/v3 sound IDs");
+        assertEquals(201, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 201 total v2/v3 item IDs");
 
         Set<String> v1Ids = Set.copyOf(ModIds.ALL_CANONICAL_IDS);
         Set<String> seen = new HashSet<>();

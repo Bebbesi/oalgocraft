@@ -113,6 +113,27 @@
     "latexcraft:goo_infused_basalt",
     "latexcraft:cracked_goo_vent",
     "latexcraft:giant_rose_mushroom_stem",
-    "latexcraft:giant_rose_mushroom_cap"
+    "latexcraft:giant_rose_mushroom_cap",
+    "latexcraft:obsidian_relic_pedestal",
+    "latexcraft:sovereign_crown_pedestal",
+    "latexcraft:broodmother_heart_pedestal",
+    "latexcraft:architect_core_pedestal",
+    "latexcraft:seraph_halo_pedestal",
+    "latexcraft:rose_stained_glass_window",
+    "latexcraft:violet_stained_glass_window",
+    "latexcraft:obsidian_gargoyle_statue",
+    "latexcraft:latex_crystal_chandelier",
+    "latexcraft:crimson_crystal_brazier",
+    "latexcraft:amethyst_crystal_brazier",
+    "latexcraft:carved_obsidian_arch_trim",
+    "latexcraft:gilded_basalt_candelabra",
+    "latexcraft:bubbling_specimen_tube",
+    "latexcraft:latex_holo_projector",
+    "latexcraft:industrial_pressure_gauge",
+    "latexcraft:neon_containment_sign",
+    "latexcraft:velvet_lounge_sofa",
+    "latexcraft:obsidian_sovereign_throne",
+    "latexcraft:chrome_lab_desk",
+    "latexcraft:glossy_display_plinth"
   ]
 }

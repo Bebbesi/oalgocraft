@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "latexcraft:metallic_canopy_glades",
     "latexcraft:containment_citadel_grounds"

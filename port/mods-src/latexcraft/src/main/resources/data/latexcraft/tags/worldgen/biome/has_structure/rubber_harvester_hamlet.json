@@ -1,4 +1,5 @@
 {
+  "replace": false,
   "values": [
     "latexcraft:velvet_rubber_forest",
     "latexcraft:metallic_canopy_glades"

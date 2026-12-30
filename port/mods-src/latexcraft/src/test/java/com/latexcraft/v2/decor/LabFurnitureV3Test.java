@@ -89,11 +89,11 @@ class LabFurnitureV3Test {
         assertEquals(8, new HashSet<>(ModLabFurnitureV3.REGISTERED_BLOCK_IDS).size());
         assertEquals(8, ModLabFurnitureV3.FurnitureType.values().length);
 
-        Set<String> existingBlocks = new HashSet<>(ModIds.BLOCK_IDS);
-        existingBlocks.addAll(ModIdsV2.BLOCK_IDS);
+        Set<String> v1Blocks = new HashSet<>(ModIds.BLOCK_IDS);
         for (String id : EXPECTED_IDS) {
             assertTrue(ModIds.isValidPath(id), "Invalid block path: " + id);
-            assertFalse(existingBlocks.contains(id), "ID collision with existing block: " + id);
+            assertFalse(v1Blocks.contains(id), "ID collision with v1 block: " + id);
+            assertTrue(ModIdsV2.BLOCK_IDS.contains(id), "Expected wired into ModIdsV2.BLOCK_IDS: " + id);
         }
 
         // Verify standalone DeferredRegister registration contract

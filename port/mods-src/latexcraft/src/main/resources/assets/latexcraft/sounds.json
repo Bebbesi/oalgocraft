@@ -804,5 +804,85 @@
         "attenuation_distance": 32
       }
     ]
+  },
+  "v3_whip_lash": {
+    "subtitle": "subtitles.latexcraft.v3_whip_lash",
+    "sounds": [
+      {
+        "name": "latexcraft:v3/v3_whip_lash",
+        "volume": 0.88,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "v3_crystal_shatter": {
+    "subtitle": "subtitles.latexcraft.v3_crystal_shatter",
+    "sounds": [
+      {
+        "name": "latexcraft:v3/v3_crystal_shatter",
+        "volume": 0.9,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "v3_arc_lance_beam": {
+    "subtitle": "subtitles.latexcraft.v3_arc_lance_beam",
+    "sounds": [
+      {
+        "name": "latexcraft:v3/v3_arc_lance_beam",
+        "volume": 0.88,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "v3_seraph_dash": {
+    "subtitle": "subtitles.latexcraft.v3_seraph_dash",
+    "sounds": [
+      {
+        "name": "latexcraft:v3/v3_seraph_dash",
+        "volume": 0.86,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "v3_pedestal_place": {
+    "subtitle": "subtitles.latexcraft.v3_pedestal_place",
+    "sounds": [
+      {
+        "name": "latexcraft:v3/v3_pedestal_place",
+        "volume": 0.82,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "v3_throne_chime": {
+    "subtitle": "subtitles.latexcraft.v3_throne_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:v3/v3_throne_chime",
+        "volume": 0.78,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "v3_holo_hum": {
+    "subtitle": "subtitles.latexcraft.v3_holo_hum",
+    "sounds": [
+      {
+        "name": "latexcraft:v3/v3_holo_hum",
+        "volume": 0.54,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "v3_coral_chime": {
+    "subtitle": "subtitles.latexcraft.v3_coral_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:v3/v3_coral_chime",
+        "volume": 0.7,
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

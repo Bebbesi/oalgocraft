@@ -154,7 +154,16 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.CHROME_LATEX_SAPLING,
             ModIdsV2.CRIMSON_RESIN_SAPLING,
             ModIdsV2.RUBBER_LILY_CLUSTER,
-            ModIdsV2.LATEX_PITCHER_PLANT
+            ModIdsV2.LATEX_PITCHER_PLANT,
+            // Wave v1.0.61 non-solid aquatic flora, coral, anemones, curtains, kelp, shells & vents
+            ModIdsV2.GLOWING_LATEX_CORAL_FAN,
+            ModIdsV2.BIOLUMINESCENT_SEA_ANEMONE,
+            ModIdsV2.WEEPING_CRYSTAL_CURTAIN,
+            ModIdsV2.FLOATING_LOTUS_LANTERN,
+            ModIdsV2.ABYSSAL_KELP_FROND,
+            ModIdsV2.PEARLESCENT_SHELL_CLUSTER,
+            ModIdsV2.VOLCANIC_OBSIDIAN_VENT_CAP,
+            ModIdsV2.LUMINOUS_AMBER_STALAGMITE
     );
 
     private static final List<String> CANOPY_AND_SPIRE_PLACED_FEATURES = List.of(
