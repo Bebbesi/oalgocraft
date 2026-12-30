@@ -14,9 +14,12 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -120,7 +123,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<DoorBlock> PADDED_CELL_DOOR = registerBlock(
             ModIdsV2.PADDED_CELL_DOOR,
-            props -> new DoorBlock(PADDED_CELL_BLOCK_SET, props),
+            props -> nonOccludingDoor(PADDED_CELL_BLOCK_SET, props),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.QUARTZ)
                     .strength(4.0F, 18.0F)
@@ -146,7 +149,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<IronBarsBlock> RUBBER_PRISON_BARS = registerBlock(
             ModIdsV2.RUBBER_PRISON_BARS,
-            IronBarsBlock::new,
+            ModPrisonBlocksV2::nonOccludingBars,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(5.5F, 12.0F)
@@ -157,7 +160,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<IronBarsBlock> STEEL_PRISON_BARS = registerBlock(
             ModIdsV2.STEEL_PRISON_BARS,
-            IronBarsBlock::new,
+            ModPrisonBlocksV2::nonOccludingBars,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(10.0F, 24.0F)
@@ -182,7 +185,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<DoorBlock> REINFORCED_PRISON_DOOR = registerBlock(
             ModIdsV2.REINFORCED_PRISON_DOOR,
-            props -> new DoorBlock(REINFORCED_PRISON_BLOCK_SET, props),
+            props -> nonOccludingDoor(REINFORCED_PRISON_BLOCK_SET, props),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(12.0F, 50.0F)
@@ -209,11 +212,12 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<RotatedPillarBlock> INDUSTRIAL_STEEL_PILLAR = registerBlock(
             ModIdsV2.INDUSTRIAL_STEEL_PILLAR,
-            RotatedPillarBlock::new,
+            ModPrisonBlocksV2::nonOccludingPillar,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(10.0F, 32.0F)
                     .requiresCorrectToolForDrops()
+                    .noOcclusion()
                     .sound(BlockSoundSets.NETHERITE_BLOCK)
     );
 
@@ -234,11 +238,12 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<Block> CAUTION_TRIM_BLOCK = registerBlock(
             ModIdsV2.CAUTION_TRIM_BLOCK,
-            Block::new,
+            ModPrisonBlocksV2::nonOccludingBlock,
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_YELLOW)
                     .strength(6.0F, 18.0F)
                     .requiresCorrectToolForDrops()
+                    .noOcclusion()
                     .sound(BlockSoundSets.STONE)
     );
 
@@ -279,6 +284,7 @@ public final class ModPrisonBlocksV2 {
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(20.0F, 1200.0F)
                     .requiresCorrectToolForDrops()
+                    .noOcclusion()
                     .lightLevel(state -> VulcanizedPortalFrameBlock.SUBTLE_LIGHT_LEVEL)
                     .sound(BlockSoundSets.NETHERITE_BLOCK)
     );
@@ -371,6 +377,42 @@ public final class ModPrisonBlocksV2 {
 
     private static DeferredItem<BlockItem> registerItem(DeferredBlock<? extends Block> block) {
         return ITEMS.registerSimpleBlockItem(block);
+    }
+
+    private static Block nonOccludingBlock(BlockBehaviour.Properties properties) {
+        return new Block(properties) {
+            @Override
+            protected VoxelShape getOcclusionShape(BlockState state) {
+                return Shapes.empty();
+            }
+        };
+    }
+
+    private static RotatedPillarBlock nonOccludingPillar(BlockBehaviour.Properties properties) {
+        return new RotatedPillarBlock(properties) {
+            @Override
+            protected VoxelShape getOcclusionShape(BlockState state) {
+                return Shapes.empty();
+            }
+        };
+    }
+
+    private static DoorBlock nonOccludingDoor(BlockSetType blockSet, BlockBehaviour.Properties properties) {
+        return new DoorBlock(blockSet, properties) {
+            @Override
+            protected VoxelShape getOcclusionShape(BlockState state) {
+                return Shapes.empty();
+            }
+        };
+    }
+
+    private static IronBarsBlock nonOccludingBars(BlockBehaviour.Properties properties) {
+        return new IronBarsBlock(properties) {
+            @Override
+            protected VoxelShape getOcclusionShape(BlockState state) {
+                return Shapes.empty();
+            }
+        };
     }
 
     /** Ensures all 18 blocks, BlockItems, and the Leviathan Altar BlockEntityType are registered. */
