@@ -10,11 +10,20 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 final class SoundBufferLruCacheTest {
@@ -122,6 +131,153 @@ final class SoundBufferLruCacheTest {
             assertTrue(names.contains("client.SoundBufferLibraryCacheAccessor"));
             assertTrue(names.contains("client.SoundBufferLibraryLruMixin"));
             assertTrue(names.contains("client.SoundEngineSoundCacheLruMixin"));
+        }
+    }
+
+    @Test
+    void concurrentClearIncrementsGenerationAndBlocksStaleEviction() {
+        var tracker = new SoundBufferLruCache.TrackerGeneric<String>();
+        long gen0 = tracker.generation();
+        tracker.touch("s1", 10L);
+        assertTrue(tracker.isCurrentGeneration(gen0));
+        assertTrue(tracker.matches("s1", 10L, gen0));
+
+        tracker.clear();
+        assertFalse(tracker.isCurrentGeneration(gen0));
+        assertEquals(gen0 + 1, tracker.generation());
+        assertFalse(tracker.matches("s1", 10L, gen0));
+        assertEquals(
+                SoundBufferLruCache.TrackerGeneric.RemoveStatus.CLEARED,
+                tracker.removeIfUnchanged("s1", 10L, gen0));
+    }
+
+    @Test
+    void concurrentRetouchReportsRetouchedInsteadOfRemoved() {
+        var tracker = new SoundBufferLruCache.TrackerGeneric<String>();
+        long gen0 = tracker.generation();
+        tracker.touch("s1", 100L);
+        tracker.touch("s1", 250L);
+
+        assertFalse(tracker.matches("s1", 100L, gen0));
+        assertEquals(
+                SoundBufferLruCache.TrackerGeneric.RemoveStatus.RETOUCHED,
+                tracker.removeIfUnchanged("s1", 100L, gen0));
+        assertEquals(1, tracker.size());
+        assertEquals(
+                SoundBufferLruCache.TrackerGeneric.RemoveStatus.REMOVED,
+                tracker.removeIfUnchanged("s1", 250L, gen0));
+        assertEquals(0, tracker.size());
+    }
+
+    @Test
+    void snapshotKeysSafeHandlesSynchronizedMapAndUnwrappedCme() {
+        Map<String, Integer> syncMap = Collections.synchronizedMap(new HashMap<>());
+        syncMap.put("a", 1);
+        syncMap.put("b", 2);
+        List<String> snap = SoundBufferLruCache.snapshotKeysSafe(syncMap);
+        assertNotNull(snap);
+        assertEquals(Set.of("a", "b"), Set.copyOf(snap));
+
+        Map<String, Integer> throwingMap = new HashMap<>() {
+            @Override
+            public Set<String> keySet() {
+                throw new java.util.ConcurrentModificationException("simulated concurrent write");
+            }
+        };
+        throwingMap.put("x", 1);
+        assertEquals(null, SoundBufferLruCache.snapshotKeysSafe(throwingMap));
+    }
+
+    @Test
+    void rslsSynchronizedMapConcurrentStressHasZeroCmeAndZeroDeadlock() throws Exception {
+        var tracker = new SoundBufferLruCache.TrackerGeneric<String>();
+        // Mirrors RSLS MixinSoundLoader + MixinSoundSystem wrapping both maps in Collections.synchronizedMap.
+        Map<String, CompletableFuture<FakeBuf>> cache = Collections.synchronizedMap(new HashMap<>());
+        Map<String, Object> activeMap = Collections.synchronizedMap(new HashMap<>());
+
+        AtomicBoolean stop = new AtomicBoolean(false);
+        AtomicReference<Throwable> failure = new AtomicReference<>();
+        CountDownLatch start = new CountDownLatch(1);
+        ExecutorService pool = Executors.newFixedThreadPool(4);
+        try {
+            // Thread 1 & 2: concurrent SoundBufferLibrary.getCompleteBuffer + instanceToChannel churn
+            for (int t = 0; t < 2; t++) {
+                final int tid = t;
+                pool.submit(() -> {
+                    try {
+                        start.await();
+                        int i = 0;
+                        while (!stop.get()) {
+                            String key = "sfx_" + tid + "_" + (i++ % 160);
+                            tracker.touchNow(key);
+                            cache.computeIfAbsent(
+                                    key,
+                                    k -> CompletableFuture.completedFuture(
+                                            new FakeBuf(k, 1024 * 1024, true)));
+                            if ((i & 3) == 0) {
+                                activeMap.put(key, Boolean.TRUE);
+                            } else {
+                                activeMap.remove(key);
+                            }
+                        }
+                    } catch (Throwable ex) {
+                        failure.compareAndSet(null, ex);
+                    }
+                });
+            }
+
+            // Thread 3: periodic reload clear()
+            pool.submit(() -> {
+                try {
+                    start.await();
+                    for (int c = 0; c < 12 && !stop.get(); c++) {
+                        Thread.sleep(15);
+                        tracker.clear();
+                        cache.clear();
+                        activeMap.clear();
+                    }
+                } catch (Throwable ex) {
+                    failure.compareAndSet(null, ex);
+                }
+            });
+
+            // Thread 4: sweeper (SoundEngine.tick on SoundEngineExecutor under RSLS)
+            Future<?> sweeper = pool.submit(() -> {
+                try {
+                    start.await();
+                    for (int s = 0; s < 300; s++) {
+                        List<String> activeSnap = SoundBufferLruCache.snapshotKeysSafe(activeMap);
+                        assertNotNull(activeSnap, "synchronizedMap snapshot must never throw CME");
+                        Set<String> activeSet = Set.copyOf(activeSnap);
+                        long now = System.nanoTime() + 120L * SEC;
+                        SoundBufferLruCache.collectEvictionsGeneric(
+                                tracker,
+                                cache,
+                                activeSet,
+                                now,
+                                16L * MIB,
+                                60L * SEC,
+                                FakeBuf::size,
+                                FakeBuf::valid);
+                    }
+                } catch (Throwable ex) {
+                    failure.compareAndSet(null, ex);
+                } finally {
+                    stop.set(true);
+                }
+            });
+
+            start.countDown();
+            sweeper.get(15, TimeUnit.SECONDS);
+            stop.set(true);
+            pool.shutdown();
+            assertTrue(pool.awaitTermination(10, TimeUnit.SECONDS), "pool must terminate without deadlock");
+            if (failure.get() != null) {
+                throw new AssertionError("Concurrent RSLS stress test failed", failure.get());
+            }
+        } finally {
+            stop.set(true);
+            pool.shutdownNow();
         }
     }
 }

@@ -50,7 +50,7 @@ public abstract class SoundEngineSoundCacheLruMixin {
     private int tickCount;
 
     @Unique
-    private int oalgocraft$lastSoundCacheSweepTick = -1;
+    private volatile int oalgocraft$lastSoundCacheSweepTick = -1;
 
     @Inject(method = "tick(Z)V", at = @At("TAIL"))
     private void oalgocraft$sweepSoundBufferCache(boolean isGamePaused, CallbackInfo ci) {
@@ -63,16 +63,26 @@ public abstract class SoundEngineSoundCacheLruMixin {
             return;
         }
         this.oalgocraft$lastSoundCacheSweepTick = tick;
-        Set<Identifier> activePaths = SoundBufferLruCache.collectActivePaths(
-                this.instanceToChannel != null ? this.instanceToChannel.keySet() : null,
-                this.queuedSounds != null ? this.queuedSounds.keySet() : null);
-        List<SoundBuffer> evicted = SoundBufferLruCache.collectEvictions(
+        Set<Identifier> activePaths = SoundBufferLruCache.collectActivePathsFromMaps(
+                this.instanceToChannel, this.queuedSounds);
+        if (activePaths == null) {
+            return;
+        }
+        SoundBufferLruCache.EvictionPlan plan = SoundBufferLruCache.collectEvictionPlan(
                 this.soundBuffers,
                 ((SoundBufferLibraryCacheAccessor) this.soundBuffers).oalgocraft$getCache(),
                 activePaths);
+        List<SoundBuffer> evicted = plan.evicted();
         if (!evicted.isEmpty() && this.executor != null) {
-            this.executor.execute(() -> {
-                if (!this.loaded) {
+            long sweepGeneration = plan.generation();
+            SoundBufferLibrary buffers = this.soundBuffers;
+            // Always use schedule() rather than execute() so that even when an async sound mod
+            // (e.g. RSLS) runs SoundEngine.tick() on SoundEngineExecutor itself, buffer deletion
+            // is strictly queued AFTER ChannelAccess.scheduleTick() and all previously enqueued
+            // playback/channel tasks on SoundEngineExecutor.
+            this.executor.schedule(() -> {
+                if (!this.loaded
+                        || !SoundBufferLruCache.isCurrentGeneration(buffers, sweepGeneration)) {
                     return;
                 }
                 for (int i = 0, n = evicted.size(); i < n; i++) {
