@@ -1,5 +1,7 @@
 package com.latexcraft;
 
+import com.latexcraft.v2.ModCreativeTabV2;
+import com.latexcraft.v2.ModIdsV2;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
@@ -138,6 +140,33 @@ public final class ModCreativeTab {
         return List.copyOf(ordered);
     }
 
+    /**
+     * Pure-Java unified ordering resolver used by {@link #populateDisplayItems} and JUnit
+     * verification: emits all v1 paths in {@link #CURATED_ITEM_ORDER} (plus any v1 fallback)
+     * followed immediately by all v2.0 expansion paths in {@link ModCreativeTabV2}'s curated order,
+     * with zero duplicates.
+     */
+    public static List<String> resolveUnifiedItemPaths(
+            Collection<String> v1RegisteredPaths,
+            Collection<String> v2AvailablePaths
+    ) {
+        List<String> v1Ordered = resolveOrderedItemPaths(v1RegisteredPaths);
+        List<String> v2Ordered = ModCreativeTabV2.resolveOrderedV2ItemPaths(v2AvailablePaths);
+        List<String> unified = new ArrayList<>(v1Ordered.size() + v2Ordered.size());
+        Set<String> emitted = new HashSet<>(v1Ordered.size() + v2Ordered.size());
+        for (String path : v1Ordered) {
+            if (emitted.add(path)) {
+                unified.add(path);
+            }
+        }
+        for (String path : v2Ordered) {
+            if (emitted.add(path)) {
+                unified.add(path);
+            }
+        }
+        return List.copyOf(unified);
+    }
+
     private static void populateDisplayItems(
             CreativeModeTab.ItemDisplayParameters parameters,
             CreativeModeTab.Output output
@@ -150,12 +179,19 @@ public final class ModCreativeTab {
             }
         }
 
-        Set<Item> emittedItems = new HashSet<>(registeredByPath.size());
+        Set<Item> emittedItems = new HashSet<>(registeredByPath.size() + ModIdsV2.ALL_V2_ITEM_IDS.size());
         for (String path : resolveOrderedItemPaths(registeredByPath.keySet())) {
             Item item = registeredByPath.get(path);
             if (item != null && emittedItems.add(item)) {
                 output.accept(item);
             }
+        }
+        for (String path : ModCreativeTabV2.resolveOrderedV2ItemPaths(ModIdsV2.ALL_V2_ITEM_IDS)) {
+            BuiltInRegistries.ITEM.getOptional(ModIdsV2.id(path)).ifPresent(item -> {
+                if (item != Items.AIR && emittedItems.add(item)) {
+                    output.accept(item);
+                }
+            });
         }
     }
 

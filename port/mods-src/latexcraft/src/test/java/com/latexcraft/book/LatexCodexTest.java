@@ -153,6 +153,26 @@ class LatexCodexTest {
         assertEquals(2, calls.get());
     }
 
+    @Test
+    void unifiedMainCreativeTabIncludesAllV1AndV2Items() {
+        List<String> unified = com.latexcraft.ModCreativeTab.resolveUnifiedItemPaths(
+                com.latexcraft.ModCreativeTab.CURATED_ITEM_ORDER,
+                ModIdsV2.ALL_V2_ITEM_IDS
+        );
+        assertEquals(104, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 54 v2 items");
+        assertEquals(104, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
+        for (String expected : List.of(
+                ModIdsV2.LATEX_CODEX,
+                ModIdsV2.LATEX_VACBED,
+                ModIdsV2.LATEX_TANK_SMALL,
+                ModIdsV2.ST_ANDREWS_CROSS,
+                ModIdsV2.LATEX_SHOWER,
+                ModIdsV2.PADDED_CELL_WALL
+        )) {
+            assertTrue(unified.contains(expected), "Unified main tab missing v2 item: " + expected);
+        }
+    }
+
     private static int readPngInt(byte[] bytes, int offset) {
         return ((bytes[offset] & 0xFF) << 24)
                 | ((bytes[offset + 1] & 0xFF) << 16)

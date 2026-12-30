@@ -1199,7 +1199,7 @@
     },
     {
       "slug": "jade",
-      "title": "Jade 🔍",
+      "title": "Jade \ud83d\udd0d",
       "role": "block/entity tooltips",
       "explicit": true,
       "version": "26.4.1+neoforge",
@@ -1396,9 +1396,9 @@
       "license": "LicenseRef-All-Rights-Reserved",
       "filename": "latexcraft-1.0.0.jar",
       "url": "https://github.com/Bebbesi/oalgocraft/tree/main/port/mods-src/latexcraft",
-      "sha256": "1745adb9fc5c05f0d9904f33ef328e7ac0a1d3d2347a84e367923a8edb3b988b",
+      "sha256": "acc7e9b15620f62b044613b8d5b45af8b3b9d8dcc8732b642d30d6c5b9fa123a",
       "sha512": "af18fc1089134d707c91019d04dbee5133aa9f7a61e21cdc4fb253c2a0c91b4c3f1c127b76c6142581d4922ba407493eacec549a83623f0d084e8e6811f2aa00",
-      "size": 24918876,
+      "size": 24919159,
       "modrinth_dependencies": []
     },
     {

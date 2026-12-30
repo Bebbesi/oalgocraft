@@ -138,14 +138,10 @@ public final class ModCreativeTabV2 {
             CreativeModeTab.ItemDisplayParameters parameters,
             CreativeModeTab.Output output
     ) {
-        Set<Item> emitted = new HashSet<>();
-        for (String path : resolveOrderedV2ItemPaths(ModIdsV2.ALL_V2_ITEM_IDS)) {
-            BuiltInRegistries.ITEM.getOptional(ModIdsV2.id(path)).ifPresent(item -> {
-                if (item != Items.AIR && emitted.add(item)) {
-                    output.accept(item);
-                }
-            });
-        }
+        // Intentionally empty: all 54 v2.0 items/blocks (including The Latex Codex) are unified
+        // directly into ModCreativeTab.MAIN_TAB ("LatexCraft") so players see all v1 + v2 content
+        // in one tab without hunting for a second Expansion tab. Keeping EXPANSION_TAB registered
+        // preserves 100% registry parity while vanilla CreativeModeTab.shouldDisplay() hides it.
     }
 
     private static ItemStack resolveIcon() {
