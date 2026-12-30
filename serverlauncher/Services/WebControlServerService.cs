@@ -2,6 +2,7 @@ using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
@@ -12,6 +13,15 @@ public sealed record TailscaleNetworkInfo(
     bool IsConnected,
     string? Ipv4,
     string? MagicDnsName);
+
+public sealed record WebPanelDetailsSnapshot(
+    string? ActiveWorld,
+    string? LevelSeed,
+    IReadOnlyList<string> Worlds,
+    IReadOnlyList<string> Mods,
+    IReadOnlyList<string> Ops,
+    IReadOnlyList<string> Whitelist,
+    IReadOnlyList<string> Banned);
 
 public sealed record WebPanelStatusSnapshot(
     bool ServerRunning,
@@ -27,7 +37,20 @@ public sealed record WebPanelStatusSnapshot(
     string RamSummary,
     string GpuSummary,
     string InfoPcSummary,
-    IReadOnlyList<string> PlayerNames);
+    IReadOnlyList<string> PlayerNames,
+    string CpuTemp = "—",
+    string GpuTemp = "—",
+    string GpuMemory = "—",
+    string HardwareSummary = "—",
+    string WatchdogOalgoState = "—",
+    string WatchdogOalgoDetail = "",
+    int ScheduledRestartMinutes = 0,
+    string WatchdogDrakeState = "—",
+    string WatchdogDrakeDetail = "",
+    int WatchdogDrakeMinutes = 0,
+    string CudaSummary = "—",
+    string JavaPath = "java",
+    bool EulaAccepted = true);
 
 public sealed record WebPanelLogBatch(long LatestSeq, IReadOnlyList<string> Lines);
 
@@ -63,6 +86,7 @@ public sealed class WebControlServerService : IDisposable
     private static DateTime _cachedTailscaleUtc = DateTime.MinValue;
 
     public Func<WebPanelStatusSnapshot>? StatusProvider { get; set; }
+    public Func<WebPanelDetailsSnapshot>? DetailsProvider { get; set; }
     public Func<string, Task<string>>? ActionHandler { get; set; }
     public Func<string, Task<string>>? CommandHandler { get; set; }
 
@@ -565,9 +589,30 @@ public sealed class WebControlServerService : IDisposable
 
         if (method == "GET" && (path == "/" || path == "/index.html"))
         {
-            var html = BuildDashboardHtml(RequiresAuth(), IsReadOnly);
+            var html = WebDashboardHtml.Build(RequiresAuth(), IsReadOnly, PackPlatform.Minecraft, PackPlatform.NeoForge);
             await WriteResponseAsync(stream, 200, "OK", "text/html; charset=utf-8", Utf8NoBom.GetBytes(html), ct).ConfigureAwait(false);
             return;
+        }
+
+        if (method == "GET")
+        {
+            var asset = path switch
+            {
+                "/assets/sky.png" => ("OalgoCraft.Assets.sky.png", "image/png"),
+                "/assets/far.png" => ("OalgoCraft.Assets.far.png", "image/png"),
+                "/assets/near.png" => ("OalgoCraft.Assets.near.png", "image/png"),
+                "/favicon.ico" => ("OalgoCraft.Assets.oalgocraft.ico", "image/x-icon"),
+                _ => ((string?)null, "")
+            };
+            if (asset.Item1 is not null)
+            {
+                var bytes = LoadEmbeddedAsset(asset.Item1);
+                if (bytes is not null)
+                {
+                    await WriteResponseAsync(stream, 200, "OK", asset.Item2, bytes, ct, cacheControl: "public, max-age=86400").ConfigureAwait(false);
+                    return;
+                }
+            }
         }
 
         if (path.StartsWith("/api/", StringComparison.Ordinal))
@@ -582,7 +627,30 @@ public sealed class WebControlServerService : IDisposable
             {
                 var snap = StatusProvider?.Invoke() ?? new WebPanelStatusSnapshot(
                     false, false, "Offline", "", 12, 0, 20, null, null, "—", "—", "—", "—", Array.Empty<string>());
-                var json = JsonSerializer.Serialize(new { ok = true, readOnly = IsReadOnly, data = snap }, JsonOptions);
+                var ts = DetectTailscaleInfo();
+                var json = JsonSerializer.Serialize(new
+                {
+                    ok = true,
+                    readOnly = IsReadOnly,
+                    requirePassword = RequirePassword,
+                    bindMode = ActiveBindAddress,
+                    boundDisplay = $"{ActiveBoundIpDisplay}:{ActivePort}",
+                    port = ActivePort,
+                    reachableUrls = GetReachableUrls(),
+                    tailscaleIp = ts.Ipv4,
+                    tailscaleIpUrl = ActiveTailscaleUrl,
+                    tailscaleDnsUrl = ActiveTailscaleDnsUrl,
+                    data = snap
+                }, JsonOptions);
+                await WriteJsonAsync(stream, 200, json, ct).ConfigureAwait(false);
+                return;
+            }
+
+            if (method == "GET" && path == "/api/details")
+            {
+                var details = DetailsProvider?.Invoke() ?? new WebPanelDetailsSnapshot(
+                    null, null, Array.Empty<string>(), Array.Empty<string>(), Array.Empty<string>(), Array.Empty<string>(), Array.Empty<string>());
+                var json = JsonSerializer.Serialize(new { ok = true, data = details }, JsonOptions);
                 await WriteJsonAsync(stream, 200, json, ct).ConfigureAwait(false);
                 return;
             }
@@ -822,225 +890,50 @@ public sealed class WebControlServerService : IDisposable
         return WriteResponseAsync(stream, statusCode, reason, "application/json; charset=utf-8", Utf8NoBom.GetBytes(json), ct);
     }
 
+    private static readonly Dictionary<string, byte[]> EmbeddedAssetCache = new(StringComparer.Ordinal);
+    private static readonly object AssetCacheLock = new();
+
+    private static byte[]? LoadEmbeddedAsset(string resourceName)
+    {
+        lock (AssetCacheLock)
+        {
+            if (EmbeddedAssetCache.TryGetValue(resourceName, out var cached))
+                return cached;
+        }
+        try
+        {
+            using var stream = Assembly.GetExecutingAssembly().GetManifestResourceStream(resourceName);
+            if (stream is null) return null;
+            using var ms = new MemoryStream();
+            stream.CopyTo(ms);
+            var bytes = ms.ToArray();
+            lock (AssetCacheLock) EmbeddedAssetCache[resourceName] = bytes;
+            return bytes;
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
     private static async Task WriteResponseAsync(
         NetworkStream stream,
         int statusCode,
         string reason,
         string contentType,
         byte[] payload,
-        CancellationToken ct)
+        CancellationToken ct,
+        string cacheControl = "no-store")
     {
         var header =
             $"HTTP/1.1 {statusCode} {reason}\r\n" +
             $"Content-Type: {contentType}\r\n" +
             $"Content-Length: {payload.Length}\r\n" +
-            "Cache-Control: no-store\r\n" +
+            $"Cache-Control: {cacheControl}\r\n" +
             "Connection: close\r\n\r\n";
         var headerBytes = Encoding.ASCII.GetBytes(header);
         await stream.WriteAsync(headerBytes, ct).ConfigureAwait(false);
         if (payload.Length > 0)
             await stream.WriteAsync(payload, ct).ConfigureAwait(false);
-    }
-
-    private static string BuildDashboardHtml(bool requiresAuth, bool readOnly)
-    {
-        var authFlag = requiresAuth ? "true" : "false";
-        var readOnlyFlag = readOnly ? "true" : "false";
-        var roBadge = readOnly ? "<span class=\"pill\" style=\"color:var(--warn);border-color:rgba(251,191,36,.45);margin-left:8px\">SOLA LETTURA</span>" : "";
-        return $$"""
-<!DOCTYPE html>
-<html lang="it">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>OalgoCraft Server — Pannello Web</title>
-<style>
-  :root {
-    --bg: #0f131b; --card: #171d29; --card2: #1e2636; --edge: #303c55;
-    --ink: #ecf1fa; --muted: #98a6c0; --accent: #7b6dff; --good: #34d399;
-    --warn: #fbbf24; --bad: #f87171;
-  }
-  * { box-sizing: border-box; }
-  body { margin: 0; background: var(--bg); color: var(--ink); font-family: "Segoe UI", system-ui, sans-serif; }
-  .wrap { max-width: 1120px; margin: 0 auto; padding: 20px 16px 36px; }
-  .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 18px; }
-  .brand { font-size: 20px; font-weight: 700; letter-spacing: .04em; }
-  .pill { padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; background: var(--card2); border: 1px solid var(--edge); }
-  .pill.on { color: var(--good); border-color: rgba(52,211,153,.4); }
-  .pill.off { color: var(--muted); }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
-  .tile { background: var(--card); border: 1px solid var(--edge); border-radius: 10px; padding: 12px 14px; }
-  .tile .k { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-bottom: 6px; }
-  .tile .v { font-size: 18px; font-weight: 700; }
-  .card { background: var(--card); border: 1px solid var(--edge); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
-  .card h2 { margin: 0 0 10px; font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
-  .actions { display: flex; flex-wrap: wrap; gap: 10px; }
-  button { cursor: pointer; border: 1px solid var(--edge); border-radius: 8px; padding: 9px 14px; font-weight: 600; color: var(--ink); background: var(--card2); }
-  button.primary { background: var(--accent); border-color: var(--accent); }
-  button.danger { background: #991b1b; border-color: #b91c1c; }
-  button:disabled { opacity: .5; cursor: not-allowed; }
-  pre { margin: 0; background: #0a0d13; border: 1px solid var(--edge); border-radius: 8px; padding: 12px; height: 320px; overflow: auto; font-size: 12px; line-height: 1.45; white-space: pre-wrap; word-break: break-word; }
-  .cmdrow { display: flex; gap: 8px; margin-top: 10px; }
-  input { flex: 1; background: #0a0d13; color: var(--ink); border: 1px solid var(--edge); border-radius: 8px; padding: 9px 12px; font-size: 14px; }
-  .auth { position: fixed; inset: 0; background: rgba(9,12,18,.92); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 20; }
-  .authbox { width: 100%; max-width: 380px; background: var(--card); border: 1px solid var(--edge); border-radius: 12px; padding: 20px; }
-  .msg { font-size: 13px; color: var(--warn); min-height: 18px; margin-top: 8px; }
-  .infopc { white-space: pre-line; font-size: 13px; line-height: 1.5; }
-</style>
-</head>
-<body>
-<div class="auth" id="authModal">
-  <div class="authbox">
-    <h2 style="margin:0 0 8px;font-size:16px">Accesso OalgoCraft Server</h2>
-    <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Inserisci la password web configurata in Settings → Web Server.</p>
-    <input id="tokenInput" type="password" placeholder="Password web" />
-    <div style="display:flex;gap:8px;margin-top:12px">
-      <button class="primary" style="flex:1" onclick="saveToken()">Accedi</button>
-    </div>
-    <div class="msg" id="authErr"></div>
-  </div>
-</div>
-
-<div class="wrap">
-  <div class="top">
-    <div class="brand">OALGOCRAFT SERVER — WEB CONSOLE{{roBadge}}</div>
-    <div class="pill off" id="statePill">Connessione…</div>
-  </div>
-
-  <div class="grid">
-    <div class="tile"><div class="k">Giocatori</div><div class="v" id="vPlayers">—</div></div>
-    <div class="tile"><div class="k">TPS / MSPT</div><div class="v" id="vTps">—</div></div>
-    <div class="tile"><div class="k">CPU</div><div class="v" id="vCpu">—</div></div>
-    <div class="tile"><div class="k">RAM</div><div class="v" id="vRam">—</div></div>
-    <div class="tile"><div class="k">GPU</div><div class="v" id="vGpu">—</div></div>
-  </div>
-
-  <div class="card">
-    <h2>Controllo Server</h2>
-    <div class="actions">
-      <button class="primary" onclick="sendAction('start')">Avvia Server</button>
-      <button class="danger" onclick="sendAction('stop')">Ferma Server</button>
-      <button onclick="sendAction('restart')">Riavvia</button>
-      <button onclick="sendAction('save')">Salva Mondo</button>
-      <button id="logoutBtn" style="display:none;margin-left:auto" onclick="clearToken()">Cambia Token</button>
-    </div>
-    <div class="msg" id="actionMsg"></div>
-  </div>
-
-  <div class="card">
-    <h2>INFO PC</h2>
-    <div class="infopc" id="vInfoPc">—</div>
-  </div>
-
-  <div class="card">
-    <h2>Console Live</h2>
-    <pre id="logBox"></pre>
-    <form class="cmdrow" onsubmit="sendCmd(event)">
-      <input id="cmdInput" placeholder="Comando console (es. list, say ciao, neoforge tps)" autocomplete="off" />
-      <button class="primary" type="submit">Invia</button>
-    </form>
-  </div>
-</div>
-
-<script>
-const REQUIRES_AUTH = {{authFlag}};
-const READ_ONLY = {{readOnlyFlag}};
-let logSeq = 0;
-function getToken() { return localStorage.getItem('oalgo_web_token') || ''; }
-function authHeaders() {
-  const t = getToken();
-  return t ? { 'Authorization': 'Bearer ' + t, 'Content-Type': 'application/json' } : { 'Content-Type': 'application/json' };
-}
-function showAuth(err) {
-  document.getElementById('authErr').textContent = err || '';
-  document.getElementById('authModal').style.display = 'flex';
-}
-function saveToken() {
-  const val = document.getElementById('tokenInput').value.trim();
-  if (!val) return;
-  localStorage.setItem('oalgo_web_token', val);
-  document.getElementById('authModal').style.display = 'none';
-  pollAll();
-}
-function clearToken() {
-  localStorage.removeItem('oalgo_web_token');
-  showAuth('');
-}
-async function apiFetch(url, opts) {
-  const res = await fetch(url, { ...(opts || {}), headers: authHeaders() });
-  if (res.status === 401) {
-    showAuth('Token non valido o mancante.');
-    throw new Error('Unauthorized');
-  }
-  return await res.json();
-}
-async function pollStatus() {
-  const r = await apiFetch('/api/status');
-  if (!r.ok) return;
-  const d = r.data;
-  const pill = document.getElementById('statePill');
-  pill.textContent = d.stateLabel || (d.serverRunning ? 'Online' : 'Offline');
-  pill.className = 'pill ' + (d.serverRunning || d.externalActive ? 'on' : 'off');
-  document.getElementById('vPlayers').textContent = d.onlinePlayers + ' / ' + d.maxPlayers;
-  document.getElementById('vTps').textContent = d.tps != null ? d.tps.toFixed(1) + ' TPS' + (d.mspt != null ? ' (' + d.mspt.toFixed(1) + 'ms)' : '') : '—';
-  document.getElementById('vCpu').textContent = d.cpuSummary || '—';
-  document.getElementById('vRam').textContent = d.ramSummary || '—';
-  document.getElementById('vGpu').textContent = d.gpuSummary || '—';
-  document.getElementById('vInfoPc').textContent = d.infoPcSummary || '—';
-}
-async function pollLogs() {
-  const r = await apiFetch('/api/logs?after=' + logSeq);
-  if (!r.ok) return;
-  logSeq = r.data.latestSeq || logSeq;
-  if (r.data.lines && r.data.lines.length) {
-    const box = document.getElementById('logBox');
-    const atBottom = box.scrollHeight - box.scrollTop - box.clientHeight < 40;
-    box.textContent += (box.textContent ? '\n' : '') + r.data.lines.join('\n');
-    if (atBottom) box.scrollTop = box.scrollHeight;
-  }
-}
-async function sendAction(action) {
-  const msg = document.getElementById('actionMsg');
-  msg.textContent = 'Invio azione…';
-  try {
-    const r = await apiFetch('/api/action', { method: 'POST', body: JSON.stringify({ action }) });
-    msg.textContent = r.ok ? (r.message || 'Fatto.') : (r.error || 'Errore');
-    setTimeout(pollStatus, 500);
-  } catch (e) { msg.textContent = e.message; }
-}
-async function sendCmd(ev) {
-  ev.preventDefault();
-  const inp = document.getElementById('cmdInput');
-  const cmd = inp.value.trim();
-  if (!cmd) return;
-  const msg = document.getElementById('actionMsg');
-  try {
-    const r = await apiFetch('/api/command', { method: 'POST', body: JSON.stringify({ command: cmd }) });
-    msg.textContent = r.ok ? (r.reply || 'Comando inviato.') : (r.error || 'Errore');
-    if (r.ok) inp.value = '';
-    setTimeout(pollLogs, 350);
-  } catch (e) { msg.textContent = e.message; }
-}
-async function pollAll() {
-  try { await Promise.all([pollStatus(), pollLogs()]); } catch {}
-}
-if (READ_ONLY) {
-  document.querySelectorAll('.actions button').forEach(b => { if (b.id !== 'logoutBtn') b.disabled = true; });
-  const ci = document.getElementById('cmdInput');
-  if (ci) { ci.disabled = true; ci.placeholder = 'Modalità sola lettura attiva'; }
-  const sb = document.querySelector('.cmdrow button');
-  if (sb) sb.disabled = true;
-}
-if (REQUIRES_AUTH) {
-  document.getElementById('logoutBtn').style.display = 'inline-block';
-  if (!getToken()) showAuth('');
-}
-pollAll();
-setInterval(pollStatus, 2500);
-setInterval(pollLogs, 1500);
-</script>
-</body>
-</html>
-""";
     }
 }

@@ -130,20 +130,48 @@ public sealed class WebControlServerTests
 
         using var http = new HttpClient { BaseAddress = new Uri(svc.ActiveLocalUrl) };
 
-        // 1. Dashboard HTML renders with INFO PC
+        // 1. Dashboard HTML matches desktop OalgoCraft Server UI + all 6 tabs + embedded backdrop assets
         var html = await http.GetStringAsync("/");
-        Assert.Contains("OALGOCRAFT SERVER", html);
+        Assert.Contains("OALGOCRAFT", html);
+        Assert.Contains("OalgoCraft Dedicated Server", html);
         Assert.Contains("INFO PC", html);
+        Assert.Contains("Overview", html);
+        Assert.Contains("Giocatori", html);
+        Assert.Contains("Spark", html);
+        Assert.Contains("Mods &amp; Worlds", html);
+        Assert.Contains("Settings", html);
+        Assert.Contains("Web Server (Accesso tramite Pagina Web)", html);
+        Assert.Contains("/assets/sky.png", html);
+        Assert.Contains("#C59A47", html);
+
+        // 1b. Static pixel-art assets serve cleanly without auth
+        foreach (var (assetPath, mime) in new[]
+                 {
+                     ("/assets/sky.png", "image/png"),
+                     ("/assets/far.png", "image/png"),
+                     ("/assets/near.png", "image/png"),
+                     ("/favicon.ico", "image/x-icon")
+                 })
+        {
+            var resp = await http.GetAsync(assetPath);
+            Assert.Equal(HttpStatusCode.OK, resp.StatusCode);
+            Assert.Equal(mime, resp.Content.Headers.ContentType?.MediaType);
+            var bytes = await resp.Content.ReadAsByteArrayAsync();
+            Assert.True(bytes.Length > 0);
+        }
 
         // 2. Unauthenticated API call returns 401
         var unauth = await http.GetAsync("/api/status");
         Assert.Equal(HttpStatusCode.Unauthorized, unauth.StatusCode);
 
-        // 3. Authenticated status + logs + command + action succeed
+        // 3. Authenticated status + details + logs + command + action succeed
         http.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var statusJson = await http.GetStringAsync("/api/status");
         Assert.Contains("\"onlinePlayers\":2", statusJson);
-        Assert.Contains("INFO PC".Replace("INFO PC", "CPU: Ryzen"), statusJson);
+        Assert.Contains("CPU: Ryzen", statusJson);
+
+        var detailsJson = await http.GetStringAsync("/api/details");
+        Assert.Contains("\"worlds\"", detailsJson);
 
         var logsJson = await http.GetStringAsync("/api/logs?after=0");
         Assert.Contains("Server ready", logsJson);
