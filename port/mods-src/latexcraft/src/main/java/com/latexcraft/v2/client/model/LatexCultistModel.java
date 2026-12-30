@@ -20,12 +20,14 @@ import net.minecraft.util.Mth;
 import net.minecraft.world.entity.HumanoidArm;
 
 /**
- * MC 26.4 {@link EntityModel} for the LatexCraft v2.0 {@code latex_cultist} mob.
+ * Upgraded MC 26.4 {@link EntityModel} for {@code latexcraft:latex_cultist} (128x128 Box UV +
+ * emissive layer).
  *
- * <p>Exact 1:1 bone/pivot/box-UV export from {@code blockbench_models/w5/latex_cultist.bbmodel}
- * mapped onto the 64x64 {@code assets/latexcraft/textures/entity/latex_cultist.png} atlas.
- * Implements {@link ArmedModel} with a dedicated {@code right_hand_anchor} child bone for cleanly
- * holding {@code cult_goo_glaive} or other cult weapons.
+ * <p>Features a pointed gothic ritual hood with cowl overhang, sculpted dual-canister gas-mask
+ * respirator with glowing cyan goggle lenses and breathing tube, layered mantle collar, embossed
+ * occult chest sigil, hip alchemy goo vials, tiered winged spaulders, flowing split rubber
+ * coattails &amp; runed tabard, and buckled knee-high boots. Preserves full {@link ArmedModel}
+ * compatibility with {@code right_hand_anchor} for wielding {@code cult_goo_glaive}.
  */
 public class LatexCultistModel<S extends LivingEntityRenderState>
         extends EntityModel<S> implements ArmedModel<S> {
@@ -36,8 +38,11 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
     public static final Identifier TEXTURE_LOCATION =
             ModIdsV2.id("textures/entity/latex_cultist.png");
 
+    public static final Identifier EMISSIVE_TEXTURE_LOCATION =
+            ModIdsV2.id("textures/entity/latex_cultist_emissive.png");
+
     /**
-     * Optional render-state contract that {@code LatexCultistRenderState} may implement so
+     * Optional render-state contract that {@code LatexCultistRenderState} implements so
      * {@link #setupAnim(LivingEntityRenderState)} automatically drives attack swings, eerie
      * chanting sway, and ritual arm-raise poses without tight coupling.
      */
@@ -89,66 +94,75 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // --- HEAD: hooded latex cowl + dual-filter gas-mask respirator ---
+        // --- HEAD: pointed ritual hood + beveled cyan respirator goggles + dual canisters + tube ---
         root.addOrReplaceChild(
                 "head",
                 CubeListBuilder.create()
                         .texOffs(0, 0).addBox(-4.0F, -8.0F, -4.0F, 8.0F, 8.0F, 8.0F, CubeDeformation.NONE)
-                        .texOffs(0, 32).addBox(-4.0F, -9.0F, -2.0F, 8.0F, 1.0F, 7.0F, CubeDeformation.NONE)
-                        .texOffs(32, 8).addBox(-4.0F, -8.0F, 4.0F, 8.0F, 7.0F, 1.0F, CubeDeformation.NONE)
-                        .texOffs(0, 54).addBox(-4.0F, -8.0F, -5.0F, 8.0F, 1.0F, 1.0F, CubeDeformation.NONE)
-                        .texOffs(50, 8).addBox(-2.0F, -3.0F, -6.0F, 4.0F, 3.0F, 2.0F, CubeDeformation.NONE)
-                        .texOffs(56, 0).addBox(2.0F, -2.0F, -6.0F, 2.0F, 2.0F, 2.0F, CubeDeformation.NONE)
-                        .texOffs(56, 0).mirror(true).addBox(-4.0F, -2.0F, -6.0F, 2.0F, 2.0F, 2.0F, CubeDeformation.NONE)
-                        .mirror(false),
+                        .texOffs(88, 13).addBox(-4.5F, -10.2F, -4.0F, 9.0F, 3.0F, 9.0F, CubeDeformation.NONE)
+                        .texOffs(44, 25).addBox(-2.5F, -10.5F, 3.5F, 5.0F, 5.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(8, 31).addBox(-4.5F, -8.6F, -5.4F, 9.0F, 2.0F, 2.0F, CubeDeformation.NONE)
+                        .texOffs(44, 16).addBox(-4.0F, -8.0F, 3.5F, 8.0F, 7.0F, 2.0F, CubeDeformation.NONE)
+                        // Sculpted dual-canister gas mask & glowing ocular goggle lenses
+                        .texOffs(30, 31).addBox(-3.5F, -5.6F, -4.8F, 3.0F, 2.0F, 1.0F, CubeDeformation.NONE)
+                        .texOffs(30, 31).mirror(true).addBox(0.5F, -5.6F, -4.8F, 3.0F, 2.0F, 1.0F, CubeDeformation.NONE)
+                        .mirror(false)
+                        .texOffs(110, 25).addBox(-2.0F, -3.2F, -6.5F, 4.0F, 3.0F, 3.0F, CubeDeformation.NONE)
+                        .texOffs(24, 26).addBox(2.0F, -2.5F, -6.2F, 2.0F, 2.0F, 3.0F, CubeDeformation.NONE)
+                        .texOffs(24, 26).mirror(true).addBox(-4.0F, -2.5F, -6.2F, 2.0F, 2.0F, 3.0F, CubeDeformation.NONE)
+                        .mirror(false)
+                        .texOffs(34, 26).addBox(-1.0F, -0.5F, -5.5F, 2.0F, 3.0F, 2.0F, CubeDeformation.NONE),
                 PartPose.offset(0.0F, 1.0F, 0.0F));
 
-        // --- BODY: glossy catsuit torso, steel-ring harness & cult sigil, collar, belt pack ---
+        // --- BODY: glossy catsuit torso, high gothic mantle collar, glowing chest sigil & hip vials ---
         PartDefinition body = root.addOrReplaceChild(
                 "body",
                 CubeListBuilder.create()
-                        .texOffs(0, 16).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 11.0F, 4.0F, CubeDeformation.NONE)
-                        .texOffs(32, 0).addBox(-3.0F, -1.0F, -3.0F, 6.0F, 2.0F, 6.0F, CubeDeformation.NONE)
-                        .texOffs(50, 32).addBox(-3.0F, 2.0F, -3.0F, 6.0F, 4.0F, 1.0F, CubeDeformation.NONE)
-                        .texOffs(50, 37).addBox(-3.0F, 8.0F, 2.0F, 6.0F, 3.0F, 1.0F, CubeDeformation.NONE),
+                        .texOffs(64, 0).addBox(-4.0F, 0.0F, -2.0F, 8.0F, 11.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(0, 16).addBox(-5.0F, -1.5F, -3.5F, 10.0F, 3.0F, 7.0F, CubeDeformation.NONE)
+                        .texOffs(96, 25).addBox(-3.0F, 2.0F, -2.8F, 6.0F, 5.0F, 1.0F, CubeDeformation.NONE)
+                        .texOffs(8, 26).addBox(-3.0F, 8.0F, 2.0F, 6.0F, 3.0F, 2.0F, CubeDeformation.NONE)
+                        .texOffs(0, 26).addBox(-5.0F, 7.5F, -1.0F, 2.0F, 4.0F, 2.0F, CubeDeformation.NONE)
+                        .texOffs(0, 26).mirror(true).addBox(3.0F, 7.5F, -1.0F, 2.0F, 4.0F, 2.0F, CubeDeformation.NONE)
+                        .mirror(false),
                 PartPose.offset(0.0F, 1.0F, 0.0F));
 
-        // Flowing split rubber coat-tails & front tabard hanging from belt
+        // Flowing split rubber coat-tails & runed front tabard hanging from belt
         body.addOrReplaceChild(
                 "coattail_back",
                 CubeListBuilder.create()
-                        .texOffs(32, 42).addBox(1.0F, 0.0F, 0.0F, 3.0F, 9.0F, 1.0F, CubeDeformation.NONE)
-                        .texOffs(32, 42).mirror(true).addBox(-4.0F, 0.0F, 0.0F, 3.0F, 9.0F, 1.0F, CubeDeformation.NONE)
+                        .texOffs(116, 0).addBox(0.5F, 0.0F, 0.0F, 4.0F, 10.0F, 1.0F, CubeDeformation.NONE)
+                        .texOffs(116, 0).mirror(true).addBox(-4.5F, 0.0F, 0.0F, 4.0F, 10.0F, 1.0F, CubeDeformation.NONE)
                         .mirror(false),
                 PartPose.offset(0.0F, 10.0F, 2.0F));
 
         body.addOrReplaceChild(
                 "tabard_front",
                 CubeListBuilder.create()
-                        .texOffs(40, 42).addBox(-2.0F, 0.0F, -1.0F, 4.0F, 8.0F, 1.0F, CubeDeformation.NONE),
+                        .texOffs(34, 16).addBox(-2.0F, 0.0F, -1.0F, 4.0F, 9.0F, 1.0F, CubeDeformation.NONE),
                 PartPose.offset(0.0F, 10.0F, -2.0F));
 
         body.addOrReplaceChild(
                 "coattail_left",
                 CubeListBuilder.create()
-                        .texOffs(50, 42).addBox(0.0F, 0.0F, -2.0F, 1.0F, 7.0F, 4.0F, CubeDeformation.NONE),
+                        .texOffs(88, 0).addBox(0.0F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F, CubeDeformation.NONE),
                 PartPose.offset(4.0F, 10.0F, 0.0F));
 
         body.addOrReplaceChild(
                 "coattail_right",
                 CubeListBuilder.create()
-                        .texOffs(50, 42).mirror(true).addBox(-1.0F, 0.0F, -2.0F, 1.0F, 7.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(88, 0).mirror(true).addBox(-1.0F, 0.0F, -2.5F, 1.0F, 8.0F, 5.0F, CubeDeformation.NONE)
                         .mirror(false),
                 PartPose.offset(-4.0F, 10.0F, 0.0F));
 
-        // --- RIGHT ARM: flared shoulder pauldron + glossy sleeve + armored gauntlet + weapon anchor ---
+        // --- RIGHT ARM: tiered winged spaulder + glossy sleeve + runed gauntlet + weapon anchor ---
         PartDefinition rightArm = root.addOrReplaceChild(
                 "right_arm",
                 CubeListBuilder.create()
-                        .texOffs(24, 16).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE)
-                        .texOffs(30, 32).addBox(-4.0F, -3.0F, -3.0F, 4.0F, 4.0F, 6.0F, CubeDeformation.NONE)
-                        .texOffs(0, 49).addBox(-3.0F, -3.0F, -2.0F, 4.0F, 1.0F, 4.0F, CubeDeformation.NONE)
-                        .texOffs(0, 40).addBox(-3.0F, 4.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.35F)),
+                        .texOffs(32, 0).addBox(-3.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(64, 15).addBox(-4.5F, -3.2F, -3.0F, 5.0F, 4.0F, 6.0F, CubeDeformation.NONE)
+                        .texOffs(78, 25).addBox(-5.2F, -4.4F, -2.5F, 4.0F, 2.0F, 5.0F, CubeDeformation.NONE)
+                        .texOffs(62, 25).addBox(-3.0F, 4.2F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.38F)),
                 PartPose.offset(-5.0F, 3.0F, 0.0F));
 
         rightArm.addOrReplaceChild(
@@ -156,14 +170,14 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
                 CubeListBuilder.create(),
                 PartPose.offset(-1.0F, 9.0F, -1.0F));
 
-        // --- LEFT ARM: mirrored pauldron + glossy sleeve + armored gauntlet ---
+        // --- LEFT ARM: mirrored tiered spaulder + glossy sleeve + runed gauntlet ---
         root.addOrReplaceChild(
                 "left_arm",
                 CubeListBuilder.create()
-                        .texOffs(24, 16).mirror(true).addBox(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE)
-                        .texOffs(30, 32).mirror(true).addBox(0.0F, -3.0F, -3.0F, 4.0F, 4.0F, 6.0F, CubeDeformation.NONE)
-                        .texOffs(0, 49).mirror(true).addBox(-1.0F, -3.0F, -2.0F, 4.0F, 1.0F, 4.0F, CubeDeformation.NONE)
-                        .texOffs(0, 40).mirror(true).addBox(-1.0F, 4.0F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.35F))
+                        .texOffs(32, 0).mirror(true).addBox(-1.0F, -2.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(64, 15).mirror(true).addBox(-0.5F, -3.2F, -3.0F, 5.0F, 4.0F, 6.0F, CubeDeformation.NONE)
+                        .texOffs(78, 25).mirror(true).addBox(1.2F, -4.4F, -2.5F, 4.0F, 2.0F, 5.0F, CubeDeformation.NONE)
+                        .texOffs(62, 25).mirror(true).addBox(-1.0F, 4.2F, -2.0F, 4.0F, 5.0F, 4.0F, new CubeDeformation(0.38F))
                         .mirror(false),
                 PartPose.offset(5.0F, 3.0F, 0.0F));
 
@@ -171,20 +185,20 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
         root.addOrReplaceChild(
                 "right_leg",
                 CubeListBuilder.create()
-                        .texOffs(40, 16).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE)
-                        .texOffs(16, 42).addBox(-2.0F, 4.0F, -2.0F, 4.0F, 8.0F, 4.0F, new CubeDeformation(0.35F)),
+                        .texOffs(48, 0).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(100, 0).addBox(-2.0F, 4.0F, -2.0F, 4.0F, 8.0F, 4.0F, new CubeDeformation(0.38F)),
                 PartPose.offset(-2.0F, 12.0F, 0.0F));
 
         // --- LEFT LEG & TALL BUCKLED LATEX BOOT ---
         root.addOrReplaceChild(
                 "left_leg",
                 CubeListBuilder.create()
-                        .texOffs(40, 16).mirror(true).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE)
-                        .texOffs(16, 42).mirror(true).addBox(-2.0F, 4.0F, -2.0F, 4.0F, 8.0F, 4.0F, new CubeDeformation(0.35F))
+                        .texOffs(48, 0).mirror(true).addBox(-2.0F, 0.0F, -2.0F, 4.0F, 12.0F, 4.0F, CubeDeformation.NONE)
+                        .texOffs(100, 0).mirror(true).addBox(-2.0F, 4.0F, -2.0F, 4.0F, 8.0F, 4.0F, new CubeDeformation(0.38F))
                         .mirror(false),
                 PartPose.offset(2.0F, 12.0F, 0.0F));
 
-        return LayerDefinition.create(mesh, 64, 64);
+        return LayerDefinition.create(mesh, 128, 128);
     }
 
     @Override
@@ -260,7 +274,6 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
             float armRaiseProgress,
             float ageInTicks) {
 
-        // Glaive slash / lunge swing
         if (attackProgress > 0.001F) {
             float p = Math.clamp(attackProgress, 0.0F, 1.0F);
             float slash = Mth.sin(p * Mth.PI);
@@ -273,7 +286,6 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
             this.coattailBack.xRot += 0.18F * slash;
         }
 
-        // Eerie masked chanting sway
         if (chantProgress > 0.001F) {
             float c = Math.clamp(chantProgress, 0.0F, 1.0F);
             float sway = Mth.sin(ageInTicks * 0.22F);
@@ -286,7 +298,6 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
             this.coattailBack.xRot += 0.12F * c;
         }
 
-        // Ritual / summoning arm-raise pose (both arms lifted high, glaive raised)
         if (armRaiseProgress > 0.001F) {
             float r = Math.clamp(armRaiseProgress, 0.0F, 1.0F);
             float tremor = Mth.sin(ageInTicks * 0.55F) * 0.09F;
