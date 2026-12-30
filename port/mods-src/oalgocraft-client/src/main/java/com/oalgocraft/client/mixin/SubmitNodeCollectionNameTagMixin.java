@@ -2,10 +2,10 @@ package com.oalgocraft.client.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.oalgocraft.client.nametag.NameTagTweakConfig;
+import com.oalgocraft.client.nametag.NameTagWidthCache;
 import com.oalgocraft.client.nametag.UiTheme;
 import com.oalgocraft.client.nametag.VrcIconHelper;
 import com.oalgocraft.client.util.PotatoMode;
-import java.lang.ref.WeakReference;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.renderer.SubmitNodeCollection;
@@ -17,7 +17,6 @@ import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.world.phys.Vec3;
 import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.Redirect;
@@ -25,39 +24,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 @Mixin(SubmitNodeCollection.class)
 public class SubmitNodeCollectionNameTagMixin {
-    @Unique
-    private static final int OALGO$WIDTH_CACHE_MASK = 63;
-    @Unique
-    @SuppressWarnings("unchecked")
-    private static final WeakReference<Component>[] OALGO$WIDTH_KEYS = new WeakReference[OALGO$WIDTH_CACHE_MASK + 1];
-    @Unique
-    private static final int[] OALGO$WIDTH_VALS = new int[OALGO$WIDTH_CACHE_MASK + 1];
-    @Unique
-    private static Font oalgo$lastWidthFont;
-
-    @Unique
-    private static int oalgo$cachedTextWidth(Font font, Component text) {
-        if (font != oalgo$lastWidthFont) {
-            oalgo$lastWidthFont = font;
-            java.util.Arrays.fill(OALGO$WIDTH_KEYS, null);
-        }
-        int slot = System.identityHashCode(text) & OALGO$WIDTH_CACHE_MASK;
-        WeakReference<Component> ref = OALGO$WIDTH_KEYS[slot];
-        if (ref != null && ref.get() == text) {
-            return OALGO$WIDTH_VALS[slot];
-        }
-        int width = font.width(text);
-        OALGO$WIDTH_KEYS[slot] = new WeakReference<>(text);
-        OALGO$WIDTH_VALS[slot] = width;
-        return width;
-    }
-
     @Redirect(
         method = "submitNameTag(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/phys/Vec3;ILnet/minecraft/network/chat/Component;ZILnet/minecraft/client/renderer/state/level/CameraRenderState;)V",
         at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/vertex/PoseStack;scale(FFF)V")
     )
     private void oalgo$scaleNameTag(PoseStack poseStack, float x, float y, float z) {
-        NameTagTweakConfig.maybeReload();
         float s = NameTagTweakConfig.snapshot().scale();
         poseStack.scale(x * s, y * s, z * s);
     }
@@ -92,7 +63,7 @@ public class SubmitNodeCollectionNameTagMixin {
         if (PotatoMode.isEnabled() || text == null || offset == null) return;
         NameTagTweakConfig.ConfigSnapshot cfg = NameTagTweakConfig.snapshot();
         if (!cfg.vrcPillStyle()) return;
-        int textWidth = oalgo$cachedTextWidth(Minecraft.getInstance().font, text);
+        int textWidth = NameTagWidthCache.getWidth(Minecraft.getInstance().font, text);
         if (textWidth <= 0) return;
 
         UiTheme theme = cfg.uiTheme();

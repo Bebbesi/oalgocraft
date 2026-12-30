@@ -18,6 +18,9 @@ public final class SableSubLevelOutlineBridge {
 
     public static SableSubLevelOutlineHelper.@Nullable SubLevelMatch<ClientSubLevel> findClientSubLevel(
             @Nullable List<BlockPos> samplePositions) {
+        if (samplePositions == null || samplePositions.isEmpty()) {
+            return null;
+        }
         return SableSubLevelOutlineHelper.findFirstSubLevelMatch(samplePositions, CLIENT_LOOKUP);
     }
 }
