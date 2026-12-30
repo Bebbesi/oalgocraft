@@ -792,6 +792,7 @@ public sealed class WebControlServerService : IDisposable
         if (tooLarge)
         {
             await WriteJsonAsync(stream, 413, "{\"ok\":false,\"error\":\"Richiesta troppo grande.\"}"u8, ct).ConfigureAwait(false);
+            await FlushAndDrainForCloseAsync(client, stream, ct).ConfigureAwait(false);
             return;
         }
         if (method is null || target is null)
@@ -1403,5 +1404,34 @@ public sealed class WebControlServerService : IDisposable
         await stream.WriteAsync(headerBytes, ct).ConfigureAwait(false);
         if (payload.Length > 0)
             await stream.WriteAsync(payload, ct).ConfigureAwait(false);
+    }
+
+    private static async Task FlushAndDrainForCloseAsync(TcpClient client, NetworkStream stream, CancellationToken ct)
+    {
+        try
+        {
+            await stream.FlushAsync(ct).ConfigureAwait(false);
+            client.Client.Shutdown(SocketShutdown.Send);
+        }
+        catch { return; }
+
+        using var drainCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        drainCts.CancelAfter(250);
+        var buf = ArrayPool<byte>.Shared.Rent(4096);
+        try
+        {
+            var remaining = 65_536;
+            while (remaining > 0)
+            {
+                var n = await stream.ReadAsync(buf.AsMemory(0, Math.Min(buf.Length, remaining)), drainCts.Token).ConfigureAwait(false);
+                if (n <= 0) break;
+                remaining -= n;
+            }
+        }
+        catch { }
+        finally
+        {
+            ArrayPool<byte>.Shared.Return(buf);
+        }
     }
 }
