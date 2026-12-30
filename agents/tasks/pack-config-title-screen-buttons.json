@@ -1,0 +1,11 @@
+{
+  "id": "pack-config-title-screen-buttons",
+  "block": "pack-config",
+  "priority": 3,
+  "status": "done",
+  "title": "Remove leftover buttons from the title screen",
+  "description": "The title screen showed W, Q and Menu List (Cumulus, a library of the Aether) and q (Quark's settings, also in the mod list). They are switched off in the two configs.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
