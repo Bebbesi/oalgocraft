@@ -130,6 +130,7 @@ public final class ModRegistries {
         com.latexcraft.v2.entity.cultist.ModMobCultistV2.register(modEventBus);
         com.latexcraft.v2.entity.boss.ModBossLeviathanV2.register(modEventBus);
         com.latexcraft.book.ModBookV2.register(modEventBus);
-        com.latexcraft.v2.ModCreativeTabV2.register(modEventBus);
+        // ModCreativeTabV2 is intentionally not registered: all 54 v2.0 items/blocks are unified
+        // into ModCreativeTab.MAIN_TAB ("LatexCraft"), avoiding an empty Expansion tab WARN in JEI.
     }
 }
