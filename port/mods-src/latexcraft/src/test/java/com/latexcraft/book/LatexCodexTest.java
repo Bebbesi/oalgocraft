@@ -158,6 +158,97 @@ class LatexCodexTest {
             assertTrue(enUs.has(key) && !enUs.get(key).getAsString().isBlank(), "Missing en_us key: " + key);
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
+
+        // Verify Codex tooltip advertises the exact 40-page (20-spread) length in both EN & IT
+        String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
+        assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
+                "EN codex tooltip hint must advertise " + pageCountStr + " pages");
+        assertTrue(itIt.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
+                "IT codex tooltip hint must advertise " + pageCountStr + " pages");
+    }
+
+    @Test
+    void allCodexPagesTipsTitlesAndRecipeLabelsFitScreenPixelBudgetsInEnAndIt() throws IOException {
+        Path langDir = findProjectRoot().resolve("src/main/resources/assets/latexcraft/lang");
+        JsonObject enUs = JsonParser.parseString(Files.readString(langDir.resolve("en_us.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject();
+        JsonObject itIt = JsonParser.parseString(Files.readString(langDir.resolve("it_it.json"), StandardCharsets.UTF_8))
+                .getAsJsonObject();
+
+        for (java.util.Map.Entry<String, JsonObject> lang : List.of(
+                java.util.Map.entry("en_us", enUs),
+                java.util.Map.entry("it_it", itIt)
+        )) {
+            String code = lang.getKey();
+            JsonObject dict = lang.getValue();
+            for (LatexCodexData.Spread sp : LatexCodexData.spreads()) {
+                for (LatexCodexData.PageSpec page : List.of(sp.left(), sp.right())) {
+                    String title = dict.get(page.titleKey()).getAsString();
+                    assertTrue(estimateMcPixelWidth(title) <= 145,
+                            code + " title exceeds 145px (" + page.titleKey() + "): " + title);
+
+                    String body = dict.get(page.bodyKey()).getAsString();
+                    int maxLines = page.recipe() != null ? 8 : 12;
+                    int wrappedLines = countWrappedLines(body, 144);
+                    assertTrue(wrappedLines <= maxLines,
+                            code + " body exceeds " + maxLines + " lines (" + wrappedLines + ") for " + page.bodyKey());
+
+                    if (page.tipKey() != null && !page.tipKey().isBlank()) {
+                        String tip = dict.get(page.tipKey()).getAsString();
+                        int tipLines = countWrappedLines(tip, 134);
+                        assertTrue(tipLines <= 3,
+                                code + " tip exceeds 3 lines (" + tipLines + ") for " + page.tipKey());
+                    }
+                    if (page.recipe() != null) {
+                        String label = dict.get(page.recipe().labelKey()).getAsString();
+                        assertTrue(estimateMcPixelWidth(label) <= 140,
+                                code + " recipe label exceeds 140px (" + page.recipe().labelKey() + "): " + label);
+                    }
+                }
+            }
+        }
+    }
+
+    private static int estimateMcPixelWidth(String text) {
+        int width = 0;
+        for (int i = 0; i < text.length(); i++) {
+            char c = text.charAt(i);
+            width += switch (c) {
+                case '!', ',', '.', ':', ';', '|', 'i' -> 2;
+                case '\'', '`', 'l', 'ì' -> 3;
+                case ' ', '[', ']', 't', 'I' -> 4;
+                case '"', '(', ')', '*', '<', '>', '{', '}', 'f', 'k', '•' -> 5;
+                case '@', '~', '—' -> 7;
+                default -> 6;
+            };
+        }
+        return width;
+    }
+
+    private static int countWrappedLines(String text, int maxWidth) {
+        int lines = 0;
+        for (String para : text.split("\n", -1)) {
+            if (para.isEmpty()) {
+                lines++;
+                continue;
+            }
+            String cur = "";
+            for (String word : para.split(" ")) {
+                String cand = cur.isEmpty() ? word : (cur + " " + word);
+                if (estimateMcPixelWidth(cand) <= maxWidth) {
+                    cur = cand;
+                } else {
+                    if (!cur.isEmpty()) {
+                        lines++;
+                    }
+                    cur = word;
+                }
+            }
+            if (!cur.isEmpty()) {
+                lines++;
+            }
+        }
+        return lines;
     }
 
     @Test
