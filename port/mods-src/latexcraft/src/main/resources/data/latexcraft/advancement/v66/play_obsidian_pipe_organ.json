@@ -1,0 +1,45 @@
+{
+  "parent": "latexcraft:v64/tune_chrome_jukebox",
+  "display": {
+    "icon": {
+      "id": "latexcraft:obsidian_pipe_organ"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.play_obsidian_pipe_organ.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.play_obsidian_pipe_organ.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_obsidian_pipe_organ": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:obsidian_pipe_organ"
+        }
+      }
+    },
+    "has_obsidian_pipe_organ": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:obsidian_pipe_organ"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_obsidian_pipe_organ",
+      "has_obsidian_pipe_organ"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}
