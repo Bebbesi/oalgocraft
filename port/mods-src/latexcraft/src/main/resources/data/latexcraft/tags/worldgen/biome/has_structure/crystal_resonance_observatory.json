@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "latexcraft:obsidian_spire_highlands",
+      "required": false
+    },
+    {
+      "id": "latexcraft:amethyst_crystal_savanna",
+      "required": false
+    }
+  ]
+}

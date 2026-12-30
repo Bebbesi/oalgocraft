@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 871439251,
+    "separation": 10,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:chrome_botanical_atrium",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:sunken_resin_temple",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:crimson_grotto_cathedral",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:obsidian_obelisk_monolith",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:crystal_resonance_observatory",
+      "weight": 3
+    }
+  ]
+}
