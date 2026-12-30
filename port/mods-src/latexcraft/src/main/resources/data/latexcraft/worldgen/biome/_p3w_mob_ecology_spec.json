@@ -1,0 +1,1172 @@
+{
+  "schema_version": 1,
+  "minecraft_version": "26.4",
+  "dimension": "latexcraft:latex_dimension",
+  "description": "Balanced, lag-free 10-biome mob ecology, MC 26.4 natural_mob_spawns, spawn_costs energy budgets, and dual-layer ambient sound/particle cohesion reference spec for LatexCraft Track D worldgen integration.",
+  "design_invariants": {
+    "weight_range": [1, 80],
+    "pack_count_range": [1, 3],
+    "elite_pack_max": 2,
+    "max_total_biome_weight": 240,
+    "ambient_particle_probability_max": 0.02,
+    "ambient_particle_layers_per_biome": 2,
+    "mob_cap_lag_guard": "Heavy tanks (vulcanized_juggernaut) and NO_RESTRICTIONS fliers (spire_sentinel, goo_swooper) carry explicit MC 26.4 PotentialCalculator spawn_costs so aerial swarms and boss-like brutes never starve the 70-mob hostile cap or cause pathfinding spikes."
+  },
+  "mob_roster": {
+    "natural_dimension_mobs": [
+      {
+        "id": "latexcraft:goo_slime_stalker",
+        "role": "ambush_skirmisher",
+        "placement": "ON_GROUND",
+        "hp": 28,
+        "recommended_spawn_cost": null
+      },
+      {
+        "id": "latexcraft:latex_drone",
+        "role": "patrol_bruiser",
+        "placement": "ON_GROUND",
+        "hp": 36,
+        "recommended_spawn_cost": null
+      },
+      {
+        "id": "latexcraft:latex_cultist",
+        "role": "ritual_caster",
+        "placement": "ON_GROUND",
+        "hp": 40,
+        "recommended_spawn_cost": {
+          "charge": 0.55,
+          "energy_budget": 0.16
+        }
+      },
+      {
+        "id": "latexcraft:latex_prowler",
+        "role": "pounce_hunter",
+        "placement": "ON_GROUND",
+        "hp": 32,
+        "recommended_spawn_cost": null
+      },
+      {
+        "id": "latexcraft:rubber_weaver",
+        "role": "web_trapper",
+        "placement": "ON_GROUND",
+        "hp": 34,
+        "recommended_spawn_cost": null
+      },
+      {
+        "id": "latexcraft:goo_swooper",
+        "role": "aerial_diver",
+        "placement": "NO_RESTRICTIONS",
+        "hp": 26,
+        "recommended_spawn_cost": {
+          "charge": 0.65,
+          "energy_budget": 0.15
+        }
+      },
+      {
+        "id": "latexcraft:vulcanized_juggernaut",
+        "role": "heavy_siege_brute",
+        "placement": "ON_GROUND",
+        "hp": 95,
+        "recommended_spawn_cost": {
+          "charge": 0.9,
+          "energy_budget": 0.15
+        }
+      },
+      {
+        "id": "latexcraft:spire_sentinel",
+        "role": "aerial_beam_guardian",
+        "placement": "NO_RESTRICTIONS",
+        "hp": 55,
+        "recommended_spawn_cost": {
+          "charge": 0.75,
+          "energy_budget": 0.14
+        }
+      },
+      {
+        "id": "latexcraft:abyssal_goo_hound",
+        "role": "pack_pursuer",
+        "placement": "ON_GROUND",
+        "hp": 32,
+        "recommended_spawn_cost": {
+          "charge": 0.5,
+          "energy_budget": 0.16
+        }
+      }
+    ],
+    "boss_exclusions": [
+      {
+        "id": "latexcraft:latex_leviathan",
+        "spawn_mode": "altar_only",
+        "summon_block": "latexcraft:leviathan_altar",
+        "natural_biome_spawn_forbidden": true
+      }
+    ]
+  },
+  "baseline_audit_6_biomes": {
+    "audited_biomes": [
+      "velvet_rubber_forest",
+      "latex_basin",
+      "rubber_wastes",
+      "crimson_resin_grottos",
+      "metallic_canopy_glades",
+      "containment_citadel_grounds"
+    ],
+    "empty_spawn_costs_count": 6,
+    "findings": [
+      "All 6 existing biomes have valid MC 26.4 natural_mob_spawns weights in [15..75], pack counts in [1..3], and zero latex_leviathan boss leaks.",
+      "All 6 existing biomes currently leave spawn_costs empty ({}), allowing NO_RESTRICTIONS fliers (spire_sentinel, goo_swooper) and 95-HP vulcanized_juggernaut brutes to cluster without PotentialCalculator throttling.",
+      "rubber_wastes currently defines only 1 ambient particle layer (minecraft:ash 0.011); adding secondary minecraft:smoke (0.003) aligns it with the dual-layer atmospheric cohesion of all other biomes."
+    ]
+  },
+  "biomes": {
+    "velvet_rubber_forest": {
+      "status": "existing",
+      "signature_predator": "latexcraft:latex_prowler",
+      "ecological_identity": "Dense glossy rubber woodland haunted by pouncing prowlers and canopy-weaving trappers.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_chance": 0.0022
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_delay": 4200
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:cherry_leaves"
+            },
+            "probability": 0.006
+          },
+          {
+            "particle": {
+              "type": "minecraft:spore_blossom_air"
+            },
+            "probability": 0.004
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:latex_prowler",
+                "weight": 65,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:rubber_weaver",
+                "weight": 55,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:goo_slime_stalker",
+                "weight": 30,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 20,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_drone",
+                "weight": 15,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    "latex_basin": {
+      "status": "existing",
+      "signature_predator": "latexcraft:goo_slime_stalker",
+      "ecological_identity": "Viscous obsidian lakeshore patrolled by gelatinous stalkers and swift shoreline hounds.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_chance": 0.0045
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_delay": 3400
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:warped_spore"
+            },
+            "probability": 0.009
+          },
+          {
+            "particle": {
+              "type": "minecraft:firefly"
+            },
+            "probability": 0.004
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:abyssal_goo_hound": {
+              "charge": 0.5,
+              "energy_budget": 0.16
+            },
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:goo_slime_stalker",
+                "weight": 70,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:abyssal_goo_hound",
+                "weight": 50,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:rubber_weaver",
+                "weight": 30,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 25,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_drone",
+                "weight": 15,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "rubber_wastes": {
+      "status": "existing",
+      "signature_predator": "latexcraft:vulcanized_juggernaut",
+      "ecological_identity": "Scorched vulcanized badlands prowled by heavy siege juggernauts and diving swoopers.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_chance": 0.0018
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_delay": 4800
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:ash"
+            },
+            "probability": 0.01
+          },
+          {
+            "particle": {
+              "type": "minecraft:smoke"
+            },
+            "probability": 0.003
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:vulcanized_juggernaut": {
+              "charge": 0.9,
+              "energy_budget": 0.15
+            },
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            },
+            "latexcraft:abyssal_goo_hound": {
+              "charge": 0.5,
+              "energy_budget": 0.16
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 50,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:vulcanized_juggernaut",
+                "weight": 40,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:abyssal_goo_hound",
+                "weight": 40,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_drone",
+                "weight": 30,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_cultist",
+                "weight": 25,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_slime_stalker",
+                "weight": 20,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "crimson_resin_grottos": {
+      "status": "existing",
+      "signature_predator": "latexcraft:latex_cultist",
+      "ecological_identity": "Warm luminous crimson-resin groves where ritual cultists and abyssal hounds guard amber shrines.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_chance": 0.0042
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_delay": 3400
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:crimson_spore"
+            },
+            "probability": 0.011
+          },
+          {
+            "particle": {
+              "type": "minecraft:falling_nectar"
+            },
+            "probability": 0.005
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:latex_cultist": {
+              "charge": 0.55,
+              "energy_budget": 0.16
+            },
+            "latexcraft:abyssal_goo_hound": {
+              "charge": 0.5,
+              "energy_budget": 0.16
+            },
+            "latexcraft:vulcanized_juggernaut": {
+              "charge": 0.9,
+              "energy_budget": 0.15
+            },
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:abyssal_goo_hound",
+                "weight": 55,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_cultist",
+                "weight": 55,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:rubber_weaver",
+                "weight": 35,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_prowler",
+                "weight": 30,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 20,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:vulcanized_juggernaut",
+                "weight": 15,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    "metallic_canopy_glades": {
+      "status": "existing",
+      "signature_predator": "latexcraft:rubber_weaver",
+      "ecological_identity": "Chrome-barked cathedral timberlands patrolled by agile prowlers, weavers, and floating sentinels.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_chance": 0.0032
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_delay": 4000
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:end_rod"
+            },
+            "probability": 0.004
+          },
+          {
+            "particle": {
+              "type": "minecraft:white_ash"
+            },
+            "probability": 0.007
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:spire_sentinel": {
+              "charge": 0.75,
+              "energy_budget": 0.14
+            },
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:latex_prowler",
+                "weight": 55,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:spire_sentinel",
+                "weight": 45,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:rubber_weaver",
+                "weight": 45,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 25,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_drone",
+                "weight": 25,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "containment_citadel_grounds": {
+      "status": "existing",
+      "signature_predator": "latexcraft:spire_sentinel",
+      "ecological_identity": "Fortified slate citadel perimeter manned by disciplined sentinel/drone garrisons and cult officers.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_chance": 0.0028
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_delay": 3800
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:ash"
+            },
+            "probability": 0.008
+          },
+          {
+            "particle": {
+              "type": "minecraft:reverse_portal"
+            },
+            "probability": 0.004
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:spire_sentinel": {
+              "charge": 0.75,
+              "energy_budget": 0.14
+            },
+            "latexcraft:vulcanized_juggernaut": {
+              "charge": 0.9,
+              "energy_budget": 0.15
+            },
+            "latexcraft:latex_cultist": {
+              "charge": 0.55,
+              "energy_budget": 0.16
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:spire_sentinel",
+                "weight": 60,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_drone",
+                "weight": 55,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:latex_cultist",
+                "weight": 50,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:vulcanized_juggernaut",
+                "weight": 30,
+                "count": 1
+              },
+              {
+                "type": "latexcraft:latex_prowler",
+                "weight": 20,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_slime_stalker",
+                "weight": 15,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    "bioluminescent_abyss_canyon": {
+      "status": "track_d_new",
+      "signature_predator": "latexcraft:abyssal_goo_hound",
+      "ecological_identity": "Deep glowing magenta-violet fungal gorge hunted by abyssal hound packs, canyon weavers, and chasm cultists.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_chance": 0.0048
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_delay": 3200
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:crimson_spore"
+            },
+            "probability": 0.01
+          },
+          {
+            "particle": {
+              "type": "minecraft:enchant"
+            },
+            "probability": 0.005
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:abyssal_goo_hound": {
+              "charge": 0.5,
+              "energy_budget": 0.16
+            },
+            "latexcraft:latex_cultist": {
+              "charge": 0.55,
+              "energy_budget": 0.16
+            },
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:abyssal_goo_hound",
+                "weight": 60,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:rubber_weaver",
+                "weight": 50,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_cultist",
+                "weight": 45,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_slime_stalker",
+                "weight": 30,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 25,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_prowler",
+                "weight": 20,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "obsidian_spire_highlands": {
+      "status": "track_d_new",
+      "signature_predator": "latexcraft:goo_swooper",
+      "ecological_identity": "Soaring twilight-rose volcanic peaks dominated by swooping aerial predators, ridge sentinels, and solitary juggernauts.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_chance": 0.0036
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_ambient_wind",
+          "tick_delay": 4200
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:white_ash"
+            },
+            "probability": 0.008
+          },
+          {
+            "particle": {
+              "type": "minecraft:reverse_portal"
+            },
+            "probability": 0.004
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:spire_sentinel": {
+              "charge": 0.75,
+              "energy_budget": 0.14
+            },
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            },
+            "latexcraft:vulcanized_juggernaut": {
+              "charge": 0.9,
+              "energy_budget": 0.15
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:spire_sentinel",
+                "weight": 60,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 55,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:vulcanized_juggernaut",
+                "weight": 35,
+                "count": 1
+              },
+              {
+                "type": "latexcraft:latex_drone",
+                "weight": 30,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_prowler",
+                "weight": 25,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_cultist",
+                "weight": 15,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "amethyst_crystal_savanna": {
+      "status": "track_d_new",
+      "signature_predator": "latexcraft:latex_drone",
+      "ecological_identity": "Sunlit coral-gold crystalline terraces patrolled by wide-ranging drone squads, prowlers, and crystal sentinels.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_chance": 0.0046
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_crystal_chime",
+          "tick_delay": 3600
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:end_rod"
+            },
+            "probability": 0.005
+          },
+          {
+            "particle": {
+              "type": "minecraft:cherry_leaves"
+            },
+            "probability": 0.004
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:spire_sentinel": {
+              "charge": 0.75,
+              "energy_budget": 0.14
+            },
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            },
+            "latexcraft:vulcanized_juggernaut": {
+              "charge": 0.9,
+              "energy_budget": 0.15
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:latex_prowler",
+                "weight": 55,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:latex_drone",
+                "weight": 50,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:spire_sentinel",
+                "weight": 40,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 30,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_cultist",
+                "weight": 25,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:vulcanized_juggernaut",
+                "weight": 15,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    },
+    "pearlescent_latex_marsh": {
+      "status": "track_d_new",
+      "signature_predator": "latexcraft:goo_slime_stalker",
+      "ecological_identity": "Dreamy mauve-mist wetlands teeming with pearlescent slime stalkers, marsh weavers, and firefly-lit hounds.",
+      "minecraft:audio/ambient_sounds": {
+        "loop": "latexcraft:dim_ambient_wind",
+        "additions": {
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_chance": 0.0044
+        },
+        "mood": {
+          "block_search_extent": 8,
+          "offset": 2.0,
+          "sound": "latexcraft:dim_ambient_drip",
+          "tick_delay": 3400
+        }
+      },
+      "minecraft:visual/ambient_particles": {
+        "modifier": "append",
+        "argument": [
+          {
+            "particle": {
+              "type": "minecraft:spore_blossom_air"
+            },
+            "probability": 0.007
+          },
+          {
+            "particle": {
+              "type": "minecraft:firefly"
+            },
+            "probability": 0.006
+          }
+        ]
+      },
+      "minecraft:gameplay/natural_mob_spawns": {
+        "modifier": "overlay",
+        "argument": {
+          "spawn_costs": {
+            "latexcraft:abyssal_goo_hound": {
+              "charge": 0.5,
+              "energy_budget": 0.16
+            },
+            "latexcraft:goo_swooper": {
+              "charge": 0.65,
+              "energy_budget": 0.15
+            }
+          },
+          "spawns_by_category": {
+            "monster": [
+              {
+                "type": "latexcraft:goo_slime_stalker",
+                "weight": 65,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 3
+                }
+              },
+              {
+                "type": "latexcraft:rubber_weaver",
+                "weight": 45,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:abyssal_goo_hound",
+                "weight": 40,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:goo_swooper",
+                "weight": 25,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_prowler",
+                "weight": 20,
+                "count": {
+                  "type": "minecraft:uniform",
+                  "min_inclusive": 1,
+                  "max_inclusive": 2
+                }
+              },
+              {
+                "type": "latexcraft:latex_drone",
+                "weight": 15,
+                "count": 1
+              }
+            ]
+          }
+        }
+      }
+    }
+  }
+}
