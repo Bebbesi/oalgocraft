@@ -1126,10 +1126,10 @@ public partial class MainWindow : Window
         {
             var memGb = (int)MemorySlider.Value;
             MemorySlider.Tag = $"Memory: {memGb} GB";
-            if (LauncherSettings.GarbageCollector == GarbageCollector.Zgc && memGb > 16)
+            if (LauncherSettings.GarbageCollector == GarbageCollector.Zgc && memGb >= 14)
             {
-                var softMax = Math.Min(memGb - 2, 16);
-                MemoryHintText.Text = $"ZGC >16 GB: SoftMaxHeapSize={softMax}G caps live heap (watch OS/Vulkan RAM headroom)";
+                var softMax = Math.Min(memGb - 2, 12);
+                MemoryHintText.Text = $"ZGC >=14 GB: SoftMaxHeapSize={softMax}G caps live heap (watch OS/Vulkan RAM headroom)";
                 MemoryHintText.Foreground = (Brush)FindResource("Tag");
             }
             else
