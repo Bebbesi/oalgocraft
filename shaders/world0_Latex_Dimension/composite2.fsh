@@ -1218,7 +1218,8 @@ void main() {
 					float latexStarRad = 2.39996 - float(worldTime) / 24000.0 * STAR_MOVEMENT_MULT;
 					mat2 latexStarRot = mat2(vec2(cos(latexStarRad), -sin(latexStarRad)), vec2(sin(latexStarRad), cos(latexStarRad)));
 					latexOrbitStar.xy *= latexStarRot;
-					vec3 starSparkle = stars(latexOrbitStar) * vec3(1.08, 0.88, 1.06) * (14.0 * latexNightMix) * atmosphereGround;
+					float starTwinkle = 0.84 + 0.16 * sin(frameTimeCounter * 2.4 + dot(latexOrbitStar, vec3(37.0, 53.0, 71.0)));
+					vec3 starSparkle = stars(latexOrbitStar) * vec3(1.10, 0.88, 1.08) * (15.0 * latexNightMix * starTwinkle) * atmosphereGround;
 					Background += starSparkle;
 				}
 
@@ -1259,7 +1260,9 @@ void main() {
 			Background += stars(feetPlayerPos_normalized) * 20.0;
 		#endif
 
-		gl_FragData[0].rgb = clamp(fp10Dither(Background, triangularize(noise_2)), 0.0, 65000.);
+		vec3 finalBg = fp10Dither(Background, triangularize(noise_2));
+		if (any(isnan(finalBg)) || any(isinf(finalBg))) finalBg = vec3(0.0);
+		gl_FragData[0].rgb = clamp(finalBg, 0.0, 65000.0);
 	}
 
 	if(translucentMasks > 0.0 && isEyeInWater != 1){

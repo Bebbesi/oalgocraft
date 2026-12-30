@@ -23,53 +23,75 @@ import org.jetbrains.annotations.Nullable;
  * Lightweight client-side nighttime falling glossy goo-orb rain FX for
  * {@code latexcraft:latex_dimension}.
  *
- * <p>Uses a zero-allocation flat ring buffer of {@value #MAX_ORBS} active orbs (zero server load,
- * zero stored {@link ClientLevel} references to avoid world-switch memory leaks). During nighttime
- * ({@code dayTime % 24000} in {@code [13000, 23000]}), iridescent glossy orbs descend around the
- * player with trailing droplets and burst into multi-droplet splash rings, ripples, and directional
- * wet splash SFX on impact with any non-air block or liquid surface.
+ * <p>Uses zero-allocation flat SoA primitive ring buffers ({@value #MAX_ORBS} active falling orbs
+ * and {@value #MAX_SPLASH_RINGS} expanding ground-impact splash rings — zero per-frame heap
+ * allocations, zero server load, and zero stored {@link ClientLevel} references). During nighttime
+ * ({@code dayTime % 24000} in {@code [13000, 23000]}), luminous rose/obsidian/pearl orbs descend
+ * with interpolated comet-like droplet trails, soft spatialized {@code GOO_RAIN_WHISTLE} audio,
+ * and expanding multi-wave ground-impact radial splash rings with {@code GOO_RAIN_SPLASH} SFX.
  */
 public final class NightGooRainFx {
 
     /** Bounded maximum simultaneous client-side falling goo orbs. */
     public static final int MAX_ORBS = 48;
 
+    /** Bounded maximum simultaneous expanding ground-impact radial splash rings. */
+    public static final int MAX_SPLASH_RINGS = 24;
+
+    /** Number of animated expansion ticks per ground-impact radial splash ring. */
+    public static final int SPLASH_RING_STAGES = 3;
+
     /** Canonical palette RGB values (rose-goo, obsidian-goo, pearl-goo). */
     public static final int ROSE_GOO_RGB = 0xD84FA8;
     public static final int OBSIDIAN_GOO_RGB = 0x1C1426;
     public static final int PEARL_GOO_RGB = 0xE8D8FF;
 
-    /** Optional Studio SFX event IDs wired by audio module with safe runtime lookup. */
-    public static final Identifier GOO_RAIN_SPLASH_ID = ModIdsV2.id("goo_rain_splash");
-    public static final Identifier GOO_RAIN_WHISTLE_ID = ModIdsV2.id("goo_rain_whistle");
+    /** Luminous soft-bloom outer trail tint RGB values matching each goo palette. */
+    private static final int ROSE_HALO_RGB = 0xFF9CD4;
+    private static final int OBSIDIAN_HALO_RGB = 0x6A3A8C;
+    private static final int PEARL_HALO_RGB = 0xFFF0FF;
 
-    private static final int MAX_ORB_LIFETIME_TICKS = 110;
+    /** Studio DSP SFX event IDs registered in {@link ModSoundsV2}. */
+    public static final Identifier GOO_RAIN_SPLASH_ID = ModIdsV2.id(ModIdsV2.GOO_RAIN_SPLASH);
+    public static final Identifier GOO_RAIN_WHISTLE_ID = ModIdsV2.id(ModIdsV2.GOO_RAIN_WHISTLE);
+
+    private static final int MAX_ORB_LIFETIME_TICKS = 115;
     private static final double MIN_SPAWN_RADIUS = 3.5;
     private static final double MAX_SPAWN_RADIUS = 24.0;
     private static final double MIN_SPAWN_HEIGHT = 15.0;
     private static final double MAX_SPAWN_HEIGHT = 27.0;
     private static final double DESPAWN_DIST_SQ = 38.0 * 38.0;
-    private static final int MIN_TICKS_BETWEEN_SPLASH_SFX = 3;
-    private static final int MIN_TICKS_BETWEEN_WHISTLE_SFX = 18;
+    private static final int MIN_TICKS_BETWEEN_SPLASH_SFX = 4;
+    private static final int MIN_TICKS_BETWEEN_WHISTLE_SFX = 20;
 
-    // Reusable immutable DustParticleOptions per color (zero per-tick allocation)
+    // Reusable immutable DustParticleOptions per color (zero per-tick heap allocation)
     private static final DustParticleOptions[] ORB_CORE_PARTICLES = {
-            new DustParticleOptions(ROSE_GOO_RGB, 1.48f),
-            new DustParticleOptions(OBSIDIAN_GOO_RGB, 1.48f),
-            new DustParticleOptions(PEARL_GOO_RGB, 1.45f)
+            new DustParticleOptions(ROSE_GOO_RGB, 1.52f),
+            new DustParticleOptions(OBSIDIAN_GOO_RGB, 1.52f),
+            new DustParticleOptions(PEARL_GOO_RGB, 1.48f)
+    };
+    private static final DustParticleOptions[] ORB_HALO_PARTICLES = {
+            new DustParticleOptions(ROSE_HALO_RGB, 1.08f),
+            new DustParticleOptions(OBSIDIAN_HALO_RGB, 1.02f),
+            new DustParticleOptions(PEARL_HALO_RGB, 1.06f)
     };
     private static final DustParticleOptions[] ORB_TRAIL_PARTICLES = {
-            new DustParticleOptions(ROSE_GOO_RGB, 0.78f),
-            new DustParticleOptions(OBSIDIAN_GOO_RGB, 0.78f),
-            new DustParticleOptions(PEARL_GOO_RGB, 0.75f)
+            new DustParticleOptions(ROSE_GOO_RGB, 0.72f),
+            new DustParticleOptions(OBSIDIAN_GOO_RGB, 0.72f),
+            new DustParticleOptions(PEARL_GOO_RGB, 0.70f)
     };
     private static final DustParticleOptions[] ORB_SPLASH_PARTICLES = {
-            new DustParticleOptions(ROSE_GOO_RGB, 1.05f),
-            new DustParticleOptions(OBSIDIAN_GOO_RGB, 1.05f),
+            new DustParticleOptions(ROSE_GOO_RGB, 1.06f),
+            new DustParticleOptions(OBSIDIAN_GOO_RGB, 1.06f),
             new DustParticleOptions(PEARL_GOO_RGB, 1.02f)
     };
+    private static final DustParticleOptions[] ORB_RING_PARTICLES = {
+            new DustParticleOptions(ROSE_HALO_RGB, 0.84f),
+            new DustParticleOptions(OBSIDIAN_HALO_RGB, 0.82f),
+            new DustParticleOptions(PEARL_HALO_RGB, 0.82f)
+    };
 
-    // Flat SoA bounded ring buffer (zero per-tick object allocations)
+    // Flat SoA bounded falling-orb ring buffer (zero per-tick heap allocations)
     private static final double[] ORB_X = new double[MAX_ORBS];
     private static final double[] ORB_Y = new double[MAX_ORBS];
     private static final double[] ORB_Z = new double[MAX_ORBS];
@@ -80,10 +102,21 @@ public final class NightGooRainFx {
     private static final short[] ORB_AGE = new short[MAX_ORBS];
     private static final boolean[] ORB_ACTIVE = new boolean[MAX_ORBS];
 
+    // Flat SoA bounded ground-impact radial splash ring buffer (zero per-tick heap allocations)
+    private static final double[] RING_X = new double[MAX_SPLASH_RINGS];
+    private static final double[] RING_Y = new double[MAX_SPLASH_RINGS];
+    private static final double[] RING_Z = new double[MAX_SPLASH_RINGS];
+    private static final float[] RING_PHASE = new float[MAX_SPLASH_RINGS];
+    private static final byte[] RING_COLOR = new byte[MAX_SPLASH_RINGS];
+    private static final byte[] RING_STAGE = new byte[MAX_SPLASH_RINGS];
+    private static final boolean[] RING_ACTIVE = new boolean[MAX_SPLASH_RINGS];
+
     private static final BlockPos.MutableBlockPos SCRATCH_POS = new BlockPos.MutableBlockPos();
 
-    private static int nextSlot;
-    private static int activeCount;
+    private static int nextOrbSlot;
+    private static int activeOrbCount;
+    private static int nextRingSlot;
+    private static int activeRingCount;
     private static int lastLevelIdentity;
     private static long lastSplashSfxTick = Long.MIN_VALUE;
     private static long lastWhistleSfxTick = Long.MIN_VALUE;
@@ -91,9 +124,9 @@ public final class NightGooRainFx {
     private NightGooRainFx() {}
 
     /**
-     * Advances the nighttime falling goo-orb ring buffer by one client tick.
+     * Advances the nighttime falling goo-orb and expanding splash-ring buffers by one client tick.
      *
-     * <p>Clears all active orbs immediately when leaving {@code latexcraft:latex_dimension},
+     * <p>Clears all active FX immediately when leaving {@code latexcraft:latex_dimension},
      * switching worlds, or setting particles to {@link ParticleStatus#MINIMAL}.
      */
     public static void tick(
@@ -112,7 +145,7 @@ public final class NightGooRainFx {
         }
 
         if (!level.dimension().equals(ModDimensionV2.LATEX_DIMENSION_KEY)) {
-            if (activeCount > 0) {
+            if (activeOrbCount > 0 || activeRingCount > 0) {
                 reset();
             }
             return;
@@ -120,7 +153,7 @@ public final class NightGooRainFx {
 
         ParticleStatus particleStatus = options != null ? options.particles().get() : ParticleStatus.ALL;
         if (particleStatus == ParticleStatus.MINIMAL) {
-            if (activeCount > 0) {
+            if (activeOrbCount > 0 || activeRingCount > 0) {
                 reset();
             }
             return;
@@ -139,15 +172,20 @@ public final class NightGooRainFx {
             boolean reduced = (particleStatus == ParticleStatus.DECREASED);
             int targetActive = Math.max(4, Math.round((reduced ? 18 : 34) * nightIntensity));
             int spawnBudget = reduced ? 1 : 2;
-            for (int s = 0; s < spawnBudget && activeCount < targetActive; s++) {
-                if (rand.nextFloat() <= 0.42f * nightIntensity) {
+            for (int s = 0; s < spawnBudget && activeOrbCount < targetActive; s++) {
+                if (rand.nextFloat() <= 0.44f * nightIntensity) {
                     spawnOrb(level, rand, camX, camY, camZ, gameTime);
                 }
             }
         }
 
-        // 2. Step every active orb, emit trailing droplets, and trigger glossy splash bursts on impact
-        if (activeCount <= 0) {
+        // 2. Advance active expanding ground-impact radial goo splash rings
+        if (activeRingCount > 0) {
+            stepSplashRings(level, rand, particleStatus);
+        }
+
+        // 3. Step every active falling orb, emit luminous interpolated trails, and trigger splash bursts
+        if (activeOrbCount <= 0) {
             return;
         }
         for (int i = 0; i < MAX_ORBS; i++) {
@@ -156,7 +194,7 @@ public final class NightGooRainFx {
             }
             int age = ++ORB_AGE[i];
             if (age > MAX_ORB_LIFETIME_TICKS) {
-                deactivate(i);
+                deactivateOrb(i);
                 continue;
             }
 
@@ -176,7 +214,7 @@ public final class NightGooRainFx {
             double dy = ny - camY;
             double dz = nz - camZ;
             if (dx * dx + dy * dy + dz * dz > DESPAWN_DIST_SQ || ny < level.getMinY() - 2.0) {
-                deactivate(i);
+                deactivateOrb(i);
                 continue;
             }
 
@@ -186,7 +224,7 @@ public final class NightGooRainFx {
             if (!hitState.isAir() || !hitState.getFluidState().isEmpty()) {
                 double impactY = Math.min(prevY, Math.floor(ny) + 1.04);
                 triggerImpactSplash(level, rand, nx, impactY, nz, ORB_COLOR[i], gameTime, particleStatus);
-                deactivate(i);
+                deactivateOrb(i);
                 continue;
             }
 
@@ -194,36 +232,62 @@ public final class NightGooRainFx {
             ORB_Y[i] = ny;
             ORB_Z[i] = nz;
 
-            // Render glossy falling orb core + trailing viscous droplet
+            // Render luminous falling orb core + interpolated comet-like viscous ribbon trail
             int colorIdx = ORB_COLOR[i];
             level.addParticle(
                     ORB_CORE_PARTICLES[colorIdx],
                     nx, ny, nz,
-                    ORB_VX[i] * 0.25, vy * 0.18, ORB_VZ[i] * 0.25);
-            if (particleStatus == ParticleStatus.ALL || (age & 1) == 0) {
+                    ORB_VX[i] * 0.22, vy * 0.16, ORB_VZ[i] * 0.22);
+
+            double midX = (prevX + nx) * 0.5;
+            double midY = (prevY + ny) * 0.5 + 0.06;
+            double midZ = (prevZ + nz) * 0.5;
+
+            if (particleStatus == ParticleStatus.ALL) {
+                // Soft luminous halo wake immediately behind the glossy core
+                level.addParticle(
+                        ORB_HALO_PARTICLES[colorIdx],
+                        midX, midY, midZ,
+                        0.0, -0.015, 0.0);
+                // Delicate upper trailing viscous tail droplet
                 level.addParticle(
                         ORB_TRAIL_PARTICLES[colorIdx],
-                        prevX + (rand.nextDouble() - 0.5) * 0.08,
-                        prevY + 0.16,
-                        prevZ + (rand.nextDouble() - 0.5) * 0.08,
-                        0.0, -0.02, 0.0);
+                        prevX + (rand.nextDouble() - 0.5) * 0.06,
+                        prevY + 0.20,
+                        prevZ + (rand.nextDouble() - 0.5) * 0.06,
+                        0.0, -0.01, 0.0);
+            } else if ((age & 1) == 0) {
+                level.addParticle(
+                        ORB_TRAIL_PARTICLES[colorIdx],
+                        midX, midY + 0.08, midZ,
+                        0.0, -0.015, 0.0);
             }
-            if (colorIdx == 2 && (age % 5 == 0)) {
-                level.addParticle(ParticleTypes.GLOW, nx, ny, nz, 0.0, -0.01, 0.0);
+
+            // Palette-specific luminous glint accents along descent
+            if (colorIdx == 2 && (age % 4 == 0)) {
+                level.addParticle(ParticleTypes.END_ROD, midX, midY, midZ, 0.0, -0.008, 0.0);
+            } else if (colorIdx == 0 && (age % 5 == 0)) {
+                level.addParticle(ParticleTypes.GLOW, midX, midY, midZ, 0.0, -0.010, 0.0);
             } else if (colorIdx == 1 && (age % 6 == 0)) {
                 level.addParticle(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, nx, ny, nz, 0.0, -0.03, 0.0);
             }
         }
     }
 
-    /** Resets all tracked orbs cleanly (e.g. on world/dimension switch or disconnect). */
+    /** Resets all tracked orbs and splash rings cleanly (e.g. on world/dim switch or disconnect). */
     public static void reset() {
         for (int i = 0; i < MAX_ORBS; i++) {
             ORB_ACTIVE[i] = false;
             ORB_AGE[i] = 0;
         }
-        nextSlot = 0;
-        activeCount = 0;
+        for (int i = 0; i < MAX_SPLASH_RINGS; i++) {
+            RING_ACTIVE[i] = false;
+            RING_STAGE[i] = 0;
+        }
+        nextOrbSlot = 0;
+        activeOrbCount = 0;
+        nextRingSlot = 0;
+        activeRingCount = 0;
         lastLevelIdentity = 0;
         lastSplashSfxTick = Long.MIN_VALUE;
         lastWhistleSfxTick = Long.MIN_VALUE;
@@ -231,7 +295,18 @@ public final class NightGooRainFx {
 
     /** Returns the current number of active tracked falling goo orbs (always in {@code [0, MAX_ORBS]}). */
     public static int activeOrbCount() {
-        return activeCount;
+        return activeOrbCount;
+    }
+
+    /** Returns the current number of active expanding radial splash rings (always in {@code [0, MAX_SPLASH_RINGS]}). */
+    public static int activeSplashRingCount() {
+        return activeRingCount;
+    }
+
+    /** Pure-Java expansion radius in blocks for splash-ring stage {@code 0..SPLASH_RING_STAGES - 1}. */
+    public static double ringRadiusForStage(int stage) {
+        int clamped = Math.clamp(stage, 0, SPLASH_RING_STAGES - 1);
+        return 0.28 + clamped * 0.27;
     }
 
     /** Selects the glossy palette index ({@code 0}=rose, {@code 1}=obsidian, {@code 2}=pearl) from a roll in {@code [0, 1)}. */
@@ -245,6 +320,28 @@ public final class NightGooRainFx {
         return 2; // #e8d8ff pearl-goo
     }
 
+    /** Resolves {@link ModSoundsV2#GOO_RAIN_SPLASH} with safe fallback to {@link ModSoundsV2#TANK_SPLASH_BLACK}. */
+    @Nullable
+    public static SoundEvent resolveSplashSound() {
+        if (ModSoundsV2.GOO_RAIN_SPLASH.isBound()) {
+            return ModSoundsV2.GOO_RAIN_SPLASH.get();
+        }
+        SoundEvent dedicated = BuiltInRegistries.SOUND_EVENT.getOptional(GOO_RAIN_SPLASH_ID).orElse(null);
+        if (dedicated != null) {
+            return dedicated;
+        }
+        return ModSoundsV2.TANK_SPLASH_BLACK.isBound() ? ModSoundsV2.TANK_SPLASH_BLACK.get() : null;
+    }
+
+    /** Resolves {@link ModSoundsV2#GOO_RAIN_WHISTLE} directly via {@link ModSoundsV2} or registry lookup. */
+    @Nullable
+    public static SoundEvent resolveWhistleSound() {
+        if (ModSoundsV2.GOO_RAIN_WHISTLE.isBound()) {
+            return ModSoundsV2.GOO_RAIN_WHISTLE.get();
+        }
+        return BuiltInRegistries.SOUND_EVENT.getOptional(GOO_RAIN_WHISTLE_ID).orElse(null);
+    }
+
     private static void spawnOrb(
             ClientLevel level,
             RandomSource rand,
@@ -253,7 +350,7 @@ public final class NightGooRainFx {
             double camZ,
             long gameTime
     ) {
-        int slot = findFreeOrNextSlot();
+        int slot = findFreeOrNextOrbSlot();
         boolean wasActive = ORB_ACTIVE[slot];
 
         double angle = rand.nextDouble() * Math.PI * 2.0;
@@ -278,19 +375,19 @@ public final class NightGooRainFx {
         ORB_AGE[slot] = 0;
         ORB_ACTIVE[slot] = true;
         if (!wasActive) {
-            activeCount++;
+            activeOrbCount++;
         }
 
-        // Occasional soft descending whistle SFX when an orb spawns relatively close overhead
-        if (dist < 13.0 && (gameTime - lastWhistleSfxTick) >= MIN_TICKS_BETWEEN_WHISTLE_SFX) {
-            SoundEvent whistle = BuiltInRegistries.SOUND_EVENT.getOptional(GOO_RAIN_WHISTLE_ID).orElse(null);
+        // Gentle spatialized overhead whistle SFX (rate-limited for lush, non-fatiguing ambience)
+        if (dist < 14.0 && (gameTime - lastWhistleSfxTick) >= MIN_TICKS_BETWEEN_WHISTLE_SFX) {
+            SoundEvent whistle = resolveWhistleSound();
             if (whistle != null) {
                 lastWhistleSfxTick = gameTime;
                 level.playLocalSound(
                         sx, sy - 4.0, sz,
                         whistle,
                         SoundSource.AMBIENT,
-                        0.22f + rand.nextFloat() * 0.10f,
+                        0.16f + rand.nextFloat() * 0.08f,
                         0.90f + rand.nextFloat() * 0.24f,
                         false
                 );
@@ -308,81 +405,133 @@ public final class NightGooRainFx {
             long gameTime,
             ParticleStatus status
     ) {
-        int ringDroplets = (status == ParticleStatus.DECREASED) ? 6 : 10;
+        int crownDroplets = (status == ParticleStatus.DECREASED) ? 6 : 10;
         DustParticleOptions splashDust = ORB_SPLASH_PARTICLES[colorIdx];
-        DustParticleOptions mistDust = ORB_TRAIL_PARTICLES[colorIdx];
+        DustParticleOptions haloDust = ORB_HALO_PARTICLES[colorIdx];
 
-        // Multi-droplet glossy splash burst ring arcing radially outward
+        // 1. Multi-droplet glossy splash crown arcing radially outward & upward
         double baseAngle = rand.nextDouble() * Math.PI * 2.0;
-        for (int i = 0; i < ringDroplets; i++) {
-            double theta = baseAngle + (Math.PI * 2.0 * i) / ringDroplets + (rand.nextDouble() - 0.5) * 0.22;
+        for (int i = 0; i < crownDroplets; i++) {
+            double theta = baseAngle + (Math.PI * 2.0 * i) / crownDroplets + (rand.nextDouble() - 0.5) * 0.20;
             double cos = Math.cos(theta);
             double sin = Math.sin(theta);
-            double speed = 0.09 + rand.nextDouble() * 0.10;
+            double speed = 0.09 + rand.nextDouble() * 0.11;
             level.addParticle(
-                    (i & 1) == 0 ? splashDust : mistDust,
+                    (i & 1) == 0 ? splashDust : haloDust,
                     x + cos * 0.14,
                     y + 0.04,
                     z + sin * 0.14,
                     cos * speed,
-                    0.12 + rand.nextDouble() * 0.14,
+                    0.13 + rand.nextDouble() * 0.14,
                     sin * speed
             );
         }
 
-        // Surface ripple ring (splash + glossy bubble pop + pearl/rose shimmer glint)
-        for (int r = 0; r < 4; r++) {
-            double theta = (Math.PI * 0.5) * r + baseAngle;
-            double ox = Math.cos(theta) * 0.28;
-            double oz = Math.sin(theta) * 0.28;
-            level.addParticle(ParticleTypes.SPLASH, x + ox, y + 0.02, z + oz, ox * 0.35, 0.05, oz * 0.35);
-            if ((r & 1) == 0) {
-                level.addParticle(ParticleTypes.BUBBLE_POP, x + ox * 0.65, y + 0.03, z + oz * 0.65, 0.0, 0.03, 0.0);
-            }
-        }
+        // 2. Enqueue a 3-tick expanding radial ground-impact goo ripple ring (zero heap allocations)
+        enqueueSplashRing(x, y + 0.03, z, (float) baseAngle, colorIdx);
+
         if (colorIdx != 1) {
-            level.addParticle(ParticleTypes.GLOW, x, y + 0.08, z, 0.0, 0.03, 0.0);
+            level.addParticle(ParticleTypes.GLOW, x, y + 0.09, z, 0.0, 0.035, 0.0);
         }
 
-        // Directional wet splash SFX (rate-limited to keep audio lush and crisp)
+        // 3. Gentle spatialized wet splash SFX (rate-limited for atmospheric clarity)
         if ((gameTime - lastSplashSfxTick) >= MIN_TICKS_BETWEEN_SPLASH_SFX) {
             lastSplashSfxTick = gameTime;
             SoundEvent splashSound = resolveSplashSound();
             if (splashSound != null) {
-                float volume = 0.28f + rand.nextFloat() * 0.18f;
+                float volume = 0.24f + rand.nextFloat() * 0.14f;
                 float pitch = 0.86f + rand.nextFloat() * 0.30f;
                 level.playLocalSound(x, y, z, splashSound, SoundSource.AMBIENT, volume, pitch, false);
             }
         }
     }
 
-    @Nullable
-    private static SoundEvent resolveSplashSound() {
-        SoundEvent dedicated = BuiltInRegistries.SOUND_EVENT.getOptional(GOO_RAIN_SPLASH_ID).orElse(null);
-        if (dedicated != null) {
-            return dedicated;
+    private static void enqueueSplashRing(double x, double y, double z, float phase, byte colorIdx) {
+        int slot = findFreeOrNextRingSlot();
+        boolean wasActive = RING_ACTIVE[slot];
+        RING_X[slot] = x;
+        RING_Y[slot] = y;
+        RING_Z[slot] = z;
+        RING_PHASE[slot] = phase;
+        RING_COLOR[slot] = colorIdx;
+        RING_STAGE[slot] = 0;
+        RING_ACTIVE[slot] = true;
+        if (!wasActive) {
+            activeRingCount++;
         }
-        return ModSoundsV2.TANK_SPLASH_BLACK.isBound() ? ModSoundsV2.TANK_SPLASH_BLACK.get() : null;
     }
 
-    private static int findFreeOrNextSlot() {
+    private static void stepSplashRings(ClientLevel level, RandomSource rand, ParticleStatus status) {
+        boolean reduced = (status == ParticleStatus.DECREASED);
+        for (int i = 0; i < MAX_SPLASH_RINGS; i++) {
+            if (!RING_ACTIVE[i]) {
+                continue;
+            }
+            int stage = RING_STAGE[i];
+            double radius = ringRadiusForStage(stage);
+            int points = reduced ? 6 : (8 + stage * 2);
+            double cx = RING_X[i];
+            double cy = RING_Y[i];
+            double cz = RING_Z[i];
+            float basePhase = RING_PHASE[i] + stage * 0.35f;
+            int colorIdx = RING_COLOR[i];
+            DustParticleOptions rimParticle = (stage == 0) ? ORB_SPLASH_PARTICLES[colorIdx] : ORB_RING_PARTICLES[colorIdx];
+
+            for (int p = 0; p < points; p++) {
+                double theta = basePhase + (Math.PI * 2.0 * p) / points;
+                double cos = Math.cos(theta);
+                double sin = Math.sin(theta);
+                double px = cx + cos * radius;
+                double pz = cz + sin * radius;
+                level.addParticle(rimParticle, px, cy, pz, cos * 0.025, 0.015, sin * 0.025);
+                if (stage == 0 && (p & 1) == 0) {
+                    level.addParticle(ParticleTypes.SPLASH, px, cy, pz, cos * 0.09, 0.05, sin * 0.09);
+                } else if (stage == 1 && (p % 3 == 0) && rand.nextBoolean()) {
+                    level.addParticle(ParticleTypes.BUBBLE_POP, px, cy + 0.01, pz, 0.0, 0.025, 0.0);
+                }
+            }
+
+            if (stage + 1 >= SPLASH_RING_STAGES) {
+                RING_ACTIVE[i] = false;
+                RING_STAGE[i] = 0;
+                activeRingCount = Math.max(0, activeRingCount - 1);
+            } else {
+                RING_STAGE[i] = (byte) (stage + 1);
+            }
+        }
+    }
+
+    private static int findFreeOrNextOrbSlot() {
         for (int offset = 0; offset < MAX_ORBS; offset++) {
-            int idx = (nextSlot + offset) % MAX_ORBS;
+            int idx = (nextOrbSlot + offset) % MAX_ORBS;
             if (!ORB_ACTIVE[idx]) {
-                nextSlot = (idx + 1) % MAX_ORBS;
+                nextOrbSlot = (idx + 1) % MAX_ORBS;
                 return idx;
             }
         }
-        int overwrite = nextSlot;
-        nextSlot = (nextSlot + 1) % MAX_ORBS;
+        int overwrite = nextOrbSlot;
+        nextOrbSlot = (nextOrbSlot + 1) % MAX_ORBS;
         return overwrite;
     }
 
-    private static void deactivate(int slot) {
+    private static int findFreeOrNextRingSlot() {
+        for (int offset = 0; offset < MAX_SPLASH_RINGS; offset++) {
+            int idx = (nextRingSlot + offset) % MAX_SPLASH_RINGS;
+            if (!RING_ACTIVE[idx]) {
+                nextRingSlot = (idx + 1) % MAX_SPLASH_RINGS;
+                return idx;
+            }
+        }
+        int overwrite = nextRingSlot;
+        nextRingSlot = (nextRingSlot + 1) % MAX_SPLASH_RINGS;
+        return overwrite;
+    }
+
+    private static void deactivateOrb(int slot) {
         if (ORB_ACTIVE[slot]) {
             ORB_ACTIVE[slot] = false;
             ORB_AGE[slot] = 0;
-            activeCount = Math.max(0, activeCount - 1);
+            activeOrbCount = Math.max(0, activeOrbCount - 1);
         }
     }
 }

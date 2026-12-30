@@ -91,13 +91,16 @@ public final class LatexV2ClientFx {
      */
     public static void onClientTick(ClientTickEvent.Post event) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc == null || mc.isPaused()) {
+        if (mc == null) {
             return;
         }
         ClientLevel level = mc.level;
         LivingEntity cameraEntity = mc.player;
         if (level == null || cameraEntity == null) {
             NightGooRainFx.reset();
+            return;
+        }
+        if (mc.isPaused()) {
             return;
         }
 
