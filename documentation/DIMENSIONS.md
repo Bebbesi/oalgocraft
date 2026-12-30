@@ -1,6 +1,6 @@
 # OalgoCraft Dimensions
 
-OalgoCraft **v1.0.26** maps **36 dimensions** across its 16 Ages in `config/oalgocraft/ages.json` (**6** custom `oalgocraft:*` realms plus **30** vanilla and modded dimensions), with **36 loaded server dimensions** verified live on the dedicated server. All six custom dimensions live under `kubejs/data/oalgocraft/` for Minecraft 26.4 NeoForge and are validated offline with [scripts/check_dimensions.py](../scripts/check_dimensions.py).
+OalgoCraft **v1.0.73** maps **47 dimensions** across its 16 Ages in `config/oalgocraft/ages.json` (**6** custom `oalgocraft:*` realms plus **41** vanilla and modded dimensions, including `latexcraft:latex_dimension`, `nuclearcraftneohaul:nuclear_wasteland`, `creatingspace:*`, and `quantum_quarry:*`). All six custom `oalgocraft:*` dimensions live under `kubejs/data/oalgocraft/` for Minecraft 26.4 NeoForge and are validated offline with [scripts/check_dimensions.py](../scripts/check_dimensions.py).
 
 ## Pack-Wide Dimension Map (`config/oalgocraft/ages.json`)
 
@@ -11,10 +11,10 @@ OalgoCraft **v1.0.26** maps **36 dimensions** across its 16 Ages in `config/oalg
 | Age 05 (Iron) | `aether:the_aether`, `bloxysstructures:adventure_realm`, `twilightforest:twilight_forest` |
 | Age 06 (Nether) | `minecraft:the_nether`, `undergarden:undergarden` |
 | Age 07 (Renaissance) | `oalgocraft:age07`, `crimson_curse:drill`, `irons_spellbooks:pocket_dimension` |
-| Age 09 (Electrical) | `oalgocraft:age09` |
-| Age 10 (End) | `minecraft:the_end` |
-| Age 11 (Digital) | `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `deeperdarker:otherside`, `wcwt:practice` |
-| Age 12 (Space) | `ad_astra:glacio`, `ad_astra:glacio_orbit`, `ad_astra:mars`, `ad_astra:mars_orbit`, `ad_astra:mercury`, `ad_astra:mercury_orbit`, `ad_astra:venus`, `ad_astra:venus_orbit`, `eternal_starlight:starlight` |
+| Age 09 (Electrical) | `oalgocraft:age09`, `latexcraft:latex_dimension` |
+| Age 10 (End) | `minecraft:the_end`, `nuclearcraftneohaul:nuclear_wasteland` |
+| Age 11 (Digital) | `ad_astra:earth_orbit`, `ad_astra:moon`, `ad_astra:moon_orbit`, `ae2:spatial_storage`, `compactmachines:compact_world`, `creatingspace:earth_orbit`, `creatingspace:moon_orbit`, `creatingspace:the_moon`, `deeperdarker:otherside`, `quantum_quarry:end_dimension_mock`, `quantum_quarry:nether_dimension_mock`, `quantum_quarry:overworld_dimension_mock`, `wcwt:practice` |
+| Age 12 (Space) | `ad_astra:glacio`, `ad_astra:glacio_orbit`, `ad_astra:mars`, `ad_astra:mars_orbit`, `ad_astra:mercury`, `ad_astra:mercury_orbit`, `ad_astra:venus`, `ad_astra:venus_orbit`, `creatingspace:mars`, `creatingspace:mars_orbit`, `creatingspace:venus`, `eternal_starlight:starlight` |
 | Age 13 (Divine) | `oalgocraft:age13`, `macabre:limbo`, `macabre:the_pit` |
 | Age 14 (Dimensional) | `oalgocraft:age14`, `arphex:the_crawling`, `arphex:the_webrooms` |
 | Age 15 (Oblivion) | `oalgocraft:age15` |
