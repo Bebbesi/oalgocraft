@@ -1,0 +1,25 @@
+# Conservative OalgoCraft client config for Remove Reloading Screen (RRLS)
+[global]
+hideOverlays = "RELOADING"
+blockOverlay = false
+miniRender = true
+
+[splash]
+type = "PROGRESS"
+rgbProgress = false
+reloadText = "Reloading..."
+animationSpeed = 1000.0
+
+[interpolation]
+interpolateProgress = false
+interpolateAtEnd = true
+ease = "INOUTQUINT"
+
+[other]
+resetResources = true
+reInitScreen = true
+earlyPackStatusSend = false
+doubleLoad = "FORCE_LOAD"
+
+[platform]
+skipForgeOverlay = false
