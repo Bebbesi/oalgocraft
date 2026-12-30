@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "item.latexcraft.architect_arc_lance": "Architect Arc-Lance",
+    "tooltip.latexcraft.architect_arc_lance.ability": "Right-click — Arc-Beam Discharge: Fires a piercing 14-block cyan plasma beam with knockback (4.5s cooldown).",
+    "tooltip.latexcraft.architect_arc_lance.lore": "Forged from the Prime Core of the Chrome Architect Warden.",
+    "tooltip.latexcraft.architect_arc_lance.passive": "Melee thrusts discharge high-voltage cyan arcs across targets."
+  },
+  "it_it": {
+    "item.latexcraft.architect_arc_lance": "Lancia ad Arco dell'Architetto",
+    "tooltip.latexcraft.architect_arc_lance.ability": "Tasto destro — Scarica ad Arco: Spara un raggio al plasma ciano perforante da 14 blocchi con contraccolpo (ricarica 4,5s).",
+    "tooltip.latexcraft.architect_arc_lance.lore": "Forgiata dal Nucleo Primario del Guardiano Architetto Cromato.",
+    "tooltip.latexcraft.architect_arc_lance.passive": "Gli affondi in mischia scaricano archi elettrici ciano sui bersagli."
+  }
+}
