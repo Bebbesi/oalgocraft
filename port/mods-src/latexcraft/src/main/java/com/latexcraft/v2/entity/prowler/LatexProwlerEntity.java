@@ -38,6 +38,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -58,11 +60,17 @@ public class LatexProwlerEntity extends Monster {
     public static final int POUNCE_DURATION_TICKS = 16;
     public static final int POUNCE_RECOVERY_TICKS = 12;
     public static final int ATTACK_DURATION_TICKS = 10;
+    public static final int MAX_PARTICLE_BURST = 12;
 
     public static final String SOUND_IDLE = "prowler_idle";
     public static final String SOUND_POUNCE = "prowler_pounce";
     public static final String SOUND_HURT = "prowler_hurt";
     public static final String SOUND_DEATH = "prowler_death";
+
+    private static final byte EVENT_ATTACK_SWIPE = 4;
+    private static final byte EVENT_POUNCE_LAUNCH = 60;
+    private static final String TAG_POUNCE_COOLDOWN = "PounceCooldown";
+    private static final String TAG_POUNCE_RECOVERY = "PounceRecovery";
 
     private static final DustParticleOptions OBSIDIAN_GOO_PARTICLE =
             new DustParticleOptions(LatexV2Contracts.COLOR_BLACK_LATEX_RGB, 1.05F);
@@ -75,13 +83,12 @@ public class LatexProwlerEntity extends Monster {
             SynchedEntityData.defineId(LatexProwlerEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_STALK_CHARGE =
             SynchedEntityData.defineId(LatexProwlerEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Integer> DATA_POUNCE_TICKS =
-            SynchedEntityData.defineId(LatexProwlerEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_ATTACK_TICKS =
-            SynchedEntityData.defineId(LatexProwlerEntity.class, EntityDataSerializers.INT);
 
     private int pounceCooldownTicks;
     private int pounceRecoveryTicks;
+    private int pounceAnimTicks;
+    private int attackAnimTicks;
+    private int lastBurstTick = -10;
     private boolean wasAirborneFromPounce;
 
     public LatexProwlerEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -109,7 +116,7 @@ public class LatexProwlerEntity extends Monster {
             EntitySpawnReason spawnReason,
             BlockPos pos,
             RandomSource random) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
         return checkMobSpawnRules(entityType, level, spawnReason, pos, random);
@@ -120,8 +127,6 @@ public class LatexProwlerEntity extends Monster {
         super.defineSynchedData(builder);
         builder.define(DATA_STALKING, Boolean.FALSE);
         builder.define(DATA_STALK_CHARGE, 0.0F);
-        builder.define(DATA_POUNCE_TICKS, 0);
-        builder.define(DATA_ATTACK_TICKS, 0);
     }
 
     @Override
@@ -137,14 +142,21 @@ public class LatexProwlerEntity extends Monster {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, null));
     }
 
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !this.isPersistenceRequired();
+    }
+
     public boolean isStalking() {
         return this.entityData.get(DATA_STALKING);
     }
 
     public void setStalking(boolean stalking) {
-        this.entityData.set(DATA_STALKING, stalking);
+        if (this.entityData.get(DATA_STALKING) != stalking) {
+            this.entityData.set(DATA_STALKING, stalking);
+        }
         if (!stalking) {
-            this.entityData.set(DATA_STALK_CHARGE, 0.0F);
+            setStalkCharge(0.0F);
         }
     }
 
@@ -153,34 +165,54 @@ public class LatexProwlerEntity extends Monster {
     }
 
     public void setStalkCharge(float charge) {
-        this.entityData.set(DATA_STALK_CHARGE, Math.clamp(charge, 0.0F, 1.0F));
+        float clamped = Math.clamp(charge, 0.0F, 1.0F);
+        // Quantize to 0.20 steps so a full wind-up sends at most 5 sync updates (0 when unchanged)
+        float quantized = clamped == 0.0F ? 0.0F : (clamped >= 0.99F ? 1.0F : Math.round(clamped * 5.0F) * 0.2F);
+        if (Math.abs(this.entityData.get(DATA_STALK_CHARGE) - quantized) >= 0.01F) {
+            this.entityData.set(DATA_STALK_CHARGE, quantized);
+        }
     }
 
     public int getPounceTicks() {
-        return this.entityData.get(DATA_POUNCE_TICKS);
+        return this.pounceAnimTicks;
     }
 
     public float getPounceProgress(float partialTick) {
-        int ticks = getPounceTicks();
-        if (ticks <= 0) {
+        if (this.pounceAnimTicks <= 0) {
             return 0.0F;
         }
-        float remaining = Math.max(0.0F, (float) ticks - partialTick);
+        float remaining = Math.max(0.0F, (float) this.pounceAnimTicks - partialTick);
         return Math.clamp(1.0F - (remaining / (float) POUNCE_DURATION_TICKS), 0.0F, 1.0F);
     }
 
     public float getAttackProgress(float partialTick) {
-        int ticks = this.entityData.get(DATA_ATTACK_TICKS);
-        if (ticks <= 0) {
+        if (this.attackAnimTicks <= 0) {
             return 0.0F;
         }
-        float remaining = Math.max(0.0F, (float) ticks - partialTick);
+        float remaining = Math.max(0.0F, (float) this.attackAnimTicks - partialTick);
         return Math.clamp(1.0F - (remaining / (float) ATTACK_DURATION_TICKS), 0.0F, 1.0F);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EVENT_ATTACK_SWIPE) {
+            this.attackAnimTicks = ATTACK_DURATION_TICKS;
+        } else if (id == EVENT_POUNCE_LAUNCH) {
+            this.pounceAnimTicks = POUNCE_DURATION_TICKS;
+        } else {
+            super.handleEntityEvent(id);
+        }
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
+        if (this.pounceAnimTicks > 0) {
+            this.pounceAnimTicks--;
+        }
+        if (this.attackAnimTicks > 0) {
+            this.attackAnimTicks--;
+        }
         if (!this.level().isClientSide()) {
             if (this.pounceCooldownTicks > 0) {
                 this.pounceCooldownTicks--;
@@ -188,12 +220,8 @@ public class LatexProwlerEntity extends Monster {
             if (this.pounceRecoveryTicks > 0) {
                 this.pounceRecoveryTicks--;
             }
-            int pounce = this.entityData.get(DATA_POUNCE_TICKS);
-            if (pounce > 0) {
-                this.entityData.set(DATA_POUNCE_TICKS, pounce - 1);
-                if (!this.onGround()) {
-                    this.wasAirborneFromPounce = true;
-                }
+            if (this.pounceAnimTicks > 0 && !this.onGround()) {
+                this.wasAirborneFromPounce = true;
             }
             if (this.wasAirborneFromPounce && this.onGround()) {
                 this.wasAirborneFromPounce = false;
@@ -203,10 +231,6 @@ public class LatexProwlerEntity extends Monster {
                 if (this.level() instanceof ServerLevel serverLevel) {
                     spawnPounceLandingRing(serverLevel);
                 }
-            }
-            int atk = this.entityData.get(DATA_ATTACK_TICKS);
-            if (atk > 0) {
-                this.entityData.set(DATA_ATTACK_TICKS, atk - 1);
             }
         } else {
             spawnProwlerAmbientParticles();
@@ -220,7 +244,11 @@ public class LatexProwlerEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
-        this.entityData.set(DATA_ATTACK_TICKS, ATTACK_DURATION_TICKS);
+        if (serverLevel == null || target == null) {
+            return false;
+        }
+        this.attackAnimTicks = ATTACK_DURATION_TICKS;
+        serverLevel.broadcastEntityEvent(this, EVENT_ATTACK_SWIPE);
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, HIT_COATING_TICKS, 0);
@@ -231,48 +259,36 @@ public class LatexProwlerEntity extends Monster {
         return hurt;
     }
 
+    private boolean canEmitServerBurst() {
+        if (this.tickCount - this.lastBurstTick < 4) {
+            return false;
+        }
+        this.lastBurstTick = this.tickCount;
+        return true;
+    }
+
     private void triggerPounceEffects(ServerLevel serverLevel) {
-        this.entityData.set(DATA_POUNCE_TICKS, POUNCE_DURATION_TICKS);
+        this.pounceAnimTicks = POUNCE_DURATION_TICKS;
         this.wasAirborneFromPounce = true;
+        serverLevel.broadcastEntityEvent(this, EVENT_POUNCE_LAUNCH);
         this.playSound(ModSoundsV2.PROWLER_POUNCE.get(), 0.95F, 0.92F + this.random.nextFloat() * 0.16F);
-        serverLevel.sendParticles(
-                OBSIDIAN_GOO_PARTICLE,
-                this.getX(),
-                this.getY() + 0.35,
-                this.getZ(),
-                14,
-                0.40,
-                0.18,
-                0.40,
-                0.08
-        );
-        serverLevel.sendParticles(
-                ROSE_STRIPE_PARTICLE,
-                this.getX(),
-                this.getY() + 0.48,
-                this.getZ(),
-                10,
-                0.35,
-                0.20,
-                0.35,
-                0.07
-        );
-        serverLevel.sendParticles(
-                CYAN_GLINT_PARTICLE,
-                this.getX(),
-                this.getY() + 0.55,
-                this.getZ(),
-                5,
-                0.28,
-                0.18,
-                0.28,
-                0.05
-        );
+        if (!canEmitServerBurst()) {
+            return;
+        }
+        // Capped <= 12 particles per server burst for 50+ mob TPS safety
+        serverLevel.sendParticles(OBSIDIAN_GOO_PARTICLE, this.getX(), this.getY() + 0.35, this.getZ(), 6, 0.38, 0.18, 0.38, 0.08);
+        serverLevel.sendParticles(ROSE_STRIPE_PARTICLE, this.getX(), this.getY() + 0.48, this.getZ(), 4, 0.34, 0.20, 0.34, 0.07);
+        serverLevel.sendParticles(CYAN_GLINT_PARTICLE, this.getX(), this.getY() + 0.55, this.getZ(), 2, 0.26, 0.18, 0.26, 0.05);
     }
 
     private void spawnPounceLandingRing(ServerLevel serverLevel) {
-        for (int i = 0; i < 8; i++) {
-            double ang = (Mth.TWO_PI * i) / 8.0;
+        this.playSound(ModSoundsV2.GOO_RAIN_SPLASH.get(), 0.48F, 1.08F + this.random.nextFloat() * 0.16F);
+        if (!canEmitServerBurst()) {
+            return;
+        }
+        // 6-point radial ring (6 <= 12 cap)
+        for (int i = 0; i < 6; i++) {
+            double ang = (Mth.TWO_PI * i) / 6.0;
             double ox = Math.cos(ang) * 0.65;
             double oz = Math.sin(ang) * 0.65;
             serverLevel.sendParticles(
@@ -287,30 +303,20 @@ public class LatexProwlerEntity extends Monster {
                     0.03
             );
         }
-        this.playSound(ModSoundsV2.GOO_RAIN_SPLASH.get(), 0.48F, 1.08F + this.random.nextFloat() * 0.16F);
     }
 
     private void spawnProwlerAmbientParticles() {
-        boolean pouncing = getPounceTicks() > 0;
+        boolean pouncing = this.pounceAnimTicks > 0;
         boolean stalking = isStalking();
         if (pouncing) {
-            this.level().addParticle(
-                    ROSE_STRIPE_PARTICLE,
-                    this.getX() + (this.random.nextDouble() - 0.5) * 0.55,
-                    this.getY() + 0.35 + this.random.nextDouble() * 0.35,
-                    this.getZ() + (this.random.nextDouble() - 0.5) * 0.55,
-                    0.0,
-                    0.015,
-                    0.0
-            );
             if ((this.tickCount & 1) == 0) {
                 this.level().addParticle(
-                        OBSIDIAN_GOO_PARTICLE,
-                        this.getX() + (this.random.nextDouble() - 0.5) * 0.45,
-                        this.getY() + 0.25,
-                        this.getZ() + (this.random.nextDouble() - 0.5) * 0.45,
+                        ROSE_STRIPE_PARTICLE,
+                        this.getX() + (this.random.nextDouble() - 0.5) * 0.55,
+                        this.getY() + 0.35 + this.random.nextDouble() * 0.35,
+                        this.getZ() + (this.random.nextDouble() - 0.5) * 0.55,
                         0.0,
-                        -0.02,
+                        0.015,
                         0.0
                 );
             }
@@ -318,7 +324,7 @@ public class LatexProwlerEntity extends Monster {
         }
         if (stalking) {
             float charge = getStalkCharge();
-            int interval = charge > 0.6F ? 2 : 4;
+            int interval = charge > 0.6F ? 3 : 5;
             if ((this.tickCount % interval) == 0) {
                 double ang = this.tickCount * 0.55;
                 double radius = 0.55 * (1.0 - charge * 0.35);
@@ -332,7 +338,7 @@ public class LatexProwlerEntity extends Monster {
                         0.0
                 );
             }
-        } else if (this.random.nextInt(14) == 0) {
+        } else if (this.random.nextInt(16) == 0) {
             this.level().addParticle(
                     OBSIDIAN_GOO_PARTICLE,
                     this.getX() + (this.random.nextDouble() - 0.5) * 0.6,
@@ -346,12 +352,30 @@ public class LatexProwlerEntity extends Monster {
     }
 
     private void spawnHitSplashParticles(ServerLevel serverLevel, LivingEntity target) {
+        if (!canEmitServerBurst()) {
+            return;
+        }
         double cx = target.getX();
         double cy = target.getY() + target.getBbHeight() * 0.5;
         double cz = target.getZ();
-        serverLevel.sendParticles(OBSIDIAN_GOO_PARTICLE, cx, cy, cz, 14, 0.38, 0.30, 0.38, 0.08);
-        serverLevel.sendParticles(ROSE_STRIPE_PARTICLE, cx, cy, cz, 8, 0.30, 0.24, 0.30, 0.06);
-        serverLevel.sendParticles(ParticleTypes.SQUID_INK, cx, cy, cz, 4, 0.22, 0.18, 0.22, 0.05);
+        // Capped <= 12 particles per burst
+        serverLevel.sendParticles(OBSIDIAN_GOO_PARTICLE, cx, cy, cz, 6, 0.36, 0.28, 0.36, 0.08);
+        serverLevel.sendParticles(ROSE_STRIPE_PARTICLE, cx, cy, cz, 4, 0.28, 0.22, 0.28, 0.06);
+        serverLevel.sendParticles(ParticleTypes.SQUID_INK, cx, cy, cz, 2, 0.22, 0.18, 0.22, 0.05);
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt(TAG_POUNCE_COOLDOWN, this.pounceCooldownTicks);
+        output.putInt(TAG_POUNCE_RECOVERY, this.pounceRecoveryTicks);
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.pounceCooldownTicks = Math.clamp(input.getIntOr(TAG_POUNCE_COOLDOWN, 0), 0, 200);
+        this.pounceRecoveryTicks = Math.clamp(input.getIntOr(TAG_POUNCE_RECOVERY, 0), 0, POUNCE_RECOVERY_TICKS * 2);
     }
 
     @Override
@@ -377,7 +401,7 @@ public class LatexProwlerEntity extends Monster {
 
     /**
      * Predatory stealth-stalk telegraph wind-up followed by an explosive panther pounce lunge
-     * toward prey at mid-range ({@code 4.7..14.0} blocks).
+     * toward prey at mid-range ({@code 4.5..16.0} blocks).
      */
     private static final class ProwlerStalkAndPounceGoal extends Goal {
         private static final double MIN_STALK_DIST_SQ = 20.25;
@@ -436,7 +460,7 @@ public class LatexProwlerEntity extends Monster {
             this.stalkTotalTicks = 16 + this.prowler.getRandom().nextInt(10);
             this.stalkTicksRemaining = this.stalkTotalTicks;
             this.prowler.setStalking(true);
-            this.prowler.setStalkCharge(0.05F);
+            this.prowler.setStalkCharge(0.20F);
             this.prowler.getNavigation().stop();
             this.prowler.playSound(ModSoundsV2.PROWLER_IDLE.get(), 0.55F, 0.85F);
         }
@@ -450,7 +474,7 @@ public class LatexProwlerEntity extends Monster {
         @Override
         public void tick() {
             LivingEntity target = this.prowler.getTarget();
-            if (target == null) {
+            if (target == null || !target.isAlive()) {
                 return;
             }
             this.prowler.getLookControl().setLookAt(target, 35.0F, 35.0F);
@@ -458,8 +482,9 @@ public class LatexProwlerEntity extends Monster {
                 return;
             }
 
-            // Slow crouched forest/dusk ambush creep forward with progressive coil tension
-            this.prowler.getNavigation().moveTo(target, 0.52);
+            if ((this.prowler.tickCount & 3) == 0) {
+                this.prowler.getNavigation().moveTo(target, 0.52);
+            }
             this.stalkTicksRemaining--;
             float charge = 1.0F - ((float) Math.max(0, this.stalkTicksRemaining) / (float) Math.max(1, this.stalkTotalTicks));
             this.prowler.setStalkCharge(charge);
