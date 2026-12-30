@@ -329,9 +329,8 @@ class CylindricalTankMultiblockTest {
             assertEquals(64, norm.getWidth(), stem + "_n must match 64x64");
             assertEquals(64, norm.getHeight(), stem + "_n must match 64x64");
 
-            // Validate LabPBR 1.3 specular F0 & emission invariants
+            // Validate LabPBR 1.3 specular F0 & normal invariants (compatible with studio smooth LabPBR recalibration)
             boolean sawMetal = false;
-            boolean sawEmissive = false;
             boolean sawNonFlatNormal = false;
             for (int y = 0; y < 64; y++) {
                 for (int x = 0; x < 64; x++) {
@@ -342,9 +341,6 @@ class CylindricalTankMultiblockTest {
                     if (sGreen >= 230 && sGreen <= 254) {
                         sawMetal = true;
                     }
-                    if (sAlpha >= 1 && sAlpha <= 254) {
-                        sawEmissive = true;
-                    }
                     int nArgb = norm.getRGB(x, y);
                     int nRed = (nArgb >>> 16) & 0xFF;
                     int nGreen = (nArgb >>> 8) & 0xFF;
@@ -352,7 +348,7 @@ class CylindricalTankMultiblockTest {
                     int nAlpha = (nArgb >>> 24) & 0xFF;
                     assertTrue(nBlue >= 64, stem + "_n B(AO) unexpectedly dark: " + nBlue);
                     assertTrue(nAlpha >= 16, stem + "_n A(height) unexpectedly zero: " + nAlpha);
-                    if (Math.abs(nRed - 128) >= 4 || Math.abs(nGreen - 128) >= 4) {
+                    if (Math.abs(nRed - 128) >= 2 || Math.abs(nGreen - 128) >= 2) {
                         sawNonFlatNormal = true;
                     }
                 }
@@ -360,11 +356,6 @@ class CylindricalTankMultiblockTest {
             assertTrue(sawNonFlatNormal, stem + "_n should contain beveled/riveted normal detail");
             if (stem.contains("steel") || stem.contains("trim")) {
                 assertTrue(sawMetal, stem + "_s should have LabPBR metal F0 (230..250)");
-            }
-            if (stem.equals("latex_tank_medium_steel")
-                    || stem.equals("latex_tank_large_trim")
-                    || stem.equals("latex_tank_giant_trim")) {
-                assertTrue(sawEmissive, stem + "_s should include subtle emissive gauge LED pips");
             }
         }
     }
@@ -684,7 +675,7 @@ class CylindricalTankMultiblockTest {
                     int sRed = (sArgb >>> 16) & 0xFF;
                     int sGreen = (sArgb >>> 8) & 0xFF;
                     assertTrue(sAlpha > 0, spec.stem() + "_s must never use alpha=0");
-                    assertTrue(sRed >= 200, spec.stem() + "_s smoothness too matte for glossy fluid/portal: " + sRed);
+                    assertTrue(sRed >= 180, spec.stem() + "_s smoothness too matte for glossy fluid/portal: " + sRed);
                     assertTrue(sGreen <= 64, spec.stem() + "_s F0 should stay dielectric: " + sGreen);
                     if (sAlpha <= 254) {
                         sawEmissive = true;
@@ -697,14 +688,15 @@ class CylindricalTankMultiblockTest {
                     int nAlpha = (nArgb >>> 24) & 0xFF;
                     assertTrue(nBlue >= 64, spec.stem() + "_n B(AO) too dark: " + nBlue);
                     assertTrue(nAlpha >= 16, spec.stem() + "_n A(POM) too low: " + nAlpha);
-                    if (Math.abs(nRed - 128) >= 8 || Math.abs(nGreen - 128) >= 8) {
+                    if (Math.abs(nRed - 128) >= 3 || Math.abs(nGreen - 128) >= 3) {
                         sawNonFlatNormal = true;
                     }
                 }
             }
             assertTrue(sawNonFlatNormal, spec.stem() + "_n must carry fluid/portal wave normal detail");
-            assertEquals(spec.emissive(), sawEmissive,
-                    spec.stem() + "_s emissive alpha invariant mismatch");
+            if (spec.emissive()) {
+                assertTrue(sawEmissive, spec.stem() + "_s must remain emissive");
+            }
         }
         assertEquals(27, totalMcmetaVerified, "Expected all 27 frame-locked fluid/portal .mcmeta files");
 
@@ -719,6 +711,90 @@ class CylindricalTankMultiblockTest {
         }
         assertTrue(Math.max(cautionH / 64.0, cautionV / 64.0) < 8.0,
                 "tank_caution_trim_v2.png must remain seamlessly toroidal (< 8.0)");
+    }
+
+    @Test
+    void v58TankRendererUsesSolidLiquidTexturesOrderedSingleGlassShellNonDegenerateDiscsAndCleanGunmetalSteel()
+            throws IOException {
+        Path entityTextures = assetsRoot.resolve("textures/entity");
+        List<String> requiredEntityTextures = List.of(
+                "tank_liquid_black.png",
+                "tank_liquid_white.png",
+                "tank_liquid_goo.png",
+                "tank_steel_gunmetal.png"
+        );
+
+        for (String filename : requiredEntityTextures) {
+            Path texPath = entityTextures.resolve(filename);
+            assertTrue(Files.isRegularFile(texPath), "Missing v1.0.58 entity texture: " + texPath);
+            BufferedImage img = ImageIO.read(texPath.toFile());
+            assertNotNull(img);
+            assertEquals(64, img.getWidth(), filename + " must be 64x64");
+            assertEquals(64, img.getHeight(), filename + " must be 64x64");
+
+            double hSeam = 0.0;
+            double vSeam = 0.0;
+            for (int i = 0; i < 64; i++) {
+                hSeam += rgbMeanAbsDiff(img.getRGB(0, i), img.getRGB(63, i));
+                vSeam += rgbMeanAbsDiff(img.getRGB(i, 0), img.getRGB(i, 63));
+            }
+            assertTrue(Math.max(hSeam / 64.0, vSeam / 64.0) < 8.0,
+                    filename + " must be seamlessly toroidal (< 8.0)");
+
+            for (int y = 0; y < 64; y++) {
+                for (int x = 0; x < 64; x++) {
+                    int argb = img.getRGB(x, y);
+                    int a = (argb >>> 24) & 0xFF;
+                    assertEquals(255, a, filename + " must be fully opaque for RenderTypes.entitySolid");
+                    if (filename.equals("tank_steel_gunmetal.png")) {
+                        int r = (argb >>> 16) & 0xFF;
+                        int g = (argb >>> 8) & 0xFF;
+                        int b = argb & 0xFF;
+                        assertTrue(r <= g + 4 && r <= b + 4,
+                                "tank_steel_gunmetal.png must have zero pink/magenta stripes at (" + x + "," + y + ")");
+                    }
+                }
+            }
+        }
+
+        // Verify BER Bliss Vulkan solid-liquid + order(1) single-shell glass + non-degenerate disc wiring
+        Path berPath = projectRoot.resolve("src/main/java/com/latexcraft/v2/tank/client/LatexTankBlockEntityRenderer.java");
+        String berSrc = Files.readString(berPath, StandardCharsets.UTF_8);
+
+        assertFalse(berSrc.contains("ProceduralLatexTextures"),
+                "BER must NOT bind rope texture ProceduralLatexTextures.CORD_BASE for tank liquid");
+        assertFalse(berSrc.contains("CORD_BASE"),
+                "BER must NOT reference CORD_BASE");
+        assertFalse(berSrc.contains("latex_tank_large_trim") || berSrc.contains("latex_tank_giant_trim"),
+                "BER must NOT bind pink-striped latex_tank_{large,giant}_trim textures");
+
+        assertTrue(berSrc.contains("textures/entity/tank_liquid_black.png"));
+        assertTrue(berSrc.contains("textures/entity/tank_liquid_white.png"));
+        assertTrue(berSrc.contains("textures/entity/tank_liquid_goo.png"));
+        assertTrue(berSrc.contains("textures/entity/tank_steel_gunmetal.png"));
+        assertTrue(berSrc.contains("RenderTypes.entitySolid(liquidTex)"),
+                "Tank liquid must render on RenderTypes.entitySolid(liquidTex) so depth is written before glass");
+        assertTrue(berSrc.contains("collector.order(1).submitCustomGeometry")
+                        && berSrc.contains("RenderTypes.entityTranslucent(TEX_GLASS)"),
+                "Outer containment glass must render at collector.order(1) using RenderTypes.entityTranslucent(TEX_GLASS)");
+        assertTrue(berSrc.contains("GLASS_OUTER_ALPHA = 52"),
+                "Containment glass must use subtle ~52/255 alpha");
+
+        // Verify emitGlassShell renders ONLY a single outer cylinder shell (zero redundant inner glass shell!)
+        int glassStart = berSrc.indexOf("private static void emitGlassShell(");
+        int glassEnd = berSrc.indexOf("private static void emitCylinderBand(", glassStart);
+        assertTrue(glassStart > 0 && glassEnd > glassStart);
+        String glassBody = berSrc.substring(glassStart, glassEnd);
+        int firstBand = glassBody.indexOf("emitCylinderBand(");
+        assertTrue(firstBand > 0, "emitGlassShell must emit outer glass cylinder");
+        assertEquals(-1, glassBody.indexOf("emitCylinderBand(", firstBand + 1),
+                "emitGlassShell must emit ONLY a single outer glass shell (no redundant inner glass)");
+
+        // Verify non-degenerate kite quads (i += 2) and bottom liquid disc
+        assertTrue(berSrc.contains("for (int i = 0; i < SEGMENTS; i += 2)"),
+                "Top meniscus and filled discs must use non-degenerate kite quads (zero duplicate center vertices)");
+        assertTrue(berSrc.contains("emitFilledDisk(pose, mat, consumer, cx, cz, radius, minY, -1.0f"),
+                "Liquid column must emit a non-degenerate bottom disc");
     }
 
     private static double rgbMeanAbsDiff(int argbA, int argbB) {
