@@ -190,7 +190,7 @@ public static partial class PotatoModeService
     [GeneratedRegex(@"^(\s*(?!version\s*=)[^#\[\r\n=]+?=\s*)true\b", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
     private static partial Regex TomlAnyTruePattern();
 
-    [GeneratedRegex(@"^(\s*[^#\[\r\n=]+?=\s*)""(?:ON|DEFAULT)""", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    [GeneratedRegex(@"^(\s*[^#\[\r\n=]+?=\s*)""ON""", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
     private static partial Regex TomlDisplayOnPattern();
 
     [GeneratedRegex(@"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+\.[0-9]+", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
@@ -709,8 +709,25 @@ public static partial class PotatoModeService
             var original = File.ReadAllText(path);
             var text = TomlAnyTruePattern().Replace(original, "${1}false");
             text = TomlDisplayOnPattern().Replace(text, "${1}\"OFF\"");
-            text = TomlDensityFloatPattern().Replace(text, "${1}0.0");
-            text = TomlDensityIntPattern().Replace(text, "${1}0");
+            text = TomlDensityFloatPattern().Replace(text, "${1}0.1");
+            text = TomlDensityIntPattern().Replace(text, "${1}1");
+            // Clamp mod-specific fzzy_config enum/range constraints so Potato Mode produces zero deserialization WARNs.
+            if (name == "blocks.toml")
+            {
+                text = SetKeyValueLines(
+                    text,
+                    ("redstoneBlockDustDensity", "\"MINIMAL\""),
+                    ("glowstoneBlockDustDensity", "\"MINIMAL\""));
+            }
+            else if (name == "items.toml")
+            {
+                text = SetKeyValueLines(
+                    text,
+                    ("xpBottleParticlesDensity", "5"),
+                    ("xpBottleParticlesDisplayType", "\"VANILLA\""),
+                    ("axeScrapeParticlesDisplayType", "\"VANILLA\""),
+                    ("axeWaxOffParticlesDisplayType", "\"VANILLA\""));
+            }
             WriteAtomicUtf8(path, text, originalText: original);
         }
 
@@ -723,7 +740,7 @@ public static partial class PotatoModeService
                 original,
                 ("enableParticleCulling", "true"),
                 ("cullParticlesInUnloadedChunks", "true"),
-                ("particleRenderDistance", "0"),
+                ("particleRenderDistance", "1"),
                 ("leavesLandOnGround", "false"),
                 ("leavesLandOnWater", "false"),
                 ("mobSkullShaders", "false"),

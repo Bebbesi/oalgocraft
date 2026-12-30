@@ -162,13 +162,13 @@ public sealed partial class MinecraftLaunchService
         }
         else if (totalMb <= 9216)
         {
-            // 6-8 GB class machine in Potato Mode: cap at 3584 MB to keep memory lean.
-            xmxMb = Math.Min(configuredMb, 3584);
+            // 6-8 GB class machine in Potato Mode: cap at 4096 MB (4 GiB) to keep memory lean while reducing GC pressure.
+            xmxMb = Math.Min(configuredMb, 4096);
         }
         else
         {
-            // Larger host with Potato Mode enabled: cap at 3840 MB (3.75 GiB) to keep RSS lean without GC thrashing.
-            xmxMb = Math.Min(configuredMb, 3840);
+            // Larger host with Potato Mode enabled: cap at 6144 MB (6 GiB) so 673-mod Singleplayer world creation avoids OOM/Full-GC thrashing.
+            xmxMb = Math.Min(configuredMb, 6144);
         }
 
         var xmsMb = Math.Min(384, xmxMb);
