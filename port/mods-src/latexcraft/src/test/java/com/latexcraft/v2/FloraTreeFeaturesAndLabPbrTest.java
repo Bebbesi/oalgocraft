@@ -1,0 +1,273 @@
+package com.latexcraft.v2;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.latexcraft.v2.flora.CrimsonResinTreeFeature;
+import com.latexcraft.v2.flora.GiantLatexSequoiaFeature;
+import com.latexcraft.v2.flora.LatexFloraTreeMath;
+import com.latexcraft.v2.flora.WeepingGooWillowFeature;
+import com.mojang.serialization.DataResult;
+import com.mojang.serialization.JsonOps;
+import java.awt.image.BufferedImage;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.List;
+import javax.imageio.ImageIO;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Wave 2/5 verification suite for Latex Dimension hero tree features, all 21 worldgen features,
+ * zero-seam flora/tree textures, and full LabPBR 1.3 {@code _s.png}/{@code _n.png} material maps.
+ */
+class FloraTreeFeaturesAndLabPbrTest {
+
+    private static final List<String> ALL_34_FLORA_TEXTURES = List.of(
+            "chrome_latex_leaves", "chrome_latex_log", "chrome_latex_log_top",
+            "crimson_resin_leaves", "crimson_resin_log", "crimson_resin_log_top",
+            "giant_latex_mushroom_cap_bottom", "giant_latex_mushroom_cap_side", "giant_latex_mushroom_cap_top",
+            "giant_latex_mushroom_stem", "giant_latex_mushroom_stem_top",
+            "glossy_tall_grass", "glowing_resin_berry", "glowing_resin_bush",
+            "hanging_goo_tendril", "hanging_goo_tendril_tip", "metallic_fern",
+            "resin_lotus_pad", "resin_lotus_petal", "rose_crystal_spire",
+            "rubber_boulder", "rubber_bush",
+            "latex_tree_log", "latex_tree_log_top", "latex_tree_leaves",
+            "latex_tree_sapling_bb", "latex_tree_fruit_age0_bb", "latex_tree_fruit_age1_bb", "latex_tree_fruit_age2_bb",
+            "black_latex_mushroom_bb", "goo_reed_bb", "latex_bulb_plant_bb",
+            "obsidian_latex_crystal_bb", "rubber_fern_bb"
+    );
+
+    private static final List<String> SEAMLESS_25_TEXTURES = List.of(
+            "chrome_latex_leaves", "chrome_latex_log", "chrome_latex_log_top",
+            "crimson_resin_leaves", "crimson_resin_log", "crimson_resin_log_top",
+            "giant_latex_mushroom_cap_bottom", "giant_latex_mushroom_cap_side", "giant_latex_mushroom_cap_top",
+            "giant_latex_mushroom_stem", "giant_latex_mushroom_stem_top",
+            "glowing_resin_berry", "rose_crystal_spire", "rubber_boulder",
+            "latex_tree_log", "latex_tree_log_top", "latex_tree_leaves",
+            "latex_tree_sapling_bb", "latex_tree_fruit_age0_bb", "latex_tree_fruit_age1_bb", "latex_tree_fruit_age2_bb",
+            "black_latex_mushroom_bb", "goo_reed_bb", "latex_bulb_plant_bb",
+            "obsidian_latex_crystal_bb", "rubber_fern_bb"
+    );
+
+    private static final List<String> CANONICAL_21_PLACED_FEATURES = List.of(
+            "giant_latex_sequoia", "weeping_goo_willow", "crimson_resin_tree", "latex_tree_wild",
+            "rubber_bush_patch", "glowing_resin_bush_patch", "giant_latex_mushroom_patch",
+            "hanging_goo_tendril_patch", "metallic_fern_patch", "glossy_tall_grass_patch",
+            "resin_lotus_patch", "rubber_boulder_patch", "rose_crystal_spire_patch",
+            "goo_reed_patch", "latex_bulb_patch", "rubber_fern_patch", "black_latex_mushroom_patch",
+            "obsidian_crystal_cluster", "containment_spire_cluster", "liquid_goo_pool", "white_latex_spring"
+    );
+
+    private static Path assetsRoot;
+    private static Path dataRoot;
+
+    @BeforeAll
+    static void locateResources() {
+        Path candidate = Path.of("").toAbsolutePath();
+        while (candidate != null && !Files.isDirectory(candidate.resolve("src/main/resources/assets/latexcraft"))) {
+            candidate = candidate.getParent();
+        }
+        assertNotNull(candidate, "Could not locate latexcraft module root");
+        assetsRoot = candidate.resolve("src/main/resources/assets/latexcraft");
+        dataRoot = candidate.resolve("src/main/resources/data/latexcraft");
+    }
+
+    @Test
+    void heroTreeFeatureCodecsRoundtripRealWorldgenJsons() throws IOException {
+        JsonObject seqJson = parseObject(dataRoot.resolve("worldgen/feature/giant_latex_sequoia.json"));
+        assertEquals("latexcraft:giant_latex_sequoia", seqJson.get("type").getAsString());
+        DataResult<GiantLatexSequoiaFeature> seqRes = GiantLatexSequoiaFeature.CODEC.codec().parse(JsonOps.INSTANCE, seqJson);
+        assertTrue(seqRes.result().isPresent(), "GiantLatexSequoiaFeature codec failed: " + seqRes.error());
+        GiantLatexSequoiaFeature seq = seqRes.result().orElseThrow();
+        assertTrue(seq.minHeight() >= 18 && seq.maxHeight() >= seq.minHeight() && seq.canopyTiers() >= 3);
+        assertTrue(GiantLatexSequoiaFeature.CODEC.codec().encodeStart(JsonOps.INSTANCE, seq).result().isPresent());
+
+        JsonObject wilJson = parseObject(dataRoot.resolve("worldgen/feature/weeping_goo_willow.json"));
+        assertEquals("latexcraft:weeping_goo_willow", wilJson.get("type").getAsString());
+        DataResult<WeepingGooWillowFeature> wilRes = WeepingGooWillowFeature.CODEC.codec().parse(JsonOps.INSTANCE, wilJson);
+        assertTrue(wilRes.result().isPresent(), "WeepingGooWillowFeature codec failed: " + wilRes.error());
+        WeepingGooWillowFeature wil = wilRes.result().orElseThrow();
+        assertTrue(wil.boughCount() >= 5 && wil.maxTendrilLength() >= 4);
+        assertTrue(WeepingGooWillowFeature.CODEC.codec().encodeStart(JsonOps.INSTANCE, wil).result().isPresent());
+
+        JsonObject crmJson = parseObject(dataRoot.resolve("worldgen/feature/crimson_resin_tree.json"));
+        assertEquals("latexcraft:crimson_resin_tree", crmJson.get("type").getAsString());
+        DataResult<CrimsonResinTreeFeature> crmRes = CrimsonResinTreeFeature.CODEC.codec().parse(JsonOps.INSTANCE, crmJson);
+        assertTrue(crmRes.result().isPresent(), "CrimsonResinTreeFeature codec failed: " + crmRes.error());
+        CrimsonResinTreeFeature crm = crmRes.result().orElseThrow();
+        assertTrue(crm.forkCount() >= 2 && crm.maxHeight() >= crm.minHeight());
+        assertTrue(CrimsonResinTreeFeature.CODEC.codec().encodeStart(JsonOps.INSTANCE, crm).result().isPresent());
+    }
+
+    @Test
+    void all21WorldgenFeaturesAndPlacedFeaturesParseCleanlyInMc264InlineFormat() throws IOException {
+        for (String id : CANONICAL_21_PLACED_FEATURES) {
+            Path placedPath = dataRoot.resolve("worldgen/placed_feature/" + id + ".json");
+            assertTrue(Files.isRegularFile(placedPath), "Missing placed_feature: " + id);
+            JsonObject placed = parseObject(placedPath);
+            String featRef = placed.get("feature").getAsString();
+            assertTrue(featRef.startsWith("latexcraft:"), "Expected latexcraft feature ref in " + id);
+            assertTrue(placed.has("placement") && placed.getAsJsonArray("placement").size() >= 3);
+
+            String featStem = featRef.substring("latexcraft:".length());
+            Path featPath = dataRoot.resolve("worldgen/feature/" + featStem + ".json");
+            assertTrue(Files.isRegularFile(featPath), "Missing configured feature: " + featStem);
+            JsonObject feat = parseObject(featPath);
+            assertTrue(feat.has("type"), "Feature missing 'type': " + featStem);
+            assertFalse(feat.has("config"), "MC 26.4 inline feature must NOT wrap fields in legacy 'config': " + featStem);
+        }
+    }
+
+    @Test
+    void heroTreeGeometryMathStaysWithinSafeChunkMarginAndMonotonic() {
+        int prevRadius = Integer.MAX_VALUE;
+        int prevY = -1;
+        for (int tier = 0; tier < 4; tier++) {
+            int r = LatexFloraTreeMath.computeSequoiaTierRadius(tier, 4);
+            int y = LatexFloraTreeMath.computeSequoiaTierY(tier, 4, 24);
+            assertTrue(r <= prevRadius && r >= 2 && r <= 5, "Expected tapering sequoia radius");
+            assertTrue(y > prevY && y < 24, "Expected strictly ascending sequoia canopy tiers");
+            prevRadius = r;
+            prevY = y;
+        }
+
+        int prevButtress = Integer.MAX_VALUE;
+        for (int step = 1; step <= 4; step++) {
+            int h = LatexFloraTreeMath.computeButtressHeight(5, step, 4);
+            assertTrue(h <= prevButtress && h >= 0, "Buttress root must taper downward outward");
+            prevButtress = h;
+        }
+
+        for (int i = 0; i < 16; i++) {
+            LatexFloraTreeMath.Offset3i tip = LatexFloraTreeMath.computeBranchTip(
+                    i * LatexFloraTreeMath.GOLDEN_ANGLE_RAD, 12, 2);
+            assertTrue(Math.abs(tip.dx()) <= LatexFloraTreeMath.MAX_SAFE_TREE_REACH);
+            assertTrue(Math.abs(tip.dz()) <= LatexFloraTreeMath.MAX_SAFE_TREE_REACH);
+        }
+
+        assertEquals(1, LatexFloraTreeMath.clampTendrilLength(-5, 6));
+        assertEquals(6, LatexFloraTreeMath.clampTendrilLength(99, 6));
+    }
+
+    @Test
+    void allSeamlessFloraTreeAndAtlasTexturesPassZeroSeamThreshold() throws IOException {
+        Path texDir = assetsRoot.resolve("textures/block");
+        for (String name : SEAMLESS_25_TEXTURES) {
+            Path p = texDir.resolve(name + ".png");
+            assertTrue(Files.isRegularFile(p), "Missing diffuse texture: " + name);
+            BufferedImage img = ImageIO.read(p.toFile());
+            assertNotNull(img, "Unreadable PNG: " + name);
+            int w = img.getWidth();
+            int h = img.getHeight();
+            assertTrue(isPowerOfTwo(w) && isPowerOfTwo(h), "Non-PoT texture " + name + ": " + w + "x" + h);
+
+            double dxSum = 0.0;
+            for (int y = 0; y < h; y++) {
+                dxSum += rgbDiff(img.getRGB(0, y), img.getRGB(w - 1, y));
+            }
+            double dySum = 0.0;
+            for (int x = 0; x < w; x++) {
+                dySum += rgbDiff(img.getRGB(x, 0), img.getRGB(x, h - 1));
+            }
+            double dxMean = dxSum / (h * 3.0);
+            double dyMean = dySum / (w * 3.0);
+            assertTrue(dxMean < 8.0, name + " horizontal seam delta too high: " + dxMean);
+            assertTrue(dyMean < 8.0, name + " vertical seam delta too high: " + dyMean);
+        }
+    }
+
+    @Test
+    void all34FloraTexturesHaveValidMatchingLabPbrSpecularAndNormalMaps() throws IOException {
+        Path texDir = assetsRoot.resolve("textures/block");
+        assertEquals(34, ALL_34_FLORA_TEXTURES.size());
+
+        for (String name : ALL_34_FLORA_TEXTURES) {
+            BufferedImage diff = ImageIO.read(texDir.resolve(name + ".png").toFile());
+            Path sPath = texDir.resolve(name + "_s.png");
+            Path nPath = texDir.resolve(name + "_n.png");
+            assertTrue(Files.isRegularFile(sPath), "Missing LabPBR _s map: " + sPath.getFileName());
+            assertTrue(Files.isRegularFile(nPath), "Missing LabPBR _n map: " + nPath.getFileName());
+
+            BufferedImage spec = ImageIO.read(sPath.toFile());
+            BufferedImage norm = ImageIO.read(nPath.toFile());
+            assertEquals(diff.getWidth(), spec.getWidth(), "_s width mismatch for " + name);
+            assertEquals(diff.getHeight(), spec.getHeight(), "_s height mismatch for " + name);
+            assertEquals(diff.getWidth(), norm.getWidth(), "_n width mismatch for " + name);
+            assertEquals(diff.getHeight(), norm.getHeight(), "_n height mismatch for " + name);
+
+            // Every _n texel must carry valid POM height (>0) and valid AO blue channel (>=150)
+            for (int y = 0; y < norm.getHeight(); y++) {
+                for (int x = 0; x < norm.getWidth(); x++) {
+                    int argb = norm.getRGB(x, y);
+                    int a = (argb >>> 24) & 0xFF;
+                    int b = argb & 0xFF;
+                    assertTrue(a >= 16, "_n height alpha must be >=16 in " + name + " at (" + x + "," + y + ")");
+                    assertTrue(b >= 150, "_n AO blue channel must be >=150 in " + name);
+                }
+            }
+        }
+
+        // Verify LabPBR 1.3 channel semantics on hero material classes
+        for (String metalTex : List.of("chrome_latex_log", "chrome_latex_log_top", "metallic_fern")) {
+            assertTrue(hasPixelMatching(texDir.resolve(metalTex + "_s.png"), (r, g, b, a) -> g >= 230 && g <= 254),
+                    metalTex + "_s must encode LabPBR metallic F0 (G in 230..254)");
+        }
+        for (String sssTex : List.of("chrome_latex_leaves", "crimson_resin_leaves", "latex_tree_leaves",
+                "rubber_bush", "glowing_resin_bush", "resin_lotus_pad", "resin_lotus_petal", "hanging_goo_tendril")) {
+            assertTrue(hasPixelMatching(texDir.resolve(sssTex + "_s.png"), (r, g, b, a) -> b >= 65 && b <= 200),
+                    sssTex + "_s must encode LabPBR subsurface scattering (B >= 65)");
+        }
+        for (String emitTex : List.of("rose_crystal_spire", "glowing_resin_berry", "glowing_resin_bush",
+                "crimson_resin_log", "giant_latex_mushroom_cap_bottom", "hanging_goo_tendril_tip",
+                "obsidian_latex_crystal_bb")) {
+            assertTrue(hasPixelMatching(texDir.resolve(emitTex + "_s.png"), (r, g, b, a) -> a >= 140 && a <= 250),
+                    emitTex + "_s must encode LabPBR emissive bloom (A in 140..250)");
+        }
+    }
+
+    @FunctionalInterface
+    private interface RgbaPredicate {
+        boolean test(int r, int g, int b, int a);
+    }
+
+    private static boolean hasPixelMatching(Path png, RgbaPredicate pred) throws IOException {
+        BufferedImage img = ImageIO.read(png.toFile());
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                int argb = img.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                int r = (argb >>> 16) & 0xFF;
+                int g = (argb >>> 8) & 0xFF;
+                int b = argb & 0xFF;
+                if (pred.test(r, g, b, a)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static double rgbDiff(int argb1, int argb2) {
+        int r1 = (argb1 >>> 16) & 0xFF, g1 = (argb1 >>> 8) & 0xFF, b1 = argb1 & 0xFF;
+        int r2 = (argb2 >>> 16) & 0xFF, g2 = (argb2 >>> 8) & 0xFF, b2 = argb2 & 0xFF;
+        return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2);
+    }
+
+    private static boolean isPowerOfTwo(int v) {
+        return v > 0 && (v & (v - 1)) == 0;
+    }
+
+    private static JsonObject parseObject(Path path) throws IOException {
+        JsonElement el = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8));
+        assertTrue(el.isJsonObject(), "Expected JSON object in " + path);
+        return el.getAsJsonObject();
+    }
+}
