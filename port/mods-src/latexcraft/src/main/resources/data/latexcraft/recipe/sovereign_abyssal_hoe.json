@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "CO",
+    " P",
+    " P"
+  ],
+  "key": {
+    "C": "latexcraft:obsidian_latex_crystal",
+    "O": "latexcraft:processed_latex_orb",
+    "P": "latexcraft:industrial_steel_pillar"
+  },
+  "result": {
+    "id": "latexcraft:sovereign_abyssal_hoe",
+    "count": 1
+  }
+}

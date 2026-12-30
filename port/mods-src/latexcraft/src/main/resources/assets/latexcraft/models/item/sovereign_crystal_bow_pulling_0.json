@@ -1,0 +1,6 @@
+{
+  "parent": "latexcraft:item/sovereign_crystal_bow",
+  "textures": {
+    "layer0": "latexcraft:item/sovereign_crystal_bow_pulling_0"
+  }
+}
