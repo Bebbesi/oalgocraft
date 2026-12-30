@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:rubber_block",
+  "result": {
+    "id": "latexcraft:vulcanized_rubber_stairs",
+    "count": 1
+  }
+}

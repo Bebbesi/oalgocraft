@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:black_latex_block",
+  "result": {
+    "id": "latexcraft:glossy_latex_tile",
+    "count": 1
+  }
+}

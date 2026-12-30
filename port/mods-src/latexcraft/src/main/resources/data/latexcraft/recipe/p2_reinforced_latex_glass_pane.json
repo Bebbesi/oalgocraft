@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "GGG"
+  ],
+  "key": {
+    "G": "latexcraft:containment_glass"
+  },
+  "result": {
+    "id": "latexcraft:reinforced_latex_glass_pane",
+    "count": 16
+  }
+}

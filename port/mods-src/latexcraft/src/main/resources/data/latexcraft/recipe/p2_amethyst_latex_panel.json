@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NPN",
+    "PAP",
+    "NPN"
+  ],
+  "key": {
+    "N": "latexcraft:rubber_steel_nugget",
+    "P": "latexcraft:pink_latex_block",
+    "A": "minecraft:amethyst_shard"
+  },
+  "result": {
+    "id": "latexcraft:amethyst_latex_panel",
+    "count": 6
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:containment_glass",
+  "result": {
+    "id": "latexcraft:reinforced_latex_glass_pane",
+    "count": 2
+  }
+}

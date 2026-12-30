@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:rubber_block",
+  "result": {
+    "id": "latexcraft:rubber_bumper_block",
+    "count": 1
+  }
+}

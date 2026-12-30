@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "AGA",
+    " A "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "G": "latexcraft:containment_glass"
+  },
+  "result": {
+    "id": "latexcraft:tinted_containment_glass",
+    "count": 4
+  }
+}

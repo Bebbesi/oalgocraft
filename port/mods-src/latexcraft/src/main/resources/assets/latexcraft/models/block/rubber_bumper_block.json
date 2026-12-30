@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "latexcraft:block/rubber_bumper_block",
+    "end": "latexcraft:block/rubber_bumper_block_top",
+    "particle": "latexcraft:block/rubber_bumper_block"
+  }
+}

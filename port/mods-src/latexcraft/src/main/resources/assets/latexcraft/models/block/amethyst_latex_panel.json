@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/amethyst_latex_panel",
+    "particle": "latexcraft:block/amethyst_latex_panel"
+  }
+}

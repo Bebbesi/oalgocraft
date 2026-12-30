@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "NCN",
+    "CCC",
+    "NCN"
+  ],
+  "key": {
+    "N": "latexcraft:rubber_steel_nugget",
+    "C": "latexcraft:crimson_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:crimson_latex_panel",
+    "count": 6
+  }
+}

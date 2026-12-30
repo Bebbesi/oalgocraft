@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "side": "latexcraft:block/latex_trim_molding",
+    "end": "latexcraft:block/latex_trim_molding_top",
+    "particle": "latexcraft:block/latex_trim_molding"
+  }
+}

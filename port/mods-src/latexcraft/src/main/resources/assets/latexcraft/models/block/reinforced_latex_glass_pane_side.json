@@ -1,0 +1,9 @@
+{
+  "parent": "minecraft:block/template_glass_pane_side",
+  "render_type": "translucent",
+  "textures": {
+    "pane": "latexcraft:block/reinforced_latex_glass_pane",
+    "particle": "latexcraft:block/reinforced_latex_glass_pane",
+    "edge": "latexcraft:block/reinforced_latex_glass_pane_edge"
+  }
+}

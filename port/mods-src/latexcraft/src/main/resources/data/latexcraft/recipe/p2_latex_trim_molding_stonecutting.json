@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:latex_panel",
+  "result": {
+    "id": "latexcraft:latex_trim_molding",
+    "count": 1
+  }
+}
