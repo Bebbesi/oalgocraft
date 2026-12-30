@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " RH",
+    " OR",
+    "I  "
+  ],
+  "key": {
+    "H": "latexcraft:crimson_seraph_halo",
+    "R": "latexcraft:rose_crystal_spire",
+    "O": "latexcraft:processed_latex_orb",
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:seraph_crimson_glaive",
+    "count": 1
+  }
+}

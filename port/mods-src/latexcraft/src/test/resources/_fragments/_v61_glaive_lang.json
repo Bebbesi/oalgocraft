@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "item.latexcraft.seraph_crimson_glaive": "Seraph Crimson Glaive",
+    "tooltip.latexcraft.seraph_crimson_glaive.lore": "Forged from the Crimson Seraph Hydra's blazing halo and rose-crystal steel.",
+    "tooltip.latexcraft.seraph_crimson_glaive.ability": "Right-click — Seraphic Gale Dash: aerial wing-gust dash, AoE knockback & 3s Slow Falling (4s cooldown).",
+    "tooltip.latexcraft.seraph_crimson_glaive.passive": "Extended polearm reach (+0.75) with blazing crimson ember slashes."
+  },
+  "it_it": {
+    "item.latexcraft.seraph_crimson_glaive": "Alabarda Cremisi del Serafino",
+    "tooltip.latexcraft.seraph_crimson_glaive.lore": "Forgiata dall'aureola ardente dell'Idra Serafina Cremisi e da acciaio al cristallo rosa.",
+    "tooltip.latexcraft.seraph_crimson_glaive.ability": "Tasto destro — Scatto della Raffica Serafina: scatto aereo con raffica ad area, respingimento e 3s di Caduta Lenta (ricarica 4s).",
+    "tooltip.latexcraft.seraph_crimson_glaive.passive": "Portata d'asta estesa (+0.75) con fendenti di braci cremisi."
+  }
+}
