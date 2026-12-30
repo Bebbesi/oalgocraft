@@ -16299,6 +16299,24 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_v54_zero_client_errors_26_4.py",
+      "jars": [
+        "AntiqueAtlas-Suite-26.4.jar",
+        "ImmersiveEngineering-Suite-26.4.jar",
+        "JustDireThings-Suite-26.4.jar",
+        "Mekanism-Suite-26.4.jar",
+        "TaCZ-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
     }
   ],
   "old": [
