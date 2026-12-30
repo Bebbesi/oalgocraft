@@ -26,16 +26,7 @@ public sealed class CustomModsServiceTests : IDisposable
         Directory.CreateDirectory(_outside);
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            Directory.Delete(_root, recursive: true);
-        }
-        catch (IOException)
-        {
-        }
-    }
+    public void Dispose() => TestCleanup.DeleteDirectorySafe(_root);
 
     private void WriteManifest(string json) =>
         File.WriteAllText(Path.Combine(_paths.GameDirectory, ".oalgocraft-install.json"), json);

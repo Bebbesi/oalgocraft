@@ -26,7 +26,10 @@ import org.spongepowered.asm.mixin.injection.ModifyVariable;
  * (zero mipmaps across all atlases, frame-0 animation freezing eliminating tens of thousands
  * of per-frame Vulkan textures, 1x1 particle atlas stubbing, and HD block/item sprite capping).
  */
-@Mixin(SpriteLoader.class)
+// Explicit priority 900 ensures @ModifyVariable(HEAD) runs before oalgocraft-core's
+// AtlasStitchCacheMixin (priority 1100, @Inject(HEAD)) so AtlasStitchCache always receives
+// the capped mipLevel (2 normal / 0 Potato) when building its cache key.
+@Mixin(value = SpriteLoader.class, priority = 900)
 public abstract class SpriteLoaderMixin {
     @Unique
     private static final Logger OALGOCRAFT$LOGGER = LogUtils.getLogger();

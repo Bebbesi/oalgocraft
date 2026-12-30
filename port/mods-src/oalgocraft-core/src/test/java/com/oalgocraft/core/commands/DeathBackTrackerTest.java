@@ -138,8 +138,14 @@ final class DeathBackTrackerTest {
         assertEquals(5, DeathBackTracker.remainingCooldownSeconds(id, 10_000L));
         assertEquals(4, DeathBackTracker.remainingCooldownSeconds(id, 11_001L));
         assertEquals(1, DeathBackTracker.remainingCooldownSeconds(id, 14_999L));
+        // Pruning while active keeps the cooldown intact.
+        DeathBackTracker.pruneExpiredCooldown(id, 14_000L);
+        assertEquals(1, DeathBackTracker.remainingCooldownSeconds(id, 14_500L));
         assertEquals(0, DeathBackTracker.remainingCooldownSeconds(id, 15_000L));
         assertEquals(0, DeathBackTracker.remainingCooldownSeconds(id, 25_000L));
+        // Pruning after expiry removes the stale entry cleanly.
+        DeathBackTracker.pruneExpiredCooldown(id, 15_000L);
+        assertEquals(0, DeathBackTracker.remainingCooldownSeconds(id, 10_500L));
     }
 
     @Test

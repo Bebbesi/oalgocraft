@@ -135,8 +135,8 @@ public final class DayNightCycleController {
         );
         if (!config.enabled()) {
             if (advanceTime && !instance.isPaused()) {
-                appliedCustomRate = false;
-                startupResetCheckPending = false;
+                if (appliedCustomRate) appliedCustomRate = false;
+                if (startupResetCheckPending) startupResetCheckPending = false;
             }
             if (Float.isFinite(desiredRate)) {
                 clockManager.setRate(clock, desiredRate);
@@ -144,8 +144,8 @@ public final class DayNightCycleController {
             return;
         }
         if (advanceTime && !instance.isPaused()) {
-            startupResetCheckPending = false;
-            appliedCustomRate = true;
+            if (startupResetCheckPending) startupResetCheckPending = false;
+            if (!appliedCustomRate) appliedCustomRate = true;
             if (Float.isFinite(desiredRate)) {
                 clockManager.setRate(clock, desiredRate);
             }

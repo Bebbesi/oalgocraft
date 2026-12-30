@@ -1,6 +1,7 @@
 """Unit tests for OalgoCraft testing/helper scripts (stdlib only, no live server or client required)."""
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import socket
@@ -21,11 +22,62 @@ import audit_server_world  # noqa: E402
 import bench_client  # noqa: E402
 import bench_server_perf  # noqa: E402
 import feature_test  # noqa: E402
+import keybinds  # noqa: E402
 import package  # noqa: E402
 import profile_server  # noqa: E402
 import progression_test  # noqa: E402
 import rcon  # noqa: E402
 import server_loader  # noqa: E402
+
+
+class KeybindTests(unittest.TestCase):
+    """The shipped layout, and the promise that players who changed a key keep all of theirs."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.new = keybinds.layout()
+        cls.released = json.loads(keybinds.RELEASED.read_text(encoding="utf-8"))
+
+    def options(self, release: int) -> dict:
+        """The keys of a player who installed this release and never changed one."""
+        return {name: entry["pack"][release] or entry["mod"][0] for name, entry in self.released["keys"].items()
+                if entry["pack"][release] or entry["mod"]}
+
+    @staticmethod
+    def text(binds: dict) -> str:
+        return "version:5136\r\n" + "".join(f"key_{n}:{v}\r\n" for n, v in binds.items()) + "fov:0.5\r\n"
+
+    def test_layout_follows_the_rules(self):
+        self.assertEqual(keybinds.check_layout(), [])
+
+    def test_check_finds_conflicts_and_blocked_keys(self):
+        k = keybinds.PREFIX
+        base = {"key.puffish_skills.open": k + "k"}
+        self.assertEqual(keybinds.problems(base), [])
+        for name, value in (("key.fbxskins.open", "k"), ("key.jeg.melee", "k"), ("key.sfm.command_palette", "k:CONTROL")):
+            self.assertEqual(len(keybinds.problems({**base, name: k + value})), 1, name)
+
+    def test_untouched_players_of_every_release_get_the_new_layout(self):
+        for release, tag in enumerate(self.released["releases"]):
+            with self.subTest(tag):
+                old = self.text(self.options(release))
+                new = keybinds.migrate(old, self.new, self.released)
+                binds = keybinds.parse(new)
+                self.assertEqual({n: binds[n] for n in self.new if n in binds}, {n: v for n, v in self.new.items() if n in binds})
+                self.assertTrue(new.startswith("version:5136\r\n") and new.endswith("fov:0.5\r\n"))
+                self.assertEqual(new.count("\r\n"), old.count("\r\n"))
+
+    def test_one_changed_key_keeps_the_whole_file(self):
+        last = len(self.released["releases"]) - 1
+        old = self.options(last)
+        for name in old:
+            text = self.text({**old, name: keybinds.PREFIX + "f13"})
+            self.assertEqual(keybinds.migrate(text, self.new, self.released), text, name)
+
+    def test_going_back_to_the_mods_own_default_counts_as_a_change(self):
+        old = self.options(len(self.released["releases"]) - 1)
+        old["key.nourished.openDietScreen"] = keybinds.PREFIX + "n"
+        self.assertEqual(keybinds.migrate(self.text(old), self.new, self.released), self.text(old))
 
 
 class RconTests(unittest.TestCase):

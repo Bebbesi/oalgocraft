@@ -1,12 +1,23 @@
 // OalgoCraft — Create Addons Recipe Conflict Resolution & CreatingSpace/AdAstra Cross-Tagging
 // Runs alphabetically before unify_recipes.js so kept recipes get canonical output unification.
 (function () {
+  const hasCreateChocolate = Platform.isLoaded('create_chocolate');
+  const hasCreateFood = Platform.isLoaded('createfood');
+  const hasCreateOritechCompat = Platform.isLoaded('createoritechcompat');
+  const hasOritech = Platform.isLoaded('oritech');
+  const hasCreateNuclear = Platform.isLoaded('createnuclear');
+  const hasIE = Platform.isLoaded('immersiveengineering');
+  const hasCreateAtomic = Platform.isLoaded('createatomic');
+  const hasMekanism = Platform.isLoaded('mekanism');
+  const hasCreatingSpace = Platform.isLoaded('creatingspace');
+  const hasAdAstra = Platform.isLoaded('ad_astra');
+
   ServerEvents.recipes(event => {
     // 1. create:pressing (minecraft:cocoa_beans):
     //    create_chocolate:pressing/cocoa_smashed_beans vs createfood:create/pressing/cacao_nibs_from_pressing.
     //    Keep createfood's pressing (yields cacao_nibs + cacao_husk) and route cocoa_smashed_beans
     //    from pressing #c:cacao_nibs so both mods' full chains stay automatable with zero deadlock.
-    if (Platform.isLoaded('create_chocolate') && Platform.isLoaded('createfood')
+    if (hasCreateChocolate && hasCreateFood
         && Item.exists('create_chocolate:cocoa_smashed_beans')
         && Item.exists('createfood:cacao_nibs')) {
       event.remove({ id: 'create_chocolate:pressing/cocoa_smashed_beans' });
@@ -21,14 +32,15 @@
     //    createoritechcompat:mixing/steel_ingot (heated) vs createnuclear:mixing/steel (unheated).
     //    Keep createoritechcompat's heated steel mixing recipe (unified to mekanism:ingot_steel)
     //    and remove the unheated createnuclear duplicate.
-    if (Platform.isLoaded('createoritechcompat') && Platform.isLoaded('oritech') && Platform.isLoaded('createnuclear')) {
+    if (hasCreateOritechCompat && hasOritech && hasCreateNuclear) {
       event.remove({ id: 'createnuclear:mixing/steel' });
     }
 
-    // 3. minecraft:blasting & minecraft:smelting (create:crushed_raw_nickel):
-    //    3-way conflict between create (immersiveengineering, canonical), createoritechcompat, and creatingspace.
-    //    Keep create:{blasting,smelting}/ingot_nickel_compat_immersiveengineering.
-    if (Platform.isLoaded('immersiveengineering')) {
+    // 3. minecraft:blasting & minecraft:smelting (create:crushed_raw_nickel) +
+    //    4. create:splashing (create:crushed_raw_nickel):
+    //    3-way conflict between create (immersiveengineering, canonical Age 8), createoritechcompat
+    //    (Age 9 platinum byproduct), and creatingspace. Keep create:{blasting,smelting,splashing} IE compat.
+    if (hasIE) {
       event.remove({ id: 'createoritechcompat:blasting/nickel_ingot_from_crushed' });
       event.remove({ id: 'createoritechcompat:smelting/nickel_ingot_from_crushed' });
       event.remove({ id: 'creatingspace:blasting/nickel_ingot_from_crushed' });
@@ -41,12 +53,7 @@
       event.remove({ id: 'creatingspace:splashing/crushed_raw_aluminum' });
       event.remove({ id: 'creatingspace:pressing/aluminum_sheet' });
       event.remove({ id: 'creatingspace:pressing/nickel_sheet' });
-    }
 
-    // 4. create:splashing (create:crushed_raw_nickel):
-    //    3-way conflict between create (immersiveengineering, canonical Age 8), createoritechcompat
-    //    (Age 9 platinum byproduct), and creatingspace. Keep create:splashing/immersiveengineering/crushed_raw_nickel.
-    if (Platform.isLoaded('immersiveengineering')) {
       event.remove({ id: 'createoritechcompat:splashing/crushed_raw_nickel' });
       event.remove({ id: 'creatingspace:splashing/crushed_raw_nickel' });
     }
@@ -55,12 +62,12 @@
     //    createatomic:splashing/crushed_raw_uranium is the sole source of createatomic:refined_uranium_nugget
     //    (and its createatomic:uranium_nugget output is unified to mekanism:nugget_uranium by unify_recipes.js).
     //    Removing the duplicate splashing recipes also prevents createoritechcompat's infinite raw_uranium loop.
-    if (Platform.isLoaded('createatomic')) {
+    if (hasCreateAtomic) {
       event.remove({ id: 'create:splashing/mekanism/crushed_raw_uranium' });
       event.remove({ id: 'create:splashing/immersiveengineering/crushed_raw_uranium' });
       event.remove({ id: 'createoritechcompat:splashing/crushed_raw_uranium' });
     }
-    if (Platform.isLoaded('mekanism')) {
+    if (hasMekanism) {
       event.remove({ id: 'create:blasting/ingot_uranium_compat_immersiveengineering' });
       event.remove({ id: 'create:smelting/ingot_uranium_compat_immersiveengineering' });
       event.remove({ id: 'createatomic:blasting/uranium_from_crushed_uranium' });
@@ -76,11 +83,11 @@
 
   // Cross-tag CreatingSpace and AdAstra oxygen/hydrogen fluids cleanly (both match via fluid tags).
   ServerEvents.tags('fluid', event => {
-    if (Platform.isLoaded('creatingspace')) {
+    if (hasCreatingSpace) {
       event.add('c:oxygen', 'creatingspace:liquid_oxygen');
       event.add('c:hydrogen', 'creatingspace:liquid_hydrogen');
 
-      if (Platform.isLoaded('ad_astra')) {
+      if (hasAdAstra) {
         event.add('ad_astra:oxygen', 'creatingspace:liquid_oxygen');
         event.add('ad_astra:hydrogen', 'creatingspace:liquid_hydrogen');
         event.add('creatingspace:liquid_oxygen', 'ad_astra:oxygen');
@@ -119,13 +126,13 @@
   ];
 
   ServerEvents.tags('item', event => {
-    if (Platform.isLoaded('creatingspace')) {
+    if (hasCreatingSpace) {
       // Fix upstream creatingspace typo: raw_nickel was included in c:ores/nickel.
       if (Item.exists('creatingspace:raw_nickel')) {
         event.remove('c:ores/nickel', 'creatingspace:raw_nickel');
       }
 
-      if (Platform.isLoaded('ad_astra')) {
+      if (hasAdAstra) {
         csBasicSuit.concat(csAdvancedSuit).forEach(id => {
           if (Item.exists(id)) {
             event.add('ad_astra:space_suit_items', id);
@@ -147,7 +154,7 @@
       }
     }
 
-    if (Platform.isLoaded('create_chocolate') && Item.exists('create_chocolate:cake_base_baked')) {
+    if (hasCreateChocolate && Item.exists('create_chocolate:cake_base_baked')) {
       event.add('c:cake_base', 'create_chocolate:cake_base_baked');
     }
   });

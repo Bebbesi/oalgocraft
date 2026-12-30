@@ -310,7 +310,7 @@ def infer_categories(key_stack: list[str], rel_file: Path) -> tuple[str, ...] | 
         if last == "predicate_type":
             return ("minecraft:rule_test",)
         if last == "type":
-            if parent == "configured_feature" or len(key_stack) == 1:
+            if len(key_stack) == 1:
                 return ("minecraft:worldgen/feature",)
             return (
                 "minecraft:worldgen/feature",
@@ -335,8 +335,13 @@ def walk_and_validate(
     stats: dict[str, int],
 ) -> None:
     if isinstance(node, dict):
-        # BlockState objects
-        if "Name" in node and (set(node.keys()) <= {"Name", "Properties"}):
+        # BlockState objects (flag unexpected sibling keys such as "Proprties" typos)
+        if "Name" in node and isinstance(node.get("Name"), str):
+            extra_keys = sorted(set(node.keys()) - {"Name", "Properties"})
+            if extra_keys:
+                errors.append(
+                    f"{rel_file} ({'.'.join(key_stack)}): blockstate has unexpected key(s) {', '.join(extra_keys)}"
+                )
             validate_block_state(
                 node, rel_file, blocks_props, local_regs, static_regs, datapack_regs, errors, ".".join(key_stack)
             )
@@ -350,7 +355,7 @@ def walk_and_validate(
                 check_ref(k, rel_file, cats, local_regs, static_regs, datapack_regs, errors, ".".join(key_stack + [k]))
             walk_and_validate(v, rel_file, key_stack + [k], local_regs, static_regs, datapack_regs, blocks_props, errors, stats)
     elif isinstance(node, list):
-        for idx, item in enumerate(node):
+        for item in node:
             walk_and_validate(item, rel_file, key_stack, local_regs, static_regs, datapack_regs, blocks_props, errors, stats)
     elif isinstance(node, str) and ":" in node:
         cats = infer_categories(key_stack, rel_file)
@@ -388,10 +393,15 @@ def check_age_completeness(
 
         if dt_key in by_rel:
             dt = by_rel[dt_key]
-            if dt.get("height", 0) % 16 != 0 or dt.get("min_y", 1) % 16 != 0:
-                errors.append(f"{dt_key}: height and min_y must be multiples of 16")
-            if dt.get("logical_height", 999999) > dt.get("height", 0):
-                errors.append(f"{dt_key}: logical_height exceeds height")
+            height = dt.get("height")
+            min_y = dt.get("min_y")
+            logical_height = dt.get("logical_height")
+            if type(height) is not int or height <= 0 or height % 16 != 0:
+                errors.append(f"{dt_key}: height must be a positive multiple of 16")
+            if type(min_y) is not int or min_y % 16 != 0:
+                errors.append(f"{dt_key}: min_y must be a multiple of 16")
+            if type(logical_height) is not int or logical_height < 0 or (type(height) is int and logical_height > height):
+                errors.append(f"{dt_key}: logical_height must be an integer in [0, height]")
 
         if dim_key in by_rel:
             bs = by_rel[dim_key].get("generator", {}).get("biome_source", {})
@@ -400,7 +410,7 @@ def check_age_completeness(
                 referenced_biomes.add(bs["biome"])
             elif bs.get("type") == "minecraft:multi_noise":
                 for entry in bs.get("biomes", []):
-                    if isinstance(entry.get("biome"), str):
+                    if isinstance(entry, dict) and isinstance(entry.get("biome"), str):
                         referenced_biomes.add(entry["biome"])
             for b in biomes:
                 if b not in referenced_biomes:
@@ -437,7 +447,7 @@ def check_feature_orders(
     errors: list[str],
 ) -> None:
     """Reject biome feature lists whose order conflicts with vanilla FeatureSorter constraints."""
-    direct_steps: set[int] = set()
+    direct_nodes_by_step: dict[int, set[str]] = {}
     target_edges: dict[int, dict[str, set[str]]] = {}
     target_nodes: dict[int, set[str]] = {}
     for json_path, content in parsed:
@@ -458,15 +468,16 @@ def check_feature_orders(
                 for second in feats[idx + 1:]:
                     if (second, first) in step_orders:
                         ref = step_orders[(second, first)]
-                        direct_steps.add(step)
+                        direct_nodes_by_step.setdefault(step, set()).update((first, second))
                         errors.append(
                             f"{label}{rel}: step {step} feature cycle: "
                             f"{first} before {second} (vanilla {ref} orders {second} before {first})"
                         )
 
-    # Also detect multi-hop transitive cycles across vanilla + target biome feature orders.
+    # Also detect multi-hop transitive cycles across vanilla + target biome feature orders,
+    # even when a different direct cycle was already found in the same step.
     for step, t_nodes in sorted(target_nodes.items()):
-        if step in direct_steps or not t_nodes:
+        if not t_nodes:
             continue
         adj: dict[str, set[str]] = {}
         for first, second in vanilla_orders.get(step, {}):
@@ -487,7 +498,8 @@ def check_feature_orders(
                 indeg[second] -= 1
                 if indeg[second] == 0:
                     queue.append(second)
-        stuck = sorted(node for node, deg in indeg.items() if deg > 0 and node in t_nodes)
+        direct_nodes = direct_nodes_by_step.get(step, set())
+        stuck = sorted(node for node, deg in indeg.items() if deg > 0 and node in t_nodes and node not in direct_nodes)
         if stuck:
             errors.append(
                 f"{label}worldgen/biome: step {step} transitive feature cycle involving {', '.join(stuck[:8])}"
@@ -586,10 +598,15 @@ def check_core_mc26_dimensions(
         if rel.startswith("dimension_type/"):
             if content.get("has_fixed_time") is True and content.get("default_clock") == "minecraft:overworld":
                 errors.append(f"core:{rel}: has_fixed_time=true must not bind live minecraft:overworld default_clock")
-            if content.get("height", 0) % 16 != 0 or content.get("min_y", 1) % 16 != 0:
-                errors.append(f"core:{rel}: height and min_y must be multiples of 16")
-            if content.get("logical_height", 999999) > content.get("height", 0):
-                errors.append(f"core:{rel}: logical_height exceeds height")
+            height = content.get("height")
+            min_y = content.get("min_y")
+            logical_height = content.get("logical_height")
+            if type(height) is not int or height <= 0 or height % 16 != 0:
+                errors.append(f"core:{rel}: height must be a positive multiple of 16")
+            if type(min_y) is not int or min_y % 16 != 0:
+                errors.append(f"core:{rel}: min_y must be a multiple of 16")
+            if type(logical_height) is not int or logical_height < 0 or (type(height) is int and logical_height > height):
+                errors.append(f"core:{rel}: logical_height must be an integer in [0, height]")
             for legacy_key in LEGACY_DIM_TYPE_KEYS:
                 if legacy_key in content:
                     errors.append(f"core:{rel}: legacy 1.21.1 dimension_type key '{legacy_key}'")

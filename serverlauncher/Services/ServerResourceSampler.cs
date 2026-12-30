@@ -7,21 +7,27 @@ public sealed record ServerResources(double CpuPercent, double MemoryGb, bool Av
 
 public sealed class ServerResourceSampler
 {
-    private Dictionary<int, TimeSpan> _previousCpu = new();
+    private Dictionary<(int Pid, long StartTicks), TimeSpan> _previousCpu = new();
+    private Dictionary<(int Pid, long StartTicks), TimeSpan> _nextCpu = new();
+    private readonly Dictionary<int, List<int>> _children = new();
+    private readonly HashSet<int> _descendants = new();
+    private readonly Queue<int> _bfs = new();
     private long _previousTimestamp;
 
     public ServerResources Sample(int? rootProcessId)
     {
-        if (rootProcessId is null) { _previousCpu.Clear(); _previousTimestamp = 0; return new(0, 0, false); }
-        var ids = GetDescendants(rootProcessId.Value);
-        var next = new Dictionary<int, TimeSpan>();
+        if (rootProcessId is null) { _previousCpu.Clear(); _nextCpu.Clear(); _previousTimestamp = 0; return new(0, 0, false); }
+        var ids = CollectDescendants(rootProcessId.Value);
+        _nextCpu.Clear();
         long workingSet = 0;
         foreach (var id in ids)
         {
             try
             {
                 using var process = Process.GetProcessById(id);
-                next[id] = process.TotalProcessorTime;
+                var startTicks = 0L;
+                try { startTicks = process.StartTime.ToUniversalTime().Ticks; } catch { }
+                _nextCpu[(id, startTicks)] = process.TotalProcessorTime;
                 workingSet += process.WorkingSet64;
             }
             catch { }
@@ -31,38 +37,65 @@ public sealed class ServerResourceSampler
         var cpuPercent = 0d;
         if (seconds > 0 && _previousCpu.Count > 0)
         {
-            var deltaSeconds = next.Sum(item => Math.Max(0, (item.Value - (_previousCpu.TryGetValue(item.Key, out var old) ? old : item.Value)).TotalSeconds));
-            cpuPercent = Math.Clamp(deltaSeconds / (seconds * Environment.ProcessorCount) * 100, 0, 100);
+            var deltaSeconds = 0d;
+            foreach (var (key, current) in _nextCpu)
+            {
+                if (_previousCpu.TryGetValue(key, out var old))
+                    deltaSeconds += Math.Max(0d, (current - old).TotalSeconds);
+            }
+            cpuPercent = Math.Clamp(deltaSeconds / (seconds * Environment.ProcessorCount) * 100d, 0d, 100d);
         }
-        _previousCpu = next;
+        (_previousCpu, _nextCpu) = (_nextCpu, _previousCpu);
         _previousTimestamp = now;
-        return new ServerResources(cpuPercent, workingSet / 1024d / 1024 / 1024, next.Count > 0);
+        return new ServerResources(cpuPercent, workingSet / 1024d / 1024d / 1024d, _previousCpu.Count > 0);
     }
 
-    private static HashSet<int> GetDescendants(int root)
+    private HashSet<int> CollectDescendants(int root)
     {
-        var processMap = new Dictionary<int, int>();
+        _children.Clear();
+        _descendants.Clear();
+        _bfs.Clear();
+
         var snapshot = CreateToolhelp32Snapshot(2, 0);
-        if (snapshot == new nint(-1)) return new HashSet<int> { root };
+        if (snapshot == new nint(-1))
+        {
+            _descendants.Add(root);
+            return _descendants;
+        }
         try
         {
             var entry = new ProcessEntry32 { Size = (uint)Marshal.SizeOf<ProcessEntry32>() };
             if (Process32First(snapshot, ref entry))
             {
-                do { processMap[(int)entry.ProcessId] = (int)entry.ParentProcessId; }
+                do
+                {
+                    var parent = (int)entry.ParentProcessId;
+                    var pid = (int)entry.ProcessId;
+                    if (!_children.TryGetValue(parent, out var list))
+                    {
+                        list = new List<int>(2);
+                        _children[parent] = list;
+                    }
+                    list.Add(pid);
+                }
                 while (Process32Next(snapshot, ref entry));
             }
         }
         finally { CloseHandle(snapshot); }
-        var result = new HashSet<int> { root };
-        var changed = true;
-        while (changed)
+
+        _descendants.Add(root);
+        _bfs.Enqueue(root);
+        while (_bfs.Count > 0)
         {
-            changed = false;
-            foreach (var (pid, parent) in processMap)
-                if (!result.Contains(pid) && result.Contains(parent)) { result.Add(pid); changed = true; }
+            var current = _bfs.Dequeue();
+            if (!_children.TryGetValue(current, out var kids)) continue;
+            foreach (var kid in kids)
+            {
+                if (_descendants.Add(kid))
+                    _bfs.Enqueue(kid);
+            }
         }
-        return result;
+        return _descendants;
     }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]

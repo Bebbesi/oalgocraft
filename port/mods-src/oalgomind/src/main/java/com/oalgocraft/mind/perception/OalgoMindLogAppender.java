@@ -61,7 +61,6 @@ public final class OalgoMindLogAppender extends AbstractAppender {
     private static final Pattern THREAD_ID_PATTERN = Pattern.compile("Thread\\[#\\d+,");
     private static final Pattern HEX_PATTERN = Pattern.compile("(?:0x|@)[0-9a-fA-F]{4,}\\b");
     private static final Pattern DIGITS_PATTERN = Pattern.compile("-?\\d+(?:\\.\\d+)?");
-    private static final Pattern WS_PATTERN = Pattern.compile("\\s+");
 
     private static final ThreadLocal<Boolean> IN_APPEND = new ThreadLocal<>();
     private static volatile OalgoMindLogAppender instance;
@@ -179,9 +178,20 @@ public final class OalgoMindLogAppender extends AbstractAppender {
      * and {@code logs.clear}.
      */
     public static synchronized OalgoMindLogAppender install() {
+        return install(DEFAULT_CAPACITY);
+    }
+
+    public static synchronized OalgoMindLogAppender install(int capacity) {
         OalgoMindLogAppender current = instance;
-        if (current == null) {
-            current = new OalgoMindLogAppender();
+        if (current == null || (capacity > 0 && current.capacity != capacity)) {
+            if (current != null) {
+                current.detach();
+                current.clear();
+            }
+            current = new OalgoMindLogAppender(
+                    capacity > 0 ? capacity : DEFAULT_CAPACITY,
+                    Boolean.getBoolean("oalgomind.logs.debug"),
+                    DEFAULT_DEDUPE_WINDOW_MS);
             instance = current;
         }
         current.register();
@@ -190,12 +200,13 @@ public final class OalgoMindLogAppender extends AbstractAppender {
     }
 
     /**
-     * Detaches and stops the singleton appender if installed.
+     * Detaches, stops, and clears the singleton appender if installed.
      */
     public static synchronized void uninstall() {
         OalgoMindLogAppender current = instance;
         if (current != null) {
             current.detach();
+            current.clear();
         }
     }
 
@@ -393,7 +404,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
             String stacktrace
     ) {
         String noiseTag = classifyNoiseTag(loggerName, threadName, levelName, message, stacktrace);
-        String signature = normalizeSignature(levelName, intLevel, loggerName, message);
+        String signature = dedupeWindowMs > 0L ? normalizeSignature(levelName, intLevel, loggerName, message) : null;
         List<LogEntry> toPublish = new ArrayList<>(2);
         LogEntry result;
 
@@ -404,14 +415,14 @@ public final class OalgoMindLogAppender extends AbstractAppender {
                 countsByNoiseTag.merge(noiseTag, 1L, Long::sum);
             }
 
-            if (rawBuffer.size() >= rawCapacity) {
-                rawBuffer.pollFirst();
-            }
-            rawBuffer.addLast(new LogEntry(
-                    rawSeqGen.incrementAndGet(), ts, levelName, intLevel, loggerName, threadName, message, stacktrace, noiseTag, 0
-            ));
-
             if (dedupeWindowMs > 0L) {
+                if (rawBuffer.size() >= rawCapacity) {
+                    rawBuffer.pollFirst();
+                }
+                rawBuffer.addLast(new LogEntry(
+                        rawSeqGen.incrementAndGet(), ts, levelName, intLevel, loggerName, threadName, message, stacktrace, noiseTag, 0
+                ));
+
                 // Flush the previous active burst summary when a brand-new signature arrives
                 // (consecutive A,A,A,B emits [x2 suppressed] right before B), while letting
                 // already-active alternating bursts (A,B,A,B,A,B) batch until window expiry/flush.
@@ -448,6 +459,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
                 }
             } else {
                 LogEntry entry = appendEntryLocked(ts, levelName, intLevel, loggerName, threadName, message, stacktrace, noiseTag, 0);
+                rawSeqGen.set(entry.seq());
                 toPublish.add(entry);
                 result = entry;
             }
@@ -576,11 +588,22 @@ public final class OalgoMindLogAppender extends AbstractAppender {
             return;
         }
         MindContext ctx = MindContext.get();
+        if (!ctx.hasEventSink()) {
+            return;
+        }
+        com.oalgocraft.mind.bridge.EventBusStream bus = ctx.events() instanceof com.oalgocraft.mind.bridge.EventBusStream e ? e : null;
         for (LogEntry entry : entries) {
             JsonObject payload = entry.toJson();
-            ctx.publish("log", entry.level(), payload);
-            if (entry.levelInt() <= Level.ERROR.intLevel()) {
-                ctx.publish("error", entry.level(), payload);
+            if (bus != null) {
+                bus.publishOwned("log", entry.level(), payload);
+                if (entry.levelInt() <= Level.ERROR.intLevel()) {
+                    bus.publishOwned("error", entry.level(), payload.deepCopy());
+                }
+            } else {
+                ctx.publish("log", entry.level(), payload);
+                if (entry.levelInt() <= Level.ERROR.intLevel()) {
+                    ctx.publish("error", entry.level(), payload);
+                }
             }
         }
     }
@@ -632,39 +655,43 @@ public final class OalgoMindLogAppender extends AbstractAppender {
         String loggerNeedle = normalizeLower(loggerFilter);
 
         List<LogEntry> flushed = new ArrayList<>();
-        List<LogEntry> matches = new ArrayList<>();
+        List<LogEntry> snapshot;
         long currentLastSeq;
         long now = System.currentTimeMillis();
         synchronized (lock) {
             flushExpiredBurstsLocked(now, flushed, null);
-            currentLastSeq = dedupe ? seqGen.get() : rawSeqGen.get();
-            Deque<LogEntry> source = dedupe ? buffer : rawBuffer;
-            for (LogEntry entry : source) {
-                if (since > 0L && entry.seq() <= since) {
-                    continue;
-                }
-                if (!includeNoise && entry.noiseTag() != null && !entry.noiseTag().isEmpty()) {
-                    continue;
-                }
-                if (minLevel != null) {
-                    if (exactLevel) {
-                        if (entry.levelInt() != minLevel.intLevel()) {
-                            continue;
-                        }
-                    } else if (entry.levelInt() > minLevel.intLevel()) {
-                        continue;
-                    }
-                }
-                if (loggerNeedle != null && !entry.logger().toLowerCase(Locale.ROOT).contains(loggerNeedle)) {
-                    continue;
-                }
-                if (needle != null && !matchesSearch(entry, needle)) {
-                    continue;
-                }
-                matches.add(entry);
-            }
+            boolean useRaw = !dedupe && dedupeWindowMs > 0L;
+            currentLastSeq = useRaw ? rawSeqGen.get() : seqGen.get();
+            Deque<LogEntry> source = useRaw ? rawBuffer : buffer;
+            snapshot = new ArrayList<>(source);
         }
         publishEntries(flushed);
+
+        List<LogEntry> matches = new ArrayList<>(Math.min(snapshot.size(), clampedLimit));
+        for (LogEntry entry : snapshot) {
+            if (since > 0L && entry.seq() <= since) {
+                continue;
+            }
+            if (!includeNoise && entry.noiseTag() != null && !entry.noiseTag().isEmpty()) {
+                continue;
+            }
+            if (minLevel != null) {
+                if (exactLevel) {
+                    if (entry.levelInt() != minLevel.intLevel()) {
+                        continue;
+                    }
+                } else if (entry.levelInt() > minLevel.intLevel()) {
+                    continue;
+                }
+            }
+            if (loggerNeedle != null && !entry.logger().toLowerCase(Locale.ROOT).contains(loggerNeedle)) {
+                continue;
+            }
+            if (needle != null && !matchesSearch(entry, needle)) {
+                continue;
+            }
+            matches.add(entry);
+        }
 
         boolean hasMore = false;
         List<LogEntry> page;
@@ -730,6 +757,7 @@ public final class OalgoMindLogAppender extends AbstractAppender {
         LogEntry latestRealErr;
         long now = System.currentTimeMillis();
 
+        List<LogEntry> snapshot;
         synchronized (lock) {
             flushExpiredBurstsLocked(now, flushed, null);
             size = buffer.size();
@@ -745,12 +773,13 @@ public final class OalgoMindLogAppender extends AbstractAppender {
             if (!buffer.isEmpty()) {
                 oldestSeq = buffer.peekFirst().seq();
             }
-            for (LogEntry e : buffer) {
-                byLevel.merge(e.level(), 1, Integer::sum);
-                byLogger.merge(e.logger(), 1, Integer::sum);
-            }
+            snapshot = new ArrayList<>(buffer);
         }
         publishEntries(flushed);
+        for (LogEntry e : snapshot) {
+            byLevel.merge(e.level(), 1, Integer::sum);
+            byLogger.merge(e.logger(), 1, Integer::sum);
+        }
 
         JsonObject levelObj = new JsonObject();
         for (Map.Entry<String, Integer> en : byLevel.entrySet()) {
@@ -939,8 +968,10 @@ public final class OalgoMindLogAppender extends AbstractAppender {
      * cleanly. For INFO/DEBUG, digits are preserved so distinct numbered entries remain separate.
      */
     public static String normalizeSignature(String levelName, int intLevel, String loggerName, String message) {
-        String base = safeString(message, "").replace('\r', ' ').replace('\n', ' ');
+        String raw = safeString(message, "");
+        String base;
         if (intLevel <= Level.WARN.intLevel()) {
+            base = raw.replace('\r', ' ').replace('\n', ' ');
             base = TS_ISO_PATTERN.matcher(base).replaceAll("<ts>");
             base = TS_TIME_PATTERN.matcher(base).replaceAll("<ts>");
             base = UUID_PATTERN.matcher(base).replaceAll("<uuid>");
@@ -949,14 +980,35 @@ public final class OalgoMindLogAppender extends AbstractAppender {
             base = THREAD_ID_PATTERN.matcher(base).replaceAll("Thread[#N,");
             base = HEX_PATTERN.matcher(base).replaceAll("<hex>");
             base = DIGITS_PATTERN.matcher(base).replaceAll("#");
-        }
-        base = WS_PATTERN.matcher(base).replaceAll(" ").trim().toLowerCase(Locale.ROOT);
-        if (base.length() > 180) {
-            base = base.substring(0, 180);
+            base = collapseAndLower(base, 180);
+        } else {
+            base = collapseAndLower(raw, 180);
         }
         return safeString(levelName, "INFO").toUpperCase(Locale.ROOT)
                 + "|" + safeString(loggerName, "root").toLowerCase(Locale.ROOT)
                 + "|" + base;
+    }
+
+    private static String collapseAndLower(String input, int maxLen) {
+        int len = input.length();
+        StringBuilder sb = new StringBuilder(Math.min(len, maxLen));
+        boolean pendingSpace = false;
+        for (int i = 0; i < len && sb.length() < maxLen; i++) {
+            char c = input.charAt(i);
+            if (Character.isWhitespace(c)) {
+                pendingSpace = !sb.isEmpty();
+            } else {
+                if (pendingSpace) {
+                    sb.append(' ');
+                    pendingSpace = false;
+                    if (sb.length() >= maxLen) {
+                        break;
+                    }
+                }
+                sb.append(Character.toLowerCase(c));
+            }
+        }
+        return sb.toString();
     }
 
     /**

@@ -54,6 +54,160 @@ public final class AgeRules {
     private record TagRule(String tag, int age) {
     }
 
+    private record TagRuleIndex(int order, int age) {
+    }
+
+    private enum GlobKind {
+        EXACT,
+        FULL_PREFIX,
+        PATH_PREFIX,
+        PATH_SUFFIX,
+        FULL_SUFFIX,
+        PATH_CONTAINS,
+        GENERIC
+    }
+
+    private record CompiledGlob(int order, int age, String rawGlob, GlobKind kind, String needle) {
+        static CompiledGlob compile(int order, int age, String rawGlob, boolean concreteNamespace, int colon) {
+            if (rawGlob.indexOf('?') >= 0) {
+                return new CompiledGlob(order, age, rawGlob, GlobKind.GENERIC, rawGlob);
+            }
+            int firstStar = rawGlob.indexOf('*');
+            if (firstStar < 0) {
+                return new CompiledGlob(order, age, rawGlob, GlobKind.EXACT, rawGlob);
+            }
+            if (concreteNamespace && colon > 0 && colon + 1 <= rawGlob.length()) {
+                String pathPart = rawGlob.substring(colon + 1);
+                int pStar = pathPart.indexOf('*');
+                if (pStar < 0) {
+                    return new CompiledGlob(order, age, rawGlob, GlobKind.EXACT, rawGlob);
+                }
+                int pLastStar = pathPart.lastIndexOf('*');
+                if (pStar == pLastStar) {
+                    if (pStar == pathPart.length() - 1) {
+                        return new CompiledGlob(order, age, rawGlob, GlobKind.PATH_PREFIX, pathPart.substring(0, pStar));
+                    }
+                    if (pStar == 0) {
+                        return new CompiledGlob(order, age, rawGlob, GlobKind.PATH_SUFFIX, pathPart.substring(1));
+                    }
+                } else if (pStar == 0 && pLastStar == pathPart.length() - 1
+                        && pathPart.indexOf('*', 1) == pLastStar) {
+                    return new CompiledGlob(order, age, rawGlob, GlobKind.PATH_CONTAINS, pathPart.substring(1, pLastStar));
+                }
+                return new CompiledGlob(order, age, rawGlob, GlobKind.GENERIC, rawGlob);
+            }
+            // Wildcard namespace (e.g. "*:creative_*", "*:*_creative", "*:*_mid_*")
+            if (rawGlob.startsWith("*:")) {
+                String pathPart = rawGlob.substring(2);
+                int pStar = pathPart.indexOf('*');
+                if (pStar < 0) {
+                    return new CompiledGlob(order, age, rawGlob, GlobKind.FULL_SUFFIX, ":" + pathPart);
+                }
+                int pLastStar = pathPart.lastIndexOf('*');
+                if (pStar == pLastStar) {
+                    if (pStar == pathPart.length() - 1) {
+                        return new CompiledGlob(order, age, rawGlob, GlobKind.PATH_PREFIX, pathPart.substring(0, pStar));
+                    }
+                    if (pStar == 0) {
+                        return new CompiledGlob(order, age, rawGlob, GlobKind.PATH_SUFFIX, pathPart.substring(1));
+                    }
+                } else if (pStar == 0 && pLastStar == pathPart.length() - 1
+                        && pathPart.indexOf('*', 1) == pLastStar) {
+                    return new CompiledGlob(order, age, rawGlob, GlobKind.PATH_CONTAINS, pathPart.substring(1, pLastStar));
+                }
+            }
+            if (firstStar == rawGlob.length() - 1) {
+                return new CompiledGlob(order, age, rawGlob, GlobKind.FULL_PREFIX, rawGlob.substring(0, firstStar));
+            }
+            if (firstStar == 0 && rawGlob.lastIndexOf('*') == 0) {
+                return new CompiledGlob(order, age, rawGlob, GlobKind.FULL_SUFFIX, rawGlob.substring(1));
+            }
+            return new CompiledGlob(order, age, rawGlob, GlobKind.GENERIC, rawGlob);
+        }
+
+        boolean matches(String fullId, String path) {
+            return switch (kind) {
+                case EXACT -> fullId.equals(needle);
+                case FULL_PREFIX -> fullId.startsWith(needle);
+                case PATH_PREFIX -> path.startsWith(needle);
+                case PATH_SUFFIX -> path.endsWith(needle);
+                case FULL_SUFFIX -> fullId.endsWith(needle);
+                case PATH_CONTAINS -> path.contains(needle);
+                case GENERIC -> globMatches(rawGlob, fullId);
+            };
+        }
+    }
+
+    private record PatternIndex(Map<String, CompiledGlob[]> byNamespace, CompiledGlob[] wildcardOnly) {
+        private static final CompiledGlob[] EMPTY = new CompiledGlob[0];
+
+        static PatternIndex build(List<GlobRule> rules) {
+            if (rules.isEmpty()) {
+                return new PatternIndex(Map.of(), EMPTY);
+            }
+            Map<String, List<CompiledGlob>> perNs = new HashMap<>();
+            List<CompiledGlob> wildcards = new ArrayList<>();
+            for (int i = 0, n = rules.size(); i < n; i++) {
+                GlobRule rule = rules.get(i);
+                String g = rule.glob();
+                int colon = g.indexOf(':');
+                String concreteNs = null;
+                if (colon > 0) {
+                    String ns = g.substring(0, colon);
+                    if (ns.indexOf('*') < 0 && ns.indexOf('?') < 0) {
+                        concreteNs = ns;
+                    }
+                }
+                CompiledGlob compiled = CompiledGlob.compile(i, rule.age(), g, concreteNs != null, colon);
+                if (concreteNs != null) {
+                    perNs.computeIfAbsent(concreteNs, ignored -> new ArrayList<>()).add(compiled);
+                } else {
+                    wildcards.add(compiled);
+                }
+            }
+            CompiledGlob[] wildcardArr = wildcards.isEmpty() ? EMPTY : wildcards.toArray(CompiledGlob[]::new);
+            if (perNs.isEmpty()) {
+                return new PatternIndex(Map.of(), wildcardArr);
+            }
+            Map<String, CompiledGlob[]> merged = HashMap.newHashMap(perNs.size());
+            for (Map.Entry<String, List<CompiledGlob>> entry : perNs.entrySet()) {
+                List<CompiledGlob> concrete = entry.getValue();
+                if (wildcardArr.length == 0) {
+                    merged.put(entry.getKey(), concrete.toArray(CompiledGlob[]::new));
+                } else {
+                    CompiledGlob[] combined = new CompiledGlob[concrete.size() + wildcardArr.length];
+                    int ci = 0, wi = 0, out = 0;
+                    while (ci < concrete.size() && wi < wildcardArr.length) {
+                        CompiledGlob c = concrete.get(ci);
+                        CompiledGlob w = wildcardArr[wi];
+                        if (c.order() < w.order()) {
+                            combined[out++] = c;
+                            ci++;
+                        } else {
+                            combined[out++] = w;
+                            wi++;
+                        }
+                    }
+                    while (ci < concrete.size()) combined[out++] = concrete.get(ci++);
+                    while (wi < wildcardArr.length) combined[out++] = wildcardArr[wi++];
+                    merged.put(entry.getKey(), combined);
+                }
+            }
+            return new PatternIndex(Map.copyOf(merged), wildcardArr);
+        }
+
+        CompiledGlob firstMatch(String fullId, String namespace, String path) {
+            CompiledGlob[] candidates = byNamespace.isEmpty() ? wildcardOnly : byNamespace.getOrDefault(namespace, wildcardOnly);
+            for (int i = 0, n = candidates.length; i < n; i++) {
+                CompiledGlob g = candidates[i];
+                if (g.matches(fullId, path)) {
+                    return g;
+                }
+            }
+            return null;
+        }
+    }
+
     public static final int DEFAULT_MAX_AGE = 16;
     private static final String[] DEFAULT_KEYS = {"primitive", "stone", "copper", "bronze", "iron", "medieval",
             "renaissance", "industrial", "electrical", "atomic", "futuristic", "cosmic", "divine", "dimensional",
@@ -66,9 +220,12 @@ public final class AgeRules {
     private final boolean exemptCreative;
     private final Set<String> exemptIds;
     private final List<GlobRule> exemptGlobs;
+    private final PatternIndex exemptPatternIndex;
     private final Map<String, Integer> items;
     private final List<GlobRule> patterns;
+    private final PatternIndex patternIndex;
     private final List<TagRule> tags;
+    private final Map<String, TagRuleIndex> tagIndexById;
     private final Map<String, Integer> namespaces;
     private final Map<String, Integer> dimensions;
     private final boolean gateNaturalMonsterSpawns;
@@ -81,7 +238,7 @@ public final class AgeRules {
                      List<TagRule> tags, Map<String, Integer> namespaces, Map<String, Integer> dimensions,
                      boolean gateNaturalMonsterSpawns, StructureRules structures, List<String> warnings, String rawJson) {
         this.ages = List.copyOf(ages);
-        this.maxAge = ages.isEmpty() ? DEFAULT_MAX_AGE : ages.stream().mapToInt(AgeInfo::id).max().orElse(DEFAULT_MAX_AGE);
+        this.maxAge = maxAgeOf(this.ages);
         AgeInfo[] byId = new AgeInfo[this.maxAge + 1];
         for (AgeInfo a : this.ages) {
             int id = a.id();
@@ -94,9 +251,21 @@ public final class AgeRules {
         this.exemptCreative = exemptCreative;
         this.exemptIds = Set.copyOf(exemptIds);
         this.exemptGlobs = List.copyOf(exemptGlobs);
+        this.exemptPatternIndex = PatternIndex.build(this.exemptGlobs);
         this.items = Map.copyOf(items);
         this.patterns = List.copyOf(patterns);
+        this.patternIndex = PatternIndex.build(this.patterns);
         this.tags = List.copyOf(tags);
+        if (this.tags.isEmpty()) {
+            this.tagIndexById = Map.of();
+        } else {
+            Map<String, TagRuleIndex> tagIdx = HashMap.newHashMap(this.tags.size());
+            for (int i = 0, n = this.tags.size(); i < n; i++) {
+                TagRule tr = this.tags.get(i);
+                tagIdx.putIfAbsent(tr.tag(), new TagRuleIndex(i, tr.age()));
+            }
+            this.tagIndexById = Map.copyOf(tagIdx);
+        }
         this.namespaces = Map.copyOf(namespaces);
         this.dimensions = Map.copyOf(dimensions);
         this.gateNaturalMonsterSpawns = gateNaturalMonsterSpawns;
@@ -113,7 +282,25 @@ public final class AgeRules {
                 Map.of(), false, StructureRules.none(), List.of("ages.json missing or invalid - nothing is locked"), "{}");
     }
 
+    private static int maxAgeOf(List<AgeInfo> ages) {
+        if (ages.isEmpty()) {
+            return DEFAULT_MAX_AGE;
+        }
+        int max = Integer.MIN_VALUE;
+        for (int i = 0, n = ages.size(); i < n; i++) {
+            int id = ages.get(i).id();
+            if (id > max) {
+                max = id;
+            }
+        }
+        return max;
+    }
+
     public static AgeRules parse(String json) {
+        return parse(json, true);
+    }
+
+    public static AgeRules parse(String json, boolean retainRawJson) {
         JsonElement root;
         try {
             root = JsonParser.parseString(json);
@@ -142,7 +329,7 @@ public final class AgeRules {
             ages.sort((x, y) -> Integer.compare(x.id(), y.id()));
         }
         if (ages.isEmpty()) ages = defaultAges();
-        int max = ages.stream().mapToInt(AgeInfo::id).max().orElse(DEFAULT_MAX_AGE);
+        int max = maxAgeOf(ages);
 
         int fallback = clamp(intOr(o, "fallback_age", max), max, warnings, "fallback_age");
         boolean exemptCreative = !o.has("exempt_creative") || o.get("exempt_creative").getAsBoolean();
@@ -193,7 +380,7 @@ public final class AgeRules {
         StructureRules structures = StructureRules.parse(o.get("structures"), max, warnings);
 
         return new AgeRules(ages, fallback, exemptCreative, exemptIds, exemptGlobs, items, patterns, tags, namespaces,
-                dims, gateSpawns, structures, warnings, json);
+                dims, gateSpawns, structures, warnings, retainRawJson ? json : "");
     }
 
     /**
@@ -384,31 +571,81 @@ public final class AgeRules {
     private Resolution resolveInternal(String itemId, Collection<String> itemTags,
                                        Supplier<Collection<String>> itemTagsSupplier) {
         String id = normalizeId(itemId);
+        int colon = id.indexOf(':');
+        String ns = id.substring(0, colon);
+        String path = id.substring(colon + 1);
+        return resolveNormalized(id, ns, path, itemTags, itemTagsSupplier);
+    }
+
+    /**
+     * Resolves an already-normalized lowercase {@code namespace:path} identifier without calling
+     * {@link #normalizeId(String)} or slicing on {@code ':'}.
+     */
+    Resolution resolveNormalized(String id, String namespace, String path,
+                                 Collection<String> itemTags,
+                                 Supplier<Collection<String>> itemTagsSupplier) {
         if (exemptIds.contains(id)) return new Resolution(0, Source.EXEMPT, id);
-        for (GlobRule g : exemptGlobs) {
-            if (globMatches(g.glob(), id)) return new Resolution(0, Source.EXEMPT, g.glob());
-        }
+        CompiledGlob exemptMatch = exemptPatternIndex.firstMatch(id, namespace, path);
+        if (exemptMatch != null) return new Resolution(0, Source.EXEMPT, exemptMatch.rawGlob());
         Integer exact = items.get(id);
         if (exact != null) return new Resolution(exact, Source.ITEM, id);
-        for (GlobRule g : patterns) {
-            if (globMatches(g.glob(), id)) return new Resolution(g.age(), Source.PATTERN, g.glob());
-        }
+        CompiledGlob patternMatch = patternIndex.firstMatch(id, namespace, path);
+        if (patternMatch != null) return new Resolution(patternMatch.age(), Source.PATTERN, patternMatch.rawGlob());
         if (!tags.isEmpty()) {
             Collection<String> resolvedTags = itemTags != null
                     ? itemTags
                     : (itemTagsSupplier != null ? itemTagsSupplier.get() : null);
             if (resolvedTags != null && !resolvedTags.isEmpty()) {
-                Set<String> set = resolvedTags instanceof Set<String> s ? s : new HashSet<>(resolvedTags);
-                for (TagRule t : tags) {
-                    if (set.contains(t.tag())) return new Resolution(t.age(), Source.TAG, t.tag());
+                TagRuleIndex best = null;
+                for (String tag : resolvedTags) {
+                    TagRuleIndex info = tagIndexById.get(tag);
+                    if (info != null && (best == null || info.order() < best.order())) {
+                        best = info;
+                        if (info.order() == 0) break;
+                    }
+                }
+                if (best != null) {
+                    TagRule matched = tags.get(best.order());
+                    return new Resolution(matched.age(), Source.TAG, matched.tag());
                 }
             }
         }
-        int colon = id.indexOf(':');
-        String ns = id.substring(0, colon);
-        Integer nsAge = namespaces.get(ns);
-        if (nsAge != null) return new Resolution(nsAge, Source.NAMESPACE, ns);
+        Integer nsAge = namespaces.get(namespace);
+        if (nsAge != null) return new Resolution(nsAge, Source.NAMESPACE, namespace);
         return new Resolution(fallbackAge, Source.FALLBACK, null);
+    }
+
+    /**
+     * Zero-allocation resolution for callers that precomputed the first matching tag rule index
+     * (0-based into {@link #tagCount()}, or {@code -1} if no tag rule matches).
+     */
+    Resolution resolveNormalizedWithTagIndex(String id, String namespace, String path,
+                                             java.util.function.IntSupplier firstTagRuleIndexSupplier) {
+        if (exemptIds.contains(id)) return new Resolution(0, Source.EXEMPT, id);
+        CompiledGlob exemptMatch = exemptPatternIndex.firstMatch(id, namespace, path);
+        if (exemptMatch != null) return new Resolution(0, Source.EXEMPT, exemptMatch.rawGlob());
+        Integer exact = items.get(id);
+        if (exact != null) return new Resolution(exact, Source.ITEM, id);
+        CompiledGlob patternMatch = patternIndex.firstMatch(id, namespace, path);
+        if (patternMatch != null) return new Resolution(patternMatch.age(), Source.PATTERN, patternMatch.rawGlob());
+        if (!tags.isEmpty()) {
+            int tagIdx = firstTagRuleIndexSupplier.getAsInt();
+            if (tagIdx >= 0 && tagIdx < tags.size()) {
+                TagRule matched = tags.get(tagIdx);
+                return new Resolution(matched.age(), Source.TAG, matched.tag());
+            }
+        }
+        Integer nsAge = namespaces.get(namespace);
+        if (nsAge != null) return new Resolution(nsAge, Source.NAMESPACE, namespace);
+        return new Resolution(fallbackAge, Source.FALLBACK, null);
+    }
+
+    int tagRuleCount() {
+        return tags.size();
+    }
+
+    String tagRuleId(int index) {
+        return tags.get(index).tag();
     }
 
     /**

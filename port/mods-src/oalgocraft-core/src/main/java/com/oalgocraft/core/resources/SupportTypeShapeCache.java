@@ -259,8 +259,15 @@ public final class SupportTypeShapeCache {
         if (table != null) {
             return table;
         }
-        Entry[] fresh = new Entry[TABLE_SIZE];
-        tableRef = new SoftReference<>(fresh);
-        return fresh;
+        synchronized (SupportTypeShapeCache.class) {
+            ref = tableRef;
+            table = ref != null ? ref.get() : null;
+            if (table != null) {
+                return table;
+            }
+            Entry[] fresh = new Entry[TABLE_SIZE];
+            tableRef = new SoftReference<>(fresh);
+            return fresh;
+        }
     }
 }

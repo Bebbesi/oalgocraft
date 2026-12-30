@@ -38,7 +38,7 @@ internal static class AotCacheService
     internal const long MaxClasspathManifestBytes = 64L * 1024; // 64 KiB
     private const string EnableEnvVar = "OALGO_ENABLE_AOT";
     private const string DisableEnvVar = "OALGO_DISABLE_AOT";
-    private static readonly IReadOnlyList<string> ExplicitOffJvmArgs = new[] { "-XX:AOTMode=off" };
+    private static readonly IReadOnlyList<string> ExplicitOffJvmArgs = ["-XX:AOTMode=off"];
 
     internal static string GetCacheDirectory(string clientRoot) =>
         Path.Combine(clientRoot, "cache", "aot");
@@ -65,9 +65,8 @@ internal static class AotCacheService
             }
 
             // Never combine JFR (-XX:StartFlightRecording) with -XX:AOTCacheOutput= (JDK 26 G1PauseRemark crash),
-            // never override explicit user AOT/CDS flags, and never run AOT training when a classpath jar has
-            // an oversized META-INF/MANIFEST.MF (HotSpot JDK 25/26 AOTMode=record bootstrap hang).
-            if (hasConflictingFlags || HasOversizedClasspathManifest(jvmArgsSnapshot))
+            // and never override explicit user AOT/CDS flags.
+            if (hasConflictingFlags)
                 return AotPlan.Disabled;
 
             var cacheDir = GetCacheDirectory(clientRoot);
@@ -85,21 +84,25 @@ internal static class AotCacheService
                     null,
                     stampPath,
                     fingerprint,
-                    new[]
-                    {
+                    [
                         "-XX:+UnlockDiagnosticVMOptions",
                         "-XX:-AOTReplayTraining",
                         "-XX:AOTMode=auto",
                         $"-XX:AOTCache={cachePath}"
-                    });
+                    ]);
             }
 
-            // Stale or missing cache: remove stale artifacts and train cleanly if disk space permits.
+            // Stale or missing cache: remove stale artifacts and check manifest/disk safety before training.
             TryDeleteFile(cachePath);
             TryDeleteFile(stampPath);
 
-            if (!HasEnoughFreeSpace(cacheDir, MinFreeBytesForTraining))
-                return AotPlan.Disabled;
+            // Never run AOT training when a classpath jar has an oversized META-INF/MANIFEST.MF
+            // (HotSpot JDK 25/26 AOTMode=record bootstrap hang); emit explicit -XX:AOTMode=off fallback.
+            if (HasOversizedClasspathManifest(jvmArgsSnapshot) ||
+                !HasEnoughFreeSpace(cacheDir, MinFreeBytesForTraining))
+            {
+                return new AotPlan(AotAction.Disabled, null, null, null, null, ExplicitOffJvmArgs);
+            }
 
             var tempOutputPath = Path.Combine(cacheDir, $"client.aot.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp");
             return new AotPlan(
@@ -108,13 +111,12 @@ internal static class AotCacheService
                 tempOutputPath,
                 stampPath,
                 fingerprint,
-                new[]
-                {
+                [
                     "-XX:+UnlockDiagnosticVMOptions",
                     "-XX:-AOTRecordTraining",
                     "-XX:-AOTReplayTraining",
                     $"-XX:AOTCacheOutput={tempOutputPath}"
-                });
+                ]);
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -133,20 +135,27 @@ internal static class AotCacheService
             return false;
         }
 
+        string? stampTmp = null;
         try
         {
-            if (exitCode == 0 && File.Exists(plan.TempOutputPath) &&
-                new FileInfo(plan.TempOutputPath).Length >= MinValidCacheBytes)
+            var tempInfo = new FileInfo(plan.TempOutputPath);
+            if (exitCode == 0 && tempInfo.Exists && tempInfo.Length >= MinValidCacheBytes)
             {
                 File.Move(plan.TempOutputPath, plan.CachePath, overwrite: true);
-                var stampTmp = plan.StampPath + ".tmp";
+                stampTmp = $"{plan.StampPath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
                 File.WriteAllText(stampTmp, plan.Fingerprint, new UTF8Encoding(false));
                 File.Move(stampTmp, plan.StampPath, overwrite: true);
+                stampTmp = null;
                 return true;
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
+        }
+        finally
+        {
+            if (stampTmp is not null)
+                TryDeleteFile(stampTmp);
         }
 
         TryDeleteFile(plan.TempOutputPath);
@@ -161,9 +170,21 @@ internal static class AotCacheService
             return;
         foreach (var tmp in Directory.EnumerateFiles(cacheDir, "client.aot.*.tmp*"))
             TryDeleteFile(tmp);
+        foreach (var tmp in Directory.EnumerateFiles(cacheDir, "client.aot.stamp*.tmp"))
+            TryDeleteFile(tmp);
     }
 
     internal static bool HasOversizedClasspathManifest(IReadOnlyList<string> jvmArgs)
+    {
+        foreach (var entryPath in EnumerateClasspathJars(jvmArgs))
+        {
+            if (JarHasOversizedManifest(entryPath, MaxClasspathManifestBytes))
+                return true;
+        }
+        return false;
+    }
+
+    private static IEnumerable<string> EnumerateClasspathJars(IReadOnlyList<string> jvmArgs)
     {
         for (var i = 0; i < jvmArgs.Count; i++)
         {
@@ -190,14 +211,10 @@ internal static class AotCacheService
             foreach (var rawEntry in classpathValue.Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
             {
                 var entryPath = rawEntry.Trim().Trim('"');
-                if (!entryPath.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) || !File.Exists(entryPath))
-                    continue;
-                if (JarHasOversizedManifest(entryPath, MaxClasspathManifestBytes))
-                    return true;
+                if (entryPath.EndsWith(".jar", StringComparison.OrdinalIgnoreCase) && File.Exists(entryPath))
+                    yield return entryPath;
             }
         }
-
-        return false;
     }
 
     private static bool JarHasOversizedManifest(string jarPath, long maxBytes)
@@ -225,7 +242,10 @@ internal static class AotCacheService
             if (arg.StartsWith("-XX:StartFlightRecording", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:+FlightRecorder", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:AOT", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-XX:+AOT", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-XX:-AOT", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:SharedArchiveFile", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-XX:+AutoCreateSharedArchive", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:ArchiveClassesAtExit", StringComparison.OrdinalIgnoreCase))
             {
                 return true;
@@ -250,13 +270,24 @@ internal static class AotCacheService
         foreach (var arg in jvmArgsSnapshot)
             sb.Append("jvm=").Append(arg).Append('\n');
 
+        foreach (var cpJar in EnumerateClasspathJars(jvmArgsSnapshot)
+                     .OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+        {
+            var info = new FileInfo(cpJar);
+            if (!info.Exists)
+                continue;
+            sb.Append("cp=").Append(info.Name)
+              .Append('|').Append(info.Length)
+              .Append('|').Append(info.LastWriteTimeUtc.Ticks)
+              .Append('\n');
+        }
+
         var modsDir = Path.Combine(gameDirectory, "mods");
         if (Directory.Exists(modsDir))
         {
-            foreach (var jar in Directory.EnumerateFiles(modsDir, "*.jar")
-                         .OrderBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase))
+            foreach (var info in new DirectoryInfo(modsDir).EnumerateFiles("*.jar")
+                         .OrderBy(f => f.Name, StringComparer.OrdinalIgnoreCase))
             {
-                var info = new FileInfo(jar);
                 sb.Append("mod=").Append(info.Name)
                   .Append('|').Append(info.Length)
                   .Append('|').Append(info.LastWriteTimeUtc.Ticks)
@@ -284,9 +315,8 @@ internal static class AotCacheService
 
     private static bool IsCacheValid(string cachePath, string stampPath, string expectedFingerprint)
     {
-        if (!File.Exists(cachePath) || !File.Exists(stampPath))
-            return false;
-        if (new FileInfo(cachePath).Length < MinValidCacheBytes)
+        var cacheInfo = new FileInfo(cachePath);
+        if (!cacheInfo.Exists || cacheInfo.Length < MinValidCacheBytes || !File.Exists(stampPath))
             return false;
         var actual = File.ReadAllText(stampPath, Encoding.UTF8).Trim();
         return string.Equals(actual, expectedFingerprint, StringComparison.OrdinalIgnoreCase);

@@ -43,7 +43,7 @@ internal sealed class PlayerActionsDialog : Form
         MinimizeBox = false;
         BackColor = OalgoTheme.Bg;
         ForeColor = OalgoTheme.Ink;
-        Font = new Font("Segoe UI", 9.5f, FontStyle.Regular, GraphicsUnit.Point);
+        Font = OalgoFonts.Get("Segoe UI", 9.5f, FontStyle.Regular, GraphicsUnit.Point);
         if (OalgoBackdrop.GetIcon() is { } icon) Icon = icon;
 
         var root = new TableLayoutPanel
@@ -70,7 +70,7 @@ internal sealed class PlayerActionsDialog : Form
         header.Paint += (_, e) =>
         {
             PingSignalRenderer.Draw(e.Graphics, header.ClientSize.Width - 118, 22, 26, 20, player.PingMs);
-            using var pingFont = new Font("Segoe UI", 9.5f, FontStyle.Bold);
+            var pingFont = OalgoFonts.Get("Segoe UI", 9.5f, FontStyle.Bold);
             TextRenderer.DrawText(
                 e.Graphics,
                 pingText,
@@ -85,7 +85,7 @@ internal sealed class PlayerActionsDialog : Form
             AutoSize = true,
             BackColor = Color.Transparent,
             ForeColor = OalgoTheme.Ink,
-            Font = new Font("Segoe UI", 13.5f, FontStyle.Bold),
+            Font = OalgoFonts.Get("Segoe UI", 13.5f, FontStyle.Bold),
             Location = new Point(18, 12)
         };
         var subLbl = new Label
@@ -97,7 +97,7 @@ internal sealed class PlayerActionsDialog : Form
             AutoEllipsis = true,
             BackColor = Color.Transparent,
             ForeColor = OalgoTheme.Ink2,
-            Font = new Font("Segoe UI", 8.75f),
+            Font = OalgoFonts.Get("Segoe UI", 8.75f),
             Location = new Point(18, 42)
         };
         header.Controls.Add(nameLbl);
@@ -129,7 +129,7 @@ internal sealed class PlayerActionsDialog : Form
             BackColor = OalgoTheme.Slot,
             ForeColor = OalgoTheme.Ink,
             BorderStyle = BorderStyle.FixedSingle,
-            Font = new Font("Segoe UI", 9.5f)
+            Font = OalgoFonts.Get("Segoe UI", 9.5f)
         };
         reasonRow.Controls.Add(_reasonBox, 1, 0);
         modSection.Controls.Add(reasonRow);
@@ -177,7 +177,7 @@ internal sealed class PlayerActionsDialog : Form
             BackColor = OalgoTheme.Slot,
             ForeColor = OalgoTheme.Ink,
             BorderStyle = BorderStyle.FixedSingle,
-            Font = new Font("Segoe UI", 9.5f),
+            Font = OalgoFonts.Get("Segoe UI", 9.5f),
             PlaceholderText = "Message to whisper, or command (use {player} placeholder)...",
             Margin = new Padding(0, 0, 0, 6)
         };
@@ -254,7 +254,7 @@ internal sealed class PlayerActionsDialog : Form
             UseMnemonic = false,
             BackColor = Color.Transparent,
             ForeColor = OalgoTheme.Tag,
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+            Font = OalgoFonts.Get("Segoe UI", 9f, FontStyle.Bold),
             Location = new Point(14, 9)
         };
         card.Controls.Add(lbl);
@@ -313,7 +313,7 @@ internal sealed class PlayerActionsDialog : Form
             BorderColor = isGood ? OalgoTheme.Good : isDanger ? OalgoTheme.Danger : isWarn ? OalgoTheme.Warning : isAccent ? OalgoTheme.EdgeHi : OalgoTheme.Edge,
             HoverBorderColor = OalgoTheme.EdgeHi,
             TextColor = OalgoTheme.Ink,
-            Font = new Font("Segoe UI", 9f, FontStyle.Bold),
+            Font = OalgoFonts.Get("Segoe UI", 9f, FontStyle.Bold),
             Padding = new Padding(12, 0, 12, 0)
         };
         btn.Click += async (_, _) =>

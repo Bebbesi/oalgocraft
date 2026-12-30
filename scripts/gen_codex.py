@@ -42,7 +42,7 @@ REG = ROOT / "_build" / "registry"
 OUT = ROOT / "quests" / "codex"
 AGES_JSON = ROOT / "config" / "oalgocraft" / "ages.json"
 sys.path.insert(0, str(ROOT / "scripts"))
-from gen_quests import AGE_KEYS, AGE_TITLES, AGE_TITLES_IT  # noqa: E402
+from gen_quests import AGE_TITLES, AGE_TITLES_IT  # noqa: E402
 import structure_ages  # noqa: E402
 
 COLORS = ["light_blue", "light_gray", "white", "orange", "magenta", "yellow", "lime", "pink", "gray", "cyan",
@@ -942,33 +942,44 @@ def translate_station_it(station: str) -> str:
     return s
 
 
+_MOD_SUFFIX_RE = re.compile(r"(\s*\([^)]+\))$")
+_WORD_RE = re.compile(r"\b[A-Za-z]+\b")
+_IT_PHRASE_MAP = {eng.lower(): ita for eng, ita in IT_PHRASES}
+_IT_PHRASE_RE = re.compile(
+    r"\b(" + "|".join(re.escape(eng) for eng, _ in sorted(IT_PHRASES, key=lambda kv: -len(kv[0]))) + r")\b",
+    re.IGNORECASE,
+)
+
+
+def _repl_it_phrase(match: re.Match) -> str:
+    return _IT_PHRASE_MAP[match.group(0).lower()]
+
+
+def _repl_it_word(match: re.Match) -> str:
+    w = match.group(0)
+    ita = IT_WORDS.get(w.lower())
+    if not ita:
+        return w
+    if w.isupper():
+        return ita.upper()
+    if w[0].isupper():
+        return ita[0].upper() + ita[1:]
+    return ita.lower()
+
+
 def localize_noun_it(text: str, kind: str = "") -> str:
     """Apply clean Italian glossary translations to untranslated English nouns (preserving parenthetical mod tags)."""
     if not text:
         return text
     # Separate optional trailing " (ModName)" suffix so mod names stay untouched.
     suffix = ""
-    m = re.search(r"(\s*\([^)]+\))$", text)
+    m = _MOD_SUFFIX_RE.search(text)
     body = text
     if m:
         suffix = m.group(1)
         body = text[:m.start()]
-    out = body
-    for eng, ita in IT_PHRASES:
-        out = re.sub(rf"\b{re.escape(eng)}\b", ita, out, flags=re.IGNORECASE)
-
-    def _repl(match: re.Match) -> str:
-        w = match.group(0)
-        ita = IT_WORDS.get(w.lower())
-        if not ita:
-            return w
-        if w.isupper():
-            return ita.upper()
-        if w[0].isupper():
-            return ita[0].upper() + ita[1:]
-        return ita.lower()
-
-    out = re.sub(r"\b[A-Za-z]+\b", _repl, out)
+    out = _IT_PHRASE_RE.sub(_repl_it_phrase, body)
+    out = _WORD_RE.sub(_repl_it_word, out)
     return _safe_text(out + suffix)
 
 
@@ -1247,7 +1258,8 @@ def _select_diverse(pool: list[dict[str, Any]], cap: int) -> list[dict[str, Any]
         return sorted(pool, key=lambda q: (q["age"], q["ns"], q["key"]))
     # Always keep every boss in bestiary.
     pinned = [q for q in pool if q["kind"] == "bestiary" and q.get("boss")]
-    rest = [q for q in pool if q not in pinned]
+    pinned_keys = {q["key"] for q in pinned}
+    rest = [q for q in pool if q["key"] not in pinned_keys]
     if len(pinned) >= cap:
         return sorted(pinned[:cap], key=lambda q: (q["age"], q["ns"], q["key"]))
     budget = cap - len(pinned)
@@ -1586,6 +1598,8 @@ def validate(codex, d: Data):
                     errors.append(f"duplicate key {q['key']}")
                 keys[q["key"]] = (age, q)
     main_keys = {f"a{a:02d}_start" for a in range(1, 17)}
+    entity_ids = {e["entity"] for e in d.entities}
+    all_dim_biomes = set().union(*d.dim_biomes.values()) if d.dim_biomes else set()
     for key, (age, q) in keys.items():
         for t in q["tasks"]:
             if t["type"] == "item":
@@ -1593,9 +1607,9 @@ def validate(codex, d: Data):
                     errors.append(f"{key}: unknown item {t['item']}")
                 elif d.age.get(t["item"], 16) > age:
                     errors.append(f"{key}: item {t['item']} is Age {d.age.get(t['item'])} > {age}")
-            elif t["type"] == "kill" and t["entity"] not in idx.entities and t["entity"] not in {e["entity"] for e in d.entities}:
+            elif t["type"] == "kill" and t["entity"] not in idx.entities and t["entity"] not in entity_ids:
                 errors.append(f"{key}: unknown entity {t['entity']}")
-            elif t["type"] == "biome" and t["biome"] not in idx.biomes and not any(t["biome"] in b for b in d.dim_biomes.values()):
+            elif t["type"] == "biome" and t["biome"] not in idx.biomes and t["biome"] not in all_dim_biomes:
                 errors.append(f"{key}: unknown biome {t['biome']}")
             elif t["type"] == "structure" and t["structure"] not in known_struct:
                 errors.append(f"{key}: unknown structure {t['structure']}")
@@ -1635,11 +1649,18 @@ def validate(codex, d: Data):
 
 def write_codex(codex):
     OUT.mkdir(parents=True, exist_ok=True)
-    for old in OUT.glob("codex_*.json"):
-        old.unlink()
+    written: set[str] = set()
     for age, chapters in sorted(codex.items()):
-        (OUT / f"codex_{age:02d}.json").write_text(json.dumps({"age": age, "chapters": chapters}, indent=1,
-                                                              ensure_ascii=False) + "\n", encoding="utf-8")
+        name = f"codex_{age:02d}.json"
+        dest = OUT / name
+        tmp = OUT / f".{name}.tmp"
+        payload = json.dumps({"age": age, "chapters": chapters}, indent=1, ensure_ascii=False) + "\n"
+        tmp.write_text(payload, encoding="utf-8", newline="\n")
+        tmp.replace(dest)
+        written.add(name)
+    for old in OUT.glob("codex_*.json"):
+        if old.name not in written:
+            old.unlink()
 
 
 def reage_landmarks():
@@ -1763,17 +1784,26 @@ def _reage_over_age_items(codex: dict[int, list[dict[str, Any]]], ages_map: dict
                     t_age = min(16, ages_map[item_id])
                 target_age[k] = t_age
 
-    # Transitive closure: if quest B depends on quest A and A moved to a later Age, raise B too.
-    changed = True
-    while changed:
-        changed = False
-        for k, q in by_key.items():
-            if k in entry_keys:
-                continue
-            for dep in q.get("depends_on", []):
-                if dep in target_age and target_age[dep] > target_age[k]:
-                    target_age[k] = target_age[dep]
-                    changed = True
+    # Transitive closure (O(V+E)): if quest B depends on quest A and A moved to a later Age, raise B too.
+    dependents: dict[str, list[str]] = defaultdict(list)
+    for k, q in by_key.items():
+        if k in entry_keys:
+            continue
+        for dep in q.get("depends_on", []):
+            if dep in target_age:
+                dependents[dep].append(k)
+    queue = collections.deque(k for k in target_age if dependents.get(k))
+    in_queue = set(queue)
+    while queue:
+        dep = queue.popleft()
+        in_queue.discard(dep)
+        dep_age = target_age[dep]
+        for child in dependents[dep]:
+            if dep_age > target_age[child]:
+                target_age[child] = dep_age
+                if child not in in_queue and dependents.get(child):
+                    queue.append(child)
+                    in_queue.add(child)
 
     moved_keys = {k for k, a in target_age.items() if a > orig_age[k]}
     if not moved_keys:
@@ -1814,7 +1844,7 @@ def _reage_over_age_items(codex: dict[int, list[dict[str, Any]]], ages_map: dict
             keep_chapters.append(ch)
         codex[age] = keep_chapters
 
-    mod_names = mod_display_names()
+    mod_names: dict[str, str] | None = None
     for new_age, qs in sorted(relocated.items()):
         chapters = codex.setdefault(new_age, [])
         res_qs = [q for q in qs if q["kind"] == "resources"]
@@ -1855,6 +1885,8 @@ def _reage_over_age_items(codex: dict[int, list[dict[str, Any]]], ages_map: dict
                     _append_to_chapter(existing_ns, batch)
                 elif len(batch) >= OWN_CHAPTER_MIN:
                     lst = sorted(batch, key=lambda q: (q.get("depth", 0), q["key"]))
+                    if mod_names is None:
+                        mod_names = mod_display_names()
                     name = mod_names.get(ns, ns)
                     new_ch = {
                         "slug": f"w_{ns}_0",
@@ -2113,8 +2145,15 @@ def main():
         return reage_items()
     if "--unify" in sys.argv[1:]:
         return unify_codex()
-    if "--polish" in sys.argv[1:] or not (REG / "names_en_us.json").is_file():
+    if "--polish" in sys.argv[1:]:
         return polish_codex()
+    if not (REG / "names_en_us.json").is_file():
+        print(
+            f"missing {REG / 'names_en_us.json'} - run python scripts/lang_names.py to rebuild, "
+            "or pass --polish explicitly to polish quests/codex/*.json in-place",
+            file=sys.stderr,
+        )
+        return 1
     d = Data()
     quests = build(d)
     codex = organise(quests, d)

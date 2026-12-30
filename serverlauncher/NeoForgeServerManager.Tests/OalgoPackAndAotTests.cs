@@ -3,6 +3,7 @@ using Xunit;
 
 namespace NeoForgeServerManager.Tests;
 
+[Collection("EnvVars")]
 public sealed class OalgoPackAndAotTests : IDisposable
 {
     private readonly string _tempDir = Path.Combine(Path.GetTempPath(), "oalgo-srv-pack-" + Guid.NewGuid().ToString("N"));
@@ -111,5 +112,36 @@ public sealed class OalgoPackAndAotTests : IDisposable
         Assert.False(File.Exists(tmp));
         Assert.False(File.Exists(cfg));
         Assert.True(File.Exists(keep));
+    }
+
+    [Fact]
+    public void AotCacheService_OptInIgnoresExplicitAotModeOffAndStripsUtf8Bom()
+    {
+        var prevEnable = Environment.GetEnvironmentVariable("OALGO_ENABLE_AOT");
+        var prevDisable = Environment.GetEnvironmentVariable("OALGO_DISABLE_AOT");
+        try
+        {
+            Environment.SetEnvironmentVariable("OALGO_ENABLE_AOT", "1");
+            Environment.SetEnvironmentVariable("OALGO_DISABLE_AOT", null);
+            var argsFile = Path.Combine(_tempDir, "win_args.txt");
+            File.WriteAllText(argsFile, "");
+
+            // UTF-8 BOM + explicit -XX:AOTMode=off written by default profile must NOT block opt-in OALGO_ENABLE_AOT=1.
+            var jvmArgs = Path.Combine(_tempDir, "user_jvm_args.txt");
+            File.WriteAllText(jvmArgs, "\uFEFF-XX:+UseZGC\n-XX:AOTMode=off\n");
+            Assert.Equal("-XX:+UseZGC", AotCacheService.ReadActiveJvmArgs(jvmArgs)[0]);
+            Assert.False(AotCacheService.HasConflictingJvmFlags(new[] { "-XX:AOTMode=off" }, ignoreExplicitOff: true));
+            Assert.True(AotCacheService.HasConflictingJvmFlags(new[] { "-XX:AOTCache=foo.aot" }, ignoreExplicitOff: true));
+            Assert.True(AotCacheService.HasConflictingJvmFlags(new[] { "-XX:AOTMode=off" }, ignoreExplicitOff: false));
+
+            var plan = AotCacheService.Prepare(_tempDir, "java", argsFile, knownJavaMajor: 25);
+            Assert.Equal(ServerAotAction.TrainCache, plan.Action);
+            Assert.Contains(plan.JvmArgs, a => a.StartsWith("-XX:AOTCacheOutput=", StringComparison.Ordinal));
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("OALGO_ENABLE_AOT", prevEnable);
+            Environment.SetEnvironmentVariable("OALGO_DISABLE_AOT", prevDisable);
+        }
     }
 }

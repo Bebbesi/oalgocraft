@@ -206,21 +206,25 @@ public final class OalgoWorldgenPackFilter {
             return false;
         }
         try {
-            JsonElement rootEl = JsonParser.parseString(jsonText);
-            if (!rootEl.isJsonObject()) {
-                return false;
-            }
-            JsonObject root = rootEl.getAsJsonObject();
-            if ("create".equals(namespace) && (path.startsWith("loot_table/") || path.startsWith("recipe/"))) {
-                return referencesUnloadedOptionalMod(root, isModLoaded);
-            }
-            if ("createdeco".equals(namespace) && path.startsWith("recipe/")) {
-                return hasLegacyObjectIngredient(root);
-            }
-            return false;
+            return isLegacyOverrideElement(namespace, path, JsonParser.parseString(jsonText), isModLoaded);
         } catch (RuntimeException ignored) {
             return false;
         }
+    }
+
+    private static boolean isLegacyOverrideElement(
+            String namespace, String path, JsonElement rootEl, Predicate<String> isModLoaded) {
+        if (rootEl == null || !rootEl.isJsonObject()) {
+            return false;
+        }
+        JsonObject root = rootEl.getAsJsonObject();
+        if ("create".equals(namespace) && (path.startsWith("loot_table/") || path.startsWith("recipe/"))) {
+            return referencesUnloadedOptionalMod(root, isModLoaded);
+        }
+        if ("createdeco".equals(namespace) && path.startsWith("recipe/")) {
+            return hasLegacyObjectIngredient(root);
+        }
+        return false;
     }
 
     private static boolean referencesUnloadedOptionalMod(JsonElement element, Predicate<String> isModLoaded) {
@@ -376,14 +380,9 @@ public final class OalgoWorldgenPackFilter {
             }
             try (InputStream in = supplier.get();
                  InputStreamReader reader = new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                StringBuilder sb = new StringBuilder(512);
-                char[] buf = new char[1024];
-                int n;
-                while ((n = reader.read(buf)) >= 0) {
-                    sb.append(buf, 0, n);
-                }
-                return isLegacyOverrideJson(location.getNamespace(), location.getPath(), sb.toString(), isModLoaded);
-            } catch (IOException ignored) {
+                return isLegacyOverrideElement(
+                        location.getNamespace(), location.getPath(), JsonParser.parseReader(reader), isModLoaded);
+            } catch (IOException | RuntimeException ignored) {
                 return false;
             }
         }

@@ -6,6 +6,7 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Function;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.loading.FMLPaths;
@@ -54,11 +55,13 @@ public final class NourishedReadmeBridge {
             "SOURCE_CLASSIFICATIONS_README.md"
     );
 
+    private static final AtomicBoolean MATERIALIZED = new AtomicBoolean(false);
+
     private NourishedReadmeBridge() {
     }
 
     public static void materializeBundledReadmes() {
-        if (!isNourishedLoaded()) {
+        if (!isNourishedLoaded() || !MATERIALIZED.compareAndSet(false, true)) {
             return;
         }
         Path nourishedRoot = FMLPaths.CONFIGDIR.get().resolve("nourished");

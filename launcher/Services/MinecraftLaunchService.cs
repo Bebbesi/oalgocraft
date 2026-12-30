@@ -8,7 +8,7 @@ using OalgoCraft.Launcher.Models;
 
 namespace OalgoCraft.Launcher.Services;
 
-public sealed class MinecraftLaunchService
+public sealed partial class MinecraftLaunchService
 {
 
     // The player picks the collector in the launcher (LauncherSettings.GarbageCollector, G1 by default); GcFlags
@@ -37,21 +37,22 @@ public sealed class MinecraftLaunchService
     };
 
     // Generational ZGC, the only ZGC mode since Java 24 (so no -XX:+ZGenerational): pauses under a millisecond,
-    // deduplicates strings concurrently (-32% byte[]), and returns unused heap to Windows after 30 s (default 300 s).
+    // deduplicates strings concurrently (-32% byte[]), and uncommits idle heap using tiered delays (30/60/120 s)
+    // plus SoftMaxHeapSize=min(xmx-2, 16)G on >=16 GB heaps to leave headroom for OS/Vulkan.
     private static readonly string[] ZgcFlags =
     {
-        "-XX:+UseZGC", "-XX:ZUncommitDelay=30", "-XX:+UseStringDeduplication"
+        "-XX:+UseZGC", "-XX:ZAllocationSpikeTolerance=5", "-XX:+UseStringDeduplication"
     };
 
     // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
     // On MC 26.4 / Temurin 25, MaxHeapFreeRatio=60 trapped committed heap near ~5.0-6.5/12 GB right at IHOP=65,
     // causing continuous Concurrent Mark thrashing; MaxHeapFreeRatio=80 (20% Remark-shrunk occupancy) +
-    // MinHeapFreeRatio=30 keeps ample headroom below IHOP=65 (+ Adaptive IHOP) while 16 MB regions,
-    // StringDeduplication, -Xms2G and 60s periodic GC still return idle heap back to Windows.
+    // MinHeapFreeRatio=30 keeps ample headroom below IHOP=65 (+ Adaptive IHOP) while 8M/16M regions (tiered by heap),
+    // StringDeduplication, -Xms2G/-Xms4G and 60s periodic GC still return idle heap back to Windows.
     private static readonly string[] G1Flags =
     {
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
-        "-XX:G1NewSizePercent=15", "-XX:G1MaxNewSizePercent=40", "-XX:G1HeapRegionSize=16M", "-XX:G1ReservePercent=12",
+        "-XX:G1NewSizePercent=15", "-XX:G1MaxNewSizePercent=40", "-XX:G1ReservePercent=12",
         "-XX:G1HeapWastePercent=5", "-XX:G1MixedGCCountTarget=4",
         "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
         "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16",
@@ -132,7 +133,8 @@ public sealed class MinecraftLaunchService
     {
         if (!potatoMode)
         {
-            const int xmsCap = 2;
+            var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
+            var xmsCap = totalGb >= 24 ? 4 : 2;
             var xmsGb = Math.Min(xmsCap, Math.Max(1, configuredMemoryGb));
             return ($"-Xms{xmsGb}G", $"-Xmx{configuredMemoryGb}G");
         }
@@ -172,7 +174,7 @@ public sealed class MinecraftLaunchService
     /// concurrent threads, which causes allocation stalls).
     /// </summary>
     internal static IReadOnlyList<string> GcFlags(
-        GarbageCollector collector, long totalAvailableMemoryBytes, int processorCount)
+        GarbageCollector collector, long totalAvailableMemoryBytes, int processorCount, int configuredMemoryGb = 0)
     {
         var collectorFlags = collector switch
         {
@@ -184,8 +186,20 @@ public sealed class MinecraftLaunchService
         var metaspaceFlag = totalGb >= 16 ? "-XX:MetaspaceSize=1024m" : "-XX:MetaspaceSize=768m";
         var directMemoryFlag = totalGb >= 24 ? "-XX:MaxDirectMemorySize=4G" : "-XX:MaxDirectMemorySize=2G";
 
-        var flags = new List<string>(collectorFlags.Length + CommonGcFlags.Length + 6);
+        var flags = new List<string>(collectorFlags.Length + CommonGcFlags.Length + 10);
         flags.AddRange(collectorFlags);
+        if (collector == GarbageCollector.G1)
+        {
+            var useSmallRegions = configuredMemoryGb > 0 ? configuredMemoryGb <= 8 : totalGb <= 8;
+            flags.Add(useSmallRegions ? "-XX:G1HeapRegionSize=8M" : "-XX:G1HeapRegionSize=16M");
+        }
+        else if (collector == GarbageCollector.Zgc)
+        {
+            var uncommitDelaySeconds = totalGb >= 24 ? 120 : totalGb >= 16 ? 60 : 30;
+            flags.Add($"-XX:ZUncommitDelay={uncommitDelaySeconds}");
+            if (configuredMemoryGb >= 16)
+                flags.Add($"-XX:SoftMaxHeapSize={Math.Min(configuredMemoryGb - 2, 16)}G");
+        }
         flags.AddRange(CommonGcFlags);
         flags.Add(metaspaceFlag);
         flags.Add(directMemoryFlag);
@@ -197,6 +211,20 @@ public sealed class MinecraftLaunchService
                 flags.Add("-XX:ConcGCThreads=1");
             flags.Add("-XX:CICompilerCount=2");
             flags.Add(processorCount <= 4 ? "-Dmax.bg.threads=1" : "-Dmax.bg.threads=2");
+        }
+        else if (processorCount >= 16)
+        {
+            if (collector == GarbageCollector.G1)
+            {
+                flags.Add("-XX:ParallelGCThreads=12");
+                flags.Add("-XX:ConcGCThreads=3");
+                flags.Add("-XX:G1ConcRefinementThreads=6");
+            }
+            else
+            {
+                flags.Add("-XX:ConcGCThreads=4");
+            }
+            flags.Add("-XX:CICompilerCount=6");
         }
         return flags;
     }
@@ -211,6 +239,89 @@ public sealed class MinecraftLaunchService
 
     private readonly object _activeProcessLock = new();
     private Process? _activeProcess;
+    private readonly Dictionary<Process, LaunchExitState> _exitStates = new();
+
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Path, long Length, long MtimeTicks), int> JavaMajorCache = new();
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<(string Path, long Length, long MtimeTicks, string FlagsKey), bool> JavaFlagsCache = new();
+    private static readonly TimeSpan RuleRegexTimeout = TimeSpan.FromMilliseconds(100);
+
+    [GeneratedRegex(@"java\.specification\.version = (\d+)", RegexOptions.CultureInvariant)]
+    private static partial Regex JavaSpecVersionRegex();
+
+    private sealed class LaunchExitState(RotatingLogWriter logWriter, AotPlan aotPlan, Process process)
+    {
+        private readonly object _exitLock = new();
+        private readonly object _logLock = new();
+        private bool _finalized;
+        private int _capturedExitCode = -1;
+        private bool _processExited;
+        private bool _stdoutClosed;
+        private bool _stderrClosed;
+        private bool _logDisposed;
+
+        public void OnStdoutClosed()
+        {
+            lock (_logLock)
+                _stdoutClosed = true;
+            TryDisposeLogWriter();
+        }
+
+        public void OnStderrClosed()
+        {
+            lock (_logLock)
+                _stderrClosed = true;
+            TryDisposeLogWriter();
+        }
+
+        public int FinalizeExit(Action<Process> onFirstFinalize)
+        {
+            lock (_exitLock)
+            {
+                if (_finalized)
+                    return _capturedExitCode;
+
+                var exitCode = -1;
+                try
+                {
+                    if (process.HasExited)
+                        exitCode = process.ExitCode;
+                }
+                catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException)
+                {
+                }
+
+                _capturedExitCode = exitCode;
+                _finalized = true;
+
+                if (exitCode != 0)
+                    logWriter.WriteLine($"[Launcher] Minecraft exited with code {CrashDiagnostics.FormatExitCode(exitCode)}");
+
+                if (AotCacheService.FinalizeAfterExit(aotPlan, exitCode))
+                    logWriter.WriteLine($"[AOT] Promoted Project Leyden cache to {aotPlan.CachePath}");
+
+                onFirstFinalize(process);
+                lock (_logLock)
+                    _processExited = true;
+                TryDisposeLogWriter();
+                return _capturedExitCode;
+            }
+        }
+
+        private void TryDisposeLogWriter()
+        {
+            var shouldDispose = false;
+            lock (_logLock)
+            {
+                if (!_logDisposed && _processExited && _stdoutClosed && _stderrClosed)
+                {
+                    _logDisposed = true;
+                    shouldDispose = true;
+                }
+            }
+            if (shouldDispose)
+                logWriter.Dispose();
+        }
+    }
 
     public LauncherPaths Paths { get; }
 
@@ -219,7 +330,9 @@ public sealed class MinecraftLaunchService
         Paths = LauncherPaths.FindProjectRoot();
     }
 
-    public string VerifyPack()
+    public string VerifyPack() => VerifyPack(out _);
+
+    internal string VerifyPack(out int modCount)
     {
         RequireFile(Paths.NeoForgeVersionJson, $"NeoForge {Paths.Platform.NeoForge} profile (install the client with the NeoForge installer)");
         RequireFile(Paths.MinecraftVersionJson, $"Minecraft {Paths.MinecraftVersion} profile");
@@ -230,8 +343,42 @@ public sealed class MinecraftLaunchService
 
         // The mods are ported to a new Minecraft version separately (documentation/PORT_26_4.md): until then the game
         // starts with NeoForge alone.
-        var modCount = Directory.EnumerateFiles(Path.Combine(Paths.GameDirectory, "mods"), "*.jar").Count();
+        modCount = Directory.EnumerateFiles(Path.Combine(Paths.GameDirectory, "mods"), "*.jar").Count();
         return modCount == 0 ? "LOCAL PACK READY  ·  NO MODS" : $"LOCAL PACK READY  ·  {modCount} MODS";
+    }
+
+    /// <summary>
+    /// Captures <paramref name="process"/>'s exit code and finalizes logging/AOT cache promotion exactly once
+    /// before the caller disposes the <see cref="Process"/> handle. Prevents <see cref="ObjectDisposedException"/>
+    /// from turning a clean exit (0) into -1 and discarding a trained AOT cache.
+    /// </summary>
+    internal int FinalizeGameExit(Process process)
+    {
+        LaunchExitState? state;
+        lock (_activeProcessLock)
+            _exitStates.TryGetValue(process, out state);
+
+        if (state is not null)
+            return state.FinalizeExit(ClearTrackedProcess);
+
+        try
+        {
+            return process.HasExited ? process.ExitCode : 0;
+        }
+        catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException)
+        {
+            return 0;
+        }
+    }
+
+    private void ClearTrackedProcess(Process process)
+    {
+        lock (_activeProcessLock)
+        {
+            if (ReferenceEquals(_activeProcess, process))
+                _activeProcess = null;
+            _exitStates.Remove(process);
+        }
     }
 
     public Process StartGame(GameSession session)
@@ -257,33 +404,15 @@ public sealed class MinecraftLaunchService
 
         var process = new Process { StartInfo = startInfo, EnableRaisingEvents = true };
         var exitedBeforeTracking = false;
-        var logStateLock = new object();
-        var processExited = false;
-        var stdoutClosed = false;
-        var stderrClosed = false;
-        var logDisposed = false;
-        void TryDisposeLogWriter()
-        {
-            var shouldDispose = false;
-            lock (logStateLock)
-            {
-                if (!logDisposed && processExited && stdoutClosed && stderrClosed)
-                {
-                    logDisposed = true;
-                    shouldDispose = true;
-                }
-            }
-            if (shouldDispose)
-                logWriter.Dispose();
-        }
+        var exitState = new LaunchExitState(logWriter, aotPlan, process);
+        lock (_activeProcessLock)
+            _exitStates[process] = exitState;
 
         process.OutputDataReceived += (_, eventArgs) =>
         {
             if (eventArgs.Data is null)
             {
-                lock (logStateLock)
-                    stdoutClosed = true;
-                TryDisposeLogWriter();
+                exitState.OnStdoutClosed();
                 return;
             }
             logWriter.WriteLine(eventArgs.Data);
@@ -292,34 +421,23 @@ public sealed class MinecraftLaunchService
         {
             if (eventArgs.Data is null)
             {
-                lock (logStateLock)
-                    stderrClosed = true;
-                TryDisposeLogWriter();
+                exitState.OnStderrClosed();
                 return;
             }
             logWriter.WriteLine(eventArgs.Data);
         };
         process.Exited += (_, _) =>
         {
-            var exitCode = -1;
-            try { exitCode = process.ExitCode; }
-            catch (Exception e) when (e is InvalidOperationException or ObjectDisposedException) { }
-
-            if (exitCode != 0)
-                logWriter.WriteLine($"[Launcher] Minecraft exited with code {CrashDiagnostics.FormatExitCode(exitCode)}");
-
-            if (AotCacheService.FinalizeAfterExit(aotPlan, exitCode))
-                logWriter.WriteLine($"[AOT] Promoted Project Leyden cache to {aotPlan.CachePath}");
-
-            lock (_activeProcessLock)
+            exitState.FinalizeExit(p =>
             {
-                exitedBeforeTracking = true;
-                if (ReferenceEquals(_activeProcess, process))
-                    _activeProcess = null;
-            }
-            lock (logStateLock)
-                processExited = true;
-            TryDisposeLogWriter();
+                lock (_activeProcessLock)
+                {
+                    exitedBeforeTracking = true;
+                    if (ReferenceEquals(_activeProcess, p))
+                        _activeProcess = null;
+                    _exitStates.Remove(p);
+                }
+            });
         };
 
         try
@@ -329,6 +447,8 @@ public sealed class MinecraftLaunchService
         }
         catch
         {
+            lock (_activeProcessLock)
+                _exitStates.Remove(process);
             logWriter.Dispose();
             process.Dispose();
             throw;
@@ -407,9 +527,15 @@ public sealed class MinecraftLaunchService
         // Legacy NeoForge profiles (e.g. 1.21.1) expect the vanilla jar on -cp under the profile name and skip it via
         // -DignoreList. MC 26.4 / FML 13 has no -DignoreList and loads minecraft-client-patched directly from libraries/,
         // so adding the signed vanilla jar (5+ MiB META-INF/MANIFEST.MF) is unnecessary and blocks Leyden AOT.
+        var baseMinecraftVersion = forgeVersion.ValueKind == JsonValueKind.Object &&
+                                   forgeVersion.TryGetProperty("inheritsFrom", out var inheritsFrom) &&
+                                   inheritsFrom.ValueKind == JsonValueKind.String &&
+                                   inheritsFrom.GetString() is { Length: > 0 } inherited
+            ? inherited
+            : Paths.Platform.Minecraft;
         if (ForgeUsesIgnoreList(forgeVersion))
         {
-            var vanillaJar = Path.Combine(Paths.ClientRoot, "versions", Paths.MinecraftVersion, $"{Paths.MinecraftVersion}.jar");
+            var vanillaJar = Path.Combine(Paths.ClientRoot, "versions", baseMinecraftVersion, $"{baseMinecraftVersion}.jar");
             var clientJar = Path.Combine(Paths.ClientRoot, "versions", versionName, $"{versionName}.jar");
             DiskMaintenanceService.EnsureClientJarLinkedOrCopied(vanillaJar, clientJar);
             classpathEntries.Add(clientJar);
@@ -430,16 +556,19 @@ public sealed class MinecraftLaunchService
 
         var javaMajor = JavaMajorVersion(javaPath);
         var potatoMode = LauncherSettings.PotatoMode;
+        var configuredMemoryGb = LauncherSettings.MemoryGb;
         var collector = potatoMode ? GarbageCollector.G1 : LauncherSettings.GarbageCollector;
         var totalMemoryBytes = GC.GetGCMemoryInfo().TotalAvailableMemoryBytes;
-        var collectorFlags = BuildCollectorFlags(collector, javaMajor, totalMemoryBytes, Environment.ProcessorCount, potatoMode);
+        var collectorFlags = BuildCollectorFlags(
+            collector, javaMajor, totalMemoryBytes, Environment.ProcessorCount, potatoMode, configuredMemoryGb);
         if (!potatoMode && collector == GarbageCollector.Shenandoah && !JavaAcceptsFlags(javaPath, collectorFlags))
         {
             collector = GarbageCollector.G1; // e.g. Shenandoah on a Java build without it
-            collectorFlags = BuildCollectorFlags(collector, javaMajor, totalMemoryBytes, Environment.ProcessorCount, potatoMode: false);
+            collectorFlags = BuildCollectorFlags(
+                collector, javaMajor, totalMemoryBytes, Environment.ProcessorCount, potatoMode: false, configuredMemoryGb);
         }
         // G1/ZGC/Shenandoah never uncommit below -Xms; Potato Mode further caps -Xmx in MB for 4 GB PCs.
-        var (xmsArg, xmxArg) = ComputeMemoryArgs(LauncherSettings.MemoryGb, potatoMode, totalMemoryBytes);
+        var (xmsArg, xmxArg) = ComputeMemoryArgs(configuredMemoryGb, potatoMode, totalMemoryBytes);
         startInfo.ArgumentList.Add(xmsArg);
         startInfo.ArgumentList.Add(xmxArg);
         foreach (var flag in collectorFlags)
@@ -476,7 +605,7 @@ public sealed class MinecraftLaunchService
         startInfo.Environment["PATH"] = string.Join(Path.PathSeparator,
             new[] { javaDirectory, nativesDirectory, existingPath }.Where(x => !string.IsNullOrWhiteSpace(x)));
         var launchSummary =
-            $"[Launcher] Starting OalgoCraft (MC {Paths.MinecraftVersion} / NeoForge {Paths.Platform.NeoForge}, " +
+            $"[Launcher] Starting OalgoCraft (MC {baseMinecraftVersion} / NeoForge {Paths.Platform.NeoForge}, " +
             $"Java {javaMajor}, GC={GcName(collector)}, Heap={xmsArg}/{xmxArg}, PotatoMode={potatoMode})";
         return (startInfo, aotPlan, launchSummary);
     }
@@ -495,12 +624,13 @@ public sealed class MinecraftLaunchService
         BuildCollectorFlags(collector, javaMajor, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes, Environment.ProcessorCount);
 
     internal static IReadOnlyList<string> BuildCollectorFlags(
-        GarbageCollector collector, int javaMajor, long totalAvailableMemoryBytes, int processorCount, bool potatoMode = false)
+        GarbageCollector collector, int javaMajor, long totalAvailableMemoryBytes, int processorCount,
+        bool potatoMode = false, int configuredMemoryGb = 0)
     {
         if (potatoMode)
             return BuildPotatoGcFlags(processorCount);
 
-        var flags = new List<string>(GcFlags(collector, totalAvailableMemoryBytes, processorCount));
+        var flags = new List<string>(GcFlags(collector, totalAvailableMemoryBytes, processorCount, configuredMemoryGb));
         // JEP 519 (-XX:+UseCompactObjectHeaders): enabled on ZGC and Shenandoah for Java 25+ (intentionally omitted on
         // G1 to avoid a Temurin 25.0.5.1+2-LTS G1 concurrent-mark nKlass segfault under modded heap load).
         if (collector is GarbageCollector.Zgc or GarbageCollector.Shenandoah && javaMajor >= 25)
@@ -551,6 +681,7 @@ public sealed class MinecraftLaunchService
     internal static List<string> ResolveLibraries(JsonElement baseVersion, JsonElement forgeVersion, string libraryDirectory)
     {
         var paths = new List<string>();
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
         foreach (var version in new[] { baseVersion, forgeVersion })
         {
             if (!version.TryGetProperty("libraries", out var libraries) || libraries.ValueKind != JsonValueKind.Array)
@@ -570,7 +701,7 @@ public sealed class MinecraftLaunchService
                 if (string.IsNullOrWhiteSpace(relativePath))
                     continue;
                 var fullPath = SafeLibraryPath(libraryDirectory, relativePath);
-                if (fullPath is not null && File.Exists(fullPath))
+                if (fullPath is not null && seen.Add(fullPath) && File.Exists(fullPath))
                     paths.Add(fullPath);
             }
         }
@@ -611,13 +742,31 @@ public sealed class MinecraftLaunchService
                     _ => RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant()
                 };
                 // Whole-word match: the rule for "x86" (32-bit) must not apply to "x86_64".
-                if (!Regex.IsMatch(processArch, "^(?:" + (architecture.GetString() ?? "") + ")$", RegexOptions.IgnoreCase))
+                try
+                {
+                    if (!Regex.IsMatch(processArch, "^(?:" + (architecture.GetString() ?? "") + ")$",
+                            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RuleRegexTimeout))
+                        return false;
+                }
+                catch (RegexMatchTimeoutException)
+                {
                     return false;
+                }
             }
 
-            if (os.TryGetProperty("version", out var version) &&
-                !Regex.IsMatch(Environment.OSVersion.Version.ToString(), version.GetString() ?? "", RegexOptions.IgnoreCase))
-                return false;
+            if (os.TryGetProperty("version", out var version))
+            {
+                try
+                {
+                    if (!Regex.IsMatch(Environment.OSVersion.Version.ToString(), version.GetString() ?? "",
+                            RegexOptions.IgnoreCase | RegexOptions.CultureInvariant, RuleRegexTimeout))
+                        return false;
+                }
+                catch (RegexMatchTimeoutException)
+                {
+                    return false;
+                }
+            }
         }
 
         if (rule.TryGetProperty("features", out var features))
@@ -665,6 +814,8 @@ public sealed class MinecraftLaunchService
 
     internal static string ReplacePlaceholders(string value, IReadOnlyDictionary<string, string> placeholders)
     {
+        if (!value.Contains("${", StringComparison.Ordinal))
+            return value;
         foreach (var (placeholder, replacement) in placeholders)
             value = value.Replace(placeholder, replacement, StringComparison.Ordinal);
         return value;
@@ -683,6 +834,7 @@ public sealed class MinecraftLaunchService
         // makes it print "Reconfiguration failed", so fall back to the other asset folders and otherwise skip it.
         var configurationPath = AssetsDirectoryCandidates()
             .Prepend(assetsDirectory)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(directory => Path.Combine(directory, "log_configs", id.GetString() ?? ""))
             .FirstOrDefault(File.Exists);
         if (configurationPath is null)
@@ -744,12 +896,26 @@ public sealed class MinecraftLaunchService
                 catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
             }
         }
-        candidates.AddRange(installed.Where(File.Exists).OrderByDescending(JavaMajorVersion));
-
-        var found = new List<string>();
-        foreach (var candidate in candidates.Where(File.Exists).Distinct(StringComparer.OrdinalIgnoreCase))
+        var seen = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+        var installedWithVersions = new List<(string Path, int Major)>();
+        foreach (var jarCandidate in installed)
         {
+            if (!seen.Add(jarCandidate) || !File.Exists(jarCandidate))
+                continue;
+            installedWithVersions.Add((jarCandidate, JavaMajorVersion(jarCandidate)));
+        }
+        var found = new List<string>();
+        foreach (var candidate in candidates)
+        {
+            if (!seen.Add(candidate) || !File.Exists(candidate))
+                continue;
             var major = JavaMajorVersion(candidate);
+            if (major >= minimumMajor)
+                return candidate;
+            found.Add($"{candidate} (Java {(major == 0 ? "?" : major)})");
+        }
+        foreach (var (candidate, major) in installedWithVersions.OrderByDescending(x => x.Major))
+        {
             if (major >= minimumMajor)
                 return candidate;
             found.Add($"{candidate} (Java {(major == 0 ? "?" : major)})");
@@ -766,21 +932,42 @@ public sealed class MinecraftLaunchService
     {
         try
         {
-            var home = Directory.GetParent(Path.GetDirectoryName(Path.GetFullPath(javaPath))!)?.FullName;
+            var fullPath = Path.GetFullPath(javaPath);
+            var javaInfo = new FileInfo(fullPath);
+            var cacheKey = javaInfo.Exists ? (fullPath, javaInfo.Length, javaInfo.LastWriteTimeUtc.Ticks) : default;
+            if (javaInfo.Exists && JavaMajorCache.TryGetValue(cacheKey, out var cached))
+                return cached;
+
+            var home = Directory.GetParent(Path.GetDirectoryName(fullPath)!)?.FullName;
             var release = home is null ? null : Path.Combine(home, "release");
+            int parsed;
             if (release is null || !File.Exists(release))
-                return AskJavaMajorVersion(javaPath);
-            foreach (var line in File.ReadLines(release))
             {
-                if (!line.StartsWith("JAVA_VERSION=", StringComparison.Ordinal))
-                    continue;
-                var value = line["JAVA_VERSION=".Length..].Trim('"');
-                var major = value.Split('.', '+', '-')[0];
-                // Java 8 and older report 1.8.0_x.
-                if (major == "1" && value.Split('.').Length > 1)
-                    major = value.Split('.')[1];
-                return int.TryParse(major, out var n) ? n : 0;
+                parsed = AskJavaMajorVersion(fullPath);
             }
+            else
+            {
+                parsed = 0;
+                foreach (var line in File.ReadLines(release))
+                {
+                    if (!line.StartsWith("JAVA_VERSION=", StringComparison.Ordinal))
+                        continue;
+                    var value = line["JAVA_VERSION=".Length..].Trim('"');
+                    var major = value.Split('.', '+', '-')[0];
+                    // Java 8 and older report 1.8.0_x.
+                    if (major == "1")
+                    {
+                        var dotParts = value.Split('.');
+                        if (dotParts.Length > 1)
+                            major = dotParts[1];
+                    }
+                    parsed = int.TryParse(major, out var n) ? n : 0;
+                    break;
+                }
+            }
+            if (javaInfo.Exists)
+                JavaMajorCache[cacheKey] = parsed;
+            return parsed;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
@@ -811,7 +998,7 @@ public sealed class MinecraftLaunchService
             }
             WaitDrainQuietly(stdoutTask, stderrTask);
             var output = stderrTask.IsCompletedSuccessfully ? stderrTask.Result : "";
-            var match = Regex.Match(output, @"java\.specification\.version = (\d+)");
+            var match = JavaSpecVersionRegex().Match(output);
             return match.Success && int.TryParse(match.Groups[1].Value, out var n) ? n : 0;
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
@@ -820,16 +1007,24 @@ public sealed class MinecraftLaunchService
         }
     }
 
-    /// <summary>Whether this Java starts with these flags (runs <c>java FLAGS -version</c>).</summary>
+    /// <summary>Whether this Java starts with these flags (runs <c>java FLAGS -version</c>, cached by binary stat).</summary>
     private static bool JavaAcceptsFlags(string javaPath, IEnumerable<string> flags)
     {
         try
         {
-            var info = new ProcessStartInfo(javaPath)
+            var fullPath = Path.GetFullPath(javaPath);
+            var flagList = flags as IReadOnlyList<string> ?? flags.ToList();
+            var flagsKey = string.Join('\n', flagList);
+            var infoFile = new FileInfo(fullPath);
+            var cacheKey = infoFile.Exists ? (fullPath, infoFile.Length, infoFile.LastWriteTimeUtc.Ticks, flagsKey) : default;
+            if (infoFile.Exists && JavaFlagsCache.TryGetValue(cacheKey, out var cached))
+                return cached;
+
+            var info = new ProcessStartInfo(fullPath)
             {
                 UseShellExecute = false, CreateNoWindow = true, RedirectStandardError = true, RedirectStandardOutput = true
             };
-            foreach (var flag in flags)
+            foreach (var flag in flagList)
                 info.ArgumentList.Add(flag);
             info.ArgumentList.Add("-version");
             using var process = Process.Start(info);
@@ -844,7 +1039,10 @@ public sealed class MinecraftLaunchService
                 return false;
             }
             WaitDrainQuietly(stdoutTask, stderrTask);
-            return process.ExitCode == 0;
+            var accepted = process.ExitCode == 0;
+            if (infoFile.Exists)
+                JavaFlagsCache[cacheKey] = accepted;
+            return accepted;
         }
         catch (Exception e) when (e is System.ComponentModel.Win32Exception or InvalidOperationException or IOException)
         {
@@ -927,6 +1125,8 @@ public sealed class LauncherPaths
     public string NeoForgeVersionJson => Path.Combine(ClientRoot, "versions", ProfileId, ProfileId + ".json");
     public string MinecraftVersionJson => Path.Combine(ClientRoot, "versions", MinecraftVersion, MinecraftVersion + ".json");
 
+    private (long Length, long MtimeTicks, string Version) _cachedMinecraftVersion;
+
     /// <summary>The vanilla version the NeoForge profile builds on ("inheritsFrom"), else the platform's.</summary>
     public string MinecraftVersion
     {
@@ -934,11 +1134,21 @@ public sealed class LauncherPaths
         {
             try
             {
-                using var profile = JsonDocument.Parse(File.ReadAllText(NeoForgeVersionJson));
-                if (profile.RootElement.ValueKind == JsonValueKind.Object &&
-                    profile.RootElement.TryGetProperty("inheritsFrom", out var parent) &&
-                    parent.ValueKind == JsonValueKind.String && parent.GetString() is { Length: > 0 } id)
-                    return id;
+                var info = new FileInfo(NeoForgeVersionJson);
+                if (!info.Exists)
+                    return Platform.Minecraft;
+                var cached = _cachedMinecraftVersion;
+                if (cached.Version is not null && cached.Length == info.Length && cached.MtimeTicks == info.LastWriteTimeUtc.Ticks)
+                    return cached.Version;
+
+                using var profile = JsonDocument.Parse(File.ReadAllText(info.FullName));
+                var version = profile.RootElement.ValueKind == JsonValueKind.Object &&
+                              profile.RootElement.TryGetProperty("inheritsFrom", out var parent) &&
+                              parent.ValueKind == JsonValueKind.String && parent.GetString() is { Length: > 0 } id
+                    ? id
+                    : Platform.Minecraft;
+                _cachedMinecraftVersion = (info.Length, info.LastWriteTimeUtc.Ticks, version);
+                return version;
             }
             catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
             return Platform.Minecraft;

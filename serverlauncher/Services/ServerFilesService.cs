@@ -26,6 +26,8 @@ public static class ServerFilesService
         return false;
     }
     private static readonly Regex EulaLineRegex = new(@"^\s*eula\s*[=:]\s*(?<val>.*)$", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex HeapFlagRegex = new(@"^-Xm[sx]\S*", RegexOptions.IgnoreCase | RegexOptions.Compiled);
+    private static readonly Regex MemSizeSuffixRegex = new(@"^(\d+)\s*([kmgKMG])?$", RegexOptions.Compiled);
     private const long MaxServerPackExpandedBytes = 20L * 1024 * 1024 * 1024;
 
     public static bool IsEulaAccepted(string directory)
@@ -199,7 +201,9 @@ public static class ServerFilesService
             ["view-distance"] = "12",
             ["simulation-distance"] = "8",
             ["region-file-compression"] = "lz4",
-            ["sync-chunk-writes"] = "false"
+            ["sync-chunk-writes"] = "false",
+            ["network-compression-threshold"] = "512",
+            ["entity-broadcast-range-percentage"] = "75"
         };
 
     public static IReadOnlyDictionary<string, string> GetDefaultServerProperties() =>
@@ -211,6 +215,8 @@ public static class ServerFilesService
             ["simulation-distance"] = "8",
             ["region-file-compression"] = "lz4",
             ["sync-chunk-writes"] = "false",
+            ["network-compression-threshold"] = "512",
+            ["entity-broadcast-range-percentage"] = "75",
             ["spawn-protection"] = "0",
             ["max-tick-time"] = "180000",
             ["pause-when-empty-seconds"] = "0",
@@ -274,11 +280,13 @@ public static class ServerFilesService
     /// on JDK 24+); when <paramref name="useZgc"/> is false, emits fixed-heap tuned G1GC without
     /// <c>-XX:G1PeriodicGCInterval</c> or Remark heap-shrinking traps.
     /// </summary>
-    public static IReadOnlyList<string> BuildRecommendedJvmArgs(int maxGigabytes, bool useZgc = true, int javaMajor = 25)
+    public static IReadOnlyList<string> BuildRecommendedJvmArgs(int maxGigabytes, bool useZgc = true, int javaMajor = 25, bool? isWindows = null)
     {
         if (maxGigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(maxGigabytes), "Heap size must be between 2 and 128 GB.");
         var xms = ComputeRecommendedInitialHeapGb(maxGigabytes, useZgc);
-        var flags = new List<string>(40)
+        var windows = isWindows ?? OperatingSystem.IsWindows();
+        var maxDirect = maxGigabytes >= 16 ? "4G" : "2G";
+        var flags = new List<string>(42)
         {
             $"-Xms{xms}G",
             $"-Xmx{maxGigabytes}G"
@@ -298,7 +306,7 @@ public static class ServerFilesService
             flags.Add("-XX:+UseStringDeduplication");
             if (javaMajor >= 25)
                 flags.Add("-XX:+UseCompactObjectHeaders");
-            flags.Add("-XX:ZUncommitDelay=30");
+            flags.Add("-XX:ZUncommitDelay=300");
             flags.Add("-XX:SoftRefLRUPolicyMSPerMB=10");
         }
         else
@@ -334,13 +342,17 @@ public static class ServerFilesService
             "-XX:ReservedCodeCacheSize=768m",
             "-XX:NonNMethodCodeHeapSize=16m",
             "-XX:MetaspaceSize=768m",
-            "-XX:MaxDirectMemorySize=2G",
+            $"-XX:MaxDirectMemorySize={maxDirect}",
             "-Dio.netty.allocator.maxOrder=9",
             "-Dio.netty.allocator.numHeapArenas=4",
             "-Dio.netty.allocator.numDirectArenas=4",
             "-Dio.netty.recycler.maxCapacityPerThread=1024",
-            "-Dio.netty.allocator.useCacheForAllThreads=false",
-            "-Dio.netty.transport.noNative=true",
+            "-Dio.netty.allocator.useCacheForAllThreads=false"
+        });
+        if (windows)
+            flags.Add("-Dio.netty.transport.noNative=true");
+        flags.AddRange(new[]
+        {
             "-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M",
             "-Dneoforge.readTimeout=300"
         });
@@ -355,15 +367,16 @@ public static class ServerFilesService
         return flags;
     }
 
-    public static void SetHeap(string directory, int gigabytes)
+    public static void SetHeap(string directory, int gigabytes, int javaMajor = 0)
     {
         if (gigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(gigabytes), "Heap size must be between 2 and 128 GB.");
+        var effectiveMajor = javaMajor > 0 ? javaMajor : PackPlatform.JavaMajor;
         var path = Path.Combine(directory, "user_jvm_args.txt");
         var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
         var activeTokens = new List<string>();
-        foreach (var line in lines)
+        for (var i = 0; i < lines.Count; i++)
         {
-            var trimmed = line.TrimStart();
+            var trimmed = (i == 0 ? lines[i].TrimStart('\uFEFF') : lines[i]).TrimStart();
             if (trimmed.Length == 0 || trimmed.StartsWith('#')) continue;
             activeTokens.AddRange(trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries));
         }
@@ -371,15 +384,20 @@ public static class ServerFilesService
         if (activeTokens.Count == 0)
         {
             var fresh = new List<string>(lines);
-            fresh.AddRange(BuildRecommendedJvmArgs(gigabytes, useZgc: true, javaMajor: PackPlatform.JavaMajor));
+            fresh.AddRange(BuildRecommendedJvmArgs(gigabytes, useZgc: true, javaMajor: effectiveMajor));
             WriteLinesAtomic(path, fresh);
             return;
         }
 
-        var usesZgc = activeTokens.Any(t => t.Equals("-XX:+UseZGC", StringComparison.OrdinalIgnoreCase));
-        var updated = new List<string>(lines.Count + 3);
-        foreach (var line in lines)
+        var usesZgc = activeTokens.Any(t => t.Equals("-XX:+UseZGC", StringComparison.Ordinal));
+        var usesG1 = !usesZgc && !activeTokens.Any(t => t.Equals("-XX:+UseShenandoahGC", StringComparison.Ordinal));
+        var hasSpikeTolerance = false;
+        var hasNonNMethod = false;
+        var hasMaxDirect = false;
+        var updated = new List<string>(lines.Count + 6);
+        for (var i = 0; i < lines.Count; i++)
         {
+            var line = i == 0 ? lines[i].TrimStart('\uFEFF') : lines[i];
             var trimmed = line.TrimStart();
             if (trimmed.Length == 0 || trimmed.StartsWith('#'))
             {
@@ -387,16 +405,61 @@ public static class ServerFilesService
                 continue;
             }
             var rawTokens = trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
-            var tokens = rawTokens
-                .Where(token =>
-                    !Regex.IsMatch(token, @"^-Xm[sx]\S*", RegexOptions.IgnoreCase) &&
-                    (!usesZgc || !token.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase)))
-                .ToArray();
-            if (tokens.Length == 0) continue;
-            updated.Add(tokens.Length == rawTokens.Length
-                ? line
-                : string.Join(' ', tokens));
+            var kept = new List<string>(rawTokens.Length);
+            var modified = false;
+            foreach (var token in rawTokens)
+            {
+                if (HeapFlagRegex.IsMatch(token) ||
+                    (usesZgc && token.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase)) ||
+                    (usesG1 && (token.StartsWith("-XX:G1PeriodicGCInterval=", StringComparison.Ordinal) ||
+                                token.StartsWith("-XX:MaxHeapFreeRatio=", StringComparison.Ordinal) ||
+                                token.StartsWith("-XX:MinHeapFreeRatio=", StringComparison.Ordinal) ||
+                                token.Equals("-XX:+UseCompactObjectHeaders", StringComparison.Ordinal))) ||
+                    (effectiveMajor >= 24 && token.Equals("-XX:+ZGenerational", StringComparison.Ordinal)))
+                {
+                    modified = true;
+                    continue;
+                }
+                if (token.Equals("-XX:ZUncommitDelay=30", StringComparison.Ordinal))
+                {
+                    kept.Add("-XX:ZUncommitDelay=300");
+                    modified = true;
+                    continue;
+                }
+                if (token.StartsWith("-XX:ReservedCodeCacheSize=", StringComparison.Ordinal) && ParseSizeMb(token["-XX:ReservedCodeCacheSize=".Length..]) is > 0 and < 768)
+                {
+                    kept.Add("-XX:ReservedCodeCacheSize=768m");
+                    modified = true;
+                    continue;
+                }
+                if (token.StartsWith("-XX:MetaspaceSize=", StringComparison.Ordinal) && ParseSizeMb(token["-XX:MetaspaceSize=".Length..]) is > 0 and < 768)
+                {
+                    kept.Add("-XX:MetaspaceSize=768m");
+                    modified = true;
+                    continue;
+                }
+                if (token.StartsWith("-XX:ZAllocationSpikeTolerance=", StringComparison.Ordinal)) hasSpikeTolerance = true;
+                if (token.StartsWith("-XX:NonNMethodCodeHeapSize=", StringComparison.Ordinal)) hasNonNMethod = true;
+                if (token.StartsWith("-XX:MaxDirectMemorySize=", StringComparison.Ordinal))
+                {
+                    hasMaxDirect = true;
+                    if (gigabytes >= 16 && ParseSizeMb(token["-XX:MaxDirectMemorySize=".Length..]) is > 0 and < 4096)
+                    {
+                        kept.Add("-XX:MaxDirectMemorySize=4G");
+                        modified = true;
+                        continue;
+                    }
+                }
+                kept.Add(token);
+            }
+            if (kept.Count == 0) continue;
+            updated.Add(!modified ? line : string.Join(' ', kept));
         }
+
+        if (usesZgc && !hasSpikeTolerance) updated.Add("-XX:ZAllocationSpikeTolerance=5");
+        if (!hasNonNMethod) updated.Add("-XX:NonNMethodCodeHeapSize=16m");
+        if (!hasMaxDirect && gigabytes >= 16) updated.Add("-XX:MaxDirectMemorySize=4G");
+
         // Keep leading comment headers (e.g. scripts/server_loader.py's managed header) on line 0.
         var insertAt = 0;
         while (insertAt < updated.Count && updated[insertAt].TrimStart().StartsWith('#'))
@@ -407,6 +470,63 @@ public static class ServerFilesService
         updated.Insert(insertAt, $"-Xmx{gigabytes}G");
         updated.Insert(insertAt, $"-Xms{xms}G");
         WriteLinesAtomic(path, updated);
+    }
+
+    public static string UpgradeJvmArgsToRecommended(string directory, int gigabytes, bool useZgc = true, int javaMajor = 0)
+    {
+        if (gigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(gigabytes), "Heap size must be between 2 and 128 GB.");
+        var effectiveMajor = javaMajor > 0 ? javaMajor : PackPlatform.JavaMajor;
+        var path = Path.Combine(directory, "user_jvm_args.txt");
+        var headers = new List<string>();
+        var backupPath = path + ".bak";
+        if (File.Exists(path))
+        {
+            ClearReadOnlyIfPresent(backupPath);
+            File.Copy(path, backupPath, overwrite: true);
+            foreach (var raw in File.ReadLines(path))
+            {
+                var line = raw.TrimStart('\uFEFF');
+                if (line.TrimStart().StartsWith('#')) headers.Add(line);
+                else if (!string.IsNullOrWhiteSpace(line)) break;
+            }
+        }
+        headers.AddRange(BuildRecommendedJvmArgs(gigabytes, useZgc, effectiveMajor));
+        WriteLinesAtomic(path, headers);
+        return backupPath;
+    }
+
+    public static int ReadConfiguredMaxHeapGb(string directory)
+    {
+        var path = Path.Combine(directory, "user_jvm_args.txt");
+        if (!File.Exists(path)) return 0;
+        try
+        {
+            foreach (var token in AotCacheService.ReadActiveJvmArgs(path))
+            {
+                if (token.StartsWith("-Xmx", StringComparison.OrdinalIgnoreCase) &&
+                    ParseSizeMb(token[4..]) is { } mb && mb > 0)
+                {
+                    return Math.Max(1, mb / 1024);
+                }
+            }
+        }
+        catch { }
+        return 0;
+    }
+
+    internal static int? ParseSizeMb(string raw)
+    {
+        var m = MemSizeSuffixRegex.Match(raw.Trim());
+        if (!m.Success || !long.TryParse(m.Groups[1].Value, out var value) || value <= 0) return null;
+        var suffix = m.Groups[2].Value.ToLowerInvariant();
+        var mb = suffix switch
+        {
+            "g" => value * 1024L,
+            "m" => value,
+            "k" => Math.Max(1L, value / 1024L),
+            _ => Math.Max(1L, value / (1024L * 1024L))
+        };
+        return mb > int.MaxValue ? int.MaxValue : (int)mb;
     }
 
     public static Dictionary<string, string> ReadProperties(string directory)
@@ -579,13 +699,22 @@ public static class ServerFilesService
                 using (var archive = new ZipArchive(file, ZipArchiveMode.Create, leaveOpen: true))
                 {
                     var backupPrefix = EnsureTrailingSeparator(backupDirectory);
+                    var simpleBackupsPrefix = EnsureTrailingSeparator(Path.Combine(root, "simplebackups"));
+                    var aotCachePrefix = EnsureTrailingSeparator(Path.Combine(root, ".oalgo-aot"));
+                    var rootPrefix = EnsureTrailingSeparator(root);
                     foreach (var source in Directory.EnumerateFiles(root, "*", SearchOption.AllDirectories))
                     {
                         cancellationToken.ThrowIfCancellationRequested();
                         var fullPath = Path.GetFullPath(source);
-                        if (fullPath.StartsWith(backupPrefix, StringComparison.OrdinalIgnoreCase)) continue;
+                        if (fullPath.StartsWith(backupPrefix, StringComparison.OrdinalIgnoreCase) ||
+                            fullPath.StartsWith(simpleBackupsPrefix, StringComparison.OrdinalIgnoreCase) ||
+                            fullPath.StartsWith(aotCachePrefix, StringComparison.OrdinalIgnoreCase))
+                            continue;
                         var relative = Path.GetRelativePath(root, fullPath);
                         if (relative.EndsWith(".tmp", StringComparison.OrdinalIgnoreCase)) continue;
+                        var topSegmentIdx = relative.IndexOfAny(new[] { Path.DirectorySeparatorChar, '/' });
+                        var topSegment = topSegmentIdx > 0 ? relative[..topSegmentIdx] : relative;
+                        if (topSegment.StartsWith("_pre_restore_", StringComparison.OrdinalIgnoreCase)) continue;
                         var entry = archive.CreateEntry(relative.Replace(Path.DirectorySeparatorChar, '/'), CompressionLevel.Fastest);
                         FileStream input;
                         try
@@ -711,21 +840,21 @@ public static class ServerFilesService
             if (!destination.StartsWith(EnsureTrailingSeparator(root), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("The selected archive contains a path outside the server folder.");
             Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-            var completed = false;
+            var tempDest = $"{destination}.{Environment.ProcessId}.{Guid.NewGuid():N}.import.tmp";
             try
             {
-                await using var input = entry.Open();
-                await using var output = new FileStream(destination, FileMode.Create, FileAccess.Write, FileShare.None, 65536, useAsync: true);
-                totalWritten += await CopyWithLimitAsync(input, output, maxExpandedBytes - totalWritten, cancellationToken);
-                completed = true;
+                await using (var input = entry.Open())
+                await using (var output = new FileStream(tempDest, FileMode.CreateNew, FileAccess.Write, FileShare.None, 65536, useAsync: true))
+                {
+                    totalWritten += await CopyWithLimitAsync(input, output, maxExpandedBytes - totalWritten, cancellationToken);
+                }
+                ClearReadOnlyIfPresent(destination);
+                File.Move(tempDest, destination, overwrite: true);
             }
             finally
             {
-                if (!completed)
-                {
-                    try { if (File.Exists(destination)) File.Delete(destination); }
-                    catch { }
-                }
+                try { if (File.Exists(tempDest)) File.Delete(tempDest); }
+                catch { }
             }
         }
         // A server-pack archive cannot carry this user's EULA acceptance.

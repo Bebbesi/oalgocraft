@@ -267,6 +267,38 @@ class TagModelCacheTest {
         assertNotEquals(hashPackHex(wrappedA1), hashPackHex(wrappedB));
     }
 
+    @Test
+    void largeVirtualTagOver8KiBMatchesSha256Exactly() throws Exception {
+        String largeJson = "{\"values\":[" + "\"minecraft:stone\",".repeat(700) + "\"minecraft:dirt\"]}";
+        assertTrue(largeJson.getBytes(StandardCharsets.UTF_8).length > 8192);
+        Identifier file = Identifier.fromNamespaceAndPath("generated", "tags/item/large.json");
+
+        // Compute legacy V1 framing digest directly as reference.
+        MessageDigest ref = MessageDigest.getInstance("SHA-256");
+        updateRefUtf(ref, "NS:1");
+        updateRefUtf(ref, "generated");
+        updateRefLong(ref, 1L);
+        updateRefUtf(ref, file.toString());
+        byte[] content = largeJson.getBytes(StandardCharsets.UTF_8);
+        updateRefLong(ref, content.length);
+        ref.update(content);
+        String expected = HexFormat.of().formatHex(ref.digest());
+
+        assertEquals(expected, fingerprint(file, largeJson));
+    }
+
+    private static void updateRefUtf(MessageDigest md, String s) {
+        byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
+        updateRefLong(md, bytes.length);
+        md.update(bytes);
+    }
+
+    private static void updateRefLong(MessageDigest md, long v) {
+        for (int shift = 56; shift >= 0; shift -= 8) {
+            md.update((byte) (v >>> shift));
+        }
+    }
+
     private static String fingerprint(Identifier file, String content) {
         return virtualHash(virtualPack(file, () -> new ByteArrayInputStream(content.getBytes(StandardCharsets.UTF_8))));
     }

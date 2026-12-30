@@ -72,11 +72,13 @@ public class LatexTapBlockEntity extends BlockEntity {
 
         int previousBuffer = tap.bufferMb;
         boolean pushedAny = false;
+        boolean receiverHasRoom = false;
 
         // If a vat/receiver is placed under an already-buffered tap, flush buffered latex cleanly.
         if (tap.bufferMb > 0 && !dripDue) {
             int flushed = tap.tryPushBelow(level, pos, tap.bufferMb, false);
             if (flushed > 0) {
+                receiverHasRoom = flushed >= tap.bufferMb;
                 tap.bufferMb = FluidMath.clampVatAmount(tap.bufferMb - flushed, FluidMath.TAP_INTERNAL_BUFFER_MB);
                 pushedAny = true;
             }
@@ -94,10 +96,14 @@ public class LatexTapBlockEntity extends BlockEntity {
                 int remaining = totalAvailable - pushed;
                 tap.bufferMb = FluidMath.clampVatAmount(remaining, FluidMath.TAP_INTERNAL_BUFFER_MB);
                 pushedAny = pushed > 0;
+                // If everything pushed cleanly into receiver, skip redundant probe+tx lookup.
+                receiverHasRoom = (remaining == 0 && pushed > 0);
             }
         }
 
-        boolean receiverHasRoom = tap.hasAvailableReceiverBelow(level, pos);
+        if (!receiverHasRoom && tap.bufferMb < FluidMath.TAP_INTERNAL_BUFFER_MB) {
+            receiverHasRoom = tap.hasAvailableReceiverBelow(level, pos);
+        }
         int visualFill = FluidMath.computeTapFillStage(tap.bufferMb, FluidMath.TAP_INTERNAL_BUFFER_MB);
         if (visualFill == 0 && receiverHasRoom) {
             // Show active wet-spout stage while streaming steadily into a vat below.

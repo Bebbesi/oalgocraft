@@ -96,7 +96,7 @@ public class LatexVatBlockEntity extends BlockEntity {
         FluidResource toInsert = (!existing.isEmpty() && FluidRegistry.isLatexFluid(existing))
                 ? existing
                 : FluidRegistry.getLiquidLatexResource();
-        return insertFluid(toInsert, amountMb, simulate);
+        return insertValidated(toInsert, amountMb, simulate);
     }
 
     /** Inserts up to {@code amountMb} of a specific {@link FluidResource} if allowed by the vat. */
@@ -104,12 +104,14 @@ public class LatexVatBlockEntity extends BlockEntity {
         if (resource.isEmpty() || amountMb <= 0 || !FluidRegistry.isLatexFluid(resource)) {
             return 0;
         }
-
         FluidResource existing = tank.getResource(0);
         FluidResource effective = (!existing.isEmpty() && FluidRegistry.isLatexFluid(existing))
                 ? existing
                 : resource;
+        return insertValidated(effective, amountMb, simulate);
+    }
 
+    private int insertValidated(FluidResource effective, int amountMb, boolean simulate) {
         try (Transaction tx = Transaction.openRoot()) {
             int inserted = tank.insert(0, effective, amountMb, tx);
             if (!simulate && inserted > 0) {
@@ -121,28 +123,27 @@ public class LatexVatBlockEntity extends BlockEntity {
 
     /** Extracts up to {@code amountMb} of whatever latex fluid is currently stored in the vat. */
     public FluidStack extractFluid(int amountMb, boolean simulate) {
-        if (amountMb <= 0) {
-            return FluidStack.EMPTY;
-        }
         FluidResource existing = tank.getResource(0);
-        if (existing.isEmpty()) {
-            return FluidStack.EMPTY;
+        int drained = extractAmountInternal(existing, amountMb, simulate);
+        return drained > 0 ? existing.toStack(drained) : FluidStack.EMPTY;
+    }
+
+    /** Convenience extractor returning only the drained millibuckets (zero FluidStack allocation). */
+    public int extractLatex(int amountMb, boolean simulate) {
+        return extractAmountInternal(tank.getResource(0), amountMb, simulate);
+    }
+
+    private int extractAmountInternal(FluidResource existing, int amountMb, boolean simulate) {
+        if (amountMb <= 0 || existing.isEmpty()) {
+            return 0;
         }
         try (Transaction tx = Transaction.openRoot()) {
             int drained = tank.extract(0, existing, amountMb, tx);
-            if (drained <= 0) {
-                return FluidStack.EMPTY;
-            }
-            if (!simulate) {
+            if (drained > 0 && !simulate) {
                 tx.commit();
             }
-            return existing.toStack(drained);
+            return drained;
         }
-    }
-
-    /** Convenience extractor returning only the drained millibuckets. */
-    public int extractLatex(int amountMb, boolean simulate) {
-        return extractFluid(amountMb, simulate).getAmount();
     }
 
     public int getFillStage() {

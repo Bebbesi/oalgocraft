@@ -4,9 +4,11 @@ from __future__ import annotations
 
 import json
 import re
+import struct
+import zlib
 from pathlib import Path
 
-from PIL import Image
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC_PATH = ROOT / "scripts" / "gear_spec.json"
@@ -57,6 +59,58 @@ CHECK_FIELDS = {
 
 def fail(message: str) -> None:
     raise SystemExit(f"FAIL: {message}")
+
+
+def _png_size(path: Path) -> tuple[int, int]:
+    """Read PNG (width, height) using stdlib only while validating signature, IHDR, chunk CRCs, and IEND."""
+    data = path.read_bytes()
+    if len(data) < 8 or data[:8] != PNG_SIGNATURE:
+        raise ValueError("invalid PNG signature")
+    pos = 8
+    size: tuple[int, int] | None = None
+    saw_iend = False
+    first = True
+    while pos < len(data):
+        if pos + 12 > len(data):
+            raise ValueError("truncated PNG chunk header")
+        length = struct.unpack_from(">I", data, pos)[0]
+        ctype = data[pos + 4:pos + 8]
+        c_end = pos + 8 + length
+        if c_end + 4 > len(data):
+            raise ValueError(f"truncated PNG chunk {ctype!r}")
+        payload = data[pos + 8:c_end]
+        expected_crc = struct.unpack_from(">I", data, c_end)[0]
+        actual_crc = zlib.crc32(ctype + payload) & 0xFFFFFFFF
+        if actual_crc != expected_crc:
+            raise ValueError(f"CRC mismatch in PNG chunk {ctype!r}")
+        if first:
+            if ctype != b"IHDR" or length != 13:
+                raise ValueError("first PNG chunk must be 13-byte IHDR")
+            w, h = struct.unpack_from(">II", payload, 0)
+            if w <= 0 or h <= 0:
+                raise ValueError(f"non-positive PNG dimensions: {w}x{h}")
+            size = (w, h)
+            first = False
+        pos = c_end + 4
+        if ctype == b"IEND":
+            if length != 0:
+                raise ValueError("IEND chunk must be empty")
+            saw_iend = True
+            break
+    if size is None or not saw_iend:
+        raise ValueError("PNG missing IHDR or IEND chunk")
+    if pos != len(data):
+        raise ValueError("trailing bytes after PNG IEND chunk")
+    return size
+
+
+def _check_png_size(path: Path, expected: tuple[int, int], label: str) -> None:
+    try:
+        actual = _png_size(path)
+    except (OSError, ValueError) as exc:
+        fail(f"invalid PNG for {label}: {exc}")
+    if actual != expected:
+        fail(f"{label} is {actual}, expected {expected[0]}x{expected[1]}")
 
 
 def _extract_js_numbers(source: str, name: str) -> list[float]:
@@ -160,21 +214,27 @@ def check_gear_recipes_no_collisions() -> None:
         m = re.search(rf"const {var} = \[(.*?)\];", text, re.S)
         if not m:
             fail(f"missing {var} in oalgocraft_gear_recipes.js")
+        ternary_re = re.compile(r"\(Platform\.isLoaded\('[^']+'\)\s*\?\s*'([^']+)'\s*:\s*'([^']+)'\)")
         out = []
         for line in m.group(1).splitlines():
             line = line.strip().rstrip(",")
             if not line.startswith("{"):
                 continue
-            line = re.sub(r"\(Platform\.isLoaded\('[^']+'\)\s*\?\s*'([^']+)'\s*:\s*'[^']+'\)", r"'\1'", line)
-            raw_json = re.sub(r"([,{])\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*:", r'\1"\2":', line).replace("'", '"')
-            out.append(json.loads(raw_json))
+            variants = (
+                [ternary_re.sub(rf"'\g<{idx}>'", line) for idx in (1, 2)]
+                if ternary_re.search(line)
+                else [line]
+            )
+            for variant in variants:
+                raw_json = re.sub(r"([,{])\s*([a-zA-Z_][a-zA-Z0-9_]*)\s*:", r'\1"\2":', variant).replace("'", '"')
+                out.append(json.loads(raw_json))
         return out
 
     seen: dict[tuple[tuple[str, ...], ...], str] = {}
 
     def record(out_id: str, pattern: list[str], ingredients: dict[str, str]) -> None:
         key = _norm_shaped_pattern(pattern, ingredients)
-        if key in seen:
+        if key in seen and seen[key] != out_id:
             fail(f"shaped recipe collision in oalgocraft_gear_recipes.js: {out_id} == {seen[key]}")
         seen[key] = out_id
 
@@ -199,9 +259,12 @@ def check_disabled_gear_hidden_in_jei() -> None:
         fail("jei_cleanup.js is missing hiddenDuplicateGear")
     hidden = set(re.findall(r"'([a-z0-9_]+:[a-z0-9_]+)'", m.group(1)))
     missing = []
-    for path in sorted(DATA_DIR.rglob("*.json")):
-        if "/recipe/" not in path.as_posix():
-            continue
+    recipe_paths: list[Path] = []
+    for ns_dir in sorted(DATA_DIR.iterdir()):
+        recipe_dir = ns_dir / "recipe"
+        if recipe_dir.is_dir():
+            recipe_paths.extend(sorted(recipe_dir.rglob("*.json")))
+    for path in recipe_paths:
         data = json.loads(path.read_text(encoding="utf-8"))
         res = data.get("result")
         if not (isinstance(res, dict) and res.get("id") == "minecraft:barrier"):
@@ -236,10 +299,10 @@ def check_unify_script_parity() -> None:
     ur_block = re.search(r"const FALLBACK_UNIFIED_TAGS = \{(.*?)\};", ur_text, re.S)
     if not (ul_block and ur_block):
         fail("missing STATIC_REPLACEMENTS or FALLBACK_UNIFIED_TAGS in unify scripts")
-    ul_map = dict(re.findall(r"'([a-z0-9_]+:[a-z0-9_]+)'\s*:\s*'([a-z0-9_]+:[a-z0-9_]+)'", ul_block.group(1)))
+    ul_map = dict(re.findall(r"'([a-z0-9_.-]+:[a-z0-9_./-]+)'\s*:\s*'([a-z0-9_.-]+:[a-z0-9_./-]+)'", ul_block.group(1)))
     ur_map: dict[str, str] = {}
     for m in re.finditer(
-        r"'([a-z0-9_]+:[a-z0-9_/]+)'\s*:\s*\{\s*canonical:\s*'([^']+)',\s*items:\s*\[([^\]]+)\]",
+        r"'([a-z0-9_.-]+:[a-z0-9_./-]+)'\s*:\s*\{\s*canonical:\s*'([^']+)',\s*items:\s*\[([^\]]+)\]",
         ur_block.group(1),
     ):
         canon = m.group(2)
@@ -277,9 +340,7 @@ def main() -> None:
         texture_path = ROOT / "kubejs/assets/oalgocraft/textures/item" / f"{path}.png"
         if not texture_path.is_file():
             fail(f"missing special progression texture: {texture_path.relative_to(ROOT)}")
-        with Image.open(texture_path) as image:
-            if image.size != (16, 16):
-                fail(f"{item_id} texture is {image.size}, expected 16x16")
+        _check_png_size(texture_path, (16, 16), f"{item_id} texture")
         for language, data in (("en_us", en), ("it_it", it)):
             if f"item.oalgocraft.{path}" not in data:
                 fail(f"missing {language} lang entry for {item_id}")
@@ -301,12 +362,7 @@ def main() -> None:
         texture_path = ROOT / "kubejs/assets/oalgocraft/textures/item" / f"{path}.png"
         if not texture_path.is_file():
             fail(f"missing item texture: {texture_path.relative_to(ROOT)}")
-        try:
-            with Image.open(texture_path) as image:
-                if image.size != (16, 16):
-                    fail(f"{item_id} texture is {image.size}, expected 16x16")
-        except OSError as exc:
-            fail(f"invalid PNG for {item_id}: {exc}")
+        _check_png_size(texture_path, (16, 16), f"{item_id} texture")
 
         lang_key = f"item.oalgocraft.{path}"
         if lang_key not in en:
@@ -316,7 +372,7 @@ def main() -> None:
         age = entry.get("age")
         kind = entry.get("type")
         stats = entry.get("stats")
-        if not isinstance(age, int) or not 1 <= age <= 16:
+        if type(age) is not int or not 1 <= age <= 16:
             fail(f"invalid Age for {item_id}: {age}")
         if not isinstance(stats, dict):
             fail(f"stats must be an object for {item_id}")
@@ -343,7 +399,7 @@ def main() -> None:
     expected_ages = set(range(1, 17))
     for kind, fields in CHECK_FIELDS.items():
         if ages_by_type[kind] != expected_ages:
-            fail(f"{kind} must have one item in every Age 1–16")
+            fail(f"{kind} must have one item in every Age 1-16")
         for field in fields:
             values = [stats_by_type[kind][age][field] for age in range(1, 17)]
             if any(values[index] > values[index + 1] for index in range(15)):
@@ -354,9 +410,7 @@ def main() -> None:
             path = ROOT / "kubejs/assets/oalgocraft/textures/models/armor" / f"{slug}_layer_{layer}.png"
             if not path.is_file():
                 fail(f"missing worn armor texture: {path.relative_to(ROOT)}")
-            with Image.open(path) as image:
-                if image.size != (64, 32):
-                    fail(f"{path.relative_to(ROOT)} is {image.size}, expected 64x32")
+            _check_png_size(path, (64, 32), str(path.relative_to(ROOT)))
 
     # Minecraft 26.4 draws worn armor from equipment/<asset id>.json only: without it the set is invisible when worn.
     if "McEquipmentAssets.ROOT_ID, Identifier26.fromNamespaceAndPath('oalgocraft', age.id)" not in startup:
@@ -375,9 +429,7 @@ def main() -> None:
                 path = ROOT / "kubejs/assets" / namespace / "textures/entity/equipment" / layer_type / f"{name}.png"
                 if not path.is_file():
                     fail(f"{asset_path.relative_to(ROOT)} uses a missing texture: {path.relative_to(ROOT)}")
-                with Image.open(path) as image:
-                    if image.size != (64, 32):
-                        fail(f"{path.relative_to(ROOT)} is {image.size}, expected 64x32")
+                _check_png_size(path, (64, 32), str(path.relative_to(ROOT)))
 
     for event_name in (
         "ItemEvents.toolTierRegistry",

@@ -5,6 +5,7 @@ import com.latexcraft.ModDataComponents;
 import com.latexcraft.ModIds;
 import com.latexcraft.block.TetherPostBlock;
 import com.latexcraft.client.fbx.FbxBoneAccessor;
+import com.latexcraft.leash.LatexLeashItem;
 import com.latexcraft.leash.LeashClientCache;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
@@ -17,9 +18,6 @@ import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.util.context.ContextKey;
@@ -63,8 +61,8 @@ public final class LatexLeashRenderer {
     private static final class ClientKeys {
         static final ContextKey<List<CordRenderState>> CORDS_KEY =
                 new ContextKey<>(ModIds.id("leash_cords"));
-        static final Identifier LEASH_ITEM_ID = ModIds.id(ModIds.LATEX_LEASH);
         static final BlockPos.MutableBlockPos SCRATCH_LIGHT_POS = new BlockPos.MutableBlockPos();
+        static final List<CordRenderState> SCRATCH_CORDS = new ArrayList<>(8);
     }
 
     /** Returns the {@link ContextKey} used to store extracted cords on {@code LevelRenderState}. */
@@ -84,11 +82,6 @@ public final class LatexLeashRenderer {
     private static final float[] UP_Z = new float[SEGMENTS + 1];
     private static final int[] SEG_LIGHT = new int[SEGMENTS + 1];
 
-    // 4-sided cylindrical diamond cross-section (cos/sin at 45, 135, 225, 315 deg).
-    private static final float DIAG = 0.70710678f;
-    private static final float[] RING_COS = { DIAG, -DIAG, -DIAG, DIAG };
-    private static final float[] RING_SIN = { DIAG, DIAG, -DIAG, -DIAG };
-    private static final float[] RING_U = { 0.0f, 0.25f, 0.50f, 0.75f, 1.0f };
     // Specular highlight boost per cylindrical face (top-front face gets the brightest glossy glint).
     private static final float[] FACE_SPECULAR = { 0.34f, 0.18f, 0.0f, 0.10f };
 
@@ -131,7 +124,8 @@ public final class LatexLeashRenderer {
         double maxRenderDistSq = 64.0 * 64.0;
         Vec3 camPos = event.getCamera().position();
 
-        List<CordRenderState> cords = null;
+        List<CordRenderState> cords = ClientKeys.SCRATCH_CORDS;
+        cords.clear();
         for (LeashClientCache.LeashEdge edge : edges) {
             if (!edge.isActive()) {
                 continue;
@@ -161,9 +155,6 @@ public final class LatexLeashRenderer {
             ClientKeys.SCRATCH_LIGHT_POS.set(Mth.floor(end.x), Mth.floor(end.y), Mth.floor(end.z));
             int endPacked = LightCoordsUtil.getLightCoords(level, ClientKeys.SCRATCH_LIGHT_POS);
 
-            if (cords == null) {
-                cords = new ArrayList<>(edges.size());
-            }
             cords.add(new CordRenderState(
                     start.x, start.y, start.z,
                     end.x, end.y, end.z,
@@ -176,7 +167,7 @@ public final class LatexLeashRenderer {
             ));
         }
 
-        if (cords != null && !cords.isEmpty()) {
+        if (!cords.isEmpty()) {
             event.getRenderState().setRenderData(ClientKeys.CORDS_KEY, cords);
         }
     }
@@ -274,8 +265,7 @@ public final class LatexLeashRenderer {
             if (TetherPostBlock.isTetherPost(state)) {
                 return TetherPostBlock.getAnchorPosition(pos);
             }
-            double[] coords = resolveBlockAnchorCoords(pos.getX(), pos.getY(), pos.getZ(), false);
-            return new Vec3(coords[0], coords[1], coords[2]);
+            return new Vec3(pos.getX() + 0.5, pos.getY() + 0.55, pos.getZ() + 0.5);
         }
         return null;
     }
@@ -295,10 +285,7 @@ public final class LatexLeashRenderer {
     }
 
     private static boolean isLeashStack(ItemStack stack) {
-        if (stack == null || stack.isEmpty()) {
-            return false;
-        }
-        return ClientKeys.LEASH_ITEM_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()));
+        return stack != null && !stack.isEmpty() && stack.getItem() instanceof LatexLeashItem;
     }
 
     private static void emitGlossyCord(
@@ -377,92 +364,18 @@ public final class LatexLeashRenderer {
             UP_Z[i] = uz;
         }
 
-        Matrix4f mat = pose.pose();
-        int baseArgb = cord.colorArgb();
-
-        // Emit 4 cylindrical quad faces per segment with glossy specular shading per face
-        for (int face = 0; face < 4; face++) {
-            int nextFace = (face + 1) & 3;
-            float c0 = RING_COS[face];
-            float s0 = RING_SIN[face];
-            float c1 = RING_COS[nextFace];
-            float s1 = RING_SIN[nextFace];
-            float u0 = RING_U[face];
-            float u1 = RING_U[face + 1];
-
-            int faceColor = computeCordSpecularColor(baseArgb, FACE_SPECULAR[face]);
-            int fr = ARGB.red(faceColor);
-            int fg = ARGB.green(faceColor);
-            int fb = ARGB.blue(faceColor);
-
-            // Face outward normal weights (average of the two corner directions)
-            float nCos = (c0 + c1) * 0.5f;
-            float nSin = (s0 + s1) * 0.5f;
-
-            for (int i = 0; i < SEGMENTS; i++) {
-                int j = i + 1;
-                float v0 = i * 0.5f;
-                float v1 = j * 0.5f;
-
-                float ax0 = PTS_X[i] + (SIDE_X[i] * c0 + UP_X[i] * s0) * CORD_RADIUS;
-                float ay0 = PTS_Y[i] + (SIDE_Y[i] * c0 + UP_Y[i] * s0) * CORD_RADIUS;
-                float az0 = PTS_Z[i] + (SIDE_Z[i] * c0 + UP_Z[i] * s0) * CORD_RADIUS;
-
-                float ax1 = PTS_X[i] + (SIDE_X[i] * c1 + UP_X[i] * s1) * CORD_RADIUS;
-                float ay1 = PTS_Y[i] + (SIDE_Y[i] * c1 + UP_Y[i] * s1) * CORD_RADIUS;
-                float az1 = PTS_Z[i] + (SIDE_Z[i] * c1 + UP_Z[i] * s1) * CORD_RADIUS;
-
-                float bx1 = PTS_X[j] + (SIDE_X[j] * c1 + UP_X[j] * s1) * CORD_RADIUS;
-                float by1 = PTS_Y[j] + (SIDE_Y[j] * c1 + UP_Y[j] * s1) * CORD_RADIUS;
-                float bz1 = PTS_Z[j] + (SIDE_Z[j] * c1 + UP_Z[j] * s1) * CORD_RADIUS;
-
-                float bx0 = PTS_X[j] + (SIDE_X[j] * c0 + UP_X[j] * s0) * CORD_RADIUS;
-                float by0 = PTS_Y[j] + (SIDE_Y[j] * c0 + UP_Y[j] * s0) * CORD_RADIUS;
-                float bz0 = PTS_Z[j] + (SIDE_Z[j] * c0 + UP_Z[j] * s0) * CORD_RADIUS;
-
-                float nx = SIDE_X[i] * nCos + UP_X[i] * nSin;
-                float ny = SIDE_Y[i] * nCos + UP_Y[i] * nSin;
-                float nz = SIDE_Z[i] * nCos + UP_Z[i] * nSin;
-                float nLen = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-                if (nLen > 1.0e-5f) {
-                    nx /= nLen;
-                    ny /= nLen;
-                    nz /= nLen;
-                } else {
-                    nx = 0.0f;
-                    ny = 1.0f;
-                    nz = 0.0f;
-                }
-
-                int light0 = SEG_LIGHT[i];
-                int light1 = SEG_LIGHT[j];
-
-                consumer.addVertex(mat, ax0, ay0, az0)
-                        .setColor(fr, fg, fb, 255)
-                        .setUv(u0, v0)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light0)
-                        .setNormal(pose, nx, ny, nz);
-                consumer.addVertex(mat, ax1, ay1, az1)
-                        .setColor(fr, fg, fb, 255)
-                        .setUv(u1, v0)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light0)
-                        .setNormal(pose, nx, ny, nz);
-                consumer.addVertex(mat, bx1, by1, bz1)
-                        .setColor(fr, fg, fb, 255)
-                        .setUv(u1, v1)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light1)
-                        .setNormal(pose, nx, ny, nz);
-                consumer.addVertex(mat, bx0, by0, bz0)
-                        .setColor(fr, fg, fb, 255)
-                        .setUv(u0, v1)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light1)
-                        .setNormal(pose, nx, ny, nz);
-            }
-        }
+        LatexCordGeometry.emitDiamondCord(
+                pose,
+                consumer,
+                SEGMENTS,
+                CORD_RADIUS,
+                cord.colorArgb(),
+                FACE_SPECULAR,
+                PTS_X, PTS_Y, PTS_Z,
+                SIDE_X, SIDE_Y, SIDE_Z,
+                UP_X, UP_Y, UP_Z,
+                SEG_LIGHT
+        );
     }
 
     private static void emitEndClasps(

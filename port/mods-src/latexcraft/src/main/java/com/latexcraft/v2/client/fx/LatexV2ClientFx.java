@@ -122,17 +122,17 @@ public final class LatexV2ClientFx {
                 continue;
             }
 
-            boolean black = ModEffectsV2.hasBlackGooCoating(living);
-            boolean white = ModEffectsV2.hasWhiteGooCoating(living);
+            MobEffectInstance blackInst = living.getEffect(ModEffectsV2.GOO_COATED_BLACK);
+            MobEffectInstance whiteInst = blackInst == null ? living.getEffect(ModEffectsV2.GOO_COATED_WHITE) : null;
+            boolean black = blackInst != null;
+            boolean white = whiteInst != null;
             boolean screen = ModEffectsV2.hasRubberscreen(living);
             if (!black && !white && !screen) {
                 continue;
             }
 
             if (black || white) {
-                MobEffectInstance inst = black
-                        ? living.getEffect(ModEffectsV2.GOO_COATED_BLACK)
-                        : living.getEffect(ModEffectsV2.GOO_COATED_WHITE);
+                MobEffectInstance inst = black ? blackInst : whiteInst;
                 int remaining = inst != null ? inst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
                 float intensity = Math.max(0.20f, EffectMathV2.coatingIntensity(
                         Math.max(1, remaining),

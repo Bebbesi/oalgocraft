@@ -2,6 +2,8 @@ package ca.spottedleaf.starlight.common.light;
 
 import ca.spottedleaf.starlight.common.blockstate.ExtendedAbstractBlockState;
 import ca.spottedleaf.starlight.common.chunk.ExtendedChunk;
+import it.unimi.dsi.fastutil.longs.LongCollection;
+import it.unimi.dsi.fastutil.longs.LongIterator;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -12,9 +14,6 @@ import net.minecraft.world.level.chunk.LightChunkGetter;
 import net.minecraft.world.level.chunk.PalettedContainer;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
 
 public final class BlockStarLightEngine extends StarLightEngine {
 
@@ -118,9 +117,6 @@ public final class BlockStarLightEngine extends StarLightEngine {
         // re-propagating neighbours (done by the decrease queue) will also account for opacity changes in this block
     }
 
-    protected final BlockPos.MutableBlockPos recalcCenterPos = new BlockPos.MutableBlockPos();
-    protected final BlockPos.MutableBlockPos recalcNeighbourPos = new BlockPos.MutableBlockPos();
-
     @Override
     protected int calculateLightValue(final LightChunkGetter lightAccess, final int worldX, final int worldY, final int worldZ,
                                       final int expect) {
@@ -162,7 +158,6 @@ public final class BlockStarLightEngine extends StarLightEngine {
                 // here the block can be conditionally opaque (i.e light cannot propagate from it), so we need to test that
                 // we don't read the blockstate because most of the time this is false, so using the faster
                 // known transparency lookup results in a net win
-                this.recalcNeighbourPos.set(offX, offY, offZ);
                 final VoxelShape neighbourFace = neighbourState.getFaceOcclusionShape(direction.opposite.nms);
                 final VoxelShape thisFace = conditionallyOpaqueState == null ? Shapes.empty() : conditionallyOpaqueState.getFaceOcclusionShape(direction.nms);
                 if (Shapes.faceShapeOccludes(thisFace, neighbourFace)) {
@@ -183,32 +178,36 @@ public final class BlockStarLightEngine extends StarLightEngine {
         return level;
     }
 
+    private static boolean hasLightEmission(final BlockState state) {
+        return state.getLightEmission() > 0;
+    }
+
     @Override
-    protected void propagateBlockChanges(final LightChunkGetter lightAccess, final ChunkAccess atChunk, final Set<BlockPos> positions) {
-        for (final BlockPos pos : positions) {
-            this.checkBlock(lightAccess, pos.getX(), pos.getY(), pos.getZ());
+    protected void propagateBlockChanges(final LightChunkGetter lightAccess, final ChunkAccess atChunk, final LongCollection positions) {
+        final LongIterator it = positions.iterator();
+        while (it.hasNext()) {
+            final long packed = it.nextLong();
+            this.checkBlock(lightAccess, BlockPos.getX(packed), BlockPos.getY(packed), BlockPos.getZ(packed));
         }
 
         this.performLightDecrease(lightAccess);
     }
 
-    protected List<BlockPos> getSources(final LightChunkGetter lightAccess, final ChunkAccess chunk) {
-        final List<BlockPos> sources = new ArrayList<>();
-
+    @Override
+    public void lightChunk(final LightChunkGetter lightAccess, final ChunkAccess chunk, final boolean needsEdgeChecks) {
+        // setup sources directly without intermediate List<BlockPos> allocation or duplicate BlockState reads
+        final int emittedMask = this.emittedLightMask;
         final int offX = chunk.getPos().x() << 4;
         final int offZ = chunk.getPos().z() << 4;
+        final int encodeOffset = this.coordinateOffset;
 
         final LevelChunkSection[] sections = chunk.getSections();
         for (int sectionY = this.minSection; sectionY <= this.maxSection; ++sectionY) {
             final LevelChunkSection section = sections[sectionY - this.minSection];
             if (section == null || section.hasOnlyAir()) {
-                // no sources in empty sections
                 continue;
             }
-            if (!section.maybeHas((final BlockState state) -> {
-                return state.getLightEmission() > 0;
-            })) {
-                // no light sources in palette
+            if (!section.maybeHas(BlockStarLightEngine::hasLightEmission)) {
                 continue;
             }
             final PalettedContainer<BlockState> states = section.states;
@@ -216,43 +215,30 @@ public final class BlockStarLightEngine extends StarLightEngine {
 
             for (int index = 0; index < (16 * 16 * 16); ++index) {
                 final BlockState state = states.get(index);
-                if (state.getLightEmission() <= 0) {
+                final int emittedLight = state.getLightEmission() & emittedMask;
+                if (emittedLight <= 0) {
                     continue;
                 }
 
                 // index = x | (z << 4) | (y << 8)
-                sources.add(new BlockPos(offX | (index & 15), offY | (index >>> 8), offZ | ((index >>> 4) & 15)));
+                final int worldX = offX | (index & 15);
+                final int worldY = offY | (index >>> 8);
+                final int worldZ = offZ | ((index >>> 4) & 15);
+                if (emittedLight <= this.getLightLevel(worldX, worldY, worldZ)) {
+                    // some other source is brighter
+                    continue;
+                }
+
+                this.appendToIncreaseQueue(
+                        ((worldX + (worldZ << 6) + (worldY << (6 + 6)) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
+                                | ((long)(emittedLight & 0xF) << (6 + 6 + 16))
+                                | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
+                                | (((ExtendedAbstractBlockState)state).scalablelux$isConditionallyFullOpaque() ? FLAG_HAS_SIDED_TRANSPARENT_BLOCKS : 0)
+                );
+
+                // propagation wont set this for us
+                this.setLightLevel(worldX, worldY, worldZ, emittedLight);
             }
-        }
-
-        return sources;
-    }
-
-    @Override
-    public void lightChunk(final LightChunkGetter lightAccess, final ChunkAccess chunk, final boolean needsEdgeChecks) {
-        // setup sources
-        final int emittedMask = this.emittedLightMask;
-        final List<BlockPos> positions = this.getSources(lightAccess, chunk);
-        for (int i = 0, len = positions.size(); i < len; ++i) {
-            final BlockPos pos = positions.get(i);
-            final BlockState blockState = this.getBlockState(pos.getX(), pos.getY(), pos.getZ());
-            final int emittedLight = blockState.getLightEmission() & emittedMask;
-
-            if (emittedLight <= this.getLightLevel(pos.getX(), pos.getY(), pos.getZ())) {
-                // some other source is brighter
-                continue;
-            }
-
-            this.appendToIncreaseQueue(
-                    ((pos.getX() + (pos.getZ() << 6) + (pos.getY() << (6 + 6)) + this.coordinateOffset) & ((1L << (6 + 6 + 16)) - 1))
-                            | (emittedLight & 0xFL) << (6 + 6 + 16)
-                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-                            | (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque() ? FLAG_HAS_SIDED_TRANSPARENT_BLOCKS : 0)
-            );
-
-
-            // propagation wont set this for us
-            this.setLightLevel(pos.getX(), pos.getY(), pos.getZ(), emittedLight);
         }
 
         if (needsEdgeChecks) {

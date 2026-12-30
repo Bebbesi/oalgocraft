@@ -4,6 +4,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
 import java.util.ArrayDeque;
@@ -16,6 +18,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.advancements.AdvancementHolder;
@@ -93,10 +96,19 @@ public final class ChatToastListener {
     private volatile boolean activeAnimateOverlay;
 
     // Deduplication state (client thread only).
+    private Component lastTitleComp;
+    private Component lastSubtitleComp;
+    private Component lastOverlayComp;
     private String lastEmittedTitle = "";
     private String lastEmittedSubtitle = "";
     private int lastObservedTitleTime;
     private String lastEmittedActionbar = "";
+
+    private record RecipeEntryHandles(MethodHandle unlockedItem, MethodHandle categoryItem) {
+        static final RecipeEntryHandles MISSING = new RecipeEntryHandles(null, null);
+    }
+
+    private static final Map<Class<?>, RecipeEntryHandles> RECIPE_ENTRY_HANDLES_CACHE = new ConcurrentHashMap<>();
 
     private record StreamEntry(long seq, long timestampMs, String topic, String kind, String severity, JsonObject data) {
         JsonObject toJson() {
@@ -182,9 +194,17 @@ public final class ChatToastListener {
     }
 
     public static synchronized ChatToastListener install() {
+        return install(DEFAULT_CAPACITY);
+    }
+
+    public static synchronized ChatToastListener install(int capacity) {
         ChatToastListener current = instance;
-        if (current == null) {
-            current = new ChatToastListener();
+        if (current == null || (capacity > 0 && current.capacity != capacity)) {
+            if (current != null) {
+                current.detach();
+                current.clear();
+            }
+            current = new ChatToastListener(capacity > 0 ? capacity : DEFAULT_CAPACITY);
             instance = current;
         }
         current.register();
@@ -196,6 +216,7 @@ public final class ChatToastListener {
         ChatToastListener current = instance;
         if (current != null) {
             current.detach();
+            current.clear();
         }
     }
 
@@ -230,6 +251,7 @@ public final class ChatToastListener {
             return;
         }
         attached = false;
+        resetHudDedupe();
         try {
             NeoForge.EVENT_BUS.unregister(this);
         } catch (Throwable ignored) {
@@ -384,33 +406,46 @@ public final class ChatToastListener {
         int stay = ReflectionCache.HUD_TITLE_STAY != null ? ReflectionCache.HUD_TITLE_STAY.getInt(hud) : 0;
         int fadeOut = ReflectionCache.HUD_TITLE_FADE_OUT != null ? ReflectionCache.HUD_TITLE_FADE_OUT.getInt(hud) : 0;
 
-        String titleText = (titleTime > 0 && titleComp != null) ? titleComp.getString() : "";
-        String subtitleText = (titleTime > 0 && subtitleComp != null) ? subtitleComp.getString() : "";
-
-        activeTitle = titleText;
-        activeSubtitle = subtitleText;
         activeTitleTime = Math.max(0, titleTime);
         activeFadeIn = fadeIn;
         activeStay = stay;
         activeFadeOut = fadeOut;
 
-        if (titleTime > 0 && (!titleText.isEmpty() || !subtitleText.isEmpty())) {
-            boolean textChanged = !titleText.equals(lastEmittedTitle) || !subtitleText.equals(lastEmittedSubtitle);
+        if (titleTime > 0 && (titleComp != null || subtitleComp != null)) {
+            boolean compsUnchanged = titleComp == lastTitleComp && subtitleComp == lastSubtitleComp;
             boolean retriggered = titleTime > lastObservedTitleTime;
-            if (textChanged || retriggered) {
-                JsonObject data = new JsonObject();
-                data.addProperty("title", titleText);
-                data.addProperty("subtitle", subtitleText);
-                data.addProperty("titleTime", titleTime);
-                data.addProperty("fadeIn", fadeIn);
-                data.addProperty("stay", stay);
-                data.addProperty("fadeOut", fadeOut);
-                recordAndPublish("title", titleText.isEmpty() ? "subtitle" : "title", "INFO", data);
-                lastEmittedTitle = titleText;
-                lastEmittedSubtitle = subtitleText;
+            if (!compsUnchanged || retriggered) {
+                String titleText = compsUnchanged ? lastEmittedTitle : (titleComp != null ? titleComp.getString() : "");
+                String subtitleText = compsUnchanged ? lastEmittedSubtitle : (subtitleComp != null ? subtitleComp.getString() : "");
+                lastTitleComp = titleComp;
+                lastSubtitleComp = subtitleComp;
+                activeTitle = titleText;
+                activeSubtitle = subtitleText;
+                if (!titleText.isEmpty() || !subtitleText.isEmpty()) {
+                    boolean textChanged = !titleText.equals(lastEmittedTitle) || !subtitleText.equals(lastEmittedSubtitle);
+                    if (textChanged || retriggered) {
+                        JsonObject data = new JsonObject();
+                        data.addProperty("title", titleText);
+                        data.addProperty("subtitle", subtitleText);
+                        data.addProperty("titleTime", titleTime);
+                        data.addProperty("fadeIn", fadeIn);
+                        data.addProperty("stay", stay);
+                        data.addProperty("fadeOut", fadeOut);
+                        recordAndPublish("title", titleText.isEmpty() ? "subtitle" : "title", "INFO", data);
+                        lastEmittedTitle = titleText;
+                        lastEmittedSubtitle = subtitleText;
+                    }
+                } else {
+                    lastEmittedTitle = "";
+                    lastEmittedSubtitle = "";
+                }
             }
             lastObservedTitleTime = titleTime;
         } else {
+            lastTitleComp = null;
+            lastSubtitleComp = null;
+            activeTitle = "";
+            activeSubtitle = "";
             lastEmittedTitle = "";
             lastEmittedSubtitle = "";
             lastObservedTitleTime = 0;
@@ -419,29 +454,40 @@ public final class ChatToastListener {
         int overlayTime = ReflectionCache.HUD_OVERLAY_TIME.getInt(hud);
         Component overlayComp = (Component) ReflectionCache.HUD_OVERLAY_MSG.get(hud);
         boolean animate = ReflectionCache.HUD_OVERLAY_ANIMATE != null && ReflectionCache.HUD_OVERLAY_ANIMATE.getBoolean(hud);
-        String overlayText = (overlayTime > 0 && overlayComp != null) ? overlayComp.getString() : "";
-
-        activeActionbar = overlayText;
         activeActionbarTime = Math.max(0, overlayTime);
         activeAnimateOverlay = animate;
 
-        if (overlayTime > 0 && !overlayText.isEmpty()) {
-            // Compare text only so mods that refresh identical actionbar text every tick do not spam.
-            if (!overlayText.equals(lastEmittedActionbar)) {
-                JsonObject data = new JsonObject();
-                data.addProperty("actionbar", overlayText);
-                data.addProperty("message", overlayText);
-                data.addProperty("overlayTime", overlayTime);
-                data.addProperty("animateColor", animate);
-                recordAndPublish("title", "actionbar", "INFO", data);
-                lastEmittedActionbar = overlayText;
+        if (overlayTime > 0 && overlayComp != null) {
+            if (overlayComp != lastOverlayComp) {
+                lastOverlayComp = overlayComp;
+                String overlayText = overlayComp.getString();
+                activeActionbar = overlayText;
+                if (!overlayText.isEmpty()) {
+                    // Compare text only so mods that refresh identical actionbar text every tick do not spam.
+                    if (!overlayText.equals(lastEmittedActionbar)) {
+                        JsonObject data = new JsonObject();
+                        data.addProperty("actionbar", overlayText);
+                        data.addProperty("message", overlayText);
+                        data.addProperty("overlayTime", overlayTime);
+                        data.addProperty("animateColor", animate);
+                        recordAndPublish("title", "actionbar", "INFO", data);
+                        lastEmittedActionbar = overlayText;
+                    }
+                } else {
+                    lastEmittedActionbar = "";
+                }
             }
         } else {
+            lastOverlayComp = null;
+            activeActionbar = "";
             lastEmittedActionbar = "";
         }
     }
 
     private void resetHudDedupe() {
+        lastTitleComp = null;
+        lastSubtitleComp = null;
+        lastOverlayComp = null;
         lastEmittedTitle = "";
         lastEmittedSubtitle = "";
         lastObservedTitleTime = 0;
@@ -856,18 +902,19 @@ public final class ChatToastListener {
                 }
                 JsonObject itemObj = new JsonObject();
                 try {
-                    java.lang.reflect.Method unlockedMethod = entry.getClass().getDeclaredMethod("unlockedItem");
-                    unlockedMethod.setAccessible(true);
-                    Object unlocked = unlockedMethod.invoke(entry);
-                    if (unlocked instanceof ItemStack stack && !stack.isEmpty()) {
-                        itemObj.addProperty("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
-                        itemObj.addProperty("name", stack.getHoverName().getString());
+                    RecipeEntryHandles handles = resolveRecipeEntryHandles(entry.getClass());
+                    if (handles.unlockedItem() != null) {
+                        Object unlocked = handles.unlockedItem().invoke(entry);
+                        if (unlocked instanceof ItemStack stack && !stack.isEmpty()) {
+                            itemObj.addProperty("item", BuiltInRegistries.ITEM.getKey(stack.getItem()).toString());
+                            itemObj.addProperty("name", stack.getHoverName().getString());
+                        }
                     }
-                    java.lang.reflect.Method categoryMethod = entry.getClass().getDeclaredMethod("categoryItem");
-                    categoryMethod.setAccessible(true);
-                    Object category = categoryMethod.invoke(entry);
-                    if (category instanceof ItemStack catStack && !catStack.isEmpty()) {
-                        itemObj.addProperty("categoryItem", BuiltInRegistries.ITEM.getKey(catStack.getItem()).toString());
+                    if (handles.categoryItem() != null) {
+                        Object category = handles.categoryItem().invoke(entry);
+                        if (category instanceof ItemStack catStack && !catStack.isEmpty()) {
+                            itemObj.addProperty("categoryItem", BuiltInRegistries.ITEM.getKey(catStack.getItem()).toString());
+                        }
                     }
                 } catch (Throwable ignored) {
                 }
@@ -878,6 +925,28 @@ public final class ChatToastListener {
             out.add("items", items);
             out.addProperty("title", "New Recipes Unlocked");
         } catch (Throwable ignored) {
+        }
+    }
+
+    private static RecipeEntryHandles resolveRecipeEntryHandles(Class<?> entryClass) {
+        return RECIPE_ENTRY_HANDLES_CACHE.computeIfAbsent(entryClass, cls -> {
+            MethodHandles.Lookup lookup = MethodHandles.lookup();
+            MethodHandle unlocked = unreflectNoArg(lookup, cls, "unlockedItem");
+            MethodHandle category = unreflectNoArg(lookup, cls, "categoryItem");
+            if (unlocked == null && category == null) {
+                return RecipeEntryHandles.MISSING;
+            }
+            return new RecipeEntryHandles(unlocked, category);
+        });
+    }
+
+    private static MethodHandle unreflectNoArg(MethodHandles.Lookup lookup, Class<?> cls, String name) {
+        try {
+            java.lang.reflect.Method m = cls.getDeclaredMethod(name);
+            m.setAccessible(true);
+            return lookup.unreflect(m);
+        } catch (Throwable ignored) {
+            return null;
         }
     }
 

@@ -5,9 +5,8 @@
   if (!OC) return;
   var D = OC.D, el = OC.el;
 
-  var TOOLS = ["pickaxe", "axe", "shovel", "hoe"];
-  var WEAPONS = ["sword", "spear", "dagger", "greatsword", "halberd", "battle_axe"];
   var ARMOR = ["helmet", "chestplate", "leggings", "boots"];
+  var ARMOR_SET = {helmet: true, chestplate: true, leggings: true, boots: true};
   // what a tier can mine, read from the vanilla "incorrect for" tag it uses
   var MINES_AS = {
     "minecraft:incorrect_for_wooden_tool": "like wood",
@@ -36,16 +35,28 @@
 
   // ---------------------------------------------------------------- materials, relics, sigils, guide
   var materials = document.getElementById("materials");
-  if (materials) D.recipes.materials.forEach(function (r) { materials.appendChild(card(r)); });
+  if (materials) {
+    var matFrag = document.createDocumentFragment();
+    D.recipes.materials.forEach(function (r) { matFrag.appendChild(card(r)); });
+    materials.appendChild(matFrag);
+  }
 
   var relics = document.getElementById("relics");
-  if (relics) D.recipes.relics.forEach(function (r) { relics.appendChild(card(r)); });
+  if (relics) {
+    var relFrag = document.createDocumentFragment();
+    D.recipes.relics.forEach(function (r) { relFrag.appendChild(card(r)); });
+    relics.appendChild(relFrag);
+  }
 
   var sigils = document.getElementById("sigils");
-  if (sigils) D.recipes.sigils.forEach(function (r) {
-    var dimId = "oalgocraft:age" + r.output.slice(-2);
-    sigils.appendChild(card(r, el("p", {class: "small"}, ["Leads to ", OC.dimLink(dimId)])));
-  });
+  if (sigils) {
+    var sigFrag = document.createDocumentFragment();
+    D.recipes.sigils.forEach(function (r) {
+      var dimId = "oalgocraft:age" + r.output.slice(-2);
+      sigFrag.appendChild(card(r, el("p", {class: "small"}, ["Leads to ", OC.dimLink(dimId)])));
+    });
+    sigils.appendChild(sigFrag);
+  }
 
   var guide = document.getElementById("guide");
   if (guide) guide.appendChild(card(D.recipes.guide));
@@ -59,7 +70,7 @@
   function pieceId(g, type) { return "oalgocraft:" + g.tier + "_" + type; }
 
   function statLine(type, p) {
-    if (ARMOR.indexOf(type) >= 0) {
+    if (ARMOR_SET[type]) {
       return "Armor " + OC.fmt(p.armor) + " · Toughness " + OC.fmt(p.toughness) + " · Durability " + OC.num(p.durability);
     }
     return "Damage " + OC.fmt(p.attack_damage) + " · Speed " + OC.fmt(p.attack_speed) + " · Durability " + OC.num(p.durability);
@@ -78,7 +89,7 @@
     ]);
     var rows = D.gear_types.map(function (t) {
       var p = g.pieces[t];
-      var armor = ARMOR.indexOf(t) >= 0;
+      var armor = !!ARMOR_SET[t];
       function cell(v) { return el("td", {class: "num", text: v == null ? "—" : v}); }
       return el("tr", null, [
         el("th", {scope: "row"}, OC.chip(pieceId(g, t))),
@@ -185,14 +196,19 @@
     ])));
     var rows = [];
     // the spear and the shovel share one shape in every set: one row says it for all sixteen
-    var spearShovel = D.overlaps.filter(function (o) {
-      return /^oalgocraft:.+_shovel$/.test(o.a) && /^oalgocraft:.+_spear$/.test(o.b);
+    var spearShovelRe = /^oalgocraft:.+_shovel$/;
+    var spearShovelTargetRe = /^oalgocraft:.+_spear$/;
+    var spearShovelCount = 0;
+    var spearShovelShown = false;
+    D.overlaps.forEach(function (o) {
+      if (spearShovelRe.test(o.a) && spearShovelTargetRe.test(o.b)) spearShovelCount++;
     });
     D.overlaps.forEach(function (o) {
-      if (spearShovel.indexOf(o) >= 0) {
-        if (o !== spearShovel[0]) return;
+      if (spearShovelRe.test(o.a) && spearShovelTargetRe.test(o.b)) {
+        if (spearShovelShown) return;
+        spearShovelShown = true;
         rows.push(el("tr", null, [
-          el("td", null, "Shovel of every set (" + spearShovel.length + " set)"),
+          el("td", null, "Shovel of every set (" + spearShovelCount + (spearShovelCount === 1 ? " set)" : " sets)")),
           el("td", null, "Spear of the same set"),
           el("td", {text: "OalgoCraft"}),
           el("td", {text: "the same"})

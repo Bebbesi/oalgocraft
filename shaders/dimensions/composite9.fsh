@@ -13,11 +13,18 @@ vec3 gauss1D(vec2 coord,vec2 dir,float alpha,int maxIT){
 	float invStep = 1.0 / max(2.0 * texelSize.y, 1e-6);
 	int iMin = max(-maxIT, int(ceil((minTC - coord.y) * invStep - 0.25)));
 	int iMax = min(maxIT, int(floor((maxTC - coord.y) * invStep - 0.25)));
-	for (int i = iMin; i <= iMax; i++){
-		float fi = float(i);
-		float weight = exp(-fi*fi*alpha*4.0);
-		vec2 spCoord = coord+dir*texelSize*(2.0*fi+0.5);
-		tot += vec4(texture2D(colortex6,spCoord).rgb,1.0)*weight;
+	if (iMin <= iMax) {
+		float k = alpha * 4.0;
+		float fiMin = float(iMin);
+		float weight = exp(-fiMin * fiMin * k);
+		float dWeight = exp(-(2.0 * fiMin + 1.0) * k);
+		float ddWeight = exp(-2.0 * k);
+		for (int i = iMin; i <= iMax; i++){
+			vec2 spCoord = coord + dir * texelSize * (2.0 * float(i) + 0.5);
+			tot += vec4(texture2D(colortex6, spCoord).rgb, 1.0) * weight;
+			weight *= dWeight;
+			dWeight *= ddWeight;
+		}
 	}
 	return  tot.rgb/max(1.0,tot.a);
 }
@@ -43,8 +50,8 @@ void main() {
 	vec2 tc32 = texcoord*vec2(32.0,16.)-vec2(0.9375*resScale.x+16.*texelSize.x,0.)*32.0;
 	vec2 tc64 = texcoord*vec2(64.0,32.)-vec2(0.96875*resScale.x+20.*texelSize.x,0.)*64.0;
 
-	if (tc2.x < 1.0*resScale.x && tc2.y <1.0*resScale.y)
-		outColor = gauss1D(texcoord/vec2(2.0,4.0),gaussDir,0.16,0);
+	if (tc2.x < 1.0*resScale.x && tc2.y <= 1.0*resScale.y - 2.0*texelSize.y)
+		outColor = texture2D(colortex6, texcoord / vec2(2.0, 4.0) + gaussDir * texelSize * 0.5).rgb;
 	else if (tc4.x > 0.0 && tc4.y > 0.0 && tc4.x < 1.0*resScale.x && tc4.y <1.0*resScale.y)
 		outColor = gauss1D(texcoord/vec2(2.0,2.0),gaussDir,0.16,3);
 	else if (tc8.x > 0.0 && tc8.y > 0.0 && tc8.x < 1.0*resScale.x && tc8.y <1.0*resScale.y)

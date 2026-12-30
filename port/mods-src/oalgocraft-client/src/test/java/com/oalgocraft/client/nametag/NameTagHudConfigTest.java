@@ -136,6 +136,18 @@ class NameTagHudConfigTest {
 
         assertEquals(UiTheme.SAKURA, NameTagTweakConfig.uiTheme);
         assertEquals(1.10f, NameTagTweakConfig.scale, 0.001f);
+        assertEquals(UiTheme.SAKURA, NameTagTweakConfig.snapshot().uiTheme());
+        assertEquals(1.10f, NameTagTweakConfig.snapshot().scale(), 0.001f);
+
+        // Verify triggerReloadCheck bypasses passive 30s throttle immediately
+        Files.writeString(cfg, "uiTheme=synthwave\nscale=0.90\n", StandardCharsets.UTF_8);
+        Files.setLastModifiedTime(cfg, FileTime.fromMillis(Files.getLastModifiedTime(cfg).toMillis() + 5_000L));
+        NameTagTweakConfig.maybeReload();
+        assertEquals(UiTheme.SAKURA, NameTagTweakConfig.snapshot().uiTheme(),
+                "Passive maybeReload within 30s window must skip disk stat");
+        NameTagTweakConfig.triggerReloadCheck();
+        assertEquals(UiTheme.SYNTHWAVE, NameTagTweakConfig.snapshot().uiTheme());
+        assertEquals(0.90f, NameTagTweakConfig.snapshot().scale(), 0.001f);
     }
 
     @Test

@@ -27,6 +27,7 @@ import argparse
 import fnmatch
 import io
 import json
+import lzma
 import os
 import re
 import shutil
@@ -44,11 +45,16 @@ OUT_DATA = WEB / "assets" / "js" / "data.js"
 IMG = WEB / "assets" / "img"
 PORT_LOCK = ROOT / "port" / "modlist.26.4.lock.json"
 LAUNCHER_CSPROJ = ROOT / "launcher" / "OalgoCraft.Launcher.csproj"
-MC_VERSION = json.loads(PORT_LOCK.read_text(encoding="utf-8"))["mc"]
+PORT_LOCK_DATA = json.loads(PORT_LOCK.read_text(encoding="utf-8"))
+MC_VERSION = PORT_LOCK_DATA["mc"]
 # The installed client the OalgoCraft Launcher keeps (versions/, assets/, game/mods); OALGO_CLIENT points elsewhere.
-CLIENT = Path(os.environ.get("OALGO_CLIENT") or Path(os.environ.get("LOCALAPPDATA", "")) / "OalgoCraft" / "_client")
-MODS = CLIENT / "game" / "mods"
-CLIENT_JAR = CLIENT / "versions" / MC_VERSION / f"{MC_VERSION}.jar"
+_client_env = os.environ.get("OALGO_CLIENT")
+_local_app_data = os.environ.get("LOCALAPPDATA")
+CLIENT = (Path(_client_env) if _client_env
+          else Path(_local_app_data) / "OalgoCraft" / "_client" if _local_app_data
+          else None)
+MODS = CLIENT / "game" / "mods" if CLIENT else None
+CLIENT_JAR = CLIENT / "versions" / MC_VERSION / f"{MC_VERSION}.jar" if CLIENT else None
 TITLE_TEX = ROOT / "port" / "mods-src" / "oalgocraft-client" / "src" / "main" / "resources" / "assets" / "oalgocraft_client" / "textures" / "gui" / "title"
 ITEM_TEX = ROOT / "kubejs" / "assets" / "oalgocraft" / "textures" / "item"
 
@@ -279,12 +285,14 @@ class Names:
             self.en.update(load_json(base))
 
     def _load_vanilla(self):
-        check(CLIENT_JAR.exists(), f"missing {CLIENT_JAR} (vanilla English names)")
+        check(CLIENT_JAR is not None and CLIENT_JAR.exists(),
+              f"missing {CLIENT_JAR or 'OALGO_CLIENT/LOCALAPPDATA'} (vanilla English names)")
         with zipfile.ZipFile(CLIENT_JAR) as z:
             self.en.update(json.loads(z.read("assets/minecraft/lang/en_us.json").decode("utf-8")))
 
     def _load_mods(self):
-        check(MODS.is_dir(), f"missing {MODS} (mod names)")
+        check(MODS is not None and MODS.is_dir(),
+              f"missing {MODS or 'OALGO_CLIENT/LOCALAPPDATA'} (mod names)")
         for jar in sorted(MODS.glob("*.jar")):
             try:
                 z = zipfile.ZipFile(jar)
@@ -369,17 +377,71 @@ class Names:
 
 # --------------------------------------------------------------------------------------------- Ages of items
 
-def item_age(ages_cfg: dict, ident: str) -> int:
-    """ages.json resolution without tags (exempt -> items -> patterns -> namespaces -> fallback)."""
-    if ident in ages_cfg["exempt_items"]:
-        return 0
-    if ident in ages_cfg["items"]:
-        return ages_cfg["items"][ident]
-    for rule in ages_cfg["patterns"]:
-        if fnmatch.fnmatchcase(ident, rule["pattern"]):
-            return rule["age"]
-    ns = ident.split(":", 1)[0]
-    return ages_cfg["namespaces"].get(ns, ages_cfg["fallback_age"])
+def load_item_tags() -> dict[str, set[str]]:
+    """Load item -> tag set from _build/registry/item_tags.tsv or ci/registry/item_tags.tsv.xz."""
+    raw_tsv = ROOT / "_build" / "registry" / "item_tags.tsv"
+    xz_tsv = ROOT / "ci" / "registry" / "item_tags.tsv.xz"
+    out: dict[str, set[str]] = {}
+    if raw_tsv.is_file():
+        fh = raw_tsv.open("r", encoding="utf-8")
+    elif xz_tsv.is_file():
+        fh = lzma.open(xz_tsv, "rt", encoding="utf-8")
+    else:
+        return out
+    with fh:
+        for idx, line in enumerate(fh):
+            line = line.rstrip("\r\n")
+            if not line or (idx == 0 and line.startswith("item\t")):
+                continue
+            ident, sep, tags_csv = line.partition("\t")
+            if sep and tags_csv:
+                out[ident] = set(tags_csv.split(","))
+    return out
+
+
+class ItemAgeResolver:
+    """Matches AgeRules.java precedence: exempt_items -> items -> patterns -> tags -> namespaces -> fallback_age."""
+
+    def __init__(self, ages_cfg: dict, item_tags: dict[str, set[str]] | None = None):
+        self.exempt_ids: set[str] = set()
+        self.exempt_globs: list[re.Pattern[str]] = []
+        for entry in ages_cfg.get("exempt_items", ()):
+            if any(ch in entry for ch in "*?[]"):
+                self.exempt_globs.append(re.compile(fnmatch.translate(entry)))
+            else:
+                self.exempt_ids.add(entry)
+        self.items: dict[str, int] = ages_cfg["items"]
+        self.patterns: list[tuple[re.Pattern[str], int]] = [
+            (re.compile(fnmatch.translate(rule["pattern"])), rule["age"])
+            for rule in ages_cfg["patterns"]
+        ]
+        self.tags: list[tuple[str, int]] = list(ages_cfg.get("tags", {}).items())
+        self.item_tags: dict[str, set[str]] = item_tags if item_tags is not None else {}
+        self.namespaces: dict[str, int] = ages_cfg["namespaces"]
+        self.fallback_age: int = ages_cfg["fallback_age"]
+
+    def resolve(self, ident: str) -> int:
+        if ident in self.exempt_ids or any(rx.match(ident) for rx in self.exempt_globs):
+            return 0
+        age = self.items.get(ident)
+        if age is not None:
+            return age
+        for rx, pat_age in self.patterns:
+            if rx.match(ident):
+                return pat_age
+        if self.tags:
+            tags = self.item_tags.get(ident)
+            if tags:
+                for tag, tag_age in self.tags:
+                    if tag in tags:
+                        return tag_age
+        ns = ident.split(":", 1)[0]
+        return self.namespaces.get(ns, self.fallback_age)
+
+
+def item_age(ages_cfg: dict, ident: str, item_tags: dict[str, set[str]] | None = None) -> int:
+    """Resolve an item's Age using ages.json (including tag rules when item_tags is provided)."""
+    return ItemAgeResolver(ages_cfg, item_tags).resolve(ident)
 
 
 # --------------------------------------------------------------------------------------------- recipe overlap
@@ -412,37 +474,54 @@ def ing_class(values: frozenset) -> frozenset:
     return frozenset(one(v) for v in values)
 
 
-def trim(pattern: list[str]) -> list[str]:
+def _trim_pattern(pattern: list[str]) -> tuple[tuple[str, ...], int, int, int]:
+    """Return (trimmed_rows, height, width, non_empty_count) for a shaped crafting pattern."""
+    if not pattern:
+        return (), 0, 0, 0
     width = max(len(r) for r in pattern)
     rows = [r.ljust(width) for r in pattern]
     while rows and not rows[0].strip():
         rows.pop(0)
     while rows and not rows[-1].strip():
         rows.pop()
+    if not rows:
+        return (), 0, 0, 0
     cols = [i for i in range(width) if any(r[i] != " " for r in rows)]
-    return [r[min(cols):max(cols) + 1] for r in rows]
+    lo, hi = cols[0], cols[-1] + 1
+    trimmed = tuple(r[lo:hi] for r in rows)
+    filled = sum(1 for r in trimmed for ch in r if ch != " ")
+    return trimmed, len(trimmed), hi - lo, filled
+
+
+def _shaped_match(rows_a: tuple[str, ...], k1: dict, rows_b: tuple[str, ...], k2: dict) -> bool:
+    for ra, rb in zip(rows_a, rows_b):
+        for ca, cb in zip(ra, rb):
+            if (ca == " ") != (cb == " "):
+                return False
+            if ca != " " and not (k1[ca] & k2[cb]):
+                return False
+    return True
+
+
+def _key_classes(raw_key: dict) -> dict:
+    return {c: ing_class(ing_set(v)) for c, v in raw_key.items()}
+
+
+def trim(pattern: list[str]) -> list[str]:
+    return list(_trim_pattern(pattern)[0])
 
 
 def same_shaped(p1, k1, p2, k2) -> bool:
-    p1, p2 = trim(p1), trim(p2)
-    for mirrored in (False, True):
-        a = [r[::-1] for r in p1] if mirrored else p1
-        if len(a) != len(p2) or any(len(x) != len(y) for x, y in zip(a, p2)):
-            continue
-        ok = True
-        for ra, rb in zip(a, p2):
-            for ca, cb in zip(ra, rb):
-                if (ca == " ") != (cb == " "):
-                    ok = False
-                elif ca != " " and not (ing_class(k1[ca]) & ing_class(k2[cb])):
-                    ok = False
-                if not ok:
-                    break
-            if not ok:
-                break
-        if ok:
-            return True
-    return False
+    t1, h1, w1, c1 = _trim_pattern(p1)
+    t2, h2, w2, c2 = _trim_pattern(p2)
+    if (h1, w1, c1) != (h2, w2, c2):
+        return False
+    kc1 = {c: ing_class(v) for c, v in k1.items()}
+    kc2 = {c: ing_class(v) for c, v in k2.items()}
+    if _shaped_match(t1, kc1, t2, kc2):
+        return True
+    mir = tuple(r[::-1] for r in t1)
+    return mir != t1 and _shaped_match(mir, kc1, t2, kc2)
 
 
 def conditions_hold(conds, loaded: set[str]):
@@ -476,21 +555,42 @@ def conditions_hold(conds, loaded: set[str]):
     return result
 
 
-def scan_overlaps(shaped: list[dict], ages_cfg: dict, names: Names) -> list[dict]:
+def scan_overlaps(shaped: list[dict], ages_cfg: dict | ItemAgeResolver, names: Names) -> list[dict]:
     """Pairs of shaped recipes that a crafting grid cannot tell apart: inside the pack and against every mod jar."""
+    resolver = ages_cfg if isinstance(ages_cfg, ItemAgeResolver) else ItemAgeResolver(ages_cfg)
     loaded = {"minecraft", "neoforge", "kubejs", "oalgocraft"}
     for info in names.mod_ids.values():
         loaded.update(info["ids"])
-    ours = [(r["output"], r["pattern"], {c: ing_set(v) for c, v in r["key"].items()}) for r in shaped]
+
+    ours = []
+    ours_by_shape: dict[tuple[int, int, int], list[tuple[int, str, tuple[str, ...], tuple[str, ...], dict]]] = {}
+    our_tokens: set = set()
+    for idx, r in enumerate(shaped):
+        rows, h, w, filled = _trim_pattern(r["pattern"])
+        mir = tuple(row[::-1] for row in rows)
+        kcls = _key_classes(r["key"])
+        for cls_set in kcls.values():
+            our_tokens.update(cls_set)
+        entry = (idx, r["output"], rows, mir, kcls)
+        ours.append(entry)
+        ours_by_shape.setdefault((h, w, filled), []).append(entry)
+
     found = []
-    for i in range(len(ours)):
-        for j in range(i + 1, len(ours)):
-            a, b = ours[i], ours[j]
-            if same_shaped(a[1], a[2], b[1], b[2]):
-                found.append({"a": a[0], "b": b[0], "source": "OalgoCraft (KubeJS)", "conditional": False})
+    for i, out_a, rows_a, mir_a, kcls_a in ours:
+        h, w = len(rows_a), len(rows_a[0]) if rows_a else 0
+        filled = sum(1 for row in rows_a for ch in row if ch != " ")
+        for j, out_b, rows_b, _, kcls_b in ours_by_shape[(h, w, filled)]:
+            if j <= i:
+                continue
+            if _shaped_match(rows_a, kcls_a, rows_b, kcls_b) or (
+                mir_a != rows_a and _shaped_match(mir_a, kcls_a, rows_b, kcls_b)
+            ):
+                found.append({"a": out_a, "b": out_b, "source": "OalgoCraft (KubeJS)", "conditional": False})
+
     # OalgoCraft's own jars carry the same gear recipes as KubeJS, so they are not "another mod"
+    check(MODS is not None and CLIENT_JAR is not None, "OALGO_CLIENT or LOCALAPPDATA is required to scan overlaps")
     jars = [j for j in sorted(MODS.glob("*.jar")) if not j.name.startswith("oalgocraft-")] + [CLIENT_JAR]
-    others = []
+    others_by_shape: dict[tuple[int, int, int], list[tuple[str, tuple[str, ...], dict, str, bool]]] = {}
     for jar in jars:
         try:
             z = zipfile.ZipFile(jar)
@@ -517,46 +617,65 @@ def scan_overlaps(shaped: list[dict], ages_cfg: dict, names: Names) -> list[dict
                 if not rid:
                     continue
                 try:
-                    others.append((rid, pat, {c: ing_set(v) for c, v in key.items()}, jar.name, active is None))
+                    okey_cls = _key_classes(key)
                 except TypeError:
                     continue
-    # only recipes built from the vanilla/common ingredients can collide with ours; prefilter on the tokens used
-    our_tokens = set().union(*(ing_class(v) for _, _, k in ours for v in k.values()))
-    for out, pat, key in ours:
+                # only recipes built from ingredients overlapping our tokens can collide with ours
+                if not all(v & our_tokens for v in okey_cls.values()):
+                    continue
+                orows, oh, ow, ofilled = _trim_pattern(pat)
+                if not orows:
+                    continue
+                others_by_shape.setdefault((oh, ow, ofilled), []).append(
+                    (rid, orows, okey_cls, jar.name, active is None)
+                )
+
+    for _, out, rows, mir, kcls in ours:
         if out.startswith("oalgocraft:") and all(
-                any(t.startswith("item:oalgocraft:") for t in v) for v in key.values()):
+                any(t.startswith("item:oalgocraft:") for t in v) for v in kcls.values()):
             continue
-        for rid, opat, okey, jar, uncertain in others:
-            if not all(ing_class(v) & our_tokens for v in okey.values()):
-                continue
-            if same_shaped(pat, key, opat, okey):
+        h, w = len(rows), len(rows[0]) if rows else 0
+        filled = sum(1 for row in rows for ch in row if ch != " ")
+        for rid, orows, okey_cls, jar, uncertain in others_by_shape.get((h, w, filled), ()):
+            if _shaped_match(rows, kcls, orows, okey_cls) or (
+                mir != rows and _shaped_match(mir, kcls, orows, okey_cls)
+            ):
                 found.append({"a": out, "b": rid, "source": jar, "conditional": uncertain})
+
     for f in found:
-        f["a_age"] = item_age(ages_cfg, f["a"])
-        f["b_age"] = item_age(ages_cfg, f["b"])
+        f["a_age"] = resolver.resolve(f["a"])
+        f["b_age"] = resolver.resolve(f["b"])
         f["b_name"] = names.item(f["b"]) if f["b"].split(":")[0] != "oalgocraft" else None
     return found
 
 
-def write_favicon(logo: Path, out: Path) -> None:
+def write_favicon(logo: Path, out: Path, ico_out: Path | None = None) -> None:
     """The first letter of the OalgoCraft logo on a square canvas, scaled with nearest neighbour."""
     from PIL import Image
-    img = Image.open(logo).convert("RGBA")
-    alpha = img.getchannel("A").point(lambda v: 255 if v > 200 else 0)  # the letters' soft drop shadow joins them
-    w, h = img.size
-    cols = [x for x in range(w) if alpha.crop((x, 0, x + 1, h)).getbbox()]
-    end = cols[0]
-    while end + 1 < w and end + 1 in cols:
-        end += 1
-    glyph = img.crop((cols[0], 0, end + 1, h))
-    glyph = glyph.crop(glyph.getbbox())
-    side = max(glyph.size)
-    canvas = Image.new("RGBA", (side, side), (0, 0, 0, 0))
-    canvas.paste(glyph, ((side - glyph.width) // 2, (side - glyph.height) // 2))
-    icon = canvas.resize((64, 64), Image.NEAREST)
-    icon.save(out)
-    # browsers still ask for /favicon.ico at the site root
-    icon.save(out.parents[2] / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+    with Image.open(logo) as raw_img:
+        img = raw_img.convert("RGBA")
+    with img:
+        alpha = img.getchannel("A").point(lambda v: 255 if v > 200 else 0)  # the letters' soft drop shadow joins them
+        try:
+            w, h = img.size
+            cols = [x for x in range(w) if alpha.crop((x, 0, x + 1, h)).getbbox()]
+            end = cols[0]
+            while end + 1 < w and end + 1 in cols:
+                end += 1
+            glyph_box = img.crop((cols[0], 0, end + 1, h))
+            with glyph_box:
+                bbox = glyph_box.getbbox()
+                with glyph_box.crop(bbox) as glyph:
+                    side = max(glyph.size)
+                    with Image.new("RGBA", (side, side), (0, 0, 0, 0)) as canvas:
+                        canvas.paste(glyph, ((side - glyph.width) // 2, (side - glyph.height) // 2))
+                        with canvas.resize((64, 64), Image.NEAREST) as icon:
+                            icon.save(out)
+                            # browsers still ask for /favicon.ico at the site root
+                            target_ico = ico_out if ico_out is not None else out.parents[2] / "favicon.ico"
+                            icon.save(target_ico, sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])
+        finally:
+            alpha.close()
 
 
 # --------------------------------------------------------------------------------------------- main
@@ -578,6 +697,7 @@ def main() -> None:
     args = ap.parse_args()
 
     ages_cfg = load_json(ROOT / "config" / "oalgocraft" / "ages.json")
+    age_resolver = ItemAgeResolver(ages_cfg, load_item_tags())
     gear_spec = load_json(ROOT / "scripts" / "gear_spec.json")
     lock = load_json(ROOT / "scripts" / "modlist.lock.json")
     chapters = [load_json(ROOT / "quests" / "content" / f"age_{n:02d}.json") for n in range(1, 17)]
@@ -743,7 +863,6 @@ def main() -> None:
                  for q in qs for t in q["tasks"] if t["type"] == "kill"]
         dims = sorted(d for d, a in dimensions.items() if a == n)
         namespaces = sorted(ns for ns, a in ages_cfg["namespaces"].items() if a == n and ns in shipped)
-        relic = by_output[f"oalgocraft:relic_{ch['key']}"]
         item_ids.add(ch["icon"])
         # single-item exceptions to the namespace rule that land in this Age (oalgocraft's own items are listed elsewhere)
         rules = [{"kind": "item", "value": i} for i, a in ages_cfg["items"].items()
@@ -788,18 +907,24 @@ def main() -> None:
         if m:
             item_ids.add("oalgocraft:" + m.group(1))
     IMG.mkdir(parents=True, exist_ok=True)
-    (IMG / "items").mkdir(exist_ok=True)
+    items_img_dir = IMG / "items"
+    items_img_dir.mkdir(exist_ok=True)
+    written_icons: set[str] = set()
     items = {}
     for ident in sorted(item_ids):
         entry = names.item(ident)
         if ident.startswith("oalgocraft:"):
             tex = ITEM_TEX / (ident.split(":", 1)[1] + ".png")
             check(tex.exists(), f"missing icon {tex}")
-            shutil.copyfile(tex, IMG / "items" / tex.name)
+            shutil.copyfile(tex, items_img_dir / tex.name)
+            written_icons.add(tex.name)
             entry["icon"] = "assets/img/items/" + tex.name
         if not ident.startswith("#"):
-            entry["age"] = item_age(ages_cfg, ident)
+            entry["age"] = age_resolver.resolve(ident)
         items[ident] = entry
+    for old_icon in items_img_dir.glob("*.png"):
+        if old_icon.name not in written_icons:
+            old_icon.unlink()
     entities = {e: names.entity(e) for e in sorted(entity_ids)}
 
     # ---- dimensions
@@ -812,7 +937,7 @@ def main() -> None:
         return re.sub(r"[^a-z0-9]", "", text.lower())
 
     known = {}
-    for entry in lock["mods"] + load_json(PORT_LOCK)["mods"]:  # the 26.4 lock wins
+    for entry in lock["mods"] + PORT_LOCK_DATA["mods"]:  # the 26.4 lock wins
         for k in (entry.get("slug"), entry.get("title")):
             if k:
                 known[slug(k)] = entry
@@ -882,7 +1007,7 @@ def main() -> None:
                 continue
         keys.append({"id": ident, "label": label, "mod": mod, "key": combo})
 
-    overlaps = scan_overlaps(shaped, ages_cfg, names)
+    overlaps = scan_overlaps(shaped, age_resolver, names)
 
     client_jars = args.client_jars if args.client_jars is not None else (
         int(os.environ["OC_CLIENT_JARS"]) if os.environ.get("OC_CLIENT_JARS") else len(names.mod_ids))
@@ -892,7 +1017,7 @@ def main() -> None:
         int(os.environ["OC_MOD_IDS"]) if os.environ.get("OC_MOD_IDS") else len(shipped - {"minecraft", "oalgocraft"}))
 
     meta = {
-        "mc": MC_VERSION, "neoforge": load_json(PORT_LOCK)["neoforge"], "mods": len(mods), "quests": quest_total,
+        "mc": MC_VERSION, "neoforge": PORT_LOCK_DATA["neoforge"], "mods": len(mods), "quests": quest_total,
         "gear": sum(len(g["pieces"]) for g in gear), "item_rules": len(ages_cfg["items"]),
         "patterns": len(ages_cfg["patterns"]), "namespaces": sum(ns in shipped for ns in ages_cfg["namespaces"]),
         "dimensions": len(dimensions), "fallback_age": ages_cfg["fallback_age"],
@@ -915,19 +1040,18 @@ def main() -> None:
         "overlaps": overlaps,
         "mods": mods,
         "keys": keys,
-        "patterns": ages_cfg["patterns"],
     }
     OUT_DATA.parent.mkdir(parents=True, exist_ok=True)
     payload = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     OUT_DATA.write_text("/* Generated by scripts/gen_website.py from the pack sources. Do not edit by hand. */\n"
-                        "window.OALGO=" + payload + ";\n", encoding="utf-8")
+                        "window.OALGO=" + payload + ";\n", encoding="utf-8", newline="\n")
 
     # ---- title screen art and logo
     (IMG / "title").mkdir(exist_ok=True)
     for name in ("sky.png", "far.png", "near.png", "logo.png"):
         shutil.copyfile(TITLE_TEX / name, IMG / "title" / name)
     shutil.copyfile(ROOT / "documentation" / "assets" / "logo_1x.png", IMG / "title" / "logo_1x.png")
-    write_favicon(TITLE_TEX / "logo.png", IMG / "favicon.png")
+    write_favicon(TITLE_TEX / "logo.png", IMG / "favicon.png", ico_out=WEB / "favicon.ico")
 
     print(f"quests {quest_total}, gear {data['meta']['gear']}, items {len(items)}, entities {len(entities)}, "
           f"mods {len(mods)}, keys {len(keys)}, overlaps {len(overlaps)}")

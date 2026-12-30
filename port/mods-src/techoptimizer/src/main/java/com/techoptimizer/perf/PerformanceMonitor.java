@@ -40,12 +40,22 @@ public final class PerformanceMonitor {
     private int frameActiveAnimations;
     private int frameParticlesAvoided;
 
+    // World-tracked counts (updated cleanly without clobbering per-frame evaluation counters)
+    private int worldTrackedTotal;
+    private int worldLod0Count;
+    private int worldLod1Count;
+    private int worldLod2Count;
+    private int worldLod3Count;
+    private int worldSuspendedCount;
+    private int worldCulledCount;
+
     // Cumulative counters for session reporting
     private long totalVisualUpdatesSaved;
     private long totalAnimationsSuspended;
     private long totalParticlesAvoided;
 
     private long lastFrameStartNs;
+    private long prevFramePreNs;
 
     private final AtomicReference<PerformanceSnapshot> latestSnapshot =
         new AtomicReference<>(PerformanceSnapshot.EMPTY);
@@ -92,7 +102,13 @@ public final class PerformanceMonitor {
      * such as particles suppressed during {@code ClientTickEvent}. Zero allocations.
      */
     public void markFrameStart() {
-        lastFrameStartNs = System.nanoTime();
+        long now = System.nanoTime();
+        if (prevFramePreNs > 0L) {
+            lastFrameStartNs = prevFramePreNs;
+        } else {
+            lastFrameStartNs = now;
+        }
+        prevFramePreNs = now;
     }
 
     /**
@@ -160,11 +176,26 @@ public final class PerformanceMonitor {
     }
 
     /**
-     * Synchronizes LOD distribution from tracked machine states when per-frame evaluation
-     * did not visit every tracked machine (e.g., on client tick). Zero allocations.
+     * Updates world-tracked LOD distribution using zero-allocation primitive counts without
+     * mixing scopes into per-frame {@code frameRenderedMachines} / {@code frameVisualUpdatesSaved}.
+     */
+    public void updateTrackedDistribution(int total, int l0, int l1, int l2, int l3, int susp, int culled) {
+        worldTrackedTotal = total;
+        worldLod0Count = l0;
+        worldLod1Count = l1;
+        worldLod2Count = l2;
+        worldLod3Count = l3;
+        worldSuspendedCount = susp;
+        worldCulledCount = culled;
+    }
+
+    /**
+     * Synchronizes world-tracked LOD distribution from tracked machine states without clobbering
+     * per-frame evaluation counters.
      */
     public void recordTrackedDistribution(Collection<TrackedMachineState> states) {
         if (states == null || states.isEmpty()) {
+            updateTrackedDistribution(0, 0, 0, 0, 0, 0, 0);
             return;
         }
         int total = 0;
@@ -187,13 +218,7 @@ public final class PerformanceMonitor {
                 case SUSPENDED -> susp++;
             }
         }
-        frameDetectedMachines = Math.max(frameDetectedMachines, total);
-        frameLod0Count = l0;
-        frameLod1Count = l1;
-        frameLod2Count = l2;
-        frameLod3Count = l3;
-        frameSuspendedCount = susp;
-        frameCulledMachines = Math.max(frameCulledMachines, culled);
+        updateTrackedDistribution(total, l0, l1, l2, l3, susp, culled);
     }
 
     /**
@@ -222,8 +247,9 @@ public final class PerformanceMonitor {
 
     private void recordFrameTimingOnly(long frameTimeNs) {
         long clampedNs = Math.max(1L, frameTimeNs);
+        int effectiveCulled = Math.max(frameCulledMachines, worldCulledCount);
         double estimatedSavedUs =
-            (frameCulledMachines * ESTIMATED_US_PER_CULLED_ENTITY)
+            (effectiveCulled * ESTIMATED_US_PER_CULLED_ENTITY)
                 + (frameVisualUpdatesSaved * ESTIMATED_US_PER_THROTTLED_UPDATE)
                 + (frameAnimationsSuspended * ESTIMATED_US_PER_SUSPENDED_ANIMATION)
                 + (frameParticlesAvoided * ESTIMATED_US_PER_AVOIDED_PARTICLE);
@@ -252,17 +278,24 @@ public final class PerformanceMonitor {
         double estimatedFps = avgFrameTimeMs > 0.0001 ? Math.min(9999.0, 1000.0 / avgFrameTimeMs) : 0.0;
         double avgSavedUs = rollingSavedTimeUsSum / ringCount;
 
-        int throttled = frameLod1Count + frameLod2Count + frameLod3Count;
+        int outTotal = worldTrackedTotal > 0 ? worldTrackedTotal : frameDetectedMachines;
+        int outL0 = worldTrackedTotal > 0 ? worldLod0Count : frameLod0Count;
+        int outL1 = worldTrackedTotal > 0 ? worldLod1Count : frameLod1Count;
+        int outL2 = worldTrackedTotal > 0 ? worldLod2Count : frameLod2Count;
+        int outL3 = worldTrackedTotal > 0 ? worldLod3Count : frameLod3Count;
+        int outSusp = worldTrackedTotal > 0 ? worldSuspendedCount : frameSuspendedCount;
+        int outCulled = Math.max(frameCulledMachines, worldCulledCount);
+        int throttled = outL1 + outL2 + outL3;
         OptimizationPreset preset = activePreset != null ? activePreset : OptimizationPreset.BALANCED;
 
         PerformanceSnapshot snapshot = new PerformanceSnapshot(
             avgFrameTimeMs,
             estimatedFps,
-            frameDetectedMachines,
+            outTotal,
             frameRenderedMachines,
-            frameCulledMachines,
+            outCulled,
             throttled,
-            frameSuspendedCount,
+            outSusp,
             frameParticlesAvoided,
             frameActiveAnimations,
             preset
@@ -270,11 +303,11 @@ public final class PerformanceMonitor {
 
         DetailedMetrics detailed = new DetailedMetrics(
             snapshot,
-            frameLod0Count,
-            frameLod1Count,
-            frameLod2Count,
-            frameLod3Count,
-            frameSuspendedCount,
+            outL0,
+            outL1,
+            outL2,
+            outL3,
+            outSusp,
             frameVisualUpdatesSaved,
             frameAnimationsSuspended,
             totalVisualUpdatesSaved,
@@ -316,10 +349,18 @@ public final class PerformanceMonitor {
         ringCount = 0;
         rollingFrameTimeNsSum = 0L;
         rollingSavedTimeUsSum = 0.0;
+        worldTrackedTotal = 0;
+        worldLod0Count = 0;
+        worldLod1Count = 0;
+        worldLod2Count = 0;
+        worldLod3Count = 0;
+        worldSuspendedCount = 0;
+        worldCulledCount = 0;
         totalVisualUpdatesSaved = 0L;
         totalAnimationsSuspended = 0L;
         totalParticlesAvoided = 0L;
         lastFrameStartNs = 0L;
+        prevFramePreNs = 0L;
         latestSnapshot.set(PerformanceSnapshot.EMPTY);
         latestDetailedMetrics.set(DetailedMetrics.EMPTY);
     }

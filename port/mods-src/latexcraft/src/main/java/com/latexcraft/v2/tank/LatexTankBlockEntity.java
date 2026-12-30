@@ -294,8 +294,12 @@ public class LatexTankBlockEntity extends BlockEntity {
 
     /** Returns {@code true} when the tank holds no liquid. */
     public boolean isEmpty() {
-        LatexTankBlockEntity ctrl = getController();
-        return ctrl.fillAmountMb <= 0 || !ctrl.liquidType.isFilled();
+        return getController().isEmptyDirect();
+    }
+
+    /** Returns {@code true} when this controller holds no liquid without re-resolving the controller. */
+    public boolean isEmptyDirect() {
+        return fillAmountMb <= 0 || !liquidType.isFilled();
     }
 
     /** Returns {@code true} when the tank is completely full. */

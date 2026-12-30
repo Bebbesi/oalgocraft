@@ -6,12 +6,14 @@ import com.latexcraft.compat.curios.CuriosCompat;
 import com.latexcraft.item.armor.WearableHelper;
 import com.latexcraft.item.armor.WearableLogic;
 import java.util.HashMap;
+import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Predicate;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.client.player.AbstractClientPlayer;
@@ -23,6 +25,7 @@ import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
@@ -111,6 +114,15 @@ public final class LatexClientFxEvents {
 
     // Client-thread-only per-player FX tracking cache (allocated once per visible player).
     private static final Map<Integer, PlayerFxState> PLAYER_STATES = new HashMap<>(16);
+    // Client-thread O(1) cache avoiding 22-substring scans on every sprint/landing check.
+    private static final Map<Block, Boolean> SPARKABLE_BLOCK_CACHE = new IdentityHashMap<>(64);
+    private static final Predicate<ItemStack> IS_MIRROR_WET_STACK = stack -> {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        Float g = stack.get(ModDataComponents.LATEX_GLOSS.get());
+        return g != null && isMirrorWetGloss(g);
+    };
 
     private LatexClientFxEvents() {}
 
@@ -161,11 +173,10 @@ public final class LatexClientFxEvents {
         }
 
         ParticleStatus particleStatus = mc.options.particles().get();
-        boolean particlesMinimal = particleStatus == ParticleStatus.MINIMAL;
-        boolean ambientEnabled = ModConfig.enableLatexAmbientSounds();
-        if (particlesMinimal && !ambientEnabled) {
+        if (particleStatus == ParticleStatus.MINIMAL) {
             return;
         }
+        boolean ambientEnabled = ModConfig.enableLatexAmbientSounds();
 
         ClientLevel level = mc.level;
         AbstractClientPlayer localPlayer = mc.player;
@@ -191,7 +202,7 @@ public final class LatexClientFxEvents {
             }
 
             processed++;
-            tickPlayerFx(level, player, player == localPlayer && localFirstPerson, gameTime, particlesMinimal, ambientEnabled);
+            tickPlayerFx(level, player, player == localPlayer && localFirstPerson, gameTime, false, ambientEnabled);
         }
 
         if (PLAYER_STATES.size() > MAX_TRACKED_STATES) {
@@ -323,7 +334,9 @@ public final class LatexClientFxEvents {
             }
         }
 
-        if (bestGloss < MIRROR_WET_GLOSS_THRESHOLD && CuriosCompat.isCuriosLoaded()) {
+        if (bestGloss < MIRROR_WET_GLOSS_THRESHOLD
+                && CuriosCompat.isCuriosLoaded()
+                && CuriosCompat.hasAnyCurio(player, IS_MIRROR_WET_STACK)) {
             List<ItemStack> equipped = WearableHelper.findEquippedWearables(player);
             for (int i = 0; i < equipped.size(); i++) {
                 ItemStack stack = equipped.get(i);
@@ -368,19 +381,26 @@ public final class LatexClientFxEvents {
         if (state == null || state.isAir()) {
             return false;
         }
-        Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        Block block = state.getBlock();
+        Boolean cached = SPARKABLE_BLOCK_CACHE.get(block);
+        if (cached != null) {
+            return cached;
+        }
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
         String blockPath = blockId.getPath();
+        boolean sparkable;
         if (WearableLogic.isSoftSurfaceToken(blockPath) || NON_SPARKABLE_TOKENS.contains(blockPath)) {
-            return false;
+            sparkable = false;
+        } else if (SPARKABLE_SURFACE_TOKENS.contains(blockPath)) {
+            sparkable = true;
+        } else {
+            Optional<ResourceKey<BlockSoundSet>> sounds = state.getSounds();
+            sparkable = sounds.isPresent()
+                    ? isSparkableSurfaceId(sounds.get().identifier().getPath())
+                    : isSparkableSurfaceId(blockPath);
         }
-        if (SPARKABLE_SURFACE_TOKENS.contains(blockPath)) {
-            return true;
-        }
-        Optional<ResourceKey<BlockSoundSet>> sounds = state.getSounds();
-        if (sounds.isPresent()) {
-            return isSparkableSurfaceId(sounds.get().identifier().getPath());
-        }
-        return isSparkableSurfaceId(blockPath);
+        SPARKABLE_BLOCK_CACHE.put(block, sparkable);
+        return sparkable;
     }
 
     // -------------------------------------------------------------------------

@@ -40,43 +40,45 @@ public sealed class RconMetricsAndWatchdogTests : IDisposable
         listener.Start();
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
 
+        using var acceptCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         var serverTask = Task.Run(async () =>
         {
-            using var client = await listener.AcceptTcpClientAsync();
+            using var client = await listener.AcceptTcpClientAsync(acceptCts.Token);
             await using var stream = client.GetStream();
-            var (authId, authType, pass) = await ReadPacketAsync(stream);
+            var (authId, authType, pass) = await ReadPacketAsync(stream, acceptCts.Token);
             Assert.Equal(3, authType);
             if (pass != "ok")
             {
-                await WritePacketAsync(stream, -1, 2, "");
+                await WritePacketAsync(stream, -1, 2, "", acceptCts.Token);
                 return;
             }
             // Send an empty type=0 packet before auth response (valid Source RCON behavior).
-            await WritePacketAsync(stream, authId, 0, "");
-            await WritePacketAsync(stream, authId, 2, "");
+            await WritePacketAsync(stream, authId, 0, "", acceptCts.Token);
+            await WritePacketAsync(stream, authId, 2, "", acceptCts.Token);
 
-            var (cmdId, cmdType, _) = await ReadPacketAsync(stream);
+            var (cmdId, cmdType, _) = await ReadPacketAsync(stream, acceptCts.Token);
             Assert.Equal(2, cmdType);
-            var (termId, _, _) = await ReadPacketAsync(stream);
-            await WritePacketAsync(stream, cmdId, 0, "part1-");
-            await WritePacketAsync(stream, cmdId, 0, "part2");
-            await WritePacketAsync(stream, termId, 0, "Unknown request 0");
-        });
+            var (termId, _, _) = await ReadPacketAsync(stream, acceptCts.Token);
+            await WritePacketAsync(stream, cmdId, 0, "part1-", acceptCts.Token);
+            await WritePacketAsync(stream, cmdId, 0, "part2", acceptCts.Token);
+            await WritePacketAsync(stream, termId, 0, "Unknown request 0", acceptCts.Token);
+        }, acceptCts.Token);
 
-        var reply = await RconClient.ExecuteAsync("127.0.0.1", port, "ok", "list");
+        var reply = await RconClient.ExecuteAsync("127.0.0.1", port, "ok", "list").WaitAsync(TimeSpan.FromSeconds(5));
         Assert.Equal("part1-part2", reply);
-        await serverTask;
+        await serverTask.WaitAsync(TimeSpan.FromSeconds(5));
 
+        using var failCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         var failServer = Task.Run(async () =>
         {
-            using var client = await listener.AcceptTcpClientAsync();
+            using var client = await listener.AcceptTcpClientAsync(failCts.Token);
             await using var stream = client.GetStream();
-            _ = await ReadPacketAsync(stream);
-            await WritePacketAsync(stream, -1, 2, "");
-        });
+            _ = await ReadPacketAsync(stream, failCts.Token);
+            await WritePacketAsync(stream, -1, 2, "", failCts.Token);
+        }, failCts.Token);
 
-        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => RconClient.ExecuteAsync("127.0.0.1", port, "bad", "list"));
-        await failServer;
+        await Assert.ThrowsAsync<UnauthorizedAccessException>(() => RconClient.ExecuteAsync("127.0.0.1", port, "bad", "list").WaitAsync(TimeSpan.FromSeconds(5)));
+        await failServer.WaitAsync(TimeSpan.FromSeconds(5));
     }
 
     [Fact]
@@ -140,7 +142,7 @@ public sealed class RconMetricsAndWatchdogTests : IDisposable
         var graceful = 0;
         var freeze = 0;
 
-        // Jump straight from 10m remaining down to 20s remaining (still inside 180s grace + 60s timeout? Wait: 9m40s elapsed -> test with auto-restart off for freeze).
+        // Jump straight from 10m remaining down to 20s remaining (auto-restart off so freeze check does not interfere).
         var noFreezeSettings = new AppSettings
         {
             WatchdogEnabled = true,
@@ -252,32 +254,33 @@ public sealed class RconMetricsAndWatchdogTests : IDisposable
         var port = ((IPEndPoint)listener.LocalEndpoint).Port;
         var acceptedCount = 0;
 
+        using var batchCts = new CancellationTokenSource(TimeSpan.FromSeconds(5));
         var serverTask = Task.Run(async () =>
         {
-            using var client = await listener.AcceptTcpClientAsync();
+            using var client = await listener.AcceptTcpClientAsync(batchCts.Token);
             Interlocked.Increment(ref acceptedCount);
             await using var stream = client.GetStream();
 
-            var (authId, authType, pass) = await ReadPacketAsync(stream);
+            var (authId, authType, pass) = await ReadPacketAsync(stream, batchCts.Token);
             Assert.Equal(3, authType);
             Assert.Equal("batchpw", pass);
-            await WritePacketAsync(stream, authId, 2, "");
+            await WritePacketAsync(stream, authId, 2, "", batchCts.Token);
 
             for (var i = 0; i < 2; i++)
             {
-                var (cmdId, cmdType, cmd) = await ReadPacketAsync(stream);
+                var (cmdId, cmdType, cmd) = await ReadPacketAsync(stream, batchCts.Token);
                 Assert.Equal(2, cmdType);
-                var (termId, _, _) = await ReadPacketAsync(stream);
+                var (termId, _, _) = await ReadPacketAsync(stream, batchCts.Token);
                 var payload = cmd == "tick query"
                     ? "§aAverage time per tick: 15.0 ms"
                     : "There are 1 of a max of 20 players online: Alex";
-                await WritePacketAsync(stream, cmdId, 0, payload);
-                await WritePacketAsync(stream, termId, 0, "Unknown request 0");
+                await WritePacketAsync(stream, cmdId, 0, payload, batchCts.Token);
+                await WritePacketAsync(stream, termId, 0, "Unknown request 0", batchCts.Token);
             }
-        });
+        }, batchCts.Token);
 
-        var replies = await RconClient.ExecuteBatchAsync("127.0.0.1", port, "batchpw", new[] { "tick query", "list" });
-        await serverTask;
+        var replies = await RconClient.ExecuteBatchAsync("127.0.0.1", port, "batchpw", new[] { "tick query", "list" }).WaitAsync(TimeSpan.FromSeconds(5));
+        await serverTask.WaitAsync(TimeSpan.FromSeconds(5));
 
         Assert.Equal(1, acceptedCount);
         Assert.Equal(2, replies.Count);
@@ -322,7 +325,7 @@ public sealed class RconMetricsAndWatchdogTests : IDisposable
         Assert.Equal(20f, player.MaxHealth);
     }
 
-    private static async Task WritePacketAsync(NetworkStream stream, int id, int type, string payload)
+    private static async Task WritePacketAsync(NetworkStream stream, int id, int type, string payload, CancellationToken ct = default)
     {
         var body = Encoding.UTF8.GetBytes(payload);
         var len = 4 + 4 + body.Length + 2;
@@ -331,16 +334,18 @@ public sealed class RconMetricsAndWatchdogTests : IDisposable
         BinaryPrimitives.WriteInt32LittleEndian(buf.AsSpan(4, 4), id);
         BinaryPrimitives.WriteInt32LittleEndian(buf.AsSpan(8, 4), type);
         Buffer.BlockCopy(body, 0, buf, 12, body.Length);
-        await stream.WriteAsync(buf);
+        await stream.WriteAsync(buf, ct);
     }
 
-    private static async Task<(int Id, int Type, string Payload)> ReadPacketAsync(NetworkStream stream)
+    private static async Task<(int Id, int Type, string Payload)> ReadPacketAsync(NetworkStream stream, CancellationToken ct = default)
     {
         var lenBytes = new byte[4];
-        await stream.ReadExactlyAsync(lenBytes);
+        await stream.ReadExactlyAsync(lenBytes, ct);
         var len = BinaryPrimitives.ReadInt32LittleEndian(lenBytes);
+        if (len is < 10 or > 65536)
+            throw new InvalidDataException($"Unexpected test RCON packet length: {len}");
         var data = new byte[len];
-        await stream.ReadExactlyAsync(data);
+        await stream.ReadExactlyAsync(data, ct);
         return (
             BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(0, 4)),
             BinaryPrimitives.ReadInt32LittleEndian(data.AsSpan(4, 4)),

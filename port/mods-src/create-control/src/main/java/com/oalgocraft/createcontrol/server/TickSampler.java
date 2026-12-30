@@ -1,6 +1,5 @@
 package com.oalgocraft.createcontrol.server;
 
-import it.unimi.dsi.fastutil.objects.Reference2LongMap;
 import it.unimi.dsi.fastutil.objects.Reference2LongOpenHashMap;
 import java.util.function.LongSupplier;
 
@@ -17,8 +16,8 @@ public final class TickSampler {
     private final LongSupplier clock;
     private volatile boolean active;
     private Thread thread;
-    private Reference2LongMap<Object> current = new Reference2LongOpenHashMap<>();
-    private Reference2LongMap<Object> finished = new Reference2LongOpenHashMap<>();
+    private Reference2LongOpenHashMap<Object> current = new Reference2LongOpenHashMap<>();
+    private Reference2LongOpenHashMap<Object> finished = new Reference2LongOpenHashMap<>();
     private int currentTicks;
     private int finishedTicks;
 
@@ -61,7 +60,7 @@ public final class TickSampler {
         if (start == 0 || !this.active) {
             return;
         }
-        this.current.put(ticked, this.current.getLong(ticked) + this.clock.getAsLong() - start);
+        this.current.addTo(ticked, this.clock.getAsLong() - start);
     }
 
     /** Call once at the end of every server tick. @return true when a window was completed and the numbers are new */
@@ -69,11 +68,17 @@ public final class TickSampler {
         if (!this.active || ++this.currentTicks < (this.finishedTicks == 0 ? FIRST_WINDOW_TICKS : WINDOW_TICKS)) {
             return false;
         }
+        Reference2LongOpenHashMap<Object> recycled = this.finished;
+        recycled.clear();
         this.finished = this.current;
         this.finishedTicks = this.currentTicks;
-        this.current = new Reference2LongOpenHashMap<>();
+        this.current = recycled;
         this.currentTicks = 0;
         return true;
+    }
+
+    Object currentMapForTest() {
+        return this.current;
     }
 
     public boolean hasData() {

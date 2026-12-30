@@ -31,8 +31,11 @@ public sealed class HostMonitorService : IDisposable
 {
     private static readonly Lazy<(string Name, int Cores)> CachedCpuInfo = new(ReadCpuInfoUncached);
     private static readonly object NvidiaSmiLock = new();
+    private static readonly TimeSpan NvidiaSmiCacheTtl = TimeSpan.FromSeconds(5);
     private static string? _cachedNvidiaSmiPath;
     private static DateTime _nvidiaSmiMissingRetryAfterUtc = DateTime.MinValue;
+    private static (string Name, string Utilization, string Temperature, string Clock, string Memory, string Power, string Driver)? _cachedGpuMetrics;
+    private static DateTime _gpuMetricsExpiresUtc = DateTime.MinValue;
 
     private readonly CpuTemperatureService _cpuTemp = new();
     private ulong _previousIdle;
@@ -114,6 +117,22 @@ public sealed class HostMonitorService : IDisposable
     }
 
     private static (string Name, string Utilization, string Temperature, string Clock, string Memory, string Power, string Driver) QueryNvidiaSmi()
+    {
+        lock (NvidiaSmiLock)
+        {
+            if (_cachedGpuMetrics is { } cached && DateTime.UtcNow < _gpuMetricsExpiresUtc)
+                return cached;
+        }
+        var fresh = QueryNvidiaSmiUncached();
+        lock (NvidiaSmiLock)
+        {
+            _cachedGpuMetrics = fresh;
+            _gpuMetricsExpiresUtc = DateTime.UtcNow.Add(NvidiaSmiCacheTtl);
+        }
+        return fresh;
+    }
+
+    private static (string Name, string Utilization, string Temperature, string Clock, string Memory, string Power, string Driver) QueryNvidiaSmiUncached()
     {
         try
         {
@@ -365,12 +384,15 @@ public static class DrakeHardwareInfo
         lock (CacheLock)
         {
             if (_ramSpeedProbed) return _cachedRamSpeedMhz;
-            _ramSpeedProbed = true;
             try
             {
-                var outText = RunQuickPowerShell("(Get-CimInstance Win32_PhysicalMemory | Select-Object -First 1 | ForEach-Object { if ($_.ConfiguredClockSpeed) { $_.ConfiguredClockSpeed } else { $_.Speed } })");
-                if (int.TryParse(outText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var mhz) && mhz > 0)
-                    _cachedRamSpeedMhz = mhz;
+                var (ok, outText) = RunQuickPowerShell("(Get-CimInstance Win32_PhysicalMemory | Select-Object -First 1 | ForEach-Object { if ($_.ConfiguredClockSpeed) { $_.ConfiguredClockSpeed } else { $_.Speed } })");
+                if (ok)
+                {
+                    _ramSpeedProbed = true;
+                    if (int.TryParse(outText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var mhz) && mhz > 0)
+                        _cachedRamSpeedMhz = mhz;
+                }
             }
             catch { }
             return _cachedRamSpeedMhz;
@@ -382,21 +404,24 @@ public static class DrakeHardwareInfo
         lock (CacheLock)
         {
             if (_videoControllersProbed && _cachedVideoControllers is not null) return _cachedVideoControllers;
-            _videoControllersProbed = true;
             try
             {
-                var outText = RunQuickPowerShell("(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name)");
-                _cachedVideoControllers = outText.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                    .Select(s => s.Trim())
-                    .Where(s => s.Length > 0)
-                    .ToArray();
+                var (ok, outText) = RunQuickPowerShell("(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name)");
+                if (ok)
+                {
+                    _videoControllersProbed = true;
+                    _cachedVideoControllers = outText.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
+                        .Select(s => s.Trim())
+                        .Where(s => s.Length > 0)
+                        .ToArray();
+                }
             }
-            catch { _cachedVideoControllers = Array.Empty<string>(); }
-            return _cachedVideoControllers;
+            catch { }
+            return _cachedVideoControllers ?? Array.Empty<string>();
         }
     }
 
-    private static string RunQuickPowerShell(string script)
+    private static (bool Ok, string Output) RunQuickPowerShell(string script)
     {
         using var proc = Process.Start(new ProcessStartInfo
         {
@@ -408,17 +433,17 @@ public static class DrakeHardwareInfo
             CreateNoWindow = true,
             StandardOutputEncoding = Encoding.UTF8
         });
-        if (proc is null) return "";
+        if (proc is null) return (false, "");
         var outputTask = proc.StandardOutput.ReadToEndAsync();
         var errorTask = proc.StandardError.ReadToEndAsync();
-        if (!proc.WaitForExit(2000))
+        if (!proc.WaitForExit(6000))
         {
             try { if (!proc.HasExited) proc.Kill(true); }
             catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
             HostMonitorService.ObserveFaults(outputTask, errorTask);
-            return "";
+            return (false, "");
         }
         HostMonitorService.ObserveFaults(errorTask);
-        return outputTask.GetAwaiter().GetResult();
+        return (proc.ExitCode == 0, outputTask.GetAwaiter().GetResult());
     }
 }

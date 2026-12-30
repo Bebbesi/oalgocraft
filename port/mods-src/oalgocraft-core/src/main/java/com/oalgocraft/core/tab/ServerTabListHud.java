@@ -52,8 +52,10 @@ public final class ServerTabListHud {
         }
         double mspt = computeMspt(server.getAverageTickTimeNanos());
         double tps = computeTps(mspt);
+        int tpsTenths = toTenths(tps);
+        int msptTenths = toTenths(mspt);
         for (int i = 0, n = players.size(); i < n; i++) {
-            sendToPlayer(players.get(i), tps, mspt, false);
+            sendToPlayer(players.get(i), tps, mspt, tpsTenths, msptTenths, false);
         }
     }
 
@@ -68,7 +70,7 @@ public final class ServerTabListHud {
         }
         double mspt = computeMspt(server.getAverageTickTimeNanos());
         double tps = computeTps(mspt);
-        sendToPlayer(player, tps, mspt, true);
+        sendToPlayer(player, tps, mspt, toTenths(tps), toTenths(mspt), true);
     }
 
     @SubscribeEvent
@@ -83,20 +85,21 @@ public final class ServerTabListHud {
         LAST_SENT.clear();
     }
 
-    private static void sendToPlayer(ServerPlayer player, double tps, double mspt, boolean force) {
+    private static void sendToPlayer(
+            ServerPlayer player, double tps, double mspt, int tpsTenths, int msptTenths, boolean force) {
         if (player == null || player.connection == null) {
             return;
         }
         int pingMs = Math.max(0, player.connection.latency());
         if (DEDUPE_ENABLED && !force) {
-            long key = packFooterKey(pingMs, toTenths(tps), toTenths(mspt));
+            long key = packFooterKey(pingMs, tpsTenths, msptTenths);
             Long prev = LAST_SENT.get(player.getUUID());
             if (prev != null && prev == key) {
                 return;
             }
             LAST_SENT.put(player.getUUID(), key);
         } else if (DEDUPE_ENABLED) {
-            LAST_SENT.put(player.getUUID(), packFooterKey(pingMs, toTenths(tps), toTenths(mspt)));
+            LAST_SENT.put(player.getUUID(), packFooterKey(pingMs, tpsTenths, msptTenths));
         }
         Component footer = buildFooter(pingMs, tps, mspt);
         player.connection.send(new ClientboundTabListPacket(HEADER, footer));

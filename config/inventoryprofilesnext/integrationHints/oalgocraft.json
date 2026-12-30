@@ -1071,5 +1071,8 @@
     },
     "com.jaquadro.minecraft.storagedrawers.inventory.DrawerScreen$Compacting3": {
         "playerSideOnly": true
+    },
+    "net.satisfy.wildernature.client.gui.screen.BountyBoardScreen": {
+        "playerSideOnly": true
     }
 }

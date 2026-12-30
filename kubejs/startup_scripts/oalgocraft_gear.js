@@ -115,12 +115,20 @@ const SoundEvents = Java.loadClass('net.minecraft.sounds.SoundEvents');
 const Identifier26 = IS_MODERN_ARMOR ? Java.loadClass('net.minecraft.resources.Identifier') : null;
 
 const ARMOR_MATERIALS_26 = {};
+const REPAIR_TAG_IDS_26 = {};
+const INCORRECT_TAG_IDS_26 = {};
+const TIERS_26 = {};
 if (IS_MODERN_ARMOR) {
   var McArmorMaterial = Java.loadClass('net.minecraft.world.item.equipment.ArmorMaterial');
   var McEquipmentAssets = Java.loadClass('net.minecraft.world.item.equipment.EquipmentAssets');
   var McResourceKey = Java.loadClass('net.minecraft.resources.ResourceKey');
   var McTagKey = Java.loadClass('net.minecraft.tags.TagKey');
   var McRegistries = Java.loadClass('net.minecraft.core.registries.Registries');
+  var McMutableToolTier = Java.loadClass('dev.latvian.mods.kubejs.item.MutableToolTier');
+  var McToolMaterial = Java.loadClass('net.minecraft.world.item.ToolMaterial');
+  INCORRECT_TAGS.forEach(tag => {
+    INCORRECT_TAG_IDS_26[tag] = Identifier26.parse(tag);
+  });
   AGE_DATA.forEach(age => {
     var defense = JavaMap.of(
       ArmorItemType.BOOTS, JavaInteger.valueOf(age.armor.boots),
@@ -129,7 +137,10 @@ if (IS_MODERN_ARMOR) {
       ArmorItemType.HELMET, JavaInteger.valueOf(age.armor.helmet)
     );
     var durabilityMultiplier = Math.max(1, Math.round(age.armor_durability / 15));
-    var repairTag = McTagKey.create(McRegistries.ITEM, Identifier26.fromNamespaceAndPath('oalgocraft', 'repair/' + age.id));
+    var repairTagId = Identifier26.fromNamespaceAndPath('oalgocraft', 'repair/' + age.id);
+    var incorrectTagId = INCORRECT_TAG_IDS_26[age.incorrect_blocks_for_drops_tag];
+    REPAIR_TAG_IDS_26[age.id] = repairTagId;
+    var repairTag = McTagKey.create(McRegistries.ITEM, repairTagId);
     var assetId = McResourceKey.create(McEquipmentAssets.ROOT_ID, Identifier26.fromNamespaceAndPath('oalgocraft', age.id));
     ARMOR_MATERIALS_26[age.id] = new McArmorMaterial(
       durabilityMultiplier,
@@ -141,6 +152,14 @@ if (IS_MODERN_ARMOR) {
       repairTag,
       assetId
     );
+    var tier26 = new McMutableToolTier(McToolMaterial.IRON);
+    tier26.setUses(age.tool_durability);
+    tier26.setSpeed(age.mining_speed);
+    tier26.setAttackDamageBonus(age.attack_damage_bonus);
+    tier26.setEnchantmentValue(age.enchantability);
+    tier26.setRepairItemsTag(repairTagId);
+    tier26.setIncorrectBlocksForDropsTag(incorrectTagId);
+    TIERS_26[age.id] = tier26;
   });
 }
 
@@ -152,8 +171,8 @@ ItemEvents.toolTierRegistry(event => {
     tier.enchantmentValue = age.enchantability;
     // Tag ingredient: resolved lazily, so it may name items registered later in this script.
     if (IS_MODERN_ARMOR) {
-      tier.repairItemsTag = Identifier26.fromNamespaceAndPath('oalgocraft', 'repair/' + age.id);
-      tier.incorrectBlocksForDropsTag = Identifier26.parse(age.incorrect_blocks_for_drops_tag);
+      tier.repairItemsTag = REPAIR_TAG_IDS_26[age.id];
+      tier.incorrectBlocksForDropsTag = INCORRECT_TAG_IDS_26[age.incorrect_blocks_for_drops_tag];
     } else {
       tier.repairIngredient = Ingredient.of('#oalgocraft:repair/' + age.id);
       tier.incorrectBlocksForDropsTag = age.incorrect_blocks_for_drops_tag;
@@ -183,11 +202,13 @@ if (!IS_MODERN_ARMOR) {
 }
 
 StartupEvents.registry('item', event => {
+  const WEAPON_SET = {sword:true, spear:true, dagger:true, greatsword:true, halberd:true, battle_axe:true};
+  const ARMOR_SLOT_SET = {helmet:true, chestplate:true, leggings:true, boots:true};
   AGE_DATA.forEach(age => GEAR_TYPES.forEach(kind => {
     const id = 'oalgocraft:' + age.id + '_' + kind;
-    const builderType = WEAPON_TYPES.indexOf(kind) >= 0 ? 'sword' : kind;
+    const builderType = WEAPON_SET[kind] ? 'sword' : kind;
     const builder = event.create(id, builderType);
-    if (kind === 'helmet' || kind === 'chestplate' || kind === 'leggings' || kind === 'boots') {
+    if (ARMOR_SLOT_SET[kind]) {
       if (IS_MODERN_ARMOR) {
         builder.material = ARMOR_MATERIALS_26[age.id];
       } else {
@@ -199,14 +220,7 @@ StartupEvents.registry('item', event => {
       ? TOOL_ATTACK_SPEED[kind]
       : WEAPON_ATTACK_SPEED[kind] + age.age * 0.025 - 0.025;
     if (IS_MODERN_ARMOR) {
-      builder.modifyTier(tier => {
-        tier.uses = age.tool_durability;
-        tier.speed = age.mining_speed;
-        tier.attackDamageBonus = age.attack_damage_bonus;
-        tier.enchantmentValue = age.enchantability;
-        tier.repairItemsTag = Identifier26.fromNamespaceAndPath('oalgocraft', 'repair/' + age.id);
-        tier.incorrectBlocksForDropsTag = Identifier26.parse(age.incorrect_blocks_for_drops_tag);
-      })
+      builder.tier(TIERS_26[age.id])
         .attackDamageBaseline(BASE_DAMAGE[kind])
         .speedBaseline(speed - 4.0);
     } else {

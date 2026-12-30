@@ -406,15 +406,42 @@
     'createdeco:zinc_sheet': 'createaddition:zinc_sheet'
   };
 
-  let resolvedIdMap = null;
-  let resolvedItemMap = null;
-  let auSynced = false;
-  let auSyncAttempts = 0;
-  let IdentifierClass = null;
+  var resolvedIdMap = null;
+  var resolvedItemMap = null;
+  var resolvedFromItems = null;
+  var resolvedRuleCount = 0;
+  var auMerged = false;
+  var IdentifierClass = null;
+  var AlmostUnifiedApi = null;
+  var IngredientClass = null;
+  var ByIngredientClass = null;
+  var ArrayListClass = null;
   try {
     IdentifierClass = Java.loadClass('net.minecraft.resources.Identifier');
   } catch (e) {
     IdentifierClass = null;
+  }
+  try {
+    AlmostUnifiedApi = Java.loadClass('com.almostreliable.unified.api.AlmostUnified');
+  } catch (e) {
+    AlmostUnifiedApi = null;
+  }
+  try {
+    IngredientClass = Java.loadClass('net.minecraft.world.item.crafting.Ingredient');
+    ByIngredientClass = Java.loadClass('com.almostreliable.lootjs.core.filters.ItemFilterImpl$ByIngredient');
+    ArrayListClass = Java.loadClass('java.util.ArrayList');
+  } catch (e) {
+    IngredientClass = null;
+    ByIngredientClass = null;
+    ArrayListClass = null;
+  }
+
+  function isAlmostUnifiedReady() {
+    try {
+      return AlmostUnifiedApi !== null && AlmostUnifiedApi.INSTANCE && AlmostUnifiedApi.INSTANCE.isRuntimeLoaded();
+    } catch (e) {
+      return false;
+    }
   }
 
   function getAlmostUnifiedApi() {
@@ -427,74 +454,89 @@
   }
 
   function ensureMaps() {
+    var keys, i, fromId, toId;
     if (resolvedIdMap !== null) return;
     resolvedIdMap = {};
     resolvedItemMap = {};
-    Object.keys(STATIC_REPLACEMENTS).forEach(fromId => {
-      if (IGNORED_ITEMS[fromId]) return;
-      const toId = STATIC_REPLACEMENTS[fromId];
-      if (!toId || fromId === toId) return;
+    resolvedRuleCount = 0;
+    resolvedFromItems = ArrayListClass !== null ? new ArrayListClass() : [];
+    keys = Object.keys(STATIC_REPLACEMENTS);
+    for (i = 0; i < keys.length; i++) {
+      fromId = keys[i];
+      if (IGNORED_ITEMS[fromId]) continue;
+      toId = STATIC_REPLACEMENTS[fromId];
+      if (!toId || fromId === toId) continue;
       if (Item.exists(fromId) && Item.exists(toId)) {
         resolvedIdMap[fromId] = toId;
         resolvedItemMap[fromId] = Item.getItem(toId);
+        resolvedRuleCount++;
+        if (ArrayListClass !== null) {
+          resolvedFromItems.add(Item.getItem(fromId));
+        } else {
+          resolvedFromItems.push(fromId);
+        }
       }
-    });
+    }
   }
 
-  // One-shot merge of AlmostUnified's live runtime lookup into resolvedIdMap once
-  // runtime loot generation begins, keeping every subsequent drop O(1) with zero
-  // per-drop Java/Rhino interop or ItemStack.EMPTY allocations.
-  function syncAlmostUnifiedRuntime() {
-    if (auSynced) return;
-    auSyncAttempts++;
-    const au = getAlmostUnifiedApi();
+  // One-shot merge of AlmostUnified's live runtime lookup during reload (never per-drop),
+  // guarding isRuntimeLoaded() so no IllegalStateException is thrown or retried in-world.
+  function mergeAlmostUnifiedAtReload() {
+    var au, tags;
+    if (auMerged || !isAlmostUnifiedReady()) return;
+    au = getAlmostUnifiedApi();
     if (au === null) {
-      auSynced = true;
+      auMerged = true;
       return;
     }
     try {
-      const tags = au.getTags();
+      tags = au.getTags();
       if (tags && !tags.isEmpty()) {
         tags.forEach(tagId => {
-          const key = IdentifierClass !== null ? IdentifierClass.parse(tagId) : tagId;
-          const targetStack = au.getTagTargetItem(key);
+          var key = IdentifierClass !== null ? IdentifierClass.parse(tagId) : tagId;
+          var targetStack = au.getTagTargetItem(key);
+          var canonicalId, entries;
           if (!targetStack || targetStack.empty) return;
-          const canonicalId = targetStack.id;
+          canonicalId = targetStack.id;
           if (!canonicalId || IGNORED_ITEMS[canonicalId] || !Item.exists(canonicalId)) return;
-          const entries = au.getTagEntries(key);
+          entries = au.getTagEntries(key);
           if (!entries) return;
           entries.forEach(entryId => {
             if (entryId && entryId !== canonicalId && !IGNORED_ITEMS[entryId] && !resolvedIdMap[entryId] && Item.exists(entryId)) {
               resolvedIdMap[entryId] = canonicalId;
+              resolvedItemMap[entryId] = Item.getItem(canonicalId);
+              resolvedRuleCount++;
+              if (ArrayListClass !== null) {
+                resolvedFromItems.add(Item.getItem(entryId));
+              } else {
+                resolvedFromItems.push(entryId);
+              }
             }
           });
         });
-        auSynced = true;
-        return;
+        auMerged = true;
       }
     } catch (e) {
-      // AlmostUnified runtime not ready yet; fall back cleanly to static map
-    }
-    if (auSyncAttempts >= 5) {
-      auSynced = true;
+      // AlmostUnified runtime not ready during this reload phase; static map has full parity
     }
   }
 
   // 1. Mutate all static loot tables (blocks, chests, entities, fishing, archaeology, vaults, etc.)
   LootJS.lootTables(event => {
+    var replacedEntries = 0;
     ensureMaps();
-    let replacedEntries = 0;
 
     event.forEachTable(table => {
       table.modifyItemEntry(entry => {
-        const item = entry.getItem();
+        var item = entry.getItem();
+        var itemId, targetItem;
         if (!item) return entry;
-        const itemId = item.id;
+        itemId = item.id;
         if (!itemId || IGNORED_ITEMS[itemId]) return entry;
 
         // During LootJS.lootTables (early datapack reload), MC 26.4 has not yet bound
         // DataComponentMaps to Item Holders, so never instantiate ItemStack (Item.of) here.
-        const targetItem = resolvedItemMap[itemId];
+        targetItem = resolvedItemMap[itemId];
 
         if (targetItem && targetItem !== item) {
           entry.setItem(targetItem);
@@ -504,19 +546,63 @@
       });
     });
 
-    console.info('[OalgoCraft] unify_loot: unified ' + replacedEntries + ' static loot table item entries');
+    console.info('[OalgoCraft] unify_loot: unified ' + replacedEntries + ' static loot table item entries (' + resolvedRuleCount + ' rules)');
   });
 
-  // 2. Global runtime loot modifier safety net (catches NeoForge GLMs and dynamic drops)
+  // 2. Global runtime loot modifier safety net (catches NeoForge GLMs and dynamic drops).
+  // Pass LootType enum values directly (BasicWrapper.ofLootTableFilter wraps LootType into
+  // ByLootType; passing ByLootType directly would be misrouted to ofIdFilter!).
+  // Uses a pure-Java Ingredient (HolderSet.Direct O(1) Set.contains) so Rhino JS is never
+  // crossed for non-unified item drops (~99.9% of loot).
   LootJS.modifiers(event => {
+    var itemCount, itemFilter, nonCanonicalIngredient, builder;
     ensureMaps();
-    event.addTableModifier(/.*/).modifyLoot(ItemFilter.ANY, stack => {
-      if (!stack || stack.empty) return stack;
-      const itemId = stack.id;
-      if (!itemId || IGNORED_ITEMS[itemId]) return stack;
-      if (!auSynced) syncAlmostUnifiedRuntime();
+    mergeAlmostUnifiedAtReload();
 
-      const targetId = resolvedIdMap[itemId];
+    itemCount = ArrayListClass !== null ? resolvedFromItems.size() : resolvedFromItems.length;
+    if (itemCount === 0) return;
+
+    itemFilter = ItemFilter.ANY;
+    if (IngredientClass !== null && ByIngredientClass !== null && ArrayListClass !== null) {
+      try {
+        nonCanonicalIngredient = IngredientClass.of(resolvedFromItems.stream());
+        itemFilter = new ByIngredientClass(nonCanonicalIngredient);
+      } catch (e) {
+        itemFilter = ItemFilter.ANY;
+      }
+    }
+
+    if (typeof LootType !== 'undefined') {
+      // Ordered hottest-first so BLOCK/ENTITY/CHEST short-circuit on iteration 0..2.
+      builder = event.addTableModifier(
+        LootType.BLOCK,
+        LootType.ENTITY,
+        LootType.CHEST,
+        LootType.BLOCK_USE,
+        LootType.FISHING,
+        LootType.SHEARING,
+        LootType.ARCHAEOLOGY,
+        LootType.VAULT,
+        LootType.GIFT,
+        LootType.PIGLIN_BARTER,
+        LootType.EQUIPMENT,
+        LootType.GENERIC,
+        LootType.UNKNOWN,
+        LootType.ADVANCEMENT_REWARD,
+        LootType.ADVANCEMENT_ENTITY,
+        LootType.ADVANCEMENT_LOCATION,
+        LootType.COMMAND,
+        LootType.SELECTOR
+      );
+    } else {
+      builder = event.addTableModifier(/.*/);
+    }
+
+    builder.modifyLoot(itemFilter, stack => {
+      var itemId, targetId;
+      if (!stack || stack.empty) return stack;
+      itemId = stack.id;
+      targetId = resolvedIdMap[itemId];
       if (targetId && targetId !== itemId) {
         return Item.of(targetId, stack.count);
       }

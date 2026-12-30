@@ -3,6 +3,7 @@ using Xunit;
 
 namespace NeoForgeServerManager.Tests;
 
+[Collection("EnvVars")]
 public sealed class JavaDiscoveryAndPlatformTests : IDisposable
 {
     private readonly string _tempDir = Path.Combine(Path.GetTempPath(), "oalgo-srv-java-" + Guid.NewGuid().ToString("N"));

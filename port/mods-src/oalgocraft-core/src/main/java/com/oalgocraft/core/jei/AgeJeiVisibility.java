@@ -3,10 +3,9 @@ package com.oalgocraft.core.jei;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashMap;
-import java.util.HashSet;
+import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
@@ -18,10 +17,19 @@ import java.util.function.Supplier;
  * and remain directly unit-testable without a running Minecraft client or bound item components.
  */
 final class AgeJeiVisibility<K, S> {
+    private static final class MultiStacks<S> extends ArrayList<S> {
+        MultiStacks(S first, S second) {
+            super(2);
+            add(first);
+            add(second);
+        }
+    }
+
     private final Function<S, K> keyExtractor;
     private final Predicate<S> isEmpty;
     // JEI's getAllItemStacks() omits stacks removed at runtime, so we cache them to restore when Age advances.
-    private final Map<K, List<S>> hiddenStacks = new HashMap<>();
+    // Single-stack keys store the S instance directly; keys with 2+ stacks promote to MultiStacks<S>.
+    private final Map<K, Object> hiddenStacks = new HashMap<>();
     private boolean initialSyncDone;
 
     AgeJeiVisibility(Function<S, K> keyExtractor, Predicate<S> isEmpty) {
@@ -44,8 +52,12 @@ final class AgeJeiVisibility<K, S> {
 
     int hiddenStackCount() {
         int total = 0;
-        for (List<S> stacks : hiddenStacks.values()) {
-            total += stacks.size();
+        for (Object value : hiddenStacks.values()) {
+            if (value instanceof MultiStacks<?> list) {
+                total += list.size();
+            } else {
+                total++;
+            }
         }
         return total;
     }
@@ -100,7 +112,8 @@ final class AgeJeiVisibility<K, S> {
      *       {@code "???"}) is also passed to {@code refreshAtRuntime} once.</li>
      * </ul>
      */
-    void refresh(
+    @SuppressWarnings("unchecked")
+    int refresh(
             boolean hasRuntime,
             boolean sessionActive,
             Supplier<Collection<S>> visibleSupplier,
@@ -111,21 +124,31 @@ final class AgeJeiVisibility<K, S> {
             Consumer<List<S>> removeAtRuntime
     ) {
         if (!hasRuntime || !sessionActive) {
-            return;
+            return -1;
         }
 
         boolean firstPass = !initialSyncDone;
         initialSyncDone = true;
 
-        List<S> hide = new ArrayList<>();
-        List<S> show = new ArrayList<>();
+        Collection<S> visible = visibleSupplier.get();
+        int visibleCount = visible.size();
+        List<S> hide = visibleCount > 64 ? new ArrayList<>(Math.min(visibleCount, 1024)) : new ArrayList<>();
+        List<S> show = hiddenStacks.isEmpty() ? new ArrayList<>() : new ArrayList<>(Math.min(hiddenStacks.size(), 1024));
         List<S> initialRefresh = firstPass && needsInitialRefresh != null ? new ArrayList<>() : null;
 
         // 1. Check currently visible stacks and hide any newly locked items (caching them for later restore).
-        for (S stack : visibleSupplier.get()) {
+        for (S stack : visible) {
             if (stack == null || isEmpty.test(stack)) continue;
             if (isLocked.test(stack)) {
-                hiddenStacks.computeIfAbsent(keyExtractor.apply(stack), k -> new ArrayList<>()).add(stack);
+                K key = keyExtractor.apply(stack);
+                Object existing = hiddenStacks.get(key);
+                if (existing == null) {
+                    hiddenStacks.put(key, stack);
+                } else if (existing instanceof MultiStacks<?> multi) {
+                    ((MultiStacks<S>) multi).add(stack);
+                } else {
+                    hiddenStacks.put(key, new MultiStacks<>((S) existing, stack));
+                }
                 hide.add(stack);
             } else if (initialRefresh != null && needsInitialRefresh.test(stack)) {
                 initialRefresh.add(stack);
@@ -133,15 +156,25 @@ final class AgeJeiVisibility<K, S> {
         }
 
         // 2. Check cached hidden stacks and restore any that are now unlocked.
-        Set<K> toRestore = new HashSet<>();
-        for (Map.Entry<K, List<S>> entry : hiddenStacks.entrySet()) {
-            List<S> stacks = entry.getValue();
-            if (!stacks.isEmpty() && !isLocked.test(stacks.getFirst())) {
-                show.addAll(stacks);
-                toRestore.add(entry.getKey());
+        if (!hiddenStacks.isEmpty()) {
+            Iterator<Map.Entry<K, Object>> it = hiddenStacks.entrySet().iterator();
+            while (it.hasNext()) {
+                Object val = it.next().getValue();
+                if (val instanceof MultiStacks<?> multi) {
+                    MultiStacks<S> list = (MultiStacks<S>) multi;
+                    if (!list.isEmpty() && !isLocked.test(list.getFirst())) {
+                        show.addAll(list);
+                        it.remove();
+                    }
+                } else {
+                    S single = (S) val;
+                    if (!isLocked.test(single)) {
+                        show.add(single);
+                        it.remove();
+                    }
+                }
             }
         }
-        toRestore.forEach(hiddenStacks::remove);
 
         if (!show.isEmpty()) {
             addAtRuntime.accept(show);
@@ -159,5 +192,6 @@ final class AgeJeiVisibility<K, S> {
             }
         }
         if (!hide.isEmpty()) removeAtRuntime.accept(hide);
+        return Math.max(0, visibleCount - hide.size() + show.size());
     }
 }

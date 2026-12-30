@@ -31,6 +31,7 @@ public class NameTagTweakScreen extends Screen {
 
     @Override
     protected void init() {
+        NameTagTweakConfig.triggerReloadCheck();
         int cx = this.width / 2;
         int colW = 154, gap = 8, btnH = 18, row = 20, startY = 76;
         int leftX = cx - colW - gap / 2;
@@ -158,6 +159,7 @@ public class NameTagTweakScreen extends Screen {
         }
         @Override protected void applyValue() {
             this.onChange.accept(currentValue());
+            NameTagTweakConfig.syncSnapshotFromFields();
             this.dirty = true;
         }
         @Override public void onRelease(MouseButtonEvent event) {

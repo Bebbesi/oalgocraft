@@ -105,4 +105,33 @@ class OalgoMixinPluginTest {
                 }));
         assertEquals(0, probes.get());
     }
+
+    @Test
+    void targetClassExistsUsesRunTransformersTrueForNeoForge264() throws Exception {
+        byte[] bytes;
+        try (var in = OalgoMixinPluginTest.class.getResourceAsStream(
+                "/com/oalgocraft/core/OalgoMixinPlugin.class")) {
+            assertTrue(in != null, "OalgoMixinPlugin.class must be on test classpath");
+            bytes = in.readAllBytes();
+        }
+        var node = new org.objectweb.asm.tree.ClassNode();
+        new org.objectweb.asm.ClassReader(bytes).accept(node, 0);
+        boolean checked = false;
+        for (var m : node.methods) {
+            if (!"targetClassExists".equals(m.name)) continue;
+            for (var insn = m.instructions.getFirst(); insn != null; insn = insn.getNext()) {
+                if (insn instanceof org.objectweb.asm.tree.MethodInsnNode call
+                        && "getClassNode".equals(call.name)) {
+                    var prev = insn.getPrevious();
+                    while (prev != null && prev.getOpcode() < 0) prev = prev.getPrevious();
+                    var runTxInsn = prev != null ? prev.getPrevious() : null;
+                    while (runTxInsn != null && runTxInsn.getOpcode() < 0) runTxInsn = runTxInsn.getPrevious();
+                    assertTrue(runTxInsn != null && runTxInsn.getOpcode() == org.objectweb.asm.Opcodes.ICONST_1,
+                            "NeoForge 26.4 FMLClassBytecodeProvider rejects runTransformers=false");
+                    checked = true;
+                }
+            }
+        }
+        assertTrue(checked, "Must inspect getClassNode call in targetClassExists");
+    }
 }

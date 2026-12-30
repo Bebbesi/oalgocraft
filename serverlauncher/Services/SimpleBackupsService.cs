@@ -618,7 +618,7 @@ public static class SimpleBackupsService
                 log?.Invoke($"[SimpleBackups] Estrazione ({i + 1}/{point.RestoreSequencePaths.Count}): {Path.GetFileName(archivePath)}…");
                 var currentWritten = totalWritten;
                 totalWritten = await Task.Run(
-                    () => ExtractArchiveSafelyAsync(archivePath, extractRoot, extractRootPrefix, currentWritten, maxExpandedBytes, cancellationToken),
+                    () => ExtractArchiveSafely(archivePath, extractRoot, extractRootPrefix, currentWritten, maxExpandedBytes, cancellationToken),
                     cancellationToken);
             }
             log?.Invoke($"[SimpleBackups] Ripristino completato per '{targetWorldName}' ({point.ChainName} / {point.SnapshotName}).");
@@ -641,7 +641,7 @@ public static class SimpleBackupsService
         }
     }
 
-    private static async Task<long> ExtractArchiveSafelyAsync(
+    private static long ExtractArchiveSafely(
         string archivePath,
         string extractRoot,
         string extractRootPrefix,
@@ -649,6 +649,7 @@ public static class SimpleBackupsService
         long maxExpandedBytes,
         CancellationToken cancellationToken)
     {
+        var buffer = new byte[81920];
         using var z = ZipFile.OpenRead(archivePath);
         foreach (var entry in z.Entries)
         {
@@ -661,9 +662,17 @@ public static class SimpleBackupsService
                 throw new InvalidDataException($"Zip-slip bloccato: '{entry.FullName}'.");
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
             ClearReadOnlyAttribute(dest);
-            await using var input = entry.Open();
-            await using var output = new FileStream(dest, FileMode.Create, FileAccess.Write, FileShare.None, 65536, useAsync: true);
-            totalWritten += await ServerFilesService.CopyWithLimitAsync(input, output, maxExpandedBytes - totalWritten, cancellationToken);
+            using var input = entry.Open();
+            using var output = new FileStream(dest, FileMode.Create, FileAccess.Write, FileShare.None, 65536);
+            int read;
+            while ((read = input.Read(buffer, 0, buffer.Length)) > 0)
+            {
+                cancellationToken.ThrowIfCancellationRequested();
+                totalWritten += read;
+                if (totalWritten > maxExpandedBytes)
+                    throw new InvalidDataException("Server-pack archive expands beyond the 20 GB safety limit.");
+                output.Write(buffer, 0, read);
+            }
         }
         return totalWritten;
     }
@@ -746,7 +755,7 @@ public static class SimpleBackupsService
             throw new InvalidOperationException("Percorso catena fuori dalla directory di SimpleBackups — eliminazione bloccata.");
 
         if (Directory.Exists(target))
-            Directory.Delete(target, recursive: true);
+            DeleteDirectorySafe(target);
     }
 
     public static bool TryParseSimpleBackupsLogLine(string? line, out SimpleBackupsLogEvent evt)
@@ -782,13 +791,11 @@ public static class SimpleBackupsService
         return false;
     }
 
-    private static string? FindAssociatedLog(string chainDir, string archiveName)
+    internal static string? FindAssociatedLog(string chainDir, string archiveName)
     {
         var stem = Path.GetFileNameWithoutExtension(archiveName);
         var exact = Path.Combine(chainDir, stem + ".log");
-        if (File.Exists(exact)) return exact;
-        var any = Directory.GetFiles(chainDir, "*.log").OrderByDescending(File.GetLastWriteTimeUtc).FirstOrDefault();
-        return any;
+        return File.Exists(exact) ? exact : null;
     }
 
     private static string StripTomlComment(string line)
@@ -890,10 +897,23 @@ public static class SimpleBackupsService
         return result;
     }
 
+    private sealed class SectionKeyComparer : IEqualityComparer<(string Section, string Key)>
+    {
+        public static readonly SectionKeyComparer Instance = new();
+        public bool Equals((string Section, string Key) x, (string Section, string Key) y)
+            => string.Equals(x.Section, y.Section, StringComparison.OrdinalIgnoreCase) &&
+               string.Equals(x.Key, y.Key, StringComparison.OrdinalIgnoreCase);
+        public int GetHashCode((string Section, string Key) obj)
+            => HashCode.Combine(
+                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Section ?? ""),
+                StringComparer.OrdinalIgnoreCase.GetHashCode(obj.Key ?? ""));
+    }
+
     private static void UpdateTomlInPlaceAtomic(string path, Dictionary<(string Section, string Key), string> updates)
     {
+        var ciUpdates = new Dictionary<(string Section, string Key), string>(updates, SectionKeyComparer.Instance);
         var lines = File.Exists(path) ? File.ReadAllLines(path).ToList() : new List<string>();
-        var remaining = new HashSet<(string Section, string Key)>(updates.Keys);
+        var remaining = new HashSet<(string Section, string Key)>(ciUpdates.Keys, SectionKeyComparer.Instance);
         var currentSection = "";
 
         for (var i = 0; i < lines.Count; i++)
@@ -924,7 +944,7 @@ public static class SimpleBackupsService
             }
 
             var lookup = (currentSection, key);
-            if (updates.TryGetValue(lookup, out var newVal))
+            if (ciUpdates.TryGetValue(lookup, out var newVal))
             {
                 var indentLen = raw.Length - raw.TrimStart().Length;
                 var indent = indentLen > 0 ? raw[..indentLen] : "";
@@ -940,7 +960,7 @@ public static class SimpleBackupsService
         }
 
         // Append any keys not yet present under their section
-        foreach (var grp in remaining.GroupBy(k => k.Section))
+        foreach (var grp in remaining.GroupBy(k => k.Section, StringComparer.OrdinalIgnoreCase))
         {
             var sec = grp.Key;
             if (string.IsNullOrEmpty(sec))
@@ -950,7 +970,7 @@ public static class SimpleBackupsService
                 var insertAt = firstSecIdx >= 0 ? firstSecIdx : lines.Count;
                 foreach (var item in grp)
                 {
-                    lines.Insert(insertAt++, $"{item.Key} = {updates[item]}");
+                    lines.Insert(insertAt++, $"{item.Key} = {ciUpdates[item]}");
                 }
             }
             else
@@ -966,14 +986,14 @@ public static class SimpleBackupsService
                         insertAt++;
                     }
                     foreach (var item in grp)
-                        lines.Insert(insertAt++, $"\t{item.Key} = {updates[item]}");
+                        lines.Insert(insertAt++, $"\t{item.Key} = {ciUpdates[item]}");
                 }
                 else
                 {
                     if (lines.Count > 0 && !string.IsNullOrWhiteSpace(lines[^1])) lines.Add("");
                     lines.Add($"[{sec}]");
                     foreach (var item in grp)
-                        lines.Add($"\t{item.Key} = {updates[item]}");
+                        lines.Add($"\t{item.Key} = {ciUpdates[item]}");
                 }
             }
         }

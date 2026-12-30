@@ -18,12 +18,15 @@ import zipfile
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+MOD_ID_RE = re.compile(r"""(?m)^\s*modId\s*=\s*["']([^"']+)["']""")
+
+
 def _scan_mod_ids_zip(zf, ids, depth=0):
     names = zf.namelist()
     name_set = set(names)
     if "META-INF/neoforge.mods.toml" in name_set:
         toml = zf.read("META-INF/neoforge.mods.toml").decode("utf-8", "replace")
-        ids.update(re.findall(r'(?m)^\s*modId\s*=\s*"([^"]+)"', toml))
+        ids.update(MOD_ID_RE.findall(toml))
     if depth >= 2:
         return
     nested_paths = []
@@ -37,7 +40,7 @@ def _scan_mod_ids_zip(zf, ids, depth=0):
                 ]
         except (ValueError, UnicodeDecodeError):
             pass
-    else:
+    if not nested_paths:
         nested_paths = [n for n in names if n.startswith("META-INF/jarjar/") and n.endswith(".jar")]
     for n in nested_paths:
         try:
@@ -64,15 +67,31 @@ def loaded_mod_ids(mods_dir=None):
     return ids
 
 
-NS_RE = re.compile(r"\b([a-z0-9_.-]+):[a-z0-9_./-]+")
+_URL_RE = re.compile(r"\b(?:https?|file|ftp)://\S+")
+_TIMESTAMP_RE = re.compile(r"\b\d{1,2}:\d{2}(?::\d{2})?(?:[.,]\d+)?\b")
+NS_RE = re.compile(r"(?<![A-Za-z0-9_./-])([a-z][a-z0-9_.-]*):[a-z0-9_./-]+(?!://)")
+_REASON_RE = re.compile(
+    r"(Unknown registry key in ResourceKey\[[^\]]+\]: [a-z0-9_.-]+:[^ ;,'\"]+|Unknown element name:[^;]*|"
+    r"No key [a-z_]+|Unknown (?:loot )?(?:function|condition|type)[^;]*|"
+    r"Failed to get element [a-z0-9_.-]+:[^ ;,'\"]+|Input does not contain a key \[[a-z_]+\][^;]*|"
+    r"Not a JSON object[^;]*|Missing key[^;]*|[A-Za-z]+Exception: [^;]{0,120})"
+)
+_LOOT_RE = re.compile(r"Couldn't parse element ResourceKey\[[^\]]*loot_table\]:([a-z0-9_.-]+:[^ ]+)")
+_RECIPE_RE = re.compile(r"Parsing error loading recipe ([a-z0-9_.-]+:[^ :]+)")
+_SRC_RE = re.compile(r"\[([^\]]+)/\]:")
+_UNKNOWN_ITEM_RE = re.compile(
+    r"Unknown registry key in ResourceKey\[minecraft:root / minecraft:item\]: ([a-z0-9_.-]+:[a-z0-9_/.-]+)"
+)
 
 
 def reason_of(line):
-    m = re.search(r"(Unknown registry key in ResourceKey\[[^\]]+\]: [a-z0-9_.-]+:[^ ;,'\"]+|Unknown element name:[^;]*|"
-                  r"No key [a-z_]+|Unknown (?:loot )?(?:function|condition|type)[^;]*|"
-                  r"Failed to get element [a-z0-9_.-]+:[^ ;,'\"]+|Input does not contain a key \[[a-z_]+\][^;]*|"
-                  r"Not a JSON object[^;]*|Missing key[^;]*|[A-Za-z]+Exception: [^;]{0,120})", line)
+    m = _REASON_RE.search(line)
     return m.group(1).strip() if m else line[-160:]
+
+
+def _reason_with_match(line):
+    m = _REASON_RE.search(line)
+    return (m.group(1).strip(), True) if m else (line[-160:], False)
 
 
 def analyze_lines(lines, mods, items):
@@ -90,21 +109,25 @@ def analyze_lines(lines, mods, items):
             continue
         if "/ERROR]" not in l and "/FATAL]" not in l:
             continue
-        m = re.search(r"Couldn't parse element ResourceKey\[[^\]]*loot_table\]:([a-z0-9_.-]+:[^ ]+)", l)
+        m = _LOOT_RE.search(l)
         if "loot" in l.lower() and m:
             kind, obj = "loot", m.group(1)
-        elif (m := re.search(r"Parsing error loading recipe ([a-z0-9_.-]+:[^ :]+)", l)):
+        elif (m := _RECIPE_RE.search(l)):
             kind, obj = "recipe", m.group(1)
         else:
-            src = re.search(r"\[([^\]]+)/\]:", l)
+            src = _SRC_RE.search(l)
             groups[("other", src.group(1) if src else "?")].append(l)
             continue
         ctx = l + " " + " ".join(lines[i + 1:i + 3])
-        reason = reason_of(ctx)
-        refs = {n for n in NS_RE.findall(reason)}
+        reason, matched_reason = _reason_with_match(ctx)
+        if matched_reason:
+            cleaned = _TIMESTAMP_RE.sub(" ", _URL_RE.sub(" ", reason))
+            refs = set(NS_RE.findall(cleaned))
+        else:
+            refs = set()
         absent = sorted(r for r in refs if r not in mods)
         owner = obj.split(":")[0]
-        unknown = re.findall(r"Unknown registry key in ResourceKey\[minecraft:root / minecraft:item\]: ([a-z0-9_.-]+:[a-z0-9_/.-]+)", ctx)
+        unknown = _UNKNOWN_ITEM_RE.findall(ctx)
         block_item = obj.replace(":blocks/", ":", 1) if ":blocks/" in obj else None
         if owner not in mods:
             verdict = "owner mod absent"
@@ -137,7 +160,7 @@ def main(argv=None):
         mods = loaded_mod_ids()
     reg = os.path.join(ROOT, "_build", "registry", "items.txt")   # written from /oalgocraft dump
     if os.path.exists(reg):
-        with open(reg, encoding="utf-8") as fh:
+        with open(reg, encoding="utf-8", errors="replace") as fh:
             items = set(fh.read().split())
     else:
         items = set()
@@ -150,9 +173,12 @@ def main(argv=None):
         if key[1] == "REVIEW" and entries:
             has_review = True
         print(f"[{key[0]}] {key[1]}: {len(entries)}")
-        show = a.show and (a.show == key[1] or a.show == key[0] or a.show in key[1])
-        for it in (entries if show or key[1] == "REVIEW" else entries[:3]):
+        show = bool(a.show) and (a.show == key[0] or a.show in key[1])
+        shown = entries if show or key[1] == "REVIEW" else entries[:3]
+        for it in shown:
             print("    " + it[:260])
+        if len(entries) > len(shown):
+            print(f"    ... ({len(entries) - len(shown)} more)")
     if a.strict and has_review:
         raise SystemExit(1)
 

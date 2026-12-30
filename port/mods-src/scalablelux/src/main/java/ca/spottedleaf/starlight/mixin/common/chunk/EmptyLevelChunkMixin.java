@@ -8,17 +8,31 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.LevelChunk;
 import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Unique;
 
 @Mixin(EmptyLevelChunk.class)
 public abstract class EmptyLevelChunkMixin extends LevelChunk implements ExtendedChunk {
+
+    @Unique
+    private volatile SWMRNibbleArray[] scalablelux$emptyNibbles;
 
     public EmptyLevelChunkMixin(final Level level, final ChunkPos pos) {
         super(level, pos);
     }
 
+    @Unique
+    private SWMRNibbleArray[] scalablelux$getEmptyNibbles() {
+        SWMRNibbleArray[] cached = this.scalablelux$emptyNibbles;
+        if (cached == null) {
+            cached = StarLightEngine.getFilledEmptyLight(this.getLevel());
+            this.scalablelux$emptyNibbles = cached;
+        }
+        return cached;
+    }
+
     @Override
     public SWMRNibbleArray[] scalablelux$getBlockNibbles() {
-        return StarLightEngine.getFilledEmptyLight(this.getLevel());
+        return this.scalablelux$getEmptyNibbles();
     }
 
     @Override
@@ -26,11 +40,16 @@ public abstract class EmptyLevelChunkMixin extends LevelChunk implements Extende
 
     @Override
     public SWMRNibbleArray[] scalablelux$getSkyNibbles() {
-        return StarLightEngine.getFilledEmptyLight(this.getLevel());
+        return this.scalablelux$getEmptyNibbles();
     }
 
     @Override
     public void scalablelux$setSkyNibbles(final SWMRNibbleArray[] nibbles) {}
+
+    @Override
+    public int scalablelux$getHighestNonEmptySkySection() {
+        return this.getLevel().getMinSectionY() - 1;
+    }
 
     @Override
     public boolean[] scalablelux$getSkyEmptinessMap() {

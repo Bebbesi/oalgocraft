@@ -1,0 +1,11 @@
+{
+  "id": "website-keybinds-refresh",
+  "block": "website",
+  "priority": 3,
+  "status": "todo",
+  "title": "Regenerate the website's key list",
+  "description": "Website/assets/js/data.js still lists the old default keys. Run scripts/gen_website.py with the current mods. Add caps.lock to KEY_NAMES in that script first, and remove the two Create Jetpack entries from KEY_FALLBACK: the pack no longer has those keys.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "Needs the mod jars."
+}

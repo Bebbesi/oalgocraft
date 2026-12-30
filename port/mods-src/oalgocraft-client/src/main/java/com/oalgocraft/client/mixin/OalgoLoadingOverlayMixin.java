@@ -62,6 +62,9 @@ public abstract class OalgoLoadingOverlayMixin {
     private boolean oalgocraft$resourcesChecked;
 
     @Unique
+    private boolean oalgocraft$lastPotatoMode;
+
+    @Unique
     private boolean oalgocraft$hasLogo;
 
     @Unique
@@ -292,12 +295,14 @@ public abstract class OalgoLoadingOverlayMixin {
 
     @Unique
     private void oalgocraft$ensureResourcesChecked() {
-        if (!this.oalgocraft$resourcesChecked) {
+        boolean potato = PotatoMode.isEnabled();
+        if (!this.oalgocraft$resourcesChecked || this.oalgocraft$lastPotatoMode != potato) {
             this.oalgocraft$hasLogo = oalgocraft$hasResource(OALGO$LOGO);
-            this.oalgocraft$hasParallaxTextures = !PotatoMode.isEnabled()
+            this.oalgocraft$hasParallaxTextures = !potato
                     && oalgocraft$hasResource(OALGO$SKY)
                     && oalgocraft$hasResource(OALGO$FAR)
                     && oalgocraft$hasResource(OALGO$NEAR);
+            this.oalgocraft$lastPotatoMode = potato;
             this.oalgocraft$resourcesChecked = true;
         }
     }

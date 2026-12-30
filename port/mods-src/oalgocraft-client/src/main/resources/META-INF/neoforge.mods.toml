@@ -12,8 +12,12 @@ description = '''Original sixteen-age title screen and the supplied OalgoCraft s
 # Disable Lithium's BlockGetter.clip @Overwrite on clients automatically (the launcher only syncs
 # updated mod JARs from R2, not config/lithium.properties), because it overwrites Sable's
 # clip_overwrite.BlockGetterMixin and breaks raycasting/breaking/interacting on contraptions.
+# Also disable minimal_nonvanilla.world.block_entity_ticking.support_cache so Let's Do Foundation
+# wood signs (Blooming Nature / Vinery baobab hanging sign) cannot trigger NPE crashes when
+# config/lithium.properties is absent or stale.
 ["lithium:options"]
 "mixin.world.raycast" = false
+"mixin.minimal_nonvanilla.world.block_entity_ticking.support_cache" = false
 
 [[mixins]]
 config = "oalgocraft_client.mixins.json"

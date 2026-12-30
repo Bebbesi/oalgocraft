@@ -18,23 +18,79 @@ class ModDetectionManagerTest {
     private static final class PlainSignEntity {}
 
     @Test
-    void registersAllFourteenBuiltInTechModAdapters() {
+    void registersAllSeventeenBuiltInTechModAdaptersAndPackAddons() {
         ModDetectionManager manager = new ModDetectionManager(simplePolicy(Set.of(), Set.of(), Set.of()));
-        assertEquals(14, manager.getRegisteredAdapters().size());
+        assertEquals(17, manager.getRegisteredAdapters().size());
 
         Set<String> expectedMods = Set.of(
             "create", "mekanism", "ae2", "refinedstorage", "thermal",
             "immersiveengineering", "industrialforegoing", "gtceu",
             "modern_industrialization", "powah", "enderio",
-            "pneumaticcraft", "fluxnetworks", "rftoolsbase"
+            "pneumaticcraft", "fluxnetworks", "rftoolsbase",
+            "oritech", "nuclearcraftneohaul", "pipez"
         );
         for (String modId : expectedMods) {
             assertTrue(manager.findAdapter(modId).isPresent(), "Missing adapter for " + modId);
         }
-        // Alias lookup
+        // Alias lookups across OalgoCraft 26.4 suites
         assertTrue(manager.findAdapter("rftoolsutility").isPresent());
+        assertTrue(manager.findAdapter("xnet").isPresent());
         assertTrue(manager.findAdapter("thermal_expansion").isPresent());
         assertTrue(manager.findAdapter("gregtech").isPresent());
+        assertTrue(manager.findAdapter("createcasing").isPresent());
+        assertTrue(manager.findAdapter("createdieselgenerators").isPresent());
+        assertTrue(manager.findAdapter("createnuclear").isPresent());
+        assertTrue(manager.findAdapter("extendedae").isPresent());
+        assertTrue(manager.findAdapter("megacells").isPresent());
+        assertTrue(manager.findAdapter("mekanism_extras").isPresent());
+        assertTrue(manager.findAdapter("immersivepetroleum").isPresent());
+        assertTrue(manager.findAdapter("immersivetechnology").isPresent());
+        assertTrue(manager.findAdapter("endercore").isPresent());
+        assertTrue(manager.findAdapter("modularrouters").isPresent());
+        assertTrue(manager.findAdapter("toms_storage").isPresent());
+    }
+
+    @Test
+    void classifiesOritechNuclearCraftPowahCreateAndAe2FlagsAccurately() {
+        ModDetectionManager manager = new ModDetectionManager(simplePolicy(Set.of(), Set.of(), Set.of()));
+
+        DetectionResult oritechDrill = manager.detectByMetadata("oritech:deep_drill", "oritech", Object.class, true);
+        assertTrue(oritechDrill.techMachine());
+        assertEquals(TechMachineCategory.MULTIBLOCK, oritechDrill.category());
+        assertTrue(oritechDrill.criticalVisual());
+        assertEquals("oritech", oritechDrill.adapterId());
+
+        DetectionResult ncFission = manager.detectByMetadata("nuclearcraftneohaul:fission_controller", "nuclearcraftneohaul", Object.class, false);
+        assertTrue(ncFission.techMachine());
+        assertEquals(TechMachineCategory.MULTIBLOCK, ncFission.category());
+        assertTrue(ncFission.criticalVisual());
+
+        DetectionResult ncManu = manager.detectByMetadata("nuclearcraftneohaul:manufactory", "nuclearcraftneohaul", Object.class, false);
+        assertEquals(TechMachineCategory.PROCESSING_MACHINE, ncManu.category());
+
+        DetectionResult powahRod = manager.detectByMetadata("powah:energizing_rod", "powah", Object.class, true);
+        assertTrue(powahRod.criticalVisual(), "Powah energizing_rod beams must be marked critical");
+
+        DetectionResult createArm = manager.detectByMetadata("create:mechanical_arm", "create", Object.class, true);
+        assertEquals(TechMachineCategory.ITEM_CONDUIT, createArm.category());
+        assertTrue(createArm.dynamicCacheUnsafe(), "Dynamic Create BER must bypass RenderStateCache");
+
+        DetectionResult createAlarm = manager.detectByMetadata("create:alarm_block", "create", Object.class, false);
+        assertFalse(createAlarm.category() == TechMachineCategory.ITEM_CONDUIT,
+            "\"arm\" substring must not misclassify alarm blocks");
+
+        DetectionResult ae2Monitor = manager.detectByMetadata("ae2:storage_monitor", "ae2", Object.class, true);
+        assertTrue(ae2Monitor.dynamicCacheUnsafe(), "AE2 live monitors must bypass RenderStateCache");
+
+        DetectionResult ieCoke = manager.detectByMetadata("immersiveengineering:coke_oven", "immersiveengineering", Object.class, false);
+        assertEquals(TechMachineCategory.MULTIBLOCK, ieCoke.category());
+
+        DetectionResult botaniaDecor = manager.detectByMetadata("botania:floating_flower", "botania", PlainSignEntity.class, false);
+        assertFalse(botaniaDecor.techMachine(), "Magic mods must not trigger generic tech fallback");
+
+        DetectionResult upperCaseCache = manager.detectByMetadata("CREATE:SHAFT", "CREATE", Object.class, true);
+        assertEquals("create", upperCaseCache.adapterId());
+        assertTrue(manager.findAdapterOrNull("CREATE") != null);
     }
 
     @Test

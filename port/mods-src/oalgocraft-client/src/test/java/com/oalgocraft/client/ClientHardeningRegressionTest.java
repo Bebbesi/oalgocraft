@@ -68,11 +68,42 @@ final class ClientHardeningRegressionTest {
     void abstractContainerScreenMixinSlotHashIncludesActiveStateAndIdentity() throws Exception {
         List<String> calls = readMethodCalls(
                 "com/oalgocraft/client/mixin/AbstractContainerScreenMixin",
-                "oalgocraft$computeSlotCoordHash");
+                "oalgocraft$slotsMatch");
         assertTrue(calls.stream().anyMatch(c -> c.endsWith("Slot.isActive")),
-                "Slot sync hash must detect Slot.isActive() changes");
-        assertTrue(calls.stream().anyMatch(c -> c.endsWith("System.identityHashCode")),
-                "Slot sync hash must detect replaced Slot instances at identical coordinates");
+                "Slot sync check must detect Slot.isActive() changes");
+        assertTrue(hasRefCompareInsn(
+                "com/oalgocraft/client/mixin/AbstractContainerScreenMixin",
+                "oalgocraft$slotsMatch"),
+                "Slot sync check must detect replaced Slot instances via pointer identity");
+        assertTrue(readMethodCalls(
+                "com/oalgocraft/client/mixin/AbstractContainerScreenMixin",
+                "oalgocraft$clearSlotSnapshotOnRemoved").stream().anyMatch(c -> c.endsWith("Arrays.fill")),
+                "Slot snapshot must clear Slot references on removed()");
+    }
+
+    private static boolean hasRefCompareInsn(String internalName, String targetMethod) throws Exception {
+        try (InputStream in = ClientHardeningRegressionTest.class.getClassLoader()
+                .getResourceAsStream(internalName + ".class")) {
+            assertNotNull(in, internalName + ".class must be readable");
+            boolean[] found = {false};
+            new ClassReader(in.readAllBytes()).accept(new ClassVisitor(Opcodes.ASM9) {
+                @Override
+                public MethodVisitor visitMethod(int access, String name, String descriptor, String signature, String[] exceptions) {
+                    if (targetMethod.equals(name)) {
+                        return new MethodVisitor(Opcodes.ASM9) {
+                            @Override
+                            public void visitJumpInsn(int opcode, org.objectweb.asm.Label label) {
+                                if (opcode == Opcodes.IF_ACMPEQ || opcode == Opcodes.IF_ACMPNE) {
+                                    found[0] = true;
+                                }
+                            }
+                        };
+                    }
+                    return null;
+                }
+            }, 0);
+            return found[0];
+        }
     }
 
     private static void assertLogoutListener(Class<?> cls, String methodName) throws Exception {

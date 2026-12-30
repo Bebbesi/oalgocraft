@@ -101,28 +101,45 @@ if (typeof RecipeViewerEvents !== 'undefined') {
     'delightful:utherium_knife'
   ];
 
+  var hasSoulVial = null;
+  var hasBrokenSpawner = null;
+
   RecipeViewerEvents.removeEntries('item', event => {
-    if (Item.exists('enderio:soul_vial')) {
-      event.remove('enderio:soul_vial');
+    if (hasSoulVial === null) {
+      hasSoulVial = Item.exists('enderio:soul_vial');
     }
-    if (Item.exists('enderio:filled_soul_vial')) {
-      event.remove('enderio:filled_soul_vial');
+    if (hasBrokenSpawner === null) {
+      hasBrokenSpawner = Item.exists('enderio:broken_spawner');
     }
-    if (Item.exists('enderio:broken_spawner')) {
-      event.remove('enderio:broken_spawner');
+    var toHide = [];
+    if (hasSoulVial) {
+      toHide.push('enderio:soul_vial');
     }
-    hiddenDuplicateGear.forEach(itemId => {
-      if (Item.exists(itemId)) {
-        event.remove(itemId);
+    if (hasBrokenSpawner) {
+      toHide.push('enderio:broken_spawner');
+    }
+    for (var i = 0; i < hiddenDuplicateGear.length; i++) {
+      if (Item.exists(hiddenDuplicateGear[i])) {
+        toHide.push(hiddenDuplicateGear[i]);
       }
-    });
+    }
+    // Single batched remove scans JEI's allIngredients list once (O(N)) instead of 89 times.
+    if (toHide.length > 0) {
+      event.remove(toHide);
+    }
   });
 
   RecipeViewerEvents.addEntries('item', event => {
-    if (Item.exists('enderio:soul_vial')) {
+    if (hasSoulVial === null) {
+      hasSoulVial = Item.exists('enderio:soul_vial');
+    }
+    if (hasBrokenSpawner === null) {
+      hasBrokenSpawner = Item.exists('enderio:broken_spawner');
+    }
+    if (hasSoulVial) {
       event.add('enderio:soul_vial');
     }
-    if (Item.exists('enderio:broken_spawner')) {
+    if (hasBrokenSpawner) {
       event.add('enderio:broken_spawner');
     }
   });

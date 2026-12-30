@@ -30,6 +30,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -47,6 +48,9 @@ from jvm_flags import (  # noqa: E402
     DEFAULT_SERVER_PROFILE,
     DEFAULT_SERVER_XMS,
     DEFAULT_SERVER_XMX,
+    compute_zgc_xms_gb,
+    decode_output,
+    jdk_tool,
     server_args,
     version_args,
 )
@@ -89,11 +93,19 @@ def fail(msg: str) -> NoReturn:
 
 # ---------------------------------------------------------------- java / git
 
+def default_java() -> str:
+    """Resolve default java binary from JAVA_HOME when set and executable, else 'java'."""
+    return jdk_tool("java") or "java"
+
+
 def java_info(java: str) -> tuple[int, str]:
     """Returns (major version, java.home) of the given java executable."""
     try:
-        out = subprocess.run([java, "-XshowSettings:properties", "-version"], capture_output=True, text=True,
-                             timeout=60).stderr
+        raw = subprocess.run(
+            [java, "-XshowSettings:properties", "-version"],
+            capture_output=True, timeout=60,
+        ).stderr
+        out = decode_output(raw)
     except FileNotFoundError:
         fail(f"Java not found ('{java}'). Install Java 25 (e.g. Microsoft OpenJDK 25) or pass --java <path>.")
     spec = re.search(r"java\.specification\.version = (\S+)", out)
@@ -330,9 +342,11 @@ def install_neoforge(target: Path, version: str, java: str) -> None:
         download(url, installer)
     log(f"NeoForge {version}: installing the server (downloads Minecraft and its libraries, about a minute)")
     res = subprocess.run([java, "-jar", str(installer), "--installServer", str(target)], cwd=target,
-                         capture_output=True, text=True, errors="replace")
+                         capture_output=True)
+    stdout = decode_output(res.stdout)
+    stderr = decode_output(res.stderr)
     if res.returncode != 0 or not neoforge_args_file(target, version).is_file():
-        print(res.stdout[-3000:], res.stderr[-3000:], sep="\n")
+        print(stdout[-3000:], stderr[-3000:], sep="\n")
         fail("the NeoForge installer failed (output above)")
     for leftover in target.glob("*installer.jar.log"):
         leftover.unlink(missing_ok=True)
@@ -535,11 +549,72 @@ def is_managed(target: Path) -> bool:
     return jvm.is_file() and jvm.read_text(encoding="utf-8", errors="replace").startswith(JVM_HEADER)
 
 
+def _active_jvm_tokens(text: str) -> list[str]:
+    clean = text.lstrip("\ufeff")
+    tokens: list[str] = []
+    for line in clean.splitlines():
+        s = line.strip()
+        if not s or s.startswith("#"):
+            continue
+        tokens.extend(s.split())
+    return tokens
+
+
 def warn_compact_headers(target: Path, major: int) -> None:
     jvm = target / "user_jvm_args.txt"
     text = jvm.read_text(encoding="utf-8", errors="replace") if jvm.is_file() else ""
-    if major < 25 and re.search(r"(?m)^\s*" + re.escape(COMPACT_HEADERS), text):
+    tokens = _active_jvm_tokens(text)
+    tok_set = set(tokens)
+    has_compact = COMPACT_HEADERS in tok_set
+    has_g1 = "-XX:+UseG1GC" in tok_set
+    has_zgc = "-XX:+UseZGC" in tok_set
+    if major < 25 and has_compact:
         log(f"user_jvm_args.txt: WARNING it has {COMPACT_HEADERS}, which Java {major} refuses: remove it or use Java 25")
+    if major >= 25 and has_g1 and has_compact:
+        log("user_jvm_args.txt: WARNING G1GC + UseCompactObjectHeaders triggers a Temurin 25 nKlass crash; remove UseCompactObjectHeaders or switch to ZGC")
+    if major >= 24 and "-XX:+ZGenerational" in tok_set:
+        log("user_jvm_args.txt: WARNING -XX:+ZGenerational is obsolete/deprecated on Java 24+ (Generational ZGC is default)")
+    xmx_m = next((re.fullmatch(r"-Xmx(\d+)([gGmM])", t) for t in tokens if re.fullmatch(r"-Xmx(\d+)([gGmM])", t)), None)
+    xmx_gb = (int(xmx_m.group(1)) if xmx_m.group(2).upper() == "G" else int(xmx_m.group(1)) / 1024.0) if xmx_m else None
+    if has_g1 and xmx_gb is not None and xmx_gb > 30:
+        log(f"user_jvm_args.txt: WARNING -Xmx{xmx_m.group(1)}{xmx_m.group(2)} with G1 exceeds the ~30G CompressedOops cliff")
+    if has_zgc and xmx_gb is not None and xmx_gb <= 12 and any(t.startswith("-XX:SoftMaxHeapSize=") for t in tokens):
+        log("user_jvm_args.txt: WARNING -XX:SoftMaxHeapSize on <=12G ZGC can trigger Minor:High Usage allocation stall waves")
+    for t in tokens:
+        if t.startswith("-XX:CICompilerCount="):
+            try:
+                if int(t.split("=", 1)[1]) < 2:
+                    log("user_jvm_args.txt: WARNING -XX:CICompilerCount < 2 hurts JVM warmup/throughput")
+            except ValueError:
+                pass
+        elif has_g1 and t.startswith("-XX:G1PeriodicGCInterval="):
+            try:
+                if int(t.split("=", 1)[1]) > 0:
+                    log("user_jvm_args.txt: WARNING -XX:G1PeriodicGCInterval on server G1 can trap live heap via Remark shrinking")
+            except ValueError:
+                pass
+        elif has_g1 and t.startswith("-XX:MaxHeapFreeRatio="):
+            try:
+                if int(t.split("=", 1)[1]) <= 65:
+                    log(f"user_jvm_args.txt: WARNING {t} on server G1 can trap live heap and cause Remark thrash")
+            except ValueError:
+                pass
+        elif t.startswith("-XX:ReservedCodeCacheSize="):
+            m_cc = re.fullmatch(r"-XX:ReservedCodeCacheSize=(\d+)([mMgG])", t)
+            if m_cc:
+                cc_mb = int(m_cc.group(1)) * (1024 if m_cc.group(2).upper() == "G" else 1)
+                if cc_mb < 768:
+                    log(f"user_jvm_args.txt: WARNING {t} is below 768m and can trigger CodeCache GC threshold pauses")
+    if tokens and not any(t.startswith("-XX:NonNMethodCodeHeapSize=") for t in tokens):
+        log("user_jvm_args.txt: NOTE missing -XX:NonNMethodCodeHeapSize=16m (default ~5.8M can fill up on 600-mod packs)")
+
+    props = target / "server.properties"
+    if props.is_file():
+        ptxt = props.read_text(encoding="utf-8", errors="replace")
+        if re.search(r"(?m)^region-file-compression\s*=\s*deflate\s*$", ptxt):
+            log("server.properties: NOTE region-file-compression=deflate is legacy; consider lz4 for faster chunk IO")
+        if re.search(r"(?m)^sync-chunk-writes\s*=\s*true\s*$", ptxt):
+            log("server.properties: NOTE sync-chunk-writes=true can cause autosave tick stalls; consider false")
 
 
 def write_server_files(
@@ -548,6 +623,7 @@ def write_server_files(
     xmx: int | None,
     major: int,
     profile: str = DEFAULT_SERVER_PROFILE,
+    soft_max_gb: int | None = None,
 ) -> None:
     """server.properties if missing, and user_jvm_args.txt: rewritten when the heap is given, when there is none, or
     when the loader's own managed file is out of date with scripts/jvm_flags.py. A file the server owner wrote is
@@ -559,16 +635,23 @@ def write_server_files(
     jvm = target / "user_jvm_args.txt"
     text = jvm.read_text(encoding="utf-8", errors="replace") if jvm.is_file() else ""
     managed = text.startswith(JVM_HEADER)
-    has_heap = re.search(r"(?m)^\s*-Xmx", text) is not None
+    has_heap = re.search(r"(?m)^\s*-Xmx", text.lstrip("\ufeff")) is not None
     if not managed:
         warn_compact_headers(target, major)
     old_xms = re.search(r"(?m)^-Xms(\d+)G", text)
     old_xmx = re.search(r"(?m)^-Xmx(\d+)G", text)
     new_xmx = xmx if xmx is not None else (int(old_xmx.group(1)) if managed and old_xmx else DEFAULT_SERVER_XMX)
-    new_xms = xms if xms is not None else (int(old_xms.group(1)) if managed and old_xms else DEFAULT_SERVER_XMS)
+    if xms is not None:
+        new_xms = xms
+    elif xmx is not None and profile == "zgc":
+        new_xms = compute_zgc_xms_gb(new_xmx)
+    elif managed and old_xms:
+        new_xms = int(old_xms.group(1))
+    else:
+        new_xms = DEFAULT_SERVER_XMS
     new_xms = min(new_xms, new_xmx)
-    expected = JVM_HEADER + "\n" + "\n".join(server_args(profile, new_xms, new_xmx, major)) + "\n"
-    if xms is None and xmx is None and ((managed and text == expected) or (not managed and has_heap)):
+    expected = JVM_HEADER + "\n" + "\n".join(server_args(profile, new_xms, new_xmx, major, soft_max_gb=soft_max_gb)) + "\n"
+    if xms is None and xmx is None and soft_max_gb is None and ((managed and text == expected) or (not managed and has_heap)):
         return
     if new_xmx < 8:
         log(f"user_jvm_args.txt: WARNING -Xmx{new_xmx}G is below the tested minimum of 8G (documentation/SERVER.md)")
@@ -603,13 +686,31 @@ def run_server(target: Path, version: str, java: str, restart: bool, extra: list
         started = time.time()
         proc = subprocess.Popen(cmd, cwd=target)
         interrupted = False
-        while True:
-            try:
-                code = proc.wait()
-                break
-            except KeyboardInterrupt:   # the server gets the Ctrl+C too: let it save the world and stop on its own
-                interrupted = True
-                log("Ctrl+C: waiting for the server to save and stop")
+        prev_term = None
+
+        def _forward_sigterm(_signum, _frame) -> None:
+            nonlocal interrupted
+            interrupted = True
+            log("SIGTERM: forwarding stop signal to server JVM so it saves cleanly")
+            if proc.poll() is None:
+                try:
+                    proc.terminate()
+                except OSError:
+                    pass
+
+        if hasattr(signal, "SIGTERM") and threading.current_thread() is threading.main_thread():
+            prev_term = signal.signal(signal.SIGTERM, _forward_sigterm)
+        try:
+            while True:
+                try:
+                    code = proc.wait()
+                    break
+                except KeyboardInterrupt:   # the server gets the Ctrl+C too: let it save the world and stop on its own
+                    interrupted = True
+                    log("Ctrl+C: waiting for the server to save and stop")
+        finally:
+            if prev_term is not None:
+                signal.signal(signal.SIGTERM, prev_term)
         if interrupted or not restart or code == 0:
             return code
         if time.time() - started < 60:
@@ -623,13 +724,15 @@ def run_server(target: Path, version: str, java: str, restart: bool, extra: list
 
 
 def main() -> int:
+    env_profile = (os.environ.get("OALGO_JVM_PROFILE") or "").strip().lower() or DEFAULT_SERVER_PROFILE
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dir", type=Path, default=ROOT / "_dedicated", help="server folder (default: _dedicated/ in this clone)")
-    ap.add_argument("--java", default="java", help="java executable to use (default: java on PATH)")
+    ap.add_argument("--java", default=default_java(), help="java executable to use (default: $JAVA_HOME/bin/java or PATH)")
     ap.add_argument("--xms", type=int, help=f"initial heap in GB (default {DEFAULT_SERVER_XMS})")
     ap.add_argument("--xmx", type=int, help=f"maximum heap in GB (default {DEFAULT_SERVER_XMX}, 8G minimum)")
-    ap.add_argument("--profile", default=DEFAULT_SERVER_PROFILE, choices=("zgc", "g1", "g1fixed", "plain"),
-                    help=f"JVM GC profile from scripts/jvm_flags.py (default {DEFAULT_SERVER_PROFILE})")
+    ap.add_argument("--soft-max", type=int, default=None, help="optional ZGC -XX:SoftMaxHeapSize in GB")
+    ap.add_argument("--profile", default=env_profile, choices=("zgc", "g1", "g1fixed", "plain"),
+                    help=f"JVM GC profile from scripts/jvm_flags.py or $OALGO_JVM_PROFILE (default {DEFAULT_SERVER_PROFILE})")
     ap.add_argument("--update", action="store_true", help="git pull --ff-only this clone before installing")
     ap.add_argument("--accept-eula", action="store_true", help=f"accept the Minecraft EULA ({EULA_URL}) without asking")
     ap.add_argument("--no-start", action="store_true", help="install/update only, don't start the server")
@@ -676,11 +779,11 @@ def main() -> int:
             state["neoforge"] = version
             state["updated"] = time.strftime("%Y-%m-%d %H:%M:%S")
             save_state(target, state)
-        write_server_files(target, a.xms, a.xmx, major, profile=a.profile)
+        write_server_files(target, a.xms, a.xmx, major, profile=a.profile, soft_max_gb=a.soft_max)
         log("install/update done")
-    elif a.xms is not None or a.xmx is not None or is_managed(target):
+    elif a.xms is not None or a.xmx is not None or a.soft_max is not None or is_managed(target):
         # start-only: a file the loader wrote follows the Java version; a file you wrote is left alone
-        write_server_files(target, a.xms, a.xmx, major, profile=a.profile)
+        write_server_files(target, a.xms, a.xmx, major, profile=a.profile, soft_max_gb=a.soft_max)
     else:
         warn_compact_headers(target, major)
     if a.no_start:

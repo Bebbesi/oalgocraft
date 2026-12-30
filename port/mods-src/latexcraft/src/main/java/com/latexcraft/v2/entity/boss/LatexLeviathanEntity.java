@@ -2,21 +2,19 @@ package com.latexcraft.v2.entity.boss;
 
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.LatexV2Contracts.BossPhase;
-import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v2.entity.cultist.ModMobCultistV2;
 import com.latexcraft.v2.entity.goo.ModMobGooV2;
 import com.latexcraft.v2.tree.ModLatexTreeV2;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
-import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
@@ -72,9 +70,6 @@ public class LatexLeviathanEntity extends Monster {
 
     public static final int SLAM_ANIM_DURATION_TICKS = 20;
     public static final int ROAR_ANIM_DURATION_TICKS = 30;
-
-    private static final Identifier CULTIST_ENTITY_ID = ModIdsV2.id(ModIdsV2.LATEX_CULTIST);
-    private static final Identifier STALKER_ENTITY_ID = ModIdsV2.id(ModIdsV2.GOO_SLIME_STALKER);
 
     private static final DustParticleOptions OBSIDIAN_GOO_DUST =
             new DustParticleOptions(LatexV2Contracts.COLOR_BLACK_LATEX_RGB, 1.55F);
@@ -494,7 +489,9 @@ public class LatexLeviathanEntity extends Monster {
             return;
         }
 
-        EntityType<?> cultistType = BuiltInRegistries.ENTITY_TYPE.getValue(CULTIST_ENTITY_ID);
+        EntityType<?> cultistType = ModMobCultistV2.LATEX_CULTIST.isBound()
+                ? ModMobCultistV2.LATEX_CULTIST.get()
+                : null;
         EntityType<?> stalkerType = ModMobGooV2.GOO_SLIME_STALKER.get();
 
         for (int i = 0; i < toSpawn; i++) {
@@ -525,12 +522,18 @@ public class LatexLeviathanEntity extends Monster {
 
     private int countNearbyAdds(ServerLevel level) {
         AABB search = this.getBoundingBox().inflate(LeviathanPhaseMath.ADD_CHECK_RADIUS);
+        EntityType<?> stalkerType = ModMobGooV2.GOO_SLIME_STALKER.isBound()
+                ? ModMobGooV2.GOO_SLIME_STALKER.get()
+                : null;
+        EntityType<?> cultistType = ModMobCultistV2.LATEX_CULTIST.isBound()
+                ? ModMobCultistV2.LATEX_CULTIST.get()
+                : null;
         List<Monster> nearby = level.getEntitiesOfClass(Monster.class, search, m -> {
             if (m == this || !m.isAlive()) {
                 return false;
             }
-            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(m.getType());
-            return STALKER_ENTITY_ID.equals(key) || CULTIST_ENTITY_ID.equals(key);
+            EntityType<?> type = m.getType();
+            return type == stalkerType || type == cultistType;
         });
         return nearby.size();
     }
@@ -612,8 +615,9 @@ public class LatexLeviathanEntity extends Monster {
         if (candidate instanceof Player player && player.isCreative()) {
             return false;
         }
-        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(candidate.getType());
-        return !STALKER_ENTITY_ID.equals(key) && !CULTIST_ENTITY_ID.equals(key);
+        EntityType<?> type = candidate.getType();
+        return !(ModMobGooV2.GOO_SLIME_STALKER.isBound() && type == ModMobGooV2.GOO_SLIME_STALKER.get())
+                && !(ModMobCultistV2.LATEX_CULTIST.isBound() && type == ModMobCultistV2.LATEX_CULTIST.get());
     }
 
     @Override

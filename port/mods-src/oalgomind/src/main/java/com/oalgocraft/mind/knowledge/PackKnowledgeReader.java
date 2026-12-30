@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.Comparator;
 import java.util.Enumeration;
@@ -625,6 +626,19 @@ public final class PackKnowledgeReader {
 
             Set<String> exemptItems = new LinkedHashSet<>();
             addStringArray(root.get("exempt_items"), exemptItems);
+            Set<String> exemptIds = new LinkedHashSet<>();
+            List<String> exemptGlobs = new ArrayList<>();
+            for (String rawExempt : exemptItems) {
+                String normExempt = normalizeGlob(rawExempt);
+                if (normExempt.isEmpty()) {
+                    continue;
+                }
+                if (hasWildcard(normExempt)) {
+                    exemptGlobs.add(normExempt);
+                } else {
+                    exemptIds.add(normExempt);
+                }
+            }
 
             Map<Integer, String> unlockQuests = new TreeMap<>();
             if (Files.isRegularFile(unlockPath)) {
@@ -646,7 +660,8 @@ public final class PackKnowledgeReader {
 
             Map<String, Integer> namespaces = readIntMap(root.get("namespaces"));
             Map<String, Integer> items = readIntMap(root.get("items"));
-            List<PatternRule> patterns = readPatternRules(root.get("patterns"));
+            PatternIndex patternIndex = readPatternIndex(root.get("patterns"));
+            List<PatternRule> patterns = patternIndex.allRules();
             Map<String, Integer> tags = readIntMap(root.get("tags"));
             Map<String, Integer> dimensions = readIntMap(root.get("dimensions"));
 
@@ -656,6 +671,7 @@ public final class PackKnowledgeReader {
             boolean structBlockInteraction = false;
             int structFallbackAge = fallbackAge;
             Map<String, Integer> structIds = Map.of();
+            PatternIndex structPatternIndex = PatternIndex.EMPTY;
             List<PatternRule> structPatterns = List.of();
             Map<String, Integer> structTags = Map.of();
             Map<String, Integer> structNamespaces = Map.of();
@@ -668,7 +684,8 @@ public final class PackKnowledgeReader {
                 structBlockInteraction = JsonUtil.getBool(s, "block_interaction", false);
                 structFallbackAge = JsonUtil.getInt(s, "fallback_age", fallbackAge);
                 structIds = readIntMap(s.get("ids"));
-                structPatterns = readPatternRules(s.get("patterns"));
+                structPatternIndex = readPatternIndex(s.get("patterns"));
+                structPatterns = structPatternIndex.allRules();
                 structTags = readIntMap(s.get("tags"));
                 structNamespaces = readIntMap(s.get("namespaces"));
             }
@@ -737,12 +754,15 @@ public final class PackKnowledgeReader {
                     fallbackAge,
                     exemptCreative,
                     List.copyOf(exemptItems),
+                    Set.copyOf(exemptIds),
+                    List.copyOf(exemptGlobs),
                     List.copyOf(ageDefs),
                     Collections.unmodifiableMap(byId),
                     Collections.unmodifiableMap(unlockQuests),
                     namespaces,
                     items,
                     patterns,
+                    patternIndex,
                     tags,
                     dimensions,
                     structEnabled,
@@ -752,6 +772,7 @@ public final class PackKnowledgeReader {
                     structFallbackAge,
                     structIds,
                     structPatterns,
+                    structPatternIndex,
                     structTags,
                     structNamespaces
             );
@@ -762,28 +783,47 @@ public final class PackKnowledgeReader {
     }
 
     private static AgeResolution resolveItemAge(AgesSnapshot ages, String itemId) {
-        String id = itemId.trim().toLowerCase(Locale.ROOT);
+        return resolveItemAge(ages, itemId, List.of());
+    }
+
+    private static AgeResolution resolveItemAge(AgesSnapshot ages, String itemId, Collection<String> itemTags) {
+        String raw = itemId == null ? "" : itemId.trim();
+        String id = normalizeId(raw);
         if (!ages.present()) {
             return AgeResolution.of(ages, id, -1, "unknown", "ages_missing");
         }
-        for (String exempt : ages.exemptItems()) {
-            if (exempt.equalsIgnoreCase(id)) {
-                return AgeResolution.of(ages, id, 0, "exempt_items", exempt);
+        if (raw.startsWith("#")) {
+            String tagKey = normalizeId(raw.substring(1));
+            Integer byTag = ages.tags().get(tagKey);
+            if (byTag != null) {
+                return AgeResolution.of(ages, "#" + tagKey, byTag, "tags", tagKey);
+            }
+            return AgeResolution.of(ages, "#" + tagKey, ages.fallbackAge(), "fallback_age", "fallback");
+        }
+        if (ages.exemptIds().contains(id)) {
+            return AgeResolution.of(ages, id, 0, "exempt_items", id);
+        }
+        for (String glob : ages.exemptGlobs()) {
+            if (globMatches(id, glob)) {
+                return AgeResolution.of(ages, id, 0, "exempt_items", glob);
             }
         }
         Integer exact = ages.items().get(id);
         if (exact != null) {
             return AgeResolution.of(ages, id, exact, "items", id);
         }
-        for (PatternRule pr : ages.patterns()) {
-            if (pr.regex().matcher(id).matches()) {
-                return AgeResolution.of(ages, id, pr.age(), "patterns", pr.pattern());
-            }
+        IndexedRule patHit = ages.patternIndex().match(id);
+        if (patHit != null) {
+            return AgeResolution.of(ages, id, patHit.age(), "patterns", patHit.pattern());
         }
-        String tagKey = id.startsWith("#") ? id.substring(1) : id;
-        Integer byTag = ages.tags().get(tagKey);
-        if (byTag != null) {
-            return AgeResolution.of(ages, id, byTag, "tags", tagKey);
+        if (itemTags != null && !itemTags.isEmpty() && !ages.tags().isEmpty()) {
+            for (String tag : itemTags) {
+                String tagKey = normalizeId(tag.startsWith("#") ? tag.substring(1) : tag);
+                Integer byTag = ages.tags().get(tagKey);
+                if (byTag != null) {
+                    return AgeResolution.of(ages, id, byTag, "tags", tagKey);
+                }
+            }
         }
         int colon = id.indexOf(':');
         if (colon > 0) {
@@ -809,7 +849,7 @@ public final class PackKnowledgeReader {
     }
 
     private static AgeResolution resolveDimensionAge(AgesSnapshot ages, String dimId) {
-        String id = dimId.trim().toLowerCase(Locale.ROOT);
+        String id = normalizeId(dimId);
         if (!ages.present()) {
             return AgeResolution.of(ages, id, -1, "unknown", "ages_missing");
         }
@@ -817,35 +857,44 @@ public final class PackKnowledgeReader {
         if (exact != null) {
             return AgeResolution.of(ages, id, exact, "dimensions", id);
         }
-        int colon = id.indexOf(':');
-        if (colon > 0) {
-            String ns = id.substring(0, colon);
-            Integer byNs = ages.namespaces().get(ns);
-            if (byNs != null) {
-                return AgeResolution.of(ages, id, byNs, "namespaces", ns);
-            }
-        }
+        // Match AgeRules.dimensionAge() strictly: exact dimension match or fallback_age (no namespace fallback).
         return AgeResolution.of(ages, id, ages.fallbackAge(), "fallback_age", "fallback");
     }
 
     private static AgeResolution resolveStructureAge(AgesSnapshot ages, String structId) {
-        String id = structId.trim().toLowerCase(Locale.ROOT);
+        return resolveStructureAge(ages, structId, List.of());
+    }
+
+    private static AgeResolution resolveStructureAge(AgesSnapshot ages, String structId, Collection<String> structTags) {
+        String raw = structId == null ? "" : structId.trim();
+        String id = normalizeId(raw);
         if (!ages.present()) {
             return AgeResolution.of(ages, id, -1, "unknown", "ages_missing");
+        }
+        if (raw.startsWith("#")) {
+            String tagKey = normalizeId(raw.substring(1));
+            Integer byTag = ages.structureTags().get(tagKey);
+            if (byTag != null) {
+                return AgeResolution.of(ages, "#" + tagKey, byTag, "structures.tags", tagKey);
+            }
+            return AgeResolution.of(ages, "#" + tagKey, ages.structureFallbackAge(), "structures.fallback_age", "fallback");
         }
         Integer exact = ages.structureIds().get(id);
         if (exact != null) {
             return AgeResolution.of(ages, id, exact, "structures.ids", id);
         }
-        for (PatternRule pr : ages.structurePatterns()) {
-            if (pr.regex().matcher(id).matches()) {
-                return AgeResolution.of(ages, id, pr.age(), "structures.patterns", pr.pattern());
-            }
+        IndexedRule patHit = ages.structurePatternIndex().match(id);
+        if (patHit != null) {
+            return AgeResolution.of(ages, id, patHit.age(), "structures.patterns", patHit.pattern());
         }
-        String tagKey = id.startsWith("#") ? id.substring(1) : id;
-        Integer byTag = ages.structureTags().get(tagKey);
-        if (byTag != null) {
-            return AgeResolution.of(ages, id, byTag, "structures.tags", tagKey);
+        if (structTags != null && !structTags.isEmpty() && !ages.structureTags().isEmpty()) {
+            for (String tag : structTags) {
+                String tagKey = normalizeId(tag.startsWith("#") ? tag.substring(1) : tag);
+                Integer byTag = ages.structureTags().get(tagKey);
+                if (byTag != null) {
+                    return AgeResolution.of(ages, id, byTag, "structures.tags", tagKey);
+                }
+            }
         }
         int colon = id.indexOf(':');
         if (colon > 0) {
@@ -2240,44 +2289,103 @@ public final class PackKnowledgeReader {
         return Collections.unmodifiableMap(out);
     }
 
-    private static List<PatternRule> readPatternRules(JsonElement el) {
+    private static PatternIndex readPatternIndex(JsonElement el) {
         if (!(el instanceof JsonArray arr)) {
-            return List.of();
+            return PatternIndex.EMPTY;
         }
-        List<PatternRule> out = new ArrayList<>();
+        List<PatternRule> allRules = new ArrayList<>();
+        Map<String, IndexedRule> literals = new HashMap<>();
+        Map<String, List<IndexedRule>> byNsLists = new HashMap<>();
+        List<IndexedRule> globals = new ArrayList<>();
+        int order = 0;
         for (JsonElement item : arr) {
             if (!(item instanceof JsonObject obj)) {
                 continue;
             }
-            String glob = JsonUtil.getString(obj, "pattern", null);
+            String rawGlob = JsonUtil.getString(obj, "pattern", null);
             int age = JsonUtil.getInt(obj, "age", -1);
-            if (glob != null && !glob.isBlank() && age >= 0) {
-                out.add(new PatternRule(glob, compileGlob(glob), age));
+            if (rawGlob == null || rawGlob.isBlank() || age < 0) {
+                continue;
+            }
+            String glob = normalizeGlob(rawGlob);
+            allRules.add(new PatternRule(glob, age));
+            IndexedRule rule = new IndexedRule(order++, glob, age);
+            if (!hasWildcard(glob)) {
+                literals.putIfAbsent(glob, rule);
+            } else {
+                int colon = glob.indexOf(':');
+                String ns = colon > 0 ? glob.substring(0, colon) : "";
+                if (ns.isEmpty() || hasWildcard(ns)) {
+                    globals.add(rule);
+                } else {
+                    byNsLists.computeIfAbsent(ns, k -> new ArrayList<>()).add(rule);
+                }
             }
         }
-        return List.copyOf(out);
+        Map<String, IndexedRule[]> byNs = new HashMap<>(byNsLists.size() * 2 + 1);
+        for (Map.Entry<String, List<IndexedRule>> e : byNsLists.entrySet()) {
+            byNs.put(e.getKey(), e.getValue().toArray(IndexedRule[]::new));
+        }
+        return new PatternIndex(
+                List.copyOf(allRules),
+                Map.copyOf(literals),
+                Collections.unmodifiableMap(byNs),
+                globals.toArray(IndexedRule[]::new)
+        );
     }
 
-    private static Pattern compileGlob(String glob) {
-        StringBuilder regex = new StringBuilder("^");
-        StringBuilder literal = new StringBuilder();
-        for (int i = 0; i < glob.length(); i++) {
-            char c = glob.charAt(i);
-            if (c == '*' || c == '?') {
-                if (!literal.isEmpty()) {
-                    regex.append(Pattern.quote(literal.toString()));
-                    literal.setLength(0);
-                }
-                regex.append(c == '*' ? ".*" : ".");
+    private static String normalizeId(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        if (lower.isEmpty()) {
+            return "";
+        }
+        return lower.indexOf(':') >= 0 ? lower : "minecraft:" + lower;
+    }
+
+    private static String normalizeGlob(String raw) {
+        if (raw == null) {
+            return "";
+        }
+        String lower = raw.trim().toLowerCase(Locale.ROOT);
+        if (lower.isEmpty()) {
+            return "";
+        }
+        return lower.indexOf(':') >= 0 ? lower : "*:" + lower;
+    }
+
+    private static boolean hasWildcard(String s) {
+        return s.indexOf('*') >= 0 || s.indexOf('?') >= 0;
+    }
+
+    /** Zero-allocation ASCII-lowercased glob matcher supporting {@code *} and {@code ?}. */
+    static boolean globMatches(String text, String pattern) {
+        int ti = 0;
+        int pi = 0;
+        int starIdx = -1;
+        int matchIdx = 0;
+        int tLen = text.length();
+        int pLen = pattern.length();
+        while (ti < tLen) {
+            if (pi < pLen && (pattern.charAt(pi) == '?' || pattern.charAt(pi) == text.charAt(ti))) {
+                ti++;
+                pi++;
+            } else if (pi < pLen && pattern.charAt(pi) == '*') {
+                starIdx = pi++;
+                matchIdx = ti;
+            } else if (starIdx >= 0) {
+                pi = starIdx + 1;
+                ti = ++matchIdx;
             } else {
-                literal.append(c);
+                return false;
             }
         }
-        if (!literal.isEmpty()) {
-            regex.append(Pattern.quote(literal.toString()));
+        while (pi < pLen && pattern.charAt(pi) == '*') {
+            pi++;
         }
-        regex.append('$');
-        return Pattern.compile(regex.toString(), Pattern.CASE_INSENSITIVE);
+        return pi == pLen;
     }
 
     private static void addStringArray(JsonElement el, java.util.Collection<String> target) {
@@ -2558,7 +2666,46 @@ public final class PackKnowledgeReader {
     // Data Records
     // -------------------------------------------------------------------------
 
-    private record PatternRule(String pattern, Pattern regex, int age) { }
+    private record PatternRule(String pattern, int age) { }
+
+    private record IndexedRule(int order, String pattern, int age) { }
+
+    private record PatternIndex(
+            List<PatternRule> allRules,
+            Map<String, IndexedRule> literals,
+            Map<String, IndexedRule[]> byNamespace,
+            IndexedRule[] globals
+    ) {
+        static final PatternIndex EMPTY = new PatternIndex(List.of(), Map.of(), Map.of(), new IndexedRule[0]);
+
+        IndexedRule match(String id) {
+            IndexedRule best = literals.get(id);
+            int bestOrder = best != null ? best.order() : Integer.MAX_VALUE;
+            int colon = id.indexOf(':');
+            IndexedRule[] nsRules = colon > 0 ? byNamespace.get(id.substring(0, colon)) : null;
+            int ni = 0;
+            int gi = 0;
+            int nLen = nsRules != null ? nsRules.length : 0;
+            int gLen = globals.length;
+            while (ni < nLen || gi < gLen) {
+                IndexedRule next;
+                if (gi >= gLen || (ni < nLen && nsRules[ni].order() < globals[gi].order())) {
+                    next = nsRules[ni++];
+                } else {
+                    next = globals[gi++];
+                }
+                if (next.order() >= bestOrder) {
+                    break;
+                }
+                if (globMatches(id, next.pattern())) {
+                    best = next;
+                    bestOrder = next.order();
+                    break;
+                }
+            }
+            return best;
+        }
+    }
 
     private record RecipeActionRule(String action, Pattern pattern) { }
 
@@ -2626,12 +2773,15 @@ public final class PackKnowledgeReader {
             int fallbackAge,
             boolean exemptCreative,
             List<String> exemptItems,
+            Set<String> exemptIds,
+            List<String> exemptGlobs,
             List<AgeDef> ages,
             Map<Integer, AgeDef> byId,
             Map<Integer, String> unlockQuestsByAge,
             Map<String, Integer> namespaces,
             Map<String, Integer> items,
             List<PatternRule> patterns,
+            PatternIndex patternIndex,
             Map<String, Integer> tags,
             Map<String, Integer> dimensions,
             boolean structuresEnabled,
@@ -2641,13 +2791,14 @@ public final class PackKnowledgeReader {
             int structureFallbackAge,
             Map<String, Integer> structureIds,
             List<PatternRule> structurePatterns,
+            PatternIndex structurePatternIndex,
             Map<String, Integer> structureTags,
             Map<String, Integer> structureNamespaces
     ) {
         static AgesSnapshot empty(String sourcePath) {
-            return new AgesSnapshot(false, sourcePath, 0, 1, true, List.of(), List.of(),
-                    Map.of(), Map.of(), Map.of(), Map.of(), List.of(), Map.of(), Map.of(),
-                    false, false, false, false, 1, Map.of(), List.of(), Map.of(), Map.of());
+            return new AgesSnapshot(false, sourcePath, 0, 1, true, List.of(), Set.of(), List.of(), List.of(),
+                    Map.of(), Map.of(), Map.of(), Map.of(), List.of(), PatternIndex.EMPTY, Map.of(), Map.of(),
+                    false, false, false, false, 1, Map.of(), List.of(), PatternIndex.EMPTY, Map.of(), Map.of());
         }
     }
 

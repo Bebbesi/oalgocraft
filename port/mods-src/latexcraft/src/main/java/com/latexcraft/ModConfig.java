@@ -1,5 +1,6 @@
 package com.latexcraft;
 
+import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 import org.apache.commons.lang3.tuple.Pair;
 
@@ -28,6 +29,25 @@ public final class ModConfig {
     public static final Client CLIENT;
     public static final ModConfigSpec CLIENT_SPEC;
 
+    // Zero-GC volatile primitive mirrors refreshed on ModConfigEvent (falls back cleanly to defaults).
+    private static volatile int cachedTapDripIntervalTicks = DEFAULT_TAP_DRIP_INTERVAL_TICKS;
+    private static volatile int cachedTapDripAmountMb = DEFAULT_TAP_DRIP_AMOUNT_MB;
+    private static volatile int cachedVatCapacityMb = DEFAULT_VAT_CAPACITY_MB;
+    private static volatile int cachedVulcanizerBaseTicks = DEFAULT_VULCANIZER_BASE_TICKS;
+    private static volatile int cachedVulcanizerFePerTick = DEFAULT_VULCANIZER_FE_PER_TICK;
+    private static volatile int cachedGasMaskFilterTicks = DEFAULT_GAS_MASK_FILTER_TICKS;
+    private static volatile double cachedLeashDefaultLength = DEFAULT_LEASH_LENGTH;
+    private static volatile double cachedLeashReinforcedLength = DEFAULT_REINFORCED_LEASH_LENGTH;
+    private static volatile double cachedLeashSnapDistance = DEFAULT_LEASH_SNAP_DISTANCE;
+    private static volatile int cachedGooTemporaryDecayTicks = DEFAULT_GOO_TEMPORARY_DECAY_TICKS;
+    private static volatile boolean cachedEnableIfCompat = true;
+    private static volatile boolean cachedEnableCuriosCompat = true;
+
+    private static volatile boolean cachedEnableFbxWearables = true;
+    private static volatile boolean cachedEnableGasMaskHudOverlay = true;
+    private static volatile boolean cachedEnableLatexAmbientSounds = true;
+    private static volatile int cachedFbxBoneCacheTimeoutMs = DEFAULT_FBX_BONE_CACHE_TIMEOUT_MS;
+
     static {
         Pair<Common, ModConfigSpec> commonPair = new ModConfigSpec.Builder().configure(Common::new);
         COMMON = commonPair.getLeft();
@@ -40,68 +60,109 @@ public final class ModConfig {
 
     private ModConfig() {}
 
+    /** Refreshes volatile primitive mirrors when either common or client config loads/reloads. */
+    public static void onConfigEvent(ModConfigEvent event) {
+        if (event == null || event.getConfig() == null) {
+            return;
+        }
+        var spec = event.getConfig().getSpec();
+        if (spec == COMMON_SPEC) {
+            reloadCommonFromSpec();
+        } else if (spec == CLIENT_SPEC) {
+            reloadClientFromSpec();
+        }
+    }
+
+    public static void reloadCommonFromSpec() {
+        if (!COMMON_SPEC.isLoaded()) {
+            return;
+        }
+        cachedTapDripIntervalTicks = COMMON.tapDripIntervalTicks.get();
+        cachedTapDripAmountMb = COMMON.tapDripAmountMb.get();
+        cachedVatCapacityMb = COMMON.vatCapacityMb.get();
+        cachedVulcanizerBaseTicks = COMMON.vulcanizerBaseTicks.get();
+        cachedVulcanizerFePerTick = COMMON.vulcanizerFePerTick.get();
+        cachedGasMaskFilterTicks = COMMON.gasMaskFilterDurationTicks.get();
+        cachedLeashDefaultLength = COMMON.leashDefaultLength.get();
+        cachedLeashReinforcedLength = COMMON.leashReinforcedLength.get();
+        cachedLeashSnapDistance = COMMON.leashSnapDistance.get();
+        cachedGooTemporaryDecayTicks = COMMON.gooTemporaryDecayTicks.get();
+        cachedEnableIfCompat = COMMON.enableIfCompat.get();
+        cachedEnableCuriosCompat = COMMON.enableCuriosCompat.get();
+    }
+
+    public static void reloadClientFromSpec() {
+        if (!CLIENT_SPEC.isLoaded()) {
+            return;
+        }
+        cachedEnableFbxWearables = CLIENT.enableFbxWearables.get();
+        cachedEnableGasMaskHudOverlay = CLIENT.enableGasMaskHudOverlay.get();
+        cachedEnableLatexAmbientSounds = CLIENT.enableLatexAmbientSounds.get();
+        cachedFbxBoneCacheTimeoutMs = CLIENT.fbxBoneCacheTimeoutMs.get();
+    }
+
     public static int tapDripIntervalTicks() {
-        return COMMON_SPEC.isLoaded() ? COMMON.tapDripIntervalTicks.get() : DEFAULT_TAP_DRIP_INTERVAL_TICKS;
+        return cachedTapDripIntervalTicks;
     }
 
     public static int tapDripAmountMb() {
-        return COMMON_SPEC.isLoaded() ? COMMON.tapDripAmountMb.get() : DEFAULT_TAP_DRIP_AMOUNT_MB;
+        return cachedTapDripAmountMb;
     }
 
     public static int vatCapacityMb() {
-        return COMMON_SPEC.isLoaded() ? COMMON.vatCapacityMb.get() : DEFAULT_VAT_CAPACITY_MB;
+        return cachedVatCapacityMb;
     }
 
     public static int vulcanizerBaseTicks() {
-        return COMMON_SPEC.isLoaded() ? COMMON.vulcanizerBaseTicks.get() : DEFAULT_VULCANIZER_BASE_TICKS;
+        return cachedVulcanizerBaseTicks;
     }
 
     public static int vulcanizerFePerTick() {
-        return COMMON_SPEC.isLoaded() ? COMMON.vulcanizerFePerTick.get() : DEFAULT_VULCANIZER_FE_PER_TICK;
+        return cachedVulcanizerFePerTick;
     }
 
     public static int gasMaskFilterDurationTicks() {
-        return COMMON_SPEC.isLoaded() ? COMMON.gasMaskFilterDurationTicks.get() : DEFAULT_GAS_MASK_FILTER_TICKS;
+        return cachedGasMaskFilterTicks;
     }
 
     public static double leashDefaultLength() {
-        return COMMON_SPEC.isLoaded() ? COMMON.leashDefaultLength.get() : DEFAULT_LEASH_LENGTH;
+        return cachedLeashDefaultLength;
     }
 
     public static double leashReinforcedLength() {
-        return COMMON_SPEC.isLoaded() ? COMMON.leashReinforcedLength.get() : DEFAULT_REINFORCED_LEASH_LENGTH;
+        return cachedLeashReinforcedLength;
     }
 
     public static double leashSnapDistance() {
-        return COMMON_SPEC.isLoaded() ? COMMON.leashSnapDistance.get() : DEFAULT_LEASH_SNAP_DISTANCE;
+        return cachedLeashSnapDistance;
     }
 
     public static int gooTemporaryDecayTicks() {
-        return COMMON_SPEC.isLoaded() ? COMMON.gooTemporaryDecayTicks.get() : DEFAULT_GOO_TEMPORARY_DECAY_TICKS;
+        return cachedGooTemporaryDecayTicks;
     }
 
     public static boolean enableIfCompat() {
-        return !COMMON_SPEC.isLoaded() || COMMON.enableIfCompat.get();
+        return cachedEnableIfCompat;
     }
 
     public static boolean enableCuriosCompat() {
-        return !COMMON_SPEC.isLoaded() || COMMON.enableCuriosCompat.get();
+        return cachedEnableCuriosCompat;
     }
 
     public static boolean enableFbxWearables() {
-        return !CLIENT_SPEC.isLoaded() || CLIENT.enableFbxWearables.get();
+        return cachedEnableFbxWearables;
     }
 
     public static boolean enableGasMaskHudOverlay() {
-        return !CLIENT_SPEC.isLoaded() || CLIENT.enableGasMaskHudOverlay.get();
+        return cachedEnableGasMaskHudOverlay;
     }
 
     public static boolean enableLatexAmbientSounds() {
-        return !CLIENT_SPEC.isLoaded() || CLIENT.enableLatexAmbientSounds.get();
+        return cachedEnableLatexAmbientSounds;
     }
 
     public static int fbxBoneCacheTimeoutMs() {
-        return CLIENT_SPEC.isLoaded() ? CLIENT.fbxBoneCacheTimeoutMs.get() : DEFAULT_FBX_BONE_CACHE_TIMEOUT_MS;
+        return cachedFbxBoneCacheTimeoutMs;
     }
 
     public static final class Common {

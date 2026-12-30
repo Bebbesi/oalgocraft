@@ -130,11 +130,12 @@ public abstract class BlockEntityRenderDispatcherMixin {
             return;
         }
         S returnValue = cir.getReturnValue();
-        if (returnValue == null && breakProgress == null) {
-            return;
-        }
         IRenderOptimizer optimizer = TechOptimizerCore.getActiveRenderOptimizer();
         if (optimizer == null) {
+            return;
+        }
+        if (returnValue == null && breakProgress == null) {
+            optimizer.onExtractionAborted();
             return;
         }
         optimizer.onRenderStateExtracted(blockEntity, returnValue, breakProgress != null);

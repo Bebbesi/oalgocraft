@@ -115,23 +115,35 @@ public final class FbxWearableAsset {
         this.partEmissive = partEmissive != null ? partEmissive.clone() : EMPTY_FLAGS;
     }
 
-    /** Creates a GPU-promoted copy bound to {@code newActiveTextureId} preserving all part flags. */
+    private FbxWearableAsset(
+            FbxWearableAsset src,
+            Identifier newActiveTextureId
+    ) {
+        this.slot = src.slot;
+        this.bakedSkinModel = src.bakedSkinModel;
+        this.rigDescriptor = src.rigDescriptor;
+        this.inverseBindMatrices = src.inverseBindMatrices;
+        this.restLimbLengths = src.restLimbLengths;
+        this.vertexCount = src.vertexCount;
+        this.quadCount = src.quadCount;
+        this.boneCount = src.boneCount;
+        this.mappedRoleCount = src.mappedRoleCount;
+        this.baseTexture = src.baseTexture;
+        this.normalTexture = src.normalTexture;
+        this.specularTexture = src.specularTexture;
+        this.activeTextureId = newActiveTextureId;
+        this.hasPbrMaps = src.hasPbrMaps;
+        this.collarDRingRestLocal = src.collarDRingRestLocal;
+        this.catsuitUpperQuads = src.catsuitUpperQuads;
+        this.catsuitLowerQuads = src.catsuitLowerQuads;
+        this.partNames = src.partNames;
+        this.partDyeable = src.partDyeable;
+        this.partEmissive = src.partEmissive;
+    }
+
+    /** Creates a GPU-promoted copy bound to {@code newActiveTextureId} preserving all part flags and cached bind math. */
     FbxWearableAsset withActiveTextureId(Identifier newActiveTextureId) {
-        return new FbxWearableAsset(
-                slot,
-                bakedSkinModel,
-                rigDescriptor,
-                vertexCount,
-                quadCount,
-                newActiveTextureId,
-                hasPbrMaps,
-                collarDRingRestLocal,
-                catsuitUpperQuads,
-                catsuitLowerQuads,
-                partNames,
-                partDyeable,
-                partEmissive
-        );
+        return new FbxWearableAsset(this, newActiveTextureId);
     }
 
     public FbxWearableSlot slot() {

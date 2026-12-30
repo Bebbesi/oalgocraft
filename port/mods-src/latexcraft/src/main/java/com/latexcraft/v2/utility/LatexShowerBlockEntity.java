@@ -54,6 +54,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
     private @Nullable BlockPos cachedSupplyPos = null;
     private long nextSupplyScanGameTime = Long.MIN_VALUE;
     private ShowerBowlLogic.ShowerLiquidType cachedLiquid = ShowerBowlLogic.ShowerLiquidType.EMPTY;
+    private @Nullable AABB cachedSprayZone = null;
 
     public LatexShowerBlockEntity(BlockPos pos, BlockState state) {
         super(ModUtilityV2.LATEX_SHOWER_BE.get(), pos, state);
@@ -117,8 +118,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, LatexShowerBlockEntity shower) {
-        boolean redstone = level.hasNeighborSignal(pos);
-        boolean enabled = ShowerBowlLogic.isShowerEnabled(shower.toggledOn, redstone);
+        boolean enabled = shower.toggledOn || level.hasNeighborSignal(pos);
         if (!enabled) {
             if (shower.activeTicks != 0L || shower.cachedLiquid.hasLiquid() || state.getValue(LatexShowerBlock.ACTIVE)) {
                 shower.activeTicks = 0L;
@@ -163,7 +163,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
         boolean refreshEffects = ShowerBowlLogic.shouldRefreshEffects(tick);
         boolean healPulse = ShowerBowlLogic.shouldPulseHeal(tick);
         if (refreshEffects || healPulse) {
-            applySprayToEntitiesUnderneath(level, pos, activeLiquid, refreshEffects, healPulse);
+            applySprayToEntitiesUnderneath(level, pos, shower, activeLiquid, refreshEffects, healPulse);
         }
 
         shower.activeTicks = tick + 1L;
@@ -172,18 +172,23 @@ public class LatexShowerBlockEntity extends BlockEntity {
     private static void applySprayToEntitiesUnderneath(
             Level level,
             BlockPos pos,
+            LatexShowerBlockEntity shower,
             ShowerBowlLogic.ShowerLiquidType liquid,
             boolean refreshEffects,
             boolean healPulse
     ) {
-        AABB sprayZone = new AABB(
-                pos.getX() + 0.05,
-                pos.getY() - ShowerBowlLogic.SHOWER_SPRAY_DEPTH_BLOCKS,
-                pos.getZ() + 0.05,
-                pos.getX() + 0.95,
-                pos.getY() + 1.0,
-                pos.getZ() + 0.95
-        );
+        AABB sprayZone = shower.cachedSprayZone;
+        if (sprayZone == null) {
+            sprayZone = new AABB(
+                    pos.getX() + 0.05,
+                    pos.getY() - ShowerBowlLogic.SHOWER_SPRAY_DEPTH_BLOCKS,
+                    pos.getZ() + 0.05,
+                    pos.getX() + 0.95,
+                    pos.getY() + 1.0,
+                    pos.getZ() + 0.95
+            );
+            shower.cachedSprayZone = sprayZone;
+        }
         List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class, sprayZone, LivingEntity::isAlive);
         if (targets.isEmpty()) {
@@ -297,12 +302,15 @@ public class LatexShowerBlockEntity extends BlockEntity {
             return ShowerBowlLogic.ShowerLiquidType.EMPTY;
         }
         BlockEntity be = level.getBlockEntity(check);
-        if (be instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
-            ShowerBowlLogic.ShowerLiquidType type =
-                    ShowerBowlLogic.ShowerLiquidType.fromTankLiquid(tank.getLiquidType());
-            int drained = tank.drainLiquid(amountMb);
-            if (drained > 0 && type.hasLiquid()) {
-                return type;
+        if (be instanceof LatexTankBlockEntity tank) {
+            LatexTankBlockEntity ctrl = tank.getController();
+            if (!ctrl.isEmptyDirect()) {
+                ShowerBowlLogic.ShowerLiquidType type =
+                        ShowerBowlLogic.ShowerLiquidType.fromTankLiquid(ctrl.getDirectLiquidType());
+                int drained = ctrl.drainLiquid(amountMb);
+                if (drained > 0 && type.hasLiquid()) {
+                    return type;
+                }
             }
         } else if (be instanceof LatexVatBlockEntity vat && !vat.isEmpty()) {
             FluidStack drained = vat.extractFluid(amountMb, false);

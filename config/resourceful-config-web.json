@@ -4,7 +4,7 @@
   "validator": {
     "uuids": [],
     "if": {
-      "password": "f961285f-01ff-4338-b018-cde6d1495891",
+      "password": "",
       "type": "password"
     },
     "type": "if"

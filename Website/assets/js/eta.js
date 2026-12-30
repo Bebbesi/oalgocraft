@@ -16,6 +16,13 @@
   var navLinks = [];
   root.textContent = "";
 
+  var gearByAge = {};
+  D.gear.forEach(function (g) { gearByAge[g.age] = g; });
+  var materialByOutput = {};
+  D.recipes.materials.forEach(function (r) { materialByOutput[r.output] = r; });
+  var relicByOutput = {};
+  D.recipes.relics.forEach(function (r) { relicByOutput[r.output] = r; });
+
   function pad2(n) { return n < 10 ? "0" + n : String(n); }
 
   function row(label, value) {
@@ -83,11 +90,14 @@
     return el("div", {class: "recipe-card"}, [el("h4", {text: title}), g.grid, g.legend, note || null]);
   }
 
+  var rootFrag = document.createDocumentFragment();
+  var navFrag = navList ? document.createDocumentFragment() : null;
+
   D.ages.forEach(function (a) {
     var id = "eta-" + a.n;
-    var gear = D.gear.filter(function (g) { return g.age === a.n; })[0];
-    var material = D.recipes.materials.filter(function (r) { return r.output === a.signature; })[0];
-    var relic = D.recipes.relics.filter(function (r) { return r.output === a.relic; })[0];
+    var gear = gearByAge[a.n];
+    var material = materialByOutput[a.signature];
+    var relic = relicByOutput[a.relic];
 
     // side navigation
     if (navList) {
@@ -95,7 +105,7 @@
         el("span", {class: "n", text: a.n}), OC.swatch(a.n), el("span", {text: OC.shortAge(a.name)})
       ]);
       navLinks.push(link);
-      navList.appendChild(el("li", null, link));
+      navFrag.appendChild(el("li", null, link));
     }
 
     var table = el("table", {class: "kv"}, el("tbody", null, [
@@ -132,7 +142,7 @@
     }
     if (relic) side.push(recipeCard("Relic: " + OC.itemName(a.relic), relic));
 
-    root.appendChild(el("section", {class: "age-block", id: id, "aria-labelledby": id + "-t"}, [
+    rootFrag.appendChild(el("section", {class: "age-block", id: id, "aria-labelledby": id + "-t"}, [
       el("header", {class: "age-head"}, [
         el("span", {class: "age-num", style: "--c:" + a.color, text: a.n}),
         el("h2", {id: id + "-t", text: a.name}),
@@ -144,6 +154,9 @@
       ])
     ]));
   });
+
+  if (navFrag) navList.appendChild(navFrag);
+  root.appendChild(rootFrag);
 
   OC.sideNav(navLinks);
   OC.revealHash();

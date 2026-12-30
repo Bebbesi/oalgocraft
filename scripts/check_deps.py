@@ -2,10 +2,12 @@
 """Offline dependency check: read every mod jar's neoforge.mods.toml and report mandatory dependencies that nothing in
 mods/ provides. Exits 1 when one is missing.
    python scripts/check_deps.py [mods_dir] [--server]   (--server: only jars present in _server/mods)"""
-import io, json, os, sys, tomllib, zipfile
+import argparse, io, json, os, sys, tomllib, zipfile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BUILT_IN = {"neoforge", "minecraft", "forge", "java"}
+MAX_NEST_DEPTH = 8
+MAX_NESTED_JAR_BYTES = 256 * 1024 * 1024
 
 
 def dependencies(toml, mod_ids):
@@ -26,36 +28,62 @@ def is_required(dep, side):
     return kind == "required" and str(dep.get("side", "BOTH")).upper() in ("BOTH", side)
 
 
-def jars_inside(jar):
+def jars_inside(jar, name_set=None):
     """Paths of the jars that NeoForge loads from inside this one. They can be in any folder, e.g. META-INF/jars."""
-    if "META-INF/jarjar/metadata.json" not in jar.namelist():
+    meta = "META-INF/jarjar/metadata.json"
+    if (meta not in name_set) if name_set is not None else (meta not in jar.namelist()):
         return []
-    return [entry["path"] for entry in json.loads(jar.read("META-INF/jarjar/metadata.json")).get("jars", [])]
+    try:
+        data = json.loads(jar.read(meta))
+    except (ValueError, KeyError, OSError) as e:
+        print(f"cannot read {meta}: {e}", file=sys.stderr)
+        return []
+    if not isinstance(data, dict) or not isinstance(data.get("jars"), list):
+        print(f"invalid {meta}: expected object with 'jars' list", file=sys.stderr)
+        return []
+    paths = []
+    for entry in data["jars"]:
+        if isinstance(entry, dict) and isinstance(entry.get("path"), str) and entry["path"]:
+            paths.append(entry["path"])
+        else:
+            print(f"invalid entry in {meta}: {entry!r}", file=sys.stderr)
+    return paths
 
 
-def scan(jar, side, provided, needs):
+def scan(jar, side, provided, needs, _depth=0):
     """Add the mods of a jar, and of the jars inside it, to provided and what they require to needs."""
-    names = jar.namelist()
+    if _depth > MAX_NEST_DEPTH:
+        print(f"nested jar depth limit ({MAX_NEST_DEPTH}) exceeded", file=sys.stderr)
+        return
+    name_set = set(jar.namelist())
+    local_provided, local_needs = set(), []
     for name in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
-        if name in names:
+        if name in name_set:
             toml = tomllib.loads(jar.read(name).decode("utf-8", "replace"))
             mods = toml.get("mods", [])
             mod_ids = [m["modId"] for m in ([mods] if isinstance(mods, dict) else mods)
                        if isinstance(m, dict) and m.get("modId")]
-            provided.update(mod_ids)
-            needs += [(owner, dep["modId"], dep.get("versionRange", ""))
-                      for owner, dep in dependencies(toml, mod_ids) if is_required(dep, side)]
+            local_provided.update(mod_ids)
+            local_needs.extend(
+                (owner, dep["modId"], dep.get("versionRange", ""))
+                for owner, dep in dependencies(toml, mod_ids) if is_required(dep, side)
+            )
             break
-    name_set = set(names)
-    for path in jars_inside(jar):
+    for path in jars_inside(jar, name_set):
         if path not in name_set:
             print(f"cannot read nested jar {path}", file=sys.stderr)
             continue
         try:
+            info = jar.getinfo(path)
+            if info.file_size > MAX_NESTED_JAR_BYTES:
+                print(f"skipping oversized nested jar {path} ({info.file_size} bytes)", file=sys.stderr)
+                continue
             with zipfile.ZipFile(io.BytesIO(jar.read(path))) as nested:
-                scan(nested, side, provided, needs)
-        except (zipfile.BadZipFile, OSError, KeyError) as e:
+                scan(nested, side, local_provided, local_needs, _depth + 1)
+        except (zipfile.BadZipFile, OSError, KeyError, tomllib.TOMLDecodeError) as e:
             print(f"cannot read nested jar {path}: {e}", file=sys.stderr)
+    provided.update(local_provided)
+    needs.extend(local_needs)
 
 
 def find_missing(mods_dir, side="CLIENT"):
@@ -64,13 +92,17 @@ def find_missing(mods_dir, side="CLIENT"):
         raise FileNotFoundError(f"mods directory not found: {mods_dir}")
     provided, needs, bad_jars = set(BUILT_IN), [], []
     for f in sorted(os.listdir(mods_dir)):
-        if f.endswith(".jar"):
-            try:
-                with zipfile.ZipFile(os.path.join(mods_dir, f)) as jar:
-                    scan(jar, side, provided, needs)
-            except Exception as e:
-                print("cannot read", f, e)
-                bad_jars.append(f)
+        if not f.endswith(".jar"):
+            continue
+        jar_path = os.path.join(mods_dir, f)
+        if not os.path.isfile(jar_path):
+            continue
+        try:
+            with zipfile.ZipFile(jar_path) as jar:
+                scan(jar, side, provided, needs)
+        except Exception as e:
+            print(f"cannot read {f}: {e}", file=sys.stderr)
+            bad_jars.append(f)
     missing = {}
     for owner, dep, versions in needs:
         if dep not in provided:
@@ -81,11 +113,17 @@ def find_missing(mods_dir, side="CLIENT"):
 
 
 def main(args):
-    server = "--server" in args
-    default = os.path.join("_server", "mods") if server else "mods"
-    mods_dir = os.path.join(ROOT, next((a for a in args if not a.startswith("--")), default))
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("mods_dir", nargs="?", help="Directory of mod jars (default: mods or _server/mods with --server)")
+    parser.add_argument("--server", action="store_true", help="Check server-side mandatory dependencies")
     try:
-        provided, missing = find_missing(mods_dir, "SERVER" if server else "CLIENT")
+        parsed = parser.parse_args(args)
+    except SystemExit as e:
+        return e.code if isinstance(e.code, int) else 2
+    default = os.path.join("_server", "mods") if parsed.server else "mods"
+    mods_dir = os.path.join(ROOT, parsed.mods_dir or default)
+    try:
+        provided, missing = find_missing(mods_dir, "SERVER" if parsed.server else "CLIENT")
     except FileNotFoundError as e:
         print(e, file=sys.stderr)
         return 1

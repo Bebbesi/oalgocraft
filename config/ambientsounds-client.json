@@ -7,30 +7,17 @@
     "playSoundWithOffset": true
   },
   "dimensions": {
-    "abyssalcraft": 1,
-    "betweenlands": 1,
     "cave": 1,
     "end": 1,
-    "galacticraft": 1,
-    "galacticraft.planets": 1,
-    "midnight": 1,
     "nether": 1,
     "surface": 1,
     "twilightforest": 1,
     "void": 1
   },
   "regions": {
-    "abyssalcraft_dark": {
-      "overall": 1,
-      "suspense.suspense": 1
-    },
     "end_unknown": {
       "overall": 1,
       "suspense.suspense": 1
-    },
-    "galacticraft_planets_wind": {
-      "overall": 1,
-      "wind.light-wind": 1
     },
     "nether_suspense": {
       "overall": 1,

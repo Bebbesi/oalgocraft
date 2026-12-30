@@ -143,38 +143,47 @@ public class RubberCageRenderer
         emitBox(pose, consumer, -halfW, 0.0f, halfW - postHalf * 2, -halfW + postHalf * 2, height, halfW, r, g, b, light);
         emitBox(pose, consumer, halfW - postHalf * 2, 0.0f, halfW - postHalf * 2, halfW, height, halfW, r, g, b, light);
 
-        // Bottom, middle, and top horizontal clamping rings around all 4 sides
-        float[] ringYs = {0.0f, height * 0.5f - ringThick * 0.5f, height - ringThick};
-        for (float ry : ringYs) {
-            float ry1 = ry + ringThick;
-            // North (-Z) & South (+Z) rails
-            emitBox(pose, consumer, -c, ry, -halfW, c, ry1, -halfW + postHalf * 1.6f, r, g, b, light);
-            emitBox(pose, consumer, -c, ry, halfW - postHalf * 1.6f, c, ry1, halfW, r, g, b, light);
-            // West (-X) & East (+X) rails
-            emitBox(pose, consumer, -halfW, ry, -c, -halfW + postHalf * 1.6f, ry1, c, r, g, b, light);
-            emitBox(pose, consumer, halfW - postHalf * 1.6f, ry, -c, halfW, ry1, c, r, g, b, light);
-        }
+        // Bottom, middle, and top horizontal clamping rings around all 4 sides (zero array alloc)
+        emitClampingRing(pose, consumer, c, halfW, postHalf, 0.0f, ringThick, r, g, b, light);
+        emitClampingRing(pose, consumer, c, halfW, postHalf, height * 0.5f - ringThick * 0.5f, ringThick, r, g, b, light);
+        emitClampingRing(pose, consumer, c, halfW, postHalf, height - ringThick, ringThick, r, g, b, light);
 
-        // Vertical prison bars (2 interior bars per face)
-        float barOffsets[] = {-halfW * 0.34f, halfW * 0.34f};
+        // Vertical prison bars (2 interior bars per face) & overhead roof containment bars
+        float barOff = halfW * 0.34f;
         float yMin = ringThick;
         float yMax = height - ringThick;
-        for (float offset : barOffsets) {
+        float roofY0 = height - ringThick * 0.85f;
+        float roofY1 = height - ringThick * 0.15f;
+        for (int s = -1; s <= 1; s += 2) {
+            float offset = s * barOff;
             // North (-Z) & South (+Z) vertical bars
             emitBox(pose, consumer, offset - barHalf, yMin, -halfW + 0.015f, offset + barHalf, yMax, -halfW + 0.015f + barHalf * 2, r + 8, g + 9, b + 12, light);
             emitBox(pose, consumer, offset - barHalf, yMin, halfW - 0.015f - barHalf * 2, offset + barHalf, yMax, halfW - 0.015f, r + 8, g + 9, b + 12, light);
             // West (-X) & East (+X) vertical bars
             emitBox(pose, consumer, -halfW + 0.015f, yMin, offset - barHalf, -halfW + 0.015f + barHalf * 2, yMax, offset + barHalf, r + 8, g + 9, b + 12, light);
             emitBox(pose, consumer, halfW - 0.015f - barHalf * 2, yMin, offset - barHalf, halfW - 0.015f, yMax, offset + barHalf, r + 8, g + 9, b + 12, light);
-        }
-
-        // Overhead roof containment bars so the target is visibly sealed from above too
-        float roofY0 = height - ringThick * 0.85f;
-        float roofY1 = height - ringThick * 0.15f;
-        for (float offset : barOffsets) {
+            // Overhead roof containment bars so the target is visibly sealed from above too
             emitBox(pose, consumer, offset - barHalf, roofY0, -c, offset + barHalf, roofY1, c, r + 6, g + 7, b + 10, light);
             emitBox(pose, consumer, -c, roofY0, offset - barHalf, c, roofY1, offset + barHalf, r + 6, g + 7, b + 10, light);
         }
+    }
+
+    private static void emitClampingRing(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            float c,
+            float halfW,
+            float postHalf,
+            float ry,
+            float ringThick,
+            int r, int g, int b,
+            int light
+    ) {
+        float ry1 = ry + ringThick;
+        emitBox(pose, consumer, -c, ry, -halfW, c, ry1, -halfW + postHalf * 1.6f, r, g, b, light);
+        emitBox(pose, consumer, -c, ry, halfW - postHalf * 1.6f, c, ry1, halfW, r, g, b, light);
+        emitBox(pose, consumer, -halfW, ry, -c, -halfW + postHalf * 1.6f, ry1, c, r, g, b, light);
+        emitBox(pose, consumer, halfW - postHalf * 1.6f, ry, -c, halfW, ry1, c, r, g, b, light);
     }
 
     private static void emitSteelHardware(
@@ -190,16 +199,10 @@ public class RubberCageRenderer
         float capPad = 0.018f;
         float capSpan = postHalf * 2.0f + capPad;
         float capH = ringThick * 1.18f;
-        float[] capYs = {0.0f, height * 0.5f - capH * 0.5f, height - capH};
-
-        // Bolted steel corner sleeves at bottom, mid, and top of every corner post
-        for (float cy : capYs) {
-            float cy1 = cy + capH;
-            emitBox(pose, consumer, -halfW - capPad, cy, -halfW - capPad, -halfW + capSpan, cy1, -halfW + capSpan, r, g, b, light);
-            emitBox(pose, consumer, halfW - capSpan, cy, -halfW - capPad, halfW + capPad, cy1, -halfW + capSpan, r, g, b, light);
-            emitBox(pose, consumer, -halfW - capPad, cy, halfW - capSpan, -halfW + capSpan, cy1, halfW + capPad, r, g, b, light);
-            emitBox(pose, consumer, halfW - capSpan, cy, halfW - capSpan, halfW + capPad, cy1, halfW + capPad, r, g, b, light);
-        }
+        // Bolted steel corner sleeves at bottom, mid, and top of every corner post (zero array alloc)
+        emitCornerSleeves(pose, consumer, halfW, capPad, capSpan, 0.0f, capH, r, g, b, light);
+        emitCornerSleeves(pose, consumer, halfW, capPad, capSpan, height * 0.5f - capH * 0.5f, capH, r, g, b, light);
+        emitCornerSleeves(pose, consumer, halfW, capPad, capSpan, height - capH, capH, r, g, b, light);
 
         // Riveted center lock plates on the mid-height clamping band of all 4 faces
         float midY0 = height * 0.5f - ringThick * 0.72f;
@@ -209,6 +212,24 @@ public class RubberCageRenderer
         emitBox(pose, consumer, -plateHalf, midY0, halfW - postHalf, plateHalf, midY1, halfW + capPad, r, g, b, light);
         emitBox(pose, consumer, -halfW - capPad, midY0, -plateHalf, -halfW + postHalf, midY1, plateHalf, r, g, b, light);
         emitBox(pose, consumer, halfW - postHalf, midY0, -plateHalf, halfW + capPad, midY1, plateHalf, r, g, b, light);
+    }
+
+    private static void emitCornerSleeves(
+            PoseStack.Pose pose,
+            VertexConsumer consumer,
+            float halfW,
+            float capPad,
+            float capSpan,
+            float cy,
+            float capH,
+            int r, int g, int b,
+            int light
+    ) {
+        float cy1 = cy + capH;
+        emitBox(pose, consumer, -halfW - capPad, cy, -halfW - capPad, -halfW + capSpan, cy1, -halfW + capSpan, r, g, b, light);
+        emitBox(pose, consumer, halfW - capSpan, cy, -halfW - capPad, halfW + capPad, cy1, -halfW + capSpan, r, g, b, light);
+        emitBox(pose, consumer, -halfW - capPad, cy, halfW - capSpan, -halfW + capSpan, cy1, halfW + capPad, r, g, b, light);
+        emitBox(pose, consumer, halfW - capSpan, cy, halfW - capSpan, halfW + capPad, cy1, halfW + capPad, r, g, b, light);
     }
 
     private static void emitTranslucentSheenWalls(

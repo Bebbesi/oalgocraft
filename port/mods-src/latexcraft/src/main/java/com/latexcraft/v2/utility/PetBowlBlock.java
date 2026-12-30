@@ -4,7 +4,6 @@ import com.latexcraft.fluid.FluidRegistry;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.fluid.ModFluidsV2;
-import java.util.Comparator;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -263,6 +262,11 @@ public class PetBowlBlock extends Block implements EntityBlock {
         }
     }
 
+    private static final DustParticleOptions BLACK_LATEX_LAP_DUST =
+            new DustParticleOptions(ShowerBowlLogic.ShowerLiquidType.BLACK.rgbColor(), 0.65f);
+    private static final DustParticleOptions WHITE_LATEX_LAP_DUST =
+            new DustParticleOptions(ShowerBowlLogic.ShowerLiquidType.WHITE.rgbColor(), 0.65f);
+
     private static void spawnLapParticles(Level level, BlockPos pos, ShowerBowlLogic.BowlFillType fill) {
         if (!(level instanceof ServerLevel serverLevel)) {
             return;
@@ -271,13 +275,9 @@ public class PetBowlBlock extends Block implements EntityBlock {
         double cy = pos.getY() + 0.35;
         double cz = pos.getZ() + 0.5;
         if (fill == ShowerBowlLogic.BowlFillType.BLACK_LATEX) {
-            serverLevel.sendParticles(
-                    new DustParticleOptions(ShowerBowlLogic.ShowerLiquidType.BLACK.rgbColor(), 0.65f),
-                    cx, cy, cz, 5, 0.18, 0.08, 0.18, 0.02);
+            serverLevel.sendParticles(BLACK_LATEX_LAP_DUST, cx, cy, cz, 5, 0.18, 0.08, 0.18, 0.02);
         } else if (fill == ShowerBowlLogic.BowlFillType.WHITE_LATEX) {
-            serverLevel.sendParticles(
-                    new DustParticleOptions(ShowerBowlLogic.ShowerLiquidType.WHITE.rgbColor(), 0.65f),
-                    cx, cy, cz, 5, 0.18, 0.08, 0.18, 0.02);
+            serverLevel.sendParticles(WHITE_LATEX_LAP_DUST, cx, cy, cz, 5, 0.18, 0.08, 0.18, 0.02);
         } else if (fill == ShowerBowlLogic.BowlFillType.WATER || fill == ShowerBowlLogic.BowlFillType.MILK) {
             serverLevel.sendParticles(ParticleTypes.SPLASH, cx, cy, cz, 6, 0.18, 0.08, 0.18, 0.04);
         } else {
@@ -296,10 +296,23 @@ public class PetBowlBlock extends Block implements EntityBlock {
         if (pets.isEmpty()) {
             return null;
         }
-        return pets.stream()
-                .filter(pet -> pet.getHealth() < pet.getMaxHealth())
-                .min(Comparator.comparingDouble(pet -> pet.distanceToSqr(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5)))
-                .orElse(null);
+        double cx = pos.getX() + 0.5;
+        double cy = pos.getY();
+        double cz = pos.getZ() + 0.5;
+        TamableAnimal best = null;
+        double bestDistSq = Double.MAX_VALUE;
+        for (int i = 0; i < pets.size(); i++) {
+            TamableAnimal pet = pets.get(i);
+            if (pet.getHealth() >= pet.getMaxHealth()) {
+                continue;
+            }
+            double dSq = pet.distanceToSqr(cx, cy, cz);
+            if (dSq < bestDistSq) {
+                bestDistSq = dSq;
+                best = pet;
+            }
+        }
+        return best;
     }
 
     private static ShowerBowlLogic.@Nullable BowlFillType classifyFillItem(ItemStack stack) {

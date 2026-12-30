@@ -105,21 +105,20 @@ public final class GooCoatingRenderLayer<
         if (entity == null || state == null) {
             return;
         }
-        boolean black = ModEffectsV2.hasBlackGooCoating(entity);
-        boolean white = ModEffectsV2.hasWhiteGooCoating(entity);
-        boolean screen = ModEffectsV2.hasRubberscreen(entity);
+        MobEffectInstance blackInst = entity.getEffect(ModEffectsV2.GOO_COATED_BLACK);
+        MobEffectInstance whiteInst = entity.getEffect(ModEffectsV2.GOO_COATED_WHITE);
+        MobEffectInstance screenInst = entity.getEffect(ModEffectsV2.RUBBERSCREEN);
+        boolean black = blackInst != null;
+        boolean white = whiteInst != null;
+        boolean screen = screenInst != null;
         boolean caged = ModEffectsV2.isRubberCaged(entity);
         if (!black && !white && !screen && !caged) {
             return;
         }
 
-        MobEffectInstance blackInst = black ? entity.getEffect(ModEffectsV2.GOO_COATED_BLACK) : null;
-        MobEffectInstance whiteInst = white ? entity.getEffect(ModEffectsV2.GOO_COATED_WHITE) : null;
-        MobEffectInstance screenInst = screen ? entity.getEffect(ModEffectsV2.RUBBERSCREEN) : null;
-
-        int blackTicks = blackInst != null ? blackInst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
-        int whiteTicks = whiteInst != null ? whiteInst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
-        int screenTicks = screenInst != null ? screenInst.getDuration() : LatexV2Contracts.RUBBERSCREEN_DURATION_TICKS;
+        int blackTicks = black ? blackInst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
+        int whiteTicks = white ? whiteInst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
+        int screenTicks = screen ? screenInst.getDuration() : LatexV2Contracts.RUBBERSCREEN_DURATION_TICKS;
         float timeSeconds = state.ageInTicks / (float) LatexV2Contracts.TICKS_PER_SECOND;
 
         CoatingFxState fx = CoatingFxState.resolve(

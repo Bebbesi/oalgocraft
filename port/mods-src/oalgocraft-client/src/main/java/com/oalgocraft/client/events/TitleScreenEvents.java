@@ -1,12 +1,15 @@
 package com.oalgocraft.client.events;
 
 import com.oalgocraft.client.OalgoCraftClient;
+import com.oalgocraft.client.render.OalgoLoadingScreenStyle;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.AbstractWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
+import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.contents.TranslatableContents;
 import net.minecraft.resources.Identifier;
@@ -14,6 +17,8 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.ScreenEvent;
 
 import java.util.ArrayList;
@@ -23,6 +28,12 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @EventBusSubscriber(modid = OalgoCraftClient.MOD_ID, value = Dist.CLIENT)
 public final class TitleScreenEvents {
     private static final AtomicBoolean STARTUP_SOUND_PLAYED = new AtomicBoolean(false);
+    private static final Identifier SKY = Identifier.fromNamespaceAndPath(
+            OalgoCraftClient.MOD_ID, "textures/gui/title/sky.png");
+    private static final Identifier FAR = Identifier.fromNamespaceAndPath(
+            OalgoCraftClient.MOD_ID, "textures/gui/title/far.png");
+    private static final Identifier NEAR = Identifier.fromNamespaceAndPath(
+            OalgoCraftClient.MOD_ID, "textures/gui/title/near.png");
     private static final Identifier LOGO = Identifier.fromNamespaceAndPath(
             OalgoCraftClient.MOD_ID, "textures/gui/title/logo.png");
     private static final String FANCYMENU_RENDERER_WIDGET =
@@ -33,6 +44,8 @@ public final class TitleScreenEvents {
             "fancymenu.widgetified_screens.title_screen.splash";
 
     private static final boolean HAS_FANCYMENU = isModLoadedSafe("fancymenu");
+    private static volatile Class<?> cachedFancyMenuWidgetClass;
+    private static volatile boolean pendingTitleTextureRelease;
 
     private TitleScreenEvents() {
     }
@@ -45,14 +58,65 @@ public final class TitleScreenEvents {
         }
     }
 
+    private static boolean isFancyMenuWidgetClass(Class<?> cls) {
+        Class<?> cached = cachedFancyMenuWidgetClass;
+        if (cached != null) {
+            return cls == cached;
+        }
+        if (FANCYMENU_RENDERER_WIDGET.equals(cls.getName())) {
+            cachedFancyMenuWidgetClass = cls;
+            return true;
+        }
+        return false;
+    }
+
     private static boolean isFancyMenuVanillaLogoOrSplash(GuiEventListener listener) {
         if (!(listener instanceof AbstractWidget widget)) return false;
-        if (!FANCYMENU_RENDERER_WIDGET.equals(widget.getClass().getName())) return false;
+        if (!isFancyMenuWidgetClass(widget.getClass())) return false;
         if (widget.getMessage().getContents() instanceof TranslatableContents tc) {
             String key = tc.getKey();
             return FANCYMENU_TITLE_LOGO_KEY.equals(key) || FANCYMENU_TITLE_SPLASH_KEY.equals(key);
         }
         return false;
+    }
+
+    @SubscribeEvent
+    public static void onLoggingIn(ClientPlayerNetworkEvent.LoggingIn event) {
+        pendingTitleTextureRelease = true;
+        tryReleaseTitleTextures();
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        pendingTitleTextureRelease = false;
+    }
+
+    @SubscribeEvent
+    public static void onClientTickPost(ClientTickEvent.Post event) {
+        if (pendingTitleTextureRelease) {
+            tryReleaseTitleTextures();
+        }
+    }
+
+    private static void tryReleaseTitleTextures() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            return;
+        }
+        boolean hasLevel = mc.level != null;
+        boolean overlayActive = mc.gui != null && mc.gui.overlay() instanceof LoadingOverlay;
+        if (!OalgoLoadingScreenStyle.shouldReleaseTitleTextures(hasLevel, overlayActive)) {
+            return;
+        }
+        pendingTitleTextureRelease = false;
+        TextureManager textures = mc.getTextureManager();
+        if (textures == null) {
+            return;
+        }
+        textures.release(SKY);
+        textures.release(FAR);
+        textures.release(NEAR);
+        textures.release(LOGO);
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)

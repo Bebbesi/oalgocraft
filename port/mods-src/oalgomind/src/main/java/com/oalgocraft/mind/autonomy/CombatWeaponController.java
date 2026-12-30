@@ -9,9 +9,12 @@ import com.oalgocraft.mind.api.MindTask;
 import com.oalgocraft.mind.api.RpcHandler;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
 import com.oalgocraft.mind.core.TaskManager;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.Arrays;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -995,37 +998,73 @@ public final class CombatWeaponController {
         return new float[]{Math.abs(dyaw - stepYaw), Math.abs(dpitch - stepPitch)};
     }
 
+    private static volatile boolean aimBridgeInit;
+    private static Class<?> aimControllerClass;
+    private static MethodHandle aimLookDirHandle;
+    private static MethodHandle aimBallisticPitchHandle;
+
+    private static void ensureAimBridge() {
+        if (aimBridgeInit) {
+            return;
+        }
+        synchronized (CombatWeaponController.class) {
+            if (aimBridgeInit) {
+                return;
+            }
+            try {
+                Class<?> aimCls = FirearmReflection.load("com.oalgocraft.mind.motor.AimController");
+                if (aimCls != null) {
+                    aimControllerClass = aimCls;
+                    MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+                    for (Method m : aimCls.getMethods()) {
+                        if (m.getName().equals("lookDir") && m.getParameterCount() == 3) {
+                            aimLookDirHandle = lookup.unreflect(m);
+                            break;
+                        }
+                    }
+                    try {
+                        Method bm = aimCls.getMethod("computeBallisticPitch",
+                                double.class, double.class, double.class, double.class, double.class);
+                        aimBallisticPitchHandle = lookup.unreflect(bm);
+                    } catch (Throwable ignored) {
+                    }
+                }
+            } catch (Throwable ignored) {
+            } finally {
+                aimBridgeInit = true;
+            }
+        }
+    }
+
     @SuppressWarnings("unchecked")
     private boolean tryDelegateAimController(float yaw, float pitch, float maxDegPerTick) {
+        ensureAimBridge();
+        if (aimControllerClass == null || aimLookDirHandle == null) {
+            return false;
+        }
         try {
-            Class<?> aimCls = Class.forName("com.oalgocraft.mind.motor.AimController");
-            Optional<?> svc = context.findService((Class<Object>) aimCls);
+            Optional<?> svc = context.findService((Class<Object>) aimControllerClass);
             if (svc.isEmpty()) {
                 return false;
             }
-            Object aim = svc.get();
-            for (Method m : aimCls.getMethods()) {
-                if (m.getName().equals("lookDir") && m.getParameterCount() == 3) {
-                    m.invoke(aim, yaw, pitch, (double) maxDegPerTick);
-                    return true;
-                }
-            }
+            aimLookDirHandle.invoke(svc.get(), yaw, pitch, (double) maxDegPerTick);
+            return true;
         } catch (Throwable ignored) {
         }
         return false;
     }
 
     private float queryAimControllerBallisticPitch(double dx, double dy, double dz, double speed, double gravity) {
-        try {
-            Class<?> aimCls = Class.forName("com.oalgocraft.mind.motor.AimController");
-            Method m = aimCls.getMethod("computeBallisticPitch",
-                    double.class, double.class, double.class, double.class, double.class);
-            Object res = m.invoke(null, dx, dy, dz, speed, gravity);
-            if (res instanceof Number n && Double.isFinite(n.doubleValue())) {
-                return clampPitch(n.floatValue());
+        ensureAimBridge();
+        if (aimBallisticPitchHandle != null) {
+            try {
+                Object res = aimBallisticPitchHandle.invoke(dx, dy, dz, speed, gravity);
+                if (res instanceof Number n && Double.isFinite(n.doubleValue())) {
+                    return clampPitch(n.floatValue());
+                }
+            } catch (Throwable ignored) {
+                // Fall back to internal solver.
             }
-        } catch (Throwable ignored) {
-            // Fall back to internal solver.
         }
         return computeBallisticArcPitch(Math.hypot(dx, dz), dy, speed, gravity);
     }
@@ -2150,7 +2189,11 @@ public final class CombatWeaponController {
     // -------------------------------------------------------------------------
 
     private static final class FirearmReflection {
+        private record MethodKey(Class<?> owner, String name, List<Class<?>> params) { }
+
         private static final Map<String, Class<?>> CLASS_CACHE = new ConcurrentHashMap<>();
+        private static final Map<MethodKey, Optional<MethodHandle>> HANDLE_CACHE = new ConcurrentHashMap<>();
+        private static final Map<Class<?>, Optional<MethodHandle>> CTOR_CACHE = new ConcurrentHashMap<>();
         private static final Class<?> MISSING = Void.class;
 
         private static Class<?> load(String fqcn) {
@@ -2162,6 +2205,51 @@ public final class CombatWeaponController {
                 }
             });
             return c == MISSING ? null : c;
+        }
+
+        private static MethodHandle mh(Class<?> owner, String name, Class<?>... params) {
+            if (owner == null) {
+                return null;
+            }
+            MethodKey key = new MethodKey(owner, name, params.length == 0 ? List.of() : Arrays.asList(params));
+            return HANDLE_CACHE.computeIfAbsent(key, k -> {
+                try {
+                    Method m = k.owner().getMethod(k.name(), params);
+                    return Optional.of(MethodHandles.publicLookup().unreflect(m));
+                } catch (Throwable ignored) {
+                    return Optional.empty();
+                }
+            }).orElse(null);
+        }
+
+        private static Object invokeStatic(Class<?> owner, String name, Class<?>[] params, Object... args) throws Throwable {
+            MethodHandle h = mh(owner, name, params);
+            return h != null ? h.invokeWithArguments(args) : null;
+        }
+
+        private static Object invokeInst(Class<?> owner, Object target, String name, Class<?>[] params, Object... args) throws Throwable {
+            MethodHandle h = mh(owner, name, params);
+            if (h == null || target == null) {
+                return null;
+            }
+            if (args.length == 0) {
+                return h.invoke(target);
+            }
+            Object[] full = new Object[args.length + 1];
+            full[0] = target;
+            System.arraycopy(args, 0, full, 1, args.length);
+            return h.invokeWithArguments(full);
+        }
+
+        private static MethodHandle weaponDataCtor(Class<?> wdCls) {
+            return CTOR_CACHE.computeIfAbsent(wdCls, cls -> {
+                try {
+                    Constructor<?> ctor = cls.getConstructor(ItemStack.class, LivingEntity.class);
+                    return Optional.of(MethodHandles.publicLookup().unreflectConstructor(ctor));
+                } catch (Throwable ignored) {
+                    return Optional.empty();
+                }
+            }).orElse(null);
         }
 
         static WeaponType detectByClassOrComponent(ItemStack stack) {
@@ -2184,7 +2272,7 @@ public final class CombatWeaponController {
             // Interface/helper checks.
             try {
                 Class<?> iGun = load("com.tacz.guns.api.item.IGun");
-                if (iGun != null && iGun.getMethod("getIGunOrNull", ItemStack.class).invoke(null, stack) != null) {
+                if (iGun != null && invokeStatic(iGun, "getIGunOrNull", new Class<?>[]{ItemStack.class}, stack) != null) {
                     return WeaponType.TACZ_FIREARM;
                 }
             } catch (Throwable ignored) {
@@ -2205,7 +2293,7 @@ public final class CombatWeaponController {
             }
             try {
                 Class<?> helper = load("com.nukateam.ntgl.common.util.util.WeaponModifierHelper");
-                if (helper != null && Boolean.TRUE.equals(helper.getMethod("isGun", ItemStack.class).invoke(null, stack))) {
+                if (helper != null && Boolean.TRUE.equals(invokeStatic(helper, "isGun", new Class<?>[]{ItemStack.class}, stack))) {
                     return WeaponType.NTGL_FIREARM;
                 }
             } catch (Throwable ignored) {
@@ -2260,49 +2348,49 @@ public final class CombatWeaponController {
             try {
                 Class<?> iGunCls = load("com.tacz.guns.api.item.IGun");
                 if (iGunCls != null) {
-                    Object iGun = iGunCls.getMethod("getIGunOrNull", ItemStack.class).invoke(null, stack);
+                    Object iGun = invokeStatic(iGunCls, "getIGunOrNull", new Class<?>[]{ItemStack.class}, stack);
                     if (iGun != null) {
                         detected = true;
-                        Object idObj = iGunCls.getMethod("getGunId", ItemStack.class).invoke(iGun, stack);
+                        Object idObj = invokeInst(iGunCls, iGun, "getGunId", new Class<?>[]{ItemStack.class}, stack);
                         if (idObj != null) gunId = idObj.toString();
-                        ammo = asInt(iGunCls.getMethod("getCurrentAmmoCount", ItemStack.class).invoke(iGun, stack), -1);
-                        barrel = asBool(iGunCls.getMethod("hasBulletInBarrel", ItemStack.class).invoke(iGun, stack));
-                        Object fm = iGunCls.getMethod("getFireMode", ItemStack.class).invoke(iGun, stack);
+                        ammo = asInt(invokeInst(iGunCls, iGun, "getCurrentAmmoCount", new Class<?>[]{ItemStack.class}, stack), -1);
+                        barrel = asBool(invokeInst(iGunCls, iGun, "hasBulletInBarrel", new Class<?>[]{ItemStack.class}, stack));
+                        Object fm = invokeInst(iGunCls, iGun, "getFireMode", new Class<?>[]{ItemStack.class}, stack);
                         if (fm != null) fireMode = normalizeFireMode(fm.toString());
-                        boolean useDummy = asBool(iGunCls.getMethod("useDummyAmmo", ItemStack.class).invoke(iGun, stack));
+                        boolean useDummy = asBool(invokeInst(iGunCls, iGun, "useDummyAmmo", new Class<?>[]{ItemStack.class}, stack));
                         if (useDummy) {
-                            ammo = asInt(iGunCls.getMethod("getDummyAmmoAmount", ItemStack.class).invoke(iGun, stack), ammo);
-                            maxAmmo = asInt(iGunCls.getMethod("getMaxDummyAmmoAmount", ItemStack.class).invoke(iGun, stack), maxAmmo);
+                            ammo = asInt(invokeInst(iGunCls, iGun, "getDummyAmmoAmount", new Class<?>[]{ItemStack.class}, stack), ammo);
+                            maxAmmo = asInt(invokeInst(iGunCls, iGun, "getMaxDummyAmmoAmount", new Class<?>[]{ItemStack.class}, stack), maxAmmo);
                         }
-                        hasInvAmmo = asBool(iGunCls.getMethod("hasInventoryAmmo", LivingEntity.class, ItemStack.class, boolean.class)
-                                .invoke(iGun, player, stack, false));
+                        hasInvAmmo = asBool(invokeInst(iGunCls, iGun, "hasInventoryAmmo",
+                                new Class<?>[]{LivingEntity.class, ItemStack.class, boolean.class}, player, stack, false));
 
                         // Query TimelessAPI.getClientGunIndex(gunId) for maxAmmo, RPM, speed, gravity, reload time.
                         if (idObj instanceof Identifier ident) {
                             Class<?> apiCls = load("com.tacz.guns.api.TimelessAPI");
                             if (apiCls != null) {
-                                Object optIdx = apiCls.getMethod("getClientGunIndex", Identifier.class).invoke(null, ident);
+                                Object optIdx = invokeStatic(apiCls, "getClientGunIndex", new Class<?>[]{Identifier.class}, ident);
                                 if (optIdx instanceof Optional<?> opt && opt.isPresent()) {
                                     Object idx = opt.get();
-                                    Object gunData = idx.getClass().getMethod("getGunData").invoke(idx);
+                                    Object gunData = invokeInst(idx.getClass(), idx, "getGunData", new Class<?>[0]);
                                     if (gunData != null) {
                                         if (maxAmmo < 0) {
-                                            maxAmmo = asInt(gunData.getClass().getMethod("getAmmoAmount").invoke(gunData), -1);
+                                            maxAmmo = asInt(invokeInst(gunData.getClass(), gunData, "getAmmoAmount", new Class<?>[0]), -1);
                                         }
-                                        int dataRpm = asInt(gunData.getClass().getMethod("getRoundsPerMinute").invoke(gunData), 0);
+                                        int dataRpm = asInt(invokeInst(gunData.getClass(), gunData, "getRoundsPerMinute", new Class<?>[0]), 0);
                                         if (dataRpm > 0) rpm = dataRpm;
-                                        Object bullet = gunData.getClass().getMethod("getBulletData").invoke(gunData);
+                                        Object bullet = invokeInst(gunData.getClass(), gunData, "getBulletData", new Class<?>[0]);
                                         if (bullet != null) {
-                                            double sp = asDouble(bullet.getClass().getMethod("getSpeed").invoke(bullet), 0.0);
+                                            double sp = asDouble(invokeInst(bullet.getClass(), bullet, "getSpeed", new Class<?>[0]), 0.0);
                                             if (sp > 0.0) speed = sp / 20.0; // TaCZ speed is m/s -> blocks/tick
-                                            double gv = asDouble(bullet.getClass().getMethod("getGravity").invoke(bullet), -1.0);
+                                            double gv = asDouble(invokeInst(bullet.getClass(), bullet, "getGravity", new Class<?>[0]), -1.0);
                                             if (gv >= 0.0) gravity = gv;
                                         }
-                                        Object rData = gunData.getClass().getMethod("getReloadData").invoke(gunData);
+                                        Object rData = invokeInst(gunData.getClass(), gunData, "getReloadData", new Class<?>[0]);
                                         if (rData != null) {
-                                            Object feed = rData.getClass().getMethod("getFeed").invoke(rData);
+                                            Object feed = invokeInst(rData.getClass(), rData, "getFeed", new Class<?>[0]);
                                             if (feed != null) {
-                                                double emptySec = asDouble(feed.getClass().getMethod("getEmptyTime").invoke(feed), 2.0);
+                                                double emptySec = asDouble(invokeInst(feed.getClass(), feed, "getEmptyTime", new Class<?>[0]), 2.0);
                                                 reloadTicks = Math.max(15, (int) Math.ceil(emptySec * 20.0) + 10);
                                             }
                                         }
@@ -2318,10 +2406,10 @@ public final class CombatWeaponController {
             try {
                 Class<?> clientOpCls = load("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
                 if (clientOpCls != null) {
-                    Object op = clientOpCls.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, player);
+                    Object op = invokeStatic(clientOpCls, "fromLocalPlayer", new Class<?>[]{LocalPlayer.class}, player);
                     if (op != null) {
-                        aiming = asBool(clientOpCls.getMethod("isAim").invoke(op));
-                        long cd = asLong(clientOpCls.getMethod("getClientShootCoolDown").invoke(op), 0L);
+                        aiming = asBool(invokeInst(clientOpCls, op, "isAim", new Class<?>[0]));
+                        long cd = asLong(invokeInst(clientOpCls, op, "getClientShootCoolDown", new Class<?>[0]), 0L);
                         onCooldown = cd > 0L;
                     }
                 }
@@ -2331,17 +2419,17 @@ public final class CombatWeaponController {
             try {
                 Class<?> opCls = load("com.tacz.guns.api.entity.IGunOperator");
                 if (opCls != null) {
-                    Object op = opCls.getMethod("fromLivingEntity", LivingEntity.class).invoke(null, player);
+                    Object op = invokeStatic(opCls, "fromLivingEntity", new Class<?>[]{LivingEntity.class}, player);
                     if (op != null) {
-                        Object rs = opCls.getMethod("getSynReloadState").invoke(op);
+                        Object rs = invokeInst(opCls, op, "getSynReloadState", new Class<?>[0]);
                         if (rs != null) {
-                            Object st = rs.getClass().getMethod("getStateType").invoke(rs);
+                            Object st = invokeInst(rs.getClass(), rs, "getStateType", new Class<?>[0]);
                             if (st != null) {
-                                reloading = asBool(st.getClass().getMethod("isReloading").invoke(st));
+                                reloading = asBool(invokeInst(st.getClass(), st, "isReloading", new Class<?>[0]));
                             }
                         }
                         if (!aiming) {
-                            aiming = asBool(opCls.getMethod("getSynIsAiming").invoke(op));
+                            aiming = asBool(invokeInst(opCls, op, "getSynIsAiming", new Class<?>[0]));
                         }
                     }
                 }
@@ -2373,34 +2461,35 @@ public final class CombatWeaponController {
                 if (gunCls != null && gunCls.isInstance(stack.getItem()) && fmiCls != null) {
                     detected = true;
                     Object gunItem = stack.getItem();
-                    Object fmi = gunCls.getMethod("getFireModeInstance", ItemStack.class).invoke(null, stack);
+                    Object fmi = invokeStatic(gunCls, "getFireModeInstance", new Class<?>[]{ItemStack.class}, stack);
                     if (fmi != null) {
-                        ammo = asInt(gunCls.getMethod("getAmmo", ItemStack.class, fmiCls).invoke(null, stack, fmi), -1);
-                        maxAmmo = asInt(gunCls.getMethod("getMaxAmmoCapacity", ItemStack.class, fmiCls).invoke(gunItem, stack, fmi), -1);
-                        Object fmType = fmiCls.getMethod("getType").invoke(fmi);
+                        ammo = asInt(invokeStatic(gunCls, "getAmmo", new Class<?>[]{ItemStack.class, fmiCls}, stack, fmi), -1);
+                        maxAmmo = asInt(invokeInst(gunCls, gunItem, "getMaxAmmoCapacity", new Class<?>[]{ItemStack.class, fmiCls}, stack, fmi), -1);
+                        Object fmType = invokeInst(fmiCls, fmi, "getType", new Class<?>[0]);
                         if (fmType != null) fireMode = normalizeFireMode(fmType.toString());
                     } else {
-                        Object fmType = gunCls.getMethod("getSelectedFireModeType", ItemStack.class).invoke(null, stack);
+                        Object fmType = invokeStatic(gunCls, "getSelectedFireModeType", new Class<?>[]{ItemStack.class}, stack);
                         if (fmType != null) fireMode = normalizeFireMode(fmType.toString());
                     }
-                    int r = asInt(gunCls.getMethod("getRpm").invoke(gunItem), 0);
+                    int r = asInt(invokeInst(gunCls, gunItem, "getRpm", new Class<?>[0]), 0);
                     if (r > 0) rpm = r;
-                    aiming = asBool(gunCls.getMethod("isAiming", ItemStack.class).invoke(null, stack));
+                    aiming = asBool(invokeStatic(gunCls, "isAiming", new Class<?>[]{ItemStack.class}, stack));
                     if (fmi != null) {
-                        int canReload = asInt(gunCls.getMethod("canReloadGun", ItemStack.class,
-                                net.minecraft.world.entity.player.Player.class, fmiCls).invoke(gunItem, stack, player, fmi), 0);
+                        int canReload = asInt(invokeInst(gunCls, gunItem, "canReloadGun",
+                                new Class<?>[]{ItemStack.class, net.minecraft.world.entity.player.Player.class, fmiCls},
+                                stack, player, fmi), 0);
                         hasInvAmmo = canReload > 0;
                     }
-                    Object stateClsObj = load("com.vicmatskiv.pointblank.client.GunClientState");
-                    if (stateClsObj instanceof Class<?> stateCls) {
-                        Object state = stateCls.getMethod("getMainHeldState", net.minecraft.world.entity.player.Player.class)
-                                .invoke(null, player);
+                    Class<?> stateCls = load("com.vicmatskiv.pointblank.client.GunClientState");
+                    if (stateCls != null) {
+                        Object state = invokeStatic(stateCls, "getMainHeldState",
+                                new Class<?>[]{net.minecraft.world.entity.player.Player.class}, player);
                         if (state != null) {
-                            reloading = asBool(stateCls.getMethod("isReloading").invoke(state));
-                            if (!aiming) aiming = asBool(stateCls.getMethod("isAiming").invoke(state));
-                            onCooldown = asBool(stateCls.getMethod("isPreparingFiring").invoke(state));
+                            reloading = asBool(invokeInst(stateCls, state, "isReloading", new Class<?>[0]));
+                            if (!aiming) aiming = asBool(invokeInst(stateCls, state, "isAiming", new Class<?>[0]));
+                            onCooldown = asBool(invokeInst(stateCls, state, "isPreparingFiring", new Class<?>[0]));
                             if (fmi != null && ammo < 0) {
-                                ammo = asInt(stateCls.getMethod("getAmmoCount", fmiCls).invoke(state, fmi), ammo);
+                                ammo = asInt(invokeInst(stateCls, state, "getAmmoCount", new Class<?>[]{fmiCls}, fmi), ammo);
                             }
                         }
                     }
@@ -2437,28 +2526,28 @@ public final class CombatWeaponController {
                     Object gunItem = stack.getItem();
                     boolean inventoryFed = false;
                     try {
-                        inventoryFed = asBool(gunCls.getMethod("isInventoryFedGun").invoke(gunItem));
+                        inventoryFed = asBool(invokeInst(gunCls, gunItem, "isInventoryFedGun", new Class<?>[0]));
                     } catch (Throwable ignored) {
                     }
-                    ammo = asInt(gunCls.getMethod("getMagazineAmmo", ItemStack.class).invoke(gunItem, stack), -1);
-                    fireMode = asBool(gunCls.getMethod("isAutomatic").invoke(gunItem)) ? "auto" : "semi";
-                    reloading = asBool(gunCls.getMethod("isReloading", ItemStack.class).invoke(null, stack));
-                    invAmmoCount = asInt(gunCls.getMethod("countInventoryAmmo",
-                            net.minecraft.world.entity.player.Player.class).invoke(gunItem, player), -1);
+                    ammo = asInt(invokeInst(gunCls, gunItem, "getMagazineAmmo", new Class<?>[]{ItemStack.class}, stack), -1);
+                    fireMode = asBool(invokeInst(gunCls, gunItem, "isAutomatic", new Class<?>[0])) ? "auto" : "semi";
+                    reloading = asBool(invokeStatic(gunCls, "isReloading", new Class<?>[]{ItemStack.class}, stack));
+                    invAmmoCount = asInt(invokeInst(gunCls, gunItem, "countInventoryAmmo",
+                            new Class<?>[]{net.minecraft.world.entity.player.Player.class}, player), -1);
                     hasInvAmmo = invAmmoCount > 0;
-                    Object stats = gunCls.getMethod("getStats").invoke(gunItem);
+                    Object stats = invokeInst(gunCls, gunItem, "getStats", new Class<?>[0]);
                     if (stats != null) {
                         Class<?> sc = stats.getClass();
-                        maxAmmo = asInt(sc.getMethod("magazineSize").invoke(stats), maxAmmo);
-                        int delay = asInt(sc.getMethod("fireDelay").invoke(stats), 0);
+                        maxAmmo = asInt(invokeInst(sc, stats, "magazineSize", new Class<?>[0]), maxAmmo);
+                        int delay = asInt(invokeInst(sc, stats, "fireDelay", new Class<?>[0]), 0);
                         if (delay > 0) rpm = 1200.0 / delay;
-                        int rt = asInt(sc.getMethod("totalReloadTime").invoke(stats), 0);
+                        int rt = asInt(invokeInst(sc, stats, "totalReloadTime", new Class<?>[0]), 0);
                         if (rt > 0) reloadTicks = rt + 5;
-                        double sp = asDouble(sc.getMethod("projectileSpeed").invoke(stats), 0.0);
+                        double sp = asDouble(invokeInst(sc, stats, "projectileSpeed", new Class<?>[0]), 0.0);
                         if (sp > 0.0) speed = sp;
-                        boolean hasGrav = asBool(sc.getMethod("gravity").invoke(stats));
+                        boolean hasGrav = asBool(invokeInst(sc, stats, "gravity", new Class<?>[0]));
                         gravity = hasGrav ? 0.03 : 0.0;
-                        float rk = (float) asDouble(sc.getMethod("recoilKick").invoke(stats), 0.50);
+                        float rk = (float) asDouble(invokeInst(sc, stats, "recoilKick", new Class<?>[0]), 0.50);
                         if (rk > 0.0f) recoil = Math.min(2.5f, rk);
                     }
                     // Inventory-fed JEG guns (e.g. jeg:minigun, jeg:repeating_shotgun) draw directly
@@ -2470,9 +2559,9 @@ public final class CombatWeaponController {
                 }
                 Class<?> aimCls = load("ttv.migami.jeg.client.handler.AimingHandler");
                 if (aimCls != null) {
-                    Object handler = aimCls.getMethod("get").invoke(null);
+                    Object handler = invokeStatic(aimCls, "get", new Class<?>[0]);
                     if (handler != null) {
-                        aiming = asBool(aimCls.getMethod("isAiming").invoke(handler));
+                        aiming = asBool(invokeInst(aimCls, handler, "isAiming", new Class<?>[0]));
                     }
                 }
             } catch (Throwable ignored) {
@@ -2505,51 +2594,53 @@ public final class CombatWeaponController {
                 Class<?> stateHelper = load("com.nukateam.ntgl.common.util.util.WeaponStateHelper");
                 Class<?> wdCls = load("com.nukateam.ntgl.common.data.WeaponData");
                 if (modHelper != null && stateHelper != null && wdCls != null
-                        && asBool(modHelper.getMethod("isGun", ItemStack.class).invoke(null, stack))) {
-                    detected = true;
-                    Constructor<?> ctor = wdCls.getConstructor(ItemStack.class, LivingEntity.class);
-                    Object wd = ctor.newInstance(stack, player);
-                    ammo = asInt(stateHelper.getMethod("getAmmoCount", wdCls).invoke(null, wd), -1);
-                    hasInvAmmo = asBool(stateHelper.getMethod("hasAmmo", wdCls).invoke(null, wd));
-                    Object fm = stateHelper.getMethod("getFireMode", wdCls).invoke(null, wd);
-                    if (fm != null) fireMode = normalizeFireMode(fm.toString());
-                    if (asBool(modHelper.getMethod("isAuto", wdCls).invoke(null, wd))) {
-                        fireMode = "auto";
+                        && asBool(invokeStatic(modHelper, "isGun", new Class<?>[]{ItemStack.class}, stack))) {
+                    MethodHandle ctor = weaponDataCtor(wdCls);
+                    if (ctor != null) {
+                        detected = true;
+                        Object wd = ctor.invoke(stack, player);
+                        ammo = asInt(invokeStatic(stateHelper, "getAmmoCount", new Class<?>[]{wdCls}, wd), -1);
+                        hasInvAmmo = asBool(invokeStatic(stateHelper, "hasAmmo", new Class<?>[]{wdCls}, wd));
+                        Object fm = invokeStatic(stateHelper, "getFireMode", new Class<?>[]{wdCls}, wd);
+                        if (fm != null) fireMode = normalizeFireMode(fm.toString());
+                        if (asBool(invokeStatic(modHelper, "isAuto", new Class<?>[]{wdCls}, wd))) {
+                            fireMode = "auto";
+                        }
+                        maxAmmo = asInt(invokeStatic(modHelper, "getMaxAmmo", new Class<?>[]{wdCls}, wd), -1);
+                        int rate = asInt(invokeStatic(modHelper, "getRate", new Class<?>[]{wdCls}, wd), 0);
+                        if (rate > 0) rpm = 1200.0 / rate;
+                        int rs = asInt(invokeStatic(modHelper, "getReloadStart", new Class<?>[]{wdCls}, wd), 0);
+                        int rt = asInt(invokeStatic(modHelper, "getReloadTime", new Class<?>[]{wdCls}, wd), 20);
+                        int re = asInt(invokeStatic(modHelper, "getReloadEnd", new Class<?>[]{wdCls}, wd), 0);
+                        reloadTicks = Math.max(15, rs + rt + re + 5);
+                        double sp = asDouble(invokeStatic(modHelper, "getProjectileSpeed", new Class<?>[]{wdCls, int.class}, wd, 10), 10.0);
+                        if (sp > 0.0) speed = sp;
+                        gravity = asDouble(invokeStatic(modHelper, "getProjectileGravity", new Class<?>[]{wdCls, double.class}, wd, 0.025), 0.025);
+                        float ra = (float) asDouble(invokeStatic(modHelper, "getRecoilAngle", new Class<?>[]{wdCls}, wd), 0.42);
+                        if (ra > 0.0f) recoil = Math.min(2.5f, ra);
                     }
-                    maxAmmo = asInt(modHelper.getMethod("getMaxAmmo", wdCls).invoke(null, wd), -1);
-                    int rate = asInt(modHelper.getMethod("getRate", wdCls).invoke(null, wd), 0);
-                    if (rate > 0) rpm = 1200.0 / rate;
-                    int rs = asInt(modHelper.getMethod("getReloadStart", wdCls).invoke(null, wd), 0);
-                    int rt = asInt(modHelper.getMethod("getReloadTime", wdCls).invoke(null, wd), 20);
-                    int re = asInt(modHelper.getMethod("getReloadEnd", wdCls).invoke(null, wd), 0);
-                    reloadTicks = Math.max(15, rs + rt + re + 5);
-                    double sp = asDouble(modHelper.getMethod("getProjectileSpeed", wdCls, int.class).invoke(null, wd, 10), 10.0);
-                    if (sp > 0.0) speed = sp;
-                    gravity = asDouble(modHelper.getMethod("getProjectileGravity", wdCls, double.class).invoke(null, wd, 0.025), 0.025);
-                    float ra = (float) asDouble(modHelper.getMethod("getRecoilAngle", wdCls).invoke(null, wd), 0.42);
-                    if (ra > 0.0f) recoil = Math.min(2.5f, ra);
                 }
                 Class<?> relCls = load("com.nukateam.ntgl.client.util.handler.ClientReloadHandler");
                 if (relCls != null) {
-                    Object handler = relCls.getMethod("get").invoke(null);
+                    Object handler = invokeStatic(relCls, "get", new Class<?>[0]);
                     if (handler != null) {
-                        reloading = asBool(relCls.getMethod("isReloading", LivingEntity.class, InteractionHand.class)
-                                .invoke(handler, player, InteractionHand.MAIN_HAND));
+                        reloading = asBool(invokeInst(relCls, handler, "isReloading",
+                                new Class<?>[]{LivingEntity.class, InteractionHand.class}, player, InteractionHand.MAIN_HAND));
                     }
                 }
                 Class<?> aimCls = load("com.nukateam.ntgl.client.util.handler.AimingHandler");
                 if (aimCls != null) {
-                    Object handler = aimCls.getMethod("get").invoke(null);
+                    Object handler = invokeStatic(aimCls, "get", new Class<?>[0]);
                     if (handler != null) {
-                        aiming = asBool(aimCls.getMethod("isAiming").invoke(handler));
+                        aiming = asBool(invokeInst(aimCls, handler, "isAiming", new Class<?>[0]));
                     }
                 }
                 Class<?> shootCls = load("com.nukateam.ntgl.client.util.handler.ClientShootingHandler");
                 if (shootCls != null) {
-                    Object handler = shootCls.getMethod("get").invoke(null);
+                    Object handler = invokeStatic(shootCls, "get", new Class<?>[0]);
                     if (handler != null) {
-                        onCooldown = asBool(shootCls.getMethod("isOnCooldown", LivingEntity.class, InteractionHand.class)
-                                .invoke(handler, player, InteractionHand.MAIN_HAND));
+                        onCooldown = asBool(invokeInst(shootCls, handler, "isOnCooldown",
+                                new Class<?>[]{LivingEntity.class, InteractionHand.class}, player, InteractionHand.MAIN_HAND));
                     }
                 }
             } catch (Throwable ignored) {
@@ -2570,9 +2661,9 @@ public final class CombatWeaponController {
             try {
                 Class<?> cls = load("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
                 if (cls == null) return false;
-                Object op = cls.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, player);
+                Object op = invokeStatic(cls, "fromLocalPlayer", new Class<?>[]{LocalPlayer.class}, player);
                 if (op == null) return false;
-                cls.getMethod("aim", boolean.class).invoke(op, aim);
+                invokeInst(cls, op, "aim", new Class<?>[]{boolean.class}, aim);
                 return true;
             } catch (Throwable ignored) {
                 return false;
@@ -2583,9 +2674,9 @@ public final class CombatWeaponController {
             try {
                 Class<?> cls = load("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
                 if (cls == null) return "";
-                Object op = cls.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, player);
+                Object op = invokeStatic(cls, "fromLocalPlayer", new Class<?>[]{LocalPlayer.class}, player);
                 if (op == null) return "";
-                Object res = cls.getMethod("shoot").invoke(op);
+                Object res = invokeInst(cls, op, "shoot", new Class<?>[0]);
                 return res != null ? res.toString() : "";
             } catch (Throwable ignored) {
                 return "";
@@ -2596,9 +2687,9 @@ public final class CombatWeaponController {
             try {
                 Class<?> cls = load("com.tacz.guns.api.client.gameplay.IClientPlayerGunOperator");
                 if (cls == null) return false;
-                Object op = cls.getMethod("fromLocalPlayer", LocalPlayer.class).invoke(null, player);
+                Object op = invokeStatic(cls, "fromLocalPlayer", new Class<?>[]{LocalPlayer.class}, player);
                 if (op == null) return false;
-                cls.getMethod("reload").invoke(op);
+                invokeInst(cls, op, "reload", new Class<?>[0]);
                 return true;
             } catch (Throwable ignored) {
                 return false;
@@ -2609,10 +2700,11 @@ public final class CombatWeaponController {
             try {
                 Class<?> stateCls = load("com.vicmatskiv.pointblank.client.GunClientState");
                 if (stateCls == null) return false;
-                Object state = stateCls.getMethod("getMainHeldState", net.minecraft.world.entity.player.Player.class)
-                        .invoke(null, player);
+                Object state = invokeStatic(stateCls, "getMainHeldState",
+                        new Class<?>[]{net.minecraft.world.entity.player.Player.class}, player);
                 if (state == null) return false;
-                return asBool(stateCls.getMethod("tryReload", LivingEntity.class, ItemStack.class).invoke(state, player, stack));
+                return asBool(invokeInst(stateCls, state, "tryReload",
+                        new Class<?>[]{LivingEntity.class, ItemStack.class}, player, stack));
             } catch (Throwable ignored) {
                 return false;
             }
@@ -2622,11 +2714,11 @@ public final class CombatWeaponController {
             try {
                 Class<?> stateCls = load("com.vicmatskiv.pointblank.client.GunClientState");
                 if (stateCls == null) return false;
-                Object state = stateCls.getMethod("getMainHeldState", net.minecraft.world.entity.player.Player.class)
-                        .invoke(null, player);
+                Object state = invokeStatic(stateCls, "getMainHeldState",
+                        new Class<?>[]{net.minecraft.world.entity.player.Player.class}, player);
                 if (state == null) return false;
-                return asBool(stateCls.getMethod("tryFire", LivingEntity.class, ItemStack.class, Entity.class)
-                        .invoke(state, player, stack, target));
+                return asBool(invokeInst(stateCls, state, "tryFire",
+                        new Class<?>[]{LivingEntity.class, ItemStack.class, Entity.class}, player, stack, target));
             } catch (Throwable ignored) {
                 return false;
             }
@@ -2637,7 +2729,7 @@ public final class CombatWeaponController {
                 Class<?> relCls = load("com.nukateam.ntgl.client.util.handler.ClientReloadHandler");
                 Class<?> modeCls = load("com.nukateam.ntgl.common.data.holders.WeaponMode");
                 if (relCls == null || modeCls == null) return false;
-                Object handler = relCls.getMethod("get").invoke(null);
+                Object handler = invokeStatic(relCls, "get", new Class<?>[0]);
                 if (handler == null) return false;
                 Object primary = null;
                 try {
@@ -2649,7 +2741,7 @@ public final class CombatWeaponController {
                     if (vals != null && vals.length > 0) primary = vals[0];
                 }
                 if (primary == null) return false;
-                relCls.getMethod("startReloading", modeCls).invoke(handler, primary);
+                invokeInst(relCls, handler, "startReloading", new Class<?>[]{modeCls}, primary);
                 return true;
             } catch (Throwable ignored) {
                 return false;

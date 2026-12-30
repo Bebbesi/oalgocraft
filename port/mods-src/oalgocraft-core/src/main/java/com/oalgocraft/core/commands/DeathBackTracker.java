@@ -235,6 +235,20 @@ public final class DeathBackTracker {
         }
     }
 
+    /** Removes a player's cooldown entry only once the cooldown window has elapsed (or clock went backwards). */
+    public static void pruneExpiredCooldown(UUID playerId, long nowMs) {
+        if (playerId == null) {
+            return;
+        }
+        Long last = LAST_USE_MS.get(playerId);
+        if (last != null) {
+            long elapsed = nowMs - last;
+            if (elapsed >= COOLDOWN_MS || elapsed < 0L) {
+                LAST_USE_MS.remove(playerId, last);
+            }
+        }
+    }
+
     public static void clearPlayer(UUID playerId) {
         if (playerId != null) {
             FALLBACK_DATA.remove(playerId);
@@ -278,7 +292,10 @@ public final class DeathBackTracker {
         BlockPos base = new BlockPos(origin.getX(), clampedY, origin.getZ());
 
         // Pass 1: 2 passable non-hazard blocks directly above a solid, non-hazard floor.
-        for (int[] off : SEARCH_OFFSETS) {
+        // Cache passable+non-hazard offsets in a 20-bit mask so Pass 3 skips redundant probes.
+        int passableMask = 0;
+        for (int i = 0; i < SEARCH_OFFSETS.length; i++) {
+            int[] off = SEARCH_OFFSETS[i];
             int y = base.getY() + off[1];
             if (y < safeMinY || y > safeMaxY) {
                 continue;
@@ -288,9 +305,13 @@ public final class DeathBackTracker {
             if (isPassable.test(feet)
                     && isPassable.test(head)
                     && !isHazard.test(feet)
-                    && !isHazard.test(head)
-                    && isSolidFloor.test(feet.below())) {
-                return feet;
+                    && !isHazard.test(head)) {
+                if (isSolidFloor.test(feet.below())) {
+                    return feet;
+                }
+                if (i < Integer.SIZE) {
+                    passableMask |= 1 << i;
+                }
             }
         }
 
@@ -307,7 +328,16 @@ public final class DeathBackTracker {
         }
 
         // Pass 3: any passable non-hazard 2-tall column (e.g. open sky / void recovery).
-        for (int[] off : SEARCH_OFFSETS) {
+        if (passableMask != 0) {
+            for (int i = 0; i < SEARCH_OFFSETS.length && i < Integer.SIZE; i++) {
+                if ((passableMask & (1 << i)) != 0) {
+                    int[] off = SEARCH_OFFSETS[i];
+                    return new BlockPos(base.getX() + off[0], base.getY() + off[1], base.getZ() + off[2]);
+                }
+            }
+        }
+        for (int i = Integer.SIZE; i < SEARCH_OFFSETS.length; i++) {
+            int[] off = SEARCH_OFFSETS[i];
             int y = base.getY() + off[1];
             if (y < safeMinY || y > safeMaxY) {
                 continue;

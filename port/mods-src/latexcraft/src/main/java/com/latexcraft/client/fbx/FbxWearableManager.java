@@ -4,7 +4,6 @@ import com.latexcraft.LatexCraft;
 import com.latexcraft.ModIds;
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.EnumMap;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
@@ -44,7 +43,7 @@ public final class FbxWearableManager implements ResourceManagerReloadListener {
             }
     );
 
-    private final EnumMap<FbxWearableSlot, FbxWearableAsset> readyAssets = new EnumMap<>(FbxWearableSlot.class);
+    private final ConcurrentHashMap<FbxWearableSlot, FbxWearableAsset> readyAssets = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<FbxWearableSlot, PendingAsset> pendingAssets = new ConcurrentHashMap<>();
     private final ConcurrentHashMap<FbxWearableSlot, Integer> inFlightOrFailedGen = new ConcurrentHashMap<>();
     private final Set<FbxWearableSlot> missingSlots = ConcurrentHashMap.newKeySet();
@@ -126,9 +125,9 @@ public final class FbxWearableManager implements ResourceManagerReloadListener {
         return null;
     }
 
-    /** Returns {@code true} iff {@code slot} already has a baked, ready asset. */
+    /** Returns {@code true} iff {@code slot} already has a GPU-promoted, ready asset. */
     public boolean isAssetReady(FbxWearableSlot slot) {
-        return readyAssets.containsKey(slot) || pendingAssets.containsKey(slot);
+        return readyAssets.containsKey(slot);
     }
 
     /** Returns {@code true} iff {@code slot}'s FBX resource was absent or failed to bake this generation. */
@@ -204,6 +203,7 @@ public final class FbxWearableManager implements ResourceManagerReloadListener {
             }
         }
         if (rm == null) {
+            inFlightOrFailedGen.remove(slot, gen);
             return;
         }
         final ResourceManager manager = rm;

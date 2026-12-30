@@ -28,7 +28,8 @@
     "spelunkery",
     "expandeddelight",
     "creatingspace",
-    "createatomic"
+    "createatomic",
+    "quark"
   ],
   "priority_overrides": {
     "c:dusts/amethyst": "moremekanismprocessing",
@@ -45,15 +46,7 @@
     "c:storage_blocks/charcoal": "quark",
     "c:storage_blocks/saltpeter": "spelunkery"
   },
-  "stone_variants": [
-    "stone",
-    "andesite",
-    "deepslate",
-    "diorite",
-    "granite",
-    "netherrack",
-    "end_stone"
-  ],
+  "stone_variants": [],
   "tags": [
     "c:dusts/{mineral}",
     "c:storage_blocks/charcoal",
@@ -63,9 +56,6 @@
   "ignored_items": [
     "spelunkery:raw_magnetite",
     "spelunkery:raw_magnetite_block",
-    "createbigcannons:steel_scrap",
-    "createbigcannons:bronze_scrap",
-    "tfmg:rebar",
     "magistuarmory:steel_plate",
     "oritech:biosteel_ingot",
     "cluttered:chiseled_gold_block",
@@ -80,6 +70,6 @@
   ],
   "ignored_recipe_ids": [],
   "recipe_viewer_hiding": true,
-  "loot_unification": true,
+  "loot_unification": false,
   "ignored_loot_tables": []
 }

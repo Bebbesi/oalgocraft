@@ -131,6 +131,35 @@ final class CuriosCompatTest {
     }
 
     @Test
+    void ejectDynamicHandlerLockedUsesSharedNoDupeGuardWithoutLambdaAllocation() throws Throwable {
+        FakeDynamicStackHandler handler = new FakeDynamicStackHandler(
+                true,
+                true,
+                new ItemStack(Items.NETHER_STAR, 1)
+        );
+        com.oalgocraft.core.rules.ItemAges ages = new com.oalgocraft.core.rules.ItemAges(
+                com.oalgocraft.core.rules.AgeRules.parse("{\"items\":{\"minecraft:nether_star\":5}}")
+        );
+        List<ItemStack> dropped = new ArrayList<>();
+        MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+        Class<?> cls = FakeDynamicStackHandler.class;
+        MethodHandle getSlots = lookup.unreflect(cls.getMethod("getSlots"))
+                .asType(MethodType.methodType(int.class, Object.class));
+        MethodHandle getStackInSlot = lookup.unreflect(cls.getMethod("getStackInSlot", int.class))
+                .asType(MethodType.methodType(Object.class, Object.class, int.class));
+        MethodHandle extractItem = lookup.unreflect(cls.getMethod("extractItem", int.class, int.class, boolean.class))
+                .asType(MethodType.methodType(Object.class, Object.class, int.class, int.class, boolean.class));
+        MethodHandle setStackInSlot = lookup.unreflect(cls.getMethod("setStackInSlot", int.class, ItemStack.class))
+                .asType(MethodType.methodType(void.class, Object.class, int.class, ItemStack.class));
+        boolean found = CuriosCompat.ejectDynamicHandlerLocked(
+                handler, getSlots, getStackInSlot, extractItem, setStackInSlot,
+                null, ages, 1, (p, s) -> dropped.add(s));
+        assertFalse(found);
+        assertTrue(dropped.isEmpty());
+        assertTrue(handler.getStackInSlot(0).is(Items.NETHER_STAR));
+    }
+
+    @Test
     void antiEquipReturnsToInventoryFirstAndDropsOnlyWhenInventoryIsFull() throws Throwable {
         FakeDynamicStackHandler handler = new FakeDynamicStackHandler(
                 false,

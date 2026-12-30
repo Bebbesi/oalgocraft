@@ -327,7 +327,8 @@ void main() {
 		gl_FragData[0] = vec4(minshadowfilt, 0.0, 0.0, 0.0);
 
 		#ifdef Variable_Penumbra_Shadows
-			if (NdotL > 0.0 || LabSSS > 0.0) {
+			float maxShadowDist = shadowDistance + 48.0;
+			if ((maxshadowfilt > minshadowfilt || LabSSS > 0.0) && (NdotL > 0.0 || LabSSS > 0.0) && (dot(viewPos, viewPos) <= maxShadowDist * maxShadowDist || isEyeInWater == 1)) {
 				
 				vec3 feetPlayerPos = mat3(gbufferModelViewInverse) * viewPos + gbufferModelViewInverse[3].xyz;
 				vec3 projectedShadowPosition = toShadowSpaceProjected(feetPlayerPos);

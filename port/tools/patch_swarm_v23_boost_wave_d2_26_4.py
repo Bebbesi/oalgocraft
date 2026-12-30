@@ -20,6 +20,9 @@ Idempotent OW2 ASM 9.x performance patcher for /boost Wave D2 (#3165):
      returning `ThreadLocalRandom.current()`.
    - Rewrites `Direction.values()`, `EquipmentSlot.values()`, regex calls, and
      unseeded `new Random()` patterns across `com/github/alexthe666/alexsmobs/**/*.class`.
+   - Leaves `new Random()` in classes that call `Random.setSeed`, and puts it back where an earlier version of this
+     script replaced it: `ThreadLocalRandom.setSeed` throws `UnsupportedOperationException`, so a Capsid with an item
+     in it crashed the game (`RenderCapsid`).
 
 Uses ClassReader.accept(cn, 0) + ClassWriter.COMPUTE_MAXS + exact explicit
 FrameNodes on emitted helper classes, preserves META-INF/jarjar/*.jar as
@@ -226,10 +229,23 @@ public final class WaveD2Patch {
         return cw.toByteArray();
     }
 
+    /** ThreadLocalRandom does not support setSeed, so a class that calls it needs a Random of its own. */
+    private static boolean seedsRandom(ClassNode cn) {
+        for (MethodNode mn : cn.methods) {
+            for (AbstractInsnNode insn : mn.instructions) {
+                if (insn instanceof MethodInsnNode mi && "java/util/Random".equals(mi.owner) && "setSeed".equals(mi.name)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     private static int rewriteClass(byte[] orig, SuiteSpec spec, byte[][] outBytes) {
         ClassNode cn = new ClassNode();
         new ClassReader(orig).accept(cn, 0);
         String h = spec.helperInternal();
+        boolean seedsRandom = spec.replaceUnseededRandom() && seedsRandom(cn);
         int sites = 0;
         for (MethodNode mn : cn.methods) {
             if ("<clinit>".equals(mn.name)) continue;
@@ -249,6 +265,12 @@ public final class WaveD2Patch {
                             && "values".equals(mi.name)
                             && ("()" + SLOT_ARR_DESC).equals(mi.desc)) {
                         mn.instructions.set(mi, new FieldInsnNode(Opcodes.GETSTATIC, h, "EQUIPMENT_SLOTS", SLOT_ARR_DESC));
+                        sites++;
+                    } else if (seedsRandom && h.equals(mi.owner) && "threadLocalRandom".equals(mi.name)) {
+                        mn.instructions.insertBefore(mi, new TypeInsnNode(Opcodes.NEW, "java/util/Random"));
+                        mn.instructions.insertBefore(mi, new InsnNode(Opcodes.DUP));
+                        mn.instructions.set(mi, new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/Random",
+                                "<init>", "()V", false));
                         sites++;
                     } else if (mi.getOpcode() == Opcodes.INVOKEVIRTUAL && "java/lang/String".equals(mi.owner)) {
                         if ("replaceAll".equals(mi.name) && "(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;".equals(mi.desc)) {
@@ -273,7 +295,7 @@ public final class WaveD2Patch {
                             sites++;
                         }
                     }
-                } else if (spec.replaceUnseededRandom()
+                } else if (spec.replaceUnseededRandom() && !seedsRandom
                         && insn instanceof TypeInsnNode ti
                         && ti.getOpcode() == Opcodes.NEW
                         && "java/util/Random".equals(ti.desc)) {

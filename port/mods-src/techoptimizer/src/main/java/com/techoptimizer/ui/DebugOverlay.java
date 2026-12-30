@@ -167,7 +167,12 @@ public final class DebugOverlay implements IHudOverlay {
                 yield s;
             }
         };
-        long scaled = Math.round(value * scale);
+        double scaledDouble = value * scale;
+        long scaled = scaledDouble >= 9_000_000_000_000_000_000.0
+            ? 9_000_000_000_000_000_000L
+            : (scaledDouble <= -9_000_000_000_000_000_000.0
+                ? -9_000_000_000_000_000_000L
+                : Math.round(scaledDouble));
         if (scaled < 0L) {
             sb.append('-');
             scaled = -scaled;

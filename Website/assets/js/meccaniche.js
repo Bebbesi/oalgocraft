@@ -6,8 +6,9 @@
   if (!OC || !body) return;
   var D = OC.D, el = OC.el;
 
-  function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  var norm = OC.norm;
 
+  var rowFrag = document.createDocumentFragment();
   var rows = D.keys.map(function (k) {
     var keys = k.key.split(" + ").map(function (part, i) {
       return [i ? " + " : null, el("kbd", {text: part})];
@@ -17,9 +18,10 @@
       el("td", {text: k.label}),
       el("td", {text: k.mod})
     ]);
-    body.appendChild(tr);
+    rowFrag.appendChild(tr);
     return {tr: tr, text: norm([k.key, k.label, k.mod].join(" "))};
   });
+  body.appendChild(rowFrag);
 
   var search = document.getElementById("k-search");
   if (search) search.addEventListener("input", function () {

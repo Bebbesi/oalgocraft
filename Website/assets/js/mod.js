@@ -8,13 +8,18 @@
 
   var SIDE = {both: "Both", client: "Client", server: "Server"};
 
-  function norm(s) { return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, ""); }
+  var norm = OC.norm;
 
   var ageSelect = document.getElementById("m-age");
-  if (ageSelect) D.ages.forEach(function (a) {
-    ageSelect.appendChild(el("option", {value: a.n, text: a.n + " · " + a.name}));
-  });
+  if (ageSelect) {
+    var ageFrag = document.createDocumentFragment();
+    D.ages.forEach(function (a) {
+      ageFrag.appendChild(el("option", {value: a.n, text: a.n + " · " + a.name}));
+    });
+    ageSelect.appendChild(ageFrag);
+  }
 
+  var rowFrag = document.createDocumentFragment();
   var rows = D.mods.map(function (m) {
     var name = m.url
       ? el("a", {href: m.url, rel: "noopener", target: "_blank", title: "Mod page on Modrinth"}, m.title)
@@ -26,9 +31,10 @@
       el("td", null, m.age ? OC.agePill(m.age) : el("span", {class: "muted", text: "—"})),
       el("td", {class: "small"}, m.ids.map(function (id, i) { return [i ? " " : null, el("code", {text: id})]; }))
     ]);
-    body.appendChild(tr);
+    rowFrag.appendChild(tr);
     return {tr: tr, mod: m, text: norm(m.title + " " + m.ids.join(" "))};
   });
+  body.appendChild(rowFrag);
 
   var search = document.getElementById("m-search");
   var side = document.getElementById("m-side");

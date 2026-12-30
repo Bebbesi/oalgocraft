@@ -106,6 +106,18 @@ public final class EventBusStream implements MindEventSink, AutoCloseable {
 
     @Override
     public void publish(String topic, String severity, JsonObject data) {
+        publishInternal(topic, severity, data, true);
+    }
+
+    /**
+     * Publishes a freshly constructed, caller-owned payload without taking a defensive
+     * {@link JsonObject#deepCopy()}. Callers MUST NOT mutate {@code ownedData} after publishing.
+     */
+    public void publishOwned(String topic, String severity, JsonObject ownedData) {
+        publishInternal(topic, severity, ownedData, false);
+    }
+
+    private void publishInternal(String topic, String severity, JsonObject data, boolean copyPayload) {
         if (closed.get()) {
             return;
         }
@@ -113,7 +125,7 @@ public final class EventBusStream implements MindEventSink, AutoCloseable {
         String normSeverity = (severity == null || severity.isBlank())
                 ? "INFO"
                 : severity.trim().toUpperCase(Locale.ROOT);
-        JsonObject payloadCopy = data != null ? data.deepCopy() : new JsonObject();
+        JsonObject payload = data == null ? new JsonObject() : (copyPayload ? data.deepCopy() : data);
         long now = System.currentTimeMillis();
 
         MindEvent event;
@@ -123,7 +135,7 @@ public final class EventBusStream implements MindEventSink, AutoCloseable {
                 return;
             }
             long seq = seqGen.incrementAndGet();
-            event = new MindEvent(seq, now, normTopic, normSeverity, payloadCopy);
+            event = new MindEvent(seq, now, normTopic, normSeverity, payload);
             if (size == capacity) {
                 ring[head] = event;
                 head = (head + 1) % capacity;
@@ -140,6 +152,9 @@ public final class EventBusStream implements MindEventSink, AutoCloseable {
         totalPublished.incrementAndGet();
         incrementTopicCounter(normTopic);
 
+        if (subscribers.isEmpty()) {
+            return;
+        }
         // Non-blocking fanout: each subscription merely enqueues with drop-oldest.
         for (Subscription sub : subscribers) {
             sub.offer(event);
@@ -353,6 +368,7 @@ public final class EventBusStream implements MindEventSink, AutoCloseable {
         for (Subscription sub : snapshot) {
             sub.close();
         }
+        clear();
     }
 
     private JsonObject handleRecentRpc(JsonObject params) {
@@ -391,8 +407,13 @@ public final class EventBusStream implements MindEventSink, AutoCloseable {
     }
 
     private void incrementTopicCounter(String topic) {
+        AtomicLong counter = topicCounts.get(topic);
+        if (counter != null) {
+            counter.incrementAndGet();
+            return;
+        }
         String key = topic.toLowerCase(Locale.ROOT);
-        AtomicLong counter = topicCounts.get(key);
+        counter = topicCounts.get(key);
         if (counter != null) {
             counter.incrementAndGet();
             return;

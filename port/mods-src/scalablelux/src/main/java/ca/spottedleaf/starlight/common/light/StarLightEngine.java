@@ -1,16 +1,17 @@
 package ca.spottedleaf.starlight.common.light;
 
 import ca.spottedleaf.starlight.common.blockstate.ExtendedAbstractBlockState;
+import ca.spottedleaf.starlight.common.chunk.ExtendedChunk;
 import ca.spottedleaf.starlight.common.util.CoordinateUtils;
 import ca.spottedleaf.starlight.common.util.IntegerUtil;
 import ca.spottedleaf.starlight.common.util.WorldUtil;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
+import it.unimi.dsi.fastutil.longs.LongCollection;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.ShortCollection;
 import it.unimi.dsi.fastutil.shorts.ShortIterator;
-import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.SectionPos;
-import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.LevelHeightAccessor;
@@ -108,10 +109,6 @@ public abstract class StarLightEngine {
 
     // index = x + (z * 5)
     protected final boolean[][] emptinessMapCache = new boolean[5 * 5][];
-
-    protected final BlockPos.MutableBlockPos mutablePos1 = new BlockPos.MutableBlockPos();
-    protected final BlockPos.MutableBlockPos mutablePos2 = new BlockPos.MutableBlockPos();
-    protected final BlockPos.MutableBlockPos mutablePos3 = new BlockPos.MutableBlockPos();
 
     protected int encodeOffsetX;
     protected int encodeOffsetY;
@@ -282,6 +279,12 @@ public abstract class StarLightEngine {
         if (this.isClientSide) {
             Arrays.fill(this.notifyUpdateCache, false);
         }
+        if (this.increaseQueue.length > MAX_RETAINED_QUEUE_SIZE) {
+            this.increaseQueue = new long[DEFAULT_QUEUE_SIZE];
+        }
+        if (this.decreaseQueue.length > MAX_RETAINED_QUEUE_SIZE) {
+            this.decreaseQueue = new long[DEFAULT_QUEUE_SIZE];
+        }
     }
 
     protected final BlockState getBlockState(final int worldX, final int worldY, final int worldZ) {
@@ -316,6 +319,31 @@ public abstract class StarLightEngine {
         return nibble == null ? 0 : nibble.getUpdating(localIndex);
     }
 
+    private void markNotifyUpdate(final int sectionIndex, final int worldX, final int worldY, final int worldZ) {
+        final int lx = worldX & 15;
+        final int ly = worldY & 15;
+        final int lz = worldZ & 15;
+        if (lx != 0 && lx != 15 && ly != 0 && ly != 15 && lz != 0 && lz != 15) {
+            this.notifyUpdateCache[sectionIndex] = true;
+            return;
+        }
+        final int cx1 = (worldX - 1) >> 4;
+        final int cx2 = (worldX + 1) >> 4;
+        final int cy1 = (worldY - 1) >> 4;
+        final int cy2 = (worldY + 1) >> 4;
+        final int cz1 = (worldZ - 1) >> 4;
+        final int cz2 = (worldZ + 1) >> 4;
+        final int offset = this.chunkSectionIndexOffset;
+        for (int x = cx1; x <= cx2; ++x) {
+            for (int y = cy1; y <= cy2; ++y) {
+                final int base = x + (5 * 5) * y + offset;
+                for (int z = cz1; z <= cz2; ++z) {
+                    this.notifyUpdateCache[base + 5 * z] = true;
+                }
+            }
+        }
+    }
+
     protected final void setLightLevel(final int worldX, final int worldY, final int worldZ, final int level) {
         final int sectionIndex = (worldX >> 4) + 5 * (worldZ >> 4) + (5 * 5) * (worldY >> 4) + this.chunkSectionIndexOffset;
         final SWMRNibbleArray nibble = this.nibbleCache[sectionIndex];
@@ -323,38 +351,15 @@ public abstract class StarLightEngine {
         if (nibble != null) {
             nibble.set((worldX & 15) | ((worldZ & 15) << 4) | ((worldY & 15) << 8), level);
             if (this.isClientSide) {
-                int cx1 = (worldX - 1) >> 4;
-                int cx2 = (worldX + 1) >> 4;
-                int cy1 = (worldY - 1) >> 4;
-                int cy2 = (worldY + 1) >> 4;
-                int cz1 = (worldZ - 1) >> 4;
-                int cz2 = (worldZ + 1) >> 4;
-                for (int x = cx1; x <= cx2; ++x) {
-                    for (int y = cy1; y <= cy2; ++y) {
-                        for (int z = cz1; z <= cz2; ++z) {
-                            this.notifyUpdateCache[x + 5 * z + (5 * 5) * y + this.chunkSectionIndexOffset] = true;
-                        }
-                    }
-                }
+                this.markNotifyUpdate(sectionIndex, worldX, worldY, worldZ);
             }
         }
     }
 
     protected final void postLightUpdate(final int worldX, final int worldY, final int worldZ) {
         if (this.isClientSide) {
-            int cx1 = (worldX - 1) >> 4;
-            int cx2 = (worldX + 1) >> 4;
-            int cy1 = (worldY - 1) >> 4;
-            int cy2 = (worldY + 1) >> 4;
-            int cz1 = (worldZ - 1) >> 4;
-            int cz2 = (worldZ + 1) >> 4;
-            for (int x = cx1; x <= cx2; ++x) {
-                for (int y = cy1; y <= cy2; ++y) {
-                    for (int z = cz1; z <= cz2; ++z) {
-                        this.notifyUpdateCache[x + (5 * z) + (5 * 5 * y) + this.chunkSectionIndexOffset] = true;
-                    }
-                }
-            }
+            final int sectionIndex = (worldX >> 4) + 5 * (worldZ >> 4) + (5 * 5) * (worldY >> 4) + this.chunkSectionIndexOffset;
+            this.markNotifyUpdate(sectionIndex, worldX, worldY, worldZ);
         }
     }
 
@@ -364,19 +369,7 @@ public abstract class StarLightEngine {
         if (nibble != null) {
             nibble.set(localIndex, level);
             if (this.isClientSide) {
-                int cx1 = (worldX - 1) >> 4;
-                int cx2 = (worldX + 1) >> 4;
-                int cy1 = (worldY - 1) >> 4;
-                int cy2 = (worldY + 1) >> 4;
-                int cz1 = (worldZ - 1) >> 4;
-                int cz2 = (worldZ + 1) >> 4;
-                for (int x = cx1; x <= cx2; ++x) {
-                    for (int y = cy1; y <= cy2; ++y) {
-                        for (int z = cz1; z <= cz2; ++z) {
-                            this.notifyUpdateCache[x + (5 * z) + (5 * 5 * y) + this.chunkSectionIndexOffset] = true;
-                        }
-                    }
-                }
+                this.markNotifyUpdate(sectionIndex, worldX, worldY, worldZ);
             }
         }
     }
@@ -389,17 +382,24 @@ public abstract class StarLightEngine {
         this.emptinessMapCache[chunkX + 5*chunkZ + this.chunkIndexOffset] = emptinessMap;
     }
 
+    private static final SWMRNibbleArray.SaveState EMPTY_NULL_SAVE_STATE = new SWMRNibbleArray.SaveState(null, SWMRNibbleArray.INIT_STATE_NULL);
+
+    public static int computeHighestNonEmptySection(final boolean[] emptinessMap, final int minSection, final int maxSection) {
+        for (int currY = maxSection; currY >= minSection; --currY) {
+            if (!emptinessMap[currY - minSection]) {
+                return currY;
+            }
+        }
+        return minSection - 1;
+    }
+
     public static SWMRNibbleArray.SaveState[] getFilledEmptySaveState(final LevelHeightAccessor world) {
         return getFilledEmptySaveState(WorldUtil.getTotalLightSections(world));
     }
 
     private static SWMRNibbleArray.SaveState[] getFilledEmptySaveState(final int totalLightSections) {
         final SWMRNibbleArray.SaveState[] ret = new SWMRNibbleArray.SaveState[totalLightSections];
-
-        for (int i = 0, len = ret.length; i < len; ++i) {
-            ret[i] = new SWMRNibbleArray.SaveState(null, SWMRNibbleArray.INIT_STATE_NULL);
-        }
-
+        Arrays.fill(ret, EMPTY_NULL_SAVE_STATE);
         return ret;
     }
 
@@ -428,7 +428,7 @@ public abstract class StarLightEngine {
     protected abstract boolean canUseChunk(final ChunkAccess chunk);
 
     public final void blocksChangedInChunk(final LightChunkGetter lightAccess, final int chunkX, final int chunkZ,
-                                           final Set<BlockPos> positions, final Boolean[] changedSections) {
+                                           final LongCollection positions, final Boolean[] changedSections) {
         this.setupCaches(lightAccess, chunkX * 16 + 7, 128, chunkZ * 16 + 7, true, true);
         try {
             final ChunkAccess chunk = this.getChunkInCache(chunkX, chunkZ);
@@ -452,7 +452,7 @@ public abstract class StarLightEngine {
 
     // subclasses should not initialise caches, as this will always be done by the super call
     // subclasses should not invoke updateVisible, as this will always be done by the super call
-    protected abstract void propagateBlockChanges(final LightChunkGetter lightAccess, final ChunkAccess atChunk, final Set<BlockPos> positions);
+    protected abstract void propagateBlockChanges(final LightChunkGetter lightAccess, final ChunkAccess atChunk, final LongCollection positions);
 
     protected abstract void checkBlock(final LightChunkGetter lightAccess, final int worldX, final int worldY, final int worldZ);
 
@@ -704,6 +704,14 @@ public abstract class StarLightEngine {
     }
 
     public final void forceHandleEmptySectionChanges(final LightChunkGetter lightAccess, final ChunkAccess chunk, final Boolean[] emptinessChanges) {
+        this.forceHandleEmptySectionChanges(lightAccess, chunk, emptinessChanges, false);
+    }
+
+    public final void forceHandleEmptySectionChangesAndCheckEdges(final LightChunkGetter lightAccess, final ChunkAccess chunk, final Boolean[] emptinessChanges) {
+        this.forceHandleEmptySectionChanges(lightAccess, chunk, emptinessChanges, true);
+    }
+
+    private void forceHandleEmptySectionChanges(final LightChunkGetter lightAccess, final ChunkAccess chunk, final Boolean[] emptinessChanges, final boolean checkEdges) {
         final int chunkX = chunk.getPos().x();
         final int chunkZ = chunk.getPos().z();
         this.setupCaches(lightAccess, chunkX * 16 + 7, 128, chunkZ * 16 + 7, true, true);
@@ -717,6 +725,9 @@ public abstract class StarLightEngine {
             final boolean[] ret = this.handleEmptySectionChanges(lightAccess, chunk, emptinessChanges, false);
             if (ret != null) {
                 this.setEmptinessMap(chunk, ret);
+            }
+            if (checkEdges) {
+                this.checkChunkEdges(lightAccess, chunk, this.minLightSection, this.maxLightSection);
             }
             this.updateVisible(lightAccess);
         } finally {
@@ -775,6 +786,12 @@ public abstract class StarLightEngine {
                 emptinessChanges[sectionIndex] = valueBoxed = section == null || section.hasOnlyAir() ? Boolean.TRUE : Boolean.FALSE;
             }
             chunkEmptinessMap[sectionIndex] = valueBoxed.booleanValue();
+        }
+
+        if (this.skylightPropagator) {
+            ((ExtendedChunk)chunk).scalablelux$setHighestNonEmptySkySection(
+                    computeHighestNonEmptySection(chunkEmptinessMap, this.minSection, this.maxSection)
+            );
         }
 
         // now init neighbour nibbles
@@ -936,6 +953,10 @@ public abstract class StarLightEngine {
         // it's required that tickets are added for each chunk to keep them loaded
         final Long2ObjectOpenHashMap<SWMRNibbleArray[]> nibblesByChunk = new Long2ObjectOpenHashMap<>();
         final Long2ObjectOpenHashMap<boolean[]> emptinessMapByChunk = new Long2ObjectOpenHashMap<>();
+        final LongOpenHashSet chunkKeys = new LongOpenHashSet(chunks.size());
+        for (final ChunkPos cp : chunks) {
+            chunkKeys.add(CoordinateUtils.getChunkKey(cp));
+        }
 
         final int[] neighbourLightOrder = new int[] {
                 // d = 0
@@ -1017,7 +1038,7 @@ public abstract class StarLightEngine {
 
                     final boolean[] neighbourEmptiness = this.handleEmptySectionChanges(lightAccess, neighbour, getEmptySectionsForChunk(neighbour), true);
                     emptinessMapByChunk.put(key, neighbourEmptiness);
-                    if (chunks.contains(new ChunkPos(neighbourX, neighbourZ))) {
+                    if (chunkKeys.contains(key)) {
                         this.setEmptinessMap(neighbour, neighbourEmptiness);
                     }
 
@@ -1069,9 +1090,12 @@ public abstract class StarLightEngine {
     // whether the propagation needs to consider if its block is conditionally transparent
     protected static final long FLAG_HAS_SIDED_TRANSPARENT_BLOCKS = Long.MIN_VALUE;
 
-    protected long[] increaseQueue = new long[16 * 16 * 16];
+    protected static final int DEFAULT_QUEUE_SIZE = 16 * 16 * 16;
+    protected static final int MAX_RETAINED_QUEUE_SIZE = 1 << 16;
+
+    protected long[] increaseQueue = new long[DEFAULT_QUEUE_SIZE];
     protected int increaseQueueInitialLength;
-    protected long[] decreaseQueue = new long[16 * 16 * 16];
+    protected long[] decreaseQueue = new long[DEFAULT_QUEUE_SIZE];
     protected int decreaseQueueInitialLength;
 
     protected final long[] resizeIncreaseQueue() {
@@ -1117,7 +1141,6 @@ public abstract class StarLightEngine {
     }
 
     protected final void performLightIncrease(final LightChunkGetter lightAccess) {
-        final BlockGetter world = lightAccess.getLevel();
         long[] queue = this.increaseQueue;
         int queueReadIndex = 0;
         int queueLength = this.increaseQueueInitialLength;
@@ -1168,47 +1191,39 @@ public abstract class StarLightEngine {
                     }
 
                     final BlockState blockState = this.getBlockState(sectionIndex, localIndex);
-                    if (blockState == null) {
-                        continue;
-                    }
-                    if (true) {
-                        this.mutablePos1.set(offX, offY, offZ);
-                        long flags = 0;
-                        if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
-                            final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
+                    long flags = 0;
+                    if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
+                        final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
 
-                            if (Shapes.faceShapeOccludes(Shapes.empty(), cullingFace)) {
-                                continue;
-                            }
-                            flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
-                        }
-
-                        final int opacity = blockState.getLightDampening();
-                        final int targetLevel = propagatedLightLevel - Math.max(1, opacity);
-                        if (targetLevel <= currentLevel) {
+                        if (Shapes.faceShapeOccludes(Shapes.empty(), cullingFace)) {
                             continue;
                         }
+                        flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
+                    }
 
-                        currentNibble.set(localIndex, targetLevel);
-                        this.postLightUpdate(offX, offY, offZ);
-
-                        if (targetLevel > 1) {
-                            if (queueLength >= queue.length) {
-                                queue = this.resizeIncreaseQueue();
-                            }
-                            queue[queueLength++] =
-                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                            | ((targetLevel & 0xFL) << (6 + 6 + 16))
-                                            | (propagate.everythingButTheOppositeDirection << (6 + 6 + 16 + 4))
-                                            | (flags);
-                        }
+                    final int opacity = blockState.getLightDampening();
+                    final int targetLevel = propagatedLightLevel - Math.max(1, opacity);
+                    if (targetLevel <= currentLevel) {
                         continue;
+                    }
+
+                    currentNibble.set(localIndex, targetLevel);
+                    this.postLightUpdate(offX, offY, offZ);
+
+                    if (targetLevel > 1) {
+                        if (queueLength >= queue.length) {
+                            queue = this.resizeIncreaseQueue();
+                        }
+                        queue[queueLength++] =
+                                ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
+                                        | ((targetLevel & 0xFL) << (6 + 6 + 16))
+                                        | (propagate.everythingButTheOppositeDirection << (6 + 6 + 16 + 4))
+                                        | (flags);
                     }
                 }
             } else {
                 // we actually need to worry about our state here
                 final BlockState fromBlock = this.getBlockState(posX, posY, posZ);
-                this.mutablePos2.set(posX, posY, posZ);
                 for (final AxisDirection propagate : checkDirections) {
                     final int offX = posX + propagate.x;
                     final int offY = posY + propagate.y;
@@ -1231,41 +1246,34 @@ public abstract class StarLightEngine {
                     }
 
                     final BlockState blockState = this.getBlockState(sectionIndex, localIndex);
-                    if (blockState == null) {
-                        continue;
-                    }
-                    if (true) {
-                        this.mutablePos1.set(offX, offY, offZ);
-                        long flags = 0;
-                        if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
-                            final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
+                    long flags = 0;
+                    if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
+                        final VoxelShape cullingFace = blockState.getFaceOcclusionShape(propagate.getOpposite().nms);
 
-                            if (Shapes.faceShapeOccludes(fromShape, cullingFace)) {
-                                continue;
-                            }
-                            flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
-                        }
-
-                        final int opacity = blockState.getLightDampening();
-                        final int targetLevel = propagatedLightLevel - Math.max(1, opacity);
-                        if (targetLevel <= currentLevel) {
+                        if (Shapes.faceShapeOccludes(fromShape, cullingFace)) {
                             continue;
                         }
+                        flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
+                    }
 
-                        currentNibble.set(localIndex, targetLevel);
-                        this.postLightUpdate(offX, offY, offZ);
-
-                        if (targetLevel > 1) {
-                            if (queueLength >= queue.length) {
-                                queue = this.resizeIncreaseQueue();
-                            }
-                            queue[queueLength++] =
-                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                            | ((targetLevel & 0xFL) << (6 + 6 + 16))
-                                            | (propagate.everythingButTheOppositeDirection << (6 + 6 + 16 + 4))
-                                            | (flags);
-                        }
+                    final int opacity = blockState.getLightDampening();
+                    final int targetLevel = propagatedLightLevel - Math.max(1, opacity);
+                    if (targetLevel <= currentLevel) {
                         continue;
+                    }
+
+                    currentNibble.set(localIndex, targetLevel);
+                    this.postLightUpdate(offX, offY, offZ);
+
+                    if (targetLevel > 1) {
+                        if (queueLength >= queue.length) {
+                            queue = this.resizeIncreaseQueue();
+                        }
+                        queue[queueLength++] =
+                                ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
+                                        | ((targetLevel & 0xFL) << (6 + 6 + 16))
+                                        | (propagate.everythingButTheOppositeDirection << (6 + 6 + 16 + 4))
+                                        | (flags);
                     }
                 }
             }
@@ -1273,7 +1281,6 @@ public abstract class StarLightEngine {
     }
 
     protected final void performLightDecrease(final LightChunkGetter lightAccess) {
-        final BlockGetter world = lightAccess.getLevel();
         long[] queue = this.decreaseQueue;
         long[] increaseQueue = this.increaseQueue;
         int queueReadIndex = 0;
@@ -1296,78 +1303,69 @@ public abstract class StarLightEngine {
             final int propagatedLightLevel = (int)((queueValue >>> (6 + 6 + 16)) & 0xF);
             final AxisDirection[] checkDirections = OLD_CHECK_DIRECTIONS[(int)((queueValue >>> (6 + 6 + 16 + 4)) & 63)];
 
-            if (true) {
-                // we don't need to worry about our state here.
-                for (final AxisDirection propagate : checkDirections) {
-                    final int offX = posX + propagate.x;
-                    final int offY = posY + propagate.y;
-                    final int offZ = posZ + propagate.z;
+            // we don't need to worry about our state here.
+            for (final AxisDirection propagate : checkDirections) {
+                final int offX = posX + propagate.x;
+                final int offY = posY + propagate.y;
+                final int offZ = posZ + propagate.z;
 
-                    final int sectionIndex = (offX >> 4) + 5 * (offZ >> 4) + (5 * 5) * (offY >> 4) + sectionOffset;
-                    final int localIndex = (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8);
+                final int sectionIndex = (offX >> 4) + 5 * (offZ >> 4) + (5 * 5) * (offY >> 4) + sectionOffset;
+                final int localIndex = (offX & 15) | ((offZ & 15) << 4) | ((offY & 15) << 8);
 
-                    final SWMRNibbleArray currentNibble = this.nibbleCache[sectionIndex];
-                    final int lightLevel;
+                final SWMRNibbleArray currentNibble = this.nibbleCache[sectionIndex];
+                final int lightLevel;
 
-                    if (currentNibble == null || (lightLevel = currentNibble.getUpdating(localIndex)) == 0) {
-                        // already at lowest (or unloaded), nothing we can do
-                        continue;
+                if (currentNibble == null || (lightLevel = currentNibble.getUpdating(localIndex)) == 0) {
+                    // already at lowest (or unloaded), nothing we can do
+                    continue;
+                }
+
+                final BlockState blockState = this.getBlockState(sectionIndex, localIndex);
+                long flags = 0;
+                if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
+                    flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
+                }
+
+                final int opacity = blockState.getLightDampening();
+                final int targetLevel = Math.max(0, propagatedLightLevel - Math.max(1, opacity));
+                if (lightLevel > targetLevel) {
+                    // it looks like another source propagated here, so re-propagate it
+                    if (increaseQueueLength >= increaseQueue.length) {
+                        increaseQueue = this.resizeIncreaseQueue();
                     }
-
-                    final BlockState blockState = this.getBlockState(sectionIndex, localIndex);
-                    if (blockState == null) {
-                        continue;
+                    increaseQueue[increaseQueueLength++] =
+                            ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
+                                    | ((lightLevel & 0xFL) << (6 + 6 + 16))
+                                    | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
+                                    | (FLAG_RECHECK_LEVEL | flags);
+                    continue;
+                }
+                final int emittedLight = blockState.getLightEmission() & emittedMask;
+                if (emittedLight != 0) {
+                    // re-propagate source
+                    // note: do not set recheck level, or else the propagation will fail
+                    if (increaseQueueLength >= increaseQueue.length) {
+                        increaseQueue = this.resizeIncreaseQueue();
                     }
-                    if (true) {
-                        this.mutablePos1.set(offX, offY, offZ);
-                        long flags = 0;
-                        if (((ExtendedAbstractBlockState)blockState).scalablelux$isConditionallyFullOpaque()) {
-                            flags |= FLAG_HAS_SIDED_TRANSPARENT_BLOCKS;
-                        }
+                    increaseQueue[increaseQueueLength++] =
+                            ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
+                                    | ((emittedLight & 0xFL) << (6 + 6 + 16))
+                                    | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
+                                    | (flags | FLAG_WRITE_LEVEL);
+                }
 
-                        final int opacity = blockState.getLightDampening();
-                        final int targetLevel = Math.max(0, propagatedLightLevel - Math.max(1, opacity));
-                        if (lightLevel > targetLevel) {
-                            // it looks like another source propagated here, so re-propagate it
-                            if (increaseQueueLength >= increaseQueue.length) {
-                                increaseQueue = this.resizeIncreaseQueue();
-                            }
-                            increaseQueue[increaseQueueLength++] =
-                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                            | ((lightLevel & 0xFL) << (6 + 6 + 16))
-                                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-                                            | (FLAG_RECHECK_LEVEL | flags);
-                            continue;
-                        }
-                        final int emittedLight = blockState.getLightEmission() & emittedMask;
-                        if (emittedLight != 0) {
-                            // re-propagate source
-                            // note: do not set recheck level, or else the propagation will fail
-                            if (increaseQueueLength >= increaseQueue.length) {
-                                increaseQueue = this.resizeIncreaseQueue();
-                            }
-                            increaseQueue[increaseQueueLength++] =
-                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                            | ((emittedLight & 0xFL) << (6 + 6 + 16))
-                                            | (((long)ALL_DIRECTIONS_BITSET) << (6 + 6 + 16 + 4))
-                                            | (flags | FLAG_WRITE_LEVEL);
-                        }
+                currentNibble.set(localIndex, 0);
+                this.postLightUpdate(offX, offY, offZ);
 
-                        currentNibble.set(localIndex, 0);
-                        this.postLightUpdate(offX, offY, offZ);
-
-                        if (targetLevel > 0) {
-                            if (queueLength >= queue.length) {
-                                queue = this.resizeDecreaseQueue();
-                            }
-                            queue[queueLength++] =
-                                    ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
-                                            | ((targetLevel & 0xFL) << (6 + 6 + 16))
-                                            | ((propagate.everythingButTheOppositeDirection) << (6 + 6 + 16 + 4))
-                                            | flags;
-                        }
-                        continue;
+                if (targetLevel > 0) {
+                    if (queueLength >= queue.length) {
+                        queue = this.resizeDecreaseQueue();
                     }
+                    queue[queueLength++] =
+                            ((offX + (offZ << 6) + (offY << 12) + encodeOffset) & ((1L << (6 + 6 + 16)) - 1))
+                                    | ((targetLevel & 0xFL) << (6 + 6 + 16))
+                                    | ((propagate.everythingButTheOppositeDirection) << (6 + 6 + 16 + 4))
+                                    | flags;
                 }
             }
         }

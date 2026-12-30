@@ -366,6 +366,30 @@ public final class CuriosCompat {
         return true;
     }
 
+    private static ItemStack extractOrClear(
+            Object handler,
+            int slot,
+            ItemStack stack,
+            MethodHandle getStackInSlot,
+            MethodHandle extractItem,
+            MethodHandle setStackInSlot
+    ) throws Throwable {
+        // extractItem lets Curios run its unequip hooks; a slot that refuses (e.g. Curse of Binding) is cleared
+        // directly so a sealed item cannot stay worn, while preserving a copy for the caller to drop.
+        Object extractedObj = extractItem.invokeExact(handler, slot, stack.getCount(), false);
+        ItemStack removed = extractedObj instanceof ItemStack s ? s : ItemStack.EMPTY;
+        if (removed.isEmpty()) {
+            removed = stack.copy();
+            setStackInSlot.invokeExact(handler, slot, ItemStack.EMPTY);
+            // Guard against read-only/custom handlers that ignore setStackInSlot so we never duplicate items.
+            Object afterObj = getStackInSlot.invokeExact(handler, slot);
+            if (afterObj instanceof ItemStack after && !after.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+        }
+        return removed;
+    }
+
     static boolean ejectDynamicHandler(
             Object handler,
             MethodHandle getSlots,
@@ -380,19 +404,7 @@ public final class CuriosCompat {
         for (int i = 0; i < slots; i++) {
             Object stackObj = getStackInSlot.invokeExact(handler, i);
             if (!(stackObj instanceof ItemStack stack) || stack.isEmpty() || !locked.test(stack)) continue;
-            // extractItem lets Curios run its unequip hooks; a slot that refuses (e.g. Curse of Binding) is cleared
-            // directly so a sealed item cannot stay worn, while preserving a copy for the caller to drop.
-            Object extractedObj = extractItem.invokeExact(handler, i, stack.getCount(), false);
-            ItemStack removed = extractedObj instanceof ItemStack s ? s : ItemStack.EMPTY;
-            if (removed.isEmpty()) {
-                removed = stack.copy();
-                setStackInSlot.invokeExact(handler, i, ItemStack.EMPTY);
-                // Guard against read-only/custom handlers that ignore setStackInSlot so we never duplicate items.
-                Object afterObj = getStackInSlot.invokeExact(handler, i);
-                if (afterObj instanceof ItemStack after && !after.isEmpty()) {
-                    continue;
-                }
-            }
+            ItemStack removed = extractOrClear(handler, i, stack, getStackInSlot, extractItem, setStackInSlot);
             if (removed.isEmpty()) continue;
             drop.accept(removed);
             found = true;
@@ -400,7 +412,7 @@ public final class CuriosCompat {
         return found;
     }
 
-    private static boolean ejectDynamicHandlerLocked(
+    static boolean ejectDynamicHandlerLocked(
             Object handler,
             MethodHandle getSlots,
             MethodHandle getStackInSlot,
@@ -416,16 +428,7 @@ public final class CuriosCompat {
         for (int i = 0; i < slots; i++) {
             Object stackObj = getStackInSlot.invokeExact(handler, i);
             if (!(stackObj instanceof ItemStack stack) || stack.isEmpty() || ages.age(stack) <= playerAge) continue;
-            Object extractedObj = extractItem.invokeExact(handler, i, stack.getCount(), false);
-            ItemStack removed = extractedObj instanceof ItemStack s ? s : ItemStack.EMPTY;
-            if (removed.isEmpty()) {
-                removed = stack.copy();
-                setStackInSlot.invokeExact(handler, i, ItemStack.EMPTY);
-                Object afterObj = getStackInSlot.invokeExact(handler, i);
-                if (afterObj instanceof ItemStack after && !after.isEmpty()) {
-                    continue;
-                }
-            }
+            ItemStack removed = extractOrClear(handler, i, stack, getStackInSlot, extractItem, setStackInSlot);
             if (removed.isEmpty()) continue;
             drop.accept(player, removed);
             found = true;
