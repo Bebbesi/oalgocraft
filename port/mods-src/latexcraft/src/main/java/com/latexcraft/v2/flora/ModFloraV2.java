@@ -1,22 +1,27 @@
 package com.latexcraft.v2.flora;
 
 import com.latexcraft.v2.ModIdsV2;
+import com.mojang.serialization.MapCodec;
 import java.util.List;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
+import net.minecraft.world.level.levelgen.feature.Feature;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
+import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
  * Registry module for all 14 Wave 1 Latex Dimension giant-tree, flora, vine, crystal, and rock
- * blocks + matching BlockItems ({@code com.latexcraft.v2.flora}).
+ * blocks + matching BlockItems and custom Wave 2 hero procedural tree features
+ * ({@code com.latexcraft.v2.flora}).
  *
  * <p>Call {@link #register(IEventBus)} from {@code ModRegistries.registerAll(modEventBus)}.
  */
@@ -25,6 +30,8 @@ public final class ModFloraV2 {
             DeferredRegister.createBlocks(ModIdsV2.MOD_ID);
     public static final DeferredRegister.Items ITEMS =
             DeferredRegister.createItems(ModIdsV2.MOD_ID);
+    public static final DeferredRegister<MapCodec<? extends Feature>> FEATURE_TYPES =
+            DeferredRegister.create(Registries.FEATURE_TYPE, ModIdsV2.MOD_ID);
 
     // -------------------------------------------------------------------------
     // Canonical Block / Item IDs (14)
@@ -279,12 +286,23 @@ public final class ModFloraV2 {
     public static final DeferredItem<BlockItem> RUBBER_BOULDER_ITEM =
             ITEMS.registerSimpleBlockItem(RUBBER_BOULDER);
 
+    // -------------------------------------------------------------------------
+    // Hero Procedural Tree Feature Types (3)
+    // -------------------------------------------------------------------------
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<GiantLatexSequoiaFeature>> GIANT_LATEX_SEQUOIA_FEATURE =
+            FEATURE_TYPES.register("giant_latex_sequoia", () -> GiantLatexSequoiaFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<WeepingGooWillowFeature>> WEEPING_GOO_WILLOW_FEATURE =
+            FEATURE_TYPES.register("weeping_goo_willow", () -> WeepingGooWillowFeature.CODEC);
+    public static final DeferredHolder<MapCodec<? extends Feature>, MapCodec<CrimsonResinTreeFeature>> CRIMSON_RESIN_TREE_FEATURE =
+            FEATURE_TYPES.register("crimson_resin_tree", () -> CrimsonResinTreeFeature.CODEC);
+
     private ModFloraV2() {}
 
-    /** Attaches all 14 flora/tree/natural-prop blocks and items to the mod event bus. */
+    /** Attaches all 14 flora/tree/natural-prop blocks, items, and 3 hero tree feature types to the mod event bus. */
     public static void register(IEventBus modEventBus) {
         BLOCKS.register(modEventBus);
         ITEMS.register(modEventBus);
+        FEATURE_TYPES.register(modEventBus);
     }
 
     /** Ensures static registry holders initialize cleanly. */
