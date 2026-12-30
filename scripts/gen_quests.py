@@ -1193,14 +1193,21 @@ def safe_item_reward(item: str, count: int, task_items: set[str], age: int,
     return {"type": "xp", "amount": 25 + 15 * age}
 
 
-def quest_templates(age: int) -> list[dict[str, Any]]:
+def quest_templates(
+    age: int,
+    *,
+    gear_spec: dict[str, Any] | None = None,
+    configured_dimensions: dict[str, Any] | None = None,
+) -> list[dict[str, Any]]:
     key = AGE_KEYS[age - 1]
     signature, mat_en, mat_it = SIGNATURE[age]
     theme_item = THEME_ITEMS[age]
     load = AGE_LOADOUT[age]
+    if gear_spec is None:
+        gear_spec = json.loads(GEAR_SPEC.read_text(encoding="utf-8"))
     prefix = next(
         (item.split(":", 1)[1].rsplit("_", 1)[0]
-         for item, data in json.loads(GEAR_SPEC.read_text(encoding="utf-8")).items()
+         for item, data in gear_spec.items()
          if data.get("age") == age and data.get("type") == "sword"),
         key,
     )
@@ -1574,7 +1581,8 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
             shape="gear",
         ))
 
-    configured_dimensions = json.loads(AGES_CONFIG.read_text(encoding="utf-8")).get("dimensions", {})
+    if configured_dimensions is None:
+        configured_dimensions = json.loads(AGES_CONFIG.read_text(encoding="utf-8")).get("dimensions", {})
     extra_dimensions = [
         dimension for dimension, required_age in configured_dimensions.items()
         if int(required_age) == age and dimension != dim and dimension != "minecraft:overworld"
@@ -1711,6 +1719,8 @@ def quest_templates(age: int) -> list[dict[str, Any]]:
 
 def source_content() -> None:
     CONTENT.mkdir(parents=True, exist_ok=True)
+    gear_spec = json.loads(GEAR_SPEC.read_text(encoding="utf-8"))
+    configured_dimensions = json.loads(AGES_CONFIG.read_text(encoding="utf-8")).get("dimensions", {})
     for age in range(1, 17):
         theme_en, theme_it = THEMES[age]
         chapter = {
@@ -1721,7 +1731,7 @@ def source_content() -> None:
             "chapter_subtitle": theme_en,
             "chapter_subtitle_it": theme_it,
             "icon": THEME_ITEMS[age],
-            "quests": quest_templates(age),
+            "quests": quest_templates(age, gear_spec=gear_spec, configured_dimensions=configured_dimensions),
         }
         path = CONTENT / f"age_{age:02d}.json"
         path.write_text(json.dumps(chapter, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
@@ -1775,20 +1785,376 @@ def _seg_cross(p1: tuple[float, float], p2: tuple[float, float],
                p3: tuple[float, float], p4: tuple[float, float]) -> bool:
     if p1 in (p3, p4) or p2 in (p3, p4):
         return False
-    o1 = (p2[0] - p1[0]) * (p3[1] - p1[1]) - (p2[1] - p1[1]) * (p3[0] - p1[0])
-    o2 = (p2[0] - p1[0]) * (p4[1] - p1[1]) - (p2[1] - p1[1]) * (p4[0] - p1[0])
-    o3 = (p4[0] - p3[0]) * (p1[1] - p3[1]) - (p4[1] - p3[1]) * (p1[0] - p3[0])
-    o4 = (p4[0] - p3[0]) * (p2[1] - p3[1]) - (p4[1] - p3[1]) * (p2[0] - p3[0])
-    return (o1 * o2 < -1e-9) and (o3 * o4 < -1e-9)
+    x1, y1 = p1
+    x2, y2 = p2
+    x3, y3 = p3
+    x4, y4 = p4
+    if (x1 if x1 > x2 else x2) <= (x3 if x3 < x4 else x4) or (x3 if x3 > x4 else x4) <= (x1 if x1 < x2 else x2):
+        return False
+    if (y1 if y1 > y2 else y2) <= (y3 if y3 < y4 else y4) or (y3 if y3 > y4 else y4) <= (y1 if y1 < y2 else y2):
+        return False
+    o1 = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1)
+    o2 = (x2 - x1) * (y4 - y1) - (y2 - y1) * (x4 - x1)
+    if o1 * o2 >= -1e-9:
+        return False
+    o3 = (x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)
+    o4 = (x4 - x3) * (y2 - y3) - (y4 - y3) * (x2 - x3)
+    return o3 * o4 < -1e-9
+
+
+def _point_seg_dist_sq(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    if l2 < 1e-12:
+        rx, ry = px - ax, py - ay
+        return rx * rx + ry * ry
+    t = ((px - ax) * dx + (py - ay) * dy) / l2
+    if t <= 0.0:
+        rx, ry = px - ax, py - ay
+    elif t >= 1.0:
+        rx, ry = px - bx, py - by
+    else:
+        rx, ry = px - (ax + t * dx), py - (ay + t * dy)
+    return rx * rx + ry * ry
 
 
 def _point_seg_dist(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    l2 = dx * dx + dy * dy
-    if l2 < 1e-12:
-        return math.hypot(p[0] - a[0], p[1] - a[1])
-    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
-    return math.hypot(p[0] - (a[0] + t * dx), p[1] - (a[1] + t * dy))
+    return math.sqrt(_point_seg_dist_sq(p[0], p[1], a[0], a[1], b[0], b[1]))
+
+
+class _LayoutState:
+    """Integer-indexed geometry state for fast incremental crossing/clearance evaluation."""
+
+    def __init__(
+        self,
+        node_keys: list[str],
+        pos: dict[str, tuple[float, float]],
+        vis_edges: list[tuple[str, str]],
+        sizes: dict[str, float],
+        strict_clearance: float,
+    ) -> None:
+        self.node_keys = node_keys
+        self.idx = {k: i for i, k in enumerate(node_keys)}
+        self.n = len(node_keys)
+        self.px = [pos[k][0] for k in node_keys]
+        self.py = [pos[k][1] for k in node_keys]
+        self.clear = [max(strict_clearance, 0.72 * sizes.get(k, 1.0) + 0.15) for k in node_keys]
+        self.clear_sq = [c * c for c in self.clear]
+        self.m = len(vis_edges)
+        self.edge_u = [self.idx[u] for u, _ in vis_edges]
+        self.edge_v = [self.idx[v] for _, v in vis_edges]
+        inc_lists: list[list[int]] = [[] for _ in range(self.n)]
+        for ei in range(self.m):
+            inc_lists[self.edge_u[ei]].append(ei)
+            inc_lists[self.edge_v[ei]].append(ei)
+        self.inc = [tuple(lst) for lst in inc_lists]
+        self.inc_sets = [frozenset(lst) for lst in inc_lists]
+        self.emin_x = [0.0] * self.m
+        self.emax_x = [0.0] * self.m
+        self.emin_y = [0.0] * self.m
+        self.emax_y = [0.0] * self.m
+        self.edge_len = [0.0] * self.m
+        # px is fixed for the lifetime of a layout state, so x-interval overlap lists are static.
+        ex_min = [self.px[u] if self.px[u] < self.px[v] else self.px[v] for u, v in zip(self.edge_u, self.edge_v)]
+        ex_max = [self.px[v] if self.px[u] < self.px[v] else self.px[u] for u, v in zip(self.edge_u, self.edge_v)]
+        self.emin_x = ex_min
+        self.emax_x = ex_max
+        self.edge_x_edges = [
+            tuple(
+                ej for ej in range(self.m)
+                if ej != ei
+                and ex_max[ei] > ex_min[ej]
+                and ex_max[ej] > ex_min[ei]
+                and self.edge_u[ei] != self.edge_u[ej]
+                and self.edge_u[ei] != self.edge_v[ej]
+                and self.edge_v[ei] != self.edge_u[ej]
+                and self.edge_v[ei] != self.edge_v[ej]
+            )
+            for ei in range(self.m)
+        ]
+        self.edge_x_nodes = [
+            tuple(
+                w for w in range(self.n)
+                if w != self.edge_u[ei]
+                and w != self.edge_v[ei]
+                and self.px[w] >= ex_min[ei] - self.clear[w]
+                and self.px[w] <= ex_max[ei] + self.clear[w]
+            )
+            for ei in range(self.m)
+        ]
+        self.node_x_edges = [
+            tuple(
+                ei for ei in range(self.m)
+                if w != self.edge_u[ei]
+                and w != self.edge_v[ei]
+                and self.px[w] >= ex_min[ei] - self.clear[w]
+                and self.px[w] <= ex_max[ei] + self.clear[w]
+            )
+            for w in range(self.n)
+        ]
+        self._pair_cache: dict[tuple[int, int], tuple[tuple[int, ...], frozenset[int]]] = {}
+        self.recompute_all()
+
+    def _update_edges(self, edges: tuple[int, ...] | range, track_len: bool) -> None:
+        px, py = self.px, self.py
+        eu, ev = self.edge_u, self.edge_v
+        emin_y, emax_y = self.emin_y, self.emax_y
+        edge_len = self.edge_len
+        for ei in edges:
+            u, v = eu[ei], ev[ei]
+            y1, y2 = py[u], py[v]
+            if y1 < y2:
+                emin_y[ei], emax_y[ei] = y1, y2
+            else:
+                emin_y[ei], emax_y[ei] = y2, y1
+            if track_len:
+                edge_len[ei] = math.hypot(px[v] - px[u], y2 - y1)
+
+    def recompute_all(self, track_len: bool = True) -> None:
+        m = self.m
+        self._update_edges(range(m), track_len)
+        px, py = self.px, self.py
+        eu, ev = self.edge_u, self.edge_v
+        emin_y, emax_y = self.emin_y, self.emax_y
+        clear, clear_sq = self.clear, self.clear_sq
+        edge_x_edges, edge_x_nodes = self.edge_x_edges, self.edge_x_nodes
+        cr = 0
+        for ei in range(m):
+            u1, v1 = eu[ei], ev[ei]
+            x1, y1 = px[u1], py[u1]
+            x2, y2 = px[v1], py[v1]
+            dx1, dy1 = x2 - x1, y2 - y1
+            y1min, y1max = emin_y[ei], emax_y[ei]
+            for ej in edge_x_edges[ei]:
+                if ej <= ei:
+                    continue
+                if y1max <= emin_y[ej] or emax_y[ej] <= y1min:
+                    continue
+                u2, v2 = eu[ej], ev[ej]
+                x3, y3 = px[u2], py[u2]
+                x4, y4 = px[v2], py[v2]
+                o1 = dx1 * (y3 - y1) - dy1 * (x3 - x1)
+                o2 = dx1 * (y4 - y1) - dy1 * (x4 - x1)
+                if o1 * o2 >= -1e-9:
+                    continue
+                dx2, dy2 = x4 - x3, y4 - y3
+                o3 = dx2 * (y1 - y3) - dy2 * (x1 - x3)
+                o4 = dx2 * (y2 - y3) - dy2 * (x2 - x3)
+                if o3 * o4 < -1e-9:
+                    cr += 1
+        th = 0
+        for ei in range(m):
+            u, v = eu[ei], ev[ei]
+            ax, ay = px[u], py[u]
+            dx, dy = px[v] - ax, py[v] - ay
+            l2 = dx * dx + dy * dy
+            y1min, y1max = emin_y[ei], emax_y[ei]
+            inv_l2 = 1.0 / l2 if l2 >= 1e-12 else 0.0
+            for w in edge_x_nodes[ei]:
+                c = clear[w]
+                wy = py[w]
+                if wy < y1min - c or wy > y1max + c:
+                    continue
+                wx = px[w]
+                if inv_l2 == 0.0:
+                    rx, ry = wx - ax, wy - ay
+                else:
+                    t = ((wx - ax) * dx + (wy - ay) * dy) * inv_l2
+                    if t <= 0.0:
+                        rx, ry = wx - ax, wy - ay
+                    elif t >= 1.0:
+                        rx, ry = wx - px[v], wy - py[v]
+                    else:
+                        rx, ry = wx - (ax + t * dx), wy - (ay + t * dy)
+                if rx * rx + ry * ry < clear_sq[w]:
+                    th += 1
+        self.crossings = cr
+        self.through = th
+        self.length_sum = sum(self.edge_len) if track_len else 0.0
+
+    def _subset_defects(
+        self,
+        dnodes: tuple[int, ...],
+        dedges: tuple[int, ...],
+        dedge_set: frozenset[int],
+    ) -> tuple[int, int]:
+        px, py = self.px, self.py
+        eu, ev = self.edge_u, self.edge_v
+        emin_y, emax_y = self.emin_y, self.emax_y
+        clear, clear_sq = self.clear, self.clear_sq
+        edge_x_edges, edge_x_nodes, node_x_edges = self.edge_x_edges, self.edge_x_nodes, self.node_x_edges
+        cr = 0
+        th = 0
+        for ei in dedges:
+            u1, v1 = eu[ei], ev[ei]
+            x1, y1 = px[u1], py[u1]
+            x2, y2 = px[v1], py[v1]
+            dx1, dy1 = x2 - x1, y2 - y1
+            y1min, y1max = emin_y[ei], emax_y[ei]
+            for ej in edge_x_edges[ei]:
+                if ej < ei and ej in dedge_set:
+                    continue
+                if y1max <= emin_y[ej] or emax_y[ej] <= y1min:
+                    continue
+                u2, v2 = eu[ej], ev[ej]
+                x3, y3 = px[u2], py[u2]
+                x4, y4 = px[v2], py[v2]
+                o1 = dx1 * (y3 - y1) - dy1 * (x3 - x1)
+                o2 = dx1 * (y4 - y1) - dy1 * (x4 - x1)
+                if o1 * o2 >= -1e-9:
+                    continue
+                dx2, dy2 = x4 - x3, y4 - y3
+                o3 = dx2 * (y1 - y3) - dy2 * (x1 - x3)
+                o4 = dx2 * (y2 - y3) - dy2 * (x2 - x3)
+                if o3 * o4 < -1e-9:
+                    cr += 1
+            l2 = dx1 * dx1 + dy1 * dy1
+            inv_l2 = 1.0 / l2 if l2 >= 1e-12 else 0.0
+            for w in edge_x_nodes[ei]:
+                c = clear[w]
+                wy = py[w]
+                if wy < y1min - c or wy > y1max + c:
+                    continue
+                wx = px[w]
+                if inv_l2 == 0.0:
+                    rx, ry = wx - x1, wy - y1
+                else:
+                    t = ((wx - x1) * dx1 + (wy - y1) * dy1) * inv_l2
+                    if t <= 0.0:
+                        rx, ry = wx - x1, wy - y1
+                    elif t >= 1.0:
+                        rx, ry = wx - x2, wy - y2
+                    else:
+                        rx, ry = wx - (x1 + t * dx1), wy - (y1 + t * dy1)
+                if rx * rx + ry * ry < clear_sq[w]:
+                    th += 1
+        for w in dnodes:
+            c = clear[w]
+            csq = clear_sq[w]
+            wx, wy = px[w], py[w]
+            wlo, whi = wy - c, wy + c
+            for ei in node_x_edges[w]:
+                if ei in dedge_set:
+                    continue
+                if emax_y[ei] < wlo or emin_y[ei] > whi:
+                    continue
+                u, v = eu[ei], ev[ei]
+                ax, ay = px[u], py[u]
+                dx, dy = px[v] - ax, py[v] - ay
+                l2 = dx * dx + dy * dy
+                if l2 < 1e-12:
+                    rx, ry = wx - ax, wy - ay
+                else:
+                    t = ((wx - ax) * dx + (wy - ay) * dy) / l2
+                    if t <= 0.0:
+                        rx, ry = wx - ax, wy - ay
+                    elif t >= 1.0:
+                        rx, ry = wx - px[v], wy - py[v]
+                    else:
+                        rx, ry = wx - (ax + t * dx), wy - (ay + t * dy)
+                if rx * rx + ry * ry < csq:
+                    th += 1
+        return cr, th
+
+    def _pair_edges(self, a: int, b: int) -> tuple[tuple[int, ...], frozenset[int]]:
+        key = (a, b) if a < b else (b, a)
+        hit = self._pair_cache.get(key)
+        if hit is not None:
+            return hit
+        merged = self.inc_sets[a] | self.inc_sets[b]
+        res = (tuple(merged), merged)
+        self._pair_cache[key] = res
+        return res
+
+    def score(self) -> tuple[int, int, float]:
+        return (self.through * 10 + self.crossings, self.crossings, round(self.length_sum, 2))
+
+    def load_y(self, ys: list[float], track_len: bool = False) -> None:
+        self.py[:] = ys
+        self.recompute_all(track_len=track_len)
+
+    def try_move_y(self, k: int, new_y: float, track_len: bool = True, old_sub: tuple[int, int] | None = None) -> tuple[int, int, float, int, int, tuple[float, ...], float]:
+        """Apply new_y to node k and return (new_cr, new_th, new_len, d_cr, d_th, old_bbox_data, old_y).
+        Caller must call commit_move_y or revert_move_y afterward."""
+        dnodes = (k,)
+        dedges = self.inc[k]
+        dedge_set = self.inc_sets[k]
+        if old_sub is None:
+            ocr, oth = self._subset_defects(dnodes, dedges, dedge_set)
+        else:
+            ocr, oth = old_sub
+        old_y = self.py[k]
+        old_edges = tuple((self.emin_y[ei], self.emax_y[ei], self.edge_len[ei]) for ei in dedges)
+        self.py[k] = new_y
+        self._update_edges(dedges, track_len)
+        ncr, nth = self._subset_defects(dnodes, dedges, dedge_set)
+        d_cr = ncr - ocr
+        d_th = nth - oth
+        new_len = self.length_sum
+        if track_len:
+            new_len += sum(self.edge_len[ei] - old_edges[idx][2] for idx, ei in enumerate(dedges))
+        return self.crossings + d_cr, self.through + d_th, new_len, d_cr, d_th, old_edges, old_y
+
+    def commit_move(self, d_cr: int, d_th: int, new_len: float, track_len: bool = True) -> None:
+        self.crossings += d_cr
+        self.through += d_th
+        if track_len:
+            self.length_sum = new_len
+
+    def revert_move_y(self, k: int, old_y: float, old_edges: tuple[tuple[float, float, float], ...]) -> None:
+        self.py[k] = old_y
+        for idx, ei in enumerate(self.inc[k]):
+            self.emin_y[ei], self.emax_y[ei], self.edge_len[ei] = old_edges[idx]
+
+    def try_swap_y(self, a: int, b: int, track_len: bool = True) -> tuple[int, int, float, int, int, tuple[int, ...], tuple[tuple[float, float, float], ...], float, float]:
+        dnodes = (a, b)
+        dedges, dedge_set = self._pair_edges(a, b)
+        ocr, oth = self._subset_defects(dnodes, dedges, dedge_set)
+        ya, yb = self.py[a], self.py[b]
+        old_edges = tuple((self.emin_y[ei], self.emax_y[ei], self.edge_len[ei]) for ei in dedges)
+        self.py[a], self.py[b] = yb, ya
+        self._update_edges(dedges, track_len)
+        ncr, nth = self._subset_defects(dnodes, dedges, dedge_set)
+        d_cr = ncr - ocr
+        d_th = nth - oth
+        new_len = self.length_sum
+        if track_len:
+            new_len += sum(self.edge_len[ei] - old_edges[idx][2] for idx, ei in enumerate(dedges))
+        return self.crossings + d_cr, self.through + d_th, new_len, d_cr, d_th, dedges, old_edges, ya, yb
+
+    def revert_swap_y(self, a: int, b: int, ya: float, yb: float, dedges: tuple[int, ...], old_edges: tuple[tuple[float, float, float], ...]) -> None:
+        self.py[a], self.py[b] = ya, yb
+        for idx, ei in enumerate(dedges):
+            self.emin_y[ei], self.emax_y[ei], self.edge_len[ei] = old_edges[idx]
+
+    def try_shift_nodes(self, nodes: tuple[int, ...], dy: float, track_len: bool = True) -> tuple[int, int, float, int, int, tuple[int, ...], tuple[tuple[float, float, float], ...], tuple[float, ...]]:
+        merged: set[int] = set()
+        for k in nodes:
+            merged.update(self.inc[k])
+        dedges = tuple(merged)
+        dedge_set = frozenset(merged)
+        ocr, oth = self._subset_defects(nodes, dedges, dedge_set)
+        old_ys = tuple(self.py[k] for k in nodes)
+        old_edges = tuple((self.emin_y[ei], self.emax_y[ei], self.edge_len[ei]) for ei in dedges)
+        for k in nodes:
+            self.py[k] += dy
+        self._update_edges(dedges, track_len)
+        ncr, nth = self._subset_defects(nodes, dedges, dedge_set)
+        d_cr = ncr - ocr
+        d_th = nth - oth
+        new_len = self.length_sum
+        if track_len:
+            new_len += sum(self.edge_len[ei] - old_edges[idx][2] for idx, ei in enumerate(dedges))
+        return self.crossings + d_cr, self.through + d_th, new_len, d_cr, d_th, dedges, old_edges, old_ys
+
+    def revert_shift_nodes(self, nodes: tuple[int, ...], old_ys: tuple[float, ...], dedges: tuple[int, ...], old_edges: tuple[tuple[float, float, float], ...]) -> None:
+        for k, oy in zip(nodes, old_ys):
+            self.py[k] = oy
+        for idx, ei in enumerate(dedges):
+            self.emin_y[ei], self.emax_y[ei], self.edge_len[ei] = old_edges[idx]
+
+    def to_pos(self) -> dict[str, tuple[float, float]]:
+        return {k: (self.px[i], self.py[i]) for i, k in enumerate(self.node_keys)}
 
 
 def _layout_defects(
@@ -1798,22 +2164,58 @@ def _layout_defects(
     strict_clearance: float = 0.85,
 ) -> tuple[int, int]:
     """Return (crossing_count, node_passthrough_count) for straight FTB Quests segments."""
-    crossings = 0
-    for i in range(len(vis_edges)):
-        u1, v1 = vis_edges[i]
-        p1, p2 = pos[u1], pos[v1]
-        for j in range(i + 1, len(vis_edges)):
-            u2, v2 = vis_edges[j]
-            if _seg_cross(p1, p2, pos[u2], pos[v2]):
-                crossings += 1
-    through = 0
+    m = len(vis_edges)
+    segs = []
     for u, v in vis_edges:
-        pu, pv = pos[u], pos[v]
-        for k, pk in pos.items():
+        x1, y1 = pos[u]
+        x2, y2 = pos[v]
+        segs.append((
+            u, v, x1, y1, x2, y2,
+            x1 if x1 < x2 else x2, x2 if x1 < x2 else x1,
+            y1 if y1 < y2 else y2, y2 if y1 < y2 else y1,
+            x2 - x1, y2 - y1,
+        ))
+    crossings = 0
+    for i in range(m):
+        u1, v1, x1, y1, x2, y2, minx1, maxx1, miny1, maxy1, dx1, dy1 = segs[i]
+        for j in range(i + 1, m):
+            u2, v2, x3, y3, x4, y4, minx2, maxx2, miny2, maxy2, dx2, dy2 = segs[j]
+            if maxx1 <= minx2 or maxx2 <= minx1 or maxy1 <= miny2 or maxy2 <= miny1:
+                continue
+            if u1 == u2 or u1 == v2 or v1 == u2 or v1 == v2:
+                continue
+            o1 = dx1 * (y3 - y1) - dy1 * (x3 - x1)
+            o2 = dx1 * (y4 - y1) - dy1 * (x4 - x1)
+            if o1 * o2 >= -1e-9:
+                continue
+            o3 = dx2 * (y1 - y3) - dy2 * (x1 - x3)
+            o4 = dx2 * (y2 - y3) - dy2 * (x2 - x3)
+            if o3 * o4 < -1e-9:
+                crossings += 1
+    nodes = []
+    for k, (wx, wy) in pos.items():
+        c = max(strict_clearance, 0.72 * sizes.get(k, 1.0) + 0.15)
+        nodes.append((k, wx, wy, c, c * c))
+    through = 0
+    for u, v, ax, ay, bx, by, minx, maxx, miny, maxy, dx, dy in segs:
+        l2 = dx * dx + dy * dy
+        inv_l2 = 1.0 / l2 if l2 >= 1e-12 else 0.0
+        for k, wx, wy, c, csq in nodes:
             if k == u or k == v:
                 continue
-            clearance = max(strict_clearance, 0.72 * sizes.get(k, 1.0) + 0.15)
-            if _point_seg_dist(pk, pu, pv) < clearance:
+            if wx < minx - c or wx > maxx + c or wy < miny - c or wy > maxy + c:
+                continue
+            if inv_l2 == 0.0:
+                rx, ry = wx - ax, wy - ay
+            else:
+                t = ((wx - ax) * dx + (wy - ay) * dy) * inv_l2
+                if t <= 0.0:
+                    rx, ry = wx - ax, wy - ay
+                elif t >= 1.0:
+                    rx, ry = wx - bx, wy - by
+                else:
+                    rx, ry = wx - (ax + t * dx), wy - (ay + t * dy)
+            if rx * rx + ry * ry < csq:
                 through += 1
     return crossings, through
 
@@ -1925,17 +2327,19 @@ def _solve_layout_seed(
                 left_nodes = cols_map.get(c - 1, [])
                 right_nodes = cols_map.get(c + 1, [])
                 rr = {k: i for i, k in enumerate(right_nodes)}
-                lr = {k: i for i, k in enumerate(left_nodes)}
+                nr = {k: i for i, k in enumerate(nodes)}
                 for idx in range(len(nodes) - 1):
                     # Try swap if it reduces crossings against neighbors.
-                    c_before = (_col_swap_crossings(left_nodes, nodes, v_children, {k: i for i, k in enumerate(nodes)})
+                    c_before = (_col_swap_crossings(left_nodes, nodes, v_children, nr)
                                 + _col_swap_crossings(nodes, right_nodes, v_children, rr))
-                    nodes[idx], nodes[idx + 1] = nodes[idx + 1], nodes[idx]
-                    c_after = (_col_swap_crossings(left_nodes, nodes, v_children, {k: i for i, k in enumerate(nodes)})
+                    a, b = nodes[idx], nodes[idx + 1]
+                    nodes[idx], nodes[idx + 1] = b, a
+                    nr[a], nr[b] = idx + 1, idx
+                    c_after = (_col_swap_crossings(left_nodes, nodes, v_children, nr)
                                + _col_swap_crossings(nodes, right_nodes, v_children, rr))
                     if c_after > c_before:
-                        nodes[idx], nodes[idx + 1] = nodes[idx + 1], nodes[idx]
-                _ = lr
+                        nodes[idx], nodes[idx + 1] = a, b
+                        nr[a], nr[b] = idx, idx + 1
 
     real_cols: dict[int, list[str]] = {
         c: [k for k in cols_map.get(c, []) if k in key_set]
@@ -1945,7 +2349,6 @@ def _solve_layout_seed(
     # Initial y: spread nodes cleanly inside each column respecting dummy-node slots so long edges get open lanes!
     pos_y: dict[str, float] = {}
     slot_gap = 2.0 + extra_space
-    max_slots = max((len(cols_map.get(c, [])) for c in range(max_col + 1)), default=1)
     for c in range(max_col + 1):
         items = cols_map.get(c, [])
         if not items:
@@ -1974,7 +2377,6 @@ def _solve_layout_seed(
                         target_y[k] = pos_y[pk]
             packed = _pack_column(real_nodes, target_y, min_gap=slot_gap)
             pos_y.update(packed)
-    _ = max_slots
 
     # Compute x coordinates with fan-out clearance.
     extra_gap: dict[int, float] = {}
@@ -2020,12 +2422,11 @@ def _solve_layout_seed(
         pos = build_pos_x()
 
     # Local polish on straight FTB Quests segments: swaps + y-shifts to reach (0 crossings, 0 clips).
-    def score_of() -> tuple[int, int, float]:
-        cr, th = _layout_defects(pos, vis_edges, sizes, strict_clearance=0.85)
-        return (th * 10 + cr, cr, round(_edge_length_sum(pos, vis_edges), 2))
-
-    best = score_of()
-    all_ys = sorted(pos[k][1] for k in key_set)
+    node_keys = sorted(key_set)
+    state = _LayoutState(node_keys, pos, vis_edges, sizes, strict_clearance=0.85)
+    real_cols_idx = {c: tuple(state.idx[k] for k in real_cols[c]) for c in range(max_col + 1)}
+    best = state.score()
+    all_ys = sorted(state.py)
     lo = int(math.floor(all_ys[0] - 6.0)) * 2
     hi = int(math.ceil(all_ys[-1] + 6.0)) * 2
     candidate_ys = [i * 0.5 for i in range(lo, hi + 1)]
@@ -2034,39 +2435,39 @@ def _solve_layout_seed(
             break
         improved = False
         for c in range(max_col + 1):
-            rnodes = real_cols[c]
-            if not rnodes:
+            ridx = real_cols_idx[c]
+            if not ridx:
                 continue
-            for k in rnodes:
-                old_p = pos[k]
+            for ki in ridx:
                 # Try swapping y with every other node in the same column.
-                for o in rnodes:
-                    if o == k:
+                for oi in ridx:
+                    if oi == ki:
                         continue
-                    old_o = pos[o]
-                    pos[k], pos[o] = (old_p[0], old_o[1]), (old_o[0], old_p[1])
-                    sc = score_of()
-                    if (sc[0], sc[1]) < (best[0], best[1]) or (sc[0], sc[1]) == (best[0], best[1]) and sc[2] + 0.1 < best[2]:
+                    ncr, nth, nlen, d_cr, d_th, dedges, old_edges, ya, yb = state.try_swap_y(ki, oi, track_len=True)
+                    sc = (nth * 10 + ncr, ncr, round(nlen, 2))
+                    if (sc[0], sc[1]) < (best[0], best[1]) or ((sc[0], sc[1]) == (best[0], best[1]) and sc[2] + 0.1 < best[2]):
+                        state.commit_move(d_cr, d_th, nlen, track_len=True)
                         if (sc[0], sc[1]) < (best[0], best[1]):
                             improved = True
                         best = sc
-                        old_p = pos[k]
                     else:
-                        pos[k], pos[o] = old_p, old_o
-                # Try moving k to any conflict-free y slot.
-                others_y = [pos[o][1] for o in rnodes if o != k]
+                        state.revert_swap_y(ki, oi, ya, yb, dedges, old_edges)
+                # Try moving k to any conflict-free y slot (compute old subset defects once).
+                others_y = [state.py[oi] for oi in ridx if oi != ki]
+                old_sub = state._subset_defects((ki,), state.inc[ki], state.inc_sets[ki])
                 for cy in candidate_ys:
                     if any(abs(cy - oy) < 2.0 - 1e-6 for oy in others_y):
                         continue
-                    pos[k] = (old_p[0], cy)
-                    sc = score_of()
+                    ncr, nth, nlen, d_cr, d_th, old_edges, old_y = state.try_move_y(ki, cy, track_len=True, old_sub=old_sub)
+                    sc = (nth * 10 + ncr, ncr, round(nlen, 2))
                     if (sc[0], sc[1]) < (best[0], best[1]) or ((sc[0], sc[1]) == (best[0], best[1]) and sc[2] + 0.1 < best[2]):
+                        state.commit_move(d_cr, d_th, nlen, track_len=True)
                         if (sc[0], sc[1]) < (best[0], best[1]):
                             improved = True
                         best = sc
-                        old_p = pos[k]
+                        old_sub = state._subset_defects((ki,), state.inc[ki], state.inc_sets[ki])
                     else:
-                        pos[k] = old_p
+                        state.revert_move_y(ki, old_y, old_edges)
                 if best[0] == 0 and best[1] == 0:
                     break
             if best[0] == 0 and best[1] == 0:
@@ -2074,20 +2475,18 @@ def _solve_layout_seed(
         if not improved:
             # Try sliding entire columns vertically by +/- 1..3 units to open corridors for multi-col edges.
             for c in range(1, max_col):
-                rnodes = real_cols[c]
-                if not rnodes:
+                ridx = real_cols_idx[c]
+                if not ridx:
                     continue
-                old_col = {k: pos[k] for k in rnodes}
                 for dy in (-2.0, -1.0, 1.0, 2.0, -3.0, 3.0):
-                    for k in rnodes:
-                        pos[k] = (old_col[k][0], old_col[k][1] + dy)
-                    sc = score_of()
+                    ncr, nth, nlen, d_cr, d_th, dedges, old_edges, old_ys = state.try_shift_nodes(ridx, dy, track_len=True)
+                    sc = (nth * 10 + ncr, ncr, round(nlen, 2))
                     if (sc[0], sc[1]) < (best[0], best[1]):
+                        state.commit_move(d_cr, d_th, nlen, track_len=True)
                         best = sc
                         improved = True
                         break
-                    for k in rnodes:
-                        pos[k] = old_col[k]
+                    state.revert_shift_nodes(ridx, old_ys, dedges, old_edges)
                 if best[0] == 0 and best[1] == 0:
                     break
             if not improved:
@@ -2095,25 +2494,32 @@ def _solve_layout_seed(
 
     # Final compaction pass: gently slide isolated nodes closer to neighbors while staying at (0, 0).
     if best[0] == 0 and best[1] == 0:
+        neighbors: list[list[int]] = [[] for _ in range(state.n)]
+        for ei in range(state.m):
+            u, v = state.edge_u[ei], state.edge_v[ei]
+            neighbors[v].append(u)
+            neighbors[u].append(v)
         for c in range(max_col + 1):
-            rnodes = real_cols[c]
-            for k in rnodes:
-                inc = [u for u, v in vis_edges if v == k] + [v for u, v in vis_edges if u == k]
+            ridx = real_cols_idx[c]
+            for ki in ridx:
+                inc = neighbors[ki]
                 if not inc:
                     continue
-                avg_y = round((sum(pos[n][1] for n in inc) / len(inc)) * 2.0) / 2.0
-                old_p = pos[k]
-                others_y = [pos[o][1] for o in rnodes if o != k]
-                for ty in (avg_y, round((avg_y + old_p[1]) * 0.5 * 2.0) / 2.0):
-                    if abs(ty - old_p[1]) < 0.25 or any(abs(ty - oy) < 2.0 - 1e-6 for oy in others_y):
+                avg_y = round((sum(state.py[ni] for ni in inc) / len(inc)) * 2.0) / 2.0
+                old_y = state.py[ki]
+                others_y = [state.py[oi] for oi in ridx if oi != ki]
+                old_sub = state._subset_defects((ki,), state.inc[ki], state.inc_sets[ki])
+                for ty in (avg_y, round((avg_y + old_y) * 0.5 * 2.0) / 2.0):
+                    if abs(ty - old_y) < 0.25 or any(abs(ty - oy) < 2.0 - 1e-6 for oy in others_y):
                         continue
-                    pos[k] = (old_p[0], ty)
-                    cr, th = _layout_defects(pos, vis_edges, sizes, strict_clearance=0.85)
-                    if cr == 0 and th == 0:
-                        old_p = pos[k]
+                    ncr, nth, nlen, d_cr, d_th, old_edges, oy_saved = state.try_move_y(ki, ty, track_len=True, old_sub=old_sub)
+                    if ncr == 0 and nth == 0:
+                        state.commit_move(d_cr, d_th, nlen, track_len=True)
+                        old_y = ty
                         break
-                    pos[k] = old_p
-    return pos, score_of()
+                    state.revert_move_y(ki, oy_saved, old_edges)
+        best = state.score()
+    return state.to_pos(), best
 
 
 def _k2m_min_crossings(vis_edges: list[tuple[str, str]]) -> int:
@@ -2152,88 +2558,98 @@ def _anneal_to_target(
     lo_y = -half_span
     hi_y = half_span
 
-    best = dict(pos)
-    bcr, bth = _layout_defects(best, vis_edges, sizes, strict_clearance=0.72)
-    bspan = max(p[1] for p in best.values()) - min(p[1] for p in best.values())
+    node_keys = sorted(pos.keys())
+    state = _LayoutState(node_keys, pos, vis_edges, sizes, strict_clearance=0.72)
+    real_cols_idx = {c: tuple(state.idx[k] for k in real_cols.get(c, [])) for c in range(max_col + 1)}
+    init_ys = list(state.py)
+    best_ys = list(state.py)
+    bcr, bth = state.crossings, state.through
+    bspan = max(best_ys) - min(best_ys)
     if bth == 0 and bcr <= target_cross and bspan <= half_span * 1.9:
-        return best, (bcr, bth)
+        return pos, (bcr, bth)
 
     for restart in range(20):
         if bth == 0 and bcr <= target_cross:
             break
         if restart == 0:
-            cur = dict(pos)
+            state.load_y(init_ys, track_len=False)
         else:
-            cur = {}
+            cur_ys = list(init_ys)
             for c in range(max_col + 1):
                 ks = list(real_cols.get(c, []))
                 rng.shuffle(ks)
                 yy = -(len(ks) - 1) * 1.15
-                cx = pos[ks[0]][0] if ks else 0.0
                 for kk in ks:
-                    cur[kk] = (cx, round(yy * 2.0) / 2.0)
+                    cur_ys[state.idx[kk]] = round(yy * 2.0) / 2.0
                     yy += 2.3
-        cr, th = _layout_defects(cur, vis_edges, sizes, strict_clearance=0.72)
-        cobj = th * 30 + max(0, cr - target_cross) * 10 + cr
+            state.load_y(cur_ys, track_len=False)
+        cobj = state.through * 30 + max(0, state.crossings - target_cross) * 10 + state.crossings
         steps = 4000
         for step in range(steps):
             if bth == 0 and bcr <= target_cross:
                 break
             temp = 4.0 * ((1.0 - step / steps) ** 2.0) + 0.05
             c = rng.choice(movable_cols)
-            rnodes = real_cols[c]
-            if len(rnodes) >= 2 and rng.random() < 0.40:
-                a, b = rng.sample(rnodes, 2)
-                pa, pb = cur[a], cur[b]
-                cur[a], cur[b] = (pa[0], pb[1]), (pb[0], pa[1])
-                ncr, nth = _layout_defects(cur, vis_edges, sizes, strict_clearance=0.72)
+            ridx = real_cols_idx[c]
+            if len(ridx) >= 2 and rng.random() < 0.40:
+                ai, bi = rng.sample(ridx, 2)
+                ncr, nth, _nlen, d_cr, d_th, dedges, old_edges, ya, yb = state.try_swap_y(ai, bi, track_len=False)
                 nobj = nth * 30 + max(0, ncr - target_cross) * 10 + ncr
                 if nobj <= cobj or rng.random() < math.exp((cobj - nobj) / temp):
+                    state.commit_move(d_cr, d_th, 0.0, track_len=False)
                     cobj = nobj
                     if (nth, ncr) < (bth, bcr):
-                        best, bcr, bth = dict(cur), ncr, nth
+                        best_ys[:] = state.py
+                        bcr, bth = ncr, nth
                 else:
-                    cur[a], cur[b] = pa, pb
+                    state.revert_swap_y(ai, bi, ya, yb, dedges, old_edges)
             else:
-                k = rng.choice(rnodes)
-                old_p = cur[k]
+                ki = rng.choice(ridx)
+                old_y = state.py[ki]
                 ny = round(rng.uniform(lo_y, hi_y) * 2.0) / 2.0
-                if abs(ny - old_p[1]) < 0.25 or any(abs(ny - cur[o][1]) < 2.0 - 1e-6 for o in rnodes if o != k):
+                if abs(ny - old_y) < 0.25 or any(abs(ny - state.py[oi]) < 2.0 - 1e-6 for oi in ridx if oi != ki):
                     continue
-                cur[k] = (old_p[0], ny)
-                ncr, nth = _layout_defects(cur, vis_edges, sizes, strict_clearance=0.72)
+                ncr, nth, _nlen, d_cr, d_th, old_edges, oy_saved = state.try_move_y(ki, ny, track_len=False)
                 nobj = nth * 30 + max(0, ncr - target_cross) * 10 + ncr
                 if nobj <= cobj or rng.random() < math.exp((cobj - nobj) / temp):
+                    state.commit_move(d_cr, d_th, 0.0, track_len=False)
                     cobj = nobj
                     if (nth, ncr) < (bth, bcr):
-                        best, bcr, bth = dict(cur), ncr, nth
+                        best_ys[:] = state.py
+                        bcr, bth = ncr, nth
                 else:
-                    cur[k] = old_p
+                    state.revert_move_y(ki, oy_saved, old_edges)
 
     # Gentle vertical compaction pass: pull nodes closer to neighbor centroid without increasing (th, cr).
-    cur = dict(best)
+    state.load_y(best_ys, track_len=False)
+    neighbors: list[list[int]] = [[] for _ in range(state.n)]
+    for ei in range(state.m):
+        u, v = state.edge_u[ei], state.edge_v[ei]
+        neighbors[v].append(u)
+        neighbors[u].append(v)
     for _ in range(3):
         for c in range(1, max_col + 1):
-            rnodes = real_cols.get(c, [])
-            for k in rnodes:
-                inc = [u for u, v in vis_edges if v == k] + [v for u, v in vis_edges if u == k]
+            ridx = real_cols_idx[c]
+            for ki in ridx:
+                inc = neighbors[ki]
                 if not inc:
                     continue
-                avg_y = sum(cur[n][1] for n in inc) / len(inc)
-                old_p = cur[k]
-                others = [cur[o][1] for o in rnodes if o != k]
+                avg_y = sum(state.py[ni] for ni in inc) / len(inc)
+                old_y = state.py[ki]
+                others = [state.py[oi] for oi in ridx if oi != ki]
+                old_sub = state._subset_defects((ki,), state.inc[ki], state.inc_sets[ki])
                 for frac in (1.0, 0.75, 0.5, 0.25):
-                    ty = round((old_p[1] + (avg_y - old_p[1]) * frac) * 2.0) / 2.0
-                    if abs(ty - old_p[1]) < 0.25 or any(abs(ty - oy) < 2.0 - 1e-6 for oy in others):
+                    ty = round((old_y + (avg_y - old_y) * frac) * 2.0) / 2.0
+                    if abs(ty - old_y) < 0.25 or any(abs(ty - oy) < 2.0 - 1e-6 for oy in others):
                         continue
-                    cur[k] = (old_p[0], ty)
-                    ncr, nth = _layout_defects(cur, vis_edges, sizes, strict_clearance=0.72)
+                    ncr, nth, _nlen, d_cr, d_th, old_edges, oy_saved = state.try_move_y(ki, ty, track_len=False, old_sub=old_sub)
                     if nth <= bth and ncr <= bcr:
-                        old_p = cur[k]
+                        state.commit_move(d_cr, d_th, 0.0, track_len=False)
+                        old_y = ty
                         bcr, bth = ncr, nth
                         break
-                    cur[k] = old_p
-    return cur, (bcr, bth)
+                    state.revert_move_y(ki, oy_saved, old_edges)
+    return state.to_pos(), (bcr, bth)
 
 
 def compute_chapter_layout(chapter: dict[str, Any]) -> dict[str, tuple[float, float]]:
@@ -2587,16 +3003,37 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Generate FTB Quests chapters and EN/IT lang from quests/content + quests/codex.")
     ap.add_argument("--content-only", action="store_true", help="rebuild quests/content/age_01..16.json from Python templates and exit")
     ap.add_argument("--rebuild-content", action="store_true", help="overwrite quests/content/age_01..16.json from Python templates before emitting")
+    ap.add_argument("--force-overwrite-content", action="store_true", help="confirm overwriting existing quests/content/age_01..16.json (required with --content-only / --rebuild-content)")
     ap.add_argument("--ages-json", type=Path, default=None, help="override config/oalgocraft/ages.json for validation")
     ap.add_argument("--item-ages", type=Path, default=None, help="override item_ages.tsv(.xz) for validation and codex gating")
     ap.add_argument("--strict-warnings", action="store_true", help="treat quest content warnings as errors")
     args = ap.parse_args(argv)
 
+    existing_content = [CONTENT / f"age_{age:02d}.json" for age in range(1, 17)]
+    if (args.content_only or args.rebuild_content) and any(p.is_file() for p in existing_content) and not args.force_overwrite_content:
+        committed = sum(
+            len(json.loads(p.read_text(encoding="utf-8")).get("quests", []))
+            for p in existing_content if p.is_file()
+        )
+        gear_spec = json.loads(GEAR_SPEC.read_text(encoding="utf-8"))
+        configured_dimensions = json.loads(AGES_CONFIG.read_text(encoding="utf-8")).get("dimensions", {})
+        templated = sum(
+            len(quest_templates(age, gear_spec=gear_spec, configured_dimensions=configured_dimensions))
+            for age in range(1, 17)
+        )
+        print(
+            f"Refusing to overwrite existing quests/content/age_01..16.json ({committed} committed quests vs "
+            f"{templated} template quests). quests/content/ is the editable source of truth; pass "
+            "--force-overwrite-content if you really intend to replace it.",
+            file=sys.stderr,
+        )
+        return 2
+
     if args.content_only:
         source_content()
         print("Generated 16 readable age quest source files.")
         return 0
-    if args.rebuild_content or not all((CONTENT / f"age_{age:02d}.json").is_file() for age in range(1, 17)):
+    if args.rebuild_content or not all(p.is_file() for p in existing_content):
         source_content()
     chapters = [json.loads((CONTENT / f"age_{age:02d}.json").read_text(encoding="utf-8")) for age in range(1, 17)]
     try:
