@@ -228,6 +228,8 @@ NAMESPACE_AGE = {
     "celestech": 12,
     # 2026-12-30: v1.0.54 LatexCraft v2.0 (all 103 items + latex_dimension, Age 9 Electrical era)
     "latexcraft": 9,
+    # 2026-12-30: coal burner for Create (port/mods-src/create-low-heated)
+    "createlowheated": 8,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.

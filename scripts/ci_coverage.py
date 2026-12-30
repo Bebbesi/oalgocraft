@@ -777,6 +777,7 @@ RULES = [
     ("*.jexl", check_text),
     ("*.etag", check_text),
     ("*/README", check_text),
+    ("*/LICENSE", check_text),
     ("*.gitignore", check_text),
     (".gitattributes", check_text),
     ("*/CODEOWNERS", check_text),

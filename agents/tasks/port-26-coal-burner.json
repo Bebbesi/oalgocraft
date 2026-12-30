@@ -9,6 +9,7 @@
   "touches": [
     ".github/workflows/ci.yml",
     "scripts/ci_coverage.py",
+    "scripts/gen_ages.py",
     "config/oalgocraft/ages.json"
   ],
   "notes": "Tested in game: filling and lighting by hand, filling with a hopper, going out when the fuel ends, heated mixing (brass) and boiler heat. Not tested: Mechanical Arm and funnels. The new jar has to be added to the pack and the server with a release."
