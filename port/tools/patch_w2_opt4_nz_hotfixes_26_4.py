@@ -94,6 +94,7 @@ worldgen biome/template-pool/structure-NBT datapacks:
        and cachedSuggestion on BzServerGoingToStopEvent.
      - FishingHookMixin.bumblezone$showSplashInSugarWater: retarget @ModifyReceiver to
        FluidState.is(Object)Z with Fluids.WATER and BzFluids.SUGAR_WATER_FLUID.
+       The handler calls FluidState.is(Object)Z as well: is(Fluid)Z does not exist in MC 26.4.
  18. Tinkers-Suite-26.4.jar
      - NoMilkEffectMixin, LootCountMixin, LootChanceMixin (+ ModifierLootingHandler):
        convert @Redirect handlers to MixinExtras @WrapOperation.
@@ -2430,7 +2431,15 @@ public final class W2Opt4NzPatcher {
     private static boolean patchBumblezoneFishingHookMixin(ClassNode cn) {
         MethodNode mn = findMethod(cn, "bumblezone$showSplashInSugarWater", null);
         if ("(Lnet/minecraft/world/level/material/FluidState;Ljava/lang/Object;)Lnet/minecraft/world/level/material/FluidState;".equals(mn.desc)) {
-            return false;
+            // An earlier run of this script called FluidState.is(Fluid), which MC 26.4 does not have: every fish crashed the game.
+            boolean repaired = false;
+            for (AbstractInsnNode insn : mn.instructions) {
+                if (insn instanceof MethodInsnNode call && call.name.equals("is") && call.desc.equals("(Lnet/minecraft/world/level/material/Fluid;)Z")) {
+                    call.desc = "(Ljava/lang/Object;)Z";
+                    repaired = true;
+                }
+            }
+            return repaired;
         }
         // Retarget @ModifyReceiver at target
         boolean retargeted = false;
@@ -2469,7 +2478,7 @@ public final class W2Opt4NzPatcher {
         mn.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "com/telepathicgrunt/the_bumblezone/modinit/BzFluids", "SUGAR_WATER_FLUID", "Lcom/teamresourceful/resourcefullib/common/registry/RegistryEntry;"));
         mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "com/teamresourceful/resourcefullib/common/registry/RegistryEntry", "get", "()Ljava/lang/Object;", true));
         mn.instructions.add(new TypeInsnNode(Opcodes.CHECKCAST, "net/minecraft/world/level/material/Fluid"));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/material/FluidState", "is", "(Lnet/minecraft/world/level/material/Fluid;)Z", false));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/material/FluidState", "is", "(Ljava/lang/Object;)Z", false));
         mn.instructions.add(new JumpInsnNode(Opcodes.IFEQ, lRetOrig));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, "net/minecraft/world/level/material/Fluids", "WATER", "Lnet/minecraft/world/level/material/FlowingFluid;"));
         mn.instructions.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "net/minecraft/world/level/material/FlowingFluid", "defaultFluidState", "()Lnet/minecraft/world/level/material/FluidState;", false));
