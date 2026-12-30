@@ -27,7 +27,7 @@ FrameNodes, zero COMPUTE_FRAMES, verified with CheckClassAdapter + BasicVerifier
       (empty-hand / hotbar slot-switch race) to `LOGGER.debug(...)`.
 
   HOT-PATH PERFORMANCE & THREAD-SAFETY FIXES:
-    - `tacz-neoforge-26.4-1.2.0-hotfix2.jar`:
+    - `TaCZ-Suite-26.4.jar`:
       * `SyncedEntityData#hasSyncedDataKey`: CHM `get()` fast-path before capturing lambda.
       * `ObjectAnimationRunner#transition`: replace `stream().filter().findAny()` in nested
         channel loop with zero-alloc `oalgo$findMatchingChannel(List, ObjectAnimationChannel)`.
@@ -122,7 +122,7 @@ from jar_tools import (
 )
 
 ALL_SLICE_JARS: tuple[str, ...] = (
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+    "TaCZ-Suite-26.4.jar",
     "jegn-1.8.5+neoforge26.4.jar",
     "ntgl-26.4-3.1.8.jar",
     "pointblank-neoforge-26.4-2.2.0.jar",
@@ -151,8 +151,8 @@ ALL_SLICE_JARS: tuple[str, ...] = (
 
 # (jar_name, class_entry, patch_key)
 PHASE2_TARGETS: tuple[tuple[str, str, str], ...] = (
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/entity/sync/core/SyncedEntityData.class", "tacz_synced"),
-    ("tacz-neoforge-26.4-1.2.0-hotfix2.jar", "com/tacz/guns/api/client/animation/ObjectAnimationRunner.class", "tacz_anim"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/entity/sync/core/SyncedEntityData.class", "tacz_synced"),
+    ("TaCZ-Suite-26.4.jar", "com/tacz/guns/api/client/animation/ObjectAnimationRunner.class", "tacz_anim"),
     ("jegn-1.8.5+neoforge26.4.jar", "ttv/migami/jeg/item/AnimatedGunItem.class", "jeg_anim_gun"),
     ("jegn-1.8.5+neoforge26.4.jar", "ttv/migami/jeg/vehicle/entity/base/VehicleEntity.class", "jeg_vehicle"),
     ("jegn-1.8.5+neoforge26.4.jar", "ttv/migami/jeg/block/entity/MagazineLoaderBlockEntity.class", "jeg_mag"),

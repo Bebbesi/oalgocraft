@@ -17,7 +17,7 @@ generally in AE2-Suite's JEIPlugin):
      Replace IntList.of() (immutable empty list) with new IntArrayList().
      Preserves #14 CompatSodiumFluidRendererMixin and mixinsquared nested jar.
 
-3. tacz-neoforge-26.4-1.2.0-hotfix2.jar [N13a x2]:
+3. TaCZ-Suite-26.4.jar [N13a x2]:
    - com/tacz/guns/compat/jei/category/{AmmoQuery,AttachmentQuery,GunAmmoQuery,
      GunAttachmentQuery,GunSmithTable}Category.<init>:
      Route IGuiHelper.createDrawableIngredient(type, obj) through a private static
@@ -76,7 +76,7 @@ from jar_tools import find_asm_paths as find_asm_jars, is_signature_entry
 
 MARIESLIB_JAR = "marieslib-0.1.2-beta.3.jar"
 SUPPLEMENTARIES_JAR = "supplementaries-26.1.2-4.0.3-neoforge.jar"
-TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TACZ_JAR = "TaCZ-Suite-26.4.jar"
 JER_JAR = "JustEnoughResources-NeoForge-26.4-1.10.1.local.jar"
 AE2_JAR = "AE2-Suite-26.4.jar"
 HERBALBREWS_JAR = "letsdo-herbalbrews-neoforge-26.4-1.1.4.jar"
@@ -138,7 +138,7 @@ import org.objectweb.asm.util.CheckClassAdapter;
 public final class SwarmRun8JeiPatcher {
     private static final String MARIESLIB_JAR = "marieslib-0.1.2-beta.3.jar";
     private static final String SUPPLEMENTARIES_JAR = "supplementaries-26.1.2-4.0.3-neoforge.jar";
-    private static final String TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar";
+    private static final String TACZ_JAR = "TaCZ-Suite-26.4.jar";
     private static final String JER_JAR = "JustEnoughResources-NeoForge-26.4-1.10.1.local.jar";
     private static final String AE2_JAR = "AE2-Suite-26.4.jar";
     private static final String HERBALBREWS_JAR = "letsdo-herbalbrews-neoforge-26.4-1.1.4.jar";

@@ -12,7 +12,7 @@ Targets (all already in merged-suites-v4/ or missing-mods-staged/; zero modlist 
   --target goety    (goety-3.2.3.jar):                     7 caller classes (7 sites)
   --target titanium (Titanium-Suite-26.4.jar):            14 caller classes (27 sites)
   --target tinkers  (Tinkers-Suite-26.4.jar):             10 caller classes (14 sites)
-  --target oritech  (oritech-2.0.0-exp18.jar):            11 caller classes (26 sites) + OritechEnergyItem#getStoredEnergy
+  --target oritech  (Oritech-Suite-26.4.jar):            11 caller classes (26 sites) + OritechEnergyItem#getStoredEnergy
   --target mekanism (Mekanism-Suite-26.4.jar):            32 caller classes (43 sites, incl. CuriosHelper INDY)
   --target bg2      (buildinggadgets2-26.4.0.1.jar):       2 caller classes (9 sites)
   --target qol      (QoL-Bundle-26.4.jar):                 3 caller classes (7 sites)

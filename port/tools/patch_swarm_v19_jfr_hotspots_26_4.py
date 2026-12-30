@@ -9,7 +9,7 @@ across 7 MC 26.4 JARs:
      and getShipHeightmapHitAboveWorldHeight when the level's VsiShipWorld has
      no loaded ships (eliminating ~15%+ client Render thread weather raycast CPU
      on worlds with zero ships while preserving 100% behavior when ships exist).
-2. tacz-neoforge-26.4-1.2.0-hotfix2.jar:
+2. TaCZ-Suite-26.4.jar:
    - com/tacz/guns/compat/sable/BulletRayTraceContext:
      Add OALGO_ACTIVE_FILTERS AtomicInteger counter maintained around trace()
      and short-circuit ignores(BlockState) / ignores(BlockGetter, BlockPos)
@@ -1187,7 +1187,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description="v1.0.19 JFR hotspot & PauseScreen UI patcher (MC 26.4)")
     ap.add_argument("--asm-dir", type=pathlib.Path, required=True, help="Directory containing OW2 ASM 9.x jars")
     ap.add_argument("--vs2-jar", type=pathlib.Path, help="Path to VS2-Suite-26.4.jar")
-    ap.add_argument("--tacz-jar", type=pathlib.Path, help="Path to tacz-neoforge-26.4-1.2.0-hotfix2.jar")
+    ap.add_argument("--tacz-jar", type=pathlib.Path, help="Path to TaCZ-Suite-26.4.jar")
     ap.add_argument("--jei-jar", type=pathlib.Path, help="Path to JEI-Suite-26.4.jar")
     ap.add_argument("--iv-jar", type=pathlib.Path, help="Path to Immersive-Vehicles-26.4-24.0.0.jar")
     ap.add_argument("--opac-jar", type=pathlib.Path, help="Path to open-parties-and-claims-neoforge-26.4-0.34.1.jar")

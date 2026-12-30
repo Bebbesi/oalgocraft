@@ -5,7 +5,7 @@ v23 Wave 1 Deep Java & Modpack Performance Optimization patcher (MC 26.4).
 Eliminates three concrete server-tick CPU and allocation hotspots identified in
 Superflat Tech Lab JFR profiles (`profile_20261223_204141` & `profile_20261223_210717`):
 
-1. `--target productivebees` (`productivebees-26.4-13.13.0.jar`, preserves #352/#372/v21):
+1. `--target productivebees` (`ProductiveBees-Suite-26.4.jar`, preserves #352/#372/v21):
    - Hotspot: `cy.jdkdigital.productivebees.util.BeeHelper.itemCacheKey(ItemStack)`
      caused 53.5% of all Server-thread allocation events (1,629 MiB/60s in run 210717;
      21,202 MiB/60s in run 204141) and 2.0% of total Server-thread CPU from a single
@@ -51,7 +51,7 @@ from pathlib import Path
 from jar_tools import find_asm_jars, find_java_tools
 
 TARGETS = {
-    "productivebees": "productivebees-26.4-13.13.0.jar",
+    "productivebees": "ProductiveBees-Suite-26.4.jar",
     "titanium": "Titanium-Suite-26.4.jar",
     "powah": "Powah-26.4.0-alpha.jar",
 }

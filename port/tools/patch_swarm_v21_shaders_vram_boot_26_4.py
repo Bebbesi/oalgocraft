@@ -17,7 +17,7 @@ Sub-targets (auto-detected by JAR contents or explicit --target):
        entry (which duplicated all 3,117 modded particle PNGs into a 4096x4096 =
        64 MB VRAM `fallingleaves:leaves-atlas`), keeping `falling_leaf` (the 18
        actual leaf/snow sprites -> ~128x128 = 0.06 MB VRAM, -64 MB VRAM).
-3. oritech-2.0.0-exp18.jar (--target oritech):
+3. Oritech-Suite-26.4.jar (--target oritech):
    - rearth/oritech/client/init/ModRenderers.class:
      * `registerRenderers(RegisterEvent)`: guards the unconditional
        `Oritech.LOGGER.info("Registered Entities Renderers for oritech")` behind

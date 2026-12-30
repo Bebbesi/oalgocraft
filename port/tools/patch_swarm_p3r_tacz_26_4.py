@@ -527,7 +527,7 @@ def process_jar(jar_path: Path, apply: bool) -> int:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("jar", type=Path, help="Path to tacz-neoforge-26.4-1.2.0-hotfix2.jar")
+    ap.add_argument("jar", type=Path, help="Path to TaCZ-Suite-26.4.jar")
     mode = ap.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true", help="Exit 0 if already patched, 1 if patches needed")
     mode.add_argument("--apply", action="store_true", help="Apply patches atomically")

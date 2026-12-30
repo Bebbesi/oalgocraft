@@ -91,7 +91,7 @@ EXPECTED_LOADER = "javafml"
 DROP_MOD_ENTRIES: frozenset[tuple[str, str]] = frozenset({
     # Sets "structures": [], completely disabling vanilla Pillager Outposts.
     ("cr_aero_structures", "data/minecraft/worldgen/structure_set/pillager_outposts.json"),
-    # Missing items / non-existent tags in oritech-2.0.0-exp18.jar.
+    # Missing items / non-existent tags in Oritech-Suite-26.4.jar.
     ("createoritechcompat", "data/createoritechcompat/recipe/crushing/biomass.json"),
     ("createoritechcompat", "data/createoritechcompat/recipe/crushing/uranium_crystal.json"),
     ("createoritechcompat", "data/createoritechcompat/recipe/mixing/biosteel_ingot.json"),

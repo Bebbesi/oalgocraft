@@ -97,9 +97,9 @@ EXCLUDED_K30_MODS: frozenset[str] = frozenset(
 # Standalone parent JARs replaced by renamed fused K30 suites in the combined pool.
 REPLACED_PARENT_JARS: frozenset[str] = frozenset(
     {
-        "oritech-2.0.0-exp18.jar",
-        "productivebees-26.4-13.13.0.jar",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "Oritech-Suite-26.4.jar",
+        "ProductiveBees-Suite-26.4.jar",
+        "TaCZ-Suite-26.4.jar",
     }
 )
 
@@ -311,7 +311,7 @@ K30_SUITE_SPECS: tuple[K30SuiteSpec, ...] = (
     K30SuiteSpec(
         output="Oritech-Suite-26.4.jar",
         side="shared",
-        parent="oritech-2.0.0-exp18.jar",
+        parent="Oritech-Suite-26.4.jar",
         additions=(("audited", "oritechthings-26.4-0.1.9.jar"),),
         expected_k30_mods=("oritechthings",),
     ),
@@ -328,7 +328,7 @@ K30_SUITE_SPECS: tuple[K30SuiteSpec, ...] = (
     K30SuiteSpec(
         output="ProductiveBees-Suite-26.4.jar",
         side="shared",
-        parent="productivebees-26.4-13.13.0.jar",
+        parent="ProductiveBees-Suite-26.4.jar",
         additions=(("audited", "modularbees-26.4-3.4-neoforge.jar"),),
         expected_k30_mods=("modularbees",),
     ),
@@ -367,7 +367,7 @@ K30_SUITE_SPECS: tuple[K30SuiteSpec, ...] = (
     K30SuiteSpec(
         output="TaCZ-Suite-26.4.jar",
         side="shared",
-        parent="tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        parent="TaCZ-Suite-26.4.jar",
         additions=(
             ("audited", "taczaddon-1.2.0-neoforge-26.4.jar"),
             ("audited", "curios_for_ammo_box-26.4-1.2.3.jar"),

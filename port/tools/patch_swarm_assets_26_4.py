@@ -67,7 +67,7 @@ Resource, JSON, PNG & JiJ packaging fixes:
        head_recipe page to occultism:crafting/silver_pickaxe, and remove orphan
        datura/pages/crafting.json referencing removed occultism:crafting/datura_seeds
        (3 Modonomicon missing-recipe WARNs).
-  8. productivebees-26.4-13.13.0.jar:
+  8. ProductiveBees-Suite-26.4.jar:
      - Rename fluid.name -> fluid.fluid across all 15
        data/productivebees/recipe/tconstruct/*.json files (15 Mantle WARNs).
   9. almanac-neoforge-26.4-1.26.11.1.jar & journeymap-neoforge-26.4-6.0.12.jar:
@@ -124,7 +124,7 @@ TARGET_JARS = (
     "environmental-26.4-5.1.0.jar",
     "upgrade_aquatic-26.4-7.0.4.jar",
     "occultism-26.4-neoforge-1.272.1.jar",
-    "productivebees-26.4-13.13.0.jar",
+    "ProductiveBees-Suite-26.4.jar",
     "almanac-neoforge-26.4-1.26.11.1.jar",
     "journeymap-neoforge-26.4-6.0.12.jar",
     "goety-3.2.3.jar",
@@ -1241,7 +1241,7 @@ def patch_resources(jars: list[Path]) -> int:
                             changed = True
                             continue
 
-                    elif fname == "productivebees-26.4-13.13.0.jar":
+                    elif fname == "ProductiveBees-Suite-26.4.jar":
                         if name.startswith("data/productivebees/recipe/tconstruct/") and name.endswith(".json"):
                             obj = json.loads(data.decode("utf-8-sig"))
                             fluid = obj.get("fluid")
@@ -1423,7 +1423,7 @@ def check_resources(jars: list[Path]) -> int:
                     print(f"ORPHAN_BOOK_PAGE: {fname} :: {OCCULTISM_DATURA_PAGE}")
                     issues += 1
 
-            elif fname == "productivebees-26.4-13.13.0.jar":
+            elif fname == "ProductiveBees-Suite-26.4.jar":
                 for n in sorted(names):
                     if n.startswith("data/productivebees/recipe/tconstruct/") and n.endswith(".json"):
                         obj = json.loads(zf.read(n))

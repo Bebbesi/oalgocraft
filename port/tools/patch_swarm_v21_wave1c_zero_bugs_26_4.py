@@ -16,7 +16,7 @@ composing cleanly on top of all prior patchers (`#301`, `#304`, `#313`, `#314`, 
      (`init` & `getRareBiomeInfoForQuad`) with safe fallback to `.getDefault()` and initializes
      `biomeSize = 75.0d` / `seperationDistance = 300.0d` in `<clinit>` so DH worldgen threads
      cannot divide by zero or throw `Cannot get config value before config is loaded`.
-3. `merged-suites-v4/productivebees-26.4-13.13.0.jar` (1 class):
+3. `merged-suites-v4/ProductiveBees-Suite-26.4.jar` (1 class):
    - P1 MC 26.4 BlockState NBT bug: updates
      `cy/jdkdigital/productivebees/common/recipe/BlockConversionRecipe#readBlockState(CompoundTag)`
      to read MC 26.4 `"id"`/`"properties"` first and fall back to legacy `"Name"`/`"Properties"`
@@ -95,7 +95,7 @@ JAR_SPECS: dict[str, tuple[str, list[tuple[str, str]], list[str]]] = {
         [],
     ),
     "productive_bees": (
-        "merged-suites-v4/productivebees-26.4-13.13.0.jar",
+        "merged-suites-v4/ProductiveBees-Suite-26.4.jar",
         [("PB_READ_BLOCKSTATE", "cy/jdkdigital/productivebees/common/recipe/BlockConversionRecipe")],
         [],
     ),

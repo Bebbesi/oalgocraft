@@ -16,10 +16,10 @@ Covers all 20 exclusive Slice 2 tech JARs:
   11. McJty-Suite-26.4.jar
   12. Mekanism-Suite-26.4.jar
   13. Mystical-Suite-26.4.jar
-  14. oritech-2.0.0-exp18.jar
+  14. Oritech-Suite-26.4.jar
   15. pneumaticcraft-repressurized-8.2.25+mc26.4.jar
   16. Powah-26.4.0-alpha.jar
-  17. productivebees-26.4-13.13.0.jar
+  17. ProductiveBees-Suite-26.4.jar
   18. Re-Avaritia-neoforge-26.4-1.4.4-release.jar
   19. SuperMartijn642-Suite-26.4.jar
   20. Titanium-Suite-26.4.jar
@@ -121,10 +121,10 @@ TARGET_JARS = (
     "McJty-Suite-26.4.jar",
     "Mekanism-Suite-26.4.jar",
     "Mystical-Suite-26.4.jar",
-    "oritech-2.0.0-exp18.jar",
+    "Oritech-Suite-26.4.jar",
     "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
     "Powah-26.4.0-alpha.jar",
-    "productivebees-26.4-13.13.0.jar",
+    "ProductiveBees-Suite-26.4.jar",
     "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
     "SuperMartijn642-Suite-26.4.jar",
     "Titanium-Suite-26.4.jar",
