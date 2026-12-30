@@ -275,12 +275,23 @@ NON_CONNECTING_BLOCKS = {
     "latexcraft:leviathan_altar",
     "latexcraft:latex_vat",
     "latexcraft:latex_tank_small",
+    "latexcraft:latex_tank_medium",
+    "latexcraft:latex_tank_large",
+    "latexcraft:latex_tank_giant",
     "latexcraft:latex_bulb_plant",
     "latexcraft:rubber_fern",
     "latexcraft:black_latex_mushroom",
     "latexcraft:goo_reed",
     "latexcraft:obsidian_latex_crystal",
     "latexcraft:containment_spire_cap",
+    "latexcraft:rubber_bush",
+    "latexcraft:glowing_resin_bush",
+    "latexcraft:hanging_goo_tendril",
+    "latexcraft:metallic_fern",
+    "latexcraft:glossy_tall_grass",
+    "latexcraft:resin_lotus",
+    "latexcraft:rose_crystal_spire",
+    "latexcraft:rubber_boulder",
     "latexcraft:black_liquid_latex_block",
     "latexcraft:white_liquid_latex_block",
     "latexcraft:liquid_goo_block",
@@ -413,9 +424,29 @@ class StructureBuilder:
                         self.set(x, y, z, "minecraft:air")
 
     def pillar(self, x: int, y0: int, y1: int, z: int, block_id: str = "latexcraft:industrial_steel_pillar") -> None:
-        props = {"axis": "y"} if block_id in ("latexcraft:industrial_steel_pillar", "latexcraft:latex_tree_log") else None
+        props = (
+            {"axis": "y"}
+            if block_id in (
+                "latexcraft:industrial_steel_pillar",
+                "latexcraft:latex_tree_log",
+                "latexcraft:chrome_latex_log",
+                "latexcraft:crimson_resin_log",
+                "latexcraft:giant_latex_mushroom_stem",
+            )
+            else None
+        )
         for y in range(y0, y1 + 1):
             self.set(x, y, z, block_id, props)
+
+    def place_tendril(self, x: int, y_top: int, z: int, length: int = 2) -> None:
+        """Places a vertical hanging_goo_tendril curtain with tip=false above and tip=true at bottom."""
+        for i in range(length):
+            tip = "true" if i == length - 1 else "false"
+            self.set(x, y_top - i, z, "latexcraft:hanging_goo_tendril", {"tip": tip})
+
+    def place_leaves(self, x: int, y: int, z: int, leaves_id: str) -> None:
+        """Places persistent non-decaying Wave-1 canopy leaves."""
+        self.set(x, y, z, leaves_id, {"distance": "1", "persistent": "true", "waterlogged": "false"})
 
     def beam_x(self, x0: int, x1: int, y: int, z: int, block_id: str = "latexcraft:industrial_steel_pillar") -> None:
         props = {"axis": "x"} if block_id == "latexcraft:industrial_steel_pillar" else None
@@ -641,6 +672,41 @@ class StructureBuilder:
             elif bid in ("minecraft:spore_blossom", "minecraft:weeping_vines", "minecraft:weeping_vines_plant"):
                 above = self.get_id(x, y + 1, z)
                 assert above != "minecraft:air", f"[{self.name}] Floating ceiling flora '{bid}' at ({x},{y},{z})"
+            elif bid == "latexcraft:hanging_goo_tendril":
+                above = self.get_id(x, y + 1, z)
+                assert above != "minecraft:air", f"[{self.name}] Floating hanging_goo_tendril at ({x},{y},{z})"
+                below = self.get_id(x, y - 1, z) if y > 0 else "minecraft:air"
+                expected_tip = "false" if below == "latexcraft:hanging_goo_tendril" else "true"
+                assert props.get("tip") == expected_tip, (
+                    f"[{self.name}] hanging_goo_tendril at ({x},{y},{z}) has tip={props.get('tip')}, expected {expected_tip}"
+                )
+            elif bid == "latexcraft:resin_lotus":
+                below = self.get_id(x, y - 1, z) if y > 0 else "minecraft:air"
+                assert below in (
+                    "latexcraft:black_liquid_latex_block",
+                    "latexcraft:white_liquid_latex_block",
+                    "latexcraft:liquid_goo_block",
+                    "minecraft:water",
+                ), f"[{self.name}] resin_lotus at ({x},{y},{z}) must float on liquid (found {below})"
+            elif bid in ("latexcraft:chrome_latex_leaves", "latexcraft:crimson_resin_leaves"):
+                assert props.get("persistent") == "true", f"[{self.name}] Non-persistent leaves '{bid}' at ({x},{y},{z})"
+            elif bid in (
+                "latexcraft:rubber_bush",
+                "latexcraft:glowing_resin_bush",
+                "latexcraft:metallic_fern",
+                "latexcraft:glossy_tall_grass",
+            ):
+                below = self.get_id(x, y - 1, z) if y > 0 else "minecraft:air"
+                assert below in (
+                    "latexcraft:dim_rubber_grass",
+                    "latexcraft:glossy_obsidian_turf",
+                    "latexcraft:latex_basin_mud",
+                    "latexcraft:rubber_waste_rock",
+                    "latexcraft:crimson_resin_stone",
+                    "latexcraft:vulcanized_basalt",
+                    "latexcraft:metallic_rubber_shale",
+                    "latexcraft:citadel_slate_block",
+                ), f"[{self.name}] Wave-1 plant '{bid}' at ({x},{y},{z}) on invalid soil '{below}'"
             elif bid in ("latexcraft:reinforced_prison_door", "latexcraft:padded_cell_door"):
                 if props["half"] == "lower":
                     up = self.grid.get((x, y + 1, z))
@@ -712,6 +778,8 @@ class StructureBuilder:
                 "latexcraft:black_latex_mushroom",
                 "latexcraft:goo_reed",
                 "latexcraft:obsidian_latex_crystal",
+                "latexcraft:rose_crystal_spire",
+                "latexcraft:rubber_boulder",
                 "latexcraft:leviathan_altar",
                 "minecraft:black_banner",
                 "minecraft:red_banner",
@@ -793,7 +861,9 @@ def build_latex_prison_fortress() -> StructureBuilder:
     s = StructureBuilder("latex_prison_fortress", 25, 17, 25)
     W = "latexcraft:reinforced_prison_wall"
     SL = "latexcraft:citadel_slate_block"
-    VC = "latexcraft:vulcanized_cobble"
+    VB = "latexcraft:vulcanized_basalt"
+    MS = "latexcraft:metallic_rubber_shale"
+    CS = "latexcraft:crimson_resin_stone"
     RS = "latexcraft:rubber_steel_block"
     CT = "latexcraft:caution_trim_block"
     PW = "latexcraft:padded_cell_wall"
@@ -806,8 +876,8 @@ def build_latex_prison_fortress() -> StructureBuilder:
     DG = "latexcraft:drain_grate"
     PI = "latexcraft:industrial_steel_pillar"
 
-    # 1. Deep 3-block solid fortress foundation skirt (y=0..2) — ZERO floating corners!
-    s.fill(0, 0, 0, 24, 1, 24, VC)
+    # 1. Deep 3-block solid vulcanized-basalt fortress foundation skirt (y=0..2) — ZERO floating corners!
+    s.fill(0, 0, 0, 24, 1, 24, VB)
     s.fill(0, 2, 0, 24, 2, 24, SL)
     # Recessed drainage sub-channels beneath main floor at y=2 (filled with liquid goo)
     for z in range(6, 19):
@@ -869,6 +939,7 @@ def build_latex_prison_fortress() -> StructureBuilder:
     s.set(13, 6, 1, GL)
     s.set(11, 7, 1, GL)
     s.set(12, 7, 1, CT)
+    s.set(12, 8, 1, CS)
     s.set(13, 7, 1, GL)
     s.place_light(10, 6, 0, "north")
     s.place_light(14, 6, 0, "north")
@@ -953,8 +1024,10 @@ def build_latex_prison_fortress() -> StructureBuilder:
     s.place_light(19, 7, 17, "down")
 
     # SOUTH GUARD ARMORY ALCOVE (x=8..16, z=19..22)
-    s.fill(8, 3, 19, 16, 3, 22, SL)
-    s.fill(8, 8, 19, 16, 8, 22, W)
+    s.fill(8, 3, 19, 16, 3, 22, MS)
+    s.fill(8, 8, 19, 16, 8, 22, MS)
+    s.set(12, 5, 23, CS)
+    s.set(12, 6, 23, CS)
     s.set(9, 4, 22, "latexcraft:vulcanizer", {"facing": "north", "lit": "true"})
     s.set(15, 4, 22, "latexcraft:vulcanizer", {"facing": "north", "lit": "false"})
     s.place_chest(11, 4, 22, "north", "latexcraft:chests/latex_prison_loot")
@@ -992,8 +1065,10 @@ def build_latex_prison_fortress() -> StructureBuilder:
         # Clear generous 4-block headroom above stairs (including y=8 stairwell opening)
         s.fill_air(8, y + 1, z, 8, min(y + 4, 12), z)
         s.fill_air(16, y + 1, z, 16, min(y + 4, 12), z)
-    # Upper Warden Gallery (south mezzanine y=9..12, z=20..22)
-    s.place_spawner(12, 9, 21, "latexcraft:latex_drone", spawn_count=1, max_nearby=4)
+    # Upper Warden Gallery (south mezzanine y=9..12, z=20..22) with metallic_rubber_shale wing walkways
+    s.fill(3, 8, 3, 6, 8, 21, MS)
+    s.fill(18, 8, 3, 21, 8, 21, MS)
+    s.place_spawner(12, 9, 21, "latexcraft:spire_sentinel", spawn_count=1, max_nearby=4)
     s.place_chest(4, 9, 21, "north", "latexcraft:chests/latex_prison_loot")
     s.place_chest(20, 9, 21, "north", "latexcraft:chests/latex_prison_loot")
     # Mezzanine lighting on ceiling (y=12, facing=down)
@@ -1014,7 +1089,8 @@ def build_latex_prison_fortress() -> StructureBuilder:
 def build_latex_cult_outpost() -> StructureBuilder:
     s = StructureBuilder("latex_cult_outpost", 17, 16, 17)
     SL = "latexcraft:citadel_slate_block"
-    VC = "latexcraft:vulcanized_cobble"
+    VB = "latexcraft:vulcanized_basalt"
+    CS = "latexcraft:crimson_resin_stone"
     PF = "latexcraft:vulcanized_portal_frame"
     W = "latexcraft:reinforced_prison_wall"
     CT = "latexcraft:caution_trim_block"
@@ -1026,18 +1102,20 @@ def build_latex_cult_outpost() -> StructureBuilder:
     CR = "latexcraft:crimson_latex_block"
     PB = "minecraft:polished_blackstone_bricks"
 
-    # 1. Deep 3-block solid foundation (y=0..2)
-    s.fill(0, 0, 0, 16, 1, 16, VC)
+    # 1. Deep 3-block solid vulcanized-basalt foundation (y=0..2)
+    s.fill(0, 0, 0, 16, 1, 16, VB)
     s.fill(1, 2, 1, 15, 2, 15, SL)
-    # Border ring at y=2
+    # Border ring at y=2 with glowing crimson_resin_stone ceremonial approach
     s.fill(0, 2, 0, 16, 2, 0, OB)
+    s.fill(4, 2, 0, 12, 2, 0, CS)
     s.fill(0, 2, 16, 16, 2, 16, OB)
     s.fill(0, 2, 0, 0, 2, 16, OB)
     s.fill(16, 2, 0, 16, 2, 16, OB)
 
-    # Recessed liquid goo pit at y=2 under central basin
+    # Recessed liquid goo pit at y=2 under central basin + cultist & abyssal_goo_hound spawners
     s.fill(6, 2, 6, 10, 2, 10, "latexcraft:liquid_goo_block", {"level": "0"})
     s.place_spawner(8, 2, 8, "latexcraft:latex_cultist", spawn_count=2, max_nearby=5)
+    s.place_spawner(8, 2, 4, "latexcraft:abyssal_goo_hound", spawn_count=1, max_nearby=4)
 
     # 2. Sanctum floor (y=3) & main hall walls (x=2..14, z=2..14, y=3..10)
     s.hollow_box(2, 3, 2, 14, 10, 14, wall=PB, floor=SL, ceiling=SL, fill_interior_air=True)
@@ -1075,10 +1153,11 @@ def build_latex_cult_outpost() -> StructureBuilder:
     s.set(8, 7, 2, CR)
     s.place_light(6, 6, 0, "north")
     s.place_light(10, 6, 0, "north")
-    # Front twin obelisk pylons
+    # Front twin obelisk pylons crowned with luminous rose_crystal_spire
     for ox in (4, 12):
         s.fill(ox, 3, 0, ox, 6, 0, OB)
-        s.set(ox, 7, 0, "latexcraft:obsidian_latex_crystal")
+        s.set(ox, 5, 0, CS)
+        s.set(ox, 7, 0, "latexcraft:rose_crystal_spire")
 
     # 4. Stepped Pyramid Spire Roof (y=10..15) — 1-block inward overlap per tier for 0 diagonal sky-slits!
     for layer in range(5):
@@ -1097,13 +1176,16 @@ def build_latex_cult_outpost() -> StructureBuilder:
     s.set(8, 15, 8, "latexcraft:containment_spire_cap")
 
     # 5. Ritual Interior (y=3..9)
-    # Central sunken drain grate basin
+    # Central sunken drain grate basin + front hound threshold grate
     for z in range(6, 11):
         for x in range(6, 11):
             s.set(x, 3, z, DG, {"waterlogged": "false"})
+    s.set(8, 3, 4, DG, {"waterlogged": "false"})
     s.set(8, 3, 8, PF)
-    # South elevated cult dais (z=11..13)
+    # South elevated cult dais (z=11..13) with glowing crimson_resin_stone altar inlays
     s.fill(5, 4, 11, 11, 4, 13, OB)
+    for dx in (5, 6, 10, 11):
+        s.set(dx, 4, 11, CS)
     s.set(7, 4, 11, "minecraft:polished_blackstone_brick_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
     s.set(8, 4, 11, "minecraft:polished_blackstone_brick_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
     s.set(9, 4, 11, "minecraft:polished_blackstone_brick_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
@@ -1124,11 +1206,13 @@ def build_latex_cult_outpost() -> StructureBuilder:
     s.place_chest(4, 4, 8, "east", "latexcraft:chests/latex_cult_loot")
     s.place_chest(12, 4, 8, "west", "latexcraft:chests/latex_cult_loot")
 
-    # Hanging soul lanterns on iron_chain anchored cleanly to overlapped spire vault at y=12
+    # Hanging soul lanterns + bioluminescent hanging_goo_tendril strands in sanctum corners
     for lx, lz in ((5, 5), (11, 5), (5, 11), (11, 11)):
         for cy in range(9, 12):
             s.set(lx, cy, lz, "minecraft:iron_chain", {"axis": "y", "waterlogged": "false"})
         s.set(lx, 8, lz, "minecraft:soul_lantern", {"hanging": "true", "waterlogged": "false"})
+    for tx, tz in ((3, 3), (13, 3), (3, 13), (13, 13)):
+        s.place_tendril(tx, 9, tz, 2)
     # Interior wall light strips (strictly wall-backed!)
     s.place_light(3, 6, 4, "east")
     s.place_light(13, 6, 4, "west")
@@ -1146,7 +1230,9 @@ def build_leviathan_citadel() -> StructureBuilder:
     s = StructureBuilder("leviathan_citadel", 31, 22, 31)
     W = "latexcraft:reinforced_prison_wall"
     SL = "latexcraft:citadel_slate_block"
-    VC = "latexcraft:vulcanized_cobble"
+    VB = "latexcraft:vulcanized_basalt"
+    MS = "latexcraft:metallic_rubber_shale"
+    CS = "latexcraft:crimson_resin_stone"
     RS = "latexcraft:rubber_steel_block"
     PF = "latexcraft:vulcanized_portal_frame"
     CT = "latexcraft:caution_trim_block"
@@ -1160,9 +1246,10 @@ def build_leviathan_citadel() -> StructureBuilder:
     OB = "minecraft:obsidian"
     CR = "latexcraft:crimson_latex_block"
     CX = "latexcraft:obsidian_latex_crystal"
+    RC = "latexcraft:rose_crystal_spire"
 
-    # 1. Monumental 3-block deep fortress plinth (y=0..2)
-    s.fill(0, 0, 0, 30, 1, 30, VC)
+    # 1. Monumental 3-block deep vulcanized-basalt fortress plinth (y=0..2)
+    s.fill(0, 0, 0, 30, 1, 30, VB)
     s.fill(0, 2, 0, 30, 2, 30, SL)
 
     # Sub-floor liquid latex moat ring at y=2 (radius 10..11)
@@ -1217,12 +1304,12 @@ def build_leviathan_citadel() -> StructureBuilder:
     s.fill(11, 3, 0, 19, 12, 2, PF)
     s.fill_air(13, 4, 0, 17, 9, 2)
     s.fill(13, 3, 0, 17, 3, 2, CT)
-    s.set(15, 10, 1, CR)
-    s.set(15, 11, 1, CX)
+    s.set(15, 10, 1, CS)
+    s.set(15, 11, 1, RC)
     s.place_light(12, 8, 0, "north")
     s.place_light(18, 8, 0, "north")
 
-    # 4. Boss Arena Floor Pattern (y=3)
+    # 4. Boss Arena Floor Pattern (y=3) with metallic_rubber_shale battle ring
     for z in range(2, 29):
         for x in range(2, 29):
             dist = math.hypot(x - 15, z - 15)
@@ -1230,10 +1317,12 @@ def build_leviathan_citadel() -> StructureBuilder:
                 s.set(x, 3, z, DG, {"waterlogged": "false"})
             elif dist < 5.0:
                 s.set(x, 3, z, LT)
+            elif 5.0 <= dist < 8.2:
+                s.set(x, 3, z, MS if (x + z) % 2 == 0 else SL)
             elif 8.2 <= dist < 9.2:
                 s.set(x, 3, z, CT)
 
-    # Raised Central Leviathan Altar Dais (x=13..17, z=13..17, y=4)
+    # Raised Central Leviathan Altar Dais (x=13..17, z=13..17, y=4) with crimson_resin_stone & rose_crystal_spire
     s.fill(13, 4, 13, 17, 4, 17, OB)
     for dx in (-2, -1, 0, 1, 2):
         s.set(15 + dx, 4, 12, "minecraft:polished_blackstone_brick_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
@@ -1243,8 +1332,8 @@ def build_leviathan_citadel() -> StructureBuilder:
         s.set(18, 4, 15 + dz, "minecraft:polished_blackstone_brick_stairs", {"facing": "west", "half": "bottom", "shape": "straight", "waterlogged": "false"})
     s.set(15, 5, 15, "latexcraft:leviathan_altar", {"activated": "false"})
     for px, pz in ((13, 13), (17, 13), (13, 17), (17, 17)):
-        s.set(px, 5, pz, PF)
-        s.set(px, 6, pz, CX)
+        s.set(px, 5, pz, CS)
+        s.set(px, 6, pz, RC)
     for lx, lz in ((15, 13), (15, 17), (13, 15), (17, 15)):
         s.place_light(lx, 5, lz, "up")
 
@@ -1281,12 +1370,24 @@ def build_leviathan_citadel() -> StructureBuilder:
             s.set(27, y - 1, z, "minecraft:polished_deepslate_stairs", {"facing": "north", "half": "top", "shape": "straight", "waterlogged": "false"})
         s.fill_air(3, y + 1, z, 3, y + 4, z)
         s.fill_air(27, y + 1, z, 27, y + 4, z)
-    # 4 Citadel Treasure Chests on solid slate gallery pads along N/S galleries (clear of stairs & windows!)
+    # 4 Citadel Treasure Chests + 4 Pre-Assembled Cylindrical Small Tanks + 2 Elite Gallery Spawners
     for cx_pad, cz_pad, facing in ((8, 2, "south"), (22, 2, "south"), (8, 28, "north"), (22, 28, "north")):
         s.set(cx_pad, 9, cz_pad, SL)
         s.place_chest(cx_pad, 10, cz_pad, facing, "latexcraft:chests/leviathan_citadel_loot")
+    for tx, tz, tfacing, tliq in (
+        (6, 2, "south", "black_latex"),
+        (24, 2, "south", "white_latex"),
+        (6, 28, "north", "goo"),
+        (24, 28, "north", "black_latex"),
+    ):
+        s.set(tx, 9, tz, SL)
+        s.place_small_tank(tx, 10, tz, tfacing, tliq)
+    s.set(10, 9, 2, SL)
+    s.place_spawner(10, 10, 2, "latexcraft:spire_sentinel", spawn_count=1, max_nearby=4)
+    s.set(20, 9, 28, SL)
+    s.place_spawner(20, 10, 28, "latexcraft:abyssal_goo_hound", spawn_count=1, max_nearby=4)
 
-    # Open-sky arena ring roof cornice (y=14, 3 blocks deep around perimeter) + steel trusses
+    # Open-sky arena ring roof cornice (y=14, 3 blocks deep around perimeter) + steel trusses + hanging tendrils
     for p in range(2, 29):
         for w in (2, 3, 4):
             s.set(p, 14, w, SL)
@@ -1297,6 +1398,8 @@ def build_leviathan_citadel() -> StructureBuilder:
     s.beam_x(5, 25, 14, 22, PI)
     s.beam_z(8, 14, 5, 25, PI)
     s.beam_z(22, 14, 5, 25, PI)
+    for tx, tz in ((8, 11), (22, 11), (8, 19), (22, 19)):
+        s.place_tendril(tx, 13, tz, 2)
 
     # Crisp bulkhead lighting solidly backed by W curtain walls & SL roof cornice (clear of GL windows!)
     for p in (7, 23):
@@ -1320,7 +1423,9 @@ def build_extraction_refinery_tower() -> StructureBuilder:
     s = StructureBuilder("extraction_refinery_tower", 17, 28, 17)
     W = "latexcraft:reinforced_prison_wall"
     SL = "latexcraft:citadel_slate_block"
-    VC = "latexcraft:vulcanized_cobble"
+    VB = "latexcraft:vulcanized_basalt"
+    MS = "latexcraft:metallic_rubber_shale"
+    CS = "latexcraft:crimson_resin_stone"
     RS = "latexcraft:rubber_steel_block"
     CT = "latexcraft:caution_trim_block"
     GL = "latexcraft:containment_glass"
@@ -1330,9 +1435,12 @@ def build_extraction_refinery_tower() -> StructureBuilder:
     PI = "latexcraft:industrial_steel_pillar"
     LT = "latexcraft:latex_tiles"
 
-    # 1. Heavy 4-block deep drill-pad foundation (y=0..3)
-    s.fill(0, 0, 0, 16, 2, 16, VC)
-    s.fill(0, 3, 0, 16, 3, 16, SL)
+    # 1. Heavy 4-block deep vulcanized-basalt drill-pad foundation (y=0..3) with metallic_rubber_shale apron
+    s.fill(0, 0, 0, 16, 2, 16, VB)
+    s.fill(0, 3, 0, 16, 3, 16, MS)
+    # Industrial slag rubber_boulder outcrops on exterior drill-pad aprons
+    for bx, bz in ((0, 8), (16, 8), (8, 16)):
+        s.set(bx, 4, bz, "latexcraft:rubber_boulder")
     # Central deep extraction well shaft (x=7..9, z=7..9, y=1..3)
     s.fill(7, 1, 7, 9, 3, 9, "latexcraft:black_liquid_latex_block", {"level": "0"})
     for z in range(7, 10):
@@ -1390,7 +1498,8 @@ def build_extraction_refinery_tower() -> StructureBuilder:
                 elif on_corner:
                     s.set(x, y, z, RS if is_ring else PI, None if is_ring else {"axis": "y"})
                 else:
-                    s.set(x, y, z, CT if is_ring else GL)
+                    ring_mat = CS if y in (10, 18) else CT
+                    s.set(x, y, z, ring_mat if is_ring else GL)
     # Seal column top at y=22
     s.fill(7, 22, 7, 9, 22, 9, DG, {"waterlogged": "false"})
 
@@ -1402,8 +1511,8 @@ def build_extraction_refinery_tower() -> StructureBuilder:
         for x in range(3, 14):
             if not (6 <= x <= 10 and 6 <= z <= 10) and not (x in (3, 13) and z in (3, 13)):
                 s.set(x, 16, z, CW, {"waterlogged": "false"})
-    # 5. Upper Loot & Control Deck Floor (y=22) placed BEFORE spiral stairs so openings carve cleanly
-    s.fill(3, 22, 3, 13, 22, 13, SL)
+    # 5. Upper Loot & Control Deck Floor (y=22, metallic_rubber_shale!) placed BEFORE spiral stairs
+    s.fill(3, 22, 3, 13, 22, 13, MS)
     s.fill(7, 22, 7, 9, 22, 9, DG, {"waterlogged": "false"})
     # Guard railings on y=10 roof deck, y=16 mid deck, and y=22 upper deck
     for deck_y, lo, hi in ((11, 2, 14), (17, 3, 13), (23, 3, 13)):
@@ -1417,11 +1526,11 @@ def build_extraction_refinery_tower() -> StructureBuilder:
             if s.get_id(hi, deck_y, p) == "minecraft:air":
                 s.set(hi, deck_y, p, SB)
 
-    # Pressure accumulator small tanks & spawner on mid deck (clear of all 3 stair flights!)
+    # Pressure accumulator small tanks & vulcanized_juggernaut spawner on mid deck (clear of all 3 stair flights!)
     s.place_small_tank(8, 17, 4, "south", "goo")
     s.place_small_tank(12, 17, 8, "west", "black_latex")
     s.set(12, 16, 5, SL)
-    s.place_spawner(12, 17, 5, "latexcraft:latex_drone", spawn_count=1, max_nearby=4)
+    s.place_spawner(12, 17, 5, "latexcraft:vulcanized_juggernaut", spawn_count=1, max_nearby=3)
 
     # Glowing vertical light strips mounted on the 4 steel corner columns
     for ly in (13, 19):
@@ -1460,9 +1569,10 @@ def build_extraction_refinery_tower() -> StructureBuilder:
     s.set(8, 27, 8, "latexcraft:containment_spire_cap")
     for ax, az in ((3, 3), (13, 3), (3, 13), (13, 13)):
         s.set(ax, 27, az, "minecraft:lightning_rod", {"facing": "up", "powered": "false", "waterlogged": "false"})
-    # Upper deck loot chests
+    # Upper deck loot chests & spire_sentinel guardian spawner
     s.place_chest(11, 23, 5, "west", "latexcraft:chests/refinery_tower_loot")
     s.place_chest(11, 23, 11, "west", "latexcraft:chests/refinery_tower_loot")
+    s.place_spawner(8, 23, 12, "latexcraft:spire_sentinel", spawn_count=1, max_nearby=3)
     for lx, lz in ((4, 8), (12, 8), (8, 4), (8, 12)):
         s.place_light(lx, 25, lz, "down")
 
@@ -1477,7 +1587,9 @@ def build_ruined_containment_lab() -> StructureBuilder:
     s = StructureBuilder("ruined_containment_lab", 21, 13, 19)
     W = "latexcraft:reinforced_prison_wall"
     SL = "latexcraft:citadel_slate_block"
-    VC = "latexcraft:vulcanized_cobble"
+    VB = "latexcraft:vulcanized_basalt"
+    MS = "latexcraft:metallic_rubber_shale"
+    OT = "latexcraft:glossy_obsidian_turf"
     RS = "latexcraft:rubber_steel_block"
     CT = "latexcraft:caution_trim_block"
     PW = "latexcraft:padded_cell_wall"
@@ -1493,8 +1605,8 @@ def build_ruined_containment_lab() -> StructureBuilder:
     MUD = "latexcraft:latex_basin_mud"
     SG = "latexcraft:solid_goo_block"
 
-    # 1. Deep 3-block solid foundation (y=0..2)
-    s.fill(0, 0, 0, 20, 1, 18, VC)
+    # 1. Deep 3-block solid vulcanized-basalt foundation (y=0..2)
+    s.fill(0, 0, 0, 20, 1, 18, VB)
     s.fill(0, 2, 0, 20, 2, 18, SL)
     # Breached liquid goo trough beneath central floor
     s.fill(8, 2, 6, 12, 2, 12, "latexcraft:liquid_goo_block", {"level": "0"})
@@ -1537,13 +1649,15 @@ def build_ruined_containment_lab() -> StructureBuilder:
     s.place_pet_bowl(3, 4, 8, "east", "milk")
     s.place_light(4, 8, 5, "down")
 
-    # Room W-South (Breached Specimen Holding Cell)
+    # Room W-South (Breached Specimen Holding Cell with restraint cross & escaped latex_prowler spawner)
     s.fill(2, 3, 10, 6, 3, 16, SL)
     s.fill(6, 4, 11, 6, 6, 12, RB)
     s.fill(6, 4, 15, 6, 6, 15, RB)
     s.place_door(6, 4, 13, "latexcraft:reinforced_prison_door", facing="east", hinge="right")
     s.set(3, 4, 12, SG)
-    s.set(4, 4, 14, "latexcraft:latex_goo_trap", {"temporary": "false"})
+    s.place_cross(3, 4, 14, "east", "x_spread")
+    s.set(4, 4, 13, "latexcraft:latex_goo_trap", {"temporary": "false"})
+    s.place_spawner(4, 3, 15, "latexcraft:latex_prowler", spawn_count=1, max_nearby=4)
     s.set(3, 3, 15, MUD)
     s.set(3, 4, 15, "latexcraft:black_latex_mushroom")
     s.place_chest(3, 4, 11, "east", "latexcraft:chests/containment_lab_loot")
@@ -1561,36 +1675,37 @@ def build_ruined_containment_lab() -> StructureBuilder:
     s.set(10, 3, 6, DG, {"waterlogged": "false"})
     s.set(10, 3, 7, DG, {"waterlogged": "false"})
     s.set(10, 3, 10, DG, {"waterlogged": "false"})
-    # Overgrown rubber turf, glowing resin bulbs, ferns, mushrooms & crystal cluster
-    for gx, gz in ((8, 6), (9, 7), (11, 6), (12, 7), (9, 10), (11, 11), (8, 12)):
-        s.set(gx, 3, gz, DG_GRASS if (gx + gz) % 2 == 0 else MUD)
-    s.set(8, 4, 6, "latexcraft:latex_bulb_plant")
-    s.set(11, 4, 6, "latexcraft:latex_bulb_plant")
-    s.set(9, 4, 7, "latexcraft:rubber_fern")
+    # Overgrown glossy_obsidian_turf + Wave-1 surreal bushes, ferns, crystals & rubber_boulder
+    soil_cycle = (OT, DG_GRASS, MUD)
+    for idx, (gx, gz) in enumerate(((8, 6), (9, 7), (11, 6), (12, 7), (9, 10), (11, 11), (8, 12), (12, 12))):
+        s.set(gx, 3, gz, soil_cycle[idx % 3])
+    s.set(8, 4, 6, "latexcraft:glowing_resin_bush")
+    s.set(11, 4, 6, "latexcraft:rubber_bush")
+    s.set(9, 4, 7, "latexcraft:metallic_fern")
     s.set(12, 4, 7, "latexcraft:black_latex_mushroom")
-    s.set(9, 4, 10, "latexcraft:obsidian_latex_crystal")
-    s.set(11, 4, 11, "latexcraft:rubber_fern")
+    s.set(9, 4, 10, "latexcraft:rose_crystal_spire")
+    s.set(11, 4, 11, "latexcraft:glossy_tall_grass")
     s.set(8, 4, 12, "latexcraft:latex_bulb_plant")
-    # Hanging vines from exposed roof beam
-    s.set(8, 8, 5, "minecraft:weeping_vines_plant")
-    s.set(8, 7, 5, "minecraft:weeping_vines", {"age": "12"})
-    s.set(12, 8, 9, "minecraft:weeping_vines_plant")
-    s.set(12, 7, 9, "minecraft:weeping_vines", {"age": "8"})
-    s.place_spawner(10, 3, 9, "latexcraft:goo_slime_stalker", spawn_count=1, max_nearby=4)
+    s.set(12, 4, 12, "latexcraft:rubber_boulder")
+    # Bioluminescent hanging_goo_tendril strands draping from exposed steel roof beams
+    s.place_tendril(8, 8, 5, 2)
+    s.place_tendril(12, 8, 9, 2)
+    s.place_spawner(10, 3, 9, "latexcraft:rubber_weaver", spawn_count=1, max_nearby=4)
 
-    # 5. East Wing (x=14..18, z=2..16): Research & Synthesis Laboratory
-    s.fill(14, 3, 2, 18, 3, 16, LT)
+    # 5. East Wing (x=14..18, z=2..16): Research & Synthesis Laboratory on metallic_rubber_shale
+    s.fill(14, 3, 2, 18, 3, 16, MS)
     s.fill(14, 4, 2, 14, 8, 16, W)
     s.fill(14, 5, 4, 14, 7, 6, GL)
     s.fill(14, 5, 11, 14, 7, 13, GL)
     s.place_door(14, 4, 8, "latexcraft:reinforced_prison_door", facing="west", hinge="left")
-    # Lab apparatus
+    # Lab apparatus + twin pre-assembled 1x1x2 cylindrical small tanks
     s.set(18, 4, 4, "latexcraft:vulcanizer", {"facing": "west", "lit": "false"})
     s.set(18, 4, 5, "latexcraft:latex_vat", {"fill": "3"})
     s.set(18, 4, 6, "minecraft:brewing_stand", {"has_bottle_0": "false", "has_bottle_1": "false", "has_bottle_2": "false"})
     s.set(18, 4, 11, "minecraft:bookshelf")
     s.set(18, 5, 11, "minecraft:bookshelf")
     s.set(18, 4, 12, "minecraft:bookshelf")
+    s.place_small_tank(18, 4, 13, "west", "white_latex")
     s.place_small_tank(18, 4, 14, "west", "goo")
     s.place_chest(17, 4, 3, "south", "latexcraft:chests/containment_lab_loot")
     s.place_chest(17, 4, 15, "north", "latexcraft:chests/containment_lab_loot")
@@ -1620,20 +1735,31 @@ def build_resin_sanctuary_shrine() -> StructureBuilder:
     OB = "minecraft:obsidian"
     CO = "minecraft:crying_obsidian"
     SL = "latexcraft:citadel_slate_block"
-    VC = "latexcraft:vulcanized_cobble"
+    VB = "latexcraft:vulcanized_basalt"
+    CS = "latexcraft:crimson_resin_stone"
+    OT = "latexcraft:glossy_obsidian_turf"
     PB = "minecraft:polished_blackstone_bricks"
     CB = "minecraft:chiseled_polished_blackstone"
     CR = "latexcraft:crimson_latex_block"
     PF = "latexcraft:vulcanized_portal_frame"
     CX = "latexcraft:obsidian_latex_crystal"
+    RC = "latexcraft:rose_crystal_spire"
     DG = "latexcraft:drain_grate"
     LB = "latexcraft:latex_prison_bars"
     SH = "minecraft:shroomlight"
 
-    # 1. Deep 3-block solid foundation (y=0..2) + stepped obsidian temple plinth (y=3)
-    s.fill(0, 0, 0, 18, 1, 18, VC)
+    # 1. Deep 3-block solid vulcanized-basalt foundation (y=0..2) + stepped obsidian temple plinth (y=3)
+    s.fill(0, 0, 0, 18, 1, 18, VB)
     s.fill(0, 2, 0, 18, 2, 18, SL)
     s.fill(1, 3, 1, 17, 3, 17, PB)
+    # Cardinal causeway crimson_resin_stone glowing centerlines
+    for p in range(2, 17):
+        s.set(p, 3, 9, CS)
+        s.set(9, 3, p, CS)
+    # Outer corner sanctuary planters with glossy_obsidian_turf + glowing_resin_bush
+    for px, pz in ((1, 1), (17, 1), (1, 17), (17, 17)):
+        s.set(px, 3, pz, OT)
+        s.set(px, 4, pz, "latexcraft:glowing_resin_bush")
     # Cardinal approach staircases at y=3
     for p in range(7, 12):
         s.set(p, 3, 0, "minecraft:polished_blackstone_brick_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
@@ -1649,13 +1775,15 @@ def build_resin_sanctuary_shrine() -> StructureBuilder:
                 continue  # walkable cardinal causeways
             fluid = "latexcraft:black_liquid_latex_block" if (x + z) % 2 == 0 else "latexcraft:white_liquid_latex_block"
             s.set(x, 3, z, fluid, {"level": "0"})
-    # Crimson resin trim along causeway edges
+    # Crimson resin trim along causeway edges + 8 floating bioluminescent resin_lotus blossoms on pools
     for p in range(4, 15):
         if p not in (7, 8, 9, 10, 11):
             s.set(p, 3, 7, CR)
             s.set(p, 3, 11, CR)
             s.set(7, 3, p, CR)
             s.set(11, 3, p, CR)
+    for lx, lz in ((5, 5), (6, 6), (13, 5), (12, 6), (5, 13), (6, 12), (13, 13), (12, 12)):
+        s.set(lx, 4, lz, "latexcraft:resin_lotus")
 
     # 3. Four Soaring Corner Spires + Arched Obsidian & Crimson-Resin Cathedral Ribs (y=4..18)
     for cx, cz in ((2, 2), (16, 2), (2, 16), (16, 16)):
@@ -1667,9 +1795,9 @@ def build_resin_sanctuary_shrine() -> StructureBuilder:
         s.set(cx, 13, cz, CR)
         s.set(cx, 14, cz, PF)
         s.set(cx, 15, cz, "latexcraft:containment_spire_cap")
-        # Glowing crystal sconce at base of spire
-        s.set(cx + sx * 2, 4, cz + sz * 2, OB)
-        s.set(cx + sx * 2, 5, cz + sz * 2, CX)
+        # Glowing rose_crystal_spire sconce at base of spire
+        s.set(cx + sx * 2, 4, cz + sz * 2, CS)
+        s.set(cx + sx * 2, 5, cz + sz * 2, RC)
 
     # Diagonal flying-buttress cathedral arches curving face-to-face from all 4 corner spires to central crown
     for sx, sz in ((1, 1), (-1, 1), (1, -1), (-1, -1)):
@@ -1746,24 +1874,30 @@ def build_resin_sanctuary_shrine() -> StructureBuilder:
             s.fill(p, 5, fixed, p, 7, fixed, LB)
             s.set(p, 8, fixed, PB)
 
-    # Central Crown Spire (x=7..11, z=7..11, y=15..18)
+    # Central Crown Spire (x=7..11, z=7..11, y=15..18) + draping hanging_goo_tendril curtains
     s.fill(8, 15, 8, 10, 15, 10, OB)
     s.set(9, 15, 9, SH)  # glowing sanctuary oculus
     s.set(9, 16, 9, CR)
-    s.set(9, 17, 9, CX)
+    s.set(9, 17, 9, RC)
     s.set(9, 18, 9, "latexcraft:containment_spire_cap")
     for dx, dz in ((-1, 0), (1, 0), (0, -1), (0, 1)):
         s.set(9 + dx, 16, 9 + dz, PF)
+    s.place_tendril(9, 14, 9, 2)
+    for tx, tz in ((9, 2), (9, 16), (2, 9), (16, 9)):
+        s.place_tendril(tx, 11, tz, 2)
 
-    # 4. Central Glowing Resin Altar Dais (x=7..11, z=7..11, y=4..6)
+    # 4. Central Glowing Resin Altar Dais (x=7..11, z=7..11, y=4..6) with crimson_resin_stone & rose_crystal_spire
     s.fill(7, 4, 7, 11, 4, 11, OB)
     s.set(9, 4, 9, SH)
     s.set(9, 5, 9, CB)
-    s.set(9, 6, 9, CX)
+    s.set(9, 6, 9, RC)
     for dx, dz in ((-1, -1), (1, -1), (-1, 1), (1, 1)):
+        s.set(9 + dx, 4, 9 + dz, CS)
         s.set(9 + dx, 5, 9 + dz, CR)
-    # Recessed sanctuary drain grates in front of altar
-    for gx, gz in ((9, 6), (9, 12), (6, 9), (12, 9)):
+    for dx, dz in ((-2, -2), (2, -2), (-2, 2), (2, 2)):
+        s.set(9 + dx, 5, 9 + dz, RC)
+    # Recessed sanctuary drain grates in front of altar + south abyssal_goo_hound spawner
+    for gx, gz in ((9, 6), (9, 12), (9, 13), (6, 9), (12, 9)):
         s.set(gx, 3, gz, DG, {"waterlogged": "false"})
     # Cultist banners
     shrine_patterns = [("red", "minecraft:rhombus"), ("black", "minecraft:border"), ("magenta", "minecraft:flower")]
@@ -1773,8 +1907,9 @@ def build_resin_sanctuary_shrine() -> StructureBuilder:
     # Side offering chests (cleanly backed by gothic perimeter screens)
     s.place_chest(4, 4, 9, "east", "latexcraft:chests/resin_shrine_loot")
     s.place_chest(14, 4, 9, "west", "latexcraft:chests/resin_shrine_loot")
-    # Spawner beneath central altar dais
+    # Spawners: cultist beneath central altar + abyssal_goo_hound guarding south causeway
     s.place_spawner(9, 3, 9, "latexcraft:latex_cultist", spawn_count=2, max_nearby=5)
+    s.place_spawner(9, 2, 13, "latexcraft:abyssal_goo_hound", spawn_count=1, max_nearby=4)
 
     return s
 
@@ -1787,7 +1922,10 @@ def build_bio_dome_conservatory() -> StructureBuilder:
     s = StructureBuilder("bio_dome_conservatory", 21, 16, 21)
     W = "latexcraft:reinforced_prison_wall"
     SL = "latexcraft:citadel_slate_block"
-    VC = "latexcraft:vulcanized_cobble"
+    VB = "latexcraft:vulcanized_basalt"
+    MS = "latexcraft:metallic_rubber_shale"
+    CS = "latexcraft:crimson_resin_stone"
+    OT = "latexcraft:glossy_obsidian_turf"
     RS = "latexcraft:rubber_steel_block"
     CT = "latexcraft:caution_trim_block"
     GL = "latexcraft:containment_glass"
@@ -1798,19 +1936,20 @@ def build_bio_dome_conservatory() -> StructureBuilder:
     GRASS = "latexcraft:dim_rubber_grass"
     MUD = "latexcraft:latex_basin_mud"
     CX = "latexcraft:obsidian_latex_crystal"
+    RC = "latexcraft:rose_crystal_spire"
 
     cx, cz = 10, 10
 
-    # 1. Deep 3-block circular plinth foundation (y=0..2) — ZERO floating rim!
+    # 1. Deep 3-block circular vulcanized-basalt plinth foundation (y=0..2) — ZERO floating rim!
     for z in range(21):
         for x in range(21):
             r = math.hypot(x - cx, z - cz)
             if r <= 10.2:
-                s.set(x, 0, z, VC)
-                s.set(x, 1, z, VC)
+                s.set(x, 0, z, VB)
+                s.set(x, 1, z, VB)
                 s.set(x, 2, z, SL)
 
-    # 2. Conservatory Floor (y=3): Botanical Beds + Walkway Cross + Central Goo Fountain
+    # 2. Conservatory Floor (y=3): Botanical Beds + Metallic Shale Walkways + Shimmering Central Goo Pool
     for z in range(21):
         for x in range(21):
             r = math.hypot(x - cx, z - cz)
@@ -1818,17 +1957,19 @@ def build_bio_dome_conservatory() -> StructureBuilder:
                 continue
             if r >= 8.8:
                 s.set(x, 3, z, RS)
-            elif abs(x - cx) <= 1 or abs(z - cz) <= 1:
-                s.set(x, 3, z, LT)
-            elif r <= 2.4:
+            elif r <= 2.6 and x != cx and z != cz:
                 s.set(x, 2, z, SL)
                 s.set(x, 3, z, "latexcraft:liquid_goo_block", {"level": "0"})
+            elif abs(x - cx) <= 1 or abs(z - cz) <= 1:
+                s.set(x, 3, z, MS if (x + z) % 2 == 0 else LT)
             else:
-                s.set(x, 3, z, GRASS if (x + z) % 2 == 0 else MUD)
-    # Central fountain pedestal & drain ring (fountain blocks placed after dome interior clear!)
+                s.set(x, 3, z, OT if (x + z) % 3 == 0 else (GRASS if (x + z) % 3 == 1 else MUD))
+    # Central fountain pedestal, drain ring & recessed latex_prowler guardian spawner
     s.set(cx, 3, cz, RS)
     for dx, dz in ((-2, 0), (2, 0), (0, -2), (0, 2)):
         s.set(cx + dx, 3, cz + dz, DG, {"waterlogged": "false"})
+    s.place_spawner(cx, 2, cz + 4, "latexcraft:latex_prowler", spawn_count=1, max_nearby=3)
+    s.set(cx, 3, cz + 4, DG, {"waterlogged": "false"})
 
     # 3. Geodesic Containment-Glass Dome Shell (y=4..14, radius=9.1, watertight thickness 1.4!)
     # Guaranteed 6-connected continuous glass hemisphere with structural steel meridian ribs!
@@ -1848,18 +1989,23 @@ def build_bio_dome_conservatory() -> StructureBuilder:
                 elif dist3 < 8.4:
                     s.set(x, y, z, "minecraft:air")
 
-    # Dome apex crown (y=13..15) + hanging spore blossom, light strips, and central glowing fountain
+    # Dome apex crown (y=13..15) + hanging spore blossom, hanging_goo_tendril, light strips, and rose-crystal fountain
     s.set(cx, 14, cz, RS)
     s.set(cx, 15, cz, "latexcraft:containment_spire_cap")
     s.set(cx, 13, cz, "minecraft:spore_blossom")
+    s.place_tendril(cx - 1, 12, cz, 2)
+    s.place_tendril(cx + 1, 12, cz, 2)
     s.set(cx, 4, cz, "latexcraft:latex_vat", {"fill": "4"})
-    s.set(cx, 5, cz, CX)
+    s.set(cx, 5, cz, RC)
+    # 4 Floating bioluminescent resin_lotus blossoms encircling the central goo pool!
+    for lx, lz in ((9, 9), (11, 9), (9, 11), (11, 11)):
+        s.set(lx, 4, lz, "latexcraft:resin_lotus")
     for dx, dz in ((-2, 0), (2, 0), (0, -2), (0, 2)):
         s.set(cx + dx, 13, cz + dz, RS)
         s.place_light(cx + dx, 12, cz + dz, "down")
 
     # 4. South Airlock Entry Porch (z=18..20, x=8..12)
-    s.fill(8, 0, 18, 12, 2, 20, VC)
+    s.fill(8, 0, 18, 12, 2, 20, VB)
     s.fill(8, 3, 18, 12, 3, 20, SL)
     s.hollow_box(8, 4, 18, 12, 7, 20, wall=W, floor=None, ceiling=W, fill_interior_air=True)
     # Open passage into dome interior (z=17..19)
@@ -1871,39 +2017,67 @@ def build_bio_dome_conservatory() -> StructureBuilder:
     s.set(11, 6, 20, W)
     s.place_light(10, 6, 19, "down")
 
-    # 5. Lush Rare Latex Flora & Crystal Clusters in the 4 Botanical Quadrants (y=4)
+    # 5. Four Signature Wave-1 Biome Specimen Quadrants inside the Geodesic Conservatory
+    # NW Quadrant: Velvet Forest miniature Chrome-Latex tree specimen + bushes & metallic ferns
+    s.pillar(6, 4, 5, 6, "latexcraft:chrome_latex_log")
+    for lx, lz in ((6, 6), (5, 6), (7, 6), (6, 5), (6, 7)):
+        s.place_leaves(lx, 6, lz, "latexcraft:chrome_latex_leaves")
+    s.place_tendril(5, 5, 6, 1)
+
+    # NE Quadrant: Crimson Resin Grotto miniature Crimson-Resin tree specimen + crimson_resin_stone outcrop
+    s.set(14, 3, 5, CS)
+    s.pillar(14, 4, 5, 6, "latexcraft:crimson_resin_log")
+    for lx, lz in ((14, 6), (13, 6), (15, 6), (14, 5), (14, 7)):
+        s.place_leaves(lx, 6, lz, "latexcraft:crimson_resin_leaves")
+    s.place_tendril(15, 5, 6, 1)
+
+    # SW Quadrant: Fungal Latex Basin sculpted Giant Latex Mushroom specimen + boulder
+    s.pillar(6, 4, 5, 14, "latexcraft:giant_latex_mushroom_stem")
+    for mx in (5, 6, 7):
+        for mz in (13, 14, 15):
+            s.set(mx, 6, mz, "latexcraft:giant_latex_mushroom_cap")
+    s.place_tendril(5, 5, 14, 1)
+
+    # SE Quadrant: Metallic Canopy Glades crystal & metallic_rubber_shale rockery
+    s.set(14, 3, 14, MS)
+    s.set(14, 4, 14, RC)
+
+    # Lush Rare Wave-1 & v2 Latex Flora across all 4 Botanical Quadrants (y=4)
     flora_spots = [
         # NW quadrant
         (5, 5, "latexcraft:latex_bulb_plant"),
         (6, 4, "latexcraft:black_latex_mushroom"),
-        (4, 6, "latexcraft:rubber_fern"),
-        (7, 6, "latexcraft:obsidian_latex_crystal"),
-        (5, 7, "minecraft:flowering_azalea"),
+        (4, 6, "latexcraft:metallic_fern"),
+        (7, 5, "latexcraft:glossy_tall_grass"),
+        (5, 7, "latexcraft:rubber_bush"),
+        (7, 7, "latexcraft:latex_bulb_plant"),
         (7, 4, "latexcraft:goo_reed"),
         # NE quadrant
         (15, 5, "latexcraft:latex_bulb_plant"),
-        (14, 4, "latexcraft:rubber_fern"),
+        (13, 5, "latexcraft:rubber_fern"),
         (16, 6, "latexcraft:black_latex_mushroom"),
-        (13, 6, "latexcraft:obsidian_latex_crystal"),
-        (15, 7, "minecraft:azalea"),
+        (13, 6, "latexcraft:rose_crystal_spire"),
+        (15, 7, "latexcraft:glowing_resin_bush"),
         (13, 4, "latexcraft:goo_reed"),
         # SW quadrant
         (5, 15, "latexcraft:latex_bulb_plant"),
-        (6, 16, "latexcraft:rubber_fern"),
+        (6, 16, "latexcraft:metallic_fern"),
         (4, 14, "latexcraft:black_latex_mushroom"),
-        (7, 14, "latexcraft:obsidian_latex_crystal"),
-        (5, 13, "minecraft:crimson_fungus"),
-        (7, 16, "latexcraft:goo_reed"),
+        (7, 15, "latexcraft:rubber_boulder"),
+        (5, 13, "latexcraft:rubber_bush"),
+        (7, 13, "latexcraft:goo_reed"),
         # SE quadrant
         (15, 15, "latexcraft:latex_bulb_plant"),
-        (14, 16, "latexcraft:black_latex_mushroom"),
-        (16, 14, "latexcraft:rubber_fern"),
+        (14, 15, "latexcraft:metallic_fern"),
+        (15, 14, "latexcraft:glowing_resin_bush"),
         (13, 14, "latexcraft:obsidian_latex_crystal"),
-        (15, 13, "minecraft:warped_fungus"),
-        (13, 16, "latexcraft:goo_reed"),
+        (15, 13, "latexcraft:glossy_tall_grass"),
+        (13, 15, "latexcraft:rubber_fern"),
+        (16, 14, "latexcraft:goo_reed"),
     ]
+    valid_soils = {OT, GRASS, MUD, CS, MS}
     for fx, fz, fid in flora_spots:
-        if s.get_id(fx, 3, fz) in (GRASS, MUD):
+        if s.get_id(fx, 3, fz) in valid_soils:
             s.set(fx, 4, fz, fid)
             if fid == "latexcraft:goo_reed":
                 s.set(fx, 5, fz, fid)
@@ -1935,7 +2109,9 @@ def build_conduit_bridge_outpost() -> StructureBuilder:
     s = StructureBuilder("conduit_bridge_outpost", 27, 15, 13)
     W = "latexcraft:reinforced_prison_wall"
     SL = "latexcraft:citadel_slate_block"
-    VC = "latexcraft:vulcanized_cobble"
+    VB = "latexcraft:vulcanized_basalt"
+    MS = "latexcraft:metallic_rubber_shale"
+    CS = "latexcraft:crimson_resin_stone"
     RS = "latexcraft:rubber_steel_block"
     CT = "latexcraft:caution_trim_block"
     GL = "latexcraft:containment_glass"
@@ -1946,17 +2122,17 @@ def build_conduit_bridge_outpost() -> StructureBuilder:
     LT = "latexcraft:latex_tiles"
     GR = "latexcraft:rubber_steel_grate"
 
-    # 1. Deep 4-block solid pier foundations for West Tower (x=0..7), East Tower (x=19..26), & Center Pier (x=12..14)
-    s.fill(0, 0, 1, 7, 3, 11, VC)
-    s.fill(19, 0, 1, 26, 3, 11, VC)
-    s.fill(12, 0, 3, 14, 3, 9, VC)
-    s.fill(0, 4, 1, 7, 4, 11, SL)
-    s.fill(19, 4, 1, 26, 4, 11, SL)
+    # 1. Deep 4-block solid vulcanized-basalt pier foundations + metallic_rubber_shale aprons
+    s.fill(0, 0, 1, 7, 3, 11, VB)
+    s.fill(19, 0, 1, 26, 3, 11, VB)
+    s.fill(12, 0, 3, 14, 3, 9, VB)
+    s.fill(0, 4, 1, 7, 4, 11, MS)
+    s.fill(19, 4, 1, 26, 4, 11, MS)
     s.fill(12, 4, 3, 14, 4, 9, RS)
 
     # 2. Twin Armored Checkpoint Guard Towers (West x=1..6, East x=20..25; z=2..10; floor y=5 FLUSH with bridge deck!)
     for tx0, tx1, inner_face in ((1, 6, "east"), (20, 25, "west")):
-        s.hollow_box(tx0, 5, 2, tx1, 12, 10, wall=W, floor=LT, ceiling=W, fill_interior_air=True)
+        s.hollow_box(tx0, 5, 2, tx1, 12, 10, wall=W, floor=MS, ceiling=W, fill_interior_air=True)
         # Solid corner reinforcements (zero corner gaps!)
         for cx in (tx0, tx1):
             for cz in (2, 10):
@@ -2001,24 +2177,29 @@ def build_conduit_bridge_outpost() -> StructureBuilder:
         s.place_light(inner_x + (1 if inner_face == "east" else -1), 8, 5, inner_face)
         s.place_light(inner_x + (1 if inner_face == "east" else -1), 8, 7, inner_face)
 
-    # Tower interiors (armory loot chests, tanks, anvil, vulcanizer at y=6 on y=5 floor!)
+    # Tower interiors (armory loot chests, pre-assembled tanks, anvil, vulcanizer, goo_swooper & vulcanized_juggernaut spawners)
     s.place_chest(3, 6, 3, "south", "latexcraft:chests/conduit_bridge_loot")
     s.place_small_tank(5, 6, 3, "south", "black_latex")
     s.set(3, 6, 9, "latexcraft:vulcanizer", {"facing": "north", "lit": "true"})
+    s.place_spawner(4, 6, 9, "latexcraft:goo_swooper", spawn_count=1, max_nearby=4)
     s.set(5, 6, 9, "minecraft:anvil", {"facing": "north"})
 
     s.place_chest(23, 6, 9, "north", "latexcraft:chests/conduit_bridge_loot")
     s.place_small_tank(21, 6, 9, "north", "goo")
     s.set(23, 6, 3, "latexcraft:latex_vat", {"fill": "4"})
-    s.place_spawner(22, 6, 3, "latexcraft:latex_drone", spawn_count=1, max_nearby=4)
+    s.place_spawner(22, 6, 3, "latexcraft:vulcanized_juggernaut", spawn_count=1, max_nearby=3)
 
     # 3. Elevated Steel & Catwalk Bridge Span (x=7..19, z=4..8, deck y=5 FLUSH with tower floors!)
-    # Under-deck pressurized glass latex conduit pipe (y=4, z=5..7)
+    # Under-deck pressurized glass latex conduit pipe (y=4, z=5..7) with crimson_resin_stone pressure collars
     for x in range(7, 20):
         s.set(x, 3, 6, RS)  # underside structural girder
-        s.set(x, 4, 5, GL)
-        s.set(x, 4, 7, GL)
+        pipe_wall = CS if x in (7, 13, 19) else GL
+        s.set(x, 4, 5, pipe_wall)
+        s.set(x, 4, 7, pipe_wall)
         s.set(x, 4, 6, "latexcraft:black_liquid_latex_block" if x % 3 != 0 else "latexcraft:liquid_goo_block", {"level": "0"})
+    # Atmospheric hanging_goo_tendril drips beneath the elevated pressurized conduit girder
+    for tx in (9, 11, 17):
+        s.place_tendril(tx, 2, 6, 1)
     # Bridge deck at y=5 (caution curbs at z=4 & z=8, catwalk/grates at z=5..7)
     for x in range(7, 20):
         s.set(x, 5, 4, CT)
@@ -2209,6 +2390,8 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                         loot_entry("latexcraft:black_liquid_latex_bucket", 5),
                         loot_entry("latexcraft:white_liquid_latex_bucket", 4),
                         loot_entry("latexcraft:liquid_goo_bucket", 5),
+                        loot_entry("latexcraft:latex_tank_medium", 3),
+                        loot_entry("latexcraft:rose_crystal_spire", 5, 1, 3),
                     ],
                 ),
                 (
@@ -2219,6 +2402,7 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                         loot_entry("latexcraft:rubber_steel_ingot", 10, 3, 8),
                         loot_entry("latexcraft:latex_sheet", 10, 4, 12),
                         loot_entry("latexcraft:latex_goo_ball", 9, 4, 8),
+                        loot_entry("latexcraft:crimson_resin_stone", 7, 3, 8),
                         loot_entry("latexcraft:filter_cartridge", 6, 1, 3),
                         loot_entry("latexcraft:steel_ring", 8, 2, 6),
                         loot_entry("latexcraft:raw_latex_bottle", 7, 2, 5),
@@ -2237,7 +2421,7 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                 ),
             ],
         ),
-        # 5 Brand-New Themed Chest Loot Tables
+        # 5 Brand-New Themed Chest Loot Tables (enriched with Wave-1 blocks & flora, zero latex_tree_seeds!)
         "refinery_tower_loot": make_chest_loot(
             "refinery_tower_loot",
             [
@@ -2252,6 +2436,8 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                         loot_entry("latexcraft:filter_cartridge", 7, 1, 3),
                         loot_entry("latexcraft:industrial_catwalk", 6, 4, 8),
                         loot_entry("latexcraft:caution_trim_block", 6, 4, 8),
+                        loot_entry("latexcraft:vulcanized_basalt", 7, 4, 10),
+                        loot_entry("latexcraft:metallic_rubber_shale", 7, 4, 10),
                     ],
                 ),
                 (
@@ -2264,6 +2450,7 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                         loot_entry("latexcraft:latex_vat", 5),
                         loot_entry("latexcraft:vulcanizer", 4),
                         loot_entry("latexcraft:latex_tank_small", 5),
+                        loot_entry("latexcraft:latex_tank_medium", 3),
                         loot_entry("latexcraft:rubber_steel_maul", 3),
                         loot_entry("latexcraft:rubber_steel_chestplate", 3),
                     ],
@@ -2283,6 +2470,8 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                         loot_entry("latexcraft:processed_latex_orb", 6, 1, 2),
                         loot_entry("latexcraft:containment_glass", 8, 4, 8),
                         loot_entry("latexcraft:cell_light_strip", 7, 2, 6),
+                        loot_entry("latexcraft:glossy_obsidian_turf", 6, 3, 8),
+                        loot_entry("latexcraft:hanging_goo_tendril", 6, 2, 6),
                     ],
                 ),
                 (
@@ -2295,6 +2484,7 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                         loot_entry("latexcraft:latex_gloves", 6),
                         loot_entry("latexcraft:goo_sprayer", 4),
                         loot_entry("latexcraft:latex_vacbed", 3),
+                        loot_entry("latexcraft:st_andrews_cross", 3),
                         loot_entry("latexcraft:latex_shower", 4),
                         loot_entry("latexcraft:pet_bowl", 5),
                     ],
@@ -2311,7 +2501,11 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                         loot_entry("latexcraft:processed_latex_orb", 10, 1, 4),
                         loot_entry("latexcraft:vulcanized_portal_frame", 8, 1, 3),
                         loot_entry("latexcraft:obsidian_latex_crystal", 9, 2, 5),
-                        loot_entry("latexcraft:crimson_latex_block", 8, 4, 8),
+                        loot_entry("latexcraft:rose_crystal_spire", 9, 2, 4),
+                        loot_entry("latexcraft:crimson_resin_stone", 8, 4, 8),
+                        loot_entry("latexcraft:crimson_resin_log", 7, 3, 8),
+                        loot_entry("latexcraft:glowing_resin_bush", 7, 2, 4),
+                        loot_entry("latexcraft:resin_lotus", 7, 2, 5),
                         loot_entry("minecraft:crying_obsidian", 7, 2, 5),
                         loot_entry("minecraft:golden_apple", 4, 1, 2),
                     ],
@@ -2339,13 +2533,17 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                     3,
                     5,
                     [
+                        loot_entry("latexcraft:resin_lotus", 10, 2, 6),
+                        loot_entry("latexcraft:rose_crystal_spire", 9, 1, 4),
+                        loot_entry("latexcraft:glowing_resin_bush", 9, 2, 5),
+                        loot_entry("latexcraft:metallic_fern", 9, 2, 6),
+                        loot_entry("latexcraft:chrome_latex_log", 8, 4, 8),
+                        loot_entry("latexcraft:hanging_goo_tendril", 8, 2, 6),
+                        loot_entry("latexcraft:giant_latex_mushroom_cap", 7, 3, 8),
                         loot_entry("latexcraft:latex_bulb_plant", 10, 2, 6),
                         loot_entry("latexcraft:black_latex_mushroom", 10, 2, 6),
-                        loot_entry("latexcraft:rubber_fern", 9, 2, 5),
                         loot_entry("latexcraft:goo_reed", 9, 3, 7),
-                        loot_entry("latexcraft:obsidian_latex_crystal", 7, 1, 4),
                         loot_entry("latexcraft:raw_latex_bottle", 10, 2, 5),
-                        loot_entry("latexcraft:latex_sheet", 8, 2, 6),
                         loot_entry("minecraft:amethyst_shard", 6, 2, 6),
                     ],
                 ),
@@ -2377,6 +2575,8 @@ def build_all_chest_loots() -> dict[str, dict[str, Any]]:
                         loot_entry("latexcraft:latex_strap", 9, 2, 6),
                         loot_entry("latexcraft:filter_cartridge", 7, 1, 3),
                         loot_entry("latexcraft:steel_prison_bars", 6, 4, 10),
+                        loot_entry("latexcraft:metallic_rubber_shale", 7, 4, 10),
+                        loot_entry("latexcraft:vulcanized_basalt", 7, 4, 10),
                         loot_entry("latexcraft:pressure_goo_mine", 5, 1, 3),
                     ],
                 ),
@@ -2436,8 +2636,8 @@ def validate_nbt_file(path: pathlib.Path, lc_schemas: dict[str, set[str] | None]
             assert bid in lc_schemas, f"Unknown latexcraft block '{bid}' in {path.name}"
             variants = lc_schemas[bid]
             if variants is not None and variants != {""}:
-                # Filter out properties ignored by blockstate visuals (waterlogged, powered, level, Wave-1 multiblock controller)
-                ignored = {"waterlogged", "powered", "level", "controller"}
+                # Filter out properties ignored by blockstate visuals (waterlogged, powered, level, controller, leaves)
+                ignored = {"waterlogged", "powered", "level", "controller", "distance", "persistent"}
                 vis_props = {k: v for k, v in props.items() if k not in ignored}
                 key = ",".join(f"{k}={vis_props[k]}" for k in sorted(vis_props))
                 if key not in variants:

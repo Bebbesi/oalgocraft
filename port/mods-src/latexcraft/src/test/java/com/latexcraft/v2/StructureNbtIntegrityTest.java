@@ -1,0 +1,788 @@
+package com.latexcraft.v2;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.latexcraft.ModIds;
+import java.io.BufferedInputStream;
+import java.io.ByteArrayInputStream;
+import java.io.DataInputStream;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import java.util.zip.GZIPInputStream;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Exhaustive automated GZIP NBT, 3D structural topology, Wave-1 biome/flora enrichment,
+ * multi-block tank assembly, predator spawner, chest loot table, and worldgen schema integrity
+ * test suite for all 8 LatexCraft v1.0.56 dimension structures.
+ */
+class StructureNbtIntegrityTest {
+
+    private static final int MC_26_4_DATA_VERSION = 5136;
+    private static final Pattern VALID_MINECRAFT_ID = Pattern.compile("^minecraft:[a-z0-9_]+$");
+
+    private static final Set<String> FORBIDDEN_BOSS_TREE_BLOCKS = Set.of(
+            "latexcraft:latex_tree_seeds",
+            "latexcraft:latex_tree_sapling",
+            "latexcraft:latex_tree_fruit_block"
+    );
+
+    private static final Set<String> BAR_BLOCKS = Set.of(
+            "latexcraft:steel_prison_bars",
+            "latexcraft:rubber_prison_bars",
+            "latexcraft:latex_prison_bars",
+            "minecraft:iron_bars"
+    );
+
+    private static final Set<String> NON_SOLID_LIGHT_SUPPORTS = Set.of(
+            "minecraft:air",
+            "minecraft:structure_void",
+            "latexcraft:cell_light_strip",
+            "latexcraft:industrial_catwalk",
+            "latexcraft:drain_grate",
+            "latexcraft:rubber_steel_grate",
+            "latexcraft:steel_prison_bars",
+            "latexcraft:rubber_prison_bars",
+            "latexcraft:latex_prison_bars",
+            "minecraft:iron_bars",
+            "minecraft:iron_chain",
+            "latexcraft:hanging_goo_tendril",
+            "latexcraft:resin_lotus"
+    );
+
+    private static final Set<String> VALID_LOTUS_LIQUIDS = Set.of(
+            "latexcraft:black_liquid_latex_block",
+            "latexcraft:white_liquid_latex_block",
+            "latexcraft:liquid_goo_block",
+            "minecraft:water"
+    );
+
+    private static final Set<String> VALID_DIMENSION_SOILS = Set.of(
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:citadel_slate_block"
+    );
+
+    private static final Set<String> EXPECTED_WAVE1_ENRICHMENT_BLOCKS = Set.of(
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:rose_crystal_spire",
+            "latexcraft:glowing_resin_bush",
+            "latexcraft:hanging_goo_tendril",
+            "latexcraft:resin_lotus",
+            "latexcraft:chrome_latex_log",
+            "latexcraft:chrome_latex_leaves",
+            "latexcraft:crimson_resin_log",
+            "latexcraft:crimson_resin_leaves",
+            "latexcraft:giant_latex_mushroom_stem",
+            "latexcraft:giant_latex_mushroom_cap",
+            "latexcraft:metallic_fern",
+            "latexcraft:glossy_tall_grass",
+            "latexcraft:rubber_bush",
+            "latexcraft:rubber_boulder"
+    );
+
+    private static final Set<String> SIX_NEW_PREDATORS = Set.of(
+            "latexcraft:latex_prowler",
+            "latexcraft:rubber_weaver",
+            "latexcraft:goo_swooper",
+            "latexcraft:vulcanized_juggernaut",
+            "latexcraft:spire_sentinel",
+            "latexcraft:abyssal_goo_hound"
+    );
+
+    private static final Map<String, int[]> OPPOSITE_DELTA = Map.of(
+            "north", new int[]{0, 0, 1},
+            "south", new int[]{0, 0, -1},
+            "east", new int[]{-1, 0, 0},
+            "west", new int[]{1, 0, 0},
+            "up", new int[]{0, -1, 0},
+            "down", new int[]{0, 1, 0}
+    );
+
+    private static final Map<String, int[]> DIR_DELTA = Map.of(
+            "north", new int[]{0, 0, -1},
+            "south", new int[]{0, 0, 1},
+            "east", new int[]{1, 0, 0},
+            "west", new int[]{-1, 0, 0}
+    );
+
+    private static Path assetsRoot;
+    private static Path dataRoot;
+    private static Map<String, ParsedStructure> structures;
+    private static Set<String> registeredLatexBlockIds;
+    private static Set<String> registeredLatexItemIds;
+    private static Set<String> registeredLatexEntityIds;
+
+    @BeforeAll
+    static void loadAllStructuresAndRegistries() throws IOException {
+        Path candidate = Path.of("").toAbsolutePath();
+        while (candidate != null && !Files.isDirectory(candidate.resolve("src/main/resources/assets/latexcraft"))) {
+            candidate = candidate.getParent();
+        }
+        assertNotNull(candidate, "Could not locate latexcraft module root");
+        assetsRoot = candidate.resolve("src/main/resources/assets/latexcraft");
+        dataRoot = candidate.resolve("src/main/resources/data/latexcraft");
+
+        registeredLatexBlockIds = new HashSet<>();
+        try (Stream<Path> walk = Files.list(assetsRoot.resolve("blockstates"))) {
+            walk.filter(p -> p.toString().endsWith(".json"))
+                    .forEach(p -> {
+                        String fn = p.getFileName().toString();
+                        registeredLatexBlockIds.add("latexcraft:" + fn.substring(0, fn.length() - 5));
+                    });
+        }
+        for (String id : ModIds.ALL_CANONICAL_IDS) {
+            if (Files.isRegularFile(assetsRoot.resolve("blockstates/" + id + ".json"))) {
+                registeredLatexBlockIds.add("latexcraft:" + id);
+            }
+        }
+        for (String id : ModIdsV2.BLOCK_IDS) {
+            registeredLatexBlockIds.add("latexcraft:" + id);
+        }
+
+        registeredLatexItemIds = new HashSet<>();
+        try (Stream<Path> walk = Files.list(assetsRoot.resolve("items"))) {
+            walk.filter(p -> p.toString().endsWith(".json"))
+                    .forEach(p -> {
+                        String fn = p.getFileName().toString();
+                        registeredLatexItemIds.add("latexcraft:" + fn.substring(0, fn.length() - 5));
+                    });
+        }
+
+        registeredLatexEntityIds = new HashSet<>();
+        for (String id : ModIdsV2.ENTITY_IDS) {
+            registeredLatexEntityIds.add("latexcraft:" + id);
+        }
+
+        assertEquals(8, ModIdsV2.STRUCTURE_IDS.size(), "Expected 8 canonical LatexCraft v1.0.56 structures");
+        structures = new LinkedHashMap<>();
+        for (String id : ModIdsV2.STRUCTURE_IDS) {
+            Path nbtPath = dataRoot.resolve("structure/" + id + ".nbt");
+            assertTrue(Files.isRegularFile(nbtPath), "Missing structure NBT: " + nbtPath);
+            structures.put(id, parseStructureNbt(id, nbtPath));
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. GZIP NBT Schema, MC 26.4 DataVersion & Valid Palette IDs
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allEightStructuresDecodeCleanlyWithValidDataVersionAndPalette() {
+        assertEquals(8, structures.size());
+        for (ParsedStructure s : structures.values()) {
+            assertEquals(MC_26_4_DATA_VERSION, s.dataVersion, s.name + ": expected MC 26.4 DataVersion 5136");
+            assertTrue(s.sx > 0 && s.sy > 0 && s.sz > 0, s.name + ": invalid dimensions");
+            assertFalse(s.palette.isEmpty(), s.name + ": empty palette");
+            assertFalse(s.grid.isEmpty(), s.name + ": empty blocks list");
+
+            for (PaletteEntry pe : s.palette) {
+                assertFalse(FORBIDDEN_BOSS_TREE_BLOCKS.contains(pe.name),
+                        s.name + ": forbidden boss-exclusive tree block in structure: " + pe.name);
+                if (pe.name.startsWith("latexcraft:")) {
+                    assertTrue(registeredLatexBlockIds.contains(pe.name),
+                            s.name + ": unknown latexcraft block ID in NBT palette: " + pe.name);
+                } else if (pe.name.startsWith("minecraft:")) {
+                    assertTrue(VALID_MINECRAFT_ID.matcher(pe.name).matches(),
+                            s.name + ": malformed vanilla block ID: " + pe.name);
+                    assertFalse("minecraft:chain".equals(pe.name),
+                            s.name + ": MC 26.4 renamed minecraft:chain to minecraft:iron_chain");
+                } else {
+                    throw new AssertionError(s.name + ": unexpected block namespace: " + pe.name);
+                }
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Zero Floating Blocks (float=0), Connected Bars, Wall-Backed Lights & Watertight Bio-Dome
+    // -------------------------------------------------------------------------
+
+    @Test
+    void zeroFloatingBlocksAndStrict3DTopologyAcrossAllStructures() {
+        for (ParsedStructure s : structures.values()) {
+            // 6-neighbor BFS from y=0 foundation: ZERO floating/disconnected blocks allowed!
+            Set<BlockPosKey> nonAir = new HashSet<>();
+            ArrayDeque<BlockPosKey> queue = new ArrayDeque<>();
+            Set<BlockPosKey> visited = new HashSet<>();
+            for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                if (!"minecraft:air".equals(e.getValue().palette.name)
+                        && !"minecraft:structure_void".equals(e.getValue().palette.name)) {
+                    nonAir.add(e.getKey());
+                    if (e.getKey().y == 0) {
+                        visited.add(e.getKey());
+                        queue.add(e.getKey());
+                    }
+                }
+            }
+            assertFalse(visited.isEmpty(), s.name + ": missing y=0 solid foundation skirt!");
+
+            while (!queue.isEmpty()) {
+                BlockPosKey c = queue.poll();
+                for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
+                    BlockPosKey nb = new BlockPosKey(c.x + d[0], c.y + d[1], c.z + d[2]);
+                    if (nonAir.contains(nb) && visited.add(nb)) {
+                        queue.add(nb);
+                    }
+                }
+            }
+            Set<BlockPosKey> floating = new HashSet<>(nonAir);
+            floating.removeAll(visited);
+            assertTrue(floating.isEmpty(),
+                    s.name + ": found " + floating.size() + " floating/disconnected block(s), sample="
+                            + floating.stream().limit(5).map(p -> p + "=" + s.blockId(p)).toList());
+
+            // Check prison bars, lights, stairs
+            for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                BlockPosKey p = e.getKey();
+                PaletteEntry pe = e.getValue().palette;
+                if (BAR_BLOCKS.contains(pe.name)) {
+                    boolean anyConn = "true".equals(pe.props.get("north"))
+                            || "true".equals(pe.props.get("south"))
+                            || "true".equals(pe.props.get("east"))
+                            || "true".equals(pe.props.get("west"));
+                    assertTrue(anyConn, s.name + ": isolated/unconnected prison bar at " + p);
+                } else if ("latexcraft:cell_light_strip".equals(pe.name)) {
+                    String facing = pe.props.get("facing");
+                    int[] d = OPPOSITE_DELTA.get(facing);
+                    assertNotNull(d, s.name + ": invalid cell_light_strip facing at " + p);
+                    String supId = s.blockId(p.x + d[0], p.y + d[1], p.z + d[2]);
+                    assertFalse(NON_SOLID_LIGHT_SUPPORTS.contains(supId) || supId.endsWith("_stairs"),
+                            s.name + ": floating/weakly-backed cell_light_strip at " + p + " (support=" + supId + ")");
+                } else if (pe.name.endsWith("_stairs") && "bottom".equals(pe.props.getOrDefault("half", "bottom"))) {
+                    for (int dy = 1; dy <= 2; dy++) {
+                        String above = s.blockId(p.x, p.y + dy, p.z);
+                        assertTrue("minecraft:air".equals(above) || "latexcraft:cell_light_strip".equals(above),
+                                s.name + ": stair headroom blocked at " + p + " y+" + dy + " by " + above);
+                    }
+                }
+            }
+        }
+
+        // Verify bio_dome_conservatory glass hemisphere is 100% watertight (no leaks to bounding-box exterior)
+        ParsedStructure dome = structures.get("bio_dome_conservatory");
+        assertNotNull(dome);
+        BlockPosKey start = new BlockPosKey(10, 8, 10);
+        assertEquals("minecraft:air", dome.blockId(start), "Expected open interior air at bio_dome center");
+        Set<BlockPosKey> seenAir = new HashSet<>();
+        ArrayDeque<BlockPosKey> aq = new ArrayDeque<>();
+        seenAir.add(start);
+        aq.add(start);
+        while (!aq.isEmpty()) {
+            BlockPosKey c = aq.poll();
+            assertFalse(c.x == 0 || c.x == dome.sx - 1 || c.y == 0 || c.y == dome.sy - 1
+                            || c.z == 0 || c.z == dome.sz - 1,
+                    "bio_dome_conservatory glass dome leaked interior air at " + c);
+            for (int[] d : new int[][]{{1, 0, 0}, {-1, 0, 0}, {0, 1, 0}, {0, -1, 0}, {0, 0, 1}, {0, 0, -1}}) {
+                BlockPosKey nb = new BlockPosKey(c.x + d[0], c.y + d[1], c.z + d[2]);
+                if (!seenAir.contains(nb) && "minecraft:air".equals(dome.blockId(nb))) {
+                    seenAir.add(nb);
+                    aq.add(nb);
+                }
+            }
+        }
+        assertTrue(seenAir.size() > 1000, "bio_dome_conservatory interior air volume unexpectedly tiny: " + seenAir.size());
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. Wave-1 Biome Blocks, Flora, Fixtures & Rotation-Invariant Multiblock Tank Assembly
+    // -------------------------------------------------------------------------
+
+    @Test
+    void wave1BiomeBlocksFloraFixturesAndMultiblockTanksAreValidlyAssembled() {
+        Set<String> observedAcrossAllStructures = new HashSet<>();
+        int totalSmallTanks = 0;
+        int totalVacbeds = 0;
+        int totalCrosses = 0;
+
+        for (ParsedStructure s : structures.values()) {
+            for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                BlockPosKey p = e.getKey();
+                PaletteEntry pe = e.getValue().palette;
+                Map<String, Object> be = e.getValue().beNbt;
+                observedAcrossAllStructures.add(pe.name);
+
+                switch (pe.name) {
+                    case "latexcraft:hanging_goo_tendril" -> {
+                        String above = s.blockId(p.x, p.y + 1, p.z);
+                        assertFalse("minecraft:air".equals(above), s.name + ": floating tendril at " + p);
+                        String below = s.blockId(p.x, p.y - 1, p.z);
+                        String expectedTip = "latexcraft:hanging_goo_tendril".equals(below) ? "false" : "true";
+                        assertEquals(expectedTip, pe.props.get("tip"), s.name + ": wrong tendril tip state at " + p);
+                    }
+                    case "latexcraft:resin_lotus" -> {
+                        String below = s.blockId(p.x, p.y - 1, p.z);
+                        assertTrue(VALID_LOTUS_LIQUIDS.contains(below),
+                                s.name + ": resin_lotus at " + p + " must float on liquid, found " + below);
+                    }
+                    case "latexcraft:chrome_latex_leaves", "latexcraft:crimson_resin_leaves" -> {
+                        assertEquals("true", pe.props.get("persistent"),
+                                s.name + ": leaves at " + p + " must be persistent=true to prevent decay");
+                    }
+                    case "latexcraft:rubber_bush", "latexcraft:glowing_resin_bush",
+                         "latexcraft:metallic_fern", "latexcraft:glossy_tall_grass" -> {
+                        String below = s.blockId(p.x, p.y - 1, p.z);
+                        assertTrue(VALID_DIMENSION_SOILS.contains(below),
+                                s.name + ": Wave-1 plant " + pe.name + " at " + p + " on invalid soil " + below);
+                    }
+                    case "latexcraft:latex_vacbed" -> {
+                        if ("foot".equals(pe.props.get("part"))) {
+                            totalVacbeds++;
+                            int[] d = DIR_DELTA.get(pe.props.get("facing"));
+                            assertNotNull(d);
+                            PlacedBlock head = s.grid.get(new BlockPosKey(p.x + d[0], p.y, p.z + d[2]));
+                            assertNotNull(head, s.name + ": unpaired vacbed foot at " + p);
+                            assertEquals("latexcraft:latex_vacbed", head.palette.name);
+                            assertEquals("head", head.palette.props.get("part"));
+                        }
+                    }
+                    case "latexcraft:st_andrews_cross" -> {
+                        if ("lower".equals(pe.props.get("half"))) {
+                            totalCrosses++;
+                            PlacedBlock up = s.grid.get(new BlockPosKey(p.x, p.y + 1, p.z));
+                            assertNotNull(up, s.name + ": unpaired st_andrews_cross at " + p);
+                            assertEquals("latexcraft:st_andrews_cross", up.palette.name);
+                            assertEquals("upper", up.palette.props.get("half"));
+                        }
+                    }
+                    case "latexcraft:latex_tank_small" -> {
+                        assertNotNull(be, s.name + ": latex_tank_small missing BE NBT at " + p);
+                        assertEquals("latexcraft:latex_tank_be", be.get("id"));
+                        assertEquals((byte) 1, be.get("Assembled"), s.name + ": tank not assembled at " + p);
+                        // Rotation-invariance check: Jigsaw randomly rotates structures 0/90/180/270 deg without rotating custom BE offsets
+                        assertEquals(0, be.get("MasterOffsetX"), s.name + ": non-zero MasterOffsetX breaks Jigsaw rotation");
+                        assertEquals(0, be.get("MasterOffsetZ"), s.name + ": non-zero MasterOffsetZ breaks Jigsaw rotation");
+                        if ("bottom".equals(pe.props.get("part"))) {
+                            totalSmallTanks++;
+                            assertEquals("true", pe.props.get("controller"));
+                            assertEquals(0, be.get("MasterOffsetY"));
+                            assertEquals(0, be.get("LocalY"));
+                            PlacedBlock top = s.grid.get(new BlockPosKey(p.x, p.y + 1, p.z));
+                            assertNotNull(top, s.name + ": unpaired latex_tank_small bottom at " + p);
+                            assertEquals("latexcraft:latex_tank_small", top.palette.name);
+                            assertEquals("top", top.palette.props.get("part"));
+                        } else {
+                            assertEquals("top", pe.props.get("part"));
+                            assertEquals("false", pe.props.get("controller"));
+                            assertEquals(-1, be.get("MasterOffsetY"));
+                            assertEquals(1, be.get("LocalY"));
+                        }
+                    }
+                    case "latexcraft:latex_tank_medium", "latexcraft:latex_tank_large", "latexcraft:latex_tank_giant" -> {
+                        throw new AssertionError(s.name + ": multi-column tank " + pe.name
+                                + " cannot be placed in randomly rotated Jigsaw NBT without MasterOffsetX/Z desync; use latex_tank_small or glass vats");
+                    }
+                    default -> {
+                        // Other blocks verified by palette & BFS checks
+                    }
+                }
+            }
+        }
+
+        // Verify ALL 18 new Wave-1 terrain & flora blocks are showcased across the 8 structures!
+        for (String expected : EXPECTED_WAVE1_ENRICHMENT_BLOCKS) {
+            assertTrue(observedAcrossAllStructures.contains(expected),
+                    "Wave-1 enrichment block missing from all 8 structures: " + expected);
+        }
+        assertTrue(totalSmallTanks >= 12, "Expected >=12 assembled cylindrical small tanks across structures, got " + totalSmallTanks);
+        assertTrue(totalVacbeds >= 3, "Expected >=3 paired vacbeds across structures, got " + totalVacbeds);
+        assertTrue(totalCrosses >= 4, "Expected >=4 paired restraint crosses across structures, got " + totalCrosses);
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. All 6 New Predators Present in Live Spawners & Worldgen Spawn Overrides
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allSixPredatorsAppearInSpawnersAndWorldgenOverrides() throws IOException {
+        Set<String> spawnerEntities = new HashSet<>();
+        int totalSpawners = 0;
+
+        for (ParsedStructure s : structures.values()) {
+            for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                if ("minecraft:spawner".equals(e.getValue().palette.name)) {
+                    totalSpawners++;
+                    Map<String, Object> be = e.getValue().beNbt;
+                    assertNotNull(be, s.name + ": spawner missing BE NBT at " + e.getKey());
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> spawnData = (Map<String, Object>) be.get("SpawnData");
+                    assertNotNull(spawnData, s.name + ": spawner missing SpawnData at " + e.getKey());
+                    @SuppressWarnings("unchecked")
+                    Map<String, Object> entity = (Map<String, Object>) spawnData.get("entity");
+                    assertNotNull(entity, s.name + ": spawner missing SpawnData.entity at " + e.getKey());
+                    String entId = String.valueOf(entity.get("id"));
+                    assertTrue(registeredLatexEntityIds.contains(entId),
+                            s.name + ": spawner references unregistered entity '" + entId + "' at " + e.getKey());
+                    spawnerEntities.add(entId);
+                }
+            }
+        }
+        assertTrue(totalSpawners >= 12, "Expected >=12 monster spawners across 8 structures, got " + totalSpawners);
+
+        // Every single one of the 6 new Wave-1 predators must appear in live structure spawners
+        for (String pred : SIX_NEW_PREDATORS) {
+            assertTrue(spawnerEntities.contains(pred),
+                    "New Wave-1 predator missing from structure spawners: " + pred + " (found=" + spawnerEntities + ")");
+        }
+
+        // And all 6 new predators must appear in worldgen/structure/*.json spawn_overrides
+        Set<String> overrideEntities = new HashSet<>();
+        for (String id : ModIdsV2.STRUCTURE_IDS) {
+            JsonObject structJson = parseJsonNoBom(dataRoot.resolve("worldgen/structure/" + id + ".json"));
+            JsonArray spawns = structJson.getAsJsonObject("spawn_overrides")
+                    .getAsJsonObject("monster")
+                    .getAsJsonArray("spawns");
+            assertTrue(spawns.size() >= 3, id + ": expected >=3 spawn_overrides entries");
+            for (JsonElement el : spawns) {
+                JsonObject sp = el.getAsJsonObject();
+                String entId = sp.get("type").getAsString();
+                assertTrue(registeredLatexEntityIds.contains(entId),
+                        id + ": spawn_overrides references unregistered entity: " + entId);
+                assertTrue(sp.has("count"), id + ": MC 26.4 spawn entry must use 'count', not legacy minCount/maxCount");
+                assertFalse(sp.has("minCount") || sp.has("maxCount"), id + ": legacy minCount/maxCount found");
+                overrideEntities.add(entId);
+            }
+        }
+        for (String pred : SIX_NEW_PREDATORS) {
+            assertTrue(overrideEntities.contains(pred),
+                    "New Wave-1 predator missing from worldgen structure spawn_overrides: " + pred);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. All Chests Reference Existing Valid MC 26.4 Loot Tables (Zero Boss Seeds)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allReferencedChestLootTablesExistAreValidMc264AndExcludeBossSeeds() throws IOException {
+        Set<String> referencedTables = new HashSet<>();
+        int totalChests = 0;
+
+        for (ParsedStructure s : structures.values()) {
+            int structChests = 0;
+            for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                if ("minecraft:chest".equals(e.getValue().palette.name)) {
+                    totalChests++;
+                    structChests++;
+                    BlockPosKey p = e.getKey();
+                    String above = s.blockId(p.x, p.y + 1, p.z);
+                    assertTrue("minecraft:air".equals(above)
+                                    || "latexcraft:containment_glass".equals(above)
+                                    || "latexcraft:industrial_catwalk".equals(above)
+                                    || "latexcraft:cell_light_strip".equals(above),
+                            s.name + ": chest blocked from above at " + p + " by " + above);
+
+                    Map<String, Object> be = e.getValue().beNbt;
+                    assertNotNull(be, s.name + ": chest missing BE NBT at " + p);
+                    String lt = String.valueOf(be.get("LootTable"));
+                    assertTrue(lt.startsWith("latexcraft:chests/"),
+                            s.name + ": unexpected chest LootTable '" + lt + "' at " + p);
+                    referencedTables.add(lt);
+                }
+            }
+            assertTrue(structChests >= 2, s.name + ": expected >=2 loot chests, got " + structChests);
+        }
+        assertEquals(8, referencedTables.size(), "Expected 8 distinct themed chest loot tables across the 8 structures");
+        assertTrue(totalChests >= 22, "Expected >=22 total loot chests across 8 structures, got " + totalChests);
+
+        for (String lt : referencedTables) {
+            String rel = lt.substring("latexcraft:".length());
+            Path ltPath = dataRoot.resolve("loot_table/" + rel + ".json");
+            assertTrue(Files.isRegularFile(ltPath), "Missing referenced chest loot table: " + ltPath);
+            String raw = readUtf8NoBom(ltPath);
+            assertFalse(raw.contains("latex_tree_seeds"), "Boss-exclusive latex_tree_seeds leaked into " + lt);
+            assertFalse(raw.contains("\"functions\"") || raw.contains("\"function\""),
+                    "Legacy 'functions'/'function' detected in MC 26.4 chest loot table: " + lt);
+
+            JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
+            assertEquals("minecraft:chest", obj.get("type").getAsString());
+            for (JsonElement poolEl : obj.getAsJsonArray("pools")) {
+                for (JsonElement entryEl : poolEl.getAsJsonObject().getAsJsonArray("entries")) {
+                    String itemId = entryEl.getAsJsonObject().get("name").getAsString();
+                    if (itemId.startsWith("latexcraft:")) {
+                        assertTrue(registeredLatexItemIds.contains(itemId),
+                                lt + ": chest loot references unknown latexcraft item '" + itemId + "'");
+                    } else {
+                        assertTrue(VALID_MINECRAFT_ID.matcher(itemId).matches(),
+                                lt + ": malformed vanilla item ID '" + itemId + "'");
+                    }
+                }
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Worldgen Structure Sets, Template Pools & 6-Biome Coverage Consistency
+    // -------------------------------------------------------------------------
+
+    @Test
+    void worldgenStructureSetsTemplatePoolsAndBiomeCoverageAreConsistent() throws IOException {
+        Set<String> validBiomes = new HashSet<>();
+        for (String b : ModIdsV2.BIOME_IDS) {
+            validBiomes.add("latexcraft:" + b);
+        }
+        Map<String, Integer> biomeCounts = new HashMap<>();
+        validBiomes.forEach(b -> biomeCounts.put(b, 0));
+
+        for (String id : ModIdsV2.STRUCTURE_IDS) {
+            JsonObject structJson = parseJsonNoBom(dataRoot.resolve("worldgen/structure/" + id + ".json"));
+            assertEquals("latexcraft:" + id, structJson.get("start_pool").getAsString());
+            int startY = structJson.getAsJsonObject("start_height").get("absolute").getAsInt();
+            assertTrue(startY <= -3, id + ": start_height must be <= -3 for deep foundation skirt embed");
+            String adapt = structJson.get("terrain_adaptation").getAsString();
+            assertTrue("beard_box".equals(adapt) || "beard_thin".equals(adapt), id + ": invalid terrain_adaptation");
+
+            for (JsonElement bEl : structJson.getAsJsonArray("biomes")) {
+                String b = bEl.getAsString();
+                assertTrue(validBiomes.contains(b), id + ": unknown biome '" + b + "'");
+                biomeCounts.merge(b, 1, Integer::sum);
+            }
+
+            JsonObject poolJson = parseJsonNoBom(dataRoot.resolve("worldgen/template_pool/" + id + ".json"));
+            JsonArray elements = poolJson.getAsJsonArray("elements");
+            assertFalse(elements.isEmpty(), id + ": empty template_pool");
+            String loc = elements.get(0).getAsJsonObject().getAsJsonObject("element").get("location").getAsString();
+            assertEquals("latexcraft:" + id, loc, id + ": template_pool location mismatch");
+        }
+
+        // Every one of the 6 biomes must have >= 2 structures
+        for (Map.Entry<String, Integer> e : biomeCounts.entrySet()) {
+            assertTrue(e.getValue() >= 2, "Biome " + e.getKey() + " covered by fewer than 2 structures: " + e.getValue());
+        }
+
+        // Structure sets: balanced spacing [20..36], separation [8..14], unique salts, all 8 structures covered
+        Set<String> covered = new HashSet<>();
+        Set<Integer> salts = new HashSet<>();
+        try (Stream<Path> walk = Files.list(dataRoot.resolve("worldgen/structure_set"))) {
+            List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
+            assertEquals(3, sets.size(), "Expected 3 balanced structure_set JSONs");
+            for (Path ss : sets) {
+                JsonObject obj = parseJsonNoBom(ss);
+                JsonObject pl = obj.getAsJsonObject("placement");
+                int spacing = pl.get("spacing").getAsInt();
+                int separation = pl.get("separation").getAsInt();
+                int salt = pl.get("salt").getAsInt();
+                assertTrue(spacing >= 20 && spacing <= 36, ss.getFileName() + ": spacing out of [20..36]: " + spacing);
+                assertTrue(separation >= 8 && separation <= 14 && separation < spacing,
+                        ss.getFileName() + ": separation out of [8..14]: " + separation);
+                assertTrue(salts.add(salt), "Duplicate structure_set salt: " + salt);
+
+                for (JsonElement stEl : obj.getAsJsonArray("structures")) {
+                    String sRef = stEl.getAsJsonObject().get("structure").getAsString();
+                    assertTrue(sRef.startsWith("latexcraft:"));
+                    String sId = sRef.substring("latexcraft:".length());
+                    assertTrue(structures.containsKey(sId), ss.getFileName() + ": references unknown structure " + sRef);
+                    covered.add(sId);
+                }
+            }
+        }
+        assertEquals(structures.keySet(), covered, "Structure sets must cover all 8 structures");
+    }
+
+    // -------------------------------------------------------------------------
+    // Minimal Pure-Java MC 26.4 Big-Endian GZIP NBT Reader & Helpers
+    // -------------------------------------------------------------------------
+
+    private record BlockPosKey(int x, int y, int z) {
+        @Override
+        public String toString() {
+            return "(" + x + "," + y + "," + z + ")";
+        }
+    }
+
+    private record PaletteEntry(String name, Map<String, String> props) {}
+
+    private record PlacedBlock(PaletteEntry palette, Map<String, Object> beNbt) {}
+
+    private static final class ParsedStructure {
+        final String name;
+        final int dataVersion;
+        final int sx;
+        final int sy;
+        final int sz;
+        final List<PaletteEntry> palette;
+        final Map<BlockPosKey, PlacedBlock> grid;
+
+        ParsedStructure(
+                String name,
+                int dataVersion,
+                int sx,
+                int sy,
+                int sz,
+                List<PaletteEntry> palette,
+                Map<BlockPosKey, PlacedBlock> grid
+        ) {
+            this.name = name;
+            this.dataVersion = dataVersion;
+            this.sx = sx;
+            this.sy = sy;
+            this.sz = sz;
+            this.palette = palette;
+            this.grid = grid;
+        }
+
+        String blockId(BlockPosKey key) {
+            PlacedBlock pb = grid.get(key);
+            return pb == null ? "minecraft:air" : pb.palette.name;
+        }
+
+        String blockId(int x, int y, int z) {
+            if (x < 0 || x >= sx || y < 0 || y >= sy || z < 0 || z >= sz) {
+                return "minecraft:air";
+            }
+            return blockId(new BlockPosKey(x, y, z));
+        }
+    }
+
+    @SuppressWarnings("unchecked")
+    private static ParsedStructure parseStructureNbt(String name, Path path) throws IOException {
+        byte[] gzBytes = Files.readAllBytes(path);
+        assertTrue(gzBytes.length > 18 && gzBytes[0] == 0x1F && gzBytes[1] == (byte) 0x8B,
+                name + ": invalid GZIP magic bytes");
+        Map<String, Object> root;
+        try (DataInputStream in = new DataInputStream(new BufferedInputStream(
+                new GZIPInputStream(new ByteArrayInputStream(gzBytes))))) {
+            byte rootType = in.readByte();
+            assertEquals(10, rootType, name + ": NBT root tag must be TAG_Compound (10)");
+            in.readUTF(); // root name
+            root = (Map<String, Object>) readTagPayload(in, 10);
+        }
+
+        int dataVersion = ((Number) root.get("DataVersion")).intValue();
+        List<Integer> size = (List<Integer>) root.get("size");
+        int sx = size.get(0);
+        int sy = size.get(1);
+        int sz = size.get(2);
+
+        List<Map<String, Object>> rawPalette = (List<Map<String, Object>>) root.get("palette");
+        List<PaletteEntry> palette = new ArrayList<>(rawPalette.size());
+        for (Map<String, Object> entry : rawPalette) {
+            String blockName = String.valueOf(entry.get("Name"));
+            Map<String, String> props = new HashMap<>();
+            if (entry.containsKey("Properties")) {
+                Map<String, Object> rawProps = (Map<String, Object>) entry.get("Properties");
+                for (Map.Entry<String, Object> pe : rawProps.entrySet()) {
+                    props.put(pe.getKey(), String.valueOf(pe.getValue()));
+                }
+            }
+            palette.add(new PaletteEntry(blockName, Collections.unmodifiableMap(props)));
+        }
+
+        List<Map<String, Object>> rawBlocks = (List<Map<String, Object>>) root.get("blocks");
+        Map<BlockPosKey, PlacedBlock> grid = new HashMap<>(rawBlocks.size() * 2);
+        for (Map<String, Object> blk : rawBlocks) {
+            List<Integer> pos = (List<Integer>) blk.get("pos");
+            int x = pos.get(0);
+            int y = pos.get(1);
+            int z = pos.get(2);
+            assertTrue(x >= 0 && x < sx && y >= 0 && y < sy && z >= 0 && z < sz,
+                    name + ": out-of-bounds block pos (" + x + "," + y + "," + z + ")");
+            int stateIdx = ((Number) blk.get("state")).intValue();
+            assertTrue(stateIdx >= 0 && stateIdx < palette.size(),
+                    name + ": palette index out of bounds: " + stateIdx);
+            Map<String, Object> beNbt = (Map<String, Object>) blk.get("nbt");
+            grid.put(new BlockPosKey(x, y, z), new PlacedBlock(palette.get(stateIdx), beNbt));
+        }
+
+        return new ParsedStructure(name, dataVersion, sx, sy, sz, palette, grid);
+    }
+
+    private static Object readTagPayload(DataInputStream in, int tagType) throws IOException {
+        return switch (tagType) {
+            case 1 -> in.readByte();
+            case 2 -> in.readShort();
+            case 3 -> in.readInt();
+            case 4 -> in.readLong();
+            case 5 -> in.readFloat();
+            case 6 -> in.readDouble();
+            case 7 -> {
+                int len = in.readInt();
+                byte[] arr = new byte[len];
+                in.readFully(arr);
+                yield arr;
+            }
+            case 8 -> in.readUTF();
+            case 9 -> {
+                int elemType = in.readUnsignedByte();
+                int len = in.readInt();
+                List<Object> list = new ArrayList<>(Math.max(0, len));
+                for (int i = 0; i < len; i++) {
+                    list.add(readTagPayload(in, elemType));
+                }
+                yield list;
+            }
+            case 10 -> {
+                Map<String, Object> map = new LinkedHashMap<>();
+                while (true) {
+                    int childType = in.readUnsignedByte();
+                    if (childType == 0) {
+                        break;
+                    }
+                    String key = in.readUTF();
+                    map.put(key, readTagPayload(in, childType));
+                }
+                yield map;
+            }
+            case 11 -> {
+                int len = in.readInt();
+                int[] arr = new int[len];
+                for (int i = 0; i < len; i++) {
+                    arr[i] = in.readInt();
+                }
+                yield arr;
+            }
+            case 12 -> {
+                int len = in.readInt();
+                long[] arr = new long[len];
+                for (int i = 0; i < len; i++) {
+                    arr[i] = in.readLong();
+                }
+                yield arr;
+            }
+            default -> throw new IOException("Unsupported NBT tag type: " + tagType);
+        };
+    }
+
+    private static String readUtf8NoBom(Path path) throws IOException {
+        byte[] bytes = Files.readAllBytes(path);
+        assertFalse(bytes.length >= 3
+                        && bytes[0] == (byte) 0xEF
+                        && bytes[1] == (byte) 0xBB
+                        && bytes[2] == (byte) 0xBF,
+                "UTF-8 BOM detected in " + path);
+        return new String(bytes, StandardCharsets.UTF_8);
+    }
+
+    private static JsonObject parseJsonNoBom(Path path) throws IOException {
+        return JsonParser.parseString(readUtf8NoBom(path)).getAsJsonObject();
+    }
+}
