@@ -18,13 +18,12 @@ import net.minecraft.world.level.levelgen.feature.Feature;
  * Hero MC 26.4 procedural worldgen feature for the sculpted **Weeping Goo Willow**
  * ({@code latexcraft:weeping_goo_willow}):
  * <ul>
+ *   <li>Zero-GC {@link BlockPos.MutableBlockPos} reuse across all trunk, shoreline root, bough,
+ *       canopy, and tendril placement loops (zero inner-loop {@code BlockPos} allocations).</li>
  *   <li>Gracefully curving {@code latex_tree_log} trunk (7–11 blocks tall, max lean 1 block) with
- *       flared shoreline roots strictly anchored onto solid terrain (zero hovering roots).</li>
- *   <li>5–7 arching asymmetric boughs (length 3–4 + r=2 leaf skirts -> strictly {@code <= 7} blocks
- *       from origin) spreading outward into a wide weeping dome of glossy {@code latex_tree_leaves}.</li>
- *   <li>Lush cascading 2–6 block curtains of glowing {@code hanging_goo_tendril} draped strictly
- *       above ground and liquid pools, plus occasional ripe {@code latex_tree_fruit_block} under
- *       inner boughs and glowing resin bushes near the roots.</li>
+ *       flared shoreline roots anchored strictly onto solid terrain.</li>
+ *   <li>5–7 arching asymmetric boughs + drooping {@code PERSISTENT=false} canopies within L1
+ *       distance {@code <= 5} of logs and strictly fenced inside {@code <= 7} blocks of origin.</li>
  * </ul>
  */
 public record WeepingGooWillowFeature(
@@ -34,6 +33,8 @@ public record WeepingGooWillowFeature(
         float tendrilChance,
         int maxTendrilLength
 ) implements Feature {
+
+    private static final Direction[] CARDINAL_DIRS = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 
     public static final MapCodec<WeepingGooWillowFeature> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Codec.intRange(5, 16).optionalFieldOf("min_height", 7).forGetter(WeepingGooWillowFeature::minHeight),
@@ -50,21 +51,31 @@ public record WeepingGooWillowFeature(
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        if (!LatexFloraSoils.isValidPlantingSoil(level.getBlockState(origin.below()))) {
+        final int ox = origin.getX();
+        final int oy = origin.getY();
+        final int oz = origin.getZ();
+        final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+
+        cursor.set(ox, oy - 1, oz);
+        if (!LatexFloraSoils.isValidPlantingSoil(level.getBlockState(cursor))) {
             return false;
         }
         int lo = Math.min(minHeight, maxHeight);
         int hi = Math.max(minHeight, maxHeight);
         int height = lo + random.nextInt(Math.max(1, hi - lo + 1));
 
-        if (level.isOutsideBuildHeight(origin.above(height + 4))) {
+        cursor.set(ox, oy + height + 4, oz);
+        if (level.isOutsideBuildHeight(cursor)) {
             return false;
         }
-        if (LatexFloraTreeMath.findSolidGroundDepth(level, origin.below(), 4) < 0) {
+        if (LatexFloraTreeMath.findSolidGroundDepth(level, cursor, ox, oy - 1, oz, 4) < 0) {
             return false;
         }
-        for (int y = 1; y <= Math.min(height, 7); y++) {
-            if (!LatexFloraTreeMath.isReplaceableForTree(level.getBlockState(origin.above(y)))) {
+        int checkTop = Math.min(height, 7);
+        for (int y = 1; y <= checkTop; y++) {
+            cursor.set(ox, oy + y, oz);
+            if (!LatexFloraTreeMath.isReplaceableForTree(level.getBlockState(cursor))) {
                 return false;
             }
         }
@@ -75,21 +86,22 @@ public record WeepingGooWillowFeature(
                 .trySetValue(LatexTreeFruitBlock.AGE, 2);
 
         // 1. Anchor trunk base cleanly into solid terrain (zero floating base)
-        LatexFloraTreeMath.groundRootColumn(level, origin, origin.below(), willowLog, 4);
+        LatexFloraTreeMath.groundRootColumn(level, cursor, ox, oz, ox, oy - 1, oz, willowLog, 4);
 
-        // 2. Flared curved shoreline roots gripping outward in 4 directions (only where solid terrain anchors!)
-        Direction[] dirs = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
-        for (Direction d : dirs) {
+        // 2. Flared curved shoreline roots gripping outward in 4 directions (strictly grounded!)
+        for (Direction d : CARDINAL_DIRS) {
             if (random.nextFloat() < 0.85F) {
-                BlockPos r1 = origin.relative(d);
-                if (LatexFloraTreeMath.groundRootColumn(level, origin, r1.below(), willowLog, 8)) {
-                    LatexFloraTreeMath.placeLog(level, origin, r1.above(), willowLog, Direction.Axis.Y);
-                    LatexFloraTreeMath.placeLog(level, origin, r1, willowLog, d.getAxis());
+                int r1x = ox + d.getStepX();
+                int r1z = oz + d.getStepZ();
+                if (LatexFloraTreeMath.groundRootColumn(level, cursor, ox, oz, r1x, oy - 1, r1z, willowLog, 8)) {
+                    LatexFloraTreeMath.placeLog(level, cursor, ox, oz, r1x, oy + 1, r1z, willowLog, Direction.Axis.Y);
+                    LatexFloraTreeMath.placeLog(level, cursor, ox, oz, r1x, oy, r1z, willowLog, d.getAxis());
 
                     if (random.nextFloat() < 0.65F) {
-                        BlockPos r2 = r1.relative(d);
-                        if (LatexFloraTreeMath.groundRootColumn(level, origin, r2.below(), willowLog, 8)) {
-                            LatexFloraTreeMath.placeLog(level, origin, r2, willowLog, d.getAxis());
+                        int r2x = r1x + d.getStepX();
+                        int r2z = r1z + d.getStepZ();
+                        if (LatexFloraTreeMath.groundRootColumn(level, cursor, ox, oz, r2x, oy - 1, r2z, willowLog, 8)) {
+                            LatexFloraTreeMath.placeLog(level, cursor, ox, oz, r2x, oy, r2z, willowLog, d.getAxis());
                         }
                     }
                 }
@@ -97,9 +109,11 @@ public record WeepingGooWillowFeature(
         }
 
         // 3. Gently leaning curved trunk rising to the willow crown (max lean = 1 block for <= 7 reach!)
-        Direction leanDir = dirs[random.nextInt(dirs.length)];
+        Direction leanDir = CARDINAL_DIRS[random.nextInt(CARDINAL_DIRS.length)];
         int leanStart = Math.max(3, height / 2);
-        BlockPos crownCenter = origin;
+        int crownX = ox;
+        int crownY = oy;
+        int crownZ = oz;
         int curX = 0;
         int curZ = 0;
         for (int y = 0; y < height; y++) {
@@ -107,19 +121,25 @@ public record WeepingGooWillowFeature(
                 curX = leanDir.getStepX();
                 curZ = leanDir.getStepZ();
             }
-            crownCenter = origin.offset(curX, y, curZ);
-            LatexFloraTreeMath.placeLog(level, origin, crownCenter, willowLog, Direction.Axis.Y);
+            crownX = ox + curX;
+            crownY = oy + y;
+            crownZ = oz + curZ;
+            LatexFloraTreeMath.placeLog(level, cursor, ox, oz, crownX, crownY, crownZ, willowLog, Direction.Axis.Y);
             if (y <= 1) {
-                BlockPos boleButtress = origin.offset(leanDir.getStepX(), y, leanDir.getStepZ());
-                if (LatexFloraTreeMath.findSolidGroundDepth(level, boleButtress.below(y + 1), 6) >= 0) {
-                    LatexFloraTreeMath.placeLog(level, origin, boleButtress, willowLog, Direction.Axis.Y);
+                int bx = ox + leanDir.getStepX();
+                int bz = oz + leanDir.getStepZ();
+                if (LatexFloraTreeMath.findSolidGroundDepth(level, cursor, bx, oy - 1, bz, 6) >= 0) {
+                    LatexFloraTreeMath.placeLog(level, cursor, ox, oz, bx, oy + y, bz, willowLog, Direction.Axis.Y);
                 }
             }
         }
 
+        // Extend top crown log 1 block into upper dome center so all dome leaves stay L1 <= 5 from a log
+        LatexFloraTreeMath.placeLog(level, cursor, ox, oz, crownX, crownY + 1, crownZ, willowLog, Direction.Axis.Y);
+
         // 4. Broad domed upper canopy cap over the crown center
         LatexFloraTreeMath.placeLeafCushion(
-                level, random, origin, crownCenter.above(1),
+                level, random, cursor, probe, ox, oz, crownX, crownY + 1, crownZ,
                 3, 3, 2, willowLeaves,
                 tendrilChance * 0.42F, Math.max(2, maxTendrilLength - 2)
         );
@@ -129,45 +149,49 @@ public record WeepingGooWillowFeature(
         for (int i = 0; i < boughCount; i++) {
             double angle = phase + (i * Math.PI * 2.0 / boughCount) + (random.nextDouble() - 0.5) * 0.34;
             int len = 3 + random.nextInt(2); // 3..4 blocks outward (1 lean + 4 bough + 2 pad = 7 <= MAX_SAFE_TREE_REACH!)
-            int startDrop = (i % 2 == 0) ? 0 : -1;
-            BlockPos boughAnchor = crownCenter.offset(0, startDrop, 0);
-            LatexFloraTreeMath.Offset3i tip = LatexFloraTreeMath.computeBranchTip(angle, len, 0);
-            Direction.Axis axis = LatexFloraTreeMath.dominantAxis(tip.dx(), 0, tip.dz());
+            int anchorY = crownY + ((i % 2 == 0) ? 0 : -1);
+            int tipDx = LatexFloraTreeMath.computeBranchDx(angle, len);
+            int tipDz = LatexFloraTreeMath.computeBranchDz(angle, len);
+            Direction.Axis axis = LatexFloraTreeMath.dominantAxis(tipDx, 0, tipDz);
 
-            int steps = Math.max(2, Math.max(Math.abs(tip.dx()), Math.abs(tip.dz())));
-            BlockPos tipPos = boughAnchor;
+            int steps = Math.max(2, Math.max(Math.abs(tipDx), Math.abs(tipDz)));
+            int tipX = crownX;
+            int tipY = anchorY;
+            int tipZ = crownZ;
             for (int s = 1; s <= steps; s++) {
                 double frac = (double) s / steps;
                 int archY = (s < steps) ? 1 : 0;
-                int px = (int) Math.round(tip.dx() * frac);
-                int pz = (int) Math.round(tip.dz() * frac);
-                tipPos = boughAnchor.offset(px, archY, pz);
-                LatexFloraTreeMath.placeLog(level, origin, tipPos, willowLog, axis);
+                tipX = crownX + (int) Math.round(tipDx * frac);
+                tipY = anchorY + archY;
+                tipZ = crownZ + (int) Math.round(tipDz * frac);
+                LatexFloraTreeMath.placeLog(level, cursor, ox, oz, tipX, tipY, tipZ, willowLog, axis);
             }
 
             // Drooping willow leaf pad around bough tip with heavy weeping goo tendril curtains!
             LatexFloraTreeMath.placeLeafCushion(
-                    level, random, origin, tipPos,
+                    level, random, cursor, probe, ox, oz, tipX, tipY, tipZ,
                     2, 2, 2, willowLeaves,
                     tendrilChance, maxTendrilLength
             );
 
-            // Hanging leaf frond at outer tip + draped weeping tendril curtain safely above ground/water
-            BlockPos skirtPos = tipPos.below();
-            if (LatexFloraTreeMath.placeLeaf(level, origin, skirtPos, willowLeaves, 3)) {
+            // Hanging leaf frond at outer tip (L1 distance 1 from tip log) + draped weeping tendril
+            if (LatexFloraTreeMath.placeLeaf(level, cursor, ox, oz, tipX, tipY - 1, tipZ, willowLeaves, 1)) {
                 int dropLen = LatexFloraTreeMath.clampTendrilLength(
                         2 + random.nextInt(Math.max(1, maxTendrilLength - 1)), maxTendrilLength);
-                LatexFloraTreeMath.drapeTendrilCurtain(level, origin, skirtPos.below(), dropLen);
+                LatexFloraTreeMath.drapeTendrilCurtain(level, probe, ox, oz, tipX, tipY - 2, tipZ, dropLen);
             }
 
             // Occasional ripe latex fruit tucked beneath inner boughs
-            BlockPos innerUnder = boughAnchor.offset(tip.dx() / 2, 0, tip.dz() / 2);
-            if (random.nextFloat() < 0.28F
-                    && LatexFloraTreeMath.isWithinSafeReach(origin, innerUnder)
-                    && !level.isOutsideBuildHeight(innerUnder)
-                    && level.getBlockState(innerUnder).isAir()
-                    && level.getBlockState(innerUnder.above()).is(ModLatexTreeV2.LATEX_TREE_LEAVES.get())) {
-                level.setBlock(innerUnder, ripeFruit, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            int fx = crownX + tipDx / 2;
+            int fz = crownZ + tipDz / 2;
+            if (random.nextFloat() < 0.28F && LatexFloraTreeMath.isWithinSafeReach(ox, oz, fx, fz)) {
+                cursor.set(fx, anchorY, fz);
+                probe.set(fx, anchorY + 1, fz);
+                if (!level.isOutsideBuildHeight(cursor)
+                        && level.getBlockState(cursor).isAir()
+                        && level.getBlockState(probe).is(ModLatexTreeV2.LATEX_TREE_LEAVES.get())) {
+                    level.setBlock(cursor, ripeFruit, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
             }
         }
 
@@ -178,14 +202,18 @@ public record WeepingGooWillowFeature(
             if (Math.abs(gx) + Math.abs(gz) < 2) {
                 continue;
             }
-            BlockPos bushPos = origin.offset(gx, 0, gz);
-            if (LatexFloraTreeMath.isWithinSafeReach(origin, bushPos)
-                    && !level.isOutsideBuildHeight(bushPos)
-                    && level.getBlockState(bushPos).isAir()
-                    && LatexFloraSoils.isValidPlantingSoil(level.getBlockState(bushPos.below()))
-                    && random.nextFloat() < 0.48F) {
-                level.setBlock(bushPos, ModFloraV2.GLOWING_RESIN_BUSH.get().defaultBlockState(),
-                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            int bx = ox + gx;
+            int bz = oz + gz;
+            if (LatexFloraTreeMath.isWithinSafeReach(ox, oz, bx, bz)) {
+                cursor.set(bx, oy, bz);
+                probe.set(bx, oy - 1, bz);
+                if (!level.isOutsideBuildHeight(cursor)
+                        && level.getBlockState(cursor).isAir()
+                        && LatexFloraSoils.isValidPlantingSoil(level.getBlockState(probe))
+                        && random.nextFloat() < 0.48F) {
+                    level.setBlock(cursor, ModFloraV2.GLOWING_RESIN_BUSH.get().defaultBlockState(),
+                            Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                }
             }
         }
 

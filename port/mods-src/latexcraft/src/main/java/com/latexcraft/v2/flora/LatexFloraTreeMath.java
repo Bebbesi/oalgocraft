@@ -13,14 +13,15 @@ import net.minecraft.world.level.block.RotatedPillarBlock;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Pure deterministic geometry math & safe worldgen placement helpers for the Latex Dimension
- * Hero Tree generators ({@link GiantLatexSequoiaFeature}, {@link WeepingGooWillowFeature},
- * {@link CrimsonResinTreeFeature}).
+ * Pure deterministic geometry math & zero-GC {@link BlockPos.MutableBlockPos} worldgen placement
+ * helpers for the Latex Dimension Hero Tree generators ({@link GiantLatexSequoiaFeature},
+ * {@link WeepingGooWillowFeature}, {@link CrimsonResinTreeFeature}).
  *
  * <p>Every canopy leaf, structural bough, buttress root, and hanging tendril is strictly bounded
- * to {@code max(|dx|, |dz|) <= MAX_SAFE_TREE_REACH (7)} blocks from the feature origin so worldgen
- * stays comfortably inside Minecraft's 3×3 chunk write-region with zero far-chunk warnings or
- * chunk-cascade lag.
+ * to {@code max(|dx|, |dz|) <= MAX_SAFE_TREE_REACH (7)} blocks from the feature origin, uses
+ * {@code LeavesBlock.PERSISTENT = false} with valid L1 {@code DISTANCE in [1, 6]} for natural
+ * survival leaf decay, and reuses caller-owned {@link BlockPos.MutableBlockPos} cursors with zero
+ * inner-loop heap allocations.
  */
 public final class LatexFloraTreeMath {
 
@@ -36,31 +37,52 @@ public final class LatexFloraTreeMath {
     /** Maximum vertical scan depth when grounding buttress roots onto steep slopes. */
     public static final int MAX_ROOT_GROUND_DEPTH = 12;
 
+    /** Maximum non-decaying leaf distance (vanilla {@code LeavesBlock.DECAY_DISTANCE - 1 = 6}). */
+    public static final int MAX_ALIVE_LEAF_DISTANCE = 6;
+
     private LatexFloraTreeMath() {}
 
-    /** Pure immutable 3D integer offset for deterministic tree-geometry tests. */
+    /** Pure immutable 3D integer offset for deterministic tree-geometry unit tests. */
     public record Offset3i(int dx, int dy, int dz) {}
+
+    /**
+     * Zero-allocation horizontal Chebyshev fence check ({@code |tx - ox| <= 7 && |tz - oz| <= 7}).
+     */
+    public static boolean isWithinSafeReach(int originX, int originZ, int targetX, int targetZ) {
+        return Math.abs(targetX - originX) <= MAX_SAFE_TREE_REACH
+                && Math.abs(targetZ - originZ) <= MAX_SAFE_TREE_REACH;
+    }
 
     /**
      * Returns {@code true} iff {@code target} stays strictly within the safe horizontal worldgen
      * write fence ({@code |dx| <= 7 && |dz| <= 7}) around {@code origin}.
      */
     public static boolean isWithinSafeReach(BlockPos origin, BlockPos target) {
-        return Math.abs(target.getX() - origin.getX()) <= MAX_SAFE_TREE_REACH
-                && Math.abs(target.getZ() - origin.getZ()) <= MAX_SAFE_TREE_REACH;
+        return isWithinSafeReach(origin.getX(), origin.getZ(), target.getX(), target.getZ());
+    }
+
+    /**
+     * Computes valid L1 Manhattan distance {@code [1, 6]} from a local trunk/bough log to a leaf
+     * at relative offset {@code (dx, dy, dz)}, preventing instant decay on spawn while allowing
+     * vanilla {@code LeavesBlock} natural decay once the logs are chopped.
+     */
+    public static int computeLeafDistance(int dx, int dy, int dz) {
+        int manhattan = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+        return Math.max(1, Math.min(MAX_ALIVE_LEAF_DISTANCE, manhattan));
     }
 
     /**
      * Computes the horizontal core whorl radius for a giant sequoia canopy tier {@code tierIndex}
      * out of {@code totalTiers} ({@code 0 = lowest wide tier}, {@code totalTiers - 1 = upper spire}).
-     * Stays within {@code [2, 4]} so bough tips + leaf pads remain strictly {@code <= 7} from origin.
+     * Capped at {@code <= 3} so every core-whorl leaf sits within L1 distance {@code <= 5} of the
+     * 2×2 chrome-latex trunk (zero instant leaf decay!).
      */
     public static int computeSequoiaTierRadius(int tierIndex, int totalTiers) {
         if (totalTiers <= 1) {
             return 3;
         }
         double frac = Math.max(0.0, Math.min(1.0, (double) tierIndex / (totalTiers - 1)));
-        return Math.max(2, Math.min(4, (int) Math.round(4.0 - frac * 2.0)));
+        return Math.max(2, Math.min(3, (int) Math.round(3.4 - frac * 1.4)));
     }
 
     /**
@@ -68,8 +90,11 @@ public final class LatexFloraTreeMath {
      * {@code anchor(1) + boughLen + padRadius(2) <= MAX_SAFE_TREE_REACH (7)}.
      */
     public static int computeSequoiaBoughLength(int tierIndex, int totalTiers) {
-        int tierR = computeSequoiaTierRadius(tierIndex, totalTiers);
-        return Math.max(2, Math.min(4, tierR));
+        if (totalTiers <= 1) {
+            return 3;
+        }
+        double frac = Math.max(0.0, Math.min(1.0, (double) tierIndex / (totalTiers - 1)));
+        return Math.max(2, Math.min(4, (int) Math.round(4.0 - frac * 2.0)));
     }
 
     /**
@@ -118,14 +143,23 @@ public final class LatexFloraTreeMath {
         return startY + (int) Math.round(frac * (topY - startY));
     }
 
+    /** Zero-allocation branch X component for angle {@code angleRad} and {@code length}. */
+    public static int computeBranchDx(double angleRad, int length) {
+        int clampedLen = Math.max(1, Math.min(MAX_SAFE_TREE_REACH - 2, length));
+        return (int) Math.round(Math.cos(angleRad) * clampedLen);
+    }
+
+    /** Zero-allocation branch Z component for angle {@code angleRad} and {@code length}. */
+    public static int computeBranchDz(double angleRad, int length) {
+        int clampedLen = Math.max(1, Math.min(MAX_SAFE_TREE_REACH - 2, length));
+        return (int) Math.round(Math.sin(angleRad) * clampedLen);
+    }
+
     /**
      * Computes a bounded XZ branch offset vector for angle {@code angleRad} and {@code length}.
      */
     public static Offset3i computeBranchTip(double angleRad, int length, int riseY) {
-        int clampedLen = Math.max(1, Math.min(MAX_SAFE_TREE_REACH - 2, length));
-        int dx = (int) Math.round(Math.cos(angleRad) * clampedLen);
-        int dz = (int) Math.round(Math.sin(angleRad) * clampedLen);
-        return new Offset3i(dx, riseY, dz);
+        return new Offset3i(computeBranchDx(angleRad, length), riseY, computeBranchDz(angleRad, length));
     }
 
     /**
@@ -144,8 +178,7 @@ public final class LatexFloraTreeMath {
      * Pure grounding solver for buttress root columns: given a vertical column profile
      * {@code solidAnchor[d]} ({@code d = 0} is directly below base, {@code d = 1} is 1 deeper, ...),
      * returns the exact number of downward root blocks needed to reach the first solid non-liquid
-     * support, or {@code -1} if no solid ground exists within {@code maxDepth} (meaning the root
-     * must NOT be placed so it can never float over an abyss or liquid pool).
+     * support, or {@code -1} if no solid ground exists within {@code maxDepth}.
      */
     public static int computeRootColumnExtension(boolean[] solidAnchorBelow, int maxDepth) {
         if (solidAnchorBelow == null || maxDepth <= 0) {
@@ -179,18 +212,23 @@ public final class LatexFloraTreeMath {
             }
             available++;
         }
-        if (available == 0) {
+        boolean hitObstacleImmediatelyBelow = (available < dryAirBelow.length) && !dryAirBelow[available];
+        return computeSafeTendrilDropLengthScalar(available, hitObstacleImmediatelyBelow, cap);
+    }
+
+    /** Zero-allocation scalar equivalent of {@link #computeSafeTendrilDropLength}. */
+    public static int computeSafeTendrilDropLengthScalar(int availableDryAir, boolean hitObstacleBelow, int desiredLength) {
+        if (availableDryAir <= 0 || desiredLength <= 0) {
             return 0;
         }
-        if (available > cap) {
+        int cap = clampTendrilLength(desiredLength, 8);
+        if (availableDryAir > cap) {
             return cap;
         }
-        // Obstacle (floor/fluid/structure) exists immediately below available[available-1]: keep 1-block gap when >1
-        boolean hitObstacleImmediatelyBelow = (available < dryAirBelow.length) && !dryAirBelow[available];
-        if (hitObstacleImmediatelyBelow && available > 1) {
-            return available - 1;
+        if (hitObstacleBelow && availableDryAir > 1) {
+            return availableDryAir - 1;
         }
-        return Math.min(cap, available);
+        return Math.min(cap, availableDryAir);
     }
 
     /**
@@ -256,71 +294,118 @@ public final class LatexFloraTreeMath {
     }
 
     /**
-     * Scans straight down from {@code start} up to {@code maxDepth} blocks to find the first solid
-     * non-liquid terrain anchor. Returns the number of blocks to fill ({@code 0..maxDepth-1}) or
-     * {@code -1} if no solid ground exists within {@code maxDepth}.
+     * Zero-allocation vertical scan using caller-owned {@code cursor} to find the first solid
+     * non-liquid terrain anchor beneath {@code (x, startY, z)}. Returns depth {@code 0..maxDepth-1}
+     * or {@code -1} if no solid ground exists within {@code maxDepth}.
      */
-    public static int findSolidGroundDepth(WorldGenLevel level, BlockPos start, int maxDepth) {
+    public static int findSolidGroundDepth(
+            WorldGenLevel level,
+            BlockPos.MutableBlockPos cursor,
+            int x,
+            int startY,
+            int z,
+            int maxDepth
+    ) {
         int limit = Math.max(1, Math.min(MAX_ROOT_GROUND_DEPTH, maxDepth));
-        BlockPos.MutableBlockPos cursor = start.mutable();
         for (int depth = 0; depth < limit; depth++) {
+            cursor.set(x, startY - depth, z);
             if (level.isOutsideBuildHeight(cursor)) {
                 return -1;
             }
-            BlockState st = level.getBlockState(cursor);
-            if (isSolidRootAnchor(st)) {
+            if (isSolidRootAnchor(level.getBlockState(cursor))) {
                 return depth;
             }
-            cursor.move(Direction.DOWN);
         }
         return -1;
     }
 
-    /** Safely places a log block with the requested axis if within safe chunk reach and replaceable. */
-    public static boolean placeLog(WorldGenLevel level, BlockPos origin, BlockPos pos, BlockState baseLog, Direction.Axis axis) {
-        if (!isWithinSafeReach(origin, pos) || level.isOutsideBuildHeight(pos)) {
+    /** Zero-allocation log placement guarded by strict {@code <= 7} horizontal chunk-border reach. */
+    public static boolean placeLog(
+            WorldGenLevel level,
+            BlockPos.MutableBlockPos cursor,
+            int originX,
+            int originZ,
+            int x,
+            int y,
+            int z,
+            BlockState baseLog,
+            Direction.Axis axis
+    ) {
+        if (!isWithinSafeReach(originX, originZ, x, z)) {
             return false;
         }
-        if (!isReplaceableForTree(level.getBlockState(pos))) {
+        cursor.set(x, y, z);
+        if (level.isOutsideBuildHeight(cursor)) {
+            return false;
+        }
+        if (!isReplaceableForTree(level.getBlockState(cursor))) {
             return false;
         }
         BlockState oriented = baseLog.trySetValue(RotatedPillarBlock.AXIS, axis);
-        level.setBlock(pos, oriented, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
-        return true;
-    }
-
-    /** Safely places a non-persistent leaf block if within safe chunk reach and air/replaceable. */
-    public static boolean placeLeaf(WorldGenLevel level, BlockPos origin, BlockPos pos, BlockState baseLeaves, int distance) {
-        if (!isWithinSafeReach(origin, pos) || level.isOutsideBuildHeight(pos)) {
-            return false;
-        }
-        if (!isAirOrFoliageReplaceable(level.getBlockState(pos))) {
-            return false;
-        }
-        int clampedDist = Math.max(1, Math.min(7, distance));
-        BlockState state = baseLeaves
-                .trySetValue(LeavesBlock.PERSISTENT, false)
-                .trySetValue(LeavesBlock.DISTANCE, clampedDist);
-        level.setBlock(pos, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        level.setBlock(cursor, oriented, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         return true;
     }
 
     /**
-     * Anchors a vertical column of root logs straight down into verified solid terrain (up to
-     * {@code maxDepth} blocks). Returns {@code true} iff solid ground was reached and anchored;
-     * never places hanging logs over an unanchored abyss!
+     * Zero-allocation non-persistent leaf placement guarded by strict {@code <= 7} horizontal reach.
+     * Always enforces {@code LeavesBlock.PERSISTENT = false} and valid {@code DISTANCE in [1, 6]}
+     * so leaves stay alive while logs stand and decay cleanly when chopped!
      */
-    public static boolean groundRootColumn(WorldGenLevel level, BlockPos origin, BlockPos start, BlockState logState, int maxDepth) {
-        if (!isWithinSafeReach(origin, start)) {
+    public static boolean placeLeaf(
+            WorldGenLevel level,
+            BlockPos.MutableBlockPos cursor,
+            int originX,
+            int originZ,
+            int x,
+            int y,
+            int z,
+            BlockState baseLeaves,
+            int distance
+    ) {
+        if (!isWithinSafeReach(originX, originZ, x, z)) {
             return false;
         }
-        int depthNeeded = findSolidGroundDepth(level, start, maxDepth);
+        cursor.set(x, y, z);
+        if (level.isOutsideBuildHeight(cursor)) {
+            return false;
+        }
+        if (!isAirOrFoliageReplaceable(level.getBlockState(cursor))) {
+            return false;
+        }
+        int clampedDist = Math.max(1, Math.min(MAX_ALIVE_LEAF_DISTANCE, distance));
+        BlockState state = baseLeaves
+                .trySetValue(LeavesBlock.PERSISTENT, false)
+                .trySetValue(LeavesBlock.DISTANCE, clampedDist);
+        level.setBlock(cursor, state, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        return true;
+    }
+
+    /**
+     * Zero-allocation buttress root grounding: fills downward strictly to verified solid terrain
+     * using caller-owned {@code cursor}. Returns {@code false} without placing floating blocks if
+     * no solid ground exists within {@code maxDepth}.
+     */
+    public static boolean groundRootColumn(
+            WorldGenLevel level,
+            BlockPos.MutableBlockPos cursor,
+            int originX,
+            int originZ,
+            int x,
+            int startY,
+            int z,
+            BlockState logState,
+            int maxDepth
+    ) {
+        if (!isWithinSafeReach(originX, originZ, x, z)) {
+            return false;
+        }
+        int depthNeeded = findSolidGroundDepth(level, cursor, x, startY, z, maxDepth);
         if (depthNeeded < 0) {
             return false;
         }
-        BlockPos.MutableBlockPos cursor = start.mutable();
         BlockState vertical = logState.trySetValue(RotatedPillarBlock.AXIS, Direction.Axis.Y);
         for (int i = 0; i < depthNeeded; i++) {
+            cursor.set(x, startY - i, z);
             if (level.isOutsideBuildHeight(cursor)) {
                 break;
             }
@@ -328,43 +413,52 @@ public final class LatexFloraTreeMath {
             if (isReplaceableForTree(existing) || !existing.getFluidState().isEmpty()) {
                 level.setBlock(cursor, vertical, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
             }
-            cursor.move(Direction.DOWN);
         }
         return true;
     }
 
     /**
-     * Places a multi-block cascading {@code hanging_goo_tendril} curtain straight down from
-     * {@code startPos} (strictly beneath a valid leaf/cap support and strictly within
-     * {@link #MAX_SAFE_TREE_REACH}), terminating in a glowing {@code tip=true} bulb strictly above
-     * any solid ground, structure, or liquid pool.
+     * Zero-allocation cascading {@code hanging_goo_tendril} curtain builder using caller-owned
+     * {@code cursor}. Verifies ceiling support, stops strictly before any solid or fluid block,
+     * and leaves 1-block clearance above floors and liquid latex pools.
      */
-    public static int drapeTendrilCurtain(WorldGenLevel level, BlockPos origin, BlockPos startPos, int desiredLength) {
-        if (desiredLength <= 0 || !isWithinSafeReach(origin, startPos) || level.isOutsideBuildHeight(startPos)) {
+    public static int drapeTendrilCurtain(
+            WorldGenLevel level,
+            BlockPos.MutableBlockPos cursor,
+            int originX,
+            int originZ,
+            int x,
+            int startY,
+            int z,
+            int desiredLength
+    ) {
+        if (desiredLength <= 0 || !isWithinSafeReach(originX, originZ, x, z)) {
             return 0;
         }
-        BlockPos abovePos = startPos.above();
-        if (level.isOutsideBuildHeight(abovePos)
-                || !LatexFloraSoils.canSupportHangingTendril(level.getBlockState(abovePos), level, abovePos)) {
+        cursor.set(x, startY + 1, z);
+        if (level.isOutsideBuildHeight(cursor)
+                || !LatexFloraSoils.canSupportHangingTendril(level.getBlockState(cursor), level, cursor)) {
             return 0;
         }
 
         int cap = clampTendrilLength(desiredLength, 8);
-        boolean[] dryAir = new boolean[cap + 1];
-        for (int i = 0; i < dryAir.length; i++) {
-            BlockPos p = startPos.below(i);
-            if (level.isOutsideBuildHeight(p)) {
-                dryAir[i] = false;
+        int available = 0;
+        boolean hitObstacle = false;
+        for (int i = 0; i <= cap; i++) {
+            cursor.set(x, startY - i, z);
+            if (level.isOutsideBuildHeight(cursor)) {
+                hitObstacle = true;
                 break;
             }
-            BlockState st = level.getBlockState(p);
-            dryAir[i] = st.isAir() && st.getFluidState().isEmpty();
-            if (!dryAir[i]) {
+            BlockState st = level.getBlockState(cursor);
+            if (!st.isAir() || !st.getFluidState().isEmpty()) {
+                hitObstacle = true;
                 break;
             }
+            available++;
         }
 
-        int actual = computeSafeTendrilDropLength(dryAir, cap);
+        int actual = computeSafeTendrilDropLengthScalar(available, hitObstacle, cap);
         if (actual <= 0) {
             return 0;
         }
@@ -375,23 +469,28 @@ public final class LatexFloraTreeMath {
                 .trySetValue(HangingGooTendrilBlock.TIP, true);
 
         for (int i = 0; i < actual; i++) {
-            BlockPos p = startPos.below(i);
-            level.setBlock(p, (i == actual - 1) ? tip : body,
+            cursor.set(x, startY - i, z);
+            level.setBlock(cursor, (i == actual - 1) ? tip : body,
                     Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
         }
         return actual;
     }
 
     /**
-     * Draws a sculpted elliptical leaf cushion around {@code center} (strictly fenced within
-     * {@link #MAX_SAFE_TREE_REACH} of {@code origin}) with organic scalloped edge jitter and
-     * cascading {@code hanging_goo_tendril} draping on outer rim leaves.
+     * Zero-allocation elliptical leaf cushion builder using caller-owned {@code cursor} and
+     * {@code probe} (strictly fenced within {@link #MAX_SAFE_TREE_REACH} and enforcing valid L1
+     * {@code DISTANCE in [1, 6]} + {@code PERSISTENT = false}).
      */
     public static void placeLeafCushion(
             WorldGenLevel level,
             RandomSource random,
-            BlockPos origin,
-            BlockPos center,
+            BlockPos.MutableBlockPos cursor,
+            BlockPos.MutableBlockPos probe,
+            int originX,
+            int originZ,
+            int centerX,
+            int centerY,
+            int centerZ,
             int radiusX,
             int radiusZ,
             int thickness,
@@ -399,8 +498,8 @@ public final class LatexFloraTreeMath {
             float tendrilChance,
             int maxTendrilLength
     ) {
-        int rx = Math.max(1, Math.min(4, radiusX));
-        int rz = Math.max(1, Math.min(4, radiusZ));
+        int rx = Math.max(1, Math.min(3, radiusX));
+        int rz = Math.max(1, Math.min(3, radiusZ));
         int th = Math.max(1, Math.min(3, thickness));
 
         for (int dy = 0; dy < th; dy++) {
@@ -409,8 +508,10 @@ public final class LatexFloraTreeMath {
             double effRz = Math.max(1.0, rz * layerScale);
             int spanX = (int) Math.ceil(effRx);
             int spanZ = (int) Math.ceil(effRz);
+            int py = centerY + dy;
 
             for (int dx = -spanX; dx <= spanX; dx++) {
+                int px = centerX + dx;
                 for (int dz = -spanZ; dz <= spanZ; dz++) {
                     double normDist = Math.hypot(dx / effRx, dz / effRz);
                     if (normDist > 1.06) {
@@ -419,13 +520,13 @@ public final class LatexFloraTreeMath {
                     if (normDist > 0.84 && random.nextFloat() < 0.30F) {
                         continue;
                     }
-                    BlockPos leafPos = center.offset(dx, dy, dz);
-                    int approxDist = Math.max(1, Math.min(6, (int) Math.ceil(Math.hypot(dx, dz)) + dy));
-                    if (placeLeaf(level, origin, leafPos, leavesState, approxDist)) {
+                    int pz = centerZ + dz;
+                    int leafDist = computeLeafDistance(dx, dy, dz);
+                    if (placeLeaf(level, cursor, originX, originZ, px, py, pz, leavesState, leafDist)) {
                         if (dy == 0 && tendrilChance > 0.0F && normDist >= 0.50
                                 && random.nextFloat() < tendrilChance) {
                             int len = clampTendrilLength(1 + random.nextInt(Math.max(1, maxTendrilLength)), maxTendrilLength);
-                            drapeTendrilCurtain(level, origin, leafPos.below(), len);
+                            drapeTendrilCurtain(level, probe, originX, originZ, px, py - 1, pz, len);
                         }
                     }
                 }

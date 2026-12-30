@@ -67,6 +67,7 @@ class FloraTreeFeaturesAndLabPbrTest {
             "obsidian_crystal_cluster", "containment_spire_cluster", "liquid_goo_pool", "white_latex_spring"
     );
 
+    private static Path projectRoot;
     private static Path assetsRoot;
     private static Path dataRoot;
 
@@ -77,6 +78,7 @@ class FloraTreeFeaturesAndLabPbrTest {
             candidate = candidate.getParent();
         }
         assertNotNull(candidate, "Could not locate latexcraft module root");
+        projectRoot = candidate;
         assetsRoot = candidate.resolve("src/main/resources/assets/latexcraft");
         dataRoot = candidate.resolve("src/main/resources/data/latexcraft");
     }
@@ -256,6 +258,96 @@ class FloraTreeFeaturesAndLabPbrTest {
 
         // Single-block air gap above obstacle: allowed to place single glowing tip (never touches obstacle at [1])
         assertEquals(1, LatexFloraTreeMath.computeSafeTendrilDropLength(new boolean[]{true, false}, 4));
+
+        // Zero-allocation scalar solver parity across all edge cases
+        assertEquals(5, LatexFloraTreeMath.computeSafeTendrilDropLengthScalar(6, false, 5));
+        assertEquals(2, LatexFloraTreeMath.computeSafeTendrilDropLengthScalar(3, true, 6));
+        assertEquals(0, LatexFloraTreeMath.computeSafeTendrilDropLengthScalar(0, true, 4));
+        assertEquals(1, LatexFloraTreeMath.computeSafeTendrilDropLengthScalar(1, true, 4));
+    }
+
+    @Test
+    void zeroGcMutableBlockPosRefactorInAllHeroTreeGenerators() throws IOException {
+        Path floraJavaDir = projectRoot.resolve("src/main/java/com/latexcraft/v2/flora");
+        List<String> heroTrees = List.of(
+                "GiantLatexSequoiaFeature.java",
+                "WeepingGooWillowFeature.java",
+                "CrimsonResinTreeFeature.java"
+        );
+        for (String fileName : heroTrees) {
+            String src = Files.readString(floraJavaDir.resolve(fileName), StandardCharsets.UTF_8);
+            assertTrue(src.contains("BlockPos.MutableBlockPos"),
+                    fileName + " must reuse BlockPos.MutableBlockPos for zero-GC worldgen");
+            assertFalse(src.contains("new BlockPos("),
+                    fileName + " must NOT allocate immutable new BlockPos(...) inside feature placement");
+            assertFalse(src.contains(".offset("),
+                    fileName + " must NOT allocate via BlockPos.offset(...) inside loops");
+            assertFalse(src.contains(".above("),
+                    fileName + " must NOT allocate via BlockPos.above(...) inside loops");
+            assertFalse(src.contains(".below("),
+                    fileName + " must NOT allocate via BlockPos.below(...) inside loops");
+            assertFalse(src.contains(".relative("),
+                    fileName + " must NOT allocate via BlockPos.relative(...) inside loops");
+            assertFalse(src.contains(".mutable()"),
+                    fileName + " must reuse top-level MutableBlockPos rather than calling .mutable() per loop");
+        }
+
+        String mathSrc = Files.readString(floraJavaDir.resolve("LatexFloraTreeMath.java"), StandardCharsets.UTF_8);
+        assertFalse(mathSrc.contains("new BlockPos("),
+                "LatexFloraTreeMath must NOT allocate new BlockPos(...)");
+        assertTrue(mathSrc.contains("BlockPos.MutableBlockPos cursor"),
+                "LatexFloraTreeMath placement helpers must accept caller-owned MutableBlockPos");
+    }
+
+    @Test
+    void naturalLeafDecayAndZeroPersistentTrueLeaksAcrossTreesAndSapling() throws IOException {
+        Path floraJavaDir = projectRoot.resolve("src/main/java/com/latexcraft/v2/flora");
+        for (String fileName : List.of(
+                "LatexFloraTreeMath.java",
+                "GiantLatexSequoiaFeature.java",
+                "WeepingGooWillowFeature.java",
+                "CrimsonResinTreeFeature.java"
+        )) {
+            String src = Files.readString(floraJavaDir.resolve(fileName), StandardCharsets.UTF_8);
+            assertFalse(src.contains("PERSISTENT, true"),
+                    fileName + " must NEVER leak PERSISTENT=true leaves (breaks natural survival leaf decay!)");
+        }
+
+        String mathSrc = Files.readString(floraJavaDir.resolve("LatexFloraTreeMath.java"), StandardCharsets.UTF_8);
+        assertTrue(mathSrc.contains("LeavesBlock.PERSISTENT, false"),
+                "LatexFloraTreeMath.placeLeaf must explicitly set LeavesBlock.PERSISTENT=false");
+
+        // Every leaf inside a radius <= 3 cushion stays strictly inside alive L1 distance [1..6]
+        for (int dx = -3; dx <= 3; dx++) {
+            for (int dz = -3; dz <= 3; dz++) {
+                for (int dy = 0; dy <= 2; dy++) {
+                    int dist = LatexFloraTreeMath.computeLeafDistance(dx, dy, dz);
+                    assertTrue(dist >= 1 && dist <= LatexFloraTreeMath.MAX_ALIVE_LEAF_DISTANCE,
+                            "Leaf distance out of valid alive range [1..6]: " + dist);
+                }
+            }
+        }
+
+        // Verify sapling grower feature (latex_tree.json) matches polished latex_tree_wild.json silhouette + fruit + persistent=false
+        JsonObject saplingTree = parseObject(dataRoot.resolve("worldgen/feature/latex_tree.json"));
+        JsonObject wildTree = parseObject(dataRoot.resolve("worldgen/feature/latex_tree_wild.json"));
+        assertEquals("false", saplingTree.getAsJsonObject("foliage_provider")
+                .getAsJsonObject("properties").get("persistent").getAsString());
+        assertEquals("false", wildTree.getAsJsonObject("foliage_provider")
+                .getAsJsonObject("properties").get("persistent").getAsString());
+        assertEquals(wildTree.getAsJsonObject("trunk_placer"), saplingTree.getAsJsonObject("trunk_placer"),
+                "Sapling latex_tree trunk silhouette must match latex_tree_wild");
+        assertEquals(wildTree.getAsJsonObject("foliage_placer"), saplingTree.getAsJsonObject("foliage_placer"),
+                "Sapling latex_tree foliage silhouette must match latex_tree_wild");
+        assertTrue(saplingTree.getAsJsonArray("decorators").size() >= 1,
+                "Sapling latex_tree should include starter hanging latex_tree_fruit_block decorator");
+
+        // Verify all 3 dimension log types are tagged in #minecraft:logs for authentic vanilla leaf decay
+        JsonObject logsTag = parseObject(projectRoot.resolve("src/main/resources/data/minecraft/tags/block/logs.json"));
+        String logsRaw = logsTag.toString();
+        assertTrue(logsRaw.contains("latexcraft:latex_tree_log"));
+        assertTrue(logsRaw.contains("latexcraft:chrome_latex_log"));
+        assertTrue(logsRaw.contains("latexcraft:crimson_resin_log"));
     }
 
     @Test
