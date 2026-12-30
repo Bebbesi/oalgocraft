@@ -17624,6 +17624,25 @@
       ]
     },
     {
+      "script": "patch_s70_fusion_ownership_26_4.py",
+      "jars": [
+        "Re-Avaritia-neoforge-26.4-1.4.4-release.jar",
+        "Cucumber-Suite-26.4.jar",
+        "Mystical-Suite-26.4.jar",
+        "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
+        "pointblank-neoforge-26.4-2.2.0.jar",
+        "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
       "script": "patch_s70_ogg_streaming_26_4.py",
       "jars": [
         "AdAstra-Suite-26.4.jar",
