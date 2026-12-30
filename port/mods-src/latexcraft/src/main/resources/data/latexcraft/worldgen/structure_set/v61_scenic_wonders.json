@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 913847219,
+    "separation": 14,
+    "spacing": 28
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:grand_obsidian_viaduct_bridge",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:floating_amethyst_obelisk_spire",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:sunken_amphitheater_ruins",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:volcanic_geyser_coliseum",
+      "weight": 3
+    }
+  ]
+}
