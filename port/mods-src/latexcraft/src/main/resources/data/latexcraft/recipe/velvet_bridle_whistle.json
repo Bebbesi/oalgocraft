@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " G ",
+    "RBR",
+    "OCO"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "latexcraft:rubber_steel_ingot",
+    "B": "latexcraft:velvet_rubber_blossom",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "C": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:velvet_bridle_whistle",
+    "count": 1
+  }
+}
