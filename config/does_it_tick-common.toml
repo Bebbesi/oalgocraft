@@ -1,0 +1,37 @@
+["Living Entities Tick Settings"]
+	#Does It Tick?
+	#If you disable this, entities will not stop ticking when they'are far from you, this mod may be useless for you too
+	OptimizeEntitiesTicking = true
+	LivingEntitiesMaxHorizontalTickDistance = 64
+	LivingEntitiesMaxVerticalTickDistance = 40
+	#If you don't want an entity to be affected by the optimization, you can write its registry name down here.
+	EntitiesWhitelist = ["minecraft:player", "minecraft:ender_dragon", "minecraft:wither", "minecraft:ghast", "minecraft:villager", "minecraft:wandering_trader", "minecraft:iron_golem", "minecraft:warden", "minecraft:elder_guardian", "minecraft:minecart", "minecraft:chest_minecart", "minecraft:furnace_minecart", "minecraft:hopper_minecart", "minecraft:tnt_minecart", "minecraft:command_block_minecart", "minecraft:spawner_minecart", "minecraft:arrow", "minecraft:spectral_arrow", "minecraft:trident", "minecraft:ender_pearl", "minecraft:eye_of_ender", "minecraft:fireball", "minecraft:small_fireball", "minecraft:dragon_fireball", "minecraft:wither_skull", "minecraft:shulker_bullet", "minecraft:potion", "minecraft:experience_bottle", "minecraft:firework_rocket", "minecraft:wind_charge", "minecraft:breeze_wind_charge", "minecraft:fishing_bobber", "minecraft:tnt"]
+	#If you don't want entities of a mod to be affected by the optimization, you can write its modid down here
+	EntitiesModIDWhiteList = ["create", "sable", "valkyrienskies", "cataclysm", "aether", "latexcraft", "irons_spellbooks", "bosses_of_mass_destruction", "arphex", "witherstormmod"]
+	#With this turned on, all the raider won't stop ticking in raid chunks even if they are far from players (well this is not perfect as the raiders may walk out of the raid range)
+	TickRaidersInRaid = true
+	#Similar with entity whitelist, but only take effect in raid.
+	RaidEntitiesWhiteList = ["minecraft:witch", "minecraft:vex"]
+	#Similar with entity modID whitelist, but only take effect in raid
+	RaidEntitiesModIDWhiteList = []
+	#Leave this empty for applying to all the dimensions
+	#Entities in these dimensions will be affected by the optimization
+	DimensionWhitelist = []
+	#If this is enabled, tickable check will run a lot faster, but the entity will not die out of range
+	IgnoreDeadEntities = false
+	#If this is enabled, this mod will only work on passive entities.
+	IgnoreHostileEntities = false
+	#If this is enabled, this mod will only work on hostile entities.
+	IgnorePassiveEntities = false
+
+["Item Entities Tick Settings"]
+	#Slow down item entities' ticking speed by 1/4
+	OptimizeItemMovement = false
+	#If you don't want to let a specific item entity in the world to be effected by the optimization, you can write its registry name down here.
+	#Require 'OptimizeItemMovement' to be true
+	ItemWhiteList = ["minecraft:cobblestone"]
+
+[Misc]
+	DisableOnClient = true
+	#If you disable this, entities near player bases may be affected.
+	DisableInActiveChunks = true

@@ -97,6 +97,12 @@ CLIENT_ONLY_PREFIXES = (
     "inventoryprofilesnext",
     "libipn",
     "crashassistant",
+    "gnetum",
+    "ixeris",
+    "rsls",
+    "rrls",
+    "sodium_leaf_culling",
+    "sodium_options_api",
 )
 
 

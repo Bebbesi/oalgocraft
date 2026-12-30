@@ -1,0 +1,44 @@
+compress:
+  # The compression level for packets, between 1-9.
+  compressionLevel: 4
+  # Permit Oversized Packets
+  permitOversizedPackets: false
+fix:
+  issues128:
+    # Fix Traffic Statistics
+    enabled: false
+    # Run bandwidth statistics on sync thread, which is closer to Vanilla behavior.
+    sync: true
+compatibility:
+  # Allow non-standard frame lengths encoded as four- or five-byte VarInts
+  allow-wide-var-int: false
+mixin:
+  # Replace text filter thread with virtual thread
+  textFilterVT: true
+  # Replace download thread with virtual thread
+  utilVT: true
+  # Optimized VarLong implementation
+  bestVarLong: true
+  # Enable new encryption optimizations on the client side
+  clientEncrypt: true
+  # Optimized RconClient implementation
+  rconClient: false
+  # Skips motion updates only when both velocities encode to zero on the client
+  serverEntityMoveOpt: true
+  # Halves concurrent queue operations when draining queued packets on the main thread
+  packetProcessorOpt: true
+  # Reduces some potentially useless particle packets. This configuration only takes effect on the server side.
+  particlePacketOpt: true
+  # Optimizes entity packet broadcasting and integrates with server-side entity culling
+  trackedEntityOpt: true
+netty:
+  # Enable Happy Eyeballs (RFC 8305) for client connections to race IPv6 and IPv4.
+  happyEyeballs: false
+gui:
+  # Replace Minecraft style KReno UI with a newly designed OreUI
+  oreui: false
+culling:
+  # Smart particle culling on server side (disabled for OalgoCraft safety)
+  particle: false
+  # Cull occluded display and hanging entities on dedicated servers (disabled so Create/Sable/bosses are never culled)
+  entity: false
