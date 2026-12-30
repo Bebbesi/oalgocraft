@@ -31,6 +31,7 @@ public sealed class MainForm : Form
     private readonly ServerWatchdogService _watchdog = new();
     private readonly DrakeWatchdogService _drakeWatchdog = new();
     private readonly SparkReportHistory _sparkHistory = new();
+    private readonly WebControlServerService _webServer = new();
     private readonly bool _autostartServer;
     private readonly ToolTip _toolTip = new() { AutoPopDelay = 10000, InitialDelay = 250, ReshowDelay = 100, ShowAlways = true };
     private ToolTip _pageToolTip = new() { AutoPopDelay = 10000, InitialDelay = 250, ReshowDelay = 100, ShowAlways = true };
@@ -118,6 +119,16 @@ public sealed class MainForm : Form
     private Label? _cudaToolkitStatus;
     private Button? _installGpuCraftButton;
     private Label? _cudaTestResult;
+    // Web control panel Settings UI & cached status fields
+    private CheckBox? _webEnabledCheck;
+    private ComboBox? _webBindCombo;
+    private NumericUpDown? _webPortBox;
+    private TextBox? _webTokenBox;
+    private Label? _webStatusLabel;
+    private volatile string _latestCpuSummary = "—";
+    private volatile string _latestRamSummary = "—";
+    private volatile string _latestGpuSummary = "—";
+    private volatile string _latestInfoPcSummary = "CPU: …\nGPU: …\nRAM: …\nMB: …";
     // Watchdog OalgoCraft UI fields
     private Label? _wdState;
     private Label? _wdUptime;
@@ -245,6 +256,7 @@ public sealed class MainForm : Form
         DoubleBuffered = true;
         if (OalgoBackdrop.GetIcon() is { } icon) Icon = icon;
         _drakeWatchdog.UpdateSchedule(_settings.WatchdogDrakeEnabled, _settings.WatchdogDrakeRestartMinutes);
+        ConfigureWebControlServer();
         _server.OutputReceived += AppendLog;
         _server.RunningChanged += OnRunningChanged;
         BuildShell();
@@ -259,6 +271,7 @@ public sealed class MainForm : Form
         FormClosing += MainForm_FormClosing;
         Shown += async (_, _) =>
         {
+            ApplyWebPanelSettings(showErrors: false);
             if (_autostartServer)
             {
                 try
@@ -358,7 +371,7 @@ public sealed class MainForm : Form
         }
         PositionSidebarCards();
         side.Controls.Add(infoDrakeCard);
-        var infoDrakeTitle = MakeLabel("INFO DRAKE", 8f, FontStyle.Bold, OalgoTheme.Tag);
+        var infoDrakeTitle = MakeLabel("INFO PC", 8f, FontStyle.Bold, OalgoTheme.Tag);
         infoDrakeTitle.Location = new Point(16, 10);
         infoDrakeCard.Controls.Add(infoDrakeTitle);
         _sidebarInfoDrake = MakeLabel("CPU: …\nGPU: …\nRAM: …\nMB: …", 8.25f, FontStyle.Regular, PrimaryText);
@@ -2995,6 +3008,119 @@ public sealed class MainForm : Form
         _cudaTestResult.AutoSize = true; _cudaTestResult.Padding = new Padding(10, 10, 0, 0);
         smokeRow.Controls.Add(smoke); smokeRow.Controls.Add(_installGpuCraftButton); smokeRow.Controls.Add(_cudaTestResult);
         cuda.Controls.Add(smokeRow);
+
+        var (_, webCard) = AddCard(stack, "Accesso Web (Server Web)", "Abilita una pagina web integrata per controllare il server, vedere TPS/giocatori, INFO PC e console live da browser o telefono.", 308);
+        _webEnabledCheck = new CheckBox
+        {
+            Text = "Abilita server web (accesso tramite pagina web)",
+            Checked = _settings.WebPanelEnabled,
+            AutoSize = true,
+            ForeColor = PrimaryText,
+            BackColor = Surface,
+            Font = OalgoFonts.Get("Segoe UI", 9.5f, FontStyle.Bold),
+            Margin = new Padding(0, 2, 0, 8)
+        };
+        webCard.Controls.Add(_webEnabledCheck);
+
+        var webBindRow = new BufferedFlowLayoutPanel { Width = 900, Height = 40, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 0, 0, 4) };
+        var webBindLabel = MakeLabel("Ascolto rete", 9.5f, FontStyle.Regular, PrimaryText);
+        webBindLabel.Width = 190; webBindLabel.Padding = new Padding(0, 8, 0, 0);
+        _webBindCombo = new ComboBox
+        {
+            DropDownStyle = ComboBoxStyle.DropDownList,
+            Width = 260,
+            BackColor = SurfaceRaised,
+            ForeColor = PrimaryText,
+            FlatStyle = FlatStyle.Flat,
+            Font = OalgoFonts.Get("Segoe UI", 9.5f),
+            Margin = new Padding(0, 3, 18, 0)
+        };
+        _webBindCombo.Items.Add("Solo questo PC (127.0.0.1)");
+        _webBindCombo.Items.Add("Rete locale / LAN (0.0.0.0)");
+        _webBindCombo.SelectedIndex = string.Equals(_settings.WebPanelBindAddress, "0.0.0.0", StringComparison.Ordinal) ? 1 : 0;
+
+        var webPortLabel = MakeLabel("Porta HTTP", 9.5f, FontStyle.Regular, PrimaryText);
+        webPortLabel.AutoSize = true; webPortLabel.Padding = new Padding(0, 8, 10, 0);
+        _webPortBox = new NumericUpDown
+        {
+            Minimum = 1024,
+            Maximum = 65535,
+            Value = Math.Clamp(_settings.WebPanelPort, 1024, 65535),
+            Width = 96,
+            BackColor = SurfaceRaised,
+            ForeColor = PrimaryText,
+            BorderStyle = BorderStyle.FixedSingle,
+            Font = OalgoFonts.Get("Segoe UI", 9.5f),
+            Margin = new Padding(0, 4, 0, 0)
+        };
+        webBindRow.Controls.Add(webBindLabel); webBindRow.Controls.Add(_webBindCombo); webBindRow.Controls.Add(webPortLabel); webBindRow.Controls.Add(_webPortBox);
+        webCard.Controls.Add(webBindRow);
+
+        var webTokenRow = new BufferedFlowLayoutPanel { Width = 900, Height = 42, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 2, 0, 4) };
+        var webTokenLabel = MakeLabel("Token di accesso", 9.5f, FontStyle.Regular, PrimaryText);
+        webTokenLabel.Width = 190; webTokenLabel.Padding = new Padding(0, 9, 0, 0);
+        _webTokenBox = MakeTextBox(_settings.WebPanelAccessToken);
+        _webTokenBox.Width = 340;
+        _webTokenBox.UseSystemPasswordChar = true;
+        _webTokenBox.Margin = new Padding(0, 4, 8, 0);
+        var toggleTokenBtn = MakeButton("Mostra", SurfaceRaised);
+        toggleTokenBtn.Margin = new Padding(0, 1, 8, 0);
+        toggleTokenBtn.Click += (_, _) =>
+        {
+            if (_webTokenBox is null) return;
+            _webTokenBox.UseSystemPasswordChar = !_webTokenBox.UseSystemPasswordChar;
+            toggleTokenBtn.Text = _webTokenBox.UseSystemPasswordChar ? "Mostra" : "Nascondi";
+        };
+        var genTokenBtn = MakeButton("Genera token", SurfaceRaised);
+        genTokenBtn.Margin = new Padding(0, 1, 0, 0);
+        genTokenBtn.Click += (_, _) =>
+        {
+            if (_webTokenBox is null) return;
+            _webTokenBox.Text = WebControlServerService.GenerateSecureToken();
+            _webTokenBox.UseSystemPasswordChar = false;
+            toggleTokenBtn.Text = "Nascondi";
+        };
+        webTokenRow.Controls.Add(webTokenLabel); webTokenRow.Controls.Add(_webTokenBox); webTokenRow.Controls.Add(toggleTokenBtn); webTokenRow.Controls.Add(genTokenBtn);
+        webCard.Controls.Add(webTokenRow);
+
+        var webActionsRow = new BufferedFlowLayoutPanel { Width = 900, Height = 46, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Surface, Margin = new Padding(0, 6, 0, 0) };
+        var saveWebBtn = MakeButton("Salva e applica", Accent);
+        saveWebBtn.Margin = new Padding(0, 2, 10, 2);
+        saveWebBtn.Click += (_, _) => ApplyWebPanelSettings(showErrors: true, fromUiControls: true);
+        var openWebBtn = MakeButton("Apri pagina web", SurfaceRaised);
+        openWebBtn.Margin = new Padding(0, 2, 10, 2);
+        openWebBtn.Click += (_, _) =>
+        {
+            var url = _webServer.ActiveLocalUrl;
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                ShowError("Abilita prima il server web e clicca 'Salva e applica'.");
+                return;
+            }
+            OpenUrl(url);
+        };
+        var copyWebBtn = MakeButton("Copia URL", SurfaceRaised);
+        copyWebBtn.Margin = new Padding(0, 2, 0, 2);
+        copyWebBtn.Click += (_, _) =>
+        {
+            var url = string.IsNullOrWhiteSpace(_webServer.ActiveLanUrl) ? _webServer.ActiveLocalUrl : _webServer.ActiveLanUrl;
+            if (string.IsNullOrWhiteSpace(url))
+            {
+                ShowError("Il server web non è attivo.");
+                return;
+            }
+            try { Clipboard.SetText(url); UpdateWebStatusLabel($"URL copiato: {url}"); } catch { }
+        };
+        webActionsRow.Controls.Add(saveWebBtn); webActionsRow.Controls.Add(openWebBtn); webActionsRow.Controls.Add(copyWebBtn);
+        webCard.Controls.Add(webActionsRow);
+
+        _webStatusLabel = MakeLabel("", 9f, FontStyle.Regular, MutedText);
+        _webStatusLabel.AutoSize = true;
+        _webStatusLabel.MaximumSize = new Size(860, 0);
+        _webStatusLabel.Margin = new Padding(0, 6, 0, 0);
+        webCard.Controls.Add(_webStatusLabel);
+        UpdateWebStatusLabel();
+
         _ = RefreshTelemetryAsync();
     }
 
@@ -3331,15 +3457,19 @@ public sealed class MainForm : Form
                 _toolTip.SetToolTip(_dashCpuTemp, host.CpuTemperatureDetail);
             }
         }
+        _latestCpuSummary = $"{host.CpuPercent:F0}%";
+        _latestRamSummary = $"{host.MemoryUsedGb:F1} / {host.MemoryTotalGb:F1} GB";
+        _latestGpuSummary = host.GpuUtilization;
+        var infoPcText = DrakeHardwareInfo.FormatInfoDrakeText(drakeSpec);
+        _latestInfoPcSummary = infoPcText;
         if (_hardwareSummary is not null) _hardwareSummary.Text = $"CPU: {host.CpuName}  ·  {host.PhysicalCores} cores / {host.LogicalProcessors} logical processors  ·  GPU: {host.GpuName}";
         if (_sidebarInfoDrake is not null && !_sidebarInfoDrake.IsDisposed)
         {
-            var text = DrakeHardwareInfo.FormatInfoDrakeText(drakeSpec);
-            if (_sidebarInfoDrake.Text != text)
+            if (_sidebarInfoDrake.Text != infoPcText)
             {
-                _sidebarInfoDrake.Text = text;
+                _sidebarInfoDrake.Text = infoPcText;
                 _sidebarInfoDrake.ForeColor = PrimaryText;
-                _toolTip.SetToolTip(_sidebarInfoDrake, text);
+                _toolTip.SetToolTip(_sidebarInfoDrake, infoPcText);
             }
         }
         if (_cudaStatus is not null && cuda is not null)
@@ -3935,6 +4065,7 @@ public sealed class MainForm : Form
         if (IsDisposed) return;
         if (!string.IsNullOrEmpty(message))
         {
+            _webServer.RecordLogLine(message);
             var nowTicks = DateTimeOffset.UtcNow.Ticks;
             Interlocked.Exchange(ref _lastConsoleActivityUtcTicks, nowTicks);
             // Cheap substring pre-checks avoid running compiled regexes on every line of a 400-mod boot.
@@ -4620,6 +4751,26 @@ public sealed class MainForm : Form
             var nextHeap = (int)_heapBox.Value;
             if (_settings.HeapGigabytes != nextHeap) { _settings.HeapGigabytes = nextHeap; dirty = true; }
         }
+        if (_webEnabledCheck is not null && _settings.WebPanelEnabled != _webEnabledCheck.Checked)
+        {
+            _settings.WebPanelEnabled = _webEnabledCheck.Checked;
+            dirty = true;
+        }
+        if (_webBindCombo is not null)
+        {
+            var nextBind = _webBindCombo.SelectedIndex == 1 ? "0.0.0.0" : AppSettings.DefaultWebPanelBindAddress;
+            if (!string.Equals(_settings.WebPanelBindAddress, nextBind, StringComparison.Ordinal)) { _settings.WebPanelBindAddress = nextBind; dirty = true; }
+        }
+        if (_webPortBox is not null)
+        {
+            var nextPort = (int)_webPortBox.Value;
+            if (_settings.WebPanelPort != nextPort) { _settings.WebPanelPort = nextPort; dirty = true; }
+        }
+        if (_webTokenBox is not null)
+        {
+            var nextToken = _webTokenBox.Text.Trim();
+            if (!string.Equals(_settings.WebPanelAccessToken, nextToken, StringComparison.Ordinal)) { _settings.WebPanelAccessToken = nextToken; dirty = true; }
+        }
         if (includeWatchdogs)
         {
             if (_wdEnabledCheck is not null && _settings.WatchdogEnabled != _wdEnabledCheck.Checked) { _settings.WatchdogEnabled = _wdEnabledCheck.Checked; dirty = true; }
@@ -4699,8 +4850,176 @@ public sealed class MainForm : Form
         try { _sparkWebView?.Dispose(); } catch { }
         _sparkWebView = null;
         try { _sparkCommandGate.Dispose(); } catch { }
+        try { _webServer.Dispose(); } catch { }
         OalgoFonts.DisposeAll();
         base.OnFormClosed(e);
+    }
+
+    private void ConfigureWebControlServer()
+    {
+        _webServer.StatusProvider = () =>
+        {
+            var metrics = _latestMetrics;
+            var running = _server.IsRunning;
+            var ext = _cachedExternalActive;
+            var state = running ? "Online" : (ext ? "Attivo (esterno)" : "Offline");
+            var players = metrics.Players?.Select(p => p.Name).ToArray() ?? Array.Empty<string>();
+            return new WebPanelStatusSnapshot(
+                running,
+                ext,
+                state,
+                _settings.ServerDirectory,
+                _settings.HeapGigabytes,
+                metrics.OnlinePlayers,
+                metrics.MaxPlayers,
+                metrics.Tps,
+                metrics.Mspt,
+                _latestCpuSummary,
+                _latestRamSummary,
+                _latestGpuSummary,
+                _latestInfoPcSummary,
+                players);
+        };
+
+        _webServer.ActionHandler = action =>
+        {
+            var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            SafeBeginInvoke(() =>
+            {
+                _ = HandleWebActionOnUiAsync(action, tcs);
+            });
+            return tcs.Task;
+        };
+
+        _webServer.CommandHandler = command =>
+        {
+            var tcs = new TaskCompletionSource<string>(TaskCreationOptions.RunContinuationsAsynchronously);
+            SafeBeginInvoke(() =>
+            {
+                _ = HandleWebCommandOnUiAsync(command, tcs);
+            });
+            return tcs.Task;
+        };
+    }
+
+    private async Task HandleWebActionOnUiAsync(string action, TaskCompletionSource<string> tcs)
+    {
+        try
+        {
+            switch (action)
+            {
+                case "start":
+                    await StartServerAsync();
+                    tcs.TrySetResult("Avvio server richiesto.");
+                    break;
+                case "stop":
+                    StopServer();
+                    tcs.TrySetResult("Arresto server inviato.");
+                    break;
+                case "restart":
+                    RestartServer();
+                    tcs.TrySetResult("Riavvio server richiesto.");
+                    break;
+                case "save":
+                    var reply = await SendServerCommandWithReplyAsync("save-all");
+                    tcs.TrySetResult(reply);
+                    break;
+                default:
+                    tcs.TrySetException(new InvalidOperationException($"Azione non supportata: {action}"));
+                    break;
+            }
+        }
+        catch (Exception ex)
+        {
+            tcs.TrySetException(ex);
+        }
+    }
+
+    private async Task HandleWebCommandOnUiAsync(string command, TaskCompletionSource<string> tcs)
+    {
+        try
+        {
+            var reply = await SendServerCommandWithReplyAsync(command);
+            tcs.TrySetResult(reply);
+        }
+        catch (Exception ex)
+        {
+            tcs.TrySetException(ex);
+        }
+    }
+
+    private void ApplyWebPanelSettings(bool showErrors, bool fromUiControls = false)
+    {
+        if (fromUiControls)
+        {
+            if (_webEnabledCheck is not null) _settings.WebPanelEnabled = _webEnabledCheck.Checked;
+            if (_webBindCombo is not null)
+                _settings.WebPanelBindAddress = _webBindCombo.SelectedIndex == 1 ? "0.0.0.0" : AppSettings.DefaultWebPanelBindAddress;
+            if (_webPortBox is not null) _settings.WebPanelPort = (int)_webPortBox.Value;
+            if (_webTokenBox is not null) _settings.WebPanelAccessToken = _webTokenBox.Text.Trim();
+
+            if (_settings.WebPanelEnabled &&
+                string.Equals(_settings.WebPanelBindAddress, "0.0.0.0", StringComparison.Ordinal) &&
+                string.IsNullOrWhiteSpace(_settings.WebPanelAccessToken))
+            {
+                _settings.WebPanelAccessToken = WebControlServerService.GenerateSecureToken();
+                if (_webTokenBox is not null) _webTokenBox.Text = _settings.WebPanelAccessToken;
+            }
+
+            SettingsStore.Save(_settings);
+        }
+
+        try
+        {
+            _webServer.ApplySettings(
+                _settings.WebPanelEnabled,
+                _settings.WebPanelBindAddress,
+                _settings.WebPanelPort,
+                _settings.WebPanelAccessToken);
+
+            UpdateWebStatusLabel();
+            if (_webServer.IsRunning)
+            {
+                var lan = _webServer.ActiveLanUrl;
+                AppendLog(string.IsNullOrWhiteSpace(lan)
+                    ? $"[Web Panel] Attivo su {_webServer.ActiveLocalUrl}"
+                    : $"[Web Panel] Attivo su {_webServer.ActiveLocalUrl} (LAN: {lan})");
+            }
+            else if (fromUiControls)
+            {
+                AppendLog("[Web Panel] Server web disabilitato.");
+            }
+        }
+        catch (Exception ex)
+        {
+            UpdateWebStatusLabel($"Errore avvio server web: {ex.Message}", isError: true);
+            AppendLog($"[Web Panel] Errore: {ex.Message}");
+            if (showErrors) ShowError($"Impossibile avviare il server web:\n{ex.Message}");
+        }
+    }
+
+    private void UpdateWebStatusLabel(string? customMessage = null, bool isError = false)
+    {
+        if (_webStatusLabel is null || _webStatusLabel.IsDisposed) return;
+        if (!string.IsNullOrWhiteSpace(customMessage))
+        {
+            _webStatusLabel.Text = customMessage;
+            _webStatusLabel.ForeColor = isError ? Danger : Good;
+            return;
+        }
+        if (_webServer.IsRunning)
+        {
+            var lan = _webServer.ActiveLanUrl;
+            _webStatusLabel.Text = string.IsNullOrWhiteSpace(lan)
+                ? $"ATTIVO — Locale: {_webServer.ActiveLocalUrl}"
+                : $"ATTIVO — Locale: {_webServer.ActiveLocalUrl}  |  LAN: {lan}";
+            _webStatusLabel.ForeColor = Good;
+        }
+        else
+        {
+            _webStatusLabel.Text = "Disabilitato — spunta la casella e clicca 'Salva e applica' per accedere via browser.";
+            _webStatusLabel.ForeColor = MutedText;
+        }
     }
 
     private static void OpenUrl(string url)
