@@ -17038,6 +17038,34 @@
         "--apply",
         "{mods}/JustDireThings-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_primity_unbreakable_hardness_26_4.py",
+      "jars": [
+        "KotlinAddons-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/KotlinAddons-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/KotlinAddons-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_create_isbreakable_negative_hardness_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
