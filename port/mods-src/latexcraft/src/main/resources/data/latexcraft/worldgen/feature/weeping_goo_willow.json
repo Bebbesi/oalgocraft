@@ -3,6 +3,6 @@
   "min_height": 7,
   "max_height": 11,
   "bough_count": 6,
-  "tendril_chance": 0.50,
+  "tendril_chance": 0.54,
   "max_tendril_length": 6
 }

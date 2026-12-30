@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 28
+      "count": 36
     },
     {
       "type": "minecraft:in_square"
@@ -13,10 +13,10 @@
       "height": {
         "type": "minecraft:uniform",
         "min_inclusive": {
-          "absolute": 48
+          "absolute": 44
         },
         "max_inclusive": {
-          "absolute": 126
+          "absolute": 132
         }
       }
     },
@@ -27,7 +27,7 @@
         "tag": "minecraft:air"
       },
       "direction_of_search": "up",
-      "max_steps": 14,
+      "max_steps": 16,
       "target_condition": {
         "type": "minecraft:matching_blocks",
         "blocks": [
