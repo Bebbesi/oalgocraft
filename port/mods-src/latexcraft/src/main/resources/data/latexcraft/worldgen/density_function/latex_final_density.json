@@ -11,10 +11,10 @@
           "axis": "y",
           "from_coordinate": 6,
           "from_value": 0.0,
-          "to_coordinate": 16,
+          "to_coordinate": 14,
           "to_value": 1.0
         },
-        "first": 1.5,
+        "first": 1.55,
         "second": {
           "type": "minecraft:min",
           "left": "latexcraft:latex_base_terrain",
