@@ -8,6 +8,7 @@ import com.oalgocraft.client.ui.JourneyMapTimeMigration;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
+import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.Mod;
@@ -15,7 +16,7 @@ import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
-@Mod(OalgoCraftClient.MOD_ID)
+@Mod(value = OalgoCraftClient.MOD_ID, dist = Dist.CLIENT)
 public final class OalgoCraftClient {
     public static final String MOD_ID = "oalgocraft_client";
     /**

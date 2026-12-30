@@ -16243,6 +16243,62 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_ae2_fluxcrafter_alternator_cache_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_bakedquad_null_material_guards_26_4.py",
+      "jars": [
+        "sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/sable-neoforge-26.4-2.0.7.jar"
+      ]
+    },
+    {
+      "script": "patch_bakedquad_null_material_guards_26_4.py",
+      "jars": [
+        "moreculling-neoforge-26.4-1.10.0-beta.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/moreculling-neoforge-26.4-1.10.0-beta.1.jar"
+      ]
+    },
+    {
+      "script": "patch_bakedquad_null_material_guards_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Create-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Create-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [

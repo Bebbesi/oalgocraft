@@ -1,5 +1,6 @@
 package com.oalgocraft.client;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -15,6 +16,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import net.minecraft.resources.Identifier;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.fml.common.Mod;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,6 +25,10 @@ final class OalgoCraftClientAndVoskTest {
     @Test
     void modMetadataAndStartupSoundConfigMatch() throws Exception {
         assertEquals("oalgocraft_client", OalgoCraftClient.MOD_ID);
+        Mod modAnnotation = OalgoCraftClient.class.getAnnotation(Mod.class);
+        assertNotNull(modAnnotation, "@Mod annotation must be present on OalgoCraftClient");
+        assertArrayEquals(new Dist[] { Dist.CLIENT }, modAnnotation.dist(),
+                "oalgocraft_client @Mod must be restricted to Dist.CLIENT");
         Identifier soundId = Identifier.fromNamespaceAndPath(OalgoCraftClient.MOD_ID, "pegi18");
         assertEquals("oalgocraft_client:pegi18", soundId.toString());
 
