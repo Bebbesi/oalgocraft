@@ -202,35 +202,59 @@ class Audit68WorldgenAndMobCapTest {
                     fid + " underwater branch must support waterlogged=false inside latex fluids");
         }
 
-        // P1-2: none of the 3 weighted_random_selector placed_features evaluate minecraft:biome at Y=0 outer level
-        for (String fid : List.of(
-                "v61_aquatic_coral_anemone_bed",
-                "v61_abyssal_kelp_vent_grove",
-                "crystal_outcrop_patch"
-        )) {
-            JsonObject pf = parseNoBom(pfDir.resolve(fid + ".json"));
-            for (JsonElement mod : pf.getAsJsonArray("placement")) {
-                assertFalse("minecraft:biome".equals(mod.getAsJsonObject().get("type").getAsString()),
-                        fid + " outer placed_feature must NOT run minecraft:biome at Y=0");
+        // P1-2 + BiomeFilter crash guard:
+        // (a) ZERO worldgen/feature/*.json files may embed minecraft:biome (WeightedRandomSelectorFeature calls
+        //     PlacedFeature.place without topFeature bound -> BiomeFilter throws IllegalStateException!).
+        // (b) Every outer placed_feature using minecraft:biome MUST place heightmap/height_range BEFORE minecraft:biome
+        //     so surface features never evaluate biome at Y=0 (deep cavern layer).
+        try (Stream<Path> walk = Files.list(fDir)) {
+            for (Path fp : walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                String raw = readNoBom(fp);
+                assertFalse(raw.contains("\"minecraft:biome\""),
+                        fp.getFileName() + " must NEVER contain inner minecraft:biome (crashes WeightedRandomSelectorFeature)");
             }
-            JsonObject feat = parseNoBom(fDir.resolve(fid + ".json"));
-            assertEquals("minecraft:weighted_random_selector", feat.get("type").getAsString());
-            for (JsonElement branchEl : feat.getAsJsonArray("features")) {
-                JsonArray pl = branchEl.getAsJsonObject().getAsJsonObject("data").getAsJsonArray("placement");
+        }
+        try (Stream<Path> walk = Files.list(pfDir)) {
+            for (Path pfp : walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                JsonObject pf = parseNoBom(pfp);
+                JsonArray pl = pf.getAsJsonArray("placement");
                 int heightIdx = -1;
                 int biomeIdx = -1;
                 for (int i = 0; i < pl.size(); i++) {
                     String t = pl.get(i).getAsJsonObject().get("type").getAsString();
-                    if ("minecraft:heightmap".equals(t) || "minecraft:height_range".equals(t)) {
+                    if (heightIdx < 0 && ("minecraft:heightmap".equals(t) || "minecraft:height_range".equals(t))) {
                         heightIdx = i;
                     }
                     if ("minecraft:biome".equals(t)) {
                         biomeIdx = i;
                     }
                 }
-                assertTrue(heightIdx >= 0 && biomeIdx > heightIdx,
-                        fid + " inner branch must run minecraft:biome strictly AFTER heightmap/height_range");
+                if (biomeIdx >= 0) {
+                    assertTrue(heightIdx >= 0 && biomeIdx > heightIdx,
+                            pfp.getFileName() + " must run heightmap/height_range strictly BEFORE minecraft:biome");
+                }
             }
+        }
+        for (String fid : List.of(
+                "v61_aquatic_coral_anemone_bed",
+                "v61_abyssal_kelp_vent_grove",
+                "crystal_outcrop_patch"
+        )) {
+            JsonObject pf = parseNoBom(pfDir.resolve(fid + ".json"));
+            JsonArray pl = pf.getAsJsonArray("placement");
+            int heightIdx = -1;
+            int biomeIdx = -1;
+            for (int i = 0; i < pl.size(); i++) {
+                String t = pl.get(i).getAsJsonObject().get("type").getAsString();
+                if ("minecraft:heightmap".equals(t)) {
+                    heightIdx = i;
+                }
+                if ("minecraft:biome".equals(t)) {
+                    biomeIdx = i;
+                }
+            }
+            assertTrue(heightIdx >= 0 && biomeIdx > heightIdx,
+                    fid + " outer placed_feature must lift Y via heightmap strictly BEFORE minecraft:biome");
         }
     }
 

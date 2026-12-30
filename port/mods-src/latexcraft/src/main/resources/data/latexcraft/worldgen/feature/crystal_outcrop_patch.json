@@ -93,9 +93,6 @@
                 }
               ]
             }
-          },
-          {
-            "type": "minecraft:biome"
           }
         ]
       }
@@ -161,9 +158,6 @@
               "type": "minecraft:matching_block_tag",
               "tag": "minecraft:air"
             }
-          },
-          {
-            "type": "minecraft:biome"
           }
         ]
       }
