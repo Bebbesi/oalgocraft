@@ -36,3 +36,6 @@
 - Added `AnimationHelper.bake(AnimationDefinition, ModelPart)` using `root.createPartLookup()` to filter `definition.boneAnimations()` to bones present in the baked `ModelPart` before calling `AnimationDefinition.bake(root)`.
 - Updated `TermiteModel` (`booty` absent from model), `SwiftFoxModel` (`leftEar`/`rightEar` cubes merged into `head`), and `SquirrelModel` (`base` unused legacy root bone) to bake animations via `AnimationHelper.bake(...)`, preventing MC 26.4 `KeyframeAnimation.bake` `IllegalArgumentException: Cannot animate ..., which does not exist in model`.
 - Verified all `23/23` `wildernature` entity models (`getTexturedModelData().bakeRoot()` + constructor) pass live JVM bake verification against MC 26.4.
+
+## Bounty Board Screen Size Fix (2026-12-29)
+- `BountyBoardScreen`: passes its size (`276x166`) to the `AbstractContainerScreen` constructor. `imageWidth`/`imageHeight` are final in MC 26.4 and the port had dropped them, so the screen was drawn as `176x166`. Applied to `LetsDo-Suite-26.4.jar` by `port/tools/patch_bounty_board_screen_size_26_4.py`.

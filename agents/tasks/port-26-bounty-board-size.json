@@ -1,0 +1,11 @@
+{
+  "id": "port-26-bounty-board-size",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Give the bounty board screen its real size back",
+  "description": "WilderNature's bounty board is 276 pixels wide. The port called the screen constructor without a size, so MC 26.4 used 176x166: the right 100 pixels of the panel were missing, and the contract slot, half of the inventory and the texts hung outside it. patch_bounty_board_screen_size_26_4.py passes the size to the constructor. The Inventory Profiles sort buttons then covered the title and the help icon, so the pack's hints keep them on the player inventory.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched LetsDo-Suite-26.4.jar still has to be published."
+}
