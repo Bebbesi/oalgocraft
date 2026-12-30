@@ -245,7 +245,7 @@ public final class GrandDecorV9Block extends Block implements SimpleWaterloggedB
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-        boolean waterlogged = fluid.getType() == Fluids.WATER;
+        boolean waterlogged = fluid.isSourceOfType(Fluids.WATER);
         int initialMode = kind.defaultMode();
         if (kind == GrandKind.OBSIDIAN_INCENSE_CENSER && waterlogged) {
             initialMode = 0;
@@ -287,6 +287,14 @@ public final class GrandDecorV9Block extends Block implements SimpleWaterloggedB
     @Override
     protected boolean useShapeForLightOcclusion(BlockState state) {
         return false;
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(
+            BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston
+    ) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     @Override

@@ -18,6 +18,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.MapColor;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -123,6 +124,7 @@ public final class ModBossAltarsV5 {
                 empressSeal,
                 colossusCore
         );
+        SovereignSummonAltarBlock.registerEvents(NeoForge.EVENT_BUS);
         registered = bundle;
         return bundle;
     }

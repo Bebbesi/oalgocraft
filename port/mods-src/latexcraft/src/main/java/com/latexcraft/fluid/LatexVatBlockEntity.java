@@ -42,6 +42,17 @@ public class LatexVatBlockEntity extends BlockEntity {
         }
 
         @Override
+        public boolean matches(FluidStack stack, FluidResource resource) {
+            if (super.matches(stack, resource)) {
+                return true;
+            }
+            return !stack.isEmpty()
+                    && !resource.isEmpty()
+                    && FluidRegistry.isLatexFluid(stack.getFluid())
+                    && FluidRegistry.isLatexFluid(resource);
+        }
+
+        @Override
         protected int getCapacity(int index, FluidResource resource) {
             return Math.max(FluidMath.BUCKET_VOLUME_MB, ModConfig.vatCapacityMb());
         }

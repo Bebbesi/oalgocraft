@@ -6,6 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -165,12 +166,12 @@ public class LatexVatBlock extends Block implements EntityBlock {
             Fluid content = bucketItem.getContent();
             if (FluidRegistry.isLatexFluid(content)) {
                 if (!FluidMath.canAcceptBucket(vat.getFluidAmount(), vat.getCapacity())) {
-                    return InteractionResult.PASS;
+                    return InteractionResult.CONSUME;
                 }
                 if (!level.isClientSide()) {
                     int inserted = vat.insertFluid(FluidResource.of(content), FluidMath.BUCKET_VOLUME_MB, false);
                     if (inserted < FluidMath.BUCKET_VOLUME_MB) {
-                        return InteractionResult.PASS;
+                        return InteractionResult.CONSUME;
                     }
                     player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
                     level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 1.0f, 0.9f);
@@ -198,6 +199,14 @@ public class LatexVatBlock extends Block implements EntityBlock {
         double x = pos.getX() + 0.25 + random.nextDouble() * 0.5;
         double z = pos.getZ() + 0.25 + random.nextDouble() * 0.5;
         level.addParticle(SURFACE_PARTICLE, x, surfaceY, z, 0.0, 0.01, 0.0);
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(
+            BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston
+    ) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     @Override
