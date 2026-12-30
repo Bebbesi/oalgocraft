@@ -1,0 +1,28 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:rubber_clover_carpet",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:velvet_rubber_blossom",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:chrome_orchid",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:latex_pitcher_plant",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:glossy_pebble_cluster",
+        "weight": 4
+      }
+    ]
+  }
+}

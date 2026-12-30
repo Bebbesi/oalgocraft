@@ -1,0 +1,77 @@
+{
+  "type": "minecraft:block_column",
+  "allowed_placement": {
+    "type": "minecraft:matching_block_tag",
+    "tag": "minecraft:air"
+  },
+  "direction": "up",
+  "layers": [
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 2,
+        "min_inclusive": 1
+      },
+      "provider": {
+        "id": "latexcraft:goo_infused_basalt"
+      }
+    },
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 7,
+        "min_inclusive": 3
+      },
+      "provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "latexcraft:vulcanized_basalt_pillar",
+              "properties": {
+                "axis": "y"
+              }
+            },
+            "weight": 4
+          },
+          {
+            "data": "latexcraft:goo_infused_basalt",
+            "weight": 1
+          }
+        ]
+      }
+    },
+    {
+      "height": 1,
+      "provider": {
+        "id": "latexcraft:goo_infused_basalt"
+      }
+    },
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "max_inclusive": 14,
+        "min_inclusive": 4
+      },
+      "provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "latexcraft:vulcanized_basalt_pillar",
+              "properties": {
+                "axis": "y"
+              }
+            },
+            "weight": 5
+          },
+          {
+            "data": "latexcraft:goo_infused_basalt",
+            "weight": 1
+          }
+        ]
+      }
+    }
+  ],
+  "prioritize_tip": false
+}
