@@ -975,7 +975,7 @@ _version = 6
 	#
 	# How many LOD generation requests per second should a client send? 
 	# Also limits the number of client requests allowed to stay in the server's queue.
-	generationRequestRateLimit = 40
+	generationRequestRateLimit = 20
 	#
 	# Defines the distance allowed to generate around the player.
 	maxGenerationRequestDistance = 384
@@ -999,11 +999,11 @@ _version = 6
 	#
 	# Maximum per-player speed for uploading LODs to the clients, in KB/s.
 	# Value of 0 disables the limit.
-	playerBandwidthLimit = 50000
+	playerBandwidthLimit = 25000
 	#
 	# Maximum global speed for uploading LODs to the clients, in KB/s.
 	# Value of 0 disables the limit.
-	globalBandwidthLimit = 100000
+	globalBandwidthLimit = 60000
 	#
 	# Enables adaptive transfer speed based on client performance.
 	# If true, DH will automatically adjust transfer rate to minimize connection lag.
