@@ -1,19 +1,18 @@
 package com.latexcraft.v2.entity.hound;
 
 import com.latexcraft.v2.LatexV2Contracts;
-import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.EnumSet;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -45,9 +44,9 @@ import net.minecraft.world.phys.Vec3;
 /**
  * Agile pack-hunting glossy quadrupedal predator ({@code latexcraft:abyssal_goo_hound}).
  *
- * <p>Sprints at blistering pace across the Latex Basin and Rubber Wastes, rallies nearby pack
- * mates with a resonant bark/howl, leaps at prey with a snapping maw bite, coats victims in
- * glossy black goo, and leaves a dark bioluminescent goo splatter trail during hunts.
+ * <p>Crouches low into a pack-hunt sprint across the Latex Basin and Rubber Wastes, rallies nearby
+ * pack mates with a resonant bark/howl, leaps at prey with an arcing glossy goo trail and snapping
+ * maw bite, and coats victims in black goo. All SFX route directly through {@link ModSoundsV2}.
  */
 public class AbyssalGooHoundEntity extends Monster {
 
@@ -72,6 +71,8 @@ public class AbyssalGooHoundEntity extends Monster {
     private static final EntityDataAccessor<Integer> DATA_HOWL_TIMER =
             SynchedEntityData.defineId(AbyssalGooHoundEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_LEAPING =
+            SynchedEntityData.defineId(AbyssalGooHoundEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> DATA_HUNTING =
             SynchedEntityData.defineId(AbyssalGooHoundEntity.class, EntityDataSerializers.BOOLEAN);
 
     private static final DustParticleOptions BLACK_GOO_TRAIL =
@@ -115,6 +116,7 @@ public class AbyssalGooHoundEntity extends Monster {
         builder.define(DATA_BITE_TIMER, 0);
         builder.define(DATA_HOWL_TIMER, 0);
         builder.define(DATA_LEAPING, false);
+        builder.define(DATA_HUNTING, false);
     }
 
     @Override
@@ -154,26 +156,33 @@ public class AbyssalGooHoundEntity extends Monster {
             this.packAlertCooldown--;
         }
 
+        LivingEntity target = this.getTarget();
+        boolean hunting = target != null && target.isAlive();
+        if (this.entityData.get(DATA_HUNTING) != hunting) {
+            this.entityData.set(DATA_HUNTING, hunting);
+        }
+
         boolean airborneLeap = !this.onGround() && this.getDeltaMovement().horizontalDistanceSqr() > 0.04;
         if (this.entityData.get(DATA_LEAPING) != airborneLeap) {
             this.entityData.set(DATA_LEAPING, airborneLeap);
         }
 
-        // Emit subtle server goo splatter trail during high-speed pursuit
-        LivingEntity target = this.getTarget();
-        if (target != null && target.isAlive()
-                && this.getDeltaMovement().horizontalDistanceSqr() > 0.035
-                && (this.tickCount % 4 == 0)) {
+        // Dense glossy obsidian & rose leap trails while mid-pounce or sprinting in a hunt
+        if (airborneLeap) {
             serverLevel.sendParticles(
-                    BLACK_GOO_TRAIL,
-                    this.getX(),
-                    this.getY() + 0.14,
-                    this.getZ(),
-                    2,
-                    0.22,
-                    0.06,
-                    0.22,
-                    0.02);
+                    BLACK_GOO_TRAIL, this.getX(), this.getY() + 0.35, this.getZ(), 3, 0.24, 0.14, 0.24, 0.04);
+            serverLevel.sendParticles(
+                    ROSE_GOO_TRAIL, this.getX(), this.getY() + 0.42, this.getZ(), 2, 0.18, 0.12, 0.18, 0.03);
+            if ((this.tickCount & 1) == 0) {
+                serverLevel.sendParticles(
+                        ParticleTypes.FALLING_OBSIDIAN_TEAR,
+                        this.getX(), this.getY() + 0.3, this.getZ(), 1, 0.18, 0.1, 0.18, 0.0);
+            }
+        } else if (hunting
+                && this.getDeltaMovement().horizontalDistanceSqr() > 0.032
+                && (this.tickCount % 3 == 0)) {
+            serverLevel.sendParticles(
+                    BLACK_GOO_TRAIL, this.getX(), this.getY() + 0.14, this.getZ(), 2, 0.22, 0.06, 0.22, 0.02);
         }
     }
 
@@ -239,19 +248,19 @@ public class AbyssalGooHoundEntity extends Monster {
                     this.getX(),
                     this.getEyeY(),
                     this.getZ(),
-                    resolveSound(SOUND_BARK_ID, SoundEvents.FOX_AGGRO),
+                    ModSoundsV2.HOUND_BARK.get(),
                     SoundSource.HOSTILE,
-                    1.1F,
-                    0.82F + this.random.nextFloat() * 0.22F);
+                    1.15F,
+                    0.84F + this.random.nextFloat() * 0.22F);
             serverLevel.sendParticles(
                     ROSE_GOO_TRAIL,
                     this.getX(),
                     this.getEyeY() + 0.15,
                     this.getZ(),
-                    8,
-                    0.32,
+                    10,
+                    0.35,
                     0.22,
-                    0.32,
+                    0.35,
                     0.05);
         }
     }
@@ -263,6 +272,15 @@ public class AbyssalGooHoundEntity extends Monster {
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, 120, 0);
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 35, 0), this);
+            serverLevel.playSound(
+                    null,
+                    living.getX(),
+                    living.getY() + 0.5,
+                    living.getZ(),
+                    ModSoundsV2.TANK_SPLASH_BLACK.get(),
+                    SoundSource.HOSTILE,
+                    0.65F,
+                    1.28F);
             serverLevel.sendParticles(
                     BLACK_GOO_TRAIL,
                     living.getX(),
@@ -278,7 +296,7 @@ public class AbyssalGooHoundEntity extends Monster {
                     living.getX(),
                     living.getY() + living.getBbHeight() * 0.45,
                     living.getZ(),
-                    5,
+                    6,
                     0.24,
                     0.2,
                     0.24,
@@ -288,10 +306,17 @@ public class AbyssalGooHoundEntity extends Monster {
     }
 
     private void spawnClientGooTrail() {
-        boolean fast = this.getDeltaMovement().horizontalDistanceSqr() > 0.025 || isLeaping();
-        if (fast && this.random.nextInt(2) == 0) {
+        boolean leap = isLeaping();
+        boolean fast = this.getDeltaMovement().horizontalDistanceSqr() > 0.024 || leap || isHunting();
+        if (leap) {
+            double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.55;
+            double py = this.getY() + 0.25 + this.random.nextDouble() * 0.35;
+            double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 0.55;
+            this.level().addParticle(ROSE_GOO_TRAIL, px, py, pz, 0.0, -0.02, 0.0);
+            this.level().addParticle(BLACK_GOO_TRAIL, px, py - 0.08, pz, 0.0, -0.03, 0.0);
+        } else if (fast && this.random.nextInt(2) == 0) {
             double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.6;
-            double py = this.getY() + 0.12 + this.random.nextDouble() * 0.35;
+            double py = this.getY() + 0.12 + this.random.nextDouble() * 0.3;
             double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 0.6;
             this.level().addParticle(
                     this.random.nextInt(3) == 0 ? ROSE_GOO_TRAIL : BLACK_GOO_TRAIL,
@@ -326,15 +351,13 @@ public class AbyssalGooHoundEntity extends Monster {
         return this.entityData.get(DATA_LEAPING);
     }
 
-    private static SoundEvent resolveSound(String soundPath, SoundEvent fallback) {
-        return BuiltInRegistries.SOUND_EVENT
-                .getOptional(ModIdsV2.id(soundPath))
-                .orElse(fallback);
+    public boolean isHunting() {
+        return this.entityData.get(DATA_HUNTING);
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return resolveSound(SOUND_IDLE_ID, SoundEvents.FOX_AMBIENT);
+        return ModSoundsV2.HOUND_IDLE.get();
     }
 
     @Override
@@ -344,21 +367,21 @@ public class AbyssalGooHoundEntity extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return resolveSound(SOUND_HURT_ID, SoundEvents.FOX_HURT);
+        return ModSoundsV2.HOUND_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return resolveSound(SOUND_DEATH_ID, SoundEvents.FOX_DEATH);
+        return ModSoundsV2.HOUND_DEATH.get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.28F, 1.05F + this.random.nextFloat() * 0.2F);
+        this.playSound(ModSoundsV2.GOO_RAIN_SPLASH.get(), 0.24F, 1.12F + this.random.nextFloat() * 0.2F);
     }
 
     /**
-     * Predatory mid-range leap goal: lunges at prey with an explosive glossy goo burst.
+     * Predatory mid-range leap goal: lunges low and fast at prey with an explosive glossy goo burst.
      */
     private static final class HoundPounceGoal extends Goal {
         private static final double MIN_LEAP_DIST_SQ = 10.24; // 3.2 blocks
@@ -407,7 +430,7 @@ public class AbyssalGooHoundEntity extends Monster {
                     0.0,
                     target.getZ() - this.hound.getZ());
             double hDist = Math.max(0.2, delta.horizontalDistance());
-            Vec3 leapVel = new Vec3(delta.x / hDist * 0.78, 0.42, delta.z / hDist * 0.78);
+            Vec3 leapVel = new Vec3(delta.x / hDist * 0.82, 0.42, delta.z / hDist * 0.82);
             this.hound.setDeltaMovement(leapVel);
             this.hound.entityData.set(DATA_LEAPING, true);
             this.hound.entityData.set(DATA_BITE_TIMER, BITE_ANIM_TICKS);
@@ -418,20 +441,30 @@ public class AbyssalGooHoundEntity extends Monster {
                         this.hound.getX(),
                         this.hound.getEyeY(),
                         this.hound.getZ(),
-                        resolveSound(SOUND_BARK_ID, SoundEvents.FOX_AGGRO),
+                        ModSoundsV2.HOUND_BARK.get(),
                         SoundSource.HOSTILE,
-                        0.95F,
-                        1.08F + this.hound.getRandom().nextFloat() * 0.16F);
+                        1.0F,
+                        1.10F + this.hound.getRandom().nextFloat() * 0.16F);
                 serverLevel.sendParticles(
                         BLACK_GOO_TRAIL,
                         this.hound.getX(),
                         this.hound.getY() + 0.25,
                         this.hound.getZ(),
-                        10,
-                        0.32,
-                        0.15,
-                        0.32,
+                        12,
+                        0.34,
+                        0.16,
+                        0.34,
                         0.08);
+                serverLevel.sendParticles(
+                        ROSE_GOO_TRAIL,
+                        this.hound.getX(),
+                        this.hound.getY() + 0.28,
+                        this.hound.getZ(),
+                        6,
+                        0.28,
+                        0.14,
+                        0.28,
+                        0.06);
             }
             this.cooldownTicks = 50 + this.hound.getRandom().nextInt(25);
         }

@@ -21,7 +21,6 @@ import net.minecraft.server.level.ServerBossEvent;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.BossEvent;
@@ -200,6 +199,9 @@ public class LatexLeviathanEntity extends Monster {
         int roar = this.entityData.get(DATA_ROAR_TIMER);
         if (roar > 0) {
             this.entityData.set(DATA_ROAR_TIMER, roar - 1);
+            if ((roar % 4) == 0) {
+                spawnRoarTelegraphWave(level, roar);
+            }
         }
 
         // Update boss bar progress & check phase escalation
@@ -439,10 +441,10 @@ public class LatexLeviathanEntity extends Monster {
         level.playSound(
                 null,
                 this.blockPosition(),
-                SoundEvents.ANVIL_LAND,
+                ModSoundsV2.GRATE_CLANK.get(),
                 SoundSource.HOSTILE,
-                1.6F,
-                0.55F
+                1.65F,
+                0.48F
         );
         level.playSound(
                 null,
@@ -644,6 +646,19 @@ public class LatexLeviathanEntity extends Monster {
         level.sendParticles(ParticleTypes.PORTAL, cx, cy, cz, 72, 2.4, 2.0, 2.4, 0.45);
     }
 
+    private void spawnRoarTelegraphWave(ServerLevel level, int remainingTicks) {
+        float frac = Math.clamp(1.0F - ((float) remainingTicks / (float) ROAR_ANIM_DURATION_TICKS), 0.0F, 1.0F);
+        double radius = 1.6 + frac * 4.5;
+        for (int i = 0; i < 16; i++) {
+            double angle = (Math.PI * 2.0 * i) / 16.0;
+            double rx = this.getX() + Math.cos(angle) * radius;
+            double rz = this.getZ() + Math.sin(angle) * radius;
+            level.sendParticles(
+                    (i & 1) == 0 ? VIOLET_GOO_DUST : CYAN_CORE_DUST,
+                    rx, this.getY() + 2.4, rz, 1, 0.12, 0.12, 0.12, 0.04);
+        }
+    }
+
     @Override
     protected SoundEvent getAmbientSound() {
         return ModSoundsV2.LEVIATHAN_ROAR.get();
@@ -651,7 +666,7 @@ public class LatexLeviathanEntity extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.IRON_GOLEM_HURT;
+        return ModSoundsV2.JUGGERNAUT_HURT.get();
     }
 
     @Override

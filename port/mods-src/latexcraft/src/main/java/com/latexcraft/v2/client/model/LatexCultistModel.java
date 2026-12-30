@@ -262,17 +262,29 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
         }
 
         applyCombatAndChantPose(attackProgress, chantProgress, armRaiseProgress, age);
+
+        // Ritual death collapse
+        if (state.deathTime > 0.0F) {
+            float d = Math.clamp(state.deathTime / 18.0F, 0.0F, 1.0F);
+            this.head.y += d * 5.0F;
+            this.body.y += d * 5.0F;
+            this.rightArm.y += d * 5.0F;
+            this.leftArm.y += d * 5.0F;
+            this.body.xRot += d * 0.72F;
+            this.head.xRot += d * 0.45F;
+        }
     }
 
     /**
-     * Applies glaive attack swing, eerie cultist chanting sway, and ritual arm-raise poses.
-     * Can also be called directly from a custom renderer if desired.
+     * Applies glaive attack swing, eerie cultist chanting sway, and ritual staff levitation poses.
+     * Can also be called directly from a custom renderer or unit test.
      */
     public void applyCombatAndChantPose(
             float attackProgress,
             float chantProgress,
             float armRaiseProgress,
             float ageInTicks) {
+        float age = Float.isFinite(ageInTicks) ? ageInTicks : 0.0F;
 
         if (attackProgress > 0.001F) {
             float p = Math.clamp(attackProgress, 0.0F, 1.0F);
@@ -288,19 +300,48 @@ public class LatexCultistModel<S extends LivingEntityRenderState>
 
         if (chantProgress > 0.001F) {
             float c = Math.clamp(chantProgress, 0.0F, 1.0F);
-            float sway = Mth.sin(ageInTicks * 0.22F);
-            this.head.xRot += (-0.18F + Mth.cos(ageInTicks * 0.22F) * 0.08F) * c;
+            float sway = Mth.sin(age * 0.22F);
+            this.head.xRot += (-0.18F + Mth.cos(age * 0.22F) * 0.08F) * c;
             this.head.zRot += sway * 0.12F * c;
             this.body.xRot += 0.06F * c;
             this.leftArm.xRot = Mth.lerp(c, this.leftArm.xRot, -1.25F + sway * 0.15F);
             this.leftArm.zRot = Mth.lerp(c, this.leftArm.zRot, -0.38F);
             this.rightArm.xRot = Mth.lerp(c, this.rightArm.xRot, -0.85F - sway * 0.10F);
-            this.coattailBack.xRot += 0.12F * c;
+            this.coattailBack.xRot += 0.14F * c;
+        }
+
+        // Ritual staff levitation: cultist rises eerily off the ground while the held glaive
+        // levitates and gently orbits forward in front of their outstretched hands
+        float levitation = Math.max(
+                Math.clamp(armRaiseProgress, 0.0F, 1.0F),
+                Math.clamp(chantProgress, 0.0F, 1.0F) * 0.65F);
+        if (levitation > 0.001F) {
+            float bob = Mth.sin(age * 0.18F) * 0.85F;
+            float liftPx = (2.6F + bob) * levitation;
+            this.head.y -= liftPx;
+            this.body.y -= liftPx;
+            this.rightArm.y -= liftPx;
+            this.leftArm.y -= liftPx;
+            this.rightLeg.y -= liftPx;
+            this.leftLeg.y -= liftPx;
+
+            // Hovering tucked legs + arcane updraft billowing split coattails & tabard
+            this.rightLeg.xRot = Mth.lerp(levitation, this.rightLeg.xRot, 0.34F + Mth.sin(age * 0.16F) * 0.08F);
+            this.leftLeg.xRot = Mth.lerp(levitation, this.leftLeg.xRot, 0.24F - Mth.sin(age * 0.16F) * 0.08F);
+            this.coattailBack.xRot += 0.32F * levitation + Mth.sin(age * 0.28F) * 0.08F * levitation;
+            this.tabardFront.xRot -= 0.22F * levitation;
+            this.coattailLeft.zRot -= 0.26F * levitation;
+            this.coattailRight.zRot += 0.26F * levitation;
+
+            // Subtle floating orbital offset on right_hand_anchor so cult_goo_glaive levitates
+            this.rightHandAnchor.y -= (1.8F + Mth.sin(age * 0.32F) * 0.7F) * levitation;
+            this.rightHandAnchor.z -= (1.4F + Mth.cos(age * 0.26F) * 0.5F) * levitation;
+            this.rightHandAnchor.yRot += Mth.sin(age * 0.24F) * 0.28F * levitation;
         }
 
         if (armRaiseProgress > 0.001F) {
             float r = Math.clamp(armRaiseProgress, 0.0F, 1.0F);
-            float tremor = Mth.sin(ageInTicks * 0.55F) * 0.09F;
+            float tremor = Mth.sin(age * 0.55F) * 0.09F;
             this.rightArm.xRot = Mth.lerp(r, this.rightArm.xRot, -2.55F + tremor);
             this.rightArm.zRot = Mth.lerp(r, this.rightArm.zRot, 0.36F);
             this.leftArm.xRot = Mth.lerp(r, this.leftArm.xRot, -2.45F - tremor);

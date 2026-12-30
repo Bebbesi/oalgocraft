@@ -191,10 +191,6 @@ public class VulcanizedJuggernautModel<S extends LivingEntityRenderState> extend
     public void setupAnim(S state) {
         this.resetPose();
 
-        float age = state.ageInTicks;
-        float walkPos = state.walkAnimationPos;
-        float walkSpeed = Math.min(1.0F, state.walkAnimationSpeed);
-
         float slamProgress = 0.0F;
         float swingProgress = 0.0F;
         boolean venting = false;
@@ -203,23 +199,54 @@ public class VulcanizedJuggernautModel<S extends LivingEntityRenderState> extend
             swingProgress = Math.clamp(anim.getMeleeSwingProgress(), 0.0F, 1.0F);
             venting = anim.isPressureVenting();
         }
+        setupJuggernautAnim(
+                state.ageInTicks,
+                state.yRot,
+                state.xRot,
+                state.walkAnimationPos,
+                state.walkAnimationSpeed,
+                slamProgress,
+                swingProgress,
+                venting,
+                state.deathTime);
+    }
+
+    /**
+     * Multi-phase biomechanical kinematics: lumbering stomp stride, overpressurized tank throb,
+     * haymaker punch, 3-phase seismic slam (wind-up -> impact smash -> hydraulic recovery), and
+     * heavy death collapse.
+     */
+    public void setupJuggernautAnim(
+            float ageInTicks,
+            float yRotDeg,
+            float xRotDeg,
+            float walkPos,
+            float walkSpeedRaw,
+            float slamProgress,
+            float swingProgress,
+            boolean venting,
+            float deathTime) {
+        float age = Float.isFinite(ageInTicks) ? ageInTicks : 0.0F;
+        float walkSpeed = Math.clamp(Float.isFinite(walkSpeedRaw) ? walkSpeedRaw : 0.0F, 0.0F, 1.0F);
+        float slam = Math.clamp(Float.isFinite(slamProgress) ? slamProgress : 0.0F, 0.0F, 1.0F);
+        float swing = Math.clamp(Float.isFinite(swingProgress) ? swingProgress : 0.0F, 0.0F, 1.0F);
 
         // Head tracking
-        this.head.yRot = Math.clamp(state.yRot, -55.0F, 55.0F) * Mth.DEG_TO_RAD;
-        this.head.xRot = Math.clamp(state.xRot, -30.0F, 30.0F) * Mth.DEG_TO_RAD;
+        this.head.yRot = Math.clamp(yRotDeg, -55.0F, 55.0F) * Mth.DEG_TO_RAD;
+        this.head.xRot = Math.clamp(xRotDeg, -30.0F, 30.0F) * Mth.DEG_TO_RAD;
 
-        // Heavy stomping gait + shoulder roll
+        // Heavy stomping gait + armored shoulder roll
         float stride = Mth.cos(walkPos * 0.55F) * 0.85F * walkSpeed;
         this.rightLeg.xRot = stride;
         this.leftLeg.xRot = -stride;
         this.pelvis.y += Math.abs(Mth.sin(walkPos * 0.55F)) * 1.4F * walkSpeed;
-        this.torso.zRot = Mth.sin(walkPos * 0.55F) * 0.07F * walkSpeed;
-        this.torso.yRot = Mth.cos(walkPos * 0.55F) * 0.11F * walkSpeed;
+        this.torso.zRot = Mth.sin(walkPos * 0.55F) * 0.075F * walkSpeed;
+        this.torso.yRot = Mth.cos(walkPos * 0.55F) * 0.115F * walkSpeed;
 
         // Idle breathing + hydraulic pressure pump on twin back tanks
-        float breath = Mth.sin(age * (venting ? 0.24F : 0.09F));
-        this.torso.xRot += 0.06F + breath * (venting ? 0.045F : 0.025F);
-        float tankPulse = 1.0F + breath * (venting ? 0.055F : 0.02F);
+        float breath = Mth.sin(age * (venting ? 0.28F : 0.09F));
+        this.torso.xRot += 0.06F + breath * (venting ? 0.05F : 0.025F);
+        float tankPulse = 1.0F + breath * (venting ? 0.075F : 0.022F);
         this.backTanks.xScale = tankPulse;
         this.backTanks.zScale = tankPulse;
 
@@ -229,38 +256,85 @@ public class VulcanizedJuggernautModel<S extends LivingEntityRenderState> extend
         this.leftArm.zRot = -0.10F - breath * 0.03F;
 
         // Melee haymaker punch
-        if (swingProgress > 0.001F) {
-            float punch = Mth.sin(swingProgress * Mth.PI);
-            this.torso.yRot -= punch * 0.42F;
-            this.rightArm.xRot = Mth.lerp(punch, this.rightArm.xRot, -1.85F);
-            this.rightArm.yRot = -0.35F * punch;
-            this.rightForearm.xRot = -0.55F * punch;
+        if (swing > 0.001F) {
+            float punch = Mth.sin(swing * Mth.PI);
+            this.torso.yRot -= punch * 0.44F;
+            this.rightArm.xRot = Mth.lerp(punch, this.rightArm.xRot, -1.88F);
+            this.rightArm.yRot = -0.36F * punch;
+            this.rightForearm.xRot = -0.58F * punch;
             this.leftArm.xRot += 0.45F * punch;
         }
 
-        // Seismic twin-gauntlet ground slam (0..0.58 windup overhead -> 0.58..0.82 violent smash -> recovery)
-        if (slamProgress > 0.001F) {
-            if (slamProgress < 0.58F) {
-                float up = slamProgress / 0.58F;
+        // 3-Phase Seismic Ground Slam:
+        // Phase A [0.00..0.52]: Telegraph rear-back wind-up + vibrating overhead gauntlets
+        // Phase B [0.52..0.74]: Explosive seismic downward smash + shockwave impact recoil
+        // Phase C [0.74..1.00]: Heavy hydraulic rise back to stance
+        if (slam > 0.001F) {
+            if (slam < 0.52F) {
+                float up = slam / 0.52F;
                 float ease = up * up * (3.0F - 2.0F * up);
-                this.torso.xRot = Mth.lerp(ease, this.torso.xRot, -0.32F);
-                this.rightArm.xRot = Mth.lerp(ease, this.rightArm.xRot, -2.85F);
-                this.leftArm.xRot = Mth.lerp(ease, this.leftArm.xRot, -2.85F);
-                this.rightArm.zRot = Mth.lerp(ease, this.rightArm.zRot, 0.22F);
-                this.leftArm.zRot = Mth.lerp(ease, this.leftArm.zRot, -0.22F);
-                this.rightForearm.xRot = -0.42F * ease;
-                this.leftForearm.xRot = -0.42F * ease;
-                this.head.xRot -= 0.25F * ease;
+                float tremor = Mth.sin(age * 1.45F) * 0.06F * ease;
+                this.pelvis.y += ease * 1.6F;
+                this.torso.xRot = Mth.lerp(ease, this.torso.xRot, -0.38F);
+                this.rightArm.xRot = Mth.lerp(ease, this.rightArm.xRot, -2.95F) + tremor;
+                this.leftArm.xRot = Mth.lerp(ease, this.leftArm.xRot, -2.95F) - tremor;
+                this.rightArm.zRot = Mth.lerp(ease, this.rightArm.zRot, 0.28F);
+                this.leftArm.zRot = Mth.lerp(ease, this.leftArm.zRot, -0.28F);
+                this.rightForearm.xRot = -0.48F * ease;
+                this.leftForearm.xRot = -0.48F * ease;
+                this.head.xRot -= 0.30F * ease;
+                this.backTanks.xScale = 1.0F + 0.12F * ease;
+                this.backTanks.zScale = 1.0F + 0.12F * ease;
+            } else if (slam < 0.74F) {
+                float smash = (slam - 0.52F) / 0.22F;
+                float impact = Mth.sin(smash * Mth.HALF_PI);
+                float shudder = Mth.sin(smash * Mth.TWO_PI * 2.0F) * 0.08F * (1.0F - smash);
+                this.pelvis.y += Mth.lerp(impact, 1.6F, 4.6F);
+                this.torso.xRot = Mth.lerp(impact, -0.38F, 0.68F) + shudder;
+                this.rightArm.xRot = Mth.lerp(impact, -2.95F, -0.95F) + shudder;
+                this.leftArm.xRot = Mth.lerp(impact, -2.95F, -0.95F) - shudder;
+                this.rightArm.zRot = Mth.lerp(impact, 0.28F, 0.12F);
+                this.leftArm.zRot = Mth.lerp(impact, -0.28F, -0.12F);
+                this.rightForearm.xRot = -0.14F;
+                this.leftForearm.xRot = -0.14F;
+                this.head.xRot += 0.22F * impact;
             } else {
-                float down = Math.clamp((slamProgress - 0.58F) / 0.42F, 0.0F, 1.0F);
-                float impact = Mth.sin(down * Mth.PI);
-                this.pelvis.y += impact * 3.8F;
-                this.torso.xRot = Mth.lerp(impact, 0.12F, 0.62F);
-                this.rightArm.xRot = Mth.lerp(impact, -0.4F, -1.05F);
-                this.leftArm.xRot = Mth.lerp(impact, -0.4F, -1.05F);
-                this.rightForearm.xRot = -0.15F;
-                this.leftForearm.xRot = -0.15F;
+                float rec = (slam - 0.74F) / 0.26F;
+                float smooth = 1.0F - (rec * rec * (3.0F - 2.0F * rec));
+                this.pelvis.y += smooth * 4.6F;
+                this.torso.xRot = Mth.lerp(smooth, this.torso.xRot, 0.68F);
+                this.rightArm.xRot = Mth.lerp(smooth, this.rightArm.xRot, -0.95F);
+                this.leftArm.xRot = Mth.lerp(smooth, this.leftArm.xRot, -0.95F);
             }
         }
+
+        // Heavy death collapse onto gauntlets
+        if (deathTime > 0.0F) {
+            float d = Math.clamp(deathTime / 18.0F, 0.0F, 1.0F);
+            float ease = d * d;
+            this.pelvis.y += ease * 7.5F;
+            this.torso.xRot += ease * 0.85F;
+            this.head.xRot += ease * 0.45F;
+            this.rightArm.xRot = Mth.lerp(ease, this.rightArm.xRot, -1.15F);
+            this.leftArm.xRot = Mth.lerp(ease, this.leftArm.xRot, -1.15F);
+            this.rightLeg.xRot = Mth.lerp(ease, this.rightLeg.xRot, 0.55F);
+            this.leftLeg.xRot = Mth.lerp(ease, this.leftLeg.xRot, -0.45F);
+        }
+    }
+
+    public ModelPart getRightArm() {
+        return this.rightArm;
+    }
+
+    public ModelPart getLeftArm() {
+        return this.leftArm;
+    }
+
+    public ModelPart getPelvis() {
+        return this.pelvis;
+    }
+
+    public ModelPart getTorso() {
+        return this.torso;
     }
 }
