@@ -25,22 +25,6 @@
       where: "Roams open plains and deserts at night.",
       how: "Hunt 10 Endermen in full Bronze armor. Stand beneath a 2-block-high roof so they cannot reach you; their Ender Pearls open the gateway to The Bumblezone."
     },
-    "minecraft:ravager": {
-      where: "Comes with pillager raids. Kill a captain (the Pillager with the banner) and drink the Ominous Bottle it drops: entering a village with Bad Omen starts the raid.",
-      how: "The first Ravager appears in the third wave."
-    },
-    "minecraft:evoker": {
-      where: "Lives in woodland mansions in dark forests. Village Cartographers sell the Woodland Explorer Map, which leads to the nearest one.",
-      how: "On Normal and Hard, Evokers also arrive with raids; on Easy they do not."
-    },
-    "minecraft:elder_guardian": {
-      where: "In ocean monuments, three per monument.",
-      how: "While alive they inflict Mining Fatigue over a wide area around the monument: killing one is enough for the quest."
-    },
-    "mowziesmobs:umvuthi": {
-      where: "In the Umvuthana Grove, found in savanna biomes.",
-      how: "Bring your full Bronze Age armor set, weapon and healing supplies before challenging the Sunbird."
-    },
     "mowziesmobs:frostmaw": {
       where: "Sleeps in snowy biomes, excluding oceans, rivers, beaches, forests and taigas. Mowzie's Mobs does not generate its bosses in biomes added by other mods.",
       how: "It regenerates while asleep. If you die and respawn nearby, it returns to full health."
@@ -74,14 +58,6 @@
       where: "In ancient cities, in the Deep Dark. It appears when Sculk Shriekers are activated repeatedly.",
       how: "It is almost blind and hunts by sound: move while sneaking."
     },
-    "aether:sun_spirit": {
-      where: "In the Gold Dungeon in The Aether.",
-      how: "Speak to the Sun Spirit and deflect its ice orbs back to break its shield and damage it."
-    },
-    "aether:valkyrie_queen": {
-      where: "In the Silver Dungeon in The Aether.",
-      how: "Collect ten Victory Medals from Valkyries in the Silver Dungeon to challenge the Queen."
-    },
     "eternal_starlight:starlight_golem": {
       where: "Inside the underground Golem Forge in Eternal Starlight (beat The Gatekeeper at Overworld Portal Ruins for the Orb of Prophecy, or craft one).",
       how: "Hold Redstone in your off-hand and use a Seeking Eye to track the Golem Forge, then break the Golem's armor cycles inside its chamber."
@@ -112,16 +88,20 @@
     return [el("dt", {text: label}), el("dd", null, value)];
   }
 
+  var rootFrag = document.createDocumentFragment();
+  var navFrag = nav ? document.createDocumentFragment() : null;
+
   D.ages.forEach(function (a) {
-    a.bosses.forEach(function (b, i) {
+    var questByKey = {};
+    a.quests.forEach(function (x) { questByKey[x.key] = x; });
+    a.bosses.forEach(function (b) {
       if (b.entity === "cataclysm:ender_guardian") return; // the final fight has its own section
       var info = INFO[b.entity] || {};
-      var q = a.quests.filter(function (x) { return x.key === b.quest; })[0];
+      var q = questByKey[b.quest];
       var id = b.mandatory ? "boss-" + a.n : "boss-" + a.n + "-" + b.entity.split(":")[1];
       var name = OC.entityName(b.entity);
-      var en = D.entities[b.entity] && D.entities[b.entity].name;
       var deps = q ? q.deps.map(function (k) {
-        var d = a.quests.filter(function (x) { return x.key === k; })[0];
+        var d = questByKey[k];
         return el("a", {href: "quest.html#" + k}, d ? d.title : k);
       }) : [];
       var depNodes = [];
@@ -130,16 +110,15 @@
       if (nav) {
         var link = el("a", {href: "#" + id}, [el("span", {class: "n", text: a.n}), OC.swatch(a.n), el("span", {text: name})]);
         navLinks.push(link);
-        nav.appendChild(el("li", null, link));
+        navFrag.appendChild(el("li", null, link));
       }
 
-      root.appendChild(el("article", {class: "boss", id: id, "aria-labelledby": id + "-t"}, [
+      rootFrag.appendChild(el("article", {class: "boss", id: id, "aria-labelledby": id + "-t"}, [
         el("span", {class: "age-num", style: "--c:" + a.color, text: a.n, "aria-hidden": "true"}),
         el("div", null, [
           el("h3", {id: id + "-t"}, [
             name,
-            b.mandatory ? null : [" ", el("span", {class: "badge opt", text: "optional"})],
-            en && en !== name ? el("span", {class: "alias", lang: "en", text: en}) : null
+            b.mandatory ? null : [" ", el("span", {class: "badge opt", text: "optional"})]
           ]),
           el("dl", {class: "facts"}, [
             fact("Age", OC.agePill(a.n)),
@@ -157,8 +136,10 @@
   if (nav) {
     var fin = el("a", {href: "#finale"}, [el("span", {class: "n", text: 16}), OC.swatch(16), el("span", {text: "The Singularity"})]);
     navLinks.push(fin);
-    nav.appendChild(el("li", null, fin));
+    navFrag.appendChild(el("li", null, fin));
+    nav.appendChild(navFrag);
   }
+  root.appendChild(rootFrag);
   OC.sideNav(navLinks);
   OC.revealHash();
 })();

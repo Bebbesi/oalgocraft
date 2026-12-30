@@ -56,6 +56,10 @@
     return s;
   }
 
+  function norm(s) {
+    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  }
+
   function num(n) {
     // thousands with a comma
     var parts = String(n).split(".");
@@ -109,9 +113,11 @@
     return e ? e.name : id;
   }
 
+  var dimById = {};
+  D.dimensions.forEach(function (d) { dimById[d.id] = d; });
+
   function dimension(id) {
-    for (var i = 0; i < D.dimensions.length; i++) if (D.dimensions[i].id === id) return D.dimensions[i];
-    return {id: id, name: id, age: null, mod: ""};
+    return dimById[id] || {id: id, name: id, age: null, mod: ""};
   }
 
   // "dimensioni.html#dim-ad-astra-moon" for "ad_astra:moon"
@@ -183,30 +189,40 @@
     return {grid: box, legend: el("ul", {class: "legend"}, legend)};
   }
 
+  var overlapsByItem = {};
+  D.overlaps.forEach(function (o) {
+    if (!overlapsByItem[o.a]) overlapsByItem[o.a] = [];
+    overlapsByItem[o.a].push(o);
+    if (o.b !== o.a) {
+      if (!overlapsByItem[o.b]) overlapsByItem[o.b] = [];
+      overlapsByItem[o.b].push(o);
+    }
+  });
+
   function overlapFor(id) {
-    return D.overlaps.filter(function (o) { return o.a === id || o.b === id; });
+    return overlapsByItem[id] || [];
   }
 
   // Marks the side-nav link of the section currently at the top of the viewport.
   // links: <a href="#id"> elements inside the side nav.
   function sideNav(links) {
     if (!("IntersectionObserver" in window) || !links.length) return;
+    var items = links.map(function (a) { return {id: a.getAttribute("href").slice(1), el: a}; });
     var byId = {};
-    links.forEach(function (a) { byId[a.getAttribute("href").slice(1)] = a; });
+    items.forEach(function (it) { byId[it.id] = it.el; });
     var visible = {};
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (e) { visible[e.target.id] = e.isIntersecting; });
       var current = null;
-      for (var i = 0; i < links.length; i++) {
-        var id = links[i].getAttribute("href").slice(1);
-        if (visible[id]) { current = id; break; }
+      for (var i = 0; i < items.length; i++) {
+        if (visible[items[i].id]) { current = items[i].id; break; }
       }
       if (!current) return;
-      links.forEach(function (a) { a.removeAttribute("aria-current"); });
+      items.forEach(function (it) { it.el.removeAttribute("aria-current"); });
       byId[current].setAttribute("aria-current", "true");
     }, {rootMargin: "-80px 0px -55% 0px"});
-    Object.keys(byId).forEach(function (id) {
-      var target = document.getElementById(id);
+    items.forEach(function (it) {
+      var target = document.getElementById(it.id);
       if (target) io.observe(target);
     });
   }
@@ -234,7 +250,7 @@
   });
 
   window.OC = {
-    D: D, el: el, append: append, fmt: fmt, num: num, age: age, swatch: swatch, agePill: agePill,
+    D: D, el: el, append: append, fmt: fmt, norm: norm, num: num, age: age, swatch: swatch, agePill: agePill,
     item: item, itemName: itemName, icon: icon, chip: chip, entityName: entityName, dimension: dimension,
     dimAnchor: dimAnchor, dimLink: dimLink, shortAge: shortAge, modTitle: modTitle,
     recipeGrid: recipeGrid, overlapFor: overlapFor, revealHash: revealHash, sideNav: sideNav
