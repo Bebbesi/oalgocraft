@@ -65,6 +65,9 @@ public final class VacbedLogic {
     /** Standby cyan RGB color for the unsealed pressure gauge readout. */
     public static final int GAUGE_STANDBY_COLOR_RGB = 0x38D6F2;
 
+    /** Initial server tick grace window for passenger attachment immediately after seat spawn. */
+    public static final int SEAT_EMPTY_GRACE_TICKS = 3;
+
     private VacbedLogic() {}
 
     /**
@@ -214,5 +217,48 @@ public final class VacbedLogic {
                 footY + 4.4 / 16.0,
                 footZ + 0.5 - dirZ * 0.42
         };
+    }
+
+    /**
+     * Pure-Java passenger eligibility check ensuring dead, removed, spectator, or disconnected
+     * players are never considered active vacbed occupants.
+     */
+    public static boolean isSeatPassengerValid(
+            boolean isPlayer,
+            boolean isAlive,
+            boolean isRemoved,
+            boolean isSpectator,
+            boolean isDisconnected
+    ) {
+        return isPlayer && isAlive && !isRemoved && !isSpectator && !isDisconnected;
+    }
+
+    /**
+     * Pure-Java seat lifecycle predicate: returns {@code true} when a vacbed seat must immediately
+     * release any occupant, clear {@code OCCUPIED}/{@code SEALED}, and discard itself.
+     */
+    public static boolean shouldReleaseSeat(
+            boolean vacbedIntact,
+            boolean passengerPresent,
+            boolean passengerValid,
+            boolean hadPassenger,
+            int emptyTicks,
+            int maxGraceTicks
+    ) {
+        if (!vacbedIntact) {
+            return true;
+        }
+        if (passengerPresent) {
+            return !passengerValid;
+        }
+        return hadPassenger || emptyTicks > Math.max(0, maxGraceTicks);
+    }
+
+    /**
+     * Pure-Java chunk-unload guard: blockstate cleanup on seat removal must ONLY touch blocks
+     * whose chunk is currently loaded so unloading chunks are never force-reloaded.
+     */
+    public static boolean shouldClearOccupiedOnRemoval(boolean chunkLoaded, boolean vacbedHalfPresent) {
+        return chunkLoaded && vacbedHalfPresent;
     }
 }

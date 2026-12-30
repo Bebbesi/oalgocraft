@@ -6,6 +6,7 @@ import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.sounds.BlockSoundSets;
 import net.minecraft.world.level.material.MapColor;
+import net.minecraft.world.level.material.PushReaction;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -40,6 +41,7 @@ public final class ModUtilityV2 {
                             .strength(2.5f, 6.0f)
                             .sound(BlockSoundSets.METAL)
                             .noOcclusion()
+                            .pushReaction(PushReaction.IMMOVEABLE)
                             .isSuffocating((state, level, pos) -> false)
                             .isViewBlocking((state, level, pos, aabb) -> false)
             );
@@ -56,6 +58,7 @@ public final class ModUtilityV2 {
                             .strength(1.2f, 3.0f)
                             .sound(BlockSoundSets.METAL)
                             .noOcclusion()
+                            .pushReaction(PushReaction.IMMOVEABLE)
                             .isSuffocating((state, level, pos) -> false)
                             .isViewBlocking((state, level, pos, aabb) -> false)
             );

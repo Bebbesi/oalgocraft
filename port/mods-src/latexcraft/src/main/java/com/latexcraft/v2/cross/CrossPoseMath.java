@@ -39,6 +39,9 @@ public final class CrossPoseMath {
     /** Small vertical lift on dismount to avoid floor clipping. */
     public static final double DISMOUNT_LIFT_Y = 0.06;
 
+    /** Initial server tick grace window for passenger attachment immediately after seat spawn. */
+    public static final int SEAT_EMPTY_GRACE_TICKS = 3;
+
     /**
      * Immutable pose transform relative to the lower block origin {@code (pos.getX(), pos.getY(), pos.getZ())}.
      */
@@ -262,5 +265,47 @@ public final class CrossPoseMath {
             wrapped += 360.0f;
         }
         return wrapped;
+    }
+
+    /**
+     * Pure-Java passenger eligibility check ensuring dead, removed, spectator, or disconnected
+     * players are never treated as active St. Andrew's Cross occupants.
+     */
+    public static boolean isCrossPassengerValid(
+            boolean isPlayer,
+            boolean isAlive,
+            boolean isRemoved,
+            boolean isSpectator,
+            boolean isDisconnected
+    ) {
+        return isPlayer && isAlive && !isRemoved && !isSpectator && !isDisconnected;
+    }
+
+    /**
+     * Pure-Java seat lifecycle predicate: returns {@code true} when a cross seat must release its
+     * occupant, reset {@code OCCUPIED}, and discard itself.
+     */
+    public static boolean shouldReleaseCrossSeat(
+            boolean crossIntact,
+            boolean passengerPresent,
+            boolean passengerValid,
+            boolean hadPassenger,
+            int emptyTicks,
+            int maxGraceTicks
+    ) {
+        if (!crossIntact) {
+            return true;
+        }
+        if (passengerPresent) {
+            return !passengerValid;
+        }
+        return hadPassenger || emptyTicks > Math.max(0, maxGraceTicks);
+    }
+
+    /**
+     * Pure-Java chunk-unload guard ensuring blockstate resets never force-load an unloaded chunk.
+     */
+    public static boolean shouldClearOccupiedOnRemoval(boolean chunkLoaded, boolean crossHalfPresent) {
+        return chunkLoaded && crossHalfPresent;
     }
 }

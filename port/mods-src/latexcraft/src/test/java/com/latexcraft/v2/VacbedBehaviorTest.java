@@ -9,6 +9,10 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.latexcraft.block.LatexGooTrapBlock;
+import com.latexcraft.block.TetherPostBlock;
+import com.latexcraft.v2.cross.CrossPoseMath;
+import com.latexcraft.v2.cross.CrossSeatEntity;
 import com.latexcraft.v2.cross.StAndrewsCrossBlock;
 import com.latexcraft.v2.utility.LatexShowerBlock;
 import com.latexcraft.v2.utility.PetBowlBlock;
@@ -26,6 +30,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import javax.imageio.ImageIO;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
@@ -68,7 +74,7 @@ class VacbedBehaviorTest {
             Map.entry("latex_vacbed_head_sealed", 28),
             Map.entry("latex_vacbed_foot", 28),
             Map.entry("latex_vacbed_foot_sealed", 28),
-            Map.entry("st_andrews_cross", 44),
+            Map.entry("st_andrews_cross", 36),
             Map.entry("latex_shower", 36),
             Map.entry("latex_shower_active", 36),
             Map.entry("latex_shower_active_black", 36),
@@ -373,6 +379,181 @@ class VacbedBehaviorTest {
                 assertTrue(gaugeGlowCount > 0, "Expected emissive LED/gauge pixels in " + stem + "_s.png");
             }
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Wave 4 Multiplayer / Dedicated-Server Hardening & Cross Model Diet
+    // -------------------------------------------------------------------------
+
+    @Test
+    void vacbedAndCrossLifecycleMathHandlesDisconnectDeathBlockBreakAndChunkUnloadCleanly() {
+        // Valid live, connected, non-spectator player stays mounted
+        assertTrue(VacbedLogic.isSeatPassengerValid(true, true, false, false, false));
+        assertTrue(CrossPoseMath.isCrossPassengerValid(true, true, false, false, false));
+        assertFalse(VacbedLogic.shouldReleaseSeat(true, true, true, true, 0, VacbedLogic.SEAT_EMPTY_GRACE_TICKS));
+        assertFalse(CrossPoseMath.shouldReleaseCrossSeat(true, true, true, true, 0, CrossPoseMath.SEAT_EMPTY_GRACE_TICKS));
+
+        // Player disconnect while sealed/mounted -> invalid & immediate release
+        assertFalse(VacbedLogic.isSeatPassengerValid(true, true, false, false, true));
+        assertFalse(CrossPoseMath.isCrossPassengerValid(true, true, false, false, true));
+        assertTrue(VacbedLogic.shouldReleaseSeat(true, true, false, true, 0, VacbedLogic.SEAT_EMPTY_GRACE_TICKS));
+        assertTrue(CrossPoseMath.shouldReleaseCrossSeat(true, true, false, true, 0, CrossPoseMath.SEAT_EMPTY_GRACE_TICKS));
+
+        // Player death, removal, spectator, or non-player -> invalid & immediate release
+        assertFalse(VacbedLogic.isSeatPassengerValid(true, false, false, false, false));
+        assertFalse(VacbedLogic.isSeatPassengerValid(true, true, true, false, false));
+        assertFalse(VacbedLogic.isSeatPassengerValid(true, true, false, true, false));
+        assertFalse(VacbedLogic.isSeatPassengerValid(false, true, false, false, false));
+        assertFalse(CrossPoseMath.isCrossPassengerValid(true, false, false, false, false));
+        assertFalse(CrossPoseMath.isCrossPassengerValid(true, true, true, false, false));
+        assertFalse(CrossPoseMath.isCrossPassengerValid(true, true, false, true, false));
+        assertFalse(CrossPoseMath.isCrossPassengerValid(false, true, false, false, false));
+
+        // Block broken / exploded / sheared while occupied -> immediate release even with live passenger
+        assertTrue(VacbedLogic.shouldReleaseSeat(false, true, true, true, 0, VacbedLogic.SEAT_EMPTY_GRACE_TICKS));
+        assertTrue(CrossPoseMath.shouldReleaseCrossSeat(false, true, true, true, 0, CrossPoseMath.SEAT_EMPTY_GRACE_TICKS));
+
+        // Initial spawn grace window allows 1..3 ticks before rider attaches, then auto-discards orphan seats
+        assertFalse(VacbedLogic.shouldReleaseSeat(true, false, false, false, 1, VacbedLogic.SEAT_EMPTY_GRACE_TICKS));
+        assertFalse(VacbedLogic.shouldReleaseSeat(true, false, false, false, VacbedLogic.SEAT_EMPTY_GRACE_TICKS, VacbedLogic.SEAT_EMPTY_GRACE_TICKS));
+        assertTrue(VacbedLogic.shouldReleaseSeat(true, false, false, false, VacbedLogic.SEAT_EMPTY_GRACE_TICKS + 1, VacbedLogic.SEAT_EMPTY_GRACE_TICKS));
+        assertFalse(CrossPoseMath.shouldReleaseCrossSeat(true, false, false, false, 1, CrossPoseMath.SEAT_EMPTY_GRACE_TICKS));
+        assertTrue(CrossPoseMath.shouldReleaseCrossSeat(true, false, false, false, CrossPoseMath.SEAT_EMPTY_GRACE_TICKS + 1, CrossPoseMath.SEAT_EMPTY_GRACE_TICKS));
+
+        // Once a passenger has mounted and leaves, seat releases immediately without waiting out grace ticks
+        assertTrue(VacbedLogic.shouldReleaseSeat(true, false, false, true, 1, VacbedLogic.SEAT_EMPTY_GRACE_TICKS));
+        assertTrue(CrossPoseMath.shouldReleaseCrossSeat(true, false, false, true, 1, CrossPoseMath.SEAT_EMPTY_GRACE_TICKS));
+
+        // Chunk unload guard: never touch blocks in unloaded chunks
+        assertFalse(VacbedLogic.shouldClearOccupiedOnRemoval(false, true));
+        assertFalse(VacbedLogic.shouldClearOccupiedOnRemoval(true, false));
+        assertTrue(VacbedLogic.shouldClearOccupiedOnRemoval(true, true));
+        assertFalse(CrossPoseMath.shouldClearOccupiedOnRemoval(false, true));
+        assertFalse(CrossPoseMath.shouldClearOccupiedOnRemoval(true, false));
+        assertTrue(CrossPoseMath.shouldClearOccupiedOnRemoval(true, true));
+    }
+
+    @Test
+    void apparatusSeatsPistonImmunityMultipartSafetyAndCrossModelDietContractsHold() throws Exception {
+        // 1. Both seat entities must override shouldBeSaved(), onRemoval(RemovalReason), removePassenger(Entity),
+        // and expose isValidActivePassenger(Entity) + releaseAndDiscard(ServerLevel, boolean).
+        for (Class<?> seatClass : List.of(VacbedSeatEntity.class, CrossSeatEntity.class)) {
+            assertEquals(boolean.class, seatClass.getDeclaredMethod("shouldBeSaved").getReturnType(),
+                    seatClass.getSimpleName() + " must override shouldBeSaved() -> false");
+            assertEquals(void.class, seatClass.getDeclaredMethod("onRemoval", Entity.RemovalReason.class).getReturnType(),
+                    seatClass.getSimpleName() + " must override onRemoval(RemovalReason)");
+            assertEquals(void.class, seatClass.getDeclaredMethod("removePassenger", Entity.class).getReturnType(),
+                    seatClass.getSimpleName() + " must override removePassenger(Entity)");
+            assertEquals(boolean.class, seatClass.getDeclaredMethod("isValidActivePassenger", Entity.class).getReturnType(),
+                    seatClass.getSimpleName() + " must expose isValidActivePassenger(Entity)");
+            assertEquals(void.class,
+                    seatClass.getDeclaredMethod("releaseAndDiscard", ServerLevel.class, boolean.class).getReturnType(),
+                    seatClass.getSimpleName() + " must expose releaseAndDiscard(ServerLevel, boolean)");
+        }
+
+        // 2. Non-persistent seat registry + PushReaction.IMMOVEABLE (MC 26.4 equivalent of PushReaction.BLOCK)
+        String modVacbedSrc = Files.readString(javaRoot.resolve("vacbed/ModVacbedV2.java"), StandardCharsets.UTF_8);
+        assertTrue(modVacbedSrc.contains(".pushReaction(PushReaction.IMMOVEABLE)"),
+                "LATEX_VACBED must enforce PushReaction.IMMOVEABLE against piston shearing");
+        assertTrue(modVacbedSrc.contains(".noSave()"), "VACBED_SEAT must declare .noSave()");
+
+        String modCrossSrc = Files.readString(javaRoot.resolve("cross/ModCrossV2.java"), StandardCharsets.UTF_8);
+        assertTrue(modCrossSrc.contains(".pushReaction(PushReaction.IMMOVEABLE)"),
+                "ST_ANDREWS_CROSS must enforce PushReaction.IMMOVEABLE against piston shearing");
+        assertTrue(modCrossSrc.contains(".noSave()"), "CROSS_SEAT must declare .noSave()");
+
+        String modUtilSrc = Files.readString(javaRoot.resolve("utility/ModUtilityV2.java"), StandardCharsets.UTF_8);
+        assertTrue(modUtilSrc.contains(".pushReaction(PushReaction.IMMOVEABLE)"),
+                "LATEX_SHOWER and PET_BOWL must enforce PushReaction.IMMOVEABLE");
+
+        // 3. Disconnect, chunk-unload isLoaded guards, zero player invisibility, and multi-part collapse safety
+        String vacSeatSrc = Files.readString(javaRoot.resolve("vacbed/VacbedSeatEntity.java"), StandardCharsets.UTF_8);
+        String vacBlockSrc = Files.readString(javaRoot.resolve("vacbed/LatexVacbedBlock.java"), StandardCharsets.UTF_8);
+        String crossSeatSrc = Files.readString(javaRoot.resolve("cross/CrossSeatEntity.java"), StandardCharsets.UTF_8);
+        String crossBlockSrc = Files.readString(javaRoot.resolve("cross/StAndrewsCrossBlock.java"), StandardCharsets.UTF_8);
+
+        for (Map.Entry<String, String> src : Map.of(
+                "VacbedSeatEntity", vacSeatSrc,
+                "LatexVacbedBlock", vacBlockSrc,
+                "CrossSeatEntity", crossSeatSrc,
+                "StAndrewsCrossBlock", crossBlockSrc
+        ).entrySet()) {
+            assertFalse(src.getValue().contains("player.setInvisible("),
+                    src.getKey() + " must NEVER set player invisibility");
+            assertTrue(src.getValue().contains("isLoaded("),
+                    src.getKey() + " must guard block access with isLoaded() for chunk-unload safety");
+        }
+        assertTrue(vacSeatSrc.contains("hasDisconnected()"), "VacbedSeatEntity must detect ServerPlayer disconnect");
+        assertTrue(crossSeatSrc.contains("hasDisconnected()"), "CrossSeatEntity must detect ServerPlayer disconnect");
+        assertTrue(crossSeatSrc.contains("return false;") && crossSeatSrc.contains("shouldBeSaved()"),
+                "CrossSeatEntity must return false from shouldBeSaved()");
+        assertTrue(crossBlockSrc.contains("updateShape("),
+                "StAndrewsCrossBlock must override updateShape for 2-block collapse safety");
+        assertTrue(crossBlockSrc.contains("player.stopRiding()"),
+                "StAndrewsCrossBlock must dismount prior vehicle before mounting");
+        assertTrue(crossBlockSrc.contains("Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE"),
+                "StAndrewsCrossBlock must update OCCUPIED/POSE without updateShape feedback loop");
+
+        // 4. Utility & v1 trap multiplayer/chunk-edge hardening
+        String showerBeSrc = Files.readString(javaRoot.resolve("utility/LatexShowerBlockEntity.java"), StandardCharsets.UTF_8);
+        assertTrue(showerBeSrc.contains("if (!level.isLoaded(check))"),
+                "LatexShowerBlockEntity must guard 4-block supply lookups with isLoaded");
+
+        Method tetherRemoval = TetherPostBlock.class.getDeclaredMethod(
+                "affectNeighborsAfterRemoval", BlockState.class, ServerLevel.class,
+                net.minecraft.core.BlockPos.class, boolean.class);
+        assertNotNull(tetherRemoval, "TetherPostBlock must clean up leashes in affectNeighborsAfterRemoval");
+        assertEquals(VoxelShape.class,
+                LatexGooTrapBlock.class.getDeclaredMethod("getOcclusionShape", BlockState.class).getReturnType());
+        assertEquals(boolean.class,
+                LatexGooTrapBlock.class.getDeclaredMethod("useShapeForLightOcclusion", BlockState.class).getReturnType());
+
+        // 5. Strict <= 36 elements & zero axis-aligned coplanar Z-fighting on st_andrews_cross.json
+        Path crossModelPath = assetsRoot.resolve("models/block/st_andrews_cross.json");
+        JsonObject crossModel = JsonParser.parseString(Files.readString(crossModelPath, StandardCharsets.UTF_8))
+                .getAsJsonObject();
+        JsonArray elems = crossModel.getAsJsonArray("elements");
+        assertTrue(elems.size() >= 24 && elems.size() <= 36,
+                "st_andrews_cross.json must stay in [24..36] elements, got " + elems.size());
+
+        int cuffCount = 0;
+        for (int i = 0; i < elems.size(); i++) {
+            JsonObject el = elems.get(i).getAsJsonObject();
+            String name = el.has("name") ? el.get("name").getAsString() : "";
+            if (name.startsWith("cuff_")) {
+                cuffCount++;
+            }
+            if (el.has("rotation")) {
+                continue;
+            }
+            JsonArray af = el.getAsJsonArray("from");
+            JsonArray at = el.getAsJsonArray("to");
+            for (int j = i + 1; j < elems.size(); j++) {
+                JsonObject o = elems.get(j).getAsJsonObject();
+                if (o.has("rotation")) {
+                    continue;
+                }
+                JsonArray bf = o.getAsJsonArray("from");
+                JsonArray bt = o.getAsJsonArray("to");
+                double ox = Math.min(at.get(0).getAsDouble(), bt.get(0).getAsDouble())
+                        - Math.max(af.get(0).getAsDouble(), bf.get(0).getAsDouble());
+                double oy = Math.min(at.get(1).getAsDouble(), bt.get(1).getAsDouble())
+                        - Math.max(af.get(1).getAsDouble(), bf.get(1).getAsDouble());
+                double oz = Math.min(at.get(2).getAsDouble(), bt.get(2).getAsDouble())
+                        - Math.max(af.get(2).getAsDouble(), bf.get(2).getAsDouble());
+                boolean zFight = (ox > 0.001 && oy > 0.001
+                        && (Math.abs(af.get(2).getAsDouble() - bf.get(2).getAsDouble()) < 1e-4
+                        || Math.abs(at.get(2).getAsDouble() - bt.get(2).getAsDouble()) < 1e-4))
+                        || (ox > 0.001 && oz > 0.001
+                        && (Math.abs(af.get(1).getAsDouble() - bf.get(1).getAsDouble()) < 1e-4
+                        || Math.abs(at.get(1).getAsDouble() - bt.get(1).getAsDouble()) < 1e-4))
+                        || (oy > 0.001 && oz > 0.001
+                        && (Math.abs(af.get(0).getAsDouble() - bf.get(0).getAsDouble()) < 1e-4
+                        || Math.abs(at.get(0).getAsDouble() - bt.get(0).getAsDouble()) < 1e-4));
+                assertFalse(zFight, "Coplanar Z-fighting detected in st_andrews_cross.json between elements " + i + " and " + j);
+            }
+        }
+        assertEquals(12, cuffCount, "All 4 three-layer cuffs (mount+band+ring) must remain intact");
     }
 
     private static double rgbL1(int argb1, int argb2) {

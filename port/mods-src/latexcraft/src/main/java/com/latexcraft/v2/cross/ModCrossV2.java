@@ -58,6 +58,7 @@ public final class ModCrossV2 {
                     builder -> builder
                             .sized(0.01F, 0.01F)
                             .noSummon()
+                            .noSave()
                             .noLootTable()
                             .fireImmune()
                             .clientTrackingRange(32)

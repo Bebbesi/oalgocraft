@@ -13,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffect;
@@ -28,6 +29,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Lightweight invisible seat entity for {@link LatexVacbedBlock}.
@@ -98,6 +100,21 @@ public class VacbedSeatEntity extends Entity {
         return pos.equals(getHeadPos()) || pos.equals(getFootPos());
     }
 
+    /** Returns {@code true} only if {@code entity} is a live, connected, non-spectator player. */
+    public static boolean isValidActivePassenger(@Nullable Entity entity) {
+        if (!(entity instanceof Player player)) {
+            return false;
+        }
+        boolean disconnected = player instanceof ServerPlayer sp && sp.hasDisconnected();
+        return VacbedLogic.isSeatPassengerValid(
+                true,
+                player.isAlive(),
+                player.isRemoved(),
+                player.isSpectator(),
+                disconnected
+        );
+    }
+
     @Override
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         builder.define(DATA_HEAD_POS, BlockPos.ZERO);
@@ -137,7 +154,7 @@ public class VacbedSeatEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return this.getPassengers().isEmpty() && passenger instanceof Player;
+        return this.getPassengers().isEmpty() && isValidActivePassenger(passenger);
     }
 
     @Override
@@ -178,24 +195,38 @@ public class VacbedSeatEntity extends Entity {
             return;
         }
 
-        // Validate both halves of the vacbed still exist.
+        // Validate both halves of the vacbed are loaded and intact.
         if (!isVacbedIntact(serverLevel)) {
             releaseAndDiscard(serverLevel, true);
             return;
         }
 
         Entity passenger = this.getFirstPassenger();
-        // Allow a short spawn grace window before passenger attaches; immediately release if passenger left.
-        if (!(passenger instanceof Player player) || !player.isAlive() || player.isRemoved()) {
-            emptyTicks++;
-            if (hadPassenger || emptyTicks > 3) {
-                releaseAndDiscard(serverLevel, false);
+        boolean passengerPresent = passenger != null;
+        boolean passengerValid = isValidActivePassenger(passenger);
+        if (!passengerValid) {
+            if (!passengerPresent) {
+                emptyTicks++;
+            }
+            if (VacbedLogic.shouldReleaseSeat(
+                    true,
+                    passengerPresent,
+                    false,
+                    hadPassenger,
+                    emptyTicks,
+                    VacbedLogic.SEAT_EMPTY_GRACE_TICKS
+            )) {
+                releaseAndDiscard(serverLevel, passengerPresent);
             }
             return;
         }
 
+        Player player = (Player) passenger;
         hadPassenger = true;
         emptyTicks = 0;
+        if (player.getForcedPose() != null) {
+            player.setForcedPose(null);
+        }
         player.resetFallDistance();
         ticksSealed++;
 
@@ -269,17 +300,11 @@ public class VacbedSeatEntity extends Entity {
         return new Vec3(head.getX() + 0.5, safeY, head.getZ() + 0.5);
     }
 
-    /** Cleanly ejects any seated player, resets both vacbed halves, plays release hiss, and discards. */
-    public void releaseAndDiscard(ServerLevel serverLevel, boolean ejectPassengers) {
-        if (released) {
-            if (!this.isRemoved()) {
-                this.discard();
-            }
-            return;
-        }
-        released = true;
-
-        if (ejectPassengers) {
+    @Override
+    public void onRemoval(Entity.RemovalReason reason) {
+        super.onRemoval(reason);
+        if (!released && this.level() instanceof ServerLevel serverLevel) {
+            released = true;
             for (Entity p : this.getPassengers()) {
                 if (p instanceof Player player) {
                     if (player.getForcedPose() != null) {
@@ -288,29 +313,63 @@ public class VacbedSeatEntity extends Entity {
                     player.resetFallDistance();
                 }
             }
+            // Only touches loaded chunks (LatexVacbedBlock.setVacbedOccupiedState checks isLoaded),
+            // so chunk unload never force-reloads while player disconnect / /kill clears state immediately.
+            LatexVacbedBlock.setVacbedOccupiedState(serverLevel, getHeadPos(), getFootPos(), false, false);
+        }
+    }
+
+    /** Cleanly ejects any seated player, resets both vacbed halves, plays release hiss, and discards. */
+    public void releaseAndDiscard(@Nullable ServerLevel serverLevel, boolean ejectPassengers) {
+        if (released) {
+            if (!this.isRemoved()) {
+                this.discard();
+            }
+            return;
+        }
+        released = true;
+
+        for (Entity p : this.getPassengers()) {
+            if (p instanceof Player player) {
+                if (player.getForcedPose() != null) {
+                    player.setForcedPose(null);
+                }
+                player.resetFallDistance();
+            }
+        }
+        if (ejectPassengers && !this.getPassengers().isEmpty()) {
             this.ejectPassengers();
         }
 
-        BlockPos head = getHeadPos();
-        BlockPos foot = getFootPos();
-        LatexVacbedBlock.setVacbedOccupiedState(serverLevel, head, foot, false, false);
-        serverLevel.playSound(
-                null,
-                this.getX(),
-                this.getY(),
-                this.getZ(),
-                ModSoundsV2.VACBED_HISS.get(),
-                SoundSource.BLOCKS,
-                0.75f,
-                1.05f
-        );
-        this.discard();
+        if (serverLevel != null) {
+            BlockPos head = getHeadPos();
+            BlockPos foot = getFootPos();
+            LatexVacbedBlock.setVacbedOccupiedState(serverLevel, head, foot, false, false);
+            if (serverLevel.isLoaded(head)) {
+                serverLevel.playSound(
+                        null,
+                        this.getX(),
+                        this.getY(),
+                        this.getZ(),
+                        ModSoundsV2.VACBED_HISS.get(),
+                        SoundSource.BLOCKS,
+                        0.75f,
+                        1.05f
+                );
+            }
+        }
+        if (!this.isRemoved()) {
+            this.discard();
+        }
     }
 
     private boolean isVacbedIntact(ServerLevel level) {
         BlockPos head = getHeadPos();
         BlockPos foot = getFootPos();
         if (head.equals(BlockPos.ZERO) && foot.equals(BlockPos.ZERO)) {
+            return false;
+        }
+        if (!level.isLoaded(head) || !level.isLoaded(foot)) {
             return false;
         }
         BlockState headState = level.getBlockState(head);
@@ -320,7 +379,7 @@ public class VacbedSeatEntity extends Entity {
     }
 
     private static boolean isSafeDismountSpot(Level level, BlockPos feetPos, LivingEntity passenger) {
-        if (!level.getWorldBorder().isWithinBounds(feetPos)) {
+        if (!level.getWorldBorder().isWithinBounds(feetPos) || !level.isLoaded(feetPos)) {
             return false;
         }
         BlockPos headSpace = feetPos.above();

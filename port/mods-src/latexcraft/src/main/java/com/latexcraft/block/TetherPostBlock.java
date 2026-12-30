@@ -3,6 +3,7 @@ package com.latexcraft.block;
 import java.util.function.BiConsumer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.server.level.ServerLevel;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -209,6 +210,20 @@ public class TetherPostBlock extends Block implements SimpleWaterloggedBlock {
         if (listener != null) {
             listener.accept(level, pos);
         }
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(
+            BlockState state,
+            ServerLevel level,
+            BlockPos pos,
+            boolean movedByPiston
+    ) {
+        BiConsumer<LevelAccessor, BlockPos> listener = removedHandler;
+        if (listener != null) {
+            listener.accept(level, pos);
+        }
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
     }
 
     @Override
