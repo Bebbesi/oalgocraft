@@ -82,9 +82,9 @@ jobs:
           }
           {
             echo "mods=$(match '^(modsrc/|scripts/ci_compile_jars\.py$|scripts/modlist\.lock\.json$|\.github/workflows/ci\.yml$)')"
-            echo "mods_26_4=$(match '^(port/mods-src/(oalgocraft-core|oalgocraft-client|oalgomind|scalablelux|techoptimizer|create-control|latexcraft)/|\.github/workflows/ci\.yml$)')"
+            echo "mods_26_4=$(match '^(port/mods-src/(oalgocraft-core|oalgocraft-client|oalgomind|scalablelux|techoptimizer|create-control|create-low-heated|latexcraft)/|\.github/workflows/ci\.yml$)')"
             echo "launchers=$(match '^(launcher/|serverlauncher/|documentation/assets/logo\.png$|\.github/workflows/ci\.yml$)|\.ps1$')"
-            echo "gradle_deps_26_4=$(match '^port/mods-src/(oalgocraft-core|oalgocraft-client|oalgomind|scalablelux|techoptimizer|create-control|latexcraft)/(build\.gradle|settings\.gradle|gradle\.properties|gradle/wrapper/gradle-wrapper\.properties|gradle/libs\.versions\.toml)$|^\.github/workflows/ci\.yml$')"
+            echo "gradle_deps_26_4=$(match '^port/mods-src/(oalgocraft-core|oalgocraft-client|oalgomind|scalablelux|techoptimizer|create-control|create-low-heated|latexcraft)/(build\.gradle|settings\.gradle|gradle\.properties|gradle/wrapper/gradle-wrapper\.properties|gradle/libs\.versions\.toml)$|^\.github/workflows/ci\.yml$')"
             echo "gradle_deps_1_21=$(match '^modsrc/(oalgocraft-core|oalgocraft-client)/(build\.gradle|settings\.gradle|gradle\.properties|gradle/wrapper/gradle-wrapper\.properties|gradle/libs\.versions\.toml)$|^\.github/workflows/ci\.yml$')"
           } >> "$GITHUB_OUTPUT"
 
@@ -297,6 +297,9 @@ jobs:
       - name: Build and test create-control
         working-directory: port/mods-src/create-control
         run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
+      - name: Build and test create-low-heated
+        working-directory: port/mods-src/create-low-heated
+        run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
       - name: Build and test latexcraft
         working-directory: port/mods-src/latexcraft
         run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
@@ -313,6 +316,7 @@ jobs:
             port/mods-src/scalablelux/build/libs/*.jar
             port/mods-src/techoptimizer/build/libs/*.jar
             port/mods-src/create-control/build/libs/*.jar
+            port/mods-src/create-low-heated/build/libs/*.jar
             port/mods-src/latexcraft/build/libs/*.jar
           retention-days: ${{ github.event_name == 'push' && 30 || 14 }}
           if-no-files-found: error
