@@ -21,6 +21,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import javax.imageio.ImageIO;
+import net.minecraft.core.BlockPos;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -155,6 +156,106 @@ class FloraTreeFeaturesAndLabPbrTest {
 
         assertEquals(1, LatexFloraTreeMath.clampTendrilLength(-5, 6));
         assertEquals(6, LatexFloraTreeMath.clampTendrilLength(99, 6));
+    }
+
+    @Test
+    void everyHeroTreeFeatureRespectsStrictSevenBlockChunkBorderReach() {
+        assertEquals(7, LatexFloraTreeMath.MAX_SAFE_TREE_REACH);
+
+        // Giant Chrome-Latex Sequoia across every valid tier count (2..6): strictly <= 7 blocks from origin
+        for (int tiers = 2; tiers <= 6; tiers++) {
+            int maxReach = LatexFloraTreeMath.computeMaxSequoiaHorizontalReach(tiers);
+            assertTrue(maxReach <= LatexFloraTreeMath.MAX_SAFE_TREE_REACH,
+                    "GiantLatexSequoia reach (" + maxReach + ") exceeded 7-block safe chunk-border limit for tiers=" + tiers);
+        }
+
+        // Weeping Goo Willow & Crimson Resin Tree worst-case horizontal bounds: strictly <= 7 blocks
+        assertTrue(LatexFloraTreeMath.computeMaxWillowHorizontalReach() <= LatexFloraTreeMath.MAX_SAFE_TREE_REACH,
+                "WeepingGooWillow reach exceeded 7-block safe chunk-border limit");
+        assertTrue(LatexFloraTreeMath.computeMaxCrimsonHorizontalReach() <= LatexFloraTreeMath.MAX_SAFE_TREE_REACH,
+                "CrimsonResinTree reach exceeded 7-block safe chunk-border limit");
+
+        // Exhaustive 360-degree branch + leaf-pad sweep verifying fence guard on all 3 archetypes
+        BlockPos origin = new BlockPos(15, 72, 15); // chunk corner stress case
+        for (int deg = 0; deg < 360; deg += 5) {
+            double rad = Math.toRadians(deg);
+            // Sequoia: anchor in {0,1}, bough <= 4, pad = 2 -> every corner strictly <= 7!
+            LatexFloraTreeMath.Offset3i seqTip = LatexFloraTreeMath.computeBranchTip(rad, 4, 1);
+            int anchorX = seqTip.dx() >= 0 ? 1 : 0;
+            int anchorZ = seqTip.dz() >= 0 ? 1 : 0;
+            for (int px = -2; px <= 2; px++) {
+                for (int pz = -2; pz <= 2; pz++) {
+                    BlockPos p = origin.offset(anchorX + seqTip.dx() + px, 10, anchorZ + seqTip.dz() + pz);
+                    assertTrue(LatexFloraTreeMath.isWithinSafeReach(origin, p),
+                            "Sequoia canopy exceeded 7-block fence at deg=" + deg + " pos=" + p);
+                }
+            }
+            // Willow: lean <= 1, bough <= 4, pad = 2 -> every corner strictly <= 7!
+            LatexFloraTreeMath.Offset3i wilTip = LatexFloraTreeMath.computeBranchTip(rad, 4, 0);
+            for (int px = -2; px <= 2; px++) {
+                for (int pz = -2; pz <= 2; pz++) {
+                    BlockPos p = origin.offset(1 + wilTip.dx() + px, 8, wilTip.dz() + pz);
+                    assertTrue(LatexFloraTreeMath.isWithinSafeReach(origin, p),
+                            "Willow canopy exceeded 7-block fence at deg=" + deg + " pos=" + p);
+                }
+            }
+            // Crimson: fork <= 3, umbrella = 3 -> every corner strictly <= 6 <= 7!
+            LatexFloraTreeMath.Offset3i crmTip = LatexFloraTreeMath.computeBranchTip(rad, 3, 4);
+            for (int px = -3; px <= 3; px++) {
+                for (int pz = -3; pz <= 3; pz++) {
+                    BlockPos p = origin.offset(crmTip.dx() + px, 9, crmTip.dz() + pz);
+                    assertTrue(LatexFloraTreeMath.isWithinSafeReach(origin, p),
+                            "Crimson canopy exceeded 7-block fence at deg=" + deg + " pos=" + p);
+                }
+            }
+        }
+
+        // Fence must explicitly reject any target at distance >= 8
+        assertFalse(LatexFloraTreeMath.isWithinSafeReach(origin, origin.offset(8, 0, 0)));
+        assertFalse(LatexFloraTreeMath.isWithinSafeReach(origin, origin.offset(0, 0, -8)));
+        assertTrue(LatexFloraTreeMath.isWithinSafeReach(origin, origin.offset(7, 0, -7)));
+    }
+
+    @Test
+    void buttressRootGroundingNeverFloatsOnSlopesCliffsOrAbysses() {
+        // Flat terrain: immediate solid ground at depth 0
+        assertEquals(0, LatexFloraTreeMath.computeRootColumnExtension(new boolean[]{true, true, true}, 12));
+
+        // Steep slopes (1..11 blocks down): root extends exact distance and ALWAYS terminates on solid ground
+        for (int slopeDrop = 1; slopeDrop < LatexFloraTreeMath.MAX_ROOT_GROUND_DEPTH; slopeDrop++) {
+            boolean[] col = new boolean[LatexFloraTreeMath.MAX_ROOT_GROUND_DEPTH];
+            col[slopeDrop] = true;
+            int ext = LatexFloraTreeMath.computeRootColumnExtension(col, LatexFloraTreeMath.MAX_ROOT_GROUND_DEPTH);
+            assertEquals(slopeDrop, ext, "Expected exact root extension for slopeDrop=" + slopeDrop);
+            assertTrue(col[ext], "Buttress root must terminate strictly on solid anchor at depth " + ext);
+        }
+
+        // Abyss / cliff overhang / deep fluid drop-off (no solid ground within maxDepth): MUST reject (-1)!
+        boolean[] abyss = new boolean[16];
+        assertEquals(-1, LatexFloraTreeMath.computeRootColumnExtension(abyss, LatexFloraTreeMath.MAX_ROOT_GROUND_DEPTH));
+        assertEquals(-1, LatexFloraTreeMath.computeRootColumnExtension(null, 8));
+        assertEquals(-1, LatexFloraTreeMath.computeRootColumnExtension(new boolean[]{false, false, false, true}, 3));
+    }
+
+    @Test
+    void hangingTendrilsNeverOverwriteFluidsOrSolidFloors() {
+        // Open sky / tall canopy: full desired length allowed
+        boolean[] openAir = {true, true, true, true, true, true, true};
+        assertEquals(5, LatexFloraTreeMath.computeSafeTendrilDropLength(openAir, 5));
+
+        // Liquid pool or solid floor at depth 3 (indices 0,1,2 air; index 3 fluid/solid): stops at 2 (1-block gap!)
+        boolean[] abovePool = {true, true, true, false, false};
+        int drop = LatexFloraTreeMath.computeSafeTendrilDropLength(abovePool, 6);
+        assertEquals(2, drop, "Tendril must leave 1-block breathing gap above floor/liquid pool");
+        for (int i = 0; i < drop; i++) {
+            assertTrue(abovePool[i], "Tendril block at depth " + i + " must strictly occupy dry air");
+        }
+
+        // Immediately blocked by liquid/solid directly beneath leaf: places 0 blocks!
+        assertEquals(0, LatexFloraTreeMath.computeSafeTendrilDropLength(new boolean[]{false, false}, 4));
+
+        // Single-block air gap above obstacle: allowed to place single glowing tip (never touches obstacle at [1])
+        assertEquals(1, LatexFloraTreeMath.computeSafeTendrilDropLength(new boolean[]{true, false}, 4));
     }
 
     @Test

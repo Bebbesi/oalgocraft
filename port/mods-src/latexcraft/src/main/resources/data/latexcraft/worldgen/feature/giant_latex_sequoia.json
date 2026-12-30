@@ -3,6 +3,6 @@
   "min_height": 18,
   "max_height": 28,
   "canopy_tiers": 4,
-  "tendril_chance": 0.30,
-  "resin_node_chance": 0.24
+  "tendril_chance": 0.34,
+  "resin_node_chance": 0.26
 }

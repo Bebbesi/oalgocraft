@@ -3,7 +3,7 @@
   "placement": [
     {
       "type": "minecraft:count",
-      "count": 2
+      "count": 4
     },
     {
       "type": "minecraft:in_square"
@@ -17,26 +17,26 @@
     },
     {
       "type": "minecraft:count",
-      "count": 20
+      "count": 26
     },
     {
       "type": "minecraft:offset",
       "x": {
         "type": "minecraft:trapezoid",
-        "min": -5,
-        "max": 5,
+        "min": -6,
+        "max": 6,
         "plateau": 0
       },
       "y": {
         "type": "minecraft:trapezoid",
-        "min": -1,
-        "max": 1,
+        "min": -2,
+        "max": 2,
         "plateau": 0
       },
       "z": {
         "type": "minecraft:trapezoid",
-        "min": -5,
-        "max": 5,
+        "min": -6,
+        "max": 6,
         "plateau": 0
       }
     },
