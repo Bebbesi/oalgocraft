@@ -25,6 +25,10 @@
     {
       "structure": "latexcraft:skybridge_monorail_ruin",
       "weight": 3
+    },
+    {
+      "structure": "latexcraft:collapsed_goo_aqueduct",
+      "weight": 3
     }
   ]
 }

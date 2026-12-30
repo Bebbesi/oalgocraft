@@ -25,6 +25,10 @@
     {
       "structure": "latexcraft:obsidian_obelisk_monolith",
       "weight": 3
+    },
+    {
+      "structure": "latexcraft:crystal_resonance_observatory",
+      "weight": 3
     }
   ]
 }
