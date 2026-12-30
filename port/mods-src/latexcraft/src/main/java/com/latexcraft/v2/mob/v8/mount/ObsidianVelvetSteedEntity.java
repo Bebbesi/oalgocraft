@@ -103,6 +103,7 @@ public final class ObsidianVelvetSteedEntity extends PathfinderMob implements Pl
     private int rearTicks;
     private @Nullable UUID ownerUuid;
     private boolean summonedMount;
+    private boolean registryVerified;
 
     public ObsidianVelvetSteedEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -326,6 +327,21 @@ public final class ObsidianVelvetSteedEntity extends PathfinderMob implements Pl
         }
 
         if (!this.level().isClientSide()) {
+            if (this.summonedMount
+                    && this.ownerUuid != null
+                    && (!this.registryVerified || (this.tickCount % 100) == 0)
+                    && this.level() instanceof ServerLevel serverLevel) {
+                SummonedMountRegistryV8SavedData registry = SummonedMountRegistryV8SavedData.get(serverLevel);
+                this.registryVerified = true;
+                if (registry != null && registry.reconcileOnLoad(
+                        this.ownerUuid,
+                        MountSummonItem.MountKind.OBSIDIAN_VELVET_STEED,
+                        this.getUUID())) {
+                    this.ejectPassengers();
+                    this.discard();
+                    return;
+                }
+            }
             if (this.hasEffect(MobEffects.SLOWNESS)) {
                 this.removeEffect(MobEffects.SLOWNESS);
             }
@@ -355,8 +371,23 @@ public final class ObsidianVelvetSteedEntity extends PathfinderMob implements Pl
         }
     }
 
+    /** Returns {@code true} if this steed is unowned or bonded to {@code playerUuid}. */
+    public boolean isOwnedByOrUnowned(@Nullable UUID playerUuid) {
+        return this.ownerUuid == null || (playerUuid != null && this.ownerUuid.equals(playerUuid));
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!this.isOwnedByOrUnowned(player.getUUID())) {
+            if (!this.level().isClientSide()) {
+                player.sendOverlayMessage(Component.translatableWithFallback(
+                        "message.latexcraft.mount.not_owner",
+                        "This %s is bonded to another rider.",
+                        this.getDisplayName()
+                ).withStyle(ChatFormatting.RED));
+            }
+            return InteractionResult.FAIL;
+        }
         ItemStack held = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && isHealingTreat(held) && this.getHealth() < this.getMaxHealth()) {
             if (this.level() instanceof ServerLevel serverLevel) {
@@ -527,6 +558,11 @@ public final class ObsidianVelvetSteedEntity extends PathfinderMob implements Pl
             }
         }
         return super.getDismountLocationForPassenger(passenger);
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return !this.summonedMount && super.shouldDropLoot(level);
     }
 
     @Override

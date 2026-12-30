@@ -16,6 +16,7 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
@@ -130,6 +131,8 @@ public class VulcanizedPortalFrameBlock extends Block {
         if (stack.is(Items.FLINT_AND_STEEL)) {
             EquipmentSlot slot = hand == InteractionHand.MAIN_HAND ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND;
             stack.hurtAndBreak(1, player, slot);
+        } else if (BLACK_LATEX_BUCKET_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
+            player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
         } else if (stack.is(Items.FIRE_CHARGE)
                 || PROCESSED_LATEX_ORB_ID.equals(BuiltInRegistries.ITEM.getKey(stack.getItem()))) {
             stack.shrink(1);

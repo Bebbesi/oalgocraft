@@ -22,6 +22,7 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
@@ -113,6 +114,7 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
     private int wingHopCooldownTicks;
     private @Nullable UUID ownerUuid;
     private boolean summonedMount;
+    private boolean registryVerified;
 
     public AbyssalMantaMountEntity(EntityType<? extends PathfinderMob> entityType, Level level) {
         super(entityType, level);
@@ -134,12 +136,12 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
                 .add(Attributes.FOLLOW_RANGE, FOLLOW_RANGE);
     }
 
-    /** Returns {@code true} for water and all V2 latex/goo fluids (never lava). */
+    /** Returns {@code true} for vanilla water and all V2 latex/goo fluids (never lava or foreign modded fluids). */
     public static boolean isSwimmableFluid(@Nullable FluidState fs) {
-        if (fs == null || fs.isEmpty() || fs.is(Tags.Fluids.LAVA)) {
+        if (fs == null || fs.isEmpty() || fs.is(Tags.Fluids.LAVA) || fs.is(FluidTags.LAVA)) {
             return false;
         }
-        return ModFluidsV2.isAnyV2Fluid(fs.getType()) || !fs.isEmpty();
+        return ModFluidsV2.isAnyV2Fluid(fs.getType()) || fs.is(FluidTags.WATER);
     }
 
     /** Zero-GC aquatic/lagoon spawn check supporting water, black/white liquid latex, and liquid goo. */
@@ -360,6 +362,21 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         boolean gliding = !inLiquid && !this.onGround();
 
         if (!this.level().isClientSide()) {
+            if (this.summonedMount
+                    && this.ownerUuid != null
+                    && (!this.registryVerified || (this.tickCount % 100) == 0)
+                    && this.level() instanceof ServerLevel serverLevel) {
+                SummonedMountRegistryV8SavedData registry = SummonedMountRegistryV8SavedData.get(serverLevel);
+                this.registryVerified = true;
+                if (registry != null && registry.reconcileOnLoad(
+                        this.ownerUuid,
+                        MountSummonItem.MountKind.ABYSSAL_MANTA_MOUNT,
+                        this.getUUID())) {
+                    this.ejectPassengers();
+                    this.discard();
+                    return;
+                }
+            }
             if (this.hasEffect(MobEffects.SLOWNESS)) {
                 this.removeEffect(MobEffects.SLOWNESS);
             }
@@ -388,8 +405,23 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         }
     }
 
+    /** Returns {@code true} if this manta mount is unowned or bonded to {@code playerUuid}. */
+    public boolean isOwnedByOrUnowned(@Nullable UUID playerUuid) {
+        return this.ownerUuid == null || (playerUuid != null && this.ownerUuid.equals(playerUuid));
+    }
+
     @Override
     protected InteractionResult mobInteract(Player player, InteractionHand hand) {
+        if (!this.isOwnedByOrUnowned(player.getUUID())) {
+            if (!this.level().isClientSide()) {
+                player.sendOverlayMessage(Component.translatableWithFallback(
+                        "message.latexcraft.mount.not_owner",
+                        "This %s is bonded to another rider.",
+                        this.getDisplayName()
+                ).withStyle(ChatFormatting.RED));
+            }
+            return InteractionResult.FAIL;
+        }
         ItemStack held = player.getItemInHand(hand);
         if (player.isSecondaryUseActive() && isHealingTreat(held) && this.getHealth() < this.getMaxHealth()) {
             if (this.level() instanceof ServerLevel serverLevel) {
@@ -660,6 +692,11 @@ public final class AbyssalMantaMountEntity extends PathfinderMob implements Play
         double minZ = border.getMinZ() + 4.0;
         double maxZ = border.getMaxZ() - 4.0;
         return minZ <= maxZ ? Math.clamp(z, minZ, maxZ) : border.getCenterZ();
+    }
+
+    @Override
+    protected boolean shouldDropLoot(ServerLevel level) {
+        return !this.summonedMount && super.shouldDropLoot(level);
     }
 
     @Override

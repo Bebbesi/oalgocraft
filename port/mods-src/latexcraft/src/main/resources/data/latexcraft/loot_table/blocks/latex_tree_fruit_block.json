@@ -6,25 +6,35 @@
   "pools": [
     {
       "rolls": 1,
-      "condition": {
-        "type": "minecraft:match_block",
-        "blocks": "latexcraft:latex_tree_fruit_block",
-        "state": {
-          "age": "2"
-        }
-      },
       "entries": [
         {
-          "type": "minecraft:item",
-          "name": "latexcraft:processed_latex_orb",
-          "modifier": [
+          "type": "minecraft:alternatives",
+          "children": [
             {
-              "type": "minecraft:apply_bonus",
-              "enchantment": "minecraft:fortune",
-              "formula": "minecraft:uniform_bonus_count",
-              "parameters": {
-                "bonusMultiplier": 1
-              }
+              "type": "minecraft:item",
+              "name": "latexcraft:latex_tree_fruit_block",
+              "condition": "minecraft:tool/can_silk_touch"
+            },
+            {
+              "type": "minecraft:item",
+              "name": "latexcraft:processed_latex_orb",
+              "condition": {
+                "type": "minecraft:match_block",
+                "blocks": "latexcraft:latex_tree_fruit_block",
+                "state": {
+                  "age": "2"
+                }
+              },
+              "modifier": [
+                {
+                  "type": "minecraft:apply_bonus",
+                  "enchantment": "minecraft:fortune",
+                  "formula": "minecraft:uniform_bonus_count",
+                  "parameters": {
+                    "bonusMultiplier": 1
+                  }
+                }
+              ]
             }
           ]
         }

@@ -4,6 +4,7 @@ import com.latexcraft.ModDataComponents;
 import com.latexcraft.ModIds;
 import com.latexcraft.compat.curios.CuriosCompat;
 import com.latexcraft.leash.LatexCollarItem;
+import com.latexcraft.v2.relic.SovereignAbyssalArmorItem;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
@@ -52,6 +53,8 @@ public final class WearableHelper {
     private static final Predicate<ItemStack> IS_GOO_IMMUNE = WearableHelper::isGooImmuneStack;
     private static final Predicate<ItemStack> IS_GAS_MASK =
             stack -> !stack.isEmpty() && stack.getItem() instanceof GasMaskItem;
+    private static final Predicate<ItemStack> IS_CATSUIT_CHEST =
+            stack -> !stack.isEmpty() && stack.getItem() instanceof LatexCatsuitItem;
     private static final Predicate<ItemStack> IS_HARNESS =
             stack -> !stack.isEmpty() && stack.getItem() instanceof LatexHarnessItem;
     private static final Predicate<ItemStack> IS_GLOVES =
@@ -159,7 +162,10 @@ public final class WearableHelper {
         if (item instanceof LatexBootsItem || item instanceof LatexHeelsItem) {
             return true;
         }
-        return item instanceof RubberSteelArmorItem rs && rs.getArmorType() == ArmorType.BOOTS;
+        if (item instanceof RubberSteelArmorItem rs && rs.getArmorType() == ArmorType.BOOTS) {
+            return true;
+        }
+        return item instanceof SovereignAbyssalArmorItem sa && sa.getArmorType() == ArmorType.BOOTS;
     }
 
     /**
@@ -245,13 +251,23 @@ public final class WearableHelper {
                 .orElse(false);
     }
 
+    public static boolean isWearingCatsuitChest(LivingEntity entity) {
+        if (entity == null) {
+            return false;
+        }
+        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
+        if (!chest.isEmpty() && chest.getItem() instanceof LatexCatsuitItem) {
+            return true;
+        }
+        return CuriosCompat.hasCurioInSlot(entity, CuriosCompat.SLOT_BODY, IS_CATSUIT_CHEST);
+    }
+
     public static int countCatsuitPieces(LivingEntity entity) {
         if (entity == null) {
             return 0;
         }
         int count = 0;
-        ItemStack chest = entity.getItemBySlot(EquipmentSlot.CHEST);
-        if (!chest.isEmpty() && chest.getItem() instanceof LatexCatsuitItem) {
+        if (isWearingCatsuitChest(entity)) {
             count++;
         }
         ItemStack legs = entity.getItemBySlot(EquipmentSlot.LEGS);

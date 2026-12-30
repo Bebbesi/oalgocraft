@@ -1,0 +1,20 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:rubber_steel_blade",
+    "latexcraft:rubber_steel_maul",
+    "latexcraft:rubber_steel_baton",
+    "latexcraft:latex_whip",
+    "latexcraft:cult_goo_glaive",
+    "latexcraft:sovereign_abyssal_whip",
+    "latexcraft:broodmother_crystal_fang",
+    "latexcraft:architect_arc_lance",
+    "latexcraft:seraph_crimson_glaive",
+    "latexcraft:empress_obsidian_scepter",
+    "latexcraft:colossus_vulcan_hammer",
+    "latexcraft:behemoth_abyssal_trident",
+    "latexcraft:matriarch_prismatic_staff",
+    "latexcraft:archon_eclipse_scythe",
+    "latexcraft:hydra_velvet_glaive"
+  ]
+}

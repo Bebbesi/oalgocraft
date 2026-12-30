@@ -96,10 +96,11 @@ public final class BossCharmEventsV7 {
     }
 
     private static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof Player player)
-                || player.level().isClientSide()
-                || !player.isAlive()
-                || player.isSpectator()) {
+        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
+            return;
+        }
+        if (!player.isAlive() || player.isSpectator()) {
+            removeHadalSwimModifier(player);
             return;
         }
         if (!BossRelicCharmV7Math.shouldTickPassive(player.level().getGameTime(), player.getId())) {
@@ -119,12 +120,16 @@ public final class BossCharmEventsV7 {
         }
 
         // 2. Ensure transient liquid-latex swim modifier never lingers if the charm was dropped/unequipped
+        if (!BossRelicCharmV7Item.isInLatexFluid(serverLevel, player)
+                || !hasActiveCharm(player, BossRelicCharmV7Type.BEHEMOTH_HADAL_GILL_CHARM)) {
+            removeHadalSwimModifier(player);
+        }
+    }
+
+    private static void removeHadalSwimModifier(Player player) {
         AttributeInstance swimAttr = player.getAttribute(NeoForgeMod.SWIM_SPEED);
         if (swimAttr != null && swimAttr.hasModifier(BossRelicCharmV7Item.HADAL_LATEX_SWIM_MODIFIER_ID)) {
-            if (!BossRelicCharmV7Item.isInLatexFluid(serverLevel, player)
-                    || !hasActiveCharm(player, BossRelicCharmV7Type.BEHEMOTH_HADAL_GILL_CHARM)) {
-                swimAttr.removeModifier(BossRelicCharmV7Item.HADAL_LATEX_SWIM_MODIFIER_ID);
-            }
+            swimAttr.removeModifier(BossRelicCharmV7Item.HADAL_LATEX_SWIM_MODIFIER_ID);
         }
     }
 }

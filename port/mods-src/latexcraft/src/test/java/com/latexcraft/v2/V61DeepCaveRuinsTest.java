@@ -66,7 +66,9 @@ class V61DeepCaveRuinsTest {
             "latexcraft:obsidian_spire_highlands",
             "latexcraft:pearlescent_latex_marsh",
             "latexcraft:rubber_wastes",
-            "latexcraft:velvet_rubber_forest"
+            "latexcraft:velvet_rubber_forest",
+            "latexcraft:bioluminescent_geode_caverns",
+            "latexcraft:obsidian_magma_abyss"
     );
 
     private static final Set<String> FORBIDDEN_BLOCKS = Set.of(

@@ -57,11 +57,11 @@ public class LatexCodexScreen extends Screen {
     private static final int TAB_HOVER_W = 28;
     private static final int TAB_ACTIVE_W = 30;
 
-    // Interactive Table of Contents rows on Spread 0 right page (18 rows: 35..179, compact tip card: 183..207)
-    private static final int TOC_ROW_START_Y = 35;
-    private static final int TOC_ROW_STEP = 8;
-    private static final int TOC_TIP_Y = 183;
-    private static final int TOC_TIP_H = 24;
+    // Interactive Table of Contents rows on Spread 0 right page (18 rows at 9px >= font.lineHeight: 33..195, tip bar: 196..207)
+    public static final int TOC_ROW_START_Y = 33;
+    public static final int TOC_ROW_STEP = 9;
+    public static final int TOC_TIP_Y = 196;
+    public static final int TOC_TIP_H = 11;
 
     // Crafting grid atlas coordinates (134x62)
     private static final int GRID_U = 0;
@@ -376,12 +376,15 @@ public class LatexCodexScreen extends Screen {
                 g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep, (i % 2 == 0) ? 0x66151824 : 0x33151824);
                 g.fill(px + 2, ry + 1, px + 5, ry + rowStep - 1, chCol);
             }
-            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry,
+            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry + 1,
                     isHover ? 0xFFFFFFFF : COL_BODY, false);
         }
 
         if (page.tipKey() != null && !page.tipKey().isBlank()) {
             drawCompactTipCard(g, page.tipKey(), chapter.accentRgb(), px, py + TOC_TIP_Y);
+            if (isInside(mouseX, mouseY, px, py + TOC_TIP_Y, TIP_W, TOC_TIP_H)) {
+                hoverTip = List.of(Component.translatable(page.tipKey()).withStyle(ChatFormatting.LIGHT_PURPLE));
+            }
         }
         return new PageHoverResult(ItemStack.EMPTY, hoverTip);
     }
@@ -493,15 +496,14 @@ public class LatexCodexScreen extends Screen {
         g.fill(tx, ty, tx + TIP_W, ty + TOC_TIP_H, 0xCC121520);
         g.outline(tx, ty, TIP_W, TOC_TIP_H, 0xFF343B50);
         g.fill(tx + 1, ty + 1, tx + 3, ty + TOC_TIP_H - 1, 0xFF000000 | accentRgb);
-        List<FormattedCharSequence> lines = this.font.split(Component.translatable(tipKey), TIP_W - 12);
-        int count = Math.min(3, lines.size());
-        int step = count > 2 ? 7 : 9;
-        int totalH = count * step;
-        int ly = ty + Math.max(2, (TOC_TIP_H - totalH) / 2);
-        for (int i = 0; i < count; i++) {
-            g.text(this.font, lines.get(i), tx + 7, ly, COL_TIP_TEXT, false);
-            ly += step;
+        Component tip = Component.translatable(tipKey);
+        int maxTextW = TIP_W - 10;
+        String text = tip.getString();
+        if (this.font.width(text) > maxTextW) {
+            int ellipsisW = this.font.width("...");
+            text = this.font.plainSubstrByWidth(text, Math.max(0, maxTextW - ellipsisW)) + "...";
         }
+        g.text(this.font, text, tx + 6, ty + 2, COL_TIP_TEXT, false);
     }
 
     @Override

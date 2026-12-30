@@ -84,7 +84,7 @@ public class IndustrialCatwalkBlock extends Block implements SimpleWaterloggedBl
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-        return this.defaultBlockState().setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
+        return this.defaultBlockState().setValue(WATERLOGGED, fluid.isSourceOfType(Fluids.WATER));
     }
 
     @Override

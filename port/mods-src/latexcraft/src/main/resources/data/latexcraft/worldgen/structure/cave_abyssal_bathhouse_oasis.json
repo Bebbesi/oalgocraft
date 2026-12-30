@@ -17,7 +17,12 @@
           "type": "latexcraft:abyssal_kraken_spawn",
           "count": 1,
           "weight": 7
-        },
+        }
+      ]
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": [
         {
           "type": "latexcraft:pearlescent_jelly_leviathan",
           "count": 1,

@@ -124,17 +124,21 @@ public final class ModEffectsV2 {
         entity.addEffect(new MobEffectInstance(RUBBERSCREEN, safeDuration, amp, false, true, true));
     }
 
-    /** Applies {@code rubber_bound} and records {@code anchorPos} (or entity's current position). */
+    /** Applies {@code rubber_bound} and records {@code anchorPos} only if the effect is applied. */
     public static void applyRubberBound(
             LivingEntity entity, int durationTicks, int amplifier, Vec3 anchorPos) {
         if (entity == null || entity.level().isClientSide()) {
             return;
         }
         Vec3 anchor = anchorPos != null ? anchorPos : entity.position();
-        RubberBoundEffect.setAnchor(entity.getUUID(), anchor);
         int safeDuration = Math.max(20, durationTicks);
-        entity.addEffect(
+        boolean applied = entity.addEffect(
                 new MobEffectInstance(RUBBER_BOUND, safeDuration, Math.max(0, amplifier), false, true, true));
+        if (applied) {
+            RubberBoundEffect.setAnchor(entity.getUUID(), anchor);
+        } else if (!entity.hasEffect(RUBBER_BOUND)) {
+            RubberBoundEffect.clearAnchor(entity.getUUID());
+        }
     }
 
     /** Applies {@code rubber_caged} entrapment on {@code entity}. */

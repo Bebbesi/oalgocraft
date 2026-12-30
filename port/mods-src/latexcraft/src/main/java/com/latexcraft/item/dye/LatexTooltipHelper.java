@@ -2,8 +2,9 @@ package com.latexcraft.item.dye;
 
 import com.latexcraft.ModDataComponents;
 import com.latexcraft.ModIds;
+import com.latexcraft.combat.LatexCombatSynergyHandler;
 import com.latexcraft.item.armor.RubberSteelArmorItem;
-import com.latexcraft.item.armor.WearableHelper;
+import com.latexcraft.v2.relic.SovereignAbyssalArmorItem;
 import java.util.List;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.ChatFormatting;
@@ -30,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
  *
  * <p><strong>Dedicated-server &amp; optional-mod isolation:</strong> Contains ZERO client-side
  * rendering/UI, FBX-skins, or Curios package imports. Uses only common NeoForge
- * {@link ItemTooltipEvent} and {@link WearableHelper}.
+ * {@link ItemTooltipEvent} and {@link LatexCombatSynergyHandler}.
  */
 public final class LatexTooltipHelper {
     private static final String LEGACY_COLOR_TOOLTIP_KEY = "tooltip.latexcraft.latex_color";
@@ -80,13 +81,13 @@ public final class LatexTooltipHelper {
         return gloss != null ? ModDataComponents.clampGloss(gloss) : ModDataComponents.DEFAULT_LATEX_GLOSS;
     }
 
-    /** Returns {@code true} if {@code stack} belongs to the 14-piece Rubber Insulation Set. */
+    /** Returns {@code true} if {@code stack} belongs to the Rubber Insulation Set. */
     public static boolean isInsulationSetStack(@Nullable ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
         Item item = stack.getItem();
-        if (item instanceof RubberSteelArmorItem) {
+        if (item instanceof RubberSteelArmorItem || item instanceof SovereignAbyssalArmorItem) {
             return true;
         }
         Identifier key = BuiltInRegistries.ITEM.getKey(item);
@@ -117,20 +118,12 @@ public final class LatexTooltipHelper {
     }
 
     /**
-     * Counts equipped Rubber-Insulation pieces on {@code entity} across armor slots, optional
-     * Curios slots, and offhand fallbacks via {@link WearableHelper#findEquippedWearables}.
+     * Counts distinct equipped Rubber-Insulation pieces on {@code entity} by delegating directly to
+     * {@link LatexCombatSynergyHandler#countEquippedInsulatingPieces(LivingEntity)} so tooltip
+     * progress and combat mitigation always match 1:1.
      */
     public static int countEquippedInsulationPieces(@Nullable LivingEntity entity) {
-        if (entity == null) {
-            return 0;
-        }
-        int count = 0;
-        for (ItemStack equipped : WearableHelper.findEquippedWearables(entity)) {
-            if (isInsulationSetStack(equipped)) {
-                count++;
-            }
-        }
-        return count;
+        return LatexCombatSynergyHandler.countEquippedInsulatingPieces(entity);
     }
 
     /** Builds the rich localized color tooltip line (color name + uppercase {@code #RRGGBB} hex). */

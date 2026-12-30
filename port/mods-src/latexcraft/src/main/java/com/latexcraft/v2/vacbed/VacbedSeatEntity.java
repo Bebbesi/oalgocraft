@@ -56,6 +56,7 @@ public class VacbedSeatEntity extends Entity {
 
     private int ticksSealed = 0;
     private int emptyTicks = 0;
+    private boolean configured = false;
     private boolean hadPassenger = false;
     private boolean released = false;
 
@@ -72,6 +73,7 @@ public class VacbedSeatEntity extends Entity {
         BlockPos safeFoot = footPos != null ? footPos.immutable() : BlockPos.ZERO;
         Direction safeFacing = facing != null && facing.getAxis().isHorizontal() ? facing : Direction.NORTH;
 
+        this.configured = (headPos != null && footPos != null);
         this.entityData.set(DATA_HEAD_POS, safeHead);
         this.entityData.set(DATA_FOOT_POS, safeFoot);
         this.entityData.set(DATA_FACING_2D, safeFacing.get2DDataValue());
@@ -175,7 +177,7 @@ public class VacbedSeatEntity extends Entity {
         }
         BlockPos head = getHeadPos();
         BlockPos foot = getFootPos();
-        if (!head.equals(BlockPos.ZERO) || !foot.equals(BlockPos.ZERO)) {
+        if (!head.equals(foot)) {
             double mx = (head.getX() + foot.getX()) * 0.5 + 0.5;
             double my = Math.min(head.getY(), foot.getY()) + VacbedLogic.MOUNT_Y_OFFSET;
             double mz = (head.getZ() + foot.getZ()) * 0.5 + 0.5;
@@ -372,13 +374,20 @@ public class VacbedSeatEntity extends Entity {
         }
     }
 
+    public boolean isConfigured() {
+        return this.configured;
+    }
+
     private boolean isVacbedIntact(ServerLevel level) {
-        BlockPos head = getHeadPos();
-        BlockPos foot = getFootPos();
-        if (head.equals(BlockPos.ZERO) && foot.equals(BlockPos.ZERO)) {
+        if (!this.configured) {
             return false;
         }
-        if (!level.isLoaded(head) || !level.isLoaded(foot)) {
+        BlockPos head = getHeadPos();
+        BlockPos foot = getFootPos();
+        if (level.isOutsideBuildHeight(head)
+                || level.isOutsideBuildHeight(foot)
+                || !level.isLoaded(head)
+                || !level.isLoaded(foot)) {
             return false;
         }
         BlockState headState = level.getBlockState(head);

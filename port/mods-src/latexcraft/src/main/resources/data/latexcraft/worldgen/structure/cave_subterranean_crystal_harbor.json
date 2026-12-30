@@ -9,15 +9,6 @@
       "bounding_box": "full",
       "spawns": [
         {
-          "type": "latexcraft:abyssal_seahorse_drake",
-          "count": {
-            "type": "minecraft:uniform",
-            "min_inclusive": 1,
-            "max_inclusive": 2
-          },
-          "weight": 8
-        },
-        {
           "type": "latexcraft:obsidian_cave_centipede",
           "count": {
             "type": "minecraft:uniform",
@@ -30,6 +21,20 @@
           "type": "latexcraft:stalactite_lurker",
           "count": 1,
           "weight": 5
+        }
+      ]
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:abyssal_seahorse_drake",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 8
         }
       ]
     }

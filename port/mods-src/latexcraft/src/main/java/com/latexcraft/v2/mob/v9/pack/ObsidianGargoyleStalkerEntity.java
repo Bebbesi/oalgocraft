@@ -12,6 +12,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
@@ -96,7 +97,8 @@ public final class ObsidianGargoyleStalkerEntity extends Monster {
             BlockPos pos,
             RandomSource random
     ) {
-        if (level == null || pos == null || pos.getY() < MIN_SPAWN_Y || pos.getY() > MAX_SPAWN_Y) {
+        if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL
+                || pos.getY() < MIN_SPAWN_Y || pos.getY() > MAX_SPAWN_Y) {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)

@@ -74,7 +74,9 @@ class V63MarshCaveLandmarksTest {
             "latexcraft:bioluminescent_abyss_canyon",
             "latexcraft:obsidian_spire_highlands",
             "latexcraft:amethyst_crystal_savanna",
-            "latexcraft:pearlescent_latex_marsh"
+            "latexcraft:pearlescent_latex_marsh",
+            "latexcraft:bioluminescent_geode_caverns",
+            "latexcraft:obsidian_magma_abyss"
     );
 
     private static final Map<String, int[]> WALK_STARTS = Map.of(

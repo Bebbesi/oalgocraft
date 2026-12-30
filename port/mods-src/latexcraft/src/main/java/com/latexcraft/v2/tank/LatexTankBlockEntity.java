@@ -705,7 +705,7 @@ public class LatexTankBlockEntity extends BlockEntity {
             return TankLiquidType.GOO;
         }
         if (FluidRegistry.isLatexFluid(fluid)) {
-            return TankLiquidType.BLACK_LATEX;
+            return TankLiquidType.WHITE_LATEX;
         }
         return TankLiquidType.EMPTY;
     }
@@ -717,10 +717,10 @@ public class LatexTankBlockEntity extends BlockEntity {
         return switch (type) {
             case BLACK_LATEX -> ModFluidsV2.BLACK_LIQUID_LATEX.isBound()
                     ? FluidResource.of(ModFluidsV2.BLACK_LIQUID_LATEX.get())
-                    : FluidRegistry.getLiquidLatexResource();
+                    : FluidResource.EMPTY;
             case WHITE_LATEX -> ModFluidsV2.WHITE_LIQUID_LATEX.isBound()
                     ? FluidResource.of(ModFluidsV2.WHITE_LIQUID_LATEX.get())
-                    : FluidResource.EMPTY;
+                    : FluidRegistry.getLiquidLatexResource();
             case GOO -> ModFluidsV2.LIQUID_GOO.isBound()
                     ? FluidResource.of(ModFluidsV2.LIQUID_GOO.get())
                     : FluidResource.EMPTY;

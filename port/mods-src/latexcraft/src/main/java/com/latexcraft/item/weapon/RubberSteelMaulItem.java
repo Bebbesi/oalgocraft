@@ -16,8 +16,12 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -149,10 +153,7 @@ public class RubberSteelMaulItem extends Item {
         List<LivingEntity> nearby = level.getEntitiesOfClass(
                 LivingEntity.class,
                 box,
-                entity -> entity != wielder
-                        && entity.isAlive()
-                        && !entity.isSpectator()
-                        && !entity.isAlliedTo(wielder)
+                entity -> isValidSlamTarget(wielder, entity, alreadyHitTarget)
         );
 
         DamageSource source = wielder instanceof Player player
@@ -165,11 +166,15 @@ public class RubberSteelMaulItem extends Item {
                 continue;
             }
 
-            if (target != alreadyHitTarget) {
+            boolean damaged;
+            if (target == alreadyHitTarget) {
+                damaged = true;
+            } else {
                 float slamDamage = WeaponMechanics.computeMaulSlamDamage(fallDistance, dist);
-                if (slamDamage > 0.0f) {
-                    target.hurtServer(level, source, slamDamage);
-                }
+                damaged = slamDamage > 0.0f && target.hurtServer(level, source, slamDamage);
+            }
+            if (!damaged) {
+                continue;
             }
 
             double dx = target.getX() - epicenter.x;
@@ -200,6 +205,40 @@ public class RubberSteelMaulItem extends Item {
         );
 
         spawnSlamParticles(level, epicenter);
+    }
+
+    private static boolean isValidSlamTarget(
+            LivingEntity wielder,
+            LivingEntity candidate,
+            LivingEntity alreadyHitTarget
+    ) {
+        if (candidate == null
+                || candidate == wielder
+                || !candidate.isAlive()
+                || candidate.isSpectator()
+                || candidate.isAlliedTo(wielder)) {
+            return false;
+        }
+        if (candidate instanceof Player other) {
+            if (other.isCreative()) {
+                return false;
+            }
+            return !(wielder instanceof Player wielderPlayer) || wielderPlayer.canHarmPlayer(other);
+        }
+        if (candidate instanceof TamableAnimal pet && pet.isOwnedBy(wielder)) {
+            return false;
+        }
+        if (candidate == alreadyHitTarget) {
+            return true;
+        }
+        if (candidate instanceof Enemy || candidate.getType().getCategory() == MobCategory.MONSTER) {
+            return true;
+        }
+        if (candidate instanceof Mob mob
+                && (mob.getTarget() == wielder || mob.getLastHurtByMob() == wielder)) {
+            return true;
+        }
+        return candidate == wielder.getLastHurtByMob();
     }
 
     /**

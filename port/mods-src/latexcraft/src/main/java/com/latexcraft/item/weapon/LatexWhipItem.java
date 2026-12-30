@@ -19,6 +19,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.player.Player;
@@ -26,10 +27,13 @@ import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
+import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -191,19 +195,25 @@ public class LatexWhipItem extends Item {
         Vec3 look = player.getLookAngle();
         double range = WeaponMechanics.WHIP_CRACK_RANGE;
         Vec3 end = eye.add(look.scale(range));
-        AABB searchBox = player.getBoundingBox().expandTowards(look.scale(range)).inflate(1.0);
+
+        // Clip whip crack against solid colliders first so it never strikes or pulls through walls
+        BlockHitResult blockHit = level.clip(new ClipContext(
+                eye,
+                end,
+                ClipContext.Block.COLLIDER,
+                ClipContext.Fluid.NONE,
+                player
+        ));
+        Vec3 clippedEnd = blockHit.getType() != HitResult.Type.MISS ? blockHit.getLocation() : end;
+        AABB searchBox = new AABB(eye, clippedEnd).inflate(1.0);
 
         EntityHitResult hit = ProjectileUtil.getEntityHitResult(
                 level,
                 player,
                 eye,
-                end,
+                clippedEnd,
                 searchBox,
-                entity -> entity instanceof LivingEntity living
-                        && living != player
-                        && living.isAlive()
-                        && !living.isSpectator()
-                        && !living.isAlliedTo(player),
+                entity -> entity instanceof LivingEntity living && isValidWhipTarget(player, living),
                 0.45f
         );
 
@@ -224,22 +234,22 @@ public class LatexWhipItem extends Item {
                     WeaponMechanics.WHIP_CRACK_BASE_DAMAGE,
                     stuckInGoo
             );
-            target.hurtServer(level, level.damageSources().playerAttack(player), snapDamage);
-
-            double kbRes = target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
-            if (WeaponMechanics.isWhipPullableTarget(kbRes, target.getBbWidth(), target.getBbHeight())) {
-                double dx = player.getX() - target.getX();
-                double dz = player.getZ() - target.getZ();
-                WeaponMechanics.Vec3d pull = WeaponMechanics.computeWhipPullVector(dx, dz, kbRes);
-                Vec3 current = target.getDeltaMovement();
-                target.setDeltaMovement(
-                        current.x * 0.35 + pull.x(),
-                        Math.max(current.y, pull.y()),
-                        current.z * 0.35 + pull.z()
-                );
-                target.needsSync = true;
-                if (target instanceof ServerPlayer serverPlayer) {
-                    serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+            if (target.hurtServer(level, level.damageSources().playerAttack(player), snapDamage)) {
+                double kbRes = target.getAttributeValue(Attributes.KNOCKBACK_RESISTANCE);
+                if (WeaponMechanics.isWhipPullableTarget(kbRes, target.getBbWidth(), target.getBbHeight())) {
+                    double dx = player.getX() - target.getX();
+                    double dz = player.getZ() - target.getZ();
+                    WeaponMechanics.Vec3d pull = WeaponMechanics.computeWhipPullVector(dx, dz, kbRes);
+                    Vec3 current = target.getDeltaMovement();
+                    target.setDeltaMovement(
+                            current.x * 0.35 + pull.x(),
+                            Math.max(current.y, pull.y()),
+                            current.z * 0.35 + pull.z()
+                    );
+                    target.needsSync = true;
+                    if (target instanceof ServerPlayer serverPlayer) {
+                        serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
+                    }
                 }
             }
 
@@ -247,9 +257,29 @@ public class LatexWhipItem extends Item {
             stack.hurtAndBreak(1, player, slotForHand(hand));
             player.getCooldowns().addCooldown(stack, WeaponMechanics.WHIP_CRACK_HIT_COOLDOWN_TICKS);
         } else {
-            spawnWhipTrail(level, eye, eye.add(look.scale(WeaponMechanics.WHIP_TOTAL_REACH)), false);
+            Vec3 missEnd = blockHit.getType() != HitResult.Type.MISS
+                    ? clippedEnd
+                    : eye.add(look.scale(WeaponMechanics.WHIP_TOTAL_REACH));
+            spawnWhipTrail(level, eye, missEnd, false);
             player.getCooldowns().addCooldown(stack, WeaponMechanics.WHIP_CRACK_MISS_COOLDOWN_TICKS);
         }
+    }
+
+    private static boolean isValidWhipTarget(Player player, LivingEntity target) {
+        if (target == null
+                || target == player
+                || !target.isAlive()
+                || target.isSpectator()
+                || target.isAlliedTo(player)) {
+            return false;
+        }
+        if (target instanceof Player other) {
+            return !other.isCreative() && player.canHarmPlayer(other);
+        }
+        if (target instanceof TamableAnimal pet && pet.isOwnedBy(player)) {
+            return false;
+        }
+        return true;
     }
 
     private static void spawnWhipTrail(ServerLevel level, Vec3 start, Vec3 end, boolean gooBurst) {

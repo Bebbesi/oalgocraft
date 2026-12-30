@@ -156,11 +156,20 @@ public class StAndrewsCrossBlock extends Block {
         if (!level.isClientSide()) {
             BlockPos lowerPos = resolveLowerPos(pos, state);
             releaseSeatsAt(level, lowerPos);
-            BlockPos partnerPos = state.getValue(PART) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
-            if (level.isLoaded(partnerPos)) {
-                BlockState partnerState = level.getBlockState(partnerPos);
-                if (partnerState.is(this) && partnerState.getValue(PART) != state.getValue(PART)) {
-                    level.setBlock(partnerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_ALL);
+            // Mirror vanilla DoorBlock.playerWillDestroy: only suppress LOWER partner drops when
+            // breaking UPPER in Creative mode; Survival UPPER break drops the single LOWER cross.
+            if (state.getValue(PART) == DoubleBlockHalf.UPPER && player.preventsBlockDrops()) {
+                BlockPos partnerPos = pos.below();
+                if (level.isLoaded(partnerPos)) {
+                    BlockState partnerState = level.getBlockState(partnerPos);
+                    if (partnerState.is(this) && partnerState.getValue(PART) == DoubleBlockHalf.LOWER) {
+                        level.setBlock(
+                                partnerPos,
+                                Blocks.AIR.defaultBlockState(),
+                                Block.UPDATE_SUPPRESS_DROPS | Block.UPDATE_ALL
+                        );
+                        level.levelEvent(player, 2001, partnerPos, Block.getId(partnerState));
+                    }
                 }
             }
         }
@@ -176,11 +185,17 @@ public class StAndrewsCrossBlock extends Block {
     ) {
         BlockPos lowerPos = resolveLowerPos(pos, state);
         releaseSeatsAt(level, lowerPos);
-        BlockPos partnerPos = state.getValue(PART) == DoubleBlockHalf.LOWER ? pos.above() : pos.below();
-        if (level.isLoaded(partnerPos)) {
-            BlockState partnerState = level.getBlockState(partnerPos);
-            if (partnerState.is(this) && partnerState.getValue(PART) != state.getValue(PART)) {
-                level.setBlock(partnerPos, Blocks.AIR.defaultBlockState(), Block.UPDATE_ALL);
+        if (state.getValue(PART) == DoubleBlockHalf.LOWER) {
+            BlockPos upperPos = pos.above();
+            if (level.isLoaded(upperPos)) {
+                BlockState partnerState = level.getBlockState(upperPos);
+                if (partnerState.is(this) && partnerState.getValue(PART) == DoubleBlockHalf.UPPER) {
+                    level.setBlock(
+                            upperPos,
+                            Blocks.AIR.defaultBlockState(),
+                            Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS
+                    );
+                }
             }
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);

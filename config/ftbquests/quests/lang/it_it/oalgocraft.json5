@@ -2595,7 +2595,7 @@
   "quest.6E9A1DB27CCA375C.quest_desc": [
     "Combina 4 Ossidiana, 4 Gomma Vulcanizzata e 1 Blocco di Acciaio Gommato per forgiare i Telai del Portale Vulcanizzato verso la Dimensione del Lattice.",
     "Costruisci una cornice rettangolare e accendila con Acciarino, Carica di Fuoco, Sfera di Lattice Lavorato o un Secchio di Lattice Nero.",
-    "Attraversa il portale per esplorare 10 biomi curati a mano, caverne luminose e grandi monumenti."
+    "Attraversa il portale per esplorare 12 biomi curati a mano (10 di superficie + 2 caverne profonde), caverne luminose e 140 grandi monumenti."
   ],
   "task.6E606E1C00D96604.title": "Raccogli 12 Ossidiana per i Telai del Portale",
   "quest.3DB997F27A86CD85.title": "Esplora i Mega-Dungeon del Lattice",
@@ -2626,7 +2626,7 @@
   "quest.5FF86B02A2EFDC50.subtitle": "Boss Facoltativi · Altari Ripetibili",
   "quest.5FF86B02A2EFDC50.quest_desc": [
     "Costruisci l'Altare di Evocazione Sovrano dorato per riaffrontare qualsiasi boss sovrano a richiesta nella Dimensione del Lattice (ricarica di 60 secondi e raggio di sicurezza di 64 blocchi).",
-    "Forgia i Catalizzatori Boss dedicati: Idolo del Sovrano Abissale, Uovo della Covata, Chiave dell'Architetto, Calice Cremisi, Sigillo dell'Imperatrice, Nucleo Vulcanico, Conchiglia Abissale e Nucleo Prismatico.",
+    "Forgia tutti e 10 i Catalizzatori Boss dedicati: Idolo del Sovrano Abissale, Uovo della Covata, Chiave dell'Architetto, Calice Cremisi, Sigillo dell'Imperatrice, Nucleo Vulcanico, Conchiglia Abissale, Nucleo Prismatico, Sigillo dell'Eclissi dell'Arconte e Calice Abissale dell'Idra.",
     "Fai clic destro sull'Altare con un catalizzatore per ripetere gli scontri in gruppo e ottenere altri Trofei Epici, Armi e Amuleti Reliquia."
   ],
   "task.4F91B3DD6A6BAE11.title": "Apprendi i Riti dell'Altare di Evocazione e dei Catalizzatori",
@@ -2987,8 +2987,8 @@
   "quest.4DC64F928D5C60EE.subtitle": "Endgame LatexCraft · Età Atomica",
   "quest.4DC64F928D5C60EE.quest_desc": [
     "Forgia l'Armatura Abissale Sovrana ignifuga superiore alla Netherite (Elmo, Corazza, Gambali e Stivali) per ottenere Resistenza I, Velocità I e immunità totale a Melma Nera e Vincolo di Gomma.",
-    "Completa la dotazione con i 5 Strumenti Abissali Sovrani (Piccone, Ascia, Pala, Zappa e Arco di Cristallo Sovrano) e tutte e 6 le Armi dei Boss.",
-    "Abbinali ai 6 Amuleti Reliquia dei Boss (Marea, Chitina, Condensatore Cinetico, Sigillo Radioso, Velo di Velluto e Nucleo di Magma) negli slot Curios o in inventario."
+    "Completa la dotazione con i 5 Strumenti Abissali Sovrani (Piccone, Ascia, Pala, Zappa e Arco di Cristallo Sovrano) e tutte e 10 le Armi dei Boss.",
+    "Abbinali a tutti e 10 gli Amuleti Reliquia dei Boss (Marea, Chitina, Condensatore Cinetico, Sigillo Radioso, Velo di Velluto, Nucleo di Magma, Branchie Adali, Prisma, Eclissi dell'Arconte e Rigenerazione dell'Idra) negli slot Curios o in inventario."
   ],
   "task.5C157EF30BD5FECD.title": "Esamina Armatura, Strumenti, Armi dei Boss e Amuleti Sovrani",
   "quest.536DC3DFC270E970.title": "Sconfiggi i Sovrani Supremi",
@@ -3340,7 +3340,7 @@
   "quest.7142EB264AB0AA79.quest_desc": [
     "Esplora l'Atlante del Centenario con 100 strutture curate a mano nella Dimensione del Lattice: 10 colossali Mega-Dungeon e 90 meraviglie di superficie, costiere, montane e sotterranee.",
     "Scopri monumenti iconici come il Conservatorio Reale di Velluto, il Cantiere Dirigibili Cromato, l'Anfiteatro d'Ametista, il Villaggio Fungino Sotterraneo, il Relitto Corallino Titano e la Grande Cupola dell'Osservatorio.",
-    "Allestisci la tua Galleria Reale con gli 8 Dipinti della Dimensione del Lattice, la Console Jukebox Cromata, la Lampada Prisma di Cristallo, il Focolare d'Ossidiana e il Letto a Baldacchino di Velluto."
+    "Allestisci la tua Galleria Reale con tutti e 12 i Dipinti della Dimensione del Lattice, la Console Jukebox Cromata, la Lampada Prisma di Cristallo, il Focolare d'Ossidiana e il Letto a Baldacchino di Velluto."
   ],
   "task.41A3FBF51DE466B0.title": "Celebra i 100 Monumenti della Dimensione del Lattice e la Galleria Reale",
   "quest.590402FD7B027A75.title": "Evoca le Cavalcature Dimensionali",
@@ -3721,14 +3721,14 @@
     "Esponi tutti i 10 Trofei Boss sui piedistalli 3D, impugna le 10 Armi dei Boss e raduna i 10 Amuleti Reliquia per completare la Grande Apoteosi Sovrana."
   ],
   "task.13E75F2FB4F73E04.title": "Sconfiggi i Boss 9 e 10 per Completare il Pantheon Supremo 10/10",
-  "quest.46C1A50637AA7E50.title": "Esplora i 125 Monumenti dell'Apoteosi",
-  "quest.46C1A50637AA7E50.subtitle": "Apoteosi Facoltativa · Atlante 125/125 e 55 Specie",
+  "quest.46C1A50637AA7E50.title": "Esplora i 140 Monumenti Eterni",
+  "quest.46C1A50637AA7E50.subtitle": "Atlante Eterno Facoltativo · 140/140 Strutture e 61 Specie",
   "quest.46C1A50637AA7E50.quest_desc": [
-    "Esplora tutti i 125 monumenti curati a mano della Dimensione del Lattice distribuiti in 32 set di strutture, coronati da 13 colossali Mega-Dungeon tra cui il Palazzo Imperiale di Velluto (#11), la Cittadella dell'Eclissi (#12) e il Santuario dell'Abisso (#13).",
-    "Incontra tutte le 55 Specie Viventi tra cui la Volpe di Cristallo d'Ametista, il Gufo Lanterna d'Ossidiana, il Serpente delle Caverne Cremisi e la Medusa Leviatano Perlacea insieme alle due cavalcature.",
-    "Colleziona tutti i 6 Dischi Musicali riproducibili, esponi tutti i 12 Dipinti originali e suona un accordo gotico sull'Organo a Canne d'Ossidiana nella tua Galleria Reale."
+    "Esplora tutti i 140 monumenti curati a mano della Dimensione del Lattice distribuiti in 35 set di strutture e 12 biomi, coronati da 15 colossali Mega-Strutture tra cui il Palazzo Imperiale di Velluto (#11), la Cittadella dell'Eclissi (#12), il Santuario dell'Abisso (#13), la Basilica Geode Bioluminescente (#14) e il Colosseo Sovrano d'Ossidiana (#15).",
+    "Incontra tutte le 61 Specie Viventi tra 10 biomi di superficie e 2 caverne profonde, comprese le due cavalcature insieme a Granchio Geode, Salamandra Magmatica, Medusa delle Spore e Gargoyle d'Ossidiana.",
+    "Colleziona tutti i 6 Dischi Musicali riproducibili, esponi tutti i 12 Dipinti originali, completa tutti i 100 Progressi LatexCraft e suona un accordo gotico sull'Organo a Canne d'Ossidiana nella tua Galleria Reale."
   ],
-  "task.5420B483880BF78A.title": "Esplora Tutti i 125 Monumenti, 55 Specie, 6 Dischi Musicali e 12 Dipinti",
+  "task.5420B483880BF78A.title": "Esplora Tutti i 140 Monumenti, 12 Biomi, 61 Specie, 6 Dischi, 12 Dipinti e 100 Progressi",
   "quest.75468DEAD31CB89B.title": "Completa l'Età Cosmica",
   "quest.75468DEAD31CB89B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.75468DEAD31CB89B.quest_desc": [

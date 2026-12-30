@@ -574,14 +574,19 @@ class V67DeepCavernWondersATest {
             assertTrue(maxY <= 30, id + ": maxY must be <= 30");
             assertTrue(maxY + EXPECTED_DIMS.get(id)[1] <= 46, id + ": maxY + sy exceeds safe cavern band");
 
-            JsonArray spawns = st.getAsJsonObject("spawn_overrides").getAsJsonObject("monster").getAsJsonArray("spawns");
-            assertTrue(spawns.size() >= 3);
-            for (JsonElement el : spawns) {
-                JsonObject sp = el.getAsJsonObject();
-                assertTrue(registeredEntities.contains(sp.get("type").getAsString()));
-                assertTrue(sp.has("count"));
-                assertFalse(sp.has("minCount") || sp.has("maxCount"));
+            JsonObject spawnOverrides = st.getAsJsonObject("spawn_overrides");
+            int totalOverrideSpawns = 0;
+            for (String cat : spawnOverrides.keySet()) {
+                JsonArray spawns = spawnOverrides.getAsJsonObject(cat).getAsJsonArray("spawns");
+                totalOverrideSpawns += spawns.size();
+                for (JsonElement el : spawns) {
+                    JsonObject sp = el.getAsJsonObject();
+                    assertTrue(registeredEntities.contains(sp.get("type").getAsString()));
+                    assertTrue(sp.has("count"));
+                    assertFalse(sp.has("minCount") || sp.has("maxCount"));
+                }
             }
+            assertTrue(totalOverrideSpawns >= 3, id + ": expected >= 3 total spawn_overrides across categories");
 
             JsonObject pool = parseJsonNoBom(dataRoot.resolve("worldgen/template_pool/" + id + ".json"));
             assertEquals("minecraft:empty", pool.get("fallback").getAsString());

@@ -6,7 +6,9 @@
     "latexcraft:velvet_rubber_forest",
     "latexcraft:rubber_wastes",
     "latexcraft:bioluminescent_abyss_canyon",
-    "latexcraft:pearlescent_latex_marsh"
+    "latexcraft:pearlescent_latex_marsh",
+    "latexcraft:bioluminescent_geode_caverns",
+    "latexcraft:obsidian_magma_abyss"
   ],
   "liquid_settings": "ignore_waterlogging",
   "max_distance_from_center": 64,

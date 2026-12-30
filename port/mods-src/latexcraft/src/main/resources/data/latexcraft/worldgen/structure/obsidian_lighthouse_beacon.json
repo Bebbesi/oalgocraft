@@ -19,11 +19,6 @@
           "weight": 8
         },
         {
-          "type": "latexcraft:abyssal_angler_leviathan",
-          "count": 1,
-          "weight": 6
-        },
-        {
           "type": "latexcraft:abyssal_goo_hound",
           "count": {
             "type": "minecraft:uniform",
@@ -31,6 +26,16 @@
             "max_inclusive": 2
           },
           "weight": 5
+        }
+      ]
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:abyssal_angler_leviathan",
+          "count": 1,
+          "weight": 6
         }
       ]
     }
