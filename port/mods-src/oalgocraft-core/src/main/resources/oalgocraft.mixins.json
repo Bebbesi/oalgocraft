@@ -86,6 +86,7 @@
     "ServerChunkCacheFastMixin",
     "ServerChunkCacheMixin",
     "ServerGamePacketListenerSupportLogMixin",
+    "ServerGamePacketListenerVehicleSpeedMixin",
     "ServerLevelDifficultyDeadlockMixin",
     "ServerLevelWeatherCycleMixin",
     "ServerLevelWorldBorderCacheMixin",

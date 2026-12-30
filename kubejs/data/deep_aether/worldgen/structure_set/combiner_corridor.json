@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "deep_aether:combiner_corridor",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 1257751355,
+    "spacing": 16,
+    "separation": 8
+  }
+}
