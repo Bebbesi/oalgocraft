@@ -1071,7 +1071,8 @@ def build_latex_prison_fortress() -> StructureBuilder:
     # Upper Warden Gallery (south mezzanine y=9..12, z=20..22) with metallic_rubber_shale walkways & warden bench
     s.fill(3, 8, 3, 6, 8, 21, MS)
     s.fill(18, 8, 3, 21, 8, 21, MS)
-    s.place_spawner(12, 9, 21, "latexcraft:spire_sentinel", spawn_count=1, max_nearby=4)
+    s.set(12, 8, 19, MS)
+    s.place_spawner(12, 9, 19, "latexcraft:spire_sentinel", spawn_count=1, max_nearby=4)
     s.set(10, 9, 22, "latexcraft:latex_vat", {"fill": "4"})
     s.set(12, 9, 22, "minecraft:lectern", {"facing": "north", "has_book": "false", "powered": "false"})
     s.set(14, 9, 22, "latexcraft:vulcanizer", {"facing": "north", "lit": "true"})
@@ -1491,7 +1492,8 @@ def build_extraction_refinery_tower() -> StructureBuilder:
         s.set(p, 4, 14, CT)
         s.set(2, 4, p, CT)
         s.set(14, 4, p, CT)
-    # North entry double door
+    # North entry door with smooth exterior threshold stair
+    s.set(8, 4, 1, "minecraft:polished_deepslate_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
     s.place_door(8, 5, 2, "latexcraft:reinforced_prison_door", facing="south", hinge="left")
     s.set(7, 5, 2, W)
     s.set(9, 5, 2, W)
@@ -1662,6 +1664,8 @@ def build_ruined_containment_lab() -> StructureBuilder:
     s.fill_air(7, 9, 3, 13, 9, 11)
     s.fill_air(8, 6, 1, 12, 9, 1)  # breached front lobby facade
     s.fill_air(9, 4, 1, 11, 5, 1)  # wide torn entryway
+    for ex in (9, 10, 11):
+        s.set(ex, 3, 0, "minecraft:polished_deepslate_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
     s.set(8, 5, 1, "minecraft:cracked_deepslate_bricks")
     s.set(12, 5, 1, "minecraft:cracked_deepslate_bricks")
     # Exposed roof truss beams spanning the breach
