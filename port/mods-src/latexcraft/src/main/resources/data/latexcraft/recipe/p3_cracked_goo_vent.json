@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B B",
+    "BOB",
+    "BBB"
+  ],
+  "key": {
+    "B": "latexcraft:goo_infused_basalt",
+    "O": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:cracked_goo_vent",
+    "count": 2
+  }
+}

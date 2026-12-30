@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:vulcanized_cobble",
+    "latexcraft:latex_goo_ball"
+  ],
+  "result": {
+    "id": "latexcraft:glossy_pebble_cluster",
+    "count": 4
+  }
+}

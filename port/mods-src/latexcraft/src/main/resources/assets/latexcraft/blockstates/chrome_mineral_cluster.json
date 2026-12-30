@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/chrome_mineral_cluster"
+      },
+      {
+        "model": "latexcraft:block/chrome_mineral_cluster",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/chrome_mineral_cluster",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/chrome_mineral_cluster",
+        "y": 270
+      }
+    ]
+  }
+}
