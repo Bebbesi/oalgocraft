@@ -56,6 +56,7 @@ public class GooSwooperEntity extends Monster {
     public static final int HIT_SLOWNESS_TICKS = 55;
     public static final int SWOOP_STRIKE_ANIM_TICKS = 12;
     public static final int DIVE_WINDUP_TICKS = 10;
+    public static final int MAX_PARTICLE_BURST = 12;
 
     /** Clean twilight cruising altitude band above terrain (blocks). */
     public static final double MIN_CRUISE_ALTITUDE = 6.0;
@@ -68,6 +69,8 @@ public class GooSwooperEntity extends Monster {
     public static final String SOUND_HURT = "swooper_hurt";
     public static final String SOUND_DEATH = "swooper_death";
 
+    private static final byte EVENT_SWOOP_STRIKE = 4;
+
     private static final DustParticleOptions CYAN_IRIDESCENT_PARTICLE =
             new DustParticleOptions(0x46F8F4, 0.80F);
     private static final DustParticleOptions ROSE_IRIDESCENT_PARTICLE =
@@ -77,10 +80,11 @@ public class GooSwooperEntity extends Monster {
             SynchedEntityData.defineId(GooSwooperEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_DIVE_WINDUP =
             SynchedEntityData.defineId(GooSwooperEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Integer> DATA_STRIKE_TICKS =
-            SynchedEntityData.defineId(GooSwooperEntity.class, EntityDataSerializers.INT);
 
+    private final BlockPos.MutableBlockPos groundProbePos = new BlockPos.MutableBlockPos();
     private double cachedGroundY = Double.NaN;
+    private int strikeAnimTicks;
+    private int lastBurstTick = -10;
 
     public GooSwooperEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -106,7 +110,10 @@ public class GooSwooperEntity extends Monster {
             EntitySpawnReason spawnReason,
             BlockPos pos,
             RandomSource random) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        if (level.isOutsideBuildHeight(pos) || !level.hasChunkAt(pos)) {
             return false;
         }
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
@@ -125,7 +132,6 @@ public class GooSwooperEntity extends Monster {
         super.defineSynchedData(builder);
         builder.define(DATA_DIVING, Boolean.FALSE);
         builder.define(DATA_DIVE_WINDUP, 0.0F);
-        builder.define(DATA_STRIKE_TICKS, 0);
     }
 
     /**
@@ -152,12 +158,19 @@ public class GooSwooperEntity extends Monster {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 12, true, false, null));
     }
 
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !this.isPersistenceRequired();
+    }
+
     public boolean isDiving() {
         return this.entityData.get(DATA_DIVING);
     }
 
     public void setDiving(boolean diving) {
-        this.entityData.set(DATA_DIVING, diving);
+        if (this.entityData.get(DATA_DIVING) != diving) {
+            this.entityData.set(DATA_DIVING, diving);
+        }
     }
 
     public float getDiveWindupProgress() {
@@ -165,16 +178,28 @@ public class GooSwooperEntity extends Monster {
     }
 
     public void setDiveWindupProgress(float progress) {
-        this.entityData.set(DATA_DIVE_WINDUP, Math.clamp(progress, 0.0F, 1.0F));
+        float clamped = Math.clamp(progress, 0.0F, 1.0F);
+        float quantized = clamped == 0.0F ? 0.0F : (clamped >= 0.99F ? 1.0F : Math.round(clamped * 4.0F) * 0.25F);
+        if (Math.abs(this.entityData.get(DATA_DIVE_WINDUP) - quantized) >= 0.01F) {
+            this.entityData.set(DATA_DIVE_WINDUP, quantized);
+        }
     }
 
     public float getStrikeProgress(float partialTick) {
-        int ticks = this.entityData.get(DATA_STRIKE_TICKS);
-        if (ticks <= 0) {
+        if (this.strikeAnimTicks <= 0) {
             return 0.0F;
         }
-        float remaining = Math.max(0.0F, (float) ticks - partialTick);
+        float remaining = Math.max(0.0F, (float) this.strikeAnimTicks - partialTick);
         return Math.clamp(1.0F - (remaining / (float) SWOOP_STRIKE_ANIM_TICKS), 0.0F, 1.0F);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EVENT_SWOOP_STRIKE) {
+            this.strikeAnimTicks = SWOOP_STRIKE_ANIM_TICKS;
+        } else {
+            super.handleEntityEvent(id);
+        }
     }
 
     @Override
@@ -195,13 +220,12 @@ public class GooSwooperEntity extends Monster {
     @Override
     public void aiStep() {
         super.aiStep();
+        if (this.strikeAnimTicks > 0) {
+            this.strikeAnimTicks--;
+        }
         if (!this.level().isClientSide()) {
             this.setNoGravity(true);
-            int strike = this.entityData.get(DATA_STRIKE_TICKS);
-            if (strike > 0) {
-                this.entityData.set(DATA_STRIKE_TICKS, strike - 1);
-            }
-            // Throttled local terrain height query + altitude envelope / void / skybox safety leash
+            // Throttled local terrain height query (never force-loads unloaded chunks!)
             if (Double.isNaN(this.cachedGroundY) || (this.tickCount % 6) == 0) {
                 this.cachedGroundY = sampleGroundY(this.getX(), this.getZ());
             }
@@ -217,13 +241,21 @@ public class GooSwooperEntity extends Monster {
         }
     }
 
+    /**
+     * Chunk-safe heightmap sampler using a reusable {@link BlockPos.MutableBlockPos} and
+     * {@link Level#isLoaded(BlockPos)} guard so cruising swoopers never force-load neighbor chunks.
+     */
     private double sampleGroundY(double x, double z) {
-        int h = this.level().getHeight(
-                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                Mth.floor(x),
-                Mth.floor(z)
-        );
-        return Math.max(this.level().getMinY() + 1, h);
+        Level lvl = this.level();
+        int bx = Mth.floor(x);
+        int bz = Mth.floor(z);
+        int probeY = Math.clamp(Mth.floor(this.getY()), lvl.getMinY() + 1, lvl.getMaxY() - 2);
+        this.groundProbePos.set(bx, probeY, bz);
+        if (!lvl.isLoaded(this.groundProbePos)) {
+            return Double.isNaN(this.cachedGroundY) ? this.getY() - MIN_CRUISE_ALTITUDE : this.cachedGroundY;
+        }
+        int h = lvl.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
+        return Math.max(lvl.getMinY() + 1, h);
     }
 
     private void enforceAltitudeEnvelope() {
@@ -232,17 +264,14 @@ public class GooSwooperEntity extends Monster {
         double groundY = Double.isNaN(this.cachedGroundY) ? sampleGroundY(this.getX(), this.getZ()) : this.cachedGroundY;
         Vec3 vel = this.getDeltaMovement();
 
-        // Immediate void or liquid rescue lift
         if (this.getY() < minY + VOID_FLOOR_MARGIN || this.isInWater()) {
             this.setDeltaMovement(vel.x * 0.85, Math.max(vel.y, 0.34), vel.z * 0.85);
             return;
         }
-        // Hard skybox ceiling guard
         if (this.getY() > maxY - SKYBOX_HEADROOM) {
             this.setDeltaMovement(vel.x * 0.85, Math.min(vel.y, -0.26), vel.z * 0.85);
             return;
         }
-        // Gentle cruise altitude band correction when not actively diving
         if (!isDiving()) {
             double minBand = groundY + MIN_CRUISE_ALTITUDE;
             double maxBand = groundY + MAX_CRUISE_ALTITUDE;
@@ -254,28 +283,43 @@ public class GooSwooperEntity extends Monster {
         }
     }
 
+    private boolean canEmitServerBurst() {
+        if (this.tickCount - this.lastBurstTick < 4) {
+            return false;
+        }
+        this.lastBurstTick = this.tickCount;
+        return true;
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
-        this.entityData.set(DATA_STRIKE_TICKS, SWOOP_STRIKE_ANIM_TICKS);
+        if (serverLevel == null || target == null) {
+            return false;
+        }
+        this.strikeAnimTicks = SWOOP_STRIKE_ANIM_TICKS;
+        serverLevel.broadcastEntityEvent(this, EVENT_SWOOP_STRIKE);
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, HIT_COATING_TICKS, 0);
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIT_SLOWNESS_TICKS, 0), this);
-            for (int i = 0; i < 8; i++) {
-                double ang = (Mth.TWO_PI * i) / 8.0;
-                double ox = Math.cos(ang) * 0.55;
-                double oz = Math.sin(ang) * 0.55;
-                serverLevel.sendParticles(
-                        (i & 1) == 0 ? CYAN_IRIDESCENT_PARTICLE : ROSE_IRIDESCENT_PARTICLE,
-                        living.getX() + ox,
-                        living.getY() + living.getBbHeight() * 0.55,
-                        living.getZ() + oz,
-                        2,
-                        0.10,
-                        0.12,
-                        0.10,
-                        0.06
-                );
+            if (canEmitServerBurst()) {
+                // 8-point radial splash ring (8 particles total <= 12 cap)
+                for (int i = 0; i < 8; i++) {
+                    double ang = (Mth.TWO_PI * i) / 8.0;
+                    double ox = Math.cos(ang) * 0.55;
+                    double oz = Math.sin(ang) * 0.55;
+                    serverLevel.sendParticles(
+                            (i & 1) == 0 ? CYAN_IRIDESCENT_PARTICLE : ROSE_IRIDESCENT_PARTICLE,
+                            living.getX() + ox,
+                            living.getY() + living.getBbHeight() * 0.55,
+                            living.getZ() + oz,
+                            1,
+                            0.10,
+                            0.12,
+                            0.10,
+                            0.06
+                    );
+                }
             }
             this.playSound(ModSoundsV2.TANK_SPLASH_BLACK.get(), 0.72F, 1.32F + this.random.nextFloat() * 0.2F);
         }
@@ -285,52 +329,39 @@ public class GooSwooperEntity extends Monster {
     private void spawnSwooperTrailParticles() {
         float windup = getDiveWindupProgress();
         if (windup > 0.05F) {
-            double ang = this.tickCount * 0.75;
-            double radius = 0.85 * (1.0 - windup * 0.35);
-            this.level().addParticle(
-                    ROSE_IRIDESCENT_PARTICLE,
-                    this.getX() + Math.cos(ang) * radius,
-                    this.getY() + 0.35,
-                    this.getZ() + Math.sin(ang) * radius,
-                    0.0,
-                    0.03,
-                    0.0
-            );
-            this.level().addParticle(
-                    CYAN_IRIDESCENT_PARTICLE,
-                    this.getX() - Math.cos(ang) * radius,
-                    this.getY() + 0.35,
-                    this.getZ() - Math.sin(ang) * radius,
-                    0.0,
-                    0.03,
-                    0.0
-            );
+            if ((this.tickCount & 1) == 0) {
+                double ang = this.tickCount * 0.75;
+                double radius = 0.85 * (1.0 - windup * 0.35);
+                this.level().addParticle(
+                        ROSE_IRIDESCENT_PARTICLE,
+                        this.getX() + Math.cos(ang) * radius,
+                        this.getY() + 0.35,
+                        this.getZ() + Math.sin(ang) * radius,
+                        0.0,
+                        0.03,
+                        0.0
+                );
+                this.level().addParticle(
+                        CYAN_IRIDESCENT_PARTICLE,
+                        this.getX() - Math.cos(ang) * radius,
+                        this.getY() + 0.35,
+                        this.getZ() - Math.sin(ang) * radius,
+                        0.0,
+                        0.03,
+                        0.0
+                );
+            }
             return;
         }
         if (isDiving()) {
-            // Dual wingtip iridescent ribbon trails during dive-bomb swoop
-            float yawRad = this.yBodyRot * Mth.DEG_TO_RAD;
-            double rightX = Mth.cos(yawRad) * 0.90;
-            double rightZ = Mth.sin(yawRad) * 0.90;
-            this.level().addParticle(
-                    CYAN_IRIDESCENT_PARTICLE,
-                    this.getX() + rightX,
-                    this.getY() + 0.35,
-                    this.getZ() + rightZ,
-                    0.0,
-                    0.02,
-                    0.0
-            );
-            this.level().addParticle(
-                    ROSE_IRIDESCENT_PARTICLE,
-                    this.getX() - rightX,
-                    this.getY() + 0.35,
-                    this.getZ() - rightZ,
-                    0.0,
-                    0.02,
-                    0.0
-            );
-        } else if ((this.tickCount % 8) == 0) {
+            if ((this.tickCount & 1) == 0) {
+                float yawRad = this.yBodyRot * Mth.DEG_TO_RAD;
+                double rightX = Mth.cos(yawRad) * 0.90;
+                double rightZ = Mth.sin(yawRad) * 0.90;
+                this.level().addParticle(CYAN_IRIDESCENT_PARTICLE, this.getX() + rightX, this.getY() + 0.35, this.getZ() + rightZ, 0.0, 0.02, 0.0);
+                this.level().addParticle(ROSE_IRIDESCENT_PARTICLE, this.getX() - rightX, this.getY() + 0.35, this.getZ() - rightZ, 0.0, 0.02, 0.0);
+            }
+        } else if ((this.tickCount % 12) == 0) {
             this.level().addParticle(
                     CYAN_IRIDESCENT_PARTICLE,
                     this.getX() + (this.random.nextDouble() - 0.5) * 0.9,
@@ -395,7 +426,7 @@ public class GooSwooperEntity extends Monster {
         private float orbitAngle;
         private float orbitDir = 1.0F;
         private float orbitRadius = 7.5F;
-        private float orbitHeight = 5.5F;
+        private float orbitHeight = 7.5F;
         private int phaseTimer;
 
         private SwooperCircleAndDiveGoal(GooSwooperEntity swooper) {
@@ -464,7 +495,7 @@ public class GooSwooperEntity extends Monster {
                     if (this.phaseTimer <= 0 && this.swooper.getSensing().hasLineOfSight(target)) {
                         this.phase = Phase.WINDUP;
                         this.phaseTimer = DIVE_WINDUP_TICKS;
-                        this.swooper.setDiveWindupProgress(0.1F);
+                        this.swooper.setDiveWindupProgress(0.25F);
                         this.swooper.playSound(
                                 ModSoundsV2.SWOOPER_SWOOP.get(),
                                 1.0F,
@@ -473,7 +504,6 @@ public class GooSwooperEntity extends Monster {
                     }
                 }
                 case WINDUP -> {
-                    // Brief dramatic hover flare telegraph before folding wings into dive
                     float prog = 1.0F - ((float) Math.max(0, this.phaseTimer) / (float) DIVE_WINDUP_TICKS);
                     this.swooper.setDiveWindupProgress(prog);
                     Vec3 v = this.swooper.getDeltaMovement();
@@ -543,7 +573,6 @@ public class GooSwooperEntity extends Monster {
             this.swooper.setDiving(false);
             this.swooper.setDiveWindupProgress(0.0F);
             Vec3 v = this.swooper.getDeltaMovement();
-            // Smooth aerodynamic flare recovery rather than jarring impulse
             this.swooper.setDeltaMovement(v.x * 0.72, Mth.lerp(0.55, Math.max(0.0, v.y), 0.34), v.z * 0.72);
         }
 

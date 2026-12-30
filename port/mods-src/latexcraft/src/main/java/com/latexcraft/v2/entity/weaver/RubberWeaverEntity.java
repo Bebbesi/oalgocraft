@@ -65,6 +65,7 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     public static final int SPIT_COOLDOWN_TICKS = 95;
     public static final int SPIT_CHARGE_TICKS = 14;
     public static final int BITE_ANIM_DURATION_TICKS = 10;
+    public static final int MAX_PARTICLE_BURST = 12;
 
     public static final int BITE_COATING_TICKS = 180;
     public static final int BITE_SLOWNESS_TICKS = 55;
@@ -74,6 +75,8 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     public static final String SOUND_HURT = "weaver_hurt";
     public static final String SOUND_DEATH = "weaver_death";
 
+    private static final byte EVENT_BITE_ATTACK = 4;
+    private static final byte EVENT_SPIT_RECOIL = 61;
     private static final int WEAVER_WEB_GOO_ARGB = 0xFF6A20A8;
     private static final String TAG_SPIT_COOLDOWN = "WeaverSpitCooldown";
 
@@ -86,12 +89,11 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
             SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SPIT_CHARGE_PROGRESS =
             SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Integer> DATA_BITE_TICKS =
-            SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.INT);
-    private static final EntityDataAccessor<Integer> DATA_SPIT_RECOIL_TICKS =
-            SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.INT);
 
     private int spitCooldownTicks;
+    private int biteAnimTicks;
+    private int spitRecoilAnimTicks;
+    private int lastBurstTick = -10;
 
     public RubberWeaverEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -115,7 +117,7 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
             EntitySpawnReason spawnReason,
             BlockPos pos,
             RandomSource random) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
         return checkMobSpawnRules(entityType, level, spawnReason, pos, random);
@@ -126,8 +128,6 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         super.defineSynchedData(builder);
         builder.define(DATA_SPIT_CHARGING, Boolean.FALSE);
         builder.define(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
-        builder.define(DATA_BITE_TICKS, 0);
-        builder.define(DATA_SPIT_RECOIL_TICKS, 0);
     }
 
     @Override
@@ -143,46 +143,76 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 12, true, false, null));
     }
 
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !this.isPersistenceRequired();
+    }
+
     public boolean isSpitCharging() {
         return this.entityData.get(DATA_SPIT_CHARGING);
+    }
+
+    private void setSpitCharging(boolean charging) {
+        if (this.entityData.get(DATA_SPIT_CHARGING) != charging) {
+            this.entityData.set(DATA_SPIT_CHARGING, charging);
+        }
+        if (!charging) {
+            setSpitChargeProgress(0.0F);
+        }
     }
 
     public float getSpitChargeProgress() {
         return Math.clamp(this.entityData.get(DATA_SPIT_CHARGE_PROGRESS), 0.0F, 1.0F);
     }
 
+    private void setSpitChargeProgress(float progress) {
+        float clamped = Math.clamp(progress, 0.0F, 1.0F);
+        float quantized = clamped == 0.0F ? 0.0F : (clamped >= 0.99F ? 1.0F : Math.round(clamped * 4.0F) * 0.25F);
+        if (Math.abs(this.entityData.get(DATA_SPIT_CHARGE_PROGRESS) - quantized) >= 0.01F) {
+            this.entityData.set(DATA_SPIT_CHARGE_PROGRESS, quantized);
+        }
+    }
+
     public float getBiteProgress(float partialTick) {
-        int ticks = this.entityData.get(DATA_BITE_TICKS);
-        if (ticks <= 0) {
+        if (this.biteAnimTicks <= 0) {
             return 0.0F;
         }
-        float remaining = Math.max(0.0F, (float) ticks - partialTick);
+        float remaining = Math.max(0.0F, (float) this.biteAnimTicks - partialTick);
         return Math.clamp(1.0F - (remaining / (float) BITE_ANIM_DURATION_TICKS), 0.0F, 1.0F);
     }
 
     public float getSpitRecoilProgress(float partialTick) {
-        int ticks = this.entityData.get(DATA_SPIT_RECOIL_TICKS);
-        if (ticks <= 0) {
+        if (this.spitRecoilAnimTicks <= 0) {
             return 0.0F;
         }
-        float remaining = Math.max(0.0F, (float) ticks - partialTick);
+        float remaining = Math.max(0.0F, (float) this.spitRecoilAnimTicks - partialTick);
         return Math.clamp(1.0F - (remaining / 10.0F), 0.0F, 1.0F);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EVENT_BITE_ATTACK) {
+            this.biteAnimTicks = BITE_ANIM_DURATION_TICKS;
+        } else if (id == EVENT_SPIT_RECOIL) {
+            this.biteAnimTicks = BITE_ANIM_DURATION_TICKS;
+            this.spitRecoilAnimTicks = 10;
+        } else {
+            super.handleEntityEvent(id);
+        }
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
+        if (this.biteAnimTicks > 0) {
+            this.biteAnimTicks--;
+        }
+        if (this.spitRecoilAnimTicks > 0) {
+            this.spitRecoilAnimTicks--;
+        }
         if (!this.level().isClientSide()) {
             if (this.spitCooldownTicks > 0) {
                 this.spitCooldownTicks--;
-            }
-            int bite = this.entityData.get(DATA_BITE_TICKS);
-            if (bite > 0) {
-                this.entityData.set(DATA_BITE_TICKS, bite - 1);
-            }
-            int recoil = this.entityData.get(DATA_SPIT_RECOIL_TICKS);
-            if (recoil > 0) {
-                this.entityData.set(DATA_SPIT_RECOIL_TICKS, recoil - 1);
             }
         } else {
             spawnWeaverParticles();
@@ -192,35 +222,37 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     private void spawnWeaverParticles() {
         boolean charging = isSpitCharging();
         if (charging) {
-            float prog = getSpitChargeProgress();
-            float yawRad = this.yHeadRot * Mth.DEG_TO_RAD;
-            double fx = -Mth.sin(yawRad) * 0.55;
-            double fz = Mth.cos(yawRad) * 0.55;
-            double ang = this.tickCount * 0.65;
-            double rad = 0.42 * (1.0 - prog * 0.5);
-            this.level().addParticle(
-                    VIOLET_WEB_PARTICLE,
-                    this.getX() + fx + Math.cos(ang) * rad,
-                    this.getEyeY() + 0.05 + Math.sin(ang) * 0.14,
-                    this.getZ() + fz + Math.sin(ang) * rad,
-                    0.0,
-                    0.015,
-                    0.0
-            );
             if ((this.tickCount & 1) == 0) {
+                float prog = getSpitChargeProgress();
+                float yawRad = this.yHeadRot * Mth.DEG_TO_RAD;
+                double fx = -Mth.sin(yawRad) * 0.55;
+                double fz = Mth.cos(yawRad) * 0.55;
+                double ang = this.tickCount * 0.65;
+                double rad = 0.42 * (1.0 - prog * 0.5);
                 this.level().addParticle(
-                        CYAN_VENOM_PARTICLE,
-                        this.getX() + fx,
-                        this.getEyeY() + 0.02,
-                        this.getZ() + fz,
+                        VIOLET_WEB_PARTICLE,
+                        this.getX() + fx + Math.cos(ang) * rad,
+                        this.getEyeY() + 0.05 + Math.sin(ang) * 0.14,
+                        this.getZ() + fz + Math.sin(ang) * rad,
                         0.0,
-                        0.02,
+                        0.015,
                         0.0
                 );
+                if ((this.tickCount & 3) == 0) {
+                    this.level().addParticle(
+                            CYAN_VENOM_PARTICLE,
+                            this.getX() + fx,
+                            this.getEyeY() + 0.02,
+                            this.getZ() + fz,
+                            0.0,
+                            0.02,
+                            0.0
+                    );
+                }
             }
             return;
         }
-        if ((this.tickCount % 12) == 0) {
+        if ((this.tickCount % 14) == 0) {
             double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.9;
             double py = this.getY() + 0.45 + this.random.nextDouble() * 0.35;
             double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 0.9;
@@ -228,46 +260,31 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         }
     }
 
+    private boolean canEmitServerBurst() {
+        if (this.tickCount - this.lastBurstTick < 4) {
+            return false;
+        }
+        this.lastBurstTick = this.tickCount;
+        return true;
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
-        this.entityData.set(DATA_BITE_TICKS, BITE_ANIM_DURATION_TICKS);
+        if (serverLevel == null || target == null) {
+            return false;
+        }
+        this.biteAnimTicks = BITE_ANIM_DURATION_TICKS;
+        serverLevel.broadcastEntityEvent(this, EVENT_BITE_ATTACK);
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, BITE_COATING_TICKS, 0);
             living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BITE_SLOWNESS_TICKS, 0), this);
-            serverLevel.sendParticles(
-                    VIOLET_WEB_PARTICLE,
-                    living.getX(),
-                    living.getY() + living.getBbHeight() * 0.5,
-                    living.getZ(),
-                    14,
-                    0.40,
-                    0.30,
-                    0.40,
-                    0.08
-            );
-            serverLevel.sendParticles(
-                    CYAN_VENOM_PARTICLE,
-                    living.getX(),
-                    living.getY() + living.getBbHeight() * 0.55,
-                    living.getZ(),
-                    6,
-                    0.28,
-                    0.22,
-                    0.28,
-                    0.05
-            );
-            serverLevel.sendParticles(
-                    ParticleTypes.ITEM_SLIME,
-                    living.getX(),
-                    living.getY() + living.getBbHeight() * 0.4,
-                    living.getZ(),
-                    6,
-                    0.32,
-                    0.20,
-                    0.32,
-                    0.06
-            );
+            if (canEmitServerBurst()) {
+                // Capped <= 12 particles per burst
+                serverLevel.sendParticles(VIOLET_WEB_PARTICLE, living.getX(), living.getY() + living.getBbHeight() * 0.5, living.getZ(), 6, 0.38, 0.28, 0.38, 0.08);
+                serverLevel.sendParticles(CYAN_VENOM_PARTICLE, living.getX(), living.getY() + living.getBbHeight() * 0.55, living.getZ(), 3, 0.26, 0.20, 0.26, 0.05);
+                serverLevel.sendParticles(ParticleTypes.ITEM_SLIME, living.getX(), living.getY() + living.getBbHeight() * 0.4, living.getZ(), 3, 0.30, 0.20, 0.30, 0.06);
+            }
             this.playSound(ModSounds.GOO_SQUELCH.get(), 0.80F, 0.82F + this.random.nextFloat() * 0.2F);
         }
         return hurt;
@@ -275,11 +292,12 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
 
     @Override
     public void performRangedAttack(LivingEntity target, float velocity) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
+        if (target == null || !(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-        this.entityData.set(DATA_BITE_TICKS, BITE_ANIM_DURATION_TICKS);
-        this.entityData.set(DATA_SPIT_RECOIL_TICKS, 10);
+        this.biteAnimTicks = BITE_ANIM_DURATION_TICKS;
+        this.spitRecoilAnimTicks = 10;
+        serverLevel.broadcastEntityEvent(this, EVENT_SPIT_RECOIL);
 
         ItemStack ammo = BuiltInRegistries.ITEM
                 .getOptional(ModIds.id(ModIds.LATEX_GOO_BALL))
@@ -300,8 +318,11 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         glob.shoot(dx, dy + horizDist * 0.14, dz, speed, 2.6F);
         serverLevel.addFreshEntity(glob);
 
-        serverLevel.sendParticles(VIOLET_WEB_PARTICLE, this.getX(), this.getEyeY(), this.getZ(), 12, 0.30, 0.22, 0.30, 0.07);
-        serverLevel.sendParticles(CYAN_VENOM_PARTICLE, this.getX(), this.getEyeY(), this.getZ(), 6, 0.24, 0.18, 0.24, 0.05);
+        if (canEmitServerBurst()) {
+            // Capped <= 10 particles per burst
+            serverLevel.sendParticles(VIOLET_WEB_PARTICLE, this.getX(), this.getEyeY(), this.getZ(), 6, 0.28, 0.20, 0.28, 0.07);
+            serverLevel.sendParticles(CYAN_VENOM_PARTICLE, this.getX(), this.getEyeY(), this.getZ(), 4, 0.22, 0.16, 0.22, 0.05);
+        }
         this.playSound(ModSoundsV2.WEAVER_SPIT.get(), 0.90F, 0.88F + this.random.nextFloat() * 0.18F);
     }
 
@@ -314,7 +335,7 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.spitCooldownTicks = Math.max(0, input.getIntOr(TAG_SPIT_COOLDOWN, 0));
+        this.spitCooldownTicks = Math.clamp(input.getIntOr(TAG_SPIT_COOLDOWN, 0), 0, SPIT_COOLDOWN_TICKS * 2);
     }
 
     @Override
@@ -372,7 +393,6 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
                 return false;
             }
             double distSq = this.weaver.distanceToSqr(target);
-            // Clean melee fallback if target rushes inside close biting distance
             if (distSq < MELEE_FALLBACK_RANGE * MELEE_FALLBACK_RANGE) {
                 return false;
             }
@@ -383,36 +403,34 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         @Override
         public void start() {
             this.chargeTicks = SPIT_CHARGE_TICKS;
-            this.weaver.entityData.set(DATA_SPIT_CHARGING, Boolean.TRUE);
-            this.weaver.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.05F);
+            this.weaver.setSpitCharging(true);
+            this.weaver.setSpitChargeProgress(0.25F);
             this.weaver.playSound(ModSoundsV2.VACBED_HISS.get(), 0.36F, 1.48F);
         }
 
         @Override
         public void stop() {
             this.chargeTicks = 0;
-            this.weaver.entityData.set(DATA_SPIT_CHARGING, Boolean.FALSE);
-            this.weaver.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
+            this.weaver.setSpitCharging(false);
         }
 
         @Override
         public void tick() {
             LivingEntity target = this.weaver.getTarget();
-            if (target == null) {
+            if (target == null || !target.isAlive()) {
                 this.chargeTicks = 0;
                 return;
             }
             this.weaver.getLookControl().setLookAt(target, 32.0F, 32.0F);
             this.chargeTicks--;
             float progress = 1.0F - ((float) Math.max(0, this.chargeTicks) / (float) SPIT_CHARGE_TICKS);
-            this.weaver.entityData.set(DATA_SPIT_CHARGE_PROGRESS, Math.clamp(progress, 0.0F, 1.0F));
+            this.weaver.setSpitChargeProgress(progress);
             if (this.chargeTicks <= 0) {
                 double dist = Math.sqrt(this.weaver.distanceToSqr(target));
                 float velocity = (float) Math.clamp(dist / SPIT_MAX_RANGE, 0.25, 1.0);
                 this.weaver.performRangedAttack(target, velocity);
                 this.weaver.spitCooldownTicks = SPIT_COOLDOWN_TICKS;
-                this.weaver.entityData.set(DATA_SPIT_CHARGING, Boolean.FALSE);
-                this.weaver.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
+                this.weaver.setSpitCharging(false);
             }
         }
     }

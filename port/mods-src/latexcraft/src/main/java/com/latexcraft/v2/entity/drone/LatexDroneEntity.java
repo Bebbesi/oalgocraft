@@ -77,10 +77,15 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
     public static final int SPIT_COOLDOWN_TICKS = 90;
     public static final int SPIT_CHARGE_TICKS = 12;
     public static final int ATTACK_ANIM_DURATION_TICKS = 10;
+    public static final int MAX_PARTICLE_BURST = 12;
 
-    private static final int VISOR_PATROL_CYAN_RGB = 0x22E5FF;
-    private static final int VISOR_ALERT_CRIMSON_RGB = 0xFF2244;
+    private static final byte EVENT_ATTACK_LUNGE = 4;
     private static final String TAG_SPIT_COOLDOWN = "SpitCooldown";
+
+    // Pre-allocated particle options (zero per-tick heap allocations across 50+ drones)
+    private static final DustParticleOptions VISOR_PATROL_DUST = new DustParticleOptions(0x22E5FF, 0.45F);
+    private static final DustParticleOptions VISOR_ALERT_DUST = new DustParticleOptions(0xFF2244, 0.45F);
+    private static final DustParticleOptions VISOR_CHARGE_DUST = new DustParticleOptions(0xFF2244, 0.76F);
 
     private static final EntityDataAccessor<Boolean> DATA_SCANNER_ALERT =
             SynchedEntityData.defineId(LatexDroneEntity.class, EntityDataSerializers.BOOLEAN);
@@ -88,10 +93,10 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
             SynchedEntityData.defineId(LatexDroneEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SPIT_CHARGE_PROGRESS =
             SynchedEntityData.defineId(LatexDroneEntity.class, EntityDataSerializers.FLOAT);
-    private static final EntityDataAccessor<Integer> DATA_ATTACK_ANIM_TICKS =
-            SynchedEntityData.defineId(LatexDroneEntity.class, EntityDataSerializers.INT);
 
     private int spitCooldownTicks;
+    private int attackAnimTicks;
+    private int lastBurstTick = -10;
 
     public LatexDroneEntity(EntityType<? extends LatexDroneEntity> entityType, Level level) {
         super(entityType, level);
@@ -117,7 +122,7 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
             EntitySpawnReason spawnReason,
             BlockPos pos,
             RandomSource random) {
-        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
         return checkMobSpawnRules(entityType, level, spawnReason, pos, random);
@@ -129,7 +134,6 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         builder.define(DATA_SCANNER_ALERT, Boolean.FALSE);
         builder.define(DATA_SPIT_CHARGING, Boolean.FALSE);
         builder.define(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
-        builder.define(DATA_ATTACK_ANIM_TICKS, 0);
     }
 
     @Override
@@ -146,6 +150,11 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, 20, true, false, null));
     }
 
+    @Override
+    public boolean removeWhenFarAway(double distanceToClosestPlayer) {
+        return !this.isPersistenceRequired();
+    }
+
     public boolean isScannerAlert() {
         return this.entityData.get(DATA_SCANNER_ALERT);
     }
@@ -154,32 +163,60 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         return this.entityData.get(DATA_SPIT_CHARGING);
     }
 
+    private void setSpitCharging(boolean charging) {
+        if (this.entityData.get(DATA_SPIT_CHARGING) != charging) {
+            this.entityData.set(DATA_SPIT_CHARGING, charging);
+        }
+        if (!charging) {
+            setSpitChargeProgress(0.0F);
+        }
+    }
+
     public float getSpitChargeProgress() {
         return Math.clamp(this.entityData.get(DATA_SPIT_CHARGE_PROGRESS), 0.0F, 1.0F);
     }
 
+    private void setSpitChargeProgress(float progress) {
+        float clamped = Math.clamp(progress, 0.0F, 1.0F);
+        float quantized = clamped == 0.0F ? 0.0F : (clamped >= 0.99F ? 1.0F : Math.round(clamped * 4.0F) * 0.25F);
+        if (Math.abs(this.entityData.get(DATA_SPIT_CHARGE_PROGRESS) - quantized) >= 0.01F) {
+            this.entityData.set(DATA_SPIT_CHARGE_PROGRESS, quantized);
+        }
+    }
+
     public int getAttackAnimTicks() {
-        return this.entityData.get(DATA_ATTACK_ANIM_TICKS);
+        return this.attackAnimTicks;
     }
 
     /** Normalized attack-lunge progress in {@code [0, 1]} for client model rendering. */
     public float getAttackAnimProgress(float partialTick) {
-        int ticks = getAttackAnimTicks();
-        if (ticks <= 0) {
+        if (this.attackAnimTicks <= 0) {
             return 0.0f;
         }
-        float remaining = Math.max(0.0f, ticks - partialTick);
+        float remaining = Math.max(0.0f, this.attackAnimTicks - partialTick);
         return Math.clamp(1.0f - (remaining / (float) ATTACK_ANIM_DURATION_TICKS), 0.0f, 1.0f);
     }
 
-    private void startAttackAnimation() {
-        this.entityData.set(DATA_ATTACK_ANIM_TICKS, ATTACK_ANIM_DURATION_TICKS);
+    private void startAttackAnimation(ServerLevel serverLevel) {
+        this.attackAnimTicks = ATTACK_ANIM_DURATION_TICKS;
+        serverLevel.broadcastEntityEvent(this, EVENT_ATTACK_LUNGE);
+    }
+
+    @Override
+    public void handleEntityEvent(byte id) {
+        if (id == EVENT_ATTACK_LUNGE) {
+            this.attackAnimTicks = ATTACK_ANIM_DURATION_TICKS;
+        } else {
+            super.handleEntityEvent(id);
+        }
     }
 
     @Override
     public void aiStep() {
         super.aiStep();
-
+        if (this.attackAnimTicks > 0) {
+            this.attackAnimTicks--;
+        }
         if (!this.level().isClientSide()) {
             if ((this.tickCount & 3) == 0) {
                 LivingEntity target = this.getTarget();
@@ -187,10 +224,6 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
                 if (this.entityData.get(DATA_SCANNER_ALERT) != alert) {
                     this.entityData.set(DATA_SCANNER_ALERT, alert);
                 }
-            }
-            int anim = this.entityData.get(DATA_ATTACK_ANIM_TICKS);
-            if (anim > 0) {
-                this.entityData.set(DATA_ATTACK_ANIM_TICKS, anim - 1);
             }
             if (this.spitCooldownTicks > 0) {
                 this.spitCooldownTicks--;
@@ -203,7 +236,7 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
     private void spawnVisorScannerParticles() {
         boolean alert = isScannerAlert();
         boolean charging = isSpitCharging();
-        int interval = charging ? 2 : (alert ? 4 : 9);
+        int interval = charging ? 3 : (alert ? 5 : 12);
         if ((this.tickCount % interval) != 0) {
             return;
         }
@@ -215,11 +248,10 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         double py = this.getEyeY() + 0.02;
         double pz = this.getZ() + forwardZ * 0.32 - forwardX * sideSweep;
 
-        int color = (alert || charging) ? VISOR_ALERT_CRIMSON_RGB : VISOR_PATROL_CYAN_RGB;
-        float scale = charging ? 0.76f : 0.45f;
-        this.level().addParticle(new DustParticleOptions(color, scale), px, py, pz, 0.0, 0.01, 0.0);
+        DustParticleOptions dust = charging ? VISOR_CHARGE_DUST : (alert ? VISOR_ALERT_DUST : VISOR_PATROL_DUST);
+        this.level().addParticle(dust, px, py, pz, 0.0, 0.01, 0.0);
 
-        if (charging && (this.tickCount % 3) == 0) {
+        if (charging && (this.tickCount % 6) == 0) {
             this.level().addParticle(
                     ParticleTypes.ELECTRIC_SPARK,
                     px,
@@ -232,25 +264,38 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         }
     }
 
+    private boolean canEmitServerBurst() {
+        if (this.tickCount - this.lastBurstTick < 4) {
+            return false;
+        }
+        this.lastBurstTick = this.tickCount;
+        return true;
+    }
+
     @Override
     public boolean doHurtTarget(ServerLevel level, Entity target) {
-        startAttackAnimation();
+        if (level == null || target == null) {
+            return false;
+        }
+        startAttackAnimation(level);
         boolean hit = super.doHurtTarget(level, target);
         if (hit && target instanceof LivingEntity living) {
             if (!ModEffectsV2.isRubberBound(living)) {
                 ModEffectsV2.applyRubberBound(living, HIT_RUBBER_BOUND_TICKS, 0, living.position());
                 this.playSound(ModSounds.BATON_SHOCK.get(), 0.75f, 1.15f);
-                level.sendParticles(
-                        ParticleTypes.ELECTRIC_SPARK,
-                        living.getX(),
-                        living.getY() + living.getBbHeight() * 0.55,
-                        living.getZ(),
-                        10,
-                        0.32,
-                        0.30,
-                        0.32,
-                        0.08
-                );
+                if (canEmitServerBurst()) {
+                    level.sendParticles(
+                            ParticleTypes.ELECTRIC_SPARK,
+                            living.getX(),
+                            living.getY() + living.getBbHeight() * 0.55,
+                            living.getZ(),
+                            8,
+                            0.32,
+                            0.30,
+                            0.32,
+                            0.08
+                    );
+                }
             } else {
                 ModEffectsV2.applyBlackGooCoating(living, HIT_GOO_COATED_TICKS, 0);
                 this.playSound(ModSounds.GOO_SQUELCH.get(), 0.70f, 0.95f);
@@ -262,10 +307,10 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
 
     @Override
     public void performRangedAttack(LivingEntity target, float velocity) {
-        if (!(this.level() instanceof ServerLevel serverLevel)) {
+        if (target == null || !(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
-        startAttackAnimation();
+        startAttackAnimation(serverLevel);
         ItemStack ammo = BuiltInRegistries.ITEM
                 .getOptional(ModIds.id(ModIds.LATEX_GOO_BALL))
                 .map(ItemStack::new)
@@ -285,17 +330,19 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         spit.shoot(dx, dy + horizDist * 0.12, dz, speed, 3.0f);
         serverLevel.addFreshEntity(spit);
 
-        serverLevel.sendParticles(
-                ParticleTypes.ELECTRIC_SPARK,
-                this.getX(),
-                this.getEyeY() - 0.12,
-                this.getZ(),
-                8,
-                0.22,
-                0.18,
-                0.22,
-                0.06
-        );
+        if (canEmitServerBurst()) {
+            serverLevel.sendParticles(
+                    ParticleTypes.ELECTRIC_SPARK,
+                    this.getX(),
+                    this.getEyeY() - 0.12,
+                    this.getZ(),
+                    6,
+                    0.22,
+                    0.18,
+                    0.22,
+                    0.06
+            );
+        }
         this.playSound(ModSoundsV2.ROPE_LAUNCH.get(), 0.85f, 1.25f);
         this.playSound(ModSounds.GOO_SQUELCH.get(), 0.75f, 0.9f);
     }
@@ -303,7 +350,7 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
     @Override
     protected void dropCustomDeathLoot(ServerLevel level, DamageSource damageSource, boolean recentlyHit) {
         super.dropCustomDeathLoot(level, damageSource, recentlyHit);
-        if (!recentlyHit) {
+        if (!recentlyHit || level == null) {
             return;
         }
         if (this.random.nextFloat() < 0.60f) {
@@ -324,7 +371,7 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
     @Override
     protected void readAdditionalSaveData(ValueInput input) {
         super.readAdditionalSaveData(input);
-        this.spitCooldownTicks = Math.max(0, input.getIntOr(TAG_SPIT_COOLDOWN, 0));
+        this.spitCooldownTicks = Math.clamp(input.getIntOr(TAG_SPIT_COOLDOWN, 0), 0, SPIT_COOLDOWN_TICKS * 2);
     }
 
     @Override
@@ -403,36 +450,34 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         @Override
         public void start() {
             this.chargeTicks = SPIT_CHARGE_TICKS;
-            this.drone.entityData.set(DATA_SPIT_CHARGING, Boolean.TRUE);
-            this.drone.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.08F);
+            this.drone.setSpitCharging(true);
+            this.drone.setSpitChargeProgress(0.25F);
             this.drone.playSound(ModSoundsV2.CROSS_LATCH.get(), 0.60f, 1.38f);
         }
 
         @Override
         public void stop() {
             this.chargeTicks = 0;
-            this.drone.entityData.set(DATA_SPIT_CHARGING, Boolean.FALSE);
-            this.drone.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
+            this.drone.setSpitCharging(false);
         }
 
         @Override
         public void tick() {
             LivingEntity target = this.drone.getTarget();
-            if (target == null) {
+            if (target == null || !target.isAlive()) {
                 this.chargeTicks = 0;
                 return;
             }
             this.drone.getLookControl().setLookAt(target, 30.0f, 30.0f);
             this.chargeTicks--;
             float progress = 1.0F - ((float) Math.max(0, this.chargeTicks) / (float) SPIT_CHARGE_TICKS);
-            this.drone.entityData.set(DATA_SPIT_CHARGE_PROGRESS, Math.clamp(progress, 0.0F, 1.0F));
+            this.drone.setSpitChargeProgress(progress);
             if (this.chargeTicks <= 0) {
                 double dist = Math.sqrt(this.drone.distanceToSqr(target));
                 float velocityFactor = (float) Math.clamp(dist / SPIT_MAX_RANGE, 0.2, 1.0);
                 this.drone.performRangedAttack(target, velocityFactor);
                 this.drone.spitCooldownTicks = SPIT_COOLDOWN_TICKS;
-                this.drone.entityData.set(DATA_SPIT_CHARGING, Boolean.FALSE);
-                this.drone.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
+                this.drone.setSpitCharging(false);
             }
         }
     }

@@ -651,6 +651,91 @@ class MobPackAAnimationsTest {
     }
 
     // -------------------------------------------------------------------------
+    // 9. Wave 4: Multiplayer Bandwidth, Despawn Hygiene, Particle Caps & Chunk Safety
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackAEntitiesGuardSynchedEntityDataWritesAndImplementDespawnAndParticleCaps()
+            throws IOException {
+        Pattern sendParticlesCount = Pattern.compile(
+                "sendParticles\\([^;]*?,\\s*(\\d+)\\s*,\\s*[0-9.]+\\s*,\\s*[0-9.]+\\s*,\\s*[0-9.]+\\s*,\\s*[0-9.]+\\s*\\)"
+        );
+
+        for (String relPath : PACK_A_ENTITY_SOURCES) {
+            Path srcPath = projectRoot.resolve(relPath);
+            List<String> lines = Files.readAllLines(srcPath, StandardCharsets.UTF_8);
+            String fullSrc = String.join("\n", lines);
+
+            // 1. Every entityData.set(...) must be directly guarded by an entityData.get(...) check
+            int setCount = 0;
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                if (line.contains("entityData.set(")) {
+                    setCount++;
+                    String prev1 = i >= 1 ? lines.get(i - 1) : "";
+                    String prev2 = i >= 2 ? lines.get(i - 2) : "";
+                    boolean guarded = prev1.contains("entityData.get(") || prev2.contains("entityData.get(");
+                    assertTrue(guarded,
+                            "Unguarded entityData.set() at " + relPath + ":" + (i + 1)
+                                    + " — must compare against entityData.get() first to avoid redundant sync packets");
+                }
+            }
+            assertTrue(setCount >= 1, "Expected at least one guarded entityData.set() in " + relPath);
+
+            // 2. Despawn hygiene respecting isPersistenceRequired()
+            assertTrue(fullSrc.contains("public boolean removeWhenFarAway(double"),
+                    "Missing explicit removeWhenFarAway override in " + relPath);
+            assertTrue(fullSrc.contains("!this.isPersistenceRequired()"),
+                    "removeWhenFarAway must respect isPersistenceRequired() in " + relPath);
+
+            // 3. Zero unbounded static/instance Map caches
+            assertFalse(fullSrc.contains("HashMap<") || fullSrc.contains("ConcurrentHashMap<"),
+                    "Unbounded map cache found in " + relPath);
+
+            // 4. Server particle burst rate-limiter and per-call count cap <= 12
+            assertTrue(fullSrc.contains("canEmitServerBurst()"),
+                    "Missing server particle burst cooldown guard in " + relPath);
+            Matcher pm = sendParticlesCount.matcher(fullSrc);
+            while (pm.find()) {
+                int count = Integer.parseInt(pm.group(1));
+                assertTrue(count <= 12,
+                        "Server sendParticles count " + count + " exceeds 12-particle cap in " + relPath);
+            }
+        }
+
+        // Verify LatexDroneEntity uses pre-allocated DustParticleOptions (zero per-tick allocations)
+        String droneSrc = Files.readString(
+                projectRoot.resolve("src/main/java/com/latexcraft/v2/entity/drone/LatexDroneEntity.java"),
+                StandardCharsets.UTF_8
+        );
+        int spawnVisorIdx = droneSrc.indexOf("private void spawnVisorScannerParticles()");
+        int nextMethodIdx = droneSrc.indexOf("private boolean canEmitServerBurst()", spawnVisorIdx);
+        assertTrue(spawnVisorIdx > 0 && nextMethodIdx > spawnVisorIdx);
+        String visorBody = droneSrc.substring(spawnVisorIdx, nextMethodIdx);
+        assertFalse(visorBody.contains("new DustParticleOptions("),
+                "LatexDroneEntity.spawnVisorScannerParticles must reuse static DustParticleOptions");
+    }
+
+    @Test
+    void gooSwooperAltitudeSamplingGuardsUnloadedChunksAndAvoidsBlockPosAlloc() throws IOException {
+        String swooperSrc = Files.readString(
+                projectRoot.resolve("src/main/java/com/latexcraft/v2/entity/swooper/GooSwooperEntity.java"),
+                StandardCharsets.UTF_8
+        );
+        assertTrue(swooperSrc.contains("BlockPos.MutableBlockPos"),
+                "GooSwooperEntity should reuse BlockPos.MutableBlockPos for ground height probes");
+        assertTrue(swooperSrc.contains("isLoaded(this.groundProbePos)"),
+                "GooSwooperEntity.sampleGroundY must guard level.getHeight() with level.isLoaded(...)");
+        assertTrue(swooperSrc.contains("hasChunkAt(pos)"),
+                "GooSwooperEntity.checkSwooperSpawnRules must check hasChunkAt(pos)");
+
+        int isLoadedIdx = swooperSrc.indexOf("isLoaded(this.groundProbePos)");
+        int getHeightIdx = swooperSrc.indexOf("getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES");
+        assertTrue(isLoadedIdx > 0 && getHeightIdx > isLoadedIdx,
+                "level.isLoaded(...) guard must precede level.getHeight(...) in GooSwooperEntity");
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 
