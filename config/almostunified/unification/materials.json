@@ -28,7 +28,8 @@
     "spelunkery",
     "expandeddelight",
     "creatingspace",
-    "createatomic"
+    "createatomic",
+    "quark"
   ],
   "priority_overrides": {
     "c:dusts/aluminum": "immersiveengineering",
@@ -146,15 +147,7 @@
     "c:storage_blocks/tin": "bronze",
     "c:storage_blocks/uranium": "mekanism"
   },
-  "stone_variants": [
-    "stone",
-    "andesite",
-    "deepslate",
-    "diorite",
-    "granite",
-    "netherrack",
-    "end_stone"
-  ],
+  "stone_variants": [],
   "tags": [
     "c:ingots/{metal}",
     "c:nuggets/{metal}",
@@ -164,15 +157,12 @@
     "c:dusts/{metal}",
     "c:plates/{metal}",
     "c:rods/{metal}",
-    "c:gears/{metal}"
+    "c:gears/iron"
   ],
   "ignored_tags": [],
   "ignored_items": [
     "spelunkery:raw_magnetite",
     "spelunkery:raw_magnetite_block",
-    "createbigcannons:steel_scrap",
-    "createbigcannons:bronze_scrap",
-    "tfmg:rebar",
     "magistuarmory:steel_plate",
     "oritech:biosteel_ingot",
     "cluttered:chiseled_gold_block",
@@ -187,6 +177,6 @@
   ],
   "ignored_recipe_ids": [],
   "recipe_viewer_hiding": true,
-  "loot_unification": true,
+  "loot_unification": false,
   "ignored_loot_tables": []
 }
