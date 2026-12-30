@@ -1,0 +1,32 @@
+{
+  "en_us": {
+    "item.latexcraft.abyssal_tide_amulet": "Abyssal Tide Amulet",
+    "item.latexcraft.broodmother_chitin_sigil": "Broodmother Chitin Sigil",
+    "item.latexcraft.architect_kinetic_capacitor": "Architect Kinetic Capacitor",
+    "item.latexcraft.seraph_radiant_signet": "Seraph Radiant Signet",
+    "tooltip.latexcraft.abyssal_tide_amulet.lore": "Forged from the Abyssal Tentacle Sovereign's crown and pearlescent ocean shells.",
+    "tooltip.latexcraft.abyssal_tide_amulet.effect": "Passive: Grants Water Breathing & Dolphin's Grace while in water or liquid latex.",
+    "tooltip.latexcraft.broodmother_chitin_sigil.lore": "Carved from the Cavern Brood Mother's crystal heart and obsidian amethyst chitin.",
+    "tooltip.latexcraft.broodmother_chitin_sigil.effect": "Passive: Grants Night Vision below Y=56 and full immunity to Poison & Slowness.",
+    "tooltip.latexcraft.architect_kinetic_capacitor.lore": "Distilled from the Chrome Architect Warden's prime containment core and neon coils.",
+    "tooltip.latexcraft.architect_kinetic_capacitor.effect": "Passive: Grants Speed I and reduces fall damage by 50%% (+2 safe fall blocks).",
+    "tooltip.latexcraft.seraph_radiant_signet.lore": "Bound from the Crimson Seraph Hydra's radiant halo and rose-crystal gold.",
+    "tooltip.latexcraft.seraph_radiant_signet.effect": "Passive: Grants Fire Resistance and Regeneration I while below 50%% HP.",
+    "tooltip.latexcraft.boss_charm.carry_hint": "Active passively in your inventory, hotbar, or Curios Charm slot."
+  },
+  "it_it": {
+    "item.latexcraft.abyssal_tide_amulet": "Amuleto della Marea Abissale",
+    "item.latexcraft.broodmother_chitin_sigil": "Sigillo di Chitina della Covata",
+    "item.latexcraft.architect_kinetic_capacitor": "Condensatore Cinetico dell'Architetto",
+    "item.latexcraft.seraph_radiant_signet": "Sigillo Radiante del Serafino",
+    "tooltip.latexcraft.abyssal_tide_amulet.lore": "Forgiato dalla corona del Sovrano Tentacolare Abissale e da gusci perlacei degli abissi.",
+    "tooltip.latexcraft.abyssal_tide_amulet.effect": "Passivo: conferisce Respirazione Acquatica e Grazia del Delfino in acqua o lattice liquido.",
+    "tooltip.latexcraft.broodmother_chitin_sigil.lore": "Intagliato dal cuore di cristallo della Madre della Covata e da chitina d'ossidiana e ametista.",
+    "tooltip.latexcraft.broodmother_chitin_sigil.effect": "Passivo: conferisce Visione Notturna sotto Y=56 e immunità completa a Veleno e Lentezza.",
+    "tooltip.latexcraft.architect_kinetic_capacitor.lore": "Distillato dal nucleo primario del Guardiano Architetto Cromato e da bobine al neon.",
+    "tooltip.latexcraft.architect_kinetic_capacitor.effect": "Passivo: conferisce Velocità I e riduce del 50%% i danni da caduta (+2 blocchi sicuri).",
+    "tooltip.latexcraft.seraph_radiant_signet.lore": "Temprato dall'aureola radiosa dell'Idra Serafino Cremisi e da oro cristallino rosa.",
+    "tooltip.latexcraft.seraph_radiant_signet.effect": "Passivo: conferisce Resistenza al Fuoco e Rigenerazione I quando sei sotto il 50%% di vita.",
+    "tooltip.latexcraft.boss_charm.carry_hint": "Attivo passivamente nell'inventario, nella barra rapida o nello slot Amuleto di Curios."
+  }
+}

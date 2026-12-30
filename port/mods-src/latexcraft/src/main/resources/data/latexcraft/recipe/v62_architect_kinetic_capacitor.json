@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "RNR",
+    "MCM",
+    "RNR"
+  ],
+  "key": {
+    "R": "latexcraft:rubber_steel_ingot",
+    "N": "latexcraft:cyan_neon_tube",
+    "M": "latexcraft:chrome_mineral_cluster",
+    "C": "latexcraft:architect_prime_core"
+  },
+  "result": {
+    "id": "latexcraft:architect_kinetic_capacitor",
+    "count": 1
+  }
+}

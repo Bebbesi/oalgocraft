@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "ARA",
+    "CHC",
+    " G "
+  ],
+  "key": {
+    "A": "latexcraft:obsidian_latex_crystal",
+    "R": "latexcraft:rubber_steel_ingot",
+    "C": "latexcraft:amethyst_latex_geode_core",
+    "H": "latexcraft:broodmother_crystal_heart",
+    "G": "latexcraft:luminous_goo_bell"
+  },
+  "result": {
+    "id": "latexcraft:broodmother_chitin_sigil",
+    "count": 1
+  }
+}
