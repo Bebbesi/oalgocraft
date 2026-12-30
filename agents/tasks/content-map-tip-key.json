@@ -1,0 +1,11 @@
+{
+  "id": "content-map-tip-key",
+  "block": "content",
+  "priority": 2,
+  "status": "todo",
+  "title": "Correct the waypoint key in the map tip",
+  "description": "kubejs/assets/oalgocraft_tips/tips/map_keys.json says that B adds a waypoint. B opens the backpack; the waypoint key is Alt+N. M for the world map is right again.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
