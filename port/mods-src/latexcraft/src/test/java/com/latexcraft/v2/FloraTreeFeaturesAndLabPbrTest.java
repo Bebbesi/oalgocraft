@@ -351,6 +351,52 @@ class FloraTreeFeaturesAndLabPbrTest {
     }
 
     @Test
+    void allFloraNonFullBlocksDisableOcclusionAndStayLeanWithZeroStaleMarkers() throws IOException {
+        Path floraJavaDir = projectRoot.resolve("src/main/java/com/latexcraft/v2/flora");
+        for (String blockFile : List.of(
+                "SculptedNaturalPropBlock.java",
+                "RubberBushBlock.java",
+                "LatexPlantBlock.java",
+                "HangingGooTendrilBlock.java",
+                "ResinLotusBlock.java"
+        )) {
+            String src = Files.readString(floraJavaDir.resolve(blockFile), StandardCharsets.UTF_8);
+            assertTrue(src.contains("getOcclusionShape") && src.contains("Shapes.empty()"),
+                    blockFile + " must return Shapes.empty() from getOcclusionShape");
+            assertTrue(src.contains("useShapeForLightOcclusion") && src.contains("return false"),
+                    blockFile + " must return false from useShapeForLightOcclusion");
+        }
+
+        // Zero stale TODO/FIXME/debug prints or dead resolveLatexBlock helper across all v2/flora/*.java
+        try (var stream = Files.list(floraJavaDir)) {
+            for (Path javaFile : stream.filter(p -> p.toString().endsWith(".java")).toList()) {
+                String src = Files.readString(javaFile, StandardCharsets.UTF_8);
+                assertFalse(src.contains("TODO") || src.contains("FIXME") || src.contains("System.out"),
+                        "Stale marker found in " + javaFile.getFileName());
+            }
+        }
+        String mathSrc = Files.readString(floraJavaDir.resolve("LatexFloraTreeMath.java"), StandardCharsets.UTF_8);
+        assertFalse(mathSrc.contains("resolveLatexBlock"), "Dead helper resolveLatexBlock must remain removed");
+
+        // All 28 flora/tree/prop block models stay strictly <= 36 elements
+        Path mbDir = assetsRoot.resolve("models/block");
+        for (String stem : List.of(
+                "chrome_latex_log", "chrome_latex_log_horizontal", "chrome_latex_leaves",
+                "crimson_resin_log", "crimson_resin_log_horizontal", "crimson_resin_leaves",
+                "giant_latex_mushroom_stem", "giant_latex_mushroom_stem_horizontal", "giant_latex_mushroom_cap",
+                "rubber_bush", "glowing_resin_bush", "hanging_goo_tendril", "hanging_goo_tendril_tip",
+                "metallic_fern", "glossy_tall_grass", "resin_lotus", "rose_crystal_spire", "rubber_boulder",
+                "latex_tree_sapling", "latex_tree_fruit_block", "latex_tree_fruit_block_age0",
+                "latex_tree_fruit_block_age1", "latex_tree_fruit_block_age2",
+                "black_latex_mushroom", "goo_reed", "latex_bulb_plant", "obsidian_latex_crystal", "rubber_fern"
+        )) {
+            JsonObject m = parseObject(mbDir.resolve(stem + ".json"));
+            int elems = m.has("elements") ? m.getAsJsonArray("elements").size() : 0;
+            assertTrue(elems <= 36, stem + ".json exceeded 36-element ceiling: " + elems);
+        }
+    }
+
+    @Test
     void allSeamlessFloraTreeAndAtlasTexturesPassZeroSeamThreshold() throws IOException {
         Path texDir = assetsRoot.resolve("textures/block");
         for (String name : SEAMLESS_25_TEXTURES) {

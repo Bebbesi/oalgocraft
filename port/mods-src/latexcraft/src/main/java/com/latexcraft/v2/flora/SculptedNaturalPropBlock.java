@@ -46,6 +46,11 @@ public class SculptedNaturalPropBlock extends Block {
     }
 
     @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
         return LatexFloraSoils.isValidPropSupport(level.getBlockState(belowPos), level, belowPos);
