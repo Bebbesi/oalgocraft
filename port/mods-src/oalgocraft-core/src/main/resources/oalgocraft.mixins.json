@@ -44,6 +44,7 @@
     "DiskFeatureMixin",
     "EncoderCacheAccessor",
     "EncoderCacheMixin",
+    "EntityLandingMixin",
     "EntityMixin",
     "ExplorersCompassListMixin",
     "ExplorersCompassSearchMixin",

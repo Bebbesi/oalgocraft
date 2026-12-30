@@ -1,0 +1,13 @@
+{
+  "id": "port-26-create-landing",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Tell Create's blocks when something lands on them",
+  "description": "Items dropped into a Basin, Depot or Millstone were not picked up and mobs did not sit on Seats. The port moved updateEntityAfterFallOn to bounceOn, but 26.4 calls bounceOn only when the entity bounces.",
+  "depends_on": [],
+  "touches": [
+    "port/mods-src/oalgocraft-core/**"
+  ],
+  "notes": "Fixed in oalgocraft-core with one mixin on Entity, for Create, its addons and KubeJS blocks. Tested in game with Basin, Depot, Millstone, Chute and Seat."
+}
