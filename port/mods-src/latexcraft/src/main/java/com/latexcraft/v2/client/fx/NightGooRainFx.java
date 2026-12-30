@@ -41,6 +41,17 @@ public final class NightGooRainFx {
     /** Number of animated expansion ticks per ground-impact radial splash ring. */
     public static final int SPLASH_RING_STAGES = 3;
 
+    /** Dusk onset ramp start (time-of-day ticks) where first sparse goo orbs begin to descend. */
+    public static final long DUSK_ONSET_START_TICK = 12500L;
+    /** Full evening intensity start (time-of-day ticks). */
+    public static final long DUSK_ONSET_END_TICK = 13500L;
+    /** Midnight peak tick where falling goo-orb rain density crests at {@code 1.0}. */
+    public static final long MIDNIGHT_PEAK_TICK = 18000L;
+    /** Pre-dawn taper start (time-of-day ticks). */
+    public static final long DAWN_TAPER_START_TICK = 22500L;
+    /** Rosy sunrise clear tick (time-of-day ticks) where falling orbs finish tapering to {@code 0.0}. */
+    public static final long DAWN_TAPER_END_TICK = 23500L;
+
     /** Canonical palette RGB values (rose-goo, obsidian-goo, pearl-goo). */
     public static final int ROSE_GOO_RGB = 0xD84FA8;
     public static final int OBSIDIAN_GOO_RGB = 0x1C1426;
@@ -160,7 +171,7 @@ public final class NightGooRainFx {
         }
 
         long clockTicks = level.getDefaultClockTime();
-        float nightIntensity = LatexSkyMath.nightRainIntensity(clockTicks);
+        float nightIntensity = twilightRainIntensity(clockTicks);
         long gameTime = level.getGameTime();
         RandomSource rand = level.getRandom();
         double camX = cameraEntity.getX();
@@ -168,13 +179,14 @@ public final class NightGooRainFx {
         double camZ = cameraEntity.getZ();
 
         // 1. Spawn new nighttime falling glossy goo orbs within the bounded 48-slot ring buffer
-        if (nightIntensity > 0.01f) {
+        if (nightIntensity > 0.005f) {
             boolean reduced = (particleStatus == ParticleStatus.DECREASED);
-            int targetActive = Math.max(4, Math.round((reduced ? 18 : 34) * nightIntensity));
-            int spawnBudget = reduced ? 1 : 2;
+            int maxTarget = reduced ? 18 : 36;
+            int targetActive = Math.max(1, Math.round(maxTarget * nightIntensity));
+            int spawnBudget = (reduced || nightIntensity < 0.45f) ? 1 : 2;
             for (int s = 0; s < spawnBudget && activeOrbCount < targetActive; s++) {
-                if (rand.nextFloat() <= 0.44f * nightIntensity) {
-                    spawnOrb(level, rand, camX, camY, camZ, gameTime);
+                if (rand.nextFloat() <= 0.46f * nightIntensity) {
+                    spawnOrb(level, rand, camX, camY, camZ, gameTime, nightIntensity);
                 }
             }
         }
@@ -303,6 +315,37 @@ public final class NightGooRainFx {
         return activeRingCount;
     }
 
+    /**
+     * Smooth C1-continuous twilight/night rain intensity curve in {@code [0, 1]} across the full
+     * 24,000-tick cycle (zero per-frame heap allocations, zero abrupt snaps):
+     * <ul>
+     *   <li>{@code [0, 12500)} &amp; {@code (23500, 24000)}: {@code 0.0} (rosy sunset daylight)</li>
+     *   <li>{@code [12500, 13500]}: smooth Hermite dusk onset ramp {@code 0.0 -> 0.72}</li>
+     *   <li>{@code [13500, 22500]}: smooth cosine crest peaking at {@code 1.0} at midnight ({@code 18000})</li>
+     *   <li>{@code [22500, 23500]}: smooth Hermite pre-sunrise taper {@code 0.72 -> 0.0}</li>
+     * </ul>
+     */
+    public static float twilightRainIntensity(long clockTicks) {
+        long tod = LatexSkyMath.normalizeTimeOfDay(clockTicks);
+        if (tod <= DUSK_ONSET_START_TICK || tod >= DAWN_TAPER_END_TICK) {
+            return 0.0f;
+        }
+        if (tod < DUSK_ONSET_END_TICK) {
+            float t = LatexSkyMath.smoothstep(
+                    (float) DUSK_ONSET_START_TICK, (float) DUSK_ONSET_END_TICK, (float) tod);
+            return 0.72f * t;
+        }
+        if (tod > DAWN_TAPER_START_TICK) {
+            float t = 1.0f - LatexSkyMath.smoothstep(
+                    (float) DAWN_TAPER_START_TICK, (float) DAWN_TAPER_END_TICK, (float) tod);
+            return 0.72f * t;
+        }
+        // Smooth midnight crest (0.72 at dusk/pre-dawn edges -> 1.00 at 18000 midnight)
+        double phase = ((tod - MIDNIGHT_PEAK_TICK) / 4500.0) * Math.PI;
+        float crest = 0.5f * (1.0f + (float) Math.cos(phase));
+        return 0.72f + 0.28f * crest;
+    }
+
     /** Pure-Java expansion radius in blocks for splash-ring stage {@code 0..SPLASH_RING_STAGES - 1}. */
     public static double ringRadiusForStage(int stage) {
         int clamped = Math.clamp(stage, 0, SPLASH_RING_STAGES - 1);
@@ -348,7 +391,8 @@ public final class NightGooRainFx {
             double camX,
             double camY,
             double camZ,
-            long gameTime
+            long gameTime,
+            float nightIntensity
     ) {
         int slot = findFreeOrNextOrbSlot();
         boolean wasActive = ORB_ACTIVE[slot];
@@ -378,16 +422,17 @@ public final class NightGooRainFx {
             activeOrbCount++;
         }
 
-        // Gentle spatialized overhead whistle SFX (rate-limited for lush, non-fatiguing ambience)
+        // Gentle spatialized overhead whistle SFX (scales smoothly with twilight/midnight intensity)
         if (dist < 14.0 && (gameTime - lastWhistleSfxTick) >= MIN_TICKS_BETWEEN_WHISTLE_SFX) {
             SoundEvent whistle = resolveWhistleSound();
             if (whistle != null) {
                 lastWhistleSfxTick = gameTime;
+                float volScale = 0.55f + 0.45f * nightIntensity;
                 level.playLocalSound(
                         sx, sy - 4.0, sz,
                         whistle,
                         SoundSource.AMBIENT,
-                        0.16f + rand.nextFloat() * 0.08f,
+                        (0.16f + rand.nextFloat() * 0.08f) * volScale,
                         0.90f + rand.nextFloat() * 0.24f,
                         false
                 );

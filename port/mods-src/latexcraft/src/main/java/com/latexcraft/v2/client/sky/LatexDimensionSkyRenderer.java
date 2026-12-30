@@ -173,41 +173,56 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         renderPass.pushDebugGroup(() -> "LatexDimension Skybox");
 
         float sunAngle = skyState.sunAngle;
+        float sunHeight = Mth.cos(sunAngle);
         float day = LatexSkyMath.daylightFromSunAngle(sunAngle);
         float night = 1.0f - day;
+        float twilight = smoothTwilightBell(sunHeight);
         float rainFade = Mth.lerp(0.45f, skyState.rainBrightness, 1.0f);
 
         RenderSystem.AutoStorageIndexBuffer quadIndices =
                 RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
 
-        // 1. Base zenith & lower sky dome discs (warm rosy sunset <-> velvety rose-plum twilight)
+        // 1. Base zenith & lower sky dome discs (warm rosy sunset <-> golden-rose twilight <-> velvety rose-plum night)
         LatexSkyMath.zenithColor(day, scratchZenith);
+        scratchZenith.x = Math.min(1.0f, scratchZenith.x + 0.10f * twilight);
+        scratchZenith.y = Math.min(1.0f, scratchZenith.y + 0.04f * twilight);
         renderSkyDisc(renderPass, topSkyBuffer, scratchZenith);
 
         LatexSkyMath.midSkyColor(day, scratchMid);
+        scratchMid.x = Math.min(1.0f, scratchMid.x + 0.08f * twilight);
+        scratchMid.y = Math.min(1.0f, scratchMid.y + 0.05f * twilight);
         scratchMid.mul(0.52f);
         renderSkyDisc(renderPass, lowerSkyBuffer, scratchMid);
 
-        // 2. Full 360-degree warm rosy-peach sunset horizon ring (4 soft cardinal fans)
+        // 2. Full 360-degree warm rosy-peach sunset horizon ring smoothly intensifying across dawn/dusk
         float glowStrength = LatexSkyMath.sunsetGlowStrength(sunAngle) * rainFade;
-        LatexSkyMath.horizonGlowColor(day, glowStrength * 0.78f, scratchColor);
+        LatexSkyMath.horizonGlowColor(day, glowStrength * (0.76f + 0.14f * twilight), scratchColor);
+        scratchColor.x = Math.min(1.0f, scratchColor.x + 0.08f * twilight);
+        scratchColor.y = Math.min(1.0f, scratchColor.y + 0.06f * twilight);
         renderHorizonBand(renderPass, sunAngle, scratchColor);
 
-        // 3. Upper-dome iridescent rose-violet nebula ribbons (silky veil by day, vivid aurora at night)
-        float ribbonAlpha = LatexSkyMath.nebulaRibbonAlpha(sunAngle) * rainFade;
+        // 3. Upper-dome iridescent rose-violet nebula ribbons (silky veil by day, luminous aurora at twilight & night)
+        float ribbonAlpha = Math.clamp(
+                LatexSkyMath.nebulaRibbonAlpha(sunAngle) + 0.10f * twilight, 0.0f, 0.88f) * rainFade;
         renderNebulaRibbons(renderPass, skyState.starAngle, day, night, ribbonAlpha);
 
-        // 4. Shimmering starfield emerging through twilight & night
-        float starAlpha = LatexSkyMath.starVisibility(sunAngle, skyState.starBrightness) * rainFade;
-        if (starAlpha > 0.01f) {
+        // 4. Shimmering starfield smoothly emerging through twilight & night (C1 smooth, zero abrupt snap)
+        float smoothNightStars = smoothHermite(0.18f, -0.22f, sunHeight);
+        float starAlpha = Math.clamp(
+                Math.max(LatexSkyMath.starVisibility(sunAngle, skyState.starBrightness), smoothNightStars * 0.92f)
+                        * smoothNightStars,
+                0.0f,
+                1.0f
+        ) * rainFade;
+        if (starAlpha > 0.002f) {
             renderStars(renderPass, quadIndices, starAlpha, skyState.starAngle);
         }
 
         // 5. Surreal ringed dark-pearl celestial planet + twin rose-pearl crescents
-        renderRingedPlanetAndCrescents(renderPass, sunAngle, day, night, rainFade);
+        renderRingedPlanetAndCrescents(renderPass, sunAngle, day, night, twilight, rainFade);
 
-        // 6. Glowing warm peach-gold sun & soft solar corona
-        renderSunAndCorona(renderPass, quadIndices, sunAngle, day, rainFade);
+        // 6. Glowing warm peach-gold sun & soft solar corona smoothly fading below horizon
+        renderSunAndCorona(renderPass, quadIndices, sunAngle, sunHeight, twilight, rainFade);
 
         renderPass.popDebugGroup();
         return true;
@@ -310,10 +325,11 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
             float sunAngle,
             float day,
             float night,
+            float twilight,
             float rainFade
     ) {
         float orbitSlow = (float) Math.toDegrees(sunAngle) * 0.12f;
-        float visibility = (0.72f + 0.28f * night) * rainFade;
+        float visibility = Math.clamp(0.58f + 0.42f * night + 0.10f * twilight, 0.0f, 1.0f) * rainFade;
 
         // 1. Surreal ringed dark-pearl planet suspended in the upper sky dome
         scratchPose.pushPose();
@@ -407,11 +423,13 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
             RenderPass renderPass,
             RenderSystem.AutoStorageIndexBuffer quadIndices,
             float sunAngle,
-            float day,
+            float sunHeight,
+            float twilight,
             float rainFade
     ) {
-        float sunAlpha = Math.clamp(day * 1.15f + 0.15f, 0.0f, 1.0f) * rainFade;
-        if (sunAlpha <= 0.01f) {
+        // C1 smooth sun & corona fade strictly to 0.0 below horizon (zero midnight glow snap)
+        float sunAlpha = smoothHermite(-0.18f, 0.16f, sunHeight) * rainFade;
+        if (sunAlpha <= 0.002f) {
             return;
         }
 
@@ -419,16 +437,16 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         scratchPose.rotateDegrees(Axis.YP, -90.0f);
         scratchPose.rotateDegrees(Axis.XP, (float) Math.toDegrees(sunAngle));
 
-        // Warm peach-rose solar corona fan behind the sun disc
+        // Warm peach-rose solar corona fan behind the sun disc, enriched at golden dawn/dusk
         drawPositionColorFan(
                 renderPass,
                 sunCoronaBuffer,
                 CORONA_VERTS,
                 scratchPose,
                 1.00f,
-                0.74f,
-                0.62f,
-                sunAlpha * 0.70f,
+                LatexSkyMath.lerp(0.76f, 0.64f, twilight),
+                LatexSkyMath.lerp(0.64f, 0.48f, twilight),
+                sunAlpha * (0.66f + 0.18f * twilight),
                 "LatexDim Sun Corona"
         );
 
@@ -759,6 +777,21 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         nebulaRibbonBuffer = null;
         starBuffer = null;
         buffersInitialized = false;
+    }
+
+    /** Pure C1 smooth Hermite ramp supporting both ascending and descending edges. */
+    public static float smoothHermite(float edge0, float edge1, float x) {
+        if (edge0 == edge1) {
+            return x < edge0 ? 0.0f : 1.0f;
+        }
+        float t = Math.clamp((x - edge0) / (edge1 - edge0), 0.0f, 1.0f);
+        return t * t * (3.0f - 2.0f * t);
+    }
+
+    /** Smooth twilight golden-rose bell peaking near sunrise/sunset ({@code sunHeight ~ 0.04}). */
+    public static float smoothTwilightBell(float sunHeight) {
+        float d = (sunHeight - 0.04f) / 0.36f;
+        return (float) Math.exp(-(d * d));
     }
 
     private static void closeQuietly(GpuBuffer buffer) {
