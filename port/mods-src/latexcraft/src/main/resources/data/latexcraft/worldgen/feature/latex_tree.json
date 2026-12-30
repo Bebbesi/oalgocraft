@@ -1,7 +1,24 @@
 {
   "type": "minecraft:tree",
   "below_trunk_provider": "minecraft:soil_beneath_tree",
-  "decorators": [],
+  "decorators": [
+    {
+      "type": "minecraft:attached_to_leaves",
+      "block_provider": {
+        "id": "latexcraft:latex_tree_fruit_block",
+        "properties": {
+          "age": "1"
+        }
+      },
+      "directions": [
+        "down"
+      ],
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "probability": 0.12,
+      "required_empty_blocks": 1
+    }
+  ],
   "foliage_placer": {
     "type": "minecraft:blob_foliage_placer",
     "height": 3,

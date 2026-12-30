@@ -16,13 +16,12 @@ import net.minecraft.world.level.levelgen.feature.Feature;
  * Hero MC 26.4 procedural worldgen feature for the sculptural **Crimson Resin Tree**
  * ({@code latexcraft:crimson_resin_tree}):
  * <ul>
- *   <li>Flared {@code crimson_resin_log} root spurs strictly anchored into crimson/obsidian terrain
- *       (zero hovering roots over cavern ledges).</li>
- *   <li>Sinuous trunk splitting into 2–4 diverging ascending forks (reach 2–3 + umbrella r=3 ->
- *       strictly {@code <= 6} blocks from origin) crowned by wide, glowing layered umbrella
- *       canopies of {@code crimson_resin_leaves}.</li>
- *   <li>Hanging {@code hanging_goo_tendril} fringes and occasional {@code rose_crystal_spire}
- *       outcrops nestled at the root collar.</li>
+ *   <li>Zero-GC {@link BlockPos.MutableBlockPos} reuse across all trunk, root spur, fork,
+ *       canopy, and tendril placement loops (zero inner-loop {@code BlockPos} allocations).</li>
+ *   <li>Flared {@code crimson_resin_log} root spurs anchored strictly onto solid terrain.</li>
+ *   <li>Sinuous forked trunk crowned by wide, glowing {@code PERSISTENT=false} umbrella canopies
+ *       within L1 distance {@code <= 4} of logs and strictly fenced inside {@code <= 6} blocks of
+ *       origin.</li>
  * </ul>
  */
 public record CrimsonResinTreeFeature(
@@ -31,6 +30,8 @@ public record CrimsonResinTreeFeature(
         int forkCount,
         float tendrilChance
 ) implements Feature {
+
+    private static final Direction[] CARDINAL_DIRS = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
 
     public static final MapCodec<CrimsonResinTreeFeature> CODEC = RecordCodecBuilder.mapCodec(inst -> inst.group(
             Codec.intRange(6, 18).optionalFieldOf("min_height", 8).forGetter(CrimsonResinTreeFeature::minHeight),
@@ -46,21 +47,31 @@ public record CrimsonResinTreeFeature(
 
     @Override
     public boolean place(WorldGenLevel level, ChunkGenerator generator, RandomSource random, BlockPos origin) {
-        if (!LatexFloraSoils.isValidPlantingSoil(level.getBlockState(origin.below()))) {
+        final int ox = origin.getX();
+        final int oy = origin.getY();
+        final int oz = origin.getZ();
+        final BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        final BlockPos.MutableBlockPos probe = new BlockPos.MutableBlockPos();
+
+        cursor.set(ox, oy - 1, oz);
+        if (!LatexFloraSoils.isValidPlantingSoil(level.getBlockState(cursor))) {
             return false;
         }
         int lo = Math.min(minHeight, maxHeight);
         int hi = Math.max(minHeight, maxHeight);
         int height = lo + random.nextInt(Math.max(1, hi - lo + 1));
 
-        if (level.isOutsideBuildHeight(origin.above(height + 4))) {
+        cursor.set(ox, oy + height + 4, oz);
+        if (level.isOutsideBuildHeight(cursor)) {
             return false;
         }
-        if (LatexFloraTreeMath.findSolidGroundDepth(level, origin.below(), 4) < 0) {
+        if (LatexFloraTreeMath.findSolidGroundDepth(level, cursor, ox, oy - 1, oz, 4) < 0) {
             return false;
         }
-        for (int y = 1; y <= Math.min(height, 7); y++) {
-            if (!LatexFloraTreeMath.isReplaceableForTree(level.getBlockState(origin.above(y)))) {
+        int checkTop = Math.min(height, 7);
+        for (int y = 1; y <= checkTop; y++) {
+            cursor.set(ox, oy + y, oz);
+            if (!LatexFloraTreeMath.isReplaceableForTree(level.getBlockState(cursor))) {
                 return false;
             }
         }
@@ -68,15 +79,15 @@ public record CrimsonResinTreeFeature(
         BlockState resinLog = ModFloraV2.CRIMSON_RESIN_LOG.get().defaultBlockState();
         BlockState resinLeaves = ModFloraV2.CRIMSON_RESIN_LEAVES.get().defaultBlockState();
 
-        LatexFloraTreeMath.groundRootColumn(level, origin, origin.below(), resinLog, 4);
+        LatexFloraTreeMath.groundRootColumn(level, cursor, ox, oz, ox, oy - 1, oz, resinLog, 4);
 
         // 1. Flared root spurs (only placed when grounded cleanly onto solid terrain!)
-        Direction[] dirs = {Direction.NORTH, Direction.SOUTH, Direction.EAST, Direction.WEST};
-        for (Direction d : dirs) {
+        for (Direction d : CARDINAL_DIRS) {
             if (random.nextFloat() < 0.78F) {
-                BlockPos spur = origin.relative(d);
-                if (LatexFloraTreeMath.groundRootColumn(level, origin, spur.below(), resinLog, 8)) {
-                    LatexFloraTreeMath.placeLog(level, origin, spur, resinLog, d.getAxis());
+                int sx = ox + d.getStepX();
+                int sz = oz + d.getStepZ();
+                if (LatexFloraTreeMath.groundRootColumn(level, cursor, ox, oz, sx, oy - 1, sz, resinLog, 8)) {
+                    LatexFloraTreeMath.placeLog(level, cursor, ox, oz, sx, oy, sz, resinLog, d.getAxis());
                 }
             }
         }
@@ -84,51 +95,53 @@ public record CrimsonResinTreeFeature(
         // 2. Lower bole rising to the split crown
         int splitY = Math.max(4, height / 2);
         for (int y = 0; y < splitY; y++) {
-            LatexFloraTreeMath.placeLog(level, origin, origin.above(y), resinLog, Direction.Axis.Y);
+            LatexFloraTreeMath.placeLog(level, cursor, ox, oz, ox, oy + y, oz, resinLog, Direction.Axis.Y);
         }
 
         // 3. Diverging ascending forks topped with wide luminous umbrella canopies (max reach 3 + 3 = 6 <= 7!)
-        BlockPos splitOrigin = origin.above(splitY - 1);
+        int splitBaseY = oy + splitY - 1;
         double phase = random.nextDouble() * Math.PI * 2.0;
         for (int f = 0; f < forkCount; f++) {
             double angle = phase + (f * Math.PI * 2.0 / forkCount) + (random.nextDouble() - 0.5) * 0.38;
             int forkRise = Math.max(3, (height - splitY) + random.nextIntBetweenInclusive(-1, 1));
             int forkReach = 2 + random.nextInt(2); // 2..3 blocks out
-            LatexFloraTreeMath.Offset3i tip = LatexFloraTreeMath.computeBranchTip(angle, forkReach, forkRise);
+            int tipDx = LatexFloraTreeMath.computeBranchDx(angle, forkReach);
+            int tipDz = LatexFloraTreeMath.computeBranchDz(angle, forkReach);
 
-            int steps = Math.max(forkRise, Math.max(Math.abs(tip.dx()), Math.abs(tip.dz())));
-            BlockPos prev = splitOrigin;
+            int steps = Math.max(forkRise, Math.max(Math.abs(tipDx), Math.abs(tipDz)));
+            int prevX = ox;
+            int prevY = splitBaseY;
+            int prevZ = oz;
             for (int s = 1; s <= steps; s++) {
                 double frac = (double) s / steps;
-                BlockPos cur = splitOrigin.offset(
-                        (int) Math.round(tip.dx() * frac),
-                        (int) Math.round(tip.dy() * frac),
-                        (int) Math.round(tip.dz() * frac)
-                );
-                Direction.Axis axis = LatexFloraTreeMath.dominantAxis(
-                        cur.getX() - prev.getX(),
-                        cur.getY() - prev.getY(),
-                        cur.getZ() - prev.getZ()
-                );
-                LatexFloraTreeMath.placeLog(level, origin, cur, resinLog, axis);
-                prev = cur;
+                int curX = ox + (int) Math.round(tipDx * frac);
+                int curY = splitBaseY + (int) Math.round(forkRise * frac);
+                int curZ = oz + (int) Math.round(tipDz * frac);
+                Direction.Axis axis = LatexFloraTreeMath.dominantAxis(curX - prevX, curY - prevY, curZ - prevZ);
+                LatexFloraTreeMath.placeLog(level, cursor, ox, oz, curX, curY, curZ, resinLog, axis);
+                prevX = curX;
+                prevY = curY;
+                prevZ = curZ;
             }
 
-            // Wide layered glowing umbrella canopy (max 3 + 3 = 6 <= MAX_SAFE_TREE_REACH!)
-            LatexFloraTreeMath.placeLeafCushion(level, random, origin, prev, 3, 3, 1, resinLeaves, tendrilChance, 4);
-            LatexFloraTreeMath.placeLeafCushion(level, random, origin, prev.above(), 2, 2, 1, resinLeaves, 0.0F, 0);
+            // Wide layered glowing umbrella canopy (max 3 + 3 = 6 reach; every leaf L1 <= 4 from fork log!)
+            LatexFloraTreeMath.placeLeafCushion(level, random, cursor, probe, ox, oz, prevX, prevY, prevZ, 3, 3, 1, resinLeaves, tendrilChance, 4);
+            LatexFloraTreeMath.placeLeafCushion(level, random, cursor, probe, ox, oz, prevX, prevY + 1, prevZ, 2, 2, 1, resinLeaves, 0.0F, 0);
         }
 
         // 4. Optional rose crystal spire nestled at root base
-        Direction crystalDir = dirs[random.nextInt(dirs.length)];
-        BlockPos crystalPos = origin.relative(crystalDir, 2);
-        if (random.nextFloat() < 0.40F
-                && LatexFloraTreeMath.isWithinSafeReach(origin, crystalPos)
-                && !level.isOutsideBuildHeight(crystalPos)
-                && level.getBlockState(crystalPos).isAir()
-                && LatexFloraSoils.isValidPropSupport(level.getBlockState(crystalPos.below()), level, crystalPos.below())) {
-            level.setBlock(crystalPos, ModFloraV2.ROSE_CRYSTAL_SPIRE.get().defaultBlockState(),
-                    Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+        Direction crystalDir = CARDINAL_DIRS[random.nextInt(CARDINAL_DIRS.length)];
+        int cx = ox + crystalDir.getStepX() * 2;
+        int cz = oz + crystalDir.getStepZ() * 2;
+        if (random.nextFloat() < 0.40F && LatexFloraTreeMath.isWithinSafeReach(ox, oz, cx, cz)) {
+            cursor.set(cx, oy, cz);
+            probe.set(cx, oy - 1, cz);
+            if (!level.isOutsideBuildHeight(cursor)
+                    && level.getBlockState(cursor).isAir()
+                    && LatexFloraSoils.isValidPropSupport(level.getBlockState(probe), level, probe)) {
+                level.setBlock(cursor, ModFloraV2.ROSE_CRYSTAL_SPIRE.get().defaultBlockState(),
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+            }
         }
 
         return true;
