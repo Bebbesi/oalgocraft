@@ -45,7 +45,7 @@ item_ids:
 - **Computer e Periferiche:** **Costruisci un Computer Avanzato** e **Collega Lua alla Rete ME**.
 - **Energia e Archivio:** **Energia Senza Fili con Flux Networks** e **Condensa un Componente MEGA da 1M**.
 - **Oltremondo:** **Forgia un Piccone di Resonarium**.
-- **Finale del Centenario (Dimensione del Lattice):** **Abbatti i Sovrani Primordiali** (Boss 7 e 8 — Behemoth della Fossa Abissale e Matriarca del Geode Prismatico nei Mega-Dungeon #9 e #10) e **Domina i 100 Monumenti** (tutte le 100 strutture curate a mano, gli 8 Dipinti e la Galleria Reale interattiva).
+- **Sovrani Primordiali e Cavalcature (Dimensione del Lattice):** **Abbatti i Sovrani Primordiali** (Boss 7 e 8 — Behemoth della Fossa Abissale e Matriarca del Geode Prismatico nei Mega-Dungeon #9 e #10), **Evoca le Cavalcature Dimensionali** (Destriero di Velluto d'Ossidiana e Manta Abissale Cavalcabile, più automazione Incisore AE2) e **Domina i 100 Monumenti** (oltre 100 strutture curate a mano, Dipinti e Galleria Reale interattiva).
 
 ## Indice dei Capitoli
 
