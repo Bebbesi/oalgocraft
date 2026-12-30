@@ -48,18 +48,18 @@ public class LatexCodexScreen extends Screen {
     private static final int TIP_W = 146;
     private static final int TIP_H = 32;
 
-    // Balanced 7-left / 7-right dual-spine chapter bookmark tabs (Chapters I-VII left, VIII-XIV right: 19..209 <= 232)
-    private static final int LEFT_TAB_COUNT = 7;
-    private static final int TAB_Y_START = 19;
-    private static final int TAB_STEP = 28;
+    // Balanced 8-left / 7-right dual-spine chapter bookmark tabs (Chapters I-VIII left: 14..211, IX-XV right: 14..186 <= 232)
+    private static final int LEFT_TAB_COUNT = 8;
+    private static final int TAB_Y_START = 14;
+    private static final int TAB_STEP = 25;
     private static final int TAB_H = 22;
     private static final int TAB_IDLE_W = 26;
     private static final int TAB_HOVER_W = 28;
     private static final int TAB_ACTIVE_W = 30;
 
-    // Interactive Table of Contents rows on Spread 0 right page (14 rows fit cleanly above TIP_Y=175: 34..174)
+    // Interactive Table of Contents rows on Spread 0 right page (15 rows fit cleanly above TIP_Y=175: 34..169)
     private static final int TOC_ROW_START_Y = 34;
-    private static final int TOC_ROW_STEP = 10;
+    private static final int TOC_ROW_STEP = 9;
 
     // Crafting grid atlas coordinates (134x62)
     private static final int GRID_U = 0;
@@ -148,7 +148,7 @@ public class LatexCodexScreen extends Screen {
         ItemStack hoveredStack = ItemStack.EMPTY;
         List<Component> hoveredText = null;
 
-        // 1. Balanced 7-left / 7-right dual-spine chapter bookmark tabs (Chapters I-VII left, VIII-XIV right)
+        // 1. Balanced 8-left / 7-right dual-spine chapter bookmark tabs (Chapters I-VIII left, IX-XV right)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
@@ -494,7 +494,7 @@ public class LatexCodexScreen extends Screen {
         double mx = event.x();
         double my = event.y();
 
-        // 1. Balanced 7-left / 7-right bookmark tabs (Chapters I-VII left spine, VIII-XIV right spine)
+        // 1. Balanced 8-left / 7-right bookmark tabs (Chapters I-VIII left spine, IX-XV right spine)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);

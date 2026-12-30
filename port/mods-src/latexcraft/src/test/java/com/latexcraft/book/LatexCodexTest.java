@@ -56,15 +56,15 @@ class LatexCodexTest {
 
     @Test
     void navigationMathAndChaptersAreConsistent() {
-        assertEquals(14, LatexCodexData.chapters().size());
-        assertEquals(37, LatexCodexData.spreadCount());
+        assertEquals(15, LatexCodexData.chapters().size());
+        assertEquals(40, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(36, LatexCodexData.clampSpread(999));
+        assertEquals(39, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(36, LatexCodexData.nextSpread(36));
-        assertEquals(35, LatexCodexData.prevSpread(36));
+        assertEquals(39, LatexCodexData.nextSpread(39));
+        assertEquals(38, LatexCodexData.prevSpread(39));
 
         Set<String> seenChapters = new HashSet<>();
         int prevStart = -1;
@@ -141,7 +141,17 @@ class LatexCodexTest {
                 "latexcraft:sovereign_abyssal_crown",
                 "latexcraft:broodmother_crystal_heart",
                 "latexcraft:architect_prime_core",
-                "latexcraft:crimson_seraph_halo"
+                "latexcraft:crimson_seraph_halo",
+                "latexcraft:sovereign_abyssal_whip",
+                "latexcraft:broodmother_crystal_fang",
+                "latexcraft:architect_arc_lance",
+                "latexcraft:seraph_crimson_glaive",
+                "latexcraft:obsidian_relic_pedestal",
+                "latexcraft:sovereign_crown_pedestal",
+                "latexcraft:obsidian_sovereign_throne",
+                "latexcraft:velvet_lounge_sofa",
+                "latexcraft:latex_holo_projector",
+                "latexcraft:glowing_latex_coral_fan"
         )) {
             assertTrue(referenced.contains(featuredId), "Codex missing showcase/recipe item: " + featuredId);
         }
@@ -166,7 +176,7 @@ class LatexCodexTest {
         JsonObject base = JsonParser.parseString(raw).getAsJsonObject();
         List<Path> overlays = List.of(
                 langDir.resolve("_p5_codex_adv_en_it.json"),
-                findProjectRoot().resolve("src/test/resources/_fragments/_v61_codex_lang.json")
+                findProjectRoot().resolve("src/test/resources/_fragments/_v62_codex_lang.json")
         );
         for (Path overlay : overlays) {
             if (Files.isRegularFile(overlay)) {
@@ -211,7 +221,7 @@ class LatexCodexTest {
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
 
-        // Verify Codex tooltip advertises the exact 74-page (37-spread) length in both EN & IT
+        // Verify Codex tooltip advertises the exact 80-page (40-spread) length in both EN & IT
         String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
         assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
                 "EN codex tooltip hint must advertise " + pageCountStr + " pages");
