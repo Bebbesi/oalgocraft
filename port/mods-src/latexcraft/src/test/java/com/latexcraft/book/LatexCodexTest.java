@@ -159,17 +159,23 @@ class LatexCodexTest {
                 com.latexcraft.ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(104, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 54 v2 items");
-        assertEquals(104, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
+        assertEquals(128, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 78 v2/v1.0.56 items");
+        assertEquals(128, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
         for (String expected : List.of(
                 ModIdsV2.LATEX_CODEX,
                 ModIdsV2.LATEX_VACBED,
                 ModIdsV2.LATEX_TANK_SMALL,
                 ModIdsV2.ST_ANDREWS_CROSS,
                 ModIdsV2.LATEX_SHOWER,
-                ModIdsV2.PADDED_CELL_WALL
+                ModIdsV2.PADDED_CELL_WALL,
+                ModIdsV2.GLOSSY_OBSIDIAN_TURF,
+                ModIdsV2.CHROME_LATEX_LOG,
+                ModIdsV2.ROSE_CRYSTAL_SPIRE,
+                ModIdsV2.LATEX_PROWLER_SPAWN_EGG,
+                ModIdsV2.VULCANIZED_JUGGERNAUT_SPAWN_EGG,
+                ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG
         )) {
-            assertTrue(unified.contains(expected), "Unified main tab missing v2 item: " + expected);
+            assertTrue(unified.contains(expected), "Unified main tab missing v2/v1.0.56 item: " + expected);
         }
     }
 

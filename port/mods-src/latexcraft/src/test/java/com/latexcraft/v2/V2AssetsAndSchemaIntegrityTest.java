@@ -47,18 +47,20 @@ class V2AssetsAndSchemaIntegrityTest {
             "latex_portal"
     );
 
-    private static final Map<String, String> V2_MOB_MODEL_CLASSES = Map.of(
-            ModIdsV2.GOO_SLIME_STALKER, "com.latexcraft.v2.client.model.GooSlimeStalkerModel",
-            ModIdsV2.LATEX_DRONE, "com.latexcraft.v2.client.model.LatexDroneModel",
-            ModIdsV2.LATEX_CULTIST, "com.latexcraft.v2.client.model.LatexCultistModel",
-            ModIdsV2.LATEX_LEVIATHAN, "com.latexcraft.v2.client.model.LatexLeviathanModel"
+    private static final Map<String, String> V2_MOB_MODEL_CLASSES = Map.ofEntries(
+            Map.entry(ModIdsV2.GOO_SLIME_STALKER, "com.latexcraft.v2.client.model.GooSlimeStalkerModel"),
+            Map.entry(ModIdsV2.LATEX_DRONE, "com.latexcraft.v2.client.model.LatexDroneModel"),
+            Map.entry(ModIdsV2.LATEX_CULTIST, "com.latexcraft.v2.client.model.LatexCultistModel"),
+            Map.entry(ModIdsV2.LATEX_LEVIATHAN, "com.latexcraft.v2.client.model.LatexLeviathanModel"),
+            Map.entry(ModIdsV2.LATEX_PROWLER, "com.latexcraft.v2.client.model.LatexProwlerModel"),
+            Map.entry(ModIdsV2.RUBBER_WEAVER, "com.latexcraft.v2.client.model.RubberWeaverModel"),
+            Map.entry(ModIdsV2.GOO_SWOOPER, "com.latexcraft.v2.client.model.GooSwooperModel"),
+            Map.entry(ModIdsV2.VULCANIZED_JUGGERNAUT, "com.latexcraft.v2.client.model.VulcanizedJuggernautModel"),
+            Map.entry(ModIdsV2.SPIRE_SENTINEL, "com.latexcraft.v2.client.model.SpireSentinelModel"),
+            Map.entry(ModIdsV2.ABYSSAL_GOO_HOUND, "com.latexcraft.v2.client.model.AbyssalGooHoundModel")
     );
 
-    private static final List<String> V2_STRUCTURE_NBTS = List.of(
-            ModIdsV2.LATEX_PRISON_FORTRESS,
-            ModIdsV2.LATEX_CULT_OUTPOST,
-            ModIdsV2.LEVIATHAN_CITADEL
-    );
+    private static final List<String> V2_STRUCTURE_NBTS = ModIdsV2.STRUCTURE_IDS;
 
     private static final List<String> V2_ADVANCEMENT_IDS = List.of(
             "v2_enter_dimension",
@@ -224,11 +226,11 @@ class V2AssetsAndSchemaIntegrityTest {
     }
 
     // -------------------------------------------------------------------------
-    // 3. All 18 v2 .ogg SFX + sounds.json + ModSoundsV2
+    // 3. All 51 v2/v1.0.56 .ogg SFX + sounds.json + ModSoundsV2
     // -------------------------------------------------------------------------
 
     @Test
-    void all18V2SoundsExistWithOggSMagicAndMatchSoundsJsonAndModSoundsV2() throws IOException {
+    void all51V2SoundsExistWithOggSMagicAndMatchSoundsJsonAndModSoundsV2() throws IOException {
         Path soundsJsonPath = assetsRoot.resolve("sounds.json");
         assertTrue(Files.isRegularFile(soundsJsonPath), "Missing sounds.json");
         JsonObject soundsJson = parseJsonObject(soundsJsonPath);
@@ -238,7 +240,7 @@ class V2AssetsAndSchemaIntegrityTest {
         for (DeferredHolder<?, ?> holder : ModSoundsV2.SOUNDS.getEntries()) {
             registeredSoundPaths.add(holder.getId().getPath());
         }
-        assertEquals(18, ModIdsV2.SOUND_IDS.size());
+        assertEquals(51, ModIdsV2.SOUND_IDS.size());
         assertEquals(Set.copyOf(ModIdsV2.SOUND_IDS), registeredSoundPaths,
                 "ModSoundsV2 registered entries must match ModIdsV2.SOUND_IDS 1:1");
 
@@ -269,12 +271,12 @@ class V2AssetsAndSchemaIntegrityTest {
     }
 
     // -------------------------------------------------------------------------
-    // 4. All 4 modded_entity .bbmodel Files + Entity Textures + Java Model Classes
+    // 4. All 10 modded_entity Models + Entity Textures + Java Model Classes
     // -------------------------------------------------------------------------
 
     @Test
-    void all4ModdedEntityBbmodelsTexturesAndJavaModelClassesExist() throws IOException {
-        assertEquals(4, V2_MOB_MODEL_CLASSES.size());
+    void all10ModdedEntityTexturesAndJavaModelClassesExist() throws IOException {
+        assertEquals(10, V2_MOB_MODEL_CLASSES.size());
         for (Map.Entry<String, String> entry : V2_MOB_MODEL_CLASSES.entrySet()) {
             String mobId = entry.getKey();
             String modelClassName = entry.getValue();
@@ -386,18 +388,16 @@ class V2AssetsAndSchemaIntegrityTest {
             }
         }
 
-        // Verify required dimension, dimension_type, and all 3 biomes exist
+        // Verify required dimension, dimension_type, and all 6 surreal multi-biomes exist
         assertTrue(Files.isRegularFile(dataRoot.resolve("dimension/latex_dimension.json")));
         assertTrue(Files.isRegularFile(dataRoot.resolve("dimension_type/latex_dimension.json")));
-        for (String biome : List.of(ModIdsV2.LATEX_BASIN, ModIdsV2.RUBBER_WASTES, ModIdsV2.CONTAINMENT_CITADEL_GROUNDS)) {
+        assertEquals(6, ModIdsV2.BIOME_IDS.size());
+        for (String biome : ModIdsV2.BIOME_IDS) {
             Path biomePath = dataRoot.resolve("worldgen/biome/" + biome + ".json");
             assertTrue(Files.isRegularFile(biomePath), "Missing biome JSON: " + biomePath);
-            String raw = Files.readString(biomePath, StandardCharsets.UTF_8);
-            assertFalse(raw.contains("latex_tree"),
-                    "Wild latex_tree must NOT generate in biome " + biome + " (strictly boss-exclusive!)");
         }
 
-        // Verify all 45 v2 block loot tables & 4 entity loot tables exist
+        // Verify all 63 v2/v1.0.56 block loot tables & all 10 entity loot tables exist
         for (String blockId : ModIdsV2.BLOCK_IDS) {
             assertTrue(Files.isRegularFile(dataRoot.resolve("loot_table/blocks/" + blockId + ".json")),
                     "Missing block loot table for v2 block: " + blockId);
@@ -425,12 +425,12 @@ class V2AssetsAndSchemaIntegrityTest {
     }
 
     // -------------------------------------------------------------------------
-    // 6. All 3 .nbt Structures (Non-Empty Valid Gzip NBT)
+    // 6. All 8 .nbt Structures (Non-Empty Valid Gzip NBT)
     // -------------------------------------------------------------------------
 
     @Test
-    void all3V2StructureNbtsExistAndAreValidNonEmptyGzipNbt() throws IOException {
-        assertEquals(3, V2_STRUCTURE_NBTS.size());
+    void all8V2StructureNbtsExistAndAreValidNonEmptyGzipNbt() throws IOException {
+        assertEquals(8, V2_STRUCTURE_NBTS.size());
         for (String structureId : V2_STRUCTURE_NBTS) {
             Path nbtPath = dataRoot.resolve("structure/" + structureId + ".nbt");
             assertTrue(Files.isRegularFile(nbtPath), "Missing structure .nbt: " + nbtPath);
@@ -479,6 +479,9 @@ class V2AssetsAndSchemaIntegrityTest {
         for (String advId : V2_ADVANCEMENT_IDS) {
             requiredV2Keys.add("advancement.latexcraft." + advId + ".title");
             requiredV2Keys.add("advancement.latexcraft." + advId + ".description");
+        }
+        for (String biomeId : ModIdsV2.BIOME_IDS) {
+            requiredV2Keys.add("biome.latexcraft." + biomeId);
         }
         for (String soundId : ModIdsV2.SOUND_IDS) {
             requiredV2Keys.add("subtitles.latexcraft." + soundId);

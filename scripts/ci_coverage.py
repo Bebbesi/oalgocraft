@@ -617,6 +617,7 @@ RULES = [
     ("kubejs/assets/oalgocraft/guideme_guides/*.json", both(check_json, in_workflow("check_age_books.py"))),
     ("*.json", check_json),
     ("*.mcmeta", check_json),
+    ("*.bbmodel", check_json),
     ("config/defaultoptions/extra/journeymap/config/6.0/*.config", check_json),  # JourneyMap JSON with // comments
     ("*.json5", check_json5),
     ("*.jsonc", check_json5),

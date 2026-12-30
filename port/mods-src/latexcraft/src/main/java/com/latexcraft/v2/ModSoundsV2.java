@@ -80,119 +80,119 @@ public final class ModSoundsV2 {
     // -------------------------------------------------------------------------
 
     public static final DeferredHolder<SoundEvent, SoundEvent> GOO_RAIN_WHISTLE =
-            registerSound("goo_rain_whistle");
+            registerSound(ModIdsV2.GOO_RAIN_WHISTLE);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> GOO_RAIN_SPLASH =
-            registerSound("goo_rain_splash");
+            registerSound(ModIdsV2.GOO_RAIN_SPLASH);
 
     // -------------------------------------------------------------------------
     // Dimension Ambience (3)
     // -------------------------------------------------------------------------
 
     public static final DeferredHolder<SoundEvent, SoundEvent> DIM_AMBIENT_WIND =
-            registerSound("dim_ambient_wind");
+            registerSound(ModIdsV2.DIM_AMBIENT_WIND);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> DIM_AMBIENT_DRIP =
-            registerSound("dim_ambient_drip");
+            registerSound(ModIdsV2.DIM_AMBIENT_DRIP);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> DIM_CRYSTAL_CHIME =
-            registerSound("dim_crystal_chime");
+            registerSound(ModIdsV2.DIM_CRYSTAL_CHIME);
 
     // -------------------------------------------------------------------------
     // Predators Pack A: Prowler, Weaver, Swooper (12)
     // -------------------------------------------------------------------------
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROWLER_IDLE =
-            registerSound("prowler_idle");
+            registerSound(ModIdsV2.PROWLER_IDLE);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROWLER_POUNCE =
-            registerSound("prowler_pounce");
+            registerSound(ModIdsV2.PROWLER_POUNCE);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROWLER_HURT =
-            registerSound("prowler_hurt");
+            registerSound(ModIdsV2.PROWLER_HURT);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> PROWLER_DEATH =
-            registerSound("prowler_death");
+            registerSound(ModIdsV2.PROWLER_DEATH);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_IDLE =
-            registerSound("weaver_idle");
+            registerSound(ModIdsV2.WEAVER_IDLE);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_SPIT =
-            registerSound("weaver_spit");
+            registerSound(ModIdsV2.WEAVER_SPIT);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_HURT =
-            registerSound("weaver_hurt");
+            registerSound(ModIdsV2.WEAVER_HURT);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> WEAVER_DEATH =
-            registerSound("weaver_death");
+            registerSound(ModIdsV2.WEAVER_DEATH);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SWOOPER_IDLE =
-            registerSound("swooper_idle");
+            registerSound(ModIdsV2.SWOOPER_IDLE);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SWOOPER_SWOOP =
-            registerSound("swooper_swoop");
+            registerSound(ModIdsV2.SWOOPER_SWOOP);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SWOOPER_HURT =
-            registerSound("swooper_hurt");
+            registerSound(ModIdsV2.SWOOPER_HURT);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SWOOPER_DEATH =
-            registerSound("swooper_death");
+            registerSound(ModIdsV2.SWOOPER_DEATH);
 
     // -------------------------------------------------------------------------
     // Predators Pack B: Juggernaut, Sentinel, Hound (12)
     // -------------------------------------------------------------------------
 
     public static final DeferredHolder<SoundEvent, SoundEvent> JUGGERNAUT_IDLE =
-            registerSound("juggernaut_idle");
+            registerSound(ModIdsV2.JUGGERNAUT_IDLE);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> JUGGERNAUT_SLAM =
-            registerSound("juggernaut_slam");
+            registerSound(ModIdsV2.JUGGERNAUT_SLAM);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> JUGGERNAUT_HURT =
-            registerSound("juggernaut_hurt");
+            registerSound(ModIdsV2.JUGGERNAUT_HURT);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> JUGGERNAUT_DEATH =
-            registerSound("juggernaut_death");
+            registerSound(ModIdsV2.JUGGERNAUT_DEATH);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SENTINEL_IDLE =
-            registerSound("sentinel_idle");
+            registerSound(ModIdsV2.SENTINEL_IDLE);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SENTINEL_BEAM =
-            registerSound("sentinel_beam");
+            registerSound(ModIdsV2.SENTINEL_BEAM);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SENTINEL_HURT =
-            registerSound("sentinel_hurt");
+            registerSound(ModIdsV2.SENTINEL_HURT);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> SENTINEL_DEATH =
-            registerSound("sentinel_death");
+            registerSound(ModIdsV2.SENTINEL_DEATH);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_IDLE =
-            registerSound("hound_idle");
+            registerSound(ModIdsV2.HOUND_IDLE);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_BARK =
-            registerSound("hound_bark");
+            registerSound(ModIdsV2.HOUND_BARK);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_HURT =
-            registerSound("hound_hurt");
+            registerSound(ModIdsV2.HOUND_HURT);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> HOUND_DEATH =
-            registerSound("hound_death");
+            registerSound(ModIdsV2.HOUND_DEATH);
 
     // -------------------------------------------------------------------------
     // Upgraded Apparatus & Architecture (4)
     // -------------------------------------------------------------------------
 
     public static final DeferredHolder<SoundEvent, SoundEvent> VACBED_PUMP =
-            registerSound("vacbed_pump");
+            registerSound(ModIdsV2.VACBED_PUMP);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> TANK_DIVE_SPLASH =
-            registerSound("tank_dive_splash");
+            registerSound(ModIdsV2.TANK_DIVE_SPLASH);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> TANK_HUM =
-            registerSound("tank_hum");
+            registerSound(ModIdsV2.TANK_HUM);
 
     public static final DeferredHolder<SoundEvent, SoundEvent> GRATE_CLANK =
-            registerSound("grate_clank");
+            registerSound(ModIdsV2.GRATE_CLANK);
 
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(

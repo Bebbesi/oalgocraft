@@ -74,26 +74,52 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CONTAINMENT_SPIRE_CAP,
             ModIdsV2.OBSIDIAN_LATEX_CRYSTAL,
 
-            // Row 5: Latex Tree, Dimension Terrain & Flora
+            // Row 5: Latex Tree, Giant Trees & Dimension Terrain
             ModIdsV2.LATEX_TREE_LOG,
             ModIdsV2.LATEX_TREE_LEAVES,
             ModIdsV2.LATEX_TREE_SAPLING,
             ModIdsV2.LATEX_TREE_FRUIT_BLOCK,
+            ModIdsV2.CHROME_LATEX_LOG,
+            ModIdsV2.CHROME_LATEX_LEAVES,
+            ModIdsV2.CRIMSON_RESIN_LOG,
+            ModIdsV2.CRIMSON_RESIN_LEAVES,
             ModIdsV2.DIM_RUBBER_GRASS,
+            ModIdsV2.GLOSSY_OBSIDIAN_TURF,
             ModIdsV2.LATEX_BASIN_MUD,
             ModIdsV2.VULCANIZED_COBBLE,
             ModIdsV2.RUBBER_WASTE_ROCK,
+            ModIdsV2.CRIMSON_RESIN_STONE,
+            ModIdsV2.VULCANIZED_BASALT,
+            ModIdsV2.METALLIC_RUBBER_SHALE,
             ModIdsV2.CITADEL_SLATE_BLOCK,
+
+            // Row 6: Surreal Dimension Flora, Mushrooms, Vines, Crystals & Rocks
             ModIdsV2.GOO_REED,
             ModIdsV2.LATEX_BULB_PLANT,
             ModIdsV2.RUBBER_FERN,
+            ModIdsV2.METALLIC_FERN,
+            ModIdsV2.GLOSSY_TALL_GRASS,
+            ModIdsV2.RUBBER_BUSH,
+            ModIdsV2.GLOWING_RESIN_BUSH,
+            ModIdsV2.RESIN_LOTUS,
+            ModIdsV2.HANGING_GOO_TENDRIL,
             ModIdsV2.BLACK_LATEX_MUSHROOM,
+            ModIdsV2.GIANT_LATEX_MUSHROOM_STEM,
+            ModIdsV2.GIANT_LATEX_MUSHROOM_CAP,
+            ModIdsV2.ROSE_CRYSTAL_SPIRE,
+            ModIdsV2.RUBBER_BOULDER,
 
-            // Row 6: Spawn Eggs
+            // Row 7: Spawn Eggs (10 Dimension Mobs & Boss)
             ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,
             ModIdsV2.LATEX_DRONE_SPAWN_EGG,
             ModIdsV2.LATEX_CULTIST_SPAWN_EGG,
-            ModIdsV2.LATEX_LEVIATHAN_SPAWN_EGG
+            ModIdsV2.LATEX_LEVIATHAN_SPAWN_EGG,
+            ModIdsV2.LATEX_PROWLER_SPAWN_EGG,
+            ModIdsV2.RUBBER_WEAVER_SPAWN_EGG,
+            ModIdsV2.GOO_SWOOPER_SPAWN_EGG,
+            ModIdsV2.VULCANIZED_JUGGERNAUT_SPAWN_EGG,
+            ModIdsV2.SPIRE_SENTINEL_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =

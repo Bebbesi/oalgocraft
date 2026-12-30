@@ -2,10 +2,15 @@
   "ambient_light": 0.28,
   "attributes": {
     "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_crystal_chime",
+        "tick_chance": 0.0028
+      },
+      "loop": "latexcraft:dim_ambient_wind",
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "minecraft:ambient.cave",
+        "sound": "latexcraft:dim_ambient_drip",
         "tick_delay": 4500
       }
     },

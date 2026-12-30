@@ -15,6 +15,12 @@
     "latexcraft:st_andrews_cross",
     "latexcraft:padded_cell_wall",
     "latexcraft:padded_cell_floor",
-    "latexcraft:latex_tree_log"
+    "latexcraft:latex_tree_log",
+    "latexcraft:chrome_latex_log",
+    "latexcraft:crimson_resin_log",
+    "latexcraft:giant_latex_mushroom_stem",
+    "latexcraft:giant_latex_mushroom_cap",
+    "latexcraft:rubber_bush",
+    "latexcraft:glowing_resin_bush"
   ]
 }
