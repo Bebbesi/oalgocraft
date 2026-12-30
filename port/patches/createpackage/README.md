@@ -19,3 +19,6 @@
 - Optional `ae2utility` and `ftbultimine` integrations are safe no-ops (`ae2utility` absent; FTB Ultimine right-click API absent in `FTB-Suite-26.4.jar`).
 - Optional `Jade` tooltip renders text lines without inline item elements (`IElementHelper` removed in Jade 26.4).
 - `CreatePackagePatternProviderScreen.LockReason` renders status text without the legacy `Icon.getBlitter()` sprite.
+
+## Sync Id Fix (2026-12-30)
+- `KineticPatternProviderMenu` / `ExtendedKineticPatternProviderMenu`: `@GuiSync` ids `40`, `41`, `42` moved to `2640`, `2641`, `2642`. JDT Time Accelerators adds `40` to `45` to AE2's `PatternProviderMenu`, so opening either block kicked the player. Applied to `AE2-Suite-26.4.jar` by `port/tools/patch_createpackage_sync_ids_26_4.py`.
