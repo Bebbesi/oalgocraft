@@ -62,11 +62,6 @@ public class LatexProwlerEntity extends Monster {
     public static final int ATTACK_DURATION_TICKS = 10;
     public static final int MAX_PARTICLE_BURST = 12;
 
-    public static final String SOUND_IDLE = "prowler_idle";
-    public static final String SOUND_POUNCE = "prowler_pounce";
-    public static final String SOUND_HURT = "prowler_hurt";
-    public static final String SOUND_DEATH = "prowler_death";
-
     private static final byte EVENT_ATTACK_SWIPE = 4;
     private static final byte EVENT_POUNCE_LAUNCH = 60;
     private static final String TAG_POUNCE_COOLDOWN = "PounceCooldown";

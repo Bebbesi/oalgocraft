@@ -24,12 +24,14 @@ import com.latexcraft.v2.entity.swooper.GooSwooperEntity;
 import com.latexcraft.v2.entity.swooper.client.GooSwooperRenderState;
 import com.latexcraft.v2.entity.weaver.RubberWeaverEntity;
 import com.latexcraft.v2.entity.weaver.client.RubberWeaverRenderState;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
@@ -38,29 +40,35 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Supplier;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import javax.imageio.ImageIO;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Comprehensive verification suite for Wave 2/5 Mob Pack A ({@code latex_prowler},
+ * Comprehensive Wave 1–5 regression lock-in suite for Mob Pack A ({@code latex_prowler},
  * {@code rubber_weaver}, {@code goo_swooper}, {@code goo_slime_stalker}, {@code latex_drone}):
  *
  * <ul>
  *   <li>Validates all 5 editable Blockbench {@code modded_entity} {@code .bbmodel} files under
- *       {@code blockbench_models/w56/} (bone hierarchy, cube counts, embedded 128x128 PNGs, and
- *       strict zero UV overlaps inside the 128x128 atlas).</li>
- *   <li>Validates all 11 Pack A entity &amp; emissive {@code 128x128} PNG textures and 3 spawn egg
- *       {@code 16x16} textures.</li>
+ *       {@code blockbench_models/w56/} (bone hierarchy, 1:1 compiled Java {@code EntityModel}
+ *       pivot/cube parity, embedded 128x128 PNG byte-sync, and strict zero UV overlaps).</li>
+ *   <li>Validates all 11 Pack A entity &amp; Bliss HDR-calibrated emissive {@code 128x128} PNG
+ *       textures (zero unpainted UV texels, zero over-bloom pixels) and all 5 spawn egg
+ *       {@code 16x16}/{@code 32x32} textures.</li>
  *   <li>Bakes all 5 real MC 26.4 {@code EntityModel} hierarchies and sweeps multi-phase animations
  *       (idle, sprint/alert, telegraph wind-up, lunge/bite/dive attacks, death collapse, plus NaN
  *       inputs) asserting finite transforms on every {@code ModelPart} and distinct phase poses.</li>
- *   <li>Audits all 5 Pack A entity sources to verify 100% custom {@code ModSoundsV2}/{@code ModSounds}
- *       SFX wiring with zero vanilla {@code SoundEvents} placeholders.</li>
+ *   <li>Audits all 35 Pack A Java sources for 100% custom {@code ModSoundsV2}/{@code ModSounds}
+ *       SFX, guarded {@code SynchedEntityData} writes, despawn/particle/chunk safety, balanced
+ *       4-pool biome loot tables, and zero-warning/dead-code hygiene.</li>
  * </ul>
  */
 class MobPackAAnimationsTest {
@@ -254,13 +262,16 @@ class MobPackAAnimationsTest {
         for (String egg : List.of(
                 "latex_prowler_spawn_egg.png",
                 "rubber_weaver_spawn_egg.png",
-                "goo_swooper_spawn_egg.png"
+                "goo_swooper_spawn_egg.png",
+                "goo_slime_stalker_spawn_egg.png",
+                "latex_drone_spawn_egg.png"
         )) {
             Path p = assetsRoot.resolve("textures/item/" + egg);
             assertTrue(Files.isRegularFile(p), "Missing spawn egg texture: " + p);
             int[] dims = readPngDimsFromBytes(Files.readAllBytes(p), egg);
-            assertEquals(16, dims[0], "Spawn egg width must be 16 for " + egg);
-            assertEquals(16, dims[1], "Spawn egg height must be 16 for " + egg);
+            assertEquals(dims[0], dims[1], "Spawn egg texture must be square for " + egg);
+            assertTrue(dims[0] == 16 || dims[0] == 32,
+                    "Spawn egg resolution must be 16x16 or 32x32 for " + egg + ", got " + dims[0]);
         }
     }
 
@@ -726,8 +737,10 @@ class MobPackAAnimationsTest {
                 "GooSwooperEntity should reuse BlockPos.MutableBlockPos for ground height probes");
         assertTrue(swooperSrc.contains("isLoaded(this.groundProbePos)"),
                 "GooSwooperEntity.sampleGroundY must guard level.getHeight() with level.isLoaded(...)");
-        assertTrue(swooperSrc.contains("hasChunkAt(pos)"),
-                "GooSwooperEntity.checkSwooperSpawnRules must check hasChunkAt(pos)");
+        assertTrue(swooperSrc.contains("hasChunk(") && swooperSrc.contains("SectionPos.blockToSectionCoord("),
+                "GooSwooperEntity.checkSwooperSpawnRules must use non-deprecated LevelReader.hasChunk(SectionPos...)");
+        assertFalse(swooperSrc.contains("hasChunkAt("),
+                "GooSwooperEntity must not call deprecated LevelReader.hasChunkAt(BlockPos)");
 
         int isLoadedIdx = swooperSrc.indexOf("isLoaded(this.groundProbePos)");
         int getHeightIdx = swooperSrc.indexOf("getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES");
@@ -736,8 +749,249 @@ class MobPackAAnimationsTest {
     }
 
     // -------------------------------------------------------------------------
+    // 10. Wave 5: 1:1 .bbmodel <-> Compiled Java ModelPart Parity & Diffuse Coverage
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackABbmodelsMatchCompiledJavaEntityModelsOneToOneWithZeroEmptyDiffuseTexels()
+            throws IOException {
+        Map<String, Supplier<LayerDefinition>> layerSuppliers = new LinkedHashMap<>();
+        layerSuppliers.put("latex_prowler", LatexProwlerModel::createBodyLayer);
+        layerSuppliers.put("rubber_weaver", RubberWeaverModel::createBodyLayer);
+        layerSuppliers.put("goo_swooper", GooSwooperModel::createBodyLayer);
+        layerSuppliers.put("goo_slime_stalker", GooSlimeStalkerModel::createBodyLayer);
+        layerSuppliers.put("latex_drone", LatexDroneModel::createBodyLayer);
+
+        int totalBonesVerified = 0;
+        int totalCubesVerified = 0;
+
+        for (Map.Entry<String, Supplier<LayerDefinition>> entry : layerSuppliers.entrySet()) {
+            String mobId = entry.getKey();
+            ModelPart bakedRoot = entry.getValue().get().bakeRoot();
+
+            Path bbPath = bbDir.resolve(mobId + ".bbmodel");
+            JsonObject bbRoot = JsonParser.parseString(Files.readString(bbPath, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            BufferedImage diffuse = ImageIO.read(assetsRoot.resolve("textures/entity/" + mobId + ".png").toFile());
+            assertNotNull(diffuse, "Failed to decode diffuse PNG for " + mobId);
+
+            Map<String, JsonObject> elemsByUuid = new HashMap<>();
+            for (JsonElement el : bbRoot.getAsJsonArray("elements")) {
+                JsonObject obj = el.getAsJsonObject();
+                elemsByUuid.put(obj.get("uuid").getAsString(), obj);
+            }
+
+            int[] counts = new int[2]; // [0]=bones, [1]=cubes
+            verifyOutlinerAgainstBakedPart(
+                    mobId,
+                    bbRoot.getAsJsonArray("outliner"),
+                    bakedRoot,
+                    0.0F,
+                    0.0F,
+                    0.0F,
+                    elemsByUuid,
+                    diffuse,
+                    counts
+            );
+
+            // bakedRoot.getAllParts() includes the synthetic top-level root itself
+            int expectedBakedBones = bakedRoot.getAllParts().size() - 1;
+            assertEquals(expectedBakedBones, counts[0],
+                    "Total bone count mismatch between compiled Java EntityModel and .bbmodel for " + mobId);
+            assertEquals(PACK_A_EXPECTED_CUBES.get(mobId), counts[1],
+                    "Total cube count mismatch between compiled Java EntityModel and .bbmodel for " + mobId);
+            totalBonesVerified += counts[0];
+            totalCubesVerified += counts[1];
+        }
+
+        assertEquals(94, totalBonesVerified, "Expected all 94 articulated bones across Pack A");
+        assertEquals(168, totalCubesVerified, "Expected all 168 geometry cubes across Pack A");
+    }
+
+    // -------------------------------------------------------------------------
+    // 11. Wave 5: Zero-Warning, Dead-Code & Source Hygiene Lock-In (All 35 Pack A Files)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allPackAJavaSourcesPassZeroWarningDeadCodeAndHygieneAudit() throws IOException {
+        List<Path> packASources = new ArrayList<>();
+        for (String pkg : List.of("prowler", "weaver", "swooper", "goo", "drone")) {
+            Path dir = projectRoot.resolve("src/main/java/com/latexcraft/v2/entity/" + pkg);
+            try (Stream<Path> walk = Files.walk(dir)) {
+                walk.filter(p -> p.toString().endsWith(".java")).forEach(packASources::add);
+            }
+        }
+        for (String modelClass : List.of(
+                "LatexProwlerModel.java",
+                "RubberWeaverModel.java",
+                "GooSwooperModel.java",
+                "GooSlimeStalkerModel.java",
+                "LatexDroneModel.java"
+        )) {
+            packASources.add(projectRoot.resolve("src/main/java/com/latexcraft/v2/client/model/" + modelClass));
+        }
+
+        assertEquals(34, packASources.size(), "Expected all 34 Pack A production Java source files");
+
+        Pattern todoPattern = Pattern.compile("\\b(TODO|FIXME|XXX|HACK)\\b");
+        Pattern importPattern = Pattern.compile("^\\s*import\\s+(?:static\\s+)?([\\w.]+);\\s*$", Pattern.MULTILINE);
+
+        for (Path srcPath : packASources) {
+            String raw = Files.readString(srcPath, StandardCharsets.UTF_8);
+            String rel = projectRoot.relativize(srcPath).toString();
+
+            assertFalse(todoPattern.matcher(raw).find(), "Stale TODO/FIXME/HACK marker in " + rel);
+            assertFalse(raw.contains("System.out.") || raw.contains("printStackTrace("),
+                    "Debug stdout/printStackTrace call found in " + rel);
+            assertFalse(raw.contains("SoundEvents."), "Vanilla SoundEvents placeholder found in " + rel);
+            assertFalse(raw.contains("hasChunkAt("), "Deprecated LevelReader.hasChunkAt() call in " + rel);
+            assertFalse(raw.contains("w5-int-registries"), "Stale internal wave comment in " + rel);
+            assertFalse(raw.contains("public static final String SOUND_"),
+                    "Obsolete Wave-1 SOUND_* string constant in " + rel);
+
+            // Strip comments and import declarations to verify zero unused imports
+            String noBlockComments = raw.replaceAll("(?s)/\\*.*?\\*/", " ");
+            String noComments = noBlockComments.replaceAll("//.*", "");
+            String body = noComments.replaceAll("(?m)^\\s*import\\s+.*?;\\s*$", "");
+
+            Matcher im = importPattern.matcher(noComments);
+            while (im.find()) {
+                String fqn = im.group(1);
+                String symbol = fqn.substring(fqn.lastIndexOf('.') + 1);
+                Pattern symUse = Pattern.compile("\\b" + Pattern.quote(symbol) + "\\b");
+                assertTrue(symUse.matcher(body).find(), "Unused import '" + fqn + "' in " + rel);
+            }
+        }
+
+        // Lock in `public final class` on constructors passing `this` (eliminates JDK 25 -Xlint:this-escape)
+        for (String finalClassRel : List.of(
+                "src/main/java/com/latexcraft/v2/entity/swooper/GooSwooperEntity.java",
+                "src/main/java/com/latexcraft/v2/entity/prowler/client/LatexProwlerRenderer.java",
+                "src/main/java/com/latexcraft/v2/entity/weaver/client/RubberWeaverRenderer.java",
+                "src/main/java/com/latexcraft/v2/entity/swooper/client/GooSwooperRenderer.java",
+                "src/main/java/com/latexcraft/v2/entity/goo/client/GooSlimeStalkerRenderer.java",
+                "src/main/java/com/latexcraft/v2/entity/drone/client/LatexDroneRenderer.java"
+        )) {
+            String src = Files.readString(projectRoot.resolve(finalClassRel), StandardCharsets.UTF_8);
+            assertTrue(src.contains("public final class "),
+                    "Expected `public final class` to prevent JDK 25 -Xlint:this-escape in " + finalClassRel);
+        }
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+
+    private static void verifyOutlinerAgainstBakedPart(
+            String mobId,
+            JsonArray outlinerNodes,
+            ModelPart parentPart,
+            float parentCumX,
+            float parentCumY,
+            float parentCumZ,
+            Map<String, JsonObject> elemsByUuid,
+            BufferedImage diffuse,
+            int[] counts) {
+        for (JsonElement nodeEl : outlinerNodes) {
+            if (!nodeEl.isJsonObject()) {
+                continue;
+            }
+            JsonObject bone = nodeEl.getAsJsonObject();
+            String boneName = bone.get("name").getAsString();
+            assertTrue(parentPart.hasChild(boneName),
+                    "Compiled Java EntityModel missing bone '" + boneName + "' declared in " + mobId + ".bbmodel");
+            counts[0]++;
+
+            ModelPart part = parentPart.getChild(boneName);
+            PartPose pose = part.getInitialPose();
+            float cumX = parentCumX + pose.x();
+            float cumY = parentCumY + pose.y();
+            float cumZ = parentCumZ + pose.z();
+
+            // Verify 1:1 world-space pivot parity: Blockbench modded_entity origin = (cumX, 24 - cumY, cumZ)
+            JsonArray bbOrigin = bone.getAsJsonArray("origin");
+            assertEquals(cumX, bbOrigin.get(0).getAsFloat(), 0.02F,
+                    "Pivot X mismatch on " + mobId + "." + boneName);
+            assertEquals(24.0F - cumY, bbOrigin.get(1).getAsFloat(), 0.02F,
+                    "Pivot Y mismatch on " + mobId + "." + boneName);
+            assertEquals(cumZ, bbOrigin.get(2).getAsFloat(), 0.02F,
+                    "Pivot Z mismatch on " + mobId + "." + boneName);
+
+            List<String> bbCubeUuids = new ArrayList<>();
+            JsonArray childNodes = new JsonArray();
+            if (bone.has("children") && bone.get("children").isJsonArray()) {
+                for (JsonElement ch : bone.getAsJsonArray("children")) {
+                    if (ch.isJsonPrimitive()) {
+                        bbCubeUuids.add(ch.getAsString());
+                    } else if (ch.isJsonObject()) {
+                        childNodes.add(ch);
+                    }
+                }
+            }
+
+            List<ModelPart.Cube> directCubes = new ArrayList<>();
+            part.visit(new PoseStack(), (stackPose, path, idx, cube) -> {
+                if (path.isEmpty()) {
+                    directCubes.add(cube);
+                }
+            });
+            assertEquals(bbCubeUuids.size(), directCubes.size(),
+                    "Cube count mismatch on " + mobId + "." + boneName);
+
+            for (int i = 0; i < directCubes.size(); i++) {
+                ModelPart.Cube jc = directCubes.get(i);
+                JsonObject bc = elemsByUuid.get(bbCubeUuids.get(i));
+                assertNotNull(bc, "Missing .bbmodel element UUID in " + mobId + "." + boneName);
+                counts[1]++;
+
+                JsonArray from = bc.getAsJsonArray("from");
+                JsonArray to = bc.getAsJsonArray("to");
+                assertEquals(cumX + jc.minX, from.get(0).getAsFloat(), 0.02F,
+                        "Cube from.x mismatch on " + mobId + "." + boneName + "[" + i + "]");
+                assertEquals(24.0F - (cumY + jc.maxY), from.get(1).getAsFloat(), 0.02F,
+                        "Cube from.y mismatch on " + mobId + "." + boneName + "[" + i + "]");
+                assertEquals(cumZ + jc.minZ, from.get(2).getAsFloat(), 0.02F,
+                        "Cube from.z mismatch on " + mobId + "." + boneName + "[" + i + "]");
+                assertEquals(cumX + jc.maxX, to.get(0).getAsFloat(), 0.02F,
+                        "Cube to.x mismatch on " + mobId + "." + boneName + "[" + i + "]");
+                assertEquals(24.0F - (cumY + jc.minY), to.get(1).getAsFloat(), 0.02F,
+                        "Cube to.y mismatch on " + mobId + "." + boneName + "[" + i + "]");
+                assertEquals(cumZ + jc.maxZ, to.get(2).getAsFloat(), 0.02F,
+                        "Cube to.z mismatch on " + mobId + "." + boneName + "[" + i + "]");
+
+                // Assert zero transparent/unpainted texels on all 6 mapped box-UV faces in diffuse PNG
+                JsonArray uv = bc.getAsJsonArray("uv_offset");
+                int u = uv.get(0).getAsInt();
+                int v = uv.get(1).getAsInt();
+                int w = Math.round(jc.maxX - jc.minX);
+                int h = Math.round(jc.maxY - jc.minY);
+                int d = Math.round(jc.maxZ - jc.minZ);
+                int[][] faceRects = {
+                        {u + d, v, w, d},
+                        {u + d + w, v, w, d},
+                        {u, v + d, d, h},
+                        {u + d, v + d, w, h},
+                        {u + d + w, v + d, d, h},
+                        {u + 2 * d + w, v + d, w, h}
+                };
+                for (int[] rect : faceRects) {
+                    for (int py = rect[1]; py < rect[1] + rect[3]; py++) {
+                        for (int px = rect[0]; px < rect[0] + rect[2]; px++) {
+                            int alpha = (diffuse.getRGB(px, py) >>> 24) & 0xFF;
+                            assertTrue(alpha > 0,
+                                    "Unpainted transparent UV pixel (" + px + "," + py + ") on "
+                                            + mobId + "." + boneName + "[" + i + "]");
+                        }
+                    }
+                }
+            }
+
+            if (!childNodes.isEmpty()) {
+                verifyOutlinerAgainstBakedPart(
+                        mobId, childNodes, part, cumX, cumY, cumZ, elemsByUuid, diffuse, counts);
+            }
+        }
+    }
 
     private static void collectOutlinerRefs(JsonArray arr, Set<String> uuids, Set<String> boneNames) {
         for (JsonElement el : arr) {

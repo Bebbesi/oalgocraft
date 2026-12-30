@@ -282,6 +282,7 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         if (hit && target instanceof LivingEntity living) {
             if (!ModEffectsV2.isRubberBound(living)) {
                 ModEffectsV2.applyRubberBound(living, HIT_RUBBER_BOUND_TICKS, 0, living.position());
+                ModEffectsV2.applyBlackGooCoating(living, HIT_GOO_COATED_TICKS / 2, 0);
                 this.playSound(ModSounds.BATON_SHOCK.get(), 0.75f, 1.15f);
                 if (canEmitServerBurst()) {
                     level.sendParticles(
@@ -300,7 +301,6 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
                 ModEffectsV2.applyBlackGooCoating(living, HIT_GOO_COATED_TICKS, 0);
                 this.playSound(ModSounds.GOO_SQUELCH.get(), 0.70f, 0.95f);
             }
-            ModEffectsV2.applyBlackGooCoating(living, HIT_GOO_COATED_TICKS / 2, 0);
         }
         return hit;
     }

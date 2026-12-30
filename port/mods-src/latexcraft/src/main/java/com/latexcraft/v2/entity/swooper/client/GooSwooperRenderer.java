@@ -13,7 +13,7 @@ import net.minecraft.world.phys.Vec3;
  * MC 26.4 {@link MobRenderer} for {@code latexcraft:goo_swooper} with emissive
  * {@link GooSwooperEyesLayer}.
  */
-public class GooSwooperRenderer
+public final class GooSwooperRenderer
         extends MobRenderer<GooSwooperEntity, GooSwooperRenderState, GooSwooperModel> {
 
     public static final Identifier TEXTURE =

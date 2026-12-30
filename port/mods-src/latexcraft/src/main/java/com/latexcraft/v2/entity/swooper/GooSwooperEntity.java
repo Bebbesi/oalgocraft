@@ -5,6 +5,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.SectionPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -43,7 +44,7 @@ import net.minecraft.world.phys.Vec3;
  * aerial predator that circles above targets, flares its wings in a shrieking wind-up telegraph,
  * and dive-bombs in a folded-wing swoop strike leaving dual iridescent wingtip ribbon trails.
  */
-public class GooSwooperEntity extends Monster {
+public final class GooSwooperEntity extends Monster {
     public static final double MAX_HEALTH = 26.0;
     public static final double ARMOR = 2.0;
     public static final double FLYING_SPEED = 0.42;
@@ -63,11 +64,6 @@ public class GooSwooperEntity extends Monster {
     public static final double MAX_CRUISE_ALTITUDE = 16.0;
     public static final double SKYBOX_HEADROOM = 12.0;
     public static final double VOID_FLOOR_MARGIN = 6.0;
-
-    public static final String SOUND_IDLE = "swooper_idle";
-    public static final String SOUND_SWOOP = "swooper_swoop";
-    public static final String SOUND_HURT = "swooper_hurt";
-    public static final String SOUND_DEATH = "swooper_death";
 
     private static final byte EVENT_SWOOP_STRIKE = 4;
 
@@ -113,7 +109,10 @@ public class GooSwooperEntity extends Monster {
         if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
-        if (level.isOutsideBuildHeight(pos) || !level.hasChunkAt(pos)) {
+        if (level.isOutsideBuildHeight(pos)
+                || !level.hasChunk(
+                        SectionPos.blockToSectionCoord(pos.getX()),
+                        SectionPos.blockToSectionCoord(pos.getZ()))) {
             return false;
         }
         return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();

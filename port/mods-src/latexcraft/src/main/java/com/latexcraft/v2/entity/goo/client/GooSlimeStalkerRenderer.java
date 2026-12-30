@@ -14,7 +14,7 @@ import net.minecraft.resources.Identifier;
  * <p>Uses {@link GooSlimeStalkerModel} baked from {@link GooSlimeStalkerModel#LAYER_LOCATION} and
  * applies melee/pounce lunge kinematics from {@link GooSlimeStalkerRenderState}.
  */
-public class GooSlimeStalkerRenderer
+public final class GooSlimeStalkerRenderer
         extends MobRenderer<GooSlimeStalkerEntity, GooSlimeStalkerRenderState, GooSlimeStalkerModel> {
 
     public static final Identifier TEXTURE =
