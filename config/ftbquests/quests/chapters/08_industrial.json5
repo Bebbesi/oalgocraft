@@ -56,7 +56,7 @@
     {
       "id": "0C4EA55FA8E485A6",
       "x": 2.6,
-      "y": -2.0,
+      "y": -3.0,
       "shape": "rsquare",
       "icon": {
         "id": "create:andesite_alloy",
@@ -97,7 +97,7 @@
     {
       "id": "47E5D3AD1501DB6B",
       "x": 2.6,
-      "y": 2.5,
+      "y": 3.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_ingot",
@@ -137,8 +137,8 @@
     },
     {
       "id": "5399F26FC0B5C109",
-      "x": 5.35,
-      "y": -3.5,
+      "x": 6.15,
+      "y": -5.5,
       "shape": "rsquare",
       "icon": {
         "id": "create:cogwheel",
@@ -169,8 +169,8 @@
     },
     {
       "id": "457D2E986669A90B",
-      "x": 7.75,
-      "y": -3.5,
+      "x": 8.55,
+      "y": -5.0,
       "shape": "rsquare",
       "icon": {
         "id": "create:water_wheel",
@@ -209,8 +209,8 @@
     },
     {
       "id": "45F999C1DC62295E",
-      "x": 10.15,
-      "y": -2.0,
+      "x": 10.95,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "create:mechanical_press",
@@ -249,8 +249,8 @@
     },
     {
       "id": "1538EBED012DE2CB",
-      "x": 14.4,
-      "y": 0.5,
+      "x": 15.2,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "create:wrench",
@@ -289,8 +289,8 @@
     },
     {
       "id": "35A9A060DE3A80B2",
-      "x": 14.4,
-      "y": -1.5,
+      "x": 15.2,
+      "y": -2.0,
       "shape": "rsquare",
       "icon": {
         "id": "create:blaze_burner",
@@ -329,8 +329,8 @@
     },
     {
       "id": "328F8FFBDCCE538D",
-      "x": 16.8,
-      "y": 0.5,
+      "x": 17.6,
+      "y": 0.0,
       "shape": "rsquare",
       "icon": {
         "id": "create:brass_ingot",
@@ -370,8 +370,8 @@
     },
     {
       "id": "2A0E8F5FC8B0C925",
-      "x": 5.35,
-      "y": 3.0,
+      "x": 6.15,
+      "y": 2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_pickaxe",
@@ -410,8 +410,8 @@
     },
     {
       "id": "402FCD028D813537",
-      "x": 5.35,
-      "y": 7.5,
+      "x": 6.15,
+      "y": 8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_axe",
@@ -450,8 +450,8 @@
     },
     {
       "id": "2432498A1BB01EEA",
-      "x": 5.35,
-      "y": -1.5,
+      "x": 6.15,
+      "y": 6.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_shovel",
@@ -490,8 +490,8 @@
     },
     {
       "id": "4479A544A0F6D37C",
-      "x": 5.35,
-      "y": 1.0,
+      "x": 6.15,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_hoe",
@@ -530,8 +530,8 @@
     },
     {
       "id": "4ED4455B93887C6E",
-      "x": 7.75,
-      "y": 1.0,
+      "x": 8.55,
+      "y": 1.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_sword",
@@ -570,7 +570,7 @@
     },
     {
       "id": "417B8EF6835835EC",
-      "x": 10.15,
+      "x": 10.95,
       "y": 0.5,
       "shape": "circle",
       "icon": {
@@ -602,8 +602,8 @@
     },
     {
       "id": "76F1E4B0E8C0ECF8",
-      "x": 7.75,
-      "y": 8.0,
+      "x": 8.55,
+      "y": 8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_helmet",
@@ -633,7 +633,7 @@
     },
     {
       "id": "13EF60F2BD40AAE3",
-      "x": 10.15,
+      "x": 10.95,
       "y": 8.5,
       "shape": "rsquare",
       "icon": {
@@ -673,8 +673,8 @@
     },
     {
       "id": "0BED8A01DB6FC481",
-      "x": 14.4,
-      "y": 9.0,
+      "x": 15.2,
+      "y": 8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_leggings",
@@ -704,8 +704,8 @@
     },
     {
       "id": "7749550DB0215308",
-      "x": 16.8,
-      "y": 8.5,
+      "x": 17.6,
+      "y": 7.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:industrial_steel_boots",
@@ -744,8 +744,8 @@
     },
     {
       "id": "5F7914D61751E7A1",
-      "x": 7.75,
-      "y": -1.0,
+      "x": 8.55,
+      "y": -0.5,
       "shape": "circle",
       "icon": {
         "id": "create:sweet_roll",
@@ -786,8 +786,8 @@
     },
     {
       "id": "6823C2F144D4BA09",
-      "x": 14.4,
-      "y": -6.5,
+      "x": 15.2,
+      "y": -6.0,
       "shape": "circle",
       "icon": {
         "id": "create:item_vault",
@@ -828,8 +828,8 @@
     },
     {
       "id": "69DC6EED3F651866",
-      "x": 19.2,
-      "y": 3.25,
+      "x": 20.0,
+      "y": 2.5,
       "shape": "circle",
       "icon": {
         "id": "create:deployer",
@@ -869,8 +869,8 @@
     },
     {
       "id": "1D516CB979D0614A",
-      "x": 14.4,
-      "y": 2.5,
+      "x": 15.2,
+      "y": 2.0,
       "shape": "diamond",
       "icon": {
         "id": "create:goggles",
@@ -911,8 +911,8 @@
     },
     {
       "id": "2CA1EFDB84EA7E08",
-      "x": 10.15,
-      "y": -4.0,
+      "x": 10.95,
+      "y": -5.5,
       "shape": "circle",
       "icon": {
         "id": "create:millstone",
@@ -952,8 +952,8 @@
     },
     {
       "id": "5A8F877BCFBA75B9",
-      "x": 19.2,
-      "y": 5.5,
+      "x": 20.0,
+      "y": 4.5,
       "shape": "gear",
       "icon": {
         "id": "mowziesmobs:wrought_axe",
@@ -991,8 +991,8 @@
     },
     {
       "id": "7E0906AEEB323E12",
-      "x": 5.35,
-      "y": 5.0,
+      "x": 6.15,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "immersiveengineering:hammer",
@@ -1031,7 +1031,7 @@
     },
     {
       "id": "251F2C741AE924A5",
-      "x": 7.75,
+      "x": 8.55,
       "y": 5.5,
       "shape": "circle",
       "icon": {
@@ -1073,7 +1073,7 @@
     },
     {
       "id": "5ADF44A6F624D7D5",
-      "x": 10.15,
+      "x": 10.95,
       "y": 6.0,
       "shape": "circle",
       "icon": {
@@ -1115,7 +1115,7 @@
     },
     {
       "id": "11D8273336315920",
-      "x": 14.4,
+      "x": 15.2,
       "y": -4.0,
       "shape": "circle",
       "icon": {
@@ -1157,8 +1157,8 @@
     },
     {
       "id": "0606B244CA8620F3",
-      "x": 16.8,
-      "y": -4.0,
+      "x": 17.6,
+      "y": -4.5,
       "shape": "circle",
       "icon": {
         "id": "pneumaticcraft:air_compressor",
@@ -1198,8 +1198,8 @@
     },
     {
       "id": "69AD038E74C5D569",
-      "x": 19.2,
-      "y": -4.0,
+      "x": 20.0,
+      "y": -4.5,
       "shape": "circle",
       "icon": {
         "id": "pneumaticcraft:plastic",
@@ -1239,8 +1239,8 @@
     },
     {
       "id": "222FE9F7634854C8",
-      "x": 19.2,
-      "y": 1.0,
+      "x": 20.0,
+      "y": 0.5,
       "shape": "circle",
       "icon": {
         "id": "createdieselgenerators:diesel_engine",
@@ -1280,8 +1280,8 @@
     },
     {
       "id": "3F0C89471815D6F0",
-      "x": 21.6,
-      "y": 0.0,
+      "x": 22.4,
+      "y": -0.5,
       "shape": "circle",
       "icon": {
         "id": "immersivepetroleum:oil_can",
@@ -1320,8 +1320,8 @@
     },
     {
       "id": "3A2C1C4928FC15E2",
-      "x": 21.6,
-      "y": 2.0,
+      "x": 22.4,
+      "y": 1.5,
       "shape": "circle",
       "icon": {
         "id": "createoreexcavation:drilling_machine",
@@ -1360,8 +1360,8 @@
     },
     {
       "id": "64598113EC9FA293",
-      "x": 10.15,
-      "y": 3.0,
+      "x": 10.95,
+      "y": 3.5,
       "shape": "circle",
       "icon": {
         "id": "tacz:gun_smith_table",
@@ -1400,8 +1400,8 @@
     },
     {
       "id": "58332CD4772F1E39",
-      "x": 14.4,
-      "y": 5.0,
+      "x": 15.2,
+      "y": 4.5,
       "shape": "circle",
       "icon": {
         "id": "mts:mts.vehiclebench",
@@ -1440,8 +1440,8 @@
     },
     {
       "id": "0E79C2D6E0B7F951",
-      "x": 21.6,
-      "y": 4.0,
+      "x": 22.4,
+      "y": 3.5,
       "shape": "circle",
       "icon": {
         "id": "create_enchantment_industry:blaze_enchanter",
@@ -1481,8 +1481,8 @@
     },
     {
       "id": "4DC073E74D0F9340",
-      "x": 16.8,
-      "y": 2.5,
+      "x": 17.6,
+      "y": 2.0,
       "shape": "circle",
       "icon": {
         "id": "bits_n_bobs:girder_strut",
@@ -1522,8 +1522,8 @@
     },
     {
       "id": "7E5535928F12C152",
-      "x": 16.8,
-      "y": -1.5,
+      "x": 17.6,
+      "y": -2.0,
       "shape": "circle",
       "icon": {
         "id": "aeroworks:control_desk",
@@ -1562,8 +1562,8 @@
     },
     {
       "id": "6D578001E6FEBBAD",
-      "x": 24.0,
-      "y": 2.0,
+      "x": 24.8,
+      "y": 1.5,
       "shape": "circle",
       "icon": {
         "id": "simplequarries:simple_quarry",
@@ -1611,7 +1611,7 @@
     },
     {
       "id": "1A5B6CFD728FB9DB",
-      "x": 7.75,
+      "x": 8.55,
       "y": 3.5,
       "shape": "circle",
       "icon": {
@@ -1658,8 +1658,8 @@
     },
     {
       "id": "4344D3DA4DF832E1",
-      "x": 14.4,
-      "y": 7.0,
+      "x": 15.2,
+      "y": 6.5,
       "shape": "circle",
       "icon": {
         "id": "immersive_mechanical:connector_ehv",
@@ -1709,8 +1709,8 @@
     },
     {
       "id": "02A22725C8EA89E6",
-      "x": 16.8,
-      "y": 6.5,
+      "x": 17.6,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "immersive_mechanical:large_battery_core",
@@ -1758,9 +1758,229 @@
       ]
     },
     {
+      "id": "3363A14B3ED76B11",
+      "x": 6.15,
+      "y": -3.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:campfire",
+        "count": 1
+      },
+      "dependencies": [
+        "0C4EA55FA8E485A6"
+      ],
+      "tasks": [
+        {
+          "id": "46C604C895E81FA4",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "6F68BF4E95587D21",
+          "type": "item",
+          "item": {
+            "id": "minecraft:coal",
+            "count": 1
+          },
+          "count": 16
+        },
+        {
+          "id": "4C6AA3E62078D106",
+          "type": "item",
+          "item": {
+            "id": "minecraft:flint_and_steel",
+            "count": 1
+          }
+        },
+        {
+          "id": "7F37BC65C0242F63",
+          "type": "xp",
+          "xp": 120
+        }
+      ]
+    },
+    {
+      "id": "2373475135D74ECD",
+      "x": 2.6,
+      "y": -0.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:book",
+        "count": 1
+      },
+      "dependencies": [
+        "784DE22624552D0D"
+      ],
+      "tasks": [
+        {
+          "id": "182AA79F9F1EBE9C",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "7FD992B730EAD29D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:basalt",
+            "count": 1
+          },
+          "count": 32
+        },
+        {
+          "id": "53C1443FBD61FB1F",
+          "type": "item",
+          "item": {
+            "id": "minecraft:book",
+            "count": 1
+          }
+        },
+        {
+          "id": "7A6387E6EC85BD95",
+          "type": "xp",
+          "xp": 130
+        }
+      ]
+    },
+    {
+      "id": "5936AB7220470D64",
+      "x": 6.15,
+      "y": -1.5,
+      "shape": "rsquare",
+      "icon": {
+        "id": "minecraft:magma_block",
+        "count": 1
+      },
+      "dependencies": [
+        "2373475135D74ECD"
+      ],
+      "tasks": [
+        {
+          "id": "685FD3F5FD3B3106",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "3F3F4CEAE84BE485",
+          "type": "item",
+          "item": {
+            "id": "minecraft:iron_ingot",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "55598F3A4593127B",
+          "type": "item",
+          "item": {
+            "id": "minecraft:cauldron",
+            "count": 1
+          }
+        },
+        {
+          "id": "12960BDA13DE6B98",
+          "type": "xp",
+          "xp": 150
+        }
+      ]
+    },
+    {
+      "id": "2B35E35628D2EB34",
+      "x": 8.55,
+      "y": -2.5,
+      "shape": "circle",
+      "icon": {
+        "id": "minecraft:cauldron",
+        "count": 1
+      },
+      "optional": true,
+      "dependencies": [
+        "5936AB7220470D64"
+      ],
+      "tasks": [
+        {
+          "id": "692808A9B44DDCB5",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "16CF3120A9CA22C6",
+          "type": "item",
+          "item": {
+            "id": "minecraft:glass",
+            "count": 1
+          },
+          "count": 24
+        },
+        {
+          "id": "2A1DF5C2AB46D9D2",
+          "type": "item",
+          "item": {
+            "id": "minecraft:obsidian",
+            "count": 1
+          },
+          "count": 6
+        },
+        {
+          "id": "4F25EC3D32D05934",
+          "type": "xp",
+          "xp": 160
+        }
+      ]
+    },
+    {
+      "id": "06A2DB7828DCF68E",
+      "x": 10.95,
+      "y": -1.5,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:amethyst_cluster",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "2B35E35628D2EB34"
+      ],
+      "tasks": [
+        {
+          "id": "03B2CB5DEE060FC4",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "1F07A15B6A99B890",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "222CE86F852A976D",
+          "type": "item",
+          "item": {
+            "id": "minecraft:quartz",
+            "count": 1
+          },
+          "count": 12
+        },
+        {
+          "id": "6D4087F395671C15",
+          "type": "xp",
+          "xp": 180
+        }
+      ]
+    },
+    {
       "id": "431E9D15220F6974",
-      "x": 26.6,
-      "y": 2.0,
+      "x": 27.4,
+      "y": 1.5,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_industrial",
@@ -1789,7 +2009,10 @@
         "7749550DB0215308",
         "1D516CB979D0614A",
         "5A8F877BCFBA75B9",
-        "7E0906AEEB323E12"
+        "7E0906AEEB323E12",
+        "3363A14B3ED76B11",
+        "2373475135D74ECD",
+        "5936AB7220470D64"
       ],
       "tasks": [
         {

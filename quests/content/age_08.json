@@ -1775,6 +1775,237 @@
       ]
     },
     {
+      "key": "a08_create_low_heated",
+      "title": "Build a Basic Coal Burner",
+      "title_it": "Costruisci un Bruciatore a Carbone",
+      "subtitle": "Create Low-Heated · Industrial Age",
+      "subtitle_it": "Create Low-Heated · Età Industriale",
+      "description": [
+        "Craft a Basic Burner from 3 Andesite Alloy in a bucket shape for coal-powered Create heat before hunting Blazes.",
+        "Fill it by hand, hoppers, funnels, or a Mechanical Arm with any furnace fuel and ignite it with Flint and Steel.",
+        "It provides normal Blaze Burner heat for basins and steam boilers, though Blaze Cakes remain required for superheating."
+      ],
+      "description_it": [
+        "Crea un Bruciatore Base con 3 Lega di Andesite a forma di secchio per ottenere calore Create a carbone senza Blaze.",
+        "Riempilo a mano, con tramogge, imbuti o un Braccio Meccanico usando qualsiasi combustibile da fornace e accendilo con un Acciarino.",
+        "Fornisce calore normale da Bruciatore Blaze per vasche e caldaie a vapore; per il surriscaldamento servono ancora le Torte Blaze."
+      ],
+      "category": "Automation",
+      "mandatory": true,
+      "depends_on": [
+        "a08_field_kit"
+      ],
+      "icon": "minecraft:campfire",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Craft and ignite a Create Low-Heated Basic Burner",
+          "title_it": "Crea e accendi un Bruciatore Base di Create Low-Heated"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:coal",
+          "count": 16
+        },
+        {
+          "type": "item",
+          "item": "minecraft:flint_and_steel",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 120
+        }
+      ]
+    },
+    {
+      "key": "a08_xenoflux_codex",
+      "title": "Study the XenoFlux Codex",
+      "title_it": "Studia il Codex di XenoFlux",
+      "subtitle": "XenoFlux 1/4 · Apex Geothermal",
+      "subtitle_it": "XenoFlux 1/4 · Apex Geothermal",
+      "description": [
+        "Open your XenoFlux Codex (granted on first join or crafted from 1 Book + 1 Basalt) to explore T0–T10 Kelvin thermodynamics.",
+        "Smelt or blast Vanilla Basalt into Basalt Ingots to press your first plates, gears, and casings.",
+        "Press M inside the Codex to toggle live 3D blueprints and Blockbench multiblock core models."
+      ],
+      "description_it": [
+        "Apri il Codex di XenoFlux (ricevuto al primo ingresso o creato con 1 Libro + 1 Basalto) per scoprire la termodinamica Kelvin T0–T10.",
+        "Cuoci il Basalto in Lingotti di Basalto per ottenere le prime piastre, ingranaggi e casse.",
+        "Premi M nel Codex per passare tra schemi 3D e modelli reali dei nuclei multiblocco."
+      ],
+      "category": "Research",
+      "mandatory": true,
+      "depends_on": [
+        "a08_start"
+      ],
+      "icon": "minecraft:book",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Open the XenoFlux Codex and smelt Basalt Ingots",
+          "title_it": "Apri il Codex di XenoFlux e fondi Lingotti di Basalto"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:basalt",
+          "count": 32
+        },
+        {
+          "type": "item",
+          "item": "minecraft:book",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 130
+        }
+      ]
+    },
+    {
+      "key": "a08_xenoflux_machines",
+      "title": "Build a Crucible and Foundry",
+      "title_it": "Costruisci Crogiolo e Fonderia",
+      "subtitle": "XenoFlux 2/4 · Apex Geothermal",
+      "subtitle_it": "XenoFlux 2/4 · Apex Geothermal",
+      "description": [
+        "Assemble a Basalt Crucible (Basalt Plates, Casings, Cauldron, Furnace, Gear) and an Alloy Foundry to melt basalt into Molten Slag.",
+        "Alloy Iron and Basalt with Molten Slag into Slagsteel, then unlock Pyrite Brass and Obsidianic Steel as temperatures rise.",
+        "Safe Thermal Trip protects bases by default—exceeding maxTempK vents steam instead of exploding."
+      ],
+      "description_it": [
+        "Assembla un Crogiolo di Basalto (Piastre, Casse, Calderone, Fornace, Ingranaggio) e una Fonderia di Leghe per fondere il basalto in Scoria Fusa.",
+        "Lega Ferro e Basalto con Scoria Fusa per ottenere Acciaio di Scoria, poi passa ad Ottone Piritico e Acciaio Ossidiano.",
+        "Il Safe Thermal Trip protegge la base di default: superare la temperatura massima sfoga vapore invece di esplodere."
+      ],
+      "category": "Technology",
+      "mandatory": true,
+      "depends_on": [
+        "a08_xenoflux_codex"
+      ],
+      "icon": "minecraft:magma_block",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Craft the Basalt Crucible and Alloy Foundry",
+          "title_it": "Costruisci il Crogiolo di Basalto e la Fonderia di Leghe"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:iron_ingot",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "item": "minecraft:cauldron",
+          "count": 1
+        },
+        {
+          "type": "xp",
+          "amount": 150
+        }
+      ]
+    },
+    {
+      "key": "a08_xenoflux_fluids",
+      "title": "Route Geothermal Fluids",
+      "title_it": "Incanala i Fluidi Geotermici",
+      "subtitle": "XenoFlux 3/4 · Apex Geothermal",
+      "subtitle_it": "XenoFlux 3/4 · Apex Geothermal",
+      "description": [
+        "Link Basalt Fluid Pipes, stackable Cyber Tanks, Fluid Filter Valves, and a Primitive Magma Pump with the XenoFlux Wrench.",
+        "Add a Geothermal Dynamo, Heat Exchanger, Thermal Capacitor, and Slag Sifter to recover nuggets and quartz from slag.",
+        "All 200 cross-mod recipes bridge XenoFlux cleanly with Create, Immersive Engineering, Mekanism, AE2, and Farmer's Delight."
+      ],
+      "description_it": [
+        "Collega Tubi Fluidi in Basalto, Serbatoi Cyber impilabili, Valvole Filtro e una Pompa Magmatica Primitiva con la Chiave XenoFlux.",
+        "Aggiungi Dinamo Geotermica, Scambiatore di Calore, Condensatore Termico e Setaccio di Scorie per recuperare pepite e quarzo.",
+        "Le 200 ricette di compatibilità integrano XenoFlux con Create, Immersive Engineering, Mekanism, AE2 e Farmer's Delight."
+      ],
+      "category": "Automation",
+      "mandatory": false,
+      "depends_on": [
+        "a08_xenoflux_machines"
+      ],
+      "icon": "minecraft:cauldron",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Build a pressurized XenoFlux glass fluid network",
+          "title_it": "Realizza una rete fluidi in vetro pressurizzata di XenoFlux"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:glass",
+          "count": 24
+        },
+        {
+          "type": "item",
+          "item": "minecraft:obsidian",
+          "count": 6
+        },
+        {
+          "type": "xp",
+          "amount": 160
+        }
+      ]
+    },
+    {
+      "key": "a08_xenoflux_caldera",
+      "title": "Hunt Violite and Overdrive Tiers",
+      "title_it": "Cerca Violite e Tier Overdrive",
+      "subtitle": "XenoFlux 4/4 · Apex Geothermal",
+      "subtitle_it": "XenoFlux 4/4 · Apex Geothermal",
+      "description": [
+        "Craft the Thermal Compass and mine Violite Ore traces beneath Stony Peaks, Dripstone Caves, Eroded Badlands, and Volcanic vents.",
+        "Refine Violite Alloy, equip Cyber Thermal Goggles in Curios, and cultivate Pyro-Flax, Slagbloom, Cryo-Fern, and Aether Bloom inside the Phytogenic Pyro-Dome.",
+        "Higher tiers (Xeno-Titanium through Singularity Core) naturally require Netherite, Dragon's Breath, Nether Stars, and Echo Shards as you climb future Ages."
+      ],
+      "description_it": [
+        "Costruisci la Bussola Termica ed estrai tracce di Minerale di Violite sotto Cime Pietrose, Grotte di Stalattiti e Calanchi Erosi.",
+        "Raffina la Lega di Violite, indossa gli Occhiali Termici Cyber in Curios e coltiva Piro-Lino, Fiorscoria, Crio-Felce e Fiore dell'Etere nella Piro-Cupola Fitogenica.",
+        "I tier superiori (Xeno-Titanio fino a Nucleo di Singolarità) richiedono naturalmente Netherite, Respiro di Drago, Stelle del Nether e Schegge dell'Eco nelle Età future."
+      ],
+      "category": "Exploration",
+      "mandatory": false,
+      "depends_on": [
+        "a08_xenoflux_fluids"
+      ],
+      "icon": "minecraft:amethyst_cluster",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Locate Violite Ore and plan T4–T10 progression",
+          "title_it": "Trova Minerale di Violite e pianifica la progressione T4–T10"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:amethyst_shard",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "item": "minecraft:quartz",
+          "count": 12
+        },
+        {
+          "type": "xp",
+          "amount": 180
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a08_complete",
       "title": "Complete the Industrial Age",
       "title_it": "Completa l'Età Industriale",
@@ -1811,7 +2042,10 @@
         "a08_boots",
         "a08_frontier",
         "a08_age_boss",
-        "a08_ie_hammer"
+        "a08_ie_hammer",
+        "a08_create_low_heated",
+        "a08_xenoflux_codex",
+        "a08_xenoflux_machines"
       ],
       "icon": "oalgocraft:relic_industrial",
       "tasks": [

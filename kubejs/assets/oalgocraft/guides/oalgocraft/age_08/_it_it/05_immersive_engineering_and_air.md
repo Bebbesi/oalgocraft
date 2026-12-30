@@ -105,6 +105,15 @@ Avvia subito lo scavo verticale automatico senza grandi strutture:
   <ItemIcon id="simplequarries:autosmelt_upgrade" />
 </ItemGrid>
 
+## XenoFlux — Apex Geothermal
+
+Sblocca la **termodinamica Kelvin cyber-vulcanica** (**T0–T10**), reti fluidi in vetro impilabili e pirocoltura insieme a Create e Immersive Engineering:
+
+- **Studia il Codex di XenoFlux:** consegnato al primo ingresso (o creato con **1 <ItemLink id="minecraft:book" /> + 1 <ItemLink id="minecraft:basalt" />**). Premi **M** per alternare schemi 3D e modelli reali dei nuclei multiblocco.
+- **Costruisci Crogiolo e Fonderia:** fondi **Lingotti di Basalto**, assembla **Crogiolo di Basalto** e **Fonderia di Leghe**, produci **Scoria Fusa**, **Acciaio di Scoria**, **Ottone Piritico** e **Acciaio Ossidiano**. Di default `hardcoreThermalExplosion = false` sfoga vapore in sicurezza.
+- **Reti Fluidi ed Esplorazione:** collega **Tubi Fluidi**, **Serbatoi Cyber**, **Valvole Filtro** e **Pompe Magmatiche** con la **Chiave XenoFlux**; cerca tracce di **Violite** sotto Cime Pietrose, Grotte di Stalattiti e Calanchi Erosi con la **Bussola Termica**.
+- **Scala Multi-Età e Compatibilità:** include **200** ricette compatibili con **Create**, **IE**, **Mekanism**, **AE2** e **Farmer's Delight**. I tier avanzati (**Xeno-Titanio → Nucleo di Singolarità**) richiedono naturalmente Netherite, Respiro di Drago, Stelle del Nether e Schegge dell'Eco.
+
 ## Prossimo Passo
 
 Esplora armi da fuoco industriali e veicoli pesanti, potenzia depositi e velivoli precedenti e sconfiggi il **Ferrous Wroughtnaut** in [Arsenale, Veicoli e Wroughtnaut](06_storage_flight_and_boss.md).

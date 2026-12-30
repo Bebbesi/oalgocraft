@@ -1,0 +1,11 @@
+{
+  "id": "ages-v1070-xenoflux",
+  "block": "ages",
+  "priority": 2,
+  "status": "done",
+  "title": "Add XenoFlux and update new mods in Ages, quests, and Age 8 guides",
+  "description": "Adds TRIPTECH: XenoFlux (Age 8 Industrial, Codex Day-1 at Age 1, safe config/xenoflux-local.toml), adds Age 8 quests and EN/IT GuideME entries for Create Low-Heated and XenoFlux, and refreshes LatexCraft Age 9 quest counts to match v1.0.69.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

@@ -41,7 +41,8 @@ Heavy industry roars to life in **Age 8**! Early Create kinetics, fluids, Brass,
 - **Immersive Engineering** (+ Petroleum, Posts, **Immersive Mechanical**, **Immersive Cooking & Farming**) — Coke Oven, Blast Furnace, Alloy Kiln, LV/EHV wiring, Chrome/Nichrome machinery, and multiblock industrial kitchens.
 - **Simple Quarries** — compact automated quarries with drillbits, range modules, autosmelt, and Fortune upgrades.
 - **PneumaticCraft** — compressed iron, air compressors, pressure chambers, plastic refining, and pneumatic upgrades.
-- **Heavy Create Addons** — Diesel Generators, Ore Excavation drilling machines, and Enchantment Industry (Blaze Enchanter!).
+- **Heavy Create Addons** — Diesel Generators, Ore Excavation drilling machines, **Create Low-Heated** (coal-fired Basic Burner), and Enchantment Industry (Blaze Enchanter!).
+- **XenoFlux — Apex Geothermal** — T0–T10 Kelvin thermodynamics, glass fluid networks, Cyber Tanks, pyroculture bio-refining, and 200 cross-mod recipes (**XenoFlux Codex** unlocked from Day 1).
 - **Vehicles & Firearms** — MTS Vehicle Bench, Point Blank, TaCZ Gun Smith Table, Just Enough Guns, and NTGL.
 - *(Already unlocked earlier: wooden/copper storage in Ages 2–3, early Create in Ages 3–4, Tom's Storage/Pipez/Aircraft/Steam in Age 5, Brass & Railways in Age 6!)*
 

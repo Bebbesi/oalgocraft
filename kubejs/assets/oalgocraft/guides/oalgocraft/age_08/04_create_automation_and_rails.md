@@ -40,6 +40,7 @@ Once Brass is flowing, **Create** explodes into full factory engineering: infini
 ## Create Addons Unlocked in Age 8
 
 - **Create Ore Excavation:** Survey infinite deep veins first, then raise a **<ItemLink id="createoreexcavation:drilling_machine" />** *(rewards a Drill ready to slot inside!)* for endless copper, iron, zinc, and gold!
+- **Create Low-Heated (Build a Basic Coal Burner):** Craft a **Basic Burner** from **3 Andesite Alloy** in a bucket shape for coal- and wood-fueled **Create** heat inside basins and steam boilers *(Blaze Burners remain needed for superheating)*.
 - **Create Diesel Generators & Immersive Petroleum:** Distill crude oil into fuel for compact **<ItemLink id="createdieselgenerators:diesel_engine" />** torque and keep machines topped up with an **<ItemLink id="immersivepetroleum:oil_can" />**.
 - **Create Enchantment Industry:** Upgrade a Blaze Burner at a **Smithing Table** using a **Blaze Upgrade Smithing Template** and an **Enchanting Table** to build a **<ItemLink id="create_enchantment_industry:blaze_enchanter" />** for automated liquid-XP enchanting!
 - **Bits 'n' Bobs *(optional)*:** Span diagonal trusses and heavy framing with **<ItemLink id="bits_n_bobs:girder_strut" />** blocks and spin oversized kinetic flywheels on a **<ItemLink id="bits_n_bobs:flywheel_bearing" />**.

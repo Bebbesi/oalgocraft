@@ -2272,6 +2272,46 @@
     "Inseriscilo al centro del multiblocco Batteria Grande e sfrutta Mine Terrestri e Torrette Laser ad alta energia per proteggere la tua fabbrica."
   ],
   "task.320BDF43FC6DAED4.title": "Crea un Nucleo Batteria Grande",
+  "quest.3363A14B3ED76B11.title": "Costruisci un Bruciatore a Carbone",
+  "quest.3363A14B3ED76B11.subtitle": "Create Low-Heated · Età Industriale",
+  "quest.3363A14B3ED76B11.quest_desc": [
+    "Crea un Bruciatore Base con 3 Lega di Andesite a forma di secchio per ottenere calore Create a carbone senza Blaze.",
+    "Riempilo a mano, con tramogge, imbuti o un Braccio Meccanico usando qualsiasi combustibile da fornace e accendilo con un Acciarino.",
+    "Fornisce calore normale da Bruciatore Blaze per vasche e caldaie a vapore; per il surriscaldamento servono ancora le Torte Blaze."
+  ],
+  "task.46C604C895E81FA4.title": "Crea e accendi un Bruciatore Base di Create Low-Heated",
+  "quest.2373475135D74ECD.title": "Studia il Codex di XenoFlux",
+  "quest.2373475135D74ECD.subtitle": "XenoFlux 1/4 · Apex Geothermal",
+  "quest.2373475135D74ECD.quest_desc": [
+    "Apri il Codex di XenoFlux (ricevuto al primo ingresso o creato con 1 Libro + 1 Basalto) per scoprire la termodinamica Kelvin T0–T10.",
+    "Cuoci il Basalto in Lingotti di Basalto per ottenere le prime piastre, ingranaggi e casse.",
+    "Premi M nel Codex per passare tra schemi 3D e modelli reali dei nuclei multiblocco."
+  ],
+  "task.182AA79F9F1EBE9C.title": "Apri il Codex di XenoFlux e fondi Lingotti di Basalto",
+  "quest.5936AB7220470D64.title": "Costruisci Crogiolo e Fonderia",
+  "quest.5936AB7220470D64.subtitle": "XenoFlux 2/4 · Apex Geothermal",
+  "quest.5936AB7220470D64.quest_desc": [
+    "Assembla un Crogiolo di Basalto (Piastre, Casse, Calderone, Fornace, Ingranaggio) e una Fonderia di Leghe per fondere il basalto in Scoria Fusa.",
+    "Lega Ferro e Basalto con Scoria Fusa per ottenere Acciaio di Scoria, poi passa ad Ottone Piritico e Acciaio Ossidiano.",
+    "Il Safe Thermal Trip protegge la base di default: superare la temperatura massima sfoga vapore invece di esplodere."
+  ],
+  "task.685FD3F5FD3B3106.title": "Costruisci il Crogiolo di Basalto e la Fonderia di Leghe",
+  "quest.2B35E35628D2EB34.title": "Incanala i Fluidi Geotermici",
+  "quest.2B35E35628D2EB34.subtitle": "XenoFlux 3/4 · Apex Geothermal",
+  "quest.2B35E35628D2EB34.quest_desc": [
+    "Collega Tubi Fluidi in Basalto, Serbatoi Cyber impilabili, Valvole Filtro e una Pompa Magmatica Primitiva con la Chiave XenoFlux.",
+    "Aggiungi Dinamo Geotermica, Scambiatore di Calore, Condensatore Termico e Setaccio di Scorie per recuperare pepite e quarzo.",
+    "Le 200 ricette di compatibilità integrano XenoFlux con Create, Immersive Engineering, Mekanism, AE2 e Farmer's Delight."
+  ],
+  "task.692808A9B44DDCB5.title": "Realizza una rete fluidi in vetro pressurizzata di XenoFlux",
+  "quest.06A2DB7828DCF68E.title": "Cerca Violite e Tier Overdrive",
+  "quest.06A2DB7828DCF68E.subtitle": "XenoFlux 4/4 · Apex Geothermal",
+  "quest.06A2DB7828DCF68E.quest_desc": [
+    "Costruisci la Bussola Termica ed estrai tracce di Minerale di Violite sotto Cime Pietrose, Grotte di Stalattiti e Calanchi Erosi.",
+    "Raffina la Lega di Violite, indossa gli Occhiali Termici Cyber in Curios e coltiva Piro-Lino, Fiorscoria, Crio-Felce e Fiore dell'Etere nella Piro-Cupola Fitogenica.",
+    "I tier superiori (Xeno-Titanio fino a Nucleo di Singolarità) richiedono naturalmente Netherite, Respiro di Drago, Stelle del Nether e Schegge dell'Eco nelle Età future."
+  ],
+  "task.03B2CB5DEE060FC4.title": "Trova Minerale di Violite e pianifica la progressione T4–T10",
   "quest.431E9D15220F6974.title": "Completa l'Età Industriale",
   "quest.431E9D15220F6974.subtitle": "Tappa obbligatoria dell'Età",
   "quest.431E9D15220F6974.quest_desc": [
@@ -2601,19 +2641,19 @@
   "quest.3DB997F27A86CD85.title": "Esplora i Mega-Dungeon del Lattice",
   "quest.3DB997F27A86CD85.subtitle": "Esplorazione Facoltativa · LatexCraft 3/4",
   "quest.3DB997F27A86CD85.quest_desc": [
-    "Tra i 10 biomi—dalle Foreste di Gomma Vellutata e Paludi Perlacee agli Altopiani d'Ossidiana e Canyon Abissali—sorgono decine di luoghi e 6 colossali Mega-Dungeon.",
-    "Assalta la Basilica del Sovrano Sommerso, l'Alveare della Progenitrice, il Nexus di Contenimento, il Santuario del Serafino Cremisi, la Grande Raffineria e il Caveau del Labirinto.",
+    "Tra i 12 biomi (10 di superficie + 2 di caverne profonde) sorgono 140 strutture artigianali in 35 set, inclusi 15 colossali Mega-Dungeon.",
+    "Assalta il Colosseo del Sovrano d'Ossidiana, la Basilica dei Geodi Bioluminescenti, la Basilica del Sovrano Sommerso, l'Alveare della Progenitrice, il Nexus di Contenimento e il Santuario del Serafino Cremisi.",
     "Porta armi a distanza, Carote d'Oro e una Bussola dell'Esploratore o la Bussola Abissale per localizzare monumenti di superficie e caverne profonde."
   ],
-  "task.08E35EDA0C834867.title": "Esplora i 10 Biomi e i 6 Mega-Dungeon",
+  "task.08E35EDA0C834867.title": "Esplora i 12 Biomi, 140 Strutture e 15 Mega-Dungeon",
   "quest.126394400E49CDF1.title": "Sfida i Sovrani del Lattice",
   "quest.126394400E49CDF1.subtitle": "Boss Facoltativi · LatexCraft 4/4",
   "quest.126394400E49CDF1.quest_desc": [
-    "Cinque boss supremi custodiscono i segreti della Dimensione del Lattice: il Leviatano del Lattice evocato al suo Altare, più i Quattro Sovrani multi-fase nei loro Mega-Dungeon.",
-    "Sconfiggi il Sovrano Abissale, la Progenitrice delle Caverne, il Custode Architetto Cromato e l'Idra Serafino Cremisi per ottenere Trofei Epici e Armi dei Boss.",
+    "Undici boss supremi custodiscono i segreti della Dimensione del Lattice: il Leviatano del Lattice evocato al suo Altare, più i 10 Sovrani multi-fase nei loro Mega-Dungeon.",
+    "Sconfiggi il Sovrano Abissale, la Progenitrice delle Caverne, il Custode Architetto Cromato, l'Idra Serafino Cremisi e gli altri sei Sovrani per ottenere Trofei Epici e Armi dei Boss.",
     "Esponi i Trofei sui piedistalli scolpiti o forgiali in Amuleti Reliquia dei Boss per bonus passivi acquatici, sotterranei, cinetici e radiosi."
   ],
-  "task.6E8DA5DD57F745DD.title": "Affronta il Leviatano del Lattice e i Quattro Sovrani",
+  "task.6E8DA5DD57F745DD.title": "Affronta il Leviatano del Lattice e i 10 Sovrani",
   "quest.069AA288DDB59B77.title": "Prepara gli Elisir del Lattice",
   "quest.069AA288DDB59B77.subtitle": "Alchimia LatexCraft · Età Elettrica",
   "quest.069AA288DDB59B77.quest_desc": [

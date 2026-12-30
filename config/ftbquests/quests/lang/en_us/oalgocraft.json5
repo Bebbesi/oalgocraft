@@ -2272,6 +2272,46 @@
     "Place it at the heart of the Large Battery multiblock, and explore Immersive Mechanical's Landmines and High-Energy Laser Turrets to defend your grid."
   ],
   "task.320BDF43FC6DAED4.title": "Craft a Large Battery Core",
+  "quest.3363A14B3ED76B11.title": "Build a Basic Coal Burner",
+  "quest.3363A14B3ED76B11.subtitle": "Create Low-Heated · Industrial Age",
+  "quest.3363A14B3ED76B11.quest_desc": [
+    "Craft a Basic Burner from 3 Andesite Alloy in a bucket shape for coal-powered Create heat before hunting Blazes.",
+    "Fill it by hand, hoppers, funnels, or a Mechanical Arm with any furnace fuel and ignite it with Flint and Steel.",
+    "It provides normal Blaze Burner heat for basins and steam boilers, though Blaze Cakes remain required for superheating."
+  ],
+  "task.46C604C895E81FA4.title": "Craft and ignite a Create Low-Heated Basic Burner",
+  "quest.2373475135D74ECD.title": "Study the XenoFlux Codex",
+  "quest.2373475135D74ECD.subtitle": "XenoFlux 1/4 · Apex Geothermal",
+  "quest.2373475135D74ECD.quest_desc": [
+    "Open your XenoFlux Codex (granted on first join or crafted from 1 Book + 1 Basalt) to explore T0–T10 Kelvin thermodynamics.",
+    "Smelt or blast Vanilla Basalt into Basalt Ingots to press your first plates, gears, and casings.",
+    "Press M inside the Codex to toggle live 3D blueprints and Blockbench multiblock core models."
+  ],
+  "task.182AA79F9F1EBE9C.title": "Open the XenoFlux Codex and smelt Basalt Ingots",
+  "quest.5936AB7220470D64.title": "Build a Crucible and Foundry",
+  "quest.5936AB7220470D64.subtitle": "XenoFlux 2/4 · Apex Geothermal",
+  "quest.5936AB7220470D64.quest_desc": [
+    "Assemble a Basalt Crucible (Basalt Plates, Casings, Cauldron, Furnace, Gear) and an Alloy Foundry to melt basalt into Molten Slag.",
+    "Alloy Iron and Basalt with Molten Slag into Slagsteel, then unlock Pyrite Brass and Obsidianic Steel as temperatures rise.",
+    "Safe Thermal Trip protects bases by default—exceeding maxTempK vents steam instead of exploding."
+  ],
+  "task.685FD3F5FD3B3106.title": "Craft the Basalt Crucible and Alloy Foundry",
+  "quest.2B35E35628D2EB34.title": "Route Geothermal Fluids",
+  "quest.2B35E35628D2EB34.subtitle": "XenoFlux 3/4 · Apex Geothermal",
+  "quest.2B35E35628D2EB34.quest_desc": [
+    "Link Basalt Fluid Pipes, stackable Cyber Tanks, Fluid Filter Valves, and a Primitive Magma Pump with the XenoFlux Wrench.",
+    "Add a Geothermal Dynamo, Heat Exchanger, Thermal Capacitor, and Slag Sifter to recover nuggets and quartz from slag.",
+    "All 200 cross-mod recipes bridge XenoFlux cleanly with Create, Immersive Engineering, Mekanism, AE2, and Farmer's Delight."
+  ],
+  "task.692808A9B44DDCB5.title": "Build a pressurized XenoFlux glass fluid network",
+  "quest.06A2DB7828DCF68E.title": "Hunt Violite and Overdrive Tiers",
+  "quest.06A2DB7828DCF68E.subtitle": "XenoFlux 4/4 · Apex Geothermal",
+  "quest.06A2DB7828DCF68E.quest_desc": [
+    "Craft the Thermal Compass and mine Violite Ore traces beneath Stony Peaks, Dripstone Caves, Eroded Badlands, and Volcanic vents.",
+    "Refine Violite Alloy, equip Cyber Thermal Goggles in Curios, and cultivate Pyro-Flax, Slagbloom, Cryo-Fern, and Aether Bloom inside the Phytogenic Pyro-Dome.",
+    "Higher tiers (Xeno-Titanium through Singularity Core) naturally require Netherite, Dragon's Breath, Nether Stars, and Echo Shards as you climb future Ages."
+  ],
+  "task.03B2CB5DEE060FC4.title": "Locate Violite Ore and plan T4–T10 progression",
   "quest.431E9D15220F6974.title": "Complete the Industrial Age",
   "quest.431E9D15220F6974.subtitle": "Mandatory Age milestone",
   "quest.431E9D15220F6974.quest_desc": [
@@ -2601,19 +2641,19 @@
   "quest.3DB997F27A86CD85.title": "Chart the Latex Mega-Dungeons",
   "quest.3DB997F27A86CD85.subtitle": "Optional Exploration · LatexCraft 3/4",
   "quest.3DB997F27A86CD85.quest_desc": [
-    "Across all 10 biomes—from Velvet Rubber Forests and Pearlescent Marshes to Obsidian Spire Highlands and Bioluminescent Abyss Canyons—stand dozens of landmarks and 6 colossal Mega-Dungeons.",
-    "Raid the Sunken Sovereign Basilica, Abyssal Brood Hive, Prime Containment Nexus, Crimson Seraph Sanctuary, Grand Latex Refinery Complex, and Abyssal Labyrinth Vault.",
+    "Across all 12 biomes (10 surface + 2 deep cavern biomes) stand 140 handcrafted structures across 35 sets, including 15 colossal Mega-Dungeons.",
+    "Raid the Obsidian Sovereign Colosseum, Bioluminescent Geode Basilica, Sunken Sovereign Basilica, Abyssal Brood Hive, Prime Containment Nexus, and Crimson Seraph Sanctuary.",
     "Bring ranged firepower, Golden Carrots, and an Explorer's Compass or Abyssal Structure Compass to chart both surface monuments and vaulted deep caverns."
   ],
-  "task.08E35EDA0C834867.title": "Survey the 10 Biomes and 6 Mega-Dungeons",
+  "task.08E35EDA0C834867.title": "Survey the 12 Biomes, 140 Structures and 15 Mega-Dungeons",
   "quest.126394400E49CDF1.title": "Challenge the Latex Sovereigns",
   "quest.126394400E49CDF1.subtitle": "Optional Bosses · LatexCraft 4/4",
   "quest.126394400E49CDF1.quest_desc": [
-    "Five apex bosses guard the secrets of The Latex Dimension: the Latex Leviathan summoned at its Altar, plus the Four Multi-Phase Sovereigns inside their Mega-Dungeons.",
-    "Overcome the Abyssal Tentacle Sovereign, Cavern Brood Mother, Chrome Architect Warden, and Crimson Seraph Hydra to claim Epic Boss Trophies and Signature Boss Weapons.",
+    "Eleven apex bosses guard the secrets of The Latex Dimension: the Latex Leviathan summoned at its Altar, plus the 10 Multi-Phase Sovereigns inside their Mega-Dungeons.",
+    "Overcome the Abyssal Tentacle Sovereign, Cavern Brood Mother, Chrome Architect Warden, Crimson Seraph Hydra, and the six higher Sovereigns to claim Epic Boss Trophies and Signature Boss Weapons.",
     "Display your Trophies on sculpted pedestals or forge them into Boss Relic Charms for passive aquatic, cavern, kinetic, and radiant buffs."
   ],
-  "task.6E8DA5DD57F745DD.title": "Confront the Latex Leviathan and Four Sovereigns",
+  "task.6E8DA5DD57F745DD.title": "Confront the Latex Leviathan and 10 Sovereigns",
   "quest.069AA288DDB59B77.title": "Brew Latex Dimension Elixirs",
   "quest.069AA288DDB59B77.subtitle": "LatexCraft Alchemy · Electrical Age",
   "quest.069AA288DDB59B77.quest_desc": [
