@@ -2,7 +2,8 @@
   "type": "minecraft:crafting_shapeless",
   "category": "misc",
   "ingredients": [
-    "latexcraft:crimson_resin_log"
+    "latexcraft:crimson_resin_log",
+    "minecraft:iron_nugget"
   ],
   "result": {
     "id": "latexcraft:latex_goo_ball",
