@@ -1,0 +1,38 @@
+{
+  "en_us": {
+    "advancement.latexcraft.conqueror_of_all_sovereigns.description": "Claim all 6 Epic Boss Trophies across The Latex Dimension, including the Empress Diadem and Colossus Heart",
+    "advancement.latexcraft.conqueror_of_all_sovereigns.title": "Conqueror of All Six Sovereigns",
+    "advancement.latexcraft.discover_empress_palace.description": "Step into the colossal Obsidian Empress Palace beneath its gothic spires and stained glass vaults",
+    "advancement.latexcraft.discover_empress_palace.title": "Court of the Obsidian Empress",
+    "advancement.latexcraft.discover_titan_foundry.description": "Infiltrate the towering Vulcanized Titan Foundry amid molten amber crucibles and siege smokestacks",
+    "advancement.latexcraft.discover_titan_foundry.title": "Crucible of the Vulcanized Titan",
+    "advancement.latexcraft.equip_sovereign_armor.description": "Equip the complete 4-piece Sovereign Abyssal Armor set simultaneously to awaken its full-set mastery",
+    "advancement.latexcraft.equip_sovereign_armor.title": "Mantle of the Abyssal Sovereign",
+    "advancement.latexcraft.invoke_boss_altar.description": "Place a Sovereign Summon Altar and forge a Boss Summoning Catalyst to call forth a rematch",
+    "advancement.latexcraft.invoke_boss_altar.title": "Ritual of the Eternal Rematch",
+    "advancement.latexcraft.master_latex_alchemist.description": "Brew and gather all 6 Latex Dimension elixirs and delicacies: four elixirs, Candied Resin Amber, and Luminous Lotus Tea",
+    "advancement.latexcraft.master_latex_alchemist.title": "Master Latex Alchemist",
+    "advancement.latexcraft.slay_obsidian_empress.description": "Defeat the Abyssal Obsidian Empress inside her gothic throne hall and claim her Obsidian Diadem",
+    "advancement.latexcraft.slay_obsidian_empress.title": "Shattered Diadem",
+    "advancement.latexcraft.slay_titan_colossus.description": "Defeat the Vulcanized Titan Colossus inside the Foundry Crucible Arena and claim its Vulcan Heart",
+    "advancement.latexcraft.slay_titan_colossus.title": "Meltdown of the Colossus"
+  },
+  "it_it": {
+    "advancement.latexcraft.conqueror_of_all_sovereigns.description": "Conquista tutti e 6 i Trofei Epici dei Boss nella Dimensione del Lattice, inclusi il Diadema dell'Imperatrice e il Cuore del Colosso",
+    "advancement.latexcraft.conqueror_of_all_sovereigns.title": "Conquistatore dei Sei Sovrani",
+    "advancement.latexcraft.discover_empress_palace.description": "Varca le soglie del colossale Palazzo dell'Imperatrice d'Ossidiana sotto le sue guglie gotiche e vetrate",
+    "advancement.latexcraft.discover_empress_palace.title": "Corte dell'Imperatrice d'Ossidiana",
+    "advancement.latexcraft.discover_titan_foundry.description": "Infiltrati nell'imponente Fonderia del Titano Vulcanizzato tra crogioli d'ambra fusa e ciminiere d'assedio",
+    "advancement.latexcraft.discover_titan_foundry.title": "Crogiolo del Titano Vulcanizzato",
+    "advancement.latexcraft.equip_sovereign_armor.description": "Indossa contemporaneamente l'intera Armatura Abissale del Sovrano da 4 pezzi per risvegliarne il potere completo",
+    "advancement.latexcraft.equip_sovereign_armor.title": "Manto del Sovrano Abissale",
+    "advancement.latexcraft.invoke_boss_altar.description": "Posiziona un Altare di Evocazione del Sovrano e forgia un Catalizzatore per evocare una rivincita contro un Boss",
+    "advancement.latexcraft.invoke_boss_altar.title": "Rituale della Rivincita Eterna",
+    "advancement.latexcraft.master_latex_alchemist.description": "Distilla e raccogli tutti e 6 gli elisir e le prelibatezze della Dimensione: i quattro elisir, l'Ambra di Resina Candita e il Tè di Loto Luminoso",
+    "advancement.latexcraft.master_latex_alchemist.title": "Maestro Alchimista del Lattice",
+    "advancement.latexcraft.slay_obsidian_empress.description": "Sconfiggi l'Imperatrice d'Ossidiana Abissale nella sua sala del trono gotica e conquista il suo Diadema d'Ossidiana",
+    "advancement.latexcraft.slay_obsidian_empress.title": "Diadema Infranto",
+    "advancement.latexcraft.slay_titan_colossus.description": "Sconfiggi il Colosso Titano Vulcanizzato nell'Arena del Crogiolo e conquista il suo Cuore Vulcanico",
+    "advancement.latexcraft.slay_titan_colossus.title": "Fusione del Colosso"
+  }
+}
