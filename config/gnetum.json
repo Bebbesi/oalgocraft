@@ -1,0 +1,21 @@
+{
+  "enabled": {
+    "value": "ON"
+  },
+  "autoDisable": {
+    "value": "AUTO"
+  },
+  "showHudFps": {
+    "value": "ON"
+  },
+  "downscale": {
+    "value": "OFF"
+  },
+  "fastFboBlit": {
+    "value": "ON"
+  },
+  "numberOfPasses": 2,
+  "maxFps": 60,
+  "screenMaxFps": 20,
+  "map": {}
+}
