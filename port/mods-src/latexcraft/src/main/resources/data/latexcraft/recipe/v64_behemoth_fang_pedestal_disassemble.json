@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:behemoth_fang_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:behemoth_abyssal_fang",
+    "count": 1
+  }
+}

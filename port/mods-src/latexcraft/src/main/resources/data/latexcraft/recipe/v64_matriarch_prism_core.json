@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "NGN",
+    "POP",
+    "RNR"
+  ],
+  "key": {
+    "N": "latexcraft:cyan_neon_tube",
+    "G": "latexcraft:amethyst_latex_geode_core",
+    "P": "latexcraft:processed_latex_orb",
+    "O": "latexcraft:rose_crystal_spire",
+    "R": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:matriarch_prism_core",
+    "count": 1
+  }
+}

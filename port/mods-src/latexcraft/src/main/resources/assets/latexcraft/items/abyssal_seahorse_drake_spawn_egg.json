@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/abyssal_seahorse_drake_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15582116
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -10289182
+      }
+    ]
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "CSC",
+    "POP",
+    "RCR"
+  ],
+  "key": {
+    "C": "latexcraft:glowing_latex_coral_fan",
+    "S": "latexcraft:pearlescent_shell_cluster",
+    "P": "latexcraft:processed_latex_orb",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "R": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:behemoth_trench_conch",
+    "count": 1
+  }
+}
