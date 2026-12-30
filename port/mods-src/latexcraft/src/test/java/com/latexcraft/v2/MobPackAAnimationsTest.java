@@ -1,0 +1,541 @@
+package com.latexcraft.v2;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import com.latexcraft.v2.client.model.GooSlimeStalkerModel;
+import com.latexcraft.v2.client.model.GooSwooperModel;
+import com.latexcraft.v2.client.model.LatexDroneModel;
+import com.latexcraft.v2.client.model.LatexProwlerModel;
+import com.latexcraft.v2.client.model.RubberWeaverModel;
+import com.latexcraft.v2.entity.drone.client.LatexDroneRenderState;
+import com.latexcraft.v2.entity.goo.client.GooSlimeStalkerRenderState;
+import com.latexcraft.v2.entity.prowler.client.LatexProwlerRenderState;
+import com.latexcraft.v2.entity.swooper.client.GooSwooperRenderState;
+import com.latexcraft.v2.entity.weaver.client.RubberWeaverRenderState;
+import java.io.IOException;
+import java.nio.ByteBuffer;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.Base64;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.minecraft.client.model.geom.ModelPart;
+import net.neoforged.neoforge.registries.DeferredHolder;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Comprehensive verification suite for Wave 2/5 Mob Pack A ({@code latex_prowler},
+ * {@code rubber_weaver}, {@code goo_swooper}, {@code goo_slime_stalker}, {@code latex_drone}):
+ *
+ * <ul>
+ *   <li>Validates all 5 editable Blockbench {@code modded_entity} {@code .bbmodel} files under
+ *       {@code blockbench_models/w56/} (bone hierarchy, cube counts, embedded 128x128 PNGs, and
+ *       strict zero UV overlaps inside the 128x128 atlas).</li>
+ *   <li>Validates all 11 Pack A entity &amp; emissive {@code 128x128} PNG textures and 3 spawn egg
+ *       {@code 16x16} textures.</li>
+ *   <li>Bakes all 5 real MC 26.4 {@code EntityModel} hierarchies and sweeps multi-phase animations
+ *       (idle, sprint/alert, telegraph wind-up, lunge/bite/dive attacks, death collapse, plus NaN
+ *       inputs) asserting finite transforms on every {@code ModelPart} and distinct phase poses.</li>
+ *   <li>Audits all 5 Pack A entity sources to verify 100% custom {@code ModSoundsV2}/{@code ModSounds}
+ *       SFX wiring with zero vanilla {@code SoundEvents} placeholders.</li>
+ * </ul>
+ */
+class MobPackAAnimationsTest {
+
+    private static final Map<String, Integer> PACK_A_EXPECTED_CUBES = new LinkedHashMap<>();
+
+    static {
+        PACK_A_EXPECTED_CUBES.put("latex_prowler", 32);
+        PACK_A_EXPECTED_CUBES.put("rubber_weaver", 31);
+        PACK_A_EXPECTED_CUBES.put("goo_swooper", 26);
+        PACK_A_EXPECTED_CUBES.put("goo_slime_stalker", 39);
+        PACK_A_EXPECTED_CUBES.put("latex_drone", 40);
+    }
+
+    private static final List<String> PACK_A_ENTITY_SOURCES = List.of(
+            "src/main/java/com/latexcraft/v2/entity/prowler/LatexProwlerEntity.java",
+            "src/main/java/com/latexcraft/v2/entity/weaver/RubberWeaverEntity.java",
+            "src/main/java/com/latexcraft/v2/entity/swooper/GooSwooperEntity.java",
+            "src/main/java/com/latexcraft/v2/entity/goo/GooSlimeStalkerEntity.java",
+            "src/main/java/com/latexcraft/v2/entity/drone/LatexDroneEntity.java"
+    );
+
+    private static final Pattern MOD_SOUNDS_V2_REF =
+            Pattern.compile("\\bModSoundsV2\\.([A-Z0-9_]+)\\b");
+
+    private static Path projectRoot;
+    private static Path bbDir;
+    private static Path assetsRoot;
+
+    @BeforeAll
+    static void locatePaths() {
+        Path cursor = Path.of("").toAbsolutePath().normalize();
+        while (cursor != null && !Files.isDirectory(cursor.resolve("src/main/resources/assets/latexcraft"))) {
+            cursor = cursor.getParent();
+        }
+        assertNotNull(cursor, "Could not locate latexcraft module root");
+        projectRoot = cursor;
+        bbDir = projectRoot.resolve("blockbench_models/w56");
+        assetsRoot = projectRoot.resolve("src/main/resources/assets/latexcraft");
+    }
+
+    // -------------------------------------------------------------------------
+    // 1. Blockbench modded_entity .bbmodel Schema, Hierarchy & Embedded PNGs
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackABbmodelsParseCleanlyWithModdedEntityFormatBoneHierarchyAndEmbedded128x128Textures()
+            throws IOException {
+        for (Map.Entry<String, Integer> entry : PACK_A_EXPECTED_CUBES.entrySet()) {
+            String mobId = entry.getKey();
+            int expectedCubes = entry.getValue();
+            Path bbPath = bbDir.resolve(mobId + ".bbmodel");
+            assertTrue(Files.isRegularFile(bbPath), "Missing Pack A .bbmodel: " + bbPath);
+
+            JsonObject root = JsonParser.parseString(Files.readString(bbPath, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+
+            JsonObject meta = root.getAsJsonObject("meta");
+            assertNotNull(meta, "Missing meta object in " + mobId);
+            assertEquals("modded_entity", meta.get("model_format").getAsString(),
+                    "model_format must be modded_entity in " + mobId);
+            assertTrue(meta.get("box_uv").getAsBoolean(), "box_uv must be true in " + mobId);
+
+            JsonObject res = root.getAsJsonObject("resolution");
+            assertNotNull(res, "Missing resolution in " + mobId);
+            assertEquals(128, res.get("width").getAsInt(), "Expected 128 width in " + mobId);
+            assertEquals(128, res.get("height").getAsInt(), "Expected 128 height in " + mobId);
+
+            JsonArray elements = root.getAsJsonArray("elements");
+            assertNotNull(elements, "Missing elements array in " + mobId);
+            assertEquals(expectedCubes, elements.size(), "Cube count mismatch in " + mobId);
+
+            Set<String> elementUuids = new HashSet<>();
+            for (JsonElement el : elements) {
+                JsonObject cube = el.getAsJsonObject();
+                String uuid = cube.get("uuid").getAsString();
+                assertTrue(elementUuids.add(uuid), "Duplicate element UUID in " + mobId + ": " + uuid);
+                assertTrue(cube.has("from") && cube.has("to") && cube.has("uv_offset"),
+                        "Cube missing geometry/uv_offset in " + mobId);
+            }
+
+            // Verify outliner bone hierarchy references every single cube UUID
+            JsonArray outliner = root.getAsJsonArray("outliner");
+            assertNotNull(outliner, "Missing outliner in " + mobId);
+            assertFalse(outliner.isEmpty(), "Empty outliner in " + mobId);
+            Set<String> referencedUuids = new HashSet<>();
+            Set<String> boneNames = new HashSet<>();
+            collectOutlinerRefs(outliner, referencedUuids, boneNames);
+            assertEquals(elementUuids, referencedUuids,
+                    "Outliner bone hierarchy must reference every cube 1:1 in " + mobId);
+            assertTrue(boneNames.size() >= 6, "Expected articulated multi-bone hierarchy in " + mobId);
+
+            // Verify embedded 128x128 base + emissive PNG data URIs
+            JsonArray textures = root.getAsJsonArray("textures");
+            assertNotNull(textures, "Missing textures array in " + mobId);
+            int expectedTexCount = mobId.equals("latex_drone") ? 3 : 2;
+            assertEquals(expectedTexCount, textures.size(), "Unexpected embedded texture count in " + mobId);
+
+            for (JsonElement texEl : textures) {
+                JsonObject tex = texEl.getAsJsonObject();
+                String source = tex.get("source").getAsString();
+                assertTrue(source.startsWith("data:image/png;base64,"),
+                        "Embedded texture must be PNG data URI in " + mobId);
+                byte[] decoded = Base64.getDecoder().decode(source.substring("data:image/png;base64,".length()));
+                int[] dims = readPngDimsFromBytes(decoded, mobId + "/" + tex.get("name").getAsString());
+                assertEquals(128, dims[0], "Embedded PNG width must be 128 in " + mobId);
+                assertEquals(128, dims[1], "Embedded PNG height must be 128 in " + mobId);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 2. Zero Box-UV Overlaps & Strict 128x128 Atlas Bounds Across All 5 Models
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackABbmodelsHaveZeroUvOverlapsAndStayInside128x128Atlas() throws IOException {
+        for (String mobId : PACK_A_EXPECTED_CUBES.keySet()) {
+            Path bbPath = bbDir.resolve(mobId + ".bbmodel");
+            JsonObject root = JsonParser.parseString(Files.readString(bbPath, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            int atlasW = root.getAsJsonObject("resolution").get("width").getAsInt();
+            int atlasH = root.getAsJsonObject("resolution").get("height").getAsInt();
+
+            Map<Long, String> occupiedTexels = new HashMap<>();
+            for (JsonElement el : root.getAsJsonArray("elements")) {
+                JsonObject cube = el.getAsJsonObject();
+                String name = cube.get("name").getAsString();
+                JsonArray from = cube.getAsJsonArray("from");
+                JsonArray to = cube.getAsJsonArray("to");
+                JsonArray uvOff = cube.getAsJsonArray("uv_offset");
+
+                int u = uvOff.get(0).getAsInt();
+                int v = uvOff.get(1).getAsInt();
+                int w = Math.round(to.get(0).getAsFloat() - from.get(0).getAsFloat());
+                int h = Math.round(to.get(1).getAsFloat() - from.get(1).getAsFloat());
+                int d = Math.round(to.get(2).getAsFloat() - from.get(2).getAsFloat());
+                assertTrue(w > 0 && h > 0 && d > 0, "Non-positive cube dimensions in " + mobId + "." + name);
+
+                int[][] faceRects = {
+                        {u + d, v, w, d},                 // top
+                        {u + d + w, v, w, d},             // bottom
+                        {u, v + d, d, h},                 // right
+                        {u + d, v + d, w, h},             // front
+                        {u + d + w, v + d, d, h},         // left
+                        {u + 2 * d + w, v + d, w, h}      // back
+                };
+                for (int f = 0; f < faceRects.length; f++) {
+                    int rx = faceRects[f][0];
+                    int ry = faceRects[f][1];
+                    int rw = faceRects[f][2];
+                    int rh = faceRects[f][3];
+                    assertTrue(rx >= 0 && ry >= 0 && rx + rw <= atlasW && ry + rh <= atlasH,
+                            "UV rect out of bounds for " + mobId + "." + name + " face " + f);
+                    for (int py = ry; py < ry + rh; py++) {
+                        for (int px = rx; px < rx + rw; px++) {
+                            long key = (((long) py) << 16) | (px & 0xFFFFL);
+                            String prev = occupiedTexels.putIfAbsent(key, name);
+                            assertTrue(prev == null,
+                                    "UV overlap in " + mobId + " at (" + px + "," + py + ") between "
+                                            + prev + " and " + name);
+                        }
+                    }
+                }
+            }
+            assertTrue(occupiedTexels.size() > 1500, "Expected rich UV coverage in " + mobId);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 3. All 11 Entity/Emissive 128x128 Textures & 3 Spawn Egg 16x16 Textures
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackAEntityAndEmissiveTexturesAreValid128x128Pngs() throws IOException {
+        List<String> entityTextures = List.of(
+                "latex_prowler.png", "latex_prowler_eyes.png",
+                "rubber_weaver.png", "rubber_weaver_eyes.png",
+                "goo_swooper.png", "goo_swooper_eyes.png",
+                "goo_slime_stalker.png", "goo_slime_stalker_eyes.png",
+                "latex_drone.png", "latex_drone_eyes.png", "latex_drone_eyes_alert.png"
+        );
+        for (String tex : entityTextures) {
+            Path p = assetsRoot.resolve("textures/entity/" + tex);
+            assertTrue(Files.isRegularFile(p), "Missing entity texture: " + p);
+            int[] dims = readPngDimsFromBytes(Files.readAllBytes(p), tex);
+            assertEquals(128, dims[0], "Width must be 128 for " + tex);
+            assertEquals(128, dims[1], "Height must be 128 for " + tex);
+        }
+
+        for (String egg : List.of(
+                "latex_prowler_spawn_egg.png",
+                "rubber_weaver_spawn_egg.png",
+                "goo_swooper_spawn_egg.png"
+        )) {
+            Path p = assetsRoot.resolve("textures/item/" + egg);
+            assertTrue(Files.isRegularFile(p), "Missing spawn egg texture: " + p);
+            int[] dims = readPngDimsFromBytes(Files.readAllBytes(p), egg);
+            assertEquals(16, dims[0], "Spawn egg width must be 16 for " + egg);
+            assertEquals(16, dims[1], "Spawn egg height must be 16 for " + egg);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 4. Live Bake & Multi-Phase Animation Invariants (NaN-Free + Distinct Poses)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackAModelsBakeAndAnimateFiniteAcrossIdleSprintTelegraphAttackAndDeath() {
+        // --- 1. LatexProwlerModel ---
+        ModelPart prowlerRoot = LatexProwlerModel.createBodyLayer().bakeRoot();
+        LatexProwlerModel prowler = new LatexProwlerModel(prowlerRoot);
+        LatexProwlerRenderState ps = new LatexProwlerRenderState();
+
+        ps.ageInTicks = 20.0F;
+        prowler.setupAnim(ps);
+        float prowlerIdleBodyY = prowlerRoot.getChild("body").y;
+
+        ps.stalking = true;
+        ps.stalkCharge = 1.0F;
+        prowler.setupAnim(ps);
+        float prowlerStalkBodyY = prowlerRoot.getChild("body").y;
+        assertTrue(prowlerStalkBodyY > prowlerIdleBodyY + 1.5F,
+                "Prowler stalk crouch telegraph must drop body noticeably lower than idle");
+
+        ps.stalking = false;
+        ps.pounceProgress = 0.5F;
+        prowler.setupAnim(ps);
+        assertAllPartsFinite("LatexProwlerModel(pounce)", prowler.allParts());
+
+        ps.pounceProgress = 0.0F;
+        ps.deathTime = 18.0F;
+        prowler.setupAnim(ps);
+        assertTrue(prowlerRoot.getChild("body").y > prowlerIdleBodyY + 4.0F,
+                "Prowler death collapse must drop body toward ground");
+        assertAllPartsFinite("LatexProwlerModel(death)", prowler.allParts());
+
+        // Hostile NaN/Infinity resilience + sweep
+        for (int i = 0; i <= 40; i++) {
+            ps = new LatexProwlerRenderState();
+            ps.ageInTicks = i == 0 ? Float.NaN : i * 11.3F;
+            ps.walkAnimationPos = i == 1 ? Float.POSITIVE_INFINITY : i * 2.1F;
+            ps.walkAnimationSpeed = (i % 5) * 0.25F;
+            ps.yRot = -90.0F + i * 4.5F;
+            ps.xRot = -60.0F + i * 3.0F;
+            ps.stalking = (i % 3) == 0;
+            ps.stalkCharge = (i % 4) / 3.0F;
+            ps.pounceProgress = (i % 5) / 4.0F;
+            ps.attackProgress = (i % 6) / 5.0F;
+            ps.deathTime = (i % 7 == 0) ? (i % 20) : 0.0F;
+            prowler.setupAnim(ps);
+            assertAllPartsFinite("LatexProwlerModel(sweep=" + i + ")", prowler.allParts());
+        }
+
+        // --- 2. RubberWeaverModel ---
+        ModelPart weaverRoot = RubberWeaverModel.createBodyLayer().bakeRoot();
+        RubberWeaverModel weaver = new RubberWeaverModel(weaverRoot);
+        RubberWeaverRenderState ws = new RubberWeaverRenderState();
+
+        ws.ageInTicks = 15.0F;
+        weaver.setupAnim(ws);
+        float weaverIdleAbdX = weaverRoot.getChild("body").getChild("abdomen").xRot;
+
+        ws.spitCharging = true;
+        ws.spitChargeProgress = 1.0F;
+        weaver.setupAnim(ws);
+        assertTrue(weaverRoot.getChild("body").getChild("abdomen").xRot > weaverIdleAbdX + 0.18F,
+                "Weaver spit telegraph must elevate pressurized abdomen");
+
+        ws.spitCharging = false;
+        ws.deathTime = 18.0F;
+        weaver.setupAnim(ws);
+        assertTrue(weaverRoot.getChild("body").y > 19.0F, "Weaver death collapse must lower body");
+
+        for (int i = 0; i <= 40; i++) {
+            ws = new RubberWeaverRenderState();
+            ws.ageInTicks = i == 0 ? Float.NaN : i * 9.7F;
+            ws.walkAnimationPos = i * 1.9F;
+            ws.walkAnimationSpeed = (i % 4) * 0.33F;
+            ws.spitCharging = (i % 3) == 0;
+            ws.spitChargeProgress = (i % 5) / 4.0F;
+            ws.biteProgress = (i % 4) / 3.0F;
+            ws.spitRecoilProgress = (i % 6) / 5.0F;
+            ws.deathTime = (i % 8 == 0) ? 14.0F : 0.0F;
+            weaver.setupAnim(ws);
+            assertAllPartsFinite("RubberWeaverModel(sweep=" + i + ")", weaver.allParts());
+        }
+
+        // --- 3. GooSwooperModel ---
+        ModelPart swooperRoot = GooSwooperModel.createBodyLayer().bakeRoot();
+        GooSwooperModel swooper = new GooSwooperModel(swooperRoot);
+        GooSwooperRenderState ss = new GooSwooperRenderState();
+
+        ss.ageInTicks = 25.0F;
+        ss.diveWindupProgress = 1.0F;
+        swooper.setupAnim(ss);
+        assertTrue(swooperRoot.getChild("body").xRot < -0.25F,
+                "Swooper pre-dive shriek flare must pitch nose upward");
+
+        ss.diveWindupProgress = 0.0F;
+        ss.diving = true;
+        ss.verticalPitch = 0.2F;
+        swooper.setupAnim(ss);
+        assertTrue(swooperRoot.getChild("body").xRot > 0.5F,
+                "Swooper peregrine dive must pitch nose steeply downward");
+
+        ss.diving = false;
+        ss.deathTime = 18.0F;
+        swooper.setupAnim(ss);
+        assertTrue(swooperRoot.getChild("body").y > 18.5F, "Swooper death collapse must lower body");
+
+        for (int i = 0; i <= 40; i++) {
+            ss = new GooSwooperRenderState();
+            ss.ageInTicks = i == 0 ? Float.NaN : i * 13.1F;
+            ss.diving = (i % 3) == 1;
+            ss.diveWindupProgress = (i % 4) == 0 ? 0.75F : 0.0F;
+            ss.strikeProgress = (i % 5) / 4.0F;
+            ss.verticalPitch = i == 2 ? Float.NaN : -0.5F + (i % 10) * 0.1F;
+            ss.deathTime = (i % 9 == 0) ? 16.0F : 0.0F;
+            swooper.setupAnim(ss);
+            assertAllPartsFinite("GooSwooperModel(sweep=" + i + ")", swooper.allParts());
+        }
+
+        // --- 4. GooSlimeStalkerModel ---
+        ModelPart stalkerRoot = GooSlimeStalkerModel.createBodyLayer().bakeRoot();
+        GooSlimeStalkerModel stalker = new GooSlimeStalkerModel(stalkerRoot);
+        GooSlimeStalkerRenderState gs = new GooSlimeStalkerRenderState();
+
+        gs.ageInTicks = 18.0F;
+        gs.pounceWindupProgress = 1.0F;
+        stalker.setupAnim(gs);
+        assertTrue(stalkerRoot.getChild("body").getChild("torso_upper").getChild("left_arm").xRot < -1.2F,
+                "Stalker leap wind-up must pull heavy left slam-claw high overhead");
+
+        gs.pounceWindupProgress = 0.0F;
+        gs.deathTime = 18.0F;
+        stalker.setupAnim(gs);
+        assertTrue(stalkerRoot.getChild("body").y > 18.0F, "Stalker death collapse must slump downward");
+
+        for (int i = 0; i <= 40; i++) {
+            gs = new GooSlimeStalkerRenderState();
+            gs.ageInTicks = i == 0 ? Float.NaN : i * 8.5F;
+            gs.walkAnimationPos = i * 1.7F;
+            gs.walkAnimationSpeed = (i % 5) * 0.25F;
+            gs.pounceWindupProgress = (i % 4) == 0 ? 0.8F : 0.0F;
+            gs.isLeaping = (i % 5) == 1;
+            gs.ticksSinceKineticHitFeedback = (i % 6) == 0 ? 5.0F : 0.0F;
+            gs.deathTime = (i % 10 == 0) ? 15.0F : 0.0F;
+            stalker.setupAnim(gs);
+            stalker.applyAttackLunge((i % 5) * 0.25F);
+            assertAllPartsFinite("GooSlimeStalkerModel(sweep=" + i + ")", stalker.allParts());
+        }
+
+        // --- 5. LatexDroneModel ---
+        ModelPart droneRoot = LatexDroneModel.createBodyLayer().bakeRoot();
+        LatexDroneModel<LatexDroneRenderState> drone = new LatexDroneModel<>(droneRoot);
+        LatexDroneRenderState ds = new LatexDroneRenderState();
+
+        ds.ageInTicks = 30.0F;
+        drone.setupAnim(ds);
+        float droneIdleArmX = droneRoot.getChild("root").getChild("pelvis")
+                .getChild("torso").getChild("right_arm").xRot;
+
+        ds.scannerAlert = true;
+        ds.spitCharging = true;
+        ds.spitChargeProgress = 1.0F;
+        drone.setupAnim(ds);
+        float droneChargeArmX = droneRoot.getChild("root").getChild("pelvis")
+                .getChild("torso").getChild("right_arm").xRot;
+        assertTrue(droneChargeArmX < droneIdleArmX - 0.5F,
+                "Drone spit-charge telegraph must raise hydraulic arms forward");
+
+        ds.spitCharging = false;
+        ds.deathTime = 18.0F;
+        drone.setupAnim(ds);
+        assertTrue(droneRoot.getChild("root").getChild("pelvis").y > -8.0F,
+                "Drone death collapse must slump pelvis downward");
+
+        for (int i = 0; i <= 40; i++) {
+            ds = new LatexDroneRenderState();
+            ds.ageInTicks = i == 0 ? Float.NaN : i * 10.2F;
+            ds.walkAnimationPos = i * 1.4F;
+            ds.walkAnimationSpeed = (i % 4) * 0.3F;
+            ds.scannerAlert = (i % 2) == 0;
+            ds.spitCharging = (i % 3) == 0;
+            ds.spitChargeProgress = (i % 5) / 4.0F;
+            ds.deathTime = (i % 9 == 0) ? 18.0F : 0.0F;
+            drone.setupAnim(ds);
+            drone.applyAttackProgress((i % 4) / 3.0F);
+            assertAllPartsFinite("LatexDroneModel(sweep=" + i + ")", drone.allParts());
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Custom ModSoundsV2 SFX Wiring Verification (Zero Vanilla SoundEvents)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackAEntitiesWireCustomModSoundsWithZeroVanillaPlaceholders() throws IOException {
+        Set<String> registeredV2SoundPaths = new HashSet<>();
+        for (DeferredHolder<?, ?> holder : ModSoundsV2.SOUNDS.getEntries()) {
+            registeredV2SoundPaths.add(holder.getId().getPath());
+        }
+        JsonObject soundsJson = JsonParser.parseString(
+                Files.readString(assetsRoot.resolve("sounds.json"), StandardCharsets.UTF_8)
+        ).getAsJsonObject();
+
+        Set<String> referencedConstants = new HashSet<>();
+        for (String relPath : PACK_A_ENTITY_SOURCES) {
+            Path srcPath = projectRoot.resolve(relPath);
+            assertTrue(Files.isRegularFile(srcPath), "Missing Pack A entity source: " + srcPath);
+            String src = Files.readString(srcPath, StandardCharsets.UTF_8);
+
+            assertFalse(src.contains("SoundEvents."),
+                    "Pack A entity must NOT use vanilla SoundEvents placeholders: " + relPath);
+            assertFalse(src.contains("import net.minecraft.sounds.SoundEvents;"),
+                    "Unused vanilla SoundEvents import in: " + relPath);
+
+            Matcher m = MOD_SOUNDS_V2_REF.matcher(src);
+            int refsInFile = 0;
+            while (m.find()) {
+                String constName = m.group(1);
+                String soundPath = constName.toLowerCase();
+                assertTrue(registeredV2SoundPaths.contains(soundPath),
+                        "Unregistered ModSoundsV2 constant " + constName + " in " + relPath);
+                assertTrue(soundsJson.has(soundPath),
+                        "Missing sounds.json entry for " + soundPath + " referenced by " + relPath);
+                referencedConstants.add(soundPath);
+                refsInFile++;
+            }
+            assertTrue(refsInFile >= 3, "Expected >=3 ModSoundsV2 SFX hooks in " + relPath);
+        }
+
+        // All 12 dedicated Pack A studio SFX events must be actively wired
+        for (String required : List.of(
+                "prowler_idle", "prowler_pounce", "prowler_hurt", "prowler_death",
+                "weaver_idle", "weaver_spit", "weaver_hurt", "weaver_death",
+                "swooper_idle", "swooper_swoop", "swooper_hurt", "swooper_death"
+        )) {
+            assertTrue(referencedConstants.contains(required),
+                    "Dedicated Pack A sound event not wired in entity code: " + required);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // Helpers
+    // -------------------------------------------------------------------------
+
+    private static void collectOutlinerRefs(JsonArray arr, Set<String> uuids, Set<String> boneNames) {
+        for (JsonElement el : arr) {
+            if (el.isJsonPrimitive()) {
+                uuids.add(el.getAsString());
+            } else if (el.isJsonObject()) {
+                JsonObject bone = el.getAsJsonObject();
+                if (bone.has("name")) {
+                    boneNames.add(bone.get("name").getAsString());
+                }
+                if (bone.has("children") && bone.get("children").isJsonArray()) {
+                    collectOutlinerRefs(bone.getAsJsonArray("children"), uuids, boneNames);
+                }
+            }
+        }
+    }
+
+    private static void assertAllPartsFinite(String context, List<ModelPart> parts) {
+        assertFalse(parts.isEmpty(), "Model has zero parts: " + context);
+        for (ModelPart p : parts) {
+            assertTrue(Float.isFinite(p.x) && Float.isFinite(p.y) && Float.isFinite(p.z),
+                    "Non-finite position in " + context);
+            assertTrue(Float.isFinite(p.xRot) && Float.isFinite(p.yRot) && Float.isFinite(p.zRot),
+                    "Non-finite rotation in " + context);
+            assertTrue(Float.isFinite(p.xScale) && Float.isFinite(p.yScale) && Float.isFinite(p.zScale),
+                    "Non-finite scale in " + context);
+        }
+    }
+
+    private static int[] readPngDimsFromBytes(byte[] bytes, String label) {
+        assertTrue(bytes.length >= 24, "PNG too short: " + label);
+        assertEquals((byte) 0x89, bytes[0], "Bad PNG magic[0]: " + label);
+        assertEquals((byte) 0x50, bytes[1], "Bad PNG magic[1]: " + label);
+        assertEquals((byte) 0x4E, bytes[2], "Bad PNG magic[2]: " + label);
+        assertEquals((byte) 0x47, bytes[3], "Bad PNG magic[3]: " + label);
+        ByteBuffer buf = ByteBuffer.wrap(bytes, 16, 8);
+        return new int[]{buf.getInt(), buf.getInt()};
+    }
+}

@@ -1,5 +1,6 @@
 package com.latexcraft.v2.entity.goo;
 
+import com.latexcraft.ModSounds;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
@@ -7,9 +8,12 @@ import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -40,9 +44,9 @@ import net.minecraft.world.phys.Vec3;
  * Fast, hunched, glossy-black goo predator native to the Latex Dimension ({@code latex_basin} and
  * surrounding wastes).
  *
- * <p>Pounces onto prey with a leaping melee strike that coats victims in {@code goo_coated_black},
- * inflicts brief Slowness, and bursts oozing black/cyan droplets. Thrives in the Latex Dimension
- * without sunlight weakness. Drops are controlled by
+ * <p>Coils briefly in a bubbling slam-claw telegraph before pouncing onto prey with a leaping melee
+ * strike that coats victims in {@code goo_coated_black}, inflicts brief Slowness, and bursts
+ * oozing black/cyan droplets. Drops are controlled by
  * {@code data/latexcraft/loot_table/entities/goo_slime_stalker.json} (never drops
  * {@code latex_tree_seeds}, which remain exclusive to {@code latex_leviathan}).
  */
@@ -56,11 +60,15 @@ public class GooSlimeStalkerEntity extends Monster {
 
     private static final byte EVENT_ATTACK_LUNGE = 4;
     private static final int ATTACK_LUNGE_DURATION_TICKS = 10;
+    private static final int POUNCE_WINDUP_TICKS = 8;
 
     private static final DustParticleOptions BLACK_GOO_DROPLET =
             new DustParticleOptions(LatexV2Contracts.COLOR_BLACK_LATEX_RGB, 1.15F);
     private static final DustParticleOptions CYAN_OOZE_GLINT =
-            new DustParticleOptions(0x20D8E8, 0.70F);
+            new DustParticleOptions(0x20D8E8, 0.72F);
+
+    private static final EntityDataAccessor<Float> DATA_POUNCE_WINDUP =
+            SynchedEntityData.defineId(GooSlimeStalkerEntity.class, EntityDataSerializers.FLOAT);
 
     private int attackLungeTicks;
 
@@ -97,6 +105,12 @@ public class GooSlimeStalkerEntity extends Monster {
     }
 
     @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_POUNCE_WINDUP, 0.0F);
+    }
+
+    @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new GooLeapPounceGoal(this));
@@ -107,6 +121,14 @@ public class GooSlimeStalkerEntity extends Monster {
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
         this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    public float getPounceWindupProgress() {
+        return Math.clamp(this.entityData.get(DATA_POUNCE_WINDUP), 0.0F, 1.0F);
+    }
+
+    public void setPounceWindupProgress(float progress) {
+        this.entityData.set(DATA_POUNCE_WINDUP, Math.clamp(progress, 0.0F, 1.0F));
     }
 
     @Override
@@ -133,7 +155,7 @@ public class GooSlimeStalkerEntity extends Monster {
             living.addEffect(
                     new MobEffectInstance(MobEffects.SLOWNESS, HIT_SLOWNESS_TICKS, 0), this);
             spawnHitSplashParticles(serverLevel, living);
-            this.playSound(ModSoundsV2.TANK_SPLASH_BLACK.get(), 0.75F, 1.15F + this.random.nextFloat() * 0.2F);
+            this.playSound(ModSoundsV2.TANK_SPLASH_BLACK.get(), 0.78F, 1.15F + this.random.nextFloat() * 0.2F);
         }
         return hurt;
     }
@@ -158,12 +180,49 @@ public class GooSlimeStalkerEntity extends Monster {
 
     private void triggerPounceVisual() {
         this.attackLungeTicks = ATTACK_LUNGE_DURATION_TICKS;
-        if (!this.level().isClientSide()) {
-            this.level().broadcastEntityEvent(this, EVENT_ATTACK_LUNGE);
+        if (this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.broadcastEntityEvent(this, EVENT_ATTACK_LUNGE);
+            for (int i = 0; i < 8; i++) {
+                double ang = (Mth.TWO_PI * i) / 8.0;
+                serverLevel.sendParticles(
+                        (i & 1) == 0 ? BLACK_GOO_DROPLET : CYAN_OOZE_GLINT,
+                        this.getX() + Math.cos(ang) * 0.55,
+                        this.getY() + 0.25,
+                        this.getZ() + Math.sin(ang) * 0.55,
+                        1,
+                        0.08,
+                        0.12,
+                        0.08,
+                        0.05
+                );
+            }
         }
     }
 
     private void spawnAmbientOozeDrips() {
+        float windup = getPounceWindupProgress();
+        if (windup > 0.05F) {
+            double ang = this.tickCount * 0.8;
+            this.level().addParticle(
+                    CYAN_OOZE_GLINT,
+                    this.getX() + Math.cos(ang) * 0.55,
+                    this.getY() + 0.35 + windup * 0.5,
+                    this.getZ() + Math.sin(ang) * 0.55,
+                    0.0,
+                    0.03,
+                    0.0
+            );
+            this.level().addParticle(
+                    BLACK_GOO_DROPLET,
+                    this.getX() - Math.cos(ang) * 0.55,
+                    this.getY() + 0.25 + windup * 0.4,
+                    this.getZ() - Math.sin(ang) * 0.55,
+                    0.0,
+                    0.02,
+                    0.0
+            );
+            return;
+        }
         boolean active = this.attackLungeTicks > 0 || this.getDeltaMovement().horizontalDistanceSqr() > 0.008;
         int chance = active ? 3 : 8;
         if (this.random.nextInt(chance) == 0) {
@@ -185,33 +244,38 @@ public class GooSlimeStalkerEntity extends Monster {
         double cy = target.getY() + target.getBbHeight() * 0.55;
         double cz = target.getZ();
         serverLevel.sendParticles(BLACK_GOO_DROPLET, cx, cy, cz, 14, 0.38, 0.32, 0.38, 0.08);
-        serverLevel.sendParticles(CYAN_OOZE_GLINT, cx, cy, cz, 5, 0.28, 0.24, 0.28, 0.05);
+        serverLevel.sendParticles(CYAN_OOZE_GLINT, cx, cy, cz, 6, 0.28, 0.24, 0.28, 0.05);
         serverLevel.sendParticles(ParticleTypes.SQUID_INK, cx, cy, cz, 4, 0.25, 0.20, 0.25, 0.06);
     }
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return SoundEvents.SLIME_SQUISH_SMALL;
+        return ModSoundsV2.DIM_AMBIENT_DRIP.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return SoundEvents.SLIME_HURT;
+        return ModSoundsV2.GOO_RAIN_SPLASH.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return SoundEvents.SLIME_DEATH;
+        return ModSoundsV2.TANK_DIVE_SPLASH.get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SLIME_SQUISH_SMALL, 0.35F, 0.72F + this.random.nextFloat() * 0.18F);
+        this.playSound(ModSounds.GOO_SQUELCH.get(), 0.36F, 0.72F + this.random.nextFloat() * 0.18F);
+    }
+
+    @Override
+    public float getVoicePitch() {
+        return 0.74F + (this.random.nextFloat() - this.random.nextFloat()) * 0.12F;
     }
 
     /**
-     * Predatory leap-pounce goal: launches the stalker toward mid-range prey with a wet goo burst
-     * and lunge animation.
+     * Predatory leap-pounce goal: coils briefly in a bubbling slam-claw telegraph before launching
+     * toward mid-range prey with a wet goo burst and lunge animation.
      */
     private static final class GooLeapPounceGoal extends Goal {
         private static final double MIN_DIST_SQ = 4.5;
@@ -221,10 +285,12 @@ public class GooSlimeStalkerEntity extends Monster {
         private final GooSlimeStalkerEntity mob;
         private LivingEntity target;
         private int cooldown;
+        private int windupTicks;
+        private boolean launched;
 
         private GooLeapPounceGoal(GooSlimeStalkerEntity mob) {
             this.mob = mob;
-            this.setFlags(EnumSet.of(Flag.JUMP, Flag.MOVE));
+            this.setFlags(EnumSet.of(Flag.JUMP, Flag.MOVE, Flag.LOOK));
         }
 
         @Override
@@ -253,26 +319,61 @@ public class GooSlimeStalkerEntity extends Monster {
 
         @Override
         public boolean canContinueToUse() {
+            if (!this.launched) {
+                return this.target != null && this.target.isAlive() && this.windupTicks > 0;
+            }
             return !this.mob.onGround();
         }
 
         @Override
         public void start() {
-            if (this.target == null) {
+            this.launched = false;
+            this.windupTicks = POUNCE_WINDUP_TICKS;
+            this.mob.setPounceWindupProgress(0.1F);
+            this.mob.getNavigation().stop();
+            this.mob.playSound(ModSoundsV2.VACBED_HISS.get(), 0.45F, 0.85F);
+        }
+
+        @Override
+        public void stop() {
+            this.mob.setPounceWindupProgress(0.0F);
+            this.windupTicks = 0;
+            this.launched = false;
+        }
+
+        @Override
+        public void tick() {
+            if (this.target == null || !this.target.isAlive()) {
+                this.windupTicks = 0;
                 return;
             }
-            Vec3 current = this.mob.getDeltaMovement();
-            Vec3 toTarget = new Vec3(
-                    this.target.getX() - this.mob.getX(),
-                    0.0,
-                    this.target.getZ() - this.mob.getZ());
-            if (toTarget.lengthSqr() > 1.0E-5) {
-                toTarget = toTarget.normalize().scale(0.62).add(current.scale(0.25));
+            this.mob.getLookControl().setLookAt(this.target, 35.0F, 35.0F);
+            if (this.launched) {
+                return;
             }
-            this.mob.setDeltaMovement(toTarget.x, 0.46, toTarget.z);
-            this.mob.triggerPounceVisual();
-            this.mob.playSound(SoundEvents.SLIME_JUMP, 0.9F, 0.78F + this.mob.getRandom().nextFloat() * 0.2F);
-            this.cooldown = COOLDOWN_TICKS;
+            this.windupTicks--;
+            float prog = 1.0F - ((float) Math.max(0, this.windupTicks) / (float) POUNCE_WINDUP_TICKS);
+            this.mob.setPounceWindupProgress(prog);
+            if (this.windupTicks <= 0) {
+                this.launched = true;
+                this.mob.setPounceWindupProgress(0.0F);
+                Vec3 current = this.mob.getDeltaMovement();
+                Vec3 toTarget = new Vec3(
+                        this.target.getX() - this.mob.getX(),
+                        0.0,
+                        this.target.getZ() - this.mob.getZ());
+                if (toTarget.lengthSqr() > 1.0E-5) {
+                    toTarget = toTarget.normalize().scale(0.64).add(current.scale(0.25));
+                }
+                this.mob.setDeltaMovement(toTarget.x, 0.46, toTarget.z);
+                this.mob.triggerPounceVisual();
+                this.mob.playSound(
+                        ModSoundsV2.TANK_SPLASH_BLACK.get(),
+                        0.90F,
+                        0.82F + this.mob.getRandom().nextFloat() * 0.2F
+                );
+                this.cooldown = COOLDOWN_TICKS;
+            }
         }
     }
 }

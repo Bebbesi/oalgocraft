@@ -1,6 +1,7 @@
 package com.latexcraft.v2.client.model;
 
 import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.entity.drone.client.LatexDroneRenderState;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
@@ -205,27 +206,44 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
         super.setupAnim(state);
         this.resetPose();
 
-        float age = state.ageInTicks;
-        float walkPos = state.walkAnimationPos;
-        float walkSpeed = Math.clamp(state.walkAnimationSpeed, 0.0F, 1.0F);
+        float age = Float.isFinite(state.ageInTicks) ? state.ageInTicks : 0.0F;
+        float walkPos = Float.isFinite(state.walkAnimationPos) ? state.walkAnimationPos : 0.0F;
+        float walkSpeed = Float.isFinite(state.walkAnimationSpeed)
+                ? Math.clamp(state.walkAnimationSpeed, 0.0F, 1.0F)
+                : 0.0F;
+        float deathFactor = state.deathTime > 0.0F
+                ? Math.clamp(state.deathTime / 18.0F, 0.0F, 1.0F)
+                : 0.0F;
+        float aliveScale = 1.0F - deathFactor;
 
-        // 1. Head tracking + subtle mechanical scanner sweep
-        float headYaw = Math.clamp(state.yRot, -55.0F, 55.0F) * Mth.DEG_TO_RAD;
-        float headPitch = Math.clamp(state.xRot, -35.0F, 35.0F) * Mth.DEG_TO_RAD;
-        this.head.yRot = headYaw + Mth.sin(age * 0.06F) * 0.05F * (1.0F - walkSpeed);
-        this.head.xRot = headPitch;
+        boolean alert = state instanceof LatexDroneRenderState droneState && droneState.scannerAlert;
+        boolean charging = state instanceof LatexDroneRenderState droneState && droneState.spitCharging;
+        float chargeProg = state instanceof LatexDroneRenderState droneState
+                && Float.isFinite(droneState.spitChargeProgress)
+                ? Math.clamp(droneState.spitChargeProgress, 0.0F, 1.0F) * aliveScale
+                : 0.0F;
+        if (charging && chargeProg < 0.2F) {
+            chargeProg = 0.25F * aliveScale;
+        }
 
-        // 2. Idle hydraulic hum, chassis breathing & vent tremor
-        float idlePulse = Mth.sin(age * 0.12F);
-        this.pelvis.y += idlePulse * 0.35F + Math.abs(Mth.sin(walkPos * 0.6662F)) * 0.75F * walkSpeed;
-        this.torso.xRot += 0.04F * idlePulse + 0.12F * walkSpeed;
-        this.torso.zRot += Mth.sin(walkPos * 0.6662F) * 0.04F * walkSpeed;
-        this.rightVent.zRot += idlePulse * 0.03F;
-        this.leftVent.zRot -= idlePulse * 0.03F;
-        this.coreTank.xRot += idlePulse * 0.02F;
+        // 1. Head tracking + crisp optical visor scanner sweep (locks rigid during combat alert)
+        float headYaw = Float.isFinite(state.yRot) ? Math.clamp(state.yRot, -55.0F, 55.0F) * Mth.DEG_TO_RAD : 0.0F;
+        float headPitch = Float.isFinite(state.xRot) ? Math.clamp(state.xRot, -35.0F, 35.0F) * Mth.DEG_TO_RAD : 0.0F;
+        float sweep = alert ? 0.0F : Mth.sin(age * 0.075F) * 0.14F * (1.0F - walkSpeed);
+        this.head.yRot = (headYaw + sweep) * aliveScale;
+        this.head.xRot = headPitch * aliveScale;
+
+        // 2. Idle hydraulic hum, combat forward-lean & vent vibration
+        float idlePulse = Mth.sin(age * (alert ? 0.22F : 0.12F)) * aliveScale;
+        this.pelvis.y += idlePulse * 0.35F + Math.abs(Mth.sin(walkPos * 0.6662F)) * 0.75F * walkSpeed * aliveScale;
+        this.torso.xRot += 0.04F * idlePulse + (0.12F * walkSpeed + (alert ? 0.08F : 0.0F)) * aliveScale;
+        this.torso.zRot += Mth.sin(walkPos * 0.6662F) * 0.04F * walkSpeed * aliveScale;
+        this.rightVent.zRot += idlePulse * (alert ? 0.06F : 0.03F);
+        this.leftVent.zRot -= idlePulse * (alert ? 0.06F : 0.03F);
+        this.coreTank.xRot += idlePulse * 0.025F;
 
         // 3. Digitigrade armored leg stride
-        float legSwing = Mth.cos(walkPos * 0.6662F) * 0.75F * walkSpeed;
+        float legSwing = Mth.cos(walkPos * 0.6662F) * 0.78F * walkSpeed * aliveScale;
         this.rightLeg.xRot += legSwing;
         this.leftLeg.xRot -= legSwing;
         this.rightShin.xRot -= Math.max(0.0F, -legSwing) * 0.65F;
@@ -233,23 +251,46 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
         this.rightFoot.xRot -= legSwing * 0.35F;
         this.leftFoot.xRot += legSwing * 0.35F;
 
-        // 4. Articulated hydraulic arm swing + pincer clamp oscillation
-        float armSwing = Mth.cos(walkPos * 0.6662F + Mth.PI) * 0.65F * walkSpeed;
-        this.rightArm.xRot += armSwing + idlePulse * 0.05F;
-        this.leftArm.xRot -= armSwing - idlePulse * 0.05F;
-        this.rightForearm.xRot -= 0.12F * walkSpeed + 0.04F * idlePulse;
-        this.leftForearm.xRot -= 0.12F * walkSpeed - 0.04F * idlePulse;
+        // 4. Articulated hydraulic arm swing + alert defensive guard + spit-charge brace telegraph
+        float armSwing = Mth.cos(walkPos * 0.6662F + Mth.PI) * 0.65F * walkSpeed * aliveScale;
+        float guardLift = alert ? -0.26F * aliveScale : 0.0F;
+        this.rightArm.xRot += armSwing + idlePulse * 0.05F + guardLift - chargeProg * 0.72F;
+        this.leftArm.xRot -= armSwing - idlePulse * 0.05F - guardLift + chargeProg * 0.72F;
+        this.rightForearm.xRot -= (0.12F * walkSpeed + 0.04F * idlePulse) * aliveScale + chargeProg * 0.25F;
+        this.leftForearm.xRot -= (0.12F * walkSpeed - 0.04F * idlePulse) * aliveScale + chargeProg * 0.25F;
 
-        float pincerGrip = (0.08F + 0.06F * Mth.sin(age * 0.18F)) + 0.12F * walkSpeed;
-        this.rightClawOuter.zRot -= pincerGrip;
-        this.rightClawInner.zRot += pincerGrip;
-        this.leftClawOuter.zRot += pincerGrip;
-        this.leftClawInner.zRot -= pincerGrip;
+        float pincerGrip = ((0.08F + 0.06F * Mth.sin(age * 0.18F)) + 0.12F * walkSpeed) * aliveScale;
+        float chargeFlare = chargeProg * 0.38F;
+        this.rightClawOuter.zRot += chargeFlare - pincerGrip;
+        this.rightClawInner.zRot -= chargeFlare - pincerGrip;
+        this.leftClawOuter.zRot -= chargeFlare - pincerGrip;
+        this.leftClawInner.zRot += chargeFlare - pincerGrip;
+
+        if (chargeProg > 0.02F) {
+            this.torso.xRot -= 0.10F * chargeProg;
+            this.coreTank.xRot += 0.08F * chargeProg + Mth.sin(age * 0.9F) * 0.03F * chargeProg;
+        }
 
         // 5. Kinetic strike / containment lunge recoil when active
-        if (state.ticksSinceKineticHitFeedback > 0.0F) {
+        if (state.ticksSinceKineticHitFeedback > 0.0F && aliveScale > 0.05F) {
             float strike = Math.clamp(state.ticksSinceKineticHitFeedback / 10.0F, 0.0F, 1.0F);
-            applyAttackProgress(1.0F - strike);
+            applyAttackProgress((1.0F - strike) * aliveScale);
+        }
+
+        // 6. Mechanical power-down death collapse
+        if (deathFactor > 0.001F) {
+            float ease = deathFactor * deathFactor * (3.0F - 2.0F * deathFactor);
+            this.pelvis.y += 6.0F * ease;
+            this.torso.xRot += 0.58F * ease;
+            this.head.xRot += 0.62F * ease;
+            this.rightArm.xRot -= 0.45F * ease;
+            this.leftArm.xRot -= 0.45F * ease;
+            this.rightArm.zRot += 0.42F * ease;
+            this.leftArm.zRot -= 0.42F * ease;
+            this.rightClawOuter.zRot += 0.42F * ease;
+            this.rightClawInner.zRot -= 0.42F * ease;
+            this.leftClawOuter.zRot -= 0.42F * ease;
+            this.leftClawInner.zRot += 0.42F * ease;
         }
     }
 

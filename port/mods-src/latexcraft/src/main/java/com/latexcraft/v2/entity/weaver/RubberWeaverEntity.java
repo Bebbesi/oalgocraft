@@ -3,18 +3,19 @@ package com.latexcraft.v2.entity.weaver;
 import com.latexcraft.ModIds;
 import com.latexcraft.ModSounds;
 import com.latexcraft.entity.LatexGooProjectileEntity;
-import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
@@ -48,7 +49,7 @@ import net.minecraft.world.phys.Vec3;
 
 /**
  * Obsidian Rubber Weaver ({@code latexcraft:rubber_weaver}): 8-legged biomechanical obsidian-latex
- * arachnid predator with pressurized goo-web ranged spit and venomous melee mandibles.
+ * arachnid predator with pressurized goo-web ranged spit telegraph and venomous melee mandibles.
  */
 public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     public static final double MAX_HEALTH = 34.0;
@@ -76,12 +77,14 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     private static final String TAG_SPIT_COOLDOWN = "WeaverSpitCooldown";
 
     private static final DustParticleOptions VIOLET_WEB_PARTICLE =
-            new DustParticleOptions(0xC248FF, 0.85F);
+            new DustParticleOptions(0xC248FF, 0.88F);
     private static final DustParticleOptions CYAN_VENOM_PARTICLE =
-            new DustParticleOptions(0x58F2FF, 0.60F);
+            new DustParticleOptions(0x58F2FF, 0.64F);
 
     private static final EntityDataAccessor<Boolean> DATA_SPIT_CHARGING =
             SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Float> DATA_SPIT_CHARGE_PROGRESS =
+            SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_BITE_TICKS =
             SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Integer> DATA_SPIT_RECOIL_TICKS =
@@ -121,6 +124,7 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     protected void defineSynchedData(SynchedEntityData.Builder builder) {
         super.defineSynchedData(builder);
         builder.define(DATA_SPIT_CHARGING, Boolean.FALSE);
+        builder.define(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
         builder.define(DATA_BITE_TICKS, 0);
         builder.define(DATA_SPIT_RECOIL_TICKS, 0);
     }
@@ -140,6 +144,10 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
 
     public boolean isSpitCharging() {
         return this.entityData.get(DATA_SPIT_CHARGING);
+    }
+
+    public float getSpitChargeProgress() {
+        return Math.clamp(this.entityData.get(DATA_SPIT_CHARGE_PROGRESS), 0.0F, 1.0F);
     }
 
     public float getBiteProgress(float partialTick) {
@@ -182,16 +190,40 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
 
     private void spawnWeaverParticles() {
         boolean charging = isSpitCharging();
-        int interval = charging ? 2 : 12;
-        if ((this.tickCount % interval) != 0) {
+        if (charging) {
+            float prog = getSpitChargeProgress();
+            float yawRad = this.yHeadRot * Mth.DEG_TO_RAD;
+            double fx = -Mth.sin(yawRad) * 0.55;
+            double fz = Mth.cos(yawRad) * 0.55;
+            double ang = this.tickCount * 0.65;
+            double rad = 0.42 * (1.0 - prog * 0.5);
+            this.level().addParticle(
+                    VIOLET_WEB_PARTICLE,
+                    this.getX() + fx + Math.cos(ang) * rad,
+                    this.getEyeY() + 0.05 + Math.sin(ang) * 0.14,
+                    this.getZ() + fz + Math.sin(ang) * rad,
+                    0.0,
+                    0.015,
+                    0.0
+            );
+            if ((this.tickCount & 1) == 0) {
+                this.level().addParticle(
+                        CYAN_VENOM_PARTICLE,
+                        this.getX() + fx,
+                        this.getEyeY() + 0.02,
+                        this.getZ() + fz,
+                        0.0,
+                        0.02,
+                        0.0
+                );
+            }
             return;
         }
-        double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.9;
-        double py = this.getY() + 0.45 + this.random.nextDouble() * 0.35;
-        double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 0.9;
-        this.level().addParticle(VIOLET_WEB_PARTICLE, px, py, pz, 0.0, 0.015, 0.0);
-        if (charging) {
-            this.level().addParticle(CYAN_VENOM_PARTICLE, this.getX(), this.getEyeY(), this.getZ(), 0.0, 0.02, 0.0);
+        if ((this.tickCount % 12) == 0) {
+            double px = this.getX() + (this.random.nextDouble() - 0.5) * 0.9;
+            double py = this.getY() + 0.45 + this.random.nextDouble() * 0.35;
+            double pz = this.getZ() + (this.random.nextDouble() - 0.5) * 0.9;
+            this.level().addParticle(VIOLET_WEB_PARTICLE, px, py, pz, 0.0, 0.015, 0.0);
         }
     }
 
@@ -207,11 +239,33 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
                     living.getX(),
                     living.getY() + living.getBbHeight() * 0.5,
                     living.getZ(),
-                    12,
-                    0.35,
+                    14,
+                    0.40,
+                    0.30,
+                    0.40,
+                    0.08
+            );
+            serverLevel.sendParticles(
+                    CYAN_VENOM_PARTICLE,
+                    living.getX(),
+                    living.getY() + living.getBbHeight() * 0.55,
+                    living.getZ(),
+                    6,
                     0.28,
-                    0.35,
-                    0.07
+                    0.22,
+                    0.28,
+                    0.05
+            );
+            serverLevel.sendParticles(
+                    ParticleTypes.ITEM_SLIME,
+                    living.getX(),
+                    living.getY() + living.getBbHeight() * 0.4,
+                    living.getZ(),
+                    6,
+                    0.32,
+                    0.20,
+                    0.32,
+                    0.06
             );
             this.playSound(ModSounds.GOO_SQUELCH.get(), 0.80F, 0.82F + this.random.nextFloat() * 0.2F);
         }
@@ -245,8 +299,9 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         glob.shoot(dx, dy + horizDist * 0.14, dz, speed, 2.6F);
         serverLevel.addFreshEntity(glob);
 
-        serverLevel.sendParticles(VIOLET_WEB_PARTICLE, this.getX(), this.getEyeY(), this.getZ(), 8, 0.25, 0.2, 0.25, 0.06);
-        this.playSound(resolveSound(SOUND_SPIT, SoundEvents.LLAMA_SPIT), 0.90F, 0.85F + this.random.nextFloat() * 0.18F);
+        serverLevel.sendParticles(VIOLET_WEB_PARTICLE, this.getX(), this.getEyeY(), this.getZ(), 12, 0.30, 0.22, 0.30, 0.07);
+        serverLevel.sendParticles(CYAN_VENOM_PARTICLE, this.getX(), this.getEyeY(), this.getZ(), 6, 0.24, 0.18, 0.24, 0.05);
+        this.playSound(ModSoundsV2.WEAVER_SPIT.get(), 0.90F, 0.88F + this.random.nextFloat() * 0.18F);
     }
 
     @Override
@@ -261,35 +316,29 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         this.spitCooldownTicks = Math.max(0, input.getIntOr(TAG_SPIT_COOLDOWN, 0));
     }
 
-    private static SoundEvent resolveSound(String soundId, SoundEvent fallback) {
-        return BuiltInRegistries.SOUND_EVENT
-                .getOptional(ModIdsV2.id(soundId))
-                .orElse(fallback);
-    }
-
     @Override
     protected SoundEvent getAmbientSound() {
-        return resolveSound(SOUND_IDLE, SoundEvents.SPIDER_AMBIENT);
+        return ModSoundsV2.WEAVER_IDLE.get();
     }
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return resolveSound(SOUND_HURT, SoundEvents.SPIDER_HURT);
+        return ModSoundsV2.WEAVER_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return resolveSound(SOUND_DEATH, SoundEvents.SPIDER_DEATH);
+        return ModSoundsV2.WEAVER_DEATH.get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.SPIDER_STEP, 0.24F, 0.92F + this.random.nextFloat() * 0.18F);
+        this.playSound(ModSounds.HEEL_CLICK.get(), 0.22F, 1.48F + this.random.nextFloat() * 0.22F);
     }
 
     /**
      * Pressurized goo-web spit attack goal firing snaring latex globs when prey stays at mid-range
-     * while still allowing melee aggression up close.
+     * while broadcasting a clear arachnid threat wind-up telegraph.
      */
     private static final class WeaverGooWebSpitGoal extends Goal {
         private final RubberWeaverEntity weaver;
@@ -330,12 +379,15 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         public void start() {
             this.chargeTicks = SPIT_CHARGE_TICKS;
             this.weaver.entityData.set(DATA_SPIT_CHARGING, Boolean.TRUE);
+            this.weaver.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.05F);
+            this.weaver.playSound(ModSoundsV2.VACBED_HISS.get(), 0.36F, 1.48F);
         }
 
         @Override
         public void stop() {
             this.chargeTicks = 0;
             this.weaver.entityData.set(DATA_SPIT_CHARGING, Boolean.FALSE);
+            this.weaver.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
         }
 
         @Override
@@ -347,12 +399,15 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
             }
             this.weaver.getLookControl().setLookAt(target, 32.0F, 32.0F);
             this.chargeTicks--;
+            float progress = 1.0F - ((float) Math.max(0, this.chargeTicks) / (float) SPIT_CHARGE_TICKS);
+            this.weaver.entityData.set(DATA_SPIT_CHARGE_PROGRESS, Math.clamp(progress, 0.0F, 1.0F));
             if (this.chargeTicks <= 0) {
                 double dist = Math.sqrt(this.weaver.distanceToSqr(target));
                 float velocity = (float) Math.clamp(dist / SPIT_MAX_RANGE, 0.25, 1.0);
                 this.weaver.performRangedAttack(target, velocity);
                 this.weaver.spitCooldownTicks = SPIT_COOLDOWN_TICKS;
                 this.weaver.entityData.set(DATA_SPIT_CHARGING, Boolean.FALSE);
+                this.weaver.entityData.set(DATA_SPIT_CHARGE_PROGRESS, 0.0F);
             }
         }
     }

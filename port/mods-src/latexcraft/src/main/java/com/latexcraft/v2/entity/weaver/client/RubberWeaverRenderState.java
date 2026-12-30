@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
  */
 public class RubberWeaverRenderState extends LivingEntityRenderState {
     public boolean spitCharging;
+    /** Normalized web-spit wind-up telegraph progress in {@code [0..1]}. */
+    public float spitChargeProgress;
     public float biteProgress;
     public float spitRecoilProgress;
 }

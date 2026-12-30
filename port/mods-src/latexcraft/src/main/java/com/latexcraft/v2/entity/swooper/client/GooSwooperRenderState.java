@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
  */
 public class GooSwooperRenderState extends LivingEntityRenderState {
     public boolean diving;
+    /** Normalized pre-dive shriek hover flare telegraph in {@code [0..1]}. */
+    public float diveWindupProgress;
     public float strikeProgress;
     public float verticalPitch;
 }

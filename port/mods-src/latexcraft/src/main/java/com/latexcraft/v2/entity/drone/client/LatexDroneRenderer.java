@@ -35,6 +35,7 @@ public class LatexDroneRenderer
         state.attackProgress = entity.getAttackAnimProgress(partialTick);
         state.scannerAlert = entity.isScannerAlert();
         state.spitCharging = entity.isSpitCharging();
+        state.spitChargeProgress = entity.getSpitChargeProgress();
         state.scannerPulse = 0.5f + 0.5f * Mth.sin((entity.tickCount + partialTick) * 0.25f);
     }
 
