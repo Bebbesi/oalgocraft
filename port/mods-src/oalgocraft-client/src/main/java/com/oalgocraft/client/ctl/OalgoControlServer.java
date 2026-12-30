@@ -4,8 +4,8 @@ import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
-import com.google.gson.JsonSyntaxException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,8 +26,12 @@ import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.util.Objects;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeoutException;
 import java.util.concurrent.atomic.AtomicBoolean;
 
@@ -45,8 +49,15 @@ public final class OalgoControlServer implements AutoCloseable {
     private static final Gson GSON = new GsonBuilder().disableHtmlEscaping().create();
     private static final int SOCKET_TIMEOUT_MS = 15_000;
     private static final int MAX_LINE_LENGTH = 65_536;
+    private static final int MAX_CONCURRENT_CLIENTS = 32;
 
     private static volatile OalgoControlServer activeInstance;
+
+    private static final class LineTooLongException extends IOException {
+        LineTooLongException(String message) {
+            super(message);
+        }
+    }
 
     @FunctionalInterface
     public interface CommandHandler {
@@ -60,6 +71,8 @@ public final class OalgoControlServer implements AutoCloseable {
     private final byte[] tokenBytes;
     private final Instant startedAt;
     private final AtomicBoolean running = new AtomicBoolean(false);
+    private final Semaphore clientPermits = new Semaphore(MAX_CONCURRENT_CLIENTS);
+    private final Set<Socket> activeClients = ConcurrentHashMap.newKeySet();
 
     private ServerSocket serverSocket;
     private Thread acceptThread;
@@ -150,21 +163,24 @@ public final class OalgoControlServer implements AutoCloseable {
         InetAddress loopback = InetAddress.getByName("127.0.0.1");
         this.serverSocket = new ServerSocket(requestedPort, 16, loopback);
         this.running.set(true);
-
-        this.clientPool = Executors.newVirtualThreadPerTaskExecutor();
-
-        writeDiscoveryFile();
-
-        this.shutdownHook = new Thread(this::close, "OalgoControl-Shutdown");
         try {
-            Runtime.getRuntime().addShutdownHook(this.shutdownHook);
-        } catch (IllegalStateException ignored) {
-            this.shutdownHook = null;
-        }
+            this.clientPool = Executors.newVirtualThreadPerTaskExecutor();
+            writeDiscoveryFile();
 
-        this.acceptThread = new Thread(this::acceptLoop, "OalgoControl-Accept");
-        this.acceptThread.setDaemon(true);
-        this.acceptThread.start();
+            this.shutdownHook = new Thread(this::close, "OalgoControl-Shutdown");
+            try {
+                Runtime.getRuntime().addShutdownHook(this.shutdownHook);
+            } catch (IllegalStateException ignored) {
+                this.shutdownHook = null;
+            }
+
+            this.acceptThread = new Thread(this::acceptLoop, "OalgoControl-Accept");
+            this.acceptThread.setDaemon(true);
+            this.acceptThread.start();
+        } catch (Throwable t) {
+            close();
+            throw t;
+        }
     }
 
     public int getPort() {
@@ -195,19 +211,40 @@ public final class OalgoControlServer implements AutoCloseable {
         info.addProperty("startedAt", startedAt.toString());
 
         Path tmp = discoveryFile.resolveSibling(discoveryFile.getFileName().toString() + ".tmp");
-        Files.writeString(tmp, GSON.toJson(info) + "\n", StandardCharsets.UTF_8);
         try {
-            Files.move(tmp, discoveryFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            Files.writeString(tmp, GSON.toJson(info) + "\n", StandardCharsets.UTF_8);
+            try {
+                Files.move(tmp, discoveryFile, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+            } catch (IOException e) {
+                Files.move(tmp, discoveryFile, StandardCopyOption.REPLACE_EXISTING);
+            }
         } catch (IOException e) {
-            Files.move(tmp, discoveryFile, StandardCopyOption.REPLACE_EXISTING);
+            try {
+                Files.deleteIfExists(tmp);
+            } catch (IOException ignored) {
+                // Best-effort temp cleanup
+            }
+            throw e;
         }
     }
 
     private void deleteDiscoveryFile() {
         try {
-            Files.deleteIfExists(discoveryFile);
-        } catch (IOException ignored) {
-            // Best-effort cleanup on shutdown
+            if (!Files.isRegularFile(discoveryFile)) {
+                return;
+            }
+            String raw = Files.readString(discoveryFile, StandardCharsets.UTF_8);
+            JsonElement parsed = JsonParser.parseString(raw);
+            if (!parsed.isJsonObject()) {
+                return;
+            }
+            String fileToken = getAsString(parsed.getAsJsonObject(), "token");
+            if (fileToken != null && MessageDigest.isEqual(
+                    tokenBytes, fileToken.getBytes(StandardCharsets.UTF_8))) {
+                Files.deleteIfExists(discoveryFile);
+            }
+        } catch (IOException | JsonParseException ignored) {
+            // Best-effort cleanup on shutdown; never clobber a newer instance's discovery file
         }
     }
 
@@ -216,10 +253,24 @@ public final class OalgoControlServer implements AutoCloseable {
             try {
                 Socket client = serverSocket.accept();
                 if (!running.get()) {
-                    client.close();
+                    closeQuietly(client);
                     break;
                 }
-                clientPool.submit(() -> handleClient(client));
+                if (!clientPermits.tryAcquire()) {
+                    rejectClient(client, "Too many concurrent control connections");
+                    continue;
+                }
+                activeClients.add(client);
+                try {
+                    clientPool.submit(() -> handleClient(client));
+                } catch (RejectedExecutionException e) {
+                    activeClients.remove(client);
+                    clientPermits.release();
+                    closeQuietly(client);
+                    if (!running.get()) {
+                        break;
+                    }
+                }
             } catch (SocketException e) {
                 if (running.get()) {
                     LOGGER.warn("Control socket accept error: {}", e.getMessage());
@@ -233,13 +284,37 @@ public final class OalgoControlServer implements AutoCloseable {
         }
     }
 
+    private static void rejectClient(Socket client, String reason) {
+        try (Socket s = client) {
+            s.setSoTimeout(1_000);
+            BufferedWriter out = new BufferedWriter(new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
+            out.write(GSON.toJson(errorResponse(reason)));
+            out.write('\n');
+            out.flush();
+        } catch (IOException ignored) {
+            // Best-effort rejection response
+        }
+    }
+
     private void handleClient(Socket client) {
         try (Socket s = client) {
+            s.setTcpNoDelay(true);
             s.setSoTimeout(SOCKET_TIMEOUT_MS);
             BufferedReader in = new BufferedReader(new InputStreamReader(s.getInputStream(), StandardCharsets.UTF_8));
             BufferedWriter out = new BufferedWriter(new OutputStreamWriter(s.getOutputStream(), StandardCharsets.UTF_8));
-            String line;
-            while (running.get() && (line = readBoundedLine(in)) != null) {
+            while (running.get()) {
+                final String line;
+                try {
+                    line = readBoundedLine(in);
+                } catch (LineTooLongException e) {
+                    out.write(GSON.toJson(errorResponse(e.getMessage())));
+                    out.write('\n');
+                    out.flush();
+                    break;
+                }
+                if (line == null) {
+                    break;
+                }
                 if (line.isEmpty()) {
                     continue;
                 }
@@ -250,21 +325,25 @@ public final class OalgoControlServer implements AutoCloseable {
             }
         } catch (IOException ignored) {
             // Client disconnected or timed out
+        } finally {
+            activeClients.remove(client);
+            clientPermits.release();
         }
     }
 
     private static String readBoundedLine(BufferedReader in) throws IOException {
         StringBuilder sb = new StringBuilder();
+        int totalRead = 0;
         int ch;
         while ((ch = in.read()) != -1) {
             if (ch == '\n') {
                 return sb.toString();
             }
+            if (totalRead++ >= MAX_LINE_LENGTH) {
+                throw new LineTooLongException("Request line exceeds max length (" + MAX_LINE_LENGTH + ")");
+            }
             if (ch == '\r') {
                 continue;
-            }
-            if (sb.length() >= MAX_LINE_LENGTH) {
-                throw new IOException("Request line exceeds max length");
             }
             sb.append((char) ch);
         }
@@ -279,7 +358,7 @@ public final class OalgoControlServer implements AutoCloseable {
                 return errorResponse("Request must be a JSON object");
             }
             req = parsed.getAsJsonObject();
-        } catch (JsonSyntaxException e) {
+        } catch (JsonParseException e) {
             return errorResponse("Invalid JSON: " + e.getMessage());
         }
 
@@ -294,9 +373,14 @@ public final class OalgoControlServer implements AutoCloseable {
             return errorResponse("Missing required 'cmd' field");
         }
 
-        JsonObject args = req.has("args") && req.get("args").isJsonObject()
-                ? req.getAsJsonObject("args")
-                : new JsonObject();
+        JsonObject args;
+        if (!req.has("args") || req.get("args").isJsonNull()) {
+            args = new JsonObject();
+        } else if (req.get("args").isJsonObject()) {
+            args = req.getAsJsonObject("args");
+        } else {
+            return errorResponse("Field 'args' must be a JSON object");
+        }
 
         try {
             JsonObject data = handler.handle(cmd, args);
@@ -306,12 +390,32 @@ public final class OalgoControlServer implements AutoCloseable {
             return resp;
         } catch (IllegalArgumentException e) {
             return errorResponse(e.getMessage());
+        } catch (ControlCommands.ClientNotReadyException e) {
+            LOGGER.debug("Control command '{}' deferred: {}", cmd, e.getMessage());
+            return errorResponse(formatError(e));
         } catch (TimeoutException e) {
             LOGGER.debug("Control command '{}' timed out waiting for render thread", cmd);
-            return errorResponse(e.getClass().getSimpleName() + ": " + e.getMessage());
+            return errorResponse(formatError(e));
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            LOGGER.debug("Control command '{}' interrupted", cmd);
+            return errorResponse(formatError(e));
         } catch (Exception e) {
             LOGGER.warn("Control command '{}' failed", cmd, e);
-            return errorResponse(e.getClass().getSimpleName() + ": " + e.getMessage());
+            return errorResponse(formatError(e));
+        }
+    }
+
+    private static String formatError(Throwable e) {
+        String simple = e.getClass().getSimpleName();
+        String msg = e.getMessage();
+        return (msg != null && !msg.isBlank()) ? simple + ": " + msg : simple;
+    }
+
+    private static void closeQuietly(Socket socket) {
+        try {
+            socket.close();
+        } catch (IOException ignored) {
         }
     }
 
@@ -343,6 +447,10 @@ public final class OalgoControlServer implements AutoCloseable {
             } catch (IOException ignored) {
             }
         }
+        for (Socket client : activeClients) {
+            closeQuietly(client);
+        }
+        activeClients.clear();
         if (clientPool != null) {
             clientPool.shutdownNow();
         }
