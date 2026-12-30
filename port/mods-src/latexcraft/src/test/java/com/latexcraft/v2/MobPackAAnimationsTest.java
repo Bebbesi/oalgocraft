@@ -9,21 +9,28 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.latexcraft.ModIds;
 import com.latexcraft.v2.client.model.GooSlimeStalkerModel;
 import com.latexcraft.v2.client.model.GooSwooperModel;
 import com.latexcraft.v2.client.model.LatexDroneModel;
 import com.latexcraft.v2.client.model.LatexProwlerModel;
 import com.latexcraft.v2.client.model.RubberWeaverModel;
+import com.latexcraft.v2.entity.drone.LatexDroneEntity;
 import com.latexcraft.v2.entity.drone.client.LatexDroneRenderState;
 import com.latexcraft.v2.entity.goo.client.GooSlimeStalkerRenderState;
+import com.latexcraft.v2.entity.prowler.LatexProwlerEntity;
 import com.latexcraft.v2.entity.prowler.client.LatexProwlerRenderState;
+import com.latexcraft.v2.entity.swooper.GooSwooperEntity;
 import com.latexcraft.v2.entity.swooper.client.GooSwooperRenderState;
+import com.latexcraft.v2.entity.weaver.RubberWeaverEntity;
 import com.latexcraft.v2.entity.weaver.client.RubberWeaverRenderState;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -33,6 +40,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
+import javax.imageio.ImageIO;
 import net.minecraft.client.model.geom.ModelPart;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.junit.jupiter.api.BeforeAll;
@@ -495,6 +503,151 @@ class MobPackAAnimationsTest {
             assertTrue(referencedConstants.contains(required),
                     "Dedicated Pack A sound event not wired in entity code: " + required);
         }
+    }
+
+    // -------------------------------------------------------------------------
+    // 6. Wave 3: Bliss Emissive Calibration & .bbmodel Byte-Parity Sync
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackAEmissiveTexturesAreBlissBloomCalibratedAndSyncedWithBbmodels() throws IOException {
+        List<String> emissiveTextures = List.of(
+                "latex_prowler_eyes.png",
+                "rubber_weaver_eyes.png",
+                "goo_swooper_eyes.png",
+                "goo_slime_stalker_eyes.png",
+                "latex_drone_eyes.png",
+                "latex_drone_eyes_alert.png"
+        );
+        for (String texName : emissiveTextures) {
+            Path texPath = assetsRoot.resolve("textures/entity/" + texName);
+            BufferedImage img = ImageIO.read(texPath.toFile());
+            assertNotNull(img, "Failed to decode emissive PNG: " + texName);
+            assertEquals(128, img.getWidth(), "Emissive width must be 128: " + texName);
+            assertEquals(128, img.getHeight(), "Emissive height must be 128: " + texName);
+
+            int litPixels = 0;
+            int maxRgb = 0;
+            int overBloomPixels = 0;
+            for (int y = 0; y < img.getHeight(); y++) {
+                for (int x = 0; x < img.getWidth(); x++) {
+                    int argb = img.getRGB(x, y);
+                    int alpha = (argb >>> 24) & 0xFF;
+                    if (alpha == 0) {
+                        continue;
+                    }
+                    int r = (argb >>> 16) & 0xFF;
+                    int g = (argb >>> 8) & 0xFF;
+                    int b = argb & 0xFF;
+                    litPixels++;
+                    maxRgb = Math.max(maxRgb, Math.max(r, Math.max(g, b)));
+                    double lum = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+                    if (lum > 210.0) {
+                        overBloomPixels++;
+                    }
+                }
+            }
+            assertTrue(litPixels >= 25 && litPixels <= 140,
+                    "Bliss-calibrated emissive pixel budget out of range [25..140] for " + texName + ": " + litPixels);
+            assertTrue(maxRgb <= 235,
+                    "Emissive max RGB exceeds Bliss anti-clipping cap (235) for " + texName + ": " + maxRgb);
+            assertEquals(0, overBloomPixels,
+                    "Emissive contains over-blooming pixels (luma > 210) in " + texName);
+        }
+
+        // Verify all 5 .bbmodel embedded PNGs stay byte-for-byte synced with live entity textures
+        for (String mobId : PACK_A_EXPECTED_CUBES.keySet()) {
+            Path bbPath = bbDir.resolve(mobId + ".bbmodel");
+            JsonObject root = JsonParser.parseString(Files.readString(bbPath, StandardCharsets.UTF_8))
+                    .getAsJsonObject();
+            for (JsonElement texEl : root.getAsJsonArray("textures")) {
+                JsonObject tex = texEl.getAsJsonObject();
+                String name = tex.get("name").getAsString();
+                String source = tex.get("source").getAsString();
+                byte[] embedded = Base64.getDecoder().decode(source.substring("data:image/png;base64,".length()));
+                byte[] onDisk = Files.readAllBytes(assetsRoot.resolve("textures/entity/" + name));
+                assertTrue(Arrays.equals(onDisk, embedded),
+                        "Embedded texture " + name + " in " + mobId + ".bbmodel is out of sync with disk PNG");
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 7. Wave 3: Rewarding Biome-Integrated Loot Tables (Zero Boss Seeds)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allFivePackALootTablesAreValidRewardingLootingScaledAndBossSeedFree() throws IOException {
+        Set<String> canonicalItems = new HashSet<>();
+        canonicalItems.addAll(ModIds.ALL_CANONICAL_IDS);
+        canonicalItems.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
+
+        Path lootDir = projectRoot.resolve("src/main/resources/data/latexcraft/loot_table/entities");
+        for (String mobId : PACK_A_EXPECTED_CUBES.keySet()) {
+            Path lootPath = lootDir.resolve(mobId + ".json");
+            assertTrue(Files.isRegularFile(lootPath), "Missing Pack A loot table: " + lootPath);
+            String raw = Files.readString(lootPath, StandardCharsets.UTF_8);
+            assertFalse(raw.contains("latex_tree_seeds"),
+                    "Non-boss Pack A mob must NEVER drop boss-exclusive latex_tree_seeds: " + mobId);
+
+            JsonObject root = JsonParser.parseString(raw).getAsJsonObject();
+            assertEquals("minecraft:entity", root.get("type").getAsString(), "Bad loot type in " + mobId);
+            assertEquals("latexcraft:entities/" + mobId, root.get("random_sequence").getAsString(),
+                    "Bad random_sequence in " + mobId);
+
+            JsonArray pools = root.getAsJsonArray("pools");
+            assertNotNull(pools, "Missing pools in " + mobId);
+            assertTrue(pools.size() >= 4, "Expected >=4 rewarding loot pools in " + mobId);
+
+            boolean hasLooting = false;
+            boolean hasRareBiomeDrop = false;
+            for (JsonElement poolEl : pools) {
+                JsonObject pool = poolEl.getAsJsonObject();
+                JsonArray entries = pool.getAsJsonArray("entries");
+                assertNotNull(entries, "Pool missing entries in " + mobId);
+                for (JsonElement entryEl : entries) {
+                    JsonObject entry = entryEl.getAsJsonObject();
+                    String itemName = entry.get("name").getAsString();
+                    assertTrue(itemName.startsWith("latexcraft:"),
+                            "Expected latexcraft item in " + mobId + ", got " + itemName);
+                    String itemId = itemName.substring("latexcraft:".length());
+                    assertTrue(canonicalItems.contains(itemId),
+                            "Unknown item '" + itemName + "' in loot table " + mobId);
+                    if (itemId.equals(ModIdsV2.ROSE_CRYSTAL_SPIRE)
+                            || itemId.equals(ModIdsV2.PROCESSED_LATEX_ORB)) {
+                        hasRareBiomeDrop = true;
+                    }
+                    if (entry.toString().contains("enchanted_count_increase")
+                            && entry.toString().contains("minecraft:looting")) {
+                        hasLooting = true;
+                    }
+                }
+            }
+            assertTrue(hasLooting, "Missing Looting enchantment scaling in " + mobId);
+            assertTrue(hasRareBiomeDrop, "Missing rare biome reward (rose_crystal_spire / processed_latex_orb) in " + mobId);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 8. Wave 3: Combat AI & Aerial Altitude Envelope Invariants
+    // -------------------------------------------------------------------------
+
+    @Test
+    void packACombatAiAndAltitudeEnvelopeInvariantsHold() {
+        // Swooper clean [6..16] block cruise band above ground + void/skybox guards
+        assertEquals(76.0, GooSwooperEntity.clampCruiseAltitude(68.0, 70.0, -64.0, 320.0), 1.0e-6);
+        assertEquals(86.0, GooSwooperEntity.clampCruiseAltitude(140.0, 70.0, -64.0, 320.0), 1.0e-6);
+        assertEquals(81.0, GooSwooperEntity.clampCruiseAltitude(81.0, 70.0, -64.0, 320.0), 1.0e-6);
+        // Never stuck in void floor or above world skybox
+        assertTrue(GooSwooperEntity.clampCruiseAltitude(-90.0, -64.0, -64.0, 320.0) >= -58.0);
+        assertTrue(GooSwooperEntity.clampCruiseAltitude(400.0, 310.0, -64.0, 320.0) <= 316.0);
+
+        // Fair Weaver web-snare cooldown + clean melee fallback below spit minimum range
+        assertTrue(RubberWeaverEntity.SPIT_COOLDOWN_TICKS >= 80);
+        assertTrue(RubberWeaverEntity.MELEE_FALLBACK_RANGE < RubberWeaverEntity.SPIT_MIN_RANGE);
+        // Crisp Prowler recovery window + fair Drone melee fallback
+        assertTrue(LatexProwlerEntity.POUNCE_RECOVERY_TICKS >= 10);
+        assertTrue(LatexDroneEntity.MELEE_FALLBACK_RANGE < LatexDroneEntity.SPIT_MIN_RANGE);
     }
 
     // -------------------------------------------------------------------------

@@ -56,6 +56,7 @@ public class LatexProwlerEntity extends Monster {
     public static final int HIT_COATING_TICKS = 180;
     public static final int HIT_SLOWNESS_TICKS = 60;
     public static final int POUNCE_DURATION_TICKS = 16;
+    public static final int POUNCE_RECOVERY_TICKS = 12;
     public static final int ATTACK_DURATION_TICKS = 10;
 
     public static final String SOUND_IDLE = "prowler_idle";
@@ -80,6 +81,7 @@ public class LatexProwlerEntity extends Monster {
             SynchedEntityData.defineId(LatexProwlerEntity.class, EntityDataSerializers.INT);
 
     private int pounceCooldownTicks;
+    private int pounceRecoveryTicks;
     private boolean wasAirborneFromPounce;
 
     public LatexProwlerEntity(EntityType<? extends Monster> entityType, Level level) {
@@ -132,7 +134,7 @@ public class LatexProwlerEntity extends Monster {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 10, true, false, null));
     }
 
     public boolean isStalking() {
@@ -183,6 +185,9 @@ public class LatexProwlerEntity extends Monster {
             if (this.pounceCooldownTicks > 0) {
                 this.pounceCooldownTicks--;
             }
+            if (this.pounceRecoveryTicks > 0) {
+                this.pounceRecoveryTicks--;
+            }
             int pounce = this.entityData.get(DATA_POUNCE_TICKS);
             if (pounce > 0) {
                 this.entityData.set(DATA_POUNCE_TICKS, pounce - 1);
@@ -192,6 +197,9 @@ public class LatexProwlerEntity extends Monster {
             }
             if (this.wasAirborneFromPounce && this.onGround()) {
                 this.wasAirborneFromPounce = false;
+                this.pounceRecoveryTicks = POUNCE_RECOVERY_TICKS;
+                Vec3 landVel = this.getDeltaMovement();
+                this.setDeltaMovement(landVel.x * 0.45, landVel.y, landVel.z * 0.45);
                 if (this.level() instanceof ServerLevel serverLevel) {
                     spawnPounceLandingRing(serverLevel);
                 }
@@ -372,9 +380,9 @@ public class LatexProwlerEntity extends Monster {
      * toward prey at mid-range ({@code 4.7..14.0} blocks).
      */
     private static final class ProwlerStalkAndPounceGoal extends Goal {
-        private static final double MIN_STALK_DIST_SQ = 22.0;
-        private static final double MAX_STALK_DIST_SQ = 196.0;
-        private static final int COOLDOWN_TICKS = 64;
+        private static final double MIN_STALK_DIST_SQ = 20.25;
+        private static final double MAX_STALK_DIST_SQ = 256.0;
+        private static final int COOLDOWN_TICKS = 80;
 
         private final LatexProwlerEntity prowler;
         private int stalkTotalTicks;
@@ -388,7 +396,13 @@ public class LatexProwlerEntity extends Monster {
 
         @Override
         public boolean canUse() {
-            if (this.prowler.pounceCooldownTicks > 0 || !this.prowler.onGround() || this.prowler.isVehicle()) {
+            if ((this.prowler.tickCount & 3) != 0) {
+                return false;
+            }
+            if (this.prowler.pounceCooldownTicks > 0
+                    || this.prowler.pounceRecoveryTicks > 0
+                    || !this.prowler.onGround()
+                    || this.prowler.isVehicle()) {
                 return false;
             }
             LivingEntity target = this.prowler.getTarget();
@@ -444,8 +458,8 @@ public class LatexProwlerEntity extends Monster {
                 return;
             }
 
-            // Slow crouched stalk creep forward with progressive coil tension
-            this.prowler.getNavigation().moveTo(target, 0.56);
+            // Slow crouched forest/dusk ambush creep forward with progressive coil tension
+            this.prowler.getNavigation().moveTo(target, 0.52);
             this.stalkTicksRemaining--;
             float charge = 1.0F - ((float) Math.max(0, this.stalkTicksRemaining) / (float) Math.max(1, this.stalkTotalTicks));
             this.prowler.setStalkCharge(charge);

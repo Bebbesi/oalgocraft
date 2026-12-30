@@ -30,7 +30,7 @@ import net.minecraft.world.entity.ai.goal.Goal;
 import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
 import net.minecraft.world.entity.ai.goal.MeleeAttackGoal;
 import net.minecraft.world.entity.ai.goal.RandomLookAroundGoal;
-import net.minecraft.world.entity.ai.goal.RandomStrollGoal;
+import net.minecraft.world.entity.ai.goal.WaterAvoidingRandomStrollGoal;
 import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
 import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
@@ -115,12 +115,12 @@ public class GooSlimeStalkerEntity extends Monster {
         this.goalSelector.addGoal(0, new FloatGoal(this));
         this.goalSelector.addGoal(1, new GooLeapPounceGoal(this));
         this.goalSelector.addGoal(2, new MeleeAttackGoal(this, 1.15, true));
-        this.goalSelector.addGoal(5, new RandomStrollGoal(this, 0.85));
+        this.goalSelector.addGoal(5, new WaterAvoidingRandomStrollGoal(this, 0.85));
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 12.0F));
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 12, true, false, null));
     }
 
     public float getPounceWindupProgress() {
@@ -280,7 +280,7 @@ public class GooSlimeStalkerEntity extends Monster {
     private static final class GooLeapPounceGoal extends Goal {
         private static final double MIN_DIST_SQ = 4.5;
         private static final double MAX_DIST_SQ = 42.0;
-        private static final int COOLDOWN_TICKS = 48;
+        private static final int COOLDOWN_TICKS = 56;
 
         private final GooSlimeStalkerEntity mob;
         private LivingEntity target;
@@ -297,6 +297,9 @@ public class GooSlimeStalkerEntity extends Monster {
         public boolean canUse() {
             if (this.cooldown > 0) {
                 this.cooldown--;
+                return false;
+            }
+            if ((this.mob.tickCount & 3) != 0) {
                 return false;
             }
             if (!this.mob.onGround() || this.mob.isVehicle()) {

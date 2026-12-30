@@ -59,14 +59,15 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     public static final double FOLLOW_RANGE = 30.0;
     public static final double KNOCKBACK_RESISTANCE = 0.30;
 
-    public static final double SPIT_MIN_RANGE = 4.5;
-    public static final double SPIT_MAX_RANGE = 15.0;
-    public static final int SPIT_COOLDOWN_TICKS = 75;
+    public static final double SPIT_MIN_RANGE = 5.0;
+    public static final double SPIT_MAX_RANGE = 14.5;
+    public static final double MELEE_FALLBACK_RANGE = 3.8;
+    public static final int SPIT_COOLDOWN_TICKS = 95;
     public static final int SPIT_CHARGE_TICKS = 14;
     public static final int BITE_ANIM_DURATION_TICKS = 10;
 
-    public static final int BITE_COATING_TICKS = 200;
-    public static final int BITE_SLOWNESS_TICKS = 70;
+    public static final int BITE_COATING_TICKS = 180;
+    public static final int BITE_SLOWNESS_TICKS = 55;
 
     public static final String SOUND_IDLE = "weaver_idle";
     public static final String SOUND_SPIT = "weaver_spit";
@@ -139,7 +140,7 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 12, true, false, null));
     }
 
     public boolean isSpitCharging() {
@@ -233,7 +234,7 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, BITE_COATING_TICKS, 0);
-            living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BITE_SLOWNESS_TICKS, 1), this);
+            living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, BITE_SLOWNESS_TICKS, 0), this);
             serverLevel.sendParticles(
                     VIOLET_WEB_PARTICLE,
                     living.getX(),
@@ -351,7 +352,7 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
 
         @Override
         public boolean canUse() {
-            if (this.weaver.spitCooldownTicks > 0) {
+            if ((this.weaver.tickCount & 3) != 0 || this.weaver.spitCooldownTicks > 0) {
                 return false;
             }
             LivingEntity target = this.weaver.getTarget();
@@ -371,6 +372,10 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
                 return false;
             }
             double distSq = this.weaver.distanceToSqr(target);
+            // Clean melee fallback if target rushes inside close biting distance
+            if (distSq < MELEE_FALLBACK_RANGE * MELEE_FALLBACK_RANGE) {
+                return false;
+            }
             return distSq <= (SPIT_MAX_RANGE + 2.5) * (SPIT_MAX_RANGE + 2.5)
                     && this.weaver.getSensing().hasLineOfSight(target);
         }
