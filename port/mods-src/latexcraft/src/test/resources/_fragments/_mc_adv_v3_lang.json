@@ -1,0 +1,38 @@
+{
+  "en_us": {
+    "advancement.latexcraft.aquatic_depths_explorer.description": "Venture into the Pearlescent Latex Marsh or Latex Basin, or defeat an aquatic creature of the glossy waters",
+    "advancement.latexcraft.aquatic_depths_explorer.title": "Aquatic Depths Explorer",
+    "advancement.latexcraft.mega_dungeon_delver.description": "Breach any of the 6 colossal Mega-Dungeons hidden across The Latex Dimension",
+    "advancement.latexcraft.mega_dungeon_delver.title": "Mega-Dungeon Delver",
+    "advancement.latexcraft.slay_abyssal_sovereign.description": "Defeat the Abyssal Tentacle Sovereign within the Sunken Sovereign Basilica",
+    "advancement.latexcraft.slay_abyssal_sovereign.title": "Fall of the Abyssal Sovereign",
+    "advancement.latexcraft.slay_cavern_brood_mother.description": "Defeat the Cavern Brood Mother deep beneath the Abyssal Brood Hive",
+    "advancement.latexcraft.slay_cavern_brood_mother.title": "Bane of the Brood Hive",
+    "advancement.latexcraft.slay_chrome_architect_warden.description": "Defeat the Chrome Architect Warden inside the Prime Containment Nexus",
+    "advancement.latexcraft.slay_chrome_architect_warden.title": "Containment Overridden",
+    "advancement.latexcraft.slay_crimson_seraph_hydra.description": "Defeat the Crimson Seraph Hydra atop the Crimson Seraph Sanctuary",
+    "advancement.latexcraft.slay_crimson_seraph_hydra.title": "Eclipse of the Crimson Seraph",
+    "advancement.latexcraft.sovereign_of_the_abyss.description": "Claim all 4 Epic Boss Trophies: the Crown, Crystal Heart, Prime Core, and Seraph Halo",
+    "advancement.latexcraft.sovereign_of_the_abyss.title": "Sovereign of the Abyss",
+    "advancement.latexcraft.tentacle_survivor.description": "Survive and slay a Latex Tendril Horror, Velvet Lasher Polyp, or Abyssal Kraken Spawn",
+    "advancement.latexcraft.tentacle_survivor.title": "Tentacle Survivor"
+  },
+  "it_it": {
+    "advancement.latexcraft.aquatic_depths_explorer.description": "Avventurati nella Palude di Lattice Perlaceo o nel Bacino di Lattice, oppure sconfiggi una creatura acquatica delle acque lucide",
+    "advancement.latexcraft.aquatic_depths_explorer.title": "Esploratore degli Abissi Acquatici",
+    "advancement.latexcraft.mega_dungeon_delver.description": "Penetra in uno dei 6 colossali sotterranei monumentali nascosti nella Dimensione del Lattice",
+    "advancement.latexcraft.mega_dungeon_delver.title": "Esploratore dei Grandi Sotterranei",
+    "advancement.latexcraft.slay_abyssal_sovereign.description": "Sconfiggi il Sovrano Tentacolare Abissale nella Basilica Sommersa del Sovrano",
+    "advancement.latexcraft.slay_abyssal_sovereign.title": "Caduta del Sovrano Abissale",
+    "advancement.latexcraft.slay_cavern_brood_mother.description": "Sconfiggi la Madre della Covata Cavernicola nelle profondità dell'Alveare della Covata Abissale",
+    "advancement.latexcraft.slay_cavern_brood_mother.title": "Flagello dell'Alveare Abissale",
+    "advancement.latexcraft.slay_chrome_architect_warden.description": "Sconfiggi il Guardiano Architetto Cromato all'interno del Nesso Primario di Contenimento",
+    "advancement.latexcraft.slay_chrome_architect_warden.title": "Contenimento Violato",
+    "advancement.latexcraft.slay_crimson_seraph_hydra.description": "Sconfiggi l'Idra Serafina Cremisi in cima al Santuario del Serafino Cremisi",
+    "advancement.latexcraft.slay_crimson_seraph_hydra.title": "Eclissi del Serafino Cremisi",
+    "advancement.latexcraft.sovereign_of_the_abyss.description": "Conquista tutti e 4 i Trofei Epici dei Boss: la Corona, il Cuore di Cristallo, il Nucleo Primario e l'Aureola Serafina",
+    "advancement.latexcraft.sovereign_of_the_abyss.title": "Sovrano dell'Abisso",
+    "advancement.latexcraft.tentacle_survivor.description": "Sopravvivi e sconfiggi un Orrore Tentacolare di Lattice, un Polipo Sferzante di Velluto o una Progenie di Kraken Abissale",
+    "advancement.latexcraft.tentacle_survivor.title": "Sopravvissuto ai Tentacoli"
+  }
+}

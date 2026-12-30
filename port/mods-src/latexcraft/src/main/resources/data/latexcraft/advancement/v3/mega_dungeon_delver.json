@@ -1,0 +1,114 @@
+{
+  "parent": "latexcraft:v2/discover_all_latex_structures",
+  "display": {
+    "icon": {
+      "id": "latexcraft:containment_spire_cap"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.mega_dungeon_delver.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.mega_dungeon_delver.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "mega_sunken_sovereign_basilica": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_sunken_sovereign_basilica"
+            }
+          }
+        }
+      }
+    },
+    "mega_abyssal_brood_hive": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_abyssal_brood_hive"
+            }
+          }
+        }
+      }
+    },
+    "mega_prime_containment_nexus": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_prime_containment_nexus"
+            }
+          }
+        }
+      }
+    },
+    "mega_crimson_seraph_sanctuary": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_crimson_seraph_sanctuary"
+            }
+          }
+        }
+      }
+    },
+    "mega_grand_latex_refinery_complex": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_grand_latex_refinery_complex"
+            }
+          }
+        }
+      }
+    },
+    "mega_abyssal_labyrinth_vault": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_abyssal_labyrinth_vault"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_sunken_sovereign_basilica",
+      "mega_abyssal_brood_hive",
+      "mega_prime_containment_nexus",
+      "mega_crimson_seraph_sanctuary",
+      "mega_grand_latex_refinery_complex",
+      "mega_abyssal_labyrinth_vault"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

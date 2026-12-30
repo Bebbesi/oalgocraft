@@ -1,0 +1,74 @@
+{
+  "parent": "latexcraft:v3/slay_abyssal_sovereign",
+  "display": {
+    "icon": {
+      "id": "latexcraft:sovereign_abyssal_crown"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.sovereign_of_the_abyss.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.sovereign_of_the_abyss.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "sovereign_abyssal_crown": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_crown"
+          }
+        ]
+      }
+    },
+    "broodmother_crystal_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:broodmother_crystal_heart"
+          }
+        ]
+      }
+    },
+    "architect_prime_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:architect_prime_core"
+          }
+        ]
+      }
+    },
+    "crimson_seraph_halo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:crimson_seraph_halo"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sovereign_abyssal_crown"
+    ],
+    [
+      "broodmother_crystal_heart"
+    ],
+    [
+      "architect_prime_core"
+    ],
+    [
+      "crimson_seraph_halo"
+    ]
+  ],
+  "rewards": {
+    "experience": 750
+  }
+}
