@@ -10,8 +10,8 @@ fix:
     # Run bandwidth statistics on sync thread, which is closer to Vanilla behavior.
     sync: true
 compatibility:
-  # Allow non-standard frame lengths encoded as four- or five-byte VarInts
-  allow-wide-var-int: false
+  # Allow four- or five-byte VarInt frame lengths (700-mod Play-phase sync packets exceed 2 MiB / 3-byte VarInt limit)
+  allow-wide-var-int: true
 mixin:
   # Replace text filter thread with virtual thread
   textFilterVT: true
