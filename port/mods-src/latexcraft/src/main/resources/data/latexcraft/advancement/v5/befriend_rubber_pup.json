@@ -1,0 +1,64 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_goo_ball"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.befriend_rubber_pup.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.befriend_rubber_pup.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "lure_pup_mainhand": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "dimension": "latexcraft:latex_dimension"
+            },
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "latexcraft:latex_goo_ball"
+              }
+            }
+          }
+        }
+      }
+    },
+    "lure_pup_offhand": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "dimension": "latexcraft:latex_dimension"
+            },
+            "minecraft:equipment": {
+              "offhand": {
+                "items": "latexcraft:latex_goo_ball"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "lure_pup_mainhand",
+      "lure_pup_offhand"
+    ]
+  ],
+  "rewards": {
+    "experience": 125
+  }
+}

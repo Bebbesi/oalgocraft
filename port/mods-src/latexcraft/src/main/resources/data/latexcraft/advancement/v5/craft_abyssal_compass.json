@@ -1,0 +1,35 @@
+{
+  "parent": "latexcraft:v2/discover_all_latex_structures",
+  "display": {
+    "icon": {
+      "id": "latexcraft:abyssal_structure_compass"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.craft_abyssal_compass.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.craft_abyssal_compass.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_abyssal_structure_compass": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:abyssal_structure_compass"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_abyssal_structure_compass"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

@@ -1,0 +1,51 @@
+{
+  "parent": "latexcraft:v4/master_architect_decor",
+  "display": {
+    "icon": {
+      "id": "latexcraft:obsidian_sovereign_throne"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.sit_sovereign_throne.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.sit_sovereign_throne.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "seated_on_sovereign_throne": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "block": {
+                "blocks": "latexcraft:obsidian_sovereign_throne"
+              }
+            }
+          }
+        }
+      }
+    },
+    "placed_sovereign_throne": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:obsidian_sovereign_throne"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "seated_on_sovereign_throne",
+      "placed_sovereign_throne"
+    ]
+  ],
+  "rewards": {
+    "experience": 150
+  }
+}
