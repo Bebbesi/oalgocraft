@@ -13,6 +13,7 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUtils;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.UseRemainder;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -167,6 +169,10 @@ public class PetBowlBlock extends Block implements EntityBlock {
 
         ShowerBowlLogic.BowlFillType current = state.getValue(FILL).toLogic();
         if (!ShowerBowlLogic.canFillBowl(current, bowl.getUsesRemaining(), incoming)) {
+            // If already filled to max with the same fill, don't accidentally sip on top-up click.
+            if (current == incoming && bowl.getUsesRemaining() >= ShowerBowlLogic.PET_BOWL_MAX_USES) {
+                return InteractionResult.PASS;
+            }
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
@@ -184,11 +190,15 @@ public class PetBowlBlock extends Block implements EntityBlock {
                     level.playSound(null, pos, SoundEvents.BUCKET_EMPTY, SoundSource.BLOCKS, 0.85f, 1.05f);
                 }
             } else {
-                if (!player.getAbilities().instabuild) {
+                UseRemainder remainder = stack.get(DataComponents.USE_REMAINDER);
+                if (remainder != null) {
+                    player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, remainder.convertInto().create()));
+                } else if (!player.getAbilities().instabuild) {
                     stack.shrink(1);
                 }
                 level.playSound(null, pos, SoundEvents.ITEM_PICKUP, SoundSource.BLOCKS, 0.7f, 0.9f);
             }
+            spawnLapParticles(level, pos, incoming);
         }
         return InteractionResult.SUCCESS;
     }
@@ -227,6 +237,7 @@ public class PetBowlBlock extends Block implements EntityBlock {
             if (pet != null) {
                 pet.heal(current.petHeal());
                 applyPlayfulLatexCoating(pet, current);
+                spawnLapParticles(level, pos, current);
                 if (level instanceof ServerLevel serverLevel) {
                     serverLevel.sendParticles(
                             ParticleTypes.HEART,
@@ -299,20 +310,37 @@ public class PetBowlBlock extends Block implements EntityBlock {
         double cx = pos.getX() + 0.5;
         double cy = pos.getY();
         double cz = pos.getZ() + 0.5;
-        TamableAnimal best = null;
-        double bestDistSq = Double.MAX_VALUE;
+        TamableAnimal bestInjured = null;
+        double bestInjuredDistSq = Double.MAX_VALUE;
+        TamableAnimal bestNearby = null;
+        double bestNearbyDistSq = 2.5 * 2.5;
         for (int i = 0; i < pets.size(); i++) {
             TamableAnimal pet = pets.get(i);
-            if (pet.getHealth() >= pet.getMaxHealth()) {
-                continue;
-            }
             double dSq = pet.distanceToSqr(cx, cy, cz);
-            if (dSq < bestDistSq) {
-                bestDistSq = dSq;
-                best = pet;
+            if (pet.getHealth() < pet.getMaxHealth()) {
+                if (dSq < bestInjuredDistSq) {
+                    bestInjuredDistSq = dSq;
+                    bestInjured = pet;
+                }
+            } else if (!player.getFoodData().needsFood() && dSq < bestNearbyDistSq) {
+                bestNearbyDistSq = dSq;
+                bestNearby = pet;
             }
         }
-        return best;
+        return bestInjured != null ? bestInjured : bestNearby;
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        BowlFill fill = state.getValue(FILL);
+        if ((fill != BowlFill.BLACK_LATEX && fill != BowlFill.WHITE_LATEX) || random.nextInt(8) != 0) {
+            return;
+        }
+        DustParticleOptions dust = fill == BowlFill.WHITE_LATEX ? WHITE_LATEX_LAP_DUST : BLACK_LATEX_LAP_DUST;
+        double x = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.34;
+        double y = pos.getY() + 0.28;
+        double z = pos.getZ() + 0.5 + (random.nextDouble() - 0.5) * 0.34;
+        level.addParticle(dust, x, y, z, 0.0, 0.008, 0.0);
     }
 
     private static ShowerBowlLogic.@Nullable BowlFillType classifyFillItem(ItemStack stack) {

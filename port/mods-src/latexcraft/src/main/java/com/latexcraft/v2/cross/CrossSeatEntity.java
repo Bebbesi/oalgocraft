@@ -15,6 +15,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -217,13 +218,15 @@ public class CrossSeatEntity extends Entity {
 
     private boolean isSafeCrossDismountSpot(Vec3 target, LivingEntity passenger, boolean requireSolidFloor) {
         BlockPos feetPos = BlockPos.containing(target);
+        BlockPos headPos = feetPos.above();
         Level level = this.level();
         if (level.isOutsideBuildHeight(feetPos)
+                || level.isOutsideBuildHeight(headPos)
                 || !level.getWorldBorder().isWithinBounds(feetPos)
-                || !level.isLoaded(feetPos)) {
+                || !level.isLoaded(feetPos)
+                || !level.isLoaded(headPos)) {
             return false;
         }
-        BlockPos headPos = feetPos.above();
         BlockState feetState = level.getBlockState(feetPos);
         BlockState headState = level.getBlockState(headPos);
         if (feetState.isSuffocating(level, feetPos) || headState.isSuffocating(level, headPos)) {
@@ -231,12 +234,14 @@ public class CrossSeatEntity extends Entity {
         }
         if (requireSolidFloor) {
             BlockPos floorPos = feetPos.below();
-            if (level.getBlockState(floorPos).getCollisionShape(level, floorPos).isEmpty()) {
+            if (!level.isLoaded(floorPos)
+                    || level.getBlockState(floorPos).getCollisionShape(level, floorPos).isEmpty()) {
                 return false;
             }
         }
-        AABB passengerBox = passenger.getDimensions(passenger.getPose()).makeBoundingBox(target);
-        return level.noCollision(passenger, passengerBox);
+        // Always test standing dimensions so a rider dismounting from KNEEL_RESTRAINT never clips into ceilings.
+        AABB standingBox = passenger.getDimensions(Pose.STANDING).makeBoundingBox(target);
+        return level.noCollision(passenger, standingBox);
     }
 
     @Override
