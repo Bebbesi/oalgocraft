@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/pearlescent_shell_cluster"
+      },
+      {
+        "model": "latexcraft:block/pearlescent_shell_cluster",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/pearlescent_shell_cluster",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/pearlescent_shell_cluster",
+        "y": 270
+      }
+    ]
+  }
+}

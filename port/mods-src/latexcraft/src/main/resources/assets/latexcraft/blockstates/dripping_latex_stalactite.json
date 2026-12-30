@@ -1,38 +1,28 @@
 {
   "variants": {
-    "hanging=true": [
-      {
-        "model": "latexcraft:block/dripping_latex_stalactite"
-      },
-      {
-        "model": "latexcraft:block/dripping_latex_stalactite",
-        "y": 90
-      },
-      {
-        "model": "latexcraft:block/dripping_latex_stalactite",
-        "y": 180
-      },
-      {
-        "model": "latexcraft:block/dripping_latex_stalactite",
-        "y": 270
-      }
+    "hanging=true,waterlogged=false": [
+      { "model": "latexcraft:block/dripping_latex_stalactite" },
+      { "model": "latexcraft:block/dripping_latex_stalactite", "y": 90 },
+      { "model": "latexcraft:block/dripping_latex_stalactite", "y": 180 },
+      { "model": "latexcraft:block/dripping_latex_stalactite", "y": 270 }
     ],
-    "hanging=false": [
-      {
-        "model": "latexcraft:block/dripping_latex_stalactite_floor"
-      },
-      {
-        "model": "latexcraft:block/dripping_latex_stalactite_floor",
-        "y": 90
-      },
-      {
-        "model": "latexcraft:block/dripping_latex_stalactite_floor",
-        "y": 180
-      },
-      {
-        "model": "latexcraft:block/dripping_latex_stalactite_floor",
-        "y": 270
-      }
+    "hanging=true,waterlogged=true": [
+      { "model": "latexcraft:block/dripping_latex_stalactite" },
+      { "model": "latexcraft:block/dripping_latex_stalactite", "y": 90 },
+      { "model": "latexcraft:block/dripping_latex_stalactite", "y": 180 },
+      { "model": "latexcraft:block/dripping_latex_stalactite", "y": 270 }
+    ],
+    "hanging=false,waterlogged=false": [
+      { "model": "latexcraft:block/dripping_latex_stalactite_floor" },
+      { "model": "latexcraft:block/dripping_latex_stalactite_floor", "y": 90 },
+      { "model": "latexcraft:block/dripping_latex_stalactite_floor", "y": 180 },
+      { "model": "latexcraft:block/dripping_latex_stalactite_floor", "y": 270 }
+    ],
+    "hanging=false,waterlogged=true": [
+      { "model": "latexcraft:block/dripping_latex_stalactite_floor" },
+      { "model": "latexcraft:block/dripping_latex_stalactite_floor", "y": 90 },
+      { "model": "latexcraft:block/dripping_latex_stalactite_floor", "y": 180 },
+      { "model": "latexcraft:block/dripping_latex_stalactite_floor", "y": 270 }
     ]
   }
 }

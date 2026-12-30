@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:vulcanized_basalt",
+    "latexcraft:goo_infused_basalt",
+    "latexcraft:latex_goo_ball"
+  ],
+  "result": {
+    "id": "latexcraft:volcanic_obsidian_vent_cap",
+    "count": 2
+  }
+}

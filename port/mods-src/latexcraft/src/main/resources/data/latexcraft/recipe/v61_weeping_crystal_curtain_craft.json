@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:crimson_crystal_cluster",
+    "latexcraft:crimson_crystal_cluster",
+    "latexcraft:hanging_goo_tendril"
+  ],
+  "result": {
+    "id": "latexcraft:weeping_crystal_curtain",
+    "count": 3
+  }
+}
