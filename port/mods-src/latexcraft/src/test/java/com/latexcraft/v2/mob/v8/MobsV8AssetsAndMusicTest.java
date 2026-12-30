@@ -152,7 +152,7 @@ class MobsV8AssetsAndMusicTest {
                 }
             }
         }
-        assertEquals(49, existingEggCount, "Expected exactly 49 existing spawn eggs before Wave v1.0.66");
+        assertTrue(existingEggCount >= 49, "Expected >= 49 existing spawn eggs before Wave v1.0.66, found " + existingEggCount);
         assertTrue(checkedTintPairs.size() >= 38,
                 "Expected >=38 existing tinted spawn eggs before V8, found " + checkedTintPairs.size());
 

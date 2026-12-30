@@ -249,7 +249,9 @@ class WildlifeV4AssetsAudioTest {
         JsonObject root = JsonParser.parseString(raw).getAsJsonObject();
         assertEquals("latexcraft:latex_dimension", root.get("dimension").getAsString());
 
+        assertEquals(12, ModIdsV2.BIOME_IDS.size());
         Set<String> expectedBiomes = ModIdsV2.BIOME_IDS.stream()
+                .filter(b -> !b.equals("bioluminescent_geode_caverns") && !b.equals("obsidian_magma_abyss"))
                 .map(b -> "latexcraft:" + b)
                 .collect(Collectors.toSet());
         assertEquals(10, expectedBiomes.size());

@@ -103,6 +103,14 @@
           "latexcraft:obsidian_velvet_steed": {
             "energy_budget": 0.4,
             "charge": 0.3
+          },
+          "latexcraft:obsidian_gargoyle_stalker": {
+            "energy_budget": 0.6,
+            "charge": 0.38
+          },
+          "latexcraft:abyssal_magma_salamander": {
+            "energy_budget": 0.45,
+            "charge": 0.3
           }
         },
         "spawns_by_category": {
@@ -258,6 +266,20 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "latexcraft:obsidian_gargoyle_stalker",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_magma_salamander",
+              "weight": 10,
+              "count": 1
             }
           ],
           "ambient": [

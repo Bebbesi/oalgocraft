@@ -129,8 +129,8 @@ class LatexAtlasAndWaySignAssetsTest {
         Path atlasTilesDir = resourcesRoot.resolve("assets/latexcraft/atlas/tiles");
 
         Set<String> diskBiomes = listActiveJsonStems(biomeDir);
-        assertTrue(diskBiomes.size() >= 10,
-                "Expected at least 10 latexcraft biomes, found " + diskBiomes.size() + ": " + diskBiomes);
+        assertTrue(diskBiomes.size() >= 12,
+                "Expected at least 12 latexcraft biomes, found " + diskBiomes.size() + ": " + diskBiomes);
 
         // Also cross-check every biome referenced by dimension/latex_dimension.json
         JsonObject dimJson = parseJsonNoBom(resourcesRoot.resolve("data/latexcraft/dimension/latex_dimension.json"));

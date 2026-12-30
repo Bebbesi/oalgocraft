@@ -343,7 +343,7 @@ public final class ObsidianVelvetSteedEntity extends PathfinderMob implements Pl
                 double rx = (this.random.nextDouble() - 0.5) * 0.9;
                 double rz = (this.random.nextDouble() - 0.5) * 0.9;
                 this.level().addParticle(
-                        (this.tickCount & 1) == 0 ? OBSIDIAN_GOLD_DUST : VELVET_ROSE_DUST,
+                        ((this.tickCount / interval) & 1) == 0 ? OBSIDIAN_GOLD_DUST : VELVET_ROSE_DUST,
                         this.getX() + rx,
                         this.getY() + (striding ? 0.08 : 0.22),
                         this.getZ() + rz,
@@ -515,7 +515,9 @@ public final class ObsidianVelvetSteedEntity extends PathfinderMob implements Pl
         int bz = Mth.floor(this.getZ());
         for (int[] off : MountPhysicsV8Math.DISMOUNT_OFFSETS) {
             this.dismountPos.set(bx + off[0], by, bz + off[1]);
-            if (lvl.isOutsideBuildHeight(this.dismountPos) || !lvl.isLoaded(this.dismountPos)) {
+            if (lvl.isOutsideBuildHeight(this.dismountPos)
+                    || !lvl.getWorldBorder().isWithinBounds(this.dismountPos)
+                    || !lvl.isLoaded(this.dismountPos)) {
                 continue;
             }
             Vec3 candidate = DismountHelper.findSafeDismountLocation(

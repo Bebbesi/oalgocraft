@@ -99,6 +99,14 @@
           "latexcraft:crimson_cavern_serpent": {
             "energy_budget": 0.6,
             "charge": 0.35
+          },
+          "latexcraft:abyssal_magma_salamander": {
+            "energy_budget": 0.55,
+            "charge": 0.3
+          },
+          "latexcraft:velvet_spore_drifter": {
+            "energy_budget": 0.45,
+            "charge": 0.22
           }
         },
         "spawns_by_category": {
@@ -258,6 +266,15 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "latexcraft:abyssal_magma_salamander",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "ambient": [
@@ -289,6 +306,15 @@
             {
               "type": "latexcraft:obsidian_lantern_owl",
               "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:velvet_spore_drifter",
+              "weight": 10,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,

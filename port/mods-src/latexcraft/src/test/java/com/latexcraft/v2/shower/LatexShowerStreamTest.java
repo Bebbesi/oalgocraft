@@ -74,7 +74,7 @@ class LatexShowerStreamTest {
             JsonObject model = JsonParser.parseString(Files.readString(path, StandardCharsets.UTF_8)).getAsJsonObject();
             JsonArray elements = model.getAsJsonArray("elements");
             assertNotNull(elements);
-            assertEquals(24, elements.size(), modelName + " must contain only the 24 sleek showerhead elements");
+            assertEquals(26, elements.size(), modelName + " must contain only the 26 sleek zero-overlap showerhead elements");
             for (int i = 0; i < elements.size(); i++) {
                 JsonObject el = elements.get(i).getAsJsonObject();
                 String name = el.has("name") ? el.get("name").getAsString() : "";

@@ -27,6 +27,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 
 /**
  * Soaring bioluminescent twilight owl ({@code latexcraft:obsidian_lantern_owl}, {@code 20 HP})
@@ -87,6 +88,7 @@ public final class ObsidianLanternOwlEntity extends PathfinderMob {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
@@ -97,6 +99,9 @@ public final class ObsidianLanternOwlEntity extends PathfinderMob {
         }
         BlockPos.MutableBlockPos above = SPAWN_CHECK_POS.get();
         above.set(pos.getX(), pos.getY() + 1, pos.getZ());
+        if (level.isOutsideBuildHeight(above)) {
+            return false;
+        }
         return level.getBlockState(above).isAir();
     }
 
@@ -168,19 +173,38 @@ public final class ObsidianLanternOwlEntity extends PathfinderMob {
         Level lvl = this.level();
         int bx = Mth.floor(x);
         int bz = Mth.floor(z);
-        if (!lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
+        int minY = lvl.getMinY() + 2;
+        int maxY = lvl.getMaxY() - 2;
+        if (minY > maxY || !lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
             return this.getY() - 6.0;
         }
-        int startY = Math.clamp(Mth.floor(this.getY()), lvl.getMinY() + 2, lvl.getMaxY() - 2);
+        int startY = Math.clamp(Mth.floor(this.getY()), minY, maxY);
         int minScan = Math.max(lvl.getMinY() + 1, startY - 18);
         for (int y = startY; y >= minScan; y--) {
             this.groundProbePos.set(bx, y, bz);
+            if (lvl.isOutsideBuildHeight(this.groundProbePos) || !lvl.isLoaded(this.groundProbePos)) {
+                break;
+            }
             BlockState state = lvl.getBlockState(this.groundProbePos);
             if (!state.isAir()) {
                 return y + 1.0;
             }
         }
         return startY - 10.0;
+    }
+
+    private static double clampToBorderX(Level level, double x) {
+        WorldBorder border = level.getWorldBorder();
+        double minX = border.getMinX() + 4.0;
+        double maxX = border.getMaxX() - 4.0;
+        return minX <= maxX ? Math.clamp(x, minX, maxX) : border.getCenterX();
+    }
+
+    private static double clampToBorderZ(Level level, double z) {
+        WorldBorder border = level.getWorldBorder();
+        double minZ = border.getMinZ() + 4.0;
+        double maxZ = border.getMaxZ() - 4.0;
+        return minZ <= maxZ ? Math.clamp(z, minZ, maxZ) : border.getCenterZ();
     }
 
     @Override
@@ -275,9 +299,11 @@ public final class ObsidianLanternOwlEntity extends PathfinderMob {
             double ground = Double.isNaN(this.owl.cachedGroundY) ? this.owl.getY() - 5.0 : this.owl.cachedGroundY;
             double desiredY = ground + 5.0 + this.owl.random.nextDouble() * 7.5;
             Level lvl = this.owl.level();
-            this.wpX = this.owl.getX() + Math.cos(ang) * radius;
-            this.wpY = Math.clamp(desiredY, lvl.getMinY() + 12.0, lvl.getMaxY() - 16.0);
-            this.wpZ = this.owl.getZ() + Math.sin(ang) * radius;
+            this.wpX = clampToBorderX(lvl, this.owl.getX() + Math.cos(ang) * radius);
+            double minY = lvl.getMinY() + 12.0;
+            double maxY = lvl.getMaxY() - 16.0;
+            this.wpY = minY <= maxY ? Math.clamp(desiredY, minY, maxY) : (lvl.getMinY() + lvl.getMaxY()) * 0.5;
+            this.wpZ = clampToBorderZ(lvl, this.owl.getZ() + Math.sin(ang) * radius);
             this.retargetTicks = 55 + this.owl.random.nextInt(55);
         }
     }

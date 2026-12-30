@@ -288,8 +288,12 @@ public final class MountSummonItem extends Item {
         double spawnX = player.getX() + MountPhysicsV8Math.computeSummonOffsetX(player.getYRot(), SUMMON_DISTANCE);
         double spawnZ = player.getZ() + MountPhysicsV8Math.computeSummonOffsetZ(player.getYRot(), SUMMON_DISTANCE);
         WorldBorder border = serverLevel.getWorldBorder();
-        spawnX = Math.clamp(spawnX, border.getMinX() + 2.0, border.getMaxX() - 2.0);
-        spawnZ = Math.clamp(spawnZ, border.getMinZ() + 2.0, border.getMaxZ() - 2.0);
+        double minBorderX = border.getMinX() + 2.0;
+        double maxBorderX = border.getMaxX() - 2.0;
+        double minBorderZ = border.getMinZ() + 2.0;
+        double maxBorderZ = border.getMaxZ() - 2.0;
+        spawnX = minBorderX <= maxBorderX ? Math.clamp(spawnX, minBorderX, maxBorderX) : border.getCenterX();
+        spawnZ = minBorderZ <= maxBorderZ ? Math.clamp(spawnZ, minBorderZ, maxBorderZ) : border.getCenterZ();
         double spawnY = resolveSafeSummonY(serverLevel, spawnX, player.getY(), spawnZ);
         if (!Double.isFinite(spawnY)) {
             spawnX = player.getX();
@@ -375,12 +379,13 @@ public final class MountSummonItem extends Item {
         for (int dy = 0; dy <= 2; dy++) {
             int testY = baseY + dy;
             probe.set(bx, testY, bz);
-            if (level.isOutsideBuildHeight(probe)) {
+            if (level.isOutsideBuildHeight(probe) || !level.isLoaded(probe)) {
                 continue;
             }
             boolean feetOpen = !level.getBlockState(probe).isSuffocating(level, probe);
             probe.set(bx, testY + 1, bz);
             boolean headOpen = !level.isOutsideBuildHeight(probe)
+                    && level.isLoaded(probe)
                     && !level.getBlockState(probe).isSuffocating(level, probe);
             if (feetOpen && headOpen) {
                 return testY + 0.05;
