@@ -1,0 +1,11 @@
+{
+  "id": "server-launcher-web-ui-tailscale",
+  "block": "server-launcher",
+  "priority": 2,
+  "status": "done",
+  "title": "Match Web Server Settings card design and add Tailscale support",
+  "description": "Rebuilds the Settings Web Server card to match the requested layout (top gold-bordered card, 3 checkboxes incl. Require Password & Read-Only, Network Access selector with Solo Tailscale 100.x.y.z mode, Port 8764, Password web with Mostra/Genera/Copia password, Salva & Applica / Apri nel Browser / Copia URL / Copia URL Tailscale, reachable URLs incl. Tailscale IP & MagicDNS), fixes vertical header/subtitle clipping, and adds server-side Read-Only (403) and optional-password support.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

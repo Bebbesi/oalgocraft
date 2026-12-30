@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Net;
 using System.Net.NetworkInformation;
 using System.Net.Sockets;
@@ -6,6 +7,11 @@ using System.Text;
 using System.Text.Json;
 
 namespace NeoForgeServerManager.Services;
+
+public sealed record TailscaleNetworkInfo(
+    bool IsConnected,
+    string? Ipv4,
+    string? MagicDnsName);
 
 public sealed record WebPanelStatusSnapshot(
     bool ServerRunning,
@@ -47,8 +53,14 @@ public sealed class WebControlServerService : IDisposable
     private bool _disposed;
 
     private string _bindAddress = AppSettings.DefaultWebPanelBindAddress;
+    private string _boundIpDisplay = AppSettings.DefaultWebPanelBindAddress;
     private int _port = AppSettings.DefaultWebPanelPort;
     private string _accessToken = "";
+    private bool _requirePassword = true;
+    private bool _readOnly;
+    private static readonly object TailscaleCacheLock = new();
+    private static TailscaleNetworkInfo? _cachedTailscale;
+    private static DateTime _cachedTailscaleUtc = DateTime.MinValue;
 
     public Func<WebPanelStatusSnapshot>? StatusProvider { get; set; }
     public Func<string, Task<string>>? ActionHandler { get; set; }
@@ -57,6 +69,16 @@ public sealed class WebControlServerService : IDisposable
     public bool IsRunning
     {
         get { lock (_stateLock) return _listener is not null; }
+    }
+
+    public bool IsReadOnly
+    {
+        get { lock (_stateLock) return _readOnly; }
+    }
+
+    public bool RequirePassword
+    {
+        get { lock (_stateLock) return _requirePassword; }
     }
 
     public int ActivePort
@@ -69,9 +91,23 @@ public sealed class WebControlServerService : IDisposable
         get { lock (_stateLock) return _bindAddress; }
     }
 
+    public string ActiveBoundIpDisplay
+    {
+        get { lock (_stateLock) return _boundIpDisplay; }
+    }
+
     public string ActiveLocalUrl
     {
-        get { lock (_stateLock) return _listener is not null ? $"http://127.0.0.1:{_port}/" : ""; }
+        get
+        {
+            lock (_stateLock)
+            {
+                if (_listener is null) return "";
+                if (string.Equals(_bindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
+                    return $"http://{_boundIpDisplay}:{_port}/";
+                return $"http://127.0.0.1:{_port}/";
+            }
+        }
     }
 
     public string ActiveLanUrl
@@ -80,12 +116,198 @@ public sealed class WebControlServerService : IDisposable
         {
             lock (_stateLock)
             {
-                if (_listener is null || !string.Equals(_bindAddress, "0.0.0.0", StringComparison.Ordinal))
+                if (_listener is null || !string.Equals(_bindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
                     return "";
                 var lanIp = DetectLanIpv4();
                 return string.IsNullOrWhiteSpace(lanIp) ? "" : $"http://{lanIp}:{_port}/";
             }
         }
+    }
+
+    public string ActiveTailscaleUrl
+    {
+        get
+        {
+            lock (_stateLock)
+            {
+                if (_listener is null) return "";
+                if (string.Equals(_bindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
+                    return $"http://{_boundIpDisplay}:{_port}/";
+                if (!string.Equals(_bindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
+                    return "";
+                var ts = DetectTailscaleInfo();
+                return string.IsNullOrWhiteSpace(ts.Ipv4) ? "" : $"http://{ts.Ipv4}:{_port}/";
+            }
+        }
+    }
+
+    public string ActiveTailscaleDnsUrl
+    {
+        get
+        {
+            lock (_stateLock)
+            {
+                if (_listener is null) return "";
+                if (!string.Equals(_bindAddress, AppSettings.WebPanelBindLan, StringComparison.Ordinal) &&
+                    !string.Equals(_bindAddress, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
+                    return "";
+                var ts = DetectTailscaleInfo();
+                return string.IsNullOrWhiteSpace(ts.MagicDnsName) ? "" : $"http://{ts.MagicDnsName}:{_port}/";
+            }
+        }
+    }
+
+    public IReadOnlyList<string> GetReachableUrls()
+    {
+        string bindMode;
+        string boundIp;
+        int port;
+        bool running;
+        lock (_stateLock)
+        {
+            running = _listener is not null;
+            bindMode = _bindAddress;
+            boundIp = _boundIpDisplay;
+            port = _port;
+        }
+        if (!running) return Array.Empty<string>();
+
+        var urls = new List<string>();
+        void AddUnique(string url)
+        {
+            if (!string.IsNullOrWhiteSpace(url) && !urls.Contains(url, StringComparer.OrdinalIgnoreCase))
+                urls.Add(url);
+        }
+
+        if (string.Equals(bindMode, AppSettings.WebPanelBindTailscale, StringComparison.Ordinal))
+        {
+            AddUnique($"http://{boundIp}:{port}/");
+            var ts = DetectTailscaleInfo();
+            if (!string.IsNullOrWhiteSpace(ts.MagicDnsName))
+                AddUnique($"http://{ts.MagicDnsName}:{port}/");
+            return urls;
+        }
+
+        AddUnique($"http://localhost:{port}/");
+        if (!string.Equals(bindMode, AppSettings.WebPanelBindLan, StringComparison.Ordinal))
+            return urls;
+
+        var tsInfo = DetectTailscaleInfo();
+        if (!string.IsNullOrWhiteSpace(tsInfo.Ipv4))
+            AddUnique($"http://{tsInfo.Ipv4}:{port}/");
+        if (!string.IsNullOrWhiteSpace(tsInfo.MagicDnsName))
+            AddUnique($"http://{tsInfo.MagicDnsName}:{port}/");
+
+        foreach (var ip in DetectAllIpv4Addresses())
+            AddUnique($"http://{ip}:{port}/");
+        return urls;
+    }
+
+    public static bool IsTailscaleIpv4(IPAddress address)
+    {
+        if (address.AddressFamily != AddressFamily.InterNetwork) return false;
+        var bytes = address.GetAddressBytes();
+        // RFC 6598 CGNAT range 100.64.0.0/10 used by Tailscale
+        return bytes.Length == 4 && bytes[0] == 100 && bytes[1] >= 64 && bytes[1] <= 127;
+    }
+
+    public static TailscaleNetworkInfo DetectTailscaleInfo(bool forceRefresh = false)
+    {
+        lock (TailscaleCacheLock)
+        {
+            if (!forceRefresh && _cachedTailscale is not null && DateTime.UtcNow - _cachedTailscaleUtc < TimeSpan.FromSeconds(15))
+                return _cachedTailscale;
+        }
+
+        string? tsIp = null;
+        try
+        {
+            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (ni.OperationalStatus != OperationalStatus.Up) continue;
+                var isTailscaleIface = ni.Name.Contains("Tailscale", StringComparison.OrdinalIgnoreCase) ||
+                                       ni.Description.Contains("Tailscale", StringComparison.OrdinalIgnoreCase);
+                foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                {
+                    if (!IsTailscaleIpv4(ua.Address)) continue;
+                    var candidate = ua.Address.ToString();
+                    if (isTailscaleIface) { tsIp = candidate; break; }
+                    tsIp ??= candidate;
+                }
+                if (isTailscaleIface && tsIp is not null) break;
+            }
+        }
+        catch { }
+
+        string? dnsName = null;
+        if (tsIp is not null)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo
+                {
+                    FileName = "tailscale",
+                    Arguments = "status --json",
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                    CreateNoWindow = true
+                };
+                using var proc = Process.Start(psi);
+                if (proc is not null)
+                {
+                    var stdout = proc.StandardOutput.ReadToEndAsync();
+                    if (proc.WaitForExit(1500) && proc.ExitCode == 0)
+                    {
+                        using var doc = JsonDocument.Parse(stdout.GetAwaiter().GetResult());
+                        if (doc.RootElement.TryGetProperty("Self", out var selfEl) &&
+                            selfEl.TryGetProperty("DNSName", out var dnsEl) &&
+                            dnsEl.ValueKind == JsonValueKind.String)
+                        {
+                            var raw = (dnsEl.GetString() ?? "").Trim().TrimEnd('.');
+                            if (!string.IsNullOrWhiteSpace(raw)) dnsName = raw;
+                        }
+                    }
+                    else
+                    {
+                        try { if (!proc.HasExited) proc.Kill(); } catch { }
+                    }
+                }
+            }
+            catch { }
+        }
+
+        var result = new TailscaleNetworkInfo(tsIp is not null, tsIp, dnsName);
+        lock (TailscaleCacheLock)
+        {
+            _cachedTailscale = result;
+            _cachedTailscaleUtc = DateTime.UtcNow;
+        }
+        return result;
+    }
+
+    public static IReadOnlyList<string> DetectAllIpv4Addresses()
+    {
+        var list = new List<string>();
+        try
+        {
+            foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+            {
+                if (ni.OperationalStatus != OperationalStatus.Up) continue;
+                if (ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+                foreach (var ua in ni.GetIPProperties().UnicastAddresses)
+                {
+                    if (ua.Address.AddressFamily != AddressFamily.InterNetwork || IPAddress.IsLoopback(ua.Address))
+                        continue;
+                    var addr = ua.Address.ToString();
+                    if (addr.StartsWith("169.254.", StringComparison.Ordinal)) continue;
+                    if (!list.Contains(addr, StringComparer.Ordinal))
+                        list.Add(addr);
+                }
+            }
+        }
+        catch { }
+        return list;
     }
 
     public static string GenerateSecureToken()
@@ -158,13 +380,17 @@ public sealed class WebControlServerService : IDisposable
         }
     }
 
-    public void ApplySettings(bool enabled, string? bindAddress, int port, string? accessToken)
+    public void ApplySettings(
+        bool enabled,
+        string? bindAddress,
+        int port,
+        string? accessToken,
+        bool requirePassword = true,
+        bool readOnly = false)
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
 
-        var normBind = string.Equals(bindAddress?.Trim(), "0.0.0.0", StringComparison.Ordinal)
-            ? "0.0.0.0"
-            : AppSettings.DefaultWebPanelBindAddress;
+        var normBind = AppSettings.NormalizeWebPanelBindAddress(bindAddress);
         var normPort = port is >= 1024 and <= 65535 ? port : AppSettings.DefaultWebPanelPort;
         var normToken = (accessToken ?? "").Trim();
 
@@ -174,15 +400,41 @@ public sealed class WebControlServerService : IDisposable
             return;
         }
 
-        if (normBind == "0.0.0.0" && string.IsNullOrWhiteSpace(normToken))
-            throw new InvalidOperationException("Per l'ascolto su LAN (0.0.0.0) è obbligatorio impostare un token di accesso.");
+        if (normBind == AppSettings.WebPanelBindLan && requirePassword && string.IsNullOrWhiteSpace(normToken))
+            throw new InvalidOperationException("Per l'ascolto su Rete LAN / Tailscale (0.0.0.0) con password attiva è obbligatorio impostare una password web.");
+        if (normBind == AppSettings.WebPanelBindTailscale && requirePassword && string.IsNullOrWhiteSpace(normToken))
+            throw new InvalidOperationException("Con password attiva è obbligatorio impostare una password web.");
+
+        IPAddress bindIp;
+        string displayIp;
+        if (normBind == AppSettings.WebPanelBindLan)
+        {
+            bindIp = IPAddress.Any;
+            displayIp = AppSettings.WebPanelBindLan;
+        }
+        else if (normBind == AppSettings.WebPanelBindTailscale)
+        {
+            var ts = DetectTailscaleInfo(forceRefresh: true);
+            if (!ts.IsConnected || string.IsNullOrWhiteSpace(ts.Ipv4) || !IPAddress.TryParse(ts.Ipv4, out var parsedTs))
+                throw new InvalidOperationException("Tailscale non è connesso o non è stato rilevato alcun IP 100.64.0.0/10 attivo su questo PC.");
+            bindIp = parsedTs;
+            displayIp = ts.Ipv4;
+        }
+        else
+        {
+            bindIp = IPAddress.Loopback;
+            displayIp = AppSettings.DefaultWebPanelBindAddress;
+        }
 
         lock (_stateLock)
         {
             if (_listener is not null &&
                 string.Equals(_bindAddress, normBind, StringComparison.Ordinal) &&
+                string.Equals(_boundIpDisplay, displayIp, StringComparison.Ordinal) &&
                 _port == normPort &&
-                string.Equals(_accessToken, normToken, StringComparison.Ordinal))
+                string.Equals(_accessToken, normToken, StringComparison.Ordinal) &&
+                _requirePassword == requirePassword &&
+                _readOnly == readOnly)
             {
                 return;
             }
@@ -190,8 +442,7 @@ public sealed class WebControlServerService : IDisposable
 
         Stop();
 
-        var ip = normBind == "0.0.0.0" ? IPAddress.Any : IPAddress.Loopback;
-        var listener = new TcpListener(ip, normPort);
+        var listener = new TcpListener(bindIp, normPort);
         listener.Start();
         var boundPort = ((IPEndPoint)listener.LocalEndpoint).Port;
         var cts = new CancellationTokenSource();
@@ -201,8 +452,11 @@ public sealed class WebControlServerService : IDisposable
             _listener = listener;
             _cts = cts;
             _bindAddress = normBind;
+            _boundIpDisplay = displayIp;
             _port = boundPort;
             _accessToken = normToken;
+            _requirePassword = requirePassword;
+            _readOnly = readOnly;
             _acceptTask = Task.Run(() => AcceptLoopAsync(listener, cts.Token));
         }
     }
@@ -311,7 +565,7 @@ public sealed class WebControlServerService : IDisposable
 
         if (method == "GET" && (path == "/" || path == "/index.html"))
         {
-            var html = BuildDashboardHtml(RequiresAuth());
+            var html = BuildDashboardHtml(RequiresAuth(), IsReadOnly);
             await WriteResponseAsync(stream, 200, "OK", "text/html; charset=utf-8", Utf8NoBom.GetBytes(html), ct).ConfigureAwait(false);
             return;
         }
@@ -320,7 +574,7 @@ public sealed class WebControlServerService : IDisposable
         {
             if (!IsAuthorized(headers))
             {
-                await WriteJsonAsync(stream, 401, "{\"ok\":false,\"error\":\"Token non valido o mancante.\"}", ct).ConfigureAwait(false);
+                await WriteJsonAsync(stream, 401, "{\"ok\":false,\"error\":\"Password web non valida o mancante.\"}", ct).ConfigureAwait(false);
                 return;
             }
 
@@ -328,7 +582,7 @@ public sealed class WebControlServerService : IDisposable
             {
                 var snap = StatusProvider?.Invoke() ?? new WebPanelStatusSnapshot(
                     false, false, "Offline", "", 12, 0, 20, null, null, "—", "—", "—", "—", Array.Empty<string>());
-                var json = JsonSerializer.Serialize(new { ok = true, data = snap }, JsonOptions);
+                var json = JsonSerializer.Serialize(new { ok = true, readOnly = IsReadOnly, data = snap }, JsonOptions);
                 await WriteJsonAsync(stream, 200, json, ct).ConfigureAwait(false);
                 return;
             }
@@ -344,6 +598,11 @@ public sealed class WebControlServerService : IDisposable
 
             if (method == "POST" && path == "/api/action")
             {
+                if (IsReadOnly)
+                {
+                    await WriteJsonAsync(stream, 403, "{\"ok\":false,\"error\":\"Modalità sola lettura (Read-Only) attiva.\"}", ct).ConfigureAwait(false);
+                    return;
+                }
                 var action = ExtractJsonString(body, "action");
                 if (string.IsNullOrWhiteSpace(action))
                 {
@@ -371,6 +630,11 @@ public sealed class WebControlServerService : IDisposable
 
             if (method == "POST" && path == "/api/command")
             {
+                if (IsReadOnly)
+                {
+                    await WriteJsonAsync(stream, 403, "{\"ok\":false,\"error\":\"Modalità sola lettura (Read-Only) attiva.\"}", ct).ConfigureAwait(false);
+                    return;
+                }
                 var command = (ExtractJsonString(body, "command") ?? "").Replace('\r', ' ').Replace('\n', ' ').Trim();
                 if (string.IsNullOrWhiteSpace(command) || command.Length > 512)
                 {
@@ -402,14 +666,19 @@ public sealed class WebControlServerService : IDisposable
 
     private bool RequiresAuth()
     {
-        lock (_stateLock) return !string.IsNullOrEmpty(_accessToken);
+        lock (_stateLock) return _requirePassword && !string.IsNullOrEmpty(_accessToken);
     }
 
     private bool IsAuthorized(Dictionary<string, string> headers)
     {
+        bool requirePw;
         string expected;
-        lock (_stateLock) expected = _accessToken;
-        if (string.IsNullOrEmpty(expected)) return true;
+        lock (_stateLock)
+        {
+            requirePw = _requirePassword;
+            expected = _accessToken;
+        }
+        if (!requirePw || string.IsNullOrEmpty(expected)) return true;
 
         string? candidate = null;
         if (headers.TryGetValue("authorization", out var auth) &&
@@ -545,6 +814,7 @@ public sealed class WebControlServerService : IDisposable
             200 => "OK",
             400 => "Bad Request",
             401 => "Unauthorized",
+            403 => "Forbidden",
             404 => "Not Found",
             503 => "Service Unavailable",
             _ => "Error"
@@ -572,9 +842,11 @@ public sealed class WebControlServerService : IDisposable
             await stream.WriteAsync(payload, ct).ConfigureAwait(false);
     }
 
-    private static string BuildDashboardHtml(bool requiresAuth)
+    private static string BuildDashboardHtml(bool requiresAuth, bool readOnly)
     {
         var authFlag = requiresAuth ? "true" : "false";
+        var readOnlyFlag = readOnly ? "true" : "false";
+        var roBadge = readOnly ? "<span class=\"pill\" style=\"color:var(--warn);border-color:rgba(251,191,36,.45);margin-left:8px\">SOLA LETTURA</span>" : "";
         return $$"""
 <!DOCTYPE html>
 <html lang="it">
@@ -620,8 +892,8 @@ public sealed class WebControlServerService : IDisposable
 <div class="auth" id="authModal">
   <div class="authbox">
     <h2 style="margin:0 0 8px;font-size:16px">Accesso OalgoCraft Server</h2>
-    <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Inserisci il token configurato in Settings → Accesso Web.</p>
-    <input id="tokenInput" type="password" placeholder="Token di accesso" />
+    <p style="margin:0 0 12px;color:var(--muted);font-size:13px">Inserisci la password web configurata in Settings → Web Server.</p>
+    <input id="tokenInput" type="password" placeholder="Password web" />
     <div style="display:flex;gap:8px;margin-top:12px">
       <button class="primary" style="flex:1" onclick="saveToken()">Accedi</button>
     </div>
@@ -631,7 +903,7 @@ public sealed class WebControlServerService : IDisposable
 
 <div class="wrap">
   <div class="top">
-    <div class="brand">OALGOCRAFT SERVER — WEB CONSOLE</div>
+    <div class="brand">OALGOCRAFT SERVER — WEB CONSOLE{{roBadge}}</div>
     <div class="pill off" id="statePill">Connessione…</div>
   </div>
 
@@ -672,6 +944,7 @@ public sealed class WebControlServerService : IDisposable
 
 <script>
 const REQUIRES_AUTH = {{authFlag}};
+const READ_ONLY = {{readOnlyFlag}};
 let logSeq = 0;
 function getToken() { return localStorage.getItem('oalgo_web_token') || ''; }
 function authHeaders() {
@@ -750,6 +1023,13 @@ async function sendCmd(ev) {
 }
 async function pollAll() {
   try { await Promise.all([pollStatus(), pollLogs()]); } catch {}
+}
+if (READ_ONLY) {
+  document.querySelectorAll('.actions button').forEach(b => { if (b.id !== 'logoutBtn') b.disabled = true; });
+  const ci = document.getElementById('cmdInput');
+  if (ci) { ci.disabled = true; ci.placeholder = 'Modalità sola lettura attiva'; }
+  const sb = document.querySelector('.cmdrow button');
+  if (sb) sb.disabled = true;
 }
 if (REQUIRES_AUTH) {
   document.getElementById('logoutBtn').style.display = 'inline-block';
