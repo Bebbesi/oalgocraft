@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:crimson_resin_grottos",
+    {
+      "id": "latexcraft:bioluminescent_abyss_canyon",
+      "required": false
+    }
+  ]
+}

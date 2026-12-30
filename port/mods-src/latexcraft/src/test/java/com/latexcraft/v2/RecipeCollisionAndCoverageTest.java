@@ -69,7 +69,22 @@ class RecipeCollisionAndCoverageTest {
             ModIdsV2.GOO_SWOOPER_SPAWN_EGG,
             ModIdsV2.VULCANIZED_JUGGERNAUT_SPAWN_EGG,
             ModIdsV2.SPIRE_SENTINEL_SPAWN_EGG,
-            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG
+            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG,
+            ModIdsV2.LATEX_MANTA_RAY_SPAWN_EGG,
+            ModIdsV2.GOO_JELLYFISH_SPAWN_EGG,
+            ModIdsV2.OBSIDIAN_EEL_SERPENT_SPAWN_EGG,
+            ModIdsV2.PEARLESCENT_NAUTILUS_SPAWN_EGG,
+            ModIdsV2.STALACTITE_LURKER_SPAWN_EGG,
+            ModIdsV2.CRYSTAL_GOLEM_CRAWLER_SPAWN_EGG,
+            ModIdsV2.CAVERN_SPORE_STALKER_SPAWN_EGG,
+            ModIdsV2.BASALT_BURROWER_SPAWN_EGG,
+            ModIdsV2.LATEX_TENDRIL_HORROR_SPAWN_EGG,
+            ModIdsV2.VELVET_LASHER_POLYP_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_KRAKEN_SPAWN_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_TENTACLE_SOVEREIGN_SPAWN_EGG,
+            ModIdsV2.CAVERN_BROOD_MOTHER_SPAWN_EGG,
+            ModIdsV2.CHROME_ARCHITECT_WARDEN_SPAWN_EGG,
+            ModIdsV2.CRIMSON_SERAPH_HYDRA_SPAWN_EGG
     );
 
     private static final Set<String> NON_CRAFTABLE_WORLD_FLUID_BUCKETS = Set.of(
@@ -80,7 +95,11 @@ class RecipeCollisionAndCoverageTest {
 
     private static final Set<String> NON_CRAFTABLE_BOSS_AND_HARVEST_DROPS = Set.of(
             ModIdsV2.LATEX_TREE_SEEDS,
-            ModIdsV2.PROCESSED_LATEX_ORB
+            ModIdsV2.PROCESSED_LATEX_ORB,
+            ModIdsV2.SOVEREIGN_ABYSSAL_CROWN,
+            ModIdsV2.BROODMOTHER_CRYSTAL_HEART,
+            ModIdsV2.ARCHITECT_PRIME_CORE,
+            ModIdsV2.CRIMSON_SERAPH_HALO
     );
 
     private static final Set<String> NON_CRAFTABLE_WORLDGEN_TERRAIN_AND_FLORA = Set.of(
@@ -272,7 +291,7 @@ class RecipeCollisionAndCoverageTest {
         all173Items.addAll(ModIds.STANDALONE_ITEM_IDS);
         all173Items.addAll(ModIds.BLOCK_IDS);
         all173Items.addAll(ModIdsV2.ALL_V2_ITEM_IDS);
-        assertEquals(199, all173Items.size(), "Expected 199 total v1 + v2/arch/nature items/blocks");
+        assertEquals(218, all173Items.size(), "Expected 218 total v1 + v2/v3 items/blocks");
 
         Set<String> allowedNonCraftable = new HashSet<>();
         allowedNonCraftable.addAll(NON_CRAFTABLE_SPAWN_EGGS);
@@ -336,21 +355,21 @@ class RecipeCollisionAndCoverageTest {
     @Test
     void creativeTabHasComplete173CohesionAndSpawnEggsGroupedAtBottom() {
         List<String> v2Order = ModCreativeTabV2.CURATED_V2_ITEM_ORDER;
-        assertEquals(149, v2Order.size(), "CURATED_V2_ITEM_ORDER must contain all 149 v2/arch/nature items");
+        assertEquals(168, v2Order.size(), "CURATED_V2_ITEM_ORDER must contain all 168 v2/v3 items");
         assertEquals(Set.copyOf(ModIdsV2.ALL_V2_ITEM_IDS), Set.copyOf(v2Order),
                 "CURATED_V2_ITEM_ORDER must match ModIdsV2.ALL_V2_ITEM_IDS 1:1");
 
-        // All 10 Spawn Eggs must sit cleanly as the final 10 entries of the v2 tab order
-        List<String> tail10 = v2Order.subList(v2Order.size() - 10, v2Order.size());
-        assertEquals(NON_CRAFTABLE_SPAWN_EGGS, Set.copyOf(tail10),
-                "All 10 Spawn Eggs should be grouped cleanly at the end of CURATED_V2_ITEM_ORDER");
+        // All 25 Spawn Eggs must sit cleanly as the final 25 entries of the v2/v3 tab order
+        List<String> tail25 = v2Order.subList(v2Order.size() - 25, v2Order.size());
+        assertEquals(NON_CRAFTABLE_SPAWN_EGGS, Set.copyOf(tail25),
+                "All 25 Spawn Eggs should be grouped cleanly at the end of CURATED_V2_ITEM_ORDER");
 
         List<String> unified = ModCreativeTab.resolveUnifiedItemPaths(
                 ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(199, unified.size());
-        assertEquals(199, new HashSet<>(unified).size());
+        assertEquals(218, unified.size());
+        assertEquals(218, new HashSet<>(unified).size());
     }
 
     // -------------------------------------------------------------------------

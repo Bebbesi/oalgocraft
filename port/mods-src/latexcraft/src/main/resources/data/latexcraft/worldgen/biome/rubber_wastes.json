@@ -27,6 +27,22 @@
           "latexcraft:abyssal_goo_hound": {
             "charge": 0.5,
             "energy_budget": 0.16
+          },
+          "latexcraft:latex_tendril_horror": {
+            "energy_budget": 1.0,
+            "charge": 0.5
+          },
+          "latexcraft:velvet_lasher_polyp": {
+            "energy_budget": 0.85,
+            "charge": 0.4
+          },
+          "latexcraft:basalt_burrower": {
+            "energy_budget": 0.85,
+            "charge": 0.4
+          },
+          "latexcraft:crystal_golem_crawler": {
+            "energy_budget": 0.9,
+            "charge": 0.45
           }
         },
         "spawns_by_category": {
@@ -84,6 +100,52 @@
                 "min_inclusive": 1
               },
               "weight": 20
+            },
+            {
+              "type": "latexcraft:latex_tendril_horror",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:velvet_lasher_polyp",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:basalt_burrower",
+              "weight": 30,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:stalactite_lurker",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crystal_golem_crawler",
+              "weight": 18,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:cavern_spore_stalker",
+              "weight": 14,
+              "count": 1
             }
           ]
         }

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/abyssal_kraken_spawn_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15850942
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -9532417
+      }
+    ]
+  }
+}

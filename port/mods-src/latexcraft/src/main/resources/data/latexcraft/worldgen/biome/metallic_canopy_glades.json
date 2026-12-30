@@ -23,6 +23,14 @@
           "latexcraft:goo_swooper": {
             "charge": 0.65,
             "energy_budget": 0.15
+          },
+          "latexcraft:crystal_golem_crawler": {
+            "energy_budget": 0.9,
+            "charge": 0.45
+          },
+          "latexcraft:basalt_burrower": {
+            "energy_budget": 0.85,
+            "charge": 0.4
           }
         },
         "spawns_by_category": {
@@ -71,6 +79,34 @@
                 "min_inclusive": 1
               },
               "weight": 20
+            },
+            {
+              "type": "latexcraft:stalactite_lurker",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_spore_stalker",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crystal_golem_crawler",
+              "weight": 18,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:basalt_burrower",
+              "weight": 18,
+              "count": 1
             }
           ]
         }

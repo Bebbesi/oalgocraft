@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/stalactite_lurker_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -14542288
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1556868
+      }
+    ]
+  }
+}

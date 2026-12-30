@@ -31,6 +31,18 @@
           "latexcraft:goo_swooper": {
             "charge": 0.65,
             "energy_budget": 0.15
+          },
+          "latexcraft:latex_tendril_horror": {
+            "energy_budget": 1.0,
+            "charge": 0.5
+          },
+          "latexcraft:abyssal_kraken_spawn": {
+            "energy_budget": 1.0,
+            "charge": 0.55
+          },
+          "latexcraft:crystal_golem_crawler": {
+            "energy_budget": 0.9,
+            "charge": 0.45
           }
         },
         "spawns_by_category": {
@@ -84,6 +96,57 @@
               "type": "latexcraft:vulcanized_juggernaut",
               "count": 1,
               "weight": 20
+            },
+            {
+              "type": "latexcraft:velvet_lasher_polyp",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:latex_tendril_horror",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_kraken_spawn",
+              "weight": 12,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:cavern_spore_stalker",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:stalactite_lurker",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crystal_golem_crawler",
+              "weight": 16,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:basalt_burrower",
+              "weight": 16,
+              "count": 1
             }
           ]
         }

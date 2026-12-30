@@ -25,6 +25,7 @@ import com.latexcraft.v2.entity.sentinel.client.ModMobSentinelV2Client;
 import com.latexcraft.v2.entity.swooper.client.ModMobSwooperV2Client;
 import com.latexcraft.v2.entity.weaver.client.ModMobWeaverV2Client;
 import com.latexcraft.v2.fluid.client.ModFluidsV2Client;
+import com.latexcraft.v2.mob.v3.client.ModEntityRenderersV3;
 import com.latexcraft.v2.tank.LatexTankBlockEntity;
 import com.latexcraft.v2.tank.ModTanksV2;
 import com.latexcraft.v2.tank.client.LatexTankBlockEntityRenderer;
@@ -158,6 +159,7 @@ public final class LatexV2ClientSetup {
         ModMobJuggernautV2Client.register(modEventBus);
         ModMobSentinelV2Client.register(modEventBus);
         ModMobHoundV2Client.register(modEventBus);
+        ModEntityRenderersV3.register(modEventBus);
         CrossPoseClientHandler.initClient(modEventBus);
         LatexV2ClientFx.registerClientHooks(modEventBus);
         LatexCavernAmbienceFx.register();

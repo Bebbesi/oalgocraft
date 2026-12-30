@@ -1,0 +1,22 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "latexcraft:mega_boss_dungeons"
+    },
+    "salt": 892715483,
+    "separation": 20,
+    "spacing": 40
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:mega_grand_latex_refinery_complex",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:mega_abyssal_labyrinth_vault",
+      "weight": 3
+    }
+  ]
+}

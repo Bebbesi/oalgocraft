@@ -1,0 +1,122 @@
+{
+  "v3_aquatic_glide_bubble": {
+    "subtitle": "subtitles.latexcraft.v3_aquatic_glide_bubble",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/aquatic_glide_bubble",
+        "volume": 0.74,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "v3_tentacle_whip_slither": {
+    "subtitle": "subtitles.latexcraft.v3_tentacle_whip_slither",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/tentacle_whip_slither",
+        "volume": 0.86,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "v3_cave_lurker_screech": {
+    "subtitle": "subtitles.latexcraft.v3_cave_lurker_screech",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/cave_lurker_screech",
+        "volume": 0.88,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "v3_sovereign_roar": {
+    "subtitle": "subtitles.latexcraft.v3_sovereign_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/sovereign_roar",
+        "volume": 0.96,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v3_broodmother_roar": {
+    "subtitle": "subtitles.latexcraft.v3_broodmother_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/broodmother_roar",
+        "volume": 0.95,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v3_warden_roar": {
+    "subtitle": "subtitles.latexcraft.v3_warden_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/warden_roar",
+        "volume": 0.95,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v3_hydra_roar": {
+    "subtitle": "subtitles.latexcraft.v3_hydra_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/hydra_roar",
+        "volume": 0.96,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v3_sovereign_phase_transition": {
+    "subtitle": "subtitles.latexcraft.v3_sovereign_phase_transition",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/sovereign_phase_transition",
+        "volume": 0.96,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v3_broodmother_phase_transition": {
+    "subtitle": "subtitles.latexcraft.v3_broodmother_phase_transition",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/broodmother_phase_transition",
+        "volume": 0.95,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v3_warden_phase_transition": {
+    "subtitle": "subtitles.latexcraft.v3_warden_phase_transition",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/warden_phase_transition",
+        "volume": 0.95,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v3_hydra_phase_transition": {
+    "subtitle": "subtitles.latexcraft.v3_hydra_phase_transition",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/hydra_phase_transition",
+        "volume": 0.96,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v3_boss_defeat_fanfare": {
+    "subtitle": "subtitles.latexcraft.v3_boss_defeat_fanfare",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v3/boss_defeat_fanfare",
+        "volume": 0.98,
+        "attenuation_distance": 32
+      }
+    ]
+  }
+}

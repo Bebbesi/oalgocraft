@@ -52,6 +52,11 @@ public final class ModCreativeTabV2 {
             ModIdsV2.PROCESSED_LATEX_ORB,
             ModIdsV2.RUBBER_CAGE,
             ModIdsV2.RUBBER_STAKE,
+            // Boss Trophies (4 Mega-Dungeon Relics)
+            ModIdsV2.SOVEREIGN_ABYSSAL_CROWN,
+            ModIdsV2.BROODMOTHER_CRYSTAL_HEART,
+            ModIdsV2.ARCHITECT_PRIME_CORE,
+            ModIdsV2.CRIMSON_SERAPH_HALO,
 
             // Row 3: Containment & Prison Architecture
             ModIdsV2.PADDED_CELL_WALL,
@@ -192,7 +197,7 @@ public final class ModCreativeTabV2 {
             ModIdsV2.RUBBER_LILY_CLUSTER,
             ModIdsV2.LATEX_PITCHER_PLANT,
 
-            // Row 13: Spawn Eggs (10 Dimension Mobs & Boss — grouped cleanly at bottom)
+            // Row 13: Spawn Eggs (25 Dimension Mobs & Bosses — grouped cleanly at bottom)
             ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,
             ModIdsV2.LATEX_DRONE_SPAWN_EGG,
             ModIdsV2.LATEX_CULTIST_SPAWN_EGG,
@@ -202,7 +207,22 @@ public final class ModCreativeTabV2 {
             ModIdsV2.GOO_SWOOPER_SPAWN_EGG,
             ModIdsV2.VULCANIZED_JUGGERNAUT_SPAWN_EGG,
             ModIdsV2.SPIRE_SENTINEL_SPAWN_EGG,
-            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG
+            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG,
+            ModIdsV2.LATEX_MANTA_RAY_SPAWN_EGG,
+            ModIdsV2.GOO_JELLYFISH_SPAWN_EGG,
+            ModIdsV2.OBSIDIAN_EEL_SERPENT_SPAWN_EGG,
+            ModIdsV2.PEARLESCENT_NAUTILUS_SPAWN_EGG,
+            ModIdsV2.STALACTITE_LURKER_SPAWN_EGG,
+            ModIdsV2.CRYSTAL_GOLEM_CRAWLER_SPAWN_EGG,
+            ModIdsV2.CAVERN_SPORE_STALKER_SPAWN_EGG,
+            ModIdsV2.BASALT_BURROWER_SPAWN_EGG,
+            ModIdsV2.LATEX_TENDRIL_HORROR_SPAWN_EGG,
+            ModIdsV2.VELVET_LASHER_POLYP_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_KRAKEN_SPAWN_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_TENTACLE_SOVEREIGN_SPAWN_EGG,
+            ModIdsV2.CAVERN_BROOD_MOTHER_SPAWN_EGG,
+            ModIdsV2.CHROME_ARCHITECT_WARDEN_SPAWN_EGG,
+            ModIdsV2.CRIMSON_SERAPH_HYDRA_SPAWN_EGG
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =
@@ -247,9 +267,9 @@ public final class ModCreativeTabV2 {
             CreativeModeTab.ItemDisplayParameters parameters,
             CreativeModeTab.Output output
     ) {
-        // Intentionally empty: all 149 v2.0/arch/nature items/blocks (including The Latex Codex)
-        // are unified directly into ModCreativeTab.MAIN_TAB ("LatexCraft") so players see all 199
-        // v1 + v2 items in one tab without hunting for a second Expansion tab. Keeping EXPANSION_TAB
+        // Intentionally empty: all 168 v2/v3 items/blocks (including The Latex Codex & Boss Trophies)
+        // are unified directly into ModCreativeTab.MAIN_TAB ("LatexCraft") so players see all 218
+        // v1 + v2 + v3 items in one tab without hunting for a second Expansion tab. Keeping EXPANSION_TAB
         // registered preserves 100% registry parity while vanilla CreativeModeTab.shouldDisplay() hides it.
     }
 

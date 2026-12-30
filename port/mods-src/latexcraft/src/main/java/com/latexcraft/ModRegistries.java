@@ -139,6 +139,8 @@ public final class ModRegistries {
         com.latexcraft.v2.entity.juggernaut.ModMobJuggernautV2.register(modEventBus);
         com.latexcraft.v2.entity.sentinel.ModMobSentinelV2.register(modEventBus);
         com.latexcraft.v2.entity.hound.ModMobHoundV2.register(modEventBus);
+        // Track E (V3) 15 aquatic/cave/tentacle species, 4 bosses, 4 boss trophies & 15 spawn eggs
+        com.latexcraft.v2.mob.v3.ModEntitiesV3.register(modEventBus);
         com.latexcraft.book.ModBookV2.register(modEventBus);
         // ModCreativeTabV2 is intentionally not registered: all 78 v2.0/v1.0.56 items/blocks are unified
         // into ModCreativeTab.MAIN_TAB ("LatexCraft"), avoiding an empty Expansion tab WARN in JEI.

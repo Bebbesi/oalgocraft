@@ -240,7 +240,7 @@ class V2AssetsAndSchemaIntegrityTest {
         for (DeferredHolder<?, ?> holder : ModSoundsV2.SOUNDS.getEntries()) {
             registeredSoundPaths.add(holder.getId().getPath());
         }
-        assertEquals(57, ModIdsV2.SOUND_IDS.size());
+        assertEquals(69, ModIdsV2.SOUND_IDS.size());
         assertEquals(Set.copyOf(ModIdsV2.SOUND_IDS), registeredSoundPaths,
                 "ModSoundsV2 registered entries must match ModIdsV2.SOUND_IDS 1:1");
 
@@ -362,8 +362,27 @@ class V2AssetsAndSchemaIntegrityTest {
                             String noExt = rel.substring(0, rel.length() - 5);
                             int slash = noExt.indexOf('/');
                             if (slash > 0) {
-                                validLatexCraftIds.add(noExt.substring(slash + 1));
+                                String afterFirst = noExt.substring(slash + 1);
+                                validLatexCraftIds.add(afterFirst);
+                                // MC 26.4 worldgen tags (e.g. tags/worldgen/biome/has_structure/foo.json -> #latexcraft:has_structure/foo)
+                                if (noExt.startsWith("worldgen/")) {
+                                    int secondSlash = afterFirst.indexOf('/');
+                                    if (secondSlash > 0) {
+                                        validLatexCraftIds.add(afterFirst.substring(secondSlash + 1));
+                                    }
+                                }
                             }
+                        });
+            }
+        }
+        // Add real structure template .nbt paths under data/latexcraft/structure/ (including nested jigsaw pieces)
+        Path structuresRoot = dataRoot.resolve("structure");
+        if (Files.isDirectory(structuresRoot)) {
+            try (Stream<Path> walk = Files.walk(structuresRoot)) {
+                walk.filter(p -> Files.isRegularFile(p) && p.toString().endsWith(".nbt"))
+                        .forEach(p -> {
+                            String rel = structuresRoot.relativize(p).toString().replace('\\', '/');
+                            validLatexCraftIds.add(rel.substring(0, rel.length() - 4));
                         });
             }
         }
@@ -437,24 +456,38 @@ class V2AssetsAndSchemaIntegrityTest {
 
     @Test
     void all8V2StructureNbtsExistAndAreValidNonEmptyGzipNbt() throws IOException {
-        assertEquals(20, V2_STRUCTURE_NBTS.size());
+        assertEquals(52, V2_STRUCTURE_NBTS.size());
+        int validatedNbts = 0;
         for (String structureId : V2_STRUCTURE_NBTS) {
-            Path nbtPath = dataRoot.resolve("structure/" + structureId + ".nbt");
-            assertTrue(Files.isRegularFile(nbtPath), "Missing structure .nbt: " + nbtPath);
-            byte[] compressed = Files.readAllBytes(nbtPath);
-            assertTrue(compressed.length > 256, "Structure .nbt unexpectedly tiny: " + nbtPath);
-            // GZIP magic bytes: 0x1F 0x8B
-            assertEquals((byte) 0x1F, compressed[0], "Not gzip (byte 0) in " + nbtPath);
-            assertEquals((byte) 0x8B, compressed[1], "Not gzip (byte 1) in " + nbtPath);
-
-            // Decompress cleanly and verify root NBT TAG_Compound (0x0A)
-            byte[] raw;
-            try (InputStream gz = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
-                raw = gz.readAllBytes();
+            Path singleNbt = dataRoot.resolve("structure/" + structureId + ".nbt");
+            Path multiDir = dataRoot.resolve("structure/" + structureId);
+            List<Path> nbtPaths;
+            if (Files.isRegularFile(singleNbt)) {
+                nbtPaths = List.of(singleNbt);
+            } else if (Files.isDirectory(multiDir)) {
+                try (Stream<Path> walk = Files.walk(multiDir)) {
+                    nbtPaths = walk.filter(p -> Files.isRegularFile(p) && p.toString().endsWith(".nbt"))
+                            .sorted().toList();
+                }
+            } else {
+                nbtPaths = List.of();
             }
-            assertTrue(raw.length > 512, "Decompressed NBT unexpectedly tiny: " + nbtPath);
-            assertEquals(0x0A, raw[0], "NBT root tag must be TAG_Compound (0x0A) in " + nbtPath);
+            assertFalse(nbtPaths.isEmpty(), "Missing structure .nbt or piece dir for: " + structureId);
+            for (Path nbtPath : nbtPaths) {
+                byte[] compressed = Files.readAllBytes(nbtPath);
+                assertTrue(compressed.length > 256, "Structure .nbt unexpectedly tiny: " + nbtPath);
+                assertEquals((byte) 0x1F, compressed[0], "Not gzip (byte 0) in " + nbtPath);
+                assertEquals((byte) 0x8B, compressed[1], "Not gzip (byte 1) in " + nbtPath);
+                byte[] raw;
+                try (InputStream gz = new GZIPInputStream(new ByteArrayInputStream(compressed))) {
+                    raw = gz.readAllBytes();
+                }
+                assertTrue(raw.length > 512, "Decompressed NBT unexpectedly tiny: " + nbtPath);
+                assertEquals(0x0A, raw[0], "NBT root tag must be TAG_Compound (0x0A) in " + nbtPath);
+                validatedNbts++;
+            }
         }
+        assertTrue(validatedNbts >= 90, "Expected >=90 validated structure .nbt files across 52 structures, got " + validatedNbts);
     }
 
     // -------------------------------------------------------------------------
