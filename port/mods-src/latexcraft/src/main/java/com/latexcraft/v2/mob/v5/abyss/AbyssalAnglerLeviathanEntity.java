@@ -38,6 +38,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.Vec3;
@@ -118,6 +119,7 @@ public final class AbyssalAnglerLeviathanEntity extends Monster {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
@@ -132,11 +134,17 @@ public final class AbyssalAnglerLeviathanEntity extends Monster {
         }
         BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
         checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        if (level.isOutsideBuildHeight(checkPos)) {
+            return false;
+        }
         FluidState below = level.getFluidState(checkPos);
         if (!below.isEmpty() && !below.is(FluidTags.LAVA)) {
             return true;
         }
         checkPos.set(pos.getX(), pos.getY() - 2, pos.getZ());
+        if (level.isOutsideBuildHeight(checkPos)) {
+            return false;
+        }
         FluidState below2 = level.getFluidState(checkPos);
         return !below2.isEmpty() && !below2.is(FluidTags.LAVA);
     }
@@ -181,7 +189,7 @@ public final class AbyssalAnglerLeviathanEntity extends Monster {
         int by = Math.clamp(Mth.floor(this.getY() + 0.30), lvl.getMinY() + 1, lvl.getMaxY() - 2);
         int bz = Mth.floor(this.getZ());
         this.probePos.set(bx, by, bz);
-        if (!lvl.isLoaded(this.probePos)) {
+        if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
             return false;
         }
         FluidState fs = lvl.getFluidState(this.probePos);
@@ -541,13 +549,18 @@ public final class AbyssalAnglerLeviathanEntity extends Monster {
             double dy = this.angler.isInAnyLiquid()
                     ? (this.angler.random.nextDouble() - 0.5) * 2.0
                     : (baseY + 0.8 + this.angler.random.nextDouble() * 1.4) - this.angler.getY();
-            this.waypointX = this.angler.getX() + Math.cos(ang) * radius;
-            this.waypointY = Math.clamp(
-                    this.angler.getY() + dy,
-                    this.angler.level().getMinY() + 5.0,
-                    this.angler.level().getMaxY() - 12.0
-            );
-            this.waypointZ = this.angler.getZ() + Math.sin(ang) * radius;
+            WorldBorder border = this.angler.level().getWorldBorder();
+            double minBx = border.getMinX() + 2.0;
+            double maxBx = border.getMaxX() - 2.0;
+            double minBz = border.getMinZ() + 2.0;
+            double maxBz = border.getMaxZ() - 2.0;
+            double rawX = this.angler.getX() + Math.cos(ang) * radius;
+            double rawZ = this.angler.getZ() + Math.sin(ang) * radius;
+            this.waypointX = minBx <= maxBx ? Math.clamp(rawX, minBx, maxBx) : border.getCenterX();
+            double minBy = this.angler.level().getMinY() + 5.0;
+            double maxBy = this.angler.level().getMaxY() - 12.0;
+            this.waypointY = minBy <= maxBy ? Math.clamp(this.angler.getY() + dy, minBy, maxBy) : this.angler.getY();
+            this.waypointZ = minBz <= maxBz ? Math.clamp(rawZ, minBz, maxBz) : border.getCenterZ();
             this.hasWaypoint = true;
         }
     }

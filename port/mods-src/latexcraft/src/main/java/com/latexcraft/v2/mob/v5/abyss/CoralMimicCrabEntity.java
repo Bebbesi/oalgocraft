@@ -116,6 +116,7 @@ public final class CoralMimicCrabEntity extends Monster {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
@@ -127,7 +128,7 @@ public final class CoralMimicCrabEntity extends Monster {
         }
         BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
         checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
-        if (!level.getBlockState(checkPos).isSolid()) {
+        if (level.isOutsideBuildHeight(checkPos) || !level.getBlockState(checkPos).isSolid()) {
             return false;
         }
         return atPos.isEmpty() ? checkMobSpawnRules(entityType, level, spawnReason, pos, random) : true;
@@ -167,7 +168,7 @@ public final class CoralMimicCrabEntity extends Monster {
         int by = Math.clamp(Mth.floor(this.getY() + 0.25), lvl.getMinY() + 1, lvl.getMaxY() - 2);
         int bz = Mth.floor(this.getZ());
         this.probePos.set(bx, by, bz);
-        if (!lvl.isLoaded(this.probePos)) {
+        if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
             return false;
         }
         FluidState fs = lvl.getFluidState(this.probePos);
