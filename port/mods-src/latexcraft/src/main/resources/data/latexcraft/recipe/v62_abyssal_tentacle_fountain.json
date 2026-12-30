@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TCT",
+    "BGB",
+    "BBB"
+  ],
+  "key": {
+    "T": "latexcraft:hanging_goo_tendril",
+    "C": "latexcraft:obsidian_latex_crystal",
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "G": "latexcraft:latex_goo_ball"
+  },
+  "result": {
+    "id": "latexcraft:abyssal_tentacle_fountain",
+    "count": 1
+  }
+}

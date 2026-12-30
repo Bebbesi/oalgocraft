@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/crystal_resonance_bell"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/crystal_resonance_bell",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/crystal_resonance_bell",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/crystal_resonance_bell",
+      "y": 270
+    }
+  }
+}

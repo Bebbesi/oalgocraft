@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SCS",
+    "SRS",
+    "B B"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "C": "latexcraft:cyan_neon_tube",
+    "R": "latexcraft:chrome_latex_planks",
+    "B": "latexcraft:polished_vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:chrome_eagle_banner",
+    "count": 1
+  }
+}
