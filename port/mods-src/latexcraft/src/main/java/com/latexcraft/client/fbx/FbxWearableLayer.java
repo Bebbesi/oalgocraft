@@ -379,8 +379,12 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
                 // Optional per-piece fine tuning (offset / scale) from Wave-2/Wave-3 FbxPolishHooks
                 boolean pushedTuning = false;
                 if (hook != null) {
-                    float pieceScale = hook.scaleFor(slot);
+                    float rawScale = hook.scaleFor(slot);
+                    float pieceScale = (Float.isFinite(rawScale) && rawScale > 1.0e-4f) ? rawScale : 1.0f;
                     hook.offsetFor(slot, tmpLocal);
+                    if (!Float.isFinite(tmpLocal.x) || !Float.isFinite(tmpLocal.y) || !Float.isFinite(tmpLocal.z)) {
+                        tmpLocal.set(0.0f, 0.0f, 0.0f);
+                    }
                     boolean hasOffset = Math.abs(tmpLocal.x) > 1.0e-5f
                             || Math.abs(tmpLocal.y) > 1.0e-5f
                             || Math.abs(tmpLocal.z) > 1.0e-5f;
