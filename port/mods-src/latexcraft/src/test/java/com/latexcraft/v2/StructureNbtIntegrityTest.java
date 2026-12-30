@@ -794,6 +794,216 @@ class StructureNbtIntegrityTest {
         assertEquals(expectedSetIds, toggleCfg.keySet(), "CristelLib toggle config extra/missing sets");
     }
 
+    // -------------------------------------------------------------------------
+    // 9. UX Orientation, Door Walkability & 3D Player Reachability to Every Chest & Lectern
+    // -------------------------------------------------------------------------
+
+    @Test
+    void everyChestLecternFixtureAndDoorFacesOpenWalkableAirAndIsReachable() {
+        Set<String> walkableFront = Set.of(
+                "minecraft:air",
+                "latexcraft:cell_light_strip",
+                "latexcraft:latex_goo_trap",
+                "latexcraft:pressure_goo_mine",
+                "latexcraft:pet_bowl",
+                "latexcraft:hanging_goo_tendril",
+                "latexcraft:resin_lotus",
+                "latexcraft:metallic_fern",
+                "latexcraft:glossy_tall_grass",
+                "latexcraft:rubber_fern",
+                "latexcraft:latex_bulb_plant",
+                "latexcraft:black_latex_mushroom"
+        );
+        Set<String> passableWalk = new HashSet<>(walkableFront);
+        passableWalk.addAll(Set.of(
+                "latexcraft:reinforced_prison_door",
+                "latexcraft:padded_cell_door",
+                "latexcraft:goo_reed",
+                "latexcraft:latex_shower",
+                "minecraft:ladder",
+                "minecraft:iron_chain",
+                "minecraft:soul_lantern",
+                "minecraft:spore_blossom",
+                "minecraft:black_banner",
+                "minecraft:red_banner"
+        ));
+
+        Map<String, List<BlockPosKey>> entrances = Map.of(
+                "latex_prison_fortress", List.of(new BlockPosKey(11, 4, 0), new BlockPosKey(13, 4, 0)),
+                "latex_cult_outpost", List.of(new BlockPosKey(8, 4, 0)),
+                "leviathan_citadel", List.of(new BlockPosKey(15, 4, 0)),
+                "extraction_refinery_tower", List.of(new BlockPosKey(8, 4, 1)),
+                "ruined_containment_lab", List.of(new BlockPosKey(10, 3, 0)),
+                "resin_sanctuary_shrine", List.of(new BlockPosKey(9, 4, 0)),
+                "bio_dome_conservatory", List.of(new BlockPosKey(9, 4, 20), new BlockPosKey(10, 4, 20)),
+                "conduit_bridge_outpost", List.of(new BlockPosKey(0, 6, 6), new BlockPosKey(26, 6, 6))
+        );
+
+        int totalChestsAndLecterns = 0;
+        for (ParsedStructure s : structures.values()) {
+            // 1. Facing & clearance checks for all directional fixtures & doors
+            for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                BlockPosKey p = e.getKey();
+                PaletteEntry pe = e.getValue().palette;
+                String bid = pe.name;
+
+                if ("minecraft:chest".equals(bid)
+                        || "minecraft:lectern".equals(bid)
+                        || "latexcraft:vulcanizer".equals(bid)
+                        || "latexcraft:latex_shower".equals(bid)
+                        || ("latexcraft:st_andrews_cross".equals(bid) && "lower".equals(pe.props.get("half")))
+                        || ("latexcraft:latex_tank_small".equals(bid) && "bottom".equals(pe.props.get("part")))) {
+                    int[] d = DIR_DELTA.get(pe.props.get("facing"));
+                    assertNotNull(d, s.name + ": invalid facing on " + bid + " at " + p);
+                    String front = s.blockId(p.x + d[0], p.y, p.z + d[2]);
+                    assertTrue(walkableFront.contains(front),
+                            s.name + ": " + bid + " at " + p + " facing=" + pe.props.get("facing") + " blocked by " + front);
+                    if ("minecraft:chest".equals(bid) || "minecraft:lectern".equals(bid) || "latexcraft:vulcanizer".equals(bid)) {
+                        String frontHead = s.blockId(p.x + d[0], p.y + 1, p.z + d[2]);
+                        assertTrue(walkableFront.contains(frontHead),
+                                s.name + ": " + bid + " at " + p + " front head-level blocked by " + frontHead);
+                    }
+                    if ("minecraft:lectern".equals(bid)) {
+                        assertTrue(walkableFront.contains(s.blockId(p.x, p.y + 1, p.z)),
+                                s.name + ": lectern blocked above at " + p);
+                    }
+                    if ("latexcraft:latex_shower".equals(bid)) {
+                        String back = s.blockId(p.x - d[0], p.y, p.z - d[2]);
+                        assertFalse(walkableFront.contains(back),
+                                s.name + ": latex_shower at " + p + " has hollow back " + back);
+                    }
+                } else if (("latexcraft:reinforced_prison_door".equals(bid) || "latexcraft:padded_cell_door".equals(bid))
+                        && "lower".equals(pe.props.get("half"))) {
+                    int[] d = DIR_DELTA.get(pe.props.get("facing"));
+                    assertNotNull(d);
+                    for (int mult : new int[]{1, -1}) {
+                        for (int dy = 0; dy <= 1; dy++) {
+                            String nb = s.blockId(p.x + d[0] * mult, p.y + dy, p.z + d[2] * mult);
+                            assertTrue(walkableFront.contains(nb) || nb.endsWith("_stairs"),
+                                    s.name + ": door at " + p + " blocked at side=" + mult + " y+" + dy + " by " + nb);
+                        }
+                    }
+                }
+            }
+
+            // 2. 3D 2-block-tall player walkability BFS from entrance -> every chest & lectern must be reachable!
+            Set<BlockPosKey> visited = new HashSet<>();
+            ArrayDeque<BlockPosKey> queue = new ArrayDeque<>();
+            for (BlockPosKey st : entrances.get(s.name)) {
+                assertTrue(canPlayerStand(s, st.x, st.y, st.z, passableWalk),
+                        s.name + ": main entrance tile not standable at " + st);
+                if (visited.add(st)) {
+                    queue.add(st);
+                }
+            }
+            while (!queue.isEmpty()) {
+                BlockPosKey c = queue.poll();
+                if ("minecraft:ladder".equals(s.blockId(c))) {
+                    for (int dy : new int[]{-1, 1}) {
+                        BlockPosKey nb = new BlockPosKey(c.x, c.y + dy, c.z);
+                        if (!visited.contains(nb) && canPlayerStand(s, nb.x, nb.y, nb.z, passableWalk)) {
+                            visited.add(nb);
+                            queue.add(nb);
+                        }
+                    }
+                }
+                for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) {
+                    for (int dy : new int[]{0, 1, -1, -2}) {
+                        int nx = c.x + d[0];
+                        int ny = c.y + dy;
+                        int nz = c.z + d[1];
+                        BlockPosKey nb = new BlockPosKey(nx, ny, nz);
+                        if (visited.contains(nb)) {
+                            continue;
+                        }
+                        if (dy == 1 && !passableWalk.contains(s.blockId(c.x, c.y + 2, c.z))) {
+                            continue;
+                        }
+                        if (canPlayerStand(s, nx, ny, nz, passableWalk)) {
+                            visited.add(nb);
+                            queue.add(nb);
+                        }
+                    }
+                }
+            }
+
+            for (Map.Entry<BlockPosKey, PlacedBlock> e : s.grid.entrySet()) {
+                String bid = e.getValue().palette.name;
+                if (!"minecraft:chest".equals(bid) && !"minecraft:lectern".equals(bid)) {
+                    continue;
+                }
+                totalChestsAndLecterns++;
+                BlockPosKey t = e.getKey();
+                boolean reached = visited.stream().anyMatch(
+                        v -> Math.abs(v.x - t.x) + Math.abs(v.z - t.z) <= 2 && Math.abs(v.y - t.y) <= 1
+                );
+                assertTrue(reached, s.name + ": unreachable " + bid + " at " + t);
+            }
+        }
+        assertEquals(33, totalChestsAndLecterns, "Expected 25 chests + 8 lecterns = 33 reachable interactive targets");
+    }
+
+    private static boolean canPlayerStand(ParsedStructure s, int x, int y, int z, Set<String> passableWalk) {
+        if (x < 0 || x >= s.sx || y < 1 || y >= s.sy - 1 || z < 0 || z >= s.sz) {
+            return false;
+        }
+        String feet = s.blockId(x, y, z);
+        String head = s.blockId(x, y + 1, z);
+        String below = s.blockId(x, y - 1, z);
+        if ("minecraft:ladder".equals(feet)) {
+            return passableWalk.contains(head);
+        }
+        if (feet.endsWith("_stairs")) {
+            return passableWalk.contains(head) && passableWalk.contains(s.blockId(x, y + 2, z));
+        }
+        return passableWalk.contains(feet) && passableWalk.contains(head) && !"minecraft:air".equals(below);
+    }
+
+    // -------------------------------------------------------------------------
+    // 10. Chest Loot Table Uniqueness, Pool Hygiene & Roll/Weight Sanity
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allEightChestLootTablesHaveUniqueIdsWeightsAndZeroPoolDuplicates() throws IOException {
+        Path chestsDir = dataRoot.resolve("loot_table/chests");
+        Set<String> randomSequences = new HashSet<>();
+        List<Path> tables;
+        try (Stream<Path> walk = Files.list(chestsDir)) {
+            tables = walk.filter(p -> p.toString().endsWith(".json")).sorted().toList();
+        }
+        assertEquals(8, tables.size(), "Expected exact 8 themed chest loot tables");
+
+        for (Path ltPath : tables) {
+            String fn = ltPath.getFileName().toString();
+            String stem = fn.substring(0, fn.length() - 5);
+            JsonObject obj = parseJsonNoBom(ltPath);
+
+            String seq = obj.get("random_sequence").getAsString();
+            assertEquals("latexcraft:chests/" + stem, seq, fn + ": random_sequence must match filename");
+            assertTrue(randomSequences.add(seq), "Duplicate random_sequence: " + seq);
+
+            JsonArray pools = obj.getAsJsonArray("pools");
+            assertTrue(pools.size() >= 2, fn + ": expected >=2 loot pools");
+            for (int pi = 0; pi < pools.size(); pi++) {
+                JsonObject pool = pools.get(pi).getAsJsonObject();
+                JsonObject rolls = pool.getAsJsonObject("rolls");
+                int rMin = rolls.get("min").getAsInt();
+                int rMax = rolls.get("max").getAsInt();
+                assertTrue(rMin >= 0 && rMax >= 1 && rMin <= rMax,
+                        fn + " pool " + pi + ": invalid rolls [" + rMin + ".." + rMax + "]");
+
+                Set<String> poolItems = new HashSet<>();
+                for (JsonElement el : pool.getAsJsonArray("entries")) {
+                    JsonObject entry = el.getAsJsonObject();
+                    String itemName = entry.get("name").getAsString();
+                    assertTrue(poolItems.add(itemName), fn + " pool " + pi + ": duplicate item " + itemName);
+                    assertTrue(entry.get("weight").getAsInt() > 0, fn + " pool " + pi + ": non-positive weight on " + itemName);
+                    assertFalse(itemName.contains("latex_tree_seeds"), fn + ": boss-exclusive seeds leaked");
+                }
+            }
+        }
+    }
+
     private static BlockPosKey rotateHorizontal(BlockPosKey p, int sx, int sz, int rotSteps) {
         return switch (rotSteps & 3) {
             case 0 -> p;
