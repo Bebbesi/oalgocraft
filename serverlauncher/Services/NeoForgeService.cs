@@ -87,10 +87,20 @@ public sealed class NeoForgeService
         start.ArgumentList.Add(installerPath);
         start.ArgumentList.Add("--installServer");
         using var process = Process.Start(start) ?? throw new InvalidOperationException("Could not start the NeoForge installer.");
-        var output = new List<string>();
+        var output = new Queue<string>(12);
         var outputLock = new object();
-        process.OutputDataReceived += (_, e) => { if (e.Data is not null) { lock (outputLock) output.Add(e.Data); progress.Report(e.Data); } };
-        process.ErrorDataReceived += (_, e) => { if (e.Data is not null) { lock (outputLock) output.Add(e.Data); progress.Report(e.Data); } };
+        void RecordLine(string? line)
+        {
+            if (line is null) return;
+            lock (outputLock)
+            {
+                if (output.Count >= 12) output.Dequeue();
+                output.Enqueue(line);
+            }
+            progress.Report(line);
+        }
+        process.OutputDataReceived += (_, e) => RecordLine(e.Data);
+        process.ErrorDataReceived += (_, e) => RecordLine(e.Data);
         process.BeginOutputReadLine();
         process.BeginErrorReadLine();
         try
@@ -102,7 +112,7 @@ public sealed class NeoForgeService
         if (process.ExitCode != 0)
         {
             string tail;
-            lock (outputLock) tail = string.Join(Environment.NewLine, output.TakeLast(12));
+            lock (outputLock) tail = string.Join(Environment.NewLine, output);
             throw new InvalidOperationException($"NeoForge installer exited with code {process.ExitCode}. {tail}");
         }
         if (!File.Exists(Path.Combine(directory, "run.bat")))

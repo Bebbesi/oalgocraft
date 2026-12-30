@@ -50,7 +50,8 @@ public static class AotCacheService
             var javaMajor = knownJavaMajor > 0 ? knownJavaMajor : ReadJavaMajorFromRelease(resolvedJava);
             var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
             var userJvmLines = ReadActiveJvmArgs(userJvmArgsPath);
-            var hasConflictingFlags = HasConflictingJvmFlags(userJvmLines);
+            var aotOptIn = IsEnabledByEnvironment() && !IsDisabledByEnvironment();
+            var hasConflictingFlags = HasConflictingJvmFlags(userJvmLines, ignoreExplicitOff: aotOptIn);
 
             var cacheDir = GetCacheDirectory(serverDirectory);
             if (Directory.Exists(cacheDir))
@@ -59,7 +60,7 @@ public static class AotCacheService
             // Server AOT is opt-in (OALGO_ENABLE_AOT=1) because Project Leyden AOT + NeoForge 26.4
             // dynamic class unloading can destabilize dedicated server JVMs. When off on JDK 25+,
             // explicitly pass -XX:AOTMode=off unless the user supplied their own AOT/CDS flags.
-            if (!IsEnabledByEnvironment() || IsDisabledByEnvironment())
+            if (!aotOptIn)
             {
                 return javaMajor >= 25 && !hasConflictingFlags
                     ? new ServerAotPlan(ServerAotAction.Disabled, null, null, null, null, ExplicitOffJvmArgs)
@@ -176,13 +177,15 @@ public static class AotCacheService
         return false;
     }
 
-    public static bool HasConflictingJvmFlags(IEnumerable<string> jvmTokens)
+    public static bool HasConflictingJvmFlags(IEnumerable<string> jvmTokens, bool ignoreExplicitOff = false)
     {
         foreach (var raw in jvmTokens)
         {
             if (string.IsNullOrWhiteSpace(raw))
                 continue;
             var arg = raw.Trim();
+            if (ignoreExplicitOff && arg.Equals("-XX:AOTMode=off", StringComparison.OrdinalIgnoreCase))
+                continue;
             if (arg.StartsWith("-XX:StartFlightRecording", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:+FlightRecorder", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:AOT", StringComparison.OrdinalIgnoreCase) ||
@@ -224,9 +227,11 @@ public static class AotCacheService
         var tokens = new List<string>();
         if (!File.Exists(userJvmArgsPath))
             return tokens;
+        var isFirstLine = true;
         foreach (var line in File.ReadLines(userJvmArgsPath))
         {
-            var trimmed = line.Trim();
+            var trimmed = isFirstLine ? line.TrimStart('\uFEFF').Trim() : line.Trim();
+            isFirstLine = false;
             if (trimmed.Length == 0 || trimmed.StartsWith('#'))
                 continue;
             foreach (var token in trimmed.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries))

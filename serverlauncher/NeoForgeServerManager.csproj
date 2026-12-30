@@ -11,6 +11,7 @@
     <AssemblyName>OalgoCraft.Server</AssemblyName>
     <AssemblyTitle>OalgoCraft Server</AssemblyTitle>
     <Product>OalgoCraft Server</Product>
+    <Version>1.0.54</Version>
     <RootNamespace>NeoForgeServerManager</RootNamespace>
     <IncludeNativeLibrariesForSelfExtract>true</IncludeNativeLibrariesForSelfExtract>
     <DefaultItemExcludes>$(DefaultItemExcludes);NeoForgeServerManager.Tests\**</DefaultItemExcludes>
