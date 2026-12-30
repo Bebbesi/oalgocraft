@@ -195,12 +195,12 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("version = 0", subtleBlocks);
         Assert.Contains("redstoneBlockDust = false", subtleBlocks);
         Assert.Contains("beaconParticlesDisplayType = \"OFF\"", subtleBlocks);
-        Assert.Contains("minecartSparksDensity = 0.0", subtleBlocks);
+        Assert.Contains("minecartSparksDensity = 0.1", subtleBlocks);
 
         var subtleGeneral = File.ReadAllText(Path.Combine(cfgDir, "subtle_effects", "general.toml"));
         Assert.Contains("enableParticleCulling = true", subtleGeneral);
         Assert.Contains("cullParticlesInUnloadedChunks = true", subtleGeneral);
-        Assert.Contains("particleRenderDistance = 0", subtleGeneral);
+        Assert.Contains("particleRenderDistance = 1", subtleGeneral);
         Assert.Contains("mobSkullShaders = false", subtleGeneral);
 
         Assert.Contains("autoDownloadModel = false", File.ReadAllText(Path.Combine(cfgDir, "voicespells-client.toml")));
@@ -259,7 +259,12 @@ public sealed class PotatoModeServiceTests : IDisposable
         var (xms16, xmx16) = MinecraftLaunchService.ComputeMemoryArgs(
             configuredMemoryGb: 10, potatoMode: true, totalAvailableMemoryBytes: 16 * GiB);
         Assert.Equal("-Xms384M", xms16);
-        Assert.Equal("-Xmx3840M", xmx16);
+        Assert.Equal("-Xmx6144M", xmx16);
+
+        var (xms8, xmx8) = MinecraftLaunchService.ComputeMemoryArgs(
+            configuredMemoryGb: 8, potatoMode: true, totalAvailableMemoryBytes: 8 * GiB);
+        Assert.Equal("-Xms384M", xms8);
+        Assert.Equal("-Xmx4096M", xmx8);
     }
 
     [Fact]
@@ -475,7 +480,7 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Contains("hideIngredientsWhenNotSearching = true", File.ReadAllText(jeiPath));
         Assert.Contains("maxRows = 6", File.ReadAllText(jeiPath));
         Assert.Contains("\"Enable Biome Titles\" = false", File.ReadAllText(travelersPath));
-        Assert.Contains("minecartSparksDensity = 0 # default", File.ReadAllText(subtlePath));
+        Assert.Contains("minecartSparksDensity = 1 # default", File.ReadAllText(subtlePath));
 
         // 4. Disabling Potato Mode restores ALL later-arrived modpack configs losslessly (never deleting them!)
         // while removing files that Potato Mode itself created from scratch (options.txt, flywheel-client.toml, etc.).
@@ -572,6 +577,45 @@ public sealed class PotatoModeServiceTests : IDisposable
         Assert.Equal(5, remaining.Length);
         Assert.Contains("hs_err_pid1007.log", remaining);
         Assert.DoesNotContain("hs_err_pid1000.log", remaining);
+    }
+
+    [Fact]
+    public void ApplyPotatoSubtleEffectsConfigs_WritesValidFzzyConfigBoundsAndEnums()
+    {
+        var gameDir = Path.Combine(_tempDir, "subtle-bounds-potato");
+        var subtleDir = Path.Combine(gameDir, "config", "subtle_effects");
+        Directory.CreateDirectory(subtleDir);
+
+        File.WriteAllText(
+            Path.Combine(subtleDir, "general.toml"),
+            "version = 1\nparticleRenderDistance = 4\nenableParticleCulling = true\ncullParticlesInUnloadedChunks = true\n");
+        File.WriteAllText(
+            Path.Combine(subtleDir, "blocks.toml"),
+            "version = 0\nlavaSparksDensity = 1.0\nweakSupportDustDensity = 4\nredstoneBlockDustDensity = \"DEFAULT\"\nglowstoneBlockDustDensity = \"DEFAULT\"\nbeaconParticlesDisplayType = \"ON\"\n");
+        File.WriteAllText(
+            Path.Combine(subtleDir, "items.toml"),
+            "version = 0\nparticlesDisplayType = \"ON\"\nparticleDensity = 1.0\nxpBottleParticlesDensity = 10\nxpBottleParticlesDisplayType = \"DEFAULT\"\naxeScrapeParticlesDisplayType = \"DEFAULT\"\naxeWaxOffParticlesDisplayType = \"DEFAULT\"\n");
+
+        PotatoModeService.ApplyConfigState(gameDir, potatoMode: true, _ => { });
+
+        var general = File.ReadAllText(Path.Combine(subtleDir, "general.toml"));
+        var blocks = File.ReadAllText(Path.Combine(subtleDir, "blocks.toml"));
+        var items = File.ReadAllText(Path.Combine(subtleDir, "items.toml"));
+
+        Assert.Contains("particleRenderDistance = 1", general);
+        Assert.Contains("lavaSparksDensity = 0.1", blocks);
+        Assert.Contains("weakSupportDustDensity = 1", blocks);
+        Assert.Contains("redstoneBlockDustDensity = \"MINIMAL\"", blocks);
+        Assert.Contains("glowstoneBlockDustDensity = \"MINIMAL\"", blocks);
+        Assert.Contains("beaconParticlesDisplayType = \"OFF\"", blocks);
+        Assert.Contains("particlesDisplayType = \"OFF\"", items);
+        Assert.Contains("particleDensity = 0.1", items);
+        Assert.Contains("xpBottleParticlesDensity = 5", items);
+        Assert.Contains("xpBottleParticlesDisplayType = \"VANILLA\"", items);
+        Assert.Contains("axeScrapeParticlesDisplayType = \"VANILLA\"", items);
+        Assert.Contains("axeWaxOffParticlesDisplayType = \"VANILLA\"", items);
+        Assert.DoesNotContain("= 0.0", blocks);
+        Assert.DoesNotContain("= 0.0", items);
     }
 
     private static void CreateOuterJarWithNested(string path, string entryName, byte[] payload)
