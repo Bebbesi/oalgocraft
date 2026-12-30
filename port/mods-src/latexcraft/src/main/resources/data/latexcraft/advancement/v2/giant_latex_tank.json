@@ -1,0 +1,45 @@
+{
+  "parent": "latexcraft:v2_tank_plunge",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_tank_giant"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.giant_latex_tank.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.giant_latex_tank.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_giant_tank": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_tank_giant"
+          }
+        ]
+      }
+    },
+    "placed_giant_tank": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:latex_tank_giant"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_giant_tank",
+      "placed_giant_tank"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

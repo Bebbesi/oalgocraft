@@ -1,0 +1,107 @@
+{
+  "parent": "latexcraft:v2/visit_all_latex_biomes",
+  "display": {
+    "icon": {
+      "id": "latexcraft:citadel_slate_block"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_all_latex_structures.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_all_latex_structures.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "extraction_refinery_tower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:extraction_refinery_tower"
+            }
+          }
+        }
+      }
+    },
+    "ruined_containment_lab": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:ruined_containment_lab"
+            }
+          }
+        }
+      }
+    },
+    "resin_sanctuary_shrine": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:resin_sanctuary_shrine"
+            }
+          }
+        }
+      }
+    },
+    "bio_dome_conservatory": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:bio_dome_conservatory"
+            }
+          }
+        }
+      }
+    },
+    "conduit_bridge_outpost": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:conduit_bridge_outpost"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "extraction_refinery_tower"
+    ],
+    [
+      "ruined_containment_lab"
+    ],
+    [
+      "resin_sanctuary_shrine"
+    ],
+    [
+      "bio_dome_conservatory"
+    ],
+    [
+      "conduit_bridge_outpost"
+    ]
+  ],
+  "rewards": {
+    "experience": 300
+  }
+}
