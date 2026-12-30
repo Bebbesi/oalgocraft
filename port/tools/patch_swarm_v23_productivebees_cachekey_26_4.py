@@ -31,7 +31,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_paths as find_asm_jars, find_java_tool as find_jdk_tool
 
-DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\productivebees-26.4-13.13.0.jar")
+DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\ProductiveBees-Suite-26.4.jar")
 TARGET_CLASS = "cy/jdkdigital/productivebees/util/BeeHelper.class"
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 

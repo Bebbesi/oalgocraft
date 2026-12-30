@@ -2,7 +2,7 @@
 """Deterministic, idempotent Slice 34 patcher for Wave 3 (MC 26.4 / NeoForge 26.4).
 
 Targets (resolved from client-v4-modlist.txt / server-v4-modlist.txt):
-  1. tacz-neoforge-26.4-1.2.0-hotfix2.jar (JSON/ZIP only):
+  1. TaCZ-Suite-26.4.jar (JSON/ZIP only):
      - Fix 4 verified typo sound_effects in tacz_default_gun animations
        (ak74m, mrad, m95, qbz_191 — all target OGGs confirmed present).
      - Remove unresolvable sound_effects keyframes in
@@ -49,7 +49,7 @@ from pathlib import Path
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
 
 DEFAULT_JARS = {
-    "tacz": Path(r"C:\oalgocraft\_build\merged-suites-v4\tacz-neoforge-26.4-1.2.0-hotfix2.jar"),
+    "tacz": Path(r"C:\oalgocraft\_build\merged-suites-v4\TaCZ-Suite-26.4.jar"),
     "pointblank": Path(r"C:\oalgocraft\_build\missing-mods-staged\pointblank-neoforge-26.4-2.2.0.jar"),
     "ntgl": Path(r"C:\oalgocraft\_build\missing-mods-staged\ntgl-26.4-3.1.8.jar"),
     "jegn": Path(r"C:\oalgocraft\_build\missing-mods-staged\jegn-1.8.5+neoforge26.4.jar"),

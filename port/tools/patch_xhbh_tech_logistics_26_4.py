@@ -81,7 +81,7 @@ Deterministic, idempotent --check / --apply OW2 ASM 9.x patcher covering 14 JARs
        owmii/powah/lib/logistics/inventory/slot/SlotBase (mayPickup/remove):
        Replace Transaction.openRoot() with Transaction.open(Transaction.getCurrentOpenedTransaction()).
 
-  7. oritech-2.0.0-exp18.jar (4 classes)
+  7. Oritech-Suite-26.4.jar (4 classes)
      - rearth/oritech/block/base/entity/FluidMultiblockGeneratorBlockEntity:
        Guard removeRecipeInputs(Transaction) against empty currentRecipe.fluidInput()
        (NoSuchElementException) and empty fluidStorage.getResource(0) (TransferPreconditions crash).
@@ -185,7 +185,7 @@ RS_JAR = "RefinedStorage-Suite-26.4.jar"
 IE_JAR = "ImmersiveEngineering-Suite-26.4.jar"
 EIO_JAR = "EnderIO-Suite-26.4.jar"
 POWAH_JAR = "Powah-26.4.0-alpha.jar"
-ORITECH_JAR = "oritech-2.0.0-exp18.jar"
+ORITECH_JAR = "Oritech-Suite-26.4.jar"
 PNC_JAR = "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
 STORAGE_ADDONS_JAR = "Storage-Addons-Suite-26.4.jar"
 STORAGE_NET_JAR = "StorageNetwork-Suite-26.4.jar"
@@ -323,7 +323,7 @@ public final class PatchXhbhTechLogistics implements Opcodes {
             "owmii/powah/lib/logistics/inventory/Inventory.class",
             "owmii/powah/lib/logistics/inventory/slot/SlotBase.class"
         ));
-        JAR_TARGETS.put("oritech-2.0.0-exp18.jar", List.of(
+        JAR_TARGETS.put("Oritech-Suite-26.4.jar", List.of(
             "rearth/oritech/block/base/entity/FluidMultiblockGeneratorBlockEntity.class",
             "rearth/oritech/block/entity/processing/RefineryBlockEntity.class",
             "rearth/oritech/block/entity/processing/TaintedRefineryBlockEntity.class",

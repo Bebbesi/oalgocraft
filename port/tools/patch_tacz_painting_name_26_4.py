@@ -2,7 +2,7 @@
 """Fix double-encoded minecraft:custom_name in TaCZ blood_strike_1 painting recipe (MC 26.4).
 
 Root cause:
-  In tacz-neoforge-26.4-1.2.0-hotfix2.jar, data/tacz/recipe/misc/blood_strike_1.json
+  In TaCZ-Suite-26.4.jar, data/tacz/recipe/misc/blood_strike_1.json
   encodes result.item.components["minecraft:custom_name"] as a JSON string:
     "{\\"translate\\":\\"item.tacz.painting.blood_strike_1\\"}"
   In MC 1.21.5+ / 26.4, DataComponents.CUSTOM_NAME uses ComponentSerialization.CODEC
@@ -35,7 +35,7 @@ from jar_tools import (
     verify_zip_integrity,
 )
 
-TARGET_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TARGET_JAR = "TaCZ-Suite-26.4.jar"
 ENTRY = "data/tacz/recipe/misc/blood_strike_1.json"
 KEY = "minecraft:custom_name"
 EXPECTED_STR = '{"translate":"item.tacz.painting.blood_strike_1"}'

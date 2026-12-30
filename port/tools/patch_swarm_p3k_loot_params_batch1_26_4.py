@@ -6,7 +6,7 @@ Root cause (board #507 / #508):
   `IllegalArgumentException: Parameters not allowed in this parameter set` whenever
   a `LootParams$Builder` registers a `LootContextParams` key outside the target
   `LootContextParamSets` allowed set:
-    1. `oritech-2.0.0-exp18.jar`:
+    1. `Oritech-Suite-26.4.jar`:
        `rearth/oritech/block/entity/generators/BasicGeneratorEntity#consumeInput(Transaction)Z`
        registers `LootContextParams.ORIGIN` and `LootContextParams.TOOL` and then calls
        `.create(LootContextParamSets.EMPTY)` (allowed=[]), crashing whenever a Basic
@@ -17,14 +17,14 @@ Root cause (board #507 / #508):
        `.withOptionalParameter(LootContextParams.TOOL, stack)` before
        `.create(LootContextParamSets.ENCHANTED_ENTITY)` / `ENCHANTED_DAMAGE`, neither of
        which permits `TOOL` in MC 26.4 (crashing whenever `stack != null`).
-    3. `productivebees-26.4-13.13.0.jar`:
+    3. `ProductiveBees-Suite-26.4.jar`:
        `cy/jdkdigital/productivebees/util/BeeHelper#getBeeProduce(...)` passes
        `.withParameter(LootContextParams.TOOL, new ItemStack(Items.DIAMOND_AXE))` before
        `.create(LootContextParamSets.ENTITY)`, which forbids `TOOL` in MC 26.4 (crashing
        mob-drop bee hive production).
 
 Fix (deterministic, idempotent OW2 ASM 9.x across all 3 jars):
-  1. `oritech-2.0.0-exp18.jar` (`BasicGeneratorEntity.class`):
+  1. `Oritech-Suite-26.4.jar` (`BasicGeneratorEntity.class`):
      In `consumeInput`, swap `LootContextParamSets.EMPTY` -> `LootContextParamSets.FISHING`
      (`required=[ORIGIN, TOOL]`, preserving both `ORIGIN` and `TOOL` for `COOKING_FUEL`
      `ResolvableInt` evaluation).
@@ -32,7 +32,7 @@ Fix (deterministic, idempotent OW2 ASM 9.x across all 3 jars):
      In `entityContext` and `damageContext`, remove the 3-instruction disallowed
      `getstatic LootContextParams.TOOL; aload 4; invokevirtual withOptionalParameter`
      call (leaving the `LootParams$Builder` receiver intact on the operand stack).
-  3. `productivebees-26.4-13.13.0.jar` (`BeeHelper.class`):
+  3. `ProductiveBees-Suite-26.4.jar` (`BeeHelper.class`):
      In `getBeeProduce`, remove the disallowed 8-instruction
      `builder.withParameter(LootContextParams.TOOL, new ItemStack(Items.DIAMOND_AXE));`
      statement (net stack delta 0).
@@ -56,9 +56,9 @@ from pathlib import Path
 
 from jar_tools import find_asm_paths as find_asm_jars, is_signature_entry
 
-ORITECH_JAR = "oritech-2.0.0-exp18.jar"
+ORITECH_JAR = "Oritech-Suite-26.4.jar"
 LODESTONE_JAR = "lodestone-26.4-1.8.2.jar"
-PRODUCTIVEBEES_JAR = "productivebees-26.4-13.13.0.jar"
+PRODUCTIVEBEES_JAR = "ProductiveBees-Suite-26.4.jar"
 TARGET_JARS = (ORITECH_JAR, LODESTONE_JAR, PRODUCTIVEBEES_JAR)
 TARGET_SET = set(TARGET_JARS)
 
@@ -97,9 +97,9 @@ import org.objectweb.asm.tree.VarInsnNode;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmP3kLootParamsBatch1Patcher {
-    private static final String ORITECH_JAR = "oritech-2.0.0-exp18.jar";
+    private static final String ORITECH_JAR = "Oritech-Suite-26.4.jar";
     private static final String LODESTONE_JAR = "lodestone-26.4-1.8.2.jar";
-    private static final String PRODUCTIVEBEES_JAR = "productivebees-26.4-13.13.0.jar";
+    private static final String PRODUCTIVEBEES_JAR = "ProductiveBees-Suite-26.4.jar";
 
     private static final String ORITECH_ENTRY =
         "rearth/oritech/block/entity/generators/BasicGeneratorEntity.class";

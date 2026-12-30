@@ -11,7 +11,7 @@ model JSON in the target namespace(s) that does not already define one, eliminat
   --target jeg          (jegn-1.8.5+neoforge26.4.jar, namespace `jeg`)
   --target ntgl         (ntgl-26.4-3.1.8.jar, namespace `ntgl`)
   --target mowziesmobs  (mowziesmobs-26.4-1.8.2.jar, namespace `mowziesmobs`)
-  --target tacz         (tacz-neoforge-26.4-1.2.0-hotfix2.jar, namespace `tacz`)
+  --target tacz         (TaCZ-Suite-26.4.jar, namespace `tacz`)
   --target adastra      (AdAstra-Suite-26.4.jar, namespace `ad_astra`,
                          preserves v21 + #407)
 

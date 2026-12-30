@@ -26,7 +26,7 @@ worldgen biome/template-pool/structure-NBT datapacks:
   4. open-parties-and-claims-neoforge-26.4-0.34.1.jar
      - CommonEventsNeoForge: add @SubscribeEvent ServerStoppedEvent handler nulling
        CommonEvents.lastServerStarted.
-  5. oritech-2.0.0-exp18.jar
+  5. Oritech-Suite-26.4.jar
      - Oritech.onServerStopped: clear all 5 static pipe/pole SavedData maps
        (ENERGY_PIPE_DATA, FLUID_PIPE_DATA, ITEM_PIPE_DATA, SUPERCONDUCTOR_DATA, POLE_NETWORK_DATA).
   6. pneumaticcraft-repressurized-8.2.25+mc26.4.jar
@@ -34,7 +34,7 @@ worldgen biome/template-pool/structure-NBT datapacks:
      - AmadronPlayerOffer.write: clamp and bound writeUtf to 100 matching readUtf(100).
   7. pointblank-neoforge-26.4-2.2.0.jar
      - MinecraftDualSwapMixin: convert both @Redirect handlers to MixinExtras @WrapOperation.
-  8. productivebees-26.4-13.13.0.jar
+  8. ProductiveBees-Suite-26.4.jar
      - AmberBlockEntity.getCachedEntity: store WeakReference<Entity> values inside
        oalgo$s50LevelCache (breaks Entity.level -> Level WeakHashMap retention cycle,
        preserving prior oalgo$s50Jar8 marker).
@@ -81,7 +81,7 @@ worldgen biome/template-pool/structure-NBT datapacks:
        mark metadata and packIcon ACC_VOLATILE.
      - ServerBoundSetPresentPacket & ServerBoundSetTextHolderPacket: clamp and bound
        writeUtf to 64/512 and 384 matching constructor readUtf bounds.
- 16. tacz-neoforge-26.4-1.2.0-hotfix2.jar
+ 16. TaCZ-Suite-26.4.jar
      - ServerMessageSyncedEntityDataMapping: bound latch.await(15, SECONDS) in handle()
        and wrap lambda$handle$0 in try/finally { latch.countDown(); }.
      - SyncedEntityData & SyncedEntityDataEvent: volatile INSTANCE + double-checked locking
@@ -148,10 +148,10 @@ TARGET_JARS = (
     "ntgl-26.4-3.1.8.jar",
     "Occultism-Suite-26.4.jar",
     "open-parties-and-claims-neoforge-26.4-0.34.1.jar",
-    "oritech-2.0.0-exp18.jar",
+    "Oritech-Suite-26.4.jar",
     "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
     "pointblank-neoforge-26.4-2.2.0.jar",
-    "productivebees-26.4-13.13.0.jar",
+    "ProductiveBees-Suite-26.4.jar",
     "QoL-Bundle-26.4.jar",
     "Quark-Suite-26.4.jar",
     "RefinedStorage-Suite-26.4.jar",
@@ -159,7 +159,7 @@ TARGET_JARS = (
     "Storage-Addons-Suite-26.4.jar",
     "Super Factory Manager (SFM)-MC26.4-4.34.0.jar",
     "Supplementaries-Suite-26.4.jar",
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+    "TaCZ-Suite-26.4.jar",
     "the_bumblezone-26.4.jar",
     "Tinkers-Suite-26.4.jar",
     "Titanium-Suite-26.4.jar",
@@ -3204,7 +3204,7 @@ CLASS_SPECS: dict[str, list[tuple[str, str, str | None]]] = {
     "open-parties-and-claims-neoforge-26.4-0.34.1.jar": [
         ("opac_server_stopped", "xaero/pac/common/event/CommonEventsNeoForge.class", None),
     ],
-    "oritech-2.0.0-exp18.jar": [
+    "Oritech-Suite-26.4.jar": [
         ("oritech_server_stopped", "rearth/oritech/Oritech.class", None),
     ],
     "pneumaticcraft-repressurized-8.2.25+mc26.4.jar": [
@@ -3214,7 +3214,7 @@ CLASS_SPECS: dict[str, list[tuple[str, str, str | None]]] = {
     "pointblank-neoforge-26.4-2.2.0.jar": [
         ("pointblank_mixin", "com/vicmatskiv/pointblank/mixin/MinecraftDualSwapMixin.class", None),
     ],
-    "productivebees-26.4-13.13.0.jar": [
+    "ProductiveBees-Suite-26.4.jar": [
         ("pbees_amber", "cy/jdkdigital/productivebees/common/block/entity/AmberBlockEntity.class", None),
         ("pbees_logout", "cy/jdkdigital/productivebees/event/ClientModEventHandler.class", None),
     ],
@@ -3265,7 +3265,7 @@ CLASS_SPECS: dict[str, list[tuple[str, str, str | None]]] = {
         ("supp_present_utf", "net/mehvahdjukaar/supplementaries/common/network/ServerBoundSetPresentPacket.class", None),
         ("supp_textholder_utf", "net/mehvahdjukaar/supplementaries/common/network/ServerBoundSetTextHolderPacket.class", None),
     ],
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar": [
+    "TaCZ-Suite-26.4.jar": [
         ("tacz_mapping_latch", "com/tacz/guns/network/message/handshake/ServerMessageSyncedEntityDataMapping.class", None),
         ("tacz_synced_data", "com/tacz/guns/entity/sync/core/SyncedEntityData.class", None),
         ("tacz_synced_event", "com/tacz/guns/event/SyncedEntityDataEvent.class", None),

@@ -3,7 +3,7 @@
 
 Patches 6 JARs (11 classes, 15 bytecode-verified sites; zero COMPUTE_FRAMES):
 
-  1. tacz-neoforge-26.4-1.2.0-hotfix2.jar (4 classes, 5 sites):
+  1. TaCZ-Suite-26.4.jar (4 classes, 5 sites):
      - `com/tacz/guns/mixin/common/LivingEntityMixin#onTickServerSide`:
        Idle non-gun LivingEntity fast-path. When `currentGunItem == null`, `currentGunId == null`,
        `!isAiming`, `!isBolting`, `!isCrawling`, `aimingProgress == 0`, `sprintTimeS == 0`,
@@ -88,7 +88,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_classpath, find_java_tool, rewrite_jar_atomic, verify_zip_integrity
 
-TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TACZ_JAR = "TaCZ-Suite-26.4.jar"
 PB_JAR = "pointblank-neoforge-26.4-2.2.0.jar"
 JEG_JAR = "jegn-1.8.5+neoforge26.4.jar"
 IMM_JAR = "Immersive-Suite-26.4.jar"

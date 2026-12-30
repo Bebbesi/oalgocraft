@@ -20,7 +20,7 @@ Deterministic, idempotent --apply / --check patcher fixing the per-tick
      and skips `removeModifier`/`addTransientModifier` when the existing
      modifier already matches `Double.compare(existing.amount(), target) == 0`.
 
-Note: `tacz-neoforge-26.4-1.2.0-hotfix2.jar` (`LivingEntitySpeedModifier`) was
+Note: `TaCZ-Suite-26.4.jar` (`LivingEntitySpeedModifier`) was
 audited in bytecode and already checks `existing.amount() == target` for both
 `WEIGHT_SPEED_MODIFIER_ID` and `EXTRA_SPEED_MODIFIER_ID`, so it is left
 untouched.

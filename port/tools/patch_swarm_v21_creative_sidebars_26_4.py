@@ -11,7 +11,7 @@ sidebar coordination (MC 26.4):
      * Preserves all prior LetsDo-Suite patches (including PR #311 `farm_and_charm`
        `GeneralUtil$GrowthSpeedUtil.init`).
 
-2. tacz-neoforge-26.4-1.2.0-hotfix2.jar (--target tacz):
+2. TaCZ-Suite-26.4.jar (--target tacz):
    - com/tacz/guns/config/client/RenderConfig.class:
      * Changes the default of `RenderCreativePackSidebar` from `true` (`iconst_1`)
        to `false` (`iconst_0`) so even if a player has no `config/tacz-client.toml`,

@@ -15,7 +15,7 @@ race failures fixed in playtest-mod #387):
        IllegalArgumentException("Expected stack to be non-empty.") when empty.
        Guard (stack == null || stack.isEmpty()) -> return null before forStack.
 
-  2. oritech-2.0.0-exp18.jar (19 classes, 21 sites)
+  2. Oritech-Suite-26.4.jar (19 classes, 21 sites)
      - rearth/oritech/block/entity/addons/InventoryProxyAddonBlockEntity (3 sites):
        * getCachedController(): check level != null, controllerPos != null, and
          use instanceof MachineAddonController (returning null instead of
@@ -86,7 +86,7 @@ DEFAULT_MODS_DIR = Path(os.environ.get("OALGO_MODS_DIR", str(CLIENT_DIR / "game"
 DEFAULT_ASM_DIR = Path(os.environ.get("OALGO_ASM_DIR", str(CLIENT_DIR / "libraries" / "org" / "ow2" / "asm")))
 
 TIT_JAR = "Titanium-Suite-26.4.jar"
-ORI_JAR = "oritech-2.0.0-exp18.jar"
+ORI_JAR = "Oritech-Suite-26.4.jar"
 RS_JAR = "RefinedStorage-Suite-26.4.jar"
 
 ORI_WCSD_EXISTING: tuple[tuple[str, str], ...] = (

@@ -82,7 +82,7 @@ Optional 4 jars (safe, zero semantic change):
       :: handleResistanceAttributeSpawn(EntityJoinLevelEvent)V
       * Lazily caches ModList.get().isLoaded("potatospellbookstweaks")
         (preserves patch_magic_26_4.py's safeGetBossesResistances call).
-13. oritech-2.0.0-exp18.jar
+13. Oritech-Suite-26.4.jar
     - rearth/oritech/client/ui/StabilizedEnchanterScreen :: tickExtra()V
       * Caches the Registries.ENCHANTMENT stream().anyMatch(...) boolean per
         ItemStack (keyed by ItemStack.isSameItemSameComponents) instead of
@@ -129,7 +129,7 @@ BC_JAR = "bettercombat-neoforge-3.2.2+26.4.jar"
 CE_JAR = "Create Encased-26.4-1.10.1-fix1.jar"
 ARS_JAR = "ars_nouveau-26.4-5.14.0.jar"
 CAT_JAR = "cataclysm_spellbooks-26.4-1.1.11.jar"
-ORI_JAR = "oritech-2.0.0-exp18.jar"
+ORI_JAR = "Oritech-Suite-26.4.jar"
 
 OWNED_JARS = frozenset(
     {

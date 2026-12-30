@@ -2,7 +2,7 @@
 """Swarm Phase 2s TaCZ stuck-sprint ASM patcher (MC 26.4).
 
 Deterministic, idempotent --apply / --check patcher fixing a stuck-sprint bug
-in `tacz-neoforge-26.4-1.2.0-hotfix2.jar`:
+in `TaCZ-Suite-26.4.jar`:
 
 - `com/tacz/guns/client/gameplay/LocalPlayerSprint.getProcessedSprintStatus(Z)Z`:
   `ShootKey.autoShoot` sets static `LocalPlayerSprint.stopSprint = true` while
@@ -40,7 +40,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_paths as find_asm_jars, rewrite_jar_atomic
 
-TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TACZ_JAR = "TaCZ-Suite-26.4.jar"
 TARGET_CLASS = "com/tacz/guns/client/gameplay/LocalPlayerSprint.class"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (
