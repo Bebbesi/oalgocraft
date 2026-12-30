@@ -78,6 +78,7 @@ public final class BioluminescentCaveAxolotlEntity extends PathfinderMob {
             ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     private final BlockPos.MutableBlockPos probePos = new BlockPos.MutableBlockPos();
+    private int happyTicks;
     private int panicTicks;
     private double panicDirX;
     private double panicDirZ;
@@ -241,7 +242,10 @@ public final class BioluminescentCaveAxolotlEntity extends PathfinderMob {
             stack.shrink(1);
         }
         this.heal(6.0F);
-        this.entityData.set(DATA_HAPPY_TICKS, 80);
+        this.happyTicks = 80;
+        if (this.entityData.get(DATA_HAPPY_TICKS) <= 0) {
+            this.entityData.set(DATA_HAPPY_TICKS, 1);
+        }
         player.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 120, 0, false, true, true));
         player.addEffect(new MobEffectInstance(MobEffects.NIGHT_VISION, 400, 0, false, true, true));
         this.playSound(resolveAxolotlChirpSound(), 0.80F, 1.20F);
@@ -263,9 +267,11 @@ public final class BioluminescentCaveAxolotlEntity extends PathfinderMob {
             if (this.panicTicks > 0) {
                 this.panicTicks--;
             }
-            int happy = this.entityData.get(DATA_HAPPY_TICKS);
-            if (happy > 0) {
-                this.entityData.set(DATA_HAPPY_TICKS, happy - 1);
+            if (this.happyTicks > 0) {
+                this.happyTicks--;
+                if (this.happyTicks == 0 && this.entityData.get(DATA_HAPPY_TICKS) != 0) {
+                    this.entityData.set(DATA_HAPPY_TICKS, 0);
+                }
             }
             boolean liquid = isInAnyLiquid();
             this.setNoGravity(liquid);
@@ -278,7 +284,7 @@ public final class BioluminescentCaveAxolotlEntity extends PathfinderMob {
             }
         } else if ((this.tickCount % 8) == 0) {
             this.level().addParticle(
-                    (this.tickCount & 1) == 0 ? AXOLOTL_ROSE_DUST : AXOLOTL_CYAN_DUST,
+                    ((this.tickCount / 8) & 1) == 0 ? AXOLOTL_ROSE_DUST : AXOLOTL_CYAN_DUST,
                     this.getX() + (this.random.nextDouble() - 0.5) * 0.45,
                     this.getY() + 0.32,
                     this.getZ() + (this.random.nextDouble() - 0.5) * 0.45,
@@ -467,11 +473,10 @@ public final class BioluminescentCaveAxolotlEntity extends PathfinderMob {
             double rad = 2.5 + this.axolotl.random.nextDouble() * 4.5;
             Level lvl = this.axolotl.level();
             this.wx = clampBorderX(lvl, this.axolotl.getX() + Math.cos(ang) * rad);
-            this.wy = Math.clamp(
-                    this.axolotl.getY() + (this.axolotl.random.nextDouble() - 0.5) * 1.4,
-                    lvl.getMinY() + 4.0,
-                    Math.min(MAX_SPAWN_Y, lvl.getMaxY() - 8.0)
-            );
+            double minY = lvl.getMinY() + 4.0;
+            double maxY = Math.min(MAX_SPAWN_Y, lvl.getMaxY() - 8.0);
+            double desiredY = this.axolotl.getY() + (this.axolotl.random.nextDouble() - 0.5) * 1.4;
+            this.wy = minY <= maxY ? Math.clamp(desiredY, minY, maxY) : minY;
             this.wz = clampBorderZ(lvl, this.axolotl.getZ() + Math.sin(ang) * rad);
             this.hasWaypoint = true;
         }

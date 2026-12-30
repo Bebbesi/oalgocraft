@@ -44,6 +44,9 @@ public final class HydrothermalVentChimneyBlock extends Block implements SimpleW
     private static final DustParticleOptions VENT_AMBER_HEAT =
             new DustParticleOptions(0xE8983C, 0.68F);
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ANIMATE_PROBE_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     public HydrothermalVentChimneyBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
@@ -72,6 +75,9 @@ public final class HydrothermalVentChimneyBlock extends Block implements SimpleW
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
+        if (level.isOutsideBuildHeight(belowPos)) {
+            return false;
+        }
         BlockState below = level.getBlockState(belowPos);
         if (below.is(this)) {
             return true;
@@ -117,8 +123,12 @@ public final class HydrothermalVentChimneyBlock extends Block implements SimpleW
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        // Only the open top chimney segment emits rising plumes
-        if (level.getBlockState(pos.above()).is(this)) {
+        // Only the open top chimney segment emits rising plumes (zero-GC MutableBlockPos probe)
+        BlockPos.MutableBlockPos aboveProbe = ANIMATE_PROBE_POS.get();
+        aboveProbe.set(pos.getX(), pos.getY() + 1, pos.getZ());
+        if (!level.isOutsideBuildHeight(aboveProbe)
+                && level.isLoaded(aboveProbe)
+                && level.getBlockState(aboveProbe).is(this)) {
             return;
         }
         double cx = pos.getX() + 0.5 + (random.nextDouble() - 0.5) * 0.24;
