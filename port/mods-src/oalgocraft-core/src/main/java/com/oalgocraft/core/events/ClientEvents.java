@@ -36,6 +36,7 @@ public final class ClientEvents {
         ClientState.reset();
         RulesManager.resetClient();
         com.oalgocraft.core.crafting.CraftingConflictClientState.clear();
+        com.oalgocraft.core.client.PlayerSkinResolver.clearSession();
     }
 
     @SubscribeEvent

@@ -1,6 +1,7 @@
 package com.oalgocraft.core.mem;
 
 import com.oalgocraft.core.OalgoCraft;
+import com.oalgocraft.core.worldgen.wgaccel.DiskColumns;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.OnDatapackSyncEvent;
@@ -17,6 +18,7 @@ public final class MemOptEvents {
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
         EncoderCacheRegistry.clearAll("server-stopped");
+        DiskColumns.clearCache();
     }
 
     @SubscribeEvent

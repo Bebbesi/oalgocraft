@@ -12,6 +12,7 @@ import dev.ryanhcode.sable.companion.math.BoundingBox3ic;
 import dev.ryanhcode.sable.sublevel.ServerSubLevel;
 import dev.ryanhcode.sable.sublevel.SubLevel;
 import dev.ryanhcode.sable.sublevel.storage.SubLevelRemovalReason;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
@@ -71,6 +72,36 @@ final class SableContraptions {
     private static final List<Pending> PENDING = new ArrayList<>();
 
     private SableContraptions() {}
+
+    static void onPlayerLogout(UUID playerId) {
+        if (playerId == null) {
+            return;
+        }
+        PLAYER_USE.remove(playerId);
+        LAST_HINT.keySet().removeIf(hint -> playerId.equals(hint.player()));
+        PENDING.removeIf(pending -> playerId.equals(pending.player()));
+    }
+
+    static void onLevelUnload(ServerLevel level) {
+        if (level != null) {
+            ServerSubLevelContainer container = SubLevelContainer.getContainer(level);
+            if (container != null) {
+                OBSERVED.remove(container);
+            }
+        }
+        pruneExpired(System.currentTimeMillis());
+    }
+
+    static void pruneExpired(long nowMs) {
+        PLAYER_USE.entrySet().removeIf(entry ->
+                ContraptionRules.secondsLeft(entry.getValue(), nowMs, ContraptionRules.PLAYER_COOLDOWN_MS) == 0);
+        CONTRAPTION_USE.entrySet().removeIf(entry ->
+                ContraptionRules.secondsLeft(entry.getValue(), nowMs, ContraptionRules.CONTRAPTION_COOLDOWN_MS) == 0);
+        FLUNG_AT.entrySet().removeIf(entry ->
+                ContraptionRules.secondsLeft(entry.getValue(), nowMs, ContraptionRules.FLUNG_GRACE_MS) == 0);
+        LAST_HINT.entrySet().removeIf(entry ->
+                ContraptionRules.secondsLeft(entry.getValue(), nowMs, ContraptionRules.HINT_INTERVAL_MS) == 0);
+    }
 
     static void clear() {
         SAMPLES.clear();
@@ -324,25 +355,33 @@ final class SableContraptions {
     }
 
     private static final class Observer implements SubLevelObserver {
-        private final ServerLevel level;
+        private final WeakReference<ServerLevel> levelRef;
 
         private Observer(ServerLevel level) {
-            this.level = level;
+            this.levelRef = new WeakReference<>(level);
         }
 
         /** A contraption can fly off as soon as it is assembled, so the place it was built in counts from the start. */
         @Override
         public void onSubLevelAdded(SubLevel subLevel) {
-            if (subLevel instanceof ServerSubLevel server) {
+            ServerLevel level = levelRef.get();
+            if (level != null && subLevel instanceof ServerSubLevel server) {
                 recordFirst(level, server);
             }
         }
 
         @Override
         public void onSubLevelRemoved(SubLevel subLevel, SubLevelRemovalReason reason) {
-            Sample last = SAMPLES.remove(subLevel.getUniqueId());
+            UUID id = subLevel.getUniqueId();
+            Sample last = SAMPLES.remove(id);
             if (reason != SubLevelRemovalReason.UNLOADED || !(subLevel instanceof ServerSubLevel server)) {
-                FLUNG_AT.remove(subLevel.getUniqueId());
+                FLUNG_AT.remove(id);
+                CONTRAPTION_USE.remove(id);
+                LAST_HINT.keySet().removeIf(hint -> id.equals(hint.contraption()));
+                return;
+            }
+            ServerLevel level = levelRef.get();
+            if (level == null) {
                 return;
             }
             if (last != null && last.position().distance(server.logicalPose().position())

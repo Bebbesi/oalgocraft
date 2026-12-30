@@ -26,6 +26,8 @@ import org.joml.Vector3fc;
  */
 public final class ModelDedupPools {
     // Hard ceilings prevent runaway growth if a mod invokes QuadCollection.Builder outside reload.
+    // Transient only: released at the end of ModelManager.apply(...). Raised to avoid hitting caps
+    // observed on live client reloads (2.0M quads / 262k vectors / 262k collections).
     private static final int MAX_VECTOR_ENTRIES = 524_288;
     private static final int MAX_MATERIAL_ENTRIES = 262_144;
     private static final int MAX_NORMAL_COLOR_ENTRIES = 65_536;
@@ -371,6 +373,19 @@ public final class ModelDedupPools {
                     cUnique,
                     mDedup,
                     mSeen);
+        }
+        clearFusionBakeCacheReflectively();
+    }
+
+    private static void clearFusionBakeCacheReflectively() {
+        try {
+            Class<?> fusionCache = Class.forName(
+                    "com.supermartijn642.fusion.model.OalgoFusionBakeCache",
+                    false,
+                    ModelDedupPools.class.getClassLoader());
+            fusionCache.getMethod("clear").invoke(null);
+        } catch (Throwable ignored) {
+            // Optional compatibility hook when Fusion is absent or unpatched.
         }
     }
 

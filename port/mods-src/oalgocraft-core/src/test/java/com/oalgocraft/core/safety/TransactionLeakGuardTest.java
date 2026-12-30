@@ -35,6 +35,15 @@ final class TransactionLeakGuardTest {
     }
 
     @Test
+    void recoveryLogPairsAreBounded() {
+        int before = TransactionLeakGuard.totalRecovered();
+        for (int i = 0; i < 400; i++) {
+            TransactionLeakGuard.recordRecovery("owner_" + i, 0, TransactionLeakGuardTest.class, Thread.currentThread());
+        }
+        assertEquals(before + 400, TransactionLeakGuard.totalRecovered());
+    }
+
+    @Test
     void killSwitchRestoresDefaultThrowOnLeakedRoot() {
         String prev = System.getProperty(TransactionLeakGuard.PROP_ENABLED);
         Transaction leaked = null;
