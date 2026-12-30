@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v3/mega_dungeon_delver",
+  "display": {
+    "icon": {
+      "id": "latexcraft:colossus_vulcan_core"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_titan_foundry.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_titan_foundry.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "mega_vulcanized_titan_foundry": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_vulcanized_titan_foundry"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_vulcanized_titan_foundry"
+    ]
+  ],
+  "rewards": {
+    "experience": 300
+  }
+}

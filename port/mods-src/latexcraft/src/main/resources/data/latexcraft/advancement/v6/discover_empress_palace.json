@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v3/mega_dungeon_delver",
+  "display": {
+    "icon": {
+      "id": "latexcraft:empress_obsidian_seal"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_empress_palace.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_empress_palace.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "mega_obsidian_empress_palace": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_obsidian_empress_palace"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_obsidian_empress_palace"
+    ]
+  ],
+  "rewards": {
+    "experience": 300
+  }
+}

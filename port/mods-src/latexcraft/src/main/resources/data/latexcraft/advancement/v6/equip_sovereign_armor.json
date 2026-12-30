@@ -1,0 +1,50 @@
+{
+  "parent": "latexcraft:armored_rubber_steel",
+  "display": {
+    "icon": {
+      "id": "latexcraft:sovereign_abyssal_chestplate"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.equip_sovereign_armor.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.equip_sovereign_armor.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "wearing_sovereign_abyssal_set": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "latexcraft:sovereign_abyssal_helmet"
+              },
+              "chest": {
+                "items": "latexcraft:sovereign_abyssal_chestplate"
+              },
+              "legs": {
+                "items": "latexcraft:sovereign_abyssal_leggings"
+              },
+              "feet": {
+                "items": "latexcraft:sovereign_abyssal_boots"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wearing_sovereign_abyssal_set"
+    ]
+  ],
+  "rewards": {
+    "experience": 600
+  }
+}

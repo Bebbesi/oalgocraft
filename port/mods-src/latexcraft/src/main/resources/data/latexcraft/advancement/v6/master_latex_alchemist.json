@@ -1,0 +1,100 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:elixir_obsidian_aegis"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.master_latex_alchemist.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.master_latex_alchemist.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "elixir_velvet_swiftness": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:elixir_velvet_swiftness"
+          }
+        ]
+      }
+    },
+    "elixir_abyssal_depths": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:elixir_abyssal_depths"
+          }
+        ]
+      }
+    },
+    "elixir_obsidian_aegis": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:elixir_obsidian_aegis"
+          }
+        ]
+      }
+    },
+    "elixir_seraph_levitation": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:elixir_seraph_levitation"
+          }
+        ]
+      }
+    },
+    "candied_resin_amber": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:candied_resin_amber"
+          }
+        ]
+      }
+    },
+    "luminous_lotus_tea": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:luminous_lotus_tea"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "elixir_velvet_swiftness"
+    ],
+    [
+      "elixir_abyssal_depths"
+    ],
+    [
+      "elixir_obsidian_aegis"
+    ],
+    [
+      "elixir_seraph_levitation"
+    ],
+    [
+      "candied_resin_amber"
+    ],
+    [
+      "luminous_lotus_tea"
+    ]
+  ],
+  "rewards": {
+    "experience": 400
+  }
+}

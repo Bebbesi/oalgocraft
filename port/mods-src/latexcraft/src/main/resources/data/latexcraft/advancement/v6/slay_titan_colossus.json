@@ -1,0 +1,37 @@
+{
+  "parent": "latexcraft:v2_defeat_leviathan",
+  "display": {
+    "icon": {
+      "id": "latexcraft:colossus_vulcan_heart"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.slay_titan_colossus.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.slay_titan_colossus.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "slay_vulcanized_titan_colossus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:vulcanized_titan_colossus"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "slay_vulcanized_titan_colossus"
+    ]
+  ],
+  "rewards": {
+    "experience": 450
+  }
+}
