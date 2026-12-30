@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " R ",
+    "PCP",
+    " O "
+  ],
+  "key": {
+    "R": "latexcraft:rubber_steel_ingot",
+    "P": "latexcraft:pearlescent_shell_cluster",
+    "C": "latexcraft:sovereign_abyssal_crown",
+    "O": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:abyssal_tide_amulet",
+    "count": 1
+  }
+}
