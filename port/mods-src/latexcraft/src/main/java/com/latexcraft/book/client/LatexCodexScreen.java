@@ -48,18 +48,20 @@ public class LatexCodexScreen extends Screen {
     private static final int TIP_W = 146;
     private static final int TIP_H = 32;
 
-    // Symmetric 8-left / 8-right dual-spine chapter bookmark tabs (Chapters I-VIII left: 14..211, IX-XVI right: 14..211 <= 232)
-    private static final int LEFT_TAB_COUNT = 8;
-    private static final int TAB_Y_START = 14;
-    private static final int TAB_STEP = 25;
+    // Symmetric 9-left / 9-right dual-spine chapter bookmark tabs (Chapters I-IX left: 13..219, X-XVIII right: 13..219 <= 232)
+    private static final int LEFT_TAB_COUNT = 9;
+    private static final int TAB_Y_START = 13;
+    private static final int TAB_STEP = 23;
     private static final int TAB_H = 22;
     private static final int TAB_IDLE_W = 26;
     private static final int TAB_HOVER_W = 28;
     private static final int TAB_ACTIVE_W = 30;
 
-    // Interactive Table of Contents rows on Spread 0 right page (16 rows centered cleanly between rule y=31 and TIP_Y=175: 39..167)
-    private static final int TOC_ROW_START_Y = 39;
+    // Interactive Table of Contents rows on Spread 0 right page (18 rows: 35..179, compact tip card: 183..207)
+    private static final int TOC_ROW_START_Y = 35;
     private static final int TOC_ROW_STEP = 8;
+    private static final int TOC_TIP_Y = 183;
+    private static final int TOC_TIP_H = 24;
 
     // Crafting grid atlas coordinates (134x62)
     private static final int GRID_U = 0;
@@ -148,7 +150,7 @@ public class LatexCodexScreen extends Screen {
         ItemStack hoveredStack = ItemStack.EMPTY;
         List<Component> hoveredText = null;
 
-        // 1. Symmetric 8-left / 8-right dual-spine chapter bookmark tabs (Chapters I-VIII left, IX-XVI right)
+        // 1. Symmetric 9-left / 9-right dual-spine chapter bookmark tabs (Chapters I-IX left, X-XVIII right)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
@@ -379,7 +381,7 @@ public class LatexCodexScreen extends Screen {
         }
 
         if (page.tipKey() != null && !page.tipKey().isBlank()) {
-            drawTipCard(g, page.tipKey(), chapter.accentRgb(), px, py + TIP_Y);
+            drawCompactTipCard(g, page.tipKey(), chapter.accentRgb(), px, py + TOC_TIP_Y);
         }
         return new PageHoverResult(ItemStack.EMPTY, hoverTip);
     }
@@ -487,6 +489,21 @@ public class LatexCodexScreen extends Screen {
         }
     }
 
+    private void drawCompactTipCard(GuiGraphicsExtractor g, String tipKey, int accentRgb, int tx, int ty) {
+        g.fill(tx, ty, tx + TIP_W, ty + TOC_TIP_H, 0xCC121520);
+        g.outline(tx, ty, TIP_W, TOC_TIP_H, 0xFF343B50);
+        g.fill(tx + 1, ty + 1, tx + 3, ty + TOC_TIP_H - 1, 0xFF000000 | accentRgb);
+        List<FormattedCharSequence> lines = this.font.split(Component.translatable(tipKey), TIP_W - 12);
+        int count = Math.min(3, lines.size());
+        int step = count > 2 ? 7 : 9;
+        int totalH = count * step;
+        int ly = ty + Math.max(2, (TOC_TIP_H - totalH) / 2);
+        for (int i = 0; i < count; i++) {
+            g.text(this.font, lines.get(i), tx + 7, ly, COL_TIP_TEXT, false);
+            ly += step;
+        }
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean isDoubleClick) {
         if (!event.isLeftMouse()) {
@@ -495,7 +512,7 @@ public class LatexCodexScreen extends Screen {
         double mx = event.x();
         double my = event.y();
 
-        // 1. Symmetric 8-left / 8-right bookmark tabs (Chapters I-VIII left spine, IX-XVI right spine)
+        // 1. Symmetric 9-left / 9-right bookmark tabs (Chapters I-IX left spine, X-XVIII right spine)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
