@@ -325,9 +325,11 @@ public class VulcanizedTitanColossusEntity extends Monster {
                 2.0F,
                 0.68F);
 
-        level.sendParticles(MOLTEN_AMBER_DUST, this.getX(), this.getY() + 2.3, this.getZ(), 48, 1.8, 1.5, 1.8, 0.20);
-        level.sendParticles(MAGMA_CRIMSON_DUST, this.getX(), this.getY() + 1.8, this.getZ(), 36, 1.6, 1.2, 1.6, 0.16);
-        level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY() + 2.4, this.getZ(), 20, 1.2, 1.0, 1.2, 0.12);
+        if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
+            level.sendParticles(MOLTEN_AMBER_DUST, this.getX(), this.getY() + 2.3, this.getZ(), 48, 1.8, 1.5, 1.8, 0.20);
+            level.sendParticles(MAGMA_CRIMSON_DUST, this.getX(), this.getY() + 1.8, this.getZ(), 36, 1.6, 1.2, 1.6, 0.16);
+            level.sendParticles(ParticleTypes.LAVA, this.getX(), this.getY() + 2.4, this.getZ(), 20, 1.2, 1.0, 1.2, 0.12);
+        }
         this.meltdownRingsCooldown = 18;
     }
 
@@ -459,13 +461,15 @@ public class VulcanizedTitanColossusEntity extends Monster {
         level.playSound(null, cx, cy, cz, ModSoundsV2.JUGGERNAUT_SLAM.get(), SoundSource.HOSTILE, 2.2F, 0.66F);
         level.playSound(null, cx, cy, cz, ModSoundsV2.LEVIATHAN_TENTACLE_SLAM.get(), SoundSource.HOSTILE, 1.8F, 0.72F);
 
-        for (int s = 1; s <= 10; s++) {
-            double px = cx + this.fissureDirX * s;
-            double pz = cz + this.fissureDirZ * s;
-            level.sendParticles(MOLTEN_AMBER_DUST, px, cy + 0.45, pz, 4, 0.45, 0.35, 0.45, 0.08);
-            level.sendParticles(BASALT_ASH_DUST, px, cy + 0.35, pz, 3, 0.50, 0.30, 0.50, 0.07);
-            if ((s & 1) == 0) {
-                level.sendParticles(ParticleTypes.EXPLOSION, px, cy + 0.5, pz, 1, 0.1, 0.1, 0.1, 0.0);
+        if (level.hasNearbyAlivePlayer(cx, cy, cz, 64.0)) {
+            for (int s = 1; s <= 10; s++) {
+                double px = cx + this.fissureDirX * s;
+                double pz = cz + this.fissureDirZ * s;
+                level.sendParticles(MOLTEN_AMBER_DUST, px, cy + 0.45, pz, 4, 0.45, 0.35, 0.45, 0.08);
+                level.sendParticles(BASALT_ASH_DUST, px, cy + 0.35, pz, 3, 0.50, 0.30, 0.50, 0.07);
+                if ((s & 1) == 0) {
+                    level.sendParticles(ParticleTypes.EXPLOSION, px, cy + 0.5, pz, 1, 0.1, 0.1, 0.1, 0.0);
+                }
             }
         }
 
@@ -566,7 +570,9 @@ public class VulcanizedTitanColossusEntity extends Monster {
         if (this.activeAttackState != VulcanizedTitanColossusMath.ATTACK_IDLE || this.recoveryTicks > 8) {
             return false;
         }
-        this.entityData.set(DATA_PUNCH_LEFT, this.nextPunchLeft);
+        if (this.entityData.get(DATA_PUNCH_LEFT) != this.nextPunchLeft) {
+            this.entityData.set(DATA_PUNCH_LEFT, this.nextPunchLeft);
+        }
         this.nextPunchLeft = !this.nextPunchLeft;
         setSyncedInt(DATA_PUNCH_TICK, 14);
 
@@ -586,16 +592,18 @@ public class VulcanizedTitanColossusEntity extends Monster {
                     SoundSource.HOSTILE,
                     1.25F,
                     0.56F + this.random.nextFloat() * 0.12F);
-            serverLevel.sendParticles(
-                    MOLTEN_AMBER_DUST,
-                    living.getX(),
-                    living.getY() + living.getBbHeight() * 0.55,
-                    living.getZ(),
-                    10,
-                    0.32,
-                    0.30,
-                    0.32,
-                    0.07);
+            if (serverLevel.hasNearbyAlivePlayer(living.getX(), living.getY(), living.getZ(), 64.0)) {
+                serverLevel.sendParticles(
+                        MOLTEN_AMBER_DUST,
+                        living.getX(),
+                        living.getY() + living.getBbHeight() * 0.55,
+                        living.getZ(),
+                        10,
+                        0.32,
+                        0.30,
+                        0.32,
+                        0.07);
+            }
         }
         return hurt;
     }
@@ -651,7 +659,10 @@ public class VulcanizedTitanColossusEntity extends Monster {
         }
         this.stalePlayersScratch.clear();
         for (ServerPlayer player : this.bossEvent.getPlayers()) {
-            if (player.isRemoved() || player.level() != level || player.distanceToSqr(this) > 192.0 * 192.0) {
+            if (player.isRemoved()
+                    || player.hasDisconnected()
+                    || player.level() != level
+                    || player.distanceToSqr(this) > 192.0 * 192.0) {
                 this.stalePlayersScratch.add(player);
             }
         }
@@ -683,10 +694,12 @@ public class VulcanizedTitanColossusEntity extends Monster {
             double cx = this.getX();
             double cy = this.getY() + 2.2;
             double cz = this.getZ();
-            serverLevel.sendParticles(MOLTEN_AMBER_DUST, cx, cy, cz, 72, 2.0, 1.8, 2.0, 0.24);
-            serverLevel.sendParticles(MAGMA_CRIMSON_DUST, cx, cy, cz, 48, 1.8, 1.6, 1.8, 0.20);
-            serverLevel.sendParticles(BASALT_ASH_DUST, cx, cy, cz, 48, 1.9, 1.6, 1.9, 0.18);
-            serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx, cy, cz, 2, 0.9, 0.9, 0.9, 0.0);
+            if (serverLevel.hasNearbyAlivePlayer(cx, cy, cz, 64.0)) {
+                serverLevel.sendParticles(MOLTEN_AMBER_DUST, cx, cy, cz, 72, 2.0, 1.8, 2.0, 0.24);
+                serverLevel.sendParticles(MAGMA_CRIMSON_DUST, cx, cy, cz, 48, 1.8, 1.6, 1.8, 0.20);
+                serverLevel.sendParticles(BASALT_ASH_DUST, cx, cy, cz, 48, 1.9, 1.6, 1.9, 0.18);
+                serverLevel.sendParticles(ParticleTypes.EXPLOSION_EMITTER, cx, cy, cz, 2, 0.9, 0.9, 0.9, 0.0);
+            }
         }
     }
 

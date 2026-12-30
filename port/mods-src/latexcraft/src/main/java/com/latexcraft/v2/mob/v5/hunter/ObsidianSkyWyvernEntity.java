@@ -37,6 +37,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -112,7 +113,10 @@ public class ObsidianSkyWyvernEntity extends Monster {
             EntitySpawnReason spawnReason,
             BlockPos pos,
             RandomSource random) {
-        if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        if (level.isOutsideBuildHeight(pos) || !level.getWorldBorder().isWithinBounds(pos)) {
             return false;
         }
         int cx = SectionPos.blockToSectionCoord(pos.getX());
@@ -122,6 +126,9 @@ public class ObsidianSkyWyvernEntity extends Monster {
         }
         BlockPos.MutableBlockPos cursor = SPAWN_CHECK_POS.get();
         cursor.set(pos.getX(), pos.getY() + 2, pos.getZ());
+        if (level.isOutsideBuildHeight(cursor)) {
+            return false;
+        }
         return level.getBlockState(cursor).isAir()
                 && checkMobSpawnRules(entityType, level, spawnReason, pos, random);
     }
@@ -239,14 +246,16 @@ public class ObsidianSkyWyvernEntity extends Monster {
     }
 
     private double sampleGroundHeightBelow() {
-        this.groundProbePos.set(this.getBlockX(), this.getBlockY(), this.getBlockZ());
-        if (!this.level().isLoaded(this.groundProbePos)) {
+        Level lvl = this.level();
+        int clampedY = Math.clamp(this.getBlockY(), lvl.getMinY(), lvl.getMaxY() - 1);
+        this.groundProbePos.set(this.getBlockX(), clampedY, this.getBlockZ());
+        if (lvl.isOutsideBuildHeight(this.groundProbePos) || !lvl.isLoaded(this.groundProbePos)) {
             return this.getY() - 8.0;
         }
-        int minY = Math.max(this.level().getMinY(), this.groundProbePos.getY() - 24);
+        int minY = Math.max(lvl.getMinY(), this.groundProbePos.getY() - 24);
         while (this.groundProbePos.getY() > minY
-                && this.level().isLoaded(this.groundProbePos)
-                && this.level().getBlockState(this.groundProbePos).isAir()) {
+                && lvl.isLoaded(this.groundProbePos)
+                && lvl.getBlockState(this.groundProbePos).isAir()) {
             this.groundProbePos.move(0, -1, 0);
         }
         return this.groundProbePos.getY() + 1.0;
@@ -543,8 +552,15 @@ public class ObsidianSkyWyvernEntity extends Monster {
                 double groundY = Double.isNaN(this.wyvern.cachedGroundY)
                         ? this.wyvern.sampleGroundHeightBelow()
                         : this.wyvern.cachedGroundY;
-                this.wpX = this.wyvern.getX() + (rnd.nextDouble() - 0.5) * 26.0;
-                this.wpZ = this.wyvern.getZ() + (rnd.nextDouble() - 0.5) * 26.0;
+                WorldBorder border = this.wyvern.level().getWorldBorder();
+                double minBx = border.getMinX() + 4.0;
+                double maxBx = border.getMaxX() - 4.0;
+                double minBz = border.getMinZ() + 4.0;
+                double maxBz = border.getMaxZ() - 4.0;
+                double rawX = this.wyvern.getX() + (rnd.nextDouble() - 0.5) * 26.0;
+                double rawZ = this.wyvern.getZ() + (rnd.nextDouble() - 0.5) * 26.0;
+                this.wpX = minBx <= maxBx ? Math.clamp(rawX, minBx, maxBx) : border.getCenterX();
+                this.wpZ = minBz <= maxBz ? Math.clamp(rawZ, minBz, maxBz) : border.getCenterZ();
                 this.wpY = clampCruiseAltitude(
                         groundY + 7.5 + rnd.nextDouble() * 5.0,
                         groundY,
