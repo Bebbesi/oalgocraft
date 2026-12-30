@@ -87,7 +87,7 @@ import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from jar_tools import find_asm_classpath, find_game_classpath, find_java_tool, verify_zip_integrity  # noqa: E402
+from jar_tools import atomic_replace, find_asm_classpath, find_game_classpath, find_java_tool, verify_zip_integrity  # noqa: E402
 
 FIXED_ZIP_TIME = (1980, 1, 1, 0, 0, 0)
 TARGET_JARS = (
@@ -104,22 +104,13 @@ TARGET_JARS = (
 GLITCHCORE_HELPER_JAVA = r"""
 package sereneseasons.util;
 
-import com.google.common.collect.Multimap;
-import java.util.Collection;
 import java.util.Collections;
 import java.util.IdentityHashMap;
-import java.util.Iterator;
 import java.util.Map;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.HolderSet;
-import net.minecraft.core.Registry;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.server.level.ChunkMap;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
@@ -128,41 +119,22 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.IceBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
 import net.minecraft.world.level.levelgen.Heightmap;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
-import sereneseasons.api.season.ISeasonColorProvider;
-import sereneseasons.api.season.ISeasonState;
 import sereneseasons.api.season.Season;
 import sereneseasons.api.season.SeasonHelper;
 import sereneseasons.init.ModConfig;
 import sereneseasons.init.ModTags;
-import sereneseasons.season.SeasonColorHandlers;
-import sereneseasons.season.SeasonHandlerClient;
 import sereneseasons.season.SeasonHooks;
 import sereneseasons.season.SeasonTime;
 
 public final class OalgoSereneOptHelper {
     public static final boolean OALGO_OPT_V1 = true;
 
-    private static volatile ResourceKey<Level> lastDimension;
-    private static volatile Season.SubSeason lastSubSeason;
-
     private static volatile Map<Block, Integer> blockMasks = Collections.emptyMap();
     private static volatile Map<Item, Integer> itemMasks = Collections.emptyMap();
-
-    private static final ThreadLocal<ColorCache> COLOR_CACHE = ThreadLocal.withInitial(ColorCache::new);
-
-    private static final class ColorCache {
-        Registry<Biome> registry;
-        final IdentityHashMap<Biome, Holder.Reference<Biome>> holders = new IdentityHashMap<>(128);
-        ClientLevel level;
-        long gameTime = Long.MIN_VALUE;
-        boolean whitelisted;
-        ISeasonState seasonState;
-    }
 
     private OalgoSereneOptHelper() {}
 
@@ -230,113 +202,12 @@ public final class OalgoSereneOptHelper {
         return (ri << 16) | (gi << 8) | bi;
     }
 
-    public static int resolveSeasonalColor(
-            SeasonColorHandlers.ResolverType type,
-            Biome biome,
-            double x,
-            double z,
-            int baseColor,
-            Multimap<SeasonColorHandlers.ResolverType, SeasonColorHandlers.ColorOverride> overrides) {
-        ClientLevel level = Minecraft.getInstance().level;
-        if (level == null) return baseColor;
-
-        ColorCache cache = COLOR_CACHE.get();
-        long gt = level.getGameTime();
-        if (cache.level != level || cache.gameTime != gt) {
-            cache.level = level;
-            cache.gameTime = gt;
-            cache.whitelisted = ModConfig.seasons.isDimensionWhitelisted(level.dimension());
-            cache.seasonState = cache.whitelisted ? SeasonHelper.getSeasonState(level) : null;
-        }
-        if (!cache.whitelisted && (overrides == null || overrides.isEmpty())) {
-            return baseColor;
-        }
-
-        Registry<Biome> reg = level.registryAccess().lookupOrThrow(Registries.BIOME);
-        if (cache.registry != reg) {
-            cache.registry = reg;
-            cache.holders.clear();
-        }
-        Holder.Reference<Biome> holder = cache.holders.get(biome);
-        if (holder == null) {
-            holder = reg.getResourceKey(biome).flatMap(reg::get).orElse(null);
-            if (holder == null) return baseColor;
-            cache.holders.put(biome, holder);
-        }
-
-        ISeasonState state = cache.seasonState != null ? cache.seasonState : SeasonHelper.getSeasonState(level);
-        ISeasonColorProvider provider = holder.is(ModTags.Biomes.TROPICAL_BIOMES)
-                ? state.getTropicalSeason()
-                : state.getSubSeason();
-
-        int seasonal;
-        if (!cache.whitelisted || holder.is(ModTags.Biomes.BLACKLISTED_BIOMES)) {
-            seasonal = baseColor;
-        } else {
-            int overlay;
-            float sat;
-            if (type == SeasonColorHandlers.ResolverType.GRASS) {
-                if (ModConfig.seasons.changeGrassColor) {
-                    overlay = provider.getGrassOverlay();
-                    sat = provider.getGrassSaturationMultiplier();
-                } else {
-                    overlay = Season.SubSeason.MID_SUMMER.getGrassOverlay();
-                    sat = Season.SubSeason.MID_SUMMER.getGrassSaturationMultiplier();
-                }
-            } else {
-                if (ModConfig.seasons.changeFoliageColor) {
-                    overlay = provider.getFoliageOverlay();
-                    sat = provider.getFoliageSaturationMultiplier();
-                } else {
-                    overlay = Season.SubSeason.MID_SUMMER.getFoliageOverlay();
-                    sat = Season.SubSeason.MID_SUMMER.getFoliageSaturationMultiplier();
-                }
-            }
-            int blended = (overlay == 0xFFFFFF) ? baseColor : SeasonColorUtil.overlayBlend(baseColor, overlay);
-            if (holder.is(ModTags.Biomes.LESSER_COLOR_CHANGE_BIOMES)) {
-                blended = SeasonColorUtil.mixColours(blended, baseColor, 0.75f);
-            }
-            seasonal = (sat != -1.0f) ? saturateRgbPrimitive(blended, sat) : blended;
-        }
-
-        if (overrides == null || overrides.isEmpty()) {
-            return seasonal;
-        }
-        int out = seasonal;
-        Collection<SeasonColorHandlers.ColorOverride> list = overrides.get(type);
-        if (!list.isEmpty()) {
-            Iterator<SeasonColorHandlers.ColorOverride> it = list.iterator();
-            while (it.hasNext()) {
-                out = it.next().apply(baseColor, seasonal, out, holder, x, z);
-            }
-        }
-        return out;
-    }
-
     public static Season.SubSeason computeSubSeasonNoAlloc(int ticks) {
         int dur = SeasonTime.ZERO.getSubSeasonDuration();
         Season.SubSeason[] vals = Season.SubSeason.VALUES;
         if (dur <= 0) return vals[0];
         int idx = (ticks / dur) % vals.length;
         return vals[idx];
-    }
-
-    public static void handleClientSeasonTick(ResourceKey<Level> dim, int nextTick) {
-        Season.SubSeason current = computeSubSeasonNoAlloc(nextTick);
-        ResourceKey<Level> prevDim = lastDimension;
-        Season.SubSeason prevSeason = lastSubSeason;
-        if (prevDim != dim) {
-            lastDimension = dim;
-            lastSubSeason = current;
-            return;
-        }
-        if (current != prevSeason) {
-            Minecraft mc = Minecraft.getInstance();
-            if (mc.levelExtractor != null) {
-                mc.levelExtractor.allChanged();
-            }
-            lastSubSeason = current;
-        }
     }
 
     public static void rebuildFertilityCache() {
@@ -496,27 +367,164 @@ public final class OalgoSereneOptHelper {
 }
 """
 
+GLITCHCORE_CLIENT_HELPER_JAVA = r"""
+package sereneseasons.util;
+
+import com.google.common.collect.Multimap;
+import java.util.Collection;
+import java.util.IdentityHashMap;
+import java.util.Iterator;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.multiplayer.ClientLevel;
+import net.minecraft.core.Holder;
+import net.minecraft.core.Registry;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.biome.Biome;
+import sereneseasons.api.season.ISeasonColorProvider;
+import sereneseasons.api.season.ISeasonState;
+import sereneseasons.api.season.Season;
+import sereneseasons.api.season.SeasonHelper;
+import sereneseasons.init.ModConfig;
+import sereneseasons.init.ModTags;
+import sereneseasons.season.SeasonColorHandlers;
+
+public final class OalgoSereneClientHelper {
+    public static final boolean OALGO_OPT_V1 = true;
+
+    private static volatile ResourceKey<Level> lastDimension;
+    private static volatile Season.SubSeason lastSubSeason;
+
+    private static final ThreadLocal<ColorCache> COLOR_CACHE = ThreadLocal.withInitial(ColorCache::new);
+
+    private static final class ColorCache {
+        Registry<Biome> registry;
+        final IdentityHashMap<Biome, Holder.Reference<Biome>> holders = new IdentityHashMap<>(128);
+        ClientLevel level;
+        long gameTime = Long.MIN_VALUE;
+        boolean whitelisted;
+        ISeasonState seasonState;
+    }
+
+    private OalgoSereneClientHelper() {}
+
+    public static int resolveSeasonalColor(
+            SeasonColorHandlers.ResolverType type,
+            Biome biome,
+            double x,
+            double z,
+            int baseColor,
+            Multimap<SeasonColorHandlers.ResolverType, SeasonColorHandlers.ColorOverride> overrides) {
+        ClientLevel level = Minecraft.getInstance().level;
+        if (level == null) return baseColor;
+
+        ColorCache cache = COLOR_CACHE.get();
+        long gt = level.getGameTime();
+        if (cache.level != level || cache.gameTime != gt) {
+            cache.level = level;
+            cache.gameTime = gt;
+            cache.whitelisted = ModConfig.seasons.isDimensionWhitelisted(level.dimension());
+            cache.seasonState = cache.whitelisted ? SeasonHelper.getSeasonState(level) : null;
+        }
+        if (!cache.whitelisted && (overrides == null || overrides.isEmpty())) {
+            return baseColor;
+        }
+
+        Registry<Biome> reg = level.registryAccess().lookupOrThrow(Registries.BIOME);
+        if (cache.registry != reg) {
+            cache.registry = reg;
+            cache.holders.clear();
+        }
+        Holder.Reference<Biome> holder = cache.holders.get(biome);
+        if (holder == null) {
+            holder = reg.getResourceKey(biome).flatMap(reg::get).orElse(null);
+            if (holder == null) return baseColor;
+            cache.holders.put(biome, holder);
+        }
+
+        ISeasonState state = cache.seasonState != null ? cache.seasonState : SeasonHelper.getSeasonState(level);
+        ISeasonColorProvider provider = holder.is(ModTags.Biomes.TROPICAL_BIOMES)
+                ? state.getTropicalSeason()
+                : state.getSubSeason();
+
+        int seasonal;
+        if (!cache.whitelisted || holder.is(ModTags.Biomes.BLACKLISTED_BIOMES)) {
+            seasonal = baseColor;
+        } else {
+            int overlay;
+            float sat;
+            if (type == SeasonColorHandlers.ResolverType.GRASS) {
+                if (ModConfig.seasons.changeGrassColor) {
+                    overlay = provider.getGrassOverlay();
+                    sat = provider.getGrassSaturationMultiplier();
+                } else {
+                    overlay = Season.SubSeason.MID_SUMMER.getGrassOverlay();
+                    sat = Season.SubSeason.MID_SUMMER.getGrassSaturationMultiplier();
+                }
+            } else {
+                if (ModConfig.seasons.changeFoliageColor) {
+                    overlay = provider.getFoliageOverlay();
+                    sat = provider.getFoliageSaturationMultiplier();
+                } else {
+                    overlay = Season.SubSeason.MID_SUMMER.getFoliageOverlay();
+                    sat = Season.SubSeason.MID_SUMMER.getFoliageSaturationMultiplier();
+                }
+            }
+            int blended = (overlay == 0xFFFFFF) ? baseColor : SeasonColorUtil.overlayBlend(baseColor, overlay);
+            if (holder.is(ModTags.Biomes.LESSER_COLOR_CHANGE_BIOMES)) {
+                blended = SeasonColorUtil.mixColours(blended, baseColor, 0.75f);
+            }
+            seasonal = (sat != -1.0f) ? OalgoSereneOptHelper.saturateRgbPrimitive(blended, sat) : blended;
+        }
+
+        if (overrides == null || overrides.isEmpty()) {
+            return seasonal;
+        }
+        int out = seasonal;
+        Collection<SeasonColorHandlers.ColorOverride> list = overrides.get(type);
+        if (!list.isEmpty()) {
+            Iterator<SeasonColorHandlers.ColorOverride> it = list.iterator();
+            while (it.hasNext()) {
+                out = it.next().apply(baseColor, seasonal, out, holder, x, z);
+            }
+        }
+        return out;
+    }
+
+    public static void handleClientSeasonTick(ResourceKey<Level> dim, int nextTick) {
+        Season.SubSeason current = OalgoSereneOptHelper.computeSubSeasonNoAlloc(nextTick);
+        ResourceKey<Level> prevDim = lastDimension;
+        Season.SubSeason prevSeason = lastSubSeason;
+        if (prevDim != dim) {
+            lastDimension = dim;
+            lastSubSeason = current;
+            return;
+        }
+        if (current != prevSeason) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.levelExtractor != null) {
+                mc.levelExtractor.allChanged();
+            }
+            lastSubSeason = current;
+        }
+    }
+}
+"""
+
 ABNORMALS_HELPER_JAVA = r"""
 package com.teamabnormals.blueprint.core.util;
 
-import com.teamabnormals.atmospheric.core.registry.datapack.AtmosphericBiomes;
 import com.teamabnormals.autumnity.core.registry.AutumnityItems;
 import com.teamabnormals.upgrade_aquatic.core.UAConfig;
 import com.teamabnormals.upgrade_aquatic.core.other.UADataMaps;
-import net.minecraft.client.player.LocalPlayer;
-import net.minecraft.core.BlockPos;
-import net.minecraft.core.Holder;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
-import net.minecraft.world.level.Level;
-import net.minecraft.world.level.LightLayer;
-import net.minecraft.world.level.biome.Biome;
 import net.minecraft.world.level.block.Block;
-import net.neoforged.neoforge.client.event.ViewportEvent;
 import net.neoforged.neoforge.event.tick.EntityTickEvent;
 
 public final class OalgoAbnormalsOptHelper {
@@ -539,6 +547,31 @@ public final class OalgoAbnormalsOptHelper {
         }
     }
 
+    public static boolean isBubbleColumnRenewableCandidate(Block block) {
+        if (!UAConfig.COMMON.renewableSand.get()) return false;
+        return block.builtInRegistryHolder().getData(UADataMaps.BUBBLE_COLUMN_RENEWABLES) != null;
+    }
+}
+"""
+
+ABNORMALS_CLIENT_HELPER_JAVA = r"""
+package com.teamabnormals.blueprint.core.util;
+
+import com.teamabnormals.atmospheric.core.registry.datapack.AtmosphericBiomes;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Holder;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LightLayer;
+import net.minecraft.world.level.biome.Biome;
+import net.neoforged.neoforge.client.event.ViewportEvent;
+
+public final class OalgoAbnormalsClientHelper {
+    public static final boolean OALGO_OPT_V1 = true;
+
+    private OalgoAbnormalsClientHelper() {}
+
     public static void onRenderFogFast(ViewportEvent.RenderFog event) {
         Entity entity = event.getCamera().entity();
         if (!(entity instanceof LocalPlayer player)) return;
@@ -549,11 +582,6 @@ public final class OalgoAbnormalsOptHelper {
             event.setNearPlaneDistance(0.0f);
             event.setFarPlaneDistance(Math.min(event.getFarPlaneDistance(), 48.0f));
         }
-    }
-
-    public static boolean isBubbleColumnRenewableCandidate(Block block) {
-        if (!UAConfig.COMMON.renewableSand.get()) return false;
-        return block.builtInRegistryHolder().getData(UADataMaps.BUBBLE_COLUMN_RENEWABLES) != null;
     }
 }
 """
@@ -694,6 +722,7 @@ public class PatchOptStructuresSeasons {
             case "yung_dragon" -> result = patchYungDragon(raw);
             case "yung_fortress_spawn" -> result = patchYungFortressSpawn(raw);
             case "yung_gateway" -> result = patchYungGateway(raw);
+            case "retarget_static" -> result = patchRetargetStatic(raw, args[3], args[4], args[5]);
             default -> throw new IllegalArgumentException("Unknown op: " + op);
         }
         verify(result);
@@ -721,6 +750,29 @@ public class PatchOptStructuresSeasons {
             Analyzer<BasicValue> a = new Analyzer<>(new BasicVerifier());
             a.analyze(cn.name, mn);
         }
+    }
+
+    private static byte[] patchRetargetStatic(byte[] raw, String oldOwner, String newOwner, String methodName) {
+        ClassReader cr = new ClassReader(raw);
+        ClassNode cn = new ClassNode();
+        cr.accept(cn, 0);
+        int changed = 0;
+        for (MethodNode mn : cn.methods) {
+            for (AbstractInsnNode n = mn.instructions.getFirst(); n != null; n = n.getNext()) {
+                if (n instanceof MethodInsnNode mi && mi.getOpcode() == Opcodes.INVOKESTATIC
+                        && oldOwner.equals(mi.owner) && methodName.equals(mi.name)) {
+                    mi.owner = newOwner;
+                    changed++;
+                }
+            }
+        }
+        if (changed == 0) {
+            return raw;
+        }
+        // HARD INVARIANT: COMPUTE_MAXS ONLY — never COMPUTE_FRAMES or EXPAND_FRAMES!
+        ClassWriter cw = new ClassWriter(cr, ClassWriter.COMPUTE_MAXS);
+        cn.accept(cw);
+        return cw.toByteArray();
     }
 
     private static MethodNode reqMethod(ClassNode cn, String name, String desc) {
@@ -931,7 +983,7 @@ public class PatchOptStructuresSeasons {
         mn.instructions.add(new VarInsnNode(Opcodes.DLOAD, 4));
         mn.instructions.add(new VarInsnNode(Opcodes.ILOAD, 6));
         mn.instructions.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "resolverOverrides", "Lcom/google/common/collect/Multimap;"));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "sereneseasons/util/OalgoSereneOptHelper", "resolveSeasonalColor", "(Lsereneseasons/season/SeasonColorHandlers$ResolverType;Lnet/minecraft/world/level/biome/Biome;DDI" + "Lcom/google/common/collect/Multimap;)I", false));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "sereneseasons/util/OalgoSereneClientHelper", "resolveSeasonalColor", "(Lsereneseasons/season/SeasonColorHandlers$ResolverType;Lnet/minecraft/world/level/biome/Biome;DDI" + "Lcom/google/common/collect/Multimap;)I", false));
         mn.instructions.add(new InsnNode(Opcodes.IRETURN));
         return write(cn);
     }
@@ -1002,7 +1054,7 @@ public class PatchOptStructuresSeasons {
         mn.instructions.add(new InsnNode(Opcodes.POP));
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 2));
         mn.instructions.add(new VarInsnNode(Opcodes.ILOAD, 4));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "sereneseasons/util/OalgoSereneOptHelper", "handleClientSeasonTick", "(Lnet/minecraft/resources/ResourceKey;I)V", false));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "sereneseasons/util/OalgoSereneClientHelper", "handleClientSeasonTick", "(Lnet/minecraft/resources/ResourceKey;I)V", false));
         mn.instructions.add(ret);
         mn.instructions.add(new FrameNode(Opcodes.F_NEW, 1, new Object[]{"glitchcore/event/TickEvent$Client"}, 0, new Object[]{}));
         mn.instructions.add(new InsnNode(Opcodes.RETURN));
@@ -1206,7 +1258,7 @@ public class PatchOptStructuresSeasons {
         MethodNode mn = reqMethod(cn, "onRenderFog", "(Lnet/neoforged/neoforge/client/event/ViewportEvent$RenderFog;)V");
         clearBody(mn);
         mn.instructions.add(new VarInsnNode(Opcodes.ALOAD, 0));
-        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/teamabnormals/blueprint/core/util/OalgoAbnormalsOptHelper", "onRenderFogFast", "(Lnet/neoforged/neoforge/client/event/ViewportEvent$RenderFog;)V", false));
+        mn.instructions.add(new MethodInsnNode(Opcodes.INVOKESTATIC, "com/teamabnormals/blueprint/core/util/OalgoAbnormalsClientHelper", "onRenderFogFast", "(Lnet/neoforged/neoforge/client/event/ViewportEvent$RenderFog;)V", false));
         mn.instructions.add(new InsnNode(Opcodes.RETURN));
         return write(cn);
     }
@@ -1603,7 +1655,7 @@ def write_deterministic_jar(src_jar: Path, replacements: dict[str, bytes], delet
             else:
                 zout.writestr(zi, data, compress_type=ctype)
     verify_zip_integrity(tmp)
-    os.replace(tmp, src_jar)
+    atomic_replace(tmp, src_jar)
 
 
 def _parse_hi(rng: str) -> tuple[int, int, int]:
@@ -1662,12 +1714,18 @@ class AsmEnv:
         subprocess.run([self.javac, "--release", "21", "-cp", self.asm_cp, "-d", str(self.tool_cls), str(src)], check=True)
 
     def compile_helper(self, jar_path: Path, pkg_rel: str, java_src: str) -> dict[str, bytes]:
+        return self.compile_helpers(jar_path, [(pkg_rel, java_src)])
+
+    def compile_helpers(self, jar_path: Path, specs: list[tuple[str, str]]) -> dict[str, bytes]:
         out_dir = self.tmp / f"helper_{jar_path.stem}"
         out_dir.mkdir(parents=True, exist_ok=True)
-        src = self.tmp / f"{Path(pkg_rel).name}.java"
-        src.write_text(java_src, encoding="utf-8")
+        src_paths: list[str] = []
+        for pkg_rel, java_src in specs:
+            src = self.tmp / f"{Path(pkg_rel).name}.java"
+            src.write_text(java_src, encoding="utf-8")
+            src_paths.append(str(src))
         cp = os.pathsep.join([str(jar_path), self.game_cp])
-        subprocess.run([self.javac, "--release", "21", "-cp", cp, "-d", str(out_dir), str(src)], check=True)
+        subprocess.run([self.javac, "--release", "21", "-cp", cp, "-d", str(out_dir), *src_paths], check=True)
         result: dict[str, bytes] = {}
         for p in sorted(out_dir.rglob("*.class")):
             rel = p.relative_to(out_dir).as_posix()
@@ -1746,10 +1804,31 @@ def apply_moogs(jar: Path, env: AsmEnv) -> str:
     return f"PATCHED (removed {len(dels)} dead entries, collapsed {sum(1 for k in repl if k.endswith('.json'))} pools, {old_sz/1048576:.2f}->{new_sz/1048576:.2f} MB)"
 
 
+CLIENT_REF_TOKENS = (
+    b"net/minecraft/client/",
+    b"net/neoforged/neoforge/client/",
+    b"com/mojang/blaze3d/",
+)
+
+
+def _has_client_refs(cls_bytes: bytes) -> bool:
+    return any(tok in cls_bytes for tok in CLIENT_REF_TOKENS)
+
+
 def check_glitchcore(jar: Path) -> bool:
     with zipfile.ZipFile(jar) as z:
         names = set(z.namelist())
         if "sereneseasons/util/OalgoSereneOptHelper.class" not in names:
+            return False
+        if "sereneseasons/util/OalgoSereneClientHelper.class" not in names:
+            return False
+        if "sereneseasons/util/OalgoSereneOptHelper$ColorCache.class" in names:
+            return False
+        if _has_client_refs(z.read("sereneseasons/util/OalgoSereneOptHelper.class")):
+            return False
+        if b"OalgoSereneClientHelper" not in z.read("sereneseasons/season/SeasonColorHandlers.class"):
+            return False
+        if b"OalgoSereneClientHelper" not in z.read("sereneseasons/season/SeasonHandlerClient.class"):
             return False
         if any(n.startswith(".cache/") for n in names):
             return False
@@ -1759,29 +1838,57 @@ def check_glitchcore(jar: Path) -> bool:
 def apply_glitchcore(jar: Path, env: AsmEnv) -> str:
     if check_glitchcore(jar):
         return "ALREADY_PATCHED"
-    helpers = env.compile_helper(jar, "sereneseasons/util/OalgoSereneOptHelper", GLITCHCORE_HELPER_JAVA)
+    helpers = env.compile_helpers(jar, [
+        ("sereneseasons/util/OalgoSereneOptHelper", GLITCHCORE_HELPER_JAVA),
+        ("sereneseasons/util/OalgoSereneClientHelper", GLITCHCORE_CLIENT_HELPER_JAVA),
+    ])
     repl: dict[str, bytes] = {}
     dels: set[str] = set()
-    ops = [
-        ("gc_event_mgr", "glitchcore/event/EventManager.class"),
-        ("gc_mixin_item", "glitchcore/mixin/MixinItemStack.class"),
-        ("gc_color_handlers", "sereneseasons/season/SeasonColorHandlers.class"),
-        ("gc_color_util", "sereneseasons/util/SeasonColorUtil.class"),
-        ("gc_season_client", "sereneseasons/season/SeasonHandlerClient.class"),
-        ("gc_mod_fertility", "sereneseasons/init/ModFertility.class"),
-        ("gc_crop_handler", "sereneseasons/season/SeasonalCropGrowthHandler.class"),
-        ("gc_random_update", "sereneseasons/season/RandomUpdateHandler.class"),
-        ("gc_glitchcore_helper", "sereneseasons/util/OalgoGlitchCoreHelper.class"),
-    ]
     with zipfile.ZipFile(jar) as z:
-        for n in z.namelist():
+        names = set(z.namelist())
+        already_core = (
+            "sereneseasons/util/OalgoSereneOptHelper.class" in names
+            and b"hasListeners" in z.read("glitchcore/event/EventManager.class")
+        )
+        for n in names:
             if n.startswith(".cache/"):
                 dels.add(n)
-        for op, cls_name in ops:
-            repl[cls_name] = env.run_op(op, z.read(cls_name))
+        if "sereneseasons/util/OalgoSereneOptHelper$ColorCache.class" in names:
+            dels.add("sereneseasons/util/OalgoSereneOptHelper$ColorCache.class")
+        if already_core:
+            repl["sereneseasons/season/SeasonColorHandlers.class"] = env.run_op(
+                "retarget_static",
+                z.read("sereneseasons/season/SeasonColorHandlers.class"),
+                "sereneseasons/util/OalgoSereneOptHelper",
+                "sereneseasons/util/OalgoSereneClientHelper",
+                "resolveSeasonalColor",
+            )
+            repl["sereneseasons/season/SeasonHandlerClient.class"] = env.run_op(
+                "retarget_static",
+                z.read("sereneseasons/season/SeasonHandlerClient.class"),
+                "sereneseasons/util/OalgoSereneOptHelper",
+                "sereneseasons/util/OalgoSereneClientHelper",
+                "handleClientSeasonTick",
+            )
+        else:
+            ops = [
+                ("gc_event_mgr", "glitchcore/event/EventManager.class"),
+                ("gc_mixin_item", "glitchcore/mixin/MixinItemStack.class"),
+                ("gc_color_handlers", "sereneseasons/season/SeasonColorHandlers.class"),
+                ("gc_color_util", "sereneseasons/util/SeasonColorUtil.class"),
+                ("gc_season_client", "sereneseasons/season/SeasonHandlerClient.class"),
+                ("gc_mod_fertility", "sereneseasons/init/ModFertility.class"),
+                ("gc_crop_handler", "sereneseasons/season/SeasonalCropGrowthHandler.class"),
+                ("gc_random_update", "sereneseasons/season/RandomUpdateHandler.class"),
+                ("gc_glitchcore_helper", "sereneseasons/util/OalgoGlitchCoreHelper.class"),
+            ]
+            for op, cls_name in ops:
+                repl[cls_name] = env.run_op(op, z.read(cls_name))
     old_sz = jar.stat().st_size
     write_deterministic_jar(jar, repl, dels, helpers)
     new_sz = jar.stat().st_size
+    if already_core:
+        return f"UPGRADED_SPLIT_HELPER (2 retargets, +{len(helpers)} helper classes, -{len(dels)} stale, {old_sz/1048576:.2f}->{new_sz/1048576:.2f} MB)"
     return f"PATCHED ({len(repl)} classes, +{len(helpers)} helper classes, -{len(dels)} .cache files, {old_sz/1048576:.2f}->{new_sz/1048576:.2f} MB)"
 
 
@@ -1789,6 +1896,12 @@ def check_abnormals(jar: Path) -> bool:
     with zipfile.ZipFile(jar) as z:
         names = set(z.namelist())
         if "com/teamabnormals/blueprint/core/util/OalgoAbnormalsOptHelper.class" not in names:
+            return False
+        if "com/teamabnormals/blueprint/core/util/OalgoAbnormalsClientHelper.class" not in names:
+            return False
+        if _has_client_refs(z.read("com/teamabnormals/blueprint/core/util/OalgoAbnormalsOptHelper.class")):
+            return False
+        if b"OalgoAbnormalsClientHelper" not in z.read("com/teamabnormals/atmospheric/core/other/AtmosphericClientEvents.class"):
             return False
         for n in names:
             if "/blueprint/modded_biome_slices/" in n and n.endswith(".json"):
@@ -1800,39 +1913,58 @@ def check_abnormals(jar: Path) -> bool:
 def apply_abnormals(jar: Path, env: AsmEnv) -> str:
     if check_abnormals(jar):
         return "ALREADY_PATCHED"
-    helpers = env.compile_helper(jar, "com/teamabnormals/blueprint/core/util/OalgoAbnormalsOptHelper", ABNORMALS_HELPER_JAVA)
+    helpers = env.compile_helpers(jar, [
+        ("com/teamabnormals/blueprint/core/util/OalgoAbnormalsOptHelper", ABNORMALS_HELPER_JAVA),
+        ("com/teamabnormals/blueprint/core/util/OalgoAbnormalsClientHelper", ABNORMALS_CLIENT_HELPER_JAVA),
+    ])
     repl: dict[str, bytes] = {}
     minified = 0
     resized = 0
     with zipfile.ZipFile(jar) as z:
-        repl["com/teamabnormals/autumnity/core/other/AutumnityEvents.class"] = env.run_op(
-            "abn_autumnity", z.read("com/teamabnormals/autumnity/core/other/AutumnityEvents.class"))
-        repl["com/teamabnormals/atmospheric/core/other/AtmosphericEvents.class"] = env.run_op(
-            "abn_atm_events", z.read("com/teamabnormals/atmospheric/core/other/AtmosphericEvents.class"))
-        repl["com/teamabnormals/atmospheric/core/other/AtmosphericClientEvents.class"] = env.run_op(
-            "abn_atm_client", z.read("com/teamabnormals/atmospheric/core/other/AtmosphericClientEvents.class"))
-        repl["com/teamabnormals/upgrade_aquatic/core/mixin/BubbleColumnBlockMixin.class"] = env.run_op(
-            "abn_bubble_col", z.read("com/teamabnormals/upgrade_aquatic/core/mixin/BubbleColumnBlockMixin.class"))
-        for gcls, fown, fname, fdesc, mask, skipt in ABNORMALS_GOALS:
-            fn = gcls + ".class"
-            repl[fn] = env.run_op("abn_goal", z.read(fn), gcls, fown, fname, fdesc, str(mask), str(skipt))
-        for n in z.namelist():
-            if "/blueprint/modded_biome_slices/" in n and n.endswith(".json"):
-                raw = z.read(n)
-                obj = json.loads(raw.decode("utf-8-sig"))
-                mini = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
-                if len(mini) < len(raw):
-                    repl[n] = mini
-                    minified += 1
-            elif (n == "logo.png" or (n.startswith("suite_logo_") and n.endswith(".png"))):
-                raw = z.read(n)
-                scaled = downscale_rgba_png(raw, 800)
-                if scaled is not None and len(scaled) < len(raw):
-                    repl[n] = scaled
-                    resized += 1
+        names = set(z.namelist())
+        already_core = (
+            "com/teamabnormals/blueprint/core/util/OalgoAbnormalsOptHelper.class" in names
+            and all(b"\n" not in z.read(n)[:200] for n in names if "/blueprint/modded_biome_slices/" in n and n.endswith(".json"))
+        )
+        if already_core:
+            repl["com/teamabnormals/atmospheric/core/other/AtmosphericClientEvents.class"] = env.run_op(
+                "retarget_static",
+                z.read("com/teamabnormals/atmospheric/core/other/AtmosphericClientEvents.class"),
+                "com/teamabnormals/blueprint/core/util/OalgoAbnormalsOptHelper",
+                "com/teamabnormals/blueprint/core/util/OalgoAbnormalsClientHelper",
+                "onRenderFogFast",
+            )
+        else:
+            repl["com/teamabnormals/autumnity/core/other/AutumnityEvents.class"] = env.run_op(
+                "abn_autumnity", z.read("com/teamabnormals/autumnity/core/other/AutumnityEvents.class"))
+            repl["com/teamabnormals/atmospheric/core/other/AtmosphericEvents.class"] = env.run_op(
+                "abn_atm_events", z.read("com/teamabnormals/atmospheric/core/other/AtmosphericEvents.class"))
+            repl["com/teamabnormals/atmospheric/core/other/AtmosphericClientEvents.class"] = env.run_op(
+                "abn_atm_client", z.read("com/teamabnormals/atmospheric/core/other/AtmosphericClientEvents.class"))
+            repl["com/teamabnormals/upgrade_aquatic/core/mixin/BubbleColumnBlockMixin.class"] = env.run_op(
+                "abn_bubble_col", z.read("com/teamabnormals/upgrade_aquatic/core/mixin/BubbleColumnBlockMixin.class"))
+            for gcls, fown, fname, fdesc, mask, skipt in ABNORMALS_GOALS:
+                fn = gcls + ".class"
+                repl[fn] = env.run_op("abn_goal", z.read(fn), gcls, fown, fname, fdesc, str(mask), str(skipt))
+            for n in z.namelist():
+                if "/blueprint/modded_biome_slices/" in n and n.endswith(".json"):
+                    raw = z.read(n)
+                    obj = json.loads(raw.decode("utf-8-sig"))
+                    mini = json.dumps(obj, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+                    if len(mini) < len(raw):
+                        repl[n] = mini
+                        minified += 1
+                elif (n == "logo.png" or (n.startswith("suite_logo_") and n.endswith(".png"))):
+                    raw = z.read(n)
+                    scaled = downscale_rgba_png(raw, 800)
+                    if scaled is not None and len(scaled) < len(raw):
+                        repl[n] = scaled
+                        resized += 1
     old_sz = jar.stat().st_size
     write_deterministic_jar(jar, repl, set(), helpers)
     new_sz = jar.stat().st_size
+    if already_core:
+        return f"UPGRADED_SPLIT_HELPER (1 retarget, +{len(helpers)} helper classes, {old_sz/1048576:.2f}->{new_sz/1048576:.2f} MB)"
     return f"PATCHED (4 core + {len(ABNORMALS_GOALS)} goals, {minified} biome-slice JSONs minified, {resized} logos resized, {old_sz/1048576:.2f}->{new_sz/1048576:.2f} MB)"
 
 
