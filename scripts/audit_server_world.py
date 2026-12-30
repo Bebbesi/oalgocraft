@@ -22,6 +22,7 @@ import argparse
 import collections
 import concurrent.futures
 import gzip
+import heapq
 import json
 import os
 import re
@@ -87,21 +88,24 @@ def decompress_lz4_block_stream(raw: bytes) -> bytes:
             "lz4 package is required to decompress ctype=4 region chunks "
             "(pip install lz4)"
         )
+    mv = memoryview(raw)
     out = bytearray()
     pos = 0
-    total = len(raw)
+    total = len(mv)
     while pos < total:
-        if pos + 21 > total or raw[pos : pos + 8] != b"LZ4Block":
+        if pos + 21 > total or mv[pos : pos + 8].tobytes() != b"LZ4Block":
             raise ValueError(f"Invalid LZ4Block header at offset {pos}")
-        token = raw[pos + 8]
+        token = mv[pos + 8]
         method = token & 0xF0
-        comp_len, decomp_len, _cksum = struct.unpack_from("<III", raw, pos + 9)
+        comp_len, decomp_len, _cksum = struct.unpack_from("<III", mv, pos + 9)
         pos += 21
-        blk = raw[pos : pos + comp_len]
-        if len(blk) != comp_len:
+        if pos + comp_len > total:
             raise ValueError(f"Truncated LZ4Block at offset {pos}")
+        blk = mv[pos : pos + comp_len]
         pos += comp_len
         if method == 0x10:  # uncompressed
+            if comp_len != decomp_len:
+                raise ValueError(f"LZ4Block uncompressed length mismatch: {comp_len} != {decomp_len}")
             out.extend(blk)
         elif method == 0x20:  # LZ4 block
             out.extend(_lz4_block.decompress(blk, uncompressed_size=decomp_len))
@@ -151,49 +155,75 @@ def decompress_zstd(data: bytes) -> bytes:
 # ---------------------------------------------------------------------------
 
 
-def _skip_nbt_payload(buf: memoryview, pos: int, tag_id: int) -> int:
+_NBT_DEPTH_LIMIT = 512
+
+
+def _check_nbt_span(buf: memoryview, start: int, end: int) -> int:
+    if end < start or end > len(buf):
+        raise ValueError(f"Corrupt NBT span [{start}, {end}] for buffer length {len(buf)}")
+    return end
+
+
+def _skip_nbt_payload(buf: memoryview, pos: int, tag_id: int, depth: int = 0) -> int:
+    if depth > _NBT_DEPTH_LIMIT:
+        raise ValueError(f"NBT nesting exceeded {_NBT_DEPTH_LIMIT} at offset {pos}")
     if tag_id in _FIXED_SIZES:
-        return pos + _FIXED_SIZES[tag_id]
+        return _check_nbt_span(buf, pos, pos + _FIXED_SIZES[tag_id])
     if tag_id == TAG_STRING:
+        _check_nbt_span(buf, pos, pos + 2)
         n = struct.unpack_from(">H", buf, pos)[0]
-        return pos + 2 + n
+        return _check_nbt_span(buf, pos + 2, pos + 2 + n)
     if tag_id == TAG_BYTE_ARRAY:
+        _check_nbt_span(buf, pos, pos + 4)
         n = struct.unpack_from(">i", buf, pos)[0]
-        return pos + 4 + n
+        if n < 0:
+            raise ValueError(f"Negative NBT byte array length {n} at offset {pos}")
+        return _check_nbt_span(buf, pos + 4, pos + 4 + n)
     if tag_id == TAG_INT_ARRAY:
+        _check_nbt_span(buf, pos, pos + 4)
         n = struct.unpack_from(">i", buf, pos)[0]
-        return pos + 4 + n * 4
+        if n < 0:
+            raise ValueError(f"Negative NBT int array length {n} at offset {pos}")
+        return _check_nbt_span(buf, pos + 4, pos + 4 + n * 4)
     if tag_id == TAG_LONG_ARRAY:
+        _check_nbt_span(buf, pos, pos + 4)
         n = struct.unpack_from(">i", buf, pos)[0]
-        return pos + 4 + n * 8
+        if n < 0:
+            raise ValueError(f"Negative NBT long array length {n} at offset {pos}")
+        return _check_nbt_span(buf, pos + 4, pos + 4 + n * 8)
     if tag_id == TAG_LIST:
+        _check_nbt_span(buf, pos, pos + 5)
         elem_id = buf[pos]
         count = struct.unpack_from(">i", buf, pos + 1)[0]
         pos += 5
         if count <= 0:
             return pos
         if elem_id in _FIXED_SIZES:
-            return pos + count * _FIXED_SIZES[elem_id]
+            return _check_nbt_span(buf, pos, pos + count * _FIXED_SIZES[elem_id])
         for _ in range(count):
-            pos = _skip_nbt_payload(buf, pos, elem_id)
+            pos = _skip_nbt_payload(buf, pos, elem_id, depth + 1)
         return pos
     if tag_id == TAG_COMPOUND:
         while True:
+            _check_nbt_span(buf, pos, pos + 1)
             tid = buf[pos]
             pos += 1
             if tid == TAG_END:
                 return pos
+            _check_nbt_span(buf, pos, pos + 2)
             name_len = struct.unpack_from(">H", buf, pos)[0]
-            pos += 2 + name_len
-            pos = _skip_nbt_payload(buf, pos, tid)
+            pos = _check_nbt_span(buf, pos + 2, pos + 2 + name_len)
+            pos = _skip_nbt_payload(buf, pos, tid, depth + 1)
     raise ValueError(f"Unknown NBT tag id {tag_id} at offset {pos}")
 
 
 def _read_nbt_string(buf: memoryview, pos: int) -> tuple[str, int]:
+    _check_nbt_span(buf, pos, pos + 2)
     n = struct.unpack_from(">H", buf, pos)[0]
     pos += 2
-    s = bytes(buf[pos : pos + n]).decode("utf-8", errors="replace")
-    return s, pos + n
+    end = _check_nbt_span(buf, pos, pos + n)
+    s = bytes(buf[pos:end]).decode("utf-8", errors="replace")
+    return s, end
 
 
 def measure_nbt_compound_keys(
@@ -372,10 +402,14 @@ def iter_mca_chunks(path: Path):
                 continue
             f.seek(byte_off)
             meta = f.read(5)
+            if len(meta) < 5:
+                continue
             length, ctype = struct.unpack(">IB", meta)
             if length <= 1 or byte_off + 4 + length > file_size:
                 continue
             raw = f.read(length - 1)
+            if len(raw) != length - 1:
+                continue
             lx = idx & 31
             lz = idx >> 5
             yield lx, lz, ctype, raw
@@ -386,37 +420,81 @@ def iter_mca_chunks(path: Path):
 # ---------------------------------------------------------------------------
 
 
+def _record_sample_error(samples: list[str], exc: Exception, limit: int = 3) -> None:
+    if len(samples) >= limit:
+        return
+    msg = f"{type(exc).__name__}: {exc}"
+    if msg not in samples:
+        samples.append(msg)
+
+
+def _discover_mca_files(world: Path, subdir: str) -> list[tuple[str, str]]:
+    """Discover region or entities .mca files across MC 26.4 dimensions/ and legacy vanilla root folders."""
+    found: list[tuple[str, str]] = []
+    seen: set[Path] = set()
+    patterns = (
+        ("minecraft/overworld", f"{subdir}/r.*.*.mca"),
+        ("minecraft/the_nether", f"DIM-1/{subdir}/r.*.*.mca"),
+        ("minecraft/the_end", f"DIM1/{subdir}/r.*.*.mca"),
+    )
+    for dim, pat in patterns:
+        for mca in sorted(world.glob(pat)):
+            resolved = mca.resolve()
+            if resolved not in seen:
+                seen.add(resolved)
+                found.append((dim, str(mca)))
+    dims_root = world / "dimensions"
+    if dims_root.is_dir():
+        for mca in sorted(dims_root.glob(f"*/*/{subdir}/r.*.*.mca")):
+            resolved = mca.resolve()
+            if resolved in seen:
+                continue
+            seen.add(resolved)
+            rel = mca.relative_to(dims_root)
+            dim = f"{rel.parts[0]}/{rel.parts[1]}"
+            found.append((dim, str(mca)))
+    return found
+
+
 def audit_layout(world: Path, top_n: int) -> dict[str, Any]:
-    """Summarize directory, dimension, and largest-file sizes."""
+    """Summarize directory, dimension, and largest-file sizes using os.scandir and bounded heap."""
     top_dirs: dict[str, dict[str, int]] = {}
     dim_sizes: dict[str, dict[str, int]] = {}
-    all_files: list[tuple[int, str]] = []
+    largest_heap: list[tuple[int, str]] = []
+    world_str = str(world)
 
-    dims_root = world / "dimensions"
-    for dirpath, _dirnames, filenames in os.walk(world):
-        dp = Path(dirpath)
-        rel_dir = dp.relative_to(world)
-        top_name = rel_dir.parts[0] if rel_dir.parts else "."
-        for fn in filenames:
-            fp = dp / fn
-            try:
-                sz = fp.stat().st_size
-            except OSError:
-                continue
-            rel = str(fp.relative_to(world)).replace("\\", "/")
-            all_files.append((sz, rel))
-            td = top_dirs.setdefault(top_name, {"files": 0, "bytes": 0})
-            td["files"] += 1
-            td["bytes"] += sz
-            if dp == dims_root or dims_root in dp.parents:
-                rdim = fp.relative_to(dims_root)
-                if len(rdim.parts) >= 2:
-                    dk = f"{rdim.parts[0]}/{rdim.parts[1]}"
-                    ds = dim_sizes.setdefault(dk, {"files": 0, "bytes": 0})
-                    ds["files"] += 1
-                    ds["bytes"] += sz
+    def _walk(cur_dir: str, rel_parts: tuple[str, ...]) -> None:
+        try:
+            with os.scandir(cur_dir) as it:
+                for entry in it:
+                    try:
+                        if entry.is_dir(follow_symlinks=False):
+                            _walk(entry.path, rel_parts + (entry.name,))
+                        elif entry.is_file(follow_symlinks=False):
+                            sz = entry.stat(follow_symlinks=False).st_size
+                            top_name = rel_parts[0] if rel_parts else "."
+                            rel_path = "/".join(rel_parts + (entry.name,))
+                            td = top_dirs.setdefault(top_name, {"files": 0, "bytes": 0})
+                            td["files"] += 1
+                            td["bytes"] += sz
+                            if len(rel_parts) >= 3 and rel_parts[0] == "dimensions":
+                                dk = f"{rel_parts[1]}/{rel_parts[2]}"
+                                ds = dim_sizes.setdefault(dk, {"files": 0, "bytes": 0})
+                                ds["files"] += 1
+                                ds["bytes"] += sz
+                            if top_n > 0:
+                                item = (sz, rel_path)
+                                if len(largest_heap) < top_n:
+                                    heapq.heappush(largest_heap, item)
+                                elif item > largest_heap[0]:
+                                    heapq.heapreplace(largest_heap, item)
+                    except OSError:
+                        continue
+        except OSError:
+            return
 
-    all_files.sort(reverse=True)
+    _walk(world_str, ())
+    largest = sorted(largest_heap, reverse=True)
     return {
         "top_dirs": [
             {"dir": k, "files": v["files"], "mb": round(v["bytes"] / 1048576, 2)}
@@ -429,7 +507,7 @@ def audit_layout(world: Path, top_n: int) -> dict[str, Any]:
         ],
         "dimension_count": len(dim_sizes),
         "largest_files": [
-            {"path": p, "mb": round(s / 1048576, 2)} for s, p in all_files[:top_n]
+            {"path": p, "mb": round(s / 1048576, 2)} for s, p in largest
         ],
     }
 
@@ -439,23 +517,22 @@ def audit_dat_files(
 ) -> dict[str, Any]:
     """Audit bloated .dat files and break down largest NBT keys."""
     min_bytes = int(min_kb * 1024)
-    targets: list[Path] = []
+    targets: list[tuple[int, Path]] = []
     for p in world.rglob("*.dat"):
-        # Skip .dat_old backups by suffix (rglob("*.dat") already skips them)
         if p.is_file():
             try:
                 sz = p.stat().st_size
             except OSError:
                 continue
             if sz >= min_bytes:
-                targets.append(p)
+                targets.append((sz, p))
 
-    targets.sort(key=lambda x: x.stat().st_size, reverse=True)
+    targets.sort(key=lambda item: item[0], reverse=True)
+    prefix_pairs = tuple((pf, pf.decode("utf-8", errors="replace")) for pf in prefixes)
     results: list[dict[str, Any]] = []
     prefix_hits: list[dict[str, Any]] = []
 
-    for fp in targets[: max(top_n, 40)]:
-        comp_sz = fp.stat().st_size
+    for comp_sz, fp in targets[: max(top_n, 40)]:
         rel = str(fp.relative_to(world)).replace("\\", "/")
         entry: dict[str, Any] = {
             "path": rel,
@@ -464,7 +541,7 @@ def audit_dat_files(
         try:
             uncomp = decompress_nbt_file(fp)
             entry["uncompressed_kb"] = round(len(uncomp) / 1024, 2)
-            hits = [pf.decode("utf-8") for pf in prefixes if pf in uncomp]
+            hits = [label for pf, label in prefix_pairs if pf in uncomp]
             if hits:
                 prefix_hits.append({"path": rel, "prefixes": hits})
             root_name, top_keys = measure_nbt_compound_keys(uncomp, max_depth=3, min_bytes=16384)
@@ -492,14 +569,18 @@ def audit_dat_files(
     }
 
 
-def _scan_one_region(args: tuple[str, str, tuple[bytes, ...]]) -> dict[str, Any]:
-    dim, path_str, prefixes = args
+def _scan_one_region(args: tuple[str, str, tuple[bytes, ...], int]) -> dict[str, Any]:
+    dim, path_str, prefixes, top_n = args
     path = Path(path_str)
     m = REGION_RE.match(path.name)
     rx, rz = int(m.group(1)), int(m.group(2))
     chunks_scanned = 0
     errors = 0
-    matched_chunks: list[dict[str, Any]] = []
+    sample_errors: list[str] = []
+    matching_total = 0
+    min_x = max_x = min_z = max_z = None
+    region_hits = 0
+    matched_heap: list[tuple[int, int, int, int, dict[str, Any]]] = []
     block_counts: collections.Counter[str] = collections.Counter()
     non_palette_chunks = 0
     largest_chunks: list[tuple[int, int, int, int, str, str]] = []
@@ -510,8 +591,9 @@ def _scan_one_region(args: tuple[str, str, tuple[bytes, ...]]) -> dict[str, Any]
         comp_types[ctype] += 1
         try:
             data = decompress_chunk(ctype, raw)
-        except Exception:
+        except Exception as exc:
             errors += 1
+            _record_sample_error(sample_errors, exc)
             continue
         cx, cz = rx * 32 + lx, rz * 32 + lz
         if len(data) >= 131072:
@@ -519,14 +601,22 @@ def _scan_one_region(args: tuple[str, str, tuple[bytes, ...]]) -> dict[str, Any]
         if any(pf in data for pf in prefixes):
             try:
                 names = extract_palette_names_matching(data, prefixes)
-            except Exception:
+            except Exception as exc:
+                errors += 1
+                _record_sample_error(sample_errors, exc)
                 names = []
             if names:
                 uniq = sorted(set(names))
                 for n in uniq:
                     block_counts[n] += 1
-                matched_chunks.append(
-                    {
+                matching_total += 1
+                region_hits += 1
+                min_x = cx if min_x is None else min(min_x, cx)
+                max_x = cx if max_x is None else max(max_x, cx)
+                min_z = cz if min_z is None else min(min_z, cz)
+                max_z = cz if max_z is None else max(max_z, cz)
+                if top_n > 0:
+                    rec = {
                         "dim": dim,
                         "region": path.name,
                         "x": cx,
@@ -535,15 +625,25 @@ def _scan_one_region(args: tuple[str, str, tuple[bytes, ...]]) -> dict[str, Any]
                         "unique_states": len(uniq),
                         "sample": uniq[:5],
                     }
-                )
+                    entry_key = (len(uniq), len(names), -cx, -cz, rec)
+                    if len(matched_heap) < top_n:
+                        heapq.heappush(matched_heap, entry_key)
+                    elif entry_key[:4] > matched_heap[0][:4]:
+                        heapq.heapreplace(matched_heap, entry_key)
             else:
                 non_palette_chunks += 1
 
     largest_chunks.sort(reverse=True)
     return {
+        "dim": dim,
+        "region": path.name,
+        "region_hits": region_hits,
         "chunks_scanned": chunks_scanned,
         "errors": errors,
-        "matched_chunks": matched_chunks,
+        "sample_errors": sample_errors,
+        "matching_total": matching_total,
+        "bbox": (min_x, max_x, min_z, max_z) if min_x is not None else None,
+        "matched_chunks": [item[4] for item in matched_heap],
         "block_counts": block_counts,
         "non_palette_chunks": non_palette_chunks,
         "largest_chunks": largest_chunks[:10],
@@ -555,26 +655,36 @@ def audit_regions(
     world: Path, prefixes: tuple[bytes, ...], top_n: int, workers: int
 ) -> dict[str, Any]:
     """Scan all region/*.mca files for matching BlockState palettes and oversized chunks."""
-    tasks: list[tuple[str, str, tuple[bytes, ...]]] = []
-    dims_root = world / "dimensions"
-    if dims_root.is_dir():
-        for mca in sorted(dims_root.glob("*/*/region/r.*.*.mca")):
-            rel = mca.relative_to(dims_root)
-            dim = f"{rel.parts[0]}/{rel.parts[1]}"
-            tasks.append((dim, str(mca), prefixes))
+    tasks = [(dim, path_str, prefixes, top_n) for dim, path_str in _discover_mca_files(world, "region")]
 
     chunks_scanned = 0
     errors = 0
+    sample_errors: list[str] = []
+    matching_total = 0
+    min_x = max_x = min_z = max_z = None
     non_palette_chunks = 0
     matched_chunks: list[dict[str, Any]] = []
+    by_region: collections.Counter[tuple[str, str]] = collections.Counter()
     block_counts: collections.Counter[str] = collections.Counter()
     largest_chunks: list[tuple[int, int, int, int, str, str]] = []
     comp_types: collections.Counter[int] = collections.Counter()
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
         for res in ex.map(_scan_one_region, tasks):
             chunks_scanned += res["chunks_scanned"]
             errors += res["errors"]
+            for se in res["sample_errors"]:
+                if se not in sample_errors and len(sample_errors) < 3:
+                    sample_errors.append(se)
+            matching_total += res["matching_total"]
+            if res["region_hits"]:
+                by_region[(res["dim"], res["region"])] += res["region_hits"]
+            if res["bbox"] is not None:
+                rx0, rx1, rz0, rz1 = res["bbox"]
+                min_x = rx0 if min_x is None else min(min_x, rx0)
+                max_x = rx1 if max_x is None else max(max_x, rx1)
+                min_z = rz0 if min_z is None else min(min_z, rz0)
+                max_z = rz1 if max_z is None else max(max_z, rz1)
             non_palette_chunks += res["non_palette_chunks"]
             matched_chunks.extend(res["matched_chunks"])
             block_counts.update(res["block_counts"])
@@ -583,19 +693,19 @@ def audit_regions(
 
     matched_chunks.sort(key=lambda c: (-c["unique_states"], -c["block_state_entries"], c["x"], c["z"]))
     largest_chunks.sort(reverse=True)
-    bbox = None
-    if matched_chunks:
-        xs = [c["x"] for c in matched_chunks]
-        zs = [c["z"] for c in matched_chunks]
-        bbox = {"min_x": min(xs), "max_x": max(xs), "min_z": min(zs), "max_z": max(zs)}
+    bbox = (
+        {"min_x": min_x, "max_x": max_x, "min_z": min_z, "max_z": max_z}
+        if min_x is not None
+        else None
+    )
 
-    by_region = collections.Counter((c["dim"], c["region"]) for c in matched_chunks)
     return {
         "regions_scanned": len(tasks),
         "chunks_scanned": chunks_scanned,
         "decode_errors": errors,
+        "sample_errors": sample_errors,
         "compression_types": dict(comp_types),
-        "matching_chunks_total": len(matched_chunks),
+        "matching_chunks_total": matching_total,
         "non_palette_string_hits": non_palette_chunks,
         "unique_blockstates_total": len(block_counts),
         "matching_chunk_bbox": bbox,
@@ -629,6 +739,7 @@ def _scan_one_entity_region(args: tuple[str, str]) -> dict[str, Any]:
     chunks = 0
     total_entities = 0
     errors = 0
+    sample_errors: list[str] = []
     entity_counts: collections.Counter[str] = collections.Counter()
     hotspots: list[tuple[int, int, int, str, str, list[tuple[str, int]]]] = []
 
@@ -637,8 +748,9 @@ def _scan_one_entity_region(args: tuple[str, str]) -> dict[str, Any]:
         try:
             data = decompress_chunk(ctype, raw)
             ids = extract_entities(data)
-        except Exception:
+        except Exception as exc:
             errors += 1
+            _record_sample_error(sample_errors, exc)
             continue
         if not ids:
             continue
@@ -656,6 +768,7 @@ def _scan_one_entity_region(args: tuple[str, str]) -> dict[str, Any]:
         "chunks": chunks,
         "total_entities": total_entities,
         "errors": errors,
+        "sample_errors": sample_errors,
         "entity_counts": entity_counts,
         "hotspots": hotspots[:15],
     }
@@ -663,25 +776,23 @@ def _scan_one_entity_region(args: tuple[str, str]) -> dict[str, Any]:
 
 def audit_entities(world: Path, top_n: int, workers: int) -> dict[str, Any]:
     """Scan all entities/*.mca files for entity density hotspots."""
-    tasks: list[tuple[str, str]] = []
-    dims_root = world / "dimensions"
-    if dims_root.is_dir():
-        for mca in sorted(dims_root.glob("*/*/entities/r.*.*.mca")):
-            rel = mca.relative_to(dims_root)
-            dim = f"{rel.parts[0]}/{rel.parts[1]}"
-            tasks.append((dim, str(mca)))
+    tasks = _discover_mca_files(world, "entities")
 
     chunks = 0
     total_entities = 0
     errors = 0
+    sample_errors: list[str] = []
     entity_counts: collections.Counter[str] = collections.Counter()
     hotspots: list[tuple[int, int, int, str, str, list[tuple[str, int]]]] = []
 
-    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as ex:
+    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1, workers)) as ex:
         for res in ex.map(_scan_one_entity_region, tasks):
             chunks += res["chunks"]
             total_entities += res["total_entities"]
             errors += res["errors"]
+            for se in res["sample_errors"]:
+                if se not in sample_errors and len(sample_errors) < 3:
+                    sample_errors.append(se)
             entity_counts.update(res["entity_counts"])
             hotspots.extend(res["hotspots"])
 
@@ -690,6 +801,7 @@ def audit_entities(world: Path, top_n: int, workers: int) -> dict[str, Any]:
         "entity_regions_scanned": len(tasks),
         "entity_chunks_scanned": chunks,
         "decode_errors": errors,
+        "sample_errors": sample_errors,
         "total_entities": total_entities,
         "unique_entity_types": len(entity_counts),
         "top_entity_types": [
@@ -752,7 +864,13 @@ def audit_distant_horizons(
             "shm_kb": round(shm.stat().st_size / 1024, 1) if shm.exists() else 0.0,
             "note": "opened with mode=ro&immutable=1 (ignores uncheckpointed -wal)",
         }
-        con = sqlite3.connect(f"file:{db}?mode=ro&immutable=1", uri=True)
+        uri = f"{db.resolve().as_uri()}?mode=ro&immutable=1"
+        try:
+            con = sqlite3.connect(uri, uri=True)
+        except sqlite3.Error as exc:
+            rec["error"] = f"{type(exc).__name__}: {exc}"
+            out.append(rec)
+            continue
         try:
             page_size = con.execute("PRAGMA page_size").fetchone()[0]
             page_count = con.execute("PRAGMA page_count").fetchone()[0]
@@ -804,22 +922,24 @@ def audit_distant_horizons(
                     ).fetchall()
                 }
 
-                # Scan ZSTD Mapping blobs for target prefixes
+                # Scan ZSTD Mapping blobs for target prefixes with bounded top-N heap
                 can_zstd = _stdlib_zstd is not None or _zstandard is not None
                 rec["zstd_available"] = can_zstd
                 if can_zstd:
-                    hit_sections: list[dict[str, Any]] = []
+                    hit_heap: list[tuple[int, int, int, int, dict[str, Any]]] = []
                     state_counts: collections.Counter[str] = collections.Counter()
                     detail_hits: collections.Counter[int] = collections.Counter()
                     decode_errs = 0
+                    sample_errs: list[str] = []
                     cur = con.execute(
                         "SELECT DetailLevel, PosX, PosZ, Mapping FROM FullData WHERE Mapping IS NOT NULL"
                     )
                     for dl, px, pz, mapping in cur:
                         try:
                             dec = decompress_zstd(mapping)
-                        except Exception:
+                        except Exception as exc:
                             decode_errs += 1
+                            _record_sample_error(sample_errs, exc)
                             continue
                         if any(pf in dec for pf in prefixes):
                             hits = _extract_dh_mapping_strings(dec, prefixes)
@@ -827,18 +947,25 @@ def audit_distant_horizons(
                             detail_hits[dl] += 1
                             for u in uniq:
                                 state_counts[u] += 1
-                            if len(hit_sections) < top_n or dl == 0:
-                                hit_sections.append(
-                                    {
-                                        "detail": dl,
-                                        "pos_x": px,
-                                        "pos_z": pz,
-                                        "unique_states": len(uniq),
-                                        "sample": uniq[:5],
-                                    }
-                                )
-                    hit_sections.sort(key=lambda s: (-s["unique_states"], s["detail"], s["pos_x"], s["pos_z"]))
+                            if top_n > 0:
+                                sec = {
+                                    "detail": dl,
+                                    "pos_x": px,
+                                    "pos_z": pz,
+                                    "unique_states": len(uniq),
+                                    "sample": uniq[:5],
+                                }
+                                entry_key = (len(uniq), -dl, -px, -pz, sec)
+                                if len(hit_heap) < top_n:
+                                    heapq.heappush(hit_heap, entry_key)
+                                elif entry_key[:4] > hit_heap[0][:4]:
+                                    heapq.heapreplace(hit_heap, entry_key)
+                    hit_sections = sorted(
+                        (item[4] for item in hit_heap),
+                        key=lambda s: (-s["unique_states"], s["detail"], s["pos_x"], s["pos_z"]),
+                    )
                     rec["mapping_decode_errors"] = decode_errs
+                    rec["sample_errors"] = sample_errs
                     rec["matching_sections_total"] = sum(detail_hits.values())
                     rec["matching_sections_by_detail"] = {
                         str(k): v for k, v in sorted(detail_hits.items())
@@ -847,7 +974,9 @@ def audit_distant_horizons(
                     rec["top_matching_states"] = [
                         {"state": s, "sections": c} for s, c in state_counts.most_common(top_n)
                     ]
-                    rec["top_matching_sections"] = hit_sections[:top_n]
+                    rec["top_matching_sections"] = hit_sections
+        except sqlite3.Error as exc:
+            rec["error"] = f"{type(exc).__name__}: {exc}"
         finally:
             con.close()
         out.append(rec)
@@ -860,7 +989,7 @@ def audit_distant_horizons(
 
 
 def print_report(report: dict[str, Any]) -> None:
-    print(f"=== OalgoCraft Server World Read-Only Forensic Audit ===")
+    print("=== OalgoCraft Server World Read-Only Forensic Audit ===")
     print(f"World: {report['world']}")
     print(f"Target prefixes: {', '.join(report['prefixes'])}")
     print(f"Elapsed: {report['elapsed_s']:.2f}s")
@@ -1001,6 +1130,9 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     prefixes_str = [p.strip() for p in args.block_prefix.split(",") if p.strip()]
+    if not prefixes_str:
+        parser.error("--block-prefix must contain at least one non-empty prefix")
+    args.workers = max(1, args.workers)
     prefixes = tuple(p.encode("utf-8") for p in prefixes_str)
 
     t0 = time.monotonic()

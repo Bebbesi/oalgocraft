@@ -15,17 +15,28 @@ import server_loader  # noqa: E402
 
 def _parse_int(flags, prefix):
     matches = [f for f in flags if f.startswith(prefix)]
-    assert len(matches) == 1, f"expected 1 {prefix}, got {matches}"
+    if len(matches) != 1:
+        raise AssertionError(f"expected 1 {prefix}, got {matches}")
     return int(matches[0][len(prefix):])
 
 
 def _find_java25():
-    candidates = [
-        r"C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe",
-        shutil.which("java"),
-    ]
+    candidates = []
+    java_home = os.environ.get("JAVA_HOME")
+    if java_home:
+        candidates.append(str(Path(java_home) / "bin" / ("java.exe" if os.name == "nt" else "java")))
+    adoptium_root = Path(r"C:\Program Files\Eclipse Adoptium")
+    if adoptium_root.is_dir():
+        candidates.extend(str(p) for p in sorted(adoptium_root.glob("jdk-25*/bin/java.exe"), reverse=True))
+    which_java = shutil.which("java")
+    if which_java:
+        candidates.append(which_java)
+    seen = set()
     for cand in candidates:
-        if cand and os.path.isfile(cand) and jvm_flags.java_major(cand) >= 25:
+        if not cand or cand in seen:
+            continue
+        seen.add(cand)
+        if os.path.isfile(cand) and jvm_flags.java_major(cand) >= 25:
             return cand
     return None
 
@@ -214,7 +225,15 @@ class JvmFlagsTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             for profile, xms, xmx in (("zgc", 8, 12), ("g1fixed", 10, 10)):
                 flags = [f for f in jvm_flags.server_args(profile, xms, xmx, major=25) if not f.startswith("-Xlog:")]
-                proc = subprocess.run([java, *flags, "-version"], cwd=tmp, capture_output=True, text=True, timeout=30)
+                proc = subprocess.run(
+                    [java, *flags, "-version"],
+                    cwd=tmp,
+                    capture_output=True,
+                    text=True,
+                    encoding="utf-8",
+                    errors="replace",
+                    timeout=30,
+                )
                 combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
                 self.assertEqual(proc.returncode, 0, f"{profile} failed: {combined}")
                 self.assertNotIn("warning", combined.lower(), f"{profile} emitted warning: {combined}")
