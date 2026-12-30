@@ -1,0 +1,13 @@
+{
+  "id": "port-26-ponder-inside-out",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Draw Create's models in menus the right way round and fully lit",
+  "description": "Ponder scenes showed the inside of every block at 40% light. ShadeSeparatingSuperByteBuffer reverses mirrored quads (patch_swarm_v21_create_schematics_ponder_26_4.py). Menus mirror every model and their projection mirrors it back, so there this was wrong, and it became visible when patch_mega_create_26_4.py turned back-face culling on.",
+  "depends_on": [],
+  "touches": [
+    "port/mods-src/oalgocraft-client/**"
+  ],
+  "notes": "Fixed in oalgocraft-client with mixins, so no jar has to be patched again. Tested in game with the mechanical press scene, without shaders."
+}

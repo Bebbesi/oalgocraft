@@ -70,6 +70,10 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
             "com.oalgocraft.client.mixin.SableCreateAABBOutlineMixin";
     private static final String SABLE_CREATE_BLOCK_CLUSTER_OUTLINE_MIXIN =
             "com.oalgocraft.client.mixin.SableCreateBlockClusterOutlineMixin";
+    private static final Set<String> CREATE_GUI_MODEL_MIXINS = Set.of(
+            "com.oalgocraft.client.mixin.CatnipGuiWindingMixin",
+            "com.oalgocraft.client.mixin.CreateGuiNormalMixin",
+            "com.oalgocraft.client.mixin.PonderSceneRendererMixin");
     private static final Set<String> SABLE_LIGHTING_MIXINS = Set.of(
             "com.oalgocraft.client.mixin.SableClientSubLevelLightingMixin",
             "com.oalgocraft.client.mixin.SablePlotSectionSnapshotLightingMixin");
@@ -142,6 +146,7 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 || POTATO_VEIL_BLOOM_MIXIN.equals(mixinClassName)
                 || VULKAN_COMMAND_ENCODER_MIXIN.equals(mixinClassName)
                 || CATNIP_GUI_FLUID_MIXIN.equals(mixinClassName)
+                || CREATE_GUI_MODEL_MIXINS.contains(mixinClassName)
                 || SABLE_LIGHTING_MIXINS.contains(mixinClassName)
                 || TOOLTIP_MIXINS.contains(mixinClassName)
                 || CREATE_ENGINEER_MODEL_MIXINS.contains(mixinClassName)) {
