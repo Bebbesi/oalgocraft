@@ -41,11 +41,13 @@ OUT = ROOT / "config" / "almostunified" / "unification"
 METALS = ["aluminum", "bismuth", "boron", "bronze", "cast_iron", "chromium", "cobalt", "constantan", "copper", "draconium",
           "electrum", "gold", "invar", "iridium", "iron", "knightmetal", "lead", "lithium", "magnesium", "netherite",
           "nickel", "osmium", "palladium", "platinum", "plutonium", "silicon", "silver", "stainless_steel", "steel", "thorium",
-          "tin", "titanium", "tungsten", "uranium", "zinc", "brass", "signalum", "lumium", "enderium", "desh",
-          "ostrum", "calorite"]
+          "tin", "titanium", "tungsten", "uranium", "zinc", "brass", "desh", "ostrum", "calorite"]
 METAL_FORMS = ["c:ingots/{material}", "c:nuggets/{material}", "c:raw_materials/{material}",
                "c:storage_blocks/{material}", "c:storage_blocks/raw_{material}", "c:dusts/{material}",
-               "c:plates/{material}", "c:rods/{material}", "c:gears/{material}"]
+               "c:plates/{material}", "c:rods/{material}"]
+# Only iron has multiple gear items in the pack; avoid expanding 41 empty/single c:gears/{metal} lookups.
+METAL_EXTRA_TAGS = ["c:gears/iron"]
+METAL_TAGS = frozenset(f.replace("{material}", m) for f in METAL_FORMS for m in METALS) | frozenset(METAL_EXTRA_TAGS)
 # Minerals: only their dusts (the gems, crystals and blocks themselves stay as they are).
 MINERALS = ["coal", "charcoal", "diamond", "emerald", "lapis", "quartz", "obsidian", "sulfur", "saltpeter", "salt",
             "fluorite", "amethyst"]
@@ -57,8 +59,6 @@ MINERAL_EXTRA_TAGS = ["c:storage_blocks/charcoal", "c:storage_blocks/saltpeter"]
 # Items that carry a unified tag but are a different thing: never a target, never replaced.
 IGNORED_ITEMS = [
     "spelunkery:raw_magnetite", "spelunkery:raw_magnetite_block",   # magnetite, tagged as raw iron
-    "createbigcannons:steel_scrap", "createbigcannons:bronze_scrap",  # Big Cannons scrap, tagged as nuggets
-    "tfmg:rebar",                                                     # TFMG concrete reinforcement, tagged as steel rod
     "magistuarmory:steel_plate",                                      # Epic Knights armour part, tagged as steel plate
     "oritech:biosteel_ingot",                                         # Oritech biosteel, its own material
     "cluttered:chiseled_gold_block",                                  # decorative block, tagged as gold storage
@@ -66,6 +66,8 @@ IGNORED_ITEMS = [
     "nuclearcraftneohaul:fertile_isotope_plutonium_block",            # NC fertile isotope block, not plain plutonium storage
     "nuclearcraftneohaul:fertile_isotope_neptunium_block",            # NC fertile isotope block, not plain neptunium storage
 ]
+IGNORED_ITEMS_SET = frozenset(IGNORED_ITEMS)
+ITEM_ID_RE = re.compile(r"['\"]([a-z0-9_.-]+:[a-z0-9_/.-]+)['\"]")
 
 # Recipe types Almost Unified must leave alone. Create Metallurgy's casting recipes only accept a tag as their result;
 # unified, all 51 of them failed to load ("No key tag"), so they keep their tag results.
@@ -78,7 +80,8 @@ MOD_ORDER = ["minecraft", "create", "bronze", "mekanism", "immersiveengineering"
              "immersivetechnology", "immersiveposts", "createaddition", "tconstruct", "iceandfire", "twilightforest",
              "oritech", "createnuclear", "bigreactors", "nuclearcraftneohaul", "ad_astra", "enderio",
              "industrialforegoing", "celestech", "draconicevolution", "moremekanismprocessing", "eidolon_repraised", "occultism", "magistuarmory",
-             "primity", "spelunkery", "expandeddelight", "creatingspace", "createatomic"]
+             "primity", "spelunkery", "expandeddelight", "creatingspace", "createatomic", "quark"]
+MOD_RANK = {m: i for i, m in enumerate(MOD_ORDER)}
 
 CANONICAL_MOD_OVERRIDES = {
     "c:dusts/aluminum": "immersiveengineering",
@@ -265,8 +268,7 @@ def preferred_items() -> set[str]:
     for f in files:
         if Path(f).name in ("unify_recipes.js", "unify_loot.js"):
             continue
-        ids.update(re.findall(r"['\"]([a-z0-9_.-]+:[a-z0-9_/.-]+)['\"]", Path(f).read_text(encoding="utf-8",
-                                                                                          errors="replace")))
+        ids.update(ITEM_ID_RE.findall(Path(f).read_text(encoding="utf-8", errors="replace")))
     return ids
 
 
@@ -277,11 +279,11 @@ def unify_tags(tags) -> dict[str, list[str]]:
         for form in forms:
             for mat in materials:
                 t = form.replace("{material}", mat)
-                members = [i for i in tags.get(t, []) if i not in IGNORED_ITEMS and i.split(":", 1)[0] not in REMOVED_MODS]
+                members = [i for i in tags.get(t, []) if i not in IGNORED_ITEMS_SET and i.split(":", 1)[0] not in REMOVED_MODS]
                 if len(members) > 1:
                     wanted[t] = members
-    for t in MINERAL_EXTRA_TAGS:
-        members = [i for i in tags.get(t, []) if i not in IGNORED_ITEMS and i.split(":", 1)[0] not in REMOVED_MODS]
+    for t in (*METAL_EXTRA_TAGS, *MINERAL_EXTRA_TAGS):
+        members = [i for i in tags.get(t, []) if i not in IGNORED_ITEMS_SET and i.split(":", 1)[0] not in REMOVED_MODS]
         if len(members) > 1:
             wanted[t] = members
     return wanted
@@ -289,11 +291,12 @@ def unify_tags(tags) -> dict[str, list[str]]:
 
 def mod_rank(item: str) -> int:
     ns = item.split(":", 1)[0]
-    return MOD_ORDER.index(ns) if ns in MOD_ORDER else len(MOD_ORDER)
+    return MOD_RANK.get(ns, len(MOD_ORDER))
 
 
-def pick_targets(ages, tags):
-    pref = preferred_items()
+def pick_targets(ages, tags, pref: set[str] | None = None):
+    if pref is None:
+        pref = preferred_items()
     out = {}
     for t, members in sorted(unify_tags(tags).items()):
         low = min(ages.get(i, 16) for i in members)
@@ -309,7 +312,7 @@ def check(ages, targets) -> list[str]:
     for t, (target, members, low) in targets.items():
         if ages.get(target, 16) != min(ages.get(i, 16) for i in members):
             bad.append(f"{t}: target {target} Age {ages.get(target)} but the tag's lowest Age is {low}")
-        if target in IGNORED_ITEMS:
+        if target in IGNORED_ITEMS_SET:
             bad.append(f"{t}: target {target} is ignored")
     return bad
 
@@ -321,8 +324,7 @@ def split_overrides(targets) -> dict[str, dict[str, str]]:
         ns = target.split(":", 1)[0]
         if sum(1 for m in members if m.split(":", 1)[0] == ns) != 1:
             raise SystemExit(f"{t}: {ns} has several items in the tag; a mod-id override can't pick {target}")
-        kind = "metal" if any(re.fullmatch(f.replace("{material}", "(" + "|".join(METALS) + ")"), t)
-                              for f in METAL_FORMS) else "mineral"
+        kind = "metal" if t in METAL_TAGS else "mineral"
         over[kind][t] = ns
     return {k: dict(sorted(v.items())) for k, v in over.items()}
 
@@ -368,21 +370,23 @@ def main():
 
 def write_json(path: Path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    with path.open("w", encoding="utf-8", newline="\n") as fh:
+        fh.write(json.dumps(data, indent=2) + "\n")
 
 
 def unification_file(forms, placeholder, overrides, namespaces, extra_tags=()):
     return {
         "mod_priorities": [m for m in MOD_ORDER if m in namespaces and m not in REMOVED_MODS],
         "priority_overrides": dict(sorted(overrides.items())),
-        "stone_variants": ["stone", "andesite", "deepslate", "diorite", "granite", "netherrack", "end_stone"],
+        "stone_variants": [],
         "tags": [f.replace("{material}", "{" + placeholder + "}") for f in forms] + list(extra_tags),
         "ignored_tags": [],
         "ignored_items": IGNORED_ITEMS,
         "ignored_recipe_types": IGNORED_RECIPE_TYPES,
         "ignored_recipe_ids": [],
         "recipe_viewer_hiding": True,
-        "loot_unification": True,
+        # Disabled because RecipeManagerMixin is omitted on MC 26.4; kubejs/server_scripts/unify_loot.js owns loot.
+        "loot_unification": False,
         "ignored_loot_tables": [],
     }
 
@@ -392,7 +396,8 @@ def write_config(targets, namespaces):
     priority_overrides takes a mod id per tag, so a target mod must have exactly one item in that tag."""
     over = split_overrides(targets)
     write_json(OUT.parent / "placeholders.json", {"metal": METALS, "mineral": MINERALS})
-    write_json(OUT / "materials.json", unification_file(METAL_FORMS, "metal", over["metal"], namespaces))
+    write_json(OUT / "materials.json", unification_file(METAL_FORMS, "metal", over["metal"], namespaces,
+                                                        extra_tags=METAL_EXTRA_TAGS))
     write_json(OUT / "minerals.json", unification_file(MINERAL_FORMS, "mineral", over["mineral"], namespaces,
                                                        extra_tags=MINERAL_EXTRA_TAGS))
 
