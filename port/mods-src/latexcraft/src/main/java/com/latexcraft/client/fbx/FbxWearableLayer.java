@@ -244,6 +244,44 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
         return FbxWearableManager.getInstance().isAssetReady(slot);
     }
 
+    /**
+     * Returns {@code true} when {@code LatexArmorLayer} should suppress vanilla boxy armor overlays
+     * for {@code slot} on an active {@code fbxskins} avatar — covering ready assets, in-flight
+     * async bakes (preventing a 1-frame boxy flash), and slots explicitly hidden via
+     * {@link TuningHook#isSlotVisible(FbxWearableSlot)}, while still degrading to vanilla fallback
+     * if the FBX resource is genuinely missing.
+     */
+    public static boolean isSlotSuppressedOnFbxAvatar(boolean hasFbxAvatar, @Nullable FbxWearableSlot slot) {
+        if (!hasFbxAvatar || slot == null) {
+            return false;
+        }
+        TuningHook hook = tuningHook;
+        if (hook != null && !hook.isSlotVisible(slot)) {
+            return true;
+        }
+        return !FbxWearableManager.getInstance().isAssetMissing(slot);
+    }
+
+    /**
+     * Scales a Callie-calibrated collar front D-ring offset proportionally to {@code avatarRig}'s
+     * {@code HIPS -> HEAD} span (clamped to {@code [0.25, 4.0]}) so fallback leash anchors stay
+     * centered on the neck across petite, standard, and tall custom avatars.
+     */
+    public static Vector3f scaleCollarOffsetForRig(
+            @Nullable FbxRetargeter.RigDescriptor avatarRig,
+            Vector3f offsetInOut
+    ) {
+        if (avatarRig == null || offsetInOut == null) {
+            return offsetInOut;
+        }
+        float hipsToHead = avatarRig.segmentLength(FbxRetargeter.BoneRole.HIPS, FbxRetargeter.BoneRole.HEAD);
+        if (Float.isFinite(hipsToHead) && hipsToHead > 1.0e-3f) {
+            float ratio = Math.max(0.25f, Math.min(4.0f, hipsToHead / CALLIE_REF_HIPS_TO_HEAD));
+            offsetInOut.mul(ratio);
+        }
+        return offsetInOut;
+    }
+
     @Override
     public void submit(
             PoseStack poseStack,
@@ -327,11 +365,13 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
 
                 // Capture live 3D collar front D-ring directly from the retargeted collar mesh
                 // (REINFORCED_COLLAR takes priority if both collar variants are somehow worn at once)
+                boolean updatedCollarAnchor = false;
                 if (slot.isCollarSlot() && !guiPaperdoll && !shadowPass) {
                     if (slot == FbxWearableSlot.REINFORCED_COLLAR || collarDRingModelPos == null) {
                         Vector3f computed = computeCollarDRingFromAsset(slot, asset, retargeted, playerPose);
                         if (computed != null) {
                             collarDRingModelPos = computed;
+                            updatedCollarAnchor = true;
                         }
                     }
                 }
@@ -353,6 +393,14 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
                         }
                         if (hasScale) {
                             poseStack.scale(pieceScale, pieceScale, pieceScale);
+                        }
+                        if (updatedCollarAnchor && collarDRingModelPos != null) {
+                            if (hasScale) {
+                                collarDRingModelPos.mul(pieceScale);
+                            }
+                            if (hasOffset) {
+                                collarDRingModelPos.add(tmpLocal);
+                            }
                         }
                     }
                 }
@@ -536,7 +584,13 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
             FbxWearableSlot collarSlot = reinforcedCollarEquipped
                     ? FbxWearableSlot.REINFORCED_COLLAR
                     : FbxWearableSlot.COLLAR;
+            boolean hasExplicitOverride = (collarSlot == FbxWearableSlot.REINFORCED_COLLAR
+                    ? reinforcedCollarDRingOffsetOverride
+                    : collarDRingOffsetOverride) != null;
             getCollarDRingOffset(collarSlot, tmpCollarRest);
+            if (!hasExplicitOverride) {
+                scaleCollarOffsetForRig(playerPose.avatarRig(), tmpCollarRest);
+            }
             float ox = tmpCollarRest.x;
             float oy = tmpCollarRest.y;
             float oz = tmpCollarRest.z;

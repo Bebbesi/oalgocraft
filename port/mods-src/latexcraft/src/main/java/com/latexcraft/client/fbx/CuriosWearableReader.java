@@ -33,10 +33,13 @@ final class CuriosWearableReader {
         }
         FbxWearableRenderData data = existing;
         for (ICurioStacksHandler slotHandler : handler.getCurios().values()) {
-            if (!slotHandler.isVisible()) {
+            if (slotHandler == null || !slotHandler.isVisible()) {
                 continue;
             }
             IDynamicStackHandler stacks = slotHandler.getStacks();
+            if (stacks == null) {
+                continue;
+            }
             int slots = stacks.getSlots();
             for (int i = 0; i < slots; i++) {
                 ItemStack stack = stacks.getStackInSlot(i);
@@ -54,7 +57,13 @@ final class CuriosWearableReader {
             return ItemStack.EMPTY;
         }
         for (ICurioStacksHandler slotHandler : handler.getCurios().values()) {
+            if (slotHandler == null) {
+                continue;
+            }
             IDynamicStackHandler stacks = slotHandler.getStacks();
+            if (stacks == null) {
+                continue;
+            }
             int slots = stacks.getSlots();
             for (int i = 0; i < slots; i++) {
                 ItemStack stack = stacks.getStackInSlot(i);
