@@ -1,0 +1,11 @@
+{
+  "id": "port-26-time-wand-entity",
+  "block": "port-26",
+  "priority": 3,
+  "status": "done",
+  "title": "Remove a Time Wand entity without a block safely",
+  "description": "A Time Wand entity of Just Dire Things without a block position, from /summon or damaged data, was removed but still used its position in the same tick, which threw a NullPointerException on the server thread. patch_jdt_time_wand_null_pos_26_4.py stops after the removal.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched JustDireThings-Suite-26.4.jar still has to be published."
+}
