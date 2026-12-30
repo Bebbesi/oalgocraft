@@ -10,6 +10,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Lightweight server-ticking BlockEntity for {@link LeviathanAltarBlock} that automatically awakens
@@ -21,6 +22,7 @@ public class LeviathanAltarBlockEntity extends BlockEntity {
     private static final String KEY_LAST_SUMMON_TICK = "LastSummonTick";
     private int tickCounter = 0;
     private long lastSummonGameTime = -1L;
+    private @Nullable AABB cachedTriggerBox = null;
 
     public LeviathanAltarBlockEntity(BlockPos pos, BlockState state) {
         super(ModPrisonBlocksV2.LEVIATHAN_ALTAR_BE.get(), pos, state);
@@ -72,15 +74,24 @@ public class LeviathanAltarBlockEntity extends BlockEntity {
             return;
         }
 
-        AABB triggerBox = new AABB(pos).inflate(LeviathanAltarBlock.AUTO_SUMMON_TRIGGER_RADIUS);
-        List<ServerPlayer> players = serverLevel.getEntitiesOfClass(
-                ServerPlayer.class,
-                triggerBox,
-                p -> p.isAlive() && !p.isSpectator() && !p.isCreative()
-        );
-        if (players.isEmpty()) {
+        AABB triggerBox = blockEntity.cachedTriggerBox;
+        if (triggerBox == null) {
+            triggerBox = new AABB(pos).inflate(LeviathanAltarBlock.AUTO_SUMMON_TRIGGER_RADIUS);
+            blockEntity.cachedTriggerBox = triggerBox;
+        }
+        List<ServerPlayer> players = serverLevel.players();
+        ServerPlayer triggeredPlayer = null;
+        for (int i = 0; i < players.size(); i++) {
+            ServerPlayer p = players.get(i);
+            if (p.isAlive() && !p.isSpectator() && !p.isCreative()
+                    && triggerBox.intersects(p.getBoundingBox())) {
+                triggeredPlayer = p;
+                break;
+            }
+        }
+        if (triggeredPlayer == null) {
             return;
         }
-        LeviathanAltarBlock.awakenLeviathan(serverLevel, pos, state, players.getFirst());
+        LeviathanAltarBlock.awakenLeviathan(serverLevel, pos, state, triggeredPlayer);
     }
 }

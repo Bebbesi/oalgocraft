@@ -115,7 +115,8 @@ public final class LatexV2ClientFx {
         double camZ = cameraEntity.getZ();
 
         for (Entity entity : level.entitiesForRendering()) {
-            if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isInvisible()) {
+            if (!(entity instanceof LivingEntity living) || !living.isAlive() || living.isInvisible()
+                    || living.getActiveEffectsMap().isEmpty()) {
                 continue;
             }
             if (living.distanceToSqr(camX, camY, camZ) > AMBIENT_DRIP_RANGE_SQ) {

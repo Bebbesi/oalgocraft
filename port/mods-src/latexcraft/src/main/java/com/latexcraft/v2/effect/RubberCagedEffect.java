@@ -57,11 +57,11 @@ public class RubberCagedEffect extends MobEffect {
             return false;
         }
         Vec3 currentVel = entity.getDeltaMovement();
-        EffectMathV2.Vec3d locked = EffectMathV2.computeCagedVelocity(currentVel.y);
         if (Math.abs(currentVel.x) > 1.0e-4
                 || Math.abs(currentVel.z) > 1.0e-4
                 || currentVel.y > 1.0e-4) {
-            entity.setDeltaMovement(locked.x(), locked.y(), locked.z());
+            double lockedY = Double.isFinite(currentVel.y) ? Math.min(0.0, currentVel.y) : 0.0;
+            entity.setDeltaMovement(0.0, lockedY, 0.0);
             entity.needsSync = true;
         }
         if (entity.isSprinting()) {

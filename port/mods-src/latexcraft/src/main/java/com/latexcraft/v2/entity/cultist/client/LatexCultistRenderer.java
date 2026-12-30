@@ -36,10 +36,11 @@ public class LatexCultistRenderer
                 new LatexCultistModel<>(context.bakeLayer(LatexCultistModel.LAYER_LOCATION)),
                 0.52F);
         this.addLayer(new ItemInHandLayer<>(this));
+        final RenderType emissiveRenderType = RenderTypes.eyes(EMISSIVE_TEXTURE);
         this.addLayer(new EyesLayer<>(this) {
             @Override
             public RenderType renderType() {
-                return RenderTypes.eyes(EMISSIVE_TEXTURE);
+                return emissiveRenderType;
             }
         });
     }

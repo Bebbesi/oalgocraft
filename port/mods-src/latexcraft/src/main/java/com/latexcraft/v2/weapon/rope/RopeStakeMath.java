@@ -40,7 +40,11 @@ public final class RopeStakeMath {
 
     /** Maximum distance target can stray before elastic cord snaps or pulls back hard. */
     public static final double MAX_TETHER_BREAK_DISTANCE = 9.5;
+    public static final double MAX_TETHER_BREAK_DISTANCE_SQ = MAX_TETHER_BREAK_DISTANCE * MAX_TETHER_BREAK_DISTANCE;
     public static final double PIN_PULL_RADIUS = 1.35;
+
+    /** Alternating chest / waist / upper torso / lower torso / shoulder attachment height fractions. */
+    private static final double[] TARGET_ATTACH_HEIGHT_BANDS = {0.66, 0.48, 0.74, 0.36, 0.58, 0.42};
 
     /** Default vertical ground scan bounds when planting stakes onto uneven terrain. */
     public static final int DEFAULT_GROUND_SCAN_UP = 2;
@@ -155,9 +159,7 @@ public final class RopeStakeMath {
     public static double resolveTargetAttachHeightFraction(int stakeIndex, int totalStakes) {
         int count = Math.max(1, totalStakes);
         int idx = Math.floorMod(stakeIndex, count);
-        // Alternating chest / waist / upper torso / lower torso / shoulder heights
-        double[] bands = {0.66, 0.48, 0.74, 0.36, 0.58, 0.42};
-        return bands[idx % bands.length];
+        return TARGET_ATTACH_HEIGHT_BANDS[idx % TARGET_ATTACH_HEIGHT_BANDS.length];
     }
 
     /**
@@ -170,6 +172,22 @@ public final class RopeStakeMath {
             double bbWidth,
             double bbHeight
     ) {
+        double[] out = new double[3];
+        computeTargetAttachOffsetInto(stakeIndex, totalStakes, bbWidth, bbHeight, out);
+        return out;
+    }
+
+    /**
+     * Zero-allocation variant of {@link #computeTargetAttachOffset(int, int, double, double)}
+     * writing {@code [dx, dy, dz]} directly into caller-provided {@code out} (length &gt;= 3).
+     */
+    public static void computeTargetAttachOffsetInto(
+            int stakeIndex,
+            int totalStakes,
+            double bbWidth,
+            double bbHeight,
+            double[] out
+    ) {
         double safeW = (Double.isFinite(bbWidth) && bbWidth > 0.1) ? bbWidth : 0.6;
         double safeH = (Double.isFinite(bbHeight) && bbHeight > 0.2) ? bbHeight : 1.8;
         int count = Math.max(1, totalStakes);
@@ -177,10 +195,9 @@ public final class RopeStakeMath {
 
         double angle = (Math.PI * 2.0 * idx) / count;
         double radial = safeW * 0.34;
-        double dx = Math.cos(angle) * radial;
-        double dz = Math.sin(angle) * radial;
-        double dy = safeH * resolveTargetAttachHeightFraction(idx, count);
-        return new double[]{dx, dy, dz};
+        out[0] = Math.cos(angle) * radial;
+        out[1] = safeH * resolveTargetAttachHeightFraction(idx, count);
+        out[2] = Math.sin(angle) * radial;
     }
 
     /**
@@ -246,18 +263,43 @@ public final class RopeStakeMath {
             double anchorZ,
             double pinRadius
     ) {
+        double[] out = new double[3];
+        computePinPullVectorInto(targetX, targetY, targetZ, anchorX, anchorY, anchorZ, pinRadius, out);
+        return out;
+    }
+
+    /**
+     * Zero-allocation variant of {@link #computePinPullVector} writing {@code [vx, vy, vz]} into
+     * {@code out} (length &gt;= 3) and returning {@code true} iff a non-zero inward pull applies.
+     */
+    public static boolean computePinPullVectorInto(
+            double targetX,
+            double targetY,
+            double targetZ,
+            double anchorX,
+            double anchorY,
+            double anchorZ,
+            double pinRadius,
+            double[] out
+    ) {
         double dx = anchorX - targetX;
         double dy = anchorY - targetY;
         double dz = anchorZ - targetZ;
         double horizDist = Math.hypot(dx, dz);
         double safePin = (Double.isFinite(pinRadius) && pinRadius >= 0.0) ? pinRadius : PIN_PULL_RADIUS;
         if (!Double.isFinite(horizDist) || horizDist <= safePin || horizDist < 1.0e-5) {
-            return new double[]{0.0, 0.0, 0.0};
+            out[0] = 0.0;
+            out[1] = 0.0;
+            out[2] = 0.0;
+            return false;
         }
         double excess = horizDist - safePin;
         double strength = Math.min(0.42, 0.10 + excess * 0.14);
         double inv = 1.0 / horizDist;
         double vy = Math.max(-0.12, Math.min(0.18, dy * 0.08));
-        return new double[]{dx * inv * strength, vy, dz * inv * strength};
+        out[0] = dx * inv * strength;
+        out[1] = vy;
+        out[2] = dz * inv * strength;
+        return out[0] != 0.0 || out[1] != 0.0 || out[2] != 0.0;
     }
 }

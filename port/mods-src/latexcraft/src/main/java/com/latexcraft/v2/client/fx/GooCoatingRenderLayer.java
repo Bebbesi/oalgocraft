@@ -102,7 +102,7 @@ public final class GooCoatingRenderLayer<
     }
 
     private static void extractCoatingState(LivingEntity entity, LivingEntityRenderState state) {
-        if (entity == null || state == null) {
+        if (entity == null || state == null || entity.getActiveEffectsMap().isEmpty()) {
             return;
         }
         MobEffectInstance blackInst = entity.getEffect(ModEffectsV2.GOO_COATED_BLACK);

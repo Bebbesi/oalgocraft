@@ -45,6 +45,9 @@ public final class VulcanizerBlock extends BaseEntityBlock {
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     public static final BooleanProperty LIT = BlockStateProperties.LIT;
 
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ANIMATE_ABOVE_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
     public VulcanizerBlock(BlockBehaviour.Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any()
@@ -225,7 +228,8 @@ public final class VulcanizerBlock extends BaseEntityBlock {
 
         // Soft rising pressurized curing steam puff (top pressure hatch when clear, else upper front vent)
         if (random.nextDouble() < 0.45) {
-            if (level.isEmptyBlock(pos.above())) {
+            BlockPos.MutableBlockPos above = ANIMATE_ABOVE_CURSOR.get().set(pos.getX(), pos.getY() + 1, pos.getZ());
+            if (level.isEmptyBlock(above)) {
                 double hatchDx = stepX * 0.18 + (random.nextDouble() - 0.5) * 0.22;
                 double hatchDz = stepZ * 0.18 + (random.nextDouble() - 0.5) * 0.22;
                 level.addParticle(

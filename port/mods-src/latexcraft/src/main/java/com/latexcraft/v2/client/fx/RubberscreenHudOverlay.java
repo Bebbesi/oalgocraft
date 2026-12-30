@@ -26,6 +26,18 @@ public final class RubberscreenHudOverlay implements HudLayer {
     public static final Identifier LAYER_ID = ModIdsV2.id("rubberscreen_hud_overlay");
     public static final RubberscreenHudOverlay INSTANCE = new RubberscreenHudOverlay();
 
+    // Render-thread intra-tick cache (avoids allocating CoatingFxState on every 120-240 FPS frame)
+    private int lastEntityId = Integer.MIN_VALUE;
+    private int lastTickCount = Integer.MIN_VALUE;
+    private boolean lastBlack;
+    private int lastBlackTicks;
+    private boolean lastWhite;
+    private int lastWhiteTicks;
+    private boolean lastScreen;
+    private int lastScreenTicks;
+    private boolean lastCaged;
+    private CoatingFxState cachedFx = CoatingFxState.NONE;
+
     private RubberscreenHudOverlay() {}
 
     /** Mod-bus hook for {@link RegisterHudLayersEvent}. */
@@ -51,29 +63,56 @@ public final class RubberscreenHudOverlay implements HudLayer {
         }
 
         Player player = mc.player;
-        boolean black = ModEffectsV2.hasBlackGooCoating(player);
-        boolean white = ModEffectsV2.hasWhiteGooCoating(player);
-        boolean screen = ModEffectsV2.hasRubberscreen(player);
+        if (player.getActiveEffectsMap().isEmpty()) {
+            return;
+        }
+        MobEffectInstance blackInst = player.getEffect(ModEffectsV2.GOO_COATED_BLACK);
+        MobEffectInstance whiteInst = player.getEffect(ModEffectsV2.GOO_COATED_WHITE);
+        MobEffectInstance screenInst = player.getEffect(ModEffectsV2.RUBBERSCREEN);
+        boolean black = blackInst != null;
+        boolean white = whiteInst != null;
+        boolean screen = screenInst != null;
         boolean caged = ModEffectsV2.isRubberCaged(player);
         if (!black && !white && !screen && !caged) {
             return;
         }
 
-        MobEffectInstance blackInst = black ? player.getEffect(ModEffectsV2.GOO_COATED_BLACK) : null;
-        MobEffectInstance whiteInst = white ? player.getEffect(ModEffectsV2.GOO_COATED_WHITE) : null;
-        MobEffectInstance screenInst = screen ? player.getEffect(ModEffectsV2.RUBBERSCREEN) : null;
+        int blackTicks = black ? blackInst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
+        int whiteTicks = white ? whiteInst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
+        int screenTicks = screen ? screenInst.getDuration() : LatexV2Contracts.RUBBERSCREEN_DURATION_TICKS;
+        int tickCount = player.tickCount;
+        float timeSeconds = tickCount / (float) LatexV2Contracts.TICKS_PER_SECOND;
 
-        int blackTicks = blackInst != null ? blackInst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
-        int whiteTicks = whiteInst != null ? whiteInst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
-        int screenTicks = screenInst != null ? screenInst.getDuration() : LatexV2Contracts.RUBBERSCREEN_DURATION_TICKS;
-        float timeSeconds = player.tickCount / (float) LatexV2Contracts.TICKS_PER_SECOND;
-
-        CoatingFxState fx = CoatingFxState.resolve(
-                black, blackTicks,
-                white, whiteTicks,
-                screen, screenTicks,
-                caged,
-                timeSeconds);
+        int entityId = player.getId();
+        CoatingFxState fx;
+        if (entityId == lastEntityId
+                && tickCount == lastTickCount
+                && black == lastBlack
+                && blackTicks == lastBlackTicks
+                && white == lastWhite
+                && whiteTicks == lastWhiteTicks
+                && screen == lastScreen
+                && screenTicks == lastScreenTicks
+                && caged == lastCaged) {
+            fx = cachedFx;
+        } else {
+            fx = CoatingFxState.resolve(
+                    black, blackTicks,
+                    white, whiteTicks,
+                    screen, screenTicks,
+                    caged,
+                    timeSeconds);
+            lastEntityId = entityId;
+            lastTickCount = tickCount;
+            lastBlack = black;
+            lastBlackTicks = blackTicks;
+            lastWhite = white;
+            lastWhiteTicks = whiteTicks;
+            lastScreen = screen;
+            lastScreenTicks = screenTicks;
+            lastCaged = caged;
+            cachedFx = fx;
+        }
         if (!fx.hasHudOverlay()) {
             return;
         }

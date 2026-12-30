@@ -64,6 +64,7 @@ public class RubberStakeEntity extends Entity {
     private double anchorZ;
     private boolean hasAnchor;
     private boolean snapped;
+    private final double[] scratchPull = new double[3];
 
     public RubberStakeEntity(EntityType<? extends RubberStakeEntity> entityType, Level level) {
         super(entityType, level);
@@ -234,23 +235,26 @@ public class RubberStakeEntity extends Entity {
             return;
         }
 
-        // If target somehow teleported/escaped far beyond tether break distance, snap cleanly
-        double distFromStake = target.position().distanceTo(this.position());
-        if (distFromStake > RopeStakeMath.MAX_TETHER_BREAK_DISTANCE) {
+        // If target somehow teleported/escaped far beyond tether break distance, snap cleanly (zero sqrt)
+        if (target.distanceToSqr(this) > RopeStakeMath.MAX_TETHER_BREAK_DISTANCE_SQ) {
             snapAndDiscard(serverLevel, false);
             return;
         }
 
-        // Lead stake (index 0) reinforces elastic pin-pull & periodic tension ticks once per ring
+        // Lead stake (index 0) reinforces elastic pin-pull & periodic tension ticks once per ring (zero alloc)
         if (getStakeIndex() == 0 && this.hasAnchor) {
-            double[] pull = RopeStakeMath.computePinPullVector(
+            if (RopeStakeMath.computePinPullVectorInto(
                     target.getX(), target.getY(), target.getZ(),
                     this.anchorX, this.anchorY, this.anchorZ,
-                    RopeStakeMath.PIN_PULL_RADIUS
-            );
-            if (pull[0] != 0.0 || pull[1] != 0.0 || pull[2] != 0.0) {
+                    RopeStakeMath.PIN_PULL_RADIUS,
+                    this.scratchPull
+            )) {
                 Vec3 vel = target.getDeltaMovement();
-                target.setDeltaMovement(vel.x * 0.55 + pull[0], vel.y * 0.75 + pull[1], vel.z * 0.55 + pull[2]);
+                target.setDeltaMovement(
+                        vel.x * 0.55 + this.scratchPull[0],
+                        vel.y * 0.75 + this.scratchPull[1],
+                        vel.z * 0.55 + this.scratchPull[2]
+                );
                 target.needsSync = true;
             }
         }
