@@ -90,6 +90,7 @@
     "ResourceTextureOldPathMixin",
     "ServerChunkCacheFastMixin",
     "ServerChunkCacheMixin",
+    "ServerGamePacketListenerPlayerSpeedMixin",
     "ServerGamePacketListenerSupportLogMixin",
     "ServerGamePacketListenerVehicleSpeedMixin",
     "ServerLevelDifficultyDeadlockMixin",
