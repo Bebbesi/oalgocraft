@@ -1,0 +1,35 @@
+{
+  "parent": "latexcraft:v3/slay_chrome_architect_warden",
+  "display": {
+    "icon": {
+      "id": "latexcraft:architect_arc_lance"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.forge_arc_lance.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.forge_arc_lance.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_architect_arc_lance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:architect_arc_lance"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_architect_arc_lance"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "parent": "latexcraft:v3/slay_cavern_brood_mother",
+  "display": {
+    "icon": {
+      "id": "latexcraft:broodmother_crystal_fang"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.forge_crystal_fang.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.forge_crystal_fang.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "has_broodmother_crystal_fang": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:broodmother_crystal_fang"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "has_broodmother_crystal_fang"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}
