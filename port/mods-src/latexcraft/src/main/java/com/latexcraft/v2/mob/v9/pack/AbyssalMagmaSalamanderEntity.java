@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
@@ -81,7 +82,8 @@ public final class AbyssalMagmaSalamanderEntity extends Monster {
             BlockPos pos,
             RandomSource random
     ) {
-        if (level == null || pos == null || pos.getY() < MIN_SPAWN_Y || pos.getY() > MAX_SPAWN_Y) {
+        if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL
+                || pos.getY() < MIN_SPAWN_Y || pos.getY() > MAX_SPAWN_Y) {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)

@@ -49,6 +49,7 @@ public final class LatexCraft {
         modEventBus.addListener(ModMobGooV2::registerAttributes);
         modEventBus.addListener(ModMobGooV2::registerSpawnPlacements);
         modEventBus.addListener(ModMobCultistV2::registerAttributes);
+        modEventBus.addListener(ModMobCultistV2::registerSpawnPlacements);
         modEventBus.addListener(ModBossLeviathanV2::registerAttributes);
 
         // Wave-5 / v2.0 NeoForge game-bus event hooks (effects, canopy aura, fluid debounce cleanup, /latexdim command)
