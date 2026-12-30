@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v3/mega_dungeon_delver",
+  "display": {
+    "icon": {
+      "id": "latexcraft:behemoth_trench_conch"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_trench_cathedral.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_trench_cathedral.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "mega_abyssal_trench_cathedral": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_abyssal_trench_cathedral"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_abyssal_trench_cathedral"
+    ]
+  ],
+  "rewards": {
+    "experience": 350
+  }
+}

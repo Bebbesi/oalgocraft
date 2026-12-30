@@ -1,0 +1,64 @@
+{
+  "parent": "latexcraft:v4/master_architect_decor",
+  "display": {
+    "icon": {
+      "id": "latexcraft:hanging_velvet_drape_arch"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.hang_dimension_painting.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.hang_dimension_painting.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "hang_painting_mainhand": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "dimension": "latexcraft:latex_dimension"
+            },
+            "minecraft:equipment": {
+              "mainhand": {
+                "items": "minecraft:painting"
+              }
+            }
+          }
+        }
+      }
+    },
+    "hang_painting_offhand": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "dimension": "latexcraft:latex_dimension"
+            },
+            "minecraft:equipment": {
+              "offhand": {
+                "items": "minecraft:painting"
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "hang_painting_mainhand",
+      "hang_painting_offhand"
+    ]
+  ],
+  "rewards": {
+    "experience": 150
+  }
+}

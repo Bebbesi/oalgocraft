@@ -1,0 +1,115 @@
+{
+  "parent": "latexcraft:v6/equip_sovereign_armor",
+  "display": {
+    "icon": {
+      "id": "latexcraft:sovereign_abyssal_pickaxe"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.sovereign_arsenal_mastery.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.sovereign_arsenal_mastery.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "wearing_sovereign_armor": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "latexcraft:sovereign_abyssal_helmet"
+              },
+              "chest": {
+                "items": "latexcraft:sovereign_abyssal_chestplate"
+              },
+              "legs": {
+                "items": "latexcraft:sovereign_abyssal_leggings"
+              },
+              "feet": {
+                "items": "latexcraft:sovereign_abyssal_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "sovereign_abyssal_pickaxe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_pickaxe"
+          }
+        ]
+      }
+    },
+    "sovereign_abyssal_axe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_axe"
+          }
+        ]
+      }
+    },
+    "sovereign_abyssal_shovel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_shovel"
+          }
+        ]
+      }
+    },
+    "sovereign_abyssal_hoe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_hoe"
+          }
+        ]
+      }
+    },
+    "sovereign_crystal_bow": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_crystal_bow"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "wearing_sovereign_armor"
+    ],
+    [
+      "sovereign_abyssal_pickaxe"
+    ],
+    [
+      "sovereign_abyssal_axe"
+    ],
+    [
+      "sovereign_abyssal_shovel"
+    ],
+    [
+      "sovereign_abyssal_hoe"
+    ],
+    [
+      "sovereign_crystal_bow"
+    ]
+  ],
+  "rewards": {
+    "experience": 1200
+  }
+}

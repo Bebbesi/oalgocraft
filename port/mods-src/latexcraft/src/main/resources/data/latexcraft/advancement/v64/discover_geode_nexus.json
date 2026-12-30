@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v3/mega_dungeon_delver",
+  "display": {
+    "icon": {
+      "id": "latexcraft:matriarch_prism_core"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_geode_nexus.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_geode_nexus.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "mega_prismatic_geode_nexus": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_prismatic_geode_nexus"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_prismatic_geode_nexus"
+    ]
+  ],
+  "rewards": {
+    "experience": 350
+  }
+}

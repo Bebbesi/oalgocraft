@@ -1,0 +1,37 @@
+{
+  "parent": "latexcraft:v2_defeat_leviathan",
+  "display": {
+    "icon": {
+      "id": "latexcraft:behemoth_abyssal_fang"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.slay_trench_behemoth.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.slay_trench_behemoth.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "slay_abyssal_trench_behemoth": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:abyssal_trench_behemoth"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "slay_abyssal_trench_behemoth"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

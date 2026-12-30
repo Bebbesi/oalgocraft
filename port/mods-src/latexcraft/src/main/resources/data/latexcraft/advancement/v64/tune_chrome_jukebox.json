@@ -1,0 +1,45 @@
+{
+  "parent": "latexcraft:v4/master_architect_decor",
+  "display": {
+    "icon": {
+      "id": "latexcraft:chrome_jukebox_console"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.tune_chrome_jukebox.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.tune_chrome_jukebox.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_chrome_jukebox": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:chrome_jukebox_console"
+        }
+      }
+    },
+    "has_chrome_jukebox": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:chrome_jukebox_console"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_chrome_jukebox",
+      "has_chrome_jukebox"
+    ]
+  ],
+  "rewards": {
+    "experience": 175
+  }
+}
