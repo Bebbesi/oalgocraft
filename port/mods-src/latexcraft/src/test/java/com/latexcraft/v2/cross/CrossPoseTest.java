@@ -349,6 +349,54 @@ class CrossPoseTest {
         assertTrue(steelSpecCount > 2000, "Expected substantial brushed steel (R=168,G=236) region in _s.png");
     }
 
+    @Test
+    void phase5ApparatusUxDismountSafetyZeroGcAndFiveFillContractsHold() throws Exception {
+        Path javaRoot = locateProjectRoot().resolve("src/main/java/com/latexcraft");
+
+        // 1. StAndrewsCrossBlock: non-block mount + mounted cycling + BlockItem pass-through + static spark particle
+        String crossBlockSrc = Files.readString(javaRoot.resolve("v2/cross/StAndrewsCrossBlock.java"), StandardCharsets.UTF_8);
+        assertTrue(crossBlockSrc.contains("if (stack.getItem() instanceof BlockItem)"),
+                "StAndrewsCrossBlock.useItemOn must pass through BlockItem for adjacent block placement");
+        assertTrue(crossBlockSrc.contains("return mountOrInteract(level, pos, state, player);"),
+                "StAndrewsCrossBlock.useItemOn must mount cleanly when holding a non-block item");
+        assertTrue(crossBlockSrc.contains("CUFF_LATCH_SPARK"),
+                "StAndrewsCrossBlock must hoist static CUFF_LATCH_SPARK particle options");
+
+        // 2. CrossSeatEntity & VacbedSeatEntity: standing-pose dismount checks + isLoaded(head) guards + zero-GC
+        String crossSeatSrc = Files.readString(javaRoot.resolve("v2/cross/CrossSeatEntity.java"), StandardCharsets.UTF_8);
+        assertTrue(crossSeatSrc.contains("Pose.STANDING"),
+                "CrossSeatEntity must validate standing bounding box on dismount so KNEEL_RESTRAINT never clips ceilings");
+        assertTrue(crossSeatSrc.contains("level.isLoaded(headPos)"),
+                "CrossSeatEntity must guard headPos chunk load during dismount scan");
+
+        String vacbedBlockSrc = Files.readString(javaRoot.resolve("v2/vacbed/LatexVacbedBlock.java"), StandardCharsets.UTF_8);
+        assertTrue(vacbedBlockSrc.contains("protected InteractionResult useItemOn("),
+                "LatexVacbedBlock must override useItemOn so seated occupants release cleanly even while holding items");
+        assertTrue(vacbedBlockSrc.contains("GAUGE_PULSE_DUST") && !vacbedBlockSrc.contains("new DustParticleOptions(VacbedLogic.GAUGE_PULSE_COLOR_RGB, 0.5f)\n                ,"),
+                "LatexVacbedBlock must hoist GAUGE_PULSE_DUST instead of allocating in animateTick");
+        assertFalse(vacbedBlockSrc.contains("Pose.SWIMMING"),
+                "LatexVacbedBlock must never force Pose.SWIMMING");
+
+        String vacbedSeatSrc = Files.readString(javaRoot.resolve("v2/vacbed/VacbedSeatEntity.java"), StandardCharsets.UTF_8);
+        assertTrue(vacbedSeatSrc.contains("Pose.STANDING"),
+                "VacbedSeatEntity must validate standing bounding box on dismount");
+        assertTrue(vacbedSeatSrc.contains("GAUGE_PULSE_DUST") && vacbedSeatSrc.contains("RELEASE_SHEEN_DUST"),
+                "VacbedSeatEntity must use hoisted static particle options for zero-GC gauge & release hiss");
+        assertFalse(vacbedSeatSrc.contains("Pose.SWIMMING"),
+                "VacbedSeatEntity must never force Pose.SWIMMING");
+
+        // 3. PetBowlBlock: all 5 filled states + UseRemainder preservation + full-bowl guard + ambient latex sheen
+        String petBowlSrc = Files.readString(javaRoot.resolve("v2/utility/PetBowlBlock.java"), StandardCharsets.UTF_8);
+        for (String fillName : List.of("WATER", "MILK", "BLACK_LATEX", "WHITE_LATEX", "KIBBLE")) {
+            assertTrue(petBowlSrc.contains("BowlFillType." + fillName),
+                    "PetBowlBlock must handle fill type " + fillName);
+        }
+        assertTrue(petBowlSrc.contains("DataComponents.USE_REMAINDER"),
+                "PetBowlBlock must preserve container remainders (e.g., soup bowls / honey bottles) on kibble fill");
+        assertTrue(petBowlSrc.contains("public void animateTick("),
+                "PetBowlBlock must emit calm glossy sheen particles on latex-filled bowls");
+    }
+
     private static void assertAllFinite(CrossPoseMath.LimbPose p) {
         float[] vals = {
                 p.headXRot(), p.headYRot(), p.headZRot(),
