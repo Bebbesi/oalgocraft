@@ -75,6 +75,42 @@
           "latexcraft:obsidian_cave_centipede": {
             "energy_budget": 0.5,
             "charge": 0.35
+          },
+          "latexcraft:cavern_obsidian_beetle_titan": {
+            "energy_budget": 0.55,
+            "charge": 0.35
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:velvet_manta_glider": {
+            "energy_budget": 0.35,
+            "charge": 0.25
+          },
+          "latexcraft:prismatic_crystal_wraith": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_lantern_owl": {
+            "energy_budget": 0.55,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_velvet_steed": {
+            "energy_budget": 0.4,
+            "charge": 0.3
+          },
+          "latexcraft:obsidian_gargoyle_stalker": {
+            "energy_budget": 0.6,
+            "charge": 0.38
+          },
+          "latexcraft:abyssal_magma_salamander": {
+            "energy_budget": 0.45,
+            "charge": 0.3
           }
         },
         "spawns_by_category": {
@@ -207,6 +243,43 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "latexcraft:cavern_obsidian_beetle_titan",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:prismatic_crystal_wraith",
+              "weight": 12,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_gargoyle_stalker",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_magma_salamander",
+              "weight": 10,
+              "count": 1
             }
           ],
           "ambient": [
@@ -214,12 +287,42 @@
               "type": "latexcraft:cavern_crystal_wisp",
               "weight": 14,
               "count": 1
+            },
+            {
+              "type": "latexcraft:velvet_manta_glider",
+              "weight": 12,
+              "count": 1
             }
           ],
           "creature": [
             {
               "type": "latexcraft:amethyst_crystal_beetle",
               "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_lantern_owl",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_velvet_steed",
+              "weight": 9,
+              "count": 1
+            }
+          ],
+          "water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 12,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
@@ -312,7 +415,12 @@
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v62_crystal_geode_buds",
       "latexcraft:v64_amethyst_crystal_arch",
-      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop",
+      "latexcraft:v65_crystalline_prism_sequoia",
+      "latexcraft:v65_floating_amethyst_monolith",
+      "latexcraft:v65_cavern_giant_crystal_cluster_arch",
+      "latexcraft:v66_obsidian_basalt_ring_caldera",
+      "latexcraft:v66_highland_eclipse_standing_stones"
     ],
     []
   ],

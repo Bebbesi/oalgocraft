@@ -275,7 +275,14 @@ public class DecorSeatEntity extends Entity {
             return false;
         }
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof LabFurnitureBlock furniture && furniture.isSittable();
+        if (state.getBlock() instanceof LabFurnitureBlock furniture && furniture.isSittable()) {
+            return true;
+        }
+        if (state.getBlock() instanceof DecorV8Block decorV8 && decorV8.isSittable()) {
+            return true;
+        }
+        return state.getBlock() instanceof InteractiveDecorV6Block decor
+                && decor.getKind() == InteractiveDecorV6Block.DecorKind.VELVET_CANOPY_BED;
     }
 
     @Override

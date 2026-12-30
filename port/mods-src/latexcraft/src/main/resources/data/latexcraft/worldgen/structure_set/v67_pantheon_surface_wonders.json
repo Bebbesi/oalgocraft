@@ -1,0 +1,42 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 977631481,
+    "separation": 11,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:velvet_royal_stables_pavilion",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyssal_manta_harbor_pier",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:obsidian_sky_citadel_gate",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:amethyst_crystal_botanical_dome",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:crimson_obsidian_bathhouse",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:pearlescent_grand_pagoda_bridge",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:citadel_pantheon_hall_of_heroes",
+      "weight": 3
+    }
+  ]
+}

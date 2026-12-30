@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/obsidian_velvet_steed_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -12839376
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -856096
+      }
+    ]
+  }
+}

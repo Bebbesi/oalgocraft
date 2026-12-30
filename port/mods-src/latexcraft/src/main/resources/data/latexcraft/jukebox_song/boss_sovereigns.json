@@ -1,0 +1,8 @@
+{
+  "comparator_output": 15,
+  "description": {
+    "translate": "jukebox_song.latexcraft.boss_sovereigns"
+  },
+  "length_in_seconds": 48.0,
+  "sound_event": "latexcraft:music_boss_sovereigns"
+}

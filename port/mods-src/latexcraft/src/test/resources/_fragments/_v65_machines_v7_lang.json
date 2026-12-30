@@ -1,0 +1,34 @@
+{
+  "en_us": {
+    "block.latexcraft.latex_resonance_beacon": "Latex Resonance Beacon",
+    "block.latexcraft.amethyst_crystal_anvil": "Amethyst Crystal Anvil",
+    "block.latexcraft.obsidian_portal_waystone": "Obsidian Portal Waystone",
+    "block.latexcraft.velvet_alchemy_cauldron": "Velvet Alchemy Cauldron",
+    "message.latexcraft.latex_resonance_beacon.enabled": "Sanctuary Aura Activated: Speed I, Night Vision & Regeneration I within 24 blocks.",
+    "message.latexcraft.latex_resonance_beacon.disabled": "Sanctuary Aura set to Standby.",
+    "message.latexcraft.amethyst_crystal_anvil.hint": "Hold damaged LatexCraft gear + Rubber-Steel Ingot or Obsidian Latex Crystal in offhand to repair 35%% (0 XP).",
+    "message.latexcraft.amethyst_crystal_anvil.repaired": "Crystal Anvil restored +%s durability (0 XP)!",
+    "message.latexcraft.obsidian_portal_waystone.bound": "Portal Waystone attuned to Return Shard at [%s, %s, %s]!",
+    "message.latexcraft.obsidian_portal_waystone.wrong_dimension": "Waystone [%s, %s, %s] — Return Shards attune inside The Latex Dimension.",
+    "message.latexcraft.obsidian_portal_waystone.coords": "Obsidian Portal Waystone [%s, %s, %s] (%s)",
+    "message.latexcraft.velvet_alchemy_cauldron.formula_selected": "Cauldron Formula: %s (Glass Bottle + Processed Latex Orb)",
+    "message.latexcraft.velvet_alchemy_cauldron.hint": "Hold Glass Bottle + Processed Latex Orb to brew %s (Sneak+Click to switch formula).",
+    "message.latexcraft.velvet_alchemy_cauldron.brewed": "Brewed %s!"
+  },
+  "it_it": {
+    "block.latexcraft.latex_resonance_beacon": "Faro di Risonanza al Lattice",
+    "block.latexcraft.amethyst_crystal_anvil": "Incudine di Cristallo d'Ametista",
+    "block.latexcraft.obsidian_portal_waystone": "Pietra Viaria del Portale d'Ossidiana",
+    "block.latexcraft.velvet_alchemy_cauldron": "Calderone Alchemico di Velluto",
+    "message.latexcraft.latex_resonance_beacon.enabled": "Aura del Santuario attivata: Velocità I, Visione Notturna e Rigenerazione I entro 24 blocchi.",
+    "message.latexcraft.latex_resonance_beacon.disabled": "Aura del Santuario in modalità attesa.",
+    "message.latexcraft.amethyst_crystal_anvil.hint": "Impugna equipaggiamento LatexCraft danneggiato + Lingotto d'Acciaio-Gomma o Cristallo d'Ossidiana nella mano secondaria per riparare il 35%% (0 PE).",
+    "message.latexcraft.amethyst_crystal_anvil.repaired": "L'Incudine di Cristallo ha ripristinato +%s integrità (0 PE)!",
+    "message.latexcraft.obsidian_portal_waystone.bound": "Pietra Viaria vincolata al Frammento di Ritorno in [%s, %s, %s]!",
+    "message.latexcraft.obsidian_portal_waystone.wrong_dimension": "Pietra Viaria [%s, %s, %s] — i Frammenti di Ritorno si vincolano nella Dimensione del Lattice.",
+    "message.latexcraft.obsidian_portal_waystone.coords": "Pietra Viaria d'Ossidiana [%s, %s, %s] (%s)",
+    "message.latexcraft.velvet_alchemy_cauldron.formula_selected": "Formula del Calderone: %s (Ampolla di Vetro + Sfera di Lattice Lavorato)",
+    "message.latexcraft.velvet_alchemy_cauldron.hint": "Usa Ampolla di Vetro + Sfera di Lattice Lavorato per distillare %s (Maiusc+Clic per cambiare formula).",
+    "message.latexcraft.velvet_alchemy_cauldron.brewed": "Distillato: %s!"
+  }
+}

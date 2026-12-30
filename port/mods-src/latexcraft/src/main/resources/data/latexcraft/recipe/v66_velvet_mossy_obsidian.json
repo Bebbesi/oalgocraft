@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "minecraft:obsidian",
+    "latexcraft:velvet_moss_carpet"
+  ],
+  "result": {
+    "id": "latexcraft:velvet_mossy_obsidian",
+    "count": 2
+  }
+}

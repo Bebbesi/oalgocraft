@@ -6,7 +6,10 @@ these methods, but not the methods themselves. They compile without @Override, b
 checkFallDamage(double, boolean, BlockState, BlockPos) lost its first parameter: flying mobs override it with an empty
 method to never take fall damage, and now they do.
 
-Fix: add the method that Minecraft calls now, which calls the old one. The old method stays as it is.
+Fix: add the method that Minecraft calls now, which calls the old one. The old method stays as it is, except for one call:
+an old checkFallDamage may start with applyEffectsFromBlocks() (checkInsideBlocks() before MC 26.4), as the Strider did.
+That method calls checkFallDamage itself now, so connecting both was an endless loop that crashed the game when a
+Straddler of Alex's Mobs ticked. The Strider of MC 26.4 does not make this call any more, so the patch removes it.
 
 The .txt file next to this script lists the classes. Left out on purpose: updateTrades in Ad Astra, because its body
 adds no trades yet, and methods whose replacement works in a different way (canSustainPlant, getExpDrop).
@@ -470,6 +473,20 @@ public final class PatchDeadOverrides {
         return code;
     }
 
+    /** Removes this.applyEffectsFromBlocks() from an old checkFallDamage. Minecraft calls the two the other way round. */
+    private static boolean breakLoop(MethodNode old) {
+        boolean changed = false;
+        for (AbstractInsnNode insn : old.instructions.toArray()) {
+            if (insn instanceof MethodInsnNode call && call.name.equals("applyEffectsFromBlocks") && call.desc.equals("()V")
+                    && call.getPrevious() instanceof VarInsnNode self && self.getOpcode() == ALOAD && self.var == 0) {
+                old.instructions.remove(self);
+                old.instructions.remove(call);
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
     /** Argument: a file with lines "before.class after.class method method ...", separated by tabs. */
     public static void main(String[] args) throws Exception {
         for (String line : Files.readAllLines(Path.of(args[0]))) {
@@ -477,6 +494,7 @@ public final class PatchDeadOverrides {
             ClassNode node = new ClassNode();
             new ClassReader(Files.readAllBytes(Path.of(site[0]))).accept(node, 0);
             List<MethodNode> added = new ArrayList<>();
+            boolean changed = false;
             for (String name : Arrays.asList(site).subList(2, site.length)) {
                 int found = 0;
                 for (Rule rule : RULES) {
@@ -484,6 +502,7 @@ public final class PatchDeadOverrides {
                     for (MethodNode old : node.methods) {
                         if (!rule.matches(old)) continue;
                         found++;
+                        if (name.equals("checkFallDamage")) changed |= breakLoop(old);
                         MethodNode bridge = bridge(node, old, rule);
                         if (Stream.concat(node.methods.stream(), added.stream())
                                 .noneMatch(m -> (m.name + m.desc).equals(bridge.name + bridge.desc))) added.add(bridge);
@@ -494,7 +513,7 @@ public final class PatchDeadOverrides {
                     System.exit(2);
                 }
             }
-            if (added.isEmpty()) continue;
+            if (added.isEmpty() && !changed) continue;
             node.methods.addAll(added);
             ClassWriter writer = new ClassWriter(ClassWriter.COMPUTE_MAXS);
             node.accept(writer);

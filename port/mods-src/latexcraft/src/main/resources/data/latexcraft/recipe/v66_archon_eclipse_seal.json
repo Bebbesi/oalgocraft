@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "IGI",
+    "POP",
+    "RGR"
+  ],
+  "key": {
+    "I": "latexcraft:iridescent_obsidian_pillar_rock",
+    "G": "latexcraft:gilded_obsidian_pillar",
+    "P": "latexcraft:processed_latex_orb",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "R": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:archon_eclipse_seal",
+    "count": 1
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "VNV",
+    " M "
+  ],
+  "key": {
+    "V": "latexcraft:obsidian_latex_crystal",
+    "N": "minecraft:note_block",
+    "M": "latexcraft:crystal_prism_lamp"
+  },
+  "result": {
+    "id": "latexcraft:music_disc_eclipse_pantheon",
+    "count": 1
+  }
+}

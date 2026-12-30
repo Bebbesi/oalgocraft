@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v2/p5_deep_cavern_descent",
+  "display": {
+    "icon": {
+      "id": "latexcraft:cracked_goo_vent"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.enter_magma_abyss.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.enter_magma_abyss.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "enter_obsidian_magma_abyss": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:obsidian_magma_abyss"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "enter_obsidian_magma_abyss"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

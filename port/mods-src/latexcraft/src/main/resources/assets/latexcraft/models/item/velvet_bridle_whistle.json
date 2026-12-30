@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexcraft:item/velvet_bridle_whistle"
+  }
+}

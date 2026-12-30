@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/bioluminescent_cave_axolotl_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2596174
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -11733249
+      }
+    ]
+  }
+}

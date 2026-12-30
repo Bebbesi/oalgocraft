@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/amethyst_crystal_anvil"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/amethyst_crystal_anvil",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/amethyst_crystal_anvil",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/amethyst_crystal_anvil",
+      "y": 270
+    }
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/crystal_reed_stalk"
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -2149,6 +2149,53 @@
       "shape": "gear"
     },
     {
+      "key": "a10_latex_functional_machines",
+      "title": "Build Latex Dimension Machines",
+      "title_it": "Costruisci le Macchine del Lattice",
+      "subtitle": "Optional Tech · Functional Sanctum and Mekanism Compat",
+      "subtitle_it": "Tecnologia Facoltativa · Macchine Funzionali e Mekanism",
+      "description": [
+        "Construct all 4 interactive Functional Dimension Machines: the Latex Resonance Beacon (24-block sanctuary aura), Amethyst Crystal Anvil (35 percent 0-XP gear repair), Obsidian Portal Waystone (return-shard anchor), and Velvet Alchemy Cauldron (5-formula elixir brewer).",
+        "Integrate LatexCraft directly into your Create and Mekanism factories using heated Mechanical Mixers, Mechanical Presses, Deployers, Enrichment Chambers (3x rubber from boulders), and Metallurgic Infusers.",
+        "Refine Latex Sheets, Rubber Blocks, and Metallic Rubber Shale at industrial scale without losing a drop of progress."
+      ],
+      "description_it": [
+        "Costruisci tutte e 4 le Macchine Funzionali interattive della dimensione: Faro di Risonanza del Lattice (aura santuario di 24 blocchi), Incudine di Cristallo d'Ametista (riparazione 35 per cento a 0 XP), Pietra Portale d'Ossidiana e Calderone Alchemico di Velluto.",
+        "Integra LatexCraft nelle fabbriche Create e Mekanism con Miscelatori Meccanici riscaldati, Presse, Dispiegatori, Camere di Arricchimento (3x gomma dai massi) e Infusori Metallurgici.",
+        "Raffina Fogli di Lattice, Blocchi di Gomma e Scisto Gommoso Metallico su scala industriale per rifornire ogni spedizione."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_latex_sovereign_arsenal"
+      ],
+      "icon": "minecraft:anvil",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Review the 4 Functional Latex Dimension Machines and Tech Automation",
+          "title_it": "Esamina le 4 Macchine Funzionali della Dimensione del Lattice e l'Automazione"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:amethyst_shard",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "item": "minecraft:obsidian",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
       "key": "a10_complete",
       "title": "Complete the Atomic Age",
       "title_it": "Completa l'Età Atomica",

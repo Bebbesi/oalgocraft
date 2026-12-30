@@ -1,0 +1,226 @@
+{
+  "parent": "latexcraft:v2/visit_all_latex_biomes",
+  "display": {
+    "icon": {
+      "id": "latexcraft:chrome_hologram_globe"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.visit_all_12_latex_biomes.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.visit_all_12_latex_biomes.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "velvet_rubber_forest": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:velvet_rubber_forest"
+            }
+          }
+        }
+      }
+    },
+    "latex_basin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:latex_basin"
+            }
+          }
+        }
+      }
+    },
+    "rubber_wastes": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:rubber_wastes"
+            }
+          }
+        }
+      }
+    },
+    "crimson_resin_grottos": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:crimson_resin_grottos"
+            }
+          }
+        }
+      }
+    },
+    "metallic_canopy_glades": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:metallic_canopy_glades"
+            }
+          }
+        }
+      }
+    },
+    "containment_citadel_grounds": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:containment_citadel_grounds"
+            }
+          }
+        }
+      }
+    },
+    "bioluminescent_abyss_canyon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:bioluminescent_abyss_canyon"
+            }
+          }
+        }
+      }
+    },
+    "obsidian_spire_highlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:obsidian_spire_highlands"
+            }
+          }
+        }
+      }
+    },
+    "amethyst_crystal_savanna": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:amethyst_crystal_savanna"
+            }
+          }
+        }
+      }
+    },
+    "pearlescent_latex_marsh": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:pearlescent_latex_marsh"
+            }
+          }
+        }
+      }
+    },
+    "bioluminescent_geode_caverns": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:bioluminescent_geode_caverns"
+            }
+          }
+        }
+      }
+    },
+    "obsidian_magma_abyss": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:obsidian_magma_abyss"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "velvet_rubber_forest"
+    ],
+    [
+      "latex_basin"
+    ],
+    [
+      "rubber_wastes"
+    ],
+    [
+      "crimson_resin_grottos"
+    ],
+    [
+      "metallic_canopy_glades"
+    ],
+    [
+      "containment_citadel_grounds"
+    ],
+    [
+      "bioluminescent_abyss_canyon"
+    ],
+    [
+      "obsidian_spire_highlands"
+    ],
+    [
+      "amethyst_crystal_savanna"
+    ],
+    [
+      "pearlescent_latex_marsh"
+    ],
+    [
+      "bioluminescent_geode_caverns"
+    ],
+    [
+      "obsidian_magma_abyss"
+    ]
+  ],
+  "rewards": {
+    "experience": 1000
+  }
+}

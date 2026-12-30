@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GBG",
+    "Q Q",
+    "BBB"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "B": "latexcraft:gilded_obsidian_bricks",
+    "Q": "latexcraft:quilted_obsidian_latex"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_trophy_display_shelf",
+    "count": 2
+  }
+}

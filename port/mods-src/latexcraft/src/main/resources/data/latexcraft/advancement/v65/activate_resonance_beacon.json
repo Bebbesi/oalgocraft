@@ -1,0 +1,45 @@
+{
+  "parent": "latexcraft:v5/bind_resonance_obelisk",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_resonance_beacon"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.activate_resonance_beacon.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.activate_resonance_beacon.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_resonance_beacon": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:latex_resonance_beacon"
+        }
+      }
+    },
+    "has_resonance_beacon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_resonance_beacon"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_resonance_beacon",
+      "has_resonance_beacon"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

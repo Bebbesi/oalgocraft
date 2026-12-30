@@ -1168,5 +1168,267 @@
         "attenuation_distance": 24
       }
     ]
+  },
+  "v7_ribbon_call": {
+    "subtitle": "subtitles.latexcraft.v7_ribbon_call",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v7/v7_ribbon_call",
+        "volume": 0.86,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "v7_beetle_rumble": {
+    "subtitle": "subtitles.latexcraft.v7_beetle_rumble",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v7/v7_beetle_rumble",
+        "volume": 0.88,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "v7_axolotl_chirp": {
+    "subtitle": "subtitles.latexcraft.v7_axolotl_chirp",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v7/v7_axolotl_chirp",
+        "volume": 0.78,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "v7_weaver_snare": {
+    "subtitle": "subtitles.latexcraft.v7_weaver_snare",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v7/v7_weaver_snare",
+        "volume": 0.9,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "v7_manta_glide": {
+    "subtitle": "subtitles.latexcraft.v7_manta_glide",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v7/v7_manta_glide",
+        "volume": 0.8,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "v7_wraith_chime": {
+    "subtitle": "subtitles.latexcraft.v7_wraith_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v7/v7_wraith_chime",
+        "volume": 0.86,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "v7_beacon_hum": {
+    "subtitle": "subtitles.latexcraft.v7_beacon_hum",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v7/v7_beacon_hum",
+        "volume": 0.82,
+        "attenuation_distance": 28
+      }
+    ]
+  },
+  "v7_cauldron_brew": {
+    "subtitle": "subtitles.latexcraft.v7_cauldron_brew",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v7/v7_cauldron_brew",
+        "volume": 0.84,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "v8_archon_roar": {
+    "subtitle": "subtitles.latexcraft.v8_archon_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_archon_roar",
+        "volume": 0.98,
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "v8_archon_vortex": {
+    "subtitle": "subtitles.latexcraft.v8_archon_vortex",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_archon_vortex",
+        "volume": 0.94,
+        "attenuation_distance": 40
+      }
+    ]
+  },
+  "v8_hydra_roar": {
+    "subtitle": "subtitles.latexcraft.v8_hydra_roar",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_hydra_roar",
+        "volume": 0.98,
+        "attenuation_distance": 44
+      }
+    ]
+  },
+  "v8_hydra_surge": {
+    "subtitle": "subtitles.latexcraft.v8_hydra_surge",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_hydra_surge",
+        "volume": 0.94,
+        "attenuation_distance": 38
+      }
+    ]
+  },
+  "v8_steed_neigh": {
+    "subtitle": "subtitles.latexcraft.v8_steed_neigh",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_steed_neigh",
+        "volume": 0.86,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "v8_manta_mount_call": {
+    "subtitle": "subtitles.latexcraft.v8_manta_mount_call",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_manta_mount_call",
+        "volume": 0.82,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "v8_fox_chirp": {
+    "subtitle": "subtitles.latexcraft.v8_fox_chirp",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_fox_chirp",
+        "volume": 0.78,
+        "attenuation_distance": 18
+      }
+    ]
+  },
+  "v8_owl_hoot": {
+    "subtitle": "subtitles.latexcraft.v8_owl_hoot",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_owl_hoot",
+        "volume": 0.8,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "v8_serpent_hiss": {
+    "subtitle": "subtitles.latexcraft.v8_serpent_hiss",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_serpent_hiss",
+        "volume": 0.88,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "v8_jelly_pulse": {
+    "subtitle": "subtitles.latexcraft.v8_jelly_pulse",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v8/v8_jelly_pulse",
+        "volume": 0.82,
+        "attenuation_distance": 26
+      }
+    ]
+  },
+  "music_crystal_caverns": {
+    "subtitle": "subtitles.latexcraft.music_crystal_caverns",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_crystal_caverns",
+        "stream": true,
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_eclipse_pantheon": {
+    "subtitle": "subtitles.latexcraft.music_eclipse_pantheon",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_eclipse_pantheon",
+        "stream": true,
+        "volume": 0.85,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "v9_geode_crab_clack": {
+    "subtitle": "subtitles.latexcraft.v9_geode_crab_clack",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_geode_crab_clack",
+        "volume": 0.84,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "v9_magma_salamander_hiss": {
+    "subtitle": "subtitles.latexcraft.v9_magma_salamander_hiss",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_magma_salamander_hiss",
+        "volume": 0.88,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "v9_spore_drifter_hum": {
+    "subtitle": "subtitles.latexcraft.v9_spore_drifter_hum",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_spore_drifter_hum",
+        "volume": 0.78,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "v9_gargoyle_screech": {
+    "subtitle": "subtitles.latexcraft.v9_gargoyle_screech",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_gargoyle_screech",
+        "volume": 0.92,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v9_shooting_star_chime": {
+    "subtitle": "subtitles.latexcraft.v9_shooting_star_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_shooting_star_chime",
+        "volume": 0.74,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v9_goo_rain_splash": {
+    "subtitle": "subtitles.latexcraft.v9_goo_rain_splash",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_goo_rain_splash",
+        "volume": 0.72,
+        "attenuation_distance": 18
+      }
+    ]
   }
 }

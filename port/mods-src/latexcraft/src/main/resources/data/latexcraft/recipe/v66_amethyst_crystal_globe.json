@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "GAG",
+    "OBO"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "A": "latexcraft:amethyst_latex_geode_core",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:amethyst_crystal_globe",
+    "count": 1
+  }
+}

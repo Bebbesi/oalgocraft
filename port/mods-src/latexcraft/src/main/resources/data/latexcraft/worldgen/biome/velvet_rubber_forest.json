@@ -59,6 +59,38 @@
           "latexcraft:obsidian_cave_centipede": {
             "energy_budget": 0.45,
             "charge": 0.35
+          },
+          "latexcraft:cavern_obsidian_beetle_titan": {
+            "energy_budget": 0.45,
+            "charge": 0.35
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:velvet_manta_glider": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_tendril_weaver": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:amethyst_crystal_fox": {
+            "energy_budget": 0.5,
+            "charge": 0.25
+          },
+          "latexcraft:obsidian_lantern_owl": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "energy_budget": 0.45,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_velvet_steed": {
+            "energy_budget": 0.45,
+            "charge": 0.3
           }
         },
         "spawns_by_category": {
@@ -155,6 +187,21 @@
               "type": "latexcraft:obsidian_cave_centipede",
               "weight": 12,
               "count": 1
+            },
+            {
+              "type": "latexcraft:cavern_obsidian_beetle_titan",
+              "weight": 12,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:crimson_tendril_weaver",
+              "weight": 10,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 12,
+              "count": 1
             }
           ],
           "ambient": [
@@ -180,12 +227,59 @@
               "type": "latexcraft:cavern_crystal_wisp",
               "weight": 10,
               "count": 1
+            },
+            {
+              "type": "latexcraft:velvet_manta_glider",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "creature": [
             {
               "type": "latexcraft:rubber_slime_pup",
               "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:amethyst_crystal_fox",
+              "weight": 12,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_lantern_owl",
+              "weight": 10,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_velvet_steed",
+              "weight": 10,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 10,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
@@ -281,7 +375,13 @@
       "latexcraft:v62_crimson_lantern_vines",
       "latexcraft:v64_bioluminescent_mushroom_grove",
       "latexcraft:v64_weeping_rose_vine_curtain",
-      "latexcraft:v64_velvet_orchid_meadow"
+      "latexcraft:v64_velvet_orchid_meadow",
+      "latexcraft:v65_imperial_obsidian_banyan_tree",
+      "latexcraft:v65_crimson_bonsai_arch_grove",
+      "latexcraft:v65_cavern_bioluminescent_bridge",
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v66_velvet_willow_archway_grove",
+      "latexcraft:v66_cavern_glowing_spore_canopy"
     ],
     []
   ],

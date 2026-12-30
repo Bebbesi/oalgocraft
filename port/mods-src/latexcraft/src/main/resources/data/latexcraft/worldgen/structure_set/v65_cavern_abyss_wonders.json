@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 957914389,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:cave_subterranean_crystal_harbor",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_molten_vulcan_smithy",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_bioluminescent_library",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyssal_sunken_aquarium_dome",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyssal_leviathan_ribcage_shrine",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:marsh_weeping_willow_pagoda",
+      "weight": 3
+    }
+  ]
+}

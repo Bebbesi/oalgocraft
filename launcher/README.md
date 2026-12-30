@@ -9,6 +9,12 @@ Windows WPF desktop launcher for **OalgoCraft `v1.0.26`** (**Minecraft `26.4`**,
 - **One-click install & delta sync:** Automatically downloads and installs **Java 25 LTS**, **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, the latest **`modpack.zip`** (`config/`, `defaultconfigs/`, `kubejs/`, `resourcepacks/`, `shaderpacks/`), and all client mod JARs over **8 parallel HTTPS streams** from Cloudflare R2 via short-lived signed URLs (the launcher holds zero R2 credentials).
 - **Non-destructive updates & migrations:** Tracks pack-managed files in `.oalgocraft-install.json` so updates only download changed files, remove obsolete JARs cleanly, and never touch personal worlds, screenshots, or extra user-added mods. `UserSettingsGuard` preserves existing player-customized configs (`options.txt`, `DistantHorizons.toml`, Sodium/Iris/Radiante, JourneyMap, JEI bookmarks, etc.), `DistantHorizonsConfigMigration` applies targeted idempotent fixes to broken multiplayer streaming limits, and `ShaderConflictGuard` moves conflicting `iris*.jar` aside when optional `radiante*.jar` is installed.
 - **Custom mods:** The **Custom mods** button lists the jars in `mods/` that the pack did not install, and adds or removes them. Pack updates and Repair files keep them. A jar with the same file name as a pack mod is refused; if the pack later adds a mod with that file name, the pack's copy replaces the custom one.
+- **Channels (developers only):** an account the admin marked as **developer** sees "Developer" next to its name and a **Main / Development** menu at the top right. The next Play switches the files; the launcher first checks that the other channel has mods. Players always get Main, and the access server refuses Development to them. Both channels use the same worlds, so test on a copy.
+
+  | Channel | Mods (Cloudflare R2 bucket) | `modpack.zip` (GitHub) |
+  |---|---|---|
+  | Main | `mod` | latest release |
+  | Development | `development` | newest release or pre-release |
 - **Host-RAM-aware memory sizing & 4-core profile:** `LauncherSettings.ComputeDefaultMemoryGb()` automatically selects:
   - **`12 GB`** on hosts with `>= 24 GB` RAM
   - **`8 GB`** on hosts with `>= 16 GB` RAM

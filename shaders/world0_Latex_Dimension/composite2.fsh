@@ -797,10 +797,14 @@ void main() {
 
 	MinimumLightColor = MinimumLightColor + 0.7 * MinimumLightColor * dot(slopednormal, feetPlayerPos_normalized);
 	#ifdef OVERWORLD_SHADER
-		// Velvety obsidian-violet subterranean cavern ambient depth (zero surface change; preserves Night Vision)
+		// Velvety obsidian-violet subterranean cavern ambient with depth-graded directional bounce (preserves Night Vision)
 		if (caveAmbientMask > 1e-4) {
 			float nvGuard = 1.0 - clamp(nightVision, 0.0, 1.0);
-			MinimumLightColor *= mix(vec3(1.0), vec3(0.62, 0.30, 1.16), caveAmbientMask * nvGuard);
+			float cavernUpBounce = clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
+			float deepCavernBand = 1.0 - smoothstep(14.0, 48.0, feetPlayerPos.y + cameraPosition.y);
+			vec3 floorTint = mix(vec3(0.58, 0.28, 1.24), vec3(0.52, 0.24, 1.32), deepCavernBand * 0.50);
+			vec3 cavernBounceTint = mix(floorTint, vec3(0.74, 0.34, 1.14), cavernUpBounce);
+			MinimumLightColor *= mix(vec3(1.0), cavernBounceTint, caveAmbientMask * nvGuard);
 		}
 	#endif
 
@@ -854,20 +858,36 @@ void main() {
 		// brighten up the fully absorbed parts of water when night vision activates.
 		if(nightVision > 0.0) Absorbtion += exp(-latexWaterEpsilon * 25.0) * nightVision;
 
-		// Subtle crisp underwater caustics shimmer & aqua ambient bounce (gated by sky light so closed caves stay dark)
+		// Crystal water caustics with subtle chromatic dispersion & shadow-sculpted aqua bounce (sky-gated)
 		float uwSkyMask = smoothstep(0.05, 0.35, lightmap.y);
 		float causticDepthMask = smoothstep(0.0, 1.25, waterDepthEst) * exp(-waterDepthEst * 0.022);
-		float rawCaustic = max(waterCaustics(feetPlayerPos + cameraPosition, WsunVec) * WATER_CAUSTICS_BRIGHTNESS, 1e-5);
-		float causticPeak = smoothstep(0.95, 2.55, rawCaustic) * uwSkyMask * causticDepthMask;
-		float boostedCaustic = clamp(rawCaustic * (1.0 + 0.34 * causticPeak), 1e-5, 3.8);
 		float causticBlend = clamp(estimatedDepth, 0.0, 1.0) * uwSkyMask;
-		vec3 causticTint = mix(vec3(1.0), mix(vec3(0.94, 1.02, 1.08), vec3(1.14, 1.24, 1.26), causticPeak), causticBlend);
-		DirectLightColor *= pow(max(mix(1.0, boostedCaustic, causticBlend), 1e-5), WATER_CAUSTICS_STRENGTH) * causticTint;
+		float causticPeak = 0.0;
+		if (causticBlend > 1e-4) {
+			vec3 causticWorldPos = feetPlayerPos + cameraPosition;
+			float cBase = max(waterCaustics(causticWorldPos, WsunVec) * WATER_CAUSTICS_BRIGHTNESS, 1e-5);
+			float dispAmount = smoothstep(16.0, 2.0, waterDepthEst) * causticDepthMask;
+			float cDisp = dispAmount > 0.05
+				? max(waterCaustics(causticWorldPos + vec3(0.09, 0.0, -0.06), WsunVec) * WATER_CAUSTICS_BRIGHTNESS, 1e-5)
+				: cBase;
+			causticPeak = smoothstep(0.95, 2.55, max(cBase, cDisp)) * uwSkyMask * causticDepthMask;
+			float cR = clamp(mix(cBase, cDisp, 0.12) * (1.0 + 0.32 * causticPeak), 1e-5, 3.8);
+			float cG = clamp(mix(cBase, cDisp, 0.48) * (1.0 + 0.36 * causticPeak), 1e-5, 3.8);
+			float cB = clamp(mix(cBase, cDisp, 0.85) * (1.0 + 0.40 * causticPeak), 1e-5, 3.8);
+			vec3 causticRgb = vec3(
+				pow(max(mix(1.0, cR, causticBlend), 1e-5), WATER_CAUSTICS_STRENGTH),
+				pow(max(mix(1.0, cG, causticBlend), 1e-5), WATER_CAUSTICS_STRENGTH),
+				pow(max(mix(1.0, cB, causticBlend), 1e-5), WATER_CAUSTICS_STRENGTH)
+			);
+			vec3 causticTint = mix(vec3(1.0), mix(vec3(0.95, 1.02, 1.08), vec3(1.14, 1.24, 1.28), causticPeak), causticBlend);
+			DirectLightColor *= causticRgb * causticTint;
+		}
 
-		// Crisp crystalline aqua bounce on shaded coral/kelp/anemones/manta undersides when illuminated by open sky
+		// Shadow-sculpted crystalline aqua bounce on coral/kelp/anemones/manta undersides
 		float upFacing = clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
-		vec3 uwAquaBounce = vec3(0.88, 1.12, 1.22) * (1.0 + 0.24 * causticPeak * upFacing);
-		AmbientLightColor *= mix(vec3(1.0), uwAquaBounce, uwSkyMask * clamp(estimatedDepth, 0.0, 1.0));
+		float sunFacingBounce = 0.55 + 0.45 * clamp(dot(slopednormal, WsunVec), 0.0, 1.0);
+		vec3 uwAquaBounce = vec3(0.88, 1.12, 1.22) * (1.0 + 0.26 * causticPeak * upFacing * sunFacingBounce);
+		AmbientLightColor *= mix(vec3(1.0), uwAquaBounce, causticBlend);
 	}
 
 	if (swappedDepth < 1.0) {
@@ -1207,6 +1227,41 @@ void main() {
 			if (dot(normal, (feetPlayerPos_normalized)) > 0.0) specularNormal = FlatNormals;
 			
 			FINAL_COLOR = specularReflections(viewPos, feetPlayerPos_normalized, WsunVec, specularNoises, specularNormal, SpecularTex.r, SpecularTex.g, albedo, FINAL_COLOR, shadowColor, lightmap.y, hand, flashLightSpecularData);
+
+			#ifdef OVERWORLD_SHADER
+				// Glossy dielectric latex clearcoat Fresnel rim & tight liquid-vinyl micro-specular highlight
+				float latexGlossMask = smoothstep(0.68, 0.88, SpecularTex.r)
+					* smoothstep(0.035, 0.11, SpecularTex.g)
+					* (1.0 - step(229.5 / 255.0, SpecularTex.g));
+				if (latexGlossMask > 1e-3 && !isWater) {
+					vec3 viewDirW = -feetPlayerPos_normalized;
+					float ndotv = clamp(dot(specularNormal, viewDirW), 0.0, 1.0);
+					float omv = 1.0 - ndotv;
+					float omv2 = omv * omv;
+					float fresnelRim = omv2 * omv2 * omv;
+					float handScale = hand ? 0.55 : 1.0;
+
+					// Shaded-canopy / twilight sky clearcoat sheen & local crystal/neon/molten cavern rim
+					vec3 skyCoat = skyFromTex(reflect(feetPlayerPos_normalized, specularNormal), colortex4) / 1200.0;
+					if (any(isnan(skyCoat)) || any(isinf(skyCoat))) skyCoat = vec3(0.0);
+					float localRimGain = mix(0.22, 0.28, caveAmbientMask);
+					vec3 clearcoatEnv = max(skyCoat, vec3(0.0)) * (0.18 * smoothstep(0.10, 0.85, lightmap.y))
+						+ max(blockLightColor, vec3(0.0)) * localRimGain;
+					FINAL_COLOR += clearcoatEnv * fresnelRim * latexGlossMask * handScale;
+
+					// Tight liquid-vinyl pinpoint highlight (pure multiply chain = ndoth^32, zero pow)
+					if (max3(shadowColor) > 1e-5 && dot(specularNormal, WsunVec) > 0.0) {
+						vec3 halfVec = safeNormalize(WsunVec + viewDirW);
+						float ndoth = clamp(dot(specularNormal, halfVec), 0.0, 1.0);
+						float h2 = ndoth * ndoth;
+						float h4 = h2 * h2;
+						float h8 = h4 * h4;
+						float h16 = h8 * h8;
+						float h32 = h16 * h16;
+						FINAL_COLOR += shadowColor * (h32 * (0.14 + 0.16 * fresnelRim) * latexGlossMask * handScale);
+					}
+				}
+			#endif
 		#endif
 
 		if (any(isnan(FINAL_COLOR)) || any(isinf(FINAL_COLOR))) FINAL_COLOR = vec3(0.0);
@@ -1267,9 +1322,10 @@ void main() {
 				// Iridescent rose-violet upper-dome aurora shimmer (replaces default overworld aurora pass)
 				Background += drawLatexAurora(feetPlayerPos_normalized, noise, latexDayMix, latexNightMix) * max(AURORA_BRIGHTNESS, 0.65);
 
-				// Subtle warm magenta horizon glow at night
+				// Harmonized twilight Belt-of-Venus & nocturnal rose-magenta horizon glow
+				float latexTwilight = clamp(4.0 * latexDayMix * latexNightMix, 0.0, 1.0);
 				float horizonRing = exp(-14.0 * max(feetPlayerPos_normalized.y, 0.0)) * smoothstep(-0.06, 0.04, feetPlayerPos_normalized.y);
-				Background += vec3(0.11, 0.025, 0.075) * horizonRing * latexNightMix;
+				Background += (vec3(0.11, 0.026, 0.082) * latexNightMix + vec3(0.15, 0.058, 0.105) * latexTwilight) * horizonRing;
 			}
 
 			#if RAINBOW == 1 || RAINBOW == 2

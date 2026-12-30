@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "latexcraft:block/amethyst_crystal_masonry"
+  }
+}

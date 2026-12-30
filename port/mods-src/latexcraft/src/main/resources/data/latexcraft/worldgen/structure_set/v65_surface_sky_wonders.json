@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 954829163,
+    "separation": 11,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:obsidian_sky_colossus_statue",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:crimson_alchemist_greenhouse",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:pearlescent_floating_market",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:amethyst_bell_tower_monastery",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:rubber_wastes_monorail_viaduct",
+      "weight": 3
+    }
+  ]
+}

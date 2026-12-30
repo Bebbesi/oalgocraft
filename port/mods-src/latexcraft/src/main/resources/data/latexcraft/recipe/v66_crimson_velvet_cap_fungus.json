@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:crimson_spore_cap",
+    "latexcraft:luminous_jelly_cap_mushroom"
+  ],
+  "result": {
+    "id": "latexcraft:crimson_velvet_cap_fungus",
+    "count": 3
+  }
+}

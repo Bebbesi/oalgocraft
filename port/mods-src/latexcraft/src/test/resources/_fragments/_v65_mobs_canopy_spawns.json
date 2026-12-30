@@ -1,0 +1,195 @@
+{
+  "schema_version": "mc_26_4_natural_mob_spawns_v7_canopy",
+  "dimension": "latexcraft:latex_dimension",
+  "notes": "Additive Wave v1.0.65 (V7) canopy & tentacle spawn fragment for @integrator. Crimson Tendril Weaver haunts crimson_resin_grottos and caves; Velvet Manta Glider soars serenely over velvet/canopy forests and highlands; Prismatic Crystal Wraith guards amethyst_crystal_savanna, containment_citadel_grounds, and obsidian_spire_highlands.",
+  "spawn_placement_predicates": {
+    "latexcraft:crimson_tendril_weaver": {
+      "category": "monster",
+      "placement": "ON_GROUND",
+      "min_y": 10,
+      "max_y": 124
+    },
+    "latexcraft:velvet_manta_glider": {
+      "category": "ambient",
+      "placement": "NO_RESTRICTIONS",
+      "min_y": 64,
+      "max_y": 196
+    },
+    "latexcraft:prismatic_crystal_wraith": {
+      "category": "monster",
+      "placement": "NO_RESTRICTIONS",
+      "min_y": 48,
+      "max_y": 180
+    }
+  },
+  "biomes": {
+    "latexcraft:crimson_resin_grottos": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:crimson_tendril_weaver",
+            "weight": 22,
+            "count": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            }
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:crimson_tendril_weaver": {
+          "energy_budget": 0.55,
+          "charge": 0.35
+        }
+      }
+    },
+    "latexcraft:velvet_rubber_forest": {
+      "spawns_by_category": {
+        "ambient": [
+          {
+            "type": "latexcraft:velvet_manta_glider",
+            "weight": 14,
+            "count": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            }
+          }
+        ],
+        "monster": [
+          {
+            "type": "latexcraft:crimson_tendril_weaver",
+            "weight": 10,
+            "count": 1
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:velvet_manta_glider": {
+          "energy_budget": 0.4,
+          "charge": 0.25
+        },
+        "latexcraft:crimson_tendril_weaver": {
+          "energy_budget": 0.5,
+          "charge": 0.35
+        }
+      }
+    },
+    "latexcraft:metallic_canopy_glades": {
+      "spawns_by_category": {
+        "ambient": [
+          {
+            "type": "latexcraft:velvet_manta_glider",
+            "weight": 12,
+            "count": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            }
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:velvet_manta_glider": {
+          "energy_budget": 0.4,
+          "charge": 0.25
+        }
+      }
+    },
+    "latexcraft:amethyst_crystal_savanna": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:prismatic_crystal_wraith",
+            "weight": 18,
+            "count": {
+              "type": "minecraft:uniform",
+              "min_inclusive": 1,
+              "max_inclusive": 2
+            }
+          }
+        ],
+        "ambient": [
+          {
+            "type": "latexcraft:velvet_manta_glider",
+            "weight": 10,
+            "count": 1
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:prismatic_crystal_wraith": {
+          "energy_budget": 0.55,
+          "charge": 0.35
+        },
+        "latexcraft:velvet_manta_glider": {
+          "energy_budget": 0.35,
+          "charge": 0.25
+        }
+      }
+    },
+    "latexcraft:containment_citadel_grounds": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:prismatic_crystal_wraith",
+            "weight": 16,
+            "count": 1
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:prismatic_crystal_wraith": {
+          "energy_budget": 0.5,
+          "charge": 0.35
+        }
+      }
+    },
+    "latexcraft:obsidian_spire_highlands": {
+      "spawns_by_category": {
+        "ambient": [
+          {
+            "type": "latexcraft:velvet_manta_glider",
+            "weight": 12,
+            "count": 1
+          }
+        ],
+        "monster": [
+          {
+            "type": "latexcraft:prismatic_crystal_wraith",
+            "weight": 12,
+            "count": 1
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:velvet_manta_glider": {
+          "energy_budget": 0.35,
+          "charge": 0.25
+        },
+        "latexcraft:prismatic_crystal_wraith": {
+          "energy_budget": 0.5,
+          "charge": 0.35
+        }
+      }
+    },
+    "latexcraft:bioluminescent_abyss_canyon": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:crimson_tendril_weaver",
+            "weight": 12,
+            "count": 1
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:crimson_tendril_weaver": {
+          "energy_budget": 0.5,
+          "charge": 0.35
+        }
+      }
+    }
+  }
+}

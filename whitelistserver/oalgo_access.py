@@ -209,6 +209,11 @@ class Store:
     def is_whitelisted(self, user_key):
         return user_key in self.data["whitelist"]
 
+    def is_developer(self, user_key):
+        """Whether the admin made this account a developer. Kept on the account, not by name, so whoever registers a
+        deleted name again does not get it. It gives no access: the whitelist alone decides that."""
+        return self.data["users"].get(user_key, {}).get("developer") is True
+
 
 # --------------------------------------------------------------------------------------------- rate limits
 
@@ -297,6 +302,7 @@ class RateLimiter:
 
 R2_DEFAULT_ENDPOINT = "https://ca119b3c51971ca35f9be6f26926a535.r2.cloudflarestorage.com"
 R2_DEFAULT_BUCKET = "mod"
+R2_DEVELOPMENT_BUCKET = "development"   # the launcher's Development channel: developers only, same endpoint and keys
 R2_ENDPOINT_RE = re.compile(r"^https://[0-9a-f]{32}(\.eu|\.fedramp)?\.r2\.cloudflarestorage\.com$")
 R2_BUCKET_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
 R2_KEY_RE = re.compile(r"^[A-Za-z0-9]{16,128}$")
@@ -584,12 +590,13 @@ class R2Config:
         with self.lock:
             _write_private(self.path, lambda f: json.dump(cfg, f))
 
-    def client(self):
+    def client(self, bucket=None):
+        """The bucket the panel manages, or another one with the same endpoint and keys. None when not set up."""
         cfg = self.load()
         if not (cfg["access_key"] and cfg["secret_key"]):
             return None
         endpoint = cfg["endpoint"].strip().rstrip("/")
-        bucket = cfg["bucket"].strip()
+        bucket = bucket or cfg["bucket"].strip()
         if not R2_ENDPOINT_RE.match(endpoint) or not R2_BUCKET_RE.match(bucket):
             sys.stderr.write("invalid R2 endpoint or bucket ignored\n")
             return None
@@ -1010,6 +1017,7 @@ class Handler(BaseHTTPRequestHandler):
             ("POST", "/admin/whitelist/add"): self.admin_whitelist_add,
             ("POST", "/admin/whitelist/remove"): self.admin_whitelist_remove,
             ("POST", "/admin/account/delete"): self.admin_account_delete,
+            ("POST", "/admin/account/developer"): self.admin_account_developer,
             ("POST", "/admin/play"): self.admin_play,
             ("GET", "/admin/files"): self.admin_files,
             ("POST", "/admin/files/upload"): self.admin_files_upload,
@@ -1040,7 +1048,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def access_reply(self, user_key, token=None):
         user = self.store.data["users"][user_key]
-        reply = {"user": user["name"], "access": self.store.is_whitelisted(user_key), "play": self.store.play()}
+        reply = {"user": user["name"], "access": self.store.is_whitelisted(user_key),
+                 "developer": self.store.is_developer(user_key), "play": self.store.play()}
         if token:
             reply["token"] = token
         return reply
@@ -1152,15 +1161,24 @@ class Handler(BaseHTTPRequestHandler):
 
     def api_mods(self):
         """The mod jars in the R2 bucket, each with a download link that works for 15 minutes. Whitelisted players only:
-        the R2 keys stay on this server, so the launcher never holds anything that could list or fetch the bucket."""
+        the R2 keys stay on this server, so the launcher never holds anything that could list or fetch the bucket.
+        ?channel=development lists the development bucket instead, for players who are also developers."""
+        query = parse_qs(self.path.split("?", 1)[1], max_num_fields=20) if "?" in self.path else {}
+        channel = query.get("channel", ["main"])[0]
+        if channel not in ("main", "development"):
+            return self.json(400, {"error": "Unknown channel."})
+        development = channel == "development"
         with self.store.lock:
             key = self.store.session_user(self.bearer())
             allowed = key is not None and self.store.is_whitelisted(key)
+            developer = key is not None and self.store.is_developer(key)
         if key is None:
             return self.json(401, {"error": "Your login has expired. Log in again."})
         if not allowed:
             return self.json(403, {"error": "You don't have access to this modpack."})
-        client = self.r2config.client()
+        if development and not developer:
+            return self.json(403, {"error": "Only developers can use the Development channel."})
+        client = self.r2config.client(R2_DEVELOPMENT_BUCKET) if development else self.r2config.client()
         if client is None:
             return self.json(503, {"error": "The mod storage is not set up on the server yet."})
         try:
@@ -1177,6 +1195,9 @@ class Handler(BaseHTTPRequestHandler):
                     or any(ord(ch) < 32 or ch in '<>:"|?*' for ch in name)):
                 continue
             filtered.append((name, size, etag))
+        if development and not filtered:
+            # An empty list would make the launcher remove every mod it installed.
+            return self.json(503, {"error": "The development bucket has no mods in it yet."})
         listing_hash = hashlib.sha256(
             "".join(f"{n}|{s}|{e}\n" for n, s, e in sorted(filtered, key=lambda x: (x[0].lower(), x[0]))).encode("utf-8")
         ).hexdigest()[:32]
@@ -1187,7 +1208,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, b"", "application/json; charset=utf-8", {"ETag": listing_etag})
         files = [{"name": name, "size": size, "etag": etag, "url": client.presign_get(name)}
                  for name, size, etag in filtered]
-        self.json(200, {"files": files}, {"ETag": listing_etag})
+        self.json(200, {"channel": channel, "files": files}, {"ETag": listing_etag})
 
     @staticmethod
     def _etag_matches(if_none_match, current_etag):
@@ -1440,9 +1461,11 @@ class Handler(BaseHTTPRequestHandler):
                     "play_off": "Play is off. Launchers show your message and keep Play grayed out.",
                     "saved": "Admin login saved.", "added": "Added to the whitelist.", "removed": "Removed from the whitelist.",
                     "deleted": "Account deleted.", "bad": "Use 3 to 16 letters, numbers or underscores.",
-                    "full": "The whitelist is full.", "exists": "That name is already on the whitelist."}
+                    "full": "The whitelist is full.", "exists": "That name is already on the whitelist.",
+                    "dev_on": "The account is now a developer.", "dev_off": "The account is no longer a developer.",
+                    "gone": "That account no longer exists."}
         m = query.get("m", [""])[0]
-        note = f'<div class="msg{" err" if m in ("bad", "full", "exists") else ""}">{esc(messages[m])}</div>' if m in messages else ""
+        note = f'<div class="msg{" err" if m in ("bad", "full", "exists", "gone") else ""}">{esc(messages[m])}</div>' if m in messages else ""
         csrf = self.csrf_field(s)
 
         with self.store.lock:
@@ -1474,12 +1497,17 @@ class Handler(BaseHTTPRequestHandler):
                 access = '<span class="no">no access</span>'
                 action = f"""<form method="post" action="/admin/whitelist/add">{csrf}
 <input type="hidden" name="username" value="{esc(u["name"])}"><button class="small">Grant</button></form>"""
-            urows.append(f"""<tr><td class="name">{esc(u["name"])}</td><td>{access}</td>
+            developer = u.get("developer") is True
+            role = '<b class="ok">Developer</b>' if developer else '<span class="no">Player</span>'
+            urows.append(f"""<tr><td class="name">{esc(u["name"])}</td><td>{access}</td><td>{role}</td>
 <td class="muted">{esc(fmt_time(u.get("created")))}</td><td class="muted">{esc(fmt_time(u.get("seen")))}</td>
 <td class="r nowrap">{action}
+<form method="post" action="/admin/account/developer">{csrf}<input type="hidden" name="username" value="{esc(key)}">
+<input type="hidden" name="developer" value="{"0" if developer else "1"}">
+<button class="small">{"Remove dev" if developer else "Make dev"}</button></form>
 <form method="post" action="/admin/account/delete">{csrf}<input type="hidden" name="username" value="{esc(key)}">
 <button class="small danger">Delete</button></form></td></tr>""")
-        users_table = ("<table><tr><th>Account</th><th>Access</th><th>Registered</th><th>Last seen</th><th></th></tr>"
+        users_table = ("<table><tr><th>Account</th><th>Access</th><th>Role</th><th>Registered</th><th>Last seen</th><th></th></tr>"
                        + "".join(urows) + "</table>" if urows else '<p class="muted">No launcher accounts yet.</p>')
 
         self.html(page("Whitelist", f"""
@@ -1503,7 +1531,8 @@ class Handler(BaseHTTPRequestHandler):
 <div class="card"><h2>On the whitelist ({len(whitelist)})</h2>{wl_table}</div>
 <div class="card"><h2>Launcher accounts ({len(users)})</h2>
 <p class="muted">Anyone can register. Grant access only to accounts you recognise. If someone else took a friend's
-name, delete that account so your friend can register it.</p>{users_table}</div>"""))
+name, delete that account so your friend can register it. <b>Make dev</b> marks an account as a developer for the
+launcher; it does not give access by itself.</p>{users_table}</div>"""))
 
     def admin_play(self):
         s = self.require_admin()
@@ -1571,6 +1600,28 @@ name, delete that account so your friend can register it.</p>{users_table}</div>
                 self.store.save()
         self.log_message("account delete %s", key)
         self.redirect("/admin?m=deleted")
+
+    def admin_account_developer(self):
+        s = self.require_admin()
+        if s is None:
+            return
+        form = self.admin_form(s)
+        if form is None:
+            return
+        key = form.get("username", "").strip().lower()
+        developer = form.get("developer") == "1"  # the wanted state, so an old page or a double click cannot flip it back
+        with self.store.lock:
+            user = self.store.data["users"].get(key)
+            if user is None:
+                return self.redirect("/admin?m=gone")
+            if developer != self.store.is_developer(key):
+                if developer:
+                    user["developer"] = True
+                else:
+                    user.pop("developer", None)
+                self.store.save()
+        self.log_message("developer %s %s", "on" if developer else "off", key)
+        self.redirect("/admin?m=" + ("dev_on" if developer else "dev_off"))
 
     # --------------------------------------------------------------------- mod files (Cloudflare R2)
 

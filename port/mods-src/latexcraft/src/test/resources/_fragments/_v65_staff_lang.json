@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "item.latexcraft.matriarch_prismatic_staff": "Matriarch's Prismatic Staff",
+    "tooltip.latexcraft.matriarch_prismatic_staff.ability": "Right-Click — Prismatic Beam & Spike Ring (4.5s CD): 18-block piercing crystal beam erupts a 4.8-block spike ring at impact.",
+    "tooltip.latexcraft.matriarch_prismatic_staff.lore": "Crowned with the Matriarch's Prismatic Geode; refracts subterranean light into crystal lances.",
+    "tooltip.latexcraft.matriarch_prismatic_staff.passive": "Extended 4.25-block reach; strikes mark foes with prismatic Glowing refraction."
+  },
+  "it_it": {
+    "item.latexcraft.matriarch_prismatic_staff": "Bastone Prismatico della Matriarca",
+    "tooltip.latexcraft.matriarch_prismatic_staff.ability": "Tasto Destro — Raggio Prismatico e Anello di Guglie (4,5s ricarica): raggio perforante da 18 blocchi che scatena un anello di guglie da 4,8 blocchi all'impatto.",
+    "tooltip.latexcraft.matriarch_prismatic_staff.lore": "Coronato dal Geode Prismatico della Matriarca; rifrange la luce sotterranea in lance di cristallo.",
+    "tooltip.latexcraft.matriarch_prismatic_staff.passive": "Portata estesa di 4,25 blocchi; i colpi marchiano i nemici con luminescenza prismatica."
+  }
+}

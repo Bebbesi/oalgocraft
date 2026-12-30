@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "LWL",
+    "GOG",
+    "B B"
+  ],
+  "key": {
+    "L": "latexcraft:latex_sheet",
+    "W": "minecraft:magenta_wool",
+    "G": "minecraft:gold_ingot",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:velvet_cushion_ottoman",
+    "count": 1
+  }
+}

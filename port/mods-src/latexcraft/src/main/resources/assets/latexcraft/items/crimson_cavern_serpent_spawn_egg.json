@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/crimson_cavern_serpent_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -5892566
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1125184
+      }
+    ]
+  }
+}

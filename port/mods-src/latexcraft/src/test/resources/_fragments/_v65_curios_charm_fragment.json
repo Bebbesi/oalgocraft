@@ -1,0 +1,8 @@
+{
+  "target": "data/curios/tags/item/charm.json",
+  "replace": false,
+  "values": [
+    "latexcraft:behemoth_hadal_gill_charm",
+    "latexcraft:matriarch_prism_focus_charm"
+  ]
+}

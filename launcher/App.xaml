@@ -322,6 +322,89 @@
       </Setter>
     </Style>
 
+    <!-- A small menu for the title strip (the developers' channel menu). -->
+    <Style x:Key="ChromeComboBoxItem" TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+      <Setter Property="Padding" Value="10,6" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBoxItem">
+            <Border x:Name="Row" Background="Transparent" Padding="{TemplateBinding Padding}">
+              <ContentPresenter />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsSelected" Value="True">
+                <Setter Property="Foreground" Value="{StaticResource EdgeHi}" />
+              </Trigger>
+              <Trigger Property="IsHighlighted" Value="True">
+                <Setter TargetName="Row" Property="Background" Value="{StaticResource FaceHi}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
+    <Style x:Key="ChromeComboBox" TargetType="ComboBox">
+      <Setter Property="Height" Value="26" />
+      <Setter Property="Foreground" Value="{StaticResource Ink}" />
+      <Setter Property="FontFamily" Value="{StaticResource Sans}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+      <Setter Property="FontSize" Value="12" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="ItemContainerStyle" Value="{StaticResource ChromeComboBoxItem}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Focusable="False" ClickMode="Press"
+                            IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Background="Transparent" />
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <Border x:Name="Face" IsHitTestVisible="False" Background="{StaticResource Face}"
+                      BorderBrush="{StaticResource Edge}" BorderThickness="2" SnapsToDevicePixels="True">
+                <DockPanel Margin="8,0">
+                  <Path x:Name="Arrow" DockPanel.Dock="Right" Data="M0,0 L8,0 L4,5 Z" Fill="{StaticResource Edge}"
+                        VerticalAlignment="Center" Margin="8,1,0,0" />
+                  <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" VerticalAlignment="Center" />
+                </DockPanel>
+              </Border>
+              <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True" Focusable="False"
+                     IsOpen="{TemplateBinding IsDropDownOpen}">
+                <Border Background="#F2120D0B" BorderBrush="{StaticResource Edge}" BorderThickness="2"
+                        MinWidth="{TemplateBinding ActualWidth}" SnapsToDevicePixels="True">
+                  <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Face" Property="Background" Value="{StaticResource FaceHi}" />
+                <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource EdgeHi}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="Face" Property="BorderBrush" Value="{StaticResource EdgeHi}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Face" Property="Background" Value="#BF292523" />
+                <Setter TargetName="Face" Property="BorderBrush" Value="#665A49" />
+                <Setter TargetName="Arrow" Property="Fill" Value="#665A49" />
+                <Setter Property="Foreground" Value="{StaticResource Muted}" />
+                <Setter Property="Cursor" Value="Arrow" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+
     <Style TargetType="ToolTip">
       <Setter Property="Foreground" Value="{StaticResource Ink}" />
       <Setter Property="FontFamily" Value="{StaticResource Sans}" />

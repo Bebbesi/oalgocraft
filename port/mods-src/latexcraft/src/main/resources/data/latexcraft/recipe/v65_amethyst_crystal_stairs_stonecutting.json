@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:cracked_amethyst_basalt",
+  "result": {
+    "id": "latexcraft:amethyst_crystal_stairs",
+    "count": 1
+  }
+}

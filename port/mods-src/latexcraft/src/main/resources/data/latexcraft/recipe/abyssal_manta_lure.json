@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " P ",
+    "OCO",
+    "VGV"
+  ],
+  "key": {
+    "P": "minecraft:prismarine_crystals",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "C": "latexcraft:glowing_latex_coral_fan",
+    "V": "latexcraft:vulcanized_rubber",
+    "G": "minecraft:glow_ink_sac"
+  },
+  "result": {
+    "id": "latexcraft:abyssal_manta_lure",
+    "count": 1
+  }
+}

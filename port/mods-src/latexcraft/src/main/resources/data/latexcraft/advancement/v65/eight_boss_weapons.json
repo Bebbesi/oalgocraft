@@ -1,0 +1,126 @@
+{
+  "parent": "latexcraft:v64/six_boss_weapons",
+  "display": {
+    "icon": {
+      "id": "latexcraft:behemoth_abyssal_trident"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.eight_boss_weapons.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.eight_boss_weapons.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "sovereign_abyssal_whip": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_whip"
+          }
+        ]
+      }
+    },
+    "broodmother_crystal_fang": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:broodmother_crystal_fang"
+          }
+        ]
+      }
+    },
+    "architect_arc_lance": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:architect_arc_lance"
+          }
+        ]
+      }
+    },
+    "seraph_crimson_glaive": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:seraph_crimson_glaive"
+          }
+        ]
+      }
+    },
+    "empress_obsidian_scepter": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:empress_obsidian_scepter"
+          }
+        ]
+      }
+    },
+    "colossus_vulcan_hammer": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:colossus_vulcan_hammer"
+          }
+        ]
+      }
+    },
+    "behemoth_abyssal_trident": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:behemoth_abyssal_trident"
+          }
+        ]
+      }
+    },
+    "matriarch_prismatic_staff": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:matriarch_prismatic_staff"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sovereign_abyssal_whip"
+    ],
+    [
+      "broodmother_crystal_fang"
+    ],
+    [
+      "architect_arc_lance"
+    ],
+    [
+      "seraph_crimson_glaive"
+    ],
+    [
+      "empress_obsidian_scepter"
+    ],
+    [
+      "colossus_vulcan_hammer"
+    ],
+    [
+      "behemoth_abyssal_trident"
+    ],
+    [
+      "matriarch_prismatic_staff"
+    ]
+  ],
+  "rewards": {
+    "experience": 2500
+  }
+}

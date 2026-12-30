@@ -105,6 +105,7 @@ public final class CrystalMantisStalkerEntity extends Monster {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
@@ -112,7 +113,8 @@ public final class CrystalMantisStalkerEntity extends Monster {
         }
         BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
         checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
-        if (!level.getBlockState(checkPos).isFaceSturdy(level, checkPos, Direction.UP)) {
+        if (level.isOutsideBuildHeight(checkPos)
+                || !level.getBlockState(checkPos).isFaceSturdy(level, checkPos, Direction.UP)) {
             return false;
         }
         return checkMobSpawnRules(entityType, level, spawnReason, pos, random);
