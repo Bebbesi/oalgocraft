@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 863419207,
+    "separation": 12,
+    "spacing": 26
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:latex_prison_fortress",
+      "weight": 1
+    }
+  ]
+}

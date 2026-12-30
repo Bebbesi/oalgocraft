@@ -288,6 +288,14 @@ class StructureNbtIntegrityTest {
             }
         }
 
+        // Every structure must also have >= 6 architectural cell_light_strip accents
+        for (ParsedStructure s : structures.values()) {
+            long lightCount = s.grid.values().stream()
+                    .filter(b -> "latexcraft:cell_light_strip".equals(b.palette.name))
+                    .count();
+            assertTrue(lightCount >= 6, s.name + ": expected >=6 architectural cell_light_strip lights, got " + lightCount);
+        }
+
         // Verify bio_dome_conservatory glass hemisphere is 100% watertight (no leaks to bounding-box exterior)
         ParsedStructure dome = structures.get("bio_dome_conservatory");
         assertNotNull(dome);
@@ -579,28 +587,48 @@ class StructureNbtIntegrityTest {
             assertTrue(e.getValue() >= 2, "Biome " + e.getKey() + " covered by fewer than 2 structures: " + e.getValue());
         }
 
-        // Structure sets: balanced spacing [20..36], separation [8..14], unique salts, all 8 structures covered
+        // Structure sets: 4 calibrated sets (mid-tier [16..24]/[7..11], major fortresses/citadels [26..32]/[12..16])
         Set<String> covered = new HashSet<>();
         Set<Integer> salts = new HashSet<>();
-        try (Stream<Path> walk = Files.list(dataRoot.resolve("worldgen/structure_set"))) {
+        Set<String> majorSets = Set.of("latex_fortresses.json", "leviathan_citadel.json");
+        Path setDir = dataRoot.resolve("worldgen/structure_set");
+        try (Stream<Path> walk = Files.list(setDir)) {
             List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(3, sets.size(), "Expected 3 balanced structure_set JSONs");
+            assertEquals(4, sets.size(), "Expected 4 calibrated structure_set JSONs");
             for (Path ss : sets) {
+                String fn = ss.getFileName().toString();
                 JsonObject obj = parseJsonNoBom(ss);
                 JsonObject pl = obj.getAsJsonObject("placement");
                 int spacing = pl.get("spacing").getAsInt();
                 int separation = pl.get("separation").getAsInt();
                 int salt = pl.get("salt").getAsInt();
-                assertTrue(spacing >= 20 && spacing <= 36, ss.getFileName() + ": spacing out of [20..36]: " + spacing);
-                assertTrue(separation >= 8 && separation <= 14 && separation < spacing,
-                        ss.getFileName() + ": separation out of [8..14]: " + separation);
+                if (majorSets.contains(fn)) {
+                    assertTrue(spacing >= 26 && spacing <= 32, fn + ": major spacing out of [26..32]: " + spacing);
+                    assertTrue(separation >= 12 && separation <= 16 && separation < spacing,
+                            fn + ": major separation out of [12..16]: " + separation);
+                } else {
+                    assertTrue(spacing >= 16 && spacing <= 24, fn + ": mid-tier spacing out of [16..24]: " + spacing);
+                    assertTrue(separation >= 7 && separation <= 11 && separation < spacing,
+                            fn + ": mid-tier separation out of [7..11]: " + separation);
+                }
                 assertTrue(salts.add(salt), "Duplicate structure_set salt: " + salt);
+                if (pl.has("exclusion_zone")) {
+                    JsonObject ez = pl.getAsJsonObject("exclusion_zone");
+                    String otherSet = ez.get("other_set").getAsString();
+                    assertTrue(otherSet.startsWith("latexcraft:"), fn + ": invalid exclusion_zone.other_set: " + otherSet);
+                    String otherId = otherSet.substring("latexcraft:".length());
+                    assertFalse(fn.equals(otherId + ".json"), fn + ": self-referencing exclusion_zone");
+                    assertTrue(Files.isRegularFile(setDir.resolve(otherId + ".json")),
+                            fn + ": exclusion_zone references missing set " + otherSet);
+                    int chunks = ez.get("chunk_count").getAsInt();
+                    assertTrue(chunks >= 1 && chunks <= 16, fn + ": invalid exclusion_zone.chunk_count: " + chunks);
+                }
 
                 for (JsonElement stEl : obj.getAsJsonArray("structures")) {
                     String sRef = stEl.getAsJsonObject().get("structure").getAsString();
                     assertTrue(sRef.startsWith("latexcraft:"));
                     String sId = sRef.substring("latexcraft:".length());
-                    assertTrue(structures.containsKey(sId), ss.getFileName() + ": references unknown structure " + sRef);
+                    assertTrue(structures.containsKey(sId), fn + ": references unknown structure " + sRef);
                     covered.add(sId);
                 }
             }

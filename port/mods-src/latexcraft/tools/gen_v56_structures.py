@@ -781,6 +781,7 @@ class StructureBuilder:
                 "latexcraft:rose_crystal_spire",
                 "latexcraft:rubber_boulder",
                 "latexcraft:leviathan_altar",
+                "minecraft:lectern",
                 "minecraft:black_banner",
                 "minecraft:red_banner",
             ):
@@ -1065,15 +1066,24 @@ def build_latex_prison_fortress() -> StructureBuilder:
         # Clear generous 4-block headroom above stairs (including y=8 stairwell opening)
         s.fill_air(8, y + 1, z, 8, min(y + 4, 12), z)
         s.fill_air(16, y + 1, z, 16, min(y + 4, 12), z)
-    # Upper Warden Gallery (south mezzanine y=9..12, z=20..22) with metallic_rubber_shale wing walkways
+    # Upper Warden Gallery (south mezzanine y=9..12, z=20..22) with metallic_rubber_shale walkways & warden bench
     s.fill(3, 8, 3, 6, 8, 21, MS)
     s.fill(18, 8, 3, 21, 8, 21, MS)
     s.place_spawner(12, 9, 21, "latexcraft:spire_sentinel", spawn_count=1, max_nearby=4)
+    s.set(10, 9, 22, "latexcraft:latex_vat", {"fill": "4"})
+    s.set(12, 9, 22, "minecraft:lectern", {"facing": "north", "has_book": "false", "powered": "false"})
+    s.set(14, 9, 22, "latexcraft:vulcanizer", {"facing": "north", "lit": "true"})
+    for sx_s in (8, 16):
+        s.set(sx_s, 9, 22, CS)
+        s.set(sx_s, 10, 22, "latexcraft:rose_crystal_spire")
     s.place_chest(4, 9, 21, "north", "latexcraft:chests/latex_prison_loot")
     s.place_chest(20, 9, 21, "north", "latexcraft:chests/latex_prison_loot")
-    # Mezzanine lighting on ceiling (y=12, facing=down)
+    # Mezzanine lighting on ceiling (y=12, facing=down) + exterior architectural accent strips
     for lx, lz in ((4, 6), (4, 16), (20, 6), (20, 16), (12, 6), (12, 21)):
         s.place_light(lx, 12, lz, "down")
+    for lx in (6, 18):
+        s.place_light(lx, 11, 0, "north")
+        s.place_light(lx, 11, 24, "south")
     # Wall lights along atrium (solidly backed by W cell dividers at z=4 & z=11!)
     for lz in (4, 11):
         s.place_light(8, 6, lz, "east")
@@ -1190,6 +1200,8 @@ def build_latex_cult_outpost() -> StructureBuilder:
     s.set(8, 4, 11, "minecraft:polished_blackstone_brick_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
     s.set(9, 4, 11, "minecraft:polished_blackstone_brick_stairs", {"facing": "south", "half": "bottom", "shape": "straight", "waterlogged": "false"})
     s.place_cross(8, 5, 12, "north", "x_spread")
+    s.set(7, 5, 12, "minecraft:lectern", {"facing": "north", "has_book": "false", "powered": "false"})
+    s.set(9, 5, 12, "latexcraft:rose_crystal_spire")
     s.place_small_tank(5, 5, 12, "north", "black_latex")
     s.place_small_tank(11, 5, 12, "north", "goo")
 
@@ -1213,11 +1225,13 @@ def build_latex_cult_outpost() -> StructureBuilder:
         s.set(lx, 8, lz, "minecraft:soul_lantern", {"hanging": "true", "waterlogged": "false"})
     for tx, tz in ((3, 3), (13, 3), (3, 13), (13, 13)):
         s.place_tendril(tx, 9, tz, 2)
-    # Interior wall light strips (strictly wall-backed!)
+    # Interior wall light strips (strictly wall-backed!) + upper vault N/S accent lights
     s.place_light(3, 6, 4, "east")
     s.place_light(13, 6, 4, "west")
     s.place_light(3, 6, 12, "east")
     s.place_light(13, 6, 12, "west")
+    s.place_light(8, 9, 3, "south")
+    s.place_light(8, 9, 13, "north")
 
     return s
 
@@ -1386,6 +1400,14 @@ def build_leviathan_citadel() -> StructureBuilder:
     s.place_spawner(10, 10, 2, "latexcraft:spire_sentinel", spawn_count=1, max_nearby=4)
     s.set(20, 9, 28, SL)
     s.place_spawner(20, 10, 28, "latexcraft:abyssal_goo_hound", spawn_count=1, max_nearby=4)
+    # East & West Gallery Command Benches (vulcanizer, latex_vat, ritual lectern on solid SL pads)
+    for bz in (11, 12):
+        s.set(2, 9, bz, SL)
+        s.set(28, 9, bz, SL)
+    s.set(2, 10, 11, "latexcraft:vulcanizer", {"facing": "east", "lit": "true"})
+    s.set(2, 10, 12, "latexcraft:latex_vat", {"fill": "4"})
+    s.set(28, 10, 11, "minecraft:lectern", {"facing": "west", "has_book": "false", "powered": "false"})
+    s.set(28, 10, 12, "latexcraft:latex_vat", {"fill": "4"})
 
     # Open-sky arena ring roof cornice (y=14, 3 blocks deep around perimeter) + steel trusses + hanging tendrils
     for p in range(2, 29):
@@ -1411,6 +1433,11 @@ def build_leviathan_citadel() -> StructureBuilder:
         s.place_light(p, 13, 27, "down")
     s.place_light(3, 13, 15, "down")
     s.place_light(27, 13, 15, "down")
+    # High corner monolith courtyard beacon strips (solidly backed by 4x4 RS towers)
+    s.place_light(4, 13, 3, "east")
+    s.place_light(26, 13, 3, "west")
+    s.place_light(4, 13, 27, "east")
+    s.place_light(26, 13, 27, "west")
 
     return s
 
@@ -1470,6 +1497,9 @@ def build_extraction_refinery_tower() -> StructureBuilder:
     s.fill(11, 6, 2, 12, 8, 2, GL)
     s.fill(4, 6, 14, 12, 8, 14, GL)
     s.place_light(8, 8, 1, "north")
+    for lx in (3, 13):
+        s.place_light(lx, 8, 1, "north")
+        s.place_light(lx, 8, 15, "south")
 
     # Pump house equipment
     s.set(4, 5, 12, "latexcraft:vulcanizer", {"facing": "north", "lit": "true"})
@@ -1526,11 +1556,15 @@ def build_extraction_refinery_tower() -> StructureBuilder:
             if s.get_id(hi, deck_y, p) == "minecraft:air":
                 s.set(hi, deck_y, p, SB)
 
-    # Pressure accumulator small tanks & vulcanized_juggernaut spawner on mid deck (clear of all 3 stair flights!)
+    # Pressure accumulator small tanks, mid-deck refining bench & vulcanized_juggernaut spawner
     s.place_small_tank(8, 17, 4, "south", "goo")
     s.place_small_tank(12, 17, 8, "west", "black_latex")
     s.set(12, 16, 5, SL)
     s.place_spawner(12, 17, 5, "latexcraft:vulcanized_juggernaut", spawn_count=1, max_nearby=3)
+    s.set(12, 16, 10, MS)
+    s.set(12, 16, 11, MS)
+    s.set(12, 17, 10, "latexcraft:vulcanizer", {"facing": "west", "lit": "true"})
+    s.set(12, 17, 11, "latexcraft:latex_vat", {"fill": "4"})
 
     # Glowing vertical light strips mounted on the 4 steel corner columns
     for ly in (13, 19):
@@ -1569,9 +1603,12 @@ def build_extraction_refinery_tower() -> StructureBuilder:
     s.set(8, 27, 8, "latexcraft:containment_spire_cap")
     for ax, az in ((3, 3), (13, 3), (3, 13), (13, 13)):
         s.set(ax, 27, az, "minecraft:lightning_rod", {"facing": "up", "powered": "false", "waterlogged": "false"})
-    # Upper deck loot chests & spire_sentinel guardian spawner
+    # Upper deck loot chests, control bench (vulcanizer + lectern + latex_vat) & spire_sentinel spawner
     s.place_chest(11, 23, 5, "west", "latexcraft:chests/refinery_tower_loot")
     s.place_chest(11, 23, 11, "west", "latexcraft:chests/refinery_tower_loot")
+    s.set(7, 23, 4, "latexcraft:vulcanizer", {"facing": "south", "lit": "true"})
+    s.set(8, 23, 4, "minecraft:lectern", {"facing": "south", "has_book": "false", "powered": "false"})
+    s.set(9, 23, 4, "latexcraft:latex_vat", {"fill": "4"})
     s.place_spawner(8, 23, 12, "latexcraft:spire_sentinel", spawn_count=1, max_nearby=3)
     for lx, lz in ((4, 8), (12, 8), (8, 4), (8, 12)):
         s.place_light(lx, 25, lz, "down")
@@ -1687,9 +1724,11 @@ def build_ruined_containment_lab() -> StructureBuilder:
     s.set(11, 4, 11, "latexcraft:glossy_tall_grass")
     s.set(8, 4, 12, "latexcraft:latex_bulb_plant")
     s.set(12, 4, 12, "latexcraft:rubber_boulder")
-    # Bioluminescent hanging_goo_tendril strands draping from exposed steel roof beams
+    # Bioluminescent hanging_goo_tendril strands draping from exposed steel roof beams + breach accent lights
     s.place_tendril(8, 8, 5, 2)
     s.place_tendril(12, 8, 9, 2)
+    s.place_light(7, 6, 3, "east")
+    s.place_light(13, 6, 3, "west")
     s.place_spawner(10, 3, 9, "latexcraft:rubber_weaver", spawn_count=1, max_nearby=4)
 
     # 5. East Wing (x=14..18, z=2..16): Research & Synthesis Laboratory on metallic_rubber_shale
@@ -1698,10 +1737,15 @@ def build_ruined_containment_lab() -> StructureBuilder:
     s.fill(14, 5, 4, 14, 7, 6, GL)
     s.fill(14, 5, 11, 14, 7, 13, GL)
     s.place_door(14, 4, 8, "latexcraft:reinforced_prison_door", facing="west", hinge="left")
-    # Lab apparatus + twin pre-assembled 1x1x2 cylindrical small tanks
-    s.set(18, 4, 4, "latexcraft:vulcanizer", {"facing": "west", "lit": "false"})
+    # Double-station lab apparatus (vulcanizers, vats, brewing stand, rose_crystal specimen, lectern, bookshelves & twin tanks)
+    s.set(18, 4, 3, "latexcraft:latex_vat", {"fill": "4"})
+    s.set(18, 4, 4, "latexcraft:vulcanizer", {"facing": "west", "lit": "true"})
     s.set(18, 4, 5, "latexcraft:latex_vat", {"fill": "3"})
     s.set(18, 4, 6, "minecraft:brewing_stand", {"has_bottle_0": "false", "has_bottle_1": "false", "has_bottle_2": "false"})
+    s.set(18, 4, 7, "latexcraft:vulcanizer", {"facing": "west", "lit": "false"})
+    s.set(18, 4, 9, "latexcraft:crimson_resin_stone")
+    s.set(18, 5, 9, "latexcraft:rose_crystal_spire")
+    s.set(18, 4, 10, "minecraft:lectern", {"facing": "west", "has_book": "false", "powered": "false"})
     s.set(18, 4, 11, "minecraft:bookshelf")
     s.set(18, 5, 11, "minecraft:bookshelf")
     s.set(18, 4, 12, "minecraft:bookshelf")
@@ -1904,9 +1948,21 @@ def build_resin_sanctuary_shrine() -> StructureBuilder:
     s.place_banner(8, 5, 10, "minecraft:red_banner", 0, shrine_patterns)
     s.place_banner(10, 5, 10, "minecraft:red_banner", 0, shrine_patterns)
 
+    # Welcoming Sanctuary Lore Lectern & Focal Offering Chest in front of the glowing rose-crystal altar!
+    s.set(9, 4, 5, "minecraft:lectern", {"facing": "north", "has_book": "false", "powered": "false"})
+    s.place_chest(9, 5, 7, "north", "latexcraft:chests/resin_shrine_loot")
     # Side offering chests (cleanly backed by gothic perimeter screens)
     s.place_chest(4, 4, 9, "east", "latexcraft:chests/resin_shrine_loot")
     s.place_chest(14, 4, 9, "west", "latexcraft:chests/resin_shrine_loot")
+    # 8 Architectural cell_light_strip accents mounted cleanly on the 4 massive 2x2 obsidian corner spires
+    s.place_light(4, 6, 3, "east")
+    s.place_light(14, 6, 3, "west")
+    s.place_light(4, 6, 15, "east")
+    s.place_light(14, 6, 15, "west")
+    s.place_light(3, 6, 4, "south")
+    s.place_light(15, 6, 4, "south")
+    s.place_light(3, 6, 14, "north")
+    s.place_light(15, 6, 14, "north")
     # Spawners: cultist beneath central altar + abyssal_goo_hound guarding south causeway
     s.place_spawner(9, 3, 9, "latexcraft:latex_cultist", spawn_count=2, max_nearby=5)
     s.place_spawner(9, 2, 13, "latexcraft:abyssal_goo_hound", spawn_count=1, max_nearby=4)
@@ -2082,10 +2138,15 @@ def build_bio_dome_conservatory() -> StructureBuilder:
             if fid == "latexcraft:goo_reed":
                 s.set(fx, 5, fz, fid)
 
-    # 6. Botanical Research Alcoves (N, W, E inner perimeter) with 3 Research Chests
+    # 6. Botanical Research Alcoves (N, W, E inner perimeter) with 3 Research Chests, Rose-Crystal Sconces & Observation Lectern
     s.place_chest(10, 4, 3, "south", "latexcraft:chests/bio_dome_loot")
     s.set(9, 4, 3, "minecraft:bookshelf")
     s.set(11, 4, 3, "minecraft:brewing_stand", {"has_bottle_0": "false", "has_bottle_1": "false", "has_bottle_2": "false"})
+    s.set(8, 4, 3, CS)
+    s.set(8, 5, 3, RC)
+    s.set(12, 4, 3, CS)
+    s.set(12, 5, 3, RC)
+    s.set(10, 4, 7, "minecraft:lectern", {"facing": "south", "has_book": "false", "powered": "false"})
     s.place_chest(3, 4, 10, "east", "latexcraft:chests/bio_dome_loot")
     s.place_small_tank(3, 4, 9, "east", "white_latex")
     s.place_chest(17, 4, 10, "west", "latexcraft:chests/bio_dome_loot")
@@ -2176,18 +2237,23 @@ def build_conduit_bridge_outpost() -> StructureBuilder:
         s.place_light((tx0 + tx1) // 2, 11, 6, "down")
         s.place_light(inner_x + (1 if inner_face == "east" else -1), 8, 5, inner_face)
         s.place_light(inner_x + (1 if inner_face == "east" else -1), 8, 7, inner_face)
+        s.place_light(step_x, 8, 6, OPPOSITE_DIR[inner_face])
 
-    # Tower interiors (armory loot chests, pre-assembled tanks, anvil, vulcanizer, goo_swooper & vulcanized_juggernaut spawners)
+    # Tower interiors & upper mezzanine storytelling (armory chests, tanks, anvil, vulcanizer, dispatch lectern, rose-crystal relay)
     s.place_chest(3, 6, 3, "south", "latexcraft:chests/conduit_bridge_loot")
     s.place_small_tank(5, 6, 3, "south", "black_latex")
     s.set(3, 6, 9, "latexcraft:vulcanizer", {"facing": "north", "lit": "true"})
     s.place_spawner(4, 6, 9, "latexcraft:goo_swooper", spawn_count=1, max_nearby=4)
     s.set(5, 6, 9, "minecraft:anvil", {"facing": "north"})
+    s.set(3, 9, 3, SL)
+    s.set(3, 10, 3, "minecraft:lectern", {"facing": "east", "has_book": "false", "powered": "false"})
 
     s.place_chest(23, 6, 9, "north", "latexcraft:chests/conduit_bridge_loot")
     s.place_small_tank(21, 6, 9, "north", "goo")
     s.set(23, 6, 3, "latexcraft:latex_vat", {"fill": "4"})
     s.place_spawner(22, 6, 3, "latexcraft:vulcanized_juggernaut", spawn_count=1, max_nearby=3)
+    s.set(23, 9, 9, CS)
+    s.set(23, 10, 9, "latexcraft:rose_crystal_spire")
 
     # 3. Elevated Steel & Catwalk Bridge Span (x=7..19, z=4..8, deck y=5 FLUSH with tower floors!)
     # Under-deck pressurized glass latex conduit pipe (y=4, z=5..7) with crimson_resin_stone pressure collars
@@ -2716,7 +2782,7 @@ def main() -> None:
         ),
         (
             build_ruined_containment_lab(),
-            ["latexcraft:velvet_rubber_forest", "latexcraft:latex_basin"],
+            ["latexcraft:velvet_rubber_forest", "latexcraft:latex_basin", "latexcraft:metallic_canopy_glades"],
             -3,
             "beard_box",
             64,
@@ -2740,7 +2806,7 @@ def main() -> None:
         ),
         (
             build_bio_dome_conservatory(),
-            ["latexcraft:velvet_rubber_forest", "latexcraft:metallic_canopy_glades"],
+            ["latexcraft:velvet_rubber_forest", "latexcraft:metallic_canopy_glades", "latexcraft:latex_basin"],
             -3,
             "beard_box",
             64,
@@ -2801,33 +2867,57 @@ def main() -> None:
             f"palette={pal_n:2d}  blocks={blk_n:5d}  chests={chest_n}  start_y={start_h}"
         )
 
-    # 3. Write 3 balanced structure_set JSONs (spacing 22/26/34, separation 9/10/14)
+    # 3. Write 4 balanced structure_set JSONs calibrated from live worldgen discovery metrics:
+    #    - Mid-tier landmarks/outposts: spacing 18-20, separation 8-9 (~220-450 block discovery)
+    #    - Major fortresses/citadels:   spacing 26-30, separation 12-14 (distinct salts + citadel exclusion_zone)
     structure_sets = {
         "latex_structures": {
             "placement": {
                 "type": "minecraft:random_spread",
+                "exclusion_zone": {
+                    "chunk_count": 4,
+                    "other_set": "latexcraft:leviathan_citadel",
+                },
                 "salt": 842917315,
-                "separation": 9,
-                "spacing": 22,
+                "separation": 8,
+                "spacing": 18,
             },
             "structures": [
-                {"structure": "latexcraft:latex_prison_fortress", "weight": 2},
-                {"structure": "latexcraft:latex_cult_outpost", "weight": 3},
+                {"structure": "latexcraft:ruined_containment_lab", "weight": 4},
                 {"structure": "latexcraft:extraction_refinery_tower", "weight": 3},
-                {"structure": "latexcraft:ruined_containment_lab", "weight": 3},
                 {"structure": "latexcraft:conduit_bridge_outpost", "weight": 3},
+                {"structure": "latexcraft:latex_cult_outpost", "weight": 3},
             ],
         },
         "latex_landmarks": {
             "placement": {
                 "type": "minecraft:random_spread",
+                "exclusion_zone": {
+                    "chunk_count": 4,
+                    "other_set": "latexcraft:leviathan_citadel",
+                },
                 "salt": 851926473,
-                "separation": 10,
+                "separation": 9,
+                "spacing": 20,
+            },
+            "structures": [
+                {"structure": "latexcraft:bio_dome_conservatory", "weight": 4},
+                {"structure": "latexcraft:resin_sanctuary_shrine", "weight": 3},
+            ],
+        },
+        "latex_fortresses": {
+            "placement": {
+                "type": "minecraft:random_spread",
+                "exclusion_zone": {
+                    "chunk_count": 4,
+                    "other_set": "latexcraft:leviathan_citadel",
+                },
+                "salt": 863419207,
+                "separation": 12,
                 "spacing": 26,
             },
             "structures": [
-                {"structure": "latexcraft:resin_sanctuary_shrine", "weight": 3},
-                {"structure": "latexcraft:bio_dome_conservatory", "weight": 3},
+                {"structure": "latexcraft:latex_prison_fortress", "weight": 1},
             ],
         },
         "leviathan_citadel": {
@@ -2835,7 +2925,7 @@ def main() -> None:
                 "type": "minecraft:random_spread",
                 "salt": 847291635,
                 "separation": 14,
-                "spacing": 34,
+                "spacing": 30,
             },
             "structures": [
                 {"structure": "latexcraft:leviathan_citadel", "weight": 1},
