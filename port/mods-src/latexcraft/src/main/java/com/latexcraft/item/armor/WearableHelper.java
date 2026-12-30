@@ -209,17 +209,30 @@ public final class WearableHelper {
     }
 
     /**
-     * Finds the first equipped {@link GasMaskItem} (vanilla head slot preferred over Curios head).
+     * Zero-allocation hot-path variant returning the equipped {@link GasMaskItem} stack directly,
+     * or {@link ItemStack#EMPTY} when none is equipped.
      */
-    public static Optional<ItemStack> getEquippedGasMask(LivingEntity entity) {
+    static ItemStack getEquippedGasMaskStack(LivingEntity entity) {
         if (entity == null) {
-            return Optional.empty();
+            return ItemStack.EMPTY;
         }
         ItemStack head = entity.getItemBySlot(EquipmentSlot.HEAD);
         if (!head.isEmpty() && head.getItem() instanceof GasMaskItem) {
-            return Optional.of(head);
+            return head;
         }
-        return CuriosCompat.findFirstCurioInSlot(entity, CuriosCompat.SLOT_HEAD, IS_GAS_MASK);
+        if (!CuriosCompat.isCuriosLoaded()) {
+            return ItemStack.EMPTY;
+        }
+        return CuriosCompat.findFirstCurioInSlot(entity, CuriosCompat.SLOT_HEAD, IS_GAS_MASK)
+                .orElse(ItemStack.EMPTY);
+    }
+
+    /**
+     * Finds the first equipped {@link GasMaskItem} (vanilla head slot preferred over Curios head).
+     */
+    public static Optional<ItemStack> getEquippedGasMask(LivingEntity entity) {
+        ItemStack stack = getEquippedGasMaskStack(entity);
+        return stack.isEmpty() ? Optional.empty() : Optional.of(stack);
     }
 
     public static boolean isWearingGasMask(LivingEntity entity) {

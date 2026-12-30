@@ -72,6 +72,7 @@ public final class VulcanizerBlockEntity extends BaseContainerBlockEntity implem
     };
 
     private static final int ENERGY_SAVE_DELTA_THRESHOLD = 400;
+    private static final int DIRECTION_COUNT = Direction.values().length;
     private static final Comparator<RecipeHolder<VulcanizerRecipe>> BY_FLUID_AMOUNT =
             Comparator.comparingInt(h -> h.value().fluidAmount());
 
@@ -180,7 +181,7 @@ public final class VulcanizerBlockEntity extends BaseContainerBlockEntity implem
 
     @SuppressWarnings("unchecked")
     private static @Nullable ResourceHandler<ItemResource>[] createSidedHandlerArray() {
-        return (ResourceHandler<ItemResource>[]) new ResourceHandler<?>[Direction.values().length];
+        return (ResourceHandler<ItemResource>[]) new ResourceHandler<?>[DIRECTION_COUNT];
     }
 
     public ResourceHandler<FluidResource> getFluidTank() {

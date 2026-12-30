@@ -131,13 +131,8 @@ public final class WearableEvents {
     }
 
     private static void tickGasMask(LivingEntity entity, Level level, long gameTime) {
-        Optional<ItemStack> maskOpt = WearableHelper.getEquippedGasMask(entity);
-        if (maskOpt.isEmpty()) {
-            return;
-        }
-
-        ItemStack mask = maskOpt.get();
-        if (!GasMaskItem.hasActiveFilter(mask)) {
+        ItemStack mask = WearableHelper.getEquippedGasMaskStack(entity);
+        if (mask.isEmpty() || !GasMaskItem.hasActiveFilter(mask)) {
             return;
         }
 
@@ -257,10 +252,13 @@ public final class WearableEvents {
                 synergy
         );
 
+        UUID uuid = entity.getUUID();
         if (hasPair || synergy) {
-            ENTITIES_WITH_MODIFIERS.add(entity.getUUID());
+            if (!ENTITIES_WITH_MODIFIERS.contains(uuid)) {
+                ENTITIES_WITH_MODIFIERS.add(uuid);
+            }
         } else if (!ENTITIES_WITH_MODIFIERS.isEmpty()) {
-            ENTITIES_WITH_MODIFIERS.remove(entity.getUUID());
+            ENTITIES_WITH_MODIFIERS.remove(uuid);
         }
     }
 

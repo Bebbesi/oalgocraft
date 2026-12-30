@@ -17,6 +17,7 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.Supplier;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
@@ -78,6 +79,21 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
     private static final LatexDimensionSkyRenderer INSTANCE = new LatexDimensionSkyRenderer();
+
+    // Pre-allocated debug-group suppliers (eliminates 14+ per-frame capturing lambda allocations)
+    private static final Supplier<String> DBG_SKYBOX = () -> "LatexDimension Skybox";
+    private static final Supplier<String> DBG_SKY_DISC = () -> "LatexDim Sky Disc";
+    private static final Supplier<String> DBG_HORIZON_GLOW = () -> "LatexDim Horizon Glow";
+    private static final Supplier<String> DBG_ROSE_RIBBON = () -> "LatexDim Rose Ribbon";
+    private static final Supplier<String> DBG_VIOLET_RIBBON = () -> "LatexDim Violet Ribbon";
+    private static final Supplier<String> DBG_PLANET_OUTER_RING = () -> "LatexDim Planet Outer Ring";
+    private static final Supplier<String> DBG_PLANET_BODY = () -> "LatexDim Ringed Planet Body";
+    private static final Supplier<String> DBG_PLANET_INNER_RING = () -> "LatexDim Planet Inner Ring";
+    private static final Supplier<String> DBG_PRIMARY_CRESCENT = () -> "LatexDim Primary Crescent";
+    private static final Supplier<String> DBG_COMPANION_CRESCENT = () -> "LatexDim Companion Crescent";
+    private static final Supplier<String> DBG_SUN_CORONA = () -> "LatexDim Sun Corona";
+    private static final Supplier<String> DBG_SUN_DISC = () -> "LatexDim Sun Disc";
+    private static final Supplier<String> DBG_STARS = () -> "LatexDim Stars";
 
     // One-time cached MethodHandle for IrisApi.getInstance().isShaderPackInUse() (zero per-frame reflection,
     // zero hard bytecode dependency on net.irisshaders.* so Iris-absent clients & servers stay 100% clean)
@@ -228,7 +244,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
             return false;
         }
         ensureBuffers();
-        renderPass.pushDebugGroup(() -> "LatexDimension Skybox");
+        renderPass.pushDebugGroup(DBG_SKYBOX);
 
         float sunAngle = skyState.sunAngle;
         float sunHeight = Mth.cos(sunAngle);
@@ -287,12 +303,13 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
     }
 
     private void renderSkyDisc(RenderPass renderPass, GpuBuffer vertexBuffer, Vector3f rgb) {
+        scratchMat.set(RenderSystem.getModelViewStack());
         scratchUniformColor.set(rgb.x, rgb.y, rgb.z, 1.0f);
         GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(
-                RenderSystem.getModelViewMatrixCopy(),
+                scratchMat,
                 scratchUniformColor
         );
-        renderPass.pushDebugGroup(() -> "LatexDim Sky Disc");
+        renderPass.pushDebugGroup(DBG_SKY_DISC);
         renderPass.setPipeline(RenderSystem.getCompiledPipeline(skyDiscPipeline, renderPass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", transform);
@@ -323,7 +340,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                     horizonColor.y,
                     horizonColor.z,
                     horizonColor.w * intensity,
-                    "LatexDim Horizon Glow"
+                    DBG_HORIZON_GLOW
             );
             scratchPose.popPose();
         }
@@ -355,7 +372,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 LatexSkyMath.lerp(0.32f, 0.62f, day),
                 LatexSkyMath.lerp(0.78f, 0.88f, day),
                 baseAlpha * 0.82f,
-                "LatexDim Rose Ribbon"
+                DBG_ROSE_RIBBON
         );
         scratchPose.popPose();
 
@@ -373,7 +390,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 LatexSkyMath.lerp(0.34f, 0.56f, day),
                 LatexSkyMath.lerp(1.00f, 0.96f, day),
                 baseAlpha * (0.45f + 0.45f * night),
-                "LatexDim Violet Ribbon"
+                DBG_VIOLET_RIBBON
         );
         scratchPose.popPose();
     }
@@ -407,7 +424,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 LatexSkyMath.lerp(0.54f, 0.76f, day),
                 LatexSkyMath.lerp(0.88f, 0.86f, day),
                 visibility * 0.72f,
-                "LatexDim Planet Outer Ring"
+                DBG_PLANET_OUTER_RING
         );
         scratchPose.popPose();
 
@@ -421,7 +438,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 LatexSkyMath.lerp(0.20f, 0.36f, day),
                 LatexSkyMath.lerp(0.44f, 0.54f, day),
                 visibility * 0.96f,
-                "LatexDim Ringed Planet Body"
+                DBG_PLANET_BODY
         );
 
         // Inner bright rose-gold ring accent passing across the front of the planet
@@ -437,7 +454,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 LatexSkyMath.lerp(0.68f, 0.84f, day),
                 LatexSkyMath.lerp(0.86f, 0.78f, day),
                 visibility * 0.55f,
-                "LatexDim Planet Inner Ring"
+                DBG_PLANET_INNER_RING
         );
         scratchPose.popPose();
         scratchPose.popPose();
@@ -455,7 +472,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 0.84f,
                 0.94f,
                 visibility * 0.86f,
-                "LatexDim Primary Crescent"
+                DBG_PRIMARY_CRESCENT
         );
         scratchPose.popPose();
 
@@ -472,7 +489,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 0.76f,
                 1.00f,
                 visibility * 0.74f,
-                "LatexDim Companion Crescent"
+                DBG_COMPANION_CRESCENT
         );
         scratchPose.popPose();
     }
@@ -505,7 +522,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 LatexSkyMath.lerp(0.76f, 0.64f, twilight),
                 LatexSkyMath.lerp(0.64f, 0.48f, twilight),
                 sunAlpha * (0.66f + 0.18f * twilight),
-                "LatexDim Sun Corona"
+                DBG_SUN_CORONA
         );
 
         // Textured sun quad tinted warm apricot-rose
@@ -521,7 +538,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         GpuBuffer indexBuf = quadIndices.getBuffer(6);
         TextureResources atlasTex = celestialsAtlas.getTexture();
 
-        renderPass.pushDebugGroup(() -> "LatexDim Sun Disc");
+        renderPass.pushDebugGroup(DBG_SUN_DISC);
         renderPass.setPipeline(RenderSystem.getCompiledPipeline(celestialPipeline, renderPass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", transform);
@@ -557,7 +574,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 scratchUniformColor
         );
 
-        renderPass.pushDebugGroup(() -> "LatexDim Stars");
+        renderPass.pushDebugGroup(DBG_STARS);
         renderPass.setPipeline(RenderSystem.getCompiledPipeline(starsPipeline, renderPass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", transform);
@@ -579,7 +596,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
             float g,
             float b,
             float a,
-            String debugLabel
+            Supplier<String> debugLabel
     ) {
         Matrix4fStack mv = RenderSystem.getModelViewStack();
         mv.pushMatrix();
@@ -591,7 +608,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 scratchUniformColor
         );
 
-        renderPass.pushDebugGroup(() -> debugLabel);
+        renderPass.pushDebugGroup(debugLabel);
         renderPass.setPipeline(RenderSystem.getCompiledPipeline(sunriseSunsetPipeline, renderPass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", transform);
@@ -755,6 +772,9 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                     alloc, PrimitiveTopology.QUADS, DefaultVertexFormat.POSITION);
             Vector3f dir = new Vector3f();
             Vector3f corner = new Vector3f();
+            Vector3f up = new Vector3f();
+            Vector3f right = new Vector3f();
+            Vector3f orthoUp = new Vector3f();
             for (int i = 0; i < STAR_COUNT; i++) {
                 float rx = random.nextFloat() * 2.0f - 1.0f;
                 float ry = random.nextFloat() * 2.0f - 1.0f;
@@ -766,10 +786,14 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                 dir.set(rx, ry, rz).normalize();
                 float size = 0.14f + random.nextFloat() * 0.14f;
                 float spin = random.nextFloat() * Mth.TWO_PI;
-                // Orient quad perpendicular to star direction on 100-unit sky sphere
-                Vector3f up = Math.abs(dir.y) > 0.95f ? new Vector3f(1.0f, 0.0f, 0.0f) : new Vector3f(0.0f, 1.0f, 0.0f);
-                Vector3f right = new Vector3f(up).cross(dir).normalize();
-                Vector3f orthoUp = new Vector3f(dir).cross(right).normalize();
+                // Orient quad perpendicular to star direction on 100-unit sky sphere (zero loop allocations)
+                if (Math.abs(dir.y) > 0.95f) {
+                    up.set(1.0f, 0.0f, 0.0f);
+                } else {
+                    up.set(0.0f, 1.0f, 0.0f);
+                }
+                right.set(up).cross(dir).normalize();
+                orthoUp.set(dir).cross(right).normalize();
                 float cos = Mth.cos(spin);
                 float sin = Mth.sin(spin);
                 float cx = dir.x * 100.0f;

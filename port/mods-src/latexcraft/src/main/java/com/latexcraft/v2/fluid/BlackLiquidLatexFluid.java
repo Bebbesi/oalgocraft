@@ -44,6 +44,8 @@ public abstract class BlackLiquidLatexFluid extends BaseFlowingFluid {
 
     private static final DustParticleOptions BUBBLE_PARTICLE =
             new DustParticleOptions(LatexV2Contracts.COLOR_BLACK_LATEX_RGB, 0.80f);
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ANIMATE_ABOVE_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     protected BlackLiquidLatexFluid(Fluid.Properties properties, @Nullable Supplier<? extends LiquidBlock> block) {
         super(properties, block);
@@ -127,11 +129,14 @@ public abstract class BlackLiquidLatexFluid extends BaseFlowingFluid {
     @Override
     protected void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
         super.animateTick(level, pos, state, random);
-        if (random.nextInt(16) == 0 && level.getBlockState(pos.above()).isAir()) {
-            double x = pos.getX() + 0.15 + random.nextDouble() * 0.7;
-            double y = pos.getY() + state.getOwnHeight() + 0.02;
-            double z = pos.getZ() + 0.15 + random.nextDouble() * 0.7;
-            level.addParticle(BUBBLE_PARTICLE, x, y, z, 0.0, 0.012, 0.0);
+        if (random.nextInt(16) == 0) {
+            BlockPos.MutableBlockPos above = ANIMATE_ABOVE_CURSOR.get().set(pos.getX(), pos.getY() + 1, pos.getZ());
+            if (level.getBlockState(above).isAir()) {
+                double x = pos.getX() + 0.15 + random.nextDouble() * 0.7;
+                double y = pos.getY() + state.getOwnHeight() + 0.02;
+                double z = pos.getZ() + 0.15 + random.nextDouble() * 0.7;
+                level.addParticle(BUBBLE_PARTICLE, x, y, z, 0.0, 0.012, 0.0);
+            }
         }
     }
 
