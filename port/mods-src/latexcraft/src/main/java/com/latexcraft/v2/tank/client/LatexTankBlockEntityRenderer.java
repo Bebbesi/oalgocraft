@@ -91,11 +91,13 @@ public class LatexTankBlockEntityRenderer
             return new AABB(pos);
         }
         LatexTankTier tier = blockEntity.getTier();
-        int w = blockEntity.isAssembled() ? tier.widthBlocks() : 1;
-        int h = blockEntity.isAssembled() ? tier.heightBlocks() : 1;
+        if (blockEntity.isAssembled()) {
+            double[] b = tier.computeRenderBounds(pos.getX(), pos.getY(), pos.getZ());
+            return new AABB(b[0], b[1], b[2], b[3], b[4], b[5]);
+        }
         return new AABB(
-                pos.getX() - 0.35, pos.getY() - 0.05, pos.getZ() - 0.35,
-                pos.getX() + w + 0.35, pos.getY() + h + 0.35, pos.getZ() + w + 0.35
+                pos.getX() - 0.5, pos.getY() - 0.1, pos.getZ() - 0.5,
+                pos.getX() + 1.5, pos.getY() + 1.5, pos.getZ() + 1.5
         );
     }
 

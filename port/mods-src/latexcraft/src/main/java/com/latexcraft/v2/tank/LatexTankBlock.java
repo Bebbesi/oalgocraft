@@ -10,12 +10,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.RandomSource;
 import net.minecraft.util.StringRepresentable;
 import net.minecraft.world.Containers;
 import net.minecraft.world.InteractionHand;
@@ -524,10 +526,13 @@ public class LatexTankBlock extends BaseEntityBlock {
             return;
         }
 
+        // Detect diving / falling plunge BEFORE resetting fall distance!
+        Vec3 vel = entity.getDeltaMovement();
+        boolean isDivePlunge = vel.y < -0.16 || entity.fallDistance > 0.75F;
+
         // Viscous immersion physics: cushion fall, apply thick drag + gentle buoyancy
         entity.resetFallDistance();
         entity.makeStuckInBlock(state, VISCOUS_STUCK_MULTIPLIER);
-        Vec3 vel = entity.getDeltaMovement();
         double nextY = LatexTankTier.applyViscousBuoyancyY(vel.y, true);
         entity.setDeltaMovement(
                 vel.x * LatexTankTier.VISCOUS_HORIZONTAL_DAMPING,
@@ -543,10 +548,77 @@ public class LatexTankBlock extends BaseEntityBlock {
                     living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 40, 1, false, true, true));
                 }
             }
-            if (controller.tryConsumeSplashCooldown(level.getGameTime(), 18)) {
-                playSplashSound(level, pos, liquid, 0.95F);
-                spawnSplashParticles(level, controller, liquid, 20);
+            long now = level.getGameTime();
+            if (isDivePlunge && controller.tryConsumeDiveSplashCooldown(now, 20)) {
+                playDiveSplashSound(level, pos, 1.0F);
+                spawnSplashParticles(level, controller, liquid, 24);
+            } else if (controller.tryConsumeSplashCooldown(now, 18)) {
+                playSplashSound(level, pos, liquid, 0.90F);
+                spawnSplashParticles(level, controller, liquid, 16);
             }
+        }
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (!state.getValue(CONTROLLER)) {
+            return;
+        }
+        if (!(level.getBlockEntity(pos) instanceof LatexTankBlockEntity tank) || !tank.isController()) {
+            return;
+        }
+        TankLiquidType liquid = tank.getDirectLiquidType();
+        int storedMb = tank.getDirectFillAmount();
+        if (!liquid.isFilled() || storedMb <= 0) {
+            return;
+        }
+
+        boolean assembled = tank.isAssembled();
+        double cx = pos.getX() + (assembled ? tier.multiblockCenterXZ() : 0.5);
+        double cz = pos.getZ() + (assembled ? tier.multiblockCenterXZ() : 0.5);
+        double innerR = assembled ? tier.multiblockInnerRadiusBlocks() * 0.78 : 0.25;
+        double minY = pos.getY() + LatexTankTier.MULTIBLOCK_BASE_FLOOR_Y + 0.08;
+        double surfaceY = pos.getY() + (assembled
+                ? tier.multiblockLiquidSurfaceY(storedMb)
+                : tier.liquidSurfaceY(storedMb));
+        if (surfaceY <= minY + 0.04) {
+            return;
+        }
+
+        // 1. Rising viscous latex bubbles inside the hollow cylindrical liquid column
+        DustParticleOptions bubbleDrop = new DustParticleOptions(liquid.rgbColor(), 1.15F);
+        int count = tier.bubbleBurstCount();
+        for (int i = 0; i < count; i++) {
+            double theta = random.nextDouble() * Math.PI * 2.0;
+            double r = innerR * Math.sqrt(random.nextDouble());
+            double px = cx + Math.cos(theta) * r;
+            double pz = cz + Math.sin(theta) * r;
+            double py = minY + random.nextDouble() * (surfaceY - minY);
+            double vy = 0.045 + random.nextDouble() * 0.035;
+            level.addParticle(bubbleDrop, px, py, pz, 0.0, vy, 0.0);
+        }
+
+        // 2. Occasional glossy surface bubble pop at the animated meniscus
+        if (random.nextInt(2) == 0) {
+            double theta = random.nextDouble() * Math.PI * 2.0;
+            double r = innerR * Math.sqrt(random.nextDouble());
+            double px = cx + Math.cos(theta) * r;
+            double pz = cz + Math.sin(theta) * r;
+            level.addParticle(ParticleTypes.BUBBLE_POP, px, surfaceY + 0.04, pz, 0.0, 0.02, 0.0);
+        }
+
+        // 3. Soft pressurized ambient hum (TANK_HUM 3.20s loop, rate-limited >= 64 ticks)
+        if (random.nextInt(3) == 0 && tank.tryConsumeAmbientHumCooldown(level.getGameTime(), 64)) {
+            double midY = pos.getY() + (assembled ? tier.heightBlocks() * 0.5 : 0.5);
+            float pitch = tier.ambientHumPitch() + (random.nextFloat() - 0.5F) * 0.04F;
+            level.playLocalSound(
+                    cx, midY, cz,
+                    ModSoundsV2.TANK_HUM.get(),
+                    SoundSource.BLOCKS,
+                    tier.ambientHumVolume(),
+                    pitch,
+                    false
+            );
         }
     }
 
@@ -628,6 +700,11 @@ public class LatexTankBlock extends BaseEntityBlock {
                 : ModSoundsV2.TANK_SPLASH_BLACK.get();
         float pitch = 0.88F + level.getRandom().nextFloat() * 0.24F;
         level.playSound(null, pos, sound, SoundSource.BLOCKS, volume, pitch);
+    }
+
+    private static void playDiveSplashSound(Level level, BlockPos pos, float volume) {
+        float pitch = 0.90F + level.getRandom().nextFloat() * 0.18F;
+        level.playSound(null, pos, ModSoundsV2.TANK_DIVE_SPLASH.get(), SoundSource.BLOCKS, volume, pitch);
     }
 
     private static void spawnSplashParticles(Level level, LatexTankBlockEntity controller, TankLiquidType liquid, int count) {

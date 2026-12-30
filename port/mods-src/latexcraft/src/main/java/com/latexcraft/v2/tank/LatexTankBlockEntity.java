@@ -69,6 +69,8 @@ public class LatexTankBlockEntity extends BlockEntity {
     private int localZ = 0;
 
     private long lastSplashGameTime = Long.MIN_VALUE;
+    private long lastDiveSplashGameTime = Long.MIN_VALUE;
+    private long lastAmbientHumGameTime = Long.MIN_VALUE;
     private int lastComparatorSignal = -1;
     private int lastSyncedAmount = -1;
     private TankLiquidType lastSyncedLiquid = TankLiquidType.EMPTY;
@@ -331,6 +333,30 @@ public class LatexTankBlockEntity extends BlockEntity {
             return false;
         }
         lastSplashGameTime = gameTime;
+        return true;
+    }
+
+    /**
+     * Rate-limits dramatic {@code TANK_DIVE_SPLASH} plunge audio when entities fall or dive into
+     * a hollow multi-block tank.
+     */
+    public boolean tryConsumeDiveSplashCooldown(long gameTime, int cooldownTicks) {
+        if (lastDiveSplashGameTime != Long.MIN_VALUE && (gameTime - lastDiveSplashGameTime) < cooldownTicks) {
+            return false;
+        }
+        lastDiveSplashGameTime = gameTime;
+        return true;
+    }
+
+    /**
+     * Rate-limits client-side ambient {@code TANK_HUM} playback so the 3.20s loop breathes cleanly
+     * beside active filled tanks without overlapping.
+     */
+    public boolean tryConsumeAmbientHumCooldown(long gameTime, int cooldownTicks) {
+        if (lastAmbientHumGameTime != Long.MIN_VALUE && (gameTime - lastAmbientHumGameTime) < cooldownTicks) {
+            return false;
+        }
+        lastAmbientHumGameTime = gameTime;
         return true;
     }
 

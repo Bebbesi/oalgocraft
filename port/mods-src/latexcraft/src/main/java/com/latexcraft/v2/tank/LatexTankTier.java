@@ -63,6 +63,12 @@ public enum LatexTankTier {
     public static final float MULTIBLOCK_BASE_FLOOR_Y = 0.125f;
     /** Top clearance beneath the open steel catwalk rim (blocks). */
     public static final float MULTIBLOCK_TOP_RIM_MARGIN_Y = 0.14f;
+    /** Generous horizontal BER frustum margin (blocks) covering catwalk collar & access ladder. */
+    public static final double RENDER_BOUNDS_XZ_MARGIN = 0.75;
+    /** Bottom BER frustum margin (blocks). */
+    public static final double RENDER_BOUNDS_Y_BOTTOM_MARGIN = 0.25;
+    /** Top BER frustum margin (blocks) covering raised ladder handrails & meniscus splashes. */
+    public static final double RENDER_BOUNDS_Y_TOP_MARGIN = 0.75;
 
     /** Horizontal movement damping multiplier when wading/submerged inside a filled tank. */
     public static final double VISCOUS_HORIZONTAL_DAMPING = 0.52;
@@ -202,6 +208,53 @@ public enum LatexTankTier {
             case MEDIUM -> 6;
             case LARGE -> 8;
             case GIANT -> 8;
+        };
+    }
+
+    /** Ambient pressurized liquid hum volume scaled cleanly by tank size. */
+    public float ambientHumVolume() {
+        return switch (this) {
+            case SMALL -> 0.16F;
+            case MEDIUM -> 0.20F;
+            case LARGE -> 0.24F;
+            case GIANT -> 0.30F;
+        };
+    }
+
+    /** Ambient pressurized liquid hum pitch (deeper resonance on larger industrial vats). */
+    public float ambientHumPitch() {
+        return switch (this) {
+            case SMALL -> 1.06F;
+            case MEDIUM -> 1.00F;
+            case LARGE -> 0.96F;
+            case GIANT -> 0.92F;
+        };
+    }
+
+    /** Number of rising viscous bubbles emitted per client animateTick burst. */
+    public int bubbleBurstCount() {
+        return switch (this) {
+            case SMALL -> 1;
+            case MEDIUM -> 2;
+            case LARGE -> 2;
+            case GIANT -> 3;
+        };
+    }
+
+    /**
+     * Computes world-space BER render bounding box {@code [minX, minY, minZ, maxX, maxY, maxZ]}
+     * for a controller at {@code (originX, originY, originZ)} enclosing the full {@code W x H x W}
+     * footprint plus generous catwalk/ladder frustum margins so large tanks never pop out at screen
+     * edges.
+     */
+    public double[] computeRenderBounds(int originX, int originY, int originZ) {
+        return new double[]{
+                originX - RENDER_BOUNDS_XZ_MARGIN,
+                originY - RENDER_BOUNDS_Y_BOTTOM_MARGIN,
+                originZ - RENDER_BOUNDS_XZ_MARGIN,
+                originX + footprintWidth + RENDER_BOUNDS_XZ_MARGIN,
+                originY + maxHeight + RENDER_BOUNDS_Y_TOP_MARGIN,
+                originZ + footprintWidth + RENDER_BOUNDS_XZ_MARGIN
         };
     }
 
