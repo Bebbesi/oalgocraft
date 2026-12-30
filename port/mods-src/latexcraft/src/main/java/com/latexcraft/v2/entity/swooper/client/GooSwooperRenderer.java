@@ -7,6 +7,7 @@ import com.latexcraft.v2.entity.swooper.ModMobSwooperV2;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -38,6 +39,12 @@ public final class GooSwooperRenderer
         state.strikeProgress = entity.getStrikeProgress(partialTick);
         Vec3 vel = entity.getDeltaMovement();
         state.verticalPitch = (float) Math.clamp(-vel.y * 1.4, -0.5, 0.5);
+        float bodyYawRad = entity.yBodyRot * Mth.DEG_TO_RAD;
+        double rightX = Mth.cos(bodyYawRad);
+        double rightZ = Mth.sin(bodyYawRad);
+        double lateralVel = vel.x * rightX + vel.z * rightZ;
+        float turnDelta = Mth.wrapDegrees(entity.yHeadRot - entity.yBodyRot);
+        state.bankRoll = (float) Math.clamp(-turnDelta * 0.014F - lateralVel * 0.85, -0.52, 0.52);
     }
 
     @Override

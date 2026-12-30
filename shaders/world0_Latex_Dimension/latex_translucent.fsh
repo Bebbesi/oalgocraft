@@ -142,7 +142,8 @@ in vec3 viewVector;
 vec3 getParallaxDisplacement(vec3 waterPos, vec3 playerPos) {
 
 	float largeWaves = texture2D(noisetex, waterPos.xy / 600.0 ).b;
- 	float largeWavesCurved = pow(1.0-pow(1.0-largeWaves,2.0),2.5);
+	float lwInv = clamp(1.0 - largeWaves, 0.0, 1.0);
+ 	float largeWavesCurved = pow(max(1.0 - lwInv * lwInv, 1e-6), 2.5);
  
  	float waterHeight = getWaterHeightmap(waterPos.xy, largeWaves, largeWavesCurved);
  	// waterHeight = exp(-20.0*sqrt(waterHeight));
@@ -159,7 +160,7 @@ vec3 applyBump(mat3 tbnMatrix, vec3 bump, float puddle_values){
 	float bumpmult = puddle_values;
 	bump = bump * vec3(bumpmult, bumpmult, bumpmult) + vec3(0.0f, 0.0f, 1.0f - bumpmult);
 
-	return normalize(bump*tbnMatrix);
+	return safeNormalize(bump*tbnMatrix);
 }
 
 vec2 CleanSample(
@@ -174,7 +175,7 @@ vec2 CleanSample(
 	
 	// for every sample, the sample position must change its distance from the origin.
 	// otherwise, you will just have a circle.
-	float spiralShape = pow(variedSamples / (totalSamples + variance),0.5);
+	float spiralShape = sqrt(max(variedSamples / max(totalSamples + variance, 1e-6), 0.0));
 
 	float shape = 2.26; // this is very important. 2.26 is very specific
 	float theta = variedSamples * (PI * shape);
@@ -249,7 +250,7 @@ uniform float dhFarPlane;
 
 				float clampedAlpha = clamp(translucentShadow.a, 0.0, 1.0);
 				float shadowAlpha = pow(max(clampedAlpha * (2.0 - clampedAlpha), 0.0), 5.0);
-				translucentShadow.rgb = normalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
+				translucentShadow.rgb = safeNormalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
 
 				shadowmap += mix(opaqueShadowT, 1.0, opaqueShadow);
 				translucentTint += mix(translucentShadow.rgb, vec3(1.0), opaqueShadow);
@@ -279,7 +280,7 @@ void Emission(
 	vec3 Albedo,
 	float Emission
 ){
-	if(Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, pow(Emission, Emissive_Curve));
+	if(Emission < 254.5/255.0) Lighting = mix(Lighting, Albedo * 2.0 * Emissive_Brightness, Emission > 1e-5 ? pow(max(Emission, 1e-5), Emissive_Curve) : 0.0);
 }
 
 uniform vec3 eyePosition;
@@ -350,7 +351,7 @@ void main() {
 
 		if(isWater){
 			#ifdef Vanilla_like_water
-				Albedo *= sqrt(luma(Albedo));
+				Albedo *= sqrt(max(luma(Albedo), 0.0));
 			#else
 				Albedo = vec3(0.0);
 				gl_FragData[0].a = 1.0/255.0;
@@ -410,7 +411,7 @@ void main() {
 				vec3 worldPos = playerPos + cameraPosition;
 				vec3 waterPos = playerPos;
 
-				vec3 flowDir = normalize(worldSpaceNormal*10.0) * frameTimeCounter * WATER_WAVE_SPEED * (2.0 + rainStrength);
+				vec3 flowDir = safeNormalize(worldSpaceNormal*10.0) * frameTimeCounter * WATER_WAVE_SPEED * (2.0 + rainStrength);
 			
 				vec2 newPos = worldPos.xy + abs(flowDir.xz);
 				newPos = mix(newPos, worldPos.zy + abs(flowDir.zx), clamp(abs(worldSpaceNormal.x),0.0,1.0));
@@ -419,12 +420,12 @@ void main() {
 		
 				waterPos.xyz = getParallaxDisplacement(waterPos, playerPos);
 			
-				vec3 bump = normalize(getWaveNormal(waterPos, playerPos, false));
+				vec3 bump = safeNormalize(getWaveNormal(waterPos, playerPos, false));
 
 				#ifdef OVERWORLD_SHADER
 					#ifdef WATER_RIPPLES
 						vec3 rippleNormal = drawRipples(worldPos.xz * 5.0, frameTimeCounter) * 0.5 * isRaining * lightmap * clamp(1.0 - length(playerPos) / 128.0, 0.0, 1.0);
-						bump = normalize(bump + rippleNormal);
+						bump = safeNormalize(bump + rippleNormal);
 					#endif
 				#endif
 
@@ -535,11 +536,11 @@ void main() {
 				float distanceFromWaterSurface = cameraPosition.y - waterEnteredAltitude;
 				float waterdepth = max(-(feetPlayerPos.y + distanceFromWaterSurface),0.0);
  
-				DirectLightColor *= exp(-vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B) * (waterdepth/abs(WsunVec.y)));
+				DirectLightColor *= exp(-vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B) * (waterdepth / max(abs(WsunVec.y), 0.05)));
 				DirectLightColor *= pow(max(waterCaustics(feetPlayerPos + cameraPosition, WsunVec)*WATER_CAUSTICS_BRIGHTNESS, 1e-5), WATER_CAUSTICS_STRENGTH);
 			}
 
-			float NdotL = clamp((-15 + dot(normal, normalize(WsunVec*mat3(gbufferModelViewInverse)))*255.0) / 240.0  ,0.0,1.0);
+			float NdotL = clamp((-15 + dot(normal, safeNormalize(WsunVec*mat3(gbufferModelViewInverse)))*255.0) / 240.0  ,0.0,1.0);
 			float Shadows = 1.0;
 
 			float shadowMapFalloff = smoothstep(0.0, 1.0, min(max(1.0 - length(feetPlayerPos) / (shadowDistance+16),0.0)*5.0,1.0));
@@ -552,17 +553,31 @@ void main() {
 				shadowPlayerPos += worldSpaceNormal * 0.04 + WsunVec * 0.04;
 			#endif
 
+			float eyeSkyFactor = smoothstep(0.04, 0.34, clamp(eyeBrightnessSmooth.y / 240.0, 0.0, 1.0));
+			float fragCaveMask = 1.0 - smoothstep(0.02, 0.28, lightmap.y);
+			float caveUnderground = (1.0 - eyeSkyFactor) * fragCaveMask;
+			float caveAmbientMask = clamp(mix(fragCaveMask * 0.55, fragCaveMask, 1.0 - eyeSkyFactor), 0.0, 1.0);
+
 			Shadows = ComputeShadowMap(DirectLightColor, shadowPlayerPos, shadowMapFalloff, blueNoise());
 			Shadows *= mix(LM_shadowMapFallback, 1.0, shadowMapFalloff2);
 			Shadows *= GetCloudShadow(feetPlayerPos+cameraPosition, WsunVec);
+			if (isEyeInWater != 1 && caveUnderground > 1e-4) {
+				float llfRawT = clamp(eyeBrightnessSmooth.y / 240.0 + lightmap.y, 0.0, 1.0);
+				Shadows *= mix(1.0, llfRawT * llfRawT, caveUnderground);
+			}
 
 			Direct_lighting = DirectLightColor * NdotL * Shadows;
 
-			vec3 indirectNormal = worldSpaceNormal / dot(abs(worldSpaceNormal),vec3(1.0));
+			vec3 indirectNormal = worldSpaceNormal / max(dot(abs(worldSpaceNormal),vec3(1.0)), 1e-6);
 			float SkylightDir = clamp(indirectNormal.y*0.7+0.3,0.0,1.0);
 
 			float skylight = mix(0.2 + 2.3*(1.0-lightmap.y), 2.5, SkylightDir);
 			AmbientLightColor *= skylight;
+
+			if (caveAmbientMask > 1e-4) {
+				float nvGuard = 1.0 - clamp(nightVision, 0.0, 1.0);
+				MinimumLightColor *= mix(vec3(1.0), vec3(0.62, 0.30, 1.16), caveAmbientMask * nvGuard);
+			}
 
 			Indirect_lighting = doIndirectLighting(AmbientLightColor, MinimumLightColor, lightmap.y);
 		#endif
@@ -578,7 +593,7 @@ void main() {
 			float lightningflash = texelFetch(colortex4,ivec2(1,1),0).x/150.0;
 			vec3 lightColors = LightSourceColors(vortexBounds, lightningflash);
 		
-			float end_NdotL = clamp(dot(worldSpaceNormal, normalize(-lightPos))*0.5+0.5,0.0,1.0);
+			float end_NdotL = clamp(dot(worldSpaceNormal, safeNormalize(-lightPos))*0.5+0.5,0.0,1.0);
 			end_NdotL *= end_NdotL;
 
 			float fogShadow = GetEndFogShadow(feetPlayerPos+cameraPosition, lightPos);
@@ -588,7 +603,7 @@ void main() {
 
 			vec3 AmbientLightColor = vec3(0.3,0.6,1.0) ;
 			
-			Indirect_lighting = AmbientLightColor + 0.7 * AmbientLightColor * dot(worldSpaceNormal, normalize(feetPlayerPos));
+			Indirect_lighting = AmbientLightColor + 0.7 * AmbientLightColor * dot(worldSpaceNormal, safeNormalize(feetPlayerPos));
 			Indirect_lighting *= 0.1;
 		#endif
 
@@ -675,7 +690,7 @@ void main() {
 					float Shadows = 0.0;
 				#endif
 
-				vec3 specularReflections = specularReflections(viewPos, normalize(feetPlayerPos), WsunVec, vec3(blueNoise(), vec2(interleaved_gradientNoise_temporal())), worldSpaceNormal, roughness, f0, Albedo, FinalColor * gl_FragData[0].a, DirectLightColor * Shadows, lightmap.y, isHand, isWater, reflectance, flashLightSpecularData);
+				vec3 specularReflections = specularReflections(viewPos, safeNormalize(feetPlayerPos), WsunVec, vec3(blueNoise(), vec2(interleaved_gradientNoise_temporal())), worldSpaceNormal, roughness, f0, Albedo, FinalColor * gl_FragData[0].a, DirectLightColor * Shadows, lightmap.y, isHand, isWater, reflectance, flashLightSpecularData);
 
 				gl_FragData[0].a = gl_FragData[0].a + (1.0-gl_FragData[0].a) * reflectance;
 		

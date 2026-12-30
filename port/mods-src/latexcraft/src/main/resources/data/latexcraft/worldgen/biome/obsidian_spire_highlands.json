@@ -1,0 +1,166 @@
+{
+  "attributes": {
+    "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_crystal_chime",
+        "tick_chance": 0.0036
+      },
+      "loop": "latexcraft:dim_ambient_wind",
+      "mood": {
+        "block_search_extent": 8,
+        "offset": 2.0,
+        "sound": "latexcraft:dim_ambient_wind",
+        "tick_delay": 4200
+      }
+    },
+    "minecraft:gameplay/natural_mob_spawns": {
+      "argument": {
+        "spawn_costs": {
+          "latexcraft:goo_swooper": {
+            "charge": 0.65,
+            "energy_budget": 0.15
+          },
+          "latexcraft:spire_sentinel": {
+            "charge": 0.75,
+            "energy_budget": 0.14
+          },
+          "latexcraft:vulcanized_juggernaut": {
+            "charge": 0.9,
+            "energy_budget": 0.15
+          }
+        },
+        "spawns_by_category": {
+          "monster": [
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "type": "latexcraft:spire_sentinel",
+              "weight": 60
+            },
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "type": "latexcraft:goo_swooper",
+              "weight": 55
+            },
+            {
+              "count": 1,
+              "type": "latexcraft:vulcanized_juggernaut",
+              "weight": 35
+            },
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "type": "latexcraft:latex_drone",
+              "weight": 30
+            },
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "type": "latexcraft:latex_prowler",
+              "weight": 25
+            },
+            {
+              "count": {
+                "type": "minecraft:uniform",
+                "max_inclusive": 2,
+                "min_inclusive": 1
+              },
+              "type": "latexcraft:latex_cultist",
+              "weight": 15
+            }
+          ]
+        }
+      },
+      "modifier": "overlay"
+    },
+    "minecraft:visual/ambient_particles": {
+      "argument": [
+        {
+          "particle": {
+            "type": "minecraft:white_ash"
+          },
+          "probability": 0.008
+        },
+        {
+          "particle": {
+            "type": "minecraft:reverse_portal"
+          },
+          "probability": 0.004
+        }
+      ],
+      "modifier": "append"
+    },
+    "minecraft:visual/fog_color": "#d8789e",
+    "minecraft:visual/sky_color": "#e88eb2"
+  },
+  "carvers": [],
+  "downfall": 0.3,
+  "effects": {
+    "foliage_color": "#392d47",
+    "grass_color": "#483a56",
+    "water_color": "#181828"
+  },
+  "features": [
+    [],
+    [
+      "latexcraft:cave_subterranean_goo_pools"
+    ],
+    [
+      "latexcraft:latex_crystal_geode",
+      "latexcraft:p3w_water_obsidian_boulder_cairn"
+    ],
+    [],
+    [],
+    [],
+    [
+      "latexcraft:striated_strata_veins"
+    ],
+    [
+      "latexcraft:hexagonal_basalt_columns",
+      "latexcraft:cave_basalt_rib_pillars",
+      "latexcraft:cave_dripping_stalactites",
+      "latexcraft:cave_stalagmite_spires",
+      "latexcraft:cave_crystal_ceiling_clusters",
+      "latexcraft:cave_hanging_goo_curtains"
+    ],
+    [
+      "latexcraft:white_latex_spring",
+      "latexcraft:p3w_water_white_latex_cliff_waterfall",
+      "latexcraft:cave_white_latex_springs"
+    ],
+    [
+      "latexcraft:chrome_cathedral_tree",
+      "latexcraft:p3w_obsidian_weeping_colossus",
+      "latexcraft:latex_tree_wild",
+      "latexcraft:p3w_crystal_megalith_spire",
+      "latexcraft:rubber_boulder_patch",
+      "latexcraft:obsidian_crystal_cluster",
+      "latexcraft:rose_crystal_spire_patch",
+      "latexcraft:crystal_outcrop_patch",
+      "latexcraft:glossy_pebble_patch",
+      "latexcraft:chrome_orchid_patch",
+      "latexcraft:metallic_bramble_patch",
+      "latexcraft:metallic_fern_patch",
+      "latexcraft:rubber_fern_patch",
+      "latexcraft:cave_giant_rose_mushroom",
+      "latexcraft:cave_luminous_mushroom_groves",
+      "latexcraft:cave_bioluminescent_floor_oasis"
+    ],
+    []
+  ],
+  "has_precipitation": false,
+  "temperature": 0.25
+}

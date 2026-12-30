@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "BBB",
+    "III"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_nugget",
+    "B": "latexcraft:black_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:latex_trim_molding",
+    "count": 6
+  }
+}

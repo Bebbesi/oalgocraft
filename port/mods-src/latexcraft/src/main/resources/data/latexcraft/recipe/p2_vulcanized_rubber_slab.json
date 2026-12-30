@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RRR"
+  ],
+  "key": {
+    "R": "latexcraft:rubber_block"
+  },
+  "result": {
+    "id": "latexcraft:vulcanized_rubber_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "R  ",
+    "RR ",
+    "RRR"
+  ],
+  "key": {
+    "R": "latexcraft:rubber_block"
+  },
+  "result": {
+    "id": "latexcraft:vulcanized_rubber_stairs",
+    "count": 4
+  }
+}

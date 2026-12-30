@@ -186,8 +186,9 @@ class LatexAdvancementsAndAudioTest {
                     JsonObject player = cond.getAsJsonObject("player");
                     assertEquals("minecraft:entity_properties", player.get("type").getAsString(),
                             "MC 26.4 location trigger must wrap player in minecraft:entity_properties in " + stem);
-                    JsonObject loc = player.getAsJsonObject("predicate").getAsJsonObject("minecraft:location");
-                    assertNotNull(loc, "Missing predicate.minecraft:location in " + stem);
+                    JsonObject pred = player.getAsJsonObject("predicate");
+                    assertTrue(pred.has("minecraft:location") || pred.has("minecraft:equipment"),
+                            "Missing predicate.minecraft:location or predicate.minecraft:equipment in " + stem);
                 } else if ("minecraft:player_killed_entity".equals(trigger)) {
                     JsonObject entity = cObj.getAsJsonObject("conditions").getAsJsonObject("entity");
                     assertEquals("minecraft:entity_properties", entity.get("type").getAsString(),
@@ -255,15 +256,14 @@ class LatexAdvancementsAndAudioTest {
                 JsonObject cond = cObj.getAsJsonObject("conditions");
 
                 if ("minecraft:location".equals(trigger)) {
-                    JsonObject loc = cond.getAsJsonObject("player")
-                            .getAsJsonObject("predicate")
-                            .getAsJsonObject("minecraft:location");
-                    if (loc.has("biomes")) {
+                    JsonObject pred = cond.getAsJsonObject("player").getAsJsonObject("predicate");
+                    JsonObject loc = pred.has("minecraft:location") ? pred.getAsJsonObject("minecraft:location") : null;
+                    if (loc != null && loc.has("biomes")) {
                         String b = loc.get("biomes").getAsString();
                         assertTrue(b.startsWith("latexcraft:") && validBiomes.contains(b.substring("latexcraft:".length())),
                                 "Unknown biome '" + b + "' in " + stem);
                     }
-                    if (loc.has("structures")) {
+                    if (loc != null && loc.has("structures")) {
                         String s = loc.get("structures").getAsString();
                         assertTrue(s.startsWith("latexcraft:") && validStructures.contains(s.substring("latexcraft:".length())),
                                 "Unknown structure '" + s + "' in " + stem);
@@ -462,7 +462,7 @@ class LatexAdvancementsAndAudioTest {
                         + " x" + rg.resultCount() + ") does not match any shaped JSON recipe!");
             }
         }
-        assertEquals(16, codexGridCount, "Expected 16 live Codex crafting grids");
+        assertEquals(20, codexGridCount, "Expected 20 live Codex crafting grids");
     }
 
     @Test
@@ -512,7 +512,7 @@ class LatexAdvancementsAndAudioTest {
         JsonObject enUs = parseNoBom(assetsRoot.resolve("lang/en_us.json"));
         JsonObject itIt = parseNoBom(assetsRoot.resolve("lang/it_it.json"));
 
-        assertEquals(59, soundsJson.size(), "Expected 59 sound events (8 v1 + 51 v2/v1.0.56)");
+        assertEquals(65, soundsJson.size(), "Expected 65 sound events (8 v1 + 57 v2/v1.0.56/Phase-5)");
 
         Set<String> v2Ids = Set.copyOf(ModIdsV2.SOUND_IDS);
         for (Map.Entry<String, JsonElement> entry : soundsJson.entrySet()) {

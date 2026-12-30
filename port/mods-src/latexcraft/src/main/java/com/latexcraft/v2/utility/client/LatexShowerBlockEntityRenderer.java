@@ -120,8 +120,12 @@ public class LatexShowerBlockEntityRenderer
 
     @Override
     public AABB getRenderBoundingBox(LatexShowerBlockEntity blockEntity) {
+        AABB cached = blockEntity.getCachedRenderBounds();
+        if (cached != null) {
+            return cached;
+        }
         BlockPos pos = blockEntity.getBlockPos();
-        return new AABB(
+        AABB computed = new AABB(
                 pos.getX() - 0.5,
                 pos.getY() - (ShowerBowlLogic.SHOWER_MAX_STREAM_SCAN_BLOCKS + 0.5),
                 pos.getZ() - 0.5,
@@ -129,6 +133,8 @@ public class LatexShowerBlockEntityRenderer
                 pos.getY() + 1.2,
                 pos.getZ() + 1.5
         );
+        blockEntity.setCachedRenderBounds(computed);
+        return computed;
     }
 
     @Override

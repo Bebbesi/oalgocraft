@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "colored_latex_panel_dye",
+  "ingredients": [
+    "latexcraft:amethyst_latex_panel",
+    "minecraft:red_dye"
+  ],
+  "result": {
+    "id": "latexcraft:crimson_latex_panel",
+    "count": 1
+  }
+}

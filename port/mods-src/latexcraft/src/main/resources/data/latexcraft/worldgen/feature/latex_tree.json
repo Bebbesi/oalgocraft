@@ -20,10 +20,14 @@
     }
   ],
   "foliage_placer": {
-    "type": "minecraft:blob_foliage_placer",
-    "height": 3,
+    "type": "minecraft:cherry_foliage_placer",
+    "corner_hole_chance": 0.3,
+    "hanging_leaves_chance": 0.22,
+    "hanging_leaves_extension_chance": 0.42,
+    "height": 4,
     "offset": 0,
-    "radius": 3
+    "radius": 3,
+    "wide_bottom_layer_hole_chance": 0.28
   },
   "foliage_provider": {
     "id": "latexcraft:latex_tree_leaves",
@@ -35,12 +39,44 @@
   },
   "ignore_vines": true,
   "minimum_size": {
-    "type": "minecraft:two_layers_feature_size"
+    "type": "minecraft:two_layers_feature_size",
+    "upper_size": 2
   },
   "trunk_placer": {
-    "type": "minecraft:straight_trunk_placer",
-    "base_height": 6,
-    "height_rand_a": 3,
+    "type": "minecraft:cherry_trunk_placer",
+    "base_height": 7,
+    "branch_count": {
+      "type": "minecraft:weighted_list",
+      "distribution": [
+        {
+          "data": 1,
+          "weight": 1
+        },
+        {
+          "data": 2,
+          "weight": 3
+        },
+        {
+          "data": 3,
+          "weight": 2
+        }
+      ]
+    },
+    "branch_end_offset_from_top": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 0,
+      "min_inclusive": -1
+    },
+    "branch_horizontal_length": {
+      "type": "minecraft:uniform",
+      "max_inclusive": 3,
+      "min_inclusive": 2
+    },
+    "branch_start_offset_from_top": {
+      "max_inclusive": -3,
+      "min_inclusive": -4
+    },
+    "height_rand_a": 2,
     "height_rand_b": 1
   },
   "trunk_provider": {

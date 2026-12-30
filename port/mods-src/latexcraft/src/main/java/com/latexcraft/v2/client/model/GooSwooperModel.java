@@ -172,63 +172,84 @@ public class GooSwooperModel extends EntityModel<GooSwooperRenderState> {
         float windup = Float.isFinite(state.diveWindupProgress)
                 ? Math.clamp(state.diveWindupProgress, 0.0F, 1.0F) * aliveScale
                 : 0.0F;
-        float safePitch = Float.isFinite(state.verticalPitch) ? state.verticalPitch : 0.0F;
+        float safePitch = Float.isFinite(state.verticalPitch) ? Math.clamp(state.verticalPitch, -0.55F, 0.55F) : 0.0F;
+        float safeBank = Float.isFinite(state.bankRoll) ? Math.clamp(state.bankRoll, -0.55F, 0.55F) : 0.0F;
+        float activeBank = (safeBank + Mth.sin(age * 0.09F) * 0.14F - headYaw * 0.24F) * aliveScale;
 
         if (windup > 0.02F) {
             // 2. Pre-dive shriek flare telegraph: rears upward, throws wings high & wide, snaps jaw
             float flare = Mth.sin(windup * Mth.HALF_PI);
+            float tremor = Mth.sin(age * 0.85F) * 0.08F * flare;
             this.body.xRot = -0.38F * flare;
             this.body.y -= 1.6F * flare;
+            this.body.zRot = activeBank * 0.35F;
             this.neck.xRot = -0.22F * flare;
-            this.wingRightInner.zRot = 0.72F * flare + Mth.sin(age * 0.85F) * 0.08F;
-            this.wingLeftInner.zRot = -0.72F * flare - Mth.sin(age * 0.85F) * 0.08F;
-            this.wingRightOuter.zRot = -0.24F * flare;
-            this.wingLeftOuter.zRot = 0.24F * flare;
-            this.wingRightInner.yRot = -0.18F * flare;
-            this.wingLeftInner.yRot = 0.18F * flare;
-            this.talons.xRot = -0.25F * flare;
+            this.wingRightInner.zRot = 0.74F * flare + tremor;
+            this.wingLeftInner.zRot = -0.74F * flare - tremor;
+            this.wingRightOuter.zRot = -0.26F * flare;
+            this.wingLeftOuter.zRot = 0.26F * flare;
+            this.wingRightInner.yRot = -0.20F * flare;
+            this.wingLeftInner.yRot = 0.20F * flare;
+            this.talons.xRot = -0.28F * flare;
             this.jaw.xRot = 0.58F * flare;
         } else if (state.diving) {
-            // 3. Peregrine dive-bomb posture: nose pitched sharply down, wings swept back tightly
-            this.body.xRot = (0.58F + Math.clamp(safePitch, -0.25F, 0.35F)) * aliveScale;
+            // 3. Peregrine dive-bomb posture: nose pitched sharply down, wings swept tightly, flare on strike
+            this.body.xRot = (0.58F + Math.clamp(safePitch, -0.25F, 0.35F) - strike * 0.22F) * aliveScale;
             this.body.y += Mth.sin(flapPhase) * 0.35F * aliveScale;
+            this.body.zRot = Math.clamp(activeBank * 0.75F, -0.42F, 0.42F);
+            this.neck.xRot = (-0.24F + strike * 0.16F) * aliveScale;
+            this.head.zRot = -this.body.zRot * 0.45F;
 
             float flutter = Mth.sin(flapPhase) * 0.14F * aliveScale;
-            this.wingRightInner.yRot = 0.54F * aliveScale;
-            this.wingLeftInner.yRot = -0.54F * aliveScale;
-            this.wingRightInner.zRot = (0.36F + flutter) * aliveScale;
-            this.wingLeftInner.zRot = (-0.36F - flutter) * aliveScale;
-            this.wingRightOuter.zRot = (-0.54F + flutter * 0.8F) * aliveScale;
-            this.wingLeftOuter.zRot = (0.54F - flutter * 0.8F) * aliveScale;
+            this.wingRightInner.yRot = (0.56F - strike * 0.34F) * aliveScale;
+            this.wingLeftInner.yRot = (-0.56F + strike * 0.34F) * aliveScale;
+            this.wingRightInner.zRot = (0.36F + flutter - strike * 0.28F) * aliveScale;
+            this.wingLeftInner.zRot = (-0.36F - flutter + strike * 0.28F) * aliveScale;
+            this.wingRightOuter.zRot = (-0.54F + flutter * 0.8F + strike * 0.30F) * aliveScale;
+            this.wingLeftOuter.zRot = (0.54F - flutter * 0.8F - strike * 0.30F) * aliveScale;
 
-            this.talons.xRot = (-0.45F - strike * 0.55F) * aliveScale;
-            this.jaw.xRot = (0.38F + strike * 0.42F) * aliveScale;
+            this.talons.xRot = (-0.45F - strike * 0.65F) * aliveScale;
+            this.jaw.xRot = (0.38F + strike * 0.46F) * aliveScale;
         } else {
-            // 4. Graceful circling two-segment flexible wingbeat & banking roll
-            float innerFlap = Mth.sin(flapPhase) * 0.58F * aliveScale;
-            float outerLag = Mth.sin(flapPhase - 0.85F) * 0.52F * aliveScale;
+            // 4. Fluid aerodynamic wingbeat: asymmetric power downstroke + folded drag-shedding upstroke
+            float powerStroke = Mth.sin(flapPhase) + 0.24F * Mth.sin(2.0F * flapPhase - 0.55F);
+            float outerWave = Mth.sin(flapPhase - 0.92F) + 0.20F * Mth.sin(2.0F * flapPhase - 1.85F);
+            float recoveryFold = Math.clamp((0.35F - Mth.cos(flapPhase)) * 0.65F, 0.0F, 1.0F);
 
-            this.body.y += Mth.cos(flapPhase) * 1.15F * aliveScale;
-            this.body.xRot = Math.clamp(safePitch * 0.5F, -0.32F, 0.32F) * aliveScale;
-            this.body.zRot = Mth.sin(age * 0.09F) * 0.14F * aliveScale;
+            float innerFlap = powerStroke * 0.54F * aliveScale;
+            float outerLag = (outerWave * 0.48F - recoveryFold * 0.20F) * aliveScale;
+            float sweep = (0.12F + Mth.cos(flapPhase) * 0.13F + recoveryFold * 0.08F) * aliveScale;
+
+            // Phase-lagged lift heave & coupled aerodynamic pitch/bank stabilization
+            this.body.y += Mth.cos(flapPhase - 0.35F) * 1.25F * aliveScale;
+            this.body.xRot = (Math.clamp(safePitch * 0.55F, -0.34F, 0.34F)
+                    + Mth.sin(flapPhase - 0.20F) * 0.075F) * aliveScale;
+            this.body.zRot = Math.clamp(activeBank, -0.58F, 0.58F);
+            this.neck.xRot = (-this.body.xRot * 0.45F - Mth.sin(flapPhase - 0.35F) * 0.05F) * aliveScale;
+            this.head.zRot = -this.body.zRot * 0.38F;
 
             this.wingRightInner.zRot = innerFlap;
             this.wingLeftInner.zRot = -innerFlap;
             this.wingRightOuter.zRot = outerLag;
             this.wingLeftOuter.zRot = -outerLag;
-            this.wingRightInner.yRot = (0.10F + Mth.cos(flapPhase) * 0.08F) * aliveScale;
-            this.wingLeftInner.yRot = (-0.10F - Mth.cos(flapPhase) * 0.08F) * aliveScale;
+            this.wingRightInner.yRot = sweep;
+            this.wingLeftInner.yRot = -sweep;
+            this.wingRightInner.xRot = Mth.cos(flapPhase) * 0.12F * aliveScale;
+            this.wingLeftInner.xRot = Mth.cos(flapPhase) * 0.12F * aliveScale;
 
-            this.talons.xRot = (0.55F + Mth.sin(flapPhase) * 0.08F - strike * 0.78F) * aliveScale;
-            this.jaw.xRot = (0.08F + Math.max(0.0F, Mth.sin(age * 0.16F)) * 0.10F) * aliveScale + strike * 0.48F;
+            this.talons.xRot = (0.55F + Mth.sin(flapPhase - 0.3F) * 0.10F - strike * 0.82F) * aliveScale;
+            this.jaw.xRot = (0.08F + Math.max(0.0F, Mth.sin(age * 0.16F)) * 0.10F) * aliveScale + strike * 0.50F;
         }
 
-        // Flowing 3-segment barbed tail wave
-        this.tailBase.xRot = (-0.10F + Mth.sin(flapPhase - 0.4F) * 0.18F) * aliveScale;
-        this.tailMid.xRot = Mth.sin(flapPhase - 1.1F) * 0.24F * aliveScale;
-        this.tailTip.xRot = Mth.sin(flapPhase - 1.8F) * 0.28F * aliveScale;
-        this.tailBase.yRot = Mth.cos(age * 0.12F) * 0.14F * aliveScale;
-        this.tailMid.yRot = Mth.cos(age * 0.12F - 0.7F) * 0.18F * aliveScale;
+        // Flowing 3-segment barbed tail wave + rudder counter-steer into aerial banks
+        float rudder = -this.body.zRot * 0.45F;
+        this.tailBase.xRot = (-0.10F + Mth.sin(flapPhase - 0.45F) * 0.18F - this.body.xRot * 0.22F) * aliveScale;
+        this.tailMid.xRot = Mth.sin(flapPhase - 1.15F) * 0.24F * aliveScale;
+        this.tailTip.xRot = Mth.sin(flapPhase - 1.85F) * 0.30F * aliveScale;
+        this.tailBase.yRot = Mth.cos(age * 0.12F) * 0.14F * aliveScale + rudder * 0.6F;
+        this.tailMid.yRot = Mth.cos(age * 0.12F - 0.7F) * 0.18F * aliveScale + rudder * 0.8F;
+        this.tailTip.yRot = Mth.cos(age * 0.12F - 1.4F) * 0.22F * aliveScale + rudder;
+        this.tailBase.zRot = -this.body.zRot * 0.25F;
 
         // 5. Aerial death tumble collapse
         if (deathFactor > 0.001F) {

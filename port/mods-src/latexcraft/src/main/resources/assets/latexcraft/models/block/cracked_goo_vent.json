@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/cube_bottom_top",
+  "textures": {
+    "top": "latexcraft:block/cracked_goo_vent_top",
+    "bottom": "latexcraft:block/cracked_goo_vent",
+    "side": "latexcraft:block/cracked_goo_vent"
+  }
+}

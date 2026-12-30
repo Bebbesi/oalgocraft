@@ -119,24 +119,33 @@ public final class LatexTankBlockEntityRenderer
 
     @Override
     public AABB getRenderBoundingBox(LatexTankBlockEntity blockEntity) {
-        BlockPos pos = blockEntity.getBlockPos();
-        if (!blockEntity.isController()) {
-            return new AABB(pos);
+        boolean isCtrl = blockEntity.isController();
+        boolean assembled = isCtrl && blockEntity.isAssembled();
+        AABB cached = blockEntity.getCachedRenderBounds(assembled, isCtrl);
+        if (cached != null) {
+            return cached;
         }
-        LatexTankTier tier = blockEntity.getTier();
-        if (blockEntity.isAssembled()) {
+        BlockPos pos = blockEntity.getBlockPos();
+        AABB computed;
+        if (!isCtrl) {
+            computed = new AABB(pos);
+        } else if (assembled) {
+            LatexTankTier tier = blockEntity.getTier();
             int ox = pos.getX();
             int oy = pos.getY();
             int oz = pos.getZ();
-            return new AABB(
+            computed = new AABB(
                     tier.renderMinX(ox), tier.renderMinY(oy), tier.renderMinZ(oz),
                     tier.renderMaxX(ox), tier.renderMaxY(oy), tier.renderMaxZ(oz)
             );
+        } else {
+            computed = new AABB(
+                    pos.getX() - 0.5, pos.getY() - 0.1, pos.getZ() - 0.5,
+                    pos.getX() + 1.5, pos.getY() + 1.5, pos.getZ() + 1.5
+            );
         }
-        return new AABB(
-                pos.getX() - 0.5, pos.getY() - 0.1, pos.getZ() - 0.5,
-                pos.getX() + 1.5, pos.getY() + 1.5, pos.getZ() + 1.5
-        );
+        blockEntity.cacheRenderBounds(computed, assembled, isCtrl);
+        return computed;
     }
 
     @Override

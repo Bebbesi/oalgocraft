@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "CCC",
+    "CYC",
+    "CCC"
+  ],
+  "key": {
+    "C": "minecraft:gray_concrete",
+    "Y": "latexcraft:caution_trim_block"
+  },
+  "result": {
+    "id": "latexcraft:hazard_striped_concrete",
+    "count": 8
+  }
+}

@@ -5,12 +5,16 @@ import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -57,6 +61,12 @@ public class LatexVacbedBlock extends Block {
     private static final VoxelShape SHAPE_SEALED = Block.box(1.0, 0.0, 1.0, 15.0, VacbedLogic.SEALED_HEIGHT_PX, 15.0);
     // Slightly recessed collision while sealed so a mounted player at MOUNT_Y_OFFSET never clips into the frame.
     private static final VoxelShape COLLISION_SEALED = Block.box(1.0, 0.0, 1.0, 15.0, 6.5, 15.0);
+
+    // Pre-allocated particle options (zero GC allocation on animateTick / seal transitions).
+    private static final DustParticleOptions GAUGE_PULSE_DUST =
+            new DustParticleOptions(VacbedLogic.GAUGE_PULSE_COLOR_RGB, 0.5f);
+    private static final DustParticleOptions SEAL_SHEEN_DUST =
+            new DustParticleOptions(0x1E222B, 0.65f);
 
     public LatexVacbedBlock(Properties properties) {
         super(properties);
@@ -178,6 +188,43 @@ public class LatexVacbedBlock extends Block {
     }
 
     @Override
+    protected InteractionResult useItemOn(
+            ItemStack stack,
+            BlockState state,
+            Level level,
+            BlockPos pos,
+            Player player,
+            InteractionHand hand,
+            BlockHitResult hitResult
+    ) {
+        if (player != null && player.getVehicle() instanceof VacbedSeatEntity ridingSeat
+                && isSeatForThisBed(ridingSeat, state, pos)) {
+            if (level instanceof ServerLevel serverLevel) {
+                ridingSeat.releaseAndDiscard(serverLevel, true);
+                return InteractionResult.CONSUME;
+            }
+            return InteractionResult.SUCCESS;
+        }
+        // Let players place blocks adjacent to the vacbed without accidentally entering.
+        if (stack.getItem() instanceof BlockItem) {
+            return InteractionResult.PASS;
+        }
+        if (player != null && player.isShiftKeyDown()) {
+            return InteractionResult.PASS;
+        }
+        return InteractionResult.TRY_WITH_EMPTY_HAND;
+    }
+
+    private static boolean isSeatForThisBed(VacbedSeatEntity seat, BlockState state, BlockPos pos) {
+        Direction facing = state.getValue(FACING);
+        boolean isHead = state.getValue(PART) == BedPart.HEAD;
+        BlockPos partnerPos = pos.relative(getPartnerDirection(state.getValue(PART), facing));
+        BlockPos headPos = isHead ? pos : partnerPos;
+        BlockPos footPos = isHead ? partnerPos : pos;
+        return seat.ownsBlockPos(headPos) || seat.ownsBlockPos(footPos);
+    }
+
+    @Override
     protected InteractionResult useWithoutItem(
             BlockState state,
             Level level,
@@ -234,6 +281,10 @@ public class LatexVacbedBlock extends Block {
             }
         }
         if (occupiedByOther) {
+            player.sendOverlayMessage(Component.translatableWithFallback(
+                    "block.latexcraft.latex_vacbed.occupied",
+                    "This Latex Vacbed is already occupied."
+            ));
             return InteractionResult.CONSUME;
         }
         if (headState.getValue(OCCUPIED) || headState.getValue(SEALED)
@@ -296,6 +347,13 @@ public class LatexVacbedBlock extends Block {
                 0.36f,
                 1.0f
         );
+        // Subtle vacuum-seal mist & satin sheen burst along the bed contour on inflate/seal.
+        double sealY = headPos.getY() + VacbedLogic.SEALED_HEIGHT_PX / 16.0 + 0.04;
+        serverLevel.sendParticles(ParticleTypes.WHITE_SMOKE, seat.getX(), sealY, seat.getZ(), 5, 0.35, 0.05, 0.35, 0.012);
+        serverLevel.sendParticles(SEAL_SHEEN_DUST, seat.getX(), sealY, seat.getZ(), 4, 0.32, 0.04, 0.32, 0.008);
+        serverLevel.sendParticles(GAUGE_PULSE_DUST, headPos.getX() + 0.5 + facing.getStepX() * 0.44,
+                headPos.getY() + 9.4 / 16.0, headPos.getZ() + 0.5 + facing.getStepZ() * 0.44,
+                2, 0.04, 0.03, 0.04, 0.006);
         return InteractionResult.CONSUME;
     }
 
@@ -311,7 +369,7 @@ public class LatexVacbedBlock extends Block {
         double gx = pos.getX() + 0.5 + facing.getStepX() * offsetScale + (random.nextDouble() - 0.5) * 0.08;
         double gz = pos.getZ() + 0.5 + facing.getStepZ() * offsetScale + (random.nextDouble() - 0.5) * 0.08;
         level.addParticle(
-                new DustParticleOptions(VacbedLogic.GAUGE_PULSE_COLOR_RGB, 0.5f),
+                GAUGE_PULSE_DUST,
                 gx,
                 pos.getY() + gy,
                 gz,

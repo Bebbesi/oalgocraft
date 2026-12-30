@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "latexcraft:block/amethyst_latex_panel"
+    }
+  }
+}

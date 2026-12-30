@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BLB",
+    "BLB",
+    "BLB"
+  ],
+  "key": {
+    "B": "latexcraft:black_latex_block",
+    "L": "latexcraft:latex_sheet"
+  },
+  "result": {
+    "id": "latexcraft:ribbed_black_latex_panel",
+    "count": 6
+  }
+}

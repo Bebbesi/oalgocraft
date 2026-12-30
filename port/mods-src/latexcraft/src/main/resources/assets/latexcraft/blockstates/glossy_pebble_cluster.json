@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/glossy_pebble_cluster"
+      },
+      {
+        "model": "latexcraft:block/glossy_pebble_cluster",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/glossy_pebble_cluster",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/glossy_pebble_cluster",
+        "y": 270
+      }
+    ]
+  }
+}

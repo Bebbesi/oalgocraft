@@ -22,6 +22,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
@@ -47,6 +48,11 @@ public class VacbedSeatEntity extends Entity {
             SynchedEntityData.defineId(VacbedSeatEntity.class, EntityDataSerializers.BLOCK_POS);
     private static final EntityDataAccessor<Integer> DATA_FACING_2D =
             SynchedEntityData.defineId(VacbedSeatEntity.class, EntityDataSerializers.INT);
+
+    private static final DustParticleOptions GAUGE_PULSE_DUST =
+            new DustParticleOptions(VacbedLogic.GAUGE_PULSE_COLOR_RGB, 0.55f);
+    private static final DustParticleOptions RELEASE_SHEEN_DUST =
+            new DustParticleOptions(0x222733, 0.6f);
 
     private int ticksSealed = 0;
     private int emptyTicks = 0;
@@ -170,11 +176,10 @@ public class VacbedSeatEntity extends Entity {
         BlockPos head = getHeadPos();
         BlockPos foot = getFootPos();
         if (!head.equals(BlockPos.ZERO) || !foot.equals(BlockPos.ZERO)) {
-            double[] center = VacbedLogic.mountCenter(
-                    head.getX(), head.getY(), head.getZ(),
-                    foot.getX(), foot.getY(), foot.getZ()
-            );
-            callback.accept(passenger, center[0], center[1], center[2]);
+            double mx = (head.getX() + foot.getX()) * 0.5 + 0.5;
+            double my = Math.min(head.getY(), foot.getY()) + VacbedLogic.MOUNT_Y_OFFSET;
+            double mz = (head.getZ() + foot.getZ()) * 0.5 + 0.5;
+            callback.accept(passenger, mx, my, mz);
         } else {
             callback.accept(passenger, this.getX(), this.getY(), this.getZ());
         }
@@ -356,6 +361,10 @@ public class VacbedSeatEntity extends Entity {
                         0.65f,
                         1.05f
                 );
+                // Crisp decompression hiss mist & sheen burst on deflate/exit.
+                double py = head.getY() + VacbedLogic.UNSEALED_HEIGHT_PX / 16.0 + 0.08;
+                serverLevel.sendParticles(ParticleTypes.WHITE_SMOKE, this.getX(), py, this.getZ(), 5, 0.34, 0.06, 0.34, 0.015);
+                serverLevel.sendParticles(RELEASE_SHEEN_DUST, this.getX(), py, this.getZ(), 3, 0.28, 0.05, 0.28, 0.01);
             }
         }
         if (!this.isRemoved()) {
@@ -379,13 +388,16 @@ public class VacbedSeatEntity extends Entity {
     }
 
     private static boolean isSafeDismountSpot(Level level, BlockPos feetPos, LivingEntity passenger) {
-        if (level.isOutsideBuildHeight(feetPos)
-                || !level.getWorldBorder().isWithinBounds(feetPos)
-                || !level.isLoaded(feetPos)) {
-            return false;
-        }
         BlockPos headSpace = feetPos.above();
         BlockPos floorPos = feetPos.below();
+        if (level.isOutsideBuildHeight(feetPos)
+                || level.isOutsideBuildHeight(headSpace)
+                || !level.getWorldBorder().isWithinBounds(feetPos)
+                || !level.isLoaded(feetPos)
+                || !level.isLoaded(headSpace)
+                || !level.isLoaded(floorPos)) {
+            return false;
+        }
 
         BlockState feetState = level.getBlockState(feetPos);
         BlockState headState = level.getBlockState(headSpace);
@@ -400,8 +412,8 @@ public class VacbedSeatEntity extends Entity {
             return false;
         }
         Vec3 target = new Vec3(feetPos.getX() + 0.5, feetPos.getY() + 0.05, feetPos.getZ() + 0.5);
-        AABB box = passenger.getDimensions(passenger.getPose()).makeBoundingBox(target);
-        return level.noCollision(passenger, box);
+        AABB standingBox = passenger.getDimensions(Pose.STANDING).makeBoundingBox(target);
+        return level.noCollision(passenger, standingBox);
     }
 
     private static void applyGlossyCoating(Player player) {
@@ -448,7 +460,7 @@ public class VacbedSeatEntity extends Entity {
                 headEnd
         );
         serverLevel.sendParticles(
-                new DustParticleOptions(VacbedLogic.GAUGE_PULSE_COLOR_RGB, 0.55f),
+                GAUGE_PULSE_DUST,
                 gPos[0], gPos[1], gPos[2],
                 1,
                 0.03, 0.02, 0.03,

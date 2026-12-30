@@ -202,24 +202,40 @@ public class LatexProwlerModel extends EntityModel<LatexProwlerRenderState> {
                 : 0.0F;
         float aliveScale = 1.0F - deathFactor;
 
-        // 1. Head look tracking + alert ear flicks
+        // 1. Idle feline breathing & sinuous panther spine rhythm
+        float breath = Mth.sin(age * 0.14F) * aliveScale;
+        float sprintBlend = Math.clamp((walkSpeed - 0.45F) / 0.55F, 0.0F, 1.0F) * aliveScale;
+        float strideSin = Mth.sin(walkPos * 0.6662F);
+        float strideCos = Mth.cos(walkPos * 0.6662F);
+        float stride = strideCos * (0.90F + sprintBlend * 0.24F) * walkSpeed * aliveScale;
+        float strideOpp = -stride;
+
+        this.body.y += breath * 0.28F;
+        this.ribcage.xRot += breath * 0.035F;
+        this.waist.xRot -= breath * 0.02F;
+
+        // Traveling lateral feline spine S-curve (ribcage -> waist -> pelvis)
+        float spineYaw = strideCos * (0.09F + sprintBlend * 0.05F) * walkSpeed * aliveScale;
+        float spineRoll = strideSin * (0.055F + sprintBlend * 0.03F) * walkSpeed * aliveScale;
+        this.ribcage.yRot += spineYaw;
+        this.ribcage.zRot += spineRoll;
+        this.waist.yRot -= spineYaw * 1.15F;
+        this.pelvis.yRot -= strideSin * (0.11F + sprintBlend * 0.05F) * walkSpeed * aliveScale;
+        this.pelvis.zRot -= spineRoll * 1.15F;
+
+        // 2. Stabilized predator gaze tracking + alert ear flicks
         float headYaw = Float.isFinite(state.yRot) ? Math.clamp(state.yRot, -55.0F, 55.0F) * Mth.DEG_TO_RAD : 0.0F;
         float headPitch = Float.isFinite(state.xRot) ? Math.clamp(state.xRot, -35.0F, 35.0F) * Mth.DEG_TO_RAD : 0.0F;
-        this.head.yRot = headYaw * aliveScale;
-        this.head.xRot += headPitch * aliveScale;
+        this.neck.yRot += headYaw * 0.35F * aliveScale - this.ribcage.yRot * 0.55F;
+        this.head.yRot = headYaw * 0.65F * aliveScale - this.ribcage.yRot * 0.35F;
+        this.head.xRot += headPitch * aliveScale - breath * 0.02F;
+        this.head.zRot = -this.ribcage.zRot * 0.55F;
 
         float earFlick = Math.max(0.0F, Mth.sin(age * 0.085F) - 0.85F) * 2.2F * aliveScale;
         this.rightEar.zRot -= earFlick;
         this.leftEar.zRot += earFlick * 0.7F;
 
-        // 2. Idle feline breathing & agile sprint spine rhythm
-        float breath = Mth.sin(age * 0.14F) * aliveScale;
-        this.body.y += breath * 0.28F;
-        this.ribcage.xRot += breath * 0.035F;
-
-        float sprintBlend = Math.clamp((walkSpeed - 0.45F) / 0.55F, 0.0F, 1.0F) * aliveScale;
-        float stride = Mth.cos(walkPos * 0.6662F) * (0.90F + sprintBlend * 0.24F) * walkSpeed * aliveScale;
-        float strideOpp = Mth.cos(walkPos * 0.6662F + Mth.PI) * (0.90F + sprintBlend * 0.24F) * walkSpeed * aliveScale;
+        // Jointed digitigrade stride + sprint low-slung panther gallop extension
         this.frontRightLeg.xRot += stride;
         this.frontLeftLeg.xRot += strideOpp;
         this.backRightLeg.xRot += strideOpp * 0.95F;
@@ -230,35 +246,36 @@ public class LatexProwlerModel extends EntityModel<LatexProwlerRenderState> {
         this.backRightPaw.xRot += Math.max(0.0F, -strideOpp) * 0.52F;
         this.backLeftPaw.xRot += Math.max(0.0F, -stride) * 0.52F;
 
-        // Sprint low-slung panther gallop extension & spine flexion
-        float gallop = Mth.sin(walkPos * 0.6662F) * walkSpeed * aliveScale;
-        this.body.y += sprintBlend * 0.75F - Math.abs(gallop) * 0.55F * sprintBlend;
+        float gallop = strideSin * walkSpeed * aliveScale;
+        this.body.y += sprintBlend * 0.65F - Math.abs(gallop) * 0.55F * sprintBlend;
         this.waist.xRot += gallop * (0.12F + sprintBlend * 0.12F);
         this.pelvis.xRot -= gallop * (0.10F + sprintBlend * 0.10F);
         this.neck.xRot += sprintBlend * 0.14F;
 
-        // 3. Progressive stealth-stalk telegraph wind-up coil
+        // 3. Progressive stealth-stalk telegraph wind-up coil (balanced paw flexion prevents floor clip)
         if (state.stalking && aliveScale > 0.05F) {
             float coil = Math.clamp(0.45F + state.stalkCharge * 0.55F, 0.0F, 1.0F) * aliveScale;
             float tremor = Mth.sin(age * 0.95F) * 0.04F * state.stalkCharge * aliveScale;
-            this.body.y += 2.6F * coil;
+            this.body.y += 2.35F * coil;
             this.body.xRot += 0.10F * coil;
             this.ribcage.xRot += 0.16F * coil;
             this.neck.xRot += 0.24F * coil;
-            this.head.xRot -= 0.26F * coil;
-            this.rightEar.xRot -= 0.42F * coil;
-            this.leftEar.xRot -= 0.42F * coil;
-            this.frontRightLeg.xRot -= 0.48F * coil;
-            this.frontLeftLeg.xRot -= 0.48F * coil;
-            this.frontRightPaw.xRot += 0.54F * coil;
-            this.frontLeftPaw.xRot += 0.54F * coil;
-            this.backRightLeg.xRot += 0.42F * coil;
-            this.backLeftLeg.xRot += 0.42F * coil;
+            this.head.xRot -= 0.28F * coil;
+            this.rightEar.xRot -= 0.44F * coil;
+            this.leftEar.xRot -= 0.44F * coil;
+            this.frontRightLeg.xRot -= 0.54F * coil;
+            this.frontLeftLeg.xRot -= 0.54F * coil;
+            this.frontRightPaw.xRot += 0.60F * coil;
+            this.frontLeftPaw.xRot += 0.60F * coil;
+            this.backRightLeg.xRot += 0.48F * coil;
+            this.backLeftLeg.xRot += 0.48F * coil;
+            this.backRightPaw.xRot -= 0.44F * coil;
+            this.backLeftPaw.xRot -= 0.44F * coil;
             this.pelvis.zRot += tremor;
             this.jaw.xRot += 0.22F * state.stalkCharge * aliveScale;
         }
 
-        // 4. Explosive airborne pounce lunge & melee claw swipe arcs
+        // 4. Explosive airborne pounce lunge & crisp two-phase melee claw swipe
         float pounceNorm = Float.isFinite(state.pounceProgress) ? Math.clamp(state.pounceProgress, 0.0F, 1.0F) : 0.0F;
         float pounce = Mth.sin(pounceNorm * Mth.PI) * aliveScale;
         if (pounce > 0.01F) {
@@ -274,19 +291,40 @@ public class LatexProwlerModel extends EntityModel<LatexProwlerRenderState> {
         }
 
         float atkNorm = Float.isFinite(state.attackProgress) ? Math.clamp(state.attackProgress, 0.0F, 1.0F) : 0.0F;
-        float atk = Mth.sin(atkNorm * Mth.PI) * aliveScale;
-        this.jaw.xRot += (0.08F + Math.max(0.0F, Mth.sin(age * 0.19F)) * 0.08F) * aliveScale + atk * 0.54F;
-        this.frontRightLeg.xRot -= atk * 0.78F;
-        this.frontLeftLeg.xRot -= atk * 0.45F;
-        this.ribcage.yRot += atk * 0.14F;
+        this.jaw.xRot += (0.08F + Math.max(0.0F, Mth.sin(age * 0.19F)) * 0.08F) * aliveScale;
+        if (atkNorm > 0.001F && aliveScale > 0.05F) {
+            if (atkNorm < 0.28F) {
+                float wind = Mth.sin((atkNorm / 0.28F) * Mth.HALF_PI) * aliveScale;
+                this.ribcage.yRot -= 0.18F * wind;
+                this.frontRightLeg.xRot += 0.30F * wind;
+                this.frontRightPaw.xRot += 0.22F * wind;
+                this.jaw.xRot += 0.38F * wind;
+            } else if (atkNorm < 0.68F) {
+                float slash = Mth.sin(((atkNorm - 0.28F) / 0.40F) * Mth.HALF_PI) * aliveScale;
+                this.ribcage.yRot += Mth.lerp(slash, -0.18F * aliveScale, 0.28F * aliveScale);
+                this.frontRightLeg.xRot -= Mth.lerp(slash, -0.30F * aliveScale, 1.02F * aliveScale);
+                this.frontRightPaw.xRot -= 0.42F * slash;
+                this.frontLeftLeg.xRot -= 0.46F * slash;
+                this.jaw.xRot += 0.58F * slash;
+            } else {
+                float u = (atkNorm - 0.68F) / 0.32F;
+                float fade = (1.0F - u * u * (3.0F - 2.0F * u)) * aliveScale;
+                this.ribcage.yRot += 0.28F * fade;
+                this.frontRightLeg.xRot -= 1.02F * fade;
+                this.frontRightPaw.xRot -= 0.42F * fade;
+                this.frontLeftLeg.xRot -= 0.46F * fade;
+                this.jaw.xRot += 0.58F * fade;
+            }
+        }
 
-        // Sinuous 3-segment harmonic whip tail (rapid quiver during stalk coil)
+        // Sinuous 3-segment harmonic whip tail (rapid quiver during stalk coil + subtle idle tip flick)
         float tailSpeed = state.stalking ? (0.30F + state.stalkCharge * 0.22F) : 0.15F;
         float tailAmp = (state.stalking ? 0.36F : 0.22F) * aliveScale;
-        this.tailBase.yRot = Mth.sin(age * tailSpeed) * tailAmp;
+        this.tailBase.yRot = Mth.sin(age * tailSpeed) * tailAmp - this.pelvis.yRot * 0.5F;
         this.tailMid.yRot = Mth.sin(age * tailSpeed - 0.85F) * (tailAmp * 1.25F);
-        this.tailTip.yRot = Mth.sin(age * tailSpeed - 1.7F) * (tailAmp * 1.48F);
+        this.tailTip.yRot = Mth.sin(age * tailSpeed - 1.7F) * (tailAmp * 1.52F);
         this.tailBase.xRot += (pounce > 0.05F ? -0.22F : Mth.cos(age * 0.11F) * 0.08F) * aliveScale;
+        this.tailTip.xRot += Mth.sin(age * 0.22F - 1.2F) * 0.12F * aliveScale;
 
         // 5. Smooth eased death collapse
         if (deathFactor > 0.001F) {

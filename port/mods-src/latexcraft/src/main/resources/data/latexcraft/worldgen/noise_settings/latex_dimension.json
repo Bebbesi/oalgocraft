@@ -1,4 +1,45 @@
 {
+  "aquifers": {
+    "barrier": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_barrier",
+      "xz_scale": 1.0,
+      "y_scale": 0.5
+    },
+    "exclusion": 1.0,
+    "fluid_level_floodedness": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_floodedness",
+      "xz_scale": 1.0,
+      "y_scale": 0.67
+    },
+    "fluid_level_spread": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_fluid_level_spread",
+      "xz_scale": 1.0,
+      "y_scale": 0.7142857142857143
+    },
+    "lava": {
+      "type": "minecraft:noise",
+      "noise": "minecraft:aquifer_lava",
+      "xz_scale": 1.0,
+      "y_scale": 1.0
+    },
+    "surface_level": {
+      "type": "minecraft:cache",
+      "input": {
+        "type": "minecraft:find_top_surface",
+        "cell_height": 8,
+        "density": {
+          "type": "minecraft:add",
+          "left": "latexcraft:latex_base_terrain",
+          "right": -0.35
+        },
+        "lower_bound": 0,
+        "upper_bound": 192.0
+      }
+    }
+  },
   "debug_functions": [
     {
       "function": "latexcraft:latex_final_density",
@@ -11,6 +52,10 @@
     {
       "function": "latexcraft:latex_peaks_valleys",
       "label": "Latex Peaks/Valleys"
+    },
+    {
+      "function": "latexcraft:latex_caves",
+      "label": "Latex Caves"
     }
   ],
   "default_fluid": "latexcraft:black_liquid_latex_block",

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "group": "wooden_slab",
+  "key": {
+    "#": "latexcraft:crimson_resin_planks"
+  },
+  "pattern": [
+    "###"
+  ],
+  "result": {
+    "id": "latexcraft:crimson_resin_slab",
+    "count": 6
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "latexcraft:block/industrial_steel_plating",
+    "side": "latexcraft:block/industrial_steel_plating",
+    "top": "latexcraft:block/industrial_steel_plating"
+  }
+}

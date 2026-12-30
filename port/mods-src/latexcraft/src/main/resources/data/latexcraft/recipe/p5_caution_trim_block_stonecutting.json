@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:reinforced_prison_wall",
+  "result": {
+    "id": "latexcraft:caution_trim_block",
+    "count": 1
+  }
+}

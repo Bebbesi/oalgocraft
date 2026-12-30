@@ -96,6 +96,62 @@
           }
         }
       }
+    },
+    "bioluminescent_abyss_canyon": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:bioluminescent_abyss_canyon"
+            }
+          }
+        }
+      }
+    },
+    "obsidian_spire_highlands": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:obsidian_spire_highlands"
+            }
+          }
+        }
+      }
+    },
+    "amethyst_crystal_savanna": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:amethyst_crystal_savanna"
+            }
+          }
+        }
+      }
+    },
+    "pearlescent_latex_marsh": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:pearlescent_latex_marsh"
+            }
+          }
+        }
+      }
     }
   },
   "requirements": [
@@ -116,6 +172,18 @@
     ],
     [
       "containment_citadel_grounds"
+    ],
+    [
+      "bioluminescent_abyss_canyon"
+    ],
+    [
+      "obsidian_spire_highlands"
+    ],
+    [
+      "amethyst_crystal_savanna"
+    ],
+    [
+      "pearlescent_latex_marsh"
     ]
   ],
   "rewards": {

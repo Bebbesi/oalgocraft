@@ -1,0 +1,412 @@
+package com.latexcraft.v2.dim;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
+
+/**
+ * Verifies 100% 1:1 parity across all 7 LatexCraft {@code worldgen/structure_set/*.json} files
+ * (covering all 20 structures: 8 existing + 8 Phase-4 surface + 2 Phase-4 cave + 2 Track-D
+ * surface landmarks), their {@code config/cristellib/latexcraft/*.json5} configs
+ * ({@code CRISTEL_E=0}), global salt uniqueness across the modpack's CristelLib configs, and
+ * {@code tags/worldgen/biome/has_structure/} biome tag validity.
+ */
+class CristelLibStructureParityTest {
+
+    private static final Map<String, Set<String>> EXPECTED_STRUCTURE_SETS = Map.of(
+            "latex_fortresses", Set.of("latex_prison_fortress"),
+            "latex_landmarks", Set.of("bio_dome_conservatory", "resin_sanctuary_shrine"),
+            "latex_structures", Set.of(
+                    "extraction_refinery_tower",
+                    "ruined_containment_lab",
+                    "conduit_bridge_outpost",
+                    "latex_cult_outpost"
+            ),
+            "leviathan_citadel", Set.of("leviathan_citadel"),
+            "latex_dimension_monuments", Set.of(
+                    "chrome_botanical_atrium",
+                    "sunken_resin_temple",
+                    "crimson_grotto_cathedral",
+                    "obsidian_obelisk_monolith",
+                    "crystal_resonance_observatory"
+            ),
+            "latex_dimension_industrial", Set.of(
+                    "vulcanized_watchtower",
+                    "subterranean_vulcanizer_bunker",
+                    "abandoned_pipeline_pumpstation",
+                    "skybridge_monorail_ruin",
+                    "collapsed_goo_aqueduct"
+            ),
+            "latex_dimension_caverns", Set.of(
+                    "deep_cavern_extraction_vault",
+                    "abyssal_goo_sanctum"
+            )
+    );
+
+    private static final Map<String, int[]> EXPECTED_PHASE4_SPACING_SEP = Map.of(
+            "latex_dimension_monuments", new int[]{24, 10},
+            "latex_dimension_industrial", new int[]{22, 9},
+            "latex_dimension_caverns", new int[]{18, 7}
+    );
+
+    private static final Set<String> MAJOR_SETS = Set.of("latex_fortresses", "leviathan_citadel");
+
+    private static final Set<String> PHASE4_TWELVE_STRUCTURES = Set.of(
+            "chrome_botanical_atrium",
+            "sunken_resin_temple",
+            "crimson_grotto_cathedral",
+            "obsidian_obelisk_monolith",
+            "crystal_resonance_observatory",
+            "vulcanized_watchtower",
+            "subterranean_vulcanizer_bunker",
+            "abandoned_pipeline_pumpstation",
+            "skybridge_monorail_ruin",
+            "collapsed_goo_aqueduct",
+            "deep_cavern_extraction_vault",
+            "abyssal_goo_sanctum"
+    );
+
+    private static final Set<String> TRACK_D_BIOMES = Set.of(
+            "latexcraft:obsidian_spire_highlands",
+            "latexcraft:amethyst_crystal_savanna",
+            "latexcraft:bioluminescent_abyss_canyon",
+            "latexcraft:pearlescent_latex_marsh"
+    );
+
+    private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL);
+    private static final Pattern LINE_COMMENT = Pattern.compile("(?m)^\\s*//.*$");
+    private static final Pattern SALT_ENTRY = Pattern.compile("\"salt\"\\s*:\\s*(\\d+)");
+
+    private static Path moduleRoot;
+    private static Path repoRoot;
+    private static Path dataRoot;
+    private static Path structureSetDir;
+    private static Path cristelDir;
+
+    @BeforeAll
+    static void locatePaths() {
+        Path candidate = Path.of("").toAbsolutePath();
+        while (candidate != null && !Files.isDirectory(candidate.resolve("src/main/resources/data/latexcraft"))) {
+            candidate = candidate.getParent();
+        }
+        assertNotNull(candidate, "Could not locate latexcraft module root");
+        moduleRoot = candidate;
+        dataRoot = moduleRoot.resolve("src/main/resources/data/latexcraft");
+        structureSetDir = dataRoot.resolve("worldgen/structure_set");
+
+        Path repo = moduleRoot;
+        while (repo != null && !Files.isDirectory(repo.resolve("config/cristellib/latexcraft"))) {
+            repo = repo.getParent();
+        }
+        assertNotNull(repo, "Could not locate repo root containing config/cristellib/latexcraft");
+        repoRoot = repo;
+        cristelDir = repoRoot.resolve("config/cristellib/latexcraft");
+    }
+
+    @Test
+    void allSevenStructureSetsCoverAllTwentyStructuresWithUniqueSaltsAndCalibratedSpacing() throws IOException {
+        assertTrue(Files.isDirectory(structureSetDir), "Missing structure_set directory: " + structureSetDir);
+
+        List<Path> setFiles;
+        try (Stream<Path> walk = Files.list(structureSetDir)) {
+            setFiles = walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
+        }
+
+        assertEquals(7, setFiles.size(), "Expected exactly 7 LatexCraft structure_set JSONs");
+
+        Set<String> foundSetIds = new HashSet<>();
+        Set<Integer> salts = new HashSet<>();
+        Set<String> coveredStructures = new HashSet<>();
+
+        for (Path ssPath : setFiles) {
+            String fn = ssPath.getFileName().toString();
+            String setId = fn.substring(0, fn.length() - ".json".length());
+            assertTrue(foundSetIds.add(setId), "Duplicate structure_set id: " + setId);
+            assertTrue(EXPECTED_STRUCTURE_SETS.containsKey(setId), "Unexpected structure_set: " + setId);
+
+            JsonObject obj = parseJsonNoBom(ssPath);
+            JsonObject pl = obj.getAsJsonObject("placement");
+            assertNotNull(pl, setId + ": missing placement object");
+            assertEquals("minecraft:random_spread", pl.get("type").getAsString(),
+                    setId + ": placement.type must be minecraft:random_spread");
+
+            int spacing = pl.get("spacing").getAsInt();
+            int separation = pl.get("separation").getAsInt();
+            int salt = pl.get("salt").getAsInt();
+
+            assertTrue(salt > 0, setId + ": salt must be positive: " + salt);
+            assertTrue(salts.add(salt), setId + ": duplicate structure_set salt: " + salt);
+            assertTrue(separation >= 1 && separation < spacing,
+                    setId + ": separation (" + separation + ") must satisfy 1 <= separation < spacing (" + spacing + ")");
+
+            if (EXPECTED_PHASE4_SPACING_SEP.containsKey(setId)) {
+                int[] expected = EXPECTED_PHASE4_SPACING_SEP.get(setId);
+                assertEquals(expected[0], spacing, setId + ": spacing mismatch");
+                assertEquals(expected[1], separation, setId + ": separation mismatch");
+            }
+
+            if (MAJOR_SETS.contains(setId)) {
+                assertTrue(spacing >= 26 && spacing <= 32, setId + ": major spacing out of [26..32]: " + spacing);
+                assertTrue(separation >= 12 && separation <= 16, setId + ": major separation out of [12..16]: " + separation);
+            } else {
+                assertTrue(spacing >= 16 && spacing <= 24, setId + ": mid-tier spacing out of [16..24]: " + spacing);
+                assertTrue(separation >= 7 && separation <= 11, setId + ": mid-tier separation out of [7..11]: " + separation);
+            }
+
+            if (pl.has("exclusion_zone")) {
+                JsonObject ez = pl.getAsJsonObject("exclusion_zone");
+                String otherSet = ez.get("other_set").getAsString();
+                assertTrue(otherSet.startsWith("latexcraft:"), setId + ": invalid exclusion_zone.other_set: " + otherSet);
+                String otherId = otherSet.substring("latexcraft:".length());
+                assertFalse(setId.equals(otherId), setId + ": self-referencing exclusion_zone");
+                assertTrue(Files.isRegularFile(structureSetDir.resolve(otherId + ".json")),
+                        setId + ": exclusion_zone references missing set " + otherSet);
+                int chunkCount = ez.get("chunk_count").getAsInt();
+                assertTrue(chunkCount >= 1 && chunkCount <= 16,
+                        setId + ": invalid exclusion_zone.chunk_count: " + chunkCount);
+            }
+
+            JsonArray entries = obj.getAsJsonArray("structures");
+            assertNotNull(entries, setId + ": missing structures array");
+            assertFalse(entries.isEmpty(), setId + ": empty structures array");
+
+            Set<String> setMembers = new HashSet<>();
+            for (JsonElement el : entries) {
+                JsonObject entry = el.getAsJsonObject();
+                String ref = entry.get("structure").getAsString();
+                assertTrue(ref.startsWith("latexcraft:"), setId + ": expected latexcraft: structure ref, got " + ref);
+                int weight = entry.get("weight").getAsInt();
+                assertTrue(weight >= 1, setId + ": weight must be >= 1 for " + ref);
+                String structId = ref.substring("latexcraft:".length());
+                assertTrue(setMembers.add(structId), setId + ": duplicate structure in set: " + structId);
+                assertTrue(coveredStructures.add(structId), "Structure assigned to multiple sets: " + structId);
+            }
+
+            assertEquals(EXPECTED_STRUCTURE_SETS.get(setId), setMembers,
+                    setId + ": structure membership mismatch");
+        }
+
+        assertEquals(EXPECTED_STRUCTURE_SETS.keySet(), foundSetIds, "Structure set IDs mismatch");
+        assertEquals(20, coveredStructures.size(), "Expected exactly 20 structures across all 7 sets");
+
+        // Verify zero salt collisions against every other mod's CristelLib placement config in the repo
+        Path cristelRoot = repoRoot.resolve("config/cristellib");
+        Map<Integer, String> otherModSalts = new HashMap<>();
+        try (Stream<Path> walk = Files.walk(cristelRoot, 2)) {
+            for (Path cfg : walk.filter(p -> p.getFileName().toString().equals("structure_placement_config.json5")).toList()) {
+                String modDir = cfg.getParent().getFileName().toString();
+                if ("latexcraft".equals(modDir)) {
+                    continue;
+                }
+                String raw = Files.readString(cfg, StandardCharsets.UTF_8);
+                Matcher m = SALT_ENTRY.matcher(raw);
+                while (m.find()) {
+                    otherModSalts.put(Integer.parseInt(m.group(1)), modDir);
+                }
+            }
+        }
+        for (int salt : salts) {
+            assertFalse(otherModSalts.containsKey(salt),
+                    "LatexCraft structure_set salt " + salt + " collides with CristelLib config for mod '"
+                            + otherModSalts.get(salt) + "'");
+        }
+    }
+
+    @Test
+    void cristelLibConfigsMaintainOneToOneParityWithAllSevenStructureSets() throws IOException {
+        Path placementPath = cristelDir.resolve("structure_placement_config.json5");
+        Path togglePath = cristelDir.resolve("structure_toggle_config.json5");
+
+        assertTrue(Files.isRegularFile(placementPath), "Missing " + placementPath);
+        assertTrue(Files.isRegularFile(togglePath), "Missing " + togglePath);
+
+        String placementRaw = readUtf8NoBom(placementPath);
+        String toggleRaw = readUtf8NoBom(togglePath);
+        assertTrue(placementRaw.contains("Automatically generated by Cristel Lib"),
+                "structure_placement_config.json5 missing CristelLib header");
+        assertTrue(toggleRaw.contains("Automatically generated by Cristel Lib"),
+                "structure_toggle_config.json5 missing CristelLib header");
+
+        JsonObject placementCfg = parseJson5Object(placementRaw, placementPath);
+        JsonObject toggleCfg = parseJson5Object(toggleRaw, togglePath);
+
+        Set<String> expectedSetIds = new HashSet<>();
+        int totalEnabledStructures = 0;
+        try (Stream<Path> walk = Files.list(structureSetDir)) {
+            for (Path ssPath : walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                String fn = ssPath.getFileName().toString();
+                String setId = fn.substring(0, fn.length() - ".json".length());
+                expectedSetIds.add(setId);
+
+                JsonObject ssObj = parseJsonNoBom(ssPath);
+                JsonObject pl = ssObj.getAsJsonObject("placement");
+
+                assertTrue(placementCfg.has(setId),
+                        "CristelLib structure_placement_config.json5 missing set: " + setId);
+                JsonObject cPl = placementCfg.getAsJsonObject(setId);
+                assertEquals(Set.of("salt", "separation", "spacing"), cPl.keySet(),
+                        "Unexpected placement keys in CristelLib config for " + setId);
+                assertEquals(pl.get("salt").getAsInt(), cPl.get("salt").getAsInt(),
+                        "CristelLib salt mismatch for " + setId);
+                assertEquals(pl.get("spacing").getAsInt(), cPl.get("spacing").getAsInt(),
+                        "CristelLib spacing mismatch for " + setId);
+                assertEquals(pl.get("separation").getAsInt(), cPl.get("separation").getAsInt(),
+                        "CristelLib separation mismatch for " + setId);
+
+                assertTrue(toggleCfg.has(setId),
+                        "CristelLib structure_toggle_config.json5 missing set: " + setId);
+                JsonObject cTog = toggleCfg.getAsJsonObject(setId);
+                Set<String> expectedMembers = new HashSet<>();
+                for (JsonElement stEl : ssObj.getAsJsonArray("structures")) {
+                    String sId = stEl.getAsJsonObject().get("structure").getAsString().substring("latexcraft:".length());
+                    expectedMembers.add(sId);
+                    assertTrue(cTog.has(sId) && cTog.get(sId).isJsonPrimitive() && cTog.get(sId).getAsBoolean(),
+                            "CristelLib toggle config missing or disabled structure '" + sId + "' in set '" + setId + "'");
+                    totalEnabledStructures++;
+                }
+                assertEquals(expectedMembers, cTog.keySet(),
+                        "CristelLib toggle config member mismatch for " + setId);
+            }
+        }
+
+        assertEquals(7, expectedSetIds.size(), "Expected 7 structure sets");
+        assertEquals(20, totalEnabledStructures, "Expected 20 enabled structures in CristelLib toggle config");
+        assertEquals(expectedSetIds, placementCfg.keySet(),
+                "CristelLib structure_placement_config.json5 has extra or missing structure sets");
+        assertEquals(expectedSetIds, toggleCfg.keySet(),
+                "CristelLib structure_toggle_config.json5 has extra or missing structure sets");
+    }
+
+    @Test
+    void hasStructureBiomeTagsAndExistingStructuresAreValidAndConsistent() throws IOException {
+        Path biomeDir = dataRoot.resolve("worldgen/biome");
+        assertTrue(Files.isDirectory(biomeDir), "Missing biome dir: " + biomeDir);
+        Set<String> diskBiomes = new HashSet<>();
+        try (Stream<Path> walk = Files.list(biomeDir)) {
+            for (Path bp : walk.filter(p -> p.getFileName().toString().endsWith(".json")).toList()) {
+                String fn = bp.getFileName().toString();
+                diskBiomes.add("latexcraft:" + fn.substring(0, fn.length() - ".json".length()));
+            }
+        }
+        assertTrue(diskBiomes.size() >= 6, "Expected at least 6 Latex Dimension biomes on disk, found " + diskBiomes.size());
+
+        Set<String> validBiomes = new HashSet<>(diskBiomes);
+        validBiomes.addAll(TRACK_D_BIOMES);
+
+        Path hasStructureDir = dataRoot.resolve("tags/worldgen/biome/has_structure");
+        assertTrue(Files.isDirectory(hasStructureDir), "Missing biome tag dir: " + hasStructureDir);
+
+        Set<String> foundTags = new HashSet<>();
+        try (Stream<Path> walk = Files.list(hasStructureDir)) {
+            for (Path tagPath : walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                String fn = tagPath.getFileName().toString();
+                String tagId = fn.substring(0, fn.length() - ".json".length());
+                foundTags.add(tagId);
+
+                JsonObject tagObj = parseJsonNoBom(tagPath);
+                assertTrue(tagObj.has("replace") && !tagObj.get("replace").getAsBoolean(),
+                        tagId + ": biome tag must set \"replace\": false");
+                JsonArray values = tagObj.getAsJsonArray("values");
+                assertNotNull(values, tagId + ": missing values array");
+                assertFalse(values.isEmpty(), tagId + ": values array must not be empty");
+
+                Set<String> seen = new HashSet<>();
+                for (JsonElement el : values) {
+                    String biomeId;
+                    if (el.isJsonPrimitive()) {
+                        biomeId = el.getAsString();
+                    } else {
+                        JsonObject objEl = el.getAsJsonObject();
+                        biomeId = objEl.get("id").getAsString();
+                    }
+                    assertTrue(validBiomes.contains(biomeId),
+                            tagId + ": references unknown biome '" + biomeId + "'");
+                    assertTrue(seen.add(biomeId), tagId + ": duplicate biome '" + biomeId + "'");
+                }
+            }
+        }
+        assertTrue(foundTags.containsAll(PHASE4_TWELVE_STRUCTURES),
+                "Missing has_structure biome tags for Phase-4 structures: expected all of " + PHASE4_TWELVE_STRUCTURES);
+
+        // Verify every worldgen/structure/*.json currently present on disk is covered by a set and has valid biome refs
+        Set<String> allSetMembers = new HashSet<>();
+        for (Set<String> members : EXPECTED_STRUCTURE_SETS.values()) {
+            allSetMembers.addAll(members);
+        }
+        Path structuresDir = dataRoot.resolve("worldgen/structure");
+        assertTrue(Files.isDirectory(structuresDir), "Missing structures dir: " + structuresDir);
+        try (Stream<Path> walk = Files.list(structuresDir)) {
+            for (Path sp : walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList()) {
+                String fn = sp.getFileName().toString();
+                String structId = fn.substring(0, fn.length() - ".json".length());
+                assertTrue(allSetMembers.contains(structId),
+                        "Structure on disk is not wired into any structure_set: " + structId);
+
+                JsonObject sObj = parseJsonNoBom(sp);
+                JsonElement biomesEl = sObj.get("biomes");
+                assertNotNull(biomesEl, structId + ": missing biomes field");
+                if (biomesEl.isJsonPrimitive()) {
+                    String ref = biomesEl.getAsString();
+                    if (ref.startsWith("#latexcraft:")) {
+                        String rel = ref.substring("#latexcraft:".length()) + ".json";
+                        Path tagFile = dataRoot.resolve("tags/worldgen/biome").resolve(rel);
+                        assertTrue(Files.isRegularFile(tagFile),
+                                structId + ": references missing biome tag " + ref + " (" + tagFile + ")");
+                    } else {
+                        assertTrue(validBiomes.contains(ref), structId + ": unknown biome " + ref);
+                    }
+                } else if (biomesEl.isJsonArray()) {
+                    for (JsonElement bEl : biomesEl.getAsJsonArray()) {
+                        assertTrue(validBiomes.contains(bEl.getAsString()),
+                                structId + ": unknown biome in array: " + bEl.getAsString());
+                    }
+                }
+            }
+        }
+    }
+
+    private static String readUtf8NoBom(Path path) throws IOException {
+        byte[] raw = Files.readAllBytes(path);
+        assertFalse(raw.length >= 3
+                        && raw[0] == (byte) 0xEF
+                        && raw[1] == (byte) 0xBB
+                        && raw[2] == (byte) 0xBF,
+                "File must not have UTF-8 BOM: " + path);
+        return new String(raw, StandardCharsets.UTF_8);
+    }
+
+    private static JsonObject parseJsonNoBom(Path path) throws IOException {
+        String text = readUtf8NoBom(path);
+        JsonElement el = JsonParser.parseString(text);
+        assertTrue(el.isJsonObject(), "Expected JSON object in " + path);
+        return el.getAsJsonObject();
+    }
+
+    private static JsonObject parseJson5Object(String raw, Path path) {
+        String cleaned = BLOCK_COMMENT.matcher(raw).replaceAll("");
+        cleaned = LINE_COMMENT.matcher(cleaned).replaceAll("");
+        JsonElement el = JsonParser.parseString(cleaned);
+        assertTrue(el.isJsonObject(), "Expected JSON5 object in " + path);
+        return el.getAsJsonObject();
+    }
+}

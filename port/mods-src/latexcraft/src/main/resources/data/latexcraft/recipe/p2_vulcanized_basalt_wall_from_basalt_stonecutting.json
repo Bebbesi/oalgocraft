@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:vulcanized_basalt",
+  "result": {
+    "id": "latexcraft:vulcanized_basalt_wall",
+    "count": 1
+  }
+}

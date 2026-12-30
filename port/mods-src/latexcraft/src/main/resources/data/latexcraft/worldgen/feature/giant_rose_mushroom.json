@@ -1,0 +1,31 @@
+{
+  "type": "minecraft:huge_red_mushroom",
+  "can_place_on": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "latexcraft:dim_rubber_grass",
+      "latexcraft:glossy_obsidian_turf",
+      "latexcraft:latex_basin_mud",
+      "latexcraft:vulcanized_cobble",
+      "latexcraft:rubber_waste_rock",
+      "latexcraft:citadel_slate_block",
+      "latexcraft:crimson_resin_stone",
+      "latexcraft:vulcanized_basalt",
+      "latexcraft:metallic_rubber_shale",
+      "latexcraft:striated_rubber_strata",
+      "latexcraft:mossy_vulcanized_cobble",
+      "latexcraft:resin_veined_slate",
+      "latexcraft:pearlescent_latex_shale"
+    ]
+  },
+  "cap_provider": {
+    "id": "latexcraft:giant_rose_mushroom_cap"
+  },
+  "stem_provider": {
+    "id": "latexcraft:giant_rose_mushroom_stem",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "foliage_radius": 2
+}

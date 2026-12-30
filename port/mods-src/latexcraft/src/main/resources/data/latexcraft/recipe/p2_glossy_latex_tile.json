@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TT",
+    "TT"
+  ],
+  "key": {
+    "T": "latexcraft:latex_tiles"
+  },
+  "result": {
+    "id": "latexcraft:glossy_latex_tile",
+    "count": 4
+  }
+}

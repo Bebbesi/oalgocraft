@@ -1,7 +1,9 @@
 package com.latexcraft.item.armor;
 
 import com.latexcraft.ModIds;
+import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -16,6 +18,7 @@ import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorType;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.sounds.BlockSoundSet;
 import net.minecraft.world.level.block.state.BlockState;
 
@@ -40,6 +43,9 @@ public class LatexHeelsItem extends LatexWearableArmorItem {
 
     public static final Identifier JUMP_MODIFIER_ID = ModIds.id("latex_heels_jump_strength");
     public static final Identifier CURIO_ARMOR_MODIFIER_ID = ModIds.id("latex_heels_curio_armor");
+
+    /** Thread-safe O(1) cache avoiding repeated registry/string scans on every heel-click tick. */
+    private static final Map<Block, Boolean> HARD_BLOCK_CACHE = new ConcurrentHashMap<>(64);
 
     public LatexHeelsItem(Properties properties) {
         super(properties);
@@ -94,21 +100,28 @@ public class LatexHeelsItem extends LatexWearableArmorItem {
         if (state == null || state.isAir()) {
             return false;
         }
-        Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
+        Block block = state.getBlock();
+        Boolean cached = HARD_BLOCK_CACHE.get(block);
+        if (cached != null) {
+            return cached;
+        }
+        Identifier blockId = BuiltInRegistries.BLOCK.getKey(block);
         String blockPath = blockId.getPath();
+        boolean hard;
         // Explicit soft LatexCraft blocks never click
         if (WearableLogic.isSoftSurfaceToken(blockPath)) {
-            return false;
+            hard = false;
+        } else if (WearableLogic.isHardSurfaceToken(blockPath)) {
+            // Explicit glossy hard LatexCraft blocks always click
+            hard = true;
+        } else {
+            Optional<ResourceKey<BlockSoundSet>> sounds = state.getSounds();
+            hard = sounds.isPresent()
+                    ? isHardSurfaceSoundId(sounds.get().identifier().getPath())
+                    : isHardSurfaceSoundId(blockPath);
         }
-        // Explicit glossy hard LatexCraft blocks always click
-        if (WearableLogic.isHardSurfaceToken(blockPath)) {
-            return true;
-        }
-        Optional<ResourceKey<BlockSoundSet>> sounds = state.getSounds();
-        if (sounds.isPresent()) {
-            return isHardSurfaceSoundId(sounds.get().identifier().getPath());
-        }
-        return isHardSurfaceSoundId(blockPath);
+        HARD_BLOCK_CACHE.put(block, hard);
+        return hard;
     }
 
     @Override

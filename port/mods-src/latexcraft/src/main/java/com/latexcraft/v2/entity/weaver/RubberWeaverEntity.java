@@ -38,6 +38,7 @@ import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
 import net.minecraft.world.entity.monster.Monster;
 import net.minecraft.world.entity.monster.RangedAttackMob;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -84,6 +85,8 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
             SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.BOOLEAN);
     private static final EntityDataAccessor<Float> DATA_SPIT_CHARGE_PROGRESS =
             SynchedEntityData.defineId(RubberWeaverEntity.class, EntityDataSerializers.FLOAT);
+
+    private static volatile Item cachedGooBallItem;
 
     private int spitCooldownTicks;
     private int biteAnimTicks;
@@ -294,10 +297,14 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
         this.spitRecoilAnimTicks = 10;
         serverLevel.broadcastEntityEvent(this, EVENT_SPIT_RECOIL);
 
-        ItemStack ammo = BuiltInRegistries.ITEM
-                .getOptional(ModIds.id(ModIds.LATEX_GOO_BALL))
-                .map(ItemStack::new)
-                .orElseGet(() -> new ItemStack(Items.SLIME_BALL));
+        Item gooBallItem = cachedGooBallItem;
+        if (gooBallItem == null) {
+            gooBallItem = BuiltInRegistries.ITEM
+                    .getOptional(ModIds.id(ModIds.LATEX_GOO_BALL))
+                    .orElse(Items.SLIME_BALL);
+            cachedGooBallItem = gooBallItem;
+        }
+        ItemStack ammo = new ItemStack(gooBallItem);
 
         LatexGooProjectileEntity glob = new LatexGooProjectileEntity(serverLevel, this, ammo);
         glob.setGooColorArgb(WEAVER_WEB_GOO_ARGB);

@@ -24,28 +24,41 @@ import net.minecraft.world.level.material.FluidState;
  */
 public final class LatexFloraSoils {
 
-    /** Canonical paths of all 8 Latex Dimension terrain blocks that support flora and trees. */
+    /** Canonical paths of all 13 Latex Dimension terrain/strata blocks that support flora and trees. */
     public static final Set<String> DIMENSION_SOIL_PATHS = Set.of(
             "dim_rubber_grass",
             "glossy_obsidian_turf",
             "latex_basin_mud",
+            "vulcanized_cobble",
             "rubber_waste_rock",
+            "citadel_slate_block",
             "crimson_resin_stone",
             "vulcanized_basalt",
             "metallic_rubber_shale",
-            "citadel_slate_block"
+            "striated_rubber_strata",
+            "mossy_vulcanized_cobble",
+            "resin_veined_slate",
+            "pearlescent_latex_shale"
     );
 
     public static final Set<Identifier> DIMENSION_SOIL_IDS = Set.of(
             ModIdsV2.id("dim_rubber_grass"),
             ModIdsV2.id("glossy_obsidian_turf"),
             ModIdsV2.id("latex_basin_mud"),
+            ModIdsV2.id("vulcanized_cobble"),
             ModIdsV2.id("rubber_waste_rock"),
+            ModIdsV2.id("citadel_slate_block"),
             ModIdsV2.id("crimson_resin_stone"),
             ModIdsV2.id("vulcanized_basalt"),
             ModIdsV2.id("metallic_rubber_shale"),
-            ModIdsV2.id("citadel_slate_block")
+            ModIdsV2.id("striated_rubber_strata"),
+            ModIdsV2.id("mossy_vulcanized_cobble"),
+            ModIdsV2.id("resin_veined_slate"),
+            ModIdsV2.id("pearlescent_latex_shale")
     );
+
+    private static final Identifier GIANT_ROSE_MUSHROOM_CAP_ID = ModIdsV2.id(ModIdsV2.GIANT_ROSE_MUSHROOM_CAP);
+    private static final Identifier SPIRAL_LATEX_VINE_ID = ModIdsV2.id(ModIdsV2.SPIRAL_LATEX_VINE);
 
     private static final Set<Identifier> LATEX_LIQUID_BLOCK_IDS = Set.of(
             ModIdsV2.id(ModIdsV2.BLACK_LIQUID_LATEX_BLOCK),
@@ -66,13 +79,17 @@ public final class LatexFloraSoils {
 
     /**
      * Returns {@code true} if {@code state} can host Latex Dimension trees, bushes, ferns,
-     * tall grass, or crystals (vanilla {@code #minecraft:dirt} or any of the 8 Latex Dimension soils).
+     * blossoms, saplings, or ground cover (vanilla dirt/grass/moss or any of the 13 Latex
+     * Dimension terrain soils).
      */
     public static boolean isValidPlantingSoil(BlockState state) {
         if (state == null || state.isAir()) {
             return false;
         }
-        if (state.is(BlockTags.DIRT)) {
+        if (state.is(BlockTags.DIRT)
+                || state.is(Blocks.GRASS_BLOCK)
+                || state.is(Blocks.MOSS_BLOCK)
+                || state.is(Blocks.PALE_MOSS_BLOCK)) {
             return true;
         }
         Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
@@ -129,6 +146,10 @@ public final class LatexFloraSoils {
             return true;
         }
         if (aboveState.is(ModFloraV2.GIANT_LATEX_MUSHROOM_CAP.get())) {
+            return true;
+        }
+        Identifier aboveId = BuiltInRegistries.BLOCK.getKey(aboveState.getBlock());
+        if (GIANT_ROSE_MUSHROOM_CAP_ID.equals(aboveId) || SPIRAL_LATEX_VINE_ID.equals(aboveId)) {
             return true;
         }
         return aboveState.isFaceSturdy(level, abovePos, Direction.DOWN);

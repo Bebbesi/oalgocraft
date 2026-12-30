@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "latexcraft:block/rose_neon_tube",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "latexcraft:block/rose_neon_tube"
+    },
+    "axis=z": {
+      "model": "latexcraft:block/rose_neon_tube",
+      "x": 90
+    }
+  }
+}

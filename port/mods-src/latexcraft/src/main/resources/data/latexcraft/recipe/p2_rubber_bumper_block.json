@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RIR",
+    "RBR",
+    "RIR"
+  ],
+  "key": {
+    "R": "latexcraft:vulcanized_rubber",
+    "I": "latexcraft:rubber_steel_nugget",
+    "B": "latexcraft:rubber_block"
+  },
+  "result": {
+    "id": "latexcraft:rubber_bumper_block",
+    "count": 4
+  }
+}

@@ -97,7 +97,12 @@ public class RubberBoundEffect extends MobEffect {
             clearAnchor(entity.getUUID());
             return false;
         }
-        Vec3 anchor = ANCHORS.computeIfAbsent(entity.getUUID(), id -> entity.position());
+        UUID entityId = entity.getUUID();
+        Vec3 anchor = ANCHORS.get(entityId);
+        if (anchor == null) {
+            anchor = entity.position();
+            ANCHORS.put(entityId, anchor);
+        }
         EffectMathV2.Vec3d pull = EffectMathV2.computeBoundPullVector(
                 entity.getX(),
                 entity.getY(),

@@ -50,14 +50,26 @@ public class LatexShowerBlockEntity extends BlockEntity {
     private boolean toggledOn = false;
     private long activeTicks = 0L;
 
-    // Transient server-side runtime caches (avoid 24-offset BE scans and per-tick tank drain spam)
+    // Transient runtime caches (avoid 24-offset BE scans, per-tick tank drain spam, and per-frame AABB allocs)
     private @Nullable BlockPos cachedSupplyPos = null;
     private long nextSupplyScanGameTime = Long.MIN_VALUE;
     private ShowerBowlLogic.ShowerLiquidType cachedLiquid = ShowerBowlLogic.ShowerLiquidType.EMPTY;
     private @Nullable AABB cachedSprayZone = null;
+    private @Nullable AABB cachedRenderBounds = null;
+    private final BlockPos.MutableBlockPos scratchSupplyCursor = new BlockPos.MutableBlockPos();
 
     public LatexShowerBlockEntity(BlockPos pos, BlockState state) {
         super(ModUtilityV2.LATEX_SHOWER_BE.get(), pos, state);
+    }
+
+    /** Returns the cached BER frustum bounding box, or {@code null} before first render. */
+    public @Nullable AABB getCachedRenderBounds() {
+        return cachedRenderBounds;
+    }
+
+    /** Stores the computed BER frustum bounding box for zero-allocation per-frame reuse. */
+    public void setCachedRenderBounds(AABB bounds) {
+        this.cachedRenderBounds = bounds;
     }
 
     public boolean isToggledOn() {
@@ -236,7 +248,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
             }
             shower.cachedSupplyPos = null;
         }
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos cursor = shower.scratchSupplyCursor;
         for (ShowerBowlLogic.IntOffset off : ShowerBowlLogic.defaultTankSearchOffsets()) {
             cursor.set(origin.getX() + off.dx(), origin.getY() + off.dy(), origin.getZ() + off.dz());
             ShowerBowlLogic.ShowerLiquidType found = peekSupplyAt(level, cursor);
@@ -283,7 +295,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
             return ShowerBowlLogic.ShowerLiquidType.EMPTY;
         }
 
-        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos cursor = shower.scratchSupplyCursor;
         for (ShowerBowlLogic.IntOffset off : ShowerBowlLogic.defaultTankSearchOffsets()) {
             cursor.set(origin.getX() + off.dx(), origin.getY() + off.dy(), origin.getZ() + off.dz());
             ShowerBowlLogic.ShowerLiquidType drained = tryDrainSupplyAt(level, cursor, amountMb);

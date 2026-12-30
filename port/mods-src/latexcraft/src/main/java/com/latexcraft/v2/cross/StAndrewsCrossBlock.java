@@ -4,6 +4,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
@@ -73,6 +74,7 @@ public class StAndrewsCrossBlock extends Block {
     private static final VoxelShape SHAPE_EW = Block.box(3.0, 0.0, 0.0, 13.0, 16.0, 16.0);
     private static final VoxelShape COLLISION_NS = Block.box(2.0, 0.0, 5.0, 14.0, 16.0, 11.0);
     private static final VoxelShape COLLISION_EW = Block.box(5.0, 0.0, 2.0, 11.0, 16.0, 14.0);
+    private static final DustParticleOptions CUFF_LATCH_SPARK = new DustParticleOptions(0xC8D2DE, 0.55F);
 
     public StAndrewsCrossBlock(Properties properties) {
         super(properties);
@@ -198,11 +200,16 @@ public class StAndrewsCrossBlock extends Block {
         if (isMountedOnThisCross(player, pos, state)) {
             return cyclePose(level, pos, state, player);
         }
-        // Allow Sneak + Right-click to cycle poses even when holding a non-block item.
-        if (player.isShiftKeyDown() && !(stack.getItem() instanceof BlockItem)) {
+        // Let players place blocks adjacent to the cross without accidentally mounting or cycling.
+        if (stack.getItem() instanceof BlockItem) {
+            return InteractionResult.PASS;
+        }
+        // Allow Sneak + Right-click to cycle poses when holding a non-block item.
+        if (player.isShiftKeyDown()) {
             return cyclePose(level, pos, state, player);
         }
-        return InteractionResult.TRY_WITH_EMPTY_HAND;
+        // Non-block items in either hand mount cleanly without triggering unrelated item use.
+        return mountOrInteract(level, pos, state, player);
     }
 
     private static boolean isMountedOnThisCross(
@@ -269,6 +276,9 @@ public class StAndrewsCrossBlock extends Block {
                 0.65F,
                 1.14F
         );
+        if (level instanceof ServerLevel serverLevel) {
+            spawnCuffLatchParticles(serverLevel, lowerPos, facing, 4);
+        }
         player.sendOverlayMessage(Component.translatable(
                 "block.latexcraft.st_andrews_cross.pose_changed",
                 Component.translatable(nextPose.translationKey())
@@ -343,6 +353,7 @@ public class StAndrewsCrossBlock extends Block {
 
         if (player.startRiding(seat, true, true)) {
             setOccupiedState(serverLevel, lowerPos, true);
+            player.setYBodyRot(CrossPoseMath.facingToYawDeg(facing));
             player.resetFallDistance();
             serverLevel.playSound(
                     null,
@@ -352,6 +363,7 @@ public class StAndrewsCrossBlock extends Block {
                     0.75F,
                     1.0F
             );
+            spawnCuffLatchParticles(serverLevel, lowerPos, facing, 6);
             player.sendOverlayMessage(Component.translatable(
                     "block.latexcraft.st_andrews_cross.mounted",
                     Component.translatable(activePose.translationKey())
@@ -360,6 +372,13 @@ public class StAndrewsCrossBlock extends Block {
             seat.releaseAndDiscard(serverLevel, false);
         }
         return InteractionResult.CONSUME;
+    }
+
+    private static void spawnCuffLatchParticles(ServerLevel level, BlockPos lowerPos, Direction facing, int count) {
+        double cx = lowerPos.getX() + 0.5 + facing.getStepX() * CrossPoseMath.CUFF_FORWARD_BLOCKS;
+        double cz = lowerPos.getZ() + 0.5 + facing.getStepZ() * CrossPoseMath.CUFF_FORWARD_BLOCKS;
+        double cy = lowerPos.getY() + CrossPoseMath.X_HUB_HEIGHT_BLOCKS;
+        level.sendParticles(CUFF_LATCH_SPARK, cx, cy, cz, count, 0.35, 0.48, 0.35, 0.015);
     }
 
     /** Updates {@link #POSE} on the lower half and matching upper half if loaded and present. */

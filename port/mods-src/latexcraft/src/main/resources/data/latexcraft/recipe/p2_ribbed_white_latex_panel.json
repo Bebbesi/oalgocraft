@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "WLW",
+    "WLW",
+    "WLW"
+  ],
+  "key": {
+    "W": "latexcraft:white_latex_block",
+    "L": "latexcraft:latex_sheet"
+  },
+  "result": {
+    "id": "latexcraft:ribbed_white_latex_panel",
+    "count": 6
+  }
+}

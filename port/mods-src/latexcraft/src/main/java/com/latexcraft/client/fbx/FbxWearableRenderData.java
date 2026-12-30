@@ -98,12 +98,13 @@ public final class FbxWearableRenderData {
             }
         }
 
-        // 3. Offhand fallback (gloves / collars when Curios is absent)
+        // 3. Offhand fallback (gloves / collars when Curios is absent or slot not already equipped)
         ItemStack offhand = entity.getOffhandItem();
         if (!offhand.isEmpty()) {
             Identifier id = BuiltInRegistries.ITEM.getKey(offhand.getItem());
             FbxWearableSlot slot = FbxWearableSlot.fromItemId(id);
-            if (slot == FbxWearableSlot.GLOVES || (slot != null && slot.isCollarSlot())) {
+            if ((slot == FbxWearableSlot.GLOVES || (slot != null && slot.isCollarSlot()))
+                    && (data == null || !data.isEquipped(slot))) {
                 data = recordStackInto(data, offhand);
             }
         }

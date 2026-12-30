@@ -48,6 +48,8 @@ public abstract class LiquidGooFluid extends BaseFlowingFluid {
             new DustParticleOptions(LatexV2Contracts.COLOR_LIQUID_GOO_RGB, 0.95f);
     private static final DustParticleOptions GOO_DARK_BUBBLE =
             new DustParticleOptions(LatexV2Contracts.COLOR_BLACK_LATEX_RGB, 0.85f);
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ANIMATE_ABOVE_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     protected LiquidGooFluid(Fluid.Properties properties, @Nullable Supplier<? extends LiquidBlock> block) {
         super(properties, block);
@@ -132,15 +134,21 @@ public abstract class LiquidGooFluid extends BaseFlowingFluid {
     @Override
     protected void animateTick(Level level, BlockPos pos, FluidState state, RandomSource random) {
         super.animateTick(level, pos, state, random);
-        if (level.getBlockState(pos.above()).isAir()) {
-            if (random.nextInt(7) == 0) {
+        boolean emitBubble = random.nextInt(7) == 0;
+        boolean emitPop = random.nextInt(22) == 0;
+        if (!emitBubble && !emitPop) {
+            return;
+        }
+        BlockPos.MutableBlockPos above = ANIMATE_ABOVE_CURSOR.get().set(pos.getX(), pos.getY() + 1, pos.getZ());
+        if (level.getBlockState(above).isAir()) {
+            if (emitBubble) {
                 double x = pos.getX() + 0.1 + random.nextDouble() * 0.8;
                 double y = pos.getY() + state.getOwnHeight() + 0.03;
                 double z = pos.getZ() + 0.1 + random.nextDouble() * 0.8;
                 DustParticleOptions dust = random.nextBoolean() ? GOO_VIOLET_BUBBLE : GOO_DARK_BUBBLE;
                 level.addParticle(dust, x, y, z, 0.0, 0.025, 0.0);
             }
-            if (random.nextInt(22) == 0) {
+            if (emitPop) {
                 double x = pos.getX() + 0.2 + random.nextDouble() * 0.6;
                 double y = pos.getY() + state.getOwnHeight() + 0.04;
                 double z = pos.getZ() + 0.2 + random.nextDouble() * 0.6;

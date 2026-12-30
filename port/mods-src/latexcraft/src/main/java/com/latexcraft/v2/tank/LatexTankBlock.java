@@ -95,6 +95,10 @@ public final class LatexTankBlock extends BaseEntityBlock {
     private static final VoxelShape SMALL_WALL_WEST = Block.box(1.0, 0.0, 2.5, 2.5, 16.0, 13.5);
     private static final VoxelShape SMALL_WALL_EAST = Block.box(13.5, 0.0, 2.5, 15.0, 16.0, 13.5);
     private static final VoxelShape SMALL_OUTLINE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final VoxelShape SMALL_COLLISION_WALLS_ONLY =
+            Shapes.or(SMALL_WALL_NORTH, SMALL_WALL_SOUTH, SMALL_WALL_WEST, SMALL_WALL_EAST);
+    private static final VoxelShape SMALL_COLLISION_WITH_FLOOR =
+            Shapes.or(SMALL_FLOOR, SMALL_COLLISION_WALLS_ONLY);
 
     // Multi-block 2x2 / 3x3 perimeter shell pieces (thin 1.5 px outer rim, 100% open interior)
     private static final VoxelShape MULTI_FLOOR = Block.box(0.0, 0.0, 0.0, 16.0, 2.0, 16.0);
@@ -102,6 +106,95 @@ public final class LatexTankBlock extends BaseEntityBlock {
     private static final VoxelShape MULTI_WALL_SOUTH = Block.box(0.0, 0.0, 14.0, 16.0, 16.0, 15.5);
     private static final VoxelShape MULTI_WALL_WEST = Block.box(0.5, 0.0, 0.0, 2.0, 16.0, 16.0);
     private static final VoxelShape MULTI_WALL_EAST = Block.box(14.0, 0.0, 0.0, 15.5, 16.0, 16.0);
+
+    private static final int COLLISION_BIT_FLOOR = 1;
+    private static final int COLLISION_BIT_NORTH = 1 << 1;
+    private static final int COLLISION_BIT_SOUTH = 1 << 2;
+    private static final int COLLISION_BIT_WEST = 1 << 3;
+    private static final int COLLISION_BIT_EAST = 1 << 4;
+    /** Pre-baked 32-entry multi-block collision table (zero {@code Shapes.or} allocations on hot physics ticks). */
+    private static final VoxelShape[] MULTI_COLLISION_SHAPES = buildMultiCollisionShapes();
+
+    private static final ThreadLocal<BlockPos.MutableBlockPos> COLLISION_SCAN_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+
+    /** Lazy holder for pre-allocated bubble &amp; splash dust options (zero per-tick/splash heap allocations). */
+    private static final class TankParticles {
+        static final DustParticleOptions BUBBLE_BLACK =
+                new DustParticleOptions(TankLiquidType.BLACK_LATEX.rgbColor(), 1.15F);
+        static final DustParticleOptions BUBBLE_WHITE =
+                new DustParticleOptions(TankLiquidType.WHITE_LATEX.rgbColor(), 1.15F);
+        static final DustParticleOptions BUBBLE_GOO =
+                new DustParticleOptions(TankLiquidType.GOO.rgbColor(), 1.15F);
+
+        static final DustParticleOptions SPLASH_BLACK =
+                new DustParticleOptions(TankLiquidType.BLACK_LATEX.rgbColor(), 1.35F);
+        static final DustParticleOptions SPLASH_WHITE =
+                new DustParticleOptions(TankLiquidType.WHITE_LATEX.rgbColor(), 1.35F);
+        static final DustParticleOptions SPLASH_GOO =
+                new DustParticleOptions(TankLiquidType.GOO.rgbColor(), 1.35F);
+
+        static DustParticleOptions bubbleFor(TankLiquidType liquid) {
+            return switch (liquid) {
+                case WHITE_LATEX -> BUBBLE_WHITE;
+                case GOO -> BUBBLE_GOO;
+                case BLACK_LATEX, EMPTY -> BUBBLE_BLACK;
+            };
+        }
+
+        static DustParticleOptions splashFor(TankLiquidType liquid) {
+            return switch (liquid) {
+                case WHITE_LATEX -> SPLASH_WHITE;
+                case GOO -> SPLASH_GOO;
+                case BLACK_LATEX, EMPTY -> SPLASH_BLACK;
+            };
+        }
+    }
+
+    private static VoxelShape[] buildMultiCollisionShapes() {
+        VoxelShape[] table = new VoxelShape[32];
+        for (int mask = 0; mask < table.length; mask++) {
+            VoxelShape shape = (mask & COLLISION_BIT_FLOOR) != 0 ? MULTI_FLOOR : Shapes.empty();
+            if ((mask & COLLISION_BIT_NORTH) != 0) {
+                shape = Shapes.or(shape, MULTI_WALL_NORTH);
+            }
+            if ((mask & COLLISION_BIT_SOUTH) != 0) {
+                shape = Shapes.or(shape, MULTI_WALL_SOUTH);
+            }
+            if ((mask & COLLISION_BIT_WEST) != 0) {
+                shape = Shapes.or(shape, MULTI_WALL_WEST);
+            }
+            if ((mask & COLLISION_BIT_EAST) != 0) {
+                shape = Shapes.or(shape, MULTI_WALL_EAST);
+            }
+            table[mask] = shape;
+        }
+        return table;
+    }
+
+    /** Packs multi-block collision flags into an O(1) lookup bitmask in {@code [0..31]}. */
+    public static int computeMultiCollisionMask(
+            boolean hasFloor,
+            boolean wallNorth,
+            boolean wallSouth,
+            boolean wallWest,
+            boolean wallEast
+    ) {
+        int mask = hasFloor ? COLLISION_BIT_FLOOR : 0;
+        if (wallNorth) {
+            mask |= COLLISION_BIT_NORTH;
+        }
+        if (wallSouth) {
+            mask |= COLLISION_BIT_SOUTH;
+        }
+        if (wallWest) {
+            mask |= COLLISION_BIT_WEST;
+        }
+        if (wallEast) {
+            mask |= COLLISION_BIT_EAST;
+        }
+        return mask;
+    }
 
     private static final Vec3 VISCOUS_STUCK_MULTIPLIER = new Vec3(
             LatexTankTier.VISCOUS_HORIZONTAL_DAMPING,
@@ -342,48 +435,34 @@ public final class LatexTankBlock extends BaseEntityBlock {
         int w = tier.widthBlocks();
         if (w <= 1) {
             TankPart part = state.getValue(PART);
-            VoxelShape shape = (part == TankPart.SINGLE || part == TankPart.BOTTOM) ? SMALL_FLOOR : Shapes.empty();
-            shape = Shapes.or(shape, SMALL_WALL_NORTH, SMALL_WALL_SOUTH, SMALL_WALL_WEST, SMALL_WALL_EAST);
-            return shape;
+            return (part == TankPart.SINGLE || part == TankPart.BOTTOM)
+                    ? SMALL_COLLISION_WITH_FLOOR
+                    : SMALL_COLLISION_WALLS_ONLY;
         }
 
         if (level.getBlockEntity(pos) instanceof LatexTankBlockEntity tank && tank.isAssembled()) {
             int lx = tank.getLocalX();
             int ly = tank.getLocalY();
             int lz = tank.getLocalZ();
-
-            VoxelShape shape = (ly == 0) ? MULTI_FLOOR : Shapes.empty();
-            if (lx == 0) {
-                shape = Shapes.or(shape, MULTI_WALL_WEST);
-            }
-            if (lx == w - 1) {
-                shape = Shapes.or(shape, MULTI_WALL_EAST);
-            }
-            if (lz == 0) {
-                shape = Shapes.or(shape, MULTI_WALL_NORTH);
-            }
-            if (lz == w - 1) {
-                shape = Shapes.or(shape, MULTI_WALL_SOUTH);
-            }
-            return shape;
+            int mask = computeMultiCollisionMask(ly == 0, lz == 0, lz == w - 1, lx == 0, lx == w - 1);
+            return MULTI_COLLISION_SHAPES[mask];
         }
 
-        // Fallback for legacy un-assembled structure blocks: merge horizontal same-tier neighbors
+        // Fallback for legacy un-assembled structure blocks: merge horizontal same-tier neighbors (zero alloc)
         TankPart part = state.getValue(PART);
-        VoxelShape shape = (part == TankPart.SINGLE || part == TankPart.BOTTOM) ? MULTI_FLOOR : Shapes.empty();
-        if (!level.getBlockState(pos.north()).is(this)) {
-            shape = Shapes.or(shape, MULTI_WALL_NORTH);
-        }
-        if (!level.getBlockState(pos.south()).is(this)) {
-            shape = Shapes.or(shape, MULTI_WALL_SOUTH);
-        }
-        if (!level.getBlockState(pos.west()).is(this)) {
-            shape = Shapes.or(shape, MULTI_WALL_WEST);
-        }
-        if (!level.getBlockState(pos.east()).is(this)) {
-            shape = Shapes.or(shape, MULTI_WALL_EAST);
-        }
-        return shape;
+        int bx = pos.getX();
+        int by = pos.getY();
+        int bz = pos.getZ();
+        BlockPos.MutableBlockPos cursor = COLLISION_SCAN_CURSOR.get();
+        boolean wallNorth = !level.getBlockState(cursor.set(bx, by, bz - 1)).is(this);
+        boolean wallSouth = !level.getBlockState(cursor.set(bx, by, bz + 1)).is(this);
+        boolean wallWest = !level.getBlockState(cursor.set(bx - 1, by, bz)).is(this);
+        boolean wallEast = !level.getBlockState(cursor.set(bx + 1, by, bz)).is(this);
+        int mask = computeMultiCollisionMask(
+                part == TankPart.SINGLE || part == TankPart.BOTTOM,
+                wallNorth, wallSouth, wallWest, wallEast
+        );
+        return MULTI_COLLISION_SHAPES[mask];
     }
 
     @Override
@@ -659,7 +738,7 @@ public final class LatexTankBlock extends BaseEntityBlock {
         }
 
         // 1. Rising viscous latex bubbles inside the hollow cylindrical liquid column
-        DustParticleOptions bubbleDrop = new DustParticleOptions(liquid.rgbColor(), 1.15F);
+        DustParticleOptions bubbleDrop = TankParticles.bubbleFor(liquid);
         int count = tier.bubbleBurstCount();
         for (int i = 0; i < count; i++) {
             double theta = random.nextDouble() * Math.PI * 2.0;
@@ -820,7 +899,7 @@ public final class LatexTankBlock extends BaseEntityBlock {
                 : 0.75);
         double spread = controller.isAssembled() ? tier.multiblockInnerRadiusBlocks() * 0.55 : 0.28;
 
-        DustParticleOptions particle = new DustParticleOptions(liquid.rgbColor(), 1.35F);
+        DustParticleOptions particle = TankParticles.splashFor(liquid);
         serverLevel.sendParticles(
                 particle,
                 centerX,

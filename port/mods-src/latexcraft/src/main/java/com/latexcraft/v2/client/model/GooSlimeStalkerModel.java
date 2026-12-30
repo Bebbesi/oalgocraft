@@ -190,19 +190,30 @@ public class GooSlimeStalkerModel extends EntityModel<LivingEntityRenderState> {
                 && Float.isFinite(gooState.pounceWindupProgress)
                 ? Math.clamp(gooState.pounceWindupProgress, 0.0F, 1.0F) * aliveScale
                 : 0.0F;
+        float attackLunge = state instanceof GooSlimeStalkerRenderState gooState
+                && Float.isFinite(gooState.attackLungeProgress)
+                ? Math.clamp(gooState.attackLungeProgress, 0.0F, 1.0F)
+                : 0.0F;
 
-        // 1. Head look tracking
-        float headYaw = Float.isFinite(state.yRot) ? Math.clamp(state.yRot, -60.0F, 60.0F) * Mth.DEG_TO_RAD : 0.0F;
-        float headPitch = Float.isFinite(state.xRot) ? Math.clamp(state.xRot, -45.0F, 45.0F) * Mth.DEG_TO_RAD : 0.0F;
-        this.head.yRot = headYaw * aliveScale;
-        this.head.xRot = headPitch * aliveScale;
-
-        // 2. Predatory hunched breathing & idle sway
+        // 1. Predatory hunched breathing, upward mid-stance lope lift & asymmetric torso roll
         float breath = Mth.sin(age * 0.14F) * aliveScale;
         float sway = Mth.cos(age * 0.09F) * aliveScale;
-        this.body.y += breath * 0.35F + Math.abs(Mth.sin(walkPos * 0.6662F)) * walkSpeed * 0.75F * aliveScale;
-        this.body.zRot = sway * 0.035F;
+        float strideSin = Mth.sin(walkPos * 0.6662F);
+        float strideCos = Mth.cos(walkPos * 0.6662F);
+        float strideLift = -Math.abs(strideSin) * 0.58F * walkSpeed * aliveScale;
+
+        this.body.y += breath * 0.32F + strideLift + walkSpeed * 0.24F * aliveScale;
+        this.body.zRot = sway * 0.035F + strideSin * 0.065F * walkSpeed * aliveScale;
         this.torsoUpper.xRot = (0.10F + breath * 0.045F + walkSpeed * 0.16F) * aliveScale;
+        this.torsoUpper.yRot = strideCos * 0.095F * walkSpeed * aliveScale;
+        this.torsoUpper.zRot = -strideSin * 0.045F * walkSpeed * aliveScale;
+
+        // 2. Stabilized head look tracking against torso hunch & roll
+        float headYaw = Float.isFinite(state.yRot) ? Math.clamp(state.yRot, -60.0F, 60.0F) * Mth.DEG_TO_RAD : 0.0F;
+        float headPitch = Float.isFinite(state.xRot) ? Math.clamp(state.xRot, -45.0F, 45.0F) * Mth.DEG_TO_RAD : 0.0F;
+        this.head.yRot = headYaw * aliveScale - this.torsoUpper.yRot * 0.45F;
+        this.head.xRot = headPitch * aliveScale - breath * 0.025F;
+        this.head.zRot = -this.body.zRot * 0.50F;
 
         // Dripping jagged jaw pulse (snaps wider during kinetic hit / windup / leap)
         float attackPulse = state.ticksSinceKineticHitFeedback > 0.0F
@@ -214,59 +225,67 @@ public class GooSlimeStalkerModel extends EntityModel<LivingEntityRenderState> {
         // 3. Multi-phase limbs: windup coil, airborne leap, or hunched digitigrade lope
         if (windup > 0.02F) {
             float coil = Mth.sin(windup * Mth.HALF_PI);
-            this.body.y += 2.8F * coil;
+            float tremor = Mth.sin(age * 1.15F) * 0.045F * coil;
+            this.body.y += 2.6F * coil;
             this.torsoUpper.xRot += 0.26F * coil;
-            this.rightLeg.xRot = -0.42F * coil;
-            this.leftLeg.xRot = -0.42F * coil;
-            this.rightShin.xRot = 0.62F * coil;
-            this.leftShin.xRot = 0.62F * coil;
+            this.torsoUpper.yRot -= 0.18F * coil;
+            this.rightLeg.xRot = -0.44F * coil;
+            this.leftLeg.xRot = -0.44F * coil;
+            this.rightShin.xRot = 0.64F * coil;
+            this.leftShin.xRot = 0.64F * coil;
             // Pull giant left slam-claw back overhead in dramatic telegraph!
-            this.leftArm.xRot = -1.65F * coil;
+            this.leftArm.xRot = -1.65F * coil + tremor;
             this.leftArm.zRot = -0.25F * coil;
-            this.leftForearm.xRot = -0.45F * coil;
-            this.rightArm.xRot = -0.65F * coil;
-            this.rightForearm.xRot = -0.35F * coil;
+            this.leftForearm.xRot = -0.48F * coil;
+            this.rightArm.xRot = -0.68F * coil - tremor;
+            this.rightForearm.xRot = -0.38F * coil;
         } else if (leaping && aliveScale > 0.05F) {
             this.body.xRot = -0.22F * aliveScale;
             this.rightLeg.xRot = 0.55F * aliveScale;
             this.leftLeg.xRot = 0.55F * aliveScale;
             this.rightShin.xRot = 0.45F * aliveScale;
             this.leftShin.xRot = 0.45F * aliveScale;
-            this.rightArm.xRot = -1.05F * aliveScale;
-            this.leftArm.xRot = -1.25F * aliveScale;
-            this.rightForearm.xRot = -0.35F * aliveScale;
-            this.leftForearm.xRot = -0.42F * aliveScale;
+            this.rightArm.xRot = -1.08F * aliveScale;
+            this.leftArm.xRot = -1.28F * aliveScale;
+            this.rightForearm.xRot = -0.38F * aliveScale;
+            this.leftForearm.xRot = -0.46F * aliveScale;
         } else {
-            float legSwing = Mth.cos(walkPos * 0.6662F) * 0.95F * walkSpeed * aliveScale;
-            float legSwingOpp = Mth.cos(walkPos * 0.6662F + Mth.PI) * 0.95F * walkSpeed * aliveScale;
+            float legSwing = strideCos * 0.92F * walkSpeed * aliveScale;
+            float legSwingOpp = -legSwing;
             this.rightLeg.xRot = legSwing - 0.12F * aliveScale;
             this.leftLeg.xRot = legSwingOpp - 0.12F * aliveScale;
-            this.rightShin.xRot = (0.18F + Math.max(0.0F, -legSwing) * 0.55F) * aliveScale;
-            this.leftShin.xRot = (0.18F + Math.max(0.0F, -legSwingOpp) * 0.55F) * aliveScale;
+            this.rightShin.xRot = (0.18F + Math.max(0.0F, -legSwing) * 0.56F) * aliveScale;
+            this.leftShin.xRot = (0.18F + Math.max(0.0F, -legSwingOpp) * 0.56F) * aliveScale;
 
-            this.rightArm.xRot = legSwingOpp * 0.75F - 0.18F * aliveScale + breath * 0.05F - attackPulse * 0.85F;
-            this.rightArm.zRot = (0.08F + sway * 0.04F) * aliveScale;
-            this.rightForearm.xRot = (-0.28F - Math.abs(legSwingOpp) * 0.22F) * aliveScale - attackPulse * 0.35F;
+            this.rightArm.xRot = legSwingOpp * 0.72F - 0.20F * aliveScale + breath * 0.05F - attackPulse * 0.85F;
+            this.rightArm.zRot = (0.09F + sway * 0.04F) * aliveScale;
+            this.rightForearm.xRot = (-0.32F - Math.abs(legSwingOpp) * 0.24F) * aliveScale - attackPulse * 0.35F;
 
-            this.leftArm.xRot = legSwing * 0.82F - 0.24F * aliveScale - breath * 0.06F - attackPulse * 1.15F;
-            this.leftArm.zRot = (-0.10F - sway * 0.05F) * aliveScale;
-            this.leftForearm.xRot = (-0.34F - Math.abs(legSwing) * 0.25F) * aliveScale - attackPulse * 0.40F;
+            // Keep heavy left slam-claw curled cleanly above ground throughout the stride
+            this.leftArm.xRot = legSwing * 0.78F - 0.28F * aliveScale - breath * 0.06F - attackPulse * 1.15F;
+            this.leftArm.zRot = (-0.11F - sway * 0.05F) * aliveScale;
+            this.leftForearm.xRot = (-0.44F - Math.abs(legSwing) * 0.26F) * aliveScale - attackPulse * 0.40F;
         }
 
         // 4. Two dripping trailing back tendrils: sinuous out-of-phase wave
         float tWaveL = Mth.sin(age * 0.18F) * aliveScale;
         float tWaveR = Mth.sin(age * 0.18F + 1.8F) * aliveScale;
-        this.tendrilLeft.xRot = (-0.12F + walkSpeed * 0.22F) * aliveScale + tWaveL * 0.16F;
-        this.tendrilLeft.yRot = (0.18F + Mth.cos(age * 0.13F) * 0.18F) * aliveScale;
-        this.tendrilLeftTip.xRot = (-0.18F + Mth.sin(age * 0.18F - 0.9F) * 0.26F) * aliveScale;
-        this.tendrilLeftTip.yRot = Mth.cos(age * 0.13F - 0.8F) * 0.22F * aliveScale;
+        this.tendrilLeft.xRot = (-0.12F + walkSpeed * 0.24F) * aliveScale + tWaveL * 0.16F;
+        this.tendrilLeft.yRot = (0.18F + Mth.cos(age * 0.13F) * 0.18F) * aliveScale - this.torsoUpper.yRot * 0.8F;
+        this.tendrilLeftTip.xRot = (-0.18F + Mth.sin(age * 0.18F - 0.9F) * 0.28F) * aliveScale;
+        this.tendrilLeftTip.yRot = Mth.cos(age * 0.13F - 0.8F) * 0.24F * aliveScale;
 
-        this.tendrilRight.xRot = (-0.12F + walkSpeed * 0.22F) * aliveScale + tWaveR * 0.16F;
-        this.tendrilRight.yRot = (-0.18F - Mth.cos(age * 0.13F + 1.2F) * 0.18F) * aliveScale;
-        this.tendrilRightTip.xRot = (-0.18F + Mth.sin(age * 0.18F + 0.9F) * 0.26F) * aliveScale;
-        this.tendrilRightTip.yRot = -Mth.cos(age * 0.13F + 0.4F) * 0.22F * aliveScale;
+        this.tendrilRight.xRot = (-0.12F + walkSpeed * 0.24F) * aliveScale + tWaveR * 0.16F;
+        this.tendrilRight.yRot = (-0.18F - Mth.cos(age * 0.13F + 1.2F) * 0.18F) * aliveScale - this.torsoUpper.yRot * 0.8F;
+        this.tendrilRightTip.xRot = (-0.18F + Mth.sin(age * 0.18F + 0.9F) * 0.28F) * aliveScale;
+        this.tendrilRightTip.yRot = -Mth.cos(age * 0.13F + 0.4F) * 0.24F * aliveScale;
 
-        // 5. Melting viscous death collapse
+        // 5. Crisp two-phase melee slam lunge (gated by aliveScale so dying stalkers never flail)
+        if (attackLunge > 0.001F && aliveScale > 0.05F) {
+            applyAttackLungeScaled(attackLunge, aliveScale);
+        }
+
+        // 6. Melting viscous death collapse
         if (deathFactor > 0.001F) {
             float ease = deathFactor * deathFactor * (3.0F - 2.0F * deathFactor);
             this.body.y += 6.2F * ease;
@@ -283,13 +302,57 @@ public class GooSlimeStalkerModel extends EntityModel<LivingEntityRenderState> {
     }
 
     /**
-     * Optional helper for custom renderers/states with an explicit melee lunge progress {@code [0..1]}.
+     * Explicit melee lunge pose helper ({@code attackProgress} in {@code [0..1]}): crisp windup
+     * shoulder-coil into an asymmetric heavy-left slam + right-claw rake and viscous follow-through.
      */
     public void applyAttackLunge(float attackProgress) {
-        float p = Mth.sin(Math.clamp(attackProgress, 0.0F, 1.0F) * Mth.PI);
-        this.torsoUpper.xRot += p * 0.28F;
-        this.jaw.xRot += p * 0.55F;
-        this.leftArm.xRot -= p * 1.25F;
-        this.rightArm.xRot -= p * 0.95F;
+        applyAttackLungeScaled(attackProgress, 1.0F);
+    }
+
+    private void applyAttackLungeScaled(float attackProgress, float scale) {
+        float t = Math.clamp(Float.isFinite(attackProgress) ? attackProgress : 0.0F, 0.0F, 1.0F);
+        float s = Math.clamp(scale, 0.0F, 1.0F);
+        if (t <= 0.001F || s <= 0.001F) {
+            return;
+        }
+        if (t < 0.28F) {
+            // Crisp windup coil: pull massive left slam-claw high & twist shoulder back
+            float u = t / 0.28F;
+            float coil = Mth.sin(u * Mth.HALF_PI) * s;
+            this.torsoUpper.xRot -= 0.14F * coil;
+            this.torsoUpper.yRot -= 0.22F * coil;
+            this.jaw.xRot += 0.42F * coil;
+            this.leftArm.xRot -= 1.48F * coil;
+            this.leftForearm.xRot -= 0.38F * coil;
+            this.rightArm.xRot -= 0.55F * coil;
+            this.tendrilLeft.xRot -= 0.22F * coil;
+            this.tendrilRight.xRot -= 0.22F * coil;
+        } else if (t < 0.68F) {
+            // Explosive forward slash & heavy slam impact
+            float u = (t - 0.28F) / 0.40F;
+            float strike = Mth.sin(u * Mth.HALF_PI) * s;
+            this.torsoUpper.xRot += Mth.lerp(strike, -0.14F * s, 0.36F * s);
+            this.torsoUpper.yRot += Mth.lerp(strike, -0.22F * s, 0.28F * s);
+            this.jaw.xRot += Mth.lerp(strike, 0.42F * s, 0.62F * s);
+            this.leftArm.xRot -= Mth.lerp(strike, 1.48F * s, 0.92F * s);
+            this.leftForearm.xRot -= Mth.lerp(strike, 0.38F * s, 0.22F * s);
+            this.rightArm.xRot -= Mth.lerp(strike, 0.55F * s, 1.12F * s);
+            this.rightForearm.xRot -= 0.36F * strike;
+            this.tendrilLeft.xRot += 0.32F * strike;
+            this.tendrilRight.xRot += 0.32F * strike;
+        } else {
+            // Smooth viscous follow-through recovery
+            float u = (t - 0.68F) / 0.32F;
+            float fade = (1.0F - u * u * (3.0F - 2.0F * u)) * s;
+            this.torsoUpper.xRot += 0.36F * fade;
+            this.torsoUpper.yRot += 0.28F * fade;
+            this.jaw.xRot += 0.62F * fade;
+            this.leftArm.xRot -= 0.92F * fade;
+            this.leftForearm.xRot -= 0.22F * fade;
+            this.rightArm.xRot -= 1.12F * fade;
+            this.rightForearm.xRot -= 0.36F * fade;
+            this.tendrilLeft.xRot += 0.32F * fade;
+            this.tendrilRight.xRot += 0.32F * fade;
+        }
     }
 }

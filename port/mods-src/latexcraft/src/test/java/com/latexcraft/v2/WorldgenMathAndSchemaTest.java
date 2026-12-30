@@ -84,7 +84,7 @@ class WorldgenMathAndSchemaTest {
             ModIdsV2.ABYSSAL_GOO_HOUND
     );
 
-    private static final List<String> CANONICAL_21_PLACED_FEATURES = List.of(
+    private static final List<String> CANONICAL_57_PLACED_FEATURES = List.of(
             "giant_latex_sequoia",
             "weeping_goo_willow",
             "crimson_resin_tree",
@@ -105,7 +105,46 @@ class WorldgenMathAndSchemaTest {
             "obsidian_crystal_cluster",
             "containment_spire_cluster",
             "liquid_goo_pool",
-            "white_latex_spring"
+            "white_latex_spring",
+            // Phase 3: 18 new surface geology, flora & mega-tree features
+            "chrome_cathedral_tree",
+            "crimson_coral_bonsai",
+            "giant_rose_mushroom",
+            "hexagonal_basalt_columns",
+            "latex_crystal_geode",
+            "glossy_pebble_patch",
+            "cracked_goo_vent_field",
+            "striated_strata_veins",
+            "amber_resin_deposits",
+            "crystal_outcrop_patch",
+            "velvet_rubber_blossom_patch",
+            "chrome_orchid_patch",
+            "luminous_goo_bell_patch",
+            "rubber_clover_carpet_patch",
+            "metallic_bramble_patch",
+            "crimson_spore_cap_patch",
+            "latex_pitcher_plant_patch",
+            "rubber_lily_cluster_patch",
+            // Track A: 10 underground cave features
+            "cave_subterranean_goo_pools",
+            "cave_basalt_rib_pillars",
+            "cave_dripping_stalactites",
+            "cave_stalagmite_spires",
+            "cave_crystal_ceiling_clusters",
+            "cave_hanging_goo_curtains",
+            "cave_white_latex_springs",
+            "cave_giant_rose_mushroom",
+            "cave_luminous_mushroom_groves",
+            "cave_bioluminescent_floor_oasis",
+            // Track D: 3 sculptural mega-flora/megalith + 5 waterfall/lagoon/cairn/geyser features
+            "p3w_obsidian_weeping_colossus",
+            "p3w_fallen_chrome_log",
+            "p3w_crystal_megalith_spire",
+            "p3w_water_pearlescent_marsh_pools",
+            "p3w_water_obsidian_boulder_cairn",
+            "p3w_water_resin_geyser_mound",
+            "p3w_water_white_latex_cliff_waterfall",
+            "p3w_water_goo_canyon_cascade"
     );
 
     private static Path assetsRoot;
@@ -668,13 +707,13 @@ class WorldgenMathAndSchemaTest {
             }
         }
 
-        // All 21 canonical worldgen placed features must be wired across the 6 biomes
-        for (String expected : CANONICAL_21_PLACED_FEATURES) {
+        // All 57 canonical worldgen placed features must be wired across the 10 biomes
+        for (String expected : CANONICAL_57_PLACED_FEATURES) {
             assertTrue(allPlacedFeaturesUsed.contains(expected),
-                    "Canonical placed_feature not wired into any of the 6 biomes: " + expected);
+                    "Canonical placed_feature not wired into any of the 10 biomes: " + expected);
         }
-        assertEquals(Set.copyOf(CANONICAL_21_PLACED_FEATURES), allPlacedFeaturesUsed,
-                "Unexpected or missing placed features across the 6 biomes");
+        assertEquals(Set.copyOf(CANONICAL_57_PLACED_FEATURES), allPlacedFeaturesUsed,
+                "Unexpected or missing placed features across the 10 biomes");
     }
 
     // -------------------------------------------------------------------------

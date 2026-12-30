@@ -6,6 +6,7 @@ import com.latexcraft.ModSounds;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.GlobalPos;
+import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
@@ -133,6 +134,7 @@ public final class LeashTickHandler {
 
         leashStack.set(ModDataComponents.LEASH_TARGET.get(), target.getName().getString());
         playLeashSound(target.level(), target.position());
+        spawnLeashLatchSpark(target.level(), target.getX(), target.getY() + target.getBbHeight() * 0.78, target.getZ(), colorArgb);
         LeashNetwork.syncToTrackers(target, attached);
 
         sendOverlay(actor, Component.translatableWithFallback(
@@ -204,7 +206,9 @@ public final class LeashTickHandler {
                 anchoredCount++;
             }
             if (anchoredCount > 0) {
-                playLeashSound(serverLevel, LeashPhysics.computeTetherAnchor(anchorPos));
+                Vec3 postAnchor = LeashPhysics.computeTetherAnchor(anchorPos);
+                playLeashSound(serverLevel, postAnchor);
+                spawnLeashLatchSpark(serverLevel, postAnchor.x, postAnchor.y, postAnchor.z, ModDataComponents.DEFAULT_LATEX_COLOR);
                 sendOverlay(actor, Component.translatableWithFallback(
                         "message.latexcraft.leash.anchored",
                         "Anchored %s leashed target(s) to tether post.",
@@ -676,6 +680,13 @@ public final class LeashTickHandler {
             }
         }
         return null;
+    }
+
+    private static void spawnLeashLatchSpark(Level level, double x, double y, double z, int colorArgb) {
+        if (level instanceof ServerLevel serverLevel) {
+            int rgb = colorArgb & 0x00FFFFFF;
+            serverLevel.sendParticles(new DustParticleOptions(rgb, 0.55f), x, y, z, 4, 0.14, 0.12, 0.14, 0.015);
+        }
     }
 
     private static void playLeashSound(Level level, Vec3 pos) {

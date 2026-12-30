@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/citadel_slate_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/citadel_slate_tiles"
+    },
+    "type=top": {
+      "model": "latexcraft:block/citadel_slate_slab_top"
+    }
+  }
+}

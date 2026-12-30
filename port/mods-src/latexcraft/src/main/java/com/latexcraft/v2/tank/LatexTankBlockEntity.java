@@ -21,6 +21,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.minecraft.world.phys.AABB;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
 import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
@@ -49,6 +50,7 @@ public class LatexTankBlockEntity extends BlockEntity {
     private static final String KEY_LOCAL_Z = "LocalZ";
 
     private static final int MAX_LEGACY_STACK_SEARCH = 8;
+    private static final Direction[] DIRECTIONS = Direction.values();
 
     private static final Identifier BLACK_FLUID_ID = ModIdsV2.id(ModIdsV2.BLACK_LIQUID_LATEX);
     private static final Identifier BLACK_FLOWING_ID = ModIdsV2.id(ModIdsV2.BLACK_LIQUID_LATEX_FLOWING);
@@ -67,6 +69,12 @@ public class LatexTankBlockEntity extends BlockEntity {
     private int localX = 0;
     private int localY = 0;
     private int localZ = 0;
+
+    // Transient runtime caches (zero per-frame AABB / per-tick BlockPos allocations)
+    private @Nullable BlockPos cachedMasterPos = null;
+    private @Nullable AABB cachedRenderBounds = null;
+    private boolean cachedRenderBoundsAssembled = false;
+    private boolean cachedRenderBoundsController = false;
 
     private long lastSplashGameTime = Long.MIN_VALUE;
     private long lastDiveSplashGameTime = Long.MIN_VALUE;
@@ -107,6 +115,8 @@ public class LatexTankBlockEntity extends BlockEntity {
             this.localX = 0;
             this.localY = 0;
             this.localZ = 0;
+            this.cachedMasterPos = null;
+            this.cachedRenderBounds = null;
             return;
         }
         this.assembled = true;
@@ -116,6 +126,8 @@ public class LatexTankBlockEntity extends BlockEntity {
         this.localX = dx;
         this.localY = dy;
         this.localZ = dz;
+        this.cachedMasterPos = (offX == 0 && offY == 0 && offZ == 0) ? worldPosition : origin.immutable();
+        this.cachedRenderBounds = null;
         setChanged();
         if (level != null && !level.isClientSide()) {
             level.invalidateCapabilities(worldPosition);
@@ -152,13 +164,41 @@ public class LatexTankBlockEntity extends BlockEntity {
         return localZ;
     }
 
+    /** Returns the cached BER frustum bounding box if still valid for the current multiblock state. */
+    public @Nullable AABB getCachedRenderBounds(boolean isAssembledNow, boolean isControllerNow) {
+        AABB cached = this.cachedRenderBounds;
+        if (cached != null
+                && this.cachedRenderBoundsAssembled == isAssembledNow
+                && this.cachedRenderBoundsController == isControllerNow) {
+            return cached;
+        }
+        return null;
+    }
+
+    /** Stores the computed BER frustum bounding box for zero-allocation per-frame reuse. */
+    public void cacheRenderBounds(AABB bounds, boolean isAssembledNow, boolean isControllerNow) {
+        this.cachedRenderBounds = bounds;
+        this.cachedRenderBoundsAssembled = isAssembledNow;
+        this.cachedRenderBoundsController = isControllerNow;
+    }
+
+    private BlockPos getOrComputeAssembledMasterPos() {
+        if (masterOffsetX == 0 && masterOffsetY == 0 && masterOffsetZ == 0) {
+            return worldPosition;
+        }
+        BlockPos cached = this.cachedMasterPos;
+        if (cached != null) {
+            return cached;
+        }
+        BlockPos resolved = worldPosition.offset(masterOffsetX, masterOffsetY, masterOffsetZ);
+        this.cachedMasterPos = resolved;
+        return resolved;
+    }
+
     /** Returns the world position of the canonical {@code (0,0,0)} multiblock controller. */
     public BlockPos getMasterPos() {
         if (assembled) {
-            if (masterOffsetX == 0 && masterOffsetY == 0 && masterOffsetZ == 0) {
-                return worldPosition;
-            }
-            return worldPosition.offset(masterOffsetX, masterOffsetY, masterOffsetZ);
+            return getOrComputeAssembledMasterPos();
         }
         return findLegacyColumnBottomPos();
     }
@@ -204,7 +244,7 @@ public class LatexTankBlockEntity extends BlockEntity {
             if (level == null) {
                 return null;
             }
-            BlockPos masterPos = worldPosition.offset(masterOffsetX, masterOffsetY, masterOffsetZ);
+            BlockPos masterPos = getOrComputeAssembledMasterPos();
             if (!level.isLoaded(masterPos)) {
                 return null;
             }
@@ -428,24 +468,36 @@ public class LatexTankBlockEntity extends BlockEntity {
         if (level == null || origin == null || radius < 1) {
             return null;
         }
-        for (Direction dir : Direction.values()) {
-            BlockPos neighbor = origin.relative(dir);
-            if (level.getBlockEntity(neighbor) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
+        int ox = origin.getX();
+        int oy = origin.getY();
+        int oz = origin.getZ();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (Direction dir : DIRECTIONS) {
+            cursor.set(ox + dir.getStepX(), oy + dir.getStepY(), oz + dir.getStepZ());
+            if (level.isLoaded(cursor) && level.getBlockEntity(cursor) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
                 return tank.getController();
             }
         }
         int r = Math.min(radius, 8);
         LatexTankBlockEntity best = null;
         double bestDistSq = Double.MAX_VALUE;
-        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, -r, -r), origin.offset(r, r, r))) {
-            if (pos.equals(origin)) {
-                continue;
-            }
-            if (level.getBlockEntity(pos) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
-                double dSq = pos.distSqr(origin);
-                if (dSq < bestDistSq) {
-                    bestDistSq = dSq;
-                    best = tank.getController();
+        for (int dx = -r; dx <= r; dx++) {
+            for (int dy = -r; dy <= r; dy++) {
+                for (int dz = -r; dz <= r; dz++) {
+                    if (dx == 0 && dy == 0 && dz == 0) {
+                        continue;
+                    }
+                    cursor.set(ox + dx, oy + dy, oz + dz);
+                    if (!level.isLoaded(cursor)) {
+                        continue;
+                    }
+                    if (level.getBlockEntity(cursor) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
+                        double dSq = (double) dx * dx + (double) dy * dy + (double) dz * dz;
+                        if (dSq < bestDistSq) {
+                            bestDistSq = dSq;
+                            best = tank.getController();
+                        }
+                    }
                 }
             }
         }
@@ -609,6 +661,8 @@ public class LatexTankBlockEntity extends BlockEntity {
         this.localX = clean.localX();
         this.localY = clean.localY();
         this.localZ = clean.localZ();
+        this.cachedMasterPos = null;
+        this.cachedRenderBounds = null;
 
         this.lastComparatorSignal = tier.computeMultiblockComparatorSignal(this.fillAmountMb);
         this.lastSyncedAmount = this.fillAmountMb;

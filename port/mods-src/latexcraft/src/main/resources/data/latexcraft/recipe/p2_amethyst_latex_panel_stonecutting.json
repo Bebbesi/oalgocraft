@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:pink_latex_block",
+  "result": {
+    "id": "latexcraft:amethyst_latex_panel",
+    "count": 1
+  }
+}

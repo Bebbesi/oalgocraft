@@ -1,3 +1,141 @@
 {
-  "parent": "latexcraft:block/padded_cell_door_bottom_left"
+  "parent": "latexcraft:block/padded_cell_door_bottom_left",
+  "display": {
+    "gui": {
+      "rotation": [
+        22,
+        125,
+        0
+      ],
+      "translation": [
+        -2.54,
+        1.36,
+        0.0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        125,
+        0
+      ],
+      "translation": [
+        -1.57,
+        1.0,
+        -2.28
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_lefthand": {
+      "rotation": [
+        0,
+        125,
+        0
+      ],
+      "translation": [
+        1.58,
+        1.0,
+        2.29
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        65,
+        125,
+        0
+      ],
+      "translation": [
+        -1.42,
+        4.08,
+        -0.36
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    },
+    "thirdperson_lefthand": {
+      "rotation": [
+        65,
+        125,
+        0
+      ],
+      "translation": [
+        1.43,
+        0.42,
+        1.36
+      ],
+      "scale": [
+        0.38,
+        0.38,
+        0.38
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        2.22,
+        3.56,
+        0.0
+      ],
+      "scale": [
+        0.32,
+        0.32,
+        0.32
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0.0,
+        0.0,
+        4.86
+      ],
+      "scale": [
+        0.7,
+        0.7,
+        0.7
+      ]
+    },
+    "head": {
+      "rotation": [
+        0,
+        -90,
+        0
+      ],
+      "translation": [
+        0.0,
+        2.0,
+        5.0
+      ],
+      "scale": [
+        0.72,
+        0.72,
+        0.72
+      ]
+    }
+  }
 }

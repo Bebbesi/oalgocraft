@@ -8,7 +8,7 @@ import java.util.Set;
 
 /**
  * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}):
- * 8 chapters, 20 double-page spreads (40 pages), and 16 real crafting grids matching the mod's
+ * 10 chapters, 27 double-page spreads (54 pages), and 20 real crafting grids matching the mod's
  * JSON recipes verbatim.
  *
  * <p>Zero Minecraft client references — safe for dedicated servers and headless JUnit tests.
@@ -71,17 +71,19 @@ public final class LatexCodexData {
     private static final String EMPTY = "";
 
     private static final List<Chapter> CHAPTERS = List.of(
-            new Chapter("intro",      "latexcraft:latex_codex",            0xD63E88, "codex.latexcraft.ch.intro.title",      "codex.latexcraft.ch.intro.sub",      0),
-            new Chapter("extraction", "latexcraft:vulcanizer",             0x64DCF5, "codex.latexcraft.ch.extraction.title", "codex.latexcraft.ch.extraction.sub", 2),
-            new Chapter("wearables",  "latexcraft:latex_harness",          0xB088FF, "codex.latexcraft.ch.wearables.title",  "codex.latexcraft.ch.wearables.sub",  4),
-            new Chapter("arsenal",    "latexcraft:rubber_rope_launcher",   0xFF6262, "codex.latexcraft.ch.arsenal.title",    "codex.latexcraft.ch.arsenal.sub",    6),
-            new Chapter("apparatus",  "latexcraft:latex_vacbed",           0xFFB84D, "codex.latexcraft.ch.apparatus.title",  "codex.latexcraft.ch.apparatus.sub",  8),
-            new Chapter("prison",     "latexcraft:padded_cell_wall",       0x5EE69C, "codex.latexcraft.ch.prison.title",     "codex.latexcraft.ch.prison.sub",     11),
-            new Chapter("dimension",  "latexcraft:vulcanized_portal_frame",0xE882FF, "codex.latexcraft.ch.dimension.title",  "codex.latexcraft.ch.dimension.sub",  12),
-            new Chapter("boss",       "latexcraft:processed_latex_orb",    0xFFE27A, "codex.latexcraft.ch.boss.title",       "codex.latexcraft.ch.boss.sub",       18)
+            new Chapter("intro",        "latexcraft:latex_codex",                  0xD63E88, "codex.latexcraft.ch.intro.title",        "codex.latexcraft.ch.intro.sub",        0),
+            new Chapter("extraction",   "latexcraft:vulcanizer",                   0x64DCF5, "codex.latexcraft.ch.extraction.title",   "codex.latexcraft.ch.extraction.sub",   2),
+            new Chapter("wearables",    "latexcraft:latex_harness",                0xB088FF, "codex.latexcraft.ch.wearables.title",    "codex.latexcraft.ch.wearables.sub",    4),
+            new Chapter("arsenal",      "latexcraft:rubber_rope_launcher",         0xFF6262, "codex.latexcraft.ch.arsenal.title",      "codex.latexcraft.ch.arsenal.sub",      6),
+            new Chapter("apparatus",    "latexcraft:latex_vacbed",                 0xFFB84D, "codex.latexcraft.ch.apparatus.title",    "codex.latexcraft.ch.apparatus.sub",    8),
+            new Chapter("prison",       "latexcraft:padded_cell_wall",             0x5EE69C, "codex.latexcraft.ch.prison.title",       "codex.latexcraft.ch.prison.sub",       11),
+            new Chapter("dimension",    "latexcraft:vulcanized_portal_frame",      0xE882FF, "codex.latexcraft.ch.dimension.title",    "codex.latexcraft.ch.dimension.sub",    12),
+            new Chapter("boss",         "latexcraft:processed_latex_orb",          0xFFE27A, "codex.latexcraft.ch.boss.title",         "codex.latexcraft.ch.boss.sub",         18),
+            new Chapter("architecture", "latexcraft:rose_neon_tube",               0xFF52B8, "codex.latexcraft.ch.architecture.title", "codex.latexcraft.ch.architecture.sub", 20),
+            new Chapter("caverns",      "latexcraft:containment_monitor_terminal", 0x46E6C8, "codex.latexcraft.ch.caverns.title",      "codex.latexcraft.ch.caverns.sub",      23)
     );
 
-    // 16 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
+    // 20 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
     private static final RecipeGrid REC_LATEX_TAP = new RecipeGrid(
             List.of(
                     EMPTY,                   "minecraft:iron_ingot",  "minecraft:iron_ingot",
@@ -224,6 +226,42 @@ public final class LatexCodexData {
                     "latexcraft:rubber_steel_ingot", "latexcraft:vulcanized_rubber",  "latexcraft:rubber_steel_ingot"
             ),
             "latexcraft:cell_light_strip", 6, "codex.latexcraft.rec.rose_light_strip"
+    );
+
+    private static final RecipeGrid REC_ROSE_NEON_TUBE = new RecipeGrid(
+            List.of(
+                    EMPTY,                "latexcraft:rubber_steel_ingot", EMPTY,
+                    "minecraft:pink_dye", "latexcraft:cell_light_strip",   "minecraft:pink_dye",
+                    EMPTY,                "latexcraft:rubber_steel_ingot", EMPTY
+            ),
+            "latexcraft:rose_neon_tube", 4, "codex.latexcraft.rec.rose_neon_tube"
+    );
+
+    private static final RecipeGrid REC_SPECIMEN_JAR = new RecipeGrid(
+            List.of(
+                    EMPTY,                          "latexcraft:rubber_steel_ingot",     EMPTY,
+                    "latexcraft:containment_glass", "latexcraft:obsidian_latex_crystal", "latexcraft:containment_glass",
+                    EMPTY,                          "latexcraft:rubber_steel_ingot",     EMPTY
+            ),
+            "latexcraft:latex_specimen_jar", 2, "codex.latexcraft.rec.specimen_jar"
+    );
+
+    private static final RecipeGrid REC_PRESSURIZED_PIPE = new RecipeGrid(
+            List.of(
+                    "latexcraft:rubber_steel_ingot", "latexcraft:steel_ring", "latexcraft:rubber_steel_ingot",
+                    "latexcraft:black_latex_block",  EMPTY,                   "latexcraft:black_latex_block",
+                    "latexcraft:rubber_steel_ingot", "latexcraft:steel_ring", "latexcraft:rubber_steel_ingot"
+            ),
+            "latexcraft:pressurized_latex_pipe", 6, "codex.latexcraft.rec.pressurized_pipe"
+    );
+
+    private static final RecipeGrid REC_MONITOR_TERMINAL = new RecipeGrid(
+            List.of(
+                    "latexcraft:rubber_steel_ingot", "latexcraft:containment_glass",      "latexcraft:rubber_steel_ingot",
+                    "minecraft:redstone",            "latexcraft:cell_light_strip",       "minecraft:redstone",
+                    "latexcraft:rubber_steel_ingot", "latexcraft:reinforced_prison_wall", "latexcraft:rubber_steel_ingot"
+            ),
+            "latexcraft:containment_monitor_terminal", 1, "codex.latexcraft.rec.monitor_terminal"
     );
 
     private static final List<Spread> SPREADS = List.of(
@@ -604,6 +642,209 @@ public final class LatexCodexData {
                             null,
                             List.of("latexcraft:black_liquid_latex_bucket", "latexcraft:white_liquid_latex_bucket", "latexcraft:latex_shower", "latexcraft:rubber_cage", "latexcraft:rubber_stake"),
                             "codex.latexcraft.s19.r.tip",
+                            false
+                    )
+            ),
+            // Spread 20 — Ch. IX: Basalt & Citadel Masonry + Glossy Panels & Surreal Timber
+            new Spread(20, "architecture",
+                    new PageSpec(
+                            "codex.latexcraft.s20.l.title",
+                            "codex.latexcraft.s20.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:polished_vulcanized_basalt",
+                                    "latexcraft:vulcanized_basalt_bricks",
+                                    "latexcraft:chiseled_vulcanized_basalt",
+                                    "latexcraft:vulcanized_basalt_pillar",
+                                    "latexcraft:citadel_slate_tiles",
+                                    "latexcraft:vulcanized_basalt_wall"
+                            ),
+                            "codex.latexcraft.s20.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s20.r.title",
+                            "codex.latexcraft.s20.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:ribbed_black_latex_panel",
+                                    "latexcraft:quilted_obsidian_latex",
+                                    "latexcraft:crimson_latex_panel",
+                                    "latexcraft:amethyst_latex_panel",
+                                    "latexcraft:chrome_latex_planks",
+                                    "latexcraft:crimson_resin_planks"
+                            ),
+                            "codex.latexcraft.s20.r.tip",
+                            false
+                    )
+            ),
+            // Spread 21 — Ch. IX: Neon Tube Lighting + Specimen Jars & Containment Glass
+            new Spread(21, "architecture",
+                    new PageSpec(
+                            "codex.latexcraft.s21.l.title",
+                            "codex.latexcraft.s21.l.body",
+                            REC_ROSE_NEON_TUBE,
+                            List.of(),
+                            "codex.latexcraft.s21.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s21.r.title",
+                            "codex.latexcraft.s21.r.body",
+                            REC_SPECIMEN_JAR,
+                            List.of(),
+                            "codex.latexcraft.s21.r.tip",
+                            false
+                    )
+            ),
+            // Spread 22 — Ch. IX: Pressurized Pipes & Valve Wheels + Lab Terminals & Steelwork
+            new Spread(22, "architecture",
+                    new PageSpec(
+                            "codex.latexcraft.s22.l.title",
+                            "codex.latexcraft.s22.l.body",
+                            REC_PRESSURIZED_PIPE,
+                            List.of(),
+                            "codex.latexcraft.s22.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s22.r.title",
+                            "codex.latexcraft.s22.r.body",
+                            REC_MONITOR_TERMINAL,
+                            List.of(),
+                            "codex.latexcraft.s22.r.tip",
+                            false
+                    )
+            ),
+            // Spread 23 — Ch. X: 12 New Geology & Crystals + 14 Exotic Flora & Mega-Trees
+            new Spread(23, "caverns",
+                    new PageSpec(
+                            "codex.latexcraft.s23.l.title",
+                            "codex.latexcraft.s23.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanized_basalt",
+                                    "latexcraft:citadel_slate_block",
+                                    "latexcraft:crimson_resin_stone",
+                                    "latexcraft:metallic_rubber_shale",
+                                    "latexcraft:obsidian_latex_crystal",
+                                    "latexcraft:rose_crystal_spire"
+                            ),
+                            "codex.latexcraft.s23.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s23.r.title",
+                            "codex.latexcraft.s23.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:chrome_latex_log",
+                                    "latexcraft:crimson_resin_log",
+                                    "latexcraft:giant_latex_mushroom_cap",
+                                    "latexcraft:glowing_resin_bush",
+                                    "latexcraft:resin_lotus",
+                                    "latexcraft:hanging_goo_tendril"
+                            ),
+                            "codex.latexcraft.s23.r.tip",
+                            false
+                    )
+            ),
+            // Spread 24 — Ch. X: Cave Super Overhaul Vaults + Cavern Pools & Oases
+            new Spread(24, "caverns",
+                    new PageSpec(
+                            "codex.latexcraft.s24.l.title",
+                            "codex.latexcraft.s24.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:hanging_goo_tendril",
+                                    "latexcraft:vulcanized_basalt_pillar",
+                                    "latexcraft:rose_crystal_spire",
+                                    "latexcraft:black_latex_mushroom",
+                                    "latexcraft:obsidian_latex_crystal",
+                                    "latexcraft:rubber_boulder"
+                            ),
+                            "codex.latexcraft.s24.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s24.r.title",
+                            "codex.latexcraft.s24.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:liquid_goo_bucket",
+                                    "latexcraft:white_liquid_latex_bucket",
+                                    "latexcraft:giant_latex_mushroom_cap",
+                                    "latexcraft:glowing_resin_bush",
+                                    "latexcraft:dim_rubber_grass",
+                                    "latexcraft:metallic_fern"
+                            ),
+                            "codex.latexcraft.s24.r.tip",
+                            false
+                    )
+            ),
+            // Spread 25 — Ch. X: 4 Surface Monuments + 4 Industrial Outposts
+            new Spread(25, "caverns",
+                    new PageSpec(
+                            "codex.latexcraft.s25.l.title",
+                            "codex.latexcraft.s25.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:tinted_containment_glass",
+                                    "latexcraft:crimson_resin_planks",
+                                    "latexcraft:amethyst_latex_panel",
+                                    "latexcraft:quilted_obsidian_latex",
+                                    "latexcraft:violet_neon_tube",
+                                    "latexcraft:latex_specimen_jar"
+                            ),
+                            "codex.latexcraft.s25.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s25.r.title",
+                            "codex.latexcraft.s25.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanized_basalt_bricks",
+                                    "latexcraft:hazard_striped_concrete",
+                                    "latexcraft:pressurized_latex_pipe",
+                                    "latexcraft:latex_valve_wheel",
+                                    "latexcraft:industrial_steel_railing",
+                                    "latexcraft:containment_monitor_terminal"
+                            ),
+                            "codex.latexcraft.s25.r.tip",
+                            false
+                    )
+            ),
+            // Spread 26 — Ch. X: 2 Subterranean Cavern Sanctums + Deep Cavern Expedition Kit
+            new Spread(26, "caverns",
+                    new PageSpec(
+                            "codex.latexcraft.s26.l.title",
+                            "codex.latexcraft.s26.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:ribbed_black_latex_panel",
+                                    "latexcraft:pressurized_latex_pipe",
+                                    "latexcraft:cyan_neon_tube",
+                                    "latexcraft:rose_neon_tube",
+                                    "latexcraft:leviathan_altar",
+                                    "latexcraft:latex_tank_medium"
+                            ),
+                            "codex.latexcraft.s26.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s26.r.title",
+                            "codex.latexcraft.s26.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:tactical_gas_mask",
+                                    "latexcraft:rubber_steel_chestplate",
+                                    "latexcraft:latex_harness",
+                                    "latexcraft:cyan_neon_tube",
+                                    "latexcraft:rubber_rope_launcher",
+                                    "latexcraft:latex_codex"
+                            ),
+                            "codex.latexcraft.s26.r.tip",
                             false
                     )
             )

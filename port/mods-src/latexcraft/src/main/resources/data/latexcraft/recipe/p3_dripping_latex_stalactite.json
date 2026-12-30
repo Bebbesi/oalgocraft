@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B",
+    "B",
+    "G"
+  ],
+  "key": {
+    "B": "latexcraft:black_latex_block",
+    "G": "latexcraft:latex_goo_ball"
+  },
+  "result": {
+    "id": "latexcraft:dripping_latex_stalactite",
+    "count": 4
+  }
+}

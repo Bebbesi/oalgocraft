@@ -1,0 +1,13 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "latexcraft:bioluminescent_abyss_canyon",
+      "required": false
+    },
+    {
+      "id": "latexcraft:pearlescent_latex_marsh",
+      "required": false
+    }
+  ]
+}

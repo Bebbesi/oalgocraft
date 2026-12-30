@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "RIR",
+    " R "
+  ],
+  "key": {
+    "R": "latexcraft:vulcanized_rubber",
+    "I": "latexcraft:steel_ring"
+  },
+  "result": {
+    "id": "latexcraft:latex_valve_wheel",
+    "count": 2
+  }
+}

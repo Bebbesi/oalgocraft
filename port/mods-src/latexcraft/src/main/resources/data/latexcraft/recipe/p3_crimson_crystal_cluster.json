@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "RSR",
+    "SSS"
+  ],
+  "key": {
+    "R": "latexcraft:rose_crystal_spire",
+    "S": "latexcraft:crimson_resin_stone"
+  },
+  "result": {
+    "id": "latexcraft:crimson_crystal_cluster",
+    "count": 2
+  }
+}

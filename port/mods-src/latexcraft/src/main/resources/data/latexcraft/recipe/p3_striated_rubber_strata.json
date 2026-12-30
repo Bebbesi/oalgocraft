@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AB",
+    "BA"
+  ],
+  "key": {
+    "A": "latexcraft:rubber_waste_rock",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:striated_rubber_strata",
+    "count": 4
+  }
+}

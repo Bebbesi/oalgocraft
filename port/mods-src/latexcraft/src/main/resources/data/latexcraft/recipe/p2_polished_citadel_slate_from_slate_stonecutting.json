@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:citadel_slate_block",
+  "result": {
+    "id": "latexcraft:polished_citadel_slate",
+    "count": 1
+  }
+}

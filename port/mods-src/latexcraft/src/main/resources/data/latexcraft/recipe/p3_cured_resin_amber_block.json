@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ABA",
+    "BAB"
+  ],
+  "key": {
+    "A": "latexcraft:crimson_resin_stone",
+    "B": "latexcraft:raw_latex_bottle"
+  },
+  "result": {
+    "id": "latexcraft:cured_resin_amber_block",
+    "count": 2
+  }
+}

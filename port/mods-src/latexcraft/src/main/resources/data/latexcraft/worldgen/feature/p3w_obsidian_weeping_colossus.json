@@ -1,0 +1,199 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale"
+          ]
+        },
+        "then": {
+          "id": "latexcraft:glossy_obsidian_turf"
+        }
+      }
+    ]
+  },
+  "decorators": [
+    {
+      "type": "minecraft:attached_to_leaves",
+      "block_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": "latexcraft:spiral_latex_vine",
+            "weight": 4
+          },
+          {
+            "data": {
+              "id": "latexcraft:hanging_goo_tendril",
+              "properties": {
+                "tip": "true"
+              }
+            },
+            "weight": 3
+          }
+        ]
+      },
+      "directions": [
+        "down"
+      ],
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "probability": 0.28,
+      "required_empty_blocks": 2
+    },
+    {
+      "type": "minecraft:attached_to_leaves",
+      "block_provider": {
+        "id": "latexcraft:latex_tree_fruit_block",
+        "properties": {
+          "age": "2"
+        }
+      },
+      "directions": [
+        "down"
+      ],
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "probability": 0.08,
+      "required_empty_blocks": 1
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "north"
+        }
+      },
+      "directions": [
+        "north"
+      ],
+      "probability": 0.07
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "south"
+        }
+      },
+      "directions": [
+        "south"
+      ],
+      "probability": 0.07
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "east"
+        }
+      },
+      "directions": [
+        "east"
+      ],
+      "probability": 0.07
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "west"
+        }
+      },
+      "directions": [
+        "west"
+      ],
+      "probability": 0.07
+    },
+    {
+      "type": "minecraft:alter_ground",
+      "provider": {
+        "type": "minecraft:rule_based",
+        "rules": [
+          {
+            "if_true": {
+              "type": "minecraft:matching_blocks",
+              "blocks": [
+                "latexcraft:dim_rubber_grass",
+                "latexcraft:rubber_waste_rock",
+                "latexcraft:vulcanized_cobble",
+                "latexcraft:metallic_rubber_shale",
+                "latexcraft:pearlescent_latex_shale"
+              ]
+            },
+            "then": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:glossy_obsidian_turf",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:mossy_vulcanized_cobble",
+                  "weight": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    }
+  ],
+  "foliage_placer": {
+    "type": "minecraft:cherry_foliage_placer",
+    "corner_hole_chance": 0.3,
+    "hanging_leaves_chance": 0.28,
+    "hanging_leaves_extension_chance": 0.45,
+    "height": 5,
+    "offset": 0,
+    "radius": 4,
+    "wide_bottom_layer_hole_chance": 0.25
+  },
+  "foliage_provider": {
+    "id": "latexcraft:latex_tree_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "limit": 1,
+    "lower_size": 1,
+    "upper_size": 2
+  },
+  "trunk_placer": {
+    "type": "minecraft:mega_jungle_trunk_placer",
+    "base_height": 13,
+    "height_rand_a": 4,
+    "height_rand_b": 7
+  },
+  "trunk_provider": {
+    "id": "latexcraft:chrome_latex_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}

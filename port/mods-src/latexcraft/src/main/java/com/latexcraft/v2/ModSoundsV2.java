@@ -8,8 +8,9 @@ import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
 /**
- * Sound event registrations for all 51 LatexCraft v2.0 + v1.0.56 Studio DSP SFX
- * (18 upgraded v2.0 sounds + 33 brand-new v1.0.56 rain, ambience, predator, and apparatus sounds).
+ * Sound event registrations for all 57 LatexCraft v2.0 + v1.0.56 + Phase 5 Studio DSP SFX
+ * (18 upgraded v2.0 sounds + 33 v1.0.56 rain, ambience, predator, and apparatus sounds
+ * + 6 Phase 5 studio soundscape block, cave reverb/drip, and crystal chime sounds).
  *
  * <p>Hooked into the mod event bus via {@link #register(IEventBus)}.
  */
@@ -193,6 +194,45 @@ public final class ModSoundsV2 {
 
     public static final DeferredHolder<SoundEvent, SoundEvent> GRATE_CLANK =
             registerSound(ModIdsV2.GRATE_CLANK);
+
+    // -------------------------------------------------------------------------
+    // Phase 5 Studio Soundscape Expansion: Blocks, Cave Reverb & Crystals (6)
+    // -------------------------------------------------------------------------
+
+    public static final String VALVE_WHEEL_TURN_ID = "valve_wheel_turn";
+    public static final String MONITOR_TERMINAL_HUM_ID = "monitor_terminal_hum";
+    public static final String SPECIMEN_JAR_PULSE_ID = "specimen_jar_pulse";
+    public static final String GOO_VENT_HISS_ID = "goo_vent_hiss";
+    public static final String CAVE_DEEP_RESONANCE_ID = "cave_deep_resonance";
+    public static final String CRYSTAL_CLUSTER_CHIME_ID = "crystal_cluster_chime";
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> VALVE_WHEEL_TURN =
+            registerSound(VALVE_WHEEL_TURN_ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> MONITOR_TERMINAL_HUM =
+            registerSound(MONITOR_TERMINAL_HUM_ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> SPECIMEN_JAR_PULSE =
+            registerSound(SPECIMEN_JAR_PULSE_ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> GOO_VENT_HISS =
+            registerSound(GOO_VENT_HISS_ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> CAVE_DEEP_RESONANCE =
+            registerSound(CAVE_DEEP_RESONANCE_ID);
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> CRYSTAL_CLUSTER_CHIME =
+            registerSound(CRYSTAL_CLUSTER_CHIME_ID);
+
+    /** Canonical list of all 6 Phase 5 studio soundscape event paths. */
+    public static final List<String> PHASE5_STUDIO_SOUND_IDS = List.of(
+            VALVE_WHEEL_TURN_ID,
+            MONITOR_TERMINAL_HUM_ID,
+            SPECIMEN_JAR_PULSE_ID,
+            GOO_VENT_HISS_ID,
+            CAVE_DEEP_RESONANCE_ID,
+            CRYSTAL_CLUSTER_CHIME_ID
+    );
 
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(

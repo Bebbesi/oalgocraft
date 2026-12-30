@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#",
+    "#"
+  ],
+  "key": {
+    "#": "latexcraft:vulcanized_basalt_slab"
+  },
+  "result": {
+    "id": "latexcraft:chiseled_vulcanized_basalt",
+    "count": 1
+  }
+}

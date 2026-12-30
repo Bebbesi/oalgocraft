@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:white_latex_block",
+  "result": {
+    "id": "latexcraft:ribbed_white_latex_panel",
+    "count": 1
+  }
+}

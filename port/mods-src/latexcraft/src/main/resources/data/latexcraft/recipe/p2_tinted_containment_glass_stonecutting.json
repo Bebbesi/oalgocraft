@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:containment_glass",
+  "result": {
+    "id": "latexcraft:tinted_containment_glass",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:crimson_crystal_cluster",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:chrome_mineral_cluster",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:rose_crystal_spire",
+        "weight": 3
+      }
+    ]
+  }
+}

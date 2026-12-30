@@ -1,0 +1,40 @@
+{
+  "type": "minecraft:disk",
+  "state_provider": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:goo_infused_basalt",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:cracked_goo_vent",
+        "weight": 2
+      }
+    ]
+  },
+  "target": {
+    "type": "minecraft:matching_blocks",
+    "blocks": [
+      "latexcraft:dim_rubber_grass",
+      "latexcraft:glossy_obsidian_turf",
+      "latexcraft:latex_basin_mud",
+      "latexcraft:vulcanized_cobble",
+      "latexcraft:rubber_waste_rock",
+      "latexcraft:citadel_slate_block",
+      "latexcraft:crimson_resin_stone",
+      "latexcraft:vulcanized_basalt",
+      "latexcraft:metallic_rubber_shale",
+      "latexcraft:striated_rubber_strata",
+      "latexcraft:mossy_vulcanized_cobble",
+      "latexcraft:resin_veined_slate",
+      "latexcraft:pearlescent_latex_shale"
+    ]
+  },
+  "radius": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+  },
+  "half_height": 1
+}

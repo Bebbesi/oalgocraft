@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "misc",
+  "ingredient": "latexcraft:chrome_mineral_cluster",
+  "result": {
+    "id": "latexcraft:rubber_steel_nugget"
+  },
+  "experience": 0.4,
+  "cookingtime": 200
+}

@@ -5,7 +5,7 @@
 
 vec3 latexSafeNormalize(vec3 v) {
 	float len2 = dot(v, v);
-	return len2 > 1e-10 ? v * inversesqrt(len2) : vec3(0.0, 1.0, 0.0);
+	return len2 > 1e-10 ? v * inversesqrt(max(len2, 1e-10)) : vec3(0.0, 1.0, 0.0);
 }
 
 // Renders the surreal ringed dark-pearl celestial planet (with tilted shadowed iridescent rings)
@@ -43,7 +43,7 @@ vec4 drawLatexCelestials(vec3 rayDir, vec3 sunDir, float worldTimeTicks, float d
 		float c = planetDist * planetDist - planetRad * planetRad;
 		float disc = b * b - c;
 		bool hitPlanet = disc > 0.0;
-		float tPlanet = hitPlanet ? (b - sqrt(disc)) : 1e6;
+		float tPlanet = hitPlanet ? (b - sqrt(max(disc, 0.0))) : 1e6;
 
 		// Tilted planetary ring plane passing through planetCenter
 		vec3 ringNormal = latexSafeNormalize(pUp * 0.84 + pRight * 0.34 - planetDir * 0.42);
@@ -61,7 +61,7 @@ vec4 drawLatexCelestials(vec3 rayDir, vec3 sunDir, float worldTimeTicks, float d
 				const float ringInner = 1.38 * planetRad;
 				const float ringOuter = 2.48 * planetRad;
 				if (r2 >= ringInner * ringInner && r2 <= ringOuter * ringOuter) {
-					float r = sqrt(r2);
+					float r = sqrt(max(r2, 0.0));
 					float u = (r - ringInner) / (ringOuter - ringInner);
 					float edgeFade = smoothstep(0.0, 0.09, u) * smoothstep(1.0, 0.86, u);
 					float bands = 0.62 + 0.38 * sin(u * 26.0) * cos(u * 9.0 + 0.6);
@@ -109,7 +109,7 @@ vec4 drawLatexCelestials(vec3 rayDir, vec3 sunDir, float worldTimeTicks, float d
 			vec3 terminatorGlow = vec3(0.95, 0.42, 0.58) * twilightBand * 0.28;
 			vec3 rimGlow = mix(vec3(0.92, 0.45, 0.76), vec3(1.10, 0.72, 0.68), dayMix) * fresnel * 0.45;
 
-			float litCurve = ndl > 1e-6 ? pow(ndl, 0.72) : 0.0;
+			float litCurve = ndl > 1e-6 ? pow(max(ndl, 1e-6), 0.72) : 0.0;
 			planetCol = (mix(darkSide, litSide, litCurve) + terminatorGlow + rimGlow) * mix(0.42, 0.55, dayMix);
 			planetAlpha = smoothstep(0.0, 0.12, ndotv) * mix(0.98, 0.86, dayMix);
 		}
@@ -150,7 +150,7 @@ vec4 drawLatexCelestials(vec3 rayDir, vec3 sunDir, float worldTimeTicks, float d
 		float mb1 = mCos1 * 10.0;
 		float mDisc1 = mb1 * mb1 - (100.0 - mRad1 * mRad1);
 		if (mDisc1 > 0.0) {
-			vec3 mN = latexSafeNormalize(dir * (mb1 - sqrt(mDisc1)) - mCenter1);
+			vec3 mN = latexSafeNormalize(dir * (mb1 - sqrt(max(mDisc1, 0.0))) - mCenter1);
 			float mLit = smoothstep(-0.08, 0.55, dot(mN, sDir));
 			float mNdotV = max(dot(mN, -dir), 0.0);
 			float mOm = 1.0 - mNdotV;
@@ -175,7 +175,7 @@ vec4 drawLatexCelestials(vec3 rayDir, vec3 sunDir, float worldTimeTicks, float d
 		float mb2 = mCos2 * 10.0;
 		float mDisc2 = mb2 * mb2 - (100.0 - mRad2 * mRad2);
 		if (mDisc2 > 0.0) {
-			vec3 mN = latexSafeNormalize(dir * (mb2 - sqrt(mDisc2)) - mCenter2);
+			vec3 mN = latexSafeNormalize(dir * (mb2 - sqrt(max(mDisc2, 0.0))) - mCenter2);
 			float mLit = smoothstep(-0.10, 0.52, dot(mN, sDir));
 			float mNdotV = max(dot(mN, -dir), 0.0);
 			float mOm = 1.0 - mNdotV;

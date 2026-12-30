@@ -50,6 +50,7 @@ public class RubberStakeRenderer
 
     private final Quaternionf scratchRot = new Quaternionf();
     private final BlockPos.MutableBlockPos scratchLightPos = new BlockPos.MutableBlockPos();
+    private final double[] scratchAttach = new double[3];
 
     public RubberStakeRenderer(EntityRendererProvider.Context context) {
         super(context);
@@ -92,16 +93,17 @@ public class RubberStakeRenderer
 
         Vec3 stakePos = entity.getPosition(partialTick);
         Vec3 targetPos = target.getPosition(partialTick);
-        double[] attach = RopeStakeMath.computeTargetAttachOffset(
+        RopeStakeMath.computeTargetAttachOffsetInto(
                 state.stakeIndex,
                 state.totalStakes,
                 target.getBbWidth(),
-                target.getBbHeight()
+                target.getBbHeight(),
+                scratchAttach
         );
 
-        double endWorldX = targetPos.x + attach[0];
-        double endWorldY = targetPos.y + attach[1];
-        double endWorldZ = targetPos.z + attach[2];
+        double endWorldX = targetPos.x + scratchAttach[0];
+        double endWorldY = targetPos.y + scratchAttach[1];
+        double endWorldZ = targetPos.z + scratchAttach[2];
 
         // Compute stake eye-ring offset accounting for outward tilt away from the bound target
         double yawRad = Math.toRadians(state.yawDeg);

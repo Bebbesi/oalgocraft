@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/vulcanized_rubber_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/rubber_block"
+    },
+    "type=top": {
+      "model": "latexcraft:block/vulcanized_rubber_slab_top"
+    }
+  }
+}

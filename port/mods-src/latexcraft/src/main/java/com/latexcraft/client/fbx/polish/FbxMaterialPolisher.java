@@ -46,6 +46,7 @@ public final class FbxMaterialPolisher {
      */
     private static final String[] PRESERVED_HARDWARE_TOKENS = {
             "metal", "steel", "chrome", "hardware", "buckle", "ring", "zipper",
+            "clasp", "shackle", "rivet", "chain", "optic",
             "sole", "visor", "glass", "lens", "emissive"
     };
 

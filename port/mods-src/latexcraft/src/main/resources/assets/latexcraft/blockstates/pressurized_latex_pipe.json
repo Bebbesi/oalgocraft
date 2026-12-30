@@ -1,0 +1,16 @@
+{
+  "variants": {
+    "axis=x": {
+      "model": "latexcraft:block/pressurized_latex_pipe",
+      "x": 90,
+      "y": 90
+    },
+    "axis=y": {
+      "model": "latexcraft:block/pressurized_latex_pipe"
+    },
+    "axis=z": {
+      "model": "latexcraft:block/pressurized_latex_pipe",
+      "x": 90
+    }
+  }
+}

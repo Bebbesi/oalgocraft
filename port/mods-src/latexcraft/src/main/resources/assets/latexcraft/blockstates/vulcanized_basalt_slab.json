@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/vulcanized_basalt_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/vulcanized_basalt_bricks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/vulcanized_basalt_slab_top"
+    }
+  }
+}

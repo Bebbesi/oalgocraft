@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/latex_tree_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/latex_tree_planks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/latex_tree_slab_top"
+    }
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_all",
+  "textures": {
+    "all": "latexcraft:block/ribbed_white_latex_panel",
+    "particle": "latexcraft:block/ribbed_white_latex_panel"
+  }
+}

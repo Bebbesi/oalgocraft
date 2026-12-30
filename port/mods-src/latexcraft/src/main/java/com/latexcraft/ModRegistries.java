@@ -119,6 +119,7 @@ public final class ModRegistries {
         com.latexcraft.v2.tank.ModTanksV2.register(modEventBus);
         com.latexcraft.v2.utility.ModUtilityV2.register(modEventBus);
         com.latexcraft.v2.prison.ModPrisonBlocksV2.register(modEventBus);
+        com.latexcraft.v2.arch.ModArchExpansionV2.register(modEventBus);
         com.latexcraft.v2.dimension.ModDimensionV2.register(modEventBus);
         com.latexcraft.v2.vacbed.ModVacbedV2.register(modEventBus);
         com.latexcraft.v2.cross.ModCrossV2.register(modEventBus);
@@ -126,6 +127,7 @@ public final class ModRegistries {
         com.latexcraft.v2.weapon.bolas.ModBolasWeaponV2.register(modEventBus);
         com.latexcraft.v2.tree.ModLatexTreeV2.register(modEventBus);
         com.latexcraft.v2.flora.ModFloraV2.register(modEventBus);
+        com.latexcraft.v2.nature.ModNatureExpansionV2.register(modEventBus);
         com.latexcraft.v2.entity.goo.ModMobGooV2.register(modEventBus);
         com.latexcraft.v2.entity.drone.ModMobDroneV2.register(modEventBus);
         com.latexcraft.v2.entity.cultist.ModMobCultistV2.register(modEventBus);

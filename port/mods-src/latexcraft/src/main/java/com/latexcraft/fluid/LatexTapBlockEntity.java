@@ -38,6 +38,7 @@ public class LatexTapBlockEntity extends BlockEntity {
 
     private int tickCounter;
     private int bufferMb;
+    private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
 
     public LatexTapBlockEntity(BlockPos pos, BlockState state) {
         super(FluidRegistry.LATEX_TAP_BE.get(), pos, state);
@@ -57,7 +58,12 @@ public class LatexTapBlockEntity extends BlockEntity {
         }
 
         Direction facing = state.getValue(LatexTapBlock.FACING);
-        BlockPos logPos = pos.relative(facing.getOpposite());
+        Direction logDir = facing.getOpposite();
+        BlockPos.MutableBlockPos logPos = tap.scratchPos.set(
+                pos.getX() + logDir.getStepX(),
+                pos.getY() + logDir.getStepY(),
+                pos.getZ() + logDir.getStepZ()
+        );
         if (!level.isLoaded(logPos)) {
             return;
         }
@@ -122,12 +128,17 @@ public class LatexTapBlockEntity extends BlockEntity {
 
     /** Checks whether a vat or fluid capability below can accept latex without duplicate world lookups. */
     private boolean hasAvailableReceiverBelow(Level level, BlockPos pos) {
-        BlockPos belowPos = pos.below();
+        BlockPos.MutableBlockPos belowPos = scratchPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        if (!level.isLoaded(belowPos)) {
+            return false;
+        }
         if (level.getBlockEntity(belowPos) instanceof LatexVatBlockEntity vat) {
             return !vat.isFull();
         }
         if (level.getBlockState(belowPos).isAir()) {
-            return level.getBlockEntity(belowPos.below()) instanceof LatexVatBlockEntity vatBelowAir
+            belowPos.setY(pos.getY() - 2);
+            return level.isLoaded(belowPos)
+                    && level.getBlockEntity(belowPos) instanceof LatexVatBlockEntity vatBelowAir
                     && !vatBelowAir.isFull();
         }
         ResourceHandler<FluidResource> belowCap =
@@ -150,14 +161,18 @@ public class LatexTapBlockEntity extends BlockEntity {
             return 0;
         }
 
-        BlockPos belowPos = pos.below();
+        BlockPos.MutableBlockPos belowPos = scratchPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        if (!level.isLoaded(belowPos)) {
+            return 0;
+        }
         if (level.getBlockEntity(belowPos) instanceof LatexVatBlockEntity vat) {
             return vat.insertLatex(amountMb, simulate);
         }
 
         if (level.getBlockState(belowPos).isAir()) {
-            BlockPos belowTwo = belowPos.below();
-            if (level.getBlockEntity(belowTwo) instanceof LatexVatBlockEntity vatBelowAir) {
+            belowPos.setY(pos.getY() - 2);
+            if (level.isLoaded(belowPos)
+                    && level.getBlockEntity(belowPos) instanceof LatexVatBlockEntity vatBelowAir) {
                 return vatBelowAir.insertLatex(amountMb, simulate);
             }
             return 0;

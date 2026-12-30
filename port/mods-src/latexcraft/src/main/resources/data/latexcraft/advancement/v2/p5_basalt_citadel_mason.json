@@ -1,0 +1,48 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:vulcanized_basalt_bricks"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_basalt_citadel_mason.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_basalt_citadel_mason.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "basalt_bricks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:vulcanized_basalt_bricks"
+          }
+        ]
+      }
+    },
+    "citadel_slate_tiles": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:citadel_slate_tiles"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "basalt_bricks"
+    ],
+    [
+      "citadel_slate_tiles"
+    ]
+  ],
+  "rewards": {
+    "experience": 50
+  }
+}

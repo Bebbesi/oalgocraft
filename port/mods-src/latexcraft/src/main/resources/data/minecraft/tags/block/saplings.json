@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:latex_tree_sapling"
+    "latexcraft:latex_tree_sapling",
+    "latexcraft:chrome_latex_sapling",
+    "latexcraft:crimson_resin_sapling"
   ]
 }

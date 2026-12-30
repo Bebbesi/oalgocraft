@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "B  ",
+    "BB ",
+    "BBB"
+  ],
+  "key": {
+    "B": "latexcraft:reinforced_prison_wall"
+  },
+  "result": {
+    "id": "latexcraft:industrial_steel_stairs",
+    "count": 4
+  }
+}

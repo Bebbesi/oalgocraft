@@ -48,13 +48,17 @@ public class LatexCodexScreen extends Screen {
     private static final int TIP_W = 146;
     private static final int TIP_H = 32;
 
-    // Left bookmark tabs
-    private static final int TAB_Y_START = 14;
-    private static final int TAB_STEP = 25;
+    // Left bookmark tabs (10 chapters fit cleanly within 232px book height: 6..226)
+    private static final int TAB_Y_START = 6;
+    private static final int TAB_STEP = 22;
     private static final int TAB_H = 22;
     private static final int TAB_IDLE_W = 26;
     private static final int TAB_HOVER_W = 28;
     private static final int TAB_ACTIVE_W = 30;
+
+    // Interactive Table of Contents rows on Spread 0 right page (10 rows fit above TIP_Y=175: 53..173)
+    private static final int TOC_ROW_START_Y = 53;
+    private static final int TOC_ROW_STEP = 12;
 
     // Crafting grid atlas coordinates (134x62)
     private static final int GRID_U = 0;
@@ -322,13 +326,13 @@ public class LatexCodexScreen extends Screen {
         int ly = py + BODY_Y;
         for (int i = 0; i < Math.min(2, intro.size()); i++) {
             g.text(this.font, intro.get(i), px + 1, ly, COL_SUBTLE, false);
-            ly += 9;
+            ly += 8;
         }
 
         List<Component> hoverTip = null;
         List<Chapter> chapters = LatexCodexData.chapters();
-        int rowStartY = py + 58;
-        int rowStep = 14;
+        int rowStartY = py + TOC_ROW_START_Y;
+        int rowStep = TOC_ROW_STEP;
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
             int ry = rowStartY + i * rowStep;
@@ -347,7 +351,7 @@ public class LatexCodexScreen extends Screen {
                 g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep - 1, (i % 2 == 0) ? 0x66151824 : 0x33151824);
             }
             g.fill(px + 2, ry + 2, px + 5, ry + rowStep - 3, chCol);
-            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry + 3,
+            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry + 2,
                     isHover ? 0xFFFFFFFF : COL_BODY, false);
         }
 
@@ -506,8 +510,8 @@ public class LatexCodexScreen extends Screen {
         Spread spread = LatexCodexData.spreads().get(this.spreadIndex);
         if (spread.right().interactiveToc()) {
             int px = this.bookX + RIGHT_PAGE_X;
-            int rowStartY = this.bookY + 58;
-            int rowStep = 14;
+            int rowStartY = this.bookY + TOC_ROW_START_Y;
+            int rowStep = TOC_ROW_STEP;
             for (int i = 0; i < chapters.size(); i++) {
                 int ry = rowStartY + i * rowStep;
                 if (isInside(mx, my, px, ry, PAGE_CONTENT_W, rowStep - 1)) {

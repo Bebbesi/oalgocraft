@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "III",
+    "N N"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "N": "latexcraft:rubber_steel_nugget"
+  },
+  "result": {
+    "id": "latexcraft:industrial_steel_railing",
+    "count": 6
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:padded_latex_block",
+  "result": {
+    "id": "latexcraft:padded_cell_floor",
+    "count": 1
+  }
+}

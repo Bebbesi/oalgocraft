@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:ore",
+  "size": 28,
+  "discard_chance_on_air_exposure": 0.0,
+  "targets": [
+    {
+      "state": "latexcraft:striated_rubber_strata",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:rubber_waste_rock"
+      }
+    },
+    {
+      "state": "latexcraft:mossy_vulcanized_cobble",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:vulcanized_cobble"
+      }
+    },
+    {
+      "state": "latexcraft:resin_veined_slate",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:citadel_slate_block"
+      }
+    },
+    {
+      "state": "latexcraft:pearlescent_latex_shale",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:metallic_rubber_shale"
+      }
+    },
+    {
+      "state": "latexcraft:striated_rubber_strata",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:vulcanized_basalt"
+      }
+    },
+    {
+      "state": "latexcraft:resin_veined_slate",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:crimson_resin_stone"
+      }
+    }
+  ]
+}

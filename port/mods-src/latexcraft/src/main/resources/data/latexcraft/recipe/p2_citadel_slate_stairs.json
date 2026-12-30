@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:citadel_slate_tiles"
+  },
+  "result": {
+    "id": "latexcraft:citadel_slate_stairs",
+    "count": 4
+  }
+}

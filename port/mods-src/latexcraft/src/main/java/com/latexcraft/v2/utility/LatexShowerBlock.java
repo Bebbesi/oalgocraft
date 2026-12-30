@@ -81,6 +81,25 @@ public class LatexShowerBlock extends Block implements EntityBlock {
     private static final ThreadLocal<BlockPos.MutableBlockPos> PARTICLE_SCAN_CURSOR =
             ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
+    // Pre-computed block-local nozzle coordinates per horizontal facing (zero String/double[] alloc per tick)
+    private static final double[] NOZZLE_LOCAL_X = new double[4];
+    private static final double[] NOZZLE_LOCAL_Z = new double[4];
+    private static final double NOZZLE_LOCAL_Y = ShowerBowlLogic.NOZZLE_STREAM_TOP_PX_Y / 16.0;
+
+    static {
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            int idx = dir.get2DDataValue();
+            double[] local = ShowerBowlLogic.rotateNozzlePxToBlockLocal(
+                    ShowerBowlLogic.NOZZLE_PX_X,
+                    ShowerBowlLogic.NOZZLE_STREAM_TOP_PX_Y,
+                    ShowerBowlLogic.NOZZLE_PX_Z,
+                    dir.getSerializedName().toLowerCase(Locale.ROOT)
+            );
+            NOZZLE_LOCAL_X[idx] = local[0];
+            NOZZLE_LOCAL_Z[idx] = local[2];
+        }
+    }
+
     public enum ShowerLiquid implements StringRepresentable {
         EMPTY(ShowerBowlLogic.ShowerLiquidType.EMPTY),
         BLACK(ShowerBowlLogic.ShowerLiquidType.BLACK),
@@ -282,15 +301,10 @@ public class LatexShowerBlock extends Block implements EntityBlock {
         if (liquid == null || liquid == ShowerLiquid.EMPTY) {
             return;
         }
-        double[] local = ShowerBowlLogic.rotateNozzlePxToBlockLocal(
-                ShowerBowlLogic.NOZZLE_PX_X,
-                ShowerBowlLogic.NOZZLE_STREAM_TOP_PX_Y,
-                ShowerBowlLogic.NOZZLE_PX_Z,
-                facing.getSerializedName().toLowerCase(Locale.ROOT)
-        );
-        double cx = pos.getX() + local[0];
-        double cy = pos.getY() + local[1];
-        double cz = pos.getZ() + local[2];
+        int dirIdx = facing.get2DDataValue();
+        double cx = pos.getX() + NOZZLE_LOCAL_X[dirIdx];
+        double cy = pos.getY() + NOZZLE_LOCAL_Y;
+        double cz = pos.getZ() + NOZZLE_LOCAL_Z[dirIdx];
         double floorY = resolveFloorSurfaceY(level, pos, cy, PARTICLE_SCAN_CURSOR.get());
         double streamDrop = Math.max(ShowerBowlLogic.SHOWER_MIN_STREAM_DROP, cy - floorY);
         double radius = ShowerBowlLogic.NOZZLE_SPRAY_RADIUS_BLOCKS * 0.92;
