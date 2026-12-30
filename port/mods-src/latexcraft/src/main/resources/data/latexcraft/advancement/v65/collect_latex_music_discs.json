@@ -1,0 +1,74 @@
+{
+  "parent": "latexcraft:v64/tune_chrome_jukebox",
+  "display": {
+    "icon": {
+      "id": "latexcraft:music_disc_boss_sovereigns"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.collect_latex_music_discs.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.collect_latex_music_discs.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "music_disc_velvet_twilight": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:music_disc_velvet_twilight"
+          }
+        ]
+      }
+    },
+    "music_disc_abyssal_depths": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:music_disc_abyssal_depths"
+          }
+        ]
+      }
+    },
+    "music_disc_obsidian_citadel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:music_disc_obsidian_citadel"
+          }
+        ]
+      }
+    },
+    "music_disc_boss_sovereigns": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:music_disc_boss_sovereigns"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "music_disc_velvet_twilight"
+    ],
+    [
+      "music_disc_abyssal_depths"
+    ],
+    [
+      "music_disc_obsidian_citadel"
+    ],
+    [
+      "music_disc_boss_sovereigns"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}
