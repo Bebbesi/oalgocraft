@@ -17608,6 +17608,22 @@
       ]
     },
     {
+      "script": "patch_s70_server_dist_safety_26_4.py",
+      "jars": [
+        "Create-Suite-26.4.jar",
+        "AE2-Suite-26.4.jar",
+        "GlitchCore-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
       "script": "patch_s70_ogg_streaming_26_4.py",
       "jars": [
         "AdAstra-Suite-26.4.jar",
