@@ -35,6 +35,10 @@
           "latexcraft:basalt_burrower": {
             "energy_budget": 0.85,
             "charge": 0.4
+          },
+          "latexcraft:latex_cultist": {
+            "charge": 0.55,
+            "energy_budget": 0.16
           }
         },
         "spawns_by_category": {

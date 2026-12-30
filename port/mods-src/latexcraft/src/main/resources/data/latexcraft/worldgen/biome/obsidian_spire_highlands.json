@@ -43,6 +43,14 @@
           "latexcraft:crystal_golem_crawler": {
             "energy_budget": 0.9,
             "charge": 0.45
+          },
+          "latexcraft:velvet_lasher_polyp": {
+            "charge": 0.4,
+            "energy_budget": 0.85
+          },
+          "latexcraft:latex_cultist": {
+            "charge": 0.55,
+            "energy_budget": 0.16
           }
         },
         "spawns_by_category": {
