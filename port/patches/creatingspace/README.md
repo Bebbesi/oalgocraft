@@ -52,3 +52,8 @@ CLASSES=307 MAX_MAJOR=69 BAD_REFS=0
 - `FluidInteractionRegistry` default lava+water cobblestone override is no longer replaced in `<clinit>`; Moon/Mars interactions register in `FMLCommonSetupEvent`.
 - `data/creatingspace/worldgen/configured_carver/` retains upstream directory name; verify during live Gate 3 `RegistryDataLoader` boot.
 - Build emits 53 benign deprecation/removal warnings (mostly `AllTags.commonItemTag`/`optionalTag` and `DeferredRegister.create(Registry, String)`).
+
+## Packet and Fluid Fix (2026-12-30)
+- `EngineerTableCraft`, `RocketEngineerTableSync`, `RocketAssemblePacket`: implement `SelfHandlingPayload`; before, the server threw a `ClassCastException` for each of them. `EngineerTableCraft` accepts only a single `EngineFabricationBlueprint` from the client.
+- `AirLiquefierBlockEntity`, `RoomPressuriserBlockEntity`: `getFluidInvCapability(null)` returns the tank.
+- Applied to `Create-Suite-26.4.jar` by `port/tools/patch_creatingspace_packets_fluid_26_4.py`.
