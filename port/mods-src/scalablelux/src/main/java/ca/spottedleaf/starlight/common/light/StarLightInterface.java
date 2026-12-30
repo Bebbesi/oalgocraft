@@ -634,9 +634,13 @@ public final class StarLightInterface {
             final long pos;
             synchronized (queue.dirtyPosLock) {
                 if (queue.dirtyPos.isEmpty()) {
+                    queue.hasDirty = false;
                     break;
                 }
                 pos = queue.dirtyPos.removeFirstLong();
+                if (queue.dirtyPos.isEmpty()) {
+                    queue.hasDirty = false;
+                }
             }
             if (!queue.hasTask(pos)) {
                 continue;
@@ -722,15 +726,14 @@ public final class StarLightInterface {
         protected final StarLightInterface manager;
         private final Object dirtyPosLock = new Object();
         private final LongLinkedOpenHashSet dirtyPos = new LongLinkedOpenHashSet();
+        private volatile boolean hasDirty;
 
         public ConcurrentLightQueue(final StarLightInterface manager) {
             this.manager = manager;
         }
 
         public boolean hasDirtyPositions() {
-            synchronized (this.dirtyPosLock) {
-                return !this.dirtyPos.isEmpty();
-            }
+            return this.hasDirty;
         }
 
         public int dirtyPositionCount() {
@@ -746,6 +749,7 @@ public final class StarLightInterface {
         private void markDirty(final long key) {
             synchronized (this.dirtyPosLock) {
                 this.dirtyPos.add(key);
+                this.hasDirty = true;
             }
         }
 
@@ -896,6 +900,9 @@ public final class StarLightInterface {
             synchronized (this.dirtyPosLock) {
                 if (this.getChunkTasksOrNull(key) == null) {
                     this.dirtyPos.remove(key);
+                    if (this.dirtyPos.isEmpty()) {
+                        this.hasDirty = false;
+                    }
                 }
             }
             if (tasks != null) {
@@ -918,6 +925,7 @@ public final class StarLightInterface {
             }
             synchronized (this.dirtyPosLock) {
                 this.dirtyPos.clear();
+                this.hasDirty = false;
             }
             for (final ChunkTasks tasks : drained) {
                 synchronized (tasks) {

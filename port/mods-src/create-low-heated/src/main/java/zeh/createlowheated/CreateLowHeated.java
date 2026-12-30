@@ -26,6 +26,7 @@ import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.transfer.item.ItemResource;
 
 /** Create Low-Heated for 26.4, cut down to its burner. See README.md for what is different from the original. */
 @Mod(CreateLowHeated.MOD_ID)
@@ -93,5 +94,10 @@ public final class CreateLowHeated {
 
     static boolean isFuel(ItemStack stack) {
         return stack.has(DataComponents.COOKING_FUEL) && !stack.is(FUEL_BLACKLIST);
+    }
+
+    static boolean isFuel(ItemResource resource) {
+        return !resource.isEmpty() && resource.getComponents().has(DataComponents.COOKING_FUEL)
+                && !resource.typeHolder().is(FUEL_BLACKLIST);
     }
 }

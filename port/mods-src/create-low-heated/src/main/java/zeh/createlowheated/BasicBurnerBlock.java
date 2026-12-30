@@ -72,7 +72,7 @@ public class BasicBurnerBlock extends BaseEntityBlock implements IWrenchable {
     @Override
     public <T extends BlockEntity> @Nullable BlockEntityTicker<T> getTicker(Level level, BlockState state,
             BlockEntityType<T> type) {
-        return level.isClientSide()
+        return level.isClientSide() || !state.getValue(LIT)
                 ? null
                 : createTickerHelper(type, CreateLowHeated.BASIC_BURNER_ENTITY.get(), BasicBurnerBlockEntity::tick);
     }

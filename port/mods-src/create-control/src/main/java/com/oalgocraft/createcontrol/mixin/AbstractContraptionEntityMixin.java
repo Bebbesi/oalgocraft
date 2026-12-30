@@ -16,11 +16,19 @@ abstract class AbstractContraptionEntityMixin {
 
     @Inject(method = "tick", at = @At("HEAD"))
     private void createControl$begin(CallbackInfo ci) {
+        if (!TickSampler.INSTANCE.isActive()) {
+            this.createControl$start = 0L;
+            return;
+        }
         this.createControl$start = TickSampler.INSTANCE.begin();
     }
 
     @Inject(method = "tick", at = @At("RETURN"))
     private void createControl$end(CallbackInfo ci) {
-        TickSampler.INSTANCE.end(this, this.createControl$start);
+        long start = this.createControl$start;
+        if (start != 0L) {
+            this.createControl$start = 0L;
+            TickSampler.INSTANCE.end(this, start);
+        }
     }
 }
