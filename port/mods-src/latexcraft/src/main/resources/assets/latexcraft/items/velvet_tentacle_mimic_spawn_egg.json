@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/velvet_tentacle_mimic_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -12315070
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -34094
+      }
+    ]
+  }
+}
