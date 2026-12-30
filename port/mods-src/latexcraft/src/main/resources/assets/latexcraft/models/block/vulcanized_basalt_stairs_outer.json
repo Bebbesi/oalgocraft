@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "latexcraft:block/vulcanized_basalt_bricks",
+    "side": "latexcraft:block/vulcanized_basalt_bricks",
+    "top": "latexcraft:block/vulcanized_basalt_bricks"
+  }
+}

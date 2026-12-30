@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/wall_inventory",
+  "textures": {
+    "wall": "latexcraft:block/vulcanized_basalt_bricks"
+  }
+}

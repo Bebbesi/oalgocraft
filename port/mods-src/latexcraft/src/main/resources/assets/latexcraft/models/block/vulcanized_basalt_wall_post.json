@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:block/template_wall_post",
+  "textures": {
+    "wall": "latexcraft:block/vulcanized_basalt_bricks"
+  }
+}
