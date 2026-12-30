@@ -1,45 +1,80 @@
 package com.latexcraft.v2.tank;
 
 import com.latexcraft.fluid.FluidMath;
-import com.latexcraft.v2.LatexV2Contracts;
+import com.latexcraft.fluid.FluidRegistry;
 import com.latexcraft.v2.LatexV2Contracts.TankLiquidType;
+import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.fluid.ModFluidsV2;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderGetter;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.resources.Identifier;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.fluid.FluidResource;
+import net.neoforged.neoforge.transfer.transaction.SnapshotJournal;
+import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 import org.jspecify.annotations.Nullable;
 
 /**
- * Block entity storing glossy liquid latex or liquid goo inside any v2 cylindrical glass tank
- * ({@code latex_tank_small}, {@code latex_tank_medium}, {@code latex_tank_large},
- * {@code latex_tank_giant}).
+ * Block entity storing glossy liquid latex or liquid goo inside any v2 multi-block cylindrical
+ * glass tank ({@code 1x1x2} Small, {@code 2x2x2} Medium, {@code 2x2x3} Large, {@code 3x3x4} Giant).
  *
- * <p>Exposes a clean public drain/query API ({@link #drainLiquid(int)}, {@link #getLiquidType()},
- * {@link #getFillAmount()}, {@link #findNearbyFilledTank(Level, BlockPos, int)}) for
- * {@code latex_shower} and other v2 machinery. When stacked vertically into a multi-block column,
- * all operations transparently delegate to the bottom-most controller block in the column.
+ * <p>Every block in an assembled {@code W x H x W} multiblock stores its exact controller offset
+ * ({@code masterOffsetX/Y/Z}) and local grid coordinate ({@code localX/Y/Z}). All bucket, pipe
+ * ({@link ResourceHandler}{@code <FluidResource>}), redstone comparator, shower drain, and splash
+ * operations on ANY block of the tank transparently delegate in O(1) to the {@code (0,0,0)}
+ * controller block entity.
  */
 public class LatexTankBlockEntity extends BlockEntity {
     private static final String KEY_LIQUID_TYPE = "LiquidType";
     private static final String KEY_FILL_AMOUNT = "FillAmountMb";
-    private static final int MAX_STACK_SEARCH = 8;
+    private static final String KEY_ASSEMBLED = "Assembled";
+    private static final String KEY_MASTER_DX = "MasterOffsetX";
+    private static final String KEY_MASTER_DY = "MasterOffsetY";
+    private static final String KEY_MASTER_DZ = "MasterOffsetZ";
+    private static final String KEY_LOCAL_X = "LocalX";
+    private static final String KEY_LOCAL_Y = "LocalY";
+    private static final String KEY_LOCAL_Z = "LocalZ";
+
+    private static final int MAX_LEGACY_STACK_SEARCH = 8;
+
+    private static final Identifier BLACK_FLUID_ID = ModIdsV2.id(ModIdsV2.BLACK_LIQUID_LATEX);
+    private static final Identifier BLACK_FLOWING_ID = ModIdsV2.id(ModIdsV2.BLACK_LIQUID_LATEX_FLOWING);
+    private static final Identifier WHITE_FLUID_ID = ModIdsV2.id(ModIdsV2.WHITE_LIQUID_LATEX);
+    private static final Identifier WHITE_FLOWING_ID = ModIdsV2.id(ModIdsV2.WHITE_LIQUID_LATEX_FLOWING);
+    private static final Identifier GOO_FLUID_ID = ModIdsV2.id(ModIdsV2.LIQUID_GOO);
+    private static final Identifier GOO_FLOWING_ID = ModIdsV2.id(ModIdsV2.LIQUID_GOO_FLOWING);
 
     private TankLiquidType liquidType = TankLiquidType.EMPTY;
     private int fillAmountMb = 0;
+
+    private boolean assembled = false;
+    private int masterOffsetX = 0;
+    private int masterOffsetY = 0;
+    private int masterOffsetZ = 0;
+    private int localX = 0;
+    private int localY = 0;
+    private int localZ = 0;
+
     private long lastSplashGameTime = Long.MIN_VALUE;
     private int lastComparatorSignal = -1;
     private int lastSyncedAmount = -1;
     private TankLiquidType lastSyncedLiquid = TankLiquidType.EMPTY;
     private long lastSyncGameTime = Long.MIN_VALUE;
+
+    private final TankFluidHandler fluidHandler = new TankFluidHandler();
 
     public LatexTankBlockEntity(BlockPos pos, BlockState state) {
         super(ModTanksV2.LATEX_TANK_BE.get(), pos, state);
@@ -55,12 +90,58 @@ public class LatexTankBlockEntity extends BlockEntity {
     }
 
     /**
-     * Resolves the master controller block entity for a vertically stacked tank column (the lowest
-     * contiguous same-tier tank block). Returns {@code this} when standalone or when level is null.
+     * Records this block entity's exact multiblock origin offset and local coordinates
+     * ({@code dx in [0..W-1], dy in [0..H-1], dz in [0..W-1]}) during placement.
      */
-    public LatexTankBlockEntity getController() {
+    public void configureMultiblockPart(BlockPos origin, int dx, int dy, int dz) {
+        this.assembled = true;
+        this.masterOffsetX = origin.getX() - worldPosition.getX();
+        this.masterOffsetY = origin.getY() - worldPosition.getY();
+        this.masterOffsetZ = origin.getZ() - worldPosition.getZ();
+        this.localX = dx;
+        this.localY = dy;
+        this.localZ = dz;
+        setChanged();
+        if (level != null && !level.isClientSide()) {
+            BlockState state = getBlockState();
+            level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_ALL);
+        }
+    }
+
+    /** Returns {@code true} if this block entity belongs to an assembled {@code W x H x W} multiblock. */
+    public boolean isAssembled() {
+        return assembled;
+    }
+
+    /** Local X index inside {@code [0..W-1]}. */
+    public int getLocalX() {
+        return localX;
+    }
+
+    /** Local Y index inside {@code [0..H-1]}. */
+    public int getLocalY() {
+        return localY;
+    }
+
+    /** Local Z index inside {@code [0..W-1]}. */
+    public int getLocalZ() {
+        return localZ;
+    }
+
+    /** Returns the world position of the canonical {@code (0,0,0)} multiblock controller. */
+    public BlockPos getMasterPos() {
+        if (assembled) {
+            if (masterOffsetX == 0 && masterOffsetY == 0 && masterOffsetZ == 0) {
+                return worldPosition;
+            }
+            return worldPosition.offset(masterOffsetX, masterOffsetY, masterOffsetZ);
+        }
+        return findLegacyColumnBottomPos();
+    }
+
+    private BlockPos findLegacyColumnBottomPos() {
         if (level == null) {
-            return this;
+            return worldPosition;
         }
         Block expected = getBlockState().getBlock();
         int x = worldPosition.getX();
@@ -68,7 +149,7 @@ public class LatexTankBlockEntity extends BlockEntity {
         int z = worldPosition.getZ();
         int lowestY = y;
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, y, z);
-        for (int i = 0; i < MAX_STACK_SEARCH; i++) {
+        for (int i = 0; i < MAX_LEGACY_STACK_SEARCH; i++) {
             cursor.setY(lowestY - 1);
             if (level.getBlockState(cursor).is(expected)) {
                 lowestY--;
@@ -76,50 +157,82 @@ public class LatexTankBlockEntity extends BlockEntity {
                 break;
             }
         }
-        if (lowestY != y) {
-            cursor.setY(lowestY);
-            if (level.getBlockEntity(cursor) instanceof LatexTankBlockEntity master) {
+        return (lowestY == y) ? worldPosition : new BlockPos(x, lowestY, z);
+    }
+
+    /**
+     * Resolves the master controller block entity for this multiblock tank in O(1) when assembled,
+     * falling back to vertical column search for legacy standalone/structure tanks.
+     */
+    public LatexTankBlockEntity getController() {
+        if (level == null) {
+            return this;
+        }
+        if (assembled) {
+            if (masterOffsetX == 0 && masterOffsetY == 0 && masterOffsetZ == 0) {
+                return this;
+            }
+            BlockPos masterPos = worldPosition.offset(masterOffsetX, masterOffsetY, masterOffsetZ);
+            if (level.getBlockEntity(masterPos) instanceof LatexTankBlockEntity master
+                    && master.getBlockState().is(getBlockState().getBlock())) {
                 return master;
             }
+            return this;
+        }
+        BlockPos bottomPos = findLegacyColumnBottomPos();
+        if (!bottomPos.equals(worldPosition)
+                && level.getBlockEntity(bottomPos) instanceof LatexTankBlockEntity master) {
+            return master;
         }
         return this;
     }
 
-    /** Returns {@code true} if this block entity is the column controller. */
+    /** Returns {@code true} if this block entity is the tank controller. */
     public boolean isController() {
+        if (assembled) {
+            return masterOffsetX == 0 && masterOffsetY == 0 && masterOffsetZ == 0;
+        }
         return getController() == this;
     }
 
-    /** Returns this block entity's own stored liquid type without walking the column. */
+    /**
+     * Exposes the NeoForge 26.4 {@link ResourceHandler}{@code <FluidResource>} for
+     * {@code Capabilities.Fluid.BLOCK}, always delegating to the multiblock controller.
+     */
+    public ResourceHandler<FluidResource> getFluidHandler() {
+        return getController().fluidHandler;
+    }
+
+    /** Returns this block entity's own stored liquid type without walking to controller. */
     public TankLiquidType getDirectLiquidType() {
         return fillAmountMb > 0 ? liquidType : TankLiquidType.EMPTY;
     }
 
-    /** Returns this block entity's own stored liquid volume in mB without walking the column. */
+    /** Returns this block entity's own stored liquid volume in mB without walking to controller. */
     public int getDirectFillAmount() {
         return Math.max(0, fillAmountMb);
     }
 
-    /** Returns the currently stored liquid type (delegating to the column controller). */
+    /** Returns the currently stored liquid type (delegating to the controller). */
     public TankLiquidType getLiquidType() {
         LatexTankBlockEntity ctrl = getController();
         return ctrl.getDirectLiquidType();
     }
 
-    /** Returns the stored liquid volume in millibuckets (delegating to the column controller). */
+    /** Returns the stored liquid volume in millibuckets (delegating to the controller). */
     public int getFillAmount() {
         LatexTankBlockEntity ctrl = getController();
         return ctrl.getDirectFillAmount();
     }
 
-    /** Returns the tank's maximum capacity in millibuckets. */
+    /** Returns the tank's maximum multi-block capacity in millibuckets ({@code 16k/64k/128k/512k}). */
     public int getCapacity() {
-        return getTier().capacityMb();
+        return getTier().multiblockCapacityMb();
     }
 
     /** Returns the normalized fill ratio in {@code [0.0f, 1.0f]}. */
     public float getFillRatio() {
-        return getTier().fillRatio(getFillAmount());
+        return getTier().multiblockFillRatio(getFillAmount());
     }
 
     /** Returns {@code true} when the tank holds no liquid. */
@@ -156,21 +269,21 @@ public class LatexTankBlockEntity extends BlockEntity {
         if (fillAmountMb > 0 && liquidType != TankLiquidType.EMPTY && liquidType != incomingType) {
             return 0;
         }
-        int accepted = getTier().computeInsert(fillAmountMb, amountMb);
+        int accepted = getTier().computeMultiblockInsert(fillAmountMb, amountMb);
         if (accepted <= 0) {
             return 0;
         }
         if (!simulate) {
             liquidType = incomingType;
-            fillAmountMb = getTier().clampAmount(fillAmountMb + accepted);
+            fillAmountMb = getTier().clampMultiblockAmount(fillAmountMb + accepted);
             onContentsChanged();
         }
         return accepted;
     }
 
     /**
-     * Drains up to {@code mB} millibuckets from this tank. Primary API for {@code latex_shower}
-     * and bucket extraction.
+     * Drains up to {@code mB} millibuckets from this tank. Primary API for {@code latex_shower},
+     * pipes, and bucket extraction.
      *
      * @param mB requested volume in millibuckets
      * @return actual millibuckets drained ({@code 0} if empty)
@@ -190,7 +303,7 @@ public class LatexTankBlockEntity extends BlockEntity {
         if (mB <= 0 || fillAmountMb <= 0 || !liquidType.isFilled()) {
             return 0;
         }
-        int drained = getTier().computeDrain(fillAmountMb, mB);
+        int drained = getTier().computeMultiblockDrain(fillAmountMb, mB);
         if (drained <= 0) {
             return 0;
         }
@@ -206,7 +319,7 @@ public class LatexTankBlockEntity extends BlockEntity {
 
     /** Returns redstone comparator output in {@code [0..15]}. */
     public int getComparatorSignal() {
-        return getTier().computeComparatorSignal(getFillAmount());
+        return getTier().computeMultiblockComparatorSignal(getFillAmount());
     }
 
     /**
@@ -230,14 +343,12 @@ public class LatexTankBlockEntity extends BlockEntity {
         if (level == null || origin == null || radius < 1) {
             return null;
         }
-        // Fast path: direct 6-way neighbors
         for (Direction dir : Direction.values()) {
             BlockPos neighbor = origin.relative(dir);
             if (level.getBlockEntity(neighbor) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
                 return tank.getController();
             }
         }
-        // Search cube within radius, picking closest filled tank
         int r = Math.min(radius, 8);
         LatexTankBlockEntity best = null;
         double bestDistSq = Double.MAX_VALUE;
@@ -256,10 +367,18 @@ public class LatexTankBlockEntity extends BlockEntity {
         return best;
     }
 
+    @Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        super.preRemoveSideEffects(pos, state);
+        if (level != null && !level.isClientSide() && assembled) {
+            LatexTankBlock.dismantleMultiblockFromPart(level, pos, getMasterPos(), getTier(), state.getBlock());
+        }
+    }
+
     /**
-     * Synchronizes blockstate {@code liquid} property across the vertical tank column (only when
-     * the property actually changes) and throttles controller BE NBT client sync packets to match
-     * {@link FluidMath#shouldSyncVat}, avoiding per-mB packet storms across stacked columns.
+     * Synchronizes blockstate {@code liquid} property across all blocks of the {@code W x H x W}
+     * multiblock (only when the property actually changes) and throttles controller BE NBT client
+     * sync packets to match {@link FluidMath#shouldSyncVat}.
      */
     private void onContentsChanged() {
         setChanged();
@@ -274,21 +393,50 @@ public class LatexTankBlockEntity extends BlockEntity {
         BlockState controllerNewState = controllerOldState;
         boolean liquidPropChanged = false;
 
-        BlockPos.MutableBlockPos cursor = worldPosition.mutable();
-        for (int i = 0; i < MAX_STACK_SEARCH; i++) {
-            BlockState curState = (i == 0) ? controllerOldState : level.getBlockState(cursor);
-            if (!curState.is(expected)) {
-                break;
-            }
-            if (curState.hasProperty(LatexTankBlock.LIQUID) && curState.getValue(LatexTankBlock.LIQUID) != prop) {
-                BlockState nextState = curState.setValue(LatexTankBlock.LIQUID, prop);
-                level.setBlock(cursor, nextState, Block.UPDATE_ALL);
-                liquidPropChanged = true;
-                if (i == 0) {
-                    controllerNewState = nextState;
+        if (assembled) {
+            LatexTankTier tier = getTier();
+            int w = tier.widthBlocks();
+            int h = tier.heightBlocks();
+            BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+            for (int dy = 0; dy < h; dy++) {
+                for (int dx = 0; dx < w; dx++) {
+                    for (int dz = 0; dz < w; dz++) {
+                        cursor.set(worldPosition.getX() + dx, worldPosition.getY() + dy, worldPosition.getZ() + dz);
+                        BlockState curState = (dx == 0 && dy == 0 && dz == 0)
+                                ? controllerOldState
+                                : level.getBlockState(cursor);
+                        if (!curState.is(expected)) {
+                            continue;
+                        }
+                        if (curState.hasProperty(LatexTankBlock.LIQUID)
+                                && curState.getValue(LatexTankBlock.LIQUID) != prop) {
+                            BlockState nextState = curState.setValue(LatexTankBlock.LIQUID, prop);
+                            level.setBlock(cursor, nextState, Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE);
+                            liquidPropChanged = true;
+                            if (dx == 0 && dy == 0 && dz == 0) {
+                                controllerNewState = nextState;
+                            }
+                        }
+                    }
                 }
             }
-            cursor.move(Direction.UP);
+        } else {
+            BlockPos.MutableBlockPos cursor = worldPosition.mutable();
+            for (int i = 0; i < MAX_LEGACY_STACK_SEARCH; i++) {
+                BlockState curState = (i == 0) ? controllerOldState : level.getBlockState(cursor);
+                if (!curState.is(expected)) {
+                    break;
+                }
+                if (curState.hasProperty(LatexTankBlock.LIQUID) && curState.getValue(LatexTankBlock.LIQUID) != prop) {
+                    BlockState nextState = curState.setValue(LatexTankBlock.LIQUID, prop);
+                    level.setBlock(cursor, nextState, Block.UPDATE_ALL);
+                    liquidPropChanged = true;
+                    if (i == 0) {
+                        controllerNewState = nextState;
+                    }
+                }
+                cursor.move(Direction.UP);
+            }
         }
 
         long gameTime = level.getGameTime();
@@ -301,10 +449,21 @@ public class LatexTankBlockEntity extends BlockEntity {
             level.sendBlockUpdated(worldPosition, controllerOldState, controllerNewState, Block.UPDATE_ALL);
         }
 
-        int nextComparator = getTier().computeComparatorSignal(Math.max(0, fillAmountMb));
+        int nextComparator = getTier().computeMultiblockComparatorSignal(Math.max(0, fillAmountMb));
         if (nextComparator != lastComparatorSignal) {
             lastComparatorSignal = nextComparator;
-            level.updateNeighbourForOutputSignal(worldPosition, expected);
+            if (assembled) {
+                int w = getTier().widthBlocks();
+                BlockPos.MutableBlockPos baseCursor = new BlockPos.MutableBlockPos();
+                for (int dx = 0; dx < w; dx++) {
+                    for (int dz = 0; dz < w; dz++) {
+                        baseCursor.set(worldPosition.getX() + dx, worldPosition.getY(), worldPosition.getZ() + dz);
+                        level.updateNeighbourForOutputSignal(baseCursor, expected);
+                    }
+                }
+            } else {
+                level.updateNeighbourForOutputSignal(worldPosition, expected);
+            }
         }
     }
 
@@ -313,6 +472,15 @@ public class LatexTankBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.putString(KEY_LIQUID_TYPE, liquidType.serializedName());
         output.putInt(KEY_FILL_AMOUNT, fillAmountMb);
+        output.putBoolean(KEY_ASSEMBLED, assembled);
+        if (assembled) {
+            output.putInt(KEY_MASTER_DX, masterOffsetX);
+            output.putInt(KEY_MASTER_DY, masterOffsetY);
+            output.putInt(KEY_MASTER_DZ, masterOffsetZ);
+            output.putInt(KEY_LOCAL_X, localX);
+            output.putInt(KEY_LOCAL_Y, localY);
+            output.putInt(KEY_LOCAL_Z, localZ);
+        }
     }
 
     @Override
@@ -321,7 +489,7 @@ public class LatexTankBlockEntity extends BlockEntity {
         String rawType = input.getStringOr(KEY_LIQUID_TYPE, TankLiquidType.EMPTY.serializedName());
         int rawAmount = input.getIntOr(KEY_FILL_AMOUNT, 0);
         TankLiquidType parsed = TankLiquidType.fromName(rawType);
-        int clamped = getTier().clampAmount(rawAmount);
+        int clamped = getTier().clampMultiblockAmount(rawAmount);
         if (clamped <= 0 || !parsed.isFilled()) {
             this.liquidType = TankLiquidType.EMPTY;
             this.fillAmountMb = 0;
@@ -329,7 +497,25 @@ public class LatexTankBlockEntity extends BlockEntity {
             this.liquidType = parsed;
             this.fillAmountMb = clamped;
         }
-        this.lastComparatorSignal = getTier().computeComparatorSignal(this.fillAmountMb);
+
+        this.assembled = input.getBooleanOr(KEY_ASSEMBLED, false);
+        if (this.assembled) {
+            this.masterOffsetX = input.getIntOr(KEY_MASTER_DX, 0);
+            this.masterOffsetY = input.getIntOr(KEY_MASTER_DY, 0);
+            this.masterOffsetZ = input.getIntOr(KEY_MASTER_DZ, 0);
+            this.localX = input.getIntOr(KEY_LOCAL_X, 0);
+            this.localY = input.getIntOr(KEY_LOCAL_Y, 0);
+            this.localZ = input.getIntOr(KEY_LOCAL_Z, 0);
+        } else {
+            this.masterOffsetX = 0;
+            this.masterOffsetY = 0;
+            this.masterOffsetZ = 0;
+            this.localX = 0;
+            this.localY = 0;
+            this.localZ = 0;
+        }
+
+        this.lastComparatorSignal = getTier().computeMultiblockComparatorSignal(this.fillAmountMb);
         this.lastSyncedAmount = this.fillAmountMb;
         this.lastSyncedLiquid = this.liquidType;
         this.lastSyncGameTime = Long.MIN_VALUE;
@@ -343,5 +529,145 @@ public class LatexTankBlockEntity extends BlockEntity {
     @Override
     public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
         return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    // -------------------------------------------------------------------------
+    // NeoForge 26.4 Transactional Fluid ResourceHandler Adapter (Pipes & Automation)
+    // -------------------------------------------------------------------------
+
+    private static TankLiquidType resolveFluidToTankLiquid(FluidResource resource) {
+        if (resource == null || resource.isEmpty()) {
+            return TankLiquidType.EMPTY;
+        }
+        Fluid fluid = resource.getFluid();
+        Identifier id = BuiltInRegistries.FLUID.getKey(fluid);
+        if (BLACK_FLUID_ID.equals(id) || BLACK_FLOWING_ID.equals(id)) {
+            return TankLiquidType.BLACK_LATEX;
+        }
+        if (WHITE_FLUID_ID.equals(id) || WHITE_FLOWING_ID.equals(id)) {
+            return TankLiquidType.WHITE_LATEX;
+        }
+        if (GOO_FLUID_ID.equals(id) || GOO_FLOWING_ID.equals(id)) {
+            return TankLiquidType.GOO;
+        }
+        if (FluidRegistry.isLatexFluid(fluid)) {
+            return TankLiquidType.BLACK_LATEX;
+        }
+        return TankLiquidType.EMPTY;
+    }
+
+    private static FluidResource resolveTankLiquidToFluid(TankLiquidType type) {
+        if (type == null || !type.isFilled()) {
+            return FluidResource.EMPTY;
+        }
+        return switch (type) {
+            case BLACK_LATEX -> ModFluidsV2.BLACK_LIQUID_LATEX.isBound()
+                    ? FluidResource.of(ModFluidsV2.BLACK_LIQUID_LATEX.get())
+                    : FluidRegistry.getLiquidLatexResource();
+            case WHITE_LATEX -> ModFluidsV2.WHITE_LIQUID_LATEX.isBound()
+                    ? FluidResource.of(ModFluidsV2.WHITE_LIQUID_LATEX.get())
+                    : FluidResource.EMPTY;
+            case GOO -> ModFluidsV2.LIQUID_GOO.isBound()
+                    ? FluidResource.of(ModFluidsV2.LIQUID_GOO.get())
+                    : FluidResource.EMPTY;
+            case EMPTY -> FluidResource.EMPTY;
+        };
+    }
+
+    private record FluidSnapshot(TankLiquidType type, int amountMb) {}
+
+    private final class TankFluidHandler extends SnapshotJournal<FluidSnapshot>
+            implements ResourceHandler<FluidResource> {
+
+        @Override
+        protected FluidSnapshot createSnapshot() {
+            return new FluidSnapshot(liquidType, fillAmountMb);
+        }
+
+        @Override
+        protected void revertToSnapshot(FluidSnapshot snapshot) {
+            liquidType = snapshot.type();
+            fillAmountMb = snapshot.amountMb();
+        }
+
+        @Override
+        protected void onRootCommit(FluidSnapshot originalState) {
+            if (originalState.type() != liquidType || originalState.amountMb() != fillAmountMb) {
+                onContentsChanged();
+            }
+        }
+
+        @Override
+        public int size() {
+            return 1;
+        }
+
+        @Override
+        public FluidResource getResource(int index) {
+            if (index != 0 || fillAmountMb <= 0 || !liquidType.isFilled()) {
+                return FluidResource.EMPTY;
+            }
+            return resolveTankLiquidToFluid(liquidType);
+        }
+
+        @Override
+        public long getAmountAsLong(int index) {
+            return index == 0 ? Math.max(0, fillAmountMb) : 0L;
+        }
+
+        @Override
+        public long getCapacityAsLong(int index, FluidResource resource) {
+            return index == 0 ? getCapacity() : 0L;
+        }
+
+        @Override
+        public boolean isValid(int index, FluidResource resource) {
+            return index == 0 && resolveFluidToTankLiquid(resource).isFilled();
+        }
+
+        @Override
+        public int insert(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            if (index != 0 || amount <= 0 || resource == null || resource.isEmpty()) {
+                return 0;
+            }
+            TankLiquidType incoming = resolveFluidToTankLiquid(resource);
+            if (!incoming.isFilled()) {
+                return 0;
+            }
+            if (fillAmountMb > 0 && liquidType.isFilled() && liquidType != incoming) {
+                return 0;
+            }
+            int accepted = getTier().computeMultiblockInsert(fillAmountMb, amount);
+            if (accepted <= 0) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            liquidType = incoming;
+            fillAmountMb = getTier().clampMultiblockAmount(fillAmountMb + accepted);
+            return accepted;
+        }
+
+        @Override
+        public int extract(int index, FluidResource resource, int amount, TransactionContext transaction) {
+            if (index != 0 || amount <= 0 || fillAmountMb <= 0 || !liquidType.isFilled()) {
+                return 0;
+            }
+            if (resource != null && !resource.isEmpty()) {
+                TankLiquidType requested = resolveFluidToTankLiquid(resource);
+                if (requested != liquidType) {
+                    return 0;
+                }
+            }
+            int drained = getTier().computeMultiblockDrain(fillAmountMb, amount);
+            if (drained <= 0) {
+                return 0;
+            }
+            updateSnapshots(transaction);
+            fillAmountMb = Math.max(0, fillAmountMb - drained);
+            if (fillAmountMb == 0) {
+                liquidType = TankLiquidType.EMPTY;
+            }
+            return drained;
+        }
     }
 }
