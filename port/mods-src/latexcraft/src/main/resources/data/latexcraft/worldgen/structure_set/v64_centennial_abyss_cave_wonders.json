@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 947915381,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:cave_subterranean_fungus_village",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_obsidian_catacomb_vault",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyssal_coral_shipwreck_titan",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:wastes_vulcanized_drill_rig",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:citadel_grand_observatory_dome",
+      "weight": 3
+    }
+  ]
+}
