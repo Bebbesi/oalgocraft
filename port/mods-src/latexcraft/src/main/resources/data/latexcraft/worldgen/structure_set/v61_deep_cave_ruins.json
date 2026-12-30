@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 916274591,
+    "separation": 9,
+    "spacing": 20
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:cave_sunken_aqueduct_chamber",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_bioluminescent_arboretum",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_ancient_relic_forge",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_crystalline_catacomb_hall",
+      "weight": 3
+    }
+  ]
+}
