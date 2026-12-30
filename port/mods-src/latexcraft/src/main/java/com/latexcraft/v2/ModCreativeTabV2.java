@@ -29,7 +29,8 @@ public final class ModCreativeTabV2 {
 
     /** Curated row order for all v2 items and placeable blocks. */
     public static final List<String> CURATED_V2_ITEM_ORDER = List.of(
-            // Row 1: Apparatus & Cylindrical Tanks
+            // Row 1: Guidebook, Apparatus & Cylindrical Tanks
+            ModIdsV2.LATEX_CODEX,
             ModIdsV2.LATEX_VACBED,
             ModIdsV2.LATEX_TANK_SMALL,
             ModIdsV2.LATEX_TANK_MEDIUM,

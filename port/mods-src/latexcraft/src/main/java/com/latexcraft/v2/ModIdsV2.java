@@ -86,8 +86,9 @@ public final class ModIdsV2 {
     public static final String LIQUID_GOO_FLOWING = "liquid_goo_flowing";
 
     // -------------------------------------------------------------------------
-    // Standalone Items (12)
+    // Standalone Items (13)
     // -------------------------------------------------------------------------
+    public static final String LATEX_CODEX = "latex_codex";
     public static final String RUBBER_ROPE_LAUNCHER = "rubber_rope_launcher";
     public static final String CHAIN_BOLAS = "chain_bolas";
     public static final String LATEX_TREE_SEEDS = "latex_tree_seeds";
@@ -236,6 +237,7 @@ public final class ModIdsV2 {
     );
 
     public static final List<String> STANDALONE_ITEM_IDS = List.of(
+            LATEX_CODEX,
             RUBBER_ROPE_LAUNCHER,
             CHAIN_BOLAS,
             LATEX_TREE_SEEDS,
