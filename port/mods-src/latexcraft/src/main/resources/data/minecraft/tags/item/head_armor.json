@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:sovereign_abyssal_helmet"
+    "latexcraft:sovereign_abyssal_helmet",
+    "latexcraft:rubber_steel_helmet",
+    "latexcraft:gas_mask",
+    "latexcraft:tactical_gas_mask"
   ]
 }
