@@ -291,4 +291,53 @@ class ParallelSpawnPipelineTest {
         assertFalse(ranParallel);
         assertEquals(tinyBatch, serial);
     }
+
+    @Test
+    void executeIndexedPreservesOrderIsolatesErrorsAndBypassesBelowThreshold() {
+        int n = 48;
+        int[] values = new int[n];
+        Throwable[] errs = new Throwable[n];
+        Thread serverThread = Thread.currentThread();
+        List<Integer> committed = new ArrayList<>(n);
+
+        boolean ran = this.pipeline.executeIndexed(
+                n,
+                16,
+                true,
+                idx -> {
+                    try {
+                        if (idx == 5 || idx == 31) {
+                            throw new IllegalStateException("idx=" + idx);
+                        }
+                        values[idx] = idx * 3;
+                    } catch (Throwable t) {
+                        errs[idx] = t;
+                    }
+                },
+                idx -> {
+                    assertSame(serverThread, Thread.currentThread());
+                    if (errs[idx] == null) {
+                        assertEquals(idx * 3, values[idx]);
+                    }
+                    committed.add(idx);
+                },
+                this.metrics);
+        assertTrue(ran);
+        assertEquals(n, committed.size());
+        for (int i = 0; i < n; i++) {
+            assertEquals(i, committed.get(i));
+        }
+        assertInstanceOf(IllegalStateException.class, errs[5]);
+        assertInstanceOf(IllegalStateException.class, errs[31]);
+
+        List<Integer> bypassed = new ArrayList<>();
+        assertFalse(this.pipeline.executeIndexed(
+                8,
+                16,
+                true,
+                idx -> values[idx] = idx + 1,
+                idx -> bypassed.add(values[idx]),
+                this.metrics));
+        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7, 8), bypassed);
+    }
 }

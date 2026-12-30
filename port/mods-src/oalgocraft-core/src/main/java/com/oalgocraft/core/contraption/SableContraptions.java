@@ -92,17 +92,25 @@ final class SableContraptions {
         if (OBSERVED.add(container)) {
             container.addObserver(new Observer(level));
         }
-        for (List<ServerSubLevel> chain : chains(container)) {
-            sampleChain(level, chain);
-            hintIfLost(level, chain);
+        if (!container.getAllSubLevels().isEmpty()) {
+            List<List<ServerSubLevel>> chains = chains(container);
+            for (int i = 0, n = chains.size(); i < n; i++) {
+                List<ServerSubLevel> chain = chains.get(i);
+                RestPoint firstRest = sampleChain(level, chain);
+                hintIfLost(level, chain, firstRest);
+            }
         }
         finishPending(level, container);
     }
 
     private static List<List<ServerSubLevel>> chains(ServerSubLevelContainer container) {
+        var all = container.getAllSubLevels();
+        if (all.isEmpty()) {
+            return List.of();
+        }
         List<List<ServerSubLevel>> chains = new ArrayList<>();
         Set<SubLevel> seen = new HashSet<>();
-        for (ServerSubLevel subLevel : List.copyOf(container.getAllSubLevels())) {
+        for (ServerSubLevel subLevel : List.copyOf(all)) {
             if (!subLevel.isRemoved() && !seen.contains(subLevel)) {
                 List<ServerSubLevel> chain = chainOf(subLevel);
                 seen.addAll(chain);
@@ -123,23 +131,42 @@ final class SableContraptions {
         return chain;
     }
 
-    private static void sampleChain(ServerLevel level, List<ServerSubLevel> chain) {
+    private static RestPoint sampleChain(ServerLevel level, List<ServerSubLevel> chain) {
+        int n = chain.size();
         boolean still = true;
         boolean flungNow = false;
-        for (ServerSubLevel subLevel : chain) {
+        boolean flung = false;
+        long gameTime = level.getGameTime();
+        String dimension = null;
+        RestPoint[] rests = new RestPoint[n];
+        for (int i = 0; i < n; i++) {
+            ServerSubLevel subLevel = chain.get(i);
             Vector3d position = new Vector3d(subLevel.logicalPose().position());
             Quaterniond turn = new Quaterniond(subLevel.logicalPose().orientation());
             Sample last = SAMPLES.get(subLevel.getUniqueId());
             int count = 0;
-            recordFirst(level, subLevel);
-            if (last == null && restOf(subLevel) != null
+            RestPoint rest = restOf(subLevel);
+            if (rest == null && !isOutOfWorld(level, subLevel)) {
+                if (dimension == null) {
+                    dimension = dimensionOf(level);
+                }
+                rest = RestPoint.at(subLevel.logicalPose().position(), subLevel.logicalPose().orientation(),
+                        dimension, gameTime);
+                save(subLevel, rest);
+            }
+            if (last == null && rest != null
                     && LostContraptions.get(level).contains(subLevel.getUniqueId())) {
                 // Sable saved it before the flag was set, so set it again now that it is loaded.
                 LostContraptions.get(level).remove(subLevel.getUniqueId());
-                save(subLevel, restOf(subLevel).withFlung(true));
+                rest = rest.withFlung(true);
+                save(subLevel, rest);
             }
-            RestPoint start = last == null ? restOf(subLevel) : null;
-            if (start != null && level.getGameTime() - start.stamp() <= ContraptionRecovery.SAMPLE_TICKS) {
+            rests[i] = rest;
+            if (rest != null && rest.flung()) {
+                flung = true;
+            }
+            RestPoint start = last == null ? rest : null;
+            if (start != null && gameTime - start.stamp() <= ContraptionRecovery.SAMPLE_TICKS) {
                 flungNow |= start.position().distance(position) > ContraptionRules.FLUNG_SPEED;
             }
             if (last != null) {
@@ -151,81 +178,127 @@ final class SableContraptions {
             SAMPLES.put(subLevel.getUniqueId(), new Sample(position, turn, count));
             still &= count >= ContraptionRules.STILL_SAMPLES;
         }
-        boolean flung = chain.stream().map(SableContraptions::restOf).anyMatch(rest -> rest != null && rest.flung());
         if (flungNow) {
             if (!flung) {
                 UUID first = chain.getFirst().getUniqueId();
                 LAST_HINT.keySet().removeIf(hint -> hint.contraption().equals(first));
             }
-            chain.forEach(SableContraptions::markFlung);
-            return;
+            long nowMs = System.currentTimeMillis();
+            for (int i = 0; i < n; i++) {
+                rests[i] = markFlung(chain.get(i), rests[i], nowMs);
+            }
+            return rests[0];
         }
         // A contraption that was thrown away keeps its old place until a player reaches the new one. Whoever was
         // aboard is already there, so they get some time to choose.
         if (still && !isOutOfWorld(level, chain)
                 && (!flung || (!inGrace(chain) && hasPlayerNear(level, chain.getFirst())))) {
-            recordRest(level, chain);
+            if (dimension == null) {
+                dimension = dimensionOf(level);
+            }
+            recordRest(level, chain, rests, dimension, gameTime);
         }
+        return rests[0];
     }
 
     private static void recordFirst(ServerLevel level, ServerSubLevel subLevel) {
-        if (restOf(subLevel) == null && !isOutOfWorld(level, List.of(subLevel))) {
+        if (restOf(subLevel) == null && !isOutOfWorld(level, subLevel)) {
             save(subLevel, RestPoint.at(subLevel.logicalPose().position(), subLevel.logicalPose().orientation(),
                     dimensionOf(level), level.getGameTime()));
         }
     }
 
     private static void markFlung(ServerSubLevel subLevel) {
-        RestPoint rest = restOf(subLevel);
+        markFlung(subLevel, restOf(subLevel), System.currentTimeMillis());
+    }
+
+    private static RestPoint markFlung(ServerSubLevel subLevel, RestPoint rest, long nowMs) {
         if (rest != null) {
-            FLUNG_AT.put(subLevel.getUniqueId(), System.currentTimeMillis());
+            FLUNG_AT.put(subLevel.getUniqueId(), nowMs);
             if (!rest.flung()) {
-                save(subLevel, rest.withFlung(true));
+                RestPoint updated = rest.withFlung(true);
+                save(subLevel, updated);
+                return updated;
             }
         }
+        return rest;
     }
 
     private static boolean inGrace(List<ServerSubLevel> chain) {
         long now = System.currentTimeMillis();
-        return chain.stream().anyMatch(subLevel -> ContraptionRules.secondsLeft(
-                FLUNG_AT.get(subLevel.getUniqueId()), now, ContraptionRules.FLUNG_GRACE_MS) > 0);
+        for (int i = 0, n = chain.size(); i < n; i++) {
+            if (ContraptionRules.secondsLeft(
+                    FLUNG_AT.get(chain.get(i).getUniqueId()), now, ContraptionRules.FLUNG_GRACE_MS) > 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
-    private static void recordRest(ServerLevel level, List<ServerSubLevel> chain) {
-        String dimension = dimensionOf(level);
+    private static void recordRest(ServerLevel level, List<ServerSubLevel> chain, RestPoint[] rests,
+            String dimension, long gameTime) {
+        int n = chain.size();
         boolean changed = false;
-        Set<Long> stamps = new HashSet<>();
-        for (ServerSubLevel subLevel : chain) {
-            RestPoint rest = restOf(subLevel);
+        long firstStamp = 0L;
+        boolean hasStamp = false;
+        boolean mixedStamps = false;
+        for (int i = 0; i < n; i++) {
+            ServerSubLevel subLevel = chain.get(i);
+            RestPoint rest = rests[i];
             changed |= rest == null || rest.flung() || !rest.dimension().equals(dimension)
                     || !ContraptionRules.isStill(rest.position(), rest.turn(),
                             subLevel.logicalPose().position(), subLevel.logicalPose().orientation());
-            stamps.add(rest == null ? -1L : rest.stamp());
+            long stamp = rest == null ? -1L : rest.stamp();
+            if (!hasStamp) {
+                firstStamp = stamp;
+                hasStamp = true;
+            } else if (stamp != firstStamp) {
+                mixedStamps = true;
+            }
         }
-        if (changed || stamps.size() > 1) {
-            for (ServerSubLevel subLevel : chain) {
-                save(subLevel, RestPoint.at(subLevel.logicalPose().position(), subLevel.logicalPose().orientation(),
-                        dimension, level.getGameTime()));
+        if (changed || mixedStamps) {
+            for (int i = 0; i < n; i++) {
+                ServerSubLevel subLevel = chain.get(i);
+                RestPoint updated = RestPoint.at(
+                        subLevel.logicalPose().position(), subLevel.logicalPose().orientation(), dimension, gameTime);
+                save(subLevel, updated);
+                rests[i] = updated;
             }
         }
     }
 
     /** Tells the players aboard, and those at the place it left from, that a lost contraption can be recovered. */
-    private static void hintIfLost(ServerLevel level, List<ServerSubLevel> chain) {
-        RestPoint rest = restOf(chain.getFirst());
+    private static void hintIfLost(ServerLevel level, List<ServerSubLevel> chain, RestPoint rest) {
+        if (level.players().isEmpty()) {
+            return;
+        }
         if (isOutOfWorld(level, chain) || (rest != null && rest.flung())) {
             hint(level, chain.getFirst().getUniqueId(), rest, playersAboard(level, chain));
         }
     }
 
     private static void hint(ServerLevel level, UUID contraption, RestPoint rest, List<ServerPlayer> aboard) {
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) {
+            return;
+        }
         long now = System.currentTimeMillis();
-        for (ServerPlayer player : level.players()) {
-            boolean atPlace = rest != null && rest.dimension().equals(dimensionOf(level)) && ContraptionRules.isInRange(
+        String dimension = rest != null ? dimensionOf(level) : null;
+        boolean restInDim = rest != null && rest.dimension().equals(dimension);
+        boolean hasPending = !PENDING.isEmpty();
+        for (int i = 0, pn = players.size(); i < pn; i++) {
+            ServerPlayer player = players.get(i);
+            boolean atPlace = restInDim && ContraptionRules.isInRange(
                     player.getX(), player.getY(), player.getZ(), rest.position(), false);
-            Hint key = new Hint(player.getUUID(), contraption);
-            boolean searching = PENDING.stream().anyMatch(pending -> pending.player().equals(player.getUUID()));
-            if ((atPlace || aboard.contains(player)) && !searching && ContraptionRules.secondsLeft(
+            if (!atPlace && (aboard.isEmpty() || !aboard.contains(player))) {
+                continue;
+            }
+            UUID playerId = player.getUUID();
+            if (hasPending && isPendingForPlayer(playerId)) {
+                continue;
+            }
+            Hint key = new Hint(playerId, contraption);
+            if (ContraptionRules.secondsLeft(
                     LAST_HINT.get(key), now, ContraptionRules.HINT_INTERVAL_MS) == 0) {
                 LAST_HINT.put(key, now);
                 player.sendOverlayMessage(Component.translatable("message.oalgocraft.unstuck.hint_screen")
@@ -239,6 +312,15 @@ final class SableContraptions {
                                 .withClickEvent(new ClickEvent.RunCommand("/" + ContraptionRecovery.COMMAND)))));
             }
         }
+    }
+
+    private static boolean isPendingForPlayer(UUID playerId) {
+        for (int i = 0, n = PENDING.size(); i < n; i++) {
+            if (PENDING.get(i).player().equals(playerId)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static final class Observer implements SubLevelObserver {
@@ -385,28 +467,44 @@ final class SableContraptions {
         }
 
         // Seated players move with their seat; the ones standing on it have to be taken along.
-        List<ServerPlayer> standing = playersAboard(level, chain).stream().filter(p -> !p.isPassenger()).toList();
+        List<ServerPlayer> aboard = playersAboard(level, chain);
+        List<ServerPlayer> standing = null;
+        for (int i = 0, an = aboard.size(); i < an; i++) {
+            ServerPlayer p = aboard.get(i);
+            if (!p.isPassenger()) {
+                if (standing == null) {
+                    standing = new ArrayList<>(an);
+                }
+                standing.add(p);
+            }
+        }
         PhysicsPipeline pipeline = container.physicsSystem().getPipeline();
         long stamp = level.getGameTime();
+        String dimension = dimensionOf(level);
         for (int i = 0; i < chain.size(); i++) {
             ServerSubLevel subLevel = chain.get(i);
             Placement place = places.get(i);
             pipeline.resetVelocity(subLevel);
             pipeline.teleport(subLevel, place.position(), place.turn());
             pipeline.wakeUp(subLevel);
-            save(subLevel, RestPoint.at(place.position(), place.turn(), dimensionOf(level), stamp));
+            save(subLevel, RestPoint.at(place.position(), place.turn(), dimension, stamp));
             SAMPLES.remove(subLevel.getUniqueId());
             FLUNG_AT.remove(subLevel.getUniqueId());
             CONTRAPTION_USE.put(subLevel.getUniqueId(), now);
             LostContraptions.get(level).remove(subLevel.getUniqueId());
         }
-        AABB box = boxOf(chain, places);
-        for (ServerPlayer passenger : standing) {
-            passenger.teleportTo(rootPlace.position().x, box.maxY + 0.5, rootPlace.position().z);
-            passenger.setDeltaMovement(Vec3.ZERO);
+        if (standing != null) {
+            AABB box = boxOf(chain, places);
+            for (int i = 0, sn = standing.size(); i < sn; i++) {
+                ServerPlayer passenger = standing.get(i);
+                passenger.teleportTo(rootPlace.position().x, box.maxY + 0.5, rootPlace.position().z);
+                passenger.setDeltaMovement(Vec3.ZERO);
+                passenger.resetFallDistance();
+            }
         }
-        playersAboard(level, chain).forEach(ServerPlayer::resetFallDistance);
-        standing.forEach(ServerPlayer::resetFallDistance);
+        for (int i = 0, an = aboard.size(); i < an; i++) {
+            aboard.get(i).resetFallDistance();
+        }
         PLAYER_USE.put(player.getUUID(), now);
         BlockPos target = BlockPos.containing(
                 rootPlace.position().x, rootPlace.position().y, rootPlace.position().z);
@@ -420,11 +518,24 @@ final class SableContraptions {
     private static List<Placement> places(ServerLevel level, Candidate candidate) {
         List<ServerSubLevel> chain = candidate.chain();
         RestPoint rest = candidate.rest();
-        boolean together = rest != null && chain.stream().map(SableContraptions::restOf)
-                .allMatch(other -> other != null && other.stamp() == rest.stamp());
-        List<Placement> from = new ArrayList<>();
-        for (ServerSubLevel subLevel : chain) {
-            RestPoint own = together ? restOf(subLevel) : null;
+        int n = chain.size();
+        RestPoint[] chainRests = new RestPoint[n];
+        boolean together = rest != null;
+        if (together) {
+            long stamp = rest.stamp();
+            for (int i = 0; i < n; i++) {
+                RestPoint other = restOf(chain.get(i));
+                chainRests[i] = other;
+                if (other == null || other.stamp() != stamp) {
+                    together = false;
+                    break;
+                }
+            }
+        }
+        List<Placement> from = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            ServerSubLevel subLevel = chain.get(i);
+            RestPoint own = together ? chainRests[i] : null;
             from.add(own != null
                     ? new Placement(own.position(), own.turn())
                     : new Placement(new Vector3d(subLevel.logicalPose().position()),
@@ -554,22 +665,31 @@ final class SableContraptions {
     }
 
     private static AABB boxOf(List<ServerSubLevel> chain, List<Placement> places) {
-        AABB box = null;
-        for (int i = 0; i < chain.size(); i++) {
-            BoundingBox3ic blocks = chain.get(i).getPlot().getBoundingBox();
-            Vector3dc pivot = chain.get(i).logicalPose().rotationPoint();
+        double minX = Double.POSITIVE_INFINITY, minY = Double.POSITIVE_INFINITY, minZ = Double.POSITIVE_INFINITY;
+        double maxX = Double.NEGATIVE_INFINITY, maxY = Double.NEGATIVE_INFINITY, maxZ = Double.NEGATIVE_INFINITY;
+        Vector3d point = new Vector3d();
+        for (int i = 0, n = chain.size(); i < n; i++) {
+            ServerSubLevel subLevel = chain.get(i);
+            BoundingBox3ic blocks = subLevel.getPlot().getBoundingBox();
+            Vector3dc pivot = subLevel.logicalPose().rotationPoint();
             Placement place = places.get(i);
+            Quaterniond turn = place.turn();
+            Vector3d pos = place.position();
             for (int corner = 0; corner < 8; corner++) {
-                Vector3d point = new Vector3d(
+                point.set(
                         (corner & 1) == 0 ? blocks.minX() : blocks.maxX() + 1,
                         (corner & 2) == 0 ? blocks.minY() : blocks.maxY() + 1,
                         (corner & 4) == 0 ? blocks.minZ() : blocks.maxZ() + 1).sub(pivot);
-                place.turn().transform(point).add(place.position());
-                AABB dot = new AABB(point.x, point.y, point.z, point.x, point.y, point.z);
-                box = box == null ? dot : box.minmax(dot);
+                turn.transform(point).add(pos);
+                if (point.x < minX) minX = point.x;
+                if (point.y < minY) minY = point.y;
+                if (point.z < minZ) minZ = point.z;
+                if (point.x > maxX) maxX = point.x;
+                if (point.y > maxY) maxY = point.y;
+                if (point.z > maxZ) maxZ = point.z;
             }
         }
-        return box;
+        return new AABB(minX, minY, minZ, maxX, maxY, maxZ);
     }
 
     // ---- contraptions outside the loaded chunks ----
@@ -587,6 +707,9 @@ final class SableContraptions {
     }
 
     private static void finishPending(ServerLevel level, ServerSubLevelContainer container) {
+        if (PENDING.isEmpty()) {
+            return;
+        }
         for (Pending pending : List.copyOf(PENDING)) {
             ServerPlayer player = level.getServer().getPlayerList().getPlayer(pending.player());
             if (player == null) {
@@ -622,21 +745,51 @@ final class SableContraptions {
         return level.dimension().identifier().toString();
     }
 
+    private static boolean isOutOfWorld(ServerLevel level, ServerSubLevel subLevel) {
+        return ContraptionRules.isOutOfWorld(
+                subLevel.logicalPose().position().y, level.getMinY(), level.getMaxY());
+    }
+
     private static boolean isOutOfWorld(ServerLevel level, List<ServerSubLevel> chain) {
-        return chain.stream().anyMatch(subLevel -> ContraptionRules.isOutOfWorld(
-                subLevel.logicalPose().position().y, level.getMinY(), level.getMaxY()));
+        int minY = level.getMinY();
+        int maxY = level.getMaxY();
+        for (int i = 0, n = chain.size(); i < n; i++) {
+            if (ContraptionRules.isOutOfWorld(chain.get(i).logicalPose().position().y, minY, maxY)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean hasPlayerNear(ServerLevel level, ServerSubLevel subLevel) {
-        return level.players().stream().anyMatch(player -> !player.isSpectator()
-                && distanceTo(player, subLevel.boundingBox()) <= ContraptionRules.PLAYER_RANGE);
+        List<ServerPlayer> players = level.players();
+        BoundingBox3dc box = subLevel.boundingBox();
+        for (int i = 0, n = players.size(); i < n; i++) {
+            ServerPlayer player = players.get(i);
+            if (!player.isSpectator() && distanceTo(player, box) <= ContraptionRules.PLAYER_RANGE) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static List<ServerPlayer> playersAboard(ServerLevel level, List<ServerSubLevel> chain) {
-        return level.players().stream().filter(player -> {
+        List<ServerPlayer> players = level.players();
+        if (players.isEmpty()) {
+            return List.of();
+        }
+        List<ServerPlayer> aboardPlayers = null;
+        for (int i = 0, n = players.size(); i < n; i++) {
+            ServerPlayer player = players.get(i);
             SubLevel aboard = Sable.HELPER.getTrackingOrVehicleSubLevel(player);
-            return aboard instanceof ServerSubLevel server && chain.contains(server);
-        }).toList();
+            if (aboard instanceof ServerSubLevel server && chain.contains(server)) {
+                if (aboardPlayers == null) {
+                    aboardPlayers = new ArrayList<>(2);
+                }
+                aboardPlayers.add(player);
+            }
+        }
+        return aboardPlayers == null ? List.of() : aboardPlayers;
     }
 
     private static double distanceTo(ServerPlayer player, BoundingBox3dc box) {

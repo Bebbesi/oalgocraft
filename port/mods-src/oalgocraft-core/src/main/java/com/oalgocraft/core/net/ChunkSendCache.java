@@ -93,6 +93,7 @@ public final class ChunkSendCache {
     /**
      * Gets or builds a cached {@link ClientboundLevelChunkWithLightPacket} for {@code (level, chunk)}.
      */
+    @SuppressWarnings("unchecked")
     public static ClientboundLevelChunkWithLightPacket getOrBuild(
             ServerLevel level,
             LevelChunk chunk,
@@ -101,10 +102,38 @@ public final class ChunkSendCache {
             return new ClientboundLevelChunkWithLightPacket(chunk, lightEngine, null, null);
         }
         long packedPos = chunk.getPos().pack();
-        return getOrCompute(
-                level,
-                packedPos,
-                () -> new ClientboundLevelChunkWithLightPacket(chunk, lightEngine, null, null));
+        LevelCache<ClientboundLevelChunkWithLightPacket> cache =
+                (LevelCache<ClientboundLevelChunkWithLightPacket>) getOrCreateLevelCache(level);
+        long epochBefore;
+        synchronized (cache) {
+            ClientboundLevelChunkWithLightPacket hit = cache.get(packedPos);
+            if (hit != null) {
+                HITS.increment();
+                return hit;
+            }
+            epochBefore = cache.getEpoch(packedPos);
+            cache.beginInFlightBuild();
+        }
+        MISSES.increment();
+
+        ClientboundLevelChunkWithLightPacket built;
+        try {
+            built = new ClientboundLevelChunkWithLightPacket(chunk, lightEngine, null, null);
+        } catch (Throwable t) {
+            synchronized (cache) {
+                cache.endInFlightBuild();
+            }
+            throw t;
+        }
+        synchronized (cache) {
+            if (!cache.closed && cache.getEpoch(packedPos) == epochBefore) {
+                cache.put(packedPos, built);
+            } else {
+                STALE_BUILDS.increment();
+            }
+            cache.endInFlightBuild();
+        }
+        return built;
     }
 
     /**

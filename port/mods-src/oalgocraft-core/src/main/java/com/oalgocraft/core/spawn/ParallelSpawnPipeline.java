@@ -7,6 +7,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.BiConsumer;
+import java.util.function.IntConsumer;
 import java.util.function.IntFunction;
 
 /**
@@ -222,6 +223,112 @@ public final class ParallelSpawnPipeline {
             } catch (Throwable t) {
                 errors[i] = t;
             }
+        }
+    }
+
+    /**
+     * Zero-object-array variant of {@link #executeBatch} for callers that write read-only
+     * proposals into disjoint pre-allocated primitive slots indexed {@code 0 .. count-1}.
+     *
+     * <p>Preserves the exact same {@link CountDownLatch} happens-before contract and strictly
+     * serial calling-thread commit order {@code 0 .. count-1}. Callers must capture per-index
+     * failures inside {@code proposer} and handle fallback inside {@code committer}.
+     */
+    public boolean executeIndexed(
+            int count,
+            int threshold,
+            boolean enabled,
+            IntConsumer proposer,
+            IntConsumer committer,
+            ParallelSpawnMetrics metrics) {
+        if (count <= 0) {
+            return false;
+        }
+        if (!enabled || count < threshold || this.workerThreads <= 1) {
+            if (metrics != null) {
+                metrics.recordBatchBypassed();
+            }
+            for (int i = 0; i < count; i++) {
+                proposer.accept(i);
+                committer.accept(i);
+            }
+            return false;
+        }
+
+        int maxSlices = Math.max(1, count / MIN_ITEMS_PER_SLICE);
+        int sliceCount = Math.min(this.workerThreads, maxSlices);
+        if (sliceCount <= 1) {
+            if (metrics != null) {
+                metrics.recordBatchBypassed();
+            }
+            for (int i = 0; i < count; i++) {
+                proposer.accept(i);
+                committer.accept(i);
+            }
+            return false;
+        }
+
+        long proposeStart = System.nanoTime();
+        int workerSlices = sliceCount - 1;
+        CountDownLatch latch = new CountDownLatch(workerSlices);
+
+        int baseSize = count / sliceCount;
+        int remainder = count % sliceCount;
+        int offset = baseSize + (0 < remainder ? 1 : 0);
+        int slice0End = offset;
+
+        for (int s = 1; s < sliceCount; s++) {
+            int start = offset;
+            int end = start + baseSize + (s < remainder ? 1 : 0);
+            offset = end;
+            try {
+                this.executor.execute(() -> {
+                    try {
+                        runSliceIndexed(start, end, proposer);
+                    } finally {
+                        latch.countDown();
+                    }
+                });
+            } catch (RejectedExecutionException rejected) {
+                try {
+                    runSliceIndexed(start, end, proposer);
+                } finally {
+                    latch.countDown();
+                }
+            }
+        }
+
+        runSliceIndexed(0, slice0End, proposer);
+
+        boolean interrupted = false;
+        while (true) {
+            try {
+                latch.await();
+                break;
+            } catch (InterruptedException e) {
+                interrupted = true;
+            }
+        }
+        if (interrupted) {
+            Thread.currentThread().interrupt();
+        }
+        long proposeNanos = System.nanoTime() - proposeStart;
+
+        long commitStart = System.nanoTime();
+        for (int i = 0; i < count; i++) {
+            committer.accept(i);
+        }
+        long commitNanos = System.nanoTime() - commitStart;
+
+        if (metrics != null) {
+            metrics.recordBatchRun(count, proposeNanos, commitNanos);
+        }
+        return true;
+    }
+
+    private static void runSliceIndexed(int start, int end, IntConsumer proposer) {
+        for (int i = start; i < end; i++) {
+            proposer.accept(i);
         }
     }
 

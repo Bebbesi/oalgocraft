@@ -1,6 +1,5 @@
 package com.oalgocraft.core.compat;
 
-import java.util.List;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
@@ -13,7 +12,7 @@ import net.minecraft.world.level.block.state.BlockState;
  * basins, depots, belts, millstones, seats and so on were never told.
  */
 public final class LegacyLanding {
-    private static final List<String> PORTED_PACKAGES = List.of(
+    private static final String[] PORTED_PACKAGES = {
             "com.simibubi.create.",
             "com.aesefficio.interiors.",
             "com.cake.trading_floor.",
@@ -21,7 +20,7 @@ public final class LegacyLanding {
             "com.oierbravo.createsifter.",
             "dev.lopyluna.dndesires.",
             "plus.dragons.createenchantmentindustry.",
-            "dev.latvian.mods.kubejs.");
+            "dev.latvian.mods.kubejs."};
 
     private static final ClassValue<Boolean> REACTS_TO_LANDING = new ClassValue<>() {
         @Override
@@ -47,7 +46,12 @@ public final class LegacyLanding {
     }
 
     static boolean isPorted(String className) {
-        return PORTED_PACKAGES.stream().anyMatch(className::startsWith);
+        for (int i = 0; i < PORTED_PACKAGES.length; i++) {
+            if (className.startsWith(PORTED_PACKAGES[i])) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private static boolean declaresBounceOn(Class<?> type) {

@@ -1,6 +1,8 @@
 package com.oalgocraft.core.perf;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 import java.util.List;
 import java.util.Map;
@@ -54,5 +56,21 @@ final class RecipeUnlockIndexTest {
         RecipeUnlockIndex index = new RecipeUnlockIndex(List.of(waitingFor("one", recipe("a")), waitingFor("unknown")));
         assertEquals(List.of("one", "unknown"), found(index, "a"));
         assertEquals(List.of("unknown"), found(index, "c"));
+    }
+
+    @Test
+    void namedEntryStoresSingletonsDirectlyAndMatchesCandidates() {
+        RecipeUnlockIndex index = new RecipeUnlockIndex(List.of(
+                waitingFor("single", recipe("s")),
+                waitingFor("m1", recipe("m")),
+                waitingFor("m2", recipe("m")),
+                waitingFor("wild")));
+        assertInstanceOf(net.minecraft.server.PlayerAdvancements.TriggerInstanceKey.class, index.namedEntry(recipe("s")));
+        assertInstanceOf(List.class, index.namedEntry(recipe("m")));
+        assertNull(index.namedEntry(recipe("missing")));
+        assertEquals(1, index.others().size());
+        assertEquals(List.of("single", "wild"), found(index, "s"));
+        assertEquals(List.of("m1", "m2", "wild"), found(index, "m"));
+        assertEquals(List.of("wild"), found(index, "missing"));
     }
 }
