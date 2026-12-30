@@ -172,7 +172,37 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CHROME_LATEX_SLAB,
             ModIdsV2.CRIMSON_RESIN_PLANKS,
             ModIdsV2.CRIMSON_RESIN_STAIRS,
-            ModIdsV2.CRIMSON_RESIN_SLAB
+            ModIdsV2.CRIMSON_RESIN_SLAB,
+
+            // Row 12: Phase 3 Geology, Rocks, Geodes & Crystals (12)
+            ModIdsV2.STRIATED_RUBBER_STRATA,
+            ModIdsV2.MOSSY_VULCANIZED_COBBLE,
+            ModIdsV2.RESIN_VEINED_SLATE,
+            ModIdsV2.PEARLESCENT_LATEX_SHALE,
+            ModIdsV2.CURED_RESIN_AMBER_BLOCK,
+            ModIdsV2.AMETHYST_LATEX_GEODE_CORE,
+            ModIdsV2.GOO_INFUSED_BASALT,
+            ModIdsV2.CRACKED_GOO_VENT,
+            ModIdsV2.DRIPPING_LATEX_STALACTITE,
+            ModIdsV2.GLOSSY_PEBBLE_CLUSTER,
+            ModIdsV2.CHROME_MINERAL_CLUSTER,
+            ModIdsV2.CRIMSON_CRYSTAL_CLUSTER,
+
+            // Row 13: Phase 3 Exotic Flora, Bioluminescent Plants, Saplings & Giant Rose Mushroom (14)
+            ModIdsV2.GIANT_ROSE_MUSHROOM_STEM,
+            ModIdsV2.GIANT_ROSE_MUSHROOM_CAP,
+            ModIdsV2.VELVET_RUBBER_BLOSSOM,
+            ModIdsV2.CHROME_ORCHID,
+            ModIdsV2.LUMINOUS_GOO_BELL,
+            ModIdsV2.SPIRAL_LATEX_VINE,
+            ModIdsV2.RUBBER_CLOVER_CARPET,
+            ModIdsV2.METALLIC_BRAMBLE,
+            ModIdsV2.CRIMSON_SPORE_CAP,
+            ModIdsV2.BIOLUMINESCENT_SHELF_FUNGUS,
+            ModIdsV2.CHROME_LATEX_SAPLING,
+            ModIdsV2.CRIMSON_RESIN_SAPLING,
+            ModIdsV2.RUBBER_LILY_CLUSTER,
+            ModIdsV2.LATEX_PITCHER_PLANT
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =

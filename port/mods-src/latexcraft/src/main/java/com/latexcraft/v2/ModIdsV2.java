@@ -146,6 +146,36 @@ public final class ModIdsV2 {
     public static final String CRIMSON_RESIN_STAIRS = "crimson_resin_stairs";
     public static final String CRIMSON_RESIN_SLAB = "crimson_resin_slab";
 
+    // Phase 3 Geology, Rocks, Geodes & Crystals (12)
+    public static final String STRIATED_RUBBER_STRATA = "striated_rubber_strata";
+    public static final String MOSSY_VULCANIZED_COBBLE = "mossy_vulcanized_cobble";
+    public static final String RESIN_VEINED_SLATE = "resin_veined_slate";
+    public static final String PEARLESCENT_LATEX_SHALE = "pearlescent_latex_shale";
+    public static final String CURED_RESIN_AMBER_BLOCK = "cured_resin_amber_block";
+    public static final String AMETHYST_LATEX_GEODE_CORE = "amethyst_latex_geode_core";
+    public static final String GOO_INFUSED_BASALT = "goo_infused_basalt";
+    public static final String CRACKED_GOO_VENT = "cracked_goo_vent";
+    public static final String DRIPPING_LATEX_STALACTITE = "dripping_latex_stalactite";
+    public static final String GLOSSY_PEBBLE_CLUSTER = "glossy_pebble_cluster";
+    public static final String CHROME_MINERAL_CLUSTER = "chrome_mineral_cluster";
+    public static final String CRIMSON_CRYSTAL_CLUSTER = "crimson_crystal_cluster";
+
+    // Phase 3 Exotic Flora, Bioluminescent Plants, Saplings & Giant Rose Mushroom (14)
+    public static final String GIANT_ROSE_MUSHROOM_STEM = "giant_rose_mushroom_stem";
+    public static final String GIANT_ROSE_MUSHROOM_CAP = "giant_rose_mushroom_cap";
+    public static final String VELVET_RUBBER_BLOSSOM = "velvet_rubber_blossom";
+    public static final String CHROME_ORCHID = "chrome_orchid";
+    public static final String LUMINOUS_GOO_BELL = "luminous_goo_bell";
+    public static final String SPIRAL_LATEX_VINE = "spiral_latex_vine";
+    public static final String RUBBER_CLOVER_CARPET = "rubber_clover_carpet";
+    public static final String METALLIC_BRAMBLE = "metallic_bramble";
+    public static final String CRIMSON_SPORE_CAP = "crimson_spore_cap";
+    public static final String BIOLUMINESCENT_SHELF_FUNGUS = "bioluminescent_shelf_fungus";
+    public static final String CHROME_LATEX_SAPLING = "chrome_latex_sapling";
+    public static final String CRIMSON_RESIN_SAPLING = "crimson_resin_sapling";
+    public static final String RUBBER_LILY_CLUSTER = "rubber_lily_cluster";
+    public static final String LATEX_PITCHER_PLANT = "latex_pitcher_plant";
+
     // -------------------------------------------------------------------------
     // Fluids (6 fluid entries: 3 still + 3 flowing)
     // -------------------------------------------------------------------------
@@ -349,7 +379,37 @@ public final class ModIdsV2 {
             CRIMSON_RESIN_SLAB
     );
 
-    public static final List<String> BLOCK_IDS = Stream.concat(
+    /** All 26 Phase-3 Latex Dimension natural geology, crystal, exotic flora, and sapling blocks. */
+    public static final List<String> NATURE_EXPANSION_BLOCK_IDS = List.of(
+            STRIATED_RUBBER_STRATA,
+            MOSSY_VULCANIZED_COBBLE,
+            RESIN_VEINED_SLATE,
+            PEARLESCENT_LATEX_SHALE,
+            CURED_RESIN_AMBER_BLOCK,
+            AMETHYST_LATEX_GEODE_CORE,
+            GOO_INFUSED_BASALT,
+            CRACKED_GOO_VENT,
+            DRIPPING_LATEX_STALACTITE,
+            GLOSSY_PEBBLE_CLUSTER,
+            CHROME_MINERAL_CLUSTER,
+            CRIMSON_CRYSTAL_CLUSTER,
+            GIANT_ROSE_MUSHROOM_STEM,
+            GIANT_ROSE_MUSHROOM_CAP,
+            VELVET_RUBBER_BLOSSOM,
+            CHROME_ORCHID,
+            LUMINOUS_GOO_BELL,
+            SPIRAL_LATEX_VINE,
+            RUBBER_CLOVER_CARPET,
+            METALLIC_BRAMBLE,
+            CRIMSON_SPORE_CAP,
+            BIOLUMINESCENT_SHELF_FUNGUS,
+            CHROME_LATEX_SAPLING,
+            CRIMSON_RESIN_SAPLING,
+            RUBBER_LILY_CLUSTER,
+            LATEX_PITCHER_PLANT
+    );
+
+    public static final List<String> BLOCK_IDS = Stream.of(
             List.of(
                     LATEX_VACBED,
                     LATEX_TANK_SMALL,
@@ -414,9 +474,10 @@ public final class ModIdsV2 {
                     BLACK_LIQUID_LATEX_BLOCK,
                     WHITE_LIQUID_LATEX_BLOCK,
                     LIQUID_GOO_BLOCK
-            ).stream(),
-            ARCH_EXPANSION_BLOCK_IDS.stream()
-    ).toList();
+            ),
+            ARCH_EXPANSION_BLOCK_IDS,
+            NATURE_EXPANSION_BLOCK_IDS
+    ).flatMap(List::stream).toList();
 
     /** Non-fluid, non-portal blocks that carry a placeable BlockItem in the unified Creative tab. */
     public static final List<String> PLACEABLE_BLOCK_ITEM_IDS = BLOCK_IDS.stream()

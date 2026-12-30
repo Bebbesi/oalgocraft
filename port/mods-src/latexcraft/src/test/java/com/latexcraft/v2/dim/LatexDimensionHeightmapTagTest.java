@@ -39,7 +39,15 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.CITADEL_SLATE_BLOCK,
             ModIdsV2.CRIMSON_RESIN_STONE,
             ModIdsV2.VULCANIZED_BASALT,
-            ModIdsV2.METALLIC_RUBBER_SHALE
+            ModIdsV2.METALLIC_RUBBER_SHALE,
+            ModIdsV2.STRIATED_RUBBER_STRATA,
+            ModIdsV2.MOSSY_VULCANIZED_COBBLE,
+            ModIdsV2.RESIN_VEINED_SLATE,
+            ModIdsV2.PEARLESCENT_LATEX_SHALE,
+            ModIdsV2.CURED_RESIN_AMBER_BLOCK,
+            ModIdsV2.AMETHYST_LATEX_GEODE_CORE,
+            ModIdsV2.GOO_INFUSED_BASALT,
+            ModIdsV2.CRACKED_GOO_VENT
     );
 
     private static final List<String> REQUIRED_TREE_AND_NATURAL_SOLIDS = List.of(
@@ -48,6 +56,8 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.CRIMSON_RESIN_LOG,
             ModIdsV2.GIANT_LATEX_MUSHROOM_STEM,
             ModIdsV2.GIANT_LATEX_MUSHROOM_CAP,
+            ModIdsV2.GIANT_ROSE_MUSHROOM_STEM,
+            ModIdsV2.GIANT_ROSE_MUSHROOM_CAP,
             ModIdsV2.RUBBER_BOULDER
     );
 
@@ -127,7 +137,24 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.OBSIDIAN_LATEX_CRYSTAL,
             ModIdsV2.ROSE_CRYSTAL_SPIRE,
             ModIdsV2.CELL_LIGHT_STRIP,
-            ModIdsV2.RUBBER_STAKE
+            ModIdsV2.RUBBER_STAKE,
+            // Phase 3 non-solid crystals, formations, flora & saplings
+            ModIdsV2.DRIPPING_LATEX_STALACTITE,
+            ModIdsV2.GLOSSY_PEBBLE_CLUSTER,
+            ModIdsV2.CHROME_MINERAL_CLUSTER,
+            ModIdsV2.CRIMSON_CRYSTAL_CLUSTER,
+            ModIdsV2.VELVET_RUBBER_BLOSSOM,
+            ModIdsV2.CHROME_ORCHID,
+            ModIdsV2.LUMINOUS_GOO_BELL,
+            ModIdsV2.SPIRAL_LATEX_VINE,
+            ModIdsV2.RUBBER_CLOVER_CARPET,
+            ModIdsV2.METALLIC_BRAMBLE,
+            ModIdsV2.CRIMSON_SPORE_CAP,
+            ModIdsV2.BIOLUMINESCENT_SHELF_FUNGUS,
+            ModIdsV2.CHROME_LATEX_SAPLING,
+            ModIdsV2.CRIMSON_RESIN_SAPLING,
+            ModIdsV2.RUBBER_LILY_CLUSTER,
+            ModIdsV2.LATEX_PITCHER_PLANT
     );
 
     private static final List<String> CANOPY_AND_SPIRE_PLACED_FEATURES = List.of(

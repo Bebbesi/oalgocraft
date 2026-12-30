@@ -127,6 +127,7 @@ public final class ModRegistries {
         com.latexcraft.v2.weapon.bolas.ModBolasWeaponV2.register(modEventBus);
         com.latexcraft.v2.tree.ModLatexTreeV2.register(modEventBus);
         com.latexcraft.v2.flora.ModFloraV2.register(modEventBus);
+        com.latexcraft.v2.nature.ModNatureExpansionV2.register(modEventBus);
         com.latexcraft.v2.entity.goo.ModMobGooV2.register(modEventBus);
         com.latexcraft.v2.entity.drone.ModMobDroneV2.register(modEventBus);
         com.latexcraft.v2.entity.cultist.ModMobCultistV2.register(modEventBus);
