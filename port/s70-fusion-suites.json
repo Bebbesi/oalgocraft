@@ -1,8 +1,8 @@
 {
   "schema_version": "s70-fusion-plan-v1",
-  "origin_main": "24e51c9222ce06c0ca651b4c984ef7d620d8482e",
-  "baseline_jar_count": 141,
-  "baseline_unique_modids": 646,
+  "origin_main": "44ad3fda91c2303a231a29beb548c5588e8f2da5",
+  "baseline_jar_count": 159,
+  "baseline_unique_modids": 664,
   "hard_rules": {
     "max_suite_mb_default": 150.0,
     "max_suite_mb_if_parent_over_150": 180.0,
@@ -40,7 +40,13 @@
       "createjeicompat",
       "inventoryprofilesnext",
       "libipn",
-      "crashassistant"
+      "crashassistant",
+      "gnetum",
+      "ixeris",
+      "rsls",
+      "rrls",
+      "sodium_leaf_culling",
+      "sodium_options_api"
     ],
     "preserve_potato_excluded_prefixes": [
       "AmbientSounds-Suite",
@@ -74,26 +80,26 @@
     ]
   },
   "target_counts": {
-    "baseline_client_r2_jars": 141,
-    "baseline_shared_jars": 129,
-    "baseline_client_only_jars": 12,
-    "baseline_server_jars_with_gpucraft": 130,
+    "baseline_client_r2_jars": 159,
+    "baseline_shared_jars": 141,
+    "baseline_client_only_jars": 18,
+    "baseline_server_jars_with_gpucraft": 142,
     "fused_groups_count": 14,
     "input_jars_consumed_by_groups": 49,
     "net_jar_reduction": 35,
-    "untouched_excluded_standalone_jars": 17,
+    "untouched_excluded_standalone_jars": 35,
     "untouched_existing_suites_jars": 75,
-    "target_client_r2_jars": 106,
-    "target_shared_jars": 95,
-    "target_client_only_jars": 11,
-    "target_server_jars_with_gpucraft": 96,
-    "target_unique_modids": 646,
+    "target_client_r2_jars": 124,
+    "target_shared_jars": 107,
+    "target_client_only_jars": 17,
+    "target_server_jars_with_gpucraft": 108,
+    "target_unique_modids": 664,
     "modid_version_parity_verified": true,
     "jij_dedup_coords": 8,
     "jij_dedup_max_dropped_entries": 13,
     "jij_dedup_max_savings_bytes": 1981815,
     "jij_dedup_max_savings_mb": 1.89,
-    "jij_dedup_note": "If commonmark 0.21.0->0.33.0 fails bytecode API compat in TaCZ-Suite, keep both (saves 1,811,065 B / 1.73 MB across 12 dropped entries instead of 1,981,815 B / 1.89 MB across 13)."
+    "jij_dedup_note": "Covers the 8 verified v1.0.72 duplicate coordinates (13 drops, 1,981,815 B / 1.89 MiB raw). The 3 new v1.0.73 JiJ version overlaps (org.quiltmc.parsers:gson 0.2.1 vs 0.3.1, org.quiltmc.parsers:json 0.2.1 vs 0.3.1, org.yaml:snakeyaml 2.5 vs 2.7) are intentionally left untouched until ABI-verified."
   },
   "groups": [
     {
@@ -1900,6 +1906,19 @@
   },
   "excluded_standalone": [
     {
+      "filename": "asynclogger-2.2.3+26.3-neoforge.jar",
+      "size_bytes": 584341,
+      "size_mb": 0.56,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared async logging perf mod (nested me.decce.asynclogger JiJ) kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
       "filename": "celestech-26.4.jar",
       "size_bytes": 48203061,
       "size_mb": 45.97,
@@ -1910,6 +1929,45 @@
       "mod_count": 1,
       "category": "HARD_RULE_3_ARR",
       "reason": "All Rights Reserved (ARR) local mod — NEVER fuse or commit assets/source to git.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "cerulean-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 54511,
+      "size_mb": 0.05,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared perf mod kept standalone for bisection and mixin compat verification.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "chunkactivitytracker-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 54828,
+      "size_mb": 0.05,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared chunk tracking perf mod kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "configurable-3.5.4+26.4.1-neoforge.jar",
+      "size_bytes": 164602,
+      "size_mb": 0.16,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared config library (bundles auto-service + quiltmc gson/json 0.3.1 JiJs) kept standalone.",
       "jij_dedup_drops": false
     },
     {
@@ -1925,6 +1983,45 @@
       "mod_count": 1,
       "category": "CLIENT_ONLY_POTATO_UNLISTED_JIJ",
       "reason": "Client-only + PotatoMode-excluded + 2 unlisted META-INF/jarjar entries (app.jar, crash_assistant-neoforge.jar).",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "does_it_tick-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 79405,
+      "size_mb": 0.08,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared entity ticking perf mod kept standalone for bisection and whitelist tuning.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "fastitemframes-v26.4.0-mc26.4-oalgo.jar",
+      "size_bytes": 103715,
+      "size_mb": 0.1,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared item-frame perf mod kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "fastpaintings-26.4-1.4.1-neoforge.jar",
+      "size_bytes": 192163,
+      "size_mb": 0.18,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared painting perf mod kept standalone for bisection.",
       "jij_dedup_drops": false
     },
     {
@@ -1956,6 +2053,19 @@
       "jij_dedup_drops": false
     },
     {
+      "filename": "Gnetum-4.8.0+26.4.1-neoforge.jar",
+      "size_bytes": 120623,
+      "size_mb": 0.12,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only HUD caching perf mod kept standalone for bisection and compat verification.",
+      "jij_dedup_drops": false
+    },
+    {
       "filename": "iris-neoforge-1.12.5+mc26.4.1.jar",
       "size_bytes": 3354496,
       "size_mb": 3.2,
@@ -1969,6 +2079,19 @@
       "category": "CLIENT_ONLY_POTATO_EXCLUDED",
       "reason": "Client-only + PotatoMode-excluded; Sodium-Suite declares incompatible range check and iris is toggled separately from Sodium in Potato Mode.",
       "jij_dedup_drops": true
+    },
+    {
+      "filename": "Ixeris-4.7.1+26.4-neoforge.jar",
+      "size_bytes": 694742,
+      "size_mb": 0.66,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only input/event-loop perf mod (dummy outer JAR wrapping nested me.decce.ixeris JiJ) kept standalone.",
+      "jij_dedup_drops": false
     },
     {
       "filename": "Jade-mc26.4-NeoForge-26.4.1.jar",
@@ -2012,6 +2135,19 @@
       "jij_dedup_drops": false
     },
     {
+      "filename": "kreno-neoforge-26.4-26.3.2.jar",
+      "size_bytes": 719070,
+      "size_mb": 0.69,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared IO/network perf mod (bundles velocity-native JiJ; overwrites Util.makeIoExecutor) kept standalone.",
+      "jij_dedup_drops": false
+    },
+    {
       "filename": "latexcraft-1.0.0.jar",
       "size_bytes": 33504063,
       "size_mb": 31.95,
@@ -2038,6 +2174,19 @@
       "jij_dedup_drops": false
     },
     {
+      "filename": "modernfix-neoforge-5.29.1+mc26.4.1.jar",
+      "size_bytes": 509277,
+      "size_mb": 0.49,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared core perf mixin mod kept standalone for clean debugging, config tuning, and bisection.",
+      "jij_dedup_drops": false
+    },
+    {
       "filename": "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
       "size_bytes": 288373,
       "size_mb": 0.28,
@@ -2049,6 +2198,19 @@
       "category": "CLIENT_ONLY_KEPT_IN_POTATO",
       "reason": "Client-only performance mod kept ENABLED in Potato Mode (unlike iris/ETF/FancyMenu/AmbientSounds); Sodium-Suite declares incompatible range check.",
       "jij_dedup_drops": true
+    },
+    {
+      "filename": "neruina-3.3.5+26.4-neoforge.jar",
+      "size_bytes": 1963219,
+      "size_mb": 1.87,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared ticking-entity crash guard (bundles github-api/httpclient/httpcore JiJs) kept standalone.",
+      "jij_dedup_drops": false
     },
     {
       "filename": "oalgocraft-client-1.0.0-mc26.4.jar",
@@ -2074,6 +2236,45 @@
       "mod_count": 1,
       "category": "HARD_RULE_3_FIRST_PARTY",
       "reason": "First-party core mod — NEVER fuse.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "papi-neoforge-26.4-1.4.2.jar",
+      "size_bytes": 180177,
+      "size_mb": 0.17,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared perf library kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "rrls-5.3.0+mc26.4-oalgo.jar",
+      "size_bytes": 115035,
+      "size_mb": 0.11,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only resource-reload perf mod kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "rsls-neoforge-1.5.0.jar",
+      "size_bytes": 54761,
+      "size_mb": 0.05,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only async sound loading perf mod kept standalone for bisection and thread-safety checks.",
       "jij_dedup_drops": false
     },
     {
@@ -2118,6 +2319,32 @@
       "jij_dedup_drops": false
     },
     {
+      "filename": "sodium_leaf_culling-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 229584,
+      "size_mb": 0.22,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only Sodium leaf-culling addon kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "sodium_options_api-2.0.0+26.4-neoforge.jar",
+      "size_bytes": 404831,
+      "size_mb": 0.39,
+      "side": "client",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_CLIENT_ONLY_PERF_STANDALONE",
+      "reason": "v1.0.73 client-only Sodium options API addon kept standalone for bisection.",
+      "jij_dedup_drops": false
+    },
+    {
       "filename": "spark-1.10.201-neoforge.jar",
       "size_bytes": 4992118,
       "size_mb": 4.76,
@@ -2130,6 +2357,19 @@
       "mod_count": 1,
       "category": "POTATO_EXCLUDED",
       "reason": "PotatoMode-excluded profiler (standalone for easy diagnostics on client/server).",
+      "jij_dedup_drops": false
+    },
+    {
+      "filename": "springlotus-neoforge-26.4-1.2.2.jar",
+      "size_bytes": 914220,
+      "size_mb": 0.87,
+      "side": "shared",
+      "potato_excluded_prefixes": [],
+      "mod_loader": "javafml",
+      "raw_mod_loader": "javafml",
+      "mod_count": 1,
+      "category": "V1073_PERF_STANDALONE",
+      "reason": "v1.0.73 shared perf mod (bundles sewlia-config/snakeyaml 2.5/tiny-utils JiJs) kept standalone for bisection.",
       "jij_dedup_drops": false
     }
   ],

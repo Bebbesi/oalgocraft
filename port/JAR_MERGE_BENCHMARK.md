@@ -101,15 +101,15 @@ The controlled isolated-server A/B benchmark below established the architectural
 
 ---
 
-## 5. `s70` Groups A–J Fusion & Nested JiJ Deduplication (`v1.0.72` Baseline)
+## 5. `s70` Groups A–J Fusion & Nested JiJ Deduplication (`v1.0.73` Baseline)
 
 - **Tool:** [port/tools/fuse_s70_suites_26_4.py](tools/fuse_s70_suites_26_4.py) (`--check` / `--apply --input-dir <dir> --output-dir <dir> --plan port/s70-fusion-suites.json`)
 - **Suite Definitions:** [port/s70-fusion-suites.json](s70-fusion-suites.json) (portable plan schema `s70-fusion-plan-v1`, 14 fusion groups + 8 nested JiJ dedup rules)
-- **Pool Reduction (measured on immutable `v1.0.72` 141-JAR baseline):**
-  - Client/R2 JARs: **`141 -> 106`** (**`-35` JARs**, `-24.8%`; `49` inputs -> `14` fused suites + `17` standalone [incl. `Jade` so `mods[0] == "jade"`] + `75` untouched suites)
-  - Dedicated Server JARs: **`130 -> 96`** (incl. server-only `gpucraft`, `0` client-only leaks)
-  - Unique `[[mods]]` parity: **`646 / 646`** exact `modId` + resolved version parity (`0` duplicates, `0` silent drops)
-  - Nested JiJ deduplication: **`8 / 8` duplicate coordinates**, **`13` redundant entries dropped**, **`1,981,815 B` (`1.89 MiB`)** raw JiJ reclaimed (keeps `Create-Suite`'s patched `Registrate`, shared `conditional-mixin-neoforge:0.6.4`, shared non-Potato `antlr4-runtime:4.13.1`, `mixinextras-neoforge:0.5.5`, `commonmark:0.33.0`, `sable-companion:1.6.0`, `jankson:1.2.3`, `json5-java:3.0.0`; leaves `kotlinforforge` and `CrashAssistant` untouched)
+- **Pool Reduction (measured on immutable `v1.0.73` 159-JAR baseline; `141` `v1.0.72` + `18` new standalone perf JARs):**
+  - Client/R2 JARs: **`159 -> 124`** (**`-35` JARs**, `-22.0%`; `49` inputs -> `14` fused suites + `35` standalone [`17` prior incl. `Jade` so `mods[0] == "jade"` + `18` new `v1.0.73` perf JARs] + `75` untouched suites; `107` shared + `17` client-only)
+  - Dedicated Server JARs: **`142 -> 108`** (incl. server-only `gpucraft`, `0` client-only leaks across all `17` client-only JARs incl. the `6` new `v1.0.73` prefixes `gnetum`, `ixeris`, `rsls`, `rrls`, `sodium_leaf_culling`, `sodium_options_api`)
+  - Unique `[[mods]]` parity: **`664 / 664`** exact `modId` + resolved version parity (`646` `v1.0.72` + `18` `v1.0.73`, `0` duplicates, `0` silent drops)
+  - Nested JiJ deduplication: **`8 / 8` duplicate coordinates** (prior `v1.0.72` set), **`13` redundant entries dropped**, **`1,981,815 B` (`1.89 MiB`)** raw JiJ reclaimed (keeps `Create-Suite`'s patched `Registrate`, shared `conditional-mixin-neoforge:0.6.4`, shared non-Potato `antlr4-runtime:4.13.1`, `mixinextras-neoforge:0.5.5`, `commonmark:0.33.0`, `sable-companion:1.6.0`, `jankson:1.2.3`, `json5-java:3.0.0`; leaves `kotlinforforge`, `CrashAssistant`, and the `3` new `v1.0.73` JiJ version overlaps [`gson` `0.2.1`/`0.3.1`, `json` `0.2.1`/`0.3.1`, `snakeyaml` `2.5`/`2.7`] untouched until ABI-verified)
 - **Key Edge Cases Handled Deterministically:**
   - Per-JAR `${file.jarVersion}` resolution (`Jade` -> `26.4.1+neoforge`, `eidolon_repraised` -> `0.5.0.9`, `mts` -> `0.0NONE` matching NeoForge runtime).
   - Per-`modId` `META-INF/enumextensions.json` splitting in `Magic-Suite` (`goety` / `eidolon_repraised`) and `TechPower-Suite` (`nuclearcraftneohaul` / `avaritia`).

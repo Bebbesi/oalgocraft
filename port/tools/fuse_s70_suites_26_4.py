@@ -127,6 +127,12 @@ DEFAULT_CLIENT_ONLY_PREFIXES: tuple[str, ...] = (
     "inventoryprofilesnext",
     "libipn",
     "crashassistant",
+    "gnetum",
+    "ixeris",
+    "rsls",
+    "rrls",
+    "sodium_leaf_culling",
+    "sodium_options_api",
 )
 
 DEFAULT_POTATO_EXCLUDED_PREFIXES: tuple[str, ...] = (
@@ -1754,7 +1760,7 @@ def main() -> int:
         print(
             f"\nSUMMARY: {len(group_results)} groups fused + {copied_count} untouched copied in {elapsed_s}s | "
             f"pool {in_count} -> {out_count} JARs (-{in_count - out_count}) | "
-            f"size {in_bytes / MIB:.2f} -> {out_bytes / MIB:.2f} MiB ({(in_bytes - out_bytes) / MIB:+.2f} MiB) | "
+            f"size {in_bytes / MIB:.2f} -> {out_bytes / MIB:.2f} MiB ({(out_bytes - in_bytes) / MIB:+.2f} MiB) | "
             f"ebs_scoped={report_data['total_ebs_scoped']} | parity=100%"
         )
         return 0
