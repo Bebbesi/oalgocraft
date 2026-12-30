@@ -5,38 +5,64 @@ import com.latexcraft.v2.ModIdsV2;
 import java.util.Locale;
 
 /**
- * Pure-Java tier definitions and deterministic tank math for the four v2 cylindrical glass latex
- * tanks: {@code latex_tank_small}, {@code latex_tank_medium}, {@code latex_tank_large}, and
- * {@code latex_tank_giant}.
+ * Pure-Java tier definitions and deterministic multi-block tank math for the four v2 cylindrical
+ * glass latex tanks:
+ * <ul>
+ *   <li>{@code latex_tank_small}: {@code 1x1x2} ({@code 16,000 mB})</li>
+ *   <li>{@code latex_tank_medium}: {@code 2x2x2} ({@code 64,000 mB})</li>
+ *   <li>{@code latex_tank_large}: {@code 2x2x3} ({@code 128,000 mB})</li>
+ *   <li>{@code latex_tank_giant}: {@code 3x3x4} ({@code 512,000 mB})</li>
+ * </ul>
  *
  * <p>Free of Minecraft registry static initialization so unit tests can exercise capacities,
- * fill ratios, fall-in bounds, bucket I/O, comparator scaling, and viscous buoyancy directly.
+ * multi-block placement offsets, fall-in bounds, bucket I/O, comparator scaling, and viscous
+ * buoyancy directly. Retains legacy single-block contract methods for backward compatibility with
+ * {@code V2PureMathTest}.
  */
 public enum LatexTankTier {
     SMALL(
             ModIdsV2.LATEX_TANK_SMALL,
             LatexV2Contracts.TANK_CAPACITY_SMALL_MB,
+            16_000,
             1, 2,
             0.32f, 0.125f, 0.92f
     ),
     MEDIUM(
             ModIdsV2.LATEX_TANK_MEDIUM,
             LatexV2Contracts.TANK_CAPACITY_MEDIUM_MB,
-            1, 3,
+            64_000,
+            2, 2,
             0.35f, 0.10f, 0.94f
     ),
     LARGE(
             ModIdsV2.LATEX_TANK_LARGE,
             LatexV2Contracts.TANK_CAPACITY_LARGE_MB,
+            128_000,
             2, 3,
             0.37f, 0.08f, 0.95f
     ),
     GIANT(
             ModIdsV2.LATEX_TANK_GIANT,
             LatexV2Contracts.TANK_CAPACITY_GIANT_MB,
+            512_000,
             3, 4,
             0.39f, 0.08f, 0.96f
     );
+
+    /** Canonical assembled multi-block capacities (mB). */
+    public static final int MULTIBLOCK_CAPACITY_SMALL_MB = 16_000;
+    public static final int MULTIBLOCK_CAPACITY_MEDIUM_MB = 64_000;
+    public static final int MULTIBLOCK_CAPACITY_LARGE_MB = 128_000;
+    public static final int MULTIBLOCK_CAPACITY_GIANT_MB = 512_000;
+
+    /** Liquid interior radius as a fraction of full multi-block footprint width ({@code W * 0.42}). */
+    public static final float MULTIBLOCK_INNER_RADIUS_RATIO = 0.42f;
+    /** Outer cylindrical steel-and-glass shell radius as a fraction of footprint width. */
+    public static final float MULTIBLOCK_OUTER_RADIUS_RATIO = 0.485f;
+    /** Base steel plinth thickness (blocks) beneath the liquid column. */
+    public static final float MULTIBLOCK_BASE_FLOOR_Y = 0.125f;
+    /** Top clearance beneath the open steel catwalk rim (blocks). */
+    public static final float MULTIBLOCK_TOP_RIM_MARGIN_Y = 0.14f;
 
     /** Horizontal movement damping multiplier when wading/submerged inside a filled tank. */
     public static final double VISCOUS_HORIZONTAL_DAMPING = 0.52;
@@ -53,6 +79,7 @@ public enum LatexTankTier {
 
     private final String blockId;
     private final int capacityMb;
+    private final int multiblockCapacityMb;
     private final int footprintWidth;
     private final int maxHeight;
     private final float innerRadiusBlocks;
@@ -62,6 +89,7 @@ public enum LatexTankTier {
     LatexTankTier(
             String blockId,
             int capacityMb,
+            int multiblockCapacityMb,
             int footprintWidth,
             int maxHeight,
             float innerRadiusBlocks,
@@ -70,6 +98,7 @@ public enum LatexTankTier {
     ) {
         this.blockId = blockId;
         this.capacityMb = capacityMb;
+        this.multiblockCapacityMb = multiblockCapacityMb;
         this.footprintWidth = footprintWidth;
         this.maxHeight = maxHeight;
         this.innerRadiusBlocks = innerRadiusBlocks;
@@ -81,29 +110,260 @@ public enum LatexTankTier {
         return blockId;
     }
 
+    /** Legacy single-block contract capacity retained for {@code LatexV2Contracts} parity. */
     public int capacityMb() {
         return capacityMb;
     }
 
+    /** True assembled multi-block capacity in millibuckets ({@code 16k / 64k / 128k / 512k mB}). */
+    public int multiblockCapacityMb() {
+        return Math.max(multiblockCapacityMb, capacityMb);
+    }
+
+    /** Horizontal footprint width in blocks ({@code 1 / 2 / 2 / 3}). */
     public int footprintWidth() {
         return footprintWidth;
     }
 
+    /** Alias for {@link #footprintWidth()}. */
+    public int widthBlocks() {
+        return footprintWidth;
+    }
+
+    /** Full assembled height in blocks ({@code 2 / 2 / 3 / 4}). */
     public int maxHeight() {
         return maxHeight;
     }
 
+    /** Alias for {@link #maxHeight()}. */
+    public int heightBlocks() {
+        return maxHeight;
+    }
+
+    /** Total number of blocks occupied by the assembled {@code W x H x W} multi-block tank. */
+    public int totalBlocks() {
+        return footprintWidth * footprintWidth * maxHeight;
+    }
+
+    /** Legacy per-block inner radius retained for single-block contract math. */
     public float innerRadiusBlocks() {
         return innerRadiusBlocks;
     }
 
+    /** Full multi-block cylindrical liquid radius ({@code W * 0.42} blocks). */
+    public float multiblockInnerRadiusBlocks() {
+        return footprintWidth * MULTIBLOCK_INNER_RADIUS_RATIO;
+    }
+
+    /** Full multi-block cylindrical exterior shell radius ({@code W * 0.485} blocks). */
+    public float multiblockOuterRadiusBlocks() {
+        return footprintWidth * MULTIBLOCK_OUTER_RADIUS_RATIO;
+    }
+
+    /** X and Z center offset (blocks) from the canonical {@code (0,0,0)} min-corner controller. */
+    public float multiblockCenterXZ() {
+        return footprintWidth * 0.5f;
+    }
+
+    /** Legacy single-block floor height. */
     public float minLiquidY() {
         return minLiquidY;
     }
 
+    /** Legacy single-block top liquid height. */
     public float maxLiquidY() {
         return maxLiquidY;
     }
+
+    /** Multi-block liquid column floor Y (blocks above controller origin). */
+    public float multiblockMinLiquidY() {
+        return MULTIBLOCK_BASE_FLOOR_Y;
+    }
+
+    /** Multi-block liquid column maximum surface Y (blocks above controller origin). */
+    public float multiblockMaxLiquidY() {
+        return maxHeight - MULTIBLOCK_TOP_RIM_MARGIN_Y;
+    }
+
+    /** Whether this tier includes a full climbable exterior steel access ladder. */
+    public boolean hasAccessLadder() {
+        return this != SMALL;
+    }
+
+    /** Whether this tier includes an elevated top catwalk flange &amp; caution trim collar. */
+    public boolean hasCatwalkCollar() {
+        return this == LARGE || this == GIANT;
+    }
+
+    /** Number of vertical structural steel stanchions around the cylinder exterior. */
+    public int stanchionCount() {
+        return switch (this) {
+            case SMALL -> 4;
+            case MEDIUM -> 6;
+            case LARGE -> 8;
+            case GIANT -> 8;
+        };
+    }
+
+    // -------------------------------------------------------------------------
+    // Multi-block Placement & Local Coordinate Geometry
+    // -------------------------------------------------------------------------
+
+    /**
+     * Computes {@code [dxOrigin, dzOrigin]} from the clicked placement position so the canonical
+     * {@code (minX, minY, minZ)} controller origin defines a {@code W x H x W} footprint that
+     * always contains the clicked block and extends cleanly away from the placing player.
+     */
+    public int[] computeOriginOffset(int playerStepX, int playerStepZ) {
+        int w = footprintWidth;
+        if (w <= 1) {
+            return new int[]{0, 0};
+        }
+        int centerShift = -((w - 1) / 2);
+        if (playerStepZ < 0) {
+            // Player looking NORTH (-Z): extend north, center X
+            return new int[]{centerShift, -(w - 1)};
+        }
+        if (playerStepZ > 0) {
+            // Player looking SOUTH (+Z): extend south, center X
+            return new int[]{centerShift, 0};
+        }
+        if (playerStepX > 0) {
+            // Player looking EAST (+X): extend east, center Z
+            return new int[]{0, centerShift};
+        }
+        // Player looking WEST (-X): extend west, center Z
+        return new int[]{-(w - 1), centerShift};
+    }
+
+    /** Returns {@code true} if {@code (localX, localZ)} is a strictly interior column (center of 3x3). */
+    public boolean isInteriorColumn(int localX, int localZ) {
+        return localX > 0 && localX < footprintWidth - 1
+                && localZ > 0 && localZ < footprintWidth - 1;
+    }
+
+    /**
+     * Returns {@code true} if {@code (localX, localZ)} lies on the front-center ladder column
+     * matching the tank's {@code FACING} direction ({@code facingStepX, facingStepZ}).
+     */
+    public boolean isFrontLadderColumn(int localX, int localZ, int facingStepX, int facingStepZ) {
+        if (!hasAccessLadder()) {
+            return false;
+        }
+        int mid = footprintWidth / 2;
+        if (facingStepZ < 0) {
+            return localZ == 0 && localX == mid;
+        }
+        if (facingStepZ > 0) {
+            return localZ == footprintWidth - 1 && localX == mid;
+        }
+        if (facingStepX > 0) {
+            return localX == footprintWidth - 1 && localZ == mid;
+        }
+        return localX == 0 && localZ == mid;
+    }
+
+    // -------------------------------------------------------------------------
+    // Multi-block Volume, Fill Ratio, Liquid Surface, Bucket I/O & Comparator
+    // -------------------------------------------------------------------------
+
+    /** Clamps a millibucket amount into {@code [0, multiblockCapacityMb()]}. */
+    public int clampMultiblockAmount(int amountMb) {
+        return Math.max(0, Math.min(multiblockCapacityMb(), amountMb));
+    }
+
+    /** Returns normalized multi-block fill ratio in {@code [0.0f, 1.0f]}. */
+    public float multiblockFillRatio(int storedMb) {
+        return LatexV2Contracts.tankFillFraction(storedMb, multiblockCapacityMb());
+    }
+
+    /** Returns discrete 0..4 visual fill stage for the assembled multi-block tank. */
+    public int multiblockFillStage4(int storedMb) {
+        return LatexV2Contracts.tankFillStage4(storedMb, multiblockCapacityMb());
+    }
+
+    /**
+     * Returns the Y height (blocks above the controller origin) of the liquid surface across the
+     * full {@code H}-block multi-block tank, or {@code 0.0} when empty.
+     */
+    public double multiblockLiquidSurfaceY(int storedMb) {
+        float ratio = multiblockFillRatio(storedMb);
+        if (ratio <= 0.0f) {
+            return 0.0;
+        }
+        float minY = multiblockMinLiquidY();
+        float maxY = multiblockMaxLiquidY();
+        return minY + ratio * (maxY - minY);
+    }
+
+    /**
+     * Returns {@code true} when a point in multi-block-relative coordinates
+     * ({@code entityPos - masterOriginPos}) lies inside the cylindrical liquid volume.
+     */
+    public boolean isInsideMultiblockLiquid(double relX, double relY, double relZ, int storedMb) {
+        if (storedMb <= 0) {
+            return false;
+        }
+        double surfaceY = multiblockLiquidSurfaceY(storedMb);
+        if (relY < 0.0 || relY > surfaceY + 0.18) {
+            return false;
+        }
+        double center = multiblockCenterXZ();
+        double dx = relX - center;
+        double dz = relZ - center;
+        double effectiveRadius = multiblockInnerRadiusBlocks() + FALL_IN_RADIUS_MARGIN;
+        return (dx * dx + dz * dz) <= (effectiveRadius * effectiveRadius);
+    }
+
+    /** Computes how many millibuckets can be inserted into the multi-block tank. */
+    public int computeMultiblockInsert(int currentMb, int requestedMb) {
+        if (requestedMb <= 0) {
+            return 0;
+        }
+        int clampedCurrent = clampMultiblockAmount(currentMb);
+        return Math.min(multiblockCapacityMb() - clampedCurrent, requestedMb);
+    }
+
+    /** Computes how many millibuckets can be drained from the multi-block tank. */
+    public int computeMultiblockDrain(int currentMb, int requestedMb) {
+        if (requestedMb <= 0) {
+            return 0;
+        }
+        return Math.min(clampMultiblockAmount(currentMb), requestedMb);
+    }
+
+    /** Returns {@code true} if a full 1,000 mB bucket can be poured into the multi-block tank. */
+    public boolean canAcceptBucketMultiblock(
+            LatexV2Contracts.TankLiquidType currentType,
+            int currentMb,
+            LatexV2Contracts.TankLiquidType incomingType
+    ) {
+        if (incomingType == null || !incomingType.isFilled()) {
+            return false;
+        }
+        boolean compatible = currentType == null || !currentType.isFilled() || currentMb <= 0 || currentType == incomingType;
+        return compatible && computeMultiblockInsert(currentMb, LatexV2Contracts.BUCKET_VOLUME_MB) >= LatexV2Contracts.BUCKET_VOLUME_MB;
+    }
+
+    /** Returns {@code true} if an empty bucket can scoop 1,000 mB from the multi-block tank. */
+    public boolean canFillEmptyBucketMultiblock(LatexV2Contracts.TankLiquidType currentType, int currentMb) {
+        return currentType != null
+                && currentType.isFilled()
+                && computeMultiblockDrain(currentMb, LatexV2Contracts.BUCKET_VOLUME_MB) >= LatexV2Contracts.BUCKET_VOLUME_MB;
+    }
+
+    /** Computes redstone comparator signal in {@code [0..15]} for the multi-block capacity. */
+    public int computeMultiblockComparatorSignal(int storedMb) {
+        int clamped = clampMultiblockAmount(storedMb);
+        if (clamped <= 0) {
+            return 0;
+        }
+        return Math.max(1, Math.min(15, (int) Math.floor(multiblockFillRatio(clamped) * 14.0f) + 1));
+    }
+
+    // -------------------------------------------------------------------------
+    // Legacy Single-Block Contract Math (Preserved for V2PureMathTest Parity)
+    // -------------------------------------------------------------------------
 
     /** Clamps a raw millibucket value into {@code [0, capacityMb]}. */
     public int clampAmount(int amountMb) {
