@@ -1,0 +1,100 @@
+{
+  "parent": "latexcraft:v5/collect_boss_charms",
+  "display": {
+    "icon": {
+      "id": "latexcraft:empress_velvet_veil_charm"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.six_boss_charms.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.six_boss_charms.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "abyssal_tide_amulet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:abyssal_tide_amulet"
+          }
+        ]
+      }
+    },
+    "broodmother_chitin_sigil": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:broodmother_chitin_sigil"
+          }
+        ]
+      }
+    },
+    "architect_kinetic_capacitor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:architect_kinetic_capacitor"
+          }
+        ]
+      }
+    },
+    "seraph_radiant_signet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:seraph_radiant_signet"
+          }
+        ]
+      }
+    },
+    "empress_velvet_veil_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:empress_velvet_veil_charm"
+          }
+        ]
+      }
+    },
+    "colossus_magma_core_charm": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:colossus_magma_core_charm"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "abyssal_tide_amulet"
+    ],
+    [
+      "broodmother_chitin_sigil"
+    ],
+    [
+      "architect_kinetic_capacitor"
+    ],
+    [
+      "seraph_radiant_signet"
+    ],
+    [
+      "empress_velvet_veil_charm"
+    ],
+    [
+      "colossus_magma_core_charm"
+    ]
+  ],
+  "rewards": {
+    "experience": 1200
+  }
+}
