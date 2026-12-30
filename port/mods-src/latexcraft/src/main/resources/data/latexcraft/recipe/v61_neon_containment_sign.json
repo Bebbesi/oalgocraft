@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RNR",
+    "SPS",
+    "RCR"
+  ],
+  "key": {
+    "R": "latexcraft:rubber_steel_nugget",
+    "N": "latexcraft:rose_neon_tube",
+    "S": "latexcraft:rubber_steel_ingot",
+    "P": "latexcraft:caution_trim_block",
+    "C": "latexcraft:cyan_neon_tube"
+  },
+  "result": {
+    "id": "latexcraft:neon_containment_sign",
+    "count": 2
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/latex_holo_projector"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/latex_holo_projector",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/latex_holo_projector",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/latex_holo_projector",
+      "y": 270
+    }
+  }
+}

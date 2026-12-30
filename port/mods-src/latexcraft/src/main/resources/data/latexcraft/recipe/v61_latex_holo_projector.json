@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " N ",
+    "CSC",
+    "POP"
+  ],
+  "key": {
+    "N": "latexcraft:cyan_neon_tube",
+    "C": "latexcraft:rubber_steel_ingot",
+    "S": "latexcraft:obsidian_latex_crystal",
+    "P": "latexcraft:polished_vulcanized_basalt",
+    "O": "latexcraft:rubber_steel_block"
+  },
+  "result": {
+    "id": "latexcraft:latex_holo_projector",
+    "count": 1
+  }
+}
