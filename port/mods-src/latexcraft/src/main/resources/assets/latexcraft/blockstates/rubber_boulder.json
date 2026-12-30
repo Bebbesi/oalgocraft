@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/rubber_boulder"
+      },
+      {
+        "model": "latexcraft:block/rubber_boulder",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/rubber_boulder",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/rubber_boulder",
+        "y": 270
+      }
+    ]
+  }
+}
