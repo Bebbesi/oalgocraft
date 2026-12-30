@@ -410,9 +410,11 @@
   var resolvedItemMap = null;
   var resolvedFromItems = null;
   var resolvedRuleCount = 0;
+  var itemLookupCache = null;
   var auMerged = false;
   var IdentifierClass = null;
   var AlmostUnifiedApi = null;
+  var ItemStackClass = null;
   var IngredientClass = null;
   var ByIngredientClass = null;
   var ArrayListClass = null;
@@ -427,6 +429,11 @@
     AlmostUnifiedApi = null;
   }
   try {
+    ItemStackClass = Java.loadClass('net.minecraft.world.item.ItemStack');
+  } catch (e) {
+    ItemStackClass = null;
+  }
+  try {
     IngredientClass = Java.loadClass('net.minecraft.world.item.crafting.Ingredient');
     ByIngredientClass = Java.loadClass('com.almostreliable.lootjs.core.filters.ItemFilterImpl$ByIngredient');
     ArrayListClass = Java.loadClass('java.util.ArrayList');
@@ -434,6 +441,22 @@
     IngredientClass = null;
     ByIngredientClass = null;
     ArrayListClass = null;
+  }
+
+  function getCachedItem(itemId) {
+    var cached = itemLookupCache[itemId];
+    if (cached !== undefined) return cached === false ? null : cached;
+    if (!Item.exists(itemId)) {
+      itemLookupCache[itemId] = false;
+      return null;
+    }
+    cached = Item.getItem(itemId);
+    if (cached === null || cached === undefined) {
+      itemLookupCache[itemId] = false;
+      return null;
+    }
+    itemLookupCache[itemId] = cached;
+    return cached;
   }
 
   function isAlmostUnifiedReady() {
@@ -454,27 +477,30 @@
   }
 
   function ensureMaps() {
-    var keys, i, fromId, toId;
+    var keys, i, fromId, toId, fromItem, toItem;
     if (resolvedIdMap !== null) return;
     resolvedIdMap = {};
     resolvedItemMap = {};
+    itemLookupCache = {};
     resolvedRuleCount = 0;
-    resolvedFromItems = ArrayListClass !== null ? new ArrayListClass() : [];
     keys = Object.keys(STATIC_REPLACEMENTS);
+    resolvedFromItems = ArrayListClass !== null ? new ArrayListClass(keys.length) : [];
     for (i = 0; i < keys.length; i++) {
       fromId = keys[i];
       if (IGNORED_ITEMS[fromId]) continue;
       toId = STATIC_REPLACEMENTS[fromId];
       if (!toId || fromId === toId) continue;
-      if (Item.exists(fromId) && Item.exists(toId)) {
-        resolvedIdMap[fromId] = toId;
-        resolvedItemMap[fromId] = Item.getItem(toId);
-        resolvedRuleCount++;
-        if (ArrayListClass !== null) {
-          resolvedFromItems.add(Item.getItem(fromId));
-        } else {
-          resolvedFromItems.push(fromId);
-        }
+      fromItem = getCachedItem(fromId);
+      if (fromItem === null) continue;
+      toItem = getCachedItem(toId);
+      if (toItem === null) continue;
+      resolvedIdMap[fromId] = toId;
+      resolvedItemMap[fromId] = toItem;
+      resolvedRuleCount++;
+      if (ArrayListClass !== null) {
+        resolvedFromItems.add(fromItem);
+      } else {
+        resolvedFromItems.push(fromId);
       }
     }
   }
@@ -495,19 +521,24 @@
         tags.forEach(tagId => {
           var key = IdentifierClass !== null ? IdentifierClass.parse(tagId) : tagId;
           var targetStack = au.getTagTargetItem(key);
-          var canonicalId, entries;
+          var canonicalId, canonicalItem, entries;
           if (!targetStack || targetStack.empty) return;
           canonicalId = targetStack.id;
-          if (!canonicalId || IGNORED_ITEMS[canonicalId] || !Item.exists(canonicalId)) return;
+          if (!canonicalId || IGNORED_ITEMS[canonicalId]) return;
+          canonicalItem = getCachedItem(canonicalId);
+          if (canonicalItem === null) return;
           entries = au.getTagEntries(key);
           if (!entries) return;
           entries.forEach(entryId => {
-            if (entryId && entryId !== canonicalId && !IGNORED_ITEMS[entryId] && !resolvedIdMap[entryId] && Item.exists(entryId)) {
+            var entryItem;
+            if (entryId && entryId !== canonicalId && !IGNORED_ITEMS[entryId] && !resolvedIdMap[entryId]) {
+              entryItem = getCachedItem(entryId);
+              if (entryItem === null) return;
               resolvedIdMap[entryId] = canonicalId;
-              resolvedItemMap[entryId] = Item.getItem(canonicalId);
+              resolvedItemMap[entryId] = canonicalItem;
               resolvedRuleCount++;
               if (ArrayListClass !== null) {
-                resolvedFromItems.add(Item.getItem(entryId));
+                resolvedFromItems.add(entryItem);
               } else {
                 resolvedFromItems.push(entryId);
               }
@@ -599,11 +630,15 @@
     }
 
     builder.modifyLoot(itemFilter, stack => {
-      var itemId, targetId;
+      var itemId, targetId, targetItem;
       if (!stack || stack.empty) return stack;
       itemId = stack.id;
       targetId = resolvedIdMap[itemId];
       if (targetId && targetId !== itemId) {
+        targetItem = resolvedItemMap[itemId];
+        if (targetItem && ItemStackClass !== null) {
+          return new ItemStackClass(targetItem, stack.count);
+        }
         return Item.of(targetId, stack.count);
       }
       return stack;

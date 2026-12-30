@@ -292,7 +292,38 @@
     return IdentifierClass !== null ? IdentifierClass.parse(tagId) : tagId;
   }
 
-  function collectUnifiedTags() {
+  const SAFE_JAVA_CLASS_NAMES = {
+    'java.lang.String': true,
+    'java.lang.Integer': true,
+    'java.lang.Long': true,
+    'java.lang.Float': true,
+    'java.lang.Double': true,
+    'java.lang.Short': true,
+    'java.lang.Byte': true,
+    'java.lang.Boolean': true,
+    'java.lang.Character': true,
+    'net.minecraft.resources.Identifier': true,
+    'net.minecraft.resources.ResourceKey': true,
+    'net.minecraft.tags.TagKey': true
+  };
+
+  function getCachedItem(itemId, itemCache) {
+    var cached = itemCache[itemId];
+    if (cached !== undefined) return cached === false ? null : cached;
+    if (!Item.exists(itemId)) {
+      itemCache[itemId] = false;
+      return null;
+    }
+    cached = Item.getItem(itemId);
+    if (cached === null || cached === undefined) {
+      itemCache[itemId] = false;
+      return null;
+    }
+    itemCache[itemId] = cached;
+    return cached;
+  }
+
+  function collectUnifiedTags(itemCache) {
     var result = {};
     var fromAlmostUnified = 0;
     var au = getAlmostUnifiedApi();
@@ -311,13 +342,13 @@
               var canonicalId, entries, itemList;
               if (!targetStack || targetStack.empty) return;
               canonicalId = targetStack.id;
-              if (!canonicalId || IGNORED_ITEMS[canonicalId] || !Item.exists(canonicalId)) return;
+              if (!canonicalId || IGNORED_ITEMS[canonicalId] || getCachedItem(canonicalId, itemCache) === null) return;
 
               entries = au.getTagEntries(key);
               if (!entries) return;
               itemList = [];
               entries.forEach(itemId => {
-                if (itemId && !IGNORED_ITEMS[itemId] && Item.exists(itemId)) {
+                if (itemId && !IGNORED_ITEMS[itemId] && getCachedItem(itemId, itemCache) !== null) {
                   itemList.push(itemId);
                 }
               });
@@ -342,11 +373,11 @@
     for (i = 0; i < fallbackTagIds.length; i++) {
       tagId = fallbackTagIds[i];
       def = FALLBACK_UNIFIED_TAGS[tagId];
-      if (!Item.exists(def.canonical)) continue;
+      if (getCachedItem(def.canonical, itemCache) === null) continue;
       validItems = [];
       for (j = 0; j < def.items.length; j++) {
         id = def.items[j];
-        if (!IGNORED_ITEMS[id] && Item.exists(id)) {
+        if (!IGNORED_ITEMS[id] && getCachedItem(id, itemCache) !== null) {
           validItems.push(id);
         }
       }
@@ -397,15 +428,19 @@
 
   // Returns false if value contains a custom Ingredient or unrecognized component type
   // so caller falls back cleanly to recipe.json scanning for that single recipe.
-  function collectItemsFromValue(val, itemToId, hitMap, isInput) {
-    var t, id, values, holder, i, n, cls, name;
+  function collectItemsFromValue(val, itemToId, seenMap, gen, hitBuf, isInput) {
+    var t, id, values, holder, i, n, cls;
     if (val === null || val === undefined) return true;
     t = typeof val;
     if (t === 'string' || t === 'number' || t === 'boolean') return true;
+    if (IdentifierClass !== null && val instanceof IdentifierClass) return true;
     if (val instanceof ItemStackClass) {
       if (!val.isEmpty()) {
         id = itemToId.get(val.getItem());
-        if (id != null) hitMap[id] = true;
+        if (id != null && seenMap[id] !== gen) {
+          seenMap[id] = gen;
+          hitBuf.push(id);
+        }
       }
       return true;
     }
@@ -415,32 +450,35 @@
       if (val.isCustom()) return false;
       values = val.getValues();
       if (values != null && values.size() === 1) {
-        holder = values.iterator().next();
+        holder = values.get(0);
         if (holder != null) {
           id = itemToId.get(holder.value());
-          if (id != null) hitMap[id] = true;
+          if (id != null && seenMap[id] !== gen) {
+            seenMap[id] = gen;
+            hitBuf.push(id);
+          }
         }
       }
       return true;
     }
     if (val instanceof SizedIngredientClass) {
-      return collectItemsFromValue(val.ingredient(), itemToId, hitMap, isInput);
+      return collectItemsFromValue(val.ingredient(), itemToId, seenMap, gen, hitBuf, isInput);
     }
     if (val instanceof ListClass) {
       for (i = 0, n = val.size(); i < n; i++) {
-        if (!collectItemsFromValue(val.get(i), itemToId, hitMap, isInput)) return false;
+        if (!collectItemsFromValue(val.get(i), itemToId, seenMap, gen, hitBuf, isInput)) return false;
       }
       return true;
     }
     if (val instanceof OptionalClass) {
       if (val.isPresent()) {
-        return collectItemsFromValue(val.get(), itemToId, hitMap, isInput);
+        return collectItemsFromValue(val.get(), itemToId, seenMap, gen, hitBuf, isInput);
       }
       return true;
     }
     if (Array.isArray(val)) {
       for (i = 0; i < val.length; i++) {
-        if (!collectItemsFromValue(val[i], itemToId, hitMap, isInput)) return false;
+        if (!collectItemsFromValue(val[i], itemToId, seenMap, gen, hitBuf, isInput)) return false;
       }
       return true;
     }
@@ -448,36 +486,33 @@
       cls = val.getClass();
       if (cls.isArray()) {
         for (i = 0; i < val.length; i++) {
-          if (!collectItemsFromValue(val[i], itemToId, hitMap, isInput)) return false;
+          if (!collectItemsFromValue(val[i], itemToId, seenMap, gen, hitBuf, isInput)) return false;
         }
         return true;
       }
-      name = cls.getName();
-      if (name === 'java.lang.String' || name === 'java.lang.Integer' || name === 'java.lang.Long' ||
-          name === 'java.lang.Float' || name === 'java.lang.Double' || name === 'java.lang.Short' ||
-          name === 'java.lang.Byte' || name === 'java.lang.Boolean' || name === 'java.lang.Character' ||
-          name === 'net.minecraft.resources.Identifier' || name === 'net.minecraft.resources.ResourceKey' ||
-          name === 'net.minecraft.tags.TagKey' || cls.isEnum()) {
+      if (SAFE_JAVA_CLASS_NAMES[cls.getName()] || cls.isEnum()) {
         return true;
       }
     }
     return false;
   }
 
-  function scanJsonForMatches(rawJson, itemRegex, idMap, hitMap) {
+  function scanJsonForMatches(rawJson, itemRegex, idMap, seenMap, gen, hitBuf) {
     var m, id;
     itemRegex.lastIndex = 0;
     while ((m = itemRegex.exec(rawJson)) !== null) {
       if (m.index > 0 && rawJson.charCodeAt(m.index - 1) === 35) continue; // skip '#' tag refs
       id = m[0];
-      if (idMap[id] !== undefined) {
-        hitMap[id] = true;
+      if (idMap[id] !== undefined && seenMap[id] !== gen) {
+        seenMap[id] = gen;
+        hitBuf.push(id);
       }
     }
   }
 
   ServerEvents.recipes(event => {
-    var collected = collectUnifiedTags();
+    var itemCache = {};
+    var collected = collectUnifiedTags(itemCache);
     var unifiedTags = collected.tags;
     var tagIds = Object.keys(unifiedTags);
     var inputReplacements = 0;
@@ -486,6 +521,7 @@
     var excludedTypes, inputItemToId, outputItemToId, inputIdToTag, inputMatchArgs, outputIdToCanonical, namespaces;
     var nsKeys, nsPattern, unifiedItemRegex;
     var pendingInputs, pendingOutputs, unscannableInputIds, unscannableOutputIds;
+    var inSeen, outSeen, inBuf, outBuf, scanGen;
     var rid, inIds, outIds, idFilter;
 
     if (ItemStackClass === null || IngredientClass === null || SizedIngredientClass === null ||
@@ -532,8 +568,8 @@
 
       for (j = 0; j < def.items.length; j++) {
         itemId = def.items[j];
-        itemObj = Item.getItem(itemId);
-        if (itemObj === null || itemObj === undefined) continue;
+        itemObj = getCachedItem(itemId, itemCache);
+        if (itemObj === null) continue;
 
         inputItemToId.put(itemObj, itemId);
         inputIdToTag[itemId] = tagIngredient;
@@ -566,16 +602,22 @@
     pendingOutputs = [];
     unscannableInputIds = [];
     unscannableOutputIds = [];
+    inSeen = {};
+    outSeen = {};
+    inBuf = [];
+    outBuf = [];
+    scanGen = 0;
 
     event.forEachRecipe({}, recipe => {
-      var typeFn, inHits, outHits, inComplete, outComplete;
-      var inVals, outVals, k, entry, rawJson, recipeId, inHitKeys, outHitKeys;
+      var typeFn, inComplete, outComplete;
+      var inVals, outVals, k, entry, rawJson, recipeId;
       if (!recipe || recipe.removed) return;
       typeFn = recipe.type;
       if (typeFn && excludedTypes[typeFn.idString]) return;
 
-      inHits = {};
-      outHits = {};
+      scanGen++;
+      inBuf.length = 0;
+      outBuf.length = 0;
       inComplete = true;
       outComplete = true;
 
@@ -584,7 +626,7 @@
         for (k = 0; k < inVals.length; k++) {
           entry = inVals[k];
           if (entry !== null && entry !== undefined) {
-            if (!collectItemsFromValue(entry.value, inputItemToId, inHits, true)) {
+            if (!collectItemsFromValue(entry.value, inputItemToId, inSeen, scanGen, inBuf, true)) {
               inComplete = false;
               break;
             }
@@ -597,7 +639,7 @@
         for (k = 0; k < outVals.length; k++) {
           entry = outVals[k];
           if (entry !== null && entry !== undefined) {
-            if (!collectItemsFromValue(entry.value, outputItemToId, outHits, false)) {
+            if (!collectItemsFromValue(entry.value, outputItemToId, outSeen, scanGen, outBuf, false)) {
               outComplete = false;
               break;
             }
@@ -610,8 +652,8 @@
       if (!inComplete || !outComplete) {
         if (recipe.json !== null && recipe.json !== undefined && unifiedItemRegex !== null) {
           rawJson = String(recipe.json);
-          if (!inComplete) scanJsonForMatches(rawJson, unifiedItemRegex, inputIdToTag, inHits);
-          if (!outComplete) scanJsonForMatches(rawJson, unifiedItemRegex, outputIdToCanonical, outHits);
+          if (!inComplete) scanJsonForMatches(rawJson, unifiedItemRegex, inputIdToTag, inSeen, scanGen, inBuf);
+          if (!outComplete) scanJsonForMatches(rawJson, unifiedItemRegex, outputIdToCanonical, outSeen, scanGen, outBuf);
         } else {
           recipeId = String(recipe.getOrCreateId());
           if (!inComplete) unscannableInputIds.push(recipeId);
@@ -619,21 +661,19 @@
         }
       }
 
-      inHitKeys = Object.keys(inHits);
-      if (inHitKeys.length > 0) {
+      if (inBuf.length > 0) {
         if (recipeId === null) recipeId = String(recipe.getOrCreateId());
-        for (k = 0; k < inHitKeys.length; k++) {
+        for (k = 0; k < inBuf.length; k++) {
           pendingInputs.push(recipeId);
-          pendingInputs.push(inHitKeys[k]);
+          pendingInputs.push(inBuf[k]);
         }
       }
 
-      outHitKeys = Object.keys(outHits);
-      if (outHitKeys.length > 0) {
+      if (outBuf.length > 0) {
         if (recipeId === null) recipeId = String(recipe.getOrCreateId());
-        for (k = 0; k < outHitKeys.length; k++) {
+        for (k = 0; k < outBuf.length; k++) {
           pendingOutputs.push(recipeId);
-          pendingOutputs.push(outHitKeys[k]);
+          pendingOutputs.push(outBuf[k]);
         }
       }
     });
