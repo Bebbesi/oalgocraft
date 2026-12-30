@@ -1,0 +1,83 @@
+{
+  "decoration_step": "vegetal_decoration",
+  "canonical_step_order": [
+    "latexcraft:v65_imperial_obsidian_banyan_tree",
+    "latexcraft:v65_crystalline_prism_sequoia",
+    "latexcraft:v65_crimson_bonsai_arch_grove",
+    "latexcraft:v65_floating_amethyst_monolith",
+    "latexcraft:v65_cavern_bioluminescent_bridge",
+    "latexcraft:v65_cavern_liquid_goo_waterfall",
+    "latexcraft:v65_cavern_giant_crystal_cluster_arch",
+    "latexcraft:v65_abyssal_hydrothermal_chimney_reef"
+  ],
+  "recommended_block_tags": {
+    "minecraft:logs": [
+      "latexcraft:amethyst_bark_log"
+    ],
+    "minecraft:leaves": [
+      "latexcraft:amethyst_crystal_leaves"
+    ],
+    "minecraft:climbable": [
+      "latexcraft:glowing_banyan_roots"
+    ],
+    "minecraft:mineable/axe": [
+      "latexcraft:amethyst_bark_log",
+      "latexcraft:glowing_banyan_roots"
+    ],
+    "minecraft:mineable/pickaxe": [
+      "latexcraft:hydrothermal_vent_chimney"
+    ]
+  },
+  "biomes": {
+    "latexcraft:velvet_rubber_forest": [
+      "latexcraft:v65_imperial_obsidian_banyan_tree",
+      "latexcraft:v65_crimson_bonsai_arch_grove",
+      "latexcraft:v65_cavern_bioluminescent_bridge",
+      "latexcraft:v65_cavern_liquid_goo_waterfall"
+    ],
+    "latexcraft:metallic_canopy_glades": [
+      "latexcraft:v65_imperial_obsidian_banyan_tree",
+      "latexcraft:v65_crystalline_prism_sequoia",
+      "latexcraft:v65_cavern_bioluminescent_bridge"
+    ],
+    "latexcraft:pearlescent_latex_marsh": [
+      "latexcraft:v65_imperial_obsidian_banyan_tree",
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v65_abyssal_hydrothermal_chimney_reef"
+    ],
+    "latexcraft:latex_basin": [
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v65_abyssal_hydrothermal_chimney_reef"
+    ],
+    "latexcraft:bioluminescent_abyss_canyon": [
+      "latexcraft:v65_cavern_bioluminescent_bridge",
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v65_cavern_giant_crystal_cluster_arch",
+      "latexcraft:v65_abyssal_hydrothermal_chimney_reef"
+    ],
+    "latexcraft:crimson_resin_grottos": [
+      "latexcraft:v65_crimson_bonsai_arch_grove",
+      "latexcraft:v65_cavern_bioluminescent_bridge",
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v65_cavern_giant_crystal_cluster_arch"
+    ],
+    "latexcraft:amethyst_crystal_savanna": [
+      "latexcraft:v65_crystalline_prism_sequoia",
+      "latexcraft:v65_floating_amethyst_monolith",
+      "latexcraft:v65_cavern_giant_crystal_cluster_arch"
+    ],
+    "latexcraft:obsidian_spire_highlands": [
+      "latexcraft:v65_crystalline_prism_sequoia",
+      "latexcraft:v65_floating_amethyst_monolith",
+      "latexcraft:v65_cavern_giant_crystal_cluster_arch"
+    ],
+    "latexcraft:rubber_wastes": [
+      "latexcraft:v65_floating_amethyst_monolith",
+      "latexcraft:v65_cavern_liquid_goo_waterfall"
+    ],
+    "latexcraft:containment_citadel_grounds": [
+      "latexcraft:v65_crimson_bonsai_arch_grove",
+      "latexcraft:v65_cavern_bioluminescent_bridge"
+    ]
+  }
+}

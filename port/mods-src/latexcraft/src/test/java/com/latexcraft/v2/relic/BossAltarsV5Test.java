@@ -59,7 +59,7 @@ class BossAltarsV5Test {
     void standaloneRegistrationContractWiresAltarAndAllSixCatalysts() {
         assertEquals(6, ModBossAltarsV5.CATALYST_IDS.size());
         assertEquals(6, ModBossAltarsV5.CATALYST_TO_BOSS_ID.size());
-        assertEquals(8, BossSummonTarget.values().length);
+        assertEquals(10, BossSummonTarget.values().length);
         assertEquals(13, SovereignSummonAltarBlock.LIGHT_LEVEL);
         assertEquals(1_200L, SovereignSummonAltarBlock.ALTAR_COOLDOWN_TICKS);
         assertEquals(64.0, SovereignSummonAltarBlock.ACTIVE_BOSS_EXCLUSION_RADIUS, 1.0E-6);
@@ -76,7 +76,10 @@ class BossAltarsV5Test {
         for (BossSummonTarget target : BossSummonTarget.values()) {
             String expectedBoss = ModBossAltarsV5.CATALYST_TO_BOSS_ID.getOrDefault(
                     target.catalystItemId(),
-                    ModBossTrophiesV6.CATALYST_TO_BOSS_V6_ID.get(target.catalystItemId())
+                    ModBossTrophiesV6.CATALYST_TO_BOSS_V6_ID.getOrDefault(
+                            target.catalystItemId(),
+                            ModRelicPantheonV8.CATALYST_TO_BOSS_V8_ID.get(target.catalystItemId())
+                    )
             );
             assertEquals(
                     expectedBoss,

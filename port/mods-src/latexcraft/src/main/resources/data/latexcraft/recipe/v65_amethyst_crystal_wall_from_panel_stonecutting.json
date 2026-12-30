@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:amethyst_latex_panel",
+  "result": {
+    "id": "latexcraft:amethyst_crystal_wall",
+    "count": 1
+  }
+}

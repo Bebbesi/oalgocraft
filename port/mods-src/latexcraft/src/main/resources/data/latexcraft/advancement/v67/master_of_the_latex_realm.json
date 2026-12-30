@@ -1,0 +1,197 @@
+{
+  "parent": "latexcraft:v66/supreme_pantheon_10",
+  "display": {
+    "icon": {
+      "id": "latexcraft:archon_halo_pedestal"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.master_of_the_latex_realm.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.master_of_the_latex_realm.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "sovereign_abyssal_crown": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:sovereign_abyssal_crown"
+          }
+        ]
+      }
+    },
+    "broodmother_crystal_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:broodmother_crystal_heart"
+          }
+        ]
+      }
+    },
+    "architect_prime_core": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:architect_prime_core"
+          }
+        ]
+      }
+    },
+    "crimson_seraph_halo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:crimson_seraph_halo"
+          }
+        ]
+      }
+    },
+    "empress_obsidian_diadem": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:empress_obsidian_diadem"
+          }
+        ]
+      }
+    },
+    "colossus_vulcan_heart": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:colossus_vulcan_heart"
+          }
+        ]
+      }
+    },
+    "behemoth_abyssal_fang": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:behemoth_abyssal_fang"
+          }
+        ]
+      }
+    },
+    "matriarch_prismatic_crown": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:matriarch_prismatic_crown"
+          }
+        ]
+      }
+    },
+    "archon_eclipse_halo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:archon_eclipse_halo"
+          }
+        ]
+      }
+    },
+    "hydra_velvet_crown": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:hydra_velvet_crown"
+          }
+        ]
+      }
+    },
+    "wearing_sovereign_armor": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:equipment": {
+              "head": {
+                "items": "latexcraft:sovereign_abyssal_helmet"
+              },
+              "chest": {
+                "items": "latexcraft:sovereign_abyssal_chestplate"
+              },
+              "legs": {
+                "items": "latexcraft:sovereign_abyssal_leggings"
+              },
+              "feet": {
+                "items": "latexcraft:sovereign_abyssal_boots"
+              }
+            }
+          }
+        }
+      }
+    },
+    "entered_sovereign_colosseum": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_obsidian_sovereign_colosseum"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "sovereign_abyssal_crown"
+    ],
+    [
+      "broodmother_crystal_heart"
+    ],
+    [
+      "architect_prime_core"
+    ],
+    [
+      "crimson_seraph_halo"
+    ],
+    [
+      "empress_obsidian_diadem"
+    ],
+    [
+      "colossus_vulcan_heart"
+    ],
+    [
+      "behemoth_abyssal_fang"
+    ],
+    [
+      "matriarch_prismatic_crown"
+    ],
+    [
+      "archon_eclipse_halo"
+    ],
+    [
+      "hydra_velvet_crown"
+    ],
+    [
+      "wearing_sovereign_armor"
+    ],
+    [
+      "entered_sovereign_colosseum"
+    ]
+  ],
+  "rewards": {
+    "experience": 10000
+  }
+}

@@ -716,6 +716,125 @@ public sealed class PackSyncServiceTests : IDisposable
             Assert.True(PackSyncService.ETagsMatch(installed[mod.Name], mod.ETag));
     }
 
+    [Fact]
+    public async Task SyncAsync_ChannelSwitch_ReplacesPackAndMods_AndFailsBeforeChangingAnythingWithoutMods()
+    {
+        var paths = CreatePaths();
+        var zips = new Dictionary<string, byte[]>
+        {
+            ["v1"] = BuildZip(new Dictionary<string, string> { ["config/pack.toml"] = "main" }),
+            ["v2-beta"] = BuildZip(new Dictionary<string, string> { ["config/pack.toml"] = "development" })
+        };
+        string Release(string tag) => $$"""
+            {"tag_name":"{{tag}}","published_at":"2026-12-30T00:00:00Z","assets":[{"id":{{tag.Length}},"name":"modpack.zip",
+             "size":{{zips[tag].Length}},"digest":"sha256:{{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(zips[tag])).ToLowerInvariant()}}",
+             "browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/{{tag}}/modpack.zip"}]}
+            """;
+        var modDownloadsWork = true;
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (request.RequestUri.Host == "api.github.com")
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+                {
+                    Content = new StringContent(path.EndsWith("/latest", StringComparison.Ordinal)
+                        ? Release("v1") : "[" + Release("v2-beta") + "]", Encoding.UTF8, "application/json")
+                });
+            if (path.EndsWith("modpack.zip", StringComparison.Ordinal))
+                return Task.FromResult(BytesResponse(zips[path.Split('/')[^2]]));
+            return Task.FromResult(modDownloadsWork ? BytesResponse([1, 2, 3]) : new HttpResponseMessage(HttpStatusCode.NotFound));
+        });
+        using var sync = new PackSyncService(paths, handler);
+        var main = new SequenceModListingClient([Mod("Shared.jar", 3, "s", "s"), Mod("OnlyMain.jar", 3, "m", "m")]);
+        var development = new SequenceModListingClient([Mod("Shared.jar", 3, "s", "s"), Mod("OnlyDev.jar", 3, "d", "d")]);
+        var modsDir = Path.Combine(paths.GameDirectory, "mods");
+        Task<PackSyncResult> Sync(IModListingClient mods, PackChannel channel, bool syncMods = true) =>
+            sync.SyncAsync(mods, reinstall: false, new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None, syncMods, channel);
+        string[] Jars() => [.. Directory.GetFiles(modsDir, "*.jar").Select(f => Path.GetFileName(f)!).Order()];
+        string PackToml() => File.ReadAllText(Path.Combine(paths.GameDirectory, "config", "pack.toml"));
+
+        await Sync(main, PackChannel.Main);
+        File.WriteAllBytes(Path.Combine(modsDir, "Players-own.jar"), [9]);
+        Assert.False(sync.NeedsChannelSwitch(PackChannel.Main));
+        Assert.True(sync.NeedsChannelSwitch(PackChannel.Development));
+
+        // The development bucket is empty (the server answers with an error): nothing changes.
+        await Assert.ThrowsAsync<AccessUnavailableException>(() => Sync(new UnavailableListingClient(), PackChannel.Development));
+        Assert.Equal(["OnlyMain.jar", "Players-own.jar", "Shared.jar"], Jars());
+        Assert.Equal("main", PackToml());
+        Assert.False(sync.NeedsChannelSwitch(PackChannel.Main));
+
+        // Cut off halfway: the pack belongs to no channel, so the next sync of either one does everything again.
+        modDownloadsWork = false;
+        await Assert.ThrowsAnyAsync<Exception>(() => Sync(development, PackChannel.Development));
+        Assert.True(sync.NeedsChannelSwitch(PackChannel.Main));
+        Assert.True(sync.NeedsChannelSwitch(PackChannel.Development));
+        modDownloadsWork = true;
+
+        // Mods follow the channel even when the player had put off a mod update.
+        await Sync(development, PackChannel.Development, syncMods: false);
+        Assert.Equal(["OnlyDev.jar", "Players-own.jar", "Shared.jar"], Jars());
+        Assert.Equal("development", PackToml());
+        Assert.False(sync.NeedsChannelSwitch(PackChannel.Development));
+
+        await Sync(main, PackChannel.Main);
+        Assert.Equal(["OnlyMain.jar", "Players-own.jar", "Shared.jar"], Jars());
+        Assert.Equal("main", PackToml());
+    }
+
+    [Fact]
+    public async Task SyncAsync_SwitchCutOffWhileUnpacking_GoesBackToMainWithoutDevelopmentFiles()
+    {
+        var paths = CreatePaths();
+        var zips = new Dictionary<string, byte[]>
+        {
+            ["v1"] = BuildZip(new Dictionary<string, string> { ["config/a.toml"] = "main", ["config/z.toml"] = "main" }),
+            ["v2-beta"] = BuildZip(new Dictionary<string, string>
+            {
+                ["config/a.toml"] = "development", ["config/dev-only.toml"] = "development", ["config/z.toml"] = "development"
+            })
+        };
+        string Release(string tag) => $$"""
+            {"tag_name":"{{tag}}","published_at":"2026-12-30T00:00:00Z","assets":[{"id":{{tag.Length}},"name":"modpack.zip",
+             "size":{{zips[tag].Length}},"digest":"sha256:{{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(zips[tag])).ToLowerInvariant()}}",
+             "browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/{{tag}}/modpack.zip"}]}
+            """;
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            var path = request.RequestUri!.AbsolutePath;
+            if (request.RequestUri.Host != "api.github.com")
+                return Task.FromResult(BytesResponse(zips[path.Split('/')[^2]]));
+            return Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(path.EndsWith("/latest", StringComparison.Ordinal)
+                    ? Release("v1") : "[" + Release("v2-beta") + "]", Encoding.UTF8, "application/json")
+            });
+        });
+        using var sync = new PackSyncService(paths, handler);
+        Task Sync(PackChannel channel) => sync.SyncAsync(new SequenceModListingClient([[]]), reinstall: false,
+            new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None, syncMods: true, channel);
+        string Config(string name) => Path.Combine(paths.GameDirectory, "config", name);
+
+        await Sync(PackChannel.Main);
+        await File.WriteAllTextAsync(Config("players-own.toml"), "mine");
+        using (new FileStream(Config("z.toml"), FileMode.Open, FileAccess.Read, FileShare.None))
+            await Assert.ThrowsAnyAsync<Exception>(() => Sync(PackChannel.Development));
+        Assert.Equal("development", await File.ReadAllTextAsync(Config("a.toml"))); // it did stop halfway
+        Assert.True(File.Exists(Config("dev-only.toml")));
+
+        await Sync(PackChannel.Main);
+        Assert.Equal("main", await File.ReadAllTextAsync(Config("a.toml")));
+        Assert.Equal("main", await File.ReadAllTextAsync(Config("z.toml")));
+        Assert.False(File.Exists(Config("dev-only.toml")));
+        Assert.Equal("mine", await File.ReadAllTextAsync(Config("players-own.toml")));
+    }
+
+    private sealed class UnavailableListingClient : IModListingClient
+    {
+        public Task<ModListingFetchResult> GetModListingAsync(string? ifNoneMatch = null, CancellationToken ct = default) =>
+            throw new AccessUnavailableException("The development bucket has no mods in it yet.");
+    }
+
     private static byte[] BuildZip(Dictionary<string, string> entries)
     {
         using var ms = new MemoryStream();

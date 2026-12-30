@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "VNV",
+    " M "
+  ],
+  "key": {
+    "V": "latexcraft:vulcanized_rubber",
+    "N": "minecraft:note_block",
+    "M": "latexcraft:glowing_latex_coral_fan"
+  },
+  "result": {
+    "id": "latexcraft:music_disc_abyssal_depths",
+    "count": 1
+  }
+}

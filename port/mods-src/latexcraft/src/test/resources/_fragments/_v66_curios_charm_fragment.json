@@ -1,0 +1,8 @@
+{
+  "target": "data/curios/tags/item/charm.json",
+  "replace": false,
+  "values": [
+    "latexcraft:archon_eclipse_charm",
+    "latexcraft:hydra_regeneration_charm"
+  ]
+}

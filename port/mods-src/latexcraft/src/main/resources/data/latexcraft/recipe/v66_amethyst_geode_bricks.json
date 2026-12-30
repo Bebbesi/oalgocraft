@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BA",
+    "AB"
+  ],
+  "key": {
+    "B": "latexcraft:vulcanized_basalt_bricks",
+    "A": "latexcraft:amethyst_latex_geode_core"
+  },
+  "result": {
+    "id": "latexcraft:amethyst_geode_bricks",
+    "count": 4
+  }
+}

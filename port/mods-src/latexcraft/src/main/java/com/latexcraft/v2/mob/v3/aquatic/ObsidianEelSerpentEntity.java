@@ -11,6 +11,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -37,6 +38,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
@@ -99,6 +101,11 @@ public final class ObsidianEelSerpentEntity extends Monster {
                 .add(Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE);
     }
 
+    /** Returns {@code true} for any non-empty, non-lava fluid (water or LatexCraft V2 liquids). */
+    public static boolean isSwimmableFluid(FluidState fs) {
+        return fs != null && !fs.isEmpty() && !fs.is(FluidTags.LAVA);
+    }
+
     public static boolean checkSerpentSpawnRules(
             EntityType<ObsidianEelSerpentEntity> entityType,
             ServerLevelAccessor level,
@@ -109,13 +116,14 @@ public final class ObsidianEelSerpentEntity extends Monster {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
             return false;
         }
-        boolean inFluid = !level.getFluidState(pos).isEmpty();
-        if (inFluid) {
+        FluidState atPos = level.getFluidState(pos);
+        if (isSwimmableFluid(atPos)) {
             return true;
         }
         if (!level.getBlockState(pos).isAir()) {
@@ -123,7 +131,10 @@ public final class ObsidianEelSerpentEntity extends Monster {
         }
         BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
         checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
-        return !level.getFluidState(checkPos).isEmpty();
+        if (level.isOutsideBuildHeight(checkPos)) {
+            return false;
+        }
+        return isSwimmableFluid(level.getFluidState(checkPos));
     }
 
     @Override
@@ -168,9 +179,9 @@ public final class ObsidianEelSerpentEntity extends Monster {
         return !this.isPersistenceRequired();
     }
 
-    /** Returns {@code true} when immersed in vanilla water OR any LatexCraft liquid latex / goo. */
+    /** Returns {@code true} when immersed in vanilla water OR any non-lava LatexCraft liquid. */
     public boolean isInAnyFluid() {
-        return this.isInWater() || !this.level().getFluidState(this.blockPosition()).isEmpty();
+        return this.isInWater() || isSwimmableFluid(this.level().getFluidState(this.blockPosition()));
     }
 
     public boolean isLunging() {
@@ -457,7 +468,9 @@ public final class ObsidianEelSerpentEntity extends Monster {
                 int dy = rand.nextInt(5) - 2;
                 int dz = rand.nextInt(15) - 7;
                 probe.set(ox + dx, oy + dy, oz + dz);
-                if (lvl.isLoaded(probe) && !lvl.getFluidState(probe).isEmpty()) {
+                if (!lvl.isOutsideBuildHeight(probe)
+                        && lvl.isLoaded(probe)
+                        && isSwimmableFluid(lvl.getFluidState(probe))) {
                     this.waypointX = probe.getX() + 0.5;
                     this.waypointY = probe.getY() + 0.5;
                     this.waypointZ = probe.getZ() + 0.5;

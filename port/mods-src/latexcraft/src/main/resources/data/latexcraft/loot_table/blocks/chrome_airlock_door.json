@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:chrome_airlock_door",
+          "condition": {
+            "type": "minecraft:match_block",
+            "blocks": "latexcraft:chrome_airlock_door",
+            "state": {
+              "half": "lower"
+            }
+          }
+        }
+      ],
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      }
+    }
+  ],
+  "random_sequence": "latexcraft:blocks/chrome_airlock_door"
+}

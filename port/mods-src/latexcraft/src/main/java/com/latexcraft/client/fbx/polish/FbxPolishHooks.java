@@ -86,12 +86,11 @@ public final class FbxPolishHooks {
      * on the render hot path.
      */
     public static int polishColor(@Nullable FbxWearableSlot slot, int argb, float gloss, boolean shadowPass) {
-        boolean inShadow = shadowPass || FbxMaterialPolisher.isShadowPassRendering();
         return FbxMaterialPolisher.computePolishedTintArgb(
                 argb,
                 gloss,
                 LatexClientConfig.glossSpecularBoost(),
-                inShadow,
+                shadowPass,
                 FbxMaterialPolisher.isShaderPackInUse()
         );
     }

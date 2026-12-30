@@ -1,0 +1,11 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:hydra_crown_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:hydra_velvet_crown",
+    "count": 1
+  }
+}

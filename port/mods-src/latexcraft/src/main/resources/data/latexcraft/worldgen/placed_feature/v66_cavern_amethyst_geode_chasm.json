@@ -1,0 +1,68 @@
+{
+  "feature": "latexcraft:v66_cavern_amethyst_geode_chasm",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 4
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 14
+        },
+        "max_inclusive": {
+          "absolute": 48
+        }
+      }
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "direction_of_search": "down",
+      "max_steps": 14,
+      "allowed_search_condition": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      },
+      "target_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "latexcraft:dim_rubber_grass",
+          "latexcraft:glossy_obsidian_turf",
+          "latexcraft:latex_basin_mud",
+          "latexcraft:vulcanized_cobble",
+          "latexcraft:rubber_waste_rock",
+          "latexcraft:citadel_slate_block",
+          "latexcraft:crimson_resin_stone",
+          "latexcraft:vulcanized_basalt",
+          "latexcraft:metallic_rubber_shale",
+          "latexcraft:striated_rubber_strata",
+          "latexcraft:mossy_vulcanized_cobble",
+          "latexcraft:resin_veined_slate",
+          "latexcraft:pearlescent_latex_shale",
+          "latexcraft:goo_infused_basalt"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

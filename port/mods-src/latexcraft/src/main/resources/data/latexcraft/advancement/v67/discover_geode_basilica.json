@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v67/enter_geode_caverns",
+  "display": {
+    "icon": {
+      "id": "latexcraft:obsidian_rose_chandelier_grand"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_geode_basilica.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_geode_basilica.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "mega_bioluminescent_geode_basilica": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_bioluminescent_geode_basilica"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_bioluminescent_geode_basilica"
+    ]
+  ],
+  "rewards": {
+    "experience": 600
+  }
+}

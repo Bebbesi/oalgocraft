@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v3/mega_dungeon_delver",
+  "display": {
+    "icon": {
+      "id": "latexcraft:gilded_obsidian_door"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_velvet_imperial_palace.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_velvet_imperial_palace.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "mega_velvet_imperial_palace": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_velvet_imperial_palace"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_velvet_imperial_palace"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "BG",
+    "BR",
+    "BG"
+  ],
+  "key": {
+    "B": "latexcraft:gilded_obsidian_bricks",
+    "G": "minecraft:gold_ingot",
+    "R": "latexcraft:rose_crystal_spire"
+  },
+  "result": {
+    "id": "latexcraft:gilded_obsidian_door",
+    "count": 3
+  }
+}

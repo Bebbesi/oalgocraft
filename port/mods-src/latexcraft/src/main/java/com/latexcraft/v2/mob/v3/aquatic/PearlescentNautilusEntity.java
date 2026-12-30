@@ -10,6 +10,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.damagesource.DamageSource;
@@ -29,6 +30,7 @@ import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.phys.Vec3;
 
@@ -84,6 +86,11 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
                 .add(Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE);
     }
 
+    /** Returns {@code true} for any non-empty, non-lava fluid (water or LatexCraft V2 liquids). */
+    public static boolean isSwimmableFluid(FluidState fs) {
+        return fs != null && !fs.isEmpty() && !fs.is(FluidTags.LAVA);
+    }
+
     public static boolean checkNautilusSpawnRules(
             EntityType<PearlescentNautilusEntity> entityType,
             ServerLevelAccessor level,
@@ -94,12 +101,13 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
             return false;
         }
-        if (!level.getFluidState(pos).isEmpty()) {
+        if (isSwimmableFluid(level.getFluidState(pos))) {
             return true;
         }
         if (!level.getBlockState(pos).isAir()) {
@@ -107,7 +115,10 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
         }
         BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
         checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
-        return !level.getFluidState(checkPos).isEmpty();
+        if (level.isOutsideBuildHeight(checkPos)) {
+            return false;
+        }
+        return isSwimmableFluid(level.getFluidState(checkPos));
     }
 
     @Override
@@ -149,7 +160,7 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
     }
 
     public boolean isInAnyFluid() {
-        return this.isInWater() || !this.level().getFluidState(this.blockPosition()).isEmpty();
+        return this.isInWater() || isSwimmableFluid(this.level().getFluidState(this.blockPosition()));
     }
 
     public float getJetPulse() {
@@ -361,7 +372,9 @@ public final class PearlescentNautilusEntity extends PathfinderMob {
                 int dy = rand.nextInt(5) - 2;
                 int dz = rand.nextInt(13) - 6;
                 probe.set(ox + dx, oy + dy, oz + dz);
-                if (lvl.isLoaded(probe) && !lvl.getFluidState(probe).isEmpty()) {
+                if (!lvl.isOutsideBuildHeight(probe)
+                        && lvl.isLoaded(probe)
+                        && isSwimmableFluid(lvl.getFluidState(probe))) {
                     this.waypointX = probe.getX() + 0.5;
                     this.waypointY = probe.getY() + 0.5;
                     this.waypointZ = probe.getZ() + 0.5;

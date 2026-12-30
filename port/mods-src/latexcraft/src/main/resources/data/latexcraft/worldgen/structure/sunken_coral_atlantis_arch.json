@@ -21,7 +21,12 @@
             "max_inclusive": 2
           },
           "weight": 6
-        },
+        }
+      ]
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": [
         {
           "type": "latexcraft:obsidian_eel_serpent",
           "count": {

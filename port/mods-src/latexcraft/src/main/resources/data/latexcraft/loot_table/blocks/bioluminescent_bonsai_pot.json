@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/bioluminescent_bonsai_pot",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:bioluminescent_bonsai_pot"
+        }
+      ]
+    }
+  ]
+}

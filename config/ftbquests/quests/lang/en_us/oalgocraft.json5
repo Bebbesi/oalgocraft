@@ -2595,7 +2595,7 @@
   "quest.6E9A1DB27CCA375C.quest_desc": [
     "Combine 4 Obsidian, 4 Vulcanized Rubber, and 1 Rubber Steel Block to forge Vulcanized Portal Frames for your gateway to The Latex Dimension.",
     "Build a rectangular frame and ignite it with Flint and Steel, a Fire Charge, a Processed Latex Orb, or a Black Liquid Latex Bucket.",
-    "Step through to explore 10 handcrafted biomes, glowing vaulted caverns, and towering architectural landmarks."
+    "Step through to explore 12 handcrafted biomes (10 surface + 2 deep cavern), glowing vaulted caverns, and 140 towering architectural landmarks."
   ],
   "task.6E606E1C00D96604.title": "Gather 12 Obsidian for Portal Frames",
   "quest.3DB997F27A86CD85.title": "Chart the Latex Mega-Dungeons",
@@ -2626,7 +2626,7 @@
   "quest.5FF86B02A2EFDC50.subtitle": "Optional Bosses · LatexCraft Replayable",
   "quest.5FF86B02A2EFDC50.quest_desc": [
     "Craft the gilded Sovereign Summoning Altar to refight any sovereign boss on demand inside The Latex Dimension (60-second recharge and 64-block arena guard).",
-    "Forge dedicated Boss Catalysts—Abyssal Sovereign Idol, Broodmother Egg Catalyst, Architect Override Key, Seraph Crimson Chalice, Empress Obsidian Seal, Colossus Vulcan Core, Behemoth Trench Conch, and Matriarch Prism Core.",
+    "Forge all 10 dedicated Boss Catalysts—Abyssal Sovereign Idol, Broodmother Egg Catalyst, Architect Override Key, Seraph Crimson Chalice, Empress Obsidian Seal, Colossus Vulcan Core, Behemoth Trench Conch, Matriarch Prism Core, Archon Eclipse Seal, and Hydra Abyss Chalice.",
     "Right-click the Altar with any catalyst to rally teammates for extra Epic Boss Trophies, Signature Weapons, and Boss Relic Charms."
   ],
   "task.4F91B3DD6A6BAE11.title": "Learn Sovereign Summoning Altar and Catalyst Rites",
@@ -2987,8 +2987,8 @@
   "quest.4DC64F928D5C60EE.subtitle": "LatexCraft Endgame · Atomic Age",
   "quest.4DC64F928D5C60EE.quest_desc": [
     "Craft the fireproof Netherite-plus Sovereign Abyssal Armor set (Helmet, Chestplate, Leggings, and Boots) for permanent Resistance I, Speed I, and total immunity to Black Goo and Rubber Bound.",
-    "Complete your loadout with the 5-piece Sovereign Abyssal Toolset (Pickaxe, Axe, Shovel, Hoe, and Sovereign Crystal Bow) plus all 6 Signature Boss Weapons.",
-    "Pair them with all 6 passive Boss Relic Charms (Tide Amulet, Chitin Sigil, Kinetic Capacitor, Radiant Signet, Velvet Veil Charm, and Magma Core Charm) in your Curios or inventory."
+    "Complete your loadout with the 5-piece Sovereign Abyssal Toolset (Pickaxe, Axe, Shovel, Hoe, and Sovereign Crystal Bow) plus all 10 Signature Boss Weapons.",
+    "Pair them with all 10 passive Boss Relic Charms (Tide Amulet, Chitin Sigil, Kinetic Capacitor, Radiant Signet, Velvet Veil, Magma Core, Hadal Gill, Prism Focus, Archon Eclipse, and Hydra Regeneration) in your Curios or inventory."
   ],
   "task.5C157EF30BD5FECD.title": "Review Sovereign Armor, Tools, Boss Weapons, and Charms",
   "quest.536DC3DFC270E970.title": "Conquer the Apex Sovereigns",
@@ -2999,6 +2999,14 @@
     "Use the Empress Obsidian Seal and Colossus Vulcan Core at your Sovereign Summoning Altar whenever you want a rematch."
   ],
   "task.0AB10EAF6208726D.title": "Confront the Obsidian Empress and Vulcanized Titan Colossus",
+  "quest.7C47427FBA639DA2.title": "Build Latex Dimension Machines",
+  "quest.7C47427FBA639DA2.subtitle": "Optional Tech · Functional Sanctum and Mekanism Compat",
+  "quest.7C47427FBA639DA2.quest_desc": [
+    "Construct all 4 interactive Functional Dimension Machines: the Latex Resonance Beacon (24-block sanctuary aura), Amethyst Crystal Anvil (35 percent 0-XP gear repair), Obsidian Portal Waystone (return-shard anchor), and Velvet Alchemy Cauldron (5-formula elixir brewer).",
+    "Integrate LatexCraft directly into your Create and Mekanism factories using heated Mechanical Mixers, Mechanical Presses, Deployers, Enrichment Chambers (3x rubber from boulders), and Metallurgic Infusers.",
+    "Refine Latex Sheets, Rubber Blocks, and Metallic Rubber Shale at industrial scale without losing a drop of progress."
+  ],
+  "task.7388BF1659F62FD7.title": "Review the 4 Functional Latex Dimension Machines and Tech Automation",
   "quest.5A0E6BE7C8AC59FC.title": "Complete the Atomic Age",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Mandatory Age milestone",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -3332,9 +3340,17 @@
   "quest.7142EB264AB0AA79.quest_desc": [
     "Explore the full Centennial Atlas of 100 handcrafted Latex Dimension structures spanning 10 colossal Mega-Dungeons and 90 surface, coastal, highland, and subterranean wonders.",
     "Discover late-frontier highlights including the Velvet Royal Conservatory, Chrome Airship Dockyard, Amethyst Crystal Amphitheater, Subterranean Fungus Village, Abyssal Coral Shipwreck Titan, and Citadel Grand Observatory Dome.",
-    "Curate your own Royal Gallery with all 8 Latex Dimension Paintings, the Chrome Jukebox Console, Crystal Prism Lamp, Obsidian Fireplace Hearth, and Velvet Canopy Bed."
+    "Curate your own Royal Gallery with all 12 Latex Dimension Paintings, the Chrome Jukebox Console, Crystal Prism Lamp, Obsidian Fireplace Hearth, and Velvet Canopy Bed."
   ],
   "task.41A3FBF51DE466B0.title": "Celebrate the 100 Latex Dimension Monuments and Royal Gallery",
+  "quest.590402FD7B027A75.title": "Summon Rideable Dimension Mounts",
+  "quest.590402FD7B027A75.subtitle": "LatexCraft Mobility · Steed and Manta Mounts",
+  "quest.590402FD7B027A75.quest_desc": [
+    "Craft the Velvet Bridle Whistle to summon the 44-HP Obsidian Velvet Steed—a rapid obsidian-and-gold spirit mount with boosted leaps and complete immunity to liquid-latex drag.",
+    "Forge the Abyssal Manta Lure to ride the 40-HP Abyssal Manta Mount, effortlessly swimming through water or V2 latex fluids and gliding smoothly off high canyon cliffs.",
+    "Connect your AE2 Inscribers in press mode to autocraft Vulcanized Rubber, Rubber-Steel Ingots, Obsidian Latex Crystals, and Processed Latex Orbs on demand."
+  ],
+  "task.4C04DAA60393F662.title": "Summon the Obsidian Velvet Steed and Abyssal Manta Mount",
   "quest.2652B47108916206.title": "Complete the Futuristic Age",
   "quest.2652B47108916206.subtitle": "Mandatory Age milestone",
   "quest.2652B47108916206.quest_desc": [
@@ -3697,6 +3713,22 @@
     "Channel its yield into Singularity Cells, the Penrose Engine, and the crowning Quasar Crown."
   ],
   "task.78F823BFBF086922.title": "Inspect an assembled Supernova Chamber",
+  "quest.2B38019A7EFD10FA.title": "Conquer the 10/10 Supreme Pantheon",
+  "quest.2B38019A7EFD10FA.subtitle": "LatexCraft Apotheosis · Bosses IX–X",
+  "quest.2B38019A7EFD10FA.quest_desc": [
+    "Ascend into Mega-Dungeon #12 (Obsidian Eclipse Citadel) to defeat Boss 9, the 500-HP Obsidian Eclipse Archon, claiming the Archon's Eclipse Halo to forge Archon's Eclipse Scythe and the Archon Eclipse Charm.",
+    "Plunge into Mega-Dungeon #13 (Velvet Abyss Sanctum) to conquer Boss 10, the 540-HP Velvet Abyss Hydra Queen, claiming the Hydra Velvet Crown for Hydra's Velvet Glaive and the Hydra Regeneration Charm.",
+    "Enshrine all 10 Epic Boss Trophies on their 3D pedestals, wield all 10 Signature Boss Weapons, and equip all 10 Boss Relic Charms to complete the Grand Sovereign Apotheosis."
+  ],
+  "task.13E75F2FB4F73E04.title": "Conquer Bosses 9 and 10 to Complete the 10/10 Supreme Pantheon",
+  "quest.46C1A50637AA7E50.title": "Chart the 140 Eternal Monuments",
+  "quest.46C1A50637AA7E50.subtitle": "Optional Eternal Atlas · 140/140 Structures and 61 Species",
+  "quest.46C1A50637AA7E50.quest_desc": [
+    "Survey all 140 handcrafted Latex Dimension monuments across 35 structure sets and 12 biomes—crowning 15 colossal Mega-Structures including the Velvet Imperial Palace (#11), Obsidian Eclipse Citadel (#12), Velvet Abyss Sanctum (#13), Bioluminescent Geode Basilica (#14), and Obsidian Sovereign Colosseum (#15).",
+    "Encounter all 61 Living Species across 10 surface and 2 deep-cavern biomes—including both rideable mounts plus the Geode Crystal Crab, Abyssal Magma Salamander, Velvet Spore Drifter, and Obsidian Gargoyle Stalker.",
+    "Collect all 6 playable Latex Music Discs, hang all 12 original Latex Dimension Paintings, finish all 100 LatexCraft Advancements, and perform a gothic chord on the Obsidian Pipe Organ in your Royal Cathedral Gallery."
+  ],
+  "task.5420B483880BF78A.title": "Chart All 140 Monuments, 12 Biomes, 61 Species, 6 Discs, 12 Paintings, and 100 Advancements",
   "quest.75468DEAD31CB89B.title": "Complete the Cosmic Age",
   "quest.75468DEAD31CB89B.subtitle": "Mandatory Age milestone",
   "quest.75468DEAD31CB89B.quest_desc": [

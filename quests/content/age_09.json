@@ -1826,12 +1826,12 @@
       "description": [
         "Combine 4 Obsidian, 4 Vulcanized Rubber, and 1 Rubber Steel Block to forge Vulcanized Portal Frames for your gateway to The Latex Dimension.",
         "Build a rectangular frame and ignite it with Flint and Steel, a Fire Charge, a Processed Latex Orb, or a Black Liquid Latex Bucket.",
-        "Step through to explore 10 handcrafted biomes, glowing vaulted caverns, and towering architectural landmarks."
+        "Step through to explore 12 handcrafted biomes (10 surface + 2 deep cavern), glowing vaulted caverns, and 140 towering architectural landmarks."
       ],
       "description_it": [
         "Combina 4 Ossidiana, 4 Gomma Vulcanizzata e 1 Blocco di Acciaio Gommato per forgiare i Telai del Portale Vulcanizzato verso la Dimensione del Lattice.",
         "Costruisci una cornice rettangolare e accendila con Acciarino, Carica di Fuoco, Sfera di Lattice Lavorato o un Secchio di Lattice Nero.",
-        "Attraversa il portale per esplorare 10 biomi curati a mano, caverne luminose e grandi monumenti."
+        "Attraversa il portale per esplorare 12 biomi curati a mano (10 di superficie + 2 caverne profonde), caverne luminose e 140 grandi monumenti."
       ],
       "category": "Dimensions",
       "mandatory": true,
@@ -2013,12 +2013,12 @@
       "subtitle_it": "Boss Facoltativi · Altari Ripetibili",
       "description": [
         "Craft the gilded Sovereign Summoning Altar to refight any sovereign boss on demand inside The Latex Dimension (60-second recharge and 64-block arena guard).",
-        "Forge dedicated Boss Catalysts—Abyssal Sovereign Idol, Broodmother Egg Catalyst, Architect Override Key, Seraph Crimson Chalice, Empress Obsidian Seal, Colossus Vulcan Core, Behemoth Trench Conch, and Matriarch Prism Core.",
+        "Forge all 10 dedicated Boss Catalysts—Abyssal Sovereign Idol, Broodmother Egg Catalyst, Architect Override Key, Seraph Crimson Chalice, Empress Obsidian Seal, Colossus Vulcan Core, Behemoth Trench Conch, Matriarch Prism Core, Archon Eclipse Seal, and Hydra Abyss Chalice.",
         "Right-click the Altar with any catalyst to rally teammates for extra Epic Boss Trophies, Signature Weapons, and Boss Relic Charms."
       ],
       "description_it": [
         "Costruisci l'Altare di Evocazione Sovrano dorato per riaffrontare qualsiasi boss sovrano a richiesta nella Dimensione del Lattice (ricarica di 60 secondi e raggio di sicurezza di 64 blocchi).",
-        "Forgia i Catalizzatori Boss dedicati: Idolo del Sovrano Abissale, Uovo della Covata, Chiave dell'Architetto, Calice Cremisi, Sigillo dell'Imperatrice, Nucleo Vulcanico, Conchiglia Abissale e Nucleo Prismatico.",
+        "Forgia tutti e 10 i Catalizzatori Boss dedicati: Idolo del Sovrano Abissale, Uovo della Covata, Chiave dell'Architetto, Calice Cremisi, Sigillo dell'Imperatrice, Nucleo Vulcanico, Conchiglia Abissale, Nucleo Prismatico, Sigillo dell'Eclissi dell'Arconte e Calice Abissale dell'Idra.",
         "Fai clic destro sull'Altare con un catalizzatore per ripetere gli scontri in gruppo e ottenere altri Trofei Epici, Armi e Amuleti Reliquia."
       ],
       "category": "Bosses",

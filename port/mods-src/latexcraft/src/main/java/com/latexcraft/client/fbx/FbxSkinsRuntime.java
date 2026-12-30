@@ -264,6 +264,9 @@ final class FbxSkinsRuntime {
     }
 
     static void beginFrame() {
+        for (int i = 0; i < drawCallPoolCursor; i++) {
+            DRAW_CALL_POOL.get(i).clearRefs();
+        }
         drawCallPoolCursor = 0;
     }
 
@@ -718,7 +721,7 @@ final class FbxSkinsRuntime {
         boolean irisLevelShaders = IrisPbr.isRenderingLevelWithShaders();
         boolean useIrisTriangles = irisLevelShaders && IrisPbr.supportsTrianglePipelines();
         boolean isShadowPass = IrisPbr.isShadowPass();
-        float effectiveGloss = isShadowPass ? 0.0f : Math.max(0.0f, Math.min(2.0f, gloss * specularBoost));
+        float effectiveGloss = FbxMaterialPolisher.computeEffectiveGloss(gloss, specularBoost, isShadowPass);
 
         for (int partIdx = 0; partIdx < model.parts.size(); partIdx++) {
             SkinModel.Part part = model.parts.get(partIdx);
@@ -821,6 +824,13 @@ final class FbxSkinsRuntime {
             this.overlay = overlay;
             this.irisLevelShaders = irisLevelShaders;
             this.useIrisTriangles = useIrisTriangles;
+        }
+
+        void clearRefs() {
+            this.model = null;
+            this.retargetedMatrices = null;
+            this.part = null;
+            this.quads = null;
         }
 
         @Override

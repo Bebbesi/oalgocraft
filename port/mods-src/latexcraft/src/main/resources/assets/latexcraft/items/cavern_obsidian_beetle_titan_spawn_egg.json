@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/cavern_obsidian_beetle_titan_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -12965832
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -24984
+      }
+    ]
+  }
+}

@@ -240,7 +240,7 @@ class V2AssetsAndSchemaIntegrityTest {
         for (DeferredHolder<?, ?> holder : ModSoundsV2.SOUNDS.getEntries()) {
             registeredSoundPaths.add(holder.getId().getPath());
         }
-        assertEquals(105, ModIdsV2.SOUND_IDS.size());
+        assertEquals(131, ModIdsV2.SOUND_IDS.size());
         assertEquals(Set.copyOf(ModIdsV2.SOUND_IDS), registeredSoundPaths,
                 "ModSoundsV2 registered entries must match ModIdsV2.SOUND_IDS 1:1");
 
@@ -417,7 +417,7 @@ class V2AssetsAndSchemaIntegrityTest {
             assertTrue(cc.matches("^#[0-9a-fA-F]{8}$"),
                     "MC 26.4 minecraft:visual/cloud_color must be 8-digit #AARRGGBB hex, got: " + cc);
         }
-        assertEquals(10, ModIdsV2.BIOME_IDS.size());
+        assertEquals(12, ModIdsV2.BIOME_IDS.size());
         for (String biome : ModIdsV2.BIOME_IDS) {
             Path biomePath = dataRoot.resolve("worldgen/biome/" + biome + ".json");
             assertTrue(Files.isRegularFile(biomePath), "Missing biome JSON: " + biomePath);
@@ -456,7 +456,7 @@ class V2AssetsAndSchemaIntegrityTest {
 
     @Test
     void all8V2StructureNbtsExistAndAreValidNonEmptyGzipNbt() throws IOException {
-        assertEquals(100, V2_STRUCTURE_NBTS.size());
+        assertEquals(140, V2_STRUCTURE_NBTS.size());
         int validatedNbts = 0;
         for (String structureId : V2_STRUCTURE_NBTS) {
             Path singleNbt = dataRoot.resolve("structure/" + structureId + ".nbt");
@@ -487,7 +487,7 @@ class V2AssetsAndSchemaIntegrityTest {
                 validatedNbts++;
             }
         }
-        assertTrue(validatedNbts >= 170, "Expected >=170 validated structure .nbt files across 100 structures, got " + validatedNbts);
+        assertTrue(validatedNbts >= 188, "Expected >=188 validated structure .nbt files across 112 structures, got " + validatedNbts);
     }
 
     // -------------------------------------------------------------------------

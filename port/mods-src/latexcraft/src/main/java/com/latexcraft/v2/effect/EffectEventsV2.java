@@ -1,5 +1,6 @@
 package com.latexcraft.v2.effect;
 
+import com.latexcraft.v2.relic.SovereignAbyssalArmorItem;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -11,6 +12,7 @@ import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
 import net.neoforged.neoforge.event.entity.EntityTeleportEvent;
 import net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 /**
  * Common/server event handler for LatexCraft v2.0 MobEffects.
@@ -34,6 +36,8 @@ public final class EffectEventsV2 {
         gameEventBus.addListener(EffectEventsV2::onMobEffectExpired);
         gameEventBus.addListener(EffectEventsV2::onMobEffectRemoved);
         gameEventBus.addListener(EffectEventsV2::onEntityLeaveLevel);
+        gameEventBus.addListener(EffectEventsV2::onServerStopped);
+        SovereignAbyssalArmorItem.registerEvents(gameEventBus);
     }
 
     private static void onLivingIncomingDamage(LivingIncomingDamageEvent event) {
@@ -100,6 +104,10 @@ public final class EffectEventsV2 {
         if (!event.getLevel().isClientSide()) {
             RubberBoundEffect.clearAnchor(event.getEntity().getUUID());
         }
+    }
+
+    private static void onServerStopped(ServerStoppedEvent event) {
+        RubberBoundEffect.clearAllAnchors();
     }
 
     static EffectMathV2.DamageCategory classifyDamage(DamageSource source) {

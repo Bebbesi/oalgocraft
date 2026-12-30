@@ -1,0 +1,22 @@
+{
+  "en_us": {
+    "item.latexcraft.behemoth_hadal_gill_charm": "Behemoth's Hadal Gill Charm",
+    "tooltip.latexcraft.behemoth_hadal_gill_charm.lore": "Carved from the Abyssal Trench Behemoth's fang and resonant hadal gill filaments.",
+    "tooltip.latexcraft.behemoth_hadal_gill_charm.passive": "Passive: Permanent Water Breathing, Dolphin's Grace underwater, Liquid-Latex Swim Boost & Mining Fatigue Cleanse.",
+    "tooltip.latexcraft.behemoth_hadal_gill_charm.slot": "Active in Curios Charm slot, offhand, or inventory.",
+    "item.latexcraft.matriarch_prism_focus_charm": "Matriarch's Prism Focus Charm",
+    "tooltip.latexcraft.matriarch_prism_focus_charm.lore": "Refractive crystal brooch faceted from the Prismatic Geode Matriarch's crown.",
+    "tooltip.latexcraft.matriarch_prism_focus_charm.passive": "Passive: Haste II, Underground Night Vision & Periodic Absorption Shield Refresh (12s).",
+    "tooltip.latexcraft.matriarch_prism_focus_charm.slot": "Active in Curios Charm slot, offhand, or inventory."
+  },
+  "it_it": {
+    "item.latexcraft.behemoth_hadal_gill_charm": "Amuleto Branchie Abissali del Behemoth",
+    "tooltip.latexcraft.behemoth_hadal_gill_charm.lore": "Intagliato dalla zanna del Behemoth della Fossa Abissale e filamenti branchiali risonanti.",
+    "tooltip.latexcraft.behemoth_hadal_gill_charm.passive": "Passivo: Respirazione Acquatica permanente, Grazia del Delfino sott'acqua, spinta di nuoto nel lattice liquido e cura da Affaticamento.",
+    "tooltip.latexcraft.behemoth_hadal_gill_charm.slot": "Attivo nello slot Amuleto di Curios, mano secondaria o inventario.",
+    "item.latexcraft.matriarch_prism_focus_charm": "Amuleto Prisma Focale della Matriarca",
+    "tooltip.latexcraft.matriarch_prism_focus_charm.lore": "Spilla di cristallo rifrangente sfaccettata dalla corona della Matriarca del Geode Prismatico.",
+    "tooltip.latexcraft.matriarch_prism_focus_charm.passive": "Passivo: Sollecitudine II, Visione Notturna sotterranea e ricarica periodica dello scudo di Assorbimento (12s).",
+    "tooltip.latexcraft.matriarch_prism_focus_charm.slot": "Attivo nello slot Amuleto di Curios, mano secondaria o inventario."
+  }
+}

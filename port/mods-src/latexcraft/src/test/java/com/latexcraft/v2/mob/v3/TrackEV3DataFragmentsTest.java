@@ -105,12 +105,13 @@ class TrackEV3DataFragmentsTest {
             assertTrue(ModIdsV2.STANDALONE_ITEM_IDS.contains(trophyId), "V3 trophy missing from ModIdsV2.STANDALONE_ITEM_IDS: " + trophyId);
         }
 
-        // Verify all 6 baseline ModIdsV2.BIOME_IDS are included in the 10-biome contract
+        // Verify all 10 V3 surface biomes are canonical members of ModIdsV2.BIOME_IDS (12 total with Wave v1.0.67 caverns)
         Set<String> allTenBiomes = Set.copyOf(ModBossTrophiesV3.ALL_DIMENSION_BIOME_IDS);
         assertEquals(10, allTenBiomes.size(), "Duplicate biome in ALL_DIMENSION_BIOME_IDS");
-        for (String baselineBiome : ModIdsV2.BIOME_IDS) {
-            assertTrue(allTenBiomes.contains(baselineBiome),
-                    "Baseline biome missing from ALL_DIMENSION_BIOME_IDS: " + baselineBiome);
+        Set<String> canonicalBiomes = Set.copyOf(ModIdsV2.BIOME_IDS);
+        for (String v3Biome : allTenBiomes) {
+            assertTrue(canonicalBiomes.contains(v3Biome),
+                    "V3 biome missing from canonical ModIdsV2.BIOME_IDS: " + v3Biome);
         }
     }
 

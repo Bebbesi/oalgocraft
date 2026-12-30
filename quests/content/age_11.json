@@ -1882,12 +1882,12 @@
       "description": [
         "Explore the full Centennial Atlas of 100 handcrafted Latex Dimension structures spanning 10 colossal Mega-Dungeons and 90 surface, coastal, highland, and subterranean wonders.",
         "Discover late-frontier highlights including the Velvet Royal Conservatory, Chrome Airship Dockyard, Amethyst Crystal Amphitheater, Subterranean Fungus Village, Abyssal Coral Shipwreck Titan, and Citadel Grand Observatory Dome.",
-        "Curate your own Royal Gallery with all 8 Latex Dimension Paintings, the Chrome Jukebox Console, Crystal Prism Lamp, Obsidian Fireplace Hearth, and Velvet Canopy Bed."
+        "Curate your own Royal Gallery with all 12 Latex Dimension Paintings, the Chrome Jukebox Console, Crystal Prism Lamp, Obsidian Fireplace Hearth, and Velvet Canopy Bed."
       ],
       "description_it": [
         "Esplora l'Atlante del Centenario con 100 strutture curate a mano nella Dimensione del Lattice: 10 colossali Mega-Dungeon e 90 meraviglie di superficie, costiere, montane e sotterranee.",
         "Scopri monumenti iconici come il Conservatorio Reale di Velluto, il Cantiere Dirigibili Cromato, l'Anfiteatro d'Ametista, il Villaggio Fungino Sotterraneo, il Relitto Corallino Titano e la Grande Cupola dell'Osservatorio.",
-        "Allestisci la tua Galleria Reale con gli 8 Dipinti della Dimensione del Lattice, la Console Jukebox Cromata, la Lampada Prisma di Cristallo, il Focolare d'Ossidiana e il Letto a Baldacchino di Velluto."
+        "Allestisci la tua Galleria Reale con tutti e 12 i Dipinti della Dimensione del Lattice, la Console Jukebox Cromata, la Lampada Prisma di Cristallo, il Focolare d'Ossidiana e il Letto a Baldacchino di Velluto."
       ],
       "category": "Exploration",
       "mandatory": false,
@@ -1916,6 +1916,53 @@
         {
           "type": "xp",
           "amount": 320
+        }
+      ],
+      "shape": "diamond"
+    },
+    {
+      "key": "a11_latex_rideable_mounts",
+      "title": "Summon Rideable Dimension Mounts",
+      "title_it": "Evoca le Cavalcature Dimensionali",
+      "subtitle": "LatexCraft Mobility · Steed and Manta Mounts",
+      "subtitle_it": "Mobilità LatexCraft · Destriero e Manta Cavalcabili",
+      "description": [
+        "Craft the Velvet Bridle Whistle to summon the 44-HP Obsidian Velvet Steed—a rapid obsidian-and-gold spirit mount with boosted leaps and complete immunity to liquid-latex drag.",
+        "Forge the Abyssal Manta Lure to ride the 40-HP Abyssal Manta Mount, effortlessly swimming through water or V2 latex fluids and gliding smoothly off high canyon cliffs.",
+        "Connect your AE2 Inscribers in press mode to autocraft Vulcanized Rubber, Rubber-Steel Ingots, Obsidian Latex Crystals, and Processed Latex Orbs on demand."
+      ],
+      "description_it": [
+        "Forgia il Fischietto Briglia di Velluto per evocare il Destriero di Velluto d'Ossidiana da 44 PS, cavalcatura rapida e resistente al rallentamento dei fluidi di lattice con salti potenziati.",
+        "Crea l'Esca Manta Abissale per cavalcare la Manta Abissale da 40 PS, capace di nuotare nei fluidi d'acqua e lattice e planare con fluidità dalle scogliere dei canyon.",
+        "Collega gli Incisori AE2 in modalità pressa per automatizzare su richiesta Gomma Vulcanizzata, Acciaio Gommato, Cristalli d'Ossidiana al Lattice e Sfere di Lattice Lavorato."
+      ],
+      "category": "Exploration",
+      "mandatory": true,
+      "depends_on": [
+        "a11_latex_primordial_sovereigns"
+      ],
+      "icon": "minecraft:saddle",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Summon the Obsidian Velvet Steed and Abyssal Manta Mount",
+          "title_it": "Evoca il Destriero di Velluto d'Ossidiana e la Manta Abissale"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:saddle",
+          "count": 2
+        },
+        {
+          "type": "item",
+          "item": "minecraft:phantom_membrane",
+          "count": 4
+        },
+        {
+          "type": "xp",
+          "amount": 260
         }
       ],
       "shape": "diamond"
@@ -1958,7 +2005,8 @@
         "a11_age_boss",
         "a11_storage",
         "a11_frontier",
-        "a11_latex_primordial_sovereigns"
+        "a11_latex_primordial_sovereigns",
+        "a11_latex_rideable_mounts"
       ],
       "icon": "oalgocraft:relic_futuristic",
       "tasks": [

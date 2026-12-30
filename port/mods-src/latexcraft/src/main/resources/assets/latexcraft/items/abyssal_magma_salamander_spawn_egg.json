@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/abyssal_magma_salamander_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -2601964
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -14673886
+      }
+    ]
+  }
+}

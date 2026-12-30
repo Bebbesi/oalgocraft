@@ -230,11 +230,13 @@ void main() {
 				sky = mix(sky, 3.0 + averageSkyCol*4000.0 * (skyAbsorb*0.7+0.3), clamp(1.0 - exp((rv * rv) * -5.0),0.0,1.0) * heightRelativeToClouds * rainStrength);
 			}
 	
-			// Latex Dimension warm rosy sunset (day) <-> velvety rose-plum twilight (night) atmosphere
+			// Latex Dimension 3-phase sky: luminous rose-gold midday <-> gilded-orchid twilight <-> velvety rose-plum night
 			{
 				float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
 				float spDelta = (sunElevation - 0.08) * 7.5;
 				float latexSunsetPeak = exp(-(spDelta * spDelta));
+				float twDelta = (sunElevation - 0.03) * 6.5;
+				float latexTwilight = exp(-(twDelta * twDelta));
 				float h = clamp(viewVector.y, 0.0, 1.0);
 				vec3 safeViewVec = dot(viewVector, viewVector) > 1e-10 ? safeNormalize(viewVector) : vec3(0.0, 1.0, 0.0);
 				vec3 safeSunVec = dot(WsunVec, WsunVec) > 1e-10 ? safeNormalize(WsunVec) : vec3(0.0, 1.0, 0.0);
@@ -244,34 +246,50 @@ void main() {
 				float sunA8 = sunA4 * sunA4;
 				float sunA16 = sunA8 * sunA8;
 				float sunA20 = sunA16 * sunA4;
+				float moonAlign = max(dot(safeViewVec, -safeSunVec), 0.0);
+				float moonA2 = moonAlign * moonAlign;
+				float moonA4 = moonA2 * moonA2;
 				float horizonBand = exp(-6.8 * h);
 				float baseLuma = max(luma(max(sky, vec3(0.0))), 1.0);
 
-				// Warm luminous rose-gold sunset horizon blending into coral-rose mid-sky & velvet-lavender zenith
+				// 1) Warm luminous rose-gold midday sunset horizon blending into coral-rose mid-sky & velvet-lavender zenith
 				float horizonWarmth = clamp(sunA2 * (0.58 + 0.35 * latexSunsetPeak) + horizonBand * (0.18 + 0.28 * latexSunsetPeak), 0.0, 1.0);
-				vec3 dayHorizon = mix(vec3(1.68, 0.84, 0.62), vec3(1.88, 1.02, 0.56), horizonWarmth);
-				vec3 dayMid     = mix(vec3(1.32, 0.64, 0.78), vec3(1.46, 0.70, 0.72), clamp(0.25 * horizonBand + latexSunsetPeak * 0.45, 0.0, 1.0));
-				vec3 dayZenith  = vec3(0.76, 0.42, 0.82);
+				vec3 dayHorizon = mix(vec3(1.70, 0.86, 0.62), vec3(1.92, 1.06, 0.56), horizonWarmth);
+				vec3 dayMid     = mix(vec3(1.34, 0.66, 0.78), vec3(1.48, 0.72, 0.72), clamp(0.25 * horizonBand + latexSunsetPeak * 0.45, 0.0, 1.0));
+				vec3 dayZenith  = vec3(0.74, 0.42, 0.84);
 				vec3 dayGrad    = mix(dayHorizon, dayMid, smoothstep(0.0, 0.30, h));
 				dayGrad         = mix(dayGrad, dayZenith, smoothstep(0.26, 0.94, h));
-				vec3 sunBloom   = vec3(1.74, 1.08, 0.64) * (sunA4 * (0.62 + 0.28 * horizonBand) + sunA20 * 1.20);
-				vec3 daySky     = (dayGrad + sunBloom) * max(baseLuma, 3400.0);
+				vec3 sunBloom   = vec3(1.76, 1.10, 0.64) * (sunA4 * (0.62 + 0.28 * horizonBand) + sunA20 * 1.20);
+				vec3 daySky     = (dayGrad + sunBloom) * max(baseLuma, 3420.0);
 
-				// High-contrast velvety rose-plum twilight night sky so celestials & aurora pop vividly
-				vec3 nightHorizon = vec3(0.62, 0.14, 0.38);
-				vec3 nightMid     = vec3(0.16, 0.05, 0.23);
-				vec3 nightZenith  = vec3(0.045, 0.018, 0.095);
+				// 2) Dedicated jewel-toned twilight phase (gilded coral-rose solar horizon <-> Belt-of-Venus plum <-> imperial amethyst zenith)
+				vec3 twiHorizon = mix(vec3(1.28, 0.36, 0.68), vec3(1.96, 0.78, 0.54), clamp(sunA2 * 0.75 + horizonBand * 0.22, 0.0, 1.0));
+				vec3 twiMid     = vec3(0.86, 0.28, 0.76);
+				vec3 twiZenith  = vec3(0.24, 0.10, 0.46);
+				vec3 twiGrad    = mix(twiHorizon, twiMid, smoothstep(0.0, 0.28, h));
+				twiGrad         = mix(twiGrad, twiZenith, smoothstep(0.22, 0.90, h));
+				vec3 twiBloom   = vec3(1.86, 0.88, 0.56) * (sunA4 * (0.55 + 0.30 * horizonBand) + sunA20 * 1.10);
+				float twiEnergy = mix(640.0, 2150.0, latexDayMix);
+				vec3 twilightSky = (twiGrad + twiBloom) * max(baseLuma * 1.05, twiEnergy);
+
+				// 3) High-contrast velvety rose-plum twilight-night sky with subtle amethyst lunar airglow
+				vec3 nightHorizon = vec3(0.64, 0.15, 0.40);
+				vec3 nightMid     = vec3(0.15, 0.048, 0.24);
+				vec3 nightZenith  = vec3(0.042, 0.016, 0.098);
 				vec3 nightGrad    = mix(nightHorizon, nightMid, smoothstep(0.0, 0.24, h));
 				nightGrad         = mix(nightGrad, nightZenith, smoothstep(0.20, 0.90, h));
-				vec3 nightSky     = nightGrad * max(baseLuma * 1.25, 290.0);
+				vec3 lunarAirglow = vec3(0.24, 0.10, 0.36) * moonA4 * (0.45 + 0.55 * (1.0 - horizonBand));
+				vec3 nightSky     = (nightGrad + lunarAirglow) * max(baseLuma * 1.25, 295.0);
 
-				vec3 latexSky = mix(nightSky, daySky, latexDayMix);
+				float dayExposureCurve = latexDayMix * latexDayMix * (3.0 - 2.0 * latexDayMix);
+				vec3 latexSky = mix(nightSky, daySky, dayExposureCurve);
+				latexSky = mix(latexSky, twilightSky, latexTwilight * 0.62);
 				if (viewVector.y < 0.0) {
 					float below = clamp(-viewVector.y * 4.0, 0.0, 1.0);
-					vec3 groundTint = mix(vec3(0.11, 0.035, 0.13) * 240.0, vec3(0.72, 0.34, 0.42) * max(baseLuma * 0.55, 1450.0), latexDayMix);
+					vec3 groundTint = mix(vec3(0.11, 0.036, 0.14) * 245.0, vec3(0.72, 0.34, 0.44) * max(baseLuma * 0.55, 1480.0), latexDayMix);
 					latexSky = mix(latexSky, groundTint, below);
 				}
-				sky = max(mix(sky, latexSky, 0.88), vec3(0.0));
+				sky = max(mix(sky, latexSky, 0.89), vec3(0.0));
 			}
 
 			#ifdef AEROCHROME_MODE
@@ -307,13 +325,23 @@ void main() {
 			sky = mix(averageSkyCol_Clouds * AmbientLightTint * 0.25, sky, skyVy2 * skyVy2 * skyVy);
 	
 			vec3 suncol = lightSourceColor;
+			vec3 cloudGroundBounce = skyGroundCol / 30.0;
 			{
 				float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
 				float spDelta = (sunElevation - 0.08) * 7.5;
 				float latexSunsetPeak = exp(-(spDelta * spDelta));
-				vec3 dayScatter = mix(vec3(1.40, 0.94, 0.70), vec3(1.54, 0.84, 0.60), latexSunsetPeak * 0.50);
-				vec3 nightScatter = vec3(1.20, 0.58, 1.14);
-				suncol *= mix(nightScatter, dayScatter, latexDayMix);
+				float twDelta = (sunElevation - 0.03) * 6.5;
+				float latexTwilight = exp(-(twDelta * twDelta));
+				vec3 dayScatter = mix(vec3(1.42, 0.96, 0.70), vec3(1.58, 0.82, 0.58), latexSunsetPeak * 0.55);
+				vec3 twilightScatter = vec3(1.62, 0.74, 0.64);
+				vec3 nightScatter = vec3(1.14, 0.56, 1.24);
+				vec3 scatterHue = mix(mix(nightScatter, dayScatter, latexDayMix), twilightScatter, latexTwilight * 0.52);
+				suncol *= scatterHue;
+
+				// Harmonize cloud underside fill with aurora-violet night sky & coral-orchid twilight glow
+				vec3 cloudFillTint = mix(vec3(0.92, 0.66, 1.18), vec3(1.06, 0.94, 0.96), latexDayMix);
+				cloudFillTint = mix(cloudFillTint, vec3(1.18, 0.74, 1.02), latexTwilight * 0.45);
+				cloudGroundBounce *= cloudFillTint;
 			}
 
 			#ifdef ambientLight_only
@@ -322,10 +350,10 @@ void main() {
 
 			float rejection = 1.0;
 			float cloudPlaneDistance = 0.0;
- 			vec4 volumetricClouds = GetVolumetricClouds(viewPos, vec2(noise, 1.0-noise), WsunVec, suncol*2.5, skyGroundCol/30.0, cloudPlaneDistance);
+ 			vec4 volumetricClouds = GetVolumetricClouds(viewPos, vec2(noise, 1.0-noise), WsunVec, suncol*2.5, cloudGroundBounce, cloudPlaneDistance);
 
 			float atmosphereAlpha = 1.0;
-			vec4 volumetricFog = GetVolumetricFog(viewPos, WsunVec, vec2(noise, 1.0-noise), suncol*2.5, skyGroundCol/30.0, averageSkyCol_Clouds*5.0, atmosphereAlpha, volumetricClouds.rgb, cloudPlaneDistance);
+			vec4 volumetricFog = GetVolumetricFog(viewPos, WsunVec, vec2(noise, 1.0-noise), suncol*2.5, cloudGroundBounce, averageSkyCol_Clouds*5.0, atmosphereAlpha, volumetricClouds.rgb, cloudPlaneDistance);
 
 			sky = sky * volumetricClouds.a + volumetricClouds.rgb / 5.0;
 			sky = sky * volumetricFog.a + volumetricFog.rgb / 5.0;

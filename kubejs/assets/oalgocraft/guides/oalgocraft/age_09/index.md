@@ -41,7 +41,7 @@ All major electrical, storage, and logistics mods open at Age 9:
 - **Machines & Processing:** Ender IO, Oritech, **Hostile Neural Networks (HNN)**, Easy Mob Farm, and More Immersive Wires.
 - **Storage & Logistics:** Refined Storage 2, Modular Routers, Chunk Loaders, and Building Gadgets 2.
 - **Tactical Arsenal (TaCZ Ecosystem):** **LesRaisins Tactical Equipments**, **TaCZ Tactical Breaching**, **TACZ-addon**, **TaCZ Tweaks**, and **Curios for Ammo Box**.
-- **LatexCraft & Parallel Dimension:** **Vulcanizer** rubber-steel chemistry, **The Latex Dimension** (10 biomes, vaulted caverns, **100 structures / 10 Mega-Dungeons**, **8 Sovereign Bosses** + Latex Leviathan, replayable altars, alchemy, and royal gallery decor), and the 18-chapter **Latex Codex**.
+- **LatexCraft & Parallel Dimension:** **Vulcanizer** rubber-steel chemistry, **The Latex Dimension** (12 biomes — 10 surface + 2 deep cavern, vaulted caverns, **140 structures / 35 sets / 15 Mega-Structures**, **61 living species**, **10 Sovereign Bosses** + Latex Leviathan, replayable altars, alchemy, 12 paintings, 6 music discs, and royal gallery decor), and the 18-chapter **Latex Codex**.
 - *(Note: Functional Storage unlocked at Age 3, Tom's Storage / Pipez / Simple Magnets at Age 5, and PneumaticCraft at Age 8 — all remain great companions for Age 9 factories.)*
 
 ### New Optional Branches
@@ -61,7 +61,7 @@ All major electrical, storage, and logistics mods open at Age 9:
 | [4. Ender IO & Oritech](04_enderio_and_oritech.md) | High-tier workshops | Energetic Alloy, Alloy Smelter, SAG Mill, Oritech cores & machines |
 | [4b. HNN & Tactical Arsenal](hnn_and_tactical_arsenal.md) | Mob simulation & tactics | Deep Learner, Simulation Chamber, Loot Fabricator, Tactical TaCZ gear |
 | [5. Voltaic Wastes & Boss](05_voltaic_wastes_and_boss.md) | Attunement & combat | Age 9 Attunement, The Voltaic Wastes, Forgotten Guardian |
-| [5b. The Latex Dimension](05b_latex_dimension.md) | Parallel realm & bosses | Latex Codex, Vulcanized Portal, Alchemy, Replayable Altars, Bosses 1–8 & 100 Structures |
+| [5b. The Latex Dimension](05b_latex_dimension.md) | Parallel realm & bosses | Latex Codex, Vulcanized Portal, Alchemy, Replayable Altars, Bosses 1–10, 12 Biomes & 140 Structures |
 | [6. Electrical Relic & Next Age](06_relic_and_next_age.md) | Chapter seal & prep | Electrical Age Relic (kept!), Age 10 unlock & Atomic checklist |
 
 ## Relic Reminder

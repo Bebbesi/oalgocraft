@@ -1,0 +1,172 @@
+{
+  "parent": "latexcraft:v64/pantheon_conqueror",
+  "display": {
+    "icon": {
+      "id": "latexcraft:hydra_crown_pedestal"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.supreme_pantheon_10.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.supreme_pantheon_10.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "abyssal_tentacle_sovereign": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:abyssal_tentacle_sovereign"
+          }
+        }
+      }
+    },
+    "cavern_brood_mother": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:cavern_brood_mother"
+          }
+        }
+      }
+    },
+    "chrome_architect_warden": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:chrome_architect_warden"
+          }
+        }
+      }
+    },
+    "crimson_seraph_hydra": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:crimson_seraph_hydra"
+          }
+        }
+      }
+    },
+    "abyssal_obsidian_empress": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:abyssal_obsidian_empress"
+          }
+        }
+      }
+    },
+    "vulcanized_titan_colossus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:vulcanized_titan_colossus"
+          }
+        }
+      }
+    },
+    "abyssal_trench_behemoth": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:abyssal_trench_behemoth"
+          }
+        }
+      }
+    },
+    "prismatic_geode_matriarch": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:prismatic_geode_matriarch"
+          }
+        }
+      }
+    },
+    "obsidian_eclipse_archon": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:obsidian_eclipse_archon"
+          }
+        }
+      }
+    },
+    "velvet_abyss_hydra_queen": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:velvet_abyss_hydra_queen"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "abyssal_tentacle_sovereign"
+    ],
+    [
+      "cavern_brood_mother"
+    ],
+    [
+      "chrome_architect_warden"
+    ],
+    [
+      "crimson_seraph_hydra"
+    ],
+    [
+      "abyssal_obsidian_empress"
+    ],
+    [
+      "vulcanized_titan_colossus"
+    ],
+    [
+      "abyssal_trench_behemoth"
+    ],
+    [
+      "prismatic_geode_matriarch"
+    ],
+    [
+      "obsidian_eclipse_archon"
+    ],
+    [
+      "velvet_abyss_hydra_queen"
+    ]
+  ],
+  "rewards": {
+    "experience": 5000
+  }
+}

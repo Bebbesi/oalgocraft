@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "R R",
+    "ROR",
+    "BGB"
+  ],
+  "key": {
+    "R": "latexcraft:rubber_steel_ingot",
+    "O": "latexcraft:processed_latex_orb",
+    "B": "latexcraft:vulcanized_basalt_bricks",
+    "G": "latexcraft:crimson_crystal_cluster"
+  },
+  "result": {
+    "id": "latexcraft:velvet_alchemy_cauldron",
+    "count": 1
+  }
+}

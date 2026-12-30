@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/obsidian_eclipse_archon_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -1262520
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -12053390
+      }
+    ]
+  }
+}

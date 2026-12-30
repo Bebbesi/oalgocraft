@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:eclipse_archon_monolith",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.eclipse_archon_monolith.author"
+  },
+  "height": 3,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.eclipse_archon_monolith.title"
+  },
+  "width": 3
+}

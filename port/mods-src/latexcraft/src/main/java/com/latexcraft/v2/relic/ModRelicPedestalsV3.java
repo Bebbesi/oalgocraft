@@ -192,6 +192,20 @@ public final class ModRelicPedestalsV3 {
                 return trophiesV6.matriarchCrownPedestal().get();
             }
         }
+        // Wave v1.0.66 Grand Apotheosis Boss Trophies (#9 Archon Eclipse Halo & #10 Hydra Velvet Crown)
+        ModRelicPantheonV8.RegisteredPantheonV8 pantheonV8 = ModRelicPantheonV8.getRegistered();
+        if (pantheonV8 != null) {
+            if (pantheonV8.archonEclipseHalo().isBound()
+                    && heldItem == pantheonV8.archonEclipseHalo().get()
+                    && pantheonV8.archonHaloPedestal().isBound()) {
+                return pantheonV8.archonHaloPedestal().get();
+            }
+            if (pantheonV8.hydraVelvetCrown().isBound()
+                    && heldItem == pantheonV8.hydraVelvetCrown().get()
+                    && pantheonV8.hydraCrownPedestal().isBound()) {
+                return pantheonV8.hydraCrownPedestal().get();
+            }
+        }
         return null;
     }
 

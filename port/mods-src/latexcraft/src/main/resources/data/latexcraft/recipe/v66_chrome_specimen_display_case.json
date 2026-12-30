@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RGR",
+    "GOG",
+    "RBR"
+  ],
+  "key": {
+    "R": "latexcraft:rubber_steel_ingot",
+    "G": "minecraft:glass",
+    "O": "latexcraft:luminous_goo_bell",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:chrome_specimen_display_case",
+    "count": 1
+  }
+}

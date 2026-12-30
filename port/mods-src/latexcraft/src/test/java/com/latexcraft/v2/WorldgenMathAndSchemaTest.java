@@ -52,6 +52,11 @@ class WorldgenMathAndSchemaTest {
 
     private static final int VANILLA_DECORATION_STEPS = 11;
 
+    private static final Set<String> SUBTERRANEAN_CAVERN_BIOMES = Set.of(
+            "bioluminescent_geode_caverns",
+            "obsidian_magma_abyss"
+    );
+
     private static final List<String> TERRAIN_FULL_TILING_12 = List.of(
             "dim_rubber_grass_top",
             "dim_rubber_grass_bottom",
@@ -160,7 +165,25 @@ class WorldgenMathAndSchemaTest {
             "v64_weeping_rose_vine_curtain",
             "v64_underwater_tube_worm_reef",
             "v64_mossy_obsidian_boulder_outcrop",
-            "v64_velvet_orchid_meadow"
+            "v64_velvet_orchid_meadow",
+            // Wave v1.0.65 Primordial Pantheon: 8 signature exotic tree, cavern & hydrothermal reef features
+            "v65_imperial_obsidian_banyan_tree",
+            "v65_crystalline_prism_sequoia",
+            "v65_crimson_bonsai_arch_grove",
+            "v65_floating_amethyst_monolith",
+            "v65_cavern_bioluminescent_bridge",
+            "v65_cavern_liquid_goo_waterfall",
+            "v65_cavern_giant_crystal_cluster_arch",
+            "v65_abyssal_hydrothermal_chimney_reef",
+            // Wave v1.0.66 Grand Sovereign Apotheosis: 8 native inline flora, geode & megalith features
+            "v66_giant_amethyst_lantern_tree",
+            "v66_velvet_willow_archway_grove",
+            "v66_obsidian_basalt_ring_caldera",
+            "v66_cavern_glowing_spore_canopy",
+            "v66_cavern_amethyst_geode_chasm",
+            "v66_abyssal_sea_fan_garden",
+            "v66_marsh_crystal_reed_banks",
+            "v66_highland_eclipse_standing_stones"
     );
 
     private static Path assetsRoot;
@@ -439,14 +462,62 @@ class WorldgenMathAndSchemaTest {
         }
 
         assertEquals(totalSamples, exactZeroDistHits,
-                "multi_noise climate partition has uncovered holes in [-1, 1]^5 (only "
+                "multi_noise climate partition has uncovered holes in [-1, 1]^5 at depth=0.0 (only "
                         + exactZeroDistHits + "/" + totalSamples + " exact hits)");
 
         for (Map.Entry<String, Integer> e : hits.entrySet()) {
-            double share = e.getValue() / (double) totalSamples;
-            assertTrue(share >= 0.07 && share <= 0.38,
-                    "Biome " + e.getKey() + " Monte Carlo area share out of balanced [7%, 38%] band: "
-                            + String.format(Locale.ROOT, "%.2f%%", share * 100.0) + " (all=" + hits + ")");
+            if (SUBTERRANEAN_CAVERN_BIOMES.contains(e.getKey())) {
+                assertEquals(0, e.getValue(),
+                        "Subterranean cavern biome " + e.getKey() + " must NOT bleed onto surface depth=0.0");
+            } else {
+                double share = e.getValue() / (double) totalSamples;
+                assertTrue(share >= 0.07 && share <= 0.38,
+                        "Surface biome " + e.getKey() + " Monte Carlo area share out of balanced [7%, 38%] band: "
+                                + String.format(Locale.ROOT, "%.2f%%", share * 100.0) + " (all=" + hits + ")");
+            }
+        }
+
+        // Subterranean deep-cavern coverage at depth=0.55: ONLY the 2 cavern biomes win (~50/50 split)
+        Map<String, Integer> caveHits = new LinkedHashMap<>();
+        for (String b : ModIdsV2.BIOME_IDS) {
+            caveHits.put(b, 0);
+        }
+        int caveExactHits = 0;
+        for (int i = 0; i < totalSamples; i++) {
+            double c = clampUnit(rng.nextGaussian() * 0.42);
+            double t = clampUnit(rng.nextGaussian() * 0.42);
+            double h = clampUnit(rng.nextGaussian() * 0.42);
+            double e = clampUnit(rng.nextGaussian() * 0.42);
+            double w = clampUnit(rng.nextGaussian() * 0.42);
+
+            ClimateBiomeBox best = null;
+            double bestDistSq = Double.POSITIVE_INFINITY;
+            for (ClimateBiomeBox box : boxes) {
+                double dSq = box.distanceSquared(c, t, h, e, w, 0.55);
+                if (dSq < bestDistSq) {
+                    bestDistSq = dSq;
+                    best = box;
+                }
+            }
+            assertNotNull(best);
+            if (bestDistSq == 0.0) {
+                caveExactHits++;
+            }
+            caveHits.merge(best.biomeId, 1, Integer::sum);
+        }
+        assertEquals(totalSamples, caveExactHits,
+                "multi_noise climate partition has uncovered holes at depth=0.55 (only "
+                        + caveExactHits + "/" + totalSamples + " exact hits)");
+        for (Map.Entry<String, Integer> e : caveHits.entrySet()) {
+            if (SUBTERRANEAN_CAVERN_BIOMES.contains(e.getKey())) {
+                double share = e.getValue() / (double) totalSamples;
+                assertTrue(share >= 0.35 && share <= 0.65,
+                        "Cavern biome " + e.getKey() + " depth=0.55 share out of [35%, 65%]: "
+                                + String.format(Locale.ROOT, "%.2f%%", share * 100.0) + " (all=" + caveHits + ")");
+            } else {
+                assertEquals(0, e.getValue(),
+                        "Surface biome " + e.getKey() + " must not win deep cavern depth=0.55");
+            }
         }
     }
 
@@ -465,6 +536,32 @@ class WorldgenMathAndSchemaTest {
         assertEquals("latexcraft:black_liquid_latex_block", ns.get("default_fluid").getAsString(),
                 "noise_settings default_fluid must be latexcraft:black_liquid_latex_block");
         assertEquals("latexcraft:latex_dimension", ns.get("material_rule").getAsString());
+
+        // Regression guard (Wave v1.0.67): noise_router.depth MUST be a vertical MC 26.4 minecraft:gradient
+        // (1.0 underground -> 0.0 at surface) so subterranean deep-cavern biomes (depth=[0.25, 1.0]) generate!
+        JsonElement depthEl = ns.getAsJsonObject("noise_router").get("depth");
+        assertNotNull(depthEl, "noise_router missing depth");
+        assertTrue(depthEl.isJsonObject(),
+                "noise_router.depth must be a vertical minecraft:gradient object, not constant 0.0");
+        JsonObject depthObj = depthEl.getAsJsonObject();
+        assertEquals("minecraft:gradient", depthObj.get("type").getAsString(),
+                "MC 26.4 requires minecraft:gradient (not legacy y_clamped_gradient) for noise_router.depth");
+        assertEquals("y", depthObj.get("axis").getAsString(), "noise_router.depth gradient axis must be 'y'");
+        int dFromY = depthObj.get("from_coordinate").getAsInt();
+        int dToY = depthObj.get("to_coordinate").getAsInt();
+        double dFromVal = depthObj.get("from_value").getAsDouble();
+        double dToVal = depthObj.get("to_value").getAsDouble();
+        assertTrue(dFromY >= 0 && dFromY < dToY && dToY <= 52,
+                "noise_router.depth gradient Y bounds must satisfy 0 <= from_coordinate < to_coordinate <= 52, got ["
+                        + dFromY + ", " + dToY + "]");
+        assertEquals(1.0, dFromVal, 1e-6, "noise_router.depth from_value underground must be 1.0");
+        assertEquals(0.0, dToVal, 1e-6, "noise_router.depth to_value at surface must be 0.0");
+        // Verify Y=20 falls strictly inside cavern depth [0.25, 1.0] and Y=64 clamps to 0.0 (zero surface bleed)
+        double depthAt20 = dFromVal + Math.max(0.0, Math.min(1.0, (20.0 - dFromY) / (dToY - dFromY))) * (dToVal - dFromVal);
+        double depthAt64 = dFromVal + Math.max(0.0, Math.min(1.0, (64.0 - dFromY) / (dToY - dFromY))) * (dToVal - dFromVal);
+        assertTrue(depthAt20 >= 0.25 && depthAt20 <= 1.0,
+                "noise_router.depth at Y=20 must be in cavern band [0.25, 1.0], got " + depthAt20);
+        assertEquals(0.0, depthAt64, 1e-6, "noise_router.depth at surface Y=64 must clamp to 0.0");
 
         Path dfDir = dataRoot.resolve("worldgen/density_function");
         Set<String> existingDfs = listJsonStems(dfDir);
@@ -596,13 +693,23 @@ class WorldgenMathAndSchemaTest {
         assertEquals(Set.copyOf(ModIdsV2.BIOME_IDS), coveredBiomes,
                 "material_rule must explicitly handle all 6 canonical biomes");
 
-        // Verify every biome guards its on_floor surface/mud logic behind a lower-Y cave cutoff (y_above in [36..50])
-        // so deep subterranean caves never get coated in mud or surface grass, and every biome handles lakebed mud.
+        // Verify every surface biome guards its on_floor surface/mud logic behind a lower-Y cave cutoff (y_above in [36..50])
+        // so deep subterranean caves never get coated in mud or surface grass, while subterranean deep-cavern biomes
+        // (depth >= 0.25) emit valid cavern floor strata directly on_floor.
         for (String biomeId : ModIdsV2.BIOME_IDS) {
             JsonObject branch = biomeBranches.get(biomeId);
             assertNotNull(branch, "Missing material_rule branch for " + biomeId);
             JsonObject onFloorThen = findOnFloorThenRun(branch);
             assertNotNull(onFloorThen, biomeId + ": missing minecraft:on_floor rule");
+
+            Set<String> onFloorBlocks = new HashSet<>();
+            collectResultStates(onFloorThen, onFloorBlocks);
+            if (SUBTERRANEAN_CAVERN_BIOMES.contains(biomeId)) {
+                assertTrue(onFloorBlocks.size() >= 2,
+                        biomeId + ": subterranean cavern on_floor must emit >= 2 distinct terrain blocks, got " + onFloorBlocks);
+                continue;
+            }
+
             assertEquals("minecraft:condition", onFloorThen.get("type").getAsString(),
                     biomeId + ": on_floor must be guarded by a lower-Y cavern cutoff condition");
             JsonObject guardCond = onFloorThen.getAsJsonObject("if_true");
@@ -612,8 +719,6 @@ class WorldgenMathAndSchemaTest {
             assertTrue(cutoffY >= 36 && cutoffY <= 50,
                     biomeId + ": on_floor deep-cave y_above cutoff must be in [36..50], got " + cutoffY);
 
-            Set<String> onFloorBlocks = new HashSet<>();
-            collectResultStates(onFloorThen, onFloorBlocks);
             assertTrue(onFloorBlocks.contains("latexcraft:latex_basin_mud"),
                     biomeId + ": on_floor should transition lakebeds/shorelines cleanly to latexcraft:latex_basin_mud");
         }
@@ -782,45 +887,60 @@ class WorldgenMathAndSchemaTest {
             int[] grass = parseRgb6(effects.get("grass_color").getAsString());
             int[] foliage = parseRgb6(effects.get("foliage_color").getAsString());
 
-            // Sky & fog must harmonize with Bliss world0_Latex_Dimension warm rosy sunset band
+            boolean isCavern = SUBTERRANEAN_CAVERN_BIOMES.contains(biomeId);
             float[] skyHsb = Color.RGBtoHSB(sky[0], sky[1], sky[2], null);
             float skyHueDeg = skyHsb[0] * 360.0f;
-            assertTrue(skyHueDeg >= 325.0f || skyHueDeg <= 15.0f,
-                    biomeId + ": sky hue drifted outside warm rosy band: " + skyHueDeg);
-            assertTrue(skyHsb[1] >= 0.28f && skyHsb[1] <= 0.52f,
-                    biomeId + ": sky saturation outside harmonious [0.28, 0.52]: " + skyHsb[1]);
-            assertTrue(skyHsb[2] >= 0.88f,
-                    biomeId + ": sky brightness too dark (<0.88): " + skyHsb[2]);
-
             float[] fogHsb = Color.RGBtoHSB(fog[0], fog[1], fog[2], null);
             float fogHueDeg = fogHsb[0] * 360.0f;
-            assertTrue(fogHueDeg >= 325.0f || fogHueDeg <= 15.0f,
-                    biomeId + ": fog hue drifted outside warm rosy band: " + fogHueDeg);
-            assertTrue(fogHsb[1] >= 0.34f && fogHsb[1] <= 0.56f,
-                    biomeId + ": fog saturation outside harmonious [0.34, 0.56]: " + fogHsb[1]);
-            assertTrue(fogHsb[2] >= 0.78f,
-                    biomeId + ": fog brightness too dark (<0.78): " + fogHsb[2]);
 
-            // Water stays deep glossy dark plum/indigo (V <= 0.30); grass/foliage stays moody (no neon green!)
-            float[] waterHsb = Color.RGBtoHSB(water[0], water[1], water[2], null);
-            assertTrue(waterHsb[2] <= 0.30f,
-                    biomeId + ": water color too bright for glossy obsidian/latex lakes: V=" + waterHsb[2]);
+            if (isCavern) {
+                // Subterranean deep-cavern biomes (never open sky): rich amethyst-violet or obsidian-crimson cavern palette
+                assertTrue(skyHueDeg >= 260.0f || skyHueDeg <= 15.0f,
+                        biomeId + ": cavern sky hue drifted outside violet/crimson cavern band: " + skyHueDeg);
+                assertTrue(fogHueDeg >= 260.0f || fogHueDeg <= 15.0f,
+                        biomeId + ": cavern fog hue drifted outside violet/crimson cavern band: " + fogHueDeg);
+                float[] waterHsb = Color.RGBtoHSB(water[0], water[1], water[2], null);
+                assertTrue(waterHsb[2] <= 0.48f,
+                        biomeId + ": cavern water color too bright: V=" + waterHsb[2]);
+            } else {
+                // Surface sky & fog must harmonize with Bliss world0_Latex_Dimension warm rosy sunset band
+                assertTrue(skyHueDeg >= 325.0f || skyHueDeg <= 15.0f,
+                        biomeId + ": sky hue drifted outside warm rosy band: " + skyHueDeg);
+                assertTrue(skyHsb[1] >= 0.28f && skyHsb[1] <= 0.52f,
+                        biomeId + ": sky saturation outside harmonious [0.28, 0.52]: " + skyHsb[1]);
+                assertTrue(skyHsb[2] >= 0.88f,
+                        biomeId + ": sky brightness too dark (<0.88): " + skyHsb[2]);
+
+                assertTrue(fogHueDeg >= 325.0f || fogHueDeg <= 15.0f,
+                        biomeId + ": fog hue drifted outside warm rosy band: " + fogHueDeg);
+                assertTrue(fogHsb[1] >= 0.34f && fogHsb[1] <= 0.56f,
+                        biomeId + ": fog saturation outside harmonious [0.34, 0.56]: " + fogHsb[1]);
+                assertTrue(fogHsb[2] >= 0.78f,
+                        biomeId + ": fog brightness too dark (<0.78): " + fogHsb[2]);
+
+                // Water stays deep glossy dark plum/indigo (V <= 0.30)
+                float[] waterHsb = Color.RGBtoHSB(water[0], water[1], water[2], null);
+                assertTrue(waterHsb[2] <= 0.30f,
+                        biomeId + ": water color too bright for glossy obsidian/latex lakes: V=" + waterHsb[2]);
+            }
 
             for (int[] veg : List.of(grass, foliage)) {
                 float[] vegHsb = Color.RGBtoHSB(veg[0], veg[1], veg[2], null);
                 float vegHue = vegHsb[0] * 360.0f;
                 assertFalse(vegHue >= 70.0f && vegHue <= 170.0f,
                         biomeId + ": jarring neon/overworld-green vegetation hue detected: " + vegHue);
-                assertTrue(vegHsb[2] <= 0.58f,
+                assertTrue(vegHsb[2] <= (isCavern ? 0.65f : 0.58f),
                         biomeId + ": vegetation color too bright/neon for dark latex flora: V=" + vegHsb[2]);
             }
 
-            skyColors.put(biomeId, sky);
-            fogColors.put(biomeId, fog);
+            if (!isCavern) {
+                skyColors.put(biomeId, sky);
+                fogColors.put(biomeId, fog);
+            }
         }
 
-        // Pairwise biome border smoothness: zero harsh sky/fog color cliffs between adjacent biomes
-        List<String> ids = new ArrayList<>(ModIdsV2.BIOME_IDS);
+        // Pairwise surface biome border smoothness: zero harsh sky/fog color cliffs between adjacent open-sky biomes
+        List<String> ids = new ArrayList<>(skyColors.keySet());
         for (int i = 0; i < ids.size(); i++) {
             for (int j = i + 1; j < ids.size(); j++) {
                 String a = ids.get(i);

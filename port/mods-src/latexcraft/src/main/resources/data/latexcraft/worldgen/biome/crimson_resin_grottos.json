@@ -79,6 +79,34 @@
           "latexcraft:obsidian_cave_centipede": {
             "energy_budget": 0.55,
             "charge": 0.35
+          },
+          "latexcraft:cavern_obsidian_beetle_titan": {
+            "energy_budget": 0.55,
+            "charge": 0.35
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "energy_budget": 0.5,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_tendril_weaver": {
+            "energy_budget": 0.55,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_lantern_owl": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "energy_budget": 0.6,
+            "charge": 0.35
+          },
+          "latexcraft:abyssal_magma_salamander": {
+            "energy_budget": 0.55,
+            "charge": 0.3
+          },
+          "latexcraft:velvet_spore_drifter": {
+            "energy_budget": 0.45,
+            "charge": 0.22
           }
         },
         "spawns_by_category": {
@@ -211,6 +239,42 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "latexcraft:cavern_obsidian_beetle_titan",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crimson_tendril_weaver",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 20,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_magma_salamander",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "ambient": [
@@ -237,6 +301,35 @@
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
                 "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_lantern_owl",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:velvet_spore_drifter",
+              "weight": 10,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
               }
             }
           ]
@@ -294,7 +387,6 @@
       "latexcraft:amber_resin_deposits"
     ],
     [
-      "latexcraft:cave_basalt_rib_pillars",
       "latexcraft:cave_dripping_stalactites",
       "latexcraft:cave_stalagmite_spires",
       "latexcraft:cave_crystal_ceiling_clusters",
@@ -321,13 +413,16 @@
       "latexcraft:glossy_tall_grass_patch",
       "latexcraft:black_latex_mushroom_patch",
       "latexcraft:hanging_goo_tendril_patch",
-      "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v62_crimson_lantern_vines",
       "latexcraft:v62_crystal_geode_buds",
       "latexcraft:v64_weeping_rose_vine_curtain",
-      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop",
+      "latexcraft:v65_crimson_bonsai_arch_grove",
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v66_velvet_willow_archway_grove",
+      "latexcraft:v66_cavern_glowing_spore_canopy"
     ],
     []
   ],

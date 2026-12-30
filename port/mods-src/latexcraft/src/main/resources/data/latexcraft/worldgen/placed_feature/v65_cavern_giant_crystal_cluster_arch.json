@@ -1,0 +1,65 @@
+{
+  "feature": "latexcraft:v65_cavern_giant_crystal_cluster_arch",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 5
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 12
+        },
+        "max_inclusive": {
+          "absolute": 44
+        }
+      }
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "allowed_search_condition": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      },
+      "direction_of_search": "down",
+      "max_steps": 14,
+      "target_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "latexcraft:vulcanized_basalt",
+          "latexcraft:goo_infused_basalt",
+          "latexcraft:crimson_resin_stone",
+          "latexcraft:resin_veined_slate",
+          "latexcraft:striated_rubber_strata",
+          "latexcraft:metallic_rubber_shale",
+          "latexcraft:pearlescent_latex_shale",
+          "latexcraft:rubber_waste_rock",
+          "latexcraft:vulcanized_cobble",
+          "latexcraft:mossy_vulcanized_cobble",
+          "latexcraft:citadel_slate_block",
+          "latexcraft:glossy_obsidian_turf",
+          "latexcraft:cracked_amethyst_basalt"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": 1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:surface_relative_threshold_filter",
+      "heightmap": "OCEAN_FLOOR_WG",
+      "max_inclusive": -8
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

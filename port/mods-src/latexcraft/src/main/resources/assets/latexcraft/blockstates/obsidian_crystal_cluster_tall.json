@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall"
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall",
+        "y": 270
+      }
+    ]
+  }
+}

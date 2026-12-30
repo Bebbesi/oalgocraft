@@ -1,0 +1,11 @@
+{
+  "target": "data/minecraft/tags/painting_variant/placeable.json",
+  "replace": false,
+  "notes": "Wave v1.0.66 (+4 original paintings -> 12 total). Append values into placeable.json.",
+  "values": [
+    "latexcraft:eclipse_archon_monolith",
+    "latexcraft:velvet_hydra_depths",
+    "latexcraft:amethyst_fox_moonlight",
+    "latexcraft:floating_citadel_spires"
+  ]
+}

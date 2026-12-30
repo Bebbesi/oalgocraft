@@ -1,0 +1,50 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#latexcraft:has_structure/mega_velvet_imperial_palace",
+  "liquid_settings": "ignore_waterlogging",
+  "max_distance_from_center": 80,
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "size": 2,
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:velvet_tentacle_mimic",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 10
+        },
+        {
+          "type": "latexcraft:spire_sentinel",
+          "count": 1,
+          "weight": 8
+        },
+        {
+          "type": "latexcraft:crystal_mantis_stalker",
+          "count": 1,
+          "weight": 7
+        },
+        {
+          "type": "latexcraft:latex_cultist",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 6
+        }
+      ]
+    }
+  },
+  "start_height": {
+    "absolute": -6
+  },
+  "start_pool": "latexcraft:mega_velvet_imperial_palace/start",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "use_expansion_hack": false
+}
