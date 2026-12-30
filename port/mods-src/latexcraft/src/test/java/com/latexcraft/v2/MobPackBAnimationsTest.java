@@ -545,6 +545,76 @@ class MobPackBAnimationsTest {
     }
 
     // -------------------------------------------------------------------------
+    // 8. Boss ServerBossEvent Lifecycle, SynchedEntityData Guards & Chunk Safety
+    // -------------------------------------------------------------------------
+
+    @Test
+    void leviathanEnforcesGhostFreeBossBarLifecycleAndFullPhasePersistence() throws IOException {
+        Path bossFile = projectRoot.resolve("src/main/java/com/latexcraft/v2/entity/boss/LatexLeviathanEntity.java");
+        String src = Files.readString(bossFile, StandardCharsets.UTF_8);
+
+        assertTrue(src.contains("public void remove(Entity.RemovalReason reason)"),
+                "LatexLeviathanEntity must override remove(RemovalReason) to clear bossEvent on unload/kill");
+        assertTrue(src.contains("this.bossEvent.removeAllPlayers()"),
+                "LatexLeviathanEntity must removeAllPlayers() when clearing bossEvent");
+        assertTrue(src.contains("this.bossEvent.setVisible(false)"),
+                "LatexLeviathanEntity must hide bossEvent on death/removal");
+        assertTrue(src.contains("if (this.isAlive() && !this.isRemoved())"),
+                "startSeenByPlayer must refuse to attach dead/removed boss bar");
+        assertTrue(src.contains("pruneStaleBossBarPlayers"),
+                "LatexLeviathanEntity must prune stale/cross-dimension players from bossEvent");
+        assertTrue(src.contains("lastSyncedBossProgress"),
+                "LatexLeviathanEntity must diff-guard bossEvent.setProgress to avoid per-tick spam");
+        assertTrue(src.contains("BossSpecialRecovery") && src.contains("syncBossBarOverlayForPhase"),
+                "LatexLeviathanEntity must persist recovery cooldowns and restore phase boss-bar overlay");
+        assertTrue(src.contains("level.isLoaded("),
+                "LatexLeviathanEntity add summons must guard unloaded chunks with level.isLoaded(...)");
+    }
+
+    @Test
+    void all5PackBEntitiesGuardSynchedEntityDataWritesAndChunkOrPlayerBounds() throws IOException {
+        for (String relPath : PACK_B_ENTITY_JAVA_RELPATHS) {
+            Path javaFile = projectRoot.resolve(relPath);
+            String src = Files.readString(javaFile, StandardCharsets.UTF_8);
+
+            // Every single entityData.set(...) call must be strictly guarded by a preceding entityData.get(...) != check
+            int idx = 0;
+            int setCount = 0;
+            while ((idx = src.indexOf("this.entityData.set(", idx)) >= 0) {
+                setCount++;
+                int windowStart = Math.max(0, idx - 180);
+                String before = src.substring(windowStart, idx);
+                assertTrue(before.contains("this.entityData.get(") && before.contains("!="),
+                        "Unguarded entityData.set(...) in " + relPath + " near offset " + idx);
+                idx += 20;
+            }
+            assertTrue(setCount >= 1, "Expected at least one guarded entityData.set in " + relPath);
+        }
+
+        // SpireSentinel ground query & laser sightline guards
+        String sentinelSrc = Files.readString(
+                projectRoot.resolve("src/main/java/com/latexcraft/v2/entity/sentinel/SpireSentinelEntity.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(sentinelSrc.contains("this.level().isLoaded(cursor)"),
+                "SpireSentinelEntity ground query must guard unloaded chunks with level().isLoaded(...)");
+        assertTrue(sentinelSrc.contains("hasNearbyAlivePlayer("),
+                "SpireSentinelEntity laser telegraph must check hasNearbyAlivePlayer before spawning particles");
+
+        // Hound & Cultist bounded rally caps & cooldown guards
+        String houndSrc = Files.readString(
+                projectRoot.resolve("src/main/java/com/latexcraft/v2/entity/hound/AbyssalGooHoundEntity.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(houndSrc.contains("MAX_PACK_ALLIES_PER_RALLY") && houndSrc.contains("hasNearbyAlivePlayer("),
+                "AbyssalGooHoundEntity must cap pack rally size and guard trail broadcasts");
+
+        String cultistSrc = Files.readString(
+                projectRoot.resolve("src/main/java/com/latexcraft/v2/entity/cultist/LatexCultistEntity.java"),
+                StandardCharsets.UTF_8);
+        assertTrue(cultistSrc.contains("MAX_ALLIES_PER_RALLY") && cultistSrc.contains("if (this.alertCooldownTicks > 0"),
+                "LatexCultistEntity must short-circuit alertNearbyCultists on cooldown before AABB scan");
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
 
