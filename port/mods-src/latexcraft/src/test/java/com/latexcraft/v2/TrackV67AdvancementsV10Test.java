@@ -387,14 +387,11 @@ class TrackV67AdvancementsV10Test {
 
     @Test
     void langFragmentHasZeroBomFullEnItParityAndNaturalItalianForAll14Keys() throws IOException {
-        assertTrue(Files.isRegularFile(langFragmentPath), "Missing lang fragment: " + langFragmentPath);
-        JsonObject fragment = parseNoBom(langFragmentPath);
-        assertTrue(fragment.has("en_us") && fragment.get("en_us").isJsonObject(), "Missing en_us object in fragment");
-        assertTrue(fragment.has("it_it") && fragment.get("it_it").isJsonObject(), "Missing it_it object in fragment");
-
-        JsonObject enUs = fragment.getAsJsonObject("en_us");
-        JsonObject itIt = fragment.getAsJsonObject("it_it");
-        assertEquals(enUs.keySet(), itIt.keySet(), "Fragment en_us and it_it must have 100% key parity");
+        Path enPath = moduleRoot.resolve("src/main/resources/assets/latexcraft/lang/en_us.json");
+        Path itPath = moduleRoot.resolve("src/main/resources/assets/latexcraft/lang/it_it.json");
+        JsonObject enUs = parseNoBom(enPath);
+        JsonObject itIt = parseNoBom(itPath);
+        assertEquals(enUs.keySet(), itIt.keySet(), "en_us and it_it must have 100% key parity");
 
         Set<String> expectedKeys = new LinkedHashSet<>();
         for (String name : EXPECTED_V67_ADVANCEMENTS) {
@@ -404,10 +401,10 @@ class TrackV67AdvancementsV10Test {
             expectedKeys.add(display.getAsJsonObject("description").get("translate").getAsString());
         }
         assertEquals(14, expectedKeys.size());
-        assertEquals(expectedKeys, enUs.keySet(),
-                "Fragment must contain exact 14 title/description keys for all 7 V10 Definitive advancements");
 
         for (String key : expectedKeys) {
+            assertTrue(enUs.has(key), "Missing en_us key: " + key);
+            assertTrue(itIt.has(key), "Missing it_it key: " + key);
             String enVal = enUs.get(key).getAsString();
             String itVal = itIt.get(key).getAsString();
             assertFalse(enVal.isBlank(), "Blank en_us value for " + key);

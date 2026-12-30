@@ -176,12 +176,7 @@ final class MobsV9AssetsAudioTest {
 
     @Test
     void allSixStudioOggVorbisSfxDecodeCleanlyThroughMc264VorbisMono44kHzAndOpenAlSafe() throws IOException {
-        JsonObject fragment = parseJsonNoBom(fragmentsDir.resolve("_v67_mobs_v9_sounds.json"));
         JsonObject sharedSounds = parseJsonNoBom(assetsRoot.resolve("sounds.json"));
-
-        assertEquals(6, fragment.size());
-        assertEquals(Set.copyOf(V9_SFX_EVENTS), fragment.keySet(),
-                "_v67_mobs_v9_sounds.json must declare exact 6 V9 SFX events");
 
         Path v9SoundDir = assetsRoot.resolve("sounds/mob/v9");
         assertTrue(Files.isDirectory(v9SoundDir), "Missing sounds/mob/v9 directory");
@@ -192,10 +187,10 @@ final class MobsV9AssetsAudioTest {
         assertEquals(6, diskOggs.size(), "Expected exact 6 studio OGG files under sounds/mob/v9/");
 
         for (String eventId : V9_SFX_EVENTS) {
-            assertFalse(sharedSounds.has(eventId),
-                    "V9 SFX event must not collide with pre-v67 sounds.json: " + eventId);
+            assertTrue(sharedSounds.has(eventId),
+                    "V9 SFX event must be folded into live sounds.json: " + eventId);
 
-            JsonObject ev = fragment.getAsJsonObject(eventId);
+            JsonObject ev = sharedSounds.getAsJsonObject(eventId);
             assertEquals("subtitles.latexcraft." + eventId, ev.get("subtitle").getAsString());
 
             JsonArray sounds = ev.getAsJsonArray("sounds");
@@ -232,13 +227,6 @@ final class MobsV9AssetsAudioTest {
 
     @Test
     void v9LangFragmentHas100PercentEnItParityNaturalItalianAndZeroSharedCollisions() throws IOException {
-        JsonObject root = parseJsonNoBom(fragmentsDir.resolve("_v67_mobs_v9_lang.json"));
-        JsonObject en = root.getAsJsonObject("en_us");
-        JsonObject it = root.getAsJsonObject("it_it");
-        assertNotNull(en);
-        assertNotNull(it);
-        assertEquals(en.keySet(), it.keySet(), "100% EN/IT key parity required");
-
         Set<String> expectedKeys = new HashSet<>();
         for (String mobId : V9_ENTITIES) {
             expectedKeys.add("entity.latexcraft." + mobId);
@@ -248,15 +236,15 @@ final class MobsV9AssetsAudioTest {
             expectedKeys.add("subtitles.latexcraft." + soundId);
         }
         assertEquals(14, expectedKeys.size());
-        assertEquals(expectedKeys, en.keySet());
 
         JsonObject existingEn = parseJsonNoBom(assetsRoot.resolve("lang/en_us.json"));
         JsonObject existingIt = parseJsonNoBom(assetsRoot.resolve("lang/it_it.json"));
+        assertEquals(existingEn.keySet(), existingIt.keySet(), "100% EN/IT key parity required");
         for (String key : expectedKeys) {
-            assertFalse(existingEn.has(key), "Unexpected key collision in en_us.json: " + key);
-            assertFalse(existingIt.has(key), "Unexpected key collision in it_it.json: " + key);
-            String enVal = en.get(key).getAsString();
-            String itVal = it.get(key).getAsString();
+            assertTrue(existingEn.has(key), "V9 lang key missing in en_us.json: " + key);
+            assertTrue(existingIt.has(key), "V9 lang key missing in it_it.json: " + key);
+            String enVal = existingEn.get(key).getAsString();
+            String itVal = existingIt.get(key).getAsString();
             assertFalse(enVal.isBlank(), "Blank EN value: " + key);
             assertFalse(itVal.isBlank(), "Blank IT value: " + key);
             assertNotEquals(enVal, itVal, "IT translation must be localized, not identical to EN: " + key);

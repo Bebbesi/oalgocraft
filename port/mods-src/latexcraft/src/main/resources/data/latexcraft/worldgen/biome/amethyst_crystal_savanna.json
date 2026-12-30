@@ -103,6 +103,14 @@
           "latexcraft:obsidian_velvet_steed": {
             "energy_budget": 0.45,
             "charge": 0.3
+          },
+          "latexcraft:geode_crystal_crab": {
+            "energy_budget": 0.5,
+            "charge": 0.25
+          },
+          "latexcraft:velvet_spore_drifter": {
+            "energy_budget": 0.48,
+            "charge": 0.22
           }
         },
         "spawns_by_category": {
@@ -306,6 +314,24 @@
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
                 "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:geode_crystal_crab",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:velvet_spore_drifter",
+              "weight": 12,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
               }
             }
           ],

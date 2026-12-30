@@ -78,6 +78,26 @@
           "latexcraft:cavern_crystal_wisp": {
             "charge": 0.25,
             "energy_budget": 0.4
+          },
+          "latexcraft:abyssal_magma_salamander": {
+            "energy_budget": 0.65,
+            "charge": 0.3
+          },
+          "latexcraft:obsidian_gargoyle_stalker": {
+            "energy_budget": 0.55,
+            "charge": 0.38
+          },
+          "latexcraft:geode_crystal_crab": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:crystal_golem_crawler": {
+            "charge": 0.45,
+            "energy_budget": 0.9
+          },
+          "latexcraft:cavern_spore_stalker": {
+            "charge": 0.4,
+            "energy_budget": 0.85
           }
         },
         "spawns_by_category": {
@@ -176,6 +196,42 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "latexcraft:abyssal_magma_salamander",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_gargoyle_stalker",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crystal_golem_crawler",
+              "weight": 12,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_spore_stalker",
+              "weight": 10,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "water_creature": [
@@ -212,6 +268,17 @@
               "type": "latexcraft:cavern_crystal_wisp",
               "weight": 16,
               "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:geode_crystal_crab",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ]
         }

@@ -22,8 +22,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import javax.imageio.ImageIO;
 import net.minecraft.client.model.geom.ModelPart;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -178,20 +180,38 @@ class MobsV9PackTest {
 
     @Test
     void cavernAndCitadelSpawnsFragmentTargetsBothNewCavernBiomesAndHighlands() throws IOException {
-        JsonObject spawns = parseNoBom(testResRoot.resolve("_fragments/_v67_mobs_v9_spawns.json"));
-        JsonObject preds = spawns.getAsJsonObject("spawn_placement_predicates");
-        for (String id : ModMobsV9Pack.REGISTERED_ENTITY_IDS) {
-            assertTrue(preds.has("latexcraft:" + id), "Missing spawn predicate for " + id);
+        Path biomeDir = dataRoot.resolve("worldgen/biome");
+        Set<String> seenV9 = new HashSet<>();
+        for (String biomeStem : List.of(
+                "bioluminescent_geode_caverns",
+                "obsidian_magma_abyss",
+                "obsidian_spire_highlands",
+                "containment_citadel_grounds",
+                "crimson_resin_grottos",
+                "amethyst_crystal_savanna"
+        )) {
+            JsonObject b = parseNoBom(biomeDir.resolve(biomeStem + ".json"));
+            JsonObject sbc = b.getAsJsonObject("attributes")
+                    .getAsJsonObject("minecraft:gameplay/natural_mob_spawns")
+                    .getAsJsonObject("argument")
+                    .getAsJsonObject("spawns_by_category");
+            boolean foundInBiome = false;
+            for (var entry : sbc.entrySet()) {
+                for (JsonElement spEl : entry.getValue().getAsJsonArray()) {
+                    String type = spEl.getAsJsonObject().get("type").getAsString();
+                    if (type.startsWith("latexcraft:")) {
+                        String shortId = type.substring("latexcraft:".length());
+                        if (ModMobsV9Pack.REGISTERED_ENTITY_IDS.contains(shortId)) {
+                            seenV9.add(shortId);
+                            foundInBiome = true;
+                        }
+                    }
+                }
+            }
+            assertTrue(foundInBiome, "Expected V9 creature spawn folded into live biome " + biomeStem);
         }
-        JsonObject biomes = spawns.getAsJsonObject("biomes");
-        assertTrue(biomes.has("latexcraft:bioluminescent_geode_caverns"),
-                "Spawns fragment must target new bioluminescent_geode_caverns biome!");
-        assertTrue(biomes.has("latexcraft:obsidian_magma_abyss"),
-                "Spawns fragment must target new obsidian_magma_abyss biome!");
-        assertTrue(biomes.has("latexcraft:obsidian_spire_highlands"),
-                "Spawns fragment must target obsidian_spire_highlands!");
-        assertTrue(biomes.has("latexcraft:containment_citadel_grounds"),
-                "Spawns fragment must target containment_citadel_grounds!");
+        assertEquals(Set.copyOf(ModMobsV9Pack.REGISTERED_ENTITY_IDS), seenV9,
+                "All 4 V9 creatures must be wired into live target biome JSONs");
     }
 
     private static void verifyEntityTexture(Path path, int expectedSize, int minLitPixels) throws IOException {

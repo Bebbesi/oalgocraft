@@ -356,30 +356,31 @@ class GrandDecorV9Test {
 
     @Test
     void langFragmentHasExactEnItParityNaturalItalianZeroBomAndZeroSharedConflicts() throws IOException {
-        Path fragPath = testFragmentsRoot.resolve("_v67_decor_v9_lang.json");
-        assertTrue(Files.isRegularFile(fragPath), "Missing _v67_decor_v9_lang.json");
-        assertNoBom(fragPath);
+        Path enPath = assetsRoot.resolve("lang/en_us.json");
+        Path itPath = assetsRoot.resolve("lang/it_it.json");
+        assertNoBom(enPath);
+        assertNoBom(itPath);
 
-        JsonObject frag = parseObject(fragPath);
-        JsonObject en = frag.getAsJsonObject("en_us");
-        JsonObject it = frag.getAsJsonObject("it_it");
-        assertEquals(en.keySet(), it.keySet(), "EN/IT key parity mismatch");
-        assertEquals(27, en.size(), "Expected 27 EN + 27 IT keys");
+        JsonObject sharedEn = parseObject(enPath);
+        JsonObject sharedIt = parseObject(itPath);
+        assertEquals(sharedEn.keySet(), sharedIt.keySet(), "EN/IT key parity mismatch");
 
-        JsonObject sharedEn = parseObject(assetsRoot.resolve("lang/en_us.json"));
-        JsonObject sharedIt = parseObject(assetsRoot.resolve("lang/it_it.json"));
-        for (String key : en.keySet()) {
-            assertFalse(sharedEn.has(key), "Key collides with shared en_us.json: " + key);
-            assertFalse(sharedIt.has(key), "Key collides with shared it_it.json: " + key);
-            String enVal = en.get(key).getAsString();
-            String itVal = it.get(key).getAsString();
+        List<String> requiredKeys = new ArrayList<>();
+        for (String id : ModGrandDecorV9.REGISTERED_BLOCK_IDS) {
+            requiredKeys.add("block.latexcraft." + id);
+        }
+        for (GrandDecorV9Block.HologramProjection p : GrandDecorV9Block.HologramProjection.values()) {
+            requiredKeys.add(p.translationKey());
+        }
+        for (String key : requiredKeys) {
+            assertTrue(sharedEn.has(key), "Missing V9 decor key in en_us.json: " + key);
+            assertTrue(sharedIt.has(key), "Missing V9 decor key in it_it.json: " + key);
+            String enVal = sharedEn.get(key).getAsString();
+            String itVal = sharedIt.get(key).getAsString();
             assertFalse(enVal.isBlank() || itVal.isBlank());
             assertFalse(enVal.equals(itVal), "IT must be localized: " + key);
             assertNoBarePercent(enVal, key + " [en]");
             assertNoBarePercent(itVal, key + " [it]");
-        }
-        for (String id : ModGrandDecorV9.REGISTERED_BLOCK_IDS) {
-            assertTrue(en.has("block.latexcraft." + id), "Missing EN block key: " + id);
         }
     }
 

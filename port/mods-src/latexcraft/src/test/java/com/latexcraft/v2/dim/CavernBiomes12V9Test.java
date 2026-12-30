@@ -129,38 +129,33 @@ class CavernBiomes12V9Test {
     @Test
     void simulatedMerged12BiomeMultiNoiseIsDepthDisjointAnd100PercentReachable() throws IOException {
         JsonObject dim = parseNoBom(mainResRoot.resolve("data/latexcraft/dimension/latex_dimension.json"));
-        JsonArray existingBiomes = dim.getAsJsonObject("generator")
+        JsonArray liveBiomes = dim.getAsJsonObject("generator")
                 .getAsJsonObject("biome_source")
                 .getAsJsonArray("biomes");
-        assertEquals(10, existingBiomes.size(), "Base dimension must remain untouched at 10 surface biomes");
+        assertEquals(12, liveBiomes.size(), "Live dimension must declare all 12 biomes (10 surface + 2 subterranean cavern)");
 
-        JsonObject dimFrag = parseNoBom(testResRoot.resolve("_fragments/_v67_cavern_biomes_dim_fragment.json"));
-        JsonArray newBiomes = dimFrag.getAsJsonArray("biomes");
-        assertEquals(2, newBiomes.size(), "Dim fragment must declare exactly 2 subterranean cavern biomes");
-
-        // Build simulated 12-biome merged climate point list
         List<double[]> mergedBoxes = new ArrayList<>();
         List<String> mergedNames = new ArrayList<>();
-        for (JsonElement el : existingBiomes) {
-            JsonObject obj = el.getAsJsonObject();
-            mergedNames.add(obj.get("biome").getAsString());
-            mergedBoxes.add(readBox(obj.getAsJsonObject("parameters")));
-        }
-        for (JsonElement el : newBiomes) {
+        Map<String, double[]> byName = new LinkedHashMap<>();
+        for (JsonElement el : liveBiomes) {
             JsonObject obj = el.getAsJsonObject();
             String name = obj.get("biome").getAsString();
             double[] box = readBox(obj.getAsJsonObject("parameters"));
-            // Strict subterranean depth [0.25, 1.0] — completely disjoint from surface depth=0.0
-            assertEquals(0.25, box[10], 1.0E-6, name + ": depth min must be 0.25");
-            assertEquals(1.0, box[11], 1.0E-6, name + ": depth max must be 1.0");
             mergedNames.add(name);
             mergedBoxes.add(box);
+            byName.put(name, box);
         }
         assertEquals(12, mergedNames.size());
 
-        // Verify humidity split: geode caverns [0.0, 1.0] vs magma abyss [-1.0, 0.0]
-        double[] geodeBox = mergedBoxes.get(10);
-        double[] magmaBox = mergedBoxes.get(11);
+        // Strict subterranean depth [0.25, 1.0] + humidity split: geode [0.0, 1.0] vs magma [-1.0, 0.0]
+        double[] geodeBox = byName.get("latexcraft:bioluminescent_geode_caverns");
+        double[] magmaBox = byName.get("latexcraft:obsidian_magma_abyss");
+        assertNotNull(geodeBox, "Missing latexcraft:bioluminescent_geode_caverns in dimension JSON");
+        assertNotNull(magmaBox, "Missing latexcraft:obsidian_magma_abyss in dimension JSON");
+        assertEquals(0.25, geodeBox[10], 1.0E-6, "geode depth min must be 0.25");
+        assertEquals(1.0, geodeBox[11], 1.0E-6, "geode depth max must be 1.0");
+        assertEquals(0.25, magmaBox[10], 1.0E-6, "magma depth min must be 0.25");
+        assertEquals(1.0, magmaBox[11], 1.0E-6, "magma depth max must be 1.0");
         assertEquals(0.0, geodeBox[4], 1.0E-6);
         assertEquals(1.0, geodeBox[5], 1.0E-6);
         assertEquals(-1.0, magmaBox[4], 1.0E-6);
@@ -209,26 +204,38 @@ class CavernBiomes12V9Test {
             motionBlocking.add(el.getAsString());
         }
 
-        JsonObject surfFrag = parseNoBom(testResRoot.resolve("_fragments/_v67_cavern_biomes_surface_fragment.json"));
-        JsonArray rules = surfFrag.getAsJsonArray("rules");
-        assertEquals(2, rules.size(), "Surface fragment must declare 2 biome surface rule trees");
+        JsonObject liveMatRule = parseNoBom(mainResRoot.resolve("data/latexcraft/worldgen/material_rule/latex_dimension.json"));
+        JsonArray liveSeq = liveMatRule.getAsJsonArray("sequence");
+        JsonArray cavernRules = new JsonArray();
+        for (JsonElement el : liveSeq) {
+            if (el.isJsonObject()) {
+                JsonObject obj = el.getAsJsonObject();
+                if (obj.has("if_true") && obj.get("if_true").isJsonObject()) {
+                    JsonObject cond = obj.getAsJsonObject("if_true");
+                    if (cond.has("biome_is") && NEW_CAVERN_BIOMES.contains(
+                            cond.get("biome_is").getAsString().replace("latexcraft:", ""))) {
+                        cavernRules.add(obj);
+                    }
+                }
+            }
+        }
+        assertEquals(2, cavernRules.size(), "Live material_rule must declare 2 cavern biome surface rule trees");
 
         Set<String> emittedBlocks = new LinkedHashSet<>();
-        collectResultStates(rules, emittedBlocks);
+        collectResultStates(cavernRules, emittedBlocks);
         assertTrue(emittedBlocks.size() >= 6, "Expected rich distinct cavern terrain palette");
         for (String blk : emittedBlocks) {
             assertTrue(motionBlocking.contains(blk),
-                    "Surface fragment block '" + blk + "' missing from #minecraft:blocks_motion_no_leaves");
+                    "Surface rule block '" + blk + "' missing from #minecraft:blocks_motion_no_leaves");
         }
 
-        JsonObject lang = parseNoBom(testResRoot.resolve("_fragments/_v67_cavern_biomes_lang.json"));
-        JsonObject en = lang.getAsJsonObject("en_us");
-        JsonObject it = lang.getAsJsonObject("it_it");
+        JsonObject en = parseNoBom(mainResRoot.resolve("assets/latexcraft/lang/en_us.json"));
+        JsonObject it = parseNoBom(mainResRoot.resolve("assets/latexcraft/lang/it_it.json"));
         assertEquals(en.keySet(), it.keySet(), "100% EN/IT key parity required");
         for (String id : NEW_CAVERN_BIOMES) {
             String key = "biome.latexcraft." + id;
-            assertTrue(en.has(key) && !en.get(key).getAsString().isBlank());
-            assertTrue(it.has(key) && !it.get(key).getAsString().isBlank());
+            assertTrue(en.has(key) && !en.get(key).getAsString().isBlank(), "Missing EN lang: " + key);
+            assertTrue(it.has(key) && !it.get(key).getAsString().isBlank(), "Missing IT lang: " + key);
         }
     }
 
