@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 927831467,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:sunken_coral_atlantis_arch",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyssal_trench_listening_post",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_glowing_mushroom_grotto",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_subterranean_obsidian_palace",
+      "weight": 3
+    }
+  ]
+}
