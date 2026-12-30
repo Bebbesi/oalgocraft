@@ -119,6 +119,7 @@
     "HolderReferenceMixin",
     "TransactionManagerLeakGuardMixin",
     "TransientCraftingContainerAccessor",
+    "UtilIoPoolCapMixin",
     "VillagerLegacyTradesMixin",
     "VoxelShapeAccessor",
     "VoxelShapeFaceCacheMixin",
