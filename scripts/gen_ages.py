@@ -745,7 +745,7 @@ def main() -> None:
     config["fallback_age"] = 16
     config["exempt_creative"] = True
     config["items"] = {item: data["age"] for item, data in json.loads(GEAR_FILE.read_text(encoding="utf-8")).items()}
-    config["items"].update({item: 1 for item in ("oalgocraft:age_guide",)})
+    config["items"].update({item: 1 for item in ("oalgocraft:age_guide", "latexcraft:latex_codex")})
     config["items"].update({f"oalgocraft:relic_{key}": age for age, key in enumerate(AGE_KEYS, 1)})
     config["items"].update({f"oalgocraft:attunement_age{age:02d}": age for age in (7, 9, 13, 14, 15, 16)})
     config["items"]["oalgocraft:singularity_catalyst"] = 16

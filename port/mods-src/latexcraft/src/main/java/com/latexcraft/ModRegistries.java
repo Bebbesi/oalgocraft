@@ -129,6 +129,7 @@ public final class ModRegistries {
         com.latexcraft.v2.entity.drone.ModMobDroneV2.register(modEventBus);
         com.latexcraft.v2.entity.cultist.ModMobCultistV2.register(modEventBus);
         com.latexcraft.v2.entity.boss.ModBossLeviathanV2.register(modEventBus);
+        com.latexcraft.book.ModBookV2.register(modEventBus);
         com.latexcraft.v2.ModCreativeTabV2.register(modEventBus);
     }
 }

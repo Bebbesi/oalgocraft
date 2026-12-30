@@ -1396,9 +1396,9 @@
       "license": "LicenseRef-All-Rights-Reserved",
       "filename": "latexcraft-1.0.0.jar",
       "url": "https://github.com/Bebbesi/oalgocraft/tree/main/port/mods-src/latexcraft",
-      "sha256": "ead6794c10597478416192f86fd316bce0a00c5214f4c7a4c85b84cd33b6c7b7",
-      "sha512": "1fe2bccd631946d9877692fbc09d9ed6acd4466920694620b9b7e3a66e8122f3abe2c23963da953e8b0eb9675b195e0855d603eb278cb72a999e285dae3ca768",
-      "size": 24861672,
+      "sha256": "1745adb9fc5c05f0d9904f33ef328e7ac0a1d3d2347a84e367923a8edb3b988b",
+      "sha512": "af18fc1089134d707c91019d04dbee5133aa9f7a61e21cdc4fb253c2a0c91b4c3f1c127b76c6142581d4922ba407493eacec549a83623f0d084e8e6811f2aa00",
+      "size": 24918876,
       "modrinth_dependencies": []
     },
     {

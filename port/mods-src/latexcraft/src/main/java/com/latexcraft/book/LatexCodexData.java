@@ -1,0 +1,613 @@
+package com.latexcraft.book;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
+
+/**
+ * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}):
+ * 8 chapters, 16 double-page spreads (32 pages), and 14 real crafting grids matching the mod's
+ * JSON recipes verbatim.
+ *
+ * <p>Zero Minecraft client references — safe for dedicated servers and headless JUnit tests.
+ */
+public final class LatexCodexData {
+
+    /** Chapter metadata rendered as a left-edge bookmark tab and clickable TOC entry. */
+    public record Chapter(
+            String id,
+            String iconItemId,
+            int accentRgb,
+            String titleKey,
+            String subtitleKey,
+            int firstSpreadIndex
+    ) {}
+
+    /** Verbatim 3×3 crafting recipe grid rendered with live ItemStacks and hover tooltips. */
+    public record RecipeGrid(
+            List<String> slots9,
+            String resultItemId,
+            int resultCount,
+            String labelKey
+    ) {
+        public RecipeGrid {
+            if (slots9 == null || slots9.size() != 9) {
+                throw new IllegalArgumentException("RecipeGrid requires exactly 9 slots");
+            }
+            if (resultItemId == null || resultItemId.isBlank()) {
+                throw new IllegalArgumentException("RecipeGrid requires a non-blank resultItemId");
+            }
+            if (resultCount < 1) {
+                throw new IllegalArgumentException("RecipeGrid resultCount must be >= 1");
+            }
+            slots9 = Collections.unmodifiableList(new ArrayList<>(slots9));
+        }
+    }
+
+    /** Single rendered page inside an open double-page spread. */
+    public record PageSpec(
+            String titleKey,
+            String bodyKey,
+            RecipeGrid recipe,
+            List<String> showcaseItems,
+            String tipKey,
+            boolean interactiveToc
+    ) {
+        public PageSpec {
+            showcaseItems = showcaseItems == null ? List.of() : List.copyOf(showcaseItems);
+        }
+    }
+
+    /** Double-page spread (left page + right page). */
+    public record Spread(
+            int index,
+            String chapterId,
+            PageSpec left,
+            PageSpec right
+    ) {}
+
+    private static final String EMPTY = "";
+
+    private static final List<Chapter> CHAPTERS = List.of(
+            new Chapter("intro",      "latexcraft:latex_codex",            0xD63E88, "codex.latexcraft.ch.intro.title",      "codex.latexcraft.ch.intro.sub",      0),
+            new Chapter("extraction", "latexcraft:vulcanizer",             0x64DCF5, "codex.latexcraft.ch.extraction.title", "codex.latexcraft.ch.extraction.sub", 2),
+            new Chapter("wearables",  "latexcraft:latex_harness",          0xB088FF, "codex.latexcraft.ch.wearables.title",  "codex.latexcraft.ch.wearables.sub",  4),
+            new Chapter("arsenal",    "latexcraft:rubber_rope_launcher",   0xFF6262, "codex.latexcraft.ch.arsenal.title",    "codex.latexcraft.ch.arsenal.sub",    6),
+            new Chapter("apparatus",  "latexcraft:latex_vacbed",           0xFFB84D, "codex.latexcraft.ch.apparatus.title",  "codex.latexcraft.ch.apparatus.sub",  8),
+            new Chapter("prison",     "latexcraft:padded_cell_wall",       0x5EE69C, "codex.latexcraft.ch.prison.title",     "codex.latexcraft.ch.prison.sub",     11),
+            new Chapter("dimension",  "latexcraft:vulcanized_portal_frame",0xE882FF, "codex.latexcraft.ch.dimension.title",  "codex.latexcraft.ch.dimension.sub",  12),
+            new Chapter("boss",       "latexcraft:processed_latex_orb",    0xFFE27A, "codex.latexcraft.ch.boss.title",       "codex.latexcraft.ch.boss.sub",       14)
+    );
+
+    // 14 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
+    private static final RecipeGrid REC_LATEX_TAP = new RecipeGrid(
+            List.of(
+                    EMPTY,                   "minecraft:iron_ingot",  "minecraft:iron_ingot",
+                    "minecraft:iron_nugget", "minecraft:iron_ingot",  "minecraft:oak_planks",
+                    EMPTY,                   EMPTY,                   "minecraft:oak_planks"
+            ),
+            "latexcraft:latex_tap", 1, "codex.latexcraft.rec.latex_tap"
+    );
+
+    private static final RecipeGrid REC_LATEX_VAT = new RecipeGrid(
+            List.of(
+                    "minecraft:iron_ingot", EMPTY,                  "minecraft:iron_ingot",
+                    "minecraft:iron_ingot", EMPTY,                  "minecraft:iron_ingot",
+                    "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot"
+            ),
+            "latexcraft:latex_vat", 1, "codex.latexcraft.rec.latex_vat"
+    );
+
+    private static final RecipeGrid REC_VULCANIZER = new RecipeGrid(
+            List.of(
+                    "minecraft:iron_ingot", "minecraft:bucket",       "minecraft:iron_ingot",
+                    "minecraft:redstone",   "minecraft:furnace",      "minecraft:redstone",
+                    "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:iron_ingot"
+            ),
+            "latexcraft:vulcanizer", 1, "codex.latexcraft.rec.vulcanizer"
+    );
+
+    private static final RecipeGrid REC_CATSUIT_CHEST = new RecipeGrid(
+            List.of(
+                    "latexcraft:latex_sheet", EMPTY,                    "latexcraft:latex_sheet",
+                    "latexcraft:latex_sheet", "latexcraft:latex_strap", "latexcraft:latex_sheet",
+                    "latexcraft:latex_sheet", "latexcraft:latex_sheet", "latexcraft:latex_sheet"
+            ),
+            "latexcraft:latex_catsuit_chest", 1, "codex.latexcraft.rec.catsuit_chest"
+    );
+
+    private static final RecipeGrid REC_HARNESS = new RecipeGrid(
+            List.of(
+                    "latexcraft:latex_strap", EMPTY,                   "latexcraft:latex_strap",
+                    EMPTY,                    "latexcraft:steel_ring", EMPTY,
+                    "latexcraft:latex_strap", "latexcraft:latex_strap","latexcraft:latex_strap"
+            ),
+            "latexcraft:latex_harness", 1, "codex.latexcraft.rec.harness"
+    );
+
+    private static final RecipeGrid REC_GAS_MASK = new RecipeGrid(
+            List.of(
+                    "latexcraft:latex_sheet",      "latexcraft:latex_sheet",      "latexcraft:latex_sheet",
+                    "minecraft:tinted_glass",      "latexcraft:vulcanized_rubber","minecraft:tinted_glass",
+                    "latexcraft:filter_cartridge", "latexcraft:steel_ring",       "latexcraft:filter_cartridge"
+            ),
+            "latexcraft:gas_mask", 1, "codex.latexcraft.rec.gas_mask"
+    );
+
+    private static final RecipeGrid REC_ROPE_LAUNCHER = new RecipeGrid(
+            List.of(
+                    "latexcraft:rubber_steel_ingot", "latexcraft:rubber_steel_ingot", "latexcraft:latex_strap",
+                    "latexcraft:latex_leash",        "latexcraft:vulcanized_rubber",  "latexcraft:vulcanized_rubber",
+                    "latexcraft:rubber_steel_ingot", EMPTY,                           "latexcraft:latex_strap"
+            ),
+            "latexcraft:rubber_rope_launcher", 1, "codex.latexcraft.rec.rope_launcher"
+    );
+
+    private static final RecipeGrid REC_CHAIN_BOLAS = new RecipeGrid(
+            List.of(
+                    "latexcraft:latex_goo_ball",     EMPTY,                   "latexcraft:latex_goo_ball",
+                    EMPTY,                           "latexcraft:steel_ring", EMPTY,
+                    "latexcraft:rubber_steel_ingot", "minecraft:iron_chain",  "latexcraft:rubber_steel_ingot"
+            ),
+            "latexcraft:chain_bolas", 1, "codex.latexcraft.rec.chain_bolas"
+    );
+
+    private static final RecipeGrid REC_VACBED = new RecipeGrid(
+            List.of(
+                    "latexcraft:latex_sheet",        "latexcraft:black_latex_block", "latexcraft:latex_sheet",
+                    "latexcraft:vulcanized_rubber",  "latexcraft:padded_latex_block","latexcraft:vulcanized_rubber",
+                    "latexcraft:rubber_steel_ingot", "latexcraft:vulcanized_rubber", "latexcraft:rubber_steel_ingot"
+            ),
+            "latexcraft:latex_vacbed", 1, "codex.latexcraft.rec.vacbed"
+    );
+
+    private static final RecipeGrid REC_ST_ANDREWS_CROSS = new RecipeGrid(
+            List.of(
+                    "latexcraft:steel_ring",         EMPTY,                           "latexcraft:latex_strap",
+                    "latexcraft:rubber_steel_ingot", "latexcraft:black_latex_block",  "latexcraft:rubber_steel_ingot",
+                    "latexcraft:latex_strap",        EMPTY,                           "latexcraft:steel_ring"
+            ),
+            "latexcraft:st_andrews_cross", 1, "codex.latexcraft.rec.st_andrews_cross"
+    );
+
+    private static final RecipeGrid REC_TANK_SMALL = new RecipeGrid(
+            List.of(
+                    "latexcraft:rubber_steel_ingot", "minecraft:glass",              "latexcraft:rubber_steel_ingot",
+                    "minecraft:glass",               "latexcraft:latex_vat",         "minecraft:glass",
+                    "latexcraft:rubber_steel_ingot", "latexcraft:vulcanized_rubber", "latexcraft:rubber_steel_ingot"
+            ),
+            "latexcraft:latex_tank_small", 1, "codex.latexcraft.rec.tank_small"
+    );
+
+    private static final RecipeGrid REC_SHOWER = new RecipeGrid(
+            List.of(
+                    "latexcraft:rubber_steel_ingot", "latexcraft:rubber_steel_ingot", "latexcraft:rubber_steel_grate",
+                    "latexcraft:rubber_steel_ingot", "latexcraft:latex_tap",          EMPTY,
+                    "latexcraft:rubber_steel_ingot", "latexcraft:vulcanized_rubber",  EMPTY
+            ),
+            "latexcraft:latex_shower", 1, "codex.latexcraft.rec.shower"
+    );
+
+    private static final RecipeGrid REC_PET_BOWL = new RecipeGrid(
+            List.of(
+                    EMPTY,                           EMPTY,                          EMPTY,
+                    "latexcraft:rubber_steel_ingot", EMPTY,                          "latexcraft:rubber_steel_ingot",
+                    "latexcraft:rubber_steel_ingot", "latexcraft:vulcanized_rubber", "latexcraft:rubber_steel_ingot"
+            ),
+            "latexcraft:pet_bowl", 1, "codex.latexcraft.rec.pet_bowl"
+    );
+
+    private static final RecipeGrid REC_PORTAL_FRAME = new RecipeGrid(
+            List.of(
+                    "minecraft:obsidian",           "latexcraft:vulcanized_rubber",  "minecraft:obsidian",
+                    "latexcraft:vulcanized_rubber", "latexcraft:rubber_steel_block", "latexcraft:vulcanized_rubber",
+                    "minecraft:obsidian",           "latexcraft:vulcanized_rubber",  "minecraft:obsidian"
+            ),
+            "latexcraft:vulcanized_portal_frame", 4, "codex.latexcraft.rec.portal_frame"
+    );
+
+    private static final List<Spread> SPREADS = List.of(
+            // Spread 0 — Ch. I: Welcome + Interactive Index
+            new Spread(0, "intro",
+                    new PageSpec(
+                            "codex.latexcraft.s0.l.title",
+                            "codex.latexcraft.s0.l.body",
+                            null,
+                            List.of("latexcraft:latex_codex", "minecraft:book", "minecraft:black_dye", "minecraft:iron_nugget", "latexcraft:raw_latex_bottle"),
+                            "codex.latexcraft.s0.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s0.r.title",
+                            "codex.latexcraft.s0.r.body",
+                            null,
+                            List.of(),
+                            "codex.latexcraft.s0.r.tip",
+                            true
+                    )
+            ),
+            // Spread 1 — Ch. I: Core Materials + Optional Integrations
+            new Spread(1, "intro",
+                    new PageSpec(
+                            "codex.latexcraft.s1.l.title",
+                            "codex.latexcraft.s1.l.body",
+                            null,
+                            List.of("latexcraft:raw_latex_bottle", "latexcraft:latex_sheet", "latexcraft:vulcanized_rubber", "latexcraft:rubber_steel_ingot", "latexcraft:latex_goo_ball", "latexcraft:steel_ring"),
+                            "codex.latexcraft.s1.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s1.r.title",
+                            "codex.latexcraft.s1.r.body",
+                            null,
+                            List.of("latexcraft:gas_mask", "latexcraft:latex_collar", "latexcraft:vulcanizer", "latexcraft:latex_leash"),
+                            "codex.latexcraft.s1.r.tip",
+                            false
+                    )
+            ),
+            // Spread 2 — Ch. II: Tap + Vat
+            new Spread(2, "extraction",
+                    new PageSpec(
+                            "codex.latexcraft.s2.l.title",
+                            "codex.latexcraft.s2.l.body",
+                            REC_LATEX_TAP,
+                            List.of(),
+                            "codex.latexcraft.s2.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s2.r.title",
+                            "codex.latexcraft.s2.r.body",
+                            REC_LATEX_VAT,
+                            List.of(),
+                            "codex.latexcraft.s2.r.tip",
+                            false
+                    )
+            ),
+            // Spread 3 — Ch. II: Vulcanizer + Animated Fluids
+            new Spread(3, "extraction",
+                    new PageSpec(
+                            "codex.latexcraft.s3.l.title",
+                            "codex.latexcraft.s3.l.body",
+                            REC_VULCANIZER,
+                            List.of(),
+                            "codex.latexcraft.s3.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s3.r.title",
+                            "codex.latexcraft.s3.r.body",
+                            null,
+                            List.of("latexcraft:liquid_latex_bucket", "latexcraft:black_liquid_latex_bucket", "latexcraft:white_liquid_latex_bucket", "latexcraft:liquid_goo_bucket"),
+                            "codex.latexcraft.s3.r.tip",
+                            false
+                    )
+            ),
+            // Spread 4 — Ch. III: Catsuit + Harness
+            new Spread(4, "wearables",
+                    new PageSpec(
+                            "codex.latexcraft.s4.l.title",
+                            "codex.latexcraft.s4.l.body",
+                            REC_CATSUIT_CHEST,
+                            List.of(),
+                            "codex.latexcraft.s4.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s4.r.title",
+                            "codex.latexcraft.s4.r.body",
+                            REC_HARNESS,
+                            List.of(),
+                            "codex.latexcraft.s4.r.tip",
+                            false
+                    )
+            ),
+            // Spread 5 — Ch. III: Gas Masks + Collars/Leash/Exosuit
+            new Spread(5, "wearables",
+                    new PageSpec(
+                            "codex.latexcraft.s5.l.title",
+                            "codex.latexcraft.s5.l.body",
+                            REC_GAS_MASK,
+                            List.of(),
+                            "codex.latexcraft.s5.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s5.r.title",
+                            "codex.latexcraft.s5.r.body",
+                            null,
+                            List.of("latexcraft:latex_collar", "latexcraft:reinforced_collar", "latexcraft:latex_leash", "latexcraft:rubber_steel_helmet", "latexcraft:rubber_steel_chestplate", "latexcraft:rubber_steel_boots"),
+                            "codex.latexcraft.s5.r.tip",
+                            false
+                    )
+            ),
+            // Spread 6 — Ch. IV: Rope Launcher + Chain Bolas
+            new Spread(6, "arsenal",
+                    new PageSpec(
+                            "codex.latexcraft.s6.l.title",
+                            "codex.latexcraft.s6.l.body",
+                            REC_ROPE_LAUNCHER,
+                            List.of(),
+                            "codex.latexcraft.s6.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s6.r.title",
+                            "codex.latexcraft.s6.r.body",
+                            REC_CHAIN_BOLAS,
+                            List.of(),
+                            "codex.latexcraft.s6.r.tip",
+                            false
+                    )
+            ),
+            // Spread 7 — Ch. IV: Melee + Traps/Sprayer
+            new Spread(7, "arsenal",
+                    new PageSpec(
+                            "codex.latexcraft.s7.l.title",
+                            "codex.latexcraft.s7.l.body",
+                            null,
+                            List.of("latexcraft:rubber_steel_baton", "latexcraft:rubber_steel_maul", "latexcraft:latex_whip", "latexcraft:rubber_steel_blade", "latexcraft:cult_goo_glaive"),
+                            "codex.latexcraft.s7.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s7.r.title",
+                            "codex.latexcraft.s7.r.body",
+                            null,
+                            List.of("latexcraft:goo_sprayer", "latexcraft:latex_goo_trap", "latexcraft:pressure_goo_mine", "latexcraft:solid_goo_block", "latexcraft:tether_post"),
+                            "codex.latexcraft.s7.r.tip",
+                            false
+                    )
+            ),
+            // Spread 8 — Ch. V: Vacbed + St. Andrew's Cross
+            new Spread(8, "apparatus",
+                    new PageSpec(
+                            "codex.latexcraft.s8.l.title",
+                            "codex.latexcraft.s8.l.body",
+                            REC_VACBED,
+                            List.of(),
+                            "codex.latexcraft.s8.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s8.r.title",
+                            "codex.latexcraft.s8.r.body",
+                            REC_ST_ANDREWS_CROSS,
+                            List.of(),
+                            "codex.latexcraft.s8.r.tip",
+                            false
+                    )
+            ),
+            // Spread 9 — Ch. V: Small Tank + 4 Tank Tiers
+            new Spread(9, "apparatus",
+                    new PageSpec(
+                            "codex.latexcraft.s9.l.title",
+                            "codex.latexcraft.s9.l.body",
+                            REC_TANK_SMALL,
+                            List.of(),
+                            "codex.latexcraft.s9.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s9.r.title",
+                            "codex.latexcraft.s9.r.body",
+                            null,
+                            List.of("latexcraft:latex_tank_small", "latexcraft:latex_tank_medium", "latexcraft:latex_tank_large", "latexcraft:latex_tank_giant"),
+                            "codex.latexcraft.s9.r.tip",
+                            false
+                    )
+            ),
+            // Spread 10 — Ch. V: Shower + Pet Bowl
+            new Spread(10, "apparatus",
+                    new PageSpec(
+                            "codex.latexcraft.s10.l.title",
+                            "codex.latexcraft.s10.l.body",
+                            REC_SHOWER,
+                            List.of(),
+                            "codex.latexcraft.s10.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s10.r.title",
+                            "codex.latexcraft.s10.r.body",
+                            REC_PET_BOWL,
+                            List.of(),
+                            "codex.latexcraft.s10.r.tip",
+                            false
+                    )
+            ),
+            // Spread 11 — Ch. VI: Padded Cells + Prison Kit
+            new Spread(11, "prison",
+                    new PageSpec(
+                            "codex.latexcraft.s11.l.title",
+                            "codex.latexcraft.s11.l.body",
+                            null,
+                            List.of("latexcraft:padded_cell_wall", "latexcraft:padded_cell_floor", "latexcraft:padded_cell_door", "latexcraft:padded_latex_block", "latexcraft:cell_light_strip"),
+                            "codex.latexcraft.s11.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s11.r.title",
+                            "codex.latexcraft.s11.r.body",
+                            null,
+                            List.of("latexcraft:latex_prison_bars", "latexcraft:rubber_prison_bars", "latexcraft:steel_prison_bars", "latexcraft:reinforced_prison_wall", "latexcraft:containment_glass", "latexcraft:caution_trim_block"),
+                            "codex.latexcraft.s11.r.tip",
+                            false
+                    )
+            ),
+            // Spread 12 — Ch. VII: Portal Frame + Entering Dimension
+            new Spread(12, "dimension",
+                    new PageSpec(
+                            "codex.latexcraft.s12.l.title",
+                            "codex.latexcraft.s12.l.body",
+                            REC_PORTAL_FRAME,
+                            List.of(),
+                            "codex.latexcraft.s12.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s12.r.title",
+                            "codex.latexcraft.s12.r.body",
+                            null,
+                            List.of("latexcraft:vulcanized_portal_frame", "latexcraft:tactical_gas_mask", "latexcraft:rubber_steel_chestplate", "latexcraft:rubber_rope_launcher", "latexcraft:chain_bolas"),
+                            "codex.latexcraft.s12.r.tip",
+                            false
+                    )
+            ),
+            // Spread 13 — Ch. VII: Biomes/Flora + 3 Structures
+            new Spread(13, "dimension",
+                    new PageSpec(
+                            "codex.latexcraft.s13.l.title",
+                            "codex.latexcraft.s13.l.body",
+                            null,
+                            List.of("latexcraft:dim_rubber_grass", "latexcraft:latex_basin_mud", "latexcraft:goo_reed", "latexcraft:latex_bulb_plant", "latexcraft:rubber_fern", "latexcraft:black_latex_mushroom"),
+                            "codex.latexcraft.s13.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s13.r.title",
+                            "codex.latexcraft.s13.r.body",
+                            null,
+                            List.of("latexcraft:citadel_slate_block", "latexcraft:obsidian_latex_crystal", "latexcraft:goo_slime_stalker_spawn_egg", "latexcraft:latex_drone_spawn_egg", "latexcraft:latex_cultist_spawn_egg"),
+                            "codex.latexcraft.s13.r.tip",
+                            false
+                    )
+            ),
+            // Spread 14 — Ch. VIII: Leviathan Altar/Boss + Victory Drops
+            new Spread(14, "boss",
+                    new PageSpec(
+                            "codex.latexcraft.s14.l.title",
+                            "codex.latexcraft.s14.l.body",
+                            null,
+                            List.of("latexcraft:leviathan_altar", "latexcraft:latex_leviathan_spawn_egg", "latexcraft:citadel_slate_block", "latexcraft:solid_goo_block"),
+                            "codex.latexcraft.s14.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s14.r.title",
+                            "codex.latexcraft.s14.r.body",
+                            null,
+                            List.of("latexcraft:latex_tree_seeds", "latexcraft:goo_slime_stalker_spawn_egg", "latexcraft:latex_drone_spawn_egg", "latexcraft:latex_cultist_spawn_egg"),
+                            "codex.latexcraft.s14.r.tip",
+                            false
+                    )
+            ),
+            // Spread 15 — Ch. VIII: Latex Tree + Effects/Audio
+            new Spread(15, "boss",
+                    new PageSpec(
+                            "codex.latexcraft.s15.l.title",
+                            "codex.latexcraft.s15.l.body",
+                            null,
+                            List.of("latexcraft:latex_tree_seeds", "latexcraft:latex_tree_sapling", "latexcraft:latex_tree_log", "latexcraft:latex_tree_leaves", "latexcraft:processed_latex_orb"),
+                            "codex.latexcraft.s15.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s15.r.title",
+                            "codex.latexcraft.s15.r.body",
+                            null,
+                            List.of("latexcraft:black_liquid_latex_bucket", "latexcraft:white_liquid_latex_bucket", "latexcraft:latex_shower", "latexcraft:rubber_cage", "latexcraft:rubber_stake"),
+                            "codex.latexcraft.s15.r.tip",
+                            false
+                    )
+            )
+    );
+
+    private LatexCodexData() {}
+
+    public static List<Chapter> chapters() {
+        return CHAPTERS;
+    }
+
+    public static List<Spread> spreads() {
+        return SPREADS;
+    }
+
+    public static int spreadCount() {
+        return SPREADS.size();
+    }
+
+    public static int clampSpread(int index) {
+        if (SPREADS.isEmpty()) {
+            return 0;
+        }
+        return Math.max(0, Math.min(SPREADS.size() - 1, index));
+    }
+
+    public static int nextSpread(int current) {
+        return clampSpread(current + 1);
+    }
+
+    public static int prevSpread(int current) {
+        return clampSpread(current - 1);
+    }
+
+    public static Chapter chapterById(String chapterId) {
+        for (Chapter ch : CHAPTERS) {
+            if (ch.id().equals(chapterId)) {
+                return ch;
+            }
+        }
+        return CHAPTERS.getFirst();
+    }
+
+    public static Chapter chapterForSpread(int spreadIndex) {
+        Spread s = SPREADS.get(clampSpread(spreadIndex));
+        return chapterById(s.chapterId());
+    }
+
+    public static int chapterNumber(Chapter chapter) {
+        int idx = CHAPTERS.indexOf(chapter);
+        return idx < 0 ? 1 : (idx + 1);
+    }
+
+    /** Returns every non-empty item ID referenced by tabs, recipes, or showcase strips. */
+    public static Set<String> allReferencedItemIds() {
+        Set<String> ids = new LinkedHashSet<>();
+        for (Chapter ch : CHAPTERS) {
+            ids.add(ch.iconItemId());
+        }
+        for (Spread sp : SPREADS) {
+            for (PageSpec page : List.of(sp.left(), sp.right())) {
+                if (page.recipe() != null) {
+                    ids.add(page.recipe().resultItemId());
+                    for (String slot : page.recipe().slots9()) {
+                        if (slot != null && !slot.isBlank()) {
+                            ids.add(slot);
+                        }
+                    }
+                }
+                for (String s : page.showcaseItems()) {
+                    if (s != null && !s.isBlank()) {
+                        ids.add(s);
+                    }
+                }
+            }
+        }
+        return Collections.unmodifiableSet(ids);
+    }
+
+    /** Returns every translation key referenced across all chapters, recipes, and pages. */
+    public static Set<String> allTranslationKeys() {
+        Set<String> keys = new LinkedHashSet<>();
+        for (Chapter ch : CHAPTERS) {
+            keys.add(ch.titleKey());
+            keys.add(ch.subtitleKey());
+        }
+        for (Spread sp : SPREADS) {
+            for (PageSpec page : List.of(sp.left(), sp.right())) {
+                keys.add(page.titleKey());
+                keys.add(page.bodyKey());
+                if (page.tipKey() != null && !page.tipKey().isBlank()) {
+                    keys.add(page.tipKey());
+                }
+                if (page.recipe() != null) {
+                    keys.add(page.recipe().labelKey());
+                }
+            }
+        }
+        return Collections.unmodifiableSet(keys);
+    }
+}

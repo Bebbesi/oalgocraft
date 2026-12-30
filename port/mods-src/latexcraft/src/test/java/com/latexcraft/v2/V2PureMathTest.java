@@ -59,12 +59,12 @@ class V2PureMathTest {
         assertEquals(45, ModIdsV2.BLOCK_IDS.size(), "Expected 45 v2 block IDs");
         assertEquals(41, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 41 v2 placeable block-item IDs");
         assertEquals(6, ModIdsV2.FLUID_IDS.size(), "Expected 6 v2 fluid IDs");
-        assertEquals(12, ModIdsV2.STANDALONE_ITEM_IDS.size(), "Expected 12 v2 standalone item IDs");
+        assertEquals(13, ModIdsV2.STANDALONE_ITEM_IDS.size(), "Expected 13 v2 standalone item IDs");
         assertEquals(8, ModIdsV2.ENTITY_IDS.size(), "Expected 8 v2 entity IDs");
         assertEquals(5, ModIdsV2.MOB_EFFECT_IDS.size(), "Expected 5 v2 MobEffect IDs");
         assertEquals(7, ModIdsV2.WORLDGEN_IDS.size(), "Expected 7 v2 worldgen IDs");
         assertEquals(18, ModIdsV2.SOUND_IDS.size(), "Expected 18 v2 sound IDs");
-        assertEquals(53, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 53 total v2 item IDs");
+        assertEquals(54, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 54 total v2 item IDs");
 
         Set<String> v1Ids = Set.copyOf(ModIds.ALL_CANONICAL_IDS);
         Set<String> seen = new HashSet<>();
