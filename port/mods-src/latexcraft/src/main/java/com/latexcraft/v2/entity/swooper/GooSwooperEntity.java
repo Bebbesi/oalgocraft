@@ -1,0 +1,484 @@
+package com.latexcraft.v2.entity.swooper;
+
+import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v2.effect.ModEffectsV2;
+import java.util.EnumSet;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.util.Mth;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
+import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.ai.control.FlyingMoveControl;
+import net.minecraft.world.entity.ai.goal.Goal;
+import net.minecraft.world.entity.ai.goal.LookAtPlayerGoal;
+import net.minecraft.world.entity.ai.goal.target.HurtByTargetGoal;
+import net.minecraft.world.entity.ai.goal.target.NearestAttackableTargetGoal;
+import net.minecraft.world.entity.ai.navigation.FlyingPathNavigation;
+import net.minecraft.world.entity.ai.navigation.PathNavigation;
+import net.minecraft.world.entity.monster.Monster;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.phys.Vec3;
+
+/**
+ * Iridescent Goo Swooper ({@code latexcraft:goo_swooper}): nocturnal/twilight winged obsidian-latex
+ * aerial predator that circles high above targets before shrieking and dive-bombing in a folded-wing
+ * swoop strike.
+ */
+public class GooSwooperEntity extends Monster {
+    public static final double MAX_HEALTH = 26.0;
+    public static final double ARMOR = 2.0;
+    public static final double FLYING_SPEED = 0.42;
+    public static final double MOVEMENT_SPEED = 0.28;
+    public static final double ATTACK_DAMAGE = 6.0;
+    public static final double FOLLOW_RANGE = 36.0;
+    public static final double KNOCKBACK_RESISTANCE = 0.15;
+
+    public static final int HIT_COATING_TICKS = 160;
+    public static final int HIT_SLOWNESS_TICKS = 55;
+    public static final int SWOOP_STRIKE_ANIM_TICKS = 12;
+
+    public static final String SOUND_IDLE = "swooper_idle";
+    public static final String SOUND_SWOOP = "swooper_swoop";
+    public static final String SOUND_HURT = "swooper_hurt";
+    public static final String SOUND_DEATH = "swooper_death";
+
+    private static final DustParticleOptions CYAN_IRIDESCENT_PARTICLE =
+            new DustParticleOptions(0x46F8F4, 0.78F);
+    private static final DustParticleOptions ROSE_IRIDESCENT_PARTICLE =
+            new DustParticleOptions(0xFF4EB4, 0.70F);
+
+    private static final EntityDataAccessor<Boolean> DATA_DIVING =
+            SynchedEntityData.defineId(GooSwooperEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Integer> DATA_STRIKE_TICKS =
+            SynchedEntityData.defineId(GooSwooperEntity.class, EntityDataSerializers.INT);
+
+    public GooSwooperEntity(EntityType<? extends Monster> entityType, Level level) {
+        super(entityType, level);
+        this.xpReward = 9;
+        this.moveControl = new FlyingMoveControl<>(this, 24, true);
+        this.setNoGravity(true);
+    }
+
+    public static AttributeSupplier.Builder createAttributes() {
+        return Monster.createMonsterAttributes()
+                .add(Attributes.MAX_HEALTH, MAX_HEALTH)
+                .add(Attributes.ARMOR, ARMOR)
+                .add(Attributes.FLYING_SPEED, FLYING_SPEED)
+                .add(Attributes.MOVEMENT_SPEED, MOVEMENT_SPEED)
+                .add(Attributes.ATTACK_DAMAGE, ATTACK_DAMAGE)
+                .add(Attributes.FOLLOW_RANGE, FOLLOW_RANGE)
+                .add(Attributes.KNOCKBACK_RESISTANCE, KNOCKBACK_RESISTANCE);
+    }
+
+    public static boolean checkSwooperSpawnRules(
+            EntityType<GooSwooperEntity> entityType,
+            ServerLevelAccessor level,
+            EntitySpawnReason spawnReason,
+            BlockPos pos,
+            RandomSource random) {
+        if (level.getDifficulty() == Difficulty.PEACEFUL) {
+            return false;
+        }
+        return level.getBlockState(pos).isAir() && level.getBlockState(pos.above()).isAir();
+    }
+
+    @Override
+    protected PathNavigation createNavigation(Level level) {
+        FlyingPathNavigation nav = new FlyingPathNavigation(this, level);
+        nav.setCanOpenDoors(false);
+        nav.setCanFloat(true);
+        return nav;
+    }
+
+    @Override
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        super.defineSynchedData(builder);
+        builder.define(DATA_DIVING, Boolean.FALSE);
+        builder.define(DATA_STRIKE_TICKS, 0);
+    }
+
+    @Override
+    protected void registerGoals() {
+        this.goalSelector.addGoal(1, new SwooperCircleAndDiveGoal(this));
+        this.goalSelector.addGoal(3, new SwooperAmbientCruiseGoal(this));
+        this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 18.0F));
+
+        this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+    }
+
+    public boolean isDiving() {
+        return this.entityData.get(DATA_DIVING);
+    }
+
+    public void setDiving(boolean diving) {
+        this.entityData.set(DATA_DIVING, diving);
+    }
+
+    public float getStrikeProgress(float partialTick) {
+        int ticks = this.entityData.get(DATA_STRIKE_TICKS);
+        if (ticks <= 0) {
+            return 0.0F;
+        }
+        float remaining = Math.max(0.0F, (float) ticks - partialTick);
+        return Math.clamp(1.0F - (remaining / (float) SWOOP_STRIKE_ANIM_TICKS), 0.0F, 1.0F);
+    }
+
+    @Override
+    public boolean causeFallDamage(double fallDistance, float damageMultiplier, DamageSource source) {
+        return false;
+    }
+
+    @Override
+    protected void checkFallDamage(boolean onGround, BlockState state, BlockPos pos) {
+        // Aerial mob: immune to ground impact fall damage
+    }
+
+    @Override
+    public boolean onClimbable() {
+        return false;
+    }
+
+    @Override
+    public void aiStep() {
+        super.aiStep();
+        if (!this.level().isClientSide()) {
+            this.setNoGravity(true);
+            int strike = this.entityData.get(DATA_STRIKE_TICKS);
+            if (strike > 0) {
+                this.entityData.set(DATA_STRIKE_TICKS, strike - 1);
+            }
+            // Gentle aerial drag when idling so swooper hovers smoothly
+            if (this.getTarget() == null) {
+                Vec3 v = this.getDeltaMovement();
+                this.setDeltaMovement(v.x * 0.96, v.y * 0.92, v.z * 0.96);
+            }
+        } else {
+            spawnSwooperTrailParticles();
+        }
+    }
+
+    @Override
+    public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
+        this.entityData.set(DATA_STRIKE_TICKS, SWOOP_STRIKE_ANIM_TICKS);
+        boolean hurt = super.doHurtTarget(serverLevel, target);
+        if (hurt && target instanceof LivingEntity living) {
+            ModEffectsV2.applyBlackGooCoating(living, HIT_COATING_TICKS, 0);
+            living.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIT_SLOWNESS_TICKS, 0), this);
+            serverLevel.sendParticles(
+                    CYAN_IRIDESCENT_PARTICLE,
+                    living.getX(),
+                    living.getY() + living.getBbHeight() * 0.6,
+                    living.getZ(),
+                    10,
+                    0.38,
+                    0.30,
+                    0.38,
+                    0.07
+            );
+            serverLevel.sendParticles(
+                    ROSE_IRIDESCENT_PARTICLE,
+                    living.getX(),
+                    living.getY() + living.getBbHeight() * 0.5,
+                    living.getZ(),
+                    8,
+                    0.34,
+                    0.26,
+                    0.34,
+                    0.06
+            );
+            this.playSound(ModSoundsV2.TANK_SPLASH_BLACK.get(), 0.72F, 1.32F + this.random.nextFloat() * 0.2F);
+        }
+        return hurt;
+    }
+
+    private void spawnSwooperTrailParticles() {
+        boolean diving = isDiving();
+        if (diving) {
+            this.level().addParticle(
+                    CYAN_IRIDESCENT_PARTICLE,
+                    this.getX() + (this.random.nextDouble() - 0.5) * 0.8,
+                    this.getY() + 0.3,
+                    this.getZ() + (this.random.nextDouble() - 0.5) * 0.8,
+                    0.0,
+                    0.02,
+                    0.0
+            );
+            if ((this.tickCount & 1) == 0) {
+                this.level().addParticle(
+                        ROSE_IRIDESCENT_PARTICLE,
+                        this.getX() + (this.random.nextDouble() - 0.5) * 0.9,
+                        this.getY() + 0.35,
+                        this.getZ() + (this.random.nextDouble() - 0.5) * 0.9,
+                        0.0,
+                        0.01,
+                        0.0
+                );
+            }
+        } else if ((this.tickCount % 8) == 0) {
+            this.level().addParticle(
+                    CYAN_IRIDESCENT_PARTICLE,
+                    this.getX() + (this.random.nextDouble() - 0.5) * 0.9,
+                    this.getY() + 0.25,
+                    this.getZ() + (this.random.nextDouble() - 0.5) * 0.9,
+                    0.0,
+                    -0.01,
+                    0.0
+            );
+        }
+    }
+
+    private void faceVelocity(Vec3 vel) {
+        double horizSq = vel.x * vel.x + vel.z * vel.z;
+        if (horizSq > 1.0E-4) {
+            float yaw = (float) (Mth.atan2(vel.z, vel.x) * (180.0 / Math.PI)) - 90.0F;
+            this.setYRot(yaw);
+            this.yBodyRot = yaw;
+            this.yHeadRot = yaw;
+        }
+    }
+
+    private static SoundEvent resolveSound(String soundId, SoundEvent fallback) {
+        return BuiltInRegistries.SOUND_EVENT
+                .getOptional(ModIdsV2.id(soundId))
+                .orElse(fallback);
+    }
+
+    @Override
+    protected SoundEvent getAmbientSound() {
+        return resolveSound(SOUND_IDLE, SoundEvents.PHANTOM_AMBIENT);
+    }
+
+    @Override
+    protected SoundEvent getHurtSound(DamageSource damageSource) {
+        return resolveSound(SOUND_HURT, SoundEvents.PHANTOM_HURT);
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return resolveSound(SOUND_DEATH, SoundEvents.PHANTOM_DEATH);
+    }
+
+    @Override
+    protected float getSoundVolume() {
+        return 0.82F;
+    }
+
+    /**
+     * Predatory aerial hunting goal: orbits above the target, then shrieks and performs a fast
+     * folded-wing dive-bomb strike before climbing back into circling altitude.
+     */
+    private static final class SwooperCircleAndDiveGoal extends Goal {
+        private enum Phase {
+            CIRCLE,
+            DIVE,
+            PULL_UP
+        }
+
+        private final GooSwooperEntity swooper;
+        private Phase phase = Phase.CIRCLE;
+        private float orbitAngle;
+        private float orbitDir = 1.0F;
+        private float orbitRadius = 7.5F;
+        private float orbitHeight = 5.5F;
+        private int phaseTimer;
+
+        private SwooperCircleAndDiveGoal(GooSwooperEntity swooper) {
+            this.swooper = swooper;
+            this.setFlags(EnumSet.of(Flag.MOVE, Flag.LOOK));
+        }
+
+        @Override
+        public boolean canUse() {
+            LivingEntity target = this.swooper.getTarget();
+            return target != null && target.isAlive();
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            LivingEntity target = this.swooper.getTarget();
+            return target != null && target.isAlive() && this.swooper.distanceToSqr(target) <= 44.0 * 44.0;
+        }
+
+        @Override
+        public void start() {
+            this.phase = Phase.CIRCLE;
+            this.orbitAngle = this.swooper.getRandom().nextFloat() * Mth.TWO_PI;
+            this.orbitDir = this.swooper.getRandom().nextBoolean() ? 1.0F : -1.0F;
+            this.orbitRadius = 6.5F + this.swooper.getRandom().nextFloat() * 3.5F;
+            this.orbitHeight = 4.8F + this.swooper.getRandom().nextFloat() * 2.5F;
+            this.phaseTimer = 42 + this.swooper.getRandom().nextInt(38);
+            this.swooper.setDiving(false);
+        }
+
+        @Override
+        public void stop() {
+            this.swooper.setDiving(false);
+            this.phase = Phase.CIRCLE;
+        }
+
+        @Override
+        public void tick() {
+            LivingEntity target = this.swooper.getTarget();
+            if (target == null || !target.isAlive()) {
+                return;
+            }
+            this.swooper.getLookControl().setLookAt(target, 35.0F, 35.0F);
+            this.phaseTimer--;
+
+            switch (this.phase) {
+                case CIRCLE -> {
+                    this.swooper.setDiving(false);
+                    this.orbitAngle += this.orbitDir * 0.085F;
+                    double destX = target.getX() + Mth.cos(this.orbitAngle) * this.orbitRadius;
+                    double destY = target.getY() + this.orbitHeight;
+                    double destZ = target.getZ() + Mth.sin(this.orbitAngle) * this.orbitRadius;
+                    steerToward(destX, destY, destZ, 0.36);
+
+                    if (this.phaseTimer <= 0 && this.swooper.getSensing().hasLineOfSight(target)) {
+                        this.phase = Phase.DIVE;
+                        this.phaseTimer = 50;
+                        this.swooper.setDiving(true);
+                        this.swooper.playSound(
+                                resolveSound(SOUND_SWOOP, SoundEvents.PHANTOM_SWOOP),
+                                1.0F,
+                                0.92F + this.swooper.getRandom().nextFloat() * 0.18F
+                        );
+                    }
+                }
+                case DIVE -> {
+                    this.swooper.setDiving(true);
+                    Vec3 aim = target.getBoundingBox().getCenter();
+                    steerToward(aim.x, aim.y + 0.15, aim.z, 0.56);
+
+                    double distSq = this.swooper.distanceToSqr(target);
+                    if (distSq <= 4.6) {
+                        if (this.swooper.level() instanceof ServerLevel serverLevel) {
+                            this.swooper.doHurtTarget(serverLevel, target);
+                        }
+                        enterPullUp();
+                    } else if (this.phaseTimer <= 0 || this.swooper.horizontalCollision || this.swooper.verticalCollision) {
+                        enterPullUp();
+                    }
+                }
+                case PULL_UP -> {
+                    this.swooper.setDiving(false);
+                    this.orbitAngle += this.orbitDir * 0.06F;
+                    double destX = target.getX() + Mth.cos(this.orbitAngle) * (this.orbitRadius + 2.0F);
+                    double destY = target.getY() + this.orbitHeight + 1.8;
+                    double destZ = target.getZ() + Mth.sin(this.orbitAngle) * (this.orbitRadius + 2.0F);
+                    steerToward(destX, destY, destZ, 0.42);
+
+                    if (this.phaseTimer <= 0 || this.swooper.getY() >= target.getY() + this.orbitHeight - 0.5) {
+                        this.phase = Phase.CIRCLE;
+                        this.orbitDir = this.swooper.getRandom().nextBoolean() ? 1.0F : -1.0F;
+                        this.phaseTimer = 46 + this.swooper.getRandom().nextInt(38);
+                    }
+                }
+            }
+        }
+
+        private void enterPullUp() {
+            this.phase = Phase.PULL_UP;
+            this.phaseTimer = 28;
+            this.swooper.setDiving(false);
+            Vec3 v = this.swooper.getDeltaMovement();
+            this.swooper.setDeltaMovement(v.x * 0.75, 0.36, v.z * 0.75);
+        }
+
+        private void steerToward(double tx, double ty, double tz, double speed) {
+            Vec3 diff = new Vec3(tx - this.swooper.getX(), ty - this.swooper.getY(), tz - this.swooper.getZ());
+            double len = diff.length();
+            if (len > 1.0E-4) {
+                Vec3 desired = diff.scale(speed / len);
+                Vec3 blended = this.swooper.getDeltaMovement().lerp(desired, 0.24);
+                this.swooper.setDeltaMovement(blended);
+                this.swooper.faceVelocity(blended);
+            }
+        }
+    }
+
+    /**
+     * Smooth canopy-level nocturnal cruising goal when the swooper has no active prey.
+     */
+    private static final class SwooperAmbientCruiseGoal extends Goal {
+        private final GooSwooperEntity swooper;
+        private Vec3 waypoint;
+        private int retargetTicks;
+
+        private SwooperAmbientCruiseGoal(GooSwooperEntity swooper) {
+            this.swooper = swooper;
+            this.setFlags(EnumSet.of(Flag.MOVE));
+        }
+
+        @Override
+        public boolean canUse() {
+            return this.swooper.getTarget() == null;
+        }
+
+        @Override
+        public boolean canContinueToUse() {
+            return this.swooper.getTarget() == null;
+        }
+
+        @Override
+        public void start() {
+            pickWaypoint();
+        }
+
+        @Override
+        public void tick() {
+            this.retargetTicks--;
+            if (this.waypoint == null
+                    || this.retargetTicks <= 0
+                    || this.swooper.position().distanceToSqr(this.waypoint) < 4.5
+                    || this.swooper.horizontalCollision) {
+                pickWaypoint();
+            }
+            Vec3 diff = this.waypoint.subtract(this.swooper.position());
+            double len = diff.length();
+            if (len > 1.0E-4) {
+                Vec3 desired = diff.scale(0.24 / len);
+                Vec3 blended = this.swooper.getDeltaMovement().lerp(desired, 0.14);
+                this.swooper.setDeltaMovement(blended);
+                this.swooper.faceVelocity(blended);
+            }
+        }
+
+        private void pickWaypoint() {
+            RandomSource rand = this.swooper.getRandom();
+            double wx = this.swooper.getX() + (rand.nextDouble() - 0.5) * 18.0;
+            double wz = this.swooper.getZ() + (rand.nextDouble() - 0.5) * 18.0;
+            int groundY = this.swooper.level().getHeight(
+                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                    Mth.floor(wx),
+                    Mth.floor(wz)
+            );
+            double minAirY = Math.max(this.swooper.level().getMinY() + 8, groundY + 4.5);
+            double wy = minAirY + rand.nextDouble() * 5.5;
+            this.waypoint = new Vec3(wx, wy, wz);
+            this.retargetTicks = 45 + rand.nextInt(45);
+        }
+    }
+}
