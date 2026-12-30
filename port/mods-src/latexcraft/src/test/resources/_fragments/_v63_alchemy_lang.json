@@ -1,0 +1,42 @@
+{
+  "en_us": {
+    "item.latexcraft.elixir_velvet_swiftness": "Elixir of Velvet Swiftness",
+    "item.latexcraft.elixir_abyssal_depths": "Elixir of Abyssal Depths",
+    "item.latexcraft.elixir_obsidian_aegis": "Elixir of Obsidian Aegis",
+    "item.latexcraft.elixir_seraph_levitation": "Elixir of Seraph Levitation",
+    "item.latexcraft.candied_resin_amber": "Candied Resin Amber",
+    "item.latexcraft.luminous_lotus_tea": "Luminous Lotus Tea",
+    "tooltip.latexcraft.elixir_velvet_swiftness.lore": "Distilled from velvet blossoms and spring-steel sap.",
+    "tooltip.latexcraft.elixir_velvet_swiftness.effect": "Drink: Speed II & Jump Boost II (3:00)",
+    "tooltip.latexcraft.elixir_abyssal_depths.lore": "Bioluminescent abyssal reef essence bottled under pressure.",
+    "tooltip.latexcraft.elixir_abyssal_depths.effect": "Drink: Water Breathing & Night Vision (4:00)",
+    "tooltip.latexcraft.elixir_obsidian_aegis.lore": "Tempered vulcanized resin fortified with obsidian crystal dust.",
+    "tooltip.latexcraft.elixir_obsidian_aegis.effect": "Drink: Resistance II & Absorption II (2:00)",
+    "tooltip.latexcraft.elixir_seraph_levitation.lore": "Radiant crimson-gold nectar imbued with buoyant seraph spores.",
+    "tooltip.latexcraft.elixir_seraph_levitation.effect": "Drink: Slow Falling & Regeneration II (2:00)",
+    "tooltip.latexcraft.candied_resin_amber.lore": "Crisp honey-amber resin crystals glazed in dimension sugar.",
+    "tooltip.latexcraft.candied_resin_amber.effect": "Fast Eat: +6 Hunger, High Saturation & Haste I (1:00)",
+    "tooltip.latexcraft.luminous_lotus_tea.lore": "Fragrant glowing lotus petal infusion that soothes body and mind.",
+    "tooltip.latexcraft.luminous_lotus_tea.effect": "Drink: Heals 6 HP & cures negative goo, Slowness, and Poison"
+  },
+  "it_it": {
+    "item.latexcraft.elixir_velvet_swiftness": "Elisir di Rapidit\u00e0 Vellutata",
+    "item.latexcraft.elixir_abyssal_depths": "Elisir degli Abissi Profondi",
+    "item.latexcraft.elixir_obsidian_aegis": "Elisir dell'Egida d'Ossidiana",
+    "item.latexcraft.elixir_seraph_levitation": "Elisir di Levitazione Serafica",
+    "item.latexcraft.candied_resin_amber": "Ambra di Resina Candita",
+    "item.latexcraft.luminous_lotus_tea": "T\u00e8 di Loto Luminoso",
+    "tooltip.latexcraft.elixir_velvet_swiftness.lore": "Distillato da fiori di velluto e linfa d'acciaio elastico.",
+    "tooltip.latexcraft.elixir_velvet_swiftness.effect": "Bevi: Velocit\u00e0 II e Salto Potenziato II (3:00)",
+    "tooltip.latexcraft.elixir_abyssal_depths.lore": "Essenza bioluminescente della barriera abissale imbottigliata sotto pressione.",
+    "tooltip.latexcraft.elixir_abyssal_depths.effect": "Bevi: Respirazione Acquatica e Visione Notturna (4:00)",
+    "tooltip.latexcraft.elixir_obsidian_aegis.lore": "Resina vulcanizzata temprata con polvere di cristallo d'ossidiana.",
+    "tooltip.latexcraft.elixir_obsidian_aegis.effect": "Bevi: Resistenza II e Assorbimento II (2:00)",
+    "tooltip.latexcraft.elixir_seraph_levitation.lore": "Nettare cremisi-oro radioso infuso con spore leggere di serafino.",
+    "tooltip.latexcraft.elixir_seraph_levitation.effect": "Bevi: Caduta Lenta e Rigenerazione II (2:00)",
+    "tooltip.latexcraft.candied_resin_amber.lore": "Croccanti cristalli d'ambra di resina glassati nello zucchero dimensionale.",
+    "tooltip.latexcraft.candied_resin_amber.effect": "Spuntino Rapido: +6 Fame, Alta Saturazione e Sollecitudine I (1:00)",
+    "tooltip.latexcraft.luminous_lotus_tea.lore": "Infuso profumato di petali di loto luminosi che rigenera corpo e mente.",
+    "tooltip.latexcraft.luminous_lotus_tea.effect": "Bevi: Cura 6 PS e rimuove effetti negativi di melma, Lentezza e Veleno"
+  }
+}

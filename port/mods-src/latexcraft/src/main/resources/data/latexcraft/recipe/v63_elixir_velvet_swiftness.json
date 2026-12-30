@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:raw_latex_bottle",
+    "latexcraft:velvet_rubber_blossom",
+    "latexcraft:metallic_fern",
+    "minecraft:sugar"
+  ],
+  "result": {
+    "id": "latexcraft:elixir_velvet_swiftness",
+    "count": 1
+  }
+}
