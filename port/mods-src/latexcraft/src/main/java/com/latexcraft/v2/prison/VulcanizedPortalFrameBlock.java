@@ -31,7 +31,7 @@ import org.jetbrains.annotations.Nullable;
  * Rune-grooved vulcanized rubber-steel frame block used to construct and ignite the Latex Dimension
  * portal ({@code latexcraft:latex_portal}).
  *
- * <p>Supports an optional {@link PortalIgnitionHandler} registered by {@code w5-java-dimension}, plus
+ * <p>Supports an optional {@link PortalIgnitionHandler} registered by the dimension module, plus
  * a built-in rectangular portal frame scanner fallback so ignition always works cleanly.
  */
 public class VulcanizedPortalFrameBlock extends Block {

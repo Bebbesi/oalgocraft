@@ -62,13 +62,13 @@ public class RubberCageBlock extends Block implements SimpleWaterloggedBlock {
             ItemStack stack
     ) {
         super.setPlacedBy(level, pos, state, placer, stack);
-        ModPrisonBlocksV2.playGrateClank(level, pos, 0.70F, CAGE_PITCH);
+        ModPrisonBlocksV2.playGrateClank(level, pos, 0.58F, CAGE_PITCH);
     }
 
     @Override
     protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
         super.attack(state, level, pos, player);
-        ModPrisonBlocksV2.playGrateClank(level, pos, 0.48F, CAGE_PITCH);
+        ModPrisonBlocksV2.playGrateClank(level, pos, 0.38F, CAGE_PITCH);
     }
 
     @Override
@@ -80,7 +80,7 @@ public class RubberCageBlock extends Block implements SimpleWaterloggedBlock {
             BlockHitResult hitResult
     ) {
         if (!player.isSecondaryUseActive()) {
-            ModPrisonBlocksV2.playGrateClank(level, pos, 0.40F, CAGE_PITCH);
+            ModPrisonBlocksV2.playGrateClank(level, pos, 0.32F, CAGE_PITCH);
             return InteractionResult.SUCCESS;
         }
         return super.useWithoutItem(state, level, pos, player, hitResult);
