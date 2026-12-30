@@ -32,6 +32,8 @@ layout (local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
 	#ifdef LPV_SHADOWS
 		#include "/lib/cube/lightData.glsl"
 		shared uint lightSharedData[10*10*10];
+		shared vec3 shActiveLightPos[LPV_SHADOWS_LIGHT_COUNT];
+		shared uint shActiveLightCount;
 		uniform usampler1D texCloseLights;
 	#endif
 
@@ -71,14 +73,11 @@ layout (local_size_x = 8, local_size_y = 8, local_size_z = 8) in;
 		voxelSharedData[i] = GetVoxelBlock(pos);
 		#ifdef LPV_SHADOWS
 			lightSharedData[i] = 0u;
-			for (int l = 0; l < LPV_SHADOWS_LIGHT_COUNT; l++) {
-				float dist; ivec3 lpos; uint id;
-				if (getLightData(texelFetch(texCloseLights, l, 0).r, dist, lpos, id)) {
-					if (length(vec3(pos) - vec3(lpos - 15 + int(LpvSize >> 1u))) < 1.5 && dist < 13.0) {
-						lightSharedData[i] = 1u;
-						break;
-					}
-				} else {
+			vec3 posF = vec3(pos);
+			for (uint l = 0u; l < shActiveLightCount; l++) {
+				vec3 ld = posF - shActiveLightPos[l];
+				if (dot(ld, ld) < 2.25) {
+					lightSharedData[i] = 1u;
 					break;
 				}
 			}
@@ -125,12 +124,38 @@ void main() {
 		uvec3 chunkPos = gl_WorkGroupID * gl_WorkGroupSize;
 		if (any(greaterThanEqual(chunkPos, LpvSize3))) return;
 
+		ivec3 imgCoordOffset = ivec3(floor(cameraPosition) - floor(previousCameraPosition));
+		ivec3 workGroupOffset = ivec3(gl_WorkGroupID * gl_WorkGroupSize) - 1;
+
+		#ifdef LPV_SHADOWS
+			if (gl_LocalInvocationIndex == 0u) {
+				uint activeCount = 0u;
+				vec3 wgMin = vec3(workGroupOffset);
+				vec3 wgMax = vec3(workGroupOffset + ivec3(9));
+				float lpvHalf = float(int(LpvSize >> 1u) - 15);
+				for (int l = 0; l < LPV_SHADOWS_LIGHT_COUNT; l++) {
+					float dist; ivec3 lpos; uint id;
+					if (getLightData(texelFetch(texCloseLights, l, 0).r, dist, lpos, id)) {
+						if (dist < 13.0) {
+							vec3 center = vec3(lpos) + lpvHalf;
+							vec3 d = center - clamp(center, wgMin, wgMax);
+							if (dot(d, d) < 2.25) {
+								shActiveLightPos[activeCount++] = center;
+							}
+						}
+					} else {
+						break;
+					}
+				}
+				shActiveLightCount = activeCount;
+			}
+			memoryBarrierShared();
+			barrier();
+		#endif
+
 		// Pre-populate shared-memory buffer for improved sampling performance
 		uint i = uint(gl_LocalInvocationIndex) * 2u;
 		if (i < 1000u) {
-			ivec3 imgCoordOffset = ivec3(floor(cameraPosition) - floor(previousCameraPosition));
-			ivec3 workGroupOffset = ivec3(gl_WorkGroupID * gl_WorkGroupSize) - 1;
-
 			PopulateSharedIndex(imgCoordOffset, workGroupOffset, i);
 			PopulateSharedIndex(imgCoordOffset, workGroupOffset, i + 1u);
 		}

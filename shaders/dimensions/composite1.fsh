@@ -371,6 +371,7 @@ void BilateralUpscale_REUSE_Z(sampler2D tex1, sampler2D tex2, sampler2D depth, v
 	float SUM = 1.0;
 
 	#ifdef LIGHTING_EFFECTS_BLUR_FILTER
+		#if defined Variable_Penumbra_Shadows || indirect_effect == 1
 		for (int i = 0; i < 4; i++) {
 
 			ivec2 radius = getRadius[i];
@@ -393,6 +394,7 @@ void BilateralUpscale_REUSE_Z(sampler2D tex1, sampler2D tex2, sampler2D depth, v
 
 			SUM += EDGES;
 		}
+		#endif
 	#endif
 
 	#ifdef Variable_Penumbra_Shadows

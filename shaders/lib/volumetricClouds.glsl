@@ -455,7 +455,9 @@ vec4 GetVolumetricClouds(
 
 	float maxSamples = 11.0;
 	float minSamples = 7.0;
-	int samples = int(clamp(maxSamples / sqrt(exp2(NormPlayerPos.y)),0.0, minSamples));
+	int baseSamples = int(clamp(maxSamples / sqrt(exp2(NormPlayerPos.y)), 0.0, minSamples));
+	float cloudQualityScale = mix(0.5, 1.0, clamp(CLOUDS_QUALITY, 0.0, 1.0));
+	int samples = CLOUDS_QUALITY >= 0.999 ? baseSamples : max(int(float(baseSamples) * cloudQualityScale + 0.5), 4);
    
    	///------- setup the ray
 	vec3 cloudDist = vec3(1.0);
