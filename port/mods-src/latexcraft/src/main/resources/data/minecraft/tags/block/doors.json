@@ -2,6 +2,8 @@
   "replace": false,
   "values": [
     "latexcraft:padded_cell_door",
-    "latexcraft:reinforced_prison_door"
+    "latexcraft:reinforced_prison_door",
+    "latexcraft:gilded_obsidian_door",
+    "latexcraft:chrome_airlock_door"
   ]
 }

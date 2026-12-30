@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:quilted_obsidian_latex",
+  "result": {
+    "id": "latexcraft:velvet_obsidian_stairs",
+    "count": 1
+  }
+}
