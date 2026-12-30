@@ -231,6 +231,14 @@ public final class CrossPoseMath {
         return computeDismountCandidates(facing).get(0);
     }
 
+    /**
+     * Guaranteed wall-free fallback directly above the 2-block cross when every side around the
+     * cross is obstructed by walls or terrain.
+     */
+    public static DismountOffset overheadFallbackOffset() {
+        return new DismountOffset(0.5, 2.0 + DISMOUNT_LIFT_Y, 0.5);
+    }
+
     /** Cycles to the next {@link CrossPose} preset. */
     public static CrossPose nextPose(CrossPose current) {
         return (current != null ? current : CrossPose.X_SPREAD).next();

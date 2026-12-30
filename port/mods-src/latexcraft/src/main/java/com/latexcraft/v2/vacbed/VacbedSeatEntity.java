@@ -353,7 +353,7 @@ public class VacbedSeatEntity extends Entity {
                         this.getZ(),
                         ModSoundsV2.VACBED_HISS.get(),
                         SoundSource.BLOCKS,
-                        0.75f,
+                        0.65f,
                         1.05f
                 );
             }
@@ -379,7 +379,9 @@ public class VacbedSeatEntity extends Entity {
     }
 
     private static boolean isSafeDismountSpot(Level level, BlockPos feetPos, LivingEntity passenger) {
-        if (!level.getWorldBorder().isWithinBounds(feetPos) || !level.isLoaded(feetPos)) {
+        if (level.isOutsideBuildHeight(feetPos)
+                || !level.getWorldBorder().isWithinBounds(feetPos)
+                || !level.isLoaded(feetPos)) {
             return false;
         }
         BlockPos headSpace = feetPos.above();

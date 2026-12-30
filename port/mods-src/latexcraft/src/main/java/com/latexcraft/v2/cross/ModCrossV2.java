@@ -18,7 +18,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Self-contained v2 registry for the St. Andrew's Cross apparatus ({@code latexcraft:st_andrews_cross}),
  * its {@link BlockItem}, and its lightweight seat entity ({@code latexcraft:cross_seat}).
  *
- * <p>Hooked into the mod event bus by {@code w5-int-registries} via {@link #register(IEventBus)}.
+ * <p>Registered on the mod event bus via {@link #register(IEventBus)}.
  */
 public final class ModCrossV2 {
     public static final String CROSS_SEAT_ID = "cross_seat";
