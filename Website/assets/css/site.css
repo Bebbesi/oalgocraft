@@ -40,7 +40,7 @@ body {
   text-rendering: optimizeLegibility;
 }
 img { max-width: 100%; }
-.pixel, .ico, .item-ico, .slot img { image-rendering: pixelated; image-rendering: crisp-edges; }
+.pixel, .ico, .slot img { image-rendering: pixelated; image-rendering: crisp-edges; }
 a { color: var(--tag); text-decoration-thickness: 1px; text-underline-offset: 3px; }
 a:hover { color: var(--edge-hi); }
 :focus-visible { outline: 2px solid var(--edge-hi); outline-offset: 2px; }
@@ -88,8 +88,8 @@ kbd {
   background: var(--line-hi);
 }
 .btn:focus-visible { outline: none; }
-.btn[disabled], .btn.is-off { color: var(--muted); background: var(--face-off); border-color: var(--edge-off); cursor: default; }
-.btn[disabled]::before, .btn.is-off::before { background: #4a4037; }
+.btn[disabled] { color: var(--muted); background: var(--face-off); border-color: var(--edge-off); cursor: default; }
+.btn[disabled]::before { background: #4a4037; }
 .btn.primary { background: var(--face-hi); border-color: var(--edge-hi); }
 .btn.primary:hover, .btn.primary:focus-visible { background: #6b452f; }
 .btn.small { min-height: 32px; padding: 4px 12px 2px; font-size: 14px; }
@@ -165,8 +165,6 @@ p { margin: 0 0 14px; }
 
 .section { padding: 56px 0; }
 .section + .section { border-top: var(--px) solid var(--rule); }
-.section-title { display: flex; align-items: baseline; gap: 14px; flex-wrap: wrap; }
-.section-title h2 { margin-right: auto; }
 
 /* gold rule: the button highlight line, as a separator */
 .rule { height: var(--px); margin: 0 0 22px; background: linear-gradient(90deg, var(--edge) 0 64px, var(--rule) 64px); border: 0; }
@@ -306,7 +304,6 @@ select.field { padding-right: 30px; }
 
 .cols { display: grid; gap: 24px; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
 .split { display: grid; gap: 34px; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); align-items: start; }
-@media (max-width: 900px) { .split { grid-template-columns: 1fr; } }
 
 .facts { display: grid; grid-template-columns: max-content 1fr; gap: 6px 18px; margin: 0; font-size: 15px; }
 .facts dt { color: var(--muted); }
@@ -333,6 +330,7 @@ select.field { padding-right: 30px; }
 .side-nav a[aria-current="true"] { color: var(--ink); background: var(--face); border-left-color: var(--edge-hi); }
 .side-nav .n { width: 22px; color: var(--muted); font: 12px var(--mono); text-align: right; }
 @media (max-width: 900px) {
+  .split { grid-template-columns: 1fr; }
   .side-layout { grid-template-columns: minmax(0, 1fr); }
   .side-nav { position: static; max-height: none; }
   .side-nav ol { display: flex; gap: 4px; overflow-x: auto; padding-bottom: 6px; }
@@ -349,7 +347,10 @@ select.field { padding-right: 30px; }
 }
 .hero-layer {
   position: absolute; left: 0; bottom: 0; max-width: none; pointer-events: none; user-select: none;
-  image-rendering: pixelated; will-change: transform;
+  image-rendering: pixelated;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-layer { will-change: transform; }
 }
 .hero-shade {
   position: absolute; inset: 0; pointer-events: none;
@@ -456,7 +457,6 @@ select.field { padding-right: 30px; }
 .quest .q-body dt { color: var(--muted); }
 .quest .q-body dd { margin: 0; }
 .quest .q-desc { margin: 0 0 10px; color: var(--ink-2); font-style: italic; }
-.quest.is-final .q-title::after { content: ""; }
 .quest:target > details > summary, .quest.flash > details > summary { background: rgba(255, 217, 119, .14); }
 .dep { color: var(--tag); }
 .empty { padding: 28px 8px; color: var(--muted); }
@@ -469,7 +469,6 @@ select.field { padding-right: 30px; }
 .boss h3 { margin: 0 0 2px; font-size: 23px; }
 .boss .alias { display: block; margin: 2px 0 0; color: var(--muted); font: 400 14px/1.4 var(--sans); }
 .boss .facts { margin-top: 10px; }
-@media (max-width: 640px) { .boss { grid-template-columns: 1fr; } }
 .finale { padding: 48px 0 0; scroll-margin-top: 76px; }
 .finale h3 { margin-top: 36px; }
 .finale .statgrid { margin: 24px 0 8px; }
@@ -516,10 +515,9 @@ section[id], .anchor { scroll-margin-top: 70px; }
 .side-layout > *, .age-grid > *, .split > *, .cols > * { min-width: 0; }
 .kv td { overflow-wrap: anywhere; }
 @media (max-width: 640px) {
+  .boss { grid-template-columns: 1fr; }
   .hero-meta.right { right: auto; left: 12px; bottom: 28px; }
   .kv th { width: 38%; }
-}
-@media (max-width: 640px) {
   code { white-space: normal; overflow-wrap: anywhere; }
   .chip { white-space: normal; }
   .chip > span { overflow-wrap: anywhere; }

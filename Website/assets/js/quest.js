@@ -9,9 +9,7 @@
   var byKey = {};
   D.ages.forEach(function (a) { a.quests.forEach(function (q) { byKey[q.key] = {q: q, age: a}; }); });
 
-  function norm(s) {
-    return String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-  }
+  var norm = OC.norm;
 
   function taskNode(t) {
     switch (t.type) {
@@ -49,13 +47,36 @@
     return norm(parts.join(" "));
   }
 
-  var entries = []; // {li, chapter, mandatory, text}
+  var entries = []; // {li, mandatory, text, ensureBody}
+  var entriesByKey = {};
   var chapters = []; // {section, n, count}
   var ageSelect = document.getElementById("q-age");
   root.textContent = "";
 
+  var rootFrag = document.createDocumentFragment();
+  var ageSelectFrag = ageSelect ? document.createDocumentFragment() : null;
+
+  function buildBody(q) {
+    var deps = q.deps.map(function (k) {
+      var d = byKey[k];
+      return el("li", null, el("a", {class: "dep", href: "#" + k}, d ? d.q.title : k));
+    });
+    return el("div", {class: "q-body"}, [
+      q.desc.map(function (p) { return el("p", {class: "q-desc", text: p}); }),
+      el("dl", null, [
+        el("dt", {text: "Objectives"}), el("dd", null, el("ul", {class: "plain-list"}, q.tasks.map(taskNode))),
+        el("dt", {text: "Rewards"}), el("dd", null, q.rewards.length
+          ? el("ul", {class: "plain-list"}, q.rewards.map(rewardNode))
+          : el("span", {class: "muted", text: "none"})),
+        el("dt", {text: "Requires"}), el("dd", null, deps.length
+          ? el("ul", {class: "plain-list"}, deps)
+          : el("span", {class: "muted", text: "no quests"}))
+      ])
+    ]);
+  }
+
   D.ages.forEach(function (a) {
-    if (ageSelect) ageSelect.appendChild(el("option", {value: a.n, text: a.n + " · " + a.name}));
+    if (ageSelectFrag) ageSelectFrag.appendChild(el("option", {value: a.n, text: a.n + " · " + a.name}));
     var list = el("ol", {class: "qlist"});
     var chapter = {n: a.n, entries: []};
 
@@ -68,36 +89,27 @@
       tags.push(q.mandatory ? el("span", {class: "badge", text: "Mandatory"}) : el("span", {class: "badge opt", text: "Optional"}));
 
       var ico = OC.icon(q.icon, 24);
-      var deps = q.deps.map(function (k) {
-        var d = byKey[k];
-        return el("li", null, el("a", {class: "dep", href: "#" + k}, d ? d.q.title : k));
+      var details = el("details", null, el("summary", null, [
+        el("span", {class: "q-ico"}, ico || el("span", {class: "dot"})),
+        el("span", {class: "q-title", text: q.title}),
+        el("span", {class: "q-tags"}, tags),
+        el("span", {class: "q-sub", text: q.category})
+      ]));
+      var bodyBuilt = false;
+      function ensureBody() {
+        if (bodyBuilt) return;
+        bodyBuilt = true;
+        details.appendChild(buildBody(q));
+      }
+      details.addEventListener("toggle", function () {
+        if (details.open) ensureBody();
       });
 
-      var body = el("div", {class: "q-body"}, [
-        q.desc.map(function (p) { return el("p", {class: "q-desc", text: p}); }),
-        el("dl", null, [
-          el("dt", {text: "Objectives"}), el("dd", null, el("ul", {class: "plain-list"}, q.tasks.map(taskNode))),
-          el("dt", {text: "Rewards"}), el("dd", null, q.rewards.length
-            ? el("ul", {class: "plain-list"}, q.rewards.map(rewardNode))
-            : el("span", {class: "muted", text: "none"})),
-          el("dt", {text: "Requires"}), el("dd", null, deps.length
-            ? el("ul", {class: "plain-list"}, deps)
-            : el("span", {class: "muted", text: "no quests"}))
-        ])
-      ]);
-
-      var li = el("li", {class: "quest" + (isFinal ? " is-final" : ""), id: q.key}, el("details", null, [
-        el("summary", null, [
-          el("span", {class: "q-ico"}, ico || el("span", {class: "dot"})),
-          el("span", {class: "q-title", text: q.title}),
-          el("span", {class: "q-tags"}, tags),
-          el("span", {class: "q-sub", text: q.category})
-        ]),
-        body
-      ]));
+      var li = el("li", {class: "quest" + (isFinal ? " is-final" : ""), id: q.key}, details);
       list.appendChild(li);
-      var entry = {li: li, mandatory: q.mandatory, text: searchText(q, a)};
+      var entry = {li: li, mandatory: q.mandatory, text: searchText(q, a), ensureBody: ensureBody};
       entries.push(entry);
+      entriesByKey[q.key] = entry;
       chapter.entries.push(entry);
     });
 
@@ -113,11 +125,13 @@
       list
     ]);
     chapters.push(chapter);
-    root.appendChild(chapter.section);
+    rootFrag.appendChild(chapter.section);
   });
 
+  if (ageSelectFrag) ageSelect.appendChild(ageSelectFrag);
   var empty = el("p", {class: "empty", hidden: true, text: "No quest matches your search."});
-  root.appendChild(empty);
+  rootFrag.appendChild(empty);
+  root.appendChild(rootFrag);
 
   // ---------------------------------------------------------------- filters
   var search = document.getElementById("q-search");
@@ -167,6 +181,14 @@
     });
   });
 
+  function openHashTarget() {
+    var raw = location.hash.slice(1);
+    var id = raw;
+    try { id = decodeURIComponent(raw); } catch (err) { /* leave raw */ }
+    if (id && entriesByKey[id]) entriesByKey[id].ensureBody();
+    OC.revealHash();
+  }
+
   // following a link to a hidden quest clears the filters first
   window.addEventListener("hashchange", function () {
     var raw = location.hash.slice(1);
@@ -181,9 +203,9 @@
       apply();
     }
     document.querySelectorAll(".quest.flash").forEach(function (q) { q.classList.remove("flash"); });
-    OC.revealHash();
+    openHashTarget();
   });
 
   apply();
-  OC.revealHash();
+  openHashTarget();
 })();
