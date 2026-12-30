@@ -91,7 +91,7 @@ public final class AgeJeiPlugin implements IModPlugin {
         boolean hoverNameWasMasked = ClientState.consumeHoverNameMasked();
         boolean checkInitialPoison = hoverNameWasMasked && (player.isCreative() || ClientState.age() > 1);
         ItemAges clientAges = checkInitialPoison ? RulesManager.forSide(true) : null;
-        VISIBILITY.refresh(
+        int visibleAfter = VISIBILITY.refresh(
                 true,
                 true,
                 manager::getAllItemStacks,
@@ -106,7 +106,7 @@ public final class AgeJeiPlugin implements IModPlugin {
             lastLoggedHiddenStacks = hiddenNow;
             OalgoCraft.LOG.info(
                     "[oalgocraft] JEI visibility synced: visibleStacks={}, ageHiddenStacks={}, registryItems={}, creative={}, age={}",
-                    manager.getAllItemStacks().size(),
+                    visibleAfter,
                     hiddenNow,
                     BuiltInRegistries.ITEM.size(),
                     player.isCreative(),

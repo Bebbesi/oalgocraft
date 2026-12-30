@@ -7,6 +7,7 @@ import java.util.concurrent.ThreadLocalRandom;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.components.ImageButton;
 import net.minecraft.client.gui.components.Renderable;
+import net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen;
 import net.minecraft.client.gui.screens.recipebook.RecipeBookComponent;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.Items;
@@ -25,7 +26,7 @@ public class ClientHandler {
 
     @SubscribeEvent
     public static void removeButton(ScreenEvent.Init.Post e) {
-        if (!FastBench.removeBookButton) return;
+        if (!FastBench.removeBookButton || !(e.getScreen() instanceof AbstractRecipeBookScreen<?>)) return;
         for (Renderable b : e.getScreen().renderables)
             if (b instanceof ImageButton ib && isBookButton(ib)) ib.setVisible(false);
     }

@@ -41,7 +41,10 @@ public final class QuestAgeProgression {
     private static volatile long lastLoadMillis;
     private static volatile long lastFileMillis = Long.MIN_VALUE;
     private static volatile long lastFileSize = -1L;
+    private static volatile long lastFailedMillis = Long.MIN_VALUE;
+    private static volatile long lastFailedSize = -1L;
     private static volatile boolean lastMissing;
+    private static volatile Object completedTypeToken;
     private static volatile FtbHandles ftbHandles;
 
     private static Path unlocksFile() {
@@ -250,7 +253,7 @@ public final class QuestAgeProgression {
             Object data = handles.getEventData().invokeExact(event);
             if (data == null) return;
             Object type = handles.dataType().invokeExact(data);
-            if (type == null || !"COMPLETED".equals(type.toString())) return;
+            if (!isCompletedType(type)) return;
 
             Object progressData = handles.dataProgressData().invokeExact(data);
             if (progressData == null) return;
@@ -297,6 +300,23 @@ public final class QuestAgeProgression {
         }
     }
 
+    private static boolean isCompletedType(Object type) {
+        if (type == null) {
+            return false;
+        }
+        Object token = completedTypeToken;
+        if (token != null) {
+            return type == token || (type instanceof String s && "COMPLETED".equals(s));
+        }
+        if ("COMPLETED".equals(type.toString())) {
+            if (type.getClass().isEnum()) {
+                completedTypeToken = type;
+            }
+            return true;
+        }
+        return false;
+    }
+
     private static boolean isFtbTeamsManagerLoaded(FtbHandles handles) throws Throwable {
         if (handles.teamsApi() == null || handles.teamsIsManagerLoaded() == null) {
             return true;
@@ -329,15 +349,22 @@ public final class QuestAgeProgression {
             lastMissing = true;
             lastFileMillis = Long.MIN_VALUE;
             lastFileSize = -1L;
+            lastFailedMillis = Long.MIN_VALUE;
+            lastFailedSize = -1L;
             ageByQuestId = Map.of();
             return false;
         }
 
+        long mtime = Long.MIN_VALUE;
+        long size = -1L;
         try {
             BasicFileAttributes attrs = Files.readAttributes(file, BasicFileAttributes.class);
-            long mtime = attrs.lastModifiedTime().toMillis();
-            long size = attrs.size();
+            mtime = attrs.lastModifiedTime().toMillis();
+            size = attrs.size();
             if (!force && !lastMissing && mtime == lastFileMillis && size == lastFileSize) {
+                return false;
+            }
+            if (!force && mtime == lastFailedMillis && size == lastFailedSize) {
                 return false;
             }
             String raw = Files.readString(file, StandardCharsets.UTF_8);
@@ -345,6 +372,8 @@ public final class QuestAgeProgression {
             lastMissing = false;
             lastFileMillis = mtime;
             lastFileSize = size;
+            lastFailedMillis = Long.MIN_VALUE;
+            lastFailedSize = -1L;
             OalgoCraft.LOG.info("[oalgocraft] loaded {} FTB quest Age unlocks", ageByQuestId.size());
             return true;
         } catch (IOException | RuntimeException exception) {
@@ -357,6 +386,8 @@ public final class QuestAgeProgression {
             lastMissing = false;
             lastFileMillis = Long.MIN_VALUE;
             lastFileSize = -1L;
+            lastFailedMillis = mtime;
+            lastFailedSize = size;
             return false;
         }
     }
@@ -371,7 +402,10 @@ public final class QuestAgeProgression {
         lastLoadMillis = 0L;
         lastFileMillis = Long.MIN_VALUE;
         lastFileSize = -1L;
+        lastFailedMillis = Long.MIN_VALUE;
+        lastFailedSize = -1L;
         lastMissing = false;
+        completedTypeToken = null;
     }
 
     static Map<Long, Integer> parseUnlockMap(String rawJson) {

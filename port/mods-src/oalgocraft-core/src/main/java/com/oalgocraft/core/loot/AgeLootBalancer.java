@@ -167,6 +167,39 @@ public final class AgeLootBalancer {
                 || path.contains("/vault/");
     }
 
+    private static final int BANNED_BIT = 0x4000_0000;
+    private static final int AGE_MASK = 0x3FFF_FFFF;
+
+    private static int inspectStack(ItemStack stack, ItemAges ages, LootBalanceConfig config, int depth, boolean checkAge) {
+        if (stack == null || stack.isEmpty()) return 0;
+        int maxAge = checkAge ? ages.age(stack) : 0;
+        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
+        int banned = (key != null && config.isBanned(key.toString())) ? BANNED_BIT : 0;
+        if (depth >= MAX_CONTAINER_DEPTH) return banned | (maxAge & AGE_MASK);
+
+        ItemContainerContents container = stack.get(DataComponents.CONTAINER);
+        if (container != null) {
+            for (ItemStackTemplate tpl : container.nonEmptyItems()) {
+                if (banned != 0 && !checkAge) break;
+                int sub = inspectStack(tpl.create(), ages, config, depth + 1, checkAge);
+                banned |= (sub & BANNED_BIT);
+                int subAge = sub & AGE_MASK;
+                if (subAge > maxAge) maxAge = subAge;
+            }
+        }
+        BundleContents bundle = stack.get(DataComponents.BUNDLE_CONTENTS);
+        if (bundle != null && (banned == 0 || checkAge)) {
+            for (ItemStackTemplate tpl : bundle.items()) {
+                if (banned != 0 && !checkAge) break;
+                int sub = inspectStack(tpl.create(), ages, config, depth + 1, checkAge);
+                banned |= (sub & BANNED_BIT);
+                int subAge = sub & AGE_MASK;
+                if (subAge > maxAge) maxAge = subAge;
+            }
+        }
+        return banned | (maxAge & AGE_MASK);
+    }
+
     /**
      * In-place Age + ban filter for direct {@code LootTable#getRandomItems(LootContext)} callers such as
      * {@code VaultBlockEntity} (Trial Vaults), {@code BrushableBlockEntity} (Archaeology), and chest loot bags.
@@ -188,12 +221,13 @@ public final class AgeLootBalancer {
         }
         int targetAge = Math.max(AgeState.MIN_AGE, Math.min(AgeState.MAX_AGE, resolveTargetAge(context)));
         ItemAges ages = RulesManager.server();
+        boolean strictAge = config.strictAgeGate();
         int removed = 0;
         for (int i = items.size() - 1; i >= 0; i--) {
             ItemStack stack = items.get(i);
             if (stack == null || stack.isEmpty()) continue;
-            boolean overAge = config.strictAgeGate() && effectiveAge(stack, ages, 0) > targetAge;
-            if (overAge || isBannedRecursive(stack, config, 0)) {
+            int flags = inspectStack(stack, ages, config, 0, strictAge);
+            if ((flags & BANNED_BIT) != 0 || (strictAge && (flags & AGE_MASK) > targetAge)) {
                 items.remove(i);
                 removed++;
             }
@@ -332,8 +366,9 @@ public final class AgeLootBalancer {
             if (stack == null || stack.isEmpty()) continue;
             Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
             String itemId = key != null ? key.toString() : "minecraft:air";
-            int effAge = effectiveAge(stack, ages, 0);
-            boolean banned = isBannedRecursive(stack, config, 0);
+            int flags = inspectStack(stack, ages, config, 0, true);
+            int effAge = flags & AGE_MASK;
+            boolean banned = (flags & BANNED_BIT) != 0;
             entries.add(new LootEntry(itemId, stack.getCount(), effAge, banned, i));
         }
 
@@ -460,7 +495,7 @@ public final class AgeLootBalancer {
         if (removedByAgeOrBan > 0 && kept.size() < config.minStacksIfNonEmpty()) {
             List<LootBalanceConfig.FallbackEntry> pool = new ArrayList<>(config.fallbackPoolForAge(clampedAge));
             shuffleDeterministic(pool, rng);
-            Set<String> presentIds = new HashSet<>();
+            Set<String> presentIds = HashSet.newHashSet(kept.size() + 8);
             for (LootEntry e : kept) presentIds.add(e.itemId());
 
             int desiredMin = Math.min(maxTarget, Math.max(config.minStacksIfNonEmpty(), Math.min(4, config.minStacksIfNonEmpty() + rng.nextInt(3))));

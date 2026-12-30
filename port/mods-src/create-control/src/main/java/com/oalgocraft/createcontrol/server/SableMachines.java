@@ -46,27 +46,49 @@ final class SableMachines {
         }
     }
 
-    private record LastShip(ServerSubLevel ship, Vec3 onShip, int tick) {
+    private static final class LastShip {
+        private ServerSubLevel ship;
+        private Vec3 onShip;
+        private int tick;
+
+        private LastShip(ServerSubLevel ship, Vec3 onShip, int tick) {
+            this.ship = ship;
+            this.onShip = onShip;
+            this.tick = tick;
+        }
     }
 
-    /** Call every tick for every player. */
-    static void remember(ServerPlayer player) {
-        ServerSubLevel ship = shipOf(player);
+    /**
+     * Call every tick for every player. Projects the player into world space once, updates their last ship in place,
+     * and returns that world-space position so callers do not project again.
+     */
+    static Vec3 remember(ServerPlayer player) {
+        Vec3 worldPos = worldPosition(player);
+        ServerSubLevel ship = shipOf(player, worldPos);
         String name = player.getGameProfile().name();
         int now = player.level().getServer().getTickCount();
+        LastShip last = LAST_SHIPS.get(name);
         if (ship != null) {
-            LAST_SHIPS.put(name, new LastShip(ship, placeOnShip(player, ship), now));
-        } else if (LAST_SHIPS.containsKey(name) && now - LAST_SHIPS.get(name).tick > REMEMBER_TICKS) {
+            Vec3 onShip = placeOnShip(ship, worldPos);
+            if (last != null) {
+                last.ship = ship;
+                last.onShip = onShip;
+                last.tick = now;
+            } else {
+                LAST_SHIPS.put(name, new LastShip(ship, onShip, now));
+            }
+        } else if (last != null && now - last.tick > REMEMBER_TICKS) {
             LAST_SHIPS.remove(name);
         }
+        return worldPos;
     }
 
     static void forget(ServerPlayer player) {
         LAST_SHIPS.remove(player.getGameProfile().name());
     }
 
-    private static Vec3 placeOnShip(ServerPlayer player, ServerSubLevel ship) {
-        return ship.logicalPose().transformPositionInverse(worldPosition(player));
+    private static Vec3 placeOnShip(ServerSubLevel ship, Vec3 worldPos) {
+        return ship.logicalPose().transformPositionInverse(worldPos);
     }
 
     static Vec3 worldPosition(ServerPlayer player) {
@@ -75,7 +97,15 @@ final class SableMachines {
 
     /** True from the moment a player's ship is moved until they are checked: their position still is the old one. */
     static boolean isMoving(ServerPlayer player) {
-        return PASSENGERS.stream().anyMatch(passenger -> passenger.player == player);
+        if (PASSENGERS.isEmpty()) {
+            return false;
+        }
+        for (int i = 0, n = PASSENGERS.size(); i < n; i++) {
+            if (PASSENGERS.get(i).player == player) {
+                return true;
+            }
+        }
+        return false;
     }
 
     static void clear() {
@@ -96,11 +126,12 @@ final class SableMachines {
      */
     static boolean lift(ServerPlayer player, double height) {
         SubLevelPhysicsSystem physics = SubLevelPhysicsSystem.get(player.level());
-        ServerSubLevel ship = shipOf(player);
+        Vec3 feet = worldPosition(player);
+        ServerSubLevel ship = shipOf(player, feet);
         boolean aboard = ship != null;
         Vec3 onShip;
         if (aboard) {
-            onShip = placeOnShip(player, ship);
+            onShip = placeOnShip(ship, feet);
         } else {
             LastShip last = LAST_SHIPS.get(player.getGameProfile().name());
             if (last == null || last.ship.isRemoved() || last.ship.getLevel() != player.level()) {
@@ -117,9 +148,10 @@ final class SableMachines {
         ships.add(ship);
         List<Passenger> passengers = new ArrayList<>();
         for (ServerPlayer other : player.level().players()) {
-            ServerSubLevel otherShip = shipOf(other);
+            Vec3 otherPos = other == player ? feet : worldPosition(other);
+            ServerSubLevel otherShip = shipOf(other, otherPos);
             if (otherShip != null && ships.contains(otherShip)) {
-                passengers.add(new Passenger(other, otherShip, placeOnShip(other, otherShip)));
+                passengers.add(new Passenger(other, otherShip, placeOnShip(otherShip, otherPos)));
             }
         }
         if (!aboard) {
@@ -130,7 +162,6 @@ final class SableMachines {
             passengers.add(new Passenger(player, ship, onShip));
         }
 
-        Vec3 feet = worldPosition(player);
         Vec3 target = new Vec3(feet.x, height, feet.z);
         Vec3 move = target.subtract(ship.logicalPose().transformPosition(onShip));
         for (SubLevel part : ships) {
@@ -150,6 +181,9 @@ final class SableMachines {
 
     /** Puts players who did not come along back on their ship. */
     static void checkRescued() {
+        if (PASSENGERS.isEmpty()) {
+            return;
+        }
         PASSENGERS.removeIf(passenger -> {
             if (--passenger.ticks > 0) {
                 return false;
@@ -168,8 +202,8 @@ final class SableMachines {
     }
 
     /** The ship under the player's feet or seat, not one the player jumped off and left behind. */
-    private static ServerSubLevel shipOf(ServerPlayer player) {
+    private static ServerSubLevel shipOf(ServerPlayer player, Vec3 worldPos) {
         return Sable.HELPER.getTrackingOrVehicleSubLevel(player) instanceof ServerSubLevel ship && !ship.isRemoved()
-                && ship.boundingBox().toMojang().inflate(ON_BOARD).contains(worldPosition(player)) ? ship : null;
+                && ship.boundingBox().toMojang().inflate(ON_BOARD).contains(worldPos) ? ship : null;
     }
 }

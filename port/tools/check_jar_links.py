@@ -19,12 +19,13 @@ import argparse
 import hashlib
 import io
 import os
-import shutil
 import subprocess
 import sys
 import tempfile
 import zipfile
 from pathlib import Path
+
+from jar_tools import AsmNotFoundError, JavaNotFoundError, find_asm_classpath, find_java_tool
 
 JAVA = r'''
 import java.io.InputStream;
@@ -128,21 +129,17 @@ public class CheckLinks {
 
 
 def tool(name):
-    home = os.environ.get("JAVA_HOME")
-    return str(Path(home, "bin", name)) if home else (shutil.which(name) or name)
+    try:
+        return find_java_tool(name)
+    except JavaNotFoundError as exc:
+        sys.exit(str(exc))
 
 
 def asm_classpath():
-    folder = os.environ.get("OALGO_ASM_DIR")
-    roots = [Path(folder)] if folder else [Path.home() / ".gradle" / "caches", Path.home() / ".m2"]
-    found = {}
-    for root in roots:
-        for jar in sorted(root.rglob("asm*-9.*.jar")):
-            if "sources" not in jar.name and "javadoc" not in jar.name:
-                found[jar.name.rsplit("-", 1)[0]] = str(jar)
-    if "asm" not in found or "asm-tree" not in found:
-        sys.exit("ASM 9 jars not found. Set OALGO_ASM_DIR to the folder with asm and asm-tree.")
-    return os.pathsep.join((found["asm"], found["asm-tree"]))
+    try:
+        return find_asm_classpath()
+    except AsmNotFoundError as exc:
+        sys.exit(str(exc))
 
 
 def scan(archive, classes, nested):
@@ -183,7 +180,11 @@ def main():
         root = Path(folder)
         (root / "CheckLinks.java").write_text(JAVA, encoding="utf-8")
         classpath = asm_classpath()
-        subprocess.run([tool("javac"), "-encoding", "UTF-8", "-cp", classpath, "-d", folder, str(root / "CheckLinks.java")], check=True)
+        subprocess.run(
+            [tool("javac"), "-encoding", "UTF-8", "-cp", classpath, "-d", folder, str(root / "CheckLinks.java")],
+            check=True,
+            timeout=300,
+        )
         before, after = load(args.before, root / "before"), load(args.after, root / "after")
         changed = sorted({name for jar, classes in after.items() for name, crc in classes.items() if before.get(jar, {}).get(name) != crc})
         (root / "changed.txt").write_text("\n".join(changed), encoding="utf-8")
@@ -191,8 +192,15 @@ def main():
         for mods, nested in ((args.before, root / "before"), (args.after, root / "after")):
             jars = libraries + [str(jar.resolve()) for place in (mods, nested) for jar in sorted(place.glob("*.jar"))]
             (root / "jars.txt").write_text("\n".join(jars), encoding="utf-8")
-            done = subprocess.run([tool("java"), "-Xmx2G", "-cp", folder + os.pathsep + classpath, "CheckLinks",
-                                   str(root / "jars.txt"), str(root / "changed.txt")], capture_output=True, text=True, encoding="utf-8")
+            done = subprocess.run(
+                [tool("java"), "-Xmx2G", "-cp", folder + os.pathsep + classpath, "CheckLinks",
+                 str(root / "jars.txt"), str(root / "changed.txt")],
+                capture_output=True,
+                text=True,
+                encoding="utf-8",
+                errors="replace",
+                timeout=300,
+            )
             if done.returncode:
                 sys.exit(done.stderr)
             problems.append(set(done.stdout.splitlines()))

@@ -124,14 +124,14 @@ public abstract class FbxSkinRendererMixin {
             boolean shaders,
             boolean triPipes,
             boolean shadowPass,
-            int extraFlag0,
-            int passFlag,
+            int lodLevel,
+            int entityId,
             SkinRenderer.Worn worn,
             CallbackInfo ci
     ) {
         if (FbxSkinsBridge.interceptFluffPartDraw(
                 poseStack, collector, skin, partIndex, pose,
-                blink, mouth, light, overlay, shadowPass, passFlag, true
+                blink, mouth, light, overlay, shadowPass, lodLevel, true
         )) {
             ci.cancel();
         }

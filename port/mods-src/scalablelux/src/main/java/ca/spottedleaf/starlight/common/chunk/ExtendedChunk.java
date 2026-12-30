@@ -18,6 +18,13 @@ public interface ExtendedChunk {
 
     public boolean scalablelux$usingStarlight();
 
+    default int scalablelux$getHighestNonEmptySkySection() {
+        return Integer.MIN_VALUE;
+    }
+
+    default void scalablelux$setHighestNonEmptySkySection(final int sectionY) {
+    }
+
     @Deprecated(forRemoval = true)
     default  SWMRNibbleArray[] getBlockNibbles() {
         return scalablelux$getBlockNibbles();

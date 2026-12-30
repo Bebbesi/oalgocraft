@@ -9,6 +9,8 @@ import com.mojang.blaze3d.platform.Window;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.InvocationTargetException;
 import java.lang.reflect.Method;
@@ -1686,41 +1688,91 @@ public final class UiController {
     // Soft Reflection for JEI & MouseHandler cursor coordinates
     // -------------------------------------------------------------------------
 
-    private static JeiRuntimeProbe probeJeiRuntime() {
-        String[] runtimeOwners = {
-                "mezz.jei.common.Internal",
-                "mezz.jei.library.runtime.JeiRuntime"
-        };
-        String lastReason = null;
-        for (String ownerName : runtimeOwners) {
+    private static final String[] JEI_RUNTIME_OWNERS = {
+            "mezz.jei.common.Internal",
+            "mezz.jei.library.runtime.JeiRuntime"
+    };
+    private static final String[] JEI_RUNTIME_GETTERS = {
+            "getOptionalJeiRuntime", "getJeiRuntime", "getInstance"
+    };
+    private static final Map<String, Optional<MethodHandle>> JEI_RUNTIME_GETTER_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, Optional<MethodHandle>> REFLECT_MEMBER_CACHE = new ConcurrentHashMap<>();
+
+    private static MethodHandle cachedNoArgHandle(Class<?> cls, String methodName) {
+        String key = cls.getName() + "#" + methodName;
+        return REFLECT_MEMBER_CACHE.computeIfAbsent(key, k -> {
             try {
-                Class<?> cls = Class.forName(ownerName);
-                Object runtime = null;
-                for (String getter : new String[]{"getOptionalJeiRuntime", "getJeiRuntime", "getInstance"}) {
+                Method m = cls.getMethod(methodName);
+                return Optional.of(MethodHandles.publicLookup().unreflect(m));
+            } catch (Throwable ignored) {
+                return Optional.empty();
+            }
+        }).orElse(null);
+    }
+
+    private static MethodHandle cachedOneArgHandle(Class<?> cls, String methodName, Class<?> argType) {
+        String key = cls.getName() + "#" + methodName + "(" + argType.getName() + ")";
+        return REFLECT_MEMBER_CACHE.computeIfAbsent(key, k -> {
+            try {
+                Method m = cls.getMethod(methodName, argType);
+                return Optional.of(MethodHandles.publicLookup().unreflect(m));
+            } catch (Throwable ignored) {
+                return Optional.empty();
+            }
+        }).orElse(null);
+    }
+
+    private static MethodHandle cachedFieldGetterHandle(Class<?> cls, String fieldName) {
+        String key = cls.getName() + "@" + fieldName;
+        return REFLECT_MEMBER_CACHE.computeIfAbsent(key, k -> {
+            try {
+                Field f = findField(cls, fieldName);
+                if (f == null) {
+                    return Optional.empty();
+                }
+                f.setAccessible(true);
+                return Optional.of(MethodHandles.lookup().unreflectGetter(f));
+            } catch (Throwable ignored) {
+                return Optional.empty();
+            }
+        }).orElse(null);
+    }
+
+    private static Optional<MethodHandle> resolveJeiRuntimeGetter(String ownerName) {
+        return JEI_RUNTIME_GETTER_CACHE.computeIfAbsent(ownerName, name -> {
+            try {
+                Class<?> cls = Class.forName(name);
+                MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+                for (String getter : JEI_RUNTIME_GETTERS) {
                     try {
                         Method m = cls.getMethod(getter);
                         if (!Modifier.isStatic(m.getModifiers()) || m.getParameterCount() != 0) {
                             continue;
                         }
-                        Object raw = m.invoke(null);
-                        if (raw instanceof Optional<?> opt) {
-                            runtime = opt.orElse(null);
-                            break;
-                        }
-                        if (raw != null) {
-                            runtime = raw;
-                            break;
-                        }
+                        return Optional.of(lookup.unreflect(m));
                     } catch (NoSuchMethodException ignored) {
-                        // Try next static factory method.
                     }
                 }
+            } catch (Throwable ignored) {
+            }
+            return Optional.empty();
+        });
+    }
+
+    private static JeiRuntimeProbe probeJeiRuntime() {
+        String lastReason = null;
+        for (String ownerName : JEI_RUNTIME_OWNERS) {
+            Optional<MethodHandle> getterOpt = resolveJeiRuntimeGetter(ownerName);
+            if (getterOpt.isEmpty()) {
+                continue;
+            }
+            try {
+                Object raw = getterOpt.get().invoke();
+                Object runtime = raw instanceof Optional<?> opt ? opt.orElse(null) : raw;
                 if (runtime == null) {
                     continue;
                 }
                 return probeJeiOverlay(runtime);
-            } catch (ClassNotFoundException ignored) {
-                // JEI not installed or class relocated.
             } catch (Throwable t) {
                 Throwable cause = unwrapCause(t);
                 lastReason = "JEI reflection failed (" + ownerName + "): "
@@ -1732,18 +1784,22 @@ public final class UiController {
 
     private static JeiRuntimeProbe probeJeiOverlay(Object runtime) {
         try {
-            Method getOverlay = runtime.getClass().getMethod("getIngredientListOverlay");
+            MethodHandle getOverlay = cachedNoArgHandle(runtime.getClass(), "getIngredientListOverlay");
+            if (getOverlay == null) {
+                return new JeiRuntimeProbe(runtime, null, null);
+            }
             Object overlay = getOverlay.invoke(runtime);
             if (overlay == null) {
                 return new JeiRuntimeProbe(runtime, Boolean.FALSE, null);
             }
-            Method isDisplayed = overlay.getClass().getMethod("isListDisplayed");
+            MethodHandle isDisplayed = cachedNoArgHandle(overlay.getClass(), "isListDisplayed");
+            if (isDisplayed == null) {
+                return new JeiRuntimeProbe(runtime, null, null);
+            }
             Object displayed = isDisplayed.invoke(overlay);
             if (displayed instanceof Boolean b) {
                 return new JeiRuntimeProbe(runtime, b, null);
             }
-            return new JeiRuntimeProbe(runtime, null, null);
-        } catch (NoSuchMethodException ignored) {
             return new JeiRuntimeProbe(runtime, null, null);
         } catch (Throwable t) {
             Throwable cause = unwrapCause(t);
@@ -1756,25 +1812,31 @@ public final class UiController {
 
     private static JeiReflectResult applyJeiFilter(Object runtime, String query) {
         try {
-            Method getFilter = runtime.getClass().getMethod("getIngredientFilter");
+            MethodHandle getFilter = cachedNoArgHandle(runtime.getClass(), "getIngredientFilter");
+            if (getFilter == null) {
+                return new JeiReflectResult(false, "", "JEI getIngredientFilter() missing");
+            }
             Object filter = getFilter.invoke(runtime);
             if (filter == null) {
                 return new JeiReflectResult(false, "", "JEI getIngredientFilter() returned null");
             }
             String prev = "";
             String readWarning = null;
-            try {
-                Method getText = filter.getClass().getMethod("getFilterText");
-                Object val = getText.invoke(filter);
-                prev = val != null ? val.toString() : "";
-            } catch (NoSuchMethodException ignored) {
-                // Optional read when API omits getFilterText.
-            } catch (Throwable t) {
-                Throwable cause = unwrapCause(t);
-                readWarning = "JEI getFilterText failed: "
-                        + cause.getClass().getSimpleName() + ": " + cause.getMessage();
+            MethodHandle getText = cachedNoArgHandle(filter.getClass(), "getFilterText");
+            if (getText != null) {
+                try {
+                    Object val = getText.invoke(filter);
+                    prev = val != null ? val.toString() : "";
+                } catch (Throwable t) {
+                    Throwable cause = unwrapCause(t);
+                    readWarning = "JEI getFilterText failed: "
+                            + cause.getClass().getSimpleName() + ": " + cause.getMessage();
+                }
             }
-            Method setText = filter.getClass().getMethod("setFilterText", String.class);
+            MethodHandle setText = cachedOneArgHandle(filter.getClass(), "setFilterText", String.class);
+            if (setText == null) {
+                return new JeiReflectResult(false, "", "JEI setFilterText(String) missing");
+            }
             setText.invoke(filter, query);
             return new JeiReflectResult(true, prev, readWarning);
         } catch (Throwable t) {
@@ -2429,60 +2491,64 @@ public final class UiController {
     }
 
     private static String readReflectString(Object obj, String methodName, String... fieldNames) {
-        try {
-            Method m = obj.getClass().getMethod(methodName);
-            Object v = m.invoke(obj);
-            if (v instanceof Component c) {
-                return c.getString();
+        Class<?> cls = obj.getClass();
+        MethodHandle mh = cachedNoArgHandle(cls, methodName);
+        if (mh != null) {
+            try {
+                Object v = mh.invoke(obj);
+                if (v instanceof Component c) {
+                    return c.getString();
+                }
+                if (v instanceof String s) {
+                    return s;
+                }
+            } catch (Throwable ignored) {
+                // Fall through to fields.
             }
-            if (v instanceof String s) {
-                return s;
-            }
-        } catch (Throwable ignored) {
-            // Fall through to fields.
         }
         for (String fName : fieldNames) {
-            try {
-                Field f = findField(obj.getClass(), fName);
-                if (f != null) {
-                    f.setAccessible(true);
-                    Object v = f.get(obj);
+            MethodHandle getter = cachedFieldGetterHandle(cls, fName);
+            if (getter != null) {
+                try {
+                    Object v = getter.invoke(obj);
                     if (v instanceof Component c) {
                         return c.getString();
                     }
                     if (v instanceof String s) {
                         return s;
                     }
+                } catch (Throwable ignored) {
+                    // Keep trying.
                 }
-            } catch (Throwable ignored) {
-                // Keep trying.
             }
         }
         return "";
     }
 
     private static int readReflectInt(Object obj, int fallback, String methodName, String... fieldNames) {
-        try {
-            Method m = obj.getClass().getMethod(methodName);
-            Object v = m.invoke(obj);
-            if (v instanceof Number n) {
-                return n.intValue();
+        Class<?> cls = obj.getClass();
+        MethodHandle mh = cachedNoArgHandle(cls, methodName);
+        if (mh != null) {
+            try {
+                Object v = mh.invoke(obj);
+                if (v instanceof Number n) {
+                    return n.intValue();
+                }
+            } catch (Throwable ignored) {
+                // Fall through to fields.
             }
-        } catch (Throwable ignored) {
-            // Fall through to fields.
         }
         for (String fName : fieldNames) {
-            try {
-                Field f = findField(obj.getClass(), fName);
-                if (f != null) {
-                    f.setAccessible(true);
-                    Object v = f.get(obj);
+            MethodHandle getter = cachedFieldGetterHandle(cls, fName);
+            if (getter != null) {
+                try {
+                    Object v = getter.invoke(obj);
                     if (v instanceof Number n) {
                         return n.intValue();
                     }
+                } catch (Throwable ignored) {
+                    // Keep trying.
                 }
-            } catch (Throwable ignored) {
-                // Keep trying.
             }
         }
         return fallback;

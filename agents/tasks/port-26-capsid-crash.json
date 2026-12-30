@@ -1,0 +1,11 @@
+{
+  "id": "port-26-capsid-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the crash when a Capsid holds an item",
+  "description": "patch_swarm_v23_boost_wave_d2_26_4.py replaced new Random() with ThreadLocalRandom in Alex's Mobs. RenderCapsid calls setSeed on it for every frame, which ThreadLocalRandom does not support, so the game crashed for everyone who saw a Capsid with an item in it. The patch now leaves classes that call setSeed alone and gives RenderCapsid its own Random back. A scan of all jars found no other class with this problem.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched AlexsMobs-Suite-26.4.jar still has to be published."
+}

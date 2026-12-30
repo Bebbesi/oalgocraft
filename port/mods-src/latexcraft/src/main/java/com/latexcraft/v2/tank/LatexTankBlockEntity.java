@@ -1,5 +1,6 @@
 package com.latexcraft.v2.tank;
 
+import com.latexcraft.fluid.FluidMath;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.LatexV2Contracts.TankLiquidType;
 import net.minecraft.core.BlockPos;
@@ -36,6 +37,12 @@ public class LatexTankBlockEntity extends BlockEntity {
     private int fillAmountMb = 0;
     private long lastSplashGameTime = Long.MIN_VALUE;
     private int lastComparatorSignal = -1;
+    private int lastSyncedAmount = -1;
+    private TankLiquidType lastSyncedLiquid = TankLiquidType.EMPTY;
+    private long lastSyncGameTime = Long.MIN_VALUE;
+    private @Nullable BlockPos cachedBelowPos;
+    private @Nullable BlockPos cachedControllerPos;
+    private int cachedControllerCheckCooldown;
 
     public LatexTankBlockEntity(BlockPos pos, BlockState state) {
         super(ModTanksV2.LATEX_TANK_BE.get(), pos, state);
@@ -59,18 +66,56 @@ public class LatexTankBlockEntity extends BlockEntity {
             return this;
         }
         Block expected = getBlockState().getBlock();
-        BlockPos cursor = worldPosition;
+        BlockPos below = cachedBelowPos;
+        if (below == null) {
+            below = worldPosition.below();
+            cachedBelowPos = below;
+        }
+
+        // Fast path: if cached controller is self, verify only the block immediately below (zero alloc).
+        BlockPos cached = cachedControllerPos;
+        if (cached != null && cached.equals(worldPosition)) {
+            if (!level.getBlockState(below).is(expected)) {
+                return this;
+            }
+            cachedControllerPos = null;
+        } else if (cached != null) {
+            if (cachedControllerCheckCooldown > 0) {
+                cachedControllerCheckCooldown--;
+            }
+            if (level.getBlockEntity(cached) instanceof LatexTankBlockEntity master
+                    && master.getBlockState().is(expected)
+                    && (cachedControllerCheckCooldown > 0 || !level.getBlockState(cached.below()).is(expected))) {
+                if (cachedControllerCheckCooldown == 0) {
+                    cachedControllerCheckCooldown = 20;
+                }
+                return master;
+            }
+            cachedControllerPos = null;
+        }
+
+        int x = worldPosition.getX();
+        int y = worldPosition.getY();
+        int z = worldPosition.getZ();
+        int lowestY = y;
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos(x, y, z);
         for (int i = 0; i < MAX_STACK_SEARCH; i++) {
-            BlockPos below = cursor.below();
-            if (level.getBlockState(below).is(expected)) {
-                cursor = below;
+            cursor.setY(lowestY - 1);
+            if (level.getBlockState(cursor).is(expected)) {
+                lowestY--;
             } else {
                 break;
             }
         }
-        if (!cursor.equals(worldPosition) && level.getBlockEntity(cursor) instanceof LatexTankBlockEntity master) {
-            return master;
+        if (lowestY != y) {
+            cursor.setY(lowestY);
+            if (level.getBlockEntity(cursor) instanceof LatexTankBlockEntity master) {
+                cachedControllerPos = master.worldPosition;
+                cachedControllerCheckCooldown = 20;
+                return master;
+            }
         }
+        cachedControllerPos = worldPosition;
         return this;
     }
 
@@ -79,22 +124,26 @@ public class LatexTankBlockEntity extends BlockEntity {
         return getController() == this;
     }
 
+    /** Returns this block entity's own stored liquid type without walking the column. */
+    public TankLiquidType getDirectLiquidType() {
+        return fillAmountMb > 0 ? liquidType : TankLiquidType.EMPTY;
+    }
+
+    /** Returns this block entity's own stored liquid volume in mB without walking the column. */
+    public int getDirectFillAmount() {
+        return Math.max(0, fillAmountMb);
+    }
+
     /** Returns the currently stored liquid type (delegating to the column controller). */
     public TankLiquidType getLiquidType() {
         LatexTankBlockEntity ctrl = getController();
-        if (ctrl != this) {
-            return ctrl.getLiquidType();
-        }
-        return fillAmountMb > 0 ? liquidType : TankLiquidType.EMPTY;
+        return ctrl.getDirectLiquidType();
     }
 
     /** Returns the stored liquid volume in millibuckets (delegating to the column controller). */
     public int getFillAmount() {
         LatexTankBlockEntity ctrl = getController();
-        if (ctrl != this) {
-            return ctrl.getFillAmount();
-        }
-        return Math.max(0, fillAmountMb);
+        return ctrl.getDirectFillAmount();
     }
 
     /** Returns the tank's maximum capacity in millibuckets. */
@@ -109,7 +158,8 @@ public class LatexTankBlockEntity extends BlockEntity {
 
     /** Returns {@code true} when the tank holds no liquid. */
     public boolean isEmpty() {
-        return getFillAmount() <= 0 || !getLiquidType().isFilled();
+        LatexTankBlockEntity ctrl = getController();
+        return ctrl.fillAmountMb <= 0 || !ctrl.liquidType.isFilled();
     }
 
     /** Returns {@code true} when the tank is completely full. */
@@ -215,60 +265,109 @@ public class LatexTankBlockEntity extends BlockEntity {
             return null;
         }
         // Fast path: direct 6-way neighbors
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (Direction dir : Direction.values()) {
-            BlockPos neighbor = origin.relative(dir);
-            if (level.getBlockEntity(neighbor) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
-                return tank.getController();
+            cursor.setWithOffset(origin, dir);
+            if (level.getBlockEntity(cursor) instanceof LatexTankBlockEntity tank) {
+                LatexTankBlockEntity ctrl = tank.getController();
+                if (!ctrl.isEmptyDirect()) {
+                    return ctrl;
+                }
             }
         }
-        // Search cube within radius, picking closest filled tank
+        // Scan only block entities inside already-loaded chunks within radius (avoids 17^3 world lookups).
         int r = Math.min(radius, 8);
+        int rSq = r * r;
+        int minChunkX = (origin.getX() - r) >> 4;
+        int maxChunkX = (origin.getX() + r) >> 4;
+        int minChunkZ = (origin.getZ() - r) >> 4;
+        int maxChunkZ = (origin.getZ() + r) >> 4;
         LatexTankBlockEntity best = null;
         double bestDistSq = Double.MAX_VALUE;
-        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, -r, -r), origin.offset(r, r, r))) {
-            if (pos.equals(origin)) {
-                continue;
-            }
-            if (level.getBlockEntity(pos) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
-                double dSq = pos.distSqr(origin);
-                if (dSq < bestDistSq) {
-                    bestDistSq = dSq;
-                    best = tank.getController();
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) {
+                    continue;
+                }
+                for (BlockEntity be : chunk.getBlockEntities().values()) {
+                    if (!(be instanceof LatexTankBlockEntity tank)) {
+                        continue;
+                    }
+                    BlockPos pos = tank.getBlockPos();
+                    int dx = pos.getX() - origin.getX();
+                    int dy = pos.getY() - origin.getY();
+                    int dz = pos.getZ() - origin.getZ();
+                    if ((dx == 0 && dy == 0 && dz == 0)
+                            || Math.abs(dx) > r || Math.abs(dy) > r || Math.abs(dz) > r) {
+                        continue;
+                    }
+                    double dSq = (double) dx * dx + (double) dy * dy + (double) dz * dz;
+                    if (dSq >= bestDistSq || dSq > rSq * 3.0) {
+                        continue;
+                    }
+                    LatexTankBlockEntity ctrl = tank.getController();
+                    if (!ctrl.isEmptyDirect()) {
+                        bestDistSq = dSq;
+                        best = ctrl;
+                    }
                 }
             }
         }
         return best;
     }
 
+    /** Returns {@code true} when this block entity's own storage is empty without walking the column. */
+    public boolean isEmptyDirect() {
+        return fillAmountMb <= 0 || !liquidType.isFilled();
+    }
+
     /**
-     * Synchronizes blockstate {@code liquid} property across the entire vertical tank column and
-     * notifies clients &amp; redstone comparators.
+     * Synchronizes blockstate {@code liquid} property across the vertical tank column (only when
+     * the property actually changes) and throttles controller BE NBT client sync packets to match
+     * {@link FluidMath#shouldSyncVat}, avoiding per-mB packet storms across stacked columns.
      */
     private void onContentsChanged() {
         setChanged();
         if (level == null || level.isClientSide()) {
             return;
         }
-        LatexTankBlock.TankLiquidProperty prop = LatexTankBlock.TankLiquidProperty.fromContract(
-                fillAmountMb > 0 ? liquidType : TankLiquidType.EMPTY
-        );
+        TankLiquidType effectiveLiquid = fillAmountMb > 0 ? liquidType : TankLiquidType.EMPTY;
+        LatexTankBlock.TankLiquidProperty prop = LatexTankBlock.TankLiquidProperty.fromContract(effectiveLiquid);
         Block expected = getBlockState().getBlock();
-        BlockPos cursor = worldPosition;
+
+        BlockState controllerOldState = getBlockState();
+        BlockState controllerNewState = controllerOldState;
+        boolean liquidPropChanged = false;
+
+        BlockPos.MutableBlockPos cursor = worldPosition.mutable();
         for (int i = 0; i < MAX_STACK_SEARCH; i++) {
-            BlockState curState = level.getBlockState(cursor);
+            BlockState curState = (i == 0) ? controllerOldState : level.getBlockState(cursor);
             if (!curState.is(expected)) {
                 break;
             }
-            BlockState nextState = curState;
             if (curState.hasProperty(LatexTankBlock.LIQUID) && curState.getValue(LatexTankBlock.LIQUID) != prop) {
-                nextState = curState.setValue(LatexTankBlock.LIQUID, prop);
+                BlockState nextState = curState.setValue(LatexTankBlock.LIQUID, prop);
                 level.setBlock(cursor, nextState, Block.UPDATE_ALL);
+                liquidPropChanged = true;
+                if (i == 0) {
+                    controllerNewState = nextState;
+                }
             }
-            level.sendBlockUpdated(cursor, curState, nextState, Block.UPDATE_ALL);
-            cursor = cursor.above();
+            cursor.move(Direction.UP);
         }
 
-        int nextComparator = getComparatorSignal();
+        long gameTime = level.getGameTime();
+        long elapsed = lastSyncGameTime == Long.MIN_VALUE ? Long.MAX_VALUE : (gameTime - lastSyncGameTime);
+        boolean liquidChanged = (effectiveLiquid != lastSyncedLiquid) || liquidPropChanged;
+        if (FluidMath.shouldSyncVat(lastSyncedAmount, fillAmountMb, getCapacity(), liquidChanged, elapsed)) {
+            lastSyncedAmount = fillAmountMb;
+            lastSyncedLiquid = effectiveLiquid;
+            lastSyncGameTime = gameTime;
+            level.sendBlockUpdated(worldPosition, controllerOldState, controllerNewState, Block.UPDATE_ALL);
+        }
+
+        int nextComparator = getTier().computeComparatorSignal(Math.max(0, fillAmountMb));
         if (nextComparator != lastComparatorSignal) {
             lastComparatorSignal = nextComparator;
             level.updateNeighbourForOutputSignal(worldPosition, expected);
@@ -296,7 +395,10 @@ public class LatexTankBlockEntity extends BlockEntity {
             this.liquidType = parsed;
             this.fillAmountMb = clamped;
         }
-        this.lastComparatorSignal = getComparatorSignal();
+        this.lastComparatorSignal = getTier().computeComparatorSignal(this.fillAmountMb);
+        this.lastSyncedAmount = this.fillAmountMb;
+        this.lastSyncedLiquid = this.liquidType;
+        this.lastSyncGameTime = Long.MIN_VALUE;
     }
 
     @Override

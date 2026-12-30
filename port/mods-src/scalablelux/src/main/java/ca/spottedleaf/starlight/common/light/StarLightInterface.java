@@ -8,10 +8,9 @@ import ca.spottedleaf.starlight.common.util.WorldUtil;
 import ca.spottedleaf.starlight.common.world.ExtendedWorld;
 import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
-import it.unimi.dsi.fastutil.longs.LongArrayFIFOQueue;
-import it.unimi.dsi.fastutil.longs.LongPriorityQueue;
-import it.unimi.dsi.fastutil.longs.LongPriorityQueues;
-import it.unimi.dsi.fastutil.objects.ObjectOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongCollection;
+import it.unimi.dsi.fastutil.longs.LongLinkedOpenHashSet;
+import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
 import it.unimi.dsi.fastutil.shorts.ShortCollection;
 import it.unimi.dsi.fastutil.shorts.ShortOpenHashSet;
 import net.minecraft.core.BlockPos;
@@ -34,7 +33,6 @@ import org.apache.logging.log4j.Logger;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Objects;
 import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -186,7 +184,8 @@ public final class StarLightInterface {
             public DataLayer getDataLayerData(final SectionPos pos) {
                 final ChunkAccess chunk = StarLightInterface.this.getAnyChunkNow(pos.getX(), pos.getZ());
 
-                if (chunk == null || pos.getY() < StarLightInterface.this.minLightSection || pos.getY() > StarLightInterface.this.maxLightSection) {
+                if (chunk == null || (!StarLightInterface.this.isClientSide && !chunk.isLightCorrect())
+                        || pos.getY() < StarLightInterface.this.minLightSection || pos.getY() > StarLightInterface.this.maxLightSection) {
                     return null;
                 }
 
@@ -254,16 +253,11 @@ public final class StarLightInterface {
             return 15;
         }
 
-        // are we above this chunk's lowest empty section?
-        int lowestY = minLightSection - 1;
-        for (int currY = maxSection; currY >= minSection; --currY) {
-            if (emptinessMap[currY - minSection]) {
-                continue;
-            }
-
-            // should always be full lit here
-            lowestY = currY;
-            break;
+        // are we above this chunk's highest non-empty section?
+        int lowestY = ((ExtendedChunk)chunk).scalablelux$getHighestNonEmptySkySection();
+        if (lowestY == Integer.MIN_VALUE) {
+            lowestY = StarLightEngine.computeHighestNonEmptySection(emptinessMap, minSection, maxSection);
+            ((ExtendedChunk)chunk).scalablelux$setHighestNonEmptySkySection(lowestY);
         }
 
         if (sectionY > lowestY) {
@@ -450,6 +444,23 @@ public final class StarLightInterface {
         }
     }
 
+    public void forceLoadInChunkAndCheckEdges(final ChunkAccess chunk, final Boolean[] emptySections) {
+        final SkyStarLightEngine skyEngine = this.getSkyLightEngine();
+        final BlockStarLightEngine blockEngine = this.getBlockLightEngine();
+
+        try {
+            if (skyEngine != null) {
+                skyEngine.forceHandleEmptySectionChangesAndCheckEdges(this.lightAccess, chunk, emptySections);
+            }
+            if (blockEngine != null) {
+                blockEngine.forceHandleEmptySectionChangesAndCheckEdges(this.lightAccess, chunk, emptySections);
+            }
+        } finally {
+            this.releaseSkyLightEngine(skyEngine);
+            this.releaseBlockLightEngine(blockEngine);
+        }
+    }
+
     public void loadInChunk(final int chunkX, final int chunkZ, final Boolean[] emptySections) {
         final SkyStarLightEngine skyEngine = this.getSkyLightEngine();
         final BlockStarLightEngine blockEngine = this.getBlockLightEngine();
@@ -566,6 +577,14 @@ public final class StarLightInterface {
         }
     }
 
+    public void clearAllChunkTasks() {
+        if (this.lightQueue instanceof SimpleLightQueue simpleLightQueue) {
+            simpleLightQueue.clearAll();
+        } else if (this.lightQueue instanceof ConcurrentLightQueue concurrentLightQueue) {
+            concurrentLightQueue.clearAll();
+        }
+    }
+
     public CompletableFuture<Void> syncFuture(final int chunkX, final int chunkZ) {
         final CompletableFuture<Void> future = this.lightQueue.getChunkSyncFuture(chunkX, chunkZ);
         return future == COMPLETED_FUTURE ? COMPLETED_FUTURE : future.thenApply(Function.identity());
@@ -599,7 +618,7 @@ public final class StarLightInterface {
 
     public boolean needsScheduling() {
         if (this.lightQueue instanceof ConcurrentLightQueue concurrentLightQueue) {
-            return !concurrentLightQueue.dirtyPos.isEmpty();
+            return concurrentLightQueue.hasDirtyPositions();
         } else {
             return this.hasUpdates();
         }
@@ -610,13 +629,17 @@ public final class StarLightInterface {
     private final int instanceId = INSTANCE_COUNTER.getAndIncrement();
 
     private void schedulePropagation0(ThreadedLevelLightEngine threadedLevelLightEngine) {
-        ConcurrentLightQueue queue = (ConcurrentLightQueue) this.lightQueue;
+        final ConcurrentLightQueue queue = (ConcurrentLightQueue) this.lightQueue;
         while (true) {
             final long pos;
-            LongPriorityQueue dirtyPos = queue.dirtyPos;
-            synchronized (dirtyPos) {
-                if (dirtyPos.isEmpty()) break;
-                pos = dirtyPos.dequeueLong();
+            synchronized (queue.dirtyPosLock) {
+                if (queue.dirtyPos.isEmpty()) {
+                    break;
+                }
+                pos = queue.dirtyPos.removeFirstLong();
+            }
+            if (!queue.hasTask(pos)) {
+                continue;
             }
             SchedulingUtil.scheduleTask(
                     this.instanceId,
@@ -625,10 +648,12 @@ public final class StarLightInterface {
                             final SkyStarLightEngine skyEngine = this.getSkyLightEngine();
                             final BlockStarLightEngine blockEngine = this.getBlockLightEngine();
                             try {
-                                LightQueue.ChunkTasks tasks = queue.takeTask(pos);
+                                final LightQueue.ChunkTasks tasks = queue.takeTask(pos);
                                 if (tasks != null) {
                                     handleUpdateInternal(tasks, skyEngine, blockEngine);
-                                    threadedLevelLightEngine.tryScheduleUpdate();
+                                    if (queue.hasDirtyPositions()) {
+                                        threadedLevelLightEngine.tryScheduleUpdate();
+                                    }
                                 }
                             } finally {
                                 this.releaseSkyLightEngine(skyEngine);
@@ -646,14 +671,7 @@ public final class StarLightInterface {
         }
     }
 
-//    /**
-//     * Only relevant on server lighting with scaling enabled, best-effort check if the queue is dirty.
-//     */
-//    public boolean isQueueDirty() {
-//        return this.lightQueue.queueDirty;
-//    }
-
-    private void handleUpdateInternal(LightQueue.ChunkTasks task, SkyStarLightEngine skyEngine, BlockStarLightEngine blockEngine) { // keep indentation
+    private void handleUpdateInternal(LightQueue.ChunkTasks task, SkyStarLightEngine skyEngine, BlockStarLightEngine blockEngine) {
         try {
             if (task.lightTasks != null) {
                 for (final Runnable run : task.lightTasks) {
@@ -665,7 +683,7 @@ public final class StarLightInterface {
             final int chunkX = CoordinateUtils.getChunkX(coordinate);
             final int chunkZ = CoordinateUtils.getChunkZ(coordinate);
 
-            final Set<BlockPos> positions = task.changedPositions;
+            final LongCollection positions = task.changedPositions;
             final Boolean[] sectionChanges = task.changedSectionSet;
 
             if (skyEngine != null && (!positions.isEmpty() || sectionChanges != null)) {
@@ -702,10 +720,33 @@ public final class StarLightInterface {
             }
         };
         protected final StarLightInterface manager;
-        protected final LongPriorityQueue dirtyPos = LongPriorityQueues.synchronize(new LongArrayFIFOQueue());
+        private final Object dirtyPosLock = new Object();
+        private final LongLinkedOpenHashSet dirtyPos = new LongLinkedOpenHashSet();
 
         public ConcurrentLightQueue(final StarLightInterface manager) {
             this.manager = manager;
+        }
+
+        public boolean hasDirtyPositions() {
+            synchronized (this.dirtyPosLock) {
+                return !this.dirtyPos.isEmpty();
+            }
+        }
+
+        public int dirtyPositionCount() {
+            synchronized (this.dirtyPosLock) {
+                return this.dirtyPos.size();
+            }
+        }
+
+        public boolean hasTask(final long key) {
+            return this.getChunkTasksOrNull(key) != null;
+        }
+
+        private void markDirty(final long key) {
+            synchronized (this.dirtyPosLock) {
+                this.dirtyPos.add(key);
+            }
         }
 
         @Override
@@ -726,19 +767,19 @@ public final class StarLightInterface {
         }
 
         @Override
-        public synchronized LightQueue.ChunkTasks queueBlockChange(final BlockPos pos) {
+        public LightQueue.ChunkTasks queueBlockChange(final BlockPos pos) {
             final long key = CoordinateUtils.getChunkKey(pos);
-            final BlockPos immutable = pos.immutable();
+            final long packedPos = pos.asLong();
             while (true) {
                 final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
                 synchronized (tasks) {
                     if (tasks.isExecuting) {
                         continue;
                     }
-                    tasks.changedPositions.add(immutable);
+                    tasks.changedPositions.add(packedPos);
                     if (!tasks.isQueued) {
                         tasks.isQueued = true;
-                        this.dirtyPos.enqueue(key);
+                        this.markDirty(key);
                     }
                     return tasks;
                 }
@@ -746,7 +787,7 @@ public final class StarLightInterface {
         }
 
         @Override
-        public synchronized LightQueue.ChunkTasks queueSectionChange(final SectionPos pos, final boolean newEmptyValue) {
+        public LightQueue.ChunkTasks queueSectionChange(final SectionPos pos, final boolean newEmptyValue) {
             final long key = CoordinateUtils.getChunkKey(pos);
             final int sectionIdx = pos.getY() - this.manager.minSection;
             final Boolean boxed = Boolean.valueOf(newEmptyValue);
@@ -762,7 +803,7 @@ public final class StarLightInterface {
                     tasks.changedSectionSet[sectionIdx] = boxed;
                     if (!tasks.isQueued) {
                         tasks.isQueued = true;
-                        this.dirtyPos.enqueue(key);
+                        this.markDirty(key);
                     }
                     return tasks;
                 }
@@ -770,7 +811,7 @@ public final class StarLightInterface {
         }
 
         @Override
-        public synchronized LightQueue.ChunkTasks queueChunkLighting(final ChunkPos pos, final Runnable lightTask) {
+        public LightQueue.ChunkTasks queueChunkLighting(final ChunkPos pos, final Runnable lightTask) {
             final long key = CoordinateUtils.getChunkKey(pos);
             while (true) {
                 final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
@@ -784,7 +825,7 @@ public final class StarLightInterface {
                     tasks.lightTasks.add(lightTask);
                     if (!tasks.isQueued) {
                         tasks.isQueued = true;
-                        this.dirtyPos.enqueue(key);
+                        this.markDirty(key);
                     }
                     return tasks;
                 }
@@ -792,7 +833,7 @@ public final class StarLightInterface {
         }
 
         @Override
-        public synchronized LightQueue.ChunkTasks queueChunkSkylightEdgeCheck(final SectionPos pos, final ShortCollection sections) {
+        public LightQueue.ChunkTasks queueChunkSkylightEdgeCheck(final SectionPos pos, final ShortCollection sections) {
             final long key = CoordinateUtils.getChunkKey(pos);
             while (true) {
                 final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
@@ -807,7 +848,7 @@ public final class StarLightInterface {
                     queuedEdges.addAll(sections);
                     if (!tasks.isQueued) {
                         tasks.isQueued = true;
-                        this.dirtyPos.enqueue(key);
+                        this.markDirty(key);
                     }
                     return tasks;
                 }
@@ -815,7 +856,7 @@ public final class StarLightInterface {
         }
 
         @Override
-        public synchronized LightQueue.ChunkTasks queueChunkBlocklightEdgeCheck(final SectionPos pos, final ShortCollection sections) {
+        public LightQueue.ChunkTasks queueChunkBlocklightEdgeCheck(final SectionPos pos, final ShortCollection sections) {
             final long key = CoordinateUtils.getChunkKey(pos);
             while (true) {
                 final ChunkTasks tasks = this.getOrCreateChunkTasks(key);
@@ -830,7 +871,7 @@ public final class StarLightInterface {
                     queuedEdges.addAll(sections);
                     if (!tasks.isQueued) {
                         tasks.isQueued = true;
-                        this.dirtyPos.enqueue(key);
+                        this.markDirty(key);
                     }
                     return tasks;
                 }
@@ -848,8 +889,40 @@ public final class StarLightInterface {
         }
 
         public void removeChunk(final ChunkPos pos) {
-            final ChunkTasks tasks = this.takeTask(CoordinateUtils.getChunkKey(pos));
+            final long key = CoordinateUtils.getChunkKey(pos);
+            final ChunkTasks tasks = this.takeTask(key);
+            // Lock DAG: dirtyPosLock -> tasksLock (tasksLock is strictly a leaf lock).
+            // Only drop key from dirtyPos if no replacement ChunkTasks was concurrently inserted for the same key.
+            synchronized (this.dirtyPosLock) {
+                if (this.getChunkTasksOrNull(key) == null) {
+                    this.dirtyPos.remove(key);
+                }
+            }
             if (tasks != null) {
+                tasks.onComplete.complete(null);
+            }
+        }
+
+        public void clearAll() {
+            final List<ChunkTasks> drained;
+            final long stamp = this.tasksLock.writeLock();
+            try {
+                if (this.chunkTasks.isEmpty()) {
+                    drained = List.of();
+                } else {
+                    drained = new ArrayList<>(this.chunkTasks.values());
+                    this.chunkTasks.clear();
+                }
+            } finally {
+                this.tasksLock.unlockWrite(stamp);
+            }
+            synchronized (this.dirtyPosLock) {
+                this.dirtyPos.clear();
+            }
+            for (final ChunkTasks tasks : drained) {
+                synchronized (tasks) {
+                    tasks.isExecuting = true;
+                }
                 tasks.onComplete.complete(null);
             }
         }
@@ -950,7 +1023,6 @@ public final class StarLightInterface {
     public static final class SimpleLightQueue implements LightQueue {
         protected final Long2ObjectLinkedOpenHashMap<ChunkTasks> chunkTasks = new Long2ObjectLinkedOpenHashMap<>();
         protected final StarLightInterface manager;
-        protected volatile boolean queueDirty = false;
 
         public SimpleLightQueue(final StarLightInterface manager) {
             this.manager = manager;
@@ -962,8 +1034,7 @@ public final class StarLightInterface {
 
         public synchronized LightQueue.ChunkTasks queueBlockChange(final BlockPos pos) {
             final ChunkTasks tasks = this.chunkTasks.computeIfAbsent(CoordinateUtils.getChunkKey(pos), ChunkTasks::new);
-            tasks.changedPositions.add(pos.immutable());
-            this.queueDirty = true;
+            tasks.changedPositions.add(pos.asLong());
             return tasks;
         }
 
@@ -975,7 +1046,6 @@ public final class StarLightInterface {
             }
             tasks.changedSectionSet[pos.getY() - this.manager.minSection] = Boolean.valueOf(newEmptyValue);
 
-            this.queueDirty = true;
             return tasks;
         }
 
@@ -986,7 +1056,6 @@ public final class StarLightInterface {
             }
             tasks.lightTasks.add(lightTask);
 
-            this.queueDirty = true;
             return tasks;
         }
 
@@ -999,7 +1068,6 @@ public final class StarLightInterface {
             }
             queuedEdges.addAll(sections);
 
-            this.queueDirty = true;
             return tasks;
         }
 
@@ -1012,7 +1080,6 @@ public final class StarLightInterface {
             }
             queuedEdges.addAll(sections);
 
-            this.queueDirty = true;
             return tasks;
         }
 
@@ -1033,7 +1100,20 @@ public final class StarLightInterface {
             if (tasks != null) {
                 tasks.onComplete.complete(null);
             }
-            this.queueDirty = true;
+        }
+
+        public void clearAll() {
+            final List<ChunkTasks> drained;
+            synchronized (this) {
+                if (this.chunkTasks.isEmpty()) {
+                    return;
+                }
+                drained = new ArrayList<>(this.chunkTasks.values());
+                this.chunkTasks.clear();
+            }
+            for (final ChunkTasks tasks : drained) {
+                tasks.onComplete.complete(null);
+            }
         }
 
         public synchronized ChunkTasks removeFirstTask() {
@@ -1060,7 +1140,7 @@ public final class StarLightInterface {
         CompletableFuture<Void> getChunkSyncFuture(int chunkX, int chunkZ);
 
         public static final class ChunkTasks {
-            public final Set<BlockPos> changedPositions = new ObjectOpenHashSet<>();
+            public final LongOpenHashSet changedPositions = new LongOpenHashSet();
             public Boolean[] changedSectionSet;
             public ShortOpenHashSet queuedEdgeChecksSky;
             public ShortOpenHashSet queuedEdgeChecksBlock;

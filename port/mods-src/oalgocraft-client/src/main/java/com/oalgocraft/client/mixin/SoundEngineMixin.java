@@ -15,7 +15,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * during initial resource reload logs {@code Unable to play unknown or empty soundEvent} and
  * permanently records the ID in {@code alreadyHadWarning}.
  */
-@Mixin(SoundEngine.class)
+@Mixin(value = SoundEngine.class, priority = 900)
 public abstract class SoundEngineMixin {
     @Shadow
     private boolean loaded;

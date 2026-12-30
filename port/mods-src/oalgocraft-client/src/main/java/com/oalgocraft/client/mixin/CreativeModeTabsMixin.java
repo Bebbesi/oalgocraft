@@ -57,9 +57,10 @@ public abstract class CreativeModeTabsMixin {
     @Unique
     private static final Logger OALGOCRAFT$LOGGER = LoggerFactory.getLogger("oalgocraft_client");
 
-    /** The parameters that {@code tryRebuildTabContents} is about to build with. */
+    /** The parameters that {@code tryRebuildTabContents} is about to build with on this thread. */
     @Unique
-    private static volatile CreativeModeTab.ItemDisplayParameters oalgocraft$requested;
+    private static final ThreadLocal<CreativeModeTab.ItemDisplayParameters> OALGOCRAFT$REQUESTED =
+            new ThreadLocal<>();
 
     /** Serializes {@code tryRebuildTabContents} across client render & integrated server threads. */
     @Unique
@@ -77,11 +78,11 @@ public abstract class CreativeModeTabsMixin {
             CreativeModeTab.ItemDisplayParameters parameters,
             Operation<Void> original) {
         synchronized (OALGOCRAFT$REBUILD_LOCK) {
-            oalgocraft$requested = parameters;
+            OALGOCRAFT$REQUESTED.set(parameters);
             try {
                 original.call(parameters);
             } finally {
-                oalgocraft$requested = null;
+                OALGOCRAFT$REQUESTED.remove();
                 oalgocraft$buildingAllTabs = false;
             }
         }
@@ -146,8 +147,8 @@ public abstract class CreativeModeTabsMixin {
     private static void oalgocraft$skipRefreshWithOtherRegistries(
             CreativeModeTab.ItemDisplayParameters parameters,
             CallbackInfo ci) {
-        if (parameters == oalgocraft$requested) {
-            oalgocraft$requested = null;
+        if (parameters == OALGOCRAFT$REQUESTED.get()) {
+            OALGOCRAFT$REQUESTED.remove();
             return;
         }
         ClientLevel level = Minecraft.getInstance().level;
@@ -162,24 +163,30 @@ public abstract class CreativeModeTabsMixin {
             CreativeModeTab.ItemDisplayParameters parameters,
             CallbackInfo ci) {
         List<CreativeModeTab> orderedTabs = oalgocraft$collectOrderedTabs();
-        // Snapshot original tab contents before any group mutates master tabs so
-        // cross-family bridge addons (e.g. sliceanddice, createstockbridge,
-        // schematicenergistics, immeng) populate every family cleanly.
+        int tabCount = orderedTabs.size();
+        // Precompute tab IDs once instead of calling CreativeModeTabRegistry.getName(tab) O(families * tabs) times.
+        Identifier[] tabIds = new Identifier[tabCount];
+        boolean[] isCategory = new boolean[tabCount];
         Map<CreativeModeTab, List<ItemStack>> displaySnapshots = new IdentityHashMap<>();
         Map<CreativeModeTab, List<ItemStack>> searchSnapshots = new IdentityHashMap<>();
-        for (CreativeModeTab tab : orderedTabs) {
+        for (int i = 0; i < tabCount; i++) {
+            CreativeModeTab tab = orderedTabs.get(i);
             if (tab == null || tab.getType() != CreativeModeTab.Type.CATEGORY) {
                 continue;
             }
+            isCategory[i] = true;
+            tabIds[i] = CreativeModeTabRegistry.getName(tab);
             oalgocraft$snapshotTab(tab, displaySnapshots, searchSnapshots);
         }
 
         Set<CreativeModeTab> tabsToHide = Collections.newSetFromMap(new IdentityHashMap<>());
         Set<CreativeModeTab> masterTabs = Collections.newSetFromMap(new IdentityHashMap<>());
+        Map<CreativeModeTab, CreateUnifiedTabRegistry.TabGroup> nextActiveGroups = new IdentityHashMap<>();
         int consolidatedFamilies = 0;
         for (CreateUnifiedTabRegistry.FamilySpec spec : CreateUnifiedTabRegistry.getFamilies()) {
             CreativeModeTab master = oalgocraft$consolidateFamily(
-                    spec, orderedTabs, displaySnapshots, searchSnapshots, tabsToHide);
+                    spec, orderedTabs, tabIds, isCategory, displaySnapshots, searchSnapshots,
+                    tabsToHide, nextActiveGroups);
             if (master != null) {
                 masterTabs.add(master);
                 consolidatedFamilies++;
@@ -187,9 +194,8 @@ public abstract class CreativeModeTabsMixin {
         }
         tabsToHide.removeAll(masterTabs);
 
-        // Hide folded child tabs via CreativeModeTabMixin.shouldDisplay() -> false
-        // without emptying their backing displayLists so JEI plugins and third-party
-        // integrations that inspect CreativeModeTab.getDisplayItems() remain intact.
+        // Atomically commit both maps once per rebuild (avoids ~36 full IdentityHashMap copies).
+        CreateUnifiedTabRegistry.replaceActiveGroups(nextActiveGroups);
         CreateUnifiedTabRegistry.setHiddenTabs(tabsToHide);
         OALGOCRAFT$LOGGER.info(
                 "[oalgocraft-client] Unified {} Creative tab families (hiding {} folded child tabs)",
@@ -250,22 +256,26 @@ public abstract class CreativeModeTabsMixin {
     private static CreativeModeTab oalgocraft$consolidateFamily(
             CreateUnifiedTabRegistry.FamilySpec spec,
             List<CreativeModeTab> orderedTabs,
+            Identifier[] tabIds,
+            boolean[] isCategory,
             Map<CreativeModeTab, List<ItemStack>> displaySnapshots,
             Map<CreativeModeTab, List<ItemStack>> searchSnapshots,
-            Set<CreativeModeTab> tabsToHide) {
+            Set<CreativeModeTab> tabsToHide,
+            Map<CreativeModeTab, CreateUnifiedTabRegistry.TabGroup> nextActiveGroups) {
         List<CreativeModeTab> matchedTabs = new ArrayList<>();
         List<Identifier> matchedIds = new ArrayList<>();
         CreativeModeTab canonicalTab = null;
         Identifier canonicalId = null;
 
-        for (CreativeModeTab tab : orderedTabs) {
-            if (tab == null || tab.getType() != CreativeModeTab.Type.CATEGORY) {
+        for (int i = 0, n = orderedTabs.size(); i < n; i++) {
+            if (!isCategory[i]) {
                 continue;
             }
-            Identifier tabId = CreativeModeTabRegistry.getName(tab);
+            Identifier tabId = tabIds[i];
             if (tabId == null || !spec.familyMatcher().test(tabId)) {
                 continue;
             }
+            CreativeModeTab tab = orderedTabs.get(i);
             matchedTabs.add(tab);
             matchedIds.add(tabId);
             if (canonicalTab == null && spec.preferredMasterTabId().equals(tabId)) {
@@ -275,7 +285,7 @@ public abstract class CreativeModeTabsMixin {
         }
 
         if (matchedTabs.size() <= 1) {
-            CreateUnifiedTabRegistry.clearGroup(spec.group());
+            spec.group().clear();
             return null;
         }
 
@@ -343,15 +353,16 @@ public abstract class CreativeModeTabsMixin {
         canonicalAccessor.oalgocraft$setDisplayItems(mergedDisplay);
         canonicalAccessor.oalgocraft$setDisplayItemsSearchTab(mergedSearch);
 
-        CreateUnifiedTabRegistry.updateGroup(
+        CreateUnifiedTabRegistry.TabGroup active = CreateUnifiedTabRegistry.updateGroupInPlace(
                 spec.group(),
                 canonicalId,
                 canonicalTab,
                 baseDisplay,
                 foldedInputs,
                 mergedDisplay);
-
-        CreateUnifiedTabRegistry.TabGroup active = CreateUnifiedTabRegistry.getGroup(canonicalTab);
+        if (active != null) {
+            nextActiveGroups.put(canonicalTab, active);
+        }
         int sideTabCount = active != null ? active.getSideTabs().size() : 0;
         OALGOCRAFT$LOGGER.info(
                 "[oalgocraft-client] Consolidated {} {} child tabs (of {} matched) into {}: sideTabs={}, displayItems={}, searchItems={}",

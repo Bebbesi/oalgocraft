@@ -13,7 +13,7 @@ namespace OalgoCraft.Launcher.Services;
 /// <para>
 /// When enabled:
 /// <list type="bullet">
-///   <item>Moves 18 verified server-optional / client-only cosmetic &amp; heavy mod groups out of <c>mods/</c> into
+///   <item>Moves 17 prefixes (18 verified server-optional / client-only cosmetic &amp; heavy mod groups) out of <c>mods/</c> into
 ///   <c>mods/_disabled_potato/</c> (verified zero required network channels and zero block/item registries).</item>
 ///   <item>Excludes those mods from R2/zip sync and update diffs so the launcher neither re-downloads them nor
 ///   nags about missing updates.</item>
@@ -26,7 +26,7 @@ namespace OalgoCraft.Launcher.Services;
 /// When disabled, all moved mods and snapshotted config files are cleanly restored.
 /// </para>
 /// </summary>
-public static class PotatoModeService
+public static partial class PotatoModeService
 {
     public const string DisabledModsFolderName = "_disabled_potato";
     public const string ConfigBackupFolderName = ".oalgocraft-potato-backup";
@@ -179,23 +179,46 @@ public static class PotatoModeService
         ("soundCategory_weather", "0.0"),
     ];
 
-    private static readonly Regex IrisEnableShadersPattern = new(
-        @"^(\s*enableShaders\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly JsonSerializerOptions IndentedJsonOptions = new() { WriteIndented = true };
 
-    private static readonly Regex TomlEnabledTruePattern = new(
-        @"^(\s*enabled\s*=\s*)true\b", RegexOptions.Multiline | RegexOptions.Compiled);
+    [GeneratedRegex(@"^(\s*enableShaders\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex IrisEnableShadersPattern();
 
-    private static readonly Regex TomlAnyTruePattern = new(
-        @"^(\s*(?!version\s*=)[^#\[\r\n=]+?=\s*)true\b", RegexOptions.Multiline | RegexOptions.Compiled);
+    [GeneratedRegex(@"^(\s*enabled\s*=\s*)true\b", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex TomlEnabledTruePattern();
 
-    private static readonly Regex TomlDisplayOnPattern = new(
-        @"^(\s*[^#\[\r\n=]+?=\s*)""(?:ON|DEFAULT)""", RegexOptions.Multiline | RegexOptions.Compiled);
+    [GeneratedRegex(@"^(\s*(?!version\s*=)[^#\[\r\n=]+?=\s*)true\b", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex TomlAnyTruePattern();
 
-    private static readonly Regex TomlDensityFloatPattern = new(
-        @"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+\.[0-9]+", RegexOptions.Multiline | RegexOptions.Compiled);
+    [GeneratedRegex(@"^(\s*[^#\[\r\n=]+?=\s*)""(?:ON|DEFAULT)""", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex TomlDisplayOnPattern();
 
-    private static readonly Regex TomlDensityIntPattern = new(
-        @"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+(?=\s*(?:#.*)?$)", RegexOptions.Multiline | RegexOptions.Compiled);
+    [GeneratedRegex(@"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+\.[0-9]+", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex TomlDensityFloatPattern();
+
+    [GeneratedRegex(@"^(\s*[^#\[\r\n=]*[Dd]ensity\s*=\s*)[0-9]+(?=\s*(?:#.*)?$)", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex TomlDensityIntPattern();
+
+    [GeneratedRegex(@"^(\s*turnOffPotionParticlesV2\s*=\s*)\[[^\]]*\]", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex PotionParticlesListPattern();
+
+    [GeneratedRegex(@"^enabled\s*=[^\r\n]*", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex SoundPhysicsEnabledPattern();
+
+    [GeneratedRegex(@"^(\s*""Enable Biome Titles""\s*=\s*)true\b", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex TravelersBiomeTitlesPattern();
+
+    [GeneratedRegex(@"^(\s*""Enable Dimension Titles""\s*=\s*)true\b", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex TravelersDimensionTitlesPattern();
+
+    [GeneratedRegex(@"^(\s*""Enable Waystone Titles""\s*=\s*)true\b", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex TravelersWaystoneTitlesPattern();
+
+    [GeneratedRegex(@"^(\s*""Disables Aether custom skybox""\s*=\s*)false\b", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex AetherSkyboxPattern();
+
+    [GeneratedRegex(@"^(\s*""Disables Aether's clouds""\s*=\s*)false\b", RegexOptions.Multiline | RegexOptions.CultureInvariant)]
+    private static partial Regex AetherCloudsPattern();
 
     public static bool IsPotatoExcludedMod(string? fileName)
     {
@@ -446,9 +469,7 @@ public static class PotatoModeService
                         {
                             if (File.Exists(targetFile) && File.GetAttributes(targetFile).HasFlag(FileAttributes.ReparsePoint))
                                 continue;
-                            Directory.CreateDirectory(Path.GetDirectoryName(targetFile)!);
-                            ClearReadOnlyIfPresent(targetFile);
-                            File.Copy(backupFile, targetFile, overwrite: true);
+                            CopyFileAtomic(backupFile, targetFile);
                         }
                         else if (trackedCreated.Contains(rel) && File.Exists(targetFile) && !IsReparsePoint(targetFile))
                         {
@@ -622,10 +643,10 @@ public static class PotatoModeService
             return;
 
         var text = File.ReadAllText(path);
-        var updated = IrisEnableShadersPattern.IsMatch(text)
-            ? IrisEnableShadersPattern.Replace(text, "${1}false")
+        var updated = IrisEnableShadersPattern().IsMatch(text)
+            ? IrisEnableShadersPattern().Replace(text, "${1}false")
             : text.TrimEnd() + "\nenableShaders=false\n";
-        WriteAtomicUtf8(path, updated);
+        WriteAtomicUtf8(path, updated, originalText: text);
     }
 
     private static void ApplyPotatoFallingLeavesConfig(string path)
@@ -634,9 +655,8 @@ public static class PotatoModeService
             return;
 
         var text = File.ReadAllText(path);
-        var updated = TomlEnabledTruePattern.Replace(text, "${1}false");
-        if (!string.Equals(text, updated, StringComparison.Ordinal))
-            WriteAtomicUtf8(path, updated);
+        var updated = TomlEnabledTruePattern().Replace(text, "${1}false");
+        WriteAtomicUtf8(path, updated, originalText: text);
     }
 
     private static void ApplyPotatoParticleCoreConfig(string path)
@@ -645,18 +665,16 @@ public static class PotatoModeService
             return;
 
         var text = File.ReadAllText(path);
-        text = SetTomlValue(text, "disableParticles", "true");
-        text = SetTomlValue(text, "maxParticlesPerSheet", "0");
-        text = SetTomlValue(text, "particleRenderDistanceMultiplier", "0.1");
-        text = SetTomlValue(text, "asynchronousTicking", "false");
-        text = SetTomlValue(text, "reduceAllChance", "1.0");
-        text = SetTomlValue(text, "reduceDecreasedChance", "1.0");
-        text = Regex.Replace(
+        var updated = SetKeyValueLines(
             text,
-            @"^(\s*turnOffPotionParticlesV2\s*=\s*)\[[^\]]*\]",
-            "${1}[\"ALL\"]",
-            RegexOptions.Multiline);
-        WriteAtomicUtf8(path, text);
+            ("disableParticles", "true"),
+            ("maxParticlesPerSheet", "0"),
+            ("particleRenderDistanceMultiplier", "0.1"),
+            ("asynchronousTicking", "false"),
+            ("reduceAllChance", "1.0"),
+            ("reduceDecreasedChance", "1.0"));
+        updated = PotionParticlesListPattern().Replace(updated, "${1}[\"ALL\"]");
+        WriteAtomicUtf8(path, updated, originalText: text);
     }
 
     private static void ApplyPotatoSubtleEffectsConfigs(string dir)
@@ -670,36 +688,38 @@ public static class PotatoModeService
             if (!File.Exists(path) || IsReparsePoint(path))
                 continue;
 
-            var text = File.ReadAllText(path);
-            text = TomlAnyTruePattern.Replace(text, "${1}false");
-            text = TomlDisplayOnPattern.Replace(text, "${1}\"OFF\"");
-            text = TomlDensityFloatPattern.Replace(text, "${1}0.0");
-            text = TomlDensityIntPattern.Replace(text, "${1}0");
-            WriteAtomicUtf8(path, text);
+            var original = File.ReadAllText(path);
+            var text = TomlAnyTruePattern().Replace(original, "${1}false");
+            text = TomlDisplayOnPattern().Replace(text, "${1}\"OFF\"");
+            text = TomlDensityFloatPattern().Replace(text, "${1}0.0");
+            text = TomlDensityIntPattern().Replace(text, "${1}0");
+            WriteAtomicUtf8(path, text, originalText: original);
         }
 
         var generalPath = Path.Combine(dir, "general.toml");
         if (File.Exists(generalPath) && !IsReparsePoint(generalPath))
         {
-            var text = File.ReadAllText(generalPath);
+            var original = File.ReadAllText(generalPath);
             // Keep enableParticleCulling / cullParticlesInUnloadedChunks ON for maximum FPS.
-            text = SetTomlValue(text, "enableParticleCulling", "true");
-            text = SetTomlValue(text, "cullParticlesInUnloadedChunks", "true");
-            text = SetTomlValue(text, "particleRenderDistance", "0");
-            text = SetTomlValue(text, "leavesLandOnGround", "false");
-            text = SetTomlValue(text, "leavesLandOnWater", "false");
-            text = SetTomlValue(text, "mobSkullShaders", "false");
-            text = SetTomlValue(text, "nightVisionFading", "false");
-            text = SetTomlValue(text, "glowingLavaDrops", "false");
-            text = SetTomlValue(text, "fluidDropsEvaporate", "false");
-            text = SetTomlValue(text, "dropLandInFluidRipples", "false");
-            text = SetTomlValue(text, "lavaSparkSmoke", "false");
-            text = SetTomlValue(text, "growingHearts", "false");
-            text = SetTomlValue(text, "poppingHearts", "false");
-            text = SetTomlValue(text, "poppingBubbles", "false");
-            text = SetTomlValue(text, "glowingEnchantmentGlyphParticles", "false");
-            text = SetTomlValue(text, "translucentEnchantmentGlyphParticles", "false");
-            WriteAtomicUtf8(generalPath, text);
+            var text = SetKeyValueLines(
+                original,
+                ("enableParticleCulling", "true"),
+                ("cullParticlesInUnloadedChunks", "true"),
+                ("particleRenderDistance", "0"),
+                ("leavesLandOnGround", "false"),
+                ("leavesLandOnWater", "false"),
+                ("mobSkullShaders", "false"),
+                ("nightVisionFading", "false"),
+                ("glowingLavaDrops", "false"),
+                ("fluidDropsEvaporate", "false"),
+                ("dropLandInFluidRipples", "false"),
+                ("lavaSparkSmoke", "false"),
+                ("growingHearts", "false"),
+                ("poppingHearts", "false"),
+                ("poppingBubbles", "false"),
+                ("glowingEnchantmentGlyphParticles", "false"),
+                ("translucentEnchantmentGlyphParticles", "false"));
+            WriteAtomicUtf8(generalPath, text, originalText: original);
         }
     }
 
@@ -709,9 +729,8 @@ public static class PotatoModeService
             return;
 
         var text = File.ReadAllText(path);
-        var updated = TomlEnabledTruePattern.Replace(text, "${1}false");
-        if (!string.Equals(text, updated, StringComparison.Ordinal))
-            WriteAtomicUtf8(path, updated);
+        var updated = TomlEnabledTruePattern().Replace(text, "${1}false");
+        WriteAtomicUtf8(path, updated, originalText: text);
     }
 
     private static void ApplyPotatoFlywheelConfig(string path)
@@ -725,11 +744,13 @@ public static class PotatoModeService
             return;
         }
 
-        var text = File.ReadAllText(path);
-        text = SetTomlValue(text, "backend", "\"flywheel:off\"");
-        text = SetTomlValue(text, "limitUpdates", "true");
-        text = SetTomlValue(text, "workerThreads", "0");
-        WriteAtomicUtf8(path, text);
+        var original = File.ReadAllText(path);
+        var updated = SetKeyValueLines(
+            original,
+            ("backend", "\"flywheel:off\""),
+            ("limitUpdates", "true"),
+            ("workerThreads", "0"));
+        WriteAtomicUtf8(path, updated, originalText: original);
     }
 
     private static void ApplyPotatoCreateClientConfig(string path)
@@ -737,11 +758,13 @@ public static class PotatoModeService
         if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
-        var text = File.ReadAllText(path);
-        text = SetTomlValue(text, "fanParticleDensity", "0.0");
-        text = SetTomlValue(text, "filterItemRenderDistance", "4.0");
-        text = SetTomlValue(text, "enableAmbientSounds", "false");
-        WriteAtomicUtf8(path, text);
+        var original = File.ReadAllText(path);
+        var updated = SetKeyValueLines(
+            original,
+            ("fanParticleDensity", "0.0"),
+            ("filterItemRenderDistance", "4.0"),
+            ("enableAmbientSounds", "false"));
+        WriteAtomicUtf8(path, updated, originalText: original);
     }
 
     private static void ApplyPotatoSoundPhysicsConfig(string path)
@@ -750,9 +773,8 @@ public static class PotatoModeService
             return;
 
         var text = File.ReadAllText(path);
-        var updated = Regex.Replace(text, @"^enabled\s*=[^\r\n]*", "enabled=false", RegexOptions.Multiline);
-        if (!string.Equals(text, updated, StringComparison.Ordinal))
-            WriteAtomicUtf8(path, updated);
+        var updated = SoundPhysicsEnabledPattern().Replace(text, "enabled=false");
+        WriteAtomicUtf8(path, updated, originalText: text);
     }
 
     private static void ApplyPotatoVoiceSpellsConfig(string path)
@@ -760,11 +782,13 @@ public static class PotatoModeService
         if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
-        var text = File.ReadAllText(path);
-        text = SetTomlValue(text, "autoDownloadModel", "false");
-        text = SetTomlValue(text, "castVignette", "false");
-        text = SetTomlValue(text, "enableEchoSfx", "false");
-        WriteAtomicUtf8(path, text);
+        var original = File.ReadAllText(path);
+        var updated = SetKeyValueLines(
+            original,
+            ("autoDownloadModel", "false"),
+            ("castVignette", "false"),
+            ("enableEchoSfx", "false"));
+        WriteAtomicUtf8(path, updated, originalText: original);
     }
 
     private static void ApplyPotatoNotEnoughAnimationsConfig(string path)
@@ -806,13 +830,15 @@ public static class PotatoModeService
         if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
-        var text = File.ReadAllText(path);
-        text = SetTomlValue(text, "leavesCullingMode", "\"DEPTH\"");
-        text = SetTomlValue(text, "leavesCullingAmount", "1");
-        text = SetTomlValue(text, "paintingCulling", "true");
-        text = SetTomlValue(text, "useItemFrame3FaceCulling", "true");
-        text = SetTomlValue(text, "itemFrameLODRange", "8");
-        WriteAtomicUtf8(path, text);
+        var original = File.ReadAllText(path);
+        var updated = SetKeyValueLines(
+            original,
+            ("leavesCullingMode", "\"DEPTH\""),
+            ("leavesCullingAmount", "1"),
+            ("paintingCulling", "true"),
+            ("useItemFrame3FaceCulling", "true"),
+            ("itemFrameLODRange", "8"));
+        WriteAtomicUtf8(path, updated, originalText: original);
     }
 
     private static void ApplyPotatoEntityCullingConfig(string path)
@@ -848,10 +874,12 @@ public static class PotatoModeService
         if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
-        var text = File.ReadAllText(path);
-        text = SetTomlValue(text, "selected", "\"\"");
-        text = SetTomlValue(text, "showOthers", "false");
-        WriteAtomicUtf8(path, text);
+        var original = File.ReadAllText(path);
+        var updated = SetKeyValueLines(
+            original,
+            ("selected", "\"\""),
+            ("showOthers", "false"));
+        WriteAtomicUtf8(path, updated, originalText: original);
     }
 
     private static void ApplyPotatoTravelersTitlesConfig(string path)
@@ -859,11 +887,11 @@ public static class PotatoModeService
         if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
-        var text = File.ReadAllText(path);
-        text = Regex.Replace(text, @"^(\s*""Enable Biome Titles""\s*=\s*)true\b", "${1}false", RegexOptions.Multiline);
-        text = Regex.Replace(text, @"^(\s*""Enable Dimension Titles""\s*=\s*)true\b", "${1}false", RegexOptions.Multiline);
-        text = Regex.Replace(text, @"^(\s*""Enable Waystone Titles""\s*=\s*)true\b", "${1}false", RegexOptions.Multiline);
-        WriteAtomicUtf8(path, text);
+        var original = File.ReadAllText(path);
+        var text = TravelersBiomeTitlesPattern().Replace(original, "${1}false");
+        text = TravelersDimensionTitlesPattern().Replace(text, "${1}false");
+        text = TravelersWaystoneTitlesPattern().Replace(text, "${1}false");
+        WriteAtomicUtf8(path, text, originalText: original);
     }
 
     private static void ApplyPotatoJeiClientConfig(string path)
@@ -871,18 +899,20 @@ public static class PotatoModeService
         if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
-        var text = File.ReadAllText(path);
-        text = SetIniValue(text, "hideIngredientsWhenNotSearching", "true");
+        var original = File.ReadAllText(path);
         // Clamp maxRows to [1, 6] (JEI 26.4 [lookups].maxRows is bounded to [1, 7], while [ingredientList]/
         // [bookmarkList] are [1, 100]; preserving values already <= 6 also avoids inflating [lookups].maxRows = 2).
-        text = ClampIniInt(text, "maxRows", 1, 6);
-        text = ClampIniInt(text, "maxColumns", 2, 6);
-        text = SetIniValue(text, "smoothScrollingEnabled", "false");
-        text = SetIniValue(text, "bookmarkTooltipPreview", "false");
-        text = SetIniValue(text, "recipeSortingCraftable", "false");
-        text = SetIniValue(text, "searchModAliases", "false");
-        text = SetIniValue(text, "searchIngredientAliases", "false");
-        WriteAtomicUtf8(path, text);
+        var text = ClampIniIntLines(original, "maxRows", 1, 6);
+        text = ClampIniIntLines(text, "maxColumns", 2, 6);
+        text = SetKeyValueLines(
+            text,
+            ("hideIngredientsWhenNotSearching", "true"),
+            ("smoothScrollingEnabled", "false"),
+            ("bookmarkTooltipPreview", "false"),
+            ("recipeSortingCraftable", "false"),
+            ("searchModAliases", "false"),
+            ("searchIngredientAliases", "false"));
+        WriteAtomicUtf8(path, text, originalText: original);
     }
 
     private static void ApplyPotatoMalumConfig(string path) =>
@@ -959,10 +989,10 @@ public static class PotatoModeService
         if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
-        var text = File.ReadAllText(path);
-        text = Regex.Replace(text, @"^(\s*""Disables Aether custom skybox""\s*=\s*)false\b", "${1}true", RegexOptions.Multiline);
-        text = Regex.Replace(text, @"^(\s*""Disables Aether's clouds""\s*=\s*)false\b", "${1}true", RegexOptions.Multiline);
-        WriteAtomicUtf8(path, text);
+        var original = File.ReadAllText(path);
+        var text = AetherSkyboxPattern().Replace(original, "${1}true");
+        text = AetherCloudsPattern().Replace(text, "${1}true");
+        WriteAtomicUtf8(path, text, originalText: original);
     }
 
     private static void ApplyPotatoTomlValues(string path, params (string Key, string Value)[] pairs)
@@ -970,12 +1000,9 @@ public static class PotatoModeService
         if (!File.Exists(path) || IsReparsePoint(path))
             return;
 
-        var text = File.ReadAllText(path);
-        var updated = text;
-        foreach (var (key, value) in pairs)
-            updated = SetTomlValue(updated, key, value);
-        if (!string.Equals(text, updated, StringComparison.Ordinal))
-            WriteAtomicUtf8(path, updated);
+        var original = File.ReadAllText(path);
+        var updated = SetKeyValueLines(original, pairs);
+        WriteAtomicUtf8(path, updated, originalText: original);
     }
 
     private static void ApplyPotatoJsonValues(string path, params (string Key, object Value)[] pairs)
@@ -995,7 +1022,7 @@ public static class PotatoModeService
                 string s => JsonValue.Create(s),
                 _ => null,
             };
-            if (next is null)
+            if (next is null || JsonNode.DeepEquals(root[key], next))
                 continue;
             root[key] = next;
             changed = true;
@@ -1004,33 +1031,171 @@ public static class PotatoModeService
             WriteJson(path, root);
     }
 
-    private static string ClampIniInt(string text, string key, int minValue, int maxValue)
+    /// <summary>
+    /// Single-pass line updater that avoids dynamic regex compilation/cache thrashing across 80+ config keys.
+    /// Matches <c>^\s*{key}\s*=\s*value</c> verbatim (replacing the value to end-of-line) and returns the original
+    /// string instance with zero <see cref="StringBuilder"/> allocation when no key matches or changes.
+    /// </summary>
+    private static string SetKeyValueLines(string text, params (string Key, string Value)[] pairs)
     {
-        var pattern = $@"^(\s*{Regex.Escape(key)}\s*=\s*)([^\r\n]*)";
-        return Regex.Replace(text, pattern, match =>
+        if (pairs.Length == 0 || text.Length == 0)
+            return text;
+
+        ReadOnlySpan<char> span = text.AsSpan();
+        StringBuilder? builder = null;
+        var index = 0;
+
+        while (index < span.Length)
         {
-            var raw = match.Groups[2].Value.Trim();
-            var clamped = int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var current)
-                ? Math.Clamp(current, minValue, maxValue)
-                : maxValue;
-            return match.Groups[1].Value + clamped.ToString(CultureInfo.InvariantCulture);
-        }, RegexOptions.Multiline);
+            var lineStart = index;
+            var relEnd = span[index..].IndexOf('\n');
+            ReadOnlySpan<char> line;
+            ReadOnlySpan<char> newline;
+            if (relEnd < 0)
+            {
+                line = span[index..];
+                newline = ReadOnlySpan<char>.Empty;
+                index = span.Length;
+            }
+            else
+            {
+                var lineEnd = index + relEnd;
+                if (lineEnd > index && span[lineEnd - 1] == '\r')
+                {
+                    line = span[index..(lineEnd - 1)];
+                    newline = "\r\n";
+                }
+                else
+                {
+                    line = span[index..lineEnd];
+                    newline = "\n";
+                }
+                index = lineEnd + 1;
+            }
+
+            if (TryMatchKeyValueLine(line, out var keySpan, out var valueStart) &&
+                TryFindReplacement(keySpan, pairs, out var newValue) &&
+                !line[valueStart..].Equals(newValue, StringComparison.Ordinal))
+            {
+                builder ??= new StringBuilder(text.Length + 32).Append(span[..lineStart]);
+                builder.Append(line[..valueStart]);
+                builder.Append(newValue);
+                builder.Append(newline);
+            }
+            else if (builder is not null)
+            {
+                builder.Append(line);
+                builder.Append(newline);
+            }
+        }
+
+        return builder is null ? text : builder.ToString();
     }
 
-    private static string SetTomlValue(string text, string key, string value)
+    private static string ClampIniIntLines(string text, string key, int minValue, int maxValue)
     {
-        var pattern = $@"^(\s*{Regex.Escape(key)}\s*=\s*)[^\r\n]*";
-        return Regex.IsMatch(text, pattern, RegexOptions.Multiline)
-            ? Regex.Replace(text, pattern, $"${{1}}{value}", RegexOptions.Multiline)
-            : text;
+        if (text.Length == 0)
+            return text;
+
+        ReadOnlySpan<char> span = text.AsSpan();
+        StringBuilder? builder = null;
+        var index = 0;
+
+        while (index < span.Length)
+        {
+            var lineStart = index;
+            var relEnd = span[index..].IndexOf('\n');
+            ReadOnlySpan<char> line;
+            ReadOnlySpan<char> newline;
+            if (relEnd < 0)
+            {
+                line = span[index..];
+                newline = ReadOnlySpan<char>.Empty;
+                index = span.Length;
+            }
+            else
+            {
+                var lineEnd = index + relEnd;
+                if (lineEnd > index && span[lineEnd - 1] == '\r')
+                {
+                    line = span[index..(lineEnd - 1)];
+                    newline = "\r\n";
+                }
+                else
+                {
+                    line = span[index..lineEnd];
+                    newline = "\n";
+                }
+                index = lineEnd + 1;
+            }
+
+            if (TryMatchKeyValueLine(line, out var keySpan, out var valueStart) &&
+                keySpan.Equals(key, StringComparison.Ordinal))
+            {
+                var raw = line[valueStart..].Trim();
+                var clamped = int.TryParse(raw, NumberStyles.Integer, CultureInfo.InvariantCulture, out var current)
+                    ? Math.Clamp(current, minValue, maxValue)
+                    : maxValue;
+                var replacement = clamped.ToString(CultureInfo.InvariantCulture);
+                if (!line[valueStart..].Equals(replacement, StringComparison.Ordinal))
+                {
+                    builder ??= new StringBuilder(text.Length + 16).Append(span[..lineStart]);
+                    builder.Append(line[..valueStart]);
+                    builder.Append(replacement);
+                    builder.Append(newline);
+                    continue;
+                }
+            }
+
+            if (builder is not null)
+            {
+                builder.Append(line);
+                builder.Append(newline);
+            }
+        }
+
+        return builder is null ? text : builder.ToString();
     }
 
-    private static string SetIniValue(string text, string key, string value)
+    private static bool TryMatchKeyValueLine(ReadOnlySpan<char> line, out ReadOnlySpan<char> key, out int valueStart)
     {
-        var pattern = $@"^(\s*{Regex.Escape(key)}\s*=\s*)[^\r\n]*";
-        return Regex.IsMatch(text, pattern, RegexOptions.Multiline)
-            ? Regex.Replace(text, pattern, $"${{1}}{value}", RegexOptions.Multiline)
-            : text;
+        key = ReadOnlySpan<char>.Empty;
+        valueStart = 0;
+
+        var trimmedStart = line.TrimStart();
+        if (trimmedStart.Length == 0 || trimmedStart[0] == '#' || trimmedStart[0] == '[')
+            return false;
+
+        var leadingWs = line.Length - trimmedStart.Length;
+        var eqRel = trimmedStart.IndexOf('=');
+        if (eqRel <= 0)
+            return false;
+
+        key = trimmedStart[..eqRel].TrimEnd();
+        if (key.Length == 0)
+            return false;
+
+        var afterEq = trimmedStart[(eqRel + 1)..];
+        var wsAfterEq = afterEq.Length - afterEq.TrimStart().Length;
+        valueStart = leadingWs + eqRel + 1 + wsAfterEq;
+        return true;
+    }
+
+    private static bool TryFindReplacement(
+        ReadOnlySpan<char> key,
+        (string Key, string Value)[] pairs,
+        out string value)
+    {
+        for (var i = 0; i < pairs.Length; i++)
+        {
+            if (key.Equals(pairs[i].Key, StringComparison.Ordinal))
+            {
+                value = pairs[i].Value;
+                return true;
+            }
+        }
+        value = "";
+        return false;
     }
 
     private static bool IsReparsePoint(string path) =>
@@ -1060,7 +1225,7 @@ public static class PotatoModeService
     }
 
     private static void WriteJson(string path, JsonObject root) =>
-        WriteAtomicUtf8(path, root.ToJsonString(new JsonSerializerOptions { WriteIndented = true }) + "\n");
+        WriteAtomicUtf8(path, root.ToJsonString(IndentedJsonOptions) + "\n");
 
     private static void RunOverride(Action<string> writeLog, string label, Action action)
     {
@@ -1100,8 +1265,23 @@ public static class PotatoModeService
         WriteAtomicUtf8(manifestPath, string.Join("\n", lines) + "\n");
     }
 
-    private static void WriteAtomicUtf8(string path, string content)
+    private static void WriteAtomicUtf8(string path, string content, string? originalText = null)
     {
+        if (originalText is not null && string.Equals(originalText, content, StringComparison.Ordinal))
+            return;
+
+        if (originalText is null && File.Exists(path))
+        {
+            try
+            {
+                if (string.Equals(File.ReadAllText(path, Encoding.UTF8), content, StringComparison.Ordinal))
+                    return;
+            }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+            {
+            }
+        }
+
         Directory.CreateDirectory(Path.GetDirectoryName(path)!);
         var temp = $"{path}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
         try
@@ -1109,6 +1289,31 @@ public static class PotatoModeService
             File.WriteAllText(temp, content, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
             ClearReadOnlyIfPresent(path);
             File.Move(temp, path, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                if (File.Exists(temp))
+                    File.Delete(temp);
+            }
+            catch (IOException)
+            {
+            }
+            throw;
+        }
+    }
+
+    private static void CopyFileAtomic(string sourcePath, string targetPath)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(targetPath)!);
+        var temp = $"{targetPath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
+        try
+        {
+            File.Copy(sourcePath, temp, overwrite: true);
+            ClearReadOnlyIfPresent(temp);
+            ClearReadOnlyIfPresent(targetPath);
+            File.Move(temp, targetPath, overwrite: true);
         }
         catch
         {

@@ -1,7 +1,6 @@
 package com.oalgocraft.core.commands;
 
 import net.minecraft.commands.arguments.IntegerArgument;
-import com.mojang.brigadier.arguments.StringArgumentType;
 import com.oalgocraft.core.events.SpawnGateEvents;
 import com.oalgocraft.core.progression.AgeState;
 import com.oalgocraft.core.progression.QuestAgeProgression;

@@ -4,6 +4,7 @@ using Xunit;
 
 namespace OalgoCraft.Launcher.Tests;
 
+[Collection("EnvVars")]
 public sealed class JvmFlagsTests
 {
     private static int ParseIntFlag(IReadOnlyList<string> flags, string prefix)
@@ -138,8 +139,7 @@ public sealed class JvmFlagsTests
         {
             Environment.SetEnvironmentVariable("OALGO_ENABLE_AOT", prevEnable);
             Environment.SetEnvironmentVariable("OALGO_DISABLE_AOT", prevDisable);
-            if (Directory.Exists(tempRoot))
-                Directory.Delete(tempRoot, recursive: true);
+            TestCleanup.DeleteDirectorySafe(tempRoot);
         }
     }
 }

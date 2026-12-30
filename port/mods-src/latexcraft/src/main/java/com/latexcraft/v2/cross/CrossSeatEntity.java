@@ -41,6 +41,11 @@ public class CrossSeatEntity extends Entity {
             SynchedEntityData.defineId(CrossSeatEntity.class, EntityDataSerializers.INT);
 
     private int emptyTicks;
+    private Vec3 cachedWorldPos = Vec3.ZERO;
+    private float cachedBodyYaw;
+    private BlockPos cachedPosKey;
+    private int cachedPoseOrd = -1;
+    private int cachedFacingOrd = -1;
 
     public CrossSeatEntity(EntityType<? extends CrossSeatEntity> entityType, Level level) {
         super(entityType, level);
@@ -73,6 +78,11 @@ public class CrossSeatEntity extends Entity {
 
         CrossPoseMath.PoseTransform transform = CrossPoseMath.computePoseTransform(safePose, safeFacing);
         Vec3 worldPos = transform.toWorldPos(safePos);
+        this.cachedPosKey = safePos;
+        this.cachedPoseOrd = safePose.ordinal();
+        this.cachedFacingOrd = safeFacing.get2DDataValue();
+        this.cachedWorldPos = worldPos;
+        this.cachedBodyYaw = transform.bodyYawDeg();
         this.setPos(worldPos.x, worldPos.y, worldPos.z);
         this.setYRot(transform.bodyYawDeg());
         this.setXRot(0.0F);
@@ -140,13 +150,25 @@ public class CrossSeatEntity extends Entity {
         if (!this.hasPassenger(passenger)) {
             return;
         }
-        CrossPoseMath.PoseTransform transform = CrossPoseMath.computePoseTransform(getCrossPose(), getCrossFacing());
-        Vec3 worldPos = transform.toWorldPos(getCrossPos());
-        callback.accept(passenger, worldPos.x, worldPos.y, worldPos.z);
+        BlockPos pos = getCrossPos();
+        int poseOrd = this.entityData.get(DATA_POSE_ORDINAL);
+        int facingOrd = this.entityData.get(DATA_FACING_2D);
+        if (cachedPosKey == null || !cachedPosKey.equals(pos) || cachedPoseOrd != poseOrd || cachedFacingOrd != facingOrd) {
+            CrossPoseMath.PoseTransform transform = CrossPoseMath.computePoseTransform(
+                    CrossPose.byOrdinal(poseOrd),
+                    CrossPoseMath.normalizeHorizontal(Direction.from2DDataValue(facingOrd))
+            );
+            this.cachedPosKey = pos.immutable();
+            this.cachedPoseOrd = poseOrd;
+            this.cachedFacingOrd = facingOrd;
+            this.cachedWorldPos = transform.toWorldPos(this.cachedPosKey);
+            this.cachedBodyYaw = transform.bodyYawDeg();
+        }
+        callback.accept(passenger, cachedWorldPos.x, cachedWorldPos.y, cachedWorldPos.z);
 
         // Keep passenger body oriented outward from the cross while still permitting head look.
         if (passenger instanceof LivingEntity living) {
-            living.setYBodyRot(transform.bodyYawDeg());
+            living.setYBodyRot(cachedBodyYaw);
         }
     }
 

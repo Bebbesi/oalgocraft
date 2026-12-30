@@ -169,9 +169,22 @@ class AgeResolver:
         self.fallback = int(self.cfg.get("fallback_age", 16))
         raw_exempt = list(self.cfg.get("exempt_items", []))
         self.exempt = {e for e in raw_exempt if isinstance(e, str) and "*" not in e and "?" not in e}
-        self.exempt_globs = [e for e in raw_exempt if isinstance(e, str) and ("*" in e or "?" in e)]
+        self.exempt_globs = [
+            (g, re.compile(fnmatch.translate(g)).match)
+            for g in raw_exempt if isinstance(g, str) and ("*" in g or "?" in g)
+        ]
         self.items = self.cfg.get("items", {}) or {}
         self.patterns = self._norm_patterns(self.cfg.get("patterns", []))
+        self._pat_by_ns: dict[str, list[tuple[int, Any, str, int]]] = {}
+        self._pat_wild: list[tuple[int, Any, str, int]] = []
+        for idx_p, (pat, age) in enumerate(self.patterns):
+            entry = (idx_p, re.compile(fnmatch.translate(pat)).match, pat, age)
+            colon = pat.find(":")
+            if colon > 0 and not any(ch in pat[:colon] for ch in "*?["):
+                self._pat_by_ns.setdefault(pat[:colon], []).append(entry)
+            else:
+                self._pat_wild.append(entry)
+        self._cache: dict[str, tuple[int, str]] = {}
         self.tags = {k.lstrip("#"): int(v) for k, v in (self.cfg.get("tags", {}) or {}).items()}
         self.namespaces = self.cfg.get("namespaces", {}) or {}
         cfg_populated = bool(self.items or self.patterns or self.namespaces or self.tags)
@@ -188,6 +201,11 @@ class AgeResolver:
         )
         for cand in cands:
             if cand is not None and cand.is_file():
+                if cfg_path.is_file() and item_ages is None and cfg_path.stat().st_mtime > cand.stat().st_mtime:
+                    print(
+                        f"NOTE: local dump {cand} is older than {cfg_path}; regenerate dump or delete it to "
+                        "check updated ages.json rules."
+                    )
                 if cand.suffix == ".xz":
                     with lzma.open(cand, "rt", encoding="utf-8", errors="replace") as fh:
                         lines = fh.read().splitlines()
@@ -228,30 +246,54 @@ class AgeResolver:
                 pat, age = p
             else:
                 continue
-            if isinstance(pat, str) and isinstance(age, int):
+            if isinstance(pat, str) and type(age) is int:
                 out.append((pat, age))
         return out
 
     def resolve(self, item_id: str) -> tuple[int, str]:
+        cached = self._cache.get(item_id)
+        if cached is not None:
+            return cached
+        res = self._resolve_uncached(item_id)
+        self._cache[item_id] = res
+        return res
+
+    def _resolve_uncached(self, item_id: str) -> tuple[int, str]:
         if self.dump:
             if item_id in self.dump:
                 return self.dump[item_id], "dump"
         if item_id in self.exempt or item_id == "minecraft:air":
             return 1, "exempt"
-        for g in self.exempt_globs:
-            if fnmatch.fnmatchcase(item_id, g):
+        for g, matcher in self.exempt_globs:
+            if matcher(item_id):
                 return 1, f"exempt {g}"
         if item_id in self.items:
             return int(self.items[item_id]), "items"
-        for pat, age in self.patterns:
-            if fnmatch.fnmatchcase(item_id, pat):
-                return age, f"pattern {pat}"
+        ns = item_id.split(":", 1)[0]
+        ns_pats = self._pat_by_ns.get(ns)
+        best_idx = -1
+        best_match: tuple[int, str] | None = None
+        if ns_pats:
+            for idx_p, matcher, pat, age in ns_pats:
+                if matcher(item_id):
+                    best_idx = idx_p
+                    best_match = (age, f"pattern {pat}")
+                    break
+        if self._pat_wild:
+            for idx_p, matcher, pat, age in self._pat_wild:
+                if best_idx != -1 and idx_p >= best_idx:
+                    break
+                if matcher(item_id):
+                    best_match = (age, f"pattern {pat}")
+                    break
+        if best_match is not None:
+            return best_match
         if self.item_tags and self.tags:
             itags = self.item_tags.get(item_id, ())
-            for t, age in self.tags.items():
-                if t in itags:
-                    return age, f"tag #{t}"
-        ns = item_id.split(":", 1)[0]
+            if itags:
+                for t, age in self.tags.items():
+                    if t in itags:
+                        return age, f"tag #{t}"
         if ns in self.namespaces:
             return int(self.namespaces[ns]), f"namespace {ns}"
         return self.fallback, "fallback"
@@ -282,7 +324,10 @@ def scan_data_ids() -> tuple[set[str], set[str]]:
     if mcdir.is_dir():
         jars += sorted(mcdir.glob("*/server-*-extra.jar"))
     jars += sorted((ROOT / "mods").glob("*.jar"))
-    sig = [f"{j.name}:{j.stat().st_size}" for j in jars]
+    sig = []
+    for j in jars:
+        st = j.stat()
+        sig.append(f"{j.name}:{st.st_size}:{st.st_mtime_ns}")
     if INDEX_CACHE.is_file():
         try:
             cache = json.loads(INDEX_CACHE.read_text(encoding="utf-8"))
@@ -290,7 +335,7 @@ def scan_data_ids() -> tuple[set[str], set[str]]:
                 structs, advs = set(cache["structures"]), set(cache["advancements"])
                 _add_kubejs_data(structs, advs)
                 return structs, advs
-        except Exception:  # noqa: BLE001
+        except (OSError, ValueError, KeyError, TypeError):
             pass
     structs: set[str] = set()
     advs: set[str] = set()
@@ -312,13 +357,15 @@ def scan_data_ids() -> tuple[set[str], set[str]]:
                     m = rx_a.match(n)
                     if m:
                         advs.add(f"{m.group(1)}:{m.group(2)}")
-        except Exception:  # noqa: BLE001
+        except (OSError, zipfile.BadZipFile, KeyError) as exc:
+            print(f"WARNING: skipping unreadable jar {j.name}: {exc}")
             continue
-    try:
-        INDEX_CACHE.write_text(json.dumps({"sig": sig, "structures": sorted(structs), "advancements": sorted(advs)}),
-                               encoding="utf-8")
-    except Exception:  # noqa: BLE001
-        pass
+    if jars and INDEX_CACHE.parent.is_dir():
+        try:
+            INDEX_CACHE.write_text(json.dumps({"sig": sig, "structures": sorted(structs), "advancements": sorted(advs)}),
+                                   encoding="utf-8", newline="\n")
+        except OSError as exc:
+            print(f"WARNING: could not write quest index cache {INDEX_CACHE}: {exc}")
     _add_kubejs_data(structs, advs)
     return structs, advs
 
@@ -391,20 +438,41 @@ def _geom_seg_cross(p1: tuple[float, float], p2: tuple[float, float],
                     p3: tuple[float, float], p4: tuple[float, float]) -> bool:
     if p1 in (p3, p4) or p2 in (p3, p4):
         return False
-    o1 = (p2[0] - p1[0]) * (p3[1] - p1[1]) - (p2[1] - p1[1]) * (p3[0] - p1[0])
-    o2 = (p2[0] - p1[0]) * (p4[1] - p1[1]) - (p2[1] - p1[1]) * (p4[0] - p1[0])
-    o3 = (p4[0] - p3[0]) * (p1[1] - p3[1]) - (p4[1] - p3[1]) * (p1[0] - p3[0])
-    o4 = (p4[0] - p3[0]) * (p2[1] - p3[1]) - (p4[1] - p3[1]) * (p2[0] - p3[0])
-    return (o1 * o2 < -1e-9) and (o3 * o4 < -1e-9)
+    x1, y1 = p1
+    x2, y2 = p2
+    x3, y3 = p3
+    x4, y4 = p4
+    if (x1 if x1 > x2 else x2) <= (x3 if x3 < x4 else x4) or (x3 if x3 > x4 else x4) <= (x1 if x1 < x2 else x2):
+        return False
+    if (y1 if y1 > y2 else y2) <= (y3 if y3 < y4 else y4) or (y3 if y3 > y4 else y4) <= (y1 if y1 < y2 else y2):
+        return False
+    o1 = (x2 - x1) * (y3 - y1) - (y2 - y1) * (x3 - x1)
+    o2 = (x2 - x1) * (y4 - y1) - (y2 - y1) * (x4 - x1)
+    if o1 * o2 >= -1e-9:
+        return False
+    o3 = (x4 - x3) * (y1 - y3) - (y4 - y3) * (x1 - x3)
+    o4 = (x4 - x3) * (y2 - y3) - (y4 - y3) * (x2 - x3)
+    return o3 * o4 < -1e-9
+
+
+def _geom_point_seg_dist_sq(px: float, py: float, ax: float, ay: float, bx: float, by: float) -> float:
+    dx, dy = bx - ax, by - ay
+    l2 = dx * dx + dy * dy
+    if l2 < 1e-12:
+        rx, ry = px - ax, py - ay
+        return rx * rx + ry * ry
+    t = ((px - ax) * dx + (py - ay) * dy) / l2
+    if t <= 0.0:
+        rx, ry = px - ax, py - ay
+    elif t >= 1.0:
+        rx, ry = px - bx, py - by
+    else:
+        rx, ry = px - (ax + t * dx), py - (ay + t * dy)
+    return rx * rx + ry * ry
 
 
 def _geom_point_seg_dist(p: tuple[float, float], a: tuple[float, float], b: tuple[float, float]) -> float:
-    dx, dy = b[0] - a[0], b[1] - a[1]
-    l2 = dx * dx + dy * dy
-    if l2 < 1e-12:
-        return ((p[0] - a[0]) ** 2 + (p[1] - a[1]) ** 2) ** 0.5
-    t = max(0.0, min(1.0, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dy) / l2))
-    return ((p[0] - (a[0] + t * dx)) ** 2 + (p[1] - (a[1] + t * dy)) ** 2) ** 0.5
+    return _geom_point_seg_dist_sq(p[0], p[1], a[0], a[1], b[0], b[1]) ** 0.5
 
 
 _FTB_TOKEN = re.compile(
@@ -578,6 +646,8 @@ def _norm_ftb_reward(rw: dict[str, Any]) -> tuple[Any, ...]:
         return ("xp_levels", rid, int(rw.get("xp_levels", 0)))
     if rt == "command":
         return ("command", rid, rw.get("command"), rw.get("auto") or None)
+    if rt in ("choice", "random"):
+        return (rt, rid, rw.get("table_id") or rw.get("table"))
     return (rt, rid)
 
 
@@ -593,6 +663,10 @@ def _norm_content_reward(qkey: str, ri: int, rw: dict[str, Any]) -> tuple[Any, .
         return ("xp_levels", rid, int(rw.get("amount", 0)))
     if rt == "command":
         return ("command", rid, rw.get("command"), rw.get("auto") or None)
+    if rt in ("choice", "random"):
+        table = rw.get("table")
+        table_id = rw.get("table_id") or (stable_quest_hex(f"table:{table}") if isinstance(table, str) else table)
+        return (rt, rid, table_id)
     return (rt, rid)
 
 
@@ -774,19 +848,55 @@ def check_content_parity(
     return errs
 
 
-def check_generated_chapters() -> list[str]:
-    """Verify generated Age and Codex chapter JSON5 files: autofocus, spacing/overlaps, deadlocks, and line clarity."""
+def _find_cycles_iterative(graph: dict[str, list[str]], label: str) -> list[str]:
+    """Iterative 3-color DFS cycle detector (avoids recursion limits and global setrecursionlimit)."""
+    errs: list[str] = []
+    state: dict[str, int] = {}
+    for start in sorted(graph):
+        if state.get(start, 0) != 0:
+            continue
+        state[start] = 1
+        trail: list[str] = [start]
+        stack: list[tuple[str, int]] = [(start, 0)]
+        while stack:
+            node, idx = stack[-1]
+            deps = graph.get(node, [])
+            if idx < len(deps):
+                stack[-1] = (node, idx + 1)
+                nxt = deps[idx]
+                if nxt not in graph:
+                    continue
+                st = state.get(nxt, 0)
+                if st == 1:
+                    errs.append(f"{label}: " + " -> ".join(trail + [nxt]))
+                elif st == 0:
+                    state[nxt] = 1
+                    trail.append(nxt)
+                    stack.append((nxt, 0))
+            else:
+                state[node] = 2
+                trail.pop()
+                stack.pop()
+    return errs
+
+
+def check_generated_chapters(
+    idx: Index | None = None,
+    resolver: AgeResolver | None = None,
+) -> list[str]:
+    """Verify generated Age and Codex chapter JSON5/SNBT files: autofocus, spacing/overlaps, deadlocks, and line clarity."""
     errs: list[str] = []
     if not GENERATED_CHAPTERS_DIR.is_dir():
         return errs
     all_q: dict[str, tuple[str, dict[str, Any]]] = {}
     age_files = {f"{n:02d}_{AGE_KEYS[n - 1]}.json5": n for n in range(1, 17)}
 
-    for gen_ch in sorted(GENERATED_CHAPTERS_DIR.glob("*.json5")):
+    ch_files = sorted(list(GENERATED_CHAPTERS_DIR.glob("*.json5")) + list(GENERATED_CHAPTERS_DIR.glob("*.snbt")))
+    for gen_ch in ch_files:
         try:
             gdoc = parse_ftb_file(gen_ch)
         except Exception as exc:  # noqa: BLE001
-            errs.append(f"{gen_ch.name}: could not parse generated chapter JSON5 ({exc})")
+            errs.append(f"{gen_ch.name}: could not parse generated chapter ({exc})")
             continue
         qs = gdoc.get("quests", [])
         by_id = {q["id"]: q for q in qs if isinstance(q.get("id"), str)}
@@ -808,19 +918,33 @@ def check_generated_chapters() -> list[str]:
                 errs.append(f"{gen_ch.name}: duplicate quest id {qid} (also in {all_q[qid][0]})")
             else:
                 all_q[qid] = (gen_ch.name, q)
+            if gen_ch.name.startswith("cx_") and idx is not None:
+                icon_id, _, _ = _norm_item_field(q.get("icon"))
+                if isinstance(icon_id, str) and ":" in icon_id and not idx.item_known(icon_id):
+                    errs.append(f"{gen_ch.name}:{qid}: unknown codex icon '{icon_id}'")
+                for t in q.get("tasks", []):
+                    if t.get("type") == "item":
+                        iid, _, _ = _norm_item_field(t.get("item"))
+                        if isinstance(iid, str) and ":" in iid and not idx.item_known(iid):
+                            errs.append(f"{gen_ch.name}:{qid}: unknown codex task item '{iid}'")
+                for rw in q.get("rewards", []):
+                    if rw.get("type") == "item":
+                        iid, _, _ = _norm_item_field(rw.get("item"))
+                        if isinstance(iid, str) and ":" in iid and not idx.item_known(iid):
+                            errs.append(f"{gen_ch.name}:{qid}: unknown codex reward item '{iid}'")
 
-        # Pairwise node spacing / overlap check.
-        for i in range(len(qs)):
-            q1 = qs[i]
-            x1, y1 = float(q1.get("x", 0.0)), float(q1.get("y", 0.0))
-            for j in range(i + 1, len(qs)):
-                q2 = qs[j]
-                x2, y2 = float(q2.get("x", 0.0)), float(q2.get("y", 0.0))
-                d = ((x1 - x2) ** 2 + (y1 - y2) ** 2) ** 0.5
-                if d < 0.01:
-                    errs.append(f"{gen_ch.name}: overlapping quests {q1.get('id')} and {q2.get('id')} at ({x1}, {y1})")
-                elif d < 1.8:
-                    errs.append(f"{gen_ch.name}: crowded quests {q1.get('id')} and {q2.get('id')} (distance {d:.2f} < 1.8)")
+        # Pairwise node spacing / overlap check (using squared distance).
+        coords = [(q.get("id"), float(q.get("x", 0.0)), float(q.get("y", 0.0)), float(q.get("size", 1.0))) for q in qs]
+        for i in range(len(coords)):
+            id1, x1, y1, _ = coords[i]
+            for j in range(i + 1, len(coords)):
+                id2, x2, y2, _ = coords[j]
+                dx, dy = x1 - x2, y1 - y2
+                dsq = dx * dx + dy * dy
+                if dsq < 0.0001:
+                    errs.append(f"{gen_ch.name}: overlapping quests {id1} and {id2} at ({x1}, {y1})")
+                elif dsq < 3.24:
+                    errs.append(f"{gen_ch.name}: crowded quests {id1} and {id2} (distance {dsq ** 0.5:.2f} < 1.8)")
 
         # Visible dependency edge geometry checks (crossings, node pass-throughs, backward lines).
         default_hide = bool(gdoc.get("default_hide_dependency_lines", False))
@@ -837,13 +961,19 @@ def check_generated_chapters() -> list[str]:
         for a, b, pa, pb in edges:
             if pb[0] <= pa[0] + 1e-6:
                 errs.append(f"{gen_ch.name}: non-forward visible edge {a} {pa} -> {b} {pb}")
-            for q in qs:
-                qid = q.get("id")
+            minx = pa[0] if pa[0] < pb[0] else pb[0]
+            maxx = pb[0] if pa[0] < pb[0] else pa[0]
+            miny = pa[1] if pa[1] < pb[1] else pb[1]
+            maxy = pb[1] if pa[1] < pb[1] else pa[1]
+            for qid, qx, qy, qsz in coords:
                 if qid in (a, b):
                     continue
-                dist = _geom_point_seg_dist((float(q.get("x", 0.0)), float(q.get("y", 0.0))), pa, pb)
-                if dist < 0.70 * float(q.get("size", 1.0)):
-                    errs.append(f"{gen_ch.name}: visible edge {a}->{b} passes through node {qid} (dist {dist:.2f})")
+                lim = 0.70 * qsz
+                if qx < minx - lim or qx > maxx + lim or qy < miny - lim or qy > maxy + lim:
+                    continue
+                dsq = _geom_point_seg_dist_sq(qx, qy, pa[0], pa[1], pb[0], pb[1])
+                if dsq < lim * lim:
+                    errs.append(f"{gen_ch.name}: visible edge {a}->{b} passes through node {qid} (dist {dsq ** 0.5:.2f})")
         crossings: list[tuple[str, str]] = []
         for i in range(len(edges)):
             for j in range(i + 1, len(edges)):
@@ -874,35 +1004,20 @@ def check_generated_chapters() -> list[str]:
             )
 
     # Global dependency existence + cycle/deadlock check across all generated chapters.
+    gen_graph: dict[str, list[str]] = {}
     for qid, (fn, q) in all_q.items():
+        deps = [dep for dep in q.get("dependencies", []) if dep in all_q]
+        gen_graph[qid] = deps
         for dep in q.get("dependencies", []):
             if dep not in all_q:
                 errs.append(f"{fn}:{qid}: dependency {dep} does not exist in generated chapters")
-    state: dict[str, int] = {}
-    sys.setrecursionlimit(10000)
-
-    def dfs_gen(k: str, trail: list[str]) -> None:
-        st = state.get(k, 0)
-        if st == 1:
-            errs.append("generated quest cycle: " + " -> ".join(trail + [k]))
-            return
-        if st == 2:
-            return
-        state[k] = 1
-        for dep in all_q[k][1].get("dependencies", []):
-            if dep in all_q:
-                dfs_gen(dep, trail + [k])
-        state[k] = 2
-
-    for qid in sorted(all_q):
-        if state.get(qid, 0) == 0:
-            dfs_gen(qid, [])
+    errs.extend(_find_cycles_iterative(gen_graph, "generated quest cycle"))
     return errs
 
 
 def text_problems(s: str) -> list[str]:
     out = []
-    if TEXT_AMP.search(s.replace("\\&", "")):
+    if TEXT_AMP.search(s.replace("\\\\", "").replace("\\&", "")):
         out.append("bare '&' (FTB text parser: use 'and' or a colour code)")
     if "{" in s or "}" in s:
         out.append("'{' or '}' (FTB text parser substitution)")
@@ -985,7 +1100,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
             chk_text(t.get("title", ""), f"{fn}:table {tname}")
             for ri, r in enumerate(t["rewards"]):
                 chk_item(r.get("item"), f"{fn}:table {tname}[{ri}]", n, "reward")
-                if not isinstance(r.get("count", 1), int) or not 1 <= r.get("count", 1) <= 64:
+                if type(r.get("count", 1)) is not int or not 1 <= r.get("count", 1) <= 64:
                     errors.append(f"{fn}:table {tname}[{ri}]: count must be 1-64")
         quests = data.get("quests")
         if not isinstance(quests, list):
@@ -1045,7 +1160,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
             deps = q.get("depends_on")
             if not isinstance(deps, list) or any(not isinstance(d, str) for d in deps):
                 errors.append(f"{ctx}: 'depends_on' must be a list of strings")
-                q["depends_on"] = []
+                deps = []
             tasks = q.get("tasks")
             if not isinstance(tasks, list) or not tasks:
                 errors.append(f"{ctx}: needs at least one task")
@@ -1060,7 +1175,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                 chk_text(t.get("title_it"), tctx)
                 if tt == "item":
                     chk_item(t.get("item"), tctx, n, "task")
-                    if not isinstance(t.get("count", 1), int) or t.get("count", 1) < 1:
+                    if type(t.get("count", 1)) is not int or t.get("count", 1) < 1:
                         errors.append(f"{tctx}: count must be >= 1")
                 elif tt == "kill":
                     if t.get("entity") not in idx.entities:
@@ -1069,7 +1184,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                         pa = PLANNED_NAMESPACE_AGE.get(t["entity"].split(":")[0], 1)
                         if pa > n:
                             warnings.append(f"{tctx}: entity '{t['entity']}' mod is planned for Age {pa} > {n}")
-                    if not isinstance(t.get("count", 1), int) or t.get("count", 1) < 1:
+                    if type(t.get("count", 1)) is not int or t.get("count", 1) < 1:
                         errors.append(f"{tctx}: count must be >= 1")
                 elif tt == "dimension":
                     d = t.get("dimension")
@@ -1100,7 +1215,7 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                     else:
                         errors.append(f"{tctx}: observe must be 'block' or 'entity'")
                 elif tt == "xp":
-                    if not isinstance(t.get("levels"), int) or t["levels"] < 1:
+                    if type(t.get("levels")) is not int or t["levels"] < 1:
                         errors.append(f"{tctx}: xp task needs integer 'levels' >= 1")
             rewards = q.get("rewards")
             if not isinstance(rewards, list):
@@ -1113,10 +1228,10 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                     errors.append(f"{rctx}: unknown reward type {rt!r}")
                 elif rt == "item":
                     chk_item(r.get("item"), rctx, n, "reward")
-                    if not isinstance(r.get("count", 1), int) or not 1 <= r.get("count", 1) <= 64:
+                    if type(r.get("count", 1)) is not int or not 1 <= r.get("count", 1) <= 64:
                         errors.append(f"{rctx}: count must be 1-64")
                 elif rt in ("xp", "xp_levels"):
-                    if not isinstance(r.get("amount"), int) or r["amount"] < 1:
+                    if type(r.get("amount")) is not int or r["amount"] < 1:
                         errors.append(f"{rctx}: amount must be >= 1")
                 elif rt == "command":
                     if not isinstance(r.get("command"), str) or not r["command"].startswith("/"):
@@ -1191,9 +1306,14 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
             if len(qks) > 1:
                 errors.append(f"{fn}: duplicate task item '{it}' shared by {qks}")
 
-    # dependency graph checks
+    # dependency graph checks (do not rely on mutated q["depends_on"])
+    def _deps_of(q_obj: dict[str, Any]) -> list[str]:
+        ds = q_obj.get("depends_on")
+        return ds if isinstance(ds, list) and all(isinstance(d, str) for d in ds) else []
+
     for key, (n, q) in all_q.items():
-        for d in q.get("depends_on", []):
+        qdeps = _deps_of(q)
+        for d in qdeps:
             if d not in all_q:
                 errors.append(f"age_{n:02d}.json:{key}: depends on unknown quest {d!r}")
                 continue
@@ -1204,12 +1324,12 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
                 errors.append(f"age_{n:02d}.json:{key}: only the entry quest may depend on another age ({d})")
             if q.get("mandatory") is True and dq.get("mandatory") is False:
                 errors.append(f"age_{n:02d}.json:{key}: mandatory quest depends on optional quest {d}")
-        if not key.endswith("_start") and not q.get("depends_on"):
+        if not key.endswith("_start") and not qdeps:
             errors.append(f"age_{n:02d}.json:{key}: non-entry quest without dependencies (would always be visible)")
     # reachability from entry
     children: dict[str, list[str]] = {}
     for key, (_, q) in all_q.items():
-        for d in q.get("depends_on", []):
+        for d in _deps_of(q):
             children.setdefault(d, []).append(key)
     for n in chapters:
         sk = f"a{n:02d}_start"
@@ -1225,28 +1345,30 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
         for key, (an, _) in all_q.items():
             if an == n and key not in seen:
                 errors.append(f"age_{n:02d}.json:{key}: not reachable from {sk}")
-    # cycles + depth
+    # cycles + depth (iterative 3-color DFS)
+    graph = {k: [d for d in _deps_of(q) if d in all_q] for k, (_, q) in all_q.items()}
+    errors.extend(_find_cycles_iterative(graph, "dependency cycle"))
     state: dict[str, int] = {}
     depth: dict[str, int] = {}
-    sys.setrecursionlimit(10000)
-
-    def dfs(k: str, trail: list[str]) -> int:
-        st = state.get(k, 0)
-        if st == 1:
-            errors.append("dependency cycle: " + " -> ".join(trail + [k]))
-            return 0
-        if st == 2:
-            return depth[k]
-        state[k] = 1
-        best = 0
-        for d in all_q[k][1].get("depends_on", []):
-            if d in all_q:
-                best = max(best, dfs(d, trail + [k]) + 1)
-        state[k] = 2
-        depth[k] = best
-        return best
-
-    maxd = max((dfs(k, []) for k in sorted(all_q)), default=0)
+    for start in sorted(graph):
+        if state.get(start, 0) != 0:
+            continue
+        state[start] = 1
+        dfs_stack: list[tuple[str, int]] = [(start, 0)]
+        while dfs_stack:
+            node, di = dfs_stack[-1]
+            nds = graph[node]
+            if di < len(nds):
+                dfs_stack[-1] = (node, di + 1)
+                nxt = nds[di]
+                if state.get(nxt, 0) == 0:
+                    state[nxt] = 1
+                    dfs_stack.append((nxt, 0))
+            else:
+                depth[node] = max((depth.get(d, 0) + 1 for d in nds if state.get(d) == 2), default=0)
+                state[node] = 2
+                dfs_stack.pop()
+    maxd = max(depth.values(), default=0)
     stats["max_depth"] = maxd
     if maxd >= 1000:
         errors.append(f"longest dependency chain {maxd} >= 1000 (FTB Quests limit)")
@@ -1254,14 +1376,30 @@ def validate(chapters: dict[int, dict[str, Any]], idx: Index, resolver: AgeResol
     return errors, warnings, stats
 
 
-def check_codex_sources(resolver: AgeResolver, codex_dir: Path | None = None) -> list[str]:
-    """Validate quests/codex/codex_01..16.json for over-age items/icons and broken or later-Age dependencies."""
+def check_codex_sources(
+    resolver: AgeResolver,
+    codex_dir: Path | None = None,
+    idx: Index | None = None,
+) -> list[str]:
+    """Validate quests/codex/codex_01..16.json for over-age/unknown items, rewards, text hazards, deps, and cycles."""
     cdir = codex_dir if codex_dir is not None else (ROOT / "quests" / "codex")
     if not cdir.is_dir():
         return []
     errs: list[str] = []
     all_keys: dict[str, tuple[int, dict[str, Any]]] = {}
     main_starts = {f"a{n:02d}_start" for n in range(1, 17)}
+
+    def _chk_codex_item(item_id: Any, ctx: str, age: int, role: str) -> None:
+        if not isinstance(item_id, str) or ":" not in item_id:
+            return
+        if idx is not None and not idx.item_known(item_id):
+            errs.append(f"{ctx}: unknown {role} '{item_id}'")
+            return
+        if resolver.populated:
+            ra, src = resolver.resolve(item_id)
+            if src != "fallback" and ra > age:
+                errs.append(f"{ctx}: {role} '{item_id}' resolves to Age {ra} ({src}) > chapter Age {age}")
+
     for p in sorted(cdir.glob("codex_*.json")):
         try:
             doc = json.loads(p.read_text(encoding="utf-8"))
@@ -1269,18 +1407,12 @@ def check_codex_sources(resolver: AgeResolver, codex_dir: Path | None = None) ->
             errs.append(f"{p.name}: invalid JSON ({exc})")
             continue
         age = doc.get("age")
-        if not isinstance(age, int) or not 1 <= age <= 16:
+        if type(age) is not int or not 1 <= age <= 16:
             errs.append(f"{p.name}: invalid age {age!r}")
             continue
         for ch in doc.get("chapters", []):
-            if resolver.populated:
-                ch_icon = ch.get("icon")
-                if isinstance(ch_icon, str) and ":" in ch_icon:
-                    ra, src = resolver.resolve(ch_icon)
-                    if src != "fallback" and ra > age:
-                        errs.append(
-                            f"{p.name}:{ch.get('slug', '?')}: chapter icon '{ch_icon}' resolves to Age {ra} ({src}) > chapter Age {age}"
-                        )
+            ch_icon = ch.get("icon")
+            _chk_codex_item(ch_icon, f"{p.name}:{ch.get('slug', '?')}", age, "chapter icon")
             for q in ch.get("quests", []):
                 qk = q.get("key")
                 if not isinstance(qk, str):
@@ -1289,20 +1421,30 @@ def check_codex_sources(resolver: AgeResolver, codex_dir: Path | None = None) ->
                 if qk in all_keys:
                     errs.append(f"{p.name}: duplicate codex key {qk}")
                 all_keys[qk] = (age, q)
-                if resolver.populated:
-                    ic = q.get("icon")
-                    if isinstance(ic, str) and ":" in ic:
-                        ra, src = resolver.resolve(ic)
-                        if src != "fallback" and ra > age:
-                            errs.append(f"{p.name}:{qk}: icon '{ic}' resolves to Age {ra} ({src}) > chapter Age {age}")
-                    for t in q.get("tasks", []):
-                        if t.get("type") == "item" and isinstance(t.get("item"), str):
-                            ra, src = resolver.resolve(t["item"])
-                            if src != "fallback" and ra > age:
-                                errs.append(
-                                    f"{p.name}:{qk}: task item '{t['item']}' resolves to Age {ra} ({src}) > chapter Age {age}"
-                                )
+                qctx = f"{p.name}:{qk}"
+                _chk_codex_item(q.get("icon"), qctx, age, "icon")
+                for field in ("title", "title_it"):
+                    val = q.get(field)
+                    if isinstance(val, str):
+                        for prob in text_problems(val):
+                            errs.append(f"{qctx}:{field}: {prob}: {val[:60]!r}")
+                for field in ("description", "description_it"):
+                    vals = q.get(field)
+                    if isinstance(vals, list):
+                        for s in vals:
+                            if isinstance(s, str):
+                                for prob in text_problems(s):
+                                    errs.append(f"{qctx}:{field}: {prob}: {s[:60]!r}")
+                for t in q.get("tasks", []):
+                    if t.get("type") == "item":
+                        _chk_codex_item(t.get("item"), qctx, age, "task item")
+                for rw in q.get("rewards", []):
+                    if rw.get("type") == "item":
+                        _chk_codex_item(rw.get("item"), qctx, age, "reward item")
+    codex_graph: dict[str, list[str]] = {}
     for qk, (age, q) in all_keys.items():
+        qdeps = [d for d in q.get("depends_on", []) if d in all_keys]
+        codex_graph[qk] = qdeps
         for dep in q.get("depends_on", []):
             if dep in main_starts:
                 if int(dep[1:3]) != age:
@@ -1311,6 +1453,7 @@ def check_codex_sources(resolver: AgeResolver, codex_dir: Path | None = None) ->
                 errs.append(f"codex:{qk}: depends on unknown codex key {dep!r}")
             elif all_keys[dep][0] > age:
                 errs.append(f"codex:{qk} (Age {age}): depends on later-Age codex quest {dep} (Age {all_keys[dep][0]})")
+    errs.extend(_find_cycles_iterative(codex_graph, "codex dependency cycle"))
     return errs
 
 
@@ -1321,11 +1464,15 @@ def validate_lang_files() -> list[str]:
     if not lang_root.is_dir():
         return errs
     by_locale: dict[str, set[str]] = {}
-    for p in sorted(lang_root.rglob("*.json5")):
+    lang_files = sorted(list(lang_root.rglob("*.json5")) + list(lang_root.rglob("*.snbt")))
+    for p in lang_files:
         try:
             data = parse_ftb_file(p)
         except Exception as exc:  # noqa: BLE001
             errs.append(f"{p.relative_to(ROOT)}: invalid JSON/JSON5 ({exc})")
+            continue
+        if not isinstance(data, dict):
+            errs.append(f"{p.relative_to(ROOT)}: expected object root in lang file")
             continue
         rel = p.relative_to(ROOT).as_posix()
         loc = p.parent.name
@@ -1337,7 +1484,7 @@ def validate_lang_files() -> list[str]:
                     continue
                 for prob in text_problems(s):
                     errs.append(f"{rel}:{k}: {prob}: {s[:60]!r}")
-                if re.search(r"(?<!\\)&\s", s):
+                if re.search(r"&\s", s.replace("\\\\", "").replace("\\&", "")):
                     errs.append(f"{rel}:{k}: unescaped whitespace after '&': {s[:60]!r}")
     if "en_us" in by_locale and "it_it" in by_locale:
         en_only = sorted(by_locale["en_us"] - by_locale["it_it"])
@@ -1371,9 +1518,9 @@ def main(argv: list[str] | None = None) -> int:
     resolver = AgeResolver(ages_json=a.ages_json, item_ages=a.item_ages)
     e2, warnings, stats = validate(chapters, idx, resolver, a.allow_missing_ages)
     errors += e2
-    errors += check_generated_chapters()
+    errors += check_generated_chapters(idx=idx, resolver=resolver)
     errors += check_content_parity(chapters)
-    errors += check_codex_sources(resolver)
+    errors += check_codex_sources(resolver, idx=idx)
     errors += validate_lang_files()
     print(f"Index: {len(idx.items)} native and source-registered items (custom manifest {len(idx.kubejs_manifest)}), "
           f"{len(idx.entities)} entities, {len(idx.dimensions)} dimensions, {len(idx.structures)} structures, "

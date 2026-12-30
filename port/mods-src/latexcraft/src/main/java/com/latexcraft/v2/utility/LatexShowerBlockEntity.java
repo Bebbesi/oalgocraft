@@ -39,9 +39,22 @@ public class LatexShowerBlockEntity extends BlockEntity {
 
     private static final String KEY_TOGGLED_ON = "ToggledOn";
     private static final String KEY_ACTIVE_TICKS = "ActiveTicks";
+    /** Batch drain interval in ticks (matches {@link ShowerBowlLogic#SHOWER_EFFECT_REFRESH_TICKS}). */
+    private static final int SHOWER_DRAIN_BATCH_TICKS = ShowerBowlLogic.SHOWER_EFFECT_REFRESH_TICKS;
+    /** Millibuckets drained per batch (4 mB/tick * 10 ticks = 40 mB every 10 ticks). */
+    private static final int SHOWER_DRAIN_BATCH_MB =
+            ShowerBowlLogic.SHOWER_DRAIN_MB_PER_TICK * SHOWER_DRAIN_BATCH_TICKS;
+    /** Cooldown in ticks between full 24-offset supply re-scans when no tank/vat is found. */
+    private static final long SUPPLY_RESCAN_INTERVAL_TICKS = 20L;
 
     private boolean toggledOn = false;
     private long activeTicks = 0L;
+
+    // Transient server-side runtime caches (avoid 24-offset BE scans and per-tick tank drain spam)
+    private @Nullable BlockPos cachedSupplyPos = null;
+    private long nextSupplyScanGameTime = Long.MIN_VALUE;
+    private ShowerBowlLogic.ShowerLiquidType cachedLiquid = ShowerBowlLogic.ShowerLiquidType.EMPTY;
+    private @Nullable AABB cachedSprayZone = null;
 
     public LatexShowerBlockEntity(BlockPos pos, BlockState state) {
         super(ModUtilityV2.LATEX_SHOWER_BE.get(), pos, state);
@@ -55,7 +68,9 @@ public class LatexShowerBlockEntity extends BlockEntity {
         toggledOn = !toggledOn;
         if (!toggledOn) {
             activeTicks = 0L;
+            cachedLiquid = ShowerBowlLogic.ShowerLiquidType.EMPTY;
         }
+        nextSupplyScanGameTime = Long.MIN_VALUE;
         setChanged();
         return toggledOn;
     }
@@ -69,13 +84,15 @@ public class LatexShowerBlockEntity extends BlockEntity {
         if (level.isClientSide()) {
             return;
         }
+        nextSupplyScanGameTime = Long.MIN_VALUE;
         boolean enabled = ShowerBowlLogic.isShowerEnabled(toggledOn, level.hasNeighborSignal(pos));
         if (!enabled) {
             activeTicks = 0L;
+            cachedLiquid = ShowerBowlLogic.ShowerLiquidType.EMPTY;
             updateBlockState(level, pos, state, false, LatexShowerBlock.ShowerLiquid.EMPTY);
             return;
         }
-        ShowerBowlLogic.ShowerLiquidType available = peekSupplyLiquid(level, pos);
+        ShowerBowlLogic.ShowerLiquidType available = peekSupplyLiquid(level, pos, this);
         boolean spraying = ShowerBowlLogic.isActivelySpraying(true, available);
         updateBlockState(level, pos, state, spraying, LatexShowerBlock.ShowerLiquid.fromLogic(available));
     }
@@ -101,20 +118,25 @@ public class LatexShowerBlockEntity extends BlockEntity {
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, LatexShowerBlockEntity shower) {
-        boolean redstone = level.hasNeighborSignal(pos);
-        boolean enabled = ShowerBowlLogic.isShowerEnabled(shower.toggledOn, redstone);
+        boolean enabled = shower.toggledOn || level.hasNeighborSignal(pos);
         if (!enabled) {
-            if (shower.activeTicks != 0L || state.getValue(LatexShowerBlock.ACTIVE)) {
+            if (shower.activeTicks != 0L || shower.cachedLiquid.hasLiquid() || state.getValue(LatexShowerBlock.ACTIVE)) {
                 shower.activeTicks = 0L;
+                shower.cachedLiquid = ShowerBowlLogic.ShowerLiquidType.EMPTY;
                 shower.setChanged();
                 updateBlockState(level, pos, state, false, LatexShowerBlock.ShowerLiquid.EMPTY);
             }
             return;
         }
 
-        ShowerBowlLogic.ShowerLiquidType drainedLiquid = drainFromNearbySupply(
-                level, pos, ShowerBowlLogic.SHOWER_DRAIN_MB_PER_TICK);
-        if (!drainedLiquid.hasLiquid()) {
+        long tick = shower.activeTicks;
+        ShowerBowlLogic.ShowerLiquidType activeLiquid = shower.cachedLiquid;
+        if (!activeLiquid.hasLiquid() || (tick % SHOWER_DRAIN_BATCH_TICKS) == 0L) {
+            activeLiquid = drainFromCachedOrNearbySupply(level, pos, shower, SHOWER_DRAIN_BATCH_MB);
+            shower.cachedLiquid = activeLiquid;
+        }
+
+        if (!activeLiquid.hasLiquid()) {
             if (shower.activeTicks != 0L || state.getValue(LatexShowerBlock.ACTIVE)
                     || state.getValue(LatexShowerBlock.LIQUID) != LatexShowerBlock.ShowerLiquid.EMPTY) {
                 shower.activeTicks = 0L;
@@ -124,10 +146,9 @@ public class LatexShowerBlockEntity extends BlockEntity {
             return;
         }
 
-        LatexShowerBlock.ShowerLiquid stateLiquid = LatexShowerBlock.ShowerLiquid.fromLogic(drainedLiquid);
+        LatexShowerBlock.ShowerLiquid stateLiquid = LatexShowerBlock.ShowerLiquid.fromLogic(activeLiquid);
         updateBlockState(level, pos, state, true, stateLiquid);
 
-        long tick = shower.activeTicks;
         if (ShowerBowlLogic.shouldPlaySpraySound(tick)) {
             level.playSound(
                     null,
@@ -142,7 +163,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
         boolean refreshEffects = ShowerBowlLogic.shouldRefreshEffects(tick);
         boolean healPulse = ShowerBowlLogic.shouldPulseHeal(tick);
         if (refreshEffects || healPulse) {
-            applySprayToEntitiesUnderneath(level, pos, drainedLiquid, refreshEffects, healPulse);
+            applySprayToEntitiesUnderneath(level, pos, shower, activeLiquid, refreshEffects, healPulse);
         }
 
         shower.activeTicks = tick + 1L;
@@ -151,18 +172,23 @@ public class LatexShowerBlockEntity extends BlockEntity {
     private static void applySprayToEntitiesUnderneath(
             Level level,
             BlockPos pos,
+            LatexShowerBlockEntity shower,
             ShowerBowlLogic.ShowerLiquidType liquid,
             boolean refreshEffects,
             boolean healPulse
     ) {
-        AABB sprayZone = new AABB(
-                pos.getX() + 0.05,
-                pos.getY() - ShowerBowlLogic.SHOWER_SPRAY_DEPTH_BLOCKS,
-                pos.getZ() + 0.05,
-                pos.getX() + 0.95,
-                pos.getY() + 1.0,
-                pos.getZ() + 0.95
-        );
+        AABB sprayZone = shower.cachedSprayZone;
+        if (sprayZone == null) {
+            sprayZone = new AABB(
+                    pos.getX() + 0.05,
+                    pos.getY() - ShowerBowlLogic.SHOWER_SPRAY_DEPTH_BLOCKS,
+                    pos.getZ() + 0.05,
+                    pos.getX() + 0.95,
+                    pos.getY() + 1.0,
+                    pos.getZ() + 0.95
+            );
+            shower.cachedSprayZone = sprayZone;
+        }
         List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class, sprayZone, LivingEntity::isAlive);
         if (targets.isEmpty()) {
@@ -199,39 +225,91 @@ public class LatexShowerBlockEntity extends BlockEntity {
         }
     }
 
-    /** Peeks at the nearest connected tank or v1 vat without draining. */
-    private static ShowerBowlLogic.ShowerLiquidType peekSupplyLiquid(Level level, BlockPos origin) {
-        for (ShowerBowlLogic.IntOffset off : ShowerBowlLogic.defaultTankSearchOffsets()) {
-            BlockPos check = origin.offset(off.dx(), off.dy(), off.dz());
-            BlockEntity be = level.getBlockEntity(check);
-            if (be instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
-                return ShowerBowlLogic.ShowerLiquidType.fromTankLiquid(tank.getLiquidType());
+    /** Peeks at the cached or nearest connected tank/vat without draining. */
+    private static ShowerBowlLogic.ShowerLiquidType peekSupplyLiquid(
+            Level level, BlockPos origin, LatexShowerBlockEntity shower) {
+        BlockPos cached = shower.cachedSupplyPos;
+        if (cached != null) {
+            ShowerBowlLogic.ShowerLiquidType fromCached = peekSupplyAt(level, cached);
+            if (fromCached.hasLiquid()) {
+                return fromCached;
             }
-            if (be instanceof LatexVatBlockEntity vat && !vat.isEmpty()) {
-                return classifyVatFluid(vat.getFluidStack());
+            shower.cachedSupplyPos = null;
+        }
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        for (ShowerBowlLogic.IntOffset off : ShowerBowlLogic.defaultTankSearchOffsets()) {
+            cursor.set(origin.getX() + off.dx(), origin.getY() + off.dy(), origin.getZ() + off.dz());
+            ShowerBowlLogic.ShowerLiquidType found = peekSupplyAt(level, cursor);
+            if (found.hasLiquid()) {
+                shower.cachedSupplyPos = cursor.immutable();
+                return found;
             }
         }
         return ShowerBowlLogic.ShowerLiquidType.EMPTY;
     }
 
-    /** Drains up to {@code amountMb} from the nearest non-empty v2 tank or v1 vat in pipe range. */
-    private static ShowerBowlLogic.ShowerLiquidType drainFromNearbySupply(
-            Level level, BlockPos origin, int amountMb) {
+    private static ShowerBowlLogic.ShowerLiquidType peekSupplyAt(Level level, BlockPos check) {
+        BlockEntity be = level.getBlockEntity(check);
+        if (be instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
+            return ShowerBowlLogic.ShowerLiquidType.fromTankLiquid(tank.getLiquidType());
+        }
+        if (be instanceof LatexVatBlockEntity vat && !vat.isEmpty()) {
+            return classifyVatFluid(vat.getFluidStack());
+        }
+        return ShowerBowlLogic.ShowerLiquidType.EMPTY;
+    }
+
+    /**
+     * Drains up to {@code amountMb} from the cached supply tank/vat, falling back to a 24-offset
+     * scan only on cache miss (throttled to once every {@value #SUPPLY_RESCAN_INTERVAL_TICKS} ticks
+     * when disconnected or dry).
+     */
+    private static ShowerBowlLogic.ShowerLiquidType drainFromCachedOrNearbySupply(
+            Level level, BlockPos origin, LatexShowerBlockEntity shower, int amountMb) {
+        BlockPos cached = shower.cachedSupplyPos;
+        if (cached != null) {
+            ShowerBowlLogic.ShowerLiquidType fromCached = tryDrainSupplyAt(level, cached, amountMb);
+            if (fromCached.hasLiquid()) {
+                return fromCached;
+            }
+            shower.cachedSupplyPos = null;
+        }
+
+        long gameTime = level.getGameTime();
+        if (shower.nextSupplyScanGameTime != Long.MIN_VALUE && gameTime < shower.nextSupplyScanGameTime) {
+            return ShowerBowlLogic.ShowerLiquidType.EMPTY;
+        }
+
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (ShowerBowlLogic.IntOffset off : ShowerBowlLogic.defaultTankSearchOffsets()) {
-            BlockPos check = origin.offset(off.dx(), off.dy(), off.dz());
-            BlockEntity be = level.getBlockEntity(check);
-            if (be instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
+            cursor.set(origin.getX() + off.dx(), origin.getY() + off.dy(), origin.getZ() + off.dz());
+            ShowerBowlLogic.ShowerLiquidType drained = tryDrainSupplyAt(level, cursor, amountMb);
+            if (drained.hasLiquid()) {
+                shower.cachedSupplyPos = cursor.immutable();
+                shower.nextSupplyScanGameTime = Long.MIN_VALUE;
+                return drained;
+            }
+        }
+        shower.nextSupplyScanGameTime = gameTime + SUPPLY_RESCAN_INTERVAL_TICKS;
+        return ShowerBowlLogic.ShowerLiquidType.EMPTY;
+    }
+
+    private static ShowerBowlLogic.ShowerLiquidType tryDrainSupplyAt(Level level, BlockPos check, int amountMb) {
+        BlockEntity be = level.getBlockEntity(check);
+        if (be instanceof LatexTankBlockEntity tank) {
+            LatexTankBlockEntity ctrl = tank.getController();
+            if (!ctrl.isEmptyDirect()) {
                 ShowerBowlLogic.ShowerLiquidType type =
-                        ShowerBowlLogic.ShowerLiquidType.fromTankLiquid(tank.getLiquidType());
-                int drained = tank.drainLiquid(amountMb);
+                        ShowerBowlLogic.ShowerLiquidType.fromTankLiquid(ctrl.getDirectLiquidType());
+                int drained = ctrl.drainLiquid(amountMb);
                 if (drained > 0 && type.hasLiquid()) {
                     return type;
                 }
-            } else if (be instanceof LatexVatBlockEntity vat && !vat.isEmpty()) {
-                FluidStack drained = vat.extractFluid(amountMb, false);
-                if (!drained.isEmpty() && drained.getAmount() > 0) {
-                    return classifyVatFluid(drained);
-                }
+            }
+        } else if (be instanceof LatexVatBlockEntity vat && !vat.isEmpty()) {
+            FluidStack drained = vat.extractFluid(amountMb, false);
+            if (!drained.isEmpty() && drained.getAmount() > 0) {
+                return classifyVatFluid(drained);
             }
         }
         return ShowerBowlLogic.ShowerLiquidType.EMPTY;

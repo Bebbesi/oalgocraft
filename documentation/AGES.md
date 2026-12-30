@@ -92,8 +92,8 @@ Voltaic alloy carries electricity into Powah grids, EnderIO smelters, Oritech li
 
 - Quests: 44 (22 mandatory, 22 optional)
 - Boss: `undergarden:forgotten_guardian`
-- Dimensions unlocked: `oalgocraft:age09`
-- Mods whose items unlock here: buildinggadgets2, camw, chemica, chunkloaders, create_ae2recipes, create_better_motors, create_new_age, create_new_age_accumulators, createaddition, createendertransmission, createoritechcompat, createphotomovement, createsolar, createterminal, curios_for_ammo_box, easy_mob_farm, electroenergetics, enderio, hostilenetworks, immersivetechnology, industrial_motor_meter, lrtactical, modularrouters, more_immersive_wires, oritech, pantographsandwires, powah, powergrid, refinedstorage, tacz_tactical_breaching, taczaddon, tacztweaks
+- Dimensions unlocked: `latexcraft:latex_dimension`, `oalgocraft:age09`
+- Mods whose items unlock here: buildinggadgets2, camw, chemica, chunkloaders, create_ae2recipes, create_better_motors, create_new_age, create_new_age_accumulators, createaddition, createendertransmission, createoritechcompat, createphotomovement, createsolar, createterminal, curios_for_ammo_box, easy_mob_farm, electroenergetics, enderio, hostilenetworks, immersivetechnology, industrial_motor_meter, latexcraft, lrtactical, modularrouters, more_immersive_wires, oritech, pantographsandwires, powah, powergrid, refinedstorage, tacz_tactical_breaching, taczaddon, tacztweaks
 - Structures that open here: —
 
 ## 10. Atomic Age

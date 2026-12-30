@@ -31,6 +31,9 @@ public sealed class DrakeWatchdogService
     private readonly HashSet<int> _sentWarnings = new();
     private readonly object _rebootLock = new();
     private CancellationTokenSource? _rebootCts;
+    private bool _pendingEvaluateRun;
+    private bool _pendingEvaluateCancelled;
+    private bool _ctsOwnedByExecute;
 
     private DateTimeOffset? _nextScheduledRebootUtc;
     private DateTimeOffset _lastCheckUtc;
@@ -151,7 +154,20 @@ public sealed class DrakeWatchdogService
         var remaining = _nextScheduledRebootUtc!.Value - now;
         if (remaining <= TimeSpan.Zero)
         {
-            _rebootInProgress = true;
+            CancellationTokenSource pendingCts;
+            lock (_rebootLock)
+            {
+                if (_rebootInProgress)
+                {
+                    return new DrakeWatchdogStatus("REBOOTING", true, true, true, uptime, _lastCheckUtc, TimeSpan.Zero, _lastDetail);
+                }
+                _rebootInProgress = true;
+                _pendingEvaluateRun = true;
+                _pendingEvaluateCancelled = false;
+                _ctsOwnedByExecute = false;
+                pendingCts = new CancellationTokenSource();
+                _rebootCts = pendingCts;
+            }
             _lastDetail = "Timer Watchdog Drake scaduto — salvataggio mondo, stop server e riavvio Windows…";
             if (settings.WatchdogDrakeRconWarnings)
             {
@@ -162,11 +178,21 @@ public sealed class DrakeWatchdogService
             try
             {
                 var task = triggerGracefulStopAndReboot();
-                _ = ObserveRebootTriggerAsync(task);
+                _ = ObserveRebootTriggerAsync(task, pendingCts);
             }
             catch (Exception ex)
             {
-                _rebootInProgress = false;
+                lock (_rebootLock)
+                {
+                    if (ReferenceEquals(_rebootCts, pendingCts))
+                    {
+                        _rebootCts = null;
+                        _rebootInProgress = false;
+                        _pendingEvaluateRun = false;
+                        _ctsOwnedByExecute = false;
+                    }
+                }
+                pendingCts.Dispose();
                 _lastDetail = $"Errore avvio riavvio: {ex.Message}";
             }
             return new DrakeWatchdogStatus(
@@ -207,7 +233,7 @@ public sealed class DrakeWatchdogService
             _lastDetail);
     }
 
-    private async Task ObserveRebootTriggerAsync(Task rebootTask)
+    private async Task ObserveRebootTriggerAsync(Task rebootTask, CancellationTokenSource pendingCts)
     {
         try
         {
@@ -215,16 +241,29 @@ public sealed class DrakeWatchdogService
         }
         catch (Exception ex)
         {
-            _rebootInProgress = false;
+            CancellationTokenSource? toDispose = null;
+            lock (_rebootLock)
+            {
+                if (ReferenceEquals(_rebootCts, pendingCts))
+                {
+                    _rebootCts = null;
+                    _rebootInProgress = false;
+                    _pendingEvaluateRun = false;
+                    if (!_ctsOwnedByExecute) toDispose = pendingCts;
+                    _ctsOwnedByExecute = false;
+                }
+            }
+            toDispose?.Dispose();
             _lastDetail = $"Errore riavvio: {ex.Message}";
         }
     }
 
     /// <summary>
     /// Executes the full safe shutdown-and-reboot pipeline:
-    /// 1. If server is running: send save-all -&gt; wait flush -&gt; send stop -&gt; wait for Java process exit (with timeout).
-    /// 2. Ensure HKCU Run Windows autostart is registered with --autostart-server.
-    /// 3. Schedule Windows reboot via ISystemPowerController (unless cancelled).
+    /// 1. If server is running: send save-all -&gt; wait flush (or save completion signal) -&gt; send stop -&gt; wait for Java process exit (with timeout).
+    /// 2. If <paramref name="abortRebootOnStopTimeout"/> is true and the server is still running after timeout, aborts OS reboot to protect world integrity.
+    /// 3. Ensure HKCU Run Windows autostart is registered with --autostart-server.
+    /// 4. Schedule Windows reboot via ISystemPowerController (unless cancelled).
     /// </summary>
     public async Task<bool> ExecuteGracefulStopAndRebootAsync(
         Func<bool> isServerRunning,
@@ -234,20 +273,42 @@ public sealed class DrakeWatchdogService
         int flushDelayMs = 3000,
         int stopTimeoutMs = 45000,
         int pollIntervalMs = 250,
-        int rebootDelaySeconds = DefaultRebootDelaySeconds)
+        int rebootDelaySeconds = DefaultRebootDelaySeconds,
+        bool abortRebootOnStopTimeout = false,
+        Func<bool>? hasSaveCompleted = null)
     {
-        var runCts = new CancellationTokenSource();
-        CancellationTokenSource? previousCts;
+        CancellationTokenSource runCts;
         lock (_rebootLock)
         {
-            previousCts = _rebootCts;
-            _rebootCts = runCts;
+            if (_pendingEvaluateCancelled)
+            {
+                _pendingEvaluateRun = false;
+                _pendingEvaluateCancelled = false;
+                _rebootInProgress = false;
+                log?.Invoke("[Watchdog Drake] Riavvio annullato prima dell'avvio della procedura di stop.");
+                return false;
+            }
+            _pendingEvaluateRun = false;
+            // Reuse a pending CTS created by Evaluate() if not yet cancelled.
+            if (_rebootCts is { } existing)
+            {
+                if (existing.IsCancellationRequested)
+                {
+                    _rebootCts = null;
+                    _rebootInProgress = false;
+                    existing.Dispose();
+                    log?.Invoke("[Watchdog Drake] Riavvio annullato prima dell'avvio della procedura di stop.");
+                    return false;
+                }
+                runCts = existing;
+            }
+            else
+            {
+                runCts = new CancellationTokenSource();
+                _rebootCts = runCts;
+            }
+            _ctsOwnedByExecute = true;
             _rebootInProgress = true;
-        }
-        if (previousCts is not null)
-        {
-            try { previousCts.Cancel(); } catch { }
-            previousCts.Dispose();
         }
         var ct = runCts.Token;
 
@@ -259,7 +320,23 @@ public sealed class DrakeWatchdogService
                 log?.Invoke("[Watchdog Drake] Invio comando save-all per salvare tutti i dati del mondo…");
                 await sendServerCommandAsync("save-all");
                 if (flushDelayMs > 0)
-                    await Task.Delay(flushDelayMs, ct);
+                {
+                    if (hasSaveCompleted is null)
+                    {
+                        await Task.Delay(flushDelayMs, ct);
+                    }
+                    else
+                    {
+                        var waitedFlush = 0;
+                        while (!hasSaveCompleted() && waitedFlush < flushDelayMs)
+                        {
+                            ct.ThrowIfCancellationRequested();
+                            var step = Math.Min(pollIntervalMs, Math.Max(1, flushDelayMs - waitedFlush));
+                            await Task.Delay(step, ct);
+                            waitedFlush += step;
+                        }
+                    }
+                }
 
                 ct.ThrowIfCancellationRequested();
 
@@ -275,9 +352,25 @@ public sealed class DrakeWatchdogService
                     waitedMs += step;
                 }
 
-                log?.Invoke(isServerRunning()
-                    ? $"[Watchdog Drake] Timeout attesa arresto server ({stopTimeoutMs / 1000}s) raggiunto — procedo con il riavvio di sicurezza."
-                    : "[Watchdog Drake] OalgoCraft Server arrestato e salvato correttamente.");
+                if (isServerRunning())
+                {
+                    if (abortRebootOnStopTimeout)
+                    {
+                        log?.Invoke($"[Watchdog Drake] ERRORE: server ancora attivo dopo {stopTimeoutMs / 1000}s — riavvio Windows ANNULLATO per evitare corruzione del mondo.");
+                        lock (_rebootLock)
+                        {
+                            if (ReferenceEquals(_rebootCts, runCts))
+                                _rebootInProgress = false;
+                        }
+                        _lastDetail = $"Riavvio annullato: server ancora attivo dopo {stopTimeoutMs / 1000}s.";
+                        return false;
+                    }
+                    log?.Invoke($"[Watchdog Drake] Timeout attesa arresto server ({stopTimeoutMs / 1000}s) raggiunto — procedo con il riavvio di sicurezza.");
+                }
+                else
+                {
+                    log?.Invoke("[Watchdog Drake] OalgoCraft Server arrestato e salvato correttamente.");
+                }
             }
 
             ct.ThrowIfCancellationRequested();
@@ -313,7 +406,10 @@ public sealed class DrakeWatchdogService
             lock (_rebootLock)
             {
                 if (ReferenceEquals(_rebootCts, runCts))
+                {
                     _rebootCts = null;
+                    _ctsOwnedByExecute = false;
+                }
             }
             runCts.Dispose();
         }
@@ -322,15 +418,24 @@ public sealed class DrakeWatchdogService
     public void CancelPendingReboot(AppSettings settings, Action<string>? log = null)
     {
         CancellationTokenSource? activeCts;
+        bool disposeHere;
         lock (_rebootLock)
         {
             activeCts = _rebootCts;
+            disposeHere = activeCts is not null && !_ctsOwnedByExecute;
             _rebootCts = null;
+            _ctsOwnedByExecute = false;
             _rebootInProgress = false;
+            if (_pendingEvaluateRun)
+                _pendingEvaluateCancelled = true;
         }
         if (activeCts is not null)
         {
             try { activeCts.Cancel(); } catch { }
+            if (disposeHere)
+            {
+                try { activeCts.Dispose(); } catch { }
+            }
         }
         try { _power.CancelWindowsReboot(); }
         catch { }

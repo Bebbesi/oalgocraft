@@ -93,6 +93,11 @@ public final class LatexClientSetup {
         // 9. Client ambient FX (Mirror-Wet glossy glint sparkles & stiletto heel sparks)
         LatexClientFxEvents.register();
 
+        // 10. The Latex Codex client-only double-page guidebook opener bridge
+        com.latexcraft.book.LatexCodexOpener.registerClientHandler(
+                com.latexcraft.book.client.LatexCodexClient::openScreen
+        );
+
         LatexCraft.LOGGER.info("LatexCraft client rendering & FX initialized");
     }
 

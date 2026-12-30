@@ -1,5 +1,6 @@
 package com.oalgocraft.client.mixin;
 
+import com.oalgocraft.client.nametag.NameTagTweakConfig;
 import com.oalgocraft.client.nametag.NameTagTweakScreen;
 import com.oalgocraft.client.nametag.VrcIconHelper;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
@@ -24,6 +25,7 @@ public abstract class OptionsScreenNameTagButtonMixin extends Screen {
 
     @Inject(method = "init()V", at = @At("TAIL"))
     private void oalgo$addVrcHudButton(CallbackInfo ci) {
+        NameTagTweakConfig.triggerReloadCheck();
         this.oalgo$vrcHudButton = new Button.Plain(
             0, 0, 20, 20, Component.empty(),
             btn -> this.minecraft.gui.setScreen(new NameTagTweakScreen(this)),

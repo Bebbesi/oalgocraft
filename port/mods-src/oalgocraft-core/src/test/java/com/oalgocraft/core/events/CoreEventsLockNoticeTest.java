@@ -220,6 +220,17 @@ final class CoreEventsLockNoticeTest {
     }
 
     @Test
+    void attunementLookupUsesZeroPaddedItemIdsForSingleDigitAges() {
+        assertEquals(6, CoreEvents.ATTUNEMENT_BY_ITEM_ID.size());
+        for (String id : List.of("07", "09", "13", "14", "15", "16")) {
+            assertTrue(
+                    CoreEvents.ATTUNEMENT_BY_ITEM_ID.containsKey(
+                            net.minecraft.resources.Identifier.fromNamespaceAndPath("oalgocraft", "attunement_age" + id)),
+                    "Missing attunement_age" + id);
+        }
+    }
+
+    @Test
     void structureNoticeCooldownWorksAtTimestampZeroAndClearsProperly() {
         StructureGateEvents.clearAllNoticeState();
         try {

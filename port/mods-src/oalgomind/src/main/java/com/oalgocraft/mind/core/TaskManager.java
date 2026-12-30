@@ -124,7 +124,7 @@ public final class TaskManager {
      * {@code try/catch (Throwable)} so a misbehaving task cannot crash the tick loop or starve others.
      */
     public void tick(Minecraft mc) {
-        if (!ticking.compareAndSet(false, true)) {
+        if (active.isEmpty() || !ticking.compareAndSet(false, true)) {
             return;
         }
         try {

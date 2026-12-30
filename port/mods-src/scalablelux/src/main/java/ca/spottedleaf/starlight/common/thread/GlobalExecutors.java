@@ -11,10 +11,6 @@ public class GlobalExecutors {
     private static final Logger LOGGER = LogManager.getLogger("ScalableLux");
 
     private static final AtomicInteger prioritizedSchedulerCounter = new AtomicInteger(0);
-    public static final ExecutorManager prioritizedScheduler = new ExecutorManager(Config.PARALLELISM, thread -> {
-        thread.setDaemon(true);
-        thread.setName("scalablelux-%d".formatted(prioritizedSchedulerCounter.getAndIncrement()));
-    });
     private static final boolean FORCE_ENABLED = Boolean.getBoolean("scalablelux.force_enabled");
     public static final boolean ENABLED = SchedulingUtil.isExternallyManaged() || FORCE_ENABLED || Config.PARALLELISM > 1;
 
@@ -28,6 +24,24 @@ public class GlobalExecutors {
         } else {
             LOGGER.info("[ScalableLux] Lighting scaling is disabled (due to low parallelism in the settings)");
         }
+    }
+
+    private static final class SchedulerHolder {
+        private static final ExecutorManager INSTANCE = new ExecutorManager(
+                Math.max(1, Config.PARALLELISM),
+                thread -> {
+                    thread.setDaemon(true);
+                    thread.setName("scalablelux-%d".formatted(prioritizedSchedulerCounter.getAndIncrement()));
+                },
+                4
+        );
+    }
+
+    /**
+     * Lazily creates the worker pool on first use so zero daemon threads are spawned when ENABLED is false.
+     */
+    public static ExecutorManager getPrioritizedScheduler() {
+        return SchedulerHolder.INSTANCE;
     }
 
 }

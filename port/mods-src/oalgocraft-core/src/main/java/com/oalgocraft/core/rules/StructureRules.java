@@ -135,9 +135,19 @@ public final class StructureRules {
                     ? structureTags
                     : (structureTagsSupplier != null ? structureTagsSupplier.get() : null);
             if (resolvedTags != null && !resolvedTags.isEmpty()) {
-                Set<String> set = resolvedTags instanceof Set<String> s ? s : new HashSet<>(resolvedTags);
-                for (TagRule t : tags) {
-                    if (set.contains(t.tag())) return new AgeRules.Resolution(t.age(), AgeRules.Source.TAG, t.tag());
+                if (resolvedTags instanceof Set<String> set) {
+                    for (TagRule t : tags) {
+                        if (set.contains(t.tag())) return new AgeRules.Resolution(t.age(), AgeRules.Source.TAG, t.tag());
+                    }
+                } else if (tags.size() == 1 || resolvedTags.size() <= 4) {
+                    for (TagRule t : tags) {
+                        if (resolvedTags.contains(t.tag())) return new AgeRules.Resolution(t.age(), AgeRules.Source.TAG, t.tag());
+                    }
+                } else {
+                    Set<String> set = new HashSet<>(resolvedTags);
+                    for (TagRule t : tags) {
+                        if (set.contains(t.tag())) return new AgeRules.Resolution(t.age(), AgeRules.Source.TAG, t.tag());
+                    }
                 }
             }
         }

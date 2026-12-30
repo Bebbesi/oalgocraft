@@ -366,10 +366,16 @@ public class LatexCultistEntity extends Monster {
         return Mth.lerp(partialTick, this.prevArmRaiseAnim, this.armRaiseAnim);
     }
 
+    private static volatile Item cachedGooBallItem;
+
     /** Fires a fast glossy mini goo bolt toward {@code target}. */
     private void launchMiniGooBolt(ServerLevel serverLevel, LivingEntity target) {
-        Item gooBallItem = BuiltInRegistries.ITEM.getOptional(ModIds.id(ModIds.LATEX_GOO_BALL))
-                .orElse(Items.SLIME_BALL);
+        Item gooBallItem = cachedGooBallItem;
+        if (gooBallItem == null) {
+            gooBallItem = BuiltInRegistries.ITEM.getOptional(ModIds.id(ModIds.LATEX_GOO_BALL))
+                    .orElse(Items.SLIME_BALL);
+            cachedGooBallItem = gooBallItem;
+        }
         LatexGooProjectileEntity bolt =
                 new LatexGooProjectileEntity(serverLevel, this, new ItemStack(gooBallItem));
         bolt.setGooColorArgb(LatexV2Contracts.COLOR_LIQUID_GOO_ARGB);

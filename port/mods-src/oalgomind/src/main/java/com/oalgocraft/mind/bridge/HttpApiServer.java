@@ -34,6 +34,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
@@ -99,6 +100,11 @@ public final class HttpApiServer implements AutoCloseable {
             Map.entry(".ico", "image/x-icon"),
             Map.entry(".woff2", "font/woff2")
     );
+
+    private static final Map<String, byte[]> STATIC_ASSET_CACHE = new ConcurrentHashMap<>();
+    private static final Map<String, String> STATIC_ASSET_ETAGS = new ConcurrentHashMap<>();
+    private static final Map<Class<?>, Optional<Method>> DISPATCHER_STRING_METHOD_CACHE = new ConcurrentHashMap<>();
+    private static final byte[] ASSET_MISSING = new byte[0];
 
     private final int configuredPort;
     private final byte[] expectedTokenBytes;
@@ -465,21 +471,39 @@ public final class HttpApiServer implements AutoCloseable {
         }
 
         String resourcePath = WEB_RESOURCE_ROOT + assetName;
-        byte[] bytes;
-        try (InputStream in = HttpApiServer.class.getResourceAsStream(resourcePath)) {
-            if (in == null) {
-                sendJsonError(exchange, 404, "NOT_FOUND", "Console asset missing: " + assetName);
-                return;
+        byte[] bytes = STATIC_ASSET_CACHE.computeIfAbsent(resourcePath, rp -> {
+            try (InputStream in = HttpApiServer.class.getResourceAsStream(rp)) {
+                if (in == null) {
+                    return ASSET_MISSING;
+                }
+                return in.readAllBytes();
+            } catch (IOException e) {
+                return null;
             }
-            bytes = in.readAllBytes();
-        } catch (IOException e) {
+        });
+        if (bytes == null) {
             sendJsonError(exchange, 500, "INTERNAL_ERROR", "Failed reading console asset");
             return;
         }
+        if (bytes == ASSET_MISSING) {
+            sendJsonError(exchange, 404, "NOT_FOUND", "Console asset missing: " + assetName);
+            return;
+        }
 
+        String etag = STATIC_ASSET_ETAGS.computeIfAbsent(resourcePath, rp -> {
+            java.util.zip.CRC32 crc = new java.util.zip.CRC32();
+            crc.update(bytes);
+            return "W/\"" + bytes.length + "-" + Long.toHexString(crc.getValue()) + "\"";
+        });
         Headers headers = exchange.getResponseHeaders();
         headers.set("Content-Type", contentType);
         headers.set("Cache-Control", "no-cache");
+        headers.set("ETag", etag);
+        String ifNoneMatch = exchange.getRequestHeaders().getFirst("If-None-Match");
+        if (etag.equals(ifNoneMatch)) {
+            sendEmpty(exchange, 304);
+            return;
+        }
         if ("HEAD".equalsIgnoreCase(method)) {
             sendEmpty(exchange, 200);
             return;
@@ -913,12 +937,19 @@ public final class HttpApiServer implements AutoCloseable {
         }
         Class<?> cls = dispatcher.getClass();
         String[] names = {"dispatch", "handle", "dispatchRaw", "handleRaw", "dispatchJson", "execute"};
-        for (String name : names) {
+        Optional<Method> cachedStrMethod = DISPATCHER_STRING_METHOD_CACHE.computeIfAbsent(cls, c -> {
+            for (String name : names) {
+                try {
+                    return Optional.of(c.getMethod(name, String.class));
+                } catch (NoSuchMethodException ignored) {
+                }
+            }
+            return Optional.empty();
+        });
+        if (cachedStrMethod.isPresent()) {
             try {
-                Method m = cls.getMethod(name, String.class);
-                Object result = m.invoke(dispatcher, rawBody);
+                Object result = cachedStrMethod.get().invoke(dispatcher, rawBody);
                 return Optional.of(stringifyDispatchResult(result));
-            } catch (NoSuchMethodException ignored) {
             } catch (InvocationTargetException ite) {
                 Throwable cause = ite.getCause() != null ? ite.getCause() : ite;
                 String msg = cause.getMessage() != null ? cause.getMessage() : cause.getClass().getSimpleName();

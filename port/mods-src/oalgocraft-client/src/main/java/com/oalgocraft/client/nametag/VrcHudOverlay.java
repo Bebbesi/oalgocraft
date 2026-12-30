@@ -119,36 +119,37 @@ public final class VrcHudOverlay {
     }
 
     public static void renderCenteredPreview(GuiGraphicsExtractor graphics, Minecraft mc, Font font, int centerX, int centerY) {
-        NameTagTweakConfig.maybeReload();
-        float renderScale = Math.max(0.40f, Math.min(1.85f, NameTagTweakConfig.scale / 0.62f));
-        renderScaledNameplate(graphics, font, centerX, centerY, resolvePlayerName(mc), resolveBelowName(mc), renderScale, true);
+        NameTagTweakConfig.ConfigSnapshot cfg = NameTagTweakConfig.snapshot();
+        float renderScale = Math.max(0.40f, Math.min(1.85f, cfg.scale() / 0.62f));
+        renderScaledNameplate(graphics, font, centerX, centerY, resolvePlayerName(mc), resolveBelowName(mc), renderScale, true, cfg);
     }
 
     public static void renderCornerBadge(GuiGraphicsExtractor graphics, Minecraft mc, Font font) {
         if (mc == null || font == null) return;
-        NameTagTweakConfig.maybeReload();
-        UiTheme theme = NameTagTweakConfig.uiTheme;
+        NameTagTweakConfig.ConfigSnapshot cfg = NameTagTweakConfig.snapshot();
+        UiTheme theme = cfg.uiTheme();
         String name = resolvePlayerName(mc);
         String sub = resolveBelowName(mc);
-        float renderScale = Math.max(0.45f, Math.min(1.25f, NameTagTweakConfig.scale / 0.62f));
+        float renderScale = Math.max(0.45f, Math.min(1.25f, cfg.scale() / 0.62f));
         int maxTextW = Math.max(font.width(name), font.width(sub));
-        float iconExtra = NameTagTweakConfig.vrcVoiceIcon ? (22.0f + Math.max(0.0f, NameTagTweakConfig.voiceIconOffsetX)) : 0.0f;
+        float iconExtra = cfg.vrcVoiceIcon() ? (22.0f + Math.max(0.0f, cfg.voiceIconOffsetX())) : 0.0f;
         int cardW = Math.max(104, Math.round((maxTextW + 30 + iconExtra) * Math.min(1.05f, Math.max(0.85f, renderScale))));
         int cardH = theme.cyberBrackets ? 48 : 44;
         int x = 10, y = 10;
         drawThemedPanel(graphics, font, x, y, cardW, cardH, theme, true);
         int cx = x + (cardW - Math.round(iconExtra * 0.4f)) / 2;
         int cy = y + cardH / 2 + (theme.cyberBrackets ? 3 : 1);
-        renderScaledNameplate(graphics, font, cx, cy, name, sub, renderScale, false);
+        renderScaledNameplate(graphics, font, cx, cy, name, sub, renderScale, false, cfg);
     }
 
     private static void renderScaledNameplate(
         GuiGraphicsExtractor graphics, Font font, int anchorX, int anchorY,
-        String name, String sub, float renderScale, boolean animateWhenIdle
+        String name, String sub, float renderScale, boolean animateWhenIdle,
+        NameTagTweakConfig.ConfigSnapshot cfg
     ) {
         int nw = font.width(name);
         int sw = font.width(sub);
-        int dy = Math.round(NameTagTweakConfig.pillOffsetY * 0.6f);
+        int dy = Math.round(cfg.pillOffsetY() * 0.6f);
         int nameY = -12 + dy;
         int subY = 4 + dy;
 
@@ -156,11 +157,11 @@ public final class VrcHudOverlay {
         graphics.pose().translate((float) anchorX, (float) anchorY);
         graphics.pose().scale(renderScale, renderScale);
 
-        drawLine(graphics, font, 0, nameY, name, nw);
-        drawLine(graphics, font, 0, subY, sub, sw);
+        drawLine(graphics, font, 0, nameY, name, nw, cfg);
+        drawLine(graphics, font, 0, subY, sub, sw, cfg);
 
-        if (NameTagTweakConfig.vrcVoiceIcon) {
-            int ix = nw / 2 + 10 + Math.round(NameTagTweakConfig.voiceIconOffsetX * 0.8f);
+        if (cfg.vrcVoiceIcon()) {
+            int ix = nw / 2 + 10 + Math.round(cfg.voiceIconOffsetX() * 0.8f);
             int iy = nameY - 3;
             graphics.blitSprite(GuiPipeline.TEXTURED, VrcIconHelper.currentSelfVoiceSprite(animateWhenIdle), ix, iy, 14, 14);
         }
@@ -168,17 +169,18 @@ public final class VrcHudOverlay {
         graphics.pose().popMatrix();
     }
 
-    private static void drawLine(GuiGraphicsExtractor g, Font font, int cx, int y, String text, int tw) {
+    private static void drawLine(GuiGraphicsExtractor g, Font font, int cx, int y, String text, int tw,
+                                 NameTagTweakConfig.ConfigSnapshot cfg) {
         int pad = 9, h = 14;
         int x1 = cx - tw / 2 - pad;
         int x2 = cx + tw / 2 + pad;
-        if (NameTagTweakConfig.backgroundOpacity > 0.01f) {
-            int a = Math.min(255, Math.max(0, Math.round(NameTagTweakConfig.backgroundOpacity * 255.0f)));
+        if (cfg.backgroundOpacity() > 0.01f) {
+            int a = Math.min(255, Math.max(0, Math.round(cfg.backgroundOpacity() * 255.0f)));
             g.fill(x1 + 2, y - 2, x2 - 2, y + 10, a << 24);
         }
-        if (NameTagTweakConfig.vrcPillStyle) {
-            UiTheme theme = NameTagTweakConfig.uiTheme;
-            int tint = NameTagTweakConfig.plateTintArgb(1.0f);
+        if (cfg.vrcPillStyle()) {
+            UiTheme theme = cfg.uiTheme();
+            int tint = cfg.plateTintArgb(1.0f);
             int cap = 14;
             int midW = Math.max(2, (x2 - x1) - cap * 2);
             int py = y - 3;
@@ -186,7 +188,7 @@ public final class VrcHudOverlay {
             g.blitSprite(GuiPipeline.TEXTURED, VrcIconHelper.plateMidId(theme), x1 + cap - 1, py, midW + 2, h, tint);
             g.blitSprite(GuiPipeline.TEXTURED, VrcIconHelper.plateRightId(theme), x1 + cap + midW, py, cap, h, tint);
         }
-        int textArgb = 0xFF000000 | NameTagTweakConfig.effectiveTextRgb();
-        g.text(font, text, cx - tw / 2, y, textArgb, NameTagTweakConfig.dropShadow);
+        int textArgb = 0xFF000000 | cfg.effectiveTextRgb();
+        g.text(font, text, cx - tw / 2, y, textArgb, cfg.dropShadow());
     }
 }

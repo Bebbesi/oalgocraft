@@ -1,0 +1,14 @@
+{
+  "structures": [
+    {
+      "structure": "deep_aether:campfire",
+      "weight": 1
+    }
+  ],
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 972387690,
+    "spacing": 16,
+    "separation": 8
+  }
+}

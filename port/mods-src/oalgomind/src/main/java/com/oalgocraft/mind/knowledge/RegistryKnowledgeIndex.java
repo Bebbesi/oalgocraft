@@ -92,6 +92,8 @@ public final class RegistryKnowledgeIndex {
     private final AtomicReference<Snapshot> snapshotRef = new AtomicReference<>();
     private final AtomicBoolean rebuilding = new AtomicBoolean(false);
     private final Object buildLock = new Object();
+    private volatile boolean shutdownRequested;
+    private volatile Thread activeWorker;
     private volatile String lastBuildError;
 
     public RegistryKnowledgeIndex() {
@@ -149,21 +151,48 @@ public final class RegistryKnowledgeIndex {
         if (!rebuilding.compareAndSet(false, true)) {
             return false;
         }
+        shutdownRequested = false;
         Thread worker = new Thread(() -> {
             try {
+                if (shutdownRequested || Thread.currentThread().isInterrupted()) {
+                    return;
+                }
                 synchronized (buildLock) {
+                    if (shutdownRequested || Thread.currentThread().isInterrupted()) {
+                        return;
+                    }
                     rebuildInternal();
                 }
             } catch (Throwable t) {
-                lastBuildError = t.getClass().getSimpleName() + ": " + t.getMessage();
-                LOG.warn("[oalgomind] Async registry reindex failed", t);
+                if (!shutdownRequested) {
+                    lastBuildError = t.getClass().getSimpleName() + ": " + t.getMessage();
+                    LOG.warn("[oalgomind] Async registry reindex failed", t);
+                }
             } finally {
+                activeWorker = null;
                 rebuilding.set(false);
             }
         }, "oalgomind-registry-indexer");
         worker.setDaemon(true);
+        activeWorker = worker;
         worker.start();
         return true;
+    }
+
+    /** Stops any active async registry rebuild and releases cached snapshot memory. */
+    public void shutdown() {
+        shutdownRequested = true;
+        Thread worker = activeWorker;
+        activeWorker = null;
+        if (worker != null && worker != Thread.currentThread()) {
+            worker.interrupt();
+            try {
+                worker.join(1000L);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        snapshotRef.set(null);
     }
 
     public void installSnapshotForTests(Snapshot snapshot) {

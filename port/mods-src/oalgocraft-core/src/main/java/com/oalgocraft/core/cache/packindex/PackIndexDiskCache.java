@@ -15,6 +15,7 @@ import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
 import net.neoforged.fml.loading.FMLPaths;
@@ -56,7 +57,8 @@ public final class PackIndexDiskCache {
     private final AtomicInteger batchHits = new AtomicInteger();
     private final AtomicInteger batchMisses = new AtomicInteger();
     private final AtomicLong batchNanos = new AtomicLong();
-    private final AtomicLong activityGen = new AtomicLong();
+    private final AtomicBoolean summaryScheduled = new AtomicBoolean();
+    private volatile long lastActivityNanos;
 
     private final AtomicLong totalHits = new AtomicLong();
     private final AtomicLong totalMisses = new AtomicLong();
@@ -284,13 +286,29 @@ public final class PackIndexDiskCache {
         if (!this.emitSummaryLogs) {
             return;
         }
-        long gen = this.activityGen.incrementAndGet();
-        Executor delayed = CompletableFuture.delayedExecutor(SUMMARY_QUIET_MS, TimeUnit.MILLISECONDS);
-        delayed.execute(() -> flushSummaryIfQuiet(gen));
+        this.lastActivityNanos = System.nanoTime();
+        if (this.summaryScheduled.compareAndSet(false, true)) {
+            scheduleFlushAfter(TimeUnit.MILLISECONDS.toNanos(SUMMARY_QUIET_MS));
+        }
     }
 
-    private void flushSummaryIfQuiet(long expectedGen) {
-        if (this.activityGen.get() != expectedGen) {
+    private void scheduleFlushAfter(long delayNanos) {
+        Executor delayed = CompletableFuture.delayedExecutor(Math.max(1L, delayNanos), TimeUnit.NANOSECONDS);
+        delayed.execute(this::flushSummaryIfQuiet);
+    }
+
+    private void flushSummaryIfQuiet() {
+        long quietNanos = TimeUnit.MILLISECONDS.toNanos(SUMMARY_QUIET_MS);
+        long remaining = quietNanos - (System.nanoTime() - this.lastActivityNanos);
+        if (remaining > 0L) {
+            scheduleFlushAfter(remaining);
+            return;
+        }
+        this.summaryScheduled.set(false);
+        // Re-check once after releasing the latch so a concurrent activity update is never dropped.
+        if ((System.nanoTime() - this.lastActivityNanos) < quietNanos
+                && this.summaryScheduled.compareAndSet(false, true)) {
+            scheduleFlushAfter(quietNanos - (System.nanoTime() - this.lastActivityNanos));
             return;
         }
         int hits = this.batchHits.getAndSet(0);

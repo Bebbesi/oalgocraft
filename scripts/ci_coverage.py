@@ -5,14 +5,18 @@ Each file in `git ls-files` must match one rule of RULES (first match wins). A r
 parses, its links resolve, the binary decodes or has the pinned hash) or names the CI step that checks it (Java, C#,
 JavaScript, shell, PowerShell); for those, this script confirms the step is still in .github/workflows/ci.yml.
 A file no rule matches fails the run, so a new kind of file cannot go unchecked. Standard library only.
+Note: stdlib has no YAML parser, so check_yaml catches tab indentation only (workflow YAML is parsed by GitHub).
 """
-import builtins, configparser, fnmatch, hashlib, html.parser, json, os, re, struct, subprocess, symtable, sys, tomllib
+import builtins, configparser, fnmatch, gzip, hashlib, html.parser, json, lzma, os, re, struct, subprocess
+import symtable, sys, threading, tomllib, zlib
 import xml.etree.ElementTree as ET
-import zlib
+from pathlib import Path
+from urllib.parse import unquote
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 WORKFLOW = os.path.join(ROOT, ".github", "workflows", "ci.yml")
 PINNED = os.path.join(ROOT, "ci", "pinned.sha256")
+_CONFLICT_RE = re.compile(r"^(?:<<<<<<< |>>>>>>> )", re.M)
 
 
 class Bad(Exception):
@@ -28,18 +32,23 @@ def text(path):
         s = data.decode("utf-8-sig")
     except UnicodeDecodeError as e:
         raise Bad(f"not UTF-8: {e}")
-    for marker in ("<<<<<<< ", ">>>>>>> "):
-        if re.search("^" + marker, s, re.M):
+    if b"<<<<<<< " in data or b">>>>>>> " in data:
+        if _CONFLICT_RE.search(s):
             raise Bad("merge conflict marker")
     return s
 
 
 # --- JSON, JSON5 and SNBT -------------------------------------------------------------------------------------------
 
+def loads_json_with_line_comments(s):
+    """Parse JSON after blanking whole-line // comments (allowed by mod configs such as tectonic.json)."""
+    if "//" in s:
+        s = "\n".join("" if l.lstrip().startswith("//") else l for l in s.splitlines())
+    return json.loads(s)
+
+
 def check_json(path):
-    s = text(path)
-    # Some mod configs allow whole-line // comments; ci_checks.py accepts them too.
-    json.loads("\n".join("" if l.lstrip().startswith("//") else l for l in s.splitlines()))
+    loads_json_with_line_comments(text(path))
 
 
 JSON5_TOKEN = re.compile(r"""
@@ -51,9 +60,10 @@ JSON5_TOKEN = re.compile(r"""
 """, re.X | re.S)
 
 
-def check_json5(path):
-    """JSON5 / JSONC: comments, trailing commas, single quotes, unquoted keys, hex, Infinity and NaN."""
-    s, tokens, pos = text(path), [], 0
+def parse_json5(s):
+    """Validate JSON5 / JSONC iteratively (no recursion limit risk): comments, trailing commas, single quotes,
+    unquoted keys, hex, Infinity and NaN."""
+    tokens, pos = [], 0
     while pos < len(s):
         m = JSON5_TOKEN.match(s, pos)
         if not m:
@@ -62,39 +72,99 @@ def check_json5(path):
         if m.lastgroup != "ws":
             tokens.append((m.lastgroup, m.group()))
     tokens.append(("end", ""))
+
+    # Stack frames: [open_tok, state] where state is:
+    #   obj: "key_or_close" -> "colon" -> "value" -> "comma_or_close"
+    #   arr: "value_or_close" -> "comma_or_close"
+    stack = []
+    root_done = False
     i = 0
 
-    def value():
-        nonlocal i
-        kind, tok = tokens[i]
-        i += 1
-        if tok in ("{", "["):
-            close, first = ("}" if tok == "{" else "]"), True
-            while tokens[i][1] != close:
-                if not first:
-                    if tokens[i][1] != ",":
-                        raise Bad(f"expected ',' or '{close}', got {tokens[i][1]!r}")
-                    i += 1
-                    if tokens[i][1] == close:
-                        break
-                first = False
-                if tok == "{":
-                    if tokens[i][0] not in ("str", "word", "num"):
-                        raise Bad(f"bad key {tokens[i][1]!r}")
-                    i += 1
-                    if tokens[i][1] != ":":
-                        raise Bad(f"expected ':', got {tokens[i][1]!r}")
-                    i += 1
-                value()
-            i += 1
-        elif kind == "word" and tok not in ("true", "false", "null"):
-            raise Bad(f"bare word {tok!r}")
-        elif kind not in ("str", "num", "word"):
-            raise Bad(f"unexpected {tok!r}")
+    def finish_value():
+        nonlocal root_done
+        if stack:
+            stack[-1][1] = "comma_or_close"
+        else:
+            root_done = True
 
-    value()
-    if tokens[i][0] != "end":
-        raise Bad(f"text after the value: {tokens[i][1]!r}")
+    while True:
+        kind, tok = tokens[i]
+        if not stack:
+            if root_done:
+                if kind != "end":
+                    raise Bad(f"text after the value: {tok!r}")
+                return
+            i += 1
+            if tok == "{":
+                stack.append(["{", "key_or_close"])
+            elif tok == "[":
+                stack.append(["[", "value_or_close"])
+            elif kind == "word" and tok not in ("true", "false", "null"):
+                raise Bad(f"bare word {tok!r}")
+            elif kind not in ("str", "num", "word"):
+                raise Bad(f"unexpected {tok!r}")
+            else:
+                finish_value()
+            continue
+
+        frame = stack[-1]
+        opener, state = frame
+        close = "}" if opener == "{" else "]"
+        if state == "key_or_close":
+            i += 1
+            if tok == close:
+                stack.pop()
+                finish_value()
+            elif kind not in ("str", "word", "num"):
+                raise Bad(f"bad key {tok!r}")
+            else:
+                frame[1] = "colon"
+        elif state == "colon":
+            i += 1
+            if tok != ":":
+                raise Bad(f"expected ':', got {tok!r}")
+            frame[1] = "value"
+        elif state == "value_or_close":
+            i += 1
+            if tok == close:
+                stack.pop()
+                finish_value()
+            elif tok == "{":
+                stack.append(["{", "key_or_close"])
+            elif tok == "[":
+                stack.append(["[", "value_or_close"])
+            elif kind == "word" and tok not in ("true", "false", "null"):
+                raise Bad(f"bare word {tok!r}")
+            elif kind not in ("str", "num", "word"):
+                raise Bad(f"unexpected {tok!r}")
+            else:
+                frame[1] = "comma_or_close"
+        elif state == "value":
+            i += 1
+            if tok == "{":
+                stack.append(["{", "key_or_close"])
+            elif tok == "[":
+                stack.append(["[", "value_or_close"])
+            elif kind == "word" and tok not in ("true", "false", "null"):
+                raise Bad(f"bare word {tok!r}")
+            elif kind not in ("str", "num", "word"):
+                raise Bad(f"unexpected {tok!r}")
+            else:
+                frame[1] = "comma_or_close"
+        else:  # comma_or_close
+            i += 1
+            if tok == close:
+                stack.pop()
+                finish_value()
+            elif tok == ",":
+                frame[1] = "key_or_close" if opener == "{" else "value_or_close"
+            else:
+                raise Bad(f"expected ',' or '{close}', got {tok!r}")
+
+
+def check_json5(path):
+    """JSON5 / JSONC: comments, trailing commas, single quotes, unquoted keys, hex, Infinity and NaN."""
+    parse_json5(text(path))
 
 
 SNBT_TOKEN = re.compile(r"""
@@ -106,9 +176,9 @@ SNBT_TOKEN = re.compile(r"""
 """, re.X | re.S)
 
 
-def check_snbt(path):
-    """FTB's SNBT: newline or comma separated entries, typed arrays, numbers with type suffixes."""
-    s, tokens, pos = text(path), [], 0
+def parse_snbt(s):
+    """Validate FTB's SNBT iteratively (no recursion limit risk)."""
+    tokens, pos = [], 0
     while pos < len(s):
         m = SNBT_TOKEN.match(s, pos)
         if not m:
@@ -117,34 +187,75 @@ def check_snbt(path):
         if m.lastgroup != "ws":
             tokens.append((m.lastgroup, m.group()))
     tokens.append(("end", ""))
+
+    stack = []
+    root_done = False
     i = 0
 
-    def value():
-        nonlocal i
-        kind, tok = tokens[i]
-        i += 1
-        if tok == "{" or tok == "[" or kind == "arr":
-            close = "}" if tok == "{" else "]"
-            while tokens[i][1] != close:
-                if tokens[i][0] == "end":
-                    raise Bad(f"missing '{close}'")
-                if tok == "{":
-                    if tokens[i][0] not in ("str", "word"):
-                        raise Bad(f"bad key {tokens[i][1]!r}")
-                    i += 1
-                    if tokens[i][1] != ":":
-                        raise Bad(f"expected ':' after a key, got {tokens[i][1]!r}")
-                    i += 1
-                value()
-                if tokens[i][1] == ",":
-                    i += 1
-            i += 1
-        elif kind not in ("str", "word"):
-            raise Bad(f"unexpected {tok!r}")
+    def finish_value():
+        nonlocal root_done
+        if stack:
+            stack[-1][1] = "after_value"
+        else:
+            root_done = True
 
-    value()
-    if tokens[i][0] != "end":
-        raise Bad(f"text after the value: {tokens[i][1]!r}")
+    while True:
+        kind, tok = tokens[i]
+        if not stack:
+            if root_done:
+                if kind != "end":
+                    raise Bad(f"text after the value: {tok!r}")
+                return
+            i += 1
+            if tok == "{" or tok == "[" or kind == "arr":
+                close = "}" if tok == "{" else "]"
+                stack.append([close, "obj_entry" if close == "}" else "arr_entry"])
+            elif kind not in ("str", "word"):
+                raise Bad(f"unexpected {tok!r}")
+            else:
+                finish_value()
+            continue
+
+        frame = stack[-1]
+        close, state = frame
+        if kind == "end":
+            raise Bad(f"missing '{close}'")
+        if state == "after_value":
+            if tok == ",":
+                i += 1
+            frame[1] = "obj_entry" if close == "}" else "arr_entry"
+            continue
+        if state == "obj_entry":
+            i += 1
+            if tok == close:
+                stack.pop()
+                finish_value()
+            elif kind not in ("str", "word"):
+                raise Bad(f"bad key {tok!r}")
+            else:
+                frame[1] = "colon"
+        elif state == "colon":
+            i += 1
+            if tok != ":":
+                raise Bad(f"expected ':' after a key, got {tok!r}")
+            frame[1] = "value"
+        else:  # arr_entry or value
+            i += 1
+            if state == "arr_entry" and tok == close:
+                stack.pop()
+                finish_value()
+            elif tok == "{" or tok == "[" or kind == "arr":
+                child_close = "}" if tok == "{" else "]"
+                stack.append([child_close, "obj_entry" if child_close == "}" else "arr_entry"])
+            elif kind not in ("str", "word"):
+                raise Bad(f"unexpected {tok!r}")
+            else:
+                frame[1] = "after_value"
+
+
+def check_snbt(path):
+    """FTB's SNBT: newline or comma separated entries, typed arrays, numbers with type suffixes."""
+    parse_snbt(text(path))
 
 
 # --- other text formats ---------------------------------------------------------------------------------------------
@@ -236,9 +347,9 @@ def check_glsl(path):
     stripped = re.sub(r"//[^\n]*|/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), src, flags=re.S)
     if "/*" in stripped:
         raise Bad("unclosed block comment")
-    shaders_dir = os.path.join(ROOT, "shaders")
-    in_shaders = os.path.abspath(path).replace(os.sep, "/").startswith(shaders_dir.replace(os.sep, "/") + "/")
-    shader_root = shaders_dir if in_shaders else os.path.dirname(path)
+    shaders_dir = Path(ROOT, "shaders").resolve()
+    in_shaders = Path(path).resolve().is_relative_to(shaders_dir)
+    shader_root = str(shaders_dir) if in_shaders else os.path.dirname(path)
     depth = 0
     for n, raw in enumerate(stripped.splitlines(), 1):
         s = raw.strip()
@@ -264,7 +375,6 @@ def local_target(path, ref):
     ref = ref.split("#", 1)[0].split("?", 1)[0]
     if not ref or re.match(r"^[a-z][a-z0-9+.-]*:|^//", ref, re.I):
         return None
-    from urllib.parse import unquote
     return os.path.normpath(os.path.join(os.path.dirname(path), unquote(ref)))
 
 
@@ -362,17 +472,24 @@ def check_png(path):
         data = fh.read()
     if data[:8] != b"\x89PNG\r\n\x1a\n":
         raise Bad("not a PNG")
-    pos, idat, chunks = 8, b"", set()
-    while pos < len(data):
-        length, kind = struct.unpack(">I4s", data[pos:pos + 8])
-        body = data[pos + 8:pos + 8 + length]
-        crc = struct.unpack(">I", data[pos + 8 + length:pos + 12 + length])[0]
-        if zlib.crc32(kind + body) != crc:
-            raise Bad(f"bad CRC in chunk {kind.decode('latin-1')}")
+    pos, idat, chunks = 8, bytearray(), set()
+    view = memoryview(data)
+    total = len(data)
+    while pos < total:
+        if pos + 8 > total:
+            raise Bad("truncated PNG chunk header")
+        length, kind = struct.unpack_from(">I4s", data, pos)
+        end = pos + 8 + length
+        if end + 4 > total:
+            raise Bad(f"truncated PNG chunk {kind.decode('latin-1', 'replace')}")
+        body = view[pos + 8:end]
+        crc = struct.unpack_from(">I", data, end)[0]
+        if zlib.crc32(body, zlib.crc32(kind)) != crc:
+            raise Bad(f"bad CRC in chunk {kind.decode('latin-1', 'replace')}")
         chunks.add(kind)
         if kind == b"IDAT":
-            idat += body
-        pos += 12 + length
+            idat.extend(body)
+        pos = end + 4
         if kind == b"IEND":
             break
     if not {b"IHDR", b"IDAT", b"IEND"} <= chunks:
@@ -395,14 +512,12 @@ def check_ogg(path):
 
 
 def check_xz(path):
-    import lzma
     with open(path, "rb") as fh:
         lzma.decompress(fh.read())
 
 
 def check_nbt(path):
     """Minecraft NBT structure/schematic: optional gzip wrapper around a TAG_Compound root."""
-    import gzip
     with open(path, "rb") as fh:
         raw = fh.read()
     if raw[:2] == b"\x1f\x8b":
@@ -467,9 +582,9 @@ def committed_hashes(rels):
         except OSError:
             pass
 
-    import threading
     feeder = threading.Thread(target=_feed, daemon=True)
     feeder.start()
+    aborted = False
     try:
         for rel in rels:
             header = proc.stdout.readline()
@@ -491,11 +606,23 @@ def committed_hashes(rels):
                 remaining -= len(chunk)
             proc.stdout.read(1)  # trailing LF delimiter after object body
             out[rel] = h.hexdigest()
+    except BaseException:
+        aborted = True
+        raise
     finally:
-        feeder.join(timeout=30)
-        proc.stdout.close()
-        rc = proc.wait()
-    if rc != 0:
+        # Close stdout / kill before joining feeder so a full stdin pipe can never deadlock on early exit.
+        if aborted:
+            proc.kill()
+        if not proc.stdout.closed:
+            proc.stdout.close()
+        if not proc.stdin.closed:
+            try:
+                proc.stdin.close()
+            except OSError:
+                pass
+        feeder.join(timeout=5)
+        rc = proc.wait(timeout=5)
+    if not aborted and rc != 0:
         raise Bad(f"git cat-file --batch exited with {rc}")
     return out
 
@@ -603,7 +730,7 @@ RULES = [
     ("*.java", in_workflow("gradle build")),
     ("*.gradle", in_workflow("gradle build")),
     ("*/gradle-wrapper.properties", both(check_properties, in_workflow("gradle build"))),
-    ("*.cs", in_workflow("dotnet build launcher/", "dotnet build serverlauncher/")),
+    ("*.cs", in_workflow("dotnet test launcher/", "dotnet test serverlauncher/")),
     ("*.csproj", check_xml),
     ("*.xaml", check_xml),
     ("*.manifest", check_xml),
@@ -653,12 +780,48 @@ RULES = [
     ("*/CODEOWNERS", check_text),
 ]
 
+_RULE_DISPATCH_KEY = None
+_RULE_DISPATCH = None
+
+
+def _compiled_dispatch():
+    global _RULE_DISPATCH_KEY, _RULE_DISPATCH
+    key = tuple(RULES)
+    if key != _RULE_DISPATCH_KEY:
+        exact = {}
+        by_ext = {}
+        general = []
+        for idx, (pattern, check) in enumerate(key):
+            if "/" not in pattern and pattern.startswith("*.") and not any(c in pattern[2:] for c in "*?["):
+                by_ext.setdefault(pattern[1:], (idx, pattern, check))
+            elif any(c in pattern for c in "/*?["):
+                general.append((idx, pattern, check, re.compile(fnmatch.translate(pattern)), "/" not in pattern))
+            else:
+                exact.setdefault(pattern, (idx, pattern, check))
+        _RULE_DISPATCH_KEY = key
+        _RULE_DISPATCH = (exact, by_ext, general)
+    return _RULE_DISPATCH
+
 
 def rule_for(path):
-    for pattern, check in RULES:
-        if fnmatch.fnmatchcase(path, pattern) or fnmatch.fnmatchcase(os.path.basename(path), pattern):
+    exact, by_ext, general = _compiled_dispatch()
+    best_idx = 10**9
+    best = (None, None)
+    base = path.rsplit("/", 1)[-1]
+    hit = exact.get(path) or exact.get(base)
+    if hit and hit[0] < best_idx:
+        best_idx, best = hit[0], (hit[1], hit[2])
+    dot = base.rfind(".")
+    if dot >= 0:
+        ehit = by_ext.get(base[dot:])
+        if ehit and ehit[0] < best_idx:
+            best_idx, best = ehit[0], (ehit[1], ehit[2])
+    for idx, pattern, check, rx, check_base in general:
+        if idx >= best_idx:
+            break
+        if rx.match(path) or (check_base and rx.match(base)):
             return pattern, check
-    return None, None
+    return best
 
 
 def pin(paths):
@@ -699,8 +862,8 @@ def main():
         for rel, check in matched:
             try:
                 check(os.path.join(ROOT, rel))
-            except (Bad, ValueError, SyntaxError, tomllib.TOMLDecodeError, configparser.Error, ET.ParseError,
-                    zlib.error, struct.error, EOFError, OSError) as e:
+            except (Bad, ValueError, SyntaxError, RecursionError, tomllib.TOMLDecodeError, configparser.Error,
+                    ET.ParseError, zlib.error, struct.error, EOFError, OSError) as e:
                 errors.append(f"{rel}: {e}")
     finally:
         _PINNED_CACHE = None

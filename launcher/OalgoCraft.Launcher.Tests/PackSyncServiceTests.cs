@@ -18,17 +18,7 @@ public sealed class PackSyncServiceTests : IDisposable
         Directory.CreateDirectory(_tempRoot);
     }
 
-    public void Dispose()
-    {
-        try
-        {
-            if (Directory.Exists(_tempRoot))
-                Directory.Delete(_tempRoot, recursive: true);
-        }
-        catch (IOException)
-        {
-        }
-    }
+    public void Dispose() => TestCleanup.DeleteDirectorySafe(_tempRoot);
 
     private LauncherPaths CreatePaths() => new(_tempRoot, developerCopy: false);
 
@@ -79,12 +69,18 @@ public sealed class PackSyncServiceTests : IDisposable
                 // Wait until Alpha.jar finishes writing to disk and persisting to manifest before triggering the mismatch.
                 if (count == 1)
                 {
-                    var deadline = DateTime.UtcNow.AddSeconds(5);
-                    while (DateTime.UtcNow < deadline &&
-                           !PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Alpha.jar"))
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    var alphaPersisted = false;
+                    while (sw.Elapsed < TimeSpan.FromSeconds(10))
                     {
+                        if (PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Alpha.jar"))
+                        {
+                            alphaPersisted = true;
+                            break;
+                        }
                         await Task.Delay(10, ct);
                     }
+                    Assert.True(alphaPersisted, "Timed out waiting for Alpha.jar to persist before triggering size mismatch.");
                 }
                 return BytesResponse(ironsNewBytes);
             }
@@ -150,7 +146,6 @@ public sealed class PackSyncServiceTests : IDisposable
 
         var listingClient = new SequenceModListingClient(listing1, listing2);
         var downloadCounts = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-        var alphaSaved = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
 
         using var handler = new StubHttpMessageHandler(async (request, ct) =>
         {
@@ -167,14 +162,19 @@ public sealed class PackSyncServiceTests : IDisposable
             {
                 if (count == 1)
                 {
-                    // Wait briefly until Alpha.jar has been saved to disk so attempt 1 has a completed mod.
-                    var deadline = DateTime.UtcNow.AddSeconds(5);
-                    while (DateTime.UtcNow < deadline &&
-                           !PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Alpha.jar"))
+                    // Wait until Alpha.jar has been saved to disk so attempt 1 has a completed mod.
+                    var sw = System.Diagnostics.Stopwatch.StartNew();
+                    var alphaPersisted = false;
+                    while (sw.Elapsed < TimeSpan.FromSeconds(10))
                     {
+                        if (PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Alpha.jar"))
+                        {
+                            alphaPersisted = true;
+                            break;
+                        }
                         await Task.Delay(10, ct);
                     }
-                    alphaSaved.TrySetResult();
+                    Assert.True(alphaPersisted, "Timed out waiting for Alpha.jar to persist during repair retry test.");
                 }
                 return BytesResponse(betaNew);
             }
@@ -183,7 +183,9 @@ public sealed class PackSyncServiceTests : IDisposable
                 if (count == 1)
                 {
                     // Hold Gamma.jar on attempt 1 until Beta.jar's InvalidDataException cancels attempt 1.
-                    await Task.Delay(TimeSpan.FromSeconds(30), ct);
+                    var hold = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                    using var reg = ct.Register(() => hold.TrySetCanceled(ct));
+                    await hold.Task.WaitAsync(TimeSpan.FromSeconds(15), ct);
                 }
                 return BytesResponse(gammaFresh);
             }
@@ -418,12 +420,18 @@ public sealed class PackSyncServiceTests : IDisposable
                 return BytesResponse(alphaBytes);
             if (file == "beta-expired.jar")
             {
-                var deadline = DateTime.UtcNow.AddSeconds(5);
-                while (DateTime.UtcNow < deadline &&
-                       !PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Alpha.jar"))
+                var sw = System.Diagnostics.Stopwatch.StartNew();
+                var alphaPersisted = false;
+                while (sw.Elapsed < TimeSpan.FromSeconds(10))
                 {
+                    if (PackSyncService.LoadInstalledMods(paths.GameDirectory).ContainsKey("Alpha.jar"))
+                    {
+                        alphaPersisted = true;
+                        break;
+                    }
                     await Task.Delay(10, ct);
                 }
+                Assert.True(alphaPersisted, "Timed out waiting for Alpha.jar to persist before returning 403.");
                 return new HttpResponseMessage(HttpStatusCode.Forbidden);
             }
             if (file == "beta-fresh.jar")

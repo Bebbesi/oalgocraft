@@ -1,6 +1,8 @@
 package com.techoptimizer.animation;
 
 import com.techoptimizer.api.LodLevel;
+import com.techoptimizer.update.AdaptiveUpdateManager;
+import it.unimi.dsi.fastutil.longs.Long2ObjectLinkedOpenHashMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectMap;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.longs.LongOpenHashSet;
@@ -8,14 +10,13 @@ import it.unimi.dsi.fastutil.objects.ObjectIterator;
 import net.minecraft.core.BlockPos;
 
 /**
- * Distance and LOD-aware animation throttling, smooth {@code partialTick} / phase interpolation,
- * and automatic resynchronization manager for rotating/moving tech machines
- * (Create kinetics, Mekanism machines, IE multiblocks, Thermal, and generic BlockEntities).
- * <p>
- * Strictly client-side visual; never modifies BlockEntity simulation or server tick state.
+ * Bounded, distance- and LOD-aware animation throttling, 3D-hashed phase staggering, smooth
+ * {@code partialTick} interpolation, and resynchronization manager for rotating/moving tech
+ * machines. Strictly client-side visual; never modifies BlockEntity simulation state.
  */
 public final class AnimationManager {
-    private static final int DEFAULT_RESYNC_TICKS = 10;
+    public static final int DEFAULT_MAX_ENTRIES = 2048;
+    private static final int DEFAULT_RESYNC_TICKS = 6;
     private static final long STALE_ENTRY_TICKS = 1200L;
 
     public static final class AnimationState {
@@ -50,21 +51,41 @@ public final class AnimationManager {
         }
     }
 
-    private final Long2ObjectOpenHashMap<AnimationState> states = new Long2ObjectOpenHashMap<>();
+    private final Long2ObjectLinkedOpenHashMap<AnimationState> states = new Long2ObjectLinkedOpenHashMap<>();
     private final Long2ObjectOpenHashMap<LongOpenHashSet> chunkIndex = new Long2ObjectOpenHashMap<>();
     private final Object indexLock = new Object();
     private volatile int trackedCount;
+    private volatile int maxEntries;
     private final int resyncDurationTicks;
     private volatile long currentTick = 0L;
     private volatile int activeAnimationsThisFrame = 0;
     private volatile int suspendedAnimationsThisFrame = 0;
 
     public AnimationManager() {
-        this(DEFAULT_RESYNC_TICKS);
+        this(DEFAULT_RESYNC_TICKS, DEFAULT_MAX_ENTRIES);
     }
 
     public AnimationManager(int resyncDurationTicks) {
+        this(resyncDurationTicks, DEFAULT_MAX_ENTRIES);
+    }
+
+    public AnimationManager(int resyncDurationTicks, int maxEntries) {
         this.resyncDurationTicks = Math.max(1, resyncDurationTicks);
+        this.maxEntries = Math.max(1, maxEntries);
+    }
+
+    /**
+     * Updates maximum tracked animation capacity live, evicting oldest entries if needed.
+     */
+    public void configure(int maxEntries) {
+        int clamped = Math.max(1, maxEntries);
+        this.maxEntries = clamped;
+        synchronized (indexLock) {
+            while (states.size() > clamped) {
+                evictOldestLocked();
+            }
+            trackedCount = states.size();
+        }
     }
 
     public void onClientTick(long tick) {
@@ -134,17 +155,22 @@ public final class AnimationManager {
 
     /**
      * Determines whether a machine at {@code pos} with {@code lod} should advance its animation
-     * on the current tick.
+     * on the current tick, using 3D splitmix64 phase hashing so horizontal factory floors spread
+     * evenly across ticks.
      */
     public boolean shouldAnimate(BlockPos pos, LodLevel lod, long tick) {
+        return shouldAnimate(pos, lod, tick, lod.getDefaultIntervalTicks());
+    }
+
+    public boolean shouldAnimate(BlockPos pos, LodLevel lod, long tick, int effectiveIntervalTicks) {
         if (lod == LodLevel.LOD0) {
             activeAnimationsThisFrame++;
             return true;
         }
         if (lod == LodLevel.LOD1) {
-            int interval = Math.max(1, lod.getDefaultIntervalTicks());
-            long phaseOffset = Math.floorMod(pos.asLong(), interval);
-            boolean active = ((tick + phaseOffset) % interval) == 0L;
+            int interval = Math.max(1, effectiveIntervalTicks);
+            int phaseOffset = AdaptiveUpdateManager.hashPhaseOffset(pos.asLong(), interval);
+            boolean active = Math.floorMod(tick + phaseOffset, interval) == 0L;
             if (active) {
                 activeAnimationsThisFrame++;
             } else {
@@ -165,27 +191,32 @@ public final class AnimationManager {
 
     /**
      * Computes a smooth, interpolated {@code partialTick} in {@code [0, 1]} for rendering a BlockEntity.
-     * <p>
-     * - At {@link LodLevel#LOD0}, returns {@code rawPartialTick} once synced.
-     * - When approaching from a throttled/suspended tier ({@link LodLevel#LOD2}, {@link LodLevel#LOD3},
-     *   {@link LodLevel#SUSPENDED}) into {@link LodLevel#LOD0} or {@link LodLevel#LOD1}, smoothly blends
-     *   over {@code resyncDurationTicks} using smoothstep interpolation to avoid visual snapping.
-     * - At {@link LodLevel#LOD1}, interpolates across the 2-tick throttle window.
-     * - At {@link LodLevel#LOD2}/{@link LodLevel#LOD3}/{@link LodLevel#SUSPENDED}, holds the last visual
-     *   partialTick steady.
      */
     public float getInterpolatedPartialTick(BlockPos pos, LodLevel lod, long tick, float rawPartialTick) {
-        return getInterpolatedPartialTick(pos.asLong(), lod, tick, rawPartialTick);
+        return getInterpolatedPartialTick(pos.asLong(), lod, tick, rawPartialTick, lod.getDefaultIntervalTicks());
     }
 
     public float getInterpolatedPartialTick(long key, LodLevel lod, long tick, float rawPartialTick) {
+        return getInterpolatedPartialTick(key, lod, tick, rawPartialTick, lod.getDefaultIntervalTicks());
+    }
+
+    public float getInterpolatedPartialTick(
+        long key,
+        LodLevel lod,
+        long tick,
+        float rawPartialTick,
+        int effectiveIntervalTicks
+    ) {
         float clampedRaw = clamp01(rawPartialTick);
         synchronized (indexLock) {
-            AnimationState state = states.get(key);
+            AnimationState state = states.getAndMoveToLast(key);
             if (state == null) {
                 float initialPartial = lod.shouldRenderAnimations() ? clampedRaw : 0.0f;
+                while (states.size() >= maxEntries) {
+                    evictOldestLocked();
+                }
                 state = new AnimationState(lod, tick, initialPartial);
-                states.put(key, state);
+                states.putAndMoveToLast(key, state);
                 long cKey = chunkKey(BlockPos.getX(key) >> 4, BlockPos.getZ(key) >> 4);
                 LongOpenHashSet bucket = chunkIndex.get(cKey);
                 if (bucket == null) {
@@ -200,12 +231,9 @@ public final class AnimationManager {
             state.lastSeenTick = tick;
             LodLevel prevLod = state.lastLod;
 
-            // Detect transition from a non-animated/throttled tier to an animated tier -> start smooth resync.
+            // Resync only when waking from a non-animated tier (LOD2/LOD3/SUSPENDED -> LOD0/LOD1);
+            // LOD1 -> LOD0 transitions straight to live rawPartialTick to prevent backwards drag.
             if (!prevLod.shouldRenderAnimations() && lod.shouldRenderAnimations()) {
-                state.resyncing = true;
-                state.resyncStartTick = tick;
-                state.resyncStartPartialTick = state.lastPartialTick;
-            } else if (prevLod == LodLevel.LOD1 && lod == LodLevel.LOD0) {
                 state.resyncing = true;
                 state.resyncStartTick = tick;
                 state.resyncStartPartialTick = state.lastPartialTick;
@@ -216,15 +244,26 @@ public final class AnimationManager {
             if (lod == LodLevel.LOD0) {
                 result = applyResync(state, tick, clampedRaw);
                 state.lastUpdateTick = tick;
-            } else if (lod == LodLevel.LOD1) {
-                int interval = Math.max(2, lod.getDefaultIntervalTicks());
-                long elapsed = Math.max(0L, tick - state.lastUpdateTick);
-                if (elapsed >= interval) {
-                    state.lastUpdateTick = tick;
-                    elapsed = 0L;
+                if (!state.resyncing) {
+                    states.remove(key);
+                    removeFromChunkIndexLocked(key);
+                    trackedCount = states.size();
+                    return result;
                 }
-                float windowProgress = clamp01(((float) elapsed + clampedRaw) / (float) interval);
-                result = applyResync(state, tick, windowProgress);
+            } else if (lod == LodLevel.LOD1) {
+                int interval = Math.max(1, effectiveIntervalTicks);
+                if (interval == 1) {
+                    result = applyResync(state, tick, clampedRaw);
+                    state.lastUpdateTick = tick;
+                } else {
+                    long elapsed = Math.max(0L, tick - state.lastUpdateTick);
+                    if (elapsed >= interval) {
+                        state.lastUpdateTick = tick;
+                        elapsed = 0L;
+                    }
+                    float windowProgress = clamp01(((float) elapsed + clampedRaw) / (float) interval);
+                    result = applyResync(state, tick, windowProgress);
+                }
             } else {
                 // LOD2, LOD3, SUSPENDED: freeze at last partialTick to eliminate jitter.
                 state.resyncing = false;
@@ -271,6 +310,15 @@ public final class AnimationManager {
         return lerp(state.resyncStartPartialTick, targetPartialTick, smooth);
     }
 
+    private void evictOldestLocked() {
+        if (states.isEmpty()) {
+            return;
+        }
+        long oldestKey = states.firstLongKey();
+        states.removeFirst();
+        removeFromChunkIndexLocked(oldestKey);
+    }
+
     private void pruneStaleEntries(long tick) {
         synchronized (indexLock) {
             ObjectIterator<Long2ObjectMap.Entry<AnimationState>> it = states.long2ObjectEntrySet().fastIterator();
@@ -312,6 +360,10 @@ public final class AnimationManager {
 
     public int getTrackedAnimationCount() {
         return trackedCount;
+    }
+
+    public int getMaxEntries() {
+        return maxEntries;
     }
 
     public int getActiveAnimationsThisFrame() {

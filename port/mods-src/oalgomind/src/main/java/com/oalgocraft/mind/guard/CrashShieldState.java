@@ -161,7 +161,7 @@ public final class CrashShieldState {
         }
     }
 
-    private final int maxEntries;
+    private volatile int maxEntries;
     private final int screenCloseThreshold;
     private final Object bufferLock = new Object();
     private final LinkedHashMap<String, MutableEntry> entries = new LinkedHashMap<>();
@@ -196,6 +196,19 @@ public final class CrashShieldState {
         ctx.registerRpc("errors.stats", this::rpcStats);
         ctx.registerRpc("errors.clear", this::rpcClear);
         return this;
+    }
+
+    /** Updates the bounded entry capacity (clamped) and trims excess oldest entries if lowered. */
+    public void setMaxEntries(int maxEntries) {
+        int clamped = Math.max(MIN_MAX_ENTRIES, Math.min(MAX_MAX_ENTRIES, maxEntries));
+        synchronized (bufferLock) {
+            this.maxEntries = clamped;
+            while (entries.size() > clamped) {
+                var it = entries.entrySet().iterator();
+                it.next();
+                it.remove();
+            }
+        }
     }
 
     /**

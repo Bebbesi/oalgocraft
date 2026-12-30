@@ -11,13 +11,54 @@ import java.util.Locale;
 import java.util.Properties;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import net.neoforged.fml.loading.FMLPaths;
 
 public final class NameTagTweakConfig {
     private static final String FILE_NAME = "oalgo-nametag-tweak.properties";
-    private static final long RELOAD_CHECK_NS = 2_000_000_000L;
+    // Poll passively every 30s during gameplay; Options/NameTag screens trigger immediate checks.
+    private static final long RELOAD_CHECK_NS = 30_000_000_000L;
     private static final Object FILE_LOCK = new Object();
     private static final AtomicBoolean RELOAD_IN_FLIGHT = new AtomicBoolean(false);
+
+    public record ConfigSnapshot(
+            float scale,
+            float backgroundOpacity,
+            boolean dropShadow,
+            boolean vrcPillStyle,
+            boolean vrcVoiceIcon,
+            float voiceIconOffsetX,
+            float pillOffsetY,
+            boolean showInMenu,
+            boolean showSelfNameTag,
+            UiTheme uiTheme,
+            TextColorPreset textColor,
+            float plateOpacity) {
+        public static final ConfigSnapshot DEFAULTS = new ConfigSnapshot(
+                0.62f, 0.0f, true, true, true, 7.2f, 0.0f, true, true,
+                UiTheme.VRCHAT, TextColorPreset.THEME, 1.0f);
+
+        public int effectiveTextRgb() {
+            return textColor.rgb >= 0 ? textColor.rgb : uiTheme.defaultTextRgb;
+        }
+
+        public int resolveTextArgb(int originalArgb) {
+            int alpha = originalArgb & 0xFF000000;
+            if (textColor != TextColorPreset.THEME) {
+                return alpha | textColor.rgb;
+            }
+            if ((originalArgb & 0x00FFFFFF) == 0x00FFFFFF) {
+                return alpha | uiTheme.defaultTextRgb;
+            }
+            return originalArgb;
+        }
+
+        public int plateTintArgb(float alphaMultiplier) {
+            float clampedOpacity = Math.max(0.30f, Math.min(1.00f, plateOpacity));
+            int a = Math.max(0, Math.min(255, Math.round(clampedOpacity * alphaMultiplier * 255.0f)));
+            return (a << 24) | 0x00FFFFFF;
+        }
+    }
 
     public static volatile float scale = 0.62f;
     public static volatile float backgroundOpacity = 0.0f;
@@ -32,16 +73,21 @@ public final class NameTagTweakConfig {
     public static volatile TextColorPreset textColor = TextColorPreset.THEME;
     public static volatile float plateOpacity = 1.0f;
 
+    private static volatile ConfigSnapshot currentSnapshot = ConfigSnapshot.DEFAULTS;
     private static volatile Path testConfigDirOverride = null;
     private static volatile Path cachedConfigPath = null;
-    private static volatile long lastCheckNs = 0L;
+    private static final AtomicLong lastCheckNs = new AtomicLong(0L);
     private static volatile long lastModifiedMs = -1L;
 
     private NameTagTweakConfig() {}
 
+    public static ConfigSnapshot snapshot() {
+        return currentSnapshot;
+    }
+
     static void setConfigDirForTest(Path dir) {
         testConfigDirOverride = dir;
-        lastCheckNs = 0L;
+        lastCheckNs.set(0L);
         lastModifiedMs = -1L;
     }
 
@@ -59,11 +105,17 @@ public final class NameTagTweakConfig {
         }
     }
 
+    /** Forces an immediate async disk check (e.g. when opening Options or NameTag settings). */
+    public static void triggerReloadCheck() {
+        lastCheckNs.set(0L);
+        maybeReload();
+    }
+
     public static void maybeReload() {
         long now = System.nanoTime();
-        long prev = lastCheckNs;
+        long prev = lastCheckNs.get();
         if (prev != 0L && now - prev < RELOAD_CHECK_NS) return;
-        lastCheckNs = now;
+        if (!lastCheckNs.compareAndSet(prev, now)) return;
         Path path = configPath();
         if (path == null) return;
         if (testConfigDirOverride != null) {
@@ -114,26 +166,55 @@ public final class NameTagTweakConfig {
         return (a << 24) | 0x00FFFFFF;
     }
 
+    public static void syncSnapshotFromFields() {
+        currentSnapshot = new ConfigSnapshot(
+                scale,
+                backgroundOpacity,
+                dropShadow,
+                vrcPillStyle,
+                vrcVoiceIcon,
+                voiceIconOffsetX,
+                pillOffsetY,
+                showInMenu,
+                showSelfNameTag,
+                uiTheme,
+                textColor,
+                plateOpacity);
+    }
+
     public static void resetDefaults() {
-        scale = 0.62f;
-        backgroundOpacity = 0.0f;
-        dropShadow = true;
-        vrcPillStyle = true;
-        vrcVoiceIcon = true;
-        voiceIconOffsetX = 7.2f;
-        pillOffsetY = 0.0f;
-        showInMenu = true;
-        showSelfNameTag = true;
-        uiTheme = UiTheme.VRCHAT;
-        textColor = TextColorPreset.THEME;
-        plateOpacity = 1.0f;
-        save();
+        synchronized (FILE_LOCK) {
+            ConfigSnapshot defaults = ConfigSnapshot.DEFAULTS;
+            applySnapshotToFields(defaults);
+            currentSnapshot = defaults;
+            save();
+        }
+    }
+
+    private static void applySnapshotToFields(ConfigSnapshot snap) {
+        scale = snap.scale();
+        backgroundOpacity = snap.backgroundOpacity();
+        dropShadow = snap.dropShadow();
+        vrcPillStyle = snap.vrcPillStyle();
+        vrcVoiceIcon = snap.vrcVoiceIcon();
+        voiceIconOffsetX = snap.voiceIconOffsetX();
+        pillOffsetY = snap.pillOffsetY();
+        showInMenu = snap.showInMenu();
+        showSelfNameTag = snap.showSelfNameTag();
+        uiTheme = snap.uiTheme();
+        textColor = snap.textColor();
+        plateOpacity = snap.plateOpacity();
     }
 
     public static void save() {
         Path path = configPath();
         if (path == null) return;
         synchronized (FILE_LOCK) {
+            ConfigSnapshot snap = new ConfigSnapshot(
+                    scale, backgroundOpacity, dropShadow, vrcPillStyle, vrcVoiceIcon,
+                    voiceIconOffsetX, pillOffsetY, showInMenu, showSelfNameTag,
+                    uiTheme, textColor, plateOpacity);
+            currentSnapshot = snap;
             Path tmp = null;
             try {
                 Path parent = path.getParent();
@@ -143,18 +224,18 @@ public final class NameTagTweakConfig {
                 String content = String.join("\n",
                     "# Configurazione locale OalgoCraft HUD & NameTag Themes",
                     "# Modificabile dal menu ESC -> Opzioni -> icona sotto Distant Horizons!",
-                    "uiTheme=" + uiTheme.key,
-                    "textColor=" + textColor.key,
-                    "plateOpacity=" + fmt(plateOpacity),
-                    "scale=" + fmt(scale),
-                    "backgroundOpacity=" + fmt(backgroundOpacity),
-                    "dropShadow=" + dropShadow,
-                    "vrcPillStyle=" + vrcPillStyle,
-                    "vrcVoiceIcon=" + vrcVoiceIcon,
-                    "voiceIconOffsetX=" + fmt(voiceIconOffsetX),
-                    "pillOffsetY=" + fmt(pillOffsetY),
-                    "showInMenu=" + showInMenu,
-                    "showSelfNameTag=" + showSelfNameTag,
+                    "uiTheme=" + snap.uiTheme().key,
+                    "textColor=" + snap.textColor().key,
+                    "plateOpacity=" + fmt(snap.plateOpacity()),
+                    "scale=" + fmt(snap.scale()),
+                    "backgroundOpacity=" + fmt(snap.backgroundOpacity()),
+                    "dropShadow=" + snap.dropShadow(),
+                    "vrcPillStyle=" + snap.vrcPillStyle(),
+                    "vrcVoiceIcon=" + snap.vrcVoiceIcon(),
+                    "voiceIconOffsetX=" + fmt(snap.voiceIconOffsetX()),
+                    "pillOffsetY=" + fmt(snap.pillOffsetY()),
+                    "showInMenu=" + snap.showInMenu(),
+                    "showSelfNameTag=" + snap.showSelfNameTag(),
                     ""
                 );
                 tmp = path.resolveSibling(FILE_NAME + ".tmp." + ProcessHandle.current().pid() + "." + Thread.currentThread().threadId());
@@ -166,7 +247,7 @@ public final class NameTagTweakConfig {
                 }
                 tmp = null;
                 lastModifiedMs = Files.getLastModifiedTime(path).toMillis();
-                lastCheckNs = System.nanoTime();
+                lastCheckNs.set(System.nanoTime());
             } catch (IOException ignored) {
             } finally {
                 if (tmp != null) {
@@ -201,20 +282,23 @@ public final class NameTagTweakConfig {
     private static void readFile(Path path) throws IOException {
         Properties props = new Properties();
         try (BufferedReader reader = Files.newBufferedReader(path, StandardCharsets.UTF_8)) { props.load(reader); }
-        uiTheme = UiTheme.fromKey(props.getProperty("uiTheme"));
-        textColor = TextColorPreset.fromKey(props.getProperty("textColor"));
-        plateOpacity = clampFloat(props.getProperty("plateOpacity"), 1.0f, 0.30f, 1.00f);
-        scale = clampFloat(props.getProperty("scale"), 0.62f, 0.25f, 1.50f);
-        backgroundOpacity = clampFloat(props.getProperty("backgroundOpacity"), 0.0f, 0.0f, 1.0f);
-        dropShadow = parseBool(props.getProperty("dropShadow"), true);
-        vrcPillStyle = parseBool(props.getProperty("vrcPillStyle"), true);
-        vrcVoiceIcon = parseBool(props.getProperty("vrcVoiceIcon"), true);
-        voiceIconOffsetX = clampFloat(props.getProperty("voiceIconOffsetX"), 7.2f, -4.0f, 18.0f);
-        pillOffsetY = clampFloat(props.getProperty("pillOffsetY"), 0.0f, -8.0f, 8.0f);
-        showInMenu = parseBool(props.getProperty("showInMenu"), true);
-        showSelfNameTag = parseBool(props.getProperty("showSelfNameTag"), true);
+        ConfigSnapshot parsed = new ConfigSnapshot(
+                clampFloat(props.getProperty("scale"), 0.62f, 0.25f, 1.50f),
+                clampFloat(props.getProperty("backgroundOpacity"), 0.0f, 0.0f, 1.0f),
+                parseBool(props.getProperty("dropShadow"), true),
+                parseBool(props.getProperty("vrcPillStyle"), true),
+                parseBool(props.getProperty("vrcVoiceIcon"), true),
+                clampFloat(props.getProperty("voiceIconOffsetX"), 7.2f, -4.0f, 18.0f),
+                clampFloat(props.getProperty("pillOffsetY"), 0.0f, -8.0f, 8.0f),
+                parseBool(props.getProperty("showInMenu"), true),
+                parseBool(props.getProperty("showSelfNameTag"), true),
+                UiTheme.fromKey(props.getProperty("uiTheme")),
+                TextColorPreset.fromKey(props.getProperty("textColor")),
+                clampFloat(props.getProperty("plateOpacity"), 1.0f, 0.30f, 1.00f));
+        currentSnapshot = parsed;
+        applySnapshotToFields(parsed);
         lastModifiedMs = Files.getLastModifiedTime(path).toMillis();
-        lastCheckNs = System.nanoTime();
+        lastCheckNs.set(System.nanoTime());
     }
 
     private static boolean parseBool(String raw, boolean fallback) {

@@ -19,6 +19,8 @@ import time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 PY = sys.executable
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from bench_server_perf import kill_process_tree  # noqa: E402
+from jvm_flags import decode_output  # noqa: E402
 from rcon import Rcon  # noqa: E402
 
 
@@ -28,9 +30,9 @@ def wait_rcon(proc, timeout):
         if proc.poll() is not None:
             return None
         try:
-            r = Rcon()
-            if "players online" in r.cmd("list"):
-                return r, round(time.time() - t0, 1)
+            with Rcon() as r:
+                if "players online" in r.cmd("list"):
+                    return True, round(time.time() - t0, 1)
         except OSError:
             pass
         time.sleep(3)
@@ -38,18 +40,33 @@ def wait_rcon(proc, timeout):
 
 
 def profile(label, a):
-    p = subprocess.run([PY, os.path.join(ROOT, "scripts", "profile_server.py"), "--label", label, "--radius", str(a.radius),
-                        "--center", str(a.center[0]), str(a.center[1]), "--timeout", str(a.gen_timeout), "--jfr", a.jfr],
-                       capture_output=True, text=True)
-    m = re.search(r"^SUMMARY (.*)$", p.stdout, re.M)
-    return json.loads(m.group(1)) if m else {"error": (p.stdout + p.stderr)[-500:]}
+    try:
+        p = subprocess.run(
+            [PY, os.path.join(ROOT, "scripts", "profile_server.py"), "--label", label, "--radius", str(a.radius),
+             "--center", str(a.center[0]), str(a.center[1]), "--timeout", str(a.gen_timeout), "--jfr", a.jfr],
+            capture_output=True, timeout=a.gen_timeout + 600,
+        )
+    except subprocess.TimeoutExpired:
+        return {"error": f"profile_server.py timed out after {a.gen_timeout + 600}s"}
+    stdout = decode_output(p.stdout)
+    stderr = decode_output(p.stderr)
+    m = re.search(r"^SUMMARY (.*)$", stdout, re.M)
+    return json.loads(m.group(1)) if m else {"error": (stdout + stderr)[-500:]}
 
 
 def region_mb():
     d = os.path.join(ROOT, "_server", "world", "region")
     if not os.path.isdir(d):
         return None
-    return round(sum(os.path.getsize(os.path.join(d, f)) for f in os.listdir(d)) / 2**20, 1)
+    total = 0
+    with os.scandir(d) as it:
+        for entry in it:
+            try:
+                if entry.is_file():
+                    total += entry.stat().st_size
+            except OSError:
+                continue
+    return round(total / 2**20, 1)
 
 
 # Four 16x16-chunk blocks inside the generated square (chunks -20..19), clear of the spawn chunks around 0,0.
@@ -64,9 +81,10 @@ def write_bench_pack():
     d = os.path.join(ROOT, "_server", "world", "datapacks", BENCH_PACK)
     fn = os.path.join(d, "data", BENCH_PACK, "function")
     os.makedirs(fn, exist_ok=True)
-    json.dump({"pack": {"min_format": 129, "max_format": 129, "description": "OalgoCraft chunk-loading benchmark"}},
-              open(os.path.join(d, "pack.mcmeta"), "w"))
-    open(os.path.join(fn, "setup.mcfunction"), "w").write("scoreboard objectives add oalgo_bench dummy\n")
+    with open(os.path.join(d, "pack.mcmeta"), "w", encoding="utf-8") as fh:
+        json.dump({"pack": {"min_format": 129, "max_format": 129, "description": "OalgoCraft chunk-loading benchmark"}}, fh)
+    with open(os.path.join(fn, "setup.mcfunction"), "w", encoding="utf-8") as fh:
+        fh.write("scoreboard objectives add oalgo_bench dummy\n")
     for i, (bx, bz) in enumerate(LOAD_BLOCKS):
         lines = ["scoreboard players set #n oalgo_bench 0"]
         # "execute if loaded" passes only for entity-ticking chunks whose entities are loaded; during the load test
@@ -75,29 +93,37 @@ def write_bench_pack():
         # chunk always counts.
         lines += [f"execute unless block {cx * 16 + 8} 64 {cz * 16 + 8} minecraft:structure_void run scoreboard players add #n oalgo_bench 1"
                   for cx in range(bx, bx + 16) for cz in range(bz, bz + 16)]
-        open(os.path.join(fn, f"count_{i}.mcfunction"), "w").write("\n".join(lines) + "\n")
+        with open(os.path.join(fn, f"count_{i}.mcfunction"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(lines) + "\n")
 
 
 def load_test(r, timeout=300):
     """Time loading chunks that are on disk and not in memory: force-load a 16x16 block, then count its loaded
-    chunks (bench datapack) every 50 ms until all 256 are loaded. Chunky can't do this: it skips existing chunks."""
+    chunks (bench datapack) every 100 ms until all 256 are loaded. Chunky can't do this: it skips existing chunks."""
     setup = r.cmd(f"function {BENCH_PACK}:setup")
     if re.search(r"Unknown|Can't find|Incorrect", setup):  # vanilla answers "Running function ..." on success
         return {"error": "benchmark datapack not loaded: " + setup.strip()[:120]}
     times = []
-    for i, (bx, bz) in enumerate(LOAD_BLOCKS):
-        t0 = time.time()
-        r.cmd(f"forceload add {bx * 16} {bz * 16} {(bx + 15) * 16} {(bz + 15) * 16}")
-        n = 0
-        while time.time() - t0 < timeout:
-            r.cmd(f"function {BENCH_PACK}:count_{i}")
-            m = re.search(r"has (\d+)", r.cmd("scoreboard players get #n oalgo_bench"))
-            n = int(m.group(1)) if m else 0
-            if n >= 256:
-                break
-            time.sleep(0.05)
-        times.append(round(time.time() - t0, 2) if n >= 256 else None)
-    r.cmd("forceload remove all")
+    try:
+        for i, (bx, bz) in enumerate(LOAD_BLOCKS):
+            x0, z0, x1, z1 = bx * 16, bz * 16, (bx + 15) * 16, (bz + 15) * 16
+            t0 = time.time()
+            r.cmd(f"forceload add {x0} {z0} {x1} {z1}")
+            n = 0
+            while time.time() - t0 < timeout:
+                r.cmd(f"function {BENCH_PACK}:count_{i}")
+                m = re.search(r"has (\d+)", r.cmd("scoreboard players get #n oalgo_bench"))
+                n = int(m.group(1)) if m else 0
+                if n >= 256:
+                    break
+                time.sleep(0.1)
+            times.append(round(time.time() - t0, 2) if n >= 256 else None)
+            r.cmd(f"forceload remove {x0} {z0} {x1} {z1}")
+    finally:
+        try:
+            r.cmd("forceload remove all")
+        except OSError:
+            pass
     ok = [t for t in times if t is not None]
     return {"block_seconds": times, "chunks": 256 * len(ok),
             "chunks_per_second": round(256 * len(ok) / sum(ok), 1) if ok else None}
@@ -106,7 +132,7 @@ def load_test(r, timeout=300):
 def run_one(name, xms, xmx, a):
     label = f"{a.tag}{name}_{xms}_{xmx}"
     env = dict(os.environ, OALGO_JVM_PROFILE=name, OALGO_XMS=str(xms), OALGO_XMX=str(xmx), OALGO_PROPS=a.props)
-    subprocess.run([PY, os.path.join(ROOT, "scripts", "setup_test_server.py")], env=env, check=True)
+    subprocess.run([PY, os.path.join(ROOT, "scripts", "setup_test_server.py")], env=env, check=True, timeout=300)
     t0 = time.time()
     res = {"label": label, "profile": name, "xms": xms, "xmx": xmx, "props": a.props}
 
@@ -114,32 +140,46 @@ def run_one(name, xms, xmx, a):
         with open(os.path.join(ROOT, "_build", "profile", f"bench_{label}{suffix}.server.out"), "w", encoding="utf-8") as out:
             cmd = [PY, "-u", os.path.join(ROOT, "scripts", "mc_server_test.py"), "--owner", "bench",
                    "--timeout", str(a.boot_timeout + a.gen_timeout + 600), "--wait", str(a.gen_timeout + 300), "--cmd", "list"]
-            proc = subprocess.Popen(cmd + (["--fresh"] if fresh else []), stdout=out, stderr=subprocess.STDOUT, env=env)
-        return proc, wait_rcon(proc, a.boot_timeout)
+            proc = subprocess.Popen(
+                cmd + (["--fresh"] if fresh else []), stdout=out, stderr=subprocess.STDOUT,
+                env=env, start_new_session=(os.name != "nt"),
+            )
+        return proc
 
     def stop(proc):
         try:
-            Rcon().cmd("stop")
-        except OSError:
+            with Rcon() as r:
+                r.cmd("stop")
+        except (OSError, RuntimeError, SystemExit):
             pass
         try:
             proc.wait(timeout=300)
         except subprocess.TimeoutExpired:
             # mc_server_test.py and the server JVM it started (its child): only this run's own process tree
-            subprocess.run(["taskkill", "/pid", str(proc.pid), "/t", "/f"], capture_output=True)
+            kill_process_tree(proc.pid)
+            try:
+                proc.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                pass
 
-    proc, got = start(True, "")
-    if not got:
-        res["error"] = "server did not come up"
-        subprocess.run(["taskkill", "/pid", str(proc.pid), "/t", "/f"], capture_output=True)
-        return res
-    res["boot_to_rcon_s"] = got[1]
+    proc = start(True, "")
     try:
+        got = wait_rcon(proc, a.boot_timeout)
+        if not got:
+            res["error"] = "server did not come up"
+            kill_process_tree(proc.pid)
+            try:
+                proc.wait(timeout=30)
+            except subprocess.TimeoutExpired:
+                pass
+            return res
+        res["boot_to_rcon_s"] = got[1]
         time.sleep(a.settle)
         res.update(profile(label, a))
         # chunk writing: flush everything still dirty (sync-chunk-writes decides whether each write is fsynced)
         t = time.time()
-        Rcon().cmd("save-all flush")
+        with Rcon() as r:
+            r.cmd("save-all flush")
         res["save_flush_s"] = round(time.time() - t, 2)
     finally:
         stop(proc)
@@ -147,18 +187,24 @@ def run_one(name, xms, xmx, a):
     if a.load_pass:
         # restart on the same world: the chunks are on disk and none is in the server's memory
         write_bench_pack()
-        proc, got = start(False, "_load")
-        if got:
-            try:
+        proc = start(False, "_load")
+        try:
+            got = wait_rcon(proc, a.boot_timeout)
+            if got:
                 time.sleep(a.settle)
-                res["load"] = load_test(Rcon())
-            except OSError as e:
-                res["load"] = {"error": repr(e)}
-            finally:
-                stop(proc)
-        else:
-            subprocess.run(["taskkill", "/pid", str(proc.pid), "/t", "/f"], capture_output=True)
-            res["load"] = {"error": "server did not come up for the load pass"}
+                with Rcon() as r:
+                    res["load"] = load_test(r)
+            else:
+                kill_process_tree(proc.pid)
+                try:
+                    proc.wait(timeout=30)
+                except subprocess.TimeoutExpired:
+                    pass
+                res["load"] = {"error": "server did not come up for the load pass"}
+        except (OSError, RuntimeError) as e:
+            res["load"] = {"error": repr(e)}
+        finally:
+            stop(proc)
     res["total_s"] = round(time.time() - t0, 1)
     with open(os.path.join(ROOT, "_build", "profile", f"bench_{label}.json"), "w", encoding="utf-8") as fh:
         json.dump(res, fh, indent=1)
@@ -189,18 +235,28 @@ def main():
             name, xms, xmx = parts
         else:
             ap.error(f"invalid profile spec {spec!r}: expected name or name:xms_gb:xmx_gb")
-        res = run_one(name, int(xms), int(xmx), a)
+        try:
+            xms_gb, xmx_gb = int(xms), int(xmx)
+        except ValueError:
+            ap.error(f"invalid heap sizes in profile spec {spec!r}: expected integers")
+        if xms_gb <= 0 or xmx_gb <= 0:
+            ap.error(f"invalid heap sizes in profile spec {spec!r}: must be >= 1 GB")
+        res = run_one(name, xms_gb, xmx_gb, a)
         rows.append(res)
         print("RESULT " + json.dumps(res), flush=True)
     print(f"\n{'profile':22} {'boot s':>7} {'chunks/s':>9} {'mspt med':>9} {'mspt max':>9} {'gc max ms':>9} "
           f"{'gc p99':>7} {'heap MB':>8} {'RSS MB':>7}")
     for r in rows:
         gc = r.get("gc") or {}
+        load_note = ""
+        if r.get("load"):
+            load_note = (f", load ERROR {r['load']['error'][:60]}" if r["load"].get("error")
+                         else f", load {r['load'].get('chunks_per_second')} c/s")
         print(f"{r['label']:22} {r.get('boot_to_rcon_s', '-')!s:>7} {r.get('chunks_per_second', '-')!s:>9} "
               f"{r.get('median_mspt', '-')!s:>9} {r.get('max_mspt', '-')!s:>9} {gc.get('max', '-')!s:>9} "
               f"{gc.get('p99', '-')!s:>7} {r.get('peak_heap_mb', '-')!s:>8} {r.get('peak_rss_mb', '-')!s:>7}"
               + f"  flush {r.get('save_flush_s')} s, region {r.get('region_mb')} MB"
-              + (f", load {r['load'].get('chunks_per_second')} c/s" if r.get("load") else "")
+              + load_note
               + (f"  ERROR {r['error'][:80]}" if r.get("error") else ""))
 
 

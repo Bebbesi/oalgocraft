@@ -53,10 +53,11 @@ class AnimationManagerTest {
         float atMid = manager.getInterpolatedPartialTick(pos, LodLevel.LOD0, 15L, 0.85f);
         assertEquals(0.55f, atMid, 1e-4f, "Mid-resync should smoothly interpolate");
 
-        // End of resync (10 ticks elapsed) -> fully synced to 0.85
+        // End of resync (10 ticks elapsed) -> fully synced to 0.85 and evicted cleanly
         float atEnd = manager.getInterpolatedPartialTick(pos, LodLevel.LOD0, 20L, 0.85f);
         assertEquals(0.85f, atEnd, 1e-4f);
-        assertFalse(manager.getState(pos).isResyncing());
+        var endState = manager.getState(pos);
+        assertTrue(endState == null || !endState.isResyncing());
     }
 
     @Test
@@ -125,5 +126,47 @@ class AnimationManagerTest {
                 "Phase must strictly satisfy [0, 1), got " + negBoundary);
         assertEquals(0.0f, manager.getInterpolatedPhase(pos, LodLevel.LOD0, 1L, 0.5f, Float.NaN));
         assertEquals(0.0f, manager.getInterpolatedPhase(pos, LodLevel.LOD0, 1L, 0.5f, Float.POSITIVE_INFINITY));
+    }
+
+    @Test
+    void horizontalFloorMachinesSpreadEvenlyAcrossLod1AnimationTicks() {
+        AnimationManager manager = new AnimationManager(6);
+        int activeAtEvenTick = 0;
+        int total = 100;
+        for (int x = 0; x < 10; x++) {
+            for (int z = 0; z < 10; z++) {
+                // Identical Y=64 previously clumped 100% onto even ticks due to pos.asLong() % interval.
+                if (manager.shouldAnimate(new BlockPos(x, 64, z), LodLevel.LOD1, 0L, 2)) {
+                    activeAtEvenTick++;
+                }
+            }
+        }
+        assertTrue(activeAtEvenTick > 25 && activeAtEvenTick < 75,
+            "Expected balanced horizontal-layer animation staggering, got " + activeAtEvenTick + "/" + total);
+    }
+
+    @Test
+    void respectsMaxEntriesCapAndEffectivePresetInterval() {
+        AnimationManager manager = new AnimationManager(6, 4);
+        for (int i = 0; i < 10; i++) {
+            manager.getInterpolatedPartialTick(new BlockPos(i, 64, 0).asLong(), LodLevel.LOD2, i, 0.2f, 4);
+        }
+        assertEquals(4, manager.getTrackedAnimationCount(), "LRU cap must bound AnimationManager entries");
+
+        // Verify LOD1 honors custom effectiveIntervalTicks=4 (at elapsed=0, raw=0.0 -> 0.0; elapsed=2, raw=0.0 -> 0.5)
+        BlockPos p = new BlockPos(50, 64, 50);
+        manager.getInterpolatedPartialTick(p.asLong(), LodLevel.LOD1, 10L, 0.0f, 4);
+        float mid = manager.getInterpolatedPartialTick(p.asLong(), LodLevel.LOD1, 12L, 0.0f, 4);
+        assertEquals(0.5f, mid, 1e-4f, "LOD1 interpolation must use configured interval instead of hardcoded 2");
+    }
+
+    @Test
+    void lod1ToLod0TransitionsImmediatelyWithoutResyncDrag() {
+        AnimationManager manager = new AnimationManager(10);
+        BlockPos p = new BlockPos(2, 64, 2);
+        manager.getInterpolatedPartialTick(p.asLong(), LodLevel.LOD1, 0L, 0.1f, 2);
+        float atLod0 = manager.getInterpolatedPartialTick(p.asLong(), LodLevel.LOD0, 1L, 0.85f, 1);
+        assertEquals(0.85f, atLod0, 1e-4f, "LOD1 -> LOD0 should snap straight to live partialTick without dragging");
+        assertEquals(0, manager.getTrackedAnimationCount(), "Synced LOD0 entry should be evicted from AnimationManager");
     }
 }

@@ -64,11 +64,47 @@ public final class PackIndexCodec {
         }
     }
 
+    private static final class ExposedBaos extends ByteArrayOutputStream {
+        ExposedBaos(int initialCapacity) {
+            super(initialCapacity);
+        }
+
+        byte[] finishWithCrc32() throws IOException {
+            int bodyLen = this.count;
+            int totalLen = bodyLen + 4;
+            if (totalLen > MAX_FILE_BYTES) {
+                throw new IOException("Pack index cache exceeds MAX_FILE_BYTES: " + totalLen);
+            }
+            CRC32 crc = new CRC32();
+            crc.update(this.buf, 0, bodyLen);
+            int checksum = (int) crc.getValue();
+            byte[] out = this.buf.length >= totalLen ? this.buf : Arrays.copyOf(this.buf, totalLen);
+            out[bodyLen] = (byte) (checksum >>> 24);
+            out[bodyLen + 1] = (byte) (checksum >>> 16);
+            out[bodyLen + 2] = (byte) (checksum >>> 8);
+            out[bodyLen + 3] = (byte) checksum;
+            return out.length == totalLen ? out : Arrays.copyOf(out, totalLen);
+        }
+    }
+
+    private static final class StringScratch {
+        byte[] buf = new byte[256];
+
+        byte[] ensure(int len) {
+            if (this.buf.length < len) {
+                this.buf = new byte[Math.max(len, this.buf.length << 1)];
+            }
+            return this.buf;
+        }
+    }
+
     /**
      * Serializes {@code fingerprint} and {@code data} into a CRC32-protected binary payload.
      */
     public static byte[] encode(PackIndexFingerprint fingerprint, PackIndexData data) throws IOException {
-        ByteArrayOutputStream baos = new ByteArrayOutputStream(4096);
+        int nsCount = data.namespaces().size();
+        int initialCap = Math.min(1 << 20, Math.max(4096, nsCount * 256));
+        ExposedBaos baos = new ExposedBaos(initialCap);
         DataOutputStream out = new DataOutputStream(baos);
 
         out.writeInt(MAGIC);
@@ -104,21 +140,7 @@ public final class PackIndexCodec {
             }
         }
         out.flush();
-
-        byte[] body = baos.toByteArray();
-        if (body.length + 4 > MAX_FILE_BYTES) {
-            throw new IOException("Pack index cache exceeds MAX_FILE_BYTES: " + (body.length + 4));
-        }
-        CRC32 crc = new CRC32();
-        crc.update(body);
-        int checksum = (int) crc.getValue();
-
-        byte[] full = Arrays.copyOf(body, body.length + 4);
-        full[body.length] = (byte) (checksum >>> 24);
-        full[body.length + 1] = (byte) (checksum >>> 16);
-        full[body.length + 2] = (byte) (checksum >>> 8);
-        full[body.length + 3] = (byte) checksum;
-        return full;
+        return baos.finishWithCrc32();
     }
 
     /**
@@ -155,14 +177,15 @@ public final class PackIndexCodec {
                 throw new CorruptCacheException("Unsupported format version: " + version);
             }
 
-            String rootPrefix = readString(in);
+            StringScratch scratch = new StringScratch();
+            String rootPrefix = readString(in, scratch);
             int rootCount = in.readInt();
             if (rootCount <= 0 || rootCount > MAX_ROOTS) {
                 throw new CorruptCacheException("Invalid rootCount: " + rootCount);
             }
             List<PackIndexFingerprint.RootEntry> roots = new ArrayList<>(rootCount);
             for (int i = 0; i < rootCount; i++) {
-                String fileName = readString(in);
+                String fileName = readString(in, scratch);
                 long sizeBytes = in.readLong();
                 long mtimeMillis = in.readLong();
                 roots.add(new PackIndexFingerprint.RootEntry(fileName, sizeBytes, mtimeMillis));
@@ -186,7 +209,7 @@ public final class PackIndexCodec {
             String[] namespaces = new String[nsCount];
             Map<String, String[]> entriesByNs = HashMap.newHashMap(nsCount);
             for (int i = 0; i < nsCount; i++) {
-                String ns = readString(in);
+                String ns = readString(in, scratch);
                 namespaces[i] = ns;
                 int entryCount = in.readInt();
                 if (entryCount < 0 || entryCount > MAX_ENTRIES_PER_NAMESPACE) {
@@ -202,7 +225,7 @@ public final class PackIndexCodec {
                     if (shared < 0 || shared > prev.length()) {
                         throw new CorruptCacheException("Invalid shared prefix length: " + shared);
                     }
-                    String suffix = readString(in);
+                    String suffix = readString(in, scratch);
                     String fullPath = shared == 0 ? suffix : prev.substring(0, shared) + suffix;
                     entries[j] = fullPath;
                     prev = fullPath;
@@ -269,7 +292,7 @@ public final class PackIndexCodec {
         out.write(utf8);
     }
 
-    private static String readString(DataInputStream in) throws IOException {
+    private static String readString(DataInputStream in, StringScratch scratch) throws IOException {
         int len = readVarInt(in);
         if (len < 0 || len > MAX_STRING_BYTES) {
             throw new CorruptCacheException("Invalid string length: " + len);
@@ -277,12 +300,12 @@ public final class PackIndexCodec {
         if (len == 0) {
             return "";
         }
-        byte[] buf = new byte[len];
+        byte[] buf = scratch.ensure(len);
         try {
-            in.readFully(buf);
+            in.readFully(buf, 0, len);
         } catch (EOFException e) {
             throw new CorruptCacheException("Truncated string in cache", e);
         }
-        return new String(buf, StandardCharsets.UTF_8);
+        return new String(buf, 0, len, StandardCharsets.UTF_8);
     }
 }

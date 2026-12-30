@@ -290,6 +290,7 @@ class HttpServerTests(unittest.TestCase):
         os.makedirs(oa.Handler.upload_dir, exist_ok=True)
         oa.Handler.secure_cookie = False
         oa.Handler.admin_sessions.clear()
+        oa.Handler.invalidate_mods_cache()
 
         r2cfg = mock.Mock()
         r2cfg.load.return_value = {"endpoint": TEST_ENDPOINT, "bucket": TEST_BUCKET,
@@ -299,6 +300,7 @@ class HttpServerTests(unittest.TestCase):
 
         for lim in (oa.LOGIN_FAIL_IP, oa.LOGIN_FAIL_USER, oa.REGISTER_IP, oa.ADMIN_FAIL_IP, oa.API_IP):
             lim.events.clear()
+            lim.in_flight.clear()
 
         self.server = oa.Server(("127.0.0.1", 0), oa.Handler)
         self.port = self.server.server_address[1]
@@ -314,6 +316,7 @@ class HttpServerTests(unittest.TestCase):
          oa.Handler.secure_cookie, orig_sessions) = self.orig_handler_state
         oa.Handler.admin_sessions.clear()
         oa.Handler.admin_sessions.update(orig_sessions)
+        oa.Handler.invalidate_mods_cache()
 
     def request(self, method, path, body=None, headers=None):
         conn = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
@@ -516,6 +519,7 @@ class HttpServerTests(unittest.TestCase):
 
         # Adding a mod changes the ETag and returns 200 with updated listing.
         self.fake_r2.items.append(("second.jar", 456, "2026-12-27T01:03:00Z", "etag-second"))
+        oa.Handler.invalidate_mods_cache()
         status, hdrs2, body2 = self.request(
             "GET", "/api/mods",
             headers={"Authorization": f"Bearer {token}", "If-None-Match": etag},
@@ -527,6 +531,7 @@ class HttpServerTests(unittest.TestCase):
 
         # A case-only rename with identical size & R2 ETag must still invalidate the /api/mods ETag.
         self.fake_r2.items[-1] = ("Second.jar", 456, "2026-12-27T01:03:00Z", "etag-second")
+        oa.Handler.invalidate_mods_cache()
         status, hdrs3, body3 = self.request(
             "GET", "/api/mods",
             headers={"Authorization": f"Bearer {token}", "If-None-Match": etag2},
@@ -577,6 +582,313 @@ class HttpServerTests(unittest.TestCase):
                     with self.assertRaises(SystemExit) as ctx:
                         oa.main()
             self.assertIn("--cert and --key", str(ctx.exception))
+
+    def test_rate_limiter_lru_eviction_and_atomic_reservations(self):
+        limiter = oa.RateLimiter(limit=2, window=60, max_keys=4)
+        with mock.patch.object(oa.time, "monotonic", return_value=10.0):
+            limiter.hit("k1")
+            limiter.hit("k2")
+            limiter.hit("k3")
+        with mock.patch.object(oa.time, "monotonic", return_value=15.0):
+            # Touch k1 so it becomes the most recently used key, then trigger eviction with k5.
+            limiter.hit("k1")
+            limiter.hit("k4")
+            limiter.hit("k5")
+            self.assertIn("k1", limiter.events)
+            self.assertNotIn("k2", limiter.events)
+
+        # In-flight reservations block concurrent overshoot even before PBKDF2 finishes.
+        rlim = oa.RateLimiter(limit=2, window=60, max_keys=10)
+        self.assertTrue(rlim.reserve("ip1"))
+        self.assertTrue(rlim.reserve("ip1"))
+        self.assertFalse(rlim.reserve("ip1"))
+        rlim.release("ip1", record_hit=True)
+        self.assertFalse(rlim.reserve("ip1"))
+        rlim.release("ip1", record_hit=False)
+        self.assertTrue(rlim.reserve("ip1"))
+        rlim.release("ip1", record_hit=False)
+
+    def test_sigv4_headers_deterministic_signature_and_ssl_context_cached(self):
+        host = TEST_ENDPOINT.split("://", 1)[1]
+        h1 = oa.sigv4_headers("GET", host, "/mod/test.jar", {"list-type": "2"}, {}, oa.EMPTY_SHA256,
+                              TEST_ACCESS_KEY, TEST_SECRET_KEY, amz_date="20261227T000000Z")
+        h2 = oa.sigv4_headers("GET", host, "/mod/test.jar", {"list-type": "2"}, {}, oa.EMPTY_SHA256,
+                              TEST_ACCESS_KEY, TEST_SECRET_KEY, amz_date="20261227T000000Z")
+        self.assertEqual(h1["authorization"], h2["authorization"])
+        self.assertIn("Credential=TESTKEY0000000001/20261227/auto/s3/aws4_request", h1["authorization"])
+        self.assertIn("SignedHeaders=host;x-amz-content-sha256;x-amz-date", h1["authorization"])
+        self.assertRegex(h1["authorization"], r"Signature=[0-9a-f]{64}$")
+
+        ctx1 = oa._get_ssl_context()
+        ctx2 = oa._get_ssl_context()
+        self.assertIs(ctx1, ctx2)
+
+    def test_r2_list_iterparse_handles_pagination_and_keeps_session(self):
+        client = oa.R2(TEST_ENDPOINT, TEST_BUCKET, TEST_ACCESS_KEY, TEST_SECRET_KEY)
+        page1 = (
+            b'<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">'
+            b'<IsTruncated>true</IsTruncated><NextContinuationToken>p2</NextContinuationToken>'
+            b'<Contents><Key>a.jar</Key><Size>11</Size><LastModified>2026-12-27T00:00:00Z</LastModified>'
+            b'<ETag>"e1"</ETag></Contents></ListBucketResult>'
+        )
+        page2 = (
+            b'<ListBucketResult xmlns="http://s3.amazonaws.com/doc/2006-03-01/">'
+            b'<IsTruncated>false</IsTruncated>'
+            b'<Contents><Key>b.jar</Key><Size>22</Size><LastModified>2026-12-27T00:01:00Z</LastModified>'
+            b'<ETag>"e2"</ETag></Contents></ListBucketResult>'
+        )
+        with mock.patch.object(client, "request", side_effect=[(200, page1), (200, page2)]) as req:
+            items = client.list()
+        self.assertEqual(req.call_count, 2)
+        self.assertEqual(items, [
+            ("a.jar", 11, "2026-12-27T00:00:00Z", "e1"),
+            ("b.jar", 22, "2026-12-27T00:01:00Z", "e2"),
+        ])
+
+    def test_read_multipart_enforces_total_deadline_and_chunk_split(self):
+        boundary = "SplitB"
+        payload = make_multipart(boundary, [("csrf", "tok123")], [("file", "a.jar", b"X" * 70000)])
+        fields, files = {}, {}
+
+        class ChunkWriter:
+            def __init__(self, name):
+                self.name = name
+                self.buf = bytearray()
+
+            def write(self, data):
+                self.buf.extend(data)
+
+            def close(self):
+                files[self.name] = bytes(self.buf)
+
+        oa.read_multipart(io.BytesIO(payload), len(payload), boundary.encode("latin-1"),
+                          lambda k, v: fields.__setitem__(k, v), lambda _n, fn: ChunkWriter(fn))
+        self.assertEqual(fields["csrf"], b"tok123")
+        self.assertEqual(files["a.jar"], b"X" * 70000)
+
+        with self.assertRaisesRegex(oa.UploadRejected, "too long"):
+            oa.read_multipart(io.BytesIO(payload), len(payload), boundary.encode("latin-1"),
+                              lambda _k, _v: None, lambda _n, fn: ChunkWriter(fn),
+                              deadline=oa.time.monotonic() - 1.0)
+
+    def test_api_login_me_logout_and_session_cap(self):
+        status, _, body = self.request(
+            "POST", "/api/register",
+            body=json.dumps({"username": "Player1", "password": "Password123"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        tok0 = json.loads(body)["token"]
+
+        # Unwhitelisted /api/me returns access=False.
+        status, _, body = self.request("GET", "/api/me", headers={"Authorization": f"Bearer {tok0}"})
+        self.assertEqual(status, 200)
+        self.assertFalse(json.loads(body)["access"])
+
+        # Wrong password returns 401; 6 logins cap at SESSIONS_PER_USER=5 (evicting tok0).
+        status, _, _ = self.request(
+            "POST", "/api/login",
+            body=json.dumps({"username": "Player1", "password": "WrongPassword"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 401)
+        last_tok = None
+        for _ in range(oa.SESSIONS_PER_USER):
+            st, _, b = self.request(
+                "POST", "/api/login",
+                body=json.dumps({"username": "Player1", "password": "Password123"}),
+                headers={"Content-Type": "application/json"},
+            )
+            self.assertEqual(st, 200)
+            last_tok = json.loads(b)["token"]
+
+        st_evicted, _, _ = self.request("GET", "/api/me", headers={"Authorization": f"Bearer {tok0}"})
+        self.assertEqual(st_evicted, 401)
+
+        # Logout revokes active token.
+        st_out, _, _ = self.request("POST", "/api/logout", headers={"Authorization": f"Bearer {last_tok}"})
+        self.assertEqual(st_out, 200)
+        st_after, _, _ = self.request("GET", "/api/me", headers={"Authorization": f"Bearer {last_tok}"})
+        self.assertEqual(st_after, 401)
+
+    def test_api_mods_cache_head_fastpath_hsts_and_js_cache(self):
+        status, _, body = self.request(
+            "POST", "/api/register",
+            body=json.dumps({"username": "ModUser", "password": "Password123"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        token = json.loads(body)["token"]
+        # Non-whitelisted user gets 403.
+        st_403, _, _ = self.request("GET", "/api/mods", headers={"Authorization": f"Bearer {token}"})
+        self.assertEqual(st_403, 403)
+        st_401, _, _ = self.request("GET", "/api/mods")
+        self.assertEqual(st_401, 401)
+
+        self.store.data["whitelist"]["moduser"] = {"name": "ModUser", "added": oa.now()}
+        self.store.save()
+        with mock.patch.object(self.fake_r2, "list", wraps=self.fake_r2.list) as list_spy, \
+                mock.patch.object(self.fake_r2, "presign_get", wraps=self.fake_r2.presign_get) as sign_spy:
+            st1, h1, _ = self.request("GET", "/api/mods", headers={"Authorization": f"Bearer {token}"})
+            st2, h2, _ = self.request("GET", "/api/mods", headers={"Authorization": f"Bearer {token}"})
+            st_head, h_head, b_head = self.request("HEAD", "/api/mods", headers={"Authorization": f"Bearer {token}"})
+            st_star, _, _ = self.request("GET", "/api/mods",
+                                         headers={"Authorization": f"Bearer {token}", "If-None-Match": "*"})
+            self.assertEqual((st1, st2, st_head, st_star), (200, 200, 200, 304))
+            self.assertEqual(h1["ETag"], h2["ETag"])
+            self.assertEqual(h_head["ETag"], h1["ETag"])
+            self.assertEqual(b_head, "")
+            self.assertEqual(list_spy.call_count, 1)
+            # Only 2 GETs signed URLs for good.jar; HEAD skipped presigning completely.
+            self.assertEqual(sign_spy.call_count, 2)
+
+        # /admin.js gets public max-age caching; secure_cookie=True emits HSTS header.
+        oa.Handler.secure_cookie = True
+        st_js, h_js, _ = self.request("GET", "/admin.js")
+        self.assertEqual(st_js, 200)
+        self.assertIn("max-age=86400", h_js.get("Cache-Control", ""))
+        self.assertIn("max-age=31536000", h_js.get("Strict-Transport-Security", ""))
+
+    def test_admin_login_blank_pw_and_credentials_skips_third_pbkdf2(self):
+        with mock.patch.object(oa, "check_password", side_effect=AssertionError("should not hash blank pw")):
+            st, _, _ = self.request(
+                "POST", "/admin/login",
+                body=urlencode({"username": "boss", "password": ""}),
+                headers={"Content-Type": "application/x-www-form-urlencoded"},
+            )
+            self.assertEqual(st, 401)
+        # Clear failed blank attempt, sign in, and change password: check_password runs ONCE (not twice).
+        oa.ADMIN_FAIL_IP.events.clear()
+        cookie, csrf, _ = self.admin_login_and_csrf()
+        with mock.patch.object(oa, "check_password", wraps=oa.check_password) as cp_spy:
+            st, _, resp_html = self.request(
+                "POST", "/admin/credentials",
+                body=urlencode({"csrf": csrf, "current": "CorrectHorse!1", "username": "boss",
+                                "password": "CorrectHorse!1", "password2": "CorrectHorse!1"}),
+                headers={"Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded"},
+            )
+            self.assertEqual(st, 400)
+            self.assertIn("not the current one", resp_html)
+            self.assertEqual(cp_spy.call_count, 1)
+
+        # Valid change invalidates any other admin session.
+        oa.Handler.admin_sessions["other-tok"] = {"csrf": "x", "created": oa.time.monotonic(), "seen": oa.time.monotonic()}
+        st, _, _ = self.request(
+            "POST", "/admin/credentials",
+            body=urlencode({"csrf": csrf, "current": "CorrectHorse!1", "username": "boss2",
+                            "password": "BrandNewPassword!99", "password2": "BrandNewPassword!99"}),
+            headers={"Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded"},
+        )
+        self.assertEqual(st, 303)
+        self.assertNotIn("other-tok", oa.Handler.admin_sessions)
+
+    def test_admin_play_whitelist_and_account_delete_invalidate_sessions(self):
+        st, _, body = self.request(
+            "POST", "/api/register",
+            body=json.dumps({"username": "Target_9", "password": "Password123"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(st, 200)
+        user_tok = json.loads(body)["token"]
+
+        cookie, csrf, _ = self.admin_login_and_csrf()
+        # Play toggle off with blank message falls back to default message.
+        st, _, _ = self.request(
+            "POST", "/admin/play",
+            body=urlencode({"csrf": csrf, "message": "   "}),
+            headers={"Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded"},
+        )
+        self.assertEqual(st, 303)
+        _, _, me_body = self.request("GET", "/api/me", headers={"Authorization": f"Bearer {user_tok}"})
+        play = json.loads(me_body)["play"]
+        self.assertFalse(play["enabled"])
+        self.assertEqual(play["message"], oa.PLAY_OFF_DEFAULT)
+
+        # Whitelist add & remove.
+        st, _, _ = self.request(
+            "POST", "/admin/whitelist/add",
+            body=urlencode({"csrf": csrf, "username": "Target_9"}),
+            headers={"Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded"},
+        )
+        self.assertEqual(st, 303)
+        self.assertTrue(self.store.is_whitelisted("target_9"))
+        st, _, _ = self.request(
+            "POST", "/admin/whitelist/remove",
+            body=urlencode({"csrf": csrf, "username": "target_9"}),
+            headers={"Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded"},
+        )
+        self.assertEqual(st, 303)
+        self.assertFalse(self.store.is_whitelisted("target_9"))
+
+        # Account delete drops all sessions immediately.
+        st, _, _ = self.request(
+            "POST", "/admin/account/delete",
+            body=urlencode({"csrf": csrf, "username": "target_9"}),
+            headers={"Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded"},
+        )
+        self.assertEqual(st, 303)
+        st_me, _, _ = self.request("GET", "/api/me", headers={"Authorization": f"Bearer {user_tok}"})
+        self.assertEqual(st_me, 401)
+
+    def test_upload_and_delete_invalidate_mods_cache(self):
+        cookie, csrf, _ = self.admin_login_and_csrf()
+        oa.Handler._mods_cache[("obj", id(self.fake_r2))] = (oa.time.monotonic(), list(self.fake_r2.items))
+        boundary = "CacheInvB"
+        payload = make_multipart(boundary, [("csrf", csrf)], [("file", "fresh.jar", make_jar_bytes())])
+        st, _, _ = self.request(
+            "POST", "/admin/files/upload", body=payload,
+            headers={"Cookie": cookie, "Content-Type": f"multipart/form-data; boundary={boundary}"},
+        )
+        self.assertEqual(st, 303)
+        self.assertEqual(oa.Handler._mods_cache, {})
+
+        oa.Handler._mods_cache[("obj", id(self.fake_r2))] = (oa.time.monotonic(), list(self.fake_r2.items))
+        st, _, _ = self.request(
+            "POST", "/admin/files/delete",
+            body=urlencode({"csrf": csrf, "key": "good.jar"}),
+            headers={"Cookie": cookie, "Content-Type": "application/x-www-form-urlencoded"},
+        )
+        self.assertEqual(st, 303)
+        self.assertEqual(oa.Handler._mods_cache, {})
+
+    def test_concurrent_login_respects_pbkdf2_rate_limit_reservation(self):
+        self.request(
+            "POST", "/api/register",
+            body=json.dumps({"username": "BurstUser", "password": "Password123"}),
+            headers={"Content-Type": "application/json"},
+        )
+        oa.LOGIN_FAIL_IP.limit = 2
+        oa.LOGIN_FAIL_USER.limit = 2
+        self.addCleanup(setattr, oa.LOGIN_FAIL_IP, "limit", 10)
+        self.addCleanup(setattr, oa.LOGIN_FAIL_USER, "limit", 10)
+        statuses = []
+        errors = []
+        lock = threading.Lock()
+        # Use 4 threads (== MAX_PER_IP) so none are dropped by the per-IP socket cap.
+        barrier = threading.Barrier(4)
+
+        def try_bad():
+            try:
+                barrier.wait(timeout=5)
+                st, _, _ = self.request(
+                    "POST", "/api/login",
+                    body=json.dumps({"username": "BurstUser", "password": "WrongPassword"}),
+                    headers={"Content-Type": "application/json"},
+                )
+                with lock:
+                    statuses.append(st)
+            except Exception as exc:
+                with lock:
+                    errors.append(exc)
+
+        threads = [threading.Thread(target=try_bad) for _ in range(4)]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join(timeout=5)
+        self.assertEqual(errors, [])
+        self.assertEqual(statuses.count(401), 2)
+        self.assertEqual(statuses.count(429), 2)
 
 
 if __name__ == "__main__":

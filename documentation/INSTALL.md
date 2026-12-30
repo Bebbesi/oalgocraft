@@ -39,30 +39,52 @@ See [../launcher/README.md](../launcher/README.md) for launcher troubleshooting,
 - On the title screen you will hear the OalgoCraft startup sound (`PEGI18`) once per launch, with the custom OalgoCraft logo, animated background, and menu layout. Once you leave the title screen, its `38.26 MB` of textures are automatically released from VRAM.
 - In a world: open the **FTB Quests** book (top-left inventory button or item) and begin the *Primitive Age* chapter (plus the optional *Codex*). Each Age's starting quest grants its **bilingual (EN/IT) GuideME Age book** (`age_01`–`age_16`).
 - **Day/night cycle:** The Overworld runs an asymmetric **15-minute day / 5-minute night** cycle (`config/oalgocraft/day_night_cycle.json`).
-- **Maps:** **JourneyMap** provides the minimap and fullscreen map (`Alt+J` toggles the fullscreen map, `Ctrl+N` creates a waypoint), alongside **Antique Atlas** for early exploration.
-- **Nutrition:** Open the **Nourished** Diet screen with **`J`** (or Command Center with **`Ctrl+M`**) to track Dairy, Fruit, Grain, Protein, and Vegetable balance.
+- **Maps:** **JourneyMap** provides the minimap and fullscreen map (`M` opens the fullscreen map, `Alt+N` creates a waypoint), alongside **Antique Atlas** for early exploration.
+- **Nutrition:** Open the **Nourished** Diet screen with **`J`** (or Command Center with **`Alt+J`**) to track Dairy, Fruit, Grain, Protein, and Vegetable balance.
 - **Visuals & LODs:** **`OalgoCraft-UI`** and **Motschen's Better Leaves 9.6** are enabled by default, Overworld generation uses **Terratonic + Biomes O' Plenty**, and **Distant Horizons 3.4.1 + SeedGen 0.9.1** stream Vulkan LOD terrain.
 - On the first join to a server or world load, JEI finishes indexing recipes asynchronously; brief stutter during the first seconds is normal.
 
 ## Keybinds
 
-Many mods default to overlapping keys (`R`, `V`, `G`, `H`, `J`, `N`…), so the pack ships curated defaults via Default Options (`config/defaultoptions/keybindings.txt`). On a fresh instance no two in-world gameplay actions collide. Keys that only act inside a GUI, vehicle, or with a specific item/armor equipped may still share a key with an in-world action. Notable bindings:
+The mods register about 750 keys, many of them on the same letters, so the pack ships its own layout. A key that always works has no second everyday action. Keys that need a certain item, gun or vehicle may share one: every gun mod reloads on `R`. You can change everything in **Options → Controls → Key Binds**.
 
-| Action | Key |
+| Always active | Key |
 |---|---|
-| Iris toggle shaders | `F8` (Pufferfish's Skills keeps `K`) |
-| JourneyMap fullscreen map / create waypoint | `Alt+J` / `Ctrl+N` |
-| Nourished Diet screen / Command Center | `J` / `Ctrl+M` |
-| Iron's Spellbooks spell wheel | `Alt+R` (Point Blank keeps `R` for reload) |
-| Simple Voice Chat menu | unbound (`Alt+P` push-to-talk for Voice Spells; Iron's Spellbooks casts on `Alt+X`) |
-| Open Parties and Claims party screen | unbound (GuideME guide keeps `G`; Curios opens on `Alt+U`) |
-| Mekanism HUD toggle | `Alt+H` |
-| Immersive Engineering magnet | `Alt+S` (`S` is walk backwards) |
-| Quark: variant selector / lock rotation / change hotbar | `Ctrl+R` / `Alt+K` / `Alt+Z` |
-| Jetpacks (Iron Jetpacks / Create Jetpack) | Iron Jetpacks: engine `Alt+E`, hover unbound, throttle `Alt+,` `Alt+.`; Create Jetpack: engine `Ctrl+G`, hover `Ctrl+H` |
-| MekaSuit head/chest/legs/feet modes | unbound: use the Module Tweaker (`\`) |
+| World map / new waypoint / waypoint list | `M` / `Alt+N` / `Alt+M` |
+| Minimap on or off | `F10` |
+| Backpack | `B` |
+| Skills | `K` |
+| Diet screen / Command Center | `J` / `Alt+J` |
+| Curios | `Alt+U` |
+| Zoom (hold, scroll to adjust) | `Z` |
+| Cast the selected Iron's Spellbooks spell / spell wheel | `X` / `Alt+R` |
+| Vein mining (FTB Ultimine, hold) | `` ` `` |
+| Talk (hold) / voice chat menu / mute microphone | `Caps Lock` / `V` / `F9` |
+| Voice Spells: speak a spell (hold) | `Alt+V` |
+| Parties and claims | `'` |
+| Shaders on or off | `F8` |
+| Avatars | `F6` |
 
-The full list is maintained in `scripts/keybinds.py`. Default Options does not overwrite an existing `options.txt`; to apply the curated bindings to an existing install run `python scripts/keybinds.py apply <path to options.txt>`.
+| With the right item, gun or vehicle | Key |
+|---|---|
+| Menu of what you hold (Building Gadgets, Ars Nouveau spells, Goety focuses, Draconic tools) | `G` |
+| Guns: reload / fire mode / scope or ammo | `R` / `,` / `.` |
+| Guns: attachments / unload / melee / interact | `I` / `U` / `H` / `O` |
+| Ars Nouveau spell book | `O` |
+| Quiver (hold) | `H` |
+| Mekanism item mode / Module Tweaker | `N` / `\` |
+| Mekanism HUD | `Alt+H` |
+| Dragon: breath / strike / down | `R` / `C` / `Ctrl` |
+| Iron Jetpacks: engine / throttle | `Alt+E` / `Alt+,` `Alt+.` |
+| Immersive Engineering magnet / Simple Magnets | `Alt+S` / `Alt+I` |
+| Quark: variant selector / lock rotation / change hotbar | `Alt+T` / `Alt+K` / `Alt+Z` |
+| Effortless Building: menu / undo / redo | `Right Ctrl` / `Alt+[` / `Alt+]` |
+
+Keys that are rarely needed, or that a button or right click also does, are unbound.
+
+**If you changed any key, updates never touch your keys.** The launcher moves you to a new layout only when all your keys are still exactly as a release of the pack shipped them. To switch anyway, use **Reset Keys** in the same screen.
+
+The layout is in `scripts/keybinds.py`, whose first lines explain how to change it. `python scripts/keybinds.py apply <path to options.txt>` does the launcher's move by hand, with the same protection.
 
 ## Multiplayer
 

@@ -26,6 +26,7 @@ Examples:
 from __future__ import annotations
 
 import argparse
+import contextlib
 import glob
 import json
 import math
@@ -33,7 +34,7 @@ import os
 import queue
 import re
 import shlex
-import shutil
+import signal
 import subprocess
 import sys
 import tempfile
@@ -43,7 +44,11 @@ import unittest
 from collections import Counter, defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any
+from typing import Any, Iterable
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from boot_lock import boot_lock  # noqa: E402
+from jvm_flags import decode_output, jdk_tool  # noqa: E402
 
 # Default QA server directory (override via OALGO_BENCH_SERVER_DIR or --server-dir; falls back to repo-local _server/).
 ROOT = Path(__file__).resolve().parent.parent
@@ -92,8 +97,11 @@ RE_GC_ZGC_STALL = re.compile(r"(Allocation Stall|Relocation Stall)\s*\(([^)]+)\)
 RE_GC_ZGC_PAUSE = re.compile(r"GC\(\d+\)\s+(Pause\s+[A-Za-z ]+?)\s+([\d.,]+)(ms|s|us)\s*$")
 RE_GC_ZGC_CYCLE = re.compile(
     r"GC\(\d+\)\s+(Minor Collection|Major Collection)\s*\(([^)]*)\)\s+"
-    r"(\d+)M\(\d+%\)->(\d+)M\(\d+%\)\s+([\d.,]+)(ms|s|us)\s*$"
+    r"(\d+)M\((\d+)%\)->(\d+)M\((\d+)%\)\s+([\d.,]+)(ms|s|us)\s*$"
 )
+RE_GC_UPTIME = re.compile(r"\[(\d+(?:[.,]\d+)?)s\]")
+RE_GC_XLOG_FLAG = re.compile(r"^\s*-Xlog:gc(?:[:=]|$)")
+_RE_UNSAFE_LABEL = re.compile(r"[^A-Za-z0-9_.-]+")
 
 
 def parse_locale_float(raw: str) -> float:
@@ -132,7 +140,7 @@ def percentile(values: list[float], pct: float) -> float | None:
 
 
 def summarize_durations(values: list[float]) -> dict[str, Any]:
-    """Return count/total/min/mean/p50/p95/p99/max summary in milliseconds."""
+    """Return count/total/min/mean/p50/p95/p99/max summary in milliseconds (single sort)."""
     if not values:
         return {
             "count": 0,
@@ -144,49 +152,89 @@ def summarize_durations(values: list[float]) -> dict[str, Any]:
             "p99_ms": None,
             "max_ms": None,
         }
-    total = sum(values)
+    s = sorted(values)
+
+    def _pct(pct: float) -> float:
+        if len(s) == 1:
+            return round(s[0], 3)
+        k = (len(s) - 1) * (pct / 100.0)
+        lo = math.floor(k)
+        hi = math.ceil(k)
+        if lo == hi:
+            return round(s[lo], 3)
+        return round(s[lo] + (s[hi] - s[lo]) * (k - lo), 3)
+
+    total = sum(s)
     return {
-        "count": len(values),
+        "count": len(s),
         "total_ms": round(total, 3),
-        "min_ms": round(min(values), 3),
-        "mean_ms": round(total / len(values), 3),
-        "p50_ms": percentile(values, 50.0),
-        "p95_ms": percentile(values, 95.0),
-        "p99_ms": percentile(values, 99.0),
-        "max_ms": round(max(values), 3),
+        "min_ms": round(s[0], 3),
+        "mean_ms": round(total / len(s), 3),
+        "p50_ms": _pct(50.0),
+        "p95_ms": _pct(95.0),
+        "p99_ms": _pct(99.0),
+        "max_ms": round(s[-1], 3),
     }
 
 
-def _gc_log_sort_key(path: Path) -> tuple[int, str]:
-    """Order rotated HotSpot logs oldest -> newest (e.g. gc.log.1, gc.log.0, gc.log)."""
+def _gc_log_sort_key(path: Path) -> tuple[int, int, str]:
+    """Order rotated HotSpot logs oldest -> newest (e.g. gc.log.10, gc.log.2, gc.log.0, gc.log)."""
     name = path.name
     m = re.search(r"\.(\d+)$", name)
     if m:
-        return (0, f"{-int(m.group(1)):010d}")
-    return (1, name)
+        return (0, -int(m.group(1)), name)
+    return (1, 0, name)
 
 
 def collect_gc_log_files(path: Path, include_rotated: bool = False) -> list[Path]:
-    """Return ordered list of GC log files to parse."""
+    """Return ordered list of GC log files to parse (safe against glob metacharacters in path)."""
     if not include_rotated:
         return [path] if path.is_file() else []
     candidates: list[Path] = []
     if path.is_file():
         candidates.append(path)
-    for match in glob.glob(str(path) + ".*"):
+    for match in glob.glob(glob.escape(str(path)) + ".*"):
         p = Path(match)
         if p.is_file() and re.search(r"\.\d+$", p.name):
             candidates.append(p)
     return sorted(set(candidates), key=_gc_log_sort_key)
 
 
-def parse_gc_text(text: str) -> dict[str, Any]:
-    """Parse JDK 25 G1GC and Generational ZGC log content into pause/stall/heap metrics."""
+def _cluster_stall_waves(intervals: list[tuple[float, float]]) -> dict[str, Any]:
+    """Merge overlapping [start_s, end_s] ZGC stall intervals into wall-time stall waves."""
+    if not intervals:
+        return {"count": 0, "total_wall_ms": 0.0, "max_wave_ms": None}
+    ordered = sorted(intervals)
+    cur_start, cur_end = ordered[0]
+    waves_ms: list[float] = []
+    for start, end in ordered[1:]:
+        if start <= cur_end + 0.005:  # 5 ms join gap absorbs log timestamp rounding
+            if end > cur_end:
+                cur_end = end
+        else:
+            waves_ms.append((cur_end - cur_start) * 1000.0)
+            cur_start, cur_end = start, end
+    waves_ms.append((cur_end - cur_start) * 1000.0)
+    return {
+        "count": len(waves_ms),
+        "total_wall_ms": round(sum(waves_ms), 3),
+        "max_wave_ms": round(max(waves_ms), 3),
+    }
+
+
+def parse_gc_lines(lines: Iterable[str]) -> dict[str, Any]:
+    """Parse JDK 25 G1GC and Generational ZGC log lines into pause/stall/heap metrics.
+
+    True VM safepoint pauses (`Pause ...`) are tracked in `pauses`; concurrent-worker ZGC
+    `Allocation Stall` / `Relocation Stall` events are reported separately in `zgc_stalls`
+    and clustered by wall-time overlap in `zgc_stall_waves` so they never inflate STW totals.
+    """
     collector: str | None = None
     stw_pauses: list[float] = []
     by_type: dict[str, list[float]] = defaultdict(list)
     concurrent_cycles: list[float] = []
     stalls: list[float] = []
+    stall_intervals: list[tuple[float, float]] = []
     heap_before_mb: list[int] = []
     heap_after_mb: list[int] = []
     heap_cap_mb: list[int] = []
@@ -195,7 +243,7 @@ def parse_gc_text(text: str) -> dict[str, Any]:
     periodic_gc = 0
     metadata_gc = 0
 
-    for raw_line in text.splitlines():
+    for raw_line in lines:
         line = raw_line.strip()
         if not line:
             continue
@@ -213,14 +261,17 @@ def parse_gc_text(text: str) -> dict[str, Any]:
         if "Metadata GC Threshold" in line:
             metadata_gc += 1
 
-        # ZGC allocation/relocation mutator stalls (application-thread blocking time).
+        # ZGC allocation/relocation mutator stalls (kept separate from VM STW safepoint pauses).
         ms = RE_GC_ZGC_STALL.search(line)
         if ms:
             dur = _to_ms(parse_locale_float(ms.group(3)), ms.group(4))
             kind = ms.group(1)
             stalls.append(dur)
-            stw_pauses.append(dur)
             by_type[kind].append(dur)
+            ut = RE_GC_UPTIME.findall(line)
+            if ut:
+                end_s = parse_locale_float(ut[-1])
+                stall_intervals.append((max(0.0, end_s - dur / 1000.0), end_s))
             continue
 
         # G1GC stop-the-world pauses.
@@ -236,7 +287,7 @@ def parse_gc_text(text: str) -> dict[str, Any]:
                 heap_cap_mb.append(int(mg.group(7)))
             continue
 
-        # ZGC STW pauses (when gc+phases or detailed GC logging is enabled).
+        # ZGC STW pauses (true VM safepoint pauses).
         mzp = RE_GC_ZGC_PAUSE.search(line)
         if mzp:
             kind = re.sub(r"\s+", " ", mzp.group(1)).strip()
@@ -248,10 +299,16 @@ def parse_gc_text(text: str) -> dict[str, Any]:
         # ZGC concurrent collection cycles (reported separately so they aren't confused with STW pauses).
         mzc = RE_GC_ZGC_CYCLE.search(line)
         if mzc:
-            dur = _to_ms(parse_locale_float(mzc.group(5)), mzc.group(6))
+            before_mb, before_pct = int(mzc.group(3)), int(mzc.group(4))
+            after_mb, after_pct = int(mzc.group(5)), int(mzc.group(6))
+            dur = _to_ms(parse_locale_float(mzc.group(7)), mzc.group(8))
             concurrent_cycles.append(dur)
-            heap_before_mb.append(int(mzc.group(3)))
-            heap_after_mb.append(int(mzc.group(4)))
+            heap_before_mb.append(before_mb)
+            heap_after_mb.append(after_mb)
+            if before_pct > 0:
+                heap_cap_mb.append(round(before_mb * 100 / before_pct))
+            elif after_pct > 0:
+                heap_cap_mb.append(round(after_mb * 100 / after_pct))
             continue
 
     top_pauses = sorted(stw_pauses, reverse=True)[:5]
@@ -261,6 +318,7 @@ def parse_gc_text(text: str) -> dict[str, Any]:
         "by_type": {k: summarize_durations(v) for k, v in sorted(by_type.items())},
         "top_pauses_ms": [round(x, 3) for x in top_pauses],
         "zgc_stalls": summarize_durations(stalls),
+        "zgc_stall_waves": _cluster_stall_waves(stall_intervals),
         "concurrent_cycles": summarize_durations(concurrent_cycles),
         "evacuation_failures_pinned": evac_fail_pinned,
         "evacuation_failures_other": evac_fail_other,
@@ -273,13 +331,23 @@ def parse_gc_text(text: str) -> dict[str, Any]:
     }
 
 
+def parse_gc_text(text: str) -> dict[str, Any]:
+    """Parse JDK 25 G1GC and Generational ZGC log content into pause/stall/heap metrics."""
+    return parse_gc_lines(text.splitlines())
+
+
 def parse_gc_files(path: Path, include_rotated: bool = False) -> dict[str, Any]:
-    """Read and parse one or more GC log files."""
+    """Stream and parse one or more GC log files without loading all files into RAM at once."""
     files = collect_gc_log_files(path, include_rotated=include_rotated)
     if not files:
         return {"files": [], "error": f"GC log not found: {path}"}
-    chunks = [f.read_text(encoding="utf-8", errors="replace") for f in files]
-    result = parse_gc_text("\n".join(chunks))
+
+    def _iter_lines() -> Iterable[str]:
+        for f in files:
+            with f.open(encoding="utf-8", errors="replace") as fh:
+                yield from fh
+
+    result = parse_gc_lines(_iter_lines())
     result["files"] = [str(f) for f in files]
     return result
 
@@ -418,18 +486,7 @@ def analyze_log_lines(lines: list[str]) -> dict[str, Any]:
 
 
 def _jdk_tool(name: str, java_exe: str | None = None) -> str | None:
-    if java_exe:
-        p = Path(java_exe)
-        for cand in (p.with_name(f"{name}.exe"), p.with_name(name)):
-            if cand.is_file():
-                return str(cand)
-    home = os.environ.get("JAVA_HOME")
-    if home:
-        for exe in (f"{name}.exe", name):
-            cand = Path(home) / "bin" / exe
-            if cand.is_file():
-                return str(cand)
-    return shutil.which(name)
+    return jdk_tool(name, java_exe)
 
 
 def resolve_java(explicit: str | None) -> str:
@@ -451,21 +508,37 @@ def resolve_args_file(server_dir: Path, explicit: str | None) -> Path:
     return matches[-1]
 
 
+def parse_jcmd_heap_mb(output: str) -> tuple[int | None, int | None]:
+    """Parse jcmd GC.heap_info output into (used_mb, committed_mb) for G1, Shenandoah, Parallel, Serial, and ZGC."""
+    m = re.search(r"total (?:reserved )?(\d+)K, (?:committed (\d+)K, )?used (\d+)K", output)
+    if m:
+        committed_k = int(m.group(2) or m.group(1))
+        return round(int(m.group(3)) / 1024), round(committed_k / 1024)
+    m2 = re.search(r"garbage-first heap\s+total (\d+)K, used (\d+)K", output)
+    if m2:
+        return round(int(m2.group(2)) / 1024), round(int(m2.group(1)) / 1024)
+    m3 = re.search(r"used (\d+)M, capacity (\d+)M", output)
+    if m3:
+        return int(m3.group(1)), int(m3.group(2))
+    return None, None
+
+
 def process_rss_mb(pid: int | None) -> int | None:
     """Best-effort RSS working set in MiB for the server JVM process."""
-    if not pid:
+    if not pid or pid <= 0:
         return None
     if os.name == "nt":
-        ps = f"(Get-Process -Id {pid} -ErrorAction SilentlyContinue).WorkingSet64"
+        ps = f"(Get-Process -Id {int(pid)} -ErrorAction SilentlyContinue).WorkingSet64"
         try:
-            out = subprocess.run(
+            raw = subprocess.run(
                 ["powershell", "-NoProfile", "-Command", ps],
-                capture_output=True, text=True, timeout=15,
-            ).stdout.strip()
+                capture_output=True, timeout=15,
+            ).stdout
+            out = decode_output(raw).strip()
             return round(int(out) / (1024 * 1024)) if out.isdigit() else None
         except (OSError, subprocess.SubprocessError, ValueError):
             return None
-    status = Path(f"/proc/{pid}/status")
+    status = Path(f"/proc/{int(pid)}/status")
     if status.is_file():
         m = re.search(r"VmRSS:\s+(\d+)\s+kB", status.read_text(encoding="utf-8", errors="replace"))
         return round(int(m.group(1)) / 1024) if m else None
@@ -473,32 +546,102 @@ def process_rss_mb(pid: int | None) -> int | None:
 
 
 def jcmd_heap_mb(pid: int | None, java_exe: str) -> dict[str, int | None]:
-    """Query used/committed heap MiB via jcmd GC.heap_info (supports G1 and ZGC)."""
+    """Query used/committed heap MiB via jcmd GC.heap_info (supports G1, Shenandoah, and ZGC)."""
     empty: dict[str, int | None] = {"heap_used_mb": None, "heap_committed_mb": None}
     jcmd = _jdk_tool("jcmd", java_exe)
     if not pid or not jcmd:
         return empty
     try:
-        out = subprocess.run([jcmd, str(pid), "GC.heap_info"], capture_output=True, text=True, timeout=20).stdout
+        raw = subprocess.run([jcmd, str(pid), "GC.heap_info"], capture_output=True, timeout=20).stdout
     except (OSError, subprocess.SubprocessError):
         return empty
-    m = re.search(r"total (\d+)K, used (\d+)K", out)
-    if m:
-        return {"heap_committed_mb": int(m.group(1)) // 1024, "heap_used_mb": int(m.group(2)) // 1024}
-    m = re.search(r"used (\d+)M, capacity (\d+)M", out)
-    if m:
-        return {"heap_used_mb": int(m.group(1)), "heap_committed_mb": int(m.group(2))}
-    return empty
+    used, committed = parse_jcmd_heap_mb(decode_output(raw))
+    return {"heap_used_mb": used, "heap_committed_mb": committed}
 
 
-def kill_process_tree(pid: int) -> None:
+def kill_process_tree(pid: int, grace_s: float = 5.0, timeout: float = 15.0) -> None:
+    """Terminate a process and its descendants cleanly on Windows and POSIX."""
     if os.name == "nt":
-        subprocess.run(["taskkill", "/pid", str(pid), "/t", "/f"], capture_output=True)
-    else:
         try:
-            os.kill(pid, 9)
+            subprocess.run(["taskkill", "/pid", str(int(pid)), "/t", "/f"], capture_output=True, timeout=timeout)
+        except (OSError, subprocess.SubprocessError):
+            pass
+        return
+    try:
+        pgid = os.getpgid(int(pid))
+        os.killpg(pgid, signal.SIGTERM)
+        deadline = time.monotonic() + grace_s
+        while time.monotonic() < deadline:
+            try:
+                os.killpg(pgid, 0)
+            except ProcessLookupError:
+                return
+            time.sleep(0.1)
+        os.killpg(pgid, signal.SIGKILL)
+    except OSError:
+        try:
+            os.kill(int(pid), signal.SIGKILL)
         except OSError:
             pass
+
+
+def sanitize_gc_label(label: str) -> str:
+    cleaned = _RE_UNSAFE_LABEL.sub("_", label).strip("._-")
+    return cleaned or "bench"
+
+
+def strip_xlog_gc_args(jvm_args_file: Path, temp_dir: Path) -> tuple[Path, int, Path | None]:
+    """Strip existing -Xlog:gc entries into a temp args file so HotSpot never opens two GC logs."""
+    text = jvm_args_file.read_text(encoding="utf-8", errors="replace")
+    lines = text.splitlines()
+    kept: list[str] = []
+    stripped = 0
+    for line in lines:
+        if RE_GC_XLOG_FLAG.match(line):
+            stripped += 1
+            continue
+        kept.append(line)
+    if stripped == 0:
+        return jvm_args_file, 0, None
+    temp_dir.mkdir(parents=True, exist_ok=True)
+    tmp_path = temp_dir / f"oalgo_bench_jvm_args_{os.getpid()}_{time.monotonic_ns()}.txt"
+    tmp_path.write_text("\n".join(kept) + "\n", encoding="utf-8")
+    return tmp_path, stripped, tmp_path
+
+
+def _check_host_preflight(min_free_ram_gb: float, fail_on_live_javaw: bool) -> list[str]:
+    """Return host safety warnings (and raise RuntimeError if hard preflight guards fail)."""
+    warnings: list[str] = []
+    live_javaw = 0
+    free_gb: float | None = None
+    if os.name == "nt":
+        ps = (
+            "$j = @(Get-Process javaw -ErrorAction SilentlyContinue).Count; "
+            "$f = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 2); "
+            "Write-Output \"$j $f\""
+        )
+        try:
+            raw = subprocess.run(["powershell", "-NoProfile", "-Command", ps], capture_output=True, timeout=15).stdout
+            parts = decode_output(raw).split()
+            if len(parts) >= 2:
+                live_javaw = int(parts[0])
+                free_gb = float(parts[1].replace(",", "."))
+        except (OSError, subprocess.SubprocessError, ValueError):
+            pass
+    elif Path("/proc/meminfo").is_file():
+        m = re.search(r"MemAvailable:\s+(\d+)\s+kB", Path("/proc/meminfo").read_text(encoding="utf-8", errors="replace"))
+        if m:
+            free_gb = round(int(m.group(1)) / (1024 * 1024), 2)
+    if live_javaw > 0:
+        msg = f"{live_javaw} live javaw.exe process(es) detected on host"
+        if fail_on_live_javaw:
+            raise RuntimeError(f"Preflight blocked: {msg}")
+        warnings.append(msg)
+    if free_gb is not None and min_free_ram_gb > 0 and free_gb < min_free_ram_gb:
+        raise RuntimeError(f"Preflight blocked: only {free_gb:.1f} GiB free RAM (< {min_free_ram_gb:.1f} GiB required)")
+    if free_gb is not None and free_gb < 14.0:
+        warnings.append(f"low free physical RAM ({free_gb:.1f} GiB)")
+    return warnings
 
 
 class ServerConsole:
@@ -548,7 +691,7 @@ class ServerConsole:
             try:
                 line = self.q.get(timeout=0.25)
             except queue.Empty:
-                if self.proc.poll() is not None and self.q.empty():
+                if not self._reader.is_alive() and self.q.empty():
                     break
                 continue
             if line is None:
@@ -633,26 +776,40 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         raise FileNotFoundError(f"JVM args file not found: {jvm_args_file}")
 
     label = args.label or datetime.now(timezone.utc).strftime("%Y%m%d_%H%M%S")
+    safe_label = sanitize_gc_label(label)
+    preflight_warnings = _check_host_preflight(args.min_free_ram_gb, args.fail_on_live_javaw)
+    for w in preflight_warnings:
+        print(f"[preflight] WARNING: {w}", file=sys.stderr, flush=True)
+
     # Relative filename inside server_dir avoids HotSpot -Xlog colon parsing issues with Windows drive letters.
+    effective_jvm_args_file = jvm_args_file
+    tmp_jvm_args: Path | None = None
+    stripped_xlog = 0
     if args.use_existing_gc_log:
         gc_log_path = Path(args.gc_log).resolve() if args.gc_log else server_dir / "gc.log"
         gc_flag: str | None = None
     else:
-        gc_name = Path(args.gc_log).name if args.gc_log else f"bench_gc_{label}.log"
+        gc_name = Path(args.gc_log).name if args.gc_log else f"bench_gc_{safe_label}.log"
         gc_log_path = (server_dir / gc_name).resolve()
         if gc_log_path.exists():
             gc_log_path.unlink()
-        for old in glob.glob(str(gc_log_path) + ".*"):
+        for old in glob.glob(glob.escape(str(gc_log_path)) + ".*"):
             try:
                 Path(old).unlink()
             except OSError:
                 pass
+        effective_jvm_args_file, stripped_xlog, tmp_jvm_args = strip_xlog_gc_args(
+            jvm_args_file, Path(tempfile.gettempdir())
+        )
         gc_flag = f"-Xlog:gc:file={gc_name}:{DEFAULT_GC_LOG_OPTS}"
 
-    rel_args_file = os.path.relpath(args_file, server_dir)
-    cmd = [java_exe, f"@{jvm_args_file}"]
+    try:
+        rel_args_file = os.path.relpath(args_file, server_dir)
+    except ValueError:
+        rel_args_file = str(args_file)
+    cmd = [java_exe, f"@{effective_jvm_args_file}"]
     if args.extra_jvm:
-        cmd.extend(shlex.split(args.extra_jvm))
+        cmd.extend(shlex.split(args.extra_jvm, posix=(os.name != "nt")))
     if gc_flag:
         cmd.append(gc_flag)
     cmd.extend([f"@{rel_args_file}", "nogui"])
@@ -664,96 +821,116 @@ def run_benchmark(args: argparse.Namespace) -> dict[str, Any]:
         "server_dir": str(server_dir),
         "java": java_exe,
         "jvm_args_file": str(jvm_args_file),
+        "stripped_duplicate_xlog_gc": stripped_xlog,
+        "preflight_warnings": preflight_warnings,
         "extra_jvm": args.extra_jvm or "",
         "gc_log": str(gc_log_path),
         "memory": {},
     }
 
+    lock_cm = contextlib.nullcontext() if args.no_lock else boot_lock(f"bench_server_perf:{safe_label}")
     t_launch = time.monotonic()
-    proc = subprocess.Popen(
-        cmd,
-        cwd=str(server_dir),
-        stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        bufsize=1,
-    )
-    console = ServerConsole(proc)
-    try:
-        m_done, boot_lines = console.wait_for(RE_DONE, timeout=args.boot_timeout)
-        boot_wall_s = round(time.monotonic() - t_launch, 3)
-        report["boot"] = {
-            "ready": m_done is not None,
-            "wall_s": boot_wall_s,
-            "world_load_s": parse_locale_float(m_done.group(1)) if m_done else None,
-            "exit_code": proc.poll(),
-        }
-        if m_done is None:
-            report["error"] = f"Server failed to reach Done within {args.boot_timeout}s"
-            report["boot_tail"] = boot_lines[-30:]
-            return report
-
-        if args.settle > 0:
-            console.drain(args.settle)
-        report["memory"]["after_boot"] = _sample_mem(proc.pid, java_exe)
-
-        # Pre-reload all-dimension TPS/MSPT.
-        report["tps_pre_reload"] = sample_tps(console, args.tps_samples, args.tps_interval)
-
-        # /reload benchmark (with echo barrier so async reload + post-reload server-thread tasks complete).
-        if not args.skip_reload:
-            t_rel = time.monotonic()
-            console.send("reload")
-            m_rel, rel_lines = console.wait_for(RE_RELOAD_COMPLETE, timeout=args.reload_timeout)
-            rel_wall_s = round(time.monotonic() - t_rel, 3)
-            barrier_ok = False
-            barrier_lines: list[str] = []
-            if m_rel is not None:
-                barrier_ok, barrier_lines = console.barrier(timeout=60.0)
-                rel_wall_s = round(time.monotonic() - t_rel, 3)
-            rel_all = rel_lines + barrier_lines
-            report["reload"] = {
-                "ok": m_rel is not None,
-                "barrier_ok": barrier_ok,
-                "wall_s": rel_wall_s,
-                **parse_reload_metrics(rel_all),
-            }
-            if args.post_reload_settle > 0:
-                console.drain(args.post_reload_settle)
-            report["memory"]["after_reload"] = _sample_mem(proc.pid, java_exe)
-            report["tps_post_reload"] = sample_tps(console, args.tps_samples, args.tps_interval)
-
-        # save-all / save-all flush benchmark.
-        if args.save_mode != "none":
-            saves: dict[str, Any] = {}
-            if args.save_mode in ("normal", "both"):
-                saves["normal"] = measure_save(console, flush=False, timeout=args.save_timeout)
-                console.drain(2.0)
-            if args.save_mode in ("flush", "both"):
-                saves["flush"] = measure_save(console, flush=True, timeout=args.save_timeout)
-            report["save_all"] = saves
-            report["memory"]["after_save"] = _sample_mem(proc.pid, java_exe)
-
-        # Clean shutdown so GC log and world files flush completely.
-        console.send("stop")
+    with lock_cm:
+        proc = subprocess.Popen(
+            cmd,
+            cwd=str(server_dir),
+            stdin=subprocess.PIPE,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            bufsize=1,
+            start_new_session=(os.name != "nt"),
+        )
+        console = ServerConsole(proc)
         try:
-            proc.wait(timeout=args.stop_timeout)
-        except subprocess.TimeoutExpired:
-            kill_process_tree(proc.pid)
-            proc.wait(timeout=30)
-        console.finish_reader()
-    finally:
-        if proc.poll() is None:
-            kill_process_tree(proc.pid)
+            m_done, boot_lines = console.wait_for(RE_DONE, timeout=args.boot_timeout)
+            boot_wall_s = round(time.monotonic() - t_launch, 3)
+            report["boot"] = {
+                "ready": m_done is not None,
+                "wall_s": boot_wall_s,
+                "world_load_s": parse_locale_float(m_done.group(1)) if m_done else None,
+                "exit_code": proc.poll(),
+            }
+            if m_done is None:
+                report["error"] = f"Server failed to reach Done within {args.boot_timeout}s"
+                report["boot_tail"] = boot_lines[-30:]
+                return report
+
+            if args.settle > 0:
+                console.drain(args.settle)
+            report["memory"]["after_boot"] = _sample_mem(proc.pid, java_exe)
+
+            # Pre-reload all-dimension TPS/MSPT.
+            report["tps_pre_reload"] = sample_tps(console, args.tps_samples, args.tps_interval)
+
+            # /reload benchmark (with echo barrier so async reload + post-reload server-thread tasks complete).
+            if not args.skip_reload:
+                t_rel = time.monotonic()
+                console.send("reload")
+                m_rel, rel_lines = console.wait_for(RE_RELOAD_COMPLETE, timeout=args.reload_timeout)
+                rel_wall_s = round(time.monotonic() - t_rel, 3)
+                barrier_ok = False
+                barrier_lines: list[str] = []
+                if m_rel is not None:
+                    barrier_ok, barrier_lines = console.barrier(timeout=60.0)
+                    rel_wall_s = round(time.monotonic() - t_rel, 3)
+                rel_all = rel_lines + barrier_lines
+                report["reload"] = {
+                    "ok": m_rel is not None,
+                    "barrier_ok": barrier_ok,
+                    "wall_s": rel_wall_s,
+                    **parse_reload_metrics(rel_all),
+                }
+                if args.post_reload_settle > 0:
+                    console.drain(args.post_reload_settle)
+                report["memory"]["after_reload"] = _sample_mem(proc.pid, java_exe)
+                report["tps_post_reload"] = sample_tps(console, args.tps_samples, args.tps_interval)
+
+            # save-all / save-all flush benchmark.
+            if args.save_mode != "none":
+                saves: dict[str, Any] = {}
+                if args.save_mode in ("normal", "both"):
+                    saves["normal"] = measure_save(console, flush=False, timeout=args.save_timeout)
+                    console.drain(2.0)
+                if args.save_mode in ("flush", "both"):
+                    saves["flush"] = measure_save(console, flush=True, timeout=args.save_timeout)
+                report["save_all"] = saves
+                report["memory"]["after_save"] = _sample_mem(proc.pid, java_exe)
+
+            # Clean shutdown so GC log and world files flush completely.
+            console.send("stop")
             try:
-                proc.wait(timeout=15)
+                proc.wait(timeout=args.stop_timeout)
             except subprocess.TimeoutExpired:
-                pass
-        report["exit_code"] = proc.returncode
-        report["total_wall_s"] = round(time.monotonic() - t_launch, 3)
+                kill_process_tree(proc.pid)
+                proc.wait(timeout=30)
+            console.finish_reader()
+        finally:
+            if proc.stdin is not None:
+                try:
+                    proc.stdin.close()
+                except OSError:
+                    pass
+            if proc.poll() is None:
+                kill_process_tree(proc.pid)
+                try:
+                    proc.wait(timeout=15)
+                except subprocess.TimeoutExpired:
+                    pass
+            if proc.stdout is not None:
+                try:
+                    proc.stdout.close()
+                except OSError:
+                    pass
+            if tmp_jvm_args is not None:
+                try:
+                    tmp_jvm_args.unlink(missing_ok=True)
+                except OSError:
+                    pass
+            report["exit_code"] = proc.returncode
+            report["total_wall_s"] = round(time.monotonic() - t_launch, 3)
 
     report["log_summary"] = analyze_log_lines(console.lines)
     report["gc"] = parse_gc_files(gc_log_path, include_rotated=True)
@@ -809,8 +986,13 @@ def _extract_summary_metrics(rep: dict[str, Any]) -> dict[str, Any]:
         "gc_pause_p99_ms": pauses.get("p99_ms"),
         "gc_pause_max_ms": pauses.get("max_ms"),
         "gc_evac_fail_pinned": gc.get("evacuation_failures_pinned"),
+        "gc_evac_fail_other": gc.get("evacuation_failures_other"),
+        "gc_periodic_triggers": gc.get("periodic_gc_triggers"),
+        "gc_metadata_triggers": gc.get("metadata_gc_triggers"),
         "zgc_stall_count": stalls.get("count"),
         "zgc_stall_max_ms": stalls.get("max_ms"),
+        "zgc_stall_wave_count": (gc.get("zgc_stall_waves") or {}).get("count"),
+        "zgc_stall_wave_wall_ms": (gc.get("zgc_stall_waves") or {}).get("total_wall_ms"),
         "peak_rss_mb": mem.get("peak_rss_mb"),
         "peak_heap_used_mb": mem.get("peak_heap_used_mb"),
         "cant_keep_up_count": log_s.get("cant_keep_up_count"),
@@ -877,7 +1059,12 @@ COMPARE_SPECS: list[tuple[str, str, str, int, bool]] = [
     ("gc_pause_p99_ms", "GC pause p99", "ms", 2, True),
     ("gc_pause_max_ms", "GC pause max", "ms", 2, True),
     ("gc_evac_fail_pinned", "Pinned evac fails", "", 0, True),
+    ("gc_evac_fail_other", "Other evac fails", "", 0, True),
+    ("gc_periodic_triggers", "Periodic GC triggers", "", 0, True),
+    ("gc_metadata_triggers", "Metadata GC triggers", "", 0, True),
     ("zgc_stall_count", "ZGC stalls", "", 0, True),
+    ("zgc_stall_wave_count", "ZGC stall waves", "", 0, True),
+    ("zgc_stall_wave_wall_ms", "ZGC stall wave wall", "ms", 1, True),
     ("peak_rss_mb", "Peak RSS", " MB", 0, True),
     ("peak_heap_used_mb", "Peak heap used", " MB", 0, True),
     ("cant_keep_up_count", "Can't keep up count", "", 0, True),
@@ -1032,19 +1219,45 @@ class _SelfTest(unittest.TestCase):
         self.assertEqual(res["collector"], "The Z Garbage Collector")
         self.assertEqual(res["zgc_stalls"]["count"], 2)
         self.assertEqual(res["zgc_stalls"]["max_ms"], 18.346)
+        self.assertEqual(res["zgc_stall_waves"]["count"], 1)
         self.assertEqual(res["concurrent_cycles"]["count"], 1)
         self.assertEqual(res["concurrent_cycles"]["max_ms"], 17.0)
-        self.assertEqual(res["pauses"]["count"], 3)
+        self.assertEqual(res["heap_peak_committed_mb"], 128)
+        self.assertEqual(res["pauses"]["count"], 1)
         self.assertEqual(res["by_type"]["Pause Mark Start"]["max_ms"], 0.052)
 
     def test_collect_gc_log_rotated_order(self) -> None:
         with tempfile.TemporaryDirectory() as td:
             p = Path(td)
-            (p / "gc.log").write_text("cur", encoding="utf-8")
-            (p / "gc.log.0").write_text("old0", encoding="utf-8")
-            (p / "gc.log.1").write_text("old1", encoding="utf-8")
+            for name in ("gc.log", "gc.log.0", "gc.log.1", "gc.log.2", "gc.log.10"):
+                (p / name).write_text(name, encoding="utf-8")
             got = [f.name for f in collect_gc_log_files(p / "gc.log", include_rotated=True)]
-            self.assertEqual(got, ["gc.log.1", "gc.log.0", "gc.log"])
+            self.assertEqual(got, ["gc.log.10", "gc.log.2", "gc.log.1", "gc.log.0", "gc.log"])
+
+    def test_strip_xlog_gc_args_and_sanitize_label(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td)
+            src = p / "user_jvm_args.txt"
+            src.write_text(
+                "-Xms8G\n-Xmx12G\n-Xlog:gc:file=gc.log:time:filecount=3,filesize=5M\n-XX:+UseZGC\n",
+                encoding="utf-8",
+            )
+            eff, stripped, tmp = strip_xlog_gc_args(src, p)
+            self.assertEqual(stripped, 1)
+            self.assertIsNotNone(tmp)
+            content = eff.read_text(encoding="utf-8")
+            self.assertNotIn("-Xlog:gc", content)
+            self.assertIn("-XX:+UseZGC", content)
+            self.assertIn("-Xlog:gc", src.read_text(encoding="utf-8"))
+        self.assertEqual(sanitize_gc_label("v1.0.54:test [a/b]"), "v1.0.54_test_a_b")
+
+    def test_parse_jcmd_heap_mb_all_collectors(self) -> None:
+        shen = "Shenandoah Heap\n total reserved 8388608K, committed 4194304K, used 2097152K"
+        g1 = "garbage-first heap   total 4194304K, used 1048576K [0x0, 0x1)"
+        zgc = "ZHeap           used 1536M, capacity 4096M, max capacity 8192M"
+        self.assertEqual(parse_jcmd_heap_mb(shen), (2048, 4096))
+        self.assertEqual(parse_jcmd_heap_mb(g1), (1024, 4096))
+        self.assertEqual(parse_jcmd_heap_mb(zgc), (1536, 4096))
 
     def test_parse_tps_lines_italian_and_english(self) -> None:
         lines = [
@@ -1115,7 +1328,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     sub = ap.add_subparsers(dest="cmd")
 
-    default_srv = str(DEFAULT_SERVER_DIR if DEFAULT_SERVER_DIR.is_dir() else ROOT / "_server")
+    default_srv = str(DEFAULT_SERVER_DIR)
     p_run = sub.add_parser("run", help="Boot dedicated server and measure boot, reload, save-all, TPS/MSPT, and GC")
     p_run.add_argument("--server-dir", default=default_srv, help=f"Server directory (default: {default_srv})")
     p_run.add_argument("--label", default="", help="Run label (default: UTC timestamp)")
@@ -1126,6 +1339,9 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument("--extra-jvm", default="", help="Extra JVM flags appended after @user_jvm_args.txt")
     p_run.add_argument("--gc-log", default="", help="Custom GC log filename (placed inside server-dir)")
     p_run.add_argument("--use-existing-gc-log", action="store_true", help="Do not pass -Xlog:gc; parse server gc.log")
+    p_run.add_argument("--no-lock", action="store_true", help="Skip acquiring global mcboot.lock")
+    p_run.add_argument("--min-free-ram-gb", type=float, default=0.0, help="Abort if free RAM is below this threshold (GiB)")
+    p_run.add_argument("--fail-on-live-javaw", action="store_true", help="Abort if any javaw.exe is running")
     p_run.add_argument("--settle", type=float, default=10.0, help="Idle seconds after boot before sampling TPS")
     p_run.add_argument("--post-reload-settle", type=float, default=5.0, help="Idle seconds after /reload")
     p_run.add_argument("--tps-samples", type=int, default=3, help="Number of /neoforge tps samples per phase")
@@ -1154,7 +1370,7 @@ def build_parser() -> argparse.ArgumentParser:
 
 def main(argv: list[str] | None = None) -> int:
     raw = list(sys.argv[1:] if argv is None else argv)
-    if not raw or raw[0].startswith("-"):
+    if not raw or (raw[0].startswith("-") and raw[0] not in ("-h", "--help")):
         raw = ["run"] + raw
     args = build_parser().parse_args(raw)
 

@@ -8,6 +8,7 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.components.LogoRenderer;
 import net.minecraft.client.gui.components.SplashRenderer;
+import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.client.gui.screens.TitleScreen;
 import net.minecraft.client.renderer.texture.TextureManager;
 import net.minecraft.resources.Identifier;
@@ -73,6 +74,11 @@ public abstract class TitleScreenMixin {
     private void oalgocraft$releaseTitleTextures(CallbackInfo ci) {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) return;
+        boolean hasLevel = mc.level != null;
+        boolean overlayActive = mc.gui != null && mc.gui.overlay() instanceof LoadingOverlay;
+        if (!OalgoLoadingScreenStyle.shouldReleaseTitleTextures(hasLevel, overlayActive)) {
+            return;
+        }
         TextureManager textures = mc.getTextureManager();
         if (textures == null) return;
         textures.release(SKY);
@@ -85,9 +91,8 @@ public abstract class TitleScreenMixin {
     private void oalgocraft$drawLayer(GuiGraphicsExtractor graphics, Identifier texture, int textureWidth,
                                       double parallax, double elapsedMs, int screenWidth, int screenHeight) {
         // Pan via UV offset over exactly screenWidth pixels to avoid off-screen overdraw on Vulkan.
-        int maxU = Math.max(0, textureWidth - 1920);
-        double phase = (elapsedMs * 0.000035 * parallax) % (Math.PI * 2.0);
-        float u = (float) ((0.5 - Math.cos(phase) * 0.5) * maxU);
+        float u = OalgoLoadingScreenStyle.computeParallaxU(
+                textureWidth, parallax, elapsedMs, OalgoLoadingScreenStyle.TITLE_PARALLAX_SPEED);
         graphics.blit(GuiPipeline.TEXTURED, texture, 0, 0,
                 u, 0.0F, screenWidth, screenHeight, 1920, 1080, textureWidth, 1080);
     }

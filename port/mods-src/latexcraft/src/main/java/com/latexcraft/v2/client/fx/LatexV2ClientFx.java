@@ -1,12 +1,14 @@
 package com.latexcraft.v2.client.fx;
 
 import com.latexcraft.v2.LatexV2Contracts;
+import com.latexcraft.v2.effect.EffectMathV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientLevel;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
@@ -89,6 +91,9 @@ public final class LatexV2ClientFx {
         if (mc == null || mc.isPaused()) {
             return;
         }
+        if (mc.options != null && mc.options.particles().get() == ParticleStatus.MINIMAL) {
+            return;
+        }
         ClientLevel level = mc.level;
         LivingEntity cameraEntity = mc.player;
         if (level == null || cameraEntity == null) {
@@ -107,25 +112,23 @@ public final class LatexV2ClientFx {
                 continue;
             }
 
-            boolean black = ModEffectsV2.hasBlackGooCoating(living);
-            boolean white = ModEffectsV2.hasWhiteGooCoating(living);
+            MobEffectInstance blackInst = living.getEffect(ModEffectsV2.GOO_COATED_BLACK);
+            MobEffectInstance whiteInst = blackInst == null ? living.getEffect(ModEffectsV2.GOO_COATED_WHITE) : null;
+            boolean black = blackInst != null;
+            boolean white = whiteInst != null;
             boolean screen = ModEffectsV2.hasRubberscreen(living);
             if (!black && !white && !screen) {
                 continue;
             }
 
             if (black || white) {
-                MobEffectInstance inst = black
-                        ? living.getEffect(ModEffectsV2.GOO_COATED_BLACK)
-                        : living.getEffect(ModEffectsV2.GOO_COATED_WHITE);
+                MobEffectInstance inst = black ? blackInst : whiteInst;
                 int remaining = inst != null ? inst.getDuration() : LatexV2Contracts.GOO_COATED_DURATION_TICKS;
-                CoatingFxState fx = CoatingFxState.resolve(
-                        black, black ? remaining : 0,
-                        white, white ? remaining : 0,
-                        screen, screen ? LatexV2Contracts.RUBBERSCREEN_DURATION_TICKS : 0,
-                        false,
-                        0.0f);
-                if (fx.shouldDrip(living.tickCount)) {
+                float intensity = Math.max(0.20f, EffectMathV2.coatingIntensity(
+                        Math.max(1, remaining),
+                        LatexV2Contracts.GOO_COATED_DURATION_TICKS));
+                int dripInterval = CoatingFxState.computeDripIntervalTicks(black, !black && white, intensity);
+                if (CoatingFxState.shouldSpawnDrip(living.tickCount, dripInterval)) {
                     spawnEntityGooDrip(living, !black && white);
                 }
             }

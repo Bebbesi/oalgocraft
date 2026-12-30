@@ -67,6 +67,12 @@ public sealed class ServerWatchdogService
         _lastDetail = "Graceful stop in progress — saving world…";
     }
 
+    public void CancelGracefulStop()
+    {
+        _gracefulStopRequested = false;
+        _lastDetail = "Graceful stop did not take effect — monitoring resumed.";
+    }
+
     public void UpdateScheduledRestartMinutes(int minutes, bool serverRunning)
     {
         var clamped = Math.Clamp(minutes, 0, 10080);
@@ -286,7 +292,9 @@ public sealed class ServerWatchdogService
     {
         if (modern is null) return SanitizeChatMessage(legacy);
         if (!string.Equals(modern, fallback, StringComparison.Ordinal)) return SanitizeChatMessage(modern);
-        return SanitizeChatMessage(legacy);
+        if (!string.IsNullOrWhiteSpace(legacy) && !string.Equals(legacy, fallback, StringComparison.Ordinal))
+            return SanitizeChatMessage(legacy);
+        return SanitizeChatMessage(modern);
     }
 
     public static string FormatDuration(TimeSpan span)

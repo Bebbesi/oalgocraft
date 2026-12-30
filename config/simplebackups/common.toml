@@ -9,7 +9,7 @@ backupType = "INCREMENTAL"
 #Should a save-all be forced before backup?
 saveAll = true
 #Should log lines written to logs/latest.log during backup be saved as a .log file alongside the backup archive?
-captureLatestLog = true
+captureLatestLog = false
 #How often should a full backup be created if only modified files should be saved? This creates a full backup when x minutes are over and the next backup needs to be done. Once a year is default.
 # Default: 525960
 # Range: 1 ~ 5259600
@@ -102,12 +102,12 @@ useTickCounter = false
 	#Specific files that should be excluded from backups
 	#Format: Enter complete file paths relative to the world directory (e.g., 'level.dat_old', 'stats/player.json')
 	#Use this for individual files rather than entire directories
-	ignored_files = []
+	ignored_files = ["data/journeymap/player_waypoints.dat"]
 	#Regular expression pattern to exclude matching files from backups
 	#All files with paths matching this pattern will be skipped
 	#Example: '.*\.temp$' excludes all files ending with .temp
 	#Leave empty to disable regex-based file exclusion
-	ignored_files_regex = "(^|.*/)DistantHorizons\\.sqlite(-(wal|shm))?$"
+	ignored_files_regex = "(^|.*/)(DistantHorizons\\.sqlite(-(wal|shm))?|data/journeymap/player_waypoints\\.dat(_old|\\.[^/]+)?)$"
 
 [mod_compat]
 	#Should backup notifications be sent to Discord by using mc2discord? (needs to be installed)

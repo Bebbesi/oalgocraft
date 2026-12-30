@@ -187,32 +187,43 @@ public final class LeashPhysics {
         );
     }
 
+    /** Reusable zero-allocation output container for hot-path elastic pull evaluation. */
+    public static final class PullScratch {
+        public double vx;
+        public double vy;
+        public double vz;
+        public boolean pullApplied;
+        public boolean shouldSnap;
+        public double distance;
+        public double stretch;
+    }
+
     /**
-     * Evaluates damped Hooke's-law elastic spring pull with full parameter control.
-     *
-     * @param tx,ty,tz         leashed entity position
-     * @param ax,ay,az         holder or tether anchor position
-     * @param vx,vy,vz         current leashed entity velocity
-     * @param maxLength        slack length before elastic tension engages
-     * @param hardSnapDistance distance beyond which the leash immediately snaps
-     * @param springK          Hooke's-law spring constant
-     * @param damping          outward radial velocity damping coefficient in [0, 1]
+     * Zero-allocation elastic spring pull evaluation writing results into {@code out}.
      */
-    public static PullResult computeElasticPull(
+    public static void computeElasticPullInto(
             double tx, double ty, double tz,
             double ax, double ay, double az,
             double vx, double vy, double vz,
             double maxLength,
             double hardSnapDistance,
             double springK,
-            double damping
+            double damping,
+            PullScratch out
     ) {
         if (!Double.isFinite(tx) || !Double.isFinite(ty) || !Double.isFinite(tz)
                 || !Double.isFinite(ax) || !Double.isFinite(ay) || !Double.isFinite(az)
                 || !Double.isFinite(vx) || !Double.isFinite(vy) || !Double.isFinite(vz)
                 || !Double.isFinite(maxLength) || !Double.isFinite(hardSnapDistance)
                 || !Double.isFinite(springK) || !Double.isFinite(damping)) {
-            return new PullResult(0.0, 0.0, 0.0, false, true, Double.NaN, 0.0);
+            out.vx = 0.0;
+            out.vy = 0.0;
+            out.vz = 0.0;
+            out.pullApplied = false;
+            out.shouldSnap = true;
+            out.distance = Double.NaN;
+            out.stretch = 0.0;
+            return;
         }
 
         double dx = ax - tx;
@@ -222,11 +233,25 @@ public final class LeashPhysics {
 
         double slack = Math.max(0.5, maxLength);
         if (shouldSnap(dist, hardSnapDistance)) {
-            return new PullResult(vx, vy, vz, false, true, dist, Math.max(0.0, dist - slack));
+            out.vx = vx;
+            out.vy = vy;
+            out.vz = vz;
+            out.pullApplied = false;
+            out.shouldSnap = true;
+            out.distance = dist;
+            out.stretch = Math.max(0.0, dist - slack);
+            return;
         }
 
         if (dist <= slack || dist < EPSILON) {
-            return new PullResult(vx, vy, vz, false, false, dist, 0.0);
+            out.vx = vx;
+            out.vy = vy;
+            out.vz = vz;
+            out.pullApplied = false;
+            out.shouldSnap = false;
+            out.distance = dist;
+            out.stretch = 0.0;
+            return;
         }
 
         double nx = dx / dist;
@@ -254,6 +279,43 @@ public final class LeashPhysics {
             nvz *= scale;
         }
 
-        return new PullResult(nvx, nvy, nvz, true, false, dist, stretch);
+        out.vx = nvx;
+        out.vy = nvy;
+        out.vz = nvz;
+        out.pullApplied = true;
+        out.shouldSnap = false;
+        out.distance = dist;
+        out.stretch = stretch;
+    }
+
+    /**
+     * Evaluates damped Hooke's-law elastic spring pull with full parameter control.
+     *
+     * @param tx,ty,tz         leashed entity position
+     * @param ax,ay,az         holder or tether anchor position
+     * @param vx,vy,vz         current leashed entity velocity
+     * @param maxLength        slack length before elastic tension engages
+     * @param hardSnapDistance distance beyond which the leash immediately snaps
+     * @param springK          Hooke's-law spring constant
+     * @param damping          outward radial velocity damping coefficient in [0, 1]
+     */
+    public static PullResult computeElasticPull(
+            double tx, double ty, double tz,
+            double ax, double ay, double az,
+            double vx, double vy, double vz,
+            double maxLength,
+            double hardSnapDistance,
+            double springK,
+            double damping
+    ) {
+        PullScratch scratch = new PullScratch();
+        computeElasticPullInto(
+                tx, ty, tz, ax, ay, az, vx, vy, vz,
+                maxLength, hardSnapDistance, springK, damping, scratch
+        );
+        return new PullResult(
+                scratch.vx, scratch.vy, scratch.vz,
+                scratch.pullApplied, scratch.shouldSnap, scratch.distance, scratch.stretch
+        );
     }
 }

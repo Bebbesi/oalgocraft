@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:book",
+    "minecraft:black_dye",
+    "minecraft:iron_nugget"
+  ],
+  "result": {
+    "id": "latexcraft:latex_codex",
+    "count": 1
+  }
+}
