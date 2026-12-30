@@ -2,8 +2,8 @@
   "placement": {
     "type": "minecraft:random_spread",
     "salt": 842917315,
-    "separation": 6,
-    "spacing": 14
+    "separation": 9,
+    "spacing": 22
   },
   "structures": [
     {
@@ -12,6 +12,18 @@
     },
     {
       "structure": "latexcraft:latex_cult_outpost",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:extraction_refinery_tower",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:ruined_containment_lab",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:conduit_bridge_outpost",
       "weight": 3
     }
   ]

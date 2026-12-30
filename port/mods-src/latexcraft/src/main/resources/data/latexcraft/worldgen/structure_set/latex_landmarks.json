@@ -1,0 +1,18 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "salt": 851926473,
+    "separation": 10,
+    "spacing": 26
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:resin_sanctuary_shrine",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:bio_dome_conservatory",
+      "weight": 3
+    }
+  ]
+}
