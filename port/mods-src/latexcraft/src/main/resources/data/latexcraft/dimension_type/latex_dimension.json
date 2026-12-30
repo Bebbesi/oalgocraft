@@ -33,7 +33,7 @@
       "destroy_on_use": true
     },
     "minecraft:visual/ambient_light_color": "#5c2c42",
-    "minecraft:visual/cloud_color": "#ffd2c2",
+    "minecraft:visual/cloud_color": "#ccffd2c2",
     "minecraft:visual/cloud_height": 176.0,
     "minecraft:visual/fog_color": "#e07a9a",
     "minecraft:visual/has_sky_occluder": true,

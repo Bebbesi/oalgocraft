@@ -388,9 +388,16 @@ class V2AssetsAndSchemaIntegrityTest {
             }
         }
 
-        // Verify required dimension, dimension_type, and all 6 surreal multi-biomes exist
+        // Verify required dimension, dimension_type (incl. MC 26.4 8-digit ARGB cloud_color), and all 6 surreal multi-biomes exist
         assertTrue(Files.isRegularFile(dataRoot.resolve("dimension/latex_dimension.json")));
-        assertTrue(Files.isRegularFile(dataRoot.resolve("dimension_type/latex_dimension.json")));
+        Path dimTypePath = dataRoot.resolve("dimension_type/latex_dimension.json");
+        assertTrue(Files.isRegularFile(dimTypePath));
+        JsonObject dimAttrs = parseJsonObject(dimTypePath).getAsJsonObject("attributes");
+        if (dimAttrs != null && dimAttrs.has("minecraft:visual/cloud_color")) {
+            String cc = dimAttrs.get("minecraft:visual/cloud_color").getAsString();
+            assertTrue(cc.matches("^#[0-9a-fA-F]{8}$"),
+                    "MC 26.4 minecraft:visual/cloud_color must be 8-digit #AARRGGBB hex, got: " + cc);
+        }
         assertEquals(6, ModIdsV2.BIOME_IDS.size());
         for (String biome : ModIdsV2.BIOME_IDS) {
             Path biomePath = dataRoot.resolve("worldgen/biome/" + biome + ".json");
