@@ -1,11 +1,16 @@
 {
   "attributes": {
     "minecraft:audio/ambient_sounds": {
+      "additions": {
+        "sound": "latexcraft:dim_crystal_chime",
+        "tick_chance": 0.0018
+      },
+      "loop": "latexcraft:dim_ambient_wind",
       "mood": {
         "block_search_extent": 8,
         "offset": 2.0,
-        "sound": "minecraft:ambient.basalt_deltas.mood",
-        "tick_delay": 4500
+        "sound": "latexcraft:dim_ambient_drip",
+        "tick_delay": 4800
       }
     },
     "minecraft:gameplay/natural_mob_spawns": {
@@ -83,15 +88,15 @@
       ],
       "modifier": "append"
     },
-    "minecraft:visual/fog_color": "#d67d82",
-    "minecraft:visual/sky_color": "#f29c9e"
+    "minecraft:visual/fog_color": "#dc818a",
+    "minecraft:visual/sky_color": "#f49ea3"
   },
   "carvers": [],
   "downfall": 0.2,
   "effects": {
-    "foliage_color": "#362936",
-    "grass_color": "#40303f",
-    "water_color": "#1f1628"
+    "foliage_color": "#3a2b3a",
+    "grass_color": "#453345",
+    "water_color": "#24192e"
   },
   "features": [
     [],
