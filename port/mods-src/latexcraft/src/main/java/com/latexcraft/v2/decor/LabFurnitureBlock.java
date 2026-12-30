@@ -151,6 +151,8 @@ public final class LabFurnitureBlock extends Block implements SimpleWaterloggedB
         WARDEN(2, "block.latexcraft.latex_holo_projector.boss.warden", 1.14F),
         HYDRA(3, "block.latexcraft.latex_holo_projector.boss.hydra", 1.28F);
 
+        private static final BossHoloPreset[] VALUES = values();
+
         private final int modeValue;
         private final String translationKey;
         private final float chimePitch;
@@ -174,8 +176,7 @@ public final class LabFurnitureBlock extends Block implements SimpleWaterloggedB
         }
 
         public static BossHoloPreset byMode(int mode) {
-            BossHoloPreset[] all = values();
-            return all[Math.floorMod(mode, all.length)];
+            return VALUES[Math.floorMod(mode, VALUES.length)];
         }
 
         public BossHoloPreset next() {
@@ -207,6 +208,8 @@ public final class LabFurnitureBlock extends Block implements SimpleWaterloggedB
         ACTIVE(1, "block.latexcraft.bubbling_specimen_tube.intensity.active", 1.04F),
         OVERDRIVE(2, "block.latexcraft.bubbling_specimen_tube.intensity.overdrive", 1.24F);
 
+        private static final BubbleIntensity[] VALUES = values();
+
         private final int modeValue;
         private final String translationKey;
         private final float pulsePitch;
@@ -230,8 +233,7 @@ public final class LabFurnitureBlock extends Block implements SimpleWaterloggedB
         }
 
         public static BubbleIntensity byMode(int mode) {
-            BubbleIntensity[] all = values();
-            return all[Math.floorMod(mode, all.length)];
+            return VALUES[Math.floorMod(mode, VALUES.length)];
         }
 
         public BubbleIntensity next() {

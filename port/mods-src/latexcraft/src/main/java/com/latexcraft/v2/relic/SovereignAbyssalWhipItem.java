@@ -166,10 +166,9 @@ public final class SovereignAbyssalWhipItem extends Item {
 
         int caught = 0;
         for (LivingEntity target : candidates) {
-            Vec3 center = target.getBoundingBox().getCenter();
-            double dx = center.x - eye.x;
-            double dy = center.y - eye.y;
-            double dz = center.z - eye.z;
+            double dx = target.getX() - eye.x;
+            double dy = (target.getY() + target.getBbHeight() * 0.5) - eye.y;
+            double dz = target.getZ() - eye.z;
             if (!SovereignAbyssalWhipMath.isInAbyssalLashCone(dx, dy, dz, look.x, look.y, look.z)) {
                 continue;
             }
@@ -217,10 +216,12 @@ public final class SovereignAbyssalWhipItem extends Item {
                 serverPlayer.connection.send(new ClientboundSetEntityMotionPacket(serverPlayer));
             }
 
-            // Burst abyssal tentacle impact sparks on each snared hostile
-            double midY = target.getY() + target.getBbHeight() * 0.55;
-            level.sendParticles(ABYSSAL_PURPLE_DUST, target.getX(), midY, target.getZ(), 5, 0.30, 0.25, 0.30, 0.05);
-            level.sendParticles(SOVEREIGN_ROSE_DUST, target.getX(), midY, target.getZ(), 3, 0.24, 0.20, 0.24, 0.04);
+            // Cap per-lash impact bursts so sweeping a dense mob group stays 100% TPS-safe
+            if (caught < 6) {
+                double midY = target.getY() + target.getBbHeight() * 0.55;
+                level.sendParticles(ABYSSAL_PURPLE_DUST, target.getX(), midY, target.getZ(), 5, 0.30, 0.25, 0.30, 0.05);
+                level.sendParticles(SOVEREIGN_ROSE_DUST, target.getX(), midY, target.getZ(), 3, 0.24, 0.20, 0.24, 0.04);
+            }
             caught++;
         }
 
