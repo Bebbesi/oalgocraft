@@ -206,10 +206,42 @@ final class RuntimeTextureCapTest {
         assertEquals(0, aligned[1] % 4);
         assertTrue(aligned[1] >= 148 && aligned[1] <= 152);
 
-        // Very thin strip preserves 1px minor dimension safely instead of rounding to 0
+        // Very thin strip: unaligned atlas keeps 1px minor dimension; blocks mipAlign=4 rounds up to 4px
         assertArrayEquals(
                 new int[] {256, 1},
+                RuntimeTextureCap.computeCappedFrameSize(512, 2, 256, 1));
+        assertArrayEquals(
+                new int[] {256, 4},
                 RuntimeTextureCap.computeCappedFrameSize(512, 2, 256, 4));
+    }
+
+    @Test
+    void mipAlignmentFixesNonMultipleOfFourBlocksSpritesWithoutTouchingAlignedOrOtherAtlases() {
+        // fastpaintings injects textures/painting/* into blocks.png (e.g. ars_nouveau starbuncle 11x44 = 4x 11x11)
+        assertArrayEquals(
+                new int[] {12, 12},
+                RuntimeTextureCap.computeCappedFrameSize(11, 11, 128, 4));
+        // Sub-alignment sprite rounds UP to mipAlign (4) instead of remaining < 4 and breaking mip=2
+        assertArrayEquals(
+                new int[] {4, 4},
+                RuntimeTextureCap.computeCappedFrameSize(3, 3, 128, 4));
+        // Already-aligned blocks.png sprite needs no resize
+        assertNull(RuntimeTextureCap.computeCappedFrameSize(16, 16, 128, 4));
+        // Non-blocks.png atlas (mipAlign == 1) never resizes <= maxSize sprites
+        assertNull(RuntimeTextureCap.computeCappedFrameSize(11, 11, 256, 1));
+
+        // Animation metadata for 4-frame 11x11 -> 12x12 painting strip preserves all 4 frames verbatim
+        List<AnimationFrame> starbuncleFrames = List.of(
+                new AnimationFrame(0, Optional.of(600)),
+                new AnimationFrame(1, Optional.of(1)),
+                new AnimationFrame(2, Optional.of(1)),
+                new AnimationFrame(3, Optional.of(1)));
+        AnimationMetadataSection starbuncleMeta =
+                new AnimationMetadataSection(Optional.of(starbuncleFrames), Optional.empty(), Optional.empty(), 100, false);
+        Optional<AnimationMetadataSection> adjusted = RuntimeTextureCap.adjustAnimationMetadata(
+                Optional.of(starbuncleMeta), new FrameSize(11, 11), new FrameSize(12, 12));
+        assertSame(starbuncleMeta, adjusted.orElseThrow());
+        assertEquals(Optional.of(starbuncleFrames), adjusted.orElseThrow().frames());
     }
 
     @Test

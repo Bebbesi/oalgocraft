@@ -282,10 +282,12 @@ public final class RuntimeTextureCap {
 
     /**
      * Computes aspect-preserving capped frame dimensions so {@code max(dstW, dstH) <= maxSize},
-     * optionally rounding dimensions {@code >= mipAlign} to the nearest multiple of {@code mipAlign}
-     * clamped to {@code [mipAlign, maxSize]} so {@code blocks.png} keeps {@code mipLevel = 2}.
+     * aligning dimensions to multiples of {@code mipAlign} clamped to {@code [mipAlign, maxSize]}
+     * when {@code mipAlign > 1} (including sprites already {@code <= maxSize} whose frame width or
+     * height is not divisible by {@code mipAlign}, such as {@code 11x11 -> 12x12} paintings injected
+     * into {@code blocks.png}) so {@code blocks.png} never drops below {@code mipLevel = 2}.
      *
-     * @return {@code {dstW, dstH}}, or {@code null} if no downscaling is needed.
+     * @return {@code {dstW, dstH}}, or {@code null} if neither downscaling nor mip-alignment is needed.
      */
     public static int[] computeCappedFrameSize(int width, int height, int maxSize, int mipAlign) {
         if (maxSize <= 0 || width <= 0 || height <= 0) {
@@ -293,6 +295,13 @@ public final class RuntimeTextureCap {
         }
         int longest = Math.max(width, height);
         if (longest <= maxSize) {
+            if (mipAlign > 1 && (width % mipAlign != 0 || height % mipAlign != 0)) {
+                int dstW = alignToMultiple(width, mipAlign, maxSize);
+                int dstH = alignToMultiple(height, mipAlign, maxSize);
+                if (dstW != width || dstH != height) {
+                    return new int[] {dstW, dstH};
+                }
+            }
             return null;
         }
         int dstW;
@@ -312,7 +321,13 @@ public final class RuntimeTextureCap {
     }
 
     private static int alignToMultiple(int value, int align, int maxAllowed) {
-        if (value < align || value % align == 0) {
+        if (value <= 0 || align <= 1) {
+            return value;
+        }
+        if (value < align) {
+            return Math.min(align, maxAllowed);
+        }
+        if (value % align == 0) {
             return value;
         }
         int floor = (value / align) * align;
@@ -393,7 +408,15 @@ public final class RuntimeTextureCap {
         long savedPixels = 0L;
         for (int i = 0, n = sprites.size(); i < n; i++) {
             SpriteContents sc = sprites.get(i);
-            if (sc == null || (sc.width() <= maxSize && sc.height() <= maxSize)) {
+            if (sc == null) {
+                if (updated != null) {
+                    updated.add(null);
+                }
+                continue;
+            }
+            boolean needsMipAlign =
+                    mipAlign > 1 && (sc.width() % mipAlign != 0 || sc.height() % mipAlign != 0);
+            if (!needsMipAlign && sc.width() <= maxSize && sc.height() <= maxSize) {
                 if (updated != null) {
                     updated.add(sc);
                 }
@@ -482,8 +505,10 @@ public final class RuntimeTextureCap {
                     updated.add(sprites.get(j));
                 }
             }
-            savedPixels += (long) orig.getWidth() * orig.getHeight()
-                    - (long) newFrame.width() * newFrame.height();
+            savedPixels += Math.max(
+                    0L,
+                    (long) orig.getWidth() * orig.getHeight()
+                            - (long) newFrame.width() * newFrame.height());
             downscaledCount++;
             try {
                 sc.close();
@@ -667,6 +692,8 @@ public final class RuntimeTextureCap {
         int outH = dstFH * rows;
         boolean useAlphaBox = !pbrData
                 && format == NativeImage.Format.RGBA
+                && origFW >= dstFW
+                && origFH >= dstFH
                 && (origFW % dstFW == 0)
                 && (origFH % dstFH == 0);
 
