@@ -3,7 +3,7 @@
   "biomes": [
     "latexcraft:containment_citadel_grounds"
   ],
-  "max_distance_from_center": 64,
+  "max_distance_from_center": 80,
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
   "size": 1,
   "spawn_overrides": {
@@ -23,12 +23,17 @@
           "type": "latexcraft:latex_drone",
           "count": 1,
           "weight": 5
+        },
+        {
+          "type": "latexcraft:spire_sentinel",
+          "count": 1,
+          "weight": 4
         }
       ]
     }
   },
   "start_height": {
-    "absolute": -1
+    "absolute": -3
   },
   "start_pool": "latexcraft:leviathan_citadel",
   "step": "surface_structures",

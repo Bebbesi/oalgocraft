@@ -1,5 +1,6 @@
 {
   "type": "minecraft:chest",
+  "random_sequence": "latexcraft:chests/leviathan_citadel_loot",
   "pools": [
     {
       "rolls": {
