@@ -83,6 +83,8 @@ public class SpireSentinelEntity extends Monster {
     private static final DustParticleOptions LASER_LOCK_DUST =
             new DustParticleOptions(0xFF7CE8, 0.72F);
 
+    private double cachedGroundY = Double.NaN;
+
     public SpireSentinelEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
         this.xpReward = 16;
@@ -158,8 +160,10 @@ public class SpireSentinelEntity extends Monster {
         } else {
             this.setNoGravity(true);
             if (this.getTarget() == null) {
-                double groundY = findGroundHeightBelow();
-                double desiredY = groundY + 2.4 + Math.sin(this.tickCount * 0.08) * 0.35;
+                if (Double.isNaN(this.cachedGroundY) || (this.tickCount % 8) == 0) {
+                    this.cachedGroundY = findGroundHeightBelow();
+                }
+                double desiredY = this.cachedGroundY + 2.4 + Math.sin(this.tickCount * 0.08) * 0.35;
                 double dy = Math.clamp((desiredY - this.getY()) * 0.06, -0.08, 0.08);
                 Vec3 vel = this.getDeltaMovement();
                 this.setDeltaMovement(vel.x * 0.92, vel.y * 0.8 + dy, vel.z * 0.92);
@@ -169,8 +173,13 @@ public class SpireSentinelEntity extends Monster {
 
     private double findGroundHeightBelow() {
         BlockPos.MutableBlockPos cursor = this.blockPosition().mutable();
+        if (!this.level().isLoaded(cursor)) {
+            return this.getY() - 2.0;
+        }
         int minY = Math.max(this.level().getMinY(), cursor.getY() - 10);
-        while (cursor.getY() > minY && this.level().getBlockState(cursor).isAir()) {
+        while (cursor.getY() > minY
+                && this.level().isLoaded(cursor)
+                && this.level().getBlockState(cursor).isAir()) {
             cursor.move(0, -1, 0);
         }
         return cursor.getY() + 1.0;
@@ -178,6 +187,9 @@ public class SpireSentinelEntity extends Monster {
 
     /** Projects a glowing rose-violet laser-beam sightline and converging halo glow during charge-up. */
     private void spawnBeamChargeTelegraph(ServerLevel serverLevel, LivingEntity target, int chargeTick) {
+        if (!serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
+            return;
+        }
         Vec3 start = new Vec3(this.getX(), this.getEyeY() - 0.05, this.getZ());
         Vec3 end = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.55, target.getZ());
         Vec3 diff = end.subtract(start);
@@ -323,7 +335,10 @@ public class SpireSentinelEntity extends Monster {
     }
 
     public void setChargeTicks(int ticks) {
-        this.entityData.set(DATA_CHARGE_TICKS, Math.clamp(ticks, 0, CHARGE_DURATION_TICKS));
+        int clamped = Math.clamp(ticks, 0, CHARGE_DURATION_TICKS);
+        if (this.entityData.get(DATA_CHARGE_TICKS) != clamped) {
+            this.entityData.set(DATA_CHARGE_TICKS, clamped);
+        }
     }
 
     public float getChargeProgress(float partialTick) {
@@ -339,7 +354,9 @@ public class SpireSentinelEntity extends Monster {
     }
 
     public void setFiringVolley(boolean firing) {
-        this.entityData.set(DATA_FIRING, firing);
+        if (this.entityData.get(DATA_FIRING) != firing) {
+            this.entityData.set(DATA_FIRING, firing);
+        }
     }
 
     @Override

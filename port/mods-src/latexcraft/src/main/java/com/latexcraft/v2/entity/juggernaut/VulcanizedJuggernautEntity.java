@@ -37,6 +37,8 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
@@ -153,7 +155,7 @@ public class VulcanizedJuggernautEntity extends Monster {
         int slam = this.entityData.get(DATA_SLAM_TIMER);
         if (slam > 0) {
             slam--;
-            this.entityData.set(DATA_SLAM_TIMER, slam);
+            setSlamTimer(slam);
             if (slam > SLAM_IMPACT_TICK && (slam % 3 == 0)) {
                 spawnSlamTelegraphParticles(serverLevel, slam);
             } else if (slam == SLAM_IMPACT_TICK) {
@@ -167,14 +169,45 @@ public class VulcanizedJuggernautEntity extends Monster {
 
         int swing = this.entityData.get(DATA_SWING_TIMER);
         if (swing > 0) {
-            this.entityData.set(DATA_SWING_TIMER, swing - 1);
+            setSwingTimer(swing - 1);
         }
 
         boolean overpressurized = this.getHealth() <= this.getMaxHealth() * 0.5F;
         boolean venting = overpressurized || slam > SLAM_IMPACT_TICK;
+        setPressureVenting(venting);
+    }
+
+    private void setSlamTimer(int ticks) {
+        int clamped = Math.max(0, ticks);
+        if (this.entityData.get(DATA_SLAM_TIMER) != clamped) {
+            this.entityData.set(DATA_SLAM_TIMER, clamped);
+        }
+    }
+
+    private void setSwingTimer(int ticks) {
+        int clamped = Math.max(0, ticks);
+        if (this.entityData.get(DATA_SWING_TIMER) != clamped) {
+            this.entityData.set(DATA_SWING_TIMER, clamped);
+        }
+    }
+
+    private void setPressureVenting(boolean venting) {
         if (this.entityData.get(DATA_PRESSURE_VENTING) != venting) {
             this.entityData.set(DATA_PRESSURE_VENTING, venting);
         }
+    }
+
+    @Override
+    protected void addAdditionalSaveData(ValueOutput output) {
+        super.addAdditionalSaveData(output);
+        output.putInt("PostSlamRecoveryTicks", Math.max(0, this.postSlamRecoveryTicks));
+    }
+
+    @Override
+    protected void readAdditionalSaveData(ValueInput input) {
+        super.readAdditionalSaveData(input);
+        this.postSlamRecoveryTicks = Math.clamp(
+                input.getIntOr("PostSlamRecoveryTicks", 0), 0, POST_SLAM_RECOVERY_TICKS);
     }
 
     @Override
@@ -183,7 +216,7 @@ public class VulcanizedJuggernautEntity extends Monster {
         if (this.getSlamTimerTicks() > 0 || this.postSlamRecoveryTicks > 6) {
             return false;
         }
-        this.entityData.set(DATA_SWING_TIMER, MELEE_SWING_TICKS);
+        setSwingTimer(MELEE_SWING_TICKS);
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, 150, 0);
@@ -217,8 +250,8 @@ public class VulcanizedJuggernautEntity extends Monster {
     }
 
     private void beginGroundSlam(ServerLevel serverLevel) {
-        this.entityData.set(DATA_SLAM_TIMER, SLAM_TOTAL_TICKS);
-        this.entityData.set(DATA_PRESSURE_VENTING, true);
+        setSlamTimer(SLAM_TOTAL_TICKS);
+        setPressureVenting(true);
         serverLevel.playSound(
                 null,
                 this.getX(),
@@ -251,6 +284,9 @@ public class VulcanizedJuggernautEntity extends Monster {
 
     /** Emits rising pressure steam and a contracting ground warning ring during slam wind-up. */
     private void spawnSlamTelegraphParticles(ServerLevel serverLevel, int remainingTicks) {
+        if (!serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
+            return;
+        }
         float windupFrac = Math.clamp(
                 (float) (SLAM_TOTAL_TICKS - remainingTicks) / (float) (SLAM_TOTAL_TICKS - SLAM_IMPACT_TICK),
                 0.0F, 1.0F);

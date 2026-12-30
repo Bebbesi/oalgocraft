@@ -93,6 +93,8 @@ public class LatexLeviathanEntity extends Monster {
     private int pendingSlamTelegraphTicks = 0;
     private int specialRecoveryTicks = 0;
     private boolean guaranteedLootDropped = false;
+    private float lastSyncedBossProgress = -1.0F;
+    private BossEvent.BossBarOverlay lastSyncedOverlay = BossEvent.BossBarOverlay.NOTCHED_6;
 
     public LatexLeviathanEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -140,12 +142,70 @@ public class LatexLeviathanEntity extends Monster {
 
     /** Called by {@link ModBossLeviathanV2#summonBoss} right after altar awakening. */
     public void onSummonedByAltar(ServerLevel level, @Nullable Player triggerPlayer) {
-        this.entityData.set(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
         if (triggerPlayer != null && !triggerPlayer.isCreative() && !triggerPlayer.isSpectator()) {
             this.setTarget(triggerPlayer);
         }
         level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.2F, 0.88F);
         spawnRoarParticles(level);
+    }
+
+    /** Change-guarded {@link SynchedEntityData} write to eliminate redundant network packets. */
+    private void setSyncedInt(EntityDataAccessor<Integer> key, int value) {
+        if (this.entityData.get(key) != value) {
+            this.entityData.set(key, value);
+        }
+    }
+
+    /** Syncs boss bar progress only when HP fraction changes meaningfully. */
+    private void syncBossBarProgress(float hpFrac) {
+        if (this.lastSyncedBossProgress < 0.0F || Math.abs(hpFrac - this.lastSyncedBossProgress) > 0.002F) {
+            this.lastSyncedBossProgress = hpFrac;
+            this.bossEvent.setProgress(hpFrac);
+        }
+    }
+
+    private void syncBossBarOverlayForPhase(BossPhase phase) {
+        BossEvent.BossBarOverlay overlay = switch (phase) {
+            case PHASE_1_AWAKENED -> BossEvent.BossBarOverlay.NOTCHED_6;
+            case PHASE_2_SURGE -> BossEvent.BossBarOverlay.NOTCHED_10;
+            case PHASE_3_ABYSSAL_APEX -> BossEvent.BossBarOverlay.NOTCHED_12;
+        };
+        if (this.lastSyncedOverlay != overlay) {
+            this.lastSyncedOverlay = overlay;
+            this.bossEvent.setOverlay(overlay);
+        }
+    }
+
+    /** Prunes any removed, cross-dimension, or out-of-range players from the boss bar. */
+    private void pruneStaleBossBarPlayers(ServerLevel level) {
+        if (this.bossEvent.getPlayers().isEmpty()) {
+            return;
+        }
+        List<ServerPlayer> stale = null;
+        for (ServerPlayer player : this.bossEvent.getPlayers()) {
+            if (player.isRemoved()
+                    || player.level() != level
+                    || player.distanceToSqr(this) > 192.0 * 192.0) {
+                if (stale == null) {
+                    stale = new java.util.ArrayList<>(2);
+                }
+                stale.add(player);
+            }
+        }
+        if (stale != null) {
+            for (ServerPlayer player : stale) {
+                this.bossEvent.removePlayer(player);
+            }
+        }
+    }
+
+    /** Immediately clears and hides the boss bar so no ghost bar can ever linger. */
+    private void clearBossBar() {
+        this.lastSyncedBossProgress = 0.0F;
+        this.bossEvent.setProgress(0.0F);
+        this.bossEvent.setVisible(false);
+        this.bossEvent.removeAllPlayers();
     }
 
     // -------------------------------------------------------------------------
@@ -193,22 +253,27 @@ public class LatexLeviathanEntity extends Monster {
     protected void customServerAiStep(ServerLevel level) {
         super.customServerAiStep(level);
 
-        // Decrement synced animation timers
+        // Decrement synced animation timers (change-guarded)
         int atk = this.entityData.get(DATA_ATTACK_TIMER);
         if (atk > 0) {
-            this.entityData.set(DATA_ATTACK_TIMER, atk - 1);
+            setSyncedInt(DATA_ATTACK_TIMER, atk - 1);
         }
         int roar = this.entityData.get(DATA_ROAR_TIMER);
         if (roar > 0) {
-            this.entityData.set(DATA_ROAR_TIMER, roar - 1);
-            if ((roar % 4) == 0) {
+            setSyncedInt(DATA_ROAR_TIMER, roar - 1);
+            if ((roar % 4) == 0 && level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
                 spawnRoarTelegraphWave(level, roar);
             }
         }
 
-        // Update boss bar progress & check phase escalation
+        // Periodically prune stale/cross-dimension boss bar trackers
+        if ((this.tickCount % 20) == 0) {
+            pruneStaleBossBarPlayers(level);
+        }
+
+        // Update boss bar progress only when HP fraction changes & check phase escalation
         float hpFrac = LeviathanPhaseMath.computeHealthFraction(this.getHealth(), this.getMaxHealth());
-        this.bossEvent.setProgress(hpFrac);
+        syncBossBarProgress(hpFrac);
 
         BossPhase targetPhase = LeviathanPhaseMath.phaseForHealth(this.getHealth(), this.getMaxHealth());
         if (LeviathanPhaseMath.didPhaseEscalate(this.currentPhase, targetPhase)) {
@@ -287,7 +352,7 @@ public class LatexLeviathanEntity extends Monster {
     /** Telegraphs an incoming AoE tentacle slam with a cobra roar & ground warning ring. */
     private void beginTentacleSlamTelegraph(ServerLevel level) {
         this.pendingSlamTelegraphTicks = LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS;
-        this.entityData.set(DATA_ROAR_TIMER, LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS);
+        setSyncedInt(DATA_ROAR_TIMER, LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS);
         this.getNavigation().stop();
         level.playSound(
                 null,
@@ -318,16 +383,11 @@ public class LatexLeviathanEntity extends Monster {
         this.currentPhase = nextPhase;
         this.pendingSlamTelegraphTicks = 0;
         this.specialRecoveryTicks = LeviathanPhaseMath.POST_PHASE_SHIFT_RECOVERY_TICKS;
-        this.entityData.set(DATA_PHASE, nextPhase.index() - 1);
-        this.entityData.set(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_PHASE, nextPhase.index() - 1);
+        setSyncedInt(DATA_ROAR_TIMER, ROAR_ANIM_DURATION_TICKS);
 
         // Step up notched overlay on the purple/obsidian boss bar
-        BossEvent.BossBarOverlay overlay = switch (nextPhase) {
-            case PHASE_1_AWAKENED -> BossEvent.BossBarOverlay.NOTCHED_6;
-            case PHASE_2_SURGE -> BossEvent.BossBarOverlay.NOTCHED_10;
-            case PHASE_3_ABYSSAL_APEX -> BossEvent.BossBarOverlay.NOTCHED_12;
-        };
-        this.bossEvent.setOverlay(overlay);
+        syncBossBarOverlayForPhase(nextPhase);
 
         level.playSound(
                 null,
@@ -352,7 +412,7 @@ public class LatexLeviathanEntity extends Monster {
 
     /** Phase 1/2/3 sweeping tentacle slam with radial goo splash & knockback. */
     private void performTentacleSlam(ServerLevel level) {
-        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
         level.playSound(
                 null,
                 this.blockPosition(),
@@ -397,7 +457,7 @@ public class LatexLeviathanEntity extends Monster {
 
     /** Phase 2/3 rubber-bound snare burst + add reinforcements (stalkers/cultists). */
     private void performSnareBurstAndSummon(ServerLevel level) {
-        this.entityData.set(DATA_ROAR_TIMER, 22);
+        setSyncedInt(DATA_ROAR_TIMER, 22);
         level.playSound(null, this.blockPosition(), ModSoundsV2.LEVIATHAN_ROAR.get(), SoundSource.HOSTILE, 2.0F, 1.02F);
 
         double radius = LeviathanPhaseMath.snareBurstRadius(this.currentPhase);
@@ -442,6 +502,9 @@ public class LatexLeviathanEntity extends Monster {
             double sx = this.getX() + Math.cos(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
             double sz = this.getZ() + Math.sin(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
             double sy = this.getY() + 0.5;
+            if (!level.isLoaded(BlockPos.containing(sx, sy, sz))) {
+                continue;
+            }
 
             boolean spawnCultist = (i % 2 == 1) && cultistType != null;
             EntityType<?> chosenType = spawnCultist ? cultistType : stalkerType;
@@ -496,7 +559,7 @@ public class LatexLeviathanEntity extends Monster {
 
     /** Phase 3 steel shockwave pulse radiating from the boss's containment hoops. */
     private void performSteelShockwave(ServerLevel level) {
-        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
         level.playSound(
                 null,
                 this.blockPosition(),
@@ -555,7 +618,7 @@ public class LatexLeviathanEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
-        this.entityData.set(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
+        setSyncedInt(DATA_ATTACK_TIMER, SLAM_ANIM_DURATION_TICKS);
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, 160, 0);
@@ -578,8 +641,9 @@ public class LatexLeviathanEntity extends Monster {
     @Override
     public void die(DamageSource damageSource) {
         super.die(damageSource);
+        this.pendingSlamTelegraphTicks = 0;
         if (this.level() instanceof ServerLevel serverLevel) {
-            this.bossEvent.setProgress(0.0F);
+            clearBossBar();
             serverLevel.playSound(
                     null,
                     this.blockPosition(),
@@ -590,6 +654,12 @@ public class LatexLeviathanEntity extends Monster {
             );
             spawnDeathExplosionParticles(serverLevel);
         }
+    }
+
+    @Override
+    public void remove(Entity.RemovalReason reason) {
+        clearBossBar();
+        super.remove(reason);
     }
 
     @Override
@@ -614,7 +684,10 @@ public class LatexLeviathanEntity extends Monster {
     @Override
     public void startSeenByPlayer(ServerPlayer player) {
         super.startSeenByPlayer(player);
-        this.bossEvent.addPlayer(player);
+        if (this.isAlive() && !this.isRemoved()) {
+            this.bossEvent.setVisible(true);
+            this.bossEvent.addPlayer(player);
+        }
     }
 
     @Override
@@ -633,6 +706,11 @@ public class LatexLeviathanEntity extends Monster {
     protected void addAdditionalSaveData(ValueOutput output) {
         super.addAdditionalSaveData(output);
         output.putInt("BossPhaseIndex", this.currentPhase.index());
+        output.putInt("BossSlamCooldown", Math.max(0, this.slamCooldown));
+        output.putInt("BossSnareCooldown", Math.max(0, this.snareCooldown));
+        output.putInt("BossShockwaveCooldown", Math.max(0, this.shockwaveCooldown));
+        output.putInt("BossSpecialRecovery", Math.max(0, this.specialRecoveryTicks));
+        output.putInt("BossGuaranteedLootDropped", this.guaranteedLootDropped ? 1 : 0);
     }
 
     @Override
@@ -644,7 +722,17 @@ public class LatexLeviathanEntity extends Monster {
             case 3 -> BossPhase.PHASE_3_ABYSSAL_APEX;
             default -> BossPhase.PHASE_1_AWAKENED;
         };
-        this.entityData.set(DATA_PHASE, this.currentPhase.index() - 1);
+        this.slamCooldown = Math.clamp(input.getIntOr("BossSlamCooldown", 45), 0, 200);
+        this.snareCooldown = Math.clamp(input.getIntOr("BossSnareCooldown", 80), 0, 240);
+        this.shockwaveCooldown = Math.clamp(input.getIntOr("BossShockwaveCooldown", 90), 0, 240);
+        this.specialRecoveryTicks = Math.clamp(input.getIntOr("BossSpecialRecovery", 0), 0, 100);
+        this.guaranteedLootDropped = input.getIntOr("BossGuaranteedLootDropped", 0) != 0;
+        this.pendingSlamTelegraphTicks = 0;
+
+        setSyncedInt(DATA_PHASE, this.currentPhase.index() - 1);
+        syncBossBarOverlayForPhase(this.currentPhase);
+        this.lastSyncedBossProgress = -1.0F;
+        syncBossBarProgress(LeviathanPhaseMath.computeHealthFraction(this.getHealth(), this.getMaxHealth()));
         if (this.hasCustomName()) {
             this.bossEvent.setName(this.getDisplayName());
         }

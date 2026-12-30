@@ -58,6 +58,7 @@ public class AbyssalGooHoundEntity extends Monster {
     public static final double FOLLOW_RANGE = 28.0;
 
     public static final double PACK_ALERT_RADIUS = 16.0;
+    public static final int MAX_PACK_ALLIES_PER_RALLY = 8;
     public static final int PACK_RALLY_COOLDOWN_TICKS = 120;
     public static final int BARK_COOLDOWN_TICKS = 50;
     public static final int BITE_ANIM_TICKS = 10;
@@ -149,11 +150,11 @@ public class AbyssalGooHoundEntity extends Monster {
 
         int bite = this.entityData.get(DATA_BITE_TIMER);
         if (bite > 0) {
-            this.entityData.set(DATA_BITE_TIMER, bite - 1);
+            setBiteTimer(bite - 1);
         }
         int howl = this.entityData.get(DATA_HOWL_TIMER);
         if (howl > 0) {
-            this.entityData.set(DATA_HOWL_TIMER, howl - 1);
+            setHowlTimer(howl - 1);
         }
         if (this.packAlertCooldown > 0) {
             this.packAlertCooldown--;
@@ -164,31 +165,55 @@ public class AbyssalGooHoundEntity extends Monster {
 
         LivingEntity target = this.getTarget();
         boolean hunting = target != null && target.isAlive();
-        if (this.entityData.get(DATA_HUNTING) != hunting) {
-            this.entityData.set(DATA_HUNTING, hunting);
-        }
+        setHunting(hunting);
 
         boolean airborneLeap = !this.onGround() && this.getDeltaMovement().horizontalDistanceSqr() > 0.04;
-        if (this.entityData.get(DATA_LEAPING) != airborneLeap) {
-            this.entityData.set(DATA_LEAPING, airborneLeap);
-        }
+        setLeaping(airborneLeap);
 
-        // Dense glossy obsidian & rose leap trails while mid-pounce or sprinting in a hunt
-        if (airborneLeap) {
+        // Throttled glossy obsidian & rose leap trails (only when a player is within tracking range)
+        if (airborneLeap && (this.tickCount % 2 == 0)
+                && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
             serverLevel.sendParticles(
-                    BLACK_GOO_TRAIL, this.getX(), this.getY() + 0.35, this.getZ(), 3, 0.24, 0.14, 0.24, 0.04);
+                    BLACK_GOO_TRAIL, this.getX(), this.getY() + 0.35, this.getZ(), 2, 0.24, 0.14, 0.24, 0.04);
             serverLevel.sendParticles(
-                    ROSE_GOO_TRAIL, this.getX(), this.getY() + 0.42, this.getZ(), 2, 0.18, 0.12, 0.18, 0.03);
-            if ((this.tickCount & 1) == 0) {
+                    ROSE_GOO_TRAIL, this.getX(), this.getY() + 0.42, this.getZ(), 1, 0.18, 0.12, 0.18, 0.03);
+            if ((this.tickCount % 4) == 0) {
                 serverLevel.sendParticles(
                         ParticleTypes.FALLING_OBSIDIAN_TEAR,
                         this.getX(), this.getY() + 0.3, this.getZ(), 1, 0.18, 0.1, 0.18, 0.0);
             }
         } else if (hunting
                 && this.getDeltaMovement().horizontalDistanceSqr() > 0.032
-                && (this.tickCount % 3 == 0)) {
+                && (this.tickCount % 4 == 0)
+                && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
             serverLevel.sendParticles(
                     BLACK_GOO_TRAIL, this.getX(), this.getY() + 0.14, this.getZ(), 2, 0.22, 0.06, 0.22, 0.02);
+        }
+    }
+
+    private void setBiteTimer(int ticks) {
+        int clamped = Math.max(0, ticks);
+        if (this.entityData.get(DATA_BITE_TIMER) != clamped) {
+            this.entityData.set(DATA_BITE_TIMER, clamped);
+        }
+    }
+
+    private void setHowlTimer(int ticks) {
+        int clamped = Math.max(0, ticks);
+        if (this.entityData.get(DATA_HOWL_TIMER) != clamped) {
+            this.entityData.set(DATA_HOWL_TIMER, clamped);
+        }
+    }
+
+    private void setLeaping(boolean leaping) {
+        if (this.entityData.get(DATA_LEAPING) != leaping) {
+            this.entityData.set(DATA_LEAPING, leaping);
+        }
+    }
+
+    private void setHunting(boolean hunting) {
+        if (this.entityData.get(DATA_HUNTING) != hunting) {
+            this.entityData.set(DATA_HUNTING, hunting);
         }
     }
 
@@ -219,7 +244,7 @@ public class AbyssalGooHoundEntity extends Monster {
      * blocks and triggers a brief pack-hunt speed burst.
      */
     public void alertNearbyPack(ServerLevel serverLevel, LivingEntity prey) {
-        if (!prey.isAlive()) {
+        if (this.packAlertCooldown > 0 || prey == null || !prey.isAlive()) {
             return;
         }
         if (prey instanceof Player player && (player.isCreative() || player.isSpectator())) {
@@ -236,6 +261,9 @@ public class AbyssalGooHoundEntity extends Monster {
         boolean packAlreadyRoared = this.barkCooldownTicks > 0;
         int rallied = 0;
         for (AbyssalGooHoundEntity ally : pack) {
+            if (rallied >= MAX_PACK_ALLIES_PER_RALLY) {
+                break;
+            }
             if (ally.distanceToSqr(this) <= PACK_ALERT_RADIUS * PACK_ALERT_RADIUS) {
                 if (ally.entityData.get(DATA_HOWL_TIMER) > 0 || ally.packAlertCooldown > PACK_RALLY_COOLDOWN_TICKS / 2) {
                     packAlreadyRoared = true;
@@ -248,14 +276,14 @@ public class AbyssalGooHoundEntity extends Monster {
                     ally.packAlertCooldown = Math.max(ally.packAlertCooldown, PACK_RALLY_COOLDOWN_TICKS);
                 }
                 ally.addEffect(new MobEffectInstance(MobEffects.SPEED, 50, 0), this);
-                ally.entityData.set(DATA_HOWL_TIMER, 14);
+                ally.setHowlTimer(14);
                 rallied++;
             }
         }
 
         if (!packAlreadyRoared && (rallied > 0 || this.random.nextFloat() < 0.55F)) {
             this.barkCooldownTicks = BARK_COOLDOWN_TICKS;
-            this.entityData.set(DATA_HOWL_TIMER, HOWL_ANIM_TICKS);
+            setHowlTimer(HOWL_ANIM_TICKS);
             this.addEffect(new MobEffectInstance(MobEffects.SPEED, 50, 0), this);
             serverLevel.playSound(
                     null,
@@ -281,7 +309,7 @@ public class AbyssalGooHoundEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
-        this.entityData.set(DATA_BITE_TIMER, BITE_ANIM_TICKS);
+        setBiteTimer(BITE_ANIM_TICKS);
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {
             ModEffectsV2.applyBlackGooCoating(living, 120, 0);
@@ -446,8 +474,8 @@ public class AbyssalGooHoundEntity extends Monster {
             double hDist = Math.max(0.2, delta.horizontalDistance());
             Vec3 leapVel = new Vec3(delta.x / hDist * 0.82, 0.42, delta.z / hDist * 0.82);
             this.hound.setDeltaMovement(leapVel);
-            this.hound.entityData.set(DATA_LEAPING, true);
-            this.hound.entityData.set(DATA_BITE_TIMER, BITE_ANIM_TICKS);
+            this.hound.setLeaping(true);
+            this.hound.setBiteTimer(BITE_ANIM_TICKS);
 
             if (this.hound.level() instanceof ServerLevel serverLevel) {
                 if (this.hound.barkCooldownTicks <= 0) {

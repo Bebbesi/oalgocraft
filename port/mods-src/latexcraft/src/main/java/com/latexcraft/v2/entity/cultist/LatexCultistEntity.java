@@ -72,6 +72,8 @@ public class LatexCultistEntity extends Monster {
 
     /** Radius (in blocks) within which attacked cultists alert and rally nearby cultists. */
     public static final double ALLY_ALERT_RADIUS = 16.0;
+    public static final int MAX_ALLIES_PER_RALLY = 8;
+    public static final int ALLY_ALERT_COOLDOWN_TICKS = 60;
 
     public static final int MELEE_COATING_TICKS = 120;
     public static final int MELEE_SLOWNESS_TICKS = 40;
@@ -223,13 +225,14 @@ public class LatexCultistEntity extends Monster {
      * blocks to converge on {@code attacker}, triggering a synchronized cultist chant.
      */
     public void alertNearbyCultists(ServerLevel serverLevel, LivingEntity attacker) {
-        if (!attacker.isAlive()) {
+        if (this.alertCooldownTicks > 0 || attacker == null || !attacker.isAlive()) {
             return;
         }
         if (attacker instanceof Player player && (player.isCreative() || player.isSpectator())) {
             return;
         }
 
+        this.alertCooldownTicks = ALLY_ALERT_COOLDOWN_TICKS;
         AABB rallyBox = this.getBoundingBox().inflate(ALLY_ALERT_RADIUS, 8.0, ALLY_ALERT_RADIUS);
         List<LatexCultistEntity> allies = serverLevel.getEntitiesOfClass(
                 LatexCultistEntity.class,
@@ -238,17 +241,20 @@ public class LatexCultistEntity extends Monster {
 
         int ralliedCount = 0;
         for (LatexCultistEntity ally : allies) {
+            if (ralliedCount >= MAX_ALLIES_PER_RALLY) {
+                break;
+            }
             if (ally.distanceToSqr(this) <= ALLY_ALERT_RADIUS * ALLY_ALERT_RADIUS) {
                 if (ally.getTarget() == null || !ally.getTarget().isAlive()) {
                     ally.setTarget(attacker);
                 }
+                ally.alertCooldownTicks = Math.max(ally.alertCooldownTicks, ALLY_ALERT_COOLDOWN_TICKS);
                 ally.triggerRallyChant(28);
                 ralliedCount++;
             }
         }
 
-        if (ralliedCount > 0 && this.alertCooldownTicks <= 0) {
-            this.alertCooldownTicks = 60;
+        if (ralliedCount > 0) {
             this.triggerRallyChant(24);
             serverLevel.playSound(
                     null,
@@ -335,7 +341,9 @@ public class LatexCultistEntity extends Monster {
     }
 
     public void setChanting(boolean chanting) {
-        this.entityData.set(DATA_CHANTING, chanting);
+        if (this.entityData.get(DATA_CHANTING) != chanting) {
+            this.entityData.set(DATA_CHANTING, chanting);
+        }
     }
 
     public boolean isArmRaised() {
@@ -343,7 +351,9 @@ public class LatexCultistEntity extends Monster {
     }
 
     public void setArmRaised(boolean raised) {
-        this.entityData.set(DATA_ARM_RAISED, raised);
+        if (this.entityData.get(DATA_ARM_RAISED) != raised) {
+            this.entityData.set(DATA_ARM_RAISED, raised);
+        }
     }
 
     /** Normalized glaive attack swing progress in {@code [0, 1]} for {@code LatexCultistModel}. */
