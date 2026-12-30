@@ -57,6 +57,12 @@ public class GooSwooperEntity extends Monster {
     public static final int SWOOP_STRIKE_ANIM_TICKS = 12;
     public static final int DIVE_WINDUP_TICKS = 10;
 
+    /** Clean twilight cruising altitude band above terrain (blocks). */
+    public static final double MIN_CRUISE_ALTITUDE = 6.0;
+    public static final double MAX_CRUISE_ALTITUDE = 16.0;
+    public static final double SKYBOX_HEADROOM = 12.0;
+    public static final double VOID_FLOOR_MARGIN = 6.0;
+
     public static final String SOUND_IDLE = "swooper_idle";
     public static final String SOUND_SWOOP = "swooper_swoop";
     public static final String SOUND_HURT = "swooper_hurt";
@@ -73,6 +79,8 @@ public class GooSwooperEntity extends Monster {
             SynchedEntityData.defineId(GooSwooperEntity.class, EntityDataSerializers.FLOAT);
     private static final EntityDataAccessor<Integer> DATA_STRIKE_TICKS =
             SynchedEntityData.defineId(GooSwooperEntity.class, EntityDataSerializers.INT);
+
+    private double cachedGroundY = Double.NaN;
 
     public GooSwooperEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -120,6 +128,20 @@ public class GooSwooperEntity extends Monster {
         builder.define(DATA_STRIKE_TICKS, 0);
     }
 
+    /**
+     * Pure-math altitude clamp keeping the swooper cleanly inside the {@code [6..16]} blocks above
+     * terrain cruise envelope while staying well clear of both the void floor and world skybox.
+     */
+    public static double clampCruiseAltitude(
+            double desiredY, double groundY, double minBuildY, double maxBuildY) {
+        double safeMin = Math.max(minBuildY + VOID_FLOOR_MARGIN, groundY + MIN_CRUISE_ALTITUDE);
+        double safeMax = Math.min(maxBuildY - SKYBOX_HEADROOM, groundY + MAX_CRUISE_ALTITUDE);
+        if (safeMax < safeMin) {
+            return Math.min(maxBuildY - 4.0, Math.max(minBuildY + VOID_FLOOR_MARGIN, safeMin));
+        }
+        return Math.clamp(desiredY, safeMin, safeMax);
+    }
+
     @Override
     protected void registerGoals() {
         this.goalSelector.addGoal(1, new SwooperCircleAndDiveGoal(this));
@@ -127,7 +149,7 @@ public class GooSwooperEntity extends Monster {
         this.goalSelector.addGoal(6, new LookAtPlayerGoal(this, Player.class, 18.0F));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 12, true, false, null));
     }
 
     public boolean isDiving() {
@@ -179,12 +201,56 @@ public class GooSwooperEntity extends Monster {
             if (strike > 0) {
                 this.entityData.set(DATA_STRIKE_TICKS, strike - 1);
             }
+            // Throttled local terrain height query + altitude envelope / void / skybox safety leash
+            if (Double.isNaN(this.cachedGroundY) || (this.tickCount % 6) == 0) {
+                this.cachedGroundY = sampleGroundY(this.getX(), this.getZ());
+            }
+            if ((this.tickCount % 5) == 0) {
+                enforceAltitudeEnvelope();
+            }
             if (this.getTarget() == null) {
                 Vec3 v = this.getDeltaMovement();
                 this.setDeltaMovement(v.x * 0.96, v.y * 0.92, v.z * 0.96);
             }
         } else {
             spawnSwooperTrailParticles();
+        }
+    }
+
+    private double sampleGroundY(double x, double z) {
+        int h = this.level().getHeight(
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                Mth.floor(x),
+                Mth.floor(z)
+        );
+        return Math.max(this.level().getMinY() + 1, h);
+    }
+
+    private void enforceAltitudeEnvelope() {
+        double minY = this.level().getMinY();
+        double maxY = this.level().getMaxY();
+        double groundY = Double.isNaN(this.cachedGroundY) ? sampleGroundY(this.getX(), this.getZ()) : this.cachedGroundY;
+        Vec3 vel = this.getDeltaMovement();
+
+        // Immediate void or liquid rescue lift
+        if (this.getY() < minY + VOID_FLOOR_MARGIN || this.isInWater()) {
+            this.setDeltaMovement(vel.x * 0.85, Math.max(vel.y, 0.34), vel.z * 0.85);
+            return;
+        }
+        // Hard skybox ceiling guard
+        if (this.getY() > maxY - SKYBOX_HEADROOM) {
+            this.setDeltaMovement(vel.x * 0.85, Math.min(vel.y, -0.26), vel.z * 0.85);
+            return;
+        }
+        // Gentle cruise altitude band correction when not actively diving
+        if (!isDiving()) {
+            double minBand = groundY + MIN_CRUISE_ALTITUDE;
+            double maxBand = groundY + MAX_CRUISE_ALTITUDE;
+            if (this.getY() < minBand - 1.0) {
+                this.setDeltaMovement(vel.x, Mth.lerp(0.28, vel.y, 0.22), vel.z);
+            } else if (this.getY() > maxBand + 1.5) {
+                this.setDeltaMovement(vel.x, Mth.lerp(0.28, vel.y, -0.20), vel.z);
+            }
         }
     }
 
@@ -355,7 +421,7 @@ public class GooSwooperEntity extends Monster {
             this.orbitAngle = this.swooper.getRandom().nextFloat() * Mth.TWO_PI;
             this.orbitDir = this.swooper.getRandom().nextBoolean() ? 1.0F : -1.0F;
             this.orbitRadius = 6.5F + this.swooper.getRandom().nextFloat() * 3.5F;
-            this.orbitHeight = 4.8F + this.swooper.getRandom().nextFloat() * 2.5F;
+            this.orbitHeight = (float) (MIN_CRUISE_ALTITUDE + 1.0 + this.swooper.getRandom().nextFloat() * 4.5F);
             this.phaseTimer = 42 + this.swooper.getRandom().nextInt(38);
             this.swooper.setDiving(false);
             this.swooper.setDiveWindupProgress(0.0F);
@@ -383,8 +449,16 @@ public class GooSwooperEntity extends Monster {
                     this.swooper.setDiveWindupProgress(0.0F);
                     this.orbitAngle += this.orbitDir * 0.085F;
                     double destX = target.getX() + Mth.cos(this.orbitAngle) * this.orbitRadius;
-                    double destY = target.getY() + this.orbitHeight;
                     double destZ = target.getZ() + Mth.sin(this.orbitAngle) * this.orbitRadius;
+                    double groundY = Double.isNaN(this.swooper.cachedGroundY)
+                            ? this.swooper.sampleGroundY(destX, destZ)
+                            : this.swooper.cachedGroundY;
+                    double destY = clampCruiseAltitude(
+                            target.getY() + this.orbitHeight,
+                            groundY,
+                            this.swooper.level().getMinY(),
+                            this.swooper.level().getMaxY()
+                    );
                     steerToward(destX, destY, destZ, 0.36);
 
                     if (this.phaseTimer <= 0 && this.swooper.getSensing().hasLineOfSight(target)) {
@@ -409,7 +483,7 @@ public class GooSwooperEntity extends Monster {
 
                     if (this.phaseTimer <= 0) {
                         this.phase = Phase.DIVE;
-                        this.phaseTimer = 50;
+                        this.phaseTimer = 46;
                         this.swooper.setDiveWindupProgress(0.0F);
                         this.swooper.setDiving(true);
                         this.swooper.playSound(ModSoundsV2.GOO_RAIN_WHISTLE.get(), 0.70F, 1.25F);
@@ -419,28 +493,42 @@ public class GooSwooperEntity extends Monster {
                     this.swooper.setDiving(true);
                     this.swooper.setDiveWindupProgress(0.0F);
                     Vec3 aim = target.getBoundingBox().getCenter();
-                    steerToward(aim.x, aim.y + 0.15, aim.z, 0.56);
+                    steerToward(aim.x, aim.y + 0.25, aim.z, 0.56);
 
+                    double groundFloor = Double.isNaN(this.swooper.cachedGroundY)
+                            ? target.getY() - 0.5
+                            : this.swooper.cachedGroundY + 1.5;
                     double distSq = this.swooper.distanceToSqr(target);
                     if (distSq <= 4.6) {
                         if (this.swooper.level() instanceof ServerLevel serverLevel) {
                             this.swooper.doHurtTarget(serverLevel, target);
                         }
                         enterPullUp();
-                    } else if (this.phaseTimer <= 0 || this.swooper.horizontalCollision || this.swooper.verticalCollision) {
+                    } else if (this.phaseTimer <= 0
+                            || this.swooper.horizontalCollision
+                            || this.swooper.verticalCollision
+                            || this.swooper.getY() <= Math.max(groundFloor, target.getY() - 0.4)) {
                         enterPullUp();
                     }
                 }
                 case PULL_UP -> {
                     this.swooper.setDiving(false);
                     this.swooper.setDiveWindupProgress(0.0F);
-                    this.orbitAngle += this.orbitDir * 0.06F;
+                    this.orbitAngle += this.orbitDir * 0.065F;
                     double destX = target.getX() + Mth.cos(this.orbitAngle) * (this.orbitRadius + 2.0F);
-                    double destY = target.getY() + this.orbitHeight + 1.8;
                     double destZ = target.getZ() + Mth.sin(this.orbitAngle) * (this.orbitRadius + 2.0F);
+                    double groundY = Double.isNaN(this.swooper.cachedGroundY)
+                            ? this.swooper.sampleGroundY(destX, destZ)
+                            : this.swooper.cachedGroundY;
+                    double destY = clampCruiseAltitude(
+                            target.getY() + this.orbitHeight + 1.5,
+                            groundY,
+                            this.swooper.level().getMinY(),
+                            this.swooper.level().getMaxY()
+                    );
                     steerToward(destX, destY, destZ, 0.42);
 
-                    if (this.phaseTimer <= 0 || this.swooper.getY() >= target.getY() + this.orbitHeight - 0.5) {
+                    if (this.phaseTimer <= 0 || this.swooper.getY() >= destY - 0.8) {
                         this.phase = Phase.CIRCLE;
                         this.orbitDir = this.swooper.getRandom().nextBoolean() ? 1.0F : -1.0F;
                         this.phaseTimer = 46 + this.swooper.getRandom().nextInt(38);
@@ -451,11 +539,12 @@ public class GooSwooperEntity extends Monster {
 
         private void enterPullUp() {
             this.phase = Phase.PULL_UP;
-            this.phaseTimer = 28;
+            this.phaseTimer = 32;
             this.swooper.setDiving(false);
             this.swooper.setDiveWindupProgress(0.0F);
             Vec3 v = this.swooper.getDeltaMovement();
-            this.swooper.setDeltaMovement(v.x * 0.75, 0.36, v.z * 0.75);
+            // Smooth aerodynamic flare recovery rather than jarring impulse
+            this.swooper.setDeltaMovement(v.x * 0.72, Mth.lerp(0.55, Math.max(0.0, v.y), 0.34), v.z * 0.72);
         }
 
         private void steerToward(double tx, double ty, double tz, double speed) {
@@ -521,13 +610,14 @@ public class GooSwooperEntity extends Monster {
             RandomSource rand = this.swooper.getRandom();
             double wx = this.swooper.getX() + (rand.nextDouble() - 0.5) * 18.0;
             double wz = this.swooper.getZ() + (rand.nextDouble() - 0.5) * 18.0;
-            int groundY = this.swooper.level().getHeight(
-                    Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
-                    Mth.floor(wx),
-                    Mth.floor(wz)
+            double groundY = this.swooper.sampleGroundY(wx, wz);
+            double desiredY = groundY + MIN_CRUISE_ALTITUDE + rand.nextDouble() * (MAX_CRUISE_ALTITUDE - MIN_CRUISE_ALTITUDE);
+            double wy = clampCruiseAltitude(
+                    desiredY,
+                    groundY,
+                    this.swooper.level().getMinY(),
+                    this.swooper.level().getMaxY()
             );
-            double minAirY = Math.max(this.swooper.level().getMinY() + 8, groundY + 4.5);
-            double wy = minAirY + rand.nextDouble() * 5.5;
             this.waypoint = new Vec3(wx, wy, wz);
             this.retargetTicks = 45 + rand.nextInt(45);
         }

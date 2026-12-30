@@ -71,9 +71,10 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
     /** Black goo coating duration applied on melee hit (8s). */
     public static final int HIT_GOO_COATED_TICKS = 160;
 
-    public static final double SPIT_MIN_RANGE = 3.5;
+    public static final double SPIT_MIN_RANGE = 3.8;
     public static final double SPIT_MAX_RANGE = 11.0;
-    public static final int SPIT_COOLDOWN_TICKS = 85;
+    public static final double MELEE_FALLBACK_RANGE = 2.8;
+    public static final int SPIT_COOLDOWN_TICKS = 90;
     public static final int SPIT_CHARGE_TICKS = 12;
     public static final int ATTACK_ANIM_DURATION_TICKS = 10;
 
@@ -141,8 +142,8 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         this.goalSelector.addGoal(7, new RandomLookAroundGoal(this));
 
         this.targetSelector.addGoal(1, new HurtByTargetGoal(this));
-        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, true));
-        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, true));
+        this.targetSelector.addGoal(2, new NearestAttackableTargetGoal<>(this, Player.class, 12, true, false, null));
+        this.targetSelector.addGoal(3, new NearestAttackableTargetGoal<>(this, IronGolem.class, 20, true, false, null));
     }
 
     public boolean isScannerAlert() {
@@ -180,10 +181,12 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         super.aiStep();
 
         if (!this.level().isClientSide()) {
-            LivingEntity target = this.getTarget();
-            boolean alert = target != null && target.isAlive();
-            if (this.entityData.get(DATA_SCANNER_ALERT) != alert) {
-                this.entityData.set(DATA_SCANNER_ALERT, alert);
+            if ((this.tickCount & 3) == 0) {
+                LivingEntity target = this.getTarget();
+                boolean alert = target != null && target.isAlive();
+                if (this.entityData.get(DATA_SCANNER_ALERT) != alert) {
+                    this.entityData.set(DATA_SCANNER_ALERT, alert);
+                }
             }
             int anim = this.entityData.get(DATA_ATTACK_ANIM_TICKS);
             if (anim > 0) {
@@ -370,7 +373,7 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
 
         @Override
         public boolean canUse() {
-            if (this.drone.spitCooldownTicks > 0) {
+            if ((this.drone.tickCount & 3) != 0 || this.drone.spitCooldownTicks > 0) {
                 return false;
             }
             LivingEntity target = this.drone.getTarget();
@@ -390,6 +393,9 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
                 return false;
             }
             double distSq = this.drone.distanceToSqr(target);
+            if (distSq < MELEE_FALLBACK_RANGE * MELEE_FALLBACK_RANGE) {
+                return false;
+            }
             return distSq <= (SPIT_MAX_RANGE + 2.0) * (SPIT_MAX_RANGE + 2.0)
                     && this.drone.getSensing().hasLineOfSight(target);
         }
