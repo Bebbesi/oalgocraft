@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/amethyst_crystal_beetle_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -10605400
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -1919233
+      }
+    ]
+  }
+}

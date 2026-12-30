@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/cavern_crystal_wisp_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -14015388
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -8590593
+      }
+    ]
+  }
+}
