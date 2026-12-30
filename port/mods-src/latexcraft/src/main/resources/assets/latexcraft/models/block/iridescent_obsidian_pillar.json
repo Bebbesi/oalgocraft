@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/iridescent_obsidian_pillar_top",
+    "side": "latexcraft:block/iridescent_obsidian_pillar"
+  }
+}

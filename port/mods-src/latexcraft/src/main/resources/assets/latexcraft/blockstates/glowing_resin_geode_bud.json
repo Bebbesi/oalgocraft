@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/glowing_resin_geode_bud"
+      },
+      {
+        "model": "latexcraft:block/glowing_resin_geode_bud",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/glowing_resin_geode_bud",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/glowing_resin_geode_bud",
+        "y": 270
+      }
+    ]
+  }
+}

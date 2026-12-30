@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:glowing_resin_geode_bud",
+        "weight": 5
+      },
+      {
+        "data": "latexcraft:obsidian_crystal_step_stone",
+        "weight": 2
+      }
+    ]
+  }
+}

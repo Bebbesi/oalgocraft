@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BR",
+    "RB"
+  ],
+  "key": {
+    "B": "latexcraft:vulcanized_basalt",
+    "R": "latexcraft:rose_crystal_spire"
+  },
+  "result": {
+    "id": "latexcraft:cracked_rose_quartz_basalt",
+    "count": 4
+  }
+}
