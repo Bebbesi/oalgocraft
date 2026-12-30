@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " R ",
+    "OPO",
+    " L "
+  ],
+  "key": {
+    "R": "latexcraft:rose_crystal_spire",
+    "O": "minecraft:obsidian",
+    "P": "latexcraft:processed_latex_orb",
+    "L": "latexcraft:resin_lotus"
+  },
+  "result": {
+    "id": "latexcraft:abyssal_sovereign_idol",
+    "count": 1
+  }
+}

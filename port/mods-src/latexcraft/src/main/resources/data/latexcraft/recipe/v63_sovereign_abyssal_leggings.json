@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OGO",
+    "RLR",
+    "A A"
+  ],
+  "key": {
+    "O": "latexcraft:obsidian_latex_crystal",
+    "G": "latexcraft:amethyst_latex_geode_core",
+    "R": "latexcraft:rubber_steel_ingot",
+    "L": "latexcraft:rubber_steel_leggings",
+    "A": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:sovereign_abyssal_leggings",
+    "count": 1
+  }
+}

@@ -214,7 +214,13 @@ public final class LatexDimensionAtmosphereV3Fx {
         }
 
         // Determine current surface biome at player position using single SCRATCH_POS cursor
-        SCRATCH_POS.set(Mth.floor(px), Mth.floor(py), Mth.floor(pz));
+        int pbx = Mth.floor(px);
+        int pby = Mth.floor(py);
+        int pbz = Mth.floor(pz);
+        SCRATCH_POS.set(pbx, pby, pbz);
+        if (level.isOutsideBuildHeight(SCRATCH_POS) || !level.isLoaded(SCRATCH_POS)) {
+            return;
+        }
         Holder<Biome> biomeHolder = level.getBiome(SCRATCH_POS);
 
         // Layer 2: Rising bioluminescent plankton & bubbles over latex_basin & pearlescent_latex_marsh
@@ -303,6 +309,8 @@ public final class LatexDimensionAtmosphereV3Fx {
     ) {
         int emitted = 0;
         int attempts = budget * 2;
+        int minY = level.getMinY();
+        int maxY = level.getMaxY() - 1;
         for (int a = 0; a < attempts && emitted < budget; a++) {
             double ox = px + (rand.nextDouble() - 0.5) * 22.0;
             double oz = pz + (rand.nextDouble() - 0.5) * 22.0;
@@ -313,11 +321,17 @@ public final class LatexDimensionAtmosphereV3Fx {
             // Probe small vertical window around player for open liquid surface (zero BlockPos alloc)
             for (int dy = 2; dy >= -6; dy--) {
                 int y = baseY + dy;
+                if (y < minY || y >= maxY) {
+                    continue;
+                }
                 SCRATCH_POS.set(bx, y, bz);
+                if (!level.isLoaded(SCRATCH_POS)) {
+                    break;
+                }
                 BlockState state = level.getBlockState(SCRATCH_POS);
                 if (!state.getFluidState().isEmpty()) {
                     SCRATCH_POS.set(bx, y + 1, bz);
-                    if (level.getBlockState(SCRATCH_POS).isAir()) {
+                    if (level.isLoaded(SCRATCH_POS) && level.getBlockState(SCRATCH_POS).isAir()) {
                         double sy = y + 1.06 + rand.nextDouble() * 0.45;
                         DustParticleOptions dust = (pearlescentMarsh && rand.nextBoolean())
                                 ? PLANKTON_PEARL
@@ -345,12 +359,18 @@ public final class LatexDimensionAtmosphereV3Fx {
             int budget
     ) {
         int emitted = 0;
+        int minY = level.getMinY();
+        int maxY = level.getMaxY();
         for (int i = 0; i < budget; i++) {
             double ox = px + (rand.nextDouble() - 0.5) * 20.0;
             double oy = py + 0.5 + rand.nextDouble() * 6.5;
             double oz = pz + (rand.nextDouble() - 0.5) * 20.0;
-            SCRATCH_POS.set(Mth.floor(ox), Mth.floor(oy), Mth.floor(oz));
-            if (!level.getBlockState(SCRATCH_POS).isAir()) {
+            int by = Mth.floor(oy);
+            if (by < minY || by >= maxY) {
+                continue;
+            }
+            SCRATCH_POS.set(Mth.floor(ox), by, Mth.floor(oz));
+            if (!level.isLoaded(SCRATCH_POS) || !level.getBlockState(SCRATCH_POS).isAir()) {
                 continue;
             }
             DustParticleOptions pollen = rand.nextInt(4) == 0 ? POLLEN_AMETHYST : POLLEN_GOLD;
@@ -371,6 +391,8 @@ public final class LatexDimensionAtmosphereV3Fx {
     ) {
         int emitted = 0;
         int attempts = budget + 2;
+        int minY = level.getMinY();
+        int maxY = level.getMaxY() - 1;
         for (int a = 0; a < attempts && emitted < budget; a++) {
             double ox = px + (rand.nextDouble() - 0.5) * 20.0;
             double oz = pz + (rand.nextDouble() - 0.5) * 20.0;
@@ -380,11 +402,19 @@ public final class LatexDimensionAtmosphereV3Fx {
 
             for (int dy = 0; dy < 9; dy++) {
                 int y = startY - dy;
+                if (y < minY || y >= maxY) {
+                    continue;
+                }
                 SCRATCH_POS.set(bx, y, bz);
+                if (!level.isLoaded(SCRATCH_POS)) {
+                    break;
+                }
                 BlockState state = level.getBlockState(SCRATCH_POS);
                 if (!state.isAir() || !state.getFluidState().isEmpty()) {
                     SCRATCH_POS.set(bx, y + 1, bz);
-                    if (level.getBlockState(SCRATCH_POS).isAir() && level.canSeeSky(SCRATCH_POS)) {
+                    if (level.isLoaded(SCRATCH_POS)
+                            && level.getBlockState(SCRATCH_POS).isAir()
+                            && level.canSeeSky(SCRATCH_POS)) {
                         double sy = y + 1.04;
                         DustParticleOptions spark = rand.nextBoolean() ? RAIN_RIPPLE_ROSE : RAIN_RIPPLE_CYAN;
                         double ang = rand.nextDouble() * (Math.PI * 2.0);
@@ -410,14 +440,13 @@ public final class LatexDimensionAtmosphereV3Fx {
 
     /** Hard per-tick particle ceiling for a given {@link ParticleStatus} (always {@code <= 16}). */
     public static int budgetForStatus(@Nullable ParticleStatus status) {
-        if (status == null || status == ParticleStatus.ALL) {
-            return MAX_PARTICLES_PER_TICK;
+        if (status == ParticleStatus.MINIMAL) {
+            return 3;
         }
-        return switch (status) {
-            case DECREASED -> 8;
-            case MINIMAL -> 3;
-            case ALL -> MAX_PARTICLES_PER_TICK;
-        };
+        if (status == ParticleStatus.DECREASED) {
+            return 8;
+        }
+        return MAX_PARTICLES_PER_TICK;
     }
 
     /** Classifies an entity registry ID into one of the 4 Mega-Dungeon Boss aura palettes. */

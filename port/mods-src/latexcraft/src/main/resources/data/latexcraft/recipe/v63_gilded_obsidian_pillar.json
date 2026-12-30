@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "G",
+    "P",
+    "G"
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "P": "latexcraft:iridescent_obsidian_pillar"
+  },
+  "result": {
+    "id": "latexcraft:gilded_obsidian_pillar",
+    "count": 2
+  }
+}

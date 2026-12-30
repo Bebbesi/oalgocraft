@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:raw_latex_bottle",
+    "latexcraft:obsidian_latex_crystal",
+    "latexcraft:rubber_steel_ingot",
+    "latexcraft:latex_goo_ball"
+  ],
+  "result": {
+    "id": "latexcraft:elixir_obsidian_aegis",
+    "count": 1
+  }
+}

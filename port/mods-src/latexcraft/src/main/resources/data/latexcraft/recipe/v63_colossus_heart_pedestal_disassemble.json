@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "group": "boss_trophy_pedestal_disassembly",
+  "ingredients": [
+    "latexcraft:colossus_heart_pedestal"
+  ],
+  "result": {
+    "id": "latexcraft:colossus_vulcan_heart",
+    "count": 1
+  }
+}

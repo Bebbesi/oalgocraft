@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 934729153,
+    "separation": 11,
+    "spacing": 24
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:amethyst_sky_sanctum",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:obsidian_wyvern_roost",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:crimson_archway_viaduct",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:chrome_mirror_pavilion",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:rose_crystal_wind_chime_tower",
+      "weight": 3
+    }
+  ]
+}

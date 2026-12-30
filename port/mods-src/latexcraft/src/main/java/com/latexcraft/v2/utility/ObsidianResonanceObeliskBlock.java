@@ -208,6 +208,9 @@ public final class ObsidianResonanceObeliskBlock extends Block implements Simple
             ).withStyle(ChatFormatting.RED));
             return InteractionResult.SUCCESS;
         }
+        if (serverLevel.isOutsideBuildHeight(pos) || !serverLevel.getWorldBorder().isWithinBounds(pos)) {
+            return InteractionResult.PASS;
+        }
 
         String dimId = ModDimensionV2.LATEX_DIMENSION_KEY.identifier().toString();
         savePlayerBinding(player, pos, dimId);

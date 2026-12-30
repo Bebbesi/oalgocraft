@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GRG",
+    " P ",
+    "GCG"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "latexcraft:crimson_crystal_cluster",
+    "P": "latexcraft:processed_latex_orb",
+    "C": "latexcraft:crimson_resin_stone"
+  },
+  "result": {
+    "id": "latexcraft:seraph_crimson_chalice",
+    "count": 1
+  }
+}

@@ -56,24 +56,28 @@ class LatexCodexTest {
 
     @Test
     void navigationMathAndChaptersAreConsistent() {
-        assertEquals(15, LatexCodexData.chapters().size());
-        assertEquals(40, LatexCodexData.spreadCount());
+        assertEquals(16, LatexCodexData.chapters().size());
+        assertEquals(43, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(39, LatexCodexData.clampSpread(999));
+        assertEquals(42, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(39, LatexCodexData.nextSpread(39));
-        assertEquals(38, LatexCodexData.prevSpread(39));
+        assertEquals(42, LatexCodexData.nextSpread(42));
+        assertEquals(41, LatexCodexData.prevSpread(42));
 
         Set<String> seenChapters = new HashSet<>();
+        Set<String> seenIcons = new HashSet<>();
         int prevStart = -1;
         for (LatexCodexData.Chapter ch : LatexCodexData.chapters()) {
             assertTrue(seenChapters.add(ch.id()), "Duplicate chapter id: " + ch.id());
+            assertTrue(seenIcons.add(ch.iconItemId()), "Duplicate chapter bookmark icon: " + ch.iconItemId());
             assertTrue(ch.firstSpreadIndex() > prevStart, "Chapters must start in ascending spread order");
             assertEquals(ch.id(), LatexCodexData.chapterForSpread(ch.firstSpreadIndex()).id());
             prevStart = ch.firstSpreadIndex();
         }
+        assertEquals("apex_sovereigns_and_alchemy", LatexCodexData.chapters().getLast().id());
+        assertEquals(40, LatexCodexData.chapters().getLast().firstSpreadIndex());
         for (int i = 0; i < LatexCodexData.spreadCount(); i++) {
             LatexCodexData.Spread sp = LatexCodexData.spreads().get(i);
             assertEquals(i, sp.index(), "Spread index must match list position");
@@ -151,7 +155,24 @@ class LatexCodexTest {
                 "latexcraft:obsidian_sovereign_throne",
                 "latexcraft:velvet_lounge_sofa",
                 "latexcraft:latex_holo_projector",
-                "latexcraft:glowing_latex_coral_fan"
+                "latexcraft:glowing_latex_coral_fan",
+                "latexcraft:velvet_glow_moth_spawn_egg",
+                "latexcraft:chrome_hummingbird_spawn_egg",
+                "latexcraft:rubber_slime_pup_spawn_egg",
+                "latexcraft:amethyst_crystal_beetle_spawn_egg",
+                "latexcraft:luminous_koi_swimmer_spawn_egg",
+                "latexcraft:cavern_crystal_wisp_spawn_egg",
+                "latexcraft:abyssal_tide_amulet",
+                "latexcraft:broodmother_chitin_sigil",
+                "latexcraft:architect_kinetic_capacitor",
+                "latexcraft:seraph_radiant_signet",
+                "latexcraft:abyssal_structure_compass",
+                "latexcraft:obsidian_resonance_obelisk",
+                "latexcraft:resonance_return_shard",
+                "latexcraft:velvet_banner_pillar",
+                "latexcraft:chrome_eagle_banner",
+                "latexcraft:abyssal_tentacle_fountain",
+                "latexcraft:crystal_resonance_bell"
         )) {
             assertTrue(referenced.contains(featuredId), "Codex missing showcase/recipe item: " + featuredId);
         }
@@ -176,7 +197,7 @@ class LatexCodexTest {
         JsonObject base = JsonParser.parseString(raw).getAsJsonObject();
         List<Path> overlays = List.of(
                 langDir.resolve("_p5_codex_adv_en_it.json"),
-                findProjectRoot().resolve("src/test/resources/_fragments/_v62_codex_lang.json")
+                findProjectRoot().resolve("src/test/resources/_fragments/_v63_codex_lang.json")
         );
         for (Path overlay : overlays) {
             if (Files.isRegularFile(overlay)) {
@@ -221,7 +242,7 @@ class LatexCodexTest {
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
 
-        // Verify Codex tooltip advertises the exact 80-page (40-spread) length in both EN & IT
+        // Verify Codex tooltip advertises the exact 86-page (43-spread) length in both EN & IT
         String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
         assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
                 "EN codex tooltip hint must advertise " + pageCountStr + " pages");
@@ -373,8 +394,8 @@ class LatexCodexTest {
                 com.latexcraft.ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(276, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 226 v2/v3/v4 items");
-        assertEquals(276, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
+        assertEquals(313, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 263 v2/v3/v4/v5 items");
+        assertEquals(313, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
         for (String expected : List.of(
                 ModIdsV2.LATEX_CODEX,
                 ModIdsV2.LATEX_VACBED,

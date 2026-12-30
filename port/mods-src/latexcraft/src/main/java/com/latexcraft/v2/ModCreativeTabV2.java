@@ -57,6 +57,8 @@ public final class ModCreativeTabV2 {
             ModIdsV2.BROODMOTHER_CRYSTAL_HEART,
             ModIdsV2.ARCHITECT_PRIME_CORE,
             ModIdsV2.CRIMSON_SERAPH_HALO,
+            ModIdsV2.EMPRESS_OBSIDIAN_DIADEM,
+            ModIdsV2.COLOSSUS_VULCAN_HEART,
             ModIdsV2.SOVEREIGN_ABYSSAL_WHIP,
             ModIdsV2.BROODMOTHER_CRYSTAL_FANG,
             ModIdsV2.ARCHITECT_ARC_LANCE,
@@ -66,6 +68,27 @@ public final class ModCreativeTabV2 {
             ModIdsV2.BROODMOTHER_HEART_PEDESTAL,
             ModIdsV2.ARCHITECT_CORE_PEDESTAL,
             ModIdsV2.SERAPH_HALO_PEDESTAL,
+            ModIdsV2.EMPRESS_DIADEM_PEDESTAL,
+            ModIdsV2.COLOSSUS_HEART_PEDESTAL,
+            // Wave v1.0.63 Boss Summon Altar (1) & 6 Boss Catalysts
+            ModIdsV2.SOVEREIGN_SUMMON_ALTAR,
+            ModIdsV2.ABYSSAL_SOVEREIGN_IDOL,
+            ModIdsV2.BROODMOTHER_EGG_CATALYST,
+            ModIdsV2.ARCHITECT_OVERRIDE_KEY,
+            ModIdsV2.SERAPH_CRIMSON_CHALICE,
+            ModIdsV2.EMPRESS_OBSIDIAN_SEAL,
+            ModIdsV2.COLOSSUS_VULCAN_CORE,
+            // Wave v1.0.63 Sovereign Abyssal Armor (4) & Latex Alchemy Elixirs/Delicacies (6)
+            ModIdsV2.SOVEREIGN_ABYSSAL_HELMET,
+            ModIdsV2.SOVEREIGN_ABYSSAL_CHESTPLATE,
+            ModIdsV2.SOVEREIGN_ABYSSAL_LEGGINGS,
+            ModIdsV2.SOVEREIGN_ABYSSAL_BOOTS,
+            ModIdsV2.ELIXIR_VELVET_SWIFTNESS,
+            ModIdsV2.ELIXIR_ABYSSAL_DEPTHS,
+            ModIdsV2.ELIXIR_OBSIDIAN_AEGIS,
+            ModIdsV2.ELIXIR_SERAPH_LEVITATION,
+            ModIdsV2.CANDIED_RESIN_AMBER,
+            ModIdsV2.LUMINOUS_LOTUS_TEA,
             // Wave v1.0.62 Boss Relic Charms (4) & Exploration Tools (3)
             ModIdsV2.ABYSSAL_TIDE_AMULET,
             ModIdsV2.BROODMOTHER_CHITIN_SIGIL,
@@ -171,6 +194,17 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CHROME_EAGLE_BANNER,
             ModIdsV2.ABYSSAL_TENTACLE_FOUNTAIN,
             ModIdsV2.CRYSTAL_RESONANCE_BELL,
+            // Wave v1.0.63 Grand Architectural Blocks (10)
+            ModIdsV2.GILDED_OBSIDIAN_BRICKS,
+            ModIdsV2.GILDED_OBSIDIAN_PILLAR,
+            ModIdsV2.CHISELED_SOVEREIGN_BASALT,
+            ModIdsV2.ROSE_CRYSTAL_MOSAIC_TILE,
+            ModIdsV2.CYAN_CIRCUIT_PANEL_BLOCK,
+            ModIdsV2.GLOWING_GOO_GLASS_TANK_BLOCK,
+            ModIdsV2.VELVET_CURTAIN_DRAPE,
+            ModIdsV2.OBSIDIAN_BALUSTRADE_RAILING,
+            ModIdsV2.SCULPTED_ROSE_URN,
+            ModIdsV2.OBSIDIAN_BRAZIER_OBELISK,
 
             // Row 9: Latex Tree, Giant Trees & Dimension Terrain
             ModIdsV2.LATEX_TREE_LOG,
@@ -287,7 +321,13 @@ public final class ModCreativeTabV2 {
             ModIdsV2.RUBBER_SLIME_PUP_SPAWN_EGG,
             ModIdsV2.AMETHYST_CRYSTAL_BEETLE_SPAWN_EGG,
             ModIdsV2.LUMINOUS_KOI_SWIMMER_SPAWN_EGG,
-            ModIdsV2.CAVERN_CRYSTAL_WISP_SPAWN_EGG
+            ModIdsV2.CAVERN_CRYSTAL_WISP_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_OBSIDIAN_EMPRESS_SPAWN_EGG,
+            ModIdsV2.VULCANIZED_TITAN_COLOSSUS_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_ANGLER_LEVIATHAN_SPAWN_EGG,
+            ModIdsV2.CORAL_MIMIC_CRAB_SPAWN_EGG,
+            ModIdsV2.OBSIDIAN_SKY_WYVERN_SPAWN_EGG,
+            ModIdsV2.AMETHYST_MIMIC_SENTINEL_SPAWN_EGG
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =

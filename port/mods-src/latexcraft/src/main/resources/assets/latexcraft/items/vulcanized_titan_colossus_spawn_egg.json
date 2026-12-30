@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/vulcanized_titan_colossus_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -13952232
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -26078
+      }
+    ]
+  }
+}

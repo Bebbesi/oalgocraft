@@ -53,17 +53,19 @@ public final class ModExplorationToolsV4 {
             RESONANCE_RETURN_SHARD_ID
     );
 
-    /** Canonical ordered list of all 6 Latex Dimension Mega-Dungeons tracked by the compass. */
+    /** Canonical ordered list of all 8 Latex Dimension Mega-Dungeons tracked by the compass. */
     public static final List<String> MEGA_DUNGEON_IDS = List.of(
             ModIdsV2.MEGA_SUNKEN_SOVEREIGN_BASILICA,
             ModIdsV2.MEGA_ABYSSAL_BROOD_HIVE,
             ModIdsV2.MEGA_PRIME_CONTAINMENT_NEXUS,
             ModIdsV2.MEGA_CRIMSON_SERAPH_SANCTUARY,
             ModIdsV2.MEGA_GRAND_LATEX_REFINERY_COMPLEX,
-            ModIdsV2.MEGA_ABYSSAL_LABYRINTH_VAULT
+            ModIdsV2.MEGA_ABYSSAL_LABYRINTH_VAULT,
+            ModIdsV2.MEGA_OBSIDIAN_EMPRESS_PALACE,
+            ModIdsV2.MEGA_VULCANIZED_TITAN_FOUNDRY
     );
 
-    /** Enumeration of all 6 Latex Dimension Mega-Dungeons locatable via {@link AbyssalStructureCompassItem}. */
+    /** Enumeration of all 8 Latex Dimension Mega-Dungeons locatable via {@link AbyssalStructureCompassItem}. */
     public enum MegaDungeonTarget {
         SUNKEN_SOVEREIGN_BASILICA(
                 ModIdsV2.MEGA_SUNKEN_SOVEREIGN_BASILICA,
@@ -94,6 +96,16 @@ public final class ModExplorationToolsV4 {
                 ModIdsV2.MEGA_ABYSSAL_LABYRINTH_VAULT,
                 "Abyssal Labyrinth Vault",
                 ChatFormatting.BLUE
+        ),
+        OBSIDIAN_EMPRESS_PALACE(
+                ModIdsV2.MEGA_OBSIDIAN_EMPRESS_PALACE,
+                "Obsidian Empress Palace",
+                ChatFormatting.DARK_PURPLE
+        ),
+        VULCANIZED_TITAN_FOUNDRY(
+                ModIdsV2.MEGA_VULCANIZED_TITAN_FOUNDRY,
+                "Vulcanized Titan Foundry",
+                ChatFormatting.DARK_RED
         );
 
         private final String structureId;

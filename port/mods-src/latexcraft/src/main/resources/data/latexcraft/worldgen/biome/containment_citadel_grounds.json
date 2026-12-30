@@ -47,6 +47,10 @@
           "latexcraft:cavern_crystal_wisp": {
             "energy_budget": 0.35,
             "charge": 0.25
+          },
+          "latexcraft:amethyst_mimic_sentinel": {
+            "energy_budget": 0.45,
+            "charge": 0.35
           }
         },
         "spawns_by_category": {
@@ -127,6 +131,11 @@
             {
               "type": "latexcraft:cavern_spore_stalker",
               "weight": 16,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:amethyst_mimic_sentinel",
+              "weight": 14,
               "count": 1
             }
           ],

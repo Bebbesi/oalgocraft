@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "VVV",
+    "VVV"
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "V": "latexcraft:velvet_rubber_blossom"
+  },
+  "result": {
+    "id": "latexcraft:velvet_curtain_drape",
+    "count": 4
+  }
+}

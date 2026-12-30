@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "GCG",
+    "OPO",
+    "BBB"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "C": "latexcraft:amethyst_latex_geode_core",
+    "O": "minecraft:obsidian",
+    "P": "latexcraft:processed_latex_orb",
+    "B": "latexcraft:polished_vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:sovereign_summon_altar",
+    "count": 1
+  }
+}

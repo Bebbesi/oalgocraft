@@ -148,17 +148,19 @@ public final class AbyssalStructureCompassItem extends Item {
             }
 
             MegaDungeonTarget target = getSelectedTarget(stack);
-            Registry<Structure> structureRegistry = serverLevel.registryAccess().lookupOrThrow(Registries.STRUCTURE);
-            Optional<Holder.Reference<Structure>> holderOpt = structureRegistry.get(target.structureKey());
             BlockPos foundPos = null;
-            if (holderOpt.isPresent()) {
-                HolderSet<Structure> targetSet = HolderSet.direct(holderOpt.get());
-                foundPos = serverLevel.findNearestMapStructure(
-                        targetSet,
-                        player.blockPosition(),
-                        SEARCH_RADIUS_CHUNKS,
-                        false
-                );
+            Optional<Registry<Structure>> registryOpt = serverLevel.registryAccess().lookup(Registries.STRUCTURE);
+            if (registryOpt.isPresent()) {
+                Optional<Holder.Reference<Structure>> holderOpt = registryOpt.get().get(target.structureKey());
+                if (holderOpt.isPresent() && serverLevel.isLoaded(player.blockPosition())) {
+                    HolderSet<Structure> targetSet = HolderSet.direct(holderOpt.get());
+                    foundPos = serverLevel.findNearestMapStructure(
+                            targetSet,
+                            player.blockPosition(),
+                            SEARCH_RADIUS_CHUNKS,
+                            false
+                    );
+                }
             }
 
             Component dungeonName = Component.translatableWithFallback(
@@ -283,7 +285,7 @@ public final class AbyssalStructureCompassItem extends Item {
         ).withStyle(ChatFormatting.AQUA));
         tooltipAdder.accept(Component.translatableWithFallback(
                 "tooltip.latexcraft.abyssal_structure_compass.cycle",
-                "Sneak + Right-click to cycle all 6 Mega-Dungeons."
+                "Sneak + Right-click to cycle all 8 Mega-Dungeons."
         ).withStyle(ChatFormatting.GRAY));
     }
 }

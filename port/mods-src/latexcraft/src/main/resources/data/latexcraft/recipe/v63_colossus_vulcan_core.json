@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " B ",
+    "APA",
+    " I "
+  ],
+  "key": {
+    "B": "latexcraft:goo_infused_basalt",
+    "A": "latexcraft:cured_resin_amber_block",
+    "P": "latexcraft:processed_latex_orb",
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:colossus_vulcan_core",
+    "count": 1
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BR",
+    "RB"
+  ],
+  "key": {
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "R": "latexcraft:rose_crystal_spire"
+  },
+  "result": {
+    "id": "latexcraft:rose_crystal_mosaic_tile",
+    "count": 4
+  }
+}

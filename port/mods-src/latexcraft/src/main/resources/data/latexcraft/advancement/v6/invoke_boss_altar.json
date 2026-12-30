@@ -1,0 +1,54 @@
+{
+  "parent": "latexcraft:v2_defeat_leviathan",
+  "display": {
+    "icon": {
+      "id": "latexcraft:sovereign_summon_altar"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.invoke_boss_altar.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.invoke_boss_altar.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_summon_altar": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:sovereign_summon_altar"
+        }
+      }
+    },
+    "has_boss_catalyst": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:abyssal_sovereign_idol",
+              "latexcraft:broodmother_egg_catalyst",
+              "latexcraft:architect_override_key",
+              "latexcraft:seraph_crimson_chalice",
+              "latexcraft:empress_obsidian_seal",
+              "latexcraft:colossus_vulcan_core"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_summon_altar"
+    ],
+    [
+      "has_boss_catalyst"
+    ]
+  ],
+  "rewards": {
+    "experience": 300
+  }
+}

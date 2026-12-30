@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "OPO",
+    " V "
+  ],
+  "key": {
+    "V": "latexcraft:violet_neon_tube",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "P": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:empress_obsidian_seal",
+    "count": 1
+  }
+}

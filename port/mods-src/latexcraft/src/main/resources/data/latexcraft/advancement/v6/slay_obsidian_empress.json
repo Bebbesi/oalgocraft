@@ -1,0 +1,37 @@
+{
+  "parent": "latexcraft:v2_defeat_leviathan",
+  "display": {
+    "icon": {
+      "id": "latexcraft:empress_obsidian_diadem"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.slay_obsidian_empress.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.slay_obsidian_empress.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "slay_abyssal_obsidian_empress": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:abyssal_obsidian_empress"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "slay_abyssal_obsidian_empress"
+    ]
+  ],
+  "rewards": {
+    "experience": 400
+  }
+}

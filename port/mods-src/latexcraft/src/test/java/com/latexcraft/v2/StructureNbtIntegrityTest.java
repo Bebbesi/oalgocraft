@@ -186,7 +186,7 @@ class StructureNbtIntegrityTest {
         }
 
         List<String> milestoneAStructures = ModIdsV2.STRUCTURE_IDS.subList(0, 20);
-        assertEquals(76, ModIdsV2.STRUCTURE_IDS.size(), "Expected 76 canonical LatexCraft structures (64 v1.0.61 + 12 Track-M)");
+        assertEquals(88, ModIdsV2.STRUCTURE_IDS.size(), "Expected 88 canonical LatexCraft structures (76 v1.0.62 + 12 v1.0.63)");
         structures = new LinkedHashMap<>();
         for (String id : milestoneAStructures) {
             Path nbtPath = dataRoot.resolve("structure/" + id + ".nbt");
@@ -609,7 +609,7 @@ class StructureNbtIntegrityTest {
             assertTrue(e.getValue() >= 2, "Biome " + e.getKey() + " covered by fewer than 2 structures: " + e.getValue());
         }
 
-        // Structure sets: 20 calibrated sets covering all 76 structures
+        // Structure sets: 23 calibrated sets covering all 88 structures
         Set<String> covered = new HashSet<>();
         Set<Integer> salts = new HashSet<>();
         Set<String> majorSets = Set.of(
@@ -620,12 +620,12 @@ class StructureNbtIntegrityTest {
                 "v62_grand_sanctuaries.json",
                 "v62_industrial_complexes.json"
         );
-        Set<String> megaSets = Set.of("mega_boss_dungeons.json", "mega_complexes.json");
+        Set<String> megaSets = Set.of("mega_boss_dungeons.json", "mega_complexes.json", "v63_apex_boss_palaces.json");
         Set<String> allValidStructures = Set.copyOf(ModIdsV2.STRUCTURE_IDS);
         Path setDir = dataRoot.resolve("worldgen/structure_set");
         try (Stream<Path> walk = Files.list(setDir)) {
             List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(20, sets.size(), "Expected 20 calibrated structure_set JSONs");
+            assertEquals(23, sets.size(), "Expected 23 calibrated structure_set JSONs");
             for (Path ss : sets) {
                 String fn = ss.getFileName().toString();
                 JsonObject obj = parseJsonNoBom(ss);
@@ -668,7 +668,7 @@ class StructureNbtIntegrityTest {
                 }
             }
         }
-        assertEquals(allValidStructures, covered, "Structure sets must cover all 76 structures");
+        assertEquals(allValidStructures, covered, "Structure sets must cover all 88 structures");
     }
 
     // -------------------------------------------------------------------------

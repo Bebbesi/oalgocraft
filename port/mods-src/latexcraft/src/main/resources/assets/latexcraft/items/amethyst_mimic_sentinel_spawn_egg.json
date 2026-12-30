@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/amethyst_mimic_sentinel_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -13625260
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -8460033
+      }
+    ]
+  }
+}

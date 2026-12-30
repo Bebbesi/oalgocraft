@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "SCS",
+    "CTC",
+    "SCS"
+  ],
+  "key": {
+    "S": "latexcraft:rubber_steel_ingot",
+    "C": "latexcraft:cyan_neon_tube",
+    "T": "latexcraft:citadel_slate_block"
+  },
+  "result": {
+    "id": "latexcraft:cyan_circuit_panel_block",
+    "count": 4
+  }
+}

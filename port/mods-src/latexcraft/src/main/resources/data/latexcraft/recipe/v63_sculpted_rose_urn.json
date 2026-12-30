@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " R ",
+    "OGO",
+    " O "
+  ],
+  "key": {
+    "R": "latexcraft:rose_crystal_spire",
+    "O": "latexcraft:gilded_obsidian_bricks",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "latexcraft:sculpted_rose_urn",
+    "count": 2
+  }
+}

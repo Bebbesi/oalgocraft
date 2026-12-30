@@ -164,6 +164,20 @@ public final class ModRelicPedestalsV3 {
                 && reg.seraphHaloPedestal().isBound()) {
             return reg.seraphHaloPedestal().get();
         }
+        // Wave v1.0.63 Apex Boss Trophies (#5 Empress Obsidian Diadem & #6 Colossus Vulcan Heart)
+        ModBossTrophiesV5.RegisteredTrophiesV5 trophiesV5 = ModBossTrophiesV5.getRegistered();
+        if (trophiesV5 != null) {
+            if (trophiesV5.empressObsidianDiadem().isBound()
+                    && heldItem == trophiesV5.empressObsidianDiadem().get()
+                    && trophiesV5.empressDiademPedestal().isBound()) {
+                return trophiesV5.empressDiademPedestal().get();
+            }
+            if (trophiesV5.colossusVulcanHeart().isBound()
+                    && heldItem == trophiesV5.colossusVulcanHeart().get()
+                    && trophiesV5.colossusHeartPedestal().isBound()) {
+                return trophiesV5.colossusHeartPedestal().get();
+            }
+        }
         return null;
     }
 

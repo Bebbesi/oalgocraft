@@ -44,7 +44,9 @@ class ExplorationToolsV4Test {
             "mega_prime_containment_nexus",
             "mega_crimson_seraph_sanctuary",
             "mega_grand_latex_refinery_complex",
-            "mega_abyssal_labyrinth_vault"
+            "mega_abyssal_labyrinth_vault",
+            "mega_obsidian_empress_palace",
+            "mega_vulcanized_titan_foundry"
     );
 
     private static final Set<Double> VALID_MC_ROTATIONS = Set.of(-45.0, -22.5, 0.0, 22.5, 45.0);
@@ -88,7 +90,7 @@ class ExplorationToolsV4Test {
                 ModExplorationToolsV4.REGISTERED_ITEM_IDS
         );
         assertEquals(EXPECTED_MEGA_DUNGEONS, ModExplorationToolsV4.MEGA_DUNGEON_IDS);
-        assertEquals(6, MegaDungeonTarget.values().length);
+        assertEquals(8, MegaDungeonTarget.values().length);
 
         // Verify all 6 target Mega-Dungeon structure JSONs exist in resources
         Path structDir = mainRes.resolve(Path.of("data", "latexcraft", "worldgen", "structure"));
@@ -127,8 +129,8 @@ class ExplorationToolsV4Test {
         assertEquals(1, ExplorationToolsMath.cycleTargetIndex(0, 6));
         assertEquals(0, ExplorationToolsMath.cycleTargetIndex(5, 6));
         assertEquals(0, ExplorationToolsMath.cycleTargetIndex(-1, 6));
-        assertEquals(MegaDungeonTarget.SUNKEN_SOVEREIGN_BASILICA, MegaDungeonTarget.byIndex(6));
-        assertEquals(MegaDungeonTarget.ABYSSAL_LABYRINTH_VAULT, MegaDungeonTarget.byIndex(-1));
+        assertEquals(MegaDungeonTarget.SUNKEN_SOVEREIGN_BASILICA, MegaDungeonTarget.byIndex(8));
+        assertEquals(MegaDungeonTarget.VULCANIZED_TITAN_FOUNDRY, MegaDungeonTarget.byIndex(-1));
 
         // Distance
         assertEquals(0, ExplorationToolsMath.computeHorizontalDistance(10, -20, 10, -20));

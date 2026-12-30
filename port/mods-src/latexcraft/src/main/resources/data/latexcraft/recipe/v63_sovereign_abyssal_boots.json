@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "O O",
+    "RBR",
+    "A A"
+  ],
+  "key": {
+    "O": "latexcraft:obsidian_latex_crystal",
+    "R": "latexcraft:rubber_steel_ingot",
+    "B": "latexcraft:rubber_steel_boots",
+    "A": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:sovereign_abyssal_boots",
+    "count": 1
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:raw_latex_bottle",
+    "latexcraft:crimson_spore_cap",
+    "latexcraft:rose_crystal_spire",
+    "minecraft:feather"
+  ],
+  "result": {
+    "id": "latexcraft:elixir_seraph_levitation",
+    "count": 1
+  }
+}

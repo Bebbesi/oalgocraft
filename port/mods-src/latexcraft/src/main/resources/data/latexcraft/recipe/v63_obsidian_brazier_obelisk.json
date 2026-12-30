@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "OCO",
+    " P "
+  ],
+  "key": {
+    "G": "latexcraft:cured_resin_amber_block",
+    "O": "latexcraft:gilded_obsidian_bricks",
+    "C": "latexcraft:crimson_crystal_brazier",
+    "P": "latexcraft:gilded_obsidian_pillar"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_brazier_obelisk",
+    "count": 2
+  }
+}
