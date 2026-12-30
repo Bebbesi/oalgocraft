@@ -160,7 +160,16 @@ class WorldgenMathAndSchemaTest {
             "v64_weeping_rose_vine_curtain",
             "v64_underwater_tube_worm_reef",
             "v64_mossy_obsidian_boulder_outcrop",
-            "v64_velvet_orchid_meadow"
+            "v64_velvet_orchid_meadow",
+            // Wave v1.0.65 Primordial Pantheon: 8 signature exotic tree, cavern & hydrothermal reef features
+            "v65_imperial_obsidian_banyan_tree",
+            "v65_crystalline_prism_sequoia",
+            "v65_crimson_bonsai_arch_grove",
+            "v65_floating_amethyst_monolith",
+            "v65_cavern_bioluminescent_bridge",
+            "v65_cavern_liquid_goo_waterfall",
+            "v65_cavern_giant_crystal_cluster_arch",
+            "v65_abyssal_hydrothermal_chimney_reef"
     );
 
     private static Path assetsRoot;

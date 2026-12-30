@@ -182,6 +182,15 @@ public final class ModRegistries {
         com.latexcraft.v2.relic.ModBossTrophiesV6.register(V3_BLOCKS, V3_ITEMS);
         com.latexcraft.v2.nature.ModNatureV6.register(V3_BLOCKS, V3_ITEMS);
         com.latexcraft.v2.decor.ModInteractiveDecorV6.register(V3_BLOCKS, V3_ITEMS);
+        // Wave v1.0.65 The Primordial Pantheon & Living Realm: 6 V7 Creatures, 2 Boss Weapons (8/8), 2 Boss Charms (8/8), 4 Music Discs, 12 Arch Pieces, 4 Functional Machines & 4 Exotic Tree Blocks
+        com.latexcraft.v2.mob.v7.ModEntitiesV7.register(modEventBus);
+        com.latexcraft.v2.relic.ModRelicTridentV7.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModRelicStaffV7.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModBossCharmsV7.register(V3_ITEMS);
+        com.latexcraft.v2.relic.ModMusicDiscsV7.register(V3_ITEMS);
+        com.latexcraft.v2.decor.ModArchFamilyV7.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.decor.ModMachinesV7.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.nature.ModTreesV7.register(V3_BLOCKS, V3_ITEMS);
         V3_BLOCKS.register(modEventBus);
         V3_ITEMS.register(modEventBus);
         V3_ENTITIES.register(modEventBus);

@@ -71,6 +71,14 @@
           "latexcraft:obsidian_cave_centipede": {
             "energy_budget": 0.5,
             "charge": 0.35
+          },
+          "latexcraft:cavern_obsidian_beetle_titan": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "energy_budget": 0.35,
+            "charge": 0.25
           }
         },
         "spawns_by_category": {
@@ -189,6 +197,11 @@
               "type": "latexcraft:obsidian_cave_centipede",
               "weight": 14,
               "count": 1
+            },
+            {
+              "type": "latexcraft:cavern_obsidian_beetle_titan",
+              "weight": 14,
+              "count": 1
             }
           ],
           "ambient": [
@@ -210,6 +223,17 @@
             },
             {
               "type": "latexcraft:rubber_slime_pup",
+              "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
               "weight": 8,
               "count": {
                 "type": "minecraft:uniform",
@@ -301,7 +325,9 @@
       "latexcraft:cave_luminous_mushroom_groves",
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v62_crystal_geode_buds",
-      "latexcraft:v64_mossy_obsidian_boulder_outcrop"
+      "latexcraft:v64_mossy_obsidian_boulder_outcrop",
+      "latexcraft:v65_floating_amethyst_monolith",
+      "latexcraft:v65_cavern_liquid_goo_waterfall"
     ],
     []
   ],

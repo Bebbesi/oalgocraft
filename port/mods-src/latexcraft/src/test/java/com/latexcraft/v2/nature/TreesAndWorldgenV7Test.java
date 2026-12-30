@@ -319,7 +319,7 @@ final class TreesAndWorldgenV7Test {
         JsonObject existingEn = JsonParser.parseString(
                 readUtf8NoBom(assetsRoot.resolve("lang/en_us.json"))).getAsJsonObject();
         for (String key : en.keySet()) {
-            assertFalse(existingEn.has(key), "Lang key collision with existing en_us.json: " + key);
+            assertTrue(existingEn.has(key), "Expected folded trees V7 lang key in shared en_us.json: " + key);
             assertFalse(en.get(key).getAsString().isBlank());
             assertFalse(it.get(key).getAsString().isBlank());
             assertFalse(en.get(key).getAsString().equals(it.get(key).getAsString()),

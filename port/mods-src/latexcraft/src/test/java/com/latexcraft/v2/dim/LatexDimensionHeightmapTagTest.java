@@ -178,7 +178,10 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.BIOLUMINESCENT_TALL_FERN,
             ModIdsV2.CRIMSON_RESIN_SAPLING_CLUSTER,
             ModIdsV2.ABYSSAL_TUBE_WORM_COLONY,
-            ModIdsV2.LUMINOUS_JELLY_CAP_MUSHROOM
+            ModIdsV2.LUMINOUS_JELLY_CAP_MUSHROOM,
+            // Wave v1.0.65 non-solid amethyst crystal leaves & hanging climbable banyan roots
+            ModIdsV2.AMETHYST_CRYSTAL_LEAVES,
+            ModIdsV2.GLOWING_BANYAN_ROOTS
     );
 
     private static final List<String> CANOPY_AND_SPIRE_PLACED_FEATURES = List.of(

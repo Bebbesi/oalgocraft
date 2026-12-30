@@ -167,7 +167,7 @@ class MobsV7AssetsAudioTest {
         assertEquals(8, oggs.size(), "Expected exact 8 OGG files under sounds/mob/v7/");
 
         for (String eventId : V7_SOUND_EVENTS) {
-            assertFalse(sharedSounds.has(eventId), "Sound fragment collides with existing sounds.json: " + eventId);
+            assertTrue(sharedSounds.has(eventId), "Expected folded V7 sound event in shared sounds.json: " + eventId);
 
             JsonObject ev = fragment.getAsJsonObject(eventId);
             assertEquals("subtitles.latexcraft." + eventId, ev.get("subtitle").getAsString());
@@ -221,7 +221,7 @@ class MobsV7AssetsAudioTest {
 
         JsonObject existingEn = parseJsonNoBom(assetsRoot.resolve("lang/en_us.json"));
         for (String key : expectedKeys) {
-            assertFalse(existingEn.has(key), "Lang fragment collides with existing en_us.json: " + key);
+            assertTrue(existingEn.has(key), "Expected folded V7 lang key in shared en_us.json: " + key);
             String enVal = en.get(key).getAsString();
             String itVal = it.get(key).getAsString();
             assertFalse(enVal.isBlank(), "Blank EN value: " + key);

@@ -225,7 +225,7 @@ class ArchFamilyV7Test {
             String key = "block.latexcraft." + id;
             assertTrue(en.has(key), "Missing EN lang key: " + key);
             assertTrue(it.has(key), "Missing IT lang key: " + key);
-            assertFalse(existingEn.has(key), "Duplicate lang key already in en_us.json: " + key);
+            assertTrue(existingEn.has(key), "Expected folded arch key in shared en_us.json: " + key);
             assertFalse(en.get(key).getAsString().contains("%"));
             assertFalse(it.get(key).getAsString().contains("%"));
         }

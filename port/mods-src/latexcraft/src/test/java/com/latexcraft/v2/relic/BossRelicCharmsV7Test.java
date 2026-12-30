@@ -232,7 +232,7 @@ class BossRelicCharmsV7Test {
 
         JsonObject mainEn = parseNoBom(assetsRoot.resolve("lang/en_us.json"));
         for (String key : en.keySet()) {
-            assertFalse(mainEn.has(key), "Lang fragment key collides with existing en_us.json: " + key);
+            assertTrue(mainEn.has(key), "Expected folded charm V7 lang key in shared en_us.json: " + key);
             String enVal = en.get(key).getAsString();
             String itVal = it.get(key).getAsString();
             assertFalse(enVal.isBlank(), "Blank EN value for " + key);

@@ -265,7 +265,7 @@ class MusicDiscsV7Test {
             assertNotEquals(enVal, itVal, "IT translation must be localized, not identical to EN: " + key);
             assertFalse(enVal.matches(".*(?<!%)%(?!%|s|d|\\d+\\$[sd]).*"), "Unescaped % in EN " + key);
             assertFalse(itVal.matches(".*(?<!%)%(?!%|s|d|\\d+\\$[sd]).*"), "Unescaped % in IT " + key);
-            assertFalse(existingEn.has(key), "Key collides with existing en_us.json: " + key);
+            assertTrue(existingEn.has(key), "Expected folded music disc key in shared en_us.json: " + key);
         }
     }
 

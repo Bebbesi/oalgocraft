@@ -53,7 +53,7 @@ public final class ModExplorationToolsV4 {
             RESONANCE_RETURN_SHARD_ID
     );
 
-    /** Canonical ordered list of all 10 Latex Dimension Mega-Dungeons tracked by the compass. */
+    /** Canonical ordered list of all 11 Latex Dimension Mega-Dungeons &amp; Grand Monuments tracked by the compass. */
     public static final List<String> MEGA_DUNGEON_IDS = List.of(
             ModIdsV2.MEGA_SUNKEN_SOVEREIGN_BASILICA,
             ModIdsV2.MEGA_ABYSSAL_BROOD_HIVE,
@@ -64,10 +64,11 @@ public final class ModExplorationToolsV4 {
             ModIdsV2.MEGA_OBSIDIAN_EMPRESS_PALACE,
             ModIdsV2.MEGA_VULCANIZED_TITAN_FOUNDRY,
             ModIdsV2.MEGA_ABYSSAL_TRENCH_CATHEDRAL,
-            ModIdsV2.MEGA_PRISMATIC_GEODE_NEXUS
+            ModIdsV2.MEGA_PRISMATIC_GEODE_NEXUS,
+            ModIdsV2.MEGA_VELVET_IMPERIAL_PALACE
     );
 
-    /** Enumeration of all 10 Latex Dimension Mega-Dungeons locatable via {@link AbyssalStructureCompassItem}. */
+    /** Enumeration of all 11 Latex Dimension Mega-Structures locatable via {@link AbyssalStructureCompassItem}. */
     public enum MegaDungeonTarget {
         SUNKEN_SOVEREIGN_BASILICA(
                 ModIdsV2.MEGA_SUNKEN_SOVEREIGN_BASILICA,
@@ -117,6 +118,11 @@ public final class ModExplorationToolsV4 {
         PRISMATIC_GEODE_NEXUS(
                 ModIdsV2.MEGA_PRISMATIC_GEODE_NEXUS,
                 "Prismatic Geode Nexus",
+                ChatFormatting.LIGHT_PURPLE
+        ),
+        VELVET_IMPERIAL_PALACE(
+                ModIdsV2.MEGA_VELVET_IMPERIAL_PALACE,
+                "Velvet Imperial Palace",
                 ChatFormatting.LIGHT_PURPLE
         );
 
