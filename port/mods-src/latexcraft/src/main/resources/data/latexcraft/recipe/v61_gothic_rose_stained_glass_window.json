@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BIB",
+    "GRG",
+    "BIB"
+  ],
+  "key": {
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:containment_glass",
+    "R": "latexcraft:rose_crystal_spire"
+  },
+  "result": {
+    "id": "latexcraft:rose_stained_glass_window",
+    "count": 4
+  }
+}
