@@ -98,13 +98,13 @@ class ExplorationToolsV4Test {
             assertEquals("latexcraft:" + target.structureId(), target.structureKey().identifier().toString());
         }
 
-        // Verify zero collisions with existing v1/v2 IDs
-        Set<String> existing = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
-        existing.addAll(ModIdsV2.BLOCK_IDS);
-        existing.addAll(ModIdsV2.STANDALONE_ITEM_IDS);
+        // Verify zero collisions with v1 IDs and wired into ModIdsV2
+        Set<String> v1Ids = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
+        Set<String> v2Items = new HashSet<>(ModIdsV2.ALL_V2_ITEM_IDS);
         for (String id : ModExplorationToolsV4.REGISTERED_ITEM_IDS) {
             assertTrue(ModIds.isValidPath(id), "Invalid ID: " + id);
-            assertFalse(existing.contains(id), "ID collision with existing registry ID: " + id);
+            assertFalse(v1Ids.contains(id), "ID collision with v1 registry ID: " + id);
+            assertTrue(v2Items.contains(id), "Expected exploration tool wired into ModIdsV2: " + id);
         }
 
         // Verify standalone register(DeferredRegister.Blocks, DeferredRegister.Items)

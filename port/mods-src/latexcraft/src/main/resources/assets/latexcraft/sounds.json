@@ -884,5 +884,109 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "v4_moth_flutter": {
+    "subtitle": "subtitles.latexcraft.v4_moth_flutter",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v4/v4_moth_flutter",
+        "volume": 0.58,
+        "attenuation_distance": 12
+      }
+    ]
+  },
+  "v4_hummingbird_chirp": {
+    "subtitle": "subtitles.latexcraft.v4_hummingbird_chirp",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v4/v4_hummingbird_chirp",
+        "volume": 0.64,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "v4_pup_squeak": {
+    "subtitle": "subtitles.latexcraft.v4_pup_squeak",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v4/v4_pup_squeak",
+        "volume": 0.72,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "v4_beetle_chitter": {
+    "subtitle": "subtitles.latexcraft.v4_beetle_chitter",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v4/v4_beetle_chitter",
+        "volume": 0.62,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "v4_koi_splash": {
+    "subtitle": "subtitles.latexcraft.v4_koi_splash",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v4/v4_koi_splash",
+        "volume": 0.66,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "v4_wisp_chime": {
+    "subtitle": "subtitles.latexcraft.v4_wisp_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v4/v4_wisp_chime",
+        "volume": 0.6,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_velvet_twilight": {
+    "subtitle": "subtitles.latexcraft.music_velvet_twilight",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_velvet_twilight",
+        "stream": true,
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_abyssal_depths": {
+    "subtitle": "subtitles.latexcraft.music_abyssal_depths",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_abyssal_depths",
+        "stream": true,
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_obsidian_citadel": {
+    "subtitle": "subtitles.latexcraft.music_obsidian_citadel",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_obsidian_citadel",
+        "stream": true,
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_boss_sovereigns": {
+    "subtitle": "subtitles.latexcraft.music_boss_sovereigns",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_boss_sovereigns",
+        "stream": true,
+        "volume": 0.85,
+        "attenuation_distance": 16
+      }
+    ]
   }
 }

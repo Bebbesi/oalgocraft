@@ -84,7 +84,13 @@ class RecipeCollisionAndCoverageTest {
             ModIdsV2.ABYSSAL_TENTACLE_SOVEREIGN_SPAWN_EGG,
             ModIdsV2.CAVERN_BROOD_MOTHER_SPAWN_EGG,
             ModIdsV2.CHROME_ARCHITECT_WARDEN_SPAWN_EGG,
-            ModIdsV2.CRIMSON_SERAPH_HYDRA_SPAWN_EGG
+            ModIdsV2.CRIMSON_SERAPH_HYDRA_SPAWN_EGG,
+            ModIdsV2.VELVET_GLOW_MOTH_SPAWN_EGG,
+            ModIdsV2.CHROME_HUMMINGBIRD_SPAWN_EGG,
+            ModIdsV2.RUBBER_SLIME_PUP_SPAWN_EGG,
+            ModIdsV2.AMETHYST_CRYSTAL_BEETLE_SPAWN_EGG,
+            ModIdsV2.LUMINOUS_KOI_SWIMMER_SPAWN_EGG,
+            ModIdsV2.CAVERN_CRYSTAL_WISP_SPAWN_EGG
     );
 
     private static final Set<String> NON_CRAFTABLE_WORLD_FLUID_BUCKETS = Set.of(
@@ -297,7 +303,7 @@ class RecipeCollisionAndCoverageTest {
         all173Items.addAll(ModIds.STANDALONE_ITEM_IDS);
         all173Items.addAll(ModIds.BLOCK_IDS);
         all173Items.addAll(ModIdsV2.ALL_V2_ITEM_IDS);
-        assertEquals(251, all173Items.size(), "Expected 251 total v1 + v2/v3 items/blocks");
+        assertEquals(276, all173Items.size(), "Expected 276 total v1 + v2/v3/v4 items/blocks");
 
         Set<String> allowedNonCraftable = new HashSet<>();
         allowedNonCraftable.addAll(NON_CRAFTABLE_SPAWN_EGGS);
@@ -361,21 +367,21 @@ class RecipeCollisionAndCoverageTest {
     @Test
     void creativeTabHasComplete173CohesionAndSpawnEggsGroupedAtBottom() {
         List<String> v2Order = ModCreativeTabV2.CURATED_V2_ITEM_ORDER;
-        assertEquals(201, v2Order.size(), "CURATED_V2_ITEM_ORDER must contain all 201 v2/v3 items");
+        assertEquals(226, v2Order.size(), "CURATED_V2_ITEM_ORDER must contain all 226 v2/v3/v4 items");
         assertEquals(Set.copyOf(ModIdsV2.ALL_V2_ITEM_IDS), Set.copyOf(v2Order),
                 "CURATED_V2_ITEM_ORDER must match ModIdsV2.ALL_V2_ITEM_IDS 1:1");
 
-        // All 25 Spawn Eggs must sit cleanly as the final 25 entries of the v2/v3 tab order
-        List<String> tail25 = v2Order.subList(v2Order.size() - 25, v2Order.size());
-        assertEquals(NON_CRAFTABLE_SPAWN_EGGS, Set.copyOf(tail25),
-                "All 25 Spawn Eggs should be grouped cleanly at the end of CURATED_V2_ITEM_ORDER");
+        // All 31 Spawn Eggs must sit cleanly as the final 31 entries of the v2/v3/v4 tab order
+        List<String> tail31 = v2Order.subList(v2Order.size() - 31, v2Order.size());
+        assertEquals(NON_CRAFTABLE_SPAWN_EGGS, Set.copyOf(tail31),
+                "All 31 Spawn Eggs should be grouped cleanly at the end of CURATED_V2_ITEM_ORDER");
 
         List<String> unified = ModCreativeTab.resolveUnifiedItemPaths(
                 ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(251, unified.size());
-        assertEquals(251, new HashSet<>(unified).size());
+        assertEquals(276, unified.size());
+        assertEquals(276, new HashSet<>(unified).size());
     }
 
     // -------------------------------------------------------------------------

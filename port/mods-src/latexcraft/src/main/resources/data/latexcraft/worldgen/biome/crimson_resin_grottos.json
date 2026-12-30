@@ -51,6 +51,18 @@
           "latexcraft:velvet_lasher_polyp": {
             "charge": 0.4,
             "energy_budget": 0.85
+          },
+          "latexcraft:velvet_glow_moth": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:amethyst_crystal_beetle": {
+            "energy_budget": 0.45,
+            "charge": 0.3
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "energy_budget": 0.4,
+            "charge": 0.25
           }
         },
         "spawns_by_category": {
@@ -156,6 +168,33 @@
               "weight": 16,
               "count": 1
             }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:velvet_glow_moth",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 14,
+              "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:amethyst_crystal_beetle",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
           ]
         }
       },
@@ -179,7 +218,14 @@
       "modifier": "append"
     },
     "minecraft:visual/fog_color": "#e47290",
-    "minecraft:visual/sky_color": "#f895ad"
+    "minecraft:visual/sky_color": "#f895ad",
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_obsidian_citadel",
+        "min_delay": 2400,
+        "max_delay": 7200
+      }
+    }
   },
   "carvers": [],
   "downfall": 0.5,
@@ -233,7 +279,9 @@
       "latexcraft:hanging_goo_tendril_patch",
       "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
-      "latexcraft:cave_bioluminescent_floor_oasis"
+      "latexcraft:cave_bioluminescent_floor_oasis",
+      "latexcraft:v62_crimson_lantern_vines",
+      "latexcraft:v62_crystal_geode_buds"
     ],
     []
   ],

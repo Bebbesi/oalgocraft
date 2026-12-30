@@ -163,7 +163,13 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.ABYSSAL_KELP_FROND,
             ModIdsV2.PEARLESCENT_SHELL_CLUSTER,
             ModIdsV2.VOLCANIC_OBSIDIAN_VENT_CAP,
-            ModIdsV2.LUMINOUS_AMBER_STALAGMITE
+            ModIdsV2.LUMINOUS_AMBER_STALAGMITE,
+            // Wave v1.0.62 non-solid flora, moss, vines, lily pad, geode bud & step stone
+            ModIdsV2.VELVET_MOSS_CARPET,
+            ModIdsV2.CRIMSON_HANGING_LANTERN_VINE,
+            ModIdsV2.BIOLUMINESCENT_LILY_PAD,
+            ModIdsV2.GLOWING_RESIN_GEODE_BUD,
+            ModIdsV2.OBSIDIAN_CRYSTAL_STEP_STONE
     );
 
     private static final List<String> CANOPY_AND_SPIRE_PLACED_FEATURES = List.of(

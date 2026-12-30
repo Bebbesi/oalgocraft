@@ -222,6 +222,7 @@ class WildlifeV4AssetsAudioTest {
         assertEquals(expectedKeys, en.keySet());
 
         JsonObject existingEn = parseJsonNoBom(assetsRoot.resolve("lang/en_us.json"));
+        JsonObject existingIt = parseJsonNoBom(assetsRoot.resolve("lang/it_it.json"));
         for (String key : expectedKeys) {
             String enVal = en.get(key).getAsString();
             String itVal = it.get(key).getAsString();
@@ -230,7 +231,10 @@ class WildlifeV4AssetsAudioTest {
             assertNotEquals(enVal, itVal, "IT translation must be localized, not identical to EN: " + key);
             assertFalse(enVal.matches(".*(?<!%)%(?!%|s|d|\\d+\\$[sd]).*"), "Unescaped % in EN " + key);
             assertFalse(itVal.matches(".*(?<!%)%(?!%|s|d|\\d+\\$[sd]).*"), "Unescaped % in IT " + key);
-            assertFalse(existingEn.has(key), "Fragment key collides with existing en_us.json: " + key);
+            assertTrue(existingEn.has(key) && enVal.equals(existingEn.get(key).getAsString()),
+                    "Expected wildlife lang key wired into en_us.json: " + key);
+            assertTrue(existingIt.has(key) && itVal.equals(existingIt.get(key).getAsString()),
+                    "Expected wildlife lang key wired into it_it.json: " + key);
         }
     }
 

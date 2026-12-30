@@ -35,6 +35,18 @@
           "latexcraft:basalt_burrower": {
             "energy_budget": 0.85,
             "charge": 0.4
+          },
+          "latexcraft:chrome_hummingbird": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:amethyst_crystal_beetle": {
+            "energy_budget": 0.45,
+            "charge": 0.3
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "energy_budget": 0.35,
+            "charge": 0.25
           }
         },
         "spawns_by_category": {
@@ -117,6 +129,33 @@
               "weight": 16,
               "count": 1
             }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:chrome_hummingbird",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 10,
+              "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:amethyst_crystal_beetle",
+              "weight": 12,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
           ]
         }
       },
@@ -140,7 +179,14 @@
       "modifier": "append"
     },
     "minecraft:visual/fog_color": "#ce729c",
-    "minecraft:visual/sky_color": "#ec8fb7"
+    "minecraft:visual/sky_color": "#ec8fb7",
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_obsidian_citadel",
+        "min_delay": 2400,
+        "max_delay": 7200
+      }
+    }
   },
   "carvers": [],
   "downfall": 0.15,

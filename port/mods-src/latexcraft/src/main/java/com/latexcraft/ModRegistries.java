@@ -75,6 +75,9 @@ public final class ModRegistries {
     private static final DeferredRegister.Items V3_ITEMS =
             DeferredRegister.createItems(ModIds.MOD_ID);
 
+    private static final DeferredRegister.Entities V3_ENTITIES =
+            DeferredRegister.createEntities(ModIds.MOD_ID);
+
     public static final List<DeferredRegister<?>> ALL_REGISTERS = List.of(
             DATA_COMPONENTS,
             SOUNDS,
@@ -157,8 +160,15 @@ public final class ModRegistries {
         com.latexcraft.v2.decor.ModGothicDecorV3.register(V3_BLOCKS, V3_ITEMS);
         com.latexcraft.v2.decor.ModLabFurnitureV3.register(V3_BLOCKS, V3_ITEMS);
         com.latexcraft.v2.nature.ModAquaticFloraV3.register(V3_BLOCKS, V3_ITEMS);
+        // Wave v1.0.62 Track K & L: 6 Living Wildlife, 4 Boss Charms, Exploration Tools, Interactive Decor/Seat & 8 Flora/Geology
+        com.latexcraft.v2.mob.v4.ModEntitiesV4.register(modEventBus);
+        com.latexcraft.v2.relic.ModBossCharmsV4.register(V3_ITEMS);
+        com.latexcraft.v2.utility.ModExplorationToolsV4.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.decor.ModInteractiveDecorV4.register(V3_BLOCKS, V3_ITEMS, V3_ENTITIES);
+        com.latexcraft.v2.nature.ModFloraGeologyV4.register(V3_BLOCKS, V3_ITEMS);
         V3_BLOCKS.register(modEventBus);
         V3_ITEMS.register(modEventBus);
+        V3_ENTITIES.register(modEventBus);
         com.latexcraft.book.ModBookV2.register(modEventBus);
         // ModCreativeTabV2 is intentionally not registered: all 78 v2.0/v1.0.56 items/blocks are unified
         // into ModCreativeTab.MAIN_TAB ("LatexCraft"), avoiding an empty Expansion tab WARN in JEI.

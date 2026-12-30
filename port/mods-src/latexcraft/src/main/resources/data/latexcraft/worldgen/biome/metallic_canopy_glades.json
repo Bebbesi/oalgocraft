@@ -31,6 +31,22 @@
           "latexcraft:basalt_burrower": {
             "energy_budget": 0.85,
             "charge": 0.4
+          },
+          "latexcraft:chrome_hummingbird": {
+            "energy_budget": 0.45,
+            "charge": 0.25
+          },
+          "latexcraft:velvet_glow_moth": {
+            "energy_budget": 0.4,
+            "charge": 0.25
+          },
+          "latexcraft:rubber_slime_pup": {
+            "energy_budget": 0.5,
+            "charge": 0.3
+          },
+          "latexcraft:cavern_crystal_wisp": {
+            "energy_budget": 0.35,
+            "charge": 0.25
           }
         },
         "spawns_by_category": {
@@ -108,6 +124,42 @@
               "weight": 18,
               "count": 1
             }
+          ],
+          "ambient": [
+            {
+              "type": "latexcraft:chrome_hummingbird",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:velvet_glow_moth",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_crystal_wisp",
+              "weight": 10,
+              "count": 1
+            }
+          ],
+          "creature": [
+            {
+              "type": "latexcraft:rubber_slime_pup",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
           ]
         }
       },
@@ -131,7 +183,14 @@
       "modifier": "append"
     },
     "minecraft:visual/fog_color": "#df8aa9",
-    "minecraft:visual/sky_color": "#f4a3c0"
+    "minecraft:visual/sky_color": "#f4a3c0",
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_velvet_twilight",
+        "min_delay": 2400,
+        "max_delay": 7200
+      }
+    }
   },
   "carvers": [],
   "downfall": 0.6,
@@ -185,7 +244,8 @@
       "latexcraft:hanging_goo_tendril_patch",
       "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
-      "latexcraft:cave_bioluminescent_floor_oasis"
+      "latexcraft:cave_bioluminescent_floor_oasis",
+      "latexcraft:v62_velvet_moss_carpets"
     ],
     []
   ],

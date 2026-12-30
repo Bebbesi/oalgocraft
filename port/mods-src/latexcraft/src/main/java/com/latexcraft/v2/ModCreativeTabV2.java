@@ -66,6 +66,14 @@ public final class ModCreativeTabV2 {
             ModIdsV2.BROODMOTHER_HEART_PEDESTAL,
             ModIdsV2.ARCHITECT_CORE_PEDESTAL,
             ModIdsV2.SERAPH_HALO_PEDESTAL,
+            // Wave v1.0.62 Boss Relic Charms (4) & Exploration Tools (3)
+            ModIdsV2.ABYSSAL_TIDE_AMULET,
+            ModIdsV2.BROODMOTHER_CHITIN_SIGIL,
+            ModIdsV2.ARCHITECT_KINETIC_CAPACITOR,
+            ModIdsV2.SERAPH_RADIANT_SIGNET,
+            ModIdsV2.ABYSSAL_STRUCTURE_COMPASS,
+            ModIdsV2.OBSIDIAN_RESONANCE_OBELISK,
+            ModIdsV2.RESONANCE_RETURN_SHARD,
 
             // Row 3: Containment & Prison Architecture
             ModIdsV2.PADDED_CELL_WALL,
@@ -158,6 +166,11 @@ public final class ModCreativeTabV2 {
             ModIdsV2.OBSIDIAN_SOVEREIGN_THRONE,
             ModIdsV2.CHROME_LAB_DESK,
             ModIdsV2.GLOSSY_DISPLAY_PLINTH,
+            // Wave v1.0.62 Interactive Statues & Banners (4)
+            ModIdsV2.VELVET_BANNER_PILLAR,
+            ModIdsV2.CHROME_EAGLE_BANNER,
+            ModIdsV2.ABYSSAL_TENTACLE_FOUNTAIN,
+            ModIdsV2.CRYSTAL_RESONANCE_BELL,
 
             // Row 9: Latex Tree, Giant Trees & Dimension Terrain
             ModIdsV2.LATEX_TREE_LOG,
@@ -233,6 +246,15 @@ public final class ModCreativeTabV2 {
             ModIdsV2.PEARLESCENT_SHELL_CLUSTER,
             ModIdsV2.VOLCANIC_OBSIDIAN_VENT_CAP,
             ModIdsV2.LUMINOUS_AMBER_STALAGMITE,
+            // Wave v1.0.62 Living Dimension Flora & Geology (8)
+            ModIdsV2.IRIDESCENT_OBSIDIAN_PILLAR,
+            ModIdsV2.CRACKED_ROSE_QUARTZ_BASALT,
+            ModIdsV2.LUMINOUS_CRYSTAL_LANTERN_POST,
+            ModIdsV2.VELVET_MOSS_CARPET,
+            ModIdsV2.CRIMSON_HANGING_LANTERN_VINE,
+            ModIdsV2.BIOLUMINESCENT_LILY_PAD,
+            ModIdsV2.GLOWING_RESIN_GEODE_BUD,
+            ModIdsV2.OBSIDIAN_CRYSTAL_STEP_STONE,
 
             // Row 13: Spawn Eggs (25 Dimension Mobs & Bosses — grouped cleanly at bottom)
             ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,
@@ -259,7 +281,13 @@ public final class ModCreativeTabV2 {
             ModIdsV2.ABYSSAL_TENTACLE_SOVEREIGN_SPAWN_EGG,
             ModIdsV2.CAVERN_BROOD_MOTHER_SPAWN_EGG,
             ModIdsV2.CHROME_ARCHITECT_WARDEN_SPAWN_EGG,
-            ModIdsV2.CRIMSON_SERAPH_HYDRA_SPAWN_EGG
+            ModIdsV2.CRIMSON_SERAPH_HYDRA_SPAWN_EGG,
+            ModIdsV2.VELVET_GLOW_MOTH_SPAWN_EGG,
+            ModIdsV2.CHROME_HUMMINGBIRD_SPAWN_EGG,
+            ModIdsV2.RUBBER_SLIME_PUP_SPAWN_EGG,
+            ModIdsV2.AMETHYST_CRYSTAL_BEETLE_SPAWN_EGG,
+            ModIdsV2.LUMINOUS_KOI_SWIMMER_SPAWN_EGG,
+            ModIdsV2.CAVERN_CRYSTAL_WISP_SPAWN_EGG
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =

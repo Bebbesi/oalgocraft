@@ -186,7 +186,7 @@ class StructureNbtIntegrityTest {
         }
 
         List<String> milestoneAStructures = ModIdsV2.STRUCTURE_IDS.subList(0, 20);
-        assertEquals(64, ModIdsV2.STRUCTURE_IDS.size(), "Expected 64 canonical LatexCraft structures (20 Milestone-A + 32 Track-F + 12 Track-I)");
+        assertEquals(76, ModIdsV2.STRUCTURE_IDS.size(), "Expected 76 canonical LatexCraft structures (64 v1.0.61 + 12 Track-M)");
         structures = new LinkedHashMap<>();
         for (String id : milestoneAStructures) {
             Path nbtPath = dataRoot.resolve("structure/" + id + ".nbt");
@@ -609,21 +609,23 @@ class StructureNbtIntegrityTest {
             assertTrue(e.getValue() >= 2, "Biome " + e.getKey() + " covered by fewer than 2 structures: " + e.getValue());
         }
 
-        // Structure sets: 17 calibrated sets covering all 64 structures
+        // Structure sets: 20 calibrated sets covering all 76 structures
         Set<String> covered = new HashSet<>();
         Set<Integer> salts = new HashSet<>();
         Set<String> majorSets = Set.of(
                 "latex_fortresses.json",
                 "leviathan_citadel.json",
                 "v61_village_outposts.json",
-                "v61_scenic_wonders.json"
+                "v61_scenic_wonders.json",
+                "v62_grand_sanctuaries.json",
+                "v62_industrial_complexes.json"
         );
         Set<String> megaSets = Set.of("mega_boss_dungeons.json", "mega_complexes.json");
         Set<String> allValidStructures = Set.copyOf(ModIdsV2.STRUCTURE_IDS);
         Path setDir = dataRoot.resolve("worldgen/structure_set");
         try (Stream<Path> walk = Files.list(setDir)) {
             List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(17, sets.size(), "Expected 17 calibrated structure_set JSONs");
+            assertEquals(20, sets.size(), "Expected 20 calibrated structure_set JSONs");
             for (Path ss : sets) {
                 String fn = ss.getFileName().toString();
                 JsonObject obj = parseJsonNoBom(ss);
@@ -666,7 +668,7 @@ class StructureNbtIntegrityTest {
                 }
             }
         }
-        assertEquals(allValidStructures, covered, "Structure sets must cover all 64 structures");
+        assertEquals(allValidStructures, covered, "Structure sets must cover all 76 structures");
     }
 
     // -------------------------------------------------------------------------
