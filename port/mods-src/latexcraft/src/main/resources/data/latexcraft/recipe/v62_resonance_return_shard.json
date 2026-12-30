@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " A ",
+    "COC",
+    " R "
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "C": "latexcraft:obsidian_latex_crystal",
+    "O": "latexcraft:processed_latex_orb",
+    "R": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:resonance_return_shard",
+    "count": 1
+  }
+}
