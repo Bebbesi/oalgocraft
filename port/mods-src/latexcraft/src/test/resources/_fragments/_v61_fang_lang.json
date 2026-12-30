@@ -1,0 +1,16 @@
+{
+  "en_us": {
+    "item.latexcraft.broodmother_crystal_fang": "Broodmother's Crystal Fang",
+    "tooltip.latexcraft.broodmother_crystal_fang.lore": "Serrated amethyst-basalt fang forged from the Cavern Brood Mother's heart.",
+    "tooltip.latexcraft.broodmother_crystal_fang.ability": "Right-click: Crystal Shatter Slam (5.5m AoE magic burst + knockback + Regeneration I for 4s on hit, 5s cooldown).",
+    "tooltip.latexcraft.broodmother_crystal_fang.stats": "Fireproof Relic Weapon — 11.0 Attack Damage | 1.4 Attack Speed | 1400 Durability",
+    "message.latexcraft.broodmother_crystal_fang.shatter": "Crystal Shatter Slam resonates through the cavern!"
+  },
+  "it_it": {
+    "item.latexcraft.broodmother_crystal_fang": "Zanna di Cristallo della Madre Covata",
+    "tooltip.latexcraft.broodmother_crystal_fang.lore": "Zanna seghettata di ametista e basalto forgiata dal cuore della Madre Covata delle Caverne.",
+    "tooltip.latexcraft.broodmother_crystal_fang.ability": "Tasto destro: Frantumazione Cristallina (esplosione magica ad area di 5,5m + contraccolpo + Rigenerazione I per 4s a segno, ricarica 5s).",
+    "tooltip.latexcraft.broodmother_crystal_fang.stats": "Arma Reliquia Ignifuga — 11,0 Danni | 1,4 Velocità d'Attacco | 1400 Durabilità",
+    "message.latexcraft.broodmother_crystal_fang.shatter": "La Frantumazione Cristallina risuona nella caverna!"
+  }
+}
