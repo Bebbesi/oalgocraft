@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:rubber_fern",
+    "latexcraft:metallic_fern",
+    "latexcraft:latex_goo_ball"
+  ],
+  "result": {
+    "id": "latexcraft:bioluminescent_tall_fern",
+    "count": 4
+  }
+}

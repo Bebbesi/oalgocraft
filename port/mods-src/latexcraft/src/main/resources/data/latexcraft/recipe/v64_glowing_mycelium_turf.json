@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GM",
+    "MG"
+  ],
+  "key": {
+    "G": "latexcraft:dim_rubber_grass",
+    "M": "latexcraft:crimson_spore_cap"
+  },
+  "result": {
+    "id": "latexcraft:glowing_mycelium_turf",
+    "count": 4
+  }
+}

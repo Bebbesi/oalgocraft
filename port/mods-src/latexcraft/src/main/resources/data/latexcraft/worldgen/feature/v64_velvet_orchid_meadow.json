@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:velvet_orchid_cluster",
+        "weight": 6
+      },
+      {
+        "data": "latexcraft:bioluminescent_tall_fern",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:crimson_resin_sapling_cluster",
+        "weight": 2
+      }
+    ]
+  }
+}

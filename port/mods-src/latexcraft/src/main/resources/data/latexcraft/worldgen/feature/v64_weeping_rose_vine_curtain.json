@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block_column",
+  "allowed_placement": {
+    "type": "minecraft:matching_block_tag",
+    "tag": "minecraft:air"
+  },
+  "direction": "down",
+  "layers": [
+    {
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": 1,
+        "max_inclusive": 4
+      },
+      "provider": {
+        "id": "latexcraft:weeping_rose_willow_vines"
+      }
+    }
+  ],
+  "prioritize_tip": false
+}

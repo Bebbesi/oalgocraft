@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:citadel_slate_block",
+    "latexcraft:velvet_moss_carpet"
+  ],
+  "result": {
+    "id": "latexcraft:mossy_rubber_slate",
+    "count": 2
+  }
+}

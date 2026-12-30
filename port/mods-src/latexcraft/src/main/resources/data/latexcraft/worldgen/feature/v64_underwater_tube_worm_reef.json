@@ -1,0 +1,35 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": {
+          "id": "latexcraft:abyssal_tube_worm_colony",
+          "properties": {
+            "waterlogged": "true"
+          }
+        },
+        "weight": 5
+      },
+      {
+        "data": {
+          "id": "latexcraft:giant_crystal_anemone",
+          "properties": {
+            "waterlogged": "true"
+          }
+        },
+        "weight": 4
+      },
+      {
+        "data": {
+          "id": "latexcraft:pearlescent_river_pebbles",
+          "properties": {
+            "waterlogged": "true"
+          }
+        },
+        "weight": 3
+      }
+    ]
+  }
+}

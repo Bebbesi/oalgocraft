@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "VBV"
+  ],
+  "key": {
+    "C": "latexcraft:glowing_latex_coral_fan",
+    "V": "latexcraft:volcanic_obsidian_vent_cap",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:abyssal_tube_worm_colony",
+    "count": 3
+  }
+}

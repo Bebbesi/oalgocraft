@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony"
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony",
+        "y": 270
+      }
+    ]
+  }
+}
