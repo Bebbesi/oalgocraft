@@ -1,0 +1,41 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#latexcraft:has_structure/rubber_hydro_dam_spillway",
+  "liquid_settings": "ignore_waterlogging",
+  "max_distance_from_center": 64,
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "size": 1,
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:abyssal_goo_hound",
+          "count": 1,
+          "weight": 8
+        },
+        {
+          "type": "latexcraft:latex_drone",
+          "count": {
+            "type": "minecraft:uniform",
+            "min_inclusive": 1,
+            "max_inclusive": 2
+          },
+          "weight": 7
+        },
+        {
+          "type": "latexcraft:abyssal_kraken_spawn",
+          "count": 1,
+          "weight": 5
+        }
+      ]
+    }
+  },
+  "start_height": {
+    "absolute": -5
+  },
+  "start_pool": "latexcraft:rubber_hydro_dam_spillway",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_box",
+  "use_expansion_hack": false
+}
