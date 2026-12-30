@@ -59,6 +59,27 @@ public final class ShowerBowlLogic {
     public static final double NOZZLE_SPRAY_RADIUS_PX = 2.3;
     public static final double NOZZLE_SPRAY_RADIUS_BLOCKS = NOZZLE_SPRAY_RADIUS_PX / 16.0;
 
+    /** Nozzle stream attachment Y in model pixels (tucked 0.04px inside {@code nozzle_spray_face} bottom 9.98). */
+    public static final double NOZZLE_STREAM_TOP_PX_Y = 10.02;
+
+    /** Maximum downward block scan depth from the showerhead to resolve the floor/drain/bowl/tank top Y. */
+    public static final int SHOWER_MAX_STREAM_SCAN_BLOCKS = 6;
+
+    /** Fallback vertical drop (blocks below nozzle) when spraying over open void. */
+    public static final double SHOWER_FALLBACK_STREAM_DROP = 3.5;
+
+    /** Minimum vertical stream length (blocks) to prevent inverted/degenerate geometry. */
+    public static final double SHOWER_MIN_STREAM_DROP = 0.20;
+
+    /** Vertical lift above resolved floor Y for the animated glossy puddle/splash disc. */
+    public static final float SHOWER_PUDDLE_Y_OFFSET = 0.015f;
+
+    /** Glossy shower droplet RGB colors (zero vanilla blue water!). */
+    public static final int DROPLET_BLACK_RGB = 0x141418;
+    public static final int DROPLET_WHITE_RGB = 0xEAEAEF;
+    public static final int DROPLET_GOO_PRIMARY_RGB = 0xC83CFF;
+    public static final int DROPLET_GOO_ACCENT_RGB = 0x3CE8FF;
+
     // -------------------------------------------------------------------------
     // Pet Bowl Constants
     // -------------------------------------------------------------------------
@@ -292,6 +313,52 @@ public final class ShowerBowlLogic {
             case "west" -> new double[]{nz, ny, 1.0 - nx};
             default -> new double[]{nx, ny, nz};
         };
+    }
+
+    /**
+     * Clamps a resolved floor surface Y below {@code nozzleWorldY} so the falling shower jet always
+     * spans a valid positive drop in {@code [SHOWER_MIN_STREAM_DROP, SHOWER_MAX_STREAM_SCAN_BLOCKS + 1.0]}.
+     */
+    public static double clampShowerFloorY(double nozzleWorldY, double candidateFloorY) {
+        if (!Double.isFinite(nozzleWorldY)) {
+            return 0.0;
+        }
+        double fallback = nozzleWorldY - SHOWER_FALLBACK_STREAM_DROP;
+        if (!Double.isFinite(candidateFloorY)) {
+            return fallback;
+        }
+        double maxFloor = nozzleWorldY - SHOWER_MIN_STREAM_DROP;
+        double minFloor = nozzleWorldY - (SHOWER_MAX_STREAM_SCAN_BLOCKS + 1.0);
+        if (candidateFloorY > maxFloor) {
+            return maxFloor;
+        }
+        if (candidateFloorY < minFloor) {
+            return minFloor;
+        }
+        return candidateFloorY;
+    }
+
+    /** Returns the primary glossy droplet RGB color for a shower liquid (never blue water). */
+    public static int dropletColorRgb(ShowerLiquidType liquid, boolean accentVariant) {
+        if (liquid == null) {
+            return DROPLET_BLACK_RGB;
+        }
+        return switch (liquid) {
+            case WHITE -> DROPLET_WHITE_RGB;
+            case GOO -> accentVariant ? DROPLET_GOO_ACCENT_RGB : DROPLET_GOO_PRIMARY_RGB;
+            default -> DROPLET_BLACK_RGB;
+        };
+    }
+
+    /** Returns the canonical entity liquid texture path shared with {@code LatexTankBlockEntityRenderer}. */
+    public static String showerLiquidTexturePath(ShowerLiquidType liquid) {
+        if (liquid == ShowerLiquidType.WHITE) {
+            return "textures/entity/tank_liquid_white.png";
+        }
+        if (liquid == ShowerLiquidType.GOO) {
+            return "textures/entity/tank_liquid_goo.png";
+        }
+        return "textures/entity/tank_liquid_black.png";
     }
 
     // -------------------------------------------------------------------------

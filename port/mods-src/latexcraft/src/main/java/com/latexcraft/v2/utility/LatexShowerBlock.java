@@ -1,10 +1,11 @@
 package com.latexcraft.v2.utility;
 
+import com.latexcraft.v2.prison.DrainGrateBlock;
+import com.latexcraft.v2.tank.LatexTankBlock;
 import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
-import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
@@ -57,6 +58,28 @@ public class LatexShowerBlock extends Block implements EntityBlock {
     private static final VoxelShape SHAPE_SOUTH = Block.box(3.8, 1.0, 0.0, 15.0, 16.0, 14.0);
     private static final VoxelShape SHAPE_EAST = Block.box(0.0, 1.0, 1.0, 14.0, 16.0, 12.2);
     private static final VoxelShape SHAPE_WEST = Block.box(2.0, 1.0, 3.8, 16.0, 16.0, 15.0);
+
+    // Pre-allocated color-matched latex/goo droplets & floor splash particles (zero vanilla water, zero alloc)
+    private static final DustParticleOptions DROPLET_BLACK =
+            new DustParticleOptions(ShowerBowlLogic.DROPLET_BLACK_RGB, 0.72f);
+    private static final DustParticleOptions DROPLET_WHITE =
+            new DustParticleOptions(ShowerBowlLogic.DROPLET_WHITE_RGB, 0.72f);
+    private static final DustParticleOptions DROPLET_GOO_MAGENTA =
+            new DustParticleOptions(ShowerBowlLogic.DROPLET_GOO_PRIMARY_RGB, 0.76f);
+    private static final DustParticleOptions DROPLET_GOO_CYAN =
+            new DustParticleOptions(ShowerBowlLogic.DROPLET_GOO_ACCENT_RGB, 0.68f);
+
+    private static final DustParticleOptions SPLASH_BLACK =
+            new DustParticleOptions(ShowerBowlLogic.DROPLET_BLACK_RGB, 0.54f);
+    private static final DustParticleOptions SPLASH_WHITE =
+            new DustParticleOptions(ShowerBowlLogic.DROPLET_WHITE_RGB, 0.54f);
+    private static final DustParticleOptions SPLASH_GOO_MAGENTA =
+            new DustParticleOptions(ShowerBowlLogic.DROPLET_GOO_PRIMARY_RGB, 0.58f);
+    private static final DustParticleOptions SPLASH_GOO_CYAN =
+            new DustParticleOptions(ShowerBowlLogic.DROPLET_GOO_ACCENT_RGB, 0.52f);
+
+    private static final ThreadLocal<BlockPos.MutableBlockPos> PARTICLE_SCAN_CURSOR =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     public enum ShowerLiquid implements StringRepresentable {
         EMPTY(ShowerBowlLogic.ShowerLiquidType.EMPTY),
@@ -194,7 +217,60 @@ public class LatexShowerBlock extends Block implements EntityBlock {
         spawnCurtainParticles(level, pos, state.getValue(FACING), liquid, random, 7);
     }
 
-    /** Spawns a downward glossy latex droplet curtain centered on the rotated showerhead nozzle. */
+    /**
+     * Scans {@code 1..6} blocks downward from {@code showerPos} using {@code cursor} (zero alloc)
+     * and returns the exact world-space top Y of the first floor drain, pet bowl, latex tank, or
+     * solid collision surface, falling back to {@code nozzleWorldY - 3.5} over open void.
+     */
+    public static double resolveFloorSurfaceY(
+            Level level,
+            BlockPos showerPos,
+            double nozzleWorldY,
+            BlockPos.MutableBlockPos cursor
+    ) {
+        if (level == null || showerPos == null) {
+            return ShowerBowlLogic.clampShowerFloorY(
+                    nozzleWorldY, nozzleWorldY - ShowerBowlLogic.SHOWER_FALLBACK_STREAM_DROP);
+        }
+        int bx = showerPos.getX();
+        int by = showerPos.getY();
+        int bz = showerPos.getZ();
+        for (int dy = 1; dy <= ShowerBowlLogic.SHOWER_MAX_STREAM_SCAN_BLOCKS; dy++) {
+            cursor.set(bx, by - dy, bz);
+            if (level.isOutsideBuildHeight(cursor) || !level.isLoaded(cursor)) {
+                break;
+            }
+            BlockState belowState = level.getBlockState(cursor);
+            if (belowState.isAir()) {
+                continue;
+            }
+            Block block = belowState.getBlock();
+            if (block instanceof DrainGrateBlock
+                    || block instanceof PetBowlBlock
+                    || block instanceof LatexTankBlock) {
+                VoxelShape shape = belowState.getCollisionShape(level, cursor);
+                if (shape.isEmpty()) {
+                    shape = belowState.getShape(level, cursor);
+                }
+                double topY = shape.isEmpty()
+                        ? (cursor.getY() + 1.0)
+                        : (cursor.getY() + shape.max(Direction.Axis.Y));
+                return ShowerBowlLogic.clampShowerFloorY(nozzleWorldY, topY);
+            }
+            VoxelShape collision = belowState.getCollisionShape(level, cursor);
+            if (!collision.isEmpty()) {
+                double topY = cursor.getY() + collision.max(Direction.Axis.Y);
+                return ShowerBowlLogic.clampShowerFloorY(nozzleWorldY, topY);
+            }
+        }
+        return ShowerBowlLogic.clampShowerFloorY(
+                nozzleWorldY, nozzleWorldY - ShowerBowlLogic.SHOWER_FALLBACK_STREAM_DROP);
+    }
+
+    /**
+     * Spawns color-matched falling latex/goo droplets along the full jet height down to the
+     * resolved floor plus subtle outward splash droplets at the floor impact ring.
+     */
     public static void spawnCurtainParticles(
             Level level,
             BlockPos pos,
@@ -203,32 +279,69 @@ public class LatexShowerBlock extends Block implements EntityBlock {
             RandomSource random,
             int count
     ) {
+        if (liquid == null || liquid == ShowerLiquid.EMPTY) {
+            return;
+        }
         double[] local = ShowerBowlLogic.rotateNozzlePxToBlockLocal(
                 ShowerBowlLogic.NOZZLE_PX_X,
-                ShowerBowlLogic.NOZZLE_PX_Y,
+                ShowerBowlLogic.NOZZLE_STREAM_TOP_PX_Y,
                 ShowerBowlLogic.NOZZLE_PX_Z,
                 facing.getSerializedName().toLowerCase(Locale.ROOT)
         );
         double cx = pos.getX() + local[0];
         double cy = pos.getY() + local[1];
         double cz = pos.getZ() + local[2];
-        double radius = ShowerBowlLogic.NOZZLE_SPRAY_RADIUS_BLOCKS;
-        DustParticleOptions droplet = new DustParticleOptions(liquid.toLogic().rgbColor(), 0.72f);
+        double floorY = resolveFloorSurfaceY(level, pos, cy, PARTICLE_SCAN_CURSOR.get());
+        double streamDrop = Math.max(ShowerBowlLogic.SHOWER_MIN_STREAM_DROP, cy - floorY);
+        double radius = ShowerBowlLogic.NOZZLE_SPRAY_RADIUS_BLOCKS * 0.92;
 
+        // 1. Falling glossy droplets distributed smoothly along the full jet down to floorY
         for (int i = 0; i < count; i++) {
             double angle = random.nextDouble() * Math.PI * 2.0;
-            double r = Math.sqrt(random.nextDouble()) * radius;
+            double frac = random.nextDouble();
+            double r = Math.sqrt(random.nextDouble()) * (radius + frac * 0.03);
             double px = cx + Math.cos(angle) * r;
             double pz = cz + Math.sin(angle) * r;
-            double py = cy - random.nextDouble() * 1.4;
+            double py = cy - frac * streamDrop;
+            DustParticleOptions droplet = selectDropletOptions(liquid, (i & 1) == 1 && random.nextInt(3) == 0);
             level.addParticle(droplet, px, py, pz, 0.0, -0.22 - random.nextDouble() * 0.08, 0.0);
         }
 
-        if (random.nextInt(2) == 0) {
-            double ox = (random.nextDouble() - 0.5) * radius * 1.4;
-            double oz = (random.nextDouble() - 0.5) * radius * 1.4;
-            level.addParticle(ParticleTypes.FALLING_WATER, cx + ox, cy - 0.04, cz + oz, 0.0, -0.28, 0.0);
+        // 2. Subtle outward splash droplets directly at the resolved floor/drain/bowl/tank surface
+        int splashCount = Math.max(1, count / 2);
+        for (int i = 0; i < splashCount; i++) {
+            double angle = random.nextDouble() * Math.PI * 2.0;
+            double ringR = 0.08 + random.nextDouble() * 0.22;
+            double cos = Math.cos(angle);
+            double sin = Math.sin(angle);
+            double sx = cx + cos * ringR;
+            double sz = cz + sin * ringR;
+            double sy = floorY + ShowerBowlLogic.SHOWER_PUDDLE_Y_OFFSET + 0.025;
+            DustParticleOptions splash = selectSplashOptions(liquid, random.nextInt(3) == 0);
+            level.addParticle(
+                    splash,
+                    sx, sy, sz,
+                    cos * (0.02 + random.nextDouble() * 0.025),
+                    0.04 + random.nextDouble() * 0.03,
+                    sin * (0.02 + random.nextDouble() * 0.025)
+            );
         }
+    }
+
+    private static DustParticleOptions selectDropletOptions(ShowerLiquid liquid, boolean gooAccent) {
+        return switch (liquid) {
+            case WHITE -> DROPLET_WHITE;
+            case GOO -> gooAccent ? DROPLET_GOO_CYAN : DROPLET_GOO_MAGENTA;
+            default -> DROPLET_BLACK;
+        };
+    }
+
+    private static DustParticleOptions selectSplashOptions(ShowerLiquid liquid, boolean gooAccent) {
+        return switch (liquid) {
+            case WHITE -> SPLASH_WHITE;
+            case GOO -> gooAccent ? SPLASH_GOO_CYAN : SPLASH_GOO_MAGENTA;
+            default -> SPLASH_BLACK;
+        };
     }
 
     @Nullable
