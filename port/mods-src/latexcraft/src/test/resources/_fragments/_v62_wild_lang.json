@@ -1,0 +1,42 @@
+{
+  "en_us": {
+    "entity.latexcraft.amethyst_crystal_beetle": "Amethyst Crystal Beetle",
+    "entity.latexcraft.cavern_crystal_wisp": "Cavern Crystal Wisp",
+    "entity.latexcraft.chrome_hummingbird": "Chrome Hummingbird",
+    "entity.latexcraft.luminous_koi_swimmer": "Luminous Koi Swimmer",
+    "entity.latexcraft.rubber_slime_pup": "Rubber Slime Pup",
+    "entity.latexcraft.velvet_glow_moth": "Velvet Glow Moth",
+    "item.latexcraft.amethyst_crystal_beetle_spawn_egg": "Amethyst Crystal Beetle Spawn Egg",
+    "item.latexcraft.cavern_crystal_wisp_spawn_egg": "Cavern Crystal Wisp Spawn Egg",
+    "item.latexcraft.chrome_hummingbird_spawn_egg": "Chrome Hummingbird Spawn Egg",
+    "item.latexcraft.luminous_koi_swimmer_spawn_egg": "Luminous Koi Swimmer Spawn Egg",
+    "item.latexcraft.rubber_slime_pup_spawn_egg": "Rubber Slime Pup Spawn Egg",
+    "item.latexcraft.velvet_glow_moth_spawn_egg": "Velvet Glow Moth Spawn Egg",
+    "subtitles.latexcraft.v4_beetle_chitter": "Amethyst Crystal Beetle chitters",
+    "subtitles.latexcraft.v4_hummingbird_chirp": "Chrome Hummingbird chirps",
+    "subtitles.latexcraft.v4_koi_splash": "Luminous Koi splashes",
+    "subtitles.latexcraft.v4_moth_flutter": "Velvet Glow Moth flutters",
+    "subtitles.latexcraft.v4_pup_squeak": "Rubber Slime Pup squeaks",
+    "subtitles.latexcraft.v4_wisp_chime": "Cavern Crystal Wisp chimes"
+  },
+  "it_it": {
+    "entity.latexcraft.amethyst_crystal_beetle": "Scarabeo di Cristallo d'Ametista",
+    "entity.latexcraft.cavern_crystal_wisp": "Fuoco Fatuo Cristallino",
+    "entity.latexcraft.chrome_hummingbird": "Colibrì Cromato",
+    "entity.latexcraft.luminous_koi_swimmer": "Carpa Koi Luminosa",
+    "entity.latexcraft.rubber_slime_pup": "Cucciolo di Gel di Gomma",
+    "entity.latexcraft.velvet_glow_moth": "Falena Luminosa di Velluto",
+    "item.latexcraft.amethyst_crystal_beetle_spawn_egg": "Uovo Generatore di Scarabeo di Cristallo d'Ametista",
+    "item.latexcraft.cavern_crystal_wisp_spawn_egg": "Uovo Generatore di Fuoco Fatuo Cristallino",
+    "item.latexcraft.chrome_hummingbird_spawn_egg": "Uovo Generatore di Colibrì Cromato",
+    "item.latexcraft.luminous_koi_swimmer_spawn_egg": "Uovo Generatore di Carpa Koi Luminosa",
+    "item.latexcraft.rubber_slime_pup_spawn_egg": "Uovo Generatore di Cucciolo di Gel di Gomma",
+    "item.latexcraft.velvet_glow_moth_spawn_egg": "Uovo Generatore di Falena Luminosa di Velluto",
+    "subtitles.latexcraft.v4_beetle_chitter": "Scarabeo di Cristallo d'Ametista crepita",
+    "subtitles.latexcraft.v4_hummingbird_chirp": "Colibrì Cromato cinguetta",
+    "subtitles.latexcraft.v4_koi_splash": "Carpa Koi Luminosa guizza",
+    "subtitles.latexcraft.v4_moth_flutter": "Falena Luminosa di Velluto svolazza",
+    "subtitles.latexcraft.v4_pup_squeak": "Cucciolo di Gel di Gomma squittisce",
+    "subtitles.latexcraft.v4_wisp_chime": "Fuoco Fatuo Cristallino tintinna"
+  }
+}
