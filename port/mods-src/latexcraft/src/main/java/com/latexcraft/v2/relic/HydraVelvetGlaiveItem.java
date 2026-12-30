@@ -25,6 +25,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -217,7 +219,9 @@ public final class HydraVelvetGlaiveItem extends Item {
                 continue;
             }
             float dmg = PantheonV8Math.computeHydraLashDamage(hits);
-            target.hurtServer(level, level.damageSources().playerAttack(player), dmg);
+            if (!target.hurtServer(level, level.damageSources().playerAttack(player), dmg)) {
+                continue;
+            }
             target.addEffect(
                     new MobEffectInstance(MobEffects.POISON, PantheonV8Math.GLAIVE_LASH_POISON_TICKS, 1),
                     player
@@ -327,19 +331,26 @@ public final class HydraVelvetGlaiveItem extends Item {
     }
 
     private static boolean isValidHydraTarget(LivingEntity target, Player attacker) {
-        if (target == attacker || !target.isAlive() || target.isSpectator()) {
+        if (target == null
+                || target == attacker
+                || !target.isAlive()
+                || target.isSpectator()
+                || target.isAlliedTo(attacker)) {
             return false;
         }
-        if (target instanceof Player other && !attacker.canHarmPlayer(other)) {
+        if (target instanceof Player other) {
+            return !other.isCreative() && attacker.canHarmPlayer(other);
+        }
+        if (target instanceof TamableAnimal pet && pet.isOwnedBy(attacker)) {
             return false;
         }
-        if (target instanceof Enemy) {
+        if (target instanceof Enemy || target.getType().getCategory() == MobCategory.MONSTER) {
             return true;
         }
         if (target instanceof Mob mob) {
             return mob.getTarget() == attacker || mob.getLastHurtByMob() == attacker;
         }
-        return target instanceof Player;
+        return target == attacker.getLastHurtByMob();
     }
 
     @Override

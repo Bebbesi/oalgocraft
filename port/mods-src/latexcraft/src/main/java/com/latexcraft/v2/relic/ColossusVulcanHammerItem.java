@@ -6,6 +6,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -24,6 +25,8 @@ import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.EquipmentSlotGroup;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.monster.Enemy;
@@ -56,6 +59,9 @@ import net.minecraft.world.phys.Vec3;
 public final class ColossusVulcanHammerItem extends Item {
     public static final Identifier KNOCKBACK_MODIFIER_ID = ModIdsV2.id("colossus_vulcan_hammer_knockback");
     public static final Identifier REACH_MODIFIER_ID = ModIdsV2.id("colossus_vulcan_hammer_reach");
+
+    private static final ThreadLocal<BlockPos.MutableBlockPos> GROUND_PROBE_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     private static final DustParticleOptions MOLTEN_AMBER_DUST =
             new DustParticleOptions(ColossusVulcanHammerMath.MOLTEN_AMBER_RGB, 1.35F);
@@ -194,8 +200,12 @@ public final class ColossusVulcanHammerItem extends Item {
             if (dmg <= 0.0F) {
                 continue;
             }
-
-            target.hurtServer(level, level.damageSources().playerAttack(player), dmg);
+            if (!player.hasLineOfSight(target)) {
+                continue;
+            }
+            if (!target.hurtServer(level, level.damageSources().playerAttack(player), dmg)) {
+                continue;
+            }
             target.igniteForSeconds(ColossusVulcanHammerMath.SLAM_IGNITE_SECONDS);
             target.addEffect(
                     new MobEffectInstance(
@@ -229,8 +239,9 @@ public final class ColossusVulcanHammerItem extends Item {
             struck++;
         }
 
-        // Reset fall distance cleanly so falling slam never hurts wielder
-        if (fallDistance >= ColossusVulcanHammerMath.SLAM_FALL_THRESHOLD) {
+        // Reset fall distance only on ground/near-ground slam impact (prevents mid-air fall cancel)
+        if (fallDistance >= ColossusVulcanHammerMath.SLAM_FALL_THRESHOLD
+                && isNearGroundForSlam(level, player)) {
             player.resetFallDistance();
         }
 
@@ -270,17 +281,48 @@ public final class ColossusVulcanHammerItem extends Item {
         player.swing(hand, SwingAnimation.DEFAULT, true);
     }
 
-    private static boolean isValidSlamTarget(LivingEntity living, Player player) {
-        if (living == null || living == player || !living.isAlive() || living.isSpectator()) {
-            return false;
-        }
-        if (living.isAlliedTo(player)) {
-            return false;
-        }
-        if (living instanceof Enemy) {
+    private static boolean isNearGroundForSlam(ServerLevel level, Player player) {
+        if (player.onGround()) {
             return true;
         }
-        if (living instanceof Mob mob && mob.getTarget() == player) {
+        BlockPos.MutableBlockPos probe = GROUND_PROBE_POS.get();
+        int bx = Mth.floor(player.getX());
+        int bz = Mth.floor(player.getZ());
+        int footY = Mth.floor(player.getY());
+        for (int dy = 0; dy <= 2; dy++) {
+            probe.set(bx, footY - dy, bz);
+            if (level.isOutsideBuildHeight(probe) || !level.isLoaded(probe)) {
+                continue;
+            }
+            if (!level.getBlockState(probe).getCollisionShape(level, probe).isEmpty()) {
+                double blockTopY = (footY - dy) + 1.0;
+                if (player.getY() - blockTopY <= 1.5) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean isValidSlamTarget(LivingEntity living, Player player) {
+        if (living == null
+                || living == player
+                || !living.isAlive()
+                || living.isSpectator()
+                || living.isAlliedTo(player)) {
+            return false;
+        }
+        if (living instanceof Player other) {
+            return !other.isCreative() && player.canHarmPlayer(other);
+        }
+        if (living instanceof TamableAnimal pet && pet.isOwnedBy(player)) {
+            return false;
+        }
+        if (living instanceof Enemy || living.getType().getCategory() == MobCategory.MONSTER) {
+            return true;
+        }
+        if (living instanceof Mob mob
+                && (mob.getTarget() == player || mob.getLastHurtByMob() == player)) {
             return true;
         }
         return living == player.getLastHurtByMob();

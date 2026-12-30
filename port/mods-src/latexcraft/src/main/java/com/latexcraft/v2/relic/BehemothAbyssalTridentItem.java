@@ -1,5 +1,6 @@
 package com.latexcraft.v2.relic;
 
+import com.latexcraft.fluid.FluidRegistry;
 import com.latexcraft.item.weapon.RubberSteelMaterial;
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
@@ -41,6 +42,7 @@ import net.minecraft.world.item.component.ItemAttributeModifiers;
 import net.minecraft.world.item.component.SwingAnimation;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -393,7 +395,11 @@ public final class BehemothAbyssalTridentItem extends Item {
             return false;
         }
         FluidState feetFluid = level.getFluidState(pos);
-        return !feetFluid.isEmpty() && ModFluidsV2.isAnyV2Fluid(feetFluid.getType());
+        if (feetFluid.isEmpty()) {
+            return false;
+        }
+        Fluid fluid = feetFluid.getType();
+        return ModFluidsV2.isAnyV2Fluid(fluid) || FluidRegistry.isLatexFluid(fluid);
     }
 
     private static boolean isValidSurgeTarget(Player wielder, LivingEntity candidate) {
