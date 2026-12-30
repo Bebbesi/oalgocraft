@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "OCO",
+    "VPV",
+    "BRB"
+  ],
+  "key": {
+    "O": "latexcraft:obsidian_latex_crystal",
+    "C": "latexcraft:cyan_neon_tube",
+    "V": "latexcraft:violet_neon_tube",
+    "P": "latexcraft:processed_latex_orb",
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "R": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_portal_waystone",
+    "count": 1
+  }
+}

@@ -177,36 +177,40 @@ void main() {
 		// lightSourceColor = sunVis >= 1e-5 ? sunColor * sunVis : moonColor * moonVis;
 		lightSourceColor = sunColor * sunVis + moonColor * moonVis;
 
-		// Latex Dimension warm rosy eternal-sunset daylight <-> velvety rose-plum twilight calibration
+		// Latex Dimension warm rose-gold daylight <-> gilded-orchid twilight <-> velvety rose-plum night calibration
 		{
 			float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
 			float latexNightMix = 1.0 - latexDayMix;
 			float spDelta = (sunElevation - 0.08) * 7.5;
 			float latexSunsetPeak = exp(-(spDelta * spDelta));
+			float twDelta = (sunElevation - 0.03) * 6.5;
+			float latexTwilight = exp(-(twDelta * twDelta));
 
-			// Warm luminous rose-gold sunset sunlight across midday, deepening to golden-amber at dusk/dawn
-			float sunLuma = max(luma(max(sunColor, vec3(0.0))), 1.80);
-			vec3 daySunHue = mix(vec3(1.36, 0.92, 0.72), vec3(1.48, 0.78, 0.62), latexSunsetPeak * 0.55);
+			// Warm luminous rose-gold sunlight across midday, deepening to gilded coral-amber across twilight
+			float sunLuma = max(luma(max(sunColor, vec3(0.0))), 1.82);
+			vec3 daySunHue = mix(vec3(1.38, 0.94, 0.72), vec3(1.54, 0.78, 0.58), clamp(latexSunsetPeak * 0.55 + latexTwilight * 0.45, 0.0, 1.0));
 			vec3 warmSunsetSun = daySunHue * sunLuma;
-			sunColor = max(mix(sunColor, warmSunsetSun, 0.84 * latexDayMix + 0.35 * latexNightMix), vec3(0.0));
+			sunColor = max(mix(sunColor, warmSunsetSun, 0.85 * latexDayMix + 0.40 * latexNightMix), vec3(0.0));
 
 			// Luminous rose-lavender twilight moonlight so night stays atmospheric, high-contrast & readable
-			float moonLuma = max(luma(max(moonColor, vec3(0.0))), 0.26);
-			vec3 roseTwilightMoon = vec3(1.16, 0.56, 1.18) * moonLuma;
-			moonColor = max(mix(moonColor, roseTwilightMoon, 0.85), vec3(0.0));
+			float moonLuma = max(luma(max(moonColor, vec3(0.0))), 0.27);
+			vec3 roseTwilightMoon = vec3(1.14, 0.58, 1.24) * moonLuma;
+			moonColor = max(mix(moonColor, roseTwilightMoon, 0.86), vec3(0.0));
 
 			lightSourceColor = sunColor * sunVis + moonColor * moonVis;
 
-			// Warm rosy-peach ambient sky bounce feeding volumetric clouds, godrays, fog, and terrain indirect light
-			float avgCloudLuma = max(luma(max(averageSkyCol_Clouds, vec3(0.0))), mix(0.26, 1.12, latexDayMix));
-			vec3 dayAmbientHue = mix(vec3(1.30, 0.82, 0.84), vec3(1.40, 0.72, 0.74), latexSunsetPeak * 0.45);
-			vec3 nightAmbientHue = vec3(0.88, 0.34, 0.82);
-			vec3 latexAmbient = mix(nightAmbientHue, dayAmbientHue, latexDayMix) * avgCloudLuma;
+			// Harmonized sky bounce feeding volumetric clouds, godrays, fog, and terrain indirect light
+			float avgCloudLuma = max(luma(max(averageSkyCol_Clouds, vec3(0.0))), mix(0.27, 1.14, latexDayMix));
+			vec3 dayAmbientHue = mix(vec3(1.32, 0.84, 0.84), vec3(1.44, 0.72, 0.74), latexSunsetPeak * 0.45);
+			vec3 twilightAmbientHue = vec3(1.24, 0.56, 0.94);
+			vec3 nightAmbientHue = vec3(0.84, 0.34, 0.90);
+			vec3 baseAmbientHue = mix(nightAmbientHue, dayAmbientHue, latexDayMix);
+			vec3 latexAmbient = mix(baseAmbientHue, twilightAmbientHue, latexTwilight * 0.58) * avgCloudLuma;
 			averageSkyCol_Clouds = max(mix(averageSkyCol_Clouds, latexAmbient, 0.78), vec3(0.0));
 			averageSkyCol = max(mix(averageSkyCol, latexAmbient * 0.68, 0.68), vec3(0.0));
 
-			if (any(isnan(sunColor)) || any(isinf(sunColor))) sunColor = vec3(1.36, 0.92, 0.72);
-			if (any(isnan(moonColor)) || any(isinf(moonColor))) moonColor = vec3(0.26, 0.14, 0.28);
+			if (any(isnan(sunColor)) || any(isinf(sunColor))) sunColor = vec3(1.38, 0.94, 0.72);
+			if (any(isnan(moonColor)) || any(isinf(moonColor))) moonColor = vec3(0.26, 0.14, 0.30);
 			if (any(isnan(lightSourceColor)) || any(isinf(lightSourceColor))) lightSourceColor = sunColor * sunVis + moonColor * moonVis;
 		}
 

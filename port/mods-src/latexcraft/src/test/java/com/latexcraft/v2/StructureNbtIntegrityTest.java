@@ -186,7 +186,7 @@ class StructureNbtIntegrityTest {
         }
 
         List<String> milestoneAStructures = ModIdsV2.STRUCTURE_IDS.subList(0, 20);
-        assertEquals(100, ModIdsV2.STRUCTURE_IDS.size(), "Expected 100 canonical LatexCraft structures (88 v1.0.63 + 12 v1.0.64)");
+        assertEquals(140, ModIdsV2.STRUCTURE_IDS.size(), "Expected 140 canonical LatexCraft structures (125 v1.0.66 + 15 v1.0.67)");
         structures = new LinkedHashMap<>();
         for (String id : milestoneAStructures) {
             Path nbtPath = dataRoot.resolve("structure/" + id + ".nbt");
@@ -604,7 +604,43 @@ class StructureNbtIntegrityTest {
             assertEquals("latexcraft:" + id, loc, id + ": template_pool location mismatch");
         }
 
-        // Every one of the 6 biomes must have >= 2 structures
+        // Also tally biome coverage across ALL 140 structures (resolving #latexcraft:has_structure/* biome tags)
+        // so subterranean Wave v1.0.67 cavern biomes are verified to have >= 2 structures too.
+        for (String id : ModIdsV2.STRUCTURE_IDS) {
+            if (structures.containsKey(id)) {
+                continue;
+            }
+            JsonObject structJson = parseJsonNoBom(dataRoot.resolve("worldgen/structure/" + id + ".json"));
+            JsonElement biomesEl = structJson.get("biomes");
+            if (biomesEl != null && biomesEl.isJsonArray()) {
+                for (JsonElement bEl : biomesEl.getAsJsonArray()) {
+                    String b = bEl.getAsString();
+                    if (validBiomes.contains(b)) {
+                        biomeCounts.merge(b, 1, Integer::sum);
+                    }
+                }
+            } else if (biomesEl != null && biomesEl.isJsonPrimitive()) {
+                String ref = biomesEl.getAsString();
+                if (ref.startsWith("#latexcraft:")) {
+                    Path tagPath = dataRoot.resolve("tags/worldgen/biome/" + ref.substring("#latexcraft:".length()) + ".json");
+                    if (Files.isRegularFile(tagPath)) {
+                        JsonObject tagJson = parseJsonNoBom(tagPath);
+                        for (JsonElement vEl : tagJson.getAsJsonArray("values")) {
+                            String b = vEl.isJsonObject()
+                                    ? vEl.getAsJsonObject().get("id").getAsString()
+                                    : vEl.getAsString();
+                            if (validBiomes.contains(b)) {
+                                biomeCounts.merge(b, 1, Integer::sum);
+                            }
+                        }
+                    }
+                } else if (validBiomes.contains(ref)) {
+                    biomeCounts.merge(ref, 1, Integer::sum);
+                }
+            }
+        }
+
+        // Every one of the 12 biomes must have >= 2 structures
         for (Map.Entry<String, Integer> e : biomeCounts.entrySet()) {
             assertTrue(e.getValue() >= 2, "Biome " + e.getKey() + " covered by fewer than 2 structures: " + e.getValue());
         }
@@ -624,13 +660,16 @@ class StructureNbtIntegrityTest {
                 "mega_boss_dungeons.json",
                 "mega_complexes.json",
                 "v63_apex_boss_palaces.json",
-                "v64_primordial_mega_dungeons.json"
+                "v64_primordial_mega_dungeons.json",
+                "v65_imperial_grand_palace.json",
+                "v66_apotheosis_mega_dungeons.json",
+                "v67_grand_arena_and_basilica.json"
         );
         Set<String> allValidStructures = Set.copyOf(ModIdsV2.STRUCTURE_IDS);
         Path setDir = dataRoot.resolve("worldgen/structure_set");
         try (Stream<Path> walk = Files.list(setDir)) {
             List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(26, sets.size(), "Expected 26 calibrated structure_set JSONs");
+            assertEquals(35, sets.size(), "Expected 35 calibrated structure_set JSONs");
             for (Path ss : sets) {
                 String fn = ss.getFileName().toString();
                 JsonObject obj = parseJsonNoBom(ss);

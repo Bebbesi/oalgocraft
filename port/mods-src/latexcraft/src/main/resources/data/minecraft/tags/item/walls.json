@@ -1,0 +1,8 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:gilded_obsidian_wall",
+    "latexcraft:amethyst_crystal_wall",
+    "latexcraft:vulcanized_basalt_wall"
+  ]
+}

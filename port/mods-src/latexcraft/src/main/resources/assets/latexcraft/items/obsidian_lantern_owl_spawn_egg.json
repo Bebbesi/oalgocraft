@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/obsidian_lantern_owl_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -14531528
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -5570
+      }
+    ]
+  }
+}

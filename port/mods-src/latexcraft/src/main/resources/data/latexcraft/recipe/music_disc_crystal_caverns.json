@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "VNV",
+    " M "
+  ],
+  "key": {
+    "V": "latexcraft:vulcanized_rubber",
+    "N": "minecraft:note_block",
+    "M": "latexcraft:amethyst_latex_geode_core"
+  },
+  "result": {
+    "id": "latexcraft:music_disc_crystal_caverns",
+    "count": 1
+  }
+}

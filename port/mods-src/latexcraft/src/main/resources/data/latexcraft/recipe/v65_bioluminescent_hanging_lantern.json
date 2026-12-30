@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "OCO",
+    " R "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "C": "latexcraft:processed_latex_orb",
+    "R": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:bioluminescent_hanging_lantern",
+    "count": 2
+  }
+}

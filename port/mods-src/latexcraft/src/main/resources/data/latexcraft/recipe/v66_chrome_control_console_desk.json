@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "RTR",
+    "SCS",
+    "B B"
+  ],
+  "key": {
+    "R": "latexcraft:rubber_steel_ingot",
+    "T": "latexcraft:cyan_neon_tube",
+    "S": "minecraft:redstone",
+    "C": "minecraft:glass",
+    "B": "latexcraft:vulcanized_basalt"
+  },
+  "result": {
+    "id": "latexcraft:chrome_control_console_desk",
+    "count": 1
+  }
+}

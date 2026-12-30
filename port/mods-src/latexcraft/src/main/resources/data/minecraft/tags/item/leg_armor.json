@@ -1,6 +1,8 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:sovereign_abyssal_leggings"
+    "latexcraft:sovereign_abyssal_leggings",
+    "latexcraft:rubber_steel_leggings",
+    "latexcraft:latex_catsuit_leggings"
   ]
 }

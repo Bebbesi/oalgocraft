@@ -1,0 +1,53 @@
+{
+  "parent": "latexcraft:v6/master_latex_alchemist",
+  "display": {
+    "icon": {
+      "id": "latexcraft:velvet_alchemy_cauldron"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.brew_velvet_cauldron.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.brew_velvet_cauldron.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_velvet_cauldron": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:velvet_alchemy_cauldron"
+        }
+      }
+    },
+    "brewed_dimension_elixir": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:elixir_velvet_swiftness",
+              "latexcraft:elixir_abyssal_depths",
+              "latexcraft:elixir_obsidian_aegis",
+              "latexcraft:elixir_seraph_levitation",
+              "latexcraft:luminous_lotus_tea"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_velvet_cauldron"
+    ],
+    [
+      "brewed_dimension_elixir"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

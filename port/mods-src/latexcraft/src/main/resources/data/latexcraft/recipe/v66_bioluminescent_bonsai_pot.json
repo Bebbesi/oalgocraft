@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " L ",
+    "RCR",
+    "BPB"
+  ],
+  "key": {
+    "L": "latexcraft:luminous_goo_bell",
+    "R": "latexcraft:cyan_neon_tube",
+    "C": "latexcraft:latex_goo_ball",
+    "B": "latexcraft:vulcanized_basalt",
+    "P": "minecraft:flower_pot"
+  },
+  "result": {
+    "id": "latexcraft:bioluminescent_bonsai_pot",
+    "count": 1
+  }
+}

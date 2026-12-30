@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "VAV",
+    "POP",
+    "RMR"
+  ],
+  "key": {
+    "V": "latexcraft:velvet_orchid_cluster",
+    "A": "latexcraft:abyssal_tube_worm_colony",
+    "P": "latexcraft:processed_latex_orb",
+    "O": "latexcraft:luminous_jelly_cap_mushroom",
+    "R": "latexcraft:rubber_steel_ingot",
+    "M": "latexcraft:glowing_mycelium_turf"
+  },
+  "result": {
+    "id": "latexcraft:hydra_abyss_chalice",
+    "count": 1
+  }
+}

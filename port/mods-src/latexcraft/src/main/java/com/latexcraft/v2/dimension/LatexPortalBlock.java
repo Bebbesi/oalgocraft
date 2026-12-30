@@ -380,10 +380,17 @@ public class LatexPortalBlock extends Block implements Portal {
         BlockPos best = null;
         double bestDistSq = Double.MAX_VALUE;
 
-        // Ensure arrival center chunk is loaded so a previously built return portal is always found.
-        int centerChunkX = centerX >> 4;
-        int centerChunkZ = centerZ >> 4;
-        level.getChunk(centerChunkX, centerChunkZ);
+        // Load all chunks intersecting [centerX - radius, centerX + radius] x [centerZ - radius, centerZ + radius]
+        // (at most 3x3 chunks) so an existing return portal across a chunk boundary is never missed.
+        int minChunkX = (centerX - PORTAL_SEARCH_RADIUS) >> 4;
+        int maxChunkX = (centerX + PORTAL_SEARCH_RADIUS) >> 4;
+        int minChunkZ = (centerZ - PORTAL_SEARCH_RADIUS) >> 4;
+        int maxChunkZ = (centerZ + PORTAL_SEARCH_RADIUS) >> 4;
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                level.getChunk(cx, cz);
+            }
+        }
 
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         BlockPos.MutableBlockPos belowCursor = new BlockPos.MutableBlockPos();
@@ -488,6 +495,9 @@ public class LatexPortalBlock extends Block implements Portal {
         for (int dy = 0; dy < 4; dy++) {
             BlockPos pos = new BlockPos(x, y + dy, z);
             BlockState state = level.getBlockState(pos);
+            if (!state.getFluidState().isEmpty()) {
+                return false;
+            }
             if (!state.isAir() && !state.getCollisionShape(level, pos).isEmpty()) {
                 return false;
             }

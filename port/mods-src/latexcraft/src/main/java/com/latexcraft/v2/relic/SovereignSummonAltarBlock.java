@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +54,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -94,6 +98,8 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
     private static final DustParticleOptions COLOSSUS_DUST = new DustParticleOptions(0xF48A36, 1.05F);
     private static final DustParticleOptions BEHEMOTH_DUST = new DustParticleOptions(0x2CF0E8, 1.05F);
     private static final DustParticleOptions MATRIARCH_DUST = new DustParticleOptions(0xD858F8, 1.05F);
+    private static final DustParticleOptions ARCHON_DUST = new DustParticleOptions(0xE2AF48, 1.05F);
+    private static final DustParticleOptions HYDRA_DUST = new DustParticleOptions(0xB84CE4, 1.05F);
 
     private static final ConcurrentHashMap<String, Long> ALTAR_LAST_SUMMON_TICK = new ConcurrentHashMap<>();
     private static final Set<String> SUMMONS_IN_FLIGHT = ConcurrentHashMap.newKeySet();
@@ -164,6 +170,20 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
                 ChatFormatting.LIGHT_PURPLE,
                 1.12F,
                 MATRIARCH_DUST
+        ),
+        ECLIPSE_ARCHON(
+                ModRelicPantheonV8.ARCHON_ECLIPSE_SEAL_ID,
+                ModRelicPantheonV8.OBSIDIAN_ECLIPSE_ARCHON,
+                ChatFormatting.GOLD,
+                0.84F,
+                ARCHON_DUST
+        ),
+        HYDRA_QUEEN(
+                ModRelicPantheonV8.HYDRA_ABYSS_CHALICE_ID,
+                ModRelicPantheonV8.VELVET_ABYSS_HYDRA_QUEEN,
+                ChatFormatting.LIGHT_PURPLE,
+                0.80F,
+                HYDRA_DUST
         );
 
         private final String catalystItemId;
@@ -222,6 +242,20 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
         this.registerDefaultState(this.stateDefinition.any()
                 .setValue(FACING, Direction.NORTH)
                 .setValue(WATERLOGGED, false));
+    }
+
+    private static final AtomicBoolean EVENTS_REGISTERED = new AtomicBoolean(false);
+
+    /** Idempotently attaches server lifecycle cleanup so static cooldown maps never leak across worlds. */
+    public static void registerEvents(IEventBus gameEventBus) {
+        if (gameEventBus == null || !EVENTS_REGISTERED.compareAndSet(false, true)) {
+            return;
+        }
+        gameEventBus.addListener((ServerStoppedEvent event) -> clearRuntimeState());
+    }
+
+    public static boolean isEventsRegistered() {
+        return EVENTS_REGISTERED.get();
     }
 
     /** Clears static per-altar cooldown/lock state (used on server stop or unit test teardown). */
@@ -345,6 +379,12 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
                 case MATRIARCH_PRISM_CORE -> BossSummonTarget.PRISMATIC_MATRIARCH;
             };
         }
+        if (stack.getItem() instanceof ModRelicPantheonV8.BossCatalystV8Item v8Catalyst) {
+            return switch (v8Catalyst.getCatalystType()) {
+                case ARCHON_ECLIPSE_SEAL -> BossSummonTarget.ECLIPSE_ARCHON;
+                case HYDRA_ABYSS_CHALICE -> BossSummonTarget.HYDRA_QUEEN;
+            };
+        }
         return null;
     }
 
@@ -371,6 +411,17 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
             player.sendOverlayMessage(
                     Component.translatable("message.latexcraft.sovereign_summon_altar.wrong_dimension")
                             .withStyle(ChatFormatting.RED)
+            );
+            serverLevel.playSound(null, pos, ModSoundsV2.PORTAL_HUM.get(), SoundSource.BLOCKS, 0.55F, 0.55F);
+            return InteractionResult.FAIL;
+        }
+
+        if (serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
+            player.sendOverlayMessage(
+                    Component.translatableWithFallback(
+                            "message.latexcraft.sovereign_summon_altar.peaceful",
+                            "Sovereign bosses cannot be summoned on Peaceful difficulty."
+                    ).withStyle(ChatFormatting.RED)
             );
             serverLevel.playSound(null, pos, ModSoundsV2.PORTAL_HUM.get(), SoundSource.BLOCKS, 0.55F, 0.55F);
             return InteractionResult.FAIL;
@@ -455,8 +506,9 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
     private static void recordAltarCooldown(String key, long gameTime) {
         if (ALTAR_LAST_SUMMON_TICK.size() >= MAX_TRACKED_ALTARS) {
             for (Map.Entry<String, Long> e : ALTAR_LAST_SUMMON_TICK.entrySet()) {
-                if (gameTime - e.getValue() >= ALTAR_COOLDOWN_TICKS) {
-                    ALTAR_LAST_SUMMON_TICK.remove(e.getKey(), e.getValue());
+                long recorded = e.getValue();
+                if (gameTime < recorded || (gameTime - recorded) >= ALTAR_COOLDOWN_TICKS) {
+                    ALTAR_LAST_SUMMON_TICK.remove(e.getKey(), recorded);
                 }
             }
         }

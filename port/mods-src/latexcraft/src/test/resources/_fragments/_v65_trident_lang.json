@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "item.latexcraft.behemoth_abyssal_trident": "Trench Behemoth's Abyssal Trident",
+    "tooltip.latexcraft.behemoth_abyssal_trident.ability": "Right-click — Hadal Sonar Surge (4.5s CD): 8.5m Whirlpool pull + 13m hydro-sonic cone blast (+20%% submerged) & Conduit/Dolphin/Speed burst.",
+    "tooltip.latexcraft.behemoth_abyssal_trident.lore": "Forged from the Bioluminescent Abyssal Fang of the Abyssal Trench Behemoth.",
+    "tooltip.latexcraft.behemoth_abyssal_trident.passive": "Extended harpoon reach (+1.25); melee strikes coat foes in Black Goo and deal bonus hydro damage in water or liquid latex."
+  },
+  "it_it": {
+    "item.latexcraft.behemoth_abyssal_trident": "Tridente Abissale del Behemoth della Fossa",
+    "tooltip.latexcraft.behemoth_abyssal_trident.ability": "Tasto destro — Impulso Sonar Adale (ricarica 4,5s): Vortice attrattivo da 8,5m + onda idro-sonica da 13m (+20%% immerso) e slancio Condotto/Delfino/Velocità.",
+    "tooltip.latexcraft.behemoth_abyssal_trident.lore": "Forgiato dalla Zanna Abissale Bioluminescente del Behemoth della Fossa Abissale.",
+    "tooltip.latexcraft.behemoth_abyssal_trident.passive": "Portata da arpione estesa (+1,25); gli attacchi in mischia ricoprono di Melma Nera e infliggono danni idrici extra in acqua o lattice liquido."
+  }
+}

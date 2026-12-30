@@ -1,0 +1,135 @@
+{
+  "type": "minecraft:overlay",
+  "features": [
+    {
+      "feature": {
+        "type": "minecraft:disk",
+        "state_provider": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": "latexcraft:amethyst_geode_bricks",
+              "weight": 4
+            },
+            {
+              "data": "latexcraft:rose_quartz_veined_slate",
+              "weight": 3
+            }
+          ]
+        },
+        "target": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "latexcraft:goo_infused_basalt"
+          ]
+        },
+        "radius": 2,
+        "half_height": 1
+      },
+      "placement": [
+        {
+          "type": "minecraft:offset",
+          "x": 0,
+          "y": -1,
+          "z": 0
+        }
+      ]
+    },
+    {
+      "feature": {
+        "type": "minecraft:simple_block",
+        "to_place": {
+          "type": "minecraft:weighted",
+          "entries": [
+            {
+              "data": "latexcraft:obsidian_crystal_cluster_tall",
+              "weight": 4
+            },
+            {
+              "data": "latexcraft:crimson_velvet_cap_fungus",
+              "weight": 3
+            }
+          ]
+        }
+      },
+      "placement": [
+        {
+          "type": "minecraft:count",
+          "count": 6
+        },
+        {
+          "type": "minecraft:offset",
+          "x": {
+            "type": "minecraft:trapezoid",
+            "min": -3,
+            "max": 3,
+            "plateau": 0
+          },
+          "y": {
+            "type": "minecraft:trapezoid",
+            "min": -1,
+            "max": 1,
+            "plateau": 0
+          },
+          "z": {
+            "type": "minecraft:trapezoid",
+            "min": -3,
+            "max": 3,
+            "plateau": 0
+          }
+        },
+        {
+          "type": "minecraft:block_predicate_filter",
+          "predicate": {
+            "type": "minecraft:all_of",
+            "predicates": [
+              {
+                "type": "minecraft:matching_block_tag",
+                "tag": "minecraft:air"
+              },
+              {
+                "type": "minecraft:matching_blocks",
+                "blocks": [
+                  "latexcraft:amethyst_geode_bricks",
+                  "latexcraft:rose_quartz_veined_slate",
+                  "latexcraft:dim_rubber_grass",
+                  "latexcraft:glossy_obsidian_turf",
+                  "latexcraft:latex_basin_mud",
+                  "latexcraft:vulcanized_cobble",
+                  "latexcraft:rubber_waste_rock",
+                  "latexcraft:citadel_slate_block",
+                  "latexcraft:crimson_resin_stone",
+                  "latexcraft:vulcanized_basalt",
+                  "latexcraft:metallic_rubber_shale",
+                  "latexcraft:striated_rubber_strata",
+                  "latexcraft:mossy_vulcanized_cobble",
+                  "latexcraft:resin_veined_slate",
+                  "latexcraft:pearlescent_latex_shale",
+                  "latexcraft:goo_infused_basalt"
+                ],
+                "offset": [
+                  0,
+                  -1,
+                  0
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

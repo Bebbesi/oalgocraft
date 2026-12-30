@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "VNV",
+    " M "
+  ],
+  "key": {
+    "V": "latexcraft:vulcanized_rubber",
+    "N": "minecraft:note_block",
+    "M": "latexcraft:velvet_rubber_blossom"
+  },
+  "result": {
+    "id": "latexcraft:music_disc_velvet_twilight",
+    "count": 1
+  }
+}

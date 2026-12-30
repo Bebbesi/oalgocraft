@@ -1,0 +1,11 @@
+{
+  "id": "launcher-channels",
+  "block": "launcher",
+  "priority": 2,
+  "status": "done",
+  "title": "Main and Development channels for developers in the launcher",
+  "description": "Developers choose Main or Development at the top right of the launcher. Main: R2 bucket mod and the latest GitHub release. Development: R2 bucket development and the newest release or pre-release. The access server refuses Development to everyone else.",
+  "depends_on": ["launcher-developer-role"],
+  "touches": [],
+  "notes": "Requested directly by the maintainer. Needs the new oalgo_access.py on the access server and a full set of mods in the development bucket; until then the launcher refuses to switch."
+}

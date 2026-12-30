@@ -214,10 +214,17 @@ class LatexAdvancementsAndAudioTest {
             }
         }
 
-        // Verify visit_all_latex_biomes covers all 6 biomes & slay_latex_predators covers all 6 predators
+        // Verify v2/visit_all_latex_biomes covers all 10 surface biomes, v67/visit_all_12_latex_biomes covers all 12 biomes,
+        // & slay_latex_predators covers all 6 predators
+        Set<String> surfaceBiomes = new HashSet<>(ModIdsV2.BIOME_IDS);
+        surfaceBiomes.remove("bioluminescent_geode_caverns");
+        surfaceBiomes.remove("obsidian_magma_abyss");
         JsonObject biomesAdv = parseNoBom(advDir.resolve("v2/visit_all_latex_biomes.json"));
-        assertEquals(Set.copyOf(ModIdsV2.BIOME_IDS), biomesAdv.getAsJsonObject("criteria").keySet(),
-                "visit_all_latex_biomes must cover all 6 surreal biomes");
+        assertEquals(surfaceBiomes, biomesAdv.getAsJsonObject("criteria").keySet(),
+                "visit_all_latex_biomes must cover all 10 surface biomes");
+        JsonObject biomes12Adv = parseNoBom(advDir.resolve("v67/visit_all_12_latex_biomes.json"));
+        assertEquals(Set.copyOf(ModIdsV2.BIOME_IDS), biomes12Adv.getAsJsonObject("criteria").keySet(),
+                "v67/visit_all_12_latex_biomes must cover all 12 Latex Dimension biomes");
 
         JsonObject predatorsAdv = parseNoBom(advDir.resolve("v2/slay_latex_predators.json"));
         assertEquals(Set.of(
@@ -512,7 +519,7 @@ class LatexAdvancementsAndAudioTest {
         JsonObject enUs = parseNoBom(assetsRoot.resolve("lang/en_us.json"));
         JsonObject itIt = parseNoBom(assetsRoot.resolve("lang/it_it.json"));
 
-        assertEquals(113, soundsJson.size(), "Expected 113 sound events (8 v1 + 105 v2..v6)");
+        assertEquals(139, soundsJson.size(), "Expected 139 sound events (8 v1 + 131 v2..v9)");
 
         Set<String> v2Ids = Set.copyOf(ModIdsV2.SOUND_IDS);
         for (Map.Entry<String, JsonElement> entry : soundsJson.entrySet()) {

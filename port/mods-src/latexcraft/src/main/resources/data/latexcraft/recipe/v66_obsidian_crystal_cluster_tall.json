@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "AMA",
+    "OOO"
+  ],
+  "key": {
+    "A": "minecraft:amethyst_shard",
+    "M": "latexcraft:amethyst_latex_geode_core",
+    "O": "latexcraft:velvet_mossy_obsidian"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_crystal_cluster_tall",
+    "count": 3
+  }
+}

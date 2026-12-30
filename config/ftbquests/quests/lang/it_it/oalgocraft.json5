@@ -2595,7 +2595,7 @@
   "quest.6E9A1DB27CCA375C.quest_desc": [
     "Combina 4 Ossidiana, 4 Gomma Vulcanizzata e 1 Blocco di Acciaio Gommato per forgiare i Telai del Portale Vulcanizzato verso la Dimensione del Lattice.",
     "Costruisci una cornice rettangolare e accendila con Acciarino, Carica di Fuoco, Sfera di Lattice Lavorato o un Secchio di Lattice Nero.",
-    "Attraversa il portale per esplorare 10 biomi curati a mano, caverne luminose e grandi monumenti."
+    "Attraversa il portale per esplorare 12 biomi curati a mano (10 di superficie + 2 caverne profonde), caverne luminose e 140 grandi monumenti."
   ],
   "task.6E606E1C00D96604.title": "Raccogli 12 Ossidiana per i Telai del Portale",
   "quest.3DB997F27A86CD85.title": "Esplora i Mega-Dungeon del Lattice",
@@ -2626,7 +2626,7 @@
   "quest.5FF86B02A2EFDC50.subtitle": "Boss Facoltativi · Altari Ripetibili",
   "quest.5FF86B02A2EFDC50.quest_desc": [
     "Costruisci l'Altare di Evocazione Sovrano dorato per riaffrontare qualsiasi boss sovrano a richiesta nella Dimensione del Lattice (ricarica di 60 secondi e raggio di sicurezza di 64 blocchi).",
-    "Forgia i Catalizzatori Boss dedicati: Idolo del Sovrano Abissale, Uovo della Covata, Chiave dell'Architetto, Calice Cremisi, Sigillo dell'Imperatrice, Nucleo Vulcanico, Conchiglia Abissale e Nucleo Prismatico.",
+    "Forgia tutti e 10 i Catalizzatori Boss dedicati: Idolo del Sovrano Abissale, Uovo della Covata, Chiave dell'Architetto, Calice Cremisi, Sigillo dell'Imperatrice, Nucleo Vulcanico, Conchiglia Abissale, Nucleo Prismatico, Sigillo dell'Eclissi dell'Arconte e Calice Abissale dell'Idra.",
     "Fai clic destro sull'Altare con un catalizzatore per ripetere gli scontri in gruppo e ottenere altri Trofei Epici, Armi e Amuleti Reliquia."
   ],
   "task.4F91B3DD6A6BAE11.title": "Apprendi i Riti dell'Altare di Evocazione e dei Catalizzatori",
@@ -2987,8 +2987,8 @@
   "quest.4DC64F928D5C60EE.subtitle": "Endgame LatexCraft · Età Atomica",
   "quest.4DC64F928D5C60EE.quest_desc": [
     "Forgia l'Armatura Abissale Sovrana ignifuga superiore alla Netherite (Elmo, Corazza, Gambali e Stivali) per ottenere Resistenza I, Velocità I e immunità totale a Melma Nera e Vincolo di Gomma.",
-    "Completa la dotazione con i 5 Strumenti Abissali Sovrani (Piccone, Ascia, Pala, Zappa e Arco di Cristallo Sovrano) e tutte e 6 le Armi dei Boss.",
-    "Abbinali ai 6 Amuleti Reliquia dei Boss (Marea, Chitina, Condensatore Cinetico, Sigillo Radioso, Velo di Velluto e Nucleo di Magma) negli slot Curios o in inventario."
+    "Completa la dotazione con i 5 Strumenti Abissali Sovrani (Piccone, Ascia, Pala, Zappa e Arco di Cristallo Sovrano) e tutte e 10 le Armi dei Boss.",
+    "Abbinali a tutti e 10 gli Amuleti Reliquia dei Boss (Marea, Chitina, Condensatore Cinetico, Sigillo Radioso, Velo di Velluto, Nucleo di Magma, Branchie Adali, Prisma, Eclissi dell'Arconte e Rigenerazione dell'Idra) negli slot Curios o in inventario."
   ],
   "task.5C157EF30BD5FECD.title": "Esamina Armatura, Strumenti, Armi dei Boss e Amuleti Sovrani",
   "quest.536DC3DFC270E970.title": "Sconfiggi i Sovrani Supremi",
@@ -2999,6 +2999,14 @@
     "Usa il Sigillo d'Ossidiana dell'Imperatrice e il Nucleo Vulcanico del Colosso sull'Altare di Evocazione Sovrano per ogni rivincita."
   ],
   "task.0AB10EAF6208726D.title": "Affronta l'Imperatrice d'Ossidiana e il Colosso Titano Vulcanizzato",
+  "quest.7C47427FBA639DA2.title": "Costruisci le Macchine del Lattice",
+  "quest.7C47427FBA639DA2.subtitle": "Tecnologia Facoltativa · Macchine Funzionali e Mekanism",
+  "quest.7C47427FBA639DA2.quest_desc": [
+    "Costruisci tutte e 4 le Macchine Funzionali interattive della dimensione: Faro di Risonanza del Lattice (aura santuario di 24 blocchi), Incudine di Cristallo d'Ametista (riparazione 35 per cento a 0 XP), Pietra Portale d'Ossidiana e Calderone Alchemico di Velluto.",
+    "Integra LatexCraft nelle fabbriche Create e Mekanism con Miscelatori Meccanici riscaldati, Presse, Dispiegatori, Camere di Arricchimento (3x gomma dai massi) e Infusori Metallurgici.",
+    "Raffina Fogli di Lattice, Blocchi di Gomma e Scisto Gommoso Metallico su scala industriale per rifornire ogni spedizione."
+  ],
+  "task.7388BF1659F62FD7.title": "Esamina le 4 Macchine Funzionali della Dimensione del Lattice e l'Automazione",
   "quest.5A0E6BE7C8AC59FC.title": "Completa l'Età Atomica",
   "quest.5A0E6BE7C8AC59FC.subtitle": "Tappa obbligatoria dell'Età",
   "quest.5A0E6BE7C8AC59FC.quest_desc": [
@@ -3332,9 +3340,17 @@
   "quest.7142EB264AB0AA79.quest_desc": [
     "Esplora l'Atlante del Centenario con 100 strutture curate a mano nella Dimensione del Lattice: 10 colossali Mega-Dungeon e 90 meraviglie di superficie, costiere, montane e sotterranee.",
     "Scopri monumenti iconici come il Conservatorio Reale di Velluto, il Cantiere Dirigibili Cromato, l'Anfiteatro d'Ametista, il Villaggio Fungino Sotterraneo, il Relitto Corallino Titano e la Grande Cupola dell'Osservatorio.",
-    "Allestisci la tua Galleria Reale con gli 8 Dipinti della Dimensione del Lattice, la Console Jukebox Cromata, la Lampada Prisma di Cristallo, il Focolare d'Ossidiana e il Letto a Baldacchino di Velluto."
+    "Allestisci la tua Galleria Reale con tutti e 12 i Dipinti della Dimensione del Lattice, la Console Jukebox Cromata, la Lampada Prisma di Cristallo, il Focolare d'Ossidiana e il Letto a Baldacchino di Velluto."
   ],
   "task.41A3FBF51DE466B0.title": "Celebra i 100 Monumenti della Dimensione del Lattice e la Galleria Reale",
+  "quest.590402FD7B027A75.title": "Evoca le Cavalcature Dimensionali",
+  "quest.590402FD7B027A75.subtitle": "Mobilità LatexCraft · Destriero e Manta Cavalcabili",
+  "quest.590402FD7B027A75.quest_desc": [
+    "Forgia il Fischietto Briglia di Velluto per evocare il Destriero di Velluto d'Ossidiana da 44 PS, cavalcatura rapida e resistente al rallentamento dei fluidi di lattice con salti potenziati.",
+    "Crea l'Esca Manta Abissale per cavalcare la Manta Abissale da 40 PS, capace di nuotare nei fluidi d'acqua e lattice e planare con fluidità dalle scogliere dei canyon.",
+    "Collega gli Incisori AE2 in modalità pressa per automatizzare su richiesta Gomma Vulcanizzata, Acciaio Gommato, Cristalli d'Ossidiana al Lattice e Sfere di Lattice Lavorato."
+  ],
+  "task.4C04DAA60393F662.title": "Evoca il Destriero di Velluto d'Ossidiana e la Manta Abissale",
   "quest.2652B47108916206.title": "Completa l'Età Futuristica",
   "quest.2652B47108916206.subtitle": "Tappa obbligatoria dell'Età",
   "quest.2652B47108916206.quest_desc": [
@@ -3697,6 +3713,22 @@
     "Incanala l'energia ottenuta nelle Celle Singolarità, nel Motore di Penrose e nella Corona Quasar."
   ],
   "task.78F823BFBF086922.title": "Osserva una Camera Supernova assemblata",
+  "quest.2B38019A7EFD10FA.title": "Conquista il Pantheon Supremo 10/10",
+  "quest.2B38019A7EFD10FA.subtitle": "Apoteosi LatexCraft · Boss IX–X",
+  "quest.2B38019A7EFD10FA.quest_desc": [
+    "Scala il Mega-Dungeon #12 (Cittadella dell'Eclissi d'Ossidiana) per sconfiggere il Boss 9, l'Arconte dell'Eclissi d'Ossidiana da 500 PS, conquistando l'Aureola dell'Eclissi per la Falce dell'Eclissi e l'Amuleto dell'Arconte.",
+    "Scendi nel Mega-Dungeon #13 (Santuario dell'Abisso di Velluto) per abbattere il Boss 10, la Regina Idra dell'Abisso di Velluto da 540 PS, ottenendo la Corona di Velluto per l'Alabarda dell'Idra e l'Amuleto Rigenerante.",
+    "Esponi tutti i 10 Trofei Boss sui piedistalli 3D, impugna le 10 Armi dei Boss e raduna i 10 Amuleti Reliquia per completare la Grande Apoteosi Sovrana."
+  ],
+  "task.13E75F2FB4F73E04.title": "Sconfiggi i Boss 9 e 10 per Completare il Pantheon Supremo 10/10",
+  "quest.46C1A50637AA7E50.title": "Esplora i 140 Monumenti Eterni",
+  "quest.46C1A50637AA7E50.subtitle": "Atlante Eterno Facoltativo · 140/140 Strutture e 61 Specie",
+  "quest.46C1A50637AA7E50.quest_desc": [
+    "Esplora tutti i 140 monumenti curati a mano della Dimensione del Lattice distribuiti in 35 set di strutture e 12 biomi, coronati da 15 colossali Mega-Strutture tra cui il Palazzo Imperiale di Velluto (#11), la Cittadella dell'Eclissi (#12), il Santuario dell'Abisso (#13), la Basilica Geode Bioluminescente (#14) e il Colosseo Sovrano d'Ossidiana (#15).",
+    "Incontra tutte le 61 Specie Viventi tra 10 biomi di superficie e 2 caverne profonde, comprese le due cavalcature insieme a Granchio Geode, Salamandra Magmatica, Medusa delle Spore e Gargoyle d'Ossidiana.",
+    "Colleziona tutti i 6 Dischi Musicali riproducibili, esponi tutti i 12 Dipinti originali, completa tutti i 100 Progressi LatexCraft e suona un accordo gotico sull'Organo a Canne d'Ossidiana nella tua Galleria Reale."
+  ],
+  "task.5420B483880BF78A.title": "Esplora Tutti i 140 Monumenti, 12 Biomi, 61 Specie, 6 Dischi, 12 Dipinti e 100 Progressi",
   "quest.75468DEAD31CB89B.title": "Completa l'Età Cosmica",
   "quest.75468DEAD31CB89B.subtitle": "Tappa obbligatoria dell'Età",
   "quest.75468DEAD31CB89B.quest_desc": [

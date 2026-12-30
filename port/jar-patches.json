@@ -16914,6 +16914,34 @@
       ]
     },
     {
+      "script": "patch_createpackage_sync_ids_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
+    },
+    {
+      "script": "patch_mekanism_recipe_book_null_type_26_4.py",
+      "jars": [
+        "Mekanism-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/Mekanism-Suite-26.4.jar"
+      ]
+    },
+    {
       "script": "patch_create_addon_render_state_26_4.py",
       "jars": [
         "Create-Suite-26.4.jar"

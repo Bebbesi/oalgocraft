@@ -116,7 +116,7 @@ public class RubberBoundEffect extends MobEffect {
         if (pull.lengthSquared() > 1.0e-6) {
             Vec3 vel = entity.getDeltaMovement();
             entity.setDeltaMovement(vel.x * 0.5 + pull.x(), vel.y * 0.7 + pull.y(), vel.z * 0.5 + pull.z());
-            entity.needsSync = true;
+            entity.syncVelocity = true;
         }
 
         if (EffectMathV2.shouldTickBoundTension(entity.tickCount, amplifier)) {

@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "SGS",
+    "SGS"
+  ],
+  "key": {
+    "S": "latexcraft:gilded_obsidian_slab",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "latexcraft:gilded_obsidian_trapdoor",
+    "count": 2
+  }
+}

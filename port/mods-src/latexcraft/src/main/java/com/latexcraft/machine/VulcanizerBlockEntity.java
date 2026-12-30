@@ -2,14 +2,20 @@ package com.latexcraft.machine;
 
 import com.latexcraft.ModConfig;
 import com.latexcraft.compat.ifcompat.IndustrialForegoingCompat;
+import com.latexcraft.fluid.FluidMath;
 import java.util.Comparator;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import net.minecraft.core.HolderGetter;
 import net.minecraft.core.NonNullList;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.ContainerHelper;
@@ -18,6 +24,7 @@ import net.minecraft.world.WorldlyContainer;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemStackTemplate;
@@ -31,8 +38,11 @@ import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
+import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.energy.EnergyHandler;
 import net.neoforged.neoforge.transfer.energy.SimpleEnergyHandler;
 import net.neoforged.neoforge.transfer.fluid.FluidResource;
@@ -116,6 +126,10 @@ public final class VulcanizerBlockEntity extends BaseContainerBlockEntity implem
             recipeCacheDirty = true;
             slot0ContainerCheckDirty = true;
             setChanged();
+            if (level != null && !level.isClientSide()) {
+                BlockState state = getBlockState();
+                level.sendBlockUpdated(worldPosition, state, state, Block.UPDATE_CLIENTS);
+            }
         }
     };
 
@@ -274,17 +288,45 @@ public final class VulcanizerBlockEntity extends BaseContainerBlockEntity implem
         if (input.isEmpty() || input.getCount() != 1) {
             return false;
         }
-        FluidStack contained = FluidUtil.getFirstStackContained(input);
-        if (contained.isEmpty() || !IndustrialForegoingCompat.isLatexFluid(contained)) {
+        int freeSpace = VulcanizerLogic.TANK_CAPACITY_MB - getFluidAmountMb();
+        if (freeSpace <= 0) {
             return false;
         }
-        int amount = contained.getAmount();
-        if (amount <= 0 || (VulcanizerLogic.TANK_CAPACITY_MB - getFluidAmountMb()) < amount) {
+
+        // 1. Drain via NeoForge 26.4 Capabilities.Fluid.ITEM inside a single Transaction so
+        //    modded portable tanks/drums/cells drain in place without ever being destroyed.
+        ItemAccess slotAccess = ItemAccess.forHandlerIndex(
+                getItemHandler(null), VulcanizerLogic.SLOT_LATEX_INPUT);
+        ResourceHandler<FluidResource> itemFluids = slotAccess.getCapability(Capabilities.Fluid.ITEM);
+        if (itemFluids != null) {
+            try (Transaction tx = Transaction.openRoot()) {
+                int moved = ResourceHandlerUtil.move(
+                        itemFluids,
+                        fluidTank,
+                        IndustrialForegoingCompat::isLatexFluid,
+                        freeSpace,
+                        tx
+                );
+                if (moved > 0) {
+                    tx.commit();
+                    recipeCacheDirty = true;
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // 2. Fallback strictly restricted to BucketItem (never converts portable tanks to buckets!)
+        if (!(input.getItem() instanceof BucketItem bucketItem)) {
+            return false;
+        }
+        Fluid content = bucketItem.getContent();
+        if (!IndustrialForegoingCompat.isLatexFluid(content) || freeSpace < FluidMath.BUCKET_VOLUME_MB) {
             return false;
         }
         try (Transaction tx = Transaction.openRoot()) {
-            int inserted = fluidTank.insert(0, FluidResource.of(contained), amount, tx);
-            if (inserted == amount) {
+            int inserted = fluidTank.insert(0, FluidResource.of(content), FluidMath.BUCKET_VOLUME_MB, tx);
+            if (inserted == FluidMath.BUCKET_VOLUME_MB) {
                 tx.commit();
                 ItemStackTemplate remainder = input.getCraftingRemainder();
                 items.set(
@@ -706,6 +748,16 @@ public final class VulcanizerBlockEntity extends BaseContainerBlockEntity implem
         return index == VulcanizerLogic.SLOT_OUTPUT
                 || (index == VulcanizerLogic.SLOT_FUEL && stack.is(Items.BUCKET))
                 || (index == VulcanizerLogic.SLOT_LATEX_INPUT && (stack.is(Items.BUCKET) || stack.is(Items.GLASS_BOTTLE)));
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderGetter.Provider registries) {
+        return saveWithoutMetadata(registries);
+    }
+
+    @Override
+    public @Nullable Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
     }
 
     @Override

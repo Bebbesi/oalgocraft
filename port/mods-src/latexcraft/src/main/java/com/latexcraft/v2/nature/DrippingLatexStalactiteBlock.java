@@ -84,7 +84,7 @@ public class DrippingLatexStalactiteBlock extends Block implements SimpleWaterlo
         BlockPos pos = context.getClickedPos();
         Direction clicked = context.getClickedFace();
 
-        boolean waterlogged = level.getFluidState(pos).getType() == Fluids.WATER;
+        boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
         boolean preferHanging = clicked == Direction.DOWN
                 || (clicked != Direction.UP && context.getClickLocation().y - pos.getY() > 0.5);
         BlockState primary = this.defaultBlockState().setValue(HANGING, preferHanging).setValue(WATERLOGGED, waterlogged);

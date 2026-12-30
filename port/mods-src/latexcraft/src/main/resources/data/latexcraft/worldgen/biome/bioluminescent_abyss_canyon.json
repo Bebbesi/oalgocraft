@@ -83,6 +83,34 @@
           "latexcraft:obsidian_cave_centipede": {
             "energy_budget": 0.5,
             "charge": 0.35
+          },
+          "latexcraft:abyssal_ribbon_leviathan": {
+            "energy_budget": 0.55,
+            "charge": 0.35
+          },
+          "latexcraft:bioluminescent_cave_axolotl": {
+            "energy_budget": 0.5,
+            "charge": 0.25
+          },
+          "latexcraft:cavern_obsidian_beetle_titan": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:crimson_tendril_weaver": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:pearlescent_jelly_leviathan": {
+            "energy_budget": 0.6,
+            "charge": 0.3
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:abyssal_manta_mount": {
+            "energy_budget": 0.45,
+            "charge": 0.3
           }
         },
         "spawns_by_category": {
@@ -214,6 +242,29 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "latexcraft:cavern_obsidian_beetle_titan",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crimson_tendril_weaver",
+              "weight": 12,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 16,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "water_creature": [
@@ -270,6 +321,33 @@
                 "min_inclusive": 1,
                 "max_inclusive": 3
               }
+            },
+            {
+              "type": "latexcraft:abyssal_ribbon_leviathan",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:pearlescent_jelly_leviathan",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:abyssal_manta_mount",
+              "weight": 12,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "water_ambient": [
@@ -297,6 +375,17 @@
               "type": "latexcraft:cavern_crystal_wisp",
               "weight": 16,
               "count": 1
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
             }
           ]
         }
@@ -355,7 +444,6 @@
       "latexcraft:cracked_goo_vent_field"
     ],
     [
-      "latexcraft:cave_basalt_rib_pillars",
       "latexcraft:cave_dripping_stalactites",
       "latexcraft:cave_stalagmite_spires",
       "latexcraft:cave_crystal_ceiling_clusters",
@@ -378,7 +466,6 @@
       "latexcraft:crimson_spore_cap_patch",
       "latexcraft:black_latex_mushroom_patch",
       "latexcraft:hanging_goo_tendril_patch",
-      "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v61_aquatic_coral_anemone_bed",
@@ -388,7 +475,11 @@
       "latexcraft:v62_crystal_geode_buds",
       "latexcraft:v64_bioluminescent_mushroom_grove",
       "latexcraft:v64_weeping_rose_vine_curtain",
-      "latexcraft:v64_underwater_tube_worm_reef"
+      "latexcraft:v64_underwater_tube_worm_reef",
+      "latexcraft:v65_cavern_liquid_goo_waterfall",
+      "latexcraft:v65_abyssal_hydrothermal_chimney_reef",
+      "latexcraft:v66_cavern_glowing_spore_canopy",
+      "latexcraft:v66_abyssal_sea_fan_garden"
     ],
     []
   ],

@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "###",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:cracked_amethyst_basalt"
+  },
+  "result": {
+    "id": "latexcraft:amethyst_crystal_wall",
+    "count": 6
+  }
+}

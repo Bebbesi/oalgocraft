@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:sovereign_abyssal_chestplate"
+    "latexcraft:sovereign_abyssal_chestplate",
+    "latexcraft:rubber_steel_chestplate",
+    "latexcraft:latex_catsuit_chest",
+    "latexcraft:latex_harness"
   ]
 }

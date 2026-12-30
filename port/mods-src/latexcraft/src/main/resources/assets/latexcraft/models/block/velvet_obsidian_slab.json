@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "latexcraft:block/velvet_obsidian_masonry",
+    "top": "latexcraft:block/velvet_obsidian_masonry",
+    "side": "latexcraft:block/velvet_obsidian_masonry"
+  }
+}

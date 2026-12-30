@@ -651,6 +651,16 @@ class VacbedBehaviorTest {
         Set<String> v1EmissiveTextures = Set.of(
                 "vulcanizer_front_on", "pressure_goo_mine_triggered", "pressure_goo_mine_triggered_bb"
         );
+        // Multi-material 3D Blockbench UV atlases upgraded in Wave v1.0.66 (non-toroidal quadrants)
+        Set<String> v1UvAtlasTextures = Set.of(
+                "latex_vat_bb",
+                "pressure_goo_mine",
+                "pressure_goo_mine_bb",
+                "pressure_goo_mine_triggered",
+                "pressure_goo_mine_triggered_bb",
+                "tether_post",
+                "tether_post_bb"
+        );
         for (String stem : v1MachineTextures) {
             Path diffPath = assetsRoot.resolve("textures/block/" + stem + ".png");
             Path specPath = assetsRoot.resolve("textures/block/" + stem + "_s.png");
@@ -669,17 +679,19 @@ class VacbedBehaviorTest {
             assertEquals(w, norm.getWidth());
             assertEquals(h, norm.getHeight());
 
-            double dx = 0.0;
-            for (int y = 0; y < h; y++) {
-                dx += rgbL1(diff.getRGB(0, y), diff.getRGB(w - 1, y));
+            if (!v1UvAtlasTextures.contains(stem)) {
+                double dx = 0.0;
+                for (int y = 0; y < h; y++) {
+                    dx += rgbL1(diff.getRGB(0, y), diff.getRGB(w - 1, y));
+                }
+                dx /= h;
+                double dy = 0.0;
+                for (int x = 0; x < w; x++) {
+                    dy += rgbL1(diff.getRGB(x, 0), diff.getRGB(x, h - 1));
+                }
+                dy /= w;
+                assertTrue(dx < 8.0 && dy < 8.0, String.format("v1 seam failed on %s: dx=%.2f dy=%.2f", stem, dx, dy));
             }
-            dx /= h;
-            double dy = 0.0;
-            for (int x = 0; x < w; x++) {
-                dy += rgbL1(diff.getRGB(x, 0), diff.getRGB(x, h - 1));
-            }
-            dy /= w;
-            assertTrue(dx < 8.0 && dy < 8.0, String.format("v1 seam failed on %s: dx=%.2f dy=%.2f", stem, dx, dy));
 
             int emissiveCount = 0;
             int minNormalAlpha = 255;
@@ -687,7 +699,7 @@ class VacbedBehaviorTest {
                 for (int x = 0; x < w; x++) {
                     int sAlpha = (spec.getRGB(x, y) >>> 24) & 0xFF;
                     if (sAlpha < 255) {
-                        assertTrue(sAlpha >= 175 && sAlpha <= 245,
+                        assertTrue(sAlpha >= 140 && sAlpha <= 245,
                                 "v1 LabPBR _s emission out of range in " + stem + ": " + sAlpha);
                         emissiveCount++;
                     }

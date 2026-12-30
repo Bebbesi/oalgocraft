@@ -1,0 +1,34 @@
+{
+  "parent": "latexcraft:v5/bind_resonance_obelisk",
+  "display": {
+    "icon": {
+      "id": "latexcraft:obsidian_portal_waystone"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.place_portal_waystone.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.place_portal_waystone.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "placed_portal_waystone": {
+      "trigger": "minecraft:placed_block",
+      "conditions": {
+        "location": {
+          "type": "minecraft:match_block",
+          "blocks": "latexcraft:obsidian_portal_waystone"
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "placed_portal_waystone"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

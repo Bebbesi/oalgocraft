@@ -2063,13 +2063,13 @@
       "subtitle_it": "Endgame LatexCraft · Età Atomica",
       "description": [
         "Craft the fireproof Netherite-plus Sovereign Abyssal Armor set (Helmet, Chestplate, Leggings, and Boots) for permanent Resistance I, Speed I, and total immunity to Black Goo and Rubber Bound.",
-        "Complete your loadout with the 5-piece Sovereign Abyssal Toolset (Pickaxe, Axe, Shovel, Hoe, and Sovereign Crystal Bow) plus all 6 Signature Boss Weapons.",
-        "Pair them with all 6 passive Boss Relic Charms (Tide Amulet, Chitin Sigil, Kinetic Capacitor, Radiant Signet, Velvet Veil Charm, and Magma Core Charm) in your Curios or inventory."
+        "Complete your loadout with the 5-piece Sovereign Abyssal Toolset (Pickaxe, Axe, Shovel, Hoe, and Sovereign Crystal Bow) plus all 10 Signature Boss Weapons.",
+        "Pair them with all 10 passive Boss Relic Charms (Tide Amulet, Chitin Sigil, Kinetic Capacitor, Radiant Signet, Velvet Veil, Magma Core, Hadal Gill, Prism Focus, Archon Eclipse, and Hydra Regeneration) in your Curios or inventory."
       ],
       "description_it": [
         "Forgia l'Armatura Abissale Sovrana ignifuga superiore alla Netherite (Elmo, Corazza, Gambali e Stivali) per ottenere Resistenza I, Velocità I e immunità totale a Melma Nera e Vincolo di Gomma.",
-        "Completa la dotazione con i 5 Strumenti Abissali Sovrani (Piccone, Ascia, Pala, Zappa e Arco di Cristallo Sovrano) e tutte e 6 le Armi dei Boss.",
-        "Abbinali ai 6 Amuleti Reliquia dei Boss (Marea, Chitina, Condensatore Cinetico, Sigillo Radioso, Velo di Velluto e Nucleo di Magma) negli slot Curios o in inventario."
+        "Completa la dotazione con i 5 Strumenti Abissali Sovrani (Piccone, Ascia, Pala, Zappa e Arco di Cristallo Sovrano) e tutte e 10 le Armi dei Boss.",
+        "Abbinali a tutti e 10 gli Amuleti Reliquia dei Boss (Marea, Chitina, Condensatore Cinetico, Sigillo Radioso, Velo di Velluto, Nucleo di Magma, Branchie Adali, Prisma, Eclissi dell'Arconte e Rigenerazione dell'Idra) negli slot Curios o in inventario."
       ],
       "category": "Weapons and Armor",
       "mandatory": true,
@@ -2147,6 +2147,53 @@
         }
       ],
       "shape": "gear"
+    },
+    {
+      "key": "a10_latex_functional_machines",
+      "title": "Build Latex Dimension Machines",
+      "title_it": "Costruisci le Macchine del Lattice",
+      "subtitle": "Optional Tech · Functional Sanctum and Mekanism Compat",
+      "subtitle_it": "Tecnologia Facoltativa · Macchine Funzionali e Mekanism",
+      "description": [
+        "Construct all 4 interactive Functional Dimension Machines: the Latex Resonance Beacon (24-block sanctuary aura), Amethyst Crystal Anvil (35 percent 0-XP gear repair), Obsidian Portal Waystone (return-shard anchor), and Velvet Alchemy Cauldron (5-formula elixir brewer).",
+        "Integrate LatexCraft directly into your Create and Mekanism factories using heated Mechanical Mixers, Mechanical Presses, Deployers, Enrichment Chambers (3x rubber from boulders), and Metallurgic Infusers.",
+        "Refine Latex Sheets, Rubber Blocks, and Metallic Rubber Shale at industrial scale without losing a drop of progress."
+      ],
+      "description_it": [
+        "Costruisci tutte e 4 le Macchine Funzionali interattive della dimensione: Faro di Risonanza del Lattice (aura santuario di 24 blocchi), Incudine di Cristallo d'Ametista (riparazione 35 per cento a 0 XP), Pietra Portale d'Ossidiana e Calderone Alchemico di Velluto.",
+        "Integra LatexCraft nelle fabbriche Create e Mekanism con Miscelatori Meccanici riscaldati, Presse, Dispiegatori, Camere di Arricchimento (3x gomma dai massi) e Infusori Metallurgici.",
+        "Raffina Fogli di Lattice, Blocchi di Gomma e Scisto Gommoso Metallico su scala industriale per rifornire ogni spedizione."
+      ],
+      "category": "Technology",
+      "mandatory": false,
+      "depends_on": [
+        "a10_latex_sovereign_arsenal"
+      ],
+      "icon": "minecraft:anvil",
+      "tasks": [
+        {
+          "type": "checkmark",
+          "title": "Review the 4 Functional Latex Dimension Machines and Tech Automation",
+          "title_it": "Esamina le 4 Macchine Funzionali della Dimensione del Lattice e l'Automazione"
+        }
+      ],
+      "rewards": [
+        {
+          "type": "item",
+          "item": "minecraft:amethyst_shard",
+          "count": 8
+        },
+        {
+          "type": "item",
+          "item": "minecraft:obsidian",
+          "count": 8
+        },
+        {
+          "type": "xp",
+          "amount": 240
+        }
+      ],
+      "shape": "diamond"
     },
     {
       "key": "a10_complete",

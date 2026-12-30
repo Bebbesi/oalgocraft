@@ -19,6 +19,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
 import net.minecraft.server.packs.resources.Resource;
 import net.minecraft.server.packs.resources.ResourceMetadata;
+import net.minecraft.server.packs.resources.ResourceProvider;
 import net.minecraft.util.Mth;
 import net.neoforged.neoforge.client.textures.SpriteContentsConstructor;
 import org.slf4j.Logger;
@@ -37,6 +38,10 @@ import org.slf4j.Logger;
  * <ul>
  *   <li>Replaces {@code particles.png} sprites with 1x1 transparent stubs (0 PNG decodes, ~16 MiB
  *       to 16 KiB VRAM, zero missing-sprite warnings).</li>
+ *   <li>Skips paired LabPBR normal ({@code _n}) and specular ({@code _s}) maps on
+ *       {@code blocks.png} and {@code items.png} when their sibling diffuse texture exists (0 PNG
+ *       decodes, 0 dead atlas tiles) — matching Iris's {@code MixinDirectoryLister} when Potato
+ *       Mode strips Iris.</li>
  *   <li>Crops animated sprite strips to frame 0 and drops {@code AnimationMetadataSection} so
  *       {@code TextureAtlas} creates zero animation frame {@code VkImage}s and zero sprite UBOs.</li>
  *   <li>Downscales oversized HD sprites (&gt; {@code maxSpriteSize}, default 32px) on
@@ -47,6 +52,7 @@ import org.slf4j.Logger;
 public final class PotatoSpriteOptimizer {
     public static final String PROP_STATIC_SPRITES = "oalgocraft.potato.staticSprites";
     public static final String PROP_EMPTY_PARTICLES = "oalgocraft.potato.emptyParticles";
+    public static final String PROP_SKIP_PBR_SPRITES = "oalgocraft.potato.skipPbrSprites";
     public static final String PROP_MAX_SPRITE_SIZE = "oalgocraft.potato.maxSpriteSize";
     public static final int DEFAULT_MAX_SPRITE_SIZE = 32;
 
@@ -72,6 +78,57 @@ public final class PotatoSpriteOptimizer {
 
     public static boolean shouldCapAtlasSprites(Identifier atlasLocation) {
         return BLOCKS_ATLAS.equals(atlasLocation) || ITEMS_ATLAS.equals(atlasLocation);
+    }
+
+    public static boolean shouldSkipPbrSprites(Identifier atlasLocation) {
+        return PotatoMode.isEnabled()
+                && shouldCapAtlasSprites(atlasLocation)
+                && parseBooleanProperty(PROP_SKIP_PBR_SPRITES, true);
+    }
+
+    /**
+     * Strips a trailing LabPBR normal ({@code _n}) or specular ({@code _s}) suffix from a sprite
+     * path (without file extension), returning {@code null} for non-PBR paths or bare suffix names
+     * such as {@code block/_n}.
+     */
+    public static String stripLabPbrSuffix(String spritePath) {
+        if (spritePath == null || spritePath.length() <= 2) {
+            return null;
+        }
+        if (spritePath.endsWith("_n") || spritePath.endsWith("_s")) {
+            int baseEnd = spritePath.length() - 2;
+            if (spritePath.charAt(baseEnd - 1) == '/') {
+                return null;
+            }
+            return spritePath.substring(0, baseEnd);
+        }
+        return null;
+    }
+
+    /**
+     * Matches Iris's {@code MixinDirectoryLister} LabPBR exclusion predicate: returns {@code true}
+     * when {@code spriteId} ends with {@code _n} or {@code _s} and both its own texture file and
+     * its sibling base diffuse texture ({@code textures/<base>.png}) exist in {@code resources}.
+     *
+     * <p>Because Extreme Potato Mode strips Iris, vanilla {@code DirectoryLister} would otherwise
+     * decode and stitch hundreds of unreferenced LabPBR maps (700+ in LatexCraft, 48 in TaCZ) into
+     * {@code blocks.png} and {@code items.png}. Requiring the sibling base file preserves orphan
+     * non-PBR sprites (e.g. {@code haunted_glass_n.png}) that have no base texture.
+     */
+    public static boolean isPairedLabPbrSprite(Identifier spriteId, ResourceProvider resources) {
+        if (spriteId == null || resources == null) {
+            return false;
+        }
+        String basePath = stripLabPbrSuffix(spriteId.getPath());
+        if (basePath == null) {
+            return false;
+        }
+        Identifier baseFile = spriteId.withPath("textures/" + basePath + ".png");
+        if (resources.getResource(baseFile).isEmpty()) {
+            return false;
+        }
+        Identifier selfFile = spriteId.withPath("textures/" + spriteId.getPath() + ".png");
+        return resources.getResource(selfFile).isPresent();
     }
 
     public static int configuredMaxSpriteSize() {
@@ -133,20 +190,31 @@ public final class PotatoSpriteOptimizer {
             Identifier atlasLocation,
             Set<MetadataSectionType<?>> additionalMetadata,
             SpriteResourceLoader delegate) {
+        return wrapLoader(atlasLocation, additionalMetadata, delegate, null);
+    }
+
+    public static SpriteResourceLoader wrapLoader(
+            Identifier atlasLocation,
+            Set<MetadataSectionType<?>> additionalMetadata,
+            SpriteResourceLoader delegate,
+            ResourceProvider resourceProvider) {
         if (!PotatoMode.isEnabled() || atlasLocation == null) {
             return delegate;
         }
         final boolean stubParticles = shouldStubParticles(atlasLocation);
+        final boolean skipPbrSprites = resourceProvider != null && shouldSkipPbrSprites(atlasLocation);
         final boolean freezeAnimations = shouldFreezeAnimations();
         final int maxSpriteSize = shouldCapAtlasSprites(atlasLocation) ? configuredMaxSpriteSize() : 0;
-        if (!stubParticles && !freezeAnimations && maxSpriteSize <= 0) {
+        if (!stubParticles && !skipPbrSprites && !freezeAnimations && maxSpriteSize <= 0) {
             return delegate;
         }
         final Stats stats = new Stats();
         return new TrackedLoader(
                 atlasLocation,
                 additionalMetadata,
+                resourceProvider,
                 stubParticles,
+                skipPbrSprites,
                 freezeAnimations,
                 maxSpriteSize,
                 stats);
@@ -160,6 +228,7 @@ public final class PotatoSpriteOptimizer {
 
     static final class Stats {
         final AtomicInteger stubbedParticles = new AtomicInteger();
+        final AtomicInteger skippedPbrSprites = new AtomicInteger();
         final AtomicInteger frozenAnimations = new AtomicInteger();
         final AtomicInteger downscaledSprites = new AtomicInteger();
         final AtomicLong savedSourcePixels = new AtomicLong();
@@ -168,7 +237,9 @@ public final class PotatoSpriteOptimizer {
     private static final class TrackedLoader implements SpriteResourceLoader {
         private final Identifier atlasLocation;
         private final Set<MetadataSectionType<?>> additionalMetadataTypes;
+        private final ResourceProvider resourceProvider;
         private final boolean stubParticles;
+        private final boolean skipPbrSprites;
         private final boolean freezeAnimations;
         private final int maxSpriteSize;
         private final Stats stats;
@@ -176,13 +247,17 @@ public final class PotatoSpriteOptimizer {
         private TrackedLoader(
                 Identifier atlasLocation,
                 Set<MetadataSectionType<?>> additionalMetadataTypes,
+                ResourceProvider resourceProvider,
                 boolean stubParticles,
+                boolean skipPbrSprites,
                 boolean freezeAnimations,
                 int maxSpriteSize,
                 Stats stats) {
             this.atlasLocation = atlasLocation;
             this.additionalMetadataTypes = additionalMetadataTypes;
+            this.resourceProvider = resourceProvider;
             this.stubParticles = stubParticles;
+            this.skipPbrSprites = skipPbrSprites;
             this.freezeAnimations = freezeAnimations;
             this.maxSpriteSize = maxSpriteSize;
             this.stats = stats;
@@ -203,6 +278,10 @@ public final class PotatoSpriteOptimizer {
                         Optional.empty(),
                         List.of(),
                         Optional.empty());
+            }
+            if (this.skipPbrSprites && isPairedLabPbrSprite(spriteId, this.resourceProvider)) {
+                this.stats.skippedPbrSprites.incrementAndGet();
+                return null;
             }
 
             Optional<AnimationMetadataSection> animationMeta;
@@ -301,13 +380,15 @@ public final class PotatoSpriteOptimizer {
 
         void logSummary() {
             int stubbed = this.stats.stubbedParticles.get();
+            int skippedPbr = this.stats.skippedPbrSprites.get();
             int frozen = this.stats.frozenAnimations.get();
             int downscaled = this.stats.downscaledSprites.get();
-            if (stubbed > 0 || frozen > 0 || downscaled > 0) {
+            if (stubbed > 0 || skippedPbr > 0 || frozen > 0 || downscaled > 0) {
                 double savedMiB = (this.stats.savedSourcePixels.get() * 4.0) / (1024.0 * 1024.0);
                 LOGGER.info(
-                        "[oalgocraft-client] Potato Mode atlas {}: frozenAnim={}, downscaled={}, stubbedParticles={}, savedSourcePixelsMiB={}",
+                        "[oalgocraft-client] Potato Mode atlas {}: skippedPbr={}, frozenAnim={}, downscaled={}, stubbedParticles={}, savedSourcePixelsMiB={}",
                         this.atlasLocation,
+                        skippedPbr,
                         frozen,
                         downscaled,
                         stubbed,

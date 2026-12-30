@@ -1,0 +1,11 @@
+{
+  "id": "port-26-straddler-crash",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Stop the endless loop of the Straddler",
+  "description": "patch_swarm_v24_dead_overrides_26_4.py connected the Straddler's old checkFallDamage to the one of MC 26.4. The old method calls applyEffectsFromBlocks, which calls checkFallDamage itself in MC 26.4, so every Straddler that ticked ended in a StackOverflowError. The script now removes that call, as Minecraft did for the Strider, and repairs jars that were patched before. No other class in its list has the call.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched AlexsMobs-Suite-26.4.jar still has to be published."
+}
