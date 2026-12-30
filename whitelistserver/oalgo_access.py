@@ -302,6 +302,7 @@ class RateLimiter:
 
 R2_DEFAULT_ENDPOINT = "https://ca119b3c51971ca35f9be6f26926a535.r2.cloudflarestorage.com"
 R2_DEFAULT_BUCKET = "mod"
+R2_DEVELOPMENT_BUCKET = "development"   # the launcher's Development channel: developers only, same endpoint and keys
 R2_ENDPOINT_RE = re.compile(r"^https://[0-9a-f]{32}(\.eu|\.fedramp)?\.r2\.cloudflarestorage\.com$")
 R2_BUCKET_RE = re.compile(r"^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$")
 R2_KEY_RE = re.compile(r"^[A-Za-z0-9]{16,128}$")
@@ -589,12 +590,13 @@ class R2Config:
         with self.lock:
             _write_private(self.path, lambda f: json.dump(cfg, f))
 
-    def client(self):
+    def client(self, bucket=None):
+        """The bucket the panel manages, or another one with the same endpoint and keys. None when not set up."""
         cfg = self.load()
         if not (cfg["access_key"] and cfg["secret_key"]):
             return None
         endpoint = cfg["endpoint"].strip().rstrip("/")
-        bucket = cfg["bucket"].strip()
+        bucket = bucket or cfg["bucket"].strip()
         if not R2_ENDPOINT_RE.match(endpoint) or not R2_BUCKET_RE.match(bucket):
             sys.stderr.write("invalid R2 endpoint or bucket ignored\n")
             return None
@@ -1159,15 +1161,24 @@ class Handler(BaseHTTPRequestHandler):
 
     def api_mods(self):
         """The mod jars in the R2 bucket, each with a download link that works for 15 minutes. Whitelisted players only:
-        the R2 keys stay on this server, so the launcher never holds anything that could list or fetch the bucket."""
+        the R2 keys stay on this server, so the launcher never holds anything that could list or fetch the bucket.
+        ?channel=development lists the development bucket instead, for players who are also developers."""
+        query = parse_qs(self.path.split("?", 1)[1], max_num_fields=20) if "?" in self.path else {}
+        channel = query.get("channel", ["main"])[0]
+        if channel not in ("main", "development"):
+            return self.json(400, {"error": "Unknown channel."})
+        development = channel == "development"
         with self.store.lock:
             key = self.store.session_user(self.bearer())
             allowed = key is not None and self.store.is_whitelisted(key)
+            developer = key is not None and self.store.is_developer(key)
         if key is None:
             return self.json(401, {"error": "Your login has expired. Log in again."})
         if not allowed:
             return self.json(403, {"error": "You don't have access to this modpack."})
-        client = self.r2config.client()
+        if development and not developer:
+            return self.json(403, {"error": "Only developers can use the Development channel."})
+        client = self.r2config.client(R2_DEVELOPMENT_BUCKET) if development else self.r2config.client()
         if client is None:
             return self.json(503, {"error": "The mod storage is not set up on the server yet."})
         try:
@@ -1184,6 +1195,9 @@ class Handler(BaseHTTPRequestHandler):
                     or any(ord(ch) < 32 or ch in '<>:"|?*' for ch in name)):
                 continue
             filtered.append((name, size, etag))
+        if development and not filtered:
+            # An empty list would make the launcher remove every mod it installed.
+            return self.json(503, {"error": "The development bucket has no mods in it yet."})
         listing_hash = hashlib.sha256(
             "".join(f"{n}|{s}|{e}\n" for n, s, e in sorted(filtered, key=lambda x: (x[0].lower(), x[0]))).encode("utf-8")
         ).hexdigest()[:32]
@@ -1194,7 +1208,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(200, b"", "application/json; charset=utf-8", {"ETag": listing_etag})
         files = [{"name": name, "size": size, "etag": etag, "url": client.presign_get(name)}
                  for name, size, etag in filtered]
-        self.json(200, {"files": files}, {"ETag": listing_etag})
+        self.json(200, {"channel": channel, "files": files}, {"ETag": listing_etag})
 
     @staticmethod
     def _etag_matches(if_none_match, current_etag):

@@ -8,6 +8,13 @@ public sealed class LauncherSettingsTests
     private const long GiB = 1024L * 1024 * 1024;
 
     [Theory]
+    [InlineData(true, PackChannel.Development, PackChannel.Development)]
+    [InlineData(true, PackChannel.Main, PackChannel.Main)]
+    [InlineData(false, PackChannel.Development, PackChannel.Main)] // the role was removed, or another account logged in
+    public void EffectiveChannel_IsMainForEveryoneButDevelopers(bool developer, PackChannel picked, PackChannel expected) =>
+        Assert.Equal(expected, LauncherSettings.EffectiveChannel(developer, picked));
+
+    [Theory]
     [InlineData(6, 4)]
     [InlineData(8, 4)]
     [InlineData(12, 6)]

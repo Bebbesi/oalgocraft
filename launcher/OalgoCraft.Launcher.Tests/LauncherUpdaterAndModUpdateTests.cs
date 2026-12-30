@@ -269,6 +269,72 @@ public sealed class LauncherUpdaterAndModUpdateTests : IDisposable
         Assert.Contains(refreshed.AllRemoteListing!, m => m.Name == "iris-neoforge-1.12.5.jar");
     }
 
+    [Fact]
+    public async Task ModUpdateService_ResetForChannelChange_ForgetsTheListingAndDropsARunningCheck()
+    {
+        var paths = new LauncherPaths(_tempRoot, developerCopy: false);
+        Directory.CreateDirectory(Path.Combine(paths.GameDirectory, "mods"));
+        ModUpdateService? service = null;
+        var switchDuringCheck = false;
+        var client = new CallbackListingClient(() =>
+        {
+            if (switchDuringCheck)
+                service!.ResetForChannelChange();
+            return new ModListingFetchResult(
+                [new RemoteMod("Main.jar", 2, "e", new Uri("https://example.r2.cloudflarestorage.com/mod/Main.jar"))],
+                "\"e1\"", NotModified: false);
+        });
+        service = new ModUpdateService(paths, client, new ModUpdateStateStore(null));
+        using (service)
+        {
+            Assert.NotNull(await service.CheckForUpdatesAsync(forceFetch: true, CancellationToken.None));
+            service.ResetForChannelChange();
+            Assert.Null(service.LatestDiff);
+
+            switchDuringCheck = true;
+            Assert.Null(await service.CheckForUpdatesAsync(forceFetch: true, CancellationToken.None));
+            Assert.Null(service.LatestDiff);
+        }
+    }
+
+    [Theory]
+    [InlineData("2026-12-20T00:00:00Z", "2026-12-21T00:00:00Z", "v2-beta")] // a newer pre-release wins
+    [InlineData("2026-12-22T00:00:00Z", "2026-12-21T00:00:00Z", "v2")]      // a newer stable release wins
+    public async Task GitHubReleaseClient_WithPrereleases_TakesTheNewestReleaseWithAModpack(
+        string stableDate, string prereleaseDate, string expected)
+    {
+        static string Release(string tag, string published, bool prerelease, string asset, bool draft = false) => $$"""
+            {"tag_name":"{{tag}}","published_at":"{{published}}","draft":{{(draft ? "true" : "false")}},
+             "prerelease":{{(prerelease ? "true" : "false")}},
+             "assets":[{"id":1,"name":"{{asset}}","size":10,"digest":"sha256:aa",
+                        "browser_download_url":"https://github.com/Bebbesi/oalgocraft/releases/download/{{tag}}/{{asset}}"}]}
+            """;
+        var list = "[" + string.Join(",",
+            Release("draft", "2026-12-30T00:00:00Z", false, "modpack.zip", draft: true),
+            Release("no-pack", "2026-12-29T00:00:00Z", true, "OalgoCraft-Setup.exe"),
+            Release("v2", stableDate, false, "modpack.zip"),
+            Release("v2-beta", prereleaseDate, true, "modpack.zip"),
+            Release("v1", "2026-12-01T00:00:00Z", false, "modpack.zip")) + "]";
+        var asked = new List<string>();
+        using var handler = new StubHandler(request =>
+        {
+            asked.Add(request.RequestUri!.AbsolutePath);
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent(request.RequestUri.AbsolutePath.EndsWith("/latest", StringComparison.Ordinal)
+                    ? Release("v2", stableDate, false, "modpack.zip") : list, Encoding.UTF8, "application/json")
+            };
+        });
+
+        using var newest = new GitHubReleaseClient(handler, includePrereleases: true);
+        Assert.Equal(expected, (await newest.GetLatestReleaseAsync(false, CancellationToken.None)).Release!.TagName);
+        using var stable = new GitHubReleaseClient(handler);
+        Assert.Equal("v2", (await stable.GetLatestReleaseAsync(false, CancellationToken.None)).Release!.TagName);
+        Assert.EndsWith("/releases", asked[0]);
+        Assert.EndsWith("/releases/latest", asked[1]);
+        Assert.NotEqual(GitHubReleaseClient.DefaultCachePath, GitHubReleaseClient.DevelopmentCachePath);
+    }
+
     private sealed class StubHandler(Func<HttpRequestMessage, HttpResponseMessage> respond) : HttpMessageHandler
     {
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct) =>

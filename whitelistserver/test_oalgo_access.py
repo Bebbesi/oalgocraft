@@ -893,6 +893,44 @@ class HttpServerTests(unittest.TestCase):
         self.assertEqual(st, 200)
         self.assertIs(reply["developer"], False)
 
+    def test_api_mods_development_channel_is_for_whitelisted_developers(self):
+        dev_r2 = FakeR2([("dev.jar", 5, "2026-12-30T01:02:03Z", "etag-dev")])
+        buckets = {None: self.fake_r2, "development": dev_r2}
+        oa.Handler.r2config.client.side_effect = lambda bucket=None: buckets[bucket]
+        tokens = {}
+        for name, listed, developer in (("Dev_1", True, True), ("Player_1", True, False), ("Dev_2", False, True)):
+            _, reply = self._api("POST", "/api/register", obj={"username": name, "password": "Password123"})
+            tokens[name] = reply["token"]
+            if listed:
+                self.store.data["whitelist"][name.lower()] = {"name": name, "added": oa.now()}
+            if developer:
+                self.store.data["users"][name.lower()]["developer"] = True
+        development = "/api/mods?channel=development"
+
+        st, reply = self._api("GET", development, tokens["Dev_1"])
+        self.assertEqual((st, reply["channel"], [f["name"] for f in reply["files"]]), (200, "development", ["dev.jar"]))
+        for path in ("/api/mods", "/api/mods?channel=main"):
+            for name in ("Dev_1", "Player_1"):
+                st, reply = self._api("GET", path, tokens[name])
+                self.assertEqual((st, reply["channel"], [f["name"] for f in reply["files"]]), (200, "main", ["good.jar"]))
+
+        self.assertEqual(self._api("GET", development, tokens["Player_1"])[0], 403)
+        self.assertEqual(self._api("GET", development, tokens["Dev_2"])[0], 403)
+        self.assertEqual(self._api("GET", development)[0], 401)
+        self.assertEqual(self._api("GET", "/api/mods?channel=mod", tokens["Dev_1"])[0], 400)
+
+        # An empty development bucket must not look like "remove every mod".
+        dev_r2.items = []
+        oa.Handler.invalidate_mods_cache()
+        self.assertEqual(self._api("GET", development, tokens["Dev_1"])[0], 503)
+
+    def test_r2config_client_can_use_the_development_bucket(self):
+        cfg = oa.R2Config(os.path.join(self.tmp.name, "r2.json"))
+        cfg.save({"endpoint": TEST_ENDPOINT, "bucket": TEST_BUCKET,
+                  "access_key": TEST_ACCESS_KEY, "secret_key": TEST_SECRET_KEY})
+        self.assertEqual(cfg.client().bucket, TEST_BUCKET)
+        self.assertEqual(cfg.client(oa.R2_DEVELOPMENT_BUCKET).bucket, "development")
+
     def test_upload_and_delete_invalidate_mods_cache(self):
         cookie, csrf, _ = self.admin_login_and_csrf()
         oa.Handler._mods_cache[("obj", id(self.fake_r2))] = (oa.time.monotonic(), list(self.fake_r2.items))
