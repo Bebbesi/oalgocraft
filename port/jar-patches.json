@@ -16912,6 +16912,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_jdte_mineral_survey_cache_26_4.py",
+      "jars": [
+        "JustDireThings-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/JustDireThings-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
