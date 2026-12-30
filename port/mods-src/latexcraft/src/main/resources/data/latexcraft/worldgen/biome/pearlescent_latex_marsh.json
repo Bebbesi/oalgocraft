@@ -272,15 +272,6 @@
               }
             },
             {
-              "type": "latexcraft:bioluminescent_cave_axolotl",
-              "weight": 14,
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 2
-              }
-            },
-            {
               "type": "latexcraft:pearlescent_jelly_leviathan",
               "weight": 16,
               "count": {
@@ -341,6 +332,17 @@
                 "max_inclusive": 2
               }
             }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
           ]
         }
       },
@@ -395,7 +397,6 @@
       "latexcraft:amber_resin_deposits"
     ],
     [
-      "latexcraft:cave_basalt_rib_pillars",
       "latexcraft:cave_dripping_stalactites",
       "latexcraft:cave_stalagmite_spires",
       "latexcraft:cave_crystal_ceiling_clusters",
@@ -423,7 +424,6 @@
       "latexcraft:rubber_clover_carpet_patch",
       "latexcraft:black_latex_mushroom_patch",
       "latexcraft:hanging_goo_tendril_patch",
-      "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v61_aquatic_coral_anemone_bed",

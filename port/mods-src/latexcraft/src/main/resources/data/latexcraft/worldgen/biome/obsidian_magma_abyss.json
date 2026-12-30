@@ -252,15 +252,6 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
-            },
-            {
-              "type": "latexcraft:bioluminescent_cave_axolotl",
-              "weight": 14,
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 2
-              }
             }
           ],
           "ambient": [
@@ -274,6 +265,17 @@
             {
               "type": "latexcraft:geode_crystal_crab",
               "weight": 8,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 14,
               "count": {
                 "type": "minecraft:uniform",
                 "min_inclusive": 1,
@@ -315,23 +317,19 @@
   "features": [
     [],
     [
-      "latexcraft:liquid_goo_pool",
       "latexcraft:cave_subterranean_goo_pools"
     ],
     [
-      "latexcraft:latex_crystal_geode",
-      "latexcraft:p3w_water_resin_geyser_mound"
+      "latexcraft:latex_crystal_geode"
     ],
     [],
     [],
     [],
     [
       "latexcraft:striated_strata_veins",
-      "latexcraft:amber_resin_deposits",
-      "latexcraft:cracked_goo_vent_field"
+      "latexcraft:amber_resin_deposits"
     ],
     [
-      "latexcraft:hexagonal_basalt_columns",
       "latexcraft:cave_basalt_rib_pillars",
       "latexcraft:cave_dripping_stalactites",
       "latexcraft:cave_stalagmite_spires",
@@ -342,19 +340,10 @@
       "latexcraft:cave_white_latex_springs"
     ],
     [
-      "latexcraft:obsidian_crystal_cluster",
-      "latexcraft:rose_crystal_spire_patch",
-      "latexcraft:glowing_resin_bush_patch",
-      "latexcraft:crimson_spore_cap_patch",
-      "latexcraft:black_latex_mushroom_patch",
-      "latexcraft:hanging_goo_tendril_patch",
       "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v62_crimson_lantern_vines",
-      "latexcraft:v64_mossy_obsidian_boulder_outcrop",
       "latexcraft:v65_cavern_liquid_goo_waterfall",
-      "latexcraft:v65_abyssal_hydrothermal_chimney_reef",
-      "latexcraft:v66_obsidian_basalt_ring_caldera",
       "latexcraft:v66_cavern_glowing_spore_canopy"
     ],
     []
