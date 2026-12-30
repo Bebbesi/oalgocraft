@@ -8,9 +8,33 @@
         {
           "biome": "latexcraft:latex_basin",
           "parameters": {
-            "continentalness": [-1.0, -0.26],
+            "continentalness": [-1.0, -0.35],
             "depth": 0.0,
             "erosion": [-1.0, 1.0],
+            "humidity": [-1.0, 0.0],
+            "offset": 0.0,
+            "temperature": [-1.0, 1.0],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:pearlescent_latex_marsh",
+          "parameters": {
+            "continentalness": [-1.0, -0.35],
+            "depth": 0.0,
+            "erosion": [-1.0, 1.0],
+            "humidity": [0.0, 1.0],
+            "offset": 0.0,
+            "temperature": [-1.0, 1.0],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:obsidian_spire_highlands",
+          "parameters": {
+            "continentalness": [-0.35, 1.0],
+            "depth": 0.0,
+            "erosion": [-1.0, -0.46],
             "humidity": [-1.0, 1.0],
             "offset": 0.0,
             "temperature": [-1.0, 1.0],
@@ -18,62 +42,86 @@
           }
         },
         {
-          "biome": "latexcraft:velvet_rubber_forest",
+          "biome": "latexcraft:amethyst_crystal_savanna",
           "parameters": {
-            "continentalness": [-0.26, 1.0],
+            "continentalness": [-0.35, 1.0],
             "depth": 0.0,
-            "erosion": [-1.0, 1.0],
+            "erosion": [0.46, 1.0],
             "humidity": [-1.0, 1.0],
             "offset": 0.0,
-            "temperature": [-1.0, -0.18],
+            "temperature": [-1.0, 1.0],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:bioluminescent_abyss_canyon",
+          "parameters": {
+            "continentalness": [-0.35, 1.0],
+            "depth": 0.0,
+            "erosion": [-0.46, 0.46],
+            "humidity": [0.0, 1.0],
+            "offset": 0.0,
+            "temperature": [-1.0, -0.2],
+            "weirdness": [-1.0, 1.0]
+          }
+        },
+        {
+          "biome": "latexcraft:velvet_rubber_forest",
+          "parameters": {
+            "continentalness": [-0.35, 1.0],
+            "depth": 0.0,
+            "erosion": [-0.46, 0.46],
+            "humidity": [-1.0, 0.0],
+            "offset": 0.0,
+            "temperature": [-1.0, -0.2],
             "weirdness": [-1.0, 1.0]
           }
         },
         {
           "biome": "latexcraft:metallic_canopy_glades",
           "parameters": {
-            "continentalness": [-0.26, 1.0],
+            "continentalness": [-0.35, 1.0],
             "depth": 0.0,
-            "erosion": [-1.0, 1.0],
+            "erosion": [-0.46, 0.46],
             "humidity": [0.0, 1.0],
             "offset": 0.0,
-            "temperature": [-0.18, 0.14],
+            "temperature": [-0.2, 0.2],
             "weirdness": [-1.0, 1.0]
           }
         },
         {
           "biome": "latexcraft:rubber_wastes",
           "parameters": {
-            "continentalness": [-0.26, 1.0],
+            "continentalness": [-0.35, 1.0],
             "depth": 0.0,
-            "erosion": [-1.0, 1.0],
+            "erosion": [-0.46, 0.46],
             "humidity": [-1.0, 0.0],
             "offset": 0.0,
-            "temperature": [-0.18, 0.14],
+            "temperature": [-0.2, 0.2],
             "weirdness": [-1.0, 1.0]
           }
         },
         {
           "biome": "latexcraft:crimson_resin_grottos",
           "parameters": {
-            "continentalness": [-0.26, 1.0],
+            "continentalness": [-0.35, 1.0],
             "depth": 0.0,
-            "erosion": [-1.0, 1.0],
-            "humidity": [-0.04, 1.0],
+            "erosion": [-0.46, 0.46],
+            "humidity": [0.0, 1.0],
             "offset": 0.0,
-            "temperature": [0.14, 1.0],
+            "temperature": [0.2, 1.0],
             "weirdness": [-1.0, 1.0]
           }
         },
         {
           "biome": "latexcraft:containment_citadel_grounds",
           "parameters": {
-            "continentalness": [-0.26, 1.0],
+            "continentalness": [-0.35, 1.0],
             "depth": 0.0,
-            "erosion": [-1.0, 1.0],
-            "humidity": [-1.0, -0.04],
+            "erosion": [-0.46, 0.46],
+            "humidity": [-1.0, 0.0],
             "offset": 0.0,
-            "temperature": [0.14, 1.0],
+            "temperature": [0.2, 1.0],
             "weirdness": [-1.0, 1.0]
           }
         }
