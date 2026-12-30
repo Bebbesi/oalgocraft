@@ -1,0 +1,40 @@
+{
+  "parent": "latexcraft:v3/aquatic_depths_explorer",
+  "display": {
+    "icon": {
+      "id": "latexcraft:abyssal_manta_lure"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.ride_abyssal_manta.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.ride_abyssal_manta.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "riding_abyssal_manta_mount": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {},
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "latexcraft:abyssal_manta_mount"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "riding_abyssal_manta_mount"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

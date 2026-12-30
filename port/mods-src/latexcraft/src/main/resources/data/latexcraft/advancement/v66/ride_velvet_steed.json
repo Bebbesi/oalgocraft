@@ -1,0 +1,40 @@
+{
+  "parent": "latexcraft:v5/befriend_rubber_pup",
+  "display": {
+    "icon": {
+      "id": "latexcraft:velvet_bridle_whistle"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.ride_velvet_steed.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.ride_velvet_steed.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "riding_obsidian_velvet_steed": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {},
+            "minecraft:vehicle": {
+              "minecraft:entity_type": "latexcraft:obsidian_velvet_steed"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "riding_obsidian_velvet_steed"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}
