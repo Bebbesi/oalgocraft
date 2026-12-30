@@ -34,6 +34,7 @@ public class GooSwooperRenderer
             GooSwooperEntity entity, GooSwooperRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.diving = entity.isDiving();
+        state.diveWindupProgress = entity.getDiveWindupProgress();
         state.strikeProgress = entity.getStrikeProgress(partialTick);
         Vec3 vel = entity.getDeltaMovement();
         state.verticalPitch = (float) Math.clamp(-vel.y * 1.4, -0.5, 0.5);

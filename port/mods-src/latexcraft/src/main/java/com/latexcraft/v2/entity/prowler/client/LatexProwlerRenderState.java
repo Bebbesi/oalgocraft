@@ -7,6 +7,8 @@ import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
  */
 public class LatexProwlerRenderState extends LivingEntityRenderState {
     public boolean stalking;
+    /** Normalized stealth-stalk telegraph coil tension in {@code [0..1]}. */
+    public float stalkCharge;
     public float pounceProgress;
     public float attackProgress;
 }

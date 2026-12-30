@@ -10,5 +10,7 @@ public class LatexDroneRenderState extends LivingEntityRenderState {
     public float attackProgress;
     public boolean scannerAlert;
     public boolean spitCharging;
+    /** Normalized pressurized restraint-goo spit telegraph charge in {@code [0..1]}. */
+    public float spitChargeProgress;
     public float scannerPulse;
 }

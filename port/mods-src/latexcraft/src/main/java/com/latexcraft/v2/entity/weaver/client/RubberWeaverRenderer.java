@@ -33,6 +33,7 @@ public class RubberWeaverRenderer
             RubberWeaverEntity entity, RubberWeaverRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.spitCharging = entity.isSpitCharging();
+        state.spitChargeProgress = entity.getSpitChargeProgress();
         state.biteProgress = entity.getBiteProgress(partialTick);
         state.spitRecoilProgress = entity.getSpitRecoilProgress(partialTick);
     }

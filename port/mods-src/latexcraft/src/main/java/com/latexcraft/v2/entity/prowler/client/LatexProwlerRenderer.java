@@ -33,6 +33,7 @@ public class LatexProwlerRenderer
             LatexProwlerEntity entity, LatexProwlerRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.stalking = entity.isStalking();
+        state.stalkCharge = entity.getStalkCharge();
         state.pounceProgress = entity.getPounceProgress(partialTick);
         state.attackProgress = entity.getAttackProgress(partialTick);
     }

@@ -48,6 +48,7 @@ public class GooSlimeStalkerRenderer
             GooSlimeStalkerEntity entity, GooSlimeStalkerRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
         state.attackLungeProgress = entity.getAttackLungeProgress(partialTick);
+        state.pounceWindupProgress = entity.getPounceWindupProgress();
         state.isLeaping = !entity.onGround() && entity.getDeltaMovement().y > 0.05;
     }
 
