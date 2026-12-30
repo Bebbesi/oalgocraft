@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " S ",
+    "IRI",
+    " I "
+  ],
+  "key": {
+    "S": "latexcraft:steel_ring",
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:latex_strap"
+  },
+  "result": {
+    "id": "latexcraft:rubber_stake",
+    "count": 2
+  }
+}

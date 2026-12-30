@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " GO",
+    " IG",
+    "I  "
+  ],
+  "key": {
+    "G": "latexcraft:solid_goo_block",
+    "O": "latexcraft:processed_latex_orb",
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:cult_goo_glaive",
+    "count": 1
+  }
+}

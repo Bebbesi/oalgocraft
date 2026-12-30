@@ -74,7 +74,60 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CONTAINMENT_SPIRE_CAP,
             ModIdsV2.OBSIDIAN_LATEX_CRYSTAL,
 
-            // Row 5: Latex Tree, Giant Trees & Dimension Terrain
+            // Row 5: Industrial Lab, Pipeline, Terminal & Neon Lighting (12)
+            ModIdsV2.INDUSTRIAL_VENT_BLOCK,
+            ModIdsV2.HAZARD_STRIPED_CONCRETE,
+            ModIdsV2.INDUSTRIAL_STEEL_STAIRS,
+            ModIdsV2.INDUSTRIAL_STEEL_SLAB,
+            ModIdsV2.INDUSTRIAL_STEEL_RAILING,
+            ModIdsV2.PRESSURIZED_LATEX_PIPE,
+            ModIdsV2.LATEX_VALVE_WHEEL,
+            ModIdsV2.ROSE_NEON_TUBE,
+            ModIdsV2.CYAN_NEON_TUBE,
+            ModIdsV2.VIOLET_NEON_TUBE,
+            ModIdsV2.CONTAINMENT_MONITOR_TERMINAL,
+            ModIdsV2.LATEX_SPECIMEN_JAR,
+
+            // Row 6: Glossy Latex & Ribbed Rubber Architecture (12)
+            ModIdsV2.RIBBED_BLACK_LATEX_PANEL,
+            ModIdsV2.RIBBED_WHITE_LATEX_PANEL,
+            ModIdsV2.QUILTED_OBSIDIAN_LATEX,
+            ModIdsV2.GLOSSY_LATEX_TILE,
+            ModIdsV2.CRIMSON_LATEX_PANEL,
+            ModIdsV2.AMETHYST_LATEX_PANEL,
+            ModIdsV2.LATEX_TRIM_MOLDING,
+            ModIdsV2.VULCANIZED_RUBBER_STAIRS,
+            ModIdsV2.VULCANIZED_RUBBER_SLAB,
+            ModIdsV2.RUBBER_BUMPER_BLOCK,
+            ModIdsV2.REINFORCED_LATEX_GLASS_PANE,
+            ModIdsV2.TINTED_CONTAINMENT_GLASS,
+
+            // Row 7: Basalt & Citadel Masonry (12)
+            ModIdsV2.POLISHED_VULCANIZED_BASALT,
+            ModIdsV2.VULCANIZED_BASALT_BRICKS,
+            ModIdsV2.CRACKED_VULCANIZED_BASALT_BRICKS,
+            ModIdsV2.CHISELED_VULCANIZED_BASALT,
+            ModIdsV2.VULCANIZED_BASALT_PILLAR,
+            ModIdsV2.VULCANIZED_BASALT_STAIRS,
+            ModIdsV2.VULCANIZED_BASALT_SLAB,
+            ModIdsV2.VULCANIZED_BASALT_WALL,
+            ModIdsV2.POLISHED_CITADEL_SLATE,
+            ModIdsV2.CITADEL_SLATE_TILES,
+            ModIdsV2.CITADEL_SLATE_STAIRS,
+            ModIdsV2.CITADEL_SLATE_SLAB,
+
+            // Row 8: Latex Timber & Woodwork Sets (9)
+            ModIdsV2.LATEX_TREE_PLANKS,
+            ModIdsV2.LATEX_TREE_STAIRS,
+            ModIdsV2.LATEX_TREE_SLAB,
+            ModIdsV2.CHROME_LATEX_PLANKS,
+            ModIdsV2.CHROME_LATEX_STAIRS,
+            ModIdsV2.CHROME_LATEX_SLAB,
+            ModIdsV2.CRIMSON_RESIN_PLANKS,
+            ModIdsV2.CRIMSON_RESIN_STAIRS,
+            ModIdsV2.CRIMSON_RESIN_SLAB,
+
+            // Row 9: Latex Tree, Giant Trees & Dimension Terrain
             ModIdsV2.LATEX_TREE_LOG,
             ModIdsV2.LATEX_TREE_LEAVES,
             ModIdsV2.LATEX_TREE_SAPLING,
@@ -93,7 +146,7 @@ public final class ModCreativeTabV2 {
             ModIdsV2.METALLIC_RUBBER_SHALE,
             ModIdsV2.CITADEL_SLATE_BLOCK,
 
-            // Row 6: Surreal Dimension Flora, Mushrooms, Vines, Crystals & Rocks
+            // Row 10: Surreal Dimension Flora, Mushrooms, Vines, Crystals & Rocks
             ModIdsV2.GOO_REED,
             ModIdsV2.LATEX_BULB_PLANT,
             ModIdsV2.RUBBER_FERN,
@@ -109,72 +162,7 @@ public final class ModCreativeTabV2 {
             ModIdsV2.ROSE_CRYSTAL_SPIRE,
             ModIdsV2.RUBBER_BOULDER,
 
-            // Row 7: Spawn Eggs (10 Dimension Mobs & Boss)
-            ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,
-            ModIdsV2.LATEX_DRONE_SPAWN_EGG,
-            ModIdsV2.LATEX_CULTIST_SPAWN_EGG,
-            ModIdsV2.LATEX_LEVIATHAN_SPAWN_EGG,
-            ModIdsV2.LATEX_PROWLER_SPAWN_EGG,
-            ModIdsV2.RUBBER_WEAVER_SPAWN_EGG,
-            ModIdsV2.GOO_SWOOPER_SPAWN_EGG,
-            ModIdsV2.VULCANIZED_JUGGERNAUT_SPAWN_EGG,
-            ModIdsV2.SPIRE_SENTINEL_SPAWN_EGG,
-            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG,
-
-            // Row 8: Basalt & Citadel Masonry (12)
-            ModIdsV2.POLISHED_VULCANIZED_BASALT,
-            ModIdsV2.VULCANIZED_BASALT_BRICKS,
-            ModIdsV2.CRACKED_VULCANIZED_BASALT_BRICKS,
-            ModIdsV2.CHISELED_VULCANIZED_BASALT,
-            ModIdsV2.VULCANIZED_BASALT_PILLAR,
-            ModIdsV2.VULCANIZED_BASALT_STAIRS,
-            ModIdsV2.VULCANIZED_BASALT_SLAB,
-            ModIdsV2.VULCANIZED_BASALT_WALL,
-            ModIdsV2.POLISHED_CITADEL_SLATE,
-            ModIdsV2.CITADEL_SLATE_TILES,
-            ModIdsV2.CITADEL_SLATE_STAIRS,
-            ModIdsV2.CITADEL_SLATE_SLAB,
-
-            // Row 9: Glossy Latex & Ribbed Rubber Architecture (12)
-            ModIdsV2.RIBBED_BLACK_LATEX_PANEL,
-            ModIdsV2.RIBBED_WHITE_LATEX_PANEL,
-            ModIdsV2.QUILTED_OBSIDIAN_LATEX,
-            ModIdsV2.GLOSSY_LATEX_TILE,
-            ModIdsV2.CRIMSON_LATEX_PANEL,
-            ModIdsV2.AMETHYST_LATEX_PANEL,
-            ModIdsV2.LATEX_TRIM_MOLDING,
-            ModIdsV2.VULCANIZED_RUBBER_STAIRS,
-            ModIdsV2.VULCANIZED_RUBBER_SLAB,
-            ModIdsV2.RUBBER_BUMPER_BLOCK,
-            ModIdsV2.REINFORCED_LATEX_GLASS_PANE,
-            ModIdsV2.TINTED_CONTAINMENT_GLASS,
-
-            // Row 10: Industrial Lab, Pipeline, Terminal & Neon Lighting (12)
-            ModIdsV2.INDUSTRIAL_VENT_BLOCK,
-            ModIdsV2.HAZARD_STRIPED_CONCRETE,
-            ModIdsV2.INDUSTRIAL_STEEL_STAIRS,
-            ModIdsV2.INDUSTRIAL_STEEL_SLAB,
-            ModIdsV2.INDUSTRIAL_STEEL_RAILING,
-            ModIdsV2.PRESSURIZED_LATEX_PIPE,
-            ModIdsV2.LATEX_VALVE_WHEEL,
-            ModIdsV2.ROSE_NEON_TUBE,
-            ModIdsV2.CYAN_NEON_TUBE,
-            ModIdsV2.VIOLET_NEON_TUBE,
-            ModIdsV2.CONTAINMENT_MONITOR_TERMINAL,
-            ModIdsV2.LATEX_SPECIMEN_JAR,
-
-            // Row 11: Latex Timber & Woodwork Sets (9)
-            ModIdsV2.LATEX_TREE_PLANKS,
-            ModIdsV2.LATEX_TREE_STAIRS,
-            ModIdsV2.LATEX_TREE_SLAB,
-            ModIdsV2.CHROME_LATEX_PLANKS,
-            ModIdsV2.CHROME_LATEX_STAIRS,
-            ModIdsV2.CHROME_LATEX_SLAB,
-            ModIdsV2.CRIMSON_RESIN_PLANKS,
-            ModIdsV2.CRIMSON_RESIN_STAIRS,
-            ModIdsV2.CRIMSON_RESIN_SLAB,
-
-            // Row 12: Phase 3 Geology, Rocks, Geodes & Crystals (12)
+            // Row 11: Phase 3 Geology, Rocks, Geodes & Crystals (12)
             ModIdsV2.STRIATED_RUBBER_STRATA,
             ModIdsV2.MOSSY_VULCANIZED_COBBLE,
             ModIdsV2.RESIN_VEINED_SLATE,
@@ -188,7 +176,7 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CHROME_MINERAL_CLUSTER,
             ModIdsV2.CRIMSON_CRYSTAL_CLUSTER,
 
-            // Row 13: Phase 3 Exotic Flora, Bioluminescent Plants, Saplings & Giant Rose Mushroom (14)
+            // Row 12: Phase 3 Exotic Flora, Bioluminescent Plants, Saplings & Giant Rose Mushroom (14)
             ModIdsV2.GIANT_ROSE_MUSHROOM_STEM,
             ModIdsV2.GIANT_ROSE_MUSHROOM_CAP,
             ModIdsV2.VELVET_RUBBER_BLOSSOM,
@@ -202,7 +190,19 @@ public final class ModCreativeTabV2 {
             ModIdsV2.CHROME_LATEX_SAPLING,
             ModIdsV2.CRIMSON_RESIN_SAPLING,
             ModIdsV2.RUBBER_LILY_CLUSTER,
-            ModIdsV2.LATEX_PITCHER_PLANT
+            ModIdsV2.LATEX_PITCHER_PLANT,
+
+            // Row 13: Spawn Eggs (10 Dimension Mobs & Boss — grouped cleanly at bottom)
+            ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,
+            ModIdsV2.LATEX_DRONE_SPAWN_EGG,
+            ModIdsV2.LATEX_CULTIST_SPAWN_EGG,
+            ModIdsV2.LATEX_LEVIATHAN_SPAWN_EGG,
+            ModIdsV2.LATEX_PROWLER_SPAWN_EGG,
+            ModIdsV2.RUBBER_WEAVER_SPAWN_EGG,
+            ModIdsV2.GOO_SWOOPER_SPAWN_EGG,
+            ModIdsV2.VULCANIZED_JUGGERNAUT_SPAWN_EGG,
+            ModIdsV2.SPIRE_SENTINEL_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =
@@ -247,10 +247,10 @@ public final class ModCreativeTabV2 {
             CreativeModeTab.ItemDisplayParameters parameters,
             CreativeModeTab.Output output
     ) {
-        // Intentionally empty: all 54 v2.0 items/blocks (including The Latex Codex) are unified
-        // directly into ModCreativeTab.MAIN_TAB ("LatexCraft") so players see all v1 + v2 content
-        // in one tab without hunting for a second Expansion tab. Keeping EXPANSION_TAB registered
-        // preserves 100% registry parity while vanilla CreativeModeTab.shouldDisplay() hides it.
+        // Intentionally empty: all 149 v2.0/arch/nature items/blocks (including The Latex Codex)
+        // are unified directly into ModCreativeTab.MAIN_TAB ("LatexCraft") so players see all 199
+        // v1 + v2 items in one tab without hunting for a second Expansion tab. Keeping EXPANSION_TAB
+        // registered preserves 100% registry parity while vanilla CreativeModeTab.shouldDisplay() hides it.
     }
 
     private static ItemStack resolveIcon() {

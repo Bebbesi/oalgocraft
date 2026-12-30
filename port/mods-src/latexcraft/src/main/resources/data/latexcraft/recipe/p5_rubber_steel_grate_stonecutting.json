@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:rubber_steel_block",
+  "result": {
+    "id": "latexcraft:rubber_steel_grate",
+    "count": 4
+  }
+}
