@@ -104,6 +104,10 @@ On Windows, run `start-access-server.bat`. Windows has no `openssl` or certbot b
 * **On the whitelist**: shows who you added and whether they have registered. **Remove** locks them out the next
   time their launcher checks, which happens at start, before **Play** and before **Repair files**.
 * **Launcher accounts**: everyone who registered, with **Grant** / **Revoke** and **Delete**.
+* **Make dev** / **Remove dev** (in the same table): marks an account as a developer. Every `/api/login`,
+  `/api/register` and `/api/me` answer says so: `"developer": true`. It gives no access by itself: the whitelist still
+  decides `"access"` and the mod downloads. The launcher does not use it yet. The role belongs to the account, so
+  **Delete** removes it too.
 
 Anyone can register any free name. If someone registers your friend's name first, **Delete** that account; your friend
 can then register it.

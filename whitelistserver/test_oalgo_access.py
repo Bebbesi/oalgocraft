@@ -830,6 +830,69 @@ class HttpServerTests(unittest.TestCase):
         st_me, _, _ = self.request("GET", "/api/me", headers={"Authorization": f"Bearer {user_tok}"})
         self.assertEqual(st_me, 401)
 
+    def _api(self, method, path, token=None, obj=None):
+        headers = {"Content-Type": "application/json"}
+        if token:
+            headers["Authorization"] = f"Bearer {token}"
+        st, _, body = self.request(method, path, body=json.dumps(obj) if obj else None, headers=headers)
+        return st, json.loads(body)
+
+    def _admin_post(self, path, cookie, **fields):
+        headers = {"Content-Type": "application/x-www-form-urlencoded"}
+        if cookie:
+            headers["Cookie"] = cookie
+        st, hdrs, _ = self.request("POST", path, body=urlencode(fields), headers=headers)
+        return st, hdrs.get("Location")
+
+    def test_admin_developer_role_is_reported_persisted_and_gives_no_access(self):
+        account = {"username": "Dev_1", "password": "Password123"}
+        st, reply = self._api("POST", "/api/register", obj=account)
+        self.assertEqual(st, 200)
+        self.assertIs(reply["developer"], False)
+        token = reply["token"]
+        cookie, csrf, page = self.admin_login_and_csrf()
+        self.assertIn("Make dev", page)
+        self.assertNotIn("Remove dev", page)
+
+        # The posted value is the wanted state: sending it twice keeps it on.
+        for _ in range(2):
+            self.assertEqual(self._admin_post("/admin/account/developer", cookie, csrf=csrf, username="dev_1", developer="1"),
+                             (303, "/admin?m=dev_on"))
+        self.assertIs(self._api("GET", "/api/me", token)[1]["developer"], True)
+        self.assertIs(self._api("POST", "/api/login", obj=account)[1]["developer"], True)
+        self.assertTrue(oa.Store(self.store.path).is_developer("dev_1"))
+        self.assertIn("Remove dev", self.request("GET", "/admin", headers={"Cookie": cookie})[2])
+
+        # Being a developer does not replace the whitelist.
+        self.assertIs(self._api("GET", "/api/me", token)[1]["access"], False)
+        self.assertEqual(self._api("GET", "/api/mods", token)[0], 403)
+
+        self.assertEqual(self._admin_post("/admin/account/developer", cookie, csrf=csrf, username="dev_1", developer="0"),
+                         (303, "/admin?m=dev_off"))
+        self.assertIs(self._api("GET", "/api/me", token)[1]["developer"], False)
+        self.assertFalse(oa.Store(self.store.path).is_developer("dev_1"))
+
+    def test_admin_developer_role_needs_admin_form_and_existing_account(self):
+        account = {"username": "Dev_2", "password": "Password123"}
+        _, reply = self._api("POST", "/api/register", obj=account)
+        cookie, csrf, _ = self.admin_login_and_csrf()
+        path = "/admin/account/developer"
+
+        self.assertEqual(self._admin_post(path, None, csrf=csrf, username="dev_2", developer="1"), (303, "/admin/login"))
+        self.assertEqual(self._admin_post(path, cookie, csrf="wrong", username="dev_2", developer="1")[0], 400)
+        self.assertIs(self._api("GET", "/api/me", reply["token"])[1]["developer"], False)
+
+        self.assertEqual(self._admin_post(path, cookie, csrf=csrf, username="nobody", developer="1"), (303, "/admin?m=gone"))
+        self.assertNotIn("nobody", self.store.data["users"])
+
+        # Whoever registers a deleted developer's name starts as a normal player.
+        self._admin_post(path, cookie, csrf=csrf, username="dev_2", developer="1")
+        self.assertTrue(self.store.is_developer("dev_2"))
+        self._admin_post("/admin/account/delete", cookie, csrf=csrf, username="dev_2")
+        st, reply = self._api("POST", "/api/register", obj=account)
+        self.assertEqual(st, 200)
+        self.assertIs(reply["developer"], False)
+
     def test_upload_and_delete_invalidate_mods_cache(self):
         cookie, csrf, _ = self.admin_login_and_csrf()
         oa.Handler._mods_cache[("obj", id(self.fake_r2))] = (oa.time.monotonic(), list(self.fake_r2.items))

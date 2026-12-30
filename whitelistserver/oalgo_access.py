@@ -209,6 +209,11 @@ class Store:
     def is_whitelisted(self, user_key):
         return user_key in self.data["whitelist"]
 
+    def is_developer(self, user_key):
+        """Whether the admin made this account a developer. Kept on the account, not by name, so whoever registers a
+        deleted name again does not get it. It gives no access: the whitelist alone decides that."""
+        return self.data["users"].get(user_key, {}).get("developer") is True
+
 
 # --------------------------------------------------------------------------------------------- rate limits
 
@@ -1010,6 +1015,7 @@ class Handler(BaseHTTPRequestHandler):
             ("POST", "/admin/whitelist/add"): self.admin_whitelist_add,
             ("POST", "/admin/whitelist/remove"): self.admin_whitelist_remove,
             ("POST", "/admin/account/delete"): self.admin_account_delete,
+            ("POST", "/admin/account/developer"): self.admin_account_developer,
             ("POST", "/admin/play"): self.admin_play,
             ("GET", "/admin/files"): self.admin_files,
             ("POST", "/admin/files/upload"): self.admin_files_upload,
@@ -1040,7 +1046,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def access_reply(self, user_key, token=None):
         user = self.store.data["users"][user_key]
-        reply = {"user": user["name"], "access": self.store.is_whitelisted(user_key), "play": self.store.play()}
+        reply = {"user": user["name"], "access": self.store.is_whitelisted(user_key),
+                 "developer": self.store.is_developer(user_key), "play": self.store.play()}
         if token:
             reply["token"] = token
         return reply
@@ -1440,9 +1447,11 @@ class Handler(BaseHTTPRequestHandler):
                     "play_off": "Play is off. Launchers show your message and keep Play grayed out.",
                     "saved": "Admin login saved.", "added": "Added to the whitelist.", "removed": "Removed from the whitelist.",
                     "deleted": "Account deleted.", "bad": "Use 3 to 16 letters, numbers or underscores.",
-                    "full": "The whitelist is full.", "exists": "That name is already on the whitelist."}
+                    "full": "The whitelist is full.", "exists": "That name is already on the whitelist.",
+                    "dev_on": "The account is now a developer.", "dev_off": "The account is no longer a developer.",
+                    "gone": "That account no longer exists."}
         m = query.get("m", [""])[0]
-        note = f'<div class="msg{" err" if m in ("bad", "full", "exists") else ""}">{esc(messages[m])}</div>' if m in messages else ""
+        note = f'<div class="msg{" err" if m in ("bad", "full", "exists", "gone") else ""}">{esc(messages[m])}</div>' if m in messages else ""
         csrf = self.csrf_field(s)
 
         with self.store.lock:
@@ -1474,12 +1483,17 @@ class Handler(BaseHTTPRequestHandler):
                 access = '<span class="no">no access</span>'
                 action = f"""<form method="post" action="/admin/whitelist/add">{csrf}
 <input type="hidden" name="username" value="{esc(u["name"])}"><button class="small">Grant</button></form>"""
-            urows.append(f"""<tr><td class="name">{esc(u["name"])}</td><td>{access}</td>
+            developer = u.get("developer") is True
+            role = '<b class="ok">Developer</b>' if developer else '<span class="no">Player</span>'
+            urows.append(f"""<tr><td class="name">{esc(u["name"])}</td><td>{access}</td><td>{role}</td>
 <td class="muted">{esc(fmt_time(u.get("created")))}</td><td class="muted">{esc(fmt_time(u.get("seen")))}</td>
 <td class="r nowrap">{action}
+<form method="post" action="/admin/account/developer">{csrf}<input type="hidden" name="username" value="{esc(key)}">
+<input type="hidden" name="developer" value="{"0" if developer else "1"}">
+<button class="small">{"Remove dev" if developer else "Make dev"}</button></form>
 <form method="post" action="/admin/account/delete">{csrf}<input type="hidden" name="username" value="{esc(key)}">
 <button class="small danger">Delete</button></form></td></tr>""")
-        users_table = ("<table><tr><th>Account</th><th>Access</th><th>Registered</th><th>Last seen</th><th></th></tr>"
+        users_table = ("<table><tr><th>Account</th><th>Access</th><th>Role</th><th>Registered</th><th>Last seen</th><th></th></tr>"
                        + "".join(urows) + "</table>" if urows else '<p class="muted">No launcher accounts yet.</p>')
 
         self.html(page("Whitelist", f"""
@@ -1503,7 +1517,8 @@ class Handler(BaseHTTPRequestHandler):
 <div class="card"><h2>On the whitelist ({len(whitelist)})</h2>{wl_table}</div>
 <div class="card"><h2>Launcher accounts ({len(users)})</h2>
 <p class="muted">Anyone can register. Grant access only to accounts you recognise. If someone else took a friend's
-name, delete that account so your friend can register it.</p>{users_table}</div>"""))
+name, delete that account so your friend can register it. <b>Make dev</b> marks an account as a developer for the
+launcher; it does not give access by itself.</p>{users_table}</div>"""))
 
     def admin_play(self):
         s = self.require_admin()
@@ -1571,6 +1586,28 @@ name, delete that account so your friend can register it.</p>{users_table}</div>
                 self.store.save()
         self.log_message("account delete %s", key)
         self.redirect("/admin?m=deleted")
+
+    def admin_account_developer(self):
+        s = self.require_admin()
+        if s is None:
+            return
+        form = self.admin_form(s)
+        if form is None:
+            return
+        key = form.get("username", "").strip().lower()
+        developer = form.get("developer") == "1"  # the wanted state, so an old page or a double click cannot flip it back
+        with self.store.lock:
+            user = self.store.data["users"].get(key)
+            if user is None:
+                return self.redirect("/admin?m=gone")
+            if developer != self.store.is_developer(key):
+                if developer:
+                    user["developer"] = True
+                else:
+                    user.pop("developer", None)
+                self.store.save()
+        self.log_message("developer %s %s", "on" if developer else "off", key)
+        self.redirect("/admin?m=" + ("dev_on" if developer else "dev_off"))
 
     # --------------------------------------------------------------------- mod files (Cloudflare R2)
 
