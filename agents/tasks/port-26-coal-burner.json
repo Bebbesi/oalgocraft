@@ -1,0 +1,15 @@
+{
+  "id": "port-26-coal-burner",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Add a coal burner for Create (Create Low-Heated, burner only)",
+  "description": "New mod port/mods-src/create-low-heated, a 26.4 version of the Basic Burner of Create Low-Heated (MIT, by zeh). It burns furnace fuel and heats basins and boilers like a Blaze Burner on normal fuel. Requested by Katseisu.",
+  "depends_on": [],
+  "touches": [
+    ".github/workflows/ci.yml",
+    "scripts/ci_coverage.py",
+    "config/oalgocraft/ages.json"
+  ],
+  "notes": "Tested in game: filling and lighting by hand, filling with a hopper, going out when the fuel ends, heated mixing (brass) and boiler heat. Not tested: Mechanical Arm and funnels. The new jar has to be added to the pack and the server with a release."
+}

@@ -1,0 +1,90 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = 'zeh.createlowheated'
+
+base {
+    archivesName = 'create-low-heated'
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+neoForge {
+    version = neo_version
+
+    runs {
+        configureEach {
+            logLevel = org.slf4j.event.Level.INFO
+        }
+        client {
+            client()
+            gameDirectory = file('run/client')
+        }
+        server {
+            server()
+            gameDirectory = file('run/server')
+            programArgument '--nogui'
+        }
+    }
+
+    mods {
+        "${mod_id}" {
+            sourceSet sourceSets.main
+        }
+    }
+}
+
+// Create for 26.4 is our own port and is on no Maven, so the few members we use are declared as compile-only stubs.
+// They are never packed: at run time the real classes come from Create-Suite.
+sourceSets {
+    createStubs {
+        java.srcDir 'src/createStubs/java'
+    }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.createStubs)
+neoForge.addModdingDependenciesTo(sourceSets.test)
+
+dependencies {
+    compileOnly sourceSets.createStubs.output
+
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+test {
+    useJUnitPlatform()
+    testLogging {
+        events 'failed', 'skipped'
+        exceptionFormat = 'full'
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+processResources {
+    def props = [mod_id: mod_id, mod_version: mod_version, neo_version: neo_version]
+    inputs.properties props
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand props
+    }
+}
+
+jar {
+    from('LICENSE') {
+        into 'META-INF'
+    }
+    manifest {
+        attributes(
+                'Specification-Title': 'Create Low-Heated',
+                'Implementation-Title': 'create-low-heated',
+                'Implementation-Version': mod_version
+        )
+    }
+}

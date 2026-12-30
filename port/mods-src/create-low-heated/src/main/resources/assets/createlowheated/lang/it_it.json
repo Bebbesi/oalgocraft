@@ -1,0 +1,10 @@
+{
+  "block.createlowheated.basic_burner": "Bruciatore a carbone",
+  "createlowheated.goggles.empty": "Senza combustibile",
+  "createlowheated.goggles.fuel": "%s x%s",
+  "createlowheated.goggles.heated": "Riscaldato",
+  "createlowheated.goggles.unlit": "Accendilo con l'acciarino",
+  "block.createlowheated.basic_burner.tooltip.summary": "Brucia qualsiasi _combustibile da fornace_, come il _carbone_, e scalda un _bacino_ o la caldaia di un _motore a vapore_ come un _Blaze Burner_ con combustibile normale. Non può _surriscaldare_.",
+  "block.createlowheated.basic_burner.tooltip.condition1": "Accendere il fuoco",
+  "block.createlowheated.basic_burner.tooltip.behaviour1": "Metti il _combustibile_ a mano, con un imbuto o un braccio meccanico, poi usa l'_acciarino_. Resta acceso finché ha combustibile."
+}

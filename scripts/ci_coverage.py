@@ -691,6 +691,7 @@ MODS_26_4_CI = (
     "scalablelux",
     "techoptimizer",
     "create-control",
+    "create-low-heated",
     "latexcraft",
 )
 

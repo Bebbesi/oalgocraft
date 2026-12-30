@@ -1,0 +1,10 @@
+{
+  "block.createlowheated.basic_burner": "Basic Burner",
+  "createlowheated.goggles.empty": "No fuel",
+  "createlowheated.goggles.fuel": "%s x%s",
+  "createlowheated.goggles.heated": "Heated",
+  "createlowheated.goggles.unlit": "Light it with Flint and Steel",
+  "block.createlowheated.basic_burner.tooltip.summary": "Burns any _furnace fuel_, such as _coal_, and heats a _Basin_ or a _Steam Engine_ boiler like a _Blaze Burner_ on normal fuel. It cannot _superheat_.",
+  "block.createlowheated.basic_burner.tooltip.condition1": "Starting the fire",
+  "block.createlowheated.basic_burner.tooltip.behaviour1": "Put in _fuel_ by hand, funnel or Mechanical Arm, then use _Flint and Steel_ on it. It keeps burning while it has fuel."
+}
