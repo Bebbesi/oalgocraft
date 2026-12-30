@@ -5,7 +5,7 @@ Deterministic, idempotent --check / --apply OW2 ASM 9.x bug-fixer & optimizer.
 Targets exclusive JAR-6 slice (4 JARs):
   1. ImmersiveEngineering-Suite-26.4.jar
   2. EnderIO-Suite-26.4.jar
-  3. oritech-2.0.0-exp18.jar
+  3. Oritech-Suite-26.4.jar
   4. pneumaticcraft-repressurized-8.2.25+mc26.4.jar
 
 Fixes & high-ROI Java 25 optimizations applied in one atomic pass per JAR:
@@ -55,7 +55,7 @@ Fixes & high-ROI Java 25 optimizations applied in one atomic pass per JAR:
      `IOOverlayBlockStateModel`, `TransferUtil`, `CapacitorBankBlockEntity`,
      `SolarPanelBlockEntity`.
 
-  [oritech-2.0.0-exp18.jar]
+  [Oritech-Suite-26.4.jar]
   1. P0 Server tick crash fix — guard 5 unprotected `BlockCapabilityCache.getCapability()`
      calls inside `try (Transaction)` blocks (whose catch-Throwable rethrows rather than
      catching `IllegalStateException` on invalidated/unloaded neighbor chunks):
@@ -124,7 +124,7 @@ from jar_tools import (
 TARGET_JARS = (
     "EnderIO-Suite-26.4.jar",
     "ImmersiveEngineering-Suite-26.4.jar",
-    "oritech-2.0.0-exp18.jar",
+    "Oritech-Suite-26.4.jar",
     "pneumaticcraft-repressurized-8.2.25+mc26.4.jar",
 )
 TARGET_SET = set(TARGET_JARS)
@@ -1757,7 +1757,7 @@ public final class PatchS50Jar6 implements Opcodes {
     }
 
     // =========================================================================
-    // 3. oritech-2.0.0-exp18.jar
+    // 3. Oritech-Suite-26.4.jar
     // =========================================================================
 
     private static boolean patchOritechGenericPipeNeighborGuard(ClassNode cn) {

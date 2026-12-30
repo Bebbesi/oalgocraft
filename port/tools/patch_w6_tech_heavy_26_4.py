@@ -15,7 +15,7 @@ Deterministic, idempotent --apply / --check OW2 ASM 9.x patcher covering 4 JARs
        Guard ServerboundCycleIOConfigPacket (playToServer) with level.isLoaded(pos)
        so arbitrary BlockPos values cannot force-load unloaded chunks on the server
        thread (without adding a reach cap that would break remote Enderface access).
-  2. oritech-2.0.0-exp18.jar (9 classes, all verified playToServer handlers)
+  2. Oritech-Suite-26.4.jar (9 classes, all verified playToServer handlers)
      - RedstoneAddonBlockEntity.receiveOnServer:
        Guard level.isLoaded(pos) AND bounds-check targetMode against
        RedstoneMode.values().length (prevents ArrayIndexOutOfBoundsException).
@@ -73,7 +73,7 @@ from jar_tools import (
 )
 
 EIO_JAR = "EnderIO-Suite-26.4.jar"
-ORI_JAR = "oritech-2.0.0-exp18.jar"
+ORI_JAR = "Oritech-Suite-26.4.jar"
 IE_JAR = "ImmersiveEngineering-Suite-26.4.jar"
 PNC_JAR = "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
 
@@ -126,7 +126,7 @@ import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class W6TechHeavyPatcher {
     private static final String EIO_JAR = "EnderIO-Suite-26.4.jar";
-    private static final String ORI_JAR = "oritech-2.0.0-exp18.jar";
+    private static final String ORI_JAR = "Oritech-Suite-26.4.jar";
     private static final String IE_JAR = "ImmersiveEngineering-Suite-26.4.jar";
     private static final String PNC_JAR = "pneumaticcraft-repressurized-8.2.25+mc26.4.jar";
 

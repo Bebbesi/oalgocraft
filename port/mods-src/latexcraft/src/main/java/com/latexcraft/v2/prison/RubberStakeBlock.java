@@ -64,7 +64,7 @@ public class RubberStakeBlock extends Block implements SimpleWaterloggedBlock {
         FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection().getOpposite())
-                .setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
+                .setValue(WATERLOGGED, fluid.isSourceOfType(Fluids.WATER));
     }
 
     @Override

@@ -227,7 +227,7 @@ public sealed class HostMonitorService : IDisposable
 }
 
 /// <summary>
-/// Cached hardware component name discovery and sidebar formatting helpers for INFO DRAKE and SERVER METRICS.
+/// Cached hardware component name discovery and sidebar formatting helpers for INFO PC and SERVER METRICS.
 /// </summary>
 public static class DrakeHardwareInfo
 {

@@ -13,7 +13,7 @@ Targets (--target):
                with overflow ConcurrentHashMap fallback). Deduplicated values()
                also cuts VsiCore.registerBlockStates iterations by ~250x.
 
-  tacz      tacz-neoforge-26.4-1.2.0-hotfix2.jar:
+  tacz      TaCZ-Suite-26.4.jar:
             Removes the hardcoded "tacz".equals(namespace) eager-load bypass in
             ClientAssetsManager.lambda$reloadAndRegister${0,1} and
             ClientAssetLoadDispatcher.preload when ResourceConfig.ENABLE_LAZY_CLIENT_ASSET_LOAD
@@ -1284,7 +1284,7 @@ public final class EntitiesAnimRamPatcher implements Opcodes {
     }
 
     // =========================================================================
-    // Target 2: tacz-neoforge-26.4-1.2.0-hotfix2.jar
+    // Target 2: TaCZ-Suite-26.4.jar
     // =========================================================================
     private static final String NF_CONFIG_VALUE = "net/neoforged/neoforge/common/ModConfigSpec$ConfigValue";
 

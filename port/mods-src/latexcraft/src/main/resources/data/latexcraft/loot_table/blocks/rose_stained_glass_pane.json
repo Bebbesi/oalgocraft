@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "rolls": 1,
+      "bonus_rolls": 0,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:rose_stained_glass_pane"
+        }
+      ]
+    }
+  ],
+  "random_sequence": "latexcraft:blocks/rose_stained_glass_pane"
+}

@@ -226,10 +226,11 @@ void main() {
 
 	Indirect_lighting += doBlockLightLighting(Torch_Color, lightmap.x, feetPlayerPos, lpvPos, mat3(gbufferModelViewInverse) * vec3(0.0, 1.0, 0.0));
 
-	// Gentle luminous twilight & subterranean cavern sheen floor so goo-orb rain, crystal sparkles & drips gleam cleanly
+	// Gentle luminous twilight & deep-cavern sheen floor so goo-orb rain, geode spores, crystal sparkles & molten embers gleam cleanly
 	float nightBoost = 1.0 - smoothstep(-0.06, 0.18, sunElevation);
 	float cavernBoost = (1.0 - smoothstep(0.04, 0.34, clamp(eyeBrightnessSmooth.y / 240.0, 0.0, 1.0))) * (1.0 - smoothstep(0.02, 0.28, lightmap.y));
-	float glowBoost = max(nightBoost, cavernBoost * 0.65);
+	float deepCavernBoost = mix(0.65, 0.88, 1.0 - smoothstep(16.0, 48.0, worldPos.y));
+	float glowBoost = max(nightBoost, cavernBoost * deepCavernBoost);
 	float chroma = max(Albedo.r, max(Albedo.g, Albedo.b)) - min(Albedo.r, min(Albedo.g, Albedo.b));
 	vec3 twilightSheen = Albedo * (0.08 + 0.34 * glowBoost * clamp(chroma * 1.4 + luma(Albedo) * 0.5, 0.0, 1.0));
 

@@ -82,3 +82,6 @@ Excluded in `sourceSets.main.java.exclude` because upstream targets are absent o
   - `TileEntityWirelessTransmissionStation`: switched all 4 to 2-arg `setupIOConfig(type, container).setDataType(DataType.INPUT_OUTPUT, side)`.
   - `TileEntityPlantingStation`: switched to 2-arg `setupIOConfig(CHEMICAL, chemicalTank)` + `setDataType(DataType.INPUT_OUTPUT, RelativeSide.RIGHT)` + `setCanEject(false)`.
 - **Verify**: Spliced 3 TileEntity `.class` files + `$ComputerHandler` inner classes (`major=69`) into `out/jars/mekmm-1.4.3-mc26.4.jar` (3,577,041 B, SHA-256 `8F436CFDC6486E4BF233970B6631D23DDF7B776D57EFBCBEDCC59B451C500A81`). `verify_jar.py --skip-links`: `PASS, 509 classes, max_major=69, errors=0, warnings=0`.
+
+## Replicator Screen Fix (2026-12-30)
+- Replicators and replicating factories return `null` from `getRecipeType()`. Mekanism's `GuiMekanismTile.createRecipeBookComponent` now skips the recipe book for them instead of throwing, which had kicked the player. Applied to `Mekanism-Suite-26.4.jar` by `port/tools/patch_mekanism_recipe_book_null_type_26_4.py`.

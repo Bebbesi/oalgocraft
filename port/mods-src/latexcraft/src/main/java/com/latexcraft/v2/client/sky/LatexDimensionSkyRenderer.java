@@ -1,5 +1,6 @@
 package com.latexcraft.v2.client.sky;
 
+import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.dimension.ModDimensionV2;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 import com.mojang.blaze3d.systems.RenderSystem;
@@ -28,11 +29,14 @@ import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.minecraft.client.renderer.texture.TextureResources;
 import net.minecraft.data.AtlasIds;
 import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManager;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.ARGB;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.CustomSkyboxRenderer;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
 import org.jetbrains.annotations.Nullable;
@@ -60,7 +64,10 @@ import org.joml.Vector4f;
  * {@link MethodHandle} and {@link #renderSky} yields cleanly ({@code return false}) so Iris/Bliss
  * renders its volumetric sunset/ringed-planet/aurora pass with zero double-skybox artifacts.
  */
-public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, AutoCloseable {
+public final class LatexDimensionSkyRenderer
+        implements CustomSkyboxRenderer, ResourceManagerReloadListener, AutoCloseable {
+
+    public static final Identifier RELOAD_LISTENER_ID = ModIdsV2.id("latex_dimension_skybox");
 
     private static final Identifier SUN_SPRITE = Identifier.withDefaultNamespace("sun");
 
@@ -136,14 +143,17 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
 
     /**
      * Idempotently registers this renderer onto NeoForge's {@code CUSTOM_SKYBOX_RENDERER} client
-     * registry for {@link ModDimensionV2#LATEX_DIMENSION_TYPE_KEY}. Must only be called on
-     * {@code Dist.CLIENT}.
+     * registry for {@link ModDimensionV2#LATEX_DIMENSION_TYPE_KEY} and wires a resource-reload
+     * listener via {@link AddClientReloadListenersEvent} so F3+T closes static {@link GpuBuffer}s
+     * and rebuilds fresh {@code SUN_SPRITE} atlas UVs cleanly with zero GPU buffer leaks.
+     * Must only be called on {@code Dist.CLIENT}.
      */
     public static void register(IEventBus modEventBus) {
         if (modEventBus == null || !REGISTERED.compareAndSet(false, true)) {
             return;
         }
         modEventBus.addListener(LatexDimensionSkyRenderer::onRegisterClientRegistries);
+        modEventBus.addListener(LatexDimensionSkyRenderer::onAddClientReloadListeners);
     }
 
     private static void onRegisterClientRegistries(RegisterEvent event) {
@@ -154,6 +164,25 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
                     LatexDimensionSkyRenderer::getInstance
             );
         }
+    }
+
+    private static void onAddClientReloadListeners(AddClientReloadListenersEvent event) {
+        event.addListener(RELOAD_LISTENER_ID, INSTANCE);
+    }
+
+    @Override
+    public void onResourceManagerReload(ResourceManager resourceManager) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc != null && !mc.isSameThread()) {
+            mc.execute(this::close);
+        } else {
+            this.close();
+        }
+    }
+
+    /** Returns {@code true} if static skybox {@link GpuBuffer}s are currently initialized. */
+    public boolean areBuffersInitialized() {
+        return buffersInitialized;
     }
 
     /**
@@ -858,6 +887,12 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         crescentDiscBuffer = null;
         nebulaRibbonBuffer = null;
         starBuffer = null;
+        celestialsAtlas = null;
+        skyDiscPipeline = null;
+        sunriseSunsetPipeline = null;
+        celestialPipeline = null;
+        starsPipeline = null;
+        starIndexCount = 0;
         buffersInitialized = false;
     }
 

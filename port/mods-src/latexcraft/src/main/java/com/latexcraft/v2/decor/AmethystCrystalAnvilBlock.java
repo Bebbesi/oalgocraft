@@ -15,6 +15,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -98,7 +99,14 @@ public final class AmethystCrystalAnvilBlock extends Block implements SimpleWate
             InteractionHand hand,
             BlockHitResult hitResult
     ) {
-        if (hand != InteractionHand.MAIN_HAND) {
+        if (hand != InteractionHand.MAIN_HAND || stack.getItem() instanceof BlockItem) {
+            return InteractionResult.PASS;
+        }
+        ItemStack off = player.getOffhandItem();
+        if (!isRepairableLatexCraftStack(stack)
+                && !isValidReagentStack(stack)
+                && !isRepairableLatexCraftStack(off)
+                && !isValidReagentStack(off)) {
             return InteractionResult.PASS;
         }
         return attemptZeroXpCrystalRepair(level, pos, player);

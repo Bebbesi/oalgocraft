@@ -3,7 +3,7 @@
 
 Deterministic, idempotent --apply / --check patcher fixing the continuous
 standing-still FOV zoom-in/zoom-out pulse loop in
-`tacz-neoforge-26.4-1.2.0-hotfix2.jar`:
+`TaCZ-Suite-26.4.jar`:
 
 - `com/tacz/guns/client/event/CameraSetupEvent.applyScopeMagnification` and
   `applyGunModelFovModifying` (both `@SubscribeEvent` on
@@ -50,7 +50,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_paths as find_asm_jars, rewrite_jar_atomic
 
-TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TACZ_JAR = "TaCZ-Suite-26.4.jar"
 TARGET_CLASS = "com/tacz/guns/client/event/CameraSetupEvent.class"
 
 DEFAULT_JAVA_CANDIDATES: tuple[str, ...] = (

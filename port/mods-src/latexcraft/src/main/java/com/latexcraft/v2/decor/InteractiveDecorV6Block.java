@@ -371,7 +371,7 @@ public final class InteractiveDecorV6Block extends Block implements SimpleWaterl
     @Override
     public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
         FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
-        boolean waterlogged = fluid.getType() == Fluids.WATER;
+        boolean waterlogged = fluid.isSourceOfType(Fluids.WATER);
         int initialMode = kind.defaultMode();
         if (kind == DecorKind.OBSIDIAN_FIREPLACE_HEARTH && waterlogged) {
             initialMode = 0;
@@ -499,6 +499,7 @@ public final class InteractiveDecorV6Block extends Block implements SimpleWaterl
             DecorSeatEntity.releaseSeatsAt(level, pos);
         }
         super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     @Override

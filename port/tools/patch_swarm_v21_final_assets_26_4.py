@@ -36,7 +36,7 @@ items across 15 client+shared JARs (assets/ only — zero .class or data/ edits)
 6. Abnormals-Suite-26.4.jar (32 particle_missingno in 1 file):
    - Adds particle to blueprint:models/item/template_chest.json.
 7. Cataclysm-Suite-26.4.jar (20), Mekanism-Suite-26.4.jar (8),
-   oritech-2.0.0-exp18.jar (32), easy-villagers-neoforge-1.1.49+26.4.jar (9),
+   Oritech-Suite-26.4.jar (32), easy-villagers-neoforge-1.1.49+26.4.jar (9),
    goety-3.2.3.jar (8), AlexsCaves-Suite-26.4.jar (3),
    malum-26.4-1.8.2.jar (1), IronsSpellbooks-Suite-26.4.jar (1),
    Quark-Suite-26.4.jar (1):
@@ -579,7 +579,7 @@ DISPATCH: dict[str, Callable[[Path, bool], bool]] = {
     "Mekanism-Suite-26.4.jar": make_builtin_particle_patcher(
         "mekanism_extras", "assets/mekanism_extras/models/item/absolute_energy_cube.json", "minecraft:block/iron_block"
     ),
-    "oritech-2.0.0-exp18.jar": make_builtin_particle_patcher(
+    "Oritech-Suite-26.4.jar": make_builtin_particle_patcher(
         "oritech", "assets/oritech/models/item/assembler.json", "minecraft:block/iron_block"
     ),
     "easy-villagers-neoforge-1.1.49+26.4.jar": make_builtin_particle_patcher(

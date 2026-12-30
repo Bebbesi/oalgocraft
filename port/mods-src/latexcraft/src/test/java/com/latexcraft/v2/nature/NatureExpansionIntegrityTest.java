@@ -134,9 +134,9 @@ class NatureExpansionIntegrityTest {
         List<String> natureIds = ModIdsV2.NATURE_EXPANSION_BLOCK_IDS;
         assertEquals(26, natureIds.size(), "Expected exactly 26 Phase-3 natural expansion block IDs");
         assertEquals(natureIds, ModNatureExpansionV2.REGISTERED_BLOCK_IDS);
-        assertEquals(251, ModIdsV2.BLOCK_IDS.size(), "Expected 251 total v2..v8 blocks");
-        assertEquals(247, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 247 placeable v2..v8 block items");
-        assertEquals(378, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 378 total v2..v8 items");
+        assertEquals(261, ModIdsV2.BLOCK_IDS.size(), "Expected 261 total v2..v9 blocks");
+        assertEquals(257, ModIdsV2.PLACEABLE_BLOCK_ITEM_IDS.size(), "Expected 257 placeable v2..v9 block items");
+        assertEquals(392, ModIdsV2.ALL_V2_ITEM_IDS.size(), "Expected 392 total v2..v9 items");
 
         Set<String> v1Ids = Set.copyOf(ModIds.ALL_CANONICAL_IDS);
         Set<String> archIds = Set.copyOf(ModIdsV2.ARCH_EXPANSION_BLOCK_IDS);

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-p3b null-safety fix for productivebees-26.4-13.13.0.jar BlockConversionRecipeCategory.setRecipe.
+p3b null-safety fix for ProductiveBees-Suite-26.4.jar BlockConversionRecipeCategory.setRecipe.
 
 Root cause (found in client latest.log during JEI startup load):
   `cy.jdkdigital.productivebees.compat.jei.BlockConversionRecipeCategory.setRecipe`
@@ -28,7 +28,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_jars, find_java_tools
 
-TARGET_JAR = "productivebees-26.4-13.13.0.jar"
+TARGET_JAR = "ProductiveBees-Suite-26.4.jar"
 
 DEFAULT_ASM_DIRS = [
     os.path.join(os.environ.get("LOCALAPPDATA", ""), "OalgoCraft", "_client", "libraries", "org", "ow2", "asm"),

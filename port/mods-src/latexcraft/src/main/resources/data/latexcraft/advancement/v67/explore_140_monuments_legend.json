@@ -1,0 +1,221 @@
+{
+  "parent": "latexcraft:v5/grand_explorer_76",
+  "display": {
+    "icon": {
+      "id": "latexcraft:abyssal_structure_compass"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.explore_140_monuments_legend.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.explore_140_monuments_legend.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "cave_bioluminescent_mushroom_sanctum": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:cave_bioluminescent_mushroom_sanctum"
+            }
+          }
+        }
+      }
+    },
+    "cave_magma_abyss_forge_bridge": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:cave_magma_abyss_forge_bridge"
+            }
+          }
+        }
+      }
+    },
+    "cave_obsidian_geode_vault": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:cave_obsidian_geode_vault"
+            }
+          }
+        }
+      }
+    },
+    "cave_subterranean_waterfall_shrine": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:cave_subterranean_waterfall_shrine"
+            }
+          }
+        }
+      }
+    },
+    "cave_crystal_organ_cloister": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:cave_crystal_organ_cloister"
+            }
+          }
+        }
+      }
+    },
+    "cave_abyssal_bathhouse_oasis": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:cave_abyssal_bathhouse_oasis"
+            }
+          }
+        }
+      }
+    },
+    "velvet_royal_stables_pavilion": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:velvet_royal_stables_pavilion"
+            }
+          }
+        }
+      }
+    },
+    "abyssal_manta_harbor_pier": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:abyssal_manta_harbor_pier"
+            }
+          }
+        }
+      }
+    },
+    "obsidian_sky_citadel_gate": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:obsidian_sky_citadel_gate"
+            }
+          }
+        }
+      }
+    },
+    "amethyst_crystal_botanical_dome": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:amethyst_crystal_botanical_dome"
+            }
+          }
+        }
+      }
+    },
+    "crimson_obsidian_bathhouse": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:crimson_obsidian_bathhouse"
+            }
+          }
+        }
+      }
+    },
+    "pearlescent_grand_pagoda_bridge": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:pearlescent_grand_pagoda_bridge"
+            }
+          }
+        }
+      }
+    },
+    "citadel_pantheon_hall_of_heroes": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:citadel_pantheon_hall_of_heroes"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "cave_bioluminescent_mushroom_sanctum",
+      "cave_magma_abyss_forge_bridge",
+      "cave_obsidian_geode_vault",
+      "cave_subterranean_waterfall_shrine",
+      "cave_crystal_organ_cloister",
+      "cave_abyssal_bathhouse_oasis"
+    ],
+    [
+      "velvet_royal_stables_pavilion",
+      "abyssal_manta_harbor_pier",
+      "obsidian_sky_citadel_gate",
+      "amethyst_crystal_botanical_dome",
+      "crimson_obsidian_bathhouse",
+      "pearlescent_grand_pagoda_bridge",
+      "citadel_pantheon_hall_of_heroes"
+    ]
+  ],
+  "rewards": {
+    "experience": 1500
+  }
+}

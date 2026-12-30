@@ -88,6 +88,7 @@ public final class AmethystCrystalFoxEntity extends PathfinderMob {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
@@ -98,6 +99,9 @@ public final class AmethystCrystalFoxEntity extends PathfinderMob {
         }
         BlockPos.MutableBlockPos below = SPAWN_CHECK_POS.get();
         below.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        if (level.isOutsideBuildHeight(below)) {
+            return false;
+        }
         BlockState floor = level.getBlockState(below);
         return !floor.isAir() && floor.getFluidState().isEmpty();
     }

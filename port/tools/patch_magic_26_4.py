@@ -55,7 +55,7 @@ Deterministic, idempotent --apply / --check script for MC 26.4 / NeoForge 26.4.0
    - aether & deep_aether: adds particle textures to doorway/wall/locked models; removes
      redundant flower_amount: "1|2|3|4" from deep_aether:glowing_spores.json; removes
      aether dead refmap.
-9. productivebees-26.4-13.13.0.jar:
+9. ProductiveBees-Suite-26.4.jar:
    - Migrates honey_bucket to NeoForge 26.4 DynamicFluidContainerModel (neoforge:fluid_container
      in items/honey_bucket.json) and removes broken legacy models/item/honey_bucket.json.
    - Adds missing blockstates, block models, item models, and items/*.json for all 6 missing
@@ -129,7 +129,7 @@ BATCH6_JARS = (
     "naturalist-neoforge-26.4-2.0.7.jar",
     "neapolitan-26.4-6.1.0.jar",
     "occultism-26.4-neoforge-1.272.1.jar",
-    "productivebees-26.4-13.13.0.jar",
+    "ProductiveBees-Suite-26.4.jar",
     "Quark-26.4-4.1-490.jar",
     "simplemagnets-1.1.12.2-neoforge-mc26.4.jar",
     "TinkersConstruct-26.4-3.12.1-port.11.jar",
@@ -2041,7 +2041,7 @@ def process_jar_resources(jar_path: Path, apply_mode: bool) -> list[str]:
                         updated_files[n] = format_json(d)
                         issues.append(f"MISSING_PARTICLE:{n}")
 
-        elif fname == "productivebees-26.4-13.13.0.jar":
+        elif fname == "ProductiveBees-Suite-26.4.jar":
             hb_item = "assets/productivebees/items/honey_bucket.json"
             hb_model = "assets/productivebees/models/item/honey_bucket.json"
             hb_obj = json.loads(get_bytes(hb_item).decode("utf-8-sig"))

@@ -4,7 +4,7 @@
 Deterministic, idempotent --apply / --check patcher fixing 3 client bugs from
 live Minecraft 26.4 / NeoForge playtest logs:
 
-1. `productivebees-26.4-13.13.0.jar`
+1. `ProductiveBees-Suite-26.4.jar`
    - `cy/jdkdigital/productivebees/client/render/ingredient/BeeRenderer.render`:
      Called `EntityRenderDispatcher.extractEntity(entity, 1.0f)` on cached,
      unspawned JEI `Bee` entities whose `Entity.id == 0`. In MC 26.4,
@@ -57,7 +57,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_paths as find_asm_jars, rewrite_jar_atomic
 
-PB_JAR = "productivebees-26.4-13.13.0.jar"
+PB_JAR = "ProductiveBees-Suite-26.4.jar"
 SL_JAR = "TR7ZW-Suite-26.4.jar"
 DH_JAR = "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar"
 

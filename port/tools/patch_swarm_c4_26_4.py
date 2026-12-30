@@ -29,7 +29,7 @@ Strictly scoped to the 5 C4 jars:
        Keeps separate server/client instances to avoid singleplayer thread-sharing race on `locked`,
        and adds `equals(Object)` (`o != null && o.getClass() == this.getClass()`) and `hashCode()`
        (`this.getClass().hashCode()`).
-  5. `tacz-neoforge-26.4-1.2.0-hotfix2.jar` — `com.tacz.guns.init.ModRecipe.lambda$static$2()`
+  5. `TaCZ-Suite-26.4.jar` — `com.tacz.guns.init.ModRecipe.lambda$static$2()`
      for `GunPegboardDyeRecipe` (verified stateless, 0 instance fields). Rewrites `lambda$static$2`
      to share one local `GunPegboardDyeRecipe` instance across `MapCodec.unit` and `StreamCodec.unit`.
 
@@ -69,7 +69,7 @@ OWNED_JARS = {
     "deep_aether-26.4-1.1.5.1.jar",
     "dungeonsdelight-neoforge-26.4-1.5.2.jar",
     "Quark-26.4-4.1-490.jar",
-    "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+    "TaCZ-Suite-26.4.jar",
 }
 
 ASM_SPECS = (
@@ -96,12 +96,12 @@ ASM_SPECS = (
     ),
     (
         "tacz_pegboard_recipe_check",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "TaCZ-Suite-26.4.jar",
         "com/tacz/guns/crafting/GunPegboardDyeRecipe.class",
     ),
     (
         "tacz_mod_recipe",
-        "tacz-neoforge-26.4-1.2.0-hotfix2.jar",
+        "TaCZ-Suite-26.4.jar",
         "com/tacz/guns/init/ModRecipe.class",
     ),
 )

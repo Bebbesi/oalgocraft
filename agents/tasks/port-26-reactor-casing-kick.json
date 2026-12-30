@@ -1,0 +1,11 @@
+{
+  "id": "port-26-reactor-casing-kick",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Place reactor casings without a disconnect",
+  "description": "Create Atomic's reactor casing returns its tank with a type that the pack's Create does not look for. Create got no tank, the NullPointerException kicked the player who placed a casing, and reactors never formed. patch_createatomic_reactor_tank_26_4.py adds the missing bridge method. Drawing the block also needs patch_create_addon_render_state_26_4.py.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Create-Suite-26.4.jar still has to be published."
+}

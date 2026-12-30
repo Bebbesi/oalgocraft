@@ -18,6 +18,8 @@ public partial class MainWindow : Window
     private readonly MicrosoftAuthService _authService = new();
     private readonly AccessService _access = new();
     private bool _accessGranted;
+    private bool _developer; // the server says this account is a developer: only then the channel menu is there
+    private bool _showingChannel;
     private bool _registerMode;
     private bool _gateBusy;
     private readonly MinecraftLaunchService _launchService;
@@ -58,6 +60,7 @@ public partial class MainWindow : Window
         Tagline.Text = string.Join(" ", Tagline.Text.ToCharArray()); // letter-spaced, like the website
         _progressAnimation = BuildProgressAnimation();
 
+        _access.Channel = LauncherSettings.PackChannel; // ApplyAccess puts it back to Main for a player
         _launchService = new MinecraftLaunchService();
         _packSync = new PackSyncService(_launchService.Paths, _releaseClient);
         _modUpdates = new ModUpdateService(_launchService.Paths, _access);
@@ -126,6 +129,8 @@ public partial class MainWindow : Window
         MenuGrid.Visibility = open;
         AccountPanel.Visibility = open;
         LauncherAccountLine.Visibility = open;
+        ChannelBox.Visibility = DeveloperText.Visibility =
+            _accessGranted && _developer ? Visibility.Visible : Visibility.Collapsed;
         AccessGate.Visibility = _accessGranted ? Visibility.Collapsed : Visibility.Visible;
         GateChecking.Visibility = gate == Gate.Checking ? Visibility.Visible : Visibility.Collapsed;
         GateSignIn.Visibility = gate == Gate.SignIn ? Visibility.Visible : Visibility.Collapsed;
@@ -193,6 +198,9 @@ public partial class MainWindow : Window
     private void ApplyAccess(AccessState state)
     {
         _playClosed = state.HasAccess && !state.PlayEnabled ? state.PlayMessage : null;
+        _developer = state.HasAccess && state.IsDeveloper;
+        if (state.HasAccess) // before the gate opens and the first mod check runs
+            UseChannel(LauncherSettings.EffectiveChannel(_developer, LauncherSettings.PackChannel));
         if (state.HasAccess)
         {
             ShowGate(Gate.Open);
@@ -206,6 +214,32 @@ public partial class MainWindow : Window
 
         GateLockedName.Text = state.User;
         ShowGate(Gate.Locked);
+    }
+
+    // ------------------------------------------------------------------ channel (developers only)
+
+    /// <summary>Takes the pack from this channel from now on. The files change at the next Play, update or Repair.</summary>
+    private void UseChannel(PackChannel channel)
+    {
+        _showingChannel = true;
+        ChannelBox.SelectedIndex = (int)channel;
+        _showingChannel = false;
+        if (_access.Channel == channel)
+            return;
+        _access.Channel = channel;
+        _modUpdates.ResetForChannelChange();
+        ModStatusLine.Visibility = Visibility.Collapsed; // it described the other channel
+    }
+
+    private async void ChannelBox_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_showingChannel || !_developer || !_accessGranted || ChannelBox.SelectedIndex < 0)
+            return;
+        var channel = (PackChannel)ChannelBox.SelectedIndex;
+        LauncherSettings.PackChannel = channel;
+        UseChannel(channel);
+        SetStatus(_packSync.NeedsChannelSwitch(channel) ? $"{channel} selected. Press Play to download it." : "");
+        await CheckModUpdatesAsync(forceFetch: true, promptIfChanged: false);
     }
 
     private void ShowSignIn(bool register, string? message = null, bool error = false)
@@ -531,7 +565,8 @@ public partial class MainWindow : Window
 
         // Everything is downloaded here, after Play, never when the launcher opens (unless the player accepts a mod update prompt).
         var syncMods = true;
-        if (CanCheckModUpdates() && _modUpdates.Prompts.DismissedFingerprint is not null)
+        if (CanCheckModUpdates() && _modUpdates.Prompts.DismissedFingerprint is not null &&
+            !_packSync.NeedsChannelSwitch(_access.Channel)) // a new channel always brings its own mods
         {
             SetBusy(true);
             SetStatus("Checking for mod updates…");
@@ -1285,6 +1320,7 @@ public partial class MainWindow : Window
         ChangeFolderButton.IsEnabled = open;
         AccountActionButton.IsEnabled = usable;
         LauncherLogoutButton.IsEnabled = idle;
+        ChannelBox.IsEnabled = open;
     }
 
     private void ShowProgress(bool show)

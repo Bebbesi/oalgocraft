@@ -4,7 +4,7 @@ Deterministic, idempotent --check / --apply OW2 ASM 9.x bug-fixer & Java 25 opti
 
 Exclusive Slice JAR-8 targets:
   1. Titanium-Suite-26.4.jar
-  2. productivebees-26.4-13.13.0.jar (+ nested META-INF/jarjar/cy.jdkdigital.productivelib.productivelib-26.4-0.2.0.jar)
+  2. ProductiveBees-Suite-26.4.jar (+ nested META-INF/jarjar/cy.jdkdigital.productivelib.productivelib-26.4-0.2.0.jar)
   3. Mystical-Suite-26.4.jar
   4. Cucumber-Suite-26.4.jar
   5. Bronze-Suite-26.4.jar
@@ -24,7 +24,7 @@ Fixes & Java 25 Optimizations:
     - TransporterBlock.getShape: zero-alloc indexed loop replacing stream().reduce().orElseGet().
     - ConveyorBlock.{getShape,getShapes}: lazy-cached static VoxelShapes (eliminates Shapes.box() allocs).
 
-  productivebees-26.4-13.13.0.jar (+ nested productivelib-26.4-0.2.0.jar, ZIP_STORED preserved):
+  ProductiveBees-Suite-26.4.jar (+ nested productivelib-26.4-0.2.0.jar, ZIP_STORED preserved):
     - AdvancedBeehiveBlockEntityAbstract.{getTimeInHive,willLeaveHive}: TypedEntityData.getUnsafe()
       instead of copyTagWithoutId() (eliminates deep CompoundTag clones on every hive check).
     - ProductiveBeesConfig + SolitaryNest/BeeNestHelmet/EventHandler: guard SERVER_CONFIG tooltip
@@ -91,7 +91,7 @@ TARGET_JARS = (
     "Cucumber-Suite-26.4.jar",
     "Mystical-Suite-26.4.jar",
     "Titanium-Suite-26.4.jar",
-    "productivebees-26.4-13.13.0.jar",
+    "ProductiveBees-Suite-26.4.jar",
 )
 
 JAVA_SRC = r"""
@@ -210,7 +210,7 @@ public final class PatchS50Jar8 implements Opcodes {
                     continue;
                 }
                 byte[] updated = null;
-                if (!isInner && jarName.equals("productivebees-26.4-13.13.0.jar")
+                if (!isInner && jarName.equals("ProductiveBees-Suite-26.4.jar")
                         && name.equals("META-INF/jarjar/cy.jdkdigital.productivelib.productivelib-26.4-0.2.0.jar")) {
                     updated = transformZip("productivelib", data, apply, ctr, true);
                 } else if (name.endsWith(".class") && !name.startsWith("META-INF/")) {
@@ -260,7 +260,7 @@ public final class PatchS50Jar8 implements Opcodes {
 
     // ==================== Mixin JSON compat upgrades ====================
     static byte[] transformMixinJson(String jarName, String entry, byte[] data, boolean apply, Counter ctr) {
-        boolean target = (jarName.equals("productivebees-26.4-13.13.0.jar") && entry.equals("productivebees.mixin.json"))
+        boolean target = (jarName.equals("ProductiveBees-Suite-26.4.jar") && entry.equals("productivebees.mixin.json"))
                 || (jarName.equals("productivelib") && entry.equals("productivelib.mixin.json"))
                 || (jarName.equals("Bronze-Suite-26.4.jar") && (entry.equals("bronze.mixins.json") || entry.equals("bronze.neoforge.mixins.json")));
         if (!target) return null;
@@ -459,7 +459,7 @@ public final class PatchS50Jar8 implements Opcodes {
                     || cls.equals("com/buuz135/industrial/block/transportstorage/tile/TransporterTile")
                     || cls.equals("com/buuz135/industrial/block/transportstorage/TransporterBlock")
                     || cls.equals("com/buuz135/industrial/block/transportstorage/ConveyorBlock");
-            case "productivebees-26.4-13.13.0.jar" -> cls.equals("cy/jdkdigital/productivebees/ProductiveBeesConfig")
+            case "ProductiveBees-Suite-26.4.jar" -> cls.equals("cy/jdkdigital/productivebees/ProductiveBeesConfig")
                     || cls.equals("cy/jdkdigital/productivebees/common/block/entity/AdvancedBeehiveBlockEntityAbstract")
                     || cls.equals("cy/jdkdigital/productivebees/common/block/SolitaryNest")
                     || cls.equals("cy/jdkdigital/productivebees/common/item/BeeNestHelmet")

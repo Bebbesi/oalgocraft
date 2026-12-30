@@ -75,7 +75,7 @@ GECKO_FILES = {
     "mekanism_turrets-26.4-2.2.4.jar": 8,
     MOWZIES: 38,
     "ntgl-26.4-3.1.8.jar": 51,
-    "productivebees-26.4-13.13.0.jar": 14,
+    "ProductiveBees-Suite-26.4.jar": 14,
 }
 
 TEX = "textures/entity/"

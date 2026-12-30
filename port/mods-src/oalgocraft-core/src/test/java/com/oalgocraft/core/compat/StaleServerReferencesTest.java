@@ -2,6 +2,7 @@ package com.oalgocraft.core.compat;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.oalgocraft.core.compat.StaleServerReferences.Cleanup;
@@ -11,8 +12,13 @@ import io.netty.util.concurrent.EventExecutor;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import net.neoforged.bus.api.BusBuilder;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
@@ -26,6 +32,29 @@ final class StaleServerReferencesTest {
         private static Object fakePlayer;
         private static Map<Object, String> nullMap;
         private static ThreadLocal<String> nullThreadLocal;
+        private static final Manager INSTANCE = new Manager();
+        private static Manager noInstance;
+    }
+
+    static class ManagerBase {
+        private Object server = "old server";
+    }
+
+    static final class Manager extends ManagerBase {
+        private final Listener categories = new Listener();
+    }
+
+    /** The shape of Pufferfish's ChangeListener. */
+    public static final class Listener {
+        private Object value = Optional.of("old");
+        private boolean undone;
+        private Runnable undo = () -> undone = true;
+
+        public void set(Object value, Runnable undo) {
+            this.undo.run();
+            this.value = value;
+            this.undo = undo;
+        }
     }
 
     private static final Object STOPPED = "stopped level";
@@ -62,6 +91,32 @@ final class StaleServerReferencesTest {
         release(List.of(), target("SOURCES", Cleanup.CLEAR_MAP), target("fakePlayer", Cleanup.SET_NULL));
         assertTrue(LeakyMod.SOURCES.isEmpty());
         assertNull(LeakyMod.fakePlayer);
+    }
+
+    @Test
+    void followsAPathIntoAnObject() {
+        LeakyMod.INSTANCE.categories.set("old", () -> LeakyMod.INSTANCE.categories.undone = true);
+        release(List.of(), target("INSTANCE.server", Cleanup.SET_NULL), target("noInstance.server", Cleanup.SET_NULL),
+                target("INSTANCE.categories", Cleanup.RESET_CHANGE_LISTENER));
+        assertNull(((ManagerBase) LeakyMod.INSTANCE).server);
+        assertTrue(LeakyMod.INSTANCE.categories.undone);
+        assertEquals(Optional.empty(), LeakyMod.INSTANCE.categories.value);
+    }
+
+    public static final class ModMainClass {
+        private Object chunky = "old server";
+
+        @SubscribeEvent
+        public void onServerStopped(ServerStoppedEvent event) { }
+    }
+
+    @Test
+    void findsTheMainClassOfAModOnTheEventBus() throws Exception {
+        IEventBus bus = BusBuilder.builder().build();
+        ModMainClass mod = new ModMainClass();
+        assertNull(StaleServerReferences.listener(bus, ModMainClass.class));
+        bus.register(mod);
+        assertSame(mod, StaleServerReferences.listener(bus, ModMainClass.class));
     }
 
     @Test

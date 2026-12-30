@@ -1,0 +1,11 @@
+{
+  "id": "port-26-renamed-jar-patches",
+  "block": "port-26",
+  "priority": 2,
+  "status": "done",
+  "title": "Name the renamed Oritech, ProductiveBees and TaCZ jars in the patch list",
+  "description": "The three jars became Oritech-Suite, ProductiveBees-Suite and TaCZ-Suite, but port/jar-patches.json and the scripts kept the old names. jar_patches.py verify could not find them, and patches written for them afterwards never reached the published jars.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

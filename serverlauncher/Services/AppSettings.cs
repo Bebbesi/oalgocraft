@@ -10,6 +10,14 @@ public sealed class AppSettings
     public string NeoForgeVersion { get; set; } = "";
     public int HeapGigabytes { get; set; } = 12;  // OalgoCraft: 8 GB minimum, 12 GB recommended (JDK 25 ZGC: -Xms8G -Xmx12G; SoftMaxHeapSize=Xmx-2G on >=16G)
 
+    // Embedded Web Control Panel settings (disabled by default; LAN binding 0.0.0.0 requires non-empty access token)
+    public const int DefaultWebPanelPort = 8765;
+    public const string DefaultWebPanelBindAddress = "127.0.0.1";
+    public bool WebPanelEnabled { get; set; } = false;
+    public string WebPanelBindAddress { get; set; } = DefaultWebPanelBindAddress;
+    public int WebPanelPort { get; set; } = DefaultWebPanelPort;
+    public string WebPanelAccessToken { get; set; } = "";
+
     // Watchdog settings
     public const string DefaultWatchdogRconMessage5Min = "[OalgoCraft Watchdog] Scheduled server restart in 5 minute(s)!";
     public const string DefaultWatchdogRconMessage1Min = "[OalgoCraft Watchdog] Scheduled server restart in 1 minute(s)!";
@@ -136,6 +144,13 @@ public static class SettingsStore
                         data.JavaPath = "java";
                     data.NeoForgeVersion ??= "";
                     data.HeapGigabytes = Math.Clamp(data.HeapGigabytes, 2, 128);
+                    data.WebPanelPort = data.WebPanelPort is >= 1024 and <= 65535
+                        ? data.WebPanelPort
+                        : AppSettings.DefaultWebPanelPort;
+                    data.WebPanelBindAddress = string.Equals(data.WebPanelBindAddress?.Trim(), "0.0.0.0", StringComparison.Ordinal)
+                        ? "0.0.0.0"
+                        : AppSettings.DefaultWebPanelBindAddress;
+                    data.WebPanelAccessToken ??= "";
                     data.WatchdogFreezeTimeoutSeconds = Math.Max(30, data.WatchdogFreezeTimeoutSeconds);
                     data.WatchdogScheduledRestartMinutes = Math.Clamp(data.WatchdogScheduledRestartMinutes, 0, 10080);
                     data.WatchdogDrakeRestartMinutes = Math.Clamp(data.WatchdogDrakeRestartMinutes, 0, DrakeWatchdogService.MaxRestartMinutes);

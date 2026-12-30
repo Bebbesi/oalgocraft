@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Deterministic, idempotent OW2 ASM 9.x + recipe patcher for Productive Bees 13.13.0 (MC 26.4).
 
-Targets `productivebees-26.4-13.13.0.jar` (without modifying `oalgocraft-core`):
+Targets `ProductiveBees-Suite-26.4.jar` (without modifying `oalgocraft-core`):
 
 1. Fixes/removes all 12 un-migrated 1.21 compat recipes that abort datapack loading once
    `productivebees:bee_exists` evaluates true (on 1st load, 2nd world load, or `/reload`):

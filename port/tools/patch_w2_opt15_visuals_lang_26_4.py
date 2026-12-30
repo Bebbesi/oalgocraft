@@ -245,7 +245,7 @@ EN_US_ADDITIONS: dict[str, dict[str, dict[str, str]]] = {
             "entity.occultism.wingnis": "Wingnis",
         },
     },
-    "oritech-2.0.0-exp18.jar": {
+    "Oritech-Suite-26.4.jar": {
         "assets/oritech/lang/en_us.json": {
             "tooltip.oritech.schrodingers_safe.sources": "Applicable energy sources:",
         },
@@ -343,12 +343,12 @@ IT_IT_FIXES: dict[str, dict[str, dict[str, str]]] = {
             "item.occultism.magic_lamp_empty.tooltip_filled": "%s dimora in questa lampada.",
         },
     },
-    "oritech-2.0.0-exp18.jar": {
+    "Oritech-Suite-26.4.jar": {
         "assets/oritech/lang/it_it.json": {
             "tooltip.oritech.energy_stored": "Immagazzinati: %d/%d RF",
         },
     },
-    "productivebees-26.4-13.13.0.jar": {
+    "ProductiveBees-Suite-26.4.jar": {
         "assets/productivebees/lang/it_it.json": {
             "productivebees.information.attribute.health": "Salute: %s/%s",
         },

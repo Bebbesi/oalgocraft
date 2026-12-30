@@ -1,7 +1,7 @@
 r"""Swarm Phase 3r TaCZ bullet registration & sprint animation ASM patcher (MC 26.4).
 
 Deterministic, idempotent --apply / --check patcher fixing TWO P1 TaCZ gameplay bugs in
-`tacz-neoforge-26.4-1.2.0-hotfix2.jar`:
+`TaCZ-Suite-26.4.jar`:
 
 1. **Bug A — Rapid-fire / multi-pellet bullets not all registering on mobs:**
    - **Root cause A1 (`EntityKineticBullet.class` + missing `#minecraft:bypasses_cooldown` tag):**
@@ -71,7 +71,7 @@ from pathlib import Path
 
 from jar_tools import find_asm_paths as collect_asm_jars
 
-TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar"
+TACZ_JAR = "TaCZ-Suite-26.4.jar"
 MARKER_ENTRY = "META-INF/oalgo-p3r-tacz-combat-sprint-26.4.marker"
 BYPASSES_COOLDOWN_ENTRY = "data/minecraft/tags/damage_type/bypasses_cooldown.json"
 
@@ -111,7 +111,7 @@ import org.objectweb.asm.tree.*;
 import org.objectweb.asm.util.CheckClassAdapter;
 
 public final class SwarmP3rTaczCombatSprintPatcher {
-    private static final String TACZ_JAR = "tacz-neoforge-26.4-1.2.0-hotfix2.jar";
+    private static final String TACZ_JAR = "TaCZ-Suite-26.4.jar";
 
     private static final String BULLET_CLASS = "com/tacz/guns/entity/EntityKineticBullet.class";
     private static final String BULLET_OWNER = "com/tacz/guns/entity/EntityKineticBullet";
@@ -986,7 +986,7 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--apply", action="store_true", help="Apply patch to mods directory.")
     mode.add_argument("--check", action="store_true", help="Check whether patch is applied.")
-    parser.add_argument("mods_dir", type=Path, help="Directory containing tacz-neoforge-26.4-1.2.0-hotfix2.jar.")
+    parser.add_argument("mods_dir", type=Path, help="Directory containing TaCZ-Suite-26.4.jar.")
     parser.add_argument("--asm-dir", type=Path, default=None, help="Optional directory containing OW2 ASM 9.x jars.")
     args = parser.parse_args(argv)
 

@@ -482,26 +482,37 @@ void main() {
 		color += sceneVL.rgb ;
 	#endif
 
-////// --------------- LATEX DIMENSION SUBTERRANEAN DARK-VIOLET CAVERN BIOLUMINESCENCE
+////// --------------- LATEX DIMENSION SUBTERRANEAN CAVERN BIOLUMINESCENCE & MOLTEN ABYSS HARMONY
 	#if defined OVERWORLD_SHADER && defined CAVE_FOG
 		if (cavernDepthFactor > 1e-4 && swappedDepth < 1.0 && isEyeInWater == 0 && eyeAltitude < 1500.0 && linearDistance > 8.0) {
 			float cavernDist = (1.0 - exp(-max(linearDistance - 10.0, 0.0) * 0.017)) * smoothstep(8.0, 26.0, linearDistance);
 			float cavernFarBoost = smoothstep(28.0, clamp(far * 0.70, 72.0, 150.0), linearDistance) * 0.24;
 			float cavernFogAmount = clamp((cavernDist * 0.44 + cavernFarBoost) * cavernDepthFactor, 0.0, 0.50);
 
-			// Depth-graded obsidian-violet air with delicate local bioluminescent orchid scatter when near glowing blocks
+			// Depth-graded deep-cavern air (Y=10..48): adapts smoothly between bioluminescent geode caverns & molten obsidian abyss
 			float cavernWorldY = playerPos.y + cameraPosition.y;
-			float abyssDepthMix = smoothstep(38.0, 12.0, cavernWorldY);
+			float abyssDepthMix = 1.0 - smoothstep(12.0, 46.0, cavernWorldY);
 			float verticalShade = mix(1.18, 0.72, clamp(playerPos_normalized.y * 0.5 + 0.5, 0.0, 1.0));
 			float cavernBioLight = smoothstep(0.15, 0.85, clamp(eyeBrightnessSmooth.x / 240.0, 0.0, 1.0));
-			vec3 baseCavernMist = mix(vec3(0.028, 0.009, 0.052), vec3(0.020, 0.006, 0.058), abyssDepthMix);
-			vec3 bioCavernMist = mix(vec3(0.042, 0.014, 0.076), vec3(0.032, 0.012, 0.084), abyssDepthMix);
-			vec3 cavernMistColor = mix(baseCavernMist, bioCavernMist, cavernBioLight * 0.65) * verticalShade;
 
-			// Preserve razor-sharp emissive glow pop (crystals, lanterns, beacons, geodes, goo, neon, vents)
-			float emissiveLuma = luma(max(color.rgb, vec3(0.0)));
+			vec3 safeCavCol = max(color.rgb, vec3(0.0));
+			float emissiveLuma = luma(safeCavCol);
+			float moltenWarmth = smoothstep(0.08, 0.55, safeCavCol.r - safeCavCol.b * 1.15)
+				* smoothstep(0.04, 0.35, safeCavCol.r)
+				* (1.0 - smoothstep(18.0, 48.0, cavernWorldY));
+			float geodeCool = smoothstep(0.06, 0.45, safeCavCol.b - safeCavCol.g * 0.45)
+				* smoothstep(0.04, 0.35, safeCavCol.b);
+
+			vec3 baseCavernMist = mix(vec3(0.028, 0.009, 0.052), vec3(0.020, 0.006, 0.060), abyssDepthMix);
+			vec3 bioCavernMist = mix(vec3(0.042, 0.014, 0.076), vec3(0.030, 0.015, 0.088), abyssDepthMix);
+			vec3 geodeCavernMist = mix(bioCavernMist, vec3(0.034, 0.022, 0.096), geodeCool * 0.45);
+			vec3 moltenAbyssMist = vec3(0.062, 0.016, 0.022);
+			vec3 cavernMistColor = mix(baseCavernMist, geodeCavernMist, cavernBioLight * 0.68);
+			cavernMistColor = mix(cavernMistColor, moltenAbyssMist, moltenWarmth * 0.72) * verticalShade;
+
+			// Preserve razor-sharp emissive glow pop (lava, geodes, crystals, lanterns, beacons, neon, vents)
 			float emissivePop = smoothstep(0.28, 1.35, emissiveLuma);
-			float effectiveCavernFog = cavernFogAmount * (1.0 - 0.76 * emissivePop);
+			float effectiveCavernFog = cavernFogAmount * (1.0 - 0.78 * emissivePop);
 			color.rgb = mix(color.rgb, cavernMistColor, effectiveCavernFog);
 		}
 	#endif
@@ -572,9 +583,9 @@ void main() {
 		}
 	#endif
   
-////// --------------- lava.
+////// --------------- lava (incandescent obsidian-amber molten abyss immersion)
 	if (isEyeInWater == 2){
-		color.rgb = mix(color.rgb, vec3(0.1,0.0,0.0), 1.0-exp(-10.0*clamp(linearDistance*0.5,0.,1.))*0.5  );
+		color.rgb = mix(color.rgb, vec3(0.26, 0.042, 0.008), 1.0 - exp(-10.0 * clamp(linearDistance * 0.5, 0.0, 1.0)) * 0.5);
 		bloomyFogMult = 0.0;
 	}
 

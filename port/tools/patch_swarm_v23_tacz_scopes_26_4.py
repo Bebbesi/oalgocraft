@@ -50,7 +50,7 @@ import tempfile
 import zipfile
 from pathlib import Path
 
-DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\tacz-neoforge-26.4-1.2.0-hotfix2.jar")
+DEFAULT_JAR = Path(r"C:\oalgocraft\_build\merged-suites-v4\TaCZ-Suite-26.4.jar")
 RENDER_TYPES_CLASS = "com/tacz/guns/client/renderer/TaczRenderTypes.class"
 ATTACH_MODEL_CLASS = "com/tacz/guns/client/model/BedrockAttachmentModel.class"
 FIXED_ZIP_TIME = (2026, 1, 1, 0, 0, 0)
