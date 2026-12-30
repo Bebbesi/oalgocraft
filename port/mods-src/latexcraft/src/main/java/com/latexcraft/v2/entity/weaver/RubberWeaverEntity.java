@@ -70,11 +70,6 @@ public class RubberWeaverEntity extends Monster implements RangedAttackMob {
     public static final int BITE_COATING_TICKS = 180;
     public static final int BITE_SLOWNESS_TICKS = 55;
 
-    public static final String SOUND_IDLE = "weaver_idle";
-    public static final String SOUND_SPIT = "weaver_spit";
-    public static final String SOUND_HURT = "weaver_hurt";
-    public static final String SOUND_DEATH = "weaver_death";
-
     private static final byte EVENT_BITE_ATTACK = 4;
     private static final byte EVENT_SPIT_RECOIL = 61;
     private static final int WEAVER_WEB_GOO_ARGB = 0xFF6A20A8;

@@ -23,7 +23,6 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
     public static final ModelLayerLocation LAYER_LOCATION =
             new ModelLayerLocation(ModIdsV2.id(ModIdsV2.LATEX_DRONE), "main");
 
-    private final ModelPart rootPart;
     private final ModelPart pelvis;
     private final ModelPart torso;
     private final ModelPart head;
@@ -47,8 +46,8 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
 
     public LatexDroneModel(ModelPart root) {
         super(root);
-        this.rootPart = root.getChild("root");
-        this.pelvis = this.rootPart.getChild("pelvis");
+        ModelPart rootPart = root.getChild("root");
+        this.pelvis = rootPart.getChild("pelvis");
         this.torso = this.pelvis.getChild("torso");
         this.head = this.torso.getChild("head");
         this.coreTank = this.torso.getChild("core_tank");

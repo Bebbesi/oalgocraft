@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
  * MC 26.4 {@link MobRenderer} for {@code latexcraft:rubber_weaver} with emissive
  * {@link RubberWeaverEyesLayer}.
  */
-public class RubberWeaverRenderer
+public final class RubberWeaverRenderer
         extends MobRenderer<RubberWeaverEntity, RubberWeaverRenderState, RubberWeaverModel> {
 
     public static final Identifier TEXTURE =

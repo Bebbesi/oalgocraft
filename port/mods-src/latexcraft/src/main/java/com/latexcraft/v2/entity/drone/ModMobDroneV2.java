@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Registry module for the LatexCraft v2.0 Industrial Containment Drone ({@code latexcraft:latex_drone})
  * and its spawn egg ({@code latexcraft:latex_drone_spawn_egg}).
  *
- * <p>Common-safe (zero client imports). Wired into the mod event bus by {@code w5-int-registries}
+ * <p>Common-safe (zero client imports). Wired into the mod event bus during mod setup
  * via {@link #register(IEventBus)}.
  */
 public final class ModMobDroneV2 {

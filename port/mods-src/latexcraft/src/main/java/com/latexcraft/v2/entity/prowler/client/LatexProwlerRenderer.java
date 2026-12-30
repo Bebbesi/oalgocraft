@@ -12,7 +12,7 @@ import net.minecraft.resources.Identifier;
  * MC 26.4 {@link MobRenderer} for {@code latexcraft:latex_prowler} with emissive
  * {@link LatexProwlerEyesLayer}.
  */
-public class LatexProwlerRenderer
+public final class LatexProwlerRenderer
         extends MobRenderer<LatexProwlerEntity, LatexProwlerRenderState, LatexProwlerModel> {
 
     public static final Identifier TEXTURE =

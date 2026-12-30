@@ -17,7 +17,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 /**
  * Deferred registrations for {@code latexcraft:goo_slime_stalker} and its spawn egg.
  *
- * <p>Wired by {@code w5-int-registries}:
+ * <p>Mod-bus registration hooks:
  * <ul>
  *   <li>Common mod bus: {@link #register(IEventBus)}</li>
  *   <li>Attributes event: {@code modEventBus.addListener(ModMobGooV2::registerAttributes)}</li>
