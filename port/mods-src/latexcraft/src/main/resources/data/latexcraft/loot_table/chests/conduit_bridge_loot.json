@@ -89,6 +89,32 @@
         },
         {
           "type": "minecraft:item",
+          "name": "latexcraft:metallic_rubber_shale",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:vulcanized_basalt",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 4,
+              "max": 10
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
           "name": "latexcraft:pressure_goo_mine",
           "weight": 5,
           "modifier": {
