@@ -381,7 +381,15 @@
     [],
     [],
     [
-      "latexcraft:striated_strata_veins"
+      "latexcraft:striated_strata_veins",
+      "latexcraft:ore_coal",
+      "latexcraft:ore_iron",
+      "latexcraft:ore_copper",
+      "latexcraft:ore_gold",
+      "latexcraft:ore_redstone",
+      "latexcraft:ore_lapis",
+      "latexcraft:ore_diamond",
+      "latexcraft:ore_emerald"
     ],
     [
       "latexcraft:hexagonal_basalt_columns",
