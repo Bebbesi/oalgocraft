@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    " CS",
+    "O S",
+    " CS"
+  ],
+  "key": {
+    "C": "latexcraft:obsidian_latex_crystal",
+    "O": "latexcraft:amethyst_latex_geode_core",
+    "S": "latexcraft:latex_strap"
+  },
+  "result": {
+    "id": "latexcraft:sovereign_crystal_bow",
+    "count": 1
+  }
+}

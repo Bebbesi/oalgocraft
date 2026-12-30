@@ -1,0 +1,36 @@
+{
+  "en_us": {
+    "item.latexcraft.sovereign_abyssal_axe": "Sovereign Abyssal Axe",
+    "item.latexcraft.sovereign_abyssal_hoe": "Sovereign Abyssal Hoe",
+    "item.latexcraft.sovereign_abyssal_pickaxe": "Sovereign Abyssal Pickaxe",
+    "item.latexcraft.sovereign_abyssal_shovel": "Sovereign Abyssal Shovel",
+    "item.latexcraft.sovereign_crystal_bow": "Sovereign Crystal Bow",
+    "tooltip.latexcraft.sovereign_abyssal_axe.lore": "Forged from gilded obsidian and deep abyssal crystal.",
+    "tooltip.latexcraft.sovereign_abyssal_axe.trait": "Netherite+ tier — cleaves hardened timber and shields effortlessly.",
+    "tooltip.latexcraft.sovereign_abyssal_hoe.lore": "Balanced with violet crystal counterweights for rapid harvesting.",
+    "tooltip.latexcraft.sovereign_abyssal_hoe.trait": "Netherite+ tier — sweeps dimension flora and tilled soil with ease.",
+    "tooltip.latexcraft.sovereign_abyssal_pickaxe.lore": "Tempered in volcanic latex and crowned with cyan crystal edges.",
+    "tooltip.latexcraft.sovereign_abyssal_pickaxe.trait": "Netherite+ tier — shatters vulcanized basalt and crystal veins rapidly.",
+    "tooltip.latexcraft.sovereign_abyssal_shovel.lore": "Sculpted obsidian-crystal spade forged for deep dimension excavation.",
+    "tooltip.latexcraft.sovereign_abyssal_shovel.trait": "Netherite+ tier — carves glossy turf and basin mud at extreme speed.",
+    "tooltip.latexcraft.sovereign_crystal_bow.lore": "Recurved obsidian bow inlaid with glowing violet-cyan crystal limbs.",
+    "tooltip.latexcraft.sovereign_crystal_bow.trait": "Fires high-velocity crystal-charged arrows with tighter precision."
+  },
+  "it_it": {
+    "item.latexcraft.sovereign_abyssal_axe": "Ascia Abissale del Sovrano",
+    "item.latexcraft.sovereign_abyssal_hoe": "Zappa Abissale del Sovrano",
+    "item.latexcraft.sovereign_abyssal_pickaxe": "Piccone Abissale del Sovrano",
+    "item.latexcraft.sovereign_abyssal_shovel": "Pala Abissale del Sovrano",
+    "item.latexcraft.sovereign_crystal_bow": "Arco Cristallino del Sovrano",
+    "tooltip.latexcraft.sovereign_abyssal_axe.lore": "Forgiata in ossidiana dorata e cristallo degli abissi.",
+    "tooltip.latexcraft.sovereign_abyssal_axe.trait": "Grado Netherite+ — fende legni induriti e scudi senza sforzo.",
+    "tooltip.latexcraft.sovereign_abyssal_hoe.lore": "Bilanciata con contrappesi di cristallo viola per una raccolta rapida.",
+    "tooltip.latexcraft.sovereign_abyssal_hoe.trait": "Grado Netherite+ — miete la flora dimensionale con rapidità.",
+    "tooltip.latexcraft.sovereign_abyssal_pickaxe.lore": "Temprato nel lattice vulcanico e coronato da lame di cristallo ciano.",
+    "tooltip.latexcraft.sovereign_abyssal_pickaxe.trait": "Grado Netherite+ — frantuma basalto vulcanizzato e vene cristalline.",
+    "tooltip.latexcraft.sovereign_abyssal_shovel.lore": "Pala scolpita in ossidiana e cristallo per scavi profondi.",
+    "tooltip.latexcraft.sovereign_abyssal_shovel.trait": "Grado Netherite+ — scava zolle lucide e fango di bacino a velocità estrema.",
+    "tooltip.latexcraft.sovereign_crystal_bow.lore": "Arco ricurvo in ossidiana con flettenti di cristallo viola e ciano.",
+    "tooltip.latexcraft.sovereign_crystal_bow.trait": "Scocca frecce ad alta velocità cariche di cristallo con maggiore precisione."
+  }
+}
