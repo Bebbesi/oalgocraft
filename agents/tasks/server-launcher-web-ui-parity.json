@@ -1,0 +1,11 @@
+{
+  "id": "server-launcher-web-ui-parity",
+  "block": "server-launcher",
+  "priority": 1,
+  "status": "done",
+  "title": "Bring full 6-tab OalgoCraft Server desktop UI and assets to Web Server",
+  "description": "Replaces the minimal Web Console page with a full 1:1 visual and functional web replica of OalgoCraft.Server.exe (exact OalgoTheme dark-espresso/gold palette, embedded sky/far/near pixel-art backdrop & icon, sidebar with all 6 tabs Overview / Server / Giocatori / Spark / Mods & Worlds / Settings + INFO PC card, live telemetry & watchdog/CUDA/mods/worlds/ops/whitelist/banned APIs, and responsive mobile drawer).",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}

@@ -129,8 +129,17 @@ public sealed class MainForm : Form
     private Label? _webStatusLabel;
     private Label? _webUrlsLabel;
     private volatile string _latestCpuSummary = "—";
+    private volatile string _latestCpuTemp = "—";
     private volatile string _latestRamSummary = "—";
     private volatile string _latestGpuSummary = "—";
+    private volatile string _latestGpuTemp = "—";
+    private volatile string _latestGpuMemory = "—";
+    private volatile string _latestHardwareSummary = "—";
+    private volatile string _latestCudaSummary = "—";
+    private volatile string _latestWdOalgoState = "—";
+    private volatile string _latestWdOalgoDetail = "";
+    private volatile string _latestWdDrakeState = "—";
+    private volatile string _latestWdDrakeDetail = "";
     private volatile string _latestInfoPcSummary = "CPU: …\nGPU: …\nRAM: …\nMB: …";
     // Watchdog OalgoCraft UI fields
     private Label? _wdState;
@@ -3458,6 +3467,8 @@ public sealed class MainForm : Form
 
     private void UpdateDrakeWatchdogUi(DrakeWatchdogStatus drake)
     {
+        _latestWdDrakeState = drake.StateText;
+        _latestWdDrakeDetail = drake.Detail;
         if (_wdDrakeState is not null)
         {
             _wdDrakeState.Text = drake.StateText;
@@ -3486,6 +3497,8 @@ public sealed class MainForm : Form
 
     private void UpdateWatchdogUi(WatchdogStatus wd)
     {
+        _latestWdOalgoState = wd.StateText;
+        _latestWdOalgoDetail = wd.Detail;
         if (_wdState is not null)
         {
             _wdState.Text = wd.StateText;
@@ -3542,8 +3555,18 @@ public sealed class MainForm : Form
             }
         }
         _latestCpuSummary = $"{host.CpuPercent:F0}%";
+        _latestCpuTemp = host.CpuTemperature;
         _latestRamSummary = $"{host.MemoryUsedGb:F1} / {host.MemoryTotalGb:F1} GB";
         _latestGpuSummary = host.GpuUtilization;
+        _latestGpuTemp = host.GpuTemperature;
+        _latestGpuMemory = host.GpuMemory;
+        _latestHardwareSummary = $"CPU: {host.CpuName}  ·  {host.PhysicalCores} cores / {host.LogicalProcessors} logical processors  ·  GPU: {host.GpuName}";
+        if (cuda is not null)
+        {
+            _latestCudaSummary = cuda.Available
+                ? $"NVIDIA CUDA GPU detected: {cuda.Name}  ·  Compute capability {cuda.ComputeCapability}  ·  Driver API {cuda.DriverVersion}."
+                : $"NVIDIA CUDA driver API unavailable: {cuda.Error}.";
+        }
         var infoPcText = DrakeHardwareInfo.FormatInfoDrakeText(drakeSpec);
         _latestInfoPcSummary = infoPcText;
         if (_hardwareSummary is not null) _hardwareSummary.Text = $"CPU: {host.CpuName}  ·  {host.PhysicalCores} cores / {host.LogicalProcessors} logical processors  ·  GPU: {host.GpuName}";
@@ -4977,8 +5000,23 @@ public sealed class MainForm : Form
                 _latestRamSummary,
                 _latestGpuSummary,
                 _latestInfoPcSummary,
-                players);
+                players,
+                CpuTemp: _latestCpuTemp,
+                GpuTemp: _latestGpuTemp,
+                GpuMemory: _latestGpuMemory,
+                HardwareSummary: _latestHardwareSummary,
+                WatchdogOalgoState: _latestWdOalgoState,
+                WatchdogOalgoDetail: _latestWdOalgoDetail,
+                ScheduledRestartMinutes: _settings.WatchdogScheduledRestartMinutes,
+                WatchdogDrakeState: _latestWdDrakeState,
+                WatchdogDrakeDetail: _latestWdDrakeDetail,
+                WatchdogDrakeMinutes: _settings.WatchdogDrakeRestartMinutes,
+                CudaSummary: _latestCudaSummary,
+                JavaPath: _settings.JavaPath,
+                EulaAccepted: ServerFilesService.IsEulaAccepted(_settings.ServerDirectory));
         };
+
+        _webServer.DetailsProvider = () => BuildWebDetailsSnapshot(_settings.ServerDirectory);
 
         _webServer.ActionHandler = action =>
         {
@@ -5023,6 +5061,28 @@ public sealed class MainForm : Form
                     var reply = await SendServerCommandWithReplyAsync("save-all");
                     tcs.TrySetResult(reply);
                     break;
+                case "kill":
+                    _server.ForceStop();
+                    tcs.TrySetResult("Arresto forzato inviato.");
+                    break;
+                case "spark_start":
+                    tcs.TrySetResult(await SendServerCommandWithReplyAsync("spark profiler start --thread * --only-ticks-over 50"));
+                    break;
+                case "spark_stop":
+                    tcs.TrySetResult(await SendServerCommandWithReplyAsync("spark profiler stop"));
+                    break;
+                case "spark_tps":
+                    tcs.TrySetResult(await SendServerCommandWithReplyAsync("spark tps"));
+                    break;
+                case "spark_health":
+                    tcs.TrySetResult(await SendServerCommandWithReplyAsync("spark health"));
+                    break;
+                case "spark_gc":
+                    tcs.TrySetResult(await SendServerCommandWithReplyAsync("spark gc"));
+                    break;
+                case "spark_heap":
+                    tcs.TrySetResult(await SendServerCommandWithReplyAsync("spark heapsummary"));
+                    break;
                 default:
                     tcs.TrySetException(new InvalidOperationException($"Azione non supportata: {action}"));
                     break;
@@ -5032,6 +5092,47 @@ public sealed class MainForm : Form
         {
             tcs.TrySetException(ex);
         }
+    }
+
+    private static WebPanelDetailsSnapshot BuildWebDetailsSnapshot(string serverDir)
+    {
+        var props = ServerFilesService.ReadProperties(serverDir);
+        props.TryGetValue("level-name", out var activeWorld);
+        props.TryGetValue("level-seed", out var levelSeed);
+        IReadOnlyList<string> worlds = Array.Empty<string>();
+        IReadOnlyList<string> mods = Array.Empty<string>();
+        try { worlds = ServerFilesService.ListWorlds(serverDir); } catch { }
+        try { mods = ServerFilesService.ListMods(serverDir); } catch { }
+
+        static IReadOnlyList<string> ReadJsonNames(string path)
+        {
+            try
+            {
+                if (!File.Exists(path)) return Array.Empty<string>();
+                using var doc = System.Text.Json.JsonDocument.Parse(File.ReadAllText(path));
+                if (doc.RootElement.ValueKind != System.Text.Json.JsonValueKind.Array) return Array.Empty<string>();
+                var list = new List<string>();
+                foreach (var el in doc.RootElement.EnumerateArray())
+                {
+                    if (el.TryGetProperty("name", out var n) && n.ValueKind == System.Text.Json.JsonValueKind.String)
+                    {
+                        var val = n.GetString();
+                        if (!string.IsNullOrWhiteSpace(val)) list.Add(val);
+                    }
+                }
+                return list;
+            }
+            catch { return Array.Empty<string>(); }
+        }
+
+        return new WebPanelDetailsSnapshot(
+            activeWorld,
+            levelSeed,
+            worlds,
+            mods,
+            ReadJsonNames(Path.Combine(serverDir, "ops.json")),
+            ReadJsonNames(Path.Combine(serverDir, "whitelist.json")),
+            ReadJsonNames(Path.Combine(serverDir, "banned-players.json")));
     }
 
     private async Task HandleWebCommandOnUiAsync(string command, TaskCompletionSource<string> tcs)
