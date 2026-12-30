@@ -10,6 +10,8 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import java.awt.Color;
+import java.awt.image.BufferedImage;
 import java.io.IOException;
 import java.lang.reflect.Field;
 import java.lang.reflect.Modifier;
@@ -29,18 +31,19 @@ import java.util.Random;
 import java.util.Set;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import net.minecraft.core.particles.SimpleParticleType;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Wave 4/5 worldgen schema & mathematical invariants lock-in suite for the Latex Dimension.
+ * Wave 4/5 + Wave 5/5 worldgen schema, atmospheric palette cohesion, terrain LabPBR 1.3,
+ * and mathematical invariants lock-in suite for the Latex Dimension.
  *
  * <p>Parses all {@code dimension}, {@code dimension_type}, {@code noise_settings},
- * {@code density_function}, {@code material_rule}, and all 6 {@code biome} JSONs under
- * {@code data/latexcraft/} and enforces MC 26.4 codec, palette, climate distribution,
- * density DAG acyclicity, bedrock safety floor, deep-cave surface separation, mob spawner
- * coverage, and placed-feature Kahn topological DAG acyclicity invariants.
+ * {@code density_function}, {@code material_rule}, all 6 {@code biome} JSONs under
+ * {@code data/latexcraft/}, and all 9 terrain block texture sets (14 diffuse + 28 LabPBR
+ * {@code _s}/{@code _n} maps = 42 PNGs) under {@code assets/latexcraft/textures/block/}.
  */
 class WorldgenMathAndSchemaTest {
 
@@ -48,6 +51,26 @@ class WorldgenMathAndSchemaTest {
     private static final Pattern HEX_ARGB_8 = Pattern.compile("^#[0-9a-fA-F]{8}$");
 
     private static final int VANILLA_DECORATION_STEPS = 11;
+
+    private static final List<String> TERRAIN_FULL_TILING_12 = List.of(
+            "dim_rubber_grass_top",
+            "dim_rubber_grass_bottom",
+            "glossy_obsidian_turf_top",
+            "glossy_obsidian_turf_bottom",
+            "latex_basin_mud",
+            "rubber_waste_rock",
+            "vulcanized_cobble",
+            "citadel_slate_block",
+            "crimson_resin_stone",
+            "vulcanized_basalt_top",
+            "vulcanized_basalt_side",
+            "metallic_rubber_shale"
+    );
+
+    private static final List<String> TERRAIN_SIDE_CAP_2 = List.of(
+            "dim_rubber_grass_side",
+            "glossy_obsidian_turf_side"
+    );
 
     private static final List<String> CANONICAL_NINE_DIMENSION_MOBS = List.of(
             ModIdsV2.GOO_SLIME_STALKER,
@@ -85,6 +108,7 @@ class WorldgenMathAndSchemaTest {
             "white_latex_spring"
     );
 
+    private static Path assetsRoot;
     private static Path dataRoot;
     private static Set<String> registeredBlockIds;
     private static Set<String> registeredEntityIds;
@@ -98,6 +122,7 @@ class WorldgenMathAndSchemaTest {
             candidate = candidate.getParent();
         }
         assertNotNull(candidate, "Could not locate latexcraft module root containing src/main/resources/data/latexcraft");
+        assetsRoot = candidate.resolve("src/main/resources/assets/latexcraft");
         dataRoot = candidate.resolve("src/main/resources/data/latexcraft");
 
         registeredBlockIds = new HashSet<>(ModIdsV2.BLOCK_IDS);
@@ -682,8 +707,235 @@ class WorldgenMathAndSchemaTest {
     }
 
     // -------------------------------------------------------------------------
+    // 8. Atmospheric & Biome Palette Cohesion with Bliss world0_Latex_Dimension
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allSixBiomesMaintainWarmRosyPaletteCohesionWithoutJarringBorders() throws IOException {
+        Path biomeDir = dataRoot.resolve("worldgen/biome");
+        Map<String, int[]> skyColors = new LinkedHashMap<>();
+        Map<String, int[]> fogColors = new LinkedHashMap<>();
+
+        for (String biomeId : ModIdsV2.BIOME_IDS) {
+            JsonObject biome = parseJsonNoBom(biomeDir.resolve(biomeId + ".json"));
+            JsonObject attrs = biome.getAsJsonObject("attributes");
+            JsonObject effects = biome.getAsJsonObject("effects");
+
+            int[] sky = parseRgb6(attrs.get("minecraft:visual/sky_color").getAsString());
+            int[] fog = parseRgb6(attrs.get("minecraft:visual/fog_color").getAsString());
+            int[] water = parseRgb6(effects.get("water_color").getAsString());
+            int[] grass = parseRgb6(effects.get("grass_color").getAsString());
+            int[] foliage = parseRgb6(effects.get("foliage_color").getAsString());
+
+            // Sky & fog must harmonize with Bliss world0_Latex_Dimension warm rosy sunset band
+            float[] skyHsb = Color.RGBtoHSB(sky[0], sky[1], sky[2], null);
+            float skyHueDeg = skyHsb[0] * 360.0f;
+            assertTrue(skyHueDeg >= 325.0f || skyHueDeg <= 15.0f,
+                    biomeId + ": sky hue drifted outside warm rosy band: " + skyHueDeg);
+            assertTrue(skyHsb[1] >= 0.28f && skyHsb[1] <= 0.52f,
+                    biomeId + ": sky saturation outside harmonious [0.28, 0.52]: " + skyHsb[1]);
+            assertTrue(skyHsb[2] >= 0.88f,
+                    biomeId + ": sky brightness too dark (<0.88): " + skyHsb[2]);
+
+            float[] fogHsb = Color.RGBtoHSB(fog[0], fog[1], fog[2], null);
+            float fogHueDeg = fogHsb[0] * 360.0f;
+            assertTrue(fogHueDeg >= 325.0f || fogHueDeg <= 15.0f,
+                    biomeId + ": fog hue drifted outside warm rosy band: " + fogHueDeg);
+            assertTrue(fogHsb[1] >= 0.34f && fogHsb[1] <= 0.56f,
+                    biomeId + ": fog saturation outside harmonious [0.34, 0.56]: " + fogHsb[1]);
+            assertTrue(fogHsb[2] >= 0.78f,
+                    biomeId + ": fog brightness too dark (<0.78): " + fogHsb[2]);
+
+            // Water stays deep glossy dark plum/indigo (V <= 0.30); grass/foliage stays moody (no neon green!)
+            float[] waterHsb = Color.RGBtoHSB(water[0], water[1], water[2], null);
+            assertTrue(waterHsb[2] <= 0.30f,
+                    biomeId + ": water color too bright for glossy obsidian/latex lakes: V=" + waterHsb[2]);
+
+            for (int[] veg : List.of(grass, foliage)) {
+                float[] vegHsb = Color.RGBtoHSB(veg[0], veg[1], veg[2], null);
+                float vegHue = vegHsb[0] * 360.0f;
+                assertFalse(vegHue >= 70.0f && vegHue <= 170.0f,
+                        biomeId + ": jarring neon/overworld-green vegetation hue detected: " + vegHue);
+                assertTrue(vegHsb[2] <= 0.58f,
+                        biomeId + ": vegetation color too bright/neon for dark latex flora: V=" + vegHsb[2]);
+            }
+
+            skyColors.put(biomeId, sky);
+            fogColors.put(biomeId, fog);
+        }
+
+        // Pairwise biome border smoothness: zero harsh sky/fog color cliffs between adjacent biomes
+        List<String> ids = new ArrayList<>(ModIdsV2.BIOME_IDS);
+        for (int i = 0; i < ids.size(); i++) {
+            for (int j = i + 1; j < ids.size(); j++) {
+                String a = ids.get(i);
+                String b = ids.get(j);
+                double skyDist = rgbEuclidean(skyColors.get(a), skyColors.get(b));
+                double fogDist = rgbEuclidean(fogColors.get(a), fogColors.get(b));
+                assertTrue(skyDist <= 45.0,
+                        "Jarring sky border delta (" + skyDist + ") between " + a + " and " + b);
+                assertTrue(fogDist <= 45.0,
+                        "Jarring fog border delta (" + fogDist + ") between " + a + " and " + b);
+            }
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. All 9 Terrain Block Texture Sets (14 Diffuse + 28 LabPBR _s/_n = 42 PNGs)
+    // -------------------------------------------------------------------------
+
+    @Test
+    void allNineTerrainBlockTextureSetsPassZeroSeamAndLabPbr13Integrity() throws IOException {
+        Path texDir = assetsRoot.resolve("textures/block");
+        List<String> all14 = new ArrayList<>(TERRAIN_FULL_TILING_12);
+        all14.addAll(TERRAIN_SIDE_CAP_2);
+        assertEquals(14, all14.size());
+
+        for (String stem : all14) {
+            boolean fullTiling = TERRAIN_FULL_TILING_12.contains(stem);
+
+            BufferedImage diff = readPng(texDir.resolve(stem + ".png"));
+            BufferedImage spec = readPng(texDir.resolve(stem + "_s.png"));
+            BufferedImage norm = readPng(texDir.resolve(stem + "_n.png"));
+
+            assertEquals(64, diff.getWidth(), stem + ": expected 64x64 studio terrain texture");
+            assertEquals(64, diff.getHeight(), stem + ": expected 64x64 studio terrain texture");
+            assertEquals(64, spec.getWidth(), stem + "_s: width mismatch");
+            assertEquals(64, spec.getHeight(), stem + "_s: height mismatch");
+            assertEquals(64, norm.getWidth(), stem + "_n: width mismatch");
+            assertEquals(64, norm.getHeight(), stem + "_n: height mismatch");
+
+            // Zero-seam checks across diffuse, _s, AND _n
+            double[] diffSeam = computeSeamDeltas(diff);
+            double[] specSeam = computeSeamDeltas(spec);
+            double[] normSeam = computeSeamDeltas(norm);
+
+            assertTrue(diffSeam[0] < 8.0, stem + " diffuse dx seam too high: " + diffSeam[0]);
+            assertTrue(specSeam[0] < 8.0, stem + "_s dx seam too high: " + specSeam[0]);
+            assertTrue(normSeam[0] < 8.0, stem + "_n dx seam too high: " + normSeam[0]);
+
+            if (fullTiling) {
+                assertTrue(diffSeam[1] < 8.0, stem + " diffuse dy seam too high: " + diffSeam[1]);
+                assertTrue(specSeam[1] < 8.0, stem + "_s dy seam too high: " + specSeam[1]);
+                assertTrue(normSeam[1] < 8.0, stem + "_n dy seam too high: " + normSeam[1]);
+            }
+
+            // LabPBR 1.3 normal map invariants: valid AO (B >= 160) & POM height (A >= 48) everywhere
+            for (int y = 0; y < 64; y++) {
+                for (int x = 0; x < 64; x++) {
+                    int argb = norm.getRGB(x, y);
+                    int a = (argb >>> 24) & 0xFF;
+                    int b = argb & 0xFF;
+                    assertTrue(b >= 160, stem + "_n AO blue channel < 160 at (" + x + "," + y + "): " + b);
+                    assertTrue(a >= 48, stem + "_n POM height alpha < 48 at (" + x + "," + y + "): " + a);
+                }
+            }
+        }
+
+        // Hero LabPBR 1.3 material semantics across terrain archetypes
+        BufferedImage crimsonSpec = readPng(texDir.resolve("crimson_resin_stone_s.png"));
+        assertTrue(countPixels(crimsonSpec, (r, g, b, a) -> a >= 150 && a <= 250) >= 200,
+                "crimson_resin_stone_s must carry LabPBR emissive resin veins (A in 150..250)");
+        assertTrue(countPixels(crimsonSpec, (r, g, b, a) -> b >= 65 && b <= 200) >= 200,
+                "crimson_resin_stone_s must carry LabPBR subsurface scattering (B in 65..200)");
+
+        BufferedImage metallicSpec = readPng(texDir.resolve("metallic_rubber_shale_s.png"));
+        assertTrue(countPixels(metallicSpec, (r, g, b, a) -> g >= 230 && g <= 254) >= 800,
+                "metallic_rubber_shale_s must carry LabPBR metallic F0 bands (G in 230..254)");
+
+        for (String glossyTex : List.of("latex_basin_mud", "glossy_obsidian_turf_top", "dim_rubber_grass_top")) {
+            double meanR = meanChannel(readPng(texDir.resolve(glossyTex + "_s.png")), 16);
+            assertTrue(meanR >= 195.0,
+                    glossyTex + "_s should encode high wet/glossy rubber smoothness (mean R >= 195), got " + meanR);
+        }
+
+        for (String matteTex : List.of("vulcanized_basalt_top", "vulcanized_basalt_side")) {
+            double meanR = meanChannel(readPng(texDir.resolve(matteTex + "_s.png")), 16);
+            assertTrue(meanR <= 110.0,
+                    matteTex + "_s should preserve matte volcanic basalt contrast (mean R <= 110), got " + meanR);
+        }
+    }
+
+    // -------------------------------------------------------------------------
     // Helpers
     // -------------------------------------------------------------------------
+
+    @FunctionalInterface
+    private interface RgbaPredicate {
+        boolean test(int r, int g, int b, int a);
+    }
+
+    private static BufferedImage readPng(Path path) throws IOException {
+        assertTrue(Files.isRegularFile(path), "Missing terrain PNG: " + path);
+        BufferedImage img = ImageIO.read(path.toFile());
+        assertNotNull(img, "Unreadable terrain PNG: " + path);
+        return img;
+    }
+
+    private static double[] computeSeamDeltas(BufferedImage img) {
+        int w = img.getWidth();
+        int h = img.getHeight();
+        double dx = 0.0;
+        for (int y = 0; y < h; y++) {
+            dx += rgbAbsDiff(img.getRGB(0, y), img.getRGB(w - 1, y));
+        }
+        double dy = 0.0;
+        for (int x = 0; x < w; x++) {
+            dy += rgbAbsDiff(img.getRGB(x, 0), img.getRGB(x, h - 1));
+        }
+        return new double[]{dx / (h * 3.0), dy / (w * 3.0)};
+    }
+
+    private static double rgbAbsDiff(int argb1, int argb2) {
+        int r1 = (argb1 >>> 16) & 0xFF, g1 = (argb1 >>> 8) & 0xFF, b1 = argb1 & 0xFF;
+        int r2 = (argb2 >>> 16) & 0xFF, g2 = (argb2 >>> 8) & 0xFF, b2 = argb2 & 0xFF;
+        return Math.abs(r1 - r2) + Math.abs(g1 - g2) + Math.abs(b1 - b2);
+    }
+
+    private static int countPixels(BufferedImage img, RgbaPredicate pred) {
+        int hits = 0;
+        for (int y = 0; y < img.getHeight(); y++) {
+            for (int x = 0; x < img.getWidth(); x++) {
+                int argb = img.getRGB(x, y);
+                int a = (argb >>> 24) & 0xFF;
+                int r = (argb >>> 16) & 0xFF;
+                int g = (argb >>> 8) & 0xFF;
+                int b = argb & 0xFF;
+                if (pred.test(r, g, b, a)) {
+                    hits++;
+                }
+            }
+        }
+        return hits;
+    }
+
+    private static double meanChannel(BufferedImage img, int shift) {
+        long sum = 0;
+        int w = img.getWidth();
+        int h = img.getHeight();
+        for (int y = 0; y < h; y++) {
+            for (int x = 0; x < w; x++) {
+                sum += (img.getRGB(x, y) >>> shift) & 0xFF;
+            }
+        }
+        return sum / (double) (w * h);
+    }
+
+    private static int[] parseRgb6(String hex) {
+        assertTrue(HEX_RGB_6.matcher(hex).matches(), "Expected #RRGGBB hex, got: " + hex);
+        return new int[]{
+                Integer.parseInt(hex.substring(1, 3), 16),
+                Integer.parseInt(hex.substring(3, 5), 16),
+                Integer.parseInt(hex.substring(5, 7), 16)
+        };
+    }
+
+    private static double rgbEuclidean(int[] a, int[] b) {
+        double dr = a[0] - b[0];
+        double dg = a[1] - b[1];
+        double db = a[2] - b[2];
+        return Math.sqrt(dr * dr + dg * dg + db * db);
+    }
 
     private record ClimateBiomeBox(
             String biomeId,
