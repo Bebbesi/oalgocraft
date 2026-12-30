@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:smelting",
+  "category": "blocks",
+  "ingredient": "latexcraft:vulcanized_cobble",
+  "result": {
+    "id": "latexcraft:vulcanized_basalt"
+  },
+  "experience": 0.15,
+  "cookingtime": 200
+}

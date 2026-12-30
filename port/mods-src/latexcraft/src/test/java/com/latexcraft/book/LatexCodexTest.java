@@ -21,9 +21,27 @@ import org.junit.jupiter.api.Test;
 /**
  * Pure-Java verification suite for The Latex Codex ({@code latexcraft:latex_codex}):
  * navigation math, referenced item IDs, bilingual IT/EN translation coverage, assets,
- * crafting recipes, and server-safe opener callback bridge.
+ * crafting recipes (including v1.0.56 biome material recipes), and server-safe opener bridge.
  */
 class LatexCodexTest {
+
+    private static final List<String> V56_BIOME_RECIPES = List.of(
+            "v56_vulcanized_basalt_smelting",
+            "v56_vulcanized_basalt_to_citadel_slate",
+            "v56_metallic_rubber_shale_smelting",
+            "v56_metallic_rubber_shale_to_panel",
+            "v56_crimson_resin_stone_craft",
+            "v56_crimson_resin_stone_to_tiles",
+            "v56_chrome_latex_log_to_sheets",
+            "v56_chrome_latex_log_smelting",
+            "v56_chrome_latex_log_to_planks",
+            "v56_crimson_resin_log_to_goo",
+            "v56_crimson_resin_log_to_planks",
+            "v56_rose_crystal_spire_craft",
+            "v56_rose_crystal_light_strip",
+            "v56_rubber_boulder_to_vulcanized_rubber",
+            "v56_resin_lotus_to_pink_latex"
+    );
 
     private static Path findProjectRoot() {
         Path cursor = Path.of("").toAbsolutePath().normalize();
@@ -39,14 +57,14 @@ class LatexCodexTest {
     @Test
     void navigationMathAndChaptersAreConsistent() {
         assertEquals(8, LatexCodexData.chapters().size());
-        assertEquals(16, LatexCodexData.spreadCount());
+        assertEquals(20, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(15, LatexCodexData.clampSpread(999));
+        assertEquals(19, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(15, LatexCodexData.nextSpread(15));
-        assertEquals(14, LatexCodexData.prevSpread(15));
+        assertEquals(19, LatexCodexData.nextSpread(19));
+        assertEquals(18, LatexCodexData.prevSpread(19));
 
         Set<String> seenChapters = new HashSet<>();
         int prevStart = -1;
@@ -55,6 +73,13 @@ class LatexCodexTest {
             assertTrue(ch.firstSpreadIndex() > prevStart, "Chapters must start in ascending spread order");
             assertEquals(ch.id(), LatexCodexData.chapterForSpread(ch.firstSpreadIndex()).id());
             prevStart = ch.firstSpreadIndex();
+        }
+        for (int i = 0; i < LatexCodexData.spreadCount(); i++) {
+            LatexCodexData.Spread sp = LatexCodexData.spreads().get(i);
+            assertEquals(i, sp.index(), "Spread index must match list position");
+            assertTrue(seenChapters.contains(sp.chapterId()), "Unknown chapterId on spread " + i);
+            assertTrue(sp.left().showcaseItems().size() <= 6, "Left showcase strip max 6 items on spread " + i);
+            assertTrue(sp.right().showcaseItems().size() <= 6, "Right showcase strip max 6 items on spread " + i);
         }
         assertTrue(LatexCodexData.spreads().getFirst().right().interactiveToc());
     }
@@ -65,7 +90,27 @@ class LatexCodexTest {
         validLatexItems.addAll(ModIdsV2.ALL_V2_CANONICAL_IDS);
 
         Set<String> referenced = LatexCodexData.allReferencedItemIds();
-        assertTrue(referenced.size() >= 40, "Expected rich item coverage across Codex");
+        assertTrue(referenced.size() >= 75, "Expected rich v1+v2+v1.0.56 item coverage across Codex, got " + referenced.size());
+
+        // Verify key v1.0.56 overhaul showcase & recipe items are explicitly featured in Codex
+        for (String v56Id : List.of(
+                "latexcraft:glossy_obsidian_turf",
+                "latexcraft:crimson_resin_stone",
+                "latexcraft:vulcanized_basalt",
+                "latexcraft:metallic_rubber_shale",
+                "latexcraft:chrome_latex_log",
+                "latexcraft:crimson_resin_log",
+                "latexcraft:rose_crystal_spire",
+                "latexcraft:resin_lotus",
+                "latexcraft:latex_prowler_spawn_egg",
+                "latexcraft:rubber_weaver_spawn_egg",
+                "latexcraft:goo_swooper_spawn_egg",
+                "latexcraft:vulcanized_juggernaut_spawn_egg",
+                "latexcraft:spire_sentinel_spawn_egg",
+                "latexcraft:abyssal_goo_hound_spawn_egg"
+        )) {
+            assertTrue(referenced.contains(v56Id), "Codex missing v1.0.56 showcase/recipe item: " + v56Id);
+        }
 
         for (String fullId : referenced) {
             int colon = fullId.indexOf(':');
@@ -84,8 +129,13 @@ class LatexCodexTest {
     @Test
     void allCodexTranslationKeysExistInBothEnUsAndItIt() throws IOException {
         Path langDir = findProjectRoot().resolve("src/main/resources/assets/latexcraft/lang");
-        JsonObject enUs = JsonParser.parseString(Files.readString(langDir.resolve("en_us.json"), StandardCharsets.UTF_8)).getAsJsonObject();
-        JsonObject itIt = JsonParser.parseString(Files.readString(langDir.resolve("it_it.json"), StandardCharsets.UTF_8)).getAsJsonObject();
+        String enRaw = Files.readString(langDir.resolve("en_us.json"), StandardCharsets.UTF_8);
+        String itRaw = Files.readString(langDir.resolve("it_it.json"), StandardCharsets.UTF_8);
+        assertFalse(enRaw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in en_us.json");
+        assertFalse(itRaw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in it_it.json");
+
+        JsonObject enUs = JsonParser.parseString(enRaw).getAsJsonObject();
+        JsonObject itIt = JsonParser.parseString(itRaw).getAsJsonObject();
 
         assertEquals(enUs.keySet(), itIt.keySet(), "en_us.json and it_it.json must have 100% parity");
 
@@ -126,6 +176,19 @@ class LatexCodexTest {
             assertFalse(raw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in " + p);
             JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
             assertFalse(obj.isEmpty());
+        }
+
+        // Verify all 15 new v1.0.56 biome material survival recipes parse cleanly with no BOM
+        Path recipeDir = root.resolve("src/main/resources/data/latexcraft/recipe");
+        for (String recipeId : V56_BIOME_RECIPES) {
+            Path p = recipeDir.resolve(recipeId + ".json");
+            assertTrue(Files.isRegularFile(p), "Missing v1.0.56 recipe: " + p);
+            String raw = Files.readString(p, StandardCharsets.UTF_8);
+            assertFalse(raw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in " + p);
+            JsonObject obj = JsonParser.parseString(raw).getAsJsonObject();
+            assertTrue(obj.has("type"), "Recipe missing 'type': " + recipeId);
+            assertTrue(obj.has("result") && obj.get("result").isJsonObject(), "Recipe missing 'result': " + recipeId);
+            assertFalse(raw.contains("latex_tree_seeds"), "Boss-exclusive seeds must not appear in recipe: " + recipeId);
         }
 
         byte[] itemBytes = Files.readAllBytes(itemPng);

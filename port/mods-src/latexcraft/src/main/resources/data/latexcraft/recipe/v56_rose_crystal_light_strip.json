@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "ISI",
+    "GSG",
+    "IRI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "S": "latexcraft:rose_crystal_spire",
+    "G": "latexcraft:containment_glass",
+    "R": "latexcraft:vulcanized_rubber"
+  },
+  "result": {
+    "id": "latexcraft:cell_light_strip",
+    "count": 6
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "latexcraft:crimson_resin_log"
+  ],
+  "result": {
+    "id": "minecraft:crimson_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:crimson_resin_stone",
+  "result": {
+    "id": "latexcraft:crimson_latex_block",
+    "count": 1
+  }
+}

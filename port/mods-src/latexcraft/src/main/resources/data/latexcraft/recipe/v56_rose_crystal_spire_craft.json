@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " D ",
+    "COC",
+    " C "
+  ],
+  "key": {
+    "D": "minecraft:glowstone_dust",
+    "C": "latexcraft:crimson_resin_stone",
+    "O": "latexcraft:obsidian_latex_crystal"
+  },
+  "result": {
+    "id": "latexcraft:rose_crystal_spire",
+    "count": 2
+  }
+}
