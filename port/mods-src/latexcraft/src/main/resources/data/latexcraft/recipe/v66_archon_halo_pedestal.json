@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:obsidian_relic_pedestal",
+    "latexcraft:archon_eclipse_halo"
+  ],
+  "result": {
+    "id": "latexcraft:archon_halo_pedestal",
+    "count": 1
+  }
+}

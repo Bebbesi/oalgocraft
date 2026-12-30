@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "IGI",
+    "RHR",
+    " O "
+  ],
+  "key": {
+    "I": "latexcraft:iridescent_obsidian_pillar_rock",
+    "G": "latexcraft:gilded_obsidian_pillar",
+    "R": "latexcraft:rubber_steel_ingot",
+    "H": "latexcraft:archon_eclipse_halo",
+    "O": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:archon_eclipse_charm",
+    "count": 1
+  }
+}
