@@ -20,7 +20,9 @@ public sealed class WebControlServerTests
             var original = new AppSettings
             {
                 WebPanelEnabled = true,
-                WebPanelBindAddress = "0.0.0.0",
+                WebPanelRequirePassword = false,
+                WebPanelReadOnly = true,
+                WebPanelBindAddress = "tailscale",
                 WebPanelPort = 9123,
                 WebPanelAccessToken = "tok-secret-123"
             };
@@ -28,7 +30,9 @@ public sealed class WebControlServerTests
 
             var loaded = SettingsStore.Load(path);
             Assert.True(loaded.WebPanelEnabled);
-            Assert.Equal("0.0.0.0", loaded.WebPanelBindAddress);
+            Assert.False(loaded.WebPanelRequirePassword);
+            Assert.True(loaded.WebPanelReadOnly);
+            Assert.Equal("tailscale", loaded.WebPanelBindAddress);
             Assert.Equal(9123, loaded.WebPanelPort);
             Assert.Equal("tok-secret-123", loaded.WebPanelAccessToken);
 
@@ -37,6 +41,9 @@ public sealed class WebControlServerTests
             var sanitized = SettingsStore.Load(path);
             Assert.Equal("127.0.0.1", sanitized.WebPanelBindAddress);
             Assert.Equal(AppSettings.DefaultWebPanelPort, sanitized.WebPanelPort);
+            Assert.Equal(8764, AppSettings.DefaultWebPanelPort);
+            Assert.True(sanitized.WebPanelRequirePassword);
+            Assert.False(sanitized.WebPanelReadOnly);
             Assert.Equal("", sanitized.WebPanelAccessToken);
         }
         finally
@@ -49,8 +56,50 @@ public sealed class WebControlServerTests
     public void WebControlServer_LanBindWithoutTokenRejected()
     {
         using var svc = new WebControlServerService();
-        Assert.Throws<InvalidOperationException>(() => svc.ApplySettings(true, "0.0.0.0", 0, ""));
+        Assert.Throws<InvalidOperationException>(() => svc.ApplySettings(true, "0.0.0.0", 0, "", requirePassword: true));
         Assert.False(svc.IsRunning);
+    }
+
+    [Theory]
+    [InlineData("100.64.0.1", true)]
+    [InlineData("100.127.255.254", true)]
+    [InlineData("100.63.255.255", false)]
+    [InlineData("100.128.0.1", false)]
+    [InlineData("192.168.1.1", false)]
+    [InlineData("127.0.0.1", false)]
+    public void WebControlServer_IsTailscaleIpv4_ChecksCgnatRange(string ipText, bool expected)
+    {
+        Assert.Equal(expected, WebControlServerService.IsTailscaleIpv4(IPAddress.Parse(ipText)));
+    }
+
+    [Fact]
+    public async Task WebControlServer_ReadOnlyAndOptionalPasswordEnforced()
+    {
+        using var svc = new WebControlServerService();
+        svc.CommandHandler = cmd => Task.FromResult("ok:" + cmd);
+        svc.ActionHandler = act => Task.FromResult("did:" + act);
+
+        int freePort;
+        using (var probe = new System.Net.Sockets.TcpListener(IPAddress.Loopback, 0))
+        {
+            probe.Start();
+            freePort = ((IPEndPoint)probe.LocalEndpoint).Port;
+        }
+
+        svc.ApplySettings(true, "127.0.0.1", freePort, "", requirePassword: false, readOnly: true);
+        using var http = new HttpClient { BaseAddress = new Uri(svc.ActiveLocalUrl) };
+
+        var html = await http.GetStringAsync("/");
+        Assert.Contains("SOLA LETTURA", html);
+
+        var statusResp = await http.GetAsync("/api/status");
+        Assert.Equal(HttpStatusCode.OK, statusResp.StatusCode);
+
+        var cmdResp = await http.PostAsync("/api/command", new StringContent("{\"command\":\"list\"}", Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.Forbidden, cmdResp.StatusCode);
+
+        var actResp = await http.PostAsync("/api/action", new StringContent("{\"action\":\"restart\"}", Encoding.UTF8, "application/json"));
+        Assert.Equal(HttpStatusCode.Forbidden, actResp.StatusCode);
     }
 
     [Fact]
