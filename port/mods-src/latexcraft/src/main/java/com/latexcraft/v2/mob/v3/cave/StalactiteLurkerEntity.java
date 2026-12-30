@@ -40,7 +40,6 @@ import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
-import net.minecraft.world.phys.Vec3;
 
 /**
  * Stalactite Lurker ({@code latexcraft:stalactite_lurker}): subterranean ({@code Y < 56})
@@ -242,29 +241,32 @@ public class StalactiteLurkerEntity extends Monster {
                 SoundSource.HOSTILE,
                 0.78F,
                 1.35F + this.random.nextFloat() * 0.16F);
-        serverLevel.sendParticles(
-                RESIN_DRIP_DUST,
-                this.getX(),
-                this.getY() + 0.55,
-                this.getZ(),
-                8,
-                0.35,
-                0.22,
-                0.35,
-                0.03);
+        if (serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
+            serverLevel.sendParticles(
+                    RESIN_DRIP_DUST,
+                    this.getX(),
+                    this.getY() + 0.55,
+                    this.getZ(),
+                    8,
+                    0.35,
+                    0.22,
+                    0.35,
+                    0.03);
+        }
     }
 
     private void executeAmbushLeap(ServerLevel serverLevel) {
         LivingEntity target = this.getTarget();
         setSnapTimer(SNAP_ANIM_TICKS);
         if (target != null && target.isAlive()) {
-            Vec3 delta = target.position().subtract(this.position());
-            double hDist = Math.max(0.4, delta.horizontalDistance());
+            double dx = target.getX() - this.getX();
+            double dz = target.getZ() - this.getZ();
+            double hDist = Math.max(0.4, Math.hypot(dx, dz));
             double launchSpeed = Math.clamp(hDist * 0.16, 0.55, 1.05);
             this.setDeltaMovement(
-                    (delta.x / hDist) * launchSpeed,
+                    (dx / hDist) * launchSpeed,
                     0.42,
-                    (delta.z / hDist) * launchSpeed);
+                    (dz / hDist) * launchSpeed);
         }
         serverLevel.playSound(
                 null,
@@ -275,16 +277,18 @@ public class StalactiteLurkerEntity extends Monster {
                 SoundSource.HOSTILE,
                 1.05F,
                 1.18F + this.random.nextFloat() * 0.14F);
-        serverLevel.sendParticles(
-                OBSIDIAN_SHARD_DUST,
-                this.getX(),
-                this.getY() + 0.45,
-                this.getZ(),
-                12,
-                0.38,
-                0.25,
-                0.38,
-                0.08);
+        if (serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
+            serverLevel.sendParticles(
+                    OBSIDIAN_SHARD_DUST,
+                    this.getX(),
+                    this.getY() + 0.45,
+                    this.getZ(),
+                    12,
+                    0.38,
+                    0.25,
+                    0.38,
+                    0.08);
+        }
     }
 
     @Override
@@ -303,16 +307,18 @@ public class StalactiteLurkerEntity extends Monster {
                     SoundSource.HOSTILE,
                     0.92F,
                     1.32F + this.random.nextFloat() * 0.15F);
-            serverLevel.sendParticles(
-                    RESIN_DRIP_DUST,
-                    living.getX(),
-                    living.getY() + living.getBbHeight() * 0.5,
-                    living.getZ(),
-                    10,
-                    0.28,
-                    0.25,
-                    0.28,
-                    0.06);
+            if (serverLevel.hasNearbyAlivePlayer(living.getX(), living.getY(), living.getZ(), 48.0)) {
+                serverLevel.sendParticles(
+                        RESIN_DRIP_DUST,
+                        living.getX(),
+                        living.getY() + living.getBbHeight() * 0.5,
+                        living.getZ(),
+                        10,
+                        0.28,
+                        0.25,
+                        0.28,
+                        0.06);
+            }
         }
         return hurt;
     }

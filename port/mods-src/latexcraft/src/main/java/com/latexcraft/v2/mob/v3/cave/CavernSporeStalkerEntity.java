@@ -5,6 +5,7 @@ import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -76,6 +77,9 @@ public class CavernSporeStalkerEntity extends Monster {
 
     private static final EntityDataAccessor<Float> DATA_BURST_CHARGE =
             SynchedEntityData.defineId(CavernSporeStalkerEntity.class, EntityDataSerializers.FLOAT);
+
+    private final Predicate<LivingEntity> sporeVictimPredicate =
+            e -> e != this && e.isAlive() && !(e instanceof CavernSporeStalkerEntity);
 
     private int sporeCooldownTicks;
     private int burstAnimTicks;
@@ -224,7 +228,7 @@ public class CavernSporeStalkerEntity extends Monster {
         List<LivingEntity> victims = serverLevel.getEntitiesOfClass(
                 LivingEntity.class,
                 area,
-                e -> e != this && e.isAlive() && !(e instanceof CavernSporeStalkerEntity)
+                this.sporeVictimPredicate
         );
         for (LivingEntity victim : victims) {
             if (victim.distanceToSqr(this) <= SPORE_BURST_RADIUS * SPORE_BURST_RADIUS) {
@@ -235,7 +239,8 @@ public class CavernSporeStalkerEntity extends Monster {
             }
         }
 
-        if (this.tickCount - this.lastBurstTick >= 4) {
+        if (this.tickCount - this.lastBurstTick >= 4
+                && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 48.0)) {
             this.lastBurstTick = this.tickCount;
             // Capped <= 12 server particles per burst for multiplayer TPS safety
             serverLevel.sendParticles(MAGENTA_SPORE_PARTICLE, this.getX(), this.getY() + 1.55, this.getZ(), 7, 1.1, 0.45, 1.1, 0.08);

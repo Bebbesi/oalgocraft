@@ -203,7 +203,8 @@ public class LatexTendrilHorrorEntity extends Monster {
                 0.85F,
                 1.24F + this.random.nextFloat() * 0.14F);
 
-        if (this.distanceTo(target) <= GRAB_REACH + 0.6) {
+        double strikeReach = GRAB_REACH + 0.6;
+        if (this.distanceToSqr(target) <= strikeReach * strikeReach) {
             float damage = (float) this.getAttributeValue(Attributes.ATTACK_DAMAGE);
             if (target.hurtServer(serverLevel, this.damageSources().mobAttack(this), damage)) {
                 applyConstrictionEffects(serverLevel, target, true);
@@ -215,9 +216,10 @@ public class LatexTendrilHorrorEntity extends Monster {
         ModEffectsV2.applyBlackGooCoating(victim, HIT_COATING_TICKS, 0);
         victim.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, HIT_SLOWNESS_TICKS, 1), this);
         if (pullAndBind) {
-            Vec3 toward = this.position().subtract(victim.position());
-            double hDist = Math.max(0.4, toward.horizontalDistance());
-            victim.push(toward.x / hDist * 0.36, 0.14, toward.z / hDist * 0.36);
+            double dx = this.getX() - victim.getX();
+            double dz = this.getZ() - victim.getZ();
+            double hDist = Math.max(0.4, Math.hypot(dx, dz));
+            victim.push(dx / hDist * 0.36, 0.14, dz / hDist * 0.36);
             ModEffectsV2.applyRubberBound(victim, GRAB_BIND_TICKS, 0, this.position());
         }
         serverLevel.playSound(
@@ -387,30 +389,32 @@ public class LatexTendrilHorrorEntity extends Monster {
                 return;
             }
             this.horror.getLookControl().setLookAt(target, 32.0F, 32.0F);
-            double dist = this.horror.distanceTo(target);
+            double distSq = this.horror.distanceToSqr(target);
             boolean hasLos = this.horror.getSensing().hasLineOfSight(target);
 
-            Vec3 toTarget = new Vec3(
-                    target.getX() - this.horror.getX(),
-                    0.0,
-                    target.getZ() - this.horror.getZ());
-            double horizDist = Math.max(0.1, toTarget.horizontalDistance());
-            Vec3 radial = toTarget.scale(1.0 / horizDist);
-            Vec3 tangent = new Vec3(-radial.z * this.strafeDir, 0.0, radial.x * this.strafeDir);
+            double toX = target.getX() - this.horror.getX();
+            double toZ = target.getZ() - this.horror.getZ();
+            double horizDist = Math.max(0.1, Math.hypot(toX, toZ));
+            double radX = toX / horizDist;
+            double radZ = toZ / horizDist;
+            double tanX = -radZ * this.strafeDir;
+            double tanZ = radX * this.strafeDir;
 
-            double approach = (dist > 3.2) ? 0.16 : ((dist < 2.0) ? -0.05 : 0.04);
+            double approach = (distSq > 3.2 * 3.2) ? 0.16 : ((distSq < 2.0 * 2.0) ? -0.05 : 0.04);
             double desiredY = target.getY() + 1.55 + Mth.sin(this.horror.tickCount * 0.12F) * 0.35;
             double vy = Math.clamp((desiredY - this.horror.getY()) * 0.09, -0.14, 0.14);
 
-            Vec3 desired = radial.scale(approach).add(tangent.scale(0.06)).add(0.0, vy, 0.0);
+            double desiredX = radX * approach + tanX * 0.06;
+            double desiredZ = radZ * approach + tanZ * 0.06;
             Vec3 cur = this.horror.getDeltaMovement();
             this.horror.setDeltaMovement(
-                    Mth.lerp(0.22, cur.x, desired.x),
-                    Mth.lerp(0.22, cur.y, desired.y),
-                    Mth.lerp(0.22, cur.z, desired.z));
+                    Mth.lerp(0.22, cur.x, desiredX),
+                    Mth.lerp(0.22, cur.y, vy),
+                    Mth.lerp(0.22, cur.z, desiredZ));
 
             if (this.chargeTimer > 0) {
-                if (!hasLos || dist > GRAB_REACH + 2.5) {
+                double abortReach = GRAB_REACH + 2.5;
+                if (!hasLos || distSq > abortReach * abortReach) {
                     this.chargeTimer = 0;
                     this.horror.setGrabChargeTicks(0);
                     return;
@@ -430,7 +434,7 @@ public class LatexTendrilHorrorEntity extends Monster {
 
             if (this.grabCooldown > 0) {
                 this.grabCooldown--;
-            } else if (hasLos && dist <= GRAB_REACH) {
+            } else if (hasLos && distSq <= GRAB_REACH * GRAB_REACH) {
                 this.chargeTimer = 1;
                 this.horror.setGrabChargeTicks(1);
                 if (this.horror.level() instanceof ServerLevel serverLevel) {
@@ -451,7 +455,10 @@ public class LatexTendrilHorrorEntity extends Monster {
     /** Eerie drifting hover patrol when no target is engaged. */
     private static final class TendrilHoverPatrolGoal extends Goal {
         private final LatexTendrilHorrorEntity horror;
-        private Vec3 waypoint;
+        private boolean hasWaypoint;
+        private double waypointX;
+        private double waypointY;
+        private double waypointZ;
         private int retargetTicks;
 
         private TendrilHoverPatrolGoal(LatexTendrilHorrorEntity horror) {
@@ -466,24 +473,30 @@ public class LatexTendrilHorrorEntity extends Monster {
 
         @Override
         public void tick() {
-            if (--this.retargetTicks <= 0 || this.waypoint == null
-                    || this.horror.position().distanceToSqr(this.waypoint) < 3.5) {
+            double dx = this.waypointX - this.horror.getX();
+            double dy = this.waypointY - this.horror.getY();
+            double dz = this.waypointZ - this.horror.getZ();
+            double distSq = dx * dx + dy * dy + dz * dz;
+            if (--this.retargetTicks <= 0 || !this.hasWaypoint || distSq < 3.5) {
                 RandomSource rnd = this.horror.getRandom();
                 double groundY = this.horror.sampleGroundHeightBelow();
-                double tx = this.horror.getX() + (rnd.nextDouble() - 0.5) * 12.0;
-                double tz = this.horror.getZ() + (rnd.nextDouble() - 0.5) * 12.0;
-                double ty = groundY + 1.5 + rnd.nextDouble() * 2.0;
-                this.waypoint = new Vec3(tx, ty, tz);
+                this.waypointX = this.horror.getX() + (rnd.nextDouble() - 0.5) * 12.0;
+                this.waypointZ = this.horror.getZ() + (rnd.nextDouble() - 0.5) * 12.0;
+                this.waypointY = groundY + 1.5 + rnd.nextDouble() * 2.0;
+                this.hasWaypoint = true;
                 this.retargetTicks = 65 + rnd.nextInt(55);
+                dx = this.waypointX - this.horror.getX();
+                dy = this.waypointY - this.horror.getY();
+                dz = this.waypointZ - this.horror.getZ();
+                distSq = dx * dx + dy * dy + dz * dz;
             }
-            Vec3 delta = this.waypoint.subtract(this.horror.position());
-            double len = Math.max(0.1, delta.length());
-            Vec3 step = delta.scale(0.075 / len);
+            double len = Math.max(0.1, Math.sqrt(distSq));
+            double scale = 0.075 / len;
             Vec3 cur = this.horror.getDeltaMovement();
             this.horror.setDeltaMovement(
-                    Mth.lerp(0.12, cur.x, step.x),
-                    Mth.lerp(0.12, cur.y, step.y),
-                    Mth.lerp(0.12, cur.z, step.z));
+                    Mth.lerp(0.12, cur.x, dx * scale),
+                    Mth.lerp(0.12, cur.y, dy * scale),
+                    Mth.lerp(0.12, cur.z, dz * scale));
         }
     }
 }

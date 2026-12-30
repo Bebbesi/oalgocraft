@@ -549,9 +549,37 @@ public final class ModBossTrophiesV3 {
             return InteractionResult.SUCCESS;
         }
 
+        /**
+         * Lazy bootstrap-safe cache of trophy fanfare dust particle options so activating a boss
+         * trophy allocates zero {@link DustParticleOptions} objects while keeping outer
+         * {@code <clinit>} pure-Java friendly for headless JUnit tests.
+         */
+        private static final class TrophyParticles {
+            private static final DustParticleOptions[] PRIMARY;
+            private static final DustParticleOptions[] SECONDARY;
+
+            static {
+                BossTrophyType[] values = BossTrophyType.values();
+                PRIMARY = new DustParticleOptions[values.length];
+                SECONDARY = new DustParticleOptions[values.length];
+                for (int i = 0; i < values.length; i++) {
+                    PRIMARY[i] = new DustParticleOptions(values[i].primaryDustRgb(), 1.35F);
+                    SECONDARY[i] = new DustParticleOptions(values[i].secondaryDustRgb(), 1.15F);
+                }
+            }
+
+            static DustParticleOptions primary(BossTrophyType type) {
+                return PRIMARY[type.ordinal()];
+            }
+
+            static DustParticleOptions secondary(BossTrophyType type) {
+                return SECONDARY[type.ordinal()];
+            }
+        }
+
         private static void spawnFanfareHalo(ServerLevel level, Player player, BossTrophyType type) {
-            DustParticleOptions primary = new DustParticleOptions(type.primaryDustRgb(), 1.35F);
-            DustParticleOptions secondary = new DustParticleOptions(type.secondaryDustRgb(), 1.15F);
+            DustParticleOptions primary = TrophyParticles.primary(type);
+            DustParticleOptions secondary = TrophyParticles.secondary(type);
             ParticleOptions accent = type.resolveAccentParticle();
 
             double baseY = player.getY() + 1.05;

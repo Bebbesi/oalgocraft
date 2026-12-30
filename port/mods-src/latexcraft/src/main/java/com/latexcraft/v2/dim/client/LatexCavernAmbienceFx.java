@@ -470,7 +470,7 @@ public final class LatexCavernAmbienceFx {
             }
 
             SCRATCH_POS.set(bx, by, bz);
-            if (!level.getBlockState(SCRATCH_POS).isAir()) {
+            if (!level.isLoaded(SCRATCH_POS) || !level.getBlockState(SCRATCH_POS).isAir()) {
                 continue;
             }
             if (level.getBrightness(LightLayer.SKY, SCRATCH_POS) > MAX_CAVERN_SKY_LIGHT) {
@@ -519,6 +519,9 @@ public final class LatexCavernAmbienceFx {
 
         // Require the block right beneath the candidate ceiling to be open cavern air
         SCRATCH_POS.set(bx, startY - 1, bz);
+        if (!level.isLoaded(SCRATCH_POS)) {
+            return;
+        }
         boolean belowWasAir = level.getBlockState(SCRATCH_POS).isAir();
 
         for (int y = startY; y <= endY; y++) {
@@ -604,6 +607,10 @@ public final class LatexCavernAmbienceFx {
             }
 
             SCRATCH_POS.set(Mth.floor(x), Mth.floor(ny), Mth.floor(z));
+            if (!level.isLoaded(SCRATCH_POS)) {
+                deactivateDrip(i);
+                continue;
+            }
             BlockState hitState = level.getBlockState(SCRATCH_POS);
             if (!hitState.isAir() || !hitState.getFluidState().isEmpty()) {
                 double impactY = Math.min(prevY, Math.floor(ny) + 1.03);
