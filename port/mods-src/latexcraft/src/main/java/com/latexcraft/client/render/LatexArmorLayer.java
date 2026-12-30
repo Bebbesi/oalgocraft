@@ -7,6 +7,7 @@ import com.latexcraft.client.fbx.FbxWearableRenderData;
 import com.latexcraft.client.fbx.FbxWearableSlot;
 import com.latexcraft.client.fbx.polish.FbxPolishHooks;
 import com.latexcraft.config.LatexClientConfig;
+import com.latexcraft.v2.cross.client.CrossPoseClientHandler;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -606,9 +607,26 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         return mesh;
     }
 
+    /**
+     * Dedicated {@link HumanoidModel} subclass shared by all 13 vanilla {@link LatexArmorLayer}
+     * wearables so St. Andrew's Cross limb poses mirror cleanly onto every overlay piece on
+     * non-FBX players with zero per-frame allocations.
+     */
+    static final class CrossAwareHumanoidModel extends HumanoidModel<AvatarRenderState> {
+        CrossAwareHumanoidModel(ModelPart root) {
+            super(root);
+        }
+
+        @Override
+        public void setupAnim(AvatarRenderState state) {
+            super.setupAnim(state);
+            CrossPoseClientHandler.applyHumanoidCrossPose(this, state);
+        }
+    }
+
     private static HumanoidModel<AvatarRenderState> bakeHumanoid(MeshDefinition mesh, int texW, int texH) {
         ModelPart root = LayerDefinition.create(mesh, texW, texH).bakeRoot();
-        return new HumanoidModel<>(root);
+        return new CrossAwareHumanoidModel(root);
     }
 
     // --- Standard Gas Mask ---------------------------------------------------
@@ -652,7 +670,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                 PartPose.ZERO
         );
         head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildGasMaskVisorModel() {
@@ -668,7 +686,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                 PartPose.ZERO
         );
         head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.VISOR_TINT_SIZE, ProceduralLatexTextures.VISOR_TINT_SIZE);
     }
 
     // --- Tactical Gas Mask (with glowing cyan NV optic visor rings) ----------
@@ -716,7 +734,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                 PartPose.ZERO
         );
         head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildTacticalGasMaskVisorModel() {
@@ -731,7 +749,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                 PartPose.ZERO
         );
         head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.VISOR_TINT_SIZE, ProceduralLatexTextures.VISOR_TINT_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildTacticalGasMaskNvOpticsModel() {
@@ -850,7 +868,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                         .addBox(-1.4f, 8.4f, -2.85f, 2.8f, 2.0f, 0.5f),
                 PartPose.ZERO
         );
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildGlovesBaseModel(boolean slim) {
@@ -888,7 +906,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                 CubeListBuilder.create().texOffs(0, 0).addBox(-1.0f, 6.4f, -2.0f, armW, 1.0f, 4.0f, band),
                 PartPose.offset(5.0f, 2.0f, 0.0f)
         );
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildBootsBaseModel() {
@@ -956,7 +974,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                         .addBox(1.95f, 7.6f, -0.6f, 0.6f, 1.2f, 1.2f),
                 PartPose.offset(1.9f, 12.0f, 0.0f)
         );
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     // --- Collars: Standard Latex Collar & Reinforced Posture Collar ----------
@@ -986,7 +1004,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                         .addBox(-1.1f, 0.1f, -3.25f, 2.2f, 1.5f, 0.7f),
                 PartPose.ZERO
         );
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildReinforcedCollarBaseModel() {
@@ -1028,7 +1046,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                         .addBox(-1.35f, -0.55f, 2.95f, 2.7f, 2.0f, 0.75f),
                 PartPose.ZERO
         );
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     // --- Rubber-Steel Exosuit Armor Set (4 Pieces) ---------------------------
@@ -1072,7 +1090,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                 PartPose.ZERO
         );
         head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildRubberSteelHelmetVisorModel() {
@@ -1087,7 +1105,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                 PartPose.ZERO
         );
         head.addOrReplaceChild("hat", CubeListBuilder.create(), PartPose.ZERO);
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.VISOR_TINT_SIZE, ProceduralLatexTextures.VISOR_TINT_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildRubberSteelChestBaseModel(boolean slim) {
@@ -1161,7 +1179,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                         .addBox(armW - 1.35f, 0.75f, -2.45f, 1.15f, 2.9f, 4.9f, new CubeDeformation(0.05f)),
                 PartPose.offset(5.0f, 2.0f, 0.0f)
         );
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildRubberSteelLegsBaseModel() {
@@ -1223,7 +1241,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                         .addBox(-2.25f, 4.7f, -2.95f, 4.5f, 2.5f, 1.05f, new CubeDeformation(0.06f)),
                 PartPose.offset(1.9f, 12.0f, 0.0f)
         );
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 
     private static HumanoidModel<AvatarRenderState> buildRubberSteelBootsBaseModel() {
@@ -1276,6 +1294,6 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
                         .addBox(2.30f, 6.5f, -1.1f, 0.65f, 2.2f, 2.2f),
                 PartPose.offset(1.9f, 12.0f, 0.0f)
         );
-        return bakeHumanoid(mesh, 16, 16);
+        return bakeHumanoid(mesh, ProceduralLatexTextures.HARDWARE_STEEL_SIZE, ProceduralLatexTextures.HARDWARE_STEEL_SIZE);
     }
 }

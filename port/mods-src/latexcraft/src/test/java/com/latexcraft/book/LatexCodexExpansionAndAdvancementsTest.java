@@ -226,14 +226,15 @@ class LatexCodexExpansionAndAdvancementsTest {
         assertTrue(leftBottom <= 232, "Left bookmark tabs overflow 232px book height: " + leftBottom);
         assertTrue(rightBottom <= 232, "Right bookmark tabs overflow 232px book height: " + rightBottom);
 
-        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=35, TOC_ROW_STEP=8 (35..179), compact tip card TOC_TIP_Y=183..207
-        int firstTocRowTop = 35;
-        int lastTocRowBottom = firstTocRowTop + chapterCount * 8;
-        int compactTipTop = 183;
-        int compactTipBottom = compactTipTop + 24;
-        assertEquals(4, firstTocRowTop - 31, "Expected clean 4px top margin below header rule");
-        assertEquals(4, compactTipTop - lastTocRowBottom, "Expected clean 4px bottom margin above compact TOC tip card");
-        assertTrue(lastTocRowBottom <= compactTipTop, "TOC rows collide with compact tip card at y=183: " + lastTocRowBottom);
-        assertTrue(compactTipBottom <= 207, "Compact TOC tip card overflows footer boundary at y=207: " + compactTipBottom);
+        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=33, TOC_ROW_STEP=9 (33..195, >= font.lineHeight=9), compact tip bar 196..207
+        int firstTocRowTop = com.latexcraft.book.client.LatexCodexScreen.TOC_ROW_START_Y;
+        int rowStep = com.latexcraft.book.client.LatexCodexScreen.TOC_ROW_STEP;
+        int lastTocRowBottom = firstTocRowTop + chapterCount * rowStep;
+        int compactTipTop = com.latexcraft.book.client.LatexCodexScreen.TOC_TIP_Y;
+        int compactTipBottom = compactTipTop + com.latexcraft.book.client.LatexCodexScreen.TOC_TIP_H;
+        assertTrue(rowStep >= 9, "TOC_ROW_STEP must be >= 9px (font.lineHeight) to prevent 1px descender overlap: " + rowStep);
+        assertTrue(firstTocRowTop >= 32, "Expected clean top margin below header rule at y=31: " + firstTocRowTop);
+        assertTrue(lastTocRowBottom <= compactTipTop, "TOC rows collide with compact tip bar at y=" + compactTipTop + ": " + lastTocRowBottom);
+        assertTrue(compactTipBottom <= 207, "Compact TOC tip bar overflows footer boundary at y=207: " + compactTipBottom);
     }
 }
