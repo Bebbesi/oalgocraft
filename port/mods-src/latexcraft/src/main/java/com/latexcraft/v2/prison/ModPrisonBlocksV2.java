@@ -296,6 +296,7 @@ public final class ModPrisonBlocksV2 {
                     .strength(20.0F, 1200.0F)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()
+                    .pushReaction(PushReaction.IMMOVEABLE)
                     .lightLevel(state -> VulcanizedPortalFrameBlock.SUBTLE_LIGHT_LEVEL)
                     .sound(BlockSoundSets.NETHERITE_BLOCK)
     );
@@ -308,6 +309,7 @@ public final class ModPrisonBlocksV2 {
                     .strength(15.0F, 1200.0F)
                     .requiresCorrectToolForDrops()
                     .noOcclusion()
+                    .pushReaction(PushReaction.IMMOVEABLE)
                     .lightLevel(state -> state.getValue(LeviathanAltarBlock.ACTIVATED)
                             ? LeviathanAltarBlock.ACTIVATED_LIGHT_LEVEL
                             : LeviathanAltarBlock.IDLE_LIGHT_LEVEL)
@@ -320,7 +322,6 @@ public final class ModPrisonBlocksV2 {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_BLACK)
                     .strength(6.0F, 16.0F)
-                    .requiresCorrectToolForDrops()
                     .noOcclusion()
                     .sound(BlockSoundSets.NETHERITE_BLOCK)
                     .isValidSpawn((state, level, pos, entityType) -> false)
@@ -335,7 +336,6 @@ public final class ModPrisonBlocksV2 {
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(4.0F, 10.0F)
-                    .requiresCorrectToolForDrops()
                     .noOcclusion()
                     .sound(BlockSoundSets.METAL)
                     .isRedstoneConductor((state, level, pos) -> false)

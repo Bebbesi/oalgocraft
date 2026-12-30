@@ -33,6 +33,7 @@ import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.portal.TeleportTransition;
 import net.minecraft.world.phys.Vec3;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -75,6 +76,16 @@ public class LatexPortalBlock extends Block implements Portal {
     }
 
     @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     protected BlockState rotate(BlockState state, Rotation rotation) {
         return switch (rotation) {
             case COUNTERCLOCKWISE_90, CLOCKWISE_90 -> switch (state.getValue(AXIS)) {
@@ -104,25 +115,21 @@ public class LatexPortalBlock extends Block implements Portal {
     ) {
         Direction.Axis portalAxis = state.getValue(AXIS);
         Direction.Axis neighborAxis = direction.getAxis();
-        boolean alongPortalPlane = neighborAxis == Direction.Axis.Y || neighborAxis == portalAxis;
-        if (!alongPortalPlane) {
+        // Protect chunk-edge portals from falsely shattering when an adjacent chunk unloads.
+        if (level instanceof Level lvl && !lvl.isLoaded(neighborPos)) {
             return state;
         }
-        if (neighborState.is(this) || isPortalFrame(neighborState)) {
-            return state;
-        }
-
-        // Verify whether the enclosing frame is still intact along this portal's axis.
-        PortalFrameMath.PortalAxis mathAxis = toMathAxis(portalAxis);
-        Optional<PortalFrameMath.DetectedFrame> intact = PortalFrameMath.detectFrame(
-                pos.getX(),
-                pos.getY(),
-                pos.getZ(),
-                mathAxis,
-                (x, y, z) -> isPortalFrame(level.getBlockState(new BlockPos(x, y, z))),
-                (x, y, z) -> level.getBlockState(new BlockPos(x, y, z)).is(this)
+        boolean sameAxisPortal = neighborState.is(this)
+                && neighborState.hasProperty(AXIS)
+                && neighborState.getValue(AXIS) == portalAxis;
+        boolean survives = PortalFrameMath.shouldPortalCellSurviveUpdate(
+                toMathAxis(portalAxis),
+                neighborAxis == Direction.Axis.Y,
+                neighborAxis == Direction.Axis.Y ? null : toMathAxis(neighborAxis),
+                sameAxisPortal,
+                isPortalFrame(neighborState)
         );
-        return intact.isPresent() ? state : Blocks.AIR.defaultBlockState();
+        return survives ? state : Blocks.AIR.defaultBlockState();
     }
 
     @Override
@@ -219,6 +226,9 @@ public class LatexPortalBlock extends Block implements Portal {
             Player player,
             ItemStack stack
     ) {
+        if (level == null || framePos == null || clickedFace == null) {
+            return false;
+        }
         BlockPos primarySeed = framePos.relative(clickedFace);
         if (tryIgniteAt(level, primarySeed)) {
             return true;
@@ -234,14 +244,27 @@ public class LatexPortalBlock extends Block implements Portal {
      * and fills its interior with {@code latexcraft:latex_portal}.
      */
     public static boolean tryIgniteAt(ServerLevel level, BlockPos interiorSeed) {
+        if (level == null || interiorSeed == null || !level.isLoaded(interiorSeed)) {
+            return false;
+        }
         LatexPortalBlock portalBlock = ModDimensionV2.LATEX_PORTAL.get();
-        Optional<PortalFrameMath.DetectedFrame> detected = PortalFrameMath.detectAnyAxis(
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        Optional<PortalFrameMath.DetectedFrame> detected = PortalFrameMath.detectAnyAxisInBounds(
                 interiorSeed.getX(),
                 interiorSeed.getY(),
                 interiorSeed.getZ(),
-                (x, y, z) -> isPortalFrame(level.getBlockState(new BlockPos(x, y, z))),
+                level.getMinY(),
+                level.getMaxY(),
                 (x, y, z) -> {
-                    BlockState s = level.getBlockState(new BlockPos(x, y, z));
+                    cursor.set(x, y, z);
+                    return level.isLoaded(cursor) && isPortalFrame(level.getBlockState(cursor));
+                },
+                (x, y, z) -> {
+                    cursor.set(x, y, z);
+                    if (!level.isLoaded(cursor)) {
+                        return false;
+                    }
+                    BlockState s = level.getBlockState(cursor);
                     return s.isAir() || s.is(portalBlock);
                 }
         );
@@ -254,7 +277,10 @@ public class LatexPortalBlock extends Block implements Portal {
                 .setValue(AXIS, toMcAxis(frame.axis()));
         int flags = Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE;
         for (PortalFrameMath.IntPos cell : frame.interiorCells()) {
-            level.setBlock(new BlockPos(cell.x(), cell.y(), cell.z()), portalState, flags);
+            cursor.set(cell.x(), cell.y(), cell.z());
+            if (level.isLoaded(cursor)) {
+                level.setBlock(cursor.immutable(), portalState, flags);
+            }
         }
         return true;
     }
@@ -276,6 +302,10 @@ public class LatexPortalBlock extends Block implements Portal {
             BlockPos originPos,
             Direction.Axis preferredAxis
     ) {
+        if (sourceLevel == null || entity == null || originPos == null || sourceLevel.getServer() == null) {
+            return null;
+        }
+        Direction.Axis safeAxis = preferredAxis == Direction.Axis.Z ? Direction.Axis.Z : Direction.Axis.X;
         ResourceKey<Level> targetKey = sourceLevel.dimension().equals(ModDimensionV2.LATEX_DIMENSION_KEY)
                 ? Level.OVERWORLD
                 : ModDimensionV2.LATEX_DIMENSION_KEY;
@@ -301,7 +331,7 @@ public class LatexPortalBlock extends Block implements Portal {
         if (existingPortal.isPresent()) {
             BlockPos found = existingPortal.get();
             BlockState foundState = targetLevel.getBlockState(found);
-            Direction.Axis foundAxis = foundState.hasProperty(AXIS) ? foundState.getValue(AXIS) : preferredAxis;
+            Direction.Axis foundAxis = foundState.hasProperty(AXIS) ? foundState.getValue(AXIS) : safeAxis;
             Vec3 arrival = ensureSafeArrivalBesidePortal(targetLevel, found, foundAxis);
             return new TeleportTransition(
                     targetLevel,
@@ -324,7 +354,7 @@ public class LatexPortalBlock extends Block implements Portal {
                 y -> isHeadroomClear(targetLevel, targetX, y, targetZ)
         );
 
-        PortalFrameMath.PortalAxis mathAxis = toMathAxis(preferredAxis);
+        PortalFrameMath.PortalAxis mathAxis = toMathAxis(safeAxis);
         PortalFrameMath.SafeLandingPlan plan = PortalFrameMath.computeLandingPlan(
                 targetX,
                 safeY,
@@ -346,20 +376,32 @@ public class LatexPortalBlock extends Block implements Portal {
     private static Optional<BlockPos> findExistingPortal(ServerLevel level, int centerX, int preferredY, int centerZ) {
         LatexPortalBlock portalBlock = ModDimensionV2.LATEX_PORTAL.get();
         int minY = level.getMinY() + 1;
-        int maxY = level.getMaxY() - 2;
+        int maxY = Math.min(level.getMaxY() - 2, Math.max(preferredY + 64, 192));
         BlockPos best = null;
         double bestDistSq = Double.MAX_VALUE;
 
+        // Ensure arrival center chunk is loaded so a previously built return portal is always found.
+        int centerChunkX = centerX >> 4;
+        int centerChunkZ = centerZ >> 4;
+        level.getChunk(centerChunkX, centerChunkZ);
+
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos belowCursor = new BlockPos.MutableBlockPos();
         for (int dx = -PORTAL_SEARCH_RADIUS; dx <= PORTAL_SEARCH_RADIUS; dx++) {
+            int x = centerX + dx;
+            int chunkX = x >> 4;
             for (int dz = -PORTAL_SEARCH_RADIUS; dz <= PORTAL_SEARCH_RADIUS; dz++) {
-                int x = centerX + dx;
                 int z = centerZ + dz;
+                int chunkZ = z >> 4;
+                if (!level.hasChunk(chunkX, chunkZ)) {
+                    continue;
+                }
                 for (int y = minY; y <= maxY; y++) {
                     cursor.set(x, y, z);
                     if (level.getBlockState(cursor).is(portalBlock)) {
                         // Prefer bottom-most portal block in this column so player arrives at floor level.
-                        if (level.getBlockState(cursor.below()).is(portalBlock)) {
+                        belowCursor.set(x, y - 1, z);
+                        if (level.getBlockState(belowCursor).is(portalBlock)) {
                             continue;
                         }
                         double dSq = (double) dx * dx + (double) dz * dz + (double) (y - preferredY) * (y - preferredY);
@@ -376,19 +418,34 @@ public class LatexPortalBlock extends Block implements Portal {
 
     private static Vec3 ensureSafeArrivalBesidePortal(ServerLevel level, BlockPos portalBase, Direction.Axis axis) {
         PortalFrameMath.PortalAxis mathAxis = toMathAxis(axis);
-        BlockPos front = portalBase.offset(mathAxis.normalX(), 0, mathAxis.normalZ());
+        int safeY = Math.clamp(portalBase.getY(), level.getMinY() + 2, level.getMaxY() - 3);
+        BlockPos clampedBase = new BlockPos(portalBase.getX(), safeY, portalBase.getZ());
+        BlockPos front = clampedBase.offset(mathAxis.normalX(), 0, mathAxis.normalZ());
+        BlockPos back = clampedBase.offset(-mathAxis.normalX(), 0, -mathAxis.normalZ());
+
+        // Prefer front side, falling back to opposite side if front is obstructed by unbreakable blocks.
+        BlockPos chosen = hasUnbreakableObstruction(level, front) && !hasUnbreakableObstruction(level, back)
+                ? back
+                : front;
         BlockState cobble = resolveVulcanizedCobbleState();
 
         // Ensure solid floor beneath arrival spot so player never drops into void or liquid.
-        BlockPos below = front.below();
+        BlockPos below = chosen.below();
         if (!isSolidWalkableSupport(level, below.getX(), below.getY(), below.getZ())) {
             level.setBlock(below, cobble, Block.UPDATE_ALL);
         }
         // Clear 2 blocks of headroom so player never suffocates.
-        clearIfBreakable(level, front);
-        clearIfBreakable(level, front.above());
+        clearIfBreakable(level, chosen);
+        clearIfBreakable(level, chosen.above());
 
-        return new Vec3(front.getX() + 0.5D, front.getY(), front.getZ() + 0.5D);
+        return new Vec3(chosen.getX() + 0.5D, chosen.getY(), chosen.getZ() + 0.5D);
+    }
+
+    private static boolean hasUnbreakableObstruction(ServerLevel level, BlockPos feetPos) {
+        BlockState feet = level.getBlockState(feetPos);
+        BlockState head = level.getBlockState(feetPos.above());
+        return (!feet.isAir() && feet.getDestroySpeed(level, feetPos) < 0.0F)
+                || (!head.isAir() && head.getDestroySpeed(level, feetPos.above()) < 0.0F);
     }
 
     private static void buildLandingPlatformAndPortal(ServerLevel level, PortalFrameMath.SafeLandingPlan plan) {

@@ -175,6 +175,28 @@ public final class PortalFrameMath {
     private PortalFrameMath() {}
 
     /**
+     * Pure-Java O(1) portal break-cascade rule: an already-lit portal cell only cares about
+     * neighbor changes along the portal plane (Y or its own horizontal axis), and remains intact
+     * iff that neighbor is either a portal cell on the same axis or a frame block.
+     */
+    public static boolean shouldPortalCellSurviveUpdate(
+            PortalAxis portalAxis,
+            boolean neighborAlongY,
+            PortalAxis neighborHorizontalAxis,
+            boolean neighborIsSameAxisPortal,
+            boolean neighborIsFrame
+    ) {
+        if (portalAxis == null) {
+            return false;
+        }
+        boolean alongPortalPlane = neighborAlongY || neighborHorizontalAxis == portalAxis;
+        if (!alongPortalPlane) {
+            return true;
+        }
+        return neighborIsSameAxisPortal || neighborIsFrame;
+    }
+
+    /**
      * Attempts to detect a valid rectangular portal frame along either {@link PortalAxis#X} or
      * {@link PortalAxis#Z} containing {@code (startX, startY, startZ)}.
      */
@@ -185,11 +207,29 @@ public final class PortalFrameMath {
             CellPredicate isFrame,
             CellPredicate isInterior
     ) {
-        Optional<DetectedFrame> xFrame = detectFrame(startX, startY, startZ, PortalAxis.X, isFrame, isInterior);
+        return detectAnyAxisInBounds(
+                startX, startY, startZ, Integer.MIN_VALUE + 32, Integer.MAX_VALUE - 32, isFrame, isInterior);
+    }
+
+    /**
+     * Bounds-clamped variant of {@link #detectAnyAxis} that guarantees vertical scans stay strictly
+     * inside {@code [minY, maxY)} (world build height).
+     */
+    public static Optional<DetectedFrame> detectAnyAxisInBounds(
+            int startX,
+            int startY,
+            int startZ,
+            int minY,
+            int maxY,
+            CellPredicate isFrame,
+            CellPredicate isInterior
+    ) {
+        Optional<DetectedFrame> xFrame = detectFrameInBounds(
+                startX, startY, startZ, PortalAxis.X, minY, maxY, isFrame, isInterior);
         if (xFrame.isPresent()) {
             return xFrame;
         }
-        return detectFrame(startX, startY, startZ, PortalAxis.Z, isFrame, isInterior);
+        return detectFrameInBounds(startX, startY, startZ, PortalAxis.Z, minY, maxY, isFrame, isInterior);
     }
 
     /**
@@ -204,21 +244,49 @@ public final class PortalFrameMath {
             CellPredicate isFrame,
             CellPredicate isInterior
     ) {
+        return detectFrameInBounds(
+                startX, startY, startZ, axis, Integer.MIN_VALUE + 32, Integer.MAX_VALUE - 32, isFrame, isInterior);
+    }
+
+    /**
+     * Bounds-clamped rectangular portal frame detector preventing vertical world-limit escapes or
+     * integer overflow near extreme coordinates.
+     */
+    public static Optional<DetectedFrame> detectFrameInBounds(
+            int startX,
+            int startY,
+            int startZ,
+            PortalAxis axis,
+            int minY,
+            int maxY,
+            CellPredicate isFrame,
+            CellPredicate isInterior
+    ) {
         if (axis == null || isFrame == null || isInterior == null) {
+            return Optional.empty();
+        }
+        if (minY >= maxY || startY <= minY || startY >= maxY - 1) {
+            return Optional.empty();
+        }
+        // Guard against int overflow when scanning +/- (MAX_INNER_WIDTH + 1)
+        if (startX < Integer.MIN_VALUE + 64 || startX > Integer.MAX_VALUE - 64
+                || startZ < Integer.MIN_VALUE + 64 || startZ > Integer.MAX_VALUE - 64) {
             return Optional.empty();
         }
         if (!isInterior.test(startX, startY, startZ)) {
             return Optional.empty();
         }
 
-        // 1. Scan downward to find the bottom interior row.
+        // 1. Scan downward to find the bottom interior row (leaving room for bottom frame at originY - 1 >= minY).
         int originY = startY;
         int downSteps = 0;
-        while (downSteps < MAX_INNER_HEIGHT && isInterior.test(startX, originY - 1, startZ)) {
+        while (downSteps < MAX_INNER_HEIGHT
+                && originY - 1 > minY
+                && isInterior.test(startX, originY - 1, startZ)) {
             originY--;
             downSteps++;
         }
-        if (!isFrame.test(startX, originY - 1, startZ)) {
+        if (originY - 1 < minY || !isFrame.test(startX, originY - 1, startZ)) {
             return Optional.empty();
         }
 
@@ -260,9 +328,9 @@ public final class PortalFrameMath {
             return Optional.empty();
         }
 
-        // 4. Measure inner height scanning upward row by row.
+        // 4. Measure inner height scanning upward row by row (leaving room for top frame bar < maxY).
         int innerHeight = 0;
-        while (innerHeight < MAX_INNER_HEIGHT) {
+        while (innerHeight < MAX_INNER_HEIGHT && originY + innerHeight < maxY - 1) {
             int y = originY + innerHeight;
             boolean allInterior = true;
             for (int w = 0; w < innerWidth; w++) {
@@ -293,6 +361,9 @@ public final class PortalFrameMath {
 
         // 5. Verify top horizontal frame bar spans the entire inner width.
         int topY = originY + innerHeight;
+        if (topY >= maxY) {
+            return Optional.empty();
+        }
         for (int w = 0; w < innerWidth; w++) {
             int cx = originX + axis.stepX() * w;
             int cz = originZ + axis.stepZ() * w;
