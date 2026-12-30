@@ -42,7 +42,7 @@ vec4 GetVolumetricFog(
 		return vec4(0.0,0.0,0.0,1.0);
 	#endif
 
-	/// -------------  RAYMARCHING STUFF ------------- \\\
+	/// -------------  RAYMARCHING STUFF ------------- ///
 
 	int SAMPLECOUNT = 16;
 
@@ -59,7 +59,7 @@ vec4 GetVolumetricFog(
 
 	float expFactor = 11.0;
 	
-	/// -------------  COLOR/LIGHTING STUFF ------------- \\\
+	/// -------------  COLOR/LIGHTING STUFF ------------- ///
 
 	vec3 color = vec3(0.0);
 	float absorbance = 1.0;

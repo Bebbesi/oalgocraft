@@ -1,6 +1,6 @@
 float lpvCurve(float values) {
 	#ifdef VANILLA_LIGHTMAP_MASK
-		return sqrt(values);
+		return sqrt(max(values, 0.0));
 	#else
 		return values * sqrt(max(values, 0.0));
 	#endif

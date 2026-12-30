@@ -1366,7 +1366,11 @@ void main() {
 		// water absorbtion will impact ALL light coming up from terrain underwater.
 		gl_FragData[0].rgb *= Absorbtion;
 
-		vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#ifdef DISTANT_HORIZONS
+			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, colortex12, gl_FragCoord.xy - 1.5, DH_mixedLinearZ);
+		#else
+			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#endif
 		#ifdef OVERWORLD_SHADER
 			if (swappedDepth < 1.0 && eyeSkyFactor < 0.999) {
 				float vlCavernAtten = 1.0 - eyeSkyFactor;

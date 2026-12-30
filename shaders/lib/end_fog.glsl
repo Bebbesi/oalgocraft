@@ -202,7 +202,7 @@ vec4 GetVolumetricFog(
 		return vec4(0.0,0.0,0.0,1.0);
 	#endif
 
-	/// -------------  RAYMARCHING STUFF ------------- \\\
+	/// -------------  RAYMARCHING STUFF ------------- ///
 
 	vec3 wpos = mat3(gbufferModelViewInverse) * viewPosition + gbufferModelViewInverse[3].xyz;
 	vec3 dVWorld = (wpos-gbufferModelViewInverse[3].xyz);
@@ -216,7 +216,7 @@ vec4 GetVolumetricFog(
 	float dL = length(dVWorld);
 	float expFactor = 11.0;
 	
-	/// -------------  COLOR/LIGHTING STUFF ------------- \\\
+	/// -------------  COLOR/LIGHTING STUFF ------------- ///
 
 	int SAMPLECOUNT = 16;
 

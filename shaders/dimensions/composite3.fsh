@@ -372,24 +372,21 @@ void main() {
 		float fog = 0.0;
 		if(swappedDepth < 1.0 && isEyeInWater == 0){
 			#ifdef DISTANT_HORIZONS
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / max(float(dhRenderDistance), 1.0),0.0)*6.0,1.0)   );
+				fog = smoothstep(0.68, 0.95, linearDistance_cylinder / max(float(dhRenderDistance), 1.0));
 			#else
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / max(far, 1.0),0.0)*3.0,1.0)   );
+				fog = smoothstep(0.65, 0.97, linearDistance_cylinder / max(far, 1.0));
 			#endif
 
-			float fogY = clamp(playerPos_normalized.y,0.0,1.0)*4.0;
-			fog *= exp(-10.0 * (fogY * fogY));
+			float fogY = clamp(playerPos_normalized.y, 0.0, 1.0);
+			fog *= exp(-4.0 * (fogY * fogY));
 
-			fog *= (1.0-caveDetection);
+			fog *= (1.0 - caveDetection);
 
 			if(fog > 1e-5){
-				#ifdef SKY_GROUND
-					vec3 borderFogColor = skyGroundColor;
-				#else
-					vec3 borderFogColor = skyFromTex(playerPos_normalized, colortex4)/1200.0 * Sky_Brightness;
-				#endif
+				vec3 borderFogColor = skyFromTex(playerPos_normalized, colortex4) / 1200.0 * Sky_Brightness;
+				if (any(isnan(borderFogColor)) || any(isinf(borderFogColor))) borderFogColor = skyGroundColor;
 
-				color.rgb = mix(color.rgb, borderFogColor, fog);
+				color.rgb = mix(color.rgb, max(borderFogColor, vec3(0.0)), fog);
 			}
 		}
 	#else
@@ -398,7 +395,7 @@ void main() {
 
 	if (TranslucentShader.a > 0.0){
 		#ifdef Glass_Tint
-			if(!isWater) color *= mix(normalize(albedo.rgb+1e-7), vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 10.0,1.0)));
+			if(!isWater) color *= mix(safeNormalize(albedo.rgb+1e-7), vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 10.0,1.0)));
 		#endif
 
 		#if defined(OVERWORLD_SHADER) && defined(BorderFog)
@@ -515,7 +512,8 @@ void main() {
 
 //////// --------------- darkness effect
 	if (darknessFactor > 1e-4) {
-		color.rgb *= mix(1.0, (1.0-darknessLightFactor*2.0) * clamp(1.0-pow(length(viewPos)*(darknessFactor*0.07),2.0),0.0,1.0), darknessFactor);
+		float darkDist = length(viewPos) * (darknessFactor * 0.07);
+		color.rgb *= mix(1.0, (1.0 - darknessLightFactor * 2.0) * clamp(1.0 - darkDist * darkDist, 0.0, 1.0), darknessFactor);
 	}
   
 ////// --------------- FINALIZE
@@ -537,7 +535,9 @@ void main() {
 
 	#endif
 	// color.rgb = testThing.rgb;
-	gl_FragData[0].r = bloomyFogMult; // pass fog alpha so bloom can do bloomy fog
+	if (isnan(bloomyFogMult) || isinf(bloomyFogMult)) bloomyFogMult = 1.0;
+	if (any(isnan(color.rgb)) || any(isinf(color.rgb))) color.rgb = vec3(0.0);
+	gl_FragData[0].r = clamp(bloomyFogMult, 0.0, 1.0); // pass fog alpha so bloom can do bloomy fog
 	gl_FragData[1].rgb = clamp(color.rgb, 0.0, 64000.0);
 
 	// gl_FragData[1].rgb =  vec3(tangentNormals.xy,0.0) * 0.1  ;

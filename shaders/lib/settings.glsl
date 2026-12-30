@@ -771,6 +771,7 @@ const vec3 aerochrome_color = mix(vec3(1.0, 0.0, 0.0), vec3(0.715, 0.303, 0.631)
 #define debug_DEPTHTEX0 9
 #define debug_DEPTHTEX1 10
 #define debug_LIGHTS 11
+#define debug_TEMPORAL_REPROJECTION 12
 
 #define DEBUG_VIEW debug_OFF // [debug_OFF debug_SHADOWMAP debug_NORMALS debug_SPECULAR debug_INDIRECT debug_DIRECT debug_VIEW_POSITION debug_DH_WATER_BLENDING debug_FILTERED_STUFF debug_TEMPORAL_REPROJECTION debug_LIGHTS]
 // #define ISOLATE_RESOURCEPACK_SKY

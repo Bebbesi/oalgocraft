@@ -18,9 +18,9 @@ flat out vec4 lightCol;
 #endif
 
 flat out vec3 WsunVec;
-flat out vec3 WsunVec2;
 uniform mat4 dhProjection;
 uniform vec3 sunPosition;
+uniform vec3 moonPosition;
 uniform float sunElevation;
 
 uniform vec2 texelSize;
@@ -40,62 +40,56 @@ uniform int framemod4_DH;
 #include "/lib/TAA_jitter.glsl"
 
 #include "/lib/projections.glsl"
+
+vec3 safeNormDhVsh(vec3 v) {
+	return v * inversesqrt(max(dot(v, v), 1e-12));
+}
                      
 void main() {
-	gl_Position = dhProjection * gl_ModelViewMatrix * gl_Vertex;
-
-	vec3 position = mat3(gl_ModelViewMatrix) * vec3(gl_Vertex) + gl_ModelViewMatrix[3].xyz;
-   
-	vec3 worldpos = toWorldSpace(position);
-
-	// worldpos.y -= length(worldpos)/(16*2);
+	vec4 viewPos = gl_ModelViewMatrix * gl_Vertex;
+	pos = viewPos;
 
 	#ifdef PLANET_CURVATURE
-		float curvature = length(worldpos) / (16*8);
-		worldpos.y -= curvature*curvature * CURVATURE_AMOUNT;
+		vec4 worldpos = gbufferModelViewInverse * viewPos;
+		float curvature = length(worldpos.xyz) / (16.0 * 8.0);
+		worldpos.y -= curvature * curvature * CURVATURE_AMOUNT;
+		gl_Position = dhProjection * (gbufferModelView * worldpos);
+	#else
+		gl_Position = dhProjection * viewPos;
 	#endif
-	position = mat3(gbufferModelView) * worldpos + gbufferModelView[3].xyz;
-
-	gl_Position = toClipSpace4alt(position);
-
-	pos = gl_ModelViewMatrix * gl_Vertex;
-
-	// vec3 position = mat3(gl_ModelViewMatrix) * vec3(gl_Vertex) + gl_ModelViewMatrix[3].xyz;
 
 	isWater = 0;
 	if (dhMaterialId == DH_BLOCK_WATER){
 		isWater = 1;
-
-		// offset water to not look like a full cube
-    		// vec3 worldpos = mat3(gbufferModelViewInverse) * position;// + gbufferModelViewInverse[3].xyz ;
-		// worldpos.y -= 1.8/16.0;
-    		// position = mat3(gbufferModelView) * worldpos;// + gbufferModelView[3].xyz;
 	}
-
-	// gl_Position = toClipSpace4alt(position);
 
 	normals_and_materials = vec4(mat3(gbufferModelView) * gl_Normal, 1.0);
 
 	gcolor = gl_Color;
-	lightmapCoords = gl_MultiTexCoord1.xy;
+	lightmapCoords = (gl_TextureMatrix[1] * gl_MultiTexCoord1).xy;
 
 	lightCol.rgb = texelFetch(colortex4,ivec2(6,37),0).rgb;
 	lightCol.a = float(sunElevation > 1e-5)*2.0 - 1.0;
 
 	averageSkyCol_Clouds = texelFetch(colortex4,ivec2(0,37),0).rgb;
 
+	WsunVec = vec3(0.0, 1.0, 0.0);
+
 	#ifdef OVERWORLD_SHADER
 		#ifdef Daily_Weather
-			dailyWeatherParams0 = vec4((texelFetch(colortex4,ivec2(1,1),0).rgb/150.0)/2.0, 0.0);
-			dailyWeatherParams1 = vec4((texelFetch(colortex4,ivec2(2,1),0).rgb/150.0)/2.0, 0.0);
+			dailyWeatherParams0 = vec4(texelFetch(colortex4,ivec2(1,1),0).rgb / 1500.0, 0.0);
+			dailyWeatherParams1 = vec4(texelFetch(colortex4,ivec2(2,1),0).rgb / 1500.0, 0.0);
 		#else
 			dailyWeatherParams0 = vec4(CloudLayer0_coverage, CloudLayer1_coverage, CloudLayer2_coverage, 0.0);
 			dailyWeatherParams1 = vec4(CloudLayer0_density, CloudLayer1_density, CloudLayer2_density, 0.0);
 		#endif
-	#endif
 
-	WsunVec = lightCol.a * normalize(mat3(gbufferModelViewInverse) * sunPosition);
-	WsunVec2 = lightCol.a * normalize(sunPosition);
+		vec3 sunDir = safeNormDhVsh(mat3(gbufferModelViewInverse) * sunPosition);
+		vec3 moonDir = safeNormDhVsh(mat3(gbufferModelViewInverse) * moonPosition);
+		vec3 WmoonVec = moonDir;
+		if (dot(-moonDir, sunDir) < 0.9999) WmoonVec = -moonDir;
+		WsunVec = safeNormDhVsh(mix(WmoonVec, sunDir, clamp(lightCol.a, 0.0, 1.0)));
+	#endif
 
 	#ifdef TAA_UPSCALING
 		gl_Position.xy = gl_Position.xy * RENDER_SCALE + RENDER_SCALE * gl_Position.w - gl_Position.w;

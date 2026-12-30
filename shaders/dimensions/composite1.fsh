@@ -508,8 +508,9 @@ vec4 BilateralUpscale_VLFOG(sampler2D tex, sampler2D depth, vec2 coord, float re
 				float opaqueShadowT = shadow2D(shadowtex1, samplePos).x;
 				vec4 translucentShadow = texture2D(shadowcolor0, samplePos.xy);
 
-				float shadowAlpha = pow(translucentShadow.a * (2.0 - translucentShadow.a), 5.0);
-				translucentShadow.rgb = normalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
+				float clampedAlpha = clamp(translucentShadow.a, 0.0, 1.0);
+				float shadowAlpha = pow(max(clampedAlpha * (2.0 - clampedAlpha), 0.0), 5.0);
+				translucentShadow.rgb = safeNormalize(translucentShadow.rgb * translucentShadow.rgb + 0.0001) * (1.0 - shadowAlpha);
 
 				shadowColor += directLightColor * mix(translucentShadow.rgb * opaqueShadowT, vec3(1.0), opaqueShadow);
 				translucentTint += mix(translucentShadow.rgb, vec3(1.0), max(opaqueShadow, backface * step(1.0, shadowAlpha)));
@@ -532,8 +533,8 @@ vec4 BilateralUpscale_VLFOG(sampler2D tex, sampler2D depth, vec2 coord, float re
 
 float CustomPhase(float LightPos){
 
-	float PhaseCurve = 1.0 - LightPos;
-	float Final = exp2(sqrt(PhaseCurve) * -25.0);
+	float PhaseCurve = max(1.0 - LightPos, 0.0);
+	float Final = exp2(sqrt(max(PhaseCurve, 0.0)) * -25.0);
 	Final += exp(PhaseCurve * -10.0)*0.5;
 
 	return Final;
@@ -653,7 +654,7 @@ void main() {
 	bool isDHrange = z >= 1.0;
 
 	#ifdef DISTANT_HORIZONS
-		float DH_mixedLinearZ = sqrt(texture2D(colortex12,texcoord).a/65000.0);
+		float DH_mixedLinearZ = sqrt(max(texture2D(colortex12,texcoord).a, 0.0)/65000.0);
 		float DH_depth0 = texture2D(dhDepthTex,texcoord).x;
 		float DH_depth1 = texture2D(dhDepthTex1,texcoord).x;
 
@@ -710,7 +711,8 @@ void main() {
 		LabSSS = clamp((-65.0 + SpecularTex.z * 255.0) / 190.0 ,0.0,1.0);
 
 		vec4 normalAndAO = texture2D(colortex15,texcoord);
-		FlatNormals = normalize(normalAndAO.rgb * 2.0 - 1.0);
+		vec3 rawFlatNormal = normalAndAO.rgb * 2.0 - 1.0;
+		FlatNormals = dot(rawFlatNormal, rawFlatNormal) > 1e-8 ? safeNormalize(rawFlatNormal) : normal;
 		slopednormal = normal;
 		vanilla_AO = z < 1.0 ? clamp(normalAndAO.a,0.0,1.0) : 0.0;
 
@@ -743,7 +745,7 @@ void main() {
 	#endif
 		
 	vec3 feetPlayerPos = mat3(gbufferModelViewInverse) * viewPos;
-	vec3 feetPlayerPos_normalized = normalize(feetPlayerPos);
+	vec3 feetPlayerPos_normalized = safeNormalize(feetPlayerPos);
 
 	////// --------------- COLORS --------------- //////
 
@@ -1242,7 +1244,11 @@ void main() {
 		// water absorbtion will impact ALL light coming up from terrain underwater.
 		gl_FragData[0].rgb *= Absorbtion;
 
-		vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#ifdef DISTANT_HORIZONS
+			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, colortex12, gl_FragCoord.xy - 1.5, DH_mixedLinearZ);
+		#else
+			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#endif
 
 		gl_FragData[0].rgb = gl_FragData[0].rgb * vlBehingTranslucents.a + vlBehingTranslucents.rgb;
 	}
