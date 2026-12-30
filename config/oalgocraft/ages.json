@@ -450,6 +450,7 @@
     "justenoughprofessions": 1,
     "justhammers": 2,
     "kubejs": 16,
+    "latexcraft": 9,
     "lava_generator": 10,
     "leavesbegone": 1,
     "legendary_monsters": 6,
@@ -3893,7 +3894,8 @@
     "quantum_quarry:overworld_dimension_mock": 11,
     "quantum_quarry:nether_dimension_mock": 11,
     "quantum_quarry:end_dimension_mock": 11,
-    "nuclearcraftneohaul:nuclear_wasteland": 10
+    "nuclearcraftneohaul:nuclear_wasteland": 10,
+    "latexcraft:latex_dimension": 9
   },
   "structures": {
     "_comment": "Structure Age gate (oalgocraft-core StructureGate). Structures generate for the whole world; a player whose Age is below a structure's Age cannot locate it (/locate, eyes of ender, explorer maps, Explorer's Compass), is moved back out of its pieces, and cannot use, break or place blocks inside them. Resolution: ids -> patterns (first match in order) -> tags -> namespaces -> fallback_age. Every structure namespace in the registry needs a rule (scripts/validate_ages.py). A structure that only generates in a gated dimension is also behind that dimension's Age. Mandatory boss structures must stay at or below their boss quest's Age (validate_ages.py BOSS_STRUCTURES).",
@@ -4275,7 +4277,8 @@
       "create_structures_arise": 6,
       "create_structures_overhaul": 6,
       "createmechanicalcompanion": 8,
-      "creatingspace": 11
+      "creatingspace": 11,
+      "latexcraft": 9
     }
   }
 }

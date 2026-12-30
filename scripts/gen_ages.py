@@ -226,6 +226,8 @@ NAMESPACE_AGE = {
     # 2026-12-29: v1.0.53 standalone tech/cosmic additions (zero fallback_age=16 leaks)
     "nuclearcraftneohaul": 10,
     "celestech": 12,
+    # 2026-12-30: v1.0.54 LatexCraft v2.0 (all 103 items + latex_dimension, Age 9 Electrical era)
+    "latexcraft": 9,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
