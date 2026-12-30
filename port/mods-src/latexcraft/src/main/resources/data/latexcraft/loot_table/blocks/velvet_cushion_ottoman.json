@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/velvet_cushion_ottoman",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:velvet_cushion_ottoman"
+        }
+      ]
+    }
+  ]
+}

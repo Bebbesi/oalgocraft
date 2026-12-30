@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "RLR",
+    " O "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "latexcraft:rose_crystal_spire",
+    "L": "minecraft:lantern",
+    "O": "latexcraft:obsidian_latex_crystal"
+  },
+  "result": {
+    "id": "latexcraft:gilded_wall_sconce",
+    "count": 2
+  }
+}

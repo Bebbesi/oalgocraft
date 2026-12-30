@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:amethyst_fox_moonlight",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.amethyst_fox_moonlight.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.amethyst_fox_moonlight.title"
+  },
+  "width": 2
+}

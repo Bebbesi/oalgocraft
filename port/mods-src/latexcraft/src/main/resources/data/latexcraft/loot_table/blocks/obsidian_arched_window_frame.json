@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:block",
+  "random_sequence": "latexcraft:blocks/obsidian_arched_window_frame",
+  "pools": [
+    {
+      "rolls": 1,
+      "condition": {
+        "type": "minecraft:survives_explosion"
+      },
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "latexcraft:obsidian_arched_window_frame"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "QQQ",
+    " G ",
+    "BOB"
+  ],
+  "key": {
+    "Q": "latexcraft:rose_crystal_spire",
+    "G": "minecraft:gold_ingot",
+    "B": "latexcraft:vulcanized_basalt",
+    "O": "latexcraft:obsidian_latex_crystal"
+  },
+  "result": {
+    "id": "latexcraft:rose_quartz_pedestal_table",
+    "count": 1
+  }
+}

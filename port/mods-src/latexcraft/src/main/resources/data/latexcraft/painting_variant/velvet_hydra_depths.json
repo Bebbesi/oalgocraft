@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:velvet_hydra_depths",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.velvet_hydra_depths.author"
+  },
+  "height": 2,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.velvet_hydra_depths.title"
+  },
+  "width": 4
+}

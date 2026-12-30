@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GGG",
+    "ONO",
+    "BLB"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "O": "latexcraft:obsidian_latex_crystal",
+    "N": "minecraft:note_block",
+    "B": "latexcraft:vulcanized_basalt",
+    "L": "latexcraft:latex_sheet"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_pipe_organ",
+    "count": 1
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GLG",
+    "RCR",
+    "GLG"
+  ],
+  "key": {
+    "G": "minecraft:gold_nugget",
+    "L": "latexcraft:latex_sheet",
+    "R": "minecraft:purple_wool",
+    "C": "latexcraft:crimson_crystal_cluster"
+  },
+  "result": {
+    "id": "latexcraft:velvet_royal_rug_carpet",
+    "count": 2
+  }
+}
