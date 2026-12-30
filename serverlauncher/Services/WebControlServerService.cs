@@ -100,7 +100,7 @@ public sealed class WebControlServerService : IDisposable
     private TcpListener? _listener;
     private CancellationTokenSource? _cts;
     private Task? _acceptTask;
-    private bool _disposed;
+    private int _disposed;
 
     private string _bindAddress = AppSettings.DefaultWebPanelBindAddress;
     private string _boundIpDisplay = AppSettings.DefaultWebPanelBindAddress;
@@ -602,7 +602,7 @@ public sealed class WebControlServerService : IDisposable
         bool requirePassword = true,
         bool readOnly = false)
     {
-        ObjectDisposedException.ThrowIf(_disposed, this);
+        ObjectDisposedException.ThrowIf(Volatile.Read(ref _disposed) != 0, this);
 
         var normBind = AppSettings.NormalizeWebPanelBindAddress(bindAddress);
         var normPort = port is >= 1024 and <= 65535 ? port : AppSettings.DefaultWebPanelPort;
@@ -702,11 +702,10 @@ public sealed class WebControlServerService : IDisposable
 
     public void Dispose()
     {
-        if (_disposed) return;
-        _disposed = true;
+        if (Interlocked.Exchange(ref _disposed, 1) != 0) return;
         Stop();
-        _connSemaphore.Dispose();
-        _sseSemaphore.Dispose();
+        // _connSemaphore and _sseSemaphore never access AvailableWaitHandle (no OS kernel handle allocated);
+        // intentionally left undisposed so in-flight HTTP/SSE client tasks never race ObjectDisposedException.
     }
 
     private async Task AcceptLoopAsync(TcpListener listener, CancellationToken ct)

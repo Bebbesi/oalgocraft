@@ -470,6 +470,15 @@ public sealed class ServerFilesServiceTests : IDisposable
         var adaptiveNetty = ServerProcessService.InspectUserJvmArgTokens(
             new[] { "-XX:+UseZGC", "-XX:ZAllocationSpikeTolerance=5", "-XX:AOTMode=off", "-XX:NonNMethodCodeHeapSize=16m", "-Dio.netty.allocator.type=adaptive" }, 25);
         Assert.Contains(adaptiveNetty, w => w.Contains("allocator.type=pooled", StringComparison.Ordinal));
+
+        var explicitAotOn = ServerProcessService.InspectUserJvmArgTokens(
+            new[] { "-XX:+UseZGC", "-XX:ZAllocationSpikeTolerance=5", "-XX:AOTMode=on", "-XX:NonNMethodCodeHeapSize=16m" }, 25);
+        Assert.Contains(explicitAotOn, w => w.Contains("Project Leyden AOT", StringComparison.Ordinal));
+
+        // Explicit -XX:AOTMode=off overriding an earlier AOT flag stays clean.
+        var aotOverriddenOff = ServerProcessService.InspectUserJvmArgTokens(
+            new[] { "-XX:+UseZGC", "-XX:ZAllocationSpikeTolerance=5", "-XX:AOTMode=auto", "-XX:AOTMode=off", "-XX:NonNMethodCodeHeapSize=16m" }, 25);
+        Assert.Empty(aotOverriddenOff);
     }
 
     [Fact]

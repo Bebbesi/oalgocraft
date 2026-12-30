@@ -213,14 +213,7 @@ public sealed class ServerProcessService : IDisposable
             }
             _process = launchedProcess;
             foreach (var warning in jvmWarnings)
-            {
                 logWriter.WriteLine(warning);
-                RaiseOutputReceived(warning);
-            }
-            if (aotPlan.Action == ServerAotAction.UseCache)
-                RaiseOutputReceived($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
-            else if (aotPlan.Action == ServerAotAction.TrainCache)
-                RaiseOutputReceived("Training Project Leyden AOT cache on this run (saved automatically on clean /stop).");
             launchedProcess.BeginOutputReadLine();
             launchedProcess.BeginErrorReadLine();
             lock (_eventGate)
@@ -229,6 +222,12 @@ public sealed class ServerProcessService : IDisposable
                 if (shouldRaiseStarted) _startedEventSeq = seq;
             }
         }
+        foreach (var warning in jvmWarnings)
+            RaiseOutputReceived(warning);
+        if (aotPlan.Action == ServerAotAction.UseCache)
+            RaiseOutputReceived($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
+        else if (aotPlan.Action == ServerAotAction.TrainCache)
+            RaiseOutputReceived("Training Project Leyden AOT cache on this run (saved automatically on clean /stop).");
         if (shouldRaiseStarted) RaiseRunningChanged(true);
         RaiseOutputReceived("Starting the OalgoCraft server (first start takes 2–3 minutes; ready at 'Done (…)! For help')…");
     }
@@ -270,6 +269,7 @@ public sealed class ServerProcessService : IDisposable
         var hasNonNMethod = false;
         var hasZAllocationSpikeTolerance = false;
         var hasAotFlag = false;
+        var aotExplicitlyOff = false;
         var hasNettyPoolTuning = false;
         var hasNettyAllocatorType = false;
         var hasNettyAdaptiveType = false;
@@ -309,8 +309,18 @@ public sealed class ServerProcessService : IDisposable
                 hasSoftMaxHeap = true;
             else if (token.StartsWith("-XX:ZAllocationSpikeTolerance=", StringComparison.OrdinalIgnoreCase))
                 hasZAllocationSpikeTolerance = true;
-            else if (token.StartsWith("-XX:AOT", StringComparison.OrdinalIgnoreCase))
+            else if (token.StartsWith("-XX:AOT", StringComparison.OrdinalIgnoreCase) ||
+                     token.StartsWith("-XX:+AOT", StringComparison.OrdinalIgnoreCase) ||
+                     token.StartsWith("-XX:-AOT", StringComparison.OrdinalIgnoreCase))
+            {
                 hasAotFlag = true;
+                if (token.Equals("-XX:AOTMode=off", StringComparison.OrdinalIgnoreCase))
+                    aotExplicitlyOff = true;
+                else if (token.StartsWith("-XX:AOTMode=", StringComparison.OrdinalIgnoreCase) ||
+                         token.StartsWith("-XX:AOTCache", StringComparison.OrdinalIgnoreCase) ||
+                         token.StartsWith("-XX:AOTConfiguration=", StringComparison.OrdinalIgnoreCase))
+                    aotExplicitlyOff = false;
+            }
             else if (token.StartsWith("-Dio.netty.allocator.type=", StringComparison.OrdinalIgnoreCase))
             {
                 hasNettyAllocatorType = true;
@@ -351,6 +361,8 @@ public sealed class ServerProcessService : IDisposable
             warnings.Add("[JVM WARNING] user_jvm_args.txt omits -XX:ZAllocationSpikeTolerance=5 on ZGC (risk of Minor:High Usage waves and allocation stalls during allocation bursts).");
         if (javaMajor >= 25 && !hasAotFlag)
             warnings.Add($"[JVM WARNING] user_jvm_args.txt omits -XX:AOTMode=off on Java {javaMajor} (direct run.bat launches may hit Project Leyden AOT hazards).");
+        else if (javaMajor >= 25 && hasAotFlag && !aotExplicitlyOff)
+            warnings.Add($"[JVM WARNING] user_jvm_args.txt enables Project Leyden AOT flags instead of -XX:AOTMode=off on Java {javaMajor} (dynamic NeoForge class unloading may hit JDK-8397398 C2 crashes or bootstrap hangs).");
         if (hasNettyAdaptiveType || (hasNettyPoolTuning && !hasNettyAllocatorType))
             warnings.Add("[JVM WARNING] user_jvm_args.txt sets Netty pooled allocator caps without -Dio.netty.allocator.type=pooled (Netty 4.2 defaults to adaptive and ignores arena/maxOrder caps).");
         if (codeCacheMb is > 0 and < 768 || !hasNonNMethod)

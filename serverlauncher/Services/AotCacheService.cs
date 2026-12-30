@@ -45,12 +45,16 @@ public static class AotCacheService
 
     public static ServerAotPlan Prepare(string serverDirectory, string resolvedJava, string argsFile, int knownJavaMajor = 0)
     {
+        var javaMajor = knownJavaMajor;
+        var hasAnyAotOrCdsFlags = false;
         try
         {
-            var javaMajor = knownJavaMajor > 0 ? knownJavaMajor : ReadJavaMajorFromRelease(resolvedJava);
+            if (javaMajor <= 0)
+                javaMajor = ReadJavaMajorFromRelease(resolvedJava);
             var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
             var userJvmLines = ReadActiveJvmArgs(userJvmArgsPath);
             var aotOptIn = IsEnabledByEnvironment() && !IsDisabledByEnvironment();
+            hasAnyAotOrCdsFlags = HasConflictingJvmFlags(userJvmLines, ignoreExplicitOff: false);
             var hasConflictingFlags = HasConflictingJvmFlags(userJvmLines, ignoreExplicitOff: aotOptIn);
 
             var cacheDir = GetCacheDirectory(serverDirectory);
@@ -103,7 +107,11 @@ public static class AotCacheService
             TryDeleteFile(stampPath);
 
             if (!HasEnoughFreeSpace(cacheDir, MinFreeBytesForTraining))
-                return ServerAotPlan.Disabled;
+            {
+                return !hasAnyAotOrCdsFlags
+                    ? new ServerAotPlan(ServerAotAction.Disabled, null, null, null, null, ExplicitOffJvmArgs)
+                    : ServerAotPlan.Disabled;
+            }
 
             var tempOutputPath = Path.Combine(cacheDir, $"server.aot.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp");
             return new ServerAotPlan(
@@ -122,7 +130,9 @@ public static class AotCacheService
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            return ServerAotPlan.Disabled;
+            return javaMajor >= 25 && !hasAnyAotOrCdsFlags
+                ? new ServerAotPlan(ServerAotAction.Disabled, null, null, null, null, ExplicitOffJvmArgs)
+                : ServerAotPlan.Disabled;
         }
     }
 
@@ -137,6 +147,7 @@ public static class AotCacheService
             return 0;
         }
 
+        string? stampTmp = null;
         try
         {
             if (exitCode == 0 && File.Exists(plan.TempOutputPath))
@@ -145,15 +156,21 @@ public static class AotCacheService
                 if (length >= MinValidCacheBytes)
                 {
                     File.Move(plan.TempOutputPath, plan.CachePath, overwrite: true);
-                    var stampTmp = plan.StampPath + ".tmp";
+                    stampTmp = $"{plan.StampPath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
                     File.WriteAllText(stampTmp, plan.Fingerprint, new UTF8Encoding(false));
                     File.Move(stampTmp, plan.StampPath, overwrite: true);
+                    stampTmp = null;
                     return length;
                 }
             }
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
+        }
+        finally
+        {
+            if (stampTmp is not null)
+                TryDeleteFile(stampTmp);
         }
 
         TryDeleteFile(plan.TempOutputPath);
@@ -189,7 +206,10 @@ public static class AotCacheService
             if (arg.StartsWith("-XX:StartFlightRecording", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:+FlightRecorder", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:AOT", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-XX:+AOT", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-XX:-AOT", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:SharedArchiveFile", StringComparison.OrdinalIgnoreCase) ||
+                arg.StartsWith("-XX:+AutoCreateSharedArchive", StringComparison.OrdinalIgnoreCase) ||
                 arg.StartsWith("-XX:ArchiveClassesAtExit", StringComparison.OrdinalIgnoreCase))
             {
                 return true;
