@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " C ",
+    "IPI",
+    " N "
+  ],
+  "key": {
+    "C": "latexcraft:chrome_mineral_cluster",
+    "I": "latexcraft:rubber_steel_ingot",
+    "P": "latexcraft:processed_latex_orb",
+    "N": "latexcraft:cyan_neon_tube"
+  },
+  "result": {
+    "id": "latexcraft:architect_override_key",
+    "count": 1
+  }
+}

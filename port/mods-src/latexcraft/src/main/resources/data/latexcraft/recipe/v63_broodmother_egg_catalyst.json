@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " A ",
+    "GPG",
+    " A "
+  ],
+  "key": {
+    "A": "latexcraft:amethyst_latex_geode_core",
+    "G": "latexcraft:latex_goo_ball",
+    "P": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:broodmother_egg_catalyst",
+    "count": 1
+  }
+}

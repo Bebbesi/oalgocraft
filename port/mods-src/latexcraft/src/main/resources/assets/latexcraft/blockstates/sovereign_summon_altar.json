@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/sovereign_summon_altar"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/sovereign_summon_altar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/sovereign_summon_altar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/sovereign_summon_altar",
+      "y": 270
+    }
+  }
+}
