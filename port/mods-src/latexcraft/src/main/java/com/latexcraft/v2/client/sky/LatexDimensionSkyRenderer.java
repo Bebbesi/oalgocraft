@@ -17,7 +17,6 @@ import java.lang.invoke.MethodHandle;
 import java.lang.invoke.MethodHandles;
 import java.lang.invoke.MethodType;
 import java.util.concurrent.atomic.AtomicBoolean;
-import org.jetbrains.annotations.Nullable;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SkyRenderer;
 import net.minecraft.client.renderer.pipeline.RenderPipelines;
@@ -35,6 +34,7 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.client.CustomSkyboxRenderer;
 import net.neoforged.neoforge.client.registries.NeoForgeClientRegistries;
 import net.neoforged.neoforge.registries.RegisterEvent;
+import org.jetbrains.annotations.Nullable;
 import org.joml.Matrix4f;
 import org.joml.Matrix4fStack;
 import org.joml.Matrix4fc;
@@ -54,9 +54,10 @@ import org.joml.Vector4f;
  *   <li>Sweeping upper-dome rose-violet nebula ribbons &amp; crisp nighttime starfield</li>
  * </ul>
  *
- * <p>When Iris + Bliss ({@code world0_Latex_Dimension}) shaders are active, Bliss overrides
- * {@code gbuffers_skybasic} and renders the full volumetric sunset/ringed-planet/aurora shader pass
- * cleanly without any pipeline errors.
+ * <p>When an Iris shaderpack such as {@code OalgoCraft-Bliss-Vulkan} ({@code world0_Latex_Dimension})
+ * is enabled, {@link #isIrisShaderPackActive()} detects it via a cached zero-reflection
+ * {@link MethodHandle} and {@link #renderSky} yields cleanly ({@code return false}) so Iris/Bliss
+ * renders its volumetric sunset/ringed-planet/aurora pass with zero double-skybox artifacts.
  */
 public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, AutoCloseable {
 
