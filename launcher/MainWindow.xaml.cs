@@ -600,7 +600,8 @@ public partial class MainWindow : Window
             _gameProcess.Exited += GameProcess_Exited;
             if (_gameProcess.HasExited)
             {
-                HandleGameExit(ExitCodeOf(_gameProcess));
+                var exitCode = _launchService.FinalizeGameExit(_gameProcess);
+                HandleGameExit(exitCode);
                 return;
             }
 
@@ -918,7 +919,7 @@ public partial class MainWindow : Window
         return false;
     }
 
-    private void CustomModsButton_Click(object sender, RoutedEventArgs e)
+    private async void CustomModsButton_Click(object sender, RoutedEventArgs e)
     {
         if (_busy || _gameProcess is not null || !_accessGranted || DialogOpen)
             return;
@@ -931,8 +932,21 @@ public partial class MainWindow : Window
         {
             _customModsOpen = false;
         }
+        if (_windowClosed)
+            return;
         CheckPack(); // the mod count
-        if (_modUpdates.RefreshLocalDiff() is { } refreshedDiff)
+        ModUpdateDiff? refreshedDiff = null;
+        try
+        {
+            refreshedDiff = await Task.Run(() => _modUpdates.RefreshLocalDiff());
+        }
+        catch (Exception exception)
+        {
+            LauncherUpdater.Log($"CustomModsButton_Click: RefreshLocalDiff failed ({exception.GetType().Name}): {exception.Message}");
+        }
+        if (_windowClosed)
+            return;
+        if (refreshedDiff is not null)
             UpdateModStatusIndicator(refreshedDiff);
         ShowDeferredPromptsIfReady();
     }
@@ -965,7 +979,10 @@ public partial class MainWindow : Window
         try
         {
             if (_gameProcess is null || _gameProcess.HasExited)
-                HandleGameExit(ExitCodeOf(_gameProcess));
+            {
+                var exitCode = _gameProcess is null ? 0 : _launchService.FinalizeGameExit(_gameProcess);
+                HandleGameExit(exitCode);
+            }
         }
         catch (InvalidOperationException)
         {
@@ -973,21 +990,11 @@ public partial class MainWindow : Window
         }
     }
 
-    private static int ExitCodeOf(Process? process)
-    {
-        try
-        {
-            return process is { HasExited: true } ? process.ExitCode : 0;
-        }
-        catch (InvalidOperationException)
-        {
-            return 0;
-        }
-    }
-
     private void GameProcess_Exited(object? sender, EventArgs e)
     {
-        Dispatcher.BeginInvoke(() => HandleGameExit(ExitCodeOf(_gameProcess)));
+        var proc = sender as Process;
+        var exitCode = proc is null ? 0 : _launchService.FinalizeGameExit(proc);
+        Dispatcher.BeginInvoke(() => HandleGameExit(exitCode));
     }
 
     private void HandleGameExit(int exitCode)
@@ -995,8 +1002,10 @@ public partial class MainWindow : Window
         _gameWatch.Stop();
         if (_gameProcess is null)
             return; // already handled (the Exited event and the watch timer can both see the exit)
-        _gameProcess?.Dispose();
+        var process = _gameProcess;
         _gameProcess = null;
+        exitCode = _launchService.FinalizeGameExit(process);
+        process.Dispose();
         if (_windowClosed)
             return;
         SetBusy(false);
@@ -1057,11 +1066,23 @@ public partial class MainWindow : Window
             var maxLabel = xmxArg.StartsWith("-Xmx", StringComparison.Ordinal) ? xmxArg[4..] : xmxArg;
             MemorySlider.Tag = $"Memory: {maxLabel} (Potato Mode)";
             MemoryHintText.Text = "Potato Mode active: RAM, GC, mods & video auto-tuned for low-end PCs";
+            MemoryHintText.Foreground = (Brush)FindResource("Muted");
         }
         else
         {
-            MemorySlider.Tag = $"Memory: {(int)MemorySlider.Value} GB";
-            MemoryHintText.Text = "Recommended: 8–10 GB (10–12 GB SP)";
+            var memGb = (int)MemorySlider.Value;
+            MemorySlider.Tag = $"Memory: {memGb} GB";
+            if (LauncherSettings.GarbageCollector == GarbageCollector.Zgc && memGb > 16)
+            {
+                var softMax = Math.Min(memGb - 2, 16);
+                MemoryHintText.Text = $"ZGC >16 GB: SoftMaxHeapSize={softMax}G caps live heap (watch OS/Vulkan RAM headroom)";
+                MemoryHintText.Foreground = (Brush)FindResource("Tag");
+            }
+            else
+            {
+                MemoryHintText.Text = "Recommended: 8–10 GB (10–12 GB SP)";
+                MemoryHintText.Foreground = (Brush)FindResource("Muted");
+            }
         }
     }
 
@@ -1069,22 +1090,45 @@ public partial class MainWindow : Window
 
     private bool _potatoReady;
 
-    private void PotatoModeCheckBox_Changed(object sender, RoutedEventArgs e)
+    private async void PotatoModeCheckBox_Changed(object sender, RoutedEventArgs e)
     {
-        if (!_potatoReady)
+        if (!_potatoReady || _windowClosed)
             return;
         var enabled = PotatoModeCheckBox.IsChecked == true;
         LauncherSettings.PotatoMode = enabled;
-        if (_gameProcess is null && Directory.Exists(_launchService.Paths.GameDirectory))
-        {
-            PotatoModeService.ApplyAll(_launchService.Paths.GameDirectory, enabled);
-            CheckPack();
-            if (_modUpdates.RefreshLocalDiff() is { } refreshedDiff)
-                UpdateModStatusIndicator(refreshedDiff);
-        }
         ShowMemory();
         ShowGarbageCollector();
         UpdateButtons();
+
+        if (_busy || _gameProcess is not null || !Directory.Exists(_launchService.Paths.GameDirectory))
+            return;
+
+        SetBusy(true);
+        SetStatus(enabled ? "Applying Potato Mode…" : "Restoring normal settings…");
+        try
+        {
+            var gameDir = _launchService.Paths.GameDirectory;
+            var refreshedDiff = await Task.Run(() =>
+            {
+                PotatoModeService.ApplyAll(gameDir, enabled);
+                return _modUpdates.RefreshLocalDiff();
+            });
+            if (_windowClosed)
+                return;
+            CheckPack();
+            if (refreshedDiff is not null)
+                UpdateModStatusIndicator(refreshedDiff);
+        }
+        catch (Exception exception)
+        {
+            if (!_windowClosed)
+                SetStatus("Could not switch Potato Mode: " + exception.Message, error: true);
+        }
+        finally
+        {
+            if (!_windowClosed)
+                SetBusy(false);
+        }
     }
 
     // ------------------------------------------------------------------ garbage collector
@@ -1097,6 +1141,7 @@ public partial class MainWindow : Window
         var all = Enum.GetValues<GarbageCollector>();
         LauncherSettings.GarbageCollector = all[(Array.IndexOf(all, LauncherSettings.GarbageCollector) + 1) % all.Length];
         ShowGarbageCollector();
+        ShowMemory();
     }
 
     private void ShowGarbageCollector() =>
@@ -1195,8 +1240,7 @@ public partial class MainWindow : Window
         }
         try
         {
-            _launchService.VerifyPack();
-            var mods = Directory.EnumerateFiles(Path.Combine(_launchService.Paths.GameDirectory, "mods"), "*.jar").Count();
+            _launchService.VerifyPack(out var mods);
             PackText.Text = LauncherSettings.PotatoMode ? $"{mods} mods · potato mode" : $"{mods} mods · local pack";
             _readyText = "";
             SetStatus(_readyText);

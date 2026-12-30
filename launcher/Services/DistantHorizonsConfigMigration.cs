@@ -1,7 +1,6 @@
 using System.Globalization;
 using System.IO;
 using System.Text;
-using System.Text.RegularExpressions;
 
 namespace OalgoCraft.Launcher.Services;
 
@@ -30,59 +29,64 @@ public static class DistantHorizonsConfigMigration
     private const string QualitySection = "client.advanced.graphics.quality";
     private const string DebugWireframeSection = "client.advanced.debugging.debugWireframe";
 
-    private static readonly Regex TableHeaderPattern = new(
-        @"^\s*\[\s*([^\[\]]+?)\s*\](?:\s*#.*)?$",
-        RegexOptions.Compiled);
-
-    private static readonly Regex KeyValuePattern = new(
-        @"^(\s*)([A-Za-z0-9_-]+)(\s*=\s*)([^#\r\n]*?)(\s*(?:#.*)?)$",
-        RegexOptions.Compiled);
-
     /// <summary>
-    /// Applies the targeted migration to <paramref name="tomlText"/> and returns the updated content
-    /// alongside whether any line changed. Line endings and comments are preserved verbatim.
+    /// Applies the targeted migration to <paramref name="tomlText"/> in a single allocation-free scan
+    /// when nothing changes, allocating a <see cref="StringBuilder"/> only on the first modified line.
+    /// Line endings and comments are preserved verbatim.
     /// </summary>
     public static (string Content, bool Changed) MigrateContent(string tomlText)
     {
         ArgumentNullException.ThrowIfNull(tomlText);
 
-        var currentSection = "";
-        var changed = false;
-        var builder = new StringBuilder(tomlText.Length);
+        ReadOnlySpan<char> text = tomlText.AsSpan();
+        ReadOnlySpan<char> currentSection = ReadOnlySpan<char>.Empty;
+        StringBuilder? builder = null;
 
         var index = 0;
-        while (index < tomlText.Length)
+        while (index < text.Length)
         {
-            var lineEnd = tomlText.IndexOf('\n', index);
-            string line;
-            string newline;
-            if (lineEnd < 0)
+            var lineStart = index;
+            var relativeEnd = text[index..].IndexOf('\n');
+            ReadOnlySpan<char> line;
+            ReadOnlySpan<char> newline;
+            if (relativeEnd < 0)
             {
-                line = tomlText[index..];
-                newline = "";
-                index = tomlText.Length;
-            }
-            else if (lineEnd > index && tomlText[lineEnd - 1] == '\r')
-            {
-                line = tomlText[index..(lineEnd - 1)];
-                newline = "\r\n";
-                index = lineEnd + 1;
+                line = text[index..];
+                newline = ReadOnlySpan<char>.Empty;
+                index = text.Length;
             }
             else
             {
-                line = tomlText[index..lineEnd];
-                newline = "\n";
+                var lineEnd = index + relativeEnd;
+                if (lineEnd > index && text[lineEnd - 1] == '\r')
+                {
+                    line = text[index..(lineEnd - 1)];
+                    newline = "\r\n";
+                }
+                else
+                {
+                    line = text[index..lineEnd];
+                    newline = "\n";
+                }
                 index = lineEnd + 1;
             }
 
-            var updated = ProcessLine(line, ref currentSection, out var lineChanged);
-            if (lineChanged)
-                changed = true;
-            builder.Append(updated);
-            builder.Append(newline);
+            if (TryProcessLine(line, ref currentSection, out var valueStart, out var valueEnd, out var replacement))
+            {
+                builder ??= new StringBuilder(tomlText.Length + 16).Append(text[..lineStart]);
+                builder.Append(line[..valueStart]);
+                builder.Append(replacement);
+                builder.Append(line[valueEnd..]);
+                builder.Append(newline);
+            }
+            else if (builder is not null)
+            {
+                builder.Append(line);
+                builder.Append(newline);
+            }
         }
 
-        return (builder.ToString(), changed);
+        return builder is null ? (tomlText, false) : (builder.ToString(), true);
     }
 
     /// <summary>
@@ -91,12 +95,12 @@ public static class DistantHorizonsConfigMigration
     /// </summary>
     public static bool MigrateFile(string dhPath)
     {
-        if (string.IsNullOrWhiteSpace(dhPath) || !File.Exists(dhPath))
+        if (string.IsNullOrWhiteSpace(dhPath))
             return false;
 
         try
         {
-            if (File.GetAttributes(dhPath).HasFlag(FileAttributes.ReparsePoint))
+            if (!File.Exists(dhPath) || File.GetAttributes(dhPath).HasFlag(FileAttributes.ReparsePoint))
                 return false;
 
             var original = File.ReadAllText(dhPath);
@@ -104,10 +108,11 @@ public static class DistantHorizonsConfigMigration
             if (!changed)
                 return false;
 
-            var temporary = dhPath + ".tmp";
+            var temporary = $"{dhPath}.{Environment.ProcessId}.{Guid.NewGuid():N}.tmp";
             try
             {
                 File.WriteAllText(temporary, updated, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
+                ClearReadOnlyIfPresent(dhPath);
                 File.Move(temporary, dhPath, overwrite: true);
                 return true;
             }
@@ -124,45 +129,81 @@ public static class DistantHorizonsConfigMigration
         }
     }
 
-    private static string ProcessLine(string line, ref string currentSection, out bool changed)
+    private static bool TryProcessLine(
+        ReadOnlySpan<char> line,
+        ref ReadOnlySpan<char> currentSection,
+        out int valueStart,
+        out int valueEnd,
+        out string replacement)
     {
-        changed = false;
-        var trimmed = line.TrimStart();
-        if (trimmed.Length == 0 || trimmed[0] == '#')
-            return line;
+        valueStart = 0;
+        valueEnd = 0;
+        replacement = "";
 
-        var headerMatch = TableHeaderPattern.Match(line);
-        if (headerMatch.Success)
+        var trimmedStart = line.TrimStart();
+        if (trimmedStart.Length == 0 || trimmedStart[0] == '#')
+            return false;
+
+        if (trimmedStart[0] == '[')
         {
-            currentSection = headerMatch.Groups[1].Value.Trim();
-            return line;
+            var closeIdx = trimmedStart.IndexOf(']');
+            if (closeIdx > 1)
+            {
+                var afterBracket = trimmedStart[(closeIdx + 1)..].TrimStart();
+                if (afterBracket.Length == 0 || afterBracket[0] == '#')
+                {
+                    var sectionBody = trimmedStart[1..closeIdx].Trim();
+                    if (sectionBody.Length > 0 && sectionBody.IndexOf('[') < 0)
+                    {
+                        currentSection = sectionBody;
+                        return false;
+                    }
+                }
+            }
         }
 
-        var kvMatch = KeyValuePattern.Match(line);
-        if (!kvMatch.Success)
-            return line;
+        var eqIdx = line.IndexOf('=');
+        if (eqIdx <= 0)
+            return false;
 
-        var key = kvMatch.Groups[2].Value;
-        var rawValue = kvMatch.Groups[4].Value.Trim();
-        var replacement = ComputeReplacement(currentSection, key, rawValue);
-        if (replacement is null)
-            return line;
+        var keySpan = line[..eqIdx].Trim();
+        if (!IsValidTomlKey(keySpan))
+            return false;
 
-        changed = true;
-        return string.Concat(
-            kvMatch.Groups[1].Value,
-            key,
-            kvMatch.Groups[3].Value,
-            replacement,
-            kvMatch.Groups[5].Value);
+        var afterEq = line[(eqIdx + 1)..];
+        var hashIdx = afterEq.IndexOf('#');
+        var rawValueSlice = hashIdx >= 0 ? afterEq[..hashIdx] : afterEq;
+        var leadingWs = rawValueSlice.Length - rawValueSlice.TrimStart().Length;
+        var trimmedValue = rawValueSlice.Trim();
+
+        var maybeReplacement = ComputeReplacement(currentSection, keySpan, trimmedValue);
+        if (maybeReplacement is null)
+            return false;
+
+        valueStart = eqIdx + 1 + leadingWs;
+        valueEnd = valueStart + trimmedValue.Length;
+        replacement = maybeReplacement;
+        return true;
     }
 
-    private static string? ComputeReplacement(string section, string key, string rawValue)
+    private static bool IsValidTomlKey(ReadOnlySpan<char> key)
     {
-        if (string.Equals(section, ServerSection, StringComparison.Ordinal))
+        if (key.Length == 0)
+            return false;
+        foreach (var c in key)
         {
-            if (string.Equals(key, "enableAdaptiveTransferSpeed", StringComparison.Ordinal))
-                return string.Equals(rawValue, "true", StringComparison.Ordinal) ? "false" : null;
+            if (!((c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z') || (c >= '0' && c <= '9') || c == '_' || c == '-'))
+                return false;
+        }
+        return true;
+    }
+
+    private static string? ComputeReplacement(ReadOnlySpan<char> section, ReadOnlySpan<char> key, ReadOnlySpan<char> rawValue)
+    {
+        if (section.Equals(ServerSection, StringComparison.Ordinal))
+        {
+            if (key.Equals("enableAdaptiveTransferSpeed", StringComparison.Ordinal))
+                return rawValue.Equals("true", StringComparison.Ordinal) ? "false" : null;
 
             // Distant Horizons SessionConfig treats 0 as unlimited for bandwidth/rate/distance caps;
             // preserve explicit 0 and only raise low positive values.
@@ -178,33 +219,46 @@ public static class DistantHorizonsConfigMigration
             };
         }
 
-        if (string.Equals(section, QualitySection, StringComparison.Ordinal) &&
-            string.Equals(key, "lodChunkRenderDistanceRadius", StringComparison.Ordinal))
+        if (section.Equals(QualitySection, StringComparison.Ordinal) &&
+            key.Equals("lodChunkRenderDistanceRadius", StringComparison.Ordinal))
         {
             return ClampIntAbove(rawValue, MaxLodChunkRenderDistanceRadius, ClampedLodChunkRenderDistanceRadius);
         }
 
-        if (string.Equals(section, DebugWireframeSection, StringComparison.Ordinal) &&
-            string.Equals(key, "enableRendering", StringComparison.Ordinal))
+        if (section.Equals(DebugWireframeSection, StringComparison.Ordinal) &&
+            key.Equals("enableRendering", StringComparison.Ordinal))
         {
-            return string.Equals(rawValue, "true", StringComparison.Ordinal) ? "false" : null;
+            return rawValue.Equals("true", StringComparison.Ordinal) ? "false" : null;
         }
 
         return null;
     }
 
-    private static string? RaisePositiveInt(string rawValue, int minimum)
+    private static string? RaisePositiveInt(ReadOnlySpan<char> rawValue, int minimum)
     {
         if (!int.TryParse(rawValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
             return null;
         return value > 0 && value < minimum ? minimum.ToString(CultureInfo.InvariantCulture) : null;
     }
 
-    private static string? ClampIntAbove(string rawValue, int maximum, int clampedValue)
+    private static string? ClampIntAbove(ReadOnlySpan<char> rawValue, int maximum, int clampedValue)
     {
         if (!int.TryParse(rawValue, NumberStyles.Integer, CultureInfo.InvariantCulture, out var value))
             return null;
         return value > maximum ? clampedValue.ToString(CultureInfo.InvariantCulture) : null;
+    }
+
+    private static void ClearReadOnlyIfPresent(string path)
+    {
+        try
+        {
+            var attrs = File.GetAttributes(path);
+            if (!attrs.HasFlag(FileAttributes.ReparsePoint) && attrs.HasFlag(FileAttributes.ReadOnly))
+                File.SetAttributes(path, attrs & ~FileAttributes.ReadOnly);
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException or FileNotFoundException)
+        {
+        }
     }
 
     private static void TryDeleteTemp(string path)
