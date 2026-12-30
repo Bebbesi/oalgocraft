@@ -5,7 +5,14 @@
         "model": "latexcraft:block/glossy_tall_grass"
       },
       {
+        "model": "latexcraft:block/glossy_tall_grass_alt"
+      },
+      {
         "model": "latexcraft:block/glossy_tall_grass",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/glossy_tall_grass_alt",
         "y": 90
       },
       {
@@ -13,7 +20,15 @@
         "y": 180
       },
       {
+        "model": "latexcraft:block/glossy_tall_grass_alt",
+        "y": 180
+      },
+      {
         "model": "latexcraft:block/glossy_tall_grass",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/glossy_tall_grass_alt",
         "y": 270
       }
     ]

@@ -274,7 +274,10 @@ public final class ModPrisonBlocksV2 {
                     .requiresCorrectToolForDrops()
                     .noOcclusion()
                     .sound(BlockSoundSets.COPPER_GRATE)
+                    .isValidSpawn((state, level, pos, entityType) -> false)
                     .isRedstoneConductor((state, level, pos) -> false)
+                    .isSuffocating((state, level, pos) -> false)
+                    .isViewBlocking((state, level, pos, aabb) -> false)
     );
 
     public static final DeferredBlock<CellLightStripBlock> CELL_LIGHT_STRIP = registerBlock(

@@ -62,6 +62,9 @@ public class HangingGooTendrilBlock extends Block {
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos abovePos = pos.above();
+        if (level.isOutsideBuildHeight(abovePos)) {
+            return false;
+        }
         return LatexFloraSoils.canSupportHangingTendril(level.getBlockState(abovePos), level, abovePos);
     }
 

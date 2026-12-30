@@ -5,9 +5,23 @@
       "x": 90,
       "y": 90
     },
-    "axis=y": {
-      "model": "latexcraft:block/giant_rose_mushroom_stem"
-    },
+    "axis=y": [
+      {
+        "model": "latexcraft:block/giant_rose_mushroom_stem"
+      },
+      {
+        "model": "latexcraft:block/giant_rose_mushroom_stem",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/giant_rose_mushroom_stem",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/giant_rose_mushroom_stem",
+        "y": 270
+      }
+    ],
     "axis=z": {
       "model": "latexcraft:block/giant_rose_mushroom_stem_horizontal",
       "x": 90

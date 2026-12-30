@@ -70,8 +70,7 @@
             7.6,
             7.6
           ],
-          "texture": "#body",
-          "cullface": "down"
+          "texture": "#body"
         }
       }
     },

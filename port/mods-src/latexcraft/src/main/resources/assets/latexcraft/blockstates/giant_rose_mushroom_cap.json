@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/giant_rose_mushroom_cap"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/giant_rose_mushroom_cap"
+      },
+      {
+        "model": "latexcraft:block/giant_rose_mushroom_cap",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/giant_rose_mushroom_cap",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/giant_rose_mushroom_cap",
+        "y": 270
+      }
+    ]
   }
 }

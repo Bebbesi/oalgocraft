@@ -43,6 +43,9 @@ public class LatexTreeLeavesBlock extends LeavesBlock {
         }
 
         BlockPos belowPos = pos.below();
+        if (level.isOutsideBuildHeight(belowPos)) {
+            return;
+        }
         boolean belowIsAir = level.getBlockState(belowPos).isAir();
         boolean persistent = current.getValue(PERSISTENT);
         if (!LatexTreeMath.shouldSpawnFruitUnderLeaf(

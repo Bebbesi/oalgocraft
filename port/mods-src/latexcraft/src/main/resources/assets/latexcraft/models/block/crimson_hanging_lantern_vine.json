@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "all": "latexcraft:block/crimson_hanging_lantern_vine",
     "particle": "latexcraft:block/crimson_hanging_lantern_vine"
@@ -16,9 +17,9 @@
         0
       ],
       "scale": [
-        0.78,
-        0.78,
-        0.78
+        0.68,
+        0.68,
+        0.68
       ]
     },
     "ground": {
@@ -29,7 +30,7 @@
       ],
       "translation": [
         0,
-        3,
+        2.5,
         0
       ],
       "scale": [
@@ -50,9 +51,9 @@
         0
       ],
       "scale": [
-        0.7,
-        0.7,
-        0.7
+        0.55,
+        0.55,
+        0.55
       ]
     },
     "thirdperson_righthand": {
@@ -67,9 +68,9 @@
         0
       ],
       "scale": [
-        0.45,
-        0.45,
-        0.45
+        0.42,
+        0.42,
+        0.42
       ]
     },
     "firstperson_righthand": {
@@ -503,8 +504,7 @@
           ],
           "texture": "#all"
         }
-      },
-      "shade": false
+      }
     },
     {
       "name": "lantern_rim",
@@ -642,8 +642,76 @@
           ],
           "texture": "#all"
         }
-      },
-      "shade": false
+      }
+    },
+    {
+      "name": "stem_lower",
+      "from": [
+        7.5,
+        0.0,
+        7.5
+      ],
+      "to": [
+        8.5,
+        1.0,
+        8.5
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#all"
+        },
+        "east": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#all"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#all"
+        },
+        "west": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#all"
+        },
+        "up": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#all"
+        },
+        "down": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#all"
+        }
+      }
     }
   ]
 }

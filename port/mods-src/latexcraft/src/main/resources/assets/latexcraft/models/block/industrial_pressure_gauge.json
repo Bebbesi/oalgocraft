@@ -374,8 +374,7 @@
             15.5,
             7.5
           ],
-          "texture": "#body",
-          "cullface": "down"
+          "texture": "#body"
         }
       }
     },

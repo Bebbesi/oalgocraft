@@ -5,7 +5,14 @@
         "model": "latexcraft:block/luminous_goo_bell"
       },
       {
+        "model": "latexcraft:block/luminous_goo_bell_alt"
+      },
+      {
         "model": "latexcraft:block/luminous_goo_bell",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/luminous_goo_bell_alt",
         "y": 90
       },
       {
@@ -13,7 +20,15 @@
         "y": 180
       },
       {
+        "model": "latexcraft:block/luminous_goo_bell_alt",
+        "y": 180
+      },
+      {
         "model": "latexcraft:block/luminous_goo_bell",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/luminous_goo_bell_alt",
         "y": 270
       }
     ]

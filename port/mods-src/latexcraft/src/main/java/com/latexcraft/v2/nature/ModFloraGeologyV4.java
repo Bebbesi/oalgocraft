@@ -60,7 +60,8 @@ public final class ModFloraGeologyV4 {
     );
 
     private static final VoxelShape LANTERN_POST_SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
-    private static final VoxelShape MOSS_CARPET_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 1.5, 16.0);
+    private static final VoxelShape MOSS_CARPET_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 1.8, 16.0);
+    private static final VoxelShape LANTERN_VINE_SHAPE = Block.box(4.0, 0.0, 4.0, 12.0, 16.0, 12.0);
     private static final VoxelShape GEODE_BUD_SHAPE = Block.box(2.5, 0.0, 2.5, 13.5, 12.8, 13.5);
     private static final VoxelShape STEP_STONE_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 2.4, 14.5);
 
@@ -146,7 +147,7 @@ public final class ModFloraGeologyV4 {
 
         CRIMSON_HANGING_LANTERN_VINE = blocks.registerBlock(
                 CRIMSON_HANGING_LANTERN_VINE_ID,
-                WeepingCrystalCurtainBlock::new,
+                props -> new WeepingCrystalCurtainBlock(LANTERN_VINE_SHAPE, 0xFF6B8A, props),
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.CRIMSON_NYLIUM)
                         .noCollision()

@@ -2,18 +2,52 @@
   "variants": {
     "": [
       {
-        "model": "latexcraft:block/crimson_spore_cap"
+        "model": "latexcraft:block/crimson_spore_cap",
+        "weight": 2
       },
       {
         "model": "latexcraft:block/crimson_spore_cap",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap_tall"
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap_tall",
         "y": 90
       },
       {
-        "model": "latexcraft:block/crimson_spore_cap",
+        "model": "latexcraft:block/crimson_spore_cap_tall",
         "y": 180
       },
       {
-        "model": "latexcraft:block/crimson_spore_cap",
+        "model": "latexcraft:block/crimson_spore_cap_tall",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap_low"
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap_low",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap_low",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap_low",
         "y": 270
       }
     ]

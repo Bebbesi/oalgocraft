@@ -95,14 +95,14 @@
   "elements": [
     {
       "from": [
-        0.8,
-        0,
-        8
+        0.4,
+        0.0,
+        8.0
       ],
       "to": [
-        15.2,
-        13.5,
-        8
+        15.6,
+        13.8,
+        8.0
       ],
       "shade": false,
       "faces": {
@@ -124,71 +124,18 @@
           ],
           "texture": "#coral"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          6.5,
-          8
-        ],
-        "axis": "y",
-        "angle": 45,
-        "rescale": true
       }
     },
     {
       "from": [
-        0.8,
-        0,
-        8
+        1.2,
+        0.0,
+        6.2
       ],
       "to": [
-        15.2,
-        13.5,
-        8
-      ],
-      "shade": false,
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#coral"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#coral"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          6.5,
-          8
-        ],
-        "axis": "y",
-        "angle": -45,
-        "rescale": true
-      }
-    },
-    {
-      "from": [
-        1.6,
-        0,
-        6.8
-      ],
-      "to": [
-        14.4,
-        11.5,
-        6.8
+        14.8,
+        12.2,
+        6.2
       ],
       "shade": false,
       "faces": {
@@ -215,23 +162,22 @@
         "origin": [
           8,
           0,
-          8
+          6.2
         ],
-        "axis": "x",
-        "angle": 22.5,
-        "rescale": true
+        "axis": "y",
+        "angle": 22.5
       }
     },
     {
       "from": [
-        1.6,
-        0,
-        9.2
+        1.2,
+        0.0,
+        9.8
       ],
       "to": [
-        14.4,
-        11.5,
-        9.2
+        14.8,
+        12.2,
+        9.8
       ],
       "shade": false,
       "faces": {
@@ -258,23 +204,22 @@
         "origin": [
           8,
           0,
-          8
+          9.8
         ],
-        "axis": "x",
-        "angle": -22.5,
-        "rescale": true
+        "axis": "y",
+        "angle": -22.5
       }
     },
     {
       "from": [
-        6.8,
-        0,
-        1.6
+        8.0,
+        0.0,
+        2.8
       ],
       "to": [
-        6.8,
-        11.5,
-        14.4
+        8.0,
+        10.4,
+        13.2
       ],
       "shade": false,
       "faces": {
@@ -296,59 +241,6 @@
           ],
           "texture": "#coral"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          0,
-          8
-        ],
-        "axis": "z",
-        "angle": -22.5,
-        "rescale": true
-      }
-    },
-    {
-      "from": [
-        9.2,
-        0,
-        1.6
-      ],
-      "to": [
-        9.2,
-        11.5,
-        14.4
-      ],
-      "shade": false,
-      "faces": {
-        "east": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#coral"
-        },
-        "west": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#coral"
-        }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          0,
-          8
-        ],
-        "axis": "z",
-        "angle": 22.5,
-        "rescale": true
       }
     }
   ]

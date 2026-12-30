@@ -156,8 +156,7 @@
             4.75,
             15.75
           ],
-          "texture": "#vacbed",
-          "cullface": "down"
+          "texture": "#vacbed"
         }
       }
     },
@@ -337,8 +336,7 @@
             4.75,
             15.75
           ],
-          "texture": "#vacbed",
-          "cullface": "down"
+          "texture": "#vacbed"
         }
       }
     },

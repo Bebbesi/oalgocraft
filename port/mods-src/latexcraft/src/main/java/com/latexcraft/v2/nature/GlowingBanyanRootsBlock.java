@@ -19,6 +19,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.shapes.CollisionContext;
@@ -35,8 +36,9 @@ import org.jetbrains.annotations.Nullable;
  */
 public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
+    public static final EnumProperty<VerticalPart> PART = EnumProperty.create("part", VerticalPart.class);
 
-    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
+    private static final VoxelShape SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
 
     private static final DustParticleOptions BANYAN_GOLD_SPORE =
             new DustParticleOptions(0xE8B464, 0.56F);
@@ -45,12 +47,14 @@ public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterl
 
     public GlowingBanyanRootsBlock(BlockBehaviour.Properties properties) {
         super(properties);
-        this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
+        this.registerDefaultState(this.stateDefinition.any()
+                .setValue(WATERLOGGED, false)
+                .setValue(PART, VerticalPart.SINGLE));
     }
 
     @Override
     protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
-        builder.add(WATERLOGGED);
+        builder.add(WATERLOGGED, PART);
     }
 
     @Override
@@ -91,7 +95,9 @@ public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterl
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         boolean waterlogged = level.getFluidState(pos).isSourceOfType(Fluids.WATER);
-        BlockState candidate = this.defaultBlockState().setValue(WATERLOGGED, waterlogged);
+        BlockState candidate = this.defaultBlockState()
+                .setValue(WATERLOGGED, waterlogged)
+                .setValue(PART, computePart(level, pos));
         return candidate.canSurvive(level, pos) ? candidate : null;
     }
 
@@ -117,7 +123,44 @@ public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterl
         if (direction == Direction.UP && !state.canSurvive(level, pos)) {
             return state.getValue(WATERLOGGED) ? Blocks.WATER.defaultBlockState() : Blocks.AIR.defaultBlockState();
         }
+        if (direction == Direction.UP || direction == Direction.DOWN) {
+            VerticalPart nextPart = computePart(level, pos, direction, neighborState);
+            if (state.getValue(PART) != nextPart) {
+                return state.setValue(PART, nextPart);
+            }
+        }
         return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+
+    private VerticalPart computePart(LevelReader level, BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        BlockPos abovePos = pos.above();
+        boolean hasBelow = !level.isOutsideBuildHeight(belowPos) && level.getBlockState(belowPos).is(this);
+        boolean hasAbove = !level.isOutsideBuildHeight(abovePos) && level.getBlockState(abovePos).is(this);
+        return VerticalPart.fromNeighbors(hasBelow, hasAbove);
+    }
+
+    private VerticalPart computePart(
+            LevelReader level,
+            BlockPos pos,
+            Direction updatedDir,
+            BlockState updatedNeighborState
+    ) {
+        boolean hasBelow;
+        if (updatedDir == Direction.DOWN) {
+            hasBelow = updatedNeighborState.is(this);
+        } else {
+            BlockPos belowPos = pos.below();
+            hasBelow = !level.isOutsideBuildHeight(belowPos) && level.getBlockState(belowPos).is(this);
+        }
+        boolean hasAbove;
+        if (updatedDir == Direction.UP) {
+            hasAbove = updatedNeighborState.is(this);
+        } else {
+            BlockPos abovePos = pos.above();
+            hasAbove = !level.isOutsideBuildHeight(abovePos) && level.getBlockState(abovePos).is(this);
+        }
+        return VerticalPart.fromNeighbors(hasBelow, hasAbove);
     }
 
     @Override

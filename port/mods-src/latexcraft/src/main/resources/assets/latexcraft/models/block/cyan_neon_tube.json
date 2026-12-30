@@ -70,8 +70,7 @@
             10.2,
             10.2
           ],
-          "texture": "#steel",
-          "cullface": "down"
+          "texture": "#steel"
         }
       }
     },
@@ -745,8 +744,7 @@
             10.2,
             10.2
           ],
-          "texture": "#steel",
-          "cullface": "up"
+          "texture": "#steel"
         },
         "down": {
           "uv": [

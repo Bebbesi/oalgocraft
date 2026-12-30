@@ -1,5 +1,6 @@
 {
   "parent": "minecraft:block/block",
+  "ambientocclusion": false,
   "render_type": "minecraft:cutout",
   "textures": {
     "plant": "latexcraft:block/crimson_spore_cap",
@@ -95,59 +96,26 @@
   "elements": [
     {
       "from": [
-        0.8,
+        1.2,
         0,
         8
       ],
       "to": [
-        15.2,
-        13.5,
+        14.8,
+        13.2,
         8
       ],
       "shade": false,
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#plant"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#plant"
-        }
-      },
       "rotation": {
         "origin": [
           8,
-          6.75,
+          6.6,
           8
         ],
         "axis": "y",
         "angle": 45,
         "rescale": true
-      }
-    },
-    {
-      "from": [
-        0.8,
-        0,
-        8
-      ],
-      "to": [
-        15.2,
-        13.5,
-        8
-      ],
-      "shade": false,
+      },
       "faces": {
         "north": {
           "uv": [
@@ -167,16 +135,49 @@
           ],
           "texture": "#plant"
         }
-      },
+      }
+    },
+    {
+      "from": [
+        1.2,
+        0,
+        8
+      ],
+      "to": [
+        14.8,
+        13.2,
+        8
+      ],
+      "shade": false,
       "rotation": {
         "origin": [
           8,
-          6.75,
+          6.6,
           8
         ],
         "axis": "y",
         "angle": -45,
         "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#plant"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#plant"
+        }
       }
     }
   ]

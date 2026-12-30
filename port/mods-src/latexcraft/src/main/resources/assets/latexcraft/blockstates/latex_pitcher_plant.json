@@ -5,7 +5,14 @@
         "model": "latexcraft:block/latex_pitcher_plant"
       },
       {
+        "model": "latexcraft:block/latex_pitcher_plant_alt"
+      },
+      {
         "model": "latexcraft:block/latex_pitcher_plant",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/latex_pitcher_plant_alt",
         "y": 90
       },
       {
@@ -13,7 +20,15 @@
         "y": 180
       },
       {
+        "model": "latexcraft:block/latex_pitcher_plant_alt",
+        "y": 180
+      },
+      {
         "model": "latexcraft:block/latex_pitcher_plant",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/latex_pitcher_plant_alt",
         "y": 270
       }
     ]

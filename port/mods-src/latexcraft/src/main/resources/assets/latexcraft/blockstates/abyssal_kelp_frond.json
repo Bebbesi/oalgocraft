@@ -1,7 +1,132 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/abyssal_kelp_frond"
-    }
+    "part=single": [
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond"
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond",
+        "y": 270
+      }
+    ],
+    "part=bottom": [
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_bottom"
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_bottom",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_bottom",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_bottom",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_bottom_b"
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_bottom_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_bottom_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_bottom_b",
+        "y": 270
+      }
+    ],
+    "part=middle": [
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_a"
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_b"
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_b",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_c"
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_c",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_c",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_middle_c",
+        "y": 270
+      }
+    ],
+    "part=top": [
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_top_a"
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_top_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_top_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_top_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_top_b"
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_top_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_top_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_kelp_frond_top_b",
+        "y": 270
+      }
+    ]
   }
 }

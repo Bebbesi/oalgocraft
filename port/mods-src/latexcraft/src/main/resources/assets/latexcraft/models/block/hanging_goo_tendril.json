@@ -94,14 +94,15 @@
   },
   "elements": [
     {
+      "name": "plane_pos45",
       "from": [
         1.5,
-        0,
+        0.0,
         8
       ],
       "to": [
         14.5,
-        16,
+        16.0,
         8
       ],
       "shade": false,
@@ -119,32 +120,33 @@
         "north": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#tendril"
         },
         "south": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#tendril"
         }
       }
     },
     {
+      "name": "plane_neg45",
       "from": [
         1.5,
-        0,
+        0.0,
         8
       ],
       "to": [
         14.5,
-        16,
+        16.0,
         8
       ],
       "shade": false,
@@ -162,18 +164,18 @@
         "north": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#tendril"
         },
         "south": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#tendril"
         }

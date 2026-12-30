@@ -675,7 +675,7 @@ internal static class WebDashboardHtml
             <div class="status-line" id="ovWdDetail" style="font-weight:400"></div>
           </div>
           <div class="card">
-            <h2 class="card-title">WATCHDOG DRAKE</h2>
+            <h2 class="card-title">WATCHDOG PC</h2>
             <p class="card-desc">Stato live del sistema host e riavvio programmato del PC.</p>
             <div class="tiles">
               <div class="tile"><div class="k">Stato</div><div class="v" id="ovDkState">—</div></div>

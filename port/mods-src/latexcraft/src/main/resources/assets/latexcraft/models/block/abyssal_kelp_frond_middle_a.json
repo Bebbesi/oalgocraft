@@ -1,0 +1,186 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "kelp": "latexcraft:block/abyssal_kelp_frond",
+    "tip": "latexcraft:block/abyssal_kelp_frond_tip",
+    "holdfast": "latexcraft:block/crystal_reed_stalk",
+    "particle": "latexcraft:block/abyssal_kelp_frond"
+  },
+  "elements": [
+    {
+      "name": "mid_frond_p1",
+      "from": [
+        1.0,
+        0.0,
+        8.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        8.0
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#kelp"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#kelp"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": true
+      }
+    },
+    {
+      "name": "mid_frond_p2",
+      "from": [
+        1.0,
+        0.0,
+        8.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        8.0
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#kelp"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#kelp"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -45,
+        "rescale": true
+      }
+    },
+    {
+      "name": "ruffle_ns",
+      "from": [
+        2.8,
+        2.5,
+        8.0
+      ],
+      "to": [
+        13.2,
+        13.5,
+        8.0
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            2.5,
+            16,
+            13.5
+          ],
+          "texture": "#kelp"
+        },
+        "south": {
+          "uv": [
+            0,
+            2.5,
+            16,
+            13.5
+          ],
+          "texture": "#kelp"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 0
+      }
+    },
+    {
+      "name": "ruffle_ew",
+      "from": [
+        8.0,
+        2.5,
+        2.8
+      ],
+      "to": [
+        8.0,
+        13.5,
+        13.2
+      ],
+      "shade": false,
+      "faces": {
+        "east": {
+          "uv": [
+            0,
+            2.5,
+            16,
+            13.5
+          ],
+          "texture": "#kelp"
+        },
+        "west": {
+          "uv": [
+            0,
+            2.5,
+            16,
+            13.5
+          ],
+          "texture": "#kelp"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 0
+      }
+    }
+  ]
+}

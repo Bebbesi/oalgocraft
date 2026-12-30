@@ -653,7 +653,34 @@ class StructureBuilder:
     def validate_integrity(self) -> None:
         """Asserts zero floating lights/chains/decor, paired multiblocks, and accessible chests."""
         thin_or_non_solid = NON_CONNECTING_BLOCKS | BAR_BLOCKS | WALL_BLOCKS
+        grate_or_non_full = {
+            "latexcraft:industrial_catwalk",
+            "latexcraft:drain_grate",
+            "latexcraft:rubber_steel_grate",
+        }
+
+        def is_sturdy_full_cube(bx: int, by: int, bz: int) -> bool:
+            if not self.in_bounds(bx, by, bz):
+                return False
+            sub_id = self.get_id(bx, by, bz)
+            if (
+                sub_id in thin_or_non_solid
+                or sub_id in grate_or_non_full
+                or sub_id in ("latexcraft:containment_glass", "latexcraft:tinted_containment_glass")
+                or sub_id.endswith("_stairs")
+                or sub_id.endswith("_slab")
+                or sub_id == "latexcraft:industrial_steel_pillar"
+            ):
+                return False
+            return True
+
+        def is_solid_door_jamb(bx: int, by: int, bz: int) -> bool:
+            return is_sturdy_full_cube(bx, by, bz)
+
+        cracked_blocks: list[tuple[tuple[int, int, int], str]] = []
         for (x, y, z), (bid, props, be) in self.grid.items():
+            if "cracked_" in bid or bid == "latexcraft:goo_infused_basalt":
+                cracked_blocks.append(((x, y, z), bid))
             if bid in ("latexcraft:latex_tree_seeds", "latexcraft:latex_tree_sapling", "latexcraft:latex_tree_fruit_block"):
                 raise AssertionError(f"[{self.name}] Forbidden boss-exclusive tree block '{bid}' at ({x},{y},{z})")
             if bid == "latexcraft:cell_light_strip":
@@ -715,12 +742,49 @@ class StructureBuilder:
                     assert up and up[0] == bid and up[1].get("half") == "upper", (
                         f"[{self.name}] Unpaired lower door at ({x},{y},{z})"
                     )
-                    assert self.get_id(x, y - 1, z) != "minecraft:air", f"[{self.name}] Floating door at ({x},{y},{z})"
+                    assert is_sturdy_full_cube(x, y - 1, z), (
+                        f"[{self.name}] Door at ({x},{y},{z}) lacks solid full-cube floor (found {self.get_id(x, y - 1, z)})"
+                    )
+                    assert is_solid_door_jamb(x, y + 2, z), (
+                        f"[{self.name}] Door at ({x},{y},{z}) lacks solid full-cube lintel (found {self.get_id(x, y + 2, z)})"
+                    )
+                    facing = props["facing"]
+                    perp = ((1, 0, 0), (-1, 0, 0)) if facing in ("north", "south") else ((0, 0, 1), (0, 0, -1))
+                    for dx, _, dz in perp:
+                        for dy in (0, 1):
+                            nb_entry = self.grid.get((x + dx, y + dy, z + dz))
+                            if nb_entry and nb_entry[0] == bid:
+                                continue
+                            assert is_solid_door_jamb(x + dx, y + dy, z + dz), (
+                                f"[{self.name}] Door at ({x},{y},{z}) has non-solid jamb at ({x+dx},{y+dy},{z+dz}): {self.get_id(x+dx, y+dy, z+dz)}"
+                            )
+                    fdx, _, fdz = DIR_DELTA[facing]
+                    for sgn in (1, -1):
+                        for dy in (0, 1):
+                            cl_id = self.get_id(x + sgn * fdx, y + dy, z + sgn * fdz)
+                            assert cl_id in ("minecraft:air", "latexcraft:cell_light_strip", "latexcraft:latex_goo_trap", "latexcraft:pressure_goo_mine"), (
+                                f"[{self.name}] Doorway at ({x},{y},{z}) blocked at ({x+sgn*fdx},{y+dy},{z+sgn*fdz}) by {cl_id}"
+                            )
                 else:
                     dn = self.grid.get((x, y - 1, z))
                     assert dn and dn[0] == bid and dn[1].get("half") == "lower", (
                         f"[{self.name}] Unpaired upper door at ({x},{y},{z})"
                     )
+            elif bid in BAR_BLOCKS:
+                if y > 0:
+                    below_bar = self.get_id(x, y - 1, z)
+                    assert below_bar == bid or is_sturdy_full_cube(x, y - 1, z), (
+                        f"[{self.name}] Bar/railing '{bid}' at ({x},{y},{z}) rests on non-full block '{below_bar}'"
+                    )
+            elif bid == "latexcraft:goo_reed":
+                below = self.get_id(x, y - 1, z) if y > 0 else "minecraft:air"
+                assert below == bid or is_sturdy_full_cube(x, y - 1, z), (
+                    f"[{self.name}] Floating goo_reed at ({x},{y},{z}) over '{below}'"
+                )
+                above = self.get_id(x, y + 1, z) if y + 1 < self.sy else "minecraft:air"
+                assert above in ("minecraft:air", bid), (
+                    f"[{self.name}] Clipped goo_reed at ({x},{y},{z}) beneath '{above}'"
+                )
             elif bid == "latexcraft:latex_vacbed":
                 if props["part"] == "foot":
                     dx, _, dz = DIR_DELTA[props["facing"]]
@@ -754,7 +818,9 @@ class StructureBuilder:
                     assert up and up[0] == bid and up[1].get("part") == "top", (
                         f"[{self.name}] Unpaired small tank bottom at ({x},{y},{z})"
                     )
-                    assert self.get_id(x, y - 1, z) != "minecraft:air", f"[{self.name}] Floating small tank at ({x},{y},{z})"
+                    assert is_sturdy_full_cube(x, y - 1, z), (
+                        f"[{self.name}] Tank at ({x},{y},{z}) rests on non-full block '{self.get_id(x, y - 1, z)}'"
+                    )
                 else:
                     dn = self.grid.get((x, y - 1, z))
                     assert dn and dn[0] == bid and dn[1].get("part") == "bottom", (
@@ -765,7 +831,9 @@ class StructureBuilder:
                 assert above in ("minecraft:air", "latexcraft:containment_glass", "latexcraft:industrial_catwalk", "latexcraft:cell_light_strip"), (
                     f"[{self.name}] Chest blocked from above at ({x},{y},{z}) by {above}"
                 )
-                assert self.get_id(x, y - 1, z) != "minecraft:air", f"[{self.name}] Floating chest at ({x},{y},{z})"
+                assert is_sturdy_full_cube(x, y - 1, z), (
+                    f"[{self.name}] Chest at ({x},{y},{z}) rests on non-full block '{self.get_id(x, y - 1, z)}'"
+                )
                 assert be and "LootTable" in be, f"[{self.name}] Chest missing LootTable at ({x},{y},{z})"
             elif bid in (
                 "minecraft:spawner",
@@ -778,7 +846,6 @@ class StructureBuilder:
                 "latexcraft:latex_bulb_plant",
                 "latexcraft:rubber_fern",
                 "latexcraft:black_latex_mushroom",
-                "latexcraft:goo_reed",
                 "latexcraft:obsidian_latex_crystal",
                 "latexcraft:rose_crystal_spire",
                 "latexcraft:rubber_boulder",
@@ -788,9 +855,14 @@ class StructureBuilder:
                 "minecraft:red_banner",
             ):
                 if y > 0:
-                    assert self.get_id(x, y - 1, z) != "minecraft:air", (
-                        f"[{self.name}] Floating block '{bid}' at ({x},{y},{z})"
+                    assert is_sturdy_full_cube(x, y - 1, z), (
+                        f"[{self.name}] Prop '{bid}' at ({x},{y},{z}) rests on non-full block '{self.get_id(x, y - 1, z)}'"
                     )
+
+        # Prevent checkerboard scatter of glowing/cracked masonry overlays
+        assert len(cracked_blocks) <= 6, (
+            f"[{self.name}] Excessive cracked/glowing wall overlays ({len(cracked_blocks)}); avoid checkerboard scatter"
+        )
 
         # 6-neighbor connectivity from y=0 foundation: ZERO floating/disconnected blocks allowed!
         non_air = {pos for pos, (bid, _, _) in self.grid.items() if bid not in ("minecraft:air", "minecraft:structure_void")}
@@ -936,10 +1008,10 @@ def build_latex_prison_fortress() -> StructureBuilder:
     s.fill_air(11, 4, 1, 13, 6, 2)  # 3-wide security passage
     s.fill(10, 3, 0, 14, 3, 2, CT)
     s.place_door(11, 4, 1, "latexcraft:reinforced_prison_door", facing="south", hinge="left")
-    s.pillar(12, 4, 6, 1, PI)
+    s.fill(12, 4, 1, 12, 6, 1, RS)  # solid full-cube mullion (zero inset pillar slits!)
     s.place_door(13, 4, 1, "latexcraft:reinforced_prison_door", facing="south", hinge="right")
-    s.set(11, 6, 1, GL)
-    s.set(13, 6, 1, GL)
+    s.set(11, 6, 1, CT)  # solid full-cube lintel directly above twin doors
+    s.set(13, 6, 1, CT)
     s.set(11, 7, 1, GL)
     s.set(12, 7, 1, CT)
     s.set(12, 8, 1, CS)
@@ -989,10 +1061,9 @@ def build_latex_prison_fortress() -> StructureBuilder:
     s.fill(2, 3, 12, 7, 3, 22, SL)
     s.fill(7, 4, 12, 7, 7, 22, W)
     s.fill(2, 8, 12, 7, 8, 22, W)
-    # Seamless steel prison bar front grille
-    s.fill(7, 4, 14, 7, 6, 16, SB)
-    s.fill(7, 4, 19, 7, 6, 21, SB)
-    s.place_door(7, 4, 17, "latexcraft:reinforced_prison_door", facing="east", hinge="right")
+    # Seamless steel prison bar front grille with solid W jambs flanking door clear of mezzanine stairs!
+    s.fill(7, 4, 15, 7, 6, 21, SB)
+    s.place_door(7, 4, 13, "latexcraft:reinforced_prison_door", facing="east", hinge="right")
     s.place_cross(3, 4, 15, "east", "x_spread")
     s.place_shower(2, 6, 20, "east", "black")
     s.set(2, 3, 20, DG, {"waterlogged": "false"})
@@ -1017,9 +1088,8 @@ def build_latex_prison_fortress() -> StructureBuilder:
     s.fill(17, 3, 12, 22, 3, 22, SL)
     s.fill(17, 4, 12, 17, 7, 22, W)
     s.fill(17, 8, 12, 22, 8, 22, W)
-    s.fill(17, 4, 14, 17, 6, 16, RB)
-    s.fill(17, 4, 19, 17, 6, 21, RB)
-    s.place_door(17, 4, 17, "latexcraft:reinforced_prison_door", facing="west", hinge="left")
+    s.fill(17, 4, 15, 17, 6, 21, RB)
+    s.place_door(17, 4, 13, "latexcraft:reinforced_prison_door", facing="west", hinge="left")
     s.place_cross(21, 4, 15, "west", "high_suspend")
     s.place_small_tank(21, 4, 20, "west", "black_latex")
     s.set(21, 4, 21, "latexcraft:latex_vat", {"fill": "3"})
@@ -1049,11 +1119,15 @@ def build_latex_prison_fortress() -> StructureBuilder:
         s.set(x, 8, 4, CW, {"waterlogged": "false"})
         s.set(x, 8, 18, CW, {"waterlogged": "false"})
         s.set(x, 8, 19, CW, {"waterlogged": "false"})
-    # Guard railings along inner atrium edge of catwalk (y=9, keeping x=8 & x=16 walkways unobstructed!)
+    # Guard railings along inner atrium edge on solid full-cube MS curb beams (y=9, keeping x=8 & x=16 walkways unobstructed!)
     for z in range(4, 19):
+        s.set(9, 8, z, MS)
+        s.set(15, 8, z, MS)
         s.set(9, 9, z, SB)
         s.set(15, 9, z, SB)
     for x in range(10, 15):
+        s.set(x, 8, 4, MS)
+        s.set(x, 8, 18, MS)
         s.set(x, 9, 4, SB)
         s.set(x, 9, 18, SB)
     # Stairs climbing from ground atrium (z=18..14 -> y=4..8) on both sides, with solid underside stringers
@@ -1369,10 +1443,14 @@ def build_leviathan_citadel() -> StructureBuilder:
             s.set(30 - w, 9, p, CW, {"waterlogged": "false"})
     # Keep north doorway clear of catwalk
     s.fill_air(13, 9, 2, 17, 10, 4)
-    # Guard railings resting directly on inner edge of catwalk gallery (y=10 on w=4!)
+    # Guard railings resting on solid full-cube SL curb beams along inner edge of catwalk gallery (y=10 on w=4!)
     for p in range(4, 27):
         if p < 13 or p > 17:
+            s.set(p, 9, 4, SL)
             s.set(p, 10, 4, SB)
+        s.set(p, 9, 26, SL)
+        s.set(4, 9, p, SL)
+        s.set(26, 9, p, SL)
         s.set(p, 10, 26, SB)
         s.set(4, 10, p, SB)
         s.set(26, 10, p, SB)
@@ -1548,7 +1626,16 @@ def build_extraction_refinery_tower() -> StructureBuilder:
     # 5. Upper Loot & Control Deck Floor (y=22, metallic_rubber_shale!) placed BEFORE spiral stairs
     s.fill(3, 22, 3, 13, 22, 13, MS)
     s.fill(7, 22, 7, 9, 22, 9, DG, {"waterlogged": "false"})
-    # Guard railings on y=10 roof deck, y=16 mid deck, and y=22 upper deck
+    # Guard railings on y=10 roof deck, y=16 mid deck (solid MS curb rim!), and y=22 upper deck
+    for p in range(3, 14):
+        if s.get_id(p, 16, 3) == CW:
+            s.set(p, 16, 3, MS)
+        if s.get_id(p, 16, 13) == CW:
+            s.set(p, 16, 13, MS)
+        if s.get_id(3, 16, p) == CW:
+            s.set(3, 16, p, MS)
+        if s.get_id(13, 16, p) == CW:
+            s.set(13, 16, p, MS)
     for deck_y, lo, hi in ((11, 2, 14), (17, 3, 13), (23, 3, 13)):
         for p in range(lo, hi + 1):
             if s.get_id(p, deck_y, lo) == "minecraft:air":
@@ -1560,7 +1647,9 @@ def build_extraction_refinery_tower() -> StructureBuilder:
             if s.get_id(hi, deck_y, p) == "minecraft:air":
                 s.set(hi, deck_y, p, SB)
 
-    # Pressure accumulator small tanks, mid-deck refining bench & vulcanized_juggernaut spawner
+    # Pressure accumulator small tanks on solid SL pads, mid-deck refining bench & vulcanized_juggernaut spawner
+    s.set(8, 16, 4, SL)
+    s.set(12, 16, 8, SL)
     s.place_small_tank(8, 17, 4, "south", "goo")
     s.place_small_tank(12, 17, 8, "west", "black_latex")
     s.set(12, 16, 5, SL)
@@ -1671,9 +1760,10 @@ def build_ruined_containment_lab() -> StructureBuilder:
     # Exposed roof truss beams spanning the breach
     s.beam_x(6, 14, 9, 5, PI)
     s.beam_x(6, 14, 9, 9, PI)
-    # Upper maintenance catwalk balcony on south half (y=6 with 2+ blocks headroom below y=9 ceiling!)
+    # Upper maintenance catwalk balcony on south half (y=6, solid MS curb under railing!)
     s.fill(7, 6, 13, 13, 6, 16, CW, {"waterlogged": "false"})
     for x in range(7, 14):
+        s.set(x, 6, 13, MS)
         s.set(x, 7, 13, SB)
     s.place_light(10, 8, 15, "down")
 
@@ -1692,9 +1782,9 @@ def build_ruined_containment_lab() -> StructureBuilder:
     s.place_pet_bowl(3, 4, 8, "east", "milk")
     s.place_light(4, 8, 5, "down")
 
-    # Room W-South (Breached Specimen Holding Cell with restraint cross & escaped latex_prowler spawner)
+    # Room W-South (Breached Specimen Holding Cell with solid W door jambs & restraint cross)
     s.fill(2, 3, 10, 6, 3, 16, SL)
-    s.fill(6, 4, 11, 6, 6, 12, RB)
+    s.fill(6, 4, 11, 6, 6, 11, RB)
     s.fill(6, 4, 15, 6, 6, 15, RB)
     s.place_door(6, 4, 13, "latexcraft:reinforced_prison_door", facing="east", hinge="right")
     s.set(3, 4, 12, SG)
@@ -1735,6 +1825,7 @@ def build_ruined_containment_lab() -> StructureBuilder:
     s.place_tendril(12, 8, 9, 2)
     s.place_light(7, 6, 3, "east")
     s.place_light(13, 6, 3, "west")
+    s.set(10, 2, 9, SL)  # solid base beneath spawner
     s.place_spawner(10, 3, 9, "latexcraft:rubber_weaver", spawn_count=1, max_nearby=4)
 
     # 5. East Wing (x=14..18, z=2..16): Research & Synthesis Laboratory on metallic_rubber_shale
@@ -2057,7 +2148,7 @@ def build_bio_dome_conservatory() -> StructureBuilder:
     s.set(cx, 13, cz, "minecraft:spore_blossom")
     s.place_tendril(cx - 1, 12, cz, 2)
     s.place_tendril(cx + 1, 12, cz, 2)
-    s.set(cx, 4, cz, "latexcraft:latex_vat", {"fill": "4"})
+    s.set(cx, 4, cz, CS)
     s.set(cx, 5, cz, RC)
     # 4 Floating bioluminescent resin_lotus blossoms encircling the central goo pool!
     for lx, lz in ((9, 9), (11, 9), (9, 11), (11, 11)):
@@ -2075,7 +2166,7 @@ def build_bio_dome_conservatory() -> StructureBuilder:
     s.place_door(9, 4, 20, "latexcraft:reinforced_prison_door", facing="north", hinge="left")
     s.place_door(10, 4, 20, "latexcraft:reinforced_prison_door", facing="north", hinge="right")
     s.set(11, 4, 20, W)
-    s.set(11, 5, 20, GL)
+    s.set(11, 5, 20, W)  # solid matching jamb flanking double door
     s.set(11, 6, 20, W)
     s.place_light(10, 6, 19, "down")
 
@@ -2127,7 +2218,7 @@ def build_bio_dome_conservatory() -> StructureBuilder:
         (4, 14, "latexcraft:black_latex_mushroom"),
         (7, 15, "latexcraft:rubber_boulder"),
         (5, 13, "latexcraft:rubber_bush"),
-        (7, 13, "latexcraft:goo_reed"),
+        (8, 13, "latexcraft:goo_reed"),  # clear of giant mushroom cap overhang at x=5..7!
         # SE quadrant
         (15, 15, "latexcraft:latex_bulb_plant"),
         (14, 15, "latexcraft:metallic_fern"),
@@ -2317,6 +2408,7 @@ def make_jigsaw_structure_json(
     return {
         "type": "minecraft:jigsaw",
         "biomes": biomes,
+        "liquid_settings": "ignore_waterlogging",
         "max_distance_from_center": max_dist,
         "project_start_to_heightmap": "WORLD_SURFACE_WG",
         "size": 1,

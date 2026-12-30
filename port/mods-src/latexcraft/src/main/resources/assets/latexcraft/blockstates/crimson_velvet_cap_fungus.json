@@ -2,18 +2,37 @@
   "variants": {
     "": [
       {
-        "model": "latexcraft:block/crimson_velvet_cap_fungus"
+        "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "weight": 2
       },
       {
         "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "y": 180,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "y": 270,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/crimson_velvet_cap_fungus_alt"
+      },
+      {
+        "model": "latexcraft:block/crimson_velvet_cap_fungus_alt",
         "y": 90
       },
       {
-        "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "model": "latexcraft:block/crimson_velvet_cap_fungus_alt",
         "y": 180
       },
       {
-        "model": "latexcraft:block/crimson_velvet_cap_fungus",
+        "model": "latexcraft:block/crimson_velvet_cap_fungus_alt",
         "y": 270
       }
     ]

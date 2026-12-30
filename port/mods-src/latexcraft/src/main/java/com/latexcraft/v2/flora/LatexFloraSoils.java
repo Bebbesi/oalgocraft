@@ -57,6 +57,14 @@ public final class LatexFloraSoils {
             ModIdsV2.id("pearlescent_latex_shale")
     );
 
+    private static final Set<Identifier> EXTENDED_TERRAIN_SOIL_IDS = Set.of(
+            ModIdsV2.id("goo_infused_basalt"),
+            ModIdsV2.id("rose_quartz_veined_slate"),
+            ModIdsV2.id("velvet_mossy_obsidian"),
+            ModIdsV2.id("glowing_mycelium_turf"),
+            ModIdsV2.id("mossy_rubber_slate")
+    );
+
     private static final Identifier GIANT_ROSE_MUSHROOM_CAP_ID = ModIdsV2.id(ModIdsV2.GIANT_ROSE_MUSHROOM_CAP);
     private static final Identifier SPIRAL_LATEX_VINE_ID = ModIdsV2.id(ModIdsV2.SPIRAL_LATEX_VINE);
 
@@ -93,7 +101,7 @@ public final class LatexFloraSoils {
             return true;
         }
         Identifier blockId = BuiltInRegistries.BLOCK.getKey(state.getBlock());
-        return DIMENSION_SOIL_IDS.contains(blockId);
+        return DIMENSION_SOIL_IDS.contains(blockId) || EXTENDED_TERRAIN_SOIL_IDS.contains(blockId);
     }
 
     /**

@@ -19,7 +19,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * latex pools, liquid goo basins, and water.
  */
 public class ResinLotusBlock extends VegetationBlock {
-    private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 2.0, 15.0);
+    private static final VoxelShape SHAPE = Block.box(0.5, 0.0, 0.5, 15.5, 5.8, 15.5);
     private static final DustParticleOptions LOTUS_GLOW = new DustParticleOptions(0xF898BE, 0.6f);
 
     public ResinLotusBlock(BlockBehaviour.Properties properties) {

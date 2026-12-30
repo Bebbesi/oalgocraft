@@ -1,6 +1,8 @@
 package com.latexcraft.v2.dimension;
 
 import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.nature.ExoticLatexPlantBlock;
+import com.latexcraft.v2.nature.GooReedBlock;
 import com.latexcraft.v2.prison.VulcanizedPortalFrameBlock;
 import com.mojang.brigadier.CommandDispatcher;
 import com.mojang.brigadier.context.CommandContext;
@@ -28,6 +30,7 @@ import net.minecraft.world.level.dimension.DimensionType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
 import net.minecraft.world.level.portal.TeleportTransition;
+import net.minecraft.world.phys.shapes.VoxelShape;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.RegisterCommandsEvent;
@@ -235,6 +238,10 @@ public final class ModDimensionV2 {
                             .sound(BlockSoundSets.DEEPSLATE)
             );
 
+    private static final VoxelShape LATEX_BULB_SHAPE = Block.box(2.5, 0.0, 2.5, 13.5, 14.2, 13.5);
+    private static final VoxelShape RUBBER_FERN_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 11.0, 15.0);
+    private static final VoxelShape BLACK_MUSHROOM_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 15.4, 14.0);
+
     // -------------------------------------------------------------------------
     // Latex Dimension Flora & 3D Props (6)
     // -------------------------------------------------------------------------
@@ -242,7 +249,7 @@ public final class ModDimensionV2 {
     public static final DeferredBlock<Block> GOO_REED =
             BLOCKS.registerBlock(
                     ModIdsV2.GOO_REED,
-                    Block::new,
+                    GooReedBlock::new,
                     () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.COLOR_CYAN)
                             .noCollision()
@@ -255,7 +262,7 @@ public final class ModDimensionV2 {
     public static final DeferredBlock<Block> LATEX_BULB_PLANT =
             BLOCKS.registerBlock(
                     ModIdsV2.LATEX_BULB_PLANT,
-                    Block::new,
+                    props -> new ExoticLatexPlantBlock(LATEX_BULB_SHAPE, 0, props),
                     () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.COLOR_CYAN)
                             .noCollision()
@@ -269,7 +276,7 @@ public final class ModDimensionV2 {
     public static final DeferredBlock<Block> RUBBER_FERN =
             BLOCKS.registerBlock(
                     ModIdsV2.RUBBER_FERN,
-                    Block::new,
+                    props -> new ExoticLatexPlantBlock(RUBBER_FERN_SHAPE, 0, true, props),
                     () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.COLOR_BLACK)
                             .noCollision()
@@ -282,7 +289,7 @@ public final class ModDimensionV2 {
     public static final DeferredBlock<Block> BLACK_LATEX_MUSHROOM =
             BLOCKS.registerBlock(
                     ModIdsV2.BLACK_LATEX_MUSHROOM,
-                    Block::new,
+                    props -> new ExoticLatexPlantBlock(BLACK_MUSHROOM_SHAPE, 0, true, props),
                     () -> BlockBehaviour.Properties.of()
                             .mapColor(MapColor.COLOR_PURPLE)
                             .noCollision()

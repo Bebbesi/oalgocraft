@@ -5,7 +5,14 @@
         "model": "latexcraft:block/bioluminescent_tall_fern"
       },
       {
+        "model": "latexcraft:block/bioluminescent_tall_fern_alt"
+      },
+      {
         "model": "latexcraft:block/bioluminescent_tall_fern",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/bioluminescent_tall_fern_alt",
         "y": 90
       },
       {
@@ -13,7 +20,15 @@
         "y": 180
       },
       {
+        "model": "latexcraft:block/bioluminescent_tall_fern_alt",
+        "y": 180
+      },
+      {
         "model": "latexcraft:block/bioluminescent_tall_fern",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/bioluminescent_tall_fern_alt",
         "y": 270
       }
     ]

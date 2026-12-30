@@ -95,26 +95,58 @@
   "elements": [
     {
       "from": [
-        1.0,
-        0,
-        8
+        0.6,
+        0.0,
+        8.0
       ],
       "to": [
-        15.0,
-        14.0,
-        8
+        15.4,
+        12.8,
+        8.0
       ],
       "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fern"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#fern"
+        }
+      },
       "rotation": {
         "origin": [
           8,
-          7,
+          0,
           8
         ],
         "axis": "y",
-        "angle": 45,
-        "rescale": true
-      },
+        "angle": 45
+      }
+    },
+    {
+      "from": [
+        0.6,
+        0.0,
+        8.0
+      ],
+      "to": [
+        15.4,
+        12.8,
+        8.0
+      ],
+      "shade": false,
       "faces": {
         "north": {
           "uv": [
@@ -134,30 +166,29 @@
           ],
           "texture": "#fern"
         }
-      }
-    },
-    {
-      "from": [
-        1.0,
-        0,
-        8
-      ],
-      "to": [
-        15.0,
-        14.0,
-        8
-      ],
-      "shade": false,
+      },
       "rotation": {
         "origin": [
           8,
-          7,
+          0,
           8
         ],
         "axis": "y",
-        "angle": -45,
-        "rescale": true
-      },
+        "angle": -45
+      }
+    },
+    {
+      "from": [
+        1.2,
+        0.0,
+        6.4
+      ],
+      "to": [
+        14.8,
+        11.2,
+        6.4
+      ],
+      "shade": false,
       "faces": {
         "north": {
           "uv": [
@@ -177,30 +208,29 @@
           ],
           "texture": "#fern"
         }
-      }
-    },
-    {
-      "from": [
-        2.0,
-        0,
-        7.2
-      ],
-      "to": [
-        14.0,
-        12.0,
-        7.2
-      ],
-      "shade": false,
+      },
       "rotation": {
         "origin": [
           8,
           0,
-          8
+          6.4
         ],
         "axis": "x",
-        "angle": 22.5,
-        "rescale": true
-      },
+        "angle": -22.5
+      }
+    },
+    {
+      "from": [
+        1.2,
+        0.0,
+        9.6
+      ],
+      "to": [
+        14.8,
+        11.2,
+        9.6
+      ],
+      "shade": false,
       "faces": {
         "north": {
           "uv": [
@@ -220,73 +250,29 @@
           ],
           "texture": "#fern"
         }
-      }
-    },
-    {
-      "from": [
-        2.0,
-        0,
-        8.8
-      ],
-      "to": [
-        14.0,
-        12.0,
-        8.8
-      ],
-      "shade": false,
+      },
       "rotation": {
         "origin": [
           8,
           0,
-          8
+          9.6
         ],
         "axis": "x",
-        "angle": -22.5,
-        "rescale": true
-      },
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#fern"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#fern"
-        }
+        "angle": 22.5
       }
     },
     {
       "from": [
-        7.2,
-        0,
-        2.0
+        6.4,
+        0.0,
+        1.2
       ],
       "to": [
-        7.2,
-        12.0,
-        14.0
+        6.4,
+        11.2,
+        14.8
       ],
       "shade": false,
-      "rotation": {
-        "origin": [
-          8,
-          0,
-          8
-        ],
-        "axis": "z",
-        "angle": -22.5,
-        "rescale": true
-      },
       "faces": {
         "east": {
           "uv": [
@@ -306,30 +292,29 @@
           ],
           "texture": "#fern"
         }
-      }
-    },
-    {
-      "from": [
-        8.8,
-        0,
-        2.0
-      ],
-      "to": [
-        8.8,
-        12.0,
-        14.0
-      ],
-      "shade": false,
+      },
       "rotation": {
         "origin": [
-          8,
+          6.4,
           0,
           8
         ],
         "axis": "z",
-        "angle": 22.5,
-        "rescale": true
-      },
+        "angle": 22.5
+      }
+    },
+    {
+      "from": [
+        9.6,
+        0.0,
+        1.2
+      ],
+      "to": [
+        9.6,
+        11.2,
+        14.8
+      ],
+      "shade": false,
       "faces": {
         "east": {
           "uv": [
@@ -349,6 +334,15 @@
           ],
           "texture": "#fern"
         }
+      },
+      "rotation": {
+        "origin": [
+          9.6,
+          0,
+          8
+        ],
+        "axis": "z",
+        "angle": -22.5
       }
     }
   ]

@@ -84,6 +84,9 @@ public class LatexTreeSaplingBlock extends SaplingBlock {
      */
     private static void growFallbackLatexTree(ServerLevel level, BlockPos origin, RandomSource random) {
         int trunkHeight = 7 + random.nextInt(4); // 7..10 blocks tall
+        if (level.isOutsideBuildHeight(origin.above(trunkHeight + 2))) {
+            return;
+        }
         // Verify vertical clearance before modifying blocks.
         for (int y = 1; y <= trunkHeight + 2; y++) {
             BlockState existing = level.getBlockState(origin.above(y));

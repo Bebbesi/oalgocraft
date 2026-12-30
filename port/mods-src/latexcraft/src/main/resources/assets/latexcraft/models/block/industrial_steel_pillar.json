@@ -69,8 +69,7 @@
             15.0,
             15.0
           ],
-          "texture": "#pillar",
-          "cullface": "down"
+          "texture": "#pillar"
         }
       }
     },
@@ -461,8 +460,7 @@
             15.0,
             15.0
           ],
-          "texture": "#pillar",
-          "cullface": "up"
+          "texture": "#pillar"
         },
         "down": {
           "uv": [

@@ -70,6 +70,8 @@ TEN_DIMENSION_BIOMES = [
     "latexcraft:obsidian_spire_highlands",
     "latexcraft:amethyst_crystal_savanna",
     "latexcraft:pearlescent_latex_marsh",
+    "latexcraft:bioluminescent_geode_caverns",
+    "latexcraft:obsidian_magma_abyss",
 ]
 
 # ---------------------------------------------------------------------------
@@ -792,10 +794,41 @@ class PieceBuilder:
                 if props["half"] == "lower":
                     up = self.grid.get((x, y + 1, z))
                     assert up and up[0] == bid and up[1]["half"] == "upper"
-                    assert self.get_id(x, y - 1, z) != "minecraft:air"
+                    assert self._is_sturdy_support(x, y - 1, z), (
+                        f"[{self.name}] Door at ({x},{y},{z}) lacks sturdy full-cube floor"
+                    )
+                    assert self._is_sturdy_support(x, y + 2, z), (
+                        f"[{self.name}] Door at ({x},{y},{z}) lacks sturdy full-cube lintel"
+                    )
+                    facing = props["facing"]
+                    perp = ((1, 0, 0), (-1, 0, 0)) if facing in ("north", "south") else ((0, 0, 1), (0, 0, -1))
+                    for dx, _, dz in perp:
+                        for dy in (0, 1):
+                            nb = self.grid.get((x + dx, y + dy, z + dz))
+                            if nb and nb[0] == bid:
+                                continue
+                            assert self._is_sturdy_support(x + dx, y + dy, z + dz), (
+                                f"[{self.name}] Door at ({x},{y},{z}) has non-solid jamb at ({x+dx},{y+dy},{z+dz}): {self.get_id(x+dx, y+dy, z+dz)}"
+                            )
                 else:
                     dn = self.grid.get((x, y - 1, z))
                     assert dn and dn[0] == bid and dn[1]["half"] == "lower"
+            elif bid in BAR_BLOCKS:
+                below = self.get_id(x, y - 1, z)
+                assert below == bid or self._is_sturdy_support(x, y - 1, z), (
+                    f"[{self.name}] Bar/railing '{bid}' at ({x},{y},{z}) rests on non-full block '{below}'"
+                )
+            elif bid in (
+                "latexcraft:rubber_cage",
+                "latexcraft:rubber_stake",
+                "latexcraft:tether_post",
+                "latexcraft:containment_monitor_terminal",
+                "latexcraft:latex_specimen_jar",
+                "minecraft:spawner",
+            ):
+                assert self._is_sturdy_support(x, y - 1, z), (
+                    f"[{self.name}] Prop '{bid}' at ({x},{y},{z}) lacks sturdy full-cube support ({self.get_id(x, y-1, z)})"
+                )
             elif bid == "latexcraft:st_andrews_cross":
                 if props["half"] == "lower":
                     up = self.grid.get((x, y + 1, z))
@@ -910,8 +943,6 @@ def build_vault_central_treasury() -> PieceBuilder:
                     mat = "latexcraft:amethyst_latex_panel"
                 elif y in (10, 11, 12) and i in (4, 5, 15, 16):
                     mat = "latexcraft:quilted_obsidian_latex"
-                elif (x + y + z) % 7 == 0:
-                    mat = "latexcraft:cracked_vulcanized_basalt_bricks"
                 else:
                     mat = "latexcraft:vulcanized_basalt_bricks"
                 b.set(x, y, z, mat, {"axis": "y"} if mat == "latexcraft:vulcanized_basalt_pillar" else None)
@@ -1087,7 +1118,7 @@ def build_vault_central_treasury() -> PieceBuilder:
         for clr_y in range(sy + 1, min(sy + 5, 15)):
             b.clear(sx, clr_y, 3)
         # Keep adjacent z=2 open above step 4..5 so player smoothly steps onto mezzanine at (18, 9, 3)
-        if step >= 3:
+        if step >= 2:
             b.clear(sx, 8, 3)
             b.clear(sx, 9, 3)
 
@@ -1099,7 +1130,7 @@ def build_vault_central_treasury() -> PieceBuilder:
         b.stair(bx, by, 17, "latexcraft:citadel_slate_stairs", "west")
         for clr_y in range(by + 1, min(by + 5, 15)):
             b.clear(bx, clr_y, 17)
-        if step >= 3:
+        if step >= 2:
             b.clear(bx, 8, 17)
             b.clear(bx, 9, 17)
 
@@ -1196,8 +1227,6 @@ def _make_corridor_shell(name: str, neon_block: str) -> PieceBuilder:
                     mat = "latexcraft:vulcanized_basalt_pillar"
                 elif y in (2, 8, 9):
                     mat = "latexcraft:polished_vulcanized_basalt"
-                elif (x + y + z) % 5 == 0:
-                    mat = "latexcraft:cracked_vulcanized_basalt_bricks"
                 else:
                     mat = "latexcraft:vulcanized_basalt_bricks"
                 b.set(x, y, z, mat, {"axis": "y"} if mat == "latexcraft:vulcanized_basalt_pillar" else None)
@@ -1265,8 +1294,6 @@ def build_corridor_goo_trap_gauntlet() -> PieceBuilder:
     b.chest(5, 2, 9, "north", LOOT_RELIQUARY)
     b.set(4, 2, 9, "latexcraft:containment_monitor_terminal", {"facing": "north"})
     b.set(6, 2, 9, "latexcraft:latex_specimen_jar", {"facing": "north"})
-    b.set(4, 4, 9, "latexcraft:steel_prison_bars")
-    b.set(6, 4, 9, "latexcraft:steel_prison_bars")
 
     # Lighting & ceiling stalactites
     b.light(5, 5, 9, "north")
@@ -1348,8 +1375,8 @@ def build_corridor_bouncer_chasm() -> PieceBuilder:
         for z in range(2, 9):
             b.set(x, 1, z, "latexcraft:liquid_goo_block", {"level": "0"})
     for z in range(2, 9):
-        b.set(1, 1, z, "latexcraft:goo_infused_basalt")
-        b.set(9, 1, z, "latexcraft:goo_infused_basalt")
+        b.set(1, 1, z, "latexcraft:polished_vulcanized_basalt")
+        b.set(9, 1, z, "latexcraft:polished_vulcanized_basalt")
 
     # Walkable Industrial Catwalk & Rubber-Bumper Stepping Bridge (crosses West<->East AND North<->Center!)
     for x in range(1, 10):
@@ -2306,10 +2333,10 @@ def main() -> None:
     write_json_lf(pool_dir / "side_rooms.json", pool_json(caps_ref, [(s, 2) for s in sides]))
     write_json_lf(pool_dir / "caps.json", pool_json("minecraft:empty", [("cap_sealed_obsidian_reliquary", 1)]))
 
-    # Write 10-biome has_structure tag JSON
+    # Write 12-biome has_structure tag JSON (preserves Audit68 cavern biome parity)
     write_json_lf(
         DATA_ROOT / "tags" / "worldgen" / "biome" / "has_structure" / f"{STRUCT_ID}.json",
-        {"values": TEN_DIMENSION_BIOMES},
+        {"replace": False, "values": TEN_DIMENSION_BIOMES},
     )
 
     # Write worldgen/structure/mega_abyssal_labyrinth_vault.json (UNDERGROUND Y=12..38, 69x22x69!)

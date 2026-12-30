@@ -1,19 +1,208 @@
 {
   "variants": {
-    "": [
+    "part=single,waterlogged=false": [
       {
-        "model": "latexcraft:block/weeping_rose_willow_vines"
+        "model": "latexcraft:block/weeping_rose_willow_vines",
+        "weight": 1
       },
       {
         "model": "latexcraft:block/weeping_rose_willow_vines",
+        "weight": 1,
         "y": 90
       },
       {
         "model": "latexcraft:block/weeping_rose_willow_vines",
+        "weight": 1,
         "y": 180
       },
       {
         "model": "latexcraft:block/weeping_rose_willow_vines",
+        "weight": 1,
+        "y": 270
+      }
+    ],
+    "part=top,waterlogged=false": [
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_top",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_top",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_top",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_top",
+        "weight": 1,
+        "y": 270
+      }
+    ],
+    "part=middle,waterlogged=false": [
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle_b",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle_b",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle_b",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle_b",
+        "weight": 2,
+        "y": 270
+      }
+    ],
+    "part=bottom,waterlogged=false": [
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_bottom",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_bottom",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_bottom",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_bottom",
+        "weight": 1,
+        "y": 270
+      }
+    ],
+    "part=single,waterlogged=true": [
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines",
+        "weight": 1,
+        "y": 270
+      }
+    ],
+    "part=top,waterlogged=true": [
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_top",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_top",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_top",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_top",
+        "weight": 1,
+        "y": 270
+      }
+    ],
+    "part=middle,waterlogged=true": [
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle_b",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle_b",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle_b",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_middle_b",
+        "weight": 2,
+        "y": 270
+      }
+    ],
+    "part=bottom,waterlogged=true": [
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_bottom",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_bottom",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_bottom",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/weeping_rose_willow_vines_bottom",
+        "weight": 1,
         "y": 270
       }
     ]

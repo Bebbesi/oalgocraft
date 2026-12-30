@@ -3,6 +3,7 @@ package com.latexcraft.v2.nature;
 import com.latexcraft.v2.flora.LatexFloraSoils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.level.BlockGetter;
 import net.minecraft.world.level.Level;
@@ -21,16 +22,29 @@ import org.jetbrains.annotations.Nullable;
 public class ExoticLatexPlantBlock extends VegetationBlock {
     private final VoxelShape shape;
     private final @Nullable DustParticleOptions ambientParticle;
+    private final boolean allowLogs;
 
     public ExoticLatexPlantBlock(VoxelShape shape, int ambientRgb, BlockBehaviour.Properties properties) {
+        this(shape, ambientRgb, false, properties);
+    }
+
+    public ExoticLatexPlantBlock(
+            VoxelShape shape,
+            int ambientRgb,
+            boolean allowLogs,
+            BlockBehaviour.Properties properties
+    ) {
         super(properties);
         this.shape = shape;
         this.ambientParticle = ambientRgb > 0 ? new DustParticleOptions(ambientRgb, 0.58F) : null;
+        this.allowLogs = allowLogs;
     }
 
     @Override
     protected boolean mayPlaceOn(BlockState state, BlockGetter level, BlockPos pos) {
-        return super.mayPlaceOn(state, level, pos) || LatexFloraSoils.isValidPlantingSoil(state);
+        return super.mayPlaceOn(state, level, pos)
+                || LatexFloraSoils.isValidPlantingSoil(state)
+                || (this.allowLogs && state.is(BlockTags.LOGS));
     }
 
     @Override

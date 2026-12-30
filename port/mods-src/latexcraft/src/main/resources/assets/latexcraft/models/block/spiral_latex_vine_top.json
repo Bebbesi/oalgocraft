@@ -1,0 +1,323 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "vine": "latexcraft:block/spiral_latex_vine_top",
+    "bark": "latexcraft:block/weeping_rose_willow_vines",
+    "particle": "latexcraft:block/spiral_latex_vine_top"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "plane_pos45",
+      "from": [
+        1.0,
+        0.0,
+        8
+      ],
+      "to": [
+        15.0,
+        16.0,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#vine"
+        },
+        "south": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#vine"
+        }
+      }
+    },
+    {
+      "name": "plane_neg45",
+      "from": [
+        1.0,
+        0.0,
+        8
+      ],
+      "to": [
+        15.0,
+        16.0,
+        8
+      ],
+      "shade": false,
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -45,
+        "rescale": true
+      },
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#vine"
+        },
+        "south": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#vine"
+        }
+      }
+    },
+    {
+      "name": "plane_ew",
+      "from": [
+        1.0,
+        0.0,
+        8
+      ],
+      "to": [
+        15.0,
+        16.0,
+        8
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#vine"
+        },
+        "south": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#vine"
+        }
+      }
+    },
+    {
+      "name": "plane_ns",
+      "from": [
+        8,
+        0.0,
+        1.0
+      ],
+      "to": [
+        8,
+        16.0,
+        15.0
+      ],
+      "shade": false,
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#vine"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#vine"
+        }
+      }
+    },
+    {
+      "name": "canopy_crown",
+      "from": [
+        6.0,
+        14.5,
+        6.0
+      ],
+      "to": [
+        10.0,
+        16.0,
+        10.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#bark"
+        },
+        "east": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#bark"
+        },
+        "south": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#bark"
+        },
+        "west": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#bark"
+        },
+        "up": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#bark"
+        },
+        "down": {
+          "uv": [
+            0.75,
+            0.75,
+            7.25,
+            7.25
+          ],
+          "texture": "#bark"
+        }
+      }
+    }
+  ]
+}

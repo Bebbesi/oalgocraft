@@ -39,14 +39,14 @@ public final class ModNatureExpansionV2 {
     /** Canonical list of all 26 block IDs owned by this module. */
     public static final List<String> REGISTERED_BLOCK_IDS = ModIdsV2.NATURE_EXPANSION_BLOCK_IDS;
 
-    private static final VoxelShape PEBBLE_CLUSTER_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 2.0, 15.0);
-    private static final VoxelShape CHROME_CLUSTER_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
-    private static final VoxelShape CRIMSON_CLUSTER_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
+    private static final VoxelShape PEBBLE_CLUSTER_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 2.2, 14.5);
+    private static final VoxelShape CHROME_CLUSTER_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 13.8, 13.0);
+    private static final VoxelShape CRIMSON_CLUSTER_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 15.0, 13.0);
 
-    private static final VoxelShape BLOSSOM_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.0, 14.0);
+    private static final VoxelShape BLOSSOM_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 14.5, 14.5);
     private static final VoxelShape CLOVER_CARPET_SHAPE = Block.box(0.0, 0.0, 0.0, 16.0, 1.0, 16.0);
-    private static final VoxelShape SPORE_CAP_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 10.0, 13.0);
-    private static final VoxelShape PITCHER_PLANT_SHAPE = Block.box(2.5, 0.0, 2.5, 13.5, 15.0, 13.5);
+    private static final VoxelShape SPORE_CAP_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.5, 14.0);
+    private static final VoxelShape PITCHER_PLANT_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 15.0, 14.0);
 
     // -------------------------------------------------------------------------
     // 1. Geology, Rocks, Geodes & Crystals (12)

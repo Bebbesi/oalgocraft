@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/crimson_resin_sapling"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/crimson_resin_sapling"
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_sapling",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_sapling",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_sapling",
+        "y": 270
+      }
+    ]
   }
 }

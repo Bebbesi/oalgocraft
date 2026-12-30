@@ -18,9 +18,9 @@
         0
       ],
       "scale": [
-        0.7,
-        0.7,
-        0.7
+        0.68,
+        0.68,
+        0.68
       ]
     },
     "ground": {
@@ -35,9 +35,9 @@
         0
       ],
       "scale": [
-        0.46,
-        0.46,
-        0.46
+        0.45,
+        0.45,
+        0.45
       ]
     },
     "fixed": {
@@ -52,9 +52,9 @@
         0
       ],
       "scale": [
-        0.56,
-        0.56,
-        0.56
+        0.55,
+        0.55,
+        0.55
       ]
     },
     "thirdperson_righthand": {
@@ -94,37 +94,18 @@
   },
   "elements": [
     {
+      "name": "plane_pos45",
       "from": [
         0.8,
-        0,
+        0.0,
         8
       ],
       "to": [
         15.2,
-        16,
+        16.0,
         8
       ],
       "shade": false,
-      "faces": {
-        "north": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#curtain"
-        },
-        "south": {
-          "uv": [
-            0,
-            0,
-            16,
-            16
-          ],
-          "texture": "#curtain"
-        }
-      },
       "rotation": {
         "origin": [
           8,
@@ -134,40 +115,41 @@
         "axis": "y",
         "angle": 45,
         "rescale": true
-      }
-    },
-    {
-      "from": [
-        0.8,
-        0,
-        8
-      ],
-      "to": [
-        15.2,
-        16,
-        8
-      ],
-      "shade": false,
+      },
       "faces": {
         "north": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#curtain"
         },
         "south": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#curtain"
         }
-      },
+      }
+    },
+    {
+      "name": "plane_neg45",
+      "from": [
+        0.8,
+        0.0,
+        8
+      ],
+      "to": [
+        15.2,
+        16.0,
+        8
+      ],
+      "shade": false,
       "rotation": {
         "origin": [
           8,
@@ -177,92 +159,94 @@
         "axis": "y",
         "angle": -45,
         "rescale": true
-      }
-    },
-    {
-      "from": [
-        2.0,
-        0,
-        5.0
-      ],
-      "to": [
-        14.0,
-        16,
-        5.0
-      ],
-      "shade": false,
+      },
       "faces": {
         "north": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#curtain"
         },
         "south": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#curtain"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          8,
-          8
-        ],
-        "axis": "y",
-        "angle": 22.5,
-        "rescale": true
       }
     },
     {
+      "name": "plane_ew",
       "from": [
-        2.0,
-        0,
-        11.0
+        0.8,
+        0.0,
+        8
       ],
       "to": [
-        14.0,
-        16,
-        11.0
+        15.2,
+        16.0,
+        8
       ],
       "shade": false,
       "faces": {
         "north": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#curtain"
         },
         "south": {
           "uv": [
             0,
-            0,
+            0.0,
             16,
-            16
+            16.0
           ],
           "texture": "#curtain"
         }
-      },
-      "rotation": {
-        "origin": [
-          8,
-          8,
-          8
-        ],
-        "axis": "y",
-        "angle": -22.5,
-        "rescale": true
+      }
+    },
+    {
+      "name": "plane_ns",
+      "from": [
+        8,
+        0.0,
+        0.8
+      ],
+      "to": [
+        8,
+        16.0,
+        15.2
+      ],
+      "shade": false,
+      "faces": {
+        "west": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#curtain"
+        },
+        "east": {
+          "uv": [
+            0,
+            0.0,
+            16,
+            16.0
+          ],
+          "texture": "#curtain"
+        }
       }
     }
   ]

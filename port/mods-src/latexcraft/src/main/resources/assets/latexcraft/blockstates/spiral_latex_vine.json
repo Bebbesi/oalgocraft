@@ -1,7 +1,107 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/spiral_latex_vine"
-    }
+    "part=single": [
+      {
+        "model": "latexcraft:block/spiral_latex_vine",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine",
+        "weight": 1,
+        "y": 270
+      }
+    ],
+    "part=top": [
+      {
+        "model": "latexcraft:block/spiral_latex_vine_top",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_top",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_top",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_top",
+        "weight": 1,
+        "y": 270
+      }
+    ],
+    "part=middle": [
+      {
+        "model": "latexcraft:block/spiral_latex_vine",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine",
+        "weight": 3,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine",
+        "weight": 3,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine",
+        "weight": 3,
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_middle_b",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_middle_b",
+        "weight": 2,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_middle_b",
+        "weight": 2,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_middle_b",
+        "weight": 2,
+        "y": 270
+      }
+    ],
+    "part=bottom": [
+      {
+        "model": "latexcraft:block/spiral_latex_vine_bottom",
+        "weight": 1
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_bottom",
+        "weight": 1,
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_bottom",
+        "weight": 1,
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/spiral_latex_vine_bottom",
+        "weight": 1,
+        "y": 270
+      }
+    ]
   }
 }

@@ -1,4 +1,5 @@
 {
+  "parent": "minecraft:block/block",
   "textures": {
     "particle": "latexcraft:block/v66_decor_obsidian_carved",
     "obs": "latexcraft:block/v66_decor_obsidian_carved",

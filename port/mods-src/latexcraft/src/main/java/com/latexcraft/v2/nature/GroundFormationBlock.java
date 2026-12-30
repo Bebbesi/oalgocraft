@@ -80,6 +80,9 @@ public class GroundFormationBlock extends Block implements SimpleWaterloggedBloc
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
+        if (level.isOutsideBuildHeight(belowPos)) {
+            return false;
+        }
         return LatexFloraSoils.isValidPropSupport(level.getBlockState(belowPos), level, belowPos);
     }
 

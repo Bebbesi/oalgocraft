@@ -1,6 +1,6 @@
 {
   "variants": {
-    "": [
+    "part=single": [
       {
         "model": "latexcraft:block/crystal_reed_stalk"
       },
@@ -14,6 +14,117 @@
       },
       {
         "model": "latexcraft:block/crystal_reed_stalk",
+        "y": 270
+      }
+    ],
+    "part=bottom": [
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_bottom"
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_bottom",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_bottom",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_bottom",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_bottom_b"
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_bottom_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_bottom_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_bottom_b",
+        "y": 270
+      }
+    ],
+    "part=middle": [
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_a"
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_b"
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_b",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_c"
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_c",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_c",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_middle_c",
+        "y": 270
+      }
+    ],
+    "part=top": [
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_top_a"
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_top_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_top_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_top_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_top_b"
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_top_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_top_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crystal_reed_stalk_top_b",
         "y": 270
       }
     ]
