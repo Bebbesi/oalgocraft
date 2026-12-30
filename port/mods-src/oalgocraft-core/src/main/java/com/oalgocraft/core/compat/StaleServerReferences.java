@@ -6,6 +6,7 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.function.Predicate;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -31,9 +32,12 @@ public final class StaleServerReferences {
         /** A cached object that the mod fills in again when it needs it. */
         SET_NULL,
         /** A thread local that is set on the network threads and never removed. */
-        REMOVE_FROM_NETWORK_THREADS
+        REMOVE_FROM_NETWORK_THREADS,
+        /** Pufferfish's ChangeListener: set it to nothing, as the mod does when it has no config. */
+        RESET_CHANGE_LISTENER
     }
 
+    /** The field is static, or a path from a static field: {@code instance.server} is the field server of instance. */
     record Target(String className, String fieldName, Cleanup cleanup) {
         @Override
         public String toString() {
@@ -61,7 +65,20 @@ public final class StaleServerReferences {
             // the next world keeps the old one in place.
             new Target("snownee.jade.impl.ObjectDataCenter", "lastObject", Cleanup.SET_NULL),
             new Target("com.moakiee.ae2lt.celestweave.PhaseFlightMovementGuard", "MOVEMENT_PACKET_PLAYER",
-                    Cleanup.REMOVE_FROM_NETWORK_THREADS));
+                    Cleanup.REMOVE_FROM_NETWORK_THREADS),
+            new Target("com.klikli_dev.modonomicon.data.BookDataManager", "instance.server", Cleanup.SET_NULL),
+            new Target("earth.terrarium.adastra.AdAstra", "registryAccessSupplier", Cleanup.SET_NULL),
+            new Target("com.github.alexmodguy.alexscaves.OalgoOpt7Fast", "citadelCache", Cleanup.SET_NULL),
+            new Target("com.copycatsplus.copycats.utility.LogicalSidedProvider", "server", Cleanup.SET_NULL),
+            new Target("com.seibel.distanthorizons.core.api.internal.SharedApi$DelayedAccessors", "CHUNKY.boundChunkyApiObj",
+                    Cleanup.SET_NULL),
+            new Target("net.puffish.skillsmod.SkillsMod", "instance.categories", Cleanup.RESET_CHANGE_LISTENER),
+            // Compact Machines replaces all of them when a server starts.
+            new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_REGISTRAR", Cleanup.SET_NULL),
+            new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_DATA_ACCESSOR", Cleanup.SET_NULL),
+            new Target("dev.compactmods.machines.api.CompactMachines", "PLAYER_HISTORY_API", Cleanup.SET_NULL),
+            new Target("dev.compactmods.machines.api.CompactMachines", "SPAWN_MANAGERS", Cleanup.SET_NULL),
+            new Target("dev.compactmods.machines.api.CompactMachines", "ROOM_UPGRADE_DATA_ACCESSOR", Cleanup.SET_NULL));
 
     private StaleServerReferences() {
     }
@@ -90,25 +107,38 @@ public final class StaleServerReferences {
     private static void release(Target target, Predicate<Object> isStoppedLevel, Iterable<EventExecutor> networkThreads)
             throws ReflectiveOperationException {
         Class<?> owner = Class.forName(target.className(), false, StaleServerReferences.class.getClassLoader());
-        Field field = owner.getDeclaredField(target.fieldName());
-        field.setAccessible(true);
+        String[] path = target.fieldName().split("\\.");
+        Field field = field(owner, path[0]);
+        Object holder = null; // The field of a static field is read from its object, a static field from nothing.
+        for (int i = 1; i < path.length; i++) {
+            holder = field.get(holder);
+            if (holder == null) return;
+            field = field(holder.getClass(), path[i]);
+        }
         switch (target.cleanup()) {
             case REMOVE_STOPPED_LEVELS -> {
-                Object raw = field.get(null);
+                Object raw = field.get(holder);
                 if (raw != null) {
                     ((Map<?, ?>) raw).keySet().removeIf(isStoppedLevel);
                 }
             }
             case CLEAR_MAP -> {
-                Object raw = field.get(null);
+                Object raw = field.get(holder);
                 if (raw != null) {
                     ((Map<?, ?>) raw).clear();
                 }
             }
-            case SET_NULL -> field.set(null, null);
+            case SET_NULL -> field.set(holder, null);
+            case RESET_CHANGE_LISTENER -> {
+                Object listener = field.get(holder);
+                if (listener != null) {
+                    listener.getClass().getMethod("set", Object.class, Runnable.class)
+                            .invoke(listener, Optional.empty(), (Runnable) () -> { });
+                }
+            }
             case REMOVE_FROM_NETWORK_THREADS -> {
                 // Only the thread itself can remove its value.
-                Object raw = field.get(null);
+                Object raw = field.get(holder);
                 if (raw != null) {
                     ThreadLocal<?> value = (ThreadLocal<?>) raw;
                     for (EventExecutor thread : networkThreads) {
@@ -119,5 +149,17 @@ public final class StaleServerReferences {
                 }
             }
         }
+    }
+
+    private static Field field(Class<?> owner, String name) throws NoSuchFieldException {
+        for (Class<?> type = owner; type != null; type = type.getSuperclass()) {
+            for (Field field : type.getDeclaredFields()) {
+                if (field.getName().equals(name)) {
+                    field.setAccessible(true);
+                    return field;
+                }
+            }
+        }
+        throw new NoSuchFieldException(owner.getName() + "." + name);
     }
 }

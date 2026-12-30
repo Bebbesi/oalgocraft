@@ -11,6 +11,7 @@ import io.netty.util.concurrent.EventExecutor;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,6 +27,29 @@ final class StaleServerReferencesTest {
         private static Object fakePlayer;
         private static Map<Object, String> nullMap;
         private static ThreadLocal<String> nullThreadLocal;
+        private static final Manager INSTANCE = new Manager();
+        private static Manager noInstance;
+    }
+
+    static class ManagerBase {
+        private Object server = "old server";
+    }
+
+    static final class Manager extends ManagerBase {
+        private final Listener categories = new Listener();
+    }
+
+    /** The shape of Pufferfish's ChangeListener. */
+    public static final class Listener {
+        private Object value = Optional.of("old");
+        private boolean undone;
+        private Runnable undo = () -> undone = true;
+
+        public void set(Object value, Runnable undo) {
+            this.undo.run();
+            this.value = value;
+            this.undo = undo;
+        }
     }
 
     private static final Object STOPPED = "stopped level";
@@ -62,6 +86,16 @@ final class StaleServerReferencesTest {
         release(List.of(), target("SOURCES", Cleanup.CLEAR_MAP), target("fakePlayer", Cleanup.SET_NULL));
         assertTrue(LeakyMod.SOURCES.isEmpty());
         assertNull(LeakyMod.fakePlayer);
+    }
+
+    @Test
+    void followsAPathIntoAnObject() {
+        LeakyMod.INSTANCE.categories.set("old", () -> LeakyMod.INSTANCE.categories.undone = true);
+        release(List.of(), target("INSTANCE.server", Cleanup.SET_NULL), target("noInstance.server", Cleanup.SET_NULL),
+                target("INSTANCE.categories", Cleanup.RESET_CHANGE_LISTENER));
+        assertNull(((ManagerBase) LeakyMod.INSTANCE).server);
+        assertTrue(LeakyMod.INSTANCE.categories.undone);
+        assertEquals(Optional.empty(), LeakyMod.INSTANCE.categories.value);
     }
 
     @Test

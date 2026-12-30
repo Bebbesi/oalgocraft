@@ -1,0 +1,11 @@
+{
+  "id": "core-world-memory-leak",
+  "block": "core",
+  "priority": 2,
+  "status": "done",
+  "title": "Let go of the old world in seven more mods",
+  "description": "After leaving a singleplayer world, static fields of Modonomicon, Ad Astra, Compact Machines, Alex's Caves (our patch), Copycats+, Distant Horizons (its Chunky link) and Pufferfish's Skills kept the stopped server in memory with all its levels and recipes. StaleServerReferences now releases them too.",
+  "depends_on": [],
+  "touches": [],
+  "notes": ""
+}
