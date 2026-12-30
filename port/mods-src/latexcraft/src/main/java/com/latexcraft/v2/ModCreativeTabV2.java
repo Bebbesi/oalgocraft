@@ -61,6 +61,8 @@ public final class ModCreativeTabV2 {
             ModIdsV2.COLOSSUS_VULCAN_HEART,
             ModIdsV2.BEHEMOTH_ABYSSAL_FANG,
             ModIdsV2.MATRIARCH_PRISMATIC_CROWN,
+            ModIdsV2.ARCHON_ECLIPSE_HALO,
+            ModIdsV2.HYDRA_VELVET_CROWN,
             ModIdsV2.SOVEREIGN_ABYSSAL_WHIP,
             ModIdsV2.BROODMOTHER_CRYSTAL_FANG,
             ModIdsV2.ARCHITECT_ARC_LANCE,
@@ -69,6 +71,8 @@ public final class ModCreativeTabV2 {
             ModIdsV2.COLOSSUS_VULCAN_HAMMER,
             ModIdsV2.BEHEMOTH_ABYSSAL_TRIDENT,
             ModIdsV2.MATRIARCH_PRISMATIC_STAFF,
+            ModIdsV2.ARCHON_ECLIPSE_SCYTHE,
+            ModIdsV2.HYDRA_VELVET_GLAIVE,
             ModIdsV2.OBSIDIAN_RELIC_PEDESTAL,
             ModIdsV2.SOVEREIGN_CROWN_PEDESTAL,
             ModIdsV2.BROODMOTHER_HEART_PEDESTAL,
@@ -78,7 +82,9 @@ public final class ModCreativeTabV2 {
             ModIdsV2.COLOSSUS_HEART_PEDESTAL,
             ModIdsV2.BEHEMOTH_FANG_PEDESTAL,
             ModIdsV2.MATRIARCH_CROWN_PEDESTAL,
-            // Boss Summon Altar (1) & 8 Boss Catalysts
+            ModIdsV2.ARCHON_HALO_PEDESTAL,
+            ModIdsV2.HYDRA_CROWN_PEDESTAL,
+            // Boss Summon Altar (1) & 10 Boss Catalysts
             ModIdsV2.SOVEREIGN_SUMMON_ALTAR,
             ModIdsV2.ABYSSAL_SOVEREIGN_IDOL,
             ModIdsV2.BROODMOTHER_EGG_CATALYST,
@@ -88,6 +94,8 @@ public final class ModCreativeTabV2 {
             ModIdsV2.COLOSSUS_VULCAN_CORE,
             ModIdsV2.BEHEMOTH_TRENCH_CONCH,
             ModIdsV2.MATRIARCH_PRISM_CORE,
+            ModIdsV2.ARCHON_ECLIPSE_SEAL,
+            ModIdsV2.HYDRA_ABYSS_CHALICE,
             // Sovereign Abyssal Armor (4), Sovereign Tools & Bow (5) & Latex Alchemy Elixirs/Delicacies (6)
             ModIdsV2.SOVEREIGN_ABYSSAL_HELMET,
             ModIdsV2.SOVEREIGN_ABYSSAL_CHESTPLATE,
@@ -104,7 +112,7 @@ public final class ModCreativeTabV2 {
             ModIdsV2.ELIXIR_SERAPH_LEVITATION,
             ModIdsV2.CANDIED_RESIN_AMBER,
             ModIdsV2.LUMINOUS_LOTUS_TEA,
-            // Boss Relic Charms (8), Playable Music Discs (4) & Exploration Tools (3)
+            // Boss Relic Charms (10), Playable Music Discs (6), Mount Summon Tools (2) & Exploration Tools (3)
             ModIdsV2.ABYSSAL_TIDE_AMULET,
             ModIdsV2.BROODMOTHER_CHITIN_SIGIL,
             ModIdsV2.ARCHITECT_KINETIC_CAPACITOR,
@@ -113,10 +121,16 @@ public final class ModCreativeTabV2 {
             ModIdsV2.COLOSSUS_MAGMA_CORE_CHARM,
             ModIdsV2.BEHEMOTH_HADAL_GILL_CHARM,
             ModIdsV2.MATRIARCH_PRISM_FOCUS_CHARM,
+            ModIdsV2.ARCHON_ECLIPSE_CHARM,
+            ModIdsV2.HYDRA_REGENERATION_CHARM,
             ModIdsV2.MUSIC_DISC_VELVET_TWILIGHT,
             ModIdsV2.MUSIC_DISC_ABYSSAL_DEPTHS,
             ModIdsV2.MUSIC_DISC_OBSIDIAN_CITADEL,
             ModIdsV2.MUSIC_DISC_BOSS_SOVEREIGNS,
+            ModIdsV2.MUSIC_DISC_CRYSTAL_CAVERNS,
+            ModIdsV2.MUSIC_DISC_ECLIPSE_PANTHEON,
+            ModIdsV2.VELVET_BRIDLE_WHISTLE,
+            ModIdsV2.ABYSSAL_MANTA_LURE,
             ModIdsV2.ABYSSAL_STRUCTURE_COMPASS,
             ModIdsV2.OBSIDIAN_RESONANCE_OBELISK,
             ModIdsV2.RESONANCE_RETURN_SHARD,
@@ -255,6 +269,17 @@ public final class ModCreativeTabV2 {
             ModIdsV2.AMETHYST_CRYSTAL_WALL,
             ModIdsV2.CHROME_AIRLOCK_DOOR,
             ModIdsV2.BIOLUMINESCENT_HANGING_LANTERN,
+            // Wave v1.0.66 Luxury, Cathedral & Lab 3D Decor Blocks (10)
+            ModIdsV2.OBSIDIAN_PIPE_ORGAN,
+            ModIdsV2.VELVET_ROYAL_RUG_CARPET,
+            ModIdsV2.AMETHYST_CRYSTAL_GLOBE,
+            ModIdsV2.CHROME_SPECIMEN_DISPLAY_CASE,
+            ModIdsV2.GILDED_WALL_SCONCE,
+            ModIdsV2.OBSIDIAN_ARCHED_WINDOW_FRAME,
+            ModIdsV2.BIOLUMINESCENT_BONSAI_POT,
+            ModIdsV2.VELVET_CUSHION_OTTOMAN,
+            ModIdsV2.CHROME_CONTROL_CONSOLE_DESK,
+            ModIdsV2.ROSE_QUARTZ_PEDESTAL_TABLE,
 
             // Row 9: Latex Tree, Giant Trees & Dimension Terrain
             ModIdsV2.LATEX_TREE_LOG,
@@ -357,8 +382,17 @@ public final class ModCreativeTabV2 {
             ModIdsV2.AMETHYST_CRYSTAL_LEAVES,
             ModIdsV2.GLOWING_BANYAN_ROOTS,
             ModIdsV2.HYDROTHERMAL_VENT_CHIMNEY,
+            // Wave v1.0.66 Natural Flora, Crystal & Geology Blocks (8)
+            ModIdsV2.VELVET_MOSSY_OBSIDIAN,
+            ModIdsV2.ROSE_QUARTZ_VEINED_SLATE,
+            ModIdsV2.AMETHYST_GEODE_BRICKS,
+            ModIdsV2.GLOWING_SPORE_BLOSSOM_HANGING,
+            ModIdsV2.ABYSSAL_SEA_FAN_TALL,
+            ModIdsV2.CRYSTAL_REED_STALK,
+            ModIdsV2.OBSIDIAN_CRYSTAL_CLUSTER_TALL,
+            ModIdsV2.CRIMSON_VELVET_CAP_FUNGUS,
 
-            // Row 13: Spawn Eggs (49 Dimension Mobs & Bosses — grouped cleanly at bottom)
+            // Row 13: Spawn Eggs (57 Dimension Mobs, Mounts & Bosses — grouped cleanly at bottom)
             ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,
             ModIdsV2.LATEX_DRONE_SPAWN_EGG,
             ModIdsV2.LATEX_CULTIST_SPAWN_EGG,
@@ -407,7 +441,15 @@ public final class ModCreativeTabV2 {
             ModIdsV2.BIOLUMINESCENT_CAVE_AXOLOTL_SPAWN_EGG,
             ModIdsV2.CRIMSON_TENDRIL_WEAVER_SPAWN_EGG,
             ModIdsV2.VELVET_MANTA_GLIDER_SPAWN_EGG,
-            ModIdsV2.PRISMATIC_CRYSTAL_WRAITH_SPAWN_EGG
+            ModIdsV2.PRISMATIC_CRYSTAL_WRAITH_SPAWN_EGG,
+            ModIdsV2.OBSIDIAN_ECLIPSE_ARCHON_SPAWN_EGG,
+            ModIdsV2.VELVET_ABYSS_HYDRA_QUEEN_SPAWN_EGG,
+            ModIdsV2.OBSIDIAN_VELVET_STEED_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_MANTA_MOUNT_SPAWN_EGG,
+            ModIdsV2.AMETHYST_CRYSTAL_FOX_SPAWN_EGG,
+            ModIdsV2.OBSIDIAN_LANTERN_OWL_SPAWN_EGG,
+            ModIdsV2.CRIMSON_CAVERN_SERPENT_SPAWN_EGG,
+            ModIdsV2.PEARLESCENT_JELLY_LEVIATHAN_SPAWN_EGG
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =

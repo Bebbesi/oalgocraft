@@ -91,6 +91,18 @@
           "latexcraft:prismatic_crystal_wraith": {
             "energy_budget": 0.5,
             "charge": 0.35
+          },
+          "latexcraft:obsidian_lantern_owl": {
+            "energy_budget": 0.55,
+            "charge": 0.25
+          },
+          "latexcraft:crimson_cavern_serpent": {
+            "energy_budget": 0.5,
+            "charge": 0.35
+          },
+          "latexcraft:obsidian_velvet_steed": {
+            "energy_budget": 0.4,
+            "charge": 0.3
           }
         },
         "spawns_by_category": {
@@ -237,6 +249,15 @@
               "type": "latexcraft:prismatic_crystal_wraith",
               "weight": 12,
               "count": 1
+            },
+            {
+              "type": "latexcraft:crimson_cavern_serpent",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ],
           "ambient": [
@@ -260,6 +281,20 @@
                 "min_inclusive": 1,
                 "max_inclusive": 2
               }
+            },
+            {
+              "type": "latexcraft:obsidian_lantern_owl",
+              "weight": 14,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
+            },
+            {
+              "type": "latexcraft:obsidian_velvet_steed",
+              "weight": 9,
+              "count": 1
             }
           ],
           "water_creature": [
@@ -361,7 +396,9 @@
       "latexcraft:v64_mossy_obsidian_boulder_outcrop",
       "latexcraft:v65_crystalline_prism_sequoia",
       "latexcraft:v65_floating_amethyst_monolith",
-      "latexcraft:v65_cavern_giant_crystal_cluster_arch"
+      "latexcraft:v65_cavern_giant_crystal_cluster_arch",
+      "latexcraft:v66_obsidian_basalt_ring_caldera",
+      "latexcraft:v66_highland_eclipse_standing_stones"
     ],
     []
   ],

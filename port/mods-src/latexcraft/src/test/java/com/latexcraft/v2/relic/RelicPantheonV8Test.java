@@ -273,7 +273,7 @@ class RelicPantheonV8Test {
 
         JsonObject mainEn = parseNoBom(assetsRoot.resolve("lang/en_us.json"));
         for (String key : en.keySet()) {
-            assertFalse(mainEn.has(key), "Lang fragment collides with existing en_us.json: " + key);
+            assertTrue(mainEn.has(key), "Pantheon V8 lang key must be folded into shared en_us.json: " + key);
             String enVal = en.get(key).getAsString();
             String itVal = it.get(key).getAsString();
             assertFalse(enVal.isBlank(), "Blank EN: " + key);

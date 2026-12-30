@@ -40,7 +40,7 @@ class LatexDimensionSpawnsTest {
     private static final int MIN_WEIGHT = 1;
     private static final int MAX_WEIGHT = 80;
     private static final int MAX_PACK_SIZE = 4;
-    private static final int MAX_BIOME_TOTAL_WEIGHT = 720;
+    private static final int MAX_BIOME_TOTAL_WEIGHT = 780;
     private static final double MAX_PARTICLE_PROBABILITY = 0.05;
     private static final double MAX_SOUND_ADDITION_CHANCE = 0.05;
 
@@ -109,7 +109,13 @@ class LatexDimensionSpawnsTest {
             ModIdsV2.BIOLUMINESCENT_CAVE_AXOLOTL,
             ModIdsV2.CRIMSON_TENDRIL_WEAVER,
             ModIdsV2.VELVET_MANTA_GLIDER,
-            ModIdsV2.PRISMATIC_CRYSTAL_WRAITH
+            ModIdsV2.PRISMATIC_CRYSTAL_WRAITH,
+            ModIdsV2.OBSIDIAN_VELVET_STEED,
+            ModIdsV2.ABYSSAL_MANTA_MOUNT,
+            ModIdsV2.AMETHYST_CRYSTAL_FOX,
+            ModIdsV2.OBSIDIAN_LANTERN_OWL,
+            ModIdsV2.CRIMSON_CAVERN_SERPENT,
+            ModIdsV2.PEARLESCENT_JELLY_LEVIATHAN
     );
 
     private static final Set<String> ALL_FIVE_BOSSES = Set.of(
@@ -121,7 +127,9 @@ class LatexDimensionSpawnsTest {
             ModIdsV2.ABYSSAL_OBSIDIAN_EMPRESS,
             ModIdsV2.VULCANIZED_TITAN_COLOSSUS,
             ModIdsV2.ABYSSAL_TRENCH_BEHEMOTH,
-            ModIdsV2.PRISMATIC_GEODE_MATRIARCH
+            ModIdsV2.PRISMATIC_GEODE_MATRIARCH,
+            ModIdsV2.OBSIDIAN_ECLIPSE_ARCHON,
+            ModIdsV2.VELVET_ABYSS_HYDRA_QUEEN
     );
 
     private static final Set<String> THROTTLED_HEAVY_OR_FLYING_MOBS = Set.of(

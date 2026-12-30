@@ -94,6 +94,8 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
     private static final DustParticleOptions COLOSSUS_DUST = new DustParticleOptions(0xF48A36, 1.05F);
     private static final DustParticleOptions BEHEMOTH_DUST = new DustParticleOptions(0x2CF0E8, 1.05F);
     private static final DustParticleOptions MATRIARCH_DUST = new DustParticleOptions(0xD858F8, 1.05F);
+    private static final DustParticleOptions ARCHON_DUST = new DustParticleOptions(0xE2AF48, 1.05F);
+    private static final DustParticleOptions HYDRA_DUST = new DustParticleOptions(0xB84CE4, 1.05F);
 
     private static final ConcurrentHashMap<String, Long> ALTAR_LAST_SUMMON_TICK = new ConcurrentHashMap<>();
     private static final Set<String> SUMMONS_IN_FLIGHT = ConcurrentHashMap.newKeySet();
@@ -164,6 +166,20 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
                 ChatFormatting.LIGHT_PURPLE,
                 1.12F,
                 MATRIARCH_DUST
+        ),
+        ECLIPSE_ARCHON(
+                ModRelicPantheonV8.ARCHON_ECLIPSE_SEAL_ID,
+                ModRelicPantheonV8.OBSIDIAN_ECLIPSE_ARCHON,
+                ChatFormatting.GOLD,
+                0.84F,
+                ARCHON_DUST
+        ),
+        HYDRA_QUEEN(
+                ModRelicPantheonV8.HYDRA_ABYSS_CHALICE_ID,
+                ModRelicPantheonV8.VELVET_ABYSS_HYDRA_QUEEN,
+                ChatFormatting.LIGHT_PURPLE,
+                0.80F,
+                HYDRA_DUST
         );
 
         private final String catalystItemId;
@@ -343,6 +359,12 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
             return switch (v6Catalyst.getCatalystType()) {
                 case BEHEMOTH_TRENCH_CONCH -> BossSummonTarget.TRENCH_BEHEMOTH;
                 case MATRIARCH_PRISM_CORE -> BossSummonTarget.PRISMATIC_MATRIARCH;
+            };
+        }
+        if (stack.getItem() instanceof ModRelicPantheonV8.BossCatalystV8Item v8Catalyst) {
+            return switch (v8Catalyst.getCatalystType()) {
+                case ARCHON_ECLIPSE_SEAL -> BossSummonTarget.ECLIPSE_ARCHON;
+                case HYDRA_ABYSS_CHALICE -> BossSummonTarget.HYDRA_QUEEN;
             };
         }
         return null;

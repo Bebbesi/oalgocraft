@@ -376,6 +376,35 @@ public final class ModSoundsV2 {
     public static final DeferredHolder<SoundEvent, SoundEvent> V7_CAULDRON_BREW =
             registerSound(ModIdsV2.V7_CAULDRON_BREW);
 
+    // -------------------------------------------------------------------------
+    // Wave v1.0.66 Grand Sovereign Apotheosis V8 Bosses, Mounts, Creatures & Dimension OSTs (12)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_ARCHON_ROAR =
+            registerSound(ModIdsV2.V8_ARCHON_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_ARCHON_VORTEX =
+            registerSound(ModIdsV2.V8_ARCHON_VORTEX);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_HYDRA_ROAR =
+            registerSound(ModIdsV2.V8_HYDRA_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_HYDRA_SURGE =
+            registerSound(ModIdsV2.V8_HYDRA_SURGE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_STEED_NEIGH =
+            registerSound(ModIdsV2.V8_STEED_NEIGH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_MANTA_MOUNT_CALL =
+            registerSound(ModIdsV2.V8_MANTA_MOUNT_CALL);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_FOX_CHIRP =
+            registerSound(ModIdsV2.V8_FOX_CHIRP);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_OWL_HOOT =
+            registerSound(ModIdsV2.V8_OWL_HOOT);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_SERPENT_HISS =
+            registerSound(ModIdsV2.V8_SERPENT_HISS);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_JELLY_PULSE =
+            registerSound(ModIdsV2.V8_JELLY_PULSE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_CRYSTAL_CAVERNS =
+            registerSound(ModIdsV2.MUSIC_CRYSTAL_CAVERNS);
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ECLIPSE_PANTHEON =
+            registerSound(ModIdsV2.MUSIC_ECLIPSE_PANTHEON);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

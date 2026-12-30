@@ -234,7 +234,7 @@ class MobsV8AssetsAndMusicTest {
         assertEquals(10, diskOggs.size(), "Expected exact 10 studio OGG files under sounds/mob/v8/");
 
         for (String eventId : V8_SFX_EVENTS) {
-            assertFalse(sharedSounds.has(eventId), "Sound event collides with existing sounds.json: " + eventId);
+            assertTrue(sharedSounds.has(eventId), "V8 SFX event must be folded into shared sounds.json: " + eventId);
 
             JsonObject ev = fragment.getAsJsonObject(eventId);
             assertEquals("subtitles.latexcraft." + eventId, ev.get("subtitle").getAsString());
@@ -279,7 +279,7 @@ class MobsV8AssetsAndMusicTest {
 
         for (MusicDiscSpec spec : ModMusicDiscsV8.ALL_SPECS) {
             String soundId = spec.soundEventId();
-            assertFalse(sharedSounds.has(soundId), "Music event collides with existing sounds.json: " + soundId);
+            assertTrue(sharedSounds.has(soundId), "V8 music event must be folded into shared sounds.json: " + soundId);
             assertTrue(fragment.has(soundId), "Missing music event in _v66_mobs_v8_sounds.json: " + soundId);
 
             JsonObject ev = fragment.getAsJsonObject(soundId);
@@ -496,8 +496,8 @@ class MobsV8AssetsAndMusicTest {
         JsonObject existingEn = parseJsonNoBom(assetsRoot.resolve("lang/en_us.json"));
         JsonObject existingIt = parseJsonNoBom(assetsRoot.resolve("lang/it_it.json"));
         for (String key : expectedKeys) {
-            assertFalse(existingEn.has(key), "Fragment key collides with shared en_us.json: " + key);
-            assertFalse(existingIt.has(key), "Fragment key collides with shared it_it.json: " + key);
+            assertTrue(existingEn.has(key), "Fragment key must be folded into shared en_us.json: " + key);
+            assertTrue(existingIt.has(key), "Fragment key must be folded into shared it_it.json: " + key);
             String enVal = en.get(key).getAsString();
             String itVal = it.get(key).getAsString();
             assertFalse(enVal.isBlank(), "Blank EN value: " + key);

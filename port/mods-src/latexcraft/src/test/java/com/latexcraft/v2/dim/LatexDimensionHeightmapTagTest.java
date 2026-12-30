@@ -181,7 +181,14 @@ class LatexDimensionHeightmapTagTest {
             ModIdsV2.LUMINOUS_JELLY_CAP_MUSHROOM,
             // Wave v1.0.65 non-solid amethyst crystal leaves & hanging climbable banyan roots
             ModIdsV2.AMETHYST_CRYSTAL_LEAVES,
-            ModIdsV2.GLOWING_BANYAN_ROOTS
+            ModIdsV2.GLOWING_BANYAN_ROOTS,
+            // Wave v1.0.66 non-solid royal carpet rug & 5 waterlogged sculpted flora/crystal clusters
+            ModIdsV2.VELVET_ROYAL_RUG_CARPET,
+            ModIdsV2.GLOWING_SPORE_BLOSSOM_HANGING,
+            ModIdsV2.ABYSSAL_SEA_FAN_TALL,
+            ModIdsV2.CRYSTAL_REED_STALK,
+            ModIdsV2.OBSIDIAN_CRYSTAL_CLUSTER_TALL,
+            ModIdsV2.CRIMSON_VELVET_CAP_FUNGUS
     );
 
     private static final List<String> CANOPY_AND_SPIRE_PLACED_FEATURES = List.of(

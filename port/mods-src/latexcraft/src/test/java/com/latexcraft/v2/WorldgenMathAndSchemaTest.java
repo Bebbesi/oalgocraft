@@ -169,7 +169,16 @@ class WorldgenMathAndSchemaTest {
             "v65_cavern_bioluminescent_bridge",
             "v65_cavern_liquid_goo_waterfall",
             "v65_cavern_giant_crystal_cluster_arch",
-            "v65_abyssal_hydrothermal_chimney_reef"
+            "v65_abyssal_hydrothermal_chimney_reef",
+            // Wave v1.0.66 Grand Sovereign Apotheosis: 8 native inline flora, geode & megalith features
+            "v66_giant_amethyst_lantern_tree",
+            "v66_velvet_willow_archway_grove",
+            "v66_obsidian_basalt_ring_caldera",
+            "v66_cavern_glowing_spore_canopy",
+            "v66_cavern_amethyst_geode_chasm",
+            "v66_abyssal_sea_fan_garden",
+            "v66_marsh_crystal_reed_banks",
+            "v66_highland_eclipse_standing_stones"
     );
 
     private static Path assetsRoot;

@@ -96,7 +96,7 @@ final class RideableMountsV8Test {
         for (String id : ModMountsV8.REGISTERED_ITEM_IDS) {
             assertTrue(ModIds.isValidPath(id), "Invalid mount item ID: " + id);
             assertFalse(v1Ids.contains(id), "Collision with v1 ID: " + id);
-            assertFalse(v2Items.contains(id), "Collision with pre-v66 v2 item ID: " + id);
+            assertTrue(v2Items.contains(id), "Mount item ID must be wired into ModIdsV2: " + id);
         }
 
         // Standalone DeferredRegister wiring works identically to ModMobsV7Canopy/Depth
@@ -381,8 +381,8 @@ final class RideableMountsV8Test {
         JsonObject existingEn = parseJsonNoBom(assetsRoot.resolve("lang/en_us.json"));
         JsonObject existingIt = parseJsonNoBom(assetsRoot.resolve("lang/it_it.json"));
         for (String key : en.keySet()) {
-            assertFalse(existingEn.has(key), "Unexpected key collision in en_us.json: " + key);
-            assertFalse(existingIt.has(key), "Unexpected key collision in it_it.json: " + key);
+            assertTrue(existingEn.has(key), "Mount lang key must be folded into en_us.json: " + key);
+            assertTrue(existingIt.has(key), "Mount lang key must be folded into it_it.json: " + key);
             String enVal = en.get(key).getAsString();
             String itVal = it.get(key).getAsString();
             assertFalse(enVal.isBlank(), "Blank EN value: " + key);
