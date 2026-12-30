@@ -47,12 +47,13 @@ public final class ModAquaticFloraV3 {
             LUMINOUS_AMBER_STALAGMITE_ID
     );
 
-    private static final VoxelShape CORAL_FAN_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 12.0, 14.0);
-    private static final VoxelShape ANEMONE_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 9.5, 13.0);
-    private static final VoxelShape KELP_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
-    private static final VoxelShape SHELL_CLUSTER_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 4.5, 15.0);
-    private static final VoxelShape VENT_CAP_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 11.0, 14.5);
-    private static final VoxelShape AMBER_STALAGMITE_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 15.0, 13.0);
+    private static final VoxelShape CORAL_FAN_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 13.5, 15.0);
+    private static final VoxelShape ANEMONE_SHAPE = Block.box(3.5, 0.0, 3.5, 12.5, 10.2, 12.5);
+    private static final VoxelShape WEEPING_CRYSTAL_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 16.0, 15.0);
+    private static final VoxelShape KELP_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 16.0, 14.5);
+    private static final VoxelShape SHELL_CLUSTER_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 4.5, 14.5);
+    private static final VoxelShape VENT_CAP_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 11.2, 14.5);
+    private static final VoxelShape AMBER_STALAGMITE_SHAPE = Block.box(2.5, 0.0, 2.5, 13.5, 15.2, 13.5);
 
     private static final AtomicBoolean REGISTERED = new AtomicBoolean(false);
 
@@ -113,7 +114,7 @@ public final class ModAquaticFloraV3 {
 
         WEEPING_CRYSTAL_CURTAIN = blocks.registerBlock(
                 WEEPING_CRYSTAL_CURTAIN_ID,
-                WeepingCrystalCurtainBlock::new,
+                props -> new StackedWeepingCurtainBlock(WEEPING_CRYSTAL_SHAPE, 0xC896FF, props),
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_PURPLE)
                         .noCollision()
@@ -138,7 +139,7 @@ public final class ModAquaticFloraV3 {
 
         ABYSSAL_KELP_FROND = blocks.registerBlock(
                 ABYSSAL_KELP_FROND_ID,
-                props -> new AquaticFloraBlock(KELP_SHAPE, true, 0x5CE6F5, props),
+                props -> new StackedAquaticFloraBlock(KELP_SHAPE, 0x5CE6F5, props),
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_BLACK)
                         .noCollision()

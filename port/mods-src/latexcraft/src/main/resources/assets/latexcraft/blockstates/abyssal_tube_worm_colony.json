@@ -15,6 +15,36 @@
       {
         "model": "latexcraft:block/abyssal_tube_worm_colony",
         "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony_b"
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony_b",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony_c"
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony_c",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony_c",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/abyssal_tube_worm_colony_c",
+        "y": 270
       }
     ]
   }

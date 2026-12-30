@@ -1,0 +1,135 @@
+package com.latexcraft.v2.nature;
+
+import com.latexcraft.v2.flora.LatexFloraSoils;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.tags.BlockTags;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.item.context.BlockPlaceContext;
+import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.LevelReader;
+import net.minecraft.world.level.ScheduledTickAccess;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockBehaviour;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.block.state.StateDefinition;
+import net.minecraft.world.level.block.state.properties.EnumProperty;
+import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
+import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Vertically stackable marsh reed block ({@code latexcraft:goo_reed}) with
+ * {@code part=single|bottom|middle|top} (default {@code single}), proper support checks, and
+ * non-occluding shapes so stacked reeds connect cleanly without floating in midair or casting
+ * solid-cube shadows.
+ */
+public class GooReedBlock extends Block {
+    public static final EnumProperty<VerticalPart> PART = EnumProperty.create("part", VerticalPart.class);
+
+    private static final VoxelShape SHAPE = Block.box(3.5, 0.0, 3.5, 12.5, 16.0, 12.5);
+
+    public GooReedBlock(BlockBehaviour.Properties properties) {
+        super(properties);
+        this.registerDefaultState(this.stateDefinition.any().setValue(PART, VerticalPart.SINGLE));
+    }
+
+    @Override
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> builder) {
+        builder.add(PART);
+    }
+
+    @Override
+    protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
+        return SHAPE;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
+    protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        if (level.isOutsideBuildHeight(belowPos)) {
+            return false;
+        }
+        BlockState below = level.getBlockState(belowPos);
+        if (below.is(this)) {
+            return true;
+        }
+        return LatexFloraSoils.isValidPropSupport(below, level, belowPos)
+                || below.is(BlockTags.SAND);
+    }
+
+    @Override
+    public @Nullable BlockState getStateForPlacement(BlockPlaceContext context) {
+        Level level = context.getLevel();
+        BlockPos pos = context.getClickedPos();
+        BlockState candidate = this.defaultBlockState().setValue(PART, computePart(level, pos));
+        return candidate.canSurvive(level, pos) ? candidate : null;
+    }
+
+    @Override
+    protected BlockState updateShape(
+            BlockState state,
+            LevelReader level,
+            ScheduledTickAccess scheduledTickAccess,
+            BlockPos pos,
+            Direction direction,
+            BlockPos neighborPos,
+            BlockState neighborState,
+            RandomSource random
+    ) {
+        if (direction == Direction.DOWN && !state.canSurvive(level, pos)) {
+            return Blocks.AIR.defaultBlockState();
+        }
+        if (direction == Direction.UP || direction == Direction.DOWN) {
+            VerticalPart nextPart = computePart(level, pos, direction, neighborState);
+            if (state.getValue(PART) != nextPart) {
+                return state.setValue(PART, nextPart);
+            }
+        }
+        return super.updateShape(state, level, scheduledTickAccess, pos, direction, neighborPos, neighborState, random);
+    }
+
+    private VerticalPart computePart(LevelReader level, BlockPos pos) {
+        BlockPos belowPos = pos.below();
+        BlockPos abovePos = pos.above();
+        boolean hasBelow = !level.isOutsideBuildHeight(belowPos) && level.getBlockState(belowPos).is(this);
+        boolean hasAbove = !level.isOutsideBuildHeight(abovePos) && level.getBlockState(abovePos).is(this);
+        return VerticalPart.fromNeighbors(hasBelow, hasAbove);
+    }
+
+    private VerticalPart computePart(
+            LevelReader level,
+            BlockPos pos,
+            Direction updatedDir,
+            BlockState updatedNeighborState
+    ) {
+        boolean hasBelow;
+        if (updatedDir == Direction.DOWN) {
+            hasBelow = updatedNeighborState.is(this);
+        } else {
+            BlockPos belowPos = pos.below();
+            hasBelow = !level.isOutsideBuildHeight(belowPos) && level.getBlockState(belowPos).is(this);
+        }
+        boolean hasAbove;
+        if (updatedDir == Direction.UP) {
+            hasAbove = updatedNeighborState.is(this);
+        } else {
+            BlockPos abovePos = pos.above();
+            hasAbove = !level.isOutsideBuildHeight(abovePos) && level.getBlockState(abovePos).is(this);
+        }
+        return VerticalPart.fromNeighbors(hasBelow, hasAbove);
+    }
+}

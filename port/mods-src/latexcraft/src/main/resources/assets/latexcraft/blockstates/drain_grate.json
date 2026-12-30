@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "waterlogged=false": {
+      "model": "latexcraft:block/drain_grate"
+    },
+    "waterlogged=true": {
       "model": "latexcraft:block/drain_grate"
     }
   }

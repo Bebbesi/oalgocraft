@@ -1,0 +1,100 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "kelp": "latexcraft:block/abyssal_kelp_frond",
+    "tip": "latexcraft:block/abyssal_kelp_frond_tip",
+    "holdfast": "latexcraft:block/crystal_reed_stalk",
+    "particle": "latexcraft:block/abyssal_kelp_frond"
+  },
+  "elements": [
+    {
+      "name": "top_frond_p1",
+      "from": [
+        1.0,
+        0.0,
+        8.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        8.0
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tip"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tip"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": 45,
+        "rescale": true
+      }
+    },
+    {
+      "name": "top_frond_p2",
+      "from": [
+        1.0,
+        0.0,
+        8.0
+      ],
+      "to": [
+        15.0,
+        16.0,
+        8.0
+      ],
+      "shade": false,
+      "faces": {
+        "north": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tip"
+        },
+        "south": {
+          "uv": [
+            0,
+            0,
+            16,
+            16
+          ],
+          "texture": "#tip"
+        }
+      },
+      "rotation": {
+        "origin": [
+          8,
+          8,
+          8
+        ],
+        "axis": "y",
+        "angle": -45,
+        "rescale": true
+      }
+    }
+  ]
+}

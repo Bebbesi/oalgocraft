@@ -112,7 +112,7 @@ public final class ModGrandDecorV9 {
     );
 
     public static final List<BoxBounds> FLOOR_GRATE_BOXES = List.of(
-            new BoxBounds(0.0, 0.0, 0.0, 16.0, 3.0, 16.0)
+            new BoxBounds(0.0, 0.0, 0.0, 16.0, 16.0, 16.0)
     );
 
     public static final List<BoxBounds> HOLOGRAM_GLOBE_BOXES = List.of(
@@ -181,6 +181,11 @@ public final class ModGrandDecorV9 {
                     protected VoxelShape getOcclusionShape(BlockState state) {
                         return Shapes.empty();
                     }
+
+                    @Override
+                    protected boolean useShapeForLightOcclusion(BlockState state) {
+                        return false;
+                    }
                 },
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_BLACK)
@@ -196,6 +201,11 @@ public final class ModGrandDecorV9 {
                     @Override
                     protected VoxelShape getOcclusionShape(BlockState state) {
                         return Shapes.empty();
+                    }
+
+                    @Override
+                    protected boolean useShapeForLightOcclusion(BlockState state) {
+                        return false;
                     }
                 },
                 () -> BlockBehaviour.Properties.of()

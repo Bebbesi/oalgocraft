@@ -5,7 +5,14 @@
         "model": "latexcraft:block/rubber_bush"
       },
       {
+        "model": "latexcraft:block/rubber_bush_alt"
+      },
+      {
         "model": "latexcraft:block/rubber_bush",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/rubber_bush_alt",
         "y": 90
       },
       {
@@ -13,7 +20,15 @@
         "y": 180
       },
       {
+        "model": "latexcraft:block/rubber_bush_alt",
+        "y": 180
+      },
+      {
         "model": "latexcraft:block/rubber_bush",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/rubber_bush_alt",
         "y": 270
       }
     ]

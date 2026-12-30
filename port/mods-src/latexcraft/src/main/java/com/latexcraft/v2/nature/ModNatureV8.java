@@ -105,10 +105,12 @@ public final class ModNatureV8 {
             CRIMSON_VELVET_CAP_FUNGUS_ID, 9
     );
 
+    private static final VoxelShape SPORE_BLOSSOM_SHAPE = Block.box(2.5, 0.0, 2.5, 13.5, 16.0, 13.5);
     private static final VoxelShape SEA_FAN_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 15.8, 14.0);
+    private static final VoxelShape SEA_FAN_CONNECTED_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
     private static final VoxelShape CRYSTAL_REED_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 16.0, 13.0);
     private static final VoxelShape CRYSTAL_CLUSTER_TALL_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 15.8, 14.0);
-    private static final VoxelShape VELVET_FUNGUS_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.6, 14.0);
+    private static final VoxelShape VELVET_FUNGUS_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 13.6, 14.5);
 
     private static volatile RegisteredNatureV8 registered;
 
@@ -157,7 +159,7 @@ public final class ModNatureV8 {
 
         DeferredBlock<WeepingCrystalCurtainBlock> glowingSporeBlossomHanging = blocks.registerBlock(
                 GLOWING_SPORE_BLOSSOM_HANGING_ID,
-                WeepingCrystalCurtainBlock::new,
+                props -> new WeepingCrystalCurtainBlock(SPORE_BLOSSOM_SHAPE, 0xFF98DC, props),
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_PINK)
                         .noCollision()
@@ -169,7 +171,7 @@ public final class ModNatureV8 {
         );
         DeferredBlock<AquaticFloraBlock> abyssalSeaFanTall = blocks.registerBlock(
                 ABYSSAL_SEA_FAN_TALL_ID,
-                props -> new AquaticFloraBlock(SEA_FAN_SHAPE, true, 0x6AF0FF, props),
+                props -> new StackedAquaticFloraBlock(SEA_FAN_SHAPE, SEA_FAN_CONNECTED_SHAPE, 0x6AF0FF, props),
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_CYAN)
                         .noCollision()
@@ -181,7 +183,7 @@ public final class ModNatureV8 {
         );
         DeferredBlock<AquaticFloraBlock> crystalReedStalk = blocks.registerBlock(
                 CRYSTAL_REED_STALK_ID,
-                props -> new AquaticFloraBlock(CRYSTAL_REED_SHAPE, true, 0x98E8FF, props),
+                props -> new StackedAquaticFloraBlock(CRYSTAL_REED_SHAPE, 0x98E8FF, props),
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_CYAN)
                         .noCollision()

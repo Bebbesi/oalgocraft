@@ -15,6 +15,36 @@
       {
         "model": "latexcraft:block/obsidian_crystal_cluster_tall",
         "y": 270
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall_b"
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall_b",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall_c"
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall_c",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall_c",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/obsidian_crystal_cluster_tall_c",
+        "y": 270
       }
     ]
   }

@@ -34,7 +34,7 @@ public class BioluminescentLilyPadBlock extends Block implements SimpleWaterlogg
 
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
-    private static final VoxelShape SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 2.5, 14.5);
+    private static final VoxelShape SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 3.8, 14.5);
     private static final DustParticleOptions CYAN_LOTUS_SPARK = new DustParticleOptions(0x52F0FF, 0.58F);
 
     public BioluminescentLilyPadBlock(BlockBehaviour.Properties properties) {
@@ -65,6 +65,9 @@ public class BioluminescentLilyPadBlock extends Block implements SimpleWaterlogg
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
+        if (level.isOutsideBuildHeight(belowPos)) {
+            return false;
+        }
         BlockState below = level.getBlockState(belowPos);
         if (!below.getFluidState().isEmpty()) {
             return true;

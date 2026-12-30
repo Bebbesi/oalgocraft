@@ -76,6 +76,9 @@ public class BioluminescentShelfFungusBlock extends Block {
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         Direction facing = state.getValue(FACING);
         BlockPos supportPos = pos.relative(facing.getOpposite());
+        if (level.isOutsideBuildHeight(supportPos)) {
+            return false;
+        }
         BlockState support = level.getBlockState(supportPos);
         return support.is(BlockTags.LOGS) || support.isFaceSturdy(level, supportPos, facing);
     }

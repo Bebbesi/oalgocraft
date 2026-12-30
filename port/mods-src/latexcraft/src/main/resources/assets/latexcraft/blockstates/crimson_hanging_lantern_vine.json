@@ -1,6 +1,6 @@
 {
   "variants": {
-    "": [
+    "waterlogged=false": [
       {
         "model": "latexcraft:block/crimson_hanging_lantern_vine"
       },
@@ -14,6 +14,53 @@
       },
       {
         "model": "latexcraft:block/crimson_hanging_lantern_vine",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine_b"
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine_b",
+        "y": 270
+      }
+    ],
+    "waterlogged=true": [
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine"
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine_b"
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crimson_hanging_lantern_vine_b",
         "y": 270
       }
     ]

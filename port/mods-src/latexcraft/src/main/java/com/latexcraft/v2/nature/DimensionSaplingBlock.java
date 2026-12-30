@@ -139,6 +139,9 @@ public class DimensionSaplingBlock extends SaplingBlock {
 
     private void growFallbackTree(ServerLevel level, BlockPos origin, RandomSource random) {
         int trunkHeight = this.tallCathedralFallback ? (9 + random.nextInt(4)) : (5 + random.nextInt(3));
+        if (level.isOutsideBuildHeight(origin.above(trunkHeight + 2))) {
+            return;
+        }
         for (int y = 1; y <= trunkHeight + 2; y++) {
             BlockState existing = level.getBlockState(origin.above(y));
             if (!existing.isAir() && !existing.canBeReplaced()) {

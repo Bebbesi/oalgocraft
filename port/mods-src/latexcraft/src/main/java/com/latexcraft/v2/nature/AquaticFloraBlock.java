@@ -77,6 +77,9 @@ public class AquaticFloraBlock extends Block implements SimpleWaterloggedBlock {
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
+        if (level.isOutsideBuildHeight(belowPos)) {
+            return false;
+        }
         BlockState below = level.getBlockState(belowPos);
         if (this.stackable && below.is(this)) {
             return true;

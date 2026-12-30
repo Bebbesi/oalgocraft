@@ -82,6 +82,9 @@ public class SculptedNaturalPropBlock extends Block implements SimpleWaterlogged
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos belowPos = pos.below();
+        if (level.isOutsideBuildHeight(belowPos)) {
+            return false;
+        }
         return LatexFloraSoils.isValidPropSupport(level.getBlockState(belowPos), level, belowPos);
     }
 

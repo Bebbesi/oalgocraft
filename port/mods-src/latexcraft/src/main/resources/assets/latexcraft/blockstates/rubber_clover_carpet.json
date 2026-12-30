@@ -5,7 +5,14 @@
         "model": "latexcraft:block/rubber_clover_carpet"
       },
       {
+        "model": "latexcraft:block/rubber_clover_carpet_alt"
+      },
+      {
         "model": "latexcraft:block/rubber_clover_carpet",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/rubber_clover_carpet_alt",
         "y": 90
       },
       {
@@ -13,7 +20,15 @@
         "y": 180
       },
       {
+        "model": "latexcraft:block/rubber_clover_carpet_alt",
+        "y": 180
+      },
+      {
         "model": "latexcraft:block/rubber_clover_carpet",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/rubber_clover_carpet_alt",
         "y": 270
       }
     ]

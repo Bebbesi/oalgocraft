@@ -1,7 +1,132 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/goo_reed"
-    }
+    "part=single": [
+      {
+        "model": "latexcraft:block/goo_reed"
+      },
+      {
+        "model": "latexcraft:block/goo_reed",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/goo_reed",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/goo_reed",
+        "y": 270
+      }
+    ],
+    "part=bottom": [
+      {
+        "model": "latexcraft:block/goo_reed_bottom"
+      },
+      {
+        "model": "latexcraft:block/goo_reed_bottom",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/goo_reed_bottom",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/goo_reed_bottom",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/goo_reed_bottom_b"
+      },
+      {
+        "model": "latexcraft:block/goo_reed_bottom_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/goo_reed_bottom_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/goo_reed_bottom_b",
+        "y": 270
+      }
+    ],
+    "part=middle": [
+      {
+        "model": "latexcraft:block/goo_reed_middle_a"
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_b"
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_b",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_c"
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_c",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_c",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/goo_reed_middle_c",
+        "y": 270
+      }
+    ],
+    "part=top": [
+      {
+        "model": "latexcraft:block/goo_reed_top_a"
+      },
+      {
+        "model": "latexcraft:block/goo_reed_top_a",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/goo_reed_top_a",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/goo_reed_top_a",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/goo_reed_top_b"
+      },
+      {
+        "model": "latexcraft:block/goo_reed_top_b",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/goo_reed_top_b",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/goo_reed_top_b",
+        "y": 270
+      }
+    ]
   }
 }

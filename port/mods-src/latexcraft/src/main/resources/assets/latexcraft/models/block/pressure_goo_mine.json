@@ -69,8 +69,7 @@
             7.5,
             7.5
           ],
-          "texture": "#mine",
-          "cullface": "down"
+          "texture": "#mine"
         }
       }
     },
@@ -138,8 +137,7 @@
             7.5,
             7.5
           ],
-          "texture": "#mine",
-          "cullface": "down"
+          "texture": "#mine"
         }
       }
     },
@@ -207,8 +205,7 @@
             7.5,
             7.5
           ],
-          "texture": "#mine",
-          "cullface": "down"
+          "texture": "#mine"
         }
       }
     },
@@ -276,8 +273,7 @@
             15.5,
             7.5
           ],
-          "texture": "#mine",
-          "cullface": "down"
+          "texture": "#mine"
         }
       }
     },
@@ -345,8 +341,7 @@
             15.5,
             7.5
           ],
-          "texture": "#mine",
-          "cullface": "down"
+          "texture": "#mine"
         }
       }
     },
@@ -414,8 +409,7 @@
             15.5,
             7.5
           ],
-          "texture": "#mine",
-          "cullface": "down"
+          "texture": "#mine"
         }
       }
     },
@@ -483,8 +477,7 @@
             15.5,
             7.5
           ],
-          "texture": "#mine",
-          "cullface": "down"
+          "texture": "#mine"
         }
       }
     },

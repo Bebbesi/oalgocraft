@@ -71,8 +71,7 @@
             7.5,
             7.5
           ],
-          "texture": "#frame",
-          "cullface": "down"
+          "texture": "#frame"
         }
       }
     },

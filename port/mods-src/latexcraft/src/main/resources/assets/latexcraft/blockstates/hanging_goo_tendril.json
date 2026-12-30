@@ -1,10 +1,48 @@
 {
   "variants": {
-    "tip=false": {
-      "model": "latexcraft:block/hanging_goo_tendril"
-    },
-    "tip=true": {
-      "model": "latexcraft:block/hanging_goo_tendril_tip"
-    }
+    "tip=false": [
+      {
+        "model": "latexcraft:block/hanging_goo_tendril",
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/hanging_goo_tendril",
+        "y": 90,
+        "weight": 3
+      },
+      {
+        "model": "latexcraft:block/hanging_goo_tendril_b",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/hanging_goo_tendril_b",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/hanging_goo_tendril_c",
+        "weight": 1
+      }
+    ],
+    "tip=true": [
+      {
+        "model": "latexcraft:block/hanging_goo_tendril_tip",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/hanging_goo_tendril_tip",
+        "y": 90,
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/hanging_goo_tendril_tip_b",
+        "weight": 2
+      },
+      {
+        "model": "latexcraft:block/hanging_goo_tendril_tip_b",
+        "y": 90,
+        "weight": 2
+      }
+    ]
   }
 }

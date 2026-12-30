@@ -67,11 +67,17 @@ public class DrippingLatexStalactiteBlock extends Block implements SimpleWaterlo
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         if (state.getValue(HANGING)) {
             BlockPos abovePos = pos.above();
+            if (level.isOutsideBuildHeight(abovePos)) {
+                return false;
+            }
             BlockState aboveState = level.getBlockState(abovePos);
             return (aboveState.is(this) && aboveState.getValue(HANGING))
                     || aboveState.isFaceSturdy(level, abovePos, Direction.DOWN);
         }
         BlockPos belowPos = pos.below();
+        if (level.isOutsideBuildHeight(belowPos)) {
+            return false;
+        }
         BlockState belowState = level.getBlockState(belowPos);
         return (belowState.is(this) && !belowState.getValue(HANGING))
                 || LatexFloraSoils.isValidPropSupport(belowState, level, belowPos);

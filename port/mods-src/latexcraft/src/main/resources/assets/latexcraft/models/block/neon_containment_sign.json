@@ -297,8 +297,7 @@
             15.5,
             15.5
           ],
-          "texture": "#frame",
-          "cullface": "down"
+          "texture": "#frame"
         }
       }
     },

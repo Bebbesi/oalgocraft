@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/latex_bulb_plant"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/latex_bulb_plant"
+      },
+      {
+        "model": "latexcraft:block/latex_bulb_plant",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/latex_bulb_plant",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/latex_bulb_plant",
+        "y": 270
+      }
+    ]
   }
 }

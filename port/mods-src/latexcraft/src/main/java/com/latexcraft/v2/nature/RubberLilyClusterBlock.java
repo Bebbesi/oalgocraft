@@ -17,7 +17,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * liquid latex/goo/water pools as well as damp Latex Basin shorelines and dimension soils.
  */
 public class RubberLilyClusterBlock extends VegetationBlock {
-    private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 2.0, 15.0);
+    private static final VoxelShape SHAPE = Block.box(0.5, 0.0, 0.5, 15.5, 4.0, 15.5);
 
     public RubberLilyClusterBlock(BlockBehaviour.Properties properties) {
         super(properties);

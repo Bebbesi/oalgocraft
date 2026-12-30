@@ -353,6 +353,11 @@ public final class ModArchFamilyV7 {
             protected VoxelShape getOcclusionShape(BlockState state) {
                 return Shapes.empty();
             }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
+            }
         };
     }
 
@@ -361,6 +366,11 @@ public final class ModArchFamilyV7 {
             @Override
             protected VoxelShape getOcclusionShape(BlockState state) {
                 return Shapes.empty();
+            }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
             }
         };
     }

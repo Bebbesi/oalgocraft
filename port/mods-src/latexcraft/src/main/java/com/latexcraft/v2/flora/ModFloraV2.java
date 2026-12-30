@@ -68,8 +68,8 @@ public final class ModFloraV2 {
             RUBBER_BOULDER_ID
     );
 
-    private static final VoxelShape CRYSTAL_SPIRE_SHAPE = Block.box(2.5, 0.0, 2.5, 13.5, 15.0, 13.5);
-    private static final VoxelShape RUBBER_BOULDER_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 10.5, 15.0);
+    private static final VoxelShape CRYSTAL_SPIRE_SHAPE = Block.box(3.0, 0.0, 3.0, 13.0, 15.6, 13.0);
+    private static final VoxelShape RUBBER_BOULDER_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 10.8, 15.0);
 
     // -------------------------------------------------------------------------
     // Blocks (14)

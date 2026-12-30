@@ -1,8 +1,10 @@
 package com.latexcraft.v2.nature;
 
+import com.latexcraft.v2.flora.LatexFloraSoils;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.DustParticleOptions;
+import net.minecraft.tags.BlockTags;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.BlockGetter;
@@ -25,17 +27,32 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Waterloggable ceiling-hanging luminescent crystal curtain ({@code weeping_crystal_curtain})
- * draping cleanly from canyon overhangs and flooded subterranean vaults with zero air pockets.
+ * Waterloggable ceiling-hanging luminescent crystal curtain ({@code weeping_crystal_curtain},
+ * {@code crimson_hanging_lantern_vine}, {@code glowing_spore_blossom_hanging},
+ * {@code weeping_rose_willow_vines}) draping cleanly from canyon overhangs, tree canopies, logs,
+ * mushroom caps, and flooded subterranean vaults with zero air pockets.
  */
 public class WeepingCrystalCurtainBlock extends Block implements SimpleWaterloggedBlock {
     public static final BooleanProperty WATERLOGGED = BlockStateProperties.WATERLOGGED;
 
-    private static final VoxelShape SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
-    private static final DustParticleOptions CRYSTAL_MOTE = new DustParticleOptions(0xC896FF, 0.56F);
+    private static final VoxelShape DEFAULT_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 16.0, 14.0);
+    private static final int DEFAULT_PARTICLE_RGB = 0xC896FF;
+
+    private final VoxelShape shape;
+    private final @Nullable DustParticleOptions moteParticle;
 
     public WeepingCrystalCurtainBlock(BlockBehaviour.Properties properties) {
+        this(DEFAULT_SHAPE, DEFAULT_PARTICLE_RGB, properties);
+    }
+
+    public WeepingCrystalCurtainBlock(
+            VoxelShape shape,
+            int particleRgb,
+            BlockBehaviour.Properties properties
+    ) {
         super(properties);
+        this.shape = shape;
+        this.moteParticle = particleRgb > 0 ? new DustParticleOptions(particleRgb, 0.56F) : null;
         this.registerDefaultState(this.stateDefinition.any().setValue(WATERLOGGED, false));
     }
 
@@ -46,7 +63,7 @@ public class WeepingCrystalCurtainBlock extends Block implements SimpleWaterlogg
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return SHAPE;
+        return this.shape;
     }
 
     @Override
@@ -62,8 +79,14 @@ public class WeepingCrystalCurtainBlock extends Block implements SimpleWaterlogg
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos abovePos = pos.above();
+        if (level.isOutsideBuildHeight(abovePos)) {
+            return false;
+        }
         BlockState above = level.getBlockState(abovePos);
-        return above.is(this) || above.isFaceSturdy(level, abovePos, Direction.DOWN);
+        return above.getBlock() instanceof WeepingCrystalCurtainBlock
+                || above.is(BlockTags.LEAVES)
+                || above.is(BlockTags.LOGS)
+                || LatexFloraSoils.canSupportHangingTendril(above, level, abovePos);
     }
 
     @Override
@@ -102,11 +125,11 @@ public class WeepingCrystalCurtainBlock extends Block implements SimpleWaterlogg
 
     @Override
     public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
-        if (random.nextInt(14) == 0) {
+        if (this.moteParticle != null && random.nextInt(14) == 0) {
             double x = pos.getX() + 0.25 + random.nextDouble() * 0.50;
             double y = pos.getY() + 0.15 + random.nextDouble() * 0.70;
             double z = pos.getZ() + 0.25 + random.nextDouble() * 0.50;
-            level.addParticle(CRYSTAL_MOTE, x, y, z, 0.0, -0.025, 0.0);
+            level.addParticle(this.moteParticle, x, y, z, 0.0, -0.025, 0.0);
         }
     }
 }

@@ -1,6 +1,9 @@
 {
   "variants": {
-    "": {
+    "waterlogged=false": {
+      "model": "latexcraft:block/industrial_catwalk"
+    },
+    "waterlogged=true": {
       "model": "latexcraft:block/industrial_catwalk"
     }
   }

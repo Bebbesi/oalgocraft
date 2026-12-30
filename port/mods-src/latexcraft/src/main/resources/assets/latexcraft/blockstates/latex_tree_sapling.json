@@ -1,7 +1,21 @@
 {
   "variants": {
-    "": {
-      "model": "latexcraft:block/latex_tree_sapling"
-    }
+    "": [
+      {
+        "model": "latexcraft:block/latex_tree_sapling"
+      },
+      {
+        "model": "latexcraft:block/latex_tree_sapling",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/latex_tree_sapling",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/latex_tree_sapling",
+        "y": 270
+      }
+    ]
   }
 }

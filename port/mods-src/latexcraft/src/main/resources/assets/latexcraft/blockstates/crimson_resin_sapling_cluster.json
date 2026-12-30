@@ -5,7 +5,14 @@
         "model": "latexcraft:block/crimson_resin_sapling_cluster"
       },
       {
+        "model": "latexcraft:block/crimson_resin_sapling_cluster_alt"
+      },
+      {
         "model": "latexcraft:block/crimson_resin_sapling_cluster",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_sapling_cluster_alt",
         "y": 90
       },
       {
@@ -13,7 +20,15 @@
         "y": 180
       },
       {
+        "model": "latexcraft:block/crimson_resin_sapling_cluster_alt",
+        "y": 180
+      },
+      {
         "model": "latexcraft:block/crimson_resin_sapling_cluster",
+        "y": 270
+      },
+      {
+        "model": "latexcraft:block/crimson_resin_sapling_cluster_alt",
         "y": 270
       }
     ]

@@ -288,12 +288,12 @@ public sealed class MainForm : Form
             {
                 try
                 {
-                    AppendLog("[Watchdog Drake] Flag --autostart-server rilevato: avvio automatico OalgoCraft Server…");
+                    AppendLog("[Watchdog PC] Flag --autostart-server rilevato: avvio automatico OalgoCraft Server…");
                     await StartServerAsync();
                 }
                 catch (Exception ex)
                 {
-                    AppendLog($"[Watchdog Drake] Errore avvio automatico: {ex.Message}");
+                    AppendLog($"[Watchdog PC] Errore avvio automatico: {ex.Message}");
                 }
             }
         };
@@ -651,7 +651,7 @@ public sealed class MainForm : Form
         _wdDetail.MaximumSize = new Size(900, 0);
         watchdogBody.Controls.Add(_wdDetail);
 
-        var (drakeCard, drakeBody) = AddCard(stack, "WATCHDOG DRAKE", "Stato live del sistema Windows (Drake), uptime sistema, ultimo controllo e prossimo riavvio programmato. Configurazione in Server → WATCHDOG GENERALE.", 184);
+        var (drakeCard, drakeBody) = AddCard(stack, "WATCHDOG PC", "Stato live del sistema Windows (host), uptime sistema, ultimo controllo e prossimo riavvio programmato. Configurazione in Server → WATCHDOG GENERALE.", 184);
         drakeCard.AccentBarColor = Accent;
         var drakeMetrics = new TableLayoutPanel { Width = 930, Height = 74, ColumnCount = 4, RowCount = 1, BackColor = Surface, Margin = new Padding(0, 0, 0, 8) };
         for (var i = 0; i < 4; i++) drakeMetrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25));
@@ -662,7 +662,7 @@ public sealed class MainForm : Form
         _wdDrakeCountdown = AddMetricTile(drakeMetrics, 3, 0, "NEXT RESTART", _settings.WatchdogDrakeEnabled && _settings.WatchdogDrakeRestartMinutes > 0 ? $"{_settings.WatchdogDrakeRestartMinutes}m armed" : "Disabled").ValueLabel;
         drakeBody.Controls.Add(drakeMetrics);
 
-        _wdDrakeDetail = MakeLabel("Watchdog Drake standing by.", 8.75f, FontStyle.Regular, MutedText);
+        _wdDrakeDetail = MakeLabel("Watchdog PC standing by.", 8.75f, FontStyle.Regular, MutedText);
         _wdDrakeDetail.AutoSize = true;
         _wdDrakeDetail.MaximumSize = new Size(900, 0);
         drakeBody.Controls.Add(_wdDrakeDetail);
@@ -774,18 +774,18 @@ public sealed class MainForm : Form
         }
         catch (Exception ex)
         {
-            AppendLog($"[Watchdog Drake] Impossibile aggiornare autostart Windows: {ex.Message}");
+            AppendLog($"[Watchdog PC] Impossibile aggiornare autostart Windows: {ex.Message}");
         }
 
         UpdateDrakeAutostartStatusLabel();
 
         var msg = _settings.WatchdogDrakeEnabled
             ? (_settings.WatchdogDrakeRestartMinutes > 0
-                ? $"Watchdog Drake salvato: riavvio sistema programmato ogni {_settings.WatchdogDrakeRestartMinutes} min."
-                : "Watchdog Drake attivo: timer riavvio sistema disabilitato (0 min).")
-            : "Watchdog Drake disabilitato.";
+                ? $"Watchdog PC salvato: riavvio sistema programmato ogni {_settings.WatchdogDrakeRestartMinutes} min."
+                : "Watchdog PC attivo: timer riavvio sistema disabilitato (0 min).")
+            : "Watchdog PC disabilitato.";
         if (_wdDrakeDetail is not null) { _wdDrakeDetail.Text = msg; _wdDrakeDetail.ForeColor = Good; }
-        AppendLog($"[Watchdog Drake] {msg}");
+        AppendLog($"[Watchdog PC] {msg}");
     }
 
     private void UpdateDrakeAutostartStatusLabel()
@@ -848,7 +848,7 @@ public sealed class MainForm : Form
                 else
                 {
                     try { await RconClient.ExecuteAsync(serverDir, cmd); }
-                    catch (Exception ex) { AppendLog($"[Watchdog Drake] RCON '{cmd}' fallito: {ex.Message}"); }
+                    catch (Exception ex) { AppendLog($"[Watchdog PC] RCON '{cmd}' fallito: {ex.Message}"); }
                 }
             },
             exePath: exePath,
@@ -890,7 +890,7 @@ public sealed class MainForm : Form
         var stack = BeginPage("Server", "Watchdog Generale, editor server.properties, installazione/aggiornamento OalgoCraft, EULA e console server live.");
 
         // 1. WATCHDOG GENERALE at the very TOP of the SERVER tab
-        var (wdGenCard, wdGenBody) = AddCard(stack, "WATCHDOG GENERALE", "Gestione completa di Watchdog OalgoCraft (server Minecraft) e Watchdog Drake (riavvio programmato sistema Windows con salvataggio, autostart e messaggi countdown personalizzabili).", 742);
+        var (wdGenCard, wdGenBody) = AddCard(stack, "WATCHDOG GENERALE", "Gestione completa di Watchdog OalgoCraft (server Minecraft) e Watchdog PC (riavvio programmato sistema Windows con salvataggio, autostart e messaggi countdown personalizzabili).", 742);
         wdGenCard.AccentBarColor = Good;
 
         // 1a. WATCHDOG OALGOCRAFT group
@@ -1013,14 +1013,14 @@ public sealed class MainForm : Form
             Margin = Padding.Empty
         };
         var wdDrakeFlow = new BufferedFlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.TopDown, WrapContents = false, BackColor = SurfaceRaised };
-        var wdDrakeHdr = MakeLabel("WATCHDOG DRAKE", 9.5f, FontStyle.Bold, Accent);
+        var wdDrakeHdr = MakeLabel("WATCHDOG PC", 9.5f, FontStyle.Bold, Accent);
         wdDrakeHdr.Margin = new Padding(0, 0, 0, 4);
         wdDrakeFlow.Controls.Add(wdDrakeHdr);
 
         var wdDrakeRow1 = new BufferedFlowLayoutPanel { Width = 900, Height = 32, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = SurfaceRaised, Margin = Padding.Empty };
         _wdDrakeEnabledCheck = new CheckBox
         {
-            Text = "Abilita Watchdog Drake (riavvio Windows)",
+            Text = "Abilita Watchdog PC (riavvio Windows)",
             Checked = _settings.WatchdogDrakeEnabled,
             AutoSize = true,
             ForeColor = PrimaryText,
@@ -1054,7 +1054,7 @@ public sealed class MainForm : Form
         wdDrakeFlow.Controls.Add(wdDrakeRow1);
 
         var wdDrakeRow2 = new BufferedFlowLayoutPanel { Width = 900, Height = 40, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = SurfaceRaised, Margin = new Padding(0, 4, 0, 4) };
-        var wdDrakeIntervalLbl = MakeLabel("Riavvio Drake (minuti, 0 = off):", 9.5f, FontStyle.Regular, PrimaryText);
+        var wdDrakeIntervalLbl = MakeLabel("Riavvio PC (minuti, 0 = off):", 9.5f, FontStyle.Regular, PrimaryText);
         wdDrakeIntervalLbl.Margin = new Padding(0, 9, 8, 0);
         _wdDrakeRestartMinutesBox = new NumericUpDown
         {
@@ -1068,8 +1068,8 @@ public sealed class MainForm : Form
             Font = OalgoFonts.Get("Segoe UI", 9.5f),
             Margin = new Padding(0, 6, 10, 0)
         };
-        _pageToolTip.SetToolTip(_wdDrakeRestartMinutesBox, "Intervallo di riavvio programmato del PC Drake in minuti (0 = disabilitato). Salva il mondo (save-all -> stop), registra l'autostart e riavvia Windows.");
-        var saveDrakeBtn = MakeButton("Salva Watchdog Drake", Accent);
+        _pageToolTip.SetToolTip(_wdDrakeRestartMinutesBox, "Intervallo di riavvio programmato del PC host in minuti (0 = disabilitato). Salva il mondo (save-all -> stop), registra l'autostart e riavvia Windows.");
+        var saveDrakeBtn = MakeButton("Salva Watchdog PC", Accent);
         saveDrakeBtn.Margin = new Padding(0, 1, 8, 0);
         saveDrakeBtn.Click += (_, _) => SaveDrakeWatchdogSettings();
         var resetDrakeMsgsBtn = MakeButton("Ripristina default", Surface);
@@ -1083,7 +1083,7 @@ public sealed class MainForm : Form
             if (_wdDrakeMsg10Box is not null) _wdDrakeMsg10Box.Text = _settings.WatchdogDrakeMsg10s ?? "";
             if (_wdDrakeMsg0Box is not null) _wdDrakeMsg0Box.Text = _settings.WatchdogDrakeMsg0s ?? "";
             SettingsStore.Save(_settings);
-            AppendLog("[Watchdog Drake] Messaggi countdown ripristinati ai valori predefiniti.");
+            AppendLog("[Watchdog PC] Messaggi countdown ripristinati ai valori predefiniti.");
         };
         _wdDrakeCancelRebootBtn = MakeButton("Annulla riavvio", Danger);
         _wdDrakeCancelRebootBtn.Margin = new Padding(0, 1, 10, 0);
@@ -1104,7 +1104,7 @@ public sealed class MainForm : Form
         wdDrakeRow2.Controls.Add(_wdDrakeAutostartStatus);
         wdDrakeFlow.Controls.Add(wdDrakeRow2);
 
-        var wdDrakeMsgsHdr = MakeLabel("Messaggi avviso countdown Drake (RCON /say · svuota un campo per saltare quel timer):", 8.5f, FontStyle.Bold, OalgoTheme.Tag);
+        var wdDrakeMsgsHdr = MakeLabel("Messaggi avviso countdown PC (RCON /say · svuota un campo per saltare quel timer):", 8.5f, FontStyle.Bold, OalgoTheme.Tag);
         wdDrakeMsgsHdr.Margin = new Padding(0, 2, 0, 2);
         wdDrakeFlow.Controls.Add(wdDrakeMsgsHdr);
         _wdDrakeMsg300Box = AddWatchdogMessageRow(wdDrakeFlow, "5 min (300s):", _settings.WatchdogDrakeMsg300s ?? AppSettings.DefaultDrakeMsg300s);
@@ -3452,12 +3452,12 @@ public sealed class MainForm : Form
                         else
                         {
                             _ = RconClient.ExecuteAsync(serverDir, $"say {sayMsg}", _closingCts.Token)
-                                .ContinueWith(t => AppendLog($"[Watchdog Drake] RCON /say fallito: {t.Exception?.GetBaseException().Message}"),
+                                .ContinueWith(t => AppendLog($"[Watchdog PC] RCON /say fallito: {t.Exception?.GetBaseException().Message}"),
                                     TaskContinuationOptions.OnlyOnFaulted);
                         }
                     }
-                    catch (Exception ex) { AppendLog($"[Watchdog Drake] /say fallito: {ex.Message}"); }
-                    AppendLog($"[Watchdog Drake] {sayMsg}");
+                    catch (Exception ex) { AppendLog($"[Watchdog PC] /say fallito: {ex.Message}"); }
+                    AppendLog($"[Watchdog PC] {sayMsg}");
                 },
                 TriggerDrakeGracefulStopAndRebootAsync);
             UpdateDrakeWatchdogUi(drakeStatus);

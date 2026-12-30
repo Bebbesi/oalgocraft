@@ -17,7 +17,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * warm rose-gold lantern light.
  */
 public class FloatingLotusLanternBlock extends RubberLilyClusterBlock {
-    private static final VoxelShape SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 6.5, 15.0);
+    private static final VoxelShape SHAPE = Block.box(0.5, 0.0, 0.5, 15.5, 7.0, 15.5);
     private static final DustParticleOptions LANTERN_SPARK = new DustParticleOptions(0xFFC2E8, 0.62F);
 
     public FloatingLotusLanternBlock(BlockBehaviour.Properties properties) {

@@ -1,9 +1,9 @@
 {
-  "type": "minecraft:jigsaw",
   "biomes": [
     "latexcraft:velvet_rubber_forest",
     "latexcraft:rubber_wastes"
   ],
+  "liquid_settings": "ignore_waterlogging",
   "max_distance_from_center": 64,
   "project_start_to_heightmap": "WORLD_SURFACE_WG",
   "size": 1,
@@ -40,5 +40,6 @@
   "start_pool": "latexcraft:obsidian_obelisk_monolith",
   "step": "surface_structures",
   "terrain_adaptation": "beard_thin",
+  "type": "minecraft:jigsaw",
   "use_expansion_hack": false
 }

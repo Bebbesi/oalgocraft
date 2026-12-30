@@ -1,0 +1,649 @@
+{
+  "parent": "minecraft:block/block",
+  "render_type": "minecraft:cutout",
+  "textures": {
+    "latex": "latexcraft:block/dripping_latex_stalactite",
+    "particle": "latexcraft:block/dripping_latex_stalactite"
+  },
+  "display": {
+    "gui": {
+      "rotation": [
+        30,
+        225,
+        0
+      ],
+      "translation": [
+        0,
+        0.5,
+        0
+      ],
+      "scale": [
+        0.68,
+        0.68,
+        0.68
+      ]
+    },
+    "ground": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    },
+    "fixed": {
+      "rotation": [
+        0,
+        0,
+        0
+      ],
+      "translation": [
+        0,
+        0,
+        0
+      ],
+      "scale": [
+        0.55,
+        0.55,
+        0.55
+      ]
+    },
+    "thirdperson_righthand": {
+      "rotation": [
+        75,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        2.5,
+        0
+      ],
+      "scale": [
+        0.42,
+        0.42,
+        0.42
+      ]
+    },
+    "firstperson_righthand": {
+      "rotation": [
+        0,
+        45,
+        0
+      ],
+      "translation": [
+        0,
+        1.5,
+        0
+      ],
+      "scale": [
+        0.45,
+        0.45,
+        0.45
+      ]
+    }
+  },
+  "elements": [
+    {
+      "name": "t0",
+      "from": [
+        4.2,
+        13.8,
+        4.2
+      ],
+      "to": [
+        11.8,
+        16.0,
+        11.8
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.2,
+            0.0,
+            11.8,
+            2.2
+          ],
+          "texture": "#latex"
+        },
+        "east": {
+          "uv": [
+            4.2,
+            0.0,
+            11.8,
+            2.2
+          ],
+          "texture": "#latex"
+        },
+        "south": {
+          "uv": [
+            4.2,
+            0.0,
+            11.8,
+            2.2
+          ],
+          "texture": "#latex"
+        },
+        "west": {
+          "uv": [
+            4.2,
+            0.0,
+            11.8,
+            2.2
+          ],
+          "texture": "#latex"
+        },
+        "up": {
+          "uv": [
+            4.2,
+            4.2,
+            11.8,
+            11.8
+          ],
+          "texture": "#latex"
+        },
+        "down": {
+          "uv": [
+            4.2,
+            4.2,
+            11.8,
+            11.8
+          ],
+          "texture": "#latex"
+        }
+      }
+    },
+    {
+      "name": "t1",
+      "from": [
+        4.9,
+        11.0,
+        4.9
+      ],
+      "to": [
+        11.1,
+        13.8,
+        11.1
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            4.9,
+            2.2,
+            11.1,
+            5.0
+          ],
+          "texture": "#latex"
+        },
+        "east": {
+          "uv": [
+            4.9,
+            2.2,
+            11.1,
+            5.0
+          ],
+          "texture": "#latex"
+        },
+        "south": {
+          "uv": [
+            4.9,
+            2.2,
+            11.1,
+            5.0
+          ],
+          "texture": "#latex"
+        },
+        "west": {
+          "uv": [
+            4.9,
+            2.2,
+            11.1,
+            5.0
+          ],
+          "texture": "#latex"
+        },
+        "up": {
+          "uv": [
+            4.9,
+            4.9,
+            11.1,
+            11.1
+          ],
+          "texture": "#latex"
+        },
+        "down": {
+          "uv": [
+            4.9,
+            4.9,
+            11.1,
+            11.1
+          ],
+          "texture": "#latex"
+        }
+      }
+    },
+    {
+      "name": "t2",
+      "from": [
+        5.7,
+        8.0,
+        5.7
+      ],
+      "to": [
+        10.3,
+        11.0,
+        10.3
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            5.7,
+            5.0,
+            10.3,
+            8.0
+          ],
+          "texture": "#latex"
+        },
+        "east": {
+          "uv": [
+            5.7,
+            5.0,
+            10.3,
+            8.0
+          ],
+          "texture": "#latex"
+        },
+        "south": {
+          "uv": [
+            5.7,
+            5.0,
+            10.3,
+            8.0
+          ],
+          "texture": "#latex"
+        },
+        "west": {
+          "uv": [
+            5.7,
+            5.0,
+            10.3,
+            8.0
+          ],
+          "texture": "#latex"
+        },
+        "up": {
+          "uv": [
+            5.7,
+            5.7,
+            10.3,
+            10.3
+          ],
+          "texture": "#latex"
+        },
+        "down": {
+          "uv": [
+            5.7,
+            5.7,
+            10.3,
+            10.3
+          ],
+          "texture": "#latex"
+        }
+      }
+    },
+    {
+      "name": "t3",
+      "from": [
+        6.4,
+        5.0,
+        6.4
+      ],
+      "to": [
+        9.6,
+        8.0,
+        9.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.4,
+            8.0,
+            9.6,
+            11.0
+          ],
+          "texture": "#latex"
+        },
+        "east": {
+          "uv": [
+            6.4,
+            8.0,
+            9.6,
+            11.0
+          ],
+          "texture": "#latex"
+        },
+        "south": {
+          "uv": [
+            6.4,
+            8.0,
+            9.6,
+            11.0
+          ],
+          "texture": "#latex"
+        },
+        "west": {
+          "uv": [
+            6.4,
+            8.0,
+            9.6,
+            11.0
+          ],
+          "texture": "#latex"
+        },
+        "up": {
+          "uv": [
+            6.4,
+            6.4,
+            9.6,
+            9.6
+          ],
+          "texture": "#latex"
+        },
+        "down": {
+          "uv": [
+            6.4,
+            6.4,
+            9.6,
+            9.6
+          ],
+          "texture": "#latex"
+        }
+      }
+    },
+    {
+      "name": "t4",
+      "from": [
+        7.0,
+        2.2,
+        7.0
+      ],
+      "to": [
+        9.0,
+        5.0,
+        9.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.0,
+            11.0,
+            9.0,
+            13.8
+          ],
+          "texture": "#latex"
+        },
+        "east": {
+          "uv": [
+            7.0,
+            11.0,
+            9.0,
+            13.8
+          ],
+          "texture": "#latex"
+        },
+        "south": {
+          "uv": [
+            7.0,
+            11.0,
+            9.0,
+            13.8
+          ],
+          "texture": "#latex"
+        },
+        "west": {
+          "uv": [
+            7.0,
+            11.0,
+            9.0,
+            13.8
+          ],
+          "texture": "#latex"
+        },
+        "up": {
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ],
+          "texture": "#latex"
+        },
+        "down": {
+          "uv": [
+            7.0,
+            7.0,
+            9.0,
+            9.0
+          ],
+          "texture": "#latex"
+        }
+      }
+    },
+    {
+      "name": "t5",
+      "from": [
+        7.4,
+        0.0,
+        7.4
+      ],
+      "to": [
+        8.6,
+        2.2,
+        8.6
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            7.4,
+            13.8,
+            8.6,
+            16.0
+          ],
+          "texture": "#latex"
+        },
+        "east": {
+          "uv": [
+            7.4,
+            13.8,
+            8.6,
+            16.0
+          ],
+          "texture": "#latex"
+        },
+        "south": {
+          "uv": [
+            7.4,
+            13.8,
+            8.6,
+            16.0
+          ],
+          "texture": "#latex"
+        },
+        "west": {
+          "uv": [
+            7.4,
+            13.8,
+            8.6,
+            16.0
+          ],
+          "texture": "#latex"
+        },
+        "up": {
+          "uv": [
+            7.4,
+            7.4,
+            8.6,
+            8.6
+          ],
+          "texture": "#latex"
+        },
+        "down": {
+          "uv": [
+            7.4,
+            7.4,
+            8.6,
+            8.6
+          ],
+          "texture": "#latex"
+        }
+      }
+    },
+    {
+      "name": "flute_n",
+      "from": [
+        6.8,
+        11.6,
+        4.0
+      ],
+      "to": [
+        9.2,
+        13.8,
+        4.9
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.8,
+            2.2,
+            9.2,
+            4.4
+          ],
+          "texture": "#latex"
+        },
+        "east": {
+          "uv": [
+            4.0,
+            2.2,
+            4.9,
+            4.4
+          ],
+          "texture": "#latex"
+        },
+        "south": {
+          "uv": [
+            6.8,
+            2.2,
+            9.2,
+            4.4
+          ],
+          "texture": "#latex"
+        },
+        "west": {
+          "uv": [
+            4.0,
+            2.2,
+            4.9,
+            4.4
+          ],
+          "texture": "#latex"
+        },
+        "up": {
+          "uv": [
+            6.8,
+            4.0,
+            9.2,
+            4.9
+          ],
+          "texture": "#latex"
+        },
+        "down": {
+          "uv": [
+            6.8,
+            4.0,
+            9.2,
+            4.9
+          ],
+          "texture": "#latex"
+        }
+      }
+    },
+    {
+      "name": "flute_s",
+      "from": [
+        6.8,
+        12.0,
+        11.1
+      ],
+      "to": [
+        9.2,
+        13.8,
+        12.0
+      ],
+      "faces": {
+        "north": {
+          "uv": [
+            6.8,
+            2.2,
+            9.2,
+            4.0
+          ],
+          "texture": "#latex"
+        },
+        "east": {
+          "uv": [
+            11.1,
+            2.2,
+            12.0,
+            4.0
+          ],
+          "texture": "#latex"
+        },
+        "south": {
+          "uv": [
+            6.8,
+            2.2,
+            9.2,
+            4.0
+          ],
+          "texture": "#latex"
+        },
+        "west": {
+          "uv": [
+            11.1,
+            2.2,
+            12.0,
+            4.0
+          ],
+          "texture": "#latex"
+        },
+        "up": {
+          "uv": [
+            6.8,
+            11.1,
+            9.2,
+            12.0
+          ],
+          "texture": "#latex"
+        },
+        "down": {
+          "uv": [
+            6.8,
+            11.1,
+            9.2,
+            12.0
+          ],
+          "texture": "#latex"
+        }
+      }
+    }
+  ]
+}

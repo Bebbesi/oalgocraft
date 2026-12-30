@@ -125,7 +125,8 @@ public final class ModNatureV6 {
             Map.entry(LUMINOUS_JELLY_CAP_MUSHROOM_ID, 11)
     );
 
-    private static final VoxelShape PEBBLES_SHAPE = Block.box(1.0, 0.0, 1.0, 15.0, 3.0, 15.0);
+    private static final VoxelShape PEBBLES_SHAPE = Block.box(1.5, 0.0, 1.5, 14.5, 3.0, 14.5);
+    private static final VoxelShape ROSE_WILLOW_VINES_SHAPE = Block.box(2.5, 0.0, 2.5, 13.5, 16.0, 13.5);
     private static final VoxelShape ORCHID_SHAPE = Block.box(2.5, 0.0, 2.5, 13.5, 13.0, 13.5);
     private static final VoxelShape ANEMONE_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 13.5, 14.0);
     private static final VoxelShape FERN_SHAPE = Block.box(2.0, 0.0, 2.0, 14.0, 15.5, 14.0);
@@ -200,7 +201,7 @@ public final class ModNatureV6 {
         );
         DeferredBlock<WeepingCrystalCurtainBlock> weepingRoseWillowVines = blocks.registerBlock(
                 WEEPING_ROSE_WILLOW_VINES_ID,
-                WeepingCrystalCurtainBlock::new,
+                props -> new StackedWeepingCurtainBlock(ROSE_WILLOW_VINES_SHAPE, 0xE882C8, props),
                 () -> BlockBehaviour.Properties.of()
                         .mapColor(MapColor.COLOR_PINK)
                         .noCollision()

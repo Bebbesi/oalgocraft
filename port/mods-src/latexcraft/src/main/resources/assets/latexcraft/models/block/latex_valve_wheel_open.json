@@ -43,8 +43,7 @@
             11.8,
             11.8
           ],
-          "texture": "#steel",
-          "cullface": "south"
+          "texture": "#steel"
         },
         "west": {
           "uv": [

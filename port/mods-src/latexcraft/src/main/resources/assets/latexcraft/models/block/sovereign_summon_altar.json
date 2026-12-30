@@ -209,8 +209,7 @@
             15.0,
             15.0
           ],
-          "texture": "#base",
-          "cullface": "down"
+          "texture": "#base"
         }
       }
     },

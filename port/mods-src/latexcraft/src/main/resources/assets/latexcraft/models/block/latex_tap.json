@@ -131,8 +131,7 @@
             3.75,
             2.0
           ],
-          "texture": "#tap",
-          "cullface": "south"
+          "texture": "#tap"
         },
         "west": {
           "uv": [
@@ -200,8 +199,7 @@
             10.5,
             6.0
           ],
-          "texture": "#tap",
-          "cullface": "south"
+          "texture": "#tap"
         },
         "west": {
           "uv": [
@@ -269,8 +267,7 @@
             2.75,
             6.75
           ],
-          "texture": "#tap",
-          "cullface": "south"
+          "texture": "#tap"
         },
         "west": {
           "uv": [
