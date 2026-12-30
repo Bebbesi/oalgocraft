@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "item.latexcraft.colossus_vulcan_hammer": "Vulcanized Siege Greatmaul",
+    "tooltip.latexcraft.colossus_vulcan_hammer.ability": "Right-Click — Seismic Molten Slam (5s CD): 6.5-block magma shockwave launches & ignites hostiles (bonus damage from falls).",
+    "tooltip.latexcraft.colossus_vulcan_hammer.lore": "Forged from the Vulcan Heart of the Colossus; its furnace core radiates volcanic fury.",
+    "tooltip.latexcraft.colossus_vulcan_hammer.passive": "Disables shields for 5s; melee strikes sear foes with molten vulcanized embers."
+  },
+  "it_it": {
+    "item.latexcraft.colossus_vulcan_hammer": "Granmaglio d'Assedio Vulcanizzato",
+    "tooltip.latexcraft.colossus_vulcan_hammer.ability": "Tasto Destro — Schianto Sismico Fuso (5s ricarica): onda d'urto lavica da 6,5 blocchi che lancia e incendia i nemici (danno bonus in caduta).",
+    "tooltip.latexcraft.colossus_vulcan_hammer.lore": "Forgiato dal Cuore Vulcanico del Colosso; il suo nucleo ardente irradia furia vulcanica.",
+    "tooltip.latexcraft.colossus_vulcan_hammer.passive": "Disattiva gli scudi per 5s; i colpi corpo a corpo bruciano i nemici con braci vulcanizzate."
+  }
+}
