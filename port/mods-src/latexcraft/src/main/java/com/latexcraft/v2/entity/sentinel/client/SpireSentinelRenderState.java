@@ -11,6 +11,10 @@ public class SpireSentinelRenderState extends LivingEntityRenderState
 
     public float chargeProgress;
     public boolean firingVolley;
+    /** Sleek forward/back aerial glide pitch tilt (radians). */
+    public float hoverPitch;
+    /** Sleek lateral strafe/turn aerial banking roll (radians). */
+    public float hoverRoll;
 
     @Override
     public float getChargeProgress() {
@@ -20,5 +24,15 @@ public class SpireSentinelRenderState extends LivingEntityRenderState
     @Override
     public boolean isFiringVolley() {
         return this.firingVolley;
+    }
+
+    @Override
+    public float getHoverPitch() {
+        return this.hoverPitch;
+    }
+
+    @Override
+    public float getHoverRoll() {
+        return this.hoverRoll;
     }
 }

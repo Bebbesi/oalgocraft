@@ -263,6 +263,25 @@ class MobPackBAnimationsTest {
         assertTrue(windupArmX < -2.2F, "Slam wind-up must raise gauntlets overhead, got " + windupArmX);
         assertTrue(impactArmX > windupArmX + 1.0F, "Slam impact must smash gauntlets downward");
         assertTrue(impactPelvisY > windupPelvisY + 1.5F, "Slam impact must drop pelvis heavily");
+
+        // Verify heavy stomp shoulder sway, lateral weight shift & gauntlet forearm swing during walk
+        VulcanizedJuggernautRenderState stompA = new VulcanizedJuggernautRenderState();
+        stompA.ageInTicks = 12.0F;
+        stompA.walkAnimationPos = (float) (Math.PI * 0.5 / 0.55);
+        stompA.walkAnimationSpeed = 0.95F;
+        model.setupAnim(stompA);
+        float swayZPos = model.getTorso().zRot;
+        float shiftXPos = model.getPelvis().x;
+
+        VulcanizedJuggernautRenderState stompB = new VulcanizedJuggernautRenderState();
+        stompB.ageInTicks = 12.0F;
+        stompB.walkAnimationPos = (float) (Math.PI * 1.5 / 0.55);
+        stompB.walkAnimationSpeed = 0.95F;
+        model.setupAnim(stompB);
+        assertTrue(swayZPos - model.getTorso().zRot > 0.16F,
+                "Juggernaut heavy stomp must drive pronounced shoulder roll sway");
+        assertTrue(shiftXPos - model.getPelvis().x > 1.2F,
+                "Juggernaut heavy stomp must shift pelvis weight laterally onto stance leg");
     }
 
     @Test
@@ -302,6 +321,25 @@ class MobPackBAnimationsTest {
                 "Energy halo rings must contract tightly while charging");
         assertTrue(model.getEyeIris().xScale > idleIrisScale + 0.15F,
                 "Optical iris must dilate during laser beam charge");
+
+        // Verify sleek directional aerial hover pitch & lateral banking roll tilt
+        SpireSentinelRenderState bankPos = new SpireSentinelRenderState();
+        bankPos.ageInTicks = 20.0F;
+        bankPos.hoverPitch = 0.24F;
+        bankPos.hoverRoll = 0.26F;
+        model.setupAnim(bankPos);
+        float pitchFwd = model.getCoreBody().xRot;
+        float rollRight = model.getCoreBody().zRot;
+
+        SpireSentinelRenderState bankNeg = new SpireSentinelRenderState();
+        bankNeg.ageInTicks = 20.0F;
+        bankNeg.hoverPitch = -0.18F;
+        bankNeg.hoverRoll = -0.26F;
+        model.setupAnim(bankNeg);
+        assertTrue(pitchFwd > model.getCoreBody().xRot + 0.30F,
+                "SpireSentinel hoverPitch must tilt construct cleanly into aerial movement");
+        assertTrue(rollRight > model.getCoreBody().zRot + 0.38F,
+                "SpireSentinel hoverRoll must bank construct sleekly into strafes/turns");
     }
 
     @Test
@@ -340,6 +378,25 @@ class MobPackBAnimationsTest {
         model.setupAnim(stalkBite);
         assertTrue(model.getBody().y > calmBodyY + 1.0F, "Pack-hunt crouch must lower hound body");
         assertTrue(model.getJaw().xRot > calmJawRot + 0.5F, "Bite animation must snap lower jaw wide open");
+
+        // Verify sinuous head, body & 2-segment whip-tail sway across stride/idle (half-cycle apart)
+        AbyssalGooHoundRenderState weaveA = new AbyssalGooHoundRenderState();
+        weaveA.ageInTicks = 8.0F;
+        weaveA.walkAnimationPos = 2.0F;
+        weaveA.walkAnimationSpeed = 0.85F;
+        model.setupAnim(weaveA);
+        float headYawA = model.getHead().yRot;
+        float tailTipA = model.getTailTip().yRot;
+
+        AbyssalGooHoundRenderState weaveB = new AbyssalGooHoundRenderState();
+        weaveB.ageInTicks = 17.0F;
+        weaveB.walkAnimationPos = 4.2F;
+        weaveB.walkAnimationSpeed = 0.85F;
+        model.setupAnim(weaveB);
+        assertTrue(Math.abs(headYawA - model.getHead().yRot) > 0.08F,
+                "AbyssalGooHound head must weave sinuously while stalking/running");
+        assertTrue(Math.abs(tailTipA - model.getTailTip().yRot) > 0.25F,
+                "AbyssalGooHound whip-tail must sway fluidly in counter-phase");
     }
 
     @Test
@@ -585,6 +642,27 @@ class MobPackBAnimationsTest {
         model.setupAnim(roaring);
         assertTrue(model.getJaw().xRot > calmJawRot + 0.5F, "Roar telegraph must unhinge Leviathan jaw wide");
         assertTrue(model.getLowerAbdomen().y < calmAbdomenY - 1.5F, "Roar telegraph must rear serpent spine upward");
+
+        // Verify horned riveted shoulders flare dynamically on roar & head weaves sinuously in S-curve
+        float roarShoulderL = model.getShoulderLeft().zRot;
+        model.setupAnim(calm);
+        assertTrue(roarShoulderL > model.getShoulderLeft().zRot + 0.14F,
+                "Leviathan shoulders must flare outward during cobra roar telegraph");
+
+        LatexLeviathanRenderState coilA = new LatexLeviathanRenderState();
+        coilA.ageInTicks = 12.0F;
+        coilA.phaseIndex = 1;
+        model.setupAnim(coilA);
+        float headRollA = model.getHead().zRot;
+        float headYawA = model.getHead().yRot;
+
+        LatexLeviathanRenderState coilB = new LatexLeviathanRenderState();
+        coilB.ageInTicks = 32.0F;
+        coilB.phaseIndex = 1;
+        model.setupAnim(coilB);
+        assertTrue(Math.abs(headRollA - model.getHead().zRot) > 0.04F
+                        || Math.abs(headYawA - model.getHead().yRot) > 0.08F,
+                "Leviathan head must weave sinuously along its serpentine coil");
     }
 
     // -------------------------------------------------------------------------

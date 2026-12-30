@@ -460,11 +460,83 @@ class MobPackAAnimationsTest {
             ds.scannerAlert = (i % 2) == 0;
             ds.spitCharging = (i % 3) == 0;
             ds.spitChargeProgress = (i % 5) / 4.0F;
+            ds.hoverTiltPitch = i == 2 ? Float.NaN : ((i % 5) - 2) * 0.08F;
+            ds.hoverTiltRoll = i == 3 ? Float.POSITIVE_INFINITY : ((i % 5) - 2) * 0.08F;
+            ds.attackProgress = (i % 4) / 3.0F;
             ds.deathTime = (i % 9 == 0) ? 18.0F : 0.0F;
             drone.setupAnim(ds);
             drone.applyAttackProgress((i % 4) / 3.0F);
             assertAllPartsFinite("LatexDroneModel(sweep=" + i + ")", drone.allParts());
         }
+
+        // --- 6. Phase-5 Polish Regressions: Fluid Wingbeat, Sleek Hover Tilt, Spine Sway & Lunge ---
+        // Swooper: asymmetric wingbeat + dynamic banking roll & tail rudder response
+        GooSwooperRenderState swBankL = new GooSwooperRenderState();
+        swBankL.ageInTicks = 12.0F;
+        swBankL.bankRoll = 0.35F;
+        swooper.setupAnim(swBankL);
+        float bankPosZ = swooperRoot.getChild("body").zRot;
+        float rudderPosY = swooperRoot.getChild("body").getChild("tail_base").yRot;
+
+        GooSwooperRenderState swBankR = new GooSwooperRenderState();
+        swBankR.ageInTicks = 12.0F;
+        swBankR.bankRoll = -0.35F;
+        swooper.setupAnim(swBankR);
+        assertTrue(bankPosZ > swooperRoot.getChild("body").zRot + 0.35F,
+                "Swooper bankRoll must visibly roll body into aerial turns");
+        assertTrue(Math.abs(rudderPosY - swooperRoot.getChild("body").getChild("tail_base").yRot) > 0.12F,
+                "Swooper tail rudder must counter-steer into aerial banks");
+
+        // Drone: sleek hover pitch/roll tilt & vent thruster flap pitch
+        LatexDroneRenderState droneIdle = new LatexDroneRenderState();
+        droneIdle.ageInTicks = 16.0F;
+        drone.setupAnim(droneIdle);
+        ModelPart dPelvis = droneRoot.getChild("root").getChild("pelvis");
+        ModelPart dTorso = dPelvis.getChild("torso");
+        ModelPart dRightVent = dTorso.getChild("right_vent");
+        float dIdlePitch = dTorso.xRot;
+        float dIdleRoll = dPelvis.zRot;
+        float dIdleVentX = dRightVent.xRot;
+
+        LatexDroneRenderState droneGlide = new LatexDroneRenderState();
+        droneGlide.ageInTicks = 16.0F;
+        droneGlide.walkAnimationSpeed = 0.85F;
+        droneGlide.hoverTiltPitch = 0.22F;
+        droneGlide.hoverTiltRoll = 0.20F;
+        drone.setupAnim(droneGlide);
+        assertTrue(dTorso.xRot > dIdlePitch + 0.18F,
+                "LatexDrone sleek hover glide must pitch torso smoothly forward");
+        assertTrue(dPelvis.zRot > dIdleRoll + 0.08F,
+                "LatexDrone hoverTiltRoll must bank chassis cleanly");
+        assertTrue(dRightVent.xRot > dIdleVentX + 0.20F,
+                "LatexDrone dorsal thruster vents must pitch back under forward glide");
+
+        // Stalker: crisp two-phase melee attack lunge applied directly in setupAnim & damped on death
+        GooSlimeStalkerRenderState gsWindup = new GooSlimeStalkerRenderState();
+        gsWindup.ageInTicks = 10.0F;
+        gsWindup.attackLungeProgress = 0.20F;
+        stalker.setupAnim(gsWindup);
+        float gsWindupTorsoX = stalkerRoot.getChild("body").getChild("torso_upper").xRot;
+
+        GooSlimeStalkerRenderState gsStrike = new GooSlimeStalkerRenderState();
+        gsStrike.ageInTicks = 10.0F;
+        gsStrike.attackLungeProgress = 0.58F;
+        stalker.setupAnim(gsStrike);
+        assertTrue(stalkerRoot.getChild("body").getChild("torso_upper").xRot > gsWindupTorsoX + 0.30F,
+                "Stalker two-phase melee lunge must transition from rear windup to forward slam");
+
+        // Prowler: sinuous lateral feline spine sway during sprint
+        LatexProwlerRenderState prStride = new LatexProwlerRenderState();
+        prStride.ageInTicks = 12.0F;
+        prStride.walkAnimationPos = 0.0F;
+        prStride.walkAnimationSpeed = 0.9F;
+        prowler.setupAnim(prStride);
+        float ribYawA = prowlerRoot.getChild("body").getChild("ribcage").yRot;
+        prStride.walkAnimationPos = (float) (Math.PI / 0.6662);
+        prowler.setupAnim(prStride);
+        float ribYawB = prowlerRoot.getChild("body").getChild("ribcage").yRot;
+        assertTrue(Math.abs(ribYawA - ribYawB) > 0.16F,
+                "LatexProwler must exhibit sinuous lateral spine undulation while running");
     }
 
     // -------------------------------------------------------------------------

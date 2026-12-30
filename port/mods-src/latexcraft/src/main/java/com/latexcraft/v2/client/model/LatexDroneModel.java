@@ -224,37 +224,67 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
         if (charging && chargeProg < 0.2F) {
             chargeProg = 0.25F * aliveScale;
         }
+        float rawHoverPitch = state instanceof LatexDroneRenderState droneState
+                && Float.isFinite(droneState.hoverTiltPitch)
+                ? Math.clamp(droneState.hoverTiltPitch, -0.22F, 0.30F)
+                : 0.0F;
+        float rawHoverRoll = state instanceof LatexDroneRenderState droneState
+                && Float.isFinite(droneState.hoverTiltRoll)
+                ? Math.clamp(droneState.hoverTiltRoll, -0.28F, 0.28F)
+                : 0.0F;
+        float attackProg = state instanceof LatexDroneRenderState droneState
+                && Float.isFinite(droneState.attackProgress)
+                ? Math.clamp(droneState.attackProgress, 0.0F, 1.0F)
+                : 0.0F;
 
-        // 1. Head tracking + crisp optical visor scanner sweep (locks rigid during combat alert)
+        // 1. Sleek hover-thruster tilt, hydraulic hum & dynamic dorsal vent thrust flaps
         float headYaw = Float.isFinite(state.yRot) ? Math.clamp(state.yRot, -55.0F, 55.0F) * Mth.DEG_TO_RAD : 0.0F;
         float headPitch = Float.isFinite(state.xRot) ? Math.clamp(state.xRot, -35.0F, 35.0F) * Mth.DEG_TO_RAD : 0.0F;
-        float sweep = alert ? 0.0F : Mth.sin(age * 0.075F) * 0.14F * (1.0F - walkSpeed);
-        this.head.yRot = (headYaw + sweep) * aliveScale;
-        this.head.xRot = headPitch * aliveScale;
-
-        // 2. Idle hydraulic hum, combat forward-lean & vent vibration
         float idlePulse = Mth.sin(age * (alert ? 0.22F : 0.12F)) * aliveScale;
-        this.pelvis.y += idlePulse * 0.35F + Math.abs(Mth.sin(walkPos * 0.6662F)) * 0.75F * walkSpeed * aliveScale;
-        this.torso.xRot += 0.04F * idlePulse + (0.12F * walkSpeed + (alert ? 0.08F : 0.0F)) * aliveScale;
-        this.torso.zRot += Mth.sin(walkPos * 0.6662F) * 0.04F * walkSpeed * aliveScale;
-        this.rightVent.zRot += idlePulse * (alert ? 0.06F : 0.03F);
-        this.leftVent.zRot -= idlePulse * (alert ? 0.06F : 0.03F);
-        this.coreTank.xRot += idlePulse * 0.025F;
+        float hoverFloat = Mth.sin(age * 0.11F + 0.6F) * 0.28F * aliveScale;
+        float strideSin = Mth.sin(walkPos * 0.6662F);
 
-        // 3. Digitigrade armored leg stride
+        float sleekPitch = (rawHoverPitch + 0.12F * walkSpeed + (alert ? 0.07F : 0.0F)) * aliveScale;
+        float sleekRoll = (rawHoverRoll - headYaw * 0.18F * (0.35F + 0.65F * walkSpeed)) * aliveScale;
+
+        this.pelvis.y += idlePulse * 0.28F + hoverFloat
+                - Math.abs(strideSin) * 0.52F * walkSpeed * aliveScale
+                - Math.max(0.0F, sleekPitch) * 1.4F;
+        this.pelvis.xRot += sleekPitch * 0.55F;
+        this.pelvis.zRot += sleekRoll * 0.65F;
+
+        this.torso.xRot += 0.035F * idlePulse + sleekPitch * 0.72F;
+        this.torso.zRot += sleekRoll * 0.55F + strideSin * 0.04F * walkSpeed * aliveScale;
+        this.torso.yRot += Mth.cos(walkPos * 0.6662F) * 0.06F * walkSpeed * aliveScale;
+
+        float ventFlare = idlePulse * (alert ? 0.06F : 0.03F) + chargeProg * 0.14F;
+        float ventThrustPitch = (0.24F * walkSpeed + Math.max(0.0F, sleekPitch) * 0.85F + chargeProg * 0.20F) * aliveScale;
+        this.rightVent.zRot += ventFlare;
+        this.leftVent.zRot -= ventFlare;
+        this.rightVent.xRot += ventThrustPitch;
+        this.leftVent.xRot += ventThrustPitch;
+        this.coreTank.xRot += idlePulse * 0.025F - sleekPitch * 0.18F;
+
+        // 2. Stabilized optical visor tracking + crisp patrol scanner sweep (locks rigid during alert)
+        float sweep = alert ? 0.0F : Mth.sin(age * 0.075F) * 0.14F * (1.0F - walkSpeed);
+        this.head.yRot = (headYaw + sweep) * aliveScale - this.torso.yRot * 0.45F;
+        this.head.xRot = headPitch * aliveScale - sleekPitch * 0.55F;
+        this.head.zRot = -sleekRoll * 0.65F;
+
+        // 3. Digitigrade armored leg stride (compensated against pelvis hover pitch)
         float legSwing = Mth.cos(walkPos * 0.6662F) * 0.78F * walkSpeed * aliveScale;
-        this.rightLeg.xRot += legSwing;
-        this.leftLeg.xRot -= legSwing;
+        this.rightLeg.xRot += legSwing - sleekPitch * 0.42F;
+        this.leftLeg.xRot -= legSwing + sleekPitch * 0.42F;
         this.rightShin.xRot -= Math.max(0.0F, -legSwing) * 0.65F;
         this.leftShin.xRot -= Math.max(0.0F, legSwing) * 0.65F;
         this.rightFoot.xRot -= legSwing * 0.35F;
         this.leftFoot.xRot += legSwing * 0.35F;
 
         // 4. Articulated hydraulic arm swing + alert defensive guard + spit-charge brace telegraph
-        float armSwing = Mth.cos(walkPos * 0.6662F + Mth.PI) * 0.65F * walkSpeed * aliveScale;
+        float armSwing = Mth.cos(walkPos * 0.6662F + Mth.PI) * 0.62F * walkSpeed * aliveScale;
         float guardLift = alert ? -0.26F * aliveScale : 0.0F;
-        this.rightArm.xRot += armSwing + idlePulse * 0.05F + guardLift - chargeProg * 0.72F;
-        this.leftArm.xRot -= armSwing - idlePulse * 0.05F - guardLift + chargeProg * 0.72F;
+        this.rightArm.xRot += armSwing + idlePulse * 0.05F + guardLift - chargeProg * 0.72F - sleekPitch * 0.25F;
+        this.leftArm.xRot -= armSwing - idlePulse * 0.05F - guardLift + chargeProg * 0.72F + sleekPitch * 0.25F;
         this.rightForearm.xRot -= (0.12F * walkSpeed + 0.04F * idlePulse) * aliveScale + chargeProg * 0.25F;
         this.leftForearm.xRot -= (0.12F * walkSpeed - 0.04F * idlePulse) * aliveScale + chargeProg * 0.25F;
 
@@ -270,10 +300,12 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
             this.coreTank.xRot += 0.08F * chargeProg + Mth.sin(age * 0.9F) * 0.03F * chargeProg;
         }
 
-        // 5. Kinetic strike / containment lunge recoil when active
-        if (state.ticksSinceKineticHitFeedback > 0.0F && aliveScale > 0.05F) {
+        // 5. Crisp two-stage containment pincer lunge (from RenderState or kinetic hit feedback)
+        if (attackProg > 0.001F && aliveScale > 0.05F) {
+            applyAttackProgressScaled(attackProg, aliveScale);
+        } else if (state.ticksSinceKineticHitFeedback > 0.0F && aliveScale > 0.05F) {
             float strike = Math.clamp(state.ticksSinceKineticHitFeedback / 10.0F, 0.0F, 1.0F);
-            applyAttackProgress((1.0F - strike) * aliveScale);
+            applyAttackProgressScaled(1.0F - strike, aliveScale);
         }
 
         // 6. Mechanical power-down death collapse
@@ -294,20 +326,50 @@ public class LatexDroneModel<S extends LivingEntityRenderState> extends EntityMo
     }
 
     /**
-     * Optional explicit attack-lunge pose helper (progress in {@code [0, 1]}) for custom
-     * render states driving containment claw grab / melee swipe animations.
+     * Explicit containment pincer-lunge pose helper (progress in {@code [0, 1]}): crisp hydraulic
+     * spread wind-up -> twin-pincer snap thrust -> controlled retract.
      */
     public void applyAttackProgress(float progress) {
-        float p = Math.clamp(progress, 0.0F, 1.0F);
-        float lunge = Mth.sin(p * Mth.PI);
-        this.torso.xRot += 0.24F * lunge;
-        this.rightArm.xRot -= 1.15F * lunge;
-        this.leftArm.xRot -= 0.95F * lunge;
-        this.rightForearm.xRot -= 0.35F * lunge;
-        this.leftForearm.xRot -= 0.35F * lunge;
-        this.rightClawOuter.zRot += 0.35F * lunge;
-        this.rightClawInner.zRot -= 0.35F * lunge;
-        this.leftClawOuter.zRot -= 0.35F * lunge;
-        this.leftClawInner.zRot += 0.35F * lunge;
+        applyAttackProgressScaled(progress, 1.0F);
+    }
+
+    private void applyAttackProgressScaled(float progress, float scale) {
+        float t = Math.clamp(Float.isFinite(progress) ? progress : 0.0F, 0.0F, 1.0F);
+        float s = Math.clamp(scale, 0.0F, 1.0F);
+        if (t <= 0.001F || s <= 0.001F) {
+            return;
+        }
+        if (t < 0.28F) {
+            float wind = Mth.sin((t / 0.28F) * Mth.HALF_PI) * s;
+            this.torso.xRot -= 0.12F * wind;
+            this.rightArm.xRot -= 0.65F * wind;
+            this.leftArm.xRot -= 0.55F * wind;
+            this.rightArm.zRot += 0.18F * wind;
+            this.leftArm.zRot -= 0.18F * wind;
+            this.rightClawOuter.zRot += 0.42F * wind;
+            this.rightClawInner.zRot -= 0.42F * wind;
+            this.leftClawOuter.zRot -= 0.42F * wind;
+            this.leftClawInner.zRot += 0.42F * wind;
+        } else if (t < 0.66F) {
+            float snap = Mth.sin(((t - 0.28F) / 0.38F) * Mth.HALF_PI) * s;
+            this.torso.xRot += Mth.lerp(snap, -0.12F * s, 0.28F * s);
+            this.rightArm.xRot -= Mth.lerp(snap, 0.65F * s, 1.24F * s);
+            this.leftArm.xRot -= Mth.lerp(snap, 0.55F * s, 1.02F * s);
+            this.rightForearm.xRot -= 0.38F * snap;
+            this.leftForearm.xRot -= 0.38F * snap;
+            float clamp = Mth.lerp(snap, 0.42F * s, -0.18F * s);
+            this.rightClawOuter.zRot += clamp;
+            this.rightClawInner.zRot -= clamp;
+            this.leftClawOuter.zRot -= clamp;
+            this.leftClawInner.zRot += clamp;
+        } else {
+            float u = (t - 0.66F) / 0.34F;
+            float fade = (1.0F - u * u * (3.0F - 2.0F * u)) * s;
+            this.torso.xRot += 0.28F * fade;
+            this.rightArm.xRot -= 1.24F * fade;
+            this.leftArm.xRot -= 1.02F * fade;
+            this.rightForearm.xRot -= 0.38F * fade;
+            this.leftForearm.xRot -= 0.38F * fade;
+        }
     }
 }

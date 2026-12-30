@@ -5,7 +5,6 @@ import com.latexcraft.v2.client.model.GooSlimeStalkerModel;
 import com.latexcraft.v2.entity.goo.GooSlimeStalkerEntity;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.MobRenderer;
-import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
 import net.minecraft.resources.Identifier;
 
 /**
@@ -21,21 +20,8 @@ public final class GooSlimeStalkerRenderer
             ModIdsV2.id("textures/entity/" + ModIdsV2.GOO_SLIME_STALKER + ".png");
 
     public GooSlimeStalkerRenderer(EntityRendererProvider.Context context) {
-        super(context, createAnimatedModel(context), 0.55F);
+        super(context, new GooSlimeStalkerModel(context.bakeLayer(GooSlimeStalkerModel.LAYER_LOCATION)), 0.55F);
         this.addLayer(new GooSlimeStalkerEyesLayer(this));
-    }
-
-    private static GooSlimeStalkerModel createAnimatedModel(EntityRendererProvider.Context context) {
-        return new GooSlimeStalkerModel(context.bakeLayer(GooSlimeStalkerModel.LAYER_LOCATION)) {
-            @Override
-            public void setupAnim(LivingEntityRenderState state) {
-                super.setupAnim(state);
-                if (state instanceof GooSlimeStalkerRenderState gooState
-                        && gooState.attackLungeProgress > 0.0F) {
-                    applyAttackLunge(gooState.attackLungeProgress);
-                }
-            }
-        };
     }
 
     @Override
