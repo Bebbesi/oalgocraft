@@ -291,6 +291,25 @@ public final class BlockEntityTracker implements IMachineTracker {
         }
     }
 
+    /**
+     * Looks up a tracked machine at {@code (bx, by, bz)}, falling back to {@code (bx, by - 1, bz)}
+     * under a single lock acquisition (used for chimney/exhaust particle throttling).
+     */
+    public @Nullable TrackedMachineState getTrackedStateOrBelow(int bx, int by, int bz, boolean checkBelow) {
+        if (trackedCount == 0) {
+            return null;
+        }
+        long posLong = BlockPos.asLong(bx, by, bz);
+        long belowLong = checkBelow ? BlockPos.asLong(bx, by - 1, bz) : 0L;
+        synchronized (indexLock) {
+            TrackedMachineState state = byPos.get(posLong);
+            if (state != null || !checkBelow) {
+                return state;
+            }
+            return byPos.get(belowLong);
+        }
+    }
+
     @Override
     public Optional<TrackedMachineState> getTrackedState(BlockPos pos) {
         if (pos == null) {

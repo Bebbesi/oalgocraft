@@ -189,8 +189,6 @@
         "scripts/gen_unify.py",
         "scripts/check_bridge_recipes.py",
         "scripts/fix_chemica_recipes.py",
-        "scripts/patch_*",
-        "scripts/scan_*",
         "config/almostunified/"
       ],
       "depends_on": [],
@@ -342,7 +340,7 @@
     },
     {
       "id": "port-26",
-      "goal": "Minecraft 26.4 / Java 25 (NeoForge 26.4.0.32-beta) port infrastructure: active mod sources in port/mods-src/ (oalgocraft-core, oalgocraft-client, fastworkbench, oalgomind, scalablelux, techoptimizer, create-control, oalgocraft-port-compat), port/modlist.26.4.lock.json, port/patches/, port/tools/, and port/jar-patches.json on the native Vulkan renderer.",
+      "goal": "Minecraft 26.4 / Java 25 (NeoForge 26.4.0.32-beta) port infrastructure: active mod sources in port/mods-src/ (oalgocraft-core, oalgocraft-client, fastworkbench, oalgomind, scalablelux, techoptimizer, create-control, create-low-heated, latexcraft, oalgocraft-port-compat), port/modlist.26.4.lock.json, port/patches/, port/tools/, and port/jar-patches.json on the native Vulkan renderer.",
       "paths": [
         "port/",
         "documentation/PORT_26_4.md",

@@ -5,7 +5,9 @@ import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.logging.LogUtils;
 import com.oalgocraft.client.render.PotatoSpriteOptimizer;
+import com.oalgocraft.client.render.RuntimeTextureCap;
 import com.oalgocraft.client.util.PotatoMode;
+import java.util.List;
 import java.util.Set;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.SpriteLoader;
@@ -50,6 +52,22 @@ public abstract class SpriteLoaderMixin {
 
     @Unique
     private volatile SpriteResourceLoader oalgocraft$potatoLoader;
+    @Unique
+    private volatile SpriteResourceLoader oalgocraft$runtimeCapLoader;
+
+    @ModifyVariable(
+            method = "stitch(Ljava/util/List;ILjava/util/concurrent/Executor;)Lnet/minecraft/client/renderer/texture/SpriteLoader$Preparations;",
+            at = @At("HEAD"),
+            argsOnly = true,
+            ordinal = 0)
+    private List<SpriteContents> oalgocraft$capOversizedSpritesForStitch(List<SpriteContents> sprites) {
+        RuntimeTextureCap.logStatsIfTracked(this.oalgocraft$runtimeCapLoader);
+        this.oalgocraft$runtimeCapLoader = null;
+        if (PotatoMode.isEnabled()) {
+            return sprites;
+        }
+        return RuntimeTextureCap.capOversizedSpritesForStitch(this.location, sprites);
+    }
 
     @ModifyVariable(
             method = "stitch(Ljava/util/List;ILjava/util/concurrent/Executor;)Lnet/minecraft/client/renderer/texture/SpriteLoader$Preparations;",
@@ -91,8 +109,11 @@ public abstract class SpriteLoaderMixin {
             @Local(argsOnly = true) ResourceManager resourceManager) {
         SpriteResourceLoader delegate = original.call(additionalMetadata);
         if (!PotatoMode.isEnabled()) {
-            return delegate;
+            SpriteResourceLoader capped = RuntimeTextureCap.wrapSpriteLoader(this.location, delegate);
+            this.oalgocraft$runtimeCapLoader = capped == delegate ? null : capped;
+            return capped;
         }
+        this.oalgocraft$runtimeCapLoader = null;
         SpriteResourceLoader wrapped = PotatoSpriteOptimizer.wrapLoader(
                 this.location, additionalMetadata, delegate, resourceManager);
         this.oalgocraft$potatoLoader = wrapped;

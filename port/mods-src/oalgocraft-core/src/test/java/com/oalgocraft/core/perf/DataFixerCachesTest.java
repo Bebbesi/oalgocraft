@@ -53,6 +53,36 @@ class DataFixerCachesTest {
     }
 
     @Test
+    void activeFixerSurvivesGcPressureWithoutSoftRefEvictionUntilIdleRelease() {
+        convertOldStructure();
+        assertTrue(LazyDataFixer.isMaterialized());
+        int buildsBefore = LazyDataFixer.buildCount();
+
+        // Strong retention managed by DataFixerCaches must survive GC cycles while active
+        // instead of dropping LazyDataFixer.CACHE behind DataFixerCaches' back under ZGC.
+        System.gc();
+        assertTrue(LazyDataFixer.isMaterialized(), "materialized DFU must not be dropped by GC while active");
+        convertOldStructure();
+        assertEquals(buildsBefore, LazyDataFixer.buildCount(), "active DFU must not rebuild after GC");
+        assertTrue(DataFixerCaches.release());
+        assertFalse(LazyDataFixer.isMaterialized());
+    }
+
+    @Test
+    void getSchemaMaterializationTracksLastUseForIdleRelease() {
+        assertTrue(DataFixerCaches.release());
+        assertFalse(LazyDataFixer.isMaterialized());
+
+        assertTrue(DataFixers.getDataFixer().getSchema(MC_1_20_1 * 10) != null);
+        assertTrue(LazyDataFixer.isMaterialized());
+        assertTrue(
+                DataFixerCaches.releaseIfIdle() > 0L,
+                "getSchema must record lastUse via DataFixerCaches.whileInUse so idle eviction tracks it");
+        assertTrue(DataFixerCaches.release());
+        assertFalse(LazyDataFixer.isMaterialized());
+    }
+
+    @Test
     void nothingIsReleasedDuringAConversion() {
         boolean released = DataFixerCaches.whileInUse(
                 () -> CompletableFuture.supplyAsync(DataFixerCaches::release).join());

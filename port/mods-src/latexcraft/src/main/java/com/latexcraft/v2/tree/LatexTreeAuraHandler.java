@@ -17,6 +17,7 @@ import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
@@ -46,11 +47,16 @@ public final class LatexTreeAuraHandler {
         }
         gameEventBus.addListener(LatexTreeAuraHandler::onPlayerTickPost);
         gameEventBus.addListener(LatexTreeAuraHandler::onEntityLeaveLevel);
+        gameEventBus.addListener(LatexTreeAuraHandler::onServerStopped);
     }
 
     /** Clears tracked per-player canopy state (for tests or server shutdown). */
     public static void clearState() {
         PLAYER_AURA_STATE.clear();
+    }
+
+    private static void onServerStopped(ServerStoppedEvent event) {
+        clearState();
     }
 
     private static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {

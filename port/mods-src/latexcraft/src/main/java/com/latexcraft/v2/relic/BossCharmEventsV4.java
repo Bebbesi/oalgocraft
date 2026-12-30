@@ -10,7 +10,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Common/server NeoForge event handler powering immediate Boss Relic Charm passives and optional
@@ -22,7 +22,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  *       multiplier and +2.0 safe fall block grace without transient attribute leaks.</li>
  *   <li>{@link MobEffectEvent.Applicable}: grants {@code broodmother_chitin_sigil} proactive
  *       immunity to {@code Poison} and {@code Slowness} at application time.</li>
- *   <li>{@link EntityTickEvent.Post}: when optional Curios is loaded, runs the same 20-tick
+ *   <li>{@link PlayerTickEvent.Post}: when optional Curios is loaded, runs the same 20-tick
  *       zero-GC passive charm pulse for charms equipped inside Curios's {@code charm} slot.</li>
  * </ul>
  *
@@ -95,12 +95,12 @@ public final class BossCharmEventsV4 {
         }
     }
 
-    private static void onEntityTick(EntityTickEvent.Post event) {
+    private static void onEntityTick(PlayerTickEvent.Post event) {
         if (!CuriosCompat.isCuriosLoaded()) {
             return;
         }
-        if (!(event.getEntity() instanceof Player player)
-                || player.level().isClientSide()
+        Player player = event.getEntity();
+        if (player.level().isClientSide()
                 || !player.isAlive()
                 || player.isSpectator()) {
             return;

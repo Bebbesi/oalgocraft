@@ -248,7 +248,8 @@ class FastBenchBugFixTest {
         }, 0);
         assertEquals(1, areturnCount.get(),
                 "handleShiftCraft must have a single exit path after slotChangedCraftingGrid so full-inventory breaks resync");
-        assertTrue(shiftCalls.contains("gridStateFingerprint"));
+        assertTrue(shiftCalls.contains("equalsSnapshot"),
+                "handleShiftCraft must compare exact GridSnapshot state in a single pass instead of hashing slots twice");
         assertTrue(shiftCalls.contains("shouldContinueShiftCraft"));
         assertTrue(shiftCalls.contains("slotChangedCraftingGrid"));
     }

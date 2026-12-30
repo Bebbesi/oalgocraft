@@ -3,11 +3,13 @@ package com.oalgocraft.client.adastra;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.logging.LogUtils;
 import earth.terrarium.adastra.common.items.armor.JetSuitItem;
+import it.unimi.dsi.fastutil.objects.ReferenceOpenHashSet;
 import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.model.geom.EntityModelSet;
@@ -25,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.player.PlayerModelType;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.equipment.Equippable;
@@ -41,7 +44,26 @@ import org.slf4j.Logger;
  */
 public final class SpaceSuitLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>> extends RenderLayer<S, M> {
     private static final Logger LOGGER = LogUtils.getLogger();
-    private static final Map<Identifier, Identifier> TEXTURE_CACHE = new HashMap<>();
+    private static final Map<Identifier, Identifier> TEXTURE_CACHE = new ConcurrentHashMap<>();
+    private static volatile ReferenceOpenHashSet<Item> adAstraItems;
+
+    private static boolean isAdAstraItem(Item item) {
+        ReferenceOpenHashSet<Item> cached = adAstraItems;
+        if (cached == null) {
+            ReferenceOpenHashSet<Item> built = new ReferenceOpenHashSet<>();
+            for (Item candidate : BuiltInRegistries.ITEM) {
+                Identifier id = BuiltInRegistries.ITEM.getKey(candidate);
+                if (id != null && "ad_astra".equals(id.getNamespace())) {
+                    built.add(candidate);
+                }
+            }
+            if (!built.isEmpty()) {
+                adAstraItems = built;
+            }
+            cached = built;
+        }
+        return cached.contains(item);
+    }
 
     private final EntityModelSet models;
     private final Map<Identifier, Map<EquipmentSlot, SpaceSuitModel<S>>> pieces = new HashMap<>();
@@ -85,7 +107,7 @@ public final class SpaceSuitLayer<S extends HumanoidRenderState, M extends Human
 
     private void submit(PoseStack pose, SubmitNodeCollector collector, int light, S state, ItemStack stack,
                         EquipmentSlot slot) {
-        if (stack.isEmpty() || !BuiltInRegistries.ITEM.getKey(stack.getItem()).getNamespace().equals("ad_astra")) return;
+        if (stack.isEmpty() || !isAdAstraItem(stack.getItem())) return;
         Equippable equippable = stack.get(DataComponents.EQUIPPABLE);
         if (equippable == null || equippable.slot() != slot || equippable.assetId().isEmpty()) return;
         Identifier suit = equippable.assetId().get().identifier();

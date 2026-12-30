@@ -31,6 +31,24 @@ final class StructureSearchLimitTest {
                 boolean.class,
                 long.class,
                 net.minecraft.world.level.levelgen.structure.placement.RandomSpreadStructurePlacement.class));
+        assertNotNull(net.minecraft.world.level.chunk.ChunkGenerator.class.getDeclaredMethod(
+                "getStructureGeneratingAt",
+                java.util.Set.class,
+                net.minecraft.world.level.LevelReader.class,
+                net.minecraft.world.level.StructureManager.class,
+                boolean.class,
+                net.minecraft.world.level.levelgen.structure.placement.StructurePlacement.class,
+                net.minecraft.world.level.ChunkPos.class));
+        assertNotNull(net.minecraft.world.level.levelgen.structure.placement.StructurePlacement.class.getMethod(
+                "isStructureChunk",
+                net.minecraft.world.level.chunk.ChunkGeneratorStructureState.class,
+                int.class,
+                int.class));
+        assertNotNull(net.minecraft.world.level.LevelReader.class.getMethod(
+                "getChunk",
+                int.class,
+                int.class,
+                net.minecraft.world.level.chunk.status.ChunkStatus.class));
     }
 
     @Test

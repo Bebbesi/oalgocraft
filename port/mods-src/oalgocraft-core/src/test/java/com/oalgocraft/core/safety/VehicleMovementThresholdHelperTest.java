@@ -11,18 +11,22 @@ class VehicleMovementThresholdHelperTest {
 
     @Test
     void immersiveAircraftGetsRelaxedBoundedThresholds() {
-        assertEquals(
-                VehicleMovementThresholdHelper.AIRCRAFT_MOVED_TOO_QUICKLY_SQR,
-                VehicleMovementThresholdHelper.movedTooQuicklyThreshold("immersive_aircraft", 100.0D, true)
-        );
-        assertEquals(
-                VehicleMovementThresholdHelper.AIRCRAFT_MOVED_WRONGLY_SQR,
-                VehicleMovementThresholdHelper.movedWronglyThreshold("immersive_aircraft", 0.0625D, true)
-        );
+        assertEquals(10_000.0D, VehicleMovementThresholdHelper.AIRCRAFT_MOVED_TOO_QUICKLY_SQR);
+        assertEquals(4.0D, VehicleMovementThresholdHelper.AIRCRAFT_MOVED_WRONGLY_SQR);
+        for (String ns : new String[] {"immersive_aircraft", "man_of_many_planes", "mts"}) {
+            assertEquals(
+                    VehicleMovementThresholdHelper.AIRCRAFT_MOVED_TOO_QUICKLY_SQR,
+                    VehicleMovementThresholdHelper.movedTooQuicklyThreshold(ns, 100.0D, true)
+            );
+            assertEquals(
+                    VehicleMovementThresholdHelper.AIRCRAFT_MOVED_WRONGLY_SQR,
+                    VehicleMovementThresholdHelper.movedWronglyThreshold(ns, 0.0625D, true)
+            );
+        }
         // Never lowers an already higher threshold.
         assertEquals(
-                2000.0D,
-                VehicleMovementThresholdHelper.movedTooQuicklyThreshold("immersive_aircraft", 2000.0D, true)
+                20_000.0D,
+                VehicleMovementThresholdHelper.movedTooQuicklyThreshold("immersive_aircraft", 20_000.0D, true)
         );
     }
 

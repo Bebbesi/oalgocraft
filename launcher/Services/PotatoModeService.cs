@@ -498,16 +498,28 @@ public static partial class PotatoModeService
         }
     }
 
+    private static readonly Dictionary<string, string> PotatoOptionsOverrideMap = BuildPotatoOptionsOverrideMap();
+
+    private static Dictionary<string, string> BuildPotatoOptionsOverrideMap()
+    {
+        var map = new Dictionary<string, string>(PotatoOptionsOverrides.Length, StringComparer.Ordinal);
+        foreach (var (key, value) in PotatoOptionsOverrides)
+            map[key] = value;
+        return map;
+    }
+
     internal static void ApplyPotatoOptionsTxt(string gameDirectory)
     {
         var optionsPath = Path.Combine(gameDirectory, "options.txt");
         if (IsReparsePoint(optionsPath))
             return;
 
+        string? originalText = null;
         List<string> lines;
         if (File.Exists(optionsPath))
         {
-            lines = File.ReadAllLines(optionsPath).ToList();
+            originalText = File.ReadAllText(optionsPath);
+            lines = SplitLines(originalText);
         }
         else
         {
@@ -530,14 +542,10 @@ public static partial class PotatoModeService
                 continue;
             }
 
-            foreach (var (overrideKey, overrideValue) in PotatoOptionsOverrides)
+            if (PotatoOptionsOverrideMap.TryGetValue(key, out var overrideValue))
             {
-                if (string.Equals(key, overrideKey, StringComparison.Ordinal))
-                {
-                    lines[i] = $"{overrideKey}:{overrideValue}";
-                    seen.Add(overrideKey);
-                    break;
-                }
+                lines[i] = $"{key}:{overrideValue}";
+                seen.Add(key);
             }
         }
 
@@ -547,7 +555,17 @@ public static partial class PotatoModeService
                 lines.Add($"{overrideKey}:{overrideValue}");
         }
 
-        WriteAtomicUtf8(optionsPath, string.Join("\n", lines) + "\n");
+        WriteAtomicUtf8(optionsPath, string.Join("\n", lines) + "\n", originalText: originalText);
+    }
+
+    private static List<string> SplitLines(string text)
+    {
+        var lines = new List<string>();
+        using var reader = new StringReader(text);
+        string? line;
+        while ((line = reader.ReadLine()) is not null)
+            lines.Add(line);
+        return lines;
     }
 
     internal static string StripBetterLeavesFromResourcePacks(string rawJson)

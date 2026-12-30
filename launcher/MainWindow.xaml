@@ -115,7 +115,7 @@
           <CheckBox x:Name="PotatoModeCheckBox" Grid.Row="8" Grid.ColumnSpan="3" Style="{StaticResource OptionCheckBox}"
                     Content="Potato Mode (Ultra Low-End / 4 GB RAM)"
                     Checked="PotatoModeCheckBox_Changed" Unchecked="PotatoModeCheckBox_Changed"
-                    ToolTip="Modalità Patata estrema per PC deboli (4 GB RAM / Intel UHD): toglie 16 mod pesanti/estetiche (JourneyMap, FBXSkins, IPN, Iceberg, Almanac, AmbientSounds, FancyMenu, Iris, DH, ETF/EMF, Better Camera, CrashAssistant, Spark, ServerCore); spegne Flywheel, Sound Physics, Subtle Effects, Particle Core, animazioni, skin 3D, cielo/nuvole/pioggia, foglie realistiche, Vosk e lista JEI di default; imposta render/sim distance 2, 854x480 e JVM ultra-leggera (-Xmx2176M). 100% compatibile col server e reversibile." />
+                    ToolTip="Modalità Patata estrema per PC deboli (4 GB RAM / Intel UHD): toglie 17 gruppi mod pesanti/estetiche (JourneyMap, FBXSkins, IPN, Iceberg, Almanac, AmbientSounds, FancyMenu, Iris, Radiante, DH, ETF/EMF, Better Camera, CrashAssistant, Spark, ServerCore); spegne Flywheel, Sound Physics, Subtle Effects, Particle Core, animazioni, skin 3D, cielo/nuvole/pioggia, foglie realistiche, Vosk e lista JEI di default; imposta render/sim distance 2, 854x480 e JVM ultra-leggera (-Xmx2176M). 100% compatibile col server e reversibile." />
 
           <Button x:Name="PlayButton" Grid.ColumnSpan="3" Style="{StaticResource TitleButton}"
                   MinHeight="54" FontSize="20" Content="Play" IsDefault="True" Click="PlayButton_Click" />

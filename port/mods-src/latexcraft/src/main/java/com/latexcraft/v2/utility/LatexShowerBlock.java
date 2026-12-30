@@ -233,7 +233,13 @@ public class LatexShowerBlock extends Block implements EntityBlock {
         if (liquid == ShowerLiquid.EMPTY) {
             return;
         }
-        spawnCurtainParticles(level, pos, state.getValue(FACING), liquid, random, 7);
+        if (level.getBlockEntity(pos) instanceof LatexShowerBlockEntity shower) {
+            double nozzleY = pos.getY() + NOZZLE_LOCAL_Y;
+            double floorY = shower.resolveCachedFloorSurfaceY(level, pos, nozzleY, PARTICLE_SCAN_CURSOR.get());
+            spawnCurtainParticlesAtFloor(level, pos, state.getValue(FACING), liquid, floorY, random, 7);
+        } else {
+            spawnCurtainParticles(level, pos, state.getValue(FACING), liquid, random, 7);
+        }
     }
 
     /**
@@ -301,11 +307,31 @@ public class LatexShowerBlock extends Block implements EntityBlock {
         if (liquid == null || liquid == ShowerLiquid.EMPTY) {
             return;
         }
+        double cy = pos.getY() + NOZZLE_LOCAL_Y;
+        double floorY = resolveFloorSurfaceY(level, pos, cy, PARTICLE_SCAN_CURSOR.get());
+        spawnCurtainParticlesAtFloor(level, pos, facing, liquid, floorY, random, count);
+    }
+
+    /**
+     * Emits falling droplets and floor splash particles using an already-resolved floor surface Y
+     * (zero redundant downward block/VoxelShape scans when called with a cached BE floorY).
+     */
+    public static void spawnCurtainParticlesAtFloor(
+            Level level,
+            BlockPos pos,
+            Direction facing,
+            ShowerLiquid liquid,
+            double floorY,
+            RandomSource random,
+            int count
+    ) {
+        if (liquid == null || liquid == ShowerLiquid.EMPTY) {
+            return;
+        }
         int dirIdx = facing.get2DDataValue();
         double cx = pos.getX() + NOZZLE_LOCAL_X[dirIdx];
         double cy = pos.getY() + NOZZLE_LOCAL_Y;
         double cz = pos.getZ() + NOZZLE_LOCAL_Z[dirIdx];
-        double floorY = resolveFloorSurfaceY(level, pos, cy, PARTICLE_SCAN_CURSOR.get());
         double streamDrop = Math.max(ShowerBowlLogic.SHOWER_MIN_STREAM_DROP, cy - floorY);
         double radius = ShowerBowlLogic.NOZZLE_SPRAY_RADIUS_BLOCKS * 0.92;
 

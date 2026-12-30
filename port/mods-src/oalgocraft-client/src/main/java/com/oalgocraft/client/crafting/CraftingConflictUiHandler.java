@@ -376,6 +376,13 @@ public final class CraftingConflictUiHandler {
     }
 
     private static void invalidateCache() {
+        if (cachedScreenRef == null
+                && cachedPlacement == null
+                && cachedLayoutHash == 0
+                && cachedCounterTotal == -1
+                && cachedTooltipLines == null) {
+            return;
+        }
         cachedScreenRef = null;
         cachedPlacement = null;
         cachedLayoutHash = 0;

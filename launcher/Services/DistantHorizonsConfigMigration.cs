@@ -21,12 +21,14 @@ public static class DistantHorizonsConfigMigration
     public const int MinSyncOnLoadRateLimit = 48;
     public const int MinGenerationRequestRateLimit = 20;
     public const int MinPlayerBandwidthLimit = 8000;
+    public const int MinGlobalBandwidthLimit = 8000;
     public const int MinRealTimeUpdateDistanceRadiusInChunks = 64;
     public const int MaxLodChunkRenderDistanceRadius = 512;
     public const int ClampedLodChunkRenderDistanceRadius = 384;
 
     private const string ServerSection = "server";
     private const string QualitySection = "client.advanced.graphics.quality";
+    private const string AutoUpdaterSection = "client.advanced.autoUpdater";
     private const string DebugWireframeSection = "client.advanced.debugging.debugWireframe";
 
     /// <summary>
@@ -214,6 +216,7 @@ public static class DistantHorizonsConfigMigration
                 "syncOnLoadRateLimit" => RaisePositiveInt(rawValue, MinSyncOnLoadRateLimit),
                 "generationRequestRateLimit" => RaisePositiveInt(rawValue, MinGenerationRequestRateLimit),
                 "playerBandwidthLimit" => RaisePositiveInt(rawValue, MinPlayerBandwidthLimit),
+                "globalBandwidthLimit" => RaisePositiveInt(rawValue, MinGlobalBandwidthLimit),
                 "realTimeUpdateDistanceRadiusInChunks" => RaisePositiveInt(rawValue, MinRealTimeUpdateDistanceRadiusInChunks),
                 _ => null,
             };
@@ -223,6 +226,13 @@ public static class DistantHorizonsConfigMigration
             key.Equals("lodChunkRenderDistanceRadius", StringComparison.Ordinal))
         {
             return ClampIntAbove(rawValue, MaxLodChunkRenderDistanceRadius, ClampedLodChunkRenderDistanceRadius);
+        }
+
+        if (section.Equals(AutoUpdaterSection, StringComparison.Ordinal) &&
+            (key.Equals("enableAutoUpdater", StringComparison.Ordinal) ||
+             key.Equals("enableSilentUpdates", StringComparison.Ordinal)))
+        {
+            return rawValue.Equals("true", StringComparison.Ordinal) ? "false" : null;
         }
 
         if (section.Equals(DebugWireframeSection, StringComparison.Ordinal) &&

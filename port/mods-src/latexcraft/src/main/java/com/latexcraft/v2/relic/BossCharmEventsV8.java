@@ -14,7 +14,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.living.LivingFallEvent;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Common/server NeoForge event handler powering Wave v1.0.66 Boss 9 &amp; Boss 10 Relic Charms
@@ -26,7 +26,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  *       {@code hydra_regeneration_charm} bearers.</li>
  *   <li>{@link LivingFallEvent}: feathered twilight landing cushion for {@code archon_eclipse_charm}
  *       bearers so eclipse glides always land safely.</li>
- *   <li>{@link EntityTickEvent.Post}: responsive 4-tick airborne Slow-Fall glide engagement for
+ *   <li>{@link PlayerTickEvent.Post}: responsive 4-tick airborne Slow-Fall glide engagement for
  *       {@code archon_eclipse_charm} and throttled 20-tick zero-GC passive pulses for charms
  *       equipped in optional Curios {@code charm} slot.</li>
  * </ul>
@@ -135,9 +135,9 @@ public final class BossCharmEventsV8 {
         }
     }
 
-    private static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof Player player)
-                || player.level().isClientSide()
+    private static void onEntityTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()
                 || !player.isAlive()
                 || player.isSpectator()) {
             return;

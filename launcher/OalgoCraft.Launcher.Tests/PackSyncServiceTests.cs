@@ -771,15 +771,72 @@ public sealed class PackSyncServiceTests : IDisposable
         Assert.True(sync.NeedsChannelSwitch(PackChannel.Development));
         modDownloadsWork = true;
 
-        // Mods follow the channel even when the player had put off a mod update.
+        // Mods follow the channel even when the player had put off a mod update, and the prefetched listing is reused.
+        var devCallsBefore = development.CallCount;
         await Sync(development, PackChannel.Development, syncMods: false);
+        Assert.Equal(devCallsBefore + 1, development.CallCount);
         Assert.Equal(["OnlyDev.jar", "Players-own.jar", "Shared.jar"], Jars());
         Assert.Equal("development", PackToml());
         Assert.False(sync.NeedsChannelSwitch(PackChannel.Development));
 
+        var mainCallsBefore = main.CallCount;
         await Sync(main, PackChannel.Main);
+        Assert.Equal(mainCallsBefore + 1, main.CallCount);
         Assert.Equal(["OnlyMain.jar", "Players-own.jar", "Shared.jar"], Jars());
         Assert.Equal("main", PackToml());
+    }
+
+    [Fact]
+    public async Task SyncAsync_RetriesTransientHttp503PerMod_AndSchedulesLargestFirst()
+    {
+        var paths = CreatePaths();
+        var smallBytes = Enumerable.Repeat((byte)'S', 32).ToArray();
+        var bigBytes = Enumerable.Repeat((byte)'B', 2048).ToArray();
+        var mediumBytes = Enumerable.Repeat((byte)'M', 512).ToArray();
+        var unsorted = new List<RemoteMod>
+        {
+            Mod("small.jar", smallBytes.Length, "etag-s", "small.jar"),
+            Mod("big.jar", bigBytes.Length, "etag-b", "big.jar"),
+            Mod("medium.jar", mediumBytes.Length, "etag-m", "medium.jar")
+        };
+        PackSyncService.SortLargestFirst(unsorted);
+        Assert.Equal(["big.jar", "medium.jar", "small.jar"], unsorted.Select(m => m.Name).ToArray());
+
+        var listing = new[]
+        {
+            Mod("small.jar", smallBytes.Length, "etag-s", "small.jar"),
+            Mod("big.jar", bigBytes.Length, "etag-b", "big.jar"),
+            Mod("medium.jar", mediumBytes.Length, "etag-m", "medium.jar")
+        };
+        var listingClient = new SequenceModListingClient([listing]);
+        var attempts = new ConcurrentDictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+        using var handler = new StubHttpMessageHandler((request, _) =>
+        {
+            if (request.RequestUri!.Host.Equals("api.github.com", StringComparison.OrdinalIgnoreCase))
+                return Task.FromResult(GitHubNotFound());
+            var file = Path.GetFileName(request.RequestUri.AbsolutePath);
+            var n = attempts.AddOrUpdate(file, 1, (_, c) => c + 1);
+            if (file == "big.jar" && n == 1)
+                return Task.FromResult(new HttpResponseMessage(HttpStatusCode.ServiceUnavailable));
+            return Task.FromResult(file switch
+            {
+                "big.jar" => BytesResponse(bigBytes),
+                "medium.jar" => BytesResponse(mediumBytes),
+                "small.jar" => BytesResponse(smallBytes),
+                _ => new HttpResponseMessage(HttpStatusCode.NotFound)
+            });
+        });
+
+        using var sync = new PackSyncService(paths, handler);
+        var result = await sync.SyncAsync(listingClient, reinstall: false,
+            new SyncProgress(new ConcurrentQueue<string>()), CancellationToken.None);
+
+        Assert.Equal(1, listingClient.CallCount);
+        Assert.Equal(2, attempts["big.jar"]);
+        Assert.Equal(1, attempts["medium.jar"]);
+        Assert.Equal(1, attempts["small.jar"]);
+        Assert.Equal(bigBytes, await File.ReadAllBytesAsync(Path.Combine(paths.GameDirectory, "mods", "big.jar")));
+        Assert.Contains("3 mods downloaded", result.Summary);
     }
 
     [Fact]

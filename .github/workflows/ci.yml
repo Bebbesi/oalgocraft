@@ -135,12 +135,13 @@ jobs:
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
-      - run: python scripts/ci_checks.py
+      - name: Every tracked file has a check (scripts/ci_coverage.py)
+        run: python scripts/ci_coverage.py --list
+      - name: Pack consistency checks (skipping syntax already verified by ci_coverage.py)
+        run: python scripts/ci_checks.py --pack-only
       - run: python -m unittest discover -s scripts -p test_jvm_flags.py -v
       - run: python -m unittest discover -s scripts -p test_testing_scripts.py -v
       - run: python -m unittest discover -s whitelistserver -p test_*.py -v
-      - name: Every tracked file has a check (scripts/ci_coverage.py)
-        run: python scripts/ci_coverage.py --list
       - name: JavaScript parses (KubeJS, website, and OalgoMind console)
         run: git ls-files -z '*.js' | xargs -0 -r -n1 -P "$(nproc)" node --check
       - name: Shell scripts parse

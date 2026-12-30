@@ -285,7 +285,7 @@ public static class ServerFilesService
         if (maxGigabytes is < 2 or > 128) throw new ArgumentOutOfRangeException(nameof(maxGigabytes), "Heap size must be between 2 and 128 GB.");
         var xms = ComputeRecommendedInitialHeapGb(maxGigabytes, useZgc);
         var windows = isWindows ?? OperatingSystem.IsWindows();
-        var maxDirect = maxGigabytes >= 16 ? "4G" : "2G";
+        var maxDirect = maxGigabytes >= 16 ? "2G" : (maxGigabytes >= 10 ? "1536m" : "1G");
         var flags = new List<string>(42)
         {
             $"-Xms{xms}G",
@@ -343,10 +343,15 @@ public static class ServerFilesService
             "-XX:NonNMethodCodeHeapSize=16m",
             "-XX:MetaspaceSize=768m",
             $"-XX:MaxDirectMemorySize={maxDirect}",
-            "-Dio.netty.allocator.maxOrder=9",
+            "-Dio.netty.allocator.type=pooled",
+            "-Dio.netty.allocator.maxOrder=8",
             "-Dio.netty.allocator.numHeapArenas=4",
             "-Dio.netty.allocator.numDirectArenas=4",
-            "-Dio.netty.recycler.maxCapacityPerThread=1024",
+            "-Dio.netty.allocator.smallCacheSize=64",
+            "-Dio.netty.allocator.normalCacheSize=32",
+            "-Dio.netty.allocator.maxCachedBufferCapacity=16384",
+            "-Dio.netty.allocator.cacheTrimIntervalMillis=5000",
+            "-Dio.netty.recycler.maxCapacityPerThread=512",
             "-Dio.netty.allocator.useCacheForAllThreads=false"
         });
         if (windows)
@@ -394,7 +399,14 @@ public static class ServerFilesService
         var hasSpikeTolerance = false;
         var hasNonNMethod = false;
         var hasMaxDirect = false;
-        var updated = new List<string>(lines.Count + 6);
+        var hasAotFlag = false;
+        var hasAnyNettyAllocator = false;
+        var hasNettyAllocatorType = false;
+        var hasNettySmallCache = false;
+        var hasNettyNormalCache = false;
+        var hasNettyMaxCachedCap = false;
+        var hasNettyCacheTrimMs = false;
+        var updated = new List<string>(lines.Count + 12);
         for (var i = 0; i < lines.Count; i++)
         {
             var line = i == 0 ? lines[i].TrimStart('\uFEFF') : lines[i];
@@ -440,12 +452,44 @@ public static class ServerFilesService
                 }
                 if (token.StartsWith("-XX:ZAllocationSpikeTolerance=", StringComparison.Ordinal)) hasSpikeTolerance = true;
                 if (token.StartsWith("-XX:NonNMethodCodeHeapSize=", StringComparison.Ordinal)) hasNonNMethod = true;
+                if (token.StartsWith("-XX:AOT", StringComparison.OrdinalIgnoreCase)) hasAotFlag = true;
+                if (token.StartsWith("-Dio.netty.allocator.", StringComparison.Ordinal))
+                {
+                    hasAnyNettyAllocator = true;
+                    if (token.StartsWith("-Dio.netty.allocator.type=", StringComparison.Ordinal))
+                    {
+                        hasNettyAllocatorType = true;
+                        if (token.Equals("-Dio.netty.allocator.type=adaptive", StringComparison.OrdinalIgnoreCase))
+                        {
+                            kept.Add("-Dio.netty.allocator.type=pooled");
+                            modified = true;
+                            continue;
+                        }
+                    }
+                    else if (token.Equals("-Dio.netty.allocator.maxOrder=9", StringComparison.Ordinal))
+                    {
+                        kept.Add("-Dio.netty.allocator.maxOrder=8");
+                        modified = true;
+                        continue;
+                    }
+                    else if (token.StartsWith("-Dio.netty.allocator.smallCacheSize=", StringComparison.Ordinal)) hasNettySmallCache = true;
+                    else if (token.StartsWith("-Dio.netty.allocator.normalCacheSize=", StringComparison.Ordinal)) hasNettyNormalCache = true;
+                    else if (token.StartsWith("-Dio.netty.allocator.maxCachedBufferCapacity=", StringComparison.Ordinal)) hasNettyMaxCachedCap = true;
+                    else if (token.StartsWith("-Dio.netty.allocator.cacheTrimIntervalMillis=", StringComparison.Ordinal)) hasNettyCacheTrimMs = true;
+                }
+                if (token.Equals("-Dio.netty.recycler.maxCapacityPerThread=1024", StringComparison.Ordinal))
+                {
+                    hasAnyNettyAllocator = true;
+                    kept.Add("-Dio.netty.recycler.maxCapacityPerThread=512");
+                    modified = true;
+                    continue;
+                }
                 if (token.StartsWith("-XX:MaxDirectMemorySize=", StringComparison.Ordinal))
                 {
                     hasMaxDirect = true;
-                    if (gigabytes >= 16 && ParseSizeMb(token["-XX:MaxDirectMemorySize=".Length..]) is > 0 and < 4096)
+                    if (gigabytes >= 16 && ParseSizeMb(token["-XX:MaxDirectMemorySize=".Length..]) is > 0 and < 2048)
                     {
-                        kept.Add("-XX:MaxDirectMemorySize=4G");
+                        kept.Add("-XX:MaxDirectMemorySize=2G");
                         modified = true;
                         continue;
                     }
@@ -458,7 +502,17 @@ public static class ServerFilesService
 
         if (usesZgc && !hasSpikeTolerance) updated.Add("-XX:ZAllocationSpikeTolerance=5");
         if (!hasNonNMethod) updated.Add("-XX:NonNMethodCodeHeapSize=16m");
-        if (!hasMaxDirect && gigabytes >= 16) updated.Add("-XX:MaxDirectMemorySize=4G");
+        if (!hasMaxDirect && gigabytes >= 16) updated.Add("-XX:MaxDirectMemorySize=2G");
+        else if (!hasMaxDirect && gigabytes >= 10) updated.Add("-XX:MaxDirectMemorySize=1536m");
+        if (hasAnyNettyAllocator)
+        {
+            if (!hasNettyAllocatorType) updated.Add("-Dio.netty.allocator.type=pooled");
+            if (!hasNettySmallCache) updated.Add("-Dio.netty.allocator.smallCacheSize=64");
+            if (!hasNettyNormalCache) updated.Add("-Dio.netty.allocator.normalCacheSize=32");
+            if (!hasNettyMaxCachedCap) updated.Add("-Dio.netty.allocator.maxCachedBufferCapacity=16384");
+            if (!hasNettyCacheTrimMs) updated.Add("-Dio.netty.allocator.cacheTrimIntervalMillis=5000");
+        }
+        if (effectiveMajor >= 25 && !hasAotFlag) updated.Add("-XX:AOTMode=off");
 
         // Keep leading comment headers (e.g. scripts/server_loader.py's managed header) on line 0.
         var insertAt = 0;

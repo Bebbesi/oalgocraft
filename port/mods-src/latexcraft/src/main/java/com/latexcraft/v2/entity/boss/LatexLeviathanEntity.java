@@ -78,6 +78,26 @@ public class LatexLeviathanEntity extends Monster {
     private static final DustParticleOptions CYAN_CORE_DUST =
             new DustParticleOptions(0x28E2F0, 1.15F);
 
+    private static final int SLAM_RING_POINTS = 20;
+    private static final int SHOCKWAVE_RING_POINTS = 24;
+    private static final double[] RING_COS_20 = new double[SLAM_RING_POINTS];
+    private static final double[] RING_SIN_20 = new double[SLAM_RING_POINTS];
+    private static final double[] RING_COS_24 = new double[SHOCKWAVE_RING_POINTS];
+    private static final double[] RING_SIN_24 = new double[SHOCKWAVE_RING_POINTS];
+
+    static {
+        for (int i = 0; i < SLAM_RING_POINTS; i++) {
+            double a = (Math.PI * 2.0 * i) / SLAM_RING_POINTS;
+            RING_COS_20[i] = Math.cos(a);
+            RING_SIN_20[i] = Math.sin(a);
+        }
+        for (int i = 0; i < SHOCKWAVE_RING_POINTS; i++) {
+            double a = (Math.PI * 2.0 * i) / SHOCKWAVE_RING_POINTS;
+            RING_COS_24[i] = Math.cos(a);
+            RING_SIN_24[i] = Math.sin(a);
+        }
+    }
+
     private final ServerBossEvent bossEvent;
     private final BlockPos.MutableBlockPos addSpawnProbe = new BlockPos.MutableBlockPos();
 
@@ -361,14 +381,20 @@ public class LatexLeviathanEntity extends Monster {
     }
 
     private void spawnSlamWarningRing(ServerLevel level, int remainingTicks) {
+        if (!level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+            return;
+        }
         double radius = LeviathanPhaseMath.slamRadius(this.currentPhase);
         float progress = 1.0F - Math.clamp(
                 (float) remainingTicks / (float) LeviathanPhaseMath.SLAM_TELEGRAPH_TICKS, 0.0F, 1.0F);
         double ringR = radius * (0.45 + 0.55 * progress);
-        for (int i = 0; i < 20; i++) {
-            double angle = (Math.PI * 2.0 * i) / 20.0 + progress;
-            double rx = this.getX() + Math.cos(angle) * ringR;
-            double rz = this.getZ() + Math.sin(angle) * ringR;
+        double rotCos = Math.cos(progress);
+        double rotSin = Math.sin(progress);
+        for (int i = 0; i < SLAM_RING_POINTS; i++) {
+            double baseC = RING_COS_20[i];
+            double baseS = RING_SIN_20[i];
+            double rx = this.getX() + (baseC * rotCos - baseS * rotSin) * ringR;
+            double rz = this.getZ() + (baseS * rotCos + baseC * rotSin) * ringR;
             level.sendParticles(
                     (i & 1) == 0 ? VIOLET_GOO_DUST : CYAN_CORE_DUST,
                     rx, this.getY() + 0.2, rz, 1, 0.1, 0.08, 0.1, 0.02);
@@ -422,14 +448,15 @@ public class LatexLeviathanEntity extends Monster {
         float baseDamage = LeviathanPhaseMath.slamDamage(this.currentPhase);
         double kb = LeviathanPhaseMath.slamKnockback(this.currentPhase);
 
-        // Radial glossy goo & obsidian splash ring
-        int ringPoints = 28;
-        for (int i = 0; i < ringPoints; i++) {
-            double angle = (Math.PI * 2.0 * i) / ringPoints;
-            double rx = this.getX() + Math.cos(angle) * (radius * 0.72);
-            double rz = this.getZ() + Math.sin(angle) * (radius * 0.72);
-            level.sendParticles(OBSIDIAN_GOO_DUST, rx, this.getY() + 0.45, rz, 3, 0.25, 0.25, 0.25, 0.08);
-            level.sendParticles(VIOLET_GOO_DUST, rx, this.getY() + 0.75, rz, 2, 0.2, 0.2, 0.2, 0.06);
+        // Radial glossy goo & obsidian splash ring (20 precomputed trig pts, count bumped for equal visual density & -29% packets)
+        if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+            double ringR = radius * 0.72;
+            for (int i = 0; i < SLAM_RING_POINTS; i++) {
+                double rx = this.getX() + RING_COS_20[i] * ringR;
+                double rz = this.getZ() + RING_SIN_20[i] * ringR;
+                level.sendParticles(OBSIDIAN_GOO_DUST, rx, this.getY() + 0.45, rz, 4, 0.25, 0.25, 0.25, 0.08);
+                level.sendParticles(VIOLET_GOO_DUST, rx, this.getY() + 0.75, rz, 3, 0.2, 0.2, 0.2, 0.06);
+            }
         }
 
         AABB box = this.getBoundingBox().inflate(radius, 2.5, radius);
@@ -459,6 +486,7 @@ public class LatexLeviathanEntity extends Monster {
         double radius = LeviathanPhaseMath.snareBurstRadius(this.currentPhase);
         int boundTicks = LeviathanPhaseMath.snareBoundDurationTicks(this.currentPhase);
         AABB box = this.getBoundingBox().inflate(radius, 3.5, radius);
+        boolean emitParticles = level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0);
 
         for (LivingEntity victim : level.getEntitiesOfClass(LivingEntity.class, box)) {
             if (!isHostileTarget(victim)) {
@@ -466,17 +494,19 @@ public class LatexLeviathanEntity extends Monster {
             }
             ModEffectsV2.applyRubberBound(victim, boundTicks, 0, victim.position());
             ModEffectsV2.applyBlackGooCoating(victim, 180, 0);
-            level.sendParticles(
-                    VIOLET_GOO_DUST,
-                    victim.getX(),
-                    victim.getY() + victim.getBbHeight() * 0.5,
-                    victim.getZ(),
-                    14,
-                    0.45,
-                    0.45,
-                    0.45,
-                    0.06
-            );
+            if (emitParticles) {
+                level.sendParticles(
+                        VIOLET_GOO_DUST,
+                        victim.getX(),
+                        victim.getY() + victim.getBbHeight() * 0.5,
+                        victim.getZ(),
+                        14,
+                        0.45,
+                        0.45,
+                        0.45,
+                        0.06
+                );
+            }
         }
 
         summonAdds(level);
@@ -557,7 +587,8 @@ public class LatexLeviathanEntity extends Monster {
                     mobAdd.setTarget(this.getTarget());
                 }
             }
-            if (level.addFreshEntity(add)) {
+            if (level.addFreshEntity(add)
+                    && level.hasNearbyAlivePlayer(sx, sy, sz, 72.0)) {
                 level.sendParticles(ParticleTypes.PORTAL, sx, sy + 0.8, sz, 20, 0.4, 0.6, 0.4, 0.12);
                 level.sendParticles(OBSIDIAN_GOO_DUST, sx, sy + 0.5, sz, 10, 0.35, 0.35, 0.35, 0.05);
             }
@@ -585,12 +616,14 @@ public class LatexLeviathanEntity extends Monster {
     /** Phase 3 dark goo rain over the arena. */
     private void performDarkGooRain(ServerLevel level) {
         double radius = LeviathanPhaseMath.gooRainRadius(this.currentPhase);
-        for (int i = 0; i < 24; i++) {
-            double rx = this.getX() + (this.random.nextDouble() - 0.5) * 2.0 * radius;
-            double rz = this.getZ() + (this.random.nextDouble() - 0.5) * 2.0 * radius;
-            double ry = this.getY() + 4.5 + this.random.nextDouble() * 3.0;
-            level.sendParticles(OBSIDIAN_GOO_DUST, rx, ry, rz, 2, 0.15, 0.4, 0.15, 0.02);
-            level.sendParticles(ParticleTypes.FALLING_OBSIDIAN_TEAR, rx, ry, rz, 1, 0.1, 0.1, 0.1, 0.0);
+        if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+            for (int i = 0; i < 16; i++) {
+                double rx = this.getX() + (this.random.nextDouble() - 0.5) * 2.0 * radius;
+                double rz = this.getZ() + (this.random.nextDouble() - 0.5) * 2.0 * radius;
+                double ry = this.getY() + 4.5 + this.random.nextDouble() * 3.0;
+                level.sendParticles(OBSIDIAN_GOO_DUST, rx, ry, rz, 3, 0.20, 0.4, 0.20, 0.02);
+                level.sendParticles(ParticleTypes.FALLING_OBSIDIAN_TEAR, rx, ry, rz, 2, 0.15, 0.1, 0.15, 0.0);
+            }
         }
 
         AABB box = this.getBoundingBox().inflate(radius, 5.0, radius);
@@ -627,12 +660,14 @@ public class LatexLeviathanEntity extends Monster {
         double radius = LeviathanPhaseMath.shockwaveRadius(this.currentPhase);
         float baseDamage = LeviathanPhaseMath.shockwaveDamage(this.currentPhase);
 
-        for (int i = 0; i < 36; i++) {
-            double angle = (Math.PI * 2.0 * i) / 36.0;
-            double rx = this.getX() + Math.cos(angle) * (radius * 0.65);
-            double rz = this.getZ() + Math.sin(angle) * (radius * 0.65);
-            level.sendParticles(ParticleTypes.CRIT, rx, this.getY() + 1.0, rz, 2, 0.15, 0.15, 0.15, 0.18);
-            level.sendParticles(CYAN_CORE_DUST, rx, this.getY() + 1.2, rz, 2, 0.15, 0.2, 0.15, 0.08);
+        if (level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+            double ringR = radius * 0.65;
+            for (int i = 0; i < SHOCKWAVE_RING_POINTS; i++) {
+                double rx = this.getX() + RING_COS_24[i] * ringR;
+                double rz = this.getZ() + RING_SIN_24[i] * ringR;
+                level.sendParticles(ParticleTypes.CRIT, rx, this.getY() + 1.0, rz, 3, 0.15, 0.15, 0.15, 0.18);
+                level.sendParticles(CYAN_CORE_DUST, rx, this.getY() + 1.2, rz, 3, 0.15, 0.2, 0.15, 0.08);
+            }
         }
 
         AABB box = this.getBoundingBox().inflate(radius, 3.0, radius);
@@ -831,6 +866,9 @@ public class LatexLeviathanEntity extends Monster {
     }
 
     private void spawnDeathExplosionParticles(ServerLevel level) {
+        if (!level.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 72.0)) {
+            return;
+        }
         double cx = this.getX();
         double cy = this.getY() + 2.0;
         double cz = this.getZ();

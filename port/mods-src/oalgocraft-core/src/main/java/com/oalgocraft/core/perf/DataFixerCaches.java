@@ -20,7 +20,8 @@ import java.util.function.Supplier;
  * reference without freeing anything. The maps only save time: a missing entry is computed again.
  */
 public final class DataFixerCaches {
-    static final long IDLE_NANOS = TimeUnit.SECONDS.toNanos(60);
+    static final long DEFAULT_IDLE_SECONDS = 60L;
+    static final long IDLE_NANOS = TimeUnit.SECONDS.toNanos(readIdleSeconds());
 
     /** Held for reading while converting. The release only tries to write: conversions never queue behind it. */
     private static final ReentrantReadWriteLock IN_USE = new ReentrantReadWriteLock();
@@ -30,14 +31,45 @@ public final class DataFixerCaches {
 
     private DataFixerCaches() {}
 
+    @FunctionalInterface
+    public interface CheckedSupplier<T, E extends Throwable> {
+        T get() throws E;
+    }
+
+    static long readIdleSeconds() {
+        String raw = System.getProperty("oalgocraft.dfu.idleSeconds");
+        if (raw == null || raw.isBlank()) {
+            return DEFAULT_IDLE_SECONDS;
+        }
+        try {
+            return Math.clamp(Long.parseLong(raw.trim()), 5L, 3600L);
+        } catch (NumberFormatException ignored) {
+            return DEFAULT_IDLE_SECONDS;
+        }
+    }
+
     /** Runs a conversion; the caches stay until it is over. Can be nested. */
     public static <T> T whileInUse(Supplier<T> conversion) {
         IN_USE.readLock().lock();
         try {
             return conversion.get();
         } finally {
-            IN_USE.readLock().unlock();
             lastUse = System.nanoTime();
+            IN_USE.readLock().unlock();
+            if (CHECK_SCHEDULED.compareAndSet(false, true)) {
+                checkAfter(IDLE_NANOS);
+            }
+        }
+    }
+
+    /** Checked-exception variant for {@link net.minecraft.util.filefix.FileFixerUpper} calls. */
+    public static <T, E extends Throwable> T whileInUseChecked(CheckedSupplier<T, E> conversion) throws E {
+        IN_USE.readLock().lock();
+        try {
+            return conversion.get();
+        } finally {
+            lastUse = System.nanoTime();
+            IN_USE.readLock().unlock();
             if (CHECK_SCHEDULED.compareAndSet(false, true)) {
                 checkAfter(IDLE_NANOS);
             }
