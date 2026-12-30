@@ -265,10 +265,13 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
         }
         Level lvl = this.level();
         int bx = Mth.floor(this.getX());
-        int by = Math.clamp(Mth.floor(this.getY() + 0.50), lvl.getMinY() + 1, lvl.getMaxY() - 2);
+        int minY = lvl.getMinY() + 1;
+        int maxY = lvl.getMaxY() - 2;
+        int rawY = Mth.floor(this.getY() + 0.50);
+        int by = minY <= maxY ? Math.clamp(rawY, minY, maxY) : rawY;
         int bz = Mth.floor(this.getZ());
         this.probePos.set(bx, by, bz);
-        if (!lvl.isLoaded(this.probePos)) {
+        if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
             return false;
         }
         FluidState fs = lvl.getFluidState(this.probePos);
@@ -655,7 +658,10 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
         }
         this.stalePlayersScratch.clear();
         for (ServerPlayer player : this.bossEvent.getPlayers()) {
-            if (player.isRemoved() || player.level() != level || player.distanceToSqr(this) > 192.0 * 192.0) {
+            if (player.isRemoved()
+                    || player.hasDisconnected()
+                    || player.level() != level
+                    || player.distanceToSqr(this) > 192.0 * 192.0) {
                 this.stalePlayersScratch.add(player);
             }
         }
@@ -708,7 +714,8 @@ public final class AbyssalTrenchBehemothEntity extends Monster {
             clearBossBar();
             serverLevel.playSound(
                     null, this.blockPosition(), ModSoundsV2.V3_BOSS_DEFEAT_FANFARE.get(), SoundSource.HOSTILE, 2.2F, 0.92F);
-            if (canEmitServerBurst()) {
+            if (canEmitServerBurst()
+                    && serverLevel.hasNearbyAlivePlayer(this.getX(), this.getY(), this.getZ(), 64.0)) {
                 serverLevel.sendParticles(BIOLUM_CYAN_DUST, this.getX(), this.getY() + 1.4, this.getZ(), 6, 1.4, 1.0, 1.4, 0.09);
                 serverLevel.sendParticles(ParticleTypes.SQUID_INK, this.getX(), this.getY() + 1.5, this.getZ(), 6, 1.3, 0.9, 1.3, 0.08);
             }
