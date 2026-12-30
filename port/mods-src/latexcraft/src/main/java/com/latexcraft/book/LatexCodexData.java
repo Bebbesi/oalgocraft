@@ -93,9 +93,9 @@ public final class LatexCodexData {
 
     private static final RecipeGrid REC_LATEX_VAT = new RecipeGrid(
             List.of(
-                    "minecraft:iron_ingot", EMPTY,                  "minecraft:iron_ingot",
-                    "minecraft:iron_ingot", EMPTY,                  "minecraft:iron_ingot",
-                    "minecraft:iron_ingot", "minecraft:iron_ingot", "minecraft:iron_ingot"
+                    "minecraft:iron_ingot", EMPTY,                    "minecraft:iron_ingot",
+                    "minecraft:iron_ingot", EMPTY,                    "minecraft:iron_ingot",
+                    "minecraft:iron_ingot", "minecraft:copper_ingot", "minecraft:iron_ingot"
             ),
             "latexcraft:latex_vat", 1, "codex.latexcraft.rec.latex_vat"
     );
