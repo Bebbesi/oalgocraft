@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:abyssal_kelp_frond",
+    "latexcraft:abyssal_kelp_frond",
+    "latexcraft:abyssal_kelp_frond"
+  ],
+  "result": {
+    "id": "latexcraft:latex_sheet",
+    "count": 2
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/luminous_amber_stalagmite"
+      },
+      {
+        "model": "latexcraft:block/luminous_amber_stalagmite",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/luminous_amber_stalagmite",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/luminous_amber_stalagmite",
+        "y": 270
+      }
+    ]
+  }
+}

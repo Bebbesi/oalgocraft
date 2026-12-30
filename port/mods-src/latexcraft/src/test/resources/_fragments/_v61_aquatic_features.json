@@ -1,0 +1,26 @@
+{
+  "decoration_step": "vegetal_decoration",
+  "canonical_step_order": [
+    "latexcraft:v61_aquatic_coral_anemone_bed",
+    "latexcraft:v61_floating_lotus_lantern_patch",
+    "latexcraft:v61_abyssal_kelp_vent_grove",
+    "latexcraft:v61_weeping_crystal_curtain_hang"
+  ],
+  "biomes": {
+    "latexcraft:latex_basin": [
+      "latexcraft:v61_aquatic_coral_anemone_bed",
+      "latexcraft:v61_floating_lotus_lantern_patch",
+      "latexcraft:v61_abyssal_kelp_vent_grove"
+    ],
+    "latexcraft:pearlescent_latex_marsh": [
+      "latexcraft:v61_aquatic_coral_anemone_bed",
+      "latexcraft:v61_floating_lotus_lantern_patch",
+      "latexcraft:v61_abyssal_kelp_vent_grove"
+    ],
+    "latexcraft:bioluminescent_abyss_canyon": [
+      "latexcraft:v61_aquatic_coral_anemone_bed",
+      "latexcraft:v61_abyssal_kelp_vent_grove",
+      "latexcraft:v61_weeping_crystal_curtain_hang"
+    ]
+  }
+}

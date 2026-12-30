@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/floating_lotus_lantern"
+      },
+      {
+        "model": "latexcraft:block/floating_lotus_lantern",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/floating_lotus_lantern",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/floating_lotus_lantern",
+        "y": 270
+      }
+    ]
+  }
+}

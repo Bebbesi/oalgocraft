@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/bioluminescent_sea_anemone"
+      },
+      {
+        "model": "latexcraft:block/bioluminescent_sea_anemone",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/bioluminescent_sea_anemone",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/bioluminescent_sea_anemone",
+        "y": 270
+      }
+    ]
+  }
+}

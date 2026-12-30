@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:resin_lotus",
+    "latexcraft:luminous_goo_bell",
+    "latexcraft:raw_latex_bottle"
+  ],
+  "result": {
+    "id": "latexcraft:floating_lotus_lantern",
+    "count": 2
+  }
+}
