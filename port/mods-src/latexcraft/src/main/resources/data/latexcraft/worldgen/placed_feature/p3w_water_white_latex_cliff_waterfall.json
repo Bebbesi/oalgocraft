@@ -1,0 +1,27 @@
+{
+  "feature": "latexcraft:p3w_water_white_latex_cliff_waterfall",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 32
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 85
+        },
+        "max_inclusive": {
+          "absolute": 155
+        }
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}
