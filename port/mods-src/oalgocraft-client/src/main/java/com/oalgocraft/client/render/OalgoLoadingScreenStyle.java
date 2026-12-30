@@ -81,6 +81,8 @@ public final class OalgoLoadingScreenStyle {
 
     public static final String TAGLINE = "A JOURNEY THROUGH SIXTEEN AGES";
     public static final String WATERMARK_TEXT = "BETA TEST";
+    public static final double TITLE_PARALLAX_SPEED = 0.000035;
+    public static final double LOADING_PARALLAX_SPEED = 0.000045;
 
     private static final boolean ENABLED = parseEnabled(System.getProperty(ENABLED_PROPERTY));
 
@@ -88,6 +90,15 @@ public final class OalgoLoadingScreenStyle {
 
     public static boolean isEnabled() {
         return ENABLED;
+    }
+
+    /**
+     * Title/loading artwork ({@code sky.png}, {@code far.png}, {@code near.png}, {@code logo.png},
+     * ~36.5 MiB RGBA) must only be released once the player enters a world and no loading overlay
+     * is drawing them, avoiding re-decode/re-upload stalls when opening Options or Singleplayer.
+     */
+    public static boolean shouldReleaseTitleTextures(boolean hasLevel, boolean overlayActive) {
+        return hasLevel && !overlayActive;
     }
 
     static boolean parseEnabled(String raw) {
@@ -193,21 +204,48 @@ public final class OalgoLoadingScreenStyle {
         if (text == null || text.isEmpty() || scale <= 0 || sink == null) {
             return;
         }
+        // Coalesce contiguous horizontal lit bits per row (all shadow runs first, then all fg runs),
+        // producing identical pixel coverage with ~3-4x fewer fill quads per frame.
+        drawPixelTextPass(text, leftX + scale, topY + scale, scale, shadowColor, sink);
+        drawPixelTextPass(text, leftX, topY, scale, fgColor, sink);
+    }
+
+    private static void drawPixelTextPass(
+            String text, int leftX, int topY, int scale, int color, PixelFillSink sink) {
         int cursorX = leftX;
         int stepX = (PIXEL_GLYPH_WIDTH + PIXEL_GLYPH_SPACING) * scale;
+        int len = text.length();
 
-        for (int idx = 0; idx < text.length(); idx++) {
+        for (int idx = 0; idx < len; idx++) {
             byte[] rows = pixelGlyphRows(text.charAt(idx));
             if (rows != null) {
                 for (int row = 0; row < PIXEL_GLYPH_HEIGHT; row++) {
                     int bits = rows[row];
+                    if (bits == 0) {
+                        continue;
+                    }
                     int py = topY + row * scale;
-                    for (int col = 0; col < PIXEL_GLYPH_WIDTH; col++) {
-                        if ((bits & (1 << (PIXEL_GLYPH_WIDTH - 1 - col))) != 0) {
-                            int px = cursorX + col * scale;
-                            sink.fill(px + scale, py + scale, px + 2 * scale, py + 2 * scale, shadowColor);
-                            sink.fill(px, py, px + scale, py + scale, fgColor);
+                    int py1 = py + scale;
+                    int col = 0;
+                    while (col < PIXEL_GLYPH_WIDTH) {
+                        while (col < PIXEL_GLYPH_WIDTH
+                                && (bits & (1 << (PIXEL_GLYPH_WIDTH - 1 - col))) == 0) {
+                            col++;
                         }
+                        if (col >= PIXEL_GLYPH_WIDTH) {
+                            break;
+                        }
+                        int runStart = col;
+                        while (col < PIXEL_GLYPH_WIDTH
+                                && (bits & (1 << (PIXEL_GLYPH_WIDTH - 1 - col))) != 0) {
+                            col++;
+                        }
+                        sink.fill(
+                                cursorX + runStart * scale,
+                                py,
+                                cursorX + col * scale,
+                                py1,
+                                color);
                     }
                 }
             }
@@ -216,11 +254,15 @@ public final class OalgoLoadingScreenStyle {
     }
 
     public static float computeParallaxU(int textureWidth, double parallax, double elapsedMs) {
+        return computeParallaxU(textureWidth, parallax, elapsedMs, LOADING_PARALLAX_SPEED);
+    }
+
+    public static float computeParallaxU(int textureWidth, double parallax, double elapsedMs, double speed) {
         int maxU = Math.max(0, textureWidth - 1920);
-        if (maxU == 0 || parallax == 0.0) {
+        if (maxU == 0 || parallax == 0.0 || speed == 0.0) {
             return 0.0F;
         }
-        double phase = (elapsedMs * 0.000045 * parallax) % (Math.PI * 2.0);
+        double phase = (elapsedMs * speed * parallax) % (Math.PI * 2.0);
         return (float) ((0.5 - Math.cos(phase) * 0.5) * maxU);
     }
 

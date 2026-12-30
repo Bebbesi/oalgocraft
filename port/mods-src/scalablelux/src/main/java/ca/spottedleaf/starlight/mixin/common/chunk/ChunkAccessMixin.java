@@ -10,6 +10,7 @@ import net.minecraft.world.level.LevelAccessor;
 import net.minecraft.world.level.LevelHeightAccessor;
 import net.minecraft.world.level.chunk.ChunkAccess;
 import net.minecraft.world.level.chunk.ChunkSource;
+import net.minecraft.world.level.chunk.EmptyLevelChunk;
 import net.minecraft.world.level.chunk.ImposterProtoChunk;
 import net.minecraft.world.level.lighting.ChunkSkyLightSources;
 import org.spongepowered.asm.mixin.Final;
@@ -41,6 +42,9 @@ public abstract class ChunkAccessMixin implements ExtendedChunk {
 
     @Unique
     private volatile boolean[] scalablelux$blockEmptinessMap;
+
+    @Unique
+    private volatile int scalablelux$highestNonEmptySkySection = Integer.MIN_VALUE;
 
     @Override
     public SWMRNibbleArray[] scalablelux$getBlockNibbles() {
@@ -82,6 +86,16 @@ public abstract class ChunkAccessMixin implements ExtendedChunk {
         this.scalablelux$blockEmptinessMap = emptinessMap;
     }
 
+    @Override
+    public int scalablelux$getHighestNonEmptySkySection() {
+        return this.scalablelux$highestNonEmptySkySection;
+    }
+
+    @Override
+    public void scalablelux$setHighestNonEmptySkySection(final int sectionY) {
+        this.scalablelux$highestNonEmptySkySection = sectionY;
+    }
+
     /**
      * @reason Remove unused skylight sources, and initialise nibble arrays.
      * @author Spottedleaf
@@ -95,7 +109,7 @@ public abstract class ChunkAccessMixin implements ExtendedChunk {
     private void nullSources(CallbackInfo ci) {
         if (scalablelux$usingStarlight()) {
             this.skyLightSources = null;
-            if (!((Object)this instanceof ImposterProtoChunk)) {
+            if (!((Object)this instanceof ImposterProtoChunk) && !((Object)this instanceof EmptyLevelChunk)) {
                 this.scalablelux$setBlockNibbles(StarLightEngine.getFilledEmptyLight(levelHeightAccessor));
                 this.scalablelux$setSkyNibbles(StarLightEngine.getFilledEmptyLight(levelHeightAccessor));
             }

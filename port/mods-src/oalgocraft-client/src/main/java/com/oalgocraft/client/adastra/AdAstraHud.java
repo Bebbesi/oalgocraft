@@ -28,6 +28,7 @@ import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterHudLayersEvent;
 
 /**
@@ -55,6 +56,19 @@ public final class AdAstraHud {
         event.registerAboveAll(Identifier.fromNamespaceAndPath(OalgoCraftClient.MOD_ID, "ad_astra"), AdAstraHud::render);
     }
 
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        lastEnergyChest = null;
+        lastEnergyGameTime = Long.MIN_VALUE;
+        hasCachedEnergy = false;
+        lastLanderGameTime = Long.MIN_VALUE;
+        lastLanderAirBelow = false;
+        lastLaunchSeconds = Integer.MIN_VALUE;
+        lastLanderDistance = Integer.MIN_VALUE;
+        lastJumpKeyMsg = null;
+        lastLanderHint = null;
+    }
+
     private static void render(GuiGraphicsExtractor graphics) {
         Minecraft minecraft = Minecraft.getInstance();
         LocalPlayer player = minecraft.player;
@@ -71,8 +85,22 @@ public final class AdAstraHud {
         if (!SpaceSuitItem.hasFullSet(player) || !(chest.getItem() instanceof SpaceSuitItem suit)) return;
         oxygen(graphics, minecraft.font, SpaceSuitItem.getOxygenAmount(player), ((AdAstraSuitTankAccessor) suit).getTankSize());
         if (SpaceSuitItem.hasFullJetSuitSet(player)) {
-            ValueStorage energy = new ModifyOnlyContext(chest).find(EnergyApi.ITEM);
-            if (energy != null) battery(graphics, minecraft.font, energy.getStoredAmount(), energy.getCapacity());
+            long gameTime = player.level().getGameTime();
+            if (chest != lastEnergyChest || gameTime != lastEnergyGameTime) {
+                lastEnergyChest = chest;
+                lastEnergyGameTime = gameTime;
+                ValueStorage energy = new ModifyOnlyContext(chest).find(EnergyApi.ITEM);
+                if (energy != null) {
+                    hasCachedEnergy = true;
+                    cachedEnergyAmount = energy.getStoredAmount();
+                    cachedEnergyCapacity = energy.getCapacity();
+                } else {
+                    hasCachedEnergy = false;
+                }
+            }
+            if (hasCachedEnergy) {
+                battery(graphics, minecraft.font, cachedEnergyAmount, cachedEnergyCapacity);
+            }
         }
     }
 
@@ -158,9 +186,23 @@ public final class AdAstraHud {
     }
 
     private static void lander(GuiGraphicsExtractor graphics, Minecraft minecraft, Lander lander) {
-        if (!lander.level().getBlockState(lander.getOnPos().below(2)).isAir()) return;
-        int ground = lander.level().getHeight(Heightmap.Types.WORLD_SURFACE, lander.getBlockX(), lander.getBlockZ());
-        int distance = Math.max(0, lander.getBlockY() - ground);
+        long gameTime = lander.level().getGameTime();
+        int bx = lander.getBlockX();
+        int by = lander.getBlockY();
+        int bz = lander.getBlockZ();
+        if (gameTime != lastLanderGameTime || bx != lastLanderX || by != lastLanderY || bz != lastLanderZ) {
+            lastLanderGameTime = gameTime;
+            lastLanderX = bx;
+            lastLanderY = by;
+            lastLanderZ = bz;
+            lastLanderAirBelow = lander.level().getBlockState(lander.getOnPos().below(2)).isAir();
+            if (lastLanderAirBelow) {
+                int ground = lander.level().getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz);
+                lastLanderDistanceCached = Math.max(0, by - ground);
+            }
+        }
+        if (!lastLanderAirBelow) return;
+        int distance = lastLanderDistanceCached;
 
         graphics.pose().pushMatrix();
         graphics.pose().translate(graphics.guiWidth() / 2F, graphics.guiHeight() / 2F);
@@ -194,6 +236,17 @@ public final class AdAstraHud {
     private static Component lastLanderHint;
     private static int lastLanderDistance = Integer.MIN_VALUE;
     private static String lastLanderDistanceText = "0";
+    private static ItemStack lastEnergyChest;
+    private static long lastEnergyGameTime = Long.MIN_VALUE;
+    private static boolean hasCachedEnergy;
+    private static long cachedEnergyAmount;
+    private static long cachedEnergyCapacity;
+    private static long lastLanderGameTime = Long.MIN_VALUE;
+    private static int lastLanderX = Integer.MIN_VALUE;
+    private static int lastLanderY = Integer.MIN_VALUE;
+    private static int lastLanderZ = Integer.MIN_VALUE;
+    private static boolean lastLanderAirBelow;
+    private static int lastLanderDistanceCached;
 
     static String percent(double ratio) {
         int tenths = Math.clamp((int) Math.round(ratio * 1000.0D), 0, 1000);

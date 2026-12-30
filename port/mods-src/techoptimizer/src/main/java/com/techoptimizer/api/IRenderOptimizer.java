@@ -2,7 +2,9 @@ package com.techoptimizer.api;
 
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
+import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -45,6 +47,20 @@ public interface IRenderOptimizer {
         @Nullable BlockEntityRenderState state,
         boolean hasBreakProgress
     ) {
+    }
+
+    /**
+     * Notifies the optimizer that a client block changed so cached render states and occlusion
+     * entries can be invalidated immediately.
+     */
+    default void onBlockUpdated(BlockPos pos, @Nullable BlockState oldState, @Nullable BlockState newState) {
+    }
+
+    /**
+     * Discards any per-extraction skipped-return marker if vanilla exited early without invoking
+     * {@link #onRenderStateExtracted}.
+     */
+    default void onExtractionAborted() {
     }
 
     default float adjustAnimationPartialTick(BlockEntity blockEntity, float rawPartialTick) {

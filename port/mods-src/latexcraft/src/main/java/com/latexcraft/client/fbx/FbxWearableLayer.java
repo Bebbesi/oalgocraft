@@ -2,6 +2,7 @@ package com.latexcraft.client.fbx;
 
 import com.latexcraft.ModConfig;
 import com.latexcraft.client.fbx.polish.FbxPolishHooks;
+import com.latexcraft.leash.LeashClientCache;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -225,6 +226,14 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
         if (slot == null || !hasActiveFbxAvatar(state)) {
             return false;
         }
+        return isSlotRenderedByFbx(true, slot);
+    }
+
+    /** Fast overload reusing a pre-evaluated {@link #hasActiveFbxAvatar(AvatarRenderState)} check. */
+    public static boolean isSlotRenderedByFbx(boolean hasFbxAvatar, @Nullable FbxWearableSlot slot) {
+        if (!hasFbxAvatar || slot == null) {
+            return false;
+        }
         TuningHook hook = tuningHook;
         if (hook != null && !hook.isSlotVisible(slot)) {
             return false;
@@ -249,7 +258,10 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
             return;
         }
 
-        boolean shadowPass = FbxSkinsBridge.isIrisShadowPass() || FbxPolishHooks.shouldSkipShadowPass();
+        boolean shadowPass = FbxSkinsBridge.isIrisShadowPass();
+        if (!shadowPass && (hook == null || hook.skipInIrisShadowPass())) {
+            shadowPass = FbxPolishHooks.shouldSkipShadowPass();
+        }
         if (shadowPass && (hook == null || hook.skipInIrisShadowPass())) {
             return;
         }
@@ -367,8 +379,8 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
             }
         }
 
-        // Update live world-space NECK D-ring and HAND grip anchors in FbxBoneAccessor for leash rendering
-        if (!guiPaperdoll && !shadowPass) {
+        // Update live world-space NECK D-ring and HAND grip anchors only for active leash participants
+        if (!guiPaperdoll && !shadowPass && LeashClientCache.isParticipant(state.id)) {
             boolean reinforcedCollarEquipped = equipped != null
                     && equipped.isEquipped(FbxWearableSlot.REINFORCED_COLLAR);
             publishLiveWorldAnchors(state, poseStack, playerPose, collarDRingModelPos, reinforcedCollarEquipped);

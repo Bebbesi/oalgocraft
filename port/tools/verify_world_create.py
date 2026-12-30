@@ -21,7 +21,6 @@ from ctypes import wintypes
 import json
 import os
 from pathlib import Path
-import re
 import shutil
 import struct
 import subprocess
@@ -45,7 +44,6 @@ except ImportError:
 WM_CLOSE = 0x0010
 WM_KEYDOWN = 0x0100
 WM_KEYUP = 0x0101
-WM_CHAR = 0x0102
 WM_MOUSEMOVE = 0x0200
 WM_LBUTTONDOWN = 0x0201
 WM_LBUTTONUP = 0x0202
@@ -53,19 +51,7 @@ MK_LBUTTON = 0x0001
 SW_RESTORE = 9
 PW_CLIENTONLY_RENDERFULL = 3
 
-FATAL_MARKERS = (
-    "Preparing crash report",
-    "Failed to wait for future",
-    "ModLoadingException",
-    "Error loading mods",
-    "Caught exception during event",
-    "Unreported exception thrown!",
-    "Exception in thread",
-    "/FATAL]:",
-    "Caught error loading resourcepacks",
-    "incompatible with Sodium",
-    "OutOfMemoryError",
-)
+FATAL_MARKERS = tcl.FATAL_MARKERS
 
 WAIT_MARKER_ABORT_MARKERS = (
     "OutOfMemoryError",
@@ -220,14 +206,6 @@ def post_left_click(hwnd: int, x: int, y: int) -> None:
     time.sleep(0.5)
 
 
-def post_key_scancode(hwnd: int, scancode: int) -> None:
-    u = ctypes.windll.user32
-    u.PostMessageW(hwnd, WM_KEYDOWN, 0, 1 | (scancode << 16))
-    time.sleep(0.1)
-    u.PostMessageW(hwnd, WM_KEYUP, 0, 1 | (scancode << 16) | 0xC0000000)
-    time.sleep(0.2)
-
-
 def _png_chunk(tag: bytes, data: bytes) -> bytes:
     return struct.pack(">I", len(data)) + tag + data + struct.pack(">I", zlib.crc32(tag + data) & 0xFFFFFFFF)
 
@@ -320,64 +298,18 @@ def build_launch_command(
     jvm_args: list[str] | tuple[str, ...] = (),
     minimal_jvm_flags: bool = False,
 ) -> tuple[list[str], dict[str, str], Path]:
-    java_exe = client_root / "runtime" / "java-25" / "bin" / "java.exe"
-    game_dir = client_root / "game"
-    libs_dir = client_root / "libraries"
-    natives_dir = client_root / "natives"
-    assets_dir = client_root / "assets"
-    base_json = client_root / "versions" / mc_version / f"{mc_version}.json"
-    forge_json = client_root / "versions" / neoforge_profile / f"{neoforge_profile}.json"
-    client_jar = client_root / "versions" / neoforge_profile / f"{neoforge_profile}.jar"
-
-    for req in (java_exe, base_json, forge_json, game_dir):
-        if not req.exists():
-            raise FileNotFoundError(f"Required path missing: {req}")
-
-    base_v = json.loads(base_json.read_text(encoding="utf-8"))
-    forge_v = json.loads(forge_json.read_text(encoding="utf-8"))
-    asset_index = base_v["assetIndex"]["id"]
-    version_name = forge_v["id"]
-
-    cp_entries = tcl.resolve_libraries(base_v, forge_v, libs_dir, client_jar)
-    placeholders = {
-        "${auth_player_name}": "OalgoWorldTest",
-        "${version_name}": version_name,
-        "${game_directory}": str(game_dir),
-        "${assets_root}": str(assets_dir),
-        "${assets_index_name}": asset_index,
-        "${auth_uuid}": "00000000-0000-0000-0000-000000000002",
-        "${auth_access_token}": "0",
-        "${clientid}": "",
-        "${auth_xuid}": "",
-        "${user_type}": "legacy",
-        "${version_type}": "OalgoCraft",
-        "${natives_directory}": str(natives_dir),
-        "${launcher_name}": "OalgoCraft",
-        "${launcher_version}": "1.0",
-        "${library_directory}": str(libs_dir),
-        "${classpath_separator}": os.pathsep,
-        "${resolution_width}": str(width),
-        "${resolution_height}": str(height),
-        "${classpath}": os.pathsep.join(cp_entries),
-    }
-
-    cmd = [
-        str(java_exe),
-        *tcl.build_jvm_flags(memory_gb, minimal=minimal_jvm_flags, extra_args=jvm_args),
-    ]
-    cmd.extend(tcl.expand_args(base_v, "jvm", placeholders))
-    log_cfg_id = base_v.get("logging", {}).get("client", {}).get("file", {}).get("id", "")
-    log_cfg = assets_dir / "log_configs" / log_cfg_id
-    if log_cfg_id and log_cfg.is_file():
-        cmd.append(base_v["logging"]["client"]["argument"].replace("${path}", str(log_cfg)))
-    cmd.extend(tcl.expand_args(forge_v, "jvm", placeholders))
-    cmd.append(forge_v["mainClass"])
-    cmd.extend(tcl.expand_args(base_v, "game", placeholders))
-    cmd.extend(tcl.expand_args(forge_v, "game", placeholders))
-
-    env = os.environ.copy()
-    env["FML_EARLY_WINDOW_DARK"] = "1"
-    env["PATH"] = os.pathsep.join([str(java_exe.parent), str(natives_dir), env.get("PATH", "")])
+    cmd, env, game_dir, _cp_count = tcl.build_launch_command(
+        client_root,
+        mc_version,
+        neoforge_profile,
+        memory_gb,
+        width=width,
+        height=height,
+        player_name="OalgoWorldTest",
+        player_uuid="00000000-0000-0000-0000-000000000002",
+        jvm_args=jvm_args,
+        minimal_jvm_flags=minimal_jvm_flags,
+    )
     return cmd, env, game_dir
 
 
@@ -513,19 +445,16 @@ def main() -> int:
             latest_log.unlink()
         except OSError:
             pass
-    try:
-        progress_pos = progress_log.stat().st_size if progress_log.exists() else 0
-    except OSError:
-        progress_pos = 0
-    stdout_pos = 0
+    latest_tailer = tcl.LogTailer(latest_log)
+    progress_tailer = tcl.LogTailer(progress_log, start_at_end=True)
+    stdout_tailer = tcl.LogTailer(stdout_log)
 
     start_ts = time.time()
     print(f"[verify_world_create] Launching {args.mc_version} ({args.neoforge_profile})...")
-    out_f = open(stdout_log, "w", encoding="utf-8", errors="replace")
-    proc = subprocess.Popen(cmd, cwd=str(game_dir), env=env, stdout=out_f, stderr=subprocess.STDOUT)
 
+    proc: subprocess.Popen | None = None
+    out_f = None
     hwnd: int | None = None
-    last_pos = 0
     atlas_ready = False
     sound_ready = False
     title_marker = False
@@ -547,96 +476,74 @@ def main() -> int:
     clicked_flow = False
     success = False
 
+    def check_new_crashes() -> set[Path]:
+        return (set(crash_dir.glob("*.txt")) - existing_crashes) if crash_dir.exists() else set()
+
     def poll_log() -> None:
-        nonlocal last_pos, progress_pos, stdout_pos, atlas_ready, sound_ready, title_marker
+        nonlocal atlas_ready, sound_ready, title_marker
         nonlocal select_world_ready, create_world_ready
         nonlocal server_started, server_ready, player_joined, player_joined_at, jei_ready
         nonlocal wait_marker_seen
-        if latest_log.exists():
-            with open(latest_log, "r", encoding="utf-8", errors="replace") as lf:
-                lf.seek(last_pos)
-                chunk = lf.read()
-                last_pos = lf.tell()
-            for line in chunk.splitlines():
-                if not is_exempt_playtest_line(line, args.wait_marker):
-                    if any(m in line for m in FATAL_MARKERS):
-                        fatal_hits.append(line)
-                    elif (
-                        args.wait_marker
-                        and not wait_marker_seen
-                        and any(m in line for m in WAIT_MARKER_ABORT_MARKERS)
-                    ):
-                        fatal_hits.append(line)
-                    if any(m in line for m in REGISTRY_ERROR_MARKERS):
-                        registry_errors.append(line)
-                    if any(m in line for m in DISCONNECT_MARKERS):
-                        disconnect_hits.append(line)
-                if args.wait_marker and not wait_marker_seen and args.wait_marker in line:
-                    wait_marker_seen = True
-                    print(f"[verify_world_create] +{time.time() - start_ts:.1f}s Wait marker detected: {line[:160]}")
-                if "Created: " in line and "atlas" in line:
-                    atlas_ready = True
-                if "Sound engine started" in line or "OpenAL initialized" in line:
-                    sound_ready = True
-                if "ScreenCustomizationLayer registered: title_screen" in line or "Minecraft resource reload: FINISHED" in line:
-                    title_marker = True
-                if "ScreenCustomizationLayer registered: select_world_screen" in line:
-                    select_world_ready = True
-                if "ScreenCustomizationLayer registered: create_world_screen" in line:
-                    create_world_ready = True
-                    print(f"[verify_world_create] +{time.time() - start_ts:.1f}s CreateWorldScreen ready")
-                if any(m in line for m in SERVER_START_MARKERS):
-                    server_started = True
-                    print(f"[verify_world_create] +{time.time() - start_ts:.1f}s {line[:130]}")
-                if any(m in line for m in SERVER_READY_MARKERS):
-                    server_ready = True
-                    print(f"[verify_world_create] +{time.time() - start_ts:.1f}s {line[:130]}")
-                if any(m in line for m in PLAYER_JOIN_MARKERS):
-                    if not player_joined:
-                        player_joined_at = time.time()
-                    player_joined = True
-                    print(f"[verify_world_create] +{time.time() - start_ts:.1f}s {line[:130]}")
-                if "Starting JEI took" in line:
-                    jei_ready = True
-                    print(f"[verify_world_create] +{time.time() - start_ts:.1f}s {line[:130]}")
-        if args.wait_marker and not wait_marker_seen and progress_log.exists():
-            try:
-                psize = progress_log.stat().st_size
-                if psize < progress_pos:
-                    progress_pos = 0
-                if psize > progress_pos:
-                    with open(progress_log, "r", encoding="utf-8", errors="replace") as pf:
-                        pf.seek(progress_pos)
-                        pchunk = pf.read()
-                        progress_pos = pf.tell()
-                    for pline in pchunk.splitlines():
-                        if any(m in pline for m in WAIT_MARKER_ABORT_MARKERS):
-                            fatal_hits.append(f"[playtest_progress.log] {pline}")
-            except OSError:
-                pass
-        if stdout_log.exists():
-            try:
-                ssize = stdout_log.stat().st_size
-                if ssize < stdout_pos:
-                    stdout_pos = 0
-                if ssize > stdout_pos:
-                    with open(stdout_log, "r", encoding="utf-8", errors="replace") as sf:
-                        sf.seek(stdout_pos)
-                        schunk = sf.read()
-                        stdout_pos = sf.tell()
-                    for sline in schunk.splitlines():
-                        if "OutOfMemoryError" in sline:
-                            fatal_hits.append(f"[stdout] {sline}")
-            except OSError:
-                pass
+        for line in latest_tailer.read_lines():
+            if not is_exempt_playtest_line(line, args.wait_marker):
+                if any(m in line for m in FATAL_MARKERS):
+                    fatal_hits.append(line)
+                elif (
+                    args.wait_marker
+                    and not wait_marker_seen
+                    and any(m in line for m in WAIT_MARKER_ABORT_MARKERS)
+                ):
+                    fatal_hits.append(line)
+                if any(m in line for m in REGISTRY_ERROR_MARKERS):
+                    registry_errors.append(line)
+                if any(m in line for m in DISCONNECT_MARKERS):
+                    disconnect_hits.append(line)
+            if args.wait_marker and not wait_marker_seen and args.wait_marker in line:
+                wait_marker_seen = True
+                print(f"[verify_world_create] +{time.time() - start_ts:.1f}s Wait marker detected: {line[:160]}")
+            if "Created: " in line and "atlas" in line:
+                atlas_ready = True
+            if "Sound engine started" in line or "OpenAL initialized" in line:
+                sound_ready = True
+            if "ScreenCustomizationLayer registered: title_screen" in line or "Minecraft resource reload: FINISHED" in line:
+                title_marker = True
+            if "ScreenCustomizationLayer registered: select_world_screen" in line:
+                select_world_ready = True
+            if "ScreenCustomizationLayer registered: create_world_screen" in line:
+                create_world_ready = True
+                print(f"[verify_world_create] +{time.time() - start_ts:.1f}s CreateWorldScreen ready")
+            if any(m in line for m in SERVER_START_MARKERS):
+                server_started = True
+                print(f"[verify_world_create] +{time.time() - start_ts:.1f}s {line[:130]}")
+            if any(m in line for m in SERVER_READY_MARKERS):
+                server_ready = True
+                print(f"[verify_world_create] +{time.time() - start_ts:.1f}s {line[:130]}")
+            if any(m in line for m in PLAYER_JOIN_MARKERS):
+                if not player_joined:
+                    player_joined_at = time.time()
+                player_joined = True
+                print(f"[verify_world_create] +{time.time() - start_ts:.1f}s {line[:130]}")
+            if "Starting JEI took" in line:
+                jei_ready = True
+                print(f"[verify_world_create] +{time.time() - start_ts:.1f}s {line[:130]}")
+        if args.wait_marker and not wait_marker_seen:
+            for pline in progress_tailer.read_lines():
+                if any(m in pline for m in WAIT_MARKER_ABORT_MARKERS):
+                    fatal_hits.append(f"[playtest_progress.log] {pline}")
+        for sline in stdout_tailer.read_lines():
+            if "OutOfMemoryError" in sline:
+                fatal_hits.append(f"[stdout] {sline}")
 
     try:
+        out_f = open(stdout_log, "w", encoding="utf-8", errors="replace")
+        proc = subprocess.Popen(cmd, cwd=str(game_dir), env=env, stdout=out_f, stderr=subprocess.STDOUT)
+
         # Phase 1: Wait for Title Screen
         while time.time() - start_ts < args.timeout:
             time.sleep(1.2)
             poll_log()
 
-            new_crashes = (set(crash_dir.glob("*.txt")) - existing_crashes) if crash_dir.exists() else set()
+            new_crashes = check_new_crashes()
             if new_crashes:
                 fatal_hits.append(f"New crash report: {sorted(new_crashes)[0].name}")
             if fatal_hits:
@@ -704,11 +611,11 @@ def main() -> int:
 
         print("[verify_world_create] Waiting for CreateWorldScreen (preparing world creation datapacks)...")
         cw_wait_start = time.time()
-        log_pos_at_sp = last_pos
+        log_pos_at_sp = latest_tailer.pos
         while not create_world_ready and time.time() - cw_wait_start < args.world_timeout:
             time.sleep(1.5)
             poll_log()
-            new_crashes = (set(crash_dir.glob("*.txt")) - existing_crashes) if crash_dir.exists() else set()
+            new_crashes = check_new_crashes()
             if new_crashes:
                 fatal_hits.append(f"New crash report: {sorted(new_crashes)[0].name}")
             if registry_errors:
@@ -727,7 +634,7 @@ def main() -> int:
                 not pre_saves
                 and not select_world_ready
                 and not create_world_ready
-                and last_pos == log_pos_at_sp
+                and latest_tailer.pos == log_pos_at_sp
                 and sp_click_retries < max_sp_click_retries
                 and time.time() - last_sp_click_at >= sp_click_retry_interval
             ):
@@ -763,7 +670,7 @@ def main() -> int:
             time.sleep(1.5)
             poll_log()
 
-            new_crashes = (set(crash_dir.glob("*.txt")) - existing_crashes) if crash_dir.exists() else set()
+            new_crashes = check_new_crashes()
             if new_crashes:
                 fatal_hits.append(f"New crash report: {sorted(new_crashes)[0].name}")
 
@@ -824,7 +731,7 @@ def main() -> int:
                     print(f"[verify_world_create] World joined/JEI ready at +{world_ready_at - start_ts:.1f}s; settling {settle_target}s...")
                 elif time.time() - world_ready_at >= (15.0 if args.wait_marker else args.settle_world):
                     poll_log()
-                    new_crashes = (set(crash_dir.glob("*.txt")) - existing_crashes) if crash_dir.exists() else set()
+                    new_crashes = check_new_crashes()
                     if new_crashes:
                         fatal_hits.append(f"New crash report: {sorted(new_crashes)[0].name}")
                     if registry_errors or fatal_hits or disconnect_hits or proc.poll() is not None:
@@ -854,7 +761,7 @@ def main() -> int:
             while not wait_marker_seen and time.time() - marker_wait_start < args.marker_timeout:
                 time.sleep(1.5)
                 poll_log()
-                new_crashes = (set(crash_dir.glob("*.txt")) - existing_crashes) if crash_dir.exists() else set()
+                new_crashes = check_new_crashes()
                 if new_crashes:
                     fatal_hits.append(f"New crash report: {sorted(new_crashes)[0].name}")
                 if registry_errors:
@@ -886,10 +793,12 @@ def main() -> int:
             print(f"[verify_world_create] SCREENSHOT: {cap_info}")
             success = True
     finally:
-        shutdown_client(proc, hwnd)
-        out_f.close()
+        if proc is not None:
+            shutdown_client(proc, hwnd)
+        if out_f is not None:
+            out_f.close()
         poll_log()
-        post_crashes = (set(crash_dir.glob("*.txt")) - existing_crashes) if crash_dir.exists() else set()
+        post_crashes = check_new_crashes()
         for cp_file in sorted(post_crashes):
             msg = f"New crash report: {cp_file.name}"
             if msg not in fatal_hits:

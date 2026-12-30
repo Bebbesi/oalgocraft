@@ -217,7 +217,6 @@ public final class FbxFluffMaskMath {
         int upperArmCount = 0;
         int lowerArmCount = 0;
         int lowerLegCount = 0;
-        int otherCount = 0;
 
         for (int v = firstVertex; v < endVertex; v++) {
             int b = boneIndices[v * INFLUENCES] & 0xFFFF;
@@ -228,14 +227,10 @@ public final class FbxFluffMaskMath {
             } else if ((lLowerLeg >= 0 && b == lLowerLeg) || (rLowerLeg >= 0 && b == rLowerLeg)) {
                 lowerLegCount++;
             } else {
-                otherCount++;
                 return PartFluffPlan.PASS_THROUGH_PLAN;
             }
         }
 
-        if (otherCount != 0) {
-            return PartFluffPlan.PASS_THROUGH_PLAN;
-        }
         boolean hasElbow = lowerArmCount > 0 && upperArmCount <= lowerArmCount;
         boolean hasLeg = lowerLegCount > 0;
         if (!hasElbow && !hasLeg) {

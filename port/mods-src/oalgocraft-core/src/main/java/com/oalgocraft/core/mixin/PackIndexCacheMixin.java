@@ -1,5 +1,7 @@
 package com.oalgocraft.core.mixin;
 
+import com.llamalad7.mixinextras.injector.wrapmethod.WrapMethod;
+import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.oalgocraft.core.cache.packindex.PackIndexData;
 import com.oalgocraft.core.cache.packindex.PackIndexDiskCache;
 import com.oalgocraft.core.cache.packindex.PackIndexFingerprint;
@@ -13,9 +15,6 @@ import net.neoforged.fml.jarcontents.JarContents;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Invoker;
-import org.spongepowered.asm.mixin.injection.At;
-import org.spongepowered.asm.mixin.injection.Inject;
-import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Adds a persistent, fingerprint-validated disk cache ({@link PackIndexDiskCache}) around
@@ -33,59 +32,62 @@ public abstract class PackIndexCacheMixin {
         throw new AssertionError();
     }
 
-    @Inject(method = "fromZipFile", at = @At("HEAD"), cancellable = true)
-    private static void oalgocraft$lookupZipFileCache(
+    @WrapMethod(method = "fromZipFile")
+    private static ArchivePackIndex oalgocraft$lookupZipFileCache(
             ZipFile zipFile,
             String rootPrefix,
             File packFile,
             Logger logger,
-            CallbackInfoReturnable<ArchivePackIndex> cir
+            Operation<ArchivePackIndex> original
     ) {
         if (zipFile == null || packFile == null || rootPrefix == null) {
-            return;
+            return original.call(zipFile, rootPrefix, packFile, logger);
+        }
+        PackIndexDiskCache cache = PackIndexDiskCache.defaultInstance();
+        if (!cache.isEnabled()) {
+            return original.call(zipFile, rootPrefix, packFile, logger);
         }
         PackIndexFingerprint fp = PackIndexFingerprint.forSingleArchive(packFile.toPath(), rootPrefix);
-        PackIndexData cached = PackIndexDiskCache.beginLookup(fp);
-        if (cached != null) {
-            cir.setReturnValue(oalgocraft$newIndex(zipFile, cached.namespaces(), cached.entriesByNamespace()));
+        if (fp != null) {
+            PackIndexData cached = cache.get(fp);
+            if (cached != null) {
+                return oalgocraft$newIndex(zipFile, cached.namespaces(), cached.entriesByNamespace());
+            }
         }
+        long start = System.nanoTime();
+        ArchivePackIndex built = original.call(zipFile, rootPrefix, packFile, logger);
+        if (fp != null && built != null) {
+            cache.put(fp, PackIndexDiskCache.extractData(built), System.nanoTime() - start);
+        }
+        return built;
     }
 
-    @Inject(method = "fromZipFile", at = @At("TAIL"))
-    private static void oalgocraft$storeZipFileCache(
-            ZipFile zipFile,
-            String rootPrefix,
-            File packFile,
-            Logger logger,
-            CallbackInfoReturnable<ArchivePackIndex> cir
-    ) {
-        PackIndexDiskCache.finishBuild(cir.getReturnValue());
-    }
-
-    @Inject(method = "fromJarContents", at = @At("HEAD"), cancellable = true)
-    private static void oalgocraft$lookupJarContentsCache(
+    @WrapMethod(method = "fromJarContents")
+    private static ArchivePackIndex oalgocraft$lookupJarContentsCache(
             JarContents contents,
             String rootPrefix,
             Logger logger,
-            CallbackInfoReturnable<ArchivePackIndex> cir
+            Operation<ArchivePackIndex> original
     ) {
         if (contents == null || contents instanceof EmptyJarContents || rootPrefix == null) {
-            return;
+            return original.call(contents, rootPrefix, logger);
+        }
+        PackIndexDiskCache cache = PackIndexDiskCache.defaultInstance();
+        if (!cache.isEnabled()) {
+            return original.call(contents, rootPrefix, logger);
         }
         PackIndexFingerprint fp = PackIndexFingerprint.forArchives(contents.getContentRoots(), rootPrefix);
-        PackIndexData cached = PackIndexDiskCache.beginLookup(fp);
-        if (cached != null) {
-            cir.setReturnValue(oalgocraft$newIndex(contents, cached.namespaces(), cached.entriesByNamespace()));
+        if (fp != null) {
+            PackIndexData cached = cache.get(fp);
+            if (cached != null) {
+                return oalgocraft$newIndex(contents, cached.namespaces(), cached.entriesByNamespace());
+            }
         }
-    }
-
-    @Inject(method = "fromJarContents", at = @At("TAIL"))
-    private static void oalgocraft$storeJarContentsCache(
-            JarContents contents,
-            String rootPrefix,
-            Logger logger,
-            CallbackInfoReturnable<ArchivePackIndex> cir
-    ) {
-        PackIndexDiskCache.finishBuild(cir.getReturnValue());
+        long start = System.nanoTime();
+        ArchivePackIndex built = original.call(contents, rootPrefix, logger);
+        if (fp != null && built != null) {
+            cache.put(fp, PackIndexDiskCache.extractData(built), System.nanoTime() - start);
+        }
+        return built;
     }
 }

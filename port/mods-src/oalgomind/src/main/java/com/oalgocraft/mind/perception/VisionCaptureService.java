@@ -70,9 +70,32 @@ public final class VisionCaptureService {
     public static final int MAX_ENTITY_OVERLAY_HINTS = 24;
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.vision");
-    private static final ExecutorService ENCODE_EXECUTOR = Executors.newThreadPerTaskExecutor(
-            Thread.ofVirtual().name("oalgomind-vision-enc-", 0).factory()
-    );
+    private static volatile ExecutorService encodeExecutor;
+
+    private static synchronized ExecutorService encodeExecutor() {
+        ExecutorService exec = encodeExecutor;
+        if (exec == null || exec.isShutdown()) {
+            exec = Executors.newThreadPerTaskExecutor(
+                    Thread.ofVirtual().name("oalgomind-vision-enc-", 0).factory()
+            );
+            encodeExecutor = exec;
+        }
+        return exec;
+    }
+
+    /** Stops the shared vision encode executor and waits briefly for in-flight tasks. */
+    public static synchronized void shutdown() {
+        ExecutorService exec = encodeExecutor;
+        encodeExecutor = null;
+        if (exec != null) {
+            exec.shutdownNow();
+            try {
+                exec.awaitTermination(2, TimeUnit.SECONDS);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
 
     private final MindContext context;
     private final AtomicLong totalCaptures = new AtomicLong();
@@ -211,7 +234,7 @@ public final class VisionCaptureService {
                         return;
                     }
 
-                    ENCODE_EXECUTOR.submit(() -> {
+                    encodeExecutor().submit(() -> {
                         try {
                             int[] finalDims = computeScaledDimensions(capW, capH, opts.maxWidth(), opts.maxHeight());
                             byte[] encoded = encodeArgbToImageBytes(

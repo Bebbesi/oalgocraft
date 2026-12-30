@@ -60,7 +60,6 @@ processResources {
 }
 
 jar {
-    archiveFileName = '_oalgomind-1.0.0-mc26.4.jar'
     manifest {
         attributes(
                 'Specification-Title'   : 'OalgoMind AI Control & Autonomous QA Mod',

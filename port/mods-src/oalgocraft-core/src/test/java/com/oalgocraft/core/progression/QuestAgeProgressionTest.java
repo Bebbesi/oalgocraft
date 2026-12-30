@@ -77,18 +77,24 @@ final class QuestAgeProgressionTest {
         assertTrue(QuestAgeProgression.readUnlockMap(file, false, t3));
         assertEquals(Map.of(0xBL, 3), QuestAgeProgression.cachedUnlockMap());
 
-        // Transient corrupt/truncated JSON preserves the last valid unlock map and retries next interval.
+        // Transient corrupt/truncated JSON preserves the last valid unlock map and skips re-read until modified.
         Files.writeString(file, "{ truncated");
-        Files.setLastModifiedTime(file, FileTime.fromMillis(t3 + 5_000L));
+        FileTime corruptTime = FileTime.fromMillis(t3 + 5_000L);
+        Files.setLastModifiedTime(file, corruptTime);
         long t4 = t3 + QuestAgeProgression.RELOAD_INTERVAL_MILLIS + 1L;
         assertFalse(QuestAgeProgression.readUnlockMap(file, false, t4));
         assertEquals(Map.of(0xBL, 3), QuestAgeProgression.cachedUnlockMap(),
                 "Transient reload failure must preserve previous valid unlock map");
 
+        // Same corrupt mtime+size is backed off on the next interval (no repeated parse/ERROR spam).
+        long t4b = t4 + QuestAgeProgression.RELOAD_INTERVAL_MILLIS + 1L;
+        assertFalse(QuestAgeProgression.readUnlockMap(file, false, t4b));
+        assertEquals(Map.of(0xBL, 3), QuestAgeProgression.cachedUnlockMap());
+
         // Once repaired, the next interval reloads the new map cleanly.
         Files.writeString(file, "{\"4\": \"000000000000000c\"}");
-        Files.setLastModifiedTime(file, FileTime.fromMillis(t4 + 5_000L));
-        long t5 = t4 + QuestAgeProgression.RELOAD_INTERVAL_MILLIS + 1L;
+        Files.setLastModifiedTime(file, FileTime.fromMillis(t4b + 5_000L));
+        long t5 = t4b + QuestAgeProgression.RELOAD_INTERVAL_MILLIS + 1L;
         assertTrue(QuestAgeProgression.readUnlockMap(file, false, t5));
         assertEquals(Map.of(0xCL, 4), QuestAgeProgression.cachedUnlockMap());
     }

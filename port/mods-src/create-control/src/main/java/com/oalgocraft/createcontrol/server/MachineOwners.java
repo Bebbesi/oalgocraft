@@ -37,7 +37,9 @@ public final class MachineOwners {
     public static String setPlacer(@Nullable String name) {
         String previous = PLACER.get();
         if (name == null) {
-            PLACER.remove();
+            if (previous != null) {
+                PLACER.remove();
+            }
         } else {
             PLACER.set(name);
         }
@@ -63,8 +65,8 @@ public final class MachineOwners {
     }
 
     private static void record(BlockEntity blockEntity, String name) {
-        if (blockEntity.hasLevel() && !blockEntity.getLevel().isClientSide() && MachineScanner.isCreateMachine(blockEntity)
-                && !blockEntity.hasData(CreateControl.OWNER)) {
+        if (blockEntity.hasLevel() && !blockEntity.getLevel().isClientSide() && !blockEntity.hasData(CreateControl.OWNER)
+                && MachineScanner.isCreateMachine(blockEntity)) {
             blockEntity.setData(CreateControl.OWNER, name);
         }
     }

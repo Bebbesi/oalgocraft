@@ -23,10 +23,9 @@ public abstract class ScreenVrcOverlayMixin {
 
     @Inject(method = "extractRenderState(Lnet/minecraft/client/gui/GuiGraphicsExtractor;)V", at = @At("TAIL"))
     private void oalgo$renderVrcMenuBadge(GuiGraphicsExtractor graphics, CallbackInfo ci) {
-        if (PotatoMode.isEnabled() || !NameTagTweakConfig.showInMenu) return;
         Object self = this;
-        if (self instanceof PauseScreen || self instanceof OptionsScreen) {
-            VrcHudOverlay.renderCornerBadge(graphics, this.minecraft, this.font);
-        }
+        if (!(self instanceof PauseScreen || self instanceof OptionsScreen)) return;
+        if (PotatoMode.isEnabled() || !NameTagTweakConfig.snapshot().showInMenu()) return;
+        VrcHudOverlay.renderCornerBadge(graphics, this.minecraft, this.font);
     }
 }

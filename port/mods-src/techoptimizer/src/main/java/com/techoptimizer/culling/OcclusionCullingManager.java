@@ -1,14 +1,19 @@
 package com.techoptimizer.culling;
 
 import com.techoptimizer.api.TechMachineCategory;
+import com.techoptimizer.mixin.client.FrustumAccessor;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.longs.Long2ObjectOpenHashMap;
 import java.util.Arrays;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicInteger;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
 import net.minecraft.world.level.BlockGetter;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.status.ChunkStatus;
 import net.minecraft.world.phys.AABB;
 import org.jspecify.annotations.Nullable;
 
@@ -16,21 +21,25 @@ import org.jspecify.annotations.Nullable;
  * CPU-side conservative Frustum + Voxel-DDA Occlusion Culling manager.
  * <p>
  * Performs zero synchronous GPU queries, zero OpenGL calls, and zero per-frame heap allocations
- * on the hot visibility evaluation path. Uses a fixed-size 2-way associative primitive cache
- * keyed by {@link BlockPos#asLong()} with camera-cell invalidation, chunk-section invalidation,
- * and configurable TTL.
+ * on the hot visibility evaluation path. Uses fixed-size 2-way associative primitive caches for
+ * both 1x1x1 blocks (8192 slots) and multi-block AABBs (2048 slots) with camera-cell invalidation,
+ * chunk-section boundary invalidation, per-ray chunk caching, and configurable TTL.
  */
 public final class OcclusionCullingManager {
     private static final int CACHE_BUCKETS = 4096; // 4096 * 2 = 8192 slots
     private static final int CACHE_MASK = CACHE_BUCKETS - 1;
+    private static final int BOX_CACHE_BUCKETS = 1024; // 1024 * 2 = 2048 slots
+    private static final int BOX_CACHE_MASK = BOX_CACHE_BUCKETS - 1;
     private static final int SLOTS_PER_BUCKET = 2;
     private static final int TOTAL_SLOTS = CACHE_BUCKETS * SLOTS_PER_BUCKET;
+    private static final int TOTAL_BOX_SLOTS = BOX_CACHE_BUCKETS * SLOTS_PER_BUCKET;
 
     private static final double DEFAULT_MIN_OCCLUSION_DISTANCE = 4.0;
     private static final double CAMERA_CELL_SIZE = 2.0;
     private static final int DEFAULT_TTL_TICKS = 10;
     private static final int MAX_DDA_STEPS = 256;
     private static final double CORNER_INSET = 0.05;
+    private static final double LARGE_BOX_EPSILON = 0.05;
     private static final double MAX_SAFE_VOXEL_COORD = 30_000_000.0;
 
     /**
@@ -42,6 +51,8 @@ public final class OcclusionCullingManager {
         boolean isOpaqueOccluder(int x, int y, int z);
     }
 
+    private final Object cacheLock = new Object();
+
     private final long[] cacheKeys = new long[TOTAL_SLOTS];
     private final long[] cacheMeta = new long[TOTAL_SLOTS];
     // Bit layout of cacheMeta[slot]:
@@ -50,21 +61,55 @@ public final class OcclusionCullingManager {
     // bits 2..25 (24 bits): cameraCellHash
     // bits 26..63 (38 bits): tickStamp
 
+    private final long[] boxCacheKeys = new long[TOTAL_BOX_SLOTS];
+    private final long[] boxCacheMeta = new long[TOTAL_BOX_SLOTS];
+
     private final double minOcclusionDistanceSq;
     private final int cacheTtlTicks;
     private volatile long currentTick = 0L;
-    private volatile int invalidationEpoch = 0;
+    private final AtomicInteger invalidationEpoch = new AtomicInteger(0);
 
-    // Reusable mutable BlockPos and OccluderLookup for Minecraft BlockGetter lookups (client render thread only).
+    // Reusable mutable BlockPos, single-chunk cache, and OccluderLookup (guarded by cacheLock).
     private final BlockPos.MutableBlockPos scratchPos = new BlockPos.MutableBlockPos();
     private @Nullable BlockGetter activeLevel;
+    private @Nullable Level activeWorldLevel;
+    private @Nullable LevelChunk cachedChunk;
+    private int cachedChunkX = Integer.MIN_VALUE;
+    private int cachedChunkZ = Integer.MIN_VALUE;
     private final OccluderLookup activeLevelLookup = this::isActiveLevelOpaqueOccluder;
     private final Long2ObjectOpenHashMap<IntArrayList> chunkSlots = new Long2ObjectOpenHashMap<>();
     private int occupiedCount;
+    private int boxOccupiedCount;
 
     private boolean isActiveLevelOpaqueOccluder(int x, int y, int z) {
+        BlockGetter level = activeLevel;
+        if (level == null) {
+            return false;
+        }
+        Level world = activeWorldLevel;
+        if (world != null) {
+            if (y < world.getMinY() || y >= world.getMaxY()) {
+                return false;
+            }
+            int cx = x >> 4;
+            int cz = z >> 4;
+            LevelChunk chunk = cachedChunk;
+            if (cx != cachedChunkX || cz != cachedChunkZ) {
+                var access = world.getChunk(cx, cz, ChunkStatus.FULL, false);
+                chunk = access instanceof LevelChunk lc ? lc : null;
+                cachedChunk = chunk;
+                cachedChunkX = cx;
+                cachedChunkZ = cz;
+            }
+            if (chunk == null) {
+                return false;
+            }
+            scratchPos.set(x, y, z);
+            BlockState state = chunk.getBlockState(scratchPos);
+            return state.canOcclude() && state.isSolidRender();
+        }
         scratchPos.set(x, y, z);
-        BlockState state = activeLevel.getBlockState(scratchPos);
+        BlockState state = level.getBlockState(scratchPos);
         return state.canOcclude() && state.isSolidRender();
     }
 
@@ -76,6 +121,7 @@ public final class OcclusionCullingManager {
         this.minOcclusionDistanceSq = minOcclusionDistance * minOcclusionDistance;
         this.cacheTtlTicks = Math.max(1, cacheTtlTicks);
         Arrays.fill(this.cacheMeta, 0L);
+        Arrays.fill(this.boxCacheMeta, 0L);
     }
 
     public void onClientTick(long tick) {
@@ -83,11 +129,18 @@ public final class OcclusionCullingManager {
     }
 
     public void invalidateAll() {
-        this.invalidationEpoch++;
-        if (this.occupiedCount > 0) {
-            Arrays.fill(this.cacheMeta, 0L);
-            this.chunkSlots.clear();
-            this.occupiedCount = 0;
+        invalidationEpoch.incrementAndGet();
+        synchronized (cacheLock) {
+            if (occupiedCount > 0) {
+                Arrays.fill(cacheMeta, 0L);
+                chunkSlots.clear();
+                occupiedCount = 0;
+            }
+            if (boxOccupiedCount > 0) {
+                Arrays.fill(boxCacheMeta, 0L);
+                boxOccupiedCount = 0;
+            }
+            clearChunkScratchLocked();
         }
     }
 
@@ -95,9 +148,20 @@ public final class OcclusionCullingManager {
      * Invalidates cached entries belonging to the given chunk section (16x16x16).
      */
     public void invalidateChunkSection(int sectionX, int sectionY, int sectionZ) {
-        if (occupiedCount == 0) {
-            return;
+        synchronized (cacheLock) {
+            if (boxOccupiedCount > 0) {
+                // Multi-block boxes can straddle section boundaries; bump epoch for fast O(1) flush.
+                Arrays.fill(boxCacheMeta, 0L);
+                boxOccupiedCount = 0;
+            }
+            if (occupiedCount == 0) {
+                return;
+            }
+            invalidateChunkSectionLocked(sectionX, sectionY, sectionZ);
         }
+    }
+
+    private void invalidateChunkSectionLocked(int sectionX, int sectionY, int sectionZ) {
         long cKey = chunkKey(sectionX, sectionZ);
         IntArrayList slots = chunkSlots.get(cKey);
         if (slots == null) {
@@ -125,27 +189,71 @@ public final class OcclusionCullingManager {
      * Invalidates all cached entries belonging to the given chunk (all Y sections).
      */
     public void invalidateChunk(int chunkX, int chunkZ) {
-        if (occupiedCount == 0) {
-            return;
-        }
-        IntArrayList slots = chunkSlots.remove(chunkKey(chunkX, chunkZ));
-        if (slots == null) {
-            return;
-        }
-        for (int i = 0, n = slots.size(); i < n; i++) {
-            int slot = slots.getInt(i);
-            if ((cacheMeta[slot] & 1L) != 0L) {
-                cacheMeta[slot] = 0L;
-                occupiedCount--;
+        synchronized (cacheLock) {
+            if (boxOccupiedCount > 0) {
+                Arrays.fill(boxCacheMeta, 0L);
+                boxOccupiedCount = 0;
+            }
+            clearChunkScratchLocked();
+            if (occupiedCount == 0) {
+                return;
+            }
+            IntArrayList slots = chunkSlots.remove(chunkKey(chunkX, chunkZ));
+            if (slots == null) {
+                return;
+            }
+            for (int i = 0, n = slots.size(); i < n; i++) {
+                int slot = slots.getInt(i);
+                if ((cacheMeta[slot] & 1L) != 0L) {
+                    cacheMeta[slot] = 0L;
+                    occupiedCount--;
+                }
             }
         }
     }
 
     /**
-     * Invalidates a single block position and its immediate neighborhood.
+     * Invalidates the block's chunk section and any adjacent section touched by a 0/15 boundary,
+     * plus multi-block cached boxes.
      */
     public void invalidateBlock(BlockPos pos) {
-        invalidateChunkSection(pos.getX() >> 4, pos.getY() >> 4, pos.getZ() >> 4);
+        if (pos == null) {
+            return;
+        }
+        int x = pos.getX();
+        int y = pos.getY();
+        int z = pos.getZ();
+        int sx = x >> 4;
+        int sy = y >> 4;
+        int sz = z >> 4;
+        int lx = x & 15;
+        int ly = y & 15;
+        int lz = z & 15;
+
+        synchronized (cacheLock) {
+            // Bump epoch so cached sightlines that passed through this changed occluder recompute.
+            invalidationEpoch.incrementAndGet();
+            if (boxOccupiedCount > 0) {
+                Arrays.fill(boxCacheMeta, 0L);
+                boxOccupiedCount = 0;
+            }
+            if (occupiedCount == 0) {
+                return;
+            }
+            invalidateChunkSectionLocked(sx, sy, sz);
+            if (lx == 0) invalidateChunkSectionLocked(sx - 1, sy, sz);
+            else if (lx == 15) invalidateChunkSectionLocked(sx + 1, sy, sz);
+            if (ly == 0) invalidateChunkSectionLocked(sx, sy - 1, sz);
+            else if (ly == 15) invalidateChunkSectionLocked(sx, sy + 1, sz);
+            if (lz == 0) invalidateChunkSectionLocked(sx, sy, sz - 1);
+            else if (lz == 15) invalidateChunkSectionLocked(sx, sy, sz + 1);
+        }
+    }
+
+    private void clearChunkScratchLocked() {
+        cachedChunk = null;
+        cachedChunkX = Integer.MIN_VALUE;
+        cachedChunkZ = Integer.MIN_VALUE;
     }
 
     /**
@@ -168,20 +276,27 @@ public final class OcclusionCullingManager {
             return false;
         }
 
-        BlockGetter previous = this.activeLevel;
-        this.activeLevel = level;
-        try {
-            return isBlockVisible(
-                activeLevelLookup,
-                pos.getX(),
-                pos.getY(),
-                pos.getZ(),
-                camX,
-                camY,
-                camZ
-            );
-        } finally {
-            this.activeLevel = previous;
+        synchronized (cacheLock) {
+            BlockGetter previous = this.activeLevel;
+            Level previousWorld = this.activeWorldLevel;
+            this.activeLevel = level;
+            this.activeWorldLevel = level instanceof Level w ? w : null;
+            clearChunkScratchLocked();
+            try {
+                return isBlockVisibleLocked(
+                    activeLevelLookup,
+                    pos.getX(),
+                    pos.getY(),
+                    pos.getZ(),
+                    camX,
+                    camY,
+                    camZ
+                );
+            } finally {
+                this.activeLevel = previous;
+                this.activeWorldLevel = previousWorld;
+                clearChunkScratchLocked();
+            }
         }
     }
 
@@ -207,23 +322,23 @@ public final class OcclusionCullingManager {
     }
 
     /**
-     * Returns true if {@code renderBounds} extends beyond a single 1x1x1 block at {@code pos}.
+     * Returns true if {@code renderBounds} meaningfully extends beyond a 1x1x1 block at {@code pos}.
      */
     public static boolean isLargeBoundingBox(@Nullable AABB renderBounds, BlockPos pos) {
         if (renderBounds == null || pos == null) {
             return false;
         }
-        return renderBounds.minX < pos.getX() - 0.001
-            || renderBounds.minY < pos.getY() - 0.001
-            || renderBounds.minZ < pos.getZ() - 0.001
-            || renderBounds.maxX > pos.getX() + 1.001
-            || renderBounds.maxY > pos.getY() + 1.001
-            || renderBounds.maxZ > pos.getZ() + 1.001;
+        return renderBounds.minX < pos.getX() - LARGE_BOX_EPSILON
+            || renderBounds.minY < pos.getY() - LARGE_BOX_EPSILON
+            || renderBounds.minZ < pos.getZ() - LARGE_BOX_EPSILON
+            || renderBounds.maxX > pos.getX() + 1.0 + LARGE_BOX_EPSILON
+            || renderBounds.maxY > pos.getY() + 1.0 + LARGE_BOX_EPSILON
+            || renderBounds.maxZ > pos.getZ() + 1.0 + LARGE_BOX_EPSILON;
     }
 
     /**
      * Evaluates conservative visibility for an arbitrary {@link AABB} in a {@link BlockGetter} level
-     * using {@link #isBoxVisibleUncached}.
+     * using the zero-allocation 2-way associative box visibility cache.
      */
     public boolean isBoxVisible(
         BlockGetter level,
@@ -239,7 +354,6 @@ public final class OcclusionCullingManager {
             return true;
         }
 
-        // Clamp distance to the nearest point on the AABB against minOcclusionDistanceSq.
         double nearX = Math.max(bounds.minX, Math.min(camX, bounds.maxX));
         double nearY = Math.max(bounds.minY, Math.min(camY, bounds.maxY));
         double nearZ = Math.max(bounds.minZ, Math.min(camZ, bounds.maxZ));
@@ -253,49 +367,169 @@ public final class OcclusionCullingManager {
         int minBx = floorToInt(bounds.minX);
         int minBy = floorToInt(bounds.minY);
         int minBz = floorToInt(bounds.minZ);
-        int maxBx = Math.max(minBx + 1, (int) Math.ceil(bounds.maxX));
-        int maxBy = Math.max(minBy + 1, (int) Math.ceil(bounds.maxY));
-        int maxBz = Math.max(minBz + 1, (int) Math.ceil(bounds.maxZ));
+        int maxBx = Math.max(minBx + 1, (int) Math.ceil(bounds.maxX - LARGE_BOX_EPSILON));
+        int maxBy = Math.max(minBy + 1, (int) Math.ceil(bounds.maxY - LARGE_BOX_EPSILON));
+        int maxBz = Math.max(minBz + 1, (int) Math.ceil(bounds.maxZ - LARGE_BOX_EPSILON));
 
-        BlockGetter previous = this.activeLevel;
-        this.activeLevel = level;
-        try {
-            return isBoxVisibleUncached(
-                activeLevelLookup,
-                minBx,
-                minBy,
-                minBz,
-                maxBx,
-                maxBy,
-                maxBz,
-                camX,
-                camY,
-                camZ
-            );
-        } finally {
-            this.activeLevel = previous;
+        synchronized (cacheLock) {
+            BlockGetter previous = this.activeLevel;
+            Level previousWorld = this.activeWorldLevel;
+            this.activeLevel = level;
+            this.activeWorldLevel = level instanceof Level w ? w : null;
+            clearChunkScratchLocked();
+            try {
+                return isBoxVisibleCachedLocked(
+                    activeLevelLookup,
+                    minBx,
+                    minBy,
+                    minBz,
+                    maxBx,
+                    maxBy,
+                    maxBz,
+                    camX,
+                    camY,
+                    camZ
+                );
+            } finally {
+                this.activeLevel = previous;
+                this.activeWorldLevel = previousWorld;
+                clearChunkScratchLocked();
+            }
         }
     }
 
     /**
-     * Checks frustum visibility for a 1x1x1 block using zero-allocation corner + center tests.
+     * Zero-allocation cached visibility query for an integer-aligned multi-block bounding box.
+     */
+    public boolean isBoxVisibleCached(
+        OccluderLookup occluderLookup,
+        int minBx,
+        int minBy,
+        int minBz,
+        int maxBxExclusive,
+        int maxByExclusive,
+        int maxBzExclusive,
+        double camX,
+        double camY,
+        double camZ
+    ) {
+        synchronized (cacheLock) {
+            return isBoxVisibleCachedLocked(
+                occluderLookup,
+                minBx, minBy, minBz,
+                maxBxExclusive, maxByExclusive, maxBzExclusive,
+                camX, camY, camZ
+            );
+        }
+    }
+
+    private boolean isBoxVisibleCachedLocked(
+        OccluderLookup occluderLookup,
+        int minBx,
+        int minBy,
+        int minBz,
+        int maxBxExclusive,
+        int maxByExclusive,
+        int maxBzExclusive,
+        double camX,
+        double camY,
+        double camZ
+    ) {
+        long boxKey = computeBoxCacheKey(minBx, minBy, minBz, maxBxExclusive, maxByExclusive, maxBzExclusive);
+        int cellHash = computeCameraCellHash(camX, camY, camZ);
+        long tick = this.currentTick;
+        int baseSlot = (mixHash(boxKey) & BOX_CACHE_MASK) * SLOTS_PER_BUCKET;
+
+        for (int i = 0; i < SLOTS_PER_BUCKET; i++) {
+            int slot = baseSlot + i;
+            long meta = boxCacheMeta[slot];
+            if ((meta & 1L) != 0L && boxCacheKeys[slot] == boxKey) {
+                int cachedCell = (int) ((meta >>> 2) & 0xFFFFFFL);
+                long cachedTick = meta >>> 26;
+                long age = tick - cachedTick;
+                if (cachedCell == cellHash && age >= 0L && age <= cacheTtlTicks) {
+                    return (meta & 2L) != 0L;
+                }
+                boolean visible = isBoxVisibleUncached(
+                    occluderLookup,
+                    minBx, minBy, minBz,
+                    maxBxExclusive, maxByExclusive, maxBzExclusive,
+                    camX, camY, camZ
+                );
+                storeBoxCacheLocked(slot, boxKey, visible, cellHash, tick);
+                return visible;
+            }
+        }
+
+        boolean visible = isBoxVisibleUncached(
+            occluderLookup,
+            minBx, minBy, minBz,
+            maxBxExclusive, maxByExclusive, maxBzExclusive,
+            camX, camY, camZ
+        );
+        int targetSlot = findWriteSlot(boxCacheMeta, baseSlot);
+        storeBoxCacheLocked(targetSlot, boxKey, visible, cellHash, tick);
+        return visible;
+    }
+
+    private void storeBoxCacheLocked(int slot, long boxKey, boolean visible, int cellHash, long tick) {
+        if ((boxCacheMeta[slot] & 1L) == 0L) {
+            boxOccupiedCount++;
+        }
+        boxCacheKeys[slot] = boxKey;
+        boxCacheMeta[slot] = 1L
+            | (visible ? 2L : 0L)
+            | ((cellHash & 0xFFFFFFL) << 2)
+            | ((tick & 0x3FFFFFFFFFL) << 26);
+    }
+
+    private static long computeBoxCacheKey(int minBx, int minBy, int minBz, int maxBx, int maxBy, int maxBz) {
+        long minPacked = BlockPos.asLong(minBx, minBy, minBz);
+        long dims = ((long) (maxBx - minBx) & 0xFFFFFL)
+            | (((long) (maxBy - minBy) & 0xFFFFFL) << 20)
+            | (((long) (maxBz - minBz) & 0xFFFFFL) << 40);
+        return minPacked ^ mixLong(dims ^ 0x9E3779B97F4A7C15L);
+    }
+
+    /**
+     * Zero-allocation frustum check for primitive bounds via {@link FrustumAccessor#techoptimizer$cubeInFrustum}.
+     * Falls back conservatively to {@code true} if the frustum instance is not mixin-enhanced.
+     */
+    public static boolean isBoundsInFrustum(
+        @Nullable Frustum frustum,
+        double minX,
+        double minY,
+        double minZ,
+        double maxX,
+        double maxY,
+        double maxZ
+    ) {
+        if (frustum == null) {
+            return true;
+        }
+        if (frustum instanceof FrustumAccessor accessor) {
+            int result = accessor.techoptimizer$cubeInFrustum(minX, minY, minZ, maxX, maxY, maxZ);
+            return result == -2 || result == -1;
+        }
+        return frustum.pointInFrustum((minX + maxX) * 0.5, (minY + maxY) * 0.5, (minZ + maxZ) * 0.5)
+            || frustum.pointInFrustum(minX, minY, minZ)
+            || frustum.pointInFrustum(maxX, minY, minZ)
+            || frustum.pointInFrustum(minX, maxY, minZ)
+            || frustum.pointInFrustum(maxX, maxY, minZ)
+            || frustum.pointInFrustum(minX, minY, maxZ)
+            || frustum.pointInFrustum(maxX, minY, maxZ)
+            || frustum.pointInFrustum(minX, maxY, maxZ)
+            || frustum.pointInFrustum(maxX, maxY, maxZ);
+    }
+
+    /**
+     * Checks frustum visibility for a 1x1x1 block using zero-allocation cube test.
      */
     public static boolean isBlockInFrustum(Frustum frustum, BlockPos pos) {
-        double x0 = pos.getX() - 0.25;
-        double y0 = pos.getY() - 0.25;
-        double z0 = pos.getZ() - 0.25;
-        double x1 = pos.getX() + 1.25;
-        double y1 = pos.getY() + 1.25;
-        double z1 = pos.getZ() + 1.25;
-        return frustum.pointInFrustum(x0, y0, z0)
-            || frustum.pointInFrustum(x1, y0, z0)
-            || frustum.pointInFrustum(x0, y1, z0)
-            || frustum.pointInFrustum(x1, y1, z0)
-            || frustum.pointInFrustum(x0, y0, z1)
-            || frustum.pointInFrustum(x1, y0, z1)
-            || frustum.pointInFrustum(x0, y1, z1)
-            || frustum.pointInFrustum(x1, y1, z1)
-            || frustum.pointInFrustum(pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5);
+        double x = pos.getX();
+        double y = pos.getY();
+        double z = pos.getZ();
+        return isBoundsInFrustum(frustum, x - 0.25, y - 0.25, z - 0.25, x + 1.25, y + 1.25, z + 1.25);
     }
 
     /**
@@ -310,6 +544,20 @@ public final class OcclusionCullingManager {
      * {@code (camX, camY, camZ)}, using the zero-allocation cache.
      */
     public boolean isBlockVisible(
+        OccluderLookup occluderLookup,
+        int bx,
+        int by,
+        int bz,
+        double camX,
+        double camY,
+        double camZ
+    ) {
+        synchronized (cacheLock) {
+            return isBlockVisibleLocked(occluderLookup, bx, by, bz, camX, camY, camZ);
+        }
+    }
+
+    private boolean isBlockVisibleLocked(
         OccluderLookup occluderLookup,
         int bx,
         int by,
@@ -342,14 +590,13 @@ public final class OcclusionCullingManager {
                 if (cachedCell == cellHash && age >= 0L && age <= cacheTtlTicks) {
                     return (meta & 2L) != 0L;
                 }
-                // Expired or camera moved cell; overwrite this slot after recomputing.
                 boolean visible = isBoxVisibleUncached(
                     occluderLookup,
                     bx, by, bz,
                     bx + 1, by + 1, bz + 1,
                     camX, camY, camZ
                 );
-                storeCache(slot, packedPos, visible, cellHash, tick);
+                storeCacheLocked(slot, packedPos, visible, cellHash, tick);
                 return visible;
             }
         }
@@ -360,8 +607,8 @@ public final class OcclusionCullingManager {
             bx + 1, by + 1, bz + 1,
             camX, camY, camZ
         );
-        int targetSlot = findWriteSlot(baseSlot);
-        storeCache(targetSlot, packedPos, visible, cellHash, tick);
+        int targetSlot = findWriteSlot(cacheMeta, baseSlot);
+        storeCacheLocked(targetSlot, packedPos, visible, cellHash, tick);
         return visible;
     }
 
@@ -385,7 +632,6 @@ public final class OcclusionCullingManager {
         int camIy = floorToInt(camY);
         int camIz = floorToInt(camZ);
 
-        // If camera is inside the target box or inside an opaque block, conservatively treat as visible.
         if (camIx >= minBx && camIx < maxBxExclusive
             && camIy >= minBy && camIy < maxByExclusive
             && camIz >= minBz && camIz < maxBzExclusive) {
@@ -405,7 +651,6 @@ public final class OcclusionCullingManager {
         double cy = ((double) minBy + (double) maxByExclusive) * 0.5;
         double cz = ((double) minBz + (double) maxBzExclusive) * 0.5;
 
-        // Test center first (most common unobstructed case), then all 8 inset corners.
         return isRayClear(occluderLookup, camX, camY, camZ, cx, cy, cz, minBx, minBy, minBz, maxBxExclusive, maxByExclusive, maxBzExclusive)
             || isRayClear(occluderLookup, camX, camY, camZ, x0, y0, z0, minBx, minBy, minBz, maxBxExclusive, maxByExclusive, maxBzExclusive)
             || isRayClear(occluderLookup, camX, camY, camZ, x1, y0, z0, minBx, minBy, minBz, maxBxExclusive, maxByExclusive, maxBzExclusive)
@@ -418,8 +663,8 @@ public final class OcclusionCullingManager {
     }
 
     /**
-     * 3D Amanatides-Woo voxel DDA traversal from camera to target point.
-     * Returns true if the ray reaches the target box without hitting an opaque occluder.
+     * 3D Amanatides-Woo voxel DDA traversal from camera to target point, clamped to the target's
+     * Manhattan distance so short rays never spin through the full {@link #MAX_DDA_STEPS} cap.
      */
     private static boolean isRayClear(
         OccluderLookup occluderLookup,
@@ -444,6 +689,12 @@ public final class OcclusionCullingManager {
         double dy = targetY - camY;
         double dz = targetZ - camZ;
 
+        long manhattan = (long) Math.abs(floorToInt(targetX) - ix)
+            + Math.abs(floorToInt(targetY) - iy)
+            + Math.abs(floorToInt(targetZ) - iz)
+            + 2L;
+        int maxSteps = (int) Math.min(MAX_DDA_STEPS, Math.max(4L, manhattan));
+
         int stepX = dx > 0.0 ? 1 : (dx < 0.0 ? -1 : 0);
         int stepY = dy > 0.0 ? 1 : (dy < 0.0 ? -1 : 0);
         int stepZ = dz > 0.0 ? 1 : (dz < 0.0 ? -1 : 0);
@@ -456,7 +707,7 @@ public final class OcclusionCullingManager {
         double tMaxY = stepY > 0 ? (iy + 1.0 - camY) * tDeltaY : (stepY < 0 ? (camY - iy) * tDeltaY : Double.POSITIVE_INFINITY);
         double tMaxZ = stepZ > 0 ? (iz + 1.0 - camZ) * tDeltaZ : (stepZ < 0 ? (camZ - iz) * tDeltaZ : Double.POSITIVE_INFINITY);
 
-        for (int step = 0; step < MAX_DDA_STEPS; step++) {
+        for (int step = 0; step < maxSteps; step++) {
             if (tMaxX <= tMaxY && tMaxX <= tMaxZ) {
                 if (tMaxX > 1.0) {
                     return true;
@@ -490,21 +741,20 @@ public final class OcclusionCullingManager {
         return true;
     }
 
-    private int findWriteSlot(int baseSlot) {
-        if ((cacheMeta[baseSlot] & 1L) == 0L) {
+    private static int findWriteSlot(long[] metaArray, int baseSlot) {
+        if ((metaArray[baseSlot] & 1L) == 0L) {
             return baseSlot;
         }
         int secondSlot = baseSlot + 1;
-        if ((cacheMeta[secondSlot] & 1L) == 0L) {
+        if ((metaArray[secondSlot] & 1L) == 0L) {
             return secondSlot;
         }
-        // Evict the older slot by tickStamp.
-        long tick0 = cacheMeta[baseSlot] >>> 26;
-        long tick1 = cacheMeta[secondSlot] >>> 26;
+        long tick0 = metaArray[baseSlot] >>> 26;
+        long tick1 = metaArray[secondSlot] >>> 26;
         return tick0 <= tick1 ? baseSlot : secondSlot;
     }
 
-    private void storeCache(int slot, long packedPos, boolean visible, int cellHash, long tick) {
+    private void storeCacheLocked(int slot, long packedPos, boolean visible, int cellHash, long tick) {
         boolean wasValid = (cacheMeta[slot] & 1L) != 0L;
         if (wasValid) {
             long oldPos = cacheKeys[slot];
@@ -521,11 +771,10 @@ public final class OcclusionCullingManager {
             addSlotToChunk(chunkKey(BlockPos.getX(packedPos) >> 4, BlockPos.getZ(packedPos) >> 4), slot);
         }
         cacheKeys[slot] = packedPos;
-        long meta = 1L
+        cacheMeta[slot] = 1L
             | (visible ? 2L : 0L)
             | ((cellHash & 0xFFFFFFL) << 2)
             | ((tick & 0x3FFFFFFFFFL) << 26);
-        cacheMeta[slot] = meta;
     }
 
     private void addSlotToChunk(long cKey, int slot) {
@@ -569,16 +818,19 @@ public final class OcclusionCullingManager {
         int cx = floorToInt(camX / CAMERA_CELL_SIZE);
         int cy = floorToInt(camY / CAMERA_CELL_SIZE);
         int cz = floorToInt(camZ / CAMERA_CELL_SIZE);
-        int h = cx * 73856093 ^ cy * 19349663 ^ cz * 83492791 ^ (invalidationEpoch * 0x9E3779B9);
+        int h = cx * 73856093 ^ cy * 19349663 ^ cz * 83492791 ^ (invalidationEpoch.get() * 0x9E3779B9);
         return h & 0xFFFFFF;
     }
 
-    private static int mixHash(long key) {
+    private static long mixLong(long key) {
         long z = key;
         z = (z ^ (z >>> 30)) * 0xbf58476d1ce4e5b9L;
         z = (z ^ (z >>> 27)) * 0x94d049bb133111ebL;
-        z = z ^ (z >>> 31);
-        return (int) z;
+        return z ^ (z >>> 31);
+    }
+
+    private static int mixHash(long key) {
+        return (int) mixLong(key);
     }
 
     private static boolean isWithinSafeVoxelBounds(AABB bounds) {

@@ -15,6 +15,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.phys.BlockHitResult;
@@ -29,15 +30,26 @@ public final class TechOptimizerCommand {
     private final IManagerRegistry registry;
     private final PerformanceMonitor performanceMonitor;
     private final Runnable reloadAction;
+    private final Runnable presetChangedAction;
 
     public TechOptimizerCommand(
         IManagerRegistry registry,
         PerformanceMonitor performanceMonitor,
         Runnable reloadAction
     ) {
+        this(registry, performanceMonitor, reloadAction, reloadAction);
+    }
+
+    public TechOptimizerCommand(
+        IManagerRegistry registry,
+        PerformanceMonitor performanceMonitor,
+        Runnable reloadAction,
+        Runnable presetChangedAction
+    ) {
         this.registry = registry;
         this.performanceMonitor = performanceMonitor;
         this.reloadAction = reloadAction;
+        this.presetChangedAction = presetChangedAction;
     }
 
     public void onRegisterClientCommands(RegisterClientCommandsEvent event) {
@@ -161,6 +173,7 @@ public final class TechOptimizerCommand {
 
     private int setMode(CommandSourceStack source, OptimizationPreset preset) {
         registry.getConfigManager().setPreset(preset);
+        presetChangedAction.run();
         source.sendSuccess(
             () -> Component.literal("TechOptimizer optimization mode set to " + preset.name())
                 .withStyle(ChatFormatting.GREEN),
@@ -201,9 +214,11 @@ public final class TechOptimizerCommand {
         Optional<IMachineTracker> trackerOpt = registry.getMachineTracker();
         Optional<TrackedMachineState> stateOpt = trackerOpt.flatMap(t -> t.getTrackedState(pos));
         if (stateOpt.isEmpty()) {
+            var typeKey = BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(be.getType());
+            String typeName = typeKey != null ? typeKey.toString() : be.getClass().getSimpleName();
             source.sendSuccess(
                 () -> Component.literal(
-                    "BlockEntity at " + pos.toShortString() + " (" + be.getType().toString()
+                    "BlockEntity at " + pos.toShortString() + " (" + typeName
                         + ") is not currently tracked by TechOptimizer."
                 ).withStyle(ChatFormatting.YELLOW),
                 false

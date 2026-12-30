@@ -97,41 +97,69 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
     private final HumanoidModel<AvatarRenderState> rubberSteelBootsBase;
     private final HumanoidModel<AvatarRenderState> rubberSteelBootsHardware;
 
+    /** Shared immutable models that do not vary by slim vs wide arm width (baked once, not 4x). */
+    private static final class SharedModels {
+        static final HumanoidModel<AvatarRenderState> GAS_MASK_BASE = buildGasMaskBaseModel();
+        static final HumanoidModel<AvatarRenderState> GAS_MASK_HARDWARE = buildGasMaskHardwareModel();
+        static final HumanoidModel<AvatarRenderState> GAS_MASK_VISOR = buildGasMaskVisorModel();
+        static final HumanoidModel<AvatarRenderState> TACTICAL_GAS_MASK_BASE = buildTacticalGasMaskBaseModel();
+        static final HumanoidModel<AvatarRenderState> TACTICAL_GAS_MASK_HARDWARE = buildTacticalGasMaskHardwareModel();
+        static final HumanoidModel<AvatarRenderState> TACTICAL_GAS_MASK_VISOR = buildTacticalGasMaskVisorModel();
+        static final HumanoidModel<AvatarRenderState> TACTICAL_GAS_MASK_NV_OPTICS = buildTacticalGasMaskNvOpticsModel();
+        static final HumanoidModel<AvatarRenderState> CATSUIT_LEGS = buildCatsuitLegsModel();
+        static final HumanoidModel<AvatarRenderState> HARNESS_BASE = buildHarnessBaseModel();
+        static final HumanoidModel<AvatarRenderState> HARNESS_HARDWARE = buildHarnessHardwareModel();
+        static final HumanoidModel<AvatarRenderState> BOOTS_BASE = buildBootsBaseModel();
+        static final HumanoidModel<AvatarRenderState> HEELS_BASE = buildHeelsBaseModel();
+        static final HumanoidModel<AvatarRenderState> HEELS_HARDWARE = buildHeelsHardwareModel();
+        static final HumanoidModel<AvatarRenderState> COLLAR_BASE = buildCollarBaseModel();
+        static final HumanoidModel<AvatarRenderState> COLLAR_HARDWARE = buildCollarHardwareModel();
+        static final HumanoidModel<AvatarRenderState> REINFORCED_COLLAR_BASE = buildReinforcedCollarBaseModel();
+        static final HumanoidModel<AvatarRenderState> REINFORCED_COLLAR_HARDWARE = buildReinforcedCollarHardwareModel();
+        static final HumanoidModel<AvatarRenderState> RUBBER_STEEL_HELMET_BASE = buildRubberSteelHelmetBaseModel();
+        static final HumanoidModel<AvatarRenderState> RUBBER_STEEL_HELMET_HARDWARE = buildRubberSteelHelmetHardwareModel();
+        static final HumanoidModel<AvatarRenderState> RUBBER_STEEL_HELMET_VISOR = buildRubberSteelHelmetVisorModel();
+        static final HumanoidModel<AvatarRenderState> RUBBER_STEEL_LEGS_BASE = buildRubberSteelLegsBaseModel();
+        static final HumanoidModel<AvatarRenderState> RUBBER_STEEL_LEGS_HARDWARE = buildRubberSteelLegsHardwareModel();
+        static final HumanoidModel<AvatarRenderState> RUBBER_STEEL_BOOTS_BASE = buildRubberSteelBootsBaseModel();
+        static final HumanoidModel<AvatarRenderState> RUBBER_STEEL_BOOTS_HARDWARE = buildRubberSteelBootsHardwareModel();
+    }
+
     public LatexArmorLayer(RenderLayerParent<AvatarRenderState, PlayerModel> parent, boolean slim) {
         super(parent);
-        this.gasMaskBase = buildGasMaskBaseModel();
-        this.gasMaskHardware = buildGasMaskHardwareModel();
-        this.gasMaskVisor = buildGasMaskVisorModel();
+        this.gasMaskBase = SharedModels.GAS_MASK_BASE;
+        this.gasMaskHardware = SharedModels.GAS_MASK_HARDWARE;
+        this.gasMaskVisor = SharedModels.GAS_MASK_VISOR;
 
-        this.tacticalGasMaskBase = buildTacticalGasMaskBaseModel();
-        this.tacticalGasMaskHardware = buildTacticalGasMaskHardwareModel();
-        this.tacticalGasMaskVisor = buildTacticalGasMaskVisorModel();
-        this.tacticalGasMaskNvOptics = buildTacticalGasMaskNvOpticsModel();
+        this.tacticalGasMaskBase = SharedModels.TACTICAL_GAS_MASK_BASE;
+        this.tacticalGasMaskHardware = SharedModels.TACTICAL_GAS_MASK_HARDWARE;
+        this.tacticalGasMaskVisor = SharedModels.TACTICAL_GAS_MASK_VISOR;
+        this.tacticalGasMaskNvOptics = SharedModels.TACTICAL_GAS_MASK_NV_OPTICS;
 
         this.catsuitChest = buildCatsuitChestModel(slim);
-        this.catsuitLegs = buildCatsuitLegsModel();
-        this.harnessBase = buildHarnessBaseModel();
-        this.harnessHardware = buildHarnessHardwareModel();
+        this.catsuitLegs = SharedModels.CATSUIT_LEGS;
+        this.harnessBase = SharedModels.HARNESS_BASE;
+        this.harnessHardware = SharedModels.HARNESS_HARDWARE;
         this.glovesBase = buildGlovesBaseModel(slim);
         this.glovesHardware = buildGlovesHardwareModel(slim);
-        this.bootsBase = buildBootsBaseModel();
-        this.heelsBase = buildHeelsBaseModel();
-        this.heelsHardware = buildHeelsHardwareModel();
+        this.bootsBase = SharedModels.BOOTS_BASE;
+        this.heelsBase = SharedModels.HEELS_BASE;
+        this.heelsHardware = SharedModels.HEELS_HARDWARE;
 
-        this.collarBase = buildCollarBaseModel();
-        this.collarHardware = buildCollarHardwareModel();
-        this.reinforcedCollarBase = buildReinforcedCollarBaseModel();
-        this.reinforcedCollarHardware = buildReinforcedCollarHardwareModel();
+        this.collarBase = SharedModels.COLLAR_BASE;
+        this.collarHardware = SharedModels.COLLAR_HARDWARE;
+        this.reinforcedCollarBase = SharedModels.REINFORCED_COLLAR_BASE;
+        this.reinforcedCollarHardware = SharedModels.REINFORCED_COLLAR_HARDWARE;
 
-        this.rubberSteelHelmetBase = buildRubberSteelHelmetBaseModel();
-        this.rubberSteelHelmetHardware = buildRubberSteelHelmetHardwareModel();
-        this.rubberSteelHelmetVisor = buildRubberSteelHelmetVisorModel();
+        this.rubberSteelHelmetBase = SharedModels.RUBBER_STEEL_HELMET_BASE;
+        this.rubberSteelHelmetHardware = SharedModels.RUBBER_STEEL_HELMET_HARDWARE;
+        this.rubberSteelHelmetVisor = SharedModels.RUBBER_STEEL_HELMET_VISOR;
         this.rubberSteelChestBase = buildRubberSteelChestBaseModel(slim);
         this.rubberSteelChestHardware = buildRubberSteelChestHardwareModel(slim);
-        this.rubberSteelLegsBase = buildRubberSteelLegsBaseModel();
-        this.rubberSteelLegsHardware = buildRubberSteelLegsHardwareModel();
-        this.rubberSteelBootsBase = buildRubberSteelBootsBaseModel();
-        this.rubberSteelBootsHardware = buildRubberSteelBootsHardwareModel();
+        this.rubberSteelLegsBase = SharedModels.RUBBER_STEEL_LEGS_BASE;
+        this.rubberSteelLegsHardware = SharedModels.RUBBER_STEEL_LEGS_HARDWARE;
+        this.rubberSteelBootsBase = SharedModels.RUBBER_STEEL_BOOTS_BASE;
+        this.rubberSteelBootsHardware = SharedModels.RUBBER_STEEL_BOOTS_HARDWARE;
     }
 
     /**
@@ -183,10 +211,11 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         int overlay = LivingEntityRenderer.getOverlayCoords(state, 0.0f);
         boolean shadowPass = FbxSkinsBridge.isIrisShadowPass();
         boolean hideHeadFp = !isGuiPaperdoll(state) && isLocalFirstPerson(state);
+        boolean hasFbx = FbxWearableLayer.hasActiveFbxAvatar(state);
 
         // 1. Catsuit (inner glossy body layer: chest + leggings independently tintable)
         if (equipped.isEquipped(FbxWearableSlot.CATSUIT)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.CATSUIT)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.CATSUIT)) {
             if (equipped.isCatsuitChestEquipped()) {
                 submitGlossyPiece(
                         poseStack, collector, catsuitChest, state,
@@ -205,7 +234,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
 
         // 2. Rubber-Steel Chestplate & Leggings (glossy molded rubber compression + beveled steel armor)
         if (equipped.isEquipped(FbxWearableSlot.RUBBER_STEEL_CHESTPLATE)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.RUBBER_STEEL_CHESTPLATE)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.RUBBER_STEEL_CHESTPLATE)) {
             submitGlossyPiece(
                     poseStack, collector, rubberSteelChestBase, state,
                     equipped.tintArgb(FbxWearableSlot.RUBBER_STEEL_CHESTPLATE),
@@ -216,7 +245,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         }
 
         if (equipped.isEquipped(FbxWearableSlot.RUBBER_STEEL_LEGGINGS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.RUBBER_STEEL_LEGGINGS)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.RUBBER_STEEL_LEGGINGS)) {
             submitGlossyPiece(
                     poseStack, collector, rubberSteelLegsBase, state,
                     equipped.tintArgb(FbxWearableSlot.RUBBER_STEEL_LEGGINGS),
@@ -228,7 +257,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
 
         // 3. Footwear: Boots, Heels, and Rubber-Steel Armored Boots
         if (equipped.isEquipped(FbxWearableSlot.BOOTS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.BOOTS)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.BOOTS)) {
             submitGlossyPiece(
                     poseStack, collector, bootsBase, state,
                     equipped.tintArgb(FbxWearableSlot.BOOTS), equipped.gloss(FbxWearableSlot.BOOTS),
@@ -237,7 +266,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         }
 
         if (equipped.isEquipped(FbxWearableSlot.HEELS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.HEELS)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.HEELS)) {
             submitGlossyPiece(
                     poseStack, collector, heelsBase, state,
                     equipped.tintArgb(FbxWearableSlot.HEELS), equipped.gloss(FbxWearableSlot.HEELS),
@@ -247,7 +276,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         }
 
         if (equipped.isEquipped(FbxWearableSlot.RUBBER_STEEL_BOOTS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.RUBBER_STEEL_BOOTS)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.RUBBER_STEEL_BOOTS)) {
             submitGlossyPiece(
                     poseStack, collector, rubberSteelBootsBase, state,
                     equipped.tintArgb(FbxWearableSlot.RUBBER_STEEL_BOOTS),
@@ -259,7 +288,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
 
         // 4. Harness (raised X-straps & belt riding cleanly outside catsuit + chrome buckles)
         if (equipped.isEquipped(FbxWearableSlot.HARNESS)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.HARNESS)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.HARNESS)) {
             submitGlossyPiece(
                     poseStack, collector, harnessBase, state,
                     equipped.tintArgb(FbxWearableSlot.HARNESS), equipped.gloss(FbxWearableSlot.HARNESS),
@@ -270,7 +299,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
 
         // 5. Gloves (glossy opera-length forearms/hands + twin steel wrist bands)
         if (equipped.isEquipped(FbxWearableSlot.GLOVES)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.GLOVES)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.GLOVES)) {
             submitGlossyPiece(
                     poseStack, collector, glovesBase, state,
                     equipped.tintArgb(FbxWearableSlot.GLOVES), equipped.gloss(FbxWearableSlot.GLOVES),
@@ -281,7 +310,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
 
         // 6. Collars: Standard Latex Collar & Reinforced Armored Posture Collar
         if (equipped.isEquipped(FbxWearableSlot.COLLAR)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.COLLAR)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.COLLAR)) {
             submitGlossyPiece(
                     poseStack, collector, collarBase, state,
                     equipped.tintArgb(FbxWearableSlot.COLLAR), equipped.gloss(FbxWearableSlot.COLLAR),
@@ -291,7 +320,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         }
 
         if (equipped.isEquipped(FbxWearableSlot.REINFORCED_COLLAR)
-                && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.REINFORCED_COLLAR)) {
+                && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.REINFORCED_COLLAR)) {
             submitGlossyPiece(
                     poseStack, collector, reinforcedCollarBase, state,
                     equipped.tintArgb(FbxWearableSlot.REINFORCED_COLLAR),
@@ -304,7 +333,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
         // 7. Headpieces (hidden in local first person: GAS_MASK, TACTICAL_GAS_MASK, RUBBER_STEEL_HELMET)
         if (!hideHeadFp) {
             if (equipped.isEquipped(FbxWearableSlot.GAS_MASK)
-                    && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.GAS_MASK)) {
+                    && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.GAS_MASK)) {
                 submitGlossyPiece(
                         poseStack, collector, gasMaskBase, state,
                         equipped.tintArgb(FbxWearableSlot.GAS_MASK), equipped.gloss(FbxWearableSlot.GAS_MASK),
@@ -317,7 +346,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
             }
 
             if (equipped.isEquipped(FbxWearableSlot.TACTICAL_GAS_MASK)
-                    && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.TACTICAL_GAS_MASK)) {
+                    && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.TACTICAL_GAS_MASK)) {
                 submitGlossyPiece(
                         poseStack, collector, tacticalGasMaskBase, state,
                         equipped.tintArgb(FbxWearableSlot.TACTICAL_GAS_MASK),
@@ -341,7 +370,7 @@ public final class LatexArmorLayer extends RenderLayer<AvatarRenderState, Player
             }
 
             if (equipped.isEquipped(FbxWearableSlot.RUBBER_STEEL_HELMET)
-                    && !FbxWearableLayer.isSlotRenderedByFbx(state, FbxWearableSlot.RUBBER_STEEL_HELMET)) {
+                    && !FbxWearableLayer.isSlotRenderedByFbx(hasFbx, FbxWearableSlot.RUBBER_STEEL_HELMET)) {
                 submitGlossyPiece(
                         poseStack, collector, rubberSteelHelmetBase, state,
                         equipped.tintArgb(FbxWearableSlot.RUBBER_STEEL_HELMET),

@@ -4,7 +4,10 @@
   "package": "com.techoptimizer.mixin.client",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "BlockEntityRenderDispatcherAccessor",
     "BlockEntityRenderDispatcherMixin",
+    "ClientLevelMixin",
+    "FrustumAccessor",
     "ParticleEngineMixin"
   ],
   "injectors": {

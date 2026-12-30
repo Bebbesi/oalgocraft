@@ -6,6 +6,8 @@ import com.simibubi.create.content.contraptions.AbstractContraptionEntity;
 import com.simibubi.create.content.contraptions.ControlledContraptionEntity;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.BooleanSupplier;
+import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.MinecraftServer;
@@ -14,7 +16,9 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.chunk.LevelChunk;
+import net.minecraft.world.level.chunk.LevelChunkSection;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -36,7 +40,13 @@ public final class VoidRescue {
     private static final int BURIED_TICKS = 20;
     /** Rescued players by name. */
     private static final Map<String, Protection> PROTECTED = new HashMap<>();
-    static final boolean SABLE = ModList.get().isLoaded("sable");
+    private static final Predicate<BlockState> IS_BEDROCK = state -> state.is(Blocks.BEDROCK);
+    static final boolean SABLE = detectSable();
+
+    private static boolean detectSable() {
+        ModList modList = ModList.get();
+        return modList != null && modList.isLoaded("sable");
+    }
 
     private VoidRescue() {
     }
@@ -55,24 +65,21 @@ public final class VoidRescue {
         if (!ControlConfig.rescueFromVoid()) {
             return;
         }
+        int rescueHeight = ControlConfig.rescueHeight();
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (SABLE && SableMachines.isMoving(player)) {
                 continue;
             }
             // A player in a seat of a ship can have the coordinates of the place where Sable stores the ship's blocks.
-            if (SABLE) {
-                SableMachines.remember(player);
-            }
-            Vec3 feet = SABLE ? SableMachines.worldPosition(player) : player.position();
-            if (feet.y < player.level().getMinY() && ControlConfig.rescueHeight() > player.level().getMinY() && player.isAlive()
+            Vec3 feet = SABLE ? SableMachines.remember(player) : player.position();
+            if (feet.y < player.level().getMinY() && rescueHeight > player.level().getMinY() && player.isAlive()
                     && !player.isSpectator() && hasBedrockFloor(player.level(), feet)) {
-                rescue(player, feet);
+                rescue(player, feet, rescueHeight);
             }
         }
     }
 
-    private static void rescue(ServerPlayer player, Vec3 feet) {
-        int height = ControlConfig.rescueHeight();
+    private static void rescue(ServerPlayer player, Vec3 feet, int height) {
         if (!(SABLE && SableMachines.lift(player, height)) && !liftContraption(player, height - feet.y)) {
             return;
         }
@@ -95,7 +102,10 @@ public final class VoidRescue {
         }
     }
 
-    private static void tickProtection(MinecraftServer server) {
+    static void tickProtection(MinecraftServer server) {
+        if (PROTECTED.isEmpty()) {
+            return;
+        }
         PROTECTED.entrySet().removeIf(entry -> {
             Protection protection = entry.getValue();
             ServerPlayer player = server.getPlayerList().getPlayerByName(entry.getKey());
@@ -165,6 +175,10 @@ public final class VoidRescue {
         return false;
     }
 
+    static boolean shouldScanFloorSection(boolean hasOnlyAir, BooleanSupplier maybeHasBedrock) {
+        return !hasOnlyAir && maybeHasBedrock.getAsBoolean();
+    }
+
     /** Some dimensions have a void on purpose, and falling into it leads somewhere else: leave those alone. */
     private static boolean hasBedrockFloor(ServerLevel level, Vec3 feet) {
         if (level.dimension() == Level.OVERWORLD || level.dimension() == Level.NETHER) {
@@ -174,9 +188,18 @@ public final class VoidRescue {
         if (chunk == null) {
             return false;
         }
+        int minY = level.getMinY();
+        int sectionIndex = chunk.getSectionIndex(minY);
+        if (sectionIndex < 0 || sectionIndex >= chunk.getSectionsCount()) {
+            return false;
+        }
+        LevelChunkSection section = chunk.getSection(sectionIndex);
+        if (!shouldScanFloorSection(section.hasOnlyAir(), () -> section.maybeHas(IS_BEDROCK))) {
+            return false;
+        }
         BlockPos.MutableBlockPos pos = new BlockPos.MutableBlockPos();
         for (int i = 0; i < 256; i++) {
-            if (chunk.getBlockState(pos.set(i & 15, level.getMinY(), i >> 4)).is(Blocks.BEDROCK)) {
+            if (chunk.getBlockState(pos.set(i & 15, minY, i >> 4)).is(Blocks.BEDROCK)) {
                 return true;
             }
         }

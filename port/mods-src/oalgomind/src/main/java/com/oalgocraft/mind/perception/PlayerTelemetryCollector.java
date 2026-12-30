@@ -10,6 +10,8 @@ import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.api.RpcHandler;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Method;
 import java.net.SocketAddress;
 import java.util.ArrayList;
@@ -1185,27 +1187,27 @@ public final class PlayerTelemetryCollector {
      */
     private static final class ModProbes {
         private static volatile boolean nourishedInit;
-        private static Method nourishedGetTotal;
-        private static Method nourishedGetTodayCalories;
-        private static Method nourishedGetYesterdayCalories;
-        private static Method nourishedGetTrackingData;
-        private static Method marieValues;
+        private static MethodHandle nourishedGetTotal;
+        private static MethodHandle nourishedGetTodayCalories;
+        private static MethodHandle nourishedGetYesterdayCalories;
+        private static MethodHandle nourishedGetTrackingData;
+        private static MethodHandle marieValues;
 
         private static volatile boolean tanInit;
-        private static Method tanGetThirst;
-        private static Method tanGetTemperature;
-        private static Method thirstLevelMethod;
-        private static Method hydrationLevelMethod;
-        private static Method exhaustionLevelMethod;
+        private static MethodHandle tanGetThirst;
+        private static MethodHandle tanGetTemperature;
+        private static volatile MethodHandle thirstLevelMethod;
+        private static volatile MethodHandle hydrationLevelMethod;
+        private static volatile MethodHandle exhaustionLevelMethod;
 
         private static volatile boolean curiosInit;
-        private static Method curiosGetInventory;
-        private static Method curiosGetVisibleSlots;
-        private static Method curiosGetCurios;
-        private static Method stacksHandlerGetStacks;
-        private static Method stacksHandlerIsVisible;
-        private static Method dynGetSlots;
-        private static Method dynGetStackInSlot;
+        private static MethodHandle curiosGetInventory;
+        private static MethodHandle curiosGetVisibleSlots;
+        private static MethodHandle curiosGetCurios;
+        private static MethodHandle stacksHandlerGetStacks;
+        private static MethodHandle stacksHandlerIsVisible;
+        private static MethodHandle dynGetSlots;
+        private static MethodHandle dynGetStackInSlot;
 
         private ModProbes() {
         }
@@ -1216,12 +1218,12 @@ public final class PlayerTelemetryCollector {
                     if (!nourishedInit) {
                         try {
                             Class<?> api = Class.forName("dev.maire.nourished.api.NourishedAPI");
-                            nourishedGetTotal = findMethod(api, "getTotal", Player.class);
-                            nourishedGetTodayCalories = findMethod(api, "getTodayCalories", Player.class);
-                            nourishedGetYesterdayCalories = findMethod(api, "getYesterdayCalories", Player.class);
-                            nourishedGetTrackingData = findMethod(api, "getTrackingData", Player.class);
+                            nourishedGetTotal = findHandle(api, "getTotal", Player.class);
+                            nourishedGetTodayCalories = findHandle(api, "getTodayCalories", Player.class);
+                            nourishedGetYesterdayCalories = findHandle(api, "getYesterdayCalories", Player.class);
+                            nourishedGetTrackingData = findHandle(api, "getTrackingData", Player.class);
                             Class<?> marieData = Class.forName("dev.marie.framework.api.marie.MariePlayerData");
-                            marieValues = findMethod(marieData, "values");
+                            marieValues = findHandle(marieData, "values");
                         } catch (Throwable ignored) {
                             nourishedGetTotal = null;
                             nourishedGetTrackingData = null;
@@ -1238,19 +1240,19 @@ public final class PlayerTelemetryCollector {
             }
             out.addProperty("present", true);
             try {
-                if (nourishedGetTotal != null && nourishedGetTotal.invoke(null, player) instanceof Number n) {
+                if (nourishedGetTotal != null && nourishedGetTotal.invoke(player) instanceof Number n) {
                     out.addProperty("total", round(n.doubleValue(), 3));
                 }
                 if (nourishedGetTodayCalories != null
-                        && nourishedGetTodayCalories.invoke(null, player) instanceof Number n) {
+                        && nourishedGetTodayCalories.invoke(player) instanceof Number n) {
                     out.addProperty("todayCalories", round(n.doubleValue(), 2));
                 }
                 if (nourishedGetYesterdayCalories != null
-                        && nourishedGetYesterdayCalories.invoke(null, player) instanceof Number n) {
+                        && nourishedGetYesterdayCalories.invoke(player) instanceof Number n) {
                     out.addProperty("yesterdayCalories", round(n.doubleValue(), 2));
                 }
                 if (nourishedGetTrackingData != null && marieValues != null) {
-                    Object data = nourishedGetTrackingData.invoke(null, player);
+                    Object data = nourishedGetTrackingData.invoke(player);
                     if (data != null && marieValues.invoke(data) instanceof Map<?, ?> map) {
                         JsonObject values = new JsonObject();
                         for (Map.Entry<?, ?> entry : map.entrySet()) {
@@ -1273,13 +1275,13 @@ public final class PlayerTelemetryCollector {
                     if (!tanInit) {
                         try {
                             Class<?> thirstApi = Class.forName("toughasnails.api.thirst.ThirstHelper");
-                            tanGetThirst = findMethod(thirstApi, "getThirst", Player.class);
+                            tanGetThirst = findHandle(thirstApi, "getThirst", Player.class);
                         } catch (Throwable ignored) {
                             tanGetThirst = null;
                         }
                         try {
                             Class<?> tempApi = Class.forName("toughasnails.api.temperature.TemperatureHelper");
-                            tanGetTemperature = findMethod(tempApi, "getTemperatureForPlayer", Player.class);
+                            tanGetTemperature = findHandle(tempApi, "getTemperatureForPlayer", Player.class);
                         } catch (Throwable ignored) {
                             tanGetTemperature = null;
                         }
@@ -1295,16 +1297,16 @@ public final class PlayerTelemetryCollector {
             out.addProperty("present", true);
             try {
                 if (tanGetThirst != null) {
-                    Object thirst = tanGetThirst.invoke(null, player);
+                    Object thirst = tanGetThirst.invoke(player);
                     if (thirst != null) {
                         if (thirstLevelMethod == null) {
-                            thirstLevelMethod = findMethod(thirst.getClass(), "getThirst");
+                            thirstLevelMethod = findHandle(thirst.getClass(), "getThirst");
                         }
                         if (hydrationLevelMethod == null) {
-                            hydrationLevelMethod = findMethod(thirst.getClass(), "getHydration");
+                            hydrationLevelMethod = findHandle(thirst.getClass(), "getHydration");
                         }
                         if (exhaustionLevelMethod == null) {
-                            exhaustionLevelMethod = findMethod(thirst.getClass(), "getExhaustion");
+                            exhaustionLevelMethod = findHandle(thirst.getClass(), "getExhaustion");
                         }
                         if (thirstLevelMethod != null
                                 && thirstLevelMethod.invoke(thirst) instanceof Number n) {
@@ -1321,7 +1323,7 @@ public final class PlayerTelemetryCollector {
                     }
                 }
                 if (tanGetTemperature != null) {
-                    Object temp = tanGetTemperature.invoke(null, player);
+                    Object temp = tanGetTemperature.invoke(player);
                     if (temp != null) {
                         out.addProperty("temperature", String.valueOf(temp));
                     }
@@ -1339,19 +1341,19 @@ public final class PlayerTelemetryCollector {
                         try {
                             Class<?> api = Class.forName("top.theillusivec4.curios.api.CuriosApi");
                             Class<?> livingCls = Class.forName("net.minecraft.world.entity.LivingEntity");
-                            curiosGetInventory = findMethod(api, "getCuriosInventory", livingCls);
+                            curiosGetInventory = findHandle(api, "getCuriosInventory", livingCls);
                             Class<?> handlerCls = Class.forName(
                                     "top.theillusivec4.curios.api.type.capability.ICuriosItemHandler");
-                            curiosGetVisibleSlots = findMethod(handlerCls, "getVisibleSlots");
-                            curiosGetCurios = findMethod(handlerCls, "getCurios");
+                            curiosGetVisibleSlots = findHandle(handlerCls, "getVisibleSlots");
+                            curiosGetCurios = findHandle(handlerCls, "getCurios");
                             Class<?> stacksHandlerCls = Class.forName(
                                     "top.theillusivec4.curios.api.type.inventory.ICurioStacksHandler");
-                            stacksHandlerGetStacks = findMethod(stacksHandlerCls, "getStacks");
-                            stacksHandlerIsVisible = findMethod(stacksHandlerCls, "isVisible");
+                            stacksHandlerGetStacks = findHandle(stacksHandlerCls, "getStacks");
+                            stacksHandlerIsVisible = findHandle(stacksHandlerCls, "isVisible");
                             Class<?> dynCls = Class.forName(
                                     "top.theillusivec4.curios.api.type.inventory.IDynamicStackHandler");
-                            dynGetSlots = findMethod(dynCls, "getSlots");
-                            dynGetStackInSlot = findMethod(dynCls, "getStackInSlot", int.class);
+                            dynGetSlots = findHandle(dynCls, "getSlots");
+                            dynGetStackInSlot = findHandle(dynCls, "getStackInSlot", int.class);
                         } catch (Throwable ignored) {
                             curiosGetInventory = null;
                         } finally {
@@ -1369,7 +1371,7 @@ public final class PlayerTelemetryCollector {
             JsonArray slotsArr = new JsonArray();
             int equipped = 0;
             try {
-                Object optObj = curiosGetInventory.invoke(null, player);
+                Object optObj = curiosGetInventory.invoke(player);
                 if (optObj instanceof Optional<?> opt && opt.isPresent()) {
                     Object invHandler = opt.get();
                     if (curiosGetVisibleSlots != null
@@ -1422,11 +1424,11 @@ public final class PlayerTelemetryCollector {
             return out;
         }
 
-        private static Method findMethod(Class<?> owner, String name, Class<?>... params) {
+        private static MethodHandle findHandle(Class<?> owner, String name, Class<?>... params) {
             try {
                 Method m = owner.getMethod(name, params);
                 m.trySetAccessible();
-                return m;
+                return MethodHandles.lookup().unreflect(m);
             } catch (Throwable ignored) {
                 return null;
             }

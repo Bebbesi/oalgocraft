@@ -3,7 +3,7 @@ package com.techoptimizer.detection;
 import com.techoptimizer.api.TechMachineCategory;
 import com.techoptimizer.api.TechModAdapter;
 import com.techoptimizer.config.ConfigManager;
-import java.lang.reflect.Field;
+import com.techoptimizer.mixin.client.BlockEntityRenderDispatcherAccessor;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
@@ -29,7 +29,7 @@ public final class ModDetectionManager {
     private static final Set<String> TECH_MOD_KEYWORDS = Set.of(
         "tech", "mek", "thermal", "create", "ae2", "refined", "industrial", "greg", "powah",
         "enderio", "pneumatic", "flux", "rftools", "immersive", "applied", "nuclear", "reactor",
-        "pipez", "laserio", "xnet", "modular", "botania", "ars_nouveau", "mystical"
+        "pipez", "laserio", "xnet", "modular"
     );
 
     private static final Set<String> TECH_CLASS_KEYWORDS = Set.of(
@@ -44,10 +44,27 @@ public final class ModDetectionManager {
         "unknown:null", "unknown", false, TechMachineCategory.OTHER, false, false, false, false, "none", "null_block_entity"
     );
 
+    private static final TechModAdapter NO_ADAPTER = new TechModAdapter() {
+        @Override
+        public String getModId() {
+            return "";
+        }
+
+        @Override
+        public boolean isAvailable() {
+            return false;
+        }
+
+        @Override
+        public TechMachineCategory classify(BlockEntity blockEntity) {
+            return TechMachineCategory.OTHER;
+        }
+    };
+
     private final DetectionPolicy policy;
     private final List<TechModAdapter> adapters = new CopyOnWriteArrayList<>();
     private final ConcurrentHashMap<BlockEntityType<?>, DetectionResult> typeCache = new ConcurrentHashMap<>();
-    private final ConcurrentHashMap<String, Optional<TechModAdapter>> adapterCache = new ConcurrentHashMap<>();
+    private final ConcurrentHashMap<String, TechModAdapter> adapterCache = new ConcurrentHashMap<>();
 
     public ModDetectionManager(ConfigManager configManager) {
         this(DetectionPolicy.fromConfig(configManager));
@@ -73,38 +90,43 @@ public final class ModDetectionManager {
     }
 
     public @Nullable TechModAdapter findAdapterOrNull(@Nullable String modId) {
-        return findAdapter(modId).orElse(null);
-    }
-
-    public Optional<TechModAdapter> findAdapter(String modId) {
         if (modId == null || modId.isEmpty()) {
-            return Optional.empty();
+            return null;
         }
-        Optional<TechModAdapter> cached = adapterCache.get(modId);
+        TechModAdapter cached = adapterCache.get(modId);
         if (cached != null) {
-            return cached;
+            return cached == NO_ADAPTER ? null : cached;
         }
         String normalized = toLowerIfNeeded(modId);
         if (normalized != modId) {
             cached = adapterCache.get(normalized);
             if (cached != null) {
-                return cached;
+                adapterCache.putIfAbsent(modId, cached);
+                return cached == NO_ADAPTER ? null : cached;
             }
         }
-        Optional<TechModAdapter> resolved = Optional.empty();
+        TechModAdapter resolved = NO_ADAPTER;
         for (TechModAdapter adapter : adapters) {
             if (adapter instanceof AbstractTechModAdapter abstractAdapter) {
                 if (abstractAdapter.matchesModId(normalized)) {
-                    resolved = Optional.of(adapter);
+                    resolved = adapter;
                     break;
                 }
             } else if (adapter.getModId().equalsIgnoreCase(normalized)) {
-                resolved = Optional.of(adapter);
+                resolved = adapter;
                 break;
             }
         }
-        Optional<TechModAdapter> existing = adapterCache.putIfAbsent(normalized, resolved);
-        return existing != null ? existing : resolved;
+        TechModAdapter existing = adapterCache.putIfAbsent(normalized, resolved);
+        TechModAdapter effective = existing != null ? existing : resolved;
+        if (normalized != modId) {
+            adapterCache.putIfAbsent(modId, effective);
+        }
+        return effective == NO_ADAPTER ? null : effective;
+    }
+
+    public Optional<TechModAdapter> findAdapter(String modId) {
+        return Optional.ofNullable(findAdapterOrNull(modId));
     }
 
     private static String toLowerIfNeeded(String value) {
@@ -177,12 +199,15 @@ public final class ModDetectionManager {
         boolean whitelisted = policy.isWhitelisted(normalizedId);
         boolean blacklisted = policy.isBlacklisted(normalizedId);
 
-        Optional<TechModAdapter> adapterOpt = findAdapter(normalizedModId);
-        if (adapterOpt.isPresent()) {
-            TechModAdapter adapter = adapterOpt.get();
-            TechMachineCategory category = sampleEntity != null
-                ? adapter.classify(sampleEntity)
-                : classifyFromStrings(normalizedId, blockEntityClass);
+        TechModAdapter adapter = findAdapterOrNull(normalizedModId);
+        if (adapter != null) {
+            TechMachineCategory category;
+            if (sampleEntity != null) {
+                category = adapter.classify(sampleEntity);
+            } else {
+                TechMachineCategory byId = adapter.classifyById(normalizedId, blockEntityClass);
+                category = byId != null ? byId : classifyFromStrings(normalizedId, blockEntityClass);
+            }
             return new DetectionResult(
                 normalizedId,
                 normalizedModId,
@@ -289,11 +314,11 @@ public final class ModDetectionManager {
     private static boolean hasTechHierarchy(Class<?> clazz) {
         Class<?> current = clazz;
         while (current != null && current != Object.class) {
-            if (hasTechKeywords(current.getName().toLowerCase(Locale.ROOT))) {
+            if (hasTechKeywords(current.getSimpleName().toLowerCase(Locale.ROOT))) {
                 return true;
             }
             for (Class<?> iface : current.getInterfaces()) {
-                if (hasTechKeywords(iface.getName().toLowerCase(Locale.ROOT))) {
+                if (hasTechKeywords(iface.getSimpleName().toLowerCase(Locale.ROOT))) {
                     return true;
                 }
             }
@@ -349,30 +374,11 @@ public final class ModDetectionManager {
         return false;
     }
 
-    private static final class ClientRendererLookup {
-        private static final @Nullable Field RENDERERS_FIELD = resolveRenderersField();
-
-        private static @Nullable Field resolveRenderersField() {
-            try {
-                var field = net.minecraft.client.renderer.blockentity.BlockEntityRenderDispatcher.class
-                    .getDeclaredField("renderers");
-                field.setAccessible(true);
-                return field;
-            } catch (Throwable ignored) {
-                return null;
-            }
-        }
-    }
-
     static boolean checkClientCustomRenderer(BlockEntityType<?> type) {
         if (type == null) {
             return false;
         }
         try {
-            var field = ClientRendererLookup.RENDERERS_FIELD;
-            if (field == null) {
-                return false;
-            }
             Minecraft mc = Minecraft.getInstance();
             if (mc == null) {
                 return false;
@@ -381,8 +387,11 @@ public final class ModDetectionManager {
             if (dispatcher == null) {
                 return false;
             }
-            Object map = field.get(dispatcher);
-            return map instanceof java.util.Map<?, ?> renderersMap && renderersMap.containsKey(type);
+            if (dispatcher instanceof BlockEntityRenderDispatcherAccessor accessor) {
+                var renderersMap = accessor.techoptimizer$getRenderers();
+                return renderersMap != null && renderersMap.containsKey(type);
+            }
+            return false;
         } catch (Throwable ignored) {
             return false;
         }

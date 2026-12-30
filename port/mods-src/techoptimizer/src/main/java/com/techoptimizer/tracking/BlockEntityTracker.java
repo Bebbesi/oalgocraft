@@ -28,11 +28,13 @@ import org.jspecify.annotations.Nullable;
  * Spatial index and amortized visual-state tracker for tech-mod {@link BlockEntity} instances.
  * <p>
  * Organizes tracked machines by {@link ChunkPos} key ({@code long}) and {@link BlockPos#asLong()}
- * to avoid full-world scans and per-frame allocations.
+ * to avoid full-world scans, lock thrashing, tombstone starvation, and per-frame allocations.
  */
 public final class BlockEntityTracker implements IMachineTracker {
     public static final int DEFAULT_MAX_UPDATES_PER_TICK = 128;
     public static final long DEFAULT_TICK_BUDGET_NANOS = 250_000L; // 0.25 ms
+    private static final int COMPACT_TOMBSTONE_THRESHOLD = 64;
+    private static final int MAX_TOMBSTONE_SKIPS_PER_TICK = 256;
 
     private final ModDetectionManager detectionManager;
     private final LODManager lodManager;
@@ -44,6 +46,7 @@ public final class BlockEntityTracker implements IMachineTracker {
     private final LongOpenHashSet roundRobinKeySet = new LongOpenHashSet();
     private final Object indexLock = new Object();
     private volatile int trackedCount;
+    private int tombstoneCount;
 
     private volatile double cameraX;
     private volatile double cameraY;
@@ -53,6 +56,14 @@ public final class BlockEntityTracker implements IMachineTracker {
     private int maxUpdatesPerTick = DEFAULT_MAX_UPDATES_PER_TICK;
     private long maxTickBudgetNanos = DEFAULT_TICK_BUDGET_NANOS;
     private int roundRobinCursor = 0;
+
+    // Reusable per-tick scratch buffers so processAmortizedTick locks twice instead of ~257x/tick.
+    private long[] scratchKeys = new long[DEFAULT_MAX_UPDATES_PER_TICK];
+    private TrackedMachineState[] scratchStates = new TrackedMachineState[DEFAULT_MAX_UPDATES_PER_TICK];
+    private double[] scratchDistances = new double[DEFAULT_MAX_UPDATES_PER_TICK];
+    private LodLevel[] scratchLods = new LodLevel[DEFAULT_MAX_UPDATES_PER_TICK];
+    private int[] scratchIntervals = new int[DEFAULT_MAX_UPDATES_PER_TICK];
+    private byte[] scratchAction = new byte[DEFAULT_MAX_UPDATES_PER_TICK]; // 0=skip, 1=update, 2=prune
 
     public BlockEntityTracker(
         ConfigManager configManager,
@@ -80,8 +91,21 @@ public final class BlockEntityTracker implements IMachineTracker {
     }
 
     public void setTickBudget(int maxMachinesPerTick, long maxNanosPerTick) {
-        this.maxUpdatesPerTick = Math.max(1, maxMachinesPerTick);
+        int clamped = Math.max(1, maxMachinesPerTick);
+        this.maxUpdatesPerTick = clamped;
         this.maxTickBudgetNanos = Math.max(1_000L, maxNanosPerTick);
+        ensureScratchCapacity(clamped);
+    }
+
+    private void ensureScratchCapacity(int size) {
+        if (scratchKeys.length < size) {
+            scratchKeys = new long[size];
+            scratchStates = new TrackedMachineState[size];
+            scratchDistances = new double[size];
+            scratchLods = new LodLevel[size];
+            scratchIntervals = new int[size];
+            scratchAction = new byte[size];
+        }
     }
 
     @Override
@@ -106,10 +130,7 @@ public final class BlockEntityTracker implements IMachineTracker {
         double cameraZ,
         boolean inFrustum
     ) {
-        if (blockEntity == null) {
-            return VisualDecision.FULL;
-        }
-        if (detection == null) {
+        if (blockEntity == null || detection == null) {
             return VisualDecision.FULL;
         }
         if (this.cameraX != cameraX) {
@@ -127,7 +148,9 @@ public final class BlockEntityTracker implements IMachineTracker {
         }
 
         TechModAdapter adapter = detection.adapter();
-        boolean hasActiveAnimation = adapter == null || safeHasActiveAnimation(adapter, blockEntity);
+        boolean hasActiveAnimation = (adapter != null && adapter.usesDynamicAnimationState())
+            ? safeHasActiveAnimation(adapter, blockEntity)
+            : detection.hasStaticAnimation();
 
         BlockPos pos = blockEntity.getBlockPos();
         return evaluateEntry(
@@ -182,16 +205,23 @@ public final class BlockEntityTracker implements IMachineTracker {
             hasActiveAnimation
         );
 
-        long lastUpdate = decision.shouldExtractAndSubmit()
-            ? tick
-            : (existing != null ? existing.lastVisualUpdateTick() : tick);
+        int interval = decision.effectiveIntervalTicks();
         boolean effectiveOccluded = occluded
             || (!decision.shouldExtractAndSubmit()
                 && inFrustum
                 && newLod != LodLevel.SUSPENDED
                 && existing != null
                 && existing.occluded());
-        int interval = decision.effectiveIntervalTicks();
+
+        // Avoid allocating a new TrackedMachineState every tick for steady-state LOD0 / interval-1 machines.
+        long lastUpdate;
+        if (existing != null && interval <= 1 && newLod == existing.lodLevel()) {
+            lastUpdate = existing.lastVisualUpdateTick();
+        } else if (decision.shouldExtractAndSubmit()) {
+            lastUpdate = tick;
+        } else {
+            lastUpdate = existing != null ? existing.lastVisualUpdateTick() : tick;
+        }
 
         if (existing != null
             && Double.compare(existing.distanceSq(), distanceSq) == 0
@@ -279,6 +309,47 @@ public final class BlockEntityTracker implements IMachineTracker {
         }
     }
 
+    /**
+     * Zero-allocation snapshot of world-tracked LOD and culling counts written into {@code out}:
+     * {@code [total, lod0, lod1, lod2, lod3, suspended, culled]}.
+     */
+    public void fillDistribution(int[] out) {
+        if (out == null || out.length < 7) {
+            return;
+        }
+        int total = 0;
+        int l0 = 0;
+        int l1 = 0;
+        int l2 = 0;
+        int l3 = 0;
+        int susp = 0;
+        int culled = 0;
+        if (trackedCount > 0) {
+            synchronized (indexLock) {
+                for (TrackedMachineState state : byPos.values()) {
+                    total++;
+                    if (state.occluded() || !state.visibleInFrustum()) {
+                        culled++;
+                    }
+                    switch (state.lodLevel()) {
+                        case LOD0 -> l0++;
+                        case LOD1 -> l1++;
+                        case LOD2 -> l2++;
+                        case LOD3 -> l3++;
+                        case SUSPENDED -> susp++;
+                    }
+                }
+            }
+        }
+        out[0] = total;
+        out[1] = l0;
+        out[2] = l1;
+        out[3] = l2;
+        out[4] = l3;
+        out[5] = susp;
+        out[6] = culled;
+    }
+
     public Collection<TrackedMachineState> getTrackedInChunk(ChunkPos chunkPos) {
         if (chunkPos == null) {
             return List.of();
@@ -319,18 +390,10 @@ public final class BlockEntityTracker implements IMachineTracker {
             return;
         }
         synchronized (indexLock) {
-            if (byPos.remove(posLong) == null) {
-                return;
+            if (removeFromMapsLocked(posLong)) {
+                tombstoneCount++;
+                maybeCompactRoundRobinLocked();
             }
-            long chunkKey = chunkKey(BlockPos.getX(posLong) >> 4, BlockPos.getZ(posLong) >> 4);
-            LongOpenHashSet bucket = chunkIndex.get(chunkKey);
-            if (bucket != null) {
-                bucket.remove(posLong);
-                if (bucket.isEmpty()) {
-                    chunkIndex.remove(chunkKey);
-                }
-            }
-            trackedCount = byPos.size();
         }
     }
 
@@ -343,10 +406,61 @@ public final class BlockEntityTracker implements IMachineTracker {
             LongOpenHashSet removed = chunkIndex.remove(chunkKey);
             if (removed != null) {
                 for (var it = removed.longIterator(); it.hasNext(); ) {
-                    byPos.remove(it.nextLong());
+                    if (byPos.remove(it.nextLong()) != null) {
+                        tombstoneCount++;
+                    }
                 }
                 trackedCount = byPos.size();
+                maybeCompactRoundRobinLocked();
             }
+        }
+    }
+
+    private boolean removeFromMapsLocked(long posLong) {
+        if (byPos.remove(posLong) == null) {
+            return false;
+        }
+        long chunkKey = chunkKey(BlockPos.getX(posLong) >> 4, BlockPos.getZ(posLong) >> 4);
+        LongOpenHashSet bucket = chunkIndex.get(chunkKey);
+        if (bucket != null) {
+            bucket.remove(posLong);
+            if (bucket.isEmpty()) {
+                chunkIndex.remove(chunkKey);
+            }
+        }
+        trackedCount = byPos.size();
+        return true;
+    }
+
+    private void maybeCompactRoundRobinLocked() {
+        int qSize = roundRobinKeys.size();
+        if (qSize == 0) {
+            tombstoneCount = 0;
+            roundRobinCursor = 0;
+            return;
+        }
+        if (byPos.isEmpty()) {
+            roundRobinKeys.clear();
+            roundRobinKeySet.clear();
+            tombstoneCount = 0;
+            roundRobinCursor = 0;
+            return;
+        }
+        if (tombstoneCount >= COMPACT_TOMBSTONE_THRESHOLD && (tombstoneCount * 2) >= qSize) {
+            int write = 0;
+            for (int read = 0; read < qSize; read++) {
+                long key = roundRobinKeys.getLong(read);
+                if (byPos.containsKey(key)) {
+                    roundRobinKeys.set(write++, key);
+                } else {
+                    roundRobinKeySet.remove(key);
+                }
+            }
+            roundRobinKeys.size(write);
+            if (roundRobinCursor >= write) {
+                roundRobinCursor = 0;
+            }
+            tombstoneCount = 0;
         }
     }
 
@@ -379,74 +493,130 @@ public final class BlockEntityTracker implements IMachineTracker {
         @Nullable Consumer<BlockPos> onPruned
     ) {
         this.currentClientTick = clientTick;
-        int total;
+        int limit = maxUpdatesPerTick;
+        ensureScratchCapacity(limit);
+
+        long[] keys = this.scratchKeys;
+        TrackedMachineState[] states = this.scratchStates;
+        double[] distances = this.scratchDistances;
+        LodLevel[] lods = this.scratchLods;
+        int[] intervals = this.scratchIntervals;
+        byte[] actions = this.scratchAction;
+
+        int batchCount = 0;
         synchronized (indexLock) {
-            total = roundRobinKeys.size();
-        }
-        if (total == 0) {
-            return 0;
-        }
-
-        long startNanos = System.nanoTime();
-        int processed = 0;
-        int limit = Math.min(maxUpdatesPerTick, total);
-
-        for (int i = 0; i < limit; i++) {
-            if (i > 0 && (System.nanoTime() - startNanos) >= maxTickBudgetNanos) {
-                break;
-            }
-
-            long posKey;
-            TrackedMachineState state;
-            synchronized (indexLock) {
-                if (roundRobinKeys.isEmpty()) {
-                    break;
-                }
+            int maxScan = Math.min(limit, roundRobinKeys.size());
+            int skips = 0;
+            int liveVisited = 0;
+            while (batchCount < limit && liveVisited < maxScan && !roundRobinKeys.isEmpty()) {
                 if (roundRobinCursor >= roundRobinKeys.size()) {
                     roundRobinCursor = 0;
                 }
-                posKey = roundRobinKeys.getLong(roundRobinCursor);
-                state = byPos.get(posKey);
+                long posKey = roundRobinKeys.getLong(roundRobinCursor);
+                TrackedMachineState state = byPos.get(posKey);
                 if (state == null) {
-                    // Lazy compaction of removed entries in O(1) swap-remove.
                     int lastIdx = roundRobinKeys.size() - 1;
                     roundRobinKeys.set(roundRobinCursor, roundRobinKeys.getLong(lastIdx));
                     roundRobinKeys.removeLong(lastIdx);
                     roundRobinKeySet.remove(posKey);
+                    if (tombstoneCount > 0) {
+                        tombstoneCount--;
+                    }
+                    if (++skips >= MAX_TOMBSTONE_SKIPS_PER_TICK) {
+                        break;
+                    }
                     continue;
                 }
+                keys[batchCount] = posKey;
+                states[batchCount] = state;
+                actions[batchCount] = 0;
+                batchCount++;
+                liveVisited++;
                 roundRobinCursor++;
             }
+        }
+        if (batchCount == 0) {
+            return 0;
+        }
 
-            BlockPos pos = state.pos();
-            if (validityPredicate != null && !validityPredicate.test(state)) {
-                removeBlockEntity(posKey);
-                if (onPruned != null) {
-                    onPruned.accept(pos);
+        double camX = this.cameraX;
+        double camY = this.cameraY;
+        double camZ = this.cameraZ;
+        long startNanos = System.nanoTime();
+        int processed = 0;
+        boolean hasMutations = false;
+
+        try {
+            for (int i = 0; i < batchCount; i++) {
+                if (i > 0 && (System.nanoTime() - startNanos) >= maxTickBudgetNanos) {
+                    break;
+                }
+                TrackedMachineState state = states[i];
+                if (validityPredicate != null && !validityPredicate.test(state)) {
+                    actions[i] = 2;
+                    hasMutations = true;
+                    processed++;
+                    continue;
+                }
+
+                BlockPos pos = state.pos();
+                double dx = (pos.getX() + 0.5) - camX;
+                double dy = (pos.getY() + 0.5) - camY;
+                double dz = (pos.getZ() + 0.5) - camZ;
+                double distanceSq = dx * dx + dy * dy + dz * dz;
+
+                LodLevel newLod = lodManager.resolveLod(
+                    distanceSq,
+                    state.lodLevel(),
+                    state.whitelisted(),
+                    state.blacklisted()
+                );
+                int interval = state.whitelisted()
+                    ? 1
+                    : adaptiveUpdateManager.getEffectiveIntervalTicks(newLod);
+
+                if (Double.compare(state.distanceSq(), distanceSq) != 0
+                    || state.lodLevel() != newLod
+                    || state.updateIntervalTicks() != interval) {
+                    distances[i] = distanceSq;
+                    lods[i] = newLod;
+                    intervals[i] = interval;
+                    actions[i] = 1;
+                    hasMutations = true;
                 }
                 processed++;
-                continue;
             }
 
-            double dx = (pos.getX() + 0.5) - cameraX;
-            double dy = (pos.getY() + 0.5) - cameraY;
-            double dz = (pos.getZ() + 0.5) - cameraZ;
-            double distanceSq = dx * dx + dy * dy + dz * dz;
-
-            LodLevel newLod = lodManager.resolveLod(
-                distanceSq,
-                state.lodLevel(),
-                state.whitelisted(),
-                state.blacklisted()
-            );
-            int interval = adaptiveUpdateManager.getEffectiveIntervalTicks(newLod);
-
-            if (Double.compare(state.distanceSq(), distanceSq) != 0
-                || state.lodLevel() != newLod
-                || state.updateIntervalTicks() != interval) {
-                updateExistingState(posKey, distanceSq, newLod, interval);
+            if (hasMutations) {
+                synchronized (indexLock) {
+                    for (int i = 0; i < processed; i++) {
+                        byte action = actions[i];
+                        if (action == 2) {
+                            if (removeFromMapsLocked(keys[i])) {
+                                tombstoneCount++;
+                            } else {
+                                actions[i] = 0;
+                            }
+                        } else if (action == 1) {
+                            updateExistingStateLocked(keys[i], distances[i], lods[i], intervals[i]);
+                        }
+                    }
+                    maybeCompactRoundRobinLocked();
+                }
             }
-            processed++;
+
+            if (onPruned != null) {
+                for (int i = 0; i < processed; i++) {
+                    if (actions[i] == 2) {
+                        onPruned.accept(states[i].pos());
+                    }
+                }
+            }
+        } finally {
+            for (int i = 0; i < batchCount; i++) {
+                states[i] = null;
+                lods[i] = null;
+            }
         }
 
         return processed;
@@ -460,6 +630,7 @@ public final class BlockEntityTracker implements IMachineTracker {
             roundRobinKeys.clear();
             roundRobinKeySet.clear();
             roundRobinCursor = 0;
+            tombstoneCount = 0;
             trackedCount = 0;
         }
     }
@@ -499,32 +670,30 @@ public final class BlockEntityTracker implements IMachineTracker {
         }
     }
 
-    private void updateExistingState(long posLong, double distanceSq, LodLevel newLod, int interval) {
-        synchronized (indexLock) {
-            TrackedMachineState current = byPos.get(posLong);
-            if (current == null) {
-                return;
-            }
-            if (Double.compare(current.distanceSq(), distanceSq) == 0
-                && current.lodLevel() == newLod
-                && current.updateIntervalTicks() == interval) {
-                return;
-            }
-            byPos.put(posLong, new TrackedMachineState(
-                current.pos(),
-                current.blockEntityId(),
-                current.modId(),
-                current.category(),
-                distanceSq,
-                newLod,
-                interval,
-                current.lastVisualUpdateTick(),
-                current.visibleInFrustum(),
-                current.occluded(),
-                current.whitelisted(),
-                current.blacklisted()
-            ));
+    private void updateExistingStateLocked(long posLong, double distanceSq, LodLevel newLod, int interval) {
+        TrackedMachineState current = byPos.get(posLong);
+        if (current == null) {
+            return;
         }
+        if (Double.compare(current.distanceSq(), distanceSq) == 0
+            && current.lodLevel() == newLod
+            && current.updateIntervalTicks() == interval) {
+            return;
+        }
+        byPos.put(posLong, new TrackedMachineState(
+            current.pos(),
+            current.blockEntityId(),
+            current.modId(),
+            current.category(),
+            distanceSq,
+            newLod,
+            interval,
+            current.lastVisualUpdateTick(),
+            current.visibleInFrustum(),
+            current.occluded(),
+            current.whitelisted(),
+            current.blacklisted()
+        ));
     }
 
     private static long chunkKey(int chunkX, int chunkZ) {

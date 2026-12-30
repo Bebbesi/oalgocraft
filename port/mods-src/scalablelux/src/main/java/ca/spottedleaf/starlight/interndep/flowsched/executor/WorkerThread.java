@@ -26,7 +26,6 @@ public class WorkerThread extends Thread {
             }
         }
 
-        main_loop:
         while (true) {
             this.executorManager.waitObj.acquireUninterruptibly();
 
@@ -40,33 +39,21 @@ public class WorkerThread extends Thread {
     }
 
     private boolean pollTasks() {
-        Task task = this.executorManager.doDequeueFIFO();
+        final Task task = this.executorManager.doDequeueFIFO();
         if (task == null) {
             return false;
         }
 
-        // always return true below because task have been polled
         if (task == Task.TOMBSTONE) {
             return true;
         }
 
-        final boolean p0 = task.polledAtPriority == 0;
-        if (p0) {
-            this.executorManager.p0Workers.incrementAndGet();
-        }
-        try {
-            this.executorManager.executeTask0(task);
-        } finally {
-            if (p0) {
-                this.executorManager.p0Workers.decrementAndGet();
-            }
-        }
+        this.executorManager.executeTask0(task);
         return true;
     }
 
     public void shutdown() {
-        shutdown = true;
+        this.shutdown = true;
     }
-
 
 }

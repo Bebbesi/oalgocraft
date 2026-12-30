@@ -1,6 +1,9 @@
 package ca.spottedleaf.starlight.common.light;
 
 import net.minecraft.world.level.chunk.DataLayer;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.VarHandle;
+import java.nio.ByteOrder;
 import java.util.ArrayDeque;
 import java.util.Arrays;
 
@@ -154,19 +157,21 @@ public final class SWMRNibbleArray {
         }
     }
 
+    private static final VarHandle LONG_ARRAY_VIEW = MethodHandles.byteArrayViewVarHandle(long[].class, ByteOrder.nativeOrder());
+
     protected static boolean isAllZero(final byte[] data) {
-        for (int i = 0; i < (ARRAY_SIZE >>> 4); ++i) {
-            byte whole = data[i << 4];
-
-            for (int k = 1; k < (1 << 4); ++k) {
-                whole |= data[(i << 4) | k];
-            }
-
-            if (whole != 0) {
+        int i = 0;
+        final int longBound = data.length & ~7;
+        for (; i < longBound; i += 8) {
+            if ((long) LONG_ARRAY_VIEW.get(data, i) != 0L) {
                 return false;
             }
         }
-
+        for (; i < data.length; ++i) {
+            if (data[i] != 0) {
+                return false;
+            }
+        }
         return true;
     }
 

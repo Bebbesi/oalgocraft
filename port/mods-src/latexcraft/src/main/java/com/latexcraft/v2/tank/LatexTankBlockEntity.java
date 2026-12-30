@@ -40,6 +40,9 @@ public class LatexTankBlockEntity extends BlockEntity {
     private int lastSyncedAmount = -1;
     private TankLiquidType lastSyncedLiquid = TankLiquidType.EMPTY;
     private long lastSyncGameTime = Long.MIN_VALUE;
+    private @Nullable BlockPos cachedBelowPos;
+    private @Nullable BlockPos cachedControllerPos;
+    private int cachedControllerCheckCooldown;
 
     public LatexTankBlockEntity(BlockPos pos, BlockState state) {
         super(ModTanksV2.LATEX_TANK_BE.get(), pos, state);
@@ -63,6 +66,34 @@ public class LatexTankBlockEntity extends BlockEntity {
             return this;
         }
         Block expected = getBlockState().getBlock();
+        BlockPos below = cachedBelowPos;
+        if (below == null) {
+            below = worldPosition.below();
+            cachedBelowPos = below;
+        }
+
+        // Fast path: if cached controller is self, verify only the block immediately below (zero alloc).
+        BlockPos cached = cachedControllerPos;
+        if (cached != null && cached.equals(worldPosition)) {
+            if (!level.getBlockState(below).is(expected)) {
+                return this;
+            }
+            cachedControllerPos = null;
+        } else if (cached != null) {
+            if (cachedControllerCheckCooldown > 0) {
+                cachedControllerCheckCooldown--;
+            }
+            if (level.getBlockEntity(cached) instanceof LatexTankBlockEntity master
+                    && master.getBlockState().is(expected)
+                    && (cachedControllerCheckCooldown > 0 || !level.getBlockState(cached.below()).is(expected))) {
+                if (cachedControllerCheckCooldown == 0) {
+                    cachedControllerCheckCooldown = 20;
+                }
+                return master;
+            }
+            cachedControllerPos = null;
+        }
+
         int x = worldPosition.getX();
         int y = worldPosition.getY();
         int z = worldPosition.getZ();
@@ -79,9 +110,12 @@ public class LatexTankBlockEntity extends BlockEntity {
         if (lowestY != y) {
             cursor.setY(lowestY);
             if (level.getBlockEntity(cursor) instanceof LatexTankBlockEntity master) {
+                cachedControllerPos = master.worldPosition;
+                cachedControllerCheckCooldown = 20;
                 return master;
             }
         }
+        cachedControllerPos = worldPosition;
         return this;
     }
 
@@ -231,29 +265,61 @@ public class LatexTankBlockEntity extends BlockEntity {
             return null;
         }
         // Fast path: direct 6-way neighbors
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         for (Direction dir : Direction.values()) {
-            BlockPos neighbor = origin.relative(dir);
-            if (level.getBlockEntity(neighbor) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
-                return tank.getController();
+            cursor.setWithOffset(origin, dir);
+            if (level.getBlockEntity(cursor) instanceof LatexTankBlockEntity tank) {
+                LatexTankBlockEntity ctrl = tank.getController();
+                if (!ctrl.isEmptyDirect()) {
+                    return ctrl;
+                }
             }
         }
-        // Search cube within radius, picking closest filled tank
+        // Scan only block entities inside already-loaded chunks within radius (avoids 17^3 world lookups).
         int r = Math.min(radius, 8);
+        int rSq = r * r;
+        int minChunkX = (origin.getX() - r) >> 4;
+        int maxChunkX = (origin.getX() + r) >> 4;
+        int minChunkZ = (origin.getZ() - r) >> 4;
+        int maxChunkZ = (origin.getZ() + r) >> 4;
         LatexTankBlockEntity best = null;
         double bestDistSq = Double.MAX_VALUE;
-        for (BlockPos pos : BlockPos.betweenClosed(origin.offset(-r, -r, -r), origin.offset(r, r, r))) {
-            if (pos.equals(origin)) {
-                continue;
-            }
-            if (level.getBlockEntity(pos) instanceof LatexTankBlockEntity tank && !tank.isEmpty()) {
-                double dSq = pos.distSqr(origin);
-                if (dSq < bestDistSq) {
-                    bestDistSq = dSq;
-                    best = tank.getController();
+        for (int cx = minChunkX; cx <= maxChunkX; cx++) {
+            for (int cz = minChunkZ; cz <= maxChunkZ; cz++) {
+                net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(cx, cz);
+                if (chunk == null) {
+                    continue;
+                }
+                for (BlockEntity be : chunk.getBlockEntities().values()) {
+                    if (!(be instanceof LatexTankBlockEntity tank)) {
+                        continue;
+                    }
+                    BlockPos pos = tank.getBlockPos();
+                    int dx = pos.getX() - origin.getX();
+                    int dy = pos.getY() - origin.getY();
+                    int dz = pos.getZ() - origin.getZ();
+                    if ((dx == 0 && dy == 0 && dz == 0)
+                            || Math.abs(dx) > r || Math.abs(dy) > r || Math.abs(dz) > r) {
+                        continue;
+                    }
+                    double dSq = (double) dx * dx + (double) dy * dy + (double) dz * dz;
+                    if (dSq >= bestDistSq || dSq > rSq * 3.0) {
+                        continue;
+                    }
+                    LatexTankBlockEntity ctrl = tank.getController();
+                    if (!ctrl.isEmptyDirect()) {
+                        bestDistSq = dSq;
+                        best = ctrl;
+                    }
                 }
             }
         }
         return best;
+    }
+
+    /** Returns {@code true} when this block entity's own storage is empty without walking the column. */
+    public boolean isEmptyDirect() {
+        return fillAmountMb <= 0 || !liquidType.isFilled();
     }
 
     /**

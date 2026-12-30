@@ -3,10 +3,16 @@ package com.latexcraft.v2.fluid;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
-import java.util.Optional;
+import com.latexcraft.v2.effect.ModEffectsV2;
+import com.latexcraft.v2.entity.boss.ModBossLeviathanV2;
+import com.latexcraft.v2.entity.cultist.ModMobCultistV2;
+import com.latexcraft.v2.entity.drone.ModMobDroneV2;
+import com.latexcraft.v2.entity.goo.ModMobGooV2;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicLong;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Holder;
 import net.minecraft.core.particles.DustParticleOptions;
@@ -19,6 +25,7 @@ import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.InsideBlockEffectApplier;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
@@ -28,6 +35,9 @@ import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.EntityLeaveLevelEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import org.jspecify.annotations.Nullable;
 
@@ -56,6 +66,11 @@ public class V2LiquidBlock extends LiquidBlock {
     public static final int GOO_SLOWNESS_DURATION_TICKS = 50;
 
     private static final int MAX_TRACKED_ENTITIES = 512;
+    private static final long PRUNE_INTERVAL_TICKS = 200L;
+    private static final long ENTRY_EXPIRY_TICKS = 600L;
+
+    private static final AtomicBoolean EVENTS_REGISTERED = new AtomicBoolean(false);
+    private static final AtomicLong LAST_PRUNE_TICK = new AtomicLong(Long.MIN_VALUE);
 
     /** Entity paths belonging to LatexCraft v2 goo/latex natives immune to goo hazard/slowness. */
     private static final Set<String> GOO_IMMUNE_ENTITY_PATHS = Set.of(
@@ -68,6 +83,54 @@ public class V2LiquidBlock extends LiquidBlock {
     private static final ConcurrentHashMap<UUID, Long> LAST_SPLASH_TICK = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Long> LAST_COAT_TICK = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Long> LAST_HAZARD_TICK = new ConcurrentHashMap<>();
+
+    /** Lazy holder isolating MC particle-option construction from pure-Java unit tests. */
+    private static final class SplashParticles {
+        static final DustParticleOptions BLACK_LATEX =
+                new DustParticleOptions(LatexV2Contracts.COLOR_BLACK_LATEX_RGB, 0.95f);
+        static final DustParticleOptions WHITE_LATEX =
+                new DustParticleOptions(LatexV2Contracts.COLOR_WHITE_LATEX_RGB, 0.95f);
+        static final DustParticleOptions LIQUID_GOO =
+                new DustParticleOptions(LatexV2Contracts.COLOR_LIQUID_GOO_RGB, 0.95f);
+
+        static DustParticleOptions forKind(FluidKind kind) {
+            return switch (kind) {
+                case WHITE_LATEX -> WHITE_LATEX;
+                case LIQUID_GOO -> LIQUID_GOO;
+                case BLACK_LATEX -> BLACK_LATEX;
+            };
+        }
+    }
+
+    /** Idempotently registers server lifecycle cleanup listeners for per-entity debounce maps. */
+    public static void registerEvents(IEventBus gameEventBus) {
+        if (gameEventBus == null || !EVENTS_REGISTERED.compareAndSet(false, true)) {
+            return;
+        }
+        gameEventBus.addListener(V2LiquidBlock::onEntityLeaveLevel);
+        gameEventBus.addListener(V2LiquidBlock::onServerStopped);
+    }
+
+    private static void onEntityLeaveLevel(EntityLeaveLevelEvent event) {
+        if (!event.getLevel().isClientSide()) {
+            UUID uuid = event.getEntity().getUUID();
+            LAST_SPLASH_TICK.remove(uuid);
+            LAST_COAT_TICK.remove(uuid);
+            LAST_HAZARD_TICK.remove(uuid);
+        }
+    }
+
+    private static void onServerStopped(ServerStoppedEvent event) {
+        clearTrackingState();
+    }
+
+    /** Clears all debounce tracking maps and resets the prune throttle timestamp. */
+    public static void clearTrackingState() {
+        LAST_SPLASH_TICK.clear();
+        LAST_COAT_TICK.clear();
+        LAST_HAZARD_TICK.clear();
+        LAST_PRUNE_TICK.set(Long.MIN_VALUE);
+    }
 
     /** Behavior profile for each v2 liquid block. */
     public enum FluidKind {
@@ -173,13 +236,13 @@ public class V2LiquidBlock extends LiquidBlock {
         Long lastCoat = LAST_COAT_TICK.get(uuid);
         if (shouldTriggerDebounced(lastCoat, gameTime, COATING_REFRESH_INTERVAL_TICKS)) {
             LAST_COAT_TICK.put(uuid, gameTime);
-            applyCoatingEffect(living, fluidKind.coatingEffectId());
+            applyCoatingEffect(living, fluidKind);
         }
 
         // 3. Liquid Goo extra heavy trap: slowness + mild periodic hazard for non-goo entities
         if (fluidKind.isHeavyGooTrap() && !gooImmune) {
-            if (!living.hasEffect(MobEffects.SLOWNESS)
-                    || living.getEffect(MobEffects.SLOWNESS).getDuration() < 20) {
+            MobEffectInstance slow = living.getEffect(MobEffects.SLOWNESS);
+            if (slow == null || slow.getDuration() < 20) {
                 living.addEffect(new MobEffectInstance(
                         MobEffects.SLOWNESS,
                         GOO_SLOWNESS_DURATION_TICKS,
@@ -225,9 +288,8 @@ public class V2LiquidBlock extends LiquidBlock {
     }
 
     private void spawnSplashDroplets(ServerLevel level, LivingEntity entity) {
-        DustParticleOptions dust = new DustParticleOptions(fluidKind.particleRgb(), 0.95f);
         level.sendParticles(
-                dust,
+                SplashParticles.forKind(fluidKind),
                 entity.getX(),
                 entity.getY() + 0.35,
                 entity.getZ(),
@@ -239,13 +301,13 @@ public class V2LiquidBlock extends LiquidBlock {
         );
     }
 
-    private static void applyCoatingEffect(LivingEntity entity, String effectPath) {
-        Optional<Holder.Reference<MobEffect>> effectOpt =
-                BuiltInRegistries.MOB_EFFECT.get(ModIdsV2.id(effectPath));
-        if (effectOpt.isEmpty()) {
+    private static void applyCoatingEffect(LivingEntity entity, FluidKind kind) {
+        DeferredHolder<MobEffect, ? extends MobEffect> effectHolder =
+                kind == FluidKind.WHITE_LATEX ? ModEffectsV2.GOO_COATED_WHITE : ModEffectsV2.GOO_COATED_BLACK;
+        if (!effectHolder.isBound()) {
             return;
         }
-        Holder<MobEffect> holder = effectOpt.get();
+        Holder<MobEffect> holder = effectHolder;
         MobEffectInstance existing = entity.getEffect(holder);
         if (existing == null || existing.getDuration() < LatexV2Contracts.GOO_COATED_DURATION_TICKS - 40) {
             entity.addEffect(new MobEffectInstance(
@@ -260,22 +322,58 @@ public class V2LiquidBlock extends LiquidBlock {
     }
 
     private static boolean isGooImmuneEntity(Entity entity) {
-        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(entity.getType());
+        if (entity instanceof Player) {
+            return false;
+        }
+        EntityType<?> type = entity.getType();
+        if ((ModMobGooV2.GOO_SLIME_STALKER.isBound() && type == ModMobGooV2.GOO_SLIME_STALKER.get())
+                || (ModMobDroneV2.LATEX_DRONE.isBound() && type == ModMobDroneV2.LATEX_DRONE.get())
+                || (ModMobCultistV2.LATEX_CULTIST.isBound() && type == ModMobCultistV2.LATEX_CULTIST.get())
+                || (ModBossLeviathanV2.LATEX_LEVIATHAN.isBound() && type == ModBossLeviathanV2.LATEX_LEVIATHAN.get())) {
+            return true;
+        }
+        Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
         return key != null
                 && ModIdsV2.MOD_ID.equals(key.getNamespace())
                 && isGooImmuneEntityPath(key.getPath());
     }
 
     private static void pruneMapsIfNeeded(long currentTick) {
-        if (LAST_SPLASH_TICK.size() > MAX_TRACKED_ENTITIES) {
-            LAST_SPLASH_TICK.entrySet().removeIf(e -> currentTick - e.getValue() > 600L);
+        if (LAST_SPLASH_TICK.size() <= MAX_TRACKED_ENTITIES
+                && LAST_COAT_TICK.size() <= MAX_TRACKED_ENTITIES
+                && LAST_HAZARD_TICK.size() <= MAX_TRACKED_ENTITIES) {
+            return;
         }
-        if (LAST_COAT_TICK.size() > MAX_TRACKED_ENTITIES) {
-            LAST_COAT_TICK.entrySet().removeIf(e -> currentTick - e.getValue() > 600L);
+        long lastPrune = LAST_PRUNE_TICK.get();
+        if (!shouldRunPrune(lastPrune, currentTick, PRUNE_INTERVAL_TICKS)) {
+            return;
         }
-        if (LAST_HAZARD_TICK.size() > MAX_TRACKED_ENTITIES) {
-            LAST_HAZARD_TICK.entrySet().removeIf(e -> currentTick - e.getValue() > 600L);
+        if (!LAST_PRUNE_TICK.compareAndSet(lastPrune, currentTick)) {
+            return;
         }
+        pruneExpired(LAST_SPLASH_TICK, currentTick);
+        pruneExpired(LAST_COAT_TICK, currentTick);
+        pruneExpired(LAST_HAZARD_TICK, currentTick);
+    }
+
+    private static void pruneExpired(ConcurrentHashMap<UUID, Long> map, long currentTick) {
+        map.entrySet().removeIf(e -> isEntryExpired(e.getValue(), currentTick, ENTRY_EXPIRY_TICKS));
+        if (map.size() > MAX_TRACKED_ENTITIES * 4) {
+            map.clear();
+        }
+    }
+
+    /** Returns {@code true} when throttled map pruning should run. */
+    public static boolean shouldRunPrune(long lastPruneTick, long currentTick, long intervalTicks) {
+        if (lastPruneTick == Long.MIN_VALUE || currentTick < lastPruneTick) {
+            return true;
+        }
+        return (currentTick - lastPruneTick) >= Math.max(1L, intervalTicks);
+    }
+
+    /** Returns {@code true} when a tracked tick entry is stale or ahead of a rewound clock. */
+    public static boolean isEntryExpired(long recordedTick, long currentTick, long maxAgeTicks) {
+        return currentTick < recordedTick || (currentTick - recordedTick) > Math.max(1L, maxAgeTicks);
     }
 
     // -------------------------------------------------------------------------

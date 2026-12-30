@@ -16,6 +16,7 @@ public final class TagModelCacheConfig {
     public static final int MAX_ENTRIES_PER_TAG = 1_000_000;
 
     private static volatile Path cachedDir;
+    private static volatile Path cachedGameDir;
 
     private TagModelCacheConfig() {
     }
@@ -39,17 +40,24 @@ public final class TagModelCacheConfig {
     }
 
     public static Path resolveGameDir() {
+        Path existing = cachedGameDir;
+        if (existing != null) {
+            return existing;
+        }
         try {
             Class<?> fmlPaths = Class.forName("net.neoforged.fml.loading.FMLPaths");
             Object gameDirEnum = fmlPaths.getField("GAMEDIR").get(null);
             Method getMethod = gameDirEnum.getClass().getMethod("get");
             Object result = getMethod.invoke(gameDirEnum);
             if (result instanceof Path path) {
+                cachedGameDir = path;
                 return path;
             }
         } catch (Throwable ignored) {
             // Standalone unit test or non-FML environment
         }
-        return Path.of(".").toAbsolutePath().normalize();
+        Path fallback = Path.of(".").toAbsolutePath().normalize();
+        cachedGameDir = fallback;
+        return fallback;
     }
 }

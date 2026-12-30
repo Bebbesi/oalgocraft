@@ -76,6 +76,12 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
 
     private static final int VISOR_PATROL_CYAN_RGB = 0x22E5FF;
     private static final int VISOR_ALERT_CRIMSON_RGB = 0xFF2244;
+    private static final DustParticleOptions VISOR_PATROL_DUST =
+            new DustParticleOptions(VISOR_PATROL_CYAN_RGB, 0.45f);
+    private static final DustParticleOptions VISOR_ALERT_DUST =
+            new DustParticleOptions(VISOR_ALERT_CRIMSON_RGB, 0.45f);
+    private static final DustParticleOptions VISOR_CHARGING_DUST =
+            new DustParticleOptions(VISOR_ALERT_CRIMSON_RGB, 0.72f);
     private static final String TAG_SPIT_COOLDOWN = "SpitCooldown";
 
     private static final EntityDataAccessor<Boolean> DATA_SCANNER_ALERT =
@@ -187,9 +193,10 @@ public class LatexDroneEntity extends Monster implements RangedAttackMob {
         double py = this.getEyeY() + 0.02;
         double pz = this.getZ() + forwardZ * 0.32 - forwardX * sideSweep;
 
-        int color = (alert || charging) ? VISOR_ALERT_CRIMSON_RGB : VISOR_PATROL_CYAN_RGB;
-        float scale = charging ? 0.72f : 0.45f;
-        this.level().addParticle(new DustParticleOptions(color, scale), px, py, pz, 0.0, 0.01, 0.0);
+        DustParticleOptions dust = charging
+                ? VISOR_CHARGING_DUST
+                : (alert ? VISOR_ALERT_DUST : VISOR_PATROL_DUST);
+        this.level().addParticle(dust, px, py, pz, 0.0, 0.01, 0.0);
 
         if (charging && (this.tickCount % 4) == 0) {
             this.level().addParticle(

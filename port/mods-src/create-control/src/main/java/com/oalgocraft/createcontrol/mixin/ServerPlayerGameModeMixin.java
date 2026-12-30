@@ -20,7 +20,11 @@ abstract class ServerPlayerGameModeMixin {
     private InteractionResult createControl$rememberPlacer(ServerPlayer player, Level level, ItemStack stack, InteractionHand hand,
                                                           BlockHitResult hit, Operation<InteractionResult> original) {
         // Only block items: a click with an empty hand can put a contraption back, whose blocks somebody else placed.
-        String previous = MachineOwners.setPlacer(stack.getItem() instanceof BlockItem ? player.getGameProfile().name() : null);
+        String name = stack.getItem() instanceof BlockItem ? player.getGameProfile().name() : null;
+        String previous = MachineOwners.setPlacer(name);
+        if (name == null && previous == null) {
+            return original.call(player, level, stack, hand, hit);
+        }
         try {
             return original.call(player, level, stack, hand, hit);
         } finally {

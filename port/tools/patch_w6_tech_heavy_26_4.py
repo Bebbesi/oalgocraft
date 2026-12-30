@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Wave 6 (MC 26.4 / NeoForge 26.4.0.32-beta) heavy-tech & crafting suite patcher.
 
-Deterministic, idempotent --apply / --check OW2 ASM 9.x patcher covering 5 JARs
+Deterministic, idempotent --apply / --check OW2 ASM 9.x patcher covering 4 JARs
 (FramedBlocks-12.0.0.jar passed static + runtime audit cleanly and is untouched):
   1. EnderIO-Suite-26.4.jar (3 classes)
      - com/enderio/enderio/compat/jei/EnderIOJEIRecipes:
@@ -31,13 +31,8 @@ Deterministic, idempotent --apply / --check OW2 ASM 9.x patcher covering 5 JARs
        Guard each handler with player != null && level != null && pos != null &&
        level.isLoaded(pos) via untouched private static synthetic oalgo$<name>Impl
        rename + thin wrapper (avoids StackMapFrame issues on existing methods).
-  3. FastWorkbench-NeoForge-26.4.jar (1 class)
-     - dev/shadowsoffire/fastbench/util/SlotUpdateManager:
-       In serverTick, snapshot UPDATES values and clear() BEFORE running callbacks
-       (prevents re-entrant ConcurrentModificationException on IdentityHashMap and
-       prevents a throwing callback from permanently sticking in UPDATES and crashing
-       every server tick). In lambda$queueSlotUpdate$0, skip removed players and
-       prefer player.level() when it is a ServerLevel (handles dimension switches).
+  3. FastWorkbench-NeoForge-26.4.jar (RETIRED: superseded by first-party
+     port/mods-src/fastworkbench source fix in SlotUpdateManager.java).
   4. ImmersiveEngineering-Suite-26.4.jar (2 classes)
      - blusunrize/immersiveengineering/api/crafting/cache/CachedRecipeList:
        Mark clientRecipeMap and reloadCount volatile for JEI-AsyncStart visibility.
@@ -79,11 +74,10 @@ from jar_tools import (
 
 EIO_JAR = "EnderIO-Suite-26.4.jar"
 ORI_JAR = "oritech-2.0.0-exp18.jar"
-FW_JAR = "FastWorkbench-NeoForge-26.4.jar"
 IE_JAR = "ImmersiveEngineering-Suite-26.4.jar"
 PNC_JAR = "pneumaticcraft-repressurized-8.2.25+mc26.4.jar"
 
-TARGET_JARS = (EIO_JAR, ORI_JAR, FW_JAR, IE_JAR, PNC_JAR)
+TARGET_JARS = (EIO_JAR, ORI_JAR, IE_JAR, PNC_JAR)
 TARGET_SET = set(TARGET_JARS)
 
 JAVA_PATCHER_SOURCE = r"""
@@ -133,7 +127,6 @@ import org.objectweb.asm.util.CheckClassAdapter;
 public final class W6TechHeavyPatcher {
     private static final String EIO_JAR = "EnderIO-Suite-26.4.jar";
     private static final String ORI_JAR = "oritech-2.0.0-exp18.jar";
-    private static final String FW_JAR = "FastWorkbench-NeoForge-26.4.jar";
     private static final String IE_JAR = "ImmersiveEngineering-Suite-26.4.jar";
     private static final String PNC_JAR = "pneumaticcraft-repressurized-8.2.25+mc26.4.jar";
 
@@ -568,161 +561,6 @@ public final class W6TechHeavyPatcher {
         return true;
     }
 
-    private static boolean patchFastWorkbenchSlotUpdateManager(ClassNode cn) {
-        String tickDesc = "(Lnet/neoforged/neoforge/event/tick/ServerTickEvent$Post;)V";
-        String lambdaName = "lambda$queueSlotUpdate$0";
-        String lambdaDesc = "(L" + SERVER_LEVEL + ";L" + PLAYER + ";Ldev/shadowsoffire/fastbench/util/CraftingInventoryExt;Lnet/minecraft/world/inventory/ResultContainer;)V";
-        String lambdaImpl = "oalgo$queueSlotUpdateImpl";
-        String helperDrain = "oalgo$drainUpdates";
-
-        if (hasMethod(cn, helperDrain, "()V") && hasMethod(cn, lambdaImpl, lambdaDesc)) {
-            return false;
-        }
-        boolean changed = false;
-
-        if (!hasMethod(cn, helperDrain, "()V")) {
-            MethodNode tick = findMethod(cn, "serverTick", tickDesc);
-            if (tick == null) throw new IllegalStateException("Missing SlotUpdateManager.serverTick");
-
-            // Add private static synthetic void oalgo$drainUpdates()
-            MethodNode drain = new MethodNode(Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC,
-                    helperDrain, "()V", null, null);
-            InsnList dil = drain.instructions;
-            LabelNode lDone = new LabelNode();
-            LabelNode lLoop = new LabelNode();
-            LabelNode lSkip = new LabelNode();
-
-            // if (UPDATES.isEmpty()) return;
-            dil.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "UPDATES", "Ljava/util/Map;"));
-            dil.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "isEmpty", "()Z", true));
-            dil.add(new JumpInsnNode(Opcodes.IFNE, lDone));
-            // List batch = new ArrayList(UPDATES.values());
-            dil.add(new TypeInsnNode(Opcodes.NEW, "java/util/ArrayList"));
-            dil.add(new InsnNode(Opcodes.DUP));
-            dil.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "UPDATES", "Ljava/util/Map;"));
-            dil.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "values", "()Ljava/util/Collection;", true));
-            dil.add(new MethodInsnNode(Opcodes.INVOKESPECIAL, "java/util/ArrayList", "<init>", "(Ljava/util/Collection;)V", false));
-            dil.add(new VarInsnNode(Opcodes.ASTORE, 0));
-            // UPDATES.clear();
-            dil.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "UPDATES", "Ljava/util/Map;"));
-            dil.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/util/Map", "clear", "()V", true));
-            // for (int i = 0, n = batch.size(); i < n; i++) { Runnable r = (Runnable) batch.get(i); if (r != null) r.run(); }
-            dil.add(new InsnNode(Opcodes.ICONST_0));
-            dil.add(new VarInsnNode(Opcodes.ISTORE, 1));
-            dil.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            dil.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "size", "()I", false));
-            dil.add(new VarInsnNode(Opcodes.ISTORE, 2));
-            dil.add(lLoop);
-            dil.add(new FrameNode(Opcodes.F_FULL, 3, new Object[]{"java/util/ArrayList", Opcodes.INTEGER, Opcodes.INTEGER}, 0, new Object[]{}));
-            dil.add(new VarInsnNode(Opcodes.ILOAD, 1));
-            dil.add(new VarInsnNode(Opcodes.ILOAD, 2));
-            dil.add(new JumpInsnNode(Opcodes.IF_ICMPGE, lDone));
-            dil.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            dil.add(new VarInsnNode(Opcodes.ILOAD, 1));
-            dil.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, "java/util/ArrayList", "get", "(I)Ljava/lang/Object;", false));
-            dil.add(new TypeInsnNode(Opcodes.CHECKCAST, "java/lang/Runnable"));
-            dil.add(new VarInsnNode(Opcodes.ASTORE, 3));
-            dil.add(new VarInsnNode(Opcodes.ALOAD, 3));
-            dil.add(new JumpInsnNode(Opcodes.IFNULL, lSkip));
-            dil.add(new VarInsnNode(Opcodes.ALOAD, 3));
-            dil.add(new MethodInsnNode(Opcodes.INVOKEINTERFACE, "java/lang/Runnable", "run", "()V", true));
-            dil.add(lSkip);
-            dil.add(new FrameNode(Opcodes.F_FULL, 4, new Object[]{"java/util/ArrayList", Opcodes.INTEGER, Opcodes.INTEGER, "java/lang/Runnable"}, 0, new Object[]{}));
-            dil.add(new org.objectweb.asm.tree.IincInsnNode(1, 1));
-            dil.add(new JumpInsnNode(Opcodes.GOTO, lLoop));
-            dil.add(lDone);
-            dil.add(new FrameNode(Opcodes.F_FULL, 0, new Object[]{}, 0, new Object[]{}));
-            dil.add(new InsnNode(Opcodes.RETURN));
-            drain.maxLocals = 4;
-            drain.maxStack = 3;
-            cn.methods.add(drain);
-
-            // Rewrite serverTick cleanly with snapshot drain (preserve annotations on wrapper!)
-            int tickAccess = tick.access;
-            var visAnns = tick.visibleAnnotations;
-            var invisAnns = tick.invisibleAnnotations;
-            cn.methods.remove(tick);
-
-            MethodNode newTick = new MethodNode(tickAccess, "serverTick", tickDesc, null, null);
-            newTick.visibleAnnotations = visAnns;
-            newTick.invisibleAnnotations = invisAnns;
-            InsnList til = newTick.instructions;
-            LabelNode lRet = new LabelNode();
-            til.add(new FieldInsnNode(Opcodes.GETSTATIC, cn.name, "serverTicks", "J"));
-            til.add(new InsnNode(Opcodes.LCONST_1));
-            til.add(new InsnNode(Opcodes.LADD));
-            til.add(new InsnNode(Opcodes.DUP2));
-            til.add(new FieldInsnNode(Opcodes.PUTSTATIC, cn.name, "serverTicks", "J"));
-            til.add(new FieldInsnNode(Opcodes.GETSTATIC, "dev/shadowsoffire/fastbench/FastBench", "gridUpdateInterval", "I"));
-            til.add(new InsnNode(Opcodes.I2L));
-            til.add(new InsnNode(Opcodes.LREM));
-            til.add(new InsnNode(Opcodes.LCONST_0));
-            til.add(new InsnNode(Opcodes.LCMP));
-            til.add(new JumpInsnNode(Opcodes.IFNE, lRet));
-            til.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, helperDrain, "()V", false));
-            til.add(lRet);
-            til.add(new FrameNode(Opcodes.F_FULL, 1, new Object[]{"net/neoforged/neoforge/event/tick/ServerTickEvent$Post"}, 0, new Object[]{}));
-            til.add(new InsnNode(Opcodes.RETURN));
-            newTick.maxLocals = 1;
-            newTick.maxStack = 4;
-            cn.methods.add(newTick);
-            changed = true;
-        }
-
-        if (!hasMethod(cn, lambdaImpl, lambdaDesc)) {
-            MethodNode lam = findMethod(cn, lambdaName, lambdaDesc);
-            if (lam == null) throw new IllegalStateException("Missing SlotUpdateManager." + lambdaName);
-            int lamAccess = lam.access;
-            lam.name = lambdaImpl;
-            lam.access = Opcodes.ACC_PRIVATE | Opcodes.ACC_STATIC | Opcodes.ACC_SYNTHETIC;
-
-            MethodNode wrap = new MethodNode(lamAccess, lambdaName, lambdaDesc, null, null);
-            InsnList il = wrap.instructions;
-            LabelNode lRet = new LabelNode();
-            LabelNode lUseCaptured = new LabelNode();
-            LabelNode lCall = new LabelNode();
-            // if (player == null || player.isRemoved()) return;
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new JumpInsnNode(Opcodes.IFNULL, lRet));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, PLAYER, "isRemoved", "()Z", false));
-            il.add(new JumpInsnNode(Opcodes.IFNE, lRet));
-            // Level cur = player.level(); ServerLevel sl = (cur instanceof ServerLevel) ? (ServerLevel) cur : captured;
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new MethodInsnNode(Opcodes.INVOKEVIRTUAL, PLAYER, "level", "()L" + LEVEL + ";", false));
-            il.add(new VarInsnNode(Opcodes.ASTORE, 4));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
-            il.add(new TypeInsnNode(Opcodes.INSTANCEOF, SERVER_LEVEL));
-            il.add(new JumpInsnNode(Opcodes.IFEQ, lUseCaptured));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 4));
-            il.add(new TypeInsnNode(Opcodes.CHECKCAST, SERVER_LEVEL));
-            il.add(new JumpInsnNode(Opcodes.GOTO, lCall));
-            il.add(lUseCaptured);
-            il.add(new FrameNode(Opcodes.F_FULL, 5, new Object[]{
-                    SERVER_LEVEL, PLAYER, "dev/shadowsoffire/fastbench/util/CraftingInventoryExt",
-                    "net/minecraft/world/inventory/ResultContainer", LEVEL}, 0, new Object[]{}));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 0));
-            il.add(lCall);
-            il.add(new FrameNode(Opcodes.F_FULL, 5, new Object[]{
-                    SERVER_LEVEL, PLAYER, "dev/shadowsoffire/fastbench/util/CraftingInventoryExt",
-                    "net/minecraft/world/inventory/ResultContainer", LEVEL}, 1, new Object[]{SERVER_LEVEL}));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 1));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 2));
-            il.add(new VarInsnNode(Opcodes.ALOAD, 3));
-            il.add(new MethodInsnNode(Opcodes.INVOKESTATIC, cn.name, lambdaImpl, lambdaDesc, false));
-            il.add(lRet);
-            il.add(new FrameNode(Opcodes.F_FULL, 4, new Object[]{
-                    SERVER_LEVEL, PLAYER, "dev/shadowsoffire/fastbench/util/CraftingInventoryExt",
-                    "net/minecraft/world/inventory/ResultContainer"}, 0, new Object[]{}));
-            il.add(new InsnNode(Opcodes.RETURN));
-            wrap.maxLocals = 5;
-            wrap.maxStack = 4;
-            cn.methods.add(wrap);
-            changed = true;
-        }
-        return changed;
-    }
-
     private static boolean makeFieldVolatile(ClassNode cn, String name, String desc) {
         FieldNode fn = findField(cn, name, desc);
         if (fn == null) throw new IllegalStateException("Missing field " + cn.name + "." + name + ":" + desc);
@@ -802,8 +640,6 @@ public final class W6TechHeavyPatcher {
                     String p = s.className + ".class";
                     if (!targets.contains(p)) targets.add(p);
                 }
-            } else if (name.equals(FW_JAR)) {
-                targets.add("dev/shadowsoffire/fastbench/util/SlotUpdateManager.class");
             } else if (name.equals(IE_JAR)) {
                 targets.add("blusunrize/immersiveengineering/api/crafting/cache/CachedRecipeList.class");
                 targets.add("com/immersiveconvergence/api/crafting/ICCachedRecipeList.class");
@@ -827,8 +663,6 @@ public final class W6TechHeavyPatcher {
                             if (patchOritechHandler(cn, s)) changed = true;
                         }
                     }
-                } else if (name.equals(FW_JAR)) {
-                    changed = patchFastWorkbenchSlotUpdateManager(cn);
                 } else if (name.equals(IE_JAR)) {
                     if (makeFieldVolatile(cn, "clientRecipeMap", RECIPE_MAP_DESC)) changed = true;
                     if (makeFieldVolatile(cn, "reloadCount", "I")) changed = true;

@@ -97,11 +97,19 @@ final class FbxSkinsRuntime {
     private static final Map<SkinModel, FbxFluffMaskMath.PartFluffPlan[]> FLUFF_PLAN_CACHE =
             Collections.synchronizedMap(new WeakHashMap<>());
 
-    // Render-thread single-entry fast-path caches (avoid synchronized WeakHashMap lock per mesh part)
-    private static @Nullable SkinModel lastRigModel;
-    private static FbxRetargeter.@Nullable RigDescriptor lastRigDescriptor;
-    private static @Nullable SkinModel lastFluffModel;
-    private static FbxFluffMaskMath.PartFluffPlan @Nullable [] lastFluffPlans;
+    // Render-thread 4-slot direct-mapped fast-path caches (avoid synchronized WeakHashMap lock thrashing with 2+ FBX players)
+    private static final int FAST_CACHE_SLOTS = 4;
+    private static final int FAST_CACHE_MASK = FAST_CACHE_SLOTS - 1;
+    private static final SkinModel[] FAST_RIG_MODELS = new SkinModel[FAST_CACHE_SLOTS];
+    private static final FbxRetargeter.RigDescriptor[] FAST_RIG_DESCS =
+            new FbxRetargeter.RigDescriptor[FAST_CACHE_SLOTS];
+    private static final SkinModel[] FAST_FLUFF_MODELS = new SkinModel[FAST_CACHE_SLOTS];
+    private static final FbxFluffMaskMath.PartFluffPlan[][] FAST_FLUFF_PLANS =
+            new FbxFluffMaskMath.PartFluffPlan[FAST_CACHE_SLOTS][];
+
+    // Pooled per-frame custom geometry draw callbacks (reset in beginFrame(), zero per-part lambda alloc)
+    private static final java.util.ArrayList<WearableDrawCall> DRAW_CALL_POOL = new java.util.ArrayList<>(32);
+    private static int drawCallPoolCursor;
 
     // Render-thread per-tick cache for local player's first-person arm fluff hide mask
     private static int lastArmMaskPlayerId = Integer.MIN_VALUE;
@@ -109,9 +117,10 @@ final class FbxSkinsRuntime {
     private static int lastArmMaskSlotBits = -1;
     private static int lastArmMaskValue = FbxFluffMaskMath.HIDE_NONE;
 
-    // Render-thread outfit fluff hide-mask stack + re-entrancy guard (zero allocations per frame)
+    // Render-thread outfit fluff hide-mask stack + overflow counter + re-entrancy guard
     private static final int[] FLUFF_MASK_STACK = new int[16];
     private static int fluffMaskDepth;
+    private static int fluffMaskOverflowDepth;
     private static boolean submittingFilteredFluff;
     private static boolean skipNextArmOutline;
 
@@ -254,18 +263,25 @@ final class FbxSkinsRuntime {
         return reflectionOk;
     }
 
+    static void beginFrame() {
+        drawCallPoolCursor = 0;
+    }
+
     static void clearCaches() {
         RIG_CACHE.clear();
         FLUFF_PLAN_CACHE.clear();
-        lastRigModel = null;
-        lastRigDescriptor = null;
-        lastFluffModel = null;
-        lastFluffPlans = null;
+        Arrays.fill(FAST_RIG_MODELS, null);
+        Arrays.fill(FAST_RIG_DESCS, null);
+        Arrays.fill(FAST_FLUFF_MODELS, null);
+        Arrays.fill(FAST_FLUFF_PLANS, null);
+        DRAW_CALL_POOL.clear();
+        drawCallPoolCursor = 0;
         lastArmMaskPlayerId = Integer.MIN_VALUE;
         lastArmMaskTickCount = Integer.MIN_VALUE;
         lastArmMaskSlotBits = -1;
         lastArmMaskValue = FbxFluffMaskMath.HIDE_NONE;
         fluffMaskDepth = 0;
+        fluffMaskOverflowDepth = 0;
         submittingFilteredFluff = false;
         skipNextArmOutline = false;
         posMatScratch = new float[0];
@@ -279,9 +295,7 @@ final class FbxSkinsRuntime {
 
     static void pushAvatarFluffMask(@Nullable AvatarRenderState state) {
         int mask = computeAvatarFluffMask(state);
-        if (fluffMaskDepth < FLUFF_MASK_STACK.length) {
-            FLUFF_MASK_STACK[fluffMaskDepth++] = mask;
-        }
+        pushFluffMaskValue(mask);
     }
 
     static void pushLocalArmFluffMask() {
@@ -289,14 +303,22 @@ final class FbxSkinsRuntime {
         int mask = (fluffMaskDepth > 0)
                 ? FLUFF_MASK_STACK[fluffMaskDepth - 1]
                 : computeLocalPlayerArmFluffMask();
-        if (fluffMaskDepth < FLUFF_MASK_STACK.length) {
-            FLUFF_MASK_STACK[fluffMaskDepth++] = mask;
-        }
+        pushFluffMaskValue(mask);
         skipNextArmOutline = false;
     }
 
+    private static void pushFluffMaskValue(int mask) {
+        if (fluffMaskDepth < FLUFF_MASK_STACK.length) {
+            FLUFF_MASK_STACK[fluffMaskDepth++] = mask;
+        } else {
+            fluffMaskOverflowDepth++;
+        }
+    }
+
     static void popAvatarFluffMask() {
-        if (fluffMaskDepth > 0) {
+        if (fluffMaskOverflowDepth > 0) {
+            fluffMaskOverflowDepth--;
+        } else if (fluffMaskDepth > 0) {
             fluffMaskDepth--;
         }
     }
@@ -468,7 +490,8 @@ final class FbxSkinsRuntime {
         if (partIndex < 0 || partIndex >= model.parts.size()) {
             return FbxFluffMaskMath.PartFluffPlan.PASS_THROUGH_PLAN;
         }
-        FbxFluffMaskMath.PartFluffPlan[] plans = (lastFluffModel == model) ? lastFluffPlans : null;
+        int slot = System.identityHashCode(model) & FAST_CACHE_MASK;
+        FbxFluffMaskMath.PartFluffPlan[] plans = (FAST_FLUFF_MODELS[slot] == model) ? FAST_FLUFF_PLANS[slot] : null;
         if (plans == null) {
             plans = FLUFF_PLAN_CACHE.get(model);
             if (plans == null) {
@@ -488,8 +511,8 @@ final class FbxSkinsRuntime {
                 }
                 FLUFF_PLAN_CACHE.put(model, plans);
             }
-            lastFluffModel = model;
-            lastFluffPlans = plans;
+            FAST_FLUFF_MODELS[slot] = model;
+            FAST_FLUFF_PLANS[slot] = plans;
         }
         return partIndex < plans.length ? plans[partIndex] : FbxFluffMaskMath.PartFluffPlan.PASS_THROUGH_PLAN;
     }
@@ -737,39 +760,98 @@ final class FbxSkinsRuntime {
                     ? asset.irisRenderType(part.translucent())
                     : asset.vanillaRenderType(part.translucent());
 
+            WearableDrawCall drawCall = borrowDrawCall();
+            drawCall.set(
+                    model,
+                    retargetedMatrices,
+                    part,
+                    quads,
+                    partColor,
+                    partGloss,
+                    partLight,
+                    overlay,
+                    irisLevelShaders,
+                    useIrisTriangles
+            );
+            collector.submitCustomGeometry(poseStack, renderType, drawCall);
+        }
+    }
+
+    private static WearableDrawCall borrowDrawCall() {
+        if (drawCallPoolCursor < DRAW_CALL_POOL.size()) {
+            return DRAW_CALL_POOL.get(drawCallPoolCursor++);
+        }
+        WearableDrawCall call = new WearableDrawCall();
+        DRAW_CALL_POOL.add(call);
+        drawCallPoolCursor++;
+        return call;
+    }
+
+    private static final class WearableDrawCall implements SubmitNodeCollector.CustomGeometryRenderer {
+        private SkinModel model;
+        private float[] retargetedMatrices;
+        private SkinModel.Part part;
+        private int[] quads;
+        private int partColor;
+        private float partGloss;
+        private int partLight;
+        private int overlay;
+        private boolean irisLevelShaders;
+        private boolean useIrisTriangles;
+
+        void set(
+                SkinModel model,
+                float[] retargetedMatrices,
+                SkinModel.Part part,
+                int[] quads,
+                int partColor,
+                float partGloss,
+                int partLight,
+                int overlay,
+                boolean irisLevelShaders,
+                boolean useIrisTriangles
+        ) {
+            this.model = model;
+            this.retargetedMatrices = retargetedMatrices;
+            this.part = part;
+            this.quads = quads;
+            this.partColor = partColor;
+            this.partGloss = partGloss;
+            this.partLight = partLight;
+            this.overlay = overlay;
+            this.irisLevelShaders = irisLevelShaders;
+            this.useIrisTriangles = useIrisTriangles;
+        }
+
+        @Override
+        public void render(PoseStack.Pose pose, VertexConsumer consumer) {
             if (irisLevelShaders) {
-                // Iris LabPBR handles per-pixel normal + glossy specular reflections directly via IrisPbr.track(...)
-                collector.submitCustomGeometry(poseStack, renderType, (pose, consumer) ->
-                        SkinRenderer.draw(
-                                pose,
-                                consumer,
-                                model,
-                                retargetedMatrices,
-                                0.0f,
-                                0.0f,
-                                part,
-                                quads,
-                                partColor,
-                                partLight,
-                                overlay,
-                                useIrisTriangles
-                        )
+                SkinRenderer.draw(
+                        pose,
+                        consumer,
+                        model,
+                        retargetedMatrices,
+                        0.0f,
+                        0.0f,
+                        part,
+                        quads,
+                        partColor,
+                        partLight,
+                        overlay,
+                        useIrisTriangles
                 );
             } else {
-                // Vanilla (no shaders): skin cleanly and apply real-time view-space Blinn-Phong latex sheen
-                collector.submitCustomGeometry(poseStack, renderType, (pose, consumer) ->
-                        drawVanillaGlossy(
-                                pose,
-                                consumer,
-                                model,
-                                retargetedMatrices,
-                                part,
-                                quads,
-                                partColor,
-                                partGloss,
-                                partLight,
-                                overlay
-                        )
+                drawVanillaGlossy(
+                        pose,
+                        consumer,
+                        model,
+                        retargetedMatrices,
+                        part,
+                        quads,
+                        partColor,
+                        partGloss,
+                        partLight,
+                        overlay
                 );
             }
         }
@@ -940,14 +1022,15 @@ final class FbxSkinsRuntime {
     }
 
     private static FbxRetargeter.RigDescriptor rigDescriptorFor(SkinModel model, @Nullable String[] boneNames) {
+        int slot = System.identityHashCode(model) & FAST_CACHE_MASK;
         if (boneNames == null) {
-            if (lastRigModel == model && lastRigDescriptor != null) {
-                return lastRigDescriptor;
+            if (FAST_RIG_MODELS[slot] == model && FAST_RIG_DESCS[slot] != null) {
+                return FAST_RIG_DESCS[slot];
             }
             FbxRetargeter.RigDescriptor cached = RIG_CACHE.get(model);
             if (cached != null) {
-                lastRigModel = model;
-                lastRigDescriptor = cached;
+                FAST_RIG_MODELS[slot] = model;
+                FAST_RIG_DESCS[slot] = cached;
                 return cached;
             }
         }
@@ -969,8 +1052,8 @@ final class FbxSkinsRuntime {
         );
         if (boneNames == null) {
             RIG_CACHE.put(model, descriptor);
-            lastRigModel = model;
-            lastRigDescriptor = descriptor;
+            FAST_RIG_MODELS[slot] = model;
+            FAST_RIG_DESCS[slot] = descriptor;
         }
         return descriptor;
     }

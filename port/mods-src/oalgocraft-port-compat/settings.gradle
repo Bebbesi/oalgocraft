@@ -6,4 +6,4 @@ pluginManagement {
     }
 }
 
-rootProject.name = 'oalgocraft-port-template'
+rootProject.name = 'oalgocraft-port-compat'

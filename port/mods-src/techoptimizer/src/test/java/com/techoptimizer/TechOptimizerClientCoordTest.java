@@ -45,9 +45,15 @@ final class TechOptimizerClientCoordTest {
     }
 
     @Test
-    void techOptimizerClientTracksSkippedReturnEntitiesToAvoidRedundantCacheLocks() throws Exception {
-        var field = TechOptimizerClient.class.getDeclaredField("lastSkippedReturnEntity");
-        org.junit.jupiter.api.Assertions.assertNotNull(field);
+    void techOptimizerClientUsesPrimitiveSkipFlagWithZeroStrongBlockEntityFields() throws Exception {
+        var field = TechOptimizerClient.class.getDeclaredField("skipNextReturn");
+        org.junit.jupiter.api.Assertions.assertEquals(boolean.class, field.getType());
+        for (var declared : TechOptimizerClient.class.getDeclaredFields()) {
+            assertFalse(
+                net.minecraft.world.level.block.entity.BlockEntity.class.isAssignableFrom(declared.getType()),
+                "TechOptimizerClient must not hold strong BlockEntity reference field: " + declared.getName()
+            );
+        }
     }
 
     @Test

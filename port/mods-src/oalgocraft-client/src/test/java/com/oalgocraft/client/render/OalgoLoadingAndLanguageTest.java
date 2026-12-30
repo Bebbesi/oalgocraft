@@ -73,7 +73,53 @@ final class OalgoLoadingAndLanguageTest {
                     assertTrue(y0 >= topY && y1 <= topY + 8);
                     fillCalls.incrementAndGet();
                 });
-        assertTrue(fillCalls.get() > 40, "Expected shadow + fg pixels for '100%'");
+        assertTrue(fillCalls.get() > 10, "Expected coalesced shadow + fg runs for '100%'");
+    }
+
+    @Test
+    void runLengthPixelTextMatchesPixelByPixelAndCutsQuadCount() {
+        String sample = "BETA TEST";
+        int w = OalgoLoadingScreenStyle.measurePixelTextWidth(sample, 1) + 4;
+        int h = OalgoLoadingScreenStyle.PIXEL_GLYPH_HEIGHT + 4;
+        int[] coalescedFg = new int[w * h];
+        int[] coalescedSh = new int[w * h];
+        int[] refFg = new int[w * h];
+        int[] refSh = new int[w * h];
+        int fg = 0xFFE9C77A;
+        int sh = 0xFF06080E;
+        AtomicInteger coalescedCalls = new AtomicInteger();
+        OalgoLoadingScreenStyle.drawPixelText(sample, 1, 1, 1, fg, sh, (x0, y0, x1, y1, argb) -> {
+            coalescedCalls.incrementAndGet();
+            int[] dst = argb == fg ? coalescedFg : coalescedSh;
+            for (int y = y0; y < y1; y++) {
+                for (int x = x0; x < x1; x++) {
+                    dst[y * w + x] = argb;
+                }
+            }
+        });
+        int uncoalescedCalls = 0;
+        int cursorX = 1;
+        for (int i = 0; i < sample.length(); i++) {
+            byte[] rows = OalgoLoadingScreenStyle.pixelGlyphRows(sample.charAt(i));
+            if (rows != null) {
+                for (int r = 0; r < OalgoLoadingScreenStyle.PIXEL_GLYPH_HEIGHT; r++) {
+                    for (int c = 0; c < OalgoLoadingScreenStyle.PIXEL_GLYPH_WIDTH; c++) {
+                        if ((rows[r] & (1 << (OalgoLoadingScreenStyle.PIXEL_GLYPH_WIDTH - 1 - c))) != 0) {
+                            int px = cursorX + c;
+                            int py = 1 + r;
+                            refSh[(py + 1) * w + (px + 1)] = sh;
+                            refFg[py * w + px] = fg;
+                            uncoalescedCalls += 2;
+                        }
+                    }
+                }
+            }
+            cursorX += OalgoLoadingScreenStyle.PIXEL_GLYPH_WIDTH + OalgoLoadingScreenStyle.PIXEL_GLYPH_SPACING;
+        }
+        org.junit.jupiter.api.Assertions.assertArrayEquals(refFg, coalescedFg);
+        org.junit.jupiter.api.Assertions.assertArrayEquals(refSh, coalescedSh);
+        assertTrue(coalescedCalls.get() <= (uncoalescedCalls * 6) / 10,
+                "Expected >=40% quad reduction: coalesced=" + coalescedCalls.get() + " vs raw=" + uncoalescedCalls);
     }
 
     @Test
@@ -102,7 +148,23 @@ final class OalgoLoadingAndLanguageTest {
                     assertTrue(y0 >= topY && y1 <= topY + 8);
                     fillCalls.incrementAndGet();
                 });
-        assertTrue(fillCalls.get() > 100, "Expected shadow + fg pixels for 'BETA TEST'");
+        assertTrue(fillCalls.get() > 30, "Expected coalesced shadow + fg runs for 'BETA TEST'");
+    }
+
+    @Test
+    void titleTextureReleaseAndParallaxSpeedHelpers() {
+        assertFalse(OalgoLoadingScreenStyle.shouldReleaseTitleTextures(false, false));
+        assertFalse(OalgoLoadingScreenStyle.shouldReleaseTitleTextures(false, true));
+        assertFalse(OalgoLoadingScreenStyle.shouldReleaseTitleTextures(true, true));
+        assertTrue(OalgoLoadingScreenStyle.shouldReleaseTitleTextures(true, false));
+
+        float loadingU = OalgoLoadingScreenStyle.computeParallaxU(3840, 0.32, 25_000.0);
+        float titleU = OalgoLoadingScreenStyle.computeParallaxU(
+                3840, 0.32, 25_000.0, OalgoLoadingScreenStyle.TITLE_PARALLAX_SPEED);
+        assertTrue(loadingU >= 0.0F && loadingU <= 1920.0F);
+        assertTrue(titleU >= 0.0F && titleU <= 1920.0F);
+        assertTrue(titleU != loadingU);
+        assertEquals(0.0F, OalgoLoadingScreenStyle.computeParallaxU(3840, 0.32, 25_000.0, 0.0));
     }
 
     @Test

@@ -1,10 +1,16 @@
 package dev.shadowsoffire.fastbench.util;
 
+import java.lang.ref.WeakReference;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+
 import org.jetbrains.annotations.Nullable;
 
 import dev.shadowsoffire.fastbench.api.ICraftingContainer;
 import dev.shadowsoffire.fastbench.mixin.AbstractContainerMenuInvoker;
 import dev.shadowsoffire.fastbench.net.RecipePayload;
+import net.minecraft.core.component.DataComponentPatch;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Prediction;
@@ -15,6 +21,7 @@ import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.inventory.ResultSlot;
 import net.minecraft.world.inventory.Slot;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
@@ -26,8 +33,169 @@ import net.neoforged.neoforge.network.PacketDistributor;
 @SuppressWarnings("unchecked")
 public class FastBenchUtil {
 
+    static final int RECIPE_CACHE_CAPACITY = 256;
+    private static final Object NO_RECIPE = new Object();
+    private static final Object RECIPE_CACHE_LOCK = new Object();
+    private static final Map<MatrixKey, Object> RECIPE_CACHE = new LinkedHashMap<>(64, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<MatrixKey, Object> eldest) {
+            return size() > RECIPE_CACHE_CAPACITY;
+        }
+    };
+    @Nullable
+    private static WeakReference<Object> cachedRecipeAccess;
+    @Nullable
+    private static WeakReference<Object> cachedRecipeMap;
+    private static final MatrixKey LOOKUP_KEY = new MatrixKey();
+
+    static final class MatrixKey {
+        private int width;
+        private int height;
+        private int size;
+        private Item[] items = new Item[0];
+        private int[] counts = new int[0];
+        private DataComponentPatch[] patches = new DataComponentPatch[0];
+        private int hash;
+
+        void load(CraftingInput input) {
+            int w = input.width();
+            int h = input.height();
+            int n = input.size();
+            if (this.items.length < n) {
+                this.items = new Item[n];
+                this.counts = new int[n];
+                this.patches = new DataComponentPatch[n];
+            }
+            this.width = w;
+            this.height = h;
+            this.size = n;
+            int code = 31 * w + h;
+            for (int i = 0; i < n; i++) {
+                ItemStack stack = input.getItem(i);
+                code = 31 * code + i;
+                if (stack.isEmpty()) {
+                    this.items[i] = null;
+                    this.counts[i] = 0;
+                    this.patches[i] = null;
+                    code = 31 * code;
+                } else {
+                    Item item = stack.getItem();
+                    int count = stack.getCount();
+                    DataComponentPatch patch = stack.getComponentsPatch();
+                    this.items[i] = item;
+                    this.counts[i] = count;
+                    this.patches[i] = patch;
+                    code = 31 * code + System.identityHashCode(item);
+                    code = 31 * code + count;
+                    if (patch != DataComponentPatch.EMPTY) {
+                        code = 31 * code + patch.hashCode();
+                    }
+                }
+            }
+            this.hash = code;
+        }
+
+        MatrixKey copy() {
+            MatrixKey clone = new MatrixKey();
+            clone.width = this.width;
+            clone.height = this.height;
+            clone.size = this.size;
+            clone.items = new Item[this.size];
+            clone.counts = new int[this.size];
+            clone.patches = new DataComponentPatch[this.size];
+            System.arraycopy(this.items, 0, clone.items, 0, this.size);
+            System.arraycopy(this.counts, 0, clone.counts, 0, this.size);
+            System.arraycopy(this.patches, 0, clone.patches, 0, this.size);
+            clone.hash = this.hash;
+            return clone;
+        }
+
+        static MatrixKey syntheticForTest(int width, int height, int salt) {
+            MatrixKey key = new MatrixKey();
+            key.width = width;
+            key.height = height;
+            key.size = 1;
+            key.items = new Item[1];
+            key.counts = new int[] { salt };
+            key.patches = new DataComponentPatch[1];
+            key.hash = 31 * (31 * width + height) + salt;
+            return key;
+        }
+
+        @Override
+        public int hashCode() {
+            return this.hash;
+        }
+
+        @Override
+        public boolean equals(Object obj) {
+            if (this == obj) {
+                return true;
+            }
+            if (!(obj instanceof MatrixKey other)) {
+                return false;
+            }
+            if (this.hash != other.hash || this.width != other.width || this.height != other.height || this.size != other.size) {
+                return false;
+            }
+            for (int i = 0; i < this.size; i++) {
+                if (this.items[i] != other.items[i] || this.counts[i] != other.counts[i]) {
+                    return false;
+                }
+                DataComponentPatch a = this.patches[i];
+                DataComponentPatch b = other.patches[i];
+                if (a != b && !Objects.equals(a, b)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+    }
+
     /**
-     * Queues an update for the grid that will execute after the next 5-tick window.
+     * Clears the bounded matrix-to-recipe cache (called on resource reload and server stop).
+     */
+    public static void clearRecipeCache() {
+        synchronized (RECIPE_CACHE_LOCK) {
+            RECIPE_CACHE.clear();
+            cachedRecipeAccess = null;
+            cachedRecipeMap = null;
+        }
+    }
+
+    static int recipeCacheSize() {
+        synchronized (RECIPE_CACHE_LOCK) {
+            return RECIPE_CACHE.size();
+        }
+    }
+
+    private static void syncRecipeCacheEpoch(Object recipeAccess, Object recipeMap) {
+        Object prevAccess = cachedRecipeAccess != null ? cachedRecipeAccess.get() : null;
+        Object prevMap = cachedRecipeMap != null ? cachedRecipeMap.get() : null;
+        if (prevAccess != recipeAccess || prevMap != recipeMap) {
+            RECIPE_CACHE.clear();
+            cachedRecipeAccess = new WeakReference<>(recipeAccess);
+            cachedRecipeMap = new WeakReference<>(recipeMap);
+        }
+    }
+
+    @Nullable
+    static Object cacheLookupForTest(Object recipeAccess, Object recipeMap, MatrixKey key) {
+        synchronized (RECIPE_CACHE_LOCK) {
+            syncRecipeCacheEpoch(recipeAccess, recipeMap);
+            return RECIPE_CACHE.get(key);
+        }
+    }
+
+    static void cachePutForTest(Object recipeAccess, Object recipeMap, MatrixKey key, @Nullable Object value) {
+        synchronized (RECIPE_CACHE_LOCK) {
+            syncRecipeCacheEpoch(recipeAccess, recipeMap);
+            RECIPE_CACHE.put(key.copy(), value == null ? NO_RECIPE : value);
+        }
+    }
+
+    /**
+     * Queues an update for the grid that will execute after the next gridUpdateInterval tick window.
      * Multiple queue-ups will not stack, and only the latest one will be processed.
      */
     public static void queueSlotUpdate(Level level, Player player, CraftingInventoryExt inv, ResultContainer result) {
@@ -49,24 +217,29 @@ public class FastBenchUtil {
         }
 
         ItemStack itemstack = ItemStack.EMPTY;
-        CraftingInput input = inv.asCraftInput();
-
         RecipeHolder<CraftingRecipe> oldRecipe = (RecipeHolder<CraftingRecipe>) result.getRecipeUsed();
-        RecipeHolder<CraftingRecipe> recipe = oldRecipe;
-        if (recipe == null || !recipe.value().matches(input, level)) recipe = findRecipe(input, level);
+        RecipeHolder<CraftingRecipe> recipe = null;
 
-        if (recipe != null) {
-            if (result.setRecipeUsed(serverPlayer, recipe)) {
-                ItemStack assembled = recipe.value().assemble(input);
-                if (assembled.isItemEnabled(level.enabledFeatures())) {
-                    itemstack = assembled;
+        if (!inv.isEmpty()) {
+            CraftingInput input = inv.asCraftInput();
+            recipe = oldRecipe;
+            if (recipe == null || !recipe.value().matches(input, level)) {
+                recipe = findRecipeCached(input, level);
+            }
+
+            if (recipe != null) {
+                if (result.setRecipeUsed(serverPlayer, recipe)) {
+                    ItemStack assembled = recipe.value().assemble(input);
+                    if (assembled.isItemEnabled(level.enabledFeatures())) {
+                        itemstack = assembled;
+                    } else {
+                        // setRecipeUsed(serverPlayer, recipe) already stored recipe on result; clear it when feature-disabled.
+                        result.setRecipeUsed(null);
+                        recipe = null;
+                    }
                 } else {
-                    // setRecipeUsed(serverPlayer, recipe) already stored recipe on result; clear it when feature-disabled.
-                    result.setRecipeUsed(null);
                     recipe = null;
                 }
-            } else {
-                recipe = null;
             }
         }
 
@@ -75,6 +248,7 @@ public class FastBenchUtil {
             PacketDistributor.sendToPlayer(serverPlayer, new RecipePayload(itemstack));
             result.setItem(0, itemstack);
             result.setRecipeUsed(recipe);
+            syncRemoteResultSlot(inv, result, itemstack);
         }
         else if (recipe != null) {
             // https://github.com/Shadows-of-Fire/FastWorkbench/issues/72 - Some modded or component-sensitive recipes
@@ -83,8 +257,66 @@ public class FastBenchUtil {
                 PacketDistributor.sendToPlayer(serverPlayer, new RecipePayload(itemstack));
                 result.setItem(0, itemstack);
                 result.setRecipeUsed(recipe);
+                syncRemoteResultSlot(inv, result, itemstack);
             }
         }
+    }
+
+    private static void syncRemoteResultSlot(CraftingInventoryExt inv, ResultContainer result, ItemStack itemstack) {
+        AbstractContainerMenu menu = inv.getParentMenu();
+        if (menu == null || menu.slots.isEmpty()) {
+            return;
+        }
+        Slot first = menu.slots.get(0);
+        if (first != null && first.container == result) {
+            menu.setRemoteSlot(0, itemstack);
+            return;
+        }
+        for (int i = 1, size = menu.slots.size(); i < size; i++) {
+            Slot slot = menu.slots.get(i);
+            if (slot != null && slot.container == result && slot.getContainerSlot() == 0) {
+                menu.setRemoteSlot(i, itemstack);
+                return;
+            }
+        }
+    }
+
+    @Nullable
+    private static RecipeHolder<CraftingRecipe> findRecipeCached(CraftingInput input, ServerLevel level) {
+        if (input.isEmpty()) {
+            return null;
+        }
+        var recipeAccess = level.recipeAccess();
+        var recipeMap = recipeAccess.recipeMap();
+        Object cached;
+        synchronized (RECIPE_CACHE_LOCK) {
+            syncRecipeCacheEpoch(recipeAccess, recipeMap);
+            LOOKUP_KEY.load(input);
+            cached = RECIPE_CACHE.get(LOOKUP_KEY);
+        }
+        if (cached == NO_RECIPE) {
+            return null;
+        }
+        if (cached instanceof RecipeHolder<?> holder) {
+            RecipeHolder<CraftingRecipe> typed = (RecipeHolder<CraftingRecipe>) holder;
+            if (typed.value().matches(input, level)) {
+                return typed;
+            }
+            synchronized (RECIPE_CACHE_LOCK) {
+                syncRecipeCacheEpoch(recipeAccess, recipeMap);
+                LOOKUP_KEY.load(input);
+                RECIPE_CACHE.remove(LOOKUP_KEY);
+            }
+        }
+        RecipeHolder<CraftingRecipe> found = findRecipe(input, level);
+        if (found == null || !found.value().isSpecial()) {
+            synchronized (RECIPE_CACHE_LOCK) {
+                syncRecipeCacheEpoch(recipeAccess, recipeMap);
+                LOOKUP_KEY.load(input);
+                RECIPE_CACHE.put(LOOKUP_KEY.copy(), found == null ? NO_RECIPE : found);
+            }
+        }
+        return found;
     }
 
     /**
@@ -128,7 +360,10 @@ public class FastBenchUtil {
             } else {
                 hash = 31 * hash + System.identityHashCode(stack.getItem());
                 hash = 31 * hash + stack.getCount();
-                hash = 31 * hash + stack.getComponentsPatch().hashCode();
+                DataComponentPatch patch = stack.getComponentsPatch();
+                if (patch != DataComponentPatch.EMPTY) {
+                    hash = 31 * hash + patch.hashCode();
+                }
             }
         }
         return hash;
@@ -142,8 +377,13 @@ public class FastBenchUtil {
             try {
                 RecipeHolder<CraftingRecipe> recipe = (RecipeHolder<CraftingRecipe>) craftResult.getRecipeUsed();
                 int iterations = 0;
+                CraftingInventoryExt.GridSnapshot beforeSnap = null;
+                CraftingInventoryExt.GridSnapshot afterSnap = null;
+                int beforeGrid = 0;
+                boolean hasPrevState = false;
                 while (recipe != null) {
-                    CraftingInput input = craftMatrix.asCraftInput();
+                    CraftingInput.Positioned pos = craftMatrix.asPositionedCraftInput();
+                    CraftingInput input = pos.input();
                     if (!recipe.value().matches(input, player.level())) {
                         break;
                     }
@@ -162,24 +402,44 @@ public class FastBenchUtil {
                         break;
                     }
 
-                    int beforeGrid = gridStateFingerprint(craftMatrix);
+                    if (!hasPrevState) {
+                        if (beforeSnap == null) {
+                            beforeSnap = new CraftingInventoryExt.GridSnapshot();
+                            afterSnap = new CraftingInventoryExt.GridSnapshot();
+                        }
+                        beforeSnap.capture(craftMatrix);
+                        beforeGrid = gridStateFingerprint(craftMatrix);
+                    }
                     if (resultSlot instanceof ResultSlot rs) {
                         rs.removeCount += outputCopy.getCount();
                     }
                     // Handles achievements/crafting events once with the full crafted count and removes input items.
-                    resultSlot.onTake(player, outputCopy);
+                    if (resultSlot instanceof CraftResultSlotExt extSlot) {
+                        extSlot.onTake(player, outputCopy, pos, recipe, true);
+                    } else {
+                        resultSlot.onTake(player, outputCopy);
+                    }
                     if (!player.level().isClientSide() && !recipeOutput.isEmpty()) {
                         player.drop(recipeOutput, false, Prediction.PREDICTED);
                         break;
                     }
+                    afterSnap.capture(craftMatrix);
                     int afterGrid = gridStateFingerprint(craftMatrix);
-                    if (!shouldContinueShiftCraft(beforeGrid, afterGrid, ++iterations)) {
+                    boolean changed = afterGrid != beforeGrid || !afterSnap.equalsSnapshot(beforeSnap);
+                    int beforeArg = changed ? (beforeGrid != afterGrid ? beforeGrid : afterGrid ^ 1) : afterGrid;
+                    if (!shouldContinueShiftCraft(beforeArg, afterGrid, ++iterations)) {
                         break;
                     }
+                    CraftingInventoryExt.GridSnapshot tmp = beforeSnap;
+                    beforeSnap = afterSnap;
+                    afterSnap = tmp;
+                    beforeGrid = afterGrid;
+                    hasPrevState = true;
                 }
             } finally {
                 craftMatrix.checkChanges = true;
             }
+            SlotUpdateManager.cancelPending(craftMatrix);
             if (player.level() instanceof ServerLevel sl) {
                 slotChangedCraftingGrid(sl, player, craftMatrix, craftResult);
             }

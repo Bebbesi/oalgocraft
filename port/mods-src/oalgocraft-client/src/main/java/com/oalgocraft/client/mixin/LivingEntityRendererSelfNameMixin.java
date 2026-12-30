@@ -13,7 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityRendererSelfNameMixin {
     @Inject(method = "shouldShowName(Lnet/minecraft/world/entity/LivingEntity;D)Z", at = @At("HEAD"), cancellable = true, require = 0)
     private void oalgo$showSelfNameInF5(LivingEntity entity, double distanceSq, CallbackInfoReturnable<Boolean> cir) {
-        if (!NameTagTweakConfig.showSelfNameTag) return;
+        if (!NameTagTweakConfig.snapshot().showSelfNameTag()) return;
         Minecraft mc = Minecraft.getInstance();
         if (mc != null && entity == mc.player && !entity.isInvisible() && !mc.gui.hud.isHidden()) {
             cir.setReturnValue(true);

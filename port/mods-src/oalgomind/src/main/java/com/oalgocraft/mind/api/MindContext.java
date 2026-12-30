@@ -14,13 +14,12 @@ import java.util.concurrent.atomic.AtomicReference;
  * Allows parallel subsystems to register and discover each other without circular imports.
  */
 public final class MindContext {
+    public static final MindEventSink NOOP_SINK = (topic, severity, data) -> { };
     private static final MindContext INSTANCE = new MindContext();
 
     private final Map<Class<?>, Object> services = new ConcurrentHashMap<>();
     private final Map<String, RpcHandler> rpcHandlers = new ConcurrentHashMap<>();
-    private final AtomicReference<MindEventSink> eventSink = new AtomicReference<>(
-            (topic, severity, data) -> { }
-    );
+    private final AtomicReference<MindEventSink> eventSink = new AtomicReference<>(NOOP_SINK);
 
     private MindContext() {
     }
@@ -55,6 +54,10 @@ public final class MindContext {
         return eventSink.get();
     }
 
+    public boolean hasEventSink() {
+        return eventSink.get() != NOOP_SINK;
+    }
+
     public void publish(String topic, String severity, JsonObject data) {
         eventSink.get().publish(topic, severity, data);
     }
@@ -76,6 +79,6 @@ public final class MindContext {
     public void resetForTests() {
         services.clear();
         rpcHandlers.clear();
-        eventSink.set((topic, severity, data) -> { });
+        eventSink.set(NOOP_SINK);
     }
 }

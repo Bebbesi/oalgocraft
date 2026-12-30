@@ -67,6 +67,30 @@ public final class LatexParticles {
         private static volatile int cachedWhipRgb = toRgb24(DEFAULT_GOO_COLOR);
         private static volatile DustColorTransitionOptions cachedWhipDust = DEFAULT_WHIP_DUST;
 
+        private static volatile int cachedDripRgb = toRgb24(DEFAULT_GOO_COLOR);
+        private static volatile DustColorTransitionOptions cachedDripDust =
+                new DustColorTransitionOptions(computeSpecularHighlightRgb(DEFAULT_GOO_COLOR), toRgb24(DEFAULT_GOO_COLOR), 0.72f);
+
+        private static volatile int cachedSplatRgb = toRgb24(DEFAULT_GOO_COLOR);
+        private static volatile DustColorTransitionOptions cachedSplatDust =
+                new DustColorTransitionOptions(computeSpecularHighlightRgb(DEFAULT_GOO_COLOR), toRgb24(DEFAULT_GOO_COLOR), 1.05f);
+
+        private static volatile int cachedRingRgb = toRgb24(DEFAULT_GOO_COLOR);
+        private static volatile DustColorTransitionOptions cachedRingDust =
+                new DustColorTransitionOptions(toRgb24(SHOCKWAVE_CYAN), toRgb24(DEFAULT_GOO_COLOR), 1.2f);
+
+        private static volatile int cachedBounceRgb = toRgb24(DEFAULT_GOO_COLOR);
+        private static volatile DustParticleOptions cachedBounceDust =
+                new DustParticleOptions(toRgb24(DEFAULT_GOO_COLOR), 0.9f);
+
+        private static volatile int cachedTrailRgb = toRgb24(DEFAULT_GOO_COLOR);
+        private static volatile DustColorTransitionOptions cachedTrailDust =
+                new DustColorTransitionOptions(computeSpecularHighlightRgb(DEFAULT_GOO_COLOR), toRgb24(DEFAULT_GOO_COLOR), 0.65f);
+
+        private static volatile int cachedSparkleRgb = toRgb24(MIRROR_GLINT_WHITE);
+        private static volatile DustParticleOptions cachedSparkleDust =
+                new DustParticleOptions(computeSpecularHighlightRgb(MIRROR_GLINT_WHITE), 0.65f);
+
         static DustParticleOptions mirrorGlintDust(int argbColor) {
             int highlightRgb = computeSpecularHighlightRgb(argbColor);
             if (highlightRgb == cachedGlintRgb) {
@@ -89,6 +113,76 @@ public final class LatexParticles {
             cachedWhipDust = created;
             return created;
         }
+
+        static DustColorTransitionOptions dripDust(int argbColor) {
+            int baseRgb = toRgb24(argbColor);
+            if (baseRgb == cachedDripRgb) {
+                return cachedDripDust;
+            }
+            DustColorTransitionOptions created =
+                    new DustColorTransitionOptions(computeSpecularHighlightRgb(argbColor), baseRgb, 0.72f);
+            cachedDripRgb = baseRgb;
+            cachedDripDust = created;
+            return created;
+        }
+
+        static DustColorTransitionOptions splatDust(int argbColor) {
+            int baseRgb = toRgb24(argbColor);
+            if (baseRgb == cachedSplatRgb) {
+                return cachedSplatDust;
+            }
+            DustColorTransitionOptions created =
+                    new DustColorTransitionOptions(computeSpecularHighlightRgb(argbColor), baseRgb, 1.05f);
+            cachedSplatRgb = baseRgb;
+            cachedSplatDust = created;
+            return created;
+        }
+
+        static DustColorTransitionOptions ringDust(int argbColor) {
+            int baseRgb = toRgb24(argbColor);
+            if (baseRgb == cachedRingRgb) {
+                return cachedRingDust;
+            }
+            DustColorTransitionOptions created =
+                    new DustColorTransitionOptions(toRgb24(SHOCKWAVE_CYAN), baseRgb, 1.2f);
+            cachedRingRgb = baseRgb;
+            cachedRingDust = created;
+            return created;
+        }
+
+        static DustParticleOptions bounceDust(int argbColor) {
+            int baseRgb = toRgb24(argbColor);
+            if (baseRgb == cachedBounceRgb) {
+                return cachedBounceDust;
+            }
+            DustParticleOptions created = new DustParticleOptions(baseRgb, 0.9f);
+            cachedBounceRgb = baseRgb;
+            cachedBounceDust = created;
+            return created;
+        }
+
+        static DustColorTransitionOptions trailDust(int argbColor) {
+            int baseRgb = toRgb24(argbColor);
+            if (baseRgb == cachedTrailRgb) {
+                return cachedTrailDust;
+            }
+            DustColorTransitionOptions created =
+                    new DustColorTransitionOptions(computeSpecularHighlightRgb(argbColor), baseRgb, 0.65f);
+            cachedTrailRgb = baseRgb;
+            cachedTrailDust = created;
+            return created;
+        }
+
+        static DustParticleOptions sparkleDust(int argbColor) {
+            int highlightRgb = computeSpecularHighlightRgb(argbColor);
+            if (highlightRgb == cachedSparkleRgb) {
+                return cachedSparkleDust;
+            }
+            DustParticleOptions created = new DustParticleOptions(highlightRgb, 0.65f);
+            cachedSparkleRgb = highlightRgb;
+            cachedSparkleDust = created;
+            return created;
+        }
     }
 
     private LatexParticles() {}
@@ -100,11 +194,7 @@ public final class LatexParticles {
         if (level == null) {
             return;
         }
-        int baseRgb = toRgb24(argbColor);
-        int highlightRgb = computeSpecularHighlightRgb(argbColor);
-        DustColorTransitionOptions dripDust = new DustColorTransitionOptions(highlightRgb, baseRgb, 0.72f);
-
-        emit(level, dripDust, x, y, z, 0.0, -0.05, 0.0);
+        emit(level, Presets.dripDust(argbColor), x, y, z, 0.0, -0.05, 0.0);
         emit(level, ParticleTypes.FALLING_DRIPSTONE_WATER, x, y - 0.04, z, 0.0, -0.02, 0.0);
     }
 
@@ -116,9 +206,7 @@ public final class LatexParticles {
             return;
         }
         int clamped = clampCount(count);
-        int baseRgb = toRgb24(argbColor);
-        int highlightRgb = computeSpecularHighlightRgb(argbColor);
-        DustColorTransitionOptions glossyBlob = new DustColorTransitionOptions(highlightRgb, baseRgb, 1.05f);
+        DustColorTransitionOptions glossyBlob = Presets.splatDust(argbColor);
         RandomSource random = level.getRandom();
 
         for (int i = 0; i < clamped; i++) {
@@ -151,18 +239,17 @@ public final class LatexParticles {
         }
         double safeRadius = sanitizeRadius(radius);
         int points = clampCount((int) Math.round(12 + safeRadius * 6));
-        double[][] offsets = computeRingOffsets(points, safeRadius);
+        double step = (Math.PI * 2.0) / points;
+        DustColorTransitionOptions ringDust = Presets.ringDust(argbColor);
 
-        int baseRgb = toRgb24(argbColor);
-        int sparkRgb = toRgb24(SHOCKWAVE_CYAN);
-        DustColorTransitionOptions ringDust = new DustColorTransitionOptions(sparkRgb, baseRgb, 1.2f);
-
-        for (int i = 0; i < offsets.length; i++) {
-            double ox = offsets[i][0];
-            double oz = offsets[i][1];
-            double invLen = safeRadius > 1.0e-4 ? (1.0 / safeRadius) : 0.0;
-            double vx = ox * invLen * 0.22;
-            double vz = oz * invLen * 0.22;
+        for (int i = 0; i < points; i++) {
+            double theta = step * i;
+            double cos = Math.cos(theta);
+            double sin = Math.sin(theta);
+            double ox = cos * safeRadius;
+            double oz = sin * safeRadius;
+            double vx = cos * 0.22;
+            double vz = sin * 0.22;
 
             emit(level, ringDust, x + ox * 0.35, y + 0.12, z + oz * 0.35, vx, 0.04, vz);
             if ((i % 3) == 0) {
@@ -179,10 +266,13 @@ public final class LatexParticles {
         if (level == null) {
             return;
         }
-        double[][] offsets = computeRingOffsets(12, 0.55);
-        DustParticleOptions dust = new DustParticleOptions(toRgb24(argbColor), 0.9f);
-        for (double[] offset : offsets) {
-            emit(level, dust, x + offset[0], y + 0.08, z + offset[1], offset[0] * 0.18, 0.14, offset[1] * 0.18);
+        DustParticleOptions dust = Presets.bounceDust(argbColor);
+        double step = (Math.PI * 2.0) / 12.0;
+        for (int i = 0; i < 12; i++) {
+            double theta = step * i;
+            double ox = Math.cos(theta) * 0.55;
+            double oz = Math.sin(theta) * 0.55;
+            emit(level, dust, x + ox, y + 0.08, z + oz, ox * 0.18, 0.14, oz * 0.18);
         }
         emit(level, ParticleTypes.CLOUD, x, y + 0.05, z, 0.0, 0.04, 0.0);
     }
@@ -203,10 +293,7 @@ public final class LatexParticles {
         if (level == null) {
             return;
         }
-        int baseRgb = toRgb24(argbColor);
-        int highlightRgb = computeSpecularHighlightRgb(argbColor);
-        DustColorTransitionOptions trail = new DustColorTransitionOptions(highlightRgb, baseRgb, 0.65f);
-        emit(level, trail, x, y, z, -vx * 0.08, -vy * 0.08 - 0.01, -vz * 0.08);
+        emit(level, Presets.trailDust(argbColor), x, y, z, -vx * 0.08, -vy * 0.08 - 0.01, -vz * 0.08);
     }
 
     /**
@@ -216,8 +303,7 @@ public final class LatexParticles {
         if (level == null || pos == null) {
             return;
         }
-        DustParticleOptions tint = new DustParticleOptions(computeSpecularHighlightRgb(argbColor), 0.65f);
-        emit(level, tint, pos.x, pos.y, pos.z, 0.0, 0.04, 0.0);
+        emit(level, Presets.sparkleDust(argbColor), pos.x, pos.y, pos.z, 0.0, 0.04, 0.0);
         emit(level, ParticleTypes.WAX_ON, pos.x, pos.y, pos.z, 0.0, 0.03, 0.0);
     }
 

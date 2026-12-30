@@ -3,6 +3,7 @@ package com.oalgocraft.core.events;
 import com.oalgocraft.core.OalgoCraft;
 import com.oalgocraft.core.rules.RulesManager;
 import com.oalgocraft.core.rules.StructureGate;
+import com.oalgocraft.core.rules.StructureRules;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
@@ -51,11 +52,54 @@ public final class StructureGateEvents {
     private static final double SAFE_REUSE_SQ = 96.0 * 96.0;
     static final long STRUCTURE_NOTICE_COOLDOWN_NS = TimeUnit.MILLISECONDS.toNanos(2_000L);
 
-    private record SafeSpot(ResourceKey<Level> dimension, Vec3 pos) {
+    private static final class PlayerGateState {
+        boolean hasLast;
+        ResourceKey<Level> lastDimension;
+        int lastX, lastY, lastZ;
+        int lastAge;
+        StructureRules lastRules;
+
+        boolean hasSafe;
+        ResourceKey<Level> safeDimension;
+        double safeX, safeY, safeZ;
+
+        boolean matchesStationary(ResourceKey<Level> dim, int x, int y, int z, int age, StructureRules rules) {
+            return hasLast && lastDimension == dim && lastX == x && lastY == y && lastZ == z
+                    && lastAge == age && lastRules == rules;
+        }
+
+        void recordSafe(ResourceKey<Level> dim, int bx, int by, int bz, int age, StructureRules rules, Vec3 pos) {
+            hasLast = true;
+            lastDimension = dim;
+            lastX = bx;
+            lastY = by;
+            lastZ = bz;
+            lastAge = age;
+            lastRules = rules;
+            if (!hasSafe || safeDimension != dim
+                    || distSq(safeX, safeY, safeZ, pos.x, pos.y, pos.z) >= 1.0) {
+                hasSafe = true;
+                safeDimension = dim;
+                safeX = pos.x;
+                safeY = pos.y;
+                safeZ = pos.z;
+            }
+        }
+
+        void invalidateLast() {
+            hasLast = false;
+        }
     }
 
-    /** Where each player last stood outside every structure locked to them (same dimension only). */
-    private static final Map<UUID, SafeSpot> SAFE = new ConcurrentHashMap<>();
+    private static double distSq(double x1, double y1, double z1, double x2, double y2, double z2) {
+        double dx = x1 - x2;
+        double dy = y1 - y2;
+        double dz = z1 - z2;
+        return dx * dx + dy * dy + dz * dz;
+    }
+
+    /** Per-player stationary check cache and last safe spot outside locked structures (same dimension only). */
+    private static final Map<UUID, PlayerGateState> PLAYERS = new ConcurrentHashMap<>();
     private static final ConcurrentHashMap<UUID, Long> LAST_NOTICE_NS = new ConcurrentHashMap<>();
 
     private StructureGateEvents() {
@@ -65,34 +109,38 @@ public final class StructureGateEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         if ((player.tickCount + player.getId()) % CHECK_INTERVAL != 0) return;
-        if (!StructureGate.rules().blockEntry()) return;
+        StructureRules rules = StructureGate.rules();
+        if (!rules.blockEntry()) return;
         int age = StructureGate.gateAge(player);
         if (!StructureGate.anyLockedFor(age)) return;
         ServerLevel level = player.level();
-        StructureGate.Locked locked = StructureGate.lockedAt(level, player.blockPosition(), age);
-        if (locked == null) {
-            UUID uuid = player.getUUID();
-            ResourceKey<Level> dimension = level.dimension();
-            Vec3 pos = player.position();
-            SafeSpot prev = SAFE.get(uuid);
-            if (prev == null || prev.dimension() != dimension || !prev.pos().equals(pos)) {
-                SAFE.put(uuid, new SafeSpot(dimension, pos));
-            }
+        ResourceKey<Level> dimension = level.dimension();
+        BlockPos blockPos = player.blockPosition();
+        int bx = blockPos.getX(), by = blockPos.getY(), bz = blockPos.getZ();
+        UUID uuid = player.getUUID();
+        PlayerGateState state = PLAYERS.computeIfAbsent(uuid, ignored -> new PlayerGateState());
+        if (state.matchesStationary(dimension, bx, by, bz, age, rules)) {
             return;
         }
-        pushOut(player, level, locked, age);
+        StructureGate.Locked locked = StructureGate.lockedAt(level, blockPos, age);
+        if (locked == null) {
+            state.recordSafe(dimension, bx, by, bz, age, rules, player.position());
+            return;
+        }
+        state.invalidateLast();
+        pushOut(player, level, locked, age, state);
     }
 
     @SubscribeEvent
     public static void onLogout(PlayerEvent.PlayerLoggedOutEvent event) {
         UUID uuid = event.getEntity().getUUID();
-        SAFE.remove(uuid);
+        PLAYERS.remove(uuid);
         clearNoticeState(uuid);
     }
 
     @SubscribeEvent
     public static void onServerStopped(ServerStoppedEvent event) {
-        SAFE.clear();
+        PLAYERS.clear();
         clearAllNoticeState();
         StructureGate.clearCache();
     }
@@ -168,12 +216,13 @@ public final class StructureGateEvents {
 
     // ------------------------------------------------------------------ entry
 
-    private static void pushOut(ServerPlayer player, ServerLevel level, StructureGate.Locked locked, int age) {
+    private static void pushOut(
+            ServerPlayer player, ServerLevel level, StructureGate.Locked locked, int age, PlayerGateState state) {
         Vec3 target = null;
-        SafeSpot safe = SAFE.get(player.getUUID());
-        if (safe != null && safe.dimension() == level.dimension() && safe.pos().distanceToSqr(player.position()) < SAFE_REUSE_SQ
-                && StructureGate.lockedAt(level, BlockPos.containing(safe.pos()), age) == null) {
-            target = safe.pos();
+        if (state != null && state.hasSafe && state.safeDimension == level.dimension()
+                && distSq(state.safeX, state.safeY, state.safeZ, player.getX(), player.getY(), player.getZ()) < SAFE_REUSE_SQ
+                && StructureGate.lockedAt(level, BlockPos.containing(state.safeX, state.safeY, state.safeZ), age) == null) {
+            target = new Vec3(state.safeX, state.safeY, state.safeZ);
         }
         if (target == null) target = outside(level, locked.start().getBoundingBox(), player.position());
         Entity mover = player.getRootVehicle();
@@ -192,21 +241,25 @@ public final class StructureGateEvents {
 
     /** Nearest point two blocks outside the structure's box, horizontally, standing on the surface. */
     private static Vec3 outside(ServerLevel level, BoundingBox box, Vec3 from) {
-        double[][] candidates = {
-                {box.minX() - 2.5, clamp(from.z, box.minZ(), box.maxZ())},
-                {box.maxX() + 3.5, clamp(from.z, box.minZ(), box.maxZ())},
-                {clamp(from.x, box.minX(), box.maxX()), box.minZ() - 2.5},
-                {clamp(from.x, box.minX(), box.maxX()), box.maxZ() + 3.5}};
-        double[] best = candidates[0];
-        double bestD = Double.MAX_VALUE;
-        for (double[] c : candidates) {
-            double d = (c[0] - from.x) * (c[0] - from.x) + (c[1] - from.z) * (c[1] - from.z);
-            if (d < bestD) {
-                bestD = d;
-                best = c;
-            }
-        }
-        int bx = (int) Math.floor(best[0]), bz = (int) Math.floor(best[1]);
+        double cz = clamp(from.z, box.minZ(), box.maxZ());
+        double cx = clamp(from.x, box.minX(), box.maxX());
+        double bestX = box.minX() - 2.5;
+        double bestZ = cz;
+        double bestD = (bestX - from.x) * (bestX - from.x) + (bestZ - from.z) * (bestZ - from.z);
+
+        double c1x = box.maxX() + 3.5;
+        double d1 = (c1x - from.x) * (c1x - from.x) + (cz - from.z) * (cz - from.z);
+        if (d1 < bestD) { bestD = d1; bestX = c1x; bestZ = cz; }
+
+        double c2z = box.minZ() - 2.5;
+        double d2 = (cx - from.x) * (cx - from.x) + (c2z - from.z) * (c2z - from.z);
+        if (d2 < bestD) { bestD = d2; bestX = cx; bestZ = c2z; }
+
+        double c3z = box.maxZ() + 3.5;
+        double d3 = (cx - from.x) * (cx - from.x) + (c3z - from.z) * (c3z - from.z);
+        if (d3 < bestD) { bestX = cx; bestZ = c3z; }
+
+        int bx = (int) Math.floor(bestX), bz = (int) Math.floor(bestZ);
         level.getChunk(bx >> 4, bz >> 4);
         int y;
         if (level.dimensionType().hasCeiling()) {
@@ -227,7 +280,7 @@ public final class StructureGateEvents {
             y = level.getHeight(Heightmap.Types.MOTION_BLOCKING_NO_LEAVES, bx, bz);
             if (y <= level.getMinY() + 1) y = (int) Math.floor(from.y); // void below (End islands): keep the height
         }
-        return new Vec3(best[0], y, best[1]);
+        return new Vec3(bestX, y, bestZ);
     }
 
     private static boolean isStandable(ServerLevel level, BlockPos.MutableBlockPos pos) {
@@ -261,15 +314,21 @@ public final class StructureGateEvents {
         if (playerId == null) {
             return false;
         }
-        boolean[] allowed = new boolean[1];
-        LAST_NOTICE_NS.compute(playerId, (id, previous) -> {
-            if (previous == null || nowNanos - previous >= STRUCTURE_NOTICE_COOLDOWN_NS) {
-                allowed[0] = true;
-                return nowNanos;
+        while (true) {
+            Long previous = LAST_NOTICE_NS.get(playerId);
+            if (previous == null) {
+                if (LAST_NOTICE_NS.putIfAbsent(playerId, nowNanos) == null) {
+                    return true;
+                }
+                continue;
             }
-            return previous;
-        });
-        return allowed[0];
+            if (nowNanos - previous < STRUCTURE_NOTICE_COOLDOWN_NS) {
+                return false;
+            }
+            if (LAST_NOTICE_NS.replace(playerId, previous, nowNanos)) {
+                return true;
+            }
+        }
     }
 
     static void clearNoticeState(UUID playerId) {

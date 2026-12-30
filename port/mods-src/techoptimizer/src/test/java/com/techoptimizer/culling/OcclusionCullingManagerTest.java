@@ -213,4 +213,58 @@ class OcclusionCullingManagerTest {
                 "Negative tick delta must invalidate cached occlusion instead of serving stale occluded state");
         assertTrue(lookups.get() > afterFirst);
     }
+
+    @Test
+    void boxVisibilityCacheEliminatesRepeatedMultiRayLookupsAndInvalidatesOnBoundaryBlock() {
+        OcclusionCullingManager manager = new OcclusionCullingManager(4.0, 20);
+        AtomicInteger lookups = new AtomicInteger();
+        boolean[] wallPresent = { true };
+        OcclusionCullingManager.OccluderLookup wall = (x, y, z) -> {
+            lookups.incrementAndGet();
+            return wallPresent[0] && x == 10 && y >= 60 && y <= 70 && z >= -5 && z <= 5;
+        };
+
+        manager.onClientTick(1L);
+        assertFalse(manager.isBoxVisibleCached(wall, 14, 64, -1, 17, 67, 2, 0.5, 65.5, 0.5));
+        int afterFirst = lookups.get();
+        assertTrue(afterFirst > 0);
+
+        manager.onClientTick(2L);
+        assertFalse(manager.isBoxVisibleCached(wall, 14, 64, -1, 17, 67, 2, 0.5, 65.5, 0.5));
+        assertTrue(lookups.get() == afterFirst, "Cached box visibility hit must perform zero occluder lookups");
+
+        // Break wall at chunk-boundary coordinate x=15 (actually wall x=10) and call invalidateBlock.
+        wallPresent[0] = false;
+        manager.invalidateBlock(new BlockPos(15, 65, 0));
+        assertTrue(manager.isBoxVisibleCached(wall, 14, 64, -1, 17, 67, 2, 0.5, 65.5, 0.5),
+            "invalidateBlock must flush box visibility cache and bump sightline epoch");
+    }
+
+    @Test
+    void tinyModelOverhangDoesNotTriggerLargeBoundingBox() {
+        BlockPos pos = new BlockPos(10, 64, 10);
+        AABB tinyOverhang = new AABB(10.0, 64.0, 10.0, 11.002, 65.0, 11.0);
+        assertFalse(OcclusionCullingManager.isLargeBoundingBox(tinyOverhang, pos));
+
+        AABB realMultiblock = new AABB(10.0, 64.0, 10.0, 12.0, 66.0, 12.0);
+        assertTrue(OcclusionCullingManager.isLargeBoundingBox(realMultiblock, pos));
+    }
+
+    @Test
+    void invalidateBlockInvalidatesNeighborAcrossChunkBoundary() {
+        OcclusionCullingManager manager = new OcclusionCullingManager(4.0, 100);
+        AtomicInteger lookups = new AtomicInteger();
+        OcclusionCullingManager.OccluderLookup wall = (x, y, z) -> {
+            lookups.incrementAndGet();
+            return x == 10;
+        };
+        manager.onClientTick(1L);
+        // Machine sits at x=16 (chunk 1, local x=0), neighbor block changes at x=15 (chunk 0, local x=15).
+        assertFalse(manager.isBlockVisible(wall, 16, 64, 0, 0.5, 65.5, 0.5));
+        int afterFirst = lookups.get();
+
+        manager.invalidateBlock(new BlockPos(15, 64, 0));
+        assertFalse(manager.isBlockVisible(wall, 16, 64, 0, 0.5, 65.5, 0.5));
+        assertTrue(lookups.get() > afterFirst, "Boundary invalidation at x=15 must invalidate cached entry at x=16");
+    }
 }

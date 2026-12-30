@@ -18,7 +18,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
  * directly never allocate particle instances, tick particle groups, or draw against the
  * compacted 1x1 Potato particle atlas.
  */
-@Mixin(ParticleEngine.class)
+@Mixin(value = ParticleEngine.class, priority = 800)
 public abstract class PotatoParticleEngineMixin {
     @Unique
     private static final boolean OALGOCRAFT$DISABLE_PARTICLES =

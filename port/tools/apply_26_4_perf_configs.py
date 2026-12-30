@@ -21,6 +21,7 @@ Adjustments applied (only when each target file exists):
   2. entityculling.json:
      - Ensure "mts:builder_existing", "mts:builder_rendering", and "mts:builder_seat"
        are present in `entityWhitelist` (prevents Immersive Vehicles render-culling).
+     - Ensure `tickCulling` is `true` (matching config/entityculling.json and Potato Mode).
   3. servercore/config.yml (comments and formatting preserved):
      - Set top-level `breeding-cap` -> `enabled: false` (preserve vanilla/modded mob breeding).
      - Set top-level `activation-range` -> `enabled: false` (preserve full mob AI tick rate).
@@ -279,9 +280,9 @@ def _process_entityculling(path: Path, apply: bool) -> list[str]:
         wl.extend(missing)
         findings.append(f"entityculling.json: add {missing} to entityWhitelist")
         changed = True
-    if data.get("tickCulling") is not False:
-        findings.append(f"entityculling.json: tickCulling {data.get('tickCulling', '<absent>')!r} -> False")
-        data["tickCulling"] = False
+    if data.get("tickCulling") is not True:
+        findings.append(f"entityculling.json: tickCulling {data.get('tickCulling', '<absent>')!r} -> True")
+        data["tickCulling"] = True
         changed = True
     if apply and changed:
         _atomic_write(path, _dump_json(data, eol))

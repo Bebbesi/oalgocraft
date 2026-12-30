@@ -16,6 +16,7 @@ import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.event.entity.living.MobSpawnEvent;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 
 import java.util.Arrays;
 
@@ -37,10 +38,25 @@ public final class SpawnGateEvents {
 
     private record TypeAgeTable(AgeRules rules, byte[] ages) {}
 
-    /** Age a natural spawn needs, by entity type registry id (1 = never gated, 0 = not computed). Reset with the rules. */
-    private static volatile TypeAgeTable ageTable = new TypeAgeTable(null, new byte[0]);
+    private static final TypeAgeTable EMPTY_TABLE = new TypeAgeTable(null, new byte[0]);
+
+    /** Age a natural spawn needs, by entity type registry id (1 = never gated, 0 = not computed). Reset with the rules or on server stop. */
+    private static volatile TypeAgeTable ageTable = EMPTY_TABLE;
 
     private SpawnGateEvents() {
+    }
+
+    @SubscribeEvent
+    public static void onServerStopped(ServerStoppedEvent event) {
+        clearCache();
+    }
+
+    static synchronized void clearCache() {
+        ageTable = EMPTY_TABLE;
+    }
+
+    static int cachedTableLength() {
+        return ageTable.ages().length;
     }
 
     @SubscribeEvent(priority = EventPriority.LOWEST)
@@ -90,7 +106,7 @@ public final class SpawnGateEvents {
         byte cached = table[id];
         if (cached != UNKNOWN) return cached;
         int age = isHostile(mob) ? typeAge(type, rules) : 1;   // hostility is a property of the class: stable per type
-        table[id] = (byte) age;
+        table[id] = (byte) Math.min(Byte.MAX_VALUE, age);
         return age;
     }
 

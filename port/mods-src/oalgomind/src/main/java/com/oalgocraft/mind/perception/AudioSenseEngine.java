@@ -51,6 +51,7 @@ public final class AudioSenseEngine implements SoundEventListener {
     private static final int DEDUP_PRUNE_THRESHOLD = 512;
     private static final int MAX_LIMIT = DEFAULT_CAPACITY;
     private static final int TOP_SOUNDS_LIMIT = 15;
+    private static final int MAX_TRACKED_SOUNDS = 512;
 
     public static final String CAT_DANGER = "DANGER";
     public static final String CAT_GUNSHOT = "GUNSHOT";
@@ -161,6 +162,10 @@ public final class AudioSenseEngine implements SoundEventListener {
      * Installs or returns the singleton {@link AudioSenseEngine} registered in {@link MindContext}.
      */
     public static AudioSenseEngine install() {
+        return install(DEFAULT_CAPACITY);
+    }
+
+    public static AudioSenseEngine install(int capacity) {
         MindContext ctx = MindContext.get();
         Optional<AudioSenseEngine> existing = ctx.findService(AudioSenseEngine.class);
         if (existing.isPresent()) {
@@ -168,7 +173,7 @@ public final class AudioSenseEngine implements SoundEventListener {
             engine.start();
             return engine;
         }
-        AudioSenseEngine engine = new AudioSenseEngine();
+        AudioSenseEngine engine = new AudioSenseEngine(capacity > 0 ? capacity : DEFAULT_CAPACITY, DEFAULT_DEDUP_WINDOW_MS);
         ctx.registerService(AudioSenseEngine.class, engine);
         engine.registerRpcs(ctx);
         engine.start();
@@ -234,12 +239,17 @@ public final class AudioSenseEngine implements SoundEventListener {
                 if (mc.isSameThread()) {
                     detachListener(mc);
                 } else {
-                    mc.execute(() -> detachListener(mc));
+                    try {
+                        mc.execute(() -> detachListener(mc));
+                    } catch (Throwable ignored) {
+                        listenerAttached.set(false);
+                    }
                 }
             } else {
                 listenerAttached.set(false);
             }
         }
+        clear();
     }
 
     public boolean isListenerAttached() {
@@ -297,20 +307,17 @@ public final class AudioSenseEngine implements SoundEventListener {
      * entries from winning the 50ms dedup window over the resolved listener callback.
      */
     private void onPlaySoundEvent(PlaySoundEvent event) {
-        if (event == null) {
+        if (event == null || listenerAttached.get()) {
             return;
         }
         Minecraft mc = getMinecraftSafe();
-        if (mc != null && !listenerAttached.get()) {
+        if (mc != null) {
             tryAttachListener(mc);
             if (listenerAttached.get()) {
                 // SoundEngine.playWithoutEvent() fires SoundEventListener right after this event
                 // with resolved WeighedSoundEvents subtitle data.
                 return;
             }
-        }
-        if (listenerAttached.get()) {
-            return;
         }
         try {
             SoundInstance sound = event.getSound();
@@ -468,21 +475,40 @@ public final class AudioSenseEngine implements SoundEventListener {
             totalCaptured.incrementAndGet();
             categoryCounts.merge(category, 1L, Long::sum);
             sourceCounts.merge(safeSource, 1L, Long::sum);
-            soundCounts.merge(safeId, 1L, Long::sum);
+            if (soundCounts.containsKey(safeId) || soundCounts.size() < MAX_TRACKED_SOUNDS) {
+                soundCounts.merge(safeId, 1L, Long::sum);
+            } else {
+                soundCounts.merge("_other", 1L, Long::sum);
+            }
         }
 
         // Publish outside the ring lock so downstream subscribers can never deadlock.
+        MindContext ctx = MindContext.get();
+        if (!ctx.hasEventSink()) {
+            if (CAT_DANGER.equals(category) || CAT_GUNSHOT.equals(category)) {
+                totalAlerts.incrementAndGet();
+            }
+            return event;
+        }
         boolean isAlert = CAT_DANGER.equals(category) || CAT_GUNSHOT.equals(category);
         String severity = isAlert ? "WARN" : "INFO";
         JsonObject payload = event.toJson();
-        MindContext.get().publish("audio", severity, payload);
+        if (ctx.events() instanceof com.oalgocraft.mind.bridge.EventBusStream bus) {
+            bus.publishOwned("audio", severity, payload);
+        } else {
+            ctx.publish("audio", severity, payload);
+        }
         if (isAlert) {
             totalAlerts.incrementAndGet();
             JsonObject alert = payload.deepCopy();
             alert.addProperty("alertType", "audio_" + category.toLowerCase(Locale.ROOT));
             alert.addProperty("priority", CAT_DANGER.equals(category) ? "HIGH" : "MEDIUM");
             alert.addProperty("message", formatAlertMessage(event));
-            MindContext.get().publish("alert", "WARN", alert);
+            if (ctx.events() instanceof com.oalgocraft.mind.bridge.EventBusStream bus) {
+                bus.publishOwned("alert", "WARN", alert);
+            } else {
+                ctx.publish("alert", "WARN", alert);
+            }
         }
 
         return event;

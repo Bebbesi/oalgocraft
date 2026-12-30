@@ -88,6 +88,53 @@ public final class FbxRetargeter {
     private static final Map<RigDescriptor, Map<RigDescriptor, RetargetPlan>> PLAN_CACHE =
             Collections.synchronizedMap(new WeakHashMap<>());
 
+    /** Generation bumped on clearPlanCache() so lock-free per-thread fast caches invalidate cleanly. */
+    private static final java.util.concurrent.atomic.AtomicInteger PLAN_CACHE_GEN =
+            new java.util.concurrent.atomic.AtomicInteger(1);
+
+    private static final int FAST_CACHE_SIZE = 8;
+    private static final int FAST_CACHE_MASK = FAST_CACHE_SIZE - 1;
+
+    private static final class FastPlanCache {
+        int generation;
+        final RigDescriptor[] targets = new RigDescriptor[FAST_CACHE_SIZE];
+        final RigDescriptor[] sources = new RigDescriptor[FAST_CACHE_SIZE];
+        final RetargetPlan[] plans = new RetargetPlan[FAST_CACHE_SIZE];
+        int cursor;
+
+        @Nullable RetargetPlan get(RigDescriptor source, RigDescriptor target, int gen) {
+            if (generation != gen) {
+                Arrays.fill(targets, null);
+                Arrays.fill(sources, null);
+                Arrays.fill(plans, null);
+                generation = gen;
+                cursor = 0;
+                return null;
+            }
+            for (int i = 0; i < FAST_CACHE_SIZE; i++) {
+                if (targets[i] == target && sources[i] == source) {
+                    return plans[i];
+                }
+            }
+            return null;
+        }
+
+        void put(RigDescriptor source, RigDescriptor target, RetargetPlan plan, int gen) {
+            if (generation != gen) {
+                Arrays.fill(targets, null);
+                Arrays.fill(sources, null);
+                Arrays.fill(plans, null);
+                generation = gen;
+                cursor = 0;
+            }
+            int slot = cursor & FAST_CACHE_MASK;
+            cursor++;
+            targets[slot] = target;
+            sources[slot] = source;
+            plans[slot] = plan;
+        }
+    }
+
     /**
      * Precomputed immutable per-bone retargeting schedule for a fixed
      * {@code (sourceWearable, targetAvatar)} rest-rig pair.
@@ -122,16 +169,20 @@ public final class FbxRetargeter {
 
     /** Clears the weak retarget plan cache (called on resource reload / client logout). */
     public static void clearPlanCache() {
+        PLAN_CACHE_GEN.incrementAndGet();
         PLAN_CACHE.clear();
     }
 
     private static final class RetargetWorkspace {
+        final FastPlanCache fastCache = new FastPlanCache();
         BoneRole[] srcBoneRole = new BoneRole[0];
         int[] srcToTarget = new int[0];
         boolean[] directAnchor = new boolean[0];
         int[] anchorSrcBone = new int[0];
         int[] anchorTgtBone = new int[0];
         BoneRole[] effectiveRole = new BoneRole[0];
+        @Nullable String[] normalizedTargetNames = new String[0];
+        @Nullable RigDescriptor normalizedTargetRig;
         final float[] roleScales = new float[BoneRole.COUNT];
         final Quaternionf[] roleAligns = new Quaternionf[BoneRole.COUNT];
         final Quaternionf[] alignPool = new Quaternionf[BoneRole.COUNT];
@@ -433,8 +484,8 @@ public final class FbxRetargeter {
             return false;
         }
 
-        RetargetPlan plan = getOrBuildPlan(sourceWearable, targetAvatar);
         RetargetWorkspace ws = WORKSPACE.get();
+        RetargetPlan plan = getOrBuildPlan(sourceWearable, targetAvatar, ws);
         Matrix4f targetMat = ws.targetMat;
         Matrix4f retargetMat = ws.retargetMat;
 
@@ -475,31 +526,49 @@ public final class FbxRetargeter {
         return true;
     }
 
-    private static RetargetPlan getOrBuildPlan(RigDescriptor sourceWearable, RigDescriptor targetAvatar) {
+    private static RetargetPlan getOrBuildPlan(
+            RigDescriptor sourceWearable,
+            RigDescriptor targetAvatar,
+            RetargetWorkspace ws
+    ) {
+        int gen = PLAN_CACHE_GEN.get();
+        RetargetPlan fast = ws.fastCache.get(sourceWearable, targetAvatar, gen);
+        if (fast != null) {
+            return fast;
+        }
+
         synchronized (PLAN_CACHE) {
             Map<RigDescriptor, RetargetPlan> inner = PLAN_CACHE.get(targetAvatar);
             if (inner != null) {
                 RetargetPlan existing = inner.get(sourceWearable);
                 if (existing != null) {
+                    ws.fastCache.put(sourceWearable, targetAvatar, existing, gen);
                     return existing;
                 }
             }
         }
 
-        RetargetPlan built = buildPlan(sourceWearable, targetAvatar);
+        RetargetPlan built = buildPlan(sourceWearable, targetAvatar, ws);
 
+        RetargetPlan winner;
         synchronized (PLAN_CACHE) {
             Map<RigDescriptor, RetargetPlan> inner = PLAN_CACHE.computeIfAbsent(targetAvatar, k -> new WeakHashMap<>());
             RetargetPlan raced = inner.putIfAbsent(sourceWearable, built);
-            return raced != null ? raced : built;
+            winner = raced != null ? raced : built;
         }
+        ws.fastCache.put(sourceWearable, targetAvatar, winner, PLAN_CACHE_GEN.get());
+        return winner;
     }
 
-    private static RetargetPlan buildPlan(RigDescriptor sourceWearable, RigDescriptor targetAvatar) {
+    private static RetargetPlan buildPlan(
+            RigDescriptor sourceWearable,
+            RigDescriptor targetAvatar,
+            RetargetWorkspace ws
+    ) {
         int srcCount = sourceWearable.boneCount();
         int tgtCount = targetAvatar.boneCount();
-        RetargetWorkspace ws = WORKSPACE.get();
         ws.ensureBoneCapacity(srcCount);
+        ws.normalizedTargetRig = null;
 
         BoneRole[] srcBoneRole = ws.srcBoneRole;
         fillBoneToRole(sourceWearable, srcBoneRole);
@@ -551,7 +620,7 @@ public final class FbxRetargeter {
                 continue;
             }
             BoneRole nearestRole = findNearestAncestorRole(sourceWearable, srcBoneRole, wb);
-            int namedOrFingerMatch = findMatchingSubBone(sourceWearable, targetAvatar, wb, nearestRole, globalScale);
+            int namedOrFingerMatch = findMatchingSubBone(sourceWearable, targetAvatar, wb, nearestRole, globalScale, ws);
             if (namedOrFingerMatch >= 0) {
                 srcToTarget[wb] = namedOrFingerMatch;
                 directAnchor[wb] = true;
@@ -1018,15 +1087,28 @@ public final class FbxRetargeter {
             RigDescriptor target,
             int srcBone,
             @Nullable BoneRole nearestRole,
-            float globalScale
+            float globalScale,
+            RetargetWorkspace ws
     ) {
-        // 1. Exact bone name match (when both rigs expose names)
+        // 1. Exact bone name match (when both rigs expose names; target names normalized once per buildPlan)
         String srcName = source.name(srcBone);
         if (srcName != null && !srcName.isEmpty() && target.boneNames() != null) {
+            if (ws.normalizedTargetRig != target) {
+                int tgtCount = target.boneCount();
+                if (ws.normalizedTargetNames.length < tgtCount) {
+                    ws.normalizedTargetNames = new String[tgtCount];
+                }
+                for (int tb = 0; tb < tgtCount; tb++) {
+                    String tn = target.name(tb);
+                    ws.normalizedTargetNames[tb] = (tn != null && !tn.isEmpty()) ? normalizeBoneName(tn) : null;
+                }
+                ws.normalizedTargetRig = target;
+            }
             String norm = normalizeBoneName(srcName);
-            for (int tb = 0; tb < target.boneCount(); tb++) {
-                String tgtName = target.name(tb);
-                if (tgtName != null && normalizeBoneName(tgtName).equals(norm)) {
+            int tgtCount = target.boneCount();
+            for (int tb = 0; tb < tgtCount; tb++) {
+                String tgtNorm = ws.normalizedTargetNames[tb];
+                if (tgtNorm != null && tgtNorm.equals(norm)) {
                     return tb;
                 }
             }

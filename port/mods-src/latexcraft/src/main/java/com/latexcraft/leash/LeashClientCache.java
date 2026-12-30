@@ -99,6 +99,27 @@ public final class LeashClientCache {
         return ACTIVE_EDGES.containsKey(entityId);
     }
 
+    /** Returns {@code true} iff {@code entityId} is either a leashed target or an active holder. */
+    public static boolean isParticipant(int entityId) {
+        if (ACTIVE_EDGES.isEmpty()) {
+            return false;
+        }
+        if (ACTIVE_EDGES.containsKey(entityId)) {
+            return true;
+        }
+        for (LeashEdge edge : ACTIVE_EDGES.values()) {
+            if (edge.holderEntityId() == entityId) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Fast O(1) check returning {@code true} when zero active leashes exist on the client. */
+    public static boolean isEmpty() {
+        return ACTIVE_EDGES.isEmpty();
+    }
+
     /**
      * Returns an unmodifiable, weakly-consistent view of all active leash edges with zero per-frame allocation.
      */

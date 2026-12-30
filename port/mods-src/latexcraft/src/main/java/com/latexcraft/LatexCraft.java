@@ -12,6 +12,7 @@ import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.entity.boss.ModBossLeviathanV2;
 import com.latexcraft.v2.entity.cultist.ModMobCultistV2;
 import com.latexcraft.v2.entity.goo.ModMobGooV2;
+import com.latexcraft.v2.fluid.V2LiquidBlock;
 import com.latexcraft.v2.tree.ModLatexTreeV2;
 import com.mojang.logging.LogUtils;
 import net.neoforged.bus.api.IEventBus;
@@ -35,6 +36,7 @@ public final class LatexCraft {
 
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.LOCAL, ModConfig.COMMON_SPEC);
         modContainer.registerConfig(net.neoforged.fml.config.ModConfig.Type.CLIENT, ModConfig.CLIENT_SPEC);
+        modEventBus.addListener(ModConfig::onConfigEvent);
 
         // Common mod-bus capabilities, network payloads, and optional Curios registration
         modEventBus.addListener(FluidRegistry::registerCapabilities);
@@ -47,9 +49,10 @@ public final class LatexCraft {
         modEventBus.addListener(ModMobCultistV2::registerAttributes);
         modEventBus.addListener(ModBossLeviathanV2::registerAttributes);
 
-        // Wave-5 / v2.0 NeoForge game-bus event hooks (effects, canopy aura, /latexdim command)
+        // Wave-5 / v2.0 NeoForge game-bus event hooks (effects, canopy aura, fluid debounce cleanup, /latexdim command)
         ModEffectsV2.registerEvents(NeoForge.EVENT_BUS);
         ModLatexTreeV2.registerEvents(NeoForge.EVENT_BUS);
+        V2LiquidBlock.registerEvents(NeoForge.EVENT_BUS);
         ModDimensionV2.registerGameEvents(NeoForge.EVENT_BUS);
 
         // Client-only rendering, HUD, fluid visuals, FBX wearables, shader polish, and keybinds (guarded by Dist.CLIENT)

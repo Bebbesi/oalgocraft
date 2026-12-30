@@ -93,12 +93,12 @@ public final class VrcIconHelper {
     }
 
     public static Identifier currentTalkSprite() {
-        return TALK_FRAMES[NameTagTweakConfig.uiTheme.ordinal()][currentFrame()];
+        return TALK_FRAMES[NameTagTweakConfig.snapshot().uiTheme().ordinal()][currentFrame()];
     }
 
     public static Identifier currentSelfVoiceSprite(boolean animateWhenIdle) {
         int frame = currentFrame();
-        int themeIdx = NameTagTweakConfig.uiTheme.ordinal();
+        int themeIdx = NameTagTweakConfig.snapshot().uiTheme().ordinal();
         if (!voiceChatUnavailable) {
             try {
                 ClientPlayerStateManager state = ClientManager.getPlayerStateManager();
@@ -123,12 +123,12 @@ public final class VrcIconHelper {
     }
 
     public static Identifier remapVoiceIcon(Identifier original) {
-        NameTagTweakConfig.maybeReload();
-        if (!NameTagTweakConfig.vrcVoiceIcon || original == null || !"voicechat".equals(original.getNamespace())) {
+        NameTagTweakConfig.ConfigSnapshot cfg = NameTagTweakConfig.snapshot();
+        if (!cfg.vrcVoiceIcon() || original == null || !"voicechat".equals(original.getNamespace())) {
             return original;
         }
         int frame = currentFrame();
-        int themeIdx = NameTagTweakConfig.uiTheme.ordinal();
+        int themeIdx = cfg.uiTheme().ordinal();
         return switch (original.getPath()) {
             case "icons/speaker", "icons/microphone" -> TALK_FRAMES[themeIdx][frame];
             case "icons/speaker_whisper", "icons/microphone_whisper" -> WHISPER_FRAMES[frame];

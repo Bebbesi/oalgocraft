@@ -78,6 +78,7 @@ public final class OalgoMixinPlugin implements IMixinConfigPlugin {
 
     private static boolean targetClassExists(String targetClassName) {
         try {
+            // NeoForge 26.4 FMLClassBytecodeProvider throws IllegalArgumentException when runTransformers is false.
             return MixinService.getService()
                     .getBytecodeProvider()
                     .getClassNode(targetClassName, true, CLASS_EXISTS_FLAGS) != null;

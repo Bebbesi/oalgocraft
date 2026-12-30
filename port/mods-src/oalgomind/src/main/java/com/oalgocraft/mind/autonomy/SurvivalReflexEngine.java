@@ -41,7 +41,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.ai.attributes.Attributes;
+import net.minecraft.world.entity.boss.enderdragon.EndCrystal;
 import net.minecraft.world.entity.item.PrimedTnt;
 import net.minecraft.world.entity.monster.Creeper;
 import net.minecraft.world.entity.monster.Enemy;
@@ -156,11 +158,13 @@ public final class SurvivalReflexEngine {
     private static volatile Method ageLockIsLockedMethod = null;
 
     // Lifecycle & subscriptions
+    private final Object subLock = new Object();
     private final AtomicBoolean busRegistered = new AtomicBoolean(false);
+    private volatile boolean stopped = false;
     private final Consumer<ClientTickEvent.Post> tickListener = this::onClientTick;
     private final Consumer<MovementInputUpdateEvent> inputListener = this::onMovementInputUpdate;
     private volatile AutoCloseable eventBusSubscription = null;
-    private volatile long lastAudioPollSeq = 0L;
+    private volatile long lastAudioPollTs = 0L;
 
     // Mutable configuration (volatile / synchronized via configLock for RPC thread safety)
     private final Object configLock = new Object();
@@ -193,7 +197,7 @@ public final class SurvivalReflexEngine {
     private final Map<String, Long> lastEventTick = new ConcurrentHashMap<>();
     private final Deque<JsonObject> recentActions = new ArrayDeque<>(RECENT_ACTIONS_LIMIT);
     private volatile List<String> activeReflexNames = List.of();
-    private volatile JsonObject lastThreatSnapshot = null;
+    private volatile ThreatInfo lastThreat = null;
 
     // Active reflex control flags
     private boolean movementOverrideActive = false;
@@ -280,6 +284,7 @@ public final class SurvivalReflexEngine {
      * Safe to invoke multiple times or outside Minecraft.
      */
     public void start() {
+        stopped = false;
         MindContext ctx = MindContext.get();
         ctx.registerService(SurvivalReflexEngine.class, this);
         registerRpcs(ctx);
@@ -300,6 +305,7 @@ public final class SurvivalReflexEngine {
      * Releases all active virtual inputs/use holds and detaches listeners cleanly.
      */
     public void shutdown() {
+        stopped = true;
         Minecraft mc = getMinecraftSafe();
         if (mc != null && mc.isSameThread()) {
             releaseAllControls(mc);
@@ -310,14 +316,20 @@ public final class SurvivalReflexEngine {
             shieldBlocking = false;
         }
 
-        AutoCloseable sub = eventBusSubscription;
-        eventBusSubscription = null;
+        AutoCloseable sub;
+        synchronized (subLock) {
+            sub = eventBusSubscription;
+            eventBusSubscription = null;
+        }
         if (sub != null) {
             try {
                 sub.close();
             } catch (Throwable ignored) {
             }
         }
+        lastThreat = null;
+        lastAudioDanger = null;
+        activeReflexNames = List.of();
 
         if (busRegistered.compareAndSet(true, false)) {
             try {
@@ -707,6 +719,9 @@ public final class SurvivalReflexEngine {
     // -------------------------------------------------------------------------
 
     private void onClientTick(ClientTickEvent.Post event) {
+        if (stopped || !enabled) {
+            return;
+        }
         tickCounter++;
         Minecraft mc = getMinecraftSafe();
         if (mc == null || mc.player == null || mc.level == null || mc.gameMode == null) {
@@ -716,15 +731,13 @@ public final class SurvivalReflexEngine {
             shieldBlocking = false;
             mlgTriggeredInAir = false;
             placedWaterPos = null;
+            lastThreat = null;
             activeReflexNames = List.of();
             return;
         }
         if (mc.isPaused() || !mc.player.isAlive()) {
             releaseAllControls(mc);
             activeReflexNames = List.of();
-            return;
-        }
-        if (!enabled) {
             return;
         }
 
@@ -772,7 +785,7 @@ public final class SurvivalReflexEngine {
 
             // 4. Creeper / Hostile / Projectile Reflex (works alongside drowning release check)
             ThreatInfo threat = detectBestThreat(player, level);
-            lastThreatSnapshot = threat != null ? threat.toJson() : null;
+            lastThreat = threat;
             boolean combatBusy = false;
             if (!mlgBusy && !lavaBusy && combatReflex) {
                 combatBusy = tickCombatReflex(mc, player, level, gm, threat, isSurvival, active);
@@ -1225,34 +1238,51 @@ public final class SurvivalReflexEngine {
         ThreatInfo best = null;
         double bestPriority = -1.0;
 
-        // 1. Direct world entity scan (zero RPC latency)
+        // 1. Single-pass world entity scan (distanceToSqr prefilter avoids redundant EntityRadar RPC,
+        //    passive-entity LOS raycasts, and per-tick JsonObject allocations).
+        double maxScanRange = Math.max(shieldThreatDistance + 4.0, 12.0);
+        double maxScanRangeSq = maxScanRange * maxScanRange;
+        double shieldDistSq = shieldThreatDistance * shieldThreatDistance;
         Vec3 playerPos = player.getEyePosition();
+        double px = player.getX();
+        double py = player.getY();
+        double pz = player.getZ();
+
         for (Entity entity : level.entitiesForRendering()) {
             if (entity == null || entity == player || !entity.isAlive()) {
                 continue;
             }
-            double dist = entity.distanceTo(player);
-            if (dist > Math.max(shieldThreatDistance + 4.0, 12.0)) {
+            double dx = entity.getX() - px;
+            double dy = entity.getY() - py;
+            double dz = entity.getZ() - pz;
+            double distSq = dx * dx + dy * dy + dz * dz;
+            if (distSq > maxScanRangeSq) {
                 continue;
             }
-            double dx = entity.getX() - player.getX();
-            double dz = entity.getZ() - player.getZ();
-            float worldYaw = yawToDirectionDeg(dx, dz);
 
-            if (entity instanceof PrimedTnt && dist <= 8.0) {
+            if (entity instanceof PrimedTnt && distSq <= 64.0) {
+                double dist = Math.sqrt(distSq);
                 double prio = 100.0 - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("tnt", "primed_tnt", dist, worldYaw, false, false, "world");
+                    best = new ThreatInfo("tnt", "primed_tnt", dist, yawToDirectionDeg(dx, dz), false, false, "world");
                 }
-            } else if (entity instanceof Creeper creeper && dist <= 7.0) {
+            } else if (entity instanceof Creeper creeper && distSq <= 49.0) {
                 boolean ignited = creeper.isIgnited() || creeper.getSwellDir() > 0 || creeper.getSwelling(1.0f) > 0.1f;
+                double dist = Math.sqrt(distSq);
                 double prio = (ignited ? 95.0 : 60.0) - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("creeper", "creeper", dist, worldYaw, ignited, false, "world");
+                    best = new ThreatInfo("creeper", "creeper", dist, yawToDirectionDeg(dx, dz), ignited, false, "world");
                 }
-            } else if (entity instanceof Projectile proj && dist <= 12.0) {
+            } else if (entity instanceof EndCrystal && distSq <= 64.0) {
+                double dist = Math.sqrt(distSq);
+                double prio = 92.0 - dist;
+                if (prio > bestPriority) {
+                    bestPriority = prio;
+                    best = new ThreatInfo("tnt", "end_crystal", dist, yawToDirectionDeg(dx, dz), false, false, "world");
+                }
+            } else if (entity instanceof Projectile proj && distSq <= 144.0) {
                 if (proj.getOwner() == player) {
                     continue;
                 }
@@ -1263,40 +1293,32 @@ public final class SurvivalReflexEngine {
                         vel.x, vel.y, vel.z,
                         1.2
                 )) {
+                    double dist = Math.sqrt(distSq);
                     double prio = 90.0 - dist;
                     if (prio > bestPriority) {
                         bestPriority = prio;
-                        best = new ThreatInfo("projectile", entityTypeId(entity), dist, worldYaw, false, true, "world");
+                        best = new ThreatInfo("projectile", entityTypeId(entity), dist, yawToDirectionDeg(dx, dz), false, true, "world");
                     }
                 }
-            } else if (entity instanceof AbstractSkeleton && dist <= shieldThreatDistance) {
+            } else if (entity instanceof AbstractSkeleton && distSq <= shieldDistSq) {
+                double dist = Math.sqrt(distSq);
                 double prio = 50.0 - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("skeleton", entityTypeId(entity), dist, worldYaw, false, false, "world");
+                    best = new ThreatInfo("skeleton", entityTypeId(entity), dist, yawToDirectionDeg(dx, dz), false, false, "world");
                 }
-            } else if (entity instanceof Enemy && entity instanceof LivingEntity && dist <= shieldThreatDistance) {
+            } else if (distSq <= shieldDistSq && entity instanceof LivingEntity
+                    && (entity instanceof Enemy || (entity instanceof Mob mob && mob.isAggressive()))) {
+                double dist = Math.sqrt(distSq);
                 double prio = 40.0 - dist;
                 if (prio > bestPriority) {
                     bestPriority = prio;
-                    best = new ThreatInfo("hostile", entityTypeId(entity), dist, worldYaw, false, false, "world");
+                    best = new ThreatInfo("hostile", entityTypeId(entity), dist, yawToDirectionDeg(dx, dz), false, false, "world");
                 }
             }
         }
 
-        // 2. Soft query EntityRadar RPC if no urgent local threat was found
-        if (bestPriority < 50.0) {
-            ThreatInfo radarThreat = queryEntityRadarThreat(player);
-            if (radarThreat != null && (radarThreat.incomingProjectile || radarThreat.distance <= shieldThreatDistance)) {
-                double prio = (radarThreat.incomingProjectile ? 85.0 : 45.0) - radarThreat.distance;
-                if (prio > bestPriority) {
-                    bestPriority = prio;
-                    best = radarThreat;
-                }
-            }
-        }
-
-        // 3. AudioSenseEngine DANGER signal (e.g. creeper hissing behind the player!)
+        // 2. AudioSenseEngine DANGER signal (e.g. creeper hissing behind the player!)
         AudioDangerSignal audio = lastAudioDanger;
         if (audio != null) {
             long ageMs = System.currentTimeMillis() - audio.timestampMs;
@@ -1321,38 +1343,6 @@ public final class SurvivalReflexEngine {
         }
 
         return best;
-    }
-
-    private ThreatInfo queryEntityRadarThreat(LocalPlayer player) {
-        Optional<RpcHandler> handlerOpt = MindContext.get().getRpc("entity.threats");
-        if (handlerOpt.isEmpty()) {
-            return null;
-        }
-        try {
-            JsonObject req = new JsonObject();
-            req.addProperty("radius", Math.max(12.0, shieldThreatDistance + 4.0));
-            JsonObject resp = handlerOpt.get().handle(req);
-            if (resp == null || !JsonUtil.getBool(resp, "ok", false) || !resp.has("threats")) {
-                return null;
-            }
-            JsonArray arr = resp.getAsJsonArray("threats");
-            for (JsonElement el : arr) {
-                if (!el.isJsonObject()) continue;
-                JsonObject t = el.getAsJsonObject();
-                double dist = JsonUtil.getDouble(t, "distance", 99.0);
-                if (dist > shieldThreatDistance + 4.0) continue;
-                String typeId = JsonUtil.getString(t, "typeId", "hostile");
-                boolean isProj = JsonUtil.getBool(t, "isProjectile", false);
-                double relBearing = JsonUtil.getDouble(t, "relativeBearingDeg", 0.0);
-                float worldYaw = wrapAngleDeg(player.getYRot() + (float) relBearing);
-                String kind = isProj ? "projectile"
-                        : (typeId.contains("creeper") ? "creeper"
-                        : (typeId.contains("skeleton") ? "skeleton" : "hostile"));
-                return new ThreatInfo(kind, typeId, dist, worldYaw, false, isProj, "entity_radar");
-            }
-        } catch (Throwable ignored) {
-        }
-        return null;
     }
 
     // -------------------------------------------------------------------------
@@ -1794,13 +1784,25 @@ public final class SurvivalReflexEngine {
     // -------------------------------------------------------------------------
 
     private void ensureAudioSubscription() {
-        if (eventBusSubscription != null) {
+        if (stopped || eventBusSubscription != null) {
             return;
         }
         Optional<EventBusStream> busOpt = MindContext.get().findService(EventBusStream.class);
-        if (busOpt.isPresent()) {
+        if (busOpt.isEmpty()) {
+            return;
+        }
+        synchronized (subLock) {
+            if (stopped || eventBusSubscription != null) {
+                return;
+            }
             try {
-                eventBusSubscription = busOpt.get().subscribe(this::onMindEvent);
+                // AudioSenseEngine emits topic "alert" for every CAT_DANGER / CAT_GUNSHOT sound.
+                AutoCloseable sub = busOpt.get().subscribe(Set.of("alert"), this::onMindEvent);
+                eventBusSubscription = sub;
+                if (stopped) {
+                    eventBusSubscription = null;
+                    sub.close();
+                }
             } catch (Throwable ignored) {
             }
         }
@@ -1841,8 +1843,8 @@ public final class SurvivalReflexEngine {
             JsonObject req = new JsonObject();
             req.addProperty("category", "DANGER");
             req.addProperty("limit", 5);
-            if (lastAudioPollSeq > 0) {
-                req.addProperty("since", lastAudioPollSeq);
+            if (lastAudioPollTs > 0) {
+                req.addProperty("since", lastAudioPollTs);
             }
             JsonObject resp = rpcOpt.get().handle(req);
             if (resp == null || !resp.has("events")) {
@@ -1854,8 +1856,8 @@ public final class SurvivalReflexEngine {
                 if (!el.isJsonObject()) continue;
                 JsonObject obj = el.getAsJsonObject();
                 long ts = JsonUtil.getLong(obj, "ts", 0L);
-                if (ts > lastAudioPollSeq) {
-                    lastAudioPollSeq = ts;
+                if (ts > lastAudioPollTs) {
+                    lastAudioPollTs = ts;
                 }
                 if (now - ts > AUDIO_DANGER_TTL_MS) continue;
                 String soundId = JsonUtil.getString(obj, "soundId", "");
@@ -1895,8 +1897,9 @@ public final class SurvivalReflexEngine {
         }
         out.add("recentActions", recent);
 
-        if (lastThreatSnapshot != null) {
-            out.add("activeThreat", lastThreatSnapshot.deepCopy());
+        ThreatInfo threatSnap = lastThreat;
+        if (threatSnap != null) {
+            out.add("activeThreat", threatSnap.toJson());
         }
 
         Minecraft mc = getMinecraftSafe();

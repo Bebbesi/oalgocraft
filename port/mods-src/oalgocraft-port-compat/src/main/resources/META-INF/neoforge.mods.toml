@@ -7,7 +7,7 @@ modId = "oalgocraft_port_compat"
 version = "1.0.0-mc26.4"
 displayName = "OalgoCraft Port Compat Overrides"
 authors = "OalgoCraft"
-description = '''Built-in server datapack overrides fixing 128 base-suite/KubeJS JSONs activated by ported MC 26.4 mods.'''
+description = '''Built-in server datapack overrides fixing base-suite compatibility JSONs activated by ported MC 26.4 mods.'''
 
 [[dependencies.oalgocraft_port_compat]]
 modId = "neoforge"

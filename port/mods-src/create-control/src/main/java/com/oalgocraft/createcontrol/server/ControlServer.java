@@ -7,6 +7,7 @@ import com.oalgocraft.createcontrol.model.MachineEntry;
 import com.oalgocraft.createcontrol.model.MachineQuery;
 import com.oalgocraft.createcontrol.net.ActionPayload;
 import com.oalgocraft.createcontrol.net.MachinePagePayload;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -151,7 +152,11 @@ public final class ControlServer {
         if (rescan) {
             rescan = false;
             machines = SCANNER.scan(server);
-            totalMicros = (float) machines.stream().mapToDouble(MachineEntry::micros).sum();
+            double sum = 0;
+            for (int i = 0, n = machines.size(); i < n; i++) {
+                sum += machines.get(i).micros();
+            }
+            totalMicros = (float) sum;
             VIEWERS.values().forEach(viewer -> viewer.refresh = true);
         }
         for (ServerPlayer player : server.getPlayerList().getPlayers()) {
@@ -166,8 +171,12 @@ public final class ControlServer {
     private static void send(MinecraftServer server, ServerPlayer player, Viewer viewer) {
         String name = name(player);
         MachineQuery.Result result = viewer.query.apply(machines);
-        List<MachineEntry> rows = result.rows().stream()
-                .map(row -> ControlConfig.canSeePosition(name, row.owner()) ? row : row.withoutPosition()).toList();
+        List<MachineEntry> sourceRows = result.rows();
+        List<MachineEntry> rows = new ArrayList<>(sourceRows.size());
+        for (int i = 0, n = sourceRows.size(); i < n; i++) {
+            MachineEntry row = sourceRows.get(i);
+            rows.add(ControlConfig.canSeePosition(name, row.owner()) ? row : row.withoutPosition());
+        }
         PacketDistributor.sendToPlayer(player, new MachinePagePayload(viewer.open, ControlConfig.isAdmin(name), !SAMPLER.hasData(), rows,
                 result.offset(), result.count(), result.micros(), machines.size(), totalMicros,
                 server.getAverageTickTimeNanos() / 1_000_000F, Optional.ofNullable(viewer.notice)));

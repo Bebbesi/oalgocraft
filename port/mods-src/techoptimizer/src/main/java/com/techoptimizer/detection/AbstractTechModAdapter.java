@@ -64,6 +64,14 @@ public abstract class AbstractTechModAdapter implements TechModAdapter {
         return classifyByName(name);
     }
 
+    @Override
+    public TechMachineCategory classifyById(String normalizedBlockEntityId, Class<?> blockEntityClass) {
+        String combined = blockEntityClass != null
+            ? (normalizedBlockEntityId + " " + blockEntityClass.getSimpleName()).toLowerCase(Locale.ROOT)
+            : normalizedBlockEntityId;
+        return classifyByName(combined);
+    }
+
     protected TechMachineCategory classifyByName(String lowerName) {
         if (containsAny(lowerName, "pipe", "fluid_duct", "fluidduct", "pump", "faucet", "spout", "drain")) {
             return TechMachineCategory.FLUID_PIPE;
@@ -90,12 +98,21 @@ public abstract class AbstractTechModAdapter implements TechModAdapter {
     }
 
     @Override
+    public boolean hasStaticVisualAnimation(TechMachineCategory category) {
+        return category != TechMachineCategory.STORAGE;
+    }
+
+    @Override
+    public boolean isCriticalVisualId(String normalizedBlockEntityId, TechMachineCategory category) {
+        return category == TechMachineCategory.MULTIBLOCK || category == TechMachineCategory.GENERATOR;
+    }
+
+    @Override
     public boolean hasActiveVisualAnimation(BlockEntity blockEntity) {
         if (blockEntity == null) {
             return false;
         }
-        TechMachineCategory category = classify(blockEntity);
-        return category != TechMachineCategory.STORAGE;
+        return hasStaticVisualAnimation(classify(blockEntity));
     }
 
     @Override
@@ -103,8 +120,7 @@ public abstract class AbstractTechModAdapter implements TechModAdapter {
         if (blockEntity == null) {
             return false;
         }
-        TechMachineCategory category = classify(blockEntity);
-        return category == TechMachineCategory.MULTIBLOCK || category == TechMachineCategory.GENERATOR;
+        return isCriticalVisualId(resolveClassificationName(blockEntity), classify(blockEntity));
     }
 
     protected static String resolveClassificationName(BlockEntity blockEntity) {

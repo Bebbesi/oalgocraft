@@ -2,7 +2,10 @@ package dev.shadowsoffire.fastbench.util;
 
 import java.util.Collections;
 
+import org.jetbrains.annotations.Nullable;
+
 import net.minecraft.core.NonNullList;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.ResultContainer;
@@ -11,6 +14,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.CraftingInput;
 import net.minecraft.world.item.crafting.CraftingRecipe;
 import net.minecraft.world.item.crafting.RecipeHolder;
+import net.minecraft.world.level.Level;
 import net.neoforged.neoforge.common.CommonHooks;
 import net.neoforged.neoforge.event.EventHooks;
 
@@ -18,17 +22,32 @@ public class CraftResultSlotExt extends ResultSlot {
 
     protected final ResultContainer inv;
 
+    @Nullable
+    private RecipeHolder<CraftingRecipe> cachedRecipe;
+    @Nullable
+    private Level cachedLevel;
+    private boolean cachedValid;
+    @Nullable
+    private CraftingInventoryExt.GridSnapshot cachedSnapshot;
+
     public CraftResultSlotExt(Player player, CraftingContainer matrix, ResultContainer inv, int slotIndex, int xPosition, int yPosition) {
         super(player, matrix, inv, slotIndex, xPosition, yPosition);
         this.inv = inv;
     }
 
+    private void invalidateValidationCache() {
+        this.cachedRecipe = null;
+        this.cachedLevel = null;
+        this.cachedValid = false;
+    }
+
     @Override
     public ItemStack remove(int amount) {
-        if (this.hasItem()) {
-            this.removeCount += Math.min(amount, this.getItem().getCount());
+        ItemStack current = this.getItem();
+        if (!current.isEmpty()) {
+            this.removeCount += Math.min(amount, current.getCount());
         }
-        return this.getItem().copy();
+        return current.copy();
     }
 
     @Override
@@ -51,8 +70,9 @@ public class CraftResultSlotExt extends ResultSlot {
         // Have to copy this code because vanilla nulls out the recipe, which shouldn't be done.
         RecipeHolder<?> recipe = this.inv.getRecipeUsed();
         if (recipe != null) {
-            this.player.triggerRecipeCrafted(this.inv.getRecipeUsed(), this.craftSlots.getItems());
-            if (!recipe.value().isSpecial()) {
+            this.player.triggerRecipeCrafted(recipe, this.craftSlots.getItems());
+            if (!recipe.value().isSpecial()
+                    && (!(this.player instanceof ServerPlayer sp) || !sp.getRecipeBook().contains(recipe.id()))) {
                 this.player.awardRecipes(Collections.singleton(recipe));
             }
         }
@@ -61,17 +81,19 @@ public class CraftResultSlotExt extends ResultSlot {
     @Override
     @SuppressWarnings({ "unchecked" })
     public void onTake(Player player, ItemStack stack) {
+        this.onTake(player, stack, this.craftSlots.asPositionedCraftInput(), (RecipeHolder<CraftingRecipe>) this.inv.getRecipeUsed(), false);
+    }
+
+    void onTake(Player player, ItemStack stack, CraftingInput.Positioned pos, @Nullable RecipeHolder<CraftingRecipe> recipe, boolean alreadyVerified) {
         this.checkTakeAchievements(stack);
-        CraftingInput.Positioned pos = this.craftSlots.asPositionedCraftInput();
         CraftingInput input = pos.input();
         int left = pos.left();
         int top = pos.top();
-        RecipeHolder<CraftingRecipe> recipe = (RecipeHolder<CraftingRecipe>) this.inv.getRecipeUsed();
 
         final Player prevCraftingPlayer = CommonHooks.getCraftingPlayer();
         CommonHooks.setCraftingPlayer(player);
         try {
-            if (recipe != null && recipe.value().matches(input, player.level())) {
+            if (recipe != null && (alreadyVerified || recipe.value().matches(input, player.level()))) {
                 NonNullList<ItemStack> remaining = recipe.value().getRemainingItems(input);
 
                 for (int x = 0; x < input.width(); x++) {
@@ -114,6 +136,7 @@ public class CraftResultSlotExt extends ResultSlot {
                 }
             }
         } finally {
+            invalidateValidationCache();
             CommonHooks.setCraftingPlayer(prevCraftingPlayer);
         }
     }
@@ -137,10 +160,32 @@ public class CraftResultSlotExt extends ResultSlot {
         if (stack.isEmpty() || player.level().isClientSide()) return stack;
         // Crafting Tweaks fakes 64x right click operations to right-click craft a stack to the "held" item, so we need to verify the recipe here.
         RecipeHolder<CraftingRecipe> recipe = (RecipeHolder<CraftingRecipe>) this.inv.getRecipeUsed();
-        if (recipe != null && recipe.value().matches(this.craftSlots.asCraftInput(), player.level())) {
-            return stack;
+        if (recipe == null) {
+            invalidateValidationCache();
+            return ItemStack.EMPTY;
         }
-        return ItemStack.EMPTY;
+        Level level = player.level();
+        boolean cacheable = !recipe.value().isSpecial();
+        if (cacheable
+                && recipe == this.cachedRecipe
+                && level == this.cachedLevel
+                && this.cachedSnapshot != null
+                && this.cachedSnapshot.matches(this.craftSlots)) {
+            return this.cachedValid ? stack : ItemStack.EMPTY;
+        }
+        boolean valid = recipe.value().matches(this.craftSlots.asCraftInput(), level);
+        if (cacheable) {
+            if (this.cachedSnapshot == null) {
+                this.cachedSnapshot = new CraftingInventoryExt.GridSnapshot();
+            }
+            this.cachedSnapshot.capture(this.craftSlots);
+            this.cachedRecipe = recipe;
+            this.cachedLevel = level;
+            this.cachedValid = valid;
+        } else {
+            invalidateValidationCache();
+        }
+        return valid ? stack : ItemStack.EMPTY;
     }
 
     /**

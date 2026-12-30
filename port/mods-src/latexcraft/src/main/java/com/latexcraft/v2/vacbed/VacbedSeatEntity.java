@@ -1,18 +1,14 @@
 package com.latexcraft.v2.vacbed;
 
-import com.latexcraft.v2.ModIdsV2;
 import com.latexcraft.v2.ModSoundsV2;
-import java.util.Optional;
+import com.latexcraft.v2.effect.ModEffectsV2;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
-import net.minecraft.core.Holder;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityDimensions;
@@ -259,16 +255,17 @@ public class VacbedSeatEntity extends Entity {
     }
 
     private static void applyGlossyCoating(Player player) {
-        Optional<Holder.Reference<MobEffect>> effectOpt =
-                BuiltInRegistries.MOB_EFFECT.get(ModIdsV2.id(ModIdsV2.GOO_COATED_BLACK));
-        effectOpt.ifPresent(holder -> player.addEffect(new MobEffectInstance(
-                holder,
+        if (!ModEffectsV2.GOO_COATED_BLACK.isBound()) {
+            return;
+        }
+        player.addEffect(new MobEffectInstance(
+                ModEffectsV2.GOO_COATED_BLACK,
                 VacbedLogic.COATING_DURATION_TICKS,
                 0,
                 true,
                 false,
                 true
-        )));
+        ));
     }
 
     private void spawnCalmVacuumParticles(ServerLevel serverLevel) {
