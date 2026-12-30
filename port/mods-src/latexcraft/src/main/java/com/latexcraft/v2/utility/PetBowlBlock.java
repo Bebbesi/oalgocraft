@@ -169,16 +169,18 @@ public class PetBowlBlock extends Block implements EntityBlock {
 
         ShowerBowlLogic.BowlFillType current = state.getValue(FILL).toLogic();
         if (!ShowerBowlLogic.canFillBowl(current, bowl.getUsesRemaining(), incoming)) {
-            // If already filled to max with the same fill, don't accidentally sip on top-up click.
-            if (current == incoming && bowl.getUsesRemaining() >= ShowerBowlLogic.PET_BOWL_MAX_USES) {
-                return InteractionResult.PASS;
+            // If already filled to max with the same fill (or holding a bucket), consume click so
+            // BucketItem.use() never falls through and spills fluid onto the floor.
+            if (isBucketFill(stack)
+                    || (current == incoming && bowl.getUsesRemaining() >= ShowerBowlLogic.PET_BOWL_MAX_USES)) {
+                return InteractionResult.CONSUME;
             }
             return InteractionResult.TRY_WITH_EMPTY_HAND;
         }
 
         if (!level.isClientSide()) {
             if (!bowl.tryFill(incoming)) {
-                return InteractionResult.PASS;
+                return isBucketFill(stack) ? InteractionResult.CONSUME : InteractionResult.PASS;
             }
             if (isBucketFill(stack)) {
                 player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, new ItemStack(Items.BUCKET)));
@@ -381,6 +383,14 @@ public class PetBowlBlock extends Block implements EntityBlock {
 
     private static boolean isBucketFill(ItemStack stack) {
         return stack.is(Items.MILK_BUCKET) || stack.getItem() instanceof BucketItem;
+    }
+
+    @Override
+    protected void affectNeighborsAfterRemoval(
+            BlockState state, ServerLevel level, BlockPos pos, boolean movedByPiston
+    ) {
+        super.affectNeighborsAfterRemoval(state, level, pos, movedByPiston);
+        level.updateNeighbourForOutputSignal(pos, state.getBlock());
     }
 
     @Override

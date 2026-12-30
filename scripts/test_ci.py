@@ -222,6 +222,12 @@ class Files(unittest.TestCase):
         self.assertIs(cov.rule_for("shaders/dimensions/final.fsh")[1], cov.check_glsl)
         self.assertIs(cov.rule_for("shaders/lang/en_us.lang")[1], cov.check_lang)
 
+    def test_workflow_expressions_do_not_use_zero_as_a_true_value(self):
+        # "cond && 0 || 1" is always 1: 0 is false in a GitHub expression. The scope check then had no origin/main.
+        import re
+        for path in sorted((Path(__file__).resolve().parent.parent / ".github" / "workflows").glob("*.yml")):
+            self.assertNotRegex(path.read_text(encoding="utf-8"), re.compile(r"&&\s*(0|false|'')\s*\|\|"), path.name)
+
     def test_workflow_rules_match_26_4_mods_and_age_books(self):
         for mod in cov.MODS_26_4_CI:
             for rel in (f"port/mods-src/{mod}/src/main/java/A.java", f"port/mods-src/{mod}/build.gradle"):

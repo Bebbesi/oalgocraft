@@ -68,10 +68,20 @@ public class LatexTreeLeavesBlock extends LeavesBlock {
 
     private static boolean hasAdjacentFruit(ServerLevel level, BlockPos center) {
         Block fruitBlock = ModLatexTreeV2.LATEX_TREE_FRUIT_BLOCK.get();
-        return level.getBlockState(center.north()).is(fruitBlock)
-                || level.getBlockState(center.south()).is(fruitBlock)
-                || level.getBlockState(center.east()).is(fruitBlock)
-                || level.getBlockState(center.west()).is(fruitBlock);
+        BlockPos north = center.north();
+        if (level.isLoaded(north) && level.getBlockState(north).is(fruitBlock)) {
+            return true;
+        }
+        BlockPos south = center.south();
+        if (level.isLoaded(south) && level.getBlockState(south).is(fruitBlock)) {
+            return true;
+        }
+        BlockPos east = center.east();
+        if (level.isLoaded(east) && level.getBlockState(east).is(fruitBlock)) {
+            return true;
+        }
+        BlockPos west = center.west();
+        return level.isLoaded(west) && level.getBlockState(west).is(fruitBlock);
     }
 
     @Override

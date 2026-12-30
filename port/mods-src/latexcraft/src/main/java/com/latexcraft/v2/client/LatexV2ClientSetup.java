@@ -9,6 +9,7 @@ import com.latexcraft.v2.client.model.LatexLeviathanModel;
 import com.latexcraft.v2.cross.client.CrossPoseClientHandler;
 import com.latexcraft.v2.decor.client.DecorSeatRenderer;
 import com.latexcraft.v2.dim.client.LatexCavernAmbienceFx;
+import com.latexcraft.v2.dim.client.LatexCelestialFxV9;
 import com.latexcraft.v2.dim.client.LatexDimensionAtmosphereV3Fx;
 import com.latexcraft.v2.entity.boss.LatexLeviathanEntity;
 import com.latexcraft.v2.entity.boss.ModBossLeviathanV2;
@@ -33,6 +34,7 @@ import com.latexcraft.v2.mob.v5.client.ModEntityRenderersV5;
 import com.latexcraft.v2.mob.v6.client.ModEntityRenderersV6;
 import com.latexcraft.v2.mob.v7.client.ModEntityRenderersV7;
 import com.latexcraft.v2.mob.v8.client.ModEntityRenderersV8;
+import com.latexcraft.v2.mob.v9.client.ModEntityRenderersV9;
 import com.latexcraft.v2.tank.LatexTankBlockEntity;
 import com.latexcraft.v2.tank.ModTanksV2;
 import com.latexcraft.v2.tank.client.LatexTankBlockEntityRenderer;
@@ -173,10 +175,12 @@ public final class LatexV2ClientSetup {
         ModEntityRenderersV6.register(modEventBus);
         ModEntityRenderersV7.register(modEventBus);
         ModEntityRenderersV8.register(modEventBus);
+        ModEntityRenderersV9.register(modEventBus);
         CrossPoseClientHandler.initClient(modEventBus);
         LatexV2ClientFx.registerClientHooks(modEventBus);
         LatexCavernAmbienceFx.register();
         LatexDimensionAtmosphereV3Fx.register();
+        LatexCelestialFxV9.register();
 
         LatexCraft.LOGGER.info("LatexCraft v2.0 client rendering, HUD & FX initialized");
     }

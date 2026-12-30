@@ -13,6 +13,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -157,6 +158,10 @@ public class LeviathanAltarBlock extends Block implements EntityBlock {
         }
         if (!(level instanceof ServerLevel serverLevel)) {
             return InteractionResult.SUCCESS;
+        }
+        if (serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
+            sendAltarFeedback(serverLevel, pos, player, "The Latex Leviathan cannot be summoned on Peaceful difficulty.");
+            return InteractionResult.FAIL;
         }
         long lastTick = getLastSummonTick(serverLevel, pos);
         SummonDecision decision = evaluateSummonAttempt(

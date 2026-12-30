@@ -280,6 +280,17 @@ public final class ModCreativeTabV2 {
             ModIdsV2.VELVET_CUSHION_OTTOMAN,
             ModIdsV2.CHROME_CONTROL_CONSOLE_DESK,
             ModIdsV2.ROSE_QUARTZ_PEDESTAL_TABLE,
+            // Wave v1.0.67 Eternal Sovereign Grand Decorative, Lighting & Display Blocks (10)
+            ModIdsV2.OBSIDIAN_ROSE_CHANDELIER_GRAND,
+            ModIdsV2.AMETHYST_STAINED_GLASS_PANE,
+            ModIdsV2.ROSE_STAINED_GLASS_PANE,
+            ModIdsV2.GILDED_OBSIDIAN_FENCE,
+            ModIdsV2.GILDED_OBSIDIAN_FENCE_GATE,
+            ModIdsV2.VELVET_CARPET_RUNNER,
+            ModIdsV2.OBSIDIAN_TROPHY_DISPLAY_SHELF,
+            ModIdsV2.BIOLUMINESCENT_FLOOR_GRATE,
+            ModIdsV2.CHROME_HOLOGRAM_GLOBE,
+            ModIdsV2.OBSIDIAN_INCENSE_CENSER,
 
             // Row 9: Latex Tree, Giant Trees & Dimension Terrain
             ModIdsV2.LATEX_TREE_LOG,
@@ -392,7 +403,7 @@ public final class ModCreativeTabV2 {
             ModIdsV2.OBSIDIAN_CRYSTAL_CLUSTER_TALL,
             ModIdsV2.CRIMSON_VELVET_CAP_FUNGUS,
 
-            // Row 13: Spawn Eggs (57 Dimension Mobs, Mounts & Bosses — grouped cleanly at bottom)
+            // Row 13: Spawn Eggs (61 Dimension Mobs, Mounts & Bosses — grouped cleanly at bottom)
             ModIdsV2.GOO_SLIME_STALKER_SPAWN_EGG,
             ModIdsV2.LATEX_DRONE_SPAWN_EGG,
             ModIdsV2.LATEX_CULTIST_SPAWN_EGG,
@@ -449,7 +460,11 @@ public final class ModCreativeTabV2 {
             ModIdsV2.AMETHYST_CRYSTAL_FOX_SPAWN_EGG,
             ModIdsV2.OBSIDIAN_LANTERN_OWL_SPAWN_EGG,
             ModIdsV2.CRIMSON_CAVERN_SERPENT_SPAWN_EGG,
-            ModIdsV2.PEARLESCENT_JELLY_LEVIATHAN_SPAWN_EGG
+            ModIdsV2.PEARLESCENT_JELLY_LEVIATHAN_SPAWN_EGG,
+            ModIdsV2.GEODE_CRYSTAL_CRAB_SPAWN_EGG,
+            ModIdsV2.ABYSSAL_MAGMA_SALAMANDER_SPAWN_EGG,
+            ModIdsV2.VELVET_SPORE_DRIFTER_SPAWN_EGG,
+            ModIdsV2.OBSIDIAN_GARGOYLE_STALKER_SPAWN_EGG
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =

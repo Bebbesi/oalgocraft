@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "GRG",
+    "QBQ"
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "R": "latexcraft:velvet_rubber_blossom",
+    "Q": "latexcraft:quilted_obsidian_latex",
+    "B": "minecraft:magenta_wool"
+  },
+  "result": {
+    "id": "latexcraft:velvet_carpet_runner",
+    "count": 4
+  }
+}

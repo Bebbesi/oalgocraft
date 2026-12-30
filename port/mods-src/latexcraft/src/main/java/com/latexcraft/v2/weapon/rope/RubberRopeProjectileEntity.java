@@ -19,6 +19,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
@@ -36,6 +37,10 @@ public class RubberRopeProjectileEntity extends ThrowableItemProjectile {
 
     private static final DustParticleOptions BLACK_LATEX_DUST =
             new DustParticleOptions(LatexV2Contracts.COLOR_BLACK_LATEX_RGB, 0.85f);
+    private static final ThreadLocal<BlockPos.MutableBlockPos> FLOOR_PROBE_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
+    private static final ThreadLocal<BlockPos.MutableBlockPos> ABOVE_PROBE_POS =
+            ThreadLocal.withInitial(BlockPos.MutableBlockPos::new);
 
     public RubberRopeProjectileEntity(
             EntityType<? extends RubberRopeProjectileEntity> entityType,
@@ -114,11 +119,14 @@ public class RubberRopeProjectileEntity extends ThrowableItemProjectile {
         Entity hit = result.getEntity();
         Entity owner = this.getOwner();
 
-        hit.hurtServer(
+        boolean hurt = hit.hurtServer(
                 serverLevel,
                 serverLevel.damageSources().thrown(this, owner),
                 RopeStakeMath.DEFAULT_IMPACT_DAMAGE
         );
+        if (!hurt) {
+            return;
+        }
 
         if (hit instanceof LivingEntity living && living.isAlive()) {
             Vec3 anchorCenter = living.position();
@@ -172,6 +180,17 @@ public class RubberRopeProjectileEntity extends ThrowableItemProjectile {
             Vec3 anchorCenter,
             int lifetimeTicks
     ) {
+        // Discard any existing stake ring bound to this target so re-binding refreshes cleanly
+        AABB existingSearch = target.getBoundingBox().inflate(RopeStakeMath.MAX_TETHER_BREAK_DISTANCE + 2.0);
+        List<RubberStakeEntity> existingStakes = serverLevel.getEntitiesOfClass(
+                RubberStakeEntity.class,
+                existingSearch,
+                stake -> !stake.isRemoved() && target.getUUID().equals(stake.getBoundTargetUuid())
+        );
+        for (RubberStakeEntity oldStake : existingStakes) {
+            oldStake.discard();
+        }
+
         double startAngle = Math.toRadians(target.getYRot()) + 0.314159;
         List<RopeStakeMath.StakePlacement> placements = RopeStakeMath.computeStakeRing(
                 anchorCenter.x,
@@ -189,6 +208,12 @@ public class RubberRopeProjectileEntity extends ThrowableItemProjectile {
         int total = placements.size();
 
         for (RopeStakeMath.StakePlacement placement : placements) {
+            int px = Mth.floor(placement.x());
+            int pz = Mth.floor(placement.z());
+            if (!serverLevel.getWorldBorder().isWithinBounds(placement.x(), placement.z())
+                    || !serverLevel.hasChunk(px >> 4, pz >> 4)) {
+                continue;
+            }
             double groundY = resolveGroundY(serverLevel, placement.x(), baseBlockY, placement.z(), anchorCenter.y, scanDeltas);
             RubberStakeEntity stake = RubberStakeEntity.createPlanted(
                     serverLevel,
@@ -245,7 +270,8 @@ public class RubberRopeProjectileEntity extends ThrowableItemProjectile {
 
     /**
      * Scans nearby vertical Y deltas for a sturdy solid floor with non-solid space above so each
-     * steel stake plants flush onto uneven terrain.
+     * steel stake plants flush onto uneven terrain without crossing build height, unloaded chunks,
+     * or the world border.
      */
     private static double resolveGroundY(
             ServerLevel level,
@@ -255,15 +281,24 @@ public class RubberRopeProjectileEntity extends ThrowableItemProjectile {
             double fallbackY,
             int[] scanDeltas
     ) {
+        if (!level.getWorldBorder().isWithinBounds(x, z)) {
+            return fallbackY;
+        }
         int bx = Mth.floor(x);
         int bz = Mth.floor(z);
-        BlockPos.MutableBlockPos floorPos = new BlockPos.MutableBlockPos();
-        BlockPos.MutableBlockPos abovePos = new BlockPos.MutableBlockPos();
+        BlockPos.MutableBlockPos floorPos = FLOOR_PROBE_POS.get();
+        BlockPos.MutableBlockPos abovePos = ABOVE_PROBE_POS.get();
 
         for (int dy : scanDeltas) {
             int candidateY = baseBlockY + dy;
             floorPos.set(bx, candidateY - 1, bz);
             abovePos.set(bx, candidateY, bz);
+            if (level.isOutsideBuildHeight(floorPos)
+                    || level.isOutsideBuildHeight(abovePos)
+                    || !level.isLoaded(floorPos)
+                    || !level.isLoaded(abovePos)) {
+                continue;
+            }
 
             BlockState floorState = level.getBlockState(floorPos);
             BlockState aboveState = level.getBlockState(abovePos);

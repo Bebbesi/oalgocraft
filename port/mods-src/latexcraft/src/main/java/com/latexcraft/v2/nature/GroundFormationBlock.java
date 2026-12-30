@@ -53,7 +53,7 @@ public class GroundFormationBlock extends Block implements SimpleWaterloggedBloc
         Level level = context.getLevel();
         BlockPos pos = context.getClickedPos();
         FluidState fluid = level.getFluidState(pos);
-        BlockState candidate = this.defaultBlockState().setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
+        BlockState candidate = this.defaultBlockState().setValue(WATERLOGGED, fluid.isSourceOfType(Fluids.WATER));
         return candidate.canSurvive(level, pos) ? candidate : null;
     }
 

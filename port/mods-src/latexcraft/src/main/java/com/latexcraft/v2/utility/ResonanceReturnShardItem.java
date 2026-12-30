@@ -3,6 +3,7 @@ package com.latexcraft.v2.utility;
 import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.decor.ObsidianPortalWaystoneBlock;
 import com.latexcraft.v2.dimension.ModDimensionV2;
+import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.utility.ExplorationToolsMath.IntOffset;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -105,6 +106,14 @@ public final class ResonanceReturnShardItem extends Item {
         }
 
         if (level instanceof ServerLevel sourceLevel && player instanceof ServerPlayer serverPlayer) {
+            if (ModEffectsV2.isRubberCaged(serverPlayer)) {
+                serverPlayer.sendOverlayMessage(Component.translatableWithFallback(
+                        "message.latexcraft.resonance_return_shard.caged",
+                        "Cannot warp while trapped in a Rubber Cage!"
+                ).withStyle(ChatFormatting.RED));
+                return InteractionResult.SUCCESS;
+            }
+
             BlockPos boundPos = readBinding(stack);
             if (boundPos == null) {
                 boundPos = ObsidianResonanceObeliskBlock.readPlayerBinding(serverPlayer);

@@ -18,7 +18,12 @@
           "type": "latexcraft:abyssal_goo_hound",
           "count": 1,
           "weight": 6
-        },
+        }
+      ]
+    },
+    "water_creature": {
+      "bounding_box": "full",
+      "spawns": [
         {
           "type": "latexcraft:latex_manta_ray",
           "count": {

@@ -44,7 +44,12 @@
         "predicates": [
           {
             "type": "minecraft:matching_blocks",
-            "blocks": "minecraft:water"
+            "blocks": [
+              "latexcraft:black_liquid_latex_block",
+              "latexcraft:white_liquid_latex_block",
+              "latexcraft:liquid_goo_block",
+              "minecraft:water"
+            ]
           },
           {
             "type": "minecraft:matching_blocks",

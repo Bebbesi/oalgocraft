@@ -55,6 +55,7 @@ public class LatexShowerBlockEntity extends BlockEntity {
     private long nextSupplyScanGameTime = Long.MIN_VALUE;
     private ShowerBowlLogic.ShowerLiquidType cachedLiquid = ShowerBowlLogic.ShowerLiquidType.EMPTY;
     private @Nullable AABB cachedSprayZone = null;
+    private double cachedSprayMinY = Double.NaN;
     private @Nullable AABB cachedRenderBounds = null;
     private final BlockPos.MutableBlockPos scratchSupplyCursor = new BlockPos.MutableBlockPos();
 
@@ -189,17 +190,22 @@ public class LatexShowerBlockEntity extends BlockEntity {
             boolean refreshEffects,
             boolean healPulse
     ) {
+        double nozzleY = pos.getY() + 1.0;
+        double floorY = LatexShowerBlock.resolveFloorSurfaceY(level, pos, nozzleY, shower.scratchSupplyCursor);
+        double clampedMinY = Math.max(pos.getY() - ShowerBowlLogic.SHOWER_SPRAY_DEPTH_BLOCKS, floorY);
         AABB sprayZone = shower.cachedSprayZone;
-        if (sprayZone == null) {
+        if (sprayZone == null || !Double.isFinite(shower.cachedSprayMinY)
+                || Math.abs(clampedMinY - shower.cachedSprayMinY) > 1.0e-4) {
             sprayZone = new AABB(
                     pos.getX() + 0.05,
-                    pos.getY() - ShowerBowlLogic.SHOWER_SPRAY_DEPTH_BLOCKS,
+                    clampedMinY,
                     pos.getZ() + 0.05,
                     pos.getX() + 0.95,
-                    pos.getY() + 1.0,
+                    nozzleY,
                     pos.getZ() + 0.95
             );
             shower.cachedSprayZone = sprayZone;
+            shower.cachedSprayMinY = clampedMinY;
         }
         List<LivingEntity> targets = level.getEntitiesOfClass(
                 LivingEntity.class, sprayZone, LivingEntity::isAlive);

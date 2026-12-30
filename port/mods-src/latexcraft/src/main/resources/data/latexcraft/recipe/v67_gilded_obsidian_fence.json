@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BGB",
+    "BGB"
+  ],
+  "key": {
+    "B": "latexcraft:gilded_obsidian_bricks",
+    "G": "minecraft:gold_ingot"
+  },
+  "result": {
+    "id": "latexcraft:gilded_obsidian_fence",
+    "count": 6
+  }
+}

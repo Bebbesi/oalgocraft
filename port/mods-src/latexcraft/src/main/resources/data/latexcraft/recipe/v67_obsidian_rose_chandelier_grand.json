@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " G ",
+    "CBC",
+    " R "
+  ],
+  "key": {
+    "G": "minecraft:gold_ingot",
+    "C": "latexcraft:crystal_prism_lamp",
+    "B": "latexcraft:gilded_obsidian_bricks",
+    "R": "latexcraft:velvet_rubber_blossom"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_rose_chandelier_grand",
+    "count": 1
+  }
+}

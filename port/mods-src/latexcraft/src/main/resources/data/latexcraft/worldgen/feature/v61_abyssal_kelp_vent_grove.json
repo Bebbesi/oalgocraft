@@ -103,13 +103,53 @@
       "weight": 3,
       "data": {
         "feature": {
-          "type": "minecraft:simple_block",
-          "to_place": {
-            "id": "latexcraft:abyssal_kelp_frond",
-            "properties": {
-              "waterlogged": "true"
+          "type": "minecraft:overlay",
+          "features": [
+            {
+              "feature": {
+                "type": "minecraft:simple_block",
+                "to_place": {
+                  "id": "latexcraft:abyssal_kelp_frond",
+                  "properties": {
+                    "waterlogged": "true"
+                  }
+                }
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": "minecraft:water"
+                  }
+                }
+              ]
+            },
+            {
+              "feature": {
+                "type": "minecraft:simple_block",
+                "to_place": {
+                  "id": "latexcraft:abyssal_kelp_frond",
+                  "properties": {
+                    "waterlogged": "false"
+                  }
+                }
+              },
+              "placement": [
+                {
+                  "type": "minecraft:block_predicate_filter",
+                  "predicate": {
+                    "type": "minecraft:matching_blocks",
+                    "blocks": [
+                      "latexcraft:black_liquid_latex_block",
+                      "latexcraft:white_liquid_latex_block",
+                      "latexcraft:liquid_goo_block"
+                    ]
+                  }
+                }
+              ]
             }
-          }
+          ]
         },
         "placement": [
           {
@@ -148,7 +188,12 @@
               "predicates": [
                 {
                   "type": "minecraft:matching_blocks",
-                  "blocks": "minecraft:water"
+                  "blocks": [
+                    "latexcraft:black_liquid_latex_block",
+                    "latexcraft:white_liquid_latex_block",
+                    "latexcraft:liquid_goo_block",
+                    "minecraft:water"
+                  ]
                 },
                 {
                   "type": "minecraft:matching_blocks",

@@ -405,6 +405,23 @@ public final class ModSoundsV2 {
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ECLIPSE_PANTHEON =
             registerSound(ModIdsV2.MUSIC_ECLIPSE_PANTHEON);
 
+    // -------------------------------------------------------------------------
+    // Wave v1.0.67 Eternal Sovereign Masterpiece V9 Deep-Cavern Creatures & Celestial FX SFX (6)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_GEODE_CRAB_CLACK =
+            registerSound(ModIdsV2.V9_GEODE_CRAB_CLACK);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_MAGMA_SALAMANDER_HISS =
+            registerSound(ModIdsV2.V9_MAGMA_SALAMANDER_HISS);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_SPORE_DRIFTER_HUM =
+            registerSound(ModIdsV2.V9_SPORE_DRIFTER_HUM);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_GARGOYLE_SCREECH =
+            registerSound(ModIdsV2.V9_GARGOYLE_SCREECH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_SHOOTING_STAR_CHIME =
+            registerSound(ModIdsV2.V9_SHOOTING_STAR_CHIME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_GOO_RAIN_SPLASH =
+            registerSound(ModIdsV2.V9_GOO_RAIN_SPLASH);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

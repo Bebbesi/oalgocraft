@@ -1,6 +1,9 @@
 {
   "replace": false,
   "values": [
-    "latexcraft:sovereign_abyssal_boots"
+    "latexcraft:sovereign_abyssal_boots",
+    "latexcraft:rubber_steel_boots",
+    "latexcraft:latex_boots",
+    "latexcraft:latex_heels"
   ]
 }

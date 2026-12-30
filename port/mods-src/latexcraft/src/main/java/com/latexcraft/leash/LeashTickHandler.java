@@ -575,19 +575,27 @@ public final class LeashTickHandler {
     /**
      * Standard collars take 1 durability wear on hard snap (>24 blocks);
      * reinforced collars resist snap durability loss cleanly.
+     *
+     * <p>Resolves the active collar via {@link LatexCollarItem#findWornCollar(LivingEntity)} so
+     * Curios {@code necklace} priority is honored and an inactive offhand backup collar is never
+     * damaged while a reinforced collar is active.
      */
     private static void applySnapWearIfStandardCollar(Entity entity) {
         if (!(entity instanceof LivingEntity living)) {
             return;
         }
-        ItemStack head = living.getItemBySlot(EquipmentSlot.HEAD);
-        if (head.getItem() instanceof LatexCollarItem collar && !collar.isReinforced()) {
-            head.hurtAndBreak(1, living, EquipmentSlot.HEAD);
+        ItemStack activeCollar = LatexCollarItem.findWornCollar(living);
+        if (activeCollar.isEmpty()
+                || !(activeCollar.getItem() instanceof LatexCollarItem collar)
+                || collar.isReinforced()) {
             return;
         }
-        ItemStack offhand = living.getOffhandItem();
-        if (offhand.getItem() instanceof LatexCollarItem collar && !collar.isReinforced()) {
-            offhand.hurtAndBreak(1, living, EquipmentSlot.OFFHAND);
+        if (activeCollar == living.getItemBySlot(EquipmentSlot.HEAD)) {
+            activeCollar.hurtAndBreak(1, living, EquipmentSlot.HEAD);
+        } else if (activeCollar == living.getOffhandItem()) {
+            activeCollar.hurtAndBreak(1, living, EquipmentSlot.OFFHAND);
+        } else if (living.level() instanceof ServerLevel serverLevel) {
+            activeCollar.hurtAndBreak(1, serverLevel, living, broken -> {});
         }
     }
 
