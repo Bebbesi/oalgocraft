@@ -85,6 +85,9 @@ public final class BossRelicCharmMath {
         if (currentAmplifier > targetAmplifier) {
             return false;
         }
+        if (currentAmplifier < targetAmplifier) {
+            return true;
+        }
         return currentDurationTicks < Math.max(1, refreshThresholdTicks);
     }
 

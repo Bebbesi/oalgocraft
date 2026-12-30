@@ -1,9 +1,9 @@
 package com.latexcraft.compat.curios;
 
 import com.latexcraft.LatexCraft;
+import com.latexcraft.ModIds;
 import com.latexcraft.item.armor.LatexBootsItem;
 import com.latexcraft.item.armor.LatexGlovesItem;
-import com.latexcraft.item.armor.LatexHarnessItem;
 import com.latexcraft.item.armor.LatexHeelsItem;
 import com.latexcraft.item.armor.WearableRegistry;
 import java.util.ArrayList;
@@ -11,8 +11,10 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
 import java.util.function.Predicate;
+import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -34,6 +36,15 @@ import top.theillusivec4.curios.api.type.capability.ICuriosItemHandler;
  * Loaded exclusively when the optional {@code curios} mod is present at runtime.
  */
 final class CuriosCompatBridge {
+    // Dedicated Curios-scoped AttributeModifier IDs prevent unequipping a Curio from ever
+    // removing a vanilla armor/offhand slot's AttributeModifier (and vice versa).
+    private static final Identifier CURIOS_HARNESS_TOUGHNESS_ID = ModIds.id("curios_harness_toughness");
+    private static final Identifier CURIOS_HARNESS_KNOCKBACK_ID = ModIds.id("curios_harness_knockback");
+    private static final Identifier CURIOS_GLOVES_ATTACK_SPEED_ID = ModIds.id("curios_gloves_attack_speed");
+    private static final Identifier CURIOS_GLOVES_MINING_SPEED_ID = ModIds.id("curios_gloves_mining_speed");
+    private static final Identifier CURIOS_BOOTS_WATER_MOVEMENT_ID = ModIds.id("curios_boots_water_movement");
+    private static final Identifier CURIOS_HEELS_JUMP_ID = ModIds.id("curios_heels_jump");
+
     private CuriosCompatBridge() {}
 
     static void register(IEventBus modEventBus) {
@@ -51,6 +62,7 @@ final class CuriosCompatBridge {
                 simpleCurio(
                         SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                         false,
+                        EquipmentSlot.HEAD,
                         CurioAttributeModifiers.EMPTY
                 )
         );
@@ -61,22 +73,35 @@ final class CuriosCompatBridge {
                 simpleCurio(
                         SoundEvents.ARMOR_EQUIP_NETHERITE.value(),
                         false,
+                        EquipmentSlot.HEAD,
+                        CurioAttributeModifiers.EMPTY
+                )
+        );
+
+        // Latex Catsuit Chest (body overlay slot - grants pair bonus & Rubber Insulation without stacking raw armor)
+        CuriosApi.registerCurio(
+                WearableRegistry.LATEX_CATSUIT_CHEST.get(),
+                simpleCurio(
+                        SoundEvents.ARMOR_EQUIP_LEATHER.value(),
+                        false,
+                        EquipmentSlot.CHEST,
                         CurioAttributeModifiers.EMPTY
                 )
         );
 
         // Latex Harness (body overlay slot - capped stability bonus without stacking raw chest armor;
-        // shared modifier IDs prevent double-stacking with chest slot)
+        // Curios-scoped modifier IDs + canEquip guard prevent attribute stripping or duplicate stacking)
         CuriosApi.registerCurio(
                 WearableRegistry.LATEX_HARNESS.get(),
                 simpleCurio(
                         SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                         false,
+                        EquipmentSlot.CHEST,
                         CurioAttributeModifiers.builder()
                                 .addModifier(
                                         Attributes.ARMOR_TOUGHNESS,
                                         new AttributeModifier(
-                                                LatexHarnessItem.TOUGHNESS_MODIFIER_ID,
+                                                CURIOS_HARNESS_TOUGHNESS_ID,
                                                 1.0,
                                                 AttributeModifier.Operation.ADD_VALUE
                                         ),
@@ -85,7 +110,7 @@ final class CuriosCompatBridge {
                                 .addModifier(
                                         Attributes.KNOCKBACK_RESISTANCE,
                                         new AttributeModifier(
-                                                LatexHarnessItem.KNOCKBACK_MODIFIER_ID,
+                                                CURIOS_HARNESS_KNOCKBACK_ID,
                                                 0.08,
                                                 AttributeModifier.Operation.ADD_VALUE
                                         ),
@@ -101,11 +126,12 @@ final class CuriosCompatBridge {
                 simpleCurio(
                         SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                         true,
+                        EquipmentSlot.OFFHAND,
                         CurioAttributeModifiers.builder()
                                 .addModifier(
                                         Attributes.ATTACK_SPEED,
                                         new AttributeModifier(
-                                                LatexGlovesItem.ATTACK_SPEED_MODIFIER_ID,
+                                                CURIOS_GLOVES_ATTACK_SPEED_ID,
                                                 LatexGlovesItem.ATTACK_SPEED_BONUS,
                                                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE
                                         ),
@@ -114,7 +140,7 @@ final class CuriosCompatBridge {
                                 .addModifier(
                                         Attributes.BLOCK_BREAK_SPEED,
                                         new AttributeModifier(
-                                                LatexGlovesItem.MINING_SPEED_MODIFIER_ID,
+                                                CURIOS_GLOVES_MINING_SPEED_ID,
                                                 LatexGlovesItem.MINING_SPEED_BONUS,
                                                 AttributeModifier.Operation.ADD_MULTIPLIED_BASE
                                         ),
@@ -130,11 +156,12 @@ final class CuriosCompatBridge {
                 simpleCurio(
                         SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                         false,
+                        EquipmentSlot.FEET,
                         CurioAttributeModifiers.builder()
                                 .addModifier(
                                         Attributes.WATER_MOVEMENT_EFFICIENCY,
                                         new AttributeModifier(
-                                                LatexBootsItem.WATER_MOVEMENT_MODIFIER_ID,
+                                                CURIOS_BOOTS_WATER_MOVEMENT_ID,
                                                 LatexBootsItem.WATER_MOVEMENT_BONUS,
                                                 AttributeModifier.Operation.ADD_VALUE
                                         ),
@@ -150,11 +177,12 @@ final class CuriosCompatBridge {
                 simpleCurio(
                         SoundEvents.ARMOR_EQUIP_LEATHER.value(),
                         false,
+                        EquipmentSlot.FEET,
                         CurioAttributeModifiers.builder()
                                 .addModifier(
                                         Attributes.JUMP_STRENGTH,
                                         new AttributeModifier(
-                                                LatexHeelsItem.JUMP_MODIFIER_ID,
+                                                CURIOS_HEELS_JUMP_ID,
                                                 LatexHeelsItem.JUMP_STRENGTH_BONUS,
                                                 AttributeModifier.Operation.ADD_VALUE
                                         ),
@@ -242,12 +270,18 @@ final class CuriosCompatBridge {
     private static ICurioItem simpleCurio(
             SoundEvent equipSound,
             boolean equipFromUse,
+            EquipmentSlot conflictVanillaSlot,
             CurioAttributeModifiers defaultModifiers
     ) {
         return new ICurioItem() {
+            // Implements runtime Curios API ICurioItem#canEquip(SlotContext, ItemStack)
+            public boolean canEquip(SlotContext slotContext, ItemStack stack) {
+                return !hasSameItemInVanillaSlot(slotContext, stack, conflictVanillaSlot);
+            }
+
             @Override
             public boolean canEquipFromUse(SlotContext slotContext, ItemStack stack) {
-                return equipFromUse;
+                return equipFromUse && canEquip(slotContext, stack);
             }
 
             @Override
@@ -260,5 +294,21 @@ final class CuriosCompatBridge {
                 return defaultModifiers;
             }
         };
+    }
+
+    private static boolean hasSameItemInVanillaSlot(
+            SlotContext slotContext,
+            ItemStack stack,
+            EquipmentSlot vanillaSlot
+    ) {
+        if (slotContext == null || stack == null || stack.isEmpty() || vanillaSlot == null) {
+            return false;
+        }
+        LivingEntity entity = slotContext.entity();
+        if (entity == null) {
+            return false;
+        }
+        ItemStack worn = entity.getItemBySlot(vanillaSlot);
+        return !worn.isEmpty() && worn.is(stack.getItem());
     }
 }
