@@ -104,6 +104,11 @@ On Windows, run `start-access-server.bat`. Windows has no `openssl` or certbot b
 * **On the whitelist**: shows who you added and whether they have registered. **Remove** locks them out the next
   time their launcher checks, which happens at start, before **Play** and before **Repair files**.
 * **Launcher accounts**: everyone who registered, with **Grant** / **Revoke** and **Delete**.
+* **Make dev** / **Remove dev** (in the same table): marks an account as a developer. Every `/api/login`,
+  `/api/register` and `/api/me` answer says so: `"developer": true`. It gives no access by itself: the whitelist still
+  decides `"access"` and the mod downloads. The role belongs to the account, so **Delete** removes it too.
+  Developers get a **Main / Development** menu in the launcher. Development takes the mods from the R2 bucket
+  `development` (`/api/mods?channel=development`; the server refuses it to everyone else).
 
 Anyone can register any free name. If someone registers your friend's name first, **Delete** that account; your friend
 can then register it.
@@ -121,6 +126,9 @@ and **Delete** (which asks first).
   512 MB per upload. Names are kept, with spaces and odd characters turned into `_`. A file with the same name
   replaces the old one, and the panel says so.
 * Uploads are written to `data/uploads/` as they arrive (never held in memory), sent to R2, then deleted.
+* The panel manages only the `mod` bucket. Fill `development` in Cloudflare. The R2 keys must have access to both
+  buckets, and `development` must hold **every** mod, not only the changed ones: the launcher removes pack mods that
+  are not in the bucket it uses. While it is empty, the launcher refuses to switch.
 * Keep the bucket **private** (no r2.dev URL or public custom domain), or anyone could download the pack without
   being on the whitelist.
 

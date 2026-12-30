@@ -797,11 +797,13 @@ void main() {
 
 	MinimumLightColor = MinimumLightColor + 0.7 * MinimumLightColor * dot(slopednormal, feetPlayerPos_normalized);
 	#ifdef OVERWORLD_SHADER
-		// Velvety obsidian-violet subterranean cavern ambient with directional bounce (zero surface change; preserves Night Vision)
+		// Velvety obsidian-violet subterranean cavern ambient with depth-graded directional bounce (preserves Night Vision)
 		if (caveAmbientMask > 1e-4) {
 			float nvGuard = 1.0 - clamp(nightVision, 0.0, 1.0);
 			float cavernUpBounce = clamp(slopednormal.y * 0.5 + 0.5, 0.0, 1.0);
-			vec3 cavernBounceTint = mix(vec3(0.58, 0.28, 1.24), vec3(0.74, 0.34, 1.14), cavernUpBounce);
+			float deepCavernBand = 1.0 - smoothstep(14.0, 48.0, feetPlayerPos.y + cameraPosition.y);
+			vec3 floorTint = mix(vec3(0.58, 0.28, 1.24), vec3(0.52, 0.24, 1.32), deepCavernBand * 0.50);
+			vec3 cavernBounceTint = mix(floorTint, vec3(0.74, 0.34, 1.14), cavernUpBounce);
 			MinimumLightColor *= mix(vec3(1.0), cavernBounceTint, caveAmbientMask * nvGuard);
 		}
 	#endif
@@ -1239,11 +1241,12 @@ void main() {
 					float fresnelRim = omv2 * omv2 * omv;
 					float handScale = hand ? 0.55 : 1.0;
 
-					// Shaded-canopy / twilight sky clearcoat sheen & local crystal/neon cavern rim
+					// Shaded-canopy / twilight sky clearcoat sheen & local crystal/neon/molten cavern rim
 					vec3 skyCoat = skyFromTex(reflect(feetPlayerPos_normalized, specularNormal), colortex4) / 1200.0;
 					if (any(isnan(skyCoat)) || any(isinf(skyCoat))) skyCoat = vec3(0.0);
+					float localRimGain = mix(0.22, 0.28, caveAmbientMask);
 					vec3 clearcoatEnv = max(skyCoat, vec3(0.0)) * (0.18 * smoothstep(0.10, 0.85, lightmap.y))
-						+ max(blockLightColor, vec3(0.0)) * 0.22;
+						+ max(blockLightColor, vec3(0.0)) * localRimGain;
 					FINAL_COLOR += clearcoatEnv * fresnelRim * latexGlossMask * handScale;
 
 					// Tight liquid-vinyl pinpoint highlight (pure multiply chain = ndoth^32, zero pow)

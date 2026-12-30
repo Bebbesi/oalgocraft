@@ -6,7 +6,9 @@
     "latexcraft:metallic_canopy_glades",
     "latexcraft:velvet_rubber_forest",
     "latexcraft:obsidian_spire_highlands",
-    "latexcraft:amethyst_crystal_savanna"
+    "latexcraft:amethyst_crystal_savanna",
+    "latexcraft:bioluminescent_geode_caverns",
+    "latexcraft:obsidian_magma_abyss"
   ],
   "liquid_settings": "ignore_waterlogging",
   "max_distance_from_center": 64,

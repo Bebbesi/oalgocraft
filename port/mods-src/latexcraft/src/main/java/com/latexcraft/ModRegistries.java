@@ -197,6 +197,9 @@ public final class ModRegistries {
         com.latexcraft.v2.relic.ModMusicDiscsV8.register(V3_ITEMS);
         com.latexcraft.v2.decor.ModDecorV8.register(V3_BLOCKS, V3_ITEMS);
         com.latexcraft.v2.nature.ModNatureV8.register(V3_BLOCKS, V3_ITEMS);
+        // Wave v1.0.67 The Eternal Sovereign Masterpiece: 4 Deep-Cavern & Citadel Creatures (61 Living Species) + 10 Grand Decorative, Lighting & Display Blocks
+        com.latexcraft.v2.mob.v9.ModEntitiesV9.register(modEventBus);
+        com.latexcraft.v2.decor.ModGrandDecorV9.register(V3_BLOCKS, V3_ITEMS);
         V3_BLOCKS.register(modEventBus);
         V3_ITEMS.register(modEventBus);
         V3_ENTITIES.register(modEventBus);

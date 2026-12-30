@@ -1,0 +1,1 @@
+- **CI:** the check that an `agent/*` branch stays inside its block works again. It failed because the checkout never fetched `main`.

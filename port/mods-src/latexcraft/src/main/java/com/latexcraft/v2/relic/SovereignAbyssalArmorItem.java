@@ -2,6 +2,7 @@ package com.latexcraft.v2.relic;
 
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.Objects;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.Holder;
@@ -18,6 +19,8 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.item.equipment.ArmorType;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
 import org.jspecify.annotations.Nullable;
 
 /**
@@ -33,11 +36,46 @@ import org.jspecify.annotations.Nullable;
  */
 public final class SovereignAbyssalArmorItem extends Item {
 
+    private static final AtomicBoolean EVENTS_REGISTERED = new AtomicBoolean(false);
+
     private final ArmorType armorType;
 
     public SovereignAbyssalArmorItem(ArmorType armorType, Item.Properties properties) {
         super(properties);
         this.armorType = Objects.requireNonNull(armorType, "armorType must not be null");
+    }
+
+    /**
+     * Idempotently registers the full-set {@link MobEffectEvent.Applicable} immunity listener on
+     * {@code gameEventBus} so {@code goo_coated_black} and {@code rubber_bound} are blocked
+     * immediately on application instead of waiting up to 19 ticks for {@link #inventoryTick}.
+     */
+    public static void registerEvents(IEventBus gameEventBus) {
+        if (gameEventBus != null && EVENTS_REGISTERED.compareAndSet(false, true)) {
+            gameEventBus.addListener(SovereignAbyssalArmorItem::onMobEffectApplicable);
+        }
+    }
+
+    public static boolean isEventsRegistered() {
+        return EVENTS_REGISTERED.get();
+    }
+
+    static void onMobEffectApplicable(MobEffectEvent.Applicable event) {
+        if (!(event.getEntity() instanceof Player player)
+                || player.level().isClientSide()
+                || !player.isAlive()
+                || player.isSpectator()) {
+            return;
+        }
+        MobEffectInstance effectInstance = event.getEffectInstance();
+        if (effectInstance == null) {
+            return;
+        }
+        if ((effectInstance.is(ModEffectsV2.GOO_COATED_BLACK)
+                || effectInstance.is(ModEffectsV2.RUBBER_BOUND))
+                && SovereignArmorMath.isFullSet(countEquippedPieces(player))) {
+            event.setResult(MobEffectEvent.Applicable.Result.DO_NOT_APPLY);
+        }
     }
 
     public ArmorType getArmorType() {

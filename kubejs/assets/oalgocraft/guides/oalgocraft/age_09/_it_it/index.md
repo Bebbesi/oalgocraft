@@ -41,7 +41,7 @@ Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviaz
 - **Macchinari e Lavorazioni:** Ender IO, Oritech, **Hostile Neural Networks (HNN)**, Easy Mob Farm e More Immersive Wires.
 - **Archiviazione e Logistica:** Refined Storage 2, Modular Routers, Chunk Loaders e Building Gadgets 2.
 - **Arsenale Tattico (Ecosistema TaCZ):** **LesRaisins Tactical Equipments**, **TaCZ Tactical Breaching**, **TACZ-addon**, **TaCZ Tweaks** e **Curios for Ammo Box**.
-- **LatexCraft e Dimensione Parallela:** Chimica del **Vulcanizzatore** e dell'Acciaio Gommato, **La Dimensione del Lattice** (10 biomi, caverne profonde, **100 strutture / 10 Mega-Dungeon**, **8 Boss Sovrani** + Leviatano, altari ripetibili, alchimia e galleria reale) e il **Latex Codex** da 18 capitoli.
+- **LatexCraft e Dimensione Parallela:** Chimica del **Vulcanizzatore** e dell'Acciaio Gommato, **La Dimensione del Lattice** (12 biomi — 10 di superficie + 2 caverne profonde, **140 strutture / 35 set / 15 Mega-Strutture**, **61 specie viventi**, **10 Boss Sovrani** + Leviatano, altari ripetibili, alchimia, 12 dipinti, 6 dischi musicali e galleria reale) e il **Latex Codex** da 18 capitoli.
 - *(Nota: Functional Storage si sblocca nell'Età 3, Tom's Storage / Pipez / Simple Magnets nell'Età 5 e PneumaticCraft nell'Età 8 — tutti ottimi alleati per le officine dell'Età 9.)*
 
 ### Nuovi rami facoltativi
@@ -61,7 +61,7 @@ Nell'Età 9 si sbloccano tutte le principali mod di energia elettrica, archiviaz
 | [4. Ender IO e Oritech](04_enderio_and_oritech.md) | Officine avanzate | Lega Energetica, Alloy Smelter, SAG Mill, nuclei e macchine Oritech |
 | [4b. HNN e Arsenale Tattico](hnn_and_tactical_arsenal.md) | Simulazione mob e tattica | Deep Learner, Simulation Chamber, Loot Fabricator, dotazione TaCZ |
 | [5. Lande Voltaiche e Boss](05_voltaic_wastes_and_boss.md) | Sintonizzazione e duello | Sintonizzazione Età 9, Lande Voltaiche, Guardiano Dimenticato |
-| [5b. La Dimensione del Lattice](05b_latex_dimension.md) | Reame parallelo e boss | Latex Codex, Portale Vulcanizzato, Alchimia, Altari Ripetibili, Boss 1–8 e 100 Strutture |
+| [5b. La Dimensione del Lattice](05b_latex_dimension.md) | Reame parallelo e boss | Latex Codex, Portale Vulcanizzato, Alchimia, Altari Ripetibili, Boss 1–10, 12 Biomi e 140 Strutture |
 | [6. Reliquia e Prossima Età](06_relic_and_next_age.md) | Sigillo e preparazione | Reliquia dell'Età Elettrica (conservata!), sblocco Età 10 e scorte atomiche |
 
 ## Nota sulle Reliquie

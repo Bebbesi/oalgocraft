@@ -68,7 +68,9 @@ class MegaAbyssalLabyrinthVaultTest {
             "latexcraft:bioluminescent_abyss_canyon",
             "latexcraft:obsidian_spire_highlands",
             "latexcraft:amethyst_crystal_savanna",
-            "latexcraft:pearlescent_latex_marsh"
+            "latexcraft:pearlescent_latex_marsh",
+            "latexcraft:bioluminescent_geode_caverns",
+            "latexcraft:obsidian_magma_abyss"
     );
 
     private static final Set<String> FORBIDDEN_BLOCKS = Set.of(
@@ -508,7 +510,7 @@ class MegaAbyssalLabyrinthVaultTest {
         assertTrue(Files.isRegularFile(tagPath), "Missing biome tag JSON: " + tagPath);
         JsonObject tagJson = parseJsonNoBomNoCrlf(tagPath);
         JsonArray vals = tagJson.getAsJsonArray("values");
-        assertEquals(10, vals.size(), "Expected all 10 latex_dimension biomes in has_structure tag");
+        assertEquals(12, vals.size(), "Expected all 12 latex_dimension biomes in has_structure tag");
         Set<String> actualBiomes = new HashSet<>();
         for (JsonElement el : vals) {
             actualBiomes.add(el.getAsString());

@@ -147,7 +147,7 @@ public final class InteractiveStatueBannerBlock extends Block implements SimpleW
         FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
         return this.defaultBlockState()
                 .setValue(FACING, context.getHorizontalDirection().getOpposite())
-                .setValue(WATERLOGGED, fluid.getType() == Fluids.WATER)
+                .setValue(WATERLOGGED, fluid.isSourceOfType(Fluids.WATER))
                 .setValue(RESONANCE_STEP, 0);
     }
 

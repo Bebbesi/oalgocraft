@@ -332,15 +332,6 @@
               }
             },
             {
-              "type": "latexcraft:bioluminescent_cave_axolotl",
-              "weight": 18,
-              "count": {
-                "type": "minecraft:uniform",
-                "min_inclusive": 1,
-                "max_inclusive": 3
-              }
-            },
-            {
               "type": "latexcraft:pearlescent_jelly_leviathan",
               "weight": 18,
               "count": {
@@ -384,6 +375,17 @@
               "type": "latexcraft:cavern_crystal_wisp",
               "weight": 16,
               "count": 1
+            }
+          ],
+          "underground_water_creature": [
+            {
+              "type": "latexcraft:bioluminescent_cave_axolotl",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 3
+              }
             }
           ]
         }
@@ -442,7 +444,6 @@
       "latexcraft:cracked_goo_vent_field"
     ],
     [
-      "latexcraft:cave_basalt_rib_pillars",
       "latexcraft:cave_dripping_stalactites",
       "latexcraft:cave_stalagmite_spires",
       "latexcraft:cave_crystal_ceiling_clusters",
@@ -465,7 +466,6 @@
       "latexcraft:crimson_spore_cap_patch",
       "latexcraft:black_latex_mushroom_patch",
       "latexcraft:hanging_goo_tendril_patch",
-      "latexcraft:cave_giant_rose_mushroom",
       "latexcraft:cave_luminous_mushroom_groves",
       "latexcraft:cave_bioluminescent_floor_oasis",
       "latexcraft:v61_aquatic_coral_anemone_bed",
@@ -476,9 +476,7 @@
       "latexcraft:v64_bioluminescent_mushroom_grove",
       "latexcraft:v64_weeping_rose_vine_curtain",
       "latexcraft:v64_underwater_tube_worm_reef",
-      "latexcraft:v65_cavern_bioluminescent_bridge",
       "latexcraft:v65_cavern_liquid_goo_waterfall",
-      "latexcraft:v65_cavern_giant_crystal_cluster_arch",
       "latexcraft:v65_abyssal_hydrothermal_chimney_reef",
       "latexcraft:v66_cavern_glowing_spore_canopy",
       "latexcraft:v66_abyssal_sea_fan_garden"

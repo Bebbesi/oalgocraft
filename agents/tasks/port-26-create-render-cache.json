@@ -1,0 +1,11 @@
+{
+  "id": "port-26-create-render-cache",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Let Minecraft draw the models of Create addons",
+  "description": "CachedBufferer, the class that patch_create_addons_abi_26_4.py added for the Create addons, has two caches that nobody registered. The client crashed as soon as it drew a block that uses them: more than 100 blocks of Electro Energetics, More Propulsion, Creating Space, Bits 'n' Bobs, Create Atomic and Simulated Thrusters. With the crash gone, moving parts were black, in the wrong place or missing, because every part kept a reference to the same model from the cache until it was drawn. patch_create_addon_render_state_26_4.py registers the caches and gives every part its own copy.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Create-Suite-26.4.jar still has to be published."
+}

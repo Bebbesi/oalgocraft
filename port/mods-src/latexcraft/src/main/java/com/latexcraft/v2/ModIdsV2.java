@@ -311,6 +311,18 @@ public final class ModIdsV2 {
     public static final String OBSIDIAN_CRYSTAL_CLUSTER_TALL = "obsidian_crystal_cluster_tall";
     public static final String CRIMSON_VELVET_CAP_FUNGUS = "crimson_velvet_cap_fungus";
 
+    // Wave v1.0.67 Eternal Sovereign Masterpiece: 10 Final Grand Decorative, Lighting & Display Blocks
+    public static final String OBSIDIAN_ROSE_CHANDELIER_GRAND = "obsidian_rose_chandelier_grand";
+    public static final String AMETHYST_STAINED_GLASS_PANE = "amethyst_stained_glass_pane";
+    public static final String ROSE_STAINED_GLASS_PANE = "rose_stained_glass_pane";
+    public static final String GILDED_OBSIDIAN_FENCE = "gilded_obsidian_fence";
+    public static final String GILDED_OBSIDIAN_FENCE_GATE = "gilded_obsidian_fence_gate";
+    public static final String VELVET_CARPET_RUNNER = "velvet_carpet_runner";
+    public static final String OBSIDIAN_TROPHY_DISPLAY_SHELF = "obsidian_trophy_display_shelf";
+    public static final String BIOLUMINESCENT_FLOOR_GRATE = "bioluminescent_floor_grate";
+    public static final String CHROME_HOLOGRAM_GLOBE = "chrome_hologram_globe";
+    public static final String OBSIDIAN_INCENSE_CENSER = "obsidian_incense_censer";
+
     // -------------------------------------------------------------------------
     // Fluids (6 fluid entries: 3 still + 3 flowing)
     // -------------------------------------------------------------------------
@@ -467,6 +479,11 @@ public final class ModIdsV2 {
     public static final String OBSIDIAN_LANTERN_OWL_SPAWN_EGG = "obsidian_lantern_owl_spawn_egg";
     public static final String CRIMSON_CAVERN_SERPENT_SPAWN_EGG = "crimson_cavern_serpent_spawn_egg";
     public static final String PEARLESCENT_JELLY_LEVIATHAN_SPAWN_EGG = "pearlescent_jelly_leviathan_spawn_egg";
+    // Wave v1.0.67: 4 V9 Deep-Cavern & Citadel Creature Spawn Eggs (61 total)
+    public static final String GEODE_CRYSTAL_CRAB_SPAWN_EGG = "geode_crystal_crab_spawn_egg";
+    public static final String ABYSSAL_MAGMA_SALAMANDER_SPAWN_EGG = "abyssal_magma_salamander_spawn_egg";
+    public static final String VELVET_SPORE_DRIFTER_SPAWN_EGG = "velvet_spore_drifter_spawn_egg";
+    public static final String OBSIDIAN_GARGOYLE_STALKER_SPAWN_EGG = "obsidian_gargoyle_stalker_spawn_egg";
 
     // -------------------------------------------------------------------------
     // Entities (29: 8 v2.0 + 6 v1.0.56 predators + 15 Track-E species/bosses)
@@ -538,6 +555,11 @@ public final class ModIdsV2 {
     public static final String OBSIDIAN_LANTERN_OWL = "obsidian_lantern_owl";
     public static final String CRIMSON_CAVERN_SERPENT = "crimson_cavern_serpent";
     public static final String PEARLESCENT_JELLY_LEVIATHAN = "pearlescent_jelly_leviathan";
+    // Wave v1.0.67: 4 V9 Deep-Cavern & Citadel Creatures (61 living species / 66 total)
+    public static final String GEODE_CRYSTAL_CRAB = "geode_crystal_crab";
+    public static final String ABYSSAL_MAGMA_SALAMANDER = "abyssal_magma_salamander";
+    public static final String VELVET_SPORE_DRIFTER = "velvet_spore_drifter";
+    public static final String OBSIDIAN_GARGOYLE_STALKER = "obsidian_gargoyle_stalker";
 
     // -------------------------------------------------------------------------
     // MobEffects (5)
@@ -562,6 +584,9 @@ public final class ModIdsV2 {
     public static final String OBSIDIAN_SPIRE_HIGHLANDS = "obsidian_spire_highlands";
     public static final String AMETHYST_CRYSTAL_SAVANNA = "amethyst_crystal_savanna";
     public static final String PEARLESCENT_LATEX_MARSH = "pearlescent_latex_marsh";
+    // Wave v1.0.67: +2 Subterranean Deep-Cavern Biomes (12/12 total!)
+    public static final String BIOLUMINESCENT_GEODE_CAVERNS = "bioluminescent_geode_caverns";
+    public static final String OBSIDIAN_MAGMA_ABYSS = "obsidian_magma_abyss";
     public static final String LATEX_PRISON_FORTRESS = "latex_prison_fortress";
     public static final String LATEX_CULT_OUTPOST = "latex_cult_outpost";
     public static final String LEVIATHAN_CITADEL = "leviathan_citadel";
@@ -694,6 +719,22 @@ public final class ModIdsV2 {
     public static final String ABYSSAL_SUNKEN_BELL_SANCTUARY = "abyssal_sunken_bell_sanctuary";
     public static final String ABYSSAL_HYDROTHERMAL_RESEARCH_POD = "abyssal_hydrothermal_research_pod";
     public static final String MARSH_BIOLUMINESCENT_LANTERN_BRIDGE = "marsh_bioluminescent_lantern_bridge";
+    // Wave v1.0.67: +2 Grand Monuments (#14 & #15) + 6 Deep-Cavern + 7 Pantheon Surface Wonders -> 140/140 total!
+    public static final String MEGA_BIOLUMINESCENT_GEODE_BASILICA = "mega_bioluminescent_geode_basilica";
+    public static final String MEGA_OBSIDIAN_SOVEREIGN_COLOSSEUM = "mega_obsidian_sovereign_colosseum";
+    public static final String CAVE_BIOLUMINESCENT_MUSHROOM_SANCTUM = "cave_bioluminescent_mushroom_sanctum";
+    public static final String CAVE_MAGMA_ABYSS_FORGE_BRIDGE = "cave_magma_abyss_forge_bridge";
+    public static final String CAVE_OBSIDIAN_GEODE_VAULT = "cave_obsidian_geode_vault";
+    public static final String CAVE_SUBTERRANEAN_WATERFALL_SHRINE = "cave_subterranean_waterfall_shrine";
+    public static final String CAVE_CRYSTAL_ORGAN_CLOISTER = "cave_crystal_organ_cloister";
+    public static final String CAVE_ABYSSAL_BATHHOUSE_OASIS = "cave_abyssal_bathhouse_oasis";
+    public static final String VELVET_ROYAL_STABLES_PAVILION = "velvet_royal_stables_pavilion";
+    public static final String ABYSSAL_MANTA_HARBOR_PIER = "abyssal_manta_harbor_pier";
+    public static final String OBSIDIAN_SKY_CITADEL_GATE = "obsidian_sky_citadel_gate";
+    public static final String AMETHYST_CRYSTAL_BOTANICAL_DOME = "amethyst_crystal_botanical_dome";
+    public static final String CRIMSON_OBSIDIAN_BATHHOUSE = "crimson_obsidian_bathhouse";
+    public static final String PEARLESCENT_GRAND_PAGODA_BRIDGE = "pearlescent_grand_pagoda_bridge";
+    public static final String CITADEL_PANTHEON_HALL_OF_HEROES = "citadel_pantheon_hall_of_heroes";
 
     // -------------------------------------------------------------------------
     // Sounds (51: 18 upgraded v2.0 + 33 brand-new v1.0.56 Studio DSP SFX)
@@ -836,6 +877,13 @@ public final class ModIdsV2 {
     public static final String V8_JELLY_PULSE = "v8_jelly_pulse";
     public static final String MUSIC_CRYSTAL_CAVERNS = "music_crystal_caverns";
     public static final String MUSIC_ECLIPSE_PANTHEON = "music_eclipse_pantheon";
+    // Wave v1.0.67: 6 V9 Deep-Cavern Creature & Celestial FX Studio SFX
+    public static final String V9_GEODE_CRAB_CLACK = "v9_geode_crab_clack";
+    public static final String V9_MAGMA_SALAMANDER_HISS = "v9_magma_salamander_hiss";
+    public static final String V9_SPORE_DRIFTER_HUM = "v9_spore_drifter_hum";
+    public static final String V9_GARGOYLE_SCREECH = "v9_gargoyle_screech";
+    public static final String V9_SHOOTING_STAR_CHIME = "v9_shooting_star_chime";
+    public static final String V9_GOO_RAIN_SPLASH = "v9_goo_rain_splash";
 
     // -------------------------------------------------------------------------
     // Auxiliary v2 IDs (Creative Tab, BlockEntities)
@@ -1072,6 +1120,20 @@ public final class ModIdsV2 {
             CRIMSON_VELVET_CAP_FUNGUS
     );
 
+    /** All 10 Wave v1.0.67 Eternal Sovereign Masterpiece Grand Decorative, Lighting & Display blocks. */
+    public static final List<String> V67_EXPANSION_BLOCK_IDS = List.of(
+            OBSIDIAN_ROSE_CHANDELIER_GRAND,
+            AMETHYST_STAINED_GLASS_PANE,
+            ROSE_STAINED_GLASS_PANE,
+            GILDED_OBSIDIAN_FENCE,
+            GILDED_OBSIDIAN_FENCE_GATE,
+            VELVET_CARPET_RUNNER,
+            OBSIDIAN_TROPHY_DISPLAY_SHELF,
+            BIOLUMINESCENT_FLOOR_GRATE,
+            CHROME_HOLOGRAM_GLOBE,
+            OBSIDIAN_INCENSE_CENSER
+    );
+
     public static final List<String> BLOCK_IDS = Stream.of(
             List.of(
                     LATEX_VACBED,
@@ -1145,7 +1207,8 @@ public final class ModIdsV2 {
             V63_EXPANSION_BLOCK_IDS,
             V64_EXPANSION_BLOCK_IDS,
             V65_EXPANSION_BLOCK_IDS,
-            V66_EXPANSION_BLOCK_IDS
+            V66_EXPANSION_BLOCK_IDS,
+            V67_EXPANSION_BLOCK_IDS
     ).flatMap(List::stream).toList();
 
     /** Non-fluid, non-portal blocks that carry a placeable BlockItem in the unified Creative tab. */
@@ -1296,7 +1359,11 @@ public final class ModIdsV2 {
             AMETHYST_CRYSTAL_FOX_SPAWN_EGG,
             OBSIDIAN_LANTERN_OWL_SPAWN_EGG,
             CRIMSON_CAVERN_SERPENT_SPAWN_EGG,
-            PEARLESCENT_JELLY_LEVIATHAN_SPAWN_EGG
+            PEARLESCENT_JELLY_LEVIATHAN_SPAWN_EGG,
+            GEODE_CRYSTAL_CRAB_SPAWN_EGG,
+            ABYSSAL_MAGMA_SALAMANDER_SPAWN_EGG,
+            VELVET_SPORE_DRIFTER_SPAWN_EGG,
+            OBSIDIAN_GARGOYLE_STALKER_SPAWN_EGG
     );
 
     public static final List<String> ENTITY_IDS = List.of(
@@ -1361,7 +1428,11 @@ public final class ModIdsV2 {
             AMETHYST_CRYSTAL_FOX,
             OBSIDIAN_LANTERN_OWL,
             CRIMSON_CAVERN_SERPENT,
-            PEARLESCENT_JELLY_LEVIATHAN
+            PEARLESCENT_JELLY_LEVIATHAN,
+            GEODE_CRYSTAL_CRAB,
+            ABYSSAL_MAGMA_SALAMANDER,
+            VELVET_SPORE_DRIFTER,
+            OBSIDIAN_GARGOYLE_STALKER
     );
 
     public static final List<String> MOB_EFFECT_IDS = List.of(
@@ -1382,7 +1453,9 @@ public final class ModIdsV2 {
             BIOLUMINESCENT_ABYSS_CANYON,
             OBSIDIAN_SPIRE_HIGHLANDS,
             AMETHYST_CRYSTAL_SAVANNA,
-            PEARLESCENT_LATEX_MARSH
+            PEARLESCENT_LATEX_MARSH,
+            BIOLUMINESCENT_GEODE_CAVERNS,
+            OBSIDIAN_MAGMA_ABYSS
     );
 
     public static final List<String> STRUCTURE_IDS = List.of(
@@ -1510,7 +1583,22 @@ public final class ModIdsV2 {
             CAVE_SUBTERRANEAN_AQUEDUCT_NEXUS,
             ABYSSAL_SUNKEN_BELL_SANCTUARY,
             ABYSSAL_HYDROTHERMAL_RESEARCH_POD,
-            MARSH_BIOLUMINESCENT_LANTERN_BRIDGE
+            MARSH_BIOLUMINESCENT_LANTERN_BRIDGE,
+            MEGA_BIOLUMINESCENT_GEODE_BASILICA,
+            MEGA_OBSIDIAN_SOVEREIGN_COLOSSEUM,
+            CAVE_BIOLUMINESCENT_MUSHROOM_SANCTUM,
+            CAVE_MAGMA_ABYSS_FORGE_BRIDGE,
+            CAVE_OBSIDIAN_GEODE_VAULT,
+            CAVE_SUBTERRANEAN_WATERFALL_SHRINE,
+            CAVE_CRYSTAL_ORGAN_CLOISTER,
+            CAVE_ABYSSAL_BATHHOUSE_OASIS,
+            VELVET_ROYAL_STABLES_PAVILION,
+            ABYSSAL_MANTA_HARBOR_PIER,
+            OBSIDIAN_SKY_CITADEL_GATE,
+            AMETHYST_CRYSTAL_BOTANICAL_DOME,
+            CRIMSON_OBSIDIAN_BATHHOUSE,
+            PEARLESCENT_GRAND_PAGODA_BRIDGE,
+            CITADEL_PANTHEON_HALL_OF_HEROES
     );
 
     public static final List<String> WORLDGEN_IDS = Stream.of(
@@ -1644,7 +1732,13 @@ public final class ModIdsV2 {
             V8_SERPENT_HISS,
             V8_JELLY_PULSE,
             MUSIC_CRYSTAL_CAVERNS,
-            MUSIC_ECLIPSE_PANTHEON
+            MUSIC_ECLIPSE_PANTHEON,
+            V9_GEODE_CRAB_CLACK,
+            V9_MAGMA_SALAMANDER_HISS,
+            V9_SPORE_DRIFTER_HUM,
+            V9_GARGOYLE_SCREECH,
+            V9_SHOOTING_STAR_CHIME,
+            V9_GOO_RAIN_SPLASH
     );
 
     public static final List<String> ALL_V2_ITEM_IDS = Stream.concat(

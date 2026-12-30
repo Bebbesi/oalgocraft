@@ -23,6 +23,8 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.TamableAnimal;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -39,6 +41,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.event.EventHooks;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Pressurized glossy latex goo projectile ({@code latexcraft:latex_goo_projectile}).
@@ -142,13 +146,16 @@ public class LatexGooProjectileEntity extends ThrowableItemProjectile {
         }
         Entity target = result.getEntity();
         Entity owner = this.getOwner();
-        target.hurtServer(
+        boolean hurt = target.hurtServer(
                 serverLevel,
                 serverLevel.damageSources().thrown(this, owner),
                 WeaponMechanics.GOO_PROJECTILE_IMPACT_DAMAGE
         );
 
-        if (target instanceof LivingEntity living) {
+        if (hurt
+                && target instanceof LivingEntity living
+                && living.isAlive()
+                && !GooImmunityHelper.hasGooImmunity(living)) {
             living.addEffect(
                     new MobEffectInstance(
                             MobEffects.SLOWNESS,
@@ -174,7 +181,9 @@ public class LatexGooProjectileEntity extends ThrowableItemProjectile {
             living.needsSync = true;
         }
 
-        tryPlaceTemporaryGooPuddle(serverLevel, target.blockPosition());
+        if (hurt) {
+            tryPlaceTemporaryGooPuddle(serverLevel, target.blockPosition(), owner);
+        }
     }
 
     @Override
@@ -183,13 +192,14 @@ public class LatexGooProjectileEntity extends ThrowableItemProjectile {
         if (!(this.level() instanceof ServerLevel serverLevel)) {
             return;
         }
+        Entity owner = this.getOwner();
         BlockPos hitPos = result.getBlockPos();
         BlockPos candidate = result.getDirection() == Direction.UP
                 ? hitPos.above()
                 : hitPos.relative(result.getDirection());
 
-        if (!tryPlaceTemporaryGooPuddle(serverLevel, candidate) && result.getDirection() != Direction.UP) {
-            tryPlaceTemporaryGooPuddle(serverLevel, hitPos.above());
+        if (!tryPlaceTemporaryGooPuddle(serverLevel, candidate, owner) && result.getDirection() != Direction.UP) {
+            tryPlaceTemporaryGooPuddle(serverLevel, hitPos.above(), owner);
         }
 
         Vec3 impact = result.getLocation();
@@ -202,15 +212,13 @@ public class LatexGooProjectileEntity extends ThrowableItemProjectile {
                 impact.y + splashRadius,
                 impact.z + splashRadius
         );
-        Entity owner = this.getOwner();
         List<LivingEntity> splashed = serverLevel.getEntitiesOfClass(
                 LivingEntity.class,
                 splashBox,
-                entity -> entity.isAlive() && !entity.isSpectator()
+                entity -> isValidGooSplashTarget(owner, entity)
         );
         for (LivingEntity living : splashed) {
-            if (living.position().distanceTo(impact) <= splashRadius
-                    && !GooImmunityHelper.hasGooImmunity(living)) {
+            if (living.position().distanceTo(impact) <= splashRadius) {
                 living.addEffect(
                         new MobEffectInstance(
                                 MobEffects.SLOWNESS,
@@ -229,6 +237,31 @@ public class LatexGooProjectileEntity extends ThrowableItemProjectile {
                 );
             }
         }
+    }
+
+    private static boolean isValidGooSplashTarget(@Nullable Entity owner, LivingEntity candidate) {
+        if (candidate == null || !candidate.isAlive() || candidate.isSpectator()) {
+            return false;
+        }
+        if (owner != null) {
+            if (candidate == owner || candidate.isAlliedTo(owner)) {
+                return false;
+            }
+            if (candidate instanceof TamableAnimal pet
+                    && owner instanceof LivingEntity livingOwner
+                    && pet.isOwnedBy(livingOwner)) {
+                return false;
+            }
+        }
+        if (candidate instanceof Player other) {
+            if (other.isCreative()) {
+                return false;
+            }
+            if (owner instanceof Player ownerPlayer && !ownerPlayer.canHarmPlayer(other)) {
+                return false;
+            }
+        }
+        return !GooImmunityHelper.hasGooImmunity(candidate);
     }
 
     @Override
@@ -264,17 +297,37 @@ public class LatexGooProjectileEntity extends ThrowableItemProjectile {
     /**
      * Attempts to place a temporary {@code latexcraft:latex_goo_trap} puddle at {@code placePos},
      * setting its {@code temporary} boolean property when present and scheduling its decay tick.
+     * Guards build height, loaded chunks, world border, existing fluids, and non-player mob griefing.
      */
-    private static boolean tryPlaceTemporaryGooPuddle(ServerLevel level, BlockPos placePos) {
+    private static boolean tryPlaceTemporaryGooPuddle(
+            ServerLevel level,
+            BlockPos placePos,
+            @Nullable Entity owner
+    ) {
+        if (placePos == null
+                || level.isOutsideBuildHeight(placePos)
+                || !level.isLoaded(placePos)
+                || !level.getWorldBorder().isWithinBounds(placePos)) {
+            return false;
+        }
+        if (owner != null && !(owner instanceof Player) && !EventHooks.canEntityGrief(level, owner)) {
+            return false;
+        }
+        BlockPos supportPos = placePos.below();
+        if (level.isOutsideBuildHeight(supportPos) || !level.isLoaded(supportPos)) {
+            return false;
+        }
         Optional<Block> trapOpt = BuiltInRegistries.BLOCK.getOptional(ModIds.id(ModIds.LATEX_GOO_TRAP));
         if (trapOpt.isEmpty()) {
             return false;
         }
         BlockState existing = level.getBlockState(placePos);
+        if (!existing.getFluidState().isEmpty()) {
+            return false;
+        }
         if (!existing.isAir() && !existing.canBeReplaced()) {
             return false;
         }
-        BlockPos supportPos = placePos.below();
         BlockState support = level.getBlockState(supportPos);
         if (!support.isFaceSturdy(level, supportPos, Direction.UP)) {
             return false;

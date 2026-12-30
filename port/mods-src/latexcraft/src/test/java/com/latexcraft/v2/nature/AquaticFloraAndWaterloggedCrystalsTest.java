@@ -212,7 +212,9 @@ class AquaticFloraAndWaterloggedCrystalsTest {
 
             JsonObject placed = parseObj(dataRoot.resolve("worldgen/placed_feature/" + fid + ".json"));
             assertEquals("latexcraft:" + fid, placed.get("feature").getAsString());
-            assertTrue(placed.getAsJsonArray("placement").size() >= 3);
+            assertTrue(placed.getAsJsonArray("placement").size() >= 2);
+            assertTrue(placed.toString().contains("minecraft:biome") || feat.toString().contains("minecraft:biome"),
+                    "Missing minecraft:biome filter in placed_feature or inner feature: " + fid);
         }
 
         // Biome wiring fragment

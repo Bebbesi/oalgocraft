@@ -43,6 +43,7 @@ public class CrossSeatEntity extends Entity {
             SynchedEntityData.defineId(CrossSeatEntity.class, EntityDataSerializers.INT);
 
     private int emptyTicks;
+    private boolean configured;
     private boolean hadPassenger;
     private boolean released;
 
@@ -71,6 +72,7 @@ public class CrossSeatEntity extends Entity {
         Direction safeFacing = CrossPoseMath.normalizeHorizontal(facing);
         CrossPose safePose = pose != null ? pose : CrossPose.X_SPREAD;
 
+        this.configured = lowerCrossPos != null;
         this.entityData.set(DATA_CROSS_POS, safePos);
         this.entityData.set(DATA_FACING_2D, safeFacing.get2DDataValue());
         this.entityData.set(DATA_POSE_ORDINAL, safePose.ordinal());
@@ -318,13 +320,20 @@ public class CrossSeatEntity extends Entity {
         }
     }
 
+    public boolean isConfigured() {
+        return this.configured;
+    }
+
     private boolean isCrossIntact(ServerLevel level) {
-        BlockPos lowerPos = getCrossPos();
-        if (lowerPos.equals(BlockPos.ZERO)) {
+        if (!this.configured) {
             return false;
         }
+        BlockPos lowerPos = getCrossPos();
         BlockPos upperPos = lowerPos.above();
-        if (!level.isLoaded(lowerPos) || !level.isLoaded(upperPos)) {
+        if (level.isOutsideBuildHeight(lowerPos)
+                || level.isOutsideBuildHeight(upperPos)
+                || !level.isLoaded(lowerPos)
+                || !level.isLoaded(upperPos)) {
             return false;
         }
         BlockState lowerState = level.getBlockState(lowerPos);

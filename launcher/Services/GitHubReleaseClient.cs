@@ -21,16 +21,21 @@ public sealed record GitHubReleaseFetchResult(
 /// Shared, ETag-aware client for the latest GitHub release of Bebbesi/oalgocraft.
 /// Reuses one response between launcher self-update checks and modpack sync, and sends If-None-Match so
 /// unchanged checks return 304 Not Modified without consuming GitHub's unauthenticated rate limit.
+/// With includePrereleases (the Development channel) it answers with the newest release or pre-release that has a
+/// modpack.zip; use a separate client and cache file for that, so the launcher's own updates stay on stable releases.
 /// </summary>
 public sealed class GitHubReleaseClient : IDisposable
 {
     public const string Repository = "Bebbesi/oalgocraft";
     private static readonly Uri LatestReleaseUri = new($"https://api.github.com/repos/{Repository}/releases/latest");
+    // GitHub sorts this list by commit date, not by publishing date, so look at a full page and compare the dates.
+    private static readonly Uri AllReleasesUri = new($"https://api.github.com/repos/{Repository}/releases?per_page=50");
 
     private readonly HttpClient _http;
     private readonly bool _ownsHttp;
     private readonly string? _cachePath;
     private readonly TimeSpan _memoryTtl;
+    private readonly bool _includePrereleases;
     private readonly SemaphoreSlim _gate = new(1, 1);
 
     private bool _diskLoaded;
@@ -38,23 +43,28 @@ public sealed class GitHubReleaseClient : IDisposable
     private GitHubReleaseInfo? _cached;
     private DateTimeOffset _lastValidatedUtc = DateTimeOffset.MinValue;
 
-    public GitHubReleaseClient()
+    public GitHubReleaseClient(bool includePrereleases = false)
         : this(
             CreateDefaultHttpClient(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(10) }),
             ownsHttp: true,
-            cachePath: DefaultCachePath,
-            memoryTtl: TimeSpan.FromSeconds(10))
+            cachePath: includePrereleases ? DevelopmentCachePath : DefaultCachePath,
+            memoryTtl: TimeSpan.FromSeconds(10),
+            includePrereleases: includePrereleases)
     {
     }
 
     /// <summary>With a given handler and optional disk cache path, for tests.</summary>
-    public GitHubReleaseClient(HttpMessageHandler handler, string? cachePath = null, TimeSpan? memoryTtl = null)
-        : this(CreateDefaultHttpClient(handler), ownsHttp: true, cachePath: cachePath, memoryTtl: memoryTtl)
+    public GitHubReleaseClient(HttpMessageHandler handler, string? cachePath = null, TimeSpan? memoryTtl = null,
+        bool includePrereleases = false)
+        : this(CreateDefaultHttpClient(handler), ownsHttp: true, cachePath: cachePath, memoryTtl: memoryTtl,
+            includePrereleases: includePrereleases)
     {
     }
 
-    internal GitHubReleaseClient(HttpClient http, bool ownsHttp, string? cachePath = null, TimeSpan? memoryTtl = null)
+    internal GitHubReleaseClient(HttpClient http, bool ownsHttp, string? cachePath = null, TimeSpan? memoryTtl = null,
+        bool includePrereleases = false)
     {
+        _includePrereleases = includePrereleases;
         _http = http;
         _ownsHttp = ownsHttp;
         _cachePath = cachePath;
@@ -63,6 +73,9 @@ public sealed class GitHubReleaseClient : IDisposable
 
     public static string DefaultCachePath =>
         Path.Combine(LauncherUpdater.UpdaterDataDirectory, "github-release-cache.json");
+
+    public static string DevelopmentCachePath =>
+        Path.Combine(LauncherUpdater.UpdaterDataDirectory, "github-release-cache-development.json");
 
     /// <summary>True only for HTTPS URLs hosted on github.com or a subdomain of github.com.</summary>
     public static bool IsTrustedGitHubDownloadUri(Uri? uri) =>
@@ -91,7 +104,8 @@ public sealed class GitHubReleaseClient : IDisposable
                 return new GitHubReleaseFetchResult(_cached, StatusCode: null, FromCache: true, NotModified: false, NetworkError: null);
             }
 
-            using var request = new HttpRequestMessage(HttpMethod.Get, LatestReleaseUri);
+            using var request = new HttpRequestMessage(HttpMethod.Get,
+                _includePrereleases ? AllReleasesUri : LatestReleaseUri);
             request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
             request.Headers.Add("X-GitHub-Api-Version", "2022-11-28");
             if (!forceRefresh && !string.IsNullOrWhiteSpace(_etag) && _cached is not null)
@@ -115,7 +129,9 @@ public sealed class GitHubReleaseClient : IDisposable
                 }
 
                 var body = await response.Content.ReadAsStringAsync(cts.Token);
-                var parsed = ParseReleaseJson(body);
+                var parsed = _includePrereleases ? ParseNewestRelease(body) : ParseReleaseJson(body);
+                if (parsed is null) // the list has no release with a modpack.zip
+                    return new GitHubReleaseFetchResult(null, HttpStatusCode.NotFound, FromCache: false, NotModified: false, NetworkError: null);
                 var etag = response.Headers.ETag?.ToString();
                 if (string.IsNullOrWhiteSpace(etag) && response.Headers.TryGetValues("ETag", out var values))
                     etag = values.FirstOrDefault();
@@ -141,7 +157,33 @@ public sealed class GitHubReleaseClient : IDisposable
     internal static GitHubReleaseInfo ParseReleaseJson(string json)
     {
         using var document = JsonDocument.Parse(json);
-        var root = document.RootElement;
+        return ParseRelease(document.RootElement);
+    }
+
+    /// <summary>The last published release or pre-release with a modpack.zip in GitHub's release list, or null.</summary>
+    internal static GitHubReleaseInfo? ParseNewestRelease(string json)
+    {
+        using var document = JsonDocument.Parse(json);
+        GitHubReleaseInfo? newest = null;
+        var newestDate = DateTimeOffset.MinValue;
+        foreach (var element in document.RootElement.EnumerateArray())
+        {
+            if (element.TryGetProperty("draft", out var draft) && draft.ValueKind == JsonValueKind.True)
+                continue;
+            if (!element.TryGetProperty("published_at", out var date) || date.ValueKind != JsonValueKind.String ||
+                !date.TryGetDateTimeOffset(out var published) || published <= newestDate)
+                continue;
+            var release = ParseRelease(element);
+            if (!release.Assets.Any(a => a.Name.Equals(PackSyncService.AssetName, StringComparison.OrdinalIgnoreCase)))
+                continue;
+            newest = release;
+            newestDate = published;
+        }
+        return newest;
+    }
+
+    private static GitHubReleaseInfo ParseRelease(JsonElement root)
+    {
         var tag = root.GetProperty("tag_name").GetString() ?? "";
         var assets = new List<GitHubReleaseAsset>();
         if (root.TryGetProperty("assets", out var assetsElement) && assetsElement.ValueKind == JsonValueKind.Array)

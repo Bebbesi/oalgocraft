@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:bioluminescent_geode_caverns",
+    "latexcraft:obsidian_magma_abyss",
+    "latexcraft:crimson_resin_grottos",
+    "latexcraft:amethyst_crystal_savanna",
+    "latexcraft:bioluminescent_abyss_canyon"
+  ]
+}

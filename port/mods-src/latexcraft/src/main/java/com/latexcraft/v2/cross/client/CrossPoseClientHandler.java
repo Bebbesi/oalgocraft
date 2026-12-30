@@ -9,6 +9,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.entity.ClientAvatarEntity;
+import net.minecraft.client.model.HumanoidModel;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.NoopRenderer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
@@ -80,6 +81,83 @@ public final class CrossPoseClientHandler {
         modEventBus.addListener(CrossPoseClientHandler::onRegisterRenderStateModifiers);
         NeoForge.EVENT_BUS.addListener(EventPriority.LOWEST, CrossPoseClientHandler::onRenderLivingPre);
         NeoForge.EVENT_BUS.addListener(EventPriority.HIGHEST, CrossPoseClientHandler::onRenderLivingPost);
+    }
+
+    /**
+     * Applies an active St. Andrew's Cross limb pose from {@code state} onto any
+     * {@link HumanoidModel} (both {@code PlayerModel} via {@code CrossPosePlayerModelMixin} and
+     * standalone wearable overlay models inside {@code LatexArmorLayer}) with zero allocations.
+     *
+     * @return {@code true} if a cross pose was active and applied, {@code false} otherwise
+     */
+    public static boolean applyHumanoidCrossPose(
+            @Nullable HumanoidModel<?> model,
+            @Nullable AvatarRenderState state
+    ) {
+        if (model == null || state == null) {
+            return false;
+        }
+        try {
+            @Nullable CrossPoseRenderData data = state.getRenderData(RENDER_DATA_KEY);
+            if (data == null || data.limbPose() == null) {
+                return false;
+            }
+            CrossPoseMath.LimbPose pose = data.limbPose();
+
+            // Clear residual vanilla sitting/crouching/walking offsets before applying the cross pose.
+            model.head.resetPose();
+            model.body.resetPose();
+            model.leftArm.resetPose();
+            model.rightArm.resetPose();
+            model.leftLeg.resetPose();
+            model.rightLeg.resetPose();
+
+            float dropY = pose.verticalModelDropPx();
+            if (dropY != 0.0F) {
+                model.head.y += dropY;
+                model.body.y += dropY;
+                model.leftArm.y += dropY;
+                model.rightArm.y += dropY;
+                model.leftLeg.y += dropY;
+                model.rightLeg.y += dropY;
+            }
+
+            // Head: preset pitch/yaw/roll plus subtle clamped player camera look so avatars stay alive.
+            float lookPitch = CrossPoseMath.clampLookPitchRad(state.xRot);
+            float lookYaw = CrossPoseMath.clampLookYawRad(state.yRot);
+            model.head.xRot = pose.headXRot() + lookPitch;
+            model.head.yRot = pose.headYRot() + lookYaw;
+            model.head.zRot = pose.headZRot();
+
+            // Torso
+            model.body.xRot = pose.bodyXRot();
+            model.body.yRot = pose.bodyYRot();
+            model.body.zRot = pose.bodyZRot();
+
+            // Arms (+zRot raises rightArm outward/up, -zRot raises leftArm outward/up)
+            model.leftArm.xRot = pose.leftArmXRot();
+            model.leftArm.yRot = pose.leftArmYRot();
+            model.leftArm.zRot = pose.leftArmZRot();
+
+            model.rightArm.xRot = pose.rightArmXRot();
+            model.rightArm.yRot = pose.rightArmYRot();
+            model.rightArm.zRot = pose.rightArmZRot();
+
+            // Legs (+zRot spreads rightLeg outward, -zRot spreads leftLeg outward)
+            model.leftLeg.xRot = pose.leftLegXRot();
+            model.leftLeg.yRot = pose.leftLegYRot();
+            model.leftLeg.zRot = pose.leftLegZRot();
+
+            model.rightLeg.xRot = pose.rightLegXRot();
+            model.rightLeg.yRot = pose.rightLegYRot();
+            model.rightLeg.zRot = pose.rightLegZRot();
+
+            // Keep hat synced at local PartPose.ZERO so it inherits head transforms 1:1.
+            model.hat.resetPose();
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
     }
 
     private static void onRegisterRenderStateModifiers(RegisterRenderStateModifiersEvent event) {

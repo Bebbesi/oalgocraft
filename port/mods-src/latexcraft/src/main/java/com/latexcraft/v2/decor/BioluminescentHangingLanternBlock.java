@@ -72,7 +72,7 @@ public class BioluminescentHangingLanternBlock extends Block implements SimpleWa
         }
         return this.defaultBlockState()
                 .setValue(HANGING, hang)
-                .setValue(WATERLOGGED, fluid.getType() == Fluids.WATER);
+                .setValue(WATERLOGGED, fluid.isSourceOfType(Fluids.WATER));
     }
 
     @Override
