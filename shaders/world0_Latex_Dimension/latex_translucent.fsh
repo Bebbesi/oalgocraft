@@ -535,9 +535,21 @@ void main() {
 			if(!isWater && isEyeInWater == 1){
 				float distanceFromWaterSurface = cameraPosition.y - waterEnteredAltitude;
 				float waterdepth = max(-(feetPlayerPos.y + distanceFromWaterSurface),0.0);
- 
-				DirectLightColor *= exp(-vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B) * (waterdepth / max(abs(WsunVec.y), 0.05)));
-				DirectLightColor *= pow(max(waterCaustics(feetPlayerPos + cameraPosition, WsunVec)*WATER_CAUSTICS_BRIGHTNESS, 1e-5), WATER_CAUSTICS_STRENGTH);
+				vec3 latexWaterEpsilon = vec3(Water_Absorb_R * 0.26, Water_Absorb_G * 0.48, Water_Absorb_B * 0.62);
+				float refractedSunY = max(abs(WsunVec.y), 0.35);
+
+				DirectLightColor *= exp(-latexWaterEpsilon * 0.72 * (waterdepth / refractedSunY));
+
+				float uwSkyMask = smoothstep(0.05, 0.35, lightmap.y);
+				float causticDepthMask = smoothstep(0.0, 1.25, waterdepth) * exp(-waterdepth * 0.022);
+				float rawCaustic = max(waterCaustics(feetPlayerPos + cameraPosition, WsunVec) * WATER_CAUSTICS_BRIGHTNESS, 1e-5);
+				float causticPeak = smoothstep(0.95, 2.55, rawCaustic) * uwSkyMask * causticDepthMask;
+				float boostedCaustic = clamp(rawCaustic * (1.0 + 0.34 * causticPeak), 1e-5, 3.8);
+				vec3 causticTint = mix(vec3(1.0), mix(vec3(0.94, 1.02, 1.08), vec3(1.14, 1.24, 1.26), causticPeak), uwSkyMask);
+				DirectLightColor *= pow(max(mix(1.0, boostedCaustic, uwSkyMask), 1e-5), WATER_CAUSTICS_STRENGTH) * causticTint;
+
+				float upFacing = clamp(worldSpaceNormal.y * 0.5 + 0.5, 0.0, 1.0);
+				AmbientLightColor *= mix(vec3(1.0), vec3(0.88, 1.12, 1.22) * (1.0 + 0.24 * causticPeak * upFacing), uwSkyMask);
 			}
 
 			float NdotL = clamp((-15 + dot(normal, safeNormalize(WsunVec*mat3(gbufferModelViewInverse)))*255.0) / 240.0  ,0.0,1.0);

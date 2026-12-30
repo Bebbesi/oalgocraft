@@ -416,34 +416,53 @@ void main() {
 ////// --------------- VARIOUS FOG EFFECTS (behind volumetric fog)
 //////////// blindness, liquid fogs and misc fogs
 
-////// --------------- underwater fog
+////// --------------- underwater fog (Latex Dimension crystal-clear aquatic optics)
 	if (isEyeInWater == 1){
-		// float dirtAmount = Dirt_Amount;
-		// vec3 waterEpsilon = vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B);
-		// vec3 dirtEpsilon = vec3(Dirt_Absorb_R, Dirt_Absorb_G, Dirt_Absorb_B);
-		vec3 totEpsilon = vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B);// dirtEpsilon*dirtAmount + waterEpsilon;
-		vec3 scatterCoef = Dirt_Amount * vec3(Dirt_Scatter_R, Dirt_Scatter_G, Dirt_Scatter_B) / 3.14;
+		// Crystal-clear bioluminescent aquatic absorption: preserves vivid coral, kelp, anemones, manta & jellyfish
+		vec3 latexWaterEpsilon = vec3(Water_Absorb_R * 0.26, Water_Absorb_G * 0.48, Water_Absorb_B * 0.62);
 
-		float safeWaterAlt = abs(waterEnteredAltitude) > 1e-4 ? waterEnteredAltitude : (waterEnteredAltitude < 0.0 ? -1e-4 : 1e-4);
-		float distanceFromWaterSurface = playerPos_normalized.y + 1.0 + (cameraPosition.y - waterEnteredAltitude) / safeWaterAlt;
-		distanceFromWaterSurface = clamp(distanceFromWaterSurface, 0.0,1.0);
+		float uwDayMix = smoothstep(-0.08, 0.22, sunElevation);
+		float uwEmissiveLuma = luma(max(color.rgb, vec3(0.0)));
+		float uwEmissivePop = smoothstep(0.28, 1.30, uwEmissiveLuma);
+		float effectiveUwDist = mix(linearDistance, linearDistance * 0.42, uwEmissivePop);
 
-		vec3 transmittance = exp(-totEpsilon * linearDistance);
+		vec3 transmittance = exp(-latexWaterEpsilon * effectiveUwDist);
 		color.rgb *= transmittance;
 
-		vec3 transmittance2 = exp(-totEpsilon * 50.0);
-		float fogfade = 1.0 - max((1.0 - linearDistance / max(min(far, 16.0*7.0), 1.0) ),0.0);
-		color.rgb += (transmittance2 * scatterCoef) * fogfade;
+		// Clean depth-graded crystalline aqua-sapphire (day) / indigo-violet (night/cave) water scatter (zero gray washout)
+		float eyeSubmergeDepth = max(waterEnteredAltitude - cameraPosition.y, 0.0);
+		float surfaceLightFactor = exp(-eyeSubmergeDepth * 0.022);
+		float uwDepthScatter = smoothstep(4.0, 22.0, linearDistance) * (1.0 - exp(-max(linearDistance - 3.0, 0.0) * 0.030));
+		float uwVerticalShade = mix(0.58, 1.24, clamp(playerPos_normalized.y * 0.5 + 0.5, 0.0, 1.0));
+		vec3 ambUw = max(texelFetch(colortex4, ivec2(0, 37), 0).rgb, vec3(0.0)) / 1200.0;
+		float uwEnergy = clamp(luma(ambUw) * 0.85, mix(0.14, 0.42, uwDayMix), 0.95);
+		vec3 openWaterTint = mix(vec3(0.036, 0.052, 0.135), vec3(0.042, 0.155, 0.235), uwDayMix) * mix(0.48, 1.0, surfaceLightFactor);
+		vec3 caveWaterTint = vec3(0.018, 0.010, 0.042);
+		vec3 uwScatterColor = mix(caveWaterTint, openWaterTint * uwEnergy, cavernSkyMask) * uwVerticalShade;
+		float scatterBlend = clamp(uwDepthScatter * 0.68 * (1.0 - 0.55 * uwEmissivePop), 0.0, 0.62);
+		color.rgb = mix(color.rgb, uwScatterColor, scatterBlend);
 
-		bloomyFogMult *= 0.5;
+		// Keep foreground razor-sharp underwater (avoid Bliss's murky 0.5x bloomy-fog washout)
+		bloomyFogMult *= mix(0.92, 0.76, smoothstep(8.0, 42.0, linearDistance));
 	}
 
 ////// --------------- BLEND FOG INTO SCENE
 //////////// apply VL fog over opaque and translucents
 
 	vec4 sceneVL = temporallyFilteredVL;
+	if (any(isnan(sceneVL)) || any(isinf(sceneVL))) {
+		sceneVL = vec4(0.0, 0.0, 0.0, 1.0);
+	}
 	#ifdef OVERWORLD_SHADER
-		if (swappedDepth < 1.0 && isEyeInWater == 0 && cavernDepthFactor > 1e-4) {
+		if (isEyeInWater == 1) {
+			// Refine volumetric underwater god-rays: suppress murky gray-mauve dirt scatter while keeping crisp light shafts
+			float uwDayMix = smoothstep(-0.08, 0.22, sunElevation);
+			vec3 uwRayTint = mix(vec3(0.74, 0.68, 1.12), vec3(0.66, 1.08, 1.24), uwDayMix);
+			uwRayTint = mix(vec3(0.45, 0.28, 0.72), uwRayTint, cavernSkyMask);
+			float uwRayScale = mix(0.20, mix(0.44, 0.62, uwDayMix), cavernSkyMask);
+			sceneVL.rgb = clamp(max(sceneVL.rgb, vec3(0.0)) * uwRayTint * uwRayScale, vec3(0.0), vec3(1.8));
+			sceneVL.a = 1.0;
+		} else if (swappedDepth < 1.0 && cavernDepthFactor > 1e-4) {
 			// Suppress daytime pink surface volumetric sky-scatter bleed inside deep subterranean caverns
 			sceneVL.rgb *= mix(1.0, 0.08, cavernDepthFactor);
 			sceneVL.a = mix(sceneVL.a, 1.0, cavernDepthFactor);
