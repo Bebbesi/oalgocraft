@@ -416,4 +416,24 @@ final class PackIndexCacheTest {
             assertTrue(files.noneMatch(p -> p.getFileName().toString().endsWith(".tmp")));
         }
     }
+
+    @Test
+    void codecRoundTripsLargeAndMultibyteStringsWithReusableScratchBuffer() throws Exception {
+        Path jar = writeZip(tempDir.resolve("utf8.jar"), Map.of("assets/demo/a.json", "{}"));
+        PackIndexFingerprint fp = PackIndexFingerprint.forSingleArchive(jar, "assets/");
+        assertNotNull(fp);
+
+        String longPrefix = "textures/block/" + "very_long_segment_".repeat(20);
+        String[] paths = new String[200];
+        for (int i = 0; i < paths.length; i++) {
+            paths[i] = longPrefix + String.format("%03d_é.png", i);
+        }
+        Arrays.sort(paths);
+        PackIndexData original = new PackIndexData(Set.of("demo"), Map.of("demo", paths));
+        byte[] encoded = PackIndexCodec.encode(fp, original);
+        PackIndexData decoded = PackIndexCodec.decode(encoded, fp);
+        assertNotNull(decoded);
+        assertEquals(original.namespaces(), decoded.namespaces());
+        assertArrayEquals(paths, decoded.entriesByNamespace().get("demo"));
+    }
 }

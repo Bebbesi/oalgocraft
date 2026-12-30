@@ -14,7 +14,6 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AbstractCraftingMenu;
-import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.inventory.CraftingContainer;
 import net.minecraft.world.inventory.CraftingMenu;
 import net.minecraft.world.inventory.MenuType;
@@ -33,9 +32,6 @@ public abstract class MixinCraftingMenu extends AbstractCraftingMenu {
     @Shadow
     private Player player;
 
-    @Shadow
-    private ContainerLevelAccess access;
-
     @Inject(at = @At("HEAD"), method = "quickMoveStack", cancellable = true, require = 1)
     public void quickMoveStack(Player pPlayer, int pIndex, CallbackInfoReturnable<ItemStack> ci) {
         if (pIndex == 0 && this.ths().craftSlots instanceof CraftingInventoryExt ext) {
@@ -47,7 +43,9 @@ public abstract class MixinCraftingMenu extends AbstractCraftingMenu {
     private static void fastbench_rewriteSlotChanges(AbstractContainerMenu menu, ServerLevel level, Player player, CraftingContainer container,
         ResultContainer resultSlots, @Nullable RecipeHolder<CraftingRecipe> recipeHint, CallbackInfo ci) {
         if (menu instanceof AbstractCraftingMenu craftMenu && container == craftMenu.craftSlots && craftMenu.craftSlots instanceof CraftingInventoryExt ext) {
-            FastBenchUtil.queueSlotUpdate(level, player, ext, resultSlots);
+            if (ext.checkChanges) {
+                FastBenchUtil.queueSlotUpdate(level, player, ext, resultSlots);
+            }
             ci.cancel();
         }
     }

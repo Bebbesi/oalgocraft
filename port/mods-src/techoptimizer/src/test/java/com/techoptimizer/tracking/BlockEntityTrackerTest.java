@@ -199,4 +199,66 @@ class BlockEntityTrackerTest {
             "Amortized tick must preserve concurrent occlusion updates");
         assertTrue(occludedState.distanceSq() > 1000.0);
     }
+
+    @Test
+    void compactsTombstonesAndDoesNotStarveLiveEntriesAfterMassChunkUnload() {
+        BlockEntityTracker tracker = createTracker();
+        tracker.setTickBudget(4, 10_000_000L);
+        DetectionResult det = sampleDetection("mekanism:crusher");
+
+        // Populate 10 chunks x 20 machines = 200 entries; unload 9 chunks (180 tombstones).
+        for (int c = 0; c < 10; c++) {
+            for (int i = 0; i < 20; i++) {
+                BlockPos pos = new BlockPos(c * 16 + (i % 16), 64 + (i / 16), 0);
+                tracker.evaluateEntry(pos.asLong(), pos, det, 0, 64, 0, true, false, true);
+            }
+        }
+        for (int c = 0; c < 9; c++) {
+            tracker.removeChunk(c, 0);
+        }
+        assertEquals(20, tracker.getTrackedCount());
+        assertEquals(20, tracker.getRoundRobinQueueSize(),
+            "Mass chunk unload must eagerly compact roundRobinKeys instead of leaking tombstones");
+
+        tracker.setCameraPosition(500.0, 64.0, 0.0);
+        assertEquals(4, tracker.processAmortizedTick(1L),
+            "Live entries must receive full tick budget without tombstone starvation");
+    }
+
+    @Test
+    void fillDistributionMatchesTrackedStateWithoutListAllocation() {
+        BlockEntityTracker tracker = createTracker();
+        DetectionResult det = sampleDetection("oritech:foundry");
+        BlockPos p0 = new BlockPos(2, 64, 0);   // LOD0
+        BlockPos p1 = new BlockPos(24, 64, 0);  // LOD1
+        BlockPos p2 = new BlockPos(150, 64, 0); // SUSPENDED
+        tracker.evaluateEntry(p0.asLong(), p0, det, 0, 64, 0, true, false, true);
+        tracker.evaluateEntry(p1.asLong(), p1, det, 0, 64, 0, true, true, true);
+        tracker.evaluateEntry(p2.asLong(), p2, det, 0, 64, 0, false, false, true);
+
+        int[] counts = new int[7];
+        tracker.fillDistribution(counts);
+        assertEquals(3, counts[0]); // total
+        assertEquals(1, counts[1]); // LOD0
+        assertEquals(1, counts[2]); // LOD1
+        assertEquals(1, counts[5]); // SUSPENDED
+        assertEquals(2, counts[6]); // culled (p1 occluded + p2 outside frustum)
+    }
+
+    @Test
+    void whitelistedMachineKeepsIntervalOneOnAmortizedTick() {
+        BlockEntityTracker tracker = createTracker();
+        tracker.setTickBudget(10, 10_000_000L);
+        DetectionResult whitelisted = new DetectionResult(
+            "minecraft:beacon", "minecraft", false, TechMachineCategory.OTHER,
+            true, true, false, false, "fallback", "whitelisted"
+        );
+        BlockPos pos = new BlockPos(4, 64, 0);
+        tracker.evaluateEntry(pos.asLong(), pos, whitelisted, 0, 64, 0, true, false, true);
+        tracker.setCameraPosition(200.0, 64.0, 0.0);
+        tracker.processAmortizedTick(1L);
+        TrackedMachineState state = tracker.getTrackedState(pos).orElseThrow();
+        assertEquals(LodLevel.LOD0, state.lodLevel());
+        assertEquals(1, state.updateIntervalTicks());
+    }
 }

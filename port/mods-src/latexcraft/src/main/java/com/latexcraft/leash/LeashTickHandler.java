@@ -57,6 +57,10 @@ public final class LeashTickHandler {
     /** Tracks entity IDs that have already sent an initial sync packet since being loaded/attached. */
     private static final Set<Integer> SYNCED_ENTITIES = ConcurrentHashMap.newKeySet();
 
+    /** Reusable per-thread elastic pull scratch buffer (zero alloc on entity tick). */
+    private static final ThreadLocal<LeashPhysics.PullScratch> PULL_SCRATCH =
+            ThreadLocal.withInitial(LeashPhysics.PullScratch::new);
+
     private LeashTickHandler() {
     }
 
@@ -360,7 +364,8 @@ public final class LeashTickHandler {
 
     static void onEntityTick(EntityTickEvent.Post event) {
         Entity entity = event.getEntity();
-        if (!(entity.level() instanceof ServerLevel serverLevel)) {
+        // Fast-path skip for items, XP orbs, arrows, and other non-living entities (never leasable).
+        if (!(entity instanceof LivingEntity) || !(entity.level() instanceof ServerLevel serverLevel)) {
             return;
         }
         LeashAttachment data = entity.getExistingDataOrNull(LeashRegistry.LEASH_DATA);
@@ -423,17 +428,19 @@ public final class LeashTickHandler {
         Vec3 vel = entity.getDeltaMovement();
         double snapDistance = ModConfig.leashSnapDistance();
 
-        LeashPhysics.PullResult pull = LeashPhysics.computeElasticPull(
+        LeashPhysics.PullScratch pull = PULL_SCRATCH.get();
+        LeashPhysics.computeElasticPullInto(
                 tx, ty, tz,
                 ax, ay, az,
                 vel.x, vel.y, vel.z,
                 data.maxLength(),
                 snapDistance,
                 LeashPhysics.DEFAULT_SPRING_STIFFNESS,
-                LeashPhysics.DEFAULT_RADIAL_DAMPING
+                LeashPhysics.DEFAULT_RADIAL_DAMPING,
+                pull
         );
 
-        if (pull.shouldSnap()) {
+        if (pull.shouldSnap) {
             applySnapWearIfStandardCollar(entity);
             detachEntity(entity, true, false);
             if (entity instanceof ServerPlayer sp) {
@@ -446,10 +453,10 @@ public final class LeashTickHandler {
             return;
         }
 
-        if (pull.pullApplied()) {
-            entity.setDeltaMovement(pull.vx(), pull.vy(), pull.vz());
+        if (pull.pullApplied) {
+            entity.setDeltaMovement(pull.vx, pull.vy, pull.vz);
             entity.syncVelocity = true;
-            if (pull.vy() > 0.02 && entity.fallDistance > 3.0) {
+            if (pull.vy > 0.02 && entity.fallDistance > 3.0) {
                 entity.fallDistance *= 0.85;
             }
         }

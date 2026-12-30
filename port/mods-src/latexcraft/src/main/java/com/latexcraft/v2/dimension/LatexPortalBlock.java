@@ -114,13 +114,14 @@ public class LatexPortalBlock extends Block implements Portal {
 
         // Verify whether the enclosing frame is still intact along this portal's axis.
         PortalFrameMath.PortalAxis mathAxis = toMathAxis(portalAxis);
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         Optional<PortalFrameMath.DetectedFrame> intact = PortalFrameMath.detectFrame(
                 pos.getX(),
                 pos.getY(),
                 pos.getZ(),
                 mathAxis,
-                (x, y, z) -> isPortalFrame(level.getBlockState(new BlockPos(x, y, z))),
-                (x, y, z) -> level.getBlockState(new BlockPos(x, y, z)).is(this)
+                (x, y, z) -> isPortalFrame(level.getBlockState(cursor.set(x, y, z))),
+                (x, y, z) -> level.getBlockState(cursor.set(x, y, z)).is(this)
         );
         return intact.isPresent() ? state : Blocks.AIR.defaultBlockState();
     }
@@ -235,13 +236,14 @@ public class LatexPortalBlock extends Block implements Portal {
      */
     public static boolean tryIgniteAt(ServerLevel level, BlockPos interiorSeed) {
         LatexPortalBlock portalBlock = ModDimensionV2.LATEX_PORTAL.get();
+        BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
         Optional<PortalFrameMath.DetectedFrame> detected = PortalFrameMath.detectAnyAxis(
                 interiorSeed.getX(),
                 interiorSeed.getY(),
                 interiorSeed.getZ(),
-                (x, y, z) -> isPortalFrame(level.getBlockState(new BlockPos(x, y, z))),
+                (x, y, z) -> isPortalFrame(level.getBlockState(cursor.set(x, y, z))),
                 (x, y, z) -> {
-                    BlockState s = level.getBlockState(new BlockPos(x, y, z));
+                    BlockState s = level.getBlockState(cursor.set(x, y, z));
                     return s.isAir() || s.is(portalBlock);
                 }
         );
@@ -316,12 +318,13 @@ public class LatexPortalBlock extends Block implements Portal {
         // 2. No nearby portal found: pick safe Y and build a solid cobble pad + return portal.
         int minY = targetLevel.getMinY();
         int maxY = targetLevel.getMaxY();
+        BlockPos.MutableBlockPos landingCursor = new BlockPos.MutableBlockPos();
         int safeY = PortalFrameMath.calculateSafeLandingY(
                 originPos.getY(),
                 minY,
                 maxY,
-                y -> isSolidWalkableSupport(targetLevel, targetX, y - 1, targetZ),
-                y -> isHeadroomClear(targetLevel, targetX, y, targetZ)
+                y -> isSolidWalkableSupport(targetLevel, landingCursor, targetX, y - 1, targetZ),
+                y -> isHeadroomClear(targetLevel, landingCursor, targetX, y, targetZ)
         );
 
         PortalFrameMath.PortalAxis mathAxis = toMathAxis(preferredAxis);
@@ -345,27 +348,64 @@ public class LatexPortalBlock extends Block implements Portal {
 
     private static Optional<BlockPos> findExistingPortal(ServerLevel level, int centerX, int preferredY, int centerZ) {
         LatexPortalBlock portalBlock = ModDimensionV2.LATEX_PORTAL.get();
+        int minX = centerX - PORTAL_SEARCH_RADIUS;
+        int maxX = centerX + PORTAL_SEARCH_RADIUS;
+        int minZ = centerZ - PORTAL_SEARCH_RADIUS;
+        int maxZ = centerZ + PORTAL_SEARCH_RADIUS;
         int minY = level.getMinY() + 1;
         int maxY = level.getMaxY() - 2;
+        int minChunkX = minX >> 4;
+        int maxChunkX = maxX >> 4;
+        int minChunkZ = minZ >> 4;
+        int maxChunkZ = maxZ >> 4;
+        int levelMinY = level.getMinY();
+
         BlockPos best = null;
         double bestDistSq = Double.MAX_VALUE;
-
         BlockPos.MutableBlockPos cursor = new BlockPos.MutableBlockPos();
-        for (int dx = -PORTAL_SEARCH_RADIUS; dx <= PORTAL_SEARCH_RADIUS; dx++) {
-            for (int dz = -PORTAL_SEARCH_RADIUS; dz <= PORTAL_SEARCH_RADIUS; dz++) {
-                int x = centerX + dx;
-                int z = centerZ + dz;
-                for (int y = minY; y <= maxY; y++) {
-                    cursor.set(x, y, z);
-                    if (level.getBlockState(cursor).is(portalBlock)) {
-                        // Prefer bottom-most portal block in this column so player arrives at floor level.
-                        if (level.getBlockState(cursor.below()).is(portalBlock)) {
-                            continue;
-                        }
-                        double dSq = (double) dx * dx + (double) dz * dz + (double) (y - preferredY) * (y - preferredY);
-                        if (dSq < bestDistSq) {
-                            bestDistSq = dSq;
-                            best = cursor.immutable();
+
+        // Scan only already-loaded chunks and only 16x16x16 sections containing portal blocks.
+        for (int chunkX = minChunkX; chunkX <= maxChunkX; chunkX++) {
+            int chunkMinX = Math.max(minX, chunkX << 4);
+            int chunkMaxX = Math.min(maxX, (chunkX << 4) + 15);
+            for (int chunkZ = minChunkZ; chunkZ <= maxChunkZ; chunkZ++) {
+                net.minecraft.world.level.chunk.LevelChunk chunk = level.getChunkSource().getChunkNow(chunkX, chunkZ);
+                if (chunk == null) {
+                    continue;
+                }
+                int chunkMinZ = Math.max(minZ, chunkZ << 4);
+                int chunkMaxZ = Math.min(maxZ, (chunkZ << 4) + 15);
+                net.minecraft.world.level.chunk.LevelChunkSection[] sections = chunk.getSections();
+                for (int sIdx = 0; sIdx < sections.length; sIdx++) {
+                    net.minecraft.world.level.chunk.LevelChunkSection section = sections[sIdx];
+                    if (section == null || section.hasOnlyAir() || !section.maybeHas(s -> s.is(portalBlock))) {
+                        continue;
+                    }
+                    int secBaseY = levelMinY + (sIdx << 4);
+                    int secMinY = Math.max(minY, secBaseY);
+                    int secMaxY = Math.min(maxY, secBaseY + 15);
+                    for (int y = secMinY; y <= secMaxY; y++) {
+                        int localY = y & 15;
+                        for (int x = chunkMinX; x <= chunkMaxX; x++) {
+                            int localX = x & 15;
+                            int dx = x - centerX;
+                            for (int z = chunkMinZ; z <= chunkMaxZ; z++) {
+                                if (!section.getBlockState(localX, localY, z & 15).is(portalBlock)) {
+                                    continue;
+                                }
+                                // Prefer bottom-most portal block in this column so player arrives at floor level.
+                                cursor.set(x, y - 1, z);
+                                if (chunk.getBlockState(cursor).is(portalBlock)) {
+                                    continue;
+                                }
+                                int dz = z - centerZ;
+                                int dy = y - preferredY;
+                                double dSq = (double) dx * dx + (double) dz * dz + (double) dy * dy;
+                                if (dSq < bestDistSq) {
+                                    bestDistSq = dSq;
+                                    best = new BlockPos(x, y, z);
+                                }
+                            }
                         }
                     }
                 }
@@ -419,19 +459,23 @@ public class LatexPortalBlock extends Block implements Portal {
         }
     }
 
-    private static boolean isSolidWalkableSupport(ServerLevel level, int x, int y, int z) {
-        BlockPos pos = new BlockPos(x, y, z);
-        BlockState state = level.getBlockState(pos);
+    private static boolean isSolidWalkableSupport(ServerLevel level, BlockPos.MutableBlockPos cursor, int x, int y, int z) {
+        cursor.set(x, y, z);
+        BlockState state = level.getBlockState(cursor);
         return !state.isAir()
                 && state.getFluidState().isEmpty()
-                && !state.getCollisionShape(level, pos).isEmpty();
+                && !state.getCollisionShape(level, cursor).isEmpty();
     }
 
-    private static boolean isHeadroomClear(ServerLevel level, int x, int y, int z) {
+    private static boolean isSolidWalkableSupport(ServerLevel level, int x, int y, int z) {
+        return isSolidWalkableSupport(level, new BlockPos.MutableBlockPos(), x, y, z);
+    }
+
+    private static boolean isHeadroomClear(ServerLevel level, BlockPos.MutableBlockPos cursor, int x, int y, int z) {
         for (int dy = 0; dy < 4; dy++) {
-            BlockPos pos = new BlockPos(x, y + dy, z);
-            BlockState state = level.getBlockState(pos);
-            if (!state.isAir() && !state.getCollisionShape(level, pos).isEmpty()) {
+            cursor.set(x, y + dy, z);
+            BlockState state = level.getBlockState(cursor);
+            if (!state.isAir() && !state.getCollisionShape(level, cursor).isEmpty()) {
                 return false;
             }
         }

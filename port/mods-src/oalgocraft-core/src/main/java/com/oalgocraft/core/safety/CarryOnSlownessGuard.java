@@ -95,18 +95,15 @@ public final class CarryOnSlownessGuard {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) {
             return;
         }
-        if ((player.tickCount & TICK_CHECK_MASK) != 0) {
+        if (((player.tickCount + player.getId()) & TICK_CHECK_MASK) != 0) {
             return;
         }
         checkAndClear(player);
     }
 
     private static void checkAndClear(ServerPlayer player) {
-        if (!isEnabled()) {
-            return;
-        }
         MobEffectInstance slowness = player.getEffect(MobEffects.SLOWNESS);
-        if (slowness == null) {
+        if (slowness == null || !isEnabled()) {
             return;
         }
         boolean infiniteDuration = slowness.isInfiniteDuration();
@@ -117,17 +114,8 @@ public final class CarryOnSlownessGuard {
         if (!matchesCarryOnFingerprint(infiniteDuration, durationTicks, ambient, visible, showIcon)) {
             return;
         }
-        Boolean carrying = CarryOnBridge.isCarrying(player);
-        if (shouldClearStuckSlowness(
-                true,
-                true,
-                infiniteDuration,
-                durationTicks,
-                ambient,
-                visible,
-                showIcon,
-                carrying
-        )) {
+        int carrying = CarryOnBridge.queryTriState(player);
+        if (carrying == 0) {
             int amplifier = slowness.getAmplifier();
             if (player.removeEffect(MobEffects.SLOWNESS)) {
                 OalgoCraft.LOG.info(
@@ -167,12 +155,17 @@ public final class CarryOnSlownessGuard {
             );
         }
 
-        static Boolean isCarrying(Player player) {
+        static byte queryTriState(Player player) {
             if (player == null) {
-                return null;
+                return -1;
             }
             CarryOnBridge bridge = Holder.INSTANCE;
-            return bridge != null ? bridge.query(player) : null;
+            return bridge != null ? bridge.queryByte(player) : -1;
+        }
+
+        static Boolean isCarrying(Player player) {
+            byte state = queryTriState(player);
+            return state < 0 ? null : (state == 1 ? Boolean.TRUE : Boolean.FALSE);
         }
 
         static CarryOnBridge resolve(String dataManagerClassName, String carryDataClassName, ClassLoader loader) {
@@ -200,21 +193,25 @@ public final class CarryOnSlownessGuard {
             }
         }
 
-        Boolean query(Player player) {
+        byte queryByte(Player player) {
             try {
                 Object carryData = getCarryDataHandle.invokeExact(player);
                 if (carryData == null) {
-                    return null;
+                    return -1;
                 }
-                boolean carrying = (boolean) isCarryingHandle.invokeExact(carryData);
-                return Boolean.valueOf(carrying);
+                return ((boolean) isCarryingHandle.invokeExact(carryData)) ? (byte) 1 : (byte) 0;
             } catch (Throwable t) {
                 if (t instanceof Error err) {
                     throw err;
                 }
                 OalgoCraft.LOG.debug("[oalgocraft] CarryOnSlownessGuard Carry On lookup failed", t);
-                return null;
+                return -1;
             }
+        }
+
+        Boolean query(Player player) {
+            byte state = queryByte(player);
+            return state < 0 ? null : (state == 1 ? Boolean.TRUE : Boolean.FALSE);
         }
     }
 }

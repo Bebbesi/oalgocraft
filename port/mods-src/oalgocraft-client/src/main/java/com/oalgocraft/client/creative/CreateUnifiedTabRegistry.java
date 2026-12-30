@@ -398,7 +398,7 @@ public final class CreateUnifiedTabRegistry {
             scrollOffset = Math.clamp(cur, 0, maxOffset);
         }
 
-        void clear() {
+        public void clear() {
             sideTabs = List.of();
             selectedIndex = 0;
             scrollOffset = 0;
@@ -539,7 +539,7 @@ public final class CreateUnifiedTabRegistry {
                     "farmersdelight",
                     "farmers_delight",
                     id -> matchesNamespaces(id, FARMERS_DELIGHT_NAMESPACES)
-                            || id.getNamespace().toLowerCase(Locale.ROOT).contains("delight")),
+                            || id.getNamespace().contains("delight")),
 
             // Explicitly requested families (Macabre, Immersive Suite/Vehicles, Mekanism,
             // Sophisticated, Malum, Macaw's, Dramatic Doors)
@@ -602,7 +602,7 @@ public final class CreateUnifiedTabRegistry {
                     "mcwroofs",
                     "mcwroofs",
                     "macaws",
-                    id -> id.getNamespace().toLowerCase(Locale.ROOT).startsWith("mcw")),
+                    id -> id.getNamespace().startsWith("mcw")),
             family(
                     "Dramatic Doors",
                     "dramaticdoors",
@@ -713,7 +713,7 @@ public final class CreateUnifiedTabRegistry {
                     "refinedstorage",
                     "general",
                     "refinedstorage",
-                    id -> id.getNamespace().toLowerCase(Locale.ROOT).startsWith("refinedstorage")),
+                    id -> id.getNamespace().startsWith("refinedstorage")),
             family(
                     "Re-Avaritia",
                     "avaritia",
@@ -774,57 +774,34 @@ public final class CreateUnifiedTabRegistry {
         return new FamilySpec(displayName, masterId, null, matcher, group);
     }
 
-    private static boolean matchesNamespace(Identifier tabId, String expected) {
-        return tabId != null && expected.equals(tabId.getNamespace().toLowerCase(Locale.ROOT));
+    // Minecraft Identifier namespaces are strictly lowercase per spec, avoiding repeated toLowerCase() churn.
+    static boolean matchesNamespace(Identifier tabId, String expected) {
+        return tabId != null && expected.equals(tabId.getNamespace());
     }
 
-    private static boolean matchesNamespaces(Identifier tabId, Set<String> namespaces) {
-        return tabId != null && namespaces.contains(tabId.getNamespace().toLowerCase(Locale.ROOT));
+    static boolean matchesNamespaces(Identifier tabId, Set<String> namespaces) {
+        return tabId != null && namespaces.contains(tabId.getNamespace());
     }
 
-    private static boolean matchesNamespacesOrPrefix(Identifier tabId, Set<String> namespaces, String prefix) {
+    static boolean matchesNamespacesOrPrefix(Identifier tabId, Set<String> namespaces, String prefix) {
         if (tabId == null) {
             return false;
         }
-        String ns = tabId.getNamespace().toLowerCase(Locale.ROOT);
+        String ns = tabId.getNamespace();
         return namespaces.contains(ns) || ns.startsWith(prefix);
     }
 
-    private static boolean matchesNamespacesOrPrefixes(
+    static boolean matchesNamespacesOrPrefixes(
             Identifier tabId, Set<String> namespaces, String p1, String p2) {
         if (tabId == null) {
             return false;
         }
-        String ns = tabId.getNamespace().toLowerCase(Locale.ROOT);
+        String ns = tabId.getNamespace();
         return namespaces.contains(ns) || ns.startsWith(p1) || ns.startsWith(p2);
     }
 
     public static List<FamilySpec> getFamilies() {
         return FAMILIES;
-    }
-
-    public static boolean isCreateAddonTab(Identifier tabId) {
-        return tabId != null
-                && !MASTER_TAB_ID.equals(tabId)
-                && matchesNamespacesOrPrefix(tabId, CREATE_ADDON_NAMESPACES, "create");
-    }
-
-    public static boolean isImmersiveAddonTab(Identifier tabId) {
-        return tabId != null
-                && !IMMERSIVE_MASTER_TAB_ID.equals(tabId)
-                && matchesNamespaces(tabId, IMMERSIVE_ENGINEERING_NAMESPACES);
-    }
-
-    public static boolean isAe2AddonTab(Identifier tabId) {
-        return tabId != null
-                && !AE2_MASTER_TAB_ID.equals(tabId)
-                && matchesNamespacesOrPrefixes(tabId, AE2_ADDON_NAMESPACES, "ae2", "applied");
-    }
-
-    public static boolean isIndustrialForegoingAddonTab(Identifier tabId) {
-        return tabId != null
-                && !INDUSTRIAL_FOREGOING_MASTER_TAB_ID.equals(tabId)
-                && matchesNamespacesOrPrefix(tabId, INDUSTRIAL_FOREGOING_NAMESPACES, "industrialforegoing");
     }
 
     public static void clear() {
@@ -851,11 +828,36 @@ public final class CreateUnifiedTabRegistry {
         return tab != null && hiddenTabs.contains(tab);
     }
 
+    /** Atomically replaces the active master-tab map in one swap (avoids O(families) map copies). */
+    public static void replaceActiveGroups(@Nullable Map<CreativeModeTab, TabGroup> nextGroups) {
+        if (nextGroups == null || nextGroups.isEmpty()) {
+            activeGroups = new IdentityHashMap<>();
+            return;
+        }
+        activeGroups = new IdentityHashMap<>(nextGroups);
+    }
+
     public static void clearGroup(TabGroup group) {
         group.clear();
         IdentityHashMap<CreativeModeTab, TabGroup> next = new IdentityHashMap<>(activeGroups);
         next.values().removeIf(g -> g == group);
         activeGroups = next;
+    }
+
+    public static @Nullable TabGroup updateGroupInPlace(
+            TabGroup group,
+            Identifier actualMasterId,
+            @Nullable CreativeModeTab canonicalTab,
+            Collection<ItemStack> baseDisplayItems,
+            List<FoldedTabInput> foldedInputs,
+            Collection<ItemStack> mergedDisplayItems) {
+        if (canonicalTab == null) {
+            group.clear();
+            return null;
+        }
+        boolean populated = group.update(
+                actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
+        return populated ? group : null;
     }
 
     public static void updateGroup(
@@ -865,16 +867,12 @@ public final class CreateUnifiedTabRegistry {
             Collection<ItemStack> baseDisplayItems,
             List<FoldedTabInput> foldedInputs,
             Collection<ItemStack> mergedDisplayItems) {
-        if (canonicalTab == null) {
-            clearGroup(group);
-            return;
-        }
-        boolean populated = group.update(
-                actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
+        TabGroup populated = updateGroupInPlace(
+                group, actualMasterId, canonicalTab, baseDisplayItems, foldedInputs, mergedDisplayItems);
         IdentityHashMap<CreativeModeTab, TabGroup> next = new IdentityHashMap<>(activeGroups);
         next.values().removeIf(g -> g == group);
-        if (populated) {
-            next.put(canonicalTab, group);
+        if (populated != null && canonicalTab != null) {
+            next.put(canonicalTab, populated);
         }
         activeGroups = next;
     }
@@ -893,18 +891,6 @@ public final class CreateUnifiedTabRegistry {
 
     public static List<SideTab> getSideTabs() {
         return CREATE_GROUP.getSideTabs();
-    }
-
-    public static List<SideTab> getImmersiveSideTabs() {
-        return IMMERSIVE_GROUP.getSideTabs();
-    }
-
-    public static List<SideTab> getAe2SideTabs() {
-        return AE2_GROUP.getSideTabs();
-    }
-
-    public static List<SideTab> getIndustrialForegoingSideTabs() {
-        return INDUSTRIAL_FOREGOING_GROUP.getSideTabs();
     }
 
     private static List<ItemStack> copyNonEmptyDeduplicated(@Nullable Collection<ItemStack> source) {

@@ -287,13 +287,24 @@ public final class FbxWearableRenderData {
         return g != null ? ModDataComponents.clampGloss(g) : ModDataComponents.DEFAULT_LATEX_GLOSS;
     }
 
+    private static volatile Boolean curiosModPresent;
+
     private static boolean isCuriosLoaded() {
+        if (!ModConfig.enableCuriosCompat()) {
+            return false;
+        }
+        Boolean cached = curiosModPresent;
+        if (cached != null) {
+            return cached;
+        }
         try {
-            if (!ModConfig.enableCuriosCompat()) {
-                return false;
-            }
             ModList list = ModList.get();
-            return list != null && list.isLoaded(ModIds.MOD_CURIOS);
+            if (list != null) {
+                boolean loaded = list.isLoaded(ModIds.MOD_CURIOS);
+                curiosModPresent = loaded;
+                return loaded;
+            }
+            return false;
         } catch (Throwable ignored) {
             return false;
         }

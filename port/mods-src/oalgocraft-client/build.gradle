@@ -92,7 +92,7 @@ test {
 tasks.register('installToPack') {
     dependsOn tasks.named('jar')
     doLast {
-        def modsDir = file('../../mods')
+        def modsDir = file(project.findProperty('oalgoPackModsDir') ?: '../../../_build/port-26-jars')
         fileTree(modsDir) { include 'oalgocraft-client-*.jar' }.each { it.delete() }
         copy { from tasks.named('jar').get().archiveFile; into modsDir }
         println "installed ${tasks.named('jar').get().archiveFile.get().asFile.name} -> ${modsDir.canonicalPath}"

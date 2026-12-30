@@ -12,11 +12,6 @@ base {
 
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
-configurations {
-    localRuntime
-    runtimeClasspath.extendsFrom localRuntime
-}
-
 repositories {
     mavenCentral()
     maven {
@@ -76,8 +71,6 @@ dependencies {
     testCompileOnly sourceSets.compatStubs.output
     compileOnly "mezz.jei:jei-26.4-common-api:${jei_version}"
     compileOnly "mezz.jei:jei-26.4-neoforge-api:${jei_version}"
-    testCompileOnly "mezz.jei:jei-26.4-common-api:${jei_version}"
-    testCompileOnly "mezz.jei:jei-26.4-neoforge-api:${jei_version}"
 
     testImplementation 'org.junit.jupiter:junit-jupiter:5.10.2'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'

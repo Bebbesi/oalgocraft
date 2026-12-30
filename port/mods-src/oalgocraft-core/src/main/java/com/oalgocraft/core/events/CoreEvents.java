@@ -4,7 +4,6 @@ import com.oalgocraft.core.compat.NourishedReadmeBridge;
 
 import com.oalgocraft.core.OalgoCraft;
 import com.oalgocraft.core.compat.StaleServerReferences;
-import com.oalgocraft.core.network.AgeStatePayload;
 import com.oalgocraft.core.network.RulesSyncPayload;
 import com.oalgocraft.core.progression.AgeState;
 import com.oalgocraft.core.progression.QuestAgeProgression;
@@ -12,7 +11,6 @@ import com.oalgocraft.core.progression.StarterBookGrants;
 import com.oalgocraft.core.rules.AgeLock;
 import com.oalgocraft.core.rules.AgeRules;
 import com.oalgocraft.core.rules.RulesManager;
-import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -27,7 +25,6 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.AnvilMenu;
 import net.minecraft.world.inventory.BeaconMenu;
@@ -40,18 +37,13 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.AnvilBlock;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.levelgen.Heightmap;
-import net.minecraft.world.scores.Objective;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
-import net.neoforged.neoforge.capabilities.EntityCapability;
 import net.neoforged.neoforge.common.util.FakePlayer;
-import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.util.Prediction;
 import net.minecraft.util.TriState;
 import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
-import net.neoforged.neoforge.event.RegisterCommandsEvent;
 import net.neoforged.neoforge.event.entity.EntityTravelToDimensionEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
 import net.neoforged.neoforge.event.entity.living.LivingEquipmentChangeEvent;
@@ -87,6 +79,8 @@ public final class CoreEvents {
             ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age16"));
     private static final Identifier SINGULARITY_CORE_ID =
             Identifier.fromNamespaceAndPath("oalgocraft", "singularity_core");
+    private static final Identifier SINGULARITY_CATALYST_ID =
+            Identifier.fromNamespaceAndPath(OalgoCraft.MOD_ID, "singularity_catalyst");
     private static final Identifier ENDER_GUARDIAN_ID =
             Identifier.fromNamespaceAndPath("cataclysm", "ender_guardian");
 
@@ -98,6 +92,11 @@ public final class CoreEvents {
             15, ResourceKey.create(net.minecraft.core.registries.Registries.DIMENSION, Identifier.fromNamespaceAndPath("oalgocraft", "age15")),
             16, AGE16_DIMENSION
     );
+    static final Map<Identifier, ResourceKey<Level>> ATTUNEMENT_BY_ITEM_ID = ATTUNEMENT_DIMENSIONS.entrySet().stream()
+            .collect(java.util.stream.Collectors.toUnmodifiableMap(
+                    e -> Identifier.fromNamespaceAndPath(
+                            OalgoCraft.MOD_ID, String.format(java.util.Locale.ROOT, "attunement_age%02d", e.getKey())),
+                    Map.Entry::getValue));
 
     private CoreEvents() {
     }
@@ -188,9 +187,10 @@ public final class CoreEvents {
     public static void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player) || player instanceof FakePlayer) return;
         // Picking up, carrying, and storing locked items in regular inventory/hotbar/offhand/chests/barrels/backpacks
-        // is allowed; this scan only unequips locked wearables from Armor/Curios/Accessories slots back to regular
-        // inventory (dropping only if full). Players are staggered by entity id so they are not all scanned on the same tick.
-        if (((player.tickCount + player.getId()) & 3) != 0) return;
+        // is allowed; this periodic safety sweep unequips locked wearables from Armor/Curios/Accessories slots back to
+        // regular inventory (dropping only if full). Vanilla armor changes are also guarded immediately by
+        // onEquipmentChange, so sweeping every 16 ticks (staggered by entity id) cuts Curios polling by 4x.
+        if (((player.tickCount + player.getId()) & 15) != 0) return;
         ejectLockedInventory(player);
     }
 
@@ -198,13 +198,19 @@ public final class CoreEvents {
     public static void onRightClickItem(PlayerInteractEvent.RightClickItem event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         ItemStack held = player.getItemInHand(event.getHand());
-        if (isOalgoItem(held, "singularity_catalyst")) {
-            summonFinalBoss(player, held, event);
-            return;
-        }
-        if (isAttunement(held)) {
-            useAttunement(player, held, event);
-            return;
+        if (!held.isEmpty()) {
+            Identifier key = BuiltInRegistries.ITEM.getKey(held.getItem());
+            if (OalgoCraft.MOD_ID.equals(key.getNamespace())) {
+                if (SINGULARITY_CATALYST_ID.equals(key)) {
+                    summonFinalBoss(player, held, event);
+                    return;
+                }
+                ResourceKey<Level> attunementTarget = ATTUNEMENT_BY_ITEM_ID.get(key);
+                if (attunementTarget != null) {
+                    useAttunement(player, attunementTarget, event);
+                    return;
+                }
+            }
         }
         if (AgeLock.isLocked(player, held)) cancelInteraction(event, player);
     }
@@ -270,6 +276,22 @@ public final class CoreEvents {
                 : RightClickBlockAction.CANCEL;
     }
 
+    static RightClickBlockAction resolveRightClickBlock(
+            boolean isInteractiveStation,
+            boolean isBlockItemLocked,
+            boolean isHeldItemLocked,
+            boolean isShiftKeyDown) {
+        if (isInteractiveStation && isBlockItemLocked) {
+            return RightClickBlockAction.CANCEL;
+        }
+        if (!isHeldItemLocked) {
+            return RightClickBlockAction.ALLOW;
+        }
+        return (!isShiftKeyDown && isInteractiveStation)
+                ? RightClickBlockAction.DENY_ITEM_USE_ONLY
+                : RightClickBlockAction.CANCEL;
+    }
+
     @SubscribeEvent(priority = EventPriority.HIGHEST)
     public static void onRightClickBlock(PlayerInteractEvent.RightClickBlock event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
@@ -279,26 +301,28 @@ public final class CoreEvents {
         int playerAge = AgeState.getAge(player);
         if (playerAge >= rules.maxAge()) return;
         // Machines / anvils / workstations from a later Age (e.g. found in structures or placed by a more advanced teammate) cannot be used.
-        BlockState state = player.level().getBlockState(event.getPos());
+        Level level = player.level();
+        BlockPos pos = event.getPos();
+        BlockState state = level.getBlockState(pos);
         boolean anvil = isAnvilBlock(state);
-        boolean interactiveStation = state.hasBlockEntity()
-                || anvil
-                || state.getMenuProvider(player.level(), event.getPos()) != null;
+        boolean interactiveStation = anvil || isInteractiveStation(state, level, pos);
+        boolean blockLocked = false;
         if (interactiveStation) {
             Item blockItem = state.getBlock().asItem();
-            boolean blockLocked = (blockItem != Items.AIR && ages.age(blockItem) > playerAge)
+            blockLocked = (blockItem != Items.AIR && ages.age(blockItem) > playerAge)
                     || (anvil && ages.age(Items.ANVIL) > playerAge);
             if (blockLocked) {
                 cancelInteraction(event, player);
                 return;
             }
         }
-        if (ages.age(player.getItemInHand(event.getHand())) > playerAge) {
-            if (!player.isShiftKeyDown() && interactiveStation) {
-                event.setUseItem(TriState.FALSE);
-            } else {
-                cancelInteraction(event, player);
-            }
+        boolean heldLocked = ages.age(player.getItemInHand(event.getHand())) > playerAge;
+        RightClickBlockAction action = resolveRightClickBlock(
+                interactiveStation, blockLocked, heldLocked, player.isShiftKeyDown());
+        if (action == RightClickBlockAction.DENY_ITEM_USE_ONLY) {
+            event.setUseItem(TriState.FALSE);
+        } else if (action == RightClickBlockAction.CANCEL) {
+            cancelInteraction(event, player);
         }
     }
 
@@ -410,13 +434,15 @@ public final class CoreEvents {
     public static void onDimensionTravel(EntityTravelToDimensionEvent event) {
         Entity entity = event.getEntity();
         ResourceKey<Level> targetDimension = event.getDimension();
-        boolean locked = hasLockedDimensionTraveler(
-                entity,
-                entity.getIndirectPassengers(),
-                e -> e instanceof ServerPlayer player && isDimensionLocked(player, targetDimension)
-        );
-        if (locked) {
+        if (entity instanceof ServerPlayer player && isDimensionLocked(player, targetDimension)) {
             event.setCanceled(true);
+            return;
+        }
+        for (Entity passenger : entity.getIndirectPassengers()) {
+            if (passenger instanceof ServerPlayer player && isDimensionLocked(player, targetDimension)) {
+                event.setCanceled(true);
+                return;
+            }
         }
     }
 
@@ -452,17 +478,19 @@ public final class CoreEvents {
         }
     }
 
-    private static void returnToInventoryOrDrop(ServerPlayer player, ItemStack stack) {
-        Inventory inventory = player.getInventory();
-        com.oalgocraft.core.rules.ContainerAgeLock.returnToInventoryOrDrop(
-                stack,
-                inventory::add,
-                overflow -> dropPreserved(player, overflow)
-        );
+    private static void returnToInventoryOrDrop(ServerPlayer player, ItemStack ownedStack) {
+        if (ownedStack == null || ownedStack.isEmpty()) {
+            return;
+        }
+        // Callers pass a freshly copied/extracted stack, so add directly without a redundant second copy.
+        boolean added = player.getInventory().add(ownedStack);
+        if ((!added || !ownedStack.isEmpty()) && !ownedStack.isEmpty()) {
+            dropPreserved(player, ownedStack);
+        }
     }
 
     /**
-     * Runs every 4 ticks for every player (see onPlayerTick), so the player's Age and creative exemption are read once per call instead of
+     * Runs every 16 ticks for every player (see onPlayerTick), so the player's Age and creative exemption are read once per call instead of
      * once per slot (each read is a scoreboard lookup), and players at the top Age skip the scan: every rule is
      * clamped to the highest Age when ages.json is parsed, so nothing can be locked for them.
      *
@@ -541,15 +569,21 @@ public final class CoreEvents {
         if (playerId == null) {
             return false;
         }
-        boolean[] allowed = new boolean[1];
-        LAST_LOCK_NOTICE_NS.compute(playerId, (id, previous) -> {
-            if (previous == null || nowNanos - previous >= LOCK_NOTICE_COOLDOWN_NS) {
-                allowed[0] = true;
-                return nowNanos;
+        while (true) {
+            Long previous = LAST_LOCK_NOTICE_NS.get(playerId);
+            if (previous == null) {
+                if (LAST_LOCK_NOTICE_NS.putIfAbsent(playerId, nowNanos) == null) {
+                    return true;
+                }
+                continue;
             }
-            return previous;
-        });
-        return allowed[0];
+            if (nowNanos - previous < LOCK_NOTICE_COOLDOWN_NS) {
+                return false;
+            }
+            if (LAST_LOCK_NOTICE_NS.replace(playerId, previous, nowNanos)) {
+                return true;
+            }
+        }
     }
 
     static void clearLockNoticeState(UUID playerId) {
@@ -563,28 +597,7 @@ public final class CoreEvents {
         LAST_LOCK_NOTICE_NS.clear();
     }
 
-    private static boolean isOalgoItem(ItemStack stack, String path) {
-        if (stack.isEmpty()) return false;
-        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return OalgoCraft.MOD_ID.equals(key.getNamespace()) && path.equals(key.getPath());
-    }
-
-    private static boolean isAttunement(ItemStack stack) {
-        if (stack.isEmpty()) return false;
-        Identifier key = BuiltInRegistries.ITEM.getKey(stack.getItem());
-        return OalgoCraft.MOD_ID.equals(key.getNamespace()) && key.getPath().startsWith("attunement_age");
-    }
-
-    private static void useAttunement(ServerPlayer player, ItemStack stack, PlayerInteractEvent.RightClickItem event) {
-        String suffix = BuiltInRegistries.ITEM.getKey(stack.getItem()).getPath().substring("attunement_age".length());
-        int age;
-        try {
-            age = Integer.parseInt(suffix);
-        } catch (NumberFormatException ignored) {
-            return;
-        }
-        ResourceKey<Level> key = ATTUNEMENT_DIMENSIONS.get(age);
-        if (key == null) return;
+    private static void useAttunement(ServerPlayer player, ResourceKey<Level> key, PlayerInteractEvent.RightClickItem event) {
         ResourceKey<Level> target = player.level().dimension().equals(key) ? Level.OVERWORLD : key;
         int required = target == Level.OVERWORLD ? 1 : RulesManager.server().rules().dimensionAge(target.identifier().toString());
         if (required > AgeState.getAge(player)) {

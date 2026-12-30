@@ -5,8 +5,11 @@ import com.google.gson.JsonObject;
 import com.oalgocraft.mind.api.JsonUtil;
 import com.oalgocraft.mind.api.MindContext;
 import com.oalgocraft.mind.core.MindMainThreadExecutor;
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collection;
@@ -109,6 +112,11 @@ public final class RecipeKnowledgeIndex {
 
     private static final int MAX_DISPLAY_RECURSION = 6;
     private static final long CACHE_TTL_MS = 120_000L;
+    private static final String[] OUTPUT_METHOD_CANDIDATES = {
+            "result", "getResult", "getOutput", "getResults", "getOutputs", "getResultItem"
+    };
+    private static final MethodHandle[] NO_OUTPUT_HANDLES = new MethodHandle[0];
+    private static final Map<Class<?>, MethodHandle[]> RECIPE_OUTPUT_HANDLE_CACHE = new ConcurrentHashMap<>();
 
     private final MindContext context;
     private final Object rebuildLock = new Object();
@@ -1038,14 +1046,28 @@ public final class RecipeKnowledgeIndex {
     }
 
     private static void extractModdedRecipeOutputsReflective(Recipe<?> recipe, List<RecipeOutput> outputs) {
-        String[] candidates = {"result", "getResult", "getOutput", "getResults", "getOutputs", "getResultItem"};
-        for (String name : candidates) {
-            try {
-                Method m = recipe.getClass().getMethod(name);
-                if (m.getParameterCount() != 0) {
-                    continue;
+        MethodHandle[] handles = RECIPE_OUTPUT_HANDLE_CACHE.computeIfAbsent(recipe.getClass(), cls -> {
+            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+            List<MethodHandle> found = null;
+            for (String name : OUTPUT_METHOD_CANDIDATES) {
+                try {
+                    Method m = cls.getMethod(name);
+                    if (m.getParameterCount() != 0) {
+                        continue;
+                    }
+                    if (found == null) {
+                        found = new ArrayList<>(2);
+                    }
+                    found.add(lookup.unreflect(m));
+                } catch (ReflectiveOperationException ignored) {
+                    // Try next candidate name.
                 }
-                Object val = m.invoke(recipe);
+            }
+            return found == null ? NO_OUTPUT_HANDLES : found.toArray(MethodHandle[]::new);
+        });
+        for (MethodHandle handle : handles) {
+            try {
+                Object val = handle.invoke(recipe);
                 if (val instanceof ItemStack stack && !stack.isEmpty()) {
                     addStackOutput(stack, outputs);
                     return;
@@ -1068,8 +1090,8 @@ public final class RecipeKnowledgeIndex {
                         return;
                     }
                 }
-            } catch (ReflectiveOperationException | RuntimeException ignored) {
-                // Try next candidate name.
+            } catch (Throwable ignored) {
+                // Try next cached candidate handle.
             }
         }
     }

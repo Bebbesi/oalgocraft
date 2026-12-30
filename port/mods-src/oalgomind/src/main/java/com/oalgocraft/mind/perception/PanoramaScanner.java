@@ -67,9 +67,32 @@ public final class PanoramaScanner implements MindTask {
     private static final int PER_VIEW_TIMEOUT_TICKS = 100;
 
     private static final Logger LOG = LoggerFactory.getLogger("oalgomind.vision");
-    private static final ExecutorService STITCH_EXECUTOR = Executors.newThreadPerTaskExecutor(
-            Thread.ofVirtual().name("oalgomind-pano-", 0).factory()
-    );
+    private static volatile ExecutorService stitchExecutor;
+
+    private static synchronized ExecutorService stitchExecutor() {
+        ExecutorService exec = stitchExecutor;
+        if (exec == null || exec.isShutdown()) {
+            exec = Executors.newThreadPerTaskExecutor(
+                    Thread.ofVirtual().name("oalgomind-pano-", 0).factory()
+            );
+            stitchExecutor = exec;
+        }
+        return exec;
+    }
+
+    /** Stops the shared panorama stitch executor and waits briefly for in-flight tasks. */
+    public static synchronized void shutdown() {
+        ExecutorService exec = stitchExecutor;
+        stitchExecutor = null;
+        if (exec != null) {
+            exec.shutdownNow();
+            try {
+                exec.awaitTermination(2, TimeUnit.SECONDS);
+            } catch (InterruptedException ie) {
+                Thread.currentThread().interrupt();
+            }
+        }
+    }
 
     public record ViewSpec(int index, double yawDeg, double pitchDeg) {
     }
@@ -551,7 +574,7 @@ public final class PanoramaScanner implements MindTask {
                 }
             }
             return out;
-        }, STITCH_EXECUTOR);
+        }, stitchExecutor());
     }
 
     private void tickStitching(Minecraft mc) {

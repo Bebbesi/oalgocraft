@@ -62,7 +62,6 @@ public final class OalgoMindMod {
             "com.oalgocraft.mind.core.WorldSessionController",
             "com.oalgocraft.mind.perception.ChatToastListener",
             "com.oalgocraft.mind.perception.VisionCaptureService",
-            "com.oalgocraft.mind.perception.PanoramaScanner",
             "com.oalgocraft.mind.perception.SpatialGridScanner",
             "com.oalgocraft.mind.perception.HazardAnalyzer",
             "com.oalgocraft.mind.perception.EntityRadar",
@@ -100,10 +99,13 @@ public final class OalgoMindMod {
     private static final List<String> SHUTDOWN_TARGET_CLASSES = List.of(
             "com.oalgocraft.mind.autonomy.SurvivalReflexEngine",
             "com.oalgocraft.mind.perception.AudioSenseEngine",
+            "com.oalgocraft.mind.perception.VisionCaptureService",
+            "com.oalgocraft.mind.perception.PanoramaScanner",
             "com.oalgocraft.mind.motor.UiController",
             "com.oalgocraft.mind.motor.BlockInteractionEngine",
             CLS_VIRTUAL_INPUT,
             CLS_AIM_CONTROLLER,
+            CLS_REGISTRY_KNOWLEDGE,
             "com.oalgocraft.mind.perception.ChatToastListener",
             "com.oalgocraft.mind.knowledge.RecipeKnowledgeIndex"
     );
@@ -115,8 +117,10 @@ public final class OalgoMindMod {
     private final long startedAtMs = System.currentTimeMillis();
 
     private final AtomicBoolean clientInitialized = new AtomicBoolean(false);
+    private final AtomicBoolean subsystemsStarted = new AtomicBoolean(false);
     private final AtomicBoolean stopped = new AtomicBoolean(false);
 
+    private volatile ClientLifecycleHook clientLifecycleHook;
     private volatile Object eventBusInstance;
     private volatile Object sseHandlerInstance;
     private volatile Object tcpServerInstance;
@@ -128,6 +132,22 @@ public final class OalgoMindMod {
 
     public OalgoMindMod(IEventBus modEventBus) {
         this.config = OalgoMindConfig.loadFromSystemProperties();
+        if (!config.enabled()) {
+            this.mainThreadExecutor = null;
+            this.sessionDiscovery = null;
+            this.context = MindContext.get();
+            LOG.info("[oalgomind] Disabled via -D{}=false", OalgoMindConfig.PROP_ENABLED);
+            return;
+        }
+
+        if (!FMLEnvironment.getDist().isClient()) {
+            this.mainThreadExecutor = null;
+            this.sessionDiscovery = null;
+            this.context = MindContext.get();
+            LOG.info("[oalgomind] Dedicated server detected; skipping client control bridge");
+            return;
+        }
+
         this.mainThreadExecutor = new MindMainThreadExecutor(config.mainThreadTimeoutMs());
         this.sessionDiscovery = new SessionDiscovery(resolveGameDir(), config);
         this.context = MindContext.get();
@@ -138,17 +158,7 @@ public final class OalgoMindMod {
         context.registerService(SessionDiscovery.class, sessionDiscovery);
         registerCoreRpcs();
 
-        if (!config.enabled()) {
-            LOG.info("[oalgomind] Disabled via -D{}=false", OalgoMindConfig.PROP_ENABLED);
-            return;
-        }
-
-        if (!FMLEnvironment.getDist().isClient()) {
-            LOG.info("[oalgomind] Dedicated server detected; skipping client control bridge");
-            return;
-        }
-
-        ClientLifecycleHook.register(this);
+        this.clientLifecycleHook = ClientLifecycleHook.register(this);
         LOG.info("[oalgomind] Loaded v{} for MC {} (http={}:{}, tcp={}:{}, autoStart={})",
                 MOD_VERSION, MC_VERSION, config.bindHost(), config.httpPort(),
                 config.bindHost(), config.tcpPort(), config.autoStart());
@@ -203,10 +213,28 @@ public final class OalgoMindMod {
         if (stopped.get() || !clientInitialized.compareAndSet(false, true)) {
             return;
         }
+        if (!config.autoStart()) {
+            LOG.info("[oalgomind] autoStart=false; deferring subsystem listeners, appender, and servers until activated");
+            context.registerRpc("bridge.start", params -> {
+                startSubsystemsAndServers();
+                JsonObject o = JsonUtil.ok();
+                o.addProperty("started", subsystemsStarted.get());
+                o.addProperty("rpcCount", context.listRpcMethods().size());
+                return o;
+            });
+            return;
+        }
         LOG.info("[oalgomind] ClientStartedEvent received; initializing subsystems...");
+        startSubsystemsAndServers();
+    }
+
+    private void startSubsystemsAndServers() {
+        if (stopped.get() || !subsystemsStarted.compareAndSet(false, true)) {
+            return;
+        }
 
         this.eventBusInstance = initEventBus();
-        this.logAppenderInstance = initOptionalSubsystem(CLS_LOG_APPENDER);
+        this.logAppenderInstance = initSizedSubsystem(CLS_LOG_APPENDER, config.logRingSize());
 
         Object dispatcher = initJsonRpcDispatcher();
         initCommandRegistry(dispatcher);
@@ -214,34 +242,38 @@ public final class OalgoMindMod {
 
         this.taskManagerInstance = initTaskManager();
         initMacroRunner();
-        initCrashShield();
+        if (config.crashShield()) {
+            initCrashShield();
+        }
 
         for (String className : INSTANCE_REGISTER_SUBSYSTEMS) {
             initInstanceAndRegister(className, "register");
         }
 
         for (String className : OPTIONAL_SUBSYSTEMS) {
-            initOptionalSubsystem(className);
+            if ("com.oalgocraft.mind.perception.ChatToastListener".equals(className)) {
+                initSizedSubsystem(className, config.chatRingSize());
+            } else if ("com.oalgocraft.mind.perception.AudioSenseEngine".equals(className)) {
+                initSizedSubsystem(className, config.audioRingSize());
+            } else {
+                initOptionalSubsystem(className);
+            }
         }
 
         int actualHttpPort = config.httpPort();
         int actualTcpPort = config.tcpPort();
 
-        if (config.autoStart()) {
-            this.tcpServerInstance = startTcpServer(eventBusInstance);
-            actualTcpPort = readBoundPort(tcpServerInstance, actualTcpPort);
+        this.tcpServerInstance = startTcpServer(eventBusInstance);
+        actualTcpPort = readBoundPort(tcpServerInstance, actualTcpPort);
 
-            this.httpServerInstance = startHttpServer();
-            actualHttpPort = readBoundPort(httpServerInstance, actualHttpPort);
+        this.httpServerInstance = startHttpServer();
+        actualHttpPort = readBoundPort(httpServerInstance, actualHttpPort);
 
-            try {
-                sessionDiscovery.write(actualHttpPort, actualTcpPort);
-                sessionDiscovery.installShutdownHook();
-            } catch (IOException e) {
-                LOG.warn("[oalgomind] Failed to write session discovery file: {}", e.getMessage());
-            }
-        } else {
-            LOG.info("[oalgomind] autoStart=false; servers not started automatically");
+        try {
+            sessionDiscovery.write(actualHttpPort, actualTcpPort);
+            sessionDiscovery.installShutdownHook();
+        } catch (IOException e) {
+            LOG.warn("[oalgomind] Failed to write session discovery file: {}", e.getMessage());
         }
 
         JsonObject startedPayload = new JsonObject();
@@ -269,6 +301,12 @@ public final class OalgoMindMod {
         }
         LOG.info("[oalgomind] Shutting down...");
 
+        ClientLifecycleHook hook = this.clientLifecycleHook;
+        this.clientLifecycleHook = null;
+        if (hook != null) {
+            hook.unregister();
+        }
+
         invokeNoArg(httpServerInstance, "stop");
         invokeNoArg(tcpServerInstance, "stop");
         invokeNoArg(sseHandlerInstance, "close");
@@ -278,10 +316,16 @@ public final class OalgoMindMod {
 
         shutdownOptionalSubsystems();
         invokeNoArg(logAppenderInstance, "uninstall");
+        invokeNoArg(logAppenderInstance, "clear");
         invokeNoArg(eventBusInstance, "close");
+        invokeNoArg(eventBusInstance, "clear");
 
-        mainThreadExecutor.shutdown();
-        sessionDiscovery.cleanup();
+        if (mainThreadExecutor != null) {
+            mainThreadExecutor.shutdown();
+        }
+        if (sessionDiscovery != null) {
+            sessionDiscovery.cleanup();
+        }
 
         httpServerInstance = null;
         tcpServerInstance = null;
@@ -559,6 +603,13 @@ public final class OalgoMindMod {
             }
             Object instance = getter.invoke(null);
             if (instance != null) {
+                if (System.getProperty("oalgomind.crashShield.maxEntries") == null) {
+                    try {
+                        Method setMax = cls.getMethod("setMaxEntries", int.class);
+                        setMax.invoke(instance, config.errorRingSize());
+                    } catch (Throwable ignored) {
+                    }
+                }
                 invokeNoArg(instance, "registerRpcs");
                 registerIfAbsent(cls, instance);
                 LOG.debug("[oalgomind] Initialized CrashShieldState via get().registerRpcs()");
@@ -613,6 +664,14 @@ public final class OalgoMindMod {
                     invokeNoArg(target, "stop");
                 }
             }
+            Method shutdownStatic = findPublicStaticNoArg(cls, "shutdown");
+            if (shutdownStatic != null) {
+                try {
+                    shutdownStatic.invoke(null);
+                } catch (Throwable t) {
+                    LOG.warn("[oalgomind] {}.shutdown() failed: {}", cls.getSimpleName(), unwrap(t).getMessage());
+                }
+            }
             Method uninstall = findPublicStaticNoArg(cls, "uninstall");
             if (uninstall != null) {
                 try {
@@ -622,6 +681,33 @@ public final class OalgoMindMod {
                 }
             }
         }
+    }
+
+    private Object initSizedSubsystem(String className, int capacity) {
+        Class<?> cls = tryLoadClass(className);
+        if (cls == null || cls.isInterface() || Modifier.isAbstract(cls.getModifiers())) {
+            return null;
+        }
+        Optional<?> existing = context.findService(cls);
+        if (existing.isPresent()) {
+            return existing.get();
+        }
+        try {
+            Method m = cls.getMethod("install", int.class);
+            if (Modifier.isStatic(m.getModifiers())) {
+                Object result = m.invoke(null, capacity);
+                if (result != null && cls.isInstance(result)) {
+                    registerIfAbsent(cls, result);
+                }
+                LOG.debug("[oalgomind] Initialized {} via install({})", cls.getSimpleName(), capacity);
+                return result;
+            }
+        } catch (NoSuchMethodException ignored) {
+        } catch (Throwable t) {
+            LOG.warn("[oalgomind] Subsystem {} failed sized install({}): {}", className, capacity, unwrap(t).getMessage());
+            return null;
+        }
+        return initOptionalSubsystem(className);
     }
 
     private Object initOptionalSubsystem(String className) {
@@ -787,14 +873,36 @@ public final class OalgoMindMod {
      * never loads {@code net.minecraft.client.*} or {@code net.neoforged.neoforge.client.*}.
      */
     private static final class ClientLifecycleHook {
-        private ClientLifecycleHook() {
+        private final IEventBus gameBus;
+        private final java.util.function.Consumer<ClientStartedEvent> startedListener;
+        private final java.util.function.Consumer<ClientStoppingEvent> stoppingListener;
+        private final java.util.function.Consumer<ClientTickEvent.Post> tickListener;
+
+        private ClientLifecycleHook(OalgoMindMod mod) {
+            this.gameBus = NeoForge.EVENT_BUS;
+            this.startedListener = event -> mod.onClientStarted();
+            this.stoppingListener = event -> mod.shutdown();
+            this.tickListener = event -> {
+                if (!mod.stopped.get()) {
+                    mod.tickTaskManager(Minecraft.getInstance());
+                }
+            };
+            gameBus.addListener(ClientStartedEvent.class, startedListener);
+            gameBus.addListener(ClientStoppingEvent.class, stoppingListener);
+            gameBus.addListener(ClientTickEvent.Post.class, tickListener);
         }
 
-        static void register(OalgoMindMod mod) {
-            IEventBus gameBus = NeoForge.EVENT_BUS;
-            gameBus.addListener(ClientStartedEvent.class, event -> mod.onClientStarted());
-            gameBus.addListener(ClientStoppingEvent.class, event -> mod.shutdown());
-            gameBus.addListener(ClientTickEvent.Post.class, event -> mod.tickTaskManager(Minecraft.getInstance()));
+        static ClientLifecycleHook register(OalgoMindMod mod) {
+            return new ClientLifecycleHook(mod);
+        }
+
+        public void unregister() {
+            try {
+                gameBus.unregister(startedListener);
+                gameBus.unregister(stoppingListener);
+                gameBus.unregister(tickListener);
+            } catch (Throwable ignored) {
+            }
         }
     }
 }

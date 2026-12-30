@@ -177,7 +177,8 @@ public final class OalgoClientMixinPlugin implements IMixinConfigPlugin {
                 return false;
             }
             IClassBytecodeProvider provider = service.getBytecodeProvider();
-            return provider != null && provider.getClassNode(className, false, CLASS_EXISTS_FLAGS) != null;
+            // NeoForge 26.4 FMLClassBytecodeProvider.getClassNode rejects runTransformers=false with IllegalArgumentException.
+            return provider != null && provider.getClassNode(className, true, CLASS_EXISTS_FLAGS) != null;
         } catch (ClassNotFoundException | IOException | LinkageError | RuntimeException ignored) {
             return false;
         }

@@ -33,7 +33,7 @@ import net.minecraft.world.level.chunk.LevelChunk;
  *
  * <p>Must run between two ticks: Create Threaded Trains changes the train list on its own thread during a tick.
  */
-final class MachineScanner {
+public final class MachineScanner {
     private static final Identifier CONTRAPTION_ICON = Identifier.fromNamespaceAndPath("create", "mechanical_bearing");
     private static final Identifier TRAIN_ICON = Identifier.fromNamespaceAndPath("create", "track_station");
 
@@ -47,7 +47,7 @@ final class MachineScanner {
     }
 
     /** Create and its addons: the addons build on Create's own block entity class. */
-    static boolean isCreateMachine(BlockEntity blockEntity) {
+    public static boolean isCreateMachine(BlockEntity blockEntity) {
         return blockEntity instanceof SmartBlockEntity;
     }
 

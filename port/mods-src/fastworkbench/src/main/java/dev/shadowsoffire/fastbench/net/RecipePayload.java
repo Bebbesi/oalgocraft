@@ -7,9 +7,6 @@ import dev.shadowsoffire.fastbench.FastBench;
 import dev.shadowsoffire.fastbench.api.ICraftingContainer;
 import dev.shadowsoffire.fastbench.api.ICraftingScreen;
 import dev.shadowsoffire.placebo.network.PayloadProvider;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-import net.minecraft.client.gui.screens.inventory.InventoryScreen;
 import net.minecraft.network.ConnectionProtocol;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.StreamCodec;
@@ -33,6 +30,27 @@ public record RecipePayload(ItemStack output) implements CustomPacketPayload {
         return TYPE;
     }
 
+    /**
+     * Isolated client-only screen bridge so {@link RecipePayload} and {@link Provider} carry zero
+     * {@code net.minecraft.client.*} bytecode references on dedicated servers.
+     */
+    private static final class ClientScreenHelper {
+        private static void handle(ItemStack output) {
+            var currentScreen = net.minecraft.client.Minecraft.getInstance().gui.screen();
+            if (currentScreen instanceof ICraftingScreen screen) {
+                ICraftingContainer c = screen.getContainer();
+                Provider.updateLastRecipe(c.getResult(), output);
+            }
+            else if (currentScreen instanceof net.minecraft.client.gui.screens.inventory.InventoryScreen inv) {
+                InventoryMenu c = inv.getMenu();
+                Provider.updateLastRecipe(c.resultSlots, output);
+            }
+            else if (currentScreen instanceof net.minecraft.client.gui.screens.inventory.AbstractContainerScreen<?> acs && acs.getMenu() instanceof ICraftingContainer c) {
+                Provider.updateLastRecipe(c.getResult(), output);
+            }
+        }
+    }
+
     public static class Provider implements PayloadProvider<RecipePayload> {
 
         @Override
@@ -47,18 +65,7 @@ public record RecipePayload(ItemStack output) implements CustomPacketPayload {
 
         @Override
         public void handleClient(RecipePayload msg, IPayloadContext ctx) {
-            var currentScreen = Minecraft.getInstance().gui.screen();
-            if (currentScreen instanceof ICraftingScreen screen) {
-                ICraftingContainer c = screen.getContainer();
-                updateLastRecipe(c.getResult(), msg.output);
-            }
-            else if (currentScreen instanceof InventoryScreen inv) {
-                InventoryMenu c = inv.getMenu();
-                updateLastRecipe(c.resultSlots, msg.output);
-            }
-            else if (currentScreen instanceof AbstractContainerScreen<?> acs && acs.getMenu() instanceof ICraftingContainer c) {
-                updateLastRecipe(c.getResult(), msg.output);
-            }
+            ClientScreenHelper.handle(msg.output);
         }
 
         @Override

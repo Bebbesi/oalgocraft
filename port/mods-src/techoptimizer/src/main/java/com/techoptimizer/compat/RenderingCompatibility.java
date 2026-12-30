@@ -1,11 +1,15 @@
 package com.techoptimizer.compat;
 
+import java.lang.invoke.MethodHandle;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import java.util.function.Predicate;
 import net.neoforged.fml.ModList;
+import org.jspecify.annotations.Nullable;
 
 /**
  * Runtime rendering, shader, and instancing mod compatibility detector for TechOptimizer.
@@ -50,6 +54,35 @@ public final class RenderingCompatibility {
     private volatile boolean flywheelLoaded;
     private volatile boolean vulkanModLoaded;
     private volatile RenderBackend activeBackend = RenderBackend.NATIVE_VULKAN;
+    private volatile boolean shaderPackActiveNow;
+    private volatile boolean renderingShadowPassNow;
+
+    private static final class IrisApiHandles {
+        private static final @Nullable Object INSTANCE;
+        private static final @Nullable MethodHandle IS_SHADER_PACK_IN_USE;
+        private static final @Nullable MethodHandle IS_RENDERING_SHADOW_PASS;
+
+        static {
+            Object inst = null;
+            MethodHandle inUse = null;
+            MethodHandle shadowPass = null;
+            try {
+                Class<?> apiClass = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+                MethodHandle getInst = lookup.findStatic(apiClass, "getInstance", MethodType.methodType(apiClass));
+                inst = getInst.invoke();
+                inUse = lookup.findVirtual(apiClass, "isShaderPackInUse", MethodType.methodType(boolean.class));
+                shadowPass = lookup.findVirtual(apiClass, "isRenderingShadowPass", MethodType.methodType(boolean.class));
+            } catch (Throwable ignored) {
+                inst = null;
+                inUse = null;
+                shadowPass = null;
+            }
+            INSTANCE = inst;
+            IS_SHADER_PACK_IN_USE = inUse;
+            IS_RENDERING_SHADOW_PASS = shadowPass;
+        }
+    }
 
     public RenderingCompatibility() {
         this(RenderingCompatibility::isModLoadedSafe);
@@ -83,6 +116,55 @@ public final class RenderingCompatibility {
             this.activeBackend = RenderBackend.EMBEDDIUM_COMPAT;
         } else {
             this.activeBackend = RenderBackend.NATIVE_VULKAN;
+        }
+        refreshShaderFrameState();
+    }
+
+    /**
+     * Refreshes live Iris shader-pack state via cached {@link MethodHandle}s so shader-OFF
+     * sessions skip conservative frustum inflation and {@code AABB} allocations.
+     */
+    public void refreshShaderFrameState() {
+        if (!irisLoaded) {
+            shaderPackActiveNow = oculusLoaded || radianteLoaded;
+            renderingShadowPassNow = false;
+            return;
+        }
+        Object inst = IrisApiHandles.INSTANCE;
+        MethodHandle inUse = IrisApiHandles.IS_SHADER_PACK_IN_USE;
+        MethodHandle shadow = IrisApiHandles.IS_RENDERING_SHADOW_PASS;
+        if (inst == null || inUse == null) {
+            shaderPackActiveNow = true;
+            renderingShadowPassNow = false;
+            return;
+        }
+        try {
+            boolean active = (boolean) inUse.invoke(inst);
+            shaderPackActiveNow = active || oculusLoaded || radianteLoaded;
+            renderingShadowPassNow = active && shadow != null && (boolean) shadow.invoke(inst);
+        } catch (Throwable ignored) {
+            shaderPackActiveNow = true;
+            renderingShadowPassNow = false;
+        }
+    }
+
+    public boolean isShaderPackActiveNow() {
+        return shaderPackActiveNow;
+    }
+
+    public boolean isRenderingShadowPass() {
+        if (!irisLoaded || !shaderPackActiveNow) {
+            return false;
+        }
+        Object inst = IrisApiHandles.INSTANCE;
+        MethodHandle shadow = IrisApiHandles.IS_RENDERING_SHADOW_PASS;
+        if (inst == null || shadow == null) {
+            return renderingShadowPassNow;
+        }
+        try {
+            return (boolean) shadow.invoke(inst);
+        } catch (Throwable ignored) {
+            return false;
         }
     }
 
@@ -161,10 +243,11 @@ public final class RenderingCompatibility {
     }
 
     /**
-     * When Iris or Oculus is active, shadow-map passes may submit BlockEntities outside the main camera frustum.
+     * When a shader pack is actively in use (or a non-Iris shader mod is loaded), shadow-map
+     * passes may submit BlockEntities outside the main camera frustum.
      */
     public boolean shouldUseConservativeFrustumForShaders() {
-        return isShaderModActive();
+        return isShaderModActive() && shaderPackActiveNow;
     }
 
     /**
@@ -209,7 +292,9 @@ public final class RenderingCompatibility {
         "draconicevolution:crafting_core",
         "draconicevolution:crafting_injector",
         "draconicevolution:chaos_crystal",
-        "draconicevolution:celestial_manipulator"
+        "draconicevolution:celestial_manipulator",
+        "powah:energizing_orb",
+        "powah:energizing_rod"
     );
 
     public Map<String, Boolean> getDetectedMods() {

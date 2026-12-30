@@ -31,9 +31,9 @@ public final class AdaptiveUpdateManager {
     }
 
     /**
-     * Computes a deterministic phase offset in {@code [0, interval - 1]} from {@code posLong}.
+     * Computes a deterministic 3D-mixed phase offset in {@code [0, interval - 1]} from {@code posLong}.
      */
-    public int computePhaseOffset(long posLong, int interval) {
+    public static int hashPhaseOffset(long posLong, int interval) {
         if (interval <= 1) {
             return 0;
         }
@@ -42,6 +42,13 @@ public final class AdaptiveUpdateManager {
         z = (z ^ (z >>> 27)) * 0x94D049BB133111EBL;
         z = z ^ (z >>> 31);
         return (int) Math.floorMod(z, interval);
+    }
+
+    /**
+     * Computes a deterministic phase offset in {@code [0, interval - 1]} from {@code posLong}.
+     */
+    public int computePhaseOffset(long posLong, int interval) {
+        return hashPhaseOffset(posLong, interval);
     }
 
     public boolean isUpdateTick(BlockPos pos, long currentTick, LodLevel lod) {

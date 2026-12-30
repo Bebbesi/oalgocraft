@@ -164,4 +164,22 @@ class PerformanceMonitorTest {
         assertEquals(0, monitor.getSnapshot().particlesSuppressed());
         assertEquals(3L, monitor.getDetailedMetrics().totalParticlesAvoided());
     }
+
+    @Test
+    void worldTrackedDistributionDoesNotClobberFrameRenderedOrSavedCounts() {
+        monitor.beginFrame();
+        monitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
+        monitor.recordMachineEvaluation(LodLevel.LOD2, true, false, false, true, true);
+        monitor.updateTrackedDistribution(10, 4, 2, 2, 1, 1, 3);
+
+        PerformanceSnapshot snap = monitor.endFrameWithDurationNs(16_000_000L, OptimizationPreset.BALANCED);
+        PerformanceMonitor.DetailedMetrics details = monitor.getDetailedMetrics();
+
+        assertEquals(10, snap.totalTrackedMachines());
+        assertEquals(2, snap.renderedMachines(), "World-tracked update must not clobber frameRenderedMachines");
+        assertEquals(1, details.frameVisualUpdatesSaved(), "World-tracked update must not clobber frameVisualUpdatesSaved");
+        assertEquals(3, snap.culledMachines());
+        assertEquals(4, details.lod0Count());
+        assertEquals(1, details.suspendedCount());
+    }
 }

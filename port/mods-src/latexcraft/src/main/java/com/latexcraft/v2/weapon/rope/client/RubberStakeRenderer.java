@@ -1,6 +1,6 @@
 package com.latexcraft.v2.weapon.rope.client;
 
-import com.latexcraft.client.render.LatexLeashRenderer;
+import com.latexcraft.client.render.LatexCordGeometry;
 import com.latexcraft.client.render.ProceduralLatexTextures;
 import com.latexcraft.v2.LatexV2Contracts;
 import com.latexcraft.v2.weapon.rope.RopeStakeMath;
@@ -15,7 +15,6 @@ import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.core.BlockPos;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.LightCoordsUtil;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
@@ -35,11 +34,6 @@ public class RubberStakeRenderer
     private static final float CORD_RADIUS = 0.026f;
     private static final float CLASP_RADIUS = 0.038f;
 
-    // 4-sided diamond cylindrical cross-section with glossy specular face highlights
-    private static final float DIAG = 0.70710678f;
-    private static final float[] RING_COS = {DIAG, -DIAG, -DIAG, DIAG};
-    private static final float[] RING_SIN = {DIAG, DIAG, -DIAG, -DIAG};
-    private static final float[] RING_U = {0.0f, 0.25f, 0.50f, 0.75f, 1.0f};
     private static final float[] FACE_SPECULAR = {0.38f, 0.20f, 0.02f, 0.12f};
 
     // Render-thread scratch arrays to avoid per-frame allocations
@@ -291,90 +285,18 @@ public class RubberStakeRenderer
             upZ[i] = rx * ty - ry * tx;
         }
 
-        Matrix4f mat = pose.pose();
-        int baseArgb = LatexV2Contracts.COLOR_BLACK_LATEX_ARGB;
-
-        for (int face = 0; face < 4; face++) {
-            int nextFace = (face + 1) & 3;
-            float c0 = RING_COS[face];
-            float s0 = RING_SIN[face];
-            float c1 = RING_COS[nextFace];
-            float s1 = RING_SIN[nextFace];
-            float u0 = RING_U[face];
-            float u1 = RING_U[face + 1];
-
-            int faceColor = LatexLeashRenderer.computeCordSpecularColor(baseArgb, FACE_SPECULAR[face]);
-            int fr = ARGB.red(faceColor);
-            int fg = ARGB.green(faceColor);
-            int fb = ARGB.blue(faceColor);
-
-            float nCos = (c0 + c1) * 0.5f;
-            float nSin = (s0 + s1) * 0.5f;
-
-            for (int i = 0; i < CORD_SEGMENTS; i++) {
-                int j = i + 1;
-                float v0 = i * 0.5f;
-                float v1 = j * 0.5f;
-
-                float ax0 = ptsX[i] + (sideX[i] * c0 + upX[i] * s0) * CORD_RADIUS;
-                float ay0 = ptsY[i] + (sideY[i] * c0 + upY[i] * s0) * CORD_RADIUS;
-                float az0 = ptsZ[i] + (sideZ[i] * c0 + upZ[i] * s0) * CORD_RADIUS;
-
-                float ax1 = ptsX[i] + (sideX[i] * c1 + upX[i] * s1) * CORD_RADIUS;
-                float ay1 = ptsY[i] + (sideY[i] * c1 + upY[i] * s1) * CORD_RADIUS;
-                float az1 = ptsZ[i] + (sideZ[i] * c1 + upZ[i] * s1) * CORD_RADIUS;
-
-                float bx1 = ptsX[j] + (sideX[j] * c1 + upX[j] * s1) * CORD_RADIUS;
-                float by1 = ptsY[j] + (sideY[j] * c1 + upY[j] * s1) * CORD_RADIUS;
-                float bz1 = ptsZ[j] + (sideZ[j] * c1 + upZ[j] * s1) * CORD_RADIUS;
-
-                float bx0 = ptsX[j] + (sideX[j] * c0 + upX[j] * s0) * CORD_RADIUS;
-                float by0 = ptsY[j] + (sideY[j] * c0 + upY[j] * s0) * CORD_RADIUS;
-                float bz0 = ptsZ[j] + (sideZ[j] * c0 + upZ[j] * s0) * CORD_RADIUS;
-
-                float nx = sideX[i] * nCos + upX[i] * nSin;
-                float ny = sideY[i] * nCos + upY[i] * nSin;
-                float nz = sideZ[i] * nCos + upZ[i] * nSin;
-                float nLen = (float) Math.sqrt(nx * nx + ny * ny + nz * nz);
-                if (nLen > 1.0e-5f) {
-                    nx /= nLen;
-                    ny /= nLen;
-                    nz /= nLen;
-                } else {
-                    nx = 0.0f;
-                    ny = 1.0f;
-                    nz = 0.0f;
-                }
-
-                int light0 = segLight[i];
-                int light1 = segLight[j];
-
-                consumer.addVertex(mat, ax0, ay0, az0)
-                        .setColor(fr, fg, fb, 255)
-                        .setUv(u0, v0)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light0)
-                        .setNormal(pose, nx, ny, nz);
-                consumer.addVertex(mat, ax1, ay1, az1)
-                        .setColor(fr, fg, fb, 255)
-                        .setUv(u1, v0)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light0)
-                        .setNormal(pose, nx, ny, nz);
-                consumer.addVertex(mat, bx1, by1, bz1)
-                        .setColor(fr, fg, fb, 255)
-                        .setUv(u1, v1)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light1)
-                        .setNormal(pose, nx, ny, nz);
-                consumer.addVertex(mat, bx0, by0, bz0)
-                        .setColor(fr, fg, fb, 255)
-                        .setUv(u0, v1)
-                        .setOverlay(OverlayTexture.NO_OVERLAY)
-                        .setLight(light1)
-                        .setNormal(pose, nx, ny, nz);
-            }
-        }
+        LatexCordGeometry.emitDiamondCord(
+                pose,
+                consumer,
+                CORD_SEGMENTS,
+                CORD_RADIUS,
+                LatexV2Contracts.COLOR_BLACK_LATEX_ARGB,
+                FACE_SPECULAR,
+                ptsX, ptsY, ptsZ,
+                sideX, sideY, sideZ,
+                upX, upY, upZ,
+                segLight
+        );
     }
 
     private static void emitSmallCube(

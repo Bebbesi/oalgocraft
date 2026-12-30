@@ -15,7 +15,7 @@ public class SchedulingUtil {
             }
         }
         final SimpleTask simpleTask = new SimpleTask(task, lockTokens);
-        GlobalExecutors.prioritizedScheduler.schedule(simpleTask, 60);
+        GlobalExecutors.getPrioritizedScheduler().schedule(simpleTask, 0);
     }
 
     public static boolean isExternallyManaged() {

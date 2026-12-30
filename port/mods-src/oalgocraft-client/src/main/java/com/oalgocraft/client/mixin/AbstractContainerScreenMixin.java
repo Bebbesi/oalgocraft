@@ -84,7 +84,16 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     private int oalgocraft$syncedSlotCount;
 
     @Unique
-    private int oalgocraft$syncedSlotCoordHash;
+    private Slot[] oalgocraft$syncedSlots = new Slot[0];
+
+    @Unique
+    private int[] oalgocraft$syncedSlotX = new int[0];
+
+    @Unique
+    private int[] oalgocraft$syncedSlotY = new int[0];
+
+    @Unique
+    private boolean[] oalgocraft$syncedSlotActive = new boolean[0];
 
     @Unique
     private boolean oalgocraft$retriedEmptyGroups;
@@ -92,6 +101,14 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
     @Inject(method = "init", at = @At("RETURN"))
     private void oalgocraft$syncSlotWidgetsAfterInit(CallbackInfo ci) {
         this.oalgocraft$recordSnapshot();
+    }
+
+    @Inject(method = "removed", at = @At("TAIL"))
+    private void oalgocraft$clearSlotSnapshotOnRemoved(CallbackInfo ci) {
+        this.oalgocraft$hasSlotSyncSnapshot = false;
+        this.oalgocraft$retriedEmptyGroups = false;
+        this.oalgocraft$syncedSlotCount = 0;
+        java.util.Arrays.fill(this.oalgocraft$syncedSlots, null);
     }
 
     @Inject(method = "extractRenderState", at = @At("HEAD"))
@@ -111,14 +128,13 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         }
         NonNullList<Slot> slots = this.menu.slots;
         int slotCount = slots.size();
-        int coordHash = oalgocraft$computeSlotCoordHash(slots);
         boolean snapshotChanged = !this.oalgocraft$hasSlotSyncSnapshot
                 || this.oalgocraft$syncedLeftPos != this.leftPos
                 || this.oalgocraft$syncedTopPos != this.topPos
                 || this.oalgocraft$syncedImageWidth != this.imageWidth
                 || this.oalgocraft$syncedImageHeight != this.imageHeight
                 || this.oalgocraft$syncedSlotCount != slotCount
-                || this.oalgocraft$syncedSlotCoordHash != coordHash;
+                || !this.oalgocraft$slotsMatch(slots, slotCount);
 
         if (snapshotChanged) {
             this.oalgocraft$retriedEmptyGroups = false;
@@ -133,13 +149,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         }
 
         this.updateSlotWidgets();
-        this.oalgocraft$syncedLeftPos = this.leftPos;
-        this.oalgocraft$syncedTopPos = this.topPos;
-        this.oalgocraft$syncedImageWidth = this.imageWidth;
-        this.oalgocraft$syncedImageHeight = this.imageHeight;
-        this.oalgocraft$syncedSlotCount = slotCount;
-        this.oalgocraft$syncedSlotCoordHash = coordHash;
-        this.oalgocraft$hasSlotSyncSnapshot = true;
+        this.oalgocraft$captureSnapshot(slots, slotCount);
         this.oalgocraft$retriedEmptyGroups = slotCount > 0
                 && (this.slotGroups == null || this.slotGroups.isEmpty());
     }
@@ -149,29 +159,56 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         if (this.menu == null) {
             this.oalgocraft$hasSlotSyncSnapshot = false;
             this.oalgocraft$retriedEmptyGroups = false;
+            java.util.Arrays.fill(this.oalgocraft$syncedSlots, null);
             return;
         }
         NonNullList<Slot> slots = this.menu.slots;
-        this.oalgocraft$syncedLeftPos = this.leftPos;
-        this.oalgocraft$syncedTopPos = this.topPos;
-        this.oalgocraft$syncedImageWidth = this.imageWidth;
-        this.oalgocraft$syncedImageHeight = this.imageHeight;
-        this.oalgocraft$syncedSlotCount = slots.size();
-        this.oalgocraft$syncedSlotCoordHash = oalgocraft$computeSlotCoordHash(slots);
-        this.oalgocraft$hasSlotSyncSnapshot = true;
+        this.oalgocraft$captureSnapshot(slots, slots.size());
         this.oalgocraft$retriedEmptyGroups = false;
     }
 
     @Unique
-    private static int oalgocraft$computeSlotCoordHash(List<Slot> slots) {
-        int hash = 1;
-        for (int i = 0, size = slots.size(); i < size; i++) {
+    private boolean oalgocraft$slotsMatch(List<Slot> slots, int slotCount) {
+        Slot[] prevSlots = this.oalgocraft$syncedSlots;
+        int[] prevX = this.oalgocraft$syncedSlotX;
+        int[] prevY = this.oalgocraft$syncedSlotY;
+        boolean[] prevActive = this.oalgocraft$syncedSlotActive;
+        for (int i = 0; i < slotCount; i++) {
             Slot slot = slots.get(i);
-            hash = 31 * hash + slot.x;
-            hash = 31 * hash + slot.y;
-            hash = 31 * hash + (slot.isActive() ? 1 : 0);
-            hash = 31 * hash + System.identityHashCode(slot);
+            if (slot != prevSlots[i]
+                    || slot.x != prevX[i]
+                    || slot.y != prevY[i]
+                    || slot.isActive() != prevActive[i]) {
+                return false;
+            }
         }
-        return hash;
+        return true;
+    }
+
+    @Unique
+    private void oalgocraft$captureSnapshot(List<Slot> slots, int slotCount) {
+        if (this.oalgocraft$syncedSlots.length < slotCount) {
+            this.oalgocraft$syncedSlots = new Slot[slotCount];
+            this.oalgocraft$syncedSlotX = new int[slotCount];
+            this.oalgocraft$syncedSlotY = new int[slotCount];
+            this.oalgocraft$syncedSlotActive = new boolean[slotCount];
+        } else {
+            for (int i = slotCount; i < this.oalgocraft$syncedSlots.length; i++) {
+                this.oalgocraft$syncedSlots[i] = null;
+            }
+        }
+        for (int i = 0; i < slotCount; i++) {
+            Slot slot = slots.get(i);
+            this.oalgocraft$syncedSlots[i] = slot;
+            this.oalgocraft$syncedSlotX[i] = slot.x;
+            this.oalgocraft$syncedSlotY[i] = slot.y;
+            this.oalgocraft$syncedSlotActive[i] = slot.isActive();
+        }
+        this.oalgocraft$syncedLeftPos = this.leftPos;
+        this.oalgocraft$syncedTopPos = this.topPos;
+        this.oalgocraft$syncedImageWidth = this.imageWidth;
+        this.oalgocraft$syncedImageHeight = this.imageHeight;
+        this.oalgocraft$syncedSlotCount = slotCount;
+        this.oalgocraft$hasSlotSyncSnapshot = true;
     }
 }

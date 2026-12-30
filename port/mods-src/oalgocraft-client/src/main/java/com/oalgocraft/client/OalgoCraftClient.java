@@ -6,6 +6,7 @@ import com.oalgocraft.client.render.DeferredSpriteCloseHelper;
 import com.oalgocraft.client.ui.IpnConfigSanitizer;
 import com.oalgocraft.client.ui.JourneyMapTimeMigration;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.screens.LoadingOverlay;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.neoforged.api.distmarker.Dist;
@@ -36,7 +37,7 @@ public final class OalgoCraftClient {
         if (ModList.get().isLoaded("ad_astra")) modBus.addListener(AdAstraModels::register);
         NeoForge.EVENT_BUS.addListener(ClientTickEvent.Post.class, event -> {
             Minecraft mc = Minecraft.getInstance();
-            DeferredSpriteCloseHelper.onClientTick(mc != null && mc.gui != null && mc.gui.overlay() != null);
+            DeferredSpriteCloseHelper.onClientTick(mc != null && mc.gui != null && mc.gui.overlay() instanceof LoadingOverlay);
         });
         NeoForge.EVENT_BUS.addListener(GameShuttingDownEvent.class, event ->
                 DeferredSpriteCloseHelper.flushAllImmediate());

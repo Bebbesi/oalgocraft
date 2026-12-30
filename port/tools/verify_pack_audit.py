@@ -1,30 +1,32 @@
 #!/usr/bin/env python3
-"""Black-box Gate 1 verification script for the OalgoCraft 26.4 324-mod audit & sync.
+"""Black-box Gate 1 verification script for the OalgoCraft 26.4 modpack audit & sync.
 
 Checks:
   1. Live mods/ directory integrity:
-     - Exactly 324 .jar files (0 missing, 0 extra)
-     - Every jar is a valid zip archive (CRC testzip == None)
+     - Exact expected .jar count (default: 139 for v1.0.53 client pool; override via --expected-count)
+     - Every jar is a valid zip archive (CRC testzip == None, no duplicate entries)
      - 0 JAR signature files (META-INF/*.SF, *.RSA, *.DSA, *.EC)
+     - Nested META-INF/jarjar/*.jar entries stored uncompressed (ZIP_STORED)
      - 0 duplicate outer modIds across jars
-  2. port/AUDIT_324_MODS.md coverage (when present, or mandatory with --require-audit):
-     - Covers 100% of the 324 live jar filenames
-  3. Repo & NeoForge 26.4.0.32-beta compatibility gates (all must exit 0):
-     - port/tools/patch_neoforge_26_4_32.py --check
+  2. Optional audit markdown coverage (when present, or mandatory with --require-audit):
+     - Covers 100% of the live jar filenames
+  3. Repo & patch-manifest compatibility gates (all must exit 0):
+     - port/tools/jar_patches.py check
      - scripts/ci_checks.py
      - scripts/ci_coverage.py --list
      - scripts/agents.py validate
      - Optional --with-unit-tests (test_agents.py, test_ci.py)
   4. Optional --check-sync mode:
-     - 1:1 SHA-256 parity across live mods/, Oalgobitch (part-01..part-10, 0 duplicates,
-       0 obsolete jars, <= 50 jars per part), and Cloudflare R2 `mod` bucket
-       (324 objects, ETag == local MD5, ContentLength == size, x-amz-meta-sha256 == local SHA-256).
+     - 1:1 SHA-256 parity across live mods/, an optional local mirror dir (--mirror-dir or
+       OALGO_MIRROR_DIR; part-01..part-10, 0 duplicates, 0 obsolete jars, <= 50 jars per part),
+       and Cloudflare R2 `mod` bucket (ETag == local MD5, ContentLength == size,
+       x-amz-meta-sha256 == local SHA-256).
   5. Optional --check-log mode:
-     - Summarizes latest.log FATAL/ERROR/WARN counts and RegistryDataLoader errors vs baseline.
+     - Summarizes latest.log FATAL/ERROR/WARN counts and RegistryDataLoader errors.
 
 Usage:
     python port/tools/verify_pack_audit.py
-    python port/tools/verify_pack_audit.py --check-sync --check-log
+    python port/tools/verify_pack_audit.py --check-sync --mirror-dir <dir> --check-log
 """
 
 import argparse
@@ -47,16 +49,18 @@ except ImportError:
     boto3 = None
     BotoConfig = None
 
+from jar_tools import is_signature_entry
+
 REPO_ROOT = Path(__file__).resolve().parents[2]
-SIG_EXTS = (".sf", ".rsa", ".dsa", ".ec")
+DEFAULT_EXPECTED_COUNT = 139
 DEFAULT_R2_ENDPOINT = os.environ.get("OALGO_R2_ENDPOINT", "")
 DEFAULT_R2_BUCKET = "mod"
 
 BASELINE_LOG = {
     "fatal": 0,
-    "error": 1543,
-    "warn": 88448,
-    "registry_errors": 34,
+    "error": 0,
+    "warn": 0,
+    "registry_errors": 0,
 }
 
 
@@ -65,9 +69,9 @@ def default_client_root() -> Path:
     return Path(local_app_data) / "OalgoCraft" / "_client"
 
 
-def default_mirror_dir() -> Path:
-    user_profile = os.environ.get("USERPROFILE", str(Path.home()))
-    return Path(user_profile) / "OneDrive" / "Desktop" / "Oalgobitch"
+def default_mirror_dir() -> Path | None:
+    env = os.environ.get("OALGO_MIRROR_DIR", "").strip()
+    return Path(env) if env else None
 
 
 def file_hashes(path: Path) -> tuple[str, str, int]:
@@ -101,13 +105,22 @@ def check_live_mods(mods_dir: Path, expected_count: int) -> tuple[bool, list[Pat
                 bad_entry = zf.testzip()
                 if bad_entry is not None:
                     errors.append(f"corrupt zip entry in {jp.name}: {bad_entry}")
-                names = zf.namelist()
-                sigs = [
-                    n for n in names
-                    if n.upper().startswith("META-INF/") and n.lower().endswith(SIG_EXTS)
-                ]
+                infos = zf.infolist()
+                names = [info.filename for info in infos]
+                if len(names) != len(set(names)):
+                    errors.append(f"duplicate ZIP entries found in {jp.name}")
+                sigs = [n for n in names if is_signature_entry(n)]
                 if sigs:
                     errors.append(f"JAR signature files found in {jp.name}: {sigs}")
+                compressed_jij = [
+                    info.filename
+                    for info in infos
+                    if info.filename.startswith("META-INF/jarjar/")
+                    and info.filename.endswith(".jar")
+                    and info.compress_type != zipfile.ZIP_STORED
+                ]
+                if compressed_jij:
+                    errors.append(f"compressed nested jarjar entries in {jp.name}: {compressed_jij}")
                 for meta in ("META-INF/neoforge.mods.toml", "META-INF/mods.toml"):
                     if meta in names:
                         data = tomllib.loads(zf.read(meta).decode("utf-8", errors="ignore"))
@@ -144,7 +157,7 @@ def check_audit_markdown(audit_file: Path, jars: list[Path], require_audit: bool
 
 
 def run_repo_command(label: str, cmd: list[str], cwd: Path) -> tuple[bool, str]:
-    res = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, encoding="utf-8", errors="replace")
+    res = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=300)
     out = (res.stdout or "") + ("\n" + res.stderr if res.stderr else "")
     lines = [l.strip() for l in out.splitlines() if l.strip()]
     tail = lines[-1] if lines else f"rc={res.returncode}"
@@ -154,40 +167,14 @@ def run_repo_command(label: str, cmd: list[str], cwd: Path) -> tuple[bool, str]:
     return True, f"PASS {label}: {tail}"
 
 
-def find_asm_dir(explicit: str | None, client_root: Path) -> Path | None:
-    if explicit:
-        p = Path(explicit)
-        return p if p.is_dir() else None
-    for cand in (
-        client_root / "libraries" / "org" / "ow2" / "asm",
-        REPO_ROOT / "_client" / "libraries" / "org" / "ow2" / "asm",
-    ):
-        if cand.is_dir():
-            return cand
-    return None
-
-
-def find_neoforge_jar(explicit: str | None, client_root: Path) -> Path | None:
-    if explicit:
-        p = Path(explicit)
-        return p if p.is_file() else None
-    for base in (
-        client_root / "libraries" / "net" / "neoforged" / "neoforge",
-        REPO_ROOT / "_client" / "libraries" / "net" / "neoforged" / "neoforge",
-    ):
-        if base.is_dir():
-            matches = sorted(base.rglob("neoforge-26.4*-universal.jar"))
-            if matches:
-                return matches[-1]
-    return None
-
-
-def check_oalgobitch_sync(
-    mirror_dir: Path, live_sha: dict[str, tuple[str, str, int]], expected_count: int
+def check_mirror_sync(
+    mirror_dir: Path | None, live_sha: dict[str, tuple[str, str, int]], expected_count: int
 ) -> tuple[bool, list[str], str]:
     errors: list[str] = []
+    if mirror_dir is None:
+        return False, ["mirror directory not provided; pass --mirror-dir or set OALGO_MIRROR_DIR"], "FAIL mirror (not configured)"
     if not mirror_dir.is_dir():
-        return False, [f"mirror directory not found: {mirror_dir}"], "FAIL Oalgobitch missing"
+        return False, [f"mirror directory not found: {mirror_dir}"], "FAIL mirror missing"
 
     stray_root_jars = list(mirror_dir.glob("*.jar"))
     if stray_root_jars:
@@ -220,16 +207,16 @@ def check_oalgobitch_sync(
     dups = {name: paths for name, paths in seen.items() if len(paths) > 1}
     if dups:
         sample = {k: [str(p.relative_to(mirror_dir)) for p in v] for k, v in sorted(dups.items())[:10]}
-        errors.append(f"{len(dups)} duplicate jar filename(s) in Oalgobitch: {sample}")
+        errors.append(f"{len(dups)} duplicate jar filename(s) in mirror: {sample}")
 
     live_names = set(live_sha)
     mirror_names = set(seen)
     missing = sorted(live_names - mirror_names)
     obsolete = sorted(mirror_names - live_names)
     if missing:
-        errors.append(f"{len(missing)} jar(s) missing in Oalgobitch: {missing[:10]}")
+        errors.append(f"{len(missing)} jar(s) missing in mirror: {missing[:10]}")
     if obsolete:
-        errors.append(f"{len(obsolete)} obsolete jar(s) in Oalgobitch: {obsolete[:10]}")
+        errors.append(f"{len(obsolete)} obsolete jar(s) in mirror: {obsolete[:10]}")
 
     mismatches: list[str] = []
     for name in sorted(live_names & mirror_names):
@@ -240,14 +227,14 @@ def check_oalgobitch_sync(
         if m_sha != l_sha or m_size != l_size:
             mismatches.append(f"{name} (live={l_sha[:12]}:{l_size}, mirror={m_sha[:12]}:{m_size})")
     if mismatches:
-        errors.append(f"{len(mismatches)} SHA-256/size mismatch(es) in Oalgobitch: {mismatches[:10]}")
+        errors.append(f"{len(mismatches)} SHA-256/size mismatch(es) in mirror: {mismatches[:10]}")
 
     total_jars = sum(part_counts.values())
     if total_jars != expected_count:
-        errors.append(f"Oalgobitch total jars={total_jars}, expected {expected_count}")
+        errors.append(f"mirror total jars={total_jars}, expected {expected_count}")
 
     summary = (
-        f"{'PASS' if not errors else 'FAIL'} Oalgobitch sync: total={total_jars}, "
+        f"{'PASS' if not errors else 'FAIL'} mirror sync: total={total_jars}, "
         f"unique={len(mirror_names)}, dups={len(dups)}, missing={len(missing)}, "
         f"obsolete={len(obsolete)}, hash_mismatches={len(mismatches)}"
     )
@@ -432,22 +419,25 @@ def summarize_latest_log(log_file: Path, strict_log: bool) -> tuple[bool, list[s
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Black-box Gate 1 verifier for OalgoCraft 26.4 324-mod audit & sync.")
+    parser = argparse.ArgumentParser(description="Black-box Gate 1 verifier for OalgoCraft 26.4 modpack audit & sync.")
     parser.add_argument("--client-root", default=str(default_client_root()), help="OalgoCraft _client directory.")
     parser.add_argument("--mods-dir", help="Override live mods/ directory.")
-    parser.add_argument("--expected-count", type=int, default=324, help="Expected jar count (default: 324).")
+    parser.add_argument(
+        "--expected-count",
+        type=int,
+        default=DEFAULT_EXPECTED_COUNT,
+        help=f"Expected jar count (default: {DEFAULT_EXPECTED_COUNT}).",
+    )
     parser.add_argument(
         "--audit-file",
         default=str(REPO_ROOT / "port" / "AUDIT_324_MODS.md"),
-        help="Path to port/AUDIT_324_MODS.md.",
+        help="Optional audit markdown file path.",
     )
-    parser.add_argument("--require-audit", action="store_true", help="Fail if port/AUDIT_324_MODS.md does not exist.")
-    parser.add_argument("--asm-dir", help="Override OW2 ASM directory.")
-    parser.add_argument("--neoforge-jar", help="Override NeoForge universal jar.")
+    parser.add_argument("--require-audit", action="store_true", help="Fail if --audit-file does not exist.")
     parser.add_argument("--mods-only", action="store_true", help="Skip repo CI/compat script checks.")
     parser.add_argument("--with-unit-tests", action="store_true", help="Also run test_agents.py and test_ci.py.")
-    parser.add_argument("--check-sync", action="store_true", help="Verify 1:1 parity across mods/, Oalgobitch, and R2.")
-    parser.add_argument("--mirror-dir", default=str(default_mirror_dir()), help="Oalgobitch mirror directory.")
+    parser.add_argument("--check-sync", action="store_true", help="Verify 1:1 parity across mods/, optional mirror dir, and R2.")
+    parser.add_argument("--mirror-dir", default=None, help="Local split mirror directory (or set OALGO_MIRROR_DIR).")
     parser.add_argument("--skip-r2", action="store_true", help="Skip R2 check during --check-sync.")
     parser.add_argument("--r2-endpoint", help="Cloudflare R2 endpoint URL.")
     parser.add_argument("--r2-bucket", help="Cloudflare R2 bucket name (default: mod).")
@@ -475,7 +465,7 @@ def main() -> int:
         for e in mod_errs:
             print(f"  - {e}")
 
-    # 2. AUDIT_324_MODS.md coverage
+    # 2. Audit markdown coverage
     audit_ok, audit_msg = check_audit_markdown(Path(args.audit_file), jars, args.require_audit)
     print(audit_msg)
     if not audit_ok:
@@ -483,16 +473,8 @@ def main() -> int:
 
     # 3. Canonical repo & compat checks
     if not args.mods_only:
-        patch_cmd = [sys.executable, str(REPO_ROOT / "port" / "tools" / "patch_neoforge_26_4_32.py"), "--check", str(mods_dir)]
-        asm_dir = find_asm_dir(args.asm_dir, client_root)
-        if asm_dir:
-            patch_cmd.extend(["--asm-dir", str(asm_dir)])
-        nf_jar = find_neoforge_jar(args.neoforge_jar, client_root)
-        if nf_jar:
-            patch_cmd.extend(["--neoforge-jar", str(nf_jar)])
-
         commands: list[tuple[str, list[str]]] = [
-            ("patch_neoforge_26_4_32 --check", patch_cmd),
+            ("port/tools/jar_patches.py check", [sys.executable, str(REPO_ROOT / "port" / "tools" / "jar_patches.py"), "check"]),
             ("scripts/ci_checks.py", [sys.executable, str(REPO_ROOT / "scripts" / "ci_checks.py")]),
             ("scripts/ci_coverage.py --list", [sys.executable, str(REPO_ROOT / "scripts" / "ci_coverage.py"), "--list"]),
             ("scripts/agents.py validate", [sys.executable, str(REPO_ROOT / "scripts" / "agents.py"), "validate"]),
@@ -512,7 +494,8 @@ def main() -> int:
     # 4. Optional --check-sync
     if args.check_sync:
         live_sha = {jp.name: file_hashes(jp) for jp in jars}
-        m_ok, m_errs, m_sum = check_oalgobitch_sync(Path(args.mirror_dir), live_sha, args.expected_count)
+        mirror_dir = Path(args.mirror_dir) if args.mirror_dir else default_mirror_dir()
+        m_ok, m_errs, m_sum = check_mirror_sync(mirror_dir, live_sha, args.expected_count)
         print(m_sum)
         for e in m_errs:
             print(f"  - {e}")

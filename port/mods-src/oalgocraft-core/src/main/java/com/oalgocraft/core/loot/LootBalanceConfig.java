@@ -17,6 +17,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Configuration for engine-level Age-gated &amp; balanced chest loot ({@code config/oalgocraft/loot_balance.json}).
@@ -41,8 +42,8 @@ public final class LootBalanceConfig {
     private final double maxModdedStackRatio;
     private final double stackCountScale;
     private final int maxStackCount;
-    private final List<String> bannedExact;
-    private final List<String> bannedPrefixes;
+    private final Set<String> bannedExact;
+    private final String[] bannedPrefixes;
     private final List<String> exemptTables;
     private final Map<Integer, List<FallbackEntry>> fallbackPools;
 
@@ -81,8 +82,8 @@ public final class LootBalanceConfig {
                 }
             }
         }
-        this.bannedExact = List.copyOf(exact);
-        this.bannedPrefixes = List.copyOf(prefixes);
+        this.bannedExact = Set.copyOf(exact);
+        this.bannedPrefixes = prefixes.toArray(String[]::new);
         this.exemptTables = exemptTables == null ? List.of() : List.copyOf(exemptTables);
 
         Map<Integer, List<FallbackEntry>> copyPools = new HashMap<>();
@@ -242,11 +243,9 @@ public final class LootBalanceConfig {
 
     public boolean isBanned(String itemId) {
         if (itemId == null || itemId.isEmpty()) return false;
-        for (int i = 0, n = bannedExact.size(); i < n; i++) {
-            if (itemId.equals(bannedExact.get(i))) return true;
-        }
-        for (int i = 0, n = bannedPrefixes.size(); i < n; i++) {
-            if (itemId.startsWith(bannedPrefixes.get(i))) return true;
+        if (bannedExact.contains(itemId)) return true;
+        for (int i = 0, n = bannedPrefixes.length; i < n; i++) {
+            if (itemId.startsWith(bannedPrefixes[i])) return true;
         }
         return false;
     }

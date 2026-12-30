@@ -71,7 +71,22 @@ class RenderingCompatibilityTest {
         RenderingCompatibility compat = new RenderingCompatibility(modId -> false);
         assertTrue(compat.shouldBypassBlockEntityOptimization("draconicevolution", "draconicevolution:reactor_core"));
         assertTrue(compat.shouldBypassBlockEntityOptimization("draconicevolution", "draconicevolution:storage_core"));
+        assertTrue(compat.shouldBypassBlockEntityOptimization("powah", "powah:energizing_orb"));
+        assertTrue(compat.shouldBypassBlockEntityOptimization("powah", "powah:energizing_rod"));
         assertFalse(compat.shouldBypassBlockEntityOptimization("draconicevolution", "draconicevolution:generator"));
         assertFalse(compat.shouldBypassBlockEntityOptimization("mekanism", "mekanism:enrichment_chamber"));
+    }
+
+    @Test
+    void irisShaderPackStateDefaultsConservativelyWithoutApiOnClasspath() {
+        RenderingCompatibility iris = new RenderingCompatibility(RenderingCompatibility.MOD_IRIS::equals);
+        assertTrue(iris.isIrisLoaded());
+        assertTrue(iris.isShaderModActive());
+        assertTrue(iris.shouldUseConservativeFrustumForShaders());
+        assertFalse(iris.isRenderingShadowPass());
+
+        RenderingCompatibility vanilla = new RenderingCompatibility(modId -> false);
+        assertFalse(vanilla.isShaderPackActiveNow());
+        assertFalse(vanilla.shouldUseConservativeFrustumForShaders());
     }
 }

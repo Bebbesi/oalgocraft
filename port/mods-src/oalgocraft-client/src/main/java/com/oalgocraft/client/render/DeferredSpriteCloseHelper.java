@@ -212,25 +212,27 @@ public final class DeferredSpriteCloseHelper {
             this.graceTicks = graceTicks;
         }
 
-        synchronized boolean defer(
+        boolean defer(
                 List<? extends AutoCloseable> batch, boolean enabled, boolean reloadingInWorld) {
             if (!enabled || !reloadingInWorld || batch == null || batch.isEmpty()) {
                 return false;
             }
             List<List<? extends AutoCloseable>> evicted = null;
-            while (pending.size() >= maxPendingBatches) {
-                List<? extends AutoCloseable> oldest = pending.pollFirst();
-                if (oldest != null) {
-                    pendingItems = Math.max(0, pendingItems - oldest.size());
-                    if (evicted == null) {
-                        evicted = new ArrayList<>(1);
+            synchronized (this) {
+                while (pending.size() >= maxPendingBatches) {
+                    List<? extends AutoCloseable> oldest = pending.pollFirst();
+                    if (oldest != null) {
+                        pendingItems = Math.max(0, pendingItems - oldest.size());
+                        if (evicted == null) {
+                            evicted = new ArrayList<>(1);
+                        }
+                        evicted.add(oldest);
                     }
-                    evicted.add(oldest);
                 }
+                pending.addLast(batch);
+                pendingItems += batch.size();
+                remainingGraceTicks = graceTicks;
             }
-            pending.addLast(batch);
-            pendingItems += batch.size();
-            remainingGraceTicks = graceTicks;
             if (evicted != null) {
                 int closed = closeBatches(evicted);
                 LOGGER.warn(

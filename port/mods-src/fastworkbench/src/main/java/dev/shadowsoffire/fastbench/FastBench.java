@@ -4,6 +4,7 @@ import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import dev.shadowsoffire.fastbench.net.RecipePayload;
+import dev.shadowsoffire.fastbench.util.FastBenchUtil;
 import dev.shadowsoffire.placebo.config.Configuration;
 import dev.shadowsoffire.placebo.events.ResourceReloadEvent;
 import dev.shadowsoffire.placebo.network.PayloadHelper;
@@ -45,6 +46,7 @@ public class FastBench {
 
     public void reloads(ResourceReloadEvent e) {
         FastBench.loadConfig();
+        FastBenchUtil.clearRecipeCache();
     }
 
     public static Identifier loc(String string) {

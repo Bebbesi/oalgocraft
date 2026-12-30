@@ -11,9 +11,10 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.stream.Collectors;
 
 /**
  * Holds the server-side and client-side rule sets.
@@ -51,7 +52,7 @@ public final class RulesManager {
             synchronized (RulesManager.class) {
                 c = client;
                 if (c == null) {
-                    c = new ItemAges(readLocalOrDefault());
+                    c = new ItemAges(readLocalOrDefault(false));
                     client = c;
                 }
             }
@@ -82,11 +83,11 @@ public final class RulesManager {
 
     public static synchronized void setClientFromJson(String json) {
         try {
-            client = new ItemAges(AgeRules.parse(json));
+            client = new ItemAges(AgeRules.parse(json, false));
             OalgoCraft.LOG.info("[oalgocraft] received age rules from server: {}", client.rules().summary());
         } catch (IllegalArgumentException e) {
             OalgoCraft.LOG.error("[oalgocraft] server sent invalid age rules, using the local file: {}", e.getMessage());
-            client = new ItemAges(readLocalOrDefault());
+            client = new ItemAges(readLocalOrDefault(false));
         }
         ClientState.fireChanged();
     }
@@ -111,10 +112,10 @@ public final class RulesManager {
         }
     }
 
-    private static AgeRules readLocalOrDefault() {
+    private static AgeRules readLocalOrDefault(boolean retainRawJson) {
         Path p = configFile();
         try {
-            if (Files.isRegularFile(p)) return AgeRules.parse(Files.readString(p, StandardCharsets.UTF_8));
+            if (Files.isRegularFile(p)) return AgeRules.parse(Files.readString(p, StandardCharsets.UTF_8), retainRawJson);
         } catch (IOException | IllegalArgumentException e) {
             OalgoCraft.LOG.warn("[oalgocraft] could not read local {}: {}", p, e.getMessage());
         }
@@ -137,11 +138,15 @@ public final class RulesManager {
             OalgoCraft.LOG.info("[oalgocraft] every item is mapped explicitly (no fallback_age items)");
             return;
         }
-        String list = counts.entrySet().stream()
-                .sorted((a, b) -> b.getValue() - a.getValue())
-                .map(e -> e.getKey() + "=" + e.getValue())
-                .collect(Collectors.joining(", "));
+        List<Map.Entry<String, Integer>> entries = new ArrayList<>(counts.entrySet());
+        entries.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
+        StringBuilder sb = new StringBuilder(entries.size() * 24);
+        for (int i = 0, n = entries.size(); i < n; i++) {
+            if (i > 0) sb.append(", ");
+            Map.Entry<String, Integer> e = entries.get(i);
+            sb.append(e.getKey()).append('=').append(e.getValue());
+        }
         OalgoCraft.LOG.warn("[oalgocraft] {} items in {} namespaces fall back to fallback_age={}: {}",
-                total, counts.size(), ia.rules().fallbackAge(), list);
+                total, counts.size(), ia.rules().fallbackAge(), sb);
     }
 }

@@ -90,4 +90,49 @@ class RenderStateCacheTest {
         assertEquals(0, cache.size());
         assertNull(cache.get(pos.asLong(), type, false));
     }
+
+    @Test
+    void enforcesLruCapacityCap() {
+        RenderStateCache<String> cache = new RenderStateCache<>(3, 20);
+        Object type = new Object();
+        Object bs = new Object();
+        BlockPos p0 = new BlockPos(0, 64, 0);
+        BlockPos p1 = new BlockPos(1, 64, 0);
+        BlockPos p2 = new BlockPos(2, 64, 0);
+        BlockPos p3 = new BlockPos(3, 64, 0);
+
+        cache.put(p0.asLong(), "s0", type, bs, 1L);
+        cache.put(p1.asLong(), "s1", type, bs, 1L);
+        cache.put(p2.asLong(), "s2", type, bs, 1L);
+        // Touch p0 so p1 becomes the least recently used entry.
+        assertSame("s0", cache.get(p0.asLong(), type, bs, 2L, false));
+        cache.put(p3.asLong(), "s3", type, bs, 2L);
+
+        assertEquals(3, cache.size());
+        assertSame("s0", cache.get(p0.asLong(), type, bs, 3L, false));
+        assertNull(cache.get(p1.asLong(), type, bs, 3L, false), "LRU entry must be evicted when cap is reached");
+        assertSame("s3", cache.get(p3.asLong(), type, bs, 3L, false));
+    }
+
+    @Test
+    void invalidatesOnBlockStateChangeAndTtlExpiry() {
+        RenderStateCache<String> cache = new RenderStateCache<>(16, 5);
+        Object type = new Object();
+        Object litOff = new Object();
+        Object litOn = new Object();
+        BlockPos pos = new BlockPos(8, 64, 8);
+
+        cache.put(pos.asLong(), "off", type, litOff, 10L);
+        assertSame("off", cache.get(pos.asLong(), type, litOff, 15L, false));
+        assertNull(cache.get(pos.asLong(), type, litOff, 16L, false), "Entry older than TTL must expire");
+        assertEquals(0, cache.size());
+
+        cache.put(pos.asLong(), "off", type, litOff, 20L);
+        assertNull(cache.get(pos.asLong(), type, litOn, 21L, false), "BlockState change must invalidate cached state");
+        assertEquals(0, cache.size());
+
+        cache.put(pos.asLong(), "on", type, litOn, 25L);
+        assertNull(cache.get(pos.asLong(), type, litOn, 5L, false), "Negative tick delta must invalidate cached state");
+        assertEquals(0, cache.size());
+    }
 }

@@ -135,14 +135,25 @@ public final class IndustrialForegoingCompat {
         return modLoaded && configEnabled;
     }
 
+    private static volatile Boolean ifModPresent;
+
     /**
      * Safely checks whether the {@code industrialforegoing} mod is present in FML.
      * Returns {@code false} in headless unit tests where {@link ModList#get()} is {@code null}.
      */
     public static boolean isModPresent() {
+        Boolean cached = ifModPresent;
+        if (cached != null) {
+            return cached;
+        }
         try {
             ModList modList = ModList.get();
-            return modList != null && modList.isLoaded(MOD_ID);
+            if (modList != null) {
+                boolean loaded = modList.isLoaded(MOD_ID);
+                ifModPresent = loaded;
+                return loaded;
+            }
+            return false;
         } catch (Throwable ignored) {
             return false;
         }

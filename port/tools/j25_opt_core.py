@@ -17,7 +17,9 @@ Safety invariants:
 from __future__ import annotations
 
 import argparse
-import json
+import hashlib
+import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -26,7 +28,6 @@ from pathlib import Path
 from jar_tools import (
     find_asm_classpath,
     find_java_tools,
-    verify_zip_integrity,
 )
 
 JAVA_ENGINE = r"""
@@ -88,24 +89,161 @@ public final class J25OptEngine {
     }
 
     private static boolean processJarFile(Path jarPath, boolean apply, Stats st) throws Exception {
-        byte[] origBytes = Files.readAllBytes(jarPath);
-        byte[] outBytes = processJarBytes(origBytes, apply, st);
-        if (outBytes == null) {
-            return false;
-        }
-        if (apply) {
-            Path tmp = jarPath.resolveSibling(jarPath.getFileName().toString() + ".j25tmp");
-            Files.write(tmp, outBytes);
-            // Validate ZIP structure
-            try (ZipFile zf = new ZipFile(tmp.toFile())) {
-                Enumeration<? extends ZipEntry> en = zf.entries();
-                while (en.hasMoreElements()) {
-                    ZipEntry ze = en.nextElement();
+        byte[] copyBuf = new byte[65536];
+        Set<String> jarClasses = new HashSet<>();
+        List<ZipEntry> entries = new ArrayList<>();
+        Set<String> seenNames = new HashSet<>();
+
+        try (ZipFile zf = new ZipFile(jarPath.toFile())) {
+            Enumeration<? extends ZipEntry> en = zf.entries();
+            while (en.hasMoreElements()) {
+                ZipEntry ze = en.nextElement();
+                String name = ze.getName();
+                if (!seenNames.add(name)) {
+                    throw new IllegalStateException("Duplicate entry in source jar " + jarPath.getFileName() + ": " + name);
+                }
+                entries.add(ze);
+                if (name.endsWith(".class") && !name.equals("module-info.class")) {
+                    jarClasses.add(name.substring(0, name.length() - 6));
+                }
+            }
+
+            boolean anyChanged = false;
+            Map<String, byte[]> replacements = apply ? new HashMap<>() : Collections.emptyMap();
+
+            for (ZipEntry ze : entries) {
+                String name = ze.getName();
+                if (name.endsWith(".class") && !name.equals("module-info.class") && !name.startsWith("META-INF/versions/")) {
+                    st.classesScanned++;
+                    byte[] data;
                     try (InputStream is = zf.getInputStream(ze)) {
-                        is.readAllBytes();
+                        data = is.readAllBytes();
+                    }
+                    byte[] patched = transformClass(data, jarClasses, st);
+                    if (patched != null) {
+                        anyChanged = true;
+                        st.classesPatched++;
+                        if (apply) {
+                            replacements.put(name, patched);
+                        }
+                    }
+                } else if (name.startsWith("META-INF/jarjar/") && name.endsWith(".jar")) {
+                    byte[] data;
+                    try (InputStream is = zf.getInputStream(ze)) {
+                        data = is.readAllBytes();
+                    }
+                    byte[] nested = processJarBytes(data, apply, st);
+                    if (nested != null) {
+                        anyChanged = true;
+                        if (apply) {
+                            replacements.put(name, nested);
+                        }
                     }
                 }
             }
+
+            if (!anyChanged) {
+                return false;
+            }
+            if (!apply) {
+                return true;
+            }
+
+            Path tmp = jarPath.resolveSibling(jarPath.getFileName().toString() + ".j25tmp");
+            try {
+                try (ZipOutputStream zos = new ZipOutputStream(new BufferedOutputStream(Files.newOutputStream(tmp), 65536))) {
+                    zos.setLevel(6);
+                    for (ZipEntry orig : entries) {
+                        String name = orig.getName();
+                        if (isSignatureEntry(name)) continue;
+                        byte[] replaced = replacements.get(name);
+                        boolean forceStored = orig.isDirectory()
+                                || orig.getMethod() == ZipEntry.STORED
+                                || name.startsWith("META-INF/jarjar/");
+                        ZipEntry out = new ZipEntry(name);
+                        if (orig.getLastModifiedTime() != null) out.setLastModifiedTime(orig.getLastModifiedTime());
+                        if (forceStored) {
+                            out.setMethod(ZipEntry.STORED);
+                            if (orig.isDirectory()) {
+                                out.setSize(0);
+                                out.setCompressedSize(0);
+                                out.setCrc(0);
+                                zos.putNextEntry(out);
+                            } else if (replaced != null) {
+                                out.setSize(replaced.length);
+                                out.setCompressedSize(replaced.length);
+                                CRC32 crc = new CRC32();
+                                crc.update(replaced);
+                                out.setCrc(crc.getValue());
+                                zos.putNextEntry(out);
+                                zos.write(replaced);
+                            } else if (orig.getMethod() == ZipEntry.STORED && orig.getSize() >= 0 && orig.getCrc() >= 0) {
+                                out.setSize(orig.getSize());
+                                out.setCompressedSize(orig.getSize());
+                                out.setCrc(orig.getCrc());
+                                zos.putNextEntry(out);
+                                try (InputStream is = zf.getInputStream(orig)) {
+                                    int n;
+                                    while ((n = is.read(copyBuf)) != -1) {
+                                        zos.write(copyBuf, 0, n);
+                                    }
+                                }
+                            } else {
+                                byte[] raw;
+                                try (InputStream is = zf.getInputStream(orig)) {
+                                    raw = is.readAllBytes();
+                                }
+                                out.setSize(raw.length);
+                                out.setCompressedSize(raw.length);
+                                CRC32 crc = new CRC32();
+                                crc.update(raw);
+                                out.setCrc(crc.getValue());
+                                zos.putNextEntry(out);
+                                zos.write(raw);
+                            }
+                        } else {
+                            out.setMethod(ZipEntry.DEFLATED);
+                            zos.putNextEntry(out);
+                            if (replaced != null) {
+                                zos.write(replaced);
+                            } else {
+                                try (InputStream is = zf.getInputStream(orig)) {
+                                    int n;
+                                    while ((n = is.read(copyBuf)) != -1) {
+                                        zos.write(copyBuf, 0, n);
+                                    }
+                                }
+                            }
+                        }
+                        zos.closeEntry();
+                    }
+                }
+            } catch (Throwable t) {
+                Files.deleteIfExists(tmp);
+                throw t;
+            }
+
+            // Validate output ZIP structure, duplicate entries, and CRCs once before replacing original.
+            try (ZipFile chk = new ZipFile(tmp.toFile())) {
+                Set<String> outSeen = new HashSet<>();
+                Enumeration<? extends ZipEntry> cen = chk.entries();
+                while (cen.hasMoreElements()) {
+                    ZipEntry ze = cen.nextElement();
+                    if (!outSeen.add(ze.getName())) {
+                        Files.deleteIfExists(tmp);
+                        throw new IllegalStateException("Duplicate entry in output jar " + jarPath.getFileName() + ": " + ze.getName());
+                    }
+                    try (InputStream is = chk.getInputStream(ze)) {
+                        while (is.read(copyBuf) != -1) {
+                            // Drain to trigger CRC verification.
+                        }
+                    }
+                }
+            } catch (Throwable t) {
+                Files.deleteIfExists(tmp);
+                throw t;
+            }
+
             IOException last = null;
             for (int attempt = 0; attempt < 8; attempt++) {
                 try {
@@ -128,45 +266,72 @@ public final class J25OptEngine {
     private static byte[] processJarBytes(byte[] jarBytes, boolean apply, Stats st) throws Exception {
         Set<String> jarClasses = new HashSet<>();
         List<ZipEntry> entries = new ArrayList<>();
-        Map<String, byte[]> entryData = new LinkedHashMap<>();
+        Map<String, byte[]> entryData = apply ? new LinkedHashMap<>() : Collections.emptyMap();
+        List<String> classNames = new ArrayList<>();
+        List<byte[]> classBytesList = new ArrayList<>();
+        List<String> nestedNames = new ArrayList<>();
+        List<byte[]> nestedBytesList = new ArrayList<>();
+        Set<String> seenNames = new HashSet<>();
 
         try (ZipInputStream zis = new ZipInputStream(new ByteArrayInputStream(jarBytes))) {
             ZipEntry ze;
             while ((ze = zis.getNextEntry()) != null) {
                 String name = ze.getName();
-                if (entryData.containsKey(name)) continue;
-                byte[] data = zis.readAllBytes();
-                entries.add(ze);
-                entryData.put(name, data);
-                if (name.endsWith(".class") && !name.equals("module-info.class")) {
+                if (!seenNames.add(name)) {
+                    throw new IllegalStateException("Duplicate entry in nested jar: " + name);
+                }
+                boolean isClass = name.endsWith(".class") && !name.equals("module-info.class");
+                boolean isNested = name.startsWith("META-INF/jarjar/") && name.endsWith(".jar");
+                if (isClass) {
                     jarClasses.add(name.substring(0, name.length() - 6));
+                }
+                if (apply) {
+                    byte[] data = zis.readAllBytes();
+                    entries.add(ze);
+                    entryData.put(name, data);
+                    if (isClass && !name.startsWith("META-INF/versions/")) {
+                        classNames.add(name);
+                        classBytesList.add(data);
+                    } else if (isNested) {
+                        nestedNames.add(name);
+                        nestedBytesList.add(data);
+                    }
+                } else if ((isClass && !name.startsWith("META-INF/versions/")) || isNested) {
+                    byte[] data = zis.readAllBytes();
+                    if (isClass) {
+                        classNames.add(name);
+                        classBytesList.add(data);
+                    } else {
+                        nestedNames.add(name);
+                        nestedBytesList.add(data);
+                    }
                 }
             }
         }
 
         boolean anyChanged = false;
-        Map<String, byte[]> replacements = new HashMap<>();
+        Map<String, byte[]> replacements = apply ? new HashMap<>() : Collections.emptyMap();
 
-        for (ZipEntry ze : entries) {
-            String name = ze.getName();
-            byte[] data = entryData.get(name);
-            if (name.endsWith(".class") && !name.equals("module-info.class") && !name.startsWith("META-INF/versions/")) {
-                st.classesScanned++;
-                byte[] patched = transformClass(data, jarClasses, st);
-                if (patched != null) {
-                    anyChanged = true;
-                    st.classesPatched++;
-                    if (apply) {
-                        replacements.put(name, patched);
-                    }
+        for (int i = 0; i < classNames.size(); i++) {
+            String name = classNames.get(i);
+            byte[] data = classBytesList.get(i);
+            st.classesScanned++;
+            byte[] patched = transformClass(data, jarClasses, st);
+            if (patched != null) {
+                anyChanged = true;
+                st.classesPatched++;
+                if (apply) {
+                    replacements.put(name, patched);
                 }
-            } else if (name.startsWith("META-INF/jarjar/") && name.endsWith(".jar")) {
-                byte[] nested = processJarBytes(data, apply, st);
-                if (nested != null) {
-                    anyChanged = true;
-                    if (apply) {
-                        replacements.put(name, nested);
-                    }
+            }
+        }
+        for (int i = 0; i < nestedNames.size(); i++) {
+            String name = nestedNames.get(i);
+            byte[] nested = processJarBytes(nestedBytesList.get(i), apply, st);
+            if (nested != null) {
+                anyChanged = true;
+                if (apply) {
+                    replacements.put(name, nested);
                 }
             }
         }
@@ -686,33 +851,87 @@ public final class J25OptEngine {
 """
 
 
-def run_engine(mode: str, jars: list[Path], asm_dir: str | None = None) -> int:
-    javac, java = find_java_tools()
-    asm_cp = find_asm_classpath(asm_dir)
-    with tempfile.TemporaryDirectory(prefix="oalgo_j25_") as tmpdir:
-        src = Path(tmpdir) / "J25OptEngine.java"
+def _cache_root() -> Path:
+    env = os.environ.get("OALGO_PATCH_CACHE_DIR")
+    return Path(env) if env else (Path(tempfile.gettempdir()) / "oalgo_asm_cache")
+
+
+def _engine_cache_key(javac: str, asm_cp: str) -> str:
+    h = hashlib.sha256()
+    h.update(b"J25OptEngine:release21:")
+    h.update(JAVA_ENGINE.encode("utf-8"))
+    h.update(javac.encode("utf-8", errors="replace"))
+    try:
+        st = Path(javac).stat()
+        h.update(f":{st.st_size}:{st.st_mtime_ns}".encode("ascii"))
+    except OSError:
+        pass
+    for part in asm_cp.split(os.pathsep):
+        h.update(f"|{part}".encode("utf-8", errors="replace"))
+        try:
+            st = Path(part).stat()
+            h.update(f":{st.st_size}:{st.st_mtime_ns}".encode("ascii"))
+        except OSError:
+            pass
+    return h.hexdigest()[:24]
+
+
+def _ensure_compiled_engine(javac: str, asm_cp: str) -> Path | None:
+    cache_root = _cache_root()
+    cache_root.mkdir(parents=True, exist_ok=True)
+    target_dir = cache_root / f"j25_{_engine_cache_key(javac, asm_cp)}"
+    class_file = target_dir / "J25OptEngine.class"
+    if class_file.is_file():
+        return target_dir
+
+    tmp_dir = Path(tempfile.mkdtemp(prefix="j25_build_", dir=str(cache_root)))
+    try:
+        src = tmp_dir / "J25OptEngine.java"
         src.write_text(JAVA_ENGINE, encoding="utf-8", newline="\n")
-        cp_sep = ";" if sys.platform == "win32" else ":"
         comp = subprocess.run(
             [javac, "--release", "21", "-cp", asm_cp, str(src)],
-            cwd=tmpdir,
+            cwd=str(tmp_dir),
             stdout=subprocess.PIPE,
             stderr=subprocess.STDOUT,
             text=True,
             encoding="utf-8",
             errors="replace",
+            timeout=300,
         )
         if comp.returncode != 0:
             sys.stderr.write(comp.stdout)
-            return 2
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+            return None
+        try:
+            os.replace(tmp_dir, target_dir)
+        except OSError:
+            if not class_file.is_file():
+                raise
+            shutil.rmtree(tmp_dir, ignore_errors=True)
+        return target_dir
+    except BaseException:
+        shutil.rmtree(tmp_dir, ignore_errors=True)
+        raise
 
-        cmd = [java, "-cp", f"{tmpdir}{cp_sep}{asm_cp}", "J25OptEngine", mode, *[str(j) for j in jars]]
-        run = subprocess.run(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
-        sys.stdout.write(run.stdout)
-        if run.returncode == 0 and mode == "apply":
-            for j in jars:
-                verify_zip_integrity(j)
-        return run.returncode
+
+def run_engine(mode: str, jars: list[Path], asm_dir: str | None = None) -> int:
+    javac, java = find_java_tools()
+    asm_cp = find_asm_classpath(asm_dir)
+    class_dir = _ensure_compiled_engine(javac, asm_cp)
+    if class_dir is None:
+        return 2
+    cmd = [java, "-cp", f"{class_dir}{os.pathsep}{asm_cp}", "J25OptEngine", mode, *[str(j) for j in jars]]
+    run = subprocess.run(
+        cmd,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=300,
+    )
+    sys.stdout.write(run.stdout)
+    return run.returncode
 
 
 def cli_main(description: str = "Java 25 lazy-helper bytecode optimizer", argv: list[str] | None = None) -> int:

@@ -19,7 +19,10 @@ public record DetectionResult(
     boolean modExcluded,
     String adapterId,
     String reason,
-    @Nullable TechModAdapter adapter
+    @Nullable TechModAdapter adapter,
+    boolean hasStaticAnimation,
+    boolean criticalVisual,
+    boolean dynamicCacheUnsafe
 ) {
     public DetectionResult(
         String blockEntityId,
@@ -33,8 +36,57 @@ public record DetectionResult(
         String adapterId,
         String reason
     ) {
-        this(blockEntityId, modId, techMachine, category, hasCustomRenderer, whitelisted, blacklisted, modExcluded, adapterId, reason, null);
+        this(
+            blockEntityId,
+            modId,
+            techMachine,
+            category,
+            hasCustomRenderer,
+            whitelisted,
+            blacklisted,
+            modExcluded,
+            adapterId,
+            reason,
+            null,
+            category != TechMachineCategory.STORAGE,
+            category == TechMachineCategory.MULTIBLOCK || category == TechMachineCategory.GENERATOR,
+            false
+        );
     }
+
+    public DetectionResult(
+        String blockEntityId,
+        String modId,
+        boolean techMachine,
+        TechMachineCategory category,
+        boolean hasCustomRenderer,
+        boolean whitelisted,
+        boolean blacklisted,
+        boolean modExcluded,
+        String adapterId,
+        String reason,
+        @Nullable TechModAdapter adapter
+    ) {
+        this(
+            blockEntityId,
+            modId,
+            techMachine,
+            category,
+            hasCustomRenderer,
+            whitelisted,
+            blacklisted,
+            modExcluded,
+            adapterId,
+            reason,
+            adapter,
+            adapter == null ? category != TechMachineCategory.STORAGE : adapter.hasStaticVisualAnimation(category),
+            adapter == null
+                ? (category == TechMachineCategory.MULTIBLOCK || category == TechMachineCategory.GENERATOR)
+                : adapter.isCriticalVisualId(blockEntityId, category),
+            adapter != null && adapter.isCacheUnsafeId(blockEntityId)
+        );
+    }
+
     public static DetectionResult excluded(String blockEntityId, String modId) {
         return new DetectionResult(
             blockEntityId,
@@ -46,7 +98,11 @@ public record DetectionResult(
             false,
             true,
             "excluded",
-            "mod_excluded"
+            "mod_excluded",
+            null,
+            false,
+            false,
+            false
         );
     }
 

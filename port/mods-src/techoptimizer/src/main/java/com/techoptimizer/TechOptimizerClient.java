@@ -27,13 +27,18 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
 import net.minecraft.client.renderer.culling.Frustum;
 import net.minecraft.core.BlockPos;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import net.minecraft.util.Mth;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.event.config.ModConfigEvent;
+import net.neoforged.neoforge.client.event.AddClientReloadListenersEvent;
 import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
@@ -49,7 +54,10 @@ import org.jspecify.annotations.Nullable;
  * implements {@link IRenderOptimizer} for the client mixins, and handles tick/lifecycle events.
  */
 public final class TechOptimizerClient implements IRenderOptimizer {
-    private final IManagerRegistry registry;
+    private static final long HIDDEN_TELEMETRY_INTERVAL_TICKS = 20L;
+    private static final Identifier RELOAD_LISTENER_ID =
+        Identifier.fromNamespaceAndPath(TechOptimizerCore.MOD_ID, "cache_invalidator");
+
     private final ConfigManager configManager;
     private final ModDetectionManager modDetectionManager;
     private final LODManager lodManager;
@@ -61,9 +69,10 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     private final RenderingCompatibility renderingCompatibility;
     private final PerformanceMonitor performanceMonitor;
     private final DebugOverlay debugOverlay;
-    private final TechOptimizerCommand command;
 
-    private static final long HIDDEN_TELEMETRY_INTERVAL_TICKS = 20L;
+    private final int[] distributionScratch = new int[7];
+    private final Predicate<TrackedMachineState> tickValidityPredicate = this::isBlockEntityStillValidForActiveTick;
+    private final Consumer<BlockPos> tickPrunedCallback = this::onTrackedBlockEntityPruned;
 
     private long clientTick;
     private long lastTelemetryTick = Long.MIN_VALUE;
@@ -72,22 +81,20 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     private double cachedCamZ;
     private boolean cameraCached;
     private @Nullable Level activeTickLevel;
-    private final Predicate<TrackedMachineState> tickValidityPredicate = this::isBlockEntityStillValidForActiveTick;
-    private final Consumer<BlockPos> tickPrunedCallback = this::onTrackedBlockEntityPruned;
     private @Nullable BlockEntityRenderState lastCachedRenderState;
     private @Nullable ExtractionDecision lastCachedDecision;
-    private @Nullable BlockEntity pendingEvalEntity;
+    // Zero strong BlockEntity references held across frames; primitive markers avoid chunk leaks.
     private @Nullable DetectionResult pendingEvalDetection;
-    private @Nullable BlockEntity lastSkippedReturnEntity;
+    private long pendingEvalPos = Long.MIN_VALUE;
+    private boolean hasPendingEval;
+    private boolean skipNextReturn;
 
     public TechOptimizerClient(IManagerRegistry registry, IEventBus modEventBus) {
-        this.registry = registry;
         this.configManager = registry.getConfigManager();
         this.modDetectionManager = new ModDetectionManager(configManager);
         this.lodManager = new LODManager(configManager);
         this.adaptiveUpdateManager = new AdaptiveUpdateManager(configManager);
         this.blockEntityTracker = new BlockEntityTracker(
-            configManager,
             modDetectionManager,
             lodManager,
             adaptiveUpdateManager
@@ -98,7 +105,12 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         this.renderingCompatibility = new RenderingCompatibility();
         this.performanceMonitor = new PerformanceMonitor();
         this.debugOverlay = new DebugOverlay(configManager, performanceMonitor);
-        this.command = new TechOptimizerCommand(registry, performanceMonitor, this::reloadAll);
+        TechOptimizerCommand command = new TechOptimizerCommand(
+            registry,
+            performanceMonitor,
+            this::reloadAll,
+            this::onPresetChanged
+        );
 
         for (TechModAdapter adapter : modDetectionManager.getRegisteredAdapters()) {
             registry.registerModAdapter(adapter);
@@ -108,6 +120,9 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         registry.setHudOverlay(debugOverlay);
 
         modEventBus.addListener(RegisterHudLayersEvent.class, debugOverlay::onRegisterHudLayers);
+        modEventBus.addListener(ModConfigEvent.Loading.class, this::onConfigEvent);
+        modEventBus.addListener(ModConfigEvent.Reloading.class, this::onConfigEvent);
+        modEventBus.addListener(AddClientReloadListenersEvent.class, this::onAddReloadListeners);
 
         IEventBus gameBus = NeoForge.EVENT_BUS;
         gameBus.addListener(ClientTickEvent.Post.class, this::onClientTickPost);
@@ -129,14 +144,49 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         return performanceMonitor;
     }
 
+    private void onConfigEvent(ModConfigEvent event) {
+        if (!TechOptimizerCore.MOD_ID.equals(event.getConfig().getModId())) {
+            return;
+        }
+        configManager.invalidateFilterCaches();
+        applyCacheConfig();
+        modDetectionManager.clearCache();
+        renderStateCache.clear();
+    }
+
+    private void onAddReloadListeners(AddClientReloadListenersEvent event) {
+        event.addListener(RELOAD_LISTENER_ID, (ResourceManagerReloadListener) rm -> {
+            modDetectionManager.clearCache();
+            renderStateCache.clear();
+            occlusionCullingManager.invalidateAll();
+        });
+    }
+
+    private void applyCacheConfig() {
+        try {
+            renderStateCache.configure(
+                configManager.getMaxCachedRenderStates(),
+                configManager.getRenderStateCacheTtlTicks()
+            );
+            animationManager.configure(configManager.getMaxTrackedAnimations());
+        } catch (IllegalStateException ignored) {
+            // Config spec not yet bound during early startup.
+        }
+    }
+
+    private void onPresetChanged() {
+        clearExtractionScratch();
+        renderStateCache.clear();
+        occlusionCullingManager.invalidateAll();
+        animationManager.clear();
+    }
+
     public void reloadAll() {
         cameraCached = false;
         lastTelemetryTick = Long.MIN_VALUE;
-        lastCachedRenderState = null;
-        lastCachedDecision = null;
-        pendingEvalEntity = null;
-        pendingEvalDetection = null;
-        lastSkippedReturnEntity = null;
+        clearExtractionScratch();
+        configManager.invalidateFilterCaches();
+        applyCacheConfig();
         blockEntityTracker.clear();
         renderStateCache.clear();
         occlusionCullingManager.invalidateAll();
@@ -147,17 +197,31 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         TechOptimizerCore.LOGGER.info("TechOptimizer caches cleared and detection/compatibility refreshed.");
     }
 
+    private void clearExtractionScratch() {
+        lastCachedRenderState = null;
+        lastCachedDecision = null;
+        pendingEvalDetection = null;
+        pendingEvalPos = Long.MIN_VALUE;
+        hasPendingEval = false;
+        skipNextReturn = false;
+    }
+
     private void onClientTickPost(ClientTickEvent.Post event) {
-        clientTick++;
         Minecraft mc = Minecraft.getInstance();
         Level level = mc.level;
         if (level == null) {
             return;
         }
+        clientTick++;
 
-        Camera camera = mc.gameRenderer.mainCamera();
-        Vec3 camPos = camera.position();
-        blockEntityTracker.setCameraPosition(camPos.x, camPos.y, camPos.z);
+        var gameRenderer = mc.gameRenderer;
+        if (gameRenderer != null) {
+            Camera camera = gameRenderer.mainCamera();
+            if (camera != null) {
+                Vec3 camPos = camera.position();
+                blockEntityTracker.setCameraPosition(camPos.x, camPos.y, camPos.z);
+            }
+        }
         activeTickLevel = level;
         try {
             blockEntityTracker.processAmortizedTick(clientTick, tickValidityPredicate, tickPrunedCallback);
@@ -173,19 +237,27 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         if (mc.level == null) {
             return;
         }
-        Vec3 camPos = mc.gameRenderer.mainCamera().position();
-        cachedCamX = camPos.x;
-        cachedCamY = camPos.y;
-        cachedCamZ = camPos.z;
-        cameraCached = true;
-        pendingEvalEntity = null;
+        var gameRenderer = mc.gameRenderer;
+        if (gameRenderer != null && gameRenderer.mainCamera() != null) {
+            Vec3 camPos = gameRenderer.mainCamera().position();
+            cachedCamX = camPos.x;
+            cachedCamY = camPos.y;
+            cachedCamZ = camPos.z;
+            cameraCached = true;
+        } else {
+            cameraCached = false;
+        }
+        renderingCompatibility.refreshShaderFrameState();
         pendingEvalDetection = null;
-        lastSkippedReturnEntity = null;
+        pendingEvalPos = Long.MIN_VALUE;
+        hasPendingEval = false;
+        skipNextReturn = false;
         performanceMonitor.markFrameStart();
         animationManager.resetFrameCounters();
     }
 
     private void onRenderFramePost(RenderFrameEvent.Post event) {
+        clearExtractionScratch();
         if (Minecraft.getInstance().level == null) {
             return;
         }
@@ -193,7 +265,16 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             || (clientTick != lastTelemetryTick && (clientTick % HIDDEN_TELEMETRY_INTERVAL_TICKS == 0L));
         if (shouldPublish) {
             lastTelemetryTick = clientTick;
-            performanceMonitor.recordTrackedDistribution(blockEntityTracker.getAllTrackedStates());
+            blockEntityTracker.fillDistribution(distributionScratch);
+            performanceMonitor.updateTrackedDistribution(
+                distributionScratch[0],
+                distributionScratch[1],
+                distributionScratch[2],
+                distributionScratch[3],
+                distributionScratch[4],
+                distributionScratch[5],
+                distributionScratch[6]
+            );
         }
         performanceMonitor.endFrameDeferred(configManager.getPreset(), shouldPublish);
         performanceMonitor.resetFrameCounters();
@@ -216,23 +297,39 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         ChunkPos chunkPos = event.getChunk().getPos();
         int chunkX = chunkPos.x();
         int chunkZ = chunkPos.z();
-        lastCachedRenderState = null;
-        lastCachedDecision = null;
-        lastSkippedReturnEntity = null;
+        clearExtractionScratch();
         blockEntityTracker.removeChunk(chunkX, chunkZ);
         renderStateCache.invalidateChunk(chunkX, chunkZ);
         animationManager.removeChunk(chunkX, chunkZ);
         occlusionCullingManager.invalidateChunk(chunkX, chunkZ);
     }
 
+    @Override
+    public void onBlockUpdated(BlockPos pos, @Nullable BlockState oldState, @Nullable BlockState newState) {
+        if (pos == null) {
+            return;
+        }
+        long posLong = pos.asLong();
+        renderStateCache.invalidate(posLong);
+        if (oldState == null || newState == null
+            || oldState.canOcclude() != newState.canOcclude()
+            || oldState.isSolidRender() != newState.isSolidRender()) {
+            occlusionCullingManager.invalidateBlock(pos);
+        }
+    }
+
+    @Override
+    public void onExtractionAborted() {
+        pendingEvalDetection = null;
+        pendingEvalPos = Long.MIN_VALUE;
+        hasPendingEval = false;
+        skipNextReturn = false;
+    }
+
     private void clearWorldState() {
         cameraCached = false;
         lastTelemetryTick = Long.MIN_VALUE;
-        lastCachedRenderState = null;
-        lastCachedDecision = null;
-        pendingEvalEntity = null;
-        pendingEvalDetection = null;
-        lastSkippedReturnEntity = null;
+        clearExtractionScratch();
         blockEntityTracker.clear();
         renderStateCache.clear();
         occlusionCullingManager.invalidateAll();
@@ -246,15 +343,18 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     }
 
     private void onTrackedBlockEntityPruned(BlockPos pos) {
-        lastCachedRenderState = null;
-        lastCachedDecision = null;
+        clearExtractionScratch();
         renderStateCache.invalidate(pos);
         animationManager.invalidate(pos);
         occlusionCullingManager.invalidateBlock(pos);
     }
 
     private boolean isBlockEntityStillValid(Level level, TrackedMachineState state) {
-        BlockEntity blockEntity = level.getBlockEntity(state.pos());
+        BlockPos pos = state.pos();
+        if (!level.isLoaded(pos)) {
+            return false;
+        }
+        BlockEntity blockEntity = level.getBlockEntity(pos);
         if (blockEntity == null) {
             return false;
         }
@@ -265,20 +365,21 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     @Override
     public boolean shouldBypassBeforeBounds(BlockEntity blockEntity) {
         DetectionResult detection = modDetectionManager.detect(blockEntity);
-        if (renderingCompatibility.shouldBypassBlockEntityOptimization(
-            detection.modId(),
-            detection.blockEntityId()
-        )) {
-            pendingEvalEntity = null;
+        if (!detection.shouldTrack()
+            || renderingCompatibility.shouldBypassBlockEntityOptimization(
+                detection.modId(),
+                detection.blockEntityId()
+            )) {
             pendingEvalDetection = null;
-            lastSkippedReturnEntity = blockEntity;
-            performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
+            pendingEvalPos = Long.MIN_VALUE;
+            hasPendingEval = false;
+            skipNextReturn = true;
             return true;
         }
-        // Stash non-bypassed detection briefly for the immediately following evaluateRenderExtraction call.
-        pendingEvalEntity = blockEntity;
         pendingEvalDetection = detection;
-        lastSkippedReturnEntity = null;
+        pendingEvalPos = blockEntity.getBlockPos().asLong();
+        hasPendingEval = true;
+        skipNextReturn = false;
         return false;
     }
 
@@ -289,28 +390,24 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         @Nullable AABB renderBounds,
         boolean hasBreakProgress
     ) {
+        long posLong = blockEntity.getBlockPos().asLong();
         DetectionResult detection;
-        if (pendingEvalEntity == blockEntity && pendingEvalDetection != null) {
+        if (hasPendingEval && pendingEvalPos == posLong && pendingEvalDetection != null) {
             detection = pendingEvalDetection;
-            pendingEvalEntity = null;
             pendingEvalDetection = null;
+            hasPendingEval = false;
         } else {
-            pendingEvalEntity = null;
             pendingEvalDetection = null;
+            hasPendingEval = false;
             detection = modDetectionManager.detect(blockEntity);
-            if (renderingCompatibility.shouldBypassBlockEntityOptimization(
-                detection.modId(),
-                detection.blockEntityId()
-            )) {
-                lastSkippedReturnEntity = blockEntity;
-                performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
+            if (!detection.shouldTrack()
+                || renderingCompatibility.shouldBypassBlockEntityOptimization(
+                    detection.modId(),
+                    detection.blockEntityId()
+                )) {
+                skipNextReturn = true;
                 return ExtractionDecision.EXTRACT;
             }
-        }
-        if (!detection.shouldTrack()) {
-            lastSkippedReturnEntity = blockEntity;
-            performanceMonitor.recordMachineEvaluation(LodLevel.LOD0, true, false, true, false, false);
-            return ExtractionDecision.EXTRACT;
         }
 
         double camX;
@@ -327,20 +424,30 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             camZ = camPos.z;
         }
         BlockPos pos = blockEntity.getBlockPos();
-        long posLong = pos.asLong();
 
+        boolean shadowPass = renderingCompatibility.isRenderingShadowPass();
         boolean conservativeFrustum = renderingCompatibility.shouldUseConservativeFrustumForShaders();
         boolean inFrustum;
-        if (frustum == null) {
+        if (shadowPass || frustum == null) {
             inFrustum = true;
-        } else if (renderBounds == null && !conservativeFrustum) {
-            inFrustum = OcclusionCullingManager.isBlockInFrustum(frustum, pos);
-        } else {
-            AABB effectiveBounds = renderBounds != null ? renderBounds : new AABB(pos);
-            inFrustum = OcclusionCullingManager.isAabbInFrustum(
+        } else if (renderBounds == null) {
+            double pad = conservativeFrustum ? 1.25 : 0.25;
+            double x = pos.getX();
+            double y = pos.getY();
+            double z = pos.getZ();
+            inFrustum = OcclusionCullingManager.isBoundsInFrustum(
                 frustum,
-                conservativeFrustum ? effectiveBounds.inflate(1.0) : effectiveBounds
+                x - pad, y - pad, z - pad,
+                x + 1.0 + pad, y + 1.0 + pad, z + 1.0 + pad
             );
+        } else if (conservativeFrustum) {
+            inFrustum = OcclusionCullingManager.isBoundsInFrustum(
+                frustum,
+                renderBounds.minX - 1.0, renderBounds.minY - 1.0, renderBounds.minZ - 1.0,
+                renderBounds.maxX + 1.0, renderBounds.maxY + 1.0, renderBounds.maxZ + 1.0
+            );
+        } else {
+            inFrustum = OcclusionCullingManager.isAabbInFrustum(frustum, renderBounds);
         }
 
         VisualDecision decision = blockEntityTracker.evaluateBlockEntity(
@@ -352,21 +459,23 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             inFrustum
         );
 
-        if (!inFrustum || decision.lodLevel() == LodLevel.SUSPENDED) {
-            lastSkippedReturnEntity = blockEntity;
+        if (!shadowPass && (!inFrustum || decision.lodLevel() == LodLevel.SUSPENDED)) {
+            skipNextReturn = true;
             performanceMonitor.recordMachineEvaluation(decision.lodLevel(), false, true, false, true, true);
             return ExtractionDecision.CULL;
         }
 
         boolean occluded = false;
         Level level = blockEntity.getLevel();
-        if (decision.shouldExtractAndSubmit()) {
+        if (!shadowPass && decision.shouldExtractAndSubmit()) {
             if (level != null
                 && configManager.isOcclusionCullingEnabled()
                 && renderingCompatibility.canUseOcclusionCulling()
                 && !detection.whitelisted()) {
                 TechModAdapter adapter = detection.adapter();
-                boolean isCriticalVisual = adapter != null && safeIsCriticalVisual(adapter, blockEntity);
+                boolean isCriticalVisual = (adapter != null && adapter.usesDynamicCriticalState())
+                    ? safeIsCriticalVisual(adapter, blockEntity)
+                    : detection.criticalVisual();
                 if (!OcclusionCullingManager.shouldBypassOcclusionCulling(
                     detection.category(),
                     isCriticalVisual,
@@ -379,26 +488,33 @@ public final class TechOptimizerClient implements IRenderOptimizer {
                     blockEntityTracker.updateOcclusion(posLong, occluded);
                 }
             }
-        } else {
+        } else if (!shadowPass) {
             TrackedMachineState existingState = blockEntityTracker.getTrackedStateOrNull(posLong);
             occluded = existingState != null && existingState.occluded();
         }
 
         if (occluded) {
-            lastSkippedReturnEntity = blockEntity;
+            skipNextReturn = true;
             performanceMonitor.recordMachineEvaluation(decision.lodLevel(), false, true, false, true, true);
             return ExtractionDecision.CULL;
         }
 
-        if (!decision.shouldExtractAndSubmit()) {
-            BlockEntityRenderState cached = renderStateCache.get(posLong, blockEntity.getType(), hasBreakProgress);
+        if (!decision.shouldExtractAndSubmit()
+            && !detection.dynamicCacheUnsafe()
+            && configManager.isRenderStateCacheEnabled()) {
+            BlockEntityRenderState cached = renderStateCache.get(
+                posLong,
+                blockEntity.getType(),
+                blockEntity.getBlockState(),
+                clientTick,
+                hasBreakProgress
+            );
             if (cached != null) {
-                lastSkippedReturnEntity = blockEntity;
+                skipNextReturn = true;
                 performanceMonitor.recordMachineEvaluation(decision.lodLevel(), true, false, false, true, true);
                 return reuseCachedDecision(cached);
             }
-            // Cache miss or active breakProgress: allow one extraction to populate the cache.
-            lastSkippedReturnEntity = null;
+            skipNextReturn = false;
             performanceMonitor.recordMachineEvaluation(
                 decision.lodLevel(),
                 true,
@@ -410,11 +526,11 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             return ExtractionDecision.EXTRACT;
         }
 
-        lastSkippedReturnEntity = null;
+        skipNextReturn = false;
 
         boolean animActive = decision.shouldAnimate();
         boolean animSuspended = !animActive;
-        boolean updateSaved = decision.effectiveIntervalTicks() > 1;
+        boolean updateSaved = decision.effectiveIntervalTicks() > 1 && !decision.shouldExtractAndSubmit();
         performanceMonitor.recordMachineEvaluation(
             decision.lodLevel(),
             true,
@@ -444,10 +560,11 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         boolean hasBreakProgress
     ) {
         if (blockEntity == null) {
+            skipNextReturn = false;
             return;
         }
-        if (blockEntity == lastSkippedReturnEntity) {
-            lastSkippedReturnEntity = null;
+        if (skipNextReturn) {
+            skipNextReturn = false;
             if (!hasBreakProgress) {
                 return;
             }
@@ -457,16 +574,20 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             renderStateCache.invalidate(posLong);
             return;
         }
-        if (state == null) {
+        if (state == null || !configManager.isRenderStateCacheEnabled() || !configManager.isAdaptiveUpdatesEnabled()) {
             return;
         }
         TrackedMachineState tracked = blockEntityTracker.getTrackedStateOrNull(posLong);
-        if (tracked == null || tracked.whitelisted() || tracked.lodLevel() == LodLevel.LOD0
-            || !configManager.isAdaptiveUpdatesEnabled()) {
+        if (tracked == null || tracked.whitelisted() || tracked.lodLevel() == LodLevel.LOD0) {
             renderStateCache.invalidate(posLong);
             return;
         }
-        renderStateCache.put(posLong, state, blockEntity.getType());
+        DetectionResult detection = modDetectionManager.detect(blockEntity);
+        if (detection.dynamicCacheUnsafe()) {
+            renderStateCache.invalidate(posLong);
+            return;
+        }
+        renderStateCache.put(posLong, state, blockEntity.getType(), blockEntity.getBlockState(), clientTick);
     }
 
     @Override
@@ -483,18 +604,19 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         if (lod == LodLevel.LOD0 && !animationManager.hasState(posLong)) {
             return rawPartialTick;
         }
-        DetectionResult detection = modDetectionManager.detect(blockEntity);
         if (renderingCompatibility.shouldBypassAnimationForInstancing(
-            detection.modId(),
-            detection.blockEntityId()
+            state.modId(),
+            state.blockEntityId()
         )) {
             return rawPartialTick;
         }
+        int effectiveInterval = adaptiveUpdateManager.getEffectiveIntervalTicks(lod);
         return animationManager.getInterpolatedPartialTick(
             posLong,
             lod,
             clientTick,
-            rawPartialTick
+            rawPartialTick,
+            effectiveInterval
         );
     }
 
@@ -513,14 +635,14 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         if (state == null || state.whitelisted()) {
             return true;
         }
-        DetectionResult detection = modDetectionManager.detect(blockEntity);
         if (renderingCompatibility.shouldBypassAnimationForInstancing(
-            detection.modId(),
-            detection.blockEntityId()
+            state.modId(),
+            state.blockEntityId()
         )) {
             return true;
         }
-        return animationManager.shouldAnimate(pos, state.lodLevel(), clientTick);
+        int effectiveInterval = adaptiveUpdateManager.getEffectiveIntervalTicks(state.lodLevel());
+        return animationManager.shouldAnimate(pos, state.lodLevel(), clientTick, effectiveInterval);
     }
 
     static boolean isValidParticleBlockCoord(double x, double y, double z) {
@@ -539,8 +661,14 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         if (blockEntityTracker.getTrackedCount() == 0 || !isValidParticleBlockCoord(x, y, z)) {
             return true;
         }
-        long posLong = BlockPos.asLong(Mth.floor(x), Mth.floor(y), Mth.floor(z));
-        TrackedMachineState state = blockEntityTracker.getTrackedStateOrNull(posLong);
+        int bx = Mth.floor(x);
+        int by = Mth.floor(y);
+        int bz = Mth.floor(z);
+        TrackedMachineState state = blockEntityTracker.getTrackedStateOrNull(BlockPos.asLong(bx, by, bz));
+        if (state == null && by > -2048) {
+            // Suppress chimney/exhaust particles spawned directly above a throttled/occluded machine.
+            state = blockEntityTracker.getTrackedStateOrNull(BlockPos.asLong(bx, by - 1, bz));
+        }
         if (state == null || state.whitelisted()) {
             return true;
         }

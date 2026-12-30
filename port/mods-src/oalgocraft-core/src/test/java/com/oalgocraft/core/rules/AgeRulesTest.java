@@ -230,4 +230,105 @@ class AgeRulesTest {
         assertEquals(AgeRules.Source.NAMESPACE, nsRes.source());
         assertEquals(2, calls.get());
     }
+
+    @Test
+    void compiledPatternIndexMatchesLinearGlobResolutionAcrossRealPackRulesAndInterleavedWildcards() throws Exception {
+        // 1. Interleaved wildcard vs concrete namespace priority: wildcard at index 1 must beat concrete at index 2.
+        AgeRules interleaved = AgeRules.parse("""
+                {
+                  "fallback_age": 16,
+                  "patterns": [
+                    ["create:brass_*", 5],
+                    ["*:creative_*", 16],
+                    ["create:creative_motor", 8],
+                    ["create:*_casing", 4],
+                    ["*:*_debug*", 15],
+                    ["minecraft:a*b", 3],
+                    ["minecraft:exact_item", 2]
+                  ],
+                  "tags": [ ["#c:first", 6], ["#c:second", 9], ["#c:first", 12] ],
+                  "namespaces": { "create": 7, "minecraft": 1 }
+                }
+                """);
+        assertEquals(5, interleaved.resolve("create:brass_ingot", Set.of()).age());
+        assertEquals("create:brass_*", interleaved.resolve("create:brass_ingot", Set.of()).rule());
+        assertEquals(16, interleaved.resolve("create:creative_motor", Set.of()).age());
+        assertEquals("*:creative_*", interleaved.resolve("create:creative_motor", Set.of()).rule());
+        assertEquals(4, interleaved.resolve("create:andesite_casing", Set.of()).age());
+        assertEquals(15, interleaved.resolve("other:my_debug_tool", Set.of()).age());
+        assertEquals(3, interleaved.resolve("minecraft:axxxb", Set.of()).age());
+        assertEquals(2, interleaved.resolve("minecraft:exact_item", Set.of()).age());
+        // Duplicate tag entry keeps first file-order occurrence (6), and tag order beats Set iteration order.
+        assertEquals(6, interleaved.resolve("create:something", List.of("c:second", "c:first")).age());
+        assertEquals("c:first", interleaved.resolve("create:something", List.of("c:second", "c:first")).rule());
+
+        // 2. Client parse drops rawJson while server parse retains it.
+        String sampleJson = "{\"fallback_age\":3,\"items\":{\"minecraft:stone\":1}}";
+        assertEquals(sampleJson, AgeRules.parse(sampleJson, true).rawJson());
+        assertEquals("", AgeRules.parse(sampleJson, false).rawJson());
+        assertEquals(1, AgeRules.parse(sampleJson, false).resolve("minecraft:stone", Set.of()).age());
+
+        // 3. Differential check against real config/oalgocraft/ages.json (all 394 patterns & 150 tags).
+        Path p = Path.of("../../../config/oalgocraft/ages.json");
+        if (!Files.exists(p)) p = Path.of("../../config/oalgocraft/ages.json");
+        if (!Files.exists(p)) return;
+        String json = Files.readString(p);
+        AgeRules pack = AgeRules.parse(json);
+        var root = com.google.gson.JsonParser.parseString(json).getAsJsonObject();
+        var rawPatterns = new java.util.ArrayList<java.util.Map.Entry<String, Integer>>();
+        for (var entry : AgeRules.readAgeMap(root.get("patterns"), pack.maxAge(), new java.util.ArrayList<>(), "patterns").entrySet()) {
+            rawPatterns.add(java.util.Map.entry(AgeRules.normalizeGlob(entry.getKey()), entry.getValue()));
+        }
+        var rawItems = AgeRules.readAgeMap(root.get("items"), pack.maxAge(), new java.util.ArrayList<>(), "items");
+        var rawExempt = new java.util.HashSet<String>();
+        for (var el : root.getAsJsonArray("exempt_items")) {
+            if (el.isJsonPrimitive()) rawExempt.add(AgeRules.normalizeId(el.getAsString()));
+        }
+        var testIds = new java.util.ArrayList<String>(List.of(
+                "minecraft:stone", "minecraft:diamond_pickaxe", "minecraft:creative_tab", "create:creative_motor",
+                "create:brass_casing", "create:andesite_alloy", "mekanism:digital_miner", "ae2:controller",
+                "oalgocraft:singularity_core", "unknown_mod:debug_stick", "unknown_mod:module_creative_flight",
+                "unknown_mod:vertical_creative_gearbox", "ad_astra:steel_ingot", "ironfurnaces:diamond_furnace",
+                "farmersdelight:rice", "biomesoplenty:rose_quartz_block", "ceramics:clay_bucket"
+        ));
+        for (var entry : rawPatterns) {
+            String concrete = entry.getKey().replace("*", "test").replace("?", "a");
+            testIds.add(concrete);
+            testIds.add(entry.getKey().replace("*", "").replace("?", "x"));
+        }
+        int checked = 0;
+        for (String id : testIds) {
+            String norm = AgeRules.normalizeId(id);
+            if (rawExempt.contains(norm) || rawItems.containsKey(norm)) continue;
+            int expectedAge = -1;
+            String expectedRule = null;
+            for (var rp : rawPatterns) {
+                if (AgeRules.globMatches(rp.getKey(), norm)) {
+                    expectedAge = rp.getValue();
+                    expectedRule = rp.getKey();
+                    break;
+                }
+            }
+            AgeRules.Resolution actual = pack.resolve(norm, Set.of());
+            if (expectedRule != null) {
+                assertEquals(AgeRules.Source.PATTERN, actual.source(), "Expected PATTERN for " + norm);
+                assertEquals(expectedRule, actual.rule(), "Pattern rule mismatch for " + norm);
+                assertEquals(expectedAge, actual.age(), "Pattern age mismatch for " + norm);
+            } else {
+                assertNotEquals(AgeRules.Source.PATTERN, actual.source(), "Unexpected PATTERN match for " + norm + ": " + actual.rule());
+            }
+            checked++;
+        }
+        assertTrue(checked > 300, "Expected >300 differential checks against real ages.json, got " + checked);
+
+        // 4. resolveNormalizedWithTagIndex parity with resolve().
+        int tagCount = pack.tagRuleCount();
+        assertTrue(tagCount > 0);
+        String firstTag = pack.tagRuleId(0);
+        AgeRules.Resolution viaTagList = pack.resolve("unmapped_xyz:item_999", List.of(firstTag));
+        AgeRules.Resolution viaTagIdx = pack.resolveNormalizedWithTagIndex(
+                "unmapped_xyz:item_999", "unmapped_xyz", "item_999", () -> 0);
+        assertEquals(viaTagList, viaTagIdx);
+        assertEquals(AgeRules.Source.TAG, viaTagIdx.source());
+    }
 }

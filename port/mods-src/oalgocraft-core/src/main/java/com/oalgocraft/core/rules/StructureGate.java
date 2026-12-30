@@ -16,7 +16,6 @@ import net.minecraft.world.level.levelgen.structure.Structure;
 import net.minecraft.world.level.levelgen.structure.StructureStart;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
@@ -33,10 +32,15 @@ public final class StructureGate {
     /** How close a player must be to the origin of a structure search (/locate, eye of ender, map loot or trade). */
     private static final double LOCATOR_RADIUS_SQ = 24.0 * 24.0;
 
-    /** Age per structure; cleared when the rules object or the registry changes (reload, server restart). */
-    private static final Map<Structure, AgeRules.Resolution> CACHE = new ConcurrentHashMap<>();
-    private static volatile AgeRules cacheRules;
-    private static volatile Registry<Structure> cacheRegistry;
+    private record CacheState(
+            AgeRules rules,
+            Registry<Structure> registry,
+            ConcurrentHashMap<Structure, AgeRules.Resolution> map) {
+        static final CacheState EMPTY = new CacheState(null, null, new ConcurrentHashMap<>());
+    }
+
+    /** Age per structure; swapped atomically when rules or registry change (reload, server restart). */
+    private static volatile CacheState cache = CacheState.EMPTY;
 
     public record Locked(StructureStart start, Identifier id, int age) {
     }
@@ -49,9 +53,7 @@ public final class StructureGate {
     }
 
     public static synchronized void clearCache() {
-        CACHE.clear();
-        cacheRules = null;
-        cacheRegistry = null;
+        cache = CacheState.EMPTY;
     }
 
     // ------------------------------------------------------------------ resolution
@@ -62,16 +64,18 @@ public final class StructureGate {
 
     static AgeRules.Resolution resolve(Registry<Structure> registry, Structure structure) {
         AgeRules rules = RulesManager.server().rules();
-        if (cacheRules != rules || cacheRegistry != registry) {
+        CacheState state = cache;
+        if (state.rules() != rules || state.registry() != registry) {
             synchronized (StructureGate.class) {
-                if (cacheRules != rules || cacheRegistry != registry) {
-                    CACHE.clear();
-                    cacheRules = rules;
-                    cacheRegistry = registry;
+                state = cache;
+                if (state.rules() != rules || state.registry() != registry) {
+                    state = new CacheState(rules, registry, new ConcurrentHashMap<>());
+                    cache = state;
                 }
             }
         }
-        AgeRules.Resolution r = CACHE.get(structure);
+        ConcurrentHashMap<Structure, AgeRules.Resolution> map = state.map();
+        AgeRules.Resolution r = map.get(structure);
         if (r != null) return r;
         Identifier id = registry.getKey(structure);
         if (id == null) {
@@ -83,12 +87,8 @@ public final class StructureGate {
                     .map(h -> h.tags().map(t -> t.location().toString()).toList())
                     .orElse(List.of()));
         }
-        synchronized (StructureGate.class) {
-            if (cacheRules == rules && cacheRegistry == registry) {
-                CACHE.put(structure, r);
-            }
-        }
-        return r;
+        AgeRules.Resolution existing = map.putIfAbsent(structure, r);
+        return existing != null ? existing : r;
     }
 
     public static int age(RegistryAccess access, Structure structure) {

@@ -108,7 +108,25 @@ public abstract class CreativeModeInventoryScreenMixin
     private Component oalgocraft$lastHeaderSource;
 
     @Unique
+    private Component oalgocraft$lastBlankHeaderSource;
+
+    @Unique
     private Component oalgocraft$lastHeaderClipped;
+
+    @Unique
+    private Component oalgocraft$lastNavKeySource;
+
+    @Unique
+    private int oalgocraft$lastNavFirst = -1;
+
+    @Unique
+    private int oalgocraft$lastNavLast = -1;
+
+    @Unique
+    private int oalgocraft$lastNavTotal = -1;
+
+    @Unique
+    private List<Component> oalgocraft$lastNavTooltip;
 
     @Shadow
     private static CreativeModeTab selectedTab;
@@ -170,8 +188,14 @@ public abstract class CreativeModeInventoryScreenMixin
             CreateUnifiedTabRegistry.SideTab activeSubTab = group.getSelectedTab();
             if (activeSubTab != null && activeSubTab.title() != null) {
                 Component subTitle = activeSubTab.title();
-                if (subTitle == this.oalgocraft$lastHeaderSource || !subTitle.getString().isBlank()) {
+                if (subTitle == this.oalgocraft$lastHeaderSource) {
                     title = subTitle;
+                } else if (subTitle != this.oalgocraft$lastBlankHeaderSource) {
+                    if (!subTitle.getString().isBlank()) {
+                        title = subTitle;
+                    } else {
+                        this.oalgocraft$lastBlankHeaderSource = subTitle;
+                    }
                 }
             }
         }
@@ -315,10 +339,7 @@ public abstract class CreativeModeInventoryScreenMixin
                         group.prevTitleKey(), Component::translatable);
                 graphics.setTooltipForNextFrame(
                         this.font,
-                        List.of(
-                                prevTitle,
-                                Component.literal(firstShown + "-" + lastShown + " / " + tabs.size())
-                                        .withStyle(ChatFormatting.GRAY)),
+                        this.oalgocraft$navTooltip(prevTitle, firstShown, lastShown, tabs.size()),
                         Optional.empty(),
                         mouseX,
                         mouseY);
@@ -331,10 +352,7 @@ public abstract class CreativeModeInventoryScreenMixin
                         group.nextTitleKey(), Component::translatable);
                 graphics.setTooltipForNextFrame(
                         this.font,
-                        List.of(
-                                nextTitle,
-                                Component.literal(firstShown + "-" + lastShown + " / " + tabs.size())
-                                        .withStyle(ChatFormatting.GRAY)),
+                        this.oalgocraft$navTooltip(nextTitle, firstShown, lastShown, tabs.size()),
                         Optional.empty(),
                         mouseX,
                         mouseY);
@@ -492,6 +510,27 @@ public abstract class CreativeModeInventoryScreenMixin
                 x + (OALGOCRAFT$NAV_BTN_WIDTH / 2),
                 y + 2,
                 textColor);
+    }
+
+    @Unique
+    private List<Component> oalgocraft$navTooltip(Component title, int firstShown, int lastShown, int total) {
+        if (title == this.oalgocraft$lastNavKeySource
+                && firstShown == this.oalgocraft$lastNavFirst
+                && lastShown == this.oalgocraft$lastNavLast
+                && total == this.oalgocraft$lastNavTotal
+                && this.oalgocraft$lastNavTooltip != null) {
+            return this.oalgocraft$lastNavTooltip;
+        }
+        List<Component> tip = List.of(
+                title,
+                Component.literal(firstShown + "-" + lastShown + " / " + total)
+                        .withStyle(ChatFormatting.GRAY));
+        this.oalgocraft$lastNavKeySource = title;
+        this.oalgocraft$lastNavFirst = firstShown;
+        this.oalgocraft$lastNavLast = lastShown;
+        this.oalgocraft$lastNavTotal = total;
+        this.oalgocraft$lastNavTooltip = tip;
+        return tip;
     }
 
     @Unique

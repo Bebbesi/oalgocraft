@@ -87,6 +87,9 @@ public final class FbxSkinsBridge {
      */
     public static void beginFrame() {
         framePoolCursor = 0;
+        if (Boolean.TRUE.equals(fbxAvailable)) {
+            FbxSkinsRuntime.beginFrame();
+        }
     }
 
     /** Clears transient runtime caches on disconnect or resource reload. */
@@ -302,7 +305,7 @@ public final class FbxSkinsBridge {
         ensureIrisReflection();
         if (irisApiInstance != null && irisShaderPackInUse != null) {
             try {
-                return (boolean) irisShaderPackInUse.invoke(irisApiInstance);
+                return (boolean) irisShaderPackInUse.invokeExact(irisApiInstance);
             } catch (Throwable ignored) {
             }
         }
@@ -320,7 +323,7 @@ public final class FbxSkinsBridge {
         ensureIrisReflection();
         if (irisApiInstance != null && irisShadowPass != null) {
             try {
-                return (boolean) irisShadowPass.invoke(irisApiInstance);
+                return (boolean) irisShadowPass.invokeExact(irisApiInstance);
             } catch (Throwable ignored) {
             }
         }
@@ -436,25 +439,33 @@ public final class FbxSkinsBridge {
         if (irisChecked) {
             return;
         }
-        irisChecked = true;
-        try {
-            Class<?> apiCls = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
-            MethodHandles.Lookup lookup = MethodHandles.publicLookup();
-            MethodHandle getInstance = lookup.findStatic(apiCls, "getInstance", MethodType.methodType(apiCls));
-            Object api = getInstance.invoke();
-            if (api != null) {
-                irisApiInstance = api;
-                try {
-                    irisShaderPackInUse = lookup.findVirtual(apiCls, "isShaderPackInUse", MethodType.methodType(boolean.class));
-                } catch (Throwable ignored) {
-                }
-                try {
-                    irisShadowPass = lookup.findVirtual(apiCls, "isRenderingShadowPass", MethodType.methodType(boolean.class));
-                } catch (Throwable ignored) {
-                }
+        synchronized (FbxSkinsBridge.class) {
+            if (irisChecked) {
+                return;
             }
-        } catch (Throwable ignored) {
-            // Iris not installed — totally fine!
+            try {
+                Class<?> apiCls = Class.forName("net.irisshaders.iris.api.v0.IrisApi");
+                MethodHandles.Lookup lookup = MethodHandles.publicLookup();
+                MethodHandle getInstance = lookup.findStatic(apiCls, "getInstance", MethodType.methodType(apiCls));
+                Object api = getInstance.invoke();
+                if (api != null) {
+                    irisApiInstance = api;
+                    try {
+                        irisShaderPackInUse = lookup.findVirtual(apiCls, "isShaderPackInUse", MethodType.methodType(boolean.class))
+                                .asType(MethodType.methodType(boolean.class, Object.class));
+                    } catch (Throwable ignored) {
+                    }
+                    try {
+                        irisShadowPass = lookup.findVirtual(apiCls, "isRenderingShadowPass", MethodType.methodType(boolean.class))
+                                .asType(MethodType.methodType(boolean.class, Object.class));
+                    } catch (Throwable ignored) {
+                    }
+                }
+            } catch (Throwable ignored) {
+                // Iris not installed — totally fine!
+            } finally {
+                irisChecked = true;
+            }
         }
     }
 }

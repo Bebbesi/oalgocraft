@@ -3,7 +3,6 @@ package ca.spottedleaf.starlight.common.util;
 import ca.spottedleaf.starlight.common.chunk.ExtendedChunk;
 import ca.spottedleaf.starlight.common.integration.v0.ChunkSystemHooks;
 import ca.spottedleaf.starlight.common.light.SWMRNibbleArray;
-import ca.spottedleaf.starlight.common.light.StarLightEngine;
 import ca.spottedleaf.starlight.common.world.ExtendedSerializableChunkData;
 import com.mojang.logging.LogUtils;
 import net.minecraft.server.level.ServerLevel;
@@ -92,8 +91,9 @@ public final class SaveUtil {
 
         into.setLightCorrect(false); // mark as unlit in case we fail parsing
 
-        SWMRNibbleArray[] blockNibbles = StarLightEngine.getFilledEmptyLight(world);
-        SWMRNibbleArray[] skyNibbles = StarLightEngine.getFilledEmptyLight(world);
+        final int totalLightSections = WorldUtil.getTotalLightSections(world);
+        SWMRNibbleArray[] blockNibbles = new SWMRNibbleArray[totalLightSections];
+        SWMRNibbleArray[] skyNibbles = new SWMRNibbleArray[totalLightSections];
 
         if (lit) {
             List<SerializableChunkData.SectionData> sectionData = data.sectionData();
@@ -113,18 +113,28 @@ public final class SaveUtil {
                     skyNibbles[y - minSection] = SWMRNibbleArray.fromVanilla(section.skyLight()); // clone for data safety
                 }
             }
+        }
+
+        for (int i = 0; i < totalLightSections; i++) {
+            if (blockNibbles[i] == null) {
+                blockNibbles[i] = new SWMRNibbleArray(null, true);
+            }
+            if (skyNibbles[i] == null) {
+                skyNibbles[i] = new SWMRNibbleArray(null, true);
+            }
+        }
+
+        if (lit) {
             // workaround vanilla quirk: skylight in sections below sections with initialized skylight is zero
-            {
-                boolean fillWithZero = false;
-                for (int i = skyNibbles.length - 1; i >= 0; i--) {
-                    if (!skyNibbles[i].isNullNibbleVisible()) {
-                        fillWithZero = true;
-                        continue;
-                    }
-                    if (fillWithZero) {
-                        skyNibbles[i].setNonNull();
-                        skyNibbles[i].updateVisible();
-                    }
+            boolean fillWithZero = false;
+            for (int i = skyNibbles.length - 1; i >= 0; i--) {
+                if (!skyNibbles[i].isNullNibbleVisible()) {
+                    fillWithZero = true;
+                    continue;
+                }
+                if (fillWithZero) {
+                    skyNibbles[i].setNonNull();
+                    skyNibbles[i].updateVisible();
                 }
             }
         }

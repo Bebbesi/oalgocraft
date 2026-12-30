@@ -1,6 +1,7 @@
 package com.oalgocraft.core.cache.model;
 
 import com.oalgocraft.core.resources.OalgoWorldgenPackFilter;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.lang.invoke.MethodHandle;
@@ -9,12 +10,17 @@ import java.lang.invoke.MethodType;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.FileVisitOption;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -101,52 +107,58 @@ public final class TagPackFingerprint {
 
     private static String computeResourceManagerFingerprint(ResourceManager resourceManager) {
         MessageDigest md = sha256();
-        updateUtf(md, "OALGTAG_FP_V1");
+        byte[] longBuf = new byte[8];
+        updateUtf(md, longBuf, "OALGTAG_FP_V1");
         try {
-            updateUtf(md, SharedConstants.getCurrentVersion().id());
+            updateUtf(md, longBuf, SharedConstants.getCurrentVersion().id());
         } catch (Throwable ignored) {
-            updateUtf(md, "26.4");
+            updateUtf(md, longBuf, "26.4");
         }
 
+        byte[] ioBuf = new byte[8192];
         try (Stream<PackResources> packs = resourceManager.listPacks()) {
-            packs.forEach(pack -> hashPack(md, pack));
+            packs.forEach(pack -> hashPackInternal(md, longBuf, ioBuf, pack));
         } catch (Throwable ex) {
             logOnce("listPacks:" + ex.getClass().getName(),
                     "[oalgocraft-cache] TagPackFingerprint listPacks fallback: {}", ex.toString());
             // Fallback: non-cacheable dynamic manager
-            updateUtf(md, "FALLBACK:" + System.nanoTime());
+            updateUtf(md, longBuf, "FALLBACK:" + System.nanoTime());
         }
 
         // Include KubeJS scripts/data mtimes so any KubeJS tag change invalidates the cache immediately
         Path gameDir = TagModelCacheConfig.resolveGameDir();
-        hashDirectoryTree(md, gameDir.resolve("kubejs").resolve("server_scripts"), ".js");
-        hashDirectoryTree(md, gameDir.resolve("kubejs").resolve("data"), ".json");
+        hashDirectoryTree(md, longBuf, gameDir.resolve("kubejs").resolve("server_scripts"), ".js");
+        hashDirectoryTree(md, longBuf, gameDir.resolve("kubejs").resolve("data"), ".json");
 
         return toHex16(md.digest());
     }
 
     static void hashPack(MessageDigest md, PackResources pack) {
+        hashPackInternal(md, new byte[8], new byte[8192], pack);
+    }
+
+    private static void hashPackInternal(MessageDigest md, byte[] longBuf, byte[] ioBuf, PackResources pack) {
         if (pack == null) {
-            updateUtf(md, "PACK:NULL");
+            updateUtf(md, longBuf, "PACK:NULL");
             return;
         }
         if (pack instanceof OalgoWorldgenPackFilter.FilteringPackResources filtered) {
-            updateUtf(md, "FILTER");
-            updateLong(md, filtered.filterFlags());
-            hashPack(md, filtered.delegate());
+            updateUtf(md, longBuf, "FILTER");
+            updateLong(md, longBuf, filtered.filterFlags());
+            hashPackInternal(md, longBuf, ioBuf, filtered.delegate());
             return;
         }
-        updateUtf(md, "PACK");
-        updateUtf(md, safePackId(pack));
-        updateUtf(md, pack.getClass().getName());
+        updateUtf(md, longBuf, "PACK");
+        updateUtf(md, longBuf, safePackId(pack));
+        updateUtf(md, longBuf, pack.getClass().getName());
 
         Path backingPath = tryExtractBackingPath(pack);
         if (backingPath != null) {
-            hashPath(md, backingPath);
+            hashPath(md, longBuf, backingPath);
             return;
         }
 
-        hashVirtualPack(md, pack);
+        hashVirtualPackInternal(md, longBuf, ioBuf, pack);
     }
 
     /**
@@ -154,12 +166,16 @@ public final class TagPackFingerprint {
      * script, so their tags can change with a config while every file on disk stays the same.
      */
     static void hashVirtualPack(MessageDigest md, PackResources pack) {
+        hashVirtualPackInternal(md, new byte[8], new byte[8192], pack);
+    }
+
+    private static void hashVirtualPackInternal(MessageDigest md, byte[] longBuf, byte[] ioBuf, PackResources pack) {
         boolean vanilla = pack instanceof VanillaPackResources;
         String packId = safePackId(pack);
         try {
             Set<String> rawNamespaces = pack.getNamespaces(PackType.SERVER_DATA);
             if (rawNamespaces == null) {
-                updateUtf(md, "NS:NULL");
+                updateUtf(md, longBuf, "NS:NULL");
                 return;
             }
             Set<String> namespaces = new TreeSet<>();
@@ -168,9 +184,9 @@ public final class TagPackFingerprint {
                     namespaces.add(ns);
                 }
             }
-            updateUtf(md, "NS:" + namespaces.size());
+            updateUtf(md, longBuf, "NS:" + namespaces.size());
             for (String ns : namespaces) {
-                updateUtf(md, ns);
+                updateUtf(md, longBuf, ns);
                 if (!vanilla) {
                     Map<String, IoSupplier<InputStream>> tags = new TreeMap<>();
                     try {
@@ -183,30 +199,28 @@ public final class TagPackFingerprint {
                         logOnce("list:" + packId + ":" + ns + ":" + ex.getClass().getName(),
                                 "[oalgocraft-cache] TagPackFingerprint listResources failed for pack '{}' ({}) ns='{}': {}",
                                 packId, pack.getClass().getName(), ns, ex.toString());
-                        updateUtf(md, "TAGS:ERR:" + ex.getClass().getName());
+                        updateUtf(md, longBuf, "TAGS:ERR:" + ex.getClass().getName());
                         continue;
                     }
-                    updateLong(md, tags.size());
+                    updateLong(md, longBuf, tags.size());
                     for (Map.Entry<String, IoSupplier<InputStream>> tag : tags.entrySet()) {
-                        updateUtf(md, tag.getKey());
+                        updateUtf(md, longBuf, tag.getKey());
                         IoSupplier<InputStream> supplier = tag.getValue();
                         if (supplier == null) {
-                            updateUtf(md, "TAG:NULL");
+                            updateUtf(md, longBuf, "TAG:NULL");
                             continue;
                         }
                         try (InputStream in = supplier.get()) {
                             if (in == null) {
-                                updateUtf(md, "TAG:STREAM_NULL");
+                                updateUtf(md, longBuf, "TAG:STREAM_NULL");
                                 continue;
                             }
-                            byte[] content = in.readAllBytes();
-                            updateLong(md, content.length);
-                            md.update(content);
+                            hashStreamWithLengthPrefix(md, longBuf, ioBuf, in);
                         } catch (IOException | RuntimeException ex) {
                             logOnce("tag:" + packId + ":" + ex.getClass().getName(),
                                     "[oalgocraft-cache] TagPackFingerprint failed reading '{}' in pack '{}' ({}): {}",
                                     tag.getKey(), packId, pack.getClass().getName(), ex.toString());
-                            updateUtf(md, "TAG:ERR:" + ex.getClass().getName());
+                            updateUtf(md, longBuf, "TAG:ERR:" + ex.getClass().getName());
                         }
                     }
                 }
@@ -215,8 +229,35 @@ public final class TagPackFingerprint {
             logOnce("ns:" + packId + ":" + ex.getClass().getName(),
                     "[oalgocraft-cache] TagPackFingerprint failed inspecting pack '{}' ({}): {}",
                     packId, pack.getClass().getName(), ex.toString());
-            updateUtf(md, "NS:ERR:" + ex.getClass().getName());
+            updateUtf(md, longBuf, "NS:ERR:" + ex.getClass().getName());
         }
+    }
+
+    private static void hashStreamWithLengthPrefix(
+            MessageDigest md, byte[] longBuf, byte[] ioBuf, InputStream in) throws IOException {
+        int filled = 0;
+        while (filled < ioBuf.length) {
+            int n = in.read(ioBuf, filled, ioBuf.length - filled);
+            if (n < 0) {
+                updateLong(md, longBuf, filled);
+                md.update(ioBuf, 0, filled);
+                return;
+            }
+            filled += n;
+        }
+        int next = in.read();
+        if (next < 0) {
+            updateLong(md, longBuf, filled);
+            md.update(ioBuf, 0, filled);
+            return;
+        }
+        ByteArrayOutputStream baos = new ByteArrayOutputStream(ioBuf.length * 2);
+        baos.write(ioBuf, 0, filled);
+        baos.write(next);
+        in.transferTo(baos);
+        byte[] content = baos.toByteArray();
+        updateLong(md, longBuf, content.length);
+        md.update(content);
     }
 
     private static String safePackId(PackResources pack) {
@@ -351,41 +392,58 @@ public final class TagPackFingerprint {
         return null;
     }
 
-    private static void hashPath(MessageDigest md, Path path) {
+    private record FileMeta(String relRaw, String relNormalized, long size, long mtime) {
+    }
+
+    private static void hashPath(MessageDigest md, byte[] longBuf, Path path) {
         try {
-            if (Files.isRegularFile(path)) {
-                updateUtf(md, "FILE");
-                updateUtf(md, path.getFileName().toString());
-                updateLong(md, Files.size(path));
-                updateLong(md, Files.getLastModifiedTime(path).toMillis());
-            } else if (Files.isDirectory(path)) {
-                updateUtf(md, "DIR");
-                updateUtf(md, path.toAbsolutePath().normalize().toString());
-                hashDirectoryTree(md, path.resolve("data"), ".json");
+            BasicFileAttributes attrs = Files.readAttributes(path, BasicFileAttributes.class);
+            if (attrs.isRegularFile()) {
+                updateUtf(md, longBuf, "FILE");
+                updateUtf(md, longBuf, path.getFileName().toString());
+                updateLong(md, longBuf, attrs.size());
+                updateLong(md, longBuf, attrs.lastModifiedTime().toMillis());
+            } else if (attrs.isDirectory()) {
+                updateUtf(md, longBuf, "DIR");
+                updateUtf(md, longBuf, path.toAbsolutePath().normalize().toString());
+                hashDirectoryTree(md, longBuf, path.resolve("data"), ".json");
             }
         } catch (IOException ex) {
-            updateUtf(md, "IOERR:" + path.getFileName());
+            updateUtf(md, longBuf, "IOERR:" + path.getFileName());
         }
     }
 
     public static void hashDirectoryTree(MessageDigest md, Path root, String suffix) {
+        hashDirectoryTree(md, new byte[8], root, suffix);
+    }
+
+    private static void hashDirectoryTree(MessageDigest md, byte[] longBuf, Path root, String suffix) {
         if (!Files.isDirectory(root)) {
             return;
         }
-        try (Stream<Path> walk = Files.walk(root, 12)) {
-            List<Path> files = walk
-                    .filter(Files::isRegularFile)
-                    .filter(p -> p.getFileName().toString().endsWith(suffix))
-                    .sorted(Comparator.comparing(p -> root.relativize(p).toString()))
-                    .toList();
-            updateLong(md, files.size());
-            for (Path f : files) {
-                updateUtf(md, root.relativize(f).toString().replace('\\', '/'));
-                updateLong(md, Files.size(f));
-                updateLong(md, Files.getLastModifiedTime(f).toMillis());
+        try {
+            List<FileMeta> files = new ArrayList<>();
+            Files.walkFileTree(root, EnumSet.noneOf(FileVisitOption.class), 12, new SimpleFileVisitor<>() {
+                @Override
+                public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
+                    if (attrs.isRegularFile() && file.getFileName().toString().endsWith(suffix)) {
+                        String relRaw = root.relativize(file).toString();
+                        String relNorm = relRaw.indexOf('\\') >= 0 ? relRaw.replace('\\', '/') : relRaw;
+                        files.add(new FileMeta(relRaw, relNorm, attrs.size(), attrs.lastModifiedTime().toMillis()));
+                    }
+                    return FileVisitResult.CONTINUE;
+                }
+            });
+            files.sort(Comparator.comparing(FileMeta::relRaw));
+            updateLong(md, longBuf, files.size());
+            for (int i = 0, n = files.size(); i < n; i++) {
+                FileMeta f = files.get(i);
+                updateUtf(md, longBuf, f.relNormalized());
+                updateLong(md, longBuf, f.size());
+                updateLong(md, longBuf, f.mtime());
             }
         } catch (IOException ignored) {
-            updateUtf(md, "WALKERR");
+            updateUtf(md, longBuf, "WALKERR");
         }
     }
 
@@ -394,16 +452,17 @@ public final class TagPackFingerprint {
      */
     public static String computeFilesFingerprint(List<Path> paths) {
         MessageDigest md = sha256();
-        updateUtf(md, "FILES_FP_V1");
+        byte[] longBuf = new byte[8];
+        updateUtf(md, longBuf, "FILES_FP_V1");
         for (Path p : paths) {
-            hashPath(md, p);
+            hashPath(md, longBuf, p);
         }
         return toHex16(md.digest());
     }
 
     public static String hashString(String input) {
         MessageDigest md = sha256();
-        updateUtf(md, input);
+        updateUtf(md, new byte[8], input);
         return toHex16(md.digest());
     }
 
@@ -415,21 +474,22 @@ public final class TagPackFingerprint {
         }
     }
 
-    private static void updateUtf(MessageDigest md, String s) {
+    private static void updateUtf(MessageDigest md, byte[] longBuf, String s) {
         byte[] bytes = s.getBytes(StandardCharsets.UTF_8);
-        updateLong(md, bytes.length);
+        updateLong(md, longBuf, bytes.length);
         md.update(bytes);
     }
 
-    private static void updateLong(MessageDigest md, long v) {
-        md.update((byte) (v >>> 56));
-        md.update((byte) (v >>> 48));
-        md.update((byte) (v >>> 40));
-        md.update((byte) (v >>> 32));
-        md.update((byte) (v >>> 24));
-        md.update((byte) (v >>> 16));
-        md.update((byte) (v >>> 8));
-        md.update((byte) v);
+    private static void updateLong(MessageDigest md, byte[] buf, long v) {
+        buf[0] = (byte) (v >>> 56);
+        buf[1] = (byte) (v >>> 48);
+        buf[2] = (byte) (v >>> 40);
+        buf[3] = (byte) (v >>> 32);
+        buf[4] = (byte) (v >>> 24);
+        buf[5] = (byte) (v >>> 16);
+        buf[6] = (byte) (v >>> 8);
+        buf[7] = (byte) v;
+        md.update(buf, 0, 8);
     }
 
     private static String toHex16(byte[] digest) {

@@ -204,4 +204,52 @@ final class AgeJeiPluginLogoutTest {
         ClientState.reset();
         assertFalse(ClientState.consumeHoverNameMasked());
     }
+
+    @Test
+    void singleAndMultiStackBucketsRestoreAndCountAccurately() {
+        AgeJeiVisibility<String, String> visibility = new AgeJeiVisibility<>(s -> s.split("#")[0], String::isEmpty);
+        List<String> added = new ArrayList<>();
+        List<String> removed = new ArrayList<>();
+
+        // Hide 1 single-stack key ("a") + 1 3-stack key ("b") while keeping "c" visible.
+        visibility.refresh(
+                true,
+                true,
+                () -> List.of("a", "b#1", "b#2", "b#3", "c"),
+                s -> s.startsWith("a") || s.startsWith("b"),
+                added::addAll,
+                removed::addAll
+        );
+        assertEquals(List.of("a", "b#1", "b#2", "b#3"), removed);
+        assertEquals(2, visibility.hiddenItemCount());
+        assertEquals(4, visibility.hiddenStackCount());
+
+        // Restore only "a"; "b" stays hidden with 3 stacks.
+        removed.clear();
+        visibility.refresh(
+                true,
+                true,
+                () -> List.of("c"),
+                s -> s.startsWith("b"),
+                added::addAll,
+                removed::addAll
+        );
+        assertEquals(List.of("a"), added);
+        assertEquals(1, visibility.hiddenItemCount());
+        assertEquals(3, visibility.hiddenStackCount());
+
+        // Restore "b"; all 3 variants restored cleanly.
+        added.clear();
+        visibility.refresh(
+                true,
+                true,
+                () -> List.of("a", "c"),
+                s -> false,
+                added::addAll,
+                removed::addAll
+        );
+        assertEquals(List.of("b#1", "b#2", "b#3"), added);
+        assertEquals(0, visibility.hiddenItemCount());
+        assertEquals(0, visibility.hiddenStackCount());
+    }
 }

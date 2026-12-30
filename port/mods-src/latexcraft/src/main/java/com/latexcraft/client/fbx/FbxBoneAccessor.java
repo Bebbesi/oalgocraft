@@ -190,6 +190,10 @@ public final class FbxBoneAccessor {
             return;
         }
         long now = clockMs.getAsLong();
+        if (collar != null && left != null && right != null) {
+            anchors.put(entityId, new AnchorSnapshot(collar, left, right, now));
+            return;
+        }
         anchors.compute(entityId, (id, prev) -> {
             boolean prevFresh = prev != null && !isExpired(prev.timestampMs(), now);
             Vec3 mergedCollar = collar != null ? collar : (prevFresh ? prev.collarDRing() : null);

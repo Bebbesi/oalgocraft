@@ -1,18 +1,19 @@
 package com.oalgocraft.core.rules;
 
+import net.minecraft.core.Holder;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
+import net.minecraft.tags.TagKey;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.IntSupplier;
-import java.util.stream.Collectors;
 
 /**
  * {@link AgeRules} bound to the item registry, with two caches cleared on tag reload: the full resolution per Item
@@ -36,17 +37,23 @@ public final class ItemAges {
             Item modonomiconItem,
             DataComponentType<?> modonomiconBookId,
             Item patchouliItem,
-            DataComponentType<?> patchouliBook
+            DataComponentType<?> patchouliBook,
+            boolean anyLoaded
     ) {
+    }
+
+    /** Inverted first-matching tag rule index per item registry id (-1 = no tag rule matches). */
+    private record TagRuleTable(int registrySize, int[] firstRuleByItemId) {
     }
 
     private static volatile ComponentBookRefs componentBookRefs;
 
     private final AgeRules rules;
     private final Map<Item, AgeRules.Resolution> cache = new ConcurrentHashMap<>();
-    private final Map<String, Integer> bookAgeCache = new ConcurrentHashMap<>();
+    private final Map<String, AgeRules.Resolution> bookCache = new ConcurrentHashMap<>();
     /** age + 0, or UNKNOWN; byte writes are atomic, so a race only computes the same value twice. */
     private volatile byte[] ageById = new byte[0];
+    private volatile TagRuleTable tagRuleTable;
 
     public ItemAges(AgeRules rules) {
         this.rules = rules;
@@ -71,7 +78,7 @@ public final class ItemAges {
         Item item = stack.getItem();
         String bookId = extractBookId(stack, item);
         if (bookId != null) {
-            return rules.resolveBook(bookId);
+            return bookCache.computeIfAbsent(bookId, rules::resolveBook);
         }
         return resolve(item);
     }
@@ -104,7 +111,7 @@ public final class ItemAges {
         Item item = stack.getItem();
         String bookId = extractBookId(stack, item);
         if (bookId != null) {
-            return bookAgeCache.computeIfAbsent(bookId, id -> rules.resolveBook(id).age());
+            return bookCache.computeIfAbsent(bookId, rules::resolveBook).age();
         }
         return age(item);
     }
@@ -156,14 +163,19 @@ public final class ItemAges {
         DataComponentType<?> patchouliBook = patchouli != null
                 ? BuiltInRegistries.DATA_COMPONENT_TYPE.getOptional(Identifier.parse(PATCHOULI_BOOK_COMPONENT_ID)).orElse(null)
                 : null;
-        refs = new ComponentBookRefs(modonomicon, modonomiconBookId, patchouli, patchouliBook);
+        refs = new ComponentBookRefs(
+                modonomicon,
+                modonomiconBookId,
+                patchouli,
+                patchouliBook,
+                (modonomicon != null && modonomiconBookId != null) || (patchouli != null && patchouliBook != null));
         componentBookRefs = refs;
         return refs;
     }
 
     private static String extractBookId(ItemStack stack, Item item) {
         ComponentBookRefs refs = resolveComponentBookRefs();
-        if (refs == null) return null;
+        if (refs == null || !refs.anyLoaded()) return null;
         if (item == refs.modonomiconItem() && refs.modonomiconBookId() != null) {
             Object val = stack.get(refs.modonomiconBookId());
             if (val != null) {
@@ -184,19 +196,64 @@ public final class ItemAges {
     }
 
     private AgeRules.Resolution compute(Item item) {
-        String id = BuiltInRegistries.ITEM.getKey(item).toString();
+        Identifier key = BuiltInRegistries.ITEM.getKey(item);
+        String id = key.toString();
+        String ns = key.getNamespace();
+        String path = key.getPath();
         if (!rules.usesTags()) {
-            return rules.resolve(id, List.of());
+            return rules.resolveNormalized(id, ns, path, List.of(), null);
         }
-        return rules.resolve(id, () -> item.builtInRegistryHolder().tags()
-                .map(t -> t.location().toString())
-                .collect(Collectors.toCollection(HashSet::new)));
+        return rules.resolveNormalizedWithTagIndex(id, ns, path, () -> firstMatchingTagRule(item));
+    }
+
+    private int firstMatchingTagRule(Item item) {
+        int itemId = BuiltInRegistries.ITEM.getId(item);
+        if (itemId < 0) {
+            return -1;
+        }
+        TagRuleTable table = getOrBuildTagRuleTable();
+        int[] arr = table.firstRuleByItemId();
+        return itemId < arr.length ? arr[itemId] : -1;
+    }
+
+    private TagRuleTable getOrBuildTagRuleTable() {
+        int regSize = BuiltInRegistries.ITEM.size();
+        TagRuleTable table = tagRuleTable;
+        if (table != null && table.registrySize() == regSize) {
+            return table;
+        }
+        synchronized (this) {
+            table = tagRuleTable;
+            if (table != null && table.registrySize() == regSize) {
+                return table;
+            }
+            int[] firstMatch = new int[regSize];
+            java.util.Arrays.fill(firstMatch, -1);
+            int ruleCount = rules.tagRuleCount();
+            for (int ruleIdx = 0; ruleIdx < ruleCount; ruleIdx++) {
+                Identifier tagId = Identifier.tryParse(rules.tagRuleId(ruleIdx));
+                if (tagId == null) {
+                    continue;
+                }
+                TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tagId);
+                for (Holder<Item> holder : BuiltInRegistries.ITEM.getTagOrEmpty(tagKey)) {
+                    int id = BuiltInRegistries.ITEM.getId(holder.value());
+                    if (id >= 0 && id < regSize && firstMatch[id] == -1) {
+                        firstMatch[id] = ruleIdx;
+                    }
+                }
+            }
+            table = new TagRuleTable(regSize, firstMatch);
+            tagRuleTable = table;
+            return table;
+        }
     }
 
     public synchronized void clearCache() {
         cache.clear();
-        bookAgeCache.clear();
+        bookCache.clear();
         ageById = new byte[0];
+        tagRuleTable = null;
         componentBookRefs = null;
     }
 }

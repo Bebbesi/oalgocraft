@@ -18,8 +18,7 @@ public class VoiceChatRenderEventsMixin {
         require = 0
     )
     private void oalgo$scaleVoiceIconNameTag(PoseStack poseStack, float x, float y, float z) {
-        NameTagTweakConfig.maybeReload();
-        float s = NameTagTweakConfig.scale;
+        float s = NameTagTweakConfig.snapshot().scale();
         poseStack.scale(x * s, y * s, z * s);
     }
 
@@ -41,8 +40,9 @@ public class VoiceChatRenderEventsMixin {
         require = 0
     )
     private void oalgo$offsetVoiceIconForPill(PoseStack poseStack, float x, float y, float z) {
-        if (!PotatoMode.isEnabled() && NameTagTweakConfig.vrcPillStyle) {
-            poseStack.translate(x + NameTagTweakConfig.voiceIconOffsetX, y + 0.8f + NameTagTweakConfig.pillOffsetY, z);
+        NameTagTweakConfig.ConfigSnapshot cfg = NameTagTweakConfig.snapshot();
+        if (!PotatoMode.isEnabled() && cfg.vrcPillStyle()) {
+            poseStack.translate(x + cfg.voiceIconOffsetX(), y + 0.8f + cfg.pillOffsetY(), z);
         } else {
             poseStack.translate(x, y, z);
         }
