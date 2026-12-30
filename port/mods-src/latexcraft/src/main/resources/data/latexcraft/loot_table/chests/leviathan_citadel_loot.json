@@ -67,6 +67,11 @@
         },
         {
           "type": "minecraft:item",
+          "name": "latexcraft:obsidian_relic_pedestal",
+          "weight": 3
+        },
+        {
+          "type": "minecraft:item",
           "name": "latexcraft:rose_crystal_spire",
           "weight": 5,
           "modifier": {
@@ -196,27 +201,14 @@
     {
       "rolls": {
         "type": "minecraft:uniform",
-        "min": 1,
+        "min": 2,
         "max": 3
       },
       "entries": [
         {
           "type": "minecraft:item",
           "name": "minecraft:golden_apple",
-          "weight": 5,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 1,
-              "max": 2
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:diamond",
-          "weight": 4,
+          "weight": 6,
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
@@ -228,40 +220,58 @@
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:obsidian",
-          "weight": 8,
+          "name": "minecraft:diamond",
+          "weight": 7,
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
               "min": 2,
+              "max": 4
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:netherite_scrap",
+          "weight": 2,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 1,
+              "max": 2
+            }
+          }
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:enchanted_golden_apple",
+          "weight": 1
+        },
+        {
+          "type": "minecraft:item",
+          "name": "minecraft:obsidian",
+          "weight": 7,
+          "modifier": {
+            "type": "minecraft:set_count",
+            "count": {
+              "type": "minecraft:uniform",
+              "min": 3,
               "max": 6
             }
           }
         },
         {
           "type": "minecraft:item",
-          "name": "minecraft:iron_ingot",
-          "weight": 9,
-          "modifier": {
-            "type": "minecraft:set_count",
-            "count": {
-              "type": "minecraft:uniform",
-              "min": 4,
-              "max": 10
-            }
-          }
-        },
-        {
-          "type": "minecraft:item",
-          "name": "minecraft:cooked_beef",
+          "name": "minecraft:amethyst_shard",
           "weight": 8,
           "modifier": {
             "type": "minecraft:set_count",
             "count": {
               "type": "minecraft:uniform",
-              "min": 4,
-              "max": 8
+              "min": 5,
+              "max": 10
             }
           }
         }

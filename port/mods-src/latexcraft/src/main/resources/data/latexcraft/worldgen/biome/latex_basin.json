@@ -31,6 +31,10 @@
           "latexcraft:crystal_golem_crawler": {
             "energy_budget": 0.9,
             "charge": 0.45
+          },
+          "latexcraft:basalt_burrower": {
+            "charge": 0.4,
+            "energy_budget": 0.8
           }
         },
         "spawns_by_category": {
