@@ -136,31 +136,59 @@ vec4 drawLatexCelestials(vec3 rayDir, vec3 sunDir, float worldTimeTicks, float d
 		outAlpha = ringAlpha;
 	}
 
-	// Companion twin rose-pearl crescent moon offset nearby
-	vec3 moonDir = latexSafeNormalize(vec3(
+	// Soft atmospheric scatter halo around the ringed dark-pearl planet
+	float planetCos = max(dot(dir, planetDir), 0.0);
+	float planetHalo = pow(planetCos, 72.0) * (0.14 * dayMix + 0.28 * nightMix);
+	outRgb += vec3(0.96, 0.46, 0.78) * planetHalo;
+
+	// Twin crescent moons orbiting at complementary sky inclinations (matching LatexDimensionSkyRenderer)
+	// Primary rose-pearl crescent moon
+	vec3 moonDir1 = latexSafeNormalize(vec3(
 		cos(pPitch + 0.16) * sin(pYaw + 0.46),
 		sin(pPitch + 0.16),
 		cos(pPitch + 0.16) * cos(pYaw + 0.46)
 	));
-	vec3 mCenter = moonDir * 10.0;
-	const float mRad = 0.36;
-	float mb = dot(dir, mCenter);
-	float mc = dot(mCenter, mCenter) - mRad * mRad;
-	float mDisc = mb * mb - mc;
-	if (mb > 0.0 && mDisc > 0.0) {
-		float tm = mb - sqrt(max(mDisc, 0.0));
-		vec3 mN = latexSafeNormalize(dir * tm - mCenter);
+	vec3 mCenter1 = moonDir1 * 10.0;
+	const float mRad1 = 0.38;
+	float mb1 = dot(dir, mCenter1);
+	float mc1 = dot(mCenter1, mCenter1) - mRad1 * mRad1;
+	float mDisc1 = mb1 * mb1 - mc1;
+	if (mb1 > 0.0 && mDisc1 > 0.0) {
+		float tm = mb1 - sqrt(max(mDisc1, 0.0));
+		vec3 mN = latexSafeNormalize(dir * tm - mCenter1);
 		float mLit = smoothstep(-0.08, 0.55, dot(mN, sDir));
-		float mRim = pow(1.0 - max(dot(mN, -dir), 0.0), 2.5);
+		float mRim = pow(1.0 - max(dot(mN, -dir), 0.0), 2.4);
 		float mEdge = smoothstep(0.0, 0.16, max(dot(mN, -dir), 0.0));
-		vec3 mCol = (vec3(0.04, 0.02, 0.06) + vec3(0.95, 0.72, 0.88) * mLit * 0.42 + vec3(0.85, 0.55, 1.0) * mRim * 0.20);
+		vec3 mCol = (vec3(0.04, 0.02, 0.06) + vec3(1.02, 0.78, 0.92) * mLit * (0.44 + 0.18 * nightMix) + vec3(0.92, 0.58, 1.04) * mRim * 0.24);
 		outRgb = mix(outRgb, mCol, mEdge);
-		outAlpha = max(outAlpha, mEdge * mix(0.95, 0.72, dayMix));
+		outAlpha = max(outAlpha, mEdge * mix(0.96, 0.74, dayMix));
+	}
+
+	// Companion smaller lavender-pearl crescent moon on the opposite flank
+	vec3 moonDir2 = latexSafeNormalize(vec3(
+		cos(pPitch + 0.24) * sin(pYaw - 0.52),
+		sin(pPitch + 0.24),
+		cos(pPitch + 0.24) * cos(pYaw - 0.52)
+	));
+	vec3 mCenter2 = moonDir2 * 10.0;
+	const float mRad2 = 0.25;
+	float mb2 = dot(dir, mCenter2);
+	float mc2 = dot(mCenter2, mCenter2) - mRad2 * mRad2;
+	float mDisc2 = mb2 * mb2 - mc2;
+	if (mb2 > 0.0 && mDisc2 > 0.0) {
+		float tm = mb2 - sqrt(max(mDisc2, 0.0));
+		vec3 mN = latexSafeNormalize(dir * tm - mCenter2);
+		float mLit = smoothstep(-0.10, 0.52, dot(mN, sDir));
+		float mRim = pow(1.0 - max(dot(mN, -dir), 0.0), 2.2);
+		float mEdge = smoothstep(0.0, 0.18, max(dot(mN, -dir), 0.0));
+		vec3 mCol = (vec3(0.035, 0.02, 0.07) + vec3(0.84, 0.72, 1.08) * mLit * (0.40 + 0.16 * nightMix) + vec3(0.78, 0.56, 1.15) * mRim * 0.22);
+		outRgb = mix(outRgb, mCol, mEdge);
+		outAlpha = max(outAlpha, mEdge * mix(0.94, 0.68, dayMix));
 	}
 
 	// Fade gracefully near the horizon so atmospheric fog blends seamlessly
 	float horizonAtten = smoothstep(0.0, 0.14, dir.y);
-	return vec4(outRgb * horizonAtten, outAlpha * horizonAtten);
+	return vec4(clamp(outRgb * horizonAtten, 0.0, 12.0), clamp(outAlpha * horizonAtten, 0.0, 1.0));
 }
 
 // Iridescent rose-violet upper-dome aurora shimmer leveraging Bliss's triNoise2d/aurora()

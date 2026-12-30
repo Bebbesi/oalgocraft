@@ -181,24 +181,32 @@ void main() {
 		{
 			float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
 			float latexNightMix = 1.0 - latexDayMix;
+			float latexSunsetPeak = exp(-pow((sunElevation - 0.08) * 7.5, 2.0));
 
-			// Warm bright peach-rose sunset sunlight at full bright daylight
-			float sunLuma = max(luma(sunColor), 1.65);
-			vec3 warmSunsetSun = vec3(1.24, 0.84, 0.78) * sunLuma;
-			sunColor = mix(sunColor, warmSunsetSun, 0.78 * latexDayMix + 0.35 * latexNightMix);
+			// Warm bright peach-rose sunset sunlight at full bright daylight, richer amber-rose at dusk/dawn
+			float sunLuma = max(luma(max(sunColor, vec3(0.0))), 1.72);
+			vec3 daySunHue = mix(vec3(1.26, 0.85, 0.76), vec3(1.42, 0.74, 0.68), latexSunsetPeak * 0.55);
+			vec3 warmSunsetSun = daySunHue * sunLuma;
+			sunColor = max(mix(sunColor, warmSunsetSun, 0.82 * latexDayMix + 0.35 * latexNightMix), vec3(0.0));
 
-			// Luminous rose-lavender twilight moonlight so night stays atmospheric & readable
-			float moonLuma = max(luma(moonColor), 0.24);
-			vec3 roseTwilightMoon = vec3(1.18, 0.56, 1.12) * moonLuma;
-			moonColor = mix(moonColor, roseTwilightMoon, 0.82);
+			// Luminous rose-lavender twilight moonlight so night stays atmospheric, high-contrast & readable
+			float moonLuma = max(luma(max(moonColor, vec3(0.0))), 0.26);
+			vec3 roseTwilightMoon = vec3(1.16, 0.56, 1.18) * moonLuma;
+			moonColor = max(mix(moonColor, roseTwilightMoon, 0.85), vec3(0.0));
 
 			lightSourceColor = sunColor * sunVis + moonColor * moonVis;
 
-			// Warm rosy ambient sky bounce feeding volumetric clouds, fog, and terrain indirect light
-			float avgCloudLuma = max(luma(averageSkyCol_Clouds), mix(0.28, 1.05, latexDayMix));
-			vec3 latexAmbient = mix(vec3(0.95, 0.38, 0.82), vec3(1.22, 0.78, 0.88), latexDayMix) * avgCloudLuma;
-			averageSkyCol_Clouds = mix(averageSkyCol_Clouds, latexAmbient, 0.72);
-			averageSkyCol = mix(averageSkyCol, latexAmbient * 0.65, 0.65);
+			// Warm rosy ambient sky bounce feeding volumetric clouds, godrays, fog, and terrain indirect light
+			float avgCloudLuma = max(luma(max(averageSkyCol_Clouds, vec3(0.0))), mix(0.26, 1.08, latexDayMix));
+			vec3 dayAmbientHue = mix(vec3(1.22, 0.78, 0.86), vec3(1.32, 0.68, 0.78), latexSunsetPeak * 0.45);
+			vec3 nightAmbientHue = vec3(0.88, 0.34, 0.82);
+			vec3 latexAmbient = mix(nightAmbientHue, dayAmbientHue, latexDayMix) * avgCloudLuma;
+			averageSkyCol_Clouds = max(mix(averageSkyCol_Clouds, latexAmbient, 0.76), vec3(0.0));
+			averageSkyCol = max(mix(averageSkyCol, latexAmbient * 0.68, 0.68), vec3(0.0));
+
+			if (any(isnan(sunColor)) || any(isinf(sunColor))) sunColor = vec3(1.26, 0.85, 0.76);
+			if (any(isnan(moonColor)) || any(isinf(moonColor))) moonColor = vec3(0.26, 0.14, 0.28);
+			if (any(isnan(lightSourceColor)) || any(isinf(lightSourceColor))) lightSourceColor = sunColor * sunVis + moonColor * moonVis;
 		}
 
 		#ifdef TWILIGHT_FOREST_FLAG

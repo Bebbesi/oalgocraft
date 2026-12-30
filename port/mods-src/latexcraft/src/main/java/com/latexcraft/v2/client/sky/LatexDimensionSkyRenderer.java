@@ -76,6 +76,10 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
 
     private boolean buffersInitialized;
     private TextureAtlas celestialsAtlas;
+    private RenderPipeline skyDiscPipeline;
+    private RenderPipeline sunriseSunsetPipeline;
+    private RenderPipeline celestialPipeline;
+    private RenderPipeline starsPipeline;
     private GpuBuffer topSkyBuffer;
     private GpuBuffer lowerSkyBuffer;
     private GpuBuffer horizonGlowBuffer;
@@ -94,6 +98,7 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
     private final Vector3f scratchZenith = new Vector3f();
     private final Vector3f scratchMid = new Vector3f();
     private final Vector4f scratchColor = new Vector4f();
+    private final Vector4f scratchUniformColor = new Vector4f();
 
     private LatexDimensionSkyRenderer() {}
 
@@ -129,6 +134,14 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
             return;
         }
         celestialsAtlas = Minecraft.getInstance().getAtlasManager().getAtlasOrThrow(AtlasIds.CELESTIALS);
+        skyDiscPipeline = RenderPipelines.sky(
+                new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SKY_DISC));
+        sunriseSunsetPipeline = RenderPipelines.sky(
+                new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SUNRISE_SUNSET));
+        celestialPipeline = RenderPipelines.sky(
+                new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL));
+        starsPipeline = RenderPipelines.sky(
+                new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.STARS));
         topSkyBuffer = buildSkyDiscBuffer(16.0f, "LatexDim Top Sky Disc");
         lowerSkyBuffer = buildSkyDiscBuffer(-16.0f, "LatexDim Lower Sky Disc");
         horizonGlowBuffer = buildRadialFanBuffer(
@@ -201,14 +214,13 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
     }
 
     private void renderSkyDisc(RenderPass renderPass, GpuBuffer vertexBuffer, Vector3f rgb) {
+        scratchUniformColor.set(rgb.x, rgb.y, rgb.z, 1.0f);
         GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(
                 RenderSystem.getModelViewMatrixCopy(),
-                new Vector4f(rgb.x, rgb.y, rgb.z, 1.0f)
+                scratchUniformColor
         );
-        RenderPipeline pipeline = RenderPipelines.sky(
-                new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SKY_DISC));
         renderPass.pushDebugGroup(() -> "LatexDim Sky Disc");
-        renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
+        renderPass.setPipeline(RenderSystem.getCompiledPipeline(skyDiscPipeline, renderPass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", transform);
         renderPass.setVertexBuffer(0, vertexBuffer.slice());
@@ -425,13 +437,12 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         mv.pushMatrix();
         mv.mul(scratchPose.last().pose());
         scratchMat.set(mv);
+        scratchUniformColor.set(1.00f, 0.86f, 0.76f, sunAlpha);
         GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(
                 scratchMat,
-                new Vector4f(1.00f, 0.86f, 0.78f, sunAlpha)
+                scratchUniformColor
         );
         GpuBuffer indexBuf = quadIndices.getBuffer(6);
-        RenderPipeline celestialPipeline = RenderPipelines.sky(
-                new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.CELESTIAL));
         TextureResources atlasTex = celestialsAtlas.getTexture();
 
         renderPass.pushDebugGroup(() -> "LatexDim Sun Disc");
@@ -464,12 +475,11 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         scratchMat.set(mv);
 
         GpuBuffer indexBuf = quadIndices.getBuffer(starIndexCount);
+        scratchUniformColor.set(starAlpha, starAlpha * 0.88f, starAlpha * 0.98f, starAlpha);
         GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(
                 scratchMat,
-                new Vector4f(starAlpha, starAlpha * 0.88f, starAlpha * 0.98f, starAlpha)
+                scratchUniformColor
         );
-        RenderPipeline starsPipeline = RenderPipelines.sky(
-                new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.STARS));
 
         renderPass.pushDebugGroup(() -> "LatexDim Stars");
         renderPass.setPipeline(RenderSystem.getCompiledPipeline(starsPipeline, renderPass.activeSubpass()));
@@ -499,15 +509,14 @@ public final class LatexDimensionSkyRenderer implements CustomSkyboxRenderer, Au
         mv.pushMatrix();
         mv.mul(poseStack.last().pose());
         scratchMat.set(mv);
+        scratchUniformColor.set(r, g, b, a);
         GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(
                 scratchMat,
-                new Vector4f(r, g, b, a)
+                scratchUniformColor
         );
-        RenderPipeline pipeline = RenderPipelines.sky(
-                new RenderPipelines.SkyParameters(SkyRenderer.SkyElement.SUNRISE_SUNSET));
 
         renderPass.pushDebugGroup(() -> debugLabel);
-        renderPass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, renderPass.activeSubpass()));
+        renderPass.setPipeline(RenderSystem.getCompiledPipeline(sunriseSunsetPipeline, renderPass.activeSubpass()));
         RenderSystem.bindDefaultUniforms(renderPass);
         renderPass.setUniform("DynamicTransforms", transform);
         renderPass.setVertexBuffer(0, vertexBuffer.slice());

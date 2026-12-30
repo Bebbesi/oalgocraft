@@ -3,5 +3,6 @@
 #define LIT
 #define PARTICLES
 #define OVERWORLD_SHADER
+#define LATEX_DIMENSION_SHADER
 
-#include "/dimensions/all_particles.fsh"
+#include "/world0_Latex_Dimension/latex_particles.fsh"
