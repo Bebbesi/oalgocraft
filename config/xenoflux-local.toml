@@ -1,0 +1,49 @@
+[thermodynamics]
+	#If true, exceeding maxTempK triggers a destructive explosion instead of a safe steam/spark blowoff.
+	hardcoreThermalExplosion = false
+	#Global multiplier applied to ambient Kelvin cooling and Thermal Bus heat loss (0.0 disables loss).
+	# Default: 1.0
+	# Range: 0.0 ~ 10.0
+	heatLossMultiplier = 1.0
+	#Cooldown duration in ticks after a Safe Thermal Trip blowoff before a machine can re-ignite.
+	# Default: 100
+	# Range: 20 ~ 6000
+	thermalTripCooldownTicks = 100
+	#Maximum bonus processing speed percentage unlocked when running safely in the Overdrive temperature band.
+	# Default: 150
+	# Range: 0 ~ 500
+	maxOverclockBonusPercent = 150
+
+[fluids]
+	#Minimum tick interval between incremental fluid/machine client sync packets (Basalt Crucible, Thermal Cracking Tower, Slag Sifter) while active.
+	# Default: 5
+	# Range: 1 ~ 40
+	pipeSyncIntervalTicks = 5
+	#Minimum normalized flow speed change required to push an immediate pipe visual sync.
+	# Default: 0.05000000074505806
+	# Range: 0.01 ~ 1.0
+	pipeSpeedSyncDelta = 0.05000000074505806
+	#Maximum vertical stacking height in blocks for universal Cyber Tanks.
+	# Default: 16
+	# Range: 1 ~ 32
+	maxTankStackHeight = 16
+	#Base network pressure boost in Bar supplied by a powered T1 Magma Pump.
+	# Default: 2
+	# Range: 1 ~ 64
+	magmaPumpBasePressureBar = 2
+
+[machines]
+	#Base duration in ticks for Material Science Lab trait extraction and synthesis.
+	# Default: 160
+	# Range: 20 ~ 2400
+	labBaseTicks = 160
+
+[codex]
+	#Grant a single XenoFlux Codex tablet to each player the first time they join a world.
+	grantCodexOnFirstJoin = true
+
+[compat]
+	#Enable optional JEI recipe category integration.
+	enableJeiCompat = true
+	#Enable optional Curios slot lookup for Cyber Thermal Goggles.
+	enableCuriosCompat = true

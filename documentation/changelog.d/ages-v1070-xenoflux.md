@@ -1,0 +1,2 @@
+- **ages:** added `TRIPTECH: XenoFlux` 1.0.0 ("Apex Geothermal") to Age 8 (Industrial) with `xenoflux:xenoflux_codex` unlocked from Day 1 (Age 1), safe multiplayer defaults in `config/xenoflux-local.toml` (`hardcoreThermalExplosion = false`), 4 bilingual quests, and Age 8 EN/IT GuideME coverage.
+- **quests:** added Age 8 quest and EN/IT GuideME coverage for `Create Low-Heated` (`Basic Burner`), and refreshed `LatexCraft` Age 9 quest text to 12 biomes, 140 structures, 15 Mega-Dungeons, and 10 Sovereigns + Latex Leviathan.

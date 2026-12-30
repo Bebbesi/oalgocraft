@@ -105,6 +105,15 @@ Set up early vertical excavation without building massive contraptions:
   <ItemIcon id="simplequarries:autosmelt_upgrade" />
 </ItemGrid>
 
+## XenoFlux — Apex Geothermal
+
+Unlock cyber-volcanic **Kelvin thermodynamics** (**T0–T10**), stackable glass fluid networks, and pyroculture bio-refining alongside Create and Immersive Engineering:
+
+- **Study the XenoFlux Codex:** Granted on first join (or crafted with **1 <ItemLink id="minecraft:book" /> + 1 <ItemLink id="minecraft:basalt" />**). Press **M** to switch between 3D blueprints and live multiblock core models.
+- **Build a Crucible and Foundry:** Smelt **Basalt Ingots**, assemble the **Basalt Crucible** and **Alloy Foundry**, melt **Molten Slag**, and alloy **Slagsteel**, **Pyrite Brass**, and **Obsidianic Steel**. Server default keeps `hardcoreThermalExplosion = false` so overheating vents safely.
+- **Fluid Networks & Exploration:** Link **Fluid Pipes**, **Cyber Tanks**, **Filter Valves**, and **Magma Pumps** with the **XenoFlux Wrench**; find **Violite Ore** traces beneath Stony Peaks, Dripstone Caves, and Eroded Badlands with the **Thermal Compass**.
+- **Late-Age Scaling & Cross-Mod Compat:** Includes **200** recipes across **Create**, **IE**, **Mekanism**, **AE2**, and **Farmer's Delight**. High tiers (**Xeno-Titanium → Singularity Core**) naturally require Netherite, Dragon's Breath, Nether Stars, and Echo Shards as you advance.
+
 ## Next Step
 
 Expand into industrial firearms and heavy vehicles, scale earlier storage and aircraft, and defeat the **Ferrous Wroughtnaut** in [Arsenal, Vehicles & Wroughtnaut](06_storage_flight_and_boss.md).

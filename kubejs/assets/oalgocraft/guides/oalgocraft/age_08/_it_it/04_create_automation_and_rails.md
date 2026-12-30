@@ -40,6 +40,7 @@ Con l'ottone disponibile, **Create** si apre alla piena automazione industriale:
 ## Estensioni Create Sbloccate nell'Età 8
 
 - **Create Ore Excavation:** prima individua i giacimenti profondi, poi installa una **<ItemLink id="createoreexcavation:drilling_machine" />** *(premio: una punta pronta da inserire!)* per estrarre rame, ferro, zinco e oro all'infinito!
+- **Create Low-Heated (Costruisci un Bruciatore a Carbone):** crea un **Bruciatore Base** con **3 Lega di Andesite** a forma di secchio per ottenere calore **Create** a carbone o qualsiasi combustibile da fornace su vasche e caldaie *(i Bruciatori Blaze restano necessari per il surriscaldamento)*.
 - **Create Diesel Generators e Immersive Petroleum:** distilla carburante per i compatti **<ItemLink id="createdieselgenerators:diesel_engine" />** e tieni lubrificate le macchine con un **<ItemLink id="immersivepetroleum:oil_can" />**.
 - **Create Enchantment Industry:** potenzia un Bruciatore Blaze al **Banco da Fabbro** con un **Modello di Potenziamento Blaze** e un **Tavolo da Incantamento** per creare un **<ItemLink id="create_enchantment_industry:blaze_enchanter" />** e automatizzare gli incantesimi!
 - **Bits 'n' Bobs *(facoltativa)*:** stendi tralicci diagonali e telai industriali con **<ItemLink id="bits_n_bobs:girder_strut" />** e fai ruotare grandi volani cinetici su un **<ItemLink id="bits_n_bobs:flywheel_bearing" />**.

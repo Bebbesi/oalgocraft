@@ -230,6 +230,8 @@ NAMESPACE_AGE = {
     "latexcraft": 9,
     # 2026-12-30: coal burner for Create (port/mods-src/create-low-heated)
     "createlowheated": 8,
+    # 2026-12-30: v1.0.70 TRIPTECH: XenoFlux Apex Geothermal (T0-T10 thermodynamics, Age 8 Industrial era)
+    "xenoflux": 8,
 }
 
 # Backpacks are a core QoL item: the basic one comes early and every tier follows the metal of its Age.
@@ -747,7 +749,7 @@ def main() -> None:
     config["fallback_age"] = 16
     config["exempt_creative"] = True
     config["items"] = {item: data["age"] for item, data in json.loads(GEAR_FILE.read_text(encoding="utf-8")).items()}
-    config["items"].update({item: 1 for item in ("oalgocraft:age_guide", "latexcraft:latex_codex")})
+    config["items"].update({item: 1 for item in ("oalgocraft:age_guide", "latexcraft:latex_codex", "xenoflux:xenoflux_codex")})
     config["items"].update({f"oalgocraft:relic_{key}": age for age, key in enumerate(AGE_KEYS, 1)})
     config["items"].update({f"oalgocraft:attunement_age{age:02d}": age for age in (7, 9, 13, 14, 15, 16)})
     config["items"]["oalgocraft:singularity_catalyst"] = 16
