@@ -85,6 +85,11 @@ public class LeviathanAltarBlock extends Block implements EntityBlock {
         return Shapes.empty();
     }
 
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
     public static boolean isValidCatalyst(ItemStack stack) {
         if (stack.isEmpty()) {
             return false;

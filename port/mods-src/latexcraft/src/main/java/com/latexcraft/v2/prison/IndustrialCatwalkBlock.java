@@ -53,6 +53,11 @@ public class IndustrialCatwalkBlock extends Block implements SimpleWaterloggedBl
     }
 
     @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     public void setPlacedBy(
             Level level,
             BlockPos pos,

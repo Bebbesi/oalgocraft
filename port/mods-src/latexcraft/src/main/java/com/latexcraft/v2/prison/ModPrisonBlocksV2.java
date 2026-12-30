@@ -396,6 +396,11 @@ public final class ModPrisonBlocksV2 {
             protected VoxelShape getOcclusionShape(BlockState state) {
                 return Shapes.empty();
             }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
+            }
         };
     }
 
@@ -404,6 +409,11 @@ public final class ModPrisonBlocksV2 {
             @Override
             protected VoxelShape getOcclusionShape(BlockState state) {
                 return Shapes.empty();
+            }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
             }
         };
     }
@@ -414,6 +424,11 @@ public final class ModPrisonBlocksV2 {
             protected VoxelShape getOcclusionShape(BlockState state) {
                 return Shapes.empty();
             }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
+            }
         };
     }
 
@@ -422,6 +437,11 @@ public final class ModPrisonBlocksV2 {
             @Override
             protected VoxelShape getOcclusionShape(BlockState state) {
                 return Shapes.empty();
+            }
+
+            @Override
+            protected boolean useShapeForLightOcclusion(BlockState state) {
+                return false;
             }
 
             @Override
