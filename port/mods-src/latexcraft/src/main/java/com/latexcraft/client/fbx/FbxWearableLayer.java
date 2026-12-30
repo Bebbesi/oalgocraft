@@ -1,11 +1,13 @@
 package com.latexcraft.client.fbx;
 
+import com.latexcraft.LatexCraft;
 import com.latexcraft.ModConfig;
 import com.latexcraft.client.fbx.polish.FbxPolishHooks;
 import com.latexcraft.leash.LeashClientCache;
 import com.mojang.blaze3d.ProjectionType;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.player.PlayerModel;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -35,6 +37,7 @@ import org.joml.Vector3f;
  */
 public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final FbxWearableSlot[] ORDERED_SLOTS = FbxWearableSlot.renderOrderedInternal();
+    private static final AtomicBoolean LOGGED_FIRST_SUBMIT = new AtomicBoolean(false);
 
     /**
      * Exact calibrated front chrome D-ring bottom-wire offset relative to {@code Role.NECK} in
@@ -354,8 +357,9 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
                     }
                 }
 
+                boolean submitted;
                 if (slot == FbxWearableSlot.CATSUIT) {
-                    submitCatsuit(
+                    submitted = submitCatsuit(
                             poseStack, collector, asset, retargeted, equipped,
                             hook, specBoost, shadowPass, packedLight, overlay
                     );
@@ -370,6 +374,18 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
                     FbxSkinsBridge.submitWearable(
                             poseStack, collector, asset, retargeted, null,
                             tint, gloss, specBoost, packedLight, overlay, emissiveActive
+                    );
+                    submitted = true;
+                }
+
+                if (submitted && LOGGED_FIRST_SUBMIT.compareAndSet(false, true)) {
+                    LatexCraft.LOGGER.info(
+                            "[LatexCraft] FbxWearableLayer.submit first FBX wearable rendered on fbxskins avatar (slot={}, parts={}, verts={}, irisShaders={}, guiPaperdoll={})",
+                            slot.pieceName(),
+                            asset.partCount(),
+                            asset.vertexCount(),
+                            FbxSkinsBridge.isIrisShaderPackInUse(),
+                            guiPaperdoll
                     );
                 }
 
@@ -387,7 +403,7 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
         }
     }
 
-    private static void submitCatsuit(
+    private static boolean submitCatsuit(
             PoseStack poseStack,
             SubmitNodeCollector collector,
             FbxWearableAsset asset,
@@ -428,6 +444,7 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
                         legsTint, legsGloss, specBoost, packedLight, overlay
                 );
             }
+            return true;
         } else if (chest) {
             float gloss = equipped.catsuitChestGloss();
             int tint = equipped.catsuitChestTint();
@@ -438,6 +455,7 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
                     poseStack, collector, asset, retargeted, asset.catsuitUpperQuads(),
                     tint, gloss, specBoost, packedLight, overlay
             );
+            return true;
         } else if (legs) {
             float gloss = equipped.catsuitLeggingsGloss();
             int tint = equipped.catsuitLeggingsTint();
@@ -448,7 +466,9 @@ public final class FbxWearableLayer extends RenderLayer<AvatarRenderState, Playe
                     poseStack, collector, asset, retargeted, asset.catsuitLowerQuads(),
                     tint, gloss, specBoost, packedLight, overlay
             );
+            return true;
         }
+        return false;
     }
 
     private @Nullable Vector3f computeCollarDRingFromAsset(
