@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "OAO",
+    "RCR",
+    "BGB"
+  ],
+  "key": {
+    "O": "latexcraft:obsidian_latex_crystal",
+    "A": "latexcraft:processed_latex_orb",
+    "R": "latexcraft:rubber_steel_ingot",
+    "C": "latexcraft:rubber_steel_chestplate",
+    "B": "latexcraft:polished_vulcanized_basalt",
+    "G": "latexcraft:amethyst_latex_geode_core"
+  },
+  "result": {
+    "id": "latexcraft:sovereign_abyssal_chestplate",
+    "count": 1
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "en_us": {
+    "item.latexcraft.sovereign_abyssal_boots": "Sovereign Abyssal Boots",
+    "item.latexcraft.sovereign_abyssal_chestplate": "Sovereign Abyssal Chestplate",
+    "item.latexcraft.sovereign_abyssal_helmet": "Sovereign Abyssal Helmet",
+    "item.latexcraft.sovereign_abyssal_leggings": "Sovereign Abyssal Leggings",
+    "tooltip.latexcraft.sovereign_abyssal.fireproof": "Fireproof Relic Armor — Repairable with Rubber-Steel Ingots.",
+    "tooltip.latexcraft.sovereign_abyssal.lore": "Forged from obsidian-alloy plates and Abyssal Sovereign crystals.",
+    "tooltip.latexcraft.sovereign_abyssal.set_bonus": "Full Set (4/4): Resistance I, Speed I & Black Goo / Rubber Bound immunity."
+  },
+  "it_it": {
+    "item.latexcraft.sovereign_abyssal_boots": "Stivali del Sovrano Abissale",
+    "item.latexcraft.sovereign_abyssal_chestplate": "Corazza del Sovrano Abissale",
+    "item.latexcraft.sovereign_abyssal_helmet": "Elmo del Sovrano Abissale",
+    "item.latexcraft.sovereign_abyssal_leggings": "Gambali del Sovrano Abissale",
+    "tooltip.latexcraft.sovereign_abyssal.fireproof": "Armatura Reliquia Ignifuga — Riparabile con Lingotti di Acciaio-Gomma.",
+    "tooltip.latexcraft.sovereign_abyssal.lore": "Forgiata con piastre in lega d'ossidiana e cristalli del Sovrano Abissale.",
+    "tooltip.latexcraft.sovereign_abyssal.set_bonus": "Set Completo (4/4): Resistenza I, Velocità I e immunità a Melma Nera / Vincolo di Gomma."
+  }
+}
