@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/crimson_resin_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/crimson_resin_planks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/crimson_resin_slab_top"
+    }
+  }
+}

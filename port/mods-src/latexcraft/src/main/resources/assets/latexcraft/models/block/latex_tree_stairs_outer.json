@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/outer_stairs",
+  "textures": {
+    "bottom": "latexcraft:block/latex_tree_planks",
+    "side": "latexcraft:block/latex_tree_planks",
+    "top": "latexcraft:block/latex_tree_planks"
+  }
+}

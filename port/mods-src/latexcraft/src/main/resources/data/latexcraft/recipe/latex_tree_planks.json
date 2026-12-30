@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "group": "planks",
+  "ingredients": [
+    "latexcraft:latex_tree_log"
+  ],
+  "result": {
+    "id": "latexcraft:latex_tree_planks",
+    "count": 4
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "parent": "minecraft:block/slab",
+  "textures": {
+    "bottom": "latexcraft:block/chrome_latex_planks",
+    "side": "latexcraft:block/chrome_latex_planks",
+    "top": "latexcraft:block/chrome_latex_planks"
+  }
+}

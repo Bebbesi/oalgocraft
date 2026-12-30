@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/chrome_latex_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/chrome_latex_planks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/chrome_latex_slab_top"
+    }
+  }
+}
