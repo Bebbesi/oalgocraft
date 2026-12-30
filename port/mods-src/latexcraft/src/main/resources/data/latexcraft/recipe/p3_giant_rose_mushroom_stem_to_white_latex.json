@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:giant_rose_mushroom_stem",
+    "latexcraft:giant_rose_mushroom_stem",
+    "latexcraft:vulcanized_rubber"
+  ],
+  "result": {
+    "id": "latexcraft:white_latex_block",
+    "count": 2
+  }
+}

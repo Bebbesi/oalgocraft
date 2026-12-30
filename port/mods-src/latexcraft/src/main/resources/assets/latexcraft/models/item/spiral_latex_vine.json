@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "latexcraft:block/spiral_latex_vine"
+  }
+}

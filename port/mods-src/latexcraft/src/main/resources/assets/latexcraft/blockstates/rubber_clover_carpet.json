@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/rubber_clover_carpet"
+      },
+      {
+        "model": "latexcraft:block/rubber_clover_carpet",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/rubber_clover_carpet",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/rubber_clover_carpet",
+        "y": 270
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "latexcraft:chrome_latex_leaves",
+    "latexcraft:chrome_latex_log",
+    "latexcraft:raw_latex_bottle"
+  ],
+  "result": {
+    "id": "latexcraft:chrome_latex_sapling",
+    "count": 1
+  }
+}

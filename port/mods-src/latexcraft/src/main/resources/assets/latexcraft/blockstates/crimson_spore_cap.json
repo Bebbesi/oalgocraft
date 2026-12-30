@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/crimson_spore_cap"
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/crimson_spore_cap",
+        "y": 270
+      }
+    ]
+  }
+}

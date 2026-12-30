@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/bioluminescent_shelf_fungus"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/bioluminescent_shelf_fungus",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/bioluminescent_shelf_fungus",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/bioluminescent_shelf_fungus",
+      "y": 270
+    }
+  }
+}
