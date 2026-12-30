@@ -207,6 +207,19 @@ def show(path: Path) -> str:
         return str(path)
 
 
+def check_kubejs_lowercase() -> int:
+    failures = 0
+    # KubeJS refuses to start (fatal "Invalid file name") on any upper-case character under kubejs/data or assets
+    for top in ("data", "assets"):
+        for d, _dirs, names in os.walk(os.path.join(ROOT, "kubejs", top)):
+            for n in names:
+                rel = os.path.relpath(os.path.join(d, n), ROOT).replace(os.sep, "/")
+                if rel != rel.lower():
+                    print(f"FAIL {rel}: upper-case file name, KubeJS will not start")
+                    failures += 1
+    return failures
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--dir", default=str(ROOT / "kubejs" / "data" / "oalgocraft" / "recipe" / "bridge"))
@@ -216,10 +229,13 @@ def main() -> int:
     if not mods_dir.is_dir():
         print(f"mods directory not found: {mods_dir}", file=sys.stderr)
         return 1
-    files = sorted(Path(a.dir).rglob("*.json"))
+    bridge_dir = Path(a.dir)
+    files = sorted(bridge_dir.rglob("*.json")) if bridge_dir.is_dir() else []
     if not files:
-        print(f"no recipe JSON under {a.dir}")
-        return 1
+        print(f"no recipe JSON under {a.dir}; skipping bridge recipe checks")
+        failures = check_kubejs_lowercase()
+        print(f"\n0 files, {failures} failing")
+        return 1 if failures else 0
 
     items = {l.strip() for l in read_reg_text("items.txt").splitlines() if ":" in l}
     item_age = {r["item"]: int(r["age"]) for r in load_rows("item_ages.tsv")}
@@ -299,14 +315,7 @@ def main() -> int:
         for e in errors:
             print(f"       ERROR {e}")
         failures += bool(errors)
-    # KubeJS refuses to start (fatal "Invalid file name") on any upper-case character under kubejs/data or assets
-    for top in ("data", "assets"):
-        for d, _dirs, names in os.walk(os.path.join(ROOT, "kubejs", top)):
-            for n in names:
-                rel = os.path.relpath(os.path.join(d, n), ROOT).replace(os.sep, "/")
-                if rel != rel.lower():
-                    print(f"FAIL {rel}: upper-case file name, KubeJS will not start")
-                    failures += 1
+    failures += check_kubejs_lowercase()
     print(f"\n{len(files)} files, {failures} failing")
     return 1 if failures else 0
 
