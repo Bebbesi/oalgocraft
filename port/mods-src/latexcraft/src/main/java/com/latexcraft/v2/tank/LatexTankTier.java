@@ -54,6 +54,8 @@ public enum LatexTankTier {
     public static final int MULTIBLOCK_CAPACITY_MEDIUM_MB = 64_000;
     public static final int MULTIBLOCK_CAPACITY_LARGE_MB = 128_000;
     public static final int MULTIBLOCK_CAPACITY_GIANT_MB = 512_000;
+    /** Volume transferred by a single {@code raw_latex_bottle} right-click fill or drain (mB). */
+    public static final int BOTTLE_VOLUME_MB = 250;
 
     /** Liquid interior radius as a fraction of full multi-block footprint width ({@code W * 0.42}). */
     public static final float MULTIBLOCK_INNER_RADIUS_RATIO = 0.42f;
@@ -505,13 +507,40 @@ public enum LatexTankTier {
                 && computeMultiblockDrain(currentMb, LatexV2Contracts.BUCKET_VOLUME_MB) >= LatexV2Contracts.BUCKET_VOLUME_MB;
     }
 
-    /** Computes redstone comparator signal in {@code [0..15]} for the multi-block capacity. */
+    /** Returns {@code true} if a 250 mB bottle of {@code incomingType} can be poured into the tank. */
+    public boolean canAcceptBottleMultiblock(
+            LatexV2Contracts.TankLiquidType currentType,
+            int currentMb,
+            LatexV2Contracts.TankLiquidType incomingType
+    ) {
+        if (incomingType == null || !incomingType.isFilled()) {
+            return false;
+        }
+        boolean compatible = currentType == null || !currentType.isFilled() || currentMb <= 0 || currentType == incomingType;
+        return compatible && computeMultiblockInsert(currentMb, BOTTLE_VOLUME_MB) >= BOTTLE_VOLUME_MB;
+    }
+
+    /**
+     * Returns {@code true} if an empty glass bottle can scoop {@value #BOTTLE_VOLUME_MB} mB of
+     * bottlable liquid latex ({@link LatexV2Contracts.TankLiquidType#BLACK_LATEX}) from the tank.
+     */
+    public boolean canFillEmptyBottleMultiblock(LatexV2Contracts.TankLiquidType currentType, int currentMb) {
+        return currentType == LatexV2Contracts.TankLiquidType.BLACK_LATEX
+                && computeMultiblockDrain(currentMb, BOTTLE_VOLUME_MB) >= BOTTLE_VOLUME_MB;
+    }
+
+    /**
+     * Computes exact monotonic redstone comparator signal in {@code [0..15]} for the multi-block
+     * capacity ({@code 0} when empty, {@code 1} at {@code 1 mB}, {@code 8} at exact half,
+     * {@code 14} at {@code capacity - 1 mB}, {@code 15} only when completely full).
+     */
     public int computeMultiblockComparatorSignal(int storedMb) {
         int clamped = clampMultiblockAmount(storedMb);
         if (clamped <= 0) {
             return 0;
         }
-        return Math.max(1, Math.min(15, (int) Math.floor(multiblockFillRatio(clamped) * 14.0f) + 1));
+        int cap = multiblockCapacityMb();
+        return Math.max(1, Math.min(15, 1 + (int) ((14L * clamped) / cap)));
     }
 
     // -------------------------------------------------------------------------
@@ -602,13 +631,13 @@ public enum LatexTankTier {
                 && computeDrain(currentMb, LatexV2Contracts.BUCKET_VOLUME_MB) >= LatexV2Contracts.BUCKET_VOLUME_MB;
     }
 
-    /** Computes redstone comparator output in {@code [0..15]}. */
+    /** Computes exact monotonic redstone comparator output in {@code [0..15]}. */
     public int computeComparatorSignal(int storedMb) {
         int clamped = clampAmount(storedMb);
         if (clamped <= 0) {
             return 0;
         }
-        return Math.max(1, Math.min(15, (int) Math.floor(fillRatio(clamped) * 14.0f) + 1));
+        return Math.max(1, Math.min(15, 1 + (int) ((14L * clamped) / capacityMb)));
     }
 
     /**

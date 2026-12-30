@@ -486,6 +486,9 @@ public class LatexTankBlockEntity extends BlockEntity {
                 for (int dx = 0; dx < w; dx++) {
                     for (int dz = 0; dz < w; dz++) {
                         cursor.set(worldPosition.getX() + dx, worldPosition.getY() + dy, worldPosition.getZ() + dz);
+                        if ((dx != 0 || dy != 0 || dz != 0) && !level.isLoaded(cursor)) {
+                            continue;
+                        }
                         BlockState curState = (dx == 0 && dy == 0 && dz == 0)
                                 ? controllerOldState
                                 : level.getBlockState(cursor);
@@ -537,12 +540,21 @@ public class LatexTankBlockEntity extends BlockEntity {
         if (nextComparator != lastComparatorSignal) {
             lastComparatorSignal = nextComparator;
             if (assembled) {
-                int w = getTier().widthBlocks();
-                BlockPos.MutableBlockPos baseCursor = new BlockPos.MutableBlockPos();
-                for (int dx = 0; dx < w; dx++) {
-                    for (int dz = 0; dz < w; dz++) {
-                        baseCursor.set(worldPosition.getX() + dx, worldPosition.getY(), worldPosition.getZ() + dz);
-                        level.updateNeighbourForOutputSignal(baseCursor, expected);
+                LatexTankTier tier = getTier();
+                int w = tier.widthBlocks();
+                int h = tier.heightBlocks();
+                BlockPos.MutableBlockPos notifyCursor = new BlockPos.MutableBlockPos();
+                for (int dy = 0; dy < h; dy++) {
+                    for (int dx = 0; dx < w; dx++) {
+                        for (int dz = 0; dz < w; dz++) {
+                            if (tier.isInteriorColumn(dx, dz)) {
+                                continue;
+                            }
+                            notifyCursor.set(worldPosition.getX() + dx, worldPosition.getY() + dy, worldPosition.getZ() + dz);
+                            if (level.isLoaded(notifyCursor)) {
+                                level.updateNeighbourForOutputSignal(notifyCursor, expected);
+                            }
+                        }
                     }
                 }
             } else {

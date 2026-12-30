@@ -77,7 +77,7 @@ public final class ModTanksV2 {
         return BLOCKS.registerBlock(
                 id,
                 props -> new LatexTankBlock(tier, props),
-                props -> tankProperties(props)
+                ModTanksV2::tankProperties
         );
     }
 
@@ -92,11 +92,6 @@ public final class ModTanksV2 {
                 .isSuffocating((state, level, pos) -> false)
                 .isRedstoneConductor((state, level, pos) -> false)
                 .lightLevel(state -> state.getValue(LatexTankBlock.LIQUID) == LatexTankBlock.TankLiquidProperty.GOO ? 5 : 0);
-    }
-
-    /** Triggers static field registration into {@link com.latexcraft.ModRegistries}. */
-    public static void init() {
-        // Static fields register into DeferredRegisters on class load.
     }
 
     /** Registers all v2 tank DeferredRegisters and fluid capabilities on the mod event bus. */

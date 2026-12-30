@@ -15,6 +15,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.BitSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -23,14 +24,33 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Dedicated JUnit 5 verification suite for the Wave 1/2 true multi-block cylindrical liquid tanks
- * ({@code 1x1x2} Small, {@code 2x2x2} Medium, {@code 2x2x3} Large, {@code 3x3x4} Giant).
+ * Dedicated JUnit 5 AAA lock-in suite for the v1.0.56 true multi-block cylindrical liquid tanks
+ * ({@code 1x1x2} Small, {@code 2x2x2} Medium, {@code 2x2x3} Large, {@code 3x3x4} Giant) and all
+ * 9 animated fluid/portal spritesheets.
  *
- * <p>Validates multi-block dimensions, capacities, placement origin offsets, interior &amp; ladder
- * column classification, BER frustum bounding boxes, fall-in liquid bounds, zero dead legacy models
- * or textures, LabPBR 1.3 {@code _s}/{@code _n} maps, and sound/bubble/occlusion wiring.
+ * <p>Permanently locks in multi-block dimensions, capacities ({@code 16k/64k/128k/512k mB}),
+ * placement origin offsets, interior &amp; ladder classification, BER frustum bounds, fall-in
+ * bounds, smooth monotonic comparator scaling ({@code 0..15}), bucket &amp; bottle ({@code 250 mB})
+ * I/O, {@code PushReaction.IMMOVEABLE}, null-safe {@code Capabilities.Fluid.BLOCK} delegation,
+ * {@code <= 36} tank display elements, zero dead legacy files, LabPBR 1.3 {@code _s}/{@code _n}
+ * maps, and exact frame-locked {@code .mcmeta} parity + toroidal seam bounds across all 27
+ * animated fluid/portal texture metadata files.
  */
 class CylindricalTankMultiblockTest {
+
+    private record AnimatedFluidSpec(String stem, int frameWidth, int frameCount, int expectedFrametime, boolean emissive) {}
+
+    private static final List<AnimatedFluidSpec> ANIMATED_FLUID_SPECS = List.of(
+            new AnimatedFluidSpec("black_liquid_latex_still", 32, 20, 3, false),
+            new AnimatedFluidSpec("black_liquid_latex_flow", 32, 20, 2, false),
+            new AnimatedFluidSpec("white_liquid_latex_still", 32, 20, 3, false),
+            new AnimatedFluidSpec("white_liquid_latex_flow", 32, 20, 2, false),
+            new AnimatedFluidSpec("liquid_goo_still", 32, 20, 3, false),
+            new AnimatedFluidSpec("liquid_goo_flow", 32, 20, 2, false),
+            new AnimatedFluidSpec("liquid_latex_still", 16, 16, 3, false),
+            new AnimatedFluidSpec("liquid_latex_flow", 32, 16, 2, false),
+            new AnimatedFluidSpec("latex_portal", 32, 24, 2, true)
+    );
 
     private static final Set<Double> VALID_MC_ROTATIONS = Set.of(-45.0, -22.5, 0.0, 22.5, 45.0);
 
@@ -495,5 +515,216 @@ class CylindricalTankMultiblockTest {
                 "BER must pre-cache stanchion and sight-gauge trig tables");
         assertTrue(berSrc.contains("scratchLightPos"),
                 "BER must reuse MutableBlockPos for light sampling instead of allocating BlockPos per frame");
+    }
+
+    @Test
+    void comparatorRedstoneOutputScalesSmoothlyAndMonotonicallyAcrossAllFourTiers() throws IOException {
+        for (LatexTankTier tier : LatexTankTier.values()) {
+            int cap = tier.multiblockCapacityMb();
+            assertEquals(0, tier.computeMultiblockComparatorSignal(Integer.MIN_VALUE));
+            assertEquals(0, tier.computeMultiblockComparatorSignal(-1));
+            assertEquals(0, tier.computeMultiblockComparatorSignal(0));
+            assertEquals(1, tier.computeMultiblockComparatorSignal(1),
+                    tier + " 1 mB must emit comparator signal 1");
+            assertEquals(8, tier.computeMultiblockComparatorSignal(cap / 2),
+                    tier + " exact 50% fill must emit comparator signal 8");
+            assertEquals(14, tier.computeMultiblockComparatorSignal(cap - 1),
+                    tier + " (cap - 1) mB must emit 14 and never prematurely hit 15");
+            assertEquals(15, tier.computeMultiblockComparatorSignal(cap),
+                    tier + " 100% fill must emit comparator signal 15");
+            assertEquals(15, tier.computeMultiblockComparatorSignal(Integer.MAX_VALUE));
+
+            // Walk every bottle-sized step (250 mB) and verify monotonic non-decreasing 0..15 coverage
+            BitSet observedSignals = new BitSet(16);
+            int prev = 0;
+            observedSignals.set(0);
+            for (int mb = 0; mb <= cap; mb += LatexTankTier.BOTTLE_VOLUME_MB) {
+                int sig = tier.computeMultiblockComparatorSignal(mb);
+                assertTrue(sig >= 0 && sig <= 15, tier + " signal out of [0..15]: " + sig);
+                assertTrue(sig >= prev, tier + " comparator regressed from " + prev + " to " + sig + " at " + mb + " mB");
+                observedSignals.set(sig);
+                prev = sig;
+            }
+            for (int level = 0; level <= 15; level++) {
+                assertTrue(observedSignals.get(level),
+                        tier + " comparator signal " + level + " must be reachable");
+            }
+        }
+
+        // Verify BE notifies comparators on every vertical catwalk layer (dy = 0..h-1), not only dy=0
+        Path bePath = projectRoot.resolve("src/main/java/com/latexcraft/v2/tank/LatexTankBlockEntity.java");
+        String beSrc = Files.readString(bePath, StandardCharsets.UTF_8);
+        assertTrue(beSrc.contains("for (int dy = 0; dy < h; dy++)")
+                        && beSrc.contains("updateNeighbourForOutputSignal(notifyCursor, expected)"),
+                "LatexTankBlockEntity must update comparator neighbors across all vertical multiblock layers");
+    }
+
+    @Test
+    void bottleAndBucketIoMathAndInteractionWiringAreLockedIn() throws IOException {
+        assertEquals(250, LatexTankTier.BOTTLE_VOLUME_MB);
+        for (LatexTankTier tier : LatexTankTier.values()) {
+            int cap = tier.multiblockCapacityMb();
+
+            // Bottle pour (250 mB)
+            assertTrue(tier.canAcceptBottleMultiblock(TankLiquidType.EMPTY, 0, TankLiquidType.BLACK_LATEX));
+            assertTrue(tier.canAcceptBottleMultiblock(TankLiquidType.BLACK_LATEX, cap - 250, TankLiquidType.BLACK_LATEX));
+            assertFalse(tier.canAcceptBottleMultiblock(TankLiquidType.BLACK_LATEX, cap - 249, TankLiquidType.BLACK_LATEX));
+            assertFalse(tier.canAcceptBottleMultiblock(TankLiquidType.BLACK_LATEX, cap, TankLiquidType.BLACK_LATEX));
+            assertFalse(tier.canAcceptBottleMultiblock(TankLiquidType.WHITE_LATEX, 250, TankLiquidType.BLACK_LATEX));
+            assertFalse(tier.canAcceptBottleMultiblock(TankLiquidType.GOO, 250, TankLiquidType.BLACK_LATEX));
+            assertFalse(tier.canAcceptBottleMultiblock(TankLiquidType.EMPTY, 0, TankLiquidType.EMPTY));
+
+            // Bottle scoop (250 mB of BLACK_LATEX -> raw_latex_bottle)
+            assertFalse(tier.canFillEmptyBottleMultiblock(TankLiquidType.EMPTY, 0));
+            assertFalse(tier.canFillEmptyBottleMultiblock(TankLiquidType.BLACK_LATEX, 249));
+            assertTrue(tier.canFillEmptyBottleMultiblock(TankLiquidType.BLACK_LATEX, 250));
+            assertTrue(tier.canFillEmptyBottleMultiblock(TankLiquidType.BLACK_LATEX, cap));
+            assertFalse(tier.canFillEmptyBottleMultiblock(TankLiquidType.WHITE_LATEX, 1000));
+            assertFalse(tier.canFillEmptyBottleMultiblock(TankLiquidType.GOO, 1000));
+        }
+
+        // Verify LatexTankBlock wires both bucket & bottle fill/drain + splash SFX + particles + FluidUtil
+        Path blockPath = projectRoot.resolve("src/main/java/com/latexcraft/v2/tank/LatexTankBlock.java");
+        String blockSrc = Files.readString(blockPath, StandardCharsets.UTF_8);
+        assertTrue(blockSrc.contains("RAW_LATEX_BOTTLE"), "LatexTankBlock must support raw_latex_bottle I/O");
+        assertTrue(blockSrc.contains("Items.GLASS_BOTTLE"), "LatexTankBlock must support Items.GLASS_BOTTLE scoop");
+        assertTrue(blockSrc.contains("ItemUtils.createFilledResult"), "LatexTankBlock must use slot-preserving ItemUtils.createFilledResult");
+        assertTrue(blockSrc.contains("SoundEvents.BOTTLE_FILL") && blockSrc.contains("SoundEvents.BOTTLE_EMPTY"),
+                "LatexTankBlock must play bottle fill/empty audio layered with tank splash SFX");
+        assertTrue(blockSrc.contains("FluidUtil.interactWithFluidHandler"),
+                "LatexTankBlock must support NeoForge Transfer API fluid containers");
+        assertTrue(blockSrc.contains("spawnSplashParticles"), "LatexTankBlock must emit splash particles on I/O");
+    }
+
+    @Test
+    void allNineAnimatedFluidAndPortalSpritesheetsHaveFrameLockedMcmetaLabPbrAndToroidalSeams() throws IOException {
+        Path blockTextures = assetsRoot.resolve("textures/block");
+        int totalMcmetaVerified = 0;
+
+        for (AnimatedFluidSpec spec : ANIMATED_FLUID_SPECS) {
+            int expectedH = spec.frameWidth() * spec.frameCount();
+
+            Path colPath = blockTextures.resolve(spec.stem() + ".png");
+            Path spcPath = blockTextures.resolve(spec.stem() + "_s.png");
+            Path nrmPath = blockTextures.resolve(spec.stem() + "_n.png");
+            Path colMetaPath = blockTextures.resolve(spec.stem() + ".png.mcmeta");
+            Path spcMetaPath = blockTextures.resolve(spec.stem() + "_s.png.mcmeta");
+            Path nrmMetaPath = blockTextures.resolve(spec.stem() + "_n.png.mcmeta");
+
+            assertTrue(Files.isRegularFile(colPath), "Missing diffuse spritesheet: " + colPath);
+            assertTrue(Files.isRegularFile(spcPath), "Missing LabPBR _s spritesheet: " + spcPath);
+            assertTrue(Files.isRegularFile(nrmPath), "Missing LabPBR _n spritesheet: " + nrmPath);
+            assertTrue(Files.isRegularFile(colMetaPath), "Missing diffuse .mcmeta: " + colMetaPath);
+            assertTrue(Files.isRegularFile(spcMetaPath), "Missing LabPBR _s .mcmeta: " + spcMetaPath);
+            assertTrue(Files.isRegularFile(nrmMetaPath), "Missing LabPBR _n .mcmeta: " + nrmMetaPath);
+
+            // Exact byte-for-byte frame-locked .mcmeta parity across diffuse, _s, and _n
+            String colMetaRaw = Files.readString(colMetaPath, StandardCharsets.UTF_8);
+            String spcMetaRaw = Files.readString(spcMetaPath, StandardCharsets.UTF_8);
+            String nrmMetaRaw = Files.readString(nrmMetaPath, StandardCharsets.UTF_8);
+            assertEquals(colMetaRaw, spcMetaRaw, spec.stem() + "_s .mcmeta must match diffuse frame-for-frame");
+            assertEquals(colMetaRaw, nrmMetaRaw, spec.stem() + "_n .mcmeta must match diffuse frame-for-frame");
+
+            JsonObject metaJson = JsonParser.parseString(colMetaRaw).getAsJsonObject();
+            assertTrue(metaJson.has("animation"), spec.stem() + " .mcmeta missing animation block");
+            JsonObject anim = metaJson.getAsJsonObject("animation");
+            assertEquals(spec.expectedFrametime(), anim.get("frametime").getAsInt(),
+                    spec.stem() + " unexpected frametime");
+            assertTrue(anim.get("interpolate").getAsBoolean(), spec.stem() + " must enable smooth interpolation");
+            totalMcmetaVerified += 3;
+
+            // Exact image dimensions across diffuse, _s, and _n
+            BufferedImage col = ImageIO.read(colPath.toFile());
+            BufferedImage spc = ImageIO.read(spcPath.toFile());
+            BufferedImage nrm = ImageIO.read(nrmPath.toFile());
+            assertNotNull(col);
+            assertNotNull(spc);
+            assertNotNull(nrm);
+            assertEquals(spec.frameWidth(), col.getWidth(), spec.stem() + " width mismatch");
+            assertEquals(expectedH, col.getHeight(), spec.stem() + " height mismatch");
+            assertEquals(col.getWidth(), spc.getWidth(), spec.stem() + "_s width mismatch");
+            assertEquals(col.getHeight(), spc.getHeight(), spec.stem() + "_s height mismatch");
+            assertEquals(col.getWidth(), nrm.getWidth(), spec.stem() + "_n width mismatch");
+            assertEquals(col.getHeight(), nrm.getHeight(), spec.stem() + "_n height mismatch");
+
+            // Toroidal spatial seams (< 8.0 on every frame) & wrap-around temporal seam (< 8.0)
+            int fw = spec.frameWidth();
+            double maxSpatialSeam = 0.0;
+            for (int f = 0; f < spec.frameCount(); f++) {
+                int yOff = f * fw;
+                double hDiff = 0.0;
+                double vDiff = 0.0;
+                for (int i = 0; i < fw; i++) {
+                    hDiff += rgbMeanAbsDiff(col.getRGB(0, yOff + i), col.getRGB(fw - 1, yOff + i));
+                    vDiff += rgbMeanAbsDiff(col.getRGB(i, yOff), col.getRGB(i, yOff + fw - 1));
+                }
+                maxSpatialSeam = Math.max(maxSpatialSeam, Math.max(hDiff / fw, vDiff / fw));
+            }
+            assertTrue(maxSpatialSeam < 8.0,
+                    spec.stem() + " spatial toroidal seam >= 8.0 (" + maxSpatialSeam + ")");
+
+            double temporalDiff = 0.0;
+            int lastFrameY = (spec.frameCount() - 1) * fw;
+            for (int y = 0; y < fw; y++) {
+                for (int x = 0; x < fw; x++) {
+                    temporalDiff += rgbMeanAbsDiff(col.getRGB(x, y), col.getRGB(x, lastFrameY + y));
+                }
+            }
+            double temporalSeam = temporalDiff / (fw * fw);
+            assertTrue(temporalSeam < 8.0,
+                    spec.stem() + " temporal loop seam >= 8.0 (" + temporalSeam + ")");
+
+            // LabPBR 1.3 _s & _n channel invariants across all frames
+            boolean sawEmissive = false;
+            boolean sawNonFlatNormal = false;
+            for (int y = 0; y < expectedH; y++) {
+                for (int x = 0; x < fw; x++) {
+                    int sArgb = spc.getRGB(x, y);
+                    int sAlpha = (sArgb >>> 24) & 0xFF;
+                    int sRed = (sArgb >>> 16) & 0xFF;
+                    int sGreen = (sArgb >>> 8) & 0xFF;
+                    assertTrue(sAlpha > 0, spec.stem() + "_s must never use alpha=0");
+                    assertTrue(sRed >= 200, spec.stem() + "_s smoothness too matte for glossy fluid/portal: " + sRed);
+                    assertTrue(sGreen <= 64, spec.stem() + "_s F0 should stay dielectric: " + sGreen);
+                    if (sAlpha <= 254) {
+                        sawEmissive = true;
+                    }
+
+                    int nArgb = nrm.getRGB(x, y);
+                    int nRed = (nArgb >>> 16) & 0xFF;
+                    int nGreen = (nArgb >>> 8) & 0xFF;
+                    int nBlue = nArgb & 0xFF;
+                    int nAlpha = (nArgb >>> 24) & 0xFF;
+                    assertTrue(nBlue >= 64, spec.stem() + "_n B(AO) too dark: " + nBlue);
+                    assertTrue(nAlpha >= 16, spec.stem() + "_n A(POM) too low: " + nAlpha);
+                    if (Math.abs(nRed - 128) >= 8 || Math.abs(nGreen - 128) >= 8) {
+                        sawNonFlatNormal = true;
+                    }
+                }
+            }
+            assertTrue(sawNonFlatNormal, spec.stem() + "_n must carry fluid/portal wave normal detail");
+            assertEquals(spec.emissive(), sawEmissive,
+                    spec.stem() + "_s emissive alpha invariant mismatch");
+        }
+        assertEquals(27, totalMcmetaVerified, "Expected all 27 frame-locked fluid/portal .mcmeta files");
+
+        // Also lock in toroidal seam < 8.0 on rebuilt tank_caution_trim_v2.png
+        BufferedImage caution = ImageIO.read(blockTextures.resolve("tank_caution_trim_v2.png").toFile());
+        assertNotNull(caution);
+        double cautionH = 0.0;
+        double cautionV = 0.0;
+        for (int i = 0; i < 64; i++) {
+            cautionH += rgbMeanAbsDiff(caution.getRGB(0, i), caution.getRGB(63, i));
+            cautionV += rgbMeanAbsDiff(caution.getRGB(i, 0), caution.getRGB(i, 63));
+        }
+        assertTrue(Math.max(cautionH / 64.0, cautionV / 64.0) < 8.0,
+                "tank_caution_trim_v2.png must remain seamlessly toroidal (< 8.0)");
+    }
+
+    private static double rgbMeanAbsDiff(int argbA, int argbB) {
+        int dr = Math.abs(((argbA >>> 16) & 0xFF) - ((argbB >>> 16) & 0xFF));
+        int dg = Math.abs(((argbA >>> 8) & 0xFF) - ((argbB >>> 8) & 0xFF));
+        int db = Math.abs((argbA & 0xFF) - (argbB & 0xFF));
+        return (dr + dg + db) / 3.0;
     }
 }
