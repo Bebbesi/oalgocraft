@@ -67,6 +67,9 @@ public final class AdAstraHud {
         lastLanderDistance = Integer.MIN_VALUE;
         lastJumpKeyMsg = null;
         lastLanderHint = null;
+        if (ModList.get() != null && ModList.get().isLoaded("ad_astra")) {
+            FlagRenderer.releaseCachedTextures();
+        }
     }
 
     private static void render(GuiGraphicsExtractor graphics) {

@@ -1,6 +1,7 @@
 package com.oalgocraft.client.adastra;
 
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -28,7 +29,7 @@ public final class AdAstraModels {
     private static final int MAX_CACHED_MODELS = 256;
     private static final Map<String, StandaloneModelKey<BlockStateModel>> KEYS = new HashMap<>();
     private static final IdentityHashMap<BlockStateModel, List<BlockStateModelPart>> PARTS_CACHE = new IdentityHashMap<>();
-    private static @Nullable BlockStateModelSet cachedModelSet;
+    private static @Nullable WeakReference<BlockStateModelSet> cachedModelSetRef;
 
     static {
         for (String name : List.of("earth_globe_cube", "moon_globe_cube", "mars_globe_cube", "mercury_globe_cube",
@@ -60,9 +61,10 @@ public final class AdAstraModels {
 
     private static List<BlockStateModelPart> parts(BlockStateModelSet modelSet, @Nullable BlockStateModel model) {
         if (model == null) return List.of();
-        if (cachedModelSet != modelSet) {
+        BlockStateModelSet cachedSet = cachedModelSetRef != null ? cachedModelSetRef.get() : null;
+        if (cachedSet != modelSet) {
             PARTS_CACHE.clear();
-            cachedModelSet = modelSet;
+            cachedModelSetRef = new WeakReference<>(modelSet);
         }
         List<BlockStateModelPart> cached = PARTS_CACHE.get(model);
         if (cached != null) return cached;
