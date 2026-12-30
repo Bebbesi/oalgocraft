@@ -61,12 +61,13 @@ public class BioluminescentHangingLanternBlock extends Block implements SimpleWa
         FluidState fluid = context.getLevel().getFluidState(context.getClickedPos());
         boolean hang = context.getClickedFace() == Direction.DOWN;
         if (!hang && context.getClickedFace() != Direction.UP) {
+            Level level = context.getLevel();
             BlockPos above = context.getClickedPos().above();
             BlockPos below = context.getClickedPos().below();
-            boolean ceilingSolid = context.getLevel().getBlockState(above)
-                    .isFaceSturdy(context.getLevel(), above, Direction.DOWN);
-            boolean floorSolid = context.getLevel().getBlockState(below)
-                    .isFaceSturdy(context.getLevel(), below, Direction.UP);
+            boolean ceilingSolid = !level.isOutsideBuildHeight(above)
+                    && level.getBlockState(above).isFaceSturdy(level, above, Direction.DOWN);
+            boolean floorSolid = !level.isOutsideBuildHeight(below)
+                    && level.getBlockState(below).isFaceSturdy(level, below, Direction.UP);
             hang = ceilingSolid && !floorSolid;
         }
         return this.defaultBlockState()

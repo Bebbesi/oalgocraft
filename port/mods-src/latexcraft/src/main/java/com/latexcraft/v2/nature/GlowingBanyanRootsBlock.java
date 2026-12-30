@@ -76,6 +76,9 @@ public final class GlowingBanyanRootsBlock extends Block implements SimpleWaterl
     @Override
     protected boolean canSurvive(BlockState state, LevelReader level, BlockPos pos) {
         BlockPos abovePos = pos.above();
+        if (level.isOutsideBuildHeight(abovePos)) {
+            return false;
+        }
         BlockState above = level.getBlockState(abovePos);
         return above.is(this)
                 || above.is(BlockTags.LEAVES)

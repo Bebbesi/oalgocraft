@@ -198,13 +198,17 @@ public final class VelvetMantaGliderEntity extends PathfinderMob {
         Level lvl = this.level();
         int minY = lvl.getMinY();
         int maxY = lvl.getMaxY() - 1;
-        if (!lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
+        if (minY + 1 > maxY
+                || !lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
             return Double.isFinite(this.cachedGroundY) ? this.cachedGroundY : Math.max(minY + 10.0, this.getY() - 10.0);
         }
         int startY = Math.clamp(Mth.floor(this.getY()), minY + 1, maxY);
         int stopY = Math.max(minY, startY - 28);
         for (int y = startY; y >= stopY; y--) {
             this.groundProbePos.set(bx, y, bz);
+            if (lvl.isOutsideBuildHeight(this.groundProbePos) || !lvl.isLoaded(this.groundProbePos)) {
+                break;
+            }
             if (!lvl.getBlockState(this.groundProbePos).isAir()) {
                 this.cachedGroundY = y + 1.0;
                 return this.cachedGroundY;
@@ -212,6 +216,20 @@ public final class VelvetMantaGliderEntity extends PathfinderMob {
         }
         this.cachedGroundY = Math.max(minY + 6.0, this.getY() - 12.0);
         return this.cachedGroundY;
+    }
+
+    private static double clampToBorderX(Level level, double x) {
+        WorldBorder border = level.getWorldBorder();
+        double minX = border.getMinX() + 4.0;
+        double maxX = border.getMaxX() - 4.0;
+        return minX <= maxX ? Math.clamp(x, minX, maxX) : border.getCenterX();
+    }
+
+    private static double clampToBorderZ(Level level, double z) {
+        WorldBorder border = level.getWorldBorder();
+        double minZ = border.getMinZ() + 4.0;
+        double maxZ = border.getMaxZ() - 4.0;
+        return minZ <= maxZ ? Math.clamp(z, minZ, maxZ) : border.getCenterZ();
     }
 
     @Override
@@ -280,15 +298,12 @@ public final class VelvetMantaGliderEntity extends PathfinderMob {
                     this.anchorZ = this.manta.getZ() + (this.manta.random.nextDouble() - 0.5) * 14.0;
                 }
 
-                double targetX = this.anchorX + Mth.cos(this.orbitAngle) * this.orbitRadius;
-                double targetZ = this.anchorZ + Mth.sin(this.orbitAngle) * this.orbitRadius;
-                WorldBorder border = this.manta.level().getWorldBorder();
-                targetX = Math.clamp(targetX, border.getMinX() + 4.0, border.getMaxX() - 4.0);
-                targetZ = Math.clamp(targetZ, border.getMinZ() + 4.0, border.getMaxZ() - 4.0);
+                Level lvl = this.manta.level();
+                double targetX = clampToBorderX(lvl, this.anchorX + Mth.cos(this.orbitAngle) * this.orbitRadius);
+                double targetZ = clampToBorderZ(lvl, this.anchorZ + Mth.sin(this.orbitAngle) * this.orbitRadius);
 
                 double groundY = this.manta.probeGroundY(targetX, targetZ);
                 double desiredY = groundY + (panic ? 15.0 : 10.5) + Mth.sin(this.orbitAngle * 2.0F) * 2.5;
-                Level lvl = this.manta.level();
                 double clampedY = clampSkyAltitude(desiredY, groundY, lvl.getMinY(), lvl.getMaxY());
 
                 this.manta.getMoveControl().setWantedPosition(

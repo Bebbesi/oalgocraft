@@ -272,7 +272,7 @@ public final class AbyssalRibbonLeviathanEntity extends Monster {
             }
         } else if ((this.tickCount % 6) == 0) {
             this.level().addParticle(
-                    (this.tickCount & 1) == 0 ? RIBBON_CYAN_DUST : RIBBON_ROSE_DUST,
+                    ((this.tickCount / 6) & 1) == 0 ? RIBBON_CYAN_DUST : RIBBON_ROSE_DUST,
                     this.getX() + (this.random.nextDouble() - 0.5) * 0.85,
                     this.getY() + 0.55,
                     this.getZ() + (this.random.nextDouble() - 0.5) * 0.85,
@@ -285,7 +285,9 @@ public final class AbyssalRibbonLeviathanEntity extends Monster {
         Level lvl = this.level();
         int bx = Mth.floor(x);
         int bz = Mth.floor(z);
-        int py = Math.clamp(Mth.floor(this.getY()), lvl.getMinY() + 1, lvl.getMaxY() - 2);
+        int minY = lvl.getMinY() + 1;
+        int maxY = lvl.getMaxY() - 2;
+        int py = minY <= maxY ? Math.clamp(Mth.floor(this.getY()), minY, maxY) : lvl.getMinY();
         this.probePos.set(bx, py, bz);
         if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
             return Double.isNaN(this.cachedSurfaceY) ? this.getY() : this.cachedSurfaceY;
@@ -511,7 +513,11 @@ public final class AbyssalRibbonLeviathanEntity extends Monster {
                     : (baseY + 0.6 + this.ribbon.random.nextDouble() * 1.0) - this.ribbon.getY();
             Level lvl = this.ribbon.level();
             this.waypointX = clampToBorderX(lvl, this.ribbon.getX() + Math.cos(ang) * radius);
-            this.waypointY = Math.clamp(this.ribbon.getY() + dy, lvl.getMinY() + 5.0, lvl.getMaxY() - 12.0);
+            double minY = lvl.getMinY() + 5.0;
+            double maxY = lvl.getMaxY() - 12.0;
+            this.waypointY = minY <= maxY
+                    ? Math.clamp(this.ribbon.getY() + dy, minY, maxY)
+                    : (lvl.getMinY() + lvl.getMaxY()) * 0.5;
             this.waypointZ = clampToBorderZ(lvl, this.ribbon.getZ() + Math.sin(ang) * radius);
             this.hasWaypoint = true;
         }

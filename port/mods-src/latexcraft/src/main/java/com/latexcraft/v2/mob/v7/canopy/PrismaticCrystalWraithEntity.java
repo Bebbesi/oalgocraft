@@ -254,13 +254,17 @@ public final class PrismaticCrystalWraithEntity extends Monster {
         Level lvl = this.level();
         int minY = lvl.getMinY();
         int maxY = lvl.getMaxY() - 1;
-        if (!lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
+        if (minY + 1 > maxY
+                || !lvl.hasChunk(SectionPos.blockToSectionCoord(bx), SectionPos.blockToSectionCoord(bz))) {
             return Double.isFinite(this.cachedGroundY) ? this.cachedGroundY : Math.max(minY + 4.0, this.getY() - 3.0);
         }
         int startY = Math.clamp(Mth.floor(this.getY()), minY + 1, maxY);
         int stopY = Math.max(minY, startY - 18);
         for (int y = startY; y >= stopY; y--) {
             this.groundProbePos.set(bx, y, bz);
+            if (lvl.isOutsideBuildHeight(this.groundProbePos) || !lvl.isLoaded(this.groundProbePos)) {
+                break;
+            }
             if (!lvl.getBlockState(this.groundProbePos).isAir()) {
                 this.cachedGroundY = y + 1.0;
                 return this.cachedGroundY;
@@ -268,6 +272,20 @@ public final class PrismaticCrystalWraithEntity extends Monster {
         }
         this.cachedGroundY = Math.max(minY + 2.0, this.getY() - 3.5);
         return this.cachedGroundY;
+    }
+
+    private static double clampToBorderX(Level level, double x) {
+        WorldBorder border = level.getWorldBorder();
+        double minX = border.getMinX() + 4.0;
+        double maxX = border.getMaxX() - 4.0;
+        return minX <= maxX ? Math.clamp(x, minX, maxX) : border.getCenterX();
+    }
+
+    private static double clampToBorderZ(Level level, double z) {
+        WorldBorder border = level.getWorldBorder();
+        double minZ = border.getMinZ() + 4.0;
+        double maxZ = border.getMaxZ() - 4.0;
+        return minZ <= maxZ ? Math.clamp(z, minZ, maxZ) : border.getCenterZ();
     }
 
     @Override
@@ -353,11 +371,10 @@ public final class PrismaticCrystalWraithEntity extends Monster {
                 double goalX = target.getX() + nx * preferredDist - nz * (2.6 * this.strafeSign);
                 double goalZ = target.getZ() + nz * preferredDist + nx * (2.6 * this.strafeSign);
 
-                WorldBorder border = this.wraith.level().getWorldBorder();
-                goalX = Math.clamp(goalX, border.getMinX() + 4.0, border.getMaxX() - 4.0);
-                goalZ = Math.clamp(goalZ, border.getMinZ() + 4.0, border.getMaxZ() - 4.0);
-                double groundY = this.wraith.probeGroundY(goalX, goalZ);
                 Level lvl = this.wraith.level();
+                goalX = clampToBorderX(lvl, goalX);
+                goalZ = clampToBorderZ(lvl, goalZ);
+                double groundY = this.wraith.probeGroundY(goalX, goalZ);
                 double goalY = clampHoverAltitude(target.getY() + 2.4, groundY, lvl.getMinY(), lvl.getMaxY());
                 this.wraith.getMoveControl().setWantedPosition(goalX, goalY, goalZ, 1.15);
             }
@@ -398,11 +415,10 @@ public final class PrismaticCrystalWraithEntity extends Monster {
                 this.waitTicks = 30 + this.wraith.random.nextInt(30);
                 double goalX = this.wraith.getX() + (this.wraith.random.nextDouble() - 0.5) * 14.0;
                 double goalZ = this.wraith.getZ() + (this.wraith.random.nextDouble() - 0.5) * 14.0;
-                WorldBorder border = this.wraith.level().getWorldBorder();
-                goalX = Math.clamp(goalX, border.getMinX() + 4.0, border.getMaxX() - 4.0);
-                goalZ = Math.clamp(goalZ, border.getMinZ() + 4.0, border.getMaxZ() - 4.0);
-                double groundY = this.wraith.probeGroundY(goalX, goalZ);
                 Level lvl = this.wraith.level();
+                goalX = clampToBorderX(lvl, goalX);
+                goalZ = clampToBorderZ(lvl, goalZ);
+                double groundY = this.wraith.probeGroundY(goalX, goalZ);
                 double goalY = clampHoverAltitude(groundY + 2.8, groundY, lvl.getMinY(), lvl.getMaxY());
                 this.wraith.getMoveControl().setWantedPosition(goalX, goalY, goalZ, 0.85);
             }

@@ -8,6 +8,7 @@ import com.latexcraft.v2.fluid.ModFluidsV2;
 import java.util.List;
 import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.network.chat.Component;
@@ -387,7 +388,11 @@ public final class BehemothAbyssalTridentItem extends Item {
     }
 
     private static boolean isInLatexFluid(ServerLevel level, LivingEntity entity) {
-        FluidState feetFluid = level.getFluidState(entity.blockPosition());
+        BlockPos pos = entity.blockPosition();
+        if (level.isOutsideBuildHeight(pos) || !level.isLoaded(pos)) {
+            return false;
+        }
+        FluidState feetFluid = level.getFluidState(pos);
         return !feetFluid.isEmpty() && ModFluidsV2.isAnyV2Fluid(feetFluid.getType());
     }
 
