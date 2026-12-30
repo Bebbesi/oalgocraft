@@ -345,7 +345,7 @@ public final class LabFurnitureBlock extends Block implements SimpleWaterloggedB
                 : context.getHorizontalDirection().getOpposite();
         return this.defaultBlockState()
                 .setValue(FACING, facing)
-                .setValue(WATERLOGGED, fluid.getType() == Fluids.WATER)
+                .setValue(WATERLOGGED, fluid.isSourceOfType(Fluids.WATER))
                 .setValue(INTERACTION_MODE, 0);
     }
 

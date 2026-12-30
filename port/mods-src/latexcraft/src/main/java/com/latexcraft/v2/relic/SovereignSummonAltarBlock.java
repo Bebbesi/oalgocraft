@@ -8,6 +8,7 @@ import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -20,6 +21,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.Difficulty;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.Entity;
@@ -52,6 +54,8 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.event.server.ServerStoppedEvent;
 import org.jetbrains.annotations.Nullable;
 
 /**
@@ -240,6 +244,20 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
                 .setValue(WATERLOGGED, false));
     }
 
+    private static final AtomicBoolean EVENTS_REGISTERED = new AtomicBoolean(false);
+
+    /** Idempotently attaches server lifecycle cleanup so static cooldown maps never leak across worlds. */
+    public static void registerEvents(IEventBus gameEventBus) {
+        if (gameEventBus == null || !EVENTS_REGISTERED.compareAndSet(false, true)) {
+            return;
+        }
+        gameEventBus.addListener((ServerStoppedEvent event) -> clearRuntimeState());
+    }
+
+    public static boolean isEventsRegistered() {
+        return EVENTS_REGISTERED.get();
+    }
+
     /** Clears static per-altar cooldown/lock state (used on server stop or unit test teardown). */
     public static void clearRuntimeState() {
         ALTAR_LAST_SUMMON_TICK.clear();
@@ -398,6 +416,17 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
             return InteractionResult.FAIL;
         }
 
+        if (serverLevel.getDifficulty() == Difficulty.PEACEFUL) {
+            player.sendOverlayMessage(
+                    Component.translatableWithFallback(
+                            "message.latexcraft.sovereign_summon_altar.peaceful",
+                            "Sovereign bosses cannot be summoned on Peaceful difficulty."
+                    ).withStyle(ChatFormatting.RED)
+            );
+            serverLevel.playSound(null, pos, ModSoundsV2.PORTAL_HUM.get(), SoundSource.BLOCKS, 0.55F, 0.55F);
+            return InteractionResult.FAIL;
+        }
+
         Optional<EntityType<?>> bossTypeOpt = BuiltInRegistries.ENTITY_TYPE.getOptional(target.bossEntityId());
         if (bossTypeOpt.isEmpty()) {
             player.sendOverlayMessage(
@@ -477,8 +506,9 @@ public class SovereignSummonAltarBlock extends Block implements SimpleWaterlogge
     private static void recordAltarCooldown(String key, long gameTime) {
         if (ALTAR_LAST_SUMMON_TICK.size() >= MAX_TRACKED_ALTARS) {
             for (Map.Entry<String, Long> e : ALTAR_LAST_SUMMON_TICK.entrySet()) {
-                if (gameTime - e.getValue() >= ALTAR_COOLDOWN_TICKS) {
-                    ALTAR_LAST_SUMMON_TICK.remove(e.getKey(), e.getValue());
+                long recorded = e.getValue();
+                if (gameTime < recorded || (gameTime - recorded) >= ALTAR_COOLDOWN_TICKS) {
+                    ALTAR_LAST_SUMMON_TICK.remove(e.getKey(), recorded);
                 }
             }
         }

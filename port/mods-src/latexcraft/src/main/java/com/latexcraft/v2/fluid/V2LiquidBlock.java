@@ -8,6 +8,8 @@ import com.latexcraft.v2.entity.boss.ModBossLeviathanV2;
 import com.latexcraft.v2.entity.cultist.ModMobCultistV2;
 import com.latexcraft.v2.entity.drone.ModMobDroneV2;
 import com.latexcraft.v2.entity.goo.ModMobGooV2;
+import com.latexcraft.v2.mob.v8.mount.AbyssalMantaMountEntity;
+import com.latexcraft.v2.mob.v8.mount.ObsidianVelvetSteedEntity;
 import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
@@ -321,9 +323,11 @@ public class V2LiquidBlock extends LiquidBlock {
         }
     }
 
-    private static boolean isGooImmuneEntity(Entity entity) {
-        if (entity instanceof Player) {
-            return false;
+    static boolean isGooImmuneEntity(Entity entity) {
+        if (entity instanceof Player player) {
+            Entity vehicle = player.getVehicle();
+            return vehicle instanceof AbyssalMantaMountEntity
+                    || vehicle instanceof ObsidianVelvetSteedEntity;
         }
         EntityType<?> type = entity.getType();
         if ((ModMobGooV2.GOO_SLIME_STALKER.isBound() && type == ModMobGooV2.GOO_SLIME_STALKER.get())
@@ -333,9 +337,10 @@ public class V2LiquidBlock extends LiquidBlock {
             return true;
         }
         Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-        return key != null
-                && ModIdsV2.MOD_ID.equals(key.getNamespace())
-                && isGooImmuneEntityPath(key.getPath());
+        if (key != null && ModIdsV2.MOD_ID.equals(key.getNamespace())) {
+            return entity instanceof LivingEntity || isGooImmuneEntityPath(key.getPath());
+        }
+        return false;
     }
 
     private static void pruneMapsIfNeeded(long currentTick) {
