@@ -49,6 +49,11 @@ public class RubberCageBlock extends Block implements SimpleWaterloggedBlock {
     }
 
     @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     public void setPlacedBy(
             Level level,
             BlockPos pos,

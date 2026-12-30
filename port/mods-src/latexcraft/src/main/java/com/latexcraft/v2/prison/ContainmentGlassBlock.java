@@ -20,4 +20,9 @@ public class ContainmentGlassBlock extends TransparentBlock {
     protected VoxelShape getOcclusionShape(BlockState state) {
         return Shapes.empty();
     }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
 }

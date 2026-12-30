@@ -34,6 +34,11 @@ public class LatexPrisonBarsBlock extends IronBarsBlock {
     }
 
     @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     public void setPlacedBy(
             Level level,
             BlockPos pos,

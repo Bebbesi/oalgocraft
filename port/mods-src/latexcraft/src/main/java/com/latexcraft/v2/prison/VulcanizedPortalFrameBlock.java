@@ -58,6 +58,11 @@ public class VulcanizedPortalFrameBlock extends Block {
         return Shapes.empty();
     }
 
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
     /** Registers a custom portal ignition handler from the dimension module. */
     public static void setPortalIgnitionHandler(@Nullable PortalIgnitionHandler handler) {
         ignitionHandler = handler;
