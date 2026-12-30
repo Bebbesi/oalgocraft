@@ -268,6 +268,11 @@ public sealed class ServerProcessService : IDisposable
         var hasLowMaxHeapFreeRatio = false;
         var hasSoftMaxHeap = false;
         var hasNonNMethod = false;
+        var hasZAllocationSpikeTolerance = false;
+        var hasAotFlag = false;
+        var hasNettyPoolTuning = false;
+        var hasNettyAllocatorType = false;
+        var hasNettyAdaptiveType = false;
         int? codeCacheMb = null;
         int? maxHeapMb = null;
 
@@ -302,6 +307,24 @@ public sealed class ServerProcessService : IDisposable
                 hasLowMaxHeapFreeRatio = true;
             else if (token.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase))
                 hasSoftMaxHeap = true;
+            else if (token.StartsWith("-XX:ZAllocationSpikeTolerance=", StringComparison.OrdinalIgnoreCase))
+                hasZAllocationSpikeTolerance = true;
+            else if (token.StartsWith("-XX:AOT", StringComparison.OrdinalIgnoreCase))
+                hasAotFlag = true;
+            else if (token.StartsWith("-Dio.netty.allocator.type=", StringComparison.OrdinalIgnoreCase))
+            {
+                hasNettyAllocatorType = true;
+                if (token["-Dio.netty.allocator.type=".Length..].Equals("adaptive", StringComparison.OrdinalIgnoreCase))
+                    hasNettyAdaptiveType = true;
+            }
+            else if (token.StartsWith("-Dio.netty.allocator.maxOrder=", StringComparison.OrdinalIgnoreCase) ||
+                     token.StartsWith("-Dio.netty.allocator.numHeapArenas=", StringComparison.OrdinalIgnoreCase) ||
+                     token.StartsWith("-Dio.netty.allocator.numDirectArenas=", StringComparison.OrdinalIgnoreCase) ||
+                     token.StartsWith("-Dio.netty.allocator.smallCacheSize=", StringComparison.OrdinalIgnoreCase) ||
+                     token.StartsWith("-Dio.netty.allocator.normalCacheSize=", StringComparison.OrdinalIgnoreCase) ||
+                     token.StartsWith("-Dio.netty.allocator.maxCachedBufferCapacity=", StringComparison.OrdinalIgnoreCase) ||
+                     token.StartsWith("-Dio.netty.allocator.cacheTrimIntervalMillis=", StringComparison.OrdinalIgnoreCase))
+                hasNettyPoolTuning = true;
             else if (token.StartsWith("-XX:NonNMethodCodeHeapSize=", StringComparison.OrdinalIgnoreCase))
                 hasNonNMethod = true;
             else if (token.StartsWith("-XX:ReservedCodeCacheSize=", StringComparison.OrdinalIgnoreCase))
@@ -324,6 +347,12 @@ public sealed class ServerProcessService : IDisposable
             warnings.Add("[JVM WARNING] user_jvm_args.txt sets G1PeriodicGCInterval or MaxHeapFreeRatio<=65 on the server (causes Remark heap-shrinking stalls). Use OalgoCraft ZGC or fixed-heap G1.");
         if (hasZgc && hasSoftMaxHeap && maxHeapMb is > 0 and <= 12 * 1024)
             warnings.Add("[JVM WARNING] user_jvm_args.txt sets -XX:SoftMaxHeapSize on a <=12 GB ZGC server (causes boot allocation stalls). Remove SoftMaxHeapSize or use >=16 GB heap.");
+        if (hasZgc && !hasZAllocationSpikeTolerance)
+            warnings.Add("[JVM WARNING] user_jvm_args.txt omits -XX:ZAllocationSpikeTolerance=5 on ZGC (risk of Minor:High Usage waves and allocation stalls during allocation bursts).");
+        if (javaMajor >= 25 && !hasAotFlag)
+            warnings.Add($"[JVM WARNING] user_jvm_args.txt omits -XX:AOTMode=off on Java {javaMajor} (direct run.bat launches may hit Project Leyden AOT hazards).");
+        if (hasNettyAdaptiveType || (hasNettyPoolTuning && !hasNettyAllocatorType))
+            warnings.Add("[JVM WARNING] user_jvm_args.txt sets Netty pooled allocator caps without -Dio.netty.allocator.type=pooled (Netty 4.2 defaults to adaptive and ignores arena/maxOrder caps).");
         if (codeCacheMb is > 0 and < 768 || !hasNonNMethod)
             warnings.Add("[JVM WARNING] user_jvm_args.txt sets ReservedCodeCacheSize < 768m or omits -XX:NonNMethodCodeHeapSize=16m (risk of CodeCache overflow pauses on large modpacks).");
         if (effectiveG1 && maxHeapMb is > 30 * 1024)
