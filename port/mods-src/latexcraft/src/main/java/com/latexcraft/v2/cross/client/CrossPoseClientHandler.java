@@ -33,10 +33,13 @@ import org.jetbrains.annotations.Nullable;
  * <ol>
  *   <li>{@link NoopRenderer} for {@link ModCrossV2#CROSS_SEAT} via
  *       {@link DependentDeferredRegister.EntityRenderers}.</li>
- *   <li>An {@link AvatarRenderStateModifier} that attaches {@link CrossPoseRenderData} to players
- *       riding a {@link CrossSeatEntity}, clears the vanilla boat-sitting leg flag
- *       ({@code isPassenger = false}), applies crouching for {@link CrossPose#KNEEL_RESTRAINT}, and
- *       aligns {@code bodyRot} outward from the cross.</li>
+ *   <li>An {@link AvatarRenderStateModifier} that attaches {@link CrossPoseRenderData} (both
+ *       {@link CrossPoseMath.PoseTransform} and {@link CrossPoseMath.LimbPose}) to players riding a
+ *       {@link CrossSeatEntity}, preserves {@code isPassenger = true} (required so {@code fbxskins}
+ *       disables its standing-idle override and reads our posed {@code PlayerModel} limbs verbatim,
+ *       while {@code CrossPosePlayerModelMixin} cleanly replaces vanilla sitting angles at
+ *       {@code priority = 900}), applies crouching for {@link CrossPose#KNEEL_RESTRAINT}, zeroes
+ *       walk/swing jitter, and aligns {@code bodyRot} outward from the cross.</li>
  *   <li>Safe {@link RenderLivingEvent.Pre} / {@link RenderLivingEvent.Post} pose-tilt hooks guarded
  *       by a {@link ThreadLocal} push-depth counter and {@code try/catch} so another mod cancelling
  *       or intercepting player rendering can never crash or leak a {@link PoseStack} matrix.</li>
@@ -60,7 +63,8 @@ public final class CrossPoseClientHandler {
     public record CrossPoseRenderData(
             CrossPose pose,
             Direction facing,
-            CrossPoseMath.PoseTransform transform
+            CrossPoseMath.PoseTransform transform,
+            CrossPoseMath.LimbPose limbPose
     ) {}
 
     private CrossPoseClientHandler() {}
@@ -92,12 +96,18 @@ public final class CrossPoseClientHandler {
                     CrossPose pose = seat.getCrossPose();
                     Direction facing = seat.getCrossFacing();
                     CrossPoseMath.PoseTransform transform = CrossPoseMath.computePoseTransform(pose, facing);
+                    CrossPoseMath.LimbPose limbPose = CrossPoseMath.computeLimbPose(pose);
 
-                    state.setRenderData(RENDER_DATA_KEY, new CrossPoseRenderData(pose, facing, transform));
-                    // Prevent vanilla sitting-in-boat leg bend while strapped upright/kneeling on cross.
-                    state.isPassenger = false;
+                    state.setRenderData(RENDER_DATA_KEY, new CrossPoseRenderData(pose, facing, transform, limbPose));
+                    // Keep isPassenger = true so fbxskins treats upright=false and forwards PlayerModel
+                    // limb rotations from CrossPosePlayerModelMixin verbatim (CrossSeatEntity is not a
+                    // LivingEntity, so fbxskins Worn.onMount stays false with zero horse-knee bend).
+                    // Vanilla boat-sitting angles are completely replaced by CrossPosePlayerModelMixin.
+                    state.isPassenger = true;
                     state.isCrouching = transform.crouchingVisual();
                     state.bodyRot = transform.bodyYawDeg();
+                    state.walkAnimationSpeed = 0.0F;
+                    state.swingAnimation = 0.0F;
                 } catch (Throwable ignored) {
                     // Zero-crash guarantee if another mod alters AvatarRenderState.
                 }
