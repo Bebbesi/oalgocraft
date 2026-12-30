@@ -61,6 +61,7 @@ public class VulcanizedJuggernautEntity extends Monster {
 
     public static final int SLAM_TOTAL_TICKS = 24;
     public static final int SLAM_IMPACT_TICK = 10;
+    public static final int POST_SLAM_RECOVERY_TICKS = 16;
     public static final int MELEE_SWING_TICKS = 14;
     public static final double SLAM_RADIUS = 4.8;
     public static final float SLAM_BASE_DAMAGE = 11.0F;
@@ -83,6 +84,8 @@ public class VulcanizedJuggernautEntity extends Monster {
             new DustParticleOptions(LatexV2Contracts.COLOR_LIQUID_GOO_RGB, 1.15F);
     private static final DustParticleOptions EMBER_VENT_DUST =
             new DustParticleOptions(0xF0489A, 0.95F);
+
+    private int postSlamRecoveryTicks;
 
     public VulcanizedJuggernautEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -155,7 +158,11 @@ public class VulcanizedJuggernautEntity extends Monster {
                 spawnSlamTelegraphParticles(serverLevel, slam);
             } else if (slam == SLAM_IMPACT_TICK) {
                 executeGroundSlamImpact(serverLevel);
+                this.postSlamRecoveryTicks = POST_SLAM_RECOVERY_TICKS;
             }
+        }
+        if (this.postSlamRecoveryTicks > 0) {
+            this.postSlamRecoveryTicks--;
         }
 
         int swing = this.entityData.get(DATA_SWING_TIMER);
@@ -172,6 +179,10 @@ public class VulcanizedJuggernautEntity extends Monster {
 
     @Override
     public boolean doHurtTarget(ServerLevel serverLevel, Entity target) {
+        // Fair recovery window: never combo an instant melee punch during or right after a slam
+        if (this.getSlamTimerTicks() > 0 || this.postSlamRecoveryTicks > 6) {
+            return false;
+        }
         this.entityData.set(DATA_SWING_TIMER, MELEE_SWING_TICKS);
         boolean hurt = super.doHurtTarget(serverLevel, target);
         if (hurt && target instanceof LivingEntity living) {

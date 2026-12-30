@@ -31,6 +31,17 @@ public final class LeviathanPhaseMath {
     public static final double ADD_SPAWN_RING_RADIUS = 4.5;
 
     // -------------------------------------------------------------------------
+    // Phase HP Thresholds & Anti-Stunlock Telegraph Pacing
+    // -------------------------------------------------------------------------
+    public static final float PHASE_2_THRESHOLD = 0.66f;
+    public static final float PHASE_3_THRESHOLD = 0.33f;
+    public static final int SLAM_TELEGRAPH_TICKS = 16;
+    public static final int GLOBAL_SPECIAL_RECOVERY_TICKS = 28;
+    public static final int POST_SNARE_RECOVERY_TICKS = 36;
+    public static final int POST_SHOCKWAVE_RECOVERY_TICKS = 32;
+    public static final int POST_PHASE_SHIFT_RECOVERY_TICKS = 40;
+
+    // -------------------------------------------------------------------------
     // Guaranteed Death Drops
     // -------------------------------------------------------------------------
     public static final int SEED_DROP_MIN = 2;

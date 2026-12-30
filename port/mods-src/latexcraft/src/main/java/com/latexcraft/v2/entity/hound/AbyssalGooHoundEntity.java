@@ -58,6 +58,8 @@ public class AbyssalGooHoundEntity extends Monster {
     public static final double FOLLOW_RANGE = 28.0;
 
     public static final double PACK_ALERT_RADIUS = 16.0;
+    public static final int PACK_RALLY_COOLDOWN_TICKS = 120;
+    public static final int BARK_COOLDOWN_TICKS = 50;
     public static final int BITE_ANIM_TICKS = 10;
     public static final int HOWL_ANIM_TICKS = 20;
 
@@ -81,6 +83,7 @@ public class AbyssalGooHoundEntity extends Monster {
             new DustParticleOptions(0xE8329E, 0.85F);
 
     private int packAlertCooldown;
+    private int barkCooldownTicks;
 
     public AbyssalGooHoundEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -155,6 +158,9 @@ public class AbyssalGooHoundEntity extends Monster {
         if (this.packAlertCooldown > 0) {
             this.packAlertCooldown--;
         }
+        if (this.barkCooldownTicks > 0) {
+            this.barkCooldownTicks--;
+        }
 
         LivingEntity target = this.getTarget();
         boolean hunting = target != null && target.isAlive();
@@ -220,19 +226,26 @@ public class AbyssalGooHoundEntity extends Monster {
             return;
         }
 
-        this.packAlertCooldown = 80;
+        this.packAlertCooldown = PACK_RALLY_COOLDOWN_TICKS;
         AABB packBox = this.getBoundingBox().inflate(PACK_ALERT_RADIUS, 6.0, PACK_ALERT_RADIUS);
         List<AbyssalGooHoundEntity> pack = serverLevel.getEntitiesOfClass(
                 AbyssalGooHoundEntity.class,
                 packBox,
                 ally -> ally != this && ally.isAlive() && !ally.isAlliedTo(prey));
 
+        boolean packAlreadyRoared = this.barkCooldownTicks > 0;
         int rallied = 0;
         for (AbyssalGooHoundEntity ally : pack) {
             if (ally.distanceToSqr(this) <= PACK_ALERT_RADIUS * PACK_ALERT_RADIUS) {
+                if (ally.entityData.get(DATA_HOWL_TIMER) > 0 || ally.packAlertCooldown > PACK_RALLY_COOLDOWN_TICKS / 2) {
+                    packAlreadyRoared = true;
+                }
                 if (ally.getTarget() == null || !ally.getTarget().isAlive()) {
-                    ally.packAlertCooldown = 80;
+                    ally.packAlertCooldown = PACK_RALLY_COOLDOWN_TICKS;
+                    ally.barkCooldownTicks = Math.max(ally.barkCooldownTicks, BARK_COOLDOWN_TICKS);
                     ally.setTarget(prey);
+                } else {
+                    ally.packAlertCooldown = Math.max(ally.packAlertCooldown, PACK_RALLY_COOLDOWN_TICKS);
                 }
                 ally.addEffect(new MobEffectInstance(MobEffects.SPEED, 50, 0), this);
                 ally.entityData.set(DATA_HOWL_TIMER, 14);
@@ -240,7 +253,8 @@ public class AbyssalGooHoundEntity extends Monster {
             }
         }
 
-        if (rallied > 0 || this.random.nextFloat() < 0.55F) {
+        if (!packAlreadyRoared && (rallied > 0 || this.random.nextFloat() < 0.55F)) {
+            this.barkCooldownTicks = BARK_COOLDOWN_TICKS;
             this.entityData.set(DATA_HOWL_TIMER, HOWL_ANIM_TICKS);
             this.addEffect(new MobEffectInstance(MobEffects.SPEED, 50, 0), this);
             serverLevel.playSound(
@@ -436,15 +450,18 @@ public class AbyssalGooHoundEntity extends Monster {
             this.hound.entityData.set(DATA_BITE_TIMER, BITE_ANIM_TICKS);
 
             if (this.hound.level() instanceof ServerLevel serverLevel) {
-                serverLevel.playSound(
-                        null,
-                        this.hound.getX(),
-                        this.hound.getEyeY(),
-                        this.hound.getZ(),
-                        ModSoundsV2.HOUND_BARK.get(),
-                        SoundSource.HOSTILE,
-                        1.0F,
-                        1.10F + this.hound.getRandom().nextFloat() * 0.16F);
+                if (this.hound.barkCooldownTicks <= 0) {
+                    this.hound.barkCooldownTicks = BARK_COOLDOWN_TICKS;
+                    serverLevel.playSound(
+                            null,
+                            this.hound.getX(),
+                            this.hound.getEyeY(),
+                            this.hound.getZ(),
+                            ModSoundsV2.HOUND_BARK.get(),
+                            SoundSource.HOSTILE,
+                            0.95F,
+                            1.10F + this.hound.getRandom().nextFloat() * 0.16F);
+                }
                 serverLevel.sendParticles(
                         BLACK_GOO_TRAIL,
                         this.hound.getX(),
