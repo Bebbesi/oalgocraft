@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " N ",
+    "NSN",
+    "SSS"
+  ],
+  "key": {
+    "N": "latexcraft:rubber_steel_nugget",
+    "S": "latexcraft:metallic_rubber_shale"
+  },
+  "result": {
+    "id": "latexcraft:chrome_mineral_cluster",
+    "count": 2
+  }
+}

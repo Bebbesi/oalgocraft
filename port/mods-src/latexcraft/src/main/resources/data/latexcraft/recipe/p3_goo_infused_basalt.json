@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " B ",
+    "BGB",
+    " B "
+  ],
+  "key": {
+    "B": "latexcraft:vulcanized_basalt",
+    "G": "latexcraft:latex_goo_ball"
+  },
+  "result": {
+    "id": "latexcraft:goo_infused_basalt",
+    "count": 4
+  }
+}

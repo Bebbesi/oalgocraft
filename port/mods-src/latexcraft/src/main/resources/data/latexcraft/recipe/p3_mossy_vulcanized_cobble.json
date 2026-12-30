@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "building",
+  "ingredients": [
+    "latexcraft:vulcanized_cobble",
+    "latexcraft:dim_rubber_grass"
+  ],
+  "result": {
+    "id": "latexcraft:mossy_vulcanized_cobble",
+    "count": 1
+  }
+}

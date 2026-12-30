@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AB",
+    "BA"
+  ],
+  "key": {
+    "A": "latexcraft:metallic_rubber_shale",
+    "B": "latexcraft:white_latex_block"
+  },
+  "result": {
+    "id": "latexcraft:pearlescent_latex_shale",
+    "count": 4
+  }
+}

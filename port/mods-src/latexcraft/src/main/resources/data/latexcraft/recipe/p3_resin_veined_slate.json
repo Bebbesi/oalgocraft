@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "AB",
+    "BA"
+  ],
+  "key": {
+    "A": "latexcraft:citadel_slate_block",
+    "B": "latexcraft:crimson_resin_stone"
+  },
+  "result": {
+    "id": "latexcraft:resin_veined_slate",
+    "count": 4
+  }
+}
