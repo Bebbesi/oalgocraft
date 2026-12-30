@@ -9,7 +9,7 @@ backupType = "INCREMENTAL"
 #Should a save-all be forced before backup?
 saveAll = true
 #Should log lines written to logs/latest.log during backup be saved as a .log file alongside the backup archive?
-captureLatestLog = true
+captureLatestLog = false
 #How often should a full backup be created if only modified files should be saved? This creates a full backup when x minutes are over and the next backup needs to be done. Once a year is default.
 # Default: 525960
 # Range: 1 ~ 5259600

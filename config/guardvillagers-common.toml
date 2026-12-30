@@ -17,9 +17,9 @@
 	"Mob Whitelist" = []
 
 ["villager stuff"]
-	"Profession Whitelist for healing ai for clerics" = ["cleric"]
-	"Profession Whitelist for golem repair ai" = ["armorer", "weaponsmith"]
-	"Profession Whitelist for guard weaponry repair ai" = ["weaponsmith", "armorer", "toolsmith"]
+	"Profession Whitelist for healing ai for clerics" = ["minecraft:cleric"]
+	"Profession Whitelist for golem repair ai" = ["minecraft:armorer", "minecraft:weaponsmith"]
+	"Profession Whitelist for guard weaponry repair ai" = ["minecraft:weaponsmith", "minecraft:armorer", "minecraft:toolsmith"]
 	# Default: 3
 	# Range: 0 ~ 1000000
 	"How many times a cleric can heal a guard in one day" = 3
