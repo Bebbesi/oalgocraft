@@ -448,6 +448,7 @@ class BenchmarkHelperTests(unittest.TestCase):
             "ETF-EMF-Suite-26.4.jar",
             "FancyMenu-Suite-26.4.jar",
             "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+            "InventoryProfilesNext-Suite-26.4.jar",
             "Sodium-Suite-26.4.jar",
             "TR7ZW-Suite-26.4.jar",
             "_oalgomind-1.0.0-mc26.4.jar",
@@ -460,6 +461,7 @@ class BenchmarkHelperTests(unittest.TestCase):
         ):
             self.assertFalse(package.is_server_jar(jar), jar)
         self.assertTrue(package.is_server_jar("Create-Suite-26.4.jar"))
+        self.assertTrue(package.is_server_jar("DistantHorizons-Suite-26.4.jar"))
         self.assertFalse(
             package.is_server_jar("CustomClientOnly.jar", {"CustomClientOnly.jar": {"server_side": "unsupported"}})
         )
