@@ -1,0 +1,208 @@
+{
+  "parent": "latexcraft:v3/mega_dungeon_delver",
+  "display": {
+    "icon": {
+      "id": "latexcraft:chrome_eagle_banner"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.grand_explorer_76.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.grand_explorer_76.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "velvet_moonlight_pagoda": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:velvet_moonlight_pagoda"
+            }
+          }
+        }
+      }
+    },
+    "chrome_clockwork_belltower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:chrome_clockwork_belltower"
+            }
+          }
+        }
+      }
+    },
+    "crimson_rose_basilica_ruin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:crimson_rose_basilica_ruin"
+            }
+          }
+        }
+      }
+    },
+    "amethyst_astral_orrery": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:amethyst_astral_orrery"
+            }
+          }
+        }
+      }
+    },
+    "rubber_hydro_dam_spillway": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:rubber_hydro_dam_spillway"
+            }
+          }
+        }
+      }
+    },
+    "obsidian_rail_depot_station": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:obsidian_rail_depot_station"
+            }
+          }
+        }
+      }
+    },
+    "citadel_research_observatory": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:citadel_research_observatory"
+            }
+          }
+        }
+      }
+    },
+    "latex_filtration_tower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:latex_filtration_tower"
+            }
+          }
+        }
+      }
+    },
+    "sunken_coral_atlantis_arch": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:sunken_coral_atlantis_arch"
+            }
+          }
+        }
+      }
+    },
+    "abyssal_trench_listening_post": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:abyssal_trench_listening_post"
+            }
+          }
+        }
+      }
+    },
+    "cave_glowing_mushroom_grotto": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:cave_glowing_mushroom_grotto"
+            }
+          }
+        }
+      }
+    },
+    "cave_subterranean_obsidian_palace": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:cave_subterranean_obsidian_palace"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "velvet_moonlight_pagoda",
+      "chrome_clockwork_belltower",
+      "crimson_rose_basilica_ruin",
+      "amethyst_astral_orrery"
+    ],
+    [
+      "rubber_hydro_dam_spillway",
+      "obsidian_rail_depot_station",
+      "citadel_research_observatory",
+      "latex_filtration_tower"
+    ],
+    [
+      "sunken_coral_atlantis_arch",
+      "abyssal_trench_listening_post",
+      "cave_glowing_mushroom_grotto",
+      "cave_subterranean_obsidian_palace"
+    ]
+  ],
+  "rewards": {
+    "experience": 1000
+  }
+}

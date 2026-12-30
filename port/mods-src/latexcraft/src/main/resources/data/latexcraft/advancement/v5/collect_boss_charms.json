@@ -1,0 +1,74 @@
+{
+  "parent": "latexcraft:v3/sovereign_of_the_abyss",
+  "display": {
+    "icon": {
+      "id": "latexcraft:abyssal_tide_amulet"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.collect_boss_charms.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.collect_boss_charms.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "abyssal_tide_amulet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:abyssal_tide_amulet"
+          }
+        ]
+      }
+    },
+    "broodmother_chitin_sigil": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:broodmother_chitin_sigil"
+          }
+        ]
+      }
+    },
+    "architect_kinetic_capacitor": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:architect_kinetic_capacitor"
+          }
+        ]
+      }
+    },
+    "seraph_radiant_signet": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:seraph_radiant_signet"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "abyssal_tide_amulet"
+    ],
+    [
+      "broodmother_chitin_sigil"
+    ],
+    [
+      "architect_kinetic_capacitor"
+    ],
+    [
+      "seraph_radiant_signet"
+    ]
+  ],
+  "rewards": {
+    "experience": 800
+  }
+}

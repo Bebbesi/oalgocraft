@@ -1,0 +1,30 @@
+{
+  "en_us": {
+    "advancement.latexcraft.befriend_rubber_pup.description": "Hold a Latex Goo Ball in The Latex Dimension to call over and befriend a bouncy Rubber Slime Pup",
+    "advancement.latexcraft.befriend_rubber_pup.title": "Glossy Best Friend",
+    "advancement.latexcraft.bind_resonance_obelisk.description": "Place an Obsidian Resonance Obelisk and craft a Resonance Return Shard to anchor your fast-return beacon",
+    "advancement.latexcraft.bind_resonance_obelisk.title": "Anchored in Resonance",
+    "advancement.latexcraft.collect_boss_charms.description": "Collect all 4 Boss Relic Charms: the Tide Amulet, Chitin Sigil, Kinetic Capacitor, and Radiant Signet",
+    "advancement.latexcraft.collect_boss_charms.title": "Reliquary of the Sovereigns",
+    "advancement.latexcraft.craft_abyssal_compass.description": "Craft an Abyssal Structure Compass to chart the hidden Mega-Dungeons across The Latex Dimension",
+    "advancement.latexcraft.craft_abyssal_compass.title": "Charting the Glossy Frontier",
+    "advancement.latexcraft.grand_explorer_76.description": "Explore a Grand Sanctuary, an Industrial Complex, and an Aquatic or Deep-Cave Wonder among all 76 Dimension landmarks",
+    "advancement.latexcraft.grand_explorer_76.title": "Grand Explorer of the 76 Wonders",
+    "advancement.latexcraft.sit_sovereign_throne.description": "Place or claim your seat upon an Obsidian Sovereign Throne to rule over your sanctuary in glossy splendor",
+    "advancement.latexcraft.sit_sovereign_throne.title": "Seated in Obsidian Splendor"
+  },
+  "it_it": {
+    "advancement.latexcraft.befriend_rubber_pup.description": "Tieni in mano una Sfera di Gel di Lattice nella Dimensione del Lattice per chiamare e fare amicizia con un Cucciolo di Slime di Gomma",
+    "advancement.latexcraft.befriend_rubber_pup.title": "Migliore Amico Lucido",
+    "advancement.latexcraft.bind_resonance_obelisk.description": "Posiziona un Obelisco di Risonanza d'Ossidiana e crea un Frammento di Ritorno per ancorare il tuo faro di rientro",
+    "advancement.latexcraft.bind_resonance_obelisk.title": "Ancorato alla Risonanza",
+    "advancement.latexcraft.collect_boss_charms.description": "Raccogli tutti e 4 gli Amuleti Reliquia dei Boss: l'Amuleto delle Maree, il Sigillo di Chitina, il Condensatore Cinetico e il Sigillo Radioso",
+    "advancement.latexcraft.collect_boss_charms.title": "Reliquiario dei Sovrani",
+    "advancement.latexcraft.craft_abyssal_compass.description": "Crea una Bussola delle Strutture Abissali per localizzare i sotterranei monumentali nella Dimensione del Lattice",
+    "advancement.latexcraft.craft_abyssal_compass.title": "Cartografo della Frontiera Lucida",
+    "advancement.latexcraft.grand_explorer_76.description": "Esplora un Grande Santuario, un Complesso Industriale e una Meraviglia Acquatica o Sotterranea tra tutti i 76 luoghi della Dimensione",
+    "advancement.latexcraft.grand_explorer_76.title": "Grande Esploratore delle 76 Meraviglie",
+    "advancement.latexcraft.sit_sovereign_throne.description": "Posiziona o siediti su un Trono del Sovrano d'Ossidiana per regnare sul tuo santuario in lucido splendore",
+    "advancement.latexcraft.sit_sovereign_throne.title": "Sul Trono d'Ossidiana"
+  }
+}
