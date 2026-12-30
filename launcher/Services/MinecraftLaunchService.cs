@@ -23,13 +23,18 @@ public sealed partial class MinecraftLaunchService
         // 300+ modded classes/JNI stubs). MetaspaceSize is scaled per host RAM in GcFlags() (768m on <16 GB,
         // 1024m on >=16 GB hosts where steady-state client Metaspace reaches ~1.16-1.21 GB).
         "-XX:ReservedCodeCacheSize=768m", "-XX:NonNMethodCodeHeapSize=16m",
-        // Bound Netty 4 pooled direct arenas/recyclers so high-core hosts do not reserve hundreds of MiB of unused
-        // direct buffers or leak PoolThreadCache buffers on non-Netty threads. MaxDirectMemorySize is scaled per host
-        // RAM in GcFlags() (2G on <=16 GB hosts, 4G on >=24 GB hosts).
+        // Netty 4.2 defaults io.netty.allocator.type to "adaptive" (AdaptiveByteBufAllocator), silently ignoring
+        // PooledByteBufAllocator arena/order/cache flags; force "pooled" so caps actually apply.
+        // maxOrder=8 yields 2 MiB chunks (vs 4 MiB at 9); cacheTrimIntervalMillis=5000 releases idle thread-local
+        // buffers. MaxDirectMemorySize is scaled per host RAM in GcFlags() (1280m / 1536m / 2G).
         // Skip Netty native epoll/kqueue probes on Windows to avoid Log4j2 DebugFile AppenderLoggingException errors.
         "-Dio.netty.transport.noNative=true",
-        "-Dio.netty.allocator.maxOrder=9", "-Dio.netty.allocator.numHeapArenas=2",
-        "-Dio.netty.allocator.numDirectArenas=2", "-Dio.netty.recycler.maxCapacityPerThread=1024",
+        "-Dio.netty.allocator.type=pooled",
+        "-Dio.netty.allocator.maxOrder=8", "-Dio.netty.allocator.numHeapArenas=2",
+        "-Dio.netty.allocator.numDirectArenas=2", "-Dio.netty.allocator.smallCacheSize=64",
+        "-Dio.netty.allocator.normalCacheSize=32", "-Dio.netty.allocator.maxCachedBufferCapacity=16384",
+        "-Dio.netty.allocator.cacheTrimIntervalMillis=5000",
+        "-Dio.netty.recycler.maxCapacityPerThread=512",
         "-Dio.netty.allocator.useCacheForAllThreads=false",
         // Clear soft caches (ModernFix keeps recipe ingredient stacks behind 1.3M soft references) after ~10 s per free
         // GB instead of ~17 min; documentation/PERFORMANCE.md, RAM pass 3.
@@ -37,8 +42,9 @@ public sealed partial class MinecraftLaunchService
     };
 
     // Generational ZGC, the only ZGC mode since Java 24 (so no -XX:+ZGenerational): pauses under a millisecond,
-    // deduplicates strings concurrently (-32% byte[]), and uncommits idle heap using tiered delays (30/60/120 s)
-    // plus SoftMaxHeapSize=min(xmx-2, 16)G on >=16 GB heaps to leave headroom for OS/Vulkan.
+    // deduplicates strings concurrently (-32% byte[]), uncommits idle heap after 30 s across all client tiers,
+    // and caps SoftMaxHeapSize=min(xmx-2, 12)G on >=14 GB heaps to leave headroom for OS/Vulkan/DH.
+    // AlwaysPreTouch stays OFF on clients so idle/menu memory commits lazily and uncommits cleanly.
     private static readonly string[] ZgcFlags =
     {
         "-XX:+UseZGC", "-XX:ZAllocationSpikeTolerance=5", "-XX:+UseStringDeduplication"
@@ -46,9 +52,9 @@ public sealed partial class MinecraftLaunchService
 
     // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
     // On MC 26.4 / Temurin 25, MaxHeapFreeRatio=60 trapped committed heap near ~5.0-6.5/12 GB right at IHOP=65,
-    // causing continuous Concurrent Mark thrashing; MaxHeapFreeRatio=80 (20% Remark-shrunk occupancy) +
-    // MinHeapFreeRatio=30 keeps ample headroom below IHOP=65 (+ Adaptive IHOP) while 8M/16M regions (tiered by heap),
-    // StringDeduplication, -Xms2G/-Xms4G and 60s periodic GC still return idle heap back to Windows.
+    // causing continuous Concurrent Mark thrashing; MaxHeapFreeRatio=70 (30% Remark-shrunk occupancy, Temurin 25
+    // default) + MinHeapFreeRatio=25 keeps 35 points of headroom below IHOP=65 (+ Adaptive IHOP) while shrinking
+    // idle heap far more aggressively than 80 (3.33x vs 5.0x live). AlwaysPreTouch stays OFF on clients.
     private static readonly string[] G1Flags =
     {
         "-XX:+UseG1GC", "-XX:+ParallelRefProcEnabled", "-XX:+UnlockExperimentalVMOptions",
@@ -57,7 +63,7 @@ public sealed partial class MinecraftLaunchService
         "-XX:InitiatingHeapOccupancyPercent=65", "-XX:+G1UseAdaptiveIHOP",
         "-XX:G1MixedGCLiveThresholdPercent=90", "-XX:G1RSetUpdatingPauseTimePercent=5", "-XX:SurvivorRatio=16",
         "-XX:MaxTenuringThreshold=4", "-XX:MaxGCPauseMillis=50", "-XX:+UseStringDeduplication",
-        "-XX:MinHeapFreeRatio=30", "-XX:MaxHeapFreeRatio=80",
+        "-XX:MinHeapFreeRatio=25", "-XX:MaxHeapFreeRatio=70",
         "-XX:G1PeriodicGCInterval=60000" // give idle heap back to Windows in menus/idle without thrashing
     };
 
@@ -107,9 +113,14 @@ public sealed partial class MinecraftLaunchService
         "-XX:ConcGCThreads=1",
         "-XX:CICompilerCount=2",
         "-Dio.netty.transport.noNative=true",
+        "-Dio.netty.allocator.type=pooled",
         "-Dio.netty.allocator.maxOrder=7",
         "-Dio.netty.allocator.numHeapArenas=1",
         "-Dio.netty.allocator.numDirectArenas=1",
+        "-Dio.netty.allocator.smallCacheSize=32",
+        "-Dio.netty.allocator.normalCacheSize=16",
+        "-Dio.netty.allocator.maxCachedBufferCapacity=8192",
+        "-Dio.netty.allocator.cacheTrimIntervalMillis=5000",
         "-Dio.netty.recycler.maxCapacityPerThread=256",
         "-Dio.netty.allocator.useCacheForAllThreads=false",
         "-Doalgocraft.potato=true"
@@ -133,8 +144,8 @@ public sealed partial class MinecraftLaunchService
     {
         if (!potatoMode)
         {
-            var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
-            var xmsCap = totalGb >= 24 ? 4 : 2;
+            // Keep -Xms capped at 2G on all client tiers so ZGC/G1/Shenandoah can uncommit idle heap back to Windows.
+            const int xmsCap = 2;
             var xmsGb = Math.Min(xmsCap, Math.Max(1, configuredMemoryGb));
             return ($"-Xms{xmsGb}G", $"-Xmx{configuredMemoryGb}G");
         }
@@ -168,9 +179,9 @@ public sealed partial class MinecraftLaunchService
 
     /// <summary>
     /// The JVM flags for a collector, scaled to the given host RAM and logical processor count:
-    /// scales -XX:MaxDirectMemorySize (2G on &lt;=16 GB hosts, 4G on &gt;=24 GB hosts) and -XX:MetaspaceSize
-    /// (768m on &lt;16 GB hosts, 1024m on &gt;=16 GB hosts), and caps JIT/MC background executor threads on
-    /// 4-core/8-thread (and smaller) CPUs without clamping STW ParallelGCThreads (or restricting ZGC/Shenandoah
+    /// scales -XX:MaxDirectMemorySize (1280m on &lt;16 GB, 1536m on 16-23 GB, 2G on &gt;=24 GB hosts) and
+    /// -XX:MetaspaceSize (768m on &lt;16 GB, 1024m on &gt;=16 GB hosts), and caps JIT/MC background executor threads
+    /// on 4-core/8-thread (and smaller) CPUs without clamping STW ParallelGCThreads (or restricting ZGC/Shenandoah
     /// concurrent threads, which causes allocation stalls).
     /// </summary>
     internal static IReadOnlyList<string> GcFlags(
@@ -184,21 +195,28 @@ public sealed partial class MinecraftLaunchService
         };
         var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
         var metaspaceFlag = totalGb >= 16 ? "-XX:MetaspaceSize=1024m" : "-XX:MetaspaceSize=768m";
-        var directMemoryFlag = totalGb >= 24 ? "-XX:MaxDirectMemorySize=4G" : "-XX:MaxDirectMemorySize=2G";
+        var directMemoryFlag = totalGb >= 24
+            ? "-XX:MaxDirectMemorySize=2G"
+            : totalGb >= 16
+                ? "-XX:MaxDirectMemorySize=1536m"
+                : "-XX:MaxDirectMemorySize=1280m";
 
         var flags = new List<string>(collectorFlags.Length + CommonGcFlags.Length + 10);
         flags.AddRange(collectorFlags);
         if (collector == GarbageCollector.G1)
         {
-            var useSmallRegions = configuredMemoryGb > 0 ? configuredMemoryGb <= 8 : totalGb <= 8;
+            // 8M regions stay inside G1's optimal <=2048-region envelope up to 16 GB heaps and halve humongous waste.
+            var effectiveMemoryGb = configuredMemoryGb > 0
+                ? configuredMemoryGb
+                : LauncherSettings.ComputeDefaultMemoryGb(totalAvailableMemoryBytes);
+            var useSmallRegions = effectiveMemoryGb <= 16;
             flags.Add(useSmallRegions ? "-XX:G1HeapRegionSize=8M" : "-XX:G1HeapRegionSize=16M");
         }
         else if (collector == GarbageCollector.Zgc)
         {
-            var uncommitDelaySeconds = totalGb >= 24 ? 120 : totalGb >= 16 ? 60 : 30;
-            flags.Add($"-XX:ZUncommitDelay={uncommitDelaySeconds}");
-            if (configuredMemoryGb >= 16)
-                flags.Add($"-XX:SoftMaxHeapSize={Math.Min(configuredMemoryGb - 2, 16)}G");
+            flags.Add("-XX:ZUncommitDelay=30");
+            if (configuredMemoryGb >= 14)
+                flags.Add($"-XX:SoftMaxHeapSize={Math.Min(configuredMemoryGb - 2, 12)}G");
         }
         flags.AddRange(CommonGcFlags);
         flags.Add(metaspaceFlag);

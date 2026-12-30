@@ -20,9 +20,9 @@ public sealed class LauncherSettingsTests
     [InlineData(12, 6)]
     [InlineData(16, 8)]
     [InlineData(20, 8)]
-    [InlineData(24, 12)]
-    [InlineData(32, 12)]
-    [InlineData(64, 12)]
+    [InlineData(24, 10)]
+    [InlineData(32, 10)]
+    [InlineData(64, 10)]
     public void ComputeDefaultMemoryGb_ScalesWithHostRamAndLeavesHeadroom(int hostRamGb, int expectedGb)
     {
         var actual = LauncherSettings.ComputeDefaultMemoryGb(hostRamGb * GiB);
@@ -33,13 +33,18 @@ public sealed class LauncherSettingsTests
     [Theory]
     [InlineData(4, 4)]
     [InlineData(8, 4)]
-    [InlineData(16, 12)]
-    [InlineData(32, 28)]
-    [InlineData(36, 30)]
-    [InlineData(64, 30)]
-    [InlineData(128, 30)]
-    public void ComputeMaxMemoryGb_StaysBelowCompressedOopsCliff(int hostRamGb, int expectedMaxGb)
+    [InlineData(12, 8)]
+    [InlineData(16, 10)]
+    [InlineData(20, 14)]
+    [InlineData(24, 16)]
+    [InlineData(32, 16)]
+    [InlineData(36, 16)]
+    [InlineData(64, 16)]
+    [InlineData(128, 16)]
+    public void ComputeMaxMemoryGb_RightSizesCeilingAndLeavesOsVulkanHeadroom(int hostRamGb, int expectedMaxGb)
     {
         Assert.Equal(expectedMaxGb, LauncherSettings.ComputeMaxMemoryGb(hostRamGb * GiB));
+        Assert.True(expectedMaxGb <= LauncherSettings.MaxRecommendedMemoryGb);
+        Assert.True(expectedMaxGb <= LauncherSettings.MaxCompressedOopsMemoryGb);
     }
 }
