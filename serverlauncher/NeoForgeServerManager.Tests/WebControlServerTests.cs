@@ -143,6 +143,9 @@ public sealed class WebControlServerTests
         Assert.Contains("Web Server (Accesso tramite Pagina Web)", html);
         Assert.Contains("/assets/sky.png", html);
         Assert.Contains("#C59A47", html);
+        Assert.Contains("data-cmd=\"op\" data-player=", html);
+        Assert.Contains("if (!authBlocked)", html);
+        Assert.Contains("execCommand('copy')", html);
 
         // 1b. Static pixel-art assets serve cleanly without auth
         foreach (var (assetPath, mime) in new[]

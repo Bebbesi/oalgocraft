@@ -1331,8 +1331,36 @@ async function sendCmd(ev) {
   }
 }
 
+function fallbackCopyText(txt) {
+  const ta = document.createElement('textarea');
+  ta.value = txt;
+  ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  ta.style.top = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  ta.setSelectionRange(0, ta.value.length);
+  let ok = false;
+  try { ok = document.execCommand('copy'); } catch {}
+  document.body.removeChild(ta);
+  return ok;
+}
 function copyText(txt, okMsg) {
-  navigator.clipboard?.writeText(txt).then(() => toast(okMsg, false)).catch(() => toast(txt, false));
+  if (navigator.clipboard && window.isSecureContext) {
+    navigator.clipboard.writeText(txt)
+      .then(() => toast(okMsg, false))
+      .catch(() => {
+        const ok = fallbackCopyText(txt);
+        toast(ok ? okMsg : 'Copia manuale: ' + txt, !ok);
+      });
+    return;
+  }
+  if (fallbackCopyText(txt)) {
+    toast(okMsg, false);
+  } else {
+    toast('Copia manuale: ' + txt, true);
+  }
 }
 async function copyTailscaleUrl() {
   const cached = lastMeta && (lastMeta.tailscaleDnsUrl || lastMeta.tailscaleIpUrl);
