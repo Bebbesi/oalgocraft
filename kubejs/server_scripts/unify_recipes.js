@@ -246,11 +246,46 @@
     }
   }
 
-  let IdentifierClass = null;
+  var IdentifierClass = null;
+  var AlmostUnifiedApi = null;
+  var ItemStackClass = null;
+  var IngredientClass = null;
+  var SizedIngredientClass = null;
+  var ListClass = null;
+  var OptionalClass = null;
+  var IdentityHashMapClass = null;
   try {
     IdentifierClass = Java.loadClass('net.minecraft.resources.Identifier');
   } catch (e) {
     IdentifierClass = null;
+  }
+  try {
+    AlmostUnifiedApi = Java.loadClass('com.almostreliable.unified.api.AlmostUnified');
+  } catch (e) {
+    AlmostUnifiedApi = null;
+  }
+  try {
+    ItemStackClass = Java.loadClass('net.minecraft.world.item.ItemStack');
+    IngredientClass = Java.loadClass('net.minecraft.world.item.crafting.Ingredient');
+    SizedIngredientClass = Java.loadClass('net.neoforged.neoforge.common.crafting.SizedIngredient');
+    ListClass = Java.loadClass('java.util.List');
+    OptionalClass = Java.loadClass('java.util.Optional');
+    IdentityHashMapClass = Java.loadClass('java.util.IdentityHashMap');
+  } catch (e) {
+    ItemStackClass = null;
+    IngredientClass = null;
+    SizedIngredientClass = null;
+    ListClass = null;
+    OptionalClass = null;
+    IdentityHashMapClass = null;
+  }
+
+  function isAlmostUnifiedReady() {
+    try {
+      return AlmostUnifiedApi === null || !AlmostUnifiedApi.INSTANCE || AlmostUnifiedApi.INSTANCE.isRuntimeLoaded();
+    } catch (e) {
+      return false;
+    }
   }
 
   function parseTagKey(tagId) {
@@ -258,38 +293,44 @@
   }
 
   function collectUnifiedTags() {
-    const result = {};
-    let fromAlmostUnified = 0;
-    const au = getAlmostUnifiedApi();
+    var result = {};
+    var fromAlmostUnified = 0;
+    var au = getAlmostUnifiedApi();
+    var tags, fallbackTagIds, i, j, tagId, def, validItems, id;
 
     if (au !== null) {
-      try {
-        const tags = au.getTags();
-        if (tags) {
-          tags.forEach(tagId => {
-            const key = parseTagKey(tagId);
-            const targetStack = au.getTagTargetItem(key);
-            if (!targetStack || targetStack.empty) return;
-            const canonicalId = targetStack.id;
-            if (!canonicalId || IGNORED_ITEMS[canonicalId] || !Item.exists(canonicalId)) return;
+      if (!isAlmostUnifiedReady()) {
+        console.info('[OalgoCraft] unify_recipes: AlmostUnified runtime not yet loaded during recipe reload, using fallback table');
+      } else {
+        try {
+          tags = au.getTags();
+          if (tags) {
+            tags.forEach(auTagId => {
+              var key = parseTagKey(auTagId);
+              var targetStack = au.getTagTargetItem(key);
+              var canonicalId, entries, itemList;
+              if (!targetStack || targetStack.empty) return;
+              canonicalId = targetStack.id;
+              if (!canonicalId || IGNORED_ITEMS[canonicalId] || !Item.exists(canonicalId)) return;
 
-            const entries = au.getTagEntries(key);
-            if (!entries) return;
-            const itemList = [];
-            entries.forEach(itemId => {
-              if (itemId && !IGNORED_ITEMS[itemId] && Item.exists(itemId)) {
-                itemList.push(itemId);
+              entries = au.getTagEntries(key);
+              if (!entries) return;
+              itemList = [];
+              entries.forEach(itemId => {
+                if (itemId && !IGNORED_ITEMS[itemId] && Item.exists(itemId)) {
+                  itemList.push(itemId);
+                }
+              });
+
+              if (itemList.length > 1) {
+                result[auTagId] = { canonical: canonicalId, items: itemList };
+                fromAlmostUnified++;
               }
             });
-
-            if (itemList.length > 1) {
-              result[tagId] = { canonical: canonicalId, items: itemList };
-              fromAlmostUnified++;
-            }
-          });
+          }
+        } catch (e) {
+          console.info('[OalgoCraft] unify_recipes: AlmostUnified runtime unavailable during recipe reload, using fallback table: ' + e);
         }
-      } catch (e) {
-        console.info('[OalgoCraft] unify_recipes: AlmostUnified runtime unavailable during recipe reload, using fallback table: ' + e);
       }
     }
 
@@ -297,19 +338,44 @@
       return { tags: result, source: 'AlmostUnified' };
     }
 
-    Object.keys(FALLBACK_UNIFIED_TAGS).forEach(tagId => {
-      const def = FALLBACK_UNIFIED_TAGS[tagId];
-      if (!Item.exists(def.canonical)) return;
-      const validItems = def.items.filter(id => !IGNORED_ITEMS[id] && Item.exists(id));
+    fallbackTagIds = Object.keys(FALLBACK_UNIFIED_TAGS);
+    for (i = 0; i < fallbackTagIds.length; i++) {
+      tagId = fallbackTagIds[i];
+      def = FALLBACK_UNIFIED_TAGS[tagId];
+      if (!Item.exists(def.canonical)) continue;
+      validItems = [];
+      for (j = 0; j < def.items.length; j++) {
+        id = def.items[j];
+        if (!IGNORED_ITEMS[id] && Item.exists(id)) {
+          validItems.push(id);
+        }
+      }
       if (validItems.length > 1) {
         result[tagId] = { canonical: def.canonical, items: validItems };
       }
-    });
+    }
     return { tags: result, source: 'fallback' };
   }
 
+  function buildExcludedTypes() {
+    var map = {};
+    if (Platform.isLoaded('cucumber')) {
+      map['cucumber:shaped_tag'] = true;
+    }
+    if (Platform.isLoaded('createmetallurgy')) {
+      map['createmetallurgy:casting_in_table'] = true;
+      map['createmetallurgy:casting_in_basin'] = true;
+    }
+    if (Platform.isLoaded('malum')) {
+      // Malum custom recipe schemas (geas_types / validItems) cannot be round-tripped by KubeJS
+      map['malum:soul_binding'] = true;
+      map['malum:spirit_repair'] = true;
+    }
+    return map;
+  }
+
   function buildRecipeFilter() {
-    const excluded = [];
+    var excluded = [];
     if (Platform.isLoaded('cucumber')) {
       excluded.push({ type: 'cucumber:shaped_tag' });
     }
@@ -325,38 +391,293 @@
     return excluded.length > 0 ? { not: excluded } : {};
   }
 
+  function escapeRegexNamespace(ns) {
+    return ns.replace(/\./g, '\\.');
+  }
+
+  // Returns false if value contains a custom Ingredient or unrecognized component type
+  // so caller falls back cleanly to recipe.json scanning for that single recipe.
+  function collectItemsFromValue(val, itemToId, hitMap, isInput) {
+    var t, id, values, holder, i, n, cls, name;
+    if (val === null || val === undefined) return true;
+    t = typeof val;
+    if (t === 'string' || t === 'number' || t === 'boolean') return true;
+    if (val instanceof ItemStackClass) {
+      if (!val.isEmpty()) {
+        id = itemToId.get(val.getItem());
+        if (id != null) hitMap[id] = true;
+      }
+      return true;
+    }
+    if (val instanceof IngredientClass) {
+      if (!isInput) return false;
+      if (val.isEmpty()) return true;
+      if (val.isCustom()) return false;
+      values = val.getValues();
+      if (values != null && values.size() === 1) {
+        holder = values.iterator().next();
+        if (holder != null) {
+          id = itemToId.get(holder.value());
+          if (id != null) hitMap[id] = true;
+        }
+      }
+      return true;
+    }
+    if (val instanceof SizedIngredientClass) {
+      return collectItemsFromValue(val.ingredient(), itemToId, hitMap, isInput);
+    }
+    if (val instanceof ListClass) {
+      for (i = 0, n = val.size(); i < n; i++) {
+        if (!collectItemsFromValue(val.get(i), itemToId, hitMap, isInput)) return false;
+      }
+      return true;
+    }
+    if (val instanceof OptionalClass) {
+      if (val.isPresent()) {
+        return collectItemsFromValue(val.get(), itemToId, hitMap, isInput);
+      }
+      return true;
+    }
+    if (Array.isArray(val)) {
+      for (i = 0; i < val.length; i++) {
+        if (!collectItemsFromValue(val[i], itemToId, hitMap, isInput)) return false;
+      }
+      return true;
+    }
+    if (typeof val.getClass === 'function') {
+      cls = val.getClass();
+      if (cls.isArray()) {
+        for (i = 0; i < val.length; i++) {
+          if (!collectItemsFromValue(val[i], itemToId, hitMap, isInput)) return false;
+        }
+        return true;
+      }
+      name = cls.getName();
+      if (name === 'java.lang.String' || name === 'java.lang.Integer' || name === 'java.lang.Long' ||
+          name === 'java.lang.Float' || name === 'java.lang.Double' || name === 'java.lang.Short' ||
+          name === 'java.lang.Byte' || name === 'java.lang.Boolean' || name === 'java.lang.Character' ||
+          name === 'net.minecraft.resources.Identifier' || name === 'net.minecraft.resources.ResourceKey' ||
+          name === 'net.minecraft.tags.TagKey' || cls.isEnum()) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function scanJsonForMatches(rawJson, itemRegex, idMap, hitMap) {
+    var m, id;
+    itemRegex.lastIndex = 0;
+    while ((m = itemRegex.exec(rawJson)) !== null) {
+      if (m.index > 0 && rawJson.charCodeAt(m.index - 1) === 35) continue; // skip '#' tag refs
+      id = m[0];
+      if (idMap[id] !== undefined) {
+        hitMap[id] = true;
+      }
+    }
+  }
+
   ServerEvents.recipes(event => {
-    const collected = collectUnifiedTags();
-    const unifiedTags = collected.tags;
-    const recipeFilter = buildRecipeFilter();
-    const tagIds = Object.keys(unifiedTags);
+    var collected = collectUnifiedTags();
+    var unifiedTags = collected.tags;
+    var tagIds = Object.keys(unifiedTags);
+    var inputReplacements = 0;
+    var outputReplacements = 0;
+    var recipeFilter, i, j, tagId, def, canonicalId, tagIngredient, itemId, itemObj, colon;
+    var excludedTypes, inputItemToId, outputItemToId, inputIdToTag, inputMatchArgs, outputIdToCanonical, namespaces;
+    var nsKeys, nsPattern, unifiedItemRegex;
+    var pendingInputs, pendingOutputs, unscannableInputIds, unscannableOutputIds;
+    var rid, inIds, outIds, idFilter;
 
-    let inputReplacements = 0;
-    let outputReplacements = 0;
+    if (ItemStackClass === null || IngredientClass === null || SizedIngredientClass === null ||
+        ListClass === null || OptionalClass === null || IdentityHashMapClass === null) {
+      recipeFilter = buildRecipeFilter();
+      for (i = 0; i < tagIds.length; i++) {
+        tagId = tagIds[i];
+        def = unifiedTags[tagId];
+        canonicalId = def.canonical;
+        tagIngredient = '#' + tagId;
+        for (j = 0; j < def.items.length; j++) {
+          itemId = def.items[j];
+          event.replaceInput(recipeFilter, { match: itemId, exact: true }, tagIngredient);
+          inputReplacements++;
+          if (itemId !== canonicalId) {
+            event.replaceOutput(recipeFilter, itemId, canonicalId);
+            outputReplacements++;
+          }
+        }
+      }
+      console.info(
+        '[OalgoCraft] unify_recipes: unified ' + tagIds.length + ' tags (' +
+        inputReplacements + ' input rules, ' + outputReplacements + ' output rules, source=' +
+        collected.source + ', mode=fallback-multi)'
+      );
+      return;
+    }
 
-    tagIds.forEach(tagId => {
-      const def = unifiedTags[tagId];
-      const canonicalId = def.canonical;
-      const tagIngredient = '#' + tagId;
+    // Build O(1) lookup tables once so we scan all recipes in a SINGLE pass instead of
+    // issuing 725 replaceInput/replaceOutput calls that fan out over alwaysInputs/alwaysOutputs.
+    excludedTypes = buildExcludedTypes();
+    inputItemToId = new IdentityHashMapClass(512);
+    outputItemToId = new IdentityHashMapClass(512);
+    inputIdToTag = {};
+    inputMatchArgs = {};
+    outputIdToCanonical = {};
+    namespaces = {};
 
-      def.items.forEach(itemId => {
-        // Replace ALL hardcoded item inputs (canonical + non-canonical) with #c:* tag
-        // using exact: true so broad tags like #c:ingots are never narrowed.
-        event.replaceInput(recipeFilter, { match: itemId, exact: true }, tagIngredient);
+    for (i = 0; i < tagIds.length; i++) {
+      tagId = tagIds[i];
+      def = unifiedTags[tagId];
+      canonicalId = def.canonical;
+      tagIngredient = '#' + tagId;
+
+      for (j = 0; j < def.items.length; j++) {
+        itemId = def.items[j];
+        itemObj = Item.getItem(itemId);
+        if (itemObj === null || itemObj === undefined) continue;
+
+        inputItemToId.put(itemObj, itemId);
+        inputIdToTag[itemId] = tagIngredient;
+        inputMatchArgs[itemId] = { match: itemId, exact: true };
         inputReplacements++;
 
-        // Replace ALL non-canonical recipe outputs with the single canonical item.
+        colon = itemId.indexOf(':');
+        if (colon > 0) {
+          namespaces[itemId.substring(0, colon)] = true;
+        }
+
         if (itemId !== canonicalId) {
-          event.replaceOutput(recipeFilter, itemId, canonicalId);
+          outputItemToId.put(itemObj, itemId);
+          outputIdToCanonical[itemId] = canonicalId;
           outputReplacements++;
         }
-      });
+      }
+    }
+
+    nsKeys = Object.keys(namespaces);
+    nsPattern = [];
+    for (i = 0; i < nsKeys.length; i++) {
+      nsPattern.push(escapeRegexNamespace(nsKeys[i]));
+    }
+    unifiedItemRegex = nsPattern.length > 0
+      ? new RegExp('(?:' + nsPattern.join('|') + '):[a-z0-9_./-]+', 'g')
+      : null;
+
+    pendingInputs = [];
+    pendingOutputs = [];
+    unscannableInputIds = [];
+    unscannableOutputIds = [];
+
+    event.forEachRecipe({}, recipe => {
+      var typeFn, inHits, outHits, inComplete, outComplete;
+      var inVals, outVals, k, entry, rawJson, recipeId, inHitKeys, outHitKeys;
+      if (!recipe || recipe.removed) return;
+      typeFn = recipe.type;
+      if (typeFn && excludedTypes[typeFn.idString]) return;
+
+      inHits = {};
+      outHits = {};
+      inComplete = true;
+      outComplete = true;
+
+      inVals = recipe.inputValues();
+      if (inVals !== null && inVals !== undefined) {
+        for (k = 0; k < inVals.length; k++) {
+          entry = inVals[k];
+          if (entry !== null && entry !== undefined) {
+            if (!collectItemsFromValue(entry.value, inputItemToId, inHits, true)) {
+              inComplete = false;
+              break;
+            }
+          }
+        }
+      }
+
+      outVals = recipe.outputValues();
+      if (outVals !== null && outVals !== undefined) {
+        for (k = 0; k < outVals.length; k++) {
+          entry = outVals[k];
+          if (entry !== null && entry !== undefined) {
+            if (!collectItemsFromValue(entry.value, outputItemToId, outHits, false)) {
+              outComplete = false;
+              break;
+            }
+          }
+        }
+      }
+
+      rawJson = null;
+      recipeId = null;
+      if (!inComplete || !outComplete) {
+        if (recipe.json !== null && recipe.json !== undefined && unifiedItemRegex !== null) {
+          rawJson = String(recipe.json);
+          if (!inComplete) scanJsonForMatches(rawJson, unifiedItemRegex, inputIdToTag, inHits);
+          if (!outComplete) scanJsonForMatches(rawJson, unifiedItemRegex, outputIdToCanonical, outHits);
+        } else {
+          recipeId = String(recipe.getOrCreateId());
+          if (!inComplete) unscannableInputIds.push(recipeId);
+          if (!outComplete) unscannableOutputIds.push(recipeId);
+        }
+      }
+
+      inHitKeys = Object.keys(inHits);
+      if (inHitKeys.length > 0) {
+        if (recipeId === null) recipeId = String(recipe.getOrCreateId());
+        for (k = 0; k < inHitKeys.length; k++) {
+          pendingInputs.push(recipeId);
+          pendingInputs.push(inHitKeys[k]);
+        }
+      }
+
+      outHitKeys = Object.keys(outHits);
+      if (outHitKeys.length > 0) {
+        if (recipeId === null) recipeId = String(recipe.getOrCreateId());
+        for (k = 0; k < outHitKeys.length; k++) {
+          pendingOutputs.push(recipeId);
+          pendingOutputs.push(outHitKeys[k]);
+        }
+      }
     });
+
+    // Apply matched replacements via O(1) IDFilter lookups after iteration completes.
+    for (i = 0; i < pendingInputs.length; i += 2) {
+      rid = pendingInputs[i];
+      itemId = pendingInputs[i + 1];
+      event.replaceInput({ id: rid }, inputMatchArgs[itemId], inputIdToTag[itemId]);
+    }
+    for (i = 0; i < pendingOutputs.length; i += 2) {
+      rid = pendingOutputs[i];
+      itemId = pendingOutputs[i + 1];
+      event.replaceOutput({ id: rid }, itemId, outputIdToCanonical[itemId]);
+    }
+
+    // Rare safety net for recipes with custom/unknown values and null recipe.json.
+    if (unscannableInputIds.length > 0) {
+      inIds = Object.keys(inputIdToTag);
+      for (i = 0; i < unscannableInputIds.length; i++) {
+        idFilter = { id: unscannableInputIds[i] };
+        for (j = 0; j < inIds.length; j++) {
+          itemId = inIds[j];
+          event.replaceInput(idFilter, inputMatchArgs[itemId], inputIdToTag[itemId]);
+        }
+      }
+    }
+    if (unscannableOutputIds.length > 0) {
+      outIds = Object.keys(outputIdToCanonical);
+      for (i = 0; i < unscannableOutputIds.length; i++) {
+        idFilter = { id: unscannableOutputIds[i] };
+        for (j = 0; j < outIds.length; j++) {
+          itemId = outIds[j];
+          event.replaceOutput(idFilter, itemId, outputIdToCanonical[itemId]);
+        }
+      }
+    }
 
     console.info(
       '[OalgoCraft] unify_recipes: unified ' + tagIds.length + ' tags (' +
-      inputReplacements + ' input rules, ' + outputReplacements + ' output rules, source=' +
-      collected.source + ')'
+      inputReplacements + ' input rules, ' + outputReplacements + ' output rules, ' +
+      (pendingInputs.length / 2) + ' in-hits, ' + (pendingOutputs.length / 2) + ' out-hits, ' +
+      unscannableInputIds.length + '/' + unscannableOutputIds.length + ' unscannable, source=' +
+      collected.source + ', mode=single-pass)'
     );
   });
 })();
