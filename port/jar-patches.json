@@ -16912,6 +16912,20 @@
         "--apply",
         "{mods}"
       ]
+    },
+    {
+      "script": "patch_createpackage_sync_ids_26_4.py",
+      "jars": [
+        "AE2-Suite-26.4.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/AE2-Suite-26.4.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/AE2-Suite-26.4.jar"
+      ]
     }
   ],
   "old": [
