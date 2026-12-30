@@ -43,11 +43,13 @@ public sealed partial class MinecraftLaunchService
 
     // Generational ZGC, the only ZGC mode since Java 24 (so no -XX:+ZGenerational): pauses under a millisecond,
     // deduplicates strings concurrently (-32% byte[]), uncommits idle heap after 30 s across all client tiers,
-    // and caps SoftMaxHeapSize=min(xmx-2, 12)G on >=14 GB heaps to leave headroom for OS/Vulkan/DH.
-    // AlwaysPreTouch stays OFF on clients so idle/menu memory commits lazily and uncommits cleanly.
+    // raises ZAllocationSpikeTolerance=6 to preempt sudden post-idle datapack/worldgen bursts, and caps
+    // SoftMaxHeapSize=min(xmx-2, 14)G on >=14 GB heaps (12G on 14G, 14G on >=16G) to stay above the 10.5-12 GB
+    // in-world working set while leaving OS/Vulkan/DH headroom. AlwaysPreTouch stays OFF on clients so idle/menu
+    // memory commits lazily and uncommits cleanly.
     private static readonly string[] ZgcFlags =
     {
-        "-XX:+UseZGC", "-XX:ZAllocationSpikeTolerance=5", "-XX:+UseStringDeduplication"
+        "-XX:+UseZGC", "-XX:ZAllocationSpikeTolerance=6", "-XX:+UseStringDeduplication"
     };
 
     // G1 tuned for the client (scripts/jvm_flags.py client_args); measured in documentation/PERFORMANCE.md.
@@ -173,6 +175,14 @@ public sealed partial class MinecraftLaunchService
         return ($"-Xms{xmsMb}M", $"-Xmx{xmxMb}M");
     }
 
+    /// <summary>
+    /// Computes the client ZGC <c>-XX:SoftMaxHeapSize</c> target in GB, or <c>null</c> when omitted (<c>&lt;14 GB</c>).
+    /// Leaves 2 GB headroom below <paramref name="configuredMemoryGb"/> capped at 14 GB (12 GB at 14 GB, 13 GB at 15 GB,
+    /// 14 GB at &gt;=16 GB) so ZGC's 95% High Usage trigger stays above the 10.5-12 GB in-world working set on 16 GB heaps.
+    /// </summary>
+    internal static int? ComputeZgcSoftMaxHeapGb(int configuredMemoryGb) =>
+        configuredMemoryGb >= 14 ? Math.Min(configuredMemoryGb - 2, 14) : null;
+
     /// <summary>The JVM flags for a collector using the current host's RAM and logical processor count.</summary>
     internal static IReadOnlyList<string> GcFlags(GarbageCollector collector) =>
         GcFlags(collector, GC.GetGCMemoryInfo().TotalAvailableMemoryBytes, Environment.ProcessorCount);
@@ -215,8 +225,8 @@ public sealed partial class MinecraftLaunchService
         else if (collector == GarbageCollector.Zgc)
         {
             flags.Add("-XX:ZUncommitDelay=30");
-            if (configuredMemoryGb >= 14)
-                flags.Add($"-XX:SoftMaxHeapSize={Math.Min(configuredMemoryGb - 2, 12)}G");
+            if (ComputeZgcSoftMaxHeapGb(configuredMemoryGb) is { } softMaxGb)
+                flags.Add($"-XX:SoftMaxHeapSize={softMaxGb}G");
         }
         flags.AddRange(CommonGcFlags);
         flags.Add(metaspaceFlag);
@@ -238,9 +248,18 @@ public sealed partial class MinecraftLaunchService
                 flags.Add("-XX:ConcGCThreads=3");
                 flags.Add("-XX:G1ConcRefinementThreads=6");
             }
-            else
+            else if (collector == GarbageCollector.Shenandoah)
             {
+                // Shenandoah runs with UseDynamicNumberOfGCThreads=false, so bound its static worker pool.
                 flags.Add("-XX:ConcGCThreads=4");
+            }
+            else if (processorCount > 32)
+            {
+                // Generational ZGC runs with UseDynamicNumberOfGCThreads=true and scales ergonomically
+                // to processorCount / 4 (4 on 16T, 6 on 24T, 8 on 32T). Hard-clamping ZGC to 4 on
+                // 24-32T hosts starves concurrent marking/relocation during 31-thread worldgen bursts;
+                // only bound >32T HEDT hosts at 8.
+                flags.Add("-XX:ConcGCThreads=8");
             }
             flags.Add("-XX:CICompilerCount=6");
         }
@@ -1143,7 +1162,9 @@ public sealed class LauncherPaths
     public string NeoForgeVersionJson => Path.Combine(ClientRoot, "versions", ProfileId, ProfileId + ".json");
     public string MinecraftVersionJson => Path.Combine(ClientRoot, "versions", MinecraftVersion, MinecraftVersion + ".json");
 
-    private (long Length, long MtimeTicks, string Version) _cachedMinecraftVersion;
+    private sealed record CachedMinecraftVersion(long Length, long MtimeTicks, string Version);
+
+    private volatile CachedMinecraftVersion? _cachedMinecraftVersion;
 
     /// <summary>The vanilla version the NeoForge profile builds on ("inheritsFrom"), else the platform's.</summary>
     public string MinecraftVersion
@@ -1156,7 +1177,7 @@ public sealed class LauncherPaths
                 if (!info.Exists)
                     return Platform.Minecraft;
                 var cached = _cachedMinecraftVersion;
-                if (cached.Version is not null && cached.Length == info.Length && cached.MtimeTicks == info.LastWriteTimeUtc.Ticks)
+                if (cached is not null && cached.Length == info.Length && cached.MtimeTicks == info.LastWriteTimeUtc.Ticks)
                     return cached.Version;
 
                 using var profile = JsonDocument.Parse(File.ReadAllText(info.FullName));
@@ -1165,7 +1186,7 @@ public sealed class LauncherPaths
                               parent.ValueKind == JsonValueKind.String && parent.GetString() is { Length: > 0 } id
                     ? id
                     : Platform.Minecraft;
-                _cachedMinecraftVersion = (info.Length, info.LastWriteTimeUtc.Ticks, version);
+                _cachedMinecraftVersion = new CachedMinecraftVersion(info.Length, info.LastWriteTimeUtc.Ticks, version);
                 return version;
             }
             catch (Exception e) when (e is IOException or JsonException or UnauthorizedAccessException) { }
