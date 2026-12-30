@@ -110,7 +110,9 @@ float convertHandDepth_2(in float depth, bool hand) {
 	return ndcDepth * 0.5 + 0.5;
 }
 
-uniform sampler2D shadowcolor1;
+#if DEBUG_VIEW == debug_SHADOWMAP || (DEBUG_VIEW == debug_LIGHTS && defined LPV_SHADOWS)
+	uniform sampler2D shadowcolor1;
+#endif
 
 float doVignette(in vec2 texcoord, in float noise){
 	float vignette = 1.0-clamp(1.0-length(texcoord-0.5),0.0,1.0);

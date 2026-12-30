@@ -279,7 +279,7 @@ void main() {
 
 		float falloff = min(max(1.0-dist/MAX_OCCLUSION_DISTANCE,0.0) * 2.0,1.0);
 
-		falloff = pow(1.0-pow(1.0-falloff,1.0),2.0);
+		falloff = falloff * falloff;
 
 		float maxdist = MAX_OCCLUSION_DISTANCE;
 		if(!ifPOM) maxdist = 0.0;
@@ -466,8 +466,9 @@ void main() {
 		#define EXCEPTIONAL_BLOCK(id) (id == 266 || id == BLOCK_REDSTONE_ORE_LIT || id == BLOCK_DEEPSLATE_REDSTONE_ORE_LIT)
 
 		if(EXCEPTIONAL_BLOCK(blockID) && alphaTestRef < 0.05) {
-			float s = 1 - min(min(Albedo.r,Albedo.g),Albedo.b) / max(max(Albedo.r,Albedo.g),Albedo.b);
-			SpecularTex.a = s > 0.1 ? pow(s, 1.5) * 0.9999 : 1.0;
+			float maxAlbedoC = max(max(Albedo.r, Albedo.g), Albedo.b);
+			float s = maxAlbedoC > 1e-5 ? 1.0 - min(min(Albedo.r, Albedo.g), Albedo.b) / maxAlbedoC : 0.0;
+			SpecularTex.a = s > 0.1 ? pow(max(s, 0.0), 1.5) * 0.9999 : 1.0;
 		}
 
 		gl_FragData[1].rg = SpecularTex.rg;

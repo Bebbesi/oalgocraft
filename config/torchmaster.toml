@@ -36,7 +36,7 @@
 	#Controls how often the flare should try to place lights. 1 means every tick, 10 every 10th tick, etc
 	# Default: 5
 	# Range: > 1
-	feralFlareTickRate = 5
+	feralFlareTickRate = 20
 	#The target minimum light level to place lights for
 	# Default: 10
 	# Range: 0 ~ 15

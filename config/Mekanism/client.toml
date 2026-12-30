@@ -25,7 +25,7 @@
 	#Range at which Block Entity Renderers added by Mekanism can render at, for example the contents of multiblocks. Vanilla defaults the rendering range for BERs to 64 for most blocks (for example chests), but uses a range of 256 for blocks like beacons and end gateways. Lowering this will likely increase your performance, at the cost of multiblock contents and wind generators 'popping' in
 	# Default: 256
 	# Range: 1 ~ 1024
-	berRange = 256
+	berRange = 128
 
 	#Settings for configuring Mekanism's Particles
 	[rendering.particle]
@@ -36,11 +36,11 @@
 		#How far (in blocks) from the player radiation particles can spawn.
 		# Default: 30
 		# Range: 2 ~ 64
-		radiationParticleRadius = 30
+		radiationParticleRadius = 20
 		#How many particles spawn when rendering radiation effects (scaled by radiation level).
 		# Default: 100
 		# Range: 0 ~ 1000
-		radiationParticleCount = 100
+		radiationParticleCount = 40
 		#Show bolts between the player and items when the Magnetic Attraction Unit is pulling items towards a player.
 		magneticAttraction = true
 		#Show bolts for various AOE tool behaviors such as tilling, debarking, and vein mining.

@@ -33,7 +33,7 @@ void main() {
 	vec3 position = mat3(gl_ModelViewMatrix) * vec3(gl_Vertex) + gl_ModelViewMatrix[3].xyz;
 	#ifdef DH_OVERDRAW_PREVENTION
 		vec3 worldpos = toShadowSpace(position);
-		overdrawCull = 1.0 - clamp(1.0 - length(worldpos) / far,0.0,1.0);
+		overdrawCull = 1.0 - clamp(1.0 - length(worldpos) / max(far, 1.0),0.0,1.0);
 	#else
 		overdrawCull = 1.0;
 	#endif

@@ -66,13 +66,6 @@
     {
       "type": "minecraft:filter",
       "pattern": {
-        "namespace": "^(ctl|trainutilities)$",
-        "path": "^item/barrier$"
-      }
-    },
-    {
-      "type": "minecraft:filter",
-      "pattern": {
         "namespace": "^simplyswords$",
         "path": "^item/bramblethorn_layer_old$"
       }

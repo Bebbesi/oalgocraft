@@ -48,6 +48,9 @@ vec3 quantize(const in vec3 val, const in int stepSize) {
 }
 
 vec4 applyNoise(in vec4 fragColor, const in vec3 viewPos, const in float viewDist) {
+	if (noiseDropoff != 0 && viewDist >= float(noiseDropoff)) {
+		return vec4(fragColor.rgb, 1.0);
+	}
 	// vec3 vertexNormal = normalize(cross(dFdy(vPos.xyz), dFdx(vPos.xyz)));
 	// // This bit of code is required to fix the vertex position problem cus of floats in the verted world position varuable
 	// vec3 fixedVPos = vPos.xyz + vertexNormal * 0.001;
@@ -88,6 +91,8 @@ vec4 applyNoise(in vec4 fragColor, const in vec3 viewPos, const in float viewDis
 /* RENDERTARGETS:1,7,8 */
 void main() {
     
+	float localDistSq = dot(localPos.xyz, localPos.xyz);
+
 	#ifdef DH_OVERDRAW_PREVENTION
 		#if OVERDRAW_MAX_DISTANCE == 0
 			float maxOverdrawDistance = far;
@@ -95,7 +100,8 @@ void main() {
 			float maxOverdrawDistance = OVERDRAW_MAX_DISTANCE;
 		#endif
 
-	if(clamp(1.0-length(localPos.xyz)/clamp(far - 32.0,32.0,maxOverdrawDistance),0.0,1.0) > 0.0 ){
+	float overdrawCutoff = clamp(far - 64.0, 16.0, maxOverdrawDistance);
+	if (localDistSq < overdrawCutoff * overdrawCutoff) {
 		discard;
 		return;
 	}
@@ -112,7 +118,7 @@ void main() {
     
 	// alpha is material masks, set it to 0.65 to make a DH LODs mask. 
 	#ifdef DH_NOISE_TEXTURE
-		vec4 Albedo = applyNoise(gcolor, localPos.rgb+cameraPosition, length(localPos.xyz));
+		vec4 Albedo = applyNoise(gcolor, localPos.rgb+cameraPosition, sqrt(localDistSq));
 	#else
 		vec4 Albedo = vec4(gcolor.rgb, 1.0);
 	#endif
@@ -127,7 +133,7 @@ void main() {
 
 	#ifdef AEROCHROME_MODE
 		if(dh_material_id == DH_BLOCK_LEAVES || dh_material_id == DH_BLOCK_WATER) { // leaves and waterlogged blocks
-			float grey = dot(Albedo.rgb, vec3(0.2, 01.0, 0.07));
+			float grey = dot(Albedo.rgb, vec3(0.2, 1.0, 0.07));
 			Albedo.rgb = mix(vec3(grey), aerochrome_color, 0.7);
 
 		} else if(dh_material_id == DH_BLOCK_GRASS) { // grass

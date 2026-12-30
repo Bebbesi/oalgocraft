@@ -39,7 +39,6 @@ flat in int isWater;
 flat in vec3 averageSkyCol_Clouds;
 flat in vec4 lightCol;
 flat in vec3 WsunVec;
-flat in vec3 WsunVec2;
 
 #include "/lib/DistantHorizons_projections.glsl"
 
@@ -70,24 +69,30 @@ uniform float rainStrength;
 	#include "/lib/volumetricClouds.glsl"
 #endif
 
-float GGX(vec3 n, vec3 v, vec3 l, float r, float f0) {
-	r = max(pow(max(r, 1e-6), 2.5), 0.0001);
+float GGX(vec3 n, vec3 v, vec3 l, float r, float aaVariance, float f0) {
+	r = max(r * r + aaVariance, 0.0001);
 
-	vec3 h = l + v;
-	float hn = inversesqrt(max(dot(h, h), 1e-8));
+	vec3 h = safeNormalize(l + v);
+	float dotLH = clamp(dot(h, l), 0.0, 1.0);
+	float dotNH = clamp(dot(n, h), 0.0, 1.0);
+	float dotNL = clamp(dot(n, l), 0.0, 1.0);
 
-	float dotLH = clamp(dot(h,l)*hn,0.,1.);
-	float dotNH = clamp(dot(h,n)*hn,0.,1.) ;
-	float dotNL = clamp(dot(n,l),0.,1.);
-	float dotNHsq = dotNH*dotNH;
+	float denom = dotNH * (r - 1.0) + 1.0;
+	denom = max(3.141592653589793 * denom * denom, 1e-6);
+	float D = r / denom;
 
-	float denom = dotNHsq * r - dotNHsq + 1.;
-	float D = r / (3.141592653589793 * denom * denom);
+	float F = f0 + (1.0 - f0) * exp2((-5.55473 * dotLH - 6.98316) * dotLH);
+	float k2 = 0.25 * r;
 
-	float F = f0 + (1. - f0) * exp2((-5.55473*dotLH-6.98316)*dotLH);
-	float k2 = .25 * r;
+	return dotNL * D * F / max(dotLH * dotLH * (1.0 - k2) + k2, 1e-6);
+}
 
-	return dotNL * D * F / (dotLH*dotLH*(1.0-k2)+k2);
+float dhShlickFresnel(float XdotN) {
+	float shlickFresnel = clamp(1.0 + XdotN, 0.0, 1.0);
+	const float curves = 0.0183156389;     // exp(-4.0) for roughness = 0.0
+	const float brightness = 0.0497870684; // exp(-3.0) for roughness = 0.0
+	shlickFresnel = pow(max(1.0 - pow(max(1.0 - shlickFresnel, 0.0), mix(1.0, 1.9, curves)), 0.0), mix(5.0, 2.6, curves));
+	return mix(0.0, mix(1.0, 0.065, brightness), clamp(shlickFresnel, 0.0, 1.0));
 }
 
 uniform int framemod8;
@@ -98,13 +103,18 @@ vec3 rayTrace(vec3 dir, vec3 position,float dither, float fresnel, bool inwater)
 	float quality = mix(5.0,SSR_STEPS,fresnel);
 	vec3 clipPosition = DH_toClipSpace3(position);
 	float rayLength = ((position.z + dir.z * dhFarPlane*sqrt(3.0)) > -dhNearPlane)
-					?(-dhNearPlane - position.z) / dir.z
+					?(-dhNearPlane - position.z) / (abs(dir.z) > 1e-5 ? dir.z : -1e-5)
 					:dhFarPlane*sqrt(3.0);
-	vec3 direction = normalize(DH_toClipSpace3(position+dir*rayLength)-clipPosition);  //convert to clip space
-	direction.xy = normalize(direction.xy);
+	vec3 direction = safeNormalize(DH_toClipSpace3(position+dir*rayLength)-clipPosition);  //convert to clip space
+	direction.xy = safeNormalize(direction.xy);
 
 	//get at which length the ray intersects with the edge of the screen
-	vec3 maxLengths = (step(0.,direction)-clipPosition) / direction;
+	vec3 safeDir = vec3(
+		abs(direction.x) > 1e-6 ? direction.x : (direction.x < 0.0 ? -1e-6 : 1e-6),
+		abs(direction.y) > 1e-6 ? direction.y : (direction.y < 0.0 ? -1e-6 : 1e-6),
+		abs(direction.z) > 1e-6 ? direction.z : (direction.z < 0.0 ? -1e-6 : 1e-6)
+	);
+	vec3 maxLengths = (step(0.,direction)-clipPosition) / safeDir;
 	float mult = min(min(maxLengths.x,maxLengths.y),maxLengths.z);
 
 	vec3 stepv = direction * mult / quality * vec3(RENDER_SCALE,1.0);
@@ -151,18 +161,8 @@ void main() {
 
 		bool iswater = isWater > 0;
 
-		float material = 0.7;
-		if(iswater) material = 1.0;
-
-		vec3 normals = normalize(normals_and_materials.xyz);
-		if (!gl_FrontFacing) normals = -normals;
-
-		vec3 worldSpaceNormals =  mat3(gbufferModelViewInverse) * normals;
-
 		vec3 viewPos = pos.xyz;
 		vec3 playerPos = toWorldSpace(viewPos);
-		float trCl = clamp(1.0 - length(playerPos)/(far-8.0),0.0,1.0);
-		float transition = exp(-25.0 * trCl * trCl);
 
 		#ifdef DH_OVERDRAW_PREVENTION
 			#if OVERDRAW_MAX_DISTANCE == 0
@@ -171,24 +171,42 @@ void main() {
 				float maxOverdrawDistance = OVERDRAW_MAX_DISTANCE;
 			#endif
 
-			if(length(playerPos) < clamp(far-16*4, 16, maxOverdrawDistance) ){ discard; return;}
+			float overdrawCutoff = clamp(far - 64.0, 16.0, maxOverdrawDistance);
+			if (dot(playerPos, playerPos) < overdrawCutoff * overdrawCutoff || texture2D(depthtex0, gl_FragCoord.xy * texelSize).x < 1.0) {
+				discard;
+				return;
+			}
 		#endif
+
+		float material = 0.7;
+		if(iswater) material = 1.0;
+
+		vec3 normals = safeNormalize(normals_and_materials.xyz);
+		if (!gl_FrontFacing) normals = -normals;
+
+		vec3 worldSpaceNormals = safeNormalize(mat3(gbufferModelViewInverse) * normals);
 
 		vec3 waterNormals = worldSpaceNormals;
 
 		if(iswater && abs(worldSpaceNormals.y) > 0.1){
-			vec3 waterPos = (playerPos+cameraPosition).xzy;
+			vec3 waterPos = (playerPos + cameraPosition).xzy;
 
-			vec3 bump = normalize(getWaveNormal(waterPos, playerPos, true));
+			vec3 bump = safeNormalize(getWaveNormal(waterPos, playerPos, true));
 
-			float bumpmult = WATER_WAVE_STRENGTH;
+			float bumpmult = WATER_WAVE_STRENGTH + 0.5 * rainStrength;
 
-			bump = bump * vec3(bumpmult, bumpmult, bumpmult) + vec3(0.0f, 0.0f, 1.0f - bumpmult);
+			bump = bump * bumpmult + vec3(0.0, 0.0, 1.0 - bumpmult);
 
-			waterNormals.xz = bump.xy;
+			float waterSignY = worldSpaceNormals.y >= 0.0 ? 1.0 : -1.0;
+			waterNormals = safeNormalize(vec3(bump.x, waterSignY * bump.z, bump.y));
 		}
 
-		normals = worldToView(waterNormals);
+		vec3 dhDndu = dFdx(waterNormals);
+		vec3 dhDndv = dFdy(waterNormals);
+		float waterSpecAa = iswater ? clamp((dot(dhDndu, dhDndu) + dot(dhDndv, dhDndv)) * 0.18, 0.0, 0.04) : 0.0;
+		if (any(isnan(dhDndu)) || any(isinf(dhDndu)) || any(isnan(dhDndv)) || any(isinf(dhDndv))) waterSpecAa = 0.0;
+
+		normals = safeNormalize(worldToView(waterNormals));
 
 		gl_FragData[0] = gcolor;
 		// float UnchangedAlpha = gl_FragData[0].a;
@@ -197,7 +215,7 @@ void main() {
 
 		if(iswater){
 			#ifdef Vanilla_like_water
-				Albedo *= sqrt(luma(Albedo));
+				Albedo *= sqrt(max(luma(Albedo), 0.0));
 			#else
 				Albedo = vec3(0.0);
 				gl_FragData[0].a = 1.0/255.0;
@@ -251,17 +269,19 @@ void main() {
 				}
 			#endif
 
-			Shadows *= GetCloudShadow(playerPos + cameraPosition, WsunVec);
+			if (NdotL > 0.0) {
+				Shadows *= GetCloudShadow(playerPos + cameraPosition, WsunVec);
+			}
 
     			Direct_lighting = DirectLightColor * NdotL * Shadows;
 
     			vec3 AmbientLightColor = averageSkyCol_Clouds/900.0 ;
 
-    			vec3 ambientcoefs = worldSpaceNormals.xyz / dot(abs(worldSpaceNormals.xyz), vec3(1.0));
-    			float SkylightDir = ambientcoefs.y*1.5;
-    
-    			float skylight = max(pow(max(worldSpaceNormals.y*0.5+0.5, 1e-6), 0.1) + SkylightDir, 0.2);
-    			AmbientLightColor *= skylight;
+			vec3 ambientcoefs = worldSpaceNormals.xyz / max(dot(abs(worldSpaceNormals.xyz), vec3(1.0)), 1e-6);
+			float SkylightDir = ambientcoefs.y * 1.5;
+
+			float skylight = max(pow(max(worldSpaceNormals.y * 0.5 + 0.5, 1e-6), 0.1) + SkylightDir, 0.2);
+			AmbientLightColor *= skylight;
 		#endif
 
 		#ifndef OVERWORLD_SHADER
@@ -272,68 +292,78 @@ void main() {
 
 		vec3 FinalColor = (Indirect_lighting + Direct_lighting) * Albedo;
 
-		// specular
+		// specular (aligned with /lib/specular.glsl for seamless vanilla-to-DH water transition)
 		#ifdef FORWARD_SPECULAR
-			vec3 Reflections_Final = vec3(0.0);
+			vec3 diffusePremul = FinalColor * gl_FragData[0].a;
+			vec3 Reflections_Final = diffusePremul;
 			vec4 Reflections = vec4(0.0);
-			vec3 BackgroundReflection = FinalColor; 
+			vec3 BackgroundReflection = diffusePremul;
 			vec3 SunReflection = vec3(0.0);
 
 			float roughness = 0.0;
 			float f0 = 0.02;
-			// f0 = 0.9;
 
-			vec3 reflectedVector = reflect(normalize(viewPos), normals);
-			float normalDotEye = dot(normals, normalize(viewPos));
+			vec3 worldViewDir = safeNormalize(playerPos);
+			vec3 worldReflected = safeNormalize(reflect(worldViewDir, waterNormals));
+			vec3 reflectedVector = safeNormalize(worldToView(worldReflected));
+			float normalDotEye = dot(waterNormals, worldViewDir);
 
-			float fresnel =  pow(clamp(1.0 + normalDotEye, 1e-6, 1.0), 5.0);
-
-			fresnel = mix(f0, 1.0, fresnel);
+			float shlickFresnel = dhShlickFresnel(normalDotEye);
 
 			#ifdef SNELLS_WINDOW
-				if(isEyeInWater == 1) fresnel = pow(clamp(1.5 + normalDotEye, 1e-6, 1.0), 25.0);
+				if(isEyeInWater == 1 && iswater) {
+					shlickFresnel = mix(shlickFresnel, 1.0, min(max(0.98 - (1.0 - shlickFresnel), 0.0) / (1.0 - 0.98), 1.0));
+				}
+			#endif
+
+			float fresnel = f0 + (1.0 - f0) * shlickFresnel;
+
+			#ifdef OVERWORLD_SHADER
+				float skyLm = clamp(lightmapCoords.y * 1.05, 0.0, 1.0);
+				float skyReflT = clamp((skyLm - 0.6) * 2.5, 0.0, 1.0);
+				float skyReflMask = skyReflT * skyReflT;
+			#else
+				float skyReflMask = 1.0;
 			#endif
 
 			#if defined FORWARD_ENVIORNMENT_REFLECTION && defined DH_SCREENSPACE_REFLECTIONS && defined DH_AMBIENT_OCCLUSION
-				vec3 rtPos = rayTrace(reflectedVector, viewPos, interleaved_gradientNoise_temporal(), fresnel, false);
-				if (rtPos.z < 1.){
+				vec3 rtPos = rayTrace(reflectedVector, viewPos, interleaved_gradientNoise_temporal(), shlickFresnel, false);
+				if (rtPos.z < 1.0){
 					vec3 previousPosition = toPreviousPos(DH_toScreenSpace(rtPos));
-					previousPosition.xy = projMAD(dhPreviousProjection, previousPosition).xy / -previousPosition.z * 0.5 + 0.5;
+					previousPosition.xy = projMAD(dhPreviousProjection, previousPosition).xy / max(-previousPosition.z, 1e-5) * 0.5 + 0.5;
 					previousPosition.xy = clamp(previousPosition.xy, 0.0, 1.0);
 					Reflections.a = 1.0;
 					Reflections.rgb = texture2D(colortex5, previousPosition.xy).rgb;
 				}
-        		#endif
+			#endif
 
 			#ifdef FORWARD_BACKGROUND_REFLECTION
-				BackgroundReflection = skyCloudsFromTex(mat3(gbufferModelViewInverse) * reflectedVector, colortex4).rgb / 1200.0; 
+				BackgroundReflection = skyCloudsFromTex(worldReflected, colortex4).rgb / 1200.0;
+				if (isEyeInWater == 1) {
+					BackgroundReflection *= exp(-vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B) * 15.0) * 2.0;
+				}
 			#endif
 
 			#ifdef OVERWORLD_SHADER
 			#ifdef WATER_SUN_SPECULAR
-				SunReflection = (DirectLightColor * Shadows) * GGX(normalize(normals), -normalize(viewPos), normalize(WsunVec2), roughness, f0) * (1.0-Reflections.a);
+				if (max(max(DirectLightColor.r, DirectLightColor.g), DirectLightColor.b) > 1e-6 && dot(waterNormals, WsunVec) > 0.0) {
+					SunReflection = Sun_specular_Strength * (DirectLightColor * Shadows) * GGX(waterNormals, -worldViewDir, WsunVec, roughness, waterSpecAa, f0);
+				}
 			#endif
 			#endif
 
-			Reflections_Final = mix(FinalColor, mix(BackgroundReflection, Reflections.rgb, Reflections.a), fresnel);
+			vec3 envReflection = mix(diffusePremul, BackgroundReflection, skyReflMask);
+			envReflection = mix(envReflection, Reflections.rgb, Reflections.a);
+			Reflections_Final = mix(diffusePremul, envReflection, fresnel);
 			Reflections_Final += SunReflection;
 
-			gl_FragData[0].a = gl_FragData[0].a + (1.0-gl_FragData[0].a) * fresnel;
+			gl_FragData[0].a = gl_FragData[0].a + (1.0 - gl_FragData[0].a) * fresnel;
 	
-			gl_FragData[0].rgb = clamp(Reflections_Final / gl_FragData[0].a * 0.1,0.0,65000.0);
+			gl_FragData[0].rgb = clamp(Reflections_Final / max(gl_FragData[0].a, 1e-4) * 0.1, 0.0, 65000.0);
 
-			if (gl_FragData[0].r > 65000.) gl_FragData[0].rgba = vec4(0.0);
+			if (any(isnan(gl_FragData[0])) || any(isinf(gl_FragData[0])) || gl_FragData[0].r > 65000.0) gl_FragData[0].rgba = vec4(0.0);
 		#else
 			gl_FragData[0].rgb = FinalColor * 0.1;
-		#endif
-	    
-		#ifdef DH_OVERDRAW_PREVENTION
-			float distancefade = min(max(1.0 - length(playerPos)/clamp(far-16*4, 16, maxOverdrawDistance),0.0)*5,1.0);
-
-			if(texture2D(depthtex0, gl_FragCoord.xy*texelSize).x < 1.0 || distancefade > 0.0){
-				gl_FragData[0].a = 0.0;
-				material = 0.0;
-			}
 		#endif
 
 		#if DEBUG_VIEW == debug_DH_WATER_BLENDING

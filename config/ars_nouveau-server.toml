@@ -77,4 +77,4 @@
 	#The number of game ticks the planarium will batch notifying nearby players if the dimension was changed.
 	# Default: 5
 	# Range: 1 ~ 200
-	planariumUpdateRate = 5
+	planariumUpdateRate = 10

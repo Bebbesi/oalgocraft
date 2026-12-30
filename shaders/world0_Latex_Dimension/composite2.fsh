@@ -325,7 +325,8 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 
 	for (int i = 0; i < int(steps); i++) {
-		
+		if (any(lessThan(screenPos.xy, vec2(0.0))) || any(greaterThan(screenPos.xy, RENDER_SCALE))) break;
+
 		float samplePos = texture2D(depthtex2, screenPos.xy).x;
 		
 		#ifdef DISTANT_HORIZONS
@@ -338,6 +339,7 @@ float SSRT_FlashLight_Shadows(vec3 viewPos, bool depthCheck, vec3 lightDir, floa
 
 			// if (calcthreshold < 0.035) 
 			Shadow = 0.0;
+			break;
 		} 
 		screenPos += rayDir;
 	}
@@ -379,6 +381,7 @@ void BilateralUpscale_REUSE_Z(sampler2D tex1, sampler2D tex2, sampler2D depth, v
 	float SUM = 1.0;
 
 	#ifdef LIGHTING_EFFECTS_BLUR_FILTER
+		#if defined Variable_Penumbra_Shadows || indirect_effect == 1
 		for (int i = 0; i < 4; i++) {
 
 			ivec2 radius = getRadius[i];
@@ -401,6 +404,7 @@ void BilateralUpscale_REUSE_Z(sampler2D tex1, sampler2D tex2, sampler2D depth, v
 
 			SUM += EDGES;
 		}
+		#endif
 	#endif
 
 	#ifdef Variable_Penumbra_Shadows
@@ -1362,7 +1366,11 @@ void main() {
 		// water absorbtion will impact ALL light coming up from terrain underwater.
 		gl_FragData[0].rgb *= Absorbtion;
 
-		vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#ifdef DISTANT_HORIZONS
+			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, colortex12, gl_FragCoord.xy - 1.5, DH_mixedLinearZ);
+		#else
+			vec4 vlBehingTranslucents = BilateralUpscale_VLFOG(colortex13, depthtex1, gl_FragCoord.xy - 1.5, ld(z));
+		#endif
 		#ifdef OVERWORLD_SHADER
 			if (swappedDepth < 1.0 && eyeSkyFactor < 0.999) {
 				float vlCavernAtten = 1.0 - eyeSkyFactor;
