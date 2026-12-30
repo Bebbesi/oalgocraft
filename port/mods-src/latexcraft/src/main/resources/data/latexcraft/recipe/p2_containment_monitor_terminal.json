@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IGI",
+    "CRC",
+    "IBI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:containment_glass",
+    "C": "minecraft:redstone",
+    "R": "latexcraft:cell_light_strip",
+    "B": "latexcraft:reinforced_prison_wall"
+  },
+  "result": {
+    "id": "latexcraft:containment_monitor_terminal",
+    "count": 1
+  }
+}

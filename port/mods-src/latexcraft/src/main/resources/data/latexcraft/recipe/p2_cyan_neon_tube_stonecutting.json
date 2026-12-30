@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:cell_light_strip",
+  "result": {
+    "id": "latexcraft:cyan_neon_tube",
+    "count": 2
+  }
+}

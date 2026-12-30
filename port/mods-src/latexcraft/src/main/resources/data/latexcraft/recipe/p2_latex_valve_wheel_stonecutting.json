@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:industrial_steel_pillar",
+  "result": {
+    "id": "latexcraft:latex_valve_wheel",
+    "count": 1
+  }
+}

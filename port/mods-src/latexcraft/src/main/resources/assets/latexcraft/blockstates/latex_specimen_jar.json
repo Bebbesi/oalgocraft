@@ -1,0 +1,19 @@
+{
+  "variants": {
+    "facing=north": {
+      "model": "latexcraft:block/latex_specimen_jar"
+    },
+    "facing=east": {
+      "model": "latexcraft:block/latex_specimen_jar",
+      "y": 90
+    },
+    "facing=south": {
+      "model": "latexcraft:block/latex_specimen_jar",
+      "y": 180
+    },
+    "facing=west": {
+      "model": "latexcraft:block/latex_specimen_jar",
+      "y": 270
+    }
+  }
+}

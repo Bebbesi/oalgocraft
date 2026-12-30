@@ -1,0 +1,14 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "BBB"
+  ],
+  "key": {
+    "B": "latexcraft:reinforced_prison_wall"
+  },
+  "result": {
+    "id": "latexcraft:industrial_steel_slab",
+    "count": 6
+  }
+}

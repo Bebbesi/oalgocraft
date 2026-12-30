@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/industrial_vent_block_top",
+    "side": "latexcraft:block/industrial_vent_block"
+  }
+}

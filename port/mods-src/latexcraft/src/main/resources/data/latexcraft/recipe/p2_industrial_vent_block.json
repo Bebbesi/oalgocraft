@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "IRI",
+    "IGI",
+    "IRI"
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "R": "latexcraft:vulcanized_rubber",
+    "G": "latexcraft:drain_grate"
+  },
+  "result": {
+    "id": "latexcraft:industrial_vent_block",
+    "count": 4
+  }
+}

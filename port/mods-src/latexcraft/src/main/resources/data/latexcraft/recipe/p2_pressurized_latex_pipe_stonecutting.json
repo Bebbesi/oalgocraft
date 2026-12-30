@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:industrial_steel_pillar",
+  "result": {
+    "id": "latexcraft:pressurized_latex_pipe",
+    "count": 2
+  }
+}

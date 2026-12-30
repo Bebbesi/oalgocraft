@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/cube_column",
+  "textures": {
+    "end": "latexcraft:block/hazard_striped_concrete_top",
+    "side": "latexcraft:block/hazard_striped_concrete"
+  }
+}

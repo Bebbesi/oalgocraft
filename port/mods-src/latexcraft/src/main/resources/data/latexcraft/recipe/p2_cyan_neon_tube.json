@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "DGD",
+    " I "
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "D": "minecraft:cyan_dye",
+    "G": "latexcraft:cell_light_strip"
+  },
+  "result": {
+    "id": "latexcraft:cyan_neon_tube",
+    "count": 4
+  }
+}

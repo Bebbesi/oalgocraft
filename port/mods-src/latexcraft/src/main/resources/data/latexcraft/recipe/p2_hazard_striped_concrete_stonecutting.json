@@ -1,0 +1,8 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": "latexcraft:caution_trim_block",
+  "result": {
+    "id": "latexcraft:hazard_striped_concrete",
+    "count": 1
+  }
+}

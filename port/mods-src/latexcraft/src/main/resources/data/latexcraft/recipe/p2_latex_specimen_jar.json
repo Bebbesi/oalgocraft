@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " I ",
+    "GCG",
+    " I "
+  ],
+  "key": {
+    "I": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:containment_glass",
+    "C": "latexcraft:obsidian_latex_crystal"
+  },
+  "result": {
+    "id": "latexcraft:latex_specimen_jar",
+    "count": 2
+  }
+}
