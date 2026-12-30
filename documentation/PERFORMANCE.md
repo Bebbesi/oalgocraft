@@ -1,12 +1,43 @@
-# OalgoCraft Performance Guide & Benchmarks (MC 26.4 / `v1.0.26`)
+# OalgoCraft Performance Guide & Benchmarks (MC 26.4 / `v1.0.73`)
 
-This document covers the active performance stack, JVM & Netty flag profiles, Wave 2 & Wave 6 Java optimizations, 30-suite JAR fusion, and verified multi-hardware benchmarks for **OalgoCraft `v1.0.26`** on **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, and **Eclipse Temurin Java 25 LTS (`25.0.5.1+2-LTS`)** with Vulkan rendering (`Sodium` + `Iris` + `Distant Horizons 3.4.1` + `SeedGen 0.9.1`).
+This document covers the active performance stack, the **`v1.0.73` 14-mod MC 26.4 / Java 25 performance bundle**, JVM & Netty flag profiles, Wave 2 & Wave 6 Java optimizations, 30+ fused suites, and verified multi-hardware benchmarks for **OalgoCraft `v1.0.73`** on **Minecraft `26.4`**, **NeoForge `26.4.0.32-beta`**, and **Eclipse Temurin Java 25 LTS (`25.0.5.1+2-LTS`)** with Vulkan rendering (`Sodium` + `Iris` + `Distant Horizons 3.4.1` + `SeedGen 0.9.1`).
 
 Historical Minecraft `1.21.1` RAM/startup optimization passes are preserved at the bottom for reference.
 
 ---
 
-## 1. Active Performance Architecture (`v1.0.26`, `v1.0.22` Multi-Rig Baseline)
+## 0. `v1.0.73` 14-Mod Performance Bundle & Verified A/B Benchmarks (2026-12-30)
+
+OalgoCraft `v1.0.73` distributes **`159` client JARs in Cloudflare R2** and **`142` live dedicated-server JARs** (incl. server-only `gpucraft-2.0.6.jar` and `0` client-only JARs).
+
+### Curated Performance Stack (14 Mods / 18 JARs)
+
+- **Dual (Client + Server, 12 JARs):**
+  - `ModernFix-mVUS` (`5.29.1+mc26.4.1`) with surgical zero-overlap `config/modernfix-mixins.properties` (disabling all mixins overlapping `oalgocraft-core`/`oalgocraft-client`/Sodium/Create plus `chunk_deadlock` and `release_protochunks`, enabling compact bit storage, entity models, registries, unihex font compression, wall shape dedup, encoder leak fix, biome lookups, enclosed water tick skip, and GC alloc reductions).
+  - `Does It Tick?` (`2.0.0+26.4`) + `Chunk Activity Tracker` (`2.0.0+26.4`) with Create/Sable/boss/villager/projectile whitelist (`config/does_it_tick-common.toml`).
+  - `Cerulean` (`2.0.0+26.4`) — advancement inventory-check optimization.
+  - `Fast Paintings` (`26.4-1.4.1`) & `Fast Item Frames` (`v26.4.0`, ported to `puzzleslib 26.4.1`).
+  - `Async Logger` (`2.2.3+26.3`) & `Put a Plug In It` (`papi` `26.4-1.4.2`, GeckoLib/IE/Iron's Spellbooks/JEI/Oritech/YUNG's leak fixes).
+  - `Neruina` (`3.3.5+26.4`, ported to `26.4.0.32-beta`) + `Configurable` (`3.5.4+26.4.1`) — ticking entity/block-entity crash resilience.
+  - `Krypton Reno` (`26.3.2-26.4`) + `SpringLotus` (`1.2.2+26.4`) ported to `26.4.0.32-beta` / Java 25 — native Windows x86_64 **`RecastXZ 3`** compression + zero-alloc Netty/VarInt/ServerEntity micro-optimizations (experimental packet culling disabled).
+- **Client-Only (6 JARs, excluded from dedicated servers via `scripts/package.py`):**
+  - `Gnetum` (`4.8.0+26.4.1`, Vulkan HUD pass distribution), `Ixeris` (`4.7.1+26.4`, SDL3 off-thread input), `RRLS` (`5.3.0+mc26.4`, ported to `26.4.0.32-beta`), `RSLS` (`1.5.0`, async sound engine), and `Sodium Leaf Culling` (`2.0.0+26.4`, `HOLLOW` mode preserving Better-Leaves) + `Sodium Options API` (`2.0.0+26.4`).
+
+### Verified Client A/B Results (`v1.0.72` `141` JARs vs `v1.0.73` `159` JARs — RTX 5090, Identical World Template)
+
+| Phase / Metric | Baseline (`v1.0.72`, 141 JARs) | Perf Bundle (`v1.0.73`, 159 JARs) | Delta |
+|---|---:|---:|---:|
+| **Boot → Menu** | `73.04s` | **`65.11s`** | **-7.93s (-10.9%)** |
+| **World Load (template)** | `52.93s` | **`41.01s`** | **-11.92s (-22.5%)** |
+| **Overworld Normal (Shaders OFF)** | `158.8` FPS · `16.32 ms` MSPT | **`307.8` FPS** · **`13.13 ms`** MSPT | **+93.8% FPS** · **-19.5% MSPT** |
+| **Overworld Bliss Vulkan (`F8` ON)** | `77.2` FPS · `13.38 ms` MSPT | **`114.2` FPS** · **`8.42 ms`** MSPT | **+47.9% FPS** · **-37.1% MSPT** |
+| **`/latexdim` Bliss + Better-Leaves** | `52.6` FPS (`min 34`) · `14.44 ms` · `9045 MiB` | **`57.2` FPS (`min 45`)** · **`12.43 ms`** · **`8733 MiB`** | **+8.7% FPS** · **-13.9% MSPT** · **-312 MiB** |
+| **Post-`F8` Reload (`/latexdim`)** | `77.6` FPS · `8.83 ms` · `9944 MiB` | **`80.2` FPS** · **`7.47 ms`** · **`9253 MiB`** | **+3.4% FPS** · **-15.4% MSPT** · **-691 MiB** |
+| **Dedicated Server (ZGC, `142` JARs)** | `Done (8.8s)` | **`Done (6.0–8.7s)` · `20.000 TPS` (`2.97 ms/t`)** | **`RecastXZ 3` active · `0` errors** |
+
+---
+
+## 1. Historical Performance Architecture (`v1.0.26`, `v1.0.22` Multi-Rig Baseline)
 
 OalgoCraft `v1.0.26` distributes **`132` client JARs in R2** (`Iris` present, `Radiante` absent), **`122` dedicated-server JARs** (incl. `FastWorkbench`, `ScalableLux`, and server-only `gpucraft-2.0.6.jar`), **`133` union**, and **`546` mod IDs** built around **30 fused suites** (updating `oalgocraft-core`, `oalgocraft-client`, and `Quark-Suite` on top of the `v1.0.22` baseline of `130` client / `120` server JARs and `gpucraft-2.0.5.jar`).
 
