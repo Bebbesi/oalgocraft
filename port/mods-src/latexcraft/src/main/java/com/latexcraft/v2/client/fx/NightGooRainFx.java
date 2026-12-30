@@ -163,11 +163,10 @@ public final class NightGooRainFx {
         }
 
         ParticleStatus particleStatus = options != null ? options.particles().get() : ParticleStatus.ALL;
-        if (particleStatus == ParticleStatus.MINIMAL) {
-            if (activeOrbCount > 0 || activeRingCount > 0) {
-                reset();
-            }
-            return;
+        boolean minimal = (particleStatus == ParticleStatus.MINIMAL);
+        boolean decreased = (particleStatus == ParticleStatus.DECREASED);
+        if (minimal && activeRingCount > 0) {
+            clearSplashRings();
         }
 
         long clockTicks = level.getDefaultClockTime();
@@ -178,21 +177,21 @@ public final class NightGooRainFx {
         double camY = cameraEntity.getY();
         double camZ = cameraEntity.getZ();
 
-        // 1. Spawn new nighttime falling glossy goo orbs within the bounded 48-slot ring buffer
+        // 1. Spawn new nighttime falling glossy goo orbs within ParticleStatus-scaled FPS budget
         if (nightIntensity > 0.005f) {
-            boolean reduced = (particleStatus == ParticleStatus.DECREASED);
-            int maxTarget = reduced ? 18 : 36;
+            int maxTarget = maxTargetOrbsFor(particleStatus);
             int targetActive = Math.max(1, Math.round(maxTarget * nightIntensity));
-            int spawnBudget = (reduced || nightIntensity < 0.45f) ? 1 : 2;
+            int spawnBudget = (minimal || decreased || nightIntensity < 0.45f) ? 1 : 2;
+            float spawnChance = minimal ? 0.18f : (decreased ? 0.30f : 0.46f);
             for (int s = 0; s < spawnBudget && activeOrbCount < targetActive; s++) {
-                if (rand.nextFloat() <= 0.46f * nightIntensity) {
+                if (rand.nextFloat() <= spawnChance * nightIntensity) {
                     spawnOrb(level, rand, camX, camY, camZ, gameTime, nightIntensity);
                 }
             }
         }
 
-        // 2. Advance active expanding ground-impact radial goo splash rings
-        if (activeRingCount > 0) {
+        // 2. Advance active expanding ground-impact radial goo splash rings (skipped on MINIMAL)
+        if (!minimal && activeRingCount > 0) {
             stepSplashRings(level, rand, particleStatus);
         }
 
@@ -244,44 +243,46 @@ public final class NightGooRainFx {
             ORB_Y[i] = ny;
             ORB_Z[i] = nz;
 
-            // Render luminous falling orb core + interpolated comet-like viscous ribbon trail
+            // Render glossy falling orb core + ParticleStatus-gated trails (zero extra trails on MINIMAL)
             int colorIdx = ORB_COLOR[i];
             level.addParticle(
                     ORB_CORE_PARTICLES[colorIdx],
                     nx, ny, nz,
                     ORB_VX[i] * 0.22, vy * 0.16, ORB_VZ[i] * 0.22);
 
-            double midX = (prevX + nx) * 0.5;
-            double midY = (prevY + ny) * 0.5 + 0.06;
-            double midZ = (prevZ + nz) * 0.5;
+            if (shouldEmitExtraTrails(particleStatus)) {
+                double midX = (prevX + nx) * 0.5;
+                double midY = (prevY + ny) * 0.5 + 0.06;
+                double midZ = (prevZ + nz) * 0.5;
 
-            if (particleStatus == ParticleStatus.ALL) {
-                // Soft luminous halo wake immediately behind the glossy core
-                level.addParticle(
-                        ORB_HALO_PARTICLES[colorIdx],
-                        midX, midY, midZ,
-                        0.0, -0.015, 0.0);
-                // Delicate upper trailing viscous tail droplet
-                level.addParticle(
-                        ORB_TRAIL_PARTICLES[colorIdx],
-                        prevX + (rand.nextDouble() - 0.5) * 0.06,
-                        prevY + 0.20,
-                        prevZ + (rand.nextDouble() - 0.5) * 0.06,
-                        0.0, -0.01, 0.0);
-            } else if ((age & 1) == 0) {
-                level.addParticle(
-                        ORB_TRAIL_PARTICLES[colorIdx],
-                        midX, midY + 0.08, midZ,
-                        0.0, -0.015, 0.0);
-            }
-
-            // Palette-specific luminous glint accents along descent
-            if (colorIdx == 2 && (age % 4 == 0)) {
-                level.addParticle(ParticleTypes.END_ROD, midX, midY, midZ, 0.0, -0.008, 0.0);
-            } else if (colorIdx == 0 && (age % 5 == 0)) {
-                level.addParticle(ParticleTypes.GLOW, midX, midY, midZ, 0.0, -0.010, 0.0);
-            } else if (colorIdx == 1 && (age % 6 == 0)) {
-                level.addParticle(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, nx, ny, nz, 0.0, -0.03, 0.0);
+                if (particleStatus == ParticleStatus.ALL) {
+                    // Soft luminous halo wake immediately behind the glossy core
+                    level.addParticle(
+                            ORB_HALO_PARTICLES[colorIdx],
+                            midX, midY, midZ,
+                            0.0, -0.015, 0.0);
+                    // Delicate upper trailing viscous tail droplet
+                    level.addParticle(
+                            ORB_TRAIL_PARTICLES[colorIdx],
+                            prevX + (rand.nextDouble() - 0.5) * 0.06,
+                            prevY + 0.20,
+                            prevZ + (rand.nextDouble() - 0.5) * 0.06,
+                            0.0, -0.01, 0.0);
+                    // Palette-specific luminous glint accents along descent
+                    if (colorIdx == 2 && (age % 4 == 0)) {
+                        level.addParticle(ParticleTypes.END_ROD, midX, midY, midZ, 0.0, -0.008, 0.0);
+                    } else if (colorIdx == 0 && (age % 5 == 0)) {
+                        level.addParticle(ParticleTypes.GLOW, midX, midY, midZ, 0.0, -0.010, 0.0);
+                    } else if (colorIdx == 1 && (age % 6 == 0)) {
+                        level.addParticle(ParticleTypes.DRIPPING_OBSIDIAN_TEAR, nx, ny, nz, 0.0, -0.03, 0.0);
+                    }
+                } else if ((age & 1) == 0) {
+                    // DECREASED: lightweight single trailing droplet every other tick
+                    level.addParticle(
+                            ORB_TRAIL_PARTICLES[colorIdx],
+                            midX, midY + 0.08, midZ,
+                            0.0, -0.015, 0.0);
+                }
             }
         }
     }
@@ -344,6 +345,36 @@ public final class NightGooRainFx {
         double phase = ((tod - MIDNIGHT_PEAK_TICK) / 4500.0) * Math.PI;
         float crest = 0.5f * (1.0f + (float) Math.cos(phase));
         return 0.72f + 0.28f * crest;
+    }
+
+    /** Returns the midnight max active orb budget for a given Minecraft {@link ParticleStatus}. */
+    public static int maxTargetOrbsFor(@Nullable ParticleStatus status) {
+        if (status == ParticleStatus.MINIMAL) {
+            return 6;
+        }
+        if (status == ParticleStatus.DECREASED) {
+            return 18;
+        }
+        return 36;
+    }
+
+    /** Returns {@code true} when interpolated orb trails &amp; glints should be emitted (disabled on {@code MINIMAL}). */
+    public static boolean shouldEmitExtraTrails(@Nullable ParticleStatus status) {
+        return status != ParticleStatus.MINIMAL;
+    }
+
+    /** Returns {@code true} when multi-tick expanding radial splash rings should animate (disabled on {@code MINIMAL}). */
+    public static boolean shouldAnimateSplashRings(@Nullable ParticleStatus status) {
+        return status != ParticleStatus.MINIMAL;
+    }
+
+    private static void clearSplashRings() {
+        for (int i = 0; i < MAX_SPLASH_RINGS; i++) {
+            RING_ACTIVE[i] = false;
+            RING_STAGE[i] = 0;
+        }
+        nextRingSlot = 0;
+        activeRingCount = 0;
     }
 
     /** Pure-Java expansion radius in blocks for splash-ring stage {@code 0..SPLASH_RING_STAGES - 1}. */
@@ -450,7 +481,7 @@ public final class NightGooRainFx {
             long gameTime,
             ParticleStatus status
     ) {
-        int crownDroplets = (status == ParticleStatus.DECREASED) ? 6 : 10;
+        int crownDroplets = (status == ParticleStatus.MINIMAL) ? 3 : ((status == ParticleStatus.DECREASED) ? 6 : 10);
         DustParticleOptions splashDust = ORB_SPLASH_PARTICLES[colorIdx];
         DustParticleOptions haloDust = ORB_HALO_PARTICLES[colorIdx];
 
@@ -472,11 +503,12 @@ public final class NightGooRainFx {
             );
         }
 
-        // 2. Enqueue a 3-tick expanding radial ground-impact goo ripple ring (zero heap allocations)
-        enqueueSplashRing(x, y + 0.03, z, (float) baseAngle, colorIdx);
-
-        if (colorIdx != 1) {
-            level.addParticle(ParticleTypes.GLOW, x, y + 0.09, z, 0.0, 0.035, 0.0);
+        // 2. Enqueue expanding radial splash ring on ALL/DECREASED (disabled on MINIMAL for Potato Mode FPS)
+        if (shouldAnimateSplashRings(status)) {
+            enqueueSplashRing(x, y + 0.03, z, (float) baseAngle, colorIdx);
+            if (colorIdx != 1 && status == ParticleStatus.ALL) {
+                level.addParticle(ParticleTypes.GLOW, x, y + 0.09, z, 0.0, 0.035, 0.0);
+            }
         }
 
         // 3. Gentle spatialized wet splash SFX (rate-limited for atmospheric clarity)
