@@ -313,8 +313,8 @@ class LatexCodexTest {
                 com.latexcraft.ModCreativeTab.CURATED_ITEM_ORDER,
                 ModIdsV2.ALL_V2_ITEM_IDS
         );
-        assertEquals(128, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 78 v2/v1.0.56 items");
-        assertEquals(128, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
+        assertEquals(173, unified.size(), "Main LatexCraft tab must unify all 50 v1 + 123 v2/arch-expansion items");
+        assertEquals(173, new java.util.HashSet<>(unified).size(), "Unified tab must have zero duplicates");
         for (String expected : List.of(
                 ModIdsV2.LATEX_CODEX,
                 ModIdsV2.LATEX_VACBED,
