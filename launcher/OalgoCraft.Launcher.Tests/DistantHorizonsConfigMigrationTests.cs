@@ -136,6 +136,36 @@ public sealed class DistantHorizonsConfigMigrationTests : IDisposable
     }
 
     [Fact]
+    public void MigrateContent_RaisesLowGlobalBandwidthAndDisablesAutoUpdater_WhilePreservingZeroAndUnrelatedSections()
+    {
+        const string input =
+            "[client.advanced.autoUpdater]\n" +
+            "\tenableAutoUpdater = true\n" +
+            "\tenableSilentUpdates = true\n" +
+            "[client.advanced.graphics.quality]\n" +
+            "\tenableAutoUpdater = true\n" +
+            "[server]\n" +
+            "\tglobalBandwidthLimit = 1000\n" +
+            "\tplayerBandwidthLimit = 0\n";
+
+        var (updated, changed) = DistantHorizonsConfigMigration.MigrateContent(input);
+        Assert.True(changed);
+        Assert.Contains("[client.advanced.autoUpdater]\n\tenableAutoUpdater = false\n\tenableSilentUpdates = false\n", updated);
+        Assert.Contains("[client.advanced.graphics.quality]\n\tenableAutoUpdater = true\n", updated);
+        Assert.Contains("\tglobalBandwidthLimit = 8000\n", updated);
+        Assert.Contains("\tplayerBandwidthLimit = 0\n", updated);
+
+        var (second, changedSecond) = DistantHorizonsConfigMigration.MigrateContent(updated);
+        Assert.False(changedSecond);
+        Assert.Equal(updated, second);
+
+        const string zeroGlobal = "[server]\n\tglobalBandwidthLimit = 0\n";
+        var (zeroOut, zeroChanged) = DistantHorizonsConfigMigration.MigrateContent(zeroGlobal);
+        Assert.False(zeroChanged);
+        Assert.Equal(zeroGlobal, zeroOut);
+    }
+
+    [Fact]
     public async Task PackSync_MigratesExistingDistantHorizonsToml_OnPackUpdate_AndSyncsSeedGen()
     {
         var paths = new LauncherPaths(_tempRoot, developerCopy: false);

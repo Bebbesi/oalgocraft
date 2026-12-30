@@ -32,6 +32,7 @@ public sealed class HostMonitorService : IDisposable
     private static readonly Lazy<(string Name, int Cores)> CachedCpuInfo = new(ReadCpuInfoUncached);
     private static readonly object NvidiaSmiLock = new();
     private static readonly TimeSpan NvidiaSmiCacheTtl = TimeSpan.FromSeconds(5);
+    private static readonly TimeSpan NvidiaSmiFailureTtl = TimeSpan.FromSeconds(30);
     private static string? _cachedNvidiaSmiPath;
     private static DateTime _nvidiaSmiMissingRetryAfterUtc = DateTime.MinValue;
     private static (string Name, string Utilization, string Temperature, string Clock, string Memory, string Power, string Driver)? _cachedGpuMetrics;
@@ -124,10 +125,11 @@ public sealed class HostMonitorService : IDisposable
                 return cached;
         }
         var fresh = QueryNvidiaSmiUncached();
+        var ttl = ReferenceEquals(fresh.Name, MissingGpu.Item1) ? NvidiaSmiFailureTtl : NvidiaSmiCacheTtl;
         lock (NvidiaSmiLock)
         {
             _cachedGpuMetrics = fresh;
-            _gpuMetricsExpiresUtc = DateTime.UtcNow.Add(NvidiaSmiCacheTtl);
+            _gpuMetricsExpiresUtc = DateTime.UtcNow.Add(ttl);
         }
         return fresh;
     }
@@ -164,9 +166,9 @@ public sealed class HostMonitorService : IDisposable
             }
             var line = outputTask.GetAwaiter().GetResult().Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
             if (line is null) return MissingGpu;
-            var values = line.Split(',').Select(item => item.Trim()).ToArray();
+            var values = line.Split(',');
             if (values.Length < 8) return MissingGpu;
-            return (values[0], AddSuffix(values[1], "%"), AddSuffix(values[2], "°C"), AddSuffix(values[3], "MHz"), $"{values[4]} / {values[5]} MiB", AddSuffix(values[6], "W"), values[7]);
+            return (values[0].Trim(), AddSuffix(values[1].Trim(), "%"), AddSuffix(values[2].Trim(), "°C"), AddSuffix(values[3].Trim(), "MHz"), $"{values[4].Trim()} / {values[5].Trim()} MiB", AddSuffix(values[6].Trim(), "W"), values[7].Trim());
         }
         catch { return MissingGpu; }
     }
@@ -232,11 +234,14 @@ public sealed class HostMonitorService : IDisposable
 public static class DrakeHardwareInfo
 {
     private static readonly object CacheLock = new();
+    private static readonly TimeSpan NegativeProbeBackoff = TimeSpan.FromSeconds(60);
     private static string? _cachedBoard;
     private static int? _cachedRamSpeedMhz;
     private static bool _ramSpeedProbed;
+    private static DateTime _ramSpeedRetryAfterUtc = DateTime.MinValue;
     private static string[]? _cachedVideoControllers;
     private static bool _videoControllersProbed;
+    private static DateTime _videoControllersRetryAfterUtc = DateTime.MinValue;
 
     public static DrakeHardwareSpec Read(HostSnapshot host)
     {
@@ -383,18 +388,28 @@ public static class DrakeHardwareInfo
     {
         lock (CacheLock)
         {
-            if (_ramSpeedProbed) return _cachedRamSpeedMhz;
+            if (_ramSpeedProbed || DateTime.UtcNow < _ramSpeedRetryAfterUtc) return _cachedRamSpeedMhz;
             try
             {
-                var (ok, outText) = RunQuickPowerShell("(Get-CimInstance Win32_PhysicalMemory | Select-Object -First 1 | ForEach-Object { if ($_.ConfiguredClockSpeed) { $_.ConfiguredClockSpeed } else { $_.Speed } })");
-                if (ok)
+                using var searcher = new System.Management.ManagementObjectSearcher(
+                    "SELECT ConfiguredClockSpeed, Speed FROM Win32_PhysicalMemory");
+                using var results = searcher.Get();
+                foreach (System.Management.ManagementObject obj in results)
+                using (obj)
                 {
-                    _ramSpeedProbed = true;
-                    if (int.TryParse(outText.Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var mhz) && mhz > 0)
+                    var raw = obj["ConfiguredClockSpeed"] ?? obj["Speed"];
+                    if (raw is not null && int.TryParse(raw.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var mhz) && mhz > 0)
+                    {
                         _cachedRamSpeedMhz = mhz;
+                        break;
+                    }
                 }
+                _ramSpeedProbed = true;
             }
-            catch { }
+            catch
+            {
+                _ramSpeedRetryAfterUtc = DateTime.UtcNow.Add(NegativeProbeBackoff);
+            }
             return _cachedRamSpeedMhz;
         }
     }
@@ -404,46 +419,26 @@ public static class DrakeHardwareInfo
         lock (CacheLock)
         {
             if (_videoControllersProbed && _cachedVideoControllers is not null) return _cachedVideoControllers;
+            if (DateTime.UtcNow < _videoControllersRetryAfterUtc) return _cachedVideoControllers ?? Array.Empty<string>();
             try
             {
-                var (ok, outText) = RunQuickPowerShell("(Get-CimInstance Win32_VideoController | Select-Object -ExpandProperty Name)");
-                if (ok)
+                var names = new List<string>();
+                using var searcher = new System.Management.ManagementObjectSearcher("SELECT Name FROM Win32_VideoController");
+                using var results = searcher.Get();
+                foreach (System.Management.ManagementObject obj in results)
+                using (obj)
                 {
-                    _videoControllersProbed = true;
-                    _cachedVideoControllers = outText.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries)
-                        .Select(s => s.Trim())
-                        .Where(s => s.Length > 0)
-                        .ToArray();
+                    var name = obj["Name"]?.ToString()?.Trim();
+                    if (!string.IsNullOrEmpty(name)) names.Add(name);
                 }
+                _videoControllersProbed = true;
+                _cachedVideoControllers = names.Count == 0 ? Array.Empty<string>() : names.ToArray();
             }
-            catch { }
+            catch
+            {
+                _videoControllersRetryAfterUtc = DateTime.UtcNow.Add(NegativeProbeBackoff);
+            }
             return _cachedVideoControllers ?? Array.Empty<string>();
         }
-    }
-
-    private static (bool Ok, string Output) RunQuickPowerShell(string script)
-    {
-        using var proc = Process.Start(new ProcessStartInfo
-        {
-            FileName = "powershell.exe",
-            Arguments = $"-NoProfile -NonInteractive -Command \"{script}\"",
-            UseShellExecute = false,
-            RedirectStandardOutput = true,
-            RedirectStandardError = true,
-            CreateNoWindow = true,
-            StandardOutputEncoding = Encoding.UTF8
-        });
-        if (proc is null) return (false, "");
-        var outputTask = proc.StandardOutput.ReadToEndAsync();
-        var errorTask = proc.StandardError.ReadToEndAsync();
-        if (!proc.WaitForExit(6000))
-        {
-            try { if (!proc.HasExited) proc.Kill(true); }
-            catch (Exception ex) when (ex is InvalidOperationException or System.ComponentModel.Win32Exception) { }
-            HostMonitorService.ObserveFaults(outputTask, errorTask);
-            return (false, "");
-        }
-        HostMonitorService.ObserveFaults(errorTask);
-        return (proc.ExitCode == 0, outputTask.GetAwaiter().GetResult());
     }
 }

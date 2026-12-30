@@ -51,12 +51,13 @@ internal static class AotCacheService
         string versionName,
         IReadOnlyList<string> jvmArgsSnapshot)
     {
+        var hasConflictingFlags = false;
         try
         {
             if (javaMajor < 25)
                 return AotPlan.Disabled;
 
-            var hasConflictingFlags = HasConflictingJvmFlags(jvmArgsSnapshot);
+            hasConflictingFlags = HasConflictingJvmFlags(jvmArgsSnapshot);
             if (!IsEnabledByEnvironment() || IsDisabledByEnvironment())
             {
                 return !hasConflictingFlags
@@ -120,7 +121,9 @@ internal static class AotCacheService
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException)
         {
-            return AotPlan.Disabled;
+            return javaMajor >= 25 && !hasConflictingFlags
+                ? new AotPlan(AotAction.Disabled, null, null, null, null, ExplicitOffJvmArgs)
+                : AotPlan.Disabled;
         }
     }
 

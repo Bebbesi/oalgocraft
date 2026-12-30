@@ -55,14 +55,20 @@ class JvmFlagsTests(unittest.TestCase):
         self.assertIn("-XX:+PerfDisableSharedMem", flags)
         self.assertIn("-XX:+UseStringDeduplication", flags)
         self.assertIn("-XX:+UseCompactObjectHeaders", flags)
-        self.assertIn("-XX:ZUncommitDelay=30", flags)
+        self.assertIn("-XX:ZUncommitDelay=300", flags)
         self.assertIn("-XX:SoftRefLRUPolicyMSPerMB=10", flags)
         self.assertIn("-XX:ReservedCodeCacheSize=768m", flags)
         self.assertIn("-XX:NonNMethodCodeHeapSize=16m", flags)
         self.assertIn("-XX:MetaspaceSize=768m", flags)
-        self.assertIn("-XX:MaxDirectMemorySize=2G", flags)
-        self.assertIn("-Dio.netty.allocator.maxOrder=9", flags)
+        self.assertIn("-XX:MaxDirectMemorySize=1536m", flags)
+        self.assertIn("-Dio.netty.allocator.type=pooled", flags)
+        self.assertIn("-Dio.netty.allocator.maxOrder=8", flags)
         self.assertIn("-Dio.netty.allocator.numDirectArenas=4", flags)
+        self.assertIn("-Dio.netty.allocator.smallCacheSize=64", flags)
+        self.assertIn("-Dio.netty.allocator.normalCacheSize=32", flags)
+        self.assertIn("-Dio.netty.allocator.maxCachedBufferCapacity=16384", flags)
+        self.assertIn("-Dio.netty.allocator.cacheTrimIntervalMillis=5000", flags)
+        self.assertIn("-Dio.netty.recycler.maxCapacityPerThread=512", flags)
         self.assertIn("-Dio.netty.allocator.useCacheForAllThreads=false", flags)
         self.assertIn("-Dio.netty.transport.noNative=true", flags)
         self.assertIn("-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M", flags)
@@ -122,9 +128,12 @@ class JvmFlagsTests(unittest.TestCase):
             self.assertIn("--enable-native-access=ALL-UNNAMED", flags)
             self.assertIn("--sun-misc-unsafe-memory-access=allow", flags)
             self.assertNotIn("-XX:+UseCompactObjectHeaders", flags)
-            self.assertIn("-XX:MaxDirectMemorySize=2G", flags)
-            self.assertIn("-Dio.netty.allocator.maxOrder=9", flags)
+            self.assertIn("-XX:MaxDirectMemorySize=1536m", flags)
+            self.assertIn("-Dio.netty.allocator.type=pooled", flags)
+            self.assertIn("-Dio.netty.allocator.maxOrder=8", flags)
             self.assertIn("-Dio.netty.allocator.numDirectArenas=4", flags)
+            self.assertIn("-Dio.netty.allocator.cacheTrimIntervalMillis=5000", flags)
+            self.assertIn("-Dio.netty.recycler.maxCapacityPerThread=512", flags)
             self.assertIn("-Dio.netty.allocator.useCacheForAllThreads=false", flags)
             self.assertIn("-Dio.netty.transport.noNative=true", flags)
             self.assertIn("-Xlog:gc:file=gc.log:time,uptime,level,tags:filecount=3,filesize=5M", flags)
@@ -135,11 +144,13 @@ class JvmFlagsTests(unittest.TestCase):
         max_free = _parse_int(flags, "-XX:MaxHeapFreeRatio=")
         ihop = _parse_int(flags, "-XX:InitiatingHeapOccupancyPercent=")
         new_size = _parse_int(flags, "-XX:G1NewSizePercent=")
-        self.assertEqual(min_free, 30)
-        self.assertEqual(max_free, 80)
+        self.assertEqual(min_free, 25)
+        self.assertEqual(max_free, 70)
         self.assertEqual(new_size, 15)
         self.assertLess(100 - max_free, ihop)
         self.assertIn("-XX:+G1UseAdaptiveIHOP", flags)
+        self.assertIn("-XX:G1HeapRegionSize=8M", flags)
+        self.assertNotIn("-XX:+AlwaysPreTouch", flags)
         self.assertIn("-XX:ReservedCodeCacheSize=768m", flags)
         self.assertIn("-XX:NonNMethodCodeHeapSize=16m", flags)
         self.assertIn("-XX:MetaspaceSize=1024m", flags)
@@ -147,10 +158,22 @@ class JvmFlagsTests(unittest.TestCase):
         self.assertIn("--enable-native-access=ALL-UNNAMED", flags)
         self.assertIn("--sun-misc-unsafe-memory-access=allow", flags)
         self.assertNotIn("-XX:+UseCompactObjectHeaders", flags)
-        self.assertIn("-XX:MaxDirectMemorySize=4G", flags)
+        self.assertIn("-XX:MaxDirectMemorySize=2G", flags)
+        self.assertIn("-Dio.netty.allocator.type=pooled", flags)
+        self.assertIn("-Dio.netty.allocator.maxOrder=8", flags)
         self.assertIn("-Dio.netty.allocator.numDirectArenas=2", flags)
+        self.assertIn("-Dio.netty.allocator.smallCacheSize=64", flags)
+        self.assertIn("-Dio.netty.allocator.normalCacheSize=32", flags)
+        self.assertIn("-Dio.netty.allocator.maxCachedBufferCapacity=16384", flags)
+        self.assertIn("-Dio.netty.allocator.cacheTrimIntervalMillis=5000", flags)
+        self.assertIn("-Dio.netty.recycler.maxCapacityPerThread=512", flags)
         self.assertIn("-Dio.netty.allocator.useCacheForAllThreads=false", flags)
         self.assertIn("-Dio.netty.transport.noNative=true", flags)
+        self.assertIn("-XX:MaxDirectMemorySize=1280m", jvm_flags.client_args(major=25, total_ram_gb=12))
+        self.assertIn("-XX:MaxDirectMemorySize=1536m", jvm_flags.client_args(major=25, total_ram_gb=16))
+        self.assertIn("-XX:MaxDirectMemorySize=2G", jvm_flags.client_args(major=25, total_ram_gb=32))
+        self.assertIn("-XX:MaxDirectMemorySize=1G", jvm_flags.server_args("zgc", 6, 8, major=25))
+        self.assertIn("-XX:MaxDirectMemorySize=2G", jvm_flags.server_args("zgc", 12, 16, major=25))
 
     def test_java_21_omits_aot_mode_off(self):
         self.assertNotIn("-XX:AOTMode=off", jvm_flags.server_args("g1", 8, 8, major=21))
@@ -223,8 +246,27 @@ class JvmFlagsTests(unittest.TestCase):
         if not java:
             self.skipTest("Java 25 executable not available in test environment")
         with tempfile.TemporaryDirectory() as tmp:
-            for profile, xms, xmx in (("zgc", 8, 12), ("g1fixed", 10, 10)):
-                flags = [f for f in jvm_flags.server_args(profile, xms, xmx, major=25) if not f.startswith("-Xlog:")]
+            cases = [
+                ("server_zgc_12g", [f for f in jvm_flags.server_args("zgc", 8, 12, major=25) if not f.startswith("-Xlog:")]),
+                ("server_zgc_16g", [f for f in jvm_flags.server_args("zgc", 12, 16, major=25) if not f.startswith("-Xlog:")]),
+                ("server_g1fixed_10g", [f for f in jvm_flags.server_args("g1fixed", 10, 10, major=25) if not f.startswith("-Xlog:")]),
+                ("client_g1", ["-Xms2G", "-Xmx10G", *jvm_flags.client_args(major=25)]),
+                (
+                    "client_zgc_16g",
+                    [
+                        "-Xms2G",
+                        "-Xmx16G",
+                        "-XX:+UseZGC",
+                        "-XX:ZAllocationSpikeTolerance=6",
+                        "-XX:+UseStringDeduplication",
+                        "-XX:ZUncommitDelay=30",
+                        "-XX:SoftMaxHeapSize=14G",
+                        "-XX:+UseCompactObjectHeaders",
+                        "-XX:AOTMode=off",
+                    ],
+                ),
+            ]
+            for label, flags in cases:
                 proc = subprocess.run(
                     [java, *flags, "-version"],
                     cwd=tmp,
@@ -235,10 +277,10 @@ class JvmFlagsTests(unittest.TestCase):
                     timeout=30,
                 )
                 combined = (proc.stdout or "") + "\n" + (proc.stderr or "")
-                self.assertEqual(proc.returncode, 0, f"{profile} failed: {combined}")
-                self.assertNotIn("warning", combined.lower(), f"{profile} emitted warning: {combined}")
-                self.assertNotIn("deprecated", combined.lower(), f"{profile} emitted deprecated: {combined}")
-                self.assertNotIn("unrecognized", combined.lower(), f"{profile} emitted unrecognized: {combined}")
+                self.assertEqual(proc.returncode, 0, f"{label} failed: {combined}")
+                self.assertNotIn("warning", combined.lower(), f"{label} emitted warning: {combined}")
+                self.assertNotIn("deprecated", combined.lower(), f"{label} emitted deprecated: {combined}")
+                self.assertNotIn("unrecognized", combined.lower(), f"{label} emitted unrecognized: {combined}")
 
 
 if __name__ == "__main__":

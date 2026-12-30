@@ -49,7 +49,13 @@ public sealed class ClientSetupService : IDisposable
     public ClientSetupService(LauncherPaths paths)
     {
         _paths = paths;
-        _http = new HttpClient(new SocketsHttpHandler { ConnectTimeout = TimeSpan.FromSeconds(15), MaxConnectionsPerServer = 16 })
+        _http = new HttpClient(new SocketsHttpHandler
+        {
+            ConnectTimeout = TimeSpan.FromSeconds(15),
+            PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+            EnableMultipleHttp2Connections = true,
+            MaxConnectionsPerServer = 16
+        })
         {
             Timeout = TimeSpan.FromMinutes(20)
         };
@@ -72,6 +78,8 @@ public sealed class ClientSetupService : IDisposable
         @"^(\s*lodChunkRenderDistanceRadius\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex DhHorizontalQualityPattern = new(
         @"^(\s*horizontalQuality\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
+    private static readonly Regex DhVerticalQualityPattern = new(
+        @"^(\s*verticalQuality\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex DhMaxHorizontalResolutionPattern = new(
         @"^(\s*maxHorizontalResolution\s*=\s*)[^\r\n]*", RegexOptions.Multiline | RegexOptions.Compiled);
     private static readonly Regex DhThreadsPattern = new(
@@ -125,16 +133,44 @@ public sealed class ClientSetupService : IDisposable
             const string minimalDhToml =
                 "_version = 6\n\n" +
                 "[client]\n" +
+                "\t[client.advanced.graphics]\n" +
+                "\t\tenableSsao = false\n" +
+                "\t\tenableAntiAliasing = false\n\n" +
                 "\t[client.advanced.graphics.quality]\n" +
                 "\t\tlodChunkRenderDistanceRadius = 96\n" +
                 "\t\thorizontalQuality = \"MEDIUM\"\n" +
-                "\t\tmaxHorizontalResolution = \"TWO_BLOCKS\"\n\n" +
+                "\t\tverticalQuality = \"MEDIUM\"\n" +
+                "\t\tmaxHorizontalResolution = \"TWO_BLOCKS\"\n" +
+                "\t\tvanillaFadeMode = \"SINGLE_PASS\"\n" +
+                "\t\tditherDhFade = true\n" +
+                "\t\tlodBiomeBlending = 1\n" +
+                "\t\tgrassSideRendering = \"GRASS_TOP_BLOCK\"\n\n" +
+                "\t[client.advanced.graphics.model]\n" +
+                "\t\tenableNonCollidingBlockModels = false\n\n" +
+                "\t[client.advanced.graphics.culling]\n" +
+                "\t\tenableCaveCulling = true\n\n" +
+                "\t[client.advanced.autoUpdater]\n" +
+                "\t\tenableAutoUpdater = false\n" +
+                "\t\tenableSilentUpdates = false\n\n" +
                 "[common]\n" +
                 "\t[common.worldGenerator]\n" +
-                "\t\tchunkGeneratorMode = \"PRE_EXISTING_ONLY\"\n\n" +
+                "\t\tgeneratorPlan = \"CHUNKS_ONLY\"\n" +
+                "\t\tchunkGeneratorMode = \"PRE_EXISTING_ONLY\"\n" +
+                "\t\tlimitIfServerUnhealthy = true\n" +
+                "\t\tpauseIfMovingQuickly = true\n\n" +
                 "\t[common.multiThreading]\n" +
                 "\t\tnumberOfThreads = 2\n" +
-                "\t\tthreadRunTimeRatio = \"0.35\"\n";
+                "\t\tthreadRunTimeRatio = \"0.35\"\n" +
+                "\t\tthreadPriority = 2\n\n" +
+                "[server]\n" +
+                "\tgenerationRequestRateLimit = 20\n" +
+                "\tmaxGenerationRequestDistance = 384\n" +
+                "\trealTimeUpdateDistanceRadiusInChunks = 64\n" +
+                "\tsyncOnLoadRateLimit = 60\n" +
+                "\tmaxSyncOnLoadRequestDistance = 1024\n" +
+                "\tplayerBandwidthLimit = 25000\n" +
+                "\tglobalBandwidthLimit = 60000\n" +
+                "\tenableAdaptiveTransferSpeed = false\n";
             File.WriteAllText(dhPath, minimalDhToml, new UTF8Encoding(encoderShouldEmitUTF8Identifier: false));
         }
 
@@ -180,6 +216,7 @@ public sealed class ClientSetupService : IDisposable
             var text = File.ReadAllText(dhPath);
             text = DhLodRadiusPattern.Replace(text, "${1}96");
             text = DhHorizontalQualityPattern.Replace(text, "${1}\"MEDIUM\"");
+            text = DhVerticalQualityPattern.Replace(text, "${1}\"MEDIUM\"");
             text = DhMaxHorizontalResolutionPattern.Replace(text, "${1}\"TWO_BLOCKS\"");
             text = DhThreadsPattern.Replace(text, "${1}2");
             text = DhRunTimeRatioPattern.Replace(text, "${1}\"0.35\"");
@@ -535,25 +572,35 @@ public sealed class ClientSetupService : IDisposable
 
         // The official launcher's copy is used when it has the same file, so nothing is downloaded twice.
         var official = SharedAssetObjects;
-        var missing = new List<(string Hash, long Size)>();
+        var missingBag = new ConcurrentBag<(string Hash, long Size)>();
+        var createdBuckets = new ConcurrentDictionary<string, byte>(StringComparer.OrdinalIgnoreCase);
         await Task.Run(() =>
         {
-            foreach (var o in objects)
-            {
-                var target = ObjectPath(Assets, o.Hash);
-                var info = new FileInfo(target);
-                if (info.Exists && info.Length == o.Size)
-                    continue;
-                var local = official is null ? null : new FileInfo(Path.Combine(official, o.Hash[..2], o.Hash));
-                if (local is { Exists: true } && local.Length == o.Size)
+            Parallel.ForEach(
+                objects,
+                new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(Environment.ProcessorCount, 1, 4), CancellationToken = ct },
+                o =>
                 {
-                    Directory.CreateDirectory(Path.GetDirectoryName(target)!);
-                    File.Copy(local.FullName, target, overwrite: true);
-                    continue;
-                }
-                missing.Add(o);
-            }
+                    var target = ObjectPath(Assets, o.Hash);
+                    var info = new FileInfo(target);
+                    if (info.Exists && info.Length == o.Size)
+                        return;
+                    var local = official is null ? null : new FileInfo(Path.Combine(official, o.Hash[..2], o.Hash));
+                    if (local is { Exists: true } && local.Length == o.Size)
+                    {
+                        var bucket = o.Hash[..2];
+                        if (!createdBuckets.ContainsKey(bucket))
+                        {
+                            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+                            createdBuckets.TryAdd(bucket, 0);
+                        }
+                        File.Copy(local.FullName, target, overwrite: true);
+                        return;
+                    }
+                    missingBag.Add(o);
+                });
         }, ct);
+        var missing = missingBag.ToList();
         if (missing.Count == 0)
             return;
 

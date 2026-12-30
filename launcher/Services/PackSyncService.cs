@@ -94,6 +94,8 @@ public sealed class PackSyncService : IDisposable
     private static SocketsHttpHandler CreateDefaultHandler() => new()
     {
         ConnectTimeout = TimeSpan.FromSeconds(10),
+        PooledConnectionLifetime = TimeSpan.FromMinutes(2),
+        EnableMultipleHttp2Connections = true,
         MaxConnectionsPerServer = ParallelModDownloads,
         AllowAutoRedirect = true, // GitHub release downloads redirect to its file host
         AutomaticDecompression = DecompressionMethods.None
@@ -129,10 +131,11 @@ public sealed class PackSyncService : IDisposable
         Directory.CreateDirectory(GameDirectory);
         var manifest = LoadManifest();
         var switching = IsOtherChannel(manifest, channel);
+        IReadOnlyList<RemoteMod>? prefetchedMods = null;
         if (switching)
         {
             progress.Report($"Switching to {channel}…");
-            await GetModFilesAsync(access, ct); // fails here, before anything changes, when there is nothing to switch to
+            prefetchedMods = await GetModFilesAsync(access, ct); // fails here, before anything changes, when there is nothing to switch to
         }
         var warnings = new List<string>();
         var done = new List<string>();
@@ -143,7 +146,8 @@ public sealed class PackSyncService : IDisposable
         if (switching)
         {
             if (release is null && manifest.ReleaseFiles.Count > 0)
-                throw new InvalidOperationException($"The launcher could not switch to {channel}. {warnings.Last()}");
+                throw new InvalidOperationException(
+                    $"The launcher could not switch to {channel}. {warnings.LastOrDefault() ?? "No release was found."}");
             manifest.Channel = ""; // neither, until this sync has finished: a cut-off switch starts over next time
             SaveManifest(manifest);
         }
@@ -207,15 +211,18 @@ public sealed class PackSyncService : IDisposable
         IReadOnlyList<RemoteMod>? syncedMods = null;
         if (syncMods || reinstall || switching)
         {
-            progress.Report("Checking the mod list…");
-            IReadOnlyList<RemoteMod>? mods = null;
-            try
+            IReadOnlyList<RemoteMod>? mods = prefetchedMods;
+            if (mods is null)
             {
-                mods = await GetModFilesAsync(access, ct);
-            }
-            catch (AccessUnavailableException exception) when (!reinstall && !switching)
-            {
-                warnings.Add("Could not check for new mods: " + exception.Message);
+                progress.Report("Checking the mod list…");
+                try
+                {
+                    mods = await GetModFilesAsync(access, ct);
+                }
+                catch (AccessUnavailableException exception) when (!reinstall && !switching)
+                {
+                    warnings.Add("Could not check for new mods: " + exception.Message);
+                }
             }
 
             if (mods is not null)
@@ -560,7 +567,21 @@ public sealed class PackSyncService : IDisposable
             }
             sessionDownloaded.Remove(movedName);
         }
-        var radianteInstalled = ShaderConflictGuard.HasRadianteInstalled(ModsDirectory);
+        // Single directory enumeration gathers local jar sizes and Radiante presence, replacing ~3 stats per jar.
+        var localJarSizes = new Dictionary<string, long>(StringComparer.OrdinalIgnoreCase);
+        var radianteInstalled = false;
+        try
+        {
+            foreach (var info in new DirectoryInfo(ModsDirectory).EnumerateFiles("*.jar", SearchOption.TopDirectoryOnly))
+            {
+                localJarSizes[info.Name] = info.Length;
+                if (!radianteInstalled && ShaderConflictGuard.IsRadianteJar(info.Name))
+                    radianteInstalled = true;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+        }
         var wanted = mods.Where(m =>
             IsPlainJarName(m.Name) &&
             !ShaderConflictGuard.ShouldExcludeRemoteMod(m.Name, radianteInstalled) &&
@@ -569,8 +590,7 @@ public sealed class PackSyncService : IDisposable
             .ToList();
         var toFetch = wanted.Where(m =>
         {
-            var path = Path.Combine(ModsDirectory, m.Name);
-            if (!File.Exists(path) || new FileInfo(path).Length != m.Size)
+            if (!localJarSizes.TryGetValue(m.Name, out var localSize) || localSize != m.Size)
                 return true;
             var alreadyCurrent = reinstall
                 ? sessionDownloaded.TryGetValue(m.Name, out var sessionEtag) && ETagsMatch(sessionEtag, m.ETag)
@@ -584,20 +604,9 @@ public sealed class PackSyncService : IDisposable
         {
             var localHashCandidates = toFetch
                 .Where(m =>
-                {
-                    if (!TryExtractSinglePartMd5(m.ETag, out _))
-                        return false;
-                    var path = Path.Combine(ModsDirectory, m.Name);
-                    try
-                    {
-                        var info = new FileInfo(path);
-                        return info.Exists && info.Length == m.Size;
-                    }
-                    catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
-                    {
-                        return false;
-                    }
-                })
+                    TryExtractSinglePartMd5(m.ETag, out _) &&
+                    localJarSizes.TryGetValue(m.Name, out var localSize) &&
+                    localSize == m.Size)
                 .ToList();
 
             if (localHashCandidates.Count > 0)
@@ -627,6 +636,9 @@ public sealed class PackSyncService : IDisposable
                 }
             }
         }
+
+        // Schedule largest jars first (LPT) so huge suites start immediately instead of trailing at the end.
+        SortLargestFirst(toFetch);
 
         // Several jars at once: most are small, so one at a time spends most of its time waiting for each request.
         var downloaded = 0;
@@ -658,7 +670,7 @@ public sealed class PackSyncService : IDisposable
                 new ParallelOptions { MaxDegreeOfParallelism = ParallelModDownloads, CancellationToken = ct },
                 async (mod, token) =>
                 {
-                    await DownloadAsync(mod.Url, Path.Combine(ModsDirectory, mod.Name), mod.Size, label: null, progress,
+                    await DownloadWithTransientRetryAsync(mod.Url, Path.Combine(ModsDirectory, mod.Name), mod.Size,
                         token, Received, expectedMd5Etag: mod.ETag, retryListingOnHttpStale: true);
                     lock (gate)
                     {
@@ -695,6 +707,7 @@ public sealed class PackSyncService : IDisposable
         // Mods the bucket no longer has: remove the copies this launcher put there.
         var names = wanted.Select(m => m.Name).ToHashSet(StringComparer.OrdinalIgnoreCase);
         var removed = 0;
+        var finalManifestDirty = manifestChanged;
         foreach (var gone in manifest.Mods.Keys.Where(n => !names.Contains(n)).ToList())
         {
             if (ShaderConflictGuard.ShouldExcludeRemoteMod(gone, radianteInstalled) ||
@@ -703,6 +716,7 @@ public sealed class PackSyncService : IDisposable
                 if (manifest.Mods.Remove(gone, out var parkedEtag) && IsParkedJarPresent(ModsDirectory, gone))
                     manifest.ParkedMods[gone] = parkedEtag;
                 sessionDownloaded.Remove(gone);
+                finalManifestDirty = true;
                 continue;
             }
             var gonePath = Path.Combine(ModsDirectory, gone);
@@ -713,11 +727,68 @@ public sealed class PackSyncService : IDisposable
             {
                 manifest.Mods.Remove(gone);
                 sessionDownloaded.Remove(gone);
+                finalManifestDirty = true;
             }
         }
-        SaveManifest(manifest);
+        if (finalManifestDirty || removed > 0)
+            SaveManifest(manifest);
         return (downloaded, removed);
     }
+
+    internal static void SortLargestFirst(List<RemoteMod> mods) =>
+        mods.Sort(static (a, b) =>
+        {
+            var cmp = b.Size.CompareTo(a.Size);
+            return cmp != 0 ? cmp : StringComparer.OrdinalIgnoreCase.Compare(a.Name, b.Name);
+        });
+
+    private static bool IsTransientStatus(HttpStatusCode statusCode) =>
+        statusCode is HttpStatusCode.RequestTimeout
+            or HttpStatusCode.TooManyRequests
+            or HttpStatusCode.InternalServerError
+            or HttpStatusCode.BadGateway
+            or HttpStatusCode.ServiceUnavailable
+            or HttpStatusCode.GatewayTimeout;
+
+    private async Task DownloadWithTransientRetryAsync(Uri url, string destination, long expectedSize,
+        CancellationToken ct, Action<long>? received, string? expectedMd5Etag, bool retryListingOnHttpStale)
+    {
+        const int maxAttempts = 3;
+        for (var attempt = 1; ; attempt++)
+        {
+            long attemptBytes = 0;
+            void TrackedReceived(long count)
+            {
+                attemptBytes += count;
+                received?.Invoke(count);
+            }
+            try
+            {
+                await DownloadAsync(url, destination, expectedSize, label: null, progress: null,
+                    ct, TrackedReceived, expectedMd5Etag: expectedMd5Etag, retryListingOnHttpStale: retryListingOnHttpStale);
+                return;
+            }
+            catch (TransientModDownloadException) when (attempt < maxAttempts && !ct.IsCancellationRequested)
+            {
+                if (attemptBytes > 0)
+                    received?.Invoke(-attemptBytes);
+                await Task.Delay(300 * attempt, ct);
+            }
+            catch (TransientModDownloadException ex)
+            {
+                throw new InvalidOperationException(ex.Message, ex.InnerException);
+            }
+            catch (Exception ex) when (attempt < maxAttempts && !ct.IsCancellationRequested &&
+                                       ex is IOException && ex is not InvalidDataException)
+            {
+                if (attemptBytes > 0)
+                    received?.Invoke(-attemptBytes);
+                await Task.Delay(300 * attempt, ct);
+            }
+        }
+    }
+
+    private sealed class TransientModDownloadException(string message, Exception? inner = null) : Exception(message, inner);
 
     internal static bool IsPlainJarName(string? name) =>
         !string.IsNullOrWhiteSpace(name) &&
@@ -751,7 +822,7 @@ public sealed class PackSyncService : IDisposable
     /// <paramref name="label"/> it reports its own progress; <paramref name="received"/> gets each chunk's size.
     /// </summary>
     private async Task DownloadAsync(Uri url, string destination, long expectedSize, string? label,
-        IProgress<string> progress, CancellationToken ct, Action<long>? received = null,
+        IProgress<string>? progress, CancellationToken ct, Action<long>? received = null,
         string? expectedDigest = null, string? expectedMd5Etag = null, bool retryListingOnHttpStale = false)
     {
         var part = destination + ".part";
@@ -772,15 +843,18 @@ public sealed class PackSyncService : IDisposable
                 if (retryListingOnHttpStale &&
                     response.StatusCode is HttpStatusCode.Forbidden or HttpStatusCode.NotFound)
                     throw new StaleModDownloadException(message);
+                if (retryListingOnHttpStale && IsTransientStatus(response.StatusCode))
+                    throw new TransientModDownloadException(message);
                 throw new InvalidOperationException(message);
             }
             await using (var source = await response.Content.ReadAsStreamAsync(ct))
-            await using (var target = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16, true))
+            await using (var target = new FileStream(part, FileMode.Create, FileAccess.Write, FileShare.None, 1 << 16,
+                             FileOptions.Asynchronous | FileOptions.SequentialScan))
             {
                 long total = 0, lastReport = -1;
                 int read;
                 if (label is not null)
-                    progress.Report(label + "…");
+                    progress?.Report(label + "…");
                 while ((read = await source.ReadAsync(buffer.AsMemory(0, 1 << 16), ct)) > 0)
                 {
                     sha256?.AppendData(buffer, 0, read);
@@ -791,7 +865,7 @@ public sealed class PackSyncService : IDisposable
                     if (label is not null && expectedSize > 4 << 20 && total - lastReport >= 1 << 20)
                     {
                         lastReport = total;
-                        progress.Report($"{label}… {Math.Min(100, total * 100 / expectedSize)}%");
+                        progress?.Report($"{label}… {Math.Min(100, total * 100 / expectedSize)}%");
                     }
                 }
                 if (total == 0 || (expectedSize > 0 && total != expectedSize))
@@ -816,8 +890,10 @@ public sealed class PackSyncService : IDisposable
         }
         catch (HttpRequestException exception)
         {
-            throw new InvalidOperationException(
-                $"{Path.GetFileName(destination)} could not be downloaded. Check your internet connection.", exception);
+            var message = $"{Path.GetFileName(destination)} could not be downloaded. Check your internet connection.";
+            if (retryListingOnHttpStale)
+                throw new TransientModDownloadException(message, exception);
+            throw new InvalidOperationException(message, exception);
         }
         finally
         {
@@ -834,7 +910,8 @@ public sealed class PackSyncService : IDisposable
     {
         try
         {
-            await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16, useAsync: true);
+            await using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite, 1 << 16,
+                FileOptions.Asynchronous | FileOptions.SequentialScan);
             var digest = await MD5.HashDataAsync(stream, ct);
             return Convert.ToHexString(digest).Equals(expectedMd5Hex, StringComparison.OrdinalIgnoreCase);
         }

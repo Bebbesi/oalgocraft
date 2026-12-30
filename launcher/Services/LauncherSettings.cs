@@ -26,14 +26,17 @@ public enum PackChannel
 public static class LauncherSettings
 {
     public const int MinMemoryGb = 4;
-    // Cap at 30 GB so HotSpot keeps UseCompressedOops enabled (above ~31.9 GB CompressedOops silently
+    // Right-sized client ceiling: prevents runaway ZGC/G1 floating garbage (e.g. 28 GB heaps) and preserves
+    // OS + Vulkan/DH native RAM headroom while staying far below the 32 GB CompressedOops cliff.
+    public const int MaxRecommendedMemoryGb = 16;
+    // HotSpot UseCompressedOops upper safe threshold (kept for reference; above ~31.9 GB CompressedOops silently
     // turns off, inflating every object reference from 4 bytes to 8 bytes and increasing live heap ~35%).
     public const int MaxCompressedOopsMemoryGb = 30;
     public const GarbageCollector DefaultGarbageCollector = GarbageCollector.G1;
 
     /// <summary>
     /// Host-RAM-aware default heap allocation (clamped to MinMemoryGb..MaxMemoryGb):
-    /// 12 GB on >=24 GB hosts, 8 GB on >=16 GB hosts, 6 GB on smaller hosts.
+    /// 10 GB on >=24 GB hosts, 8 GB on >=16 GB hosts, 6 GB on smaller hosts.
     /// </summary>
     public static int DefaultMemoryGb =>
         ComputeDefaultMemoryGb(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);
@@ -42,21 +45,26 @@ public static class LauncherSettings
     {
         var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
         var maxGb = ComputeMaxMemoryGb(totalAvailableMemoryBytes);
-        var desired = totalGb >= 24 ? 12 : totalGb >= 16 ? 8 : 6;
+        var desired = totalGb >= 24 ? 10 : totalGb >= 16 ? 8 : 6;
         return Math.Clamp(desired, MinMemoryGb, maxGb);
     }
 
     /// <summary>
-    /// Maximum client heap for the given host RAM: leaves 4 GB for Windows and native Vulkan/DH memory
-    /// (minimum 4 GB) and caps at 30 GB so HotSpot keeps UseCompressedOops enabled.
+    /// Maximum client heap for the given host RAM: reserves 6 GB for Windows and native Vulkan/DH memory on
+    /// >=16 GB hosts (4 GB on smaller hosts), floored at MinMemoryGb and capped at MaxRecommendedMemoryGb (16 GB)
+    /// to avoid over-allocated GC floating garbage while staying well below the 32 GB CompressedOops cliff.
     /// </summary>
     public static int ComputeMaxMemoryGb(long totalAvailableMemoryBytes)
     {
         var totalGb = (int)Math.Round(totalAvailableMemoryBytes / (1024.0 * 1024 * 1024));
-        return Math.Clamp(totalGb - 4, MinMemoryGb, MaxCompressedOopsMemoryGb);
+        var reserveGb = totalGb >= 16 ? 6 : 4;
+        return Math.Clamp(totalGb - reserveGb, MinMemoryGb, MaxRecommendedMemoryGb);
     }
 
+    private sealed record SettingsSnapshot(bool Exists, long Length, long LastWriteTimeUtcTicks, JsonObject Settings);
+
     private static readonly object SettingsLock = new();
+    private static SettingsSnapshot? _cachedSnapshot;
 
     private static readonly string SettingsFilePath = Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
@@ -64,8 +72,7 @@ public static class LauncherSettings
         "settings.json");
 
     /// <summary>
-    /// The most the game may take: leaves 4 GB for Windows and native Vulkan/DH memory (minimum 4 GB),
-    /// capped at 30 GB to stay below the 32 GB HotSpot CompressedOops cliff.
+    /// The most the game may take: reserves 6 GB on >=16 GB hosts (4 GB below), capped at 16 GB.
     /// </summary>
     public static int MaxMemoryGb =>
         ComputeMaxMemoryGb(GC.GetGCMemoryInfo().TotalAvailableMemoryBytes);
@@ -136,12 +143,29 @@ public static class LauncherSettings
     {
         try
         {
-            if (File.Exists(SettingsFilePath) && JsonNode.Parse(File.ReadAllText(SettingsFilePath)) is JsonObject settings)
-                return settings;
+            var info = new FileInfo(SettingsFilePath);
+            var exists = info.Exists;
+            var length = exists ? info.Length : 0L;
+            var mtimeTicks = exists ? info.LastWriteTimeUtc.Ticks : 0L;
+            var cached = _cachedSnapshot;
+            if (cached is not null &&
+                cached.Exists == exists &&
+                cached.Length == length &&
+                cached.LastWriteTimeUtcTicks == mtimeTicks)
+            {
+                return cached.Settings;
+            }
+
+            var parsed = exists && JsonNode.Parse(File.ReadAllText(SettingsFilePath)) is JsonObject obj
+                ? obj
+                : new JsonObject();
+            _cachedSnapshot = new SettingsSnapshot(exists, length, mtimeTicks, parsed);
+            return parsed;
         }
         catch (Exception exception) when (exception is IOException or JsonException or UnauthorizedAccessException)
         {
-            // A damaged settings file falls back to the defaults.
+            // A damaged or transiently locked settings file falls back to defaults without poisoning the cache.
+            _cachedSnapshot = null;
         }
         return new JsonObject();
     }
@@ -151,7 +175,7 @@ public static class LauncherSettings
     {
         lock (SettingsLock)
         {
-            var settings = ReadCore();
+            var settings = (JsonObject)ReadCore().DeepClone();
             if (value is null)
                 settings.Remove(key);
             else
@@ -163,6 +187,15 @@ public static class LauncherSettings
                 File.WriteAllText(temporary, settings.ToJsonString());
                 ClearReadOnlyIfPresent(SettingsFilePath);
                 File.Move(temporary, SettingsFilePath, overwrite: true);
+                var updated = new FileInfo(SettingsFilePath);
+                _cachedSnapshot = updated.Exists
+                    ? new SettingsSnapshot(true, updated.Length, updated.LastWriteTimeUtc.Ticks, settings)
+                    : null;
+            }
+            catch
+            {
+                _cachedSnapshot = null;
+                throw;
             }
             finally
             {
