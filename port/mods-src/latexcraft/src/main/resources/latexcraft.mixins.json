@@ -5,6 +5,7 @@
   "plugin": "com.latexcraft.client.fbx.mixin.LatexCraftMixinPlugin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "CrossPosePlayerModelMixin",
     "FbxSkinRendererMixin"
   ],
   "injectors": {
