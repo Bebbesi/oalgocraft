@@ -78,6 +78,7 @@
     "PropulsionRcsThrusterUnloadMixin",
     "RecipeManagerMixin",
     "RecipeManagerRebuildMixin",
+    "RecipeUnlockedTriggerMixin",
     "RegionFileStorageMixin",
     "PeacefulMonstersMixin",
     "PowahBlockDropsMixin",
