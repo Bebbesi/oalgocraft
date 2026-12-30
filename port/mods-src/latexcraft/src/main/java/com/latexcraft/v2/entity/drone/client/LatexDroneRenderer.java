@@ -21,6 +21,7 @@ public class LatexDroneRenderer
 
     public LatexDroneRenderer(EntityRendererProvider.Context context) {
         super(context, new AnimatedDroneModel(context.bakeLayer(LatexDroneModel.LAYER_LOCATION)), 0.55f);
+        this.addLayer(new LatexDroneEmissiveLayer(this));
     }
 
     @Override

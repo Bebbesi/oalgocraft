@@ -22,6 +22,7 @@ public class GooSlimeStalkerRenderer
 
     public GooSlimeStalkerRenderer(EntityRendererProvider.Context context) {
         super(context, createAnimatedModel(context), 0.55F);
+        this.addLayer(new GooSlimeStalkerEyesLayer(this));
     }
 
     private static GooSlimeStalkerModel createAnimatedModel(EntityRendererProvider.Context context) {
