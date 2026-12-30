@@ -1,0 +1,184 @@
+{
+  "type": "minecraft:tree",
+  "trunk_provider": {
+    "id": "latexcraft:chrome_latex_log",
+    "properties": {
+      "axis": "y"
+    }
+  },
+  "trunk_placer": {
+    "type": "minecraft:mega_jungle_trunk_placer",
+    "base_height": 12,
+    "height_rand_a": 3,
+    "height_rand_b": 6
+  },
+  "foliage_provider": {
+    "id": "latexcraft:chrome_latex_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "foliage_placer": {
+    "type": "minecraft:jungle_foliage_placer",
+    "radius": 2,
+    "offset": 0,
+    "height": 2
+  },
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "limit": 1,
+    "lower_size": 1,
+    "upper_size": 2
+  },
+  "below_trunk_provider": {
+    "type": "minecraft:rule_based",
+    "rules": [
+      {
+        "if_true": {
+          "type": "minecraft:matching_blocks",
+          "blocks": [
+            "latexcraft:dim_rubber_grass",
+            "latexcraft:glossy_obsidian_turf",
+            "latexcraft:latex_basin_mud",
+            "latexcraft:vulcanized_cobble",
+            "latexcraft:rubber_waste_rock",
+            "latexcraft:citadel_slate_block",
+            "latexcraft:crimson_resin_stone",
+            "latexcraft:vulcanized_basalt",
+            "latexcraft:metallic_rubber_shale",
+            "latexcraft:striated_rubber_strata",
+            "latexcraft:mossy_vulcanized_cobble",
+            "latexcraft:resin_veined_slate",
+            "latexcraft:pearlescent_latex_shale",
+            "minecraft:grass_block",
+            "minecraft:dirt",
+            "minecraft:coarse_dirt",
+            "minecraft:podzol",
+            "minecraft:rooted_dirt",
+            "minecraft:moss_block"
+          ]
+        },
+        "then": {
+          "id": "latexcraft:glossy_obsidian_turf"
+        }
+      }
+    ]
+  },
+  "ignore_vines": true,
+  "decorators": [
+    {
+      "type": "minecraft:attached_to_leaves",
+      "probability": 0.16,
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "required_empty_blocks": 2,
+      "directions": [
+        "down"
+      ],
+      "block_provider": {
+        "type": "minecraft:weighted",
+        "entries": [
+          {
+            "data": {
+              "id": "latexcraft:hanging_goo_tendril",
+              "properties": {
+                "tip": "true"
+              }
+            },
+            "weight": 3
+          },
+          {
+            "data": "latexcraft:spiral_latex_vine",
+            "weight": 3
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:alter_ground",
+      "provider": {
+        "type": "minecraft:rule_based",
+        "rules": [
+          {
+            "if_true": {
+              "type": "minecraft:matching_blocks",
+              "blocks": [
+                "latexcraft:dim_rubber_grass",
+                "latexcraft:rubber_waste_rock",
+                "latexcraft:vulcanized_cobble",
+                "latexcraft:metallic_rubber_shale"
+              ]
+            },
+            "then": {
+              "type": "minecraft:weighted",
+              "entries": [
+                {
+                  "data": "latexcraft:glossy_obsidian_turf",
+                  "weight": 3
+                },
+                {
+                  "data": "latexcraft:mossy_vulcanized_cobble",
+                  "weight": 1
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "probability": 0.05,
+      "directions": [
+        "north"
+      ],
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "north"
+        }
+      }
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "probability": 0.05,
+      "directions": [
+        "south"
+      ],
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "south"
+        }
+      }
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "probability": 0.05,
+      "directions": [
+        "east"
+      ],
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "east"
+        }
+      }
+    },
+    {
+      "type": "minecraft:attached_to_logs",
+      "probability": 0.05,
+      "directions": [
+        "west"
+      ],
+      "block_provider": {
+        "id": "latexcraft:bioluminescent_shelf_fungus",
+        "properties": {
+          "facing": "west"
+        }
+      }
+    }
+  ]
+}

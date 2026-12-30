@@ -104,16 +104,23 @@
     [],
     [],
     [],
-    [],
+    [
+      "latexcraft:amber_resin_deposits",
+      "latexcraft:cracked_goo_vent_field"
+    ],
     [],
     [
       "latexcraft:white_latex_spring"
     ],
     [
       "latexcraft:weeping_goo_willow",
+      "latexcraft:crimson_coral_bonsai",
       "latexcraft:latex_tree_wild",
+      "latexcraft:glossy_pebble_patch",
       "latexcraft:rubber_bush_patch",
+      "latexcraft:luminous_goo_bell_patch",
       "latexcraft:resin_lotus_patch",
+      "latexcraft:rubber_lily_cluster_patch",
       "latexcraft:goo_reed_patch",
       "latexcraft:latex_bulb_patch",
       "latexcraft:glossy_tall_grass_patch",

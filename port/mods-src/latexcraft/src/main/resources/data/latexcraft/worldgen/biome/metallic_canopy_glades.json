@@ -100,20 +100,29 @@
     [
       "latexcraft:liquid_goo_pool"
     ],
-    [],
-    [],
-    [],
-    [],
+    [
+      "latexcraft:latex_crystal_geode"
+    ],
     [],
     [],
     [],
     [
+      "latexcraft:striated_strata_veins"
+    ],
+    [],
+    [],
+    [
       "latexcraft:giant_latex_sequoia",
+      "latexcraft:chrome_cathedral_tree",
       "latexcraft:weeping_goo_willow",
       "latexcraft:latex_tree_wild",
+      "latexcraft:giant_rose_mushroom",
       "latexcraft:rubber_boulder_patch",
+      "latexcraft:crystal_outcrop_patch",
       "latexcraft:rubber_bush_patch",
       "latexcraft:glowing_resin_bush_patch",
+      "latexcraft:chrome_orchid_patch",
+      "latexcraft:metallic_bramble_patch",
       "latexcraft:metallic_fern_patch",
       "latexcraft:glossy_tall_grass_patch",
       "latexcraft:hanging_goo_tendril_patch"
