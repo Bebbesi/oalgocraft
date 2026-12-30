@@ -17,11 +17,7 @@ import net.neoforged.neoforge.registries.DeferredRegister;
  * Registry definitions for LatexCraft v2.0 utility fixtures: {@code latex_shower} and
  * {@code pet_bowl}, their {@link BlockItem}s, and their {@link BlockEntityType}s.
  *
- * <p>Hook summary for {@code w5-int-registries}:
- * <ul>
- *   <li>Common init (inside {@code ModRegistries.registerAll(modEventBus)} before registering
- *       {@code ALL_REGISTERS}): {@code com.latexcraft.v2.utility.ModUtilityV2.init();}</li>
- * </ul>
+ * <p>Common init registers all utility blocks, items, and block entities via {@link #register(IEventBus)}.
  */
 public final class ModUtilityV2 {
 

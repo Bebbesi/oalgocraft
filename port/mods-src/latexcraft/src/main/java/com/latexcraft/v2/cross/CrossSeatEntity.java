@@ -197,18 +197,46 @@ public class CrossSeatEntity extends Entity {
         Direction facing = getCrossFacing();
         List<CrossPoseMath.DismountOffset> candidates = CrossPoseMath.computeDismountCandidates(facing);
 
+        // Pass 1: prefer a collision-free, non-suffocating spot with solid floor support.
         for (CrossPoseMath.DismountOffset candidate : candidates) {
             Vec3 target = candidate.toWorldPos(lowerPos);
-            BlockPos targetPos = BlockPos.containing(target);
-            if (!this.level().getWorldBorder().isWithinBounds(targetPos) || !this.level().isLoaded(targetPos)) {
-                continue;
-            }
-            AABB passengerBox = passenger.getDimensions(passenger.getPose()).makeBoundingBox(target);
-            if (this.level().noCollision(passenger, passengerBox)) {
+            if (isSafeCrossDismountSpot(target, passenger, true)) {
                 return target;
             }
         }
-        return CrossPoseMath.primaryDismountOffset(facing).toWorldPos(lowerPos);
+        // Pass 2: if mounted near a ledge/balcony, accept any collision-free, non-suffocating spot.
+        for (CrossPoseMath.DismountOffset candidate : candidates) {
+            Vec3 target = candidate.toWorldPos(lowerPos);
+            if (isSafeCrossDismountSpot(target, passenger, false)) {
+                return target;
+            }
+        }
+        // Guaranteed wall-free overhead fallback (never teleports inside an adjacent wall).
+        return CrossPoseMath.overheadFallbackOffset().toWorldPos(lowerPos);
+    }
+
+    private boolean isSafeCrossDismountSpot(Vec3 target, LivingEntity passenger, boolean requireSolidFloor) {
+        BlockPos feetPos = BlockPos.containing(target);
+        Level level = this.level();
+        if (level.isOutsideBuildHeight(feetPos)
+                || !level.getWorldBorder().isWithinBounds(feetPos)
+                || !level.isLoaded(feetPos)) {
+            return false;
+        }
+        BlockPos headPos = feetPos.above();
+        BlockState feetState = level.getBlockState(feetPos);
+        BlockState headState = level.getBlockState(headPos);
+        if (feetState.isSuffocating(level, feetPos) || headState.isSuffocating(level, headPos)) {
+            return false;
+        }
+        if (requireSolidFloor) {
+            BlockPos floorPos = feetPos.below();
+            if (level.getBlockState(floorPos).getCollisionShape(level, floorPos).isEmpty()) {
+                return false;
+            }
+        }
+        AABB passengerBox = passenger.getDimensions(passenger.getPose()).makeBoundingBox(target);
+        return level.noCollision(passenger, passengerBox);
     }
 
     @Override
@@ -275,8 +303,8 @@ public class CrossSeatEntity extends Entity {
                         lowerPos,
                         ModSoundsV2.CROSS_LATCH.get(),
                         SoundSource.BLOCKS,
-                        0.75F,
-                        0.85F
+                        0.65F,
+                        0.88F
                 );
             }
         }

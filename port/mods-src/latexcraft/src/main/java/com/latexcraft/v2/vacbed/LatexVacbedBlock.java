@@ -38,7 +38,7 @@ import org.jetbrains.annotations.Nullable;
 /**
  * 2-block horizontal Latex Vacbed ({@code head} &amp; {@code foot}).
  *
- * <p>Blockstate properties coordinated with {@code w5-bb-vacbed} and {@code w5-int-lang-assets}:
+ * <p>Blockstate properties:
  * <ul>
  *   <li>{@code facing}: {@code north|south|east|west} (foot -&gt; head, matching vanilla BedBlock)</li>
  *   <li>{@code part}: {@code head|foot}</li>
@@ -273,7 +273,7 @@ public class LatexVacbedBlock extends Block {
                 seat.getZ(),
                 ModSoundsV2.VACBED_HISS.get(),
                 SoundSource.BLOCKS,
-                0.85f,
+                0.55f,
                 1.0f
         );
         serverLevel.playSound(
@@ -283,7 +283,7 @@ public class LatexVacbedBlock extends Block {
                 seat.getZ(),
                 ModSoundsV2.VACBED_SEAL.get(),
                 SoundSource.BLOCKS,
-                0.9f,
+                0.78f,
                 1.0f
         );
         serverLevel.playSound(
@@ -293,7 +293,7 @@ public class LatexVacbedBlock extends Block {
                 seat.getZ(),
                 ModSoundsV2.VACBED_PUMP.get(),
                 SoundSource.BLOCKS,
-                0.42f,
+                0.36f,
                 1.0f
         );
         return InteractionResult.CONSUME;

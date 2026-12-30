@@ -73,7 +73,7 @@ public final class VacbedLogic {
     /**
      * Computes the horizontal (dx, dz) offset from one vacbed half to its partner half.
      *
-     * <p>Convention matches vanilla {@code BedBlock} and {@code w5-bb-vacbed}:
+     * <p>Convention matches vanilla {@code BedBlock}:
      * {@code facing} points from {@code foot} toward {@code head}. Therefore:
      * <ul>
      *   <li>From {@code foot} ({@code isHead == false}): partner ({@code head}) is at {@code (+dirX, +dirZ)}.</li>

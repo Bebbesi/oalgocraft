@@ -10,7 +10,10 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.latexcraft.block.LatexGooTrapBlock;
+import com.latexcraft.block.PressureGooMineBlock;
 import com.latexcraft.block.TetherPostBlock;
+import com.latexcraft.fluid.LatexTapBlock;
+import com.latexcraft.fluid.LatexVatBlock;
 import com.latexcraft.v2.cross.CrossPoseMath;
 import com.latexcraft.v2.cross.CrossSeatEntity;
 import com.latexcraft.v2.cross.StAndrewsCrossBlock;
@@ -554,6 +557,172 @@ class VacbedBehaviorTest {
             }
         }
         assertEquals(12, cuffCount, "All 4 three-layer cuffs (mount+band+ring) must remain intact");
+    }
+
+    // -------------------------------------------------------------------------
+    // 5. Wave 5 Final AAA Lock-In: All 32 Models (<= 36 & 0 Z-Fight), All 29
+    //    Textures + 58 LabPBR Maps, All 9 Non-Full Occlusion Overrides & Clean Dismount
+    // -------------------------------------------------------------------------
+
+    @Test
+    void wave5FinalAaaLockInAll32ModelsZeroZFightAll29LabPbrTexturesAndWallFreeDismount() throws Exception {
+        // 1. All 9 non-full owned blocks (4 apparatus + 5 v1 machine/trap blocks) must override occlusion cleanly
+        List<Class<?>> allNonFullBlocks = List.of(
+                LatexVacbedBlock.class,
+                StAndrewsCrossBlock.class,
+                LatexShowerBlock.class,
+                PetBowlBlock.class,
+                TetherPostBlock.class,
+                LatexTapBlock.class,
+                PressureGooMineBlock.class,
+                LatexVatBlock.class,
+                LatexGooTrapBlock.class
+        );
+        for (Class<?> blockClass : allNonFullBlocks) {
+            assertEquals(VoxelShape.class, blockClass.getDeclaredMethod("getOcclusionShape", BlockState.class).getReturnType(),
+                    blockClass.getSimpleName() + " must override getOcclusionShape");
+            assertEquals(boolean.class, blockClass.getDeclaredMethod("useShapeForLightOcclusion", BlockState.class).getReturnType(),
+                    blockClass.getSimpleName() + " must override useShapeForLightOcclusion");
+        }
+
+        // 2. All 32 owned block models must stay <= 36 elements with ZERO axis-aligned coplanar Z-fighting
+        List<String> allOwnedModels = List.of(
+                "latex_vacbed_head", "latex_vacbed_head_sealed", "latex_vacbed_foot", "latex_vacbed_foot_sealed",
+                "st_andrews_cross", "st_andrews_cross_upper",
+                "latex_shower", "latex_shower_active", "latex_shower_active_black", "latex_shower_active_white",
+                "latex_shower_active_goo", "latex_shower_drain",
+                "pet_bowl", "pet_bowl_water", "pet_bowl_milk", "pet_bowl_black_latex", "pet_bowl_white_latex", "pet_bowl_filled",
+                "latex_vat", "latex_vat_fill1", "latex_vat_fill2", "latex_vat_fill3", "latex_vat_fill4",
+                "latex_tap", "latex_tap_filled", "latex_tap_dripping",
+                "pressure_goo_mine", "pressure_goo_mine_triggered",
+                "tether_post", "latex_goo_trap", "vulcanizer", "vulcanizer_on"
+        );
+        for (String modelName : allOwnedModels) {
+            Path mPath = assetsRoot.resolve("models/block/" + modelName + ".json");
+            assertTrue(Files.isRegularFile(mPath), "Missing owned block model: " + modelName);
+            JsonObject model = JsonParser.parseString(Files.readString(mPath, StandardCharsets.UTF_8)).getAsJsonObject();
+            if (!model.has("elements")) {
+                continue;
+            }
+            JsonArray elems = model.getAsJsonArray("elements");
+            assertTrue(elems.size() <= 36, modelName + " exceeds 36-element ceiling: " + elems.size());
+            for (int i = 0; i < elems.size(); i++) {
+                JsonObject el = elems.get(i).getAsJsonObject();
+                if (el.has("rotation")) {
+                    continue;
+                }
+                JsonArray af = el.getAsJsonArray("from");
+                JsonArray at = el.getAsJsonArray("to");
+                for (int j = i + 1; j < elems.size(); j++) {
+                    JsonObject o = elems.get(j).getAsJsonObject();
+                    if (o.has("rotation")) {
+                        continue;
+                    }
+                    JsonArray bf = o.getAsJsonArray("from");
+                    JsonArray bt = o.getAsJsonArray("to");
+                    double ox = Math.min(at.get(0).getAsDouble(), bt.get(0).getAsDouble())
+                            - Math.max(af.get(0).getAsDouble(), bf.get(0).getAsDouble());
+                    double oy = Math.min(at.get(1).getAsDouble(), bt.get(1).getAsDouble())
+                            - Math.max(af.get(1).getAsDouble(), bf.get(1).getAsDouble());
+                    double oz = Math.min(at.get(2).getAsDouble(), bt.get(2).getAsDouble())
+                            - Math.max(af.get(2).getAsDouble(), bf.get(2).getAsDouble());
+                    boolean zFight = (ox > 0.001 && oy > 0.001
+                            && (Math.abs(af.get(2).getAsDouble() - bf.get(2).getAsDouble()) < 1e-4
+                            || Math.abs(at.get(2).getAsDouble() - bt.get(2).getAsDouble()) < 1e-4))
+                            || (ox > 0.001 && oz > 0.001
+                            && (Math.abs(af.get(1).getAsDouble() - bf.get(1).getAsDouble()) < 1e-4
+                            || Math.abs(at.get(1).getAsDouble() - bt.get(1).getAsDouble()) < 1e-4))
+                            || (oy > 0.001 && oz > 0.001
+                            && (Math.abs(af.get(0).getAsDouble() - bf.get(0).getAsDouble()) < 1e-4
+                            || Math.abs(at.get(0).getAsDouble() - bt.get(0).getAsDouble()) < 1e-4));
+                    assertFalse(zFight, "Coplanar Z-fighting detected in " + modelName + " between elements " + i + " and " + j);
+                }
+            }
+        }
+
+        // 3. All 18 v1 machine/trap diffuse textures (+ 11 apparatus = 29 total) must pass < 8.0 seams + 100% LabPBR 1.3
+        List<String> v1MachineTextures = List.of(
+                "latex_tap", "latex_tap_bb", "latex_vat_bb", "latex_vat_bottom", "latex_vat_inner", "latex_vat_side", "latex_vat_top",
+                "vulcanizer_front", "vulcanizer_front_on", "vulcanizer_side", "vulcanizer_top",
+                "latex_goo_trap", "pressure_goo_mine", "pressure_goo_mine_bb",
+                "pressure_goo_mine_triggered", "pressure_goo_mine_triggered_bb",
+                "tether_post", "tether_post_bb"
+        );
+        Set<String> v1EmissiveTextures = Set.of(
+                "vulcanizer_front_on", "pressure_goo_mine_triggered", "pressure_goo_mine_triggered_bb"
+        );
+        for (String stem : v1MachineTextures) {
+            Path diffPath = assetsRoot.resolve("textures/block/" + stem + ".png");
+            Path specPath = assetsRoot.resolve("textures/block/" + stem + "_s.png");
+            Path normPath = assetsRoot.resolve("textures/block/" + stem + "_n.png");
+            assertTrue(Files.isRegularFile(diffPath), "Missing v1 diffuse: " + stem);
+            assertTrue(Files.isRegularFile(specPath), "Missing v1 LabPBR _s: " + stem);
+            assertTrue(Files.isRegularFile(normPath), "Missing v1 LabPBR _n: " + stem);
+
+            BufferedImage diff = ImageIO.read(diffPath.toFile());
+            BufferedImage spec = ImageIO.read(specPath.toFile());
+            BufferedImage norm = ImageIO.read(normPath.toFile());
+            int w = diff.getWidth();
+            int h = diff.getHeight();
+            assertEquals(w, spec.getWidth());
+            assertEquals(h, spec.getHeight());
+            assertEquals(w, norm.getWidth());
+            assertEquals(h, norm.getHeight());
+
+            double dx = 0.0;
+            for (int y = 0; y < h; y++) {
+                dx += rgbL1(diff.getRGB(0, y), diff.getRGB(w - 1, y));
+            }
+            dx /= h;
+            double dy = 0.0;
+            for (int x = 0; x < w; x++) {
+                dy += rgbL1(diff.getRGB(x, 0), diff.getRGB(x, h - 1));
+            }
+            dy /= w;
+            assertTrue(dx < 8.0 && dy < 8.0, String.format("v1 seam failed on %s: dx=%.2f dy=%.2f", stem, dx, dy));
+
+            int emissiveCount = 0;
+            int minNormalAlpha = 255;
+            for (int y = 0; y < h; y++) {
+                for (int x = 0; x < w; x++) {
+                    int sAlpha = (spec.getRGB(x, y) >>> 24) & 0xFF;
+                    if (sAlpha < 255) {
+                        assertTrue(sAlpha >= 175 && sAlpha <= 245,
+                                "v1 LabPBR _s emission out of range in " + stem + ": " + sAlpha);
+                        emissiveCount++;
+                    }
+                    int nAlpha = (norm.getRGB(x, y) >>> 24) & 0xFF;
+                    if (nAlpha < minNormalAlpha) {
+                        minNormalAlpha = nAlpha;
+                    }
+                }
+            }
+            assertTrue(minNormalAlpha >= 16, "v1 LabPBR _n height alpha < 16 in " + stem + ": " + minNormalAlpha);
+            if (v1EmissiveTextures.contains(stem)) {
+                assertTrue(emissiveCount > 0, "Expected emissive pixels in " + stem + "_s.png");
+            }
+        }
+
+        // 4. Wall-free overhead dismount fallback on CrossSeatEntity & zero stale swarm notes in owned Java files
+        CrossPoseMath.DismountOffset overhead = CrossPoseMath.overheadFallbackOffset();
+        assertEquals(0.5, overhead.dx(), 1e-9);
+        assertTrue(overhead.dy() > 2.0, "Cross overhead dismount must clear full 2-block frame");
+        assertEquals(0.5, overhead.dz(), 1e-9);
+
+        String crossSeatSrc = Files.readString(javaRoot.resolve("cross/CrossSeatEntity.java"), StandardCharsets.UTF_8);
+        assertTrue(crossSeatSrc.contains("CrossPoseMath.overheadFallbackOffset()"),
+                "CrossSeatEntity must fall back overhead instead of primaryDismountOffset (prevents wall clipping)");
+
+        for (String rel : List.of(
+                "vacbed/LatexVacbedBlock.java", "vacbed/ModVacbedV2.java", "vacbed/VacbedLogic.java",
+                "cross/ModCrossV2.java", "cross/client/CrossPoseClientHandler.java",
+                "utility/LatexShowerBlock.java", "utility/ModUtilityV2.java",
+                "utility/PetBowlBlock.java", "utility/ShowerBowlLogic.java"
+        )) {
+            String src = Files.readString(javaRoot.resolve(rel), StandardCharsets.UTF_8);
+            assertFalse(src.contains("w5-bb-") || src.contains("w5-int-"),
+                    "Stale internal swarm comment left in " + rel);
+        }
     }
 
     private static double rgbL1(int argb1, int argb2) {

@@ -46,13 +46,13 @@ public final class ShowerBowlLogic {
     /** Vertical depth (in blocks below the shower block) affected by the active droplet curtain. */
     public static final int SHOWER_SPRAY_DEPTH_BLOCKS = 3;
 
-    /** Nozzle plate center X in model pixels (0..16, default {@code facing=north}, from {@code w5-bb-shower}). */
+    /** Nozzle plate center X in model pixels (0..16, default {@code facing=north}). */
     public static final double NOZZLE_PX_X = 8.0;
 
-    /** Nozzle plate center Y in model pixels (0..16, default {@code facing=north}, from {@code w5-bb-shower}). */
+    /** Nozzle plate center Y in model pixels (0..16, default {@code facing=north}). */
     public static final double NOZZLE_PX_Y = 10.15;
 
-    /** Nozzle plate center Z in model pixels (0..16, default {@code facing=north}, from {@code w5-bb-shower}). */
+    /** Nozzle plate center Z in model pixels (0..16, default {@code facing=north}). */
     public static final double NOZZLE_PX_Z = 5.5;
 
     /** Nozzle spray ring radius in model pixels (0..16) and block-space units. */

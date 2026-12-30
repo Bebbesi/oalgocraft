@@ -251,8 +251,8 @@ public class StAndrewsCrossBlock extends Block {
                 lowerPos,
                 ModSoundsV2.CROSS_LATCH.get(),
                 SoundSource.BLOCKS,
-                0.8F,
-                1.15F
+                0.65F,
+                1.14F
         );
         player.sendOverlayMessage(Component.translatable(
                 "block.latexcraft.st_andrews_cross.pose_changed",
@@ -334,7 +334,7 @@ public class StAndrewsCrossBlock extends Block {
                     lowerPos,
                     ModSoundsV2.CROSS_LATCH.get(),
                     SoundSource.BLOCKS,
-                    0.9F,
+                    0.75F,
                     1.0F
             );
             player.sendOverlayMessage(Component.translatable(
