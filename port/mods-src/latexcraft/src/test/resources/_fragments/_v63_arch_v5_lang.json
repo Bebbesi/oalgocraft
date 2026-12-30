@@ -1,0 +1,26 @@
+{
+  "en_us": {
+    "block.latexcraft.gilded_obsidian_bricks": "Gilded Obsidian Bricks",
+    "block.latexcraft.gilded_obsidian_pillar": "Gilded Obsidian Pillar",
+    "block.latexcraft.chiseled_sovereign_basalt": "Chiseled Sovereign Basalt",
+    "block.latexcraft.rose_crystal_mosaic_tile": "Rose Crystal Mosaic Tile",
+    "block.latexcraft.cyan_circuit_panel_block": "Cyan Circuit Panel Block",
+    "block.latexcraft.glowing_goo_glass_tank_block": "Glowing Goo Glass Tank Block",
+    "block.latexcraft.velvet_curtain_drape": "Velvet Curtain Drape",
+    "block.latexcraft.obsidian_balustrade_railing": "Obsidian Balustrade Railing",
+    "block.latexcraft.sculpted_rose_urn": "Sculpted Rose Urn",
+    "block.latexcraft.obsidian_brazier_obelisk": "Obsidian Brazier Obelisk"
+  },
+  "it_it": {
+    "block.latexcraft.gilded_obsidian_bricks": "Mattoni di Ossidiana Dorata",
+    "block.latexcraft.gilded_obsidian_pillar": "Pilastro di Ossidiana Dorata",
+    "block.latexcraft.chiseled_sovereign_basalt": "Basalto Sovrano Cesellato",
+    "block.latexcraft.rose_crystal_mosaic_tile": "Mosaico in Cristallo Rosa",
+    "block.latexcraft.cyan_circuit_panel_block": "Pannello a Circuiti Ciano",
+    "block.latexcraft.glowing_goo_glass_tank_block": "Blocco Vasca in Vetro con Melma Luminosa",
+    "block.latexcraft.velvet_curtain_drape": "Drappo di Tenda in Velluto",
+    "block.latexcraft.obsidian_balustrade_railing": "Balaustra in Ossidiana",
+    "block.latexcraft.sculpted_rose_urn": "Urna Scolpita con Rosa Cristallina",
+    "block.latexcraft.obsidian_brazier_obelisk": "Obelisco Braciere in Ossidiana"
+  }
+}

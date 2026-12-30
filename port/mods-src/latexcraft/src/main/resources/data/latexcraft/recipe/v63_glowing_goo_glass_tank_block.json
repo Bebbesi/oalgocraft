@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "TGT",
+    "GLG",
+    "TGT"
+  ],
+  "key": {
+    "T": "latexcraft:tinted_containment_glass",
+    "G": "latexcraft:latex_goo_ball",
+    "L": "latexcraft:cyan_neon_tube"
+  },
+  "result": {
+    "id": "latexcraft:glowing_goo_glass_tank_block",
+    "count": 4
+  }
+}

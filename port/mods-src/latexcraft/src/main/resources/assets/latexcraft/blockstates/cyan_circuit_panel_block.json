@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "latexcraft:block/cyan_circuit_panel_block"
+    }
+  }
+}

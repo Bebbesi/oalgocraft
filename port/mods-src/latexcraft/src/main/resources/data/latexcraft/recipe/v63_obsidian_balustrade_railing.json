@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "OGO",
+    "P P",
+    "OOO"
+  ],
+  "key": {
+    "O": "latexcraft:gilded_obsidian_bricks",
+    "G": "minecraft:gold_ingot",
+    "P": "latexcraft:gilded_obsidian_pillar"
+  },
+  "result": {
+    "id": "latexcraft:obsidian_balustrade_railing",
+    "count": 6
+  }
+}
