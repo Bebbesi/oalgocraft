@@ -444,6 +444,10 @@ public final class ParallelSpawnCoordinator {
         }
     }
 
+    static boolean shouldSkipCapRecheck(boolean capSnapshotExact, long committedCount, long fallbackCount) {
+        return capSnapshotExact && committedCount == 0L && fallbackCount == 0L;
+    }
+
     /**
      * Strictly serial Server-thread commit for a single chunk in exact shuffled chunk order.
      */
@@ -497,7 +501,7 @@ public final class ParallelSpawnCoordinator {
         }
         ChunkPos chunkPos = chunk.getPos();
         MobCategory[] snapshotCategories = snapshot.categories;
-        boolean skipCapRecheck = snapshot.capSnapshotExact && batchStats[3] == 0L;
+        boolean skipCapRecheck = shouldSkipCapRecheck(snapshot.capSnapshotExact, batchStats[3], batchStats[4]);
         for (int s = 0; s < slotCatCount; s++) {
             MobCategory category = snapshotCategories[slot.catIndex[s]];
             try {

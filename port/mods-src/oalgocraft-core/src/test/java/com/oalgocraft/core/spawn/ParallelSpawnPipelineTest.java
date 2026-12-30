@@ -340,4 +340,13 @@ class ParallelSpawnPipelineTest {
                 this.metrics));
         assertEquals(List.of(1, 2, 3, 4, 5, 6, 7, 8), bypassed);
     }
+
+    @Test
+    void skipCapRecheckDisablesAfterAnySpawnOrFallback() {
+        assertTrue(ParallelSpawnCoordinator.shouldSkipCapRecheck(true, 0L, 0L));
+        assertFalse(ParallelSpawnCoordinator.shouldSkipCapRecheck(false, 0L, 0L));
+        assertFalse(ParallelSpawnCoordinator.shouldSkipCapRecheck(true, 1L, 0L));
+        assertFalse(ParallelSpawnCoordinator.shouldSkipCapRecheck(true, 0L, 1L));
+        assertFalse(ParallelSpawnCoordinator.shouldSkipCapRecheck(true, 2L, 3L));
+    }
 }
