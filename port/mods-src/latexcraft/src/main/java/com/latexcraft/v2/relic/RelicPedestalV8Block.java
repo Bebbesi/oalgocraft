@@ -217,6 +217,11 @@ public class RelicPedestalV8Block extends Block implements SimpleWaterloggedBloc
         if (level.isClientSide()) {
             return InteractionResult.SUCCESS;
         }
+        if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
+                || !level.isLoaded(pos)) {
+            return InteractionResult.PASS;
+        }
         BlockState reverted = blankBlock.defaultBlockState()
                 .setValue(FACING, state.getValue(FACING))
                 .setValue(WATERLOGGED, state.getValue(WATERLOGGED));

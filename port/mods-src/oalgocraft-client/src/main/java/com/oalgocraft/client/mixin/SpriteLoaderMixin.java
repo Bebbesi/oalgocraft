@@ -2,6 +2,7 @@ package com.oalgocraft.client.mixin;
 
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
+import com.llamalad7.mixinextras.sugar.Local;
 import com.mojang.logging.LogUtils;
 import com.oalgocraft.client.render.PotatoSpriteOptimizer;
 import com.oalgocraft.client.util.PotatoMode;
@@ -12,6 +13,7 @@ import net.minecraft.client.renderer.texture.Stitcher;
 import net.minecraft.client.renderer.texture.atlas.SpriteResourceLoader;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.packs.metadata.MetadataSectionType;
+import net.minecraft.server.packs.resources.ResourceManager;
 import org.slf4j.Logger;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -85,13 +87,14 @@ public abstract class SpriteLoaderMixin {
                     target = "Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;create(Ljava/util/Set;)Lnet/minecraft/client/renderer/texture/atlas/SpriteResourceLoader;"))
     private SpriteResourceLoader oalgocraft$wrapPotatoSpriteLoader(
             Set<MetadataSectionType<?>> additionalMetadata,
-            Operation<SpriteResourceLoader> original) {
+            Operation<SpriteResourceLoader> original,
+            @Local(argsOnly = true) ResourceManager resourceManager) {
         SpriteResourceLoader delegate = original.call(additionalMetadata);
         if (!PotatoMode.isEnabled()) {
             return delegate;
         }
         SpriteResourceLoader wrapped = PotatoSpriteOptimizer.wrapLoader(
-                this.location, additionalMetadata, delegate);
+                this.location, additionalMetadata, delegate, resourceManager);
         this.oalgocraft$potatoLoader = wrapped;
         return wrapped;
     }

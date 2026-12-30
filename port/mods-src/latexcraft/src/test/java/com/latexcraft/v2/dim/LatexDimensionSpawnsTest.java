@@ -115,7 +115,11 @@ class LatexDimensionSpawnsTest {
             ModIdsV2.AMETHYST_CRYSTAL_FOX,
             ModIdsV2.OBSIDIAN_LANTERN_OWL,
             ModIdsV2.CRIMSON_CAVERN_SERPENT,
-            ModIdsV2.PEARLESCENT_JELLY_LEVIATHAN
+            ModIdsV2.PEARLESCENT_JELLY_LEVIATHAN,
+            ModIdsV2.GEODE_CRYSTAL_CRAB,
+            ModIdsV2.ABYSSAL_MAGMA_SALAMANDER,
+            ModIdsV2.VELVET_SPORE_DRIFTER,
+            ModIdsV2.OBSIDIAN_GARGOYLE_STALKER
     );
 
     private static final Set<String> ALL_FIVE_BOSSES = Set.of(

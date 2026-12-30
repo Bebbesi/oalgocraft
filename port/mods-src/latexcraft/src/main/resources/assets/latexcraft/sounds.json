@@ -1370,5 +1370,65 @@
         "attenuation_distance": 16
       }
     ]
+  },
+  "v9_geode_crab_clack": {
+    "subtitle": "subtitles.latexcraft.v9_geode_crab_clack",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_geode_crab_clack",
+        "volume": 0.84,
+        "attenuation_distance": 20
+      }
+    ]
+  },
+  "v9_magma_salamander_hiss": {
+    "subtitle": "subtitles.latexcraft.v9_magma_salamander_hiss",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_magma_salamander_hiss",
+        "volume": 0.88,
+        "attenuation_distance": 22
+      }
+    ]
+  },
+  "v9_spore_drifter_hum": {
+    "subtitle": "subtitles.latexcraft.v9_spore_drifter_hum",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_spore_drifter_hum",
+        "volume": 0.78,
+        "attenuation_distance": 24
+      }
+    ]
+  },
+  "v9_gargoyle_screech": {
+    "subtitle": "subtitles.latexcraft.v9_gargoyle_screech",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_gargoyle_screech",
+        "volume": 0.92,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v9_shooting_star_chime": {
+    "subtitle": "subtitles.latexcraft.v9_shooting_star_chime",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_shooting_star_chime",
+        "volume": 0.74,
+        "attenuation_distance": 32
+      }
+    ]
+  },
+  "v9_goo_rain_splash": {
+    "subtitle": "subtitles.latexcraft.v9_goo_rain_splash",
+    "sounds": [
+      {
+        "name": "latexcraft:mob/v9/v9_goo_rain_splash",
+        "volume": 0.72,
+        "attenuation_distance": 18
+      }
+    ]
   }
 }

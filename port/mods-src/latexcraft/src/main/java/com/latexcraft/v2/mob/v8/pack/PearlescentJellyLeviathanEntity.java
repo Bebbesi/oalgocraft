@@ -33,6 +33,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.phys.AABB;
@@ -110,6 +111,7 @@ public final class PearlescentJellyLeviathanEntity extends PathfinderMob {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
@@ -123,6 +125,9 @@ public final class PearlescentJellyLeviathanEntity extends PathfinderMob {
         }
         BlockPos.MutableBlockPos below = SPAWN_CHECK_POS.get();
         below.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        if (level.isOutsideBuildHeight(below)) {
+            return false;
+        }
         return isSafeLiquid(level.getFluidState(below));
     }
 
@@ -160,10 +165,13 @@ public final class PearlescentJellyLeviathanEntity extends PathfinderMob {
         }
         Level lvl = this.level();
         int bx = Mth.floor(this.getX());
-        int by = Math.clamp(Mth.floor(this.getY() + 0.65), lvl.getMinY() + 1, lvl.getMaxY() - 2);
+        int minY = lvl.getMinY() + 1;
+        int maxY = lvl.getMaxY() - 2;
+        int rawY = Mth.floor(this.getY() + 0.65);
+        int by = minY <= maxY ? Math.clamp(rawY, minY, maxY) : rawY;
         int bz = Mth.floor(this.getZ());
         this.probePos.set(bx, by, bz);
-        if (!lvl.isLoaded(this.probePos)) {
+        if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
             return false;
         }
         return isSafeLiquid(lvl.getFluidState(this.probePos));
@@ -320,6 +328,20 @@ public final class PearlescentJellyLeviathanEntity extends PathfinderMob {
         return 0.85F;
     }
 
+    private static double clampToBorderX(Level level, double x) {
+        WorldBorder border = level.getWorldBorder();
+        double minX = border.getMinX() + 4.0;
+        double maxX = border.getMaxX() - 4.0;
+        return minX <= maxX ? Math.clamp(x, minX, maxX) : border.getCenterX();
+    }
+
+    private static double clampToBorderZ(Level level, double z) {
+        WorldBorder border = level.getWorldBorder();
+        double minZ = border.getMinZ() + 4.0;
+        double maxZ = border.getMaxZ() - 4.0;
+        return minZ <= maxZ ? Math.clamp(z, minZ, maxZ) : border.getCenterZ();
+    }
+
     /** Zero-GC gentle benthic reef drifting + defensive bio-electric pulse when provoked. */
     private static final class MedusaDriftAndPulseGoal extends Goal {
         private final PearlescentJellyLeviathanEntity medusa;
@@ -389,10 +411,12 @@ public final class PearlescentJellyLeviathanEntity extends PathfinderMob {
             double ang = this.medusa.random.nextDouble() * Mth.TWO_PI;
             double rad = 4.0 + this.medusa.random.nextDouble() * 7.5;
             Level lvl = this.medusa.level();
-            this.wpX = this.medusa.getX() + Math.cos(ang) * rad;
+            this.wpX = clampToBorderX(lvl, this.medusa.getX() + Math.cos(ang) * rad);
             double dyOff = (this.medusa.random.nextDouble() - 0.5) * 3.2;
-            this.wpY = Math.clamp(this.medusa.getY() + dyOff, lvl.getMinY() + 8.0, Math.min(72.0, lvl.getMaxY() - 12.0));
-            this.wpZ = this.medusa.getZ() + Math.sin(ang) * rad;
+            double minY = lvl.getMinY() + 8.0;
+            double maxY = Math.min(72.0, lvl.getMaxY() - 12.0);
+            this.wpY = minY <= maxY ? Math.clamp(this.medusa.getY() + dyOff, minY, maxY) : minY;
+            this.wpZ = clampToBorderZ(lvl, this.medusa.getZ() + Math.sin(ang) * rad);
             this.retargetTicks = 60 + this.medusa.random.nextInt(60);
         }
     }
