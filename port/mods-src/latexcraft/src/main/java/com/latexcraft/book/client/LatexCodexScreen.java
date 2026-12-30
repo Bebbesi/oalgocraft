@@ -48,7 +48,7 @@ public class LatexCodexScreen extends Screen {
     private static final int TIP_W = 146;
     private static final int TIP_H = 32;
 
-    // Balanced 8-left / 7-right dual-spine chapter bookmark tabs (Chapters I-VIII left: 14..211, IX-XV right: 14..186 <= 232)
+    // Symmetric 8-left / 8-right dual-spine chapter bookmark tabs (Chapters I-VIII left: 14..211, IX-XVI right: 14..211 <= 232)
     private static final int LEFT_TAB_COUNT = 8;
     private static final int TAB_Y_START = 14;
     private static final int TAB_STEP = 25;
@@ -57,9 +57,9 @@ public class LatexCodexScreen extends Screen {
     private static final int TAB_HOVER_W = 28;
     private static final int TAB_ACTIVE_W = 30;
 
-    // Interactive Table of Contents rows on Spread 0 right page (15 rows fit cleanly above TIP_Y=175: 34..169)
-    private static final int TOC_ROW_START_Y = 34;
-    private static final int TOC_ROW_STEP = 9;
+    // Interactive Table of Contents rows on Spread 0 right page (16 rows centered cleanly between rule y=31 and TIP_Y=175: 39..167)
+    private static final int TOC_ROW_START_Y = 39;
+    private static final int TOC_ROW_STEP = 8;
 
     // Crafting grid atlas coordinates (134x62)
     private static final int GRID_U = 0;
@@ -148,7 +148,7 @@ public class LatexCodexScreen extends Screen {
         ItemStack hoveredStack = ItemStack.EMPTY;
         List<Component> hoveredText = null;
 
-        // 1. Balanced 8-left / 7-right dual-spine chapter bookmark tabs (Chapters I-VIII left, IX-XV right)
+        // 1. Symmetric 8-left / 8-right dual-spine chapter bookmark tabs (Chapters I-VIII left, IX-XVI right)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
@@ -358,22 +358,23 @@ public class LatexCodexScreen extends Screen {
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
             int ry = rowStartY + i * rowStep;
-            boolean isHover = isInside(mouseX, mouseY, px, ry, PAGE_CONTENT_W, rowStep - 1);
+            boolean isHover = isInside(mouseX, mouseY, px, ry, PAGE_CONTENT_W, rowStep);
             int chCol = 0xFF000000 | ch.accentRgb();
 
             if (isHover) {
-                g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep - 1, 0xFF2E354B);
-                g.outline(px, ry, PAGE_CONTENT_W, rowStep - 1, chCol);
+                g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep, 0xFF2E354B);
+                g.fill(px, ry, px + 5, ry + rowStep, chCol);
+                g.fill(px + PAGE_CONTENT_W - 2, ry, px + PAGE_CONTENT_W, ry + rowStep, chCol);
                 hoverTip = List.of(
                         Component.translatable(ch.titleKey()).withStyle(ChatFormatting.WHITE),
                         Component.translatable(ch.subtitleKey()).withStyle(ChatFormatting.GRAY),
                         Component.translatable("gui.latexcraft.codex.toc_hint").withStyle(ChatFormatting.LIGHT_PURPLE)
                 );
             } else {
-                g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep - 1, (i % 2 == 0) ? 0x66151824 : 0x33151824);
+                g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep, (i % 2 == 0) ? 0x66151824 : 0x33151824);
+                g.fill(px + 2, ry + 1, px + 5, ry + rowStep - 1, chCol);
             }
-            g.fill(px + 2, ry + 1, px + 5, ry + rowStep - 2, chCol);
-            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry + 1,
+            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry,
                     isHover ? 0xFFFFFFFF : COL_BODY, false);
         }
 
@@ -494,7 +495,7 @@ public class LatexCodexScreen extends Screen {
         double mx = event.x();
         double my = event.y();
 
-        // 1. Balanced 8-left / 7-right bookmark tabs (Chapters I-VIII left spine, IX-XV right spine)
+        // 1. Symmetric 8-left / 8-right bookmark tabs (Chapters I-VIII left spine, IX-XVI right spine)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
@@ -541,7 +542,7 @@ public class LatexCodexScreen extends Screen {
             int rowStep = TOC_ROW_STEP;
             for (int i = 0; i < chapters.size(); i++) {
                 int ry = rowStartY + i * rowStep;
-                if (isInside(mx, my, px, ry, PAGE_CONTENT_W, rowStep - 1)) {
+                if (isInside(mx, my, px, ry, PAGE_CONTENT_W, rowStep)) {
                     jumpToSpread(chapters.get(i).firstSpreadIndex(), true);
                     return true;
                 }

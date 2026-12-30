@@ -173,7 +173,7 @@ class LatexCodexExpansionAndAdvancementsTest {
         Path root = findProjectRoot();
         for (Path overlay : List.of(
                 root.resolve("src/main/resources/assets/latexcraft/lang/_p5_codex_adv_en_it.json"),
-                root.resolve("src/test/resources/_fragments/_v62_codex_lang.json")
+                root.resolve("src/test/resources/_fragments/_v63_codex_lang.json")
         )) {
             if (!Files.isRegularFile(overlay)) {
                 continue; // Already merged into en_us.json / it_it.json by integrator
@@ -211,21 +211,25 @@ class LatexCodexExpansionAndAdvancementsTest {
     }
 
     @Test
-    void fifteenChaptersFitCleanlyInEightSevenDualSpineTabsAndTocBudgets() {
+    void sixteenChaptersFitCleanlyInSymmetricEightEightDualSpineTabsAndTocBudgets() {
         int chapterCount = LatexCodexData.chapters().size();
-        assertEquals(15, chapterCount);
+        assertEquals(16, chapterCount);
 
-        // Balanced 8-left / 7-right dual-spine bookmark tabs: TAB_Y_START=14, TAB_STEP=25, TAB_H=22 inside BOOK_H=232
+        // Symmetric 8-left / 8-right dual-spine bookmark tabs: TAB_Y_START=14, TAB_STEP=25, TAB_H=22 inside BOOK_H=232
         int leftTabs = 8;
         int rightTabs = chapterCount - leftTabs;
-        assertEquals(7, rightTabs, "Expected 8-left / 7-right dual-spine bookmark layout");
+        assertEquals(8, rightTabs, "Expected symmetric 8-left / 8-right dual-spine bookmark layout");
         int leftBottom = 14 + (leftTabs - 1) * 25 + 22;
         int rightBottom = 14 + (rightTabs - 1) * 25 + 22;
+        assertEquals(leftBottom, rightBottom, "Left and right bookmark spines must be symmetrically aligned");
         assertTrue(leftBottom <= 232, "Left bookmark tabs overflow 232px book height: " + leftBottom);
         assertTrue(rightBottom <= 232, "Right bookmark tabs overflow 232px book height: " + rightBottom);
 
-        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=34, TOC_ROW_STEP=9 above TIP_Y=175
-        int lastTocRowBottom = 34 + chapterCount * 9;
+        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=39, TOC_ROW_STEP=8 centered cleanly between y=31 and TIP_Y=175
+        int firstTocRowTop = 39;
+        int lastTocRowBottom = firstTocRowTop + chapterCount * 8;
+        assertEquals(8, firstTocRowTop - 31, "Expected clean 8px top margin below header rule");
+        assertEquals(8, 175 - lastTocRowBottom, "Expected clean 8px bottom margin above tip card");
         assertTrue(lastTocRowBottom <= 175, "TOC rows collide with tip card at y=175: " + lastTocRowBottom);
     }
 }
