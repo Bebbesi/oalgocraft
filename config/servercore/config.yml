@@ -341,7 +341,7 @@ activation-range:
     - 'ad_astra:tier_3_rocket'
     - 'ad_astra:tier_4_rocket'
     - 'ad_astra:lander'
-    - 'ad_astra:rover'
+    - 'ad_astra:tier_1_rover'
     - 'bosses_of_mass_destruction:gauntlet'
     - 'bosses_of_mass_destruction:lich'
     - 'bosses_of_mass_destruction:obsidilith'
