@@ -25,11 +25,10 @@ public static class ServerStatusService
         var host = Encoding.UTF8.GetBytes(hostIp);
         WriteVarInt(handshake, host.Length);
         handshake.AddRange(host);
-        var portBytes = new byte[2];
-        BinaryPrimitives.WriteUInt16BigEndian(portBytes, (ushort)port);
-        handshake.AddRange(portBytes.ToArray());
+        handshake.Add((byte)(port >> 8));
+        handshake.Add((byte)(port & 0xFF));
         WriteVarInt(handshake, 1);
-        var packet = new List<byte>();
+        var packet = new List<byte>(handshake.Count + 8);
         WriteVarInt(packet, handshake.Count);
         packet.AddRange(handshake);
         WriteVarInt(packet, 1);
@@ -65,16 +64,17 @@ public static class ServerStatusService
         return new ServerStatus(online, maximum, versionName, description);
     }
 
-    private static string FlattenText(JsonElement value)
+    internal static string FlattenText(JsonElement value, int depth = 0)
     {
+        if (depth >= 16) return "";
         if (value.ValueKind == JsonValueKind.Object)
         {
             var text = value.TryGetProperty("text", out var element) && element.ValueKind == JsonValueKind.String ? element.GetString() : "";
             var extra = value.TryGetProperty("extra", out var children) && children.ValueKind == JsonValueKind.Array
-                ? string.Concat(children.EnumerateArray().Select(FlattenText)) : "";
+                ? string.Concat(children.EnumerateArray().Select(c => FlattenText(c, depth + 1))) : "";
             return text + extra;
         }
-        if (value.ValueKind == JsonValueKind.Array) return string.Concat(value.EnumerateArray().Select(FlattenText));
+        if (value.ValueKind == JsonValueKind.Array) return string.Concat(value.EnumerateArray().Select(c => FlattenText(c, depth + 1)));
         return value.ValueKind == JsonValueKind.String ? value.GetString() ?? "" : "";
     }
 
@@ -108,15 +108,22 @@ public static class ServerStatusService
     {
         var result = 0;
         var shift = 0;
-        var one = new byte[1];
-        while (true)
+        var one = System.Buffers.ArrayPool<byte>.Shared.Rent(1);
+        try
         {
-            await stream.ReadExactlyAsync(one, cancellationToken);
-            var current = one[0];
-            result |= (current & 0x7F) << shift;
-            if ((current & 0x80) == 0) return result;
-            shift += 7;
-            if (shift >= 35) throw new InvalidDataException("Invalid VarInt in server response.");
+            while (true)
+            {
+                await stream.ReadExactlyAsync(one.AsMemory(0, 1), cancellationToken);
+                var current = one[0];
+                result |= (current & 0x7F) << shift;
+                if ((current & 0x80) == 0) return result;
+                shift += 7;
+                if (shift >= 35) throw new InvalidDataException("Invalid VarInt in server response.");
+            }
+        }
+        finally
+        {
+            System.Buffers.ArrayPool<byte>.Shared.Return(one);
         }
     }
 }

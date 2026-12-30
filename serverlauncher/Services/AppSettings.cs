@@ -8,7 +8,7 @@ public sealed class AppSettings
     public string ServerDirectory { get; set; } = OalgoPackService.DefaultServerDirectory;
     public string JavaPath { get; set; } = "java";
     public string NeoForgeVersion { get; set; } = "";
-    public int HeapGigabytes { get; set; } = 12;  // OalgoCraft: 8 GB minimum, 12 GB recommended (JDK 25 ZGC: -Xms8G -Xmx12G -XX:SoftMaxHeapSize=10G)
+    public int HeapGigabytes { get; set; } = 12;  // OalgoCraft: 8 GB minimum, 12 GB recommended (JDK 25 ZGC: -Xms8G -Xmx12G; SoftMaxHeapSize=Xmx-2G on >=16G)
 
     // Watchdog settings
     public const string DefaultWatchdogRconMessage5Min = "[OalgoCraft Watchdog] Scheduled server restart in 5 minute(s)!";

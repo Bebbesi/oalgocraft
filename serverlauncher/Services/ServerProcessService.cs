@@ -10,10 +10,33 @@ public sealed class ServerProcessService : IDisposable
     private readonly object _eventGate = new();
     private long _sessionSeq;
     private long _startedEventSeq;
+    private bool _detached;
     public event Action<string>? OutputReceived;
     public event Action<bool>? RunningChanged;
     public bool IsRunning { get { lock (_gate) return _process is { HasExited: false }; } }
     public int? ProcessId { get { lock (_gate) return _process is { HasExited: false } p ? p.Id : null; } }
+
+    private void RaiseRunningChanged(bool running)
+    {
+        Action<bool>? handler;
+        lock (_gate)
+        {
+            if (_detached) return;
+            handler = RunningChanged;
+        }
+        handler?.Invoke(running);
+    }
+
+    private void RaiseOutputReceived(string line)
+    {
+        Action<string>? handler;
+        lock (_gate)
+        {
+            if (_detached) return;
+            handler = OutputReceived;
+        }
+        handler?.Invoke(line);
+    }
 
     public void Start(string serverDirectory, string javaPath, string? additionalPath = null, int knownJavaMajor = 0)
     {
@@ -24,17 +47,21 @@ public sealed class ServerProcessService : IDisposable
         if (!ServerFilesService.IsEulaAccepted(serverDirectory))
             throw new InvalidOperationException("The Minecraft EULA has not been accepted for this server. Review it in the EULA section before starting.");
 
+        // Resolve executable, AOT plan, and JVM safety warnings OUTSIDE _gate so IsRunning/ProcessId/ForceStop never stall on disk scans.
+        var argsFile = OalgoPackService.FindArgsFile(serverDirectory)
+            ?? throw new InvalidOperationException("NeoForge's argument file was not found in libraries/. Install the server first.");
+        var resolvedJava = JavaDiscovery.ResolveExecutable(javaPath);
+        var javaMajor = knownJavaMajor > 0 ? knownJavaMajor : AotCacheService.ReadJavaMajorFromRelease(resolvedJava);
+        var aotPlan = AotCacheService.Prepare(serverDirectory, resolvedJava, argsFile, javaMajor);
+        var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
+        var jvmWarnings = InspectUserJvmArgsSafety(userJvmArgsPath, javaMajor);
+
+        long seq;
+        bool shouldRaiseStarted;
         lock (_gate)
         {
             if (_process is { HasExited: false }) throw new InvalidOperationException("The server is already running.");
-            // OalgoCraft: launch Java with NeoForge's argument files instead of "cmd /c run.bat". run.bat ends with
-            // "pause", which waits on the redirected stdin after the server exits, so the manager never saw it stop.
-            // This is the same command scripts/server_loader.py and the test scripts use.
-            var argsFile = OalgoPackService.FindArgsFile(serverDirectory)
-                ?? throw new InvalidOperationException("NeoForge's argument file was not found in libraries/. Install the server first.");
-            var resolvedJava = JavaDiscovery.ResolveExecutable(javaPath);
-            var javaMajor = knownJavaMajor > 0 ? knownJavaMajor : AotCacheService.ReadJavaMajorFromRelease(resolvedJava);
-            var aotPlan = AotCacheService.Prepare(serverDirectory, resolvedJava, argsFile, javaMajor);
+            _detached = false;
             var start = new ProcessStartInfo
             {
                 FileName = resolvedJava,
@@ -49,8 +76,6 @@ public sealed class ServerProcessService : IDisposable
                 StandardOutputEncoding = Encoding.UTF8,
                 StandardErrorEncoding = Encoding.UTF8
             };
-            var userJvmArgsPath = Path.Combine(serverDirectory, "user_jvm_args.txt");
-            var jvmWarnings = InspectUserJvmArgsSafety(userJvmArgsPath, javaMajor);
             start.ArgumentList.Add("@user_jvm_args.txt");
             if (javaMajor >= 25)
             {
@@ -72,11 +97,15 @@ public sealed class ServerProcessService : IDisposable
             var stdoutClosed = false;
             var stderrClosed = false;
             var logDisposed = false;
+            var pipesDrainedDisposed = false;
+            var pipesDrained = new ManualResetEventSlim(false);
             void TryDisposeLogWriter()
             {
                 var shouldDispose = false;
                 lock (logStateLock)
                 {
+                    if (stdoutClosed && stderrClosed && !pipesDrainedDisposed)
+                        pipesDrained.Set();
                     if (!logDisposed && processExited && stdoutClosed && stderrClosed)
                     {
                         logDisposed = true;
@@ -84,11 +113,13 @@ public sealed class ServerProcessService : IDisposable
                     }
                 }
                 if (shouldDispose)
+                {
                     logWriter.Dispose();
+                }
             }
 
             var launchedProcess = new Process { StartInfo = start, EnableRaisingEvents = true };
-            var seq = Interlocked.Increment(ref _sessionSeq);
+            seq = Interlocked.Increment(ref _sessionSeq);
             launchedProcess.OutputDataReceived += (_, e) =>
             {
                 if (e.Data is null)
@@ -98,7 +129,7 @@ public sealed class ServerProcessService : IDisposable
                     return;
                 }
                 logWriter.WriteLine(e.Data);
-                OutputReceived?.Invoke(e.Data);
+                RaiseOutputReceived(e.Data);
             };
             launchedProcess.ErrorDataReceived += (_, e) =>
             {
@@ -109,7 +140,7 @@ public sealed class ServerProcessService : IDisposable
                     return;
                 }
                 logWriter.WriteLine(e.Data);
-                OutputReceived?.Invoke(e.Data);
+                RaiseOutputReceived(e.Data);
             };
             launchedProcess.Exited += (_, _) =>
             {
@@ -122,47 +153,60 @@ public sealed class ServerProcessService : IDisposable
                 {
                     exitCode = -1;
                 }
-                // Allow trailing async stdout/stderr callbacks (crash report path, exit error) to flush before dispose.
+                // Wait for async stdout/stderr EOF callbacks (bounded) before disposing Process so trailing crash lines are not lost.
                 try { launchedProcess.WaitForExit(1500); } catch { }
+                try { pipesDrained.Wait(1500); } catch { }
                 lock (_gate)
                 {
                     if (ReferenceEquals(_process, launchedProcess))
                         _process = null;
                 }
-                launchedProcess.Dispose();
+                try { launchedProcess.Dispose(); } catch { }
                 var promotedBytes = AotCacheService.FinalizeAfterExit(aotPlan, exitCode);
                 if (promotedBytes > 0)
                 {
                     var aotMsg = $"Project Leyden AOT cache trained ({promotedBytes / (1024.0 * 1024.0):F1} MiB) — subsequent restarts will boot faster.";
                     logWriter.WriteLine(aotMsg);
-                    OutputReceived?.Invoke(aotMsg);
+                    RaiseOutputReceived(aotMsg);
                 }
                 var exitMsg = $"Server process exited with code {exitCode}.";
                 logWriter.WriteLine(exitMsg);
-                lock (logStateLock) processExited = true;
+                var shouldDisposePipes = false;
+                lock (logStateLock)
+                {
+                    processExited = true;
+                    if (!pipesDrainedDisposed)
+                    {
+                        pipesDrainedDisposed = true;
+                        shouldDisposePipes = true;
+                    }
+                }
                 TryDisposeLogWriter();
-                OutputReceived?.Invoke(exitMsg);
+                if (shouldDisposePipes)
+                    pipesDrained.Dispose();
+                RaiseOutputReceived(exitMsg);
+
+                bool emitStartedBeforeStopped;
                 lock (_eventGate)
                 {
-                    if (_startedEventSeq < seq)
-                    {
-                        _startedEventSeq = seq;
-                        RunningChanged?.Invoke(true);
-                    }
-                    RunningChanged?.Invoke(false);
+                    emitStartedBeforeStopped = _startedEventSeq < seq;
+                    if (emitStartedBeforeStopped) _startedEventSeq = seq;
                 }
+                // Invoke events outside ALL locks to prevent _gate <-> _eventGate lock-order inversion.
+                if (emitStartedBeforeStopped) RaiseRunningChanged(true);
+                RaiseRunningChanged(false);
             };
             try
             {
                 if (!launchedProcess.Start())
                 {
-                    logWriter.Dispose();
-                    launchedProcess.Dispose();
                     throw new InvalidOperationException("The server process could not be started.");
                 }
             }
             catch
             {
+                lock (logStateLock) pipesDrainedDisposed = true;
+                pipesDrained.Dispose();
                 logWriter.Dispose();
                 launchedProcess.Dispose();
                 throw;
@@ -171,24 +215,22 @@ public sealed class ServerProcessService : IDisposable
             foreach (var warning in jvmWarnings)
             {
                 logWriter.WriteLine(warning);
-                OutputReceived?.Invoke(warning);
+                RaiseOutputReceived(warning);
             }
             if (aotPlan.Action == ServerAotAction.UseCache)
-                OutputReceived?.Invoke($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
+                RaiseOutputReceived($"Using Project Leyden AOT cache ({Path.GetFileName(aotPlan.CachePath)}).");
             else if (aotPlan.Action == ServerAotAction.TrainCache)
-                OutputReceived?.Invoke("Training Project Leyden AOT cache on this run (saved automatically on clean /stop).");
+                RaiseOutputReceived("Training Project Leyden AOT cache on this run (saved automatically on clean /stop).");
             launchedProcess.BeginOutputReadLine();
             launchedProcess.BeginErrorReadLine();
             lock (_eventGate)
             {
-                if (_startedEventSeq < seq)
-                {
-                    _startedEventSeq = seq;
-                    RunningChanged?.Invoke(true);
-                }
+                shouldRaiseStarted = _startedEventSeq < seq;
+                if (shouldRaiseStarted) _startedEventSeq = seq;
             }
         }
-        OutputReceived?.Invoke("Starting the OalgoCraft server (first start takes 2–3 minutes; ready at 'Done (…)! For help')…");
+        if (shouldRaiseStarted) RaiseRunningChanged(true);
+        RaiseOutputReceived("Starting the OalgoCraft server (first start takes 2–3 minutes; ready at 'Done (…)! For help')…");
     }
 
     /// <summary>
@@ -217,10 +259,17 @@ public sealed class ServerProcessService : IDisposable
         var warnings = new List<string>();
         var hasG1 = false;
         var hasZgc = false;
+        var hasZgcMiscased = false;
         var hasShenandoah = false;
         var hasCompactHeaders = false;
         var hasBadCiCount = false;
         var hasZGenerational = false;
+        var hasG1PeriodicGc = false;
+        var hasLowMaxHeapFreeRatio = false;
+        var hasSoftMaxHeap = false;
+        var hasNonNMethod = false;
+        int? codeCacheMb = null;
+        int? maxHeapMb = null;
 
         foreach (var raw in tokens)
         {
@@ -229,8 +278,13 @@ public sealed class ServerProcessService : IDisposable
             var token = raw.Trim();
             if (token.Equals("-XX:+UseG1GC", StringComparison.OrdinalIgnoreCase))
                 hasG1 = true;
-            else if (token.Equals("-XX:+UseZGC", StringComparison.OrdinalIgnoreCase))
+            else if (token.Equals("-XX:+UseZGC", StringComparison.Ordinal))
                 hasZgc = true;
+            else if (token.Equals("-XX:+UseZGC", StringComparison.OrdinalIgnoreCase))
+            {
+                hasZgc = true;
+                hasZgcMiscased = true;
+            }
             else if (token.Equals("-XX:+UseShenandoahGC", StringComparison.OrdinalIgnoreCase))
                 hasShenandoah = true;
             else if (token.Equals("-XX:+UseCompactObjectHeaders", StringComparison.OrdinalIgnoreCase))
@@ -240,16 +294,40 @@ public sealed class ServerProcessService : IDisposable
             else if (token.StartsWith("-XX:CICompilerCount=", StringComparison.OrdinalIgnoreCase) &&
                      int.TryParse(token["-XX:CICompilerCount=".Length..], out var count) && count < 2)
                 hasBadCiCount = true;
+            else if (token.StartsWith("-XX:G1PeriodicGCInterval=", StringComparison.OrdinalIgnoreCase) &&
+                     int.TryParse(token["-XX:G1PeriodicGCInterval=".Length..], out var interval) && interval > 0)
+                hasG1PeriodicGc = true;
+            else if (token.StartsWith("-XX:MaxHeapFreeRatio=", StringComparison.OrdinalIgnoreCase) &&
+                     int.TryParse(token["-XX:MaxHeapFreeRatio=".Length..], out var freeRatio) && freeRatio <= 65)
+                hasLowMaxHeapFreeRatio = true;
+            else if (token.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase))
+                hasSoftMaxHeap = true;
+            else if (token.StartsWith("-XX:NonNMethodCodeHeapSize=", StringComparison.OrdinalIgnoreCase))
+                hasNonNMethod = true;
+            else if (token.StartsWith("-XX:ReservedCodeCacheSize=", StringComparison.OrdinalIgnoreCase))
+                codeCacheMb = ServerFilesService.ParseSizeMb(token["-XX:ReservedCodeCacheSize=".Length..]);
+            else if (token.StartsWith("-Xmx", StringComparison.OrdinalIgnoreCase))
+                maxHeapMb = ServerFilesService.ParseSizeMb(token[4..]);
         }
 
         // G1 is also the JVM default when no collector flag is given.
         var effectiveG1 = hasG1 || (!hasZgc && !hasShenandoah);
+        if (hasZgcMiscased)
+            warnings.Add("[JVM WARNING] user_jvm_args.txt uses miscased -XX:+UseZGC; HotSpot flags are case-sensitive.");
         if (effectiveG1 && hasCompactHeaders)
             warnings.Add("[JVM WARNING] user_jvm_args.txt combines G1GC with -XX:+UseCompactObjectHeaders (known Temurin 25 G1 concurrent-mark crash risk). Switch to -XX:+UseZGC or remove -XX:+UseCompactObjectHeaders.");
         if (hasBadCiCount)
             warnings.Add("[JVM WARNING] user_jvm_args.txt sets -XX:CICompilerCount < 2, which HotSpot TieredCompilation refuses to start with. Use -XX:CICompilerCount=2 or remove it.");
         if (javaMajor >= 24 && hasZGenerational)
             warnings.Add($"[JVM WARNING] user_jvm_args.txt contains deprecated/removed -XX:+ZGenerational on Java {javaMajor} (Generational ZGC is already the default with -XX:+UseZGC).");
+        if (effectiveG1 && (hasG1PeriodicGc || hasLowMaxHeapFreeRatio))
+            warnings.Add("[JVM WARNING] user_jvm_args.txt sets G1PeriodicGCInterval or MaxHeapFreeRatio<=65 on the server (causes Remark heap-shrinking stalls). Use OalgoCraft ZGC or fixed-heap G1.");
+        if (hasZgc && hasSoftMaxHeap && maxHeapMb is > 0 and <= 12 * 1024)
+            warnings.Add("[JVM WARNING] user_jvm_args.txt sets -XX:SoftMaxHeapSize on a <=12 GB ZGC server (causes boot allocation stalls). Remove SoftMaxHeapSize or use >=16 GB heap.");
+        if (codeCacheMb is > 0 and < 768 || !hasNonNMethod)
+            warnings.Add("[JVM WARNING] user_jvm_args.txt sets ReservedCodeCacheSize < 768m or omits -XX:NonNMethodCodeHeapSize=16m (risk of CodeCache overflow pauses on large modpacks).");
+        if (effectiveG1 && maxHeapMb is > 30 * 1024)
+            warnings.Add("[JVM WARNING] user_jvm_args.txt sets -Xmx > 30 GB on G1GC (crosses the CompressedOops cliff). Consider <=30 GB or Generational ZGC.");
 
         return warnings;
     }
@@ -271,18 +349,22 @@ public sealed class ServerProcessService : IDisposable
         }
     }
 
-    public void RequestStop()
+    public void RequestStop() => _ = TryRequestStop();
+
+    public bool TryRequestStop()
     {
         lock (_gate)
         {
-            if (_process is not { HasExited: false }) return;
+            if (_process is not { HasExited: false }) return false;
             try
             {
                 _process.StandardInput.WriteLine("stop");
                 _process.StandardInput.Flush();
+                return true;
             }
             catch (Exception ex) when (ex is IOException or ObjectDisposedException or InvalidOperationException)
             {
+                return false;
             }
         }
     }
@@ -301,13 +383,31 @@ public sealed class ServerProcessService : IDisposable
                 return;
             }
         }
-        OutputReceived?.Invoke("Server process was force-stopped.");
+        RaiseOutputReceived("Server process was force-stopped.");
+    }
+
+    /// <summary>
+    /// Detaches event listeners and stops tracking the managed process when closing the manager UI while leaving the server running,
+    /// avoiding disposing the live Process handles prematurely.
+    /// </summary>
+    public void Detach()
+    {
+        lock (_gate)
+        {
+            _detached = true;
+            OutputReceived = null;
+            RunningChanged = null;
+            _process = null;
+        }
     }
 
     public void Dispose()
     {
         lock (_gate)
         {
+            _detached = true;
+            OutputReceived = null;
+            RunningChanged = null;
             _process?.Dispose();
             _process = null;
         }

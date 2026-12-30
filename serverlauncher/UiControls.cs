@@ -54,6 +54,37 @@ internal static class DarkModeHelper
     }
 }
 
+internal static class OalgoFonts
+{
+    private static readonly object Gate = new();
+    private static readonly Dictionary<(string Family, float Size, FontStyle Style, GraphicsUnit Unit), Font> Cache = new();
+
+    public static Font Get(string family, float size, FontStyle style = FontStyle.Regular, GraphicsUnit unit = GraphicsUnit.Point)
+    {
+        var key = (family, size, style, unit);
+        lock (Gate)
+        {
+            if (Cache.TryGetValue(key, out var existing))
+                return existing;
+            var font = new Font(family, size, style, unit);
+            Cache[key] = font;
+            return font;
+        }
+    }
+
+    public static void DisposeAll()
+    {
+        lock (Gate)
+        {
+            foreach (var font in Cache.Values)
+            {
+                try { font.Dispose(); } catch { }
+            }
+            Cache.Clear();
+        }
+    }
+}
+
 internal static class OalgoBackdrop
 {
     private static readonly Lazy<Image?> Sky = new(() => LoadImage("OalgoCraft.Assets.sky.png"));
@@ -61,7 +92,7 @@ internal static class OalgoBackdrop
     private static readonly Lazy<Image?> Near = new(() => LoadImage("OalgoCraft.Assets.near.png"));
     private static readonly Lazy<Icon?> AppIcon = new(LoadIcon);
 
-    private const int MaxCachedSizes = 4;
+    private const int MaxCachedSizes = 8;
     private static readonly Dictionary<Size, Bitmap> CachedComposites = new();
     private static readonly LinkedList<Size> CacheLruOrder = new();
     private static readonly object CacheLock = new();
@@ -407,7 +438,7 @@ internal sealed class StatusPill : Control
     {
         DoubleBuffered = true;
         Height = 32;
-        Font = new Font("Segoe UI", 8.5f, FontStyle.Bold, GraphicsUnit.Point);
+        Font = OalgoFonts.Get("Segoe UI", 8.5f, FontStyle.Bold, GraphicsUnit.Point);
         SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint | ControlStyles.OptimizedDoubleBuffer, true);
     }
 
@@ -464,7 +495,7 @@ internal sealed class MetricTile : BufferedPanel
             AutoSize = true,
             BackColor = Color.Transparent,
             ForeColor = OalgoTheme.Tag,
-            Font = new Font("Segoe UI", 7.5f, FontStyle.Bold, GraphicsUnit.Point),
+            Font = OalgoFonts.Get("Segoe UI", 7.5f, FontStyle.Bold, GraphicsUnit.Point),
             Location = new Point(12, 8)
         };
         Controls.Add(titleLabel);
@@ -476,7 +507,7 @@ internal sealed class MetricTile : BufferedPanel
             AutoEllipsis = true,
             BackColor = Color.Transparent,
             ForeColor = OalgoTheme.Ink,
-            Font = new Font("Segoe UI", 11.5f, FontStyle.Bold, GraphicsUnit.Point),
+            Font = OalgoFonts.Get("Segoe UI", 11.5f, FontStyle.Bold, GraphicsUnit.Point),
             Location = new Point(12, 27),
             Height = 24,
             Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top

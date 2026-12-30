@@ -13,7 +13,23 @@ public sealed class ServerFilesServiceTests : IDisposable
 
     public void Dispose()
     {
-        try { if (Directory.Exists(_tempDir)) Directory.Delete(_tempDir, recursive: true); } catch { }
+        try
+        {
+            if (!Directory.Exists(_tempDir))
+                return;
+            foreach (var file in Directory.EnumerateFiles(_tempDir, "*", SearchOption.AllDirectories))
+            {
+                try
+                {
+                    var attrs = File.GetAttributes(file);
+                    if ((attrs & FileAttributes.ReadOnly) != 0)
+                        File.SetAttributes(file, attrs & ~FileAttributes.ReadOnly);
+                }
+                catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
+            }
+            Directory.Delete(_tempDir, recursive: true);
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
     }
 
     [Fact]
@@ -124,23 +140,28 @@ public sealed class ServerFilesServiceTests : IDisposable
     [Fact]
     public void BuildRecommendedJvmArgs_CoversJdk25ZgcAndTunedFixedG1()
     {
-        var zgc25 = ServerFilesService.BuildRecommendedJvmArgs(12, useZgc: true, javaMajor: 25);
+        var zgc25 = ServerFilesService.BuildRecommendedJvmArgs(12, useZgc: true, javaMajor: 25, isWindows: true);
         Assert.Contains("-Xms8G", zgc25);
         Assert.Contains("-Xmx12G", zgc25);
         Assert.Contains("-XX:+UseZGC", zgc25);
         Assert.DoesNotContain(zgc25, l => l.StartsWith("-XX:SoftMaxHeapSize=", StringComparison.OrdinalIgnoreCase));
         Assert.Contains("-XX:ZAllocationSpikeTolerance=5", zgc25);
+        Assert.Contains("-XX:ZUncommitDelay=300", zgc25);
+        Assert.Contains("-XX:MaxDirectMemorySize=2G", zgc25);
         Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", zgc25);
         Assert.Contains("-XX:+UseCompactObjectHeaders", zgc25);
+        Assert.Contains("-Dio.netty.transport.noNative=true", zgc25);
         Assert.Contains("-XX:AOTMode=off", zgc25);
         Assert.Contains("--enable-native-access=ALL-UNNAMED", zgc25);
         Assert.Contains("--sun-misc-unsafe-memory-access=allow", zgc25);
         Assert.DoesNotContain("-XX:+ZGenerational", zgc25);
 
-        var zgc16 = ServerFilesService.BuildRecommendedJvmArgs(16, useZgc: true, javaMajor: 25);
-        Assert.Contains("-Xms12G", zgc16);
-        Assert.Contains("-Xmx16G", zgc16);
-        Assert.Contains("-XX:SoftMaxHeapSize=14G", zgc16);
+        var zgcLinux = ServerFilesService.BuildRecommendedJvmArgs(16, useZgc: true, javaMajor: 25, isWindows: false);
+        Assert.Contains("-Xms12G", zgcLinux);
+        Assert.Contains("-Xmx16G", zgcLinux);
+        Assert.Contains("-XX:SoftMaxHeapSize=14G", zgcLinux);
+        Assert.Contains("-XX:MaxDirectMemorySize=4G", zgcLinux);
+        Assert.DoesNotContain("-Dio.netty.transport.noNative=true", zgcLinux);
 
         var zgc21 = ServerFilesService.BuildRecommendedJvmArgs(12, useZgc: true, javaMajor: 21);
         Assert.Contains("-XX:+ZGenerational", zgc21);
@@ -176,6 +197,8 @@ public sealed class ServerFilesServiceTests : IDisposable
         Assert.Equal("8", created["simulation-distance"]);
         Assert.Equal("lz4", created["region-file-compression"]);
         Assert.Equal("false", created["sync-chunk-writes"]);
+        Assert.Equal("512", created["network-compression-threshold"]);
+        Assert.Equal("75", created["entity-broadcast-range-percentage"]);
         Assert.Equal("true", created["allow-flight"]);
         Assert.Equal("180000", created["max-tick-time"]);
         Assert.Equal("0", created["pause-when-empty-seconds"]);
@@ -196,6 +219,8 @@ public sealed class ServerFilesServiceTests : IDisposable
         Assert.Equal("8", tuned["simulation-distance"]);
         Assert.Equal("lz4", tuned["region-file-compression"]);
         Assert.Equal("false", tuned["sync-chunk-writes"]);
+        Assert.Equal("512", tuned["network-compression-threshold"]);
+        Assert.Equal("75", tuned["entity-broadcast-range-percentage"]);
         Assert.Equal("Custom Server", tuned["motd"]);
     }
 
@@ -271,9 +296,18 @@ public sealed class ServerFilesServiceTests : IDisposable
     {
         var server = Path.Combine(_tempDir, "server");
         var backups = Path.Combine(server, "backups");
+        var simpleBackups = Path.Combine(server, "simplebackups");
+        var aotDir = Path.Combine(server, ".oalgo-aot");
+        var preRestore = Path.Combine(server, "_pre_restore_world_20261230");
         Directory.CreateDirectory(backups);
+        Directory.CreateDirectory(simpleBackups);
+        Directory.CreateDirectory(aotDir);
+        Directory.CreateDirectory(preRestore);
         File.WriteAllText(Path.Combine(server, "server.properties"), "motd=hi");
         File.WriteAllText(Path.Combine(backups, "old.zip"), "ignored");
+        File.WriteAllText(Path.Combine(simpleBackups, "chain.zip"), "ignored");
+        File.WriteAllText(Path.Combine(aotDir, "server.aot"), "ignored");
+        File.WriteAllText(Path.Combine(preRestore, "level.dat"), "ignored");
 
         var zipPath = await ServerFilesService.CreateBackupAsync(server);
         Assert.True(File.Exists(zipPath));
@@ -281,6 +315,9 @@ public sealed class ServerFilesServiceTests : IDisposable
         {
             Assert.Contains(zip.Entries, e => e.FullName == "server.properties");
             Assert.DoesNotContain(zip.Entries, e => e.FullName.StartsWith("backups/", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(zip.Entries, e => e.FullName.StartsWith("simplebackups/", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(zip.Entries, e => e.FullName.StartsWith(".oalgo-aot/", StringComparison.OrdinalIgnoreCase));
+            Assert.DoesNotContain(zip.Entries, e => e.FullName.StartsWith("_pre_restore_", StringComparison.OrdinalIgnoreCase));
         }
 
         var evilZip = Path.Combine(_tempDir, "evil.zip");
@@ -394,9 +431,52 @@ public sealed class ServerFilesServiceTests : IDisposable
             new[] { "-XX:+UseZGC", "-XX:+ZGenerational" }, 25);
         Assert.Contains(legacyZGen, w => w.Contains("ZGenerational", StringComparison.Ordinal));
 
-        // ZGenerational is valid on JDK 21.
-        Assert.Empty(ServerProcessService.InspectUserJvmArgTokens(
-            new[] { "-XX:+UseZGC", "-XX:+ZGenerational" }, 21));
+        // ZGenerational is valid on JDK 21 (only check no ZGenerational warning).
+        Assert.DoesNotContain(ServerProcessService.InspectUserJvmArgTokens(
+            new[] { "-XX:+UseZGC", "-XX:+ZGenerational", "-XX:NonNMethodCodeHeapSize=16m" }, 21),
+            w => w.Contains("ZGenerational", StringComparison.Ordinal));
+
+        // New hazard warnings: G1 periodic/shrink trap, ZGC SoftMaxHeapSize on <=12G, small CodeCache, G1 >30G.
+        var g1Thrash = ServerProcessService.InspectUserJvmArgTokens(
+            new[] { "-XX:+UseG1GC", "-XX:G1PeriodicGCInterval=60000", "-XX:MaxHeapFreeRatio=60", "-XX:ReservedCodeCacheSize=512m", "-Xmx32G" }, 25);
+        Assert.Contains(g1Thrash, w => w.Contains("G1PeriodicGCInterval", StringComparison.Ordinal));
+        Assert.Contains(g1Thrash, w => w.Contains("ReservedCodeCacheSize", StringComparison.Ordinal));
+        Assert.Contains(g1Thrash, w => w.Contains("30 GB", StringComparison.Ordinal));
+
+        var zgcSoftMax = ServerProcessService.InspectUserJvmArgTokens(
+            new[] { "-XX:+UseZGC", "-Xmx12G", "-XX:SoftMaxHeapSize=10G", "-XX:NonNMethodCodeHeapSize=16m" }, 25);
+        Assert.Contains(zgcSoftMax, w => w.Contains("SoftMaxHeapSize", StringComparison.Ordinal));
+
+        var miscasedZgc = ServerProcessService.InspectUserJvmArgTokens(
+            new[] { "-XX:+usezgc", "-XX:NonNMethodCodeHeapSize=16m" }, 25);
+        Assert.Contains(miscasedZgc, w => w.Contains("case-sensitive", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void SetHeap_UpgradesObsoleteFlags_AndUpgradeHelperCreatesBackup()
+    {
+        var dir = Path.Combine(_tempDir, "upgrade-jvm");
+        Directory.CreateDirectory(dir);
+        var jvmFile = Path.Combine(dir, "user_jvm_args.txt");
+        File.WriteAllText(jvmFile, "# header\n-Xms2G\n-Xmx8G\n-XX:+UseZGC\n-XX:ZUncommitDelay=30\n-XX:ReservedCodeCacheSize=512m\n-XX:MetaspaceSize=512m\n-XX:+ZGenerational\n");
+
+        ServerFilesService.SetHeap(dir, 12, javaMajor: 25);
+        var upgraded = File.ReadAllLines(jvmFile);
+        Assert.Contains("-XX:ZUncommitDelay=300", upgraded);
+        Assert.Contains("-XX:ReservedCodeCacheSize=768m", upgraded);
+        Assert.Contains("-XX:MetaspaceSize=768m", upgraded);
+        Assert.Contains("-XX:ZAllocationSpikeTolerance=5", upgraded);
+        Assert.Contains("-XX:NonNMethodCodeHeapSize=16m", upgraded);
+        Assert.DoesNotContain("-XX:+ZGenerational", upgraded);
+        Assert.Equal(12, ServerFilesService.ReadConfiguredMaxHeapGb(dir));
+
+        var backup = ServerFilesService.UpgradeJvmArgsToRecommended(dir, 16, useZgc: true, javaMajor: 25);
+        Assert.True(File.Exists(backup));
+        var fresh = File.ReadAllLines(jvmFile);
+        Assert.Equal("# header", fresh[0]);
+        Assert.Contains("-Xmx16G", fresh);
+        Assert.Contains("-XX:SoftMaxHeapSize=14G", fresh);
+        Assert.Contains("-XX:MaxDirectMemorySize=4G", fresh);
     }
 
     [Fact]

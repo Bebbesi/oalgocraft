@@ -40,6 +40,11 @@ public sealed class CpuTemperatureService : IDisposable
     private readonly List<nint> _adlAllocations = new();
     private Adl2QueryPmLogDataGet? _adlQueryPmLog;
     private Adl2MainControlDestroy? _adlDestroy;
+    private AdlPmLogDataOutput _adlOutput = new()
+    {
+        Size = Marshal.SizeOf<AdlPmLogDataOutput>(),
+        Sensors = new AdlSingleSensorData[256]
+    };
 
     private bool _disposed;
 
@@ -255,13 +260,11 @@ public sealed class CpuTemperatureService : IDisposable
             if (_adlContext == nint.Zero || _adlAdapterIndex < 0 || _adlQueryPmLog is null)
                 return null;
 
-            var output = new AdlPmLogDataOutput
-            {
-                Size = Marshal.SizeOf<AdlPmLogDataOutput>(),
-                Sensors = new AdlSingleSensorData[256]
-            };
-            if (_adlQueryPmLog(_adlContext, _adlAdapterIndex, ref output) != 0)
+            _adlOutput.Size = Marshal.SizeOf<AdlPmLogDataOutput>();
+            Array.Clear(_adlOutput.Sensors);
+            if (_adlQueryPmLog(_adlContext, _adlAdapterIndex, ref _adlOutput) != 0)
                 return null;
+            var output = _adlOutput;
 
             // ADL_PMLOG_TEMPERATURE_SOC = 29 (Ryzen I/O die / SoC sensor), ADL_PMLOG_TEMPERATURE_GFX = 28
             if (output.Sensors[29].Supported != 0 && output.Sensors[29].Value is >= 5 and <= 130)
