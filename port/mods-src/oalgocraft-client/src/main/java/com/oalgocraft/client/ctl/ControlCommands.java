@@ -22,12 +22,16 @@ import net.neoforged.neoforge.event.GameShuttingDownEvent;
 
 import java.lang.management.ManagementFactory;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Executor;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Supplier;
 
 /**
@@ -37,6 +41,16 @@ import java.util.function.Supplier;
 public final class ControlCommands {
     private static final long RENDER_THREAD_TIMEOUT_SEC = 10L;
     private static final long AUDIT_THREAD_TIMEOUT_SEC = 120L;
+
+    /**
+     * Signals an expected client readiness or precondition failure (early boot, not in world,
+     * no active screen) so {@link OalgoControlServer} logs it at DEBUG without WARN stacktrace spam.
+     */
+    static final class ClientNotReadyException extends IllegalStateException {
+        ClientNotReadyException(String message) {
+            super(message);
+        }
+    }
 
     private ControlCommands() {}
 
@@ -52,26 +66,82 @@ public final class ControlCommands {
         return switch (cmd) {
             case "ping" -> handlePing();
             case "status" -> dispatchStatus();
-            case "memory" -> onRenderThread(() -> MemoryCensus.collectFullCensus(Minecraft.getInstance()));
-            case "screen" -> onRenderThread(() -> handleScreen(Minecraft.getInstance()));
+            case "memory" -> dispatchMemory();
+            case "screen" -> dispatchScreen();
             case "action" -> handleAction(args);
-            case "audit_items" -> onRenderThread(() -> ItemAuditor.runAudit(Minecraft.getInstance(), args), AUDIT_THREAD_TIMEOUT_SEC);
+            case "audit_items" -> dispatchAuditItems(args);
             default -> throw new IllegalArgumentException("Unknown command: " + cmd);
         };
     }
 
     private static JsonObject dispatchStatus() throws Exception {
-        if (Minecraft.getInstance() == null) {
-            JsonObject o = new JsonObject();
-            o.addProperty("initialized", false);
-            o.addProperty("uptimeMs", ManagementFactory.getRuntimeMXBean().getUptime());
-            o.addProperty("fps", 0);
-            o.addProperty("inWorld", false);
-            o.addProperty("screenClass", "");
-            o.addProperty("screenTitle", "");
-            return o;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            return bootingStatusResponse();
         }
         return onRenderThread(() -> handleStatus(Minecraft.getInstance()));
+    }
+
+    private static JsonObject dispatchMemory() throws Exception {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            return bootingMemoryResponse();
+        }
+        return onRenderThread(() -> MemoryCensus.collectFullCensus(Minecraft.getInstance()));
+    }
+
+    private static JsonObject dispatchScreen() throws Exception {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null) {
+            return bootingScreenResponse();
+        }
+        return onRenderThread(() -> handleScreen(Minecraft.getInstance()));
+    }
+
+    private static JsonObject dispatchAuditItems(JsonObject args) throws Exception {
+        if (Minecraft.getInstance() == null) {
+            throw new ClientNotReadyException("Minecraft instance not initialized");
+        }
+        return onRenderThread(() -> {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc == null) {
+                throw new ClientNotReadyException("Minecraft instance not initialized");
+            }
+            boolean hasPath = args.has("path") && args.get("path").isJsonPrimitive()
+                    && !args.get("path").getAsString().isBlank();
+            if (mc.getModelManager() == null || mc.getItemModelResolver() == null || (!hasPath && mc.gameDirectory == null)) {
+                throw new ClientNotReadyException("Minecraft item audit services not initialized");
+            }
+            return ItemAuditor.runAudit(mc, args);
+        }, AUDIT_THREAD_TIMEOUT_SEC);
+    }
+
+    static JsonObject bootingStatusResponse() {
+        JsonObject o = new JsonObject();
+        o.addProperty("initialized", false);
+        o.addProperty("uptimeMs", ManagementFactory.getRuntimeMXBean().getUptime());
+        o.addProperty("fps", 0);
+        o.addProperty("inWorld", false);
+        o.addProperty("screenClass", "");
+        o.addProperty("screenTitle", "");
+        return o;
+    }
+
+    static JsonObject bootingMemoryResponse() {
+        JsonObject o = new JsonObject();
+        o.addProperty("initialized", false);
+        o.add("jvm", MemoryCensus.collectJvmMetrics());
+        return o;
+    }
+
+    static JsonObject bootingScreenResponse() {
+        JsonObject o = new JsonObject();
+        o.addProperty("initialized", false);
+        o.addProperty("open", false);
+        o.addProperty("screenClass", "");
+        o.addProperty("title", "");
+        o.add("widgets", new JsonArray());
+        return o;
     }
 
     private static JsonObject handlePing() {
@@ -83,7 +153,7 @@ public final class ControlCommands {
 
     private static JsonObject handleStatus(Minecraft mc) {
         JsonObject o = new JsonObject();
-        o.addProperty("initialized", true);
+        o.addProperty("initialized", mc.gui != null);
         o.addProperty("uptimeMs", ManagementFactory.getRuntimeMXBean().getUptime());
         o.addProperty("fps", mc.getFps());
         o.addProperty("inWorld", mc.level != null && mc.player != null);
@@ -91,7 +161,7 @@ public final class ControlCommands {
         Screen screen = currentScreen(mc);
         if (screen != null) {
             o.addProperty("screenClass", screen.getClass().getName());
-            o.addProperty("screenTitle", screen.getTitle().getString());
+            o.addProperty("screenTitle", screen.getTitle() != null ? screen.getTitle().getString() : "");
         } else {
             o.addProperty("screenClass", "");
             o.addProperty("screenTitle", "");
@@ -99,8 +169,12 @@ public final class ControlCommands {
 
         ClientLevel level = mc.level;
         if (level != null) {
-            o.addProperty("dimension", level.dimension().identifier().toString());
-            o.addProperty("loadedClientChunks", level.getChunkSource().getLoadedChunksCount());
+            if (level.dimension() != null && level.dimension().identifier() != null) {
+                o.addProperty("dimension", level.dimension().identifier().toString());
+            }
+            if (level.getChunkSource() != null) {
+                o.addProperty("loadedClientChunks", level.getChunkSource().getLoadedChunksCount());
+            }
         }
 
         LocalPlayer player = mc.player;
@@ -126,18 +200,22 @@ public final class ControlCommands {
 
     private static JsonObject handleScreen(Minecraft mc) {
         JsonObject o = new JsonObject();
+        o.addProperty("initialized", mc != null && mc.gui != null);
         Screen screen = currentScreen(mc);
         if (screen == null) {
             o.addProperty("open", false);
+            o.addProperty("screenClass", "");
+            o.addProperty("title", "");
+            o.add("widgets", new JsonArray());
             return o;
         }
         o.addProperty("open", true);
         o.addProperty("screenClass", screen.getClass().getName());
-        o.addProperty("title", screen.getTitle().getString());
+        o.addProperty("title", screen.getTitle() != null ? screen.getTitle().getString() : "");
 
-        if (screen instanceof AbstractContainerScreen<?> cs) {
+        if (screen instanceof AbstractContainerScreen<?> cs && cs.getMenu() != null) {
             o.addProperty("menuClass", cs.getMenu().getClass().getName());
-            o.addProperty("slotCount", cs.getMenu().slots.size());
+            o.addProperty("slotCount", cs.getMenu().slots != null ? cs.getMenu().slots.size() : 0);
         }
 
         JsonArray widgets = new JsonArray();
@@ -150,7 +228,7 @@ public final class ControlCommands {
             wo.addProperty("y", w.getY());
             wo.addProperty("w", w.getWidth());
             wo.addProperty("h", w.getHeight());
-            wo.addProperty("text", w.getMessage().getString());
+            wo.addProperty("text", w.getMessage() != null ? w.getMessage().getString() : "");
             wo.addProperty("active", w.isActive());
             wo.addProperty("visible", w.isVisible());
             widgets.add(wo);
@@ -167,19 +245,26 @@ public final class ControlCommands {
             throw new IllegalArgumentException("Missing required 'args.type' for action");
         }
 
+        if (Minecraft.getInstance() == null) {
+            throw new ClientNotReadyException("Minecraft instance not initialized");
+        }
+
         if ("screenshot".equals(type)) {
             return handleScreenshot(args);
         }
 
         return onRenderThread(() -> {
             Minecraft mc = Minecraft.getInstance();
+            if (mc == null) {
+                throw new ClientNotReadyException("Minecraft instance not initialized");
+            }
             JsonObject result = new JsonObject();
             result.addProperty("action", type);
 
             switch (type) {
                 case "open_inventory" -> {
-                    if (mc.player == null) {
-                        throw new IllegalStateException("Cannot open inventory: player not in world");
+                    if (mc.player == null || mc.gui == null) {
+                        throw new ClientNotReadyException("Cannot open inventory: player not in world");
                     }
                     mc.gui.setScreen(new InventoryScreen(mc.player));
                     Screen opened = currentScreen(mc);
@@ -196,7 +281,7 @@ public final class ControlCommands {
                 case "click_widget" -> {
                     Screen cur = currentScreen(mc);
                     if (cur == null) {
-                        throw new IllegalStateException("No active screen");
+                        throw new ClientNotReadyException("No active screen");
                     }
                     List<AbstractWidget> widgets = collectWidgets(cur);
                     AbstractWidget target = findWidget(widgets, args);
@@ -207,12 +292,18 @@ public final class ControlCommands {
                     double cy = target.getY() + target.getHeight() / 2.0;
                     boolean handled = target.mouseClicked(
                             new MouseButtonEvent(cx, cy, new MouseButtonInfo(com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT, 0)), false);
-                    result.addProperty("clicked", target.getMessage().getString());
+                    result.addProperty("clicked", target.getMessage() != null ? target.getMessage().getString() : "");
                     result.addProperty("handled", handled);
                 }
                 case "key_press" -> {
                     int key = resolveKeyCode(args);
-                    int modifiers = args.has("modifiers") ? args.get("modifiers").getAsInt() : 0;
+                    int modifiers = 0;
+                    if (args.has("modifiers") && !args.get("modifiers").isJsonNull()) {
+                        if (!args.get("modifiers").isJsonPrimitive() || !args.get("modifiers").getAsJsonPrimitive().isNumber()) {
+                            throw new IllegalArgumentException("Invalid 'args.modifiers': expected integer");
+                        }
+                        modifiers = args.get("modifiers").getAsInt();
+                    }
                     KeyEvent ev = new KeyEvent(key, key, modifiers, false);
                     boolean handled = false;
                     Screen cur = currentScreen(mc);
@@ -224,9 +315,11 @@ public final class ControlCommands {
                 }
                 case "run_command" -> {
                     if (mc.player == null || mc.player.connection == null) {
-                        throw new IllegalStateException("Cannot run command: not connected to a world");
+                        throw new ClientNotReadyException("Cannot run command: not connected to a world");
                     }
-                    String command = args.has("command") ? args.get("command").getAsString().trim() : "";
+                    String command = args.has("command") && args.get("command").isJsonPrimitive()
+                            ? args.get("command").getAsString().trim()
+                            : "";
                     if (command.startsWith("/")) {
                         command = command.substring(1);
                     }
@@ -249,18 +342,42 @@ public final class ControlCommands {
         if (rawPath.isEmpty()) {
             throw new IllegalArgumentException("Missing 'args.path' for screenshot");
         }
-        Path outPath = Path.of(rawPath).toAbsolutePath();
+        final Path outPath;
+        try {
+            outPath = Path.of(rawPath).toAbsolutePath();
+        } catch (InvalidPathException e) {
+            throw new IllegalArgumentException("Invalid screenshot path: " + e.getMessage());
+        }
+
+        Minecraft mc = Minecraft.getInstance();
+        if (mc == null || mc.gameRenderer == null || mc.gameRenderer.mainRenderTarget() == null) {
+            throw new ClientNotReadyException("Minecraft render target not initialized");
+        }
         Path parent = outPath.getParent();
         if (parent != null) {
             Files.createDirectories(parent);
         }
 
-        Minecraft mc = Minecraft.getInstance();
         CompletableFuture<JsonObject> future = new CompletableFuture<>();
+        AtomicBoolean cancelled = new AtomicBoolean(false);
         mc.execute(() -> {
+            if (cancelled.get()) {
+                return;
+            }
             try {
+                if (mc.gameRenderer == null || mc.gameRenderer.mainRenderTarget() == null) {
+                    future.completeExceptionally(new ClientNotReadyException("Minecraft render target not initialized"));
+                    return;
+                }
                 Screenshot.takeScreenshot(mc.gameRenderer.mainRenderTarget(), (NativeImage image) -> {
+                    if (image == null) {
+                        future.completeExceptionally(new IllegalStateException("Screenshot returned null image"));
+                        return;
+                    }
                     try (NativeImage img = image) {
+                        if (cancelled.get()) {
+                            return;
+                        }
                         img.writeToFile(outPath);
                         JsonObject o = new JsonObject();
                         o.addProperty("path", outPath.toString());
@@ -276,7 +393,20 @@ public final class ControlCommands {
                 future.completeExceptionally(t);
             }
         });
-        return future.get(RENDER_THREAD_TIMEOUT_SEC, TimeUnit.SECONDS);
+        try {
+            return future.get(RENDER_THREAD_TIMEOUT_SEC, TimeUnit.SECONDS);
+        } catch (ExecutionException e) {
+            throw unwrapExecutionException(e);
+        } catch (InterruptedException e) {
+            cancelled.set(true);
+            future.cancel(false);
+            Thread.currentThread().interrupt();
+            throw e;
+        } catch (Exception e) {
+            cancelled.set(true);
+            future.cancel(false);
+            throw e;
+        }
     }
 
     private static Screen currentScreen(Minecraft mc) {
@@ -335,19 +465,51 @@ public final class ControlCommands {
     private static <T> T onRenderThread(Supplier<T> task, long timeoutSeconds) throws Exception {
         Minecraft mc = Minecraft.getInstance();
         if (mc == null) {
-            throw new IllegalStateException("Minecraft instance not initialized");
+            throw new ClientNotReadyException("Minecraft instance not initialized");
         }
-        if (mc.isSameThread()) {
+        return runOnExecutor(mc, mc.isSameThread(), task, TimeUnit.SECONDS.toMillis(timeoutSeconds));
+    }
+
+    static <T> T runOnExecutor(Executor executor, boolean sameThread, Supplier<T> task, long timeoutMs) throws Exception {
+        if (sameThread) {
             return task.get();
         }
         CompletableFuture<T> future = new CompletableFuture<>();
-        mc.execute(() -> {
+        AtomicBoolean cancelled = new AtomicBoolean(false);
+        executor.execute(() -> {
+            if (cancelled.get()) {
+                return;
+            }
             try {
                 future.complete(task.get());
             } catch (Throwable t) {
                 future.completeExceptionally(t);
             }
         });
-        return future.get(timeoutSeconds, TimeUnit.SECONDS);
+        try {
+            return future.get(timeoutMs, TimeUnit.MILLISECONDS);
+        } catch (ExecutionException e) {
+            throw unwrapExecutionException(e);
+        } catch (InterruptedException e) {
+            cancelled.set(true);
+            future.cancel(false);
+            Thread.currentThread().interrupt();
+            throw e;
+        } catch (Exception e) {
+            cancelled.set(true);
+            future.cancel(false);
+            throw e;
+        }
+    }
+
+    private static Exception unwrapExecutionException(ExecutionException e) {
+        Throwable cause = e.getCause();
+        if (cause instanceof Exception ex) {
+            return ex;
+        }
+        if (cause instanceof Error err) {
+            throw err;
+        }
+        return new RuntimeException(cause != null ? cause : e);
     }
 }

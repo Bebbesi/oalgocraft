@@ -55,10 +55,11 @@ public record MachineQuery(String search, List<Identifier> nameMatches, Optional
 
     /** The rows to send, and totals over everything that matches. */
     public Result apply(List<MachineEntry> machines) {
-        Set<Identifier> blocks = Set.copyOf(this.nameMatches);
+        Set<Identifier> blocks = this.nameMatches.isEmpty() ? Set.of() : Set.copyOf(this.nameMatches);
         List<MachineEntry> matching = new ArrayList<>();
         double micros = 0;
-        for (MachineEntry machine : machines) {
+        for (int i = 0, n = machines.size(); i < n; i++) {
+            MachineEntry machine = machines.get(i);
             if (this.matches(machine, blocks)) {
                 matching.add(machine);
                 micros += machine.micros();

@@ -15,7 +15,12 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.TimeoutException;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -160,7 +165,139 @@ class OalgoControlServerTest {
         OalgoControlServer server = new OalgoControlServer(tempDir, 0, timeoutHandler);
         JsonObject resp = server.processLine("{\"token\":\"" + server.getToken() + "\",\"cmd\":\"status\"}");
         assertFalse(resp.get("ok").getAsBoolean());
-        assertTrue(resp.get("error").getAsString().contains("TimeoutException"));
+        assertEquals("TimeoutException: render thread busy", resp.get("error").getAsString());
+
+        OalgoControlServer nullMsgServer = new OalgoControlServer(tempDir, 0, (cmd, args) -> {
+            throw new TimeoutException();
+        });
+        JsonObject nullMsgResp = nullMsgServer.processLine("{\"token\":\"" + nullMsgServer.getToken() + "\",\"cmd\":\"status\"}");
+        assertFalse(nullMsgResp.get("ok").getAsBoolean());
+        assertEquals("TimeoutException", nullMsgResp.get("error").getAsString());
+    }
+
+    @Test
+    void bootingResponsesReturnCleanUninitializedPayloads() {
+        JsonObject status = ControlCommands.bootingStatusResponse();
+        assertFalse(status.get("initialized").getAsBoolean());
+        assertFalse(status.get("inWorld").getAsBoolean());
+        assertEquals(0, status.get("fps").getAsInt());
+        assertEquals("", status.get("screenClass").getAsString());
+        assertEquals("", status.get("screenTitle").getAsString());
+
+        JsonObject screen = ControlCommands.bootingScreenResponse();
+        assertFalse(screen.get("initialized").getAsBoolean());
+        assertFalse(screen.get("open").getAsBoolean());
+        assertEquals("", screen.get("screenClass").getAsString());
+        assertEquals("", screen.get("title").getAsString());
+        assertTrue(screen.getAsJsonArray("widgets").isEmpty());
+
+        JsonObject memory = ControlCommands.bootingMemoryResponse();
+        assertFalse(memory.get("initialized").getAsBoolean());
+        assertTrue(memory.getAsJsonObject("jvm").getAsJsonObject("heap").get("usedBytes").getAsLong() > 0);
+    }
+
+    @Test
+    void clientNotReadyAndNonObjectArgsReturnCleanErrors(@TempDir Path tempDir) {
+        OalgoControlServer server = new OalgoControlServer(tempDir, 0, (cmd, args) -> {
+            throw new ControlCommands.ClientNotReadyException("Minecraft instance not initialized");
+        });
+        JsonObject deferred = server.processLine("{\"token\":\"" + server.getToken() + "\",\"cmd\":\"action\",\"args\":{\"type\":\"open_inventory\"}}");
+        assertFalse(deferred.get("ok").getAsBoolean());
+        assertEquals("ClientNotReadyException: Minecraft instance not initialized", deferred.get("error").getAsString());
+
+        JsonObject badArgs = server.processLine("{\"token\":\"" + server.getToken() + "\",\"cmd\":\"ping\",\"args\":\"not-an-object\"}");
+        assertFalse(badArgs.get("ok").getAsBoolean());
+        assertTrue(badArgs.get("error").getAsString().contains("JSON object"));
+    }
+
+    @Test
+    void runOnExecutorUnwrapsExceptionsAndCancelsTimedOutTasks() throws Exception {
+        ExecutorService exec = Executors.newSingleThreadExecutor();
+        try {
+            assertThrows(IllegalArgumentException.class, () ->
+                    ControlCommands.runOnExecutor(exec, false, () -> {
+                        throw new IllegalArgumentException("bad widget");
+                    }, 1000L));
+
+            CountDownLatch gate = new CountDownLatch(1);
+            CountDownLatch started = new CountDownLatch(1);
+            AtomicBoolean timedOutTaskRan = new AtomicBoolean(false);
+            exec.execute(() -> {
+                started.countDown();
+                try {
+                    gate.await(5, TimeUnit.SECONDS);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            });
+            assertTrue(started.await(2, TimeUnit.SECONDS));
+
+            assertThrows(TimeoutException.class, () ->
+                    ControlCommands.runOnExecutor(exec, false, () -> {
+                        timedOutTaskRan.set(true);
+                        return "late";
+                    }, 50L));
+
+            gate.countDown();
+            String sentinel = ControlCommands.runOnExecutor(exec, false, () -> "ok", 2000L);
+            assertEquals("ok", sentinel);
+            assertFalse(timedOutTaskRan.get(), "Timed-out task must not execute after caller timed out");
+        } finally {
+            exec.shutdownNow();
+        }
+    }
+
+    @Test
+    void oversizedLineAndCarriageReturnFloodReturnErrorEnvelope(@TempDir Path tempDir) throws Exception {
+        try (OalgoControlServer server = new OalgoControlServer(tempDir, 0, (cmd, args) -> new JsonObject())) {
+            server.start();
+
+            try (Socket sock = new Socket("127.0.0.1", server.getPort());
+                 BufferedWriter out = new BufferedWriter(new OutputStreamWriter(sock.getOutputStream(), StandardCharsets.UTF_8));
+                 BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream(), StandardCharsets.UTF_8))) {
+                out.write("x".repeat(65_540));
+                out.write('\n');
+                out.flush();
+                String line = in.readLine();
+                assertNotNull(line);
+                JsonObject resp = JsonParser.parseString(line).getAsJsonObject();
+                assertFalse(resp.get("ok").getAsBoolean());
+                assertTrue(resp.get("error").getAsString().contains("max length"));
+            }
+
+            try (Socket sock = new Socket("127.0.0.1", server.getPort());
+                 BufferedWriter out = new BufferedWriter(new OutputStreamWriter(sock.getOutputStream(), StandardCharsets.UTF_8));
+                 BufferedReader in = new BufferedReader(new InputStreamReader(sock.getInputStream(), StandardCharsets.UTF_8))) {
+                out.write("\r".repeat(65_540));
+                out.flush();
+                String line = in.readLine();
+                assertNotNull(line);
+                JsonObject resp = JsonParser.parseString(line).getAsJsonObject();
+                assertFalse(resp.get("ok").getAsBoolean());
+                assertTrue(resp.get("error").getAsString().contains("max length"));
+            }
+        }
+    }
+
+    @Test
+    void staleServerCloseDoesNotDeleteNewerDiscoveryFile(@TempDir Path tempDir) throws Exception {
+        OalgoControlServer oldServer = new OalgoControlServer(tempDir, 0, (cmd, args) -> new JsonObject());
+        OalgoControlServer newServer = new OalgoControlServer(tempDir, 0, (cmd, args) -> new JsonObject());
+        try {
+            oldServer.start();
+            newServer.start();
+            Path discovery = newServer.getDiscoveryFile();
+            assertTrue(Files.isRegularFile(discovery));
+
+            oldServer.close();
+            assertTrue(Files.isRegularFile(discovery), "Closing older server must not clobber newer discovery file");
+            JsonObject disc = JsonParser.parseString(Files.readString(discovery, StandardCharsets.UTF_8)).getAsJsonObject();
+            assertEquals(newServer.getToken(), disc.get("token").getAsString());
+        } finally {
+            oldServer.close();
+            newServer.close();
+        }
+        assertFalse(Files.exists(newServer.getDiscoveryFile()));
     }
 
     private static void restoreProp(String key, String prev) {

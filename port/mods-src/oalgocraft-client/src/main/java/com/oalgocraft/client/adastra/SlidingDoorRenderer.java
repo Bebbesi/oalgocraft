@@ -3,6 +3,7 @@ package com.oalgocraft.client.adastra;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
 import earth.terrarium.adastra.common.blockentities.SlidingDoorBlockEntity;
+import java.util.concurrent.ConcurrentHashMap;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.blockentity.BlockEntityRenderer;
 import net.minecraft.client.renderer.feature.ModelFeatureRenderer;
@@ -10,6 +11,7 @@ import net.minecraft.client.renderer.state.level.CameraRenderState;
 import net.minecraft.core.Direction;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.util.Mth;
+import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -17,6 +19,10 @@ import org.jspecify.annotations.Nullable;
 
 /** Both halves of a sliding door. The transformations are the ones of the 1.21.1 mod. */
 final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoorBlockEntity, SlidingDoorRenderer.State> {
+    private record DoorMeta(String flippedName, boolean reinforced, boolean flipped) {}
+
+    private static final ConcurrentHashMap<Block, DoorMeta> DOOR_META = new ConcurrentHashMap<>();
+
     static final class State extends PartsState {
         boolean reinforced;
         boolean flipped;
@@ -33,11 +39,16 @@ final class SlidingDoorRenderer implements BlockEntityRenderer<SlidingDoorBlockE
         BlockEntityRenderer.super.extractRenderState(door, state, partialTick, camera, breaking);
         state.block = door.getBlockState();
         state.movement = Mth.lerp(partialTick, door.lastSlideTicks(), door.slideTicks()) / 81F;
-        String name = BuiltInRegistries.BLOCK.getKey(state.block.getBlock()).getPath();
-        state.reinforced = name.equals("reinforced_door");
-        state.flipped = state.reinforced || name.equals("airlock");
+        DoorMeta meta = DOOR_META.computeIfAbsent(state.block.getBlock(), block -> {
+            String name = BuiltInRegistries.BLOCK.getKey(block).getPath();
+            boolean reinforced = name.equals("reinforced_door");
+            boolean flipped = reinforced || name.equals("airlock");
+            return new DoorMeta(flipped ? name + "_flipped" : null, reinforced, flipped);
+        });
+        state.reinforced = meta.reinforced;
+        state.flipped = meta.flipped;
         state.parts = AdAstraModels.parts(state.block);
-        state.moreParts = state.flipped ? AdAstraModels.parts(name + "_flipped") : state.parts;
+        state.moreParts = meta.flipped ? AdAstraModels.parts(meta.flippedName) : state.parts;
     }
 
     @Override

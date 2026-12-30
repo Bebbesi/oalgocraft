@@ -12,7 +12,7 @@ import net.minecraft.world.entity.player.Player;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForgeMod;
 import net.neoforged.neoforge.event.entity.living.MobEffectEvent;
-import net.neoforged.neoforge.event.tick.EntityTickEvent;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 /**
  * Common/server NeoForge event handler powering Wave v1.0.65 Boss 7 &amp; Boss 8 Relic Charms
@@ -23,7 +23,7 @@ import net.neoforged.neoforge.event.tick.EntityTickEvent;
  *   <li>{@link MobEffectEvent.Applicable}: blocks {@code Mining Fatigue} (and viscous
  *       {@code Slowness} while inside liquid latex / liquid goo) for
  *       {@code behemoth_hadal_gill_charm} bearers.</li>
- *   <li>{@link EntityTickEvent.Post}: throttled 20-tick zero-GC passive pulse when equipped inside
+ *   <li>{@link PlayerTickEvent.Post}: throttled 20-tick zero-GC passive pulse when equipped inside
  *       Curios's {@code charm} slot, plus automatic cleanup of the transient liquid-latex swim
  *       attribute whenever a player drops or unequips {@code behemoth_hadal_gill_charm}.</li>
  * </ul>
@@ -95,8 +95,9 @@ public final class BossCharmEventsV7 {
         }
     }
 
-    private static void onEntityTick(EntityTickEvent.Post event) {
-        if (!(event.getEntity() instanceof Player player) || player.level().isClientSide()) {
+    private static void onEntityTick(PlayerTickEvent.Post event) {
+        Player player = event.getEntity();
+        if (player.level().isClientSide()) {
             return;
         }
         if (!player.isAlive() || player.isSpectator()) {
@@ -120,9 +121,13 @@ public final class BossCharmEventsV7 {
         }
 
         // 2. Ensure transient liquid-latex swim modifier never lingers if the charm was dropped/unequipped
-        if (!BossRelicCharmV7Item.isInLatexFluid(serverLevel, player)
-                || !hasActiveCharm(player, BossRelicCharmV7Type.BEHEMOTH_HADAL_GILL_CHARM)) {
-            removeHadalSwimModifier(player);
+        //    Fast-skip fluid + full 41-slot inventory scan when the player does not carry the modifier.
+        AttributeInstance swimAttr = player.getAttribute(NeoForgeMod.SWIM_SPEED);
+        if (swimAttr != null
+                && swimAttr.hasModifier(BossRelicCharmV7Item.HADAL_LATEX_SWIM_MODIFIER_ID)
+                && (!BossRelicCharmV7Item.isInLatexFluid(serverLevel, player)
+                        || !hasActiveCharm(player, BossRelicCharmV7Type.BEHEMOTH_HADAL_GILL_CHARM))) {
+            swimAttr.removeModifier(BossRelicCharmV7Item.HADAL_LATEX_SWIM_MODIFIER_ID);
         }
     }
 

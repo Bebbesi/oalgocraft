@@ -423,6 +423,17 @@ public final class AudioSenseEngine implements SoundEventListener {
         String dedupKey = safeId + "|" + safeSource + "|"
                 + Math.round(safeSx) + "|" + Math.round(safeSy) + "|" + Math.round(safeSz);
 
+        // Short-circuit before trig geometry, string classification, and AudioEvent allocation on duplicates.
+        if (dedupWindowMs > 0L) {
+            synchronized (lock) {
+                Long prev = dedupLastSeen.get(dedupKey);
+                if (prev != null && nowMs - prev >= 0L && nowMs - prev < dedupWindowMs) {
+                    totalDeduplicated.incrementAndGet();
+                    return null;
+                }
+            }
+        }
+
         double distance;
         double bearing;
         double elevation;

@@ -21,6 +21,7 @@ import java.util.concurrent.atomic.AtomicInteger;
 public final class TransactionLeakGuard {
     public static final String PROP_ENABLED = "oalgocraft.tx.leakGuard";
     private static final int MAX_LOGGED_PER_PAIR = 5;
+    private static final int MAX_LOGGED_PAIRS = 256;
     private static final ConcurrentHashMap<String, AtomicInteger> LOG_COUNTS = new ConcurrentHashMap<>();
     private static final AtomicInteger TOTAL_RECOVERED = new AtomicInteger();
 
@@ -39,7 +40,14 @@ public final class TransactionLeakGuard {
         TOTAL_RECOVERED.incrementAndGet();
         String callerName = newCaller != null ? newCaller.getName() : "unknown";
         String key = leakedOwner + "->" + callerName;
-        int count = LOG_COUNTS.computeIfAbsent(key, k -> new AtomicInteger()).incrementAndGet();
+        AtomicInteger counter = LOG_COUNTS.get(key);
+        if (counter == null) {
+            if (LOG_COUNTS.size() >= MAX_LOGGED_PAIRS) {
+                return;
+            }
+            counter = LOG_COUNTS.computeIfAbsent(key, k -> new AtomicInteger());
+        }
+        int count = counter.incrementAndGet();
         if (count <= MAX_LOGGED_PER_PAIR || (count % 100) == 0) {
             OalgoCraft.LOG.error(
                     "[oalgocraft] Auto-aborted leaked NeoForge root Transaction from {} (depth={}, occurrence={}) on thread {} before {} opened a new root transaction",

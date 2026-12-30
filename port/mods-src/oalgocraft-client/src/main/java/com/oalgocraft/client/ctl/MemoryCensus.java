@@ -21,6 +21,7 @@ import java.lang.management.MemoryPoolMXBean;
 import java.lang.management.MemoryUsage;
 import java.lang.reflect.Field;
 import java.util.Comparator;
+import java.util.ConcurrentModificationException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -93,6 +94,7 @@ public final class MemoryCensus {
      */
     public static JsonObject collectFullCensus(Minecraft mc) {
         JsonObject root = new JsonObject();
+        root.addProperty("initialized", mc != null);
         root.add("jvm", collectJvmMetrics());
 
         if (mc == null) {
@@ -103,17 +105,20 @@ public final class MemoryCensus {
         ClientLevel level = mc.level;
         if (level != null) {
             JsonObject clientWorld = new JsonObject();
-            clientWorld.addProperty("dimension", level.dimension().identifier().toString());
+            if (level.dimension() != null && level.dimension().identifier() != null) {
+                clientWorld.addProperty("dimension", level.dimension().identifier().toString());
+            }
             ClientChunkCache chunkSource = level.getChunkSource();
-            clientWorld.addProperty("loadedChunks", chunkSource.getLoadedChunksCount());
-            clientWorld.addProperty("maxChunks", chunkSource.getMaxChunksCount());
+            clientWorld.addProperty("loadedChunks", chunkSource != null ? chunkSource.getLoadedChunksCount() : 0);
+            clientWorld.addProperty("maxChunks", chunkSource != null ? chunkSource.getMaxChunksCount() : 0);
 
             // Entities (top 20 by type)
             Map<String, Integer> entityCounts = new HashMap<>();
             int totalEntities = 0;
             for (Entity e : level.entitiesForRendering()) {
                 totalEntities++;
-                String key = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType()).toString();
+                var keyId = BuiltInRegistries.ENTITY_TYPE.getKey(e.getType());
+                String key = keyId != null ? keyId.toString() : e.getType().toString();
                 entityCounts.merge(key, 1, Integer::sum);
             }
             clientWorld.addProperty("entityCount", totalEntities);
@@ -165,11 +170,17 @@ public final class MemoryCensus {
             JsonArray levels = new JsonArray();
             for (ServerLevel sl : server.getAllLevels()) {
                 JsonObject lo = new JsonObject();
-                lo.addProperty("dimension", sl.dimension().identifier().toString());
-                lo.addProperty("loadedChunks", sl.getChunkSource().getLoadedChunksCount());
+                if (sl.dimension() != null && sl.dimension().identifier() != null) {
+                    lo.addProperty("dimension", sl.dimension().identifier().toString());
+                }
+                lo.addProperty("loadedChunks", sl.getChunkSource() != null ? sl.getChunkSource().getLoadedChunksCount() : 0);
                 int serverEntities = 0;
-                for (Entity ignored : sl.getAllEntities()) {
-                    serverEntities++;
+                try {
+                    for (Entity ignored : sl.getAllEntities()) {
+                        serverEntities++;
+                    }
+                } catch (ConcurrentModificationException ignored) {
+                    serverEntities = -1;
                 }
                 lo.addProperty("entityCount", serverEntities);
                 levels.add(lo);

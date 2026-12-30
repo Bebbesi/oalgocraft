@@ -268,4 +268,24 @@ class OptPhaseBRegressionTest {
             Assertions.assertEquals(304, second.statusCode());
         }
     }
+
+    @Test
+    void audioSenseEngineDeduplicatesWithinWindowAndCountsDuplicates() {
+        AudioSenseEngine engine = new AudioSenseEngine(16, 100L);
+        Assertions.assertNotNull(engine.recordSound(
+                "minecraft:entity.creeper.primed", "hostile", "",
+                1.0, 64.0, 2.0, 1.0f, 1.0f, false, false,
+                0.0, 64.0, 0.0, 0.0f, 1000L));
+        Assertions.assertNull(engine.recordSound(
+                "minecraft:entity.creeper.primed", "hostile", "",
+                1.0, 64.0, 2.0, 1.0f, 1.0f, false, false,
+                0.0, 64.0, 0.0, 0.0f, 1050L));
+        Assertions.assertEquals(1L, engine.statsJson().get("totalCaptured").getAsLong());
+        Assertions.assertEquals(1L, engine.statsJson().get("totalDeduplicated").getAsLong());
+        Assertions.assertNotNull(engine.recordSound(
+                "minecraft:entity.creeper.primed", "hostile", "",
+                1.0, 64.0, 2.0, 1.0f, 1.0f, false, false,
+                0.0, 64.0, 0.0, 0.0f, 1150L));
+        Assertions.assertEquals(2L, engine.statsJson().get("totalCaptured").getAsLong());
+    }
 }

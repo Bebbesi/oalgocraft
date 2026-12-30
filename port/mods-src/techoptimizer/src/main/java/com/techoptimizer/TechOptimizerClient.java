@@ -87,6 +87,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
     private @Nullable DetectionResult pendingEvalDetection;
     private long pendingEvalPos = Long.MIN_VALUE;
     private boolean hasPendingEval;
+    private @Nullable DetectionResult lastExtractedDetection;
+    private long lastExtractedPos = Long.MIN_VALUE;
     private boolean skipNextReturn;
 
     public TechOptimizerClient(IManagerRegistry registry, IEventBus modEventBus) {
@@ -203,6 +205,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         pendingEvalDetection = null;
         pendingEvalPos = Long.MIN_VALUE;
         hasPendingEval = false;
+        lastExtractedDetection = null;
+        lastExtractedPos = Long.MIN_VALUE;
         skipNextReturn = false;
     }
 
@@ -251,6 +255,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         pendingEvalDetection = null;
         pendingEvalPos = Long.MIN_VALUE;
         hasPendingEval = false;
+        lastExtractedDetection = null;
+        lastExtractedPos = Long.MIN_VALUE;
         skipNextReturn = false;
         performanceMonitor.markFrameStart();
         animationManager.resetFrameCounters();
@@ -323,6 +329,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         pendingEvalDetection = null;
         pendingEvalPos = Long.MIN_VALUE;
         hasPendingEval = false;
+        lastExtractedDetection = null;
+        lastExtractedPos = Long.MIN_VALUE;
         skipNextReturn = false;
     }
 
@@ -373,6 +381,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             pendingEvalDetection = null;
             pendingEvalPos = Long.MIN_VALUE;
             hasPendingEval = false;
+            lastExtractedDetection = null;
+            lastExtractedPos = Long.MIN_VALUE;
             skipNextReturn = true;
             return true;
         }
@@ -405,10 +415,14 @@ public final class TechOptimizerClient implements IRenderOptimizer {
                     detection.modId(),
                     detection.blockEntityId()
                 )) {
+                lastExtractedDetection = null;
+                lastExtractedPos = Long.MIN_VALUE;
                 skipNextReturn = true;
                 return ExtractionDecision.EXTRACT;
             }
         }
+        lastExtractedDetection = detection;
+        lastExtractedPos = posLong;
 
         double camX;
         double camY;
@@ -582,7 +596,11 @@ public final class TechOptimizerClient implements IRenderOptimizer {
             renderStateCache.invalidate(posLong);
             return;
         }
-        DetectionResult detection = modDetectionManager.detect(blockEntity);
+        DetectionResult detection = (lastExtractedDetection != null && lastExtractedPos == posLong)
+            ? lastExtractedDetection
+            : modDetectionManager.detect(blockEntity);
+        lastExtractedDetection = null;
+        lastExtractedPos = Long.MIN_VALUE;
         if (detection.dynamicCacheUnsafe()) {
             renderStateCache.invalidate(posLong);
             return;
@@ -664,11 +682,8 @@ public final class TechOptimizerClient implements IRenderOptimizer {
         int bx = Mth.floor(x);
         int by = Mth.floor(y);
         int bz = Mth.floor(z);
-        TrackedMachineState state = blockEntityTracker.getTrackedStateOrNull(BlockPos.asLong(bx, by, bz));
-        if (state == null && by > -2048) {
-            // Suppress chimney/exhaust particles spawned directly above a throttled/occluded machine.
-            state = blockEntityTracker.getTrackedStateOrNull(BlockPos.asLong(bx, by - 1, bz));
-        }
+        // Suppress chimney/exhaust particles spawned directly above a throttled/occluded machine with one lock acquisition.
+        TrackedMachineState state = blockEntityTracker.getTrackedStateOrBelow(bx, by, bz, by > -2048);
         if (state == null || state.whitelisted()) {
             return true;
         }

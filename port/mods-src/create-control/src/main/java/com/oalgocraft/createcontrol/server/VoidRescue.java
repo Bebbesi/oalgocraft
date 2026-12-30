@@ -66,12 +66,13 @@ public final class VoidRescue {
             return;
         }
         int rescueHeight = ControlConfig.rescueHeight();
+        int now = event.getServer().getTickCount();
         for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
             if (SABLE && SableMachines.isMoving(player)) {
                 continue;
             }
             // A player in a seat of a ship can have the coordinates of the place where Sable stores the ship's blocks.
-            Vec3 feet = SABLE ? SableMachines.remember(player) : player.position();
+            Vec3 feet = SABLE ? SableMachines.remember(player, now) : player.position();
             if (feet.y < player.level().getMinY() && rescueHeight > player.level().getMinY() && player.isAlive()
                     && !player.isSpectator() && hasBedrockFloor(player.level(), feet)) {
                 rescue(player, feet, rescueHeight);
@@ -97,7 +98,8 @@ public final class VoidRescue {
 
     @SubscribeEvent
     public static void onFall(LivingFallEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && PROTECTED.containsKey(player.getGameProfile().name())) {
+        if (!PROTECTED.isEmpty() && event.getEntity() instanceof ServerPlayer player
+                && PROTECTED.containsKey(player.getGameProfile().name())) {
             event.setDamageMultiplier(0);
         }
     }

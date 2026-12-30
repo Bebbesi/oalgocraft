@@ -118,8 +118,11 @@ public abstract class SubmitNodeCollectionMixin {
                     value = "INVOKE",
                     target = "Lnet/minecraft/client/renderer/rendertype/RenderType;forceSolidModelPhase()Z"))
     private boolean oalgocraft$routeNonOitModelToSolid(RenderType renderType, Operation<Boolean> original) {
-        return original.call(renderType)
-                || OitRenderTypeGuard.shouldRouteToSolid(renderType, this.oalgocraft$isOitActive());
+        if (original.call(renderType)) {
+            return true;
+        }
+        return this.oalgocraft$isOitActive()
+                && OitRenderTypeGuard.shouldRouteNonOitToSolid(renderType);
     }
 
     @WrapOperation(

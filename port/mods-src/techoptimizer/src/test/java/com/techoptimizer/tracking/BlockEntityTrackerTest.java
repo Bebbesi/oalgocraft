@@ -261,4 +261,23 @@ class BlockEntityTrackerTest {
         assertEquals(LodLevel.LOD0, state.lodLevel());
         assertEquals(1, state.updateIntervalTicks());
     }
+
+    @Test
+    void getTrackedStateOrBelowResolvesExactThenBelowInOneLookup() {
+        BlockEntityTracker tracker = createTracker();
+        DetectionResult det = sampleDetection("create:basin");
+        DetectionResult detTop = sampleDetection("create:mechanical_mixer");
+        BlockPos base = new BlockPos(10, 64, 10);
+        BlockPos above = new BlockPos(10, 65, 10);
+
+        assertEquals(null, tracker.getTrackedStateOrBelow(10, 65, 10, true));
+
+        tracker.evaluateEntry(base.asLong(), base, det, 0, 64, 0, true, false, true);
+        assertEquals(base, tracker.getTrackedStateOrBelow(10, 64, 10, false).pos());
+        assertEquals(null, tracker.getTrackedStateOrBelow(10, 65, 10, false));
+        assertEquals(base, tracker.getTrackedStateOrBelow(10, 65, 10, true).pos());
+
+        tracker.evaluateEntry(above.asLong(), above, detTop, 0, 64, 0, true, false, true);
+        assertEquals(above, tracker.getTrackedStateOrBelow(10, 65, 10, true).pos());
+    }
 }

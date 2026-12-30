@@ -7,6 +7,7 @@ import com.latexcraft.v2.cross.CrossSeatEntity;
 import com.latexcraft.v2.cross.ModCrossV2;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.math.Axis;
+import java.util.ArrayDeque;
 import java.util.concurrent.atomic.AtomicBoolean;
 import net.minecraft.client.entity.ClientAvatarEntity;
 import net.minecraft.client.model.HumanoidModel;
@@ -42,8 +43,8 @@ import org.jetbrains.annotations.Nullable;
  *       {@code priority = 900}), applies crouching for {@link CrossPose#KNEEL_RESTRAINT}, zeroes
  *       walk/swing jitter, and aligns {@code bodyRot} outward from the cross.</li>
  *   <li>Safe {@link RenderLivingEvent.Pre} / {@link RenderLivingEvent.Post} pose-tilt hooks guarded
- *       by a {@link ThreadLocal} push-depth counter and {@code try/catch} so another mod cancelling
- *       or intercepting player rendering can never crash or leak a {@link PoseStack} matrix.</li>
+ *       by a {@link ThreadLocal} state/matrix stack and {@code try/catch} so nested non-cross renders
+ *       or another mod cancelling player rendering can never leak or pop the wrong {@link PoseStack}.</li>
  * </ol>
  */
 public final class CrossPoseClientHandler {
@@ -58,7 +59,10 @@ public final class CrossPoseClientHandler {
     public static final DeferredHolder<EntityRendererProvider<?>, EntityRendererProvider<CrossSeatEntity>> CROSS_SEAT_RENDERER =
             ENTITY_RENDERERS.registerRenderer(ModCrossV2.CROSS_SEAT, NoopRenderer::new);
 
-    private static final ThreadLocal<Integer> PUSH_DEPTH = ThreadLocal.withInitial(() -> 0);
+    private record PushedPose(LivingEntityRenderState state, PoseStack poseStack) {}
+
+    private static final ThreadLocal<ArrayDeque<PushedPose>> PUSH_STACK =
+            ThreadLocal.withInitial(ArrayDeque::new);
 
     /** Per-frame snapshot of a player's active St. Andrew's Cross pose. */
     public record CrossPoseRenderData(
@@ -194,6 +198,8 @@ public final class CrossPoseClientHandler {
     }
 
     private static void onRenderLivingPre(RenderLivingEvent.Pre<?, ?, ?> event) {
+        PoseStack poseStack = null;
+        boolean pushed = false;
         try {
             if (event == null || event.isCanceled()) {
                 return;
@@ -203,14 +209,15 @@ public final class CrossPoseClientHandler {
             if (data == null) {
                 return;
             }
-            PoseStack poseStack = event.getPoseStack();
+            poseStack = event.getPoseStack();
             if (poseStack == null) {
                 return;
             }
 
             CrossPoseMath.PoseTransform transform = data.transform();
             poseStack.pushPose();
-            PUSH_DEPTH.set(PUSH_DEPTH.get() + 1);
+            pushPoseEntry(state, poseStack);
+            pushed = true;
 
             // Pivot gently around torso height (~0.95 blocks) so feet/head tilt cleanly with the cross.
             final float pivotY = 0.95F;
@@ -226,29 +233,46 @@ public final class CrossPoseClientHandler {
             poseStack.translate(0.0F, -pivotY, 0.0F);
         } catch (Throwable ignored) {
             // Unwind safely if any transform step fails.
-            int depth = PUSH_DEPTH.get();
-            if (depth > 0) {
-                try {
-                    event.getPoseStack().popPose();
-                } catch (Throwable ignoredPop) {
-                }
-                PUSH_DEPTH.set(depth - 1);
+            if (pushed && poseStack != null) {
+                popMatchingPose(event.getRenderState(), poseStack);
             }
         }
     }
 
     private static void onRenderLivingPost(RenderLivingEvent.Post<?, ?, ?> event) {
-        int depth = PUSH_DEPTH.get();
-        if (depth <= 0) {
+        if (event == null) {
             return;
         }
-        try {
-            if (event != null && event.getPoseStack() != null) {
-                event.getPoseStack().popPose();
-            }
-        } catch (Throwable ignored) {
-        } finally {
-            PUSH_DEPTH.set(depth - 1);
+        popMatchingPose(event.getRenderState(), event.getPoseStack());
+    }
+
+    /** Records a pushed cross-pose frame on the current thread's stack. */
+    static void pushPoseEntry(LivingEntityRenderState state, PoseStack poseStack) {
+        PUSH_STACK.get().push(new PushedPose(state, poseStack));
+    }
+
+    /** Pops the top cross-pose frame ONLY when both state and PoseStack match identically. */
+    static boolean popMatchingPose(@Nullable LivingEntityRenderState state, @Nullable PoseStack poseStack) {
+        ArrayDeque<PushedPose> stack = PUSH_STACK.get();
+        if (stack.isEmpty()) {
+            return false;
         }
+        PushedPose top = stack.peek();
+        if (top.state() != state || top.poseStack() != poseStack) {
+            return false;
+        }
+        stack.pop();
+        try {
+            if (poseStack != null) {
+                poseStack.popPose();
+            }
+            return true;
+        } catch (Throwable ignored) {
+            return false;
+        }
+    }
+
+    static int activePoseDepth() {
+        return PUSH_STACK.get().size();
     }
 }

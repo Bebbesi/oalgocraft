@@ -277,12 +277,14 @@ public class SpireSentinelEntity extends Monster {
                 1.1F,
                 1.35F);
 
-        for (int i = 0; i < 22; i++) {
-            double angle = (Math.PI * 2.0 * i) / 22.0;
-            double px = this.getX() + Math.cos(angle) * 2.3;
-            double pz = this.getZ() + Math.sin(angle) * 2.3;
-            serverLevel.sendParticles(ROSE_OPTIC_DUST, px, this.getEyeY(), pz, 2, 0.12, 0.12, 0.12, 0.05);
-            serverLevel.sendParticles(CYAN_RING_DUST, px, this.getEyeY(), pz, 2, 0.1, 0.1, 0.1, 0.04);
+        if (serverLevel.hasNearbyAlivePlayer(this.getX(), this.getEyeY(), this.getZ(), 64.0)) {
+            for (int i = 0; i < 22; i++) {
+                double angle = (Math.PI * 2.0 * i) / 22.0;
+                double px = this.getX() + Math.cos(angle) * 2.3;
+                double pz = this.getZ() + Math.sin(angle) * 2.3;
+                serverLevel.sendParticles(ROSE_OPTIC_DUST, px, this.getEyeY(), pz, 2, 0.12, 0.12, 0.12, 0.05);
+                serverLevel.sendParticles(CYAN_RING_DUST, px, this.getEyeY(), pz, 2, 0.1, 0.1, 0.1, 0.04);
+            }
         }
 
         AABB pulseBox = this.getBoundingBox().inflate(3.8, 2.5, 3.8);

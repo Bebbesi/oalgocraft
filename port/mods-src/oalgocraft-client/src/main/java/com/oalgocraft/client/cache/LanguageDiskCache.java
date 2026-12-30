@@ -49,6 +49,17 @@ public final class LanguageDiskCache {
         return !"false".equalsIgnoreCase(System.getProperty("oalgocraft.cache.lang", "true"));
     }
 
+    /**
+     * Returns {@code true} when {@code translations} is a ModernFix lazy {@code DynamicLanguageMap}
+     * wrapper. Iterating its {@code entrySet()} during disk-cache persistence would force every
+     * language JSON file across all packs to be re-opened and re-parsed a second time, and any
+     * missing lazy value returns {@code null}.
+     */
+    public static boolean isLazyDynamicMap(Map<String, String> translations) {
+        return translations != null
+                && translations.getClass().getName().startsWith("org.embeddedt.modernfix.dynamiclanguages.");
+    }
+
     public static String langKey(List<String> languageStack) {
         String raw = String.join("_", languageStack).toLowerCase(Locale.ROOT);
         StringBuilder sb = new StringBuilder(raw.length());
@@ -133,7 +144,7 @@ public final class LanguageDiskCache {
      * Atomically writes the merged translation map to disk and prunes stale cache files for the same language key.
      */
     public static void save(Path cacheDir, List<String> languageStack, PackFingerprint fp, Map<String, String> translations) {
-        if (translations == null || translations.isEmpty()) {
+        if (translations == null || isLazyDynamicMap(translations) || translations.isEmpty()) {
             return;
         }
         long t0 = System.nanoTime();

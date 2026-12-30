@@ -197,4 +197,56 @@ class ClientDiskCacheTest {
         assertEquals(1, descriptors.size());
         return PackFingerprint.computeFromDescriptors(descriptors).shortHex();
     }
+
+    @Test
+    void detectsModernFixLazyDynamicLanguageMapClassName() {
+        assertFalse(LanguageDiskCache.isLazyDynamicMap(null));
+        assertFalse(LanguageDiskCache.isLazyDynamicMap(Map.of("a", "b")));
+    }
+
+    @Test
+    void skipsSaveForModernFixLazyDynamicLanguageMap(@TempDir Path tmpDir) throws Exception {
+        // Compile/load a minimal dummy map in org.embeddedt.modernfix.dynamiclanguages without depending on ModernFix.
+        byte[] dummyBytes = buildDummyDynamicLanguageMapBytes();
+        ClassLoader loader = new ClassLoader(getClass().getClassLoader()) {
+            @Override
+            protected Class<?> findClass(String name) throws ClassNotFoundException {
+                if ("org.embeddedt.modernfix.dynamiclanguages.DynamicLanguageMap".equals(name)) {
+                    return defineClass(name, dummyBytes, 0, dummyBytes.length);
+                }
+                return super.findClass(name);
+            }
+        };
+        @SuppressWarnings("unchecked")
+        Map<String, String> lazyMap = (Map<String, String>) loader
+                .loadClass("org.embeddedt.modernfix.dynamiclanguages.DynamicLanguageMap")
+                .getDeclaredConstructor()
+                .newInstance();
+        lazyMap.put("item.minecraft.diamond", "Diamond");
+        assertTrue(LanguageDiskCache.isLazyDynamicMap(lazyMap));
+
+        PackFingerprint fp = PackFingerprint.computeFromDescriptors(List.of("P|vanilla"));
+        List<String> lang = List.of("en_us");
+        LanguageDiskCache.save(tmpDir, lang, fp, lazyMap);
+        assertFalse(Files.exists(LanguageDiskCache.cacheFile(tmpDir, lang, fp)));
+    }
+
+    private static byte[] buildDummyDynamicLanguageMapBytes() throws Exception {
+        var cw = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        cw.visit(org.objectweb.asm.Opcodes.V25,
+                org.objectweb.asm.Opcodes.ACC_PUBLIC | org.objectweb.asm.Opcodes.ACC_SUPER,
+                "org/embeddedt/modernfix/dynamiclanguages/DynamicLanguageMap",
+                null,
+                "java/util/HashMap",
+                null);
+        var ctor = cw.visitMethod(org.objectweb.asm.Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        ctor.visitCode();
+        ctor.visitVarInsn(org.objectweb.asm.Opcodes.ALOAD, 0);
+        ctor.visitMethodInsn(org.objectweb.asm.Opcodes.INVOKESPECIAL, "java/util/HashMap", "<init>", "()V", false);
+        ctor.visitInsn(org.objectweb.asm.Opcodes.RETURN);
+        ctor.visitMaxs(0, 0);
+        ctor.visitEnd();
+        cw.visitEnd();
+        return cw.toByteArray();
+    }
 }

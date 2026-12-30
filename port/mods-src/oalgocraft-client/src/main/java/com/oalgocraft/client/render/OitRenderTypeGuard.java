@@ -86,6 +86,17 @@ public final class OitRenderTypeGuard {
         if (!useOit) {
             return false;
         }
+        return shouldRouteNonOitToSolid(renderType);
+    }
+
+    /**
+     * Fast path for callers (such as {@code SubmitNodeCollection.submitModel}) that have already
+     * confirmed {@code forceSolidModelPhase() == false} and {@code useOit == true}.
+     */
+    public static boolean shouldRouteNonOitToSolid(RenderType renderType) {
+        if (renderType == null) {
+            return false;
+        }
         if (renderType instanceof OitSupportCache cache) {
             byte state = cache.oalgocraft$getOitSupport();
             if (state == OIT_SUPPORTED) {

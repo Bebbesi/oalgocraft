@@ -109,7 +109,8 @@ public final class LatexTankBlockEntityRenderer
 
     @Override
     public boolean shouldRenderOffScreen() {
-        return true;
+        // Frustum-cull against the exact cached multiblock AABB returned by getRenderBoundingBox().
+        return false;
     }
 
     @Override
