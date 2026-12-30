@@ -17564,6 +17564,50 @@
       ]
     },
     {
+      "script": "patch_s70_dh_teleport_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "compactmachines-neoforge-7.0.89.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
+      "script": "patch_s70_framedblocks_codec_26_4.py",
+      "jars": [
+        "FramedBlocks-12.0.0.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/FramedBlocks-12.0.0.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/FramedBlocks-12.0.0.jar"
+      ]
+    },
+    {
+      "script": "patch_s70_dh_iris_toggle_26_4.py",
+      "jars": [
+        "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
+        "iris-neoforge-1.12.5+mc26.4.1.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}"
+      ]
+    },
+    {
       "script": "patch_s70_ogg_streaming_26_4.py",
       "jars": [
         "AdAstra-Suite-26.4.jar",
