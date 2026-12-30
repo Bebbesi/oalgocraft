@@ -1,0 +1,7 @@
+{
+  "parent": "minecraft:block/door_top_right",
+  "textures": {
+    "bottom": "latexcraft:block/gilded_obsidian_door_bottom",
+    "top": "latexcraft:block/gilded_obsidian_door_top"
+  }
+}

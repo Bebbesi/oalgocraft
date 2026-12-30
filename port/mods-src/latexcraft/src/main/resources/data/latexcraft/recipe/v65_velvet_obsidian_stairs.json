@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    "#  ",
+    "## ",
+    "###"
+  ],
+  "key": {
+    "#": "latexcraft:quilted_obsidian_latex"
+  },
+  "result": {
+    "id": "latexcraft:velvet_obsidian_stairs",
+    "count": 4
+  }
+}

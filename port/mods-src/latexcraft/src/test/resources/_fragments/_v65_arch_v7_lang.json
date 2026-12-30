@@ -1,0 +1,30 @@
+{
+  "en_us": {
+    "block.latexcraft.gilded_obsidian_stairs": "Gilded Obsidian Stairs",
+    "block.latexcraft.gilded_obsidian_slab": "Gilded Obsidian Slab",
+    "block.latexcraft.gilded_obsidian_wall": "Gilded Obsidian Wall",
+    "block.latexcraft.gilded_obsidian_door": "Gilded Obsidian Door",
+    "block.latexcraft.gilded_obsidian_trapdoor": "Gilded Obsidian Trapdoor",
+    "block.latexcraft.velvet_obsidian_stairs": "Velvet Obsidian Stairs",
+    "block.latexcraft.velvet_obsidian_slab": "Velvet Obsidian Slab",
+    "block.latexcraft.amethyst_crystal_stairs": "Amethyst Crystal Stairs",
+    "block.latexcraft.amethyst_crystal_slab": "Amethyst Crystal Slab",
+    "block.latexcraft.amethyst_crystal_wall": "Amethyst Crystal Wall",
+    "block.latexcraft.chrome_airlock_door": "Chrome Airlock Door",
+    "block.latexcraft.bioluminescent_hanging_lantern": "Bioluminescent Hanging Lantern"
+  },
+  "it_it": {
+    "block.latexcraft.gilded_obsidian_stairs": "Scale di Ossidiana Dorata",
+    "block.latexcraft.gilded_obsidian_slab": "Lastra di Ossidiana Dorata",
+    "block.latexcraft.gilded_obsidian_wall": "Muretto di Ossidiana Dorata",
+    "block.latexcraft.gilded_obsidian_door": "Porta di Ossidiana Dorata",
+    "block.latexcraft.gilded_obsidian_trapdoor": "Botola di Ossidiana Dorata",
+    "block.latexcraft.velvet_obsidian_stairs": "Scale di Ossidiana Vellutata",
+    "block.latexcraft.velvet_obsidian_slab": "Lastra di Ossidiana Vellutata",
+    "block.latexcraft.amethyst_crystal_stairs": "Scale di Cristallo d'Ametista",
+    "block.latexcraft.amethyst_crystal_slab": "Lastra di Cristallo d'Ametista",
+    "block.latexcraft.amethyst_crystal_wall": "Muretto di Cristallo d'Ametista",
+    "block.latexcraft.chrome_airlock_door": "Porta Stagna al Cromo",
+    "block.latexcraft.bioluminescent_hanging_lantern": "Lanterna Sospesa Bioluminescente"
+  }
+}
