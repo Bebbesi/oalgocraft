@@ -484,7 +484,7 @@
     itemLookupCache = {};
     resolvedRuleCount = 0;
     keys = Object.keys(STATIC_REPLACEMENTS);
-    resolvedFromItems = ArrayListClass !== null ? new ArrayListClass(keys.length) : [];
+    resolvedFromItems = ArrayListClass !== null ? new ArrayListClass() : [];
     for (i = 0; i < keys.length; i++) {
       fromId = keys[i];
       if (IGNORED_ITEMS[fromId]) continue;
