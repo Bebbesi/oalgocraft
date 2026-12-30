@@ -1,6 +1,6 @@
 # MC 26.4 port wave 5 + Repo/CI, Java 26+ & JAR Merge optimizations
 
-- **Repo & CI audit (`port/REPO_CI_AUDIT.md`)**: PR #10 verified **6/6 GitHub CI checks PASS** and `MERGEABLE`; removed stale worktree `C:\Users\SHC\Desktop\bebbe-ci` and deleted 5 merged local branches (`ci-config`, `pass4-content-performance`, `pass5-ui-curios-mekanism`, `pass6-accessories-lock-bridge-test`, `pr-9`). Listed 5 merged remote branches awaiting user confirmation.
+- **Repo & CI audit (`port/REPO_CI_AUDIT.md`)**: PR #10 verified **6/6 GitHub CI checks PASS** and `MERGEABLE`; removed stale worktree `<stale-worktree>` and deleted 5 merged local branches (`ci-config`, `pass4-content-performance`, `pass5-ui-curios-mekanism`, `pass6-accessories-lock-bridge-test`, `pr-9`). Listed 5 merged remote branches awaiting user confirmation.
 - **6 new pack-blocker / upstream-PR-ready MC 26.4 jars compiled into git-ignored `_build/port-26-jars/`** (**28 own/ported jars total**, **0** direct OpenGL/OpenGLES/GLFW/`GlStateManager`/`blaze3d/opengl` hits across all 28):
   - `ftb-library-neoforge-26.4.0.1.jar` (`516` classes, 0 GL/RS)
   - `ftb-teams-neoforge-26.4.0.5.jar` (`176` classes, 0 GL/RS)
