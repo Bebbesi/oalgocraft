@@ -79,6 +79,7 @@ public class LatexLeviathanEntity extends Monster {
             new DustParticleOptions(0x28E2F0, 1.15F);
 
     private final ServerBossEvent bossEvent;
+    private final BlockPos.MutableBlockPos addSpawnProbe = new BlockPos.MutableBlockPos();
 
     private BossPhase currentPhase = BossPhase.PHASE_1_AWAKENED;
     private int slamCooldown = 45;
@@ -495,11 +496,46 @@ public class LatexLeviathanEntity extends Monster {
         EntityType<?> stalkerType = ModMobGooV2.GOO_SLIME_STALKER.get();
 
         for (int i = 0; i < toSpawn; i++) {
-            double angle = this.random.nextDouble() * Math.PI * 2.0;
-            double sx = this.getX() + Math.cos(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
-            double sz = this.getZ() + Math.sin(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
+            double baseAngle = this.random.nextDouble() * Math.PI * 2.0;
+            double sx = 0.0;
             double sy = this.getY() + 0.5;
-            if (!level.isLoaded(BlockPos.containing(sx, sy, sz))) {
+            double sz = 0.0;
+            boolean foundOpenSpot = false;
+            int probeY = Mth.floor(sy);
+
+            for (int attempt = 0; attempt < 6; attempt++) {
+                double angle = baseAngle + attempt * (Math.PI / 3.0);
+                double candX = this.getX() + Math.cos(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
+                double candZ = this.getZ() + Math.sin(angle) * LeviathanPhaseMath.ADD_SPAWN_RING_RADIUS;
+                int bx = Mth.floor(candX);
+                int bz = Mth.floor(candZ);
+                this.addSpawnProbe.set(bx, probeY, bz);
+                if (level.isOutsideBuildHeight(this.addSpawnProbe)
+                        || !level.getWorldBorder().isWithinBounds(this.addSpawnProbe)
+                        || !level.isLoaded(this.addSpawnProbe)) {
+                    continue;
+                }
+                BlockState feetState = level.getBlockState(this.addSpawnProbe);
+                if (feetState.isSuffocating(level, this.addSpawnProbe)
+                        || !feetState.getCollisionShape(level, this.addSpawnProbe).isEmpty()) {
+                    continue;
+                }
+                this.addSpawnProbe.set(bx, probeY + 1, bz);
+                if (level.isOutsideBuildHeight(this.addSpawnProbe) || !level.isLoaded(this.addSpawnProbe)) {
+                    continue;
+                }
+                BlockState headState = level.getBlockState(this.addSpawnProbe);
+                if (headState.isSuffocating(level, this.addSpawnProbe)
+                        || !headState.getCollisionShape(level, this.addSpawnProbe).isEmpty()) {
+                    continue;
+                }
+                this.addSpawnProbe.set(bx, probeY, bz);
+                sx = candX;
+                sz = candZ;
+                foundOpenSpot = true;
+                break;
+            }
+            if (!foundOpenSpot) {
                 continue;
             }
 
@@ -510,8 +546,16 @@ public class LatexLeviathanEntity extends Monster {
                 continue;
             }
             add.setPos(sx, sy, sz);
-            if (add instanceof Mob mobAdd && this.getTarget() != null) {
-                mobAdd.setTarget(this.getTarget());
+            if (add instanceof Mob mobAdd) {
+                mobAdd.finalizeSpawn(
+                        level,
+                        level.getCurrentDifficultyAt(this.addSpawnProbe),
+                        EntitySpawnReason.REINFORCEMENT,
+                        null
+                );
+                if (this.getTarget() != null) {
+                    mobAdd.setTarget(this.getTarget());
+                }
             }
             if (level.addFreshEntity(add)) {
                 level.sendParticles(ParticleTypes.PORTAL, sx, sy + 0.8, sz, 20, 0.4, 0.6, 0.4, 0.12);

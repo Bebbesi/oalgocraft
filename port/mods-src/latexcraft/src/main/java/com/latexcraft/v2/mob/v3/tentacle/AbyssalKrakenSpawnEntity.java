@@ -13,6 +13,7 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
+import net.minecraft.tags.FluidTags;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -42,6 +43,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.pathfinder.PathType;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
@@ -112,8 +114,14 @@ public class AbyssalKrakenSpawnEntity extends Monster {
                 .add(Attributes.STEP_HEIGHT, 1.0);
     }
 
+    /** Returns {@code true} for any non-empty, non-lava fluid (water or LatexCraft V2 liquids). */
+    public static boolean isSwimmableFluid(FluidState fs) {
+        return fs != null && !fs.isEmpty() && !fs.is(FluidTags.LAVA);
+    }
+
     /**
-     * Amphibious spawn rule accepting both Latex Dimension liquid basins/shores and caverns.
+     * Amphibious spawn rule accepting both Latex Dimension liquid basins/shores and caverns
+     * (never lava).
      */
     public static boolean checkKrakenSpawnRules(
             EntityType<AbyssalKrakenSpawnEntity> entityType,
@@ -122,10 +130,14 @@ public class AbyssalKrakenSpawnEntity extends Monster {
             BlockPos pos,
             RandomSource random
     ) {
-        if (level == null || level.getDifficulty() == Difficulty.PEACEFUL) {
+        if (level == null || pos == null || level.getDifficulty() == Difficulty.PEACEFUL) {
             return false;
         }
-        if (!level.getFluidState(pos).isEmpty()) {
+        FluidState fs = level.getFluidState(pos);
+        if (fs.is(FluidTags.LAVA)) {
+            return false;
+        }
+        if (isSwimmableFluid(fs)) {
             return true;
         }
         return checkMobSpawnRules(entityType, level, spawnReason, pos, random);
@@ -171,9 +183,9 @@ public class AbyssalKrakenSpawnEntity extends Monster {
         return !this.isPersistenceRequired();
     }
 
-    /** Returns {@code true} when submerged in vanilla water or any LatexCraft custom fluid. */
+    /** Returns {@code true} when submerged in vanilla water or any non-lava LatexCraft fluid. */
     public boolean isInLiquid() {
-        return this.isInWater() || !this.level().getFluidState(this.blockPosition()).isEmpty();
+        return this.isInWater() || isSwimmableFluid(this.level().getFluidState(this.blockPosition()));
     }
 
     public boolean isAmphibiousSwimming() {
