@@ -1,12 +1,21 @@
 package com.latexcraft.v2.prison;
 
 import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
 import java.util.List;
 import java.util.function.Function;
 import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.DoorBlock;
 import net.minecraft.world.level.block.IronBarsBlock;
@@ -18,8 +27,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockSetType;
 import net.minecraft.world.level.material.MapColor;
 import net.minecraft.world.level.material.PushReaction;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
+import org.jetbrains.annotations.Nullable;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
@@ -149,7 +160,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<IronBarsBlock> RUBBER_PRISON_BARS = registerBlock(
             ModIdsV2.RUBBER_PRISON_BARS,
-            ModPrisonBlocksV2::nonOccludingBars,
+            props -> nonOccludingBars(props, 0.88F),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.COLOR_GRAY)
                     .strength(5.5F, 12.0F)
@@ -160,7 +171,7 @@ public final class ModPrisonBlocksV2 {
 
     public static final DeferredBlock<IronBarsBlock> STEEL_PRISON_BARS = registerBlock(
             ModIdsV2.STEEL_PRISON_BARS,
-            ModPrisonBlocksV2::nonOccludingBars,
+            props -> nonOccludingBars(props, 1.06F),
             () -> BlockBehaviour.Properties.of()
                     .mapColor(MapColor.METAL)
                     .strength(10.0F, 24.0F)
@@ -406,13 +417,81 @@ public final class ModPrisonBlocksV2 {
         };
     }
 
-    private static IronBarsBlock nonOccludingBars(BlockBehaviour.Properties properties) {
+    private static IronBarsBlock nonOccludingBars(BlockBehaviour.Properties properties, float basePitch) {
         return new IronBarsBlock(properties) {
             @Override
             protected VoxelShape getOcclusionShape(BlockState state) {
                 return Shapes.empty();
             }
+
+            @Override
+            public void setPlacedBy(
+                    Level level,
+                    BlockPos pos,
+                    BlockState state,
+                    @Nullable LivingEntity placer,
+                    ItemStack stack
+            ) {
+                super.setPlacedBy(level, pos, state, placer, stack);
+                playGrateClank(level, pos, 0.62F, basePitch);
+            }
+
+            @Override
+            protected void attack(BlockState state, Level level, BlockPos pos, Player player) {
+                super.attack(state, level, pos, player);
+                playGrateClank(level, pos, 0.44F, basePitch);
+            }
+
+            @Override
+            protected InteractionResult useWithoutItem(
+                    BlockState state,
+                    Level level,
+                    BlockPos pos,
+                    Player player,
+                    BlockHitResult hitResult
+            ) {
+                if (!player.isSecondaryUseActive()) {
+                    playGrateClank(level, pos, 0.38F, basePitch);
+                    return InteractionResult.SUCCESS;
+                }
+                return super.useWithoutItem(state, level, pos, player, hitResult);
+            }
+
+            @Override
+            public void stepOn(Level level, BlockPos pos, BlockState state, Entity entity) {
+                super.stepOn(level, pos, state, entity);
+                playGrateStepClank(level, pos, entity, basePitch);
+            }
         };
+    }
+
+    /** Plays the studio {@link ModSoundsV2#GRATE_CLANK} SFX with subtle pitch variation on server. */
+    public static void playGrateClank(Level level, BlockPos pos, float volume, float basePitch) {
+        if (level.isClientSide()) {
+            return;
+        }
+        float pitch = basePitch + (level.getRandom().nextFloat() - 0.5F) * 0.12F;
+        level.playSound(null, pos, ModSoundsV2.GRATE_CLANK.get(), SoundSource.BLOCKS, volume, pitch);
+    }
+
+    /** Throttled metallic grate/catwalk footstep clank for moving living entities. */
+    public static void playGrateStepClank(Level level, BlockPos pos, Entity entity, float basePitch) {
+        if (level.isClientSide() || !(entity instanceof LivingEntity) || entity.isSpectator()
+                || entity.isSteppingCarefully()) {
+            return;
+        }
+        if ((entity.tickCount % 7) == 0 && entity.getDeltaMovement().horizontalDistanceSqr() > 0.0025) {
+            playGrateClank(level, pos, 0.30F, basePitch);
+        }
+    }
+
+    /** Metallic impact clank when an entity lands on steel grating or catwalks. */
+    public static void playGrateFallClank(Level level, BlockPos pos, double fallDistance, float basePitch) {
+        if (level.isClientSide() || fallDistance < 1.25) {
+            return;
+        }
+        float volume = Math.min(0.85F, 0.32F + (float) fallDistance * 0.08F);
+        playGrateClank(level, pos, volume, basePitch * 0.94F);
     }
 
     /** Ensures all 18 blocks, BlockItems, and the Leviathan Altar BlockEntityType are registered. */
