@@ -1,0 +1,61 @@
+{
+  "feature": "latexcraft:hanging_goo_tendril_patch",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 28
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 48
+        },
+        "max_inclusive": {
+          "absolute": 126
+        }
+      }
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "allowed_search_condition": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      },
+      "direction_of_search": "up",
+      "max_steps": 14,
+      "target_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "latexcraft:chrome_latex_leaves",
+          "latexcraft:latex_tree_leaves",
+          "latexcraft:crimson_resin_leaves",
+          "latexcraft:giant_latex_mushroom_cap",
+          "latexcraft:rubber_waste_rock",
+          "latexcraft:vulcanized_basalt",
+          "latexcraft:crimson_resin_stone"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": -1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

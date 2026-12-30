@@ -1,0 +1,60 @@
+{
+  "type": "minecraft:tree",
+  "below_trunk_provider": {
+    "id": "latexcraft:dim_rubber_grass"
+  },
+  "decorators": [
+    {
+      "type": "minecraft:attached_to_leaves",
+      "block_provider": {
+        "id": "latexcraft:hanging_goo_tendril",
+        "properties": {
+          "tip": "true"
+        }
+      },
+      "directions": [
+        "down"
+      ],
+      "exclusion_radius_xz": 1,
+      "exclusion_radius_y": 0,
+      "probability": 0.24,
+      "required_empty_blocks": 2
+    }
+  ],
+  "foliage_placer": {
+    "type": "minecraft:mega_pine_foliage_placer",
+    "crown_height": {
+      "type": "minecraft:uniform",
+      "min_inclusive": 9,
+      "max_inclusive": 13
+    },
+    "offset": 0,
+    "radius": 1
+  },
+  "foliage_provider": {
+    "id": "latexcraft:chrome_latex_leaves",
+    "properties": {
+      "distance": "7",
+      "persistent": "false",
+      "waterlogged": "false"
+    }
+  },
+  "ignore_vines": true,
+  "minimum_size": {
+    "type": "minecraft:two_layers_feature_size",
+    "lower_size": 1,
+    "upper_size": 2
+  },
+  "trunk_placer": {
+    "type": "minecraft:giant_trunk_placer",
+    "base_height": 15,
+    "height_rand_a": 3,
+    "height_rand_b": 8
+  },
+  "trunk_provider": {
+    "id": "latexcraft:chrome_latex_log",
+    "properties": {
+      "axis": "y"
+    }
+  }
+}
