@@ -1,0 +1,46 @@
+{
+  "music_velvet_twilight": {
+    "subtitle": "subtitles.latexcraft.music_velvet_twilight",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_velvet_twilight",
+        "stream": true,
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_abyssal_depths": {
+    "subtitle": "subtitles.latexcraft.music_abyssal_depths",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_abyssal_depths",
+        "stream": true,
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_obsidian_citadel": {
+    "subtitle": "subtitles.latexcraft.music_obsidian_citadel",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_obsidian_citadel",
+        "stream": true,
+        "volume": 0.78,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "music_boss_sovereigns": {
+    "subtitle": "subtitles.latexcraft.music_boss_sovereigns",
+    "sounds": [
+      {
+        "name": "latexcraft:music/music_boss_sovereigns",
+        "stream": true,
+        "volume": 0.85,
+        "attenuation_distance": 16
+      }
+    ]
+  }
+}

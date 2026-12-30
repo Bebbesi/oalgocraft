@@ -1,0 +1,113 @@
+{
+  "schema_version": "mc_26_4_background_music_v1",
+  "dimension_default": {
+    "minecraft:audio/background_music": {
+      "default": {
+        "sound": "latexcraft:music_velvet_twilight",
+        "min_delay": 2400,
+        "max_delay": 7200
+      }
+    }
+  },
+  "biomes": {
+    "latexcraft:velvet_rubber_forest": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_velvet_twilight",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:metallic_canopy_glades": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_velvet_twilight",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:amethyst_crystal_savanna": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_velvet_twilight",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:latex_basin": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_abyssal_depths",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:pearlescent_latex_marsh": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_abyssal_depths",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:bioluminescent_abyss_canyon": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_abyssal_depths",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:rubber_wastes": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_obsidian_citadel",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:obsidian_spire_highlands": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_obsidian_citadel",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:containment_citadel_grounds": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_obsidian_citadel",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    },
+    "latexcraft:crimson_resin_grottos": {
+      "minecraft:audio/background_music": {
+        "default": {
+          "sound": "latexcraft:music_obsidian_citadel",
+          "min_delay": 2400,
+          "max_delay": 7200
+        }
+      }
+    }
+  },
+  "boss_music": {
+    "sound": "latexcraft:music_boss_sovereigns",
+    "bosses": [
+      "latexcraft:abyssal_tentacle_sovereign",
+      "latexcraft:cavern_brood_mother",
+      "latexcraft:chrome_architect_warden",
+      "latexcraft:crimson_seraph_hydra"
+    ]
+  }
+}
