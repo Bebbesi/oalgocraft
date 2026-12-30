@@ -5,7 +5,6 @@ import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelLayerLocation;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
-import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -15,11 +14,14 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 
 /**
- * Dimensional Boss model for {@code latexcraft:latex_leviathan} (~4.5m tall, ~6.0m tentacle span).
+ * Upgraded Dimensional Boss model for {@code latexcraft:latex_leviathan} (~4.5m tall, ~6.0m
+ * tentacle span) using a dedicated non-overlapping 256x256 Box UV atlas plus fullbright emissive
+ * overlay.
  *
- * <p>Generated directly from {@code blockbench_models/w5/latex_leviathan.bbmodel} (128x128 Box UV)
- * with writhing 3-segment wave tentacle kinematics, maw-roar jaw animation, pulsing goo chest core,
- * dangling broken shackles, and tentacle-slam pose driven by {@code attackTimer} and {@code phase}.
+ * <p>Features 6-eyed abyssal maw with glowing throat core &amp; articulated jaw fangs, fractured
+ * glowing containment halo crown, pulsing pressurized chest core cage, 3 dorsal spine conduit fins,
+ * horned riveted shoulders with dripping latex tendrils, dangling broken shackles, and 8
+ * articulated 3-segment bio-veined tentacles tipped with luminous whip blades.
  */
 public class LatexLeviathanModel<S extends LivingEntityRenderState> extends EntityModel<S> {
     public static final ModelLayerLocation LAYER_LOCATION =
@@ -27,6 +29,9 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
 
     public static final Identifier TEXTURE =
             ModIdsV2.id("textures/entity/" + ModIdsV2.LATEX_LEVIATHAN + ".png");
+
+    public static final Identifier EMISSIVE_TEXTURE =
+            ModIdsV2.id("textures/entity/" + ModIdsV2.LATEX_LEVIATHAN + "_emissive.png");
 
     /**
      * Optional render-state contract implemented by {@code LatexLeviathanRenderState} so
@@ -39,7 +44,7 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
         /** Zero-based boss phase index ({@code 0} = Phase 1, {@code 1} = Phase 2, {@code 2} = Phase 3). */
         int getPhaseIndex();
 
-        /** Optional roar progress {@code 0..1} (defaults to derived pulse from {@link #getAttackTimer()}). */
+        /** Optional roar progress {@code 0..1}. */
         default float getRoarProgress() {
             return 0.0F;
         }
@@ -107,348 +112,203 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
         PartDefinition partDefinition = meshDefinition.getRoot();
 
         PartDefinition root = partDefinition.addOrReplaceChild(
-            "root",
-            CubeListBuilder.create(),
-            PartPose.offset(0.0F, 24.0F, 0.0F)
-        );
+                "root",
+                CubeListBuilder.create(),
+                PartPose.offset(0.0F, 24.0F, 0.0F));
 
-        PartDefinition lower_abdomen = root.addOrReplaceChild(
-            "lower_abdomen",
-            CubeListBuilder.create()
-                .texOffs(0, 34).addBox(-7.0F, 3.0F, -6.0F, 14.0F, 9.0F, 11.0F)
-                .texOffs(68, 24).addBox(-9.0F, -8.0F, -7.0F, 18.0F, 11.0F, 12.0F)
-                .texOffs(50, 47).addBox(-10.0F, -1.0F, -8.0F, 20.0F, 3.0F, 2.0F)
-                .texOffs(50, 47).addBox(-10.0F, -1.0F, 4.0F, 20.0F, 3.0F, 2.0F)
-                .texOffs(50, 47).addBox(-10.0F, -1.0F, -7.0F, 2.0F, 3.0F, 12.0F)
-                .texOffs(50, 47).addBox(8.0F, -1.0F, -7.0F, 2.0F, 3.0F, 12.0F)
-                .texOffs(50, 34).addBox(-2.0F, 12.0F, -2.0F, 4.0F, 7.0F, 4.0F)
-                .texOffs(54, 111).addBox(-6.0F, 12.0F, -3.0F, 3.0F, 5.0F, 3.0F)
-                .texOffs(54, 111).addBox(3.0F, 12.0F, -3.0F, 3.0F, 5.0F, 3.0F),
-            PartPose.offset(0.0F, -20.0F, 2.0F)
-        );
+        PartDefinition lowerAbdomen = root.addOrReplaceChild(
+                "lower_abdomen",
+                CubeListBuilder.create()
+                        .texOffs(188, 21).addBox(-7.0F, 3.0F, -6.0F, 14.0F, 9.0F, 11.0F)
+                        .texOffs(128, 0).addBox(-9.0F, -8.0F, -7.0F, 18.0F, 11.0F, 12.0F)
+                        .texOffs(50, 65).addBox(-11.0F, -1.0F, -8.0F, 22.0F, 3.0F, 2.0F)
+                        .texOffs(50, 65).addBox(-11.0F, -1.0F, 4.0F, 22.0F, 3.0F, 2.0F)
+                        .texOffs(128, 23).addBox(-10.0F, -1.0F, -7.0F, 2.0F, 3.0F, 14.0F)
+                        .texOffs(128, 23).addBox(8.0F, -1.0F, -7.0F, 2.0F, 3.0F, 14.0F)
+                        .texOffs(72, 41).addBox(-2.0F, 12.0F, -2.0F, 4.0F, 7.0F, 4.0F)
+                        .texOffs(150, 54).addBox(-6.0F, 12.0F, -3.0F, 3.0F, 5.0F, 3.0F)
+                        .texOffs(150, 54).addBox(3.0F, 12.0F, -3.0F, 3.0F, 5.0F, 3.0F),
+                PartPose.offset(0.0F, -20.0F, 2.0F));
 
-        PartDefinition torso = lower_abdomen.addOrReplaceChild(
-            "torso",
-            CubeListBuilder.create()
-                .texOffs(0, 0).addBox(-11.0F, -22.0F, -3.0F, 22.0F, 22.0F, 12.0F)
-                .texOffs(94, 81).addBox(-12.0F, -22.0F, -8.0F, 7.0F, 16.0F, 5.0F)
-                .texOffs(94, 81).addBox(5.0F, -22.0F, -8.0F, 7.0F, 16.0F, 5.0F)
-                .texOffs(0, 81).addBox(-10.0F, -6.0F, -8.0F, 20.0F, 6.0F, 5.0F)
-                .texOffs(0, 93).addBox(-11.0F, -23.0F, -8.0F, 22.0F, 4.0F, 5.0F)
-                .texOffs(50, 47).addBox(-12.0F, -5.0F, -9.0F, 24.0F, 3.0F, 2.0F)
-                .texOffs(50, 47).addBox(-12.0F, -5.0F, 8.0F, 24.0F, 3.0F, 2.0F)
-                .texOffs(50, 47).addBox(-13.0F, -5.0F, -7.0F, 2.0F, 3.0F, 15.0F)
-                .texOffs(50, 47).addBox(11.0F, -5.0F, -7.0F, 2.0F, 3.0F, 15.0F)
-                .texOffs(50, 47).addBox(-12.0F, -19.0F, 8.0F, 24.0F, 3.0F, 2.0F)
-                .texOffs(50, 47).addBox(-13.0F, -19.0F, -7.0F, 2.0F, 3.0F, 15.0F)
-                .texOffs(50, 47).addBox(11.0F, -19.0F, -7.0F, 2.0F, 3.0F, 15.0F)
-                .texOffs(20, 102).addBox(-2.0F, -22.0F, 9.0F, 4.0F, 8.0F, 6.0F)
-                .texOffs(20, 102).addBox(-2.0F, -13.0F, 9.0F, 4.0F, 8.0F, 6.0F),
-            PartPose.offsetAndRotation(0.0F, -8.0F, -2.0F, -0.0698F, 0.0F, 0.0F)
-        );
+        PartDefinition torso = lowerAbdomen.addOrReplaceChild(
+                "torso",
+                CubeListBuilder.create()
+                        .texOffs(0, 0).addBox(-11.0F, -22.0F, -3.0F, 22.0F, 22.0F, 12.0F)
+                        .texOffs(228, 0).addBox(-12.0F, -22.0F, -8.0F, 7.0F, 16.0F, 5.0F)
+                        .texOffs(228, 0).mirror(true).addBox(5.0F, -22.0F, -8.0F, 7.0F, 16.0F, 5.0F)
+                        .mirror(false)
+                        .texOffs(0, 50).addBox(-10.0F, -6.0F, -8.0F, 20.0F, 6.0F, 5.0F)
+                        .texOffs(50, 56).addBox(-11.0F, -23.0F, -8.0F, 22.0F, 4.0F, 5.0F)
+                        // Containment steel bands
+                        .texOffs(50, 65).addBox(-11.0F, -5.0F, -9.0F, 22.0F, 3.0F, 2.0F)
+                        .texOffs(50, 65).addBox(-11.0F, -5.0F, 8.0F, 22.0F, 3.0F, 2.0F)
+                        .texOffs(128, 23).addBox(-13.0F, -5.0F, -7.0F, 2.0F, 3.0F, 14.0F)
+                        .texOffs(128, 23).addBox(11.0F, -5.0F, -7.0F, 2.0F, 3.0F, 14.0F)
+                        .texOffs(50, 65).addBox(-11.0F, -19.0F, 8.0F, 22.0F, 3.0F, 2.0F)
+                        .texOffs(128, 23).addBox(-13.0F, -19.0F, -7.0F, 2.0F, 3.0F, 14.0F)
+                        .texOffs(128, 23).addBox(11.0F, -19.0F, -7.0F, 2.0F, 3.0F, 14.0F)
+                        // 3 Layered bio-luminescent dorsal spine fins
+                        .texOffs(52, 41).addBox(-2.0F, -23.5F, 9.0F, 4.0F, 7.0F, 6.0F)
+                        .texOffs(52, 41).addBox(-2.0F, -15.5F, 9.0F, 4.0F, 7.0F, 6.0F)
+                        .texOffs(52, 41).addBox(-2.0F, -7.5F, 8.5F, 4.0F, 7.0F, 6.0F),
+                PartPose.offsetAndRotation(0.0F, -8.0F, -2.0F, -0.0698F, 0.0F, 0.0F));
 
-        PartDefinition shoulder_left = torso.addOrReplaceChild(
-            "shoulder_left",
-            CubeListBuilder.create()
-                .texOffs(0, 54).addBox(-7.0F, -4.0F, -6.0F, 8.0F, 9.0F, 12.0F)
-                .texOffs(50, 47).addBox(-8.0F, -1.0F, -6.0F, 2.0F, 3.0F, 12.0F)
-                .texOffs(112, 102).addBox(-9.0F, -8.0F, -4.0F, 4.0F, 6.0F, 4.0F)
-                .texOffs(112, 102).addBox(-8.0F, -7.0F, 2.0F, 4.0F, 6.0F, 4.0F),
-            PartPose.offsetAndRotation(-12.0F, -19.0F, 1.0F, 0.0F, 0.0F, -0.3142F)
-        );
+        torso.addOrReplaceChild(
+                "shoulder_left",
+                CubeListBuilder.create()
+                        .texOffs(188, 0).addBox(-7.0F, -4.0F, -6.0F, 8.0F, 9.0F, 12.0F)
+                        .texOffs(128, 23).addBox(-8.2F, -1.0F, -7.0F, 2.0F, 3.0F, 14.0F)
+                        .texOffs(216, 41).addBox(-9.5F, -9.5F, -4.5F, 4.0F, 7.0F, 4.0F)
+                        .texOffs(216, 41).addBox(-8.5F, -8.5F, 1.5F, 4.0F, 7.0F, 4.0F)
+                        .texOffs(150, 54).addBox(-6.5F, 5.0F, -2.0F, 3.0F, 5.0F, 3.0F),
+                PartPose.offsetAndRotation(-12.0F, -19.0F, 1.0F, 0.0F, 0.0F, -0.3142F));
 
-        PartDefinition shoulder_right = torso.addOrReplaceChild(
-            "shoulder_right",
-            CubeListBuilder.create()
-                .texOffs(0, 54).addBox(-1.0F, -4.0F, -6.0F, 8.0F, 9.0F, 12.0F)
-                .texOffs(50, 47).addBox(6.0F, -1.0F, -6.0F, 2.0F, 3.0F, 12.0F)
-                .texOffs(112, 102).addBox(5.0F, -8.0F, -4.0F, 4.0F, 6.0F, 4.0F)
-                .texOffs(112, 102).addBox(4.0F, -7.0F, 2.0F, 4.0F, 6.0F, 4.0F),
-            PartPose.offsetAndRotation(12.0F, -19.0F, 1.0F, 0.0F, 0.0F, 0.3142F)
-        );
+        torso.addOrReplaceChild(
+                "shoulder_right",
+                CubeListBuilder.create()
+                        .texOffs(188, 0).mirror(true).addBox(-1.0F, -4.0F, -6.0F, 8.0F, 9.0F, 12.0F)
+                        .mirror(false)
+                        .texOffs(128, 23).addBox(6.2F, -1.0F, -7.0F, 2.0F, 3.0F, 14.0F)
+                        .texOffs(216, 41).addBox(5.5F, -9.5F, -4.5F, 4.0F, 7.0F, 4.0F)
+                        .texOffs(216, 41).addBox(4.5F, -8.5F, 1.5F, 4.0F, 7.0F, 4.0F)
+                        .texOffs(150, 54).addBox(3.5F, 5.0F, -2.0F, 3.0F, 5.0F, 3.0F),
+                PartPose.offsetAndRotation(12.0F, -19.0F, 1.0F, 0.0F, 0.0F, 0.3142F));
 
-        PartDefinition chest_core = torso.addOrReplaceChild(
-            "chest_core",
-            CubeListBuilder.create()
-                .texOffs(92, 65).addBox(-5.0F, -5.0F, -4.0F, 10.0F, 10.0F, 6.0F)
-                .texOffs(50, 47).addBox(-6.0F, -6.0F, -5.0F, 2.0F, 12.0F, 2.0F)
-                .texOffs(50, 47).addBox(4.0F, -6.0F, -5.0F, 2.0F, 12.0F, 2.0F)
-                .texOffs(50, 47).addBox(-6.0F, -6.0F, -5.0F, 12.0F, 2.0F, 2.0F)
-                .texOffs(50, 47).addBox(-6.0F, 4.0F, -5.0F, 12.0F, 2.0F, 2.0F),
-            PartPose.offset(0.0F, -12.0F, -6.0F)
-        );
+        // Exposed abyssal pulsing chest core + reinforced containment cage ribs
+        torso.addOrReplaceChild(
+                "chest_core",
+                CubeListBuilder.create()
+                        .texOffs(98, 40).addBox(-5.0F, -5.0F, -4.0F, 10.0F, 10.0F, 6.0F)
+                        .texOffs(238, 21).addBox(-6.0F, -6.0F, -5.0F, 2.0F, 12.0F, 2.0F)
+                        .texOffs(238, 21).addBox(4.0F, -6.0F, -5.0F, 2.0F, 12.0F, 2.0F)
+                        .texOffs(178, 63).addBox(-6.0F, -6.0F, -5.0F, 12.0F, 2.0F, 2.0F)
+                        .texOffs(178, 63).addBox(-6.0F, 4.0F, -5.0F, 12.0F, 2.0F, 2.0F),
+                PartPose.offset(0.0F, -12.0F, -6.0F));
 
-        PartDefinition collar_ring = torso.addOrReplaceChild(
-            "collar_ring",
-            CubeListBuilder.create()
-                .texOffs(50, 47).addBox(-11.0F, -4.0F, -9.0F, 22.0F, 5.0F, 3.0F)
-                .texOffs(50, 47).addBox(-11.0F, -4.0F, 6.0F, 22.0F, 5.0F, 3.0F)
-                .texOffs(50, 47).addBox(-11.0F, -4.0F, -6.0F, 3.0F, 5.0F, 12.0F)
-                .texOffs(50, 47).addBox(8.0F, -4.0F, -6.0F, 3.0F, 5.0F, 12.0F)
-                .texOffs(112, 102).addBox(-10.0F, -4.0F, -12.0F, 2.0F, 3.0F, 3.0F)
-                .texOffs(112, 102).addBox(8.0F, -4.0F, -12.0F, 2.0F, 3.0F, 3.0F)
-                .texOffs(112, 102).addBox(-14.0F, -4.0F, -1.0F, 3.0F, 3.0F, 2.0F)
-                .texOffs(112, 102).addBox(11.0F, -4.0F, -1.0F, 3.0F, 3.0F, 2.0F)
-                .texOffs(112, 102).addBox(-10.0F, -4.0F, 9.0F, 2.0F, 3.0F, 3.0F)
-                .texOffs(112, 102).addBox(8.0F, -4.0F, 9.0F, 2.0F, 3.0F, 3.0F),
-            PartPose.offset(0.0F, -24.0F, 0.0F)
-        );
+        PartDefinition collarRing = torso.addOrReplaceChild(
+                "collar_ring",
+                CubeListBuilder.create()
+                        .texOffs(0, 61).addBox(-11.0F, -4.0F, -9.0F, 22.0F, 5.0F, 3.0F)
+                        .texOffs(0, 61).addBox(-11.0F, -4.0F, 6.0F, 22.0F, 5.0F, 3.0F)
+                        .texOffs(68, 24).addBox(-11.0F, -4.0F, -6.0F, 3.0F, 5.0F, 12.0F)
+                        .texOffs(68, 24).addBox(8.0F, -4.0F, -6.0F, 3.0F, 5.0F, 12.0F)
+                        .texOffs(246, 29).addBox(-10.0F, -4.0F, -11.0F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(8.0F, -4.0F, -11.0F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(-13.0F, -4.0F, -1.0F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(11.0F, -4.0F, -1.0F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(-10.0F, -4.0F, 9.0F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(8.0F, -4.0F, 9.0F, 2.0F, 3.0F, 2.0F),
+                PartPose.offset(0.0F, -24.0F, 0.0F));
 
-        PartDefinition shackle_left = collar_ring.addOrReplaceChild(
-            "shackle_left",
-            CubeListBuilder.create()
-                .texOffs(50, 47).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 6.0F, 2.0F)
-                .texOffs(50, 47).addBox(-2.0F, 6.0F, -1.0F, 3.0F, 5.0F, 2.0F)
-                .texOffs(50, 47).addBox(-1.0F, 11.0F, -1.0F, 2.0F, 4.0F, 2.0F),
-            PartPose.offsetAndRotation(-11.0F, 0.0F, -4.0F, 0.0F, 0.0F, 0.2443F)
-        );
+        collarRing.addOrReplaceChild(
+                "shackle_left",
+                CubeListBuilder.create()
+                        .texOffs(246, 21).addBox(-1.5F, 0.0F, -1.0F, 3.0F, 6.0F, 2.0F)
+                        .texOffs(246, 21).addBox(-2.0F, 5.5F, -1.0F, 3.0F, 6.0F, 2.0F)
+                        .texOffs(246, 21).addBox(-1.5F, 11.0F, -1.0F, 3.0F, 6.0F, 2.0F),
+                PartPose.offsetAndRotation(-11.0F, 0.0F, -4.0F, 0.0F, 0.0F, 0.2443F));
 
-        PartDefinition shackle_right = collar_ring.addOrReplaceChild(
-            "shackle_right",
-            CubeListBuilder.create()
-                .texOffs(50, 47).addBox(-1.0F, 0.0F, -1.0F, 2.0F, 6.0F, 2.0F)
-                .texOffs(50, 47).addBox(-1.0F, 6.0F, -1.0F, 3.0F, 5.0F, 2.0F)
-                .texOffs(50, 47).addBox(-1.0F, 11.0F, -1.0F, 2.0F, 4.0F, 2.0F),
-            PartPose.offsetAndRotation(11.0F, 0.0F, -4.0F, 0.0F, 0.0F, -0.2443F)
-        );
+        collarRing.addOrReplaceChild(
+                "shackle_right",
+                CubeListBuilder.create()
+                        .texOffs(246, 21).addBox(-1.5F, 0.0F, -1.0F, 3.0F, 6.0F, 2.0F)
+                        .texOffs(246, 21).addBox(-1.0F, 5.5F, -1.0F, 3.0F, 6.0F, 2.0F)
+                        .texOffs(246, 21).addBox(-1.5F, 11.0F, -1.0F, 3.0F, 6.0F, 2.0F),
+                PartPose.offsetAndRotation(11.0F, 0.0F, -4.0F, 0.0F, 0.0F, -0.2443F));
 
+        // 6-eyed abyssal boss head + glowing inner throat maw + riveted brow/cheek plates + fangs
         PartDefinition head = torso.addOrReplaceChild(
-            "head",
-            CubeListBuilder.create()
-                .texOffs(68, 0).addBox(-8.0F, -13.0F, -9.0F, 16.0F, 10.0F, 14.0F)
-                .texOffs(50, 47).addBox(-9.0F, -14.0F, -10.0F, 18.0F, 4.0F, 5.0F)
-                .texOffs(50, 47).addBox(-10.0F, -10.0F, -8.0F, 2.0F, 7.0F, 11.0F)
-                .texOffs(50, 47).addBox(8.0F, -10.0F, -8.0F, 2.0F, 7.0F, 11.0F)
-                .texOffs(112, 102).addBox(-6.0F, -3.0F, -9.0F, 2.0F, 3.0F, 2.0F)
-                .texOffs(112, 102).addBox(4.0F, -3.0F, -9.0F, 2.0F, 3.0F, 2.0F)
-                .texOffs(112, 102).addBox(-3.0F, -3.0F, -9.0F, 2.0F, 2.0F, 2.0F)
-                .texOffs(112, 102).addBox(1.0F, -3.0F, -9.0F, 2.0F, 2.0F, 2.0F),
-            PartPose.offset(0.0F, -28.0F, -1.0F)
-        );
+                "head",
+                CubeListBuilder.create()
+                        .texOffs(68, 0).addBox(-8.0F, -13.0F, -9.0F, 16.0F, 10.0F, 14.0F)
+                        .texOffs(104, 56).addBox(-9.0F, -14.0F, -10.0F, 18.0F, 4.0F, 5.0F)
+                        .texOffs(160, 23).addBox(-10.0F, -10.0F, -8.0F, 2.0F, 7.0F, 10.0F)
+                        .texOffs(160, 23).mirror(true).addBox(8.0F, -10.0F, -8.0F, 2.0F, 7.0F, 10.0F)
+                        .mirror(false)
+                        // Glowing inner throat/maw core revealed when roaring
+                        .texOffs(150, 63).addBox(-5.0F, -5.0F, -6.5F, 10.0F, 4.0F, 4.0F)
+                        // Upper fangs
+                        .texOffs(246, 29).addBox(-6.5F, -3.2F, -9.2F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(4.5F, -3.2F, -9.2F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(-3.0F, -3.0F, -9.2F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(1.0F, -3.0F, -9.2F, 2.0F, 3.0F, 2.0F),
+                PartPose.offset(0.0F, -28.0F, -1.0F));
 
-        PartDefinition jaw = head.addOrReplaceChild(
-            "jaw",
-            CubeListBuilder.create()
-                .texOffs(40, 65).addBox(-7.0F, 1.0F, -9.0F, 14.0F, 4.0F, 12.0F)
-                .texOffs(50, 47).addBox(-9.0F, 0.0F, -8.0F, 2.0F, 5.0F, 9.0F)
-                .texOffs(50, 47).addBox(7.0F, 0.0F, -8.0F, 2.0F, 5.0F, 9.0F)
-                .texOffs(112, 102).addBox(-5.0F, -1.0F, -9.0F, 2.0F, 2.0F, 2.0F)
-                .texOffs(112, 102).addBox(3.0F, -1.0F, -9.0F, 2.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(0.0F, -3.0F, 0.0F, -0.2094F, 0.0F, 0.0F)
-        );
+        head.addOrReplaceChild(
+                "jaw",
+                CubeListBuilder.create()
+                        .texOffs(0, 34).addBox(-7.0F, 1.0F, -9.0F, 14.0F, 4.0F, 12.0F)
+                        .texOffs(130, 40).addBox(-9.0F, 0.0F, -8.0F, 2.0F, 5.0F, 9.0F)
+                        .texOffs(130, 40).mirror(true).addBox(7.0F, 0.0F, -8.0F, 2.0F, 5.0F, 9.0F)
+                        .mirror(false)
+                        .texOffs(246, 29).addBox(-5.2F, -1.5F, -9.0F, 2.0F, 3.0F, 2.0F)
+                        .texOffs(246, 29).addBox(3.2F, -1.5F, -9.0F, 2.0F, 3.0F, 2.0F),
+                PartPose.offsetAndRotation(0.0F, -3.0F, 0.0F, -0.2094F, 0.0F, 0.0F));
 
-        PartDefinition crest_crown = head.addOrReplaceChild(
-            "crest_crown",
-            CubeListBuilder.create()
-                .texOffs(92, 102).addBox(-2.0F, -7.0F, -2.0F, 4.0F, 7.0F, 6.0F)
-                .texOffs(40, 111).addBox(-6.0F, -6.0F, -1.0F, 3.0F, 7.0F, 4.0F)
-                .texOffs(40, 111).addBox(3.0F, -6.0F, -1.0F, 3.0F, 7.0F, 4.0F)
-                .texOffs(70, 103).addBox(-11.0F, -4.0F, 0.0F, 4.0F, 6.0F, 4.0F)
-                .texOffs(70, 103).addBox(7.0F, -4.0F, 0.0F, 4.0F, 6.0F, 4.0F),
-            PartPose.offsetAndRotation(0.0F, -13.0F, 0.0F, 0.2793F, 0.0F, 0.0F)
-        );
+        // Horned abyssal crown + glowing fractured cyan containment halo spikes
+        head.addOrReplaceChild(
+                "crest_crown",
+                CubeListBuilder.create()
+                        .texOffs(238, 35).addBox(-2.0F, -8.0F, -2.0F, 4.0F, 8.0F, 5.0F)
+                        .texOffs(232, 48).addBox(-6.5F, -7.0F, -1.0F, 3.0F, 7.0F, 4.0F)
+                        .texOffs(232, 48).addBox(3.5F, -7.0F, -1.0F, 3.0F, 7.0F, 4.0F)
+                        .texOffs(216, 52).addBox(-11.5F, -6.0F, 0.5F, 3.0F, 6.0F, 3.0F)
+                        .texOffs(216, 52).addBox(8.5F, -6.0F, 0.5F, 3.0F, 6.0F, 3.0F)
+                        .texOffs(216, 52).addBox(-1.5F, -13.5F, 1.0F, 3.0F, 6.0F, 3.0F),
+                PartPose.offsetAndRotation(0.0F, -13.0F, 0.0F, 0.2793F, 0.0F, 0.0F));
 
-        PartDefinition tentacle_fl_base = torso.addOrReplaceChild(
-            "tentacle_fl_base",
-            CubeListBuilder.create()
-                .texOffs(50, 81).addBox(-16.0F, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
-                .texOffs(102, 47).addBox(-15.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
-            PartPose.offsetAndRotation(-12.0F, -8.0F, -2.0F, -0.1396F, 0.4887F, -0.384F)
-        );
+        // 8 Articulated 3-segment bio-veined tentacles with steel restraint cuffs & luminous blades
+        addTentacle(torso, "tentacle_fl", true,  -12.0F, -8.0F, -2.0F, -0.1396F,  0.4887F, -0.3840F,  0.4189F,  0.4887F,  0.3142F,  0.3840F);
+        addTentacle(torso, "tentacle_fr", false,  12.0F, -8.0F, -2.0F, -0.1396F, -0.4887F,  0.3840F, -0.4189F, -0.4887F, -0.3142F, -0.3840F);
+        addTentacle(torso, "tentacle_ml", true,  -13.0F, -1.0F,  3.0F,  0.0000F,  0.1396F,  0.1745F,  0.2793F, -0.3840F,  0.2443F, -0.3142F);
+        addTentacle(torso, "tentacle_mr", false,  13.0F, -1.0F,  3.0F,  0.0000F, -0.1396F, -0.1745F, -0.2793F,  0.3840F, -0.2443F,  0.3142F);
+        addTentacle(lowerAbdomen, "tentacle_bl", true,  -9.0F,  1.0F, 2.0F, 0.0F, -0.2793F,  0.6283F,  0.2094F, -0.4538F,  0.3142F, -0.2094F);
+        addTentacle(lowerAbdomen, "tentacle_br", false,  9.0F,  1.0F, 2.0F, 0.0F,  0.2793F, -0.6283F, -0.2094F,  0.4538F, -0.3142F,  0.2094F);
+        addTentacle(lowerAbdomen, "tentacle_rl", true,  -6.0F, -4.0F, 6.0F, 0.0F, -1.1868F, -0.4189F, -0.2443F, -0.5236F, -0.1745F, -0.4887F);
+        addTentacle(lowerAbdomen, "tentacle_rr", false,  6.0F, -4.0F, 6.0F, 0.0F,  1.1868F,  0.4189F,  0.2443F,  0.5236F,  0.1745F,  0.4887F);
 
-        PartDefinition tentacle_fl_mid = tentacle_fl_base.addOrReplaceChild(
-            "tentacle_fl_mid",
-            CubeListBuilder.create()
-                .texOffs(54, 93).addBox(-14.0F, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
-                .texOffs(0, 102).addBox(-13.0F, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
-            PartPose.offsetAndRotation(-15.0F, 0.0F, 0.0F, 0.0F, 0.4189F, 0.4887F)
-        );
+        return LayerDefinition.create(meshDefinition, 256, 256);
+    }
 
-        PartDefinition tentacle_fl_tip = tentacle_fl_mid.addOrReplaceChild(
-            "tentacle_fl_tip",
-            CubeListBuilder.create()
-                .texOffs(40, 103).addBox(-11.0F, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
-                .texOffs(0, 75).addBox(-17.0F, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
-                .texOffs(16, 75).addBox(-15.0F, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(-13.0F, 0.0F, 0.0F, 0.0F, 0.3142F, 0.384F)
-        );
+    private static void addTentacle(
+            PartDefinition parent,
+            String prefix,
+            boolean leftSide,
+            float bx, float by, float bz,
+            float brx, float bry, float brz,
+            float mry, float mrz,
+            float tryRot, float trzRot) {
+        float xBase = leftSide ? -16.0F : 0.0F;
+        float xCuff1 = leftSide ? -15.0F : 11.0F;
+        float xMidOff = leftSide ? -15.0F : 15.0F;
+        float xMid = leftSide ? -14.0F : 0.0F;
+        float xCuff2 = leftSide ? -13.0F : 10.0F;
+        float xTipOff = leftSide ? -13.0F : 13.0F;
+        float xTip = leftSide ? -11.0F : 0.0F;
+        float xBlade = leftSide ? -17.0F : 11.0F;
+        float xBarb = leftSide ? -15.0F : 11.0F;
 
-        PartDefinition tentacle_fr_base = torso.addOrReplaceChild(
-            "tentacle_fr_base",
-            CubeListBuilder.create()
-                .texOffs(50, 81).addBox(0.0F, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
-                .texOffs(102, 47).addBox(11.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
-            PartPose.offsetAndRotation(12.0F, -8.0F, -2.0F, -0.1396F, -0.4887F, 0.384F)
-        );
+        PartDefinition base = parent.addOrReplaceChild(
+                prefix + "_base",
+                CubeListBuilder.create()
+                        .texOffs(172, 41).addBox(xBase, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
+                        .texOffs(98, 24).addBox(xCuff1, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
+                PartPose.offsetAndRotation(bx, by, bz, brx, bry, brz));
 
-        PartDefinition tentacle_fr_mid = tentacle_fr_base.addOrReplaceChild(
-            "tentacle_fr_mid",
-            CubeListBuilder.create()
-                .texOffs(54, 93).addBox(0.0F, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
-                .texOffs(0, 102).addBox(10.0F, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
-            PartPose.offsetAndRotation(15.0F, 0.0F, 0.0F, 0.0F, -0.4189F, -0.4887F)
-        );
+        PartDefinition mid = base.addOrReplaceChild(
+                prefix + "_mid",
+                CubeListBuilder.create()
+                        .texOffs(172, 53).addBox(xMid, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
+                        .texOffs(152, 40).addBox(xCuff2, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
+                PartPose.offsetAndRotation(xMidOff, 0.0F, 0.0F, 0.0F, mry, mrz));
 
-        PartDefinition tentacle_fr_tip = tentacle_fr_mid.addOrReplaceChild(
-            "tentacle_fr_tip",
-            CubeListBuilder.create()
-                .texOffs(40, 103).addBox(0.0F, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
-                .texOffs(0, 75).addBox(11.0F, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
-                .texOffs(16, 75).addBox(11.0F, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(13.0F, 0.0F, 0.0F, 0.0F, -0.3142F, -0.384F)
-        );
-
-        PartDefinition tentacle_ml_base = torso.addOrReplaceChild(
-            "tentacle_ml_base",
-            CubeListBuilder.create()
-                .texOffs(50, 81).addBox(-16.0F, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
-                .texOffs(102, 47).addBox(-15.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
-            PartPose.offsetAndRotation(-13.0F, -1.0F, 3.0F, 0.0F, 0.1396F, 0.1745F)
-        );
-
-        PartDefinition tentacle_ml_mid = tentacle_ml_base.addOrReplaceChild(
-            "tentacle_ml_mid",
-            CubeListBuilder.create()
-                .texOffs(54, 93).addBox(-14.0F, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
-                .texOffs(0, 102).addBox(-13.0F, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
-            PartPose.offsetAndRotation(-15.0F, 0.0F, 0.0F, 0.0F, 0.2793F, -0.384F)
-        );
-
-        PartDefinition tentacle_ml_tip = tentacle_ml_mid.addOrReplaceChild(
-            "tentacle_ml_tip",
-            CubeListBuilder.create()
-                .texOffs(40, 103).addBox(-11.0F, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
-                .texOffs(0, 75).addBox(-17.0F, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
-                .texOffs(16, 75).addBox(-15.0F, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(-13.0F, 0.0F, 0.0F, 0.0F, 0.2443F, -0.3142F)
-        );
-
-        PartDefinition tentacle_mr_base = torso.addOrReplaceChild(
-            "tentacle_mr_base",
-            CubeListBuilder.create()
-                .texOffs(50, 81).addBox(0.0F, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
-                .texOffs(102, 47).addBox(11.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
-            PartPose.offsetAndRotation(13.0F, -1.0F, 3.0F, 0.0F, -0.1396F, -0.1745F)
-        );
-
-        PartDefinition tentacle_mr_mid = tentacle_mr_base.addOrReplaceChild(
-            "tentacle_mr_mid",
-            CubeListBuilder.create()
-                .texOffs(54, 93).addBox(0.0F, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
-                .texOffs(0, 102).addBox(10.0F, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
-            PartPose.offsetAndRotation(15.0F, 0.0F, 0.0F, 0.0F, -0.2793F, 0.384F)
-        );
-
-        PartDefinition tentacle_mr_tip = tentacle_mr_mid.addOrReplaceChild(
-            "tentacle_mr_tip",
-            CubeListBuilder.create()
-                .texOffs(40, 103).addBox(0.0F, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
-                .texOffs(0, 75).addBox(11.0F, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
-                .texOffs(16, 75).addBox(11.0F, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(13.0F, 0.0F, 0.0F, 0.0F, -0.2443F, 0.3142F)
-        );
-
-        PartDefinition tentacle_bl_base = lower_abdomen.addOrReplaceChild(
-            "tentacle_bl_base",
-            CubeListBuilder.create()
-                .texOffs(50, 81).addBox(-16.0F, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
-                .texOffs(102, 47).addBox(-15.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
-            PartPose.offsetAndRotation(-9.0F, 1.0F, 2.0F, 0.0F, -0.2793F, 0.6283F)
-        );
-
-        PartDefinition tentacle_bl_mid = tentacle_bl_base.addOrReplaceChild(
-            "tentacle_bl_mid",
-            CubeListBuilder.create()
-                .texOffs(54, 93).addBox(-14.0F, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
-                .texOffs(0, 102).addBox(-13.0F, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
-            PartPose.offsetAndRotation(-15.0F, 0.0F, 0.0F, 0.0F, 0.2094F, -0.4538F)
-        );
-
-        PartDefinition tentacle_bl_tip = tentacle_bl_mid.addOrReplaceChild(
-            "tentacle_bl_tip",
-            CubeListBuilder.create()
-                .texOffs(40, 103).addBox(-11.0F, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
-                .texOffs(0, 75).addBox(-17.0F, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
-                .texOffs(16, 75).addBox(-15.0F, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(-13.0F, 0.0F, 0.0F, 0.0F, 0.3142F, -0.2094F)
-        );
-
-        PartDefinition tentacle_br_base = lower_abdomen.addOrReplaceChild(
-            "tentacle_br_base",
-            CubeListBuilder.create()
-                .texOffs(50, 81).addBox(0.0F, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
-                .texOffs(102, 47).addBox(11.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
-            PartPose.offsetAndRotation(9.0F, 1.0F, 2.0F, 0.0F, 0.2793F, -0.6283F)
-        );
-
-        PartDefinition tentacle_br_mid = tentacle_br_base.addOrReplaceChild(
-            "tentacle_br_mid",
-            CubeListBuilder.create()
-                .texOffs(54, 93).addBox(0.0F, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
-                .texOffs(0, 102).addBox(10.0F, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
-            PartPose.offsetAndRotation(15.0F, 0.0F, 0.0F, 0.0F, -0.2094F, 0.4538F)
-        );
-
-        PartDefinition tentacle_br_tip = tentacle_br_mid.addOrReplaceChild(
-            "tentacle_br_tip",
-            CubeListBuilder.create()
-                .texOffs(40, 103).addBox(0.0F, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
-                .texOffs(0, 75).addBox(11.0F, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
-                .texOffs(16, 75).addBox(11.0F, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(13.0F, 0.0F, 0.0F, 0.0F, -0.3142F, 0.2094F)
-        );
-
-        PartDefinition tentacle_rl_base = lower_abdomen.addOrReplaceChild(
-            "tentacle_rl_base",
-            CubeListBuilder.create()
-                .texOffs(50, 81).addBox(-16.0F, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
-                .texOffs(102, 47).addBox(-15.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
-            PartPose.offsetAndRotation(-6.0F, -4.0F, 6.0F, 0.0F, -1.1868F, -0.4189F)
-        );
-
-        PartDefinition tentacle_rl_mid = tentacle_rl_base.addOrReplaceChild(
-            "tentacle_rl_mid",
-            CubeListBuilder.create()
-                .texOffs(54, 93).addBox(-14.0F, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
-                .texOffs(0, 102).addBox(-13.0F, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
-            PartPose.offsetAndRotation(-15.0F, 0.0F, 0.0F, 0.0F, -0.2443F, -0.5236F)
-        );
-
-        PartDefinition tentacle_rl_tip = tentacle_rl_mid.addOrReplaceChild(
-            "tentacle_rl_tip",
-            CubeListBuilder.create()
-                .texOffs(40, 103).addBox(-11.0F, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
-                .texOffs(0, 75).addBox(-17.0F, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
-                .texOffs(16, 75).addBox(-15.0F, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(-13.0F, 0.0F, 0.0F, 0.0F, -0.1745F, -0.4887F)
-        );
-
-        PartDefinition tentacle_rr_base = lower_abdomen.addOrReplaceChild(
-            "tentacle_rr_base",
-            CubeListBuilder.create()
-                .texOffs(50, 81).addBox(0.0F, -3.0F, -3.0F, 16.0F, 6.0F, 6.0F)
-                .texOffs(102, 47).addBox(11.0F, -4.0F, -4.0F, 4.0F, 8.0F, 8.0F),
-            PartPose.offsetAndRotation(6.0F, -4.0F, 6.0F, 0.0F, 1.1868F, 0.4189F)
-        );
-
-        PartDefinition tentacle_rr_mid = tentacle_rr_base.addOrReplaceChild(
-            "tentacle_rr_mid",
-            CubeListBuilder.create()
-                .texOffs(54, 93).addBox(0.0F, -3.0F, -2.0F, 14.0F, 5.0F, 5.0F)
-                .texOffs(0, 102).addBox(10.0F, -4.0F, -3.0F, 3.0F, 7.0F, 7.0F),
-            PartPose.offsetAndRotation(15.0F, 0.0F, 0.0F, 0.0F, 0.2443F, 0.5236F)
-        );
-
-        PartDefinition tentacle_rr_tip = tentacle_rr_mid.addOrReplaceChild(
-            "tentacle_rr_tip",
-            CubeListBuilder.create()
-                .texOffs(40, 103).addBox(0.0F, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
-                .texOffs(0, 75).addBox(11.0F, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
-                .texOffs(16, 75).addBox(11.0F, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
-            PartPose.offsetAndRotation(13.0F, 0.0F, 0.0F, 0.0F, 0.1745F, 0.4887F)
-        );
-
-        return LayerDefinition.create(meshDefinition, 128, 128);
+        mid.addOrReplaceChild(
+                prefix + "_tip",
+                CubeListBuilder.create()
+                        .texOffs(210, 61).addBox(xTip, -2.0F, -2.0F, 11.0F, 4.0F, 4.0F)
+                        .texOffs(52, 34).addBox(xBlade, -2.0F, -1.0F, 6.0F, 3.0F, 2.0F)
+                        .texOffs(72, 52).addBox(xBarb, 1.0F, -1.0F, 4.0F, 2.0F, 2.0F),
+                PartPose.offsetAndRotation(xTipOff, 0.0F, 0.0F, 0.0F, tryRot, trzRot));
     }
 
     @Override
@@ -470,8 +330,7 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
                 state.walkAnimationSpeed,
                 attackTimer,
                 phaseIndex,
-                roarProgress
-        );
+                roarProgress);
     }
 
     /**
@@ -486,35 +345,28 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
             float walkSpeed,
             float attackTimer,
             int phaseIndex,
-            float roarProgress
-    ) {
+            float roarProgress) {
         float phaseTempo = 1.0F + 0.35F * Math.clamp(phaseIndex, 0, 2);
         float t = ageInTicks * 0.12F * phaseTempo;
 
-        // Subtle menacing hover & breathing sway
         this.lowerAbdomen.y += Mth.sin(t * 0.85F) * 1.4F;
         this.torso.xRot += Mth.sin(t * 0.7F) * 0.045F + Mth.cos(walkPos * 0.35F) * 0.05F * walkSpeed;
         this.torso.zRot += Mth.cos(t * 0.55F) * 0.035F;
 
-        // Head tracking + crest sway
         this.head.yRot += Math.clamp(yRotDeg, -45.0F, 45.0F) * Mth.DEG_TO_RAD * 0.75F;
         this.head.xRot += Math.clamp(xRotDeg, -25.0F, 25.0F) * Mth.DEG_TO_RAD * 0.65F;
         this.crestCrown.xRot += Mth.sin(t * 1.3F) * 0.08F;
 
-        // Pulsing exposed goo chest core (faster & more intense in later phases)
-        float corePulse = 1.0F + (0.06F + 0.03F * phaseIndex) * Mth.sin(t * 2.4F);
+        float corePulse = 1.0F + (0.06F + 0.035F * phaseIndex) * Mth.sin(t * 2.4F);
         this.chestCore.xScale = corePulse;
         this.chestCore.yScale = corePulse;
         this.chestCore.zScale = 1.0F + 0.12F * Mth.sin(t * 2.4F);
 
-        // Dangling broken shackles swing with torso inertia
         this.shackleLeft.zRot += Mth.sin(t * 1.4F + 0.4F) * 0.16F;
         this.shackleRight.zRot -= Mth.sin(t * 1.4F + 1.2F) * 0.16F;
 
-        // Attack slam & maw-roar kinematics driven by attackTimer / roarProgress
         float slamWave = 0.0F;
         if (attackTimer > 0.0F) {
-            // 20-tick slam cycle: windup (raise) -> violent downward slam -> recovery
             float norm = Math.clamp(attackTimer / 20.0F, 0.0F, 1.0F);
             slamWave = Mth.sin(norm * Mth.PI);
             this.torso.xRot += slamWave * 0.28F;
@@ -522,14 +374,12 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
         }
 
         float jawOpen = Math.max(roarProgress, slamWave * 0.75F);
-        // Idle menacing breathing chomp + full wide maw-roar opening
-        this.jaw.xRot += 0.12F + 0.08F * Mth.sin(t * 1.8F) + jawOpen * 0.68F;
+        this.jaw.xRot += 0.12F + 0.08F * Mth.sin(t * 1.8F) + jawOpen * 0.72F;
         if (roarProgress > 0.01F) {
             this.head.xRot -= roarProgress * 0.26F;
             this.torso.xRot -= roarProgress * 0.14F;
         }
 
-        // 8 Articulated 3-segment tentacles: propagating travelling wave (base -> mid -> tip)
         float amp = 0.18F + 0.06F * phaseIndex + 0.12F * walkSpeed;
         for (int i = 0; i < 8; i++) {
             float ph = i * 0.85F;
@@ -548,7 +398,6 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
                 this.tentTip[i].yRot += s * w2 * amp * 1.45F;
                 this.tentTip[i].zRot += s * Mth.cos(t * 1.1F + ph - 1.8F) * amp * 1.25F;
 
-                // Slam pose: front & mid tentacles whip forward and smash downward!
                 if (slamWave > 0.001F && i < 4) {
                     this.tentBase[i].yRot += s * slamWave * 0.35F;
                     this.tentBase[i].zRot += s * slamWave * 0.42F;
@@ -556,7 +405,6 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
                     this.tentTip[i].zRot += s * slamWave * 0.28F;
                 }
             } else {
-                // Rear scorpion-whip tentacles curl over the back and strike forward during slam
                 float w0 = Mth.sin(t * 1.45F + ph);
                 float w1 = Mth.sin(t * 1.45F + ph - 1.0F);
                 float w2 = Mth.sin(t * 1.45F + ph - 2.0F);
