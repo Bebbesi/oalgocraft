@@ -1,0 +1,44 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:hanging_goo_tendril"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_deep_cavern_descent.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_deep_cavern_descent.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "below_y_36_in_latex_dim": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "dimension": "latexcraft:latex_dimension",
+              "position": {
+                "y": {
+                  "max": 36.0
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "below_y_36_in_latex_dim"
+    ]
+  ],
+  "rewards": {
+    "experience": 75
+  }
+}

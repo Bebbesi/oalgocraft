@@ -1,0 +1,65 @@
+{
+  "parent": "latexcraft:v2/p5_deep_cavern_descent",
+  "display": {
+    "icon": {
+      "id": "latexcraft:obsidian_latex_crystal"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_cavern_crystal_geologist.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_cavern_crystal_geologist.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "crimson_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:crimson_crystal_cluster"
+          }
+        ]
+      }
+    },
+    "chrome_crystal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:chrome_mineral_cluster"
+          }
+        ]
+      }
+    },
+    "deep_mineral": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:amethyst_latex_geode_core",
+              "latexcraft:cured_resin_amber_block",
+              "latexcraft:dripping_latex_stalactite"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "crimson_crystal"
+    ],
+    [
+      "chrome_crystal"
+    ],
+    [
+      "deep_mineral"
+    ]
+  ],
+  "rewards": {
+    "experience": 125
+  }
+}

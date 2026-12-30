@@ -51,11 +51,11 @@ public class LatexCodexItem extends Item {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
         tooltipAdder.accept(Component.translatableWithFallback(
                 "tooltip.latexcraft.latex_codex.desc",
-                "Illustrated guide to LatexCraft v2.0 crafting, FBX outfits, tanks, and the Latex Dimension."
+                "Illustrated guide to LatexCraft crafting, FBX outfits, neon architecture, deep caverns, and landmarks."
         ).withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.translatableWithFallback(
                 "tooltip.latexcraft.latex_codex.hint",
-                "Right-click to open  |  8 Chapters · 32 Pages · Live Recipes"
+                "Right-click to open  |  10 Chapters · 54 Pages · 20 Live Recipes"
         ).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

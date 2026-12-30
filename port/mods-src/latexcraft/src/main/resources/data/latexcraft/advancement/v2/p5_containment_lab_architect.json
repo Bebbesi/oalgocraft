@@ -1,0 +1,74 @@
+{
+  "parent": "latexcraft:v2/p5_neon_studio_lighting",
+  "display": {
+    "icon": {
+      "id": "latexcraft:latex_specimen_jar"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_containment_lab_architect.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_containment_lab_architect.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "specimen_jar": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_specimen_jar"
+          }
+        ]
+      }
+    },
+    "monitor_terminal": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:containment_monitor_terminal"
+          }
+        ]
+      }
+    },
+    "pressurized_pipe": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:pressurized_latex_pipe"
+          }
+        ]
+      }
+    },
+    "valve_wheel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:latex_valve_wheel"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "specimen_jar"
+    ],
+    [
+      "monitor_terminal"
+    ],
+    [
+      "pressurized_pipe"
+    ],
+    [
+      "valve_wheel"
+    ]
+  ],
+  "rewards": {
+    "experience": 125
+  }
+}

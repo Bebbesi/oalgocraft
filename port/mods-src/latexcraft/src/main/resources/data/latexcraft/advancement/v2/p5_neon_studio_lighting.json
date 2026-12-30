@@ -1,0 +1,61 @@
+{
+  "parent": "latexcraft:v2/p5_basalt_citadel_mason",
+  "display": {
+    "icon": {
+      "id": "latexcraft:rose_neon_tube"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_neon_studio_lighting.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_neon_studio_lighting.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "rose_neon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:rose_neon_tube"
+          }
+        ]
+      }
+    },
+    "cyan_neon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:cyan_neon_tube"
+          }
+        ]
+      }
+    },
+    "violet_neon": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:violet_neon_tube"
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "rose_neon"
+    ],
+    [
+      "cyan_neon"
+    ],
+    [
+      "violet_neon"
+    ]
+  ],
+  "rewards": {
+    "experience": 100
+  }
+}

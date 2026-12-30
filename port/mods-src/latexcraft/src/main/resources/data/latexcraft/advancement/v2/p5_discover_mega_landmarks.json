@@ -1,0 +1,158 @@
+{
+  "parent": "latexcraft:v2/discover_all_latex_structures",
+  "display": {
+    "icon": {
+      "id": "latexcraft:containment_monitor_terminal"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_discover_mega_landmarks.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_discover_mega_landmarks.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "chrome_botanical_atrium": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:chrome_botanical_atrium"
+            }
+          }
+        }
+      }
+    },
+    "vulcanized_watchtower": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:vulcanized_watchtower"
+            }
+          }
+        }
+      }
+    },
+    "subterranean_vulcanizer_bunker": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:subterranean_vulcanizer_bunker"
+            }
+          }
+        }
+      }
+    },
+    "sunken_resin_temple": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:sunken_resin_temple"
+            }
+          }
+        }
+      }
+    },
+    "crimson_grotto_cathedral": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:crimson_grotto_cathedral"
+            }
+          }
+        }
+      }
+    },
+    "abandoned_pipeline_pumpstation": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:abandoned_pipeline_pumpstation"
+            }
+          }
+        }
+      }
+    },
+    "skybridge_monorail_ruin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:skybridge_monorail_ruin"
+            }
+          }
+        }
+      }
+    },
+    "obsidian_obelisk_monolith": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:obsidian_obelisk_monolith"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "chrome_botanical_atrium"
+    ],
+    [
+      "vulcanized_watchtower"
+    ],
+    [
+      "subterranean_vulcanizer_bunker"
+    ],
+    [
+      "sunken_resin_temple"
+    ],
+    [
+      "crimson_grotto_cathedral"
+    ],
+    [
+      "abandoned_pipeline_pumpstation"
+    ],
+    [
+      "skybridge_monorail_ruin"
+    ],
+    [
+      "obsidian_obelisk_monolith"
+    ]
+  ],
+  "rewards": {
+    "experience": 500
+  }
+}

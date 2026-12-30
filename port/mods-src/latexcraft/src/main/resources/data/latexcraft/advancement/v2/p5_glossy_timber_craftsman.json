@@ -1,0 +1,67 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:chrome_latex_planks"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.p5_glossy_timber_craftsman.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.p5_glossy_timber_craftsman.description"
+    },
+    "frame": "task"
+  },
+  "criteria": {
+    "chrome_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:chrome_latex_planks"
+          }
+        ]
+      }
+    },
+    "crimson_planks": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "latexcraft:crimson_resin_planks"
+          }
+        ]
+      }
+    },
+    "glossy_panel": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": [
+              "latexcraft:quilted_obsidian_latex",
+              "latexcraft:ribbed_black_latex_panel",
+              "latexcraft:ribbed_white_latex_panel",
+              "latexcraft:crimson_latex_panel",
+              "latexcraft:amethyst_latex_panel"
+            ]
+          }
+        ]
+      }
+    }
+  },
+  "requirements": [
+    [
+      "chrome_planks"
+    ],
+    [
+      "crimson_planks"
+    ],
+    [
+      "glossy_panel"
+    ]
+  ],
+  "rewards": {
+    "experience": 75
+  }
+}
