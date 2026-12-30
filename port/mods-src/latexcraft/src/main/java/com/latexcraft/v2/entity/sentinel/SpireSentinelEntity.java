@@ -66,11 +66,6 @@ public class SpireSentinelEntity extends Monster {
     public static final int LOS_BREAK_CANCEL_TICKS = 6;
     public static final int ROSE_BEAM_GOO_ARGB = 0xFFE838A8;
 
-    public static final String SOUND_IDLE_ID = "sentinel_idle";
-    public static final String SOUND_BEAM_ID = "sentinel_beam";
-    public static final String SOUND_HURT_ID = "sentinel_hurt";
-    public static final String SOUND_DEATH_ID = "sentinel_death";
-
     private static final EntityDataAccessor<Integer> DATA_CHARGE_TICKS =
             SynchedEntityData.defineId(SpireSentinelEntity.class, EntityDataSerializers.INT);
     private static final EntityDataAccessor<Boolean> DATA_FIRING =

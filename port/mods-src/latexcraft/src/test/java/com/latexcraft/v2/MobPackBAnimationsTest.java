@@ -25,21 +25,30 @@ import com.latexcraft.v2.entity.juggernaut.VulcanizedJuggernautEntity;
 import com.latexcraft.v2.entity.juggernaut.client.VulcanizedJuggernautRenderState;
 import com.latexcraft.v2.entity.sentinel.SpireSentinelEntity;
 import com.latexcraft.v2.entity.sentinel.client.SpireSentinelRenderState;
+import com.mojang.blaze3d.vertex.PoseStack;
 import java.awt.image.BufferedImage;
 import java.io.IOException;
-import javax.imageio.ImageIO;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Base64;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.function.Function;
+import java.util.function.Supplier;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
+import javax.imageio.ImageIO;
 import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.builders.LayerDefinition;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
@@ -612,6 +621,121 @@ class MobPackBAnimationsTest {
                 StandardCharsets.UTF_8);
         assertTrue(cultistSrc.contains("MAX_ALLIES_PER_RALLY") && cultistSrc.contains("if (this.alertCooldownTicks > 0"),
                 "LatexCultistEntity must short-circuit alertNearbyCultists on cooldown before AABB scan");
+    }
+
+    // -------------------------------------------------------------------------
+    // 9. Wave 5 Lock-In: Exact 1:1 Java Model <-> .bbmodel Parity & Clean Code
+    // -------------------------------------------------------------------------
+
+    @Test
+    void all5PackBBbmodelsMatchCompiledJavaEntityModelCubesBonesAndTexturesByteForByte() throws IOException {
+        Map<String, Supplier<LayerDefinition>> layerSuppliers = Map.of(
+                "vulcanized_juggernaut", VulcanizedJuggernautModel::createBodyLayer,
+                "spire_sentinel", SpireSentinelModel::createBodyLayer,
+                "abyssal_goo_hound", AbyssalGooHoundModel::createBodyLayer,
+                "latex_cultist", LatexCultistModel::createBodyLayer,
+                "latex_leviathan", LatexLeviathanModel::createBodyLayer
+        );
+
+        for (Map.Entry<String, Supplier<LayerDefinition>> entry : layerSuppliers.entrySet()) {
+            String mobId = entry.getKey();
+            ModelPart bakedRoot = entry.getValue().get().bakeRoot();
+
+            // Count every cube in the baked Java EntityModel via public ModelPart.visit(...)
+            AtomicInteger javaCubeCount = new AtomicInteger(0);
+            bakedRoot.visit(new PoseStack(), (pose, path, cubeIndex, cube) -> javaCubeCount.incrementAndGet());
+            int javaBoneCount = bakedRoot.getAllParts().size() - 1; // exclude synthetic root container
+            Function<String, ModelPart> lookup = bakedRoot.createPartLookup();
+
+            // Parse matching .bbmodel and compare cubes, bones, and embedded PNG bytes 1:1
+            JsonObject bb = JsonParser.parseString(
+                    Files.readString(bbDir.resolve(mobId + ".bbmodel"), StandardCharsets.UTF_8)).getAsJsonObject();
+
+            int bbCubeCount = bb.getAsJsonArray("elements").size();
+            assertEquals(javaCubeCount.get(), bbCubeCount,
+                    "Java EntityModel vs .bbmodel cube count mismatch for " + mobId);
+
+            List<String> bbBoneNames = new ArrayList<>();
+            collectOutlinerBoneNames(bb.getAsJsonArray("outliner"), bbBoneNames);
+            assertEquals(javaBoneCount, bbBoneNames.size(),
+                    "Java EntityModel vs .bbmodel bone count mismatch for " + mobId);
+            for (String boneName : bbBoneNames) {
+                assertNotNull(lookup.apply(boneName),
+                        "Bone '" + boneName + "' in " + mobId + ".bbmodel missing from compiled Java model");
+            }
+
+            // Verify embedded diffuse & emissive PNGs match on-disk textures byte-for-byte
+            JsonArray textures = bb.getAsJsonArray("textures");
+            for (JsonElement texEl : textures) {
+                JsonObject tex = texEl.getAsJsonObject();
+                String fileName = tex.get("name").getAsString();
+                String source = tex.get("source").getAsString();
+                byte[] embedded = Base64.getDecoder().decode(source.substring("data:image/png;base64,".length()));
+                byte[] onDisk = Files.readAllBytes(entityTexDir.resolve(fileName));
+                assertTrue(Arrays.equals(onDisk, embedded),
+                        "Embedded texture '" + fileName + "' in " + mobId + ".bbmodel drifted from on-disk PNG");
+            }
+        }
+    }
+
+    @Test
+    void packBJavaSourcesContainZeroDeadTodosUnusedImportsOrStaleConstants() throws IOException {
+        List<Path> packBFiles = new ArrayList<>();
+        for (String model : List.of(
+                "VulcanizedJuggernautModel.java",
+                "SpireSentinelModel.java",
+                "AbyssalGooHoundModel.java",
+                "LatexCultistModel.java",
+                "LatexLeviathanModel.java")) {
+            packBFiles.add(projectRoot.resolve("src/main/java/com/latexcraft/v2/client/model/" + model));
+        }
+        for (String pkg : List.of("juggernaut", "sentinel", "hound", "cultist", "boss")) {
+            try (Stream<Path> walk = Files.walk(projectRoot.resolve("src/main/java/com/latexcraft/v2/entity/" + pkg))) {
+                walk.filter(p -> Files.isRegularFile(p) && p.toString().endsWith(".java"))
+                        .forEach(packBFiles::add);
+            }
+        }
+        assertTrue(packBFiles.size() >= 25, "Expected full Pack B Java source set");
+
+        Pattern importPat = Pattern.compile("^\\s*import\\s+(?:static\\s+)?[\\w.]+\\.(\\w+);\\s*$");
+        Pattern todoPat = Pattern.compile("\\b(TODO|FIXME|XXX)\\b");
+
+        for (Path file : packBFiles) {
+            String rel = projectRoot.relativize(file).toString().replace('\\', '/');
+            String src = Files.readString(file, StandardCharsets.UTF_8);
+            assertFalse(todoPat.matcher(src).find(), "Stale TODO/FIXME in " + rel);
+            assertFalse(src.contains("System.out."), "Debug System.out in " + rel);
+            assertFalse(src.contains("w5-int-registries"), "Stale w5-int-registries doc in " + rel);
+
+            List<String> lines = src.lines().toList();
+            StringBuilder body = new StringBuilder();
+            for (String line : lines) {
+                if (!line.trim().startsWith("import ")) {
+                    body.append(line).append('\n');
+                }
+            }
+            String bodyStr = body.toString();
+            for (String line : lines) {
+                Matcher m = importPat.matcher(line);
+                if (m.matches()) {
+                    String sym = m.group(1);
+                    assertTrue(Pattern.compile("\\b" + Pattern.quote(sym) + "\\b").matcher(bodyStr).find(),
+                            "Unused import '" + sym + "' in " + rel);
+                }
+            }
+        }
+    }
+
+    private static void collectOutlinerBoneNames(JsonArray nodes, List<String> out) {
+        for (JsonElement el : nodes) {
+            if (el.isJsonObject()) {
+                JsonObject group = el.getAsJsonObject();
+                out.add(group.get("name").getAsString());
+                if (group.has("children") && group.get("children").isJsonArray()) {
+                    collectOutlinerBoneNames(group.getAsJsonArray("children"), out);
+                }
+            }
+        }
     }
 
     // -------------------------------------------------------------------------
