@@ -1,0 +1,11 @@
+# NuclearCraft: Neohaul server/local radiation throttling (OalgoCraft TPS hardening).
+# Schema verified against com.nred.nuclearcraft.config.NCConfig (ModConfig.Type.LOCAL).
+[radiation]
+	# Chunks processed per tick per loaded dimension (Default: 5, Range: 1 ~ 400)
+	radiation_level_chunks_per_tick = 2
+	# Ticks between per-player radiation scans and client sync packets (Default: 5, Range: 1 ~ 400)
+	radiation_player_tick_rate = 20
+	# Disable scanning placed blocks for radiation sources every chunk update (Default: true)
+	radiation_check_blocks = false
+	# Disable scanning dropped item entities for radiation sources (Default: true)
+	radiation_dropped_items = false

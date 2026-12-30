@@ -102,12 +102,12 @@ useTickCounter = false
 	#Specific files that should be excluded from backups
 	#Format: Enter complete file paths relative to the world directory (e.g., 'level.dat_old', 'stats/player.json')
 	#Use this for individual files rather than entire directories
-	ignored_files = []
+	ignored_files = ["data/journeymap/player_waypoints.dat"]
 	#Regular expression pattern to exclude matching files from backups
 	#All files with paths matching this pattern will be skipped
 	#Example: '.*\.temp$' excludes all files ending with .temp
 	#Leave empty to disable regex-based file exclusion
-	ignored_files_regex = "(^|.*/)DistantHorizons\\.sqlite(-(wal|shm))?$"
+	ignored_files_regex = "(^|.*/)(DistantHorizons\\.sqlite(-(wal|shm))?|data/journeymap/player_waypoints\\.dat(_old|\\.[^/]+)?)$"
 
 [mod_compat]
 	#Should backup notifications be sent to Discord by using mc2discord? (needs to be installed)
