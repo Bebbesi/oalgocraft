@@ -209,7 +209,7 @@ vec4 bilateralUpsample(out float outerEdgeResults, float referenceDepth, sampler
 
 	outerEdgeResults = outerEdgeResults > 0.1 ? 1.0 : 0.0;
 
-	return colorSum / edgeSum;
+	return colorSum / max(edgeSum, 1e-6);
 }
 
 vec4 VLTemporalFiltering(vec3 viewPos, in float referenceDepth, sampler2D depth, bool isDH){
@@ -296,9 +296,12 @@ void main() {
 	float linearDistance = length(playerPos);
 	float linearDistance_cylinder = length(playerPos.xz);
 
-	float llf = eyeBrightnessSmooth.y/240.0;
-	float lightleakfix = clamp(llf * llf, 0.0, 1.0);
-	float lightleakfixfast = clamp(eyeBrightness.y/240.,0.0,1.0);
+	float llf = clamp(eyeBrightnessSmooth.y / 240.0, 0.0, 1.0);
+	float lightleakfix = llf * llf;
+	float lightleakfixfast = clamp(eyeBrightness.y / 240.0, 0.0, 1.0);
+	// Sky visibility & deep cavern factor (stays active in lit crystal/neon/goo caverns where caveDetection == 0)
+	float cavernSkyMask = smoothstep(0.04, 0.34, llf);
+	float cavernDepthFactor = clamp(max(caveDetection, 1.0 - cavernSkyMask), 0.0, 1.0);
 
 	////// --------------- UNPACK OPAQUE GBUFFERS --------------- //////
 	// float opaqueMasks = decodeVec2(texture2D(colortex1,texcoord).a).y;
@@ -373,15 +376,15 @@ void main() {
 		float fog = 0.0;
 		if(swappedDepth < 1.0 && isEyeInWater == 0){
 			#ifdef DISTANT_HORIZONS
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / dhRenderDistance,0.0)*6.0,1.0)   );
+				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / max(float(dhRenderDistance), 1.0),0.0)*6.0,1.0)   );
 			#else
-				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / far,0.0)*3.0,1.0)   );
+				fog = smoothstep(1.0, 0.0, min(max(1.0 - linearDistance_cylinder / max(far, 1.0),0.0)*3.0,1.0)   );
 			#endif
 
 			float fogY = clamp(playerPos_normalized.y,0.0,1.0)*4.0;
 			fog *= exp(-10.0 * (fogY * fogY));
 
-			fog *= (1.0-caveDetection);
+			fog *= (1.0 - cavernDepthFactor);
 
 			if(fog > 1e-5){
 				#ifdef SKY_GROUND
@@ -399,7 +402,7 @@ void main() {
 
 	if (TranslucentShader.a > 0.0){
 		#ifdef Glass_Tint
-			if(!isWater) color *= mix(normalize(albedo.rgb+1e-7), vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 10.0,1.0)));
+			if(!isWater) color *= mix(safeNormalize(albedo.rgb+1e-7), vec3(1.0), max(fog, min(max(0.1-albedo.a,0.0) * 10.0,1.0)));
 		#endif
 
 		#if defined(OVERWORLD_SHADER) && defined(BorderFog)
@@ -413,29 +416,6 @@ void main() {
 ////// --------------- VARIOUS FOG EFFECTS (behind volumetric fog)
 //////////// blindness, liquid fogs and misc fogs
 
-#if defined OVERWORLD_SHADER && defined CAVE_FOG
-	if (caveDetection > 1e-4 && isEyeInWater == 0 && eyeAltitude < 1500){
-
-		vec3 cavefogCol = vec3(CaveFogColor_R, CaveFogColor_G, CaveFogColor_B);
-
-		#ifdef PER_BIOME_ENVIRONMENT
-			BiomeFogColor(cavefogCol);
-		#endif
-
-		#ifdef DISTANT_HORIZONS
-			cavefogCol *= 1.0-pow(1.0-pow(1.0 - max(1.0 - linearDistance/max(float(dhRenderDistance), far),0.0),2.0),CaveFogFallOff);
-		#else
-			cavefogCol *= 1.0-pow(1.0-pow(1.0 - max(1.0 - linearDistance/far,0.0),2.0),CaveFogFallOff);
-		#endif
-		cavefogCol *= exp(-7.0*clamp(normalize(playerPos_normalized).y*0.5+0.5,0.0,1.0)) * 0.999 + 0.001;
-		cavefogCol *= 0.3;
-
-		if (swappedDepth < 1.0) {
-			color.rgb += cavefogCol * caveDetection;
-		}
-	}
-#endif
-
 ////// --------------- underwater fog
 	if (isEyeInWater == 1){
 		// float dirtAmount = Dirt_Amount;
@@ -444,14 +424,15 @@ void main() {
 		vec3 totEpsilon = vec3(Water_Absorb_R, Water_Absorb_G, Water_Absorb_B);// dirtEpsilon*dirtAmount + waterEpsilon;
 		vec3 scatterCoef = Dirt_Amount * vec3(Dirt_Scatter_R, Dirt_Scatter_G, Dirt_Scatter_B) / 3.14;
 
-		float distanceFromWaterSurface = normalize(playerPos).y + 1.0 + (cameraPosition.y - waterEnteredAltitude)/waterEnteredAltitude;
+		float safeWaterAlt = abs(waterEnteredAltitude) > 1e-4 ? waterEnteredAltitude : (waterEnteredAltitude < 0.0 ? -1e-4 : 1e-4);
+		float distanceFromWaterSurface = playerPos_normalized.y + 1.0 + (cameraPosition.y - waterEnteredAltitude) / safeWaterAlt;
 		distanceFromWaterSurface = clamp(distanceFromWaterSurface, 0.0,1.0);
 
 		vec3 transmittance = exp(-totEpsilon * linearDistance);
 		color.rgb *= transmittance;
 
 		vec3 transmittance2 = exp(-totEpsilon * 50.0);
-		float fogfade = 1.0 - max((1.0 - linearDistance / min(far, 16.0*7.0) ),0);
+		float fogfade = 1.0 - max((1.0 - linearDistance / max(min(far, 16.0*7.0), 1.0) ),0.0);
 		color.rgb += (transmittance2 * scatterCoef) * fogfade;
 
 		bloomyFogMult *= 0.5;
@@ -460,47 +441,73 @@ void main() {
 ////// --------------- BLEND FOG INTO SCENE
 //////////// apply VL fog over opaque and translucents
 
-	bloomyFogMult *= temporallyFilteredVL.a;
+	vec4 sceneVL = temporallyFilteredVL;
+	#ifdef OVERWORLD_SHADER
+		if (swappedDepth < 1.0 && isEyeInWater == 0 && cavernDepthFactor > 1e-4) {
+			// Suppress daytime pink surface volumetric sky-scatter bleed inside deep subterranean caverns
+			sceneVL.rgb *= mix(1.0, 0.08, cavernDepthFactor);
+			sceneVL.a = mix(sceneVL.a, 1.0, cavernDepthFactor);
+		}
+	#endif
+
+	bloomyFogMult *= sceneVL.a;
   
 	#ifdef IS_IRIS
 		// if(z >= 1.0) color = vec3(0,255,0);
 		// else color = vec3(0.01);
 
-		color *= min(temporallyFilteredVL.a + (1.0-nametagbackground),1.0);
-		color += temporallyFilteredVL.rgb * nametagbackground;
+		color *= min(sceneVL.a + (1.0-nametagbackground),1.0);
+		color += sceneVL.rgb * nametagbackground;
 	#else
-		color *= temporallyFilteredVL.a ;
-		color += temporallyFilteredVL.rgb ;
+		color *= sceneVL.a ;
+		color += sceneVL.rgb ;
+	#endif
+
+////// --------------- LATEX DIMENSION SUBTERRANEAN DARK-VIOLET CAVERN ATMOSPHERE
+	#if defined OVERWORLD_SHADER && defined CAVE_FOG
+		if (cavernDepthFactor > 1e-4 && swappedDepth < 1.0 && isEyeInWater == 0 && eyeAltitude < 1500.0 && linearDistance > 8.0) {
+			float cavernDist = (1.0 - exp(-max(linearDistance - 10.0, 0.0) * 0.017)) * smoothstep(8.0, 26.0, linearDistance);
+			float cavernFarBoost = smoothstep(28.0, clamp(far * 0.70, 72.0, 150.0), linearDistance) * 0.24;
+			float cavernFogAmount = clamp((cavernDist * 0.44 + cavernFarBoost) * cavernDepthFactor, 0.0, 0.50);
+
+			// Velvety obsidian-violet subterranean air; preserve bright emissives (crystals, tendrils, geodes, goo, neon)
+			float verticalShade = mix(1.18, 0.72, clamp(playerPos_normalized.y * 0.5 + 0.5, 0.0, 1.0));
+			vec3 cavernMistColor = vec3(0.026, 0.007, 0.048) * verticalShade;
+			float emissiveLuma = luma(max(color.rgb, vec3(0.0)));
+			float emissivePop = smoothstep(0.28, 1.35, emissiveLuma);
+			float effectiveCavernFog = cavernFogAmount * (1.0 - 0.72 * emissivePop);
+			color.rgb = mix(color.rgb, cavernMistColor, effectiveCavernFog);
+		}
 	#endif
   
 ////// --------------- LATEX DIMENSION VALLEY HEIGHT-FOG & DAWN/DUSK HORIZON MIST
 	#ifdef OVERWORLD_SHADER
-		if (swappedDepth < 1.0 && isEyeInWater == 0 && caveDetection < 0.99 && linearDistance > 8.0) {
+		float skyExposure = clamp((1.0 - caveDetection) * cavernSkyMask, 0.0, 1.0);
+		if (swappedDepth < 1.0 && isEyeInWater == 0 && skyExposure > 0.002 && linearDistance > 8.0) {
 			float worldY = playerPos.y + cameraPosition.y;
 			float latexDayMix = smoothstep(-0.08, 0.22, sunElevation);
 			float latexNightMix = 1.0 - latexDayMix;
 			float spDelta = (sunElevation - 0.06) * 7.2;
 			float latexSunsetPeak = exp(-(spDelta * spDelta));
-			float skyExposure = clamp((1.0 - caveDetection) * smoothstep(0.05, 0.55, lightleakfix + 0.25), 0.0, 1.0);
 
 			// Gentle valley height-fog hugging Latex Basin lakes/valleys (Y ~ 56..74) without washing out silhouettes
 			float basinBand = exp(-max(worldY - 62.0, 0.0) * 0.085) * smoothstep(44.0, 56.0, worldY);
 			float basinDist = (1.0 - exp(-max(linearDistance - 10.0, 0.0) * 0.011)) * smoothstep(8.0, 26.0, linearDistance);
-			float basinMist = clamp(basinBand * basinDist * skyExposure * (0.20 + 0.08 * latexSunsetPeak), 0.0, 0.24);
+			float basinMist = clamp(basinBand * basinDist * skyExposure * (0.18 + 0.08 * latexSunsetPeak), 0.0, 0.22);
 
-			// Warm rosy-peach dawn/dusk horizon aerial perspective along distant ridges
+			// Warm rose-gold sunset horizon aerial perspective along distant ridges while keeping silhouettes sharp
 			float horizonElev = exp(-12.0 * max(playerPos_normalized.y, 0.0)) * smoothstep(-0.18, 0.02, playerPos_normalized.y);
 			float horizonDist = smoothstep(34.0, clamp(far * 0.85, 96.0, 220.0), linearDistance);
-			float dawnDuskMist = clamp(horizonElev * horizonDist * skyExposure * (0.08 * latexDayMix + 0.15 * latexSunsetPeak + 0.06 * latexNightMix), 0.0, 0.22);
+			float dawnDuskMist = clamp(horizonElev * horizonDist * skyExposure * (0.08 * latexDayMix + 0.14 * latexSunsetPeak + 0.06 * latexNightMix), 0.0, 0.20);
 
-			float totalMist = clamp(max(basinMist, dawnDuskMist) + 0.20 * min(basinMist, dawnDuskMist), 0.0, 0.28);
+			float totalMist = clamp(max(basinMist, dawnDuskMist) + 0.20 * min(basinMist, dawnDuskMist), 0.0, 0.26);
 			if (totalMist > 0.002) {
 				vec3 ambLight = max(texelFetch(colortex4, ivec2(0, 37), 0).rgb, vec3(0.0)) / 1200.0;
 				vec3 sunLight = max(texelFetch(colortex4, ivec2(6, 37), 0).rgb, vec3(0.0)) / 2400.0;
 				float sunDot = max(dot(playerPos_normalized, WsunVec), 0.0);
 				float sunScatter = sunDot * sunDot * sunDot;
 
-				vec3 dayTint = mix(vec3(1.14, 0.66, 0.72), vec3(1.38, 0.78, 0.56), latexSunsetPeak * 0.65 + sunScatter * 0.35);
+				vec3 dayTint = mix(vec3(1.28, 0.76, 0.68), vec3(1.50, 0.88, 0.54), clamp(latexSunsetPeak * 0.65 + sunScatter * 0.45, 0.0, 1.0));
 				vec3 nightTint = vec3(0.60, 0.20, 0.52);
 				vec3 mistHue = mix(nightTint, dayTint, latexDayMix);
 
@@ -556,7 +563,8 @@ void main() {
 
 //////// --------------- darkness effect
 	if (darknessFactor > 1e-4) {
-		color.rgb *= mix(1.0, (1.0-darknessLightFactor*2.0) * clamp(1.0-pow(length(viewPos)*(darknessFactor*0.07),2.0),0.0,1.0), darknessFactor);
+		float darkDist = length(viewPos) * (darknessFactor * 0.07);
+		color.rgb *= mix(1.0, (1.0 - darknessLightFactor * 2.0) * clamp(1.0 - darkDist * darkDist, 0.0, 1.0), darknessFactor);
 	}
   
 ////// --------------- FINALIZE
