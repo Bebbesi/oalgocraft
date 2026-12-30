@@ -658,8 +658,12 @@ public final class ParallelSpawnCoordinator {
                         groupData);
                 totalSpawned++;
                 groupSpawned++;
-                level.addFreshEntityWithPassengers(mob);
-                SpawnStateBridge.afterSpawn(spawnState, mob, chunk);
+                // Modded mobs (e.g. Abnormals Thrasher/Pike/Flare/GrizzlyBear/Slabfish/Chimpanzee) may spawn a
+                // replacement inside finalizeSpawn() and call discard() on themselves; skip re-adding removed mobs.
+                if (!mob.isRemoved()) {
+                    level.addFreshEntityWithPassengers(mob);
+                    SpawnStateBridge.afterSpawn(spawnState, mob, chunk);
+                }
 
                 if (totalSpawned >= EventHooks.getMaxSpawnClusterSize(mob)) {
                     return totalSpawned;
