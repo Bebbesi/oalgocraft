@@ -11,4 +11,6 @@ public class GooSwooperRenderState extends LivingEntityRenderState {
     public float diveWindupProgress;
     public float strikeProgress;
     public float verticalPitch;
+    /** Dynamic banking roll angle (radians) driven by aerial turn inertia and lateral velocity. */
+    public float bankRoll;
 }

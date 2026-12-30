@@ -53,6 +53,8 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
     private final ModelPart rootPart;
     private final ModelPart lowerAbdomen;
     private final ModelPart torso;
+    private final ModelPart shoulderLeft;
+    private final ModelPart shoulderRight;
     private final ModelPart chestCore;
     private final ModelPart collarRing;
     private final ModelPart shackleLeft;
@@ -73,6 +75,8 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
         this.rootPart = root.getChild("root");
         this.lowerAbdomen = this.rootPart.getChild("lower_abdomen");
         this.torso = this.lowerAbdomen.getChild("torso");
+        this.shoulderLeft = this.torso.getChild("shoulder_left");
+        this.shoulderRight = this.torso.getChild("shoulder_right");
         this.chestCore = this.torso.getChild("chest_core");
         this.collarRing = this.torso.getChild("collar_ring");
         this.shackleLeft = this.collarRing.getChild("shackle_left");
@@ -367,63 +371,94 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
         float attackTimer = Math.max(0.0F, Float.isFinite(attackTimerRaw) ? attackTimerRaw : 0.0F);
         int phaseIndex = Math.clamp(phaseIndexRaw, 0, 2);
         float roarProgress = Math.clamp(Float.isFinite(roarProgressRaw) ? roarProgressRaw : 0.0F, 0.0F, 1.0F);
+        float deathFactor = deathTime > 0.0F ? Math.clamp(deathTime / 24.0F, 0.0F, 1.0F) : 0.0F;
+        float aliveScale = 1.0F - deathFactor;
 
         float phaseTempo = 1.0F + 0.35F * phaseIndex;
         float t = age * 0.12F * phaseTempo;
-        float coilAmp = 1.0F + 0.25F * phaseIndex + 0.35F * walkSpeed;
+        float coilAmp = (1.0F + 0.25F * phaseIndex + 0.35F * walkSpeed) * aliveScale;
 
-        // Traveling S-curve undulating serpent-boss spinal coil (lowerAbdomen -> torso -> collar -> head)
+        // 1. Traveling 4-node S-curve undulating serpent-boss coil (tail/abdomen -> torso -> collar/shoulders -> head)
         float coil0 = Mth.sin(t * 0.90F);
         float coil1 = Mth.sin(t * 0.90F - 0.75F);
         float coil2 = Mth.sin(t * 0.90F - 1.50F);
+        float coil3 = Mth.sin(t * 0.90F - 2.25F);
+        float breath = Mth.sin(t * 0.85F) * aliveScale;
 
-        this.lowerAbdomen.y += Mth.sin(t * 0.85F) * 1.55F;
-        this.lowerAbdomen.x += coil0 * 1.4F * coilAmp;
-        this.lowerAbdomen.zRot += coil0 * 0.065F * coilAmp;
-        this.lowerAbdomen.yRot += Mth.cos(t * 0.70F) * 0.08F * coilAmp;
+        this.lowerAbdomen.y += breath * 1.55F;
+        this.lowerAbdomen.x += coil0 * 1.55F * coilAmp;
+        this.lowerAbdomen.zRot += coil0 * 0.072F * coilAmp;
+        this.lowerAbdomen.yRot += Mth.cos(t * 0.70F) * 0.090F * coilAmp;
 
-        this.torso.xRot += Mth.sin(t * 0.75F) * 0.055F + Mth.cos(walkPos * 0.35F) * 0.05F * walkSpeed;
-        this.torso.zRot += coil1 * 0.075F * coilAmp;
-        this.torso.yRot += Mth.cos(t * 0.70F - 0.7F) * 0.095F * coilAmp;
-        this.collarRing.zRot += coil2 * 0.05F * coilAmp;
+        this.torso.xRot += (Mth.sin(t * 0.75F) * 0.055F + Mth.cos(walkPos * 0.35F) * 0.055F * walkSpeed) * aliveScale;
+        this.torso.zRot += coil1 * 0.082F * coilAmp;
+        this.torso.yRot += Mth.cos(t * 0.70F - 0.70F) * 0.105F * coilAmp;
+        this.collarRing.zRot += coil2 * 0.055F * coilAmp;
 
-        // Head tracking + crest flare sway
-        this.head.yRot += Math.clamp(yRotDeg, -45.0F, 45.0F) * Mth.DEG_TO_RAD * 0.75F + coil2 * 0.06F;
-        this.head.xRot += Math.clamp(xRotDeg, -25.0F, 25.0F) * Mth.DEG_TO_RAD * 0.65F;
-        this.crestCrown.xRot += Mth.sin(t * 1.3F) * 0.08F;
+        // 2. Horned riveted shoulders heave dynamically with coil breathing, roar flare & slam hunch
+        float shoulderBreath = breath * 0.065F;
+        this.shoulderLeft.zRot += -shoulderBreath + coil1 * 0.065F * coilAmp;
+        this.shoulderRight.zRot += shoulderBreath + coil1 * 0.065F * coilAmp;
+        this.shoulderLeft.yRot += coil2 * 0.055F * coilAmp;
+        this.shoulderRight.yRot -= coil2 * 0.055F * coilAmp;
 
-        // Pulsing exposed goo chest core (faster & more intense during roar/later phases)
-        float corePulse = 1.0F + (0.06F + 0.035F * phaseIndex + roarProgress * 0.09F) * Mth.sin(t * 2.6F);
+        // 3. Sinuous predatory head tracking, hypnotic serpentine weave & trailing halo crest
+        float headYaw = Float.isFinite(yRotDeg) ? Math.clamp(yRotDeg, -45.0F, 45.0F) * Mth.DEG_TO_RAD : 0.0F;
+        float headPitch = Float.isFinite(xRotDeg) ? Math.clamp(xRotDeg, -25.0F, 25.0F) * Mth.DEG_TO_RAD : 0.0F;
+        this.head.yRot += headYaw * 0.75F * aliveScale + coil3 * 0.095F * coilAmp;
+        this.head.xRot += headPitch * 0.65F * aliveScale + Mth.sin(t * 0.85F - 1.2F) * 0.045F * aliveScale;
+        this.head.zRot += (-coil2 * 0.075F + coil3 * 0.055F) * coilAmp;
+        this.crestCrown.xRot += Mth.sin(t * 1.3F) * 0.085F * aliveScale;
+        this.crestCrown.zRot += coil3 * 0.065F * coilAmp;
+
+        // 4. Pulsing exposed goo chest core (damps cleanly on death)
+        float corePulse = 1.0F + (0.06F + 0.035F * phaseIndex + roarProgress * 0.09F) * Mth.sin(t * 2.6F) * aliveScale;
         this.chestCore.xScale = corePulse;
         this.chestCore.yScale = corePulse;
-        this.chestCore.zScale = 1.0F + (0.12F + roarProgress * 0.14F) * Mth.sin(t * 2.6F);
+        this.chestCore.zScale = 1.0F + (0.12F + roarProgress * 0.14F) * Mth.sin(t * 2.6F) * aliveScale;
 
-        // Dangling broken shackles swing with torso inertia
-        this.shackleLeft.zRot += Mth.sin(t * 1.4F + 0.4F) * 0.18F + coil1 * 0.08F;
-        this.shackleRight.zRot -= Mth.sin(t * 1.4F + 1.2F) * 0.18F - coil1 * 0.08F;
+        // 5. Dangling broken shackles swing in 2 axes with torso coil & lunge inertia
+        this.shackleLeft.zRot += Mth.sin(t * 1.4F + 0.4F) * 0.18F * aliveScale + coil1 * 0.09F * coilAmp;
+        this.shackleRight.zRot -= Mth.sin(t * 1.4F + 1.2F) * 0.18F * aliveScale - coil1 * 0.09F * coilAmp;
+        this.shackleLeft.xRot += Mth.cos(t * 1.15F) * 0.12F * aliveScale;
+        this.shackleRight.xRot += Mth.cos(t * 1.15F + 0.8F) * 0.12F * aliveScale;
 
-        // Attack slam kinematics
+        // 6. Attack slam kinematics (shoulders hunch forward, shackles whip back)
         float slamWave = 0.0F;
-        if (attackTimer > 0.0F) {
+        if (attackTimer > 0.0F && aliveScale > 0.05F) {
             float norm = Math.clamp(attackTimer / 20.0F, 0.0F, 1.0F);
-            slamWave = Mth.sin(norm * Mth.PI);
+            slamWave = Mth.sin(norm * Mth.PI) * aliveScale;
             this.torso.xRot += slamWave * 0.30F;
             this.lowerAbdomen.y += slamWave * 2.4F;
+            this.shoulderLeft.xRot += slamWave * 0.24F;
+            this.shoulderRight.xRot += slamWave * 0.24F;
+            this.shoulderLeft.zRot -= slamWave * 0.14F;
+            this.shoulderRight.zRot += slamWave * 0.14F;
+            this.shackleLeft.xRot -= slamWave * 0.34F;
+            this.shackleRight.xRot -= slamWave * 0.34F;
         }
 
-        // Cobra roar telegraph: spine rears high, jaw unhinges wide, crown & tentacles flare
-        float jawOpen = Math.max(roarProgress, slamWave * 0.75F);
-        this.jaw.xRot += 0.12F + 0.08F * Mth.sin(t * 1.8F) + jawOpen * 0.78F;
-        if (roarProgress > 0.01F) {
-            float roarTremor = Mth.sin(age * 1.6F) * 0.045F * roarProgress;
-            this.lowerAbdomen.y -= roarProgress * 2.6F;
-            this.torso.xRot -= roarProgress * 0.22F;
-            this.head.xRot -= roarProgress * 0.34F + roarTremor;
+        // 7. Cobra roar telegraph: spine rears high, jaw unhinges wide, shoulders, crown & tentacles flare
+        float activeRoar = roarProgress * aliveScale;
+        float jawOpen = Math.max(activeRoar, slamWave * 0.75F);
+        this.jaw.xRot += (0.12F + 0.08F * Mth.sin(t * 1.8F)) * aliveScale + jawOpen * 0.78F;
+        if (activeRoar > 0.01F) {
+            float roarTremor = Mth.sin(age * 1.6F) * 0.045F * activeRoar;
+            this.lowerAbdomen.y -= activeRoar * 2.6F;
+            this.torso.xRot -= activeRoar * 0.22F;
+            this.head.xRot -= activeRoar * 0.34F + roarTremor;
             this.head.zRot += roarTremor;
-            this.crestCrown.xRot -= roarProgress * 0.24F;
+            this.crestCrown.xRot -= activeRoar * 0.24F;
+            this.shoulderLeft.zRot += activeRoar * 0.22F;
+            this.shoulderRight.zRot -= activeRoar * 0.22F;
+            this.shoulderLeft.xRot -= activeRoar * 0.16F;
+            this.shoulderRight.xRot -= activeRoar * 0.16F;
+            this.shackleLeft.xRot += activeRoar * 0.28F;
+            this.shackleRight.xRot += activeRoar * 0.28F;
         }
 
-        float amp = 0.18F + 0.06F * phaseIndex + 0.12F * walkSpeed;
+        // 8. Writhing 3D helical 3-segment tentacle waves (all 8 tentacles)
+        float amp = (0.18F + 0.06F * phaseIndex + 0.12F * walkSpeed) * aliveScale;
         for (int i = 0; i < 8; i++) {
             float ph = i * 0.85F;
             float s = this.tentSign[i];
@@ -432,11 +467,13 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
                 float w1 = Mth.sin(t * 1.35F + ph - 0.9F);
                 float w2 = Mth.sin(t * 1.35F + ph - 1.8F);
 
-                this.tentBase[i].yRot += s * w0 * amp * 0.85F - s * roarProgress * 0.28F;
-                this.tentBase[i].zRot += s * Mth.cos(t * 1.1F + ph) * amp * 0.7F - s * roarProgress * 0.26F;
+                this.tentBase[i].yRot += s * w0 * amp * 0.85F - s * activeRoar * 0.28F;
+                this.tentBase[i].zRot += s * Mth.cos(t * 1.1F + ph) * amp * 0.72F - s * activeRoar * 0.26F;
+                this.tentBase[i].xRot += Mth.sin(t * 0.95F + ph) * amp * 0.34F;
 
                 this.tentMid[i].yRot += s * w1 * amp * 1.15F;
-                this.tentMid[i].zRot += s * Mth.cos(t * 1.1F + ph - 0.9F) * amp * 0.95F - s * roarProgress * 0.18F;
+                this.tentMid[i].zRot += s * Mth.cos(t * 1.1F + ph - 0.9F) * amp * 0.95F - s * activeRoar * 0.18F;
+                this.tentMid[i].xRot += Mth.sin(t * 0.95F + ph - 0.9F) * amp * 0.42F;
 
                 this.tentTip[i].yRot += s * w2 * amp * 1.45F;
                 this.tentTip[i].zRot += s * Mth.cos(t * 1.1F + ph - 1.8F) * amp * 1.25F;
@@ -444,6 +481,7 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
                 if (slamWave > 0.001F && i < 4) {
                     this.tentBase[i].yRot += s * slamWave * 0.38F;
                     this.tentBase[i].zRot += s * slamWave * 0.46F;
+                    this.tentBase[i].xRot += slamWave * 0.24F;
                     this.tentMid[i].zRot += s * slamWave * 0.40F;
                     this.tentTip[i].zRot += s * slamWave * 0.30F;
                 }
@@ -452,21 +490,29 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
                 float w1 = Mth.sin(t * 1.45F + ph - 1.0F);
                 float w2 = Mth.sin(t * 1.45F + ph - 2.0F);
 
-                this.tentBase[i].zRot += s * (w0 * amp * 0.9F + slamWave * 0.44F - roarProgress * 0.32F);
+                this.tentBase[i].zRot += s * (w0 * amp * 0.90F + slamWave * 0.44F - activeRoar * 0.32F);
                 this.tentBase[i].yRot += s * Mth.cos(t * 1.0F + ph) * amp * 0.55F;
+                this.tentBase[i].xRot += Mth.cos(t * 0.9F + ph) * amp * 0.32F;
 
-                this.tentMid[i].zRot += s * (w1 * amp * 1.2F + slamWave * 0.36F);
-                this.tentTip[i].zRot += s * (w2 * amp * 1.5F + slamWave * 0.26F);
+                this.tentMid[i].zRot += s * (w1 * amp * 1.20F + slamWave * 0.36F);
+                this.tentTip[i].zRot += s * (w2 * amp * 1.50F + slamWave * 0.26F);
             }
         }
 
-        // Boss death collapse: downward serpentine slump & limp tentacles
-        if (deathTime > 0.0F) {
-            float d = Math.clamp(deathTime / 24.0F, 0.0F, 1.0F);
-            this.lowerAbdomen.y += d * 12.0F;
-            this.torso.xRot += d * 0.65F;
-            this.head.xRot += d * 0.45F;
-            this.jaw.xRot += d * 0.40F;
+        // 9. Boss death collapse: downward serpentine slump, drooping shoulders & limp tentacles
+        if (deathFactor > 0.001F) {
+            float ease = deathFactor * deathFactor * (3.0F - 2.0F * deathFactor);
+            this.lowerAbdomen.y += ease * 12.0F;
+            this.torso.xRot += ease * 0.65F;
+            this.head.xRot += ease * 0.45F;
+            this.jaw.xRot += ease * 0.40F;
+            this.shoulderLeft.zRot -= ease * 0.32F;
+            this.shoulderRight.zRot += ease * 0.32F;
+            for (int i = 0; i < 8; i++) {
+                float s = this.tentSign[i];
+                this.tentBase[i].zRot += s * ease * 0.34F;
+                this.tentMid[i].zRot += s * ease * 0.26F;
+            }
         }
     }
 
@@ -478,8 +524,20 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
         return this.torso;
     }
 
+    public ModelPart getShoulderLeft() {
+        return this.shoulderLeft;
+    }
+
+    public ModelPart getShoulderRight() {
+        return this.shoulderRight;
+    }
+
     public ModelPart getChestCore() {
         return this.chestCore;
+    }
+
+    public ModelPart getHead() {
+        return this.head;
     }
 
     public ModelPart getJaw() {

@@ -239,49 +239,78 @@ public class AbyssalGooHoundModel<S extends LivingEntityRenderState> extends Ent
         float walkSpeed = Math.clamp(Float.isFinite(walkSpeedRaw) ? walkSpeedRaw : 0.0F, 0.0F, 1.0F);
         float bite = Math.clamp(Float.isFinite(biteProgress) ? biteProgress : 0.0F, 0.0F, 1.0F);
         float howl = Math.clamp(Float.isFinite(howlProgress) ? howlProgress : 0.0F, 0.0F, 1.0F);
+        float deathFactor = deathTime > 0.0F ? Math.clamp(deathTime / 16.0F, 0.0F, 1.0F) : 0.0F;
+        float aliveScale = 1.0F - deathFactor;
 
-        // Head look & idle predatory pant
-        this.head.yRot = Math.clamp(yRotDeg, -60.0F, 60.0F) * Mth.DEG_TO_RAD;
-        this.head.xRot = Math.clamp(xRotDeg, -35.0F, 35.0F) * Mth.DEG_TO_RAD;
-        float idleBreath = Mth.sin(age * 0.16F);
-        this.jaw.xRot += 0.05F + idleBreath * 0.05F;
+        // Smooth pack-hunt crouch factor (hunting locks full stalk crouch; sprinting blends smoothly)
+        float stalkBlend = hunting ? 1.0F : Math.clamp((walkSpeed - 0.46F) / 0.28F, 0.0F, 1.0F);
+        float activeStalk = stalkBlend * aliveScale;
 
-        // Low pack-hunt crouch posture while actively pursuing prey
-        boolean lowStalk = hunting || walkSpeed > 0.58F;
-        if (lowStalk && !leaping) {
-            this.body.y += 1.65F;
-            this.body.xRot += 0.08F;
-            this.head.y -= 0.45F;
-            this.head.xRot -= 0.12F;
-            this.rightEar.xRot -= 0.32F;
-            this.leftEar.xRot -= 0.32F;
-            this.tailBase.xRot -= 0.18F;
+        // 1. Sinuous predator head, torso & tail S-curve weave + idle pant breathing
+        float idleBreath = Mth.sin(age * 0.16F) * aliveScale;
+        float weavePhase = age * (0.16F + stalkBlend * 0.10F) + walkPos * 0.38F;
+        float bodyYawWave = Mth.sin(weavePhase) * (0.045F + walkSpeed * 0.085F + stalkBlend * 0.045F) * aliveScale;
+        float bodyRollWave = Mth.cos(weavePhase) * (0.032F + walkSpeed * 0.072F) * aliveScale;
+        float headWeave = Mth.sin(weavePhase + 0.85F) * (0.075F + stalkBlend * 0.060F + walkSpeed * 0.060F) * aliveScale;
+
+        this.body.y += idleBreath * 0.22F;
+        this.body.yRot += bodyYawWave;
+        this.body.zRot += bodyRollWave;
+
+        float headYaw = Float.isFinite(yRotDeg) ? Math.clamp(yRotDeg, -60.0F, 60.0F) * Mth.DEG_TO_RAD : 0.0F;
+        float headPitch = Float.isFinite(xRotDeg) ? Math.clamp(xRotDeg, -35.0F, 35.0F) * Mth.DEG_TO_RAD : 0.0F;
+        this.head.yRot = headYaw * aliveScale - bodyYawWave * 0.55F + headWeave;
+        this.head.xRot = headPitch * aliveScale + idleBreath * 0.035F;
+        this.head.zRot = -bodyRollWave * 0.55F + Mth.cos(age * 0.11F) * 0.055F * aliveScale;
+        this.jaw.xRot += (0.05F + idleBreath * 0.05F) * aliveScale;
+
+        float earTwitch = Math.max(0.0F, Mth.sin(age * 0.095F) - 0.84F) * 1.9F * aliveScale;
+        this.rightEar.zRot -= earTwitch;
+        this.leftEar.zRot += earTwitch * 0.72F;
+
+        // 2. Grounded low pack-hunt crouch posture (knee/hock flexion prevents paw floor-clip)
+        if (activeStalk > 0.01F && !leaping) {
+            this.body.y += 1.55F * activeStalk;
+            this.body.xRot += 0.08F * activeStalk;
+            this.head.y -= 0.45F * activeStalk;
+            this.head.xRot -= 0.12F * activeStalk;
+            this.rightEar.xRot -= 0.34F * activeStalk;
+            this.leftEar.xRot -= 0.34F * activeStalk;
+            this.tailBase.xRot -= 0.18F * activeStalk;
+            this.frontRightLeg.xRot -= 0.28F * activeStalk;
+            this.frontLeftLeg.xRot -= 0.28F * activeStalk;
+            this.frontRightLower.xRot += 0.34F * activeStalk;
+            this.frontLeftLower.xRot += 0.34F * activeStalk;
+            this.backRightLeg.xRot += 0.26F * activeStalk;
+            this.backLeftLeg.xRot += 0.26F * activeStalk;
+            this.backRightLower.xRot -= 0.26F * activeStalk;
+            this.backLeftLower.xRot -= 0.26F * activeStalk;
         }
 
-        // Bounding predator gallop vs mid-air pounce lunge stretch
-        if (leaping) {
-            this.body.xRot = -0.26F;
-            this.body.y -= 1.6F;
-            this.frontRightLeg.xRot = -1.12F;
-            this.frontLeftLeg.xRot = -1.02F;
-            this.frontRightLower.xRot = 0.38F;
-            this.frontLeftLower.xRot = 0.38F;
-            this.backRightLeg.xRot = 1.02F;
-            this.backLeftLeg.xRot = 1.12F;
-            this.backRightLower.xRot = -0.38F;
-            this.backLeftLower.xRot = -0.38F;
-            this.tailBase.xRot = -0.18F;
-            this.tailTip.xRot = -0.12F;
-            this.jaw.xRot += 0.58F;
-            this.rightEar.xRot -= 0.42F;
-            this.leftEar.xRot -= 0.42F;
+        // 3. Bounding predator gallop vs mid-air pounce lunge stretch
+        if (leaping && aliveScale > 0.05F) {
+            this.body.xRot = -0.26F * aliveScale;
+            this.body.y -= 1.6F * aliveScale;
+            this.frontRightLeg.xRot = -1.12F * aliveScale;
+            this.frontLeftLeg.xRot = -1.02F * aliveScale;
+            this.frontRightLower.xRot = 0.38F * aliveScale;
+            this.frontLeftLower.xRot = 0.38F * aliveScale;
+            this.backRightLeg.xRot = 1.02F * aliveScale;
+            this.backLeftLeg.xRot = 1.12F * aliveScale;
+            this.backRightLower.xRot = -0.38F * aliveScale;
+            this.backLeftLower.xRot = -0.38F * aliveScale;
+            this.tailBase.xRot = -0.18F * aliveScale;
+            this.tailTip.xRot = -0.12F * aliveScale;
+            this.jaw.xRot += 0.58F * aliveScale;
+            this.rightEar.xRot -= 0.42F * aliveScale;
+            this.leftEar.xRot -= 0.42F * aliveScale;
         } else {
-            float gallop = walkPos * (lowStalk ? 0.80F : 0.72F);
-            float strideAmp = lowStalk ? 1.28F : 1.15F;
-            float fRight = Mth.cos(gallop) * strideAmp * walkSpeed;
-            float fLeft = Mth.cos(gallop + 0.55F) * strideAmp * walkSpeed;
-            float bRight = Mth.cos(gallop + Mth.PI) * strideAmp * walkSpeed;
-            float bLeft = Mth.cos(gallop + Mth.PI + 0.55F) * strideAmp * walkSpeed;
+            float gallop = walkPos * (0.72F + stalkBlend * 0.08F);
+            float strideAmp = (1.15F + stalkBlend * 0.13F) * walkSpeed * aliveScale;
+            float fRight = Mth.cos(gallop) * strideAmp;
+            float fLeft = Mth.cos(gallop + 0.55F) * strideAmp;
+            float bRight = Mth.cos(gallop + Mth.PI) * strideAmp;
+            float bLeft = Mth.cos(gallop + Mth.PI + 0.55F) * strideAmp;
 
             this.frontRightLeg.xRot += fRight;
             this.frontLeftLeg.xRot += fLeft;
@@ -293,43 +322,47 @@ public class AbyssalGooHoundModel<S extends LivingEntityRenderState> extends Ent
             this.backRightLower.xRot -= Math.max(0.0F, bRight) * 0.48F;
             this.backLeftLower.xRot -= Math.max(0.0F, bLeft) * 0.48F;
 
-            this.body.xRot += Mth.sin(gallop) * 0.15F * walkSpeed;
-            this.body.y += Mth.cos(gallop) * 1.25F * walkSpeed;
+            this.body.xRot += Mth.sin(gallop) * 0.14F * walkSpeed * aliveScale;
+            this.body.y += Mth.cos(gallop) * 0.95F * walkSpeed * aliveScale;
         }
 
-        // Articulated whip-tail counterbalance sway
-        float tailSpeed = lowStalk ? 0.30F : 0.22F;
-        float tailWave = Mth.sin(age * tailSpeed + walkPos * 0.4F);
-        this.tailBase.yRot = tailWave * (0.28F + walkSpeed * 0.25F);
-        this.tailTip.yRot = Mth.sin(age * tailSpeed + walkPos * 0.4F - 0.9F) * (0.40F + walkSpeed * 0.28F);
+        // 4. Sinuous 2-segment whip-tail S-curve counterbalance (yaw + delayed pitch undulation)
+        float tailAmp = (0.30F + walkSpeed * 0.26F + stalkBlend * 0.08F) * aliveScale;
+        this.tailBase.yRot = Mth.sin(weavePhase - 0.85F) * tailAmp;
+        this.tailTip.yRot = Mth.sin(weavePhase - 1.75F) * (tailAmp * 1.42F);
+        this.tailBase.xRot += Mth.cos(weavePhase * 0.75F) * 0.11F * aliveScale;
+        this.tailTip.xRot += Mth.cos(weavePhase * 0.75F - 0.95F) * 0.16F * aliveScale;
 
-        // Rapid bite snap
-        if (bite > 0.001F) {
-            float snap = Mth.sin(bite * Mth.PI);
-            this.head.z -= snap * 2.4F;
-            this.head.xRot += snap * 0.20F;
-            this.jaw.xRot += snap * 0.82F;
-            this.rightEar.xRot -= snap * 0.35F;
-            this.leftEar.xRot -= snap * 0.35F;
+        // 5. Crisp predatory bite lunge & snap
+        if (bite > 0.001F && aliveScale > 0.05F) {
+            float snap = Mth.sin(bite * Mth.PI) * aliveScale;
+            float thrust = Mth.sin(Math.clamp(bite * 1.15F, 0.0F, 1.0F) * Mth.PI) * aliveScale;
+            this.head.z -= thrust * 2.6F;
+            this.head.xRot += snap * 0.22F;
+            this.jaw.xRot += snap * 0.84F;
+            this.rightEar.xRot -= snap * 0.38F;
+            this.leftEar.xRot -= snap * 0.38F;
+            this.body.xRot += thrust * 0.08F;
         }
 
-        // Pack-rally bark / howl pose
-        if (howl > 0.001F) {
-            float h = Mth.sin(howl * Mth.PI);
-            this.head.xRot = Mth.lerp(h, this.head.xRot, -0.72F);
+        // 6. Pack-rally bark / howl arc
+        if (howl > 0.001F && aliveScale > 0.05F) {
+            float h = Mth.sin(howl * Mth.PI) * aliveScale;
+            this.head.xRot = Mth.lerp(h, this.head.xRot, -0.74F);
             this.jaw.xRot += h * 0.68F;
             this.rightEar.xRot -= h * 0.48F;
             this.leftEar.xRot -= h * 0.48F;
             this.tailBase.xRot += h * 0.38F;
+            this.tailTip.xRot += h * 0.22F;
         }
 
-        // Death collapse onto flank
-        if (deathTime > 0.0F) {
-            float d = Math.clamp(deathTime / 16.0F, 0.0F, 1.0F);
-            this.body.y += d * 6.5F;
-            this.body.zRot += d * 1.15F;
-            this.jaw.xRot += d * 0.32F;
-            this.tailBase.xRot -= d * 0.45F;
+        // 7. Smooth death collapse onto flank
+        if (deathFactor > 0.001F) {
+            float ease = deathFactor * deathFactor * (3.0F - 2.0F * deathFactor);
+            this.body.y += ease * 6.5F;
+            this.body.zRot += ease * 1.15F;
+            this.jaw.xRot += ease * 0.32F;
+            this.tailBase.xRot -= ease * 0.45F;
         }
     }
 
@@ -343,5 +376,13 @@ public class AbyssalGooHoundModel<S extends LivingEntityRenderState> extends Ent
 
     public ModelPart getJaw() {
         return this.jaw;
+    }
+
+    public ModelPart getTailBase() {
+        return this.tailBase;
+    }
+
+    public ModelPart getTailTip() {
+        return this.tailTip;
     }
 }
