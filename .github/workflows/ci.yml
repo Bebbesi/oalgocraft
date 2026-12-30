@@ -4,6 +4,12 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
+    inputs:
+      refresh_gradle_cache:
+        description: Force writing Gradle caches on this run
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -13,16 +19,85 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  changes:
+    name: Detect changed paths
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      mods: ${{ steps.filter.outputs.mods }}
+      mods_26_4: ${{ steps.filter.outputs.mods_26_4 }}
+      launchers: ${{ steps.filter.outputs.launchers }}
+      gradle_deps_26_4: ${{ steps.filter.outputs.gradle_deps_26_4 }}
+      gradle_deps_1_21: ${{ steps.filter.outputs.gradle_deps_1_21 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - id: filter
+        # Event/ref values go through env, never interpolated into shell text. Any diff failure fails open (true).
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE: ${{ github.event.before }}
+          SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          emit_all() {
+            local val="$1"
+            {
+              echo "mods=$val"
+              echo "mods_26_4=$val"
+              echo "launchers=$val"
+              echo "gradle_deps_26_4=$val"
+              echo "gradle_deps_1_21=$val"
+            } >> "$GITHUB_OUTPUT"
+          }
+          CHANGED="$RUNNER_TEMP/changed.txt"
+          if [ "$EVENT_NAME" = "workflow_dispatch" ]; then
+            echo "workflow_dispatch: running all jobs"
+            emit_all true
+            exit 0
+          elif [ "$EVENT_NAME" = "pull_request" ]; then
+            if ! git rev-parse --verify -q "origin/$BASE_REF" >/dev/null; then
+              git fetch --no-tags origin "$BASE_REF" || { echo "fetch failed, failing open"; emit_all true; exit 0; }
+            fi
+            git diff --name-only "origin/$BASE_REF...HEAD" > "$CHANGED" || { echo "diff failed, failing open"; emit_all true; exit 0; }
+          elif [ "$EVENT_NAME" = "push" ]; then
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ] || ! git cat-file -e "${BEFORE}^{commit}" 2>/dev/null; then
+              echo "push base unavailable, failing open"
+              emit_all true
+              exit 0
+            fi
+            git diff --name-only "$BEFORE" "$SHA" > "$CHANGED" || { echo "diff failed, failing open"; emit_all true; exit 0; }
+          else
+            echo "unknown event '$EVENT_NAME', failing open"
+            emit_all true
+            exit 0
+          fi
+          echo "Changed files ($(wc -l < "$CHANGED")):"
+          head -n 50 "$CHANGED"
+          match() {
+            if grep -Eq "$1" "$CHANGED"; then echo true; else echo false; fi
+          }
+          {
+            echo "mods=$(match '^(modsrc/|scripts/ci_compile_jars\.py$|scripts/modlist\.lock\.json$|\.github/workflows/ci\.yml$)')"
+            echo "mods_26_4=$(match '^(port/mods-src/(oalgocraft-core|oalgocraft-client|oalgomind|scalablelux|techoptimizer|create-control|latexcraft)/|\.github/workflows/ci\.yml$)')"
+            echo "launchers=$(match '^(launcher/|serverlauncher/|documentation/assets/logo\.png$|\.github/workflows/ci\.yml$)|\.ps1$')"
+            echo "gradle_deps_26_4=$(match '^port/mods-src/(oalgocraft-core|oalgocraft-client|oalgomind|scalablelux|techoptimizer|create-control|latexcraft)/(build\.gradle|settings\.gradle|gradle\.properties|gradle/wrapper/gradle-wrapper\.properties|gradle/libs\.versions\.toml)$|^\.github/workflows/ci\.yml$')"
+            echo "gradle_deps_1_21=$(match '^modsrc/(oalgocraft-core|oalgocraft-client)/(build\.gradle|settings\.gradle|gradle\.properties|gradle/wrapper/gradle-wrapper\.properties|gradle/libs\.versions\.toml)$|^\.github/workflows/ci\.yml$')"
+          } >> "$GITHUB_OUTPUT"
+
   agents:
     name: Agent registry and scope
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: 0
+          fetch-depth: ${{ github.event_name == 'pull_request' && 0 || 1 }}
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       - run: python -m unittest discover -s scripts -p test_agents.py -v
@@ -50,13 +125,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: "24"
       - run: python scripts/ci_checks.py
@@ -66,27 +141,23 @@ jobs:
       - name: Every tracked file has a check (scripts/ci_coverage.py)
         run: python scripts/ci_coverage.py --list
       - name: JavaScript parses (KubeJS, website, and OalgoMind console)
-        run: git ls-files -z '*.js' | xargs -0 -r -n1 node --check
+        run: git ls-files -z '*.js' | xargs -0 -r -n1 -P "$(nproc)" node --check
       - name: Shell scripts parse
-        run: git ls-files -z '*.sh' '*/gradlew' | xargs -0 -r -n1 bash -n
+        run: git ls-files -z '*.sh' '*/gradlew' | xargs -0 -r -n1 -P "$(nproc)" bash -n
 
   content:
     name: Content validators (registry snapshot)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
-      - uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
       - name: Pillow, used by check_gear.py and gen_gear_textures.py
-        run: pip install pillow
+        run: pip install pillow==13.0.0
       - name: The registry snapshot matches the mod lock
         run: python scripts/ci_registry.py check
       - run: python scripts/ci_registry.py unpack
@@ -97,7 +168,21 @@ jobs:
       - run: python scripts/structure_ages.py
       - run: python scripts/check_gear.py
       - run: python scripts/gen_unify.py --check
-      - uses: actions/cache@v6
+      - name: Cache vanilla data reports
+        id: vanilla-reports
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: _build/vanilla_generated
+          key: vanilla-reports-${{ hashFiles('scripts/modlist.lock.json') }}
+          restore-keys: vanilla-reports-
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        if: steps.vanilla-reports.outputs.cache-hit != 'true'
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Cache vanilla server jar
+        if: steps.vanilla-reports.outputs.cache-hit != 'true'
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: _build/cache
           key: vanilla-server-${{ hashFiles('scripts/modlist.lock.json') }}
@@ -114,13 +199,13 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
-      - uses: actions/cache@v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: mods
           key: mods-${{ hashFiles('scripts/modlist.lock.json') }}
@@ -131,76 +216,93 @@ jobs:
 
   mods:
     name: Build oalgocraft-core and oalgocraft-client
+    needs: changes
+    if: needs.changes.outputs.mods == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "21"
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.12"
       # gradle-wrapper.jar is not in git (*.jar is ignored), so use Gradle itself at the wrapper's version.
-      - uses: gradle/actions/setup-gradle@v6
+      # Gate cache writes to dep-file pushes (or manual refresh) to stay under GitHub's 10 GB repo cache cap.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           gradle-version: "8.14.3"
+          cache-read-only: ${{ !(github.event_name == 'workflow_dispatch' && inputs.refresh_gradle_cache) && (github.event_name != 'push' || needs.changes.outputs.gradle_deps_1_21 != 'true') }}
       - name: Download the compile-only pack jars
         run: python scripts/ci_compile_jars.py
       - name: Build core
         working-directory: modsrc/oalgocraft-core
-        run: gradle build --no-daemon
+        run: gradle build --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx2G --console=plain
       - name: Build client
         working-directory: modsrc/oalgocraft-client
-        run: gradle build --no-daemon
-      - uses: actions/upload-artifact@v7
+        run: gradle build --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx2G --console=plain
+      - name: Stop Gradle daemon
+        if: always()
+        run: gradle --stop || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: oalgocraft-mods
           path: modsrc/*/build/libs/*.jar
+          retention-days: ${{ github.event_name == 'push' && 30 || 14 }}
+          if-no-files-found: error
 
   # fastworkbench needs external Placebo-Suite-26.4.jar and oalgocraft-port-compat uses local jar paths,
   # so neither builds standalone in CI.
   mods-26-4:
     name: Build and test MC 26.4 mods (Java 25)
+    needs: changes
+    if: needs.changes.outputs.mods_26_4 == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v6
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
         with:
           distribution: temurin
           java-version: "25"
-      # gradle-wrapper.jar is not in git (*.jar is ignored) and scalablelux has no wrapper, so use Gradle 9.4.1.
-      - uses: gradle/actions/setup-gradle@v6
+      # gradle-wrapper.jar is not in git (*.jar is ignored) and scalablelux has no wrapper.
+      # Stay on 9.4.1 until port-26 aligns oalgomind (8.14.3) / techoptimizer & create-control (9.6.0) wrappers to 9.9.4.
+      # Gate cache writes to dep-file pushes (or manual refresh) to stay under GitHub's 10 GB repo cache cap.
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
         with:
           gradle-version: "9.4.1"
+          cache-read-only: ${{ !(github.event_name == 'workflow_dispatch' && inputs.refresh_gradle_cache) && (github.event_name != 'push' || needs.changes.outputs.gradle_deps_26_4 != 'true') }}
       - name: Build and test oalgocraft-core
         working-directory: port/mods-src/oalgocraft-core
-        run: gradle :jar :test --no-daemon --console=plain
+        run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
       - name: Build and test oalgocraft-client
         working-directory: port/mods-src/oalgocraft-client
-        run: gradle :jar :test --no-daemon --console=plain
+        run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
       - name: Build and test oalgomind
         working-directory: port/mods-src/oalgomind
-        run: gradle :jar :test --no-daemon --console=plain
+        run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
       - name: Build and test scalablelux
         working-directory: port/mods-src/scalablelux
-        run: gradle :jar :test --no-daemon --console=plain
+        run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
       - name: Build and test techoptimizer
         working-directory: port/mods-src/techoptimizer
-        run: gradle :jar :test --no-daemon --console=plain
+        run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
       - name: Build and test create-control
         working-directory: port/mods-src/create-control
-        run: gradle :jar :test --no-daemon --console=plain
+        run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
       - name: Build and test latexcraft
         working-directory: port/mods-src/latexcraft
-        run: gradle :jar :test --no-daemon --console=plain
-      - uses: actions/upload-artifact@v7
+        run: gradle :jar :test --daemon --build-cache -Dorg.gradle.jvmargs=-Xmx3G --console=plain
+      - name: Stop Gradle daemon
+        if: always()
+        run: gradle --stop || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: oalgocraft-mods-26-4
           path: |
@@ -211,32 +313,46 @@ jobs:
             port/mods-src/techoptimizer/build/libs/*.jar
             port/mods-src/create-control/build/libs/*.jar
             port/mods-src/latexcraft/build/libs/*.jar
+          retention-days: ${{ github.event_name == 'push' && 30 || 14 }}
+          if-no-files-found: error
 
   launchers:
     name: Build the launchers
+    needs: changes
+    if: needs.changes.outputs.launchers == 'true'
     runs-on: windows-latest
     timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - uses: actions/setup-dotnet@v6
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           dotnet-version: "8.0.x"
+      # Repo has no packages.lock.json (setup-dotnet cache: true fails without lock files), so cache ~/.nuget/packages directly.
+      - name: Cache NuGet packages
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-windows-${{ hashFiles('launcher/**/*.csproj', 'serverlauncher/**/*.csproj') }}
+          restore-keys: nuget-windows-
       - name: PowerShell scripts parse
         shell: pwsh
         run: |
+          $raw = (git ls-files -z '*.ps1') -join ''
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $bad = 0
-          foreach ($f in git ls-files '*.ps1') {
+          foreach ($f in ($raw -split "`0" | Where-Object { $_ })) {
             $errs = $null
-            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $f), [ref]$null, [ref]$errs) | Out-Null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path -LiteralPath $f), [ref]$null, [ref]$errs) | Out-Null
             foreach ($e in $errs) { Write-Host "::error file=$f::$($e.Message)"; $bad++ }
           }
           exit $bad
-      - run: dotnet build launcher/OalgoCraft.Launcher.csproj -c Release
       - run: dotnet test launcher/OalgoCraft.Launcher.Tests/OalgoCraft.Launcher.Tests.csproj -c Release
       # Releases use this file: download it from the run of the commit that is released.
+      # PRs can opt in with the 'build-installer' label.
       - name: Make the installer
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'build-installer')
         shell: pwsh
         run: |
           dotnet publish launcher/OalgoCraft.Launcher.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o installer
@@ -245,6 +361,7 @@ jobs:
           Get-Item installer/OalgoCraft-Setup.exe | Format-List Length, @{n='Version';e={$_.VersionInfo.FileVersion}}
           (Get-FileHash installer/OalgoCraft-Setup.exe).Hash
       - name: The installer installs and opens the launcher
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'build-installer')
         shell: pwsh
         run: |
           $env:OALGOCRAFT_TEST_ROOT = Join-Path $env:RUNNER_TEMP 'installer-test'
@@ -256,24 +373,31 @@ jobs:
             }
             throw "$name shows no window"
           }
-          Start-Process installer/OalgoCraft-Setup.exe
-          $setup = Find-Window 'OalgoCraft-Setup'
-          $shell = New-Object -ComObject WScript.Shell
-          foreach ($i in 1..10) {   # answer Yes, the default button
-            if ($setup.HasExited) { break }
-            if ($shell.AppActivate($setup.Id)) { $shell.SendKeys('{ENTER}') }
-            Start-Sleep 2
+          $launcher = $null
+          try {
+            Start-Process installer/OalgoCraft-Setup.exe
+            $setup = Find-Window 'OalgoCraft-Setup'
+            $shell = New-Object -ComObject WScript.Shell
+            foreach ($i in 1..10) {   # answer Yes, the default button
+              if ($setup.HasExited) { break }
+              if ($shell.AppActivate($setup.Id)) { $shell.SendKeys('{ENTER}') }
+              Start-Sleep 2
+            }
+            $launcher = Find-Window 'OalgoCraft Launcher'
+            Start-Sleep 10
+            $launcher.Refresh()
+            if ($launcher.HasExited) { throw "the launcher closed with code $($launcher.ExitCode)" }
+            "Window: $($launcher.MainWindowTitle), $($launcher.Path)"
+          } finally {
+            if ($launcher -and -not $launcher.HasExited) {
+              Stop-Process -Id $launcher.Id -Force -ErrorAction SilentlyContinue
+            }
           }
-          $launcher = Find-Window 'OalgoCraft Launcher'
-          Start-Sleep 10
-          $launcher.Refresh()
-          if ($launcher.HasExited) { throw "the launcher closed with code $($launcher.ExitCode)" }
-          "Window: $($launcher.MainWindowTitle), $($launcher.Path)"
-          Stop-Process -Id $launcher.Id
-      - uses: actions/upload-artifact@v7
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: (github.event_name == 'push' && github.ref == 'refs/heads/main') || github.event_name == 'workflow_dispatch' || contains(github.event.pull_request.labels.*.name, 'build-installer')
         with:
           name: OalgoCraft-Setup
           path: installer/OalgoCraft-Setup.exe
-      - run: dotnet build serverlauncher/NeoForgeServerManager.csproj -c Release
+          retention-days: ${{ github.event_name == 'push' && 90 || 14 }}
+          if-no-files-found: error
       - run: dotnet test serverlauncher/NeoForgeServerManager.Tests/NeoForgeServerManager.Tests.csproj -c Release
-
