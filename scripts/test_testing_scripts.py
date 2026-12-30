@@ -271,7 +271,7 @@ class BenchmarkHelperTests(unittest.TestCase):
     def test_server_loader_client_only_filtering_and_warnings(self):
         import io
         from contextlib import redirect_stdout
-        # Exact 12 excluded R2 client-only JARs plus CrashAssistant must be rejected regardless of server_side tag.
+        # Exact 18 split (17 fused) excluded R2 client-only JARs (12/11 v1.0.72 + 6 v1.0.73) plus CrashAssistant must be rejected regardless of server_side tag.
         excluded = [
             "AmbientSounds-Suite-26.4.jar",
             "ClientQoL-Suite-26.4.jar",
@@ -279,7 +279,10 @@ class BenchmarkHelperTests(unittest.TestCase):
             "createjeicompat-1.0.3-mc26.4.jar",
             "ETF-EMF-Suite-26.4.jar",
             "FancyMenu-Suite-26.4.jar",
+            "Gnetum-4.8.0+26.4.1-neoforge.jar",
             "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
+            "InventoryProfilesNext-Suite-26.4.jar",
+            "Ixeris-4.7.1+26.4-neoforge.jar",
             "Sodium-Suite-26.4.jar",
             "TR7ZW-Suite-26.4.jar",
             "_oalgomind-1.0.0-mc26.4.jar",
@@ -288,6 +291,10 @@ class BenchmarkHelperTests(unittest.TestCase):
             "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
             "oalgocraft-client-1.0.0-mc26.4.jar",
             "oalgoneuraltex-1.0.0-mc26.4.jar",
+            "rrls-5.3.0+mc26.4-oalgo.jar",
+            "rsls-neoforge-1.5.0.jar",
+            "sodium_leaf_culling-2.0.0+26.4-neoforge.jar",
+            "sodium_options_api-2.0.0+26.4-neoforge.jar",
             "CrashAssistant-neoforge-26.4-1.11.15.jar",
         ]
         for name in excluded:
@@ -301,6 +308,7 @@ class BenchmarkHelperTests(unittest.TestCase):
             "gpucraft-2.0.6.jar",
             "DistantHorizons-3.4.1-26.4-fabric-neoforge.jar",
             "DistantHorizonsSeedGen-0.9.1-neoforge-26.4.jar",
+            "DistantHorizons-Suite-26.4.jar",
             "journeymap-neoforge-26.4-6.0.12.jar",
             "CustomPlayerModels-26.4-0.6.28c.jar",
             "Create-Suite-26.4.jar",
@@ -312,6 +320,18 @@ class BenchmarkHelperTests(unittest.TestCase):
             "QoL-Bundle-26.4.jar",
             "Iceberg-Suite-26.4.jar",
             "SkyAesthetics-Suite-26.4.jar",
+            "asynclogger-2.2.3+26.3-neoforge.jar",
+            "cerulean-2.0.0+26.4-neoforge.jar",
+            "chunkactivitytracker-2.0.0+26.4-neoforge.jar",
+            "configurable-3.5.4+26.4.1-neoforge.jar",
+            "does_it_tick-2.0.0+26.4-neoforge.jar",
+            "fastitemframes-v26.4.0-mc26.4-oalgo.jar",
+            "fastpaintings-26.4-1.4.1-neoforge.jar",
+            "kreno-neoforge-26.4-26.3.2.jar",
+            "modernfix-neoforge-5.29.1+mc26.4.1.jar",
+            "neruina-3.3.5+26.4-neoforge.jar",
+            "papi-neoforge-26.4-1.4.2.jar",
+            "springlotus-neoforge-26.4-1.2.2.jar",
         ]
         for name in kept:
             self.assertFalse(server_loader.is_client_only_jar(name), name)
@@ -447,8 +467,10 @@ class BenchmarkHelperTests(unittest.TestCase):
             "createjeicompat-1.0.3-mc26.4.jar",
             "ETF-EMF-Suite-26.4.jar",
             "FancyMenu-Suite-26.4.jar",
+            "Gnetum-4.8.0+26.4.1-neoforge.jar",
             "InventoryProfilesNext-neoforge-26.4-2.3.9.jar",
             "InventoryProfilesNext-Suite-26.4.jar",
+            "Ixeris-4.7.1+26.4-neoforge.jar",
             "Sodium-Suite-26.4.jar",
             "TR7ZW-Suite-26.4.jar",
             "_oalgomind-1.0.0-mc26.4.jar",
@@ -457,11 +479,30 @@ class BenchmarkHelperTests(unittest.TestCase):
             "moreculling-neoforge-26.4-1.10.0-beta.1.jar",
             "oalgocraft-client-1.0.0-mc26.4.jar",
             "oalgoneuraltex-1.0.0-mc26.4.jar",
+            "rrls-5.3.0+mc26.4-oalgo.jar",
+            "rsls-neoforge-1.5.0.jar",
+            "sodium_leaf_culling-2.0.0+26.4-neoforge.jar",
+            "sodium_options_api-2.0.0+26.4-neoforge.jar",
             "CrashAssistant-neoforge-26.4-1.11.15.jar",
         ):
             self.assertFalse(package.is_server_jar(jar), jar)
         self.assertTrue(package.is_server_jar("Create-Suite-26.4.jar"))
         self.assertTrue(package.is_server_jar("DistantHorizons-Suite-26.4.jar"))
+        for shared in (
+            "asynclogger-2.2.3+26.3-neoforge.jar",
+            "cerulean-2.0.0+26.4-neoforge.jar",
+            "chunkactivitytracker-2.0.0+26.4-neoforge.jar",
+            "configurable-3.5.4+26.4.1-neoforge.jar",
+            "does_it_tick-2.0.0+26.4-neoforge.jar",
+            "fastitemframes-v26.4.0-mc26.4-oalgo.jar",
+            "fastpaintings-26.4-1.4.1-neoforge.jar",
+            "kreno-neoforge-26.4-26.3.2.jar",
+            "modernfix-neoforge-5.29.1+mc26.4.1.jar",
+            "neruina-3.3.5+26.4-neoforge.jar",
+            "papi-neoforge-26.4-1.4.2.jar",
+            "springlotus-neoforge-26.4-1.2.2.jar",
+        ):
+            self.assertTrue(package.is_server_jar(shared), shared)
         self.assertFalse(
             package.is_server_jar("CustomClientOnly.jar", {"CustomClientOnly.jar": {"server_side": "unsupported"}})
         )
