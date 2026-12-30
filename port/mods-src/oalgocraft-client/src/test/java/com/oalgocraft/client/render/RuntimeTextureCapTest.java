@@ -71,32 +71,43 @@ final class RuntimeTextureCapTest {
         assertEquals(64, RuntimeTextureCap.parseMaxSize("12", 1024, 64));
         assertEquals(512, RuntimeTextureCap.parseMaxSize("512", 256, 16));
         assertEquals(256, RuntimeTextureCap.parseMaxSize("invalid", 256, 16));
+
+        // blocks.png precedence: explicit maxBlocksAtlasSpriteSize > explicit maxAtlasSpriteSize > 128 default
+        assertEquals(128, RuntimeTextureCap.resolveMaxBlocksAtlasSpriteSize(null, null));
+        assertEquals(128, RuntimeTextureCap.resolveMaxBlocksAtlasSpriteSize("  ", ""));
+        assertEquals(256, RuntimeTextureCap.resolveMaxBlocksAtlasSpriteSize(null, "256"));
+        assertEquals(0, RuntimeTextureCap.resolveMaxBlocksAtlasSpriteSize(null, "off"));
+        assertEquals(64, RuntimeTextureCap.resolveMaxBlocksAtlasSpriteSize("64", "256"));
+        assertEquals(0, RuntimeTextureCap.resolveMaxBlocksAtlasSpriteSize("off", "256"));
+        assertEquals(128, RuntimeTextureCap.resolveMaxBlocksAtlasSpriteSize("invalid", "256"));
     }
 
     @Test
-    void atlasPolicyCapsBlocksItemsCelestialsAndSkipsGuiAndFonts() {
+    void atlasPolicyCapsBlocksAt128ItemsAt256CelestialsAt1024AndSkipsGuiAndFonts() {
         Identifier blocks = Identifier.withDefaultNamespace("textures/atlas/blocks.png");
         Identifier items = Identifier.withDefaultNamespace("textures/atlas/items.png");
         Identifier particles = Identifier.withDefaultNamespace("textures/atlas/particles.png");
         Identifier paintings = Identifier.withDefaultNamespace("textures/atlas/paintings.png");
+        Identifier chest = Identifier.withDefaultNamespace("textures/atlas/chest.png");
         Identifier celestials = Identifier.withDefaultNamespace("textures/atlas/celestials.png");
         Identifier gui = Identifier.withDefaultNamespace("textures/atlas/gui.png");
         Identifier mapDeco = Identifier.withDefaultNamespace("textures/atlas/map_decorations.png");
         Identifier customGui = Identifier.fromNamespaceAndPath("modid", "textures/atlas/custom_gui.png");
         Identifier customFont = Identifier.fromNamespaceAndPath("modid", "textures/atlas/font_glyphs.png");
 
-        assertEquals(256, RuntimeTextureCap.maxSpriteSizeForAtlas(blocks, true, 256, 1024));
-        assertEquals(256, RuntimeTextureCap.maxSpriteSizeForAtlas(items, true, 256, 1024));
-        assertEquals(256, RuntimeTextureCap.maxSpriteSizeForAtlas(particles, true, 256, 1024));
-        assertEquals(256, RuntimeTextureCap.maxSpriteSizeForAtlas(paintings, true, 256, 1024));
-        assertEquals(1024, RuntimeTextureCap.maxSpriteSizeForAtlas(celestials, true, 256, 1024));
+        assertEquals(128, RuntimeTextureCap.maxSpriteSizeForAtlas(blocks, true, 128, 256, 1024));
+        assertEquals(256, RuntimeTextureCap.maxSpriteSizeForAtlas(items, true, 128, 256, 1024));
+        assertEquals(256, RuntimeTextureCap.maxSpriteSizeForAtlas(particles, true, 128, 256, 1024));
+        assertEquals(256, RuntimeTextureCap.maxSpriteSizeForAtlas(paintings, true, 128, 256, 1024));
+        assertEquals(256, RuntimeTextureCap.maxSpriteSizeForAtlas(chest, true, 128, 256, 1024));
+        assertEquals(1024, RuntimeTextureCap.maxSpriteSizeForAtlas(celestials, true, 128, 256, 1024));
 
-        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(gui, true, 256, 1024));
-        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(mapDeco, true, 256, 1024));
-        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(customGui, true, 256, 1024));
-        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(customFont, true, 256, 1024));
-        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(blocks, false, 256, 1024));
-        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(null, true, 256, 1024));
+        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(gui, true, 128, 256, 1024));
+        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(mapDeco, true, 128, 256, 1024));
+        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(customGui, true, 128, 256, 1024));
+        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(customFont, true, 128, 256, 1024));
+        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(blocks, false, 128, 256, 1024));
+        assertEquals(0, RuntimeTextureCap.maxSpriteSizeForAtlas(null, true, 128, 256, 1024));
 
         assertEquals(4, RuntimeTextureCap.mipAlignmentForAtlas(blocks));
         assertEquals(1, RuntimeTextureCap.mipAlignmentForAtlas(items));
@@ -158,6 +169,12 @@ final class RuntimeTextureCapTest {
         assertNull(RuntimeTextureCap.computeCappedFrameSize(0, 2560, 256, 4));
 
         // Oversized square sprites (including non-PoT dimensions like 2560/1792/1536/1344/896/768)
+        for (int dim : new int[] {2560, 1792, 1536, 1344, 1024, 896, 768, 512, 256}) {
+            assertArrayEquals(
+                    new int[] {128, 128},
+                    RuntimeTextureCap.computeCappedFrameSize(dim, dim, 128, 4),
+                    "Failed blocks 128px cap for " + dim);
+        }
         for (int dim : new int[] {2560, 1792, 1536, 1344, 1024, 896, 768, 512}) {
             assertArrayEquals(
                     new int[] {256, 256},

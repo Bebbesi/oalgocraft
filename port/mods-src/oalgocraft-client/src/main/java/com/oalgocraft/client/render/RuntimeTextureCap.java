@@ -10,7 +10,6 @@ import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.atomic.AtomicLong;
-import java.util.function.IntUnaryOperator;
 import net.minecraft.client.renderer.texture.MipmapStrategy;
 import net.minecraft.client.renderer.texture.SpriteContents;
 import net.minecraft.client.renderer.texture.TextureAtlasSprite;
@@ -41,7 +40,10 @@ import org.slf4j.Logger;
  * <ul>
  *   <li>Wraps {@link SpriteResourceLoader} while <em>always delegating</em> to the upstream loader
  *       so Fusion CTM and custom {@link SpriteContentsConstructor} hooks stay intact.</li>
- *   <li>Caps oversized stitched atlas sprites to {@code maxAtlasSpriteSize} (default {@code 256px};
+ *   <li>Caps oversized stitched atlas sprites to {@code maxBlocksAtlasSpriteSize} (default
+ *       {@code 128px} for {@code blocks.png} so ~49k modded sprites stay strictly inside
+ *       {@code 8192x8192x2} with anisotropy padding) and {@code maxAtlasSpriteSize} (default
+ *       {@code 256px} for {@code items.png}, {@code particles.png}, {@code paintings.png}, etc.;
  *       {@code celestials.png} uses {@code maxCelestialSpriteSize}, default {@code 1024px}) while
  *       skipping {@code gui.png} and {@code map_decorations.png}.</li>
  *   <li>Preserves animation strip frame counts and aspect ratios, resizing tile-by-tile so frames
@@ -60,11 +62,13 @@ import org.slf4j.Logger;
  */
 public final class RuntimeTextureCap {
     public static final String PROP_ENABLED = "oalgocraft.client.textureCap";
+    public static final String PROP_MAX_BLOCKS_ATLAS_SPRITE_SIZE = "oalgocraft.client.maxBlocksAtlasSpriteSize";
     public static final String PROP_MAX_ATLAS_SPRITE_SIZE = "oalgocraft.client.maxAtlasSpriteSize";
     public static final String PROP_MAX_STANDALONE_SIZE = "oalgocraft.client.maxStandaloneTextureSize";
     public static final String PROP_MAX_CELESTIAL_SIZE = "oalgocraft.client.maxCelestialSpriteSize";
     public static final String PROP_RELEASE_MIP_BUFFERS = "oalgocraft.client.releaseMipBuffers";
 
+    public static final int DEFAULT_MAX_BLOCKS_ATLAS_SPRITE_SIZE = 128;
     public static final int DEFAULT_MAX_ATLAS_SPRITE_SIZE = 256;
     public static final int DEFAULT_MAX_STANDALONE_SIZE = 1024;
     public static final int MIN_ATLAS_SPRITE_SIZE = 16;
@@ -90,6 +94,24 @@ public final class RuntimeTextureCap {
 
     public static boolean shouldReleaseMipBuffers() {
         return parseBoolean(System.getProperty(PROP_RELEASE_MIP_BUFFERS), true);
+    }
+
+    public static int configuredMaxBlocksAtlasSpriteSize() {
+        return resolveMaxBlocksAtlasSpriteSize(
+                System.getProperty(PROP_MAX_BLOCKS_ATLAS_SPRITE_SIZE),
+                System.getProperty(PROP_MAX_ATLAS_SPRITE_SIZE));
+    }
+
+    static int resolveMaxBlocksAtlasSpriteSize(String rawBlocksProp, String rawAtlasProp) {
+        if (rawBlocksProp != null && !rawBlocksProp.isBlank()) {
+            return parseMaxSize(
+                    rawBlocksProp, DEFAULT_MAX_BLOCKS_ATLAS_SPRITE_SIZE, MIN_ATLAS_SPRITE_SIZE);
+        }
+        if (rawAtlasProp != null && !rawAtlasProp.isBlank()) {
+            return parseMaxSize(
+                    rawAtlasProp, DEFAULT_MAX_ATLAS_SPRITE_SIZE, MIN_ATLAS_SPRITE_SIZE);
+        }
+        return DEFAULT_MAX_BLOCKS_ATLAS_SPRITE_SIZE;
     }
 
     public static int configuredMaxAtlasSpriteSize() {
@@ -161,12 +183,17 @@ public final class RuntimeTextureCap {
         return maxSpriteSizeForAtlas(
                 atlasLocation,
                 isEnabled(),
+                configuredMaxBlocksAtlasSpriteSize(),
                 configuredMaxAtlasSpriteSize(),
                 configuredMaxCelestialSpriteSize());
     }
 
     static int maxSpriteSizeForAtlas(
-            Identifier atlasLocation, boolean enabled, int atlasCap, int celestialCap) {
+            Identifier atlasLocation,
+            boolean enabled,
+            int blocksCap,
+            int atlasCap,
+            int celestialCap) {
         if (!enabled || atlasLocation == null) {
             return 0;
         }
@@ -179,6 +206,9 @@ public final class RuntimeTextureCap {
         }
         if (CELESTIALS_ATLAS.equals(atlasLocation) || path.endsWith("/celestials.png")) {
             return celestialCap;
+        }
+        if (BLOCKS_ATLAS.equals(atlasLocation) || path.endsWith("/blocks.png")) {
+            return blocksCap;
         }
         return atlasCap;
     }
