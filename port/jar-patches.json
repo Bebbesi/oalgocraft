@@ -17066,6 +17066,20 @@
         "--apply",
         "{mods}/Create-Suite-26.4.jar"
       ]
+    },
+    {
+      "script": "patch_kreno_compression_pipeline_26_4.py",
+      "jars": [
+        "kreno-neoforge-26.4-26.3.2.jar"
+      ],
+      "check": [
+        "--check",
+        "{mods}/kreno-neoforge-26.4-26.3.2.jar"
+      ],
+      "apply": [
+        "--apply",
+        "{mods}/kreno-neoforge-26.4-26.3.2.jar"
+      ]
     }
   ],
   "old": [
