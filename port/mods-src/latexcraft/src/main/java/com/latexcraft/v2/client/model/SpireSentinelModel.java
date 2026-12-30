@@ -140,46 +140,103 @@ public class SpireSentinelModel<S extends LivingEntityRenderState> extends Entit
     public void setupAnim(S state) {
         this.resetPose();
 
-        float age = state.ageInTicks;
         float charge = 0.0F;
         boolean firing = false;
         if (state instanceof SentinelAnimState anim) {
             charge = Math.clamp(anim.getChargeProgress(), 0.0F, 1.0F);
             firing = anim.isFiringVolley();
         }
-        float intensity = firing ? 1.0F : charge;
+        setupSentinelAnim(state.ageInTicks, state.yRot, state.xRot, charge, firing, state.deathTime);
+    }
 
-        // Zero-G hovering bob & subtle look tracking
+    /**
+     * Multi-phase gyroscopic halo kinematics: zero-G hover bob, 3 counter-rotating energy halo
+     * rings that accelerate 4.2x and focus tightly around the glowing optical iris during laser
+     * beam charge, recoil pulse on firing, and ring de-orbit scatter on death.
+     */
+    public void setupSentinelAnim(
+            float ageInTicks,
+            float yRotDeg,
+            float xRotDeg,
+            float chargeProgress,
+            boolean firingVolley,
+            float deathTime) {
+        float age = Float.isFinite(ageInTicks) ? ageInTicks : 0.0F;
+        float charge = Math.clamp(Float.isFinite(chargeProgress) ? chargeProgress : 0.0F, 0.0F, 1.0F);
+        float intensity = firingVolley ? 1.0F : charge;
+
+        // Zero-G hovering bob & subtle aiming tilt
         this.rootPart.y += Mth.sin(age * 0.11F) * 2.2F;
-        this.coreBody.yRot = Math.clamp(state.yRot, -70.0F, 70.0F) * Mth.DEG_TO_RAD * 0.85F;
-        this.coreBody.xRot = Math.clamp(state.xRot, -40.0F, 40.0F) * Mth.DEG_TO_RAD * 0.65F;
+        this.coreBody.yRot = Math.clamp(yRotDeg, -70.0F, 70.0F) * Mth.DEG_TO_RAD * 0.85F;
+        this.coreBody.xRot = Math.clamp(xRotDeg, -40.0F, 40.0F) * Mth.DEG_TO_RAD * 0.65F;
+
+        // Firing recoil kickback + high-frequency optical beam charge resonance
+        if (firingVolley) {
+            float recoil = Mth.sin(age * 1.4F) * 0.5F + 0.5F;
+            this.coreBody.z += recoil * 1.4F;
+            this.coreBody.xRot -= recoil * 0.08F;
+        }
 
         // Optical iris dilation & tremor while charging/firing
-        float irisScale = 1.0F + 0.08F * Mth.sin(age * 0.25F) + intensity * 0.24F;
+        float irisPulse = 0.08F * Mth.sin(age * (0.25F + intensity * 0.75F));
+        float irisScale = 1.0F + irisPulse + intensity * 0.30F;
         this.eyeIris.xScale = irisScale;
         this.eyeIris.yScale = irisScale;
-        this.eyeIris.z += firing ? -0.6F : -intensity * 0.35F;
+        this.eyeIris.z += firingVolley ? -0.85F : -intensity * 0.45F;
 
-        // 3 independent counter-rotating orbiting shield rings (spin 3.5x faster & contract while charging!)
-        float spinBoost = 1.0F + intensity * 2.6F;
-        float ringScale = 1.0F - intensity * 0.16F;
+        // 3 independent counter-rotating orbiting energy halo rings (4.2x spin boost & contraction)
+        float spinBoost = 1.0F + intensity * 3.2F;
+        float ringScale = 1.0F - intensity * 0.20F;
+        float outerScale = 1.0F - intensity * 0.15F;
 
-        this.ringAlpha.yRot = age * 0.085F * spinBoost;
-        this.ringAlpha.xRot += Mth.sin(age * 0.05F) * 0.18F;
+        this.ringAlpha.yRot = age * 0.095F * spinBoost;
+        this.ringAlpha.xRot += Mth.sin(age * 0.055F) * (0.18F + intensity * 0.14F);
         this.ringAlpha.xScale = ringScale;
         this.ringAlpha.yScale = ringScale;
         this.ringAlpha.zScale = ringScale;
 
-        this.ringBeta.yRot = -age * 0.115F * spinBoost;
-        this.ringBeta.zRot += Mth.cos(age * 0.06F) * 0.22F;
+        this.ringBeta.yRot = -age * 0.125F * spinBoost;
+        this.ringBeta.zRot += Mth.cos(age * 0.065F) * (0.22F + intensity * 0.16F);
         this.ringBeta.xScale = ringScale;
         this.ringBeta.yScale = ringScale;
         this.ringBeta.zScale = ringScale;
 
-        this.ringGamma.yRot = age * 0.065F * spinBoost;
-        this.ringGamma.xRot += Mth.cos(age * 0.045F) * 0.25F;
-        this.ringGamma.xScale = 1.0F - intensity * 0.12F;
-        this.ringGamma.yScale = 1.0F - intensity * 0.12F;
-        this.ringGamma.zScale = 1.0F - intensity * 0.12F;
+        this.ringGamma.yRot = age * 0.075F * spinBoost;
+        this.ringGamma.xRot += Mth.cos(age * 0.048F) * 0.28F;
+        this.ringGamma.zRot += Mth.sin(age * 0.04F) * 0.16F;
+        this.ringGamma.xScale = outerScale;
+        this.ringGamma.yScale = outerScale;
+        this.ringGamma.zScale = outerScale;
+
+        // Death power-down: core drops and energy rings scatter outward
+        if (deathTime > 0.0F) {
+            float d = Math.clamp(deathTime / 18.0F, 0.0F, 1.0F);
+            float scatter = 1.0F + d * 0.38F;
+            this.rootPart.y += d * 8.0F;
+            this.coreBody.xRot += d * 0.55F;
+            this.coreBody.zRot += d * 0.42F;
+            this.ringAlpha.xScale = scatter;
+            this.ringAlpha.zScale = scatter;
+            this.ringBeta.xScale = scatter;
+            this.ringBeta.zScale = scatter;
+            this.ringGamma.xScale = scatter;
+            this.ringGamma.zScale = scatter;
+        }
+    }
+
+    public ModelPart getRingAlpha() {
+        return this.ringAlpha;
+    }
+
+    public ModelPart getRingBeta() {
+        return this.ringBeta;
+    }
+
+    public ModelPart getRingGamma() {
+        return this.ringGamma;
+    }
+
+    public ModelPart getEyeIris() {
+        return this.eyeIris;
     }
 }

@@ -50,6 +50,7 @@ public class AbyssalGooHoundRenderer
         state.biteProgress = entity.getBiteProgress(partialTick);
         state.howlProgress = entity.getHowlProgress(partialTick);
         state.leaping = entity.isLeaping();
+        state.hunting = entity.isHunting();
     }
 
     @Override

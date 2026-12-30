@@ -1,19 +1,17 @@
 package com.latexcraft.v2.entity.juggernaut;
 
 import com.latexcraft.v2.LatexV2Contracts;
-import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
-import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.Difficulty;
@@ -46,9 +44,9 @@ import net.minecraft.world.phys.Vec3;
  * Heavy rubber-steel biomechanical predator ({@code latexcraft:vulcanized_juggernaut}).
  *
  * <p>Towering industrial brute fitted with twin pressurized latex back-tanks and pile-driver
- * vulcanized gauntlets. Delivers punishing knockback haymakers and seismic ground-slam AoE
- * shockwaves that splatter targets in thick black goo and slowness, entering an overpressurized
- * steam-venting state below 50% health.
+ * vulcanized gauntlets. Delivers punishing knockback haymakers and telegraphed seismic ground-slam
+ * AoE shockwaves that splatter targets in thick black goo and slowness, entering an overpressurized
+ * steam-venting state below 50% health. All SFX route directly through {@link ModSoundsV2}.
  */
 public class VulcanizedJuggernautEntity extends Monster {
 
@@ -153,7 +151,9 @@ public class VulcanizedJuggernautEntity extends Monster {
         if (slam > 0) {
             slam--;
             this.entityData.set(DATA_SLAM_TIMER, slam);
-            if (slam == SLAM_IMPACT_TICK) {
+            if (slam > SLAM_IMPACT_TICK && (slam % 3 == 0)) {
+                spawnSlamTelegraphParticles(serverLevel, slam);
+            } else if (slam == SLAM_IMPACT_TICK) {
                 executeGroundSlamImpact(serverLevel);
             }
         }
@@ -182,6 +182,15 @@ public class VulcanizedJuggernautEntity extends Monster {
             double hDist = Math.max(0.35, pushDir.horizontalDistance());
             living.push(pushDir.x / hDist * 0.85, 0.36, pushDir.z / hDist * 0.85);
 
+            serverLevel.playSound(
+                    null,
+                    this.getX(),
+                    this.getY() + 1.2,
+                    this.getZ(),
+                    ModSoundsV2.TANK_SPLASH_BLACK.get(),
+                    SoundSource.HOSTILE,
+                    0.85F,
+                    0.78F + this.random.nextFloat() * 0.14F);
             serverLevel.sendParticles(
                     BLACK_LATEX_DUST,
                     living.getX(),
@@ -202,22 +211,56 @@ public class VulcanizedJuggernautEntity extends Monster {
         serverLevel.playSound(
                 null,
                 this.getX(),
+                this.getY() + 1.9,
+                this.getZ(),
+                ModSoundsV2.VACBED_HISS.get(),
+                SoundSource.HOSTILE,
+                1.2F,
+                0.72F);
+        serverLevel.playSound(
+                null,
+                this.getX(),
                 this.getY() + 1.8,
                 this.getZ(),
-                resolveSound(SOUND_IDLE_ID, SoundEvents.IRON_GOLEM_REPAIR),
+                ModSoundsV2.JUGGERNAUT_IDLE.get(),
                 SoundSource.HOSTILE,
-                1.25F,
-                0.72F);
+                1.15F,
+                0.78F);
         serverLevel.sendParticles(
                 ParticleTypes.CAMPFIRE_COSY_SMOKE,
                 this.getX(),
                 this.getY() + 2.35,
                 this.getZ(),
-                10,
+                12,
                 0.55,
-                0.25,
+                0.28,
                 0.55,
                 0.04);
+    }
+
+    /** Emits rising pressure steam and a contracting ground warning ring during slam wind-up. */
+    private void spawnSlamTelegraphParticles(ServerLevel serverLevel, int remainingTicks) {
+        float windupFrac = Math.clamp(
+                (float) (SLAM_TOTAL_TICKS - remainingTicks) / (float) (SLAM_TOTAL_TICKS - SLAM_IMPACT_TICK),
+                0.0F, 1.0F);
+        double ringRadius = 1.4 + (SLAM_RADIUS - 1.4) * windupFrac;
+        int pts = 12;
+        for (int i = 0; i < pts; i++) {
+            double angle = (Math.PI * 2.0 * i) / pts + windupFrac * 0.8;
+            double rx = this.getX() + Math.cos(angle) * ringRadius;
+            double rz = this.getZ() + Math.sin(angle) * ringRadius;
+            serverLevel.sendParticles(EMBER_VENT_DUST, rx, this.getY() + 0.12, rz, 1, 0.08, 0.04, 0.08, 0.02);
+        }
+        serverLevel.sendParticles(
+                ParticleTypes.SMOKE,
+                this.getX(),
+                this.getY() + 2.45,
+                this.getZ(),
+                4,
+                0.45,
+                0.15,
+                0.45,
+                0.05);
     }
 
     private void executeGroundSlamImpact(ServerLevel serverLevel) {
@@ -226,29 +269,34 @@ public class VulcanizedJuggernautEntity extends Monster {
                 this.getX(),
                 this.getY(),
                 this.getZ(),
-                resolveSound(SOUND_SLAM_ID, SoundEvents.IRON_GOLEM_ATTACK),
+                ModSoundsV2.JUGGERNAUT_SLAM.get(),
                 SoundSource.HOSTILE,
-                1.85F,
-                0.78F + this.random.nextFloat() * 0.14F);
+                1.95F,
+                0.80F + this.random.nextFloat() * 0.14F);
         serverLevel.playSound(
                 null,
                 this.getX(),
                 this.getY(),
                 this.getZ(),
-                SoundEvents.ANVIL_LAND,
+                ModSoundsV2.GRATE_CLANK.get(),
                 SoundSource.HOSTILE,
-                1.1F,
-                0.58F);
+                1.35F,
+                0.56F);
 
-        int ringCount = 24;
+        // Inner seismic blast + dual expanding radial shockwave rings
+        serverLevel.sendParticles(ParticleTypes.EXPLOSION, this.getX(), this.getY() + 0.3, this.getZ(), 2, 0.6, 0.2, 0.6, 0.0);
+        int ringCount = 28;
         for (int i = 0; i < ringCount; i++) {
             double angle = (Math.PI * 2.0 * i) / ringCount;
-            double rx = this.getX() + Math.cos(angle) * (SLAM_RADIUS * 0.72);
-            double rz = this.getZ() + Math.sin(angle) * (SLAM_RADIUS * 0.72);
-            serverLevel.sendParticles(BLACK_LATEX_DUST, rx, this.getY() + 0.35, rz, 3, 0.22, 0.18, 0.22, 0.08);
-            serverLevel.sendParticles(VIOLET_PRESSURE_DUST, rx, this.getY() + 0.55, rz, 2, 0.18, 0.2, 0.18, 0.06);
+            double rxInner = this.getX() + Math.cos(angle) * (SLAM_RADIUS * 0.45);
+            double rzInner = this.getZ() + Math.sin(angle) * (SLAM_RADIUS * 0.45);
+            double rxOuter = this.getX() + Math.cos(angle) * (SLAM_RADIUS * 0.85);
+            double rzOuter = this.getZ() + Math.sin(angle) * (SLAM_RADIUS * 0.85);
+            serverLevel.sendParticles(BLACK_LATEX_DUST, rxOuter, this.getY() + 0.35, rzOuter, 3, 0.24, 0.2, 0.24, 0.09);
+            serverLevel.sendParticles(VIOLET_PRESSURE_DUST, rxInner, this.getY() + 0.6, rzInner, 2, 0.2, 0.22, 0.2, 0.07);
             if ((i & 1) == 0) {
-                serverLevel.sendParticles(ParticleTypes.CRIT, rx, this.getY() + 0.4, rz, 2, 0.15, 0.2, 0.15, 0.14);
+                serverLevel.sendParticles(EMBER_VENT_DUST, rxOuter, this.getY() + 0.25, rzOuter, 1, 0.12, 0.15, 0.12, 0.05);
+                serverLevel.sendParticles(ParticleTypes.CRIT, rxInner, this.getY() + 0.45, rzInner, 2, 0.15, 0.25, 0.15, 0.16);
             }
         }
 
@@ -333,15 +381,9 @@ public class VulcanizedJuggernautEntity extends Monster {
         return this.entityData.get(DATA_PRESSURE_VENTING);
     }
 
-    private static SoundEvent resolveSound(String soundPath, SoundEvent fallback) {
-        return BuiltInRegistries.SOUND_EVENT
-                .getOptional(ModIdsV2.id(soundPath))
-                .orElse(fallback);
-    }
-
     @Override
     protected SoundEvent getAmbientSound() {
-        return resolveSound(SOUND_IDLE_ID, SoundEvents.IRON_GOLEM_REPAIR);
+        return ModSoundsV2.JUGGERNAUT_IDLE.get();
     }
 
     @Override
@@ -351,17 +393,17 @@ public class VulcanizedJuggernautEntity extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return resolveSound(SOUND_HURT_ID, SoundEvents.IRON_GOLEM_HURT);
+        return ModSoundsV2.JUGGERNAUT_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return resolveSound(SOUND_DEATH_ID, SoundEvents.IRON_GOLEM_DEATH);
+        return ModSoundsV2.JUGGERNAUT_DEATH.get();
     }
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        this.playSound(SoundEvents.IRON_GOLEM_STEP, 0.85F, 0.68F + this.random.nextFloat() * 0.1F);
+        this.playSound(ModSoundsV2.GRATE_CLANK.get(), 0.72F, 0.58F + this.random.nextFloat() * 0.1F);
     }
 
     /**

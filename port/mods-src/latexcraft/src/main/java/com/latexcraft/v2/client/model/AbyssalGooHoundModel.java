@@ -45,6 +45,10 @@ public class AbyssalGooHoundModel<S extends LivingEntityRenderState> extends Ent
         default boolean isLeaping() {
             return false;
         }
+
+        default boolean isHunting() {
+            return false;
+        }
     }
 
     private final ModelPart rootPart;
@@ -193,84 +197,151 @@ public class AbyssalGooHoundModel<S extends LivingEntityRenderState> extends Ent
     public void setupAnim(S state) {
         this.resetPose();
 
-        float age = state.ageInTicks;
-        float walkPos = state.walkAnimationPos;
-        float walkSpeed = Math.min(1.0F, state.walkAnimationSpeed);
-
         float biteProgress = 0.0F;
         float howlProgress = 0.0F;
         boolean leaping = false;
+        boolean hunting = false;
         if (state instanceof HoundAnimState anim) {
             biteProgress = Math.clamp(anim.getBiteProgress(), 0.0F, 1.0F);
             howlProgress = Math.clamp(anim.getHowlProgress(), 0.0F, 1.0F);
             leaping = anim.isLeaping();
+            hunting = anim.isHunting();
         }
+        setupHoundAnim(
+                state.ageInTicks,
+                state.yRot,
+                state.xRot,
+                state.walkAnimationPos,
+                state.walkAnimationSpeed,
+                biteProgress,
+                howlProgress,
+                leaping,
+                hunting,
+                state.deathTime);
+    }
 
-        // Head look & idle predatory sniff/pant
-        this.head.yRot = Math.clamp(state.yRot, -60.0F, 60.0F) * Mth.DEG_TO_RAD;
-        this.head.xRot = Math.clamp(state.xRot, -35.0F, 35.0F) * Mth.DEG_TO_RAD;
+    /**
+     * Multi-phase predator hound kinematics: low pack-hunt stalk/sprint crouch, bounding gallop,
+     * mid-air pounce lunge stretch, jaw-snap bite, pack-rally howl, and death collapse.
+     */
+    public void setupHoundAnim(
+            float ageInTicks,
+            float yRotDeg,
+            float xRotDeg,
+            float walkPos,
+            float walkSpeedRaw,
+            float biteProgress,
+            float howlProgress,
+            boolean leaping,
+            boolean hunting,
+            float deathTime) {
+        float age = Float.isFinite(ageInTicks) ? ageInTicks : 0.0F;
+        float walkSpeed = Math.clamp(Float.isFinite(walkSpeedRaw) ? walkSpeedRaw : 0.0F, 0.0F, 1.0F);
+        float bite = Math.clamp(Float.isFinite(biteProgress) ? biteProgress : 0.0F, 0.0F, 1.0F);
+        float howl = Math.clamp(Float.isFinite(howlProgress) ? howlProgress : 0.0F, 0.0F, 1.0F);
+
+        // Head look & idle predatory pant
+        this.head.yRot = Math.clamp(yRotDeg, -60.0F, 60.0F) * Mth.DEG_TO_RAD;
+        this.head.xRot = Math.clamp(xRotDeg, -35.0F, 35.0F) * Mth.DEG_TO_RAD;
         float idleBreath = Mth.sin(age * 0.16F);
         this.jaw.xRot += 0.05F + idleBreath * 0.05F;
 
-        // Bounding predator gallop (front pair out-of-phase with hind pair)
+        // Low pack-hunt crouch posture while actively pursuing prey
+        boolean lowStalk = hunting || walkSpeed > 0.58F;
+        if (lowStalk && !leaping) {
+            this.body.y += 1.65F;
+            this.body.xRot += 0.08F;
+            this.head.y -= 0.45F;
+            this.head.xRot -= 0.12F;
+            this.rightEar.xRot -= 0.32F;
+            this.leftEar.xRot -= 0.32F;
+            this.tailBase.xRot -= 0.18F;
+        }
+
+        // Bounding predator gallop vs mid-air pounce lunge stretch
         if (leaping) {
-            this.body.xRot = -0.24F;
-            this.body.y -= 1.5F;
-            this.frontRightLeg.xRot = -1.05F;
-            this.frontLeftLeg.xRot = -0.95F;
-            this.frontRightLower.xRot = 0.35F;
-            this.frontLeftLower.xRot = 0.35F;
-            this.backRightLeg.xRot = 0.95F;
-            this.backLeftLeg.xRot = 1.05F;
-            this.backRightLower.xRot = -0.35F;
-            this.backLeftLower.xRot = -0.35F;
-            this.tailBase.xRot = -0.15F;
-            this.tailTip.xRot = -0.10F;
-            this.jaw.xRot += 0.55F;
+            this.body.xRot = -0.26F;
+            this.body.y -= 1.6F;
+            this.frontRightLeg.xRot = -1.12F;
+            this.frontLeftLeg.xRot = -1.02F;
+            this.frontRightLower.xRot = 0.38F;
+            this.frontLeftLower.xRot = 0.38F;
+            this.backRightLeg.xRot = 1.02F;
+            this.backLeftLeg.xRot = 1.12F;
+            this.backRightLower.xRot = -0.38F;
+            this.backLeftLower.xRot = -0.38F;
+            this.tailBase.xRot = -0.18F;
+            this.tailTip.xRot = -0.12F;
+            this.jaw.xRot += 0.58F;
+            this.rightEar.xRot -= 0.42F;
+            this.leftEar.xRot -= 0.42F;
         } else {
-            float gallop = walkPos * 0.72F;
-            float fRight = Mth.cos(gallop) * 1.15F * walkSpeed;
-            float fLeft = Mth.cos(gallop + 0.55F) * 1.15F * walkSpeed;
-            float bRight = Mth.cos(gallop + Mth.PI) * 1.18F * walkSpeed;
-            float bLeft = Mth.cos(gallop + Mth.PI + 0.55F) * 1.18F * walkSpeed;
+            float gallop = walkPos * (lowStalk ? 0.80F : 0.72F);
+            float strideAmp = lowStalk ? 1.28F : 1.15F;
+            float fRight = Mth.cos(gallop) * strideAmp * walkSpeed;
+            float fLeft = Mth.cos(gallop + 0.55F) * strideAmp * walkSpeed;
+            float bRight = Mth.cos(gallop + Mth.PI) * strideAmp * walkSpeed;
+            float bLeft = Mth.cos(gallop + Mth.PI + 0.55F) * strideAmp * walkSpeed;
 
             this.frontRightLeg.xRot += fRight;
             this.frontLeftLeg.xRot += fLeft;
             this.backRightLeg.xRot += bRight;
             this.backLeftLeg.xRot += bLeft;
 
-            this.frontRightLower.xRot += Math.max(0.0F, -fRight) * 0.55F;
-            this.frontLeftLower.xRot += Math.max(0.0F, -fLeft) * 0.55F;
-            this.backRightLower.xRot -= Math.max(0.0F, bRight) * 0.45F;
-            this.backLeftLower.xRot -= Math.max(0.0F, bLeft) * 0.45F;
+            this.frontRightLower.xRot += Math.max(0.0F, -fRight) * 0.58F;
+            this.frontLeftLower.xRot += Math.max(0.0F, -fLeft) * 0.58F;
+            this.backRightLower.xRot -= Math.max(0.0F, bRight) * 0.48F;
+            this.backLeftLower.xRot -= Math.max(0.0F, bLeft) * 0.48F;
 
-            this.body.xRot = Mth.sin(gallop) * 0.14F * walkSpeed;
-            this.body.y += Mth.cos(gallop) * 1.2F * walkSpeed;
+            this.body.xRot += Mth.sin(gallop) * 0.15F * walkSpeed;
+            this.body.y += Mth.cos(gallop) * 1.25F * walkSpeed;
         }
 
-        // Articulated whip-tail sway
-        float tailWave = Mth.sin(age * 0.22F + walkPos * 0.4F);
-        this.tailBase.yRot = tailWave * (0.28F + walkSpeed * 0.22F);
-        this.tailTip.yRot = Mth.sin(age * 0.22F + walkPos * 0.4F - 0.9F) * (0.38F + walkSpeed * 0.26F);
+        // Articulated whip-tail counterbalance sway
+        float tailSpeed = lowStalk ? 0.30F : 0.22F;
+        float tailWave = Mth.sin(age * tailSpeed + walkPos * 0.4F);
+        this.tailBase.yRot = tailWave * (0.28F + walkSpeed * 0.25F);
+        this.tailTip.yRot = Mth.sin(age * tailSpeed + walkPos * 0.4F - 0.9F) * (0.40F + walkSpeed * 0.28F);
 
         // Rapid bite snap
-        if (biteProgress > 0.001F) {
-            float snap = Mth.sin(biteProgress * Mth.PI);
-            this.head.z -= snap * 2.2F;
-            this.head.xRot += snap * 0.18F;
-            this.jaw.xRot += snap * 0.78F;
+        if (bite > 0.001F) {
+            float snap = Mth.sin(bite * Mth.PI);
+            this.head.z -= snap * 2.4F;
+            this.head.xRot += snap * 0.20F;
+            this.jaw.xRot += snap * 0.82F;
             this.rightEar.xRot -= snap * 0.35F;
             this.leftEar.xRot -= snap * 0.35F;
         }
 
         // Pack-rally bark / howl pose
-        if (howlProgress > 0.001F) {
-            float howl = Mth.sin(howlProgress * Mth.PI);
-            this.head.xRot = Mth.lerp(howl, this.head.xRot, -0.68F);
-            this.jaw.xRot += howl * 0.65F;
-            this.rightEar.xRot -= howl * 0.45F;
-            this.leftEar.xRot -= howl * 0.45F;
-            this.tailBase.xRot += howl * 0.35F;
+        if (howl > 0.001F) {
+            float h = Mth.sin(howl * Mth.PI);
+            this.head.xRot = Mth.lerp(h, this.head.xRot, -0.72F);
+            this.jaw.xRot += h * 0.68F;
+            this.rightEar.xRot -= h * 0.48F;
+            this.leftEar.xRot -= h * 0.48F;
+            this.tailBase.xRot += h * 0.38F;
         }
+
+        // Death collapse onto flank
+        if (deathTime > 0.0F) {
+            float d = Math.clamp(deathTime / 16.0F, 0.0F, 1.0F);
+            this.body.y += d * 6.5F;
+            this.body.zRot += d * 1.15F;
+            this.jaw.xRot += d * 0.32F;
+            this.tailBase.xRot -= d * 0.45F;
+        }
+    }
+
+    public ModelPart getBody() {
+        return this.body;
+    }
+
+    public ModelPart getHead() {
+        return this.head;
+    }
+
+    public ModelPart getJaw() {
+        return this.jaw;
     }
 }

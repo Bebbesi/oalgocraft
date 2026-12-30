@@ -12,6 +12,7 @@ public class AbyssalGooHoundRenderState extends LivingEntityRenderState
     public float biteProgress;
     public float howlProgress;
     public boolean leaping;
+    public boolean hunting;
 
     @Override
     public float getBiteProgress() {
@@ -26,5 +27,10 @@ public class AbyssalGooHoundRenderState extends LivingEntityRenderState
     @Override
     public boolean isLeaping() {
         return this.leaping;
+    }
+
+    @Override
+    public boolean isHunting() {
+        return this.hunting;
     }
 }

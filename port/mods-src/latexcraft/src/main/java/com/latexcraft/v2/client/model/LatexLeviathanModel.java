@@ -330,13 +330,11 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
                 state.walkAnimationSpeed,
                 attackTimer,
                 phaseIndex,
-                roarProgress);
+                roarProgress,
+                state.deathTime);
     }
 
-    /**
-     * Drives writhing 3-segment tentacle wave kinematics, maw-roar jaw opening, pulsing chest core,
-     * dangling shackles, and heavy slam pose from boss combat state.
-     */
+    /** Backwards-compatible overload driving all serpent-boss coil, roar, and slam animations. */
     public void setupLeviathanAnim(
             float ageInTicks,
             float yRotDeg,
@@ -346,38 +344,83 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
             float attackTimer,
             int phaseIndex,
             float roarProgress) {
-        float phaseTempo = 1.0F + 0.35F * Math.clamp(phaseIndex, 0, 2);
-        float t = ageInTicks * 0.12F * phaseTempo;
+        setupLeviathanAnim(ageInTicks, yRotDeg, xRotDeg, walkPos, walkSpeed, attackTimer, phaseIndex, roarProgress, 0.0F);
+    }
 
-        this.lowerAbdomen.y += Mth.sin(t * 0.85F) * 1.4F;
-        this.torso.xRot += Mth.sin(t * 0.7F) * 0.045F + Mth.cos(walkPos * 0.35F) * 0.05F * walkSpeed;
-        this.torso.zRot += Mth.cos(t * 0.55F) * 0.035F;
+    /**
+     * Drives undulating serpent-boss spinal coil kinematics, dramatic cobra roar telegraph,
+     * writhing 3-segment tentacle waves, pulsing chest core, dangling shackles, heavy slam pose,
+     * and death coil collapse.
+     */
+    public void setupLeviathanAnim(
+            float ageInTicks,
+            float yRotDeg,
+            float xRotDeg,
+            float walkPos,
+            float walkSpeedRaw,
+            float attackTimerRaw,
+            int phaseIndexRaw,
+            float roarProgressRaw,
+            float deathTime) {
+        float age = Float.isFinite(ageInTicks) ? ageInTicks : 0.0F;
+        float walkSpeed = Math.clamp(Float.isFinite(walkSpeedRaw) ? walkSpeedRaw : 0.0F, 0.0F, 1.0F);
+        float attackTimer = Math.max(0.0F, Float.isFinite(attackTimerRaw) ? attackTimerRaw : 0.0F);
+        int phaseIndex = Math.clamp(phaseIndexRaw, 0, 2);
+        float roarProgress = Math.clamp(Float.isFinite(roarProgressRaw) ? roarProgressRaw : 0.0F, 0.0F, 1.0F);
 
-        this.head.yRot += Math.clamp(yRotDeg, -45.0F, 45.0F) * Mth.DEG_TO_RAD * 0.75F;
+        float phaseTempo = 1.0F + 0.35F * phaseIndex;
+        float t = age * 0.12F * phaseTempo;
+        float coilAmp = 1.0F + 0.25F * phaseIndex + 0.35F * walkSpeed;
+
+        // Traveling S-curve undulating serpent-boss spinal coil (lowerAbdomen -> torso -> collar -> head)
+        float coil0 = Mth.sin(t * 0.90F);
+        float coil1 = Mth.sin(t * 0.90F - 0.75F);
+        float coil2 = Mth.sin(t * 0.90F - 1.50F);
+
+        this.lowerAbdomen.y += Mth.sin(t * 0.85F) * 1.55F;
+        this.lowerAbdomen.x += coil0 * 1.4F * coilAmp;
+        this.lowerAbdomen.zRot += coil0 * 0.065F * coilAmp;
+        this.lowerAbdomen.yRot += Mth.cos(t * 0.70F) * 0.08F * coilAmp;
+
+        this.torso.xRot += Mth.sin(t * 0.75F) * 0.055F + Mth.cos(walkPos * 0.35F) * 0.05F * walkSpeed;
+        this.torso.zRot += coil1 * 0.075F * coilAmp;
+        this.torso.yRot += Mth.cos(t * 0.70F - 0.7F) * 0.095F * coilAmp;
+        this.collarRing.zRot += coil2 * 0.05F * coilAmp;
+
+        // Head tracking + crest flare sway
+        this.head.yRot += Math.clamp(yRotDeg, -45.0F, 45.0F) * Mth.DEG_TO_RAD * 0.75F + coil2 * 0.06F;
         this.head.xRot += Math.clamp(xRotDeg, -25.0F, 25.0F) * Mth.DEG_TO_RAD * 0.65F;
         this.crestCrown.xRot += Mth.sin(t * 1.3F) * 0.08F;
 
-        float corePulse = 1.0F + (0.06F + 0.035F * phaseIndex) * Mth.sin(t * 2.4F);
+        // Pulsing exposed goo chest core (faster & more intense during roar/later phases)
+        float corePulse = 1.0F + (0.06F + 0.035F * phaseIndex + roarProgress * 0.09F) * Mth.sin(t * 2.6F);
         this.chestCore.xScale = corePulse;
         this.chestCore.yScale = corePulse;
-        this.chestCore.zScale = 1.0F + 0.12F * Mth.sin(t * 2.4F);
+        this.chestCore.zScale = 1.0F + (0.12F + roarProgress * 0.14F) * Mth.sin(t * 2.6F);
 
-        this.shackleLeft.zRot += Mth.sin(t * 1.4F + 0.4F) * 0.16F;
-        this.shackleRight.zRot -= Mth.sin(t * 1.4F + 1.2F) * 0.16F;
+        // Dangling broken shackles swing with torso inertia
+        this.shackleLeft.zRot += Mth.sin(t * 1.4F + 0.4F) * 0.18F + coil1 * 0.08F;
+        this.shackleRight.zRot -= Mth.sin(t * 1.4F + 1.2F) * 0.18F - coil1 * 0.08F;
 
+        // Attack slam kinematics
         float slamWave = 0.0F;
         if (attackTimer > 0.0F) {
             float norm = Math.clamp(attackTimer / 20.0F, 0.0F, 1.0F);
             slamWave = Mth.sin(norm * Mth.PI);
-            this.torso.xRot += slamWave * 0.28F;
-            this.lowerAbdomen.y += slamWave * 2.2F;
+            this.torso.xRot += slamWave * 0.30F;
+            this.lowerAbdomen.y += slamWave * 2.4F;
         }
 
+        // Cobra roar telegraph: spine rears high, jaw unhinges wide, crown & tentacles flare
         float jawOpen = Math.max(roarProgress, slamWave * 0.75F);
-        this.jaw.xRot += 0.12F + 0.08F * Mth.sin(t * 1.8F) + jawOpen * 0.72F;
+        this.jaw.xRot += 0.12F + 0.08F * Mth.sin(t * 1.8F) + jawOpen * 0.78F;
         if (roarProgress > 0.01F) {
-            this.head.xRot -= roarProgress * 0.26F;
-            this.torso.xRot -= roarProgress * 0.14F;
+            float roarTremor = Mth.sin(age * 1.6F) * 0.045F * roarProgress;
+            this.lowerAbdomen.y -= roarProgress * 2.6F;
+            this.torso.xRot -= roarProgress * 0.22F;
+            this.head.xRot -= roarProgress * 0.34F + roarTremor;
+            this.head.zRot += roarTremor;
+            this.crestCrown.xRot -= roarProgress * 0.24F;
         }
 
         float amp = 0.18F + 0.06F * phaseIndex + 0.12F * walkSpeed;
@@ -389,32 +432,57 @@ public class LatexLeviathanModel<S extends LivingEntityRenderState> extends Enti
                 float w1 = Mth.sin(t * 1.35F + ph - 0.9F);
                 float w2 = Mth.sin(t * 1.35F + ph - 1.8F);
 
-                this.tentBase[i].yRot += s * w0 * amp * 0.85F;
-                this.tentBase[i].zRot += s * Mth.cos(t * 1.1F + ph) * amp * 0.7F;
+                this.tentBase[i].yRot += s * w0 * amp * 0.85F - s * roarProgress * 0.28F;
+                this.tentBase[i].zRot += s * Mth.cos(t * 1.1F + ph) * amp * 0.7F - s * roarProgress * 0.26F;
 
                 this.tentMid[i].yRot += s * w1 * amp * 1.15F;
-                this.tentMid[i].zRot += s * Mth.cos(t * 1.1F + ph - 0.9F) * amp * 0.95F;
+                this.tentMid[i].zRot += s * Mth.cos(t * 1.1F + ph - 0.9F) * amp * 0.95F - s * roarProgress * 0.18F;
 
                 this.tentTip[i].yRot += s * w2 * amp * 1.45F;
                 this.tentTip[i].zRot += s * Mth.cos(t * 1.1F + ph - 1.8F) * amp * 1.25F;
 
                 if (slamWave > 0.001F && i < 4) {
-                    this.tentBase[i].yRot += s * slamWave * 0.35F;
-                    this.tentBase[i].zRot += s * slamWave * 0.42F;
-                    this.tentMid[i].zRot += s * slamWave * 0.38F;
-                    this.tentTip[i].zRot += s * slamWave * 0.28F;
+                    this.tentBase[i].yRot += s * slamWave * 0.38F;
+                    this.tentBase[i].zRot += s * slamWave * 0.46F;
+                    this.tentMid[i].zRot += s * slamWave * 0.40F;
+                    this.tentTip[i].zRot += s * slamWave * 0.30F;
                 }
             } else {
                 float w0 = Mth.sin(t * 1.45F + ph);
                 float w1 = Mth.sin(t * 1.45F + ph - 1.0F);
                 float w2 = Mth.sin(t * 1.45F + ph - 2.0F);
 
-                this.tentBase[i].zRot += s * (w0 * amp * 0.9F + slamWave * 0.42F);
+                this.tentBase[i].zRot += s * (w0 * amp * 0.9F + slamWave * 0.44F - roarProgress * 0.32F);
                 this.tentBase[i].yRot += s * Mth.cos(t * 1.0F + ph) * amp * 0.55F;
 
-                this.tentMid[i].zRot += s * (w1 * amp * 1.2F + slamWave * 0.35F);
-                this.tentTip[i].zRot += s * (w2 * amp * 1.5F + slamWave * 0.25F);
+                this.tentMid[i].zRot += s * (w1 * amp * 1.2F + slamWave * 0.36F);
+                this.tentTip[i].zRot += s * (w2 * amp * 1.5F + slamWave * 0.26F);
             }
         }
+
+        // Boss death collapse: downward serpentine slump & limp tentacles
+        if (deathTime > 0.0F) {
+            float d = Math.clamp(deathTime / 24.0F, 0.0F, 1.0F);
+            this.lowerAbdomen.y += d * 12.0F;
+            this.torso.xRot += d * 0.65F;
+            this.head.xRot += d * 0.45F;
+            this.jaw.xRot += d * 0.40F;
+        }
+    }
+
+    public ModelPart getLowerAbdomen() {
+        return this.lowerAbdomen;
+    }
+
+    public ModelPart getTorso() {
+        return this.torso;
+    }
+
+    public ModelPart getChestCore() {
+        return this.chestCore;
+    }
+
+    public ModelPart getJaw() {
+        return this.jaw;
     }
 }

@@ -2,7 +2,7 @@ package com.latexcraft.v2.entity.sentinel;
 
 import com.latexcraft.ModIds;
 import com.latexcraft.entity.LatexGooProjectileEntity;
-import com.latexcraft.v2.ModIdsV2;
+import com.latexcraft.v2.ModSoundsV2;
 import com.latexcraft.v2.effect.ModEffectsV2;
 import java.util.EnumSet;
 import net.minecraft.core.BlockPos;
@@ -14,7 +14,6 @@ import net.minecraft.network.syncher.EntityDataSerializers;
 import net.minecraft.network.syncher.SynchedEntityData;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
@@ -48,8 +47,9 @@ import net.minecraft.world.phys.Vec3;
  * Hovering chrome-and-obsidian octahedral construct ({@code latexcraft:spire_sentinel}).
  *
  * <p>Surrounded by three counter-rotating armored shield rings, it strafes at aerial standoff
- * range, converges its rings to charge an optic lens beam, and fires rapid 3-round volleys of
- * glowing rose-violet goo bolts while repulsing melee rushers.
+ * range, converges its rotating energy halos with a laser-beam lock-on sightline, and fires rapid
+ * 3-round volleys of glowing rose-violet goo bolts while repulsing melee rushers. All SFX route
+ * directly through {@link ModSoundsV2}.
  */
 public class SpireSentinelEntity extends Monster {
 
@@ -78,7 +78,9 @@ public class SpireSentinelEntity extends Monster {
     private static final DustParticleOptions ROSE_OPTIC_DUST =
             new DustParticleOptions(0xF03CB4, 1.05F);
     private static final DustParticleOptions CYAN_RING_DUST =
-            new DustParticleOptions(0x30E4F8, 0.82F);
+            new DustParticleOptions(0x30E4F8, 0.85F);
+    private static final DustParticleOptions LASER_LOCK_DUST =
+            new DustParticleOptions(0xFF7CE8, 0.72F);
 
     public SpireSentinelEntity(EntityType<? extends Monster> entityType, Level level) {
         super(entityType, level);
@@ -154,7 +156,6 @@ public class SpireSentinelEntity extends Monster {
             spawnClientOpticParticles();
         } else {
             this.setNoGravity(true);
-            // Gentle aerial altitude stabilization when idle so construct hovers smoothly above terrain
             if (this.getTarget() == null) {
                 double groundY = findGroundHeightBelow();
                 double desiredY = groundY + 2.4 + Math.sin(this.tickCount * 0.08) * 0.35;
@@ -172,6 +173,33 @@ public class SpireSentinelEntity extends Monster {
             cursor.move(0, -1, 0);
         }
         return cursor.getY() + 1.0;
+    }
+
+    /** Projects a glowing rose-violet laser-beam sightline and converging halo glow during charge-up. */
+    private void spawnBeamChargeTelegraph(ServerLevel serverLevel, LivingEntity target, int chargeTick) {
+        Vec3 start = new Vec3(this.getX(), this.getEyeY() - 0.05, this.getZ());
+        Vec3 end = new Vec3(target.getX(), target.getY() + target.getBbHeight() * 0.55, target.getZ());
+        Vec3 diff = end.subtract(start);
+        double dist = Math.min(18.0, diff.length());
+        if (dist < 0.5) {
+            return;
+        }
+        Vec3 dir = diff.normalize();
+        float frac = Math.clamp((float) chargeTick / (float) CHARGE_DURATION_TICKS, 0.0F, 1.0F);
+        int samples = 7;
+        for (int i = 1; i <= samples; i++) {
+            double t = ((double) i / (samples + 1)) * dist * (0.4 + 0.6 * frac);
+            double px = start.x + dir.x * t;
+            double py = start.y + dir.y * t;
+            double pz = start.z + dir.z * t;
+            serverLevel.sendParticles(
+                    (i % 2 == 0) ? LASER_LOCK_DUST : ROSE_OPTIC_DUST,
+                    px, py, pz, 1, 0.03, 0.03, 0.03, 0.0);
+        }
+        if (chargeTick >= CHARGE_DURATION_TICKS - 6) {
+            serverLevel.sendParticles(
+                    ParticleTypes.END_ROD, start.x, start.y, start.z, 2, 0.16, 0.16, 0.16, 0.04);
+        }
     }
 
     private void fireRoseGooBolt(ServerLevel serverLevel, LivingEntity target) {
@@ -195,16 +223,16 @@ public class SpireSentinelEntity extends Monster {
                 this.getX(),
                 this.getEyeY(),
                 this.getZ(),
-                resolveSound(SOUND_BEAM_ID, SoundEvents.GUARDIAN_ATTACK),
+                ModSoundsV2.SENTINEL_BEAM.get(),
                 SoundSource.HOSTILE,
-                0.95F,
-                1.18F + this.random.nextFloat() * 0.16F);
+                0.98F,
+                1.14F + this.random.nextFloat() * 0.16F);
         serverLevel.sendParticles(
                 ROSE_OPTIC_DUST,
                 this.getX(),
                 this.getEyeY(),
                 this.getZ(),
-                10,
+                12,
                 0.28,
                 0.28,
                 0.28,
@@ -214,7 +242,7 @@ public class SpireSentinelEntity extends Monster {
                 this.getX(),
                 this.getEyeY(),
                 this.getZ(),
-                4,
+                5,
                 0.2,
                 0.2,
                 0.2,
@@ -227,17 +255,26 @@ public class SpireSentinelEntity extends Monster {
                 this.getX(),
                 this.getEyeY(),
                 this.getZ(),
-                resolveSound(SOUND_BEAM_ID, SoundEvents.BEACON_POWER_SELECT),
+                ModSoundsV2.SENTINEL_BEAM.get(),
                 SoundSource.HOSTILE,
                 1.25F,
                 0.76F);
+        serverLevel.playSound(
+                null,
+                this.getX(),
+                this.getEyeY(),
+                this.getZ(),
+                ModSoundsV2.DIM_CRYSTAL_CHIME.get(),
+                SoundSource.HOSTILE,
+                1.1F,
+                1.35F);
 
-        for (int i = 0; i < 18; i++) {
-            double angle = (Math.PI * 2.0 * i) / 18.0;
-            double px = this.getX() + Math.cos(angle) * 2.2;
-            double pz = this.getZ() + Math.sin(angle) * 2.2;
+        for (int i = 0; i < 22; i++) {
+            double angle = (Math.PI * 2.0 * i) / 22.0;
+            double px = this.getX() + Math.cos(angle) * 2.3;
+            double pz = this.getZ() + Math.sin(angle) * 2.3;
             serverLevel.sendParticles(ROSE_OPTIC_DUST, px, this.getEyeY(), pz, 2, 0.12, 0.12, 0.12, 0.05);
-            serverLevel.sendParticles(CYAN_RING_DUST, px, this.getEyeY(), pz, 1, 0.1, 0.1, 0.1, 0.04);
+            serverLevel.sendParticles(CYAN_RING_DUST, px, this.getEyeY(), pz, 2, 0.1, 0.1, 0.1, 0.04);
         }
 
         AABB pulseBox = this.getBoundingBox().inflate(3.8, 2.5, 3.8);
@@ -260,20 +297,22 @@ public class SpireSentinelEntity extends Monster {
     private void spawnClientOpticParticles() {
         int charge = getChargeTicks();
         if (charge > 0 || isFiringVolley()) {
-            double angle = (this.tickCount * 0.45) + this.random.nextDouble() * Math.PI * 2.0;
-            double radius = Math.max(0.25, 1.15 - getChargeProgress(0.0F) * 0.85);
+            double angle = (this.tickCount * 0.52) + this.random.nextDouble() * Math.PI * 2.0;
+            double radius = Math.max(0.22, 1.25 - getChargeProgress(0.0F) * 0.92);
             double px = this.getX() + Math.cos(angle) * radius;
-            double py = this.getEyeY() + (this.random.nextDouble() - 0.5) * 0.6;
+            double py = this.getEyeY() + (this.random.nextDouble() - 0.5) * 0.55;
             double pz = this.getZ() + Math.sin(angle) * radius;
-            this.level().addParticle(ROSE_OPTIC_DUST, px, py, pz, (this.getX() - px) * 0.12, 0.0, (this.getZ() - pz) * 0.12);
-            if (this.random.nextInt(3) == 0) {
-                this.level().addParticle(ParticleTypes.END_ROD, this.getX(), this.getEyeY(), this.getZ(), 0.0, 0.02, 0.0);
+            this.level().addParticle(
+                    this.random.nextBoolean() ? ROSE_OPTIC_DUST : LASER_LOCK_DUST,
+                    px, py, pz, (this.getX() - px) * 0.14, 0.0, (this.getZ() - pz) * 0.14);
+            if (this.random.nextInt(2) == 0) {
+                this.level().addParticle(ParticleTypes.END_ROD, this.getX(), this.getEyeY(), this.getZ(), 0.0, 0.025, 0.0);
             }
-        } else if (this.random.nextInt(7) == 0) {
-            double angle = this.random.nextDouble() * Math.PI * 2.0;
-            double px = this.getX() + Math.cos(angle) * 0.85;
+        } else if (this.random.nextInt(6) == 0) {
+            double angle = (this.tickCount * 0.22) + this.random.nextDouble() * Math.PI * 2.0;
+            double px = this.getX() + Math.cos(angle) * 0.92;
             double py = this.getY() + 0.55 + this.random.nextDouble() * 0.9;
-            double pz = this.getZ() + Math.sin(angle) * 0.85;
+            double pz = this.getZ() + Math.sin(angle) * 0.92;
             this.level().addParticle(CYAN_RING_DUST, px, py, pz, 0.0, 0.015, 0.0);
         }
     }
@@ -302,15 +341,9 @@ public class SpireSentinelEntity extends Monster {
         this.entityData.set(DATA_FIRING, firing);
     }
 
-    private static SoundEvent resolveSound(String soundPath, SoundEvent fallback) {
-        return BuiltInRegistries.SOUND_EVENT
-                .getOptional(ModIdsV2.id(soundPath))
-                .orElse(fallback);
-    }
-
     @Override
     protected SoundEvent getAmbientSound() {
-        return resolveSound(SOUND_IDLE_ID, SoundEvents.BEACON_AMBIENT);
+        return ModSoundsV2.SENTINEL_IDLE.get();
     }
 
     @Override
@@ -320,16 +353,16 @@ public class SpireSentinelEntity extends Monster {
 
     @Override
     protected SoundEvent getHurtSound(DamageSource damageSource) {
-        return resolveSound(SOUND_HURT_ID, SoundEvents.IRON_GOLEM_HURT);
+        return ModSoundsV2.SENTINEL_HURT.get();
     }
 
     @Override
     protected SoundEvent getDeathSound() {
-        return resolveSound(SOUND_DEATH_ID, SoundEvents.BEACON_DEACTIVATE);
+        return ModSoundsV2.SENTINEL_DEATH.get();
     }
 
     /**
-     * Aerial hover-strafe and 3-round rose-violet goo bolt burst goal.
+     * Aerial hover-strafe, laser-beam sightline charge, and 3-round rose-violet goo bolt burst goal.
      */
     private static final class SentinelHoverStrafeAndVolleyGoal extends Goal {
         private static final double PREFERRED_RANGE = 9.5;
@@ -397,7 +430,6 @@ public class SpireSentinelEntity extends Monster {
                 }
             }
 
-            // Smooth orbital hover velocity around target
             Vec3 toTarget = new Vec3(
                     target.getX() - this.sentinel.getX(),
                     0.0,
@@ -427,7 +459,6 @@ public class SpireSentinelEntity extends Monster {
                 this.repulsorCooldown--;
             }
 
-            // Defensive repulsor pulse when rushed at melee range
             if (distSq <= REPULSOR_DIST_SQ && this.repulsorCooldown <= 0
                     && this.sentinel.level() instanceof ServerLevel serverLevel) {
                 this.sentinel.triggerRepulsorPulse(serverLevel);
@@ -438,7 +469,6 @@ public class SpireSentinelEntity extends Monster {
                         -radial.z * 0.35);
             }
 
-            // Active 3-round volley firing
             if (this.burstRemaining > 0) {
                 this.sentinel.setFiringVolley(true);
                 if (this.burstGapTicks > 0) {
@@ -456,10 +486,12 @@ public class SpireSentinelEntity extends Monster {
                 return;
             }
 
-            // Beam charge buildup
             if (this.chargeTimer > 0) {
                 this.chargeTimer++;
                 this.sentinel.setChargeTicks(this.chargeTimer);
+                if ((this.chargeTimer % 3 == 0) && this.sentinel.level() instanceof ServerLevel serverLevel) {
+                    this.sentinel.spawnBeamChargeTelegraph(serverLevel, target, this.chargeTimer);
+                }
                 if (this.chargeTimer >= CHARGE_DURATION_TICKS) {
                     this.chargeTimer = 0;
                     this.burstRemaining = 3;
@@ -470,7 +502,7 @@ public class SpireSentinelEntity extends Monster {
 
             if (this.attackCooldown > 0) {
                 this.attackCooldown--;
-            } else if (hasLos && distSq <= 484.0) { // 22 blocks
+            } else if (hasLos && distSq <= 484.0) {
                 this.chargeTimer = 1;
                 this.sentinel.setChargeTicks(1);
                 if (this.sentinel.level() instanceof ServerLevel serverLevel) {
@@ -479,10 +511,10 @@ public class SpireSentinelEntity extends Monster {
                             this.sentinel.getX(),
                             this.sentinel.getEyeY(),
                             this.sentinel.getZ(),
-                            resolveSound(SOUND_IDLE_ID, SoundEvents.BEACON_ACTIVATE),
+                            ModSoundsV2.DIM_CRYSTAL_CHIME.get(),
                             SoundSource.HOSTILE,
-                            0.85F,
-                            1.45F);
+                            0.9F,
+                            1.42F);
                 }
             }
         }
