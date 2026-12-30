@@ -139,6 +139,11 @@ public class LatexTankBlock extends BaseEntityBlock {
     }
 
     @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
+    }
+
+    @Override
     protected boolean propagatesSkylightDown(BlockState state) {
         return true;
     }
@@ -286,7 +291,7 @@ public class LatexTankBlock extends BaseEntityBlock {
                 for (int dx = 0; dx < w; dx++) {
                     for (int dz = 0; dz < w; dz++) {
                         cursor.set(origin.getX() + dx, origin.getY() + dy, origin.getZ() + dz);
-                        if (cursor.equals(brokenPos)) {
+                        if (cursor.equals(brokenPos) || !level.isLoaded(cursor)) {
                             continue;
                         }
                         BlockState cur = level.getBlockState(cursor);
@@ -296,6 +301,7 @@ public class LatexTankBlock extends BaseEntityBlock {
                                     Blocks.AIR.defaultBlockState(),
                                     Block.UPDATE_ALL | Block.UPDATE_SUPPRESS_DROPS
                             );
+                            level.invalidateCapabilities(cursor);
                         }
                     }
                 }

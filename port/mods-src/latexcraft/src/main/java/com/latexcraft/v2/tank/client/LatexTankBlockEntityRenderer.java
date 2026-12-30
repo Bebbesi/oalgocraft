@@ -54,6 +54,11 @@ public class LatexTankBlockEntityRenderer
     private static final int SEGMENTS = 24;
     private static final float[] RING_COS = new float[SEGMENTS + 1];
     private static final float[] RING_SIN = new float[SEGMENTS + 1];
+    private static final float[][] STANCHION_COS = new float[LatexTankTier.values().length][];
+    private static final float[][] STANCHION_SIN = new float[LatexTankTier.values().length][];
+    /** Pre-cached sight-gauge outward direction indexed by {@code [facing.get2DDataValue()][hasLadder ? 1 : 0]}. */
+    private static final float[][] GAUGE_DIR_X = new float[4][2];
+    private static final float[][] GAUGE_DIR_Z = new float[4][2];
 
     private static final Identifier TEX_SMALL_STEEL = ModIdsV2.id("textures/block/latex_tank_small_steel.png");
     private static final Identifier TEX_MEDIUM_STEEL = ModIdsV2.id("textures/block/latex_tank_medium_steel.png");
@@ -62,11 +67,34 @@ public class LatexTankBlockEntityRenderer
     private static final Identifier TEX_GLASS = ModIdsV2.id("textures/block/tank_glass_v2.png");
     private static final Identifier TEX_CAUTION = ModIdsV2.id("textures/block/tank_caution_trim_v2.png");
 
+    /** Reusable render-thread scratch coordinate avoiding per-frame {@link BlockPos} allocations. */
+    private final BlockPos.MutableBlockPos scratchLightPos = new BlockPos.MutableBlockPos();
+
     static {
         for (int i = 0; i <= SEGMENTS; i++) {
             double angle = (2.0 * Math.PI * i) / SEGMENTS;
             RING_COS[i] = (float) Math.cos(angle);
             RING_SIN[i] = (float) Math.sin(angle);
+        }
+        for (LatexTankTier tier : LatexTankTier.values()) {
+            int ribs = tier.stanchionCount();
+            float[] cosArr = new float[ribs];
+            float[] sinArr = new float[ribs];
+            for (int i = 0; i < ribs; i++) {
+                double theta = (2.0 * Math.PI * i) / ribs + (Math.PI / ribs);
+                cosArr[i] = (float) Math.cos(theta);
+                sinArr[i] = (float) Math.sin(theta);
+            }
+            STANCHION_COS[tier.ordinal()] = cosArr;
+            STANCHION_SIN[tier.ordinal()] = sinArr;
+        }
+        for (Direction dir : Direction.Plane.HORIZONTAL) {
+            int idx = dir.get2DDataValue();
+            double baseAngle = Math.atan2(dir.getStepZ(), dir.getStepX());
+            GAUGE_DIR_X[idx][0] = (float) Math.cos(baseAngle);
+            GAUGE_DIR_Z[idx][0] = (float) Math.sin(baseAngle);
+            GAUGE_DIR_X[idx][1] = (float) Math.cos(baseAngle + 0.42);
+            GAUGE_DIR_Z[idx][1] = (float) Math.sin(baseAngle + 0.42);
         }
     }
 
@@ -92,8 +120,13 @@ public class LatexTankBlockEntityRenderer
         }
         LatexTankTier tier = blockEntity.getTier();
         if (blockEntity.isAssembled()) {
-            double[] b = tier.computeRenderBounds(pos.getX(), pos.getY(), pos.getZ());
-            return new AABB(b[0], b[1], b[2], b[3], b[4], b[5]);
+            int ox = pos.getX();
+            int oy = pos.getY();
+            int oz = pos.getZ();
+            return new AABB(
+                    tier.renderMinX(ox), tier.renderMinY(oy), tier.renderMinZ(oz),
+                    tier.renderMaxX(ox), tier.renderMaxY(oy), tier.renderMaxZ(oz)
+            );
         }
         return new AABB(
                 pos.getX() - 0.5, pos.getY() - 0.1, pos.getZ() - 0.5,
@@ -139,16 +172,20 @@ public class LatexTankBlockEntityRenderer
         Level level = blockEntity.getLevel();
         state.animTime = (level != null ? level.getGameTime() : 0L) + partialTick;
         if (level != null) {
-            // Sample max light across controller origin & top-center so tall 3x3x4 tanks stay evenly lit.
+            // Sample max light across controller origin & top-center using reusable scratch pos (zero alloc).
             BlockPos origin = blockEntity.getBlockPos();
-            BlockPos topCenter = origin.offset(state.widthBlocks / 2, state.heightBlocks, state.widthBlocks / 2);
+            scratchLightPos.set(
+                    origin.getX() + (state.widthBlocks >> 1),
+                    origin.getY() + state.heightBlocks,
+                    origin.getZ() + (state.widthBlocks >> 1)
+            );
             int bLight = Math.max(
                     level.getBrightness(LightLayer.BLOCK, origin),
-                    level.getBrightness(LightLayer.BLOCK, topCenter)
+                    level.getBrightness(LightLayer.BLOCK, scratchLightPos)
             );
             int sLight = Math.max(
                     level.getBrightness(LightLayer.SKY, origin),
-                    level.getBrightness(LightLayer.SKY, topCenter)
+                    level.getBrightness(LightLayer.SKY, scratchLightPos)
             );
             if (state.liquidType == TankLiquidType.GOO && state.fillRatio > 0.01f) {
                 bLight = Math.max(bLight, 9);
@@ -295,14 +332,14 @@ public class LatexTankBlockEntityRenderer
             emitAnnulusDisk(pose, mat, consumer, cx, cz, outerR - 0.02f, hoopR, hy0, -1.0f, plinthColor, light);
         }
 
-        // 1d. Vertical structural steel stanchions (4 / 6 / 8 columns evenly around perimeter)
-        int ribs = tier.stanchionCount();
+        // 1d. Vertical structural steel stanchions (pre-cached trig tables, zero per-frame Math.cos/sin)
+        float[] ribCos = STANCHION_COS[tier.ordinal()];
+        float[] ribSin = STANCHION_SIN[tier.ordinal()];
         float ribHalfW = (tier == LatexTankTier.SMALL) ? 0.032f : 0.048f;
         float ribDepth = (tier == LatexTankTier.SMALL) ? 0.034f : 0.052f;
-        for (int i = 0; i < ribs; i++) {
-            double theta = (2.0 * Math.PI * i) / ribs + (Math.PI / ribs);
-            float cos = (float) Math.cos(theta);
-            float sin = (float) Math.sin(theta);
+        for (int i = 0; i < ribCos.length; i++) {
+            float cos = ribCos[i];
+            float sin = ribSin[i];
             emitOrientedBox(
                     pose, mat, consumer,
                     cx + cos * (outerR + ribDepth * 0.25f),
@@ -351,10 +388,11 @@ public class LatexTankBlockEntityRenderer
             }
         }
 
-        // 1f. Sight-level gauge steel backing frame offset slightly right of front center
-        float gaugeAngle = (float) Math.atan2(fz, fx) + (tier.hasAccessLadder() ? 0.42f : 0.0f);
-        float gx = (float) Math.cos(gaugeAngle);
-        float gz = (float) Math.sin(gaugeAngle);
+        // 1f. Sight-level gauge steel backing frame (pre-cached direction lookup, zero trig per frame)
+        int dirIdx = facing.get2DDataValue();
+        int ladderSlot = tier.hasAccessLadder() ? 1 : 0;
+        float gx = GAUGE_DIR_X[dirIdx][ladderSlot];
+        float gz = GAUGE_DIR_Z[dirIdx][ladderSlot];
         float gaugeR = outerR + 0.022f;
         emitOrientedBox(
                 pose, mat, consumer,
@@ -543,12 +581,10 @@ public class LatexTankBlockEntityRenderer
             int argb,
             int packedLight
     ) {
-        float fx = facing.getStepX();
-        float fz = facing.getStepZ();
-        boolean hasLadder = h >= 1.8f && outerR > 0.6f;
-        float gaugeAngle = (float) Math.atan2(fz, fx) + (hasLadder ? 0.42f : 0.0f);
-        float gx = (float) Math.cos(gaugeAngle);
-        float gz = (float) Math.sin(gaugeAngle);
+        int dirIdx = facing.get2DDataValue();
+        int ladderSlot = (h >= 1.8f && outerR > 0.6f) ? 1 : 0;
+        float gx = GAUGE_DIR_X[dirIdx][ladderSlot];
+        float gz = GAUGE_DIR_Z[dirIdx][ladderSlot];
         float barHeight = Math.max(0.05f, (h - 0.42f) * fillRatio);
         int r = Math.min(255, ARGB.red(argb) + 32);
         int g = Math.min(255, ARGB.green(argb) + 32);

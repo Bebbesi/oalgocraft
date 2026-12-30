@@ -270,7 +270,7 @@ class CylindricalTankMultiblockTest {
                 }
                 if (m.has("elements") && m.get("elements").isJsonArray()) {
                     JsonArray els = m.getAsJsonArray("elements");
-                    assertTrue(els.size() <= 56, "Tank display model too heavy (" + els.size() + " elems): " + mPath);
+                    assertTrue(els.size() <= 36, "Tank display model exceeds 36 elems (" + els.size() + "): " + mPath);
                     for (JsonElement el : els) {
                         JsonObject obj = el.getAsJsonObject();
                         if (obj.has("rotation")) {
@@ -362,6 +362,138 @@ class CylindricalTankMultiblockTest {
         assertTrue(blockSrc.contains("getOcclusionShape"), "LatexTankBlock must override getOcclusionShape -> Shapes.empty()");
         assertTrue(berSrc.contains("shouldRenderOffScreen"), "BER must override shouldRenderOffScreen");
         assertTrue(berSrc.contains("getRenderBoundingBox"), "BER must override getRenderBoundingBox");
-        assertTrue(berSrc.contains("computeRenderBounds"), "BER must use tier.computeRenderBounds for 3x3x4 Giant Tank");
+        assertTrue(berSrc.contains("renderMaxX") && berSrc.contains("renderMaxY"),
+                "BER must use zero-alloc scalar render bounds for 3x3x4 Giant Tank");
+    }
+
+    @Test
+    void slaveToMasterCapabilityDelegationMathCoversBottomSidesAndTopAcrossAllFourTiers() {
+        int masterX = -48;
+        int masterY = 70;
+        int masterZ = 128;
+
+        for (LatexTankTier tier : LatexTankTier.values()) {
+            int w = tier.widthBlocks();
+            int h = tier.heightBlocks();
+            int checkedParts = 0;
+
+            for (int ly = 0; ly < h; ly++) {
+                for (int lx = 0; lx < w; lx++) {
+                    for (int lz = 0; lz < w; lz++) {
+                        int partX = masterX + lx;
+                        int partY = masterY + ly;
+                        int partZ = masterZ + lz;
+                        int offX = masterX - partX;
+                        int offY = masterY - partY;
+                        int offZ = masterZ - partZ;
+
+                        assertTrue(tier.isValidLocalCoord(lx, ly, lz),
+                                tier + " local coord valid (" + lx + "," + ly + "," + lz + ")");
+                        assertTrue(tier.isValidMasterOffset(offX, offY, offZ, lx, ly, lz),
+                                tier + " slave offset valid for bottom/side/top");
+
+                        int[] resolved = LatexTankTier.resolveMasterCoord(partX, partY, partZ, offX, offY, offZ);
+                        assertEquals(masterX, resolved[0]);
+                        assertEquals(masterY, resolved[1]);
+                        assertEquals(masterZ, resolved[2]);
+                        checkedParts++;
+                    }
+                }
+            }
+            assertEquals(tier.totalBlocks(), checkedParts,
+                    tier + " must delegate capability cleanly across every single part");
+
+            // Reject out-of-range or mismatched offsets
+            assertFalse(tier.isValidMasterOffset(-w, 0, 0, w, 0, 0));
+            assertFalse(tier.isValidMasterOffset(0, -h, 0, 0, h, 0));
+            assertFalse(tier.isValidMasterOffset(-1, 0, 0, 0, 0, 0));
+        }
+    }
+
+    @Test
+    void nbtRoundtripSanitizationPreservesValidStateAndRejectsCorruptOffsetsOrVolumes() {
+        for (LatexTankTier tier : LatexTankTier.values()) {
+            int cap = tier.multiblockCapacityMb();
+            int lx = tier.widthBlocks() - 1;
+            int ly = tier.heightBlocks() - 1;
+            int lz = tier.widthBlocks() - 1;
+
+            // Valid assembled top-corner slave roundtrip
+            LatexTankTier.SanitizedTankState valid = tier.sanitizeNbtState(
+                    "white_latex", cap / 2, true, -lx, -ly, -lz, lx, ly, lz
+            );
+            assertEquals(TankLiquidType.WHITE_LATEX, valid.liquidType());
+            assertEquals(cap / 2, valid.fillAmountMb());
+            assertTrue(valid.assembled());
+            assertEquals(-lx, valid.masterOffsetX());
+            assertEquals(-ly, valid.masterOffsetY());
+            assertEquals(-lz, valid.masterOffsetZ());
+            assertEquals(lx, valid.localX());
+            assertEquals(ly, valid.localY());
+            assertEquals(lz, valid.localZ());
+
+            // Oversized volume clamps strictly to tier multiblock capacity
+            LatexTankTier.SanitizedTankState over = tier.sanitizeNbtState(
+                    "goo", Integer.MAX_VALUE, true, 0, 0, 0, 0, 0, 0
+            );
+            assertEquals(TankLiquidType.GOO, over.liquidType());
+            assertEquals(cap, over.fillAmountMb());
+            assertTrue(over.assembled());
+
+            // Negative / zero amount or unknown liquid resets cleanly to EMPTY
+            LatexTankTier.SanitizedTankState neg = tier.sanitizeNbtState(
+                    "black_latex", -500, true, 0, 0, 0, 0, 0, 0
+            );
+            assertEquals(TankLiquidType.EMPTY, neg.liquidType());
+            assertEquals(0, neg.fillAmountMb());
+
+            LatexTankTier.SanitizedTankState badLiquid = tier.sanitizeNbtState(
+                    "not_a_real_liquid", 5000, true, 0, 0, 0, 0, 0, 0
+            );
+            assertEquals(TankLiquidType.EMPTY, badLiquid.liquidType());
+            assertEquals(0, badLiquid.fillAmountMb());
+
+            // Corrupt out-of-range master offset safely degrades to un-assembled (0,0,0)
+            LatexTankTier.SanitizedTankState corruptOffset = tier.sanitizeNbtState(
+                    "black_latex", 1000, true, -999, 42, 17, 999, 0, 0
+            );
+            assertFalse(corruptOffset.assembled());
+            assertEquals(0, corruptOffset.masterOffsetX());
+            assertEquals(0, corruptOffset.masterOffsetY());
+            assertEquals(0, corruptOffset.masterOffsetZ());
+        }
+    }
+
+    @Test
+    void tankHardeningEnforcesImmoveablePushReactionCapabilityNullSafetySyncAndZeroAllocBer() throws IOException {
+        Path tankJava = projectRoot.resolve("src/main/java/com/latexcraft/v2/tank");
+        String modSrc = Files.readString(tankJava.resolve("ModTanksV2.java"), StandardCharsets.UTF_8);
+        String blockSrc = Files.readString(tankJava.resolve("LatexTankBlock.java"), StandardCharsets.UTF_8);
+        String beSrc = Files.readString(tankJava.resolve("LatexTankBlockEntity.java"), StandardCharsets.UTF_8);
+        String berSrc = Files.readString(tankJava.resolve("client/LatexTankBlockEntityRenderer.java"), StandardCharsets.UTF_8);
+
+        // 1. Piston immunity (MC 26.4 PushReaction.IMMOVEABLE == legacy PushReaction.BLOCK)
+        assertTrue(modSrc.contains("PushReaction.IMMOVEABLE"),
+                "ModTanksV2 must enforce PushReaction.IMMOVEABLE so pistons cannot shear multiblocks");
+        assertTrue(blockSrc.contains("useShapeForLightOcclusion"),
+                "LatexTankBlock must disable shape light occlusion");
+
+        // 2. Capability null-safety, chunk-edge guard & invalidation
+        assertTrue(modSrc.contains("!tank.isRemoved()"),
+                "Capabilities.Fluid.BLOCK provider must null-guard removed tanks");
+        assertTrue(beSrc.contains("resolveValidController"),
+                "LatexTankBlockEntity must expose resolveValidController for null-safe capability delegation");
+        assertTrue(beSrc.contains("level.isLoaded(masterPos)"),
+                "Slave-to-master lookup must guard level.isLoaded(masterPos) across chunk boundaries");
+        assertTrue(beSrc.contains("invalidateCapabilities"),
+                "Tank lifecycle must invalidate NeoForge capability caches on formation, load, and removal");
+        assertTrue(beSrc.contains("handleUpdateTag") && beSrc.contains("sanitizeNbtState"),
+                "Tank BE must sanitize NBT on chunk load and multiplayer handleUpdateTag sync");
+
+        // 3. Zero per-frame heap/trig allocations in BER
+        assertTrue(berSrc.contains("STANCHION_COS") && berSrc.contains("GAUGE_DIR_X"),
+                "BER must pre-cache stanchion and sight-gauge trig tables");
+        assertTrue(berSrc.contains("scratchLightPos"),
+                "BER must reuse MutableBlockPos for light sampling instead of allocating BlockPos per frame");
     }
 }

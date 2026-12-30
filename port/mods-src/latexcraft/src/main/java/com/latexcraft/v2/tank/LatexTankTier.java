@@ -241,6 +241,31 @@ public enum LatexTankTier {
         };
     }
 
+    /** Zero-allocation scalar BER render-bound accessors for {@code getRenderBoundingBox}. */
+    public double renderMinX(int originX) {
+        return originX - RENDER_BOUNDS_XZ_MARGIN;
+    }
+
+    public double renderMinY(int originY) {
+        return originY - RENDER_BOUNDS_Y_BOTTOM_MARGIN;
+    }
+
+    public double renderMinZ(int originZ) {
+        return originZ - RENDER_BOUNDS_XZ_MARGIN;
+    }
+
+    public double renderMaxX(int originX) {
+        return originX + footprintWidth + RENDER_BOUNDS_XZ_MARGIN;
+    }
+
+    public double renderMaxY(int originY) {
+        return originY + maxHeight + RENDER_BOUNDS_Y_TOP_MARGIN;
+    }
+
+    public double renderMaxZ(int originZ) {
+        return originZ + footprintWidth + RENDER_BOUNDS_XZ_MARGIN;
+    }
+
     /**
      * Computes world-space BER render bounding box {@code [minX, minY, minZ, maxX, maxY, maxZ]}
      * for a controller at {@code (originX, originY, originZ)} enclosing the full {@code W x H x W}
@@ -249,13 +274,88 @@ public enum LatexTankTier {
      */
     public double[] computeRenderBounds(int originX, int originY, int originZ) {
         return new double[]{
-                originX - RENDER_BOUNDS_XZ_MARGIN,
-                originY - RENDER_BOUNDS_Y_BOTTOM_MARGIN,
-                originZ - RENDER_BOUNDS_XZ_MARGIN,
-                originX + footprintWidth + RENDER_BOUNDS_XZ_MARGIN,
-                originY + maxHeight + RENDER_BOUNDS_Y_TOP_MARGIN,
-                originZ + footprintWidth + RENDER_BOUNDS_XZ_MARGIN
+                renderMinX(originX),
+                renderMinY(originY),
+                renderMinZ(originZ),
+                renderMaxX(originX),
+                renderMaxY(originY),
+                renderMaxZ(originZ)
         };
+    }
+
+    /** Returns {@code true} if {@code (lx, ly, lz)} lies strictly inside {@code [0..W-1]x[0..H-1]x[0..W-1]}. */
+    public boolean isValidLocalCoord(int lx, int ly, int lz) {
+        return lx >= 0 && lx < footprintWidth
+                && ly >= 0 && ly < maxHeight
+                && lz >= 0 && lz < footprintWidth;
+    }
+
+    /**
+     * Validates that a multiblock part's {@code (masterOffsetX/Y/Z)} is consistent with its local
+     * coordinate {@code (lx, ly, lz)} and lies within this tier's {@code W x H x W} bounds.
+     */
+    public boolean isValidMasterOffset(int masterOffsetX, int masterOffsetY, int masterOffsetZ, int lx, int ly, int lz) {
+        return isValidLocalCoord(lx, ly, lz)
+                && masterOffsetX == -lx
+                && masterOffsetY == -ly
+                && masterOffsetZ == -lz;
+    }
+
+    /** Resolves the canonical master coordinates {@code [mx, my, mz]} from any slave block position. */
+    public static int[] resolveMasterCoord(
+            int posX, int posY, int posZ,
+            int masterOffsetX, int masterOffsetY, int masterOffsetZ
+    ) {
+        return new int[]{posX + masterOffsetX, posY + masterOffsetY, posZ + masterOffsetZ};
+    }
+
+    /** Pure-Java snapshot of validated NBT tank state produced by {@link #sanitizeNbtState}. */
+    public record SanitizedTankState(
+            LatexV2Contracts.TankLiquidType liquidType,
+            int fillAmountMb,
+            boolean assembled,
+            int masterOffsetX,
+            int masterOffsetY,
+            int masterOffsetZ,
+            int localX,
+            int localY,
+            int localZ
+    ) {}
+
+    /**
+     * Sanitizes persisted NBT fields on chunk reload or client sync so corrupt/oversized volumes,
+     * unknown liquid names, or out-of-range slave offsets never cause desync or out-of-bounds reads.
+     */
+    public SanitizedTankState sanitizeNbtState(
+            String rawLiquidType,
+            int rawFillAmountMb,
+            boolean rawAssembled,
+            int rawMasterOffsetX,
+            int rawMasterOffsetY,
+            int rawMasterOffsetZ,
+            int rawLocalX,
+            int rawLocalY,
+            int rawLocalZ
+    ) {
+        LatexV2Contracts.TankLiquidType parsed = LatexV2Contracts.TankLiquidType.fromName(rawLiquidType);
+        int clampedAmount = clampMultiblockAmount(rawFillAmountMb);
+        LatexV2Contracts.TankLiquidType effectiveLiquid;
+        if (clampedAmount <= 0 || !parsed.isFilled()) {
+            effectiveLiquid = LatexV2Contracts.TankLiquidType.EMPTY;
+            clampedAmount = 0;
+        } else {
+            effectiveLiquid = parsed;
+        }
+
+        if (rawAssembled && isValidMasterOffset(
+                rawMasterOffsetX, rawMasterOffsetY, rawMasterOffsetZ, rawLocalX, rawLocalY, rawLocalZ)) {
+            return new SanitizedTankState(
+                    effectiveLiquid, clampedAmount, true,
+                    rawMasterOffsetX, rawMasterOffsetY, rawMasterOffsetZ,
+                    rawLocalX, rawLocalY, rawLocalZ
+            );
+        }
+        return new SanitizedTankState(effectiveLiquid, clampedAmount, false, 0, 0, 0, 0, 0, 0);
     }
 
     // -------------------------------------------------------------------------
