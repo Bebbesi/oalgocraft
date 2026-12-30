@@ -1,0 +1,106 @@
+{
+  "parent": "latexcraft:v2_enter_dimension",
+  "display": {
+    "icon": {
+      "id": "latexcraft:resin_lotus"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.aquatic_depths_explorer.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.aquatic_depths_explorer.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "slay_latex_manta_ray": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:latex_manta_ray"
+          }
+        }
+      }
+    },
+    "slay_goo_jellyfish": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:goo_jellyfish"
+          }
+        }
+      }
+    },
+    "slay_obsidian_eel_serpent": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:obsidian_eel_serpent"
+          }
+        }
+      }
+    },
+    "slay_pearlescent_nautilus": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:pearlescent_nautilus"
+          }
+        }
+      }
+    },
+    "visit_pearlescent_latex_marsh": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:pearlescent_latex_marsh"
+            }
+          }
+        }
+      }
+    },
+    "visit_latex_basin": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:latex_basin"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "slay_latex_manta_ray",
+      "slay_goo_jellyfish",
+      "slay_obsidian_eel_serpent",
+      "slay_pearlescent_nautilus",
+      "visit_pearlescent_latex_marsh",
+      "visit_latex_basin"
+    ]
+  ],
+  "rewards": {
+    "experience": 150
+  }
+}

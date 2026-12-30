@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 895641209,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:sunken_latex_lighthouse",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:pearlescent_stilt_outpost",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:flooded_resin_lockgate",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:floating_goo_research_barge",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:bioluminescent_tide_shrine",
+      "weight": 3
+    }
+  ]
+}

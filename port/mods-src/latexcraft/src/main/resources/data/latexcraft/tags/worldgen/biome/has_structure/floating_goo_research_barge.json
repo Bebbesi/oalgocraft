@@ -1,0 +1,10 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:latex_basin",
+    {
+      "id": "latexcraft:pearlescent_latex_marsh",
+      "required": false
+    }
+  ]
+}

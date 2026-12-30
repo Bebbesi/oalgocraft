@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/obsidian_eel_serpent_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -15002332
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -874380
+      }
+    ]
+  }
+}

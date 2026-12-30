@@ -512,7 +512,7 @@ class LatexAdvancementsAndAudioTest {
         JsonObject enUs = parseNoBom(assetsRoot.resolve("lang/en_us.json"));
         JsonObject itIt = parseNoBom(assetsRoot.resolve("lang/it_it.json"));
 
-        assertEquals(65, soundsJson.size(), "Expected 65 sound events (8 v1 + 57 v2/v1.0.56/Phase-5)");
+        assertEquals(77, soundsJson.size(), "Expected 77 sound events (8 v1 + 69 v2/v3)");
 
         Set<String> v2Ids = Set.copyOf(ModIdsV2.SOUND_IDS);
         for (Map.Entry<String, JsonElement> entry : soundsJson.entrySet()) {

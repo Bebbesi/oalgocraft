@@ -1,0 +1,38 @@
+{
+  "fallback": "latexcraft:mega_abyssal_labyrinth_vault/caps",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:mega_abyssal_labyrinth_vault/corridor_goo_trap_gauntlet",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:mega_abyssal_labyrinth_vault/corridor_lever_lock_puzzle",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:mega_abyssal_labyrinth_vault/corridor_bouncer_chasm",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    }
+  ]
+}

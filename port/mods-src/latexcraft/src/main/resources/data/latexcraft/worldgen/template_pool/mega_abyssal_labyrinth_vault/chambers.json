@@ -1,0 +1,38 @@
+{
+  "fallback": "latexcraft:mega_abyssal_labyrinth_vault/caps",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:mega_abyssal_labyrinth_vault/shrine_amethyst_crystal_sanctum",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:mega_abyssal_labyrinth_vault/shrine_crimson_amber_reliquary",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:mega_abyssal_labyrinth_vault/chamber_obsidian_puzzle_vault",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    }
+  ]
+}

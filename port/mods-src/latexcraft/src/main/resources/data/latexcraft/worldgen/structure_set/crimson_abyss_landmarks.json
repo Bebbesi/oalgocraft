@@ -1,0 +1,34 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 897954137,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:crimson_grotto_bell_tower",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyss_canyon_suspension_bridge",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:glowing_resin_alchemist_hut",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:rose_crystal_monolith_circle",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyssal_overlook_balcony",
+      "weight": 3
+    }
+  ]
+}

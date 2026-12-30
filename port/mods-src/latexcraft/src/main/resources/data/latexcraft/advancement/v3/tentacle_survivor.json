@@ -1,0 +1,63 @@
+{
+  "parent": "latexcraft:v2/slay_latex_predators",
+  "display": {
+    "icon": {
+      "id": "latexcraft:spiral_latex_vine"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.tentacle_survivor.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.tentacle_survivor.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "slay_latex_tendril_horror": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:latex_tendril_horror"
+          }
+        }
+      }
+    },
+    "slay_velvet_lasher_polyp": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:velvet_lasher_polyp"
+          }
+        }
+      }
+    },
+    "slay_abyssal_kraken_spawn": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:abyssal_kraken_spawn"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "slay_latex_tendril_horror",
+      "slay_velvet_lasher_polyp",
+      "slay_abyssal_kraken_spawn"
+    ]
+  ],
+  "rewards": {
+    "experience": 200
+  }
+}

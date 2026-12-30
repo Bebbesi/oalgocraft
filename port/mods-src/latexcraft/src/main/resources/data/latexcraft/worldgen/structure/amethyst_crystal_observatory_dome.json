@@ -1,0 +1,36 @@
+{
+  "type": "minecraft:jigsaw",
+  "biomes": "#latexcraft:has_structure/amethyst_crystal_observatory_dome",
+  "max_distance_from_center": 64,
+  "project_start_to_heightmap": "WORLD_SURFACE_WG",
+  "size": 1,
+  "spawn_overrides": {
+    "monster": {
+      "bounding_box": "full",
+      "spawns": [
+        {
+          "type": "latexcraft:goo_swooper",
+          "count": 1,
+          "weight": 6
+        },
+        {
+          "type": "latexcraft:spire_sentinel",
+          "count": 1,
+          "weight": 5
+        },
+        {
+          "type": "latexcraft:latex_drone",
+          "count": 2,
+          "weight": 5
+        }
+      ]
+    }
+  },
+  "start_height": {
+    "absolute": -5
+  },
+  "start_pool": "latexcraft:amethyst_crystal_observatory_dome",
+  "step": "surface_structures",
+  "terrain_adaptation": "beard_thin",
+  "use_expansion_hack": false
+}

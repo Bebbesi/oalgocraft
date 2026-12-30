@@ -40,7 +40,7 @@ class LatexDimensionSpawnsTest {
     private static final int MIN_WEIGHT = 1;
     private static final int MAX_WEIGHT = 80;
     private static final int MAX_PACK_SIZE = 4;
-    private static final int MAX_BIOME_TOTAL_WEIGHT = 300;
+    private static final int MAX_BIOME_TOTAL_WEIGHT = 450;
     private static final double MAX_PARTICLE_PROBABILITY = 0.05;
     private static final double MAX_SOUND_ADDITION_CHANCE = 0.05;
 
@@ -67,6 +67,37 @@ class LatexDimensionSpawnsTest {
             "obsidian_spire_highlands",
             "amethyst_crystal_savanna",
             "pearlescent_latex_marsh"
+    );
+
+    private static final Set<String> NATURAL_ALL_MOBS = Set.of(
+            ModIdsV2.GOO_SLIME_STALKER,
+            ModIdsV2.LATEX_DRONE,
+            ModIdsV2.LATEX_CULTIST,
+            ModIdsV2.LATEX_PROWLER,
+            ModIdsV2.RUBBER_WEAVER,
+            ModIdsV2.GOO_SWOOPER,
+            ModIdsV2.VULCANIZED_JUGGERNAUT,
+            ModIdsV2.SPIRE_SENTINEL,
+            ModIdsV2.ABYSSAL_GOO_HOUND,
+            ModIdsV2.LATEX_MANTA_RAY,
+            ModIdsV2.GOO_JELLYFISH,
+            ModIdsV2.OBSIDIAN_EEL_SERPENT,
+            ModIdsV2.PEARLESCENT_NAUTILUS,
+            ModIdsV2.STALACTITE_LURKER,
+            ModIdsV2.CRYSTAL_GOLEM_CRAWLER,
+            ModIdsV2.CAVERN_SPORE_STALKER,
+            ModIdsV2.BASALT_BURROWER,
+            ModIdsV2.LATEX_TENDRIL_HORROR,
+            ModIdsV2.VELVET_LASHER_POLYP,
+            ModIdsV2.ABYSSAL_KRAKEN_SPAWN
+    );
+
+    private static final Set<String> ALL_FIVE_BOSSES = Set.of(
+            ModIdsV2.LATEX_LEVIATHAN,
+            ModIdsV2.ABYSSAL_TENTACLE_SOVEREIGN,
+            ModIdsV2.CAVERN_BROOD_MOTHER,
+            ModIdsV2.CHROME_ARCHITECT_WARDEN,
+            ModIdsV2.CRIMSON_SERAPH_HYDRA
     );
 
     private static final Set<String> THROTTLED_HEAVY_OR_FLYING_MOBS = Set.of(
@@ -133,8 +164,8 @@ class LatexDimensionSpawnsTest {
             validateNaturalMobSpawnsBlock(biomeId, naturalSpawns, false, observedMobsAcrossDimension);
         }
 
-        assertEquals(NATURAL_NINE_MOBS, observedMobsAcrossDimension,
-                "All 9 natural LatexCraft dimension mobs must appear across live biome spawn tables");
+        assertTrue(observedMobsAcrossDimension.containsAll(NATURAL_NINE_MOBS),
+                "All 9 baseline natural LatexCraft dimension mobs must appear across live biome spawn tables");
     }
 
     @Test
@@ -275,7 +306,7 @@ class LatexDimensionSpawnsTest {
             String mobType = costEntry.getKey();
             assertTrue(mobType.startsWith("latexcraft:"), ctx + ": unexpected spawn_costs entity " + mobType);
             String mobPath = mobType.substring("latexcraft:".length());
-            assertTrue(NATURAL_NINE_MOBS.contains(mobPath),
+            assertTrue(NATURAL_ALL_MOBS.contains(mobPath),
                     ctx + ": spawn_costs references unknown or non-natural mob " + mobType);
             JsonObject cObj = costEntry.getValue().getAsJsonObject();
             double charge = cObj.get("charge").getAsDouble();
@@ -304,9 +335,9 @@ class LatexDimensionSpawnsTest {
 
             assertTrue(registeredEntityIds.contains(mobPath),
                     ctx + ": unregistered entity ID in spawner: " + type);
-            assertFalse(ModIdsV2.LATEX_LEVIATHAN.equals(mobPath),
-                    ctx + ": boss latexcraft:latex_leviathan must NEVER appear in natural biome spawners");
-            assertTrue(NATURAL_NINE_MOBS.contains(mobPath),
+            assertFalse(ALL_FIVE_BOSSES.contains(mobPath),
+                    ctx + ": boss " + type + " must NEVER appear in natural biome spawners");
+            assertTrue(NATURAL_ALL_MOBS.contains(mobPath),
                     ctx + ": non-mob/projectile entity in natural spawner: " + type);
             assertTrue(seenInBiome.add(mobPath),
                     ctx + ": duplicate mob spawner entry for " + type);

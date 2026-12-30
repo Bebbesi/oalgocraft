@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/basalt_burrower_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -13622241
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -36024
+      }
+    ]
+  }
+}

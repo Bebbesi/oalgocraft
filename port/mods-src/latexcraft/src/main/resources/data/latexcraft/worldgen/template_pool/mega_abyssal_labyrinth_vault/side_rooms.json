@@ -1,0 +1,27 @@
+{
+  "fallback": "latexcraft:mega_abyssal_labyrinth_vault/caps",
+  "elements": [
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:mega_abyssal_labyrinth_vault/side_trap_crypt_alcove",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    },
+    {
+      "weight": 2,
+      "element": {
+        "element_type": "minecraft:single_pool_element",
+        "location": "latexcraft:mega_abyssal_labyrinth_vault/side_crystal_meditation_niche",
+        "processors": {
+          "processors": []
+        },
+        "projection": "rigid"
+      }
+    }
+  ]
+}

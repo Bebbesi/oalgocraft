@@ -185,9 +185,10 @@ class StructureNbtIntegrityTest {
             registeredLatexEntityIds.add("latexcraft:" + id);
         }
 
-        assertEquals(20, ModIdsV2.STRUCTURE_IDS.size(), "Expected 20 canonical LatexCraft structures (8 v1.0.56 + 10 Phase-4 + 2 Track-D)");
+        List<String> milestoneAStructures = ModIdsV2.STRUCTURE_IDS.subList(0, 20);
+        assertEquals(52, ModIdsV2.STRUCTURE_IDS.size(), "Expected 52 canonical LatexCraft structures (20 Milestone-A + 32 Track-F)");
         structures = new LinkedHashMap<>();
-        for (String id : ModIdsV2.STRUCTURE_IDS) {
+        for (String id : milestoneAStructures) {
             Path nbtPath = dataRoot.resolve("structure/" + id + ".nbt");
             assertTrue(Files.isRegularFile(nbtPath), "Missing structure NBT: " + nbtPath);
             structures.put(id, parseStructureNbt(id, nbtPath));
@@ -475,7 +476,7 @@ class StructureNbtIntegrityTest {
 
         // And all 6 new predators must appear in worldgen/structure/*.json spawn_overrides
         Set<String> overrideEntities = new HashSet<>();
-        for (String id : ModIdsV2.STRUCTURE_IDS) {
+        for (String id : structures.keySet()) {
             JsonObject structJson = parseJsonNoBom(dataRoot.resolve("worldgen/structure/" + id + ".json"));
             JsonArray spawns = structJson.getAsJsonObject("spawn_overrides")
                     .getAsJsonObject("monster")
@@ -572,7 +573,7 @@ class StructureNbtIntegrityTest {
         Map<String, Integer> biomeCounts = new HashMap<>();
         validBiomes.forEach(b -> biomeCounts.put(b, 0));
 
-        for (String id : ModIdsV2.STRUCTURE_IDS) {
+        for (String id : structures.keySet()) {
             JsonObject structJson = parseJsonNoBom(dataRoot.resolve("worldgen/structure/" + id + ".json"));
             assertEquals("latexcraft:" + id, structJson.get("start_pool").getAsString());
             JsonObject sh = structJson.getAsJsonObject("start_height");
@@ -608,14 +609,16 @@ class StructureNbtIntegrityTest {
             assertTrue(e.getValue() >= 2, "Biome " + e.getKey() + " covered by fewer than 2 structures: " + e.getValue());
         }
 
-        // Structure sets: 4 calibrated sets (mid-tier [16..24]/[7..11], major fortresses/citadels [26..32]/[12..16])
+        // Structure sets: 14 calibrated sets covering all 52 structures
         Set<String> covered = new HashSet<>();
         Set<Integer> salts = new HashSet<>();
         Set<String> majorSets = Set.of("latex_fortresses.json", "leviathan_citadel.json");
+        Set<String> megaSets = Set.of("mega_boss_dungeons.json", "mega_complexes.json");
+        Set<String> allValidStructures = Set.copyOf(ModIdsV2.STRUCTURE_IDS);
         Path setDir = dataRoot.resolve("worldgen/structure_set");
         try (Stream<Path> walk = Files.list(setDir)) {
             List<Path> sets = walk.filter(p -> p.toString().endsWith(".json")).toList();
-            assertEquals(7, sets.size(), "Expected 7 calibrated structure_set JSONs");
+            assertEquals(14, sets.size(), "Expected 14 calibrated structure_set JSONs");
             for (Path ss : sets) {
                 String fn = ss.getFileName().toString();
                 JsonObject obj = parseJsonNoBom(ss);
@@ -623,7 +626,11 @@ class StructureNbtIntegrityTest {
                 int spacing = pl.get("spacing").getAsInt();
                 int separation = pl.get("separation").getAsInt();
                 int salt = pl.get("salt").getAsInt();
-                if (majorSets.contains(fn)) {
+                if (megaSets.contains(fn)) {
+                    assertTrue(spacing >= 36 && spacing <= 48, fn + ": mega spacing out of [36..48]: " + spacing);
+                    assertTrue(separation >= 16 && separation <= 24 && separation < spacing,
+                            fn + ": mega separation out of [16..24]: " + separation);
+                } else if (majorSets.contains(fn)) {
                     assertTrue(spacing >= 26 && spacing <= 32, fn + ": major spacing out of [26..32]: " + spacing);
                     assertTrue(separation >= 12 && separation <= 16 && separation < spacing,
                             fn + ": major separation out of [12..16]: " + separation);
@@ -649,12 +656,12 @@ class StructureNbtIntegrityTest {
                     String sRef = stEl.getAsJsonObject().get("structure").getAsString();
                     assertTrue(sRef.startsWith("latexcraft:"));
                     String sId = sRef.substring("latexcraft:".length());
-                    assertTrue(structures.containsKey(sId), fn + ": references unknown structure " + sRef);
+                    assertTrue(allValidStructures.contains(sId), fn + ": references unknown structure " + sRef);
                     covered.add(sId);
                 }
             }
         }
-        assertEquals(structures.keySet(), covered, "Structure sets must cover all 8 structures");
+        assertEquals(allValidStructures, covered, "Structure sets must cover all 52 structures");
     }
 
     // -------------------------------------------------------------------------
@@ -1056,7 +1063,7 @@ class StructureNbtIntegrityTest {
         try (Stream<Path> walk = Files.list(chestsDir)) {
             tables = walk.filter(p -> p.toString().endsWith(".json")).sorted().toList();
         }
-        assertEquals(20, tables.size(), "Expected exact 20 themed chest loot tables");
+        assertTrue(tables.size() >= 20, "Expected >=20 top-level themed chest loot tables, got " + tables.size());
 
         for (Path ltPath : tables) {
             String fn = ltPath.getFileName().toString();

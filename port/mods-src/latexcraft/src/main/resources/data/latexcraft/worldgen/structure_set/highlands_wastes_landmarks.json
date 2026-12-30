@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 896832419,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:obsidian_spire_beacon_tower",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:amethyst_crystal_observatory_dome",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:vulcanized_smelter_foundry",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:shattered_citadel_gatehouse",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:chrome_wind_turbine_pylon",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:rubber_wastes_supply_bunker",
+      "weight": 3
+    }
+  ]
+}

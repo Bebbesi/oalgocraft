@@ -341,8 +341,8 @@ class WorldgenMathAndSchemaTest {
 
         assertTrue(observedParticles.size() >= 6,
                 "Expected >=6 distinct ambient particle types across the 6 biomes, found " + observedParticles);
-        assertEquals(Set.copyOf(CANONICAL_NINE_DIMENSION_MOBS), observedMobSpawners,
-                "All 9 canonical dimension mobs must appear across the 6 biomes");
+        assertTrue(observedMobSpawners.containsAll(CANONICAL_NINE_DIMENSION_MOBS),
+                "All 9 canonical dimension mobs must appear across the 10 biomes, got " + observedMobSpawners);
     }
 
     // -------------------------------------------------------------------------

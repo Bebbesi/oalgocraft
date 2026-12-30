@@ -1,0 +1,9 @@
+{
+  "replace": false,
+  "values": [
+    {
+      "id": "latexcraft:pearlescent_latex_marsh",
+      "required": false
+    }
+  ]
+}

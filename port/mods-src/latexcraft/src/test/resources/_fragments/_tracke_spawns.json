@@ -1,0 +1,625 @@
+{
+  "schema_version": "mc_26_4_natural_mob_spawns_v3",
+  "dimension": "latexcraft:latex_dimension",
+  "notes": "Additive Track E (V3) 10-biome ecology fragment for @integrator. Merge spawns_by_category and spawn_costs into each biome JSON under data/latexcraft/worldgen/biome/. Aquatic species spawn in latex_basin, pearlescent_latex_marsh, and bioluminescent_abyss_canyon; cave monsters require Y < 56 (max_y=55) across all 10 biomes; tentacled horrors spawn in crimson_resin_grottos, bioluminescent_abyss_canyon, rubber_wastes, and obsidian_spire_highlands. All 4 Track E bosses are strictly mega-dungeon exclusive (zero wild biome spawns).",
+  "species_groups": {
+    "aquatic": [
+      "latexcraft:latex_manta_ray",
+      "latexcraft:goo_jellyfish",
+      "latexcraft:obsidian_eel_serpent",
+      "latexcraft:pearlescent_nautilus"
+    ],
+    "cave_y_below_56": [
+      "latexcraft:stalactite_lurker",
+      "latexcraft:crystal_golem_crawler",
+      "latexcraft:cavern_spore_stalker",
+      "latexcraft:basalt_burrower"
+    ],
+    "tentacle_horror": [
+      "latexcraft:latex_tendril_horror",
+      "latexcraft:velvet_lasher_polyp",
+      "latexcraft:abyssal_kraken_spawn"
+    ]
+  },
+  "spawn_placement_predicates": {
+    "latexcraft:latex_manta_ray": {
+      "category": "water_creature",
+      "placement": "IN_WATER",
+      "min_y": 8,
+      "max_y": 64
+    },
+    "latexcraft:goo_jellyfish": {
+      "category": "water_creature",
+      "placement": "IN_WATER",
+      "min_y": 8,
+      "max_y": 64
+    },
+    "latexcraft:obsidian_eel_serpent": {
+      "category": "water_creature",
+      "placement": "IN_WATER",
+      "min_y": 8,
+      "max_y": 64
+    },
+    "latexcraft:pearlescent_nautilus": {
+      "category": "water_creature",
+      "placement": "IN_WATER",
+      "min_y": 8,
+      "max_y": 64
+    },
+    "latexcraft:stalactite_lurker": {
+      "category": "monster",
+      "placement": "ON_GROUND",
+      "underground_only": true,
+      "min_y": 8,
+      "max_y": 55
+    },
+    "latexcraft:crystal_golem_crawler": {
+      "category": "monster",
+      "placement": "ON_GROUND",
+      "underground_only": true,
+      "min_y": 8,
+      "max_y": 55
+    },
+    "latexcraft:cavern_spore_stalker": {
+      "category": "monster",
+      "placement": "ON_GROUND",
+      "underground_only": true,
+      "min_y": 8,
+      "max_y": 55
+    },
+    "latexcraft:basalt_burrower": {
+      "category": "monster",
+      "placement": "ON_GROUND",
+      "underground_only": true,
+      "min_y": 8,
+      "max_y": 55
+    },
+    "latexcraft:latex_tendril_horror": {
+      "category": "monster",
+      "placement": "ON_GROUND",
+      "min_y": 16,
+      "max_y": 180
+    },
+    "latexcraft:velvet_lasher_polyp": {
+      "category": "monster",
+      "placement": "ON_GROUND",
+      "min_y": 16,
+      "max_y": 180
+    },
+    "latexcraft:abyssal_kraken_spawn": {
+      "category": "monster",
+      "placement": "ON_GROUND",
+      "amphibious": true,
+      "min_y": 12,
+      "max_y": 160
+    }
+  },
+  "boss_spawns_excluded_from_wild": [
+    {
+      "type": "latexcraft:abyssal_tentacle_sovereign",
+      "wild_spawn_allowed": false,
+      "max_hp": 320,
+      "boss_bar_color": "PURPLE",
+      "mega_dungeon": "latexcraft:mega_sunken_sovereign_basilica",
+      "dungeon_biomes": [
+        "latexcraft:latex_basin",
+        "latexcraft:pearlescent_latex_marsh"
+      ],
+      "trophy_drop": "latexcraft:sovereign_abyssal_crown"
+    },
+    {
+      "type": "latexcraft:cavern_brood_mother",
+      "wild_spawn_allowed": false,
+      "max_hp": 360,
+      "boss_bar_color": "PINK",
+      "mega_dungeon": "latexcraft:mega_abyssal_brood_hive",
+      "dungeon_biomes": [
+        "latexcraft:velvet_rubber_forest",
+        "latexcraft:latex_basin",
+        "latexcraft:rubber_wastes",
+        "latexcraft:crimson_resin_grottos",
+        "latexcraft:metallic_canopy_glades",
+        "latexcraft:containment_citadel_grounds",
+        "latexcraft:bioluminescent_abyss_canyon",
+        "latexcraft:obsidian_spire_highlands",
+        "latexcraft:amethyst_crystal_savanna",
+        "latexcraft:pearlescent_latex_marsh"
+      ],
+      "trophy_drop": "latexcraft:broodmother_crystal_heart"
+    },
+    {
+      "type": "latexcraft:chrome_architect_warden",
+      "wild_spawn_allowed": false,
+      "max_hp": 380,
+      "boss_bar_color": "BLUE",
+      "mega_dungeon": "latexcraft:mega_prime_containment_nexus",
+      "dungeon_biomes": [
+        "latexcraft:containment_citadel_grounds",
+        "latexcraft:obsidian_spire_highlands"
+      ],
+      "trophy_drop": "latexcraft:architect_prime_core"
+    },
+    {
+      "type": "latexcraft:crimson_seraph_hydra",
+      "wild_spawn_allowed": false,
+      "max_hp": 350,
+      "boss_bar_color": "RED",
+      "mega_dungeon": "latexcraft:mega_crimson_seraph_sanctuary",
+      "dungeon_biomes": [
+        "latexcraft:crimson_resin_grottos",
+        "latexcraft:bioluminescent_abyss_canyon"
+      ],
+      "trophy_drop": "latexcraft:crimson_seraph_halo"
+    }
+  ],
+  "biomes": {
+    "latexcraft:velvet_rubber_forest": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 28,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 14,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 16,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 },
+        "latexcraft:basalt_burrower": { "energy_budget": 0.8, "charge": 0.4 }
+      }
+    },
+    "latexcraft:latex_basin": {
+      "spawns_by_category": {
+        "water_creature": [
+          {
+            "type": "latexcraft:latex_manta_ray",
+            "weight": 32,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 }
+          },
+          {
+            "type": "latexcraft:goo_jellyfish",
+            "weight": 36,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4 }
+          },
+          {
+            "type": "latexcraft:obsidian_eel_serpent",
+            "weight": 18,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:pearlescent_nautilus",
+            "weight": 22,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 }
+          }
+        ],
+        "monster": [
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 22,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 22,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 14,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 16,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:obsidian_eel_serpent": { "energy_budget": 0.9, "charge": 0.45 },
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 }
+      }
+    },
+    "latexcraft:rubber_wastes": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:latex_tendril_horror",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:velvet_lasher_polyp",
+            "weight": 20,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 30,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 22,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 18,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 14,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:latex_tendril_horror": { "energy_budget": 1.0, "charge": 0.5 },
+        "latexcraft:velvet_lasher_polyp": { "energy_budget": 0.85, "charge": 0.4 },
+        "latexcraft:basalt_burrower": { "energy_budget": 0.85, "charge": 0.4 },
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 }
+      }
+    },
+    "latexcraft:crimson_resin_grottos": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:velvet_lasher_polyp",
+            "weight": 28,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:latex_tendril_horror",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:abyssal_kraken_spawn",
+            "weight": 12,
+            "count": 1
+          },
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 28,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 22,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 16,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 16,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:latex_tendril_horror": { "energy_budget": 1.0, "charge": 0.5 },
+        "latexcraft:abyssal_kraken_spawn": { "energy_budget": 1.0, "charge": 0.55 },
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 }
+      }
+    },
+    "latexcraft:metallic_canopy_glades": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 18,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 18,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 },
+        "latexcraft:basalt_burrower": { "energy_budget": 0.85, "charge": 0.4 }
+      }
+    },
+    "latexcraft:containment_citadel_grounds": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 26,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 20,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 16,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 },
+        "latexcraft:basalt_burrower": { "energy_budget": 0.85, "charge": 0.4 }
+      }
+    },
+    "latexcraft:bioluminescent_abyss_canyon": {
+      "spawns_by_category": {
+        "water_creature": [
+          {
+            "type": "latexcraft:obsidian_eel_serpent",
+            "weight": 28,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:goo_jellyfish",
+            "weight": 34,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4 }
+          },
+          {
+            "type": "latexcraft:latex_manta_ray",
+            "weight": 22,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:pearlescent_nautilus",
+            "weight": 18,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          }
+        ],
+        "monster": [
+          {
+            "type": "latexcraft:abyssal_kraken_spawn",
+            "weight": 26,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:latex_tendril_horror",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:velvet_lasher_polyp",
+            "weight": 18,
+            "count": 1
+          },
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 26,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 22,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 16,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 16,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:obsidian_eel_serpent": { "energy_budget": 0.9, "charge": 0.45 },
+        "latexcraft:abyssal_kraken_spawn": { "energy_budget": 1.0, "charge": 0.55 },
+        "latexcraft:latex_tendril_horror": { "energy_budget": 1.0, "charge": 0.5 },
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 }
+      }
+    },
+    "latexcraft:obsidian_spire_highlands": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:latex_tendril_horror",
+            "weight": 26,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 }
+          },
+          {
+            "type": "latexcraft:abyssal_kraken_spawn",
+            "weight": 18,
+            "count": 1
+          },
+          {
+            "type": "latexcraft:velvet_lasher_polyp",
+            "weight": 18,
+            "count": 1
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 28,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 20,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 14,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:latex_tendril_horror": { "energy_budget": 1.0, "charge": 0.5 },
+        "latexcraft:abyssal_kraken_spawn": { "energy_budget": 1.0, "charge": 0.55 },
+        "latexcraft:basalt_burrower": { "energy_budget": 0.85, "charge": 0.4 },
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 }
+      }
+    },
+    "latexcraft:amethyst_crystal_savanna": {
+      "spawns_by_category": {
+        "monster": [
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 30,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 22,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 18,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 16,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.95, "charge": 0.45 },
+        "latexcraft:basalt_burrower": { "energy_budget": 0.85, "charge": 0.4 }
+      }
+    },
+    "latexcraft:pearlescent_latex_marsh": {
+      "spawns_by_category": {
+        "water_creature": [
+          {
+            "type": "latexcraft:pearlescent_nautilus",
+            "weight": 36,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 }
+          },
+          {
+            "type": "latexcraft:goo_jellyfish",
+            "weight": 32,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 2, "max_inclusive": 4 }
+          },
+          {
+            "type": "latexcraft:latex_manta_ray",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 3 }
+          },
+          {
+            "type": "latexcraft:obsidian_eel_serpent",
+            "weight": 14,
+            "count": 1
+          }
+        ],
+        "monster": [
+          {
+            "type": "latexcraft:cavern_spore_stalker",
+            "weight": 24,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:stalactite_lurker",
+            "weight": 20,
+            "count": { "type": "minecraft:uniform", "min_inclusive": 1, "max_inclusive": 2 },
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:crystal_golem_crawler",
+            "weight": 14,
+            "count": 1,
+            "max_y": 55
+          },
+          {
+            "type": "latexcraft:basalt_burrower",
+            "weight": 14,
+            "count": 1,
+            "max_y": 55
+          }
+        ]
+      },
+      "spawn_costs": {
+        "latexcraft:obsidian_eel_serpent": { "energy_budget": 0.9, "charge": 0.45 },
+        "latexcraft:crystal_golem_crawler": { "energy_budget": 0.9, "charge": 0.45 }
+      }
+    }
+  }
+}

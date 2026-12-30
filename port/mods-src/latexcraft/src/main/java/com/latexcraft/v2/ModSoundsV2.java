@@ -234,6 +234,35 @@ public final class ModSoundsV2 {
             CRYSTAL_CLUSTER_CHIME_ID
     );
 
+    // -------------------------------------------------------------------------
+    // Track E (V3) Aquatic, Cave, Tentacle & 4-Boss Studio Audio Expansion (12)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_AQUATIC_GLIDE_BUBBLE =
+            registerSound(ModIdsV2.V3_AQUATIC_GLIDE_BUBBLE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_TENTACLE_WHIP_SLITHER =
+            registerSound(ModIdsV2.V3_TENTACLE_WHIP_SLITHER);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_CAVE_LURKER_SCREECH =
+            registerSound(ModIdsV2.V3_CAVE_LURKER_SCREECH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_SOVEREIGN_ROAR =
+            registerSound(ModIdsV2.V3_SOVEREIGN_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_BROODMOTHER_ROAR =
+            registerSound(ModIdsV2.V3_BROODMOTHER_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_WARDEN_ROAR =
+            registerSound(ModIdsV2.V3_WARDEN_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_HYDRA_ROAR =
+            registerSound(ModIdsV2.V3_HYDRA_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_SOVEREIGN_PHASE_TRANSITION =
+            registerSound(ModIdsV2.V3_SOVEREIGN_PHASE_TRANSITION);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_BROODMOTHER_PHASE_TRANSITION =
+            registerSound(ModIdsV2.V3_BROODMOTHER_PHASE_TRANSITION);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_WARDEN_PHASE_TRANSITION =
+            registerSound(ModIdsV2.V3_WARDEN_PHASE_TRANSITION);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_HYDRA_PHASE_TRANSITION =
+            registerSound(ModIdsV2.V3_HYDRA_PHASE_TRANSITION);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V3_BOSS_DEFEAT_FANFARE =
+            registerSound(ModIdsV2.V3_BOSS_DEFEAT_FANFARE);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

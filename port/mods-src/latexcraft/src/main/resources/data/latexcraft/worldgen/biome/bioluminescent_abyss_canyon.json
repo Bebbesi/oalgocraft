@@ -27,6 +27,22 @@
           "latexcraft:latex_cultist": {
             "charge": 0.55,
             "energy_budget": 0.16
+          },
+          "latexcraft:obsidian_eel_serpent": {
+            "energy_budget": 0.9,
+            "charge": 0.45
+          },
+          "latexcraft:abyssal_kraken_spawn": {
+            "energy_budget": 1.0,
+            "charge": 0.55
+          },
+          "latexcraft:latex_tendril_horror": {
+            "energy_budget": 1.0,
+            "charge": 0.5
+          },
+          "latexcraft:crystal_golem_crawler": {
+            "energy_budget": 0.9,
+            "charge": 0.45
           }
         },
         "spawns_by_category": {
@@ -84,6 +100,95 @@
               },
               "type": "latexcraft:latex_prowler",
               "weight": 20
+            },
+            {
+              "type": "latexcraft:abyssal_kraken_spawn",
+              "weight": 26,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:latex_tendril_horror",
+              "weight": 24,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:velvet_lasher_polyp",
+              "weight": 18,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:stalactite_lurker",
+              "weight": 26,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:cavern_spore_stalker",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:crystal_golem_crawler",
+              "weight": 16,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:basalt_burrower",
+              "weight": 16,
+              "count": 1
+            }
+          ],
+          "water_creature": [
+            {
+              "type": "latexcraft:obsidian_eel_serpent",
+              "weight": 28,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:goo_jellyfish",
+              "weight": 34,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 2,
+                "max_inclusive": 4
+              }
+            },
+            {
+              "type": "latexcraft:latex_manta_ray",
+              "weight": 22,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
+            },
+            {
+              "type": "latexcraft:pearlescent_nautilus",
+              "weight": 18,
+              "count": {
+                "type": "minecraft:uniform",
+                "min_inclusive": 1,
+                "max_inclusive": 2
+              }
             }
           ]
         }

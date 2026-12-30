@@ -1,0 +1,30 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 6,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 891347621,
+    "separation": 22,
+    "spacing": 44
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:mega_sunken_sovereign_basilica",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:mega_abyssal_brood_hive",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:mega_prime_containment_nexus",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:mega_crimson_seraph_sanctuary",
+      "weight": 3
+    }
+  ]
+}

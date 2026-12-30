@@ -170,36 +170,44 @@ class LatexCodexExpansionAndAdvancementsTest {
 
     @Test
     void langOverlayHasStrictEnItParityAndNoBom() throws IOException {
-        Path overlay = findProjectRoot()
-                .resolve("src/main/resources/assets/latexcraft/lang/_p5_codex_adv_en_it.json");
-        if (!Files.isRegularFile(overlay)) {
-            return; // Already merged into en_us.json / it_it.json by integrator
-        }
-        String raw = Files.readString(overlay, StandardCharsets.UTF_8);
-        assertFalse(raw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in _p5_codex_adv_en_it.json");
-        JsonObject root = JsonParser.parseString(raw).getAsJsonObject();
-        JsonObject en = root.getAsJsonObject("en_us");
-        JsonObject it = root.getAsJsonObject("it_it");
-        assertNotNull(en);
-        assertNotNull(it);
-        assertEquals(en.keySet(), it.keySet(), "Overlay en_us and it_it must have 100% key parity");
-        for (String key : en.keySet()) {
-            assertFalse(en.get(key).getAsString().isBlank(), "Blank EN overlay value: " + key);
-            assertFalse(it.get(key).getAsString().isBlank(), "Blank IT overlay value: " + key);
+        Path root = findProjectRoot();
+        for (Path overlay : List.of(
+                root.resolve("src/main/resources/assets/latexcraft/lang/_p5_codex_adv_en_it.json"),
+                root.resolve("src/test/resources/_fragments/_mc_codex_v3_lang.json")
+        )) {
+            if (!Files.isRegularFile(overlay)) {
+                continue; // Already merged into en_us.json / it_it.json by integrator
+            }
+            String raw = Files.readString(overlay, StandardCharsets.UTF_8);
+            assertFalse(raw.startsWith("\uFEFF"), "Unexpected UTF-8 BOM in " + overlay.getFileName());
+            JsonObject rootObj = JsonParser.parseString(raw).getAsJsonObject();
+            JsonObject en = rootObj.getAsJsonObject("en_us");
+            JsonObject it = rootObj.getAsJsonObject("it_it");
+            assertNotNull(en);
+            assertNotNull(it);
+            assertEquals(en.keySet(), it.keySet(), "Overlay en_us and it_it must have 100% key parity: " + overlay.getFileName());
+            for (String key : en.keySet()) {
+                assertFalse(en.get(key).getAsString().isBlank(), "Blank EN overlay value: " + key);
+                assertFalse(it.get(key).getAsString().isBlank(), "Blank IT overlay value: " + key);
+            }
         }
     }
 
     @Test
-    void tenChaptersFitCleanlyInCodexScreenTabsAndTocBudgets() {
+    void thirteenChaptersFitCleanlyInCodexScreenDualSpineTabsAndTocBudgets() {
         int chapterCount = LatexCodexData.chapters().size();
-        assertEquals(10, chapterCount);
+        assertEquals(13, chapterCount);
 
-        // Bookmark tabs: TAB_Y_START=6, TAB_STEP=22, TAB_H=22 inside BOOK_H=232
-        int lastTabBottom = 6 + (chapterCount - 1) * 22 + 22;
-        assertTrue(lastTabBottom <= 232, "Bookmark tabs overflow 232px book height: " + lastTabBottom);
+        // Dual-spine bookmark tabs: Chapters I-VIII on left spine (8), IX-XIII on right spine (5)
+        int leftTabs = Math.min(8, chapterCount);
+        int rightTabs = Math.max(0, chapterCount - 8);
+        int leftBottom = 14 + (leftTabs - 1) * 25 + 22;
+        int rightBottom = 14 + (rightTabs - 1) * 25 + 22;
+        assertTrue(leftBottom <= 232, "Left bookmark tabs overflow 232px book height: " + leftBottom);
+        assertTrue(rightBottom <= 232, "Right bookmark tabs overflow 232px book height: " + rightBottom);
 
-        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=53, TOC_ROW_STEP=12 above TIP_Y=175
-        int lastTocRowBottom = 53 + chapterCount * 12;
+        // TOC rows on Spread 0 right page: TOC_ROW_START_Y=44, TOC_ROW_STEP=10 above TIP_Y=175
+        int lastTocRowBottom = 44 + chapterCount * 10;
         assertTrue(lastTocRowBottom <= 175, "TOC rows collide with tip card at y=175: " + lastTocRowBottom);
     }
 }

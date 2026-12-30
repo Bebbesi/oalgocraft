@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/velvet_lasher_polyp_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -9563320
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -30016
+      }
+    ]
+  }
+}

@@ -48,17 +48,18 @@ public class LatexCodexScreen extends Screen {
     private static final int TIP_W = 146;
     private static final int TIP_H = 32;
 
-    // Left bookmark tabs (10 chapters fit cleanly within 232px book height: 6..226)
-    private static final int TAB_Y_START = 6;
-    private static final int TAB_STEP = 22;
+    // Dual-spine chapter bookmark tabs: Chapters I-VIII on left spine (8), IX-XIII on right spine (5)
+    private static final int LEFT_TAB_COUNT = 8;
+    private static final int TAB_Y_START = 14;
+    private static final int TAB_STEP = 25;
     private static final int TAB_H = 22;
     private static final int TAB_IDLE_W = 26;
     private static final int TAB_HOVER_W = 28;
     private static final int TAB_ACTIVE_W = 30;
 
-    // Interactive Table of Contents rows on Spread 0 right page (10 rows fit above TIP_Y=175: 53..173)
-    private static final int TOC_ROW_START_Y = 53;
-    private static final int TOC_ROW_STEP = 12;
+    // Interactive Table of Contents rows on Spread 0 right page (13 rows fit above TIP_Y=175: 44..174)
+    private static final int TOC_ROW_START_Y = 44;
+    private static final int TOC_ROW_STEP = 10;
 
     // Crafting grid atlas coordinates (134x62)
     private static final int GRID_U = 0;
@@ -117,9 +118,9 @@ public class LatexCodexScreen extends Screen {
     protected void init() {
         this.bookX = (this.width - BOOK_W) / 2;
         this.bookY = (this.height - BOOK_H) / 2;
-        // Ensure protruding left bookmark tabs stay comfortably on screen on narrow resolutions
+        // Keep both left and right bookmark spines comfortably on screen on narrow resolutions
         if (this.bookX < 28) {
-            this.bookX = Math.max(24, (this.width - BOOK_W + 18) / 2);
+            this.bookX = Math.max(24, (this.width - BOOK_W) / 2);
         }
     }
 
@@ -147,32 +148,54 @@ public class LatexCodexScreen extends Screen {
         ItemStack hoveredStack = ItemStack.EMPTY;
         List<Component> hoveredText = null;
 
-        // 1. Left-edge chapter bookmark tabs (drawn tucked behind the outer leather cover edge)
+        // 1. Dual-edge chapter bookmark tabs (Chapters I-VIII left spine, IX-XIII right spine)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
             boolean isActive = ch.id().equals(activeChapter.id());
-            int ty = this.bookY + TAB_Y_START + i * TAB_STEP;
+            boolean isRightSide = i >= LEFT_TAB_COUNT;
+            int row = isRightSide ? (i - LEFT_TAB_COUNT) : i;
+            int ty = this.bookY + TAB_Y_START + row * TAB_STEP;
             int rawW = isActive ? TAB_ACTIVE_W : TAB_IDLE_W;
-            int tx = this.bookX - (rawW - 4);
-            boolean isHover = isInside(mouseX, mouseY, tx - 2, ty, rawW + 2, TAB_H);
-
-            int u = isActive ? 64 : (isHover ? 32 : 0);
-            int w = isActive ? TAB_ACTIVE_W : (isHover ? TAB_HOVER_W : TAB_IDLE_W);
-            int drawX = this.bookX - (w - 4);
-
-            graphics.blit(GuiPipeline.TEXTURED, TEXTURE, drawX, ty, u, 240, w, TAB_H, TEX_SIZE, TEX_SIZE);
-            // Colored vertical chapter edge stripe
+            boolean isHover;
+            int w;
+            int drawX;
             int chCol = 0xFF000000 | ch.accentRgb();
-            graphics.fill(drawX + 2, ty + 3, drawX + 4, ty + TAB_H - 3, chCol);
-            if (isActive || isHover) {
-                graphics.fill(drawX + 4, ty + 3, drawX + 5, ty + TAB_H - 3, (0x66000000) | ch.accentRgb());
-            }
 
-            // Render actual item icon centered on tab
-            ItemStack icon = resolveItemStack(ch.iconItemId());
-            if (!icon.isEmpty()) {
-                graphics.item(icon, drawX + (isActive ? 7 : 6), ty + 3);
+            if (!isRightSide) {
+                int tx = this.bookX - (rawW - 4);
+                isHover = isInside(mouseX, mouseY, tx - 2, ty, rawW + 2, TAB_H);
+                int u = isActive ? 64 : (isHover ? 32 : 0);
+                w = isActive ? TAB_ACTIVE_W : (isHover ? TAB_HOVER_W : TAB_IDLE_W);
+                drawX = this.bookX - (w - 4);
+
+                graphics.blit(GuiPipeline.TEXTURED, TEXTURE, drawX, ty, u, 240, w, TAB_H, TEX_SIZE, TEX_SIZE);
+                graphics.fill(drawX + 2, ty + 3, drawX + 4, ty + TAB_H - 3, chCol);
+                if (isActive || isHover) {
+                    graphics.fill(drawX + 4, ty + 3, drawX + 5, ty + TAB_H - 3, (0x66000000) | ch.accentRgb());
+                }
+                ItemStack icon = resolveItemStack(ch.iconItemId());
+                if (!icon.isEmpty()) {
+                    graphics.item(icon, drawX + (isActive ? 7 : 6), ty + 3);
+                }
+            } else {
+                int tx = this.bookX + BOOK_W - 4;
+                isHover = isInside(mouseX, mouseY, tx, ty, rawW + 2, TAB_H);
+                w = isActive ? TAB_ACTIVE_W : (isHover ? TAB_HOVER_W : TAB_IDLE_W);
+                drawX = tx;
+
+                int bg = isActive ? 0xFF282E42 : (isHover ? 0xFF202638 : 0xFF151925);
+                int border = isActive ? 0xFF6B779B : (isHover ? 0xFF4F5977 : 0xFF343B50);
+                graphics.fill(drawX, ty, drawX + w, ty + TAB_H, bg);
+                graphics.outline(drawX, ty, w, TAB_H, border);
+                graphics.fill(drawX + w - 4, ty + 3, drawX + w - 2, ty + TAB_H - 3, chCol);
+                if (isActive || isHover) {
+                    graphics.fill(drawX + w - 5, ty + 3, drawX + w - 4, ty + TAB_H - 3, (0x66000000) | ch.accentRgb());
+                }
+                ItemStack icon = resolveItemStack(ch.iconItemId());
+                if (!icon.isEmpty()) {
+                    graphics.item(icon, drawX + (isActive ? 7 : 6), ty + 3);
+                }
             }
 
             if (isHover) {
@@ -323,10 +346,8 @@ public class LatexCodexScreen extends Screen {
         g.text(this.font, Component.translatable(page.titleKey()), px + 1, py + TITLE_Y, accent, false);
 
         List<FormattedCharSequence> intro = this.font.split(Component.translatable(page.bodyKey()), PAGE_CONTENT_W - 2);
-        int ly = py + BODY_Y;
-        for (int i = 0; i < Math.min(2, intro.size()); i++) {
-            g.text(this.font, intro.get(i), px + 1, ly, COL_SUBTLE, false);
-            ly += 8;
+        if (!intro.isEmpty()) {
+            g.text(this.font, intro.getFirst(), px + 1, py + BODY_Y, COL_SUBTLE, false);
         }
 
         List<Component> hoverTip = null;
@@ -350,8 +371,8 @@ public class LatexCodexScreen extends Screen {
             } else {
                 g.fill(px, ry, px + PAGE_CONTENT_W, ry + rowStep - 1, (i % 2 == 0) ? 0x66151824 : 0x33151824);
             }
-            g.fill(px + 2, ry + 2, px + 5, ry + rowStep - 3, chCol);
-            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry + 2,
+            g.fill(px + 2, ry + 1, px + 5, ry + rowStep - 2, chCol);
+            g.text(this.font, Component.translatable(ch.titleKey()), px + 9, ry + 1,
                     isHover ? 0xFFFFFFFF : COL_BODY, false);
         }
 
@@ -472,12 +493,17 @@ public class LatexCodexScreen extends Screen {
         double mx = event.x();
         double my = event.y();
 
-        // 1. Bookmark tabs
+        // 1. Dual-edge bookmark tabs (Chapters I-VIII left spine, IX-XIII right spine)
         List<Chapter> chapters = LatexCodexData.chapters();
         for (int i = 0; i < chapters.size(); i++) {
             Chapter ch = chapters.get(i);
-            int ty = this.bookY + TAB_Y_START + i * TAB_STEP;
-            if (isInside(mx, my, this.bookX - TAB_ACTIVE_W, ty, TAB_ACTIVE_W + 4, TAB_H)) {
+            boolean isRightSide = i >= LEFT_TAB_COUNT;
+            int row = isRightSide ? (i - LEFT_TAB_COUNT) : i;
+            int ty = this.bookY + TAB_Y_START + row * TAB_STEP;
+            boolean hit = !isRightSide
+                    ? isInside(mx, my, this.bookX - TAB_ACTIVE_W, ty, TAB_ACTIVE_W + 4, TAB_H)
+                    : isInside(mx, my, this.bookX + BOOK_W - 4, ty, TAB_ACTIVE_W + 4, TAB_H);
+            if (hit) {
                 jumpToSpread(ch.firstSpreadIndex(), true);
                 return true;
             }
