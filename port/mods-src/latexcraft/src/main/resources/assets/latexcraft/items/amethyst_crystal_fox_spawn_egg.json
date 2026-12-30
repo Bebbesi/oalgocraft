@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/amethyst_crystal_fox_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -4556560
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -6976
+      }
+    ]
+  }
+}
