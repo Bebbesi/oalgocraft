@@ -105,8 +105,13 @@
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "latexcraft:striated_strata_veins",
+      "latexcraft:cracked_goo_vent_field"
+    ],
+    [
+      "latexcraft:hexagonal_basalt_columns"
+    ],
     [
       "latexcraft:white_latex_spring"
     ],
@@ -116,7 +121,10 @@
       "latexcraft:containment_spire_cluster",
       "latexcraft:obsidian_crystal_cluster",
       "latexcraft:rose_crystal_spire_patch",
+      "latexcraft:crystal_outcrop_patch",
+      "latexcraft:glossy_pebble_patch",
       "latexcraft:rubber_bush_patch",
+      "latexcraft:metallic_bramble_patch",
       "latexcraft:rubber_fern_patch",
       "latexcraft:black_latex_mushroom_patch"
     ],

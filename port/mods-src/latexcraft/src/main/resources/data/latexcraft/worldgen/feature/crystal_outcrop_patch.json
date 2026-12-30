@@ -1,0 +1,166 @@
+{
+  "type": "minecraft:weighted_random_selector",
+  "features": [
+    {
+      "weight": 3,
+      "data": {
+        "feature": {
+          "type": "minecraft:simple_block",
+          "to_place": {
+            "type": "minecraft:weighted",
+            "entries": [
+              {
+                "data": "latexcraft:chrome_mineral_cluster",
+                "weight": 4
+              },
+              {
+                "data": "latexcraft:crimson_crystal_cluster",
+                "weight": 4
+              },
+              {
+                "data": {
+                  "id": "latexcraft:dripping_latex_stalactite",
+                  "properties": {
+                    "hanging": "false"
+                  }
+                },
+                "weight": 3
+              }
+            ]
+          }
+        },
+        "placement": [
+          {
+            "type": "minecraft:heightmap",
+            "heightmap": "MOTION_BLOCKING_NO_LEAVES"
+          },
+          {
+            "type": "minecraft:count",
+            "count": 10
+          },
+          {
+            "type": "minecraft:offset",
+            "x": {
+              "type": "minecraft:trapezoid",
+              "min": -4,
+              "max": 4,
+              "plateau": 0
+            },
+            "y": {
+              "type": "minecraft:trapezoid",
+              "min": -2,
+              "max": 2,
+              "plateau": 0
+            },
+            "z": {
+              "type": "minecraft:trapezoid",
+              "min": -4,
+              "max": 4,
+              "plateau": 0
+            }
+          },
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:all_of",
+              "predicates": [
+                {
+                  "type": "minecraft:matching_block_tag",
+                  "tag": "minecraft:air"
+                },
+                {
+                  "type": "minecraft:matching_blocks",
+                  "blocks": [
+                    "latexcraft:dim_rubber_grass",
+                    "latexcraft:glossy_obsidian_turf",
+                    "latexcraft:latex_basin_mud",
+                    "latexcraft:vulcanized_cobble",
+                    "latexcraft:rubber_waste_rock",
+                    "latexcraft:citadel_slate_block",
+                    "latexcraft:crimson_resin_stone",
+                    "latexcraft:vulcanized_basalt",
+                    "latexcraft:metallic_rubber_shale",
+                    "latexcraft:striated_rubber_strata",
+                    "latexcraft:mossy_vulcanized_cobble",
+                    "latexcraft:resin_veined_slate",
+                    "latexcraft:pearlescent_latex_shale"
+                  ],
+                  "offset": [
+                    0,
+                    -1,
+                    0
+                  ]
+                }
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "weight": 2,
+      "data": {
+        "feature": {
+          "type": "minecraft:simple_block",
+          "to_place": {
+            "id": "latexcraft:dripping_latex_stalactite",
+            "properties": {
+              "hanging": "true"
+            }
+          }
+        },
+        "placement": [
+          {
+            "type": "minecraft:height_range",
+            "height": {
+              "type": "minecraft:uniform",
+              "min_inclusive": {
+                "absolute": 28
+              },
+              "max_inclusive": {
+                "absolute": 118
+              }
+            }
+          },
+          {
+            "type": "minecraft:environment_scan",
+            "direction_of_search": "up",
+            "max_steps": 16,
+            "allowed_search_condition": {
+              "type": "minecraft:matching_block_tag",
+              "tag": "minecraft:air"
+            },
+            "target_condition": {
+              "type": "minecraft:matching_blocks",
+              "blocks": [
+                "latexcraft:rubber_waste_rock",
+                "latexcraft:vulcanized_cobble",
+                "latexcraft:vulcanized_basalt",
+                "latexcraft:crimson_resin_stone",
+                "latexcraft:citadel_slate_block",
+                "latexcraft:metallic_rubber_shale",
+                "latexcraft:striated_rubber_strata",
+                "latexcraft:mossy_vulcanized_cobble",
+                "latexcraft:resin_veined_slate",
+                "latexcraft:pearlescent_latex_shale"
+              ]
+            }
+          },
+          {
+            "type": "minecraft:offset",
+            "x": 0,
+            "y": -1,
+            "z": 0
+          },
+          {
+            "type": "minecraft:block_predicate_filter",
+            "predicate": {
+              "type": "minecraft:matching_block_tag",
+              "tag": "minecraft:air"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

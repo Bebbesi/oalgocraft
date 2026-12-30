@@ -1,0 +1,49 @@
+{
+  "type": "minecraft:ore",
+  "size": 14,
+  "discard_chance_on_air_exposure": 0.0,
+  "targets": [
+    {
+      "state": "latexcraft:cured_resin_amber_block",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:crimson_resin_stone"
+      }
+    },
+    {
+      "state": "latexcraft:cured_resin_amber_block",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:latex_basin_mud"
+      }
+    },
+    {
+      "state": "latexcraft:cured_resin_amber_block",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:rubber_waste_rock"
+      }
+    },
+    {
+      "state": "latexcraft:cured_resin_amber_block",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:vulcanized_cobble"
+      }
+    },
+    {
+      "state": "latexcraft:cured_resin_amber_block",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:vulcanized_basalt"
+      }
+    },
+    {
+      "state": "latexcraft:cured_resin_amber_block",
+      "target": {
+        "predicate_type": "minecraft:block_match",
+        "block": "latexcraft:citadel_slate_block"
+      }
+    }
+  ]
+}

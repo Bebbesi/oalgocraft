@@ -109,15 +109,21 @@
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "latexcraft:striated_strata_veins"
+    ],
+    [
+      "latexcraft:hexagonal_basalt_columns"
+    ],
     [],
     [
       "latexcraft:rubber_boulder_patch",
       "latexcraft:containment_spire_cluster",
       "latexcraft:obsidian_crystal_cluster",
       "latexcraft:rose_crystal_spire_patch",
+      "latexcraft:glossy_pebble_patch",
       "latexcraft:glowing_resin_bush_patch",
+      "latexcraft:chrome_orchid_patch",
       "latexcraft:metallic_fern_patch"
     ],
     []

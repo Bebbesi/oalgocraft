@@ -105,21 +105,30 @@
     [
       "latexcraft:liquid_goo_pool"
     ],
+    [
+      "latexcraft:latex_crystal_geode"
+    ],
     [],
     [],
     [],
-    [],
-    [],
+    [
+      "latexcraft:amber_resin_deposits"
+    ],
     [],
     [
       "latexcraft:white_latex_spring"
     ],
     [
       "latexcraft:crimson_resin_tree",
+      "latexcraft:crimson_coral_bonsai",
       "latexcraft:giant_latex_mushroom_patch",
+      "latexcraft:giant_rose_mushroom",
       "latexcraft:obsidian_crystal_cluster",
       "latexcraft:rose_crystal_spire_patch",
+      "latexcraft:crystal_outcrop_patch",
       "latexcraft:glowing_resin_bush_patch",
+      "latexcraft:luminous_goo_bell_patch",
+      "latexcraft:crimson_spore_cap_patch",
       "latexcraft:latex_bulb_patch",
       "latexcraft:glossy_tall_grass_patch",
       "latexcraft:black_latex_mushroom_patch",
