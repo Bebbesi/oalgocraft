@@ -37,6 +37,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.border.WorldBorder;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.material.Fluid;
 import net.minecraft.world.level.material.FluidState;
@@ -111,6 +112,7 @@ public final class AbyssalSeahorseDrakeEntity extends Monster {
             return false;
         }
         if (level.isOutsideBuildHeight(pos)
+                || !level.getWorldBorder().isWithinBounds(pos)
                 || !level.hasChunk(
                         SectionPos.blockToSectionCoord(pos.getX()),
                         SectionPos.blockToSectionCoord(pos.getZ()))) {
@@ -125,6 +127,9 @@ public final class AbyssalSeahorseDrakeEntity extends Monster {
         }
         BlockPos.MutableBlockPos checkPos = SPAWN_CHECK_POS.get();
         checkPos.set(pos.getX(), pos.getY() - 1, pos.getZ());
+        if (level.isOutsideBuildHeight(checkPos)) {
+            return false;
+        }
         FluidState below = level.getFluidState(checkPos);
         return !below.isEmpty() && !isLava(below);
     }
@@ -172,7 +177,7 @@ public final class AbyssalSeahorseDrakeEntity extends Monster {
         int by = Math.clamp(Mth.floor(this.getY() + 0.35), lvl.getMinY() + 1, lvl.getMaxY() - 2);
         int bz = Mth.floor(this.getZ());
         this.probePos.set(bx, by, bz);
-        if (!lvl.isLoaded(this.probePos)) {
+        if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
             return false;
         }
         FluidState fs = lvl.getFluidState(this.probePos);
@@ -280,7 +285,7 @@ public final class AbyssalSeahorseDrakeEntity extends Monster {
         int bz = Mth.floor(z);
         int py = Math.clamp(Mth.floor(this.getY()), lvl.getMinY() + 1, lvl.getMaxY() - 2);
         this.probePos.set(bx, py, bz);
-        if (!lvl.isLoaded(this.probePos)) {
+        if (lvl.isOutsideBuildHeight(this.probePos) || !lvl.isLoaded(this.probePos)) {
             return Double.isNaN(this.cachedSurfaceY) ? this.getY() : this.cachedSurfaceY;
         }
         return Math.max(lvl.getMinY() + 2, lvl.getHeight(Heightmap.Types.WORLD_SURFACE, bx, bz));
@@ -485,13 +490,18 @@ public final class AbyssalSeahorseDrakeEntity extends Monster {
             double dy = this.drake.isInAnyLiquid()
                     ? (this.drake.random.nextDouble() - 0.5) * 1.8
                     : (baseY + 0.9 + this.drake.random.nextDouble() * 1.2) - this.drake.getY();
-            this.waypointX = this.drake.getX() + Math.cos(ang) * radius;
-            this.waypointY = Math.clamp(
-                    this.drake.getY() + dy,
-                    this.drake.level().getMinY() + 5.0,
-                    this.drake.level().getMaxY() - 12.0
-            );
-            this.waypointZ = this.drake.getZ() + Math.sin(ang) * radius;
+            WorldBorder border = this.drake.level().getWorldBorder();
+            double minBx = border.getMinX() + 2.0;
+            double maxBx = border.getMaxX() - 2.0;
+            double minBz = border.getMinZ() + 2.0;
+            double maxBz = border.getMaxZ() - 2.0;
+            double rawX = this.drake.getX() + Math.cos(ang) * radius;
+            double rawZ = this.drake.getZ() + Math.sin(ang) * radius;
+            this.waypointX = minBx <= maxBx ? Math.clamp(rawX, minBx, maxBx) : border.getCenterX();
+            double minBy = this.drake.level().getMinY() + 5.0;
+            double maxBy = this.drake.level().getMaxY() - 12.0;
+            this.waypointY = minBy <= maxBy ? Math.clamp(this.drake.getY() + dy, minBy, maxBy) : this.drake.getY();
+            this.waypointZ = minBz <= maxBz ? Math.clamp(rawZ, minBz, maxBz) : border.getCenterZ();
             this.hasWaypoint = true;
         }
     }
