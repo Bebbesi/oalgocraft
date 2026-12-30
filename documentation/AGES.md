@@ -90,7 +90,7 @@ Heavy industry expands Create with Immersive Engineering, PneumaticCraft, diesel
 
 Voltaic alloy carries electricity into Powah grids, EnderIO smelters, Oritech lines, and digital storage.
 
-- Quests: 44 (22 mandatory, 22 optional)
+- Quests: 48 (24 mandatory, 24 optional)
 - Boss: `undergarden:forgotten_guardian`
 - Dimensions unlocked: `latexcraft:latex_dimension`, `oalgocraft:age09`
 - Mods whose items unlock here: buildinggadgets2, camw, chemica, chunkloaders, create_ae2recipes, create_better_motors, create_new_age, create_new_age_accumulators, createaddition, createendertransmission, createoritechcompat, createphotomovement, createsolar, createterminal, curios_for_ammo_box, easy_mob_farm, electroenergetics, enderio, hostilenetworks, immersivetechnology, industrial_motor_meter, latexcraft, lrtactical, modularrouters, more_immersive_wires, oritech, pantographsandwires, powah, powergrid, refinedstorage, tacz_tactical_breaching, taczaddon, tacztweaks

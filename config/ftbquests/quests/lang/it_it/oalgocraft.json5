@@ -2582,6 +2582,38 @@
     "Completa l'equipaggiamento con kit medici tattici (AI-2, CAR, Surv12), granate M67 e fumogene, Molotov e lame da combattimento."
   ],
   "task.51BB8B782375E3BB.title": "Costruisci uno Scudo Abbagliante",
+  "quest.0359BE539E82038F.title": "Studia il Latex Codex",
+  "quest.0359BE539E82038F.subtitle": "LatexCraft 1/4 · Età Elettrica",
+  "quest.0359BE539E82038F.quest_desc": [
+    "L'Età 9 sblocca la linea industriale LatexCraft e il suo vasto reame parallelo, la Dimensione del Lattice.",
+    "Crea il Latex Codex in qualsiasi momento con un Libro, Tintura Nera e una Pepita di Ferro per ricette illustrate, guide e dossier sui boss.",
+    "Costruisci un Vulcanizzatore con Ferro, Rame, Pietrarossa, un Secchio e una Fornace per produrre Gomma Vulcanizzata e Acciaio Gommato."
+  ],
+  "task.327706E82E8427E5.title": "Leggi il briefing su Latex Codex e Vulcanizzatore",
+  "quest.6E9A1DB27CCA375C.title": "Prepara un Portale Vulcanizzato",
+  "quest.6E9A1DB27CCA375C.subtitle": "LatexCraft 2/4 · Età Elettrica",
+  "quest.6E9A1DB27CCA375C.quest_desc": [
+    "Combina 4 Ossidiana, 4 Gomma Vulcanizzata e 1 Blocco di Acciaio Gommato per forgiare i Telai del Portale Vulcanizzato verso la Dimensione del Lattice.",
+    "Costruisci una cornice rettangolare e accendila con Acciarino, Carica di Fuoco, Sfera di Lattice Lavorato o un Secchio di Lattice Nero.",
+    "Attraversa il portale per esplorare 10 biomi curati a mano, caverne luminose e grandi monumenti."
+  ],
+  "task.6E606E1C00D96604.title": "Raccogli 12 Ossidiana per i Telai del Portale",
+  "quest.3DB997F27A86CD85.title": "Esplora i Mega-Dungeon del Lattice",
+  "quest.3DB997F27A86CD85.subtitle": "Esplorazione Facoltativa · LatexCraft 3/4",
+  "quest.3DB997F27A86CD85.quest_desc": [
+    "Tra i 10 biomi—dalle Foreste di Gomma Vellutata e Paludi Perlacee agli Altopiani d'Ossidiana e Canyon Abissali—sorgono decine di luoghi e 6 colossali Mega-Dungeon.",
+    "Assalta la Basilica del Sovrano Sommerso, l'Alveare della Progenitrice, il Nexus di Contenimento, il Santuario del Serafino Cremisi, la Grande Raffineria e il Caveau del Labirinto.",
+    "Porta armi a distanza, Carote d'Oro e una Bussola dell'Esploratore o la Bussola Abissale per localizzare monumenti di superficie e caverne profonde."
+  ],
+  "task.08E35EDA0C834867.title": "Esplora i 10 Biomi e i 6 Mega-Dungeon",
+  "quest.126394400E49CDF1.title": "Sfida i Sovrani del Lattice",
+  "quest.126394400E49CDF1.subtitle": "Boss Facoltativi · LatexCraft 4/4",
+  "quest.126394400E49CDF1.quest_desc": [
+    "Cinque boss supremi custodiscono i segreti della Dimensione del Lattice: il Leviatano del Lattice evocato al suo Altare, più i Quattro Sovrani multi-fase nei loro Mega-Dungeon.",
+    "Sconfiggi il Sovrano Abissale, la Progenitrice delle Caverne, il Custode Architetto Cromato e l'Idra Serafino Cremisi per ottenere Trofei Epici e Armi dei Boss.",
+    "Esponi i Trofei sui piedistalli scolpiti o forgiali in Amuleti Reliquia dei Boss per bonus passivi acquatici, sotterranei, cinetici e radiosi."
+  ],
+  "task.6E8DA5DD57F745DD.title": "Affronta il Leviatano del Lattice e i Quattro Sovrani",
   "quest.1A605C0C5308B4EF.title": "Completa l'Età Elettrica",
   "quest.1A605C0C5308B4EF.subtitle": "Tappa obbligatoria dell'Età",
   "quest.1A605C0C5308B4EF.quest_desc": [
