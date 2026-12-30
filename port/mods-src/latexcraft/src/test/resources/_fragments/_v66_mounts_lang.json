@@ -1,0 +1,34 @@
+{
+  "en_us": {
+    "entity.latexcraft.obsidian_velvet_steed": "Obsidian Velvet Steed",
+    "entity.latexcraft.abyssal_manta_mount": "Abyssal Manta Mount",
+    "item.latexcraft.velvet_bridle_whistle": "Velvet Bridle Whistle",
+    "item.latexcraft.abyssal_manta_lure": "Abyssal Manta Lure",
+    "tooltip.latexcraft.velvet_bridle_whistle.lore": "Summons an obsidian-gold spirit steed with fast sprint, high leap, and liquid-latex stride immunity.",
+    "tooltip.latexcraft.velvet_bridle_whistle.usage": "Right-click: Summon / Recall · Sneak + Right-click: Dismiss",
+    "tooltip.latexcraft.abyssal_manta_lure.lore": "Summons a bioluminescent abyssal manta that swims through water or liquid latex and glides smoothly off cliffs.",
+    "tooltip.latexcraft.abyssal_manta_lure.usage": "Right-click: Summon / Recall · Sneak + Right-click: Dismiss",
+    "message.latexcraft.mount.summoned": "%s summoned — right-click to mount!",
+    "message.latexcraft.mount.recalled": "%s answers your call — right-click to mount!",
+    "message.latexcraft.mount.dismissed": "%s dismissed safely.",
+    "message.latexcraft.mount.no_space": "Cannot summon %s here.",
+    "message.latexcraft.mount.healed": "%s restored (%s/%s HP).",
+    "message.latexcraft.mount.none_active": "No active %s to dismiss in this dimension."
+  },
+  "it_it": {
+    "entity.latexcraft.obsidian_velvet_steed": "Destriero di Velluto Ossidiana",
+    "entity.latexcraft.abyssal_manta_mount": "Manta Abissale Cavalcabile",
+    "item.latexcraft.velvet_bridle_whistle": "Fischietto da Briglia di Velluto",
+    "item.latexcraft.abyssal_manta_lure": "Richiamo della Manta Abissale",
+    "tooltip.latexcraft.velvet_bridle_whistle.lore": "Evoca un destriero spirituale d'ossidiana e oro, rapido nello scatto, alto nel salto e immune al lattice liquido.",
+    "tooltip.latexcraft.velvet_bridle_whistle.usage": "Tasto destro: Evoca / Richiama · Accovacciato + Tasto destro: Congeda",
+    "tooltip.latexcraft.abyssal_manta_lure.lore": "Evoca una manta abissale bioluminescente che nuota nell'acqua o nel lattice liquido e plana dolcemente dalle scogliere.",
+    "tooltip.latexcraft.abyssal_manta_lure.usage": "Tasto destro: Evoca / Richiama · Accovacciato + Tasto destro: Congeda",
+    "message.latexcraft.mount.summoned": "%s evocata — clic destro per montare in sella!",
+    "message.latexcraft.mount.recalled": "%s risponde al richiamo — clic destro per montare in sella!",
+    "message.latexcraft.mount.dismissed": "%s congedata in sicurezza.",
+    "message.latexcraft.mount.no_space": "Impossibile evocare %s in questo punto.",
+    "message.latexcraft.mount.healed": "%s rigenerata (%s/%s PS).",
+    "message.latexcraft.mount.none_active": "Nessuna cavalcatura %s attiva da congedare in questa dimensione."
+  }
+}
