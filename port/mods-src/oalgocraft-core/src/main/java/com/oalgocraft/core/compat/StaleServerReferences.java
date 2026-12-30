@@ -4,6 +4,7 @@ import com.oalgocraft.core.OalgoCraft;
 import io.netty.util.concurrent.EventExecutor;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -35,7 +36,9 @@ public final class StaleServerReferences {
         /** A thread local that is set on the network threads and never removed. */
         REMOVE_FROM_NETWORK_THREADS,
         /** Pufferfish's ChangeListener: set it to nothing, as the mod does when it has no config. */
-        RESET_CHANGE_LISTENER
+        RESET_CHANGE_LISTENER,
+        /** Distant Horizons' task queue: drop the tasks that load detail levels for drawing the closed world. */
+        REMOVE_RENDER_TASKS
     }
 
     /** Where the path to the field starts. */
@@ -85,6 +88,8 @@ public final class StaleServerReferences {
             new Target("com.copycatsplus.copycats.utility.LogicalSidedProvider", "server", Cleanup.SET_NULL),
             new Target("com.seibel.distanthorizons.core.api.internal.SharedApi$DelayedAccessors", "CHUNKY.boundChunkyApiObj",
                     Cleanup.SET_NULL),
+            new Target("com.seibel.distanthorizons.core.util.threading.ThreadPoolUtil", "fileHandlerThreadPool.taskQueue",
+                    Cleanup.REMOVE_RENDER_TASKS),
             new Target("net.puffish.skillsmod.SkillsMod", "instance.categories", Cleanup.RESET_CHANGE_LISTENER),
             new Target("net.conczin.immersive_optimization.TickScheduler", "INSTANCE.knownLevels", Cleanup.CLEAR_MAP),
             // Entities of Immersive Vehicles that follow each player of the stopped server.
@@ -163,6 +168,10 @@ public final class StaleServerReferences {
                 }
             }
             case SET_NULL -> field.set(holder, null);
+            case REMOVE_RENDER_TASKS -> {
+                Object raw = field.get(holder);
+                if (raw != null) ((Collection<?>) raw).removeIf(StaleServerReferences::isRenderTask);
+            }
             case RESET_CHANGE_LISTENER -> {
                 Object listener = field.get(holder);
                 if (listener != null) {
@@ -182,6 +191,16 @@ public final class StaleServerReferences {
                     }
                 }
             }
+        }
+    }
+
+    /** Tasks that save data must stay: only what the renderer asked for is dropped. */
+    private static boolean isRenderTask(Object task) {
+        try {
+            Object command = field(task.getClass(), "command").get(task);
+            return command != null && command.getClass().getName().contains(".core.render.");
+        } catch (ReflectiveOperationException | RuntimeException e) {
+            return false;
         }
     }
 
