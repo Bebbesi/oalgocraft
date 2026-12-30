@@ -1,0 +1,34 @@
+{
+  "variants": {
+    "active=true,facing=north": {
+      "model": "latexcraft:block/latex_resonance_beacon"
+    },
+    "active=false,facing=north": {
+      "model": "latexcraft:block/latex_resonance_beacon_standby"
+    },
+    "active=true,facing=east": {
+      "model": "latexcraft:block/latex_resonance_beacon",
+      "y": 90
+    },
+    "active=false,facing=east": {
+      "model": "latexcraft:block/latex_resonance_beacon_standby",
+      "y": 90
+    },
+    "active=true,facing=south": {
+      "model": "latexcraft:block/latex_resonance_beacon",
+      "y": 180
+    },
+    "active=false,facing=south": {
+      "model": "latexcraft:block/latex_resonance_beacon_standby",
+      "y": 180
+    },
+    "active=true,facing=west": {
+      "model": "latexcraft:block/latex_resonance_beacon",
+      "y": 270
+    },
+    "active=false,facing=west": {
+      "model": "latexcraft:block/latex_resonance_beacon_standby",
+      "y": 270
+    }
+  }
+}

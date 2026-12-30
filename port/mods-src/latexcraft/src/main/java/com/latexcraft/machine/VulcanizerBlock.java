@@ -1,5 +1,6 @@
 package com.latexcraft.machine;
 
+import com.latexcraft.compat.ifcompat.IndustrialForegoingCompat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -12,6 +13,7 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -121,7 +123,7 @@ public final class VulcanizerBlock extends BaseEntityBlock {
                 level.playSound(null, pos, SoundEvents.BOTTLE_EMPTY, SoundSource.BLOCKS, 0.9F, 1.0F);
                 return InteractionResult.SUCCESS;
             }
-            return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
+            return InteractionResult.CONSUME;
         }
 
         // Direct bottle drain: empty glass bottle -> -250 mB -> raw_latex_bottle
@@ -137,12 +139,17 @@ public final class VulcanizerBlock extends BaseEntityBlock {
                 level.playSound(null, pos, SoundEvents.BOTTLE_FILL, SoundSource.BLOCKS, 0.9F, 1.0F);
                 return InteractionResult.SUCCESS;
             }
-            return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.TRY_WITH_EMPTY_HAND;
+            return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.CONSUME;
         }
 
         // Standard NeoForge 26.4 fluid container interaction (buckets, IF latex_bucket, portable tanks)
         if (!stack.isEmpty() && FluidUtil.interactWithFluidHandler(player, hand, level, pos, hitResult.getDirection(), null)) {
             return InteractionResult.SUCCESS;
+        }
+        // Prevent full-tank latex bucket clicks from falling through to BucketItem.use() and spilling on the floor
+        if (stack.getItem() instanceof BucketItem bucketItem
+                && IndustrialForegoingCompat.isLatexFluid(bucketItem.getContent())) {
+            return InteractionResult.CONSUME;
         }
 
         return InteractionResult.TRY_WITH_EMPTY_HAND;

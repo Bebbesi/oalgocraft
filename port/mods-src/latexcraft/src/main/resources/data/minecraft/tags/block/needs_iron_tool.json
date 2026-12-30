@@ -15,6 +15,23 @@
     "latexcraft:citadel_slate_block",
     "latexcraft:obsidian_latex_crystal",
     "latexcraft:containment_spire_cap",
-    "latexcraft:rose_crystal_spire"
+    "latexcraft:rose_crystal_spire",
+    "latexcraft:latex_resonance_beacon",
+    "latexcraft:amethyst_crystal_anvil",
+    "latexcraft:obsidian_portal_waystone",
+    "latexcraft:velvet_alchemy_cauldron",
+    "latexcraft:sovereign_summon_altar",
+    "latexcraft:obsidian_resonance_obelisk",
+    "latexcraft:obsidian_relic_pedestal",
+    "latexcraft:sovereign_crown_pedestal",
+    "latexcraft:broodmother_heart_pedestal",
+    "latexcraft:architect_core_pedestal",
+    "latexcraft:seraph_halo_pedestal",
+    "latexcraft:empress_diadem_pedestal",
+    "latexcraft:colossus_heart_pedestal",
+    "latexcraft:behemoth_fang_pedestal",
+    "latexcraft:matriarch_crown_pedestal",
+    "latexcraft:archon_halo_pedestal",
+    "latexcraft:hydra_crown_pedestal"
   ]
 }

@@ -1,0 +1,38 @@
+{
+  "en_us": {
+    "advancement.latexcraft.activate_resonance_beacon.description": "Craft and place a Latex Resonance Beacon to radiate a rose-cyan Sanctuary Aura across your stronghold",
+    "advancement.latexcraft.activate_resonance_beacon.title": "Beacon of the Sanctuary",
+    "advancement.latexcraft.brew_velvet_cauldron.description": "Place a Velvet Alchemy Cauldron and brew a Latex Dimension Elixir or Luminous Lotus Tea",
+    "advancement.latexcraft.brew_velvet_cauldron.title": "Alchemist of the Velvet Brew",
+    "advancement.latexcraft.collect_latex_music_discs.description": "Collect all 4 playable Latex Dimension Music Discs: Velvet Twilight, Abyssal Depths, Obsidian Citadel, and Boss Sovereigns",
+    "advancement.latexcraft.collect_latex_music_discs.title": "Symphony of the Gloss Realm",
+    "advancement.latexcraft.discover_velvet_imperial_palace.description": "Enter the monumental Velvet Imperial Palace and explore its grand royal ballroom and armored crypts",
+    "advancement.latexcraft.discover_velvet_imperial_palace.title": "Halls of the Imperial Palace",
+    "advancement.latexcraft.eight_boss_charms.description": "Complete the full 8-piece Boss Relic Charm collection by adding the Hadal Gill Charm and Prism Focus Charm",
+    "advancement.latexcraft.eight_boss_charms.title": "Pantheon Reliquary Complete",
+    "advancement.latexcraft.eight_boss_weapons.description": "Forge all 8 Signature Boss Weapons, completing the armory with the Abyssal Trident and Prismatic Staff",
+    "advancement.latexcraft.eight_boss_weapons.title": "Primordial Pantheon Armory",
+    "advancement.latexcraft.place_portal_waystone.description": "Place an Obsidian Portal Waystone to establish a glowing resonance anchor in The Latex Dimension",
+    "advancement.latexcraft.place_portal_waystone.title": "Waystone of the Gloss Frontier",
+    "advancement.latexcraft.repair_amethyst_anvil.description": "Place an Amethyst Crystal Anvil and bring a Rubber-Steel Ingot or Obsidian Latex Crystal to restore your relics",
+    "advancement.latexcraft.repair_amethyst_anvil.title": "Crystalline Reforging"
+  },
+  "it_it": {
+    "advancement.latexcraft.activate_resonance_beacon.description": "Crea e posiziona un Faro di Risonanza al Lattice per irradiare un'Aura del Santuario rosa-ciano sulla tua roccaforte",
+    "advancement.latexcraft.activate_resonance_beacon.title": "Faro del Santuario",
+    "advancement.latexcraft.brew_velvet_cauldron.description": "Posiziona un Calderone Alchemico di Velluto e distilla un Elisir della Dimensione o un Tè di Loto Luminoso",
+    "advancement.latexcraft.brew_velvet_cauldron.title": "Alchimista dell'Infuso di Velluto",
+    "advancement.latexcraft.collect_latex_music_discs.description": "Raccogli tutti e 4 i Dischi Musicali della Dimensione del Lattice: Crepuscolo di Velluto, Abissi, Cittadella e Sovrani",
+    "advancement.latexcraft.collect_latex_music_discs.title": "Sinfonia del Regno Lucido",
+    "advancement.latexcraft.discover_velvet_imperial_palace.description": "Entra nel monumentale Palazzo Imperiale di Velluto ed esplora la sua sala da ballo reale e le cripte corazzate",
+    "advancement.latexcraft.discover_velvet_imperial_palace.title": "Sale del Palazzo Imperiale",
+    "advancement.latexcraft.eight_boss_charms.description": "Completa l'intera collezione di 8 Amuleti Reliquia dei Boss aggiungendo l'Amuleto Branchiale Adale e il Focus Prismatico",
+    "advancement.latexcraft.eight_boss_charms.title": "Reliquiario del Pantheon Completo",
+    "advancement.latexcraft.eight_boss_weapons.description": "Forgia tutte e 8 le Armi Reliquia dei Boss, completando l'armeria con il Tridente Abissale e il Bastone Prismatico",
+    "advancement.latexcraft.eight_boss_weapons.title": "Armeria del Pantheon Primordiale",
+    "advancement.latexcraft.place_portal_waystone.description": "Posiziona una Pietra Portale d'Ossidiana per fissare un'ancora luminosa di risonanza nella Dimensione del Lattice",
+    "advancement.latexcraft.place_portal_waystone.title": "Pietra Via della Frontiera Lucida",
+    "advancement.latexcraft.repair_amethyst_anvil.description": "Posiziona un'Incudine di Cristallo d'Ametista e porta un Lingotto d'Acciaio-Gomma o un Cristallo di Lattice per riparare le reliquie",
+    "advancement.latexcraft.repair_amethyst_anvil.title": "Riforgiatura Cristallina"
+  }
+}

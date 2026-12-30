@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v3/mega_dungeon_delver",
+  "display": {
+    "icon": {
+      "id": "latexcraft:obsidian_trophy_display_shelf"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_sovereign_colosseum.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_sovereign_colosseum.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "mega_obsidian_sovereign_colosseum": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_obsidian_sovereign_colosseum"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_obsidian_sovereign_colosseum"
+    ]
+  ],
+  "rewards": {
+    "experience": 600
+  }
+}

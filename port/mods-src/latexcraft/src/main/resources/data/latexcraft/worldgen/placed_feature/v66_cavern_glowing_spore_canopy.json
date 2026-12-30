@@ -1,0 +1,61 @@
+{
+  "feature": "latexcraft:v66_cavern_glowing_spore_canopy",
+  "placement": [
+    {
+      "type": "minecraft:count",
+      "count": 10
+    },
+    {
+      "type": "minecraft:in_square"
+    },
+    {
+      "type": "minecraft:height_range",
+      "height": {
+        "type": "minecraft:uniform",
+        "min_inclusive": {
+          "absolute": 18
+        },
+        "max_inclusive": {
+          "absolute": 54
+        }
+      }
+    },
+    {
+      "type": "minecraft:environment_scan",
+      "direction_of_search": "up",
+      "max_steps": 14,
+      "allowed_search_condition": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      },
+      "target_condition": {
+        "type": "minecraft:matching_blocks",
+        "blocks": [
+          "latexcraft:crimson_resin_stone",
+          "latexcraft:vulcanized_basalt",
+          "latexcraft:rubber_waste_rock",
+          "latexcraft:resin_veined_slate",
+          "latexcraft:striated_rubber_strata",
+          "latexcraft:citadel_slate_block",
+          "latexcraft:metallic_rubber_shale"
+        ]
+      }
+    },
+    {
+      "type": "minecraft:offset",
+      "x": 0,
+      "y": -1,
+      "z": 0
+    },
+    {
+      "type": "minecraft:block_predicate_filter",
+      "predicate": {
+        "type": "minecraft:matching_block_tag",
+        "tag": "minecraft:air"
+      }
+    },
+    {
+      "type": "minecraft:biome"
+    }
+  ]
+}

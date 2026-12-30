@@ -1,0 +1,57 @@
+{
+  "decoration_step": "vegetal_decoration",
+  "canonical_step_order": [
+    "latexcraft:v66_giant_amethyst_lantern_tree",
+    "latexcraft:v66_velvet_willow_archway_grove",
+    "latexcraft:v66_obsidian_basalt_ring_caldera",
+    "latexcraft:v66_cavern_glowing_spore_canopy",
+    "latexcraft:v66_cavern_amethyst_geode_chasm",
+    "latexcraft:v66_abyssal_sea_fan_garden",
+    "latexcraft:v66_marsh_crystal_reed_banks",
+    "latexcraft:v66_highland_eclipse_standing_stones"
+  ],
+  "biomes": {
+    "latexcraft:velvet_rubber_forest": [
+      "latexcraft:v66_velvet_willow_archway_grove",
+      "latexcraft:v66_cavern_glowing_spore_canopy"
+    ],
+    "latexcraft:metallic_canopy_glades": [
+      "latexcraft:v66_giant_amethyst_lantern_tree",
+      "latexcraft:v66_cavern_glowing_spore_canopy"
+    ],
+    "latexcraft:pearlescent_latex_marsh": [
+      "latexcraft:v66_abyssal_sea_fan_garden",
+      "latexcraft:v66_marsh_crystal_reed_banks"
+    ],
+    "latexcraft:latex_basin": [
+      "latexcraft:v66_abyssal_sea_fan_garden",
+      "latexcraft:v66_marsh_crystal_reed_banks"
+    ],
+    "latexcraft:bioluminescent_abyss_canyon": [
+      "latexcraft:v66_cavern_glowing_spore_canopy",
+      "latexcraft:v66_abyssal_sea_fan_garden"
+    ],
+    "latexcraft:crimson_resin_grottos": [
+      "latexcraft:v66_velvet_willow_archway_grove",
+      "latexcraft:v66_cavern_glowing_spore_canopy",
+      "latexcraft:v66_cavern_amethyst_geode_chasm"
+    ],
+    "latexcraft:amethyst_crystal_savanna": [
+      "latexcraft:v66_giant_amethyst_lantern_tree",
+      "latexcraft:v66_cavern_amethyst_geode_chasm",
+      "latexcraft:v66_highland_eclipse_standing_stones"
+    ],
+    "latexcraft:obsidian_spire_highlands": [
+      "latexcraft:v66_obsidian_basalt_ring_caldera",
+      "latexcraft:v66_highland_eclipse_standing_stones"
+    ],
+    "latexcraft:rubber_wastes": [
+      "latexcraft:v66_obsidian_basalt_ring_caldera",
+      "latexcraft:v66_cavern_amethyst_geode_chasm"
+    ],
+    "latexcraft:containment_citadel_grounds": [
+      "latexcraft:v66_cavern_amethyst_geode_chasm",
+      "latexcraft:v66_highland_eclipse_standing_stones"
+    ]
+  }
+}

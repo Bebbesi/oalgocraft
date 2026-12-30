@@ -1,0 +1,8 @@
+{
+  "comparator_output": 10,
+  "description": {
+    "translate": "jukebox_song.latexcraft.crystal_caverns"
+  },
+  "length_in_seconds": 50.0,
+  "sound_event": "latexcraft:music_crystal_caverns"
+}

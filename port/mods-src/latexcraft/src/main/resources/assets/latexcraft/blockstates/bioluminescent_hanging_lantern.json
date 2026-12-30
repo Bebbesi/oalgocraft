@@ -1,0 +1,10 @@
+{
+  "variants": {
+    "hanging=false": {
+      "model": "latexcraft:block/bioluminescent_hanging_lantern"
+    },
+    "hanging=true": {
+      "model": "latexcraft:block/bioluminescent_hanging_lantern_hanging"
+    }
+  }
+}

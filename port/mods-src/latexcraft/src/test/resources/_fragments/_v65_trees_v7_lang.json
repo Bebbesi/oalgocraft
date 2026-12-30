@@ -1,0 +1,14 @@
+{
+  "en_us": {
+    "block.latexcraft.amethyst_bark_log": "Amethyst-Bark Log",
+    "block.latexcraft.amethyst_crystal_leaves": "Amethyst Crystal Leaves",
+    "block.latexcraft.glowing_banyan_roots": "Glowing Banyan Roots",
+    "block.latexcraft.hydrothermal_vent_chimney": "Hydrothermal Vent Chimney"
+  },
+  "it_it": {
+    "block.latexcraft.amethyst_bark_log": "Tronco con Corteccia d'Ametista",
+    "block.latexcraft.amethyst_crystal_leaves": "Foglie di Cristallo d'Ametista",
+    "block.latexcraft.glowing_banyan_roots": "Radici di Baniano Luminose",
+    "block.latexcraft.hydrothermal_vent_chimney": "Camino Idrotermale Abissale"
+  }
+}

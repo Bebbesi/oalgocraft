@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 967915427,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:cave_prismatic_organ_cathedral",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_obsidian_alchemy_laboratory",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_subterranean_aqueduct_nexus",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyssal_hydrothermal_research_pod",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:abyssal_sunken_bell_sanctuary",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:marsh_bioluminescent_lantern_bridge",
+      "weight": 3
+    }
+  ]
+}

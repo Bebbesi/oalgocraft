@@ -1,0 +1,21 @@
+{
+  "variants": {
+    "": [
+      {
+        "model": "latexcraft:block/glowing_spore_blossom_hanging"
+      },
+      {
+        "model": "latexcraft:block/glowing_spore_blossom_hanging",
+        "y": 90
+      },
+      {
+        "model": "latexcraft:block/glowing_spore_blossom_hanging",
+        "y": 180
+      },
+      {
+        "model": "latexcraft:block/glowing_spore_blossom_hanging",
+        "y": 270
+      }
+    ]
+  }
+}

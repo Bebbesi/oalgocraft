@@ -1,0 +1,38 @@
+{
+  "placement": {
+    "type": "minecraft:random_spread",
+    "exclusion_zone": {
+      "chunk_count": 4,
+      "other_set": "latexcraft:leviathan_citadel"
+    },
+    "salt": 974918329,
+    "separation": 10,
+    "spacing": 22
+  },
+  "structures": [
+    {
+      "structure": "latexcraft:cave_bioluminescent_mushroom_sanctum",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_magma_abyss_forge_bridge",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_obsidian_geode_vault",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_subterranean_waterfall_shrine",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_crystal_organ_cloister",
+      "weight": 3
+    },
+    {
+      "structure": "latexcraft:cave_abyssal_bathhouse_oasis",
+      "weight": 3
+    }
+  ]
+}

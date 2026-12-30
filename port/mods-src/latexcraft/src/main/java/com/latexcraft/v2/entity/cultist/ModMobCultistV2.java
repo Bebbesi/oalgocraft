@@ -3,10 +3,13 @@ package com.latexcraft.v2.entity.cultist;
 import com.latexcraft.v2.ModIdsV2;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.SpawnPlacementTypes;
 import net.minecraft.world.entity.ai.attributes.AttributeSupplier;
 import net.minecraft.world.item.SpawnEggItem;
+import net.minecraft.world.level.levelgen.Heightmap;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.entity.EntityAttributeCreationEvent;
+import net.neoforged.neoforge.event.entity.RegisterSpawnPlacementsEvent;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
@@ -59,5 +62,16 @@ public final class ModMobCultistV2 {
     /** Mod-bus listener for {@link EntityAttributeCreationEvent}. */
     public static void registerAttributes(EntityAttributeCreationEvent event) {
         event.put(LATEX_CULTIST.get(), createAttributes());
+    }
+
+    /** Mod-bus listener for {@link RegisterSpawnPlacementsEvent}. */
+    public static void registerSpawnPlacements(RegisterSpawnPlacementsEvent event) {
+        event.register(
+                LATEX_CULTIST.get(),
+                SpawnPlacementTypes.ON_GROUND,
+                Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
+                LatexCultistEntity::checkCultistSpawnRules,
+                RegisterSpawnPlacementsEvent.Operation.REPLACE
+        );
     }
 }

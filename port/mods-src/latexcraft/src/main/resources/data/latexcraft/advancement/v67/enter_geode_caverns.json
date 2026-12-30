@@ -1,0 +1,39 @@
+{
+  "parent": "latexcraft:v2/p5_deep_cavern_descent",
+  "display": {
+    "icon": {
+      "id": "latexcraft:amethyst_latex_geode_core"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.enter_geode_caverns.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.enter_geode_caverns.description"
+    },
+    "frame": "goal"
+  },
+  "criteria": {
+    "enter_bioluminescent_geode_caverns": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "biomes": "latexcraft:bioluminescent_geode_caverns"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "enter_bioluminescent_geode_caverns"
+    ]
+  ],
+  "rewards": {
+    "experience": 250
+  }
+}

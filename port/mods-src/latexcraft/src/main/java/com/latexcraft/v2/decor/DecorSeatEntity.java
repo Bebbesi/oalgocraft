@@ -54,6 +54,7 @@ public class DecorSeatEntity extends Entity {
 
     private final BlockPos.MutableBlockPos dismountProbe = new BlockPos.MutableBlockPos();
     private int emptyTicks;
+    private boolean configured;
     private boolean hadPassenger;
     private boolean released;
 
@@ -93,6 +94,7 @@ public class DecorSeatEntity extends Entity {
         Direction safeFacing = normalizeHorizontal(facing);
         float clampedOffset = clampSeatYOffset(seatYOffset);
 
+        this.configured = seatPos != null;
         this.entityData.set(DATA_SEAT_POS, safePos);
         this.entityData.set(DATA_FACING_2D, safeFacing.get2DDataValue());
         this.entityData.set(DATA_SEAT_Y_OFFSET, clampedOffset);
@@ -269,13 +271,27 @@ public class DecorSeatEntity extends Entity {
         player.resetFallDistance();
     }
 
+    public boolean isConfigured() {
+        return this.configured;
+    }
+
     private boolean isAnchorIntact(ServerLevel level) {
+        if (!this.configured) {
+            return false;
+        }
         BlockPos pos = getSeatPos();
-        if (pos.equals(BlockPos.ZERO) || level.isOutsideBuildHeight(pos) || !level.isLoaded(pos)) {
+        if (level.isOutsideBuildHeight(pos) || !level.isLoaded(pos)) {
             return false;
         }
         BlockState state = level.getBlockState(pos);
-        return state.getBlock() instanceof LabFurnitureBlock furniture && furniture.isSittable();
+        if (state.getBlock() instanceof LabFurnitureBlock furniture && furniture.isSittable()) {
+            return true;
+        }
+        if (state.getBlock() instanceof DecorV8Block decorV8 && decorV8.isSittable()) {
+            return true;
+        }
+        return state.getBlock() instanceof InteractiveDecorV6Block decor
+                && decor.getKind() == InteractiveDecorV6Block.DecorKind.VELVET_CANOPY_BED;
     }
 
     @Override

@@ -1,0 +1,37 @@
+{
+  "parent": "latexcraft:v2_defeat_leviathan",
+  "display": {
+    "icon": {
+      "id": "latexcraft:archon_eclipse_halo"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.slay_eclipse_archon.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.slay_eclipse_archon.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "slay_obsidian_eclipse_archon": {
+      "trigger": "minecraft:player_killed_entity",
+      "conditions": {
+        "entity": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:entity_type": "latexcraft:obsidian_eclipse_archon"
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "slay_obsidian_eclipse_archon"
+    ]
+  ],
+  "rewards": {
+    "experience": 600
+  }
+}

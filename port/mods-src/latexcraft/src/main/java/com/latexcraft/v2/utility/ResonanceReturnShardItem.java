@@ -1,7 +1,9 @@
 package com.latexcraft.v2.utility;
 
 import com.latexcraft.v2.ModSoundsV2;
+import com.latexcraft.v2.decor.ObsidianPortalWaystoneBlock;
 import com.latexcraft.v2.dimension.ModDimensionV2;
+import com.latexcraft.v2.effect.ModEffectsV2;
 import com.latexcraft.v2.utility.ExplorationToolsMath.IntOffset;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -104,6 +106,14 @@ public final class ResonanceReturnShardItem extends Item {
         }
 
         if (level instanceof ServerLevel sourceLevel && player instanceof ServerPlayer serverPlayer) {
+            if (ModEffectsV2.isRubberCaged(serverPlayer)) {
+                serverPlayer.sendOverlayMessage(Component.translatableWithFallback(
+                        "message.latexcraft.resonance_return_shard.caged",
+                        "Cannot warp while trapped in a Rubber Cage!"
+                ).withStyle(ChatFormatting.RED));
+                return InteractionResult.SUCCESS;
+            }
+
             BlockPos boundPos = readBinding(stack);
             if (boundPos == null) {
                 boundPos = ObsidianResonanceObeliskBlock.readPlayerBinding(serverPlayer);
@@ -139,10 +149,11 @@ public final class ResonanceReturnShardItem extends Item {
                 return InteractionResult.SUCCESS;
             }
 
-            // Load anchor chunk and confirm the obelisk block is still intact before teleporting
+            // Load anchor chunk and confirm the obelisk or portal waystone block is still intact before teleporting
             targetLevel.getChunk(boundPos.getX() >> 4, boundPos.getZ() >> 4);
             BlockState anchorState = targetLevel.getBlockState(boundPos);
-            if (!(anchorState.getBlock() instanceof ObsidianResonanceObeliskBlock)) {
+            if (!(anchorState.getBlock() instanceof ObsidianResonanceObeliskBlock
+                    || anchorState.getBlock() instanceof ObsidianPortalWaystoneBlock)) {
                 serverPlayer.sendOverlayMessage(Component.translatableWithFallback(
                         "message.latexcraft.resonance_return_shard.missing_obelisk",
                         "Your bound Obsidian Resonance Obelisk at [%s, %s, %s] is missing or destroyed.",

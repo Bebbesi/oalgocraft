@@ -176,9 +176,9 @@ class ArchExpansionIntegrityTest {
         }
         assertEquals(26, pickaxeCount, "Expected 26 pickaxe-mineable Phase-2 blocks");
         assertEquals(19, axeCount, "Expected 19 axe-mineable Phase-2 blocks");
-        assertEquals(7, stairsTag.size(), "Expected 7 stairs in stairs.json");
-        assertEquals(7, slabsTag.size(), "Expected 7 slabs in slabs.json");
-        assertEquals(1, wallsTag.size(), "Expected 1 wall in walls.json");
+        assertEquals(10, stairsTag.size(), "Expected 10 stairs in stairs.json (7 Phase-2 + 3 V7)");
+        assertEquals(10, slabsTag.size(), "Expected 10 slabs in slabs.json (7 Phase-2 + 3 V7)");
+        assertEquals(3, wallsTag.size(), "Expected 3 walls in walls.json (1 Phase-2 + 2 V7)");
         assertEquals(3, planksTag.size(), "Expected 3 planks in planks.json");
     }
 

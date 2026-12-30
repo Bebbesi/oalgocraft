@@ -25,12 +25,15 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
 /**
- * Verifies 100% 1:1 parity across all 26 LatexCraft {@code worldgen/structure_set/*.json} files
- * (covering all 100 structures: 8 legacy + 12 Milestone-A Phase-4 + 6 Track-F Mega-Dungeons +
+ * Verifies 100% 1:1 parity across all 35 LatexCraft {@code worldgen/structure_set/*.json} files
+ * (covering all 140 structures: 8 legacy + 12 Milestone-A Phase-4 + 6 Track-F Mega-Dungeons +
  * 26 Track-F variety landmarks + 12 Track-I v1.0.61 villages/wonders/deep-cave ruins +
  * 12 Track-M v1.0.62 sanctuaries/industrial/aquatic-cave wonders + 2 v1.0.63 apex boss palaces +
  * 10 v1.0.63 sky/highland/marsh/cave landmarks + 2 v1.0.64 primordial boss mega-dungeons +
- * 10 v1.0.64 centennial surface/abyss/cave wonders), their {@code config/cristellib/latexcraft/*.json5}
+ * 10 v1.0.64 centennial surface/abyss/cave wonders + 1 v1.0.65 imperial grand palace +
+ * 11 v1.0.65 surface/sky/cavern/abyss wonders + 2 v1.0.66 apotheosis boss mega-dungeons +
+ * 11 v1.0.66 grand surface/deep-cavern/abyss monuments + 2 v1.0.67 grand arena & basilica +
+ * 13 v1.0.67 deep-cavern & pantheon surface wonders), their {@code config/cristellib/latexcraft/*.json5}
  * configs ({@code CRISTEL_E=0}), global salt uniqueness across all modpack CristelLib configs, and
  * {@code tags/worldgen/biome/has_structure/} biome tag validity.
  */
@@ -188,6 +191,67 @@ class CristelLibStructureParityTest {
                     "abyssal_coral_shipwreck_titan",
                     "wastes_vulcanized_drill_rig",
                     "citadel_grand_observatory_dome"
+            )),
+            // 3 v1.0.65 sets (12 structures: 1 imperial grand palace + 5 surface/sky + 6 cavern/abyss wonders)
+            Map.entry("v65_imperial_grand_palace", Set.of(
+                    "mega_velvet_imperial_palace"
+            )),
+            Map.entry("v65_surface_sky_wonders", Set.of(
+                    "obsidian_sky_colossus_statue",
+                    "crimson_alchemist_greenhouse",
+                    "pearlescent_floating_market",
+                    "amethyst_bell_tower_monastery",
+                    "rubber_wastes_monorail_viaduct"
+            )),
+            Map.entry("v65_cavern_abyss_wonders", Set.of(
+                    "cave_subterranean_crystal_harbor",
+                    "cave_molten_vulcan_smithy",
+                    "cave_bioluminescent_library",
+                    "abyssal_sunken_aquarium_dome",
+                    "abyssal_leviathan_ribcage_shrine",
+                    "marsh_weeping_willow_pagoda"
+            )),
+            // 3 v1.0.66 sets (13 structures: 2 apotheosis boss mega-dungeons + 5 grand surface + 6 deep-cavern/abyss monuments)
+            Map.entry("v66_apotheosis_mega_dungeons", Set.of(
+                    "mega_obsidian_eclipse_citadel",
+                    "mega_velvet_abyss_sanctum"
+            )),
+            Map.entry("v66_grand_surface_monuments", Set.of(
+                    "obsidian_eclipse_bridge_fortress",
+                    "velvet_opera_pavilion",
+                    "amethyst_sky_wind_spire",
+                    "crimson_resin_distillery_tower",
+                    "citadel_hover_pad_complex"
+            )),
+            Map.entry("v66_deep_cavern_abyss_monuments", Set.of(
+                    "cave_prismatic_organ_cathedral",
+                    "cave_obsidian_alchemy_laboratory",
+                    "cave_subterranean_aqueduct_nexus",
+                    "abyssal_hydrothermal_research_pod",
+                    "abyssal_sunken_bell_sanctuary",
+                    "marsh_bioluminescent_lantern_bridge"
+            )),
+            // 3 v1.0.67 sets (15 structures: 2 grand arena & basilica + 6 deep-cavern + 7 pantheon surface wonders)
+            Map.entry("v67_grand_arena_and_basilica", Set.of(
+                    "mega_bioluminescent_geode_basilica",
+                    "mega_obsidian_sovereign_colosseum"
+            )),
+            Map.entry("v67_deep_cavern_biome_wonders", Set.of(
+                    "cave_bioluminescent_mushroom_sanctum",
+                    "cave_magma_abyss_forge_bridge",
+                    "cave_obsidian_geode_vault",
+                    "cave_subterranean_waterfall_shrine",
+                    "cave_crystal_organ_cloister",
+                    "cave_abyssal_bathhouse_oasis"
+            )),
+            Map.entry("v67_pantheon_surface_wonders", Set.of(
+                    "velvet_royal_stables_pavilion",
+                    "abyssal_manta_harbor_pier",
+                    "obsidian_sky_citadel_gate",
+                    "amethyst_crystal_botanical_dome",
+                    "crimson_obsidian_bathhouse",
+                    "pearlescent_grand_pagoda_bridge",
+                    "citadel_pantheon_hall_of_heroes"
             ))
     );
 
@@ -213,14 +277,26 @@ class CristelLibStructureParityTest {
             Map.entry("v63_marsh_cave_landmarks", new int[]{22, 10}),
             Map.entry("v64_primordial_mega_dungeons", new int[]{48, 24}),
             Map.entry("v64_centennial_surface_wonders", new int[]{24, 11}),
-            Map.entry("v64_centennial_abyss_cave_wonders", new int[]{22, 10})
+            Map.entry("v64_centennial_abyss_cave_wonders", new int[]{22, 10}),
+            Map.entry("v65_imperial_grand_palace", new int[]{48, 24}),
+            Map.entry("v65_surface_sky_wonders", new int[]{24, 11}),
+            Map.entry("v65_cavern_abyss_wonders", new int[]{22, 10}),
+            Map.entry("v66_apotheosis_mega_dungeons", new int[]{48, 24}),
+            Map.entry("v66_grand_surface_monuments", new int[]{24, 11}),
+            Map.entry("v66_deep_cavern_abyss_monuments", new int[]{22, 10}),
+            Map.entry("v67_grand_arena_and_basilica", new int[]{48, 24}),
+            Map.entry("v67_deep_cavern_biome_wonders", new int[]{22, 10}),
+            Map.entry("v67_pantheon_surface_wonders", new int[]{24, 11})
     );
 
     private static final Set<String> MEGA_SETS = Set.of(
             "mega_boss_dungeons",
             "mega_complexes",
             "v63_apex_boss_palaces",
-            "v64_primordial_mega_dungeons"
+            "v64_primordial_mega_dungeons",
+            "v65_imperial_grand_palace",
+            "v66_apotheosis_mega_dungeons",
+            "v67_grand_arena_and_basilica"
     );
     private static final Set<String> MAJOR_SETS = Set.of(
             "latex_fortresses",
@@ -235,7 +311,9 @@ class CristelLibStructureParityTest {
             "latexcraft:obsidian_spire_highlands",
             "latexcraft:amethyst_crystal_savanna",
             "latexcraft:bioluminescent_abyss_canyon",
-            "latexcraft:pearlescent_latex_marsh"
+            "latexcraft:pearlescent_latex_marsh",
+            "latexcraft:bioluminescent_geode_caverns",
+            "latexcraft:obsidian_magma_abyss"
     );
 
     private static final Pattern BLOCK_COMMENT = Pattern.compile("/\\*.*?\\*/", Pattern.DOTALL);
@@ -269,7 +347,7 @@ class CristelLibStructureParityTest {
     }
 
     @Test
-    void allTwentySixStructureSetsCoverAllOneHundredStructuresWithUniqueSaltsAndCalibratedSpacing() throws IOException {
+    void allThirtyFiveStructureSetsCoverAllOneHundredFortyStructuresWithUniqueSaltsAndCalibratedSpacing() throws IOException {
         assertTrue(Files.isDirectory(structureSetDir), "Missing structure_set directory: " + structureSetDir);
 
         List<Path> setFiles;
@@ -277,7 +355,7 @@ class CristelLibStructureParityTest {
             setFiles = walk.filter(p -> p.getFileName().toString().endsWith(".json")).sorted().toList();
         }
 
-        assertEquals(26, setFiles.size(), "Expected exactly 26 LatexCraft structure_set JSONs");
+        assertEquals(35, setFiles.size(), "Expected exactly 35 LatexCraft structure_set JSONs");
 
         Set<String> foundSetIds = new HashSet<>();
         Set<Integer> salts = new HashSet<>();
@@ -355,7 +433,7 @@ class CristelLibStructureParityTest {
         }
 
         assertEquals(EXPECTED_STRUCTURE_SETS.keySet(), foundSetIds, "Structure set IDs mismatch");
-        assertEquals(100, coveredStructures.size(), "Expected exactly 100 structures across all 26 sets");
+        assertEquals(140, coveredStructures.size(), "Expected exactly 140 structures across all 35 sets");
 
         // Verify zero salt collisions against every other mod's CristelLib placement config in the repo
         Path cristelRoot = repoRoot.resolve("config/cristellib");
@@ -381,7 +459,7 @@ class CristelLibStructureParityTest {
     }
 
     @Test
-    void cristelLibConfigsMaintainOneToOneParityWithAllTwentySixStructureSetsAndOneHundredStructures() throws IOException {
+    void cristelLibConfigsMaintainOneToOneParityWithAllThirtyFiveStructureSetsAndOneHundredFortyStructures() throws IOException {
         Path placementPath = cristelDir.resolve("structure_placement_config.json5");
         Path togglePath = cristelDir.resolve("structure_toggle_config.json5");
 
@@ -437,8 +515,8 @@ class CristelLibStructureParityTest {
             }
         }
 
-        assertEquals(26, expectedSetIds.size(), "Expected 26 structure sets");
-        assertEquals(100, totalEnabledStructures, "Expected 100 enabled structures in CristelLib toggle config");
+        assertEquals(35, expectedSetIds.size(), "Expected 35 structure sets");
+        assertEquals(140, totalEnabledStructures, "Expected 140 enabled structures in CristelLib toggle config");
         assertEquals(expectedSetIds, placementCfg.keySet(),
                 "CristelLib structure_placement_config.json5 has extra or missing structure sets");
         assertEquals(expectedSetIds, toggleCfg.keySet(),
@@ -486,7 +564,7 @@ class CristelLibStructureParityTest {
             }
         }
 
-        // Verify every worldgen/structure/*.json currently present on disk is covered by one of the 26 sets
+        // Verify every worldgen/structure/*.json currently present on disk is covered by one of the 35 sets
         Set<String> allSetMembers = new HashSet<>();
         for (Set<String> members : EXPECTED_STRUCTURE_SETS.values()) {
             allSetMembers.addAll(members);
@@ -498,7 +576,7 @@ class CristelLibStructureParityTest {
                 String fn = sp.getFileName().toString();
                 String structId = fn.substring(0, fn.length() - ".json".length());
                 assertTrue(allSetMembers.contains(structId),
-                        "Structure on disk is not wired into any of the 26 structure_sets: " + structId);
+                        "Structure on disk is not wired into any of the 35 structure_sets: " + structId);
 
                 JsonObject sObj = parseJsonNoBom(sp);
                 JsonElement biomesEl = sObj.get("biomes");

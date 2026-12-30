@@ -499,6 +499,12 @@ public sealed class ModUpdateService : IDisposable
     }
 
     /// <summary>
+    /// Forgets the listing after a channel change: it belongs to the other bucket. A check that is still running for
+    /// that bucket is thrown away too.
+    /// </summary>
+    public void ResetForChannelChange() => MarkSynced();
+
+    /// <summary>
     /// Computes the exact diff matching PackSyncService.SyncModsAsync rules:
     /// - Only plain .jar names from R2 are tracked (ignoring *.disabled and user-added extra local jars).
     /// - Missing local jar -> Added; existing jar with changed/untracked ETag or Size -> Updated.

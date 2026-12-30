@@ -1,0 +1,56 @@
+{
+  "parent": "latexcraft:v3/mega_dungeon_delver",
+  "display": {
+    "icon": {
+      "id": "latexcraft:archon_eclipse_seal"
+    },
+    "title": {
+      "translate": "advancement.latexcraft.discover_apotheosis_sanctums.title"
+    },
+    "description": {
+      "translate": "advancement.latexcraft.discover_apotheosis_sanctums.description"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "mega_obsidian_eclipse_citadel": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_obsidian_eclipse_citadel"
+            }
+          }
+        }
+      }
+    },
+    "mega_velvet_abyss_sanctum": {
+      "trigger": "minecraft:location",
+      "conditions": {
+        "player": {
+          "type": "minecraft:entity_properties",
+          "entity": "this",
+          "predicate": {
+            "minecraft:location": {
+              "structures": "latexcraft:mega_velvet_abyss_sanctum"
+            }
+          }
+        }
+      }
+    }
+  },
+  "requirements": [
+    [
+      "mega_obsidian_eclipse_citadel"
+    ],
+    [
+      "mega_velvet_abyss_sanctum"
+    ]
+  ],
+  "rewards": {
+    "experience": 800
+  }
+}

@@ -14,8 +14,10 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ParticleStatus;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.level.LightLayer;
 import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
@@ -61,6 +63,12 @@ public final class NightGooRainFx {
     private static final int ROSE_HALO_RGB = 0xFF9CD4;
     private static final int OBSIDIAN_HALO_RGB = 0x6A3A8C;
     private static final int PEARL_HALO_RGB = 0xFFF0FF;
+
+    /** Minimum camera Y elevation (inclusive) eligible for open-sky nocturnal goo-orb rain (blocks deep caverns). */
+    public static final double MIN_SURFACE_CAMERA_Y = 48.0;
+
+    /** Minimum sky light level allowing surface rain around partial overhangs when {@code canSeeSky} is false. */
+    public static final int MIN_SKY_LIGHT_LEVEL = 12;
 
     /** Studio DSP SFX event IDs registered in {@link ModSoundsV2}. */
     public static final Identifier GOO_RAIN_SPLASH_ID = ModIdsV2.id(ModIdsV2.GOO_RAIN_SPLASH);
@@ -177,15 +185,22 @@ public final class NightGooRainFx {
         double camY = cameraEntity.getY();
         double camZ = cameraEntity.getZ();
 
-        // 1. Spawn new nighttime falling glossy goo orbs within ParticleStatus-scaled FPS budget
-        if (nightIntensity > 0.005f) {
-            int maxTarget = maxTargetOrbsFor(particleStatus);
-            int targetActive = Math.max(1, Math.round(maxTarget * nightIntensity));
-            int spawnBudget = (minimal || decreased || nightIntensity < 0.45f) ? 1 : 2;
-            float spawnChance = minimal ? 0.18f : (decreased ? 0.30f : 0.46f);
-            for (int s = 0; s < spawnBudget && activeOrbCount < targetActive; s++) {
-                if (rand.nextFloat() <= spawnChance * nightIntensity) {
-                    spawnOrb(level, rand, camX, camY, camZ, gameTime, nightIntensity);
+        // 1. Spawn new nighttime falling glossy goo orbs within ParticleStatus-scaled FPS budget,
+        // strictly gated to open-sky surface areas (blocks deep caverns and enclosed buildings)
+        if (nightIntensity > 0.005f && camY >= MIN_SURFACE_CAMERA_Y) {
+            SCRATCH_POS.set(Mth.floor(camX), Mth.floor(camY + 1.0), Mth.floor(camZ));
+            boolean cameraLoaded = !level.isOutsideBuildHeight(SCRATCH_POS) && level.isLoaded(SCRATCH_POS);
+            boolean cameraCanSeeSky = cameraLoaded && level.canSeeSky(SCRATCH_POS);
+            int cameraSkyLight = cameraLoaded ? level.getBrightness(LightLayer.SKY, SCRATCH_POS) : 0;
+            if (isCameraEligibleForNightRain(camY, cameraCanSeeSky, cameraSkyLight)) {
+                int maxTarget = maxTargetOrbsFor(particleStatus);
+                int targetActive = Math.max(1, Math.round(maxTarget * nightIntensity));
+                int spawnBudget = (minimal || decreased || nightIntensity < 0.45f) ? 1 : 2;
+                float spawnChance = minimal ? 0.18f : (decreased ? 0.30f : 0.46f);
+                for (int s = 0; s < spawnBudget && activeOrbCount < targetActive; s++) {
+                    if (rand.nextFloat() <= spawnChance * nightIntensity) {
+                        spawnOrb(level, rand, camX, camY, camZ, gameTime, nightIntensity);
+                    }
                 }
             }
         }
@@ -229,8 +244,12 @@ public final class NightGooRainFx {
                 continue;
             }
 
-            // Check block or fluid impact at new position (zero BlockPos allocations)
-            SCRATCH_POS.set(Math.floor(nx), Math.floor(ny), Math.floor(nz));
+            // Check block or fluid impact at new position (zero BlockPos allocations, chunk-guarded)
+            SCRATCH_POS.set(Mth.floor(nx), Mth.floor(ny), Mth.floor(nz));
+            if (level.isOutsideBuildHeight(SCRATCH_POS) || !level.isLoaded(SCRATCH_POS)) {
+                deactivateOrb(i);
+                continue;
+            }
             BlockState hitState = level.getBlockState(SCRATCH_POS);
             if (!hitState.isAir() || !hitState.getFluidState().isEmpty()) {
                 double impactY = Math.min(prevY, Math.floor(ny) + 1.04);
@@ -358,6 +377,34 @@ public final class NightGooRainFx {
         return 36;
     }
 
+    /**
+     * Pure-Java surface/sky gate for the camera position: rejects subterranean caverns
+     * ({@code cameraY < 48.0}) and enclosed interiors without sky exposure.
+     */
+    public static boolean isCameraEligibleForNightRain(double cameraY, boolean canSeeSky, int skyLight) {
+        return Double.isFinite(cameraY)
+                && cameraY >= MIN_SURFACE_CAMERA_Y
+                && (canSeeSky || skyLight >= MIN_SKY_LIGHT_LEVEL);
+    }
+
+    /**
+     * Pure-Java spawn gate for an individual falling goo orb: requires surface camera elevation,
+     * a loaded chunk, unobstructed open sky (or bright sky light >= 12), and air at the spawn block.
+     */
+    public static boolean isOrbSpawnEligible(
+            double cameraY,
+            boolean loaded,
+            boolean canSeeSky,
+            int skyLight,
+            boolean airBlock
+    ) {
+        return Double.isFinite(cameraY)
+                && cameraY >= MIN_SURFACE_CAMERA_Y
+                && loaded
+                && (canSeeSky || skyLight >= MIN_SKY_LIGHT_LEVEL)
+                && airBlock;
+    }
+
     /** Returns {@code true} when interpolated orb trails &amp; glints should be emitted (disabled on {@code MINIMAL}). */
     public static boolean shouldEmitExtraTrails(@Nullable ParticleStatus status) {
         return status != ParticleStatus.MINIMAL;
@@ -425,6 +472,9 @@ public final class NightGooRainFx {
             long gameTime,
             float nightIntensity
     ) {
+        if (!Double.isFinite(camY) || camY < MIN_SURFACE_CAMERA_Y) {
+            return;
+        }
         int slot = findFreeOrNextOrbSlot();
         boolean wasActive = ORB_ACTIVE[slot];
 
@@ -434,9 +484,15 @@ public final class NightGooRainFx {
         double sy = Math.min(level.getMaxY() - 2.0, camY + MIN_SPAWN_HEIGHT + rand.nextDouble() * (MAX_SPAWN_HEIGHT - MIN_SPAWN_HEIGHT));
         double sz = camZ + Math.sin(angle) * dist;
 
-        // Avoid spawning inside solid roofs/caves
-        SCRATCH_POS.set(Math.floor(sx), Math.floor(sy), Math.floor(sz));
-        if (!level.getBlockState(SCRATCH_POS).isAir()) {
+        // Strictly gate orb spawning to loaded open-sky air (never inside deep caves or enclosed roofs)
+        SCRATCH_POS.set(Mth.floor(sx), Mth.floor(sy), Mth.floor(sz));
+        if (level.isOutsideBuildHeight(SCRATCH_POS) || !level.isLoaded(SCRATCH_POS)) {
+            return;
+        }
+        boolean spawnCanSeeSky = level.canSeeSky(SCRATCH_POS);
+        int spawnSkyLight = spawnCanSeeSky ? 15 : level.getBrightness(LightLayer.SKY, SCRATCH_POS);
+        boolean spawnIsAir = level.getBlockState(SCRATCH_POS).isAir();
+        if (!isOrbSpawnEligible(camY, true, spawnCanSeeSky, spawnSkyLight, spawnIsAir)) {
             return;
         }
 

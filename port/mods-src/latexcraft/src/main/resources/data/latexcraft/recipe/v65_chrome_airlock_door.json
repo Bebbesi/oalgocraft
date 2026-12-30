@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "redstone",
+  "pattern": [
+    "CR",
+    "CG",
+    "CR"
+  ],
+  "key": {
+    "C": "latexcraft:chrome_latex_planks",
+    "R": "latexcraft:rubber_steel_ingot",
+    "G": "latexcraft:cyan_circuit_panel_block"
+  },
+  "result": {
+    "id": "latexcraft:chrome_airlock_door",
+    "count": 3
+  }
+}

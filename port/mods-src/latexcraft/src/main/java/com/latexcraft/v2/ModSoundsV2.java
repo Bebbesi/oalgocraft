@@ -355,6 +355,73 @@ public final class ModSoundsV2 {
     public static final DeferredHolder<SoundEvent, SoundEvent> V6_MANTIS_SLASH =
             registerSound(ModIdsV2.V6_MANTIS_SLASH);
 
+    // -------------------------------------------------------------------------
+    // Wave v1.0.65 Primordial Pantheon V7 Creatures & Functional Machine SFX (8)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_RIBBON_CALL =
+            registerSound(ModIdsV2.V7_RIBBON_CALL);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_BEETLE_RUMBLE =
+            registerSound(ModIdsV2.V7_BEETLE_RUMBLE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_AXOLOTL_CHIRP =
+            registerSound(ModIdsV2.V7_AXOLOTL_CHIRP);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_WEAVER_SNARE =
+            registerSound(ModIdsV2.V7_WEAVER_SNARE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_MANTA_GLIDE =
+            registerSound(ModIdsV2.V7_MANTA_GLIDE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_WRAITH_CHIME =
+            registerSound(ModIdsV2.V7_WRAITH_CHIME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_BEACON_HUM =
+            registerSound(ModIdsV2.V7_BEACON_HUM);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V7_CAULDRON_BREW =
+            registerSound(ModIdsV2.V7_CAULDRON_BREW);
+
+    // -------------------------------------------------------------------------
+    // Wave v1.0.66 Grand Sovereign Apotheosis V8 Bosses, Mounts, Creatures & Dimension OSTs (12)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_ARCHON_ROAR =
+            registerSound(ModIdsV2.V8_ARCHON_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_ARCHON_VORTEX =
+            registerSound(ModIdsV2.V8_ARCHON_VORTEX);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_HYDRA_ROAR =
+            registerSound(ModIdsV2.V8_HYDRA_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_HYDRA_SURGE =
+            registerSound(ModIdsV2.V8_HYDRA_SURGE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_STEED_NEIGH =
+            registerSound(ModIdsV2.V8_STEED_NEIGH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_MANTA_MOUNT_CALL =
+            registerSound(ModIdsV2.V8_MANTA_MOUNT_CALL);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_FOX_CHIRP =
+            registerSound(ModIdsV2.V8_FOX_CHIRP);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_OWL_HOOT =
+            registerSound(ModIdsV2.V8_OWL_HOOT);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_SERPENT_HISS =
+            registerSound(ModIdsV2.V8_SERPENT_HISS);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V8_JELLY_PULSE =
+            registerSound(ModIdsV2.V8_JELLY_PULSE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_CRYSTAL_CAVERNS =
+            registerSound(ModIdsV2.MUSIC_CRYSTAL_CAVERNS);
+    public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_ECLIPSE_PANTHEON =
+            registerSound(ModIdsV2.MUSIC_ECLIPSE_PANTHEON);
+
+    // -------------------------------------------------------------------------
+    // Wave v1.0.67 Eternal Sovereign Masterpiece V9 Deep-Cavern Creatures & Celestial FX SFX (6)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_GEODE_CRAB_CLACK =
+            registerSound(ModIdsV2.V9_GEODE_CRAB_CLACK);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_MAGMA_SALAMANDER_HISS =
+            registerSound(ModIdsV2.V9_MAGMA_SALAMANDER_HISS);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_SPORE_DRIFTER_HUM =
+            registerSound(ModIdsV2.V9_SPORE_DRIFTER_HUM);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_GARGOYLE_SCREECH =
+            registerSound(ModIdsV2.V9_GARGOYLE_SCREECH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_SHOOTING_STAR_CHIME =
+            registerSound(ModIdsV2.V9_SHOOTING_STAR_CHIME);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V9_GOO_RAIN_SPLASH =
+            registerSound(ModIdsV2.V9_GOO_RAIN_SPLASH);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

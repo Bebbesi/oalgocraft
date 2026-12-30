@@ -1,0 +1,15 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:gilded_obsidian_stairs",
+    "latexcraft:velvet_obsidian_stairs",
+    "latexcraft:amethyst_crystal_stairs",
+    "latexcraft:vulcanized_basalt_stairs",
+    "latexcraft:citadel_slate_stairs",
+    "latexcraft:vulcanized_rubber_stairs",
+    "latexcraft:industrial_steel_stairs",
+    "latexcraft:latex_tree_stairs",
+    "latexcraft:chrome_latex_stairs",
+    "latexcraft:crimson_resin_stairs"
+  ]
+}

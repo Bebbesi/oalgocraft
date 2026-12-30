@@ -8,6 +8,7 @@ import com.latexcraft.item.armor.LatexCatsuitItem;
 import com.latexcraft.item.armor.RubberSteelArmorItem;
 import com.latexcraft.item.armor.WearableHelper;
 import com.latexcraft.item.weapon.LatexWhipItem;
+import com.latexcraft.v2.relic.SovereignAbyssalArmorItem;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
@@ -510,12 +511,16 @@ public final class LatexCombatSynergyHandler {
         int mask = 0;
 
         Item headItem = entity.getItemBySlot(EquipmentSlot.HEAD).getItem();
-        if (headItem instanceof RubberSteelArmorItem || WearableHelper.isWearingGasMask(entity)) {
+        if (headItem instanceof RubberSteelArmorItem
+                || headItem instanceof SovereignAbyssalArmorItem
+                || WearableHelper.isWearingGasMask(entity)) {
             mask |= CombatSynergyMath.SLOT_BIT_HEAD;
         }
 
         Item chestItem = entity.getItemBySlot(EquipmentSlot.CHEST).getItem();
-        if (chestItem instanceof LatexCatsuitItem || chestItem instanceof RubberSteelArmorItem) {
+        if (chestItem instanceof RubberSteelArmorItem
+                || chestItem instanceof SovereignAbyssalArmorItem
+                || WearableHelper.isWearingCatsuitChest(entity)) {
             mask |= CombatSynergyMath.SLOT_BIT_CHEST;
         }
 
@@ -524,7 +529,9 @@ public final class LatexCombatSynergyHandler {
         }
 
         Item legsItem = entity.getItemBySlot(EquipmentSlot.LEGS).getItem();
-        if (legsItem instanceof LatexCatsuitItem || legsItem instanceof RubberSteelArmorItem) {
+        if (legsItem instanceof LatexCatsuitItem
+                || legsItem instanceof RubberSteelArmorItem
+                || legsItem instanceof SovereignAbyssalArmorItem) {
             mask |= CombatSynergyMath.SLOT_BIT_LEGS;
         }
 

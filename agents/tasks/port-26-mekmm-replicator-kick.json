@@ -1,0 +1,11 @@
+{
+  "id": "port-26-mekmm-replicator-kick",
+  "block": "port-26",
+  "priority": 1,
+  "status": "done",
+  "title": "Open the replicators without a disconnect",
+  "description": "The replicators and replicating factories of Mekanism: More Machine have no recipe type. Mekanism 10.8 asks it for the recipe book while it opens the screen, and the NullPointerException kicked the player. patch_mekanism_recipe_book_null_type_26_4.py opens these machines without a recipe book.",
+  "depends_on": [],
+  "touches": [],
+  "notes": "The patched Mekanism-Suite-26.4.jar still has to be published."
+}

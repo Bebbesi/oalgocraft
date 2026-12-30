@@ -1,0 +1,13 @@
+{
+  "asset_id": "latexcraft:floating_citadel_spires",
+  "author": {
+    "color": "gray",
+    "translate": "painting.latexcraft.floating_citadel_spires.author"
+  },
+  "height": 3,
+  "title": {
+    "color": "yellow",
+    "translate": "painting.latexcraft.floating_citadel_spires.title"
+  },
+  "width": 2
+}

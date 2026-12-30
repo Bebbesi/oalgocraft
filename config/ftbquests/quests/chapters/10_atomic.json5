@@ -56,7 +56,7 @@
     {
       "id": "7AEE2174798B2252",
       "x": 2.6,
-      "y": -4.0,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:ingot_osmium",
@@ -88,7 +88,7 @@
     {
       "id": "548F82900C5BE05A",
       "x": 2.6,
-      "y": 5.5,
+      "y": -4.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_alloy_ingot",
@@ -128,8 +128,8 @@
     },
     {
       "id": "508D49C708D06880",
-      "x": 6.1,
-      "y": -3.5,
+      "x": 6.35,
+      "y": 8.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:metallurgic_infuser",
@@ -168,8 +168,8 @@
     },
     {
       "id": "077DB91CCD5DE53E",
-      "x": 9.3,
-      "y": -1.5,
+      "x": 9.55,
+      "y": 4.5,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:basic_control_circuit",
@@ -209,8 +209,8 @@
     },
     {
       "id": "64EE2A3324CFB133",
-      "x": 9.3,
-      "y": -3.5,
+      "x": 9.55,
+      "y": 11.5,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:basic_universal_cable",
@@ -250,8 +250,8 @@
     },
     {
       "id": "00F761A37211A7DC",
-      "x": 6.1,
-      "y": -10.0,
+      "x": 6.35,
+      "y": 6.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:steel_casing",
@@ -291,7 +291,7 @@
     },
     {
       "id": "0C49C77B372B0F34",
-      "x": 14.3,
+      "x": 13.8,
       "y": -1.0,
       "shape": "rsquare",
       "icon": {
@@ -332,8 +332,8 @@
     },
     {
       "id": "63E42FF446059B6E",
-      "x": 14.3,
-      "y": 1.0,
+      "x": 13.8,
+      "y": -3.5,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:basic_energy_cube",
@@ -373,8 +373,8 @@
     },
     {
       "id": "0ECEE9A9B96308B9",
-      "x": 6.1,
-      "y": 8.0,
+      "x": 6.35,
+      "y": -4.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_pickaxe",
@@ -413,8 +413,8 @@
     },
     {
       "id": "2D943E2454910AAA",
-      "x": 6.1,
-      "y": 10.0,
+      "x": 6.35,
+      "y": -8.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_axe",
@@ -453,8 +453,8 @@
     },
     {
       "id": "523A90842160B189",
-      "x": 6.1,
-      "y": 6.0,
+      "x": 6.35,
+      "y": -2.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_shovel",
@@ -493,8 +493,8 @@
     },
     {
       "id": "2B89DEFE3587EE79",
-      "x": 6.1,
-      "y": 4.0,
+      "x": 6.35,
+      "y": -6.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_hoe",
@@ -533,8 +533,8 @@
     },
     {
       "id": "2483CD1FC5F17C21",
-      "x": 9.3,
-      "y": 7.5,
+      "x": 9.55,
+      "y": -4.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_sword",
@@ -573,8 +573,8 @@
     },
     {
       "id": "091BBCC794215B1D",
-      "x": 14.3,
-      "y": 9.0,
+      "x": 13.8,
+      "y": -6.0,
       "shape": "circle",
       "icon": {
         "id": "oalgocraft:irradiated_spear",
@@ -605,8 +605,8 @@
     },
     {
       "id": "2CA98DF593EEC218",
-      "x": 9.3,
-      "y": 10.5,
+      "x": 9.55,
+      "y": -10.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_helmet",
@@ -636,8 +636,8 @@
     },
     {
       "id": "04ED2F756AD52A1D",
-      "x": 14.3,
-      "y": 11.0,
+      "x": 13.8,
+      "y": -11.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_chestplate",
@@ -676,8 +676,8 @@
     },
     {
       "id": "5AD482BE0E39C338",
-      "x": 17.5,
-      "y": 10.0,
+      "x": 16.2,
+      "y": -11.5,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_leggings",
@@ -707,8 +707,8 @@
     },
     {
       "id": "15CEB55AF63C9557",
-      "x": 19.9,
-      "y": 9.0,
+      "x": 18.6,
+      "y": -12.0,
       "shape": "rsquare",
       "icon": {
         "id": "oalgocraft:irradiated_boots",
@@ -747,8 +747,8 @@
     },
     {
       "id": "7129A0511730AB2E",
-      "x": 9.3,
-      "y": 4.5,
+      "x": 9.55,
+      "y": -6.5,
       "shape": "circle",
       "icon": {
         "id": "minecraft:golden_apple",
@@ -789,8 +789,8 @@
     },
     {
       "id": "7F582EEAE8E41015",
-      "x": 14.3,
-      "y": 3.0,
+      "x": 13.8,
+      "y": 1.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanism:personal_chest",
@@ -828,8 +828,8 @@
     },
     {
       "id": "5AB796F36C143DFD",
-      "x": 14.3,
-      "y": -3.0,
+      "x": 13.8,
+      "y": 3.0,
       "shape": "rsquare",
       "icon": {
         "id": "mekanismgenerators:wind_generator",
@@ -868,8 +868,8 @@
     },
     {
       "id": "2A7EC390C35794ED",
-      "x": 14.3,
-      "y": -5.5,
+      "x": 13.8,
+      "y": 5.5,
       "shape": "rsquare",
       "icon": {
         "id": "mekanismgenerators:fission_reactor_port",
@@ -909,8 +909,8 @@
     },
     {
       "id": "3306E6CB957C8FFD",
-      "x": 17.5,
-      "y": 5.5,
+      "x": 16.2,
+      "y": -5.0,
       "shape": "diamond",
       "icon": {
         "id": "minecraft:end_stone",
@@ -947,8 +947,8 @@
     },
     {
       "id": "07D9396E8F463D11",
-      "x": 22.3,
-      "y": 8.0,
+      "x": 21.0,
+      "y": -12.5,
       "shape": "gear",
       "icon": {
         "id": "minecraft:dragon_head",
@@ -986,8 +986,8 @@
     },
     {
       "id": "447704210962B154",
-      "x": 19.9,
-      "y": 4.0,
+      "x": 18.6,
+      "y": -4.5,
       "shape": "circle",
       "icon": {
         "id": "ends_delight:chorus_fruit_milk_tea",
@@ -1028,8 +1028,8 @@
     },
     {
       "id": "10024FB78DDF0615",
-      "x": 22.3,
-      "y": 4.5,
+      "x": 21.0,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "ends_delight:grilled_shulker_block",
@@ -1069,8 +1069,8 @@
     },
     {
       "id": "21A5E80F127D9497",
-      "x": 22.3,
-      "y": 2.5,
+      "x": 21.0,
+      "y": -5.0,
       "shape": "circle",
       "icon": {
         "id": "endersdelight:chorus_stew",
@@ -1111,8 +1111,8 @@
     },
     {
       "id": "15DFA87E7362C042",
-      "x": 17.5,
-      "y": -4.5,
+      "x": 16.2,
+      "y": 5.5,
       "shape": "circle",
       "icon": {
         "id": "mekanism:geiger_counter",
@@ -1151,8 +1151,8 @@
     },
     {
       "id": "73A00426BBFA638F",
-      "x": 17.5,
-      "y": 1.5,
+      "x": 16.2,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "mekanism:crusher",
@@ -1192,8 +1192,8 @@
     },
     {
       "id": "7C5529CF5643BA37",
-      "x": 19.9,
-      "y": 1.5,
+      "x": 18.6,
+      "y": -1.0,
       "shape": "circle",
       "icon": {
         "id": "mekanism:atomic_disassembler",
@@ -1233,8 +1233,8 @@
     },
     {
       "id": "60CE28A64780FB61",
-      "x": 17.5,
-      "y": -2.5,
+      "x": 16.2,
+      "y": 3.5,
       "shape": "circle",
       "icon": {
         "id": "mekanism:jetpack",
@@ -1273,8 +1273,8 @@
     },
     {
       "id": "440834A64C10873A",
-      "x": 9.3,
-      "y": -9.5,
+      "x": 9.55,
+      "y": 7.0,
       "shape": "circle",
       "icon": {
         "id": "bigreactors:basic_reactorcontroller",
@@ -1314,8 +1314,8 @@
     },
     {
       "id": "5388A789CB709C13",
-      "x": 6.1,
-      "y": -1.5,
+      "x": 6.35,
+      "y": 4.0,
       "shape": "circle",
       "icon": {
         "id": "createnuclear:reactor_casing",
@@ -1356,8 +1356,8 @@
     },
     {
       "id": "5B009BDC1C6A5416",
-      "x": 9.3,
-      "y": 0.5,
+      "x": 9.55,
+      "y": 9.0,
       "shape": "circle",
       "icon": {
         "id": "industrialforegoing:machine_frame_pity",
@@ -1397,8 +1397,8 @@
     },
     {
       "id": "5F633376C4751E9B",
-      "x": 17.5,
-      "y": -0.5,
+      "x": 16.2,
+      "y": 1.5,
       "shape": "circle",
       "icon": {
         "id": "create_simulated_thrusters:blaze_thruster",
@@ -1438,8 +1438,8 @@
     },
     {
       "id": "50BC067866ECADC6",
-      "x": 19.9,
-      "y": -0.5,
+      "x": 18.6,
+      "y": 1.5,
       "shape": "circle",
       "icon": {
         "id": "morepropulsion:compressor",
@@ -1478,8 +1478,8 @@
     },
     {
       "id": "074C612A8C5A0DAF",
-      "x": 9.3,
-      "y": 2.5,
+      "x": 9.55,
+      "y": 0.5,
       "shape": "circle",
       "icon": {
         "id": "createatomic:reactor_casing",
@@ -1519,8 +1519,8 @@
     },
     {
       "id": "531D9C373BEC5E17",
-      "x": 17.5,
-      "y": 3.5,
+      "x": 16.2,
+      "y": -3.0,
       "shape": "circle",
       "icon": {
         "id": "mekmm:cnc_stamper",
@@ -1587,8 +1587,8 @@
     },
     {
       "id": "6558B86AADB4FC7C",
-      "x": 14.3,
-      "y": -8.0,
+      "x": 13.8,
+      "y": 7.5,
       "shape": "circle",
       "icon": {
         "id": "remotedesk:desk",
@@ -1653,8 +1653,8 @@
     },
     {
       "id": "5DE22F44CA60A738",
-      "x": 14.3,
-      "y": 5.0,
+      "x": 13.8,
+      "y": 9.5,
       "shape": "circle",
       "icon": {
         "id": "oritechthings:frame_placer",
@@ -1711,8 +1711,8 @@
     },
     {
       "id": "63D27E7FA3475429",
-      "x": 17.5,
-      "y": -6.5,
+      "x": 16.2,
+      "y": 7.5,
       "shape": "circle",
       "icon": {
         "id": "nuclearcraftneohaul:manufactory",
@@ -1788,8 +1788,8 @@
     },
     {
       "id": "236AFB9089016FE6",
-      "x": 19.9,
-      "y": -4.5,
+      "x": 18.6,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "nuclearcraftneohaul:fluid_infuser",
@@ -1874,8 +1874,8 @@
     },
     {
       "id": "59D2C255D74B15EC",
-      "x": 22.3,
-      "y": -4.5,
+      "x": 21.0,
+      "y": 5.0,
       "shape": "circle",
       "icon": {
         "id": "nuclearcraftneohaul:solid_fuel_fission_controller",
@@ -1951,8 +1951,8 @@
     },
     {
       "id": "6D82EFDEED75E486",
-      "x": 19.9,
-      "y": -6.5,
+      "x": 18.6,
+      "y": 7.0,
       "shape": "circle",
       "icon": {
         "id": "nuclearcraftneohaul:hazmat_chestplate",
@@ -2045,8 +2045,8 @@
     },
     {
       "id": "6737E5C742976A7A",
-      "x": 22.3,
-      "y": -6.5,
+      "x": 21.0,
+      "y": 7.0,
       "shape": "diamond",
       "icon": {
         "id": "nuclearcraftneohaul:wasteland_earth",
@@ -2092,7 +2092,7 @@
     {
       "id": "4DC64F928D5C60EE",
       "x": 2.6,
-      "y": 0.0,
+      "y": 0.5,
       "shape": "rsquare",
       "icon": {
         "id": "minecraft:netherite_chestplate",
@@ -2135,8 +2135,8 @@
     },
     {
       "id": "536DC3DFC270E970",
-      "x": 6.1,
-      "y": 0.5,
+      "x": 6.35,
+      "y": 2.0,
       "shape": "gear",
       "icon": {
         "id": "minecraft:end_crystal",
@@ -2179,9 +2179,55 @@
       ]
     },
     {
+      "id": "7C47427FBA639DA2",
+      "x": 6.35,
+      "y": 0.0,
+      "shape": "diamond",
+      "icon": {
+        "id": "minecraft:anvil",
+        "count": 1
+      },
+      "size": 1.15,
+      "optional": true,
+      "dependencies": [
+        "4DC64F928D5C60EE"
+      ],
+      "tasks": [
+        {
+          "id": "7388BF1659F62FD7",
+          "type": "checkmark"
+        }
+      ],
+      "rewards": [
+        {
+          "id": "5CC37208796C6A96",
+          "type": "item",
+          "item": {
+            "id": "minecraft:amethyst_shard",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "456FC49091100B02",
+          "type": "item",
+          "item": {
+            "id": "minecraft:obsidian",
+            "count": 1
+          },
+          "count": 8
+        },
+        {
+          "id": "25F875C70D9D4120",
+          "type": "xp",
+          "xp": 240
+        }
+      ]
+    },
+    {
       "id": "5A0E6BE7C8AC59FC",
-      "x": 24.9,
-      "y": 2.0,
+      "x": 23.6,
+      "y": 0.0,
       "shape": "octagon",
       "icon": {
         "id": "oalgocraft:relic_atomic",

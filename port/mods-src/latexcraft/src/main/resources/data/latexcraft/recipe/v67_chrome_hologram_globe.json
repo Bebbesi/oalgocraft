@@ -1,0 +1,20 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "building",
+  "pattern": [
+    " A ",
+    "ICI",
+    "GBG"
+  ],
+  "key": {
+    "A": "latexcraft:amethyst_latex_geode_core",
+    "I": "latexcraft:rubber_steel_ingot",
+    "C": "latexcraft:cyan_neon_tube",
+    "G": "minecraft:gold_ingot",
+    "B": "latexcraft:gilded_obsidian_bricks"
+  },
+  "result": {
+    "id": "latexcraft:chrome_hologram_globe",
+    "count": 1
+  }
+}

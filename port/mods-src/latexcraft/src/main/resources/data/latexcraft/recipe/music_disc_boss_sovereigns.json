@@ -1,0 +1,18 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    " V ",
+    "VNV",
+    " M "
+  ],
+  "key": {
+    "V": "latexcraft:obsidian_latex_crystal",
+    "N": "minecraft:note_block",
+    "M": "latexcraft:processed_latex_orb"
+  },
+  "result": {
+    "id": "latexcraft:music_disc_boss_sovereigns",
+    "count": 1
+  }
+}

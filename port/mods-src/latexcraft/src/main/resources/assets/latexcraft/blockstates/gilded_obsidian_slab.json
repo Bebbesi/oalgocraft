@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "type=bottom": {
+      "model": "latexcraft:block/gilded_obsidian_slab"
+    },
+    "type=double": {
+      "model": "latexcraft:block/gilded_obsidian_bricks"
+    },
+    "type=top": {
+      "model": "latexcraft:block/gilded_obsidian_slab_top"
+    }
+  }
+}

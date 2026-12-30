@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "equipment",
+  "pattern": [
+    "GCG",
+    " P ",
+    " I "
+  ],
+  "key": {
+    "C": "latexcraft:matriarch_prismatic_crown",
+    "G": "latexcraft:amethyst_latex_geode_core",
+    "P": "latexcraft:crystal_prism_lamp",
+    "I": "latexcraft:rubber_steel_ingot"
+  },
+  "result": {
+    "id": "latexcraft:matriarch_prismatic_staff",
+    "count": 1
+  }
+}

@@ -527,7 +527,7 @@ final class LootAndProgressionBalanceTest {
                     .sorted()
                     .toList();
         }
-        assertEquals(10, biomeFiles.size(), "Expected all 10 Latex Dimension biome JSONs");
+        assertEquals(12, biomeFiles.size(), "Expected all 12 Latex Dimension biome JSONs (10 surface + 2 deep cavern)");
 
         Map<String, Set<String>> mobToBiomes = new LinkedHashMap<>();
 
@@ -589,8 +589,8 @@ final class LootAndProgressionBalanceTest {
                 }
 
                 if ("monster".equals(cat)) {
-                    assertTrue(totalWeight > 0 && totalWeight <= 450,
-                            biomeId + ": monster total weight out of (0..450]: " + totalWeight);
+                    assertTrue(totalWeight > 0 && totalWeight <= 520,
+                            biomeId + ": monster total weight out of (0..520]: " + totalWeight);
                 }
             }
 

@@ -1,0 +1,16 @@
+{
+  "model": {
+    "type": "minecraft:model",
+    "model": "latexcraft:item/prismatic_crystal_wraith_spawn_egg",
+    "tints": [
+      {
+        "type": "minecraft:constant",
+        "value": -7575848
+      },
+      {
+        "type": "minecraft:constant",
+        "value": -4654337
+      }
+    ]
+  }
+}
