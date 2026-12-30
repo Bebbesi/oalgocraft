@@ -47,7 +47,7 @@ item_ids:
 - **Extended e Advanced AE2:** **Costruisci un Assemblatore di Cristalli** e **Attiva un Crafter Quantico**.
 - **Tech Avanzata e Fulmini:** **Sfrutta la Tecnologia dei Fulmini** e **Passa ai Circuiti Assoluti**.
 - **Eternal Starlight:** **Forgia un Piccone di Pietra Termale**.
-- **Grande Apoteosi della Dimensione del Lattice:** **Conquista il Pantheon Supremo 10/10** (Boss 9 e 10 — Arconte dell'Eclissi d'Ossidiana e Regina Idra dell'Abisso di Velluto nei Mega-Dungeon #12 e #13, completando 10/10 Armi, Amuleti e Piedistalli) ed **Esplora i 125 Monumenti dell'Apoteosi** (125 strutture in 32 set, 55 Specie Viventi, 6 Dischi Musicali, 12 Dipinti e l'Organo a Canne d'Ossidiana suonabile; dossier completo nella guida dell'Età 9).
+- **Apoteosi Eterna della Dimensione del Lattice:** **Conquista il Pantheon Supremo 10/10** (Boss 9 e 10 — Arconte dell'Eclissi d'Ossidiana e Regina Idra dell'Abisso di Velluto nei Mega-Dungeon #12 e #13, completando 10/10 Catalizzatori, Armi, Amuleti e Piedistalli) ed **Esplora i 140 Monumenti Eterni** (140 strutture in 35 set e 12 Biomi, 15 Mega-Strutture incluse la Basilica Geode #14 e il Colosseo Sovrano #15, 61 Specie Viventi, 6 Dischi Musicali, 12 Dipinti, 100 Progressi e l'Organo a Canne d'Ossidiana suonabile; dossier completo nella guida dell'Età 9).
 
 ## Indice dei Capitoli
 

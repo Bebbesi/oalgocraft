@@ -47,7 +47,7 @@ item_ids:
 - **Extended & Advanced AE2:** **Build a Crystal Assembler** and **Deploy a Quantum Crafter**.
 - **Late Tech & Lightning:** **Harness Lightning Tech** and **Upgrade to Absolute Circuits**.
 - **Eternal Starlight:** **Forge a Springstone Pickaxe**.
-- **Latex Dimension Grand Apotheosis:** **Conquer the 10/10 Supreme Pantheon** (Bosses 9 & 10 — Obsidian Eclipse Archon & Velvet Abyss Hydra Queen inside Mega-Dungeons #12 & #13, completing all 10/10 Weapons, Charms & Pedestals) and **Chart the 125 Apotheosis Monuments** (125 structures across 32 sets, 55 Living Species, 6 Music Discs, 12 Paintings & the playable Obsidian Pipe Organ; full dossier in the Age 9 Latex Dimension chapter).
+- **Latex Dimension Eternal Apotheosis:** **Conquer the 10/10 Supreme Pantheon** (Bosses 9 & 10 — Obsidian Eclipse Archon & Velvet Abyss Hydra Queen inside Mega-Dungeons #12 & #13, completing all 10/10 Catalysts, Weapons, Charms & Pedestals) and **Chart the 140 Eternal Monuments** (140 structures across 35 sets & 12 Biomes, 15 Mega-Structures incl. Geode Basilica #14 & Sovereign Colosseum #15, 61 Living Species, 6 Music Discs, 12 Paintings, 100 Advancements & the playable Obsidian Pipe Organ; full dossier in the Age 9 Latex Dimension chapter).
 
 ## Chapter Overview
 
