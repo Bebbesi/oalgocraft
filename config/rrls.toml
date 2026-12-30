@@ -14,6 +14,7 @@ animationSpeed = 1000.0
 interpolateProgress = false
 interpolateAtEnd = true
 ease = "INOUTQUINT"
+easingArg = nan
 
 [other]
 resetResources = true
