@@ -95,6 +95,9 @@ public class RubberCageEntity extends Entity {
     }
 
     private void bindToTarget(LivingEntity target, int durationTicks) {
+        if (target.isPassenger()) {
+            target.stopRiding();
+        }
         BolasCageMath.CageDimensions dims =
                 BolasCageMath.computeCageDimensions(target.getBbWidth(), target.getBbHeight());
         int clampedDuration = BolasCageMath.clampCageDurationTicks(durationTicks);
@@ -120,6 +123,9 @@ public class RubberCageEntity extends Entity {
 
     /** Refreshes duration and health when a trapped target is hit by another Chain Bolas. */
     public void refreshTrap(LivingEntity target, int durationTicks) {
+        if (target.isPassenger()) {
+            target.stopRiding();
+        }
         BolasCageMath.CageDimensions dims =
                 BolasCageMath.computeCageDimensions(target.getBbWidth(), target.getBbHeight());
         this.anchorX = target.getX();
@@ -308,6 +314,9 @@ public class RubberCageEntity extends Entity {
         double dz = trapped.getZ() - this.anchorZ;
         double dy = trapped.getY() - this.anchorY;
         if (dx * dx + dz * dz > BolasCageMath.ESCAPE_SNAP_DISTANCE_SQ || dy > 0.25) {
+            if (trapped.isPassenger()) {
+                trapped.stopRiding();
+            }
             trapped.teleportTo(this.anchorX, this.anchorY, this.anchorZ);
         }
 

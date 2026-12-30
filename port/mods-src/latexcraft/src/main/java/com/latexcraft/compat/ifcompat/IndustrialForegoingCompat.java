@@ -2,6 +2,7 @@ package com.latexcraft.compat.ifcompat;
 
 import com.latexcraft.ModConfig;
 import com.latexcraft.ModIds;
+import com.latexcraft.v2.fluid.ModFluidsV2;
 import java.util.Optional;
 import java.util.Set;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -195,6 +196,29 @@ public final class IndustrialForegoingCompat {
     }
 
     /**
+     * Pure-logic fluid gating rule matching {@link #isLatexFluid(Fluid)}: gates ONLY
+     * {@code industrialforegoing:*} fluids on {@code ifCompatEnabled}, while unconditionally
+     * accepting LatexCraft V1/V2 fluids and any non-IF fluid tagged with {@code #c:latex}.
+     */
+    public static boolean isAcceptedLatexFluid(
+            String fluidId,
+            boolean isV2LatexFluid,
+            boolean hasLatexTag,
+            boolean ifCompatEnabled
+    ) {
+        if (fluidId == null || fluidId.isBlank()) {
+            return false;
+        }
+        if (OWN_LATEX_FLUID_STRINGS.contains(fluidId)) {
+            return true;
+        }
+        if (IF_LATEX_FLUID_STRINGS.contains(fluidId) || fluidId.startsWith(MOD_ID + ":")) {
+            return ifCompatEnabled && (IF_LATEX_FLUID_STRINGS.contains(fluidId) || hasLatexTag);
+        }
+        return isV2LatexFluid || hasLatexTag;
+    }
+
+    /**
      * Pure-Java check for Industrial Foregoing solid rubber/plastic items
      * ({@code dryrubber}, {@code tinydryrubber}, {@code plastic}).
      */
@@ -232,8 +256,8 @@ public final class IndustrialForegoingCompat {
 
     /**
      * Runtime check for whether a Minecraft {@link Fluid} is valid liquid latex for the Vulcanizer
-     * or Latex Vat. Matches {@code latexcraft:liquid_latex} unconditionally, and matches the
-     * {@code c:latex} fluid tag / {@code industrialforegoing:latex} when IF compat is enabled.
+     * or Latex Vat. Matches LatexCraft V1/V2 fluids and non-IF {@code #c:latex} fluids
+     * unconditionally, gating ONLY {@code industrialforegoing:*} fluids on {@link #isLoaded()}.
      *
      * <p>Zero-allocation hot path: compares directly against cached {@link Identifier} constants.
      */
@@ -245,10 +269,12 @@ public final class IndustrialForegoingCompat {
         if (RuntimeIds.OWN_LATEX_FLUID_IDS.contains(key)) {
             return true;
         }
-        if (!isLoaded()) {
-            return false;
+        if (RuntimeIds.IF_LATEX_FLUID_IDS.contains(key) || MOD_ID.equals(key.getNamespace())) {
+            return isLoaded()
+                    && (RuntimeIds.IF_LATEX_FLUID_IDS.contains(key)
+                            || BuiltInRegistries.FLUID.wrapAsHolder(fluid).is(RuntimeIds.LATEX_FLUID_TAG));
         }
-        if (RuntimeIds.IF_LATEX_FLUID_IDS.contains(key)) {
+        if (ModFluidsV2.isAnyV2Fluid(fluid)) {
             return true;
         }
         return BuiltInRegistries.FLUID.wrapAsHolder(fluid).is(RuntimeIds.LATEX_FLUID_TAG);
