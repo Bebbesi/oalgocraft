@@ -43,6 +43,14 @@
           "latexcraft:cavern_crystal_wisp": {
             "energy_budget": 0.35,
             "charge": 0.25
+          },
+          "latexcraft:obsidian_sky_wyvern": {
+            "energy_budget": 0.45,
+            "charge": 0.35
+          },
+          "latexcraft:amethyst_mimic_sentinel": {
+            "energy_budget": 0.45,
+            "charge": 0.35
           }
         },
         "spawns_by_category": {
@@ -114,6 +122,16 @@
             {
               "type": "latexcraft:basalt_burrower",
               "weight": 16,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:obsidian_sky_wyvern",
+              "weight": 10,
+              "count": 1
+            },
+            {
+              "type": "latexcraft:amethyst_mimic_sentinel",
+              "weight": 12,
               "count": 1
             }
           ],

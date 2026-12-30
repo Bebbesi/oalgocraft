@@ -285,7 +285,7 @@ public final class AbyssalStructureCompassItem extends Item {
         ).withStyle(ChatFormatting.AQUA));
         tooltipAdder.accept(Component.translatableWithFallback(
                 "tooltip.latexcraft.abyssal_structure_compass.cycle",
-                "Sneak + Right-click to cycle all 6 Mega-Dungeons."
+                "Sneak + Right-click to cycle all 8 Mega-Dungeons."
         ).withStyle(ChatFormatting.GRAY));
     }
 }

@@ -78,13 +78,13 @@ class SovereignArmorV5Test {
         assertTrue(SovereignArmorMath.DURABILITY_MULTIPLIER > 37, "Durability must exceed Netherite (37)");
         assertTrue(SovereignArmorMath.ENCHANTABILITY > 15, "Enchantability must exceed Netherite (15)");
 
-        // Zero collisions with existing v1/v2 IDs
-        Set<String> existing = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
-        existing.addAll(ModIdsV2.BLOCK_IDS);
-        existing.addAll(ModIdsV2.STANDALONE_ITEM_IDS);
+        // Zero collisions with v1 IDs and wired into ModIdsV2
+        Set<String> v1Ids = new HashSet<>(ModIds.ALL_CANONICAL_IDS);
+        Set<String> v2Standalone = new HashSet<>(ModIdsV2.STANDALONE_ITEM_IDS);
         for (String id : EXPECTED_IDS) {
             assertTrue(ModIds.isValidPath(id), "Invalid ID: " + id);
-            assertFalse(existing.contains(id), "Collision with existing ID: " + id);
+            assertFalse(v1Ids.contains(id), "Collision with v1 ID: " + id);
+            assertTrue(v2Standalone.contains(id), "Expected Sovereign Armor wired into ModIdsV2: " + id);
         }
 
         // Bootstrap-free DeferredRegister.Items contract

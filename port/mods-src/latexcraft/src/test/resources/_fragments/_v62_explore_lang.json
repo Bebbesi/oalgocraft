@@ -27,12 +27,14 @@
     "structure.latexcraft.mega_grand_latex_refinery_complex": "Grand Latex Refinery Complex",
     "structure.latexcraft.mega_prime_containment_nexus": "Prime Containment Nexus",
     "structure.latexcraft.mega_sunken_sovereign_basilica": "Sunken Sovereign Basilica",
-    "tooltip.latexcraft.abyssal_structure_compass.cycle": "Sneak + Right-click to cycle all 6 Mega-Dungeons.",
+    "tooltip.latexcraft.abyssal_structure_compass.cycle": "Sneak + Right-click to cycle all 8 Mega-Dungeons.",
     "tooltip.latexcraft.abyssal_structure_compass.target": "Attuned Target: %s",
     "tooltip.latexcraft.abyssal_structure_compass.use": "Right-click in The Latex Dimension to locate (10s cooldown).",
     "tooltip.latexcraft.resonance_return_shard.bound": "Bound Anchor: [%s, %s, %s]",
     "tooltip.latexcraft.resonance_return_shard.unbound": "Unbound — right-click an Obsidian Resonance Obelisk.",
-    "tooltip.latexcraft.resonance_return_shard.use": "Right-click to warp back to your bound obelisk in The Latex Dimension (30s cooldown)."
+    "tooltip.latexcraft.resonance_return_shard.use": "Right-click to warp back to your bound obelisk in The Latex Dimension (30s cooldown).",
+    "structure.latexcraft.mega_obsidian_empress_palace": "Obsidian Empress Palace",
+    "structure.latexcraft.mega_vulcanized_titan_foundry": "Vulcanized Titan Foundry"
   },
   "it_it": {
     "block.latexcraft.obsidian_resonance_obelisk": "Obelisco di Risonanza in Ossidiana",
@@ -62,11 +64,13 @@
     "structure.latexcraft.mega_grand_latex_refinery_complex": "Grande Complesso di Raffineria di Lattice",
     "structure.latexcraft.mega_prime_containment_nexus": "Nesso Primario di Contenimento",
     "structure.latexcraft.mega_sunken_sovereign_basilica": "Basilica Sommersa del Sovrano",
-    "tooltip.latexcraft.abyssal_structure_compass.cycle": "Accovacciati + Clic destro per scorrere tutti e 6 i Mega-Dungeon.",
+    "tooltip.latexcraft.abyssal_structure_compass.cycle": "Accovacciati + Clic destro per scorrere tutti e 8 i Mega-Dungeon.",
     "tooltip.latexcraft.abyssal_structure_compass.target": "Bersaglio Sintonizzato: %s",
     "tooltip.latexcraft.abyssal_structure_compass.use": "Clic destro nella Dimensione del Lattice per localizzare (ricarica 10s).",
     "tooltip.latexcraft.resonance_return_shard.bound": "Ancora Vincolata: [%s, %s, %s]",
     "tooltip.latexcraft.resonance_return_shard.unbound": "Non vincolata — fai clic destro su un Obelisco di Risonanza in Ossidiana.",
-    "tooltip.latexcraft.resonance_return_shard.use": "Clic destro per tornare al tuo obelisco vincolato nella Dimensione del Lattice (ricarica 30s)."
+    "tooltip.latexcraft.resonance_return_shard.use": "Clic destro per tornare al tuo obelisco vincolato nella Dimensione del Lattice (ricarica 30s).",
+    "structure.latexcraft.mega_obsidian_empress_palace": "Palazzo dell'Imperatrice d'Ossidiana",
+    "structure.latexcraft.mega_vulcanized_titan_foundry": "Fonderia del Titano Vulcanizzato"
   }
 }

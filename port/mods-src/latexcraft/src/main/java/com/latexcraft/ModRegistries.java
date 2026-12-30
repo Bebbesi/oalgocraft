@@ -166,6 +166,13 @@ public final class ModRegistries {
         com.latexcraft.v2.utility.ModExplorationToolsV4.register(V3_BLOCKS, V3_ITEMS);
         com.latexcraft.v2.decor.ModInteractiveDecorV4.register(V3_BLOCKS, V3_ITEMS, V3_ENTITIES);
         com.latexcraft.v2.nature.ModFloraGeologyV4.register(V3_BLOCKS, V3_ITEMS);
+        // Wave v1.0.63 Apex Sovereigns: 2 Apex Bosses, 4 Predators, Summon Altar + 6 Catalysts, 2 Trophies + 2 Pedestals, Sovereign Armor, 6 Elixirs, 10 Grand Arch Blocks
+        com.latexcraft.v2.mob.v5.ModEntitiesV5.register(modEventBus);
+        com.latexcraft.v2.relic.ModBossAltarsV5.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.relic.ModBossTrophiesV5.register(V3_BLOCKS, V3_ITEMS);
+        com.latexcraft.v2.relic.ModSovereignArmorV5.register(V3_ITEMS);
+        com.latexcraft.v2.alchemy.ModLatexAlchemyV5.register(V3_ITEMS);
+        com.latexcraft.v2.decor.ModGrandArchV5.register(V3_BLOCKS, V3_ITEMS);
         V3_BLOCKS.register(modEventBus);
         V3_ITEMS.register(modEventBus);
         V3_ENTITIES.register(modEventBus);

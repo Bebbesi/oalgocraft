@@ -309,6 +309,27 @@ public final class ModSoundsV2 {
     public static final DeferredHolder<SoundEvent, SoundEvent> MUSIC_BOSS_SOVEREIGNS =
             registerSound(ModIdsV2.MUSIC_BOSS_SOVEREIGNS);
 
+    // -------------------------------------------------------------------------
+    // Wave v1.0.63 Apex Bosses, Predators, Altar Ritual & Alchemy SFX (8)
+    // -------------------------------------------------------------------------
+
+    public static final DeferredHolder<SoundEvent, SoundEvent> V5_EMPRESS_ROAR =
+            registerSound(ModIdsV2.V5_EMPRESS_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V5_EMPRESS_PHASE =
+            registerSound(ModIdsV2.V5_EMPRESS_PHASE);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V5_COLOSSUS_ROAR =
+            registerSound(ModIdsV2.V5_COLOSSUS_ROAR);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V5_COLOSSUS_SLAM =
+            registerSound(ModIdsV2.V5_COLOSSUS_SLAM);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V5_WYVERN_SCREECH =
+            registerSound(ModIdsV2.V5_WYVERN_SCREECH);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V5_ANGLER_SNAP =
+            registerSound(ModIdsV2.V5_ANGLER_SNAP);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V5_ALTAR_RITUAL =
+            registerSound(ModIdsV2.V5_ALTAR_RITUAL);
+    public static final DeferredHolder<SoundEvent, SoundEvent> V5_ELIXIR_DRINK =
+            registerSound(ModIdsV2.V5_ELIXIR_DRINK);
+
     /** Canonical list of all 33 new v1.0.56 sound event paths for Wave-1B consolidation. */
     public static final List<String> V56_NEW_SOUND_IDS = List.of(
             "goo_rain_whistle",

@@ -95,7 +95,11 @@ class LatexDimensionSpawnsTest {
             ModIdsV2.RUBBER_SLIME_PUP,
             ModIdsV2.AMETHYST_CRYSTAL_BEETLE,
             ModIdsV2.LUMINOUS_KOI_SWIMMER,
-            ModIdsV2.CAVERN_CRYSTAL_WISP
+            ModIdsV2.CAVERN_CRYSTAL_WISP,
+            ModIdsV2.ABYSSAL_ANGLER_LEVIATHAN,
+            ModIdsV2.CORAL_MIMIC_CRAB,
+            ModIdsV2.OBSIDIAN_SKY_WYVERN,
+            ModIdsV2.AMETHYST_MIMIC_SENTINEL
     );
 
     private static final Set<String> ALL_FIVE_BOSSES = Set.of(
@@ -103,7 +107,9 @@ class LatexDimensionSpawnsTest {
             ModIdsV2.ABYSSAL_TENTACLE_SOVEREIGN,
             ModIdsV2.CAVERN_BROOD_MOTHER,
             ModIdsV2.CHROME_ARCHITECT_WARDEN,
-            ModIdsV2.CRIMSON_SERAPH_HYDRA
+            ModIdsV2.CRIMSON_SERAPH_HYDRA,
+            ModIdsV2.ABYSSAL_OBSIDIAN_EMPRESS,
+            ModIdsV2.VULCANIZED_TITAN_COLOSSUS
     );
 
     private static final Set<String> THROTTLED_HEAVY_OR_FLYING_MOBS = Set.of(
