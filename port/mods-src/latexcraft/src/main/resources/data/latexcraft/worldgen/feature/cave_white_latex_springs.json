@@ -1,0 +1,25 @@
+{
+  "type": "minecraft:spring_feature",
+  "requires_block_below": true,
+  "state": {
+    "id": "latexcraft:white_liquid_latex",
+    "properties": {
+      "level": "8",
+      "source": "true"
+    }
+  },
+  "valid_blocks": [
+    "latexcraft:vulcanized_basalt",
+    "latexcraft:goo_infused_basalt",
+    "latexcraft:striated_rubber_strata",
+    "latexcraft:mossy_vulcanized_cobble",
+    "latexcraft:resin_veined_slate",
+    "latexcraft:pearlescent_latex_shale",
+    "latexcraft:crimson_resin_stone",
+    "latexcraft:rubber_waste_rock",
+    "latexcraft:vulcanized_cobble",
+    "latexcraft:citadel_slate_block",
+    "latexcraft:metallic_rubber_shale",
+    "latexcraft:latex_basin_mud"
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "type": "minecraft:simple_block",
+  "to_place": {
+    "type": "minecraft:weighted",
+    "entries": [
+      {
+        "data": "latexcraft:black_latex_mushroom",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:crimson_spore_cap",
+        "weight": 4
+      },
+      {
+        "data": "latexcraft:luminous_goo_bell",
+        "weight": 3
+      },
+      {
+        "data": "latexcraft:glowing_resin_bush",
+        "weight": 2
+      }
+    ]
+  }
+}
