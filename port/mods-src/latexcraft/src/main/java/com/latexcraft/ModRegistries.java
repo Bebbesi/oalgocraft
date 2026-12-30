@@ -119,6 +119,7 @@ public final class ModRegistries {
         com.latexcraft.v2.tank.ModTanksV2.register(modEventBus);
         com.latexcraft.v2.utility.ModUtilityV2.register(modEventBus);
         com.latexcraft.v2.prison.ModPrisonBlocksV2.register(modEventBus);
+        com.latexcraft.v2.arch.ModArchExpansionV2.register(modEventBus);
         com.latexcraft.v2.dimension.ModDimensionV2.register(modEventBus);
         com.latexcraft.v2.vacbed.ModVacbedV2.register(modEventBus);
         com.latexcraft.v2.cross.ModCrossV2.register(modEventBus);

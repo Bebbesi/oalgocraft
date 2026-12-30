@@ -119,7 +119,60 @@ public final class ModCreativeTabV2 {
             ModIdsV2.GOO_SWOOPER_SPAWN_EGG,
             ModIdsV2.VULCANIZED_JUGGERNAUT_SPAWN_EGG,
             ModIdsV2.SPIRE_SENTINEL_SPAWN_EGG,
-            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG
+            ModIdsV2.ABYSSAL_GOO_HOUND_SPAWN_EGG,
+
+            // Row 8: Basalt & Citadel Masonry (12)
+            ModIdsV2.POLISHED_VULCANIZED_BASALT,
+            ModIdsV2.VULCANIZED_BASALT_BRICKS,
+            ModIdsV2.CRACKED_VULCANIZED_BASALT_BRICKS,
+            ModIdsV2.CHISELED_VULCANIZED_BASALT,
+            ModIdsV2.VULCANIZED_BASALT_PILLAR,
+            ModIdsV2.VULCANIZED_BASALT_STAIRS,
+            ModIdsV2.VULCANIZED_BASALT_SLAB,
+            ModIdsV2.VULCANIZED_BASALT_WALL,
+            ModIdsV2.POLISHED_CITADEL_SLATE,
+            ModIdsV2.CITADEL_SLATE_TILES,
+            ModIdsV2.CITADEL_SLATE_STAIRS,
+            ModIdsV2.CITADEL_SLATE_SLAB,
+
+            // Row 9: Glossy Latex & Ribbed Rubber Architecture (12)
+            ModIdsV2.RIBBED_BLACK_LATEX_PANEL,
+            ModIdsV2.RIBBED_WHITE_LATEX_PANEL,
+            ModIdsV2.QUILTED_OBSIDIAN_LATEX,
+            ModIdsV2.GLOSSY_LATEX_TILE,
+            ModIdsV2.CRIMSON_LATEX_PANEL,
+            ModIdsV2.AMETHYST_LATEX_PANEL,
+            ModIdsV2.LATEX_TRIM_MOLDING,
+            ModIdsV2.VULCANIZED_RUBBER_STAIRS,
+            ModIdsV2.VULCANIZED_RUBBER_SLAB,
+            ModIdsV2.RUBBER_BUMPER_BLOCK,
+            ModIdsV2.REINFORCED_LATEX_GLASS_PANE,
+            ModIdsV2.TINTED_CONTAINMENT_GLASS,
+
+            // Row 10: Industrial Lab, Pipeline, Terminal & Neon Lighting (12)
+            ModIdsV2.INDUSTRIAL_VENT_BLOCK,
+            ModIdsV2.HAZARD_STRIPED_CONCRETE,
+            ModIdsV2.INDUSTRIAL_STEEL_STAIRS,
+            ModIdsV2.INDUSTRIAL_STEEL_SLAB,
+            ModIdsV2.INDUSTRIAL_STEEL_RAILING,
+            ModIdsV2.PRESSURIZED_LATEX_PIPE,
+            ModIdsV2.LATEX_VALVE_WHEEL,
+            ModIdsV2.ROSE_NEON_TUBE,
+            ModIdsV2.CYAN_NEON_TUBE,
+            ModIdsV2.VIOLET_NEON_TUBE,
+            ModIdsV2.CONTAINMENT_MONITOR_TERMINAL,
+            ModIdsV2.LATEX_SPECIMEN_JAR,
+
+            // Row 11: Latex Timber & Woodwork Sets (9)
+            ModIdsV2.LATEX_TREE_PLANKS,
+            ModIdsV2.LATEX_TREE_STAIRS,
+            ModIdsV2.LATEX_TREE_SLAB,
+            ModIdsV2.CHROME_LATEX_PLANKS,
+            ModIdsV2.CHROME_LATEX_STAIRS,
+            ModIdsV2.CHROME_LATEX_SLAB,
+            ModIdsV2.CRIMSON_RESIN_PLANKS,
+            ModIdsV2.CRIMSON_RESIN_STAIRS,
+            ModIdsV2.CRIMSON_RESIN_SLAB
     );
 
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> EXPANSION_TAB =

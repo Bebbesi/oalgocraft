@@ -1,0 +1,12 @@
+{
+  "replace": false,
+  "values": [
+    "latexcraft:vulcanized_basalt_slab",
+    "latexcraft:citadel_slate_slab",
+    "latexcraft:vulcanized_rubber_slab",
+    "latexcraft:industrial_steel_slab",
+    "latexcraft:latex_tree_slab",
+    "latexcraft:chrome_latex_slab",
+    "latexcraft:crimson_resin_slab"
+  ]
+}

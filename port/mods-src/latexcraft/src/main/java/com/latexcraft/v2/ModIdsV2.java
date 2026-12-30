@@ -93,6 +93,59 @@ public final class ModIdsV2 {
     public static final String WHITE_LIQUID_LATEX_BLOCK = "white_liquid_latex_block";
     public static final String LIQUID_GOO_BLOCK = "liquid_goo_block";
 
+    // Phase 2 Basalt & Citadel Masonry (12)
+    public static final String POLISHED_VULCANIZED_BASALT = "polished_vulcanized_basalt";
+    public static final String VULCANIZED_BASALT_BRICKS = "vulcanized_basalt_bricks";
+    public static final String CRACKED_VULCANIZED_BASALT_BRICKS = "cracked_vulcanized_basalt_bricks";
+    public static final String CHISELED_VULCANIZED_BASALT = "chiseled_vulcanized_basalt";
+    public static final String VULCANIZED_BASALT_PILLAR = "vulcanized_basalt_pillar";
+    public static final String VULCANIZED_BASALT_STAIRS = "vulcanized_basalt_stairs";
+    public static final String VULCANIZED_BASALT_SLAB = "vulcanized_basalt_slab";
+    public static final String VULCANIZED_BASALT_WALL = "vulcanized_basalt_wall";
+    public static final String POLISHED_CITADEL_SLATE = "polished_citadel_slate";
+    public static final String CITADEL_SLATE_TILES = "citadel_slate_tiles";
+    public static final String CITADEL_SLATE_STAIRS = "citadel_slate_stairs";
+    public static final String CITADEL_SLATE_SLAB = "citadel_slate_slab";
+
+    // Phase 2 Glossy Latex & Ribbed Rubber Architecture (12)
+    public static final String RIBBED_BLACK_LATEX_PANEL = "ribbed_black_latex_panel";
+    public static final String RIBBED_WHITE_LATEX_PANEL = "ribbed_white_latex_panel";
+    public static final String QUILTED_OBSIDIAN_LATEX = "quilted_obsidian_latex";
+    public static final String GLOSSY_LATEX_TILE = "glossy_latex_tile";
+    public static final String CRIMSON_LATEX_PANEL = "crimson_latex_panel";
+    public static final String AMETHYST_LATEX_PANEL = "amethyst_latex_panel";
+    public static final String LATEX_TRIM_MOLDING = "latex_trim_molding";
+    public static final String VULCANIZED_RUBBER_STAIRS = "vulcanized_rubber_stairs";
+    public static final String VULCANIZED_RUBBER_SLAB = "vulcanized_rubber_slab";
+    public static final String RUBBER_BUMPER_BLOCK = "rubber_bumper_block";
+    public static final String REINFORCED_LATEX_GLASS_PANE = "reinforced_latex_glass_pane";
+    public static final String TINTED_CONTAINMENT_GLASS = "tinted_containment_glass";
+
+    // Phase 2 Industrial Lab, Pipeline, Terminal & Neon Lighting (12)
+    public static final String INDUSTRIAL_VENT_BLOCK = "industrial_vent_block";
+    public static final String HAZARD_STRIPED_CONCRETE = "hazard_striped_concrete";
+    public static final String INDUSTRIAL_STEEL_STAIRS = "industrial_steel_stairs";
+    public static final String INDUSTRIAL_STEEL_SLAB = "industrial_steel_slab";
+    public static final String INDUSTRIAL_STEEL_RAILING = "industrial_steel_railing";
+    public static final String PRESSURIZED_LATEX_PIPE = "pressurized_latex_pipe";
+    public static final String LATEX_VALVE_WHEEL = "latex_valve_wheel";
+    public static final String ROSE_NEON_TUBE = "rose_neon_tube";
+    public static final String CYAN_NEON_TUBE = "cyan_neon_tube";
+    public static final String VIOLET_NEON_TUBE = "violet_neon_tube";
+    public static final String CONTAINMENT_MONITOR_TERMINAL = "containment_monitor_terminal";
+    public static final String LATEX_SPECIMEN_JAR = "latex_specimen_jar";
+
+    // Phase 2 Latex Timber & Woodwork Sets (9)
+    public static final String LATEX_TREE_PLANKS = "latex_tree_planks";
+    public static final String LATEX_TREE_STAIRS = "latex_tree_stairs";
+    public static final String LATEX_TREE_SLAB = "latex_tree_slab";
+    public static final String CHROME_LATEX_PLANKS = "chrome_latex_planks";
+    public static final String CHROME_LATEX_STAIRS = "chrome_latex_stairs";
+    public static final String CHROME_LATEX_SLAB = "chrome_latex_slab";
+    public static final String CRIMSON_RESIN_PLANKS = "crimson_resin_planks";
+    public static final String CRIMSON_RESIN_STAIRS = "crimson_resin_stairs";
+    public static final String CRIMSON_RESIN_SLAB = "crimson_resin_slab";
+
     // -------------------------------------------------------------------------
     // Fluids (6 fluid entries: 3 still + 3 flowing)
     // -------------------------------------------------------------------------
@@ -247,71 +300,123 @@ public final class ModIdsV2 {
     // -------------------------------------------------------------------------
     // Canonical grouped lists
     // -------------------------------------------------------------------------
-    public static final List<String> BLOCK_IDS = List.of(
-            LATEX_VACBED,
-            LATEX_TANK_SMALL,
-            LATEX_TANK_MEDIUM,
-            LATEX_TANK_LARGE,
-            LATEX_TANK_GIANT,
-            ST_ANDREWS_CROSS,
-            PET_BOWL,
-            LATEX_SHOWER,
-            PADDED_CELL_WALL,
-            PADDED_CELL_FLOOR,
-            PADDED_CELL_DOOR,
-            LATEX_PRISON_BARS,
-            RUBBER_PRISON_BARS,
-            STEEL_PRISON_BARS,
-            REINFORCED_PRISON_WALL,
-            REINFORCED_PRISON_DOOR,
-            CONTAINMENT_GLASS,
-            INDUSTRIAL_STEEL_PILLAR,
-            INDUSTRIAL_CATWALK,
-            CAUTION_TRIM_BLOCK,
-            DRAIN_GRATE,
-            CELL_LIGHT_STRIP,
-            VULCANIZED_PORTAL_FRAME,
-            LATEX_PORTAL,
-            LEVIATHAN_ALTAR,
-            RUBBER_CAGE,
-            RUBBER_STAKE,
-            LATEX_TREE_LOG,
-            LATEX_TREE_LEAVES,
-            LATEX_TREE_SAPLING,
-            LATEX_TREE_FRUIT_BLOCK,
-            DIM_RUBBER_GRASS,
-            LATEX_BASIN_MUD,
-            VULCANIZED_COBBLE,
-            RUBBER_WASTE_ROCK,
-            CITADEL_SLATE_BLOCK,
-            GLOSSY_OBSIDIAN_TURF,
-            CRIMSON_RESIN_STONE,
-            VULCANIZED_BASALT,
-            METALLIC_RUBBER_SHALE,
-            GOO_REED,
-            LATEX_BULB_PLANT,
-            RUBBER_FERN,
-            BLACK_LATEX_MUSHROOM,
-            OBSIDIAN_LATEX_CRYSTAL,
-            CONTAINMENT_SPIRE_CAP,
-            CHROME_LATEX_LOG,
-            CHROME_LATEX_LEAVES,
-            CRIMSON_RESIN_LOG,
-            CRIMSON_RESIN_LEAVES,
-            RUBBER_BUSH,
-            GLOWING_RESIN_BUSH,
-            GIANT_LATEX_MUSHROOM_STEM,
-            GIANT_LATEX_MUSHROOM_CAP,
-            HANGING_GOO_TENDRIL,
-            METALLIC_FERN,
-            GLOSSY_TALL_GRASS,
-            RESIN_LOTUS,
-            ROSE_CRYSTAL_SPIRE,
-            RUBBER_BOULDER,
-            BLACK_LIQUID_LATEX_BLOCK,
-            WHITE_LIQUID_LATEX_BLOCK,
-            LIQUID_GOO_BLOCK
+    /** All 45 Phase-2 architectural, industrial lab, neon lighting, and timber expansion blocks. */
+    public static final List<String> ARCH_EXPANSION_BLOCK_IDS = List.of(
+            POLISHED_VULCANIZED_BASALT,
+            VULCANIZED_BASALT_BRICKS,
+            CRACKED_VULCANIZED_BASALT_BRICKS,
+            CHISELED_VULCANIZED_BASALT,
+            VULCANIZED_BASALT_PILLAR,
+            VULCANIZED_BASALT_STAIRS,
+            VULCANIZED_BASALT_SLAB,
+            VULCANIZED_BASALT_WALL,
+            POLISHED_CITADEL_SLATE,
+            CITADEL_SLATE_TILES,
+            CITADEL_SLATE_STAIRS,
+            CITADEL_SLATE_SLAB,
+            RIBBED_BLACK_LATEX_PANEL,
+            RIBBED_WHITE_LATEX_PANEL,
+            QUILTED_OBSIDIAN_LATEX,
+            GLOSSY_LATEX_TILE,
+            CRIMSON_LATEX_PANEL,
+            AMETHYST_LATEX_PANEL,
+            LATEX_TRIM_MOLDING,
+            VULCANIZED_RUBBER_STAIRS,
+            VULCANIZED_RUBBER_SLAB,
+            RUBBER_BUMPER_BLOCK,
+            REINFORCED_LATEX_GLASS_PANE,
+            TINTED_CONTAINMENT_GLASS,
+            INDUSTRIAL_VENT_BLOCK,
+            HAZARD_STRIPED_CONCRETE,
+            INDUSTRIAL_STEEL_STAIRS,
+            INDUSTRIAL_STEEL_SLAB,
+            INDUSTRIAL_STEEL_RAILING,
+            PRESSURIZED_LATEX_PIPE,
+            LATEX_VALVE_WHEEL,
+            ROSE_NEON_TUBE,
+            CYAN_NEON_TUBE,
+            VIOLET_NEON_TUBE,
+            CONTAINMENT_MONITOR_TERMINAL,
+            LATEX_SPECIMEN_JAR,
+            LATEX_TREE_PLANKS,
+            LATEX_TREE_STAIRS,
+            LATEX_TREE_SLAB,
+            CHROME_LATEX_PLANKS,
+            CHROME_LATEX_STAIRS,
+            CHROME_LATEX_SLAB,
+            CRIMSON_RESIN_PLANKS,
+            CRIMSON_RESIN_STAIRS,
+            CRIMSON_RESIN_SLAB
     );
+
+    public static final List<String> BLOCK_IDS = Stream.concat(
+            List.of(
+                    LATEX_VACBED,
+                    LATEX_TANK_SMALL,
+                    LATEX_TANK_MEDIUM,
+                    LATEX_TANK_LARGE,
+                    LATEX_TANK_GIANT,
+                    ST_ANDREWS_CROSS,
+                    PET_BOWL,
+                    LATEX_SHOWER,
+                    PADDED_CELL_WALL,
+                    PADDED_CELL_FLOOR,
+                    PADDED_CELL_DOOR,
+                    LATEX_PRISON_BARS,
+                    RUBBER_PRISON_BARS,
+                    STEEL_PRISON_BARS,
+                    REINFORCED_PRISON_WALL,
+                    REINFORCED_PRISON_DOOR,
+                    CONTAINMENT_GLASS,
+                    INDUSTRIAL_STEEL_PILLAR,
+                    INDUSTRIAL_CATWALK,
+                    CAUTION_TRIM_BLOCK,
+                    DRAIN_GRATE,
+                    CELL_LIGHT_STRIP,
+                    VULCANIZED_PORTAL_FRAME,
+                    LATEX_PORTAL,
+                    LEVIATHAN_ALTAR,
+                    RUBBER_CAGE,
+                    RUBBER_STAKE,
+                    LATEX_TREE_LOG,
+                    LATEX_TREE_LEAVES,
+                    LATEX_TREE_SAPLING,
+                    LATEX_TREE_FRUIT_BLOCK,
+                    DIM_RUBBER_GRASS,
+                    LATEX_BASIN_MUD,
+                    VULCANIZED_COBBLE,
+                    RUBBER_WASTE_ROCK,
+                    CITADEL_SLATE_BLOCK,
+                    GLOSSY_OBSIDIAN_TURF,
+                    CRIMSON_RESIN_STONE,
+                    VULCANIZED_BASALT,
+                    METALLIC_RUBBER_SHALE,
+                    GOO_REED,
+                    LATEX_BULB_PLANT,
+                    RUBBER_FERN,
+                    BLACK_LATEX_MUSHROOM,
+                    OBSIDIAN_LATEX_CRYSTAL,
+                    CONTAINMENT_SPIRE_CAP,
+                    CHROME_LATEX_LOG,
+                    CHROME_LATEX_LEAVES,
+                    CRIMSON_RESIN_LOG,
+                    CRIMSON_RESIN_LEAVES,
+                    RUBBER_BUSH,
+                    GLOWING_RESIN_BUSH,
+                    GIANT_LATEX_MUSHROOM_STEM,
+                    GIANT_LATEX_MUSHROOM_CAP,
+                    HANGING_GOO_TENDRIL,
+                    METALLIC_FERN,
+                    GLOSSY_TALL_GRASS,
+                    RESIN_LOTUS,
+                    ROSE_CRYSTAL_SPIRE,
+                    RUBBER_BOULDER,
+                    BLACK_LIQUID_LATEX_BLOCK,
+                    WHITE_LIQUID_LATEX_BLOCK,
+                    LIQUID_GOO_BLOCK
+            ).stream(),
+            ARCH_EXPANSION_BLOCK_IDS.stream()
+    ).toList();
 
     /** Non-fluid, non-portal blocks that carry a placeable BlockItem in the unified Creative tab. */
     public static final List<String> PLACEABLE_BLOCK_ITEM_IDS = BLOCK_IDS.stream()
