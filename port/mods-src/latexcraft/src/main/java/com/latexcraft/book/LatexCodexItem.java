@@ -51,11 +51,11 @@ public class LatexCodexItem extends Item {
         super.appendHoverText(stack, context, tooltipDisplay, tooltipAdder, flag);
         tooltipAdder.accept(Component.translatableWithFallback(
                 "tooltip.latexcraft.latex_codex.desc",
-                "Primordial Pantheon guide to LatexCraft: 3D FBX outfits, 8 bosses, 8/8 weapons & charms, 4 music discs, 4 machines, 49 species & 112 landmarks."
+                "Grand Apotheosis guide to LatexCraft: 3D FBX outfits, 10 bosses, 10/10 weapons & charms, 2 mounts, 6 discs, 12 paintings, 55 species & 125 landmarks."
         ).withStyle(ChatFormatting.GRAY));
         tooltipAdder.accept(Component.translatableWithFallback(
                 "tooltip.latexcraft.latex_codex.hint",
-                "Right-click to open  |  18 Chapters · 104 Pages · 20 Live Recipes"
+                "Right-click to open  |  18 Chapters · 112 Pages · 20 Live Recipes"
         ).withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

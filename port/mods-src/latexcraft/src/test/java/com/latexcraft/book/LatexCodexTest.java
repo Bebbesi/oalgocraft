@@ -57,14 +57,14 @@ class LatexCodexTest {
     @Test
     void navigationMathAndChaptersAreConsistent() {
         assertEquals(18, LatexCodexData.chapters().size());
-        assertEquals(52, LatexCodexData.spreadCount());
+        assertEquals(56, LatexCodexData.spreadCount());
 
         assertEquals(0, LatexCodexData.clampSpread(-5));
-        assertEquals(51, LatexCodexData.clampSpread(999));
+        assertEquals(55, LatexCodexData.clampSpread(999));
         assertEquals(0, LatexCodexData.prevSpread(0));
         assertEquals(1, LatexCodexData.nextSpread(0));
-        assertEquals(51, LatexCodexData.nextSpread(51));
-        assertEquals(50, LatexCodexData.prevSpread(51));
+        assertEquals(55, LatexCodexData.nextSpread(55));
+        assertEquals(54, LatexCodexData.prevSpread(55));
 
         Set<String> seenChapters = new HashSet<>();
         Set<String> seenIcons = new HashSet<>();
@@ -79,7 +79,7 @@ class LatexCodexTest {
         assertEquals("primordial_sovereigns_and_monuments", LatexCodexData.chapters().get(16).id());
         assertEquals(43, LatexCodexData.chapters().get(16).firstSpreadIndex());
         assertEquals("centennial_arsenal_and_gallery", LatexCodexData.chapters().getLast().id());
-        assertEquals(48, LatexCodexData.chapters().getLast().firstSpreadIndex());
+        assertEquals(50, LatexCodexData.chapters().getLast().firstSpreadIndex());
         for (int i = 0; i < LatexCodexData.spreadCount(); i++) {
             LatexCodexData.Spread sp = LatexCodexData.spreads().get(i);
             assertEquals(i, sp.index(), "Spread index must match list position");
@@ -207,7 +207,23 @@ class LatexCodexTest {
                 "latexcraft:chrome_jukebox_console",
                 "latexcraft:obsidian_fireplace_hearth",
                 "latexcraft:crystal_prism_lamp",
-                "latexcraft:velvet_canopy_bed"
+                "latexcraft:velvet_canopy_bed",
+                "latexcraft:behemoth_abyssal_trident",
+                "latexcraft:matriarch_prismatic_staff",
+                "latexcraft:behemoth_hadal_gill_charm",
+                "latexcraft:matriarch_prism_focus_charm",
+                "latexcraft:music_disc_velvet_twilight",
+                "latexcraft:music_disc_abyssal_depths",
+                "latexcraft:music_disc_obsidian_citadel",
+                "latexcraft:music_disc_boss_sovereigns",
+                "latexcraft:latex_resonance_beacon",
+                "latexcraft:amethyst_crystal_anvil",
+                "latexcraft:obsidian_portal_waystone",
+                "latexcraft:velvet_alchemy_cauldron",
+                "latexcraft:bioluminescent_hanging_lantern",
+                "latexcraft:amethyst_bark_log",
+                "latexcraft:glowing_banyan_roots",
+                "latexcraft:hydrothermal_vent_chimney"
         )) {
             assertTrue(referenced.contains(featuredId), "Codex missing showcase/recipe item: " + featuredId);
         }
@@ -232,7 +248,7 @@ class LatexCodexTest {
         JsonObject base = JsonParser.parseString(raw).getAsJsonObject();
         List<Path> overlays = List.of(
                 langDir.resolve("_p5_codex_adv_en_it.json"),
-                findProjectRoot().resolve("src/test/resources/_fragments/_v65_codex_lang.json")
+                findProjectRoot().resolve("src/test/resources/_fragments/_v66_codex_lang.json")
         );
         for (Path overlay : overlays) {
             if (Files.isRegularFile(overlay)) {
@@ -277,7 +293,7 @@ class LatexCodexTest {
             assertTrue(itIt.has(key) && !itIt.get(key).getAsString().isBlank(), "Missing it_it key: " + key);
         }
 
-        // Verify Codex tooltip advertises the exact 104-page (52-spread) Primordial Pantheon length in both EN & IT
+        // Verify Codex tooltip advertises the exact 112-page (56-spread) Grand Apotheosis length in both EN & IT
         String pageCountStr = String.valueOf(LatexCodexData.spreadCount() * 2);
         assertTrue(enUs.get("tooltip.latexcraft.latex_codex.hint").getAsString().contains(pageCountStr),
                 "EN codex tooltip hint must advertise " + pageCountStr + " pages");

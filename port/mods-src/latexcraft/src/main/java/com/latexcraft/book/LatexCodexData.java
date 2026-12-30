@@ -7,8 +7,8 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}) — Primordial Pantheon Edition:
- * 18 chapters, 52 double-page spreads (104 pages), and 20 real crafting grids matching the mod's
+ * Pure-Java content catalog for The Latex Codex ({@code latexcraft:latex_codex}) — Grand Apotheosis Edition:
+ * 18 chapters, 56 double-page spreads (112 pages), and 20 real crafting grids matching the mod's
  * JSON recipes verbatim.
  *
  * <p>Zero Minecraft client references — safe for dedicated servers and headless JUnit tests.
@@ -88,7 +88,7 @@ public final class LatexCodexData {
             new Chapter("living_world_and_relics",           "latexcraft:obsidian_sovereign_throne",   0x52F2A8, "codex.latexcraft.ch.living_world_and_relics.title",           "codex.latexcraft.ch.living_world_and_relics.sub",           37),
             new Chapter("apex_sovereigns_and_alchemy",       "latexcraft:sovereign_summon_altar",      0xFF9F43, "codex.latexcraft.ch.apex_sovereigns_and_alchemy.title",       "codex.latexcraft.ch.apex_sovereigns_and_alchemy.sub",       40),
             new Chapter("primordial_sovereigns_and_monuments","latexcraft:behemoth_abyssal_fang",       0x38E8FF, "codex.latexcraft.ch.primordial_sovereigns_and_monuments.title","codex.latexcraft.ch.primordial_sovereigns_and_monuments.sub",43),
-            new Chapter("centennial_arsenal_and_gallery",    "latexcraft:empress_obsidian_scepter",    0xFF6BE6, "codex.latexcraft.ch.centennial_arsenal_and_gallery.title",    "codex.latexcraft.ch.centennial_arsenal_and_gallery.sub",    48)
+            new Chapter("centennial_arsenal_and_gallery",    "latexcraft:behemoth_abyssal_trident",    0xFF6BE6, "codex.latexcraft.ch.centennial_arsenal_and_gallery.title",    "codex.latexcraft.ch.centennial_arsenal_and_gallery.sub",    50)
     );
 
     // 20 exact recipes matching src/main/resources/data/latexcraft/recipe/*.json
@@ -1476,12 +1476,12 @@ public final class LatexCodexData {
                             "codex.latexcraft.s48.l.body",
                             null,
                             List.of(
-                                    "latexcraft:abyssal_seahorse_drake_spawn_egg",
-                                    "latexcraft:obsidian_cave_centipede_spawn_egg",
-                                    "latexcraft:velvet_tentacle_mimic_spawn_egg",
-                                    "latexcraft:crystal_mantis_stalker_spawn_egg",
-                                    "latexcraft:latex_manta_ray_spawn_egg",
-                                    "latexcraft:luminous_koi_swimmer_spawn_egg"
+                                    "latexcraft:abyssal_ribbon_leviathan_spawn_egg",
+                                    "latexcraft:cavern_obsidian_beetle_titan_spawn_egg",
+                                    "latexcraft:bioluminescent_cave_axolotl_spawn_egg",
+                                    "latexcraft:crimson_tendril_weaver_spawn_egg",
+                                    "latexcraft:velvet_manta_glider_spawn_egg",
+                                    "latexcraft:prismatic_crystal_wraith_spawn_egg"
                             ),
                             "codex.latexcraft.s48.l.tip",
                             false
@@ -1491,11 +1491,11 @@ public final class LatexCodexData {
                             "codex.latexcraft.s48.r.body",
                             null,
                             List.of(
-                                    "latexcraft:iridescent_obsidian_pillar_rock",
-                                    "latexcraft:cracked_amethyst_basalt",
-                                    "latexcraft:weeping_rose_willow_vines",
+                                    "latexcraft:amethyst_bark_log",
+                                    "latexcraft:amethyst_crystal_leaves",
+                                    "latexcraft:glowing_banyan_roots",
+                                    "latexcraft:hydrothermal_vent_chimney",
                                     "latexcraft:abyssal_tube_worm_colony",
-                                    "latexcraft:giant_crystal_anemone",
                                     "latexcraft:luminous_jelly_cap_mushroom"
                             ),
                             "codex.latexcraft.s48.r.tip",
@@ -1514,7 +1514,7 @@ public final class LatexCodexData {
                                     "latexcraft:obsidian_fireplace_hearth",
                                     "latexcraft:crystal_prism_lamp",
                                     "latexcraft:sovereign_summon_altar",
-                                    "latexcraft:hanging_velvet_drape_arch"
+                                    "latexcraft:bioluminescent_hanging_lantern"
                             ),
                             "codex.latexcraft.s49.l.tip",
                             false
@@ -1527,16 +1527,82 @@ public final class LatexCodexData {
                                     "latexcraft:latex_fountain_basin",
                                     "latexcraft:gilded_bookshelf_archive",
                                     "latexcraft:chrome_observation_monitor",
+                                    "latexcraft:chrome_airlock_door",
                                     "latexcraft:behemoth_fang_pedestal",
-                                    "latexcraft:matriarch_crown_pedestal",
-                                    "latexcraft:abyssal_structure_compass"
+                                    "latexcraft:matriarch_crown_pedestal"
                             ),
                             "codex.latexcraft.s49.r.tip",
                             false
                     )
             ),
-            // Spread 48 — Ch. XVIII: Boss V & VI Weapons/Charms + Sovereign Abyssal Toolset
-            new Spread(48, "centennial_arsenal_and_gallery",
+            // Spread 48 — Ch. XVII: Bosses IX & X (Apotheosis) + 2 Rideable Mounts & 4 V8 Creatures (55 Species)
+            new Spread(48, "primordial_sovereigns_and_monuments",
+                    new PageSpec(
+                            "codex.latexcraft.s52.l.title",
+                            "codex.latexcraft.s52.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:sovereign_summon_altar",
+                                    "latexcraft:abyssal_trench_behemoth_spawn_egg",
+                                    "latexcraft:prismatic_geode_matriarch_spawn_egg",
+                                    "latexcraft:crimson_seraph_hydra_spawn_egg",
+                                    "latexcraft:abyssal_obsidian_empress_spawn_egg",
+                                    "latexcraft:vulcanized_titan_colossus_spawn_egg"
+                            ),
+                            "codex.latexcraft.s52.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s52.r.title",
+                            "codex.latexcraft.s52.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:velvet_manta_glider_spawn_egg",
+                                    "latexcraft:abyssal_ribbon_leviathan_spawn_egg",
+                                    "latexcraft:bioluminescent_cave_axolotl_spawn_egg",
+                                    "latexcraft:prismatic_crystal_wraith_spawn_egg",
+                                    "latexcraft:latex_manta_ray_spawn_egg",
+                                    "latexcraft:rubber_slime_pup_spawn_egg"
+                            ),
+                            "codex.latexcraft.s52.r.tip",
+                            false
+                    )
+            ),
+            // Spread 49 — Ch. XVII: 8 V8 Flora/Rocks & Worldgen + 13 Mega-Dungeons & 125/125 Atlas (32 Sets)
+            new Spread(49, "primordial_sovereigns_and_monuments",
+                    new PageSpec(
+                            "codex.latexcraft.s53.l.title",
+                            "codex.latexcraft.s53.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:amethyst_bark_log",
+                                    "latexcraft:amethyst_crystal_leaves",
+                                    "latexcraft:glowing_banyan_roots",
+                                    "latexcraft:hydrothermal_vent_chimney",
+                                    "latexcraft:cracked_amethyst_basalt",
+                                    "latexcraft:velvet_orchid_cluster"
+                            ),
+                            "codex.latexcraft.s53.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s53.r.title",
+                            "codex.latexcraft.s53.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:abyssal_structure_compass",
+                                    "latexcraft:obsidian_portal_waystone",
+                                    "latexcraft:latex_resonance_beacon",
+                                    "latexcraft:gilded_obsidian_door",
+                                    "latexcraft:chrome_airlock_door",
+                                    "latexcraft:bioluminescent_hanging_lantern"
+                            ),
+                            "codex.latexcraft.s53.r.tip",
+                            false
+                    )
+            ),
+            // Spread 50 — Ch. XVIII: Boss V & VI Weapons/Charms + Sovereign Abyssal Toolset
+            new Spread(50, "centennial_arsenal_and_gallery",
                     new PageSpec(
                             "codex.latexcraft.s46.l.title",
                             "codex.latexcraft.s46.l.body",
@@ -1568,8 +1634,8 @@ public final class LatexCodexData {
                             false
                     )
             ),
-            // Spread 49 — Ch. XVIII: 8 Original Latex Dimension Paintings + 8 Interactive Royal & Lab Decor Blocks
-            new Spread(49, "centennial_arsenal_and_gallery",
+            // Spread 51 — Ch. XVIII: 8 Original Latex Dimension Paintings + 8 Interactive Royal & Lab Decor Blocks
+            new Spread(51, "centennial_arsenal_and_gallery",
                     new PageSpec(
                             "codex.latexcraft.s47.l.title",
                             "codex.latexcraft.s47.l.body",
@@ -1601,19 +1667,19 @@ public final class LatexCodexData {
                             false
                     )
             ),
-            // Spread 50 — Ch. XVIII: Complete 8/8 Boss Weapons & 8/8 Boss Charms + 4 Playable Music Discs
-            new Spread(50, "centennial_arsenal_and_gallery",
+            // Spread 52 — Ch. XVIII: Complete 8/8 Boss Weapons & 8/8 Boss Charms + 4 Playable Music Discs
+            new Spread(52, "centennial_arsenal_and_gallery",
                     new PageSpec(
                             "codex.latexcraft.s50.l.title",
                             "codex.latexcraft.s50.l.body",
                             null,
                             List.of(
-                                    "latexcraft:behemoth_abyssal_fang",
-                                    "latexcraft:matriarch_prismatic_crown",
+                                    "latexcraft:behemoth_abyssal_trident",
+                                    "latexcraft:matriarch_prismatic_staff",
+                                    "latexcraft:behemoth_hadal_gill_charm",
+                                    "latexcraft:matriarch_prism_focus_charm",
                                     "latexcraft:empress_obsidian_scepter",
-                                    "latexcraft:colossus_vulcan_hammer",
-                                    "latexcraft:empress_velvet_veil_charm",
-                                    "latexcraft:colossus_magma_core_charm"
+                                    "latexcraft:colossus_vulcan_hammer"
                             ),
                             "codex.latexcraft.s50.l.tip",
                             false
@@ -1623,30 +1689,30 @@ public final class LatexCodexData {
                             "codex.latexcraft.s50.r.body",
                             null,
                             List.of(
+                                    "latexcraft:music_disc_velvet_twilight",
+                                    "latexcraft:music_disc_abyssal_depths",
+                                    "latexcraft:music_disc_obsidian_citadel",
+                                    "latexcraft:music_disc_boss_sovereigns",
                                     "latexcraft:chrome_jukebox_console",
-                                    "latexcraft:crystal_resonance_bell",
-                                    "latexcraft:sovereign_abyssal_crown",
-                                    "latexcraft:empress_obsidian_diadem",
-                                    "latexcraft:behemoth_trench_conch",
-                                    "latexcraft:matriarch_prism_core"
+                                    "minecraft:jukebox"
                             ),
                             "codex.latexcraft.s50.r.tip",
                             false
                     )
             ),
-            // Spread 51 — Ch. XVIII: 4 Interactive Functional Machines + 12 Architectural Family Pieces & 83 Advancements
-            new Spread(51, "centennial_arsenal_and_gallery",
+            // Spread 53 — Ch. XVIII: 4 Interactive Functional Machines + 12 Architectural Family Pieces & 83 Advancements
+            new Spread(53, "centennial_arsenal_and_gallery",
                     new PageSpec(
                             "codex.latexcraft.s51.l.title",
                             "codex.latexcraft.s51.l.body",
                             null,
                             List.of(
-                                    "latexcraft:obsidian_resonance_obelisk",
+                                    "latexcraft:latex_resonance_beacon",
+                                    "latexcraft:amethyst_crystal_anvil",
+                                    "latexcraft:obsidian_portal_waystone",
+                                    "latexcraft:velvet_alchemy_cauldron",
                                     "latexcraft:resonance_return_shard",
-                                    "latexcraft:processed_latex_orb",
-                                    "latexcraft:luminous_lotus_tea",
-                                    "latexcraft:elixir_obsidian_aegis",
-                                    "latexcraft:rubber_steel_ingot"
+                                    "latexcraft:processed_latex_orb"
                             ),
                             "codex.latexcraft.s51.l.tip",
                             false
@@ -1656,14 +1722,80 @@ public final class LatexCodexData {
                             "codex.latexcraft.s51.r.body",
                             null,
                             List.of(
-                                    "latexcraft:gilded_obsidian_bricks",
-                                    "latexcraft:gilded_obsidian_pillar",
-                                    "latexcraft:amethyst_latex_panel",
-                                    "latexcraft:obsidian_balustrade_railing",
-                                    "latexcraft:obsidian_brazier_obelisk",
-                                    "latexcraft:latex_codex"
+                                    "latexcraft:gilded_obsidian_stairs",
+                                    "latexcraft:gilded_obsidian_door",
+                                    "latexcraft:gilded_obsidian_trapdoor",
+                                    "latexcraft:velvet_obsidian_stairs",
+                                    "latexcraft:amethyst_crystal_wall",
+                                    "latexcraft:bioluminescent_hanging_lantern"
                             ),
                             "codex.latexcraft.s51.r.tip",
+                            false
+                    )
+            ),
+            // Spread 54 — Ch. XVIII: Supreme 10/10 Boss Weapons & Charms + 6 Music Discs & 12 Original Paintings
+            new Spread(54, "centennial_arsenal_and_gallery",
+                    new PageSpec(
+                            "codex.latexcraft.s54.l.title",
+                            "codex.latexcraft.s54.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:behemoth_abyssal_trident",
+                                    "latexcraft:matriarch_prismatic_staff",
+                                    "latexcraft:empress_obsidian_scepter",
+                                    "latexcraft:colossus_vulcan_hammer",
+                                    "latexcraft:behemoth_hadal_gill_charm",
+                                    "latexcraft:matriarch_prism_focus_charm"
+                            ),
+                            "codex.latexcraft.s54.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s54.r.title",
+                            "codex.latexcraft.s54.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:music_disc_velvet_twilight",
+                                    "latexcraft:music_disc_abyssal_depths",
+                                    "latexcraft:music_disc_obsidian_citadel",
+                                    "latexcraft:music_disc_boss_sovereigns",
+                                    "minecraft:painting",
+                                    "latexcraft:chrome_jukebox_console"
+                            ),
+                            "codex.latexcraft.s54.r.tip",
+                            false
+                    )
+            ),
+            // Spread 55 — Ch. XVIII: 10 Luxury Decor Blocks & Pipe Organ + 93 Apotheosis Goals & Tech Compatibility
+            new Spread(55, "centennial_arsenal_and_gallery",
+                    new PageSpec(
+                            "codex.latexcraft.s55.l.title",
+                            "codex.latexcraft.s55.l.body",
+                            null,
+                            List.of(
+                                    "latexcraft:velvet_canopy_bed",
+                                    "latexcraft:obsidian_fireplace_hearth",
+                                    "latexcraft:crystal_prism_lamp",
+                                    "latexcraft:gilded_bookshelf_archive",
+                                    "latexcraft:hanging_velvet_drape_arch",
+                                    "latexcraft:crystal_resonance_bell"
+                            ),
+                            "codex.latexcraft.s55.l.tip",
+                            false
+                    ),
+                    new PageSpec(
+                            "codex.latexcraft.s55.r.title",
+                            "codex.latexcraft.s55.r.body",
+                            null,
+                            List.of(
+                                    "latexcraft:vulcanizer",
+                                    "latexcraft:rubber_steel_ingot",
+                                    "latexcraft:vulcanized_rubber",
+                                    "latexcraft:obsidian_latex_crystal",
+                                    "latexcraft:processed_latex_orb",
+                                    "latexcraft:latex_codex"
+                            ),
+                            "codex.latexcraft.s55.r.tip",
                             false
                     )
             )
