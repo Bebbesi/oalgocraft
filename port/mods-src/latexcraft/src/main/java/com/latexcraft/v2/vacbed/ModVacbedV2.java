@@ -60,8 +60,9 @@ public final class ModVacbedV2 {
                             .noSummon()
                             .noSave()
                             .noLootTable()
-                            .clientTrackingRange(8)
-                            .updateInterval(10)
+                            .fireImmune()
+                            .clientTrackingRange(32)
+                            .updateInterval(2)
             );
 
     private ModVacbedV2() {}

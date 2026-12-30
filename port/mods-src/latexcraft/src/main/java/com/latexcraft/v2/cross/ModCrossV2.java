@@ -43,6 +43,8 @@ public final class ModCrossV2 {
                             .noOcclusion()
                             .pushReaction(PushReaction.IMMOVEABLE)
                             .sound(BlockSoundSets.METAL)
+                            .isSuffocating((state, level, pos) -> false)
+                            .isViewBlocking((state, level, pos, aabb) -> false)
             );
 
     public static final DeferredItem<BlockItem> ST_ANDREWS_CROSS_ITEM =
@@ -58,8 +60,8 @@ public final class ModCrossV2 {
                             .noSummon()
                             .noLootTable()
                             .fireImmune()
-                            .clientTrackingRange(8)
-                            .updateInterval(20)
+                            .clientTrackingRange(32)
+                            .updateInterval(2)
             );
 
     private ModCrossV2() {}

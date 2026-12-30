@@ -40,6 +40,8 @@ public final class ModUtilityV2 {
                             .strength(2.5f, 6.0f)
                             .sound(BlockSoundSets.METAL)
                             .noOcclusion()
+                            .isSuffocating((state, level, pos) -> false)
+                            .isViewBlocking((state, level, pos, aabb) -> false)
             );
 
     public static final DeferredItem<BlockItem> LATEX_SHOWER_ITEM =
@@ -54,6 +56,8 @@ public final class ModUtilityV2 {
                             .strength(1.2f, 3.0f)
                             .sound(BlockSoundSets.METAL)
                             .noOcclusion()
+                            .isSuffocating((state, level, pos) -> false)
+                            .isViewBlocking((state, level, pos, aabb) -> false)
             );
 
     public static final DeferredItem<BlockItem> PET_BOWL_ITEM =

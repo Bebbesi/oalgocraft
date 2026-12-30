@@ -9,7 +9,6 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.RandomSource;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Pose;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -31,6 +30,7 @@ import net.minecraft.world.level.pathfinder.PathComputationType;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
+import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 import org.jetbrains.annotations.Nullable;
 
@@ -51,8 +51,11 @@ public class LatexVacbedBlock extends Block {
     public static final BooleanProperty OCCUPIED = BlockStateProperties.OCCUPIED;
     public static final BooleanProperty SEALED = BooleanProperty.create("sealed");
 
-    private static final VoxelShape SHAPE_UNSEALED = Block.box(0.0, 0.0, 0.0, 16.0, VacbedLogic.UNSEALED_HEIGHT_PX, 16.0);
-    private static final VoxelShape SHAPE_SEALED = Block.box(0.0, 0.0, 0.0, 16.0, VacbedLogic.SEALED_HEIGHT_PX, 16.0);
+    // Inset non-full shapes so adjacent/floor faces underneath are never culled.
+    private static final VoxelShape SHAPE_UNSEALED = Block.box(1.0, 0.0, 1.0, 15.0, VacbedLogic.UNSEALED_HEIGHT_PX, 15.0);
+    private static final VoxelShape SHAPE_SEALED = Block.box(1.0, 0.0, 1.0, 15.0, VacbedLogic.SEALED_HEIGHT_PX, 15.0);
+    // Slightly recessed collision while sealed so a mounted player at MOUNT_Y_OFFSET never clips into the frame.
+    private static final VoxelShape COLLISION_SEALED = Block.box(1.0, 0.0, 1.0, 15.0, 6.5, 15.0);
 
     public LatexVacbedBlock(Properties properties) {
         super(properties);
@@ -75,7 +78,17 @@ public class LatexVacbedBlock extends Block {
 
     @Override
     protected VoxelShape getCollisionShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return state.getValue(SEALED) ? SHAPE_SEALED : SHAPE_UNSEALED;
+        return state.getValue(SEALED) ? COLLISION_SEALED : SHAPE_UNSEALED;
+    }
+
+    @Override
+    protected VoxelShape getOcclusionShape(BlockState state) {
+        return Shapes.empty();
+    }
+
+    @Override
+    protected boolean useShapeForLightOcclusion(BlockState state) {
+        return false;
     }
 
     @Override
@@ -130,9 +143,9 @@ public class LatexVacbedBlock extends Block {
         Direction partnerDir = getPartnerDirection(state.getValue(PART), state.getValue(FACING));
         if (direction == partnerDir) {
             if (neighborState.is(this) && neighborState.getValue(PART) != state.getValue(PART)) {
-                return state
-                        .setValue(OCCUPIED, neighborState.getValue(OCCUPIED))
-                        .setValue(SEALED, neighborState.getValue(SEALED));
+                // Keep state untouched here; setVacbedOccupiedState updates both halves atomically
+                // with UPDATE_KNOWN_SHAPE so there is zero updateShape neighbor feedback loop.
+                return state;
             }
             return Blocks.AIR.defaultBlockState();
         }
@@ -190,6 +203,13 @@ public class LatexVacbedBlock extends Block {
             return InteractionResult.PASS;
         }
 
+        // If the clicking player is already mounted on this vacbed, second right-click releases cleanly.
+        if (player.getVehicle() instanceof VacbedSeatEntity ridingSeat
+                && (ridingSeat.ownsBlockPos(headPos) || ridingSeat.ownsBlockPos(footPos))) {
+            ridingSeat.releaseAndDiscard(serverLevel, true);
+            return InteractionResult.CONSUME;
+        }
+
         // Check existing seat entity; auto-recover stale occupied flag so player is never locked out.
         VacbedSeatEntity existingSeat = findSeatForBed(serverLevel, headPos, footPos);
         if (existingSeat != null) {
@@ -200,8 +220,9 @@ public class LatexVacbedBlock extends Block {
             if (existingSeat.getFirstPassenger() != null && existingSeat.getFirstPassenger().isAlive()) {
                 return InteractionResult.CONSUME;
             }
-            existingSeat.releaseAndDiscard(serverLevel, true);
-        } else if (headState.getValue(OCCUPIED) || headState.getValue(SEALED)) {
+            existingSeat.releaseAndDiscard(serverLevel, false);
+        } else if (headState.getValue(OCCUPIED) || headState.getValue(SEALED)
+                || footState.getValue(OCCUPIED) || footState.getValue(SEALED)) {
             setVacbedOccupiedState(serverLevel, headPos, footPos, false, false);
         }
 
@@ -212,18 +233,22 @@ public class LatexVacbedBlock extends Block {
 
         VacbedSeatEntity seat = new VacbedSeatEntity(ModVacbedV2.VACBED_SEAT.get(), serverLevel);
         seat.configureVacbed(headPos, footPos, facing);
-        serverLevel.addFreshEntity(seat);
+        if (!serverLevel.addFreshEntity(seat)) {
+            return InteractionResult.CONSUME;
+        }
 
-        setVacbedOccupiedState(serverLevel, headPos, footPos, true, true);
         boolean mounted = player.startRiding(seat, true, true);
         if (!mounted) {
             seat.releaseAndDiscard(serverLevel, false);
             return InteractionResult.CONSUME;
         }
 
-        player.setForcedPose(Pose.SWIMMING);
-        player.setYRot(seat.getYRot());
-        player.setYHeadRot(seat.getYRot());
+        // Seal both halves in a single state transition (zero updateShape loop, zero forced-pose fight).
+        setVacbedOccupiedState(serverLevel, headPos, footPos, true, true);
+        float yaw = seat.getYRot();
+        player.setYRot(yaw);
+        player.setYHeadRot(yaw);
+        player.setYBodyRot(yaw);
         player.resetFallDistance();
 
         serverLevel.playSound(
@@ -288,7 +313,7 @@ public class LatexVacbedBlock extends Block {
                 level.setBlock(
                         pos,
                         state.setValue(OCCUPIED, occupied).setValue(SEALED, sealed),
-                        Block.UPDATE_ALL
+                        Block.UPDATE_CLIENTS | Block.UPDATE_KNOWN_SHAPE
                 );
             }
         }
